@@ -6,8 +6,9 @@ import { handleLive } from "./live.js";
 import { handleMusic, MusicBoard } from "./music.js";
 import { allowRequest, tooMany } from "./guard.js";
 import { runScheduled } from "./cron.js";
+import { handleBreach, BreachBoard } from "./breach.js";
 
-export { MusicBoard };
+export { MusicBoard, BreachBoard };
 
 /* Security headers on every response. The pages use inline scripts and styles, so the policy allows them, but it
    pins down where scripts, connections, frames and forms may come from. Add a host here when the site starts using one. */
@@ -87,6 +88,7 @@ export default {
     else if (url.pathname.startsWith("/api/espn/")) resp = await handleEspn(request, ctx);
     else if (url.pathname === "/api/live") resp = await handleLive(request, env, ctx);
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);
+    else if (url.pathname.startsWith("/api/breach/")) resp = await handleBreach(request, env);
     else resp = await env.ASSETS.fetch(request); // falls through to 404.html for unknown paths
     return finish(resp, url);
   },

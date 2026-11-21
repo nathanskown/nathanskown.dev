@@ -27,9 +27,16 @@
   // Branch preview builds run `wrangler preview`, which refuses to run without this block. Previews do not get their own
   // Durable Object namespace, so the music leaderboard is not isolated there; production is unaffected.
   "previews": {},
-  // Music leaderboard storage. The migration creates the SQLite-backed Durable Object on the next deploy.
+  // Music leaderboard and Breach (wip game) storage. Each migration creates its SQLite-backed Durable Object on the
+  // deploy that first includes it; never edit or remove a migration that has already shipped.
   "durable_objects": {
-    "bindings": [{ "name": "MUSIC_BOARD", "class_name": "MusicBoard" }]
+    "bindings": [
+      { "name": "MUSIC_BOARD", "class_name": "MusicBoard" },
+      { "name": "BREACH", "class_name": "BreachBoard" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MusicBoard"] }]
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["MusicBoard"] },
+    { "tag": "v2", "new_sqlite_classes": ["BreachBoard"] }
+  ]
 }
