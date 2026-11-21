@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Breach · NSKN Terminal</title>
-<meta name="description" content="A codebreaking game. Coming soon.">
+<meta name="description" content="A daily codebreaking game. Spend limited power on clues and crack the 5-digit access code.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://nathanskown.dev/wip/breach/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSKN Terminal">
 <meta property="og:title" content="Breach · NSKN Terminal">
-<meta property="og:description" content="A codebreaking game. Coming soon.">
+<meta property="og:description" content="A daily codebreaking game. Spend limited power on clues and crack the 5-digit access code.">
 <meta property="og:url" content="https://nathanskown.dev/wip/breach/">
 <meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,6 +20,121 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=5ff5deda">
+<style>
+/* Breach game. Colors come from the site's green tokens on .nk (--g, --hi, --dim, --mute, --line, --band, --glow);
+   warning / bad / good are the site-wide shared colors. */
+.bx{--warn:#ffb84d;--bad:#ff5f56;--good:#4ade80;--warnline:color-mix(in srgb,var(--warn) 35%,#000)}
+.bx .vt{font-family:'VT323',ui-monospace,monospace;font-weight:400}
+.bx-kicker{margin:0 0 6px;color:var(--dim);font-size:var(--fs-sm);letter-spacing:.12em;text-transform:uppercase}
+.bx-lede{max-width:62ch;margin:0 0 18px;color:var(--hi);font-size:var(--fs-md);line-height:1.6}
+.bx-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 26px}
+.bx-btn{font:inherit;font-size:var(--fs);min-height:44px;padding:0 18px;border:1px solid var(--g);background:var(--g);color:#000;text-shadow:none;font-weight:600;letter-spacing:.06em;cursor:pointer}
+.bx-btn.ghost{background:#000;color:var(--g);font-weight:400}
+.bx-btn:hover{box-shadow:0 0 24px var(--glow)}
+.bx-btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.bx-btn.big{font-family:'VT323',ui-monospace,monospace;font-size:28px;font-weight:400;padding:0 26px}
+.bx-btn:focus-visible,.bx-key:focus-visible,.bx-dg:focus-visible,.bx-pk:focus-visible{outline:1px solid var(--hi);outline-offset:2px}
+.bx-note{color:var(--dim);font-size:var(--fs-sm)}
+.bx-err{color:var(--warn)}
+.bx-sec{margin:0 0 28px}
+.bx-sec h2{margin:0 0 10px;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:30px;line-height:1;color:var(--hi)}
+.bx-sec p,.bx-sec li{margin:0;line-height:1.6;font-size:var(--fs)}
+.bx code{font:inherit;color:var(--hi)}
+.bx-today{border:1px solid var(--warnline);padding:12px 14px;display:grid;gap:6px;margin:0 0 28px}
+.bx-today .tag{color:var(--warn);font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase}
+.bx-today .name{font-family:'VT323',ui-monospace,monospace;font-size:32px;line-height:1;color:var(--warn)}
+.bx-steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.bx-steps li{display:grid;grid-template-columns:2.5ch minmax(0,1fr);gap:10px}
+.bx-steps .n{color:var(--dim)}
+.bx-steps b{color:var(--hi);font-weight:600}
+.bx-tbl{overflow-x:auto}
+.bx-cmds{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}
+.bx-cmds th{text-align:left;color:var(--dim);font-weight:400;font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;padding:0 14px 6px 0;border-bottom:1px solid var(--line)}
+.bx-cmds td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.bx-cmds td:first-child{color:var(--hi);white-space:nowrap}
+.bx-cmds td.cost{color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bx-cmds td.sq{white-space:nowrap}
+.bx-ex{padding:10px 12px;border:1px dashed var(--dim);display:grid;gap:8px;font-size:var(--fs-sm)}
+.bx-ex-row{display:grid;grid-template-columns:10ch 16ch minmax(0,1fr);gap:4px 10px;align-items:baseline}
+.bx-ex .dim{color:var(--dim)}
+.bx-ex .good{color:var(--hi)}
+@media (max-width:560px){.bx-ex-row{grid-template-columns:10ch minmax(0,1fr)}.bx-ex-row>:last-child{grid-column:2}}
+.bx-grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.bx-grade{border:1px solid var(--line);padding:8px 10px}
+.bx-grade b{display:block;font-family:'VT323',ui-monospace,monospace;font-size:26px;font-weight:400;line-height:1;color:var(--hi)}
+.bx-grade span{color:var(--dim);font-size:var(--fs-sm)}
+.bx-grade.lost b{color:var(--bad)}
+.bx-tips{margin:0;padding-left:18px;display:grid;gap:6px}
+
+/* game */
+.bx-game{display:grid;gap:12px;margin:0 0 28px}
+.bx-status{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.bx-status .vt{font-size:clamp(34px,8vw,48px);line-height:.9;color:var(--hi)}
+.bx-meta{color:var(--dim);font-size:var(--fs-sm);letter-spacing:.04em}
+.bx-power{margin-left:auto;font-family:'VT323',ui-monospace,monospace;font-size:26px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bx-power.warn{color:var(--warn)}
+.bx-power.bad{color:var(--bad)}
+.bx-twist{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;border:1px solid var(--warnline);padding:8px 10px;font-size:var(--fs-sm)}
+.bx-twist .tag{color:var(--warn);font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase}
+.bx-twist b{color:var(--warn);font-weight:600}
+.bx-twist .par{margin-left:auto;color:var(--dim);white-space:nowrap}
+.bx-panel{border:1px solid var(--line);background:#000;min-width:0}
+.bx-band{display:flex;justify-content:space-between;gap:8px;background:var(--band);color:var(--hi);padding:4px 10px;font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase}
+.bx-band .dim{color:var(--dim)}
+.bx-grid{padding:6px 10px 8px;display:grid;gap:2px}
+.bx-row{display:flex;align-items:center;gap:8px}
+.bx-row .lbl{width:2.5ch;color:var(--dim);font-size:var(--fs-sm)}
+.bx-digits{flex:1;max-width:380px;display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.bx-dg{font:inherit;font-size:16px;background:none;border:0;color:var(--g);min-height:30px;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
+.bx-dg:hover{background:var(--hover)}
+.bx-dg.x{color:var(--line);cursor:default}
+.bx-dg.x:hover{background:none}
+.bx-dg.m{color:var(--mute);text-decoration:line-through}
+.bx-dg.k{background:var(--g);color:#000;text-shadow:none;font-weight:600}
+@media (pointer:coarse){.bx-dg{min-height:44px}}
+.bx-facts{padding:0 10px 8px;color:var(--hi);font-size:var(--fs-sm);min-height:1.4em;overflow-wrap:anywhere}
+.bx-facts:empty::before{content:"notes: sum, compares and failed logins collect here";color:var(--dim)}
+.bx-log{max-height:40vh;min-height:150px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:6px 10px 10px;font-size:var(--fs-sm);line-height:1.5}
+.bx-ln.in{color:var(--hi);margin-top:6px}
+.bx-ln.dim{color:var(--dim)}
+.bx-ln.sys{color:var(--hi)}
+.bx-ln.err{color:var(--warn)}
+.bx-ln.bad{color:var(--bad)}
+.bx-ln.ok{color:var(--good);font-family:'VT323',ui-monospace,monospace;font-size:28px;line-height:1.1}
+.bx-end{border:1px solid var(--g);padding:12px;display:grid;gap:8px}
+.bx-end h2{margin:0;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--good)}
+.bx-end h2.lost{color:var(--bad)}
+.bx-end .sub{color:var(--dim);font-size:var(--fs-sm)}
+.bx-share{margin:0;padding:8px 10px;border:1px dashed var(--dim);color:var(--hi);white-space:pre-wrap;font:inherit;font-size:var(--fs-sm);line-height:1.6;user-select:all;overflow-wrap:anywhere}
+.bx-end-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bx-countdown{color:var(--dim);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;margin-left:auto}
+.bx-picker{border:1px solid var(--dim);padding:8px 10px;display:grid;gap:8px}
+.bx-pk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--dim)}
+.bx-pk-h b{color:var(--hi);font-weight:600}
+.bx-pk-h .cost{color:var(--warn)}
+.bx-pk-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bx-pk-pad{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.bx-pk{font:inherit;font-size:18px;background:#000;color:var(--g);border:1px solid var(--line);min-height:44px;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
+.bx-pk:hover{border-color:var(--dim)}
+.bx-pk small{display:block;font-size:11px;color:var(--dim);line-height:1}
+.bx-pk.sel{background:var(--g);color:#000;text-shadow:none}
+.bx-pk.done{border-style:dashed;color:var(--dim)}
+.bx-pk.m{color:var(--mute);text-decoration:line-through}
+.bx-pk:disabled{color:var(--line);cursor:default}
+.bx-slots{display:flex;gap:6px;flex-wrap:wrap}
+.bx-slot{width:40px;height:44px;border:1px solid var(--dim);display:grid;place-items:center;font-size:22px;color:var(--hi);box-sizing:border-box}
+.bx-slot.cur{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.bx-pk-act{display:flex;gap:8px;flex-wrap:wrap}
+.bx .nk-cmd{margin:0}
+.bx-keys{display:flex;flex-wrap:wrap;gap:6px}
+.bx-key{font:inherit;font-size:var(--fs-sm);min-height:44px;background:#000;color:var(--g);border:1px solid var(--line);padding:0 12px;cursor:pointer}
+.bx-key:hover{border-color:var(--dim)}
+.bx-key.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+.bx-key span{color:var(--dim);margin-left:6px;font-size:var(--fs-xs)}
+.bx-key span.changed{color:var(--warn)}
+.bx-key:disabled{opacity:.45;text-decoration:line-through;cursor:default}
+@media (max-width:480px){.bx-power{margin-left:0;width:100%}.bx-twist .par{margin-left:0}.bx-key{padding:0 9px}}
+</style>
 </head>
 <body class="nk-crt-on">
 <div class="nk">
@@ -38,9 +153,135 @@
 <a href="/about/">About</a>
 <a class="nk-top-end" href="/under-the-hood/">Under the hood</a>
 </nav>
-<main id="main" class="nk-wip-page" tabindex="-1">
-<h1>Breach</h1>
-<p class="nk-wip-lead">A codebreaking game. Coming soon.</p>
+<main id="main" class="nk-wip-page bx" tabindex="-1">
+
+<section id="intro" aria-labelledby="introTitle">
+<p class="bx-kicker">Work in progress · daily codebreaking game</p>
+<h1 id="introTitle">BREACH</h1>
+<p class="bx-lede">Every day there's one locked system with a 5-digit access code, and everyone gets the same one. Spend power on clues, work out the code, and log in with as much power left as you can.</p>
+<div class="bx-cta">
+<button class="bx-btn big bx-play" type="button" disabled>▶ Play</button>
+<button class="bx-btn ghost bx-practice" type="button" disabled>Practice run</button>
+<span class="bx-note" id="introNote">Connecting…</span>
+</div>
+
+<section class="bx-today" aria-label="Today's twist">
+<span class="tag">Today's twist</span>
+<span class="name" id="itName">—</span>
+<p><span id="itDesc"></span> You start with <b id="itStart">—</b> power. Each day one rule changes, so the best plan changes too.</p>
+<p>Par today is <b id="itPar">—</b> power: what a careful player usually has left.</p>
+</section>
+
+<section class="bx-sec">
+<h2>How a round goes</h2>
+<ol class="bx-steps">
+<li><span class="n">1</span><p><b>Gather clues.</b> Each command tells you something about the code and costs power.</p></li>
+<li><span class="n">2</span><p><b>Narrow it down.</b> The memory grid greys out digits your clues rule out. Tap a digit to cross it out yourself.</p></li>
+<li><span class="n">3</span><p><b>Log in.</b> <code>try</code> tells you how many digits are in the right place. Get all five and you're in.</p></li>
+</ol>
+</section>
+
+<section class="bx-sec">
+<h2>Commands</h2>
+<div class="bx-tbl">
+<table class="bx-cmds">
+<thead><tr><th>Command</th><th>Today</th><th>What it tells you</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td>parity</td><td class="cost" data-cost="parity">—</td><td>Whether each digit is odd or even</td><td class="sq">🟦</td></tr>
+<tr><td>range</td><td class="cost" data-cost="range">—</td><td>Whether each digit is high (5–9) or low (0–4)</td><td class="sq">🟪</td></tr>
+<tr><td>sum</td><td class="cost" data-cost="sum">—</td><td>The total of all five digits</td><td class="sq">🟨</td></tr>
+<tr><td>cmp 2 4</td><td class="cost" data-cost="cmp">—</td><td>Whether digit 2 is less than, equal to, or greater than digit 4</td><td class="sq">⬜</td></tr>
+<tr><td>probe 3</td><td class="cost" data-cost="probe">—</td><td>The exact value of digit 3</td><td class="sq">🟧</td></tr>
+<tr><td>try 12345</td><td class="cost" data-cost="try">—</td><td>Attempts to log in, and says how many digits are in the right place</td><td class="sq">🟥 / 🟩</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:10px">Tap a command button to pick positions and digits, or type commands at the prompt.</p>
+</section>
+
+<section class="bx-sec">
+<h2>Spend power wisely</h2>
+<p style="margin-bottom:10px">Probing every digit costs more than you have. Cheap clues that cover all five digits go further:</p>
+<div class="bx-ex">
+<div class="bx-ex-row"><span class="dim" id="exProbe">—</span><span>probe 1</span><span class="dim">one digit solved, four still unknown</span></div>
+<div class="bx-ex-row"><span class="dim" id="exPair">—</span><span>parity + range</span><span class="good">every digit down to 2 or 3 options</span></div>
+</div>
+</section>
+
+<section class="bx-sec">
+<h2>Your grade</h2>
+<p style="margin-bottom:10px">Grades compare the power you have left to today's par.</p>
+<div class="bx-grades">
+<div class="bx-grade"><b>ROOT</b><span id="gRoot">—</span></div>
+<div class="bx-grade"><b>ADMIN</b><span id="gAdmin">—</span></div>
+<div class="bx-grade"><b>USER</b><span id="gUser">—</span></div>
+<div class="bx-grade"><b>GUEST</b><span id="gGuest">—</span></div>
+<div class="bx-grade lost"><b>BURNED</b><span>locked out</span></div>
+</div>
+</section>
+
+<section class="bx-sec">
+<h2>Good to know</h2>
+<ul class="bx-tips">
+<li>Every daily code can be worked out from clues alone. You never need a lucky guess.</li>
+<li>The code lives on the server, not in this page, so nobody can peek at it.</li>
+<li>Repeating a clue you already have is free.</li>
+<li>If you have less power than a login costs, you're locked out and the code is revealed.</li>
+<li>A new system unlocks at midnight Central time. Your streak counts days in a row you get in.</li>
+<li>Your shared result shows which moves you made, never the code.</li>
+<li>Switching devices? Type <code>export</code> here and <code>import</code> with the code on the other device to bring your stats.</li>
+<li>Practice runs use a random code and twist, and don't affect your streak.</li>
+</ul>
+</section>
+
+<div class="bx-cta">
+<button class="bx-btn big bx-play" type="button" disabled>▶ Play</button>
+<button class="bx-btn ghost bx-practice" type="button" disabled>Practice run</button>
+</div>
+</section>
+
+<section id="game" class="bx-game" aria-label="Breach game" hidden>
+<div class="bx-status">
+<span class="vt">BREACH</span>
+<span class="bx-meta" id="meta"></span>
+<span class="bx-power" id="power" aria-label="Power remaining"></span>
+</div>
+<div class="bx-twist" aria-label="Today's twist">
+<span class="tag">Twist</span>
+<span><b id="twName"></b> · <span id="twDesc"></span></span>
+<span class="par">par <span id="twPar"></span></span>
+</div>
+<section class="bx-panel" aria-label="Memory: possible digits for each position">
+<div class="bx-band"><span>1 Memory</span><span class="dim">tap a digit to strike it</span></div>
+<div class="bx-grid" id="grid"></div>
+<div class="bx-facts" id="facts"></div>
+</section>
+<section class="bx-panel" aria-label="Session log">
+<div class="bx-band"><span>2 Session log</span><span class="dim" id="busy"></span></div>
+<div class="bx-log" id="log" aria-live="polite"></div>
+</section>
+<section class="bx-end" id="end" hidden>
+<h2 id="endTitle"></h2>
+<div class="sub" id="endSub"></div>
+<pre class="bx-share" id="share"></pre>
+<div class="bx-end-row">
+<button class="bx-btn" id="copy" type="button">Copy result</button>
+<button class="bx-btn" id="todayBtn" type="button" hidden>▶ Play today's system</button>
+<button class="bx-btn ghost" id="again" type="button">Practice run</button>
+<span class="bx-countdown" id="countdown"></span>
+</div>
+</section>
+<section class="bx-picker" id="picker" aria-label="Command picker" hidden>
+<div class="bx-pk-h"><span id="pkTitle"></span><button class="bx-key" id="pkClose" type="button">close ✕</button></div>
+<div id="pkBody"></div>
+</section>
+<form class="nk-cmd" id="form" autocomplete="off">
+<label class="nk-prompt" for="cmd">ROOT$</label>
+<input class="nk-input" id="cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="type a command, e.g. parity">
+</form>
+<div class="bx-keys" id="keys"></div>
+</section>
+
 <p><a class="nk-wip-back" href="/wip/">Back to work in progress</a></p>
 </main>
 <footer>
@@ -50,5 +291,581 @@
 </div>
 </footer>
 </div>
+<script>
+(function () {
+  "use strict";
+  /* The game is played against the Worker (/api/breach/*, worker/breach-core.js): it holds the code, charges power
+     and answers each clue. This page only shows what the server says, plus your stats, kept in this browser. */
+  const API = "/api/breach", LEN = 5;
+  const SESS = "breach:wip:session", STATS = "breach:wip:stats";
+  const SHARE_URL = "nathanskown.dev/wip/breach/";
+  const SQ = { parity: "🟦", range: "🟪", sum: "🟨", cmp: "⬜", probe: "🟧", fail: "🟥", win: "🟩" };
+  const $ = (id) => document.getElementById(id);
+  const logEl = $("log"), input = $("cmd"), intro = $("intro"), game = $("game");
+
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  // ---------- Central-time dates (the site's "today") ----------
+  const pad2 = (n) => String(n).padStart(2, "0");
+  function chicagoParts(d) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })
+      .formatToParts(d || new Date()).forEach((x) => { p[x.type] = x.value; });
+    return p;
+  }
+  const chicagoToday = () => { const p = chicagoParts(); return p.year + "-" + p.month + "-" + p.day; };
+  function addDays(date, n) { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+  async function api(path, body) {
+    const opts = body
+      ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }
+      : { cache: "no-store" };
+    let r, j = null;
+    try { r = await fetch(API + path, opts); } catch (e) { throw Object.assign(new Error("network"), { code: "network" }); }
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j) throw Object.assign(new Error("api"), { code: (j && j.error) || "server", data: j });
+    return j;
+  }
+  function errorText(e) {
+    switch (e.code) {
+      case "network": return "can't reach the server. check your connection and try again.";
+      case "session_expired": return "this session has expired. type daily to start today's system.";
+      case "too_many": return "too many new games from this connection today. try again tomorrow.";
+      case "not_enough_power": return "not enough power: that needs " + e.data.need + ", you have " + e.data.have;
+      case "offline": return "that command is offline today.";
+      case "over": return "this session is already over.";
+      default: return "the server had a problem (" + e.code + "). try again in a moment.";
+    }
+  }
+
+  // ---------- state ----------
+  let T = null;        // today's public info: date, num, twist, cost
+  let S = null;        // the current session, as the server describes it
+  let busy = false, pick = null;
+  const hist = []; let histIdx = 0;
+
+  function known() {
+    const k = { parity: null, range: null, sum: null, cmp: {}, probe: {}, tries: {} };
+    for (const m of S.moves) {
+      const t = m.q.split(" ");
+      if (t[0] === "parity") k.parity = m.v;
+      else if (t[0] === "range") k.range = m.v;
+      else if (t[0] === "sum") k.sum = m.v;
+      else if (t[0] === "cmp") k.cmp[(t[1] - 1) + "-" + (t[2] - 1)] = m.v;
+      else if (t[0] === "probe") k.probe[t[1] - 1] = m.v;
+      else if (t[0] === "try") k.tries[t[1]] = m.v;
+    }
+    return k;
+  }
+  function possible(K, i, d) {
+    if (K.probe[i] !== undefined) return d === K.probe[i];
+    if (K.parity && d % 2 !== K.parity[i]) return false;
+    if (K.range && (d >= 5 ? 1 : 0) !== K.range[i]) return false;
+    return true;
+  }
+  const marksKey = () => "breach:wip:marks:" + S.sid;
+  function marks() { const m = store.get(marksKey()); return Array.isArray(m) && m.length === LEN ? m : [[], [], [], [], []]; }
+
+  // ---------- output ----------
+  function print(text, cls) {
+    const d = document.createElement("div");
+    d.className = "bx-ln" + (cls ? " " + cls : "");
+    d.textContent = text;
+    logEl.appendChild(d);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  const col = (v) => String(v).padEnd(3);
+  const header = () => print("POS".padEnd(9) + [1, 2, 3, 4, 5].map(col).join(""), "dim");
+  const rel = (v) => (v < 0 ? "<" : v > 0 ? ">" : "=");
+
+  function banner() {
+    logEl.textContent = "";
+    print("BREACH · " + (S.practice ? "training system (not today's puzzle)" : "daily intrusion #" + S.num), "sys");
+    print("connecting to " + S.host + " (" + S.ip + ") … ok", "dim");
+    print("target: 5-digit access code · power " + S.cost.start, "dim");
+    print("twist: " + S.twist.name + " · " + S.twist.desc + " par " + S.twist.par + ".", "err");
+    print("tap a command below, or type help.", "dim");
+  }
+  function printMove(m) {
+    if (m.cached) print("(already known, no charge)", "dim");
+    const t = m.q.split(" ");
+    if (t[0] === "parity") { header(); print("PARITY".padEnd(9) + m.v.map((x) => col(x ? "O" : "E")).join("")); }
+    else if (t[0] === "range") { header(); print("RANGE".padEnd(9) + m.v.map((x) => col(x ? "HI" : "LO")).join("")); }
+    else if (t[0] === "sum") print("CHECKSUM " + m.v);
+    else if (t[0] === "cmp") print("COMPARE  [" + t[1] + "]" + rel(m.v) + "[" + t[2] + "]");
+    else if (t[0] === "probe") print("PROBE    [" + t[1] + "] = " + m.v);
+    else if (t[0] === "try") {
+      if (m.v === LEN) { print("authenticating " + t[1] + " …", "dim"); print("ACCESS GRANTED", "ok"); }
+      else print((m.cached ? "already rejected · " : "ACCESS DENIED · ") + m.v + "/5 digits in place", m.cached ? "dim" : "bad");
+    }
+  }
+  function printEnding() {
+    if (S.won) print("root shell opened on " + S.host + " with " + S.power + " power to spare (par " + S.twist.par + ").", "sys");
+    else { print("POWER CRITICAL · connection dropped", "bad"); print("LOCKED OUT. the code was " + S.code, "bad"); }
+  }
+  function replayLog() {
+    banner();
+    S.moves.forEach((m) => { print("$ " + m.q, "in"); printMove(m); });
+    if (S.moves.length) print("(session restored)", "dim");
+    if (S.over) printEnding();
+  }
+
+  function help() {
+    const c = (k) => (S.cost[k] == null ? "off" : String(S.cost[k])).padStart(4);
+    print("COMMAND     COST  RETURNS", "dim");
+    print("parity      " + c("parity") + "  odd/even for every digit");
+    print("range       " + c("range") + "  HI (5-9) or LO (0-4), all");
+    print("sum         " + c("sum") + "  total of all five digits");
+    print("cmp A B     " + c("cmp") + "  is digit A <, =, > digit B");
+    print("probe N     " + c("probe") + "  reveals digit N exactly");
+    print("try 12345   " + c("try") + "  log in; reports digits in place");
+    print("practice       0  random training system");
+    print("daily          0  back to today's system");
+    print("export/import  0  move your stats to another device", "dim");
+    print("rules, stats, clear", "dim");
+    print("repeat clues are free. below " + S.cost.try + " power you're locked out.", "dim");
+  }
+
+  // ---------- commands ----------
+  const USAGE = {
+    cmp: "usage: cmp A B  (two different positions 1-5, e.g. cmp 2 4)",
+    probe: "usage: probe N  (a position 1-5, e.g. probe 3)",
+    try: "usage: try 12345  (exactly five digits)"
+  };
+  const posOk = (x) => /^[1-5]$/.test(x || "");
+  function normalize(t) {
+    const c = t[0];
+    if (c === "parity" || c === "range" || c === "sum") return t.length === 1 ? c : null;
+    if (c === "cmp") { if (t.length !== 3 || !posOk(t[1]) || !posOk(t[2]) || t[1] === t[2]) return null; const a = Math.min(t[1], t[2]), b = Math.max(t[1], t[2]); return "cmp " + a + " " + b; }
+    if (c === "probe") return t.length === 2 && posOk(t[1]) ? "probe " + t[1] : null;
+    if (c === "try") return t.length === 2 && /^\d{5}$/.test(t[1]) ? "try " + t[1] : null;
+    return null;
+  }
+
+  async function exec(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    if (busy) { print("still working on the last command…", "dim"); return; }
+    const t = line.toLowerCase().split(/\s+/);
+    const c = { compare: "cmp", login: "try", peek: "probe", "?": "help" }[t[0]] || t[0];
+    t[0] = c;
+    print("$ " + (c === "import" ? "import …" : line), "in");
+    switch (c) {
+      case "help": help(); return;
+      case "clear": logEl.textContent = ""; return;
+      case "practice": await startPractice(); return;
+      case "daily": await startDaily(true); return;
+      case "stats": showStats(); return;
+      case "rules": case "howto": openIntro(); return;
+      case "export": exportStats(); return;
+      case "import": importStats(line.split(/\s+/)[1]); return;
+    }
+    if (!(c in USAGE) && c !== "parity" && c !== "range" && c !== "sum") { print("command not found: " + t[0] + " · type help", "err"); return; }
+    if (S.over) {
+      print(stale() ? "session closed. today's system is ready · type daily."
+        : S.practice ? "session closed. type practice for a new system."
+        : "session closed. a new system unlocks at midnight Central. type practice to keep playing.", "err");
+      return;
+    }
+    if (S.cost[c] == null) { print(c + " is offline today (" + S.twist.name + ")", "err"); return; }
+    const q = normalize(t);
+    if (!q) { print(USAGE[c] || "usage: " + c, "err"); return; }
+    const prior = S.moves.find((m) => m.q === q);
+    if (prior) { printMove(Object.assign({}, prior, { cached: true })); return; }
+    if (S.power < S.cost[c]) { print("not enough power: " + c + " needs " + S.cost[c] + ", you have " + S.power, "err"); return; }
+    setBusy(true);
+    try {
+      const r = await api("/play", { a: "move", sid: S.sid, q });
+      const wasOver = S.over;
+      S = r;
+      printMove(r.move);
+      if (S.over && !wasOver) { printEnding(); if (!S.practice) recordStats(); }
+    } catch (e) {
+      print(errorText(e), "err");
+      if (e.code === "session_expired" && !S.practice) store.del(SESS);
+    } finally {
+      setBusy(false);
+      render();
+    }
+  }
+  function setBusy(b) { busy = b; $("busy").textContent = b ? "working…" : ""; input.disabled = b; }
+
+  // ---------- stats (this browser) ----------
+  const EMPTY = { played: 0, won: 0, streak: 0, best: 0, lastWin: null, bestPower: 0, lastDone: null };
+  function stats() { return Object.assign({}, EMPTY, store.get(STATS) || {}); }
+  function recordStats() {
+    const st = stats();
+    if (st.lastDone === S.date) return;   // one result per day, even if a game is restarted
+    st.lastDone = S.date;
+    st.played++;
+    if (S.won) {
+      st.won++;
+      st.streak = st.lastWin === addDays(S.date, -1) ? st.streak + 1 : 1;
+      st.lastWin = S.date;
+      st.best = Math.max(st.best, st.streak);
+      st.bestPower = Math.max(st.bestPower, S.power);
+    } else st.streak = 0;
+    store.set(STATS, st);
+  }
+  function currentStreak(st) {
+    const today = chicagoToday();
+    return st.lastWin === today || st.lastWin === addDays(today, -1) ? st.streak : 0;
+  }
+  function showStats() {
+    const st = stats();
+    print("played " + st.played + " · cracked " + st.won + " · streak " + currentStreak(st) + " · best streak " + st.best + " · best power " + st.bestPower, "out");
+  }
+  function exportStats() {
+    const st = stats();
+    const code = "BR1-" + btoa(JSON.stringify([st.played, st.won, st.streak, st.best, st.lastWin, st.bestPower]));
+    print("your transfer code (stats only, not today's game):", "dim");
+    print(code, "sys");
+    print("on your other device, type: import " + code, "dim");
+  }
+  function importStats(code) {
+    const bad = () => print("that transfer code isn't valid. copy the whole code, starting with BR1-", "err");
+    if (!code || code.slice(0, 4).toUpperCase() !== "BR1-") return bad();
+    let a;
+    try { a = JSON.parse(atob(code.slice(4))); } catch (e) { return bad(); }
+    const nums = Array.isArray(a) && a.length === 6 && [0, 1, 2, 3, 5].every((i) => Number.isInteger(a[i]) && a[i] >= 0);
+    const dateOk = nums && (a[4] === null || /^\d{4}-\d{2}-\d{2}$/.test(a[4]));
+    if (!nums || !dateOk || a[1] > a[0]) return bad();
+    const st = stats();
+    store.set(STATS, Object.assign(st, { played: a[0], won: a[1], streak: a[2], best: a[3], lastWin: a[4], bestPower: a[5] }));
+    print("stats imported.", "sys");
+    showStats();
+    render();
+  }
+
+  // ---------- rendering ----------
+  function grade() {
+    const par = S.twist.par, p = S.power;
+    if (!S.won) return "BURNED";
+    return p >= par + 10 ? "ROOT" : p >= par ? "ADMIN" : p >= par - 15 ? "USER" : "GUEST";
+  }
+  function shareText() {
+    const head = (S.practice ? "BREACH training" : "BREACH #" + S.num) + " · " + S.twist.name;
+    const line2 = S.won ? "IN with " + S.power + " power (par " + S.twist.par + ") · " + grade() : "LOCKED OUT after " + S.moves.length + " moves";
+    const sq = S.moves.map((m) => { const k = m.q.split(" ")[0]; return k === "try" ? (m.v === LEN ? SQ.win : SQ.fail) : SQ[k]; }).join("");
+    return head + "\n" + line2 + "\n" + sq + "\n" + SHARE_URL;
+  }
+
+  function renderGrid(K) {
+    const g = $("grid"), M = marks();
+    g.textContent = "";
+    for (let i = 0; i < LEN; i++) {
+      const row = document.createElement("div"); row.className = "bx-row";
+      const lbl = document.createElement("span"); lbl.className = "lbl"; lbl.textContent = (i + 1) + ")";
+      const ds = document.createElement("div"); ds.className = "bx-digits";
+      for (let d = 0; d < 10; d++) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "bx-dg"; b.textContent = d;
+        const ok = possible(K, i, d), struck = M[i].includes(d);
+        if (K.probe[i] !== undefined && ok) b.classList.add("k");
+        else if (!ok) { b.classList.add("x"); b.disabled = true; }
+        else if (struck) b.classList.add("m");
+        b.setAttribute("aria-label", "Position " + (i + 1) + ", digit " + d + (ok ? (struck ? ", struck by you" : ", possible") : ", ruled out"));
+        b.addEventListener("click", () => toggleMark(i, d));
+        ds.appendChild(b);
+      }
+      row.append(lbl, ds); g.appendChild(row);
+    }
+    const facts = [];
+    if (K.sum !== null) facts.push("Σ=" + K.sum);
+    Object.keys(K.cmp).forEach((k) => { const [a, b] = k.split("-").map(Number); facts.push("[" + (a + 1) + "]" + rel(K.cmp[k]) + "[" + (b + 1) + "]"); });
+    Object.keys(K.tries).forEach((code) => { if (K.tries[code] !== LEN) facts.push(code + "→" + K.tries[code] + "/5"); });
+    $("facts").textContent = facts.join("  ·  ");
+  }
+  function toggleMark(i, d) {
+    const K = known();
+    if (!possible(K, i, d) || K.probe[i] !== undefined) return;
+    const M = marks(), at = M[i].indexOf(d);
+    if (at >= 0) M[i].splice(at, 1); else M[i].push(d);
+    store.set(marksKey(), M);
+    renderGrid(K); renderPicker(K);
+  }
+
+  function render() {
+    if (!S) return;
+    const K = known();
+    $("meta").textContent = (S.practice ? "TRAINING" : "#" + S.num + " · " + S.date) + " · " + S.host;
+    const slots = Math.ceil(S.cost.start / 10), blocks = Math.min(slots, Math.round(S.power / 10));
+    const p = $("power");
+    p.textContent = "PWR [" + "█".repeat(blocks) + "░".repeat(slots - blocks) + "] " + String(S.power).padStart(3, " ");
+    p.className = "bx-power" + (S.power < 25 ? " bad" : S.power < 45 ? " warn" : "");
+    $("twName").textContent = S.twist.name;
+    $("twDesc").textContent = S.twist.desc;
+    $("twPar").textContent = S.twist.par;
+    renderKeys();
+    renderGrid(K);
+    renderPicker(K);
+    $("end").hidden = !S.over;
+    if (S.over) {
+      const h = $("endTitle");
+      h.textContent = S.won ? "ACCESS GRANTED · " + grade() : "LOCKED OUT";
+      h.className = S.won ? "" : "lost";
+      const st = stats();
+      $("endSub").textContent = (S.won ? S.power + " power left, par " + S.twist.par + " · " : "the code was " + S.code + " · ") +
+        (S.practice ? "training run · not counted in your streak" : "streak " + currentStreak(st) + " · cracked " + st.won + "/" + st.played);
+      $("share").textContent = shareText();
+      $("copy").textContent = "Copy result";
+    }
+    tick();
+  }
+
+  const stale = () => !!S && !S.practice && S.date !== chicagoToday();
+  let rolloverNoted = false;
+  function tick() {
+    const el = $("countdown"), todayBtn = $("todayBtn");
+    if (!S || S.practice) { el.textContent = ""; todayBtn.hidden = true; return; }
+    const old = stale();
+    if (old && !rolloverNoted) { rolloverNoted = true; print("a new system is online · type daily to connect", "sys"); }
+    todayBtn.hidden = !(old && S.over);
+    if (!S.over) { el.textContent = ""; return; }
+    if (old) { el.textContent = "today's system is ready"; return; }
+    const c = chicagoParts();
+    const s = Math.max(0, 86400 - (Number(c.hour) * 3600 + Number(c.minute) * 60 + Number(c.second)));
+    el.textContent = "next system in " + pad2(Math.floor(s / 3600)) + ":" + pad2(Math.floor(s / 60) % 60) + ":" + pad2(s % 60);
+  }
+  setInterval(tick, 1000);
+
+  // ---------- command keys ----------
+  const KEYS = [
+    { name: "parity" }, { name: "range" }, { name: "sum" },
+    { name: "cmp", pick: true }, { name: "probe", pick: true }, { name: "try", pick: true },
+    { name: "help", free: true }, { name: "rules", free: true, label: "how to play" }
+  ];
+  const keyEls = {};
+  KEYS.forEach((k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bx-key";
+    b.appendChild(document.createTextNode(k.label || k.name));
+    if (!k.free) b.appendChild(document.createElement("span"));
+    b.addEventListener("click", () => {
+      if (k.pick && S && !S.over) togglePicker(k.name);
+      else run(k.name);
+    });
+    $("keys").appendChild(b);
+    keyEls[k.name] = b;
+  });
+  function renderKeys() {
+    KEYS.forEach((k) => {
+      if (k.free) return;
+      const b = keyEls[k.name], s = b.querySelector("span"), cost = S.cost[k.name];
+      b.disabled = cost == null;
+      s.textContent = cost == null ? "off" : "-" + cost;
+      s.className = T && T.base && cost !== T.base[k.name] ? "changed" : "";
+      b.classList.toggle("on", !!pick && pick.mode === k.name);
+      b.setAttribute("aria-label", k.name + (cost == null ? ", offline today" : ", costs " + cost));
+    });
+  }
+  function run(cmd) { hist.push(cmd); histIdx = hist.length; exec(cmd); }
+
+  // ---------- tap pickers ----------
+  const picker = $("picker"), pkBody = $("pkBody");
+  function togglePicker(mode) {
+    pick = pick && pick.mode === mode ? null : { mode, first: -1, digits: [] };
+    renderPicker(); renderKeys();
+    logEl.scrollTop = logEl.scrollHeight;
+    if (pick) picker.scrollIntoView({ block: "nearest" });
+  }
+  function closePicker() { pick = null; if (S) { renderPicker(); renderKeys(); } }
+  function pkButton(label, sub, onClick, cls) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bx-pk" + (cls ? " " + cls : "");
+    b.appendChild(document.createTextNode(label));
+    if (sub) { const s = document.createElement("small"); s.textContent = sub; b.appendChild(s); }
+    b.addEventListener("click", onClick);
+    return b;
+  }
+  function setTitle(main, hint, cost) {
+    const t = $("pkTitle"); t.textContent = "";
+    const b = document.createElement("b"); b.textContent = main; t.appendChild(b);
+    t.appendChild(document.createTextNode(" · " + hint + " "));
+    const c = document.createElement("span"); c.className = "cost"; c.textContent = "-" + cost; t.appendChild(c);
+  }
+  function renderPicker(K) {
+    if (!pick || !S || S.over) { picker.hidden = true; return; }
+    K = K || known();
+    picker.hidden = false;
+    pkBody.textContent = "";
+    if (pick.mode === "cmp") {
+      setTitle("cmp", pick.first < 0 ? "tap the first position" : "now tap the position to compare with " + (pick.first + 1), S.cost.cmp);
+      const row = document.createElement("div"); row.className = "bx-pk-row";
+      for (let i = 0; i < LEN; i++) {
+        const done = pick.first >= 0 && i !== pick.first && K.cmp[Math.min(i, pick.first) + "-" + Math.max(i, pick.first)] !== undefined;
+        row.appendChild(pkButton(String(i + 1), done ? "known" : "", () => {
+          if (pick.first < 0) { pick.first = i; renderPicker(); }
+          else if (pick.first === i) { pick.first = -1; renderPicker(); }
+          else { const a = pick.first + 1; closePicker(); run("cmp " + a + " " + (i + 1)); }
+        }, i === pick.first ? "sel" : done ? "done" : ""));
+      }
+      pkBody.appendChild(row);
+    } else if (pick.mode === "probe") {
+      setTitle("probe", "tap a position to reveal", S.cost.probe);
+      const row = document.createElement("div"); row.className = "bx-pk-row";
+      for (let i = 0; i < LEN; i++) {
+        const v = K.probe[i];
+        row.appendChild(pkButton(String(i + 1), v !== undefined ? "= " + v : "", () => { closePicker(); run("probe " + (i + 1)); }, v !== undefined ? "done" : ""));
+      }
+      pkBody.appendChild(row);
+    } else {
+      const n = pick.digits.length, M = marks();
+      setTitle("try", n < LEN ? "enter digit " + (n + 1) + " of 5" : "ready to log in", S.cost.try);
+      const slots = document.createElement("div"); slots.className = "bx-slots";
+      for (let i = 0; i < LEN; i++) {
+        const s = document.createElement("div");
+        s.className = "bx-slot" + (i === n ? " cur" : "");
+        s.textContent = i < n ? pick.digits[i] : "";
+        s.setAttribute("aria-label", "Digit " + (i + 1) + (i < n ? ": " + pick.digits[i] : ": empty"));
+        slots.appendChild(s);
+      }
+      const pad = document.createElement("div"); pad.className = "bx-pk-pad";
+      for (let d = 0; d < 10; d++) {
+        const out = n < LEN && !possible(K, n, d), struck = n < LEN && M[n].includes(d);
+        const b = pkButton(String(d), "", () => { if (pick.digits.length < LEN) { pick.digits.push(d); renderPicker(); } }, struck ? "m" : "");
+        b.disabled = n >= LEN || out;
+        b.setAttribute("aria-label", "Digit " + d + (out ? ", ruled out" : struck ? ", struck by you" : ""));
+        pad.appendChild(b);
+      }
+      const act = document.createElement("div"); act.className = "bx-pk-act";
+      const back = document.createElement("button");
+      back.type = "button"; back.className = "bx-btn ghost"; back.textContent = "⌫ Delete"; back.disabled = n === 0;
+      back.addEventListener("click", () => { pick.digits.pop(); renderPicker(); });
+      const go = document.createElement("button");
+      go.type = "button"; go.className = "bx-btn"; go.textContent = "Log in"; go.disabled = n < LEN;
+      go.addEventListener("click", () => { const code = pick.digits.join(""); closePicker(); run("try " + code); });
+      act.append(back, go);
+      pkBody.append(slots, pad, act);
+    }
+  }
+  $("pkClose").addEventListener("click", closePicker);
+
+  // ---------- sessions ----------
+  function show(view) {
+    S = view; pick = null; rolloverNoted = false;
+    if (!S.practice) store.set(SESS, { sid: S.sid, date: S.date });
+    replayLog();
+    render();
+  }
+  async function startDaily(fromCommand) {
+    const saved = store.get(SESS), today = chicagoToday();
+    try {
+      if (saved && saved.date === today && /^[0-9a-f]{24}$/.test(saved.sid || "")) {
+        try { show(await api("/play", { a: "state", sid: saved.sid })); closeIntro(); return; }
+        catch (e) { if (e.code !== "session_expired") throw e; store.del(SESS); }
+      }
+      show(await api("/play", { a: "start" }));
+      closeIntro();
+    } catch (e) {
+      if (fromCommand && S) print(errorText(e), "err");
+      else $("introNote").textContent = errorText(e);
+    }
+  }
+  async function startPractice() {
+    try { show(await api("/play", { a: "start", practice: true })); closeIntro(); }
+    catch (e) { if (S && !game.hidden) print(errorText(e), "err"); else $("introNote").textContent = errorText(e); }
+  }
+
+  // ---------- typed input ----------
+  function submit() {
+    const v = input.value;
+    if (v.trim()) { hist.push(v.trim()); histIdx = hist.length; }
+    input.value = "";
+    exec(v);
+  }
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); submit(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); submit(); }
+    else if (e.key === "ArrowUp" && histIdx > 0) { histIdx--; input.value = hist[histIdx]; e.preventDefault(); }
+    else if (e.key === "ArrowDown") { histIdx = Math.min(hist.length, histIdx + 1); input.value = hist[histIdx] || ""; e.preventDefault(); }
+  });
+
+  $("copy").addEventListener("click", () => {
+    const text = shareText(), btn = $("copy");
+    const fallback = () => {
+      const r = document.createRange(); r.selectNodeContents($("share"));
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      btn.textContent = ok ? "Copied" : "Selected · press copy";
+    };
+    try { navigator.clipboard.writeText(text).then(() => { btn.textContent = "Copied"; }, fallback); }
+    catch (e) { fallback(); }
+  });
+  $("again").addEventListener("click", startPractice);
+  $("todayBtn").addEventListener("click", () => startDaily(true));
+
+  // ---------- how-to-play screen ----------
+  const finePointer = () => !!(window.matchMedia && window.matchMedia("(pointer: fine)").matches);
+  function playLabel() {
+    const saved = store.get(SESS);
+    const mine = S && !S.practice && S.date === T.date ? S : null;
+    if (mine) return (mine.over ? "View result #" : "Continue #") + T.num;
+    return (saved && saved.date === T.date ? "Continue #" : "Play #") + T.num;
+  }
+  function fillIntro() {
+    if (!T) return;
+    const par = T.twist.par, cost = T.cost;
+    $("itName").textContent = T.twist.name;
+    $("itDesc").textContent = T.twist.desc;
+    $("itStart").textContent = cost.start;
+    $("itPar").textContent = par;
+    document.querySelectorAll("[data-cost]").forEach((td) => {
+      const k = td.getAttribute("data-cost");
+      td.textContent = cost[k] == null ? "offline" : cost[k];
+    });
+    $("exProbe").textContent = "-" + cost.probe + " power";
+    $("exPair").textContent = "-" + (cost.parity + cost.range) + " power";
+    $("gRoot").textContent = (par + 10) + "+ power left";
+    $("gAdmin").textContent = par + "–" + (par + 9);
+    $("gUser").textContent = (par - 15) + "–" + (par - 1);
+    $("gGuest").textContent = "under " + (par - 15);
+    document.querySelectorAll(".bx-play").forEach((b) => { b.textContent = "▶ " + playLabel(); b.disabled = false; });
+    document.querySelectorAll(".bx-practice").forEach((b) => { b.disabled = false; });
+    $("introNote").textContent = "Takes about 2 minutes.";
+  }
+  function openIntro() {
+    fillIntro();
+    game.hidden = true;
+    intro.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function closeIntro() {
+    intro.hidden = true;
+    game.hidden = false;
+    game.scrollIntoView({ block: "start" });
+    if (finePointer()) input.focus({ preventScroll: true });
+  }
+  document.querySelectorAll(".bx-play").forEach((b) => b.addEventListener("click", () => {
+    if (S && !S.practice && S.date === T.date) closeIntro(); else startDaily(false);
+  }));
+  document.querySelectorAll(".bx-practice").forEach((b) => b.addEventListener("click", startPractice));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pick) closePicker(); });
+
+  // ---------- boot ----------
+  (async function boot() {
+    try {
+      T = await api("/today");
+      const saved = store.get(SESS);
+      if (saved && saved.date === T.date && /^[0-9a-f]{24}$/.test(saved.sid || "")) {
+        try { S = await api("/play", { a: "state", sid: saved.sid }); }
+        catch (e) { if (e.code === "session_expired") store.del(SESS); }
+        if (S) { replayLog(); render(); }
+      }
+      fillIntro();
+    } catch (e) {
+      $("introNote").innerHTML = "";
+      const span = document.createElement("span"); span.className = "bx-err";
+      span.textContent = "Breach can't reach its server right now (" + e.code + "). Try again in a minute.";
+      $("introNote").appendChild(span);
+    }
+  })();
+})();
+</script>
 </body>
 </html>
