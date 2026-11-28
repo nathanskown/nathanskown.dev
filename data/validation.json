@@ -1,1 +1,1 @@
-{"at":"2026-11-28T04:49:32+00:00","checked":20,"checks":1127,"held":[],"recent":[],"lastHeld":null}
+{"at":"2026-11-28T21:46:53+00:00","checked":17,"checks":1030,"held":[{"file":"sports/props/nba.json","why":["nba props: bad row for Tyrese Maxey","nba props: bad row for VJ Edgecombe"]}],"recent":[{"at":"2026-11-28T21:46:53+00:00","held":[{"file":"sports/props/nba.json","why":["nba props: bad row for Tyrese Maxey","nba props: bad row for VJ Edgecombe"]}]}],"lastHeld":"2026-11-28T21:46:53+00:00"}
