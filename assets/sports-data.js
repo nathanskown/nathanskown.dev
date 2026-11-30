@@ -374,6 +374,13 @@
   /* In-game win probability: the current score plus the pre-game edge scaled to the time left, with the
      model's spread shrinking as the game runs out: P(home) = Φ((lead + edge·r) ÷ (σ·√r)), r = share of game left. */
   var GAME_SECS = { nfl: [4, 900], ncaaf: [4, 900], nba: [4, 720], ncaab: [2, 1200], nhl: [3, 1200], ncaah: [3, 1200] };
+  /* seconds left on a game clock: '7:42', or under a minute in basketball '45.2' (no colon); null if unreadable */
+  function clockSecs(c) {
+    var t = String(c || '').trim(), m = /^(\d+):(\d+)(?:\.\d+)?$/.exec(t);
+    if (m) return +m[1] * 60 + +m[2];
+    m = /^(\d+(?:\.\d+)?)$/.exec(t);
+    return m ? +m[1] : null;
+  }
   function liveProb(model, lg, g, pre) {
     if (!model || !pre || !g || g.state !== 'in' || !g.home || !g.away) return null;
     var lead = (num(g.home.score) || 0) - (num(g.away.score) || 0), f = null, per = +g.period || 0;
@@ -381,7 +388,7 @@
       var d = String(g.detail || ''), half = /^top/i.test(d) ? 0 : (/^(mid|bot)/i.test(d) ? 1 : (/^end/i.test(d) ? 2 : 0));
       f = Math.min(0.97, ((per - 1) * 2 + half) / 18);
     } else if (GAME_SECS[lg]) {
-      var P = GAME_SECS[lg], m = /(\d+):(\d+)/.exec(g.clock || ''), left = m ? +m[1] * 60 + +m[2] : P[1] / 2;
+      var P = GAME_SECS[lg], cs = clockSecs(g.clock), left = cs === null ? P[1] / 2 : cs;
       f = per > P[0] ? 0.97 : Math.min(0.99, ((per - 1) * P[1] + (P[1] - left)) / (P[0] * P[1]));
     }
     if (f === null || f < 0) return null;
@@ -403,13 +410,15 @@
     var fOf = function (sp) {
       var per = parseInt(String(sp.period).replace(/[^0-9]/g, ''), 10) || 1;
       if (base) { var top = String(sp.team) !== homeId; return Math.min(0.985, ((per - 1) * 2 + (top ? 0.5 : 1.5)) / 18); }
-      var m = /(\d+):(\d+)/.exec(sp.clock || ''), left = m ? +m[1] * 60 + +m[2] : P[1] / 2;
+      // the last minute of a basketball period reads '45.2' (no colon): parsing only m:ss put those plays mid-period,
+      // out of order, so a late basket could be credited with a swing toward the other team
+      var cs = clockSecs(sp.clock), left = cs === null ? P[1] / 2 : Math.min(cs, P[1]);
       if (per > P[0]) return Math.min(0.995, 0.97 + 0.01 * (per - P[0]));
       return Math.min(0.99, ((per - 1) * P[1] + (P[1] - left)) / (P[0] * P[1]));
     };
     var plays = (g.scoring || []).filter(function (sp) { return sp.home !== undefined && sp.away !== undefined && sp.home !== null; })
-      .map(function (sp) { return { f: fOf(sp), lead: (+sp.home) - (+sp.away), text: sp.text || '', abbr: sp.abbr || '' }; })
-      .sort(function (a, b) { return a.f - b.f; });
+      .map(function (sp, i) { return { f: fOf(sp), i: i, lead: (+sp.home) - (+sp.away), text: sp.text || '', abbr: sp.abbr || '' }; })
+      .sort(function (a, b) { return (a.f - b.f) || (a.i - b.i); });
     // where the game is now
     var fNow = 1;
     if (g.state === 'in') {
@@ -429,8 +438,11 @@
       final = hs > as ? 1 : hs < as ? 0 : 0.5;
       pts[pts.length - 1] = { f: 1, p: final, lead: (hs || 0) - (as || 0) };
     }
-    var marks = plays.map(function (pl) {
-      var before = prob(leadAt(pl.f - 0.001), Math.max(0, pl.f - 0.0005)), after = prob(pl.lead, pl.f);
+    // each score's swing is measured against the score just before it (plays in feed order), so two baskets in the
+    // same second each get their own swing
+    var marks = plays.map(function (pl, k) {
+      var prevLead = k ? plays[k - 1].lead : 0;
+      var before = prob(prevLead, Math.max(0, pl.f - 0.0005)), after = prob(pl.lead, pl.f);
       return { f: pl.f, p: after, swing: after - before, text: pl.text, abbr: pl.abbr };
     });
     return { pts: pts, marks: marks, end: fNow, final: final, periods: base ? 9 : P[0] };
@@ -445,11 +457,10 @@
     var fonts = document.fonts && document.fonts.load ? Promise.all(['400 120px VT323', '600 28px "IBM Plex Mono"', '400 24px "IBM Plex Mono"'].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
     return fonts.then(function () {
       var mono = '"IBM Plex Mono", ui-monospace, monospace', big = 'VT323, ui-monospace, monospace';
-      // background: away colour fading in from the left, home from the right
+      // background: a flat tint of the away colour on the left half and the home colour on the right
       x.fillStyle = '#03070c'; x.fillRect(0, 0, W, H);
-      var g1 = x.createLinearGradient(0, 0, W, 0);
-      g1.addColorStop(0, c.aColor + 'cc'); g1.addColorStop(0.42, c.aColor + '22'); g1.addColorStop(0.58, c.hColor + '22'); g1.addColorStop(1, c.hColor + 'cc');
-      x.fillStyle = g1; x.fillRect(0, 0, W, H);
+      x.fillStyle = c.aColor + '40'; x.fillRect(0, 0, W / 2, H);
+      x.fillStyle = c.hColor + '40'; x.fillRect(W / 2, 0, W / 2, H);
       x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, W, H);
       for (var i = 0; i < H; i += 4) { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, i, W, 1); }   // scanlines
       // top bar
@@ -489,7 +500,7 @@
         var gx = 60, gy = 440, gw = W - 120, gh = 120;
         x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(gx, gy, gw, gh);
         x.strokeStyle = 'rgba(255,255,255,.3)'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(gx, gy + gh / 2); x.lineTo(gx + gw, gy + gh / 2); x.stroke(); x.setLineDash([]);
-        x.strokeStyle = '#ffc53d'; x.lineWidth = 3; x.beginPath();
+        x.strokeStyle = '#3df2ff'; x.lineWidth = 3; x.beginPath();
         c.wp.forEach(function (q, k) { var px = gx + q.f * gw, py = gy + (1 - q.p) * gh; if (k) x.lineTo(px, py); else x.moveTo(px, py); });
         x.stroke(); x.lineWidth = 1;
         x.font = '400 18px ' + mono; x.fillStyle = 'rgba(255,255,255,.75)'; x.textAlign = 'left';
@@ -542,7 +553,7 @@
     'injuries': 'injuries', 'injury': 'injuries', 'injury report': 'injuries', 'playoff odds': 'odds', 'playoffs': 'odds', 'odds': 'odds',
     'simulator': 'simulator', 'matchup': 'simulator', 'methodology': 'methodology', 'method': 'methodology', 'how it works': 'methodology',
     'track record': 'track-record', 'record': 'track-record', 'picks': 'track-record', 'schedule strength': 'schedule-strength',
-    'strength of schedule': 'schedule-strength', 'luck watch': 'luck-watch', 'luck': 'luck-watch', 'spots': 'spots', 'situational spots': 'spots'
+    'strength of schedule': 'schedule-strength', 'luck watch': 'luck-watch', 'luck': 'luck-watch'
   };
   window.DC_LOOKUP = function (q) {
     var pg = PAGE_WORDS[String(q || '').trim().toLowerCase()];
