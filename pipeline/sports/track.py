@@ -179,7 +179,7 @@ def update_picks(lg, now=None):
             if not pk:
                 added += 1
             picks[eid] = {"d": g["d"], "h": g["h"], "a": g["a"], "n": int(g["n"]), "m": round(pr[0], 2), "p": round(pr[1], 4),
-                          "s": (pk or {}).get("s", stamp)}
+                          "s": (pk or {}).get("s", stamp), "u": stamp}     # s: first logged, u: last refreshed before the start
             mk = blend.lookup(mkt, g["h"], g["a"], g["d"])
             if mk is not None:                       # watched, never used in the forecast; internal file, not published
                 picks[eid]["mk"], picks[eid]["mp"] = round(mk[0], 2), round(mk[1], 4)
@@ -285,6 +285,12 @@ def summarize(now=None):
                 past.append({"season": old.get("season"), **{k: st.get(k) for k in ("n", "decided", "hits", "acc", "brier", "homeBrier")}})
         if past:
             entry["past"] = past
+        # the frozen pre-game pick for every game that has started, so a finished game's page can show what the house said
+        # before it began instead of re-running today's ratings (public: no market numbers in it)
+        write(f"track/pregame_{lg}.json", {"updated": out["updated"], "season": store.get("season"),
+                                           "fields": ["home", "away", "pHome", "marginHome", "lastRefreshed"],
+                                           "games": {e: [p["h"], p["a"], p["p"], _agree(p, sg), p.get("u") or p.get("s")]
+                                                     for e, p in picks.items() if _parse(p["d"]) <= now}})
         both = [r for r in rows if r["mk"] is not None]       # graded games that also have a market number
         if both:
             entry["watch"] = vs_market(both, "mk", "mp", sg, lg)
