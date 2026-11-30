@@ -222,6 +222,21 @@ def insiders(cik, filings, limit=30):
 BIG = ("SC 13D", "SC 13G", "SCHEDULE 13D", "SCHEDULE 13G")
 
 
+def filed_by(hdr):
+    """(filer name, subject company CIK) from a 13D/G index header. A company's own filing list also holds the 13D/Gs
+    it filed about stakes it owns in other companies (Generac's in Wallbox, say); those have another subject company
+    and are not holders of this stock. The name is read only inside the FILED BY block. Missing parts: None."""
+    hdr = hdr or ""
+
+    def block(label):
+        m = re.search(label + r":(.*?)(?=SUBJECT COMPANY:|FILED BY:|\Z)", hdr, re.S)
+        return m.group(1) if m else ""
+    fb, sc = block("FILED BY"), block("SUBJECT COMPANY")
+    n = re.search(r"COMPANY CONFORMED NAME:\s*([^\n<]+)", fb)
+    k = re.search(r"CENTRAL INDEX KEY:\s*(\d+)", sc)
+    return (n.group(1).strip() if n else None), (int(k.group(1)) if k else None)
+
+
 def big_holders(cik, filings, limit=8, scan=16):
     """5%+ holder filings: the latest one per filer, newest first."""
     out = []
@@ -230,8 +245,10 @@ def big_holders(cik, filings, limit=8, scan=16):
         filer, pct = None, None
         try:
             hdr = get(filing_url(cik, acc, f"{acc}-index-headers.html"), kind="text")
-            m = re.search(r"FILED BY:.*?COMPANY CONFORMED NAME:\s*([^\n<]+)", hdr, re.S)
-            filer = m.group(1).strip().title() if m else None
+            filer, subject = filed_by(hdr)
+            if subject and int(subject) != int(cik):
+                continue   # the company's own filing about a stake in another company
+            filer = filer.title() if filer else None
         except Exception as e:
             print("13D header skip", acc, e)
         out.append({"form": f["form"], "date": f["filingDate"], "filer": filer, "pct": pct,

@@ -29,7 +29,7 @@ from . import net as netmod
 from . import src_sec as sec
 from .net import CONFIG, attempt, get, now_iso, post_json, r, read, record, write
 
-VERSION = 14          # bump when this logic changes so the next push rebuilds ownership
+VERSION = 15          # bump when this logic changes so the next push rebuilds ownership
 MIN_HOLDERS = 30     # a security needs this many 13F holders to get a page
 FIGI_KEY = os.environ.get("OPENFIGI_KEY", "").strip()
 
@@ -100,12 +100,20 @@ def _submissions(paths):
     return win, mgr
 
 
+ETF_ISSUER = re.compile(r"\bETF\b|ISHARES|SPDR|SELECT SECTOR|INVESCO QQQ|PROSHARES|WISDOMTREE|SCHWAB STRATEGIC|GLOBAL X|VANECK|"
+                        r"DIREXION|FIRST TR (?:EXCHANGE|NASDAQ|VALUE|LRG|MID|SML)|VANGUARD (?:INDEX|WORLD|SCOTTSDALE|ADMIRAL|SPECIALIZED|"
+                        r"TAX|STAR|BD|INTL|WHITEHALL|MALVERN|CHARLOTTE)|INVESCO EXCHANGE|J P MORGAN EXCHANGE|DIMENSIONAL ETF")
+
+
 def _holdings(paths, win, detail_periods, keep_ciks=()):
     """-> (agg: period,cusip -> holders, shares), detail rows for detail_periods (and for every quarter for keep_ciks,
-    the index-family filers, so their trend can be drawn), issuer names, dropped count."""
+    the index-family filers, so their trend can be drawn), issuer names, dropped count, and per-filer stats for the
+    latest detail quarter: {cik: [positions, portfolio value, value in ETFs]} (used to guess a holder's style)."""
     keep_ciks = list(keep_ciks)
     acc_info = win.set_index("ACCESSION_NUMBER")[["cik", "period"]]
     aggs, details, issuers, dropped = [], [], {}, 0
+    latest_p = max(detail_periods) if detail_periods else None
+    fstats = {}
     for path in paths:
         with zipfile.ZipFile(path) as zf:
             it = _tsv(zf, "INFOTABLE.TSV", ["ACCESSION_NUMBER", "NAMEOFISSUER", "CUSIP", "VALUE", "SSHPRNAMT", "SSHPRNAMTTYPE", "PUTCALL"],
@@ -128,13 +136,24 @@ def _holdings(paths, win, detail_periods, keep_ciks=()):
         ok = (cnt < 20) | (it["val"] <= 0) | px.between(med / 3, med * 3) | (px * 1000).between(med / 3, med * 3)
         dropped += int((~ok).sum())
         it = it[ok]
-        pos = it.groupby(["period", "cusip", "cik"], as_index=False)["sh"].sum()
+        if latest_p is not None:
+            lp = it[it["period"] == latest_p]
+            if len(lp):
+                etf = lp["NAMEOFISSUER"].astype(str).str.upper().str.contains(ETF_ISSUER)
+                st = lp.assign(ev=lp["val"].where(etf, 0)).groupby("cik").agg(n=("cusip", "nunique"), v=("val", "sum"), e=("ev", "sum"))
+                for c, n, v, e in st.itertuples():
+                    a = fstats.setdefault(int(c), [0, 0.0, 0.0])
+                    a[0] += int(n)
+                    a[1] += float(v)
+                    a[2] += float(e)
+            del lp
+        pos = it.groupby(["period", "cusip", "cik"], as_index=False)[["sh", "val"]].sum()
         aggs.append(pos.groupby(["period", "cusip"]).agg(holders=("cik", "size"), shares=("sh", "sum")).reset_index())
         details.append(pos[pos["period"].isin(detail_periods) | pos["cik"].isin(keep_ciks)])
         del it, pos
     agg = pd.concat(aggs).groupby(["period", "cusip"], as_index=False).agg(holders=("holders", "sum"), shares=("shares", "sum"))
-    det = pd.concat(details).groupby(["period", "cusip", "cik"], as_index=False)["sh"].sum()
-    return agg, det, issuers, dropped
+    det = pd.concat(details).groupby(["period", "cusip", "cik"], as_index=False)[["sh", "val"]].sum()
+    return agg, det, issuers, dropped, fstats
 
 
 def _figi(cusips):
@@ -340,11 +359,84 @@ def manager_group(raw):
     return pretty_manager(raw)
 
 
-def active_movers(delta, passive_grp, dprv, dcur, n=5):
+# ---------------- holder style (13F filings don't say what kind of investor a filer is) ----------------
+# Best guess from the filer's name, how many stocks it holds and how much of its portfolio is ETFs. Used to sort the
+# shareholder base the way an IR team does, and to keep trading desks, wealth platforms and index funds off the
+# "who to call" list. Order matters: the first rule that matches wins.
+EXTRA_INDEX = ["CHARLES SCHWAB INVESTMENT MANAGEMENT", "LEGAL & GENERAL", "SSGA"]   # index-heavy families beyond config's four
+STYLE_INDEX, STYLE_ACTIVE, STYLE_HEDGE = "Index", "Active manager", "Hedge fund / quant"
+STYLE_TRADING, STYLE_BANK, STYLE_WEALTH = "Trading desk", "Bank / broker", "Wealth / advisor"
+STYLE_PENSION, STYLE_INSURER = "Pension / sovereign", "Insurer"
+TARGETABLE = {STYLE_ACTIVE}
+_TRADING = ["CITADEL SECURITIES", "VIRTU", "JANE STREET", "SUSQUEHANNA", "XTX", "HUDSON RIVER TRADING", "HRT FINANCIAL", "OPTIVER",
+            "IMC CHICAGO", "IMC-CHICAGO", "FLOW TRADERS", "WOLVERINE", "GROUP ONE TRADING", "SIMPLEX", "PEAK6", "OLD MISSION",
+            "AKUNA", "DRW ", "TOWER RESEARCH", "JUMP TRADING", "JUMP FINANCIAL", "GTS SECURITIES", "SECURITIES", "TRADING",
+            "CAPITAL MARKETS", "DERIVATIVES", "MARKET MAKING", "SG AMERICAS"]
+_BANKS = ["JPMORGAN", "J P MORGAN", "MORGAN STANLEY", "GOLDMAN SACHS", "BANK OF AMERICA", "WELLS FARGO", "CITIGROUP",
+          "BARCLAYS", "DEUTSCHE BANK", "BNP PARIBAS", "HSBC", "ROYAL BANK OF CANADA", "TORONTO DOMINION", "BANK OF MONTREAL",
+          "CANADIAN IMPERIAL", "BANK OF NOVA SCOTIA", "MIZUHO", "NOMURA", "SOCIETE GENERALE", "CREDIT AGRICOLE", "SUMITOMO MITSUI",
+          "MITSUBISHI UFJ", " UBS ", "BANK OF NEW YORK MELLON", "NORTHERN TRUST", "STATE STREET BANK", "CREDIT SUISSE", "JEFFERIES",
+          "RAYMOND JAMES", "STIFEL", "PIPER SANDLER", " CIBC ", " BMO ", " RBC ", " TD ", " PNC ", "US BANCORP", "TRUIST", "CITIZENS FINANCIAL"]
+_PENSION = ["PENSION", "RETIREMENT SYSTEM", "RETIREMENT FUND", "RETIREMENT BOARD", "TEACHER", "PUBLIC EMPLOYEE", "STATE BOARD OF ADMIN",
+            "NORGES BANK", "CPP INVESTMENT", "CAISSE DE DEPOT", "ONTARIO", "GOVERNMENT OF", "SOVEREIGN", "TREASURER OF",
+            "INVESTMENT BOARD", "UNIVERSITY", "ENDOWMENT", "FOUNDATION", "COMMONWEALTH OF", "STATE OF "]
+_INSURER = ["INSURANCE", "ASSURANCE", "ALLSTATE", "AVIVA", "MUTUAL LIFE", "LIFE CO", "PRUDENTIAL PLC", "MASSACHUSETTS MUTUAL",
+            "NORTHWESTERN MUTUAL", "NEW YORK LIFE", "TRAVELERS", "PROGRESSIVE CORP", "CHUBB", "AFLAC", "METLIFE"]
+_HEDGE = ["TWO SIGMA", "RENAISSANCE TECHNOLOGIES", "D. E. SHAW", "D.E. SHAW", "DE SHAW", "AQR ", "QUBE", "MILLENNIUM", "CITADEL ADVISORS",
+          "SQUAREPOINT", "ARROWSTREET", "MAN GROUP", "MARSHALL WACE", "VOLEON", "PDT PARTNERS", "POINT72", "BALYASNY", "EXODUSPOINT",
+          "SCHONFELD", "VERITION", "BRIDGEWATER", "WORLDQUANT", "CUBIST", "GSA CAPITAL", "WINTON", "QUANT", "ACADIAN",
+          "MAVERICK CAPITAL", "TIGER GLOBAL", "COATUE", "VIKING GLOBAL", "LONE PINE", "D1 CAPITAL", "ELLIOTT",
+          "PERSHING SQUARE", "STARBOARD", "JANA PARTNERS", "TRIAN", "THIRD POINT", "ADAGE CAPITAL", "CITADEL"]
+_ACTIVE = ["FIDELITY", "FMR", "CAPITAL GROUP", "CAPITAL RESEARCH", "CAPITAL WORLD", "CAPITAL INTERNATIONAL", "T. ROWE", "PRICE T ROWE",
+           "WELLINGTON", "INVESCO", "FRANKLIN", "NUVEEN", "AMUNDI", "MFS", "JANUS", "PUTNAM", "ALLIANCEBERNSTEIN", "LORD ABBETT",
+           "NEUBERGER", "FEDERATED HERMES", "COLUMBIA", "PGIM", "PRINCIPAL", "VICTORY CAPITAL", "AMERICAN CENTURY", "DIMENSIONAL",
+           "BERKSHIRE HATHAWAY", "DODGE & COX", "HARRIS ASSOCIATES", "BAILLIE GIFFORD", "JENNISON", "LOOMIS", "ARTISAN", "BROWN ADVISORY",
+           "WILLIAM BLAIR", "MANNING & NAPIER", "GAMCO", "ROYCE", "SCHRODER", "ABERDEEN", "ALLSPRING", "GOLDMAN SACHS ASSET",
+           "J.P. MORGAN ASSET", "MORGAN STANLEY INVESTMENT", "BLACKROCK ACTIVE"]
+_WEALTH = ["WEALTH", "PRIVATE CLIENT", "PRIVATE ADVIS", "PRIVATE BANK", "FAMILY OFFICE", "FINANCIAL ADVIS", "FINANCIAL PLANNING",
+           "FINANCIAL PARTNERS", "FINANCIAL GROUP", "FINANCIAL SERVICES", "FINANCIAL NETWORK", "PLANNING", "RETIREMENT", "ADVISORY SERVICES",
+           "ADVISORNET", "ADVISOR OS", "ADVISORS NETWORK", "TRUST CO", "TRUST COMPANY", "BANK & TRUST", "BANK AND TRUST", "TRUST INC",
+           "TRUST, N.A", "LPL FINANCIAL", "AMERIPRISE", "EDWARD JONES", "JONES FINANCIAL", "ENVESTNET", "OSAIC", "COMMONWEALTH EQUITY",
+           "CETERA", "ASSETMARK", "VISE TECHNOLOGIES", "SANCTUARY ADVISORS", "CAMBRIDGE INVESTMENT RESEARCH", "BANQUE CANTONALE",
+           "KANTONALBANK", "BANCORP", "BANKSHARES", "BANK "]
+
+
+def _has(up, words):
+    return any(w in up for w in words)
+
+
+def holder_style(name, stats=None, index=False):
+    """name: the manager's group name (or raw filer name). stats: [positions, portfolio value, value in ETFs] for the
+    latest quarter, summed over the group's filers. index: the group is one of the index families."""
+    up = " " + str(name or "").upper().replace(",", " ") + " "
+    if index or _has(up, EXTRA_INDEX):
+        return STYLE_INDEX
+    if _has(up, _TRADING):
+        return STYLE_TRADING
+    if _has(up, _PENSION):
+        return STYLE_PENSION
+    if _has(up, _INSURER):
+        return STYLE_INSURER
+    if _has(up, _HEDGE):
+        return STYLE_HEDGE
+    if _has(up, _ACTIVE):
+        return STYLE_ACTIVE
+    if _has(up, _BANKS):
+        return STYLE_BANK
+    n, v, e = stats or (0, 0.0, 0.0)
+    if _has(up, _WEALTH) or (v and e / v >= 0.25):   # advisor portfolios hold lots of ETFs; institutional managers rarely do
+        return STYLE_WEALTH
+    if n >= 2500:   # thousands of names and not an index family: a trading or quant book, not a stock picker
+        return STYLE_HEDGE
+    return STYLE_ACTIVE
+
+
+def active_movers(delta, passive_grp, dprv, dcur, n=5, skip=()):
     """Top buyers and sellers among actively managed holders: the big index families are left out, because an index
     fund moves with its benchmark and fund flows, not with a view on the company, so it cannot be persuaded.
-    (13F filings do not label funds, so "active" here means every manager outside those index families.)"""
-    act = {g: d for g, d in delta.items() if g not in passive_grp}
+    Trading desks (market makers, derivatives desks) are left out too: their positions are hedges, not a view.
+    (13F filings do not label funds, so "active" here means every manager outside those groups.)"""
+    act = {g: d for g, d in delta.items() if g not in passive_grp and g not in skip}
 
     def mover(g, d):
         note = "New position" if not dprv.get(g) else ("Sold out" if not dcur.get(g) else f"{'Added' if d > 0 else 'Cut'} {abs(d / dprv[g] * 100):.0f}%")
@@ -388,19 +480,43 @@ MARKET_MAKER_RE = re.compile(r"\b(citadel securities|jane street|virtu|two sigma
 TARGET_MIN_VALUE = 1_000_000  # a peer position under $1M is too small to show a real interest in the sector
 
 
-def peer_targets(holders, peer_sets, passive, n=10):
+def peer_targets(holders, peer_sets, passive, n=10, style_of=None):
     """Managers who own many of a stock's sector peers but none of the stock: the classic IR target list.
-    holders: groups owning the stock; peer_sets: one set of groups per peer; passive: index-fund groups (excluded,
-    they own everything by rule). A manager needs at least 3 peers, and 40% of them, to count."""
+    holders: groups owning the stock; peer_sets: one {group: value held} per peer (a plain set also works);
+    passive: index-fund groups. Only managers whose style is in TARGETABLE count, so market makers, quant books,
+    wealth platforms and banks' trading arms (which own nearly everything) don't crowd out the stock pickers.
+    A manager needs at least 3 peers, and 40% of them, and is ranked by peers held, then by money in those peers."""
     if len(peer_sets) < 5:
         return []
-    cnt = Counter()
+    cnt, val = Counter(), Counter()
     for gs in peer_sets:
-        cnt.update(gs)
+        cnt.update(list(gs))   # one count per peer held, whatever the value
+        if isinstance(gs, dict):
+            val.update({g: v for g, v in gs.items() if v})
     need = max(3, int(0.4 * len(peer_sets) + 0.999))
-    hits = [(g, k) for g, k in cnt.items() if k >= need and g not in holders and g not in passive and not MARKET_MAKER_RE.search(g or "")]
-    hits.sort(key=lambda x: (-x[1], x[0]))
-    return [{"n": g, "peers": k, "of": len(peer_sets)} for g, k in hits[:n]]
+    hits = [(g, k) for g, k in cnt.items() if k >= need and g not in holders and g not in passive
+            and not MARKET_MAKER_RE.search(g or "") and (style_of is None or style_of(g) in TARGETABLE)]
+    hits.sort(key=lambda x: (-x[1], -val.get(x[0], 0), x[0]))
+    return [{"n": g, "peers": k, "of": len(peer_sets), "style": style_of(g) if style_of else None} for g, k in hits[:n]]
+
+
+def size_peers(sym, sector_syms, mcap, n=25):
+    """The n sector peers closest in market cap to sym (log distance), so a small cap is compared with small caps.
+    Falls back to the given order (most widely held first) when sym's market cap is unknown."""
+    import math
+    me = mcap.get(sym)
+    others = [s for s in sector_syms if s != sym]
+    if not me or me <= 0:
+        return others[:n]
+    sized = [s for s in others if (mcap.get(s) or 0) > 0]
+    sized.sort(key=lambda s: (abs(math.log(mcap[s] / me)), s))
+    return sized[:n]
+
+
+def _screener_mcap():
+    d = (read("screener.json", None) or {}).get("d") or {}
+    syms, caps = d.get("sym") or [], d.get("mcap") or []
+    return {s: float(caps[k]) for k, s in enumerate(syms) if k < len(caps) and caps[k]}
 
 
 def comparable_filers(det, L, P):
@@ -428,7 +544,7 @@ def build(max_sets=9, force=False):
         return old
     universe = CONFIG["universe"]
     core = {v["cusip"].upper(): k for k, v in universe.items() if v.get("cusip")}
-    idx_kw = [k.upper() for k in CONFIG.get("index_managers", [])]
+    idx_kw = [k.upper() for k in CONFIG.get("index_managers", [])] + EXTRA_INDEX
     with tempfile.TemporaryDirectory() as tmp:
         paths = _download(links, tmp)
         if not paths:
@@ -440,7 +556,7 @@ def build(max_sets=9, force=False):
         L, P = periods[-1], periods[-2]
         record("13F periods", True, n=len(periods), note=", ".join(periods))
         pcik = sorted(int(c) for c, nm in mgr.items() if any(k in (nm or "").upper() for k in idx_kw))
-        agg, det, issuers, dropped = _holdings(paths, win[win["period"].isin(periods)], [L, P], pcik)
+        agg, det, issuers, dropped, fstats = _holdings(paths, win[win["period"].isin(periods)], [L, P], pcik)
         record("13F index-family filers", True, n=len(pcik))
     record("13F rows dropped (bad units)", True, n=dropped)
     latest = agg[agg["period"] == L]
@@ -519,6 +635,20 @@ def build(max_sets=9, force=False):
     for v in by_sector.values():
         v.sort(reverse=True)
     passive_all = {manager_group(mgr.get(c) or f"CIK {c}") for c in mgr if any(k in (mgr.get(c) or "").upper() for k in idx_kw)}
+    # each manager group's portfolio in the latest quarter (positions, value, ETF value), for its style
+    gstats = {}
+    for c, (n_, v_, e_) in fstats.items():
+        a = gstats.setdefault(manager_group(mgr.get(c) or f"CIK {c}"), [0, 0.0, 0.0])
+        a[0] = max(a[0], n_)   # entities of one firm overlap, so take the broadest book, not the sum
+        a[1] += v_
+        a[2] += e_
+
+    @lru_cache(maxsize=None)
+    def style_of(g):
+        return holder_style(g, gstats.get(g), g in passive_all)
+    style_counts = Counter(style_of(g) for g in gstats)
+    record("13F holder styles", True, n=len(gstats), note=str(dict(style_counts.most_common())))
+    mcap = _screener_mcap()
     _gsets = {}
 
     scr = read("screener.json", {}) or {}
@@ -526,13 +656,21 @@ def build(max_sets=9, force=False):
     cu_sym = {cu2: s2 for s2, cu2 in best.items()}
 
     def group_set(cu2, min_value=0):
+        """{manager group: value held} for one stock in the latest quarter. With min_value, only positions worth at
+        least that much at the latest close count (skipped when the stock has no screener price)."""
         key = (cu2, min_value)
         if key not in _gsets:
             df = cur_all.get_group(cu2) if cu2 in cur_all.groups else empty
             px2 = scr_px.get(cu_sym.get(cu2))
-            if min_value and px2:  # only positions worth at least min_value at the latest close
-                df = df[df["sh"] * px2 >= min_value]
-            _gsets[key] = {manager_group(mgr.get(int(c)) or f"CIK {int(c)}") for c in df["cik"]}
+            vals = df["sh"] * px2 if px2 else (df["val"] if "val" in df else df["sh"] * 0)
+            if min_value and px2:
+                keep = vals >= min_value
+                df, vals = df[keep], vals[keep]
+            out_g = {}
+            for c, v in zip(df["cik"], vals):
+                g = manager_group(mgr.get(int(c)) or f"CIK {int(c)}")
+                out_g[g] = out_g.get(g, 0.0) + float(v or 0)
+            _gsets[key] = out_g
         return _gsets[key]
     for sym, cu in sorted(best.items()):
         if not held.get(cu):
@@ -591,7 +729,7 @@ def build(max_sets=9, force=False):
             passive_of = lambda c: any(k in (mgr.get(c) or "").upper() for k in idx_kw)  # noqa: E731
             passive_grp = {g for g, cs in grp_names.items() if any(passive_of(c) for c in cs)}
             top = sorted(grp_cur.items(), key=lambda kv: -kv[1])[:10]
-            top_rows = [{"n": g, "style": "Index" if g in passive_grp else "Active / other", "sh": sh,
+            top_rows = [{"n": g, "style": STYLE_INDEX if g in passive_grp else style_of(g), "sh": sh,
                          "pct": r(sh / so * 100, 2) if so else None, "val": r(sh * px, 0) if px else None,
                          "chg": (r((sh / grp_prv[g] - 1) * 100, 1) if grp_prv.get(g)
                                  else "New" if any(c in comp for c in grp_names[g]) else None)} for g, sh in top]
@@ -612,11 +750,11 @@ def build(max_sets=9, force=False):
                     del delta[g]
             buyers = sorted(((g, d) for g, d in delta.items() if d > 0), key=lambda x: -x[1])[:5]
             sellers = sorted(((g, d) for g, d in delta.items() if d < 0), key=lambda x: x[1])[:5]
-            buyers_a, sellers_a = active_movers(delta, passive_grp, dprv, dcur)
+            buyers_a, sellers_a = active_movers(delta, passive_grp, dprv, dcur, skip={g for g in delta if style_of(g) == STYLE_TRADING})
 
             def mover(g, d):
                 note = "New position" if not dprv.get(g) else ("Sold out" if not dcur.get(g) else f"{'Added' if d > 0 else 'Cut'} {abs(d / dprv[g] * 100):.0f}%")
-                return {"n": g, "sh": d, "note": note}
+                return {"n": g, "sh": d, "note": note, "style": STYLE_INDEX if g in passive_grp else style_of(g)}
             passive = sum(v for c, v in cur.items() if passive_of(c))
             inst, inst0 = trend[-1]["inst"], trend[-2]["inst"]
             net = sum(delta.values())
@@ -644,7 +782,7 @@ def build(max_sets=9, force=False):
             try:  # IR view extras never block the base page
                 # IR view extras: top 25, who drove the quarter, and managers to approach
                 top25 = sorted(grp_cur.items(), key=lambda kv: -kv[1])[:25]
-                out["top25"] = [{"n": g, "style": "Index" if g in passive_grp else "Active / other", "sh": sh,
+                out["top25"] = [{"n": g, "style": STYLE_INDEX if g in passive_grp else style_of(g), "sh": sh,
                                  "pct": r(sh / so * 100, 2) if so else None, "val": r(sh * px, 0) if px else None,
                                  "chg": (r((sh / grp_prv[g] - 1) * 100, 1) if grp_prv.get(g)
                                          else "New" if any(c in comp for c in grp_names[g]) else None),
@@ -664,12 +802,21 @@ def build(max_sets=9, force=False):
                         for g, sh in sorted(grp_cur.items(), key=lambda kv: -kv[1]) if g in passive_grp][:5]
                 out["passive"] = {"trend": ptr, "families": fams, "net": out["flows"]["index"],
                                   "netPct": r(out["flows"]["index"] / so * 100, 2) if so else None}
+                # shareholder base by style: % of shares outstanding held by each kind of investor
+                if so:
+                    sm = Counter()
+                    for g, sh in grp_cur.items():
+                        sm[STYLE_INDEX if g in passive_grp else style_of(g)] += sh
+                    out["styleMix"] = [{"style": k, "pct": r(v / so * 100, 1), "n": sum(1 for g in grp_cur if (STYLE_INDEX if g in passive_grp else style_of(g)) == k)}
+                                       for k, v in sm.most_common()]
                 sec_name = sectors.get(sym)
                 if sec_name:
-                    peers = [s2 for _, s2 in by_sector.get(sec_name, []) if s2 != sym][:25]
+                    peers = size_peers(sym, [s2 for _, s2 in by_sector.get(sec_name, [])], mcap)
                     out["sector"] = sec_name
                     out["peers"] = peers
-                    out["targets"] = peer_targets(set(grp_cur), [group_set(best[s2], TARGET_MIN_VALUE) for s2 in peers], passive_all)
+                    out["peerBasis"] = "size" if mcap.get(sym) else "breadth"
+                    out["targets"] = peer_targets(set(grp_cur), [group_set(best[s2], TARGET_MIN_VALUE) for s2 in peers], passive_all,
+                                                  style_of=style_of)
             except Exception as e:  # noqa: BLE001
                 diag.setdefault("irErr", []).append(f"{sym}:{type(e).__name__}:{str(e)[:60]}")
             write(f"ownership/{sym}.json", out)
