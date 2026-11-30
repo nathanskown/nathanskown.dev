@@ -34,6 +34,60 @@ def market_pct(m):
     return r(last, 1) if last is not None else None
 
 
+def strike_of(m):
+    """The level in a threshold market's ticker (KXFED-26DEC-T4.00 -> 4.0, KXCPI-26NOV-T-0.1 -> -0.1)."""
+    import re
+    t = re.search(r"-T(-?\d+(?:\.\d+)?)$", m.get("ticker") or m.get("id") or "")
+    if t:
+        return float(t.group(1))
+    v = m.get("floor_strike")
+    return float(v) if isinstance(v, (int, float)) else None
+
+
+def _ladder(markets):
+    """(strike, chance) pairs, lowest strike first, with the chance never rising as the strike rises
+    (bid/ask midpoints can wobble by a point between neighbours)."""
+    pts = sorted((m["strike"], m["pct"]) for m in markets if m.get("strike") is not None and m.get("pct") is not None)
+    out, cap = [], 100.0
+    for k, p in pts:
+        cap = min(cap, p)
+        out.append((k, cap))
+    return out
+
+
+def fed_plain(markets, upper):
+    """Kalshi's Fed ladder -> cut / hold / hike odds. Each rung is the chance the target range's upper bound ends at
+    or above that level: with the range at 3.75-4.00%, "4.00%" at 96% and "4.25%" at 4% means a 92% chance of a
+    hold, not a 96% chance of a hike. (The rung for today's upper bound is far above 50% while the next one up is
+    tiny, so the rungs cannot mean strictly above.)"""
+    lad = _ladder(markets)
+    if not lad or upper is None:
+        return []
+    at = dict(lad)
+    ge = lambda x: next((p for k, p in lad if abs(k - x) < 1e-6), (100.0 if x <= lad[0][0] else 0.0))  # noqa: E731
+    lo = upper - 0.25
+    rng = lambda u: f"{u - 0.25:.2f}–{u:.2f}%"  # noqa: E731
+    rows = [("Cut 0.50 pt or more", 100.0 - ge(lo)),
+            (f"Cut 0.25 pt (to {rng(lo)})", ge(lo) - ge(upper)),
+            (f"Hold ({rng(upper)})", ge(upper) - ge(upper + 0.25)),
+            ("Hike 0.25 pt or more", ge(upper + 0.25))]
+    del at
+    return [{"label": a, "pct": r(max(0.0, b), 1)} for a, b in rows]
+
+
+def cpi_plain(markets):
+    """Kalshi's CPI ladder -> chance of each reading. A rung "above x%" pays when the one-decimal monthly change
+    is strictly above x, so the chance of exactly y is rung(y - 0.1) - rung(y)."""
+    lad = _ladder(markets)
+    if len(lad) < 2:
+        return []
+    out = [{"label": f"{lad[0][0]:+.1f}% or lower".replace("+0.0", "0.0").replace("-0.0", "0.0"), "pct": r(100.0 - lad[0][1], 1)}]
+    for (k0, p0), (k1, p1) in zip(lad, lad[1:]):
+        out.append({"label": f"{k1:+.1f}%".replace("+0.0", "0.0").replace("-0.0", "0.0"), "pct": r(max(0.0, p0 - p1), 1)})
+    out.append({"label": f"Above {lad[-1][0]:+.1f}%".replace("+0.0", "0.0"), "pct": r(lad[-1][1], 1)})
+    return [x for x in out if x["pct"] >= 0.5]
+
+
 def fetch_group(series, gid, title, link):
     j = get(f"{BASE}/events", params={"series_ticker": series, "status": "open", "with_nested_markets": "true", "limit": 20})
     events = [e for e in (j.get("events") or []) if e.get("markets")]
@@ -51,7 +105,7 @@ def fetch_group(series, gid, title, link):
             continue
         label = m.get("yes_sub_title") or m.get("subtitle") or m.get("title") or m.get("ticker")
         rows.append({"id": m.get("ticker"), "label": str(label)[:80], "pct": p, "vol": m.get("volume") or m.get("volume_fp"),
-                     "closes": m.get("close_time")})
+                     "closes": m.get("close_time"), "strike": strike_of(m), "strikeType": m.get("strike_type")})
     if not rows:
         raise RuntimeError(f"no priced markets for {series}")
     return {"id": gid, "title": title, "event": ev.get("title"), "link": link, "markets": rows}
