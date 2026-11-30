@@ -78,7 +78,22 @@ def test_pick():
           "unknown job names are dropped")
 
 
+def test_holiday_lists_match():
+    """The page clock in assets/dc-runtime.js keeps a copy of the NYSE list; it must match pipeline/nyse.py."""
+    import re
+    from pathlib import Path
+    from pipeline import jobs, nyse
+    js = (Path(__file__).resolve().parent.parent / "assets" / "dc-runtime.js").read_text()
+    block = js[js.index("F.NYSE = {"):]
+    block = block[:block.index("};")]
+    hol = set(re.findall(r"'(\d{4}-\d{2}-\d{2})'", block[:block.index("early:")]))
+    early = set(re.findall(r"'(\d{4}-\d{2}-\d{2})'", block[block.index("early:"):]))
+    check(hol == set(nyse.HOLIDAYS) and early == set(nyse.EARLY_CLOSE), "page clock holidays match pipeline/nyse.py")
+    check(set(jobs.HOLIDAYS) == set(nyse.HOLIDAYS) and set(jobs.EARLY_CLOSE) == set(nyse.EARLY_CLOSE),
+          "the data bots read the same holiday list")
+
+
 if __name__ == "__main__":
-    for t in (test_redact, test_clock, test_merge, test_pick):
+    for t in (test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match):
         t()
     print("all pipeline tests passed")

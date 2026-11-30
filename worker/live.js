@@ -180,8 +180,12 @@ async function partTiles(env) {
   if (!tiles.length) throw new Error("no tile prices");
   const sectors = SECTORS.filter(([s]) => sp[s]).map(([sym, name]) => ({ sym, name, pct: sp[sym].pct }));
   const watch = watchSyms.filter((s) => sp[s]).map((s) => ({ sym: s, name: s, price: sp[s].price, pct: sp[s].pct, inUniverse: s in universe }));
-  const asOf = Math.max(0, ...tiles.map((t) => t.time || 0));
-  return { updated: nowIso(), asOf, tiles, sectors, watch };
+  // asOf is the last US index trade, so a Friday close stays dated Friday all weekend; liveAsOf is the newest trade of
+  // any tile (futures, crypto and FX trade around the clock). Same split as pipeline/jobs.py _as_of.
+  const INDEX_IDS = new Set(["spx", "ixic", "dji", "rut"]);
+  const asOf = Math.max(0, ...tiles.filter((t) => INDEX_IDS.has(t.id)).map((t) => t.time || 0)) || null;
+  const liveAsOf = Math.max(0, ...tiles.map((t) => t.time || 0)) || null;
+  return { updated: nowIso(), asOf, liveAsOf, tiles, sectors, watch };
 }
 
 async function partMovers(env) {
