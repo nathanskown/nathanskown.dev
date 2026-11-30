@@ -542,7 +542,7 @@ class Component extends DCLogic {
     var heat = function (p) {
       if (p === undefined || p === null) return { v: '—', st: '' };
       var a = Math.max(0, Math.min(1, p));
-      return { v: pct(p), st: p >= 0.995 ? 'color: #000; background: #ffc53d; font-weight: 600; text-shadow: none' :
+      return { v: pct(p), st: p >= 0.995 ? 'color: #000; background: #ffb84d; font-weight: 600; text-shadow: none' :
         'background: rgba(61,242,255,' + (0.04 + a * 0.42).toFixed(3) + '); color: ' + (a >= 0.5 ? '#ffffff' : a >= 0.1 ? '#dcfcff' : '#80d4de') + (a >= 0.5 ? '; font-weight: 600' : '') };
     };
     var rate = function (v, dp) { return { v: (v > 0 ? '+' : '') + (v || 0).toFixed(dp), st: v > 0 ? 'color: var(--up)' : v < 0 ? 'color: var(--dn)' : '' }; };
@@ -640,7 +640,7 @@ class Component extends DCLogic {
     }
     if (key === 'Injuries') {
       var d = S.injuries[lg], q = (S.iq || '').trim().toLowerCase();
-      var stCol = function (s) { return /out|reserve|suspen/i.test(s || '') ? 'color: var(--dn)' : /doubt|question|day/i.test(s || '') ? 'color: #ffd166' : ''; };
+      var stCol = function (s) { return /out|reserve|suspen/i.test(s || '') ? 'color: var(--dn)' : /doubt|question|day/i.test(s || '') ? 'color: #ffb84d' : ''; };
       var tl = [];
       if (d && d.teams) Object.keys(d.teams).forEach(function (id) {
         var t = idx[id] || {}, name = t.name || id;

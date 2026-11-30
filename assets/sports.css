@@ -86,13 +86,16 @@ body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:50;bac
 .t-hide-sm{display:none !important}
 .t-fbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-left:8px}
 .t-fbar::-webkit-scrollbar{display:none}
-.t-fbar{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+/* the page keys scroll sideways on a phone: a MORE tab pinned to the right edge says there are more pages */
+.t-fbar::after{content:"MORE ›";content:"MORE ›"/"";position:sticky;right:0;flex:none;display:flex;align-items:center;padding:0 10px 0 12px;margin-left:auto;background:var(--a);color:#000;font-weight:600;font-size:var(--fs-sm);letter-spacing:.06em;box-shadow:-8px 0 8px var(--a);border-left:1px solid rgba(0,0,0,.35);pointer-events:none}
 .t .t-fkey{min-height:44px;white-space:nowrap}
 .t-fbar-title{display:none}
 .t-cmd{margin:4px 8px 8px}
 .t h1{font-size:40px !important}
 }
 @media (prefers-reduced-motion:reduce){.t *{animation:none !important;transition:none !important}}
+/* laptop widths (about 1366px): tighter page keys so the bar stays on one line */
+@media (min-width:761px) and (max-width:1500px){.t .t-fkey{padding:0 8px}.t-fbar-title{margin-right:8px}}
 
 /* sports extras */
 .t-sub2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:var(--fs)}
@@ -160,42 +163,43 @@ body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:50;bac
 .t .s-btn.s-off:hover{background:var(--a);color:#000}
 
 /* ==========================================================================
-   v2 look: brighter cyan with a blue/violet gradient, team colors, a red LIVE
-   accent and gold for house picks and rankings. Everything above still applies;
-   these rules retune it.
+   v2 look: the locked sports cyan (#3df2ff) and shades derived from it, team colors,
+   red (the site's down color) for LIVE, and the site's warning amber for house picks,
+   rankings and focus. Flat fills only: no decorative gradients. Everything above still
+   applies; these rules retune it.
    ========================================================================== */
 body{background:#03070c}
 .t{--a:#3df2ff;--hi:#dcfcff;--wh:#ffffff;--dim:#80d4de;--dim2:#62b3bd;--mute:#2a5a63;--line:#18434c;--line2:#0f2c33;--band:#0a222a;--panel:#050c11;--hover:#0c232b;
---up:#3dff95;--dn:#ff5470;--gold:#ffc53d;--live:#ff3b5c;--blue:#4aa8ff;--violet:#8b7dff;
-background:radial-gradient(1200px 520px at 50% -180px,rgba(61,242,255,.10),transparent 70%),radial-gradient(900px 600px at 100% 30%,rgba(139,125,255,.05),transparent 70%),#03070c;
+--up:#4ade80;--dn:#ff5f56;--gold:#ffb84d;--live:#ff5f56;--blue:#3df2ff;--violet:#3df2ff;
+background:#03070c;
 text-shadow:0 0 5px rgba(61,242,255,.18)}
-.t a:focus-visible,.t button:focus-visible,.t input:focus-visible,.t select:focus-visible,.t [tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 4px rgba(255,197,61,.18)}
-.t-skip{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;background:#ffc53d;color:#000 !important;font:600 var(--fs) 'IBM Plex Mono',ui-monospace,monospace;text-decoration:none}
+.t a:focus-visible,.t button:focus-visible,.t input:focus-visible,.t select:focus-visible,.t [tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 4px rgba(255,184,77,.18)}
+.t-skip{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;background:#ffb84d;color:#000 !important;font:600 var(--fs) 'IBM Plex Mono',ui-monospace,monospace;text-decoration:none}
 .t-skip:focus{top:8px}
 
 /* header chrome */
-.t-title{background:linear-gradient(90deg,#071219,#05090d)}
+.t-title{background:#071219}
 .t-dot{background:var(--live);box-shadow:0 0 8px var(--live)}
-.t-fbar{background:linear-gradient(90deg,#3df2ff 0%,#4ab8ff 55%,#8b7dff 100%);box-shadow:0 0 24px rgba(61,242,255,.18)}
+.t-fbar{background:var(--a);box-shadow:0 0 24px rgba(61,242,255,.18)}
 .t .t-fkey{font-weight:500;transition:background .12s,color .12s}
 .t .t-fkey:hover{background:rgba(0,0,0,.82);color:var(--a)}
 .t .t-fkey.is-on{background:#000;color:var(--a);box-shadow:inset 0 -3px 0 var(--a)}
-.t-prompt{background:linear-gradient(90deg,#3df2ff,#4ab8ff)}
+.t-prompt{background:var(--a)}
 .t-cmd:focus-within{border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 0 22px rgba(61,242,255,.18)}
 .t-tag{background:var(--a)}
 .t .is-on .dim{color:rgba(0,0,0,.62) !important}
 
 /* headings */
-.t h1{background:linear-gradient(92deg,#ffffff 0%,#bff9ff 35%,#3df2ff 65%,#4ab8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent !important;text-shadow:none !important;filter:drop-shadow(0 0 14px rgba(61,242,255,.32))}
+.t h1{color:var(--hi) !important;text-shadow:0 0 2px var(--a),0 0 18px rgba(61,242,255,.35) !important}
 .s-kicker{display:flex;align-items:center;gap:8px;font-size:var(--fs);letter-spacing:calc(.18em*var(--ls,1));text-transform:uppercase;color:var(--dim);margin-bottom:6px}
-.s-kicker::before{content:"";width:18px;height:2px;background:linear-gradient(90deg,var(--a),var(--violet))}
+.s-kicker::before{content:"";width:18px;height:2px;background:var(--a)}
 
 /* panels */
-.t-panel{background:linear-gradient(180deg,#061017,#040a0f);border-color:var(--line);box-shadow:inset 0 1px 0 rgba(61,242,255,.06)}
-.t-ph{background:linear-gradient(90deg,rgba(61,242,255,.16),rgba(61,242,255,.05) 55%,rgba(61,242,255,.02));border-left:3px solid var(--a);border-bottom:1px solid var(--line)}
+.t-panel{background:#050c11;border-color:var(--line);box-shadow:inset 0 1px 0 rgba(61,242,255,.06)}
+.t-ph{background:rgba(61,242,255,.10);border-left:3px solid var(--a);border-bottom:1px solid var(--line)}
 .t-ph h2{font-size:var(--fs);letter-spacing:calc(.1em*var(--ls,1));text-transform:uppercase;color:var(--wh)}
 .t-pn{color:var(--a)}
-.t .t-card > :first-child{background:linear-gradient(90deg,rgba(61,242,255,.16),rgba(61,242,255,.04)) !important;border-left:3px solid var(--a)}
+.t .t-card > :first-child{background:rgba(61,242,255,.10) !important;border-left:3px solid var(--a)}
 .t .t-card > :first-child h2,.t .t-card > h2:first-child{text-transform:uppercase;letter-spacing:calc(.1em*var(--ls,1));font-size:var(--fs) !important;color:var(--wh) !important}
 .t .t-card > :first-child h2::before,.t .t-card > h2:first-child::before{color:var(--a)}
 
@@ -203,40 +207,40 @@ text-shadow:0 0 5px rgba(61,242,255,.18)}
 .s-tbl td,.s-tbl th{font-variant-numeric:tabular-nums}
 .s-tbl tbody tr{transition:background .12s}
 .s-tbl tbody tr:hover{background:rgba(61,242,255,.06)}
-.s-tbl tr.me td,.s-tbl tr.me th{background:linear-gradient(90deg,rgba(255,197,61,.16),rgba(255,197,61,.04));color:var(--wh);box-shadow:inset 3px 0 0 var(--gold)}
+.s-tbl tr.me td,.s-tbl tr.me th{background:rgba(255,184,77,.10);color:var(--wh);box-shadow:inset 3px 0 0 var(--gold)}
 
 /* tabs and chips */
 .t .s-tab,.t .t-chipl,.t .t-tab{transition:border-color .12s,color .12s,background .12s}
-.t .s-tab.is-on,.t .t-chipl.is-on,.t .t-tab.is-on{background:linear-gradient(90deg,#3df2ff,#4ab8ff);border-color:transparent;color:#000;font-weight:600}
+.t .s-tab.is-on,.t .t-chipl.is-on,.t .t-tab.is-on{background:var(--a);border-color:transparent;color:#000;font-weight:600}
 .t .s-tab:hover:not(.is-on),.t .t-chipl:hover:not(.is-on){border-color:var(--a);color:var(--wh);background:rgba(61,242,255,.06)}
-.s-live{color:var(--live);text-shadow:0 0 8px rgba(255,59,92,.6);animation:pulse 1.4s ease-in-out infinite}
+.s-live{color:var(--live);text-shadow:0 0 8px rgba(255,95,86,.6);animation:pulse 1.4s ease-in-out infinite}
 
 /* buttons */
-.t .s-btn{background:linear-gradient(90deg,#3df2ff,#4ab8ff);box-shadow:0 0 18px rgba(61,242,255,.22)}
+.t .s-btn{background:var(--a);box-shadow:0 0 18px rgba(61,242,255,.22)}
 .t .s-btn:hover{background:#fff}
 .t .s-go{transition:border-color .12s,background .12s}
 .t .s-go:hover{background:var(--a);color:#000;text-shadow:none}
 
 /* stat tiles */
-.s-stat{background:linear-gradient(180deg,#07131b,#03080c);border-color:var(--line);position:relative;overflow:hidden}
-.s-stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--a),var(--violet))}
+.s-stat{background:#060f15;border-color:var(--line);position:relative;overflow:hidden}
+.s-stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--a)}
 .s-stat .v{color:var(--wh);text-shadow:0 0 12px rgba(61,242,255,.35)}
 .s-bar{background:#0e2128;height:8px}
-.s-bar > i{background:linear-gradient(90deg,#3df2ff,#4ab8ff)}
+.s-bar > i{background:var(--a)}
 
 /* summary strip on the scores page */
 .s-strip{display:flex;flex-wrap:wrap;gap:8px}
 .s-strip > div{min-width:118px;padding:8px 12px;background:rgba(0,0,0,.55);border:1px solid var(--line)}
 .s-strip .k{display:block;font-size:var(--fs);letter-spacing:calc(.16em*var(--ls,1));color:var(--dim)}
 .s-strip .v{display:block;font-family:'VT323',ui-monospace,monospace;font-size:30px;line-height:1;color:var(--wh)}
-.s-strip .v.live{color:var(--live);text-shadow:0 0 14px rgba(255,59,92,.55)}
+.s-strip .v.live{color:var(--live);text-shadow:0 0 14px rgba(255,95,86,.55)}
 .s-strip .s{display:block;font-size:var(--fs);color:var(--hi);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* scorebug cards */
-.sb{position:relative;background:linear-gradient(180deg,#08141c,#03080c);border:1px solid var(--line);padding:10px 12px 10px 12px;min-width:0;transition:border-color .15s,transform .15s,box-shadow .15s}
+.sb{position:relative;background:#060f15;border:1px solid var(--line);padding:10px 12px 10px 12px;min-width:0;transition:border-color .15s,transform .15s,box-shadow .15s}
 .sb:hover{border-color:var(--a);transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 0 1px rgba(61,242,255,.25)}
-.sb.is-live{border-color:rgba(255,59,92,.75);box-shadow:0 0 0 1px rgba(255,59,92,.25),0 0 26px rgba(255,59,92,.14)}
-.sb.is-live::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--live),transparent);background-size:200% 100%;animation:sb-sweep 2.4s linear infinite}
+.sb.is-live{border-color:rgba(255,95,86,.75);box-shadow:0 0 0 1px rgba(255,95,86,.25),0 0 26px rgba(255,95,86,.14)}
+.sb.is-live::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--live)}
 .sb.is-go{cursor:pointer}
 .sb.is-fol{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
 .sb.is-final{opacity:.92}
@@ -244,8 +248,8 @@ text-shadow:0 0 5px rgba(61,242,255,.18)}
 .s-tc{width:4px;height:22px;flex:none;border-radius:1px}
 .s-sc{font-family:'VT323',ui-monospace,monospace;font-size:28px;line-height:1;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
 .s-pill{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:0 8px;font-size:var(--fs);letter-spacing:calc(.12em*var(--ls,1));text-transform:uppercase;border:1px solid var(--line);color:var(--hi);text-shadow:none}
-.s-pill.live{background:#d61f45;border-color:#ff3b5c;color:#fff;font-weight:600;box-shadow:0 0 14px rgba(255,59,92,.45)}
-.s-pill.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.2s ease-in-out infinite}
+.s-pill.live{background:#ff5f56;border-color:#ff5f56;color:#000;font-weight:600;box-shadow:0 0 14px rgba(255,95,86,.45)}
+.s-pill.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#000;animation:pulse 1.2s ease-in-out infinite}
 .s-pill.final{color:var(--dim)}
 .s-pill.pre{color:var(--a);border-color:rgba(61,242,255,.35)}
 .s-house{color:var(--gold)}
@@ -253,7 +257,7 @@ text-shadow:0 0 5px rgba(61,242,255,.18)}
 
 /* team color bands (team and game pages) */
 .s-band{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.s-band::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+
 .s-band > *{position:relative}
 .s-bigscore{font-family:'VT323',ui-monospace,monospace;font-size:clamp(64px,9vw,112px);line-height:.9;color:#fff;text-shadow:0 0 22px rgba(255,255,255,.25),0 0 2px #fff;font-variant-numeric:tabular-nums}
 .s-vs{display:block;width:100%;height:10px;background:var(--hb,#18434c);position:relative}
@@ -261,7 +265,7 @@ text-shadow:0 0 5px rgba(61,242,255,.18)}
 
 /* bottom-line crawl, on every sports page */
 .s-crawl{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;height:34px;background:rgba(2,6,10,.94);border-top:1px solid var(--line,#18434c);backdrop-filter:blur(6px);font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:var(--fs);color:#dcfcff}
-.s-crawl-l{display:flex;align-items:center;gap:6px;padding:0 12px;background:linear-gradient(90deg,#3df2ff,#4ab8ff);color:#000;font-weight:600;letter-spacing:calc(.12em*var(--ls,1));white-space:nowrap}
+.s-crawl-l{display:flex;align-items:center;gap:6px;padding:0 12px;background:#3df2ff;color:#000;font-weight:600;letter-spacing:calc(.12em*var(--ls,1));white-space:nowrap}
 .s-crawl-win{flex:1 1 auto;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
 .s-crawl-track{display:flex;width:max-content;height:100%;animation:s-crawl 90s linear infinite}
 .s-crawl:hover .s-crawl-track,.s-crawl:focus-within .s-crawl-track,.s-crawl.is-paused .s-crawl-track{animation-play-state:paused}
@@ -270,12 +274,12 @@ text-shadow:0 0 5px rgba(61,242,255,.18)}
 .s-crawl a:hover,.s-crawl a:focus-visible{background:#0c232b;color:#fff;outline-offset:-2px}
 .s-crawl b{color:#3df2ff;font-weight:600;letter-spacing:calc(.08em*var(--ls,1))}
 .s-crawl .w{color:#fff;font-weight:600}
-.s-crawl .lv{color:#ff3b5c;font-weight:600}
+.s-crawl .lv{color:#ff5f56;font-weight:600}
 .s-crawl .lv::before{content:"● "}
 .s-crawl .st{color:#80d4de}
 .s-crawl button{flex:none;width:44px;border:0;border-left:1px solid #18434c;background:#000;color:#dcfcff;font:inherit;cursor:pointer}
 .s-crawl button:hover{background:#3df2ff;color:#000}
-.s-crawl button:focus-visible{outline:2px solid #ffc53d;outline-offset:-2px}
+.s-crawl button:focus-visible{outline:2px solid #ffb84d;outline-offset:-2px}
 body.has-crawl{padding-bottom:34px}
 @keyframes s-crawl{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.s-crawl-track{animation:none}.s-crawl-win{overflow-x:auto}.sb:hover{transform:none}}
@@ -318,7 +322,7 @@ body.has-crawl{padding-bottom:34px}
 .hs-lbl b{display:block;color:#fff;font-weight:600}
 .hs-lbl span{display:block;font-size:var(--fs);line-height:1.45}
 .hs-bar{position:relative;height:26px;background:#000;border:1px solid var(--line)}
-.hs-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(61,242,255,.28),rgba(61,242,255,.75))}
+.hs-bar i{position:absolute;left:0;top:0;bottom:0;background:rgba(61,242,255,.55)}
 .hs-bar span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:var(--fs);color:#fff;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}
 .hs-num{text-align:right;font-variant-numeric:tabular-nums}
 .hs-num b{display:block;color:#fff;font-weight:600}
