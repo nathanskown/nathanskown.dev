@@ -77,6 +77,21 @@
     return t;
   }
 
+  /* split-year leagues (ESPN numbers the season by the year it ends): 2027 -> '2026–27' */
+  var SPLIT = { nhl: 1, nba: 1, ncaab: 1, ncaah: 1 };
+  function seasonLabel(lg, yr) {
+    var y = parseInt(yr, 10);
+    if (!y) return '';
+    return SPLIT[lg] ? (y - 1) + '–' + String(y).slice(2) : String(y);
+  }
+  /* how current a ratings file is: the Eastern game day of the latest final it includes, plus when the data was last checked */
+  function ratingsAsOf(m, checked) {
+    var out = [];
+    if (m && m.through) out.push('latest final included: ' + gameDay(m.through + 'Z') + ' game, ' + startTime(m.through + 'Z') + ' start');
+    if (checked && window.F) out.push('data checked ' + window.F.day(checked) + ' ' + window.F.time(checked) + ' ' + (window.TZL || ''));
+    return out.join(' · ');
+  }
+
   // live feeds are shared for 20 seconds, so the page and the score crawl don't fetch the same scoreboard twice
   var recent = {};
   function get(url) {
@@ -705,7 +720,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crawl); else setTimeout(crawl, 0);
   }
 
-  window.SD = { follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
+  window.SD = { seasonLabel: seasonLabel, ratingsAsOf: ratingsAsOf, follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
     standingsLive: standingsLive, slimStandings: slimStandings,
     etKey: etKey, etToday: etToday, etDates: etDates, etHour: etHour, gameDay: gameDay, placeholderTime: placeholderTime, startTime: startTime, normEvent: normEvent, teamHref: teamHref, gameHref: gameHref, project: project, liveProb: liveProb, wpSeries: wpSeries, shareCard: shareCard, Phi: Phi, num: num, teamList: teamList, findTeams: findTeams };
 })();

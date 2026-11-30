@@ -24,7 +24,7 @@
 </div>
 <form class="t-cmd" data-cmd>
 <label for="teamsSearch" class="t-prompt">SEARCH ›</label>
-<input id="teamsSearch" class="t-input" type="search" placeholder="SEARCH ANY TEAM" autocomplete="off" enterkeyhint="go">
+<input id="teamsSearch" class="t-input" type="search" placeholder="TEAM OR PAGE NAME" autocomplete="off" enterkeyhint="go">
 </form>
 <nav class="t-fbar" aria-label="Sports pages">
 <span class="t-fbar-title">Sports</span>
@@ -57,7 +57,7 @@
 </div>
 <div style="max-width: 520px">
 <label for="teamFilter" class="sr">Filter teams</label>
-<input id="teamFilter" class="s-input" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Filter by name, city or conference (searches every league)" autocomplete="off">
+<input id="teamFilter" class="s-input" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Team name, city or conference (all leagues)" autocomplete="off">
 </div>
 <div class="s-note">{{note}}</div>
 </section>
@@ -152,7 +152,7 @@ class Component extends DCLogic {
     return {
       tabs: tabs, q: S.q, groups: groups, onQ: function (e) { self.setState({ q: e.target.value }); },
       title: q ? 'Team search' : L.label + ' teams', statusTag: S.index ? 'DATA' : (S.err ? 'DATA UNAVAILABLE' : 'LOADING…'),
-      note: q ? '' : (all[lg] ? all[lg].length + ' teams. Grouped by ' + (lg.indexOf('ncaa') === 0 ? 'conference' : 'division') + '. Rating is the house model’s margin against an average team; blank until a team has played enough games.' : ''),
+      note: q ? '' : (all[lg] ? all[lg].length + ' teams. Grouped by ' + (lg.indexOf('ncaa') === 0 ? 'conference' : 'division') + '. Rating is the house model’s margin against an average team; blank until a team has played enough games.' + (SD.ratingsAsOf(S.models[lg], (S.status || {}).updated) ? ' Ratings are rebuilt as finals come in; ' + SD.ratingsAsOf(S.models[lg], (S.status || {}).updated) + '.' : '') : ''),
       empty: !!S.index && !groups.length, emptyText: q ? 'No team matches “' + S.q + '”.' : 'No teams in this league’s index yet.',
       updated: S.status && S.status.updated ? 'Updated ' + F.day(S.status.updated) + ' ' + F.time(S.status.updated) + ' ' + window.TZL : ''
     };
