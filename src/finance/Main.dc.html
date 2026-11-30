@@ -92,6 +92,11 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-hide-sm{display:none !important}
 .t-fbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-left:8px}
 .t-fbar::-webkit-scrollbar{display:none}
+.q-strip{scrollbar-width:thin;scrollbar-color:#3D2C13 transparent}
+.q-strip::-webkit-scrollbar{height:6px}
+.q-strip::-webkit-scrollbar-track{background:transparent}
+.q-strip::-webkit-scrollbar-thumb{background:#3D2C13;border-radius:0}
+.q-strip::-webkit-scrollbar-thumb:hover{background:#6B4E22}
 .t .t-fkey{min-height:44px;white-space:nowrap}
 .t-fbar-title{display:none}
 .t-cmd{margin:4px 8px 8px}
@@ -139,12 +144,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <main style="max-width: 1280px; margin: 0 auto; padding: 22px 24px 56px; box-sizing: border-box; min-height: 1800px">
 
 <sc-if value="{{hasRecent}}" hint-placeholder-val="{{ false }}">
-<nav aria-label="Recently viewed" style="display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: thin">
+<nav class="q-strip" aria-label="Recently viewed" style="display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px">
 <span style="flex: none; color: #A87933; font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); margin-right: 4px">RECENT</span>
 <sc-for list="{{recent}}" as="rc" hint-placeholder-count="5"><a href="{{rc.href}}" class="{{rc.cls}}" style="flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border: 1px dashed #382811; background: #000; font-size:var(--fs)">{{rc.t}}</a></sc-for>
 </nav>
 </sc-if>
-<nav aria-label="Tracked tickers" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: thin; align-items: center">
+<nav class="q-strip" aria-label="Tracked tickers" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; align-items: center">
 <span style="flex: none; color: #A87933; font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); margin-right: 4px" title="Moves from the last full trading session, built nightly">PRIOR CLOSE</span>
 <sc-for list="{{picker}}" as="pk" hint-placeholder-count="12">
 <a href="{{pk.href}}" class="{{pk.cls}}" style="flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border: 1px solid #382811; background: #000; font-size:var(--fs); white-space: nowrap">{{pk.t}} <span style="color: {{pk.color}}">{{pk.chg}}</span></a>
@@ -222,8 +227,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <path d="{{areaPath}}" fill="{{trendFill}}" stroke="none"></path>
 <path d="{{linePath}}" fill="none" stroke="{{trendColor}}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
 </svg>
-<div style="display: flex; justify-content: space-between; color: #A87933; font-size:var(--fs); font-family: 'IBM Plex Mono', monospace; margin-top: 6px">
-<sc-for list="{{xLabels}}" as="x" hint-placeholder-count="5"><span>{{x}}</span></sc-for>
+<div style="position: relative; height: 1.5em; color: #A87933; font-size:var(--fs); font-family: 'IBM Plex Mono', monospace; margin-top: 6px">
+<sc-for list="{{xLabels}}" as="x" hint-placeholder-count="5"><span style="{{x.st}}">{{x.t}}</span></sc-for>
 </div>
 </div>
 <div aria-hidden="true" style="display: flex; flex-direction: column; justify-content: space-between; height: 280px; padding: 8px 0 12px; box-sizing: border-box; color: #A87933; font-size:var(--fs); font-family: 'IBM Plex Mono', monospace; text-align: right; width: 64px">
@@ -593,14 +598,31 @@ class Component extends DCLogic {
     var dPrev = Q.quote.prev, dChg = Q.quote.price != null && dPrev ? Q.quote.price - dPrev : null, up = (dChg === null ? chg : dChg) >= 0;
     var rUp = chg >= 0;
     var ts = ch.t || [];
-    var xLabels = ts.length ? [0, 0.25, 0.5, 0.75, 1].map(function (f) {
-      var t0 = ts[Math.min(ts.length - 1, Math.round(f * (ts.length - 1)))];
-      if (cur === '1D') return F.time(t0);
-      var d = new Date(t0 * 1000);
-      if (cur === '5Y') return String(d.getFullYear());
-      if (cur === '1Y' || cur === '6M' || cur === 'YTD') return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }) : [];
+    /* x-axis: ticks on calendar boundaries (hour, day, week, month or year), thinned to an even step and placed where they fall */
+    var xLabels = [];
+    if (ts.length > 1) {
+      var keyOf = function (d) {
+        if (cur === '1D') return d.getHours();
+        if (cur === '5D') return d.toDateString();
+        if (cur === '1M') { var m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return m.toDateString(); }
+        if (cur === '5Y') return d.getFullYear();
+        return d.getFullYear() * 12 + d.getMonth();
+      };
+      var fmtTick = function (d) {
+        if (cur === '1D') return F.time(d.getTime() / 1000);
+        if (cur === '5Y') return String(d.getFullYear());
+        if (cur === '5D' || cur === '1M') return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return d.toLocaleDateString('en-US', { month: 'short' }) + " '" + String(d.getFullYear()).slice(2);
+      };
+      var bounds = [], prevKey = keyOf(new Date(ts[0] * 1000));
+      for (var bi = 1; bi < ts.length; bi++) { var kd = new Date(ts[bi] * 1000), kk = keyOf(kd); if (kk !== prevKey) { bounds.push(bi); prevKey = kk; } }
+      var stepN = Math.max(1, Math.ceil(bounds.length / 5));
+      if (cur === '6M' || cur === '1Y' || cur === 'YTD') stepN = [1, 2, 3, 6].filter(function (n) { return bounds.length / n <= 6; })[0] || 6;
+      xLabels = bounds.filter(function (b, n) { return n % stepN === 0; }).map(function (b) {
+        var pct = b / (ts.length - 1) * 100;
+        return { t: fmtTick(new Date(ts[b] * 1000)), st: 'position: absolute; top: 0; white-space: nowrap; left: ' + pct.toFixed(2) + '%; transform: translateX(' + (pct < 6 ? '0' : pct > 94 ? '-100%' : '-50%') + ')' };
+      });
+    }
     var ranges = ['1D', '5D', '1M', '6M', 'YTD', '1Y', '5Y'].map(function (id) {
       var on = id === cur;
       return { id: id, pressed: on ? 'true' : 'false', pick: function () {
@@ -610,8 +632,10 @@ class Component extends DCLogic {
         btnStyle: 'min-width: 44px; height: 36px; padding: 0 10px; border: none; border-radius: 0; cursor: pointer; font-family: IBM Plex Mono, monospace; font-size: var(--fs); font-weight: 500; ' + (on ? 'background: #FFB84D; color: #000000; text-shadow: none;' : 'background: transparent; color: #C99442;') };
     });
     var S = Q.stats || {};
+    /* market cap and P/E move with the price: say which price they use */
+    var capWhen = Q.liveOverlay ? ' · latest price' : ((Q.quote || {}).time ? ' · ' + F.day(Q.quote.time) + ' close' : '');
     var stats = [
-      { label: 'Market cap', value: F.money(S.mcap, 2) }, { label: 'P/E (TTM)', value: S.pe ? F.n(S.pe, 1) + 'x' : '—' },
+      { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : '—' },
       { label: 'EPS (TTM)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: S.divYield ? F.n(S.divYield, 2) + '%' : 'None' },
       { label: '52-week range', value: F.n(S.lo52, 2) + ' – ' + F.n(S.hi52, 2) }, { label: 'Avg. volume (3M)', value: F.big(S.avgVol3m) },
       { label: 'Beta (5Y, weekly)', value: S.beta !== null && S.beta !== undefined ? F.n(S.beta, 2) : '—' }, { label: 'Shares out.', value: F.big(S.shares) + (S.sharesAsOf && S.shares ? ' (' + S.sharesAsOf + ')' : '') }
@@ -633,14 +657,27 @@ class Component extends DCLogic {
         ytd: F.pct(p.ytd, 1), y1: F.pct(p.y1, 1), ytdStyle: cs(p.ytd), y1Style: cs(p.y1, true),
         rowStyle: 'text-align: right; font-family: IBM Plex Mono, monospace;' + (p.me ? ' background: #261C0C;' : '') };
     });
+    /* the real publisher, read from the story's own address (Yahoo's feed carries many outlets) */
+    var pubOf = function (link) { var m = /^https?:\/\/(?:www\.|finance\.|news\.)?([^\/?#]+)/i.exec(link || ''); return m ? m[1].toLowerCase() : 'Yahoo Finance'; };
+    /* SEC lists insiders surname first ('LEVINSON ARTHUR D'): show 'Arthur D Levinson'; firms and trusts keep their order */
+    var ENT = /\b(llc|inc|corp|corporation|trust|lp|l\.p\.|fund|capital|holdings?|partners|ltd|plc|group|management|company|co|foundation|bank|n\.a\.|ag|sa)\b/i;
+    var person = function (raw, done) {
+      var s = String(raw || '?').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      var nice = s === s.toUpperCase() || s === s.toLowerCase() ? s.toLowerCase().replace(/(^|[\s'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }) : s;
+      if (done || ENT.test(s)) return done ? s : nice;
+      var p = nice.split(' ');
+      if (p.length < 2) return nice;
+      var suf = p.length > 2 && /^(jr|sr|ii|iii|iv|md|phd)\.?$/i.test(p[p.length - 1]) ? [p.pop()] : [];
+      return p.slice(1).concat(p.slice(0, 1), suf).join(' ');
+    };
+    var dayY = function (iso) { return iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; };
     var I = Q.insider || { rows: [] };
     var insiders = (I.rows || []).slice(0, 10).map(function (x) {
-      // an option exercise's "price" is the strike, so shares × price isn't what the stake is worth: value it at today's price
+      // an option exercise is priced at its exercise (strike) price, and valued at that price on the day: what the filing reports
       var isEx = x.code === 'M' || x.code === 'X';
-      var unit = isEx ? (Q.quote || {}).price : x.price;
-      var val = x.shares && unit ? x.shares * unit : null;
-      return { d: F.day(x.date || x.filed), n: x.name, role: x.role || '', type: x.type + (x.code === 'S' && x.plan ? ' · 10b5-1' : ''),
-        sh: F.n(x.shares, 0), px: x.price ? F.usd(x.price, 2) + (isEx ? ' strike' : '') : '—', val: val ? F.money(val) + (isEx ? ' now' : '') : '—',
+      var val = x.value || (x.shares && x.price ? x.shares * x.price : null);
+      return { d: F.day(x.date || x.filed), n: person(x.name, x.nameFmt === 'first-last'), role: x.role || '', type: x.type + (x.code === 'S' && x.plan ? ' · 10b5-1' : ''),
+        sh: F.n(x.shares, 0), px: x.price ? F.usd(x.price, 2) + (isEx ? ' exercise' : '') : '—', val: val ? F.money(val) + (isEx ? ' at exercise' : '') : '—',
         color: x.code === 'P' ? UP : (x.code === 'S' ? DN : '#FFB84D') };
     });
     var insTiles = [
@@ -649,13 +686,18 @@ class Component extends DCLogic {
       { k: 'Open-market sales', v: String(I.sales || 0), color: '#FFD89D' },
       { k: 'Sales under 10b5-1 plans', v: (I.planSales || 0) + ' of ' + (I.sales || 0), color: '#FFD89D' }
     ];
-    var bigs = (Q.holders5 || []).map(function (h) {
+    /* 5%+ holders: newest first, one row per filer (amendments collapse to the latest) */
+    var fkey = function (n) { return String(n || '').toLowerCase().replace(/\b(llc|inc|corp|co|ltd|lp|plc|the)\b/g, '').replace(/[^a-z0-9]/g, ''); };
+    var seen5 = {};
+    var h5 = (Q.holders5 || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })
+      .filter(function (h) { var k = fkey(h.filer) || h.url; if (seen5[k]) return false; seen5[k] = 1; return true; });
+    var bigs = h5.map(function (h) {
       var act = h.activist;
-      return { n: h.filer ? F.firm(h.filer) : 'Filer', note: act ? 'activist-eligible 13D' : 'passive 13G', form: h.form, d: F.day(h.date), url: h.url,
+      return { n: h.filer ? F.firm(h.filer) : 'Filer', note: act ? 'activist-eligible 13D' : 'passive 13G', form: h.form, d: dayY(h.date), url: h.url,
         formStyle: 'font-size:var(--fs); font-weight: 600; padding: 2px 10px; border-radius: 0; ' + (act ? 'background: #2A0F0D; border: 1px solid #7A2A24; color: #FF8A80;' : 'background: #1A1309; border: 1px solid #4A3517; color: #FFB84D;') };
     });
     var cutoff = Date.now() - 180 * 86400000;
-    var act = (Q.holders5 || []).filter(function (h) { return h.activist && new Date(h.date).getTime() >= cutoff; })[0];
+    var act = h5.filter(function (h) { return h.activist && new Date(h.date).getTime() >= cutoff; })[0];
     var idxRows = (Q.index || []).map(function (ix) {
       return { n: ix.name, status: ix.member === null || ix.member === undefined ? 'Data unavailable' : ix.member ? 'Member' : 'Not a member',
         statusStyle: 'font-size: var(--fs-sm); font-weight: 600; padding: 2px 10px; border-radius: 0; white-space: nowrap; ' + (ix.member ? 'background: #FFB84D; color: #000; text-shadow: none;' : 'background: #1A1309; border: 1px solid #4A3517; color: #C99442;') };
@@ -708,7 +750,7 @@ class Component extends DCLogic {
       ownChgColor: O && O.instChg >= 0 ? UP : DN, ownHolders: O ? F.n(O.holders, 0) + ' holders · ' + (O.holdersChg >= 0 ? '+' : '−') + Math.abs(O.holdersChg) : '',
       ownBars: ownBars, ownBuy: O ? O.buyers.slice(0, 3).map(mv) : [], ownSell: O ? O.sellers.slice(0, 3).map(mv) : [], ownRead: O ? O.read : '',
       ownHref: 'Ownership.dc.html?ticker=' + Q.sym,
-      news: (Q.news || []).map(function (n) { return { h: n.title, link: n.link, meta: 'Yahoo Finance · ' + F.day(n.published) }; })
+      news: (Q.news || []).map(function (n) { return { h: n.title, link: n.link, meta: (n.publisher || pubOf(n.link)) + ' · via Yahoo Finance · ' + F.day(n.published) }; })
     });
   }
 }
