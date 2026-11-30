@@ -141,7 +141,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section aria-label="Market summary" style="flex: 1 1 100%; order: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div style="min-width: 0">
 <div class="f-kicker" aria-hidden="true">WEI · US markets · delayed quotes</div>
-<h1 class="big" style="margin: 0; font-size: 56px; line-height: .9; color: #ffd89d; text-shadow: 0 0 2px #ffb84d, 0 0 18px rgba(255,184,77,.4)">MARKETS TODAY</h1>
+<h1 class="big" style="margin: 0; font-size: 56px; line-height: .9; color: #ffd89d; text-shadow: 0 0 2px #ffb84d, 0 0 18px rgba(255,184,77,.4)">{{h1}}</h1>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 40px">{{summary}}</div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
@@ -193,7 +193,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 
 <section class="t-panel" aria-label="Indices and assets" style="{{P.tiles}}">
-<div class="t-ph"><h2>Indices &amp; Assets</h2><span class="dim">1D change</span></div>
+<div class="t-ph"><h2>Indices &amp; Assets</h2><span class="dim">{{tilesNote}}</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{tiles}}" as="t" hint-placeholder-count="10">
 <button type="button" class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}">
@@ -202,6 +202,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="font-size:var(--fs); color: {{t.color}}">{{t.pctText}}</span>
 </span>
 <span class="big" style="display: block; font-size: 30px; line-height: 1.05; color: #ffd89d; margin-top: 2px">{{t.disp}}</span>
+<sc-if value="{{t.tag}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: var(--fs-xs); color: #c99442; letter-spacing: .04em">{{t.tag}}</span></sc-if>
 <svg viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true" style="display: block; width: 100%; height: 30px; margin-top: 4px"><path d="{{t.spark}}" fill="none" stroke="{{t.color}}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>
 </button>
 </sc-for>
@@ -211,7 +212,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="dash-row">
 
 <section class="t-panel" aria-label="Selected index chart" style="{{P.chart}}">
-<div class="t-ph"><h2>{{selName}} · Intraday</h2><span class="dim">Tap a tile to switch · dashed line = prior close</span></div>
+<div class="t-ph"><h2>{{selName}} · {{selWhen}}</h2><span class="dim">Tap a tile to switch · dashed line = prior close</span></div>
 <div class="t-pb">
 <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 8px">
 <span class="big" style="font-size: 52px; line-height: .95; color: #ffd89d; text-shadow: 0 0 14px rgba(255,184,77,.35)">{{selDisp}}</span>
@@ -269,7 +270,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h3 style="margin: 16px 0 6px; font-size:var(--fs); font-weight: 500; color: #c99442; letter-spacing: calc(.12em*var(--ls,1))">COMING UP</h3>
 <sc-if value="{{noUpcoming}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size:var(--fs)">No major releases are scheduled in the next few days.</div></sc-if>
 <sc-for list="{{upcoming}}" as="u" hint-placeholder-count="4">
-<div style="display: flex; gap: 10px; font-size: var(--fs); padding: 4px 0"><span style="color: #ffd89d; width: 38px; flex: none">{{u.d}}</span><span>{{u.e}}</span></div>
+<div style="display: flex; gap: 10px; font-size: var(--fs); padding: 4px 0"><span style="color: #ffd89d; min-width: 10ch; flex: none">{{u.d}}</span><span style="min-width: 0">{{u.e}}<span class="dim"> · {{u.tm}}</span></span></div>
 </sc-for>
 </div>
 </section>
@@ -287,6 +288,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </div>
 <div class="t-pb" style="padding-top: 4px">
+<div class="dim" style="font-size: var(--fs-sm); padding: 2px 0">{{sessNote}}</div>
 <sc-for list="{{movers}}" as="mv" hint-placeholder-count="5">
 <div class="t-row" style="display: flex; align-items: center; gap: 12px; padding: 9px 0">
 <a href="{{mv.href}}" style="font-weight: 600; color: #ffd89d; width: 52px; flex: none">{{mv.t}}</a>
@@ -304,7 +306,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <section class="t-panel" aria-label="Sector performance" style="{{P.sectors}}">
-<div class="t-ph"><h2>S&amp;P 500 Sectors</h2><span class="dim">1D</span></div>
+<div class="t-ph"><h2>S&amp;P 500 Sectors</h2><span class="dim">{{sessNote}}</span></div>
 <div class="t-pb">
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{sectors}}" as="sc" hint-placeholder-count="11">
@@ -443,7 +445,7 @@ class Component extends DCLogic {
       if (have[sym]) return;
       fetch('/api/quote?part=price&sym=' + encodeURIComponent(sym)).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.quote) return;
-        var o = Object.assign({}, (self.state || {}).wq || {}); o[sym] = { sym: sym, name: j.quote.name, price: j.quote.price, pct: j.quote.pct }; self.setState({ wq: o });
+        var o = Object.assign({}, (self.state || {}).wq || {}); o[sym] = { sym: sym, name: j.quote.name, price: j.quote.price, pct: j.quote.pct, time: j.quote.time }; self.setState({ wq: o });
       }).catch(function () {});
     });
   }
@@ -473,7 +475,8 @@ class Component extends DCLogic {
           d.tiles = (d.tiles || []).map(function (t) { return byId[t.id] || t; }).concat(j.tiles.filter(function (t) { return !(d.tiles || []).some(function (x) { return x.id === t.id; }); }));
           d.asOf = j.asOf || d.asOf;
           if (j.sectors && j.sectors.length) d.sectors = j.sectors;
-          if (j.watch && j.watch.length) d.watch = j.watch.map(function (w) { w.name = nm[w.sym] || w.name; return w; });
+          // the live watch rows carry no trade time: they belong to the same session as the S&P 500 tile
+          if (j.watch && j.watch.length) d.watch = j.watch.map(function (w) { w.name = nm[w.sym] || w.name; w.time = w.time || (byId.spx || {}).time; return w; });
         } else {
           if (!j.movers || !j.movers.gainers.length) return;
           d.movers = j.movers; d.breadth = j.breadth;
@@ -506,6 +509,7 @@ class Component extends DCLogic {
     var self = this;
     var D = st.dashboard || {}, M = st.macro || {}, E = st.earnings || {};
     var allTiles = D.tiles || [], tilePick = this.pf('tiles', CZ.tiles);
+    var IDX = { spx: 1, ixic: 1, dji: 1, rut: 1, vix: 1, tnx: 1 };   // tiles that trade only in the US stock session
     var tilesRaw = allTiles.filter(function (t) { return tilePick.indexOf(t.id) >= 0; });
     if (!tilesRaw.length) tilesRaw = allTiles.slice(0, 1);
     var sel = st.sel && tilesRaw.some(function (t) { return t.id === st.sel; }) ? st.sel : (tilesRaw[0] && tilesRaw[0].id);
@@ -532,8 +536,10 @@ class Component extends DCLogic {
       var on = t.id === sel;
       if (on) cur = t;
       var up = (t.pct || 0) >= 0;
+      // US stock-session tiles say which session they show; round-the-clock ones (futures, crypto, FX, overseas) say when they last traded
+      var tag = t.id in IDX ? F.sess(t.time) : F.ageTag(t.time);
       return {
-        name: t.name, disp: fmt(t.price, t.dec, t.unit), color: up ? UP : DN,
+        name: t.name, disp: fmt(t.price, t.dec, t.unit), color: up ? UP : DN, tag: tag,
         pctText: t.pct === null || t.pct === undefined ? '—' : (t.unit === '%' ? F.arrow(t.chg) + ' ' + chgText(t) : F.arrow(t.pct) + ' ' + F.pct(t.pct)),
         spark: path(t.c, 160, 3, 30), pressed: on ? 'true' : 'false',
         pick: function () { self.setState({ sel: t.id }); }, cls: 'tl' + (on ? ' is-on' : '') + (t.pct === null || t.pct === undefined || t.pct === 0 ? '' : (up ? ' is-up' : ' is-dn'))
@@ -549,22 +555,31 @@ class Component extends DCLogic {
     var cUp = (cur.pct || 0) >= 0;
     var ts = cur.t || [];
     var xLabels = ts.length ? [0, 0.25, 0.5, 0.75, 1].map(function (f) { return F.time(ts[Math.min(ts.length - 1, Math.round(f * (ts.length - 1)))]); }) : ['', '', '', '', ''];
-    // market status, computed from the clock in New York
-    var ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-    var mins = ny.getHours() * 60 + ny.getMinutes(), wd = ny.getDay();
-    var open = wd > 0 && wd < 6 && mins >= 570 && mins < 960;
-    var mktStatus = open ? 'MARKET OPEN · CLOSES ' + F.nyTime(16, 0) + ' ' + window.TZL : (wd > 0 && wd < 6 && mins < 570 ? 'MARKET CLOSED · OPENS ' + F.nyTime(9, 30) + ' ' + window.TZL : 'MARKET CLOSED');
+    // market status from the New York clock and the NYSE holiday / early-close calendar
+    var MK = F.mkt(), open = MK.state === 'open', closeH = Math.floor(MK.closeMins / 60), closeM = MK.closeMins % 60;
+    var mktStatus = open ? 'MARKET OPEN · ' + (MK.early ? 'EARLY CLOSE ' : 'CLOSES ') + F.nyTime(closeH, closeM) + ' ' + window.TZL
+      : MK.state === 'pre' ? 'MARKET CLOSED · OPENS ' + F.nyTime(9, 30) + ' ' + window.TZL + (MK.early ? ' · EARLY CLOSE ' + F.nyTime(closeH, closeM) : '')
+      : MK.holiday ? 'MARKET CLOSED · HOLIDAY' : 'MARKET CLOSED';
     var b = D.breadth;
     var tile = function (id) { return tilesRaw.filter(function (t) { return t.id === id; })[0]; };
     var spx = tile('spx'), ixic = tile('ixic'), rut = tile('rut');
-    var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + (ixic ? ' · Nasdaq ' + F.pct(ixic.pct) : '') + (rut ? ' · Russell 2000 ' + F.pct(rut.pct) : '') + (D.asOf ? ' · as of ' + F.day(D.asOf) + ' ' + F.time(D.asOf) + ' ' + window.TZL : '') : (st.dashboardErr ? 'Market data is not available yet. The first refresh runs within the hour.' : 'Loading market data…');
+    // US index moves belong to one NYSE session: say which, from the indexes' own last trade (never Bitcoin's or futures')
+    var idxTime = Math.max.apply(null, [0].concat(allTiles.filter(function (t) { return t.id in IDX && t.id !== 'vix' && t.id !== 'tnx'; }).map(function (t) { return t.time || 0; }))) || null;
+    var sessTag = F.sess(idxTime), sessDay = idxTime ? F.wday(F.nyDate(new Date(idxTime * 1000))) : '';
+    var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + (ixic ? ' · Nasdaq ' + F.pct(ixic.pct) : '') + (rut ? ' · Russell 2000 ' + F.pct(rut.pct) : '') +
+      (idxTime ? (sessTag ? ' · ' + sessDay + ' close, last trade ' : ' · as of ') + F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL : '') : (st.dashboardErr ? 'Market data is not available yet. The first refresh runs within the hour.' : 'Loading market data…');
     var macroRows = (M.latest || []).slice(0, 6).map(function (m) {
-      return { n: m.n, period: new Date(m.period + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }), act: m.act, prior: m.prior };
+      // weekly series (jobless claims) are dated by the week they cover, monthly ones by month
+      var weekly = /^(ICSA|CCSA|IC4WSA)$/.test(m.id || '') || /claims/i.test(m.n || '');
+      var pd = new Date(m.period + 'T12:00:00Z');
+      return { n: m.n, period: weekly ? 'Week ending ' + pd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : pd.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }), act: m.act, prior: m.prior };
     });
     var nowMs = Date.now();
-    var upcoming = (M.calendar || []).filter(function (c) { return !c.at || new Date(c.at).getTime() > nowMs; }).slice(0, 5).map(function (c) {
-      var day = new Date(c.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase();
-      return { d: c.at ? day + ' ' + F.time(new Date(c.at).getTime() / 1000) : day, e: c.name };
+    // next releases in time order, each with its date (a bare weekday repeats across weeks)
+    var upcoming = (M.calendar || []).filter(function (c) { return !c.at || new Date(c.at).getTime() > nowMs; }).slice().sort(function (a, b2) {
+      return (a.at || a.date + 'T23:59') < (b2.at || b2.date + 'T23:59') ? -1 : 1;
+    }).slice(0, 5).map(function (c) {
+      return { d: F.wday(c.date).toUpperCase(), e: c.name, tm: c.at ? F.time(new Date(c.at).getTime() / 1000) + ' ' + window.TZL : 'time not set' };
     });
     var mov = (D.movers || {})[tab] || [];
     var movers = mov.map(function (m) {
@@ -589,10 +604,10 @@ class Component extends DCLogic {
       return { t: t + ' Treasury', v: F.n(C.now[k], 2) + '%', chg: d === null ? '—' : (d >= 0 ? '▲ +' : '▼ −') + Math.abs(d) + ' bp', chgCls: d === null ? 'dim' : (d > 0 ? 'dn' : 'up') };
     });
     var days = {};
-    (E.upcoming || []).forEach(function (x) { (days[x.date] = days[x.date] || []).push(x); });
+    (E.upcoming || []).forEach(function (x) { if (!F.reportPassed(x.date, x.when)) (days[x.date] = days[x.date] || []).push(x); });
     var todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
     var earnDays = Object.keys(days).sort().slice(0, 5).map(function (d) {
-      var items = days[d].slice(0, 4).map(function (x) { return { t: x.sym, href: 'Main.dc.html?sym=' + x.sym, when: x.when, eps: x.est === null || x.est === undefined ? '—' : F.usd(x.est, 2) }; });
+      var items = days[d].slice(0, 4).map(function (x) { return { t: x.sym, href: 'Main.dc.html?sym=' + x.sym, when: x.when === 'BMO' || x.when === 'AMC' ? x.when : 'TIME N/A', eps: x.est === null || x.est === undefined ? '—' : F.usd(x.est, 2) }; });
       return { day: new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase(), tag: (d === todayIso ? 'TODAY' : days[d].length + ' reporting') + (days[d].length > 4 ? ' · +' + (days[d].length - 4) + ' more' : ''), items: items, colCls: 't-day' + (d === todayIso ? ' is-today' : '') };
     });
     var headlines = (D.headlines || []).slice(0, 6).map(function (h) {
@@ -604,7 +619,9 @@ class Component extends DCLogic {
     ((st.qidx || {}).tickers || []).forEach(function (t) { if (!qi[t.sym]) { qi[t.sym] = t; nightly[t.sym] = true; } });
     var watch = wlist.map(function (sym) {
       var live = (st.wq || {})[sym], w = live || qi[sym] || { sym: sym, name: 'Loading…' }, prior = !live && nightly[sym];
-      return { t: sym, n: w.name || '', px: w.price === undefined ? '—' : F.usd(w.price, 2), href: 'Main.dc.html?sym=' + sym, chg: w.pct === undefined ? '' : F.pct(w.pct) + (prior ? ' prior close' : ''), color: (w.pct || 0) >= 0 ? UP : DN };
+      // every row says when its move is from unless it is today's open session: 'FRI CLOSE', or 'prior close' for the nightly file
+      var tag = w.price === undefined ? '' : (w.time ? F.sess(w.time, true) : (prior ? 'prior close' : sessTag ? F.sess(idxTime, true) : ''));
+      return { t: sym, n: w.name || '', px: w.price === undefined ? '—' : F.usd(w.price, 2), href: 'Main.dc.html?sym=' + sym, chg: w.pct === undefined ? '' : F.pct(w.pct) + (tag ? ' · ' + tag : ''), color: (w.pct || 0) >= 0 ? UP : DN };
     });
     // panel order, visibility and the Customize controls
     var pp = this.pf('panels', null) || {}, order = (pp.order || []).filter(function (id) { return CZ.panels.some(function (x) { return x[0] === id; }); });
@@ -651,6 +668,10 @@ class Component extends DCLogic {
       odds: oddsList, noOdds: !!st.odds && !oddsList.length,
       crt: this.props.crt !== false,
       liveTag: F.updated(D.updated), summary: summary,
+      h1: !idxTime || !sessTag ? 'MARKETS TODAY' : sessTag,
+      tilesNote: sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : '1D change',
+      sessNote: sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'),
+      selWhen: cur.id in IDX ? (F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday'),
       mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#4ade80' : '#a87933'),
       breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' : '',
       tiles: tiles, selName: cur.name, selDisp: fmt(cur.price, cur.dec, cur.unit), selChg: chgText(cur), selPct: F.pct(cur.pct),
