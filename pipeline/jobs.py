@@ -1620,7 +1620,9 @@ def digest():
     since = ds(prev_trading_day(prev_trading_day(clock["session"])))
     rec = sorted([e for e in earn.get("recent", []) if (e.get("date") or "") >= since], key=lambda e: -(e.get("mcap") or 0))
     keep = ("sym", "name", "date", "when", "mcap", "est", "eps", "surprisePct", "move", "beat", "result", "sector")
-    trim = lambda e: {**{k: e.get(k) for k in keep}, **({"status": "pending"} if e.get("eps") is None and report_passed(e, now_ny) else {})}  # noqa: E731
+    # result is scored here too, so an earnings.json written before the beat / in-line / miss split still reads right
+    trim = lambda e: {**{k: e.get(k) for k in keep}, "result": e.get("result") or eps_result(e),  # noqa: E731
+                      **({"status": "pending"} if e.get("eps") is None and report_passed(e, now_ny) else {})}
     # headlines from the last 24 hours, notable first
     cutoff = (_utcnow() - timedelta(hours=24)).isoformat()
     spam = ("lost money", "who lost", "class action", "securities fraud", "law firm", "attorney", "investigation on behalf", "investors who", "lawsuit",
