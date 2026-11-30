@@ -139,8 +139,8 @@ NOTABLE_RE = __import__("re").compile(r"\b(acquires?|acquired|acquisition|merger
 SPAM_RE = __import__("re").compile(r"lost money|who lost|class action|securities fraud|law firm|attorney|investigation on behalf|investors who|reminds investors|shareholder alert|deadline|recover losses|market to reach|market size|cagr|webinar", __import__("re").I)
 
 
-def is_notable(title, kind, tickers):
-    if SPAM_RE.search(title or ""):
+def is_notable(title, kind, tickers, link=""):
+    if SPAM_RE.search(title or "") or mi.is_promo(title, link):
         return False
     if kind == "Press release" and not tickers:
         return False
@@ -159,13 +159,49 @@ def digest_relevant(h):
     return bool(h.get("notable")) and not BOILER_RE.search(t)
 
 
+# Headlines page: market words plus the global stories that move markets (oil cartel, chips, sanctions, shipping lanes)
+WORLD_MARKET_RE = __import__("re").compile(r"\b(opec\+?|chips?|chipmakers?|semiconductors?|sanctions?|hormuz|tankers?|shipping|imf|ecb|boj|"
+                                           r"central banks?|yuan|yen|euro|gdp|exports?|imports?|deficit|debt|budget|ai|startups?|valuation|"
+                                           r"funding|bankers?|lenders?|refiner\w*|airlines?|automakers?|retailers?|box office|crypto\w*|utilit\w*)\b", __import__("re").I)
+
+
+def tracked_tickers():
+    """Companies the site follows: the S&P 1500, the Russell 1000 and the quote-page universe."""
+    m = read("members.json", {}) or {}
+    out = set(UNIVERSE)
+    for k in ("sp500", "sp400", "sp600", "r1000"):
+        out |= set(m.get(k) or [])
+    return out
+
+
+def headline_ok(h, tracked):
+    """Keep a headline only when it is about markets, companies or the economy. A publication story needs a ticker or a
+    market word; a press release must name a company the site follows (wires carry charity events and lifestyle PR)."""
+    t = h.get("title", "")
+    if not mi.is_english(t) or mi.is_junk(t, h.get("source", "")):
+        return False
+    if h.get("type") == "Publication":
+        return bool(h.get("tickers")) or bool(MARKET_RE.search(t)) or bool(WORLD_MARKET_RE.search(t))
+    if h.get("type") == "Press release":
+        return any(x in tracked for x in h.get("tickers") or []) and not SPAM_RE.search(t)
+    return True
+
+
 ITEM_NOTABLE = ("1.01", "1.03", "2.01", "2.02", "2.05", "2.06", "4.02", "5.02")
 
 
 def headlines():
     import re
     old = read("headlines.json", {}) or {}
-    seen = {h["link"]: h for h in old.get("items", []) if mi.is_english(h.get("title", "")) and not mi.is_junk(h.get("title", ""), h.get("source", ""))}  # drops non-English, lawsuit-ad and non-recap Yahoo items kept from earlier runs
+    tracked = tracked_tickers()
+    seen = {}
+    for h in old.get("items", []):  # earlier runs' items get today's rules too (prefixes, publisher, off-topic, promo)
+        h = {**h, "title": mi.clean_title(h.get("title", ""))}
+        h["publisher"] = mi.publisher(h.get("link"), h.get("source", ""))
+        if h.get("notable") and mi.is_promo(h["title"], h.get("link")):
+            h["notable"] = False
+        if headline_ok(h, tracked):
+            seen[h["link"]] = h
     c2t = attempt("sec ticker map", sec.cik_to_ticker, default={}) or {}
     alias = {}
     for t, info in UNIVERSE.items():
@@ -180,7 +216,7 @@ def headlines():
                     continue
                 if not mi.is_english(it["title"]) or mi.is_junk(it["title"], src):
                     continue
-                title, summ = it["title"], it.get("summary", "")
+                title, summ = mi.clean_title(it["title"]), it.get("summary", "")
                 tick = set(re.findall(r"\((?:NYSE|NASDAQ|Nasdaq|NYSE American|Cboe)[^:)]*:\s*([A-Z.]{1,6})\)", title + " " + summ))
                 tick |= set(re.findall(r"\$([A-Z]{1,5})\b", title))
                 low = title.lower()
@@ -194,10 +230,13 @@ def headlines():
                         tick.add(c2t[int(m.group(1))])
                     items_hit = any(("Item " + x) in summ for x in ITEM_NOTABLE) or "13D" in title
                     title = re.sub(r"\s*\(\d{6,10}\)\s*\((Filer|Subject)\)", "", title)
-                notable = items_hit or is_notable(title, kind, tick)
-                seen[it["link"]] = {"title": title[:240], "link": it["link"], "source": src, "type": kind,
-                                    "published": it.get("published") or now_iso(), "firstSeen": now_iso(),
-                                    "tickers": sorted(t.replace(".", "-") for t in tick)[:6], "notable": notable}
+                notable = items_hit or is_notable(title, kind, tick, it["link"])
+                h = {"title": title[:240], "link": it["link"], "source": src, "publisher": mi.publisher(it["link"], src), "type": kind,
+                     "published": it.get("published") or now_iso(), "firstSeen": now_iso(),
+                     "tickers": sorted(t.replace(".", "-") for t in tick)[:6], "notable": notable}
+                if not headline_ok(h, tracked):
+                    continue
+                seen[it["link"]] = h
                 fresh += 1
     items = sorted(seen.values(), key=lambda h: h["published"], reverse=True)[:400]
     write("headlines.json", {"updated": now_iso(), "fresh": fresh, "items": items})
@@ -228,7 +267,9 @@ def market():
         if ch:
             q = mk.quote_from_chart(ch)
             watch.append({"sym": s, "name": q["name"] or s, "price": q["price"], "pct": q["pct"], "inUniverse": s in UNIVERSE})
-    heads = attempt("headlines", headlines, default=[]) or [h for h in (read("headlines.json", {}) or {}).get("items", []) if mi.is_english(h.get("title", "")) and not mi.is_junk(h.get("title", ""), h.get("source", ""))]
+    heads = attempt("headlines", headlines, default=[]) or (read("headlines.json", {}) or {}).get("items", [])
+    tracked = tracked_tickers()
+    heads = [h for h in heads if headline_ok(h, tracked)]  # same rules as the Headlines page
     asof = max([t.get("time") or 0 for t in tiles] or [0])
     write("dashboard.json", {"updated": now_iso(), "asOf": asof, "tiles": tiles, "sectors": sectors, "movers": movers,
                              "breadth": breadth, "curve": curve, "watch": watch, "headlines": heads[:8]})
