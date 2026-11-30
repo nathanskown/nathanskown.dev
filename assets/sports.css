@@ -359,3 +359,5 @@ body.has-crawl{padding-bottom:34px}
 
 .s-linkbtn{background:none;border:0;padding:0;min-height:44px;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(61,242,255,.35);text-underline-offset:3px}
 .s-linkbtn:hover{color:var(--wh)}
+/* methodology subsections */
+.t .s-mh{margin:20px 0 4px;font-size:var(--fs-md);font-weight:600;color:var(--wh);letter-spacing:.04em}
