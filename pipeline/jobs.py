@@ -70,7 +70,8 @@ def _tile(tid, sym, name, unit, dec):
             pass   # keep the intraday baseline if daily bars are unavailable
     q = mk.quote_from_chart(ch)
     step = max(1, len(ch["c"]) // 80)
-    return {"id": tid, "sym": sym, "name": name, "unit": unit, "dec": dec, **q,
+    # our label wins over Yahoo's raw name ("CBOE Interest Rate 10 Year T Note", "Crude Oil Jan 27"): spread q first
+    return {**q, "id": tid, "sym": sym, "name": name, "unit": unit, "dec": dec,
             "t": ch["t"][::step], "c": [r(x, 4) for x in ch["c"][::step]]}
 
 
@@ -268,10 +269,8 @@ def quote_page(sym, info, mem, spx_daily, cal):
     # stats
     prior_close = next((c[k - 1] for k in range(len(t)) if t[k] >= year_start and k > 0), None)
     ytd = (price / prior_close - 1) * 100 if price and prior_close else None
-    y1 = None
-    tt, cc = _slice_since(t, c, now - 365 * 86400)
-    if cc and price:
-        y1 = (price / cc[0] - 1) * 100
+    from .src_screen import clean_name, year_return
+    y1 = year_return(c, t, price)  # same rule as the screener, so both pages show the same 1-year return
     div_ttm = sum(a for ts, a in y5["div"].items() if int(ts) >= now - 365 * 86400)
     vols = [x for x in v[-63:] if x]
     beta = None
@@ -310,7 +309,7 @@ def quote_page(sym, info, mem, spx_daily, cal):
         mcap = nxt["mcap"]  # Nasdaq's figure, when SEC per-share data only exists by share class
     pe = price / eps_ttm if eps_ttm and eps_ttm > 0 and price else None
     ni4 = [q["ni"] for q in (fin or {}).get("quarters", [])[-4:] if q.get("ni") is not None]
-    if pe is None and mcap and len(ni4) == 4 and sum(ni4) > 0:
+    if pe is None and mcap and (fin or {}).get("ttmOk") and len(ni4) == 4 and sum(ni4) > 0:
         pe = mcap / sum(ni4)  # market cap over trailing net income: same ratio, no per-share data needed
     quarters = []
     if fin:
@@ -344,9 +343,9 @@ def quote_page(sym, info, mem, spx_daily, cal):
             {"name": "Russell 2000", "member": (sym in mem["r2000"]) if mem.get("r2000") else None}]
     eight_k = [{"date": f["filingDate"], "items": f.get("items"), "url": sec.filing_url(cik, f["accessionNumber"], f["primaryDocument"])}
                for f in filings if f["form"] == "8-K"][:6]
-    return {"sym": sym, "name": q["name"] or title, "exch": q["exch"], "sector": mem.get("sectors", {}).get(sym) or (sub or {}).get("sicDescription"),
+    return {"sym": sym, "name": q["name"] or clean_name(title or sym), "exch": q["exch"], "sector": mem.get("sectors", {}).get(sym) or (sub or {}).get("sicDescription"),
             "updated": now_iso(), "quote": q, "charts": charts,
-            "stats": {"mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
+            "stats": {"pxTime": q.get("time"), "mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
                       "hi52": q["hi52"], "lo52": q["lo52"], "avgVol3m": r(statistics.mean(vols), 0) if vols else None,
                       "beta": r(beta, 2), "shares": shares, "epsTTM": r(eps_ttm, 2)},
             "ytd": r(ytd, 2), "y1": r(y1, 2), "fin": quarters, "insider": insider, "holders5": holders5, "index": idx,
@@ -1328,6 +1327,63 @@ def digest():
 
 
 SCREENER_MIN_ROWS = 500
+# Companies that moved their listing to a new SEC registrant (holding-company reorganizations). The new CIK has only
+# the filings since the move, so last fiscal year's figures are read from the old one until the new one files a 10-K.
+PREDECESSOR_CIK = {2115436: 34088}  # ExxonMobil Holdings Corp. <- Exxon Mobil Corp.
+
+
+def screener_basis(rows, groups, quotes_basis, refs, has_gaap):
+    """Market-cap basis for every screener row, in place. Sets row["mcap"] ($M), row["sh"] (shares on the same basis
+    as the US price) and row["capK"]: "" plain, "q" same share count as the quote page, "all" every share class of
+    the company, "adj" share count converted to the unit that trades (an ADR bundle, or a split after the last
+    filing), "ref" implied from Nasdaq's market cap, "u" unverified foreign or trust count (left blank),
+    "x" impossible figure (left blank). Returns {sym: factor} that per-share figures (EPS, dividends) are
+    multiplied by to match the US price (None: unknown, leave them blank)."""
+    from .src_screen import CAP_CEILING, nice_ratio
+    factor = {}
+    by = {x["sym"]: x for x in rows}
+    for x in rows:
+        if x["sym"] in quotes_basis:  # the nightly quote page already worked out the share count: use the same one
+            x["sh"] = quotes_basis[x["sym"]]
+            x["mcap"] = x["px"] * x["sh"] / 1e6 if x["px"] else None
+            x["capK"] = "q"
+    for cik, syms in groups.items():  # several listed classes: every class shows the whole company's value
+        members = [by[s] for s in syms if s in by]
+        cap = next((m["mcap"] for m in members if m["sym"] in quotes_basis and m.get("mcap")), None)
+        if cap is None:
+            got = sorted(refs[m["sym"]][0] / 1e6 for m in members if m["sym"] in refs)
+            cap = got[len(got) // 2] if got else (max([m["mcap"] for m in members if m.get("mcap")] or [0]) or None)
+        for m in members:
+            m["mcap"], m["capK"] = cap, "all"
+    for x in rows:
+        if x.get("capK") or not x.get("mcap") or not x.get("px"):
+            continue
+        ref = refs.get(x["sym"])
+        gaap = has_gaap.get(x["sym"])
+        if not ref:
+            if not gaap:  # only a cover-page share count (foreign filers, trusts) and nothing to check it against
+                x["mcap"], x["sh"], x["capK"] = None, None, "u"
+            continue
+        if x.get("idx"):
+            continue  # S&P 1500 members trade their own shares, never depositary receipts
+        ref_cap, ref_px = ref[0] / 1e6, ref[2]
+        scaled = ref_cap * x["px"] / ref_px if ref_px else ref_cap  # Nasdaq's cap moved to today's price
+        k_now, k_ref = x["mcap"] / scaled, x["mcap"] / ref_cap
+        if k_now <= 1.67 or k_ref <= 1.67:
+            continue  # not too big on either measure; a low figure is left alone (it is usually Nasdaq that is stale)
+        ratio = nice_ratio(k_now)
+        if ratio and ratio >= 2:
+            factor[x["sym"]] = ratio
+            x["sh"] = x["sh"] / ratio if x.get("sh") else None
+            x["mcap"], x["capK"] = x["mcap"] / ratio, "adj"
+        elif not gaap:
+            factor[x["sym"]] = None
+            x["sh"], x["mcap"], x["capK"] = scaled * 1e6 / x["px"], scaled, "ref"
+    for x in rows:
+        if x.get("mcap") and x["mcap"] * 1e6 > CAP_CEILING:
+            x["mcap"], x["capK"] = None, "x"
+        x.setdefault("capK", "")
+    return factor
 
 
 def screener():
@@ -1349,8 +1405,12 @@ def screener():
     fund = attempt("sec frames", sc.fundamentals, today, failures, default={}) or {}
     if not fund:
         failures.append("SEC frames returned nothing: no fundamentals, only price columns")
-    g = lambda key, sub, cik: (fund.get(key) or {}).get(sub, {}).get(cik)  # noqa: E731
-    shares_when = (fund.get("shares") or {}).get("when", {})
+
+    def g(key, sub, cik):
+        v = (fund.get(key) or {}).get(sub, {}).get(cik)
+        if v is None and sub in ("a", "a0", "v") and cik in PREDECESSOR_CIK:
+            v = (fund.get(key) or {}).get(sub, {}).get(PREDECESSOR_CIK[cik])
+        return v
     earn = read("earnings.json", {}) or {}
     ecache = read("earnings_cache.json", {}) or {}
     nxt = {}
@@ -1360,7 +1420,26 @@ def screener():
                 nxt.setdefault(e["sym"], d)
     for e in earn.get("upcoming", []):
         nxt.setdefault(e["sym"], e["date"])
-    rows = []
+    # Nasdaq market caps, used only to catch share counts in the wrong unit (ADRs). Today's screener file when it
+    # loads, else the caps saved with the earnings calendar, priced at that day's close.
+    refs = {}
+    for s, (cap, d) in sc.earnings_caps(ecache, earn, today.isoformat()).items():
+        h = hist.get(s)
+        px_then = None
+        if h and d <= today.isoformat():
+            px_then = next((c for c, ts in zip(reversed(h[0]), reversed(h[1])) if ts and datetime.fromtimestamp(ts, timezone.utc).date().isoformat() <= d), None)
+        refs[s] = (cap, d, px_then)
+    live_caps = attempt("Nasdaq stock screener (market caps)", sc.nasdaq_caps, default={}) or {}
+    for s, (cap, px) in live_caps.items():
+        refs[s] = (cap, today.isoformat(), px)
+    # the 30 tracked names: the nightly quote page has the share count (all classes, as converted); reuse it
+    quotes_basis = {}
+    for s in UNIVERSE:
+        q = read(f"quotes/{s}.json", None) or {}
+        st, qq = q.get("stats") or {}, q.get("quote") or {}
+        if st.get("mcap") and qq.get("price"):
+            quotes_basis[s] = st["mcap"] / qq["price"]
+    rows, extra = [], {}
     for sym in universe:
         if sym not in hist:
             continue
@@ -1374,46 +1453,80 @@ def screener():
         qr, qr0 = (g("rev", "q", cik), g("rev", "q0", cik)) if cik else (None, None)
         bs = {k: g(k, "v", cik) for k in ("assets", "liab", "equity", "cash", "shares")} if cik else {}
         so = (own or {}).get("so") or bs.get("shares")
-        has_fund = any(v is not None for v in list(f.values()) + list(bs.values()))
+        gaap = any(v is not None for v in list(f.values()) + [bs.get(k) for k in ("assets", "liab", "equity", "cash")])
+        has_fund = gaap or bs.get("shares") is not None
         if not has_fund and not idx:
             continue  # ETFs, funds and trusts carry no company financials in the SEC data
         px = pf["px"]
         so_all = (own or {}).get("soTotal") or so  # market cap counts every share class
-        mcap = px * so_all / 1e6 if so_all and px else None
-        pos = lambda x: x if (x is not None and x > 0) else None  # noqa: E731
-        pct = lambda a, b: r(a / b * 100, 1) if (a is not None and b not in (None, 0)) else None  # noqa: E731
+        nm = mem.get("names", {}).get(sym) or row[cols.index("name")] or ""
+        rows.append({"sym": sym, "cik": cik, "name": sc.clean_name(nm), "exch": row[cols.index("exch")] or "",
+                     "sector": mem.get("sectors", {}).get(sym) or "", "idx": idx, **pf,
+                     "sh": so_all, "mcap": px * so_all / 1e6 if so_all and px else None})
+        extra[sym] = (f, rev0, ni0, eps0, qr, qr0, bs, own, gaap)
+    by_cik = defaultdict(list)
+    for x in rows:
+        if x["cik"]:
+            by_cik[x["cik"]].append(x["sym"])
+    # listed share classes of one company (GOOG/GOOGL, BRK-A/BRK-B, FOX/FOXA); warrants, units, rights and preferreds are not classes
+    other = __import__("re").compile(r"-(P|W|U|R)[A-Z]*$|^[A-Z]{4,}(W|WS|U|R)$")
+    groups = {c: v for c, v in ((c, [s for s in v if not other.search(s) or len(v) == 1]) for c, v in by_cik.items()) if len(v) > 1}
+    factor = screener_basis(rows, groups, quotes_basis, refs, {s: e[8] for s, e in extra.items()})
+    out_rows = []
+    pos = lambda x: x if (x is not None and x > 0) else None  # noqa: E731
+    pct = lambda a, b: r(a / b * 100, 1) if (a is not None and b not in (None, 0)) else None  # noqa: E731
+    for x in rows:
+        sym, px, mcap = x["sym"], x["px"], x["mcap"]
+        f, rev0, ni0, eps0, qr, qr0, bs, own, _ = extra[sym]
+        k = factor.get(sym)
+        if x["capK"] in ("u", "x", "ref"):
+            eps, dps = None, None  # per-share figures are on an unknown basis
+        else:
+            eps = f.get("eps") * k if (k and f.get("eps") is not None) else f.get("eps")
+            dps = f.get("dps") * k if (k and f.get("dps") is not None) else f.get("dps")
+        if x["capK"] in ("all", "ref", "q") and mcap and f.get("ni") and f["ni"] > 0:
+            pe = mcap / (f["ni"] / 1e6)  # whole-company value over whole-company earnings: same for every share class
+        else:
+            pe = px / eps if eps and eps > 0 and px else None
         fcf = (f.get("ocf") - f.get("capex")) if (f.get("ocf") is not None and f.get("capex") is not None) else None
         tr = ((own or {}).get("trend") or [{}])[-1] if own else {}
         tl = (own or {}).get("tiles") or {}
-        out = {"sym": sym, "name": (mem.get("names", {}).get(sym) or row[cols.index("name")] or "")[:40], "exch": row[cols.index("exch")] or "",
-               "sector": mem.get("sectors", {}).get(sym) or "", "idx": idx, **pf,
-               "sh": r(so, 0) if so else None, "mcap": r(mcap, 0), "rev": r(f["rev"] / 1e6, 0) if f.get("rev") is not None else None,
-               "revG": pct(f.get("rev") - rev0, abs(rev0)) if f.get("rev") is not None and rev0 else None,
-               "qRevG": pct(qr - qr0, abs(qr0)) if qr is not None and qr0 else None,
-               "gm": (lambda v: v if v is not None and -100 <= v <= 100 else None)(pct(f.get("gp"), f.get("rev")) if f.get("rev") and f.get("rev") > 0 else None),
-               "om": pct(f.get("op"), f.get("rev")) if f.get("rev") and f.get("rev") > 0 else None,
-               "nm": pct(f.get("ni"), f.get("rev")) if f.get("rev") and f.get("rev") > 0 else None,
-               "roe": (lambda v: v if v is not None and abs(v) <= 300 else None)(pct(f.get("ni"), bs.get("equity")) if bs.get("equity") and bs["equity"] > 0 else None),
-               "roa": pct(f.get("ni"), bs.get("assets")) if bs.get("assets") else None,
-               "eps": r(f.get("eps"), 2), "epsG": pct(f.get("eps") - eps0, abs(eps0)) if f.get("eps") is not None and eps0 else None,
-               "pe": r(px / f["eps"], 1) if f.get("eps") and f["eps"] > 0 and px else None,
-               "ps": r(mcap / (f["rev"] / 1e6), 2) if mcap and f.get("rev") and f["rev"] > 0 else None,
-               "pb": r(mcap / (bs["equity"] / 1e6), 2) if mcap and bs.get("equity") and bs["equity"] > 0 else None,
-               "fcf": r(fcf / 1e6, 0) if fcf is not None else None,
-               "fcfY": r(fcf / 1e6 / mcap * 100, 2) if fcf is not None and mcap else None,
-               "divY": (lambda v: v if v is not None and v <= 25 else None)(r(f["dps"] / px * 100, 2) if f.get("dps") is not None and px and f["dps"] >= 0 else None),
-               "debtEq": r(bs["liab"] / bs["equity"], 2) if bs.get("liab") is not None and bs.get("equity") and bs["equity"] > 0 else None,
-               "cash": r(bs["cash"] / 1e6, 0) if bs.get("cash") is not None else None,
-               "inst": tr.get("inst"), "holders": tr.get("holders"), "instChg": tl.get("instChg"),
-               "earnDays": (date.fromisoformat(nxt[sym]) - today).days if sym in nxt else None}
-        rows.append(out)
+        out = {k2: x[k2] for k2 in ("sym", "name", "exch", "sector", "idx", "px", "d1", "m1", "m3", "m6", "y1", "ytd", "offHi", "aboveLo", "v50", "v200", "rsi")}
+        out.update({
+            "sh": r(x["sh"], 0) if x.get("sh") else None, "mcap": r(mcap, 0), "capK": x["capK"], "rev": r(f["rev"] / 1e6, 0) if f.get("rev") is not None else None,
+            "revG": pct(f.get("rev") - rev0, abs(rev0)) if f.get("rev") is not None and rev0 else None,
+            "qRevG": pct(qr - qr0, abs(qr0)) if qr is not None and qr0 else None,
+            "gm": (lambda v: v if v is not None and -100 <= v <= 100 else None)(pct(f.get("gp"), f.get("rev")) if f.get("rev") and f.get("rev") > 0 else None),
+            "om": pct(f.get("op"), f.get("rev")) if f.get("rev") and f.get("rev") > 0 else None,
+            "nm": pct(f.get("ni"), f.get("rev")) if f.get("rev") and f.get("rev") > 0 else None,
+            "roe": (lambda v: v if v is not None and abs(v) <= 300 else None)(pct(f.get("ni"), bs.get("equity")) if bs.get("equity") and bs["equity"] > 0 else None),
+            "roa": pct(f.get("ni"), bs.get("assets")) if bs.get("assets") else None,
+            "eps": r(eps, 2), "epsG": pct(f.get("eps") - eps0, abs(eps0)) if f.get("eps") is not None and eps0 else None,
+            "pe": r(pe, 1),
+            "ps": r(mcap / (f["rev"] / 1e6), 2) if mcap and f.get("rev") and f["rev"] > 0 else None,
+            "pb": r(mcap / (bs["equity"] / 1e6), 2) if mcap and bs.get("equity") and bs["equity"] > 0 else None,
+            "fcf": r(fcf / 1e6, 0) if fcf is not None else None,
+            "fcfY": r(fcf / 1e6 / mcap * 100, 2) if fcf is not None and mcap else None,
+            "divY": (lambda v: v if v is not None and v <= 25 else None)(r(dps / px * 100, 2) if dps is not None and px and dps >= 0 else None),
+            "debtEq": r(bs["liab"] / bs["equity"], 2) if bs.get("liab") is not None and bs.get("equity") and bs["equity"] > 0 else None,
+            "cash": r(bs["cash"] / 1e6, 0) if bs.get("cash") is not None else None,
+            "inst": tr.get("inst"), "holders": tr.get("holders"), "instChg": tl.get("instChg"),
+            "earnDays": (date.fromisoformat(nxt[sym]) - today).days if sym in nxt else None})
+        out_rows.append(out)
+    rows = out_rows
     if len(rows) < SCREENER_MIN_ROWS:
         raise RuntimeError(f"screener built only {len(rows)} rows; refusing to overwrite the last good file")
+    # the day of the closing prices the table uses (most common last bar), so the page can say "Nov 27 close"
+    last_days = Counter(datetime.fromtimestamp(h[1][-1], timezone.utc).date().isoformat() for h in hist.values() if h[1] and h[1][-1])
+    px_date = last_days.most_common(1)[0][0] if last_days else None
+    caps = Counter(x["capK"] for x in rows)
+    record("screener market-cap basis", True, n=len(rows), note=", ".join(f"{k or 'plain'}={v}" for k, v in sorted(caps.items())))
     keys = [k for k in rows[0]]
     table = {k: [row.get(k) for row in rows] for k in keys}
     fill = {k: sum(1 for v in table[k] if v not in (None, "")) for k in keys}
-    write("screener.json", {"updated": now_iso(), "asOf": today.isoformat(), "n": len(rows), "cols": keys, "d": table, "fill": fill,
+    write("screener.json", {"updated": now_iso(), "asOf": today.isoformat(), "pxDate": px_date, "n": len(rows), "cols": keys, "d": table, "fill": fill,
                             "fy": today.year - 1, "ql": (fund.get("rev") or {}).get("ql"), "sparkBatchFails": spark_fail,
+                            "capBasis": dict(caps), "capCeiling": sc.CAP_CEILING,
                             "failures": failures[:40], "universe": {"owned": len(owned), "sp1500": len(sp["sp500"] | sp["sp400"] | sp["sp600"]), "priced": len(hist)}})
     return rows
 
