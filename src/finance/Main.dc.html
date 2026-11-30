@@ -672,6 +672,9 @@ class Component extends DCLogic {
     };
     var dayY = function (iso) { return iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; };
     var I = Q.insider || { rows: [] };
+    var norm = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\b(INC|CORP|CORPORATION|CO|LTD|PLC|HOLDINGS|THE)\b/g, '').replace(/\s+/g, ' ').trim(); };
+    // a company's filing list also holds 13D/Gs it filed about stakes in other companies: those are not its holders
+    var isIssuer = function (f) { return !!norm(Q.name) && norm(f) === norm(Q.name); };
     var insiders = (I.rows || []).slice(0, 10).map(function (x) {
       // an option exercise is priced at its exercise (strike) price, and valued at that price on the day: what the filing reports
       var isEx = x.code === 'M' || x.code === 'X';
@@ -690,10 +693,11 @@ class Component extends DCLogic {
     var fkey = function (n) { return String(n || '').toLowerCase().replace(/\b(llc|inc|corp|co|ltd|lp|plc|the)\b/g, '').replace(/[^a-z0-9]/g, ''); };
     var seen5 = {};
     var h5 = (Q.holders5 || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })
+      .filter(function (h) { return !isIssuer(h.filer); })
       .filter(function (h) { var k = fkey(h.filer) || h.url; if (seen5[k]) return false; seen5[k] = 1; return true; });
     var bigs = h5.map(function (h) {
       var act = h.activist;
-      return { n: h.filer ? F.firm(h.filer) : 'Filer', note: act ? 'activist-eligible 13D' : 'passive 13G', form: h.form, d: dayY(h.date), url: h.url,
+      return { n: h.filer ? F.firm(h.filer) : 'Filer not named in the SEC header', note: act ? 'activist-eligible 13D' : 'passive 13G', form: h.form, d: dayY(h.date), url: h.url,
         formStyle: 'font-size:var(--fs); font-weight: 600; padding: 2px 10px; border-radius: 0; ' + (act ? 'background: #2A0F0D; border: 1px solid #7A2A24; color: #FF8A80;' : 'background: #1A1309; border: 1px solid #4A3517; color: #FFB84D;') };
     });
     var cutoff = Date.now() - 180 * 86400000;
