@@ -671,9 +671,11 @@ class Component extends DCLogic {
     // honest labels: a live price is "today" (and delayed); a nightly-file price is last night's close unless its date is today
     var etDay = function (ts) { try { return new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return ''; } };
     var isLive = !!Q.liveOverlay, sameDay = q.time && etDay(q.time) === etDay(Date.now() / 1000);
-    var sessionWord = sameDay ? 'today' : 'since the prior close';
+    // once the NYSE session that priced the quote has ended (evenings, weekends, holidays) the price is that session's close
+    var closedDay = q.time && F.sess(q.time) ? F.wday(etDay(q.time)) : '';
+    var sessionWord = closedDay ? closedDay + ' session' : sameDay ? 'today' : 'since the prior close';
     var when = q.time ? F.day(q.time) + ' · ' + F.time(q.time) + ' ' + window.TZL : '';
-    var asOfText = !q.time ? '' : isLive ? 'Live quote as of ' + when + ' · delayed about 15 minutes'
+    var asOfText = !q.time ? '' : isLive ? (closedDay ? 'Close, ' + closedDay + ' · last trade ' + F.time(q.time) + ' ' + window.TZL : 'Live quote as of ' + when + ' · delayed about 15 minutes')
       : Q.liveChecking ? 'Checking for a live quote… showing the nightly file, as of ' + when
       : Q.liveFailed ? 'Live quote unavailable, showing the nightly file as of ' + when + (sameDay ? '' : ' (the last close)')
       : 'As of ' + when + ' · delayed';
