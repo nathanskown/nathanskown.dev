@@ -441,7 +441,7 @@ class Component extends DCLogic {
     // the nightly file shows first; every ticker (core or not) then gets a live price laid over it
     list.forEach(function (sym) {
       if (have[sym]) return;
-      fetch('/api/quote?part=price&sym=' + encodeURIComponent(sym)).then(function (r) { return r.json(); }).then(function (j) {
+      fetch('/api/quote?part=lite&sym=' + encodeURIComponent(sym)).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.quote) return;
         var o = Object.assign({}, (self.state || {}).wq || {}); o[sym] = { sym: sym, name: j.quote.name, price: j.quote.price, pct: j.quote.pct }; self.setState({ wq: o });
       }).catch(function () {});
