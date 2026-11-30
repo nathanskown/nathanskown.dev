@@ -16,7 +16,7 @@
 <div class="t-title">
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
-<span class="t-live"><span class="t-dot"></span>LIVE</span>
+<sc-if value="{{hasLive}}" hint-placeholder-val="{{false}}"><span class="t-live"><span class="t-dot"></span>LIVE</span></sc-if>
 <span class="dim">ALL TIMES {{tzLabel}}</span>
 </div>
 <div class="t-help">
@@ -380,14 +380,14 @@ class Component extends DCLogic {
       var evs = S.board ? S.board.events : [];
       var rank = { 'in': 0, pre: 1, post: 2 };
       evs = evs.slice().sort(function (a, b) { return (rank[a.state] - rank[b.state]) || (a.start < b.start ? -1 : 1); });
-      return Object.assign(base, { picker: true, ok: false, statusTag: S.loading ? 'LOADING…' : 'PICK A GAME',
+      return Object.assign(base, { picker: true, ok: false, hasLive: evs.some(function (e) { return e.state === 'in'; }), statusTag: S.loading ? 'LOADING…' : 'PICK A GAME',
         pick: { title: L.label + ' games', note: S.board && S.board.week ? 'Week ' + S.board.week : 'Current slate', empty: !S.loading && !evs.length,
           emptyText: S.err ? 'The live feed did not respond. Try again in a minute.' : 'No ' + L.label + ' games on the current slate.',
           games: evs.map(function (e) {
             var pre = e.state === 'pre';
             return { href: e.href, away: (e.away.rank ? e.away.rank + ' ' : '') + e.away.short, home: (e.home.rank ? e.home.rank + ' ' : '') + e.home.short,
               as: pre ? '' : e.away.score, hs: pre ? '' : e.home.score, aLogo: logo(e.away), hLogo: logo(e.home),
-              status: pre ? F.day(e.start) + ' · ' + F.time(e.start) + ' ' + window.TZL + (e.tv ? ' · ' + e.tv : '') : e.detail, stStyle: stStyle(e.state) };
+              status: pre ? SD.gameDay(e.start) + ' · ' + SD.startTime(e.start, e.tbd) + (e.tv ? ' · ' + e.tv : '') : e.detail, stStyle: stStyle(e.state) };
           }) } });
     }
 
@@ -406,7 +406,7 @@ class Component extends DCLogic {
     var vals = {
       note: g.note, away: side(A), home: side(H), info: info, detail: g.detail,
       score: pre ? 'vs' : (A.score || '0') + '–' + (H.score || '0'),
-      status: pre ? new Date(g.start).toLocaleDateString('en-US', { timeZone: window.TZ, weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + F.time(g.start) + ' ' + window.TZL : g.detail,
+      status: pre ? SD.gameDay(g.start) + ' · ' + SD.startTime(g.start, g.tbd) : g.detail,
       stStyle: stStyle(g.state), pill: 's-pill ' + (g.state === 'in' ? 'live' : pre ? 'pre' : 'final'),
       aria: pre ? (A.name || '') + ' at ' + (H.name || '') : (A.name || '') + ' ' + (A.score || '0') + ', ' + (H.name || '') + ' ' + (H.score || '0') + ', ' + (g.detail || '')
     };
@@ -468,7 +468,7 @@ class Component extends DCLogic {
       return { when: when, abbr: p.abbr, text: p.text, score: p.away !== undefined && p.home !== undefined ? p.away + '–' + p.home : '' };
     });
     var form = (g.last5 || []).filter(function (x) { return x.games.length; }).map(function (x) {
-      return { abbr: x.abbr, games: x.games.map(function (y) { return { d: F.day(y.date), at: y.at, opp: y.opp, res: y.result || '·', cls: 's-res ' + (y.result || 'x'), score: y.score }; }) };
+      return { abbr: x.abbr, games: x.games.map(function (y) { return { d: SD.gameDay(y.date), at: y.at, opp: y.opp, res: y.result || '·', cls: 's-res ' + (y.result || 'x'), score: y.score }; }) };
     });
     var stCol = function (s) { return /out|reserve/i.test(s || '') ? 'color: var(--dn)' : /doubt|question|day/i.test(s || '') ? 'color: #ffd166' : ''; };
     var inj = (g.injuries || []).filter(function (x) { return x.list.length; }).map(function (x) { return { abbr: x.abbr, list: x.list.map(function (i) { return { name: i.name, pos: i.pos, detail: i.detail, status: i.status, style: stCol(i.status) }; }) }; });
@@ -628,13 +628,13 @@ class Component extends DCLogic {
       }
     }
     return Object.assign(base, {
-      picker: false, ok: true, pp: pp, sg: sg, tm: tm, tot: tot, statusTag: g.state === 'in' ? 'LIVE · AUTO-REFRESH' : (g.done ? 'FINAL' : 'PREVIEW'), g: vals,
+      picker: false, ok: true, pp: pp, sg: sg, tm: tm, tot: tot, statusTag: g.state === 'in' ? 'LIVE · AUTO-REFRESH' : (g.done ? 'FINAL' : 'PREVIEW'), hasLive: g.state === 'in', g: vals,
       bandStyle: 'background: linear-gradient(100deg, ' + acolor + 'aa 0%, ' + acolor + '33 32%, rgba(3,7,12,.4) 50%, ' + color + '33 68%, ' + color + 'aa 100%), linear-gradient(180deg, transparent 40%, #03070c 100%), #03070c;',
       heads: heads, lineRows: lineRows, hasLines: heads.length > 0, noLines: !heads.length, noLinesText: pre ? 'Line score fills in once the game starts.' : 'No period scores in the feed.',
       proj: proj, wp: wp, shareMsg: S.shareMsg || '',
       shareGo: function () {
         var hc = '#' + String((idx[H.id] || {}).color || H.color || '3df2ff').replace('#', ''), ac = '#' + String((idx[A.id] || {}).color || A.color || 'ff5470').replace('#', '');
-        var pH = proj.has ? p.pHome : null, when = pre ? new Date(g.start).toLocaleDateString('en-US', { timeZone: window.TZ, weekday: 'short', month: 'short', day: 'numeric' }) + ' ' + F.time(g.start) + ' ' + window.TZL : (g.detail || '');
+        var pH = proj.has ? p.pHome : null, when = pre ? SD.gameDay(g.start) + ' ' + SD.startTime(g.start, g.tbd) : (g.detail || '');
         cmp.setState({ shareMsg: 'Drawing the card…' });
         SD.shareCard({ league: (L.short || lg.toUpperCase()), status: String(when).toUpperCase(), aAbbr: A.abbr || 'AWAY', hAbbr: H.abbr || 'HOME', aName: A.name || '', hName: H.name || '',
           center: pre ? 'vs' : (A.score || '0') + '–' + (H.score || '0'), aColor: ac, hColor: hc, pHome: pH,
