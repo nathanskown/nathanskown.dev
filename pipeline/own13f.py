@@ -279,6 +279,15 @@ def _at(hist, day):
     return best
 
 
+def _at_date(hist, day):
+    """The date of the share count _at() picks for that day."""
+    best = None
+    for end, _ in hist:
+        if end <= day or best is None:
+            best = end
+    return best
+
+
 # Managers that file under several legal entities are shown as one name, so an internal transfer between
 # them (T. Rowe Price Associates -> T. Rowe Price Investment Management) doesn't show up as a buyer and a seller.
 MANAGER_GROUPS = [
@@ -370,6 +379,15 @@ def ir_extras(delta, dcur, dprv, passive_grp):
     return {"index": idx, "active": net - idx, "gross": gross, "turnover": r(gross / base * 100, 1) if base else None}
 
 
+# Market makers, broker-dealers and high-frequency traders file 13Fs for inventory they hold for hours, not as investors.
+# They are never "who to call" targets.
+MARKET_MAKER_RE = re.compile(r"\b(citadel securities|jane street|virtu|two sigma securities|xtx|v-square|susquehanna|hudson river trading|"
+                             r"optiver|flow traders|imc (chicago|trading|financial)|jump (trading|financial)|tower research|drw|wolverine|"
+                             r"peak6|g1 execution|simplex|cantor fitzgerald|interactive brokers|robinhood|clear street|marex|"
+                             r"securities,? (llc|inc|l\.?p\.?|ltd|corp)|broker|brokerage|clearing|market mak\w*|quantitative)\b", re.I)
+TARGET_MIN_VALUE = 1_000_000  # a peer position under $1M is too small to show a real interest in the sector
+
+
 def peer_targets(holders, peer_sets, passive, n=10):
     """Managers who own many of a stock's sector peers but none of the stock: the classic IR target list.
     holders: groups owning the stock; peer_sets: one set of groups per peer; passive: index-fund groups (excluded,
@@ -380,7 +398,7 @@ def peer_targets(holders, peer_sets, passive, n=10):
     for gs in peer_sets:
         cnt.update(gs)
     need = max(3, int(0.4 * len(peer_sets) + 0.999))
-    hits = [(g, k) for g, k in cnt.items() if k >= need and g not in holders and g not in passive]
+    hits = [(g, k) for g, k in cnt.items() if k >= need and g not in holders and g not in passive and not MARKET_MAKER_RE.search(g or "")]
     hits.sort(key=lambda x: (-x[1], x[0]))
     return [{"n": g, "peers": k, "of": len(peer_sets)} for g, k in hits[:n]]
 
@@ -503,11 +521,19 @@ def build(max_sets=9, force=False):
     passive_all = {manager_group(mgr.get(c) or f"CIK {c}") for c in mgr if any(k in (mgr.get(c) or "").upper() for k in idx_kw)}
     _gsets = {}
 
-    def group_set(cu2):
-        if cu2 not in _gsets:
+    scr = read("screener.json", {}) or {}
+    scr_px = dict(zip((scr.get("d") or {}).get("sym") or [], (scr.get("d") or {}).get("px") or []))
+    cu_sym = {cu2: s2 for s2, cu2 in best.items()}
+
+    def group_set(cu2, min_value=0):
+        key = (cu2, min_value)
+        if key not in _gsets:
             df = cur_all.get_group(cu2) if cu2 in cur_all.groups else empty
-            _gsets[cu2] = {manager_group(mgr.get(int(c)) or f"CIK {int(c)}") for c in df["cik"]}
-        return _gsets[cu2]
+            px2 = scr_px.get(cu_sym.get(cu2))
+            if min_value and px2:  # only positions worth at least min_value at the latest close
+                df = df[df["sh"] * px2 >= min_value]
+            _gsets[key] = {manager_group(mgr.get(int(c)) or f"CIK {int(c)}") for c in df["cik"]}
+        return _gsets[key]
     for sym, cu in sorted(best.items()):
         if not held.get(cu):
             continue
@@ -602,6 +628,8 @@ def build(max_sets=9, force=False):
                 read_txt += f" Index funds hold {passive / so * 100:.1f}% of shares outstanding."
             out = {"sym": sym, "name": q.get("name") or (tick.get(sym) or (None, issuers.get(cu) or sym))[1], "cusip": cu,
                    "issuer13f": issuers.get(cu), "period": L, "prior": P, "updated": now_iso(), "so": so, "price": px,
+                   "priceTime": (q.get("quote") or {}).get("time") if px else None,
+                   "soAsOf": None if (class_so or not so) else _at_date(h, L),
                    "soSrc": so_src.get(sym), "soTotal": so_total.get(sym),
                    "soNote": None if so else ("No SEC share count: a fund, ETF or foreign issuer" if sym not in ciks else "Share count not reported in a standard SEC tag"),
                    "tiles": {"inst": inst, "instChg": r(inst - inst0, 1) if inst is not None and inst0 is not None else None,
@@ -641,7 +669,7 @@ def build(max_sets=9, force=False):
                     peers = [s2 for _, s2 in by_sector.get(sec_name, []) if s2 != sym][:25]
                     out["sector"] = sec_name
                     out["peers"] = peers
-                    out["targets"] = peer_targets(set(grp_cur), [group_set(best[s2]) for s2 in peers], passive_all)
+                    out["targets"] = peer_targets(set(grp_cur), [group_set(best[s2], TARGET_MIN_VALUE) for s2 in peers], passive_all)
             except Exception as e:  # noqa: BLE001
                 diag.setdefault("irErr", []).append(f"{sym}:{type(e).__name__}:{str(e)[:60]}")
             write(f"ownership/{sym}.json", out)

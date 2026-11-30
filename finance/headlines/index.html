@@ -58,7 +58,20 @@ class Component extends DCLogic {
     /* shareholder-lawsuit ads (any source) and Yahoo pieces that are not earnings recaps */
     var LAW = /securities (fraud|class action|litigation)|class action|class period|lead plaintiff|lost money|who lost|shareholder (alert|rights|class|investigation)|investors? (who|with|that|alert|are encouraged|should)|(encourages?|urges?|reminds?) (\w+ )?(investors|shareholders)|recover\w* (your |their )?(investment |investor )?losses|investigat\w* .{0,60}(on behalf|shareholders|investors)|on behalf of (\w+ )?(shareholders|investors)|law (firm|offices?)|attorneys?\b|fiduciary|pomerantz|rosen law|levi & korsinsky|bragar|faruqi|gross law|bronstein|kessler topaz|robbins (geller|llp)|schall|glancy|hagens berman|johnson fistel|block & leviton|portnoy|kirby mcinerney|halper sadeh|ademi|monteverde|rigrodsky|lowey|bernstein liebhard|\bdj?s law\b|deadline.{0,40}(plaintiff|lawsuit|class)/i, YEARN = /earnings|quarterly results|\bq[1-4]\b.{0,40}(results|revenue|earnings|profit|sales)|reports? .{0,30}(revenue|profit|results|loss)|\b(beats?|misses|tops)\b|guidance|\brevenue\b|\beps\b|(net|operating|quarterly|adjusted) (profit|income)/i, YADV = /reasons?\b|should you|buy,? sell|\bto buy\b|buy (now|the dip|and hold|before)|chance to buy|time to (buy|sell)|worth (buying|owning)|what needs to be true|better (buy|stock)|best (stocks?|etfs?)|top (stocks?|etfs?)|\betfs?\b|trim or add|millionaire|compelling|stock i.m buying|\bto sell\b|buy or sell|is it (a )?(buy|sell)|the case for/i;
     var isJunk = function (h) { var t = h && h.title || ''; return LAW.test(t) || (h.source === 'Yahoo Finance' && (!YEARN.test(t) || YADV.test(t))); };
-    var keepItem = function (h) { return isEn(h) && !isJunk(h); };
+    /* same cleanup as pipeline/src_misc.py + jobs.headline_ok: wire prefixes off, the real publisher for Yahoo's
+       aggregated stories, and publication stories only when they are about markets, companies or the economy */
+    var WIRE = /^\s*(?:(?:R\s+E\s+P\s+E\s+A\s+T|REPEAT|UPDATE(?:\s*\d+)?|CORRECT(?:ED|ION|ING)(?:\s+AND\s+REPLACING)?|REPLACING|RPT)\s*(?:--|-|—|–|:)+\s*)+/i;
+    var MKT = /\b(stocks?|shares|market|markets|wall street|dow|nasdaq|s&p|russell|fed|fomc|rates?|yields?|treasur\w+|inflation|cpi|jobs?|payrolls?|economy|economic|earnings|profit|revenue|guidance|oil|crude|gold|bitcoin|dollar|tariffs?|trade|bank|banks|ipo|merger|acquisition|deal|bonds?|credit|recession|investors?|traders?|etf|sector|ceo|layoffs?|futures|equit\w+|indexes|index|opec\+?|chips?|chipmakers?|semiconductors?|sanctions?|hormuz|tankers?|shipping|imf|ecb|boj|central banks?|yuan|yen|euro|gdp|exports?|imports?|deficit|debt|budget|ai|startups?|valuation|funding|bankers?|lenders?|refiner\w*|airlines?|automakers?|retailers?|box office|crypto\w*|utilit\w*)\b/i;
+    var tidy = function (h) {
+      var t = String(h.title || '').replace(WIRE, '');
+      h.title = t.charAt(0).toUpperCase() + t.slice(1);
+      if (!h.publisher) {
+        var host = ((String(h.link || '').match(/^https?:\/\/([^\/?#]+)/) || [])[1] || '').toLowerCase().replace(/^(www|feeds|rss|m|amp)\./, '');
+        h.publisher = h.source === 'Yahoo Finance' && host && !/(^|\.)yahoo\.com$/.test(host) ? host : h.source;
+      }
+      return h;
+    };
+    var keepItem = function (h) { tidy(h); return isEn(h) && !isJunk(h) && (h.type !== 'Publication' || (h.tickers || []).length > 0 || MKT.test(h.title || '')); };
     var pull = function () {
       if ((self.state || {}).paused) return;
       DC.load('/data/finance/headlines.json').then(function (j) {
@@ -86,7 +99,9 @@ class Component extends DCLogic {
         var unseen = st.unseen || 0;
         var add = lv.items.filter(function (h) { return !known[h.link]; });
         if (!add.length) return;
-        add.forEach(function (h) { known[h.link] = 1; unseen++; });
+        // the first live check only catches up with the hourly file: those items are not "new since you opened the page"
+        var first = !self.liveSeeded; self.liveSeeded = true;
+        add.forEach(function (h) { known[h.link] = 1; if (!first) unseen++; });
         var items = add.concat(st.items).sort(function (a, b) { return a.published < b.published ? 1 : -1; }).slice(0, 500);
         self.setState({ items: items, known: known, unseen: unseen });
       }).catch(function () {});
@@ -126,7 +141,9 @@ class Component extends DCLogic {
     var srcList = Object.keys(srcCount).sort();
     // re-check "notable" with the current rule so items saved under the old, looser rule don't stay flagged
     var NOTE = /\b(acquires?|acquired|acquisition|merger|to buy|buyout|takeover|bankrupt(cy)?|chapter 11|guidance|outlook|forecast|recalls?|subpoena|sec charges|fda (approv|clear)\w*|fomc|rate (cut|hike|decision)s?|tariffs?|downgrades?d?|upgrades?d?|layoffs?|job cuts|ceo|cfo|resigns?|steps down|buyback|repurchase|stock split|ipo|trading halt|halts trading|outage|data breach|activist|13d|beats|misses|earnings)\b/i, SPAM = /lost money|who lost|class action|securities fraud|law firm|attorney|investigation on behalf|investors who|reminds investors|shareholder alert|deadline|recover losses|market to reach|market size|cagr|webinar/i;
-    all.forEach(function (it) { it.notable = !SPAM.test(it.title || '') && !(it.type === 'Press release' && !(it.tickers || []).length) && NOTE.test(it.title || ''); });
+    // promotional sites and paid-club pieces ("what $10,000 would be worth", "we used the weakness to buy") are never NOTABLE
+    var PROMO = /fool\.com|247wallst\.com|investorplace\.com|zacks\.com|insidermonkey\.com|simplywall\.st|gurufocus\.com|marketbeat\.com|tipranks\.com|videonest\.co|stocktwits\.com|\/investingclub\/|\$[\d,.]+[kmb]? investment|could be worth|would be worth|millionaire|we used the weakness|i.m buying|should you (buy|sell)|buy (now|the dip|before)|stocks? to (buy|own|watch)|reasons? to (buy|sell|own)|(top|best) \d* ?(stocks?|etfs?|picks?)|investing club/i;
+    all.forEach(function (it) { it.notable = !SPAM.test(it.title || '') && !PROMO.test((it.title || '') + ' ' + (it.link || '')) && !(it.type === 'Press release' && !(it.tickers || []).length) && NOTE.test(it.title || ''); });
     var allPR = !!NP.allPR;
     var items = all.filter(function (it) {
       if (typeMap[tab] && it.type !== typeMap[tab]) return false;
@@ -143,7 +160,7 @@ class Component extends DCLogic {
       var sameDay = pub.toDateString() === new Date().toDateString();
       return {
         h: it.title, link: it.link, type: it.type, tickers: (it.tickers || []).map(function (t) { return { t: t, href: 'Main.dc.html?sym=' + t }; }), notable: it.notable, fresh: fresh,
-        time: sameDay ? F.time(it.published) : F.day(it.published), src: it.source + ' · ' + F.ago(it.published),
+        time: sameDay ? F.time(it.published) : F.day(it.published), src: (it.publisher || it.source) + ' · ' + F.ago(it.published),
         typeStyle: tStyle(it.type),
         rowStyle: 'display: flex; gap: 14px; padding: 14px 18px; border-bottom: 1px solid #221909; color: #FFB84D; ' + (fresh ? 'animation: arrive 4s ease-out; ' : '') + (onWatch ? 'background: #1A1309;' : '')
       };

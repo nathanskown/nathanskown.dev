@@ -174,7 +174,7 @@ async function partTiles(env) {
     const ch = res.value;
     const step = Math.max(1, Math.floor(ch.c.length / 80));
     const q = quoteFromChart(ch);
-    tiles.push({ id, sym, unit, dec, ...q, name: q.name || name,
+    tiles.push({ id, sym, unit, dec, ...q, name,  // our label, never Yahoo's raw name ("Crude Oil Jan 27")
       t: ch.t.filter((_, i) => i % step === 0), c: ch.c.filter((_, i) => i % step === 0).map((x) => r(x, 4)) });
   });
   if (!tiles.length) throw new Error("no tile prices");

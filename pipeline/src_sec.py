@@ -73,17 +73,29 @@ def _quarters(units):
     return {e: v for e, (v, _) in q.items()}
 
 
+# Companies that moved to a new SEC registrant (holding-company reorganizations): the new CIK only has filings since
+# the move, so earlier quarters come from the old one. Same map as the screener (pipeline/jobs.py PREDECESSOR_CIK).
+PREDECESSOR_CIK = {2115436: 34088}  # ExxonMobil Holdings Corp. <- Exxon Mobil Corp.
+
+
 def financials(cik):
     facts = get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json")
     gaap = facts.get("facts", {}).get("us-gaap", {})
+    older = []
+    if cik in PREDECESSOR_CIK:
+        try:
+            older = [get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{PREDECESSOR_CIK[cik]:010d}.json").get("facts", {}).get("us-gaap", {})]
+        except Exception as e:  # noqa: BLE001 - the new registrant's own quarters still show
+            print("predecessor facts skip", cik, e)
     out = {}
     for key, tags in TAGS.items():
         merged = {}  # companies switch tags over the years: merge them, earlier tags in the list win a tie
-        for tag in tags:
-            units = gaap.get(tag, {}).get("units", {})
-            vals = units.get("USD/shares" if key == "eps" else "USD") or []
-            for end, val in _quarters(vals).items():
-                merged.setdefault(end, val)
+        for src in [gaap] + older:  # the current registrant wins; the predecessor fills earlier quarters
+            for tag in tags:
+                units = src.get(tag, {}).get("units", {})
+                vals = units.get("USD/shares" if key == "eps" else "USD") or []
+                for end, val in _quarters(vals).items():
+                    merged.setdefault(end, val)
         out[key] = merged
     ends = sorted(set(out["rev"]) | set(out["ni"]), reverse=True)[:8]
     quarters = [{"end": e, **{k: out[k].get(e) for k in TAGS}} for e in sorted(ends)]
@@ -96,9 +108,12 @@ def financials(cik):
         if qs:
             diluted = qs[max(qs)]
             break
-    eps4 = [q["eps"] for q in quarters[-4:] if q["eps"] is not None]
-    return {"quarters": quarters, "shares": sorted(shares.items())[-12:], "diluted": diluted,
-            "epsTTM": r(sum(eps4), 3) if len(eps4) == 4 else None}
+    last4 = quarters[-4:]
+    eps4 = [q["eps"] for q in last4 if q["eps"] is not None]
+    # trailing twelve months only from four back-to-back quarters (a gap would mix in a quarter from over a year ago)
+    run = len(last4) == 4 and 250 <= _days(last4[0]["end"], last4[-1]["end"]) <= 300
+    return {"quarters": quarters, "shares": sorted(shares.items())[-12:], "diluted": diluted, "ttmOk": run,
+            "epsTTM": r(sum(eps4), 3) if run and len(eps4) == 4 else None}
 
 
 def cover_shares(cik, filings):
@@ -148,6 +163,12 @@ def form4(cik, acc, doc):
         role = _t(rel, "officerTitle") or ("Director" if _t(rel, "isDirector") in ("1", "true") else None) or (
             "10% owner" if _t(rel, "isTenPercentOwner") in ("1", "true") else None)
     plan = (_t(root, "aff10b5One") or "") in ("1", "true")
+    ex_px = {}  # option exercises: the strike, from the derivative table, when the share row has no price
+    for tx in root.findall("derivativeTable/derivativeTransaction"):
+        code = _t(tx, "transactionCoding/transactionCode")
+        cp = _t(tx, "conversionOrExercisePrice/value")
+        if code and cp:
+            ex_px.setdefault(code, cp)
     out = []
     for tx in root.findall("nonDerivativeTable/nonDerivativeTransaction"):
         code = _t(tx, "transactionCoding/transactionCode")
@@ -157,10 +178,32 @@ def form4(cik, acc, doc):
         if not code or not sh:
             continue
         foot = " ".join((f.text or "") for f in root.iter("footnote")).lower()
-        out.append({"name": owner.title(), "role": role, "code": code, "type": CODES.get(code, code),
-                    "plan": plan or "10b5-1" in foot, "shares": r(sh, 0), "price": r(px, 2) if px else None,
+        if code in ("M", "X") and not (px and float(px) > 0):
+            px = ex_px.get(code) or ex_px.get("M") or ex_px.get("X") or px
+        price = r(px, 2) if px else None
+        out.append({"name": person_name(owner), "nameFmt": "first-last", "role": role, "code": code, "type": CODES.get(code, code),
+                    "plan": plan or "10b5-1" in foot, "shares": r(sh, 0), "price": price if price else None,
+                    "value": r(float(sh) * price, 0) if price and sh else None,
                     "ad": ad, "date": _t(tx, "transactionDate/value")})
     return out
+
+
+_ENTITY = re.compile(r"\b(llc|inc|corp|corporation|trust|lp|l\.p\.|fund|capital|holdings?|partners|ltd|plc|group|management|company|co|foundation|bank|n\.a\.|ag|sa)\b", re.I)
+_SUFFIX = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "md", "phd"}
+
+
+def person_name(raw):
+    """SEC lists people surname first ('LEVINSON ARTHUR D'); show them first name first ('Arthur D Levinson').
+    Companies and trusts keep their order."""
+    s = re.sub(r"\s+", " ", (raw or "?").replace(",", " ")).strip()
+    nice = s.title() if s.upper() == s or s.lower() == s else s
+    if _ENTITY.search(s):
+        return nice
+    parts = nice.split(" ")
+    if len(parts) < 2:
+        return nice
+    suffix = [parts.pop()] if parts[-1].lower() in _SUFFIX and len(parts) > 2 else []
+    return " ".join(parts[1:] + parts[:1] + suffix)
 
 
 def insiders(cik, filings, limit=30):
@@ -179,9 +222,10 @@ def insiders(cik, filings, limit=30):
 BIG = ("SC 13D", "SC 13G", "SCHEDULE 13D", "SCHEDULE 13G")
 
 
-def big_holders(cik, filings, limit=8):
+def big_holders(cik, filings, limit=8, scan=16):
+    """5%+ holder filings: the latest one per filer, newest first."""
     out = []
-    for f in [x for x in filings if x["form"].upper().startswith(BIG)][:limit]:
+    for f in [x for x in filings if x["form"].upper().startswith(BIG)][:scan]:
         acc = f["accessionNumber"]
         filer, pct = None, None
         try:
@@ -192,6 +236,19 @@ def big_holders(cik, filings, limit=8):
             print("13D header skip", acc, e)
         out.append({"form": f["form"], "date": f["filingDate"], "filer": filer, "pct": pct,
                     "activist": "13D" in f["form"].upper(), "url": filing_url(cik, acc, f["primaryDocument"])})
+    return latest_per_filer(out)[:limit]
+
+
+def latest_per_filer(rows):
+    """Newest first, one row per filer (amendments and re-filings by the same holder collapse to the latest)."""
+    key = lambda n: re.sub(r"[^a-z0-9]", "", re.sub(r"\b(llc|inc|corp|co|ltd|lp|plc|the)\b", "", (n or "").lower()))  # noqa: E731
+    seen, out = set(), []
+    for x in sorted(rows, key=lambda x: x.get("date") or "", reverse=True):
+        k = key(x.get("filer")) or x.get("url")
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(x)
     return out
 
 
