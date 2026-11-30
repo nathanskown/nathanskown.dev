@@ -187,8 +187,11 @@
 <sc-for list="{{odds}}" as="o" hint-placeholder-count="4"><div class="s-stat"><div class="k">{{o.k}}</div><div class="v">{{o.v}}</div><div class="s">{{o.s}}</div></div></sc-for>
 </div>
 </sc-if>
-<p class="s-note" style="margin: 12px 0 0">{{outlookNote}}</p>
+<sc-if value="{{outlookLead}}" hint-placeholder-val="{{true}}"><p style="margin: 12px 0 0; color: var(--hi)">{{outlookLead}}</p></sc-if>
+<details class="hs-det"><summary>How these numbers are made</summary>
+<p class="s-note" style="margin: 4px 0 0">{{outlookNote}}</p>
 <p class="s-note" style="margin: 8px 0 0"><a href="Methodology.dc.html">How the house model works →</a></p>
+</details>
 </div>
 </section>
 </div>
@@ -434,6 +437,16 @@ class Component extends DCLogic {
     else if (lg === 'nfl' || lg === 'nhl') outlookNote = 'Season simulations are not available right now (' + (model.oddsBasis || 'not run') + ').';
     else outlookNote = 'Season simulations run for the NFL and NHL. For ' + (L.label || lg) + ', the house model gives a rating and a win probability for each game (see the schedule).';
     if (model && model.basis) outlookNote += ' Ratings: ' + model.basis;
+    // the plain-English line first; the method text sits behind "How these numbers are made"
+    var outlookLead = '';
+    if (on) {
+      var share = function (p) { return p >= 0.995 ? 'almost certain' : p >= 0.8 ? 'very likely' : p >= 0.6 ? 'likely' : p >= 0.4 ? 'about a coin flip' : p >= 0.2 ? 'unlikely' : p >= 0.005 ? 'a long shot' : 'all but out'; };
+      var rec0 = row ? (lg === 'nhl' ? row.w + '-' + row.l + '-' + (row.otl || 0) : row.overall) : '';
+      outlookLead = 'The house model projects the ' + (me.short || name) + (rec0 ? ' (' + rec0 + ')' : '') + ' to finish with about ' + (lg === 'nfl' ? Math.round(on.wins) + ' wins' : Math.round(on.pts) + ' points') +
+        '; making the playoffs looks ' + share(on.playoff) + ' (' + pct(on.playoff) + ' of simulated seasons).';
+    } else if (mt && enough(mt) && model) {
+      outlookLead = 'The house model rates ' + (me.short || name) + ' ' + (Math.abs(mt.rating) < 0.05 ? 'as an average team' : Math.abs(mt.rating).toFixed(1) + ' ' + unit + ' per game ' + (mt.rating > 0 ? 'better' : 'worse') + ' than an average team') + ', No. ' + mt.rank + ' of ' + teamN + ' in the house ratings.';
+    }
 
     // injuries
     var injRows = S.injuries && S.injuries.teams ? (S.injuries.teams[id] || []) : null;
@@ -480,7 +493,7 @@ class Component extends DCLogic {
       upcoming: upcoming, noUpcoming: !S.loading && !upAll.length, noUpcomingText: S.schedErr ? 'The live schedule feed did not respond.' : 'No upcoming games on the schedule.',
       upNote: model && upAll.length ? 'Right column: house win probability' : '', moreUpcoming: upAll.length > 8, moreUpcomingLabel: S.showAllUp ? 'Show fewer' : 'Show all ' + upAll.length,
       toggleUp: () => this.setState({ showAllUp: !S.showAllUp }),
-      st: stv, odds: odds, hasOdds: odds.length > 0, outlookNote: outlookNote,
+      st: stv, odds: odds, hasOdds: odds.length > 0, outlookNote: outlookNote, outlookLead: outlookLead,
       inj: inj, hasInj: inj.length > 0, noInj: !inj.length, noInjText: noInjText, injNote: injNote,
       leaders: leaders, noLeaders: !leaders.length, noLeadersText: noLeadersText, ldTitle: ldTitle, ldNote: ldNote,
       followOn: SD.isFollowed(lg, id) ? 'true' : 'false', followLabel: SD.isFollowed(lg, id) ? '★ FOLLOWING' : '☆ FOLLOW',
