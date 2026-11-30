@@ -110,6 +110,7 @@ def main():
     if which == ["auto"]:
         which = pick()
     status = read("status.json", {}) or {}
+    loud = []
     for job in which:
         STATUS.clear()
         t0 = time.time()
@@ -123,8 +124,12 @@ def main():
             now = datetime.now(timezone.utc)
             _feeds(status, now)
             _market_clock(status, now)
+        if job == "notes" and status[job]["failed"]:
+            loud.append(job)
     status["updated"] = now_iso()
     write("status.json", redact_obj(status))
+    if loud:
+        raise SystemExit(f"notes job failed: {', '.join(loud)}")
 
 
 if __name__ == "__main__":

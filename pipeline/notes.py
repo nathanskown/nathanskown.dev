@@ -5,7 +5,7 @@ macro, index changes) and data/sports (the house model's graded picks).
     python -m pipeline.notes            # write the note for the month that just ended (first week of a month)
     python -m pipeline.notes --now      # write a month-to-date edition for the current month
 
-Output: data/finance/notes/<YYYY-MM>.json and data/finance/notes/index.json.
+Output: data/finance/notes/<YYYY-MM>.json, data/finance/notes/index.json, and data/finance/notes/latest.json.
 """
 import json
 import statistics
@@ -219,22 +219,54 @@ def build(month, label, partial):
     return note
 
 
+def ensure_latest():
+    """The page asks for latest.json by a fixed name. A note written before that name existed would 404
+    until the next month's note, so keep the newest month file published under that name on every run."""
+    out = FIN / "notes"
+    idx = load(out / "index.json", {"notes": []}) or {"notes": []}
+    notes = [n for n in idx.get("notes") or [] if n.get("month")]
+    if not notes:
+        return None
+    newest = sorted(notes, key=lambda n: n["month"], reverse=True)[0]["month"]
+    src = out / f"{newest}.json"
+    if not src.exists():
+        return False
+    dest = out / "latest.json"
+    try:
+        have = json.loads(dest.read_text()) if dest.exists() else {}
+    except json.JSONDecodeError:
+        have = {}
+    if have.get("month") != newest:
+        dest.write_text(src.read_text())
+    return {"month": newest}
+
+
 def main():
     today = date.today()
+    built = None
     if "--now" in sys.argv:
         m = today.strftime("%Y-%m")
-        return build(m, today.strftime("%B %Y") + f" (through {today.strftime('%b')} {today.day})", True)
-    # first week of a month: the full note for the month that just ended, once
-    if today.day > 7:
-        return None
-    y, mo = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
-    m = f"{y}-{mo:02d}"
-    have = load(FIN / "notes" / f"{m}.json")
-    if have and not have.get("partial"):
-        return None
-    return build(m, date(y, mo, 1).strftime("%B %Y"), False)
+        built = build(m, today.strftime("%B %Y") + f" (through {today.strftime('%b')} {today.day})", True)
+    elif today.day <= 7:
+        # first week of a month: the full note for the month that just ended, once
+        y, mo = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
+        m = f"{y}-{mo:02d}"
+        have = load(FIN / "notes" / f"{m}.json")
+        if not (have and not have.get("partial")):
+            built = build(m, date(y, mo, 1).strftime("%B %Y"), False)
+    kept = ensure_latest()
+    if kept is False:
+        return False
+    return built or kept
 
 
 if __name__ == "__main__":
     n = main()
-    print(json.dumps({"month": n["month"], "sections": [s["h"] for s in n["sections"]]}) if n else "no note due")
+    if n is False:
+        raise SystemExit("newest note file is missing")
+    if not n:
+        print("no note due")
+    elif n.get("sections"):
+        print(json.dumps({"month": n["month"], "sections": [s["h"] for s in n["sections"]]}))
+    else:
+        print(json.dumps({"month": n.get("month"), "kept": True}))
