@@ -276,6 +276,13 @@
   function gameHref(lg, id) { return 'Game.dc.html?lg=' + lg + '&id=' + encodeURIComponent(id); }
 
   /* house model: projected margin and win probability from /data/sports/model/<lg>.json */
+  /* inverse of Phi by bisection (only used to turn a blended win chance back into a margin) */
+  function invPhi(p) {
+    p = Math.min(Math.max(p, 1e-6), 1 - 1e-6);
+    var lo = -6, hi = 6;
+    for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (Phi(mid) < p) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
   function Phi(z) { var t = 1 / (1 + 0.2316419 * Math.abs(z)); var d = 0.3989423 * Math.exp(-z * z / 2); var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
   /* rest edge for a game starting at `start` (ISO): per-day edge x (home rest - away rest), rest = days since the
      team's previous game (capped), from the game dates in the model file; 0 beyond those dates or without a start */
@@ -312,6 +319,7 @@
     // blended with an Elo rating where that tested better (pipeline/sports/elo.py): p = (1 - w) p + w p_Elo
     if (model.elo && model.elo.w && H.elo != null && A.elo != null) {
       p = (1 - model.elo.w) * p + model.elo.w / (1 + Math.pow(10, -((H.elo - A.elo) + (neutral ? 0 : model.elo.hfa)) / 400));
+      m = sg * invPhi(p);   // the margin that goes with the blended chance, so the two never favor different teams (track.py does the same)
     }
     return { margin: m, pHome: p, pAway: 1 - p, hfa: hfa, ctx: model.ctxInfo && start ? model.ctxInfo[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || null : null, qb: model.qbInfo && start ? model.qbInfo[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || null : null, coverage: model.coverage || null, basis: model.basis || '' };
   }
