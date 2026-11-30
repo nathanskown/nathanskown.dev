@@ -138,12 +138,6 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <main style="max-width: 1320px; margin: 0 auto; padding: 26px 24px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
 
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #3D2C13; padding-bottom: 10px">
-<div><div class="f-kicker">PART 1</div><h2 style="margin: 2px 0 0; font-size: 22px; font-weight: 600; color: #FFD89D">Key themes from reported companies</h2><div style="color: #A87933; font-size:var(--fs); margin-top: 2px">Scorecard, beat rates by sector, guidance and the biggest reports so far</div></div>
-<button type="button" class="t-tab" onClick="{{toggle1}}" aria-expanded="{{p1Str}}">{{p1Btn}}</button>
-</div>
-<sc-if value="{{p1Open}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; gap: 24px">
 <section aria-label="Season overview" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
 <div style="flex: 1 1 520px; min-width: 0">
 <div class="f-kicker" aria-hidden="true">S&amp;P 500 reporting season</div>
@@ -164,6 +158,13 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="font-size:var(--fs); color: #A87933; margin-top: 4px">S&amp;P 500 reports per week · current week highlighted</div>
 </div>
 </section>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #3D2C13; padding-bottom: 10px">
+<div><div class="f-kicker">PART 1</div><h2 style="margin: 2px 0 0; font-size: 22px; font-weight: 600; color: #FFD89D">Key themes from reported companies</h2><div style="color: #A87933; font-size:var(--fs); margin-top: 2px">Scorecard, beat rates by sector, guidance and the biggest reports so far</div></div>
+<button type="button" class="t-tab" onClick="{{toggle1}}" aria-expanded="{{p1Str}}">{{p1Btn}}</button>
+</div>
+<sc-if value="{{p1Open}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
 
 <section aria-label="Scorecard">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px">
