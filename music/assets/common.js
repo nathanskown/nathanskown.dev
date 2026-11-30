@@ -283,6 +283,7 @@
     session_expired: "That round has expired. Start the daily again.",
     name_taken: "That name already belongs to another player. Pick a different one.",
     already_posted: "This round's score is already posted.",
+    practice_run: "Only the first daily played from this connection today goes on the board. This round was practice.",
     not_finished: "Finish all five before posting.",
     clip_unavailable: "That clip couldn't be loaded. Try again."
   };
