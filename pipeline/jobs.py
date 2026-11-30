@@ -755,6 +755,22 @@ def _monthly(obs):
     return sorted((k + "-01", v) for k, v in by.items())
 
 
+# Days from the newest observation's date (FRED dates a month by its first day, a week by its last) until the NEXT
+# figure is late: the next period plus the usual publishing delay and a few days' grace. Past this with nothing new,
+# the tile says the release is overdue instead of passing an old month off as the latest.
+RELEASE_LAG = {"CPIAUCSL": 81, "CPILFESL": 81, "PCEPILFE": 93, "UNRATE": 71, "PAYEMS": 71, "A191RL1Q225SBEA": 211, "RSAFS": 81,
+               "UMCSENT": 66, "ICSA": 12, "DGS10": 6, "T10Y2Y": 6, "BAMLH0A0HYM2": 6, "DFF": 6, "SAHMREALTIME": 71}
+
+
+def _arrow_pt(new, old, d=1, unit=" pt", up_bad=True):
+    """Arrow and size of a change computed from the two figures as shown (so 3.3% vs 3.1% reads 0.2, never 0.1)."""
+    a, b = round(new, d), round(old, d)
+    diff = round(a - b, d)
+    arrow = "▲" if diff > 0 else ("▼" if diff < 0 else "■")
+    tone = "neutral" if diff == 0 else (("bad" if diff > 0 else "good") if up_bad else ("good" if diff > 0 else "bad"))
+    return f"{arrow} {abs(diff):.{d}f}{unit}", tone
+
+
 def macro():
     raw = {}
     for sid in SERIES:
@@ -781,18 +797,20 @@ def macro():
 
     def fmt(v, d=1, suf=""):
         return None if v is None else f"{v:.{d}f}{suf}"
-    if "CPIAUCSL" in raw:
-        y = _yoy(raw["CPIAUCSL"])
-        tiles.append(tile("CPI inflation (YoY)", "CPIAUCSL", fmt(y[-1][1], 1, "%"), mon(y[-1][0]) + f" · prior {y[-2][1]:.1f}%",
-                          f"{'▲' if y[-1][1] > y[-2][1] else '▼'} {abs(y[-1][1] - y[-2][1]):.1f} pt", "bad" if y[-1][1] > y[-2][1] else "good"))
-    if "PCEPILFE" in raw:
-        y = _yoy(raw["PCEPILFE"])
-        tiles.append(tile("Core PCE (YoY)", "PCEPILFE", fmt(y[-1][1], 1, "%"), mon(y[-1][0]) + f" · prior {y[-2][1]:.1f}%",
-                          f"{'▲' if y[-1][1] > y[-2][1] else '▼'} {abs(y[-1][1] - y[-2][1]):.1f} pt", "bad" if y[-1][1] > y[-2][1] else "good"))
+    for label, sid in (("CPI inflation (YoY)", "CPIAUCSL"), ("Core PCE (YoY)", "PCEPILFE")):
+        if sid not in raw:
+            continue
+        y = _yoy(raw[sid])
+        chg, tone = _arrow_pt(y[-1][1], y[-2][1])
+        t_ = tile(label, sid, fmt(y[-1][1], 1, "%"), mon(y[-1][0]) + f" · prior {y[-2][1]:.1f}%", chg, tone)
+        newest = raw[sid][-1][0]
+        if newest > y[-1][0]:  # a newer month is out, but its year-ago month was never published (BLS skipped Oct 2025)
+            t_["note"] = f"{mon(newest)} is out; its year-over-year rate can't be computed because {mon(str(int(newest[:4]) - 1) + newest[4:])} was never published."
+        tiles.append(t_)
     if "UNRATE" in raw:
         (d1, v1), (_, v0) = last("UNRATE"), last("UNRATE", 2)
-        tiles.append(tile("Unemployment rate", "UNRATE", fmt(v1, 1, "%"), mon(d1) + f" · prior {v0:.1f}%",
-                          f"{'▲' if v1 > v0 else ('▼' if v1 < v0 else '■')} {abs(v1 - v0):.1f} pt", "bad" if v1 > v0 else ("good" if v1 < v0 else "neutral")))
+        chg, tone = _arrow_pt(v1, v0)
+        tiles.append(tile("Unemployment rate", "UNRATE", fmt(v1, 1, "%"), mon(d1) + f" · prior {v0:.1f}%", chg, tone))
     if "PAYEMS" in raw and len(raw["PAYEMS"]) > 4:
         p = raw["PAYEMS"]
         ch = [p[i][1] - p[i - 1][1] for i in range(len(p) - 3, len(p))]
@@ -801,33 +819,53 @@ def macro():
     if "A191RL1Q225SBEA" in raw:
         (d1, v1), (_, v0) = last("A191RL1Q225SBEA"), last("A191RL1Q225SBEA", 2)
         qn = (int(d1[5:7]) - 1) // 3 + 1
-        tiles.append(tile("Real GDP (q/q ann.)", "A191RL1Q225SBEA", f"{v1:+.1f}%", f"Q{qn} {d1[:4]} · prior {v0:+.1f}%",
-                          f"{'▲' if v1 > v0 else '▼'} {abs(v1 - v0):.1f} pt", "good" if v1 > v0 else "bad"))
+        chg, tone = _arrow_pt(v1, v0, up_bad=False)
+        tiles.append(tile("Real GDP (q/q ann.)", "A191RL1Q225SBEA", f"{v1:+.1f}%", f"Q{qn} {d1[:4]} · prior {v0:+.1f}%", chg, tone))
     if "DFF" in raw:
         d1, v1 = last("DFF")
         lo, hi = last("DFEDTARL")[1], last("DFEDTARU")[1]
         yr = [v for d, v in raw["DFF"] if d <= ds(date.fromisoformat(d1) - timedelta(days=365))]
         chg = f"{(v1 - yr[-1]) * 100:+.0f} bp in 12 mo" if yr else ""
         tiles.append(tile("Fed funds (effective)", "DFF", fmt(v1, 2, "%"), f"Target {lo:.2f}–{hi:.2f}%" if lo is not None and hi is not None else d1, chg, "neutral"))
+    # 10-year yield: FRED's DGS10 is the Treasury's own par-curve figure, a day or two late. When the Treasury curve on
+    # the dashboard (same source the tape and status read) is newer, use it, so every page shows one number and date.
+    curve = (read("dashboard.json", {}) or {}).get("curve") or {}
+    if "DGS10" in raw and curve.get("date") and "10Y" in (curve.get("tenors") or []):
+        k10 = curve["tenors"].index("10Y")
+        cv, cp = (curve.get("now") or [None] * 5)[k10], (curve.get("prevDay") or [None] * 5)[k10]
+        if cv is not None and curve["date"] > raw["DGS10"][-1][0]:
+            raw["DGS10"] = raw["DGS10"] + [(curve["date"], cv)]
+            record("10Y from Treasury curve", True, note=f"{curve['date']} {cv} (FRED DGS10 last {raw['DGS10'][-2][0]})")
     for label, sid, unit in (("10-year Treasury", "DGS10", "%"), ("10Y – 2Y spread", "T10Y2Y", ""), ("High-yield spread", "BAMLH0A0HYM2", "%")):
         if sid in raw:
             (d1, v1), (_, v0) = last(sid), last(sid, 2)
-            tiles.append(tile(label, sid, (f"{v1:+.2f}" if not unit else f"{v1:.2f}%"), datetime.strptime(d1, "%Y-%m-%d").strftime("%b %d"),
-                              f"{'▲' if v1 > v0 else ('▼' if v1 < v0 else '■')} {abs(v1 - v0) * 100:.0f} bp",
-                              ("bad" if v1 > v0 else "good") if sid == "BAMLH0A0HYM2" else "neutral"))
+            bp = round(round(v1, 2) * 100 - round(v0, 2) * 100)
+            t_ = tile(label, sid, (f"{v1:+.2f}" if not unit else f"{v1:.2f}%"), datetime.strptime(d1, "%Y-%m-%d").strftime("%b %d"),
+                      f"{'▲' if bp > 0 else ('▼' if bp < 0 else '■')} {abs(bp)} bp",
+                      ("bad" if bp > 0 else ("good" if bp < 0 else "neutral")) if sid == "BAMLH0A0HYM2" else "neutral")
+            if sid == "DGS10":
+                t_["source"] = "U.S. Treasury par yield curve" if d1 == curve.get("date") else "FRED (U.S. Treasury)"
+            tiles.append(t_)
     if "ICSA" in raw:
         o = raw["ICSA"]
-        tiles.append(tile("Initial jobless claims", "ICSA", f"{o[-1][1] / 1000:.0f}K", "Week of " + datetime.strptime(o[-1][0], "%Y-%m-%d").strftime("%b %d"),
+        tiles.append(tile("Initial jobless claims", "ICSA", f"{o[-1][1] / 1000:.0f}K", "Week ending " + datetime.strptime(o[-1][0], "%Y-%m-%d").strftime("%b %d"),
                           f"4-wk avg {statistics.mean(v for _, v in o[-4:]) / 1000:.0f}K", "neutral"))
     if "RSAFS" in raw:
         o = raw["RSAFS"]
         m1, m0 = (o[-1][1] / o[-2][1] - 1) * 100, (o[-2][1] / o[-3][1] - 1) * 100
-        tiles.append(tile("Retail sales (MoM)", "RSAFS", f"{m1:+.1f}%", mon(o[-1][0]) + f" · prior {m0:+.1f}%",
-                          f"{'▲' if m1 > m0 else '▼'} {abs(m1 - m0):.1f} pt", "good" if m1 > m0 else "bad"))
+        chg, tone = _arrow_pt(m1, m0, up_bad=False)
+        tiles.append(tile("Retail sales (MoM)", "RSAFS", f"{m1:+.1f}%", mon(o[-1][0]) + f" · prior {m0:+.1f}%", chg, tone))
     if "UMCSENT" in raw:
         (d1, v1), (_, v0) = last("UMCSENT"), last("UMCSENT", 2)
-        tiles.append(tile("Consumer sentiment", "UMCSENT", f"{v1:.1f}", mon(d1) + f" · prior {v0:.1f}",
-                          f"{'▲' if v1 > v0 else '▼'} {abs(v1 - v0):.1f}", "good" if v1 > v0 else "bad"))
+        chg, tone = _arrow_pt(v1, v0, unit="", up_bad=False)
+        tiles.append(tile("Consumer sentiment", "UMCSENT", f"{v1:.1f}", mon(d1) + f" · prior {v0:.1f}", chg, tone))
+    for t_ in tiles:  # a release past its usual date with no new figure is flagged, not shown as the latest
+        o = raw.get(t_["id"])
+        lag = RELEASE_LAG.get(t_["id"])
+        if o and lag:
+            due = date.fromisoformat(o[-1][0]) + timedelta(days=lag)
+            t_["overdue"] = today() > due
+            t_["latestObs"] = o[-1][0]
 
     # history charts (monthly since 2016)
     def hist(obs):
@@ -856,9 +894,18 @@ def macro():
     # recession watch
     signals = []
     if "SAHMREALTIME" in raw:
-        v = last("SAHMREALTIME")[1]
-        signals.append({"n": "Sahm rule", "id": "SAHMREALTIME", "detail": f"Reading {v:.2f} · triggers at 0.50",
-                        "status": "Triggered" if v >= 0.5 else ("Watch" if v >= 0.3 else "OK"), "kind": "warn" if v >= 0.3 else "ok"})
+        sd, v = last("SAHMREALTIME")
+        # check FRED's reading against the rule worked out from the unemployment rate itself:
+        # 3-month average minus its low over the prior 12 months
+        u = [x for _, x in raw.get("UNRATE", [])]
+        a3 = [sum(u[i - 2:i + 1]) / 3 for i in range(2, len(u))]
+        mine = a3[-1] - min(a3[-13:-1]) if len(a3) >= 13 else None
+        if mine is not None and abs(mine - v) > 0.1:
+            signals.append({"n": "Sahm rule", "id": "SAHMREALTIME", "detail": f"N/A · FRED's {v:.2f} doesn't match the unemployment data ({mine:.2f})",
+                            "status": "N/A", "kind": "warn"})
+        else:
+            signals.append({"n": "Sahm rule", "id": "SAHMREALTIME", "detail": f"Reading {v:.2f} ({mon(sd)}) · triggers at 0.50",
+                            "status": "Triggered" if v >= 0.5 else ("Watch" if v >= 0.3 else "OK"), "kind": "warn" if v >= 0.3 else "ok"})
     if "PAYEMS" in raw and len(raw["PAYEMS"]) > 4:
         p = raw["PAYEMS"]
         avg = statistics.mean(p[i][1] - p[i - 1][1] for i in range(len(p) - 3, len(p)))
