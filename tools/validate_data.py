@@ -8,6 +8,7 @@ last good numbers instead of bad ones. Results go to data/validation.json, which
     python tools/validate_data.py --all      # check every known file (no reverts), for a local audit
 
 Exit code is 0 even when files were held back: a bad source should never stop the rest of the site updating.
+A non-zero exit means this script itself crashed; the workflows then publish nothing from that run (fail closed).
 """
 import json
 import math
@@ -256,6 +257,126 @@ def injuries(d, c):
     c.ok(isinstance(d.get("teams"), dict), "injury file has no teams")
 
 
+# ---------------------------------------------------------------- shape rules for the remaining published files
+MAX_MCAP_M = 6_000_000   # screener market caps are in $ millions: nothing listed is worth $6 trillion or more
+
+
+def _num_or_none(v):
+    return v is None or finite(v)
+
+
+def screener(d, c):
+    cols, tab = d.get("cols") or [], d.get("d") or {}
+    n = d.get("n")
+    c.ok(finite(n) and n >= 500, f"screener has {n} rows")
+    c.ok(cols and all(k in tab for k in cols), "screener columns missing from the table")
+    c.ok(all(isinstance(tab.get(k), list) and len(tab[k]) == n for k in cols), "screener columns have different lengths")
+    for k in cols:
+        if k in ("sym", "name", "exch", "sector"):
+            continue
+        bad = sum(1 for v in tab.get(k) or [] if not (_num_or_none(v) or isinstance(v, str)))
+        c.ok(not bad, f"screener {k}: {bad} values are not numbers")
+    px = tab.get("px") or []
+    c.ok(sum(1 for v in px if finite(v) and v > 0) >= 0.9 * max(len(px), 1), "screener: under 90% of rows have a price")
+    c.ok(not any(finite(v) and v <= 0 for v in px), "screener has a zero or negative price")
+    caps = [(v, s) for v, s in zip(tab.get("mcap") or [], tab.get("sym") or []) if finite(v)]
+    wild = sorted(((v, s) for v, s in caps if v >= MAX_MCAP_M or v < 0), reverse=True)
+    c.ok(not wild, "screener market caps of $6T or more: " + ", ".join(f"{s} ${v / 1e6:.1f}T" for v, s in wild[:4]))
+
+
+def odds_file(d, c):
+    gs = d.get("groups") or []
+    c.ok(bool(gs), "prediction-market odds have no groups")
+    for g in gs:
+        ms = g.get("markets") or []
+        c.ok(bool(g.get("title")) and bool(ms), f"odds group {g.get('id')} has no title or markets")
+        c.ok(all(finite(m.get("pct")) and 0 <= m["pct"] <= 100 for m in ms), f"odds group {g.get('id')}: a chance outside 0-100%")
+    _fresh(c, d.get("updated"), "odds", 3)
+
+
+def members_file(d, c):
+    for k, lo in (("sp500", 490), ("sp400", 390), ("sp600", 580)):
+        c.ok(len(d.get(k) or []) >= lo, f"members: {k} has {len(d.get(k) or [])} names")
+    c.ok(len(d.get("r1000") or []) >= 900 or not d.get("r1000"), f"members: Russell 1000 has {len(d.get('r1000') or [])} names")
+    c.ok(isinstance(d.get("names"), dict) and len(d["names"]) >= 490, "members: names table is short")
+
+
+def tickers_file(d, c):
+    t, f = d.get("t") or [], d.get("fields") or []
+    c.ok(len(t) >= 5000, f"ticker list has {len(t)} rows")
+    c.ok(all(isinstance(x, list) and len(x) == len(f) and x[0] for x in t[:2000]), "ticker list rows do not match its fields")
+
+
+def index_changes_file(d, c):
+    ch = d.get("changes")
+    c.ok(isinstance(ch, list), "index changes is not a list")
+    c.ok(all(x.get("date") and x.get("index") and x.get("sym") and x.get("change") in ("added", "removed") for x in ch or []),
+         "index change rows missing a date, index, symbol or added/removed")
+
+
+def quotes_index(d, c):
+    t = d.get("tickers") or []
+    c.ok(len(t) >= 5, f"quotes index has {len(t)} tickers")
+    c.ok(all(x.get("sym") and finite(x.get("price")) and x["price"] > 0 and _num_or_none(x.get("pct")) and abs(x.get("pct") or 0) < 80 for x in t),
+         "quotes index has a ticker with a missing, zero or wild price or move")
+
+
+def ownership_page(d, c):
+    c.ok(bool(d.get("sym")) and bool(d.get("period")), "ownership file has no symbol or period")
+    t = d.get("tiles") or {}
+    c.ok(all(_num_or_none(v) for v in t.values()), "ownership tiles are not numbers")
+    c.ok(t.get("holders") is None or t["holders"] >= 0, "ownership holder count is negative")
+    c.ok(t.get("inst") is None or 0 <= t["inst"] <= 400, f"ownership institutional share {t.get('inst')}%")
+    c.ok(all(_num_or_none(r.get("sh")) and _num_or_none(r.get("pct")) for r in d.get("top") or []), "ownership top holders have non-numeric rows")
+
+
+def ownership_index(d, c):
+    c.ok(len(d.get("tickers") or []) >= 5 and len(d.get("all") or []) >= 1000, "ownership index is short")
+    c.ok(bool(d.get("latestSet")) and bool(d.get("periods")), "ownership index has no data set or periods")
+
+
+def note_file(d, c):
+    c.ok(bool(d.get("month")) and bool(d.get("label")), "data note has no month")
+    secs = d.get("sections") or []
+    c.ok(bool(secs) and all(x.get("h") and isinstance(x.get("items"), list) for x in secs), "data note sections are missing or malformed")
+
+
+def notes_index(d, c):
+    ns = d.get("notes")
+    c.ok(isinstance(ns, list) and all(n.get("month") for n in ns), "notes index is malformed")
+
+
+def props_rows(d, c, label, hi):
+    rows = d.get("props")
+    c.ok(isinstance(rows, list), f"{label} props: no projection list")
+    bad = [r.get("player") for r in rows or [] if not (finite(r.get("mean")) and 0 <= r["mean"] <= hi)]
+    c.ok(not bad, f"{label} props: {len(bad)} rows with a missing or out-of-range projection {bad[:3]}")
+    _fresh(c, d.get("updated"), f"{label} props", 7)
+
+
+def nfl_props(d, c):
+    props_rows(d, c, "nfl", 700)   # yards, receptions, touchdowns
+
+
+def nhl_props(d, c):
+    props_rows(d, c, "nhl", 15)    # shots on goal
+    pmf = d.get("pmf") or []
+    c.ok(all(abs(sum(r) - 1) < 0.01 and min(r) >= 0 for r in pmf), "nhl props: a band's chances do not sum to 1")
+
+
+def leaders_file(d, c):
+    c.ok(bool(d.get("lg")) and isinstance(d.get("teams"), dict), "leaders file has no league or teams")
+    for tid, rows in (d.get("teams") or {}).items():
+        c.ok(isinstance(rows, list) and all(r.get("label") and "value" in r for r in rows), f"leaders team {tid} has malformed rows")
+
+
+def teams_file(d, c):
+    lgs = d.get("leagues") or {}
+    for lg, lo in (("nfl", 32), ("nba", 30), ("nhl", 32), ("mlb", 30)):
+        c.ok(len(lgs.get(lg) or []) >= lo, f"teams index has {len(lgs.get(lg) or [])} {lg} teams")
+    c.ok(all(t.get("id") and t.get("abbr") and t.get("name") for v in lgs.values() for t in v), "teams index has a team without id, abbreviation or name")
+
+
 RATING_MODELS = {f"sports/model/{lg}.json" for lg in ("nfl", "nba", "nhl", "mlb", "ncaab", "ncaaf", "ncaah")}  # add a new league's model here
 TUNING_FILES = {f"sports/model/{n}.json" for n in ("ctx", "elo", "qb", "ret", "cfbret")}
 
@@ -263,8 +384,36 @@ TUNING_FILES = {f"sports/model/{n}.json" for n in ("ctx", "elo", "qb", "ret", "c
 def rule_for(rel):
     if rel == "finance/dashboard.json":
         return dashboard
-    if rel.startswith("finance/quotes/") and not rel.endswith("/index.json"):
+    if rel == "finance/quotes/index.json":
+        return quotes_index
+    if rel.startswith("finance/quotes/"):
         return quote
+    if rel == "finance/screener.json":
+        return screener
+    if rel == "finance/odds.json":
+        return odds_file
+    if rel == "finance/members.json":
+        return members_file
+    if rel == "finance/tickers.json":
+        return tickers_file
+    if rel == "finance/index_changes.json":
+        return index_changes_file
+    if rel == "finance/ownership/index.json":
+        return ownership_index
+    if rel.startswith("finance/ownership/"):
+        return ownership_page
+    if rel == "finance/notes/index.json":
+        return notes_index
+    if rel.startswith("finance/notes/"):
+        return note_file
+    if rel == "sports/props/nfl.json":
+        return nfl_props
+    if rel == "sports/props/nhl.json":
+        return nhl_props
+    if rel.startswith("sports/leaders/"):
+        return leaders_file
+    if rel == "sports/teams.json":
+        return teams_file
     if rel == "finance/macro.json":
         return macro
     if rel == "finance/headlines.json":
