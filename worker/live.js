@@ -6,6 +6,8 @@
 // headlines.json), so the pages overlay these on top of the static files. If any call fails the
 // page just keeps showing the hourly data.
 
+import { cacheError } from "./guard.js";
+
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
@@ -121,9 +123,13 @@ async function spark(symbols) {
   const chunks = [];
   for (let i = 0; i < symbols.length; i += 20) chunks.push(symbols.slice(i, i + 20));
   const out = {};
+  // the S&P 500 is 25 chunks; the second Yahoo host is tried only while the call stays under the free plan's
+  // 50-outbound-request cap (two asset reads come first)
+  let left = 46 - chunks.length;
   await Promise.all(chunks.map(async (chunk) => {
     let j = null;
-    for (const base of YAHOO) {
+    for (const [n, base] of YAHOO.entries()) {
+      if (n > 0 && left-- <= 0) break;
       try {
         j = await getUp(`${base}/v8/finance/spark?symbols=${encodeURIComponent(chunk.join(","))}&range=1d&interval=1d`);
         break;
@@ -168,14 +174,18 @@ async function partTiles(env) {
     const ch = res.value;
     const step = Math.max(1, Math.floor(ch.c.length / 80));
     const q = quoteFromChart(ch);
-    tiles.push({ id, sym, unit, dec, ...q, name: q.name || name,
+    tiles.push({ id, sym, unit, dec, ...q, name,  // our label, never Yahoo's raw name ("Crude Oil Jan 27")
       t: ch.t.filter((_, i) => i % step === 0), c: ch.c.filter((_, i) => i % step === 0).map((x) => r(x, 4)) });
   });
   if (!tiles.length) throw new Error("no tile prices");
   const sectors = SECTORS.filter(([s]) => sp[s]).map(([sym, name]) => ({ sym, name, pct: sp[sym].pct }));
   const watch = watchSyms.filter((s) => sp[s]).map((s) => ({ sym: s, name: s, price: sp[s].price, pct: sp[s].pct, inUniverse: s in universe }));
-  const asOf = Math.max(0, ...tiles.map((t) => t.time || 0));
-  return { updated: nowIso(), asOf, tiles, sectors, watch };
+  // asOf is the last US index trade, so a Friday close stays dated Friday all weekend; liveAsOf is the newest trade of
+  // any tile (futures, crypto and FX trade around the clock). Same split as pipeline/jobs.py _as_of.
+  const INDEX_IDS = new Set(["spx", "ixic", "dji", "rut"]);
+  const asOf = Math.max(0, ...tiles.filter((t) => INDEX_IDS.has(t.id)).map((t) => t.time || 0)) || null;
+  const liveAsOf = Math.max(0, ...tiles.map((t) => t.time || 0)) || null;
+  return { updated: nowIso(), asOf, liveAsOf, tiles, sectors, watch };
 }
 
 async function partMovers(env) {
@@ -213,8 +223,11 @@ function parseFeed(xml) {
     out.push({ title: tag(m[1], "title"), link: href.replace(/&amp;/g, "&"), summary: tag(m[1], "summary").slice(0, 400),
       published: d && !isNaN(d) ? d.toISOString().replace(/\.\d{3}Z$/, "+00:00") : null });
   }
-  return out.filter((i) => i.title && i.link);
+  // only plain web links reach the page (a feed could carry a javascript: or data: link)
+  return out.filter((i) => i.title && isWebLink(i.link));
 }
+
+export const isWebLink = (u) => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || "").trim());
 
 async function partNews(env) {
   const cfg = (await assetJson(env, "/data/finance/config.json")) || {};
@@ -244,7 +257,7 @@ async function partNews(env) {
       for (const m of (it.title + " " + it.summary).matchAll(/\((?:NYSE|NASDAQ|Nasdaq|NYSE American|Cboe)[^:)]*:\s*([A-Z.]{1,6})\)/g)) tick.add(m[1]);
       for (const m of it.title.matchAll(/\$([A-Z]{1,5})\b/g)) tick.add(m[1]);
       for (const [re, t] of alias) if (re.test(low)) tick.add(t);
-      fresh.push({ title: it.title.slice(0, 240), link: it.link, source: src, type: kind, published: it.published || now, firstSeen: now,
+      fresh.push({ title: it.title.slice(0, 240), link: it.link.trim(), source: src, type: kind, published: it.published || now, firstSeen: now,
         tickers: [...tick].map((t) => t.replace(".", "-")).sort().slice(0, 6), notable: isNotable(it.title, kind, tick) });
     }
   });
@@ -268,6 +281,8 @@ export async function handleLive(request, env, ctx) {
     ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   } catch (e) {
-    return json({ error: String((e && e.message) || e).slice(0, 200) }, 502);
+    // the reason (with upstream addresses) goes to the Worker log; the browser gets a short code, kept at the edge 60 s
+    console.error("live", part, String((e && e.message) || e).slice(0, 300));
+    return cacheError(ctx, key, { error: "upstream_unavailable" }, 502);
   }
 }

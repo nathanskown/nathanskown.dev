@@ -13,16 +13,20 @@ Backtest (daily run)
 
 MLB is not logged yet (its projections leave out starting pitchers, which decide most of a baseball
 game's odds). Games ESPN postpones or cancels are dropped, not graded."""
+import glob
 import math
+import re
 from datetime import datetime, timezone
+from statistics import NormalDist
 
-from .common import read, write, now_iso
+from .common import DATA, read, write, now_iso
 from . import model as M
 
 LEAGUES = ["nfl", "ncaaf", "nhl", "nba", "ncaab", "ncaah"]
 WEEKLY = {"nfl", "ncaaf"}                  # leagues whose schedule is grouped by week
 BUCKETS = [(0.5, 0.55), (0.55, 0.6), (0.6, 0.65), (0.65, 0.75), (0.75, 1.01)]
 RECENT, PENDING = 40, 40
+FLIP = 0.005           # a pick within half a point of 50% shows as 50%: a coin flip, not graded right or wrong
 
 
 def _parse(d):
@@ -69,11 +73,27 @@ def project(model, h, a, neutral, start=None):
             m = model["lu"][0] + model["lu"][1] * m + model["lu"][2] * lu
     if model.get("ms"):
         m *= model["ms"]                                            # margin stretch (tune.margin_scale)
-    p = M.phi(m / spread(model, H, A))
+    sg = spread(model, H, A)
+    p = M.phi(m / sg)
     e = model.get("elo")
     if e and e.get("w") and H.get("elo") is not None and A.get("elo") is not None:      # Elo blend (elo.py)
         p = (1 - e["w"]) * p + e["w"] / (1 + 10 ** (-((H["elo"] - A["elo"]) + (0 if neutral else e["hfa"])) / 400))
+        m = implied_margin(p, sg)       # the margin that goes with the blended chance, so the two never point at different teams
     return m, p
+
+
+def implied_margin(p, sg):
+    """The projected margin a win probability implies under the model's normal spread."""
+    return sg * NormalDist().inv_cdf(min(max(p, 1e-6), 1 - 1e-6))
+
+
+def _agree(pk, sg):
+    """Picks logged before the fix above could carry a margin and a chance that favor different teams (the chance was
+    blended with Elo, the margin was not). Show and grade the margin the logged chance implies instead."""
+    m = pk["m"]
+    if (pk["p"] - 0.5) * m < 0:
+        m = round(implied_margin(pk["p"], sg), 2)
+    return m
 
 
 def spread(model, H, A):
@@ -93,12 +113,13 @@ def score(rows):
     n = len(rows)
     if not n:
         return {"n": 0}
-    dec = [r for r in rows if r["res"] != 0.5]
+    dec = [r for r in rows if r["res"] != 0.5 and abs(r["p"] - 0.5) >= FLIP]
     hits = sum(1 for r in dec if (r["p"] >= 0.5) == (r["res"] == 1.0))
     home_rate = sum(r["res"] for r in rows) / n
     ll = [-(r["res"] * math.log(max(r["p"], 1e-6)) + (1 - r["res"]) * math.log(max(1 - r["p"], 1e-6))) for r in rows]
     out = {
-        "n": n, "decided": len(dec), "hits": hits, "acc": round(hits / len(dec), 3) if dec else None,
+        "n": n, "decided": len(dec), "hits": hits, "ties": sum(1 for r in rows if r["res"] == 0.5),
+        "flips": sum(1 for r in rows if r["res"] != 0.5 and abs(r["p"] - 0.5) < FLIP), "acc": round(hits / len(dec), 3) if dec else None,
         "brier": round(sum((r["p"] - r["res"]) ** 2 for r in rows) / n, 4),
         "logloss": round(sum(ll) / n, 4),
         "mae": round(sum(abs(r["err"]) for r in rows) / n, 2),
@@ -127,6 +148,9 @@ def update_picks(lg, now=None):
         return None
     store = read(f"track/_picks_{lg}.json") or {}
     if store.get("season") != cache.get("season"):
+        if store.get("picks") and store.get("season"):
+            # a new season starts a new log; the finished one is kept, never thrown away
+            write(f"track/_picks_{lg}_{store['season']}.json", store)
         store = {"season": cache.get("season"), "picks": {}}
     picks = store["picks"]
     from . import blend
@@ -155,7 +179,7 @@ def update_picks(lg, now=None):
             if not pk:
                 added += 1
             picks[eid] = {"d": g["d"], "h": g["h"], "a": g["a"], "n": int(g["n"]), "m": round(pr[0], 2), "p": round(pr[1], 4),
-                          "s": (pk or {}).get("s", stamp)}
+                          "s": (pk or {}).get("s", stamp), "u": stamp}     # s: first logged, u: last refreshed before the start
             mk = blend.lookup(mkt, g["h"], g["a"], g["d"])
             if mk is not None:                       # watched, never used in the forecast; internal file, not published
                 picks[eid]["mk"], picks[eid]["mp"] = round(mk[0], 2), round(mk[1], 4)
@@ -184,14 +208,15 @@ def update_picks(lg, now=None):
     return {"added": added, "graded": graded, "total": len(picks), "lineFilled": lined, "closeFilled": closed}
 
 
-def _graded_rows(picks):
+def _graded_rows(picks, sg=13.0):
     rows = []
     for eid, pk in picks.items():
         if "hs" not in pk:
             continue
         res = _result(pk["hs"], pk["as"])
+        m = _agree(pk, sg)
         rows.append({"id": eid, "d": pk["d"], "h": pk["h"], "a": pk["a"], "hs": pk["hs"], "as": pk["as"], "n": pk.get("n", 0),
-                     "p": pk["p"], "m": pk["m"], "res": res, "err": (pk["hs"] - pk["as"]) - pk["m"], "s": pk.get("s"),
+                     "p": pk["p"], "m": m, "res": res, "err": (pk["hs"] - pk["as"]) - m, "s": pk.get("s"),
                      "mk": pk.get("mk"), "mp": pk.get("mp"), "ck": pk.get("ck"), "cp": pk.get("cp"), "t": pk.get("t"), "ct": pk.get("ct")})
     rows.sort(key=lambda r: r["d"])
     return rows
@@ -240,9 +265,10 @@ def summarize(now=None):
     for lg in LEAGUES:
         store = read(f"track/_picks_{lg}.json") or {}
         picks = store.get("picks", {})
-        rows = _graded_rows(picks)
+        sg = (read(f"model/{lg}.json") or {}).get("sigma") or 13.0
+        rows = _graded_rows(picks, sg)
         every += rows
-        pending = sorted(({"id": e, "d": p["d"], "h": p["h"], "a": p["a"], "n": p.get("n", 0), "m": p["m"], "p": p["p"]}
+        pending = sorted(({"id": e, "d": p["d"], "h": p["h"], "a": p["a"], "n": p.get("n", 0), "m": _agree(p, sg), "p": p["p"]}
                           for e, p in picks.items() if "hs" not in p and _parse(p["d"]) > now), key=lambda x: x["d"])
         open_now = sum(1 for p in picks.values() if "hs" not in p and _parse(p["d"]) <= now)
         entry = {"season": store.get("season"), "logging": bool(picks) or bool(store), "pendingN": len(pending), "inProgress": open_now,
@@ -250,7 +276,21 @@ def summarize(now=None):
                  "recent": [{k: r[k] for k in ("id", "d", "h", "a", "hs", "as", "p", "m", "n")} for r in rows[-RECENT:][::-1]],
                  "firstLogged": min((p.get("s") for p in picks.values() if p.get("s")), default=None),
                  "stats": score(rows)}
-        sg = (read(f"model/{lg}.json") or {}).get("sigma") or 13.0
+        past = []
+        for f in sorted(glob.glob(str(DATA / "track" / f"_picks_{lg}_*.json"))):      # archived seasons
+            mt = re.search(r"_(\d{4})\.json$", f)
+            old = read(f"track/_picks_{lg}_{mt.group(1)}.json") if mt else None
+            if old and old.get("picks"):
+                st = score(_graded_rows(old["picks"], sg))
+                past.append({"season": old.get("season"), **{k: st.get(k) for k in ("n", "decided", "hits", "acc", "brier", "homeBrier")}})
+        if past:
+            entry["past"] = past
+        # the frozen pre-game pick for every game that has started, so a finished game's page can show what the house said
+        # before it began instead of re-running today's ratings (public: no market numbers in it)
+        write(f"track/pregame_{lg}.json", {"updated": out["updated"], "season": store.get("season"),
+                                           "fields": ["home", "away", "pHome", "marginHome", "lastRefreshed"],
+                                           "games": {e: [p["h"], p["a"], p["p"], _agree(p, sg), p.get("u") or p.get("s")]
+                                                     for e, p in picks.items() if _parse(p["d"]) <= now}})
         both = [r for r in rows if r["mk"] is not None]       # graded games that also have a market number
         if both:
             entry["watch"] = vs_market(both, "mk", "mp", sg, lg)

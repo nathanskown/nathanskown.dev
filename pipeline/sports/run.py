@@ -10,6 +10,9 @@ import time
 
 from . import avail, mlbpitch, nbaprops, weather, cbbconf, cfbtalent, nhlgoalie, nhlprops, cbbret, cfbret, ctx, elo, market, sgo, totals, nflprops, espn, nflsnap, evolution, extra, history, lab, model, nflqb, odds, track, tune
 from .common import STATUS, attempt, now_iso, read, write
+from ..redact import redact, redact_obj
+
+LAB_STATUS = "status-lab.json"
 
 JOBS = {
     "live": [("standings", espn.job_standings), ("injuries", espn.job_injuries), ("avail", avail.job_avail), ("model", model.job_model),
@@ -55,6 +58,14 @@ JOBS = {
 def pick():
     event = os.environ.get("GITHUB_EVENT_NAME", "")
     cron = os.environ.get("CRON", "")
+    named = os.environ.get("JOBS", "").strip().split()
+    if named:  # a manual or scheduler run (workflow_dispatch input `jobs`): "live" or "daily"
+        if read("teams.json") is None:
+            return ["daily"]
+        ok = [j for j in named if j in ("live", "daily")]
+        if len(ok) != len(named):
+            print("ignoring job names other than live/daily: " + " ".join(j for j in named if j not in ok), file=sys.stderr)
+        return ok or ["daily"]
     if event == "schedule" and not cron.startswith("41 10"):
         # the teams index must exist before anything else is useful; build it on the first run
         return ["daily"] if read("teams.json") is None else ["live"]
@@ -66,7 +77,11 @@ def main():
     if which == ["plan"]:
         print(" ".join(pick()))
         return
-    status = read("status.json", {}) or {}
+    # lab jobs (one-off research runs) report to a separate file that is not published (.assetsignore), so the public
+    # status page lists only the jobs that feed the site
+    lab = all(j.startswith("lab-") for j in which)
+    fname = LAB_STATUS if lab else "status.json"
+    status = read(fname, {}) or {}
     for job in which:
         STATUS.clear()
         t0 = time.time()
@@ -79,9 +94,15 @@ def main():
                        "failed": sorted(k for k, v in STATUS.items() if not v.get("ok"))}
         print(f"== {job}: {len(STATUS)} sources, {len(status[job]['failed'])} failed in {status[job]['seconds']}s")
         for k, v in STATUS.items():
-            print("  ", "ok " if v.get("ok") else "FAILED", k, v.get("result") or v.get("error"))
+            print("  ", "ok " if v.get("ok") else "FAILED", k, redact(str(v.get("result") or v.get("error")))[:2000])
     status["updated"] = now_iso()
-    write("status.json", status)
+    if not lab:
+        public = status
+        moved = {k: public.pop(k) for k in [k for k in public if k.startswith("lab-")]}
+        if moved:  # older lab entries move out of the public file once
+            old = read(LAB_STATUS, {}) or {}
+            write(LAB_STATUS, {**moved, **old, "updated": old.get("updated") or now_iso()})
+    write(fname, redact_obj(status))
 
 
 if __name__ == "__main__":

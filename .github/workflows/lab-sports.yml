@@ -41,16 +41,21 @@ jobs:
           KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
           KAGGLE_API_KEY: ${{ secrets.KAGGLE_API_KEY }}
           SGO_KEY: ${{ secrets.SGO_KEY }}
+          MODE: ${{ github.event.inputs.mode || 'probe' }}
+          LAB_LG: ${{ github.event.inputs.leagues || 'nfl,ncaaf,nhl,nba,ncaab,ncaah,mlb' }}
         run: |
           git config user.name "sports-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          MODE="${{ github.event.inputs.mode || 'probe' }}"
-          export LAB_LG="${{ github.event.inputs.leagues || 'nfl,ncaaf,nhl,nba,ncaab,ncaah,mlb' }}"
+          # shared status/log files merge key by key on rebase, so one bot's push can't wipe another's entries (.gitattributes)
+          git config merge.jsonkeys.driver "python3 $PWD/tools/merge_json.py %O %A %B"
+          case "$MODE" in *[!a-z0-9]*|"") echo "::error::bad mode"; exit 1;; esac
           save() {
             git add data/sports
-            if git diff --cached --quiet; then echo "nothing new for $1"; return; fi
+            if git diff --cached --quiet; then echo "nothing new for $1"; return 0; fi
             git commit -q -m "data: $1"
-            for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+            for i in 1 2 3; do git pull -q --rebase --autostash -X theirs origin main && git push -q origin HEAD:main && return 0; sleep 5; done
+            echo "::error::could not push after 3 tries ($1)"
+            exit 1
           }
           if [ "$MODE" = "collect" ]; then
             for lg in $(echo "$LAB_LG" | tr ',' ' '); do
@@ -60,7 +65,7 @@ jobs:
               save "sports lab ($lg)"
               python - "$lg" <<'PY'
           import json, sys
-          s = json.load(open("data/sports/status.json")).get("lab-collect", {})
+          s = json.load(open("data/sports/status-lab.json")).get("lab-collect", {})   # lab jobs report here, not in the public status.json
           r = (s.get("sources") or {}).get("collect", {})
           print("::notice title=lab " + sys.argv[1] + "::" + json.dumps(r.get("result") or r.get("error"))[:1500])
           PY

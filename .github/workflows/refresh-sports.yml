@@ -1,9 +1,16 @@
+# Scheduler contract (shared with the Cloudflare cron in worker/): GitHub has been dropping most scheduled runs since
+# Nov 13 2026, so an outside scheduler also starts this workflow: workflow_dispatch on refresh-sports.yml, ref main,
+# with one input, `jobs` (string). It sends the same job sets the cron lines below run:
+#   "live"    hourly at :17 from 14:17 to 06:17 UTC, plus 09:17 UTC (late West Coast finals)
+#   "daily"   10:41 UTC (teams index, stat leaders, odds, then everything in live)
+# A dispatch with no `jobs` runs "daily". The schedules below stay as a backup.
 name: Refresh sports data
 
 on:
   schedule:
     # hourly while games are on: 9 AM to 1 AM Central in summer (8 AM to midnight in winter); times are UTC
     - cron: "17 0-6,14-23 * * *"   # standings, injuries, house model
+    - cron: "47 1-5 * * *"         # extra half-hour runs while night games finish, so ratings and standings catch up soon after a final
     - cron: "17 9 * * *"           # one overnight catch-up for late West Coast finals (4 AM Central in summer)
     - cron: "41 10 * * *"   # daily (5:41 AM CT in summer): teams index, stat leaders, then everything hourly
   push:
@@ -12,6 +19,11 @@ on:
       - "pipeline/sports/**"
       - ".github/workflows/refresh-sports.yml"
   workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Optional: which job set to run (live or daily; default daily)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -39,19 +51,33 @@ jobs:
           # Optional. SportsGameOdds (free Amateur plan): player prop lines for the NFL props tracking.
           SGO_KEY: ${{ secrets.SGO_KEY }}
           CRON: ${{ github.event.schedule }}
+          JOBS: ${{ inputs.jobs }}
         run: |
           git config user.name "sports-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # shared status/log files merge key by key on rebase, so one bot's push can't wipe another's entries (.gitattributes)
+          git config merge.jsonkeys.driver "python3 $PWD/tools/merge_json.py %O %A %B"
           branch="${GITHUB_REF_NAME}"
           for job in $(python -m pipeline.sports.run plan); do
             echo "::group::$job"
             python -m pipeline.sports.run "$job" || echo "job $job exited with an error"
             echo "::endgroup::"
             python tools/site_stats.py || true
-            python tools/validate_data.py || true   # holds back any file that fails its checks (keeps the last good version)
+            # holds back any file that fails its checks (keeps the last good version) and exits 0 when it does;
+            # a non-zero exit means the checker itself crashed, so nothing unchecked is committed
+            if ! python tools/validate_data.py; then echo "::error::validate_data.py crashed after $job; nothing committed"; exit 1; fi
             git add data/sports; for f in data/validation.json data/site.json; do [ -f "$f" ] && git add "$f"; done
             if git diff --cached --quiet; then echo "no changes after $job"; continue; fi
-            if python tools/only_timestamps.py; then echo "only timestamps changed after $job: not committing"; git reset -q; git checkout -q -- data/sports; continue; fi
-            git commit -q -m "data: refresh sports data ($job)"
-            for i in 1 2 3; do git pull -q --rebase -X theirs origin "$branch" && git push -q origin "HEAD:$branch" && break; sleep 5; done
+            rc=0; python tools/only_timestamps.py --heartbeat data/sports/status.json 120 || rc=$?
+            if [ "$rc" = 0 ]; then echo "only timestamps changed after $job: not committing"; git reset -q; git checkout -q -- data/sports; continue; fi
+            if [ "$rc" = 2 ]; then  # data unchanged, but let the status page see that the job ran
+              git reset -q; git checkout -q -- data/sports ':(exclude)data/sports/status.json'
+              git add data/sports/status.json
+              git commit -q -m "data: sports status ($job)"
+            else
+              git commit -q -m "data: refresh sports data ($job)"
+            fi
+            pushed=0
+            for i in 1 2 3; do git pull -q --rebase --autostash -X theirs origin "$branch" && git push -q origin "HEAD:$branch" && { pushed=1; break; }; sleep 5; done
+            if [ "$pushed" != 1 ]; then echo "::error::could not push after 3 tries ($job)"; exit 1; fi
           done

@@ -67,7 +67,8 @@ a.mx-chip:hover{color:var(--hi);border-color:var(--dim);text-decoration:none}
 .mx-status a:hover{color:var(--hi)}
 .mx-status .hi{color:var(--hi)}
 .mx-status label{cursor:pointer}
-@media(max-width:700px){.mx{border:0}.mx-fbar a:nth-child(n+4){display:none}.mx-fbar .r{display:none}}
+/* phones: every section key stays reachable; the bar wraps onto a second row instead of hiding links */
+@media(max-width:700px){.mx{border:0}.mx-fbar{flex-wrap:wrap;white-space:normal;padding:4px 8px}.mx-fbar .t,.mx-fbar .r{display:none}.mx-fbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}}
 
 /* ---------- panels, controls ---------- */
 .panel{border:1px solid var(--line);background:var(--panel);margin-bottom:14px;padding:0 0 14px;box-shadow:inset 0 0 26px color-mix(in srgb,var(--g) 4%,transparent)}

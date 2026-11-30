@@ -224,7 +224,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <tr class="rrow">
 <th scope="row" style="text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid #221909; font-weight: 400; white-space: nowrap"><a class="tick" href="{{r.href}}">{{r.sym}}</a> <span class="dim" style="font-size:var(--fs)">{{r.name}}</span></th>
 <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12">
-<td style="{{c.style}}">{{c.text}}</td>
+<td style="{{c.style}}" title="{{c.tip}}">{{c.text}}</td>
 </sc-for>
 </tr>
 </sc-for>
@@ -301,11 +301,11 @@ class Component extends DCLogic {
     var fmt = function (m, v) {
       if (v === null || v === undefined || v === '') return '—';
       var k = m.fmt;
-      if (k === 'usdm') return v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'T' : v >= 1e3 ? '$' + (v / 1e3).toFixed(v >= 1e4 ? 0 : 1) + 'B' : '$' + Math.round(v) + 'M';
-      if (k === 'px') return '$' + v.toFixed(v >= 100 ? 0 : 2);
+      if (k === 'usdm') { var av = Math.abs(v), sg = v < 0 ? '−$' : '$'; return av >= 1e6 ? sg + F.n(av / 1e6, 2) + 'T' : av >= 1e3 ? sg + F.n(av / 1e3, av >= 1e4 ? 0 : 1) + 'B' : sg + F.n(av, 0) + 'M'; }
+      if (k === 'px') return '$' + F.n(v, v >= 100 ? 0 : 2);
       if (k === 'chg') return (v > 0 ? '+' : '') + v.toFixed(1) + '%';
       if (k === 'pct') return v.toFixed(1) + '%';
-      if (k === 'x') return v.toFixed(1) + 'x';
+      if (k === 'x') return m.id === 'pe' && v > 1000 ? 'n/m' : F.n(v, 1) + 'x';  /* a P/E over 1,000x is not meaningful: earnings near zero */
       if (k === 'int') return Math.round(v).toLocaleString('en-US');
       if (k === 'days') return v === 0 ? 'today' : v + 'd';
       return String(v);
@@ -356,12 +356,17 @@ class Component extends DCLogic {
                sort: function () { if (st.sortId === id) setState({ dir: -dir }); else setState({ sortId: id, dir: (id === 'sector' ? 1 : -1) }); } };
     });
     var UP = '#4ade80', DN = '#ff5f56';
+    /* how each market cap was worked out (capK from the build): marked so a converted or whole-company figure is never silent */
+    var CAPMARK = { all: ' *', adj: ' †', ref: ' †' };
+    var CAPTIP = { all: 'Whole-company value: every listed share class counted, shown on each class', adj: 'Foreign ADR: SEC share count converted to the units that trade in the US',
+      ref: 'Foreign issuer: value taken from Nasdaq\'s listed market cap', q: 'Same share count as the quote page', u: 'Left blank: foreign share count with no check available', x: 'Left blank: over $6 trillion, a share-count error' };
     var rows = shown.map(function (i) {
       return { href: 'Main.dc.html?sym=' + encodeURIComponent(d.sym[i]), sym: d.sym[i], name: F.firm(d.name[i]),
         cells: colIds.map(function (id) {
           var m = byId[id], v = d[id][i];
           var color = (m.fmt === 'chg' && v !== null && v !== undefined) ? (v >= 0 ? UP : DN) : '#ffd89d';
-          return { text: id === 'sector' ? (v || '—') : fmt(m, v), style: 'text-align: ' + (id === 'sector' ? 'left' : 'right') + '; padding: 8px 8px; border-bottom: 1px solid #221909; white-space: nowrap; color: ' + (v === null || v === undefined || v === '' ? '#664a1f' : color) };
+          var tip = id === 'mcap' && d.capK ? (CAPTIP[d.capK[i]] || '') : (id === 'pe' && v > 1000 ? 'Not meaningful: earnings are close to zero' : '');
+          return { tip: tip, text: (id === 'sector' ? (v || '—') : fmt(m, v)) + (id === 'mcap' && d.capK && CAPMARK[d.capK[i]] ? CAPMARK[d.capK[i]] : ''), style: 'text-align: ' + (id === 'sector' ? 'left' : 'right') + '; padding: 8px 8px; border-bottom: 1px solid #221909; white-space: nowrap; color: ' + (v === null || v === undefined || v === '' ? '#664a1f' : color) };
         }) };
     });
     // dials
@@ -410,14 +415,15 @@ class Component extends DCLogic {
     if (D) {
       if (D.universe) notes.unshift('Prices were found for ' + D.universe.priced.toLocaleString('en-US') + ' of the ' + D.universe.owned.toLocaleString('en-US') + ' stocks with 13F coverage. Delisted names, foreign ordinaries and ticker mismatches with Yahoo are missing entirely, and only stocks with SEC company financials or an S&P 1,500 listing are kept.');
       notes.unshift('Sector is known for ' + (fills.sector || 0).toLocaleString('en-US') + ' of ' + n.toLocaleString('en-US') + ' stocks (the S&P 1,500); the rest show a dash and are skipped by the Sector filter.');
-      notes.unshift('Market cap uses the share count from 13F data or the SEC cover page; it is missing for ' + (n - (fills.mcap || 0)).toLocaleString('en-US') + ' stocks, which every valuation and size dial then skips.');
+      var cb = D.capBasis || {};
+      notes.unshift('Market cap is the ' + (D.pxDate ? F.day(D.pxDate) + ' ' : '') + 'close times the SEC share count. * marks whole-company value for companies with more than one listed share class (' + (cb.all || 0) + ' tickers, e.g. GOOG and GOOGL show the same figure). † marks foreign ADRs whose home-market share count was converted to US trading units (' + ((cb.adj || 0) + (cb.ref || 0)) + '). Caps that could not be checked or came out over $6 trillion are left blank (' + ((cb.u || 0) + (cb.x || 0)) + '). It is missing for ' + (n - (fills.mcap || 0)).toLocaleString('en-US') + ' stocks in all, which every valuation and size dial then skips.');
     }
     var sortOpts = [{ v: 'sym', t: 'Ticker', sel: st.sortId === 'sym' }].concat(Component.METRICS_ALL.map(function (m) { return { v: m.id, t: m.label, sel: m.id === st.sortId }; }));
     return {
       crt: this.props.crt ?? true,
-      updatedLabel: D ? 'Data built ' + new Date(D.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (prices as of the prior close)' : 'Loading…',
+      updatedLabel: D ? 'Data built ' + F.day(D.updated) + ', ' + F.time(D.updated) + ' ' + window.TZL + ' · prices as of the ' + (D.pxDate ? F.day(D.pxDate) + ' ' : 'prior ') + 'close' : 'Loading…',
       countTag: D ? n.toLocaleString('en-US') + ' STOCKS' : 'LOADING',
-      subtitle: D ? 'Fundamentals from the last fiscal year (SEC), prices through the prior close. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : 'Loading the screener table…',
+      subtitle: D ? 'Fundamentals from the last fiscal year (SEC), prices through the ' + (D.pxDate ? F.day(D.pxDate) + ' ' : 'prior ') + 'close. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : 'Loading the screener table…',
       missing: !D && !!st.err, missingText: 'The screener table is built each morning. It will appear after the next refresh.',
       presets: Component.PRESETS.map(function (p) { return { label: p.label, tip: p.tip, pressed: st.preset === p.id ? 'true' : 'false', pick: function () { self.applyPreset(p.id); } }; }),
       clearAll: function () { setState({ f: {}, preset: '', sector: '', exch: '', q: '', limit: 100 }); },
@@ -517,7 +523,7 @@ class Component extends DCLogic {
     'No analyst estimates: there is no forward P/E, PEG, earnings revisions, ratings or price targets. Those need a paid data source.',
     'No trading volume or short interest, so you cannot filter by liquidity. Market cap is the only size and liquidity proxy.',
     'Prices and returns are through the prior close, not intraday. Free cash flow needs both operating cash flow and capital spending, so many banks and insurers show blanks.',
-    'Dual-class companies get one share count, so market cap can be understated for the second class. ETFs and funds are excluded by having no company financials; a few shells or SPACs may remain.',
+    'P/E here is market cap over last fiscal-year net income, so it can differ from the quote page, which uses the trailing four quarters. A P/E over 1,000x shows as n/m. ETFs and funds are excluded by having no company financials; a few shells or SPACs may remain.',
     'Debt is shown as total liabilities over equity because the SEC debt tags vary too much to compare. Negative-equity companies are skipped on ratios built on equity.'
   ];
 })();

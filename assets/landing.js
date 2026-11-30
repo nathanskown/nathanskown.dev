@@ -425,21 +425,50 @@
     var followed = function (lg, id) { return FOLLOWS.some(function (f) { return f && f.lg === lg && String(f.id) === String(id); }); };
     var mk = '', games = '';
     function render() { box.innerHTML = mk + games; }
+    // games are grouped by their US Eastern date, as ESPN and the Sports page do; clock times stay in the visitor's zone
+    var etDay = function (ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); };
+    var etHm = function (ms) { return new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
     function when(iso) {
-      var d = new Date(iso), now = new Date();
-      var day = d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-      var same = d.toLocaleDateString('en-US') === now.toLocaleDateString('en-US');
+      var d = new Date(iso);
+      var same = etDay(d.getTime()) === etDay(Date.now());
+      var day = same ? 'TODAY' : new Date(etDay(d.getTime()) + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }).toUpperCase();
+      // ESPN files games without a set start time at midnight or 11:59 PM Eastern
+      if (/^(00:00|24:00|23:59)$/.test(etHm(d.getTime()))) return day + ' TBD';
       var t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
-      return (same ? 'TODAY' : day) + ' ' + t;
+      return day + ' ' + t + ' ' + ZONE;
     }
     // yields move in basis points, everything else in percent
     function chgTxt(t, up, sign) {
       if (t.id === 'tnx' && t.chg != null) return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + Math.abs(Math.round(t.chg * 100)) + ' bp';
       return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + Math.abs(t.pct || 0).toFixed(2) + '%';
     }
+    /* Which US stock session the index numbers are from, in New York time. While that session is open: ''.
+       Once it has closed (evenings, weekends, holidays): 'FRI CLOSE'. Uses the file's session block when present,
+       else the index time with a 4 PM close. */
+    var nyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+    function nyDay(ms) { return nyFmt.format(new Date(ms)); }
+    function sessLabel(d) {
+      var s = d.session || {}, date = s.date || (d.asOf ? nyDay(d.asOf * 1000) : '');
+      if (!date) return '';
+      var close = s.closeAt ? Date.parse(s.closeAt) : NaN;
+      var open = date === nyDay(Date.now()) && (isNaN(close) ? Date.now() - d.asOf * 1000 < 20 * 60000 : Date.now() < close);
+      return open ? '' : new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase() + ' CLOSE';
+    }
+    function hm(ms) { return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ' ' + ZONE; }
+    function stamp(ms) {
+      return new Date(ms).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + hm(ms);
+    }
+    /* A section the last refresh could not update keeps its older numbers; the file says when (sectionAsOf).
+       Returns that time in ms when it is more than 15 minutes older than the file itself, else 0. */
+    function secOld(d, key) {
+      var t = Date.parse(((d.sectionAsOf || {})[key]) || ''), u = Date.parse(d.updated || '');
+      return !isNaN(t) && !isNaN(u) && u - t > 15 * 60000 ? t : 0;
+    }
+    var IDXIDS = { spx: 1, ixic: 1, dji: 1, rut: 1, vix: 1, tnx: 1 };
     j('/data/finance/dashboard.json?v=' + v5).then(function (d) {
       var by = {}; (d.tiles || []).forEach(function (t) { by[t.id] = t; });
-      mk = '<dt class="nk-now-h">MARKETS</dt>' + TILES.map(function (x) {
+      var sl = sessLabel(d), tOld = secOld(d, 'tiles');
+      mk = '<dt class="nk-now-h">MARKETS' + (sl ? ' · ' + sl : '') + '</dt>' + TILES.map(function (x) {
         var t = by[x[0]]; if (!t || t.price == null) return '';
         var up = (t.pct || 0) >= 0;
         var px = x[0] === 'tnx' ? t.price.toFixed(2) + '%' : t.price.toLocaleString('en-US', { minimumFractionDigits: x[2], maximumFractionDigits: x[2] });
@@ -450,28 +479,35 @@
       if (spx && spx.price != null) {
         L.spx = spx.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + ((spx.pct || 0) >= 0 ? '▲' : '▼') + Math.abs(spx.pct || 0).toFixed(2) + '%';
         var cm = document.getElementById('cardMkt');
-        if (cm) cm.innerHTML = 'S&amp;P 500 <b>' + esc(L.spx) + '</b> · UPDATED HOURLY';
+        if (sl) L.spx += ' (' + sl.charAt(0) + sl.slice(1, 3).toLowerCase() + ' close)';
+        if (cm) cm.innerHTML = 'S&amp;P 500 <b>' + esc(L.spx.replace(/ \(.*\)$/, '')) + '</b> · ' + (sl ? esc(sl) : 'LIVE SESSION');
       }
       var NAMES = { spx: 'S&P 500', ixic: 'NASDAQ', dji: 'DOW', rut: 'RUSSELL', vix: 'VIX', tnx: 'US 10Y', dxy: 'DXY', wti: 'WTI', gold: 'GOLD', btc: 'BTC',
         ftse: 'FTSE', dax: 'DAX', sx5e: 'STOXX 50', n225: 'NIKKEI', hsi: 'HANG SENG', tsx: 'TSX', eurusd: 'EUR/USD', usdjpy: 'USD/JPY', gbpusd: 'GBP/USD' };
       var tk = document.getElementById('tickTrack');
       if (tk && d.tiles && d.tiles.length) {
-        var one = d.tiles.filter(function (t) { return t.price != null; }).map(function (t) {
+        // US stock tiles first under the session label, then what trades around the clock under LATEST
+        var tk2 = d.tiles.filter(function (t) { return t.price != null; });
+        tk2 = sl ? tk2.filter(function (t) { return IDXIDS[t.id]; }).concat(tk2.filter(function (t) { return !IDXIDS[t.id]; })) : tk2;
+        var firstOther = sl ? (tk2.filter(function (t) { return !IDXIDS[t.id]; })[0] || {}).id : null;
+        var one = tk2.map(function (t) {
           var up = (t.pct || 0) >= 0, dp = t.price < 10 ? 4 : 2;
-          return '<a class="nk-tk' + (up ? '' : ' nk-dn') + '" href="/finance/"><b>' + esc(NAMES[t.id] || t.name) + '</b> ' +
+          return (t.id === firstOther ? '<span class="nk-tk"><b>LATEST ›</b></span>' : '') + '<a class="nk-tk' + (up ? '' : ' nk-dn') + '" href="/finance/"><b>' + esc(NAMES[t.id] || t.name) + '</b> ' +
             (t.id === 'tnx' ? t.price.toFixed(2) + '%' : t.price.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })) +
             ' <span>' + chgTxt(t, up, false) + '</span></a>';
         }).join('');
         // the second copy only exists to make the loop seamless: hide it from screen readers and the Tab key
         tk.innerHTML = '<div class="nk-tick-run">' + one + '</div><div class="nk-tick-run" aria-hidden="true">' + one.replace(/<a /g, '<a tabindex="-1" ') + '</div>';
         tk.closest('.nk-tick').hidden = false;
+        var tl = tk.closest('.nk-tick').querySelector('.nk-tick-l');
+        if (tl) tl.textContent = 'MKTS · ' + (sl || 'LIVE');
       }
       if (L.onUpdate) L.onUpdate();
       var asof = document.getElementById('nowAsOf');
-      if (asof && d.asOf) asof.textContent = 'As of ' + new Date(d.asOf * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ' ' + ZONE;
+      if (asof && d.asOf) asof.textContent = (sl ? 'Stocks: ' + sl.charAt(0) + sl.slice(1, 3).toLowerCase() + ' close' : 'As of ' + hm(d.asOf * 1000)) +
+        (tOld ? ' · some numbers as of ' + stamp(tOld) : '');
       render();
     }).catch(function () { mk = ''; render(); });
-    var day = function (ms) { return new Date(ms).toLocaleDateString('en-US'); };
     Promise.all(LGS.map(function (L) {
       return j('/api/espn/site/v2/sports/' + L[1] + '/scoreboard').then(function (sb) {
         return (sb.events || []).map(function (e) {
@@ -488,10 +524,10 @@
     })).then(function (lists) {
       var failed = lists.every(function (x) { return x === null; });
       var all = [].concat.apply([], lists.filter(Boolean));
-      var today = day(Date.now()), soon = Date.now() + 36 * 3600000;
+      var today = etDay(Date.now()), soon = Date.now() + 36 * 3600000;
       var live = all.filter(function (g) { return g.state === 'in'; });
       var next = all.filter(function (g) { return g.state === 'pre' && g.at < soon; }).sort(function (a, b) { return a.at - b.at; });
-      var fin = all.filter(function (g) { return g.state === 'post' && day(g.at) === today; }).sort(function (a, b) { return b.at - a.at; });
+      var fin = all.filter(function (g) { return g.state === 'post' && etDay(g.at) === today; }).sort(function (a, b) { return b.at - a.at; });
       var pickMine = function (xs) { return xs.filter(function (g) { return g.mine; }).concat(xs.filter(function (g) { return !g.mine; })); };
       var rows = pickMine(live).concat(pickMine(next).slice(0, 4), fin).slice(0, 8);
       var L2 = window.NSKN_LIVE || {};
@@ -513,18 +549,21 @@
   })();
 })();
 
-/* "Last updated": a small file the stamp-updated workflow rewrites after each site change (no outside calls).
-   The date written in index.html stays if the file is missing. */
+/* "Data last updated": the newest time a market or sports data job finished, read from the two status files the
+   data bots write (a run that changes nothing is never published, so this is when the data last changed).
+   Shows "—" until it loads; nothing is typed into the page. Date and time are in the visitor's own zone. */
 (function () {
   var out = document.getElementById('lastUpd');
   if (!out || !window.fetch) return;
-  fetch('/data/lastupdated.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (j) {
-      var d = new Date(j && j.at);
-      if (!isNaN(d)) out.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }).toUpperCase();
-    })
-    .catch(function () {});
+  var get = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return null; }); };
+  Promise.all([get('/data/finance/status.json'), get('/data/sports/status.json')]).then(function (rs) {
+    var t = rs.map(function (s) { return s && Date.parse(s.updated); }).filter(function (x) { return x > 0; });
+    if (!t.length) return;
+    var d = new Date(Math.max.apply(null, t));
+    out.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase() + ', ' +
+      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).toUpperCase();
+    out.title = d.toString();
+  });
 })();
 
 (function () {

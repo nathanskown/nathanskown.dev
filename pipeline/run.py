@@ -1,32 +1,105 @@
-"""Entry point:  python -m pipeline.run market|daily|quarterly|auto
+"""Entry point:  python -m pipeline.run market|daily|screener|notes|fed|quarterly|auto|plan
 
-'auto' picks jobs from the GitHub event: the schedule that fired, or everything
-on a manual run / pipeline push. Writes data/finance/status.json either way.
+'plan' prints the jobs to run for this trigger; the workflow then runs and commits each one.
+Triggers:
+  - a manual or scheduler run that names jobs (workflow_dispatch input `jobs`, e.g. "market fed"): exactly those
+  - a GitHub schedule: the jobs mapped to that cron line below
+  - a manual run with no jobs, or a push to the pipeline: everything (plus 13F when its logic version changed)
+On NYSE holidays the market job runs only at 14 and 22 UTC (weekend headline cadence), whoever triggers it.
+Writes data/finance/status.json either way, including feeds that have come back empty and when market data goes stale.
 """
 import os
 import sys
 import time
+from datetime import datetime, timezone
 
-from . import jobs, own13f
-from .net import STATUS, attempt, now_iso, read, write
+from . import jobs, nyse, own13f
+from .net import STATUS, attempt, now_iso, read, redact, write
+from .redact import redact_obj
+
+# cron line (as written in refresh-finance.yml) -> jobs. The Cloudflare scheduler sends the same job names.
+CRON_JOBS = {
+    "17 11": ["daily", "screener", "notes", "fed"],   # daily, 6:17 AM CT in summer
+    "23 9": ["quarterly"],                            # 13F data sets (checks for a new set, skips quickly if none)
+    "37 21": ["market"],                              # after the close: closing snapshot
+}
+VALID = ("market", "daily", "screener", "notes", "fed", "quarterly", "headlines", "odds", "digest")  # names a run may ask for
+HOLIDAY_HOURS_UTC = (14, 22)  # on an NYSE holiday the market job (headlines, odds, digest) runs only at these hours
+STALE_MIN = 120               # market data older than 2 hours of open-market time counts as stale
 
 
-def pick():
+def pick(now=None):
+    now = now or datetime.now(timezone.utc)
     event = os.environ.get("GITHUB_EVENT_NAME", "")
     cron = os.environ.get("CRON", "")
-    if os.environ.get("JOBS", "").strip():  # a manual run can name the jobs it wants: market daily screener quarterly
-        return os.environ["JOBS"].split()
-    if event == "schedule":
-        if cron.startswith("17 11"):
-            return ["daily", "screener", "notes", "fed"]
-        if cron.startswith("23 9"):
-            return ["quarterly"]
-        return ["market", "fed"]
-    want = ["market", "daily", "screener", "fed"]
-    own = read("ownership/index.json") or {}
-    if os.environ.get("RUN_13F") == "1" or own.get("v") != own13f.VERSION:
-        want.append("quarterly")
+    named = os.environ.get("JOBS", "").strip()
+    if named:  # a manual or scheduler run names the jobs it wants: market daily screener notes fed quarterly
+        want = named.split()
+    elif event == "schedule":
+        want = next((v for k, v in CRON_JOBS.items() if cron.startswith(k)), ["market", "fed"])
+    else:
+        want = ["market", "daily", "screener", "fed"]
+        own = read("ownership/index.json") or {}
+        if os.environ.get("RUN_13F") == "1" or own.get("v") != own13f.VERSION:
+            want.append("quarterly")
+        return want
+    unknown = [j for j in want if j not in VALID]
+    if unknown:
+        print(f"ignoring unknown job names: {' '.join(unknown)}", file=sys.stderr)
+        want = [j for j in want if j not in unknown]
+    if "market" in want and nyse.is_holiday(nyse.today_ny(now)) and now.hour not in HOLIDAY_HOURS_UTC:
+        print(f"NYSE holiday ({nyse.today_ny(now)}): skipping the market job this hour", file=sys.stderr)
+        want = [j for j in want if j != "market"]
     return want
+
+
+def _feeds(status, now):
+    """Remember the last day each headline feed returned items, so a feed that quietly comes back empty (or keeps
+    failing) shows up on the status page as 'empty for N days' instead of passing as OK."""
+    feeds = status.get("feeds") or {}
+    newest = None
+    for k, v in STATUS.items():
+        if not k.startswith("feed: "):
+            continue
+        src = k[len("feed: "):]
+        f = dict(feeds.get(src) or {})
+        if v.get("ok") and (v.get("n") or 0) > 0:
+            f = {"lastItems": now.date().isoformat()}
+        else:
+            if not f.get("lastItems"):  # first time we see it empty: date it from the newest stored headline of that source
+                if newest is None:
+                    newest = {}
+                    for h in (read("headlines.json", {}) or {}).get("items", []):
+                        d = str(h.get("published") or "")[:10]
+                        if d > newest.get(h.get("source"), ""):
+                            newest[h.get("source")] = d
+                if newest.get(src):
+                    f["lastItems"] = newest[src]
+            f["emptySince"] = f.get("emptySince") or now.date().isoformat()
+            ref = f.get("lastItems") or f["emptySince"]
+            f["emptyDays"] = max(0, (now.date() - datetime.fromisoformat(ref[:10]).date()).days)
+            f["why"] = ("failing: " + redact(v.get("error") or "")[:120]) if not v.get("ok") else "no items"
+        feeds[src] = f
+    status["feeds"] = feeds
+
+
+def _market_clock(status, now):
+    """When the dashboard's US index data goes stale (2 hours of open-market time after its newest trade), so the
+    status page can flag missed refreshes even when no run happens at all (GitHub drops scheduled runs)."""
+    d = read("dashboard.json", {}) or {}
+    times = [t.get("time") for t in d.get("tiles") or [] if t.get("id") in ("spx", "ixic", "dji", "rut") and t.get("time")]
+    if not times:
+        return
+    x = max(times)
+    ref = datetime.fromtimestamp(x, timezone.utc) if isinstance(x, (int, float)) else datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+    after = nyse.stale_after(ref, STALE_MIN)
+    status["marketData"] = {"asOf": ref.replace(microsecond=0).isoformat(), "staleAfter": after.replace(microsecond=0).isoformat(),
+                            "rule": "stale once US index data is 2 hours of open-market time old"}
+    alerts = [a for a in status.get("alerts") or [] if a.get("id") != "market-stale"]
+    if now >= after:
+        alerts.append({"id": "market-stale", "level": "warn", "since": after.replace(microsecond=0).isoformat(),
+                       "msg": f"US index data is from {ref:%a %b %d %H:%M} UTC, more than 2 trading hours old"})
+    status["alerts"] = alerts
 
 
 def main():
@@ -46,8 +119,12 @@ def main():
         print(f"== {job}: {len(STATUS)} sources, {len(status[job]['failed'])} failed in {status[job]['seconds']}s")
         for k in status[job]["failed"]:
             print("   FAILED", k, STATUS[k].get("error"))
+        if job == "market":
+            now = datetime.now(timezone.utc)
+            _feeds(status, now)
+            _market_clock(status, now)
     status["updated"] = now_iso()
-    write("status.json", status)
+    write("status.json", redact_obj(status))
 
 
 if __name__ == "__main__":
