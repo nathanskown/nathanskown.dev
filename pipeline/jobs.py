@@ -97,40 +97,106 @@ def build_members():
     asof, fresh = dict(old.get("russellAsOf") or {}), {}
     for key in ("r1000", "r2000"):  # Russell lists from iShares; keep yesterday's list if today's download fails
         got = attempt(f"index members {key} (iShares)", mk.russell_members, key, default=None)
+        got_asof = mk.RUSSELL_ASOF.get(key) if got else None
+        if got and got_asof and date.fromisoformat(got_asof).weekday() >= 5:
+            # a weekend-dated holdings file is not a trading day's list; keep the last weekday list so changes are
+            # measured between two real sessions
+            record(f"index members {key} weekend file skipped", True, note=f"holdings dated {got_asof}")
+            got = None
         out[key] = got or old.get(key, [])
         fresh[key] = bool(got)
         if got:
-            asof[key] = mk.RUSSELL_ASOF.get(key) or today().isoformat()
+            asof[key] = got_asof or today().isoformat()
     # the pages and /status read these: a stale or empty list is shown as such, never silently dropped
     out["russellAsOf"] = asof
     out["russellFresh"] = fresh
-    log_index_changes(old, out)
+    log_index_changes(old, out, asof)
     write("members.json", out)
     return out
 
 
-def log_index_changes(old, new):
+_NOT_COMMON = __import__("re").compile(r"\d|-(W|WS|WT|R|RT|U|UN|P[A-Z]?)$|-R-W$")
+
+
+def _common_stock(sym, cik_of):
+    """Only ordinary shares count as index changes: no warrants (ENVXW), rights or units (UWMC-R-W), preferreds,
+    or the placeholder codes iShares uses for pending corporate actions (2200964D). A W/R/U ending marks a warrant,
+    right or unit only when the shorter ticker is the same company (ROKU is not a unit of ROK)."""
+    if not sym or _NOT_COMMON.search(sym):
+        return False
+    for suf in ("WS", "W", "R", "U"):
+        base = sym[:-len(suf)]
+        if len(sym) > len(suf) + 2 and sym.endswith(suf) and base in cik_of and cik_of.get(sym) == cik_of[base]:
+            return False
+    return True
+
+
+def _last_business_day(d):
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    return d
+
+
+def log_index_changes(old, new, russell_asof=None):
     """Keep a running log of index adds and drops (data/finance/index_changes.json), found by comparing
     today's member lists with yesterday's. Lists that came back empty or shrank by more than a tenth are
-    treated as a failed download, not as mass deletions."""
-    from datetime import date as _d
+    treated as a failed download, not as mass deletions. A change is listed only once it is still there on the next
+    day's list (iShares files sometimes drop a name for a day and put it back), dated the session it first showed."""
+    from .src_screen import clean_name
+    t = read("tickers.json", {}) or {}
+    cols = t.get("fields") or ["sym", "name", "cik", "exch"]
+    sec_names = {row[cols.index("sym")]: row[cols.index("name")] for row in t.get("t", [])}
+    cik_of = {row[cols.index("sym")]: row[cols.index("cik")] for row in t.get("t", [])}
     names = {**(old.get("names") or {}), **(new.get("names") or {})}
+    nm = lambda s: names.get(s) or clean_name(sec_names.get(s) or "") or s  # noqa: E731
     log = read("index_changes.json", {"changes": []}) or {"changes": []}
-    today = _d.today().isoformat()
+    run_day = _last_business_day(today()).isoformat()
     label = {"sp500": "S&P 500", "sp400": "S&P MidCap 400", "sp600": "S&P SmallCap 600", "r1000": "Russell 1000", "r2000": "Russell 2000"}
-    added = []
-    for key, nm in label.items():
+    pending, confirmed = [], []
+    for key, idx_name in label.items():
         a, b = set(old.get(key) or []), set(new.get(key) or [])
         if not a or not b or len(b) < 0.9 * len(a):
+            pending += [p for p in log.get("pending", []) if p["index"] == idx_name]  # nothing to check against today
             continue
-        for s in sorted(b - a):
-            added.append({"date": today, "index": nm, "sym": s, "name": names.get(s, s), "change": "added"})
-        for s in sorted(a - b):
-            added.append({"date": today, "index": nm, "sym": s, "name": names.get(s, s), "change": "removed"})
-    if added:
-        log["changes"] = (added + log.get("changes", []))[:400]
-        log["updated"] = now_iso()
-        write("index_changes.json", log)
+        day = (russell_asof or {}).get(key) if key in ("r1000", "r2000") else run_day
+        day = day or run_day
+        diffs = {(s, "added") for s in b - a} | {(s, "removed") for s in a - b}
+        for p in [p for p in log.get("pending", []) if p["index"] == idx_name]:
+            still = (p["sym"] in b) if p["change"] == "added" else (p["sym"] not in b)
+            back = (p["sym"], "removed" if p["change"] == "added" else "added")
+            if not still:
+                diffs.discard(back)  # flipped back: neither side is a real change
+                continue
+            if day > p["first"]:
+                confirmed.append({"date": p["first"], "index": idx_name, "sym": p["sym"], "name": nm(p["sym"]), "change": p["change"]})
+            else:
+                pending.append(p)
+        for s, ch in sorted(diffs):
+            if _common_stock(s, cik_of):
+                pending.append({"first": day, "index": idx_name, "sym": s, "change": ch})
+    # tidy the whole log with today's rules: common stock only, weekday dates, names instead of tickers
+    kept = []
+    for c in confirmed + log.get("changes", []):
+        if not _common_stock(c["sym"], cik_of):
+            continue
+        d = date.fromisoformat(c["date"])
+        c = {**c, "date": _last_business_day(d).isoformat()}
+        if not c.get("name") or c["name"] == c["sym"]:
+            c["name"] = nm(c["sym"])
+        kept.append(c)
+    # an add and a drop of the same stock in the same index within three days is a flip-flop, not two changes
+    flip = set()
+    for i, c in enumerate(kept):
+        for c2 in kept[i + 1:]:
+            if c2["sym"] == c["sym"] and c2["index"] == c["index"] and c2["change"] != c["change"] and \
+                    abs((date.fromisoformat(c2["date"]) - date.fromisoformat(c["date"])).days) <= 3:
+                flip |= {id(c), id(c2)}
+    kept = [c for c in kept if id(c) not in flip]
+    kept.sort(key=lambda c: c["date"], reverse=True)
+    new_log = {"changes": kept[:400], "pending": pending, "updated": log.get("updated")}
+    if new_log != {k: log.get(k) for k in new_log}:
+        new_log["updated"] = now_iso()
+        write("index_changes.json", new_log)
 
 
 # "Notable": a whole-word match on market-moving terms, never on spam (class-action ads, market-size reports),

@@ -102,7 +102,7 @@
 <p><b>Russell US indexes, now twice a year.</b> From 2026 FTSE Russell reconstitutes in June and December. December 2026: rank day Oct. 30, preliminary lists Nov. 13, lockdown from Nov. 30, effective after the close Dec. 11. The June reshuffle has historically been one of the heaviest trading days of the year. <a href="https://mondovisione.com/media-and-resources/news/ftse-russell-announces-december-2026-russell-us-indexes-reconstitution-schedule-202691">FTSE Russell</a></p>
 <p><b>Nasdaq-100, annual.</b> Reconstituted each December, effective before the open on the Monday after the third Friday; announced about a week earlier (2025: announced Dec. 12, effective Dec. 22). <a href="https://www.nasdaq.com/press-release/annual-changes-nasdaq-100-indexr-2025-12-13">Nasdaq</a></p>
 <p><b>MSCI index reviews.</b> Quarterly, with dates set in advance by MSCI. <a href="https://www.msci.com/eqb/pressreleases/archive/ir_dates.pdf">MSCI</a></p>
-<p><b>13F deadline.</b> Managers with over $100 million in US stocks must file holdings within 45 days of each quarter end (moved to the next business day when it falls on a weekend). This site rebuilds its ownership data after each deadline.</p>
+<p><b>13F deadline.</b> Managers with over $100 million in US stocks must file holdings within 45 days of each quarter end (moved to the next business day when it falls on a weekend or a federal holiday). This site rebuilds its ownership data after each deadline.</p>
 <p><b>Quarterly options expiration.</b> The third Friday of March, June, September and December, when stock options, index options and futures expire together; S&amp;P and Nasdaq-100 changes are timed to it.</p>
 </div>
 </section>
@@ -130,7 +130,19 @@ class Component extends DCLogic {
     var D = function (y, m, d) { return new Date(Date.UTC(y, m - 1, d)); };
     var nthFri = function (y, m, n) { var d = D(y, m, 1), off = (5 - d.getUTCDay() + 7) % 7; return D(y, m, 1 + off + 7 * (n - 1)); };
     var plus = function (d, k) { return new Date(d.getTime() + k * 86400000); };
-    var bizNext = function (d) { while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d = plus(d, 1); return d; };
+    /* SEC deadlines roll to the next business day: weekends and federal holidays (observed dates), worked out by rule */
+    var nthDow = function (y, m, dow, n) { var d = D(y, m, 1), off = (dow - d.getUTCDay() + 7) % 7; return D(y, m, 1 + off + 7 * (n - 1)); };
+    var lastMon = function (y, m) { var d = D(y, m + 1, 0); while (d.getUTCDay() !== 1) d = plus(d, -1); return d; };
+    var observed = function (d) { var w = d.getUTCDay(); return w === 6 ? plus(d, -1) : (w === 0 ? plus(d, 1) : d); };
+    var holidays = function (y) {
+      return [observed(D(y, 1, 1)), nthDow(y, 1, 1, 3), nthDow(y, 2, 1, 3), lastMon(y, 5), observed(D(y, 6, 19)), observed(D(y, 7, 4)),
+        nthDow(y, 9, 1, 1), nthDow(y, 10, 1, 2), observed(D(y, 11, 11)), nthDow(y, 11, 4, 4), observed(D(y, 12, 25))].map(iso);
+    };
+    var bizNext = function (d) {
+      var h = holidays(d.getUTCFullYear()).concat(holidays(d.getUTCFullYear() + 1));
+      while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || h.indexOf(iso(d)) >= 0) d = plus(d, 1);
+      return d;
+    };
     var today = new Date(); today = D(today.getFullYear(), today.getMonth() + 1, today.getDate());
     var end = plus(today, 366), ev = [];
     var add = function (date, src, title, what, est) { if (date >= today && date <= end) ev.push({ date: date, src: src, title: title, what: what, est: !!est }); };
