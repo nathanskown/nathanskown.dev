@@ -44,9 +44,13 @@ test("cron -> workflow jobs, same as the workflow files", () => {
   assert.deepEqual(due("2026-11-28T14:07:00Z"), ["refresh-finance.yml:market fed"]);
   assert.deepEqual(due("2026-11-28T15:07:00Z"), []);
   assert.deepEqual(due("2026-11-28T22:07:00Z"), ["refresh-finance.yml:market fed"]);
-  // the 3rd of the month
-  assert.deepEqual(due("2026-12-03T09:23:00Z"), ["refresh-finance.yml:quarterly"]);
-  assert.deepEqual(due("2026-12-04T09:23:00Z"), []);
+  // after-close market run (weekdays 21:37)
+  assert.deepEqual(due("2026-11-30T21:37:00Z"), ["refresh-finance.yml:market"]);
+  assert.deepEqual(due("2026-11-28T21:37:00Z"), []);
+  // quarterly 13F: 1st, 4th, 9th, 16th of Mar/Jun/Sep/Dec
+  assert.deepEqual(due("2026-12-04T09:23:00Z"), ["refresh-finance.yml:quarterly"]);
+  assert.deepEqual(due("2026-12-03T09:23:00Z"), []);
+  assert.deepEqual(due("2027-01-04T09:23:00Z"), []);
 });
 
 test("every schedule minute is covered by the wrangler trigger", async () => {
