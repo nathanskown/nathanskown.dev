@@ -77,6 +77,29 @@
     return t;
   }
 
+  /* one injury-report row in plain words. ESPN lists healthy scratches ("Coach's Decision") as Out, fills an unknown
+     return with the next game date or the 1st of a month, and uses its own status words; `today` is the Eastern date key */
+  var INJ_WORDS = { 'out': 'Out', 'injured reserve': 'Injured reserve', 'doubtful': 'Doubtful', 'questionable': 'Questionable', 'probable': 'Probable',
+    'day-to-day': 'Day to day', 'suspension': 'Suspended', 'suspended': 'Suspended', 'paternity': 'Paternity leave', 'bereavement': 'Bereavement leave',
+    'personal': 'Personal reason', 'not injury related': 'Not injured', 'injured list': 'Injured list', '7-day-il': 'Injured list (7-day)', '10-day-il': 'Injured list (10-day)',
+    '15-day-il': 'Injured list (15-day)', '60-day-il': 'Injured list (60-day)', 'long term injured reserve': 'Long-term injured reserve', 'ltir': 'Long-term injured reserve' };
+  function injuryRow(i, today) {
+    i = i || {};
+    var raw = String(i.status || '').trim(), part = [i.side, i.part || i.detail].filter(Boolean).join(' ');
+    var coach = /coach/i.test(String(i.part || i.detail || '')), st = INJ_WORDS[raw.toLowerCase()] || raw.replace(/-/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+    var ret = '';
+    if (i.ret && !coach) {
+      var days = (Date.parse(i.ret + 'T12:00:00Z') - Date.parse((today || etToday(0)) + 'T12:00:00Z')) / 864e5;
+      // ESPN's default for "no date yet" is the team's next game or the 1st of a month: only a specific date further out says anything
+      if (days > 10 && !/-01$/.test(i.ret)) ret = new Date(i.ret + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: i.ret.slice(0, 4) !== (today || etToday(0)).slice(0, 4) ? 'numeric' : undefined });
+    }
+    var as = i.date ? gameDay(i.date) : '', old = !!(i.date && today && i.date < today);
+    var tone = coach ? '' : /^(out|injured|suspend|long)/i.test(st) ? 'color: var(--dn)' : /^(doubt|question|day)/i.test(st) ? 'color: var(--gold)' : '';
+    return { name: i.name || '', pos: i.pos || '', part: coach ? '—' : (part || '—'), status: coach ? 'Not injured – coach’s decision' : st,
+      style: i.past && !coach ? 'color: var(--dim)' : tone, ret: ret || '—', coach: coach, as: as, old: old, out: !coach && /^out$/i.test(raw),
+      past: i.past && !coach ? 'for the ' + gameDay(i.past) + ' game, now final' : '' };
+  }
+
   /* split-year leagues (ESPN numbers the season by the year it ends): 2027 -> '2026–27' */
   var SPLIT = { nhl: 1, nba: 1, ncaab: 1, ncaah: 1 };
   function seasonLabel(lg, yr) {
@@ -720,7 +743,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crawl); else setTimeout(crawl, 0);
   }
 
-  window.SD = { seasonLabel: seasonLabel, ratingsAsOf: ratingsAsOf, follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
+  window.SD = { injuryRow: injuryRow, seasonLabel: seasonLabel, ratingsAsOf: ratingsAsOf, follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
     standingsLive: standingsLive, slimStandings: slimStandings,
     etKey: etKey, etToday: etToday, etDates: etDates, etHour: etHour, gameDay: gameDay, placeholderTime: placeholderTime, startTime: startTime, normEvent: normEvent, teamHref: teamHref, gameHref: gameHref, project: project, liveProb: liveProb, wpSeries: wpSeries, shareCard: shareCard, Phi: Phi, num: num, teamList: teamList, findTeams: findTeams };
 })();

@@ -24,7 +24,7 @@
 </div>
 <form class="t-cmd" data-cmd>
 <label for="teamSearch" class="t-prompt">SEARCH ›</label>
-<input id="teamSearch" class="t-input" type="search" placeholder="SEARCH ANY TEAM" autocomplete="off" enterkeyhint="go">
+<input id="teamSearch" class="t-input" type="search" placeholder="TEAM OR PAGE NAME" autocomplete="off" enterkeyhint="go">
 </form>
 <nav class="t-fbar" aria-label="Sports pages">
 <span class="t-fbar-title">Sports</span>
@@ -421,10 +421,12 @@ class Component extends DCLogic {
 
     // injuries
     var injRows = S.injuries && S.injuries.teams ? (S.injuries.teams[id] || []) : null;
-    var stCol = function (s) { return /out|reserve|suspen/i.test(s || '') ? 'color: var(--dn)' : /doubt|question|day/i.test(s || '') ? 'color: #ffb84d' : ''; };
-    var inj = (injRows || []).filter(function (i) { return !/^active$/i.test(i.status || ''); }).map(function (i) { return { name: i.name, pos: i.pos || '', part: [i.side, i.part].filter(Boolean).join(' ') || '—', status: i.status || '—', style: stCol(i.status), ret: i.ret ? F.day(i.ret) : '—' }; });
+    var today = SD.etToday(0);
+    var inj = (injRows || []).filter(function (i) { return !/^active$/i.test(i.status || ''); }).map(function (i) { var r = SD.injuryRow(i, today);
+      if (r.past) r.status += ' (' + r.past + ')';
+      return r; }).sort(function (x, y) { return (x.coach ? 1 : 0) - (y.coach ? 1 : 0); });
     var pro = ['nfl', 'mlb', 'nhl', 'nba'].indexOf(lg) >= 0;
-    var injNote = pro ? 'ESPN injury feed' : '';
+    var injNote = pro ? 'ESPN injury feed' + (S.status && S.status.updated ? ', checked ' + F.day(S.status.updated) + ' ' + F.time(S.status.updated) + ' ' + window.TZL : '') + '. A return date shows only when ESPN gives a specific one more than 10 days out.' : '';
     var noInjText = !pro ? 'ESPN does not publish injury reports for college teams, so there is no free feed to show here.' : (injRows === null ? 'Injury report loads from the hourly data refresh.' : 'No injuries listed.');
 
     // leaders
