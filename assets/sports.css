@@ -240,6 +240,9 @@ text-shadow:0 0 5px rgba(61,242,255,.18)}
 .s-strip .v{display:block;font-family:'VT323',ui-monospace,monospace;font-size:30px;line-height:1;color:var(--wh)}
 .s-strip .v.live{color:var(--live);text-shadow:0 0 14px rgba(255,95,86,.55)}
 .s-strip .s{display:block;font-size:var(--fs);color:var(--hi);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Hold the strip's final size while the slate loads, so nothing below it jumps (was CLS 0.41 at 1280px) */
+.s-strip .s{min-height:1.5em}
+@media (min-width:761px){.s-strip > div:last-child{box-sizing:border-box;width:250px}.s-strip > div:last-child .s{max-width:100%}}
 
 /* scorebug cards */
 .sb{position:relative;background:#060f15;border:1px solid var(--line);padding:10px 12px 10px 12px;min-width:0;transition:border-color .15s,transform .15s,box-shadow .15s}
