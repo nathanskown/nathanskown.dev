@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from . import src_market as mk
 from . import src_misc as mi
 from . import src_sec as sec
-from .net import CONFIG, attempt, get, now_iso, num, r, read, record, write
+from .net import CONFIG, attempt, fomc_dates, get, now_iso, num, r, read, record, write
 
 UNIVERSE = CONFIG["universe"]
 TILES = [("spx", "^GSPC", "S&P 500", "", 2), ("ixic", "^IXIC", "Nasdaq Comp.", "", 2), ("dji", "^DJI", "Dow Jones", "", 2),
@@ -204,13 +204,41 @@ def headlines():
 
 
 def market():
+    prev = read("dashboard.json", {}) or {}
+    prev_asof = prev.get("sectionAsOf") or {}
+    now = now_iso()
+    asof = {}
+
+    def carry(key, fresh, ok, items_key=None):
+        """When a section's source failed, keep the previous run's section with its own (older) timestamp instead of
+        publishing an empty section under a fresh one. Lists that came back partial are topped up item by item."""
+        old = prev.get(key)
+        if ok:
+            asof[key] = now
+            if items_key and isinstance(old, list) and isinstance(fresh, list):
+                have = {x.get(items_key) for x in fresh}
+                missing = [dict(x, asOf=x.get("asOf") or prev_asof.get(key) or prev.get("updated")) for x in old
+                           if x.get(items_key) not in have]
+                if missing:  # partial: keep the fresh items, carry the rest with their old time
+                    order = [x.get(items_key) for x in old]
+                    fresh = sorted(fresh + missing, key=lambda x: order.index(x.get(items_key)) if x.get(items_key) in order else len(order))
+            return fresh
+        if old:
+            asof[key] = prev_asof.get(key) or prev.get("updated")
+            record(f"carried forward: {key}", True, note=f"source failed; showing the section from {asof[key]}")
+            return old
+        asof[key] = None
+        return fresh
+
     tiles = [x for x in (attempt(f"chart {t[1]}", _tile, *t) for t in TILES) if x]
+    tiles = carry("tiles", tiles, bool(tiles), "id")
     sectors = []
     for sym, name in SECTORS:
         ch = attempt(f"sector {sym}", mk.chart, sym, "1d", "1d")
         if ch:
             q = mk.quote_from_chart(ch)
             sectors.append({"sym": sym, "name": name, "pct": q["pct"]})
+    sectors = carry("sectors", sectors, bool(sectors), "sym")
     mem = members()
     sp = mem.get("sp500", [])
     movers, breadth = {"gainers": [], "losers": []}, None
@@ -220,16 +248,20 @@ def market():
         rows.sort(key=lambda x: x["pct"])
         movers = {"gainers": rows[::-1][:8], "losers": rows[:8]}
         breadth = {"adv": sum(1 for x in rows if x["pct"] > 0), "dec": sum(1 for x in rows if x["pct"] < 0), "n": len(rows)}
+    movers = carry("movers", movers, bool(px))
+    breadth = carry("breadth", breadth, bool(px))
     curve = attempt("treasury yield curve", mk.treasury_curve)
+    curve = carry("curve", curve, bool(curve))
     watch = []
     for s in CONFIG["watchlist"]:
         ch = attempt(f"watch {s}", mk.chart, s, "1d", "5m")
         if ch:
             q = mk.quote_from_chart(ch)
             watch.append({"sym": s, "name": q["name"] or s, "price": q["price"], "pct": q["pct"], "inUniverse": s in UNIVERSE})
+    watch = carry("watch", watch, bool(watch), "sym")
     heads = attempt("headlines", headlines, default=[]) or [h for h in (read("headlines.json", {}) or {}).get("items", []) if mi.is_english(h.get("title", "")) and not mi.is_junk(h.get("title", ""), h.get("source", ""))]
-    asof = max([t.get("time") or 0 for t in tiles] or [0])
-    write("dashboard.json", {"updated": now_iso(), "asOf": asof, "tiles": tiles, "sectors": sectors, "movers": movers,
+    asof_t = max([t.get("time") or 0 for t in tiles] or [0])
+    write("dashboard.json", {"updated": now, "asOf": asof_t, "sectionAsOf": asof, "tiles": tiles, "sectors": sectors, "movers": movers,
                              "breadth": breadth, "curve": curve, "watch": watch, "headlines": heads[:8]})
     attempt("prediction-market odds", odds)
     attempt("earnings season (same-day results)", earnings, mem, True)
@@ -874,8 +906,8 @@ def macro():
             a, b, d1 = f"{o[-1][1]:.1f}" + ("%" if sid == "UNRATE" else ""), f"{o[-2][1]:.1f}" + ("%" if sid == "UNRATE" else ""), o[-1][0]
         latest.append({"n": label, "id": sid, "act": a, "prior": b, "period": d1})
     cal = attempt("fred release calendar", mi.fred_release_calendar, default=[]) or []
-    cal = curate_calendar(cal, CONFIG.get("fomc_2026", []))
-    fomc = next((d for d in CONFIG.get("fomc_2026", []) if d >= ds(today())), None)
+    cal = curate_calendar(cal, fomc_dates())
+    fomc = next((d for d in fomc_dates() if d >= ds(today())), None)
     write("macro.json", {"updated": now_iso(), "keyed": bool(mi.FRED_KEY), "tiles": tiles, "history": history,
                          "recessions": recessions, "signals": signals, "infl": infl, "labor": labor, "latest": latest,
                          "calendar": cal[:14], "fomc": fomc,
