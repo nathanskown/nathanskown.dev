@@ -141,7 +141,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Look up a stock" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px">
 <div style="flex: 1 1 480px; min-width: 0">
-<div class="f-kicker" aria-hidden="true">HDS · SEC 13F filings, quarterly</div>
+<div class="f-kicker" aria-hidden="true">OWN · SEC 13F filings, quarterly</div>
 <h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">13F ownership tracker</h1>
 <div style="color: #C99442; font-size: var(--fs-md); margin-top: 6px; max-width: 720px">Who owns a stock, who's buying, and who's leaving, from institutional 13F filings. Enter a ticker to look it up.</div>
 </div>
@@ -180,8 +180,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="color: #C99442; font-size: var(--fs)">{{d.soLine}}</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<span style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 0; background: #0E0A05; border: 1px solid #3D2C13; font-size: var(--fs)">{{periodLabel}}</span>
-<span style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 0; background: #261C0C; border: 1px solid #8A6326; font-size: var(--fs); color: #FFFFFF">{{nextLabel}}</span>
+<span style="display: inline-flex; align-items: center; min-height: 32px; box-sizing: border-box; padding: 0 12px; border-radius: 0; background: #0E0A05; border: 1px solid #3D2C13; font-size: var(--fs)">{{periodLabel}}</span>
+<span style="display: inline-flex; align-items: center; min-height: 32px; box-sizing: border-box; padding: 0 12px; border-radius: 0; background: #261C0C; border: 1px solid #8A6326; font-size: var(--fs); color: #FFFFFF">{{nextLabel}}</span>
 </div>
 </section>
 
@@ -403,14 +403,33 @@ class Component extends DCLogic {
     });
     var mv = function (x) { return { n: F.firm(x.n), note: x.note, chg: (x.sh >= 0 ? '+' : '−') + F.big(Math.abs(x.sh)) + ' sh' }; };
     var period = new Date(D.period + 'T12:00:00Z');
-    var due = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth() + 3, 0) + 45 * 86400000);
-    var nxt = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth() + 4, 0) + 45 * 86400000);
-    base.d = { name: D.name, soLine: D.so ? F.big(D.so) + ' shares outstanding' + (D.soSrc === 'cover-page' ? ' (latest filing cover page)' : ' at quarter end') : (D.soNote || 'Shares outstanding unavailable') + '; ownership % not shown', px: D.price ? F.usd(D.price, 2) : '—',
-      pxLabel: D.price ? (D.livePrice ? 'Value at the latest price of ' : 'Value at the latest close of ') + F.usd(D.price, 2) : 'Value: price unavailable', read: D.read, tiles: tiles, trend: trend, mix: mix, top: top,
+    var dayY = function (d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
+    /* 13F deadline: 45 days after quarter end, rolled past weekends and federal holidays (observed), as on the index calendar */
+    var U = function (y, m, d) { return new Date(Date.UTC(y, m - 1, d)); };
+    var plus = function (d, k) { return new Date(d.getTime() + k * 86400000); };
+    var isoD = function (d) { return d.toISOString().slice(0, 10); };
+    var nthDow = function (y, m, dow, n) { var d = U(y, m, 1), off = (dow - d.getUTCDay() + 7) % 7; return U(y, m, 1 + off + 7 * (n - 1)); };
+    var lastMon = function (y, m) { var d = U(y, m + 1, 0); while (d.getUTCDay() !== 1) d = plus(d, -1); return d; };
+    var observed = function (d) { var w = d.getUTCDay(); return w === 6 ? plus(d, -1) : (w === 0 ? plus(d, 1) : d); };
+    var holidays = function (y) {
+      return [observed(U(y, 1, 1)), nthDow(y, 1, 1, 3), nthDow(y, 2, 1, 3), lastMon(y, 5), observed(U(y, 6, 19)), observed(U(y, 7, 4)),
+        nthDow(y, 9, 1, 1), nthDow(y, 10, 1, 2), observed(U(y, 11, 11)), nthDow(y, 11, 4, 4), observed(U(y, 12, 25))].map(isoD);
+    };
+    var due13f = function (qEnd) {
+      var d = plus(qEnd, 45), h = holidays(d.getUTCFullYear()).concat(holidays(d.getUTCFullYear() + 1));
+      while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || h.indexOf(isoD(d)) >= 0) d = plus(d, 1);
+      return d;
+    };
+    var nextEnd = new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth() + 4, 0));
+    var nxt = due13f(nextEnd), now = new Date(), pending = now.getTime() > nxt.getTime() + 86400000;
+    /* the saved price is the close on the quote file when this page was built; say which day that was */
+    var pxWhen = D.livePrice ? 'the latest price' : (D.priceTime ? 'the ' + F.day(D.priceTime) + ' close' : 'the last close before ' + F.day(D.updated));
+    base.d = { name: D.name, soLine: D.so ? F.big(D.so) + ' shares outstanding' + (D.soSrc === 'cover-page' ? ' (latest filing cover page)' : (D.soAsOf ? ' as of ' + dayY(new Date(D.soAsOf + 'T12:00:00Z')) + ' (SEC filing)' : ' at quarter end')) : (D.soNote || 'Shares outstanding unavailable') + '; ownership % not shown', px: D.price ? F.usd(D.price, 2) : '—',
+      pxLabel: D.price ? 'Value at ' + pxWhen + ' of ' + F.usd(D.price, 2) + ' (positions as of ' + quarter(D.period) + ')' : 'Value: price unavailable', read: D.read, tiles: tiles, trend: trend, mix: mix, top: top,
       buyers: D.buyers.map(mv), sellers: D.sellers.map(mv) };
-    base.periodLabel = 'Holdings as of ' + period.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' (' + quarter(D.period) + ')';
-    base.nextLabel = quarter(new Date(Date.UTC(period.getUTCFullYear(), period.getUTCMonth() + 3, 28)).toISOString().slice(0, 10)) + ' filings due ' + nxt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-    void due;
+    base.liveTag = quarter(D.period) + ' 13F FILINGS · ' + F.updated(D.updated);
+    base.periodLabel = 'Holdings as of ' + dayY(period) + ' (' + quarter(D.period) + ')';
+    base.nextLabel = quarter(isoD(nextEnd)) + (pending ? ' filings pending: due ' + F.day(isoD(nxt)) + ', not loaded yet' : ' filings due ' + F.day(isoD(nxt)));
     return base;
   }
 }

@@ -63,7 +63,7 @@ class Component extends DCLogic {
   renderVals() {
     var S = this.state || {}, sym = S.sym || '', O = S.O, Q = S.Q, self = this;
     var UP = '#4ade80', DN = '#ff5f56', HI = '#ffd89d';
-    var base = { secHead: sym + ' · IR view', liveTag: F.updated(O ? O.updated : null), missing: !!S.loading || !O, ready: !S.loading && !!O,
+    var base = { secHead: sym + ' · IR view', liveTag: O && O.period ? 'Q' + (Math.floor(new Date(O.period + 'T12:00:00Z').getUTCMonth() / 3) + 1) + ' ' + O.period.slice(0, 4) + ' 13F FILINGS · ' + F.updated(O.updated) : F.updated(O ? O.updated : null), missing: !!S.loading || !O, ready: !S.loading && !!O,
       missingText: S.loading ? 'Loading ' + S.loading + '…' : sym + ' has no 13F ownership data.',
       missingNote: S.loading ? 'Reading the latest 13F filings, insider trades and prices.' : 'The IR view covers US stocks held by at least 30 institutions that file 13Fs (about 6,400 names). Try another ticker in the bar above.' };
     if (!O) return base;
@@ -128,21 +128,40 @@ class Component extends DCLogic {
       families = fp.map(function (h) { return { n: F.firm(h.n), note: ' · ' + (h.pct === null || h.pct === undefined ? '—' : F.n(h.pct, 2) + '% of shares'), chg: h.chg === null || h.chg === undefined || h.chg === 'New' ? '—' : F.pct(h.chg, 1), c: h.chg ? col(h.chg) : '#9a8a6a' }; });
       pasNote = (O.flows && O.flows.index !== null && O.flows.index !== undefined ? 'Net index-fund flow last quarter: ' + sgnBig(O.flows.index) + ' shares. ' : '') + 'The eight-quarter passive trend arrives with the next 13F rebuild.';
     }
-    var tg = O.targets || [];
+    /* market makers and broker-dealers hold a little of everything: not a real IR target (the 13F build drops them too) */
+    var MM = /\b(citadel securities|jane street|virtu|two sigma securities|xtx|v-square|susquehanna|hudson river trading|optiver|flow traders|imc (chicago|trading|financial)|jump (trading|financial)|tower research|drw|wolverine|peak6|g1 execution|simplex|cantor fitzgerald|interactive brokers|robinhood|clear street|marex|securities,? (llc|inc|l\.?p\.?|ltd|corp)|broker|brokerage|clearing|market mak\w*|quantitative)\b/i;
+    var tg = (O.targets || []).filter(function (g) { return !MM.test(g.n || ''); });
+    /* SEC lists insiders surname first ('LEVINSON ARTHUR D'): show 'Arthur D Levinson'; firms and trusts keep their order */
+    var ENT = /\b(llc|inc|corp|corporation|trust|lp|l\.p\.|fund|capital|holdings?|partners|ltd|plc|group|management|company|co|foundation|bank|n\.a\.|ag|sa)\b/i;
+    var person = function (raw, done) {
+      var s = String(raw || '?').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      var nice = s === s.toUpperCase() || s === s.toLowerCase() ? s.toLowerCase().replace(/(^|[\s'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }) : s;
+      if (done || ENT.test(s)) return done ? s : nice;
+      var p = nice.split(' ');
+      if (p.length < 2) return nice;
+      var suf = p.length > 2 && /^(jr|sr|ii|iii|iv|md|phd)\.?$/i.test(p[p.length - 1]) ? [p.pop()] : [];
+      return p.slice(1).concat(p.slice(0, 1), suf).join(' ');
+    };
+    var dayY = function (iso) { return iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; };
     var Fl = S.Fl || (Q && Q.insider ? { insider: Q.insider, holders5: Q.holders5 } : null);
     var I = (Fl && Fl.insider) || null, insLine = '', insRows = [];
     if (I) {
       insLine = I.net === null || I.net === undefined ? 'No open-market trades reported.' :
         'Open-market net ' + (I.net >= 0 ? 'buying ' : 'selling ') + F.money(Math.abs(I.net), 1) + ' · ' + I.buyers + ' buyer' + (I.buyers === 1 ? '' : 's') + ', ' + I.sellers + ' seller' + (I.sellers === 1 ? '' : 's') + (I.sales ? ' · ' + I.planSales + ' of ' + I.sales + ' sales under 10b5-1 plans' : '') + '.';
       insRows = (I.rows || []).filter(function (x) { return x.code === 'P' || x.code === 'S'; }).slice(0, 5).map(function (x) {
-        return { n: x.name, role: ' · ' + (x.role || '') + ' · ' + F.day(x.date), v: (x.code === 'P' ? 'Bought ' : 'Sold ') + F.big(x.shares) + (x.price ? ' @ ' + F.usd(x.price) : ''), c: x.code === 'P' ? UP : DN };
+        return { n: person(x.name, x.nameFmt === 'first-last'), role: ' · ' + (x.role || '') + ' · ' + dayY(x.date), v: (x.code === 'P' ? 'Bought ' : 'Sold ') + F.big(x.shares) + (x.price ? ' @ ' + F.usd(x.price) : ''), c: x.code === 'P' ? UP : DN };
       });
     } else insLine = 'Insider filings could not be loaded right now.';
-    var fives = ((Fl && Fl.holders5) || []).slice(0, 5).map(function (x) { return { n: x.filer ? F.firm(x.filer) : 'Filer', d: ' · ' + F.day(x.date), f: x.form.replace('SCHEDULE ', ''), c: x.activist ? '#ff9a56' : HI }; });
+    /* 5%+ holders: newest first, one row per filer (amendments collapse to the latest) */
+    var fkey = function (n) { return String(n || '').toLowerCase().replace(/\b(llc|inc|corp|co|ltd|lp|plc|the)\b/g, '').replace(/[^a-z0-9]/g, ''); };
+    var seen5 = {};
+    var fives = ((Fl && Fl.holders5) || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })
+      .filter(function (x) { var k = fkey(x.filer) || x.url; if (seen5[k]) return false; seen5[k] = 1; return true; })
+      .slice(0, 5).map(function (x) { return { n: x.filer ? F.firm(x.filer) : 'Filer', d: ' · ' + dayY(x.date), f: x.form.replace('SCHEDULE ', ''), c: x.activist ? '#ff9a56' : HI }; });
     var nx = (Q && Q.next) || ((S.E || {}).upcoming || []).filter(function (x) { return x.sym === sym; })[0];
     var st = (Q && Q.stats) || {};
     var kv = [
-      { k: 'Price', v: px ? F.usd(px) : NA }, { k: 'Market cap', v: mcap ? F.money(mcap, 1) : NA },
+      { k: 'Price', v: px ? F.usd(px) + (px ? ' · ' + (Q && Q.quote && Q.quote.price === px && Q.quote.time ? (Q.liveOverlay ? 'latest, ' : 'close ') + F.day(Q.quote.time) : 'close before ' + F.day(O.updated)) : '') : NA }, { k: 'Market cap', v: mcap ? F.money(mcap, 1) : NA },
       { k: 'P/E (TTM)', v: okNum(st.pe, 0.5, 500) ? F.n(st.pe, 1) + 'x' : NA }, { k: '52-week range', v: st.hi52 ? F.n(st.lo52, 2) + '–' + F.n(st.hi52, 2) : (Q && Q.quote && Q.quote.hi52 ? F.n(Q.quote.lo52, 2) + '–' + F.n(Q.quote.hi52, 2) : NA) },
       { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.when ? ' ' + nx.when : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) : '') : 'N/A' },
       { k: 'Indexes', v: (idxNames.length ? idxNames.join(', ') : NA) + ((M.r1000 || []).length && (M.r2000 || []).length ? '' : ' (Russell membership unavailable right now)') }
@@ -163,10 +182,10 @@ class Component extends DCLogic {
       hasPassive: pasTrend.length > 0 || families.length > 0, pasTrend: pasTrend, hasFamilies: families.length > 0, families: families, pasNote: pasNote, pasSub: pasSub,
       hasTargets: tg.length > 0, targets: tg.map(function (g) { return { n: F.firm(g.n), k: 'owns ' + g.peers + ' of ' + g.of + ' peers' }; }),
       tgtSub: sector ? sector + ' peers' : 'Sector peers',
-      tgtNote: tg.length ? 'Managers that hold many of the most widely held ' + (sector || 'sector') + ' stocks but none of ' + sym + ', index funds left out. They already like the sector, so they are the natural first calls for an investor-relations program.' :
+      tgtNote: tg.length ? 'Managers with $1M+ positions in many of the most widely held ' + (sector || 'sector') + ' stocks but none of ' + sym + '; index funds, market makers and broker-dealers left out. They already like the sector, so they are the natural first calls for an investor-relations program.' :
         (O.peers ? 'No manager holds enough of the sector peers without owning ' + sym + '.' : 'Peer-based targets are built for S&P 1500 members with a sector; they arrive with the next 13F rebuild.'),
       insLine: insLine, insRows: insRows, fives: fives, noFives: !fives.length,
-      kv: kv, peers: peerRows, hasPeers: peerRows.length > 0, valSub: Q && Q.updated ? 'Prices ' + F.day(Q.updated) : '',
+      kv: kv, peers: peerRows, hasPeers: peerRows.length > 0, valSub: Q && Q.quote && Q.quote.time ? (Q.liveOverlay ? 'Latest price, ' + F.day(Q.quote.time) + ' ' + F.time(Q.quote.time) + ' ' + window.TZL : 'Prices as of the ' + F.day(Q.quote.time) + ' close') : (Q && Q.updated ? 'Prices ' + F.day(Q.updated) : ''),
       built: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     });
   }
