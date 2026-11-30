@@ -288,7 +288,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </div>
 <div class="t-pb" style="padding-top: 4px">
-<div class="dim" style="font-size: var(--fs-sm); padding: 2px 0">{{sessNote}}</div>
+<div class="dim" style="font-size: var(--fs-sm); padding: 2px 0">{{moversNote}}</div>
 <sc-for list="{{movers}}" as="mv" hint-placeholder-count="5">
 <div class="t-row" style="display: flex; align-items: center; gap: 12px; padding: 9px 0">
 <a href="{{mv.href}}" style="font-weight: 600; color: #ffd89d; width: 52px; flex: none">{{mv.t}}</a>
@@ -306,7 +306,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <section class="t-panel" aria-label="Sector performance" style="{{P.sectors}}">
-<div class="t-ph"><h2>S&amp;P 500 Sectors</h2><span class="dim">{{sessNote}}</span></div>
+<div class="t-ph"><h2>S&amp;P 500 Sectors</h2><span class="dim">{{sectorsNote}}</span></div>
 <div class="t-pb">
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{sectors}}" as="sc" hint-placeholder-count="11">
@@ -367,7 +367,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="dash-row">
 
 <section class="t-panel" aria-label="Headlines" style="{{P.headlines}}">
-<div class="t-ph"><h2>Headlines</h2><a href="News.dc.html" style="font-size:var(--fs); letter-spacing: calc(.08em*var(--ls,1))">ALL HEADLINES <span class="t-k">GO</span></a></div>
+<div class="t-ph"><h2>Headlines</h2><sc-if value="{{headNote}}" hint-placeholder-val="{{ false }}"><span class="dim">{{headNote}}</span></sc-if><a href="News.dc.html" style="font-size:var(--fs); letter-spacing: calc(.08em*var(--ls,1))">ALL HEADLINES <span class="t-k">GO</span></a></div>
 <div class="t-pb" style="padding-top: 2px">
 <sc-for list="{{headlines}}" as="h" hint-placeholder-count="6">
 <a class="t-rowlink" href="{{h.link}}" target="_blank" rel="noopener">
@@ -382,7 +382,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <aside class="t-panel" aria-label="Watchlist" style="{{P.watch}}">
-<div class="t-ph"><h2>My Watchlist</h2><button type="button" onClick="{{czEditWatch}}" style="background: none; border: 0; cursor: pointer; color: #ffd89d; font: inherit; font-size:var(--fs); letter-spacing: calc(.08em*var(--ls,1))">EDIT <span class="t-k">GO</span></button></div>
+<div class="t-ph"><h2>My Watchlist</h2><sc-if value="{{watchNote}}" hint-placeholder-val="{{ false }}"><span class="dim">{{watchNote}}</span></sc-if><button type="button" onClick="{{czEditWatch}}" style="background: none; border: 0; cursor: pointer; color: #ffd89d; font: inherit; font-size:var(--fs); letter-spacing: calc(.08em*var(--ls,1))">EDIT <span class="t-k">GO</span></button></div>
 <div class="t-pb" style="padding-top: 2px">
 <sc-for list="{{watch}}" as="w" hint-placeholder-count="5">
 <a class="t-rowlink" href="{{w.href}}" style="justify-content: space-between; align-items: center">
@@ -531,13 +531,20 @@ class Component extends DCLogic {
       if (t.unit === '%') return (t.chg >= 0 ? '+' : '−') + Math.abs(t.chg * 100).toFixed(0) + ' bp';
       return (t.chg >= 0 ? '+' : '−') + (t.unit === '$' ? '$' : '') + Math.abs(t.chg).toLocaleString('en-US', { minimumFractionDigits: t.dec, maximumFractionDigits: t.dec });
     };
+    // A section (or item) the last refresh could not update keeps its older numbers, and the file says when:
+    // sectionAsOf per section, asOf per item. Show that time when it is more than 15 minutes older than the file.
+    var updMs = Date.parse(D.updated || '');
+    var oldAt = function (iso) { var t = Date.parse(iso || ''); return !isNaN(t) && !isNaN(updMs) && updMs - t > 15 * 60000 ? t / 1000 : 0; };
+    var asOfTxt = function (sec) { return sec ? 'as of ' + F.day(sec) + ' ' + F.time(sec) + ' ' + window.TZL : ''; };
+    var secAs = function (k) { return asOfTxt(oldAt((D.sectionAsOf || {})[k])); };
+    var join = function () { return [].slice.call(arguments).filter(Boolean).join(' · '); };
     var cur = null;
     var tiles = tilesRaw.map(function (t) {
       var on = t.id === sel;
       if (on) cur = t;
       var up = (t.pct || 0) >= 0;
       // US stock-session tiles say which session they show; round-the-clock ones (futures, crypto, FX, overseas) say when they last traded
-      var tag = t.id in IDX ? F.sess(t.time) : F.ageTag(t.time);
+      var tag = asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? F.sess(t.time) : F.ageTag(t.time));
       return {
         name: t.name, disp: fmt(t.price, t.dec, t.unit), color: up ? UP : DN, tag: tag,
         pctText: t.pct === null || t.pct === undefined ? '—' : (t.unit === '%' ? F.arrow(t.chg) + ' ' + chgText(t) : F.arrow(t.pct) + ' ' + F.pct(t.pct)),
@@ -620,7 +627,7 @@ class Component extends DCLogic {
     var watch = wlist.map(function (sym) {
       var live = (st.wq || {})[sym], w = live || qi[sym] || { sym: sym, name: 'Loading…' }, prior = !live && nightly[sym];
       // every row says when its move is from unless it is today's open session: 'FRI CLOSE', or 'prior close' for the nightly file
-      var tag = w.price === undefined ? '' : (w.time ? F.sess(w.time, true) : (prior ? 'prior close' : sessTag ? F.sess(idxTime, true) : ''));
+      var tag = w.price === undefined ? '' : (live ? '' : asOfTxt(oldAt(w.asOf))) || (w.time ? F.sess(w.time, true) : (prior ? 'prior close' : sessTag ? F.sess(idxTime, true) : ''));
       return { t: sym, n: w.name || '', px: w.price === undefined ? '—' : F.usd(w.price, 2), href: 'Main.dc.html?sym=' + sym, chg: w.pct === undefined ? '' : F.pct(w.pct) + (tag ? ' · ' + tag : ''), color: (w.pct || 0) >= 0 ? UP : DN };
     });
     // panel order, visibility and the Customize controls
@@ -669,8 +676,10 @@ class Component extends DCLogic {
       crt: this.props.crt !== false,
       liveTag: F.updated(D.updated), summary: summary,
       h1: !idxTime || !sessTag ? 'MARKETS TODAY' : sessTag,
-      tilesNote: sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : '1D change',
-      sessNote: sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'),
+      tilesNote: join(sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : '1D change', secAs('tiles')),
+      moversNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), secAs('movers'), secAs('breadth')),
+      sectorsNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), secAs('sectors')),
+      headNote: secAs('headlines'), watchNote: secAs('watch'),
       selWhen: cur.id in IDX ? (F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday'),
       mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#4ade80' : '#a87933'),
       breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' : '',
@@ -683,7 +692,7 @@ class Component extends DCLogic {
       fomcLabel: fomc, targetLabel: M.target && M.target[0] !== null ? F.n(M.target[0], 2) + '–' + F.n(M.target[1], 2) + '%' : '—',
       moverTabs: moverTabs, movers: movers, sectors: sectors,
       curveNow: curve(C.now), curvePrev: curve(C.monthAgo), yields: yields,
-      curveNote: C.date ? 'As of ' + F.day(C.date) + ' · dashed = ' + F.day(C.monthAgoDate) : 'Daily par curve',
+      curveNote: join(C.date ? 'As of ' + F.day(C.date) + ' · dashed = ' + F.day(C.monthAgoDate) : 'Daily par curve', secAs('curve')),
       earnDays: earnDays, headlines: headlines, watch: watch
     };
   }
