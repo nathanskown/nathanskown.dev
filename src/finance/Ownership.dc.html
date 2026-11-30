@@ -338,7 +338,7 @@ class Component extends DCLogic {
     DC.load('/data/finance/ownership/' + encodeURIComponent(t) + '.json').then(function (d) {
       self.setState({ d: d, notFound: null });
       // pages outside the core list have no saved price: fetch one so the value column fills in
-      if (!d.price) fetch('/api/quote?part=price&sym=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!d.price) fetch('/api/quote?part=lite&sym=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var px = j && j.quote && j.quote.price;
         if (!px || (self.state || {}).ticker !== t) return;
         d.price = px; d.livePrice = true;

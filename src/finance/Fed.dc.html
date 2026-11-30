@@ -261,7 +261,7 @@ class Component extends DCLogic {
     Object.keys(A).forEach(function (k) {
       var a = A[k]; if (!a.base || !a.sym || k === 'us2y') return;
       n++;
-      fetch('/api/quote?part=price&sym=' + encodeURIComponent(a.sym)).then(function (r) { return r.ok ? r.json() : null; }).then(function (P) {
+      fetch('/api/quote?part=lite&sym=' + encodeURIComponent(a.sym)).then(function (r) { return r.ok ? r.json() : null; }).then(function (P) {
         if (P && P.quote && P.quote.price > 0) {
           out[k] = a.unit === 'pct' ? (P.quote.price / a.base - 1) * 100 : (P.quote.price - a.base) * 100;
           out.at = P.quote.time || null;
