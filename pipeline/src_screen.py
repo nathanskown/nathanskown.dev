@@ -143,6 +143,102 @@ def price_features(closes, stamps):
     losses = [max(c[k - 1] - c[k], 0) for k in range(len(c) - 14, len(c))]
     ag, al = sum(gains) / 14, sum(losses) / 14
     rsi = 100.0 if al == 0 and ag > 0 else (r(100 - 100 / (1 + ag / al), 1) if al else None)
-    return {"px": r(px, 2), "d1": pc(1), "m1": pc(21), "m3": pc(63), "m6": pc(126), "y1": pc(len(c) - 1) if len(c) >= 240 else None, "ytd": ytd,
+    return {"px": r(px, 2), "d1": pc(1), "m1": pc(21), "m3": pc(63), "m6": pc(126), "y1": year_return(c, stamps), "ytd": ytd,
             "offHi": r((px / max(c) - 1) * 100, 2), "aboveLo": r((px / min(c) - 1) * 100, 2),
             "v50": r((px / ma(50) - 1) * 100, 2) if ma(50) else None, "v200": r((px / ma(200) - 1) * 100, 2) if ma(200) else None, "rsi": rsi}
+
+
+# ---------------- share basis: ADRs, share classes, names ----------------
+# Depositary receipts trade in the US as bundles of home-market shares (one LATAM ADR = 2,000 shares). The SEC
+# cover page counts home-market shares, so price x that count overstates the company by the bundle size.
+# Ratios below are the usual bundle sizes; a ratio implied by Nasdaq's market cap is snapped to the nearest one.
+NICE_RATIOS = [1 / 10, 1 / 5, 1 / 4, 1 / 3, 1 / 2, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 20, 25, 30, 40, 50, 60, 75, 80,
+               100, 120, 125, 150, 200, 250, 300, 400, 500, 600, 750, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 10000]
+CAP_CEILING = 6e12  # no listed company is worth more than this; a bigger figure is a share-count error
+
+
+def nice_ratio(k, tol=0.15):
+    """The usual depositary ratio nearest to k, or None when k is not within tol of one."""
+    if not k or k <= 0:
+        return None
+    best = min(NICE_RATIOS, key=lambda x: abs(x / k - 1))
+    return best if abs(best / k - 1) <= tol else None
+
+
+def year_return(closes, stamps, price=None):
+    """% change from the first daily close on or after one year before the last bar to `price` (default: last close).
+    The screener and the quote pages both use this, so the 1Y figure is the same everywhere."""
+    if not closes or not stamps or not stamps[-1]:
+        return None
+    start = stamps[-1] - 365 * 86400
+    if stamps[0] and stamps[0] > start + 7 * 86400:
+        return None  # history does not reach back a full year
+    base = next((c for c, t in zip(closes, stamps) if t and t >= start and c), None)
+    px = price if price else closes[-1]
+    return r((px / base - 1) * 100, 2) if base and px else None
+
+
+_KEEP_UPPER = {"SA", "AG", "NV", "PLC", "LLC", "LP", "SAB", "CV", "ADR", "ADS", "II", "III", "IV", "USA", "US", "AB", "ASA", "SE", "SPA",
+               "NA", "BV", "KK", "AS", "OYJ", "REIT", "ETF", "UK", "HK", "PT", "TBK", "DE", "LT", "AI", "ESG", "IT", "TV"}
+_ABBR = {"JPMORGAN": "JPMorgan", "ICICI": "ICICI", "CORP": "Corp.", "INC": "Inc.", "CO": "Co.", "LTD": "Ltd.", "HLDGS": "Holdings", "INTL": "International"}
+
+
+def clean_name(s, n=40):
+    """SEC conformed names -> readable: 'TOYOTA MOTOR CORP/' -> 'Toyota Motor Corp.'; cut at a word, not mid-word."""
+    import re
+    s = (s or "").strip()
+    s = re.sub(r"\s*/[A-Z]{0,3}/?\s*$", "", s).strip(" /,")  # state-of-incorporation tags: /DE/, /MD, trailing '/'
+    if s and s == s.upper() and any(ch.isalpha() for ch in s):
+        words = []
+        for w in s.split():
+            core = w.strip(".,()")
+            if core in _ABBR:
+                words.append(w.replace(core, _ABBR[core]).replace("..", "."))
+            elif core in _KEEP_UPPER or re.fullmatch(r"([A-Z]\.)+[A-Z]?", core) or not re.search(r"[AEIOUY]", core) or re.search(r"[\d&]", core):
+                words.append(w)
+            else:
+                words.append("-".join(p[:1] + p[1:].lower() for p in w.split("-")))
+        s = " ".join(words)
+        s = re.sub(r"\bOf\b|\bAnd\b|\bThe\b(?!^)", lambda m: m.group(0).lower(), s)
+        s = s[:1].upper() + s[1:]
+    if len(s) > n:
+        cut = s[:n + 1].rsplit(" ", 1)[0].rstrip(",&-")
+        s = cut if len(cut) >= n // 2 else s[:n]
+    return s
+
+
+def nasdaq_caps():
+    """{sym: (market cap $, last sale $)} for every US-listed stock from Nasdaq's stock screener (one call)."""
+    j = get("https://api.nasdaq.com/api/screener/stocks", params={"tableonly": "true", "limit": "25", "download": "true"}, timeout=60)
+    rows = ((j or {}).get("data") or {}).get("rows") or []
+    out = {}
+    for row in rows:
+        sym = (row.get("symbol") or "").strip().upper().replace("/", "-").replace("^", "-").replace(".", "-")
+        try:
+            cap = float(str(row.get("marketCap") or "").replace(",", "").replace("$", "") or 0)
+            px = float(str(row.get("lastsale") or "").replace(",", "").replace("$", "") or 0)
+        except ValueError:
+            continue
+        if sym and cap > 0 and px > 0:
+            out[sym] = (cap, px)
+    if len(out) < 1000:
+        raise RuntimeError(f"Nasdaq screener returned only {len(out)} priced rows")
+    return out
+
+
+def earnings_caps(ecache, earn, today_iso):
+    """{sym: (market cap $, date)} from Nasdaq's earnings calendar (already saved by the earnings job): the latest
+    report on or before today, else the next upcoming one (whose cap was read when the calendar was fetched)."""
+    past, ahead = {}, {}
+    days = dict((ecache or {}).get("days") or {})
+    for e in (earn or {}).get("upcoming", []) or []:
+        days.setdefault(e.get("date") or "", []).append(e)
+    for d in sorted(days):
+        for e in days[d] or []:
+            if not e.get("sym") or not e.get("mcap") or e["mcap"] <= 0:
+                continue
+            if d <= today_iso:
+                past[e["sym"]] = (e["mcap"], d)
+            else:
+                ahead.setdefault(e["sym"], (e["mcap"], d))
+    return {**ahead, **past}
