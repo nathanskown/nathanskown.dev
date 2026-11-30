@@ -24,7 +24,7 @@
 </div>
 <form class="t-cmd" data-cmd>
 <label for="toolSearch" class="t-prompt">SEARCH ›</label>
-<input id="toolSearch" class="t-input" type="search" placeholder="SEARCH ANY TEAM" autocomplete="off" enterkeyhint="go">
+<input id="toolSearch" class="t-input" type="search" placeholder="TEAM OR PAGE NAME" autocomplete="off" enterkeyhint="go">
 </form>
 <nav class="t-fbar" aria-label="Sports pages">
 <span class="t-fbar-title">Sports</span>
@@ -574,7 +574,7 @@ class Component extends DCLogic {
       var teams = m && m.teams ? Object.keys(m.teams) : [];
       var opts = teams.map(function (id) { return { id: id, name: (idx[id] || {}).name || id }; }).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
       var a = S.simA || (opts[0] || {}).id, h = S.simH || (opts[1] || {}).id;
-      var sim = { optsA: opts.map(function (x) { return { id: x.id, name: x.name, sel: x.id === a }; }), optsH: opts.map(function (x) { return { id: x.id, name: x.name, sel: x.id === h }; }), neutral: !!S.simN, note: m && m.season ? 'Season ' + m.season : '',
+      var sim = { optsA: opts.map(function (x) { return { id: x.id, name: x.name, sel: x.id === a }; }), optsH: opts.map(function (x) { return { id: x.id, name: x.name, sel: x.id === h }; }), neutral: !!S.simN, note: m && m.season ? 'Season ' + SD.seasonLabel(lg, m.season) : '',
         onAway: function (e) { self.setState({ simA: e.target.value }); }, onHome: function (e) { self.setState({ simH: e.target.value }); }, onNeutral: function (e) { self.setState({ simN: e.target.checked }); }, has: false, foot: '' };
       if (!m) sim.foot = 'Loading the model…';
       else if (m.err) sim.foot = 'The model file did not load.';
@@ -598,7 +598,7 @@ class Component extends DCLogic {
       out.sim = sim;
     }
     if (key === 'Odds') {
-      var o = { title: SD.LEAGUES[lg].label + ' playoff odds', sub: m && m.season ? 'Season ' + m.season : '', cols: [], rows: [], none: false, noneText: '', note: '' };
+      var o = { title: SD.LEAGUES[lg].label + ' playoff odds', sub: m && m.season ? 'Season ' + SD.seasonLabel(lg, m.season) : '', cols: [], rows: [], none: false, noneText: '', note: '' };
       if (!m) { o.none = true; o.noneText = 'Loading…'; }
       else if (!m.odds) { o.none = true; o.noneText = 'Simulations are not available right now: ' + (m.oddsBasis || 'not run') + '.'; }
       else {
@@ -619,7 +619,7 @@ class Component extends DCLogic {
     var ord = function (n) { var s2 = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s2[(v - 20) % 10] || s2[v] || s2[0]); };
     var sgn = function (v, dp) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dp); };
     if (key === 'LuckWatch') {
-      var st = (S.stand || {})[lg], lk = { title: SD.LEAGUES[lg].label + ' luck watch', sub: m && m.season ? 'Season ' + m.season : '', rows: [], none: false, noneText: '', note: '' };
+      var st = (S.stand || {})[lg], lk = { title: SD.LEAGUES[lg].label + ' luck watch', sub: m && m.season ? ['Season ' + SD.seasonLabel(lg, m.season), SD.ratingsAsOf(m, (S.status || {}).updated)].filter(Boolean).join(' · ') : '', rows: [], none: false, noneText: '', note: '' };
       if (!m || !st) { lk.none = true; lk.noneText = 'Loading…'; }
       else if (m.err || st.err) { lk.none = true; lk.noneText = 'The ratings or standings file did not load.'; }
       else {
@@ -641,7 +641,7 @@ class Component extends DCLogic {
       out.luck = lk;
     }
     if (key === 'Schedule') {
-      var so = { title: SD.LEAGUES[lg].label + ' schedule strength', sub: m && m.season ? 'Season ' + m.season : '', rows: [], none: false, noneText: '', note: '', hasRem: false };
+      var so = { title: SD.LEAGUES[lg].label + ' schedule strength', sub: m && m.season ? ['Season ' + SD.seasonLabel(lg, m.season), SD.ratingsAsOf(m, (S.status || {}).updated)].filter(Boolean).join(' · ') : '', rows: [], none: false, noneText: '', note: '', hasRem: false };
       if (!m) { so.none = true; so.noneText = 'Loading…'; }
       else if (m.err) { so.none = true; so.noneText = 'The ratings file did not load.'; }
       else {
