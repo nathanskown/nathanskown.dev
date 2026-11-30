@@ -112,7 +112,10 @@ def _when(s):
 
 def feed(url):
     """RSS 2.0 or Atom -> [{title, link, summary, published}]."""
-    raw = get(url, kind="bytes")
+    # The Federal Reserve press feed and EDGAR's current-filings feeds are built on request.
+    # A 20 second limit timed out on the Fed feed on Nov 29; give those two hosts more time and one extra try.
+    slow = "federalreserve.gov" in url or "sec.gov/cgi-bin" in url
+    raw = get(url, kind="bytes", tries=4 if slow else 3, timeout=40 if slow else 20)
     root = ET.fromstring(raw)
     items = []
     for it in root.iter("item"):
