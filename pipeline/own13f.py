@@ -279,6 +279,15 @@ def _at(hist, day):
     return best
 
 
+def _at_date(hist, day):
+    """The date of the share count _at() picks for that day."""
+    best = None
+    for end, _ in hist:
+        if end <= day or best is None:
+            best = end
+    return best
+
+
 # Managers that file under several legal entities are shown as one name, so an internal transfer between
 # them (T. Rowe Price Associates -> T. Rowe Price Investment Management) doesn't show up as a buyer and a seller.
 MANAGER_GROUPS = [
@@ -619,6 +628,8 @@ def build(max_sets=9, force=False):
                 read_txt += f" Index funds hold {passive / so * 100:.1f}% of shares outstanding."
             out = {"sym": sym, "name": q.get("name") or (tick.get(sym) or (None, issuers.get(cu) or sym))[1], "cusip": cu,
                    "issuer13f": issuers.get(cu), "period": L, "prior": P, "updated": now_iso(), "so": so, "price": px,
+                   "priceTime": (q.get("quote") or {}).get("time") if px else None,
+                   "soAsOf": None if (class_so or not so) else _at_date(h, L),
                    "soSrc": so_src.get(sym), "soTotal": so_total.get(sym),
                    "soNote": None if so else ("No SEC share count: a fund, ETF or foreign issuer" if sym not in ciks else "Share count not reported in a standard SEC tag"),
                    "tiles": {"inst": inst, "instChg": r(inst - inst0, 1) if inst is not None and inst0 is not None else None,
