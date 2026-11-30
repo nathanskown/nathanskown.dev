@@ -98,11 +98,11 @@
 <section class="t-panel" aria-label="How the rules work">
 <div class="t-ph"><h2>How each schedule works</h2><span class="dim">Sources</span></div>
 <div class="t-pb cal-rules">
-<p><b>S&amp;P 500, 400 and 600, quarterly rebalance.</b> Changes take effect before the open on the Monday after the third Friday of March, June, September and December, and are usually announced about two weeks earlier, after the close on the first Friday of the month (September 2026: announced Sept. 4, effective Sept. 21). Additions also happen off-cycle when a member is acquired. <a href="https://press.spglobal.com/2026-09-04-Bloom-Energy,-Illumina,-and-Everpure-Set-to-Join-S-P-500-Others-to-Join-S-P-100,-S-P-MidCap-400,-and-S-P-SmallCap-600">S&amp;P DJI</a></p>
-<p><b>Russell US indexes, now twice a year.</b> From 2026 FTSE Russell reconstitutes in June and December. December 2026: rank day Oct. 30, preliminary lists Nov. 13, lockdown from Nov. 30, effective after the close Dec. 11. The June reshuffle has historically been one of the heaviest trading days of the year. <a href="https://mondovisione.com/media-and-resources/news/ftse-russell-announces-december-2026-russell-us-indexes-reconstitution-schedule-202691">FTSE Russell</a></p>
-<p><b>Nasdaq-100, annual.</b> Reconstituted each December, effective before the open on the Monday after the third Friday; announced about a week earlier (2025: announced Dec. 12, effective Dec. 22). <a href="https://www.nasdaq.com/press-release/annual-changes-nasdaq-100-indexr-2025-12-13">Nasdaq</a></p>
+<p><b>S&amp;P 500, 400 and 600, quarterly rebalance.</b> Changes take effect before the open on the Monday after the third Friday of March, June, September and December, and are usually announced about two weeks earlier, after the close on the first Friday of the month ({{spEx}}). Additions also happen off-cycle when a member is acquired. <a href="https://press.spglobal.com/2026-09-04-Bloom-Energy,-Illumina,-and-Everpure-Set-to-Join-S-P-500-Others-to-Join-S-P-100,-S-P-MidCap-400,-and-S-P-SmallCap-600">S&amp;P DJI</a></p>
+<p><b>Russell US indexes, now twice a year.</b> From 2026 FTSE Russell reconstitutes in June and December. {{russellEx}} The June reshuffle has historically been one of the heaviest trading days of the year. <a href="https://mondovisione.com/media-and-resources/news/ftse-russell-announces-december-2026-russell-us-indexes-reconstitution-schedule-202691">FTSE Russell</a></p>
+<p><b>Nasdaq-100, annual.</b> Reconstituted each December, effective before the open on the Monday after the third Friday; announced about a week earlier ({{ndxEx}}). <a href="https://www.nasdaq.com/press-release/annual-changes-nasdaq-100-indexr-2025-12-13">Nasdaq</a></p>
 <p><b>MSCI index reviews.</b> Quarterly, with dates set in advance by MSCI. <a href="https://www.msci.com/eqb/pressreleases/archive/ir_dates.pdf">MSCI</a></p>
-<p><b>13F deadline.</b> Managers with over $100 million in US stocks must file holdings within 45 days of each quarter end (moved to the next business day when it falls on a weekend). This site rebuilds its ownership data after each deadline.</p>
+<p><b>13F deadline.</b> Managers with over $100 million in US stocks must file holdings within 45 days of each quarter end (moved to the next business day when it falls on a weekend or a federal holiday). This site rebuilds its ownership data after each deadline.</p>
 <p><b>Quarterly options expiration.</b> The third Friday of March, June, September and December, when stock options, index options and futures expire together; S&amp;P and Nasdaq-100 changes are timed to it.</p>
 </div>
 </section>
@@ -130,13 +130,28 @@ class Component extends DCLogic {
     var D = function (y, m, d) { return new Date(Date.UTC(y, m - 1, d)); };
     var nthFri = function (y, m, n) { var d = D(y, m, 1), off = (5 - d.getUTCDay() + 7) % 7; return D(y, m, 1 + off + 7 * (n - 1)); };
     var plus = function (d, k) { return new Date(d.getTime() + k * 86400000); };
-    var bizNext = function (d) { while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d = plus(d, 1); return d; };
-    var today = new Date(); today = D(today.getFullYear(), today.getMonth() + 1, today.getDate());
+    /* SEC deadlines roll to the next business day: weekends and federal holidays (observed dates), worked out by rule */
+    var nthDow = function (y, m, dow, n) { var d = D(y, m, 1), off = (dow - d.getUTCDay() + 7) % 7; return D(y, m, 1 + off + 7 * (n - 1)); };
+    var lastMon = function (y, m) { var d = D(y, m + 1, 0); while (d.getUTCDay() !== 1) d = plus(d, -1); return d; };
+    var observed = function (d) { var w = d.getUTCDay(); return w === 6 ? plus(d, -1) : (w === 0 ? plus(d, 1) : d); };
+    var holidays = function (y) {
+      return [observed(D(y, 1, 1)), nthDow(y, 1, 1, 3), nthDow(y, 2, 1, 3), lastMon(y, 5), observed(D(y, 6, 19)), observed(D(y, 7, 4)),
+        nthDow(y, 9, 1, 1), nthDow(y, 10, 1, 2), observed(D(y, 11, 11)), nthDow(y, 11, 4, 4), observed(D(y, 12, 25))].map(iso);
+    };
+    var bizNext = function (d) {
+      var h = holidays(d.getUTCFullYear()).concat(holidays(d.getUTCFullYear() + 1));
+      while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || h.indexOf(iso(d)) >= 0) d = plus(d, 1);
+      return d;
+    };
+    var fromIso = function (s) { return new Date(s + 'T00:00:00Z'); };
+    // "today" is New York's date, so the list turns over with the US market day, not the visitor's midnight
+    var today = fromIso(F.nyDate());
     var end = plus(today, 366), ev = [];
     var add = function (date, src, title, what, est) { if (date >= today && date <= end) ev.push({ date: date, src: src, title: title, what: what, est: !!est }); };
     for (var y = today.getUTCFullYear(); y <= today.getUTCFullYear() + 1; y++) {
       [3, 6, 9, 12].forEach(function (m) {
-        var f3 = nthFri(y, m, 3), mon = plus(f3, 3), f1 = nthFri(y, m, 1);
+        // an index change takes effect at the next session after the third Friday (Monday unless that is a holiday)
+        var f3 = nthFri(y, m, 3), mon = fromIso(F.nextTradingDay(iso(f3))), f1 = nthFri(y, m, 1);
         add(f1, 'S&P', 'S&P quarterly rebalance: changes usually announced', 'After the close. Lists the stocks joining and leaving the S&P 500, 400 and 600 two weeks later.', true);
         add(f3, 'Options', 'Quarterly options and futures expiration', 'Stock options, index options and futures expire together; index changes are timed to this close.', false);
         add(mon, 'S&P', 'S&P quarterly rebalance takes effect', 'Before the open. Index funds trade the changes at Friday\'s close.', false);
@@ -150,8 +165,8 @@ class Component extends DCLogic {
         add(dl, '13F', '13F filing deadline for Q' + ([3, 6, 9, 12].indexOf(q[0]) + 1) + ' ' + y, 'Institutional managers report their holdings. The IR view and ownership pages rebuild after the SEC posts the data set.', false);
       });
     }
-    // fixed, published schedules
-    [[D(2026, 10, 30), 'Russell', 'Russell December reconstitution: rank day', 'Market caps measured at the close decide which stocks move between the Russell 1000, 2000 and microcap.', false],
+    // fixed, published schedules (the only typed dates on this page: FTSE Russell and MSCI publish them, no feed carries them)
+    var FIXED = [[D(2026, 10, 30), 'Russell', 'Russell December reconstitution: rank day', 'Market caps measured at the close decide which stocks move between the Russell 1000, 2000 and microcap.', false],
      [D(2026, 11, 13), 'Russell', 'Russell preliminary add and delete lists', 'Published after the close. Updated weekly until the lockdown.', false],
      [D(2026, 11, 30), 'Russell', 'Russell lockdown begins', 'Lists are final except for corporate actions.', false],
      [D(2026, 12, 11), 'Russell', 'Russell December reconstitution takes effect', 'After the close: index funds trade the whole reshuffle at this close.', false],
@@ -162,7 +177,26 @@ class Component extends DCLogic {
      [D(2027, 2, 9), 'MSCI', 'MSCI February index review announced', 'Effective March 1, 2027.', false], [D(2027, 3, 1), 'MSCI', 'MSCI February review takes effect', '', false],
      [D(2027, 5, 10), 'MSCI', 'MSCI May index review announced', 'Effective May 28, 2027.', false], [D(2027, 5, 28), 'MSCI', 'MSCI May review takes effect', '', false],
      [D(2027, 8, 12), 'MSCI', 'MSCI August index review announced', 'Effective Sept. 1, 2027.', false], [D(2027, 9, 1), 'MSCI', 'MSCI August review takes effect', '', false]
-    ].forEach(function (x) { add(x[0], x[1], x[2], x[3], x[4]); });
+    ];
+    FIXED.forEach(function (x) { add(x[0], x[1], x[2], x[3], x[4]); });
+    // the "how it works" examples come from the same rules and list as the calendar, so they never go stale
+    var md = function (d) { return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
+    var spNext = null;
+    for (var yy = today.getUTCFullYear(); yy <= today.getUTCFullYear() + 1 && !spNext; yy++) {
+      [3, 6, 9, 12].forEach(function (m) {
+        var eff = fromIso(F.nextTradingDay(iso(nthFri(yy, m, 3))));
+        if (!spNext && eff >= today) spNext = { ann: nthFri(yy, m, 1), eff: eff };
+      });
+    }
+    var spEx = spNext ? (spNext.ann < today ? 'this quarter: announced ' : 'next: expected announcement ') + md(spNext.ann) + ', effective ' + md(spNext.eff) : 'see the calendar below';
+    var ny = today.getUTCFullYear(), ndxEff = fromIso(F.nextTradingDay(iso(nthFri(ny, 12, 3))));
+    if (ndxEff < today) { ny += 1; ndxEff = fromIso(F.nextTradingDay(iso(nthFri(ny, 12, 3)))); }
+    var ndxEx = 'this cycle: expected announcement ' + md(nthFri(ny, 12, 2)) + ', effective ' + md(ndxEff);
+    var rus = FIXED.filter(function (x) { return x[1] === 'Russell' && !x[4]; });
+    var rusEff = rus.filter(function (x) { return /takes effect/.test(x[2]); })[0];
+    var rusLbl = function (re) { var x = rus.filter(function (r) { return re.test(r[2]); })[0]; return x ? x[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : ''; };
+    var russellEx = rusEff ? rusEff[0].toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) + ' as published: rank day ' + rusLbl(/rank day/) + ', preliminary lists ' + rusLbl(/preliminary/) +
+      ', lockdown from ' + rusLbl(/lockdown/) + ', effective after the close ' + rusLbl(/takes effect/) + (rusEff[0] < today ? ' (done; the June schedule is confirmed each spring).' : '.') : '';
     ev.sort(function (a, b) { return a.date - b.date || (a.src < b.src ? -1 : 1); });
     var COLORS = { 'S&P': '#ffd166', Russell: '#ff8f3d', Nasdaq: '#7fd4ff', MSCI: '#c49bff', '13F': '#4ade80', Options: '#c99442' };
     var srcs = ['all', 'S&P', 'Russell', 'Nasdaq', 'MSCI', '13F', 'Options'];
@@ -191,7 +225,7 @@ class Component extends DCLogic {
     var nx = ev[0];
     var log = (S.log || {}).changes || [];
     var changes = log.slice(0, 40).map(function (c) { return { d: F.day(c.date), idx: c.index, name: c.name, sym: c.sym, chg: c.change === 'added' ? '▲ Added' : '▼ Removed', col: c.change === 'added' ? '#4ade80' : '#ff5f56', href: 'IR.dc.html?sym=' + encodeURIComponent(c.sym) }; });
-    return { tag: 'NEXT 12 MONTHS', filters: filters, months: months, count: shown.length + ' events',
+    return { tag: 'NEXT 12 MONTHS', filters: filters, spEx: spEx, ndxEx: ndxEx, russellEx: russellEx, months: months, count: shown.length + ' events',
       next: nx ? { title: nx.title, when: nx.date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' · ' + days(nx.date) } : { title: '—', when: '' },
       changes: changes, noChanges: !changes.length, chgSub: log.length ? log.length + ' logged' : '' };
   }

@@ -36,6 +36,8 @@
   "index_managers": ["VANGUARD", "BLACKROCK", "STATE STREET", "GEODE"],
   "fomc_baseline": "2025-12-10",
   "fomc_2026": ["2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16", "2026-10-28", "2026-12-09"],
+  "fomc_2027": ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-10-27", "2027-11-17"],
+  "_fomc_source": "Decision days (second day of each meeting). 2027: Fed press release Nov 12 2026, federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm, and federalreserve.gov/monetarypolicy/fomccalendars.htm (checked Nov 30 2026; tentative until confirmed). Add each new year as fomc_YYYY.",
   "feeds": {
     "Publication": {
       "CNBC": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
@@ -49,7 +51,7 @@
     },
     "SEC filing": {
       "SEC EDGAR 8-K": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&company=&dateb=&owner=include&start=0&count=60&output=atom",
-      "SEC EDGAR 13D": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=SC%2013D&company=&dateb=&owner=include&start=0&count=40&output=atom"
+      "SEC EDGAR 13D": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=SCHEDULE%2013D&company=&dateb=&owner=include&start=0&count=40&output=atom"
     }
   }
 }

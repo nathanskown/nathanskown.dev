@@ -14,16 +14,16 @@
 <style>
 :root{--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-md:15px;--fs-lg:16px;--ls:1}@media (max-width:760px){:root{--fs-sm:13.5px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}}
 
-:root{--g:#70ff8c;--hi:#c0ffc9;--dim:#5da867;--line:#123a1a;--bg:#020402;--ok:#4ade80;--warn:#ffb84d;--bad:#ff5f56}
+:root{--g:#8dff9c;--hi:#d6ffdc;--dim:#7fc78a;--line:#163f1e;--bg:#020402;--ok:#4ade80;--warn:#ffb84d;--bad:#ff5f56}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--hi);font:var(--fs-md)/1.5 'IBM Plex Mono',ui-monospace,monospace}
 a{color:var(--g)}
 .skip{position:absolute;left:8px;top:-60px;background:var(--g);color:#000;padding:8px 14px;font-weight:600}
 .skip:focus{top:8px}
-.bar{display:flex;align-items:center;gap:12px;background:var(--g);color:#000;padding:6px 14px;font-weight:600}
-.bar a{color:#000}
+.bar{display:flex;align-items:center;gap:12px;background:var(--g);color:#000;padding:0 14px;font-weight:600}
+.bar a{color:#000;display:inline-flex;align-items:center;min-height:44px}
 main{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
-h1{font-family:VT323,monospace;font-weight:400;font-size:56px;line-height:1;margin:6px 0 4px;color:var(--g);text-shadow:0 0 12px rgba(112,255,140,.45)}
+h1{font-family:VT323,monospace;font-weight:400;font-size:56px;line-height:1;margin:6px 0 4px;color:var(--g);text-shadow:0 0 12px rgba(141,255,156,.45)}
 .lead{color:var(--dim);margin:0 0 22px}
 section{border:1px solid var(--line);padding:16px;margin:0 0 18px;background:#030803}
 h2{font-size:var(--fs-lg);margin:0 0 10px;color:var(--g);letter-spacing:.04em}
@@ -50,11 +50,12 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
 
 <section aria-labelledby="h-jobs">
 <h2 id="h-jobs">Scheduled refreshes</h2>
-<div class="wrap"><table><thead><tr><th scope="col">Job</th><th scope="col">Status</th><th scope="col">Last finished</th><th scope="col">Failed sources</th></tr></thead><tbody id="jobs"></tbody></table></div>
+<p class="dim" style="margin:0 0 10px">Each job is checked against its own timetable: if it missed its last expected run, it shows as LATE however healthy its last run was.</p>
+<div class="wrap"><table><thead><tr><th scope="col">Job</th><th scope="col">Status</th><th scope="col">Last finished</th><th scope="col">Last expected run</th><th scope="col">Problems</th></tr></thead><tbody id="jobs"></tbody></table></div>
 </section>
 
 <section aria-labelledby="h-gate">
-<h2 id="h-gate">Publishing gate (checked before data goes live)</h2>
+<h2 id="h-gate">Publishing gate (a daily heartbeat: it runs with every data refresh)</h2>
 <p class="dim" style="margin:0 0 10px">Every data file is checked when it is written. A file that fails (an index price outside a sane range, playoff odds that don't add up, a record that doesn't match games played) is held back, and the site keeps showing the last version that passed.</p>
 <div class="wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="gate"></tbody></table></div>
 </section>
@@ -68,84 +69,192 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var when = function (ms) { return new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
   var ago = function (iso) {
     if (!iso) return '—';
     var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    var when = new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    return when + ' (' + (m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d') + ' ago)';
+    return when(new Date(iso).getTime()) + ' (' + (m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d') + ' ago)';
   };
   var pill = function (k, t) { return '<span class="s ' + k + '">' + esc(t) + '</span>'; };
   var row = function (cells) { return '<tr>' + cells.map(function (c, i) { return i === 0 ? '<th scope="row">' + c + '</th>' : '<td>' + c + '</td>'; }).join('') + '</tr>'; };
   $('now').textContent = new Date().toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-  var bad = 0, warn = 0;
-  var tally = function (k) { if (k === 'bad') bad++; else if (k === 'warn') warn++; };
+
+  // The header counts exactly the rows shown below that are not OK, section by section.
+  var SECTIONS = { live: 'Live APIs', jobs: 'Scheduled refreshes', gate: 'Publishing gate', checks: 'Data sanity checks' };
+  var found = { live: null, jobs: null, gate: null, checks: null };
   function lead() {
-    $('lead').textContent = bad ? bad + ' problem' + (bad === 1 ? '' : 's') + ' and ' + warn + ' warning' + (warn === 1 ? '' : 's') + '.' : (warn ? 'Feeds respond, but ' + warn + ' data check' + (warn === 1 ? ' needs' : 's need') + ' attention.' : 'All feeds up and every data check passes.');
+    var bad = 0, warn = 0, where = [];
+    Object.keys(found).forEach(function (s) {
+      var f = found[s]; if (!f) return;
+      bad += f.bad; warn += f.warn;
+      if (f.bad + f.warn) where.push((f.bad + f.warn) + ' in ' + SECTIONS[s]);
+    });
+    var n = bad + warn, waiting = Object.keys(found).some(function (s) { return !found[s]; });
+    $('lead').textContent = n
+      ? n + ' item' + (n === 1 ? ' needs' : 's need') + ' attention (' + where.join(', ') + ')' + (bad ? ', ' + bad + ' of them failing' : '') + '.' + (waiting ? ' Still checking the rest…' : '')
+      : waiting ? 'Checking every feed…' : 'All feeds up and every data check passes.';
+  }
+  function done(section, kinds) {
+    found[section] = { bad: kinds.filter(function (k) { return k === 'bad'; }).length, warn: kinds.filter(function (k) { return k === 'warn'; }).length };
+    lead();
   }
   var get = function (u) { var t0 = performance.now(); return fetch(u, { cache: 'no-store' }).then(function (r) { return r.text().then(function (x) { var j = null; try { j = JSON.parse(x); } catch (e) {} return { ok: r.ok, code: r.status, j: j, ms: Math.round(performance.now() - t0) }; }); }, function () { return { ok: false, code: 0, j: null, ms: 0 }; }); };
 
   // 1) live APIs
   var LIVE = [
     ['Market tiles', '/api/live?part=tiles', function (j) { return j && j.tiles ? j.tiles.length + ' tiles' : ''; }],
-    ['Quote API (AAPL)', '/api/quote?part=price&sym=AAPL', function (j) { return j && j.quote ? '$' + j.quote.price : ''; }],
+    ['Quote API (AAPL)', '/api/quote?part=lite&sym=AAPL', function (j) { return j && j.quote ? '$' + j.quote.price : ''; }],
     ['ESPN scoreboard (NFL)', '/api/espn/site/v2/sports/football/nfl/scoreboard', function (j) { return j && j.events ? j.events.length + ' games' : ''; }],
     ['Music leaderboard', '/api/music/board?game=track&scope=today', function (j) { return j && j.entries ? j.entries.length + ' scores today' : ''; }],
     ['Deezer preview lookup', 'https://music-api.nskown.workers.dev/health', function (j) { return j && j.ok ? 'ok' : ''; }]
   ];
   $('live').innerHTML = LIVE.map(function (x) { return row([esc(x[0]), pill('wait', '…'), '']); }).join('');
   Promise.all(LIVE.map(function (x) { return get(x[1]); })).then(function (rs) {
+    var kinds = [];
     $('live').innerHTML = rs.map(function (r, i) {
-      var k = r.ok ? (r.ms > 4000 ? 'warn' : 'ok') : 'bad'; tally(k);
+      var k = r.ok ? (r.ms > 4000 ? 'warn' : 'ok') : 'bad'; kinds.push(k);
       return row([esc(LIVE[i][0]), pill(k, r.ok ? (k === 'warn' ? 'SLOW' : 'UP') : 'DOWN'), esc((r.ok ? LIVE[i][2](r.j) : 'HTTP ' + r.code + (r.j && r.j.error ? ' · ' + r.j.error : '')) + ' · ' + r.ms + ' ms')]);
     }).join('');
-    lead();
+    done('live', kinds);
   });
 
-  // 2) scheduled jobs: how stale each one may get before it counts as late (hours)
-  var LATE = { 'finance · market': 3, 'finance · daily': 30, 'finance · quarterly': 24 * 40, 'sports · live': 3, 'sports · daily': 30 };
+  // 2) scheduled jobs. Only the public jobs are listed; one-off experiments ("lab-…") are never shown.
+  //    Each timetable copies the cron lines in .github/workflows (times in UTC): minute, hours, day of month, days of week.
+  var EVERY = null, WKDAY = [1, 2, 3, 4, 5], WKEND = [0, 6], range = function (a, b) { var o = []; for (var i = a; i <= b; i++) o.push(i); return o; };
+  var FIN_MARKET = [[7, range(13, 21), EVERY, WKDAY], [7, [14, 22], EVERY, WKEND]], FIN_DAILY = [[17, [11], EVERY, EVERY]];
+  var JOBS = {
+    'finance:market': { name: 'Market prices and headlines', runs: 'hourly in US trading hours (twice a day on weekends)', cron: FIN_MARKET, miss: 3 },
+    'finance:daily': { name: 'Quotes, earnings and macro', runs: 'daily', cron: FIN_DAILY, miss: 3 },
+    'finance:screener': { name: 'Stock screener', runs: 'daily', cron: FIN_DAILY, miss: 3 },
+    'finance:notes': { name: 'Monthly data notes', runs: 'daily check', cron: FIN_DAILY },
+    'finance:fed': { name: 'Fed watch', runs: 'with every market and daily run', cron: FIN_MARKET.concat(FIN_DAILY) },
+    'finance:quarterly': { name: '13F ownership', runs: 'monthly check for new quarterly filings', cron: [[23, [9], [3], EVERY]] },
+    'sports:live': { name: 'Scores, standings and the sports model', runs: 'hourly while games are on', cron: [[17, range(0, 6).concat(range(14, 23)), EVERY, EVERY], [17, [9], EVERY, EVERY]], miss: 3 },
+    'sports:daily': { name: 'Teams, stat leaders and rosters', runs: 'daily', cron: [[41, [10], EVERY, EVERY]], miss: 2 }
+  };
+  /* A run is only saved when it changes some data, so a quiet run leaves no trace. A job counts as LATE only after
+     it has missed `miss` scheduled runs in a row; jobs that often find nothing new (no `miss`) are never called late. */
+  function nthExpected(cron, t, n) {
+    var at = lastExpected(cron, t);
+    for (var i = 1; i < n && at !== null; i++) at = lastExpected(cron, at - 1);
+    return at;
+  }
+  var HAND = { 'sports:history': 'Past seasons download', 'sports:tune': 'Model tuning', 'sports:extra': 'Extra player and team stats' };
+  // the most recent scheduled start at or before `t` (looks back up to 40 days, an hour at a time)
+  function lastExpected(cron, t) {
+    var h = new Date(t); h.setUTCMinutes(0, 0, 0);
+    for (var i = 0; i < 24 * 40; i++, h = new Date(h.getTime() - 3600000)) {
+      for (var c = 0; c < cron.length; c++) {
+        var C = cron[c], at = h.getTime() + C[0] * 60000;
+        if (at > t || C[1].indexOf(h.getUTCHours()) < 0) continue;
+        if (C[2] && C[2].indexOf(h.getUTCDate()) < 0) continue;
+        if (C[3] && C[3].indexOf(h.getUTCDay()) < 0) continue;
+        return at;
+      }
+    }
+    return null;
+  }
+  // plain names for the sources a job reports, so the table never shows internal file or job names
+  var SRC = { standings: 'standings', injuries: 'injury reports', avail: 'player availability', model: 'sports model', qb: 'NFL quarterbacks',
+    nfl_weather: 'game-day weather', board: 'NFL player projections', nhl_board: 'NHL player projections', nba_board: 'NBA player projections', track: 'pick track record',
+    teams: 'teams list', leaders: 'stat leaders', mlb_sp: 'MLB starting pitchers', mlb_pitch: 'MLB pitching', nhl_xg: 'NHL expected goals', box: 'box scores',
+    nhl_goalies: 'NHL goalies', nhl_pptoi: 'NHL power-play time', nfl_snaps: 'NFL snap counts', ctx_fit: 'model settings', rosters: 'college basketball rosters',
+    cfb_rosters: 'college football rosters', odds: 'market lines', sgo: 'market lines (backfill)', totals: 'game totals model', backtest: 'model backtest' };
+  var plain = function (k) { return SRC[k] || String(k).replace(/^[a-z]+:\s*/i, '').replace(/[_-]+/g, ' '); };
+  // keeps notes in plain words: no file paths, URLs or code names reach the page
+  var scrub = function (s) {
+    return String(s).replace(/https?:\/\/\S+/g, 'the source site').replace(/(?:[\w.-]+\/)+[\w.-]+\.(?:json|py|js|csv|txt|ya?ml)\b/gi, 'a data file')
+      .replace(/\b[\w-]+\.(?:json|py|js|csv)\b/gi, 'a data file').replace(/`[^`]*`/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 220);
+  };
+  var GRACE = 90 * 60000;   // a scheduled run may start late and takes a while; give it 90 minutes before calling it missed
   Promise.all([get('/data/finance/status.json'), get('/data/sports/status.json')]).then(function (rs) {
-    var rows = [];
+    var rows = [], kinds = [], now = Date.now();
     [['finance', rs[0].j], ['sports', rs[1].j]].forEach(function (p) {
       var S = p[1] || {};
       Object.keys(S).forEach(function (job) {
-        var x = S[job]; if (!x || typeof x !== 'object' || !x.finished) return;
-        var name = p[0] + ' · ' + job, hrs = (Date.now() - new Date(x.finished).getTime()) / 3600000;
-        var failed = x.failed || Object.keys(x.sources || {}).filter(function (k) { return x.sources[k] && x.sources[k].ok === false; });
-        var late = LATE[name] && hrs > LATE[name];
-        // market and live jobs only run in their hours, so "late" overnight and on weekends is expected
-        var offHours = /market|live/.test(job) && (new Date().getDay() % 6 === 0 || new Date().getHours() < 8 || new Date().getHours() > 23);
-        var k = failed.length > 3 ? 'bad' : (failed.length || (late && !offHours)) ? 'warn' : 'ok'; tally(k);
-        rows.push(row([esc(name), pill(k, k === 'ok' ? 'OK' : k === 'warn' ? (late && !failed.length ? 'LATE' : 'PARTIAL') : 'FAILING'), esc(ago(x.finished)), failed.length ? esc(failed.slice(0, 6).join(', ') + (failed.length > 6 ? ' +' + (failed.length - 6) : '')) : '<span class="dim">none</span>']));
+        var x = S[job];
+        if (/^lab-/i.test(job) || !x || typeof x !== 'object' || !x.finished) return;
+        var J = JOBS[p[0] + ':' + job];
+        if (!J) J = { name: (HAND[p[0] + ':' + job] || 'Other ' + p[0] + ' data'), runs: 'run by hand when needed', cron: null };
+        var fin = new Date(x.finished).getTime();
+        var exp = J.cron ? lastExpected(J.cron, now - GRACE) : null;   // jobs started by hand have no timetable to miss
+        var late = !!(J.miss && exp !== null && fin < nthExpected(J.cron, now - GRACE, J.miss));
+        var failed = (x.failed || Object.keys(x.sources || {}).filter(function (k) { return x.sources[k] && x.sources[k].ok === false; })).map(plain);
+        var k = failed.length > 3 ? 'bad' : (failed.length || late) ? 'warn' : 'ok'; kinds.push(k);
+        var problems = [];
+        if (late) problems.push('Has missed at least ' + J.miss + ' scheduled runs in a row; the data shown is from ' + when(fin) + '.');
+        if (failed.length) problems.push(failed.length + ' source' + (failed.length === 1 ? '' : 's') + ' failed: ' + failed.slice(0, 6).join(', ') + (failed.length > 6 ? ' and ' + (failed.length - 6) + ' more' : '') + '.');
+        rows.push(row([esc(J.name) + '<br><span class="dim">' + esc(J.runs) + '</span>',
+          pill(k, k === 'ok' ? 'OK' : late && !failed.length ? 'LATE' : k === 'bad' ? 'FAILING' : 'PARTIAL'),
+          esc(ago(x.finished)) + (J.cron && !J.miss ? '<br><span class="dim">saved only when something changed</span>' : ''), exp === null ? (J.cron ? '—' : '<span class="dim">no schedule</span>') : esc(when(exp)),
+          problems.length ? esc(problems.join(' ')) : '<span class="dim">none</span>']));
       });
     });
     // betting-odds feed: a key out of credits freezes the stored lines, which only feed the track record's market comparison
     var od = ((rs[1].j || {}).daily || {}).sources; od = od && od.odds;
     if (od && od.ok === false && od.quota) {
-      tally('bad');
-      rows.push(row(['sports · betting odds feed', pill('bad', 'FAILING'), 'Odds API is out of credits. Lines are frozen as of ' + (od.asOf ? esc(ago(od.asOf)) : 'an unknown time') + '; nothing new is being recorded.', '<span class="dim">needs a paid plan or a new key</span>']));
+      kinds.push('bad');
+      rows.push(row(['Market lines feed<br><span class="dim">daily</span>', pill('bad', 'FAILING'), od.asOf ? esc(ago(od.asOf)) : '—', '—', 'The feed is out of credits, so no new lines are being recorded. It needs a paid plan or a new key.']));
     } else if (od && od.ok === false) {
-      tally('warn');
-      rows.push(row(['sports · betting odds feed', pill('warn', 'ERROR'), esc(String(od.error || '').slice(0, 140)), '<span class="dim">odds</span>']));
+      kinds.push('warn');
+      rows.push(row(['Market lines feed<br><span class="dim">daily</span>', pill('warn', 'ERROR'), '—', '—', 'The last download failed.']));
     }
-    $('jobs').innerHTML = rows.join('') || row(['Status files', pill('bad', 'MISSING'), '', '']);
-    lead();
+    // extra notes the finance refresh writes beside its jobs (each may be missing in older files)
+    var F = rs[0].j || {};
+    var md = F.marketData || {}, staleAt = md.staleAfter ? new Date(md.staleAfter).getTime() : NaN;
+    if (!isNaN(staleAt) && now > staleAt) {
+      kinds.push('warn');
+      rows.push(row(['Market data freshness', pill('warn', 'STALE'), F.market && F.market.finished ? esc(ago(F.market.finished)) : '—', esc(when(staleAt)),
+        'The market numbers are older than they should be by now; pages keep showing the last good values with their real time.']));
+    }
+    (Array.isArray(F.alerts) ? F.alerts : []).forEach(function (a) {
+      var txt = typeof a === 'string' ? a : a && (a.text || a.message || a.msg || a.why || a.title);
+      if (!txt) return;
+      var k = a && typeof a === 'object' && /^(bad|error|critical)$/i.test(a.level || a.severity || '') ? 'bad' : 'warn'; kinds.push(k);
+      rows.push(row(['Markets alert', pill(k, k === 'bad' ? 'FAILING' : 'NOTICE'), a && typeof a === 'object' && a.at ? esc(ago(a.at)) : '—', '—', esc(scrub(txt))]));
+    });
+    var feeds = F.feeds && typeof F.feeds === 'object' ? F.feeds : {};
+    Object.keys(feeds).forEach(function (name) {
+      var fd = feeds[name] || {};
+      if (!(+fd.emptyDays >= 2)) return;
+      kinds.push('warn');
+      rows.push(row([esc(plain(name)) + '<br><span class="dim">news or data feed</span>', pill('warn', 'EMPTY'),
+        fd.lastItems ? esc(ago(fd.lastItems)) : '—', '—',
+        esc('No new items for ' + fd.emptyDays + ' days.' + (fd.why ? ' ' + scrub(fd.why) : ''))]));
+    });
+    if (!rows.length) { rows.push(row(['Status files', pill('bad', 'MISSING'), '', '', ''])); kinds.push('bad'); }
+    $('jobs').innerHTML = rows.join('');
+    done('jobs', kinds);
   });
 
-  // 2b) publishing gate log
+  // 2b) publishing gate: it runs after every data refresh, so it should never be more than a day old
+  var HB = 26 * 3600000;
+  var area = function (f) {
+    var m = String(f || '').match(/^(finance|sports|music)\b/);
+    var lg = String(f || '').match(/\b(nfl|nba|nhl|mlb|ncaaf|ncaab|ncaah)\b/);
+    return (m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : 'Site') + (lg ? ' · ' + lg[1].toUpperCase() : '') + ' data file';
+  };
   get('/data/validation.json').then(function (r) {
-    var V = r.j;
-    if (!V) { $('gate').innerHTML = row(['Gate log', pill('warn', 'NOT YET'), 'Written after the next data refresh.']); tally('warn'); lead(); return; }
-    var rows = [row(['Last check', pill('ok', 'RAN'), esc(ago(V.at) + ' · ' + V.checks + ' checks on ' + V.checked + ' files')])];
+    var V = r.j, kinds = [];
+    if (!V) { $('gate').innerHTML = row(['Heartbeat', pill('warn', 'NOT YET'), 'Written after the next data refresh.']); done('gate', ['warn']); return; }
+    var old = !V.at || Date.now() - new Date(V.at).getTime() > HB, k0 = old ? 'warn' : 'ok'; kinds.push(k0);
+    var rows = [row(['Heartbeat (last run)', pill(k0, old ? 'LATE' : 'RAN'), esc(ago(V.at) + ' · ' + V.checks + ' checks on ' + V.checked + ' files' + (old ? ' · expected at least once a day' : ''))])];
     var recent = (V.recent || []).filter(function (x) { return Date.now() - new Date(x.at).getTime() < 7 * 86400000; });
-    if (!recent.length) rows.push(row(['Files held back, last 7 days', pill('ok', 'NONE'), 'Every file written passed.']));
-    recent.slice(0, 5).forEach(function (x) { x.held.forEach(function (h) { tally('warn'); rows.push(row([esc(h.file), pill('warn', 'HELD'), esc(ago(x.at) + ' · ' + h.why.join('; '))])); }); });
-    $('gate').innerHTML = rows.join(''); lead();
+    if (!recent.length) { rows.push(row(['Files held back, last 7 days', pill('ok', 'NONE'), 'Every file written passed.'])); kinds.push('ok'); }
+    recent.slice(0, 5).forEach(function (x) {
+      (x.held || []).forEach(function (h) {
+        kinds.push('warn');
+        var n = (h.why || []).length;
+        rows.push(row([esc(area(h.file)), pill('warn', 'HELD'), esc(ago(x.at) + ' · ' + (n ? n + ' row' + (n === 1 ? '' : 's') + ' failed a check' : 'failed a check') + ', so the last good version stayed up')]));
+      });
+    });
+    $('gate').innerHTML = rows.join(''); done('gate', kinds);
   });
 
-  // 3) sanity checks on the published data
-  Promise.all([get('/data/finance/macro.json'), get('/data/finance/earnings.json'), get('/data/finance/dashboard.json'), get('/data/finance/ownership/AAPL.json'), get('/data/finance/members.json'), get('/data/finance/headlines.json'), get('/data/finance/digest.json'), get('/data/finance/editorial.json')]).then(function (rs) {
+  // 3) sanity checks on the published data (optional, editorial-only checks are left out)
+  Promise.all([get('/data/finance/macro.json'), get('/data/finance/earnings.json'), get('/data/finance/dashboard.json'), get('/data/finance/ownership/AAPL.json'), get('/data/finance/members.json'), get('/data/finance/headlines.json'), get('/data/finance/digest.json')]).then(function (rs) {
     var M = rs[0].j || {}, E = rs[1].j || {}, D = rs[2].j || {}, O = rs[3].j || {};
-    var MEM = rs[4].j || {}, HL = rs[5].j || {}, DG = rs[6].j || {}, ED = rs[7].j || {};
+    var MEM = rs[4].j || {}, HL = rs[5].j || {}, DG = rs[6].j || {};
     var checks = [];
     var weekend = (M.calendar || []).filter(function (c) { var d = new Date(c.date + 'T12:00:00Z').getUTCDay(); return d === 0 || d === 6; });
     checks.push(['Release calendar has no weekend dates', !weekend.length, weekend.length + ' weekend entries']);
@@ -157,7 +266,7 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
     var T = O.tiles || {};
     checks.push(['13F holder change ties to new minus closed (AAPL)', T.holdersChg === undefined || T.holdersChg === T.new - T.closed, 'holders ' + T.holdersChg + ' vs ' + T.new + ' − ' + T.closed]);
     var huge = (O.buyers || []).filter(function (b) { return O.so && b.note === 'New position' && b.sh > 0.005 * O.so; });
-    checks.push(['No implausible new 13F stakes (AAPL)', !huge.length, huge.map(function (b) { return b.n; }).join(', ') || 'ok']);
+    checks.push(['No implausible new 13F stakes (AAPL)', !huge.length, huge.length ? huge.length + ' holder' + (huge.length === 1 ? '' : 's') + ' to review' : 'ok']);
     var today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
     var stale = (E.upcoming || []).filter(function (x) { return x.date < today; });
     checks.push(['Earnings calendar has no past dates under "upcoming"', !stale.length, stale.length + ' stale rows']);
@@ -168,19 +277,19 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
       var d = (MEM.russellAsOf || {})[k]; return (MEM[k] || []).length && d && (Date.now() - new Date(d + 'T12:00:00Z').getTime()) / 86400000 > 7;
     });
     var ruStale = ['r1000', 'r2000'].filter(function (k) { return (MEM.russellFresh || {})[k] === false && (MEM[k] || []).length; });
+    var RN = { r1000: 'Russell 1000', r2000: 'Russell 2000' }, rn = function (xs) { return xs.map(function (k) { return RN[k]; }).join(' and '); };
     checks.push(['Russell 1000 and 2000 member lists are filled and current', !ru.length && !ruOld.length,
-      ru.length ? ru.join(', ') + ' EMPTY: the iShares holdings download is failing, so Russell index membership shows as unavailable on quote pages'
-        : ruOld.length ? ruOld.join(', ') + ' older than 7 days (holdings dated ' + ru.concat(['r1000', 'r2000']).map(function (k) { return (MEM.russellAsOf || {})[k] || '?'; }).join(' / ') + ')'
-        : (ruStale.length ? 'ok, but the latest download failed for ' + ruStale.join(', ') + ' (showing the last good list) · ' : 'ok · ') + 'holdings dated ' + ['r1000', 'r2000'].map(function (k) { return (MEM.russellAsOf || {})[k] || '?'; }).join(' / '),
+      ru.length ? rn(ru) + ' list is empty: the index-fund holdings download is failing, so Russell membership shows as unavailable on quote pages'
+        : ruOld.length ? rn(ruOld) + ' list is more than 7 days old'
+        : (ruStale.length ? 'ok, but the latest download failed for the ' + rn(ruStale) + ' (showing the last good list)' : 'ok'),
       ru.length ? 'bad' : '']);
     var hl = (HL.items || [])[0], hAge = hl ? (Date.now() - new Date(hl.published).getTime()) / 3600000 : 999, wk = new Date().getDay() % 6 === 0;
     checks.push(['Newest headline is under 6 hours old (weekdays)', wk || hAge < 6, hl ? hAge.toFixed(1) + ' hours old' : 'no headlines']);
     checks.push(['Digest was built today (New York date)', !DG.date || DG.date === today || wk, 'digest date ' + (DG.date || 'missing')]);
     checks.push(['Digest has an auto-written story', !!((DG.auto || {}).story), (DG.auto || {}).story ? 'ok' : 'missing']);
-    var edOld = ED.date && DG.date && ED.date !== DG.date;
-    checks.push(['Hand-written editorial is for today (optional)', !edOld, edOld ? 'last written for ' + ED.date + '; the page uses the auto-written story' : 'ok']);
-    $('checks').innerHTML = checks.map(function (c) { var k = c[1] ? 'ok' : (c[3] === 'bad' ? 'bad' : 'warn'); tally(k); return row([esc(c[0]), pill(k, c[1] ? 'PASS' : (k === 'bad' ? 'FAILING' : 'CHECK')), esc(c[2])]); }).join('');
-    lead();
+    var kinds = [];
+    $('checks').innerHTML = checks.map(function (c) { var k = c[1] ? 'ok' : (c[3] === 'bad' ? 'bad' : 'warn'); kinds.push(k); return row([esc(c[0]), pill(k, c[1] ? 'PASS' : (k === 'bad' ? 'FAILING' : 'CHECK')), esc(c[2])]); }).join('');
+    done('checks', kinds);
   });
 })();
 </script>

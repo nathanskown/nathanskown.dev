@@ -4,6 +4,8 @@ import { handleQuote } from "./quote.js";
 import { handleEspn } from "./sports.js";
 import { handleLive } from "./live.js";
 import { handleMusic, MusicBoard } from "./music.js";
+import { allowRequest, tooMany } from "./guard.js";
+import { runScheduled } from "./cron.js";
 
 export { MusicBoard };
 
@@ -14,8 +16,9 @@ const CSP = [
   "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: https:",
-  "media-src 'self' blob: https:",
+  // pictures: ESPN team logos and Deezer album covers; audio: Deezer 30-second previews (blob:/data: for the mock clips)
+  "img-src 'self' data: https://*.espncdn.com https://*.dzcdn.net https://api.deezer.com",
+  "media-src 'self' blob: data: https://*.dzcdn.net",
   "connect-src 'self' https://music-api.nskown.workers.dev https://en.wikipedia.org https://api.github.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://fonts.googleapis.com https://fonts.gstatic.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -77,6 +80,8 @@ export default {
     const moved = canonicalRedirect(url);
     if (moved) return finish(moved, url);
 
+    if (url.pathname.startsWith("/api/") && !(await allowRequest(request, env, url))) return finish(tooMany(), url);
+
     let resp;
     if (url.pathname === "/api/quote") resp = await handleQuote(request, ctx);
     else if (url.pathname.startsWith("/api/espn/")) resp = await handleEspn(request, ctx);
@@ -84,5 +89,10 @@ export default {
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);
     else resp = await env.ASSETS.fetch(request); // falls through to 404.html for unknown paths
     return finish(resp, url);
+  },
+
+  // Cloudflare Cron Trigger (wrangler.jsonc "triggers"): starts the GitHub data workflows on time. See worker/cron.js.
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(runScheduled(controller.scheduledTime, env));
   },
 };

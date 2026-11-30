@@ -52,8 +52,7 @@ section{margin:0 0 76px}
 
 /* numbers */
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
-.n{position:relative;padding:14px 16px 14px 18px;background:#000;border:1px solid var(--line);overflow:hidden;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
-.nums.on .n{opacity:1;transform:none}
+.n{position:relative;padding:14px 16px 14px 18px;background:#000;border:1px solid var(--line);overflow:hidden}
 .n::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--g))}
 .n .k{font-size:var(--fs);letter-spacing:calc(.14em*var(--ls,1));text-transform:uppercase;color:var(--c,var(--g))}
 .n .v{font-family:VT323,monospace;font-size:54px;line-height:1;color:#fff;text-shadow:0 0 16px color-mix(in srgb,var(--c,var(--g)) 55%,transparent);font-variant-numeric:tabular-nums}
@@ -70,8 +69,7 @@ section{margin:0 0 76px}
 
 /* map */
 .map{position:relative}
-.hub{position:relative;margin:0 auto;max-width:460px;text-align:center;padding:16px 18px;border:1px solid var(--g);background:#000;box-shadow:0 0 34px rgba(141,255,156,.2),inset 0 0 22px rgba(141,255,156,.08);opacity:.35;transform:scale(.97);transition:.7s}
-.map.on .hub{opacity:1;transform:none}
+.hub{position:relative;margin:0 auto;max-width:460px;text-align:center;padding:16px 18px;border:1px solid var(--g);background:#000;box-shadow:0 0 34px rgba(141,255,156,.2),inset 0 0 22px rgba(141,255,156,.08)}
 .hub b{display:block;font-family:VT323,monospace;font-size:42px;line-height:1;color:#fff;letter-spacing:.06em}
 .hub span{font-size:var(--fs);color:var(--dim)}
 .wires{display:block;width:100%;height:92px}
@@ -79,10 +77,8 @@ section{margin:0 0 76px}
 .map.on .wire{opacity:.9;animation:flow 1.4s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-24}}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{display:block;position:relative;text-decoration:none;padding:16px 16px 14px;background:#000;border:1px solid var(--cl);color:var(--hi);opacity:.2;transform:translateY(18px);transition:opacity .7s,transform .7s,box-shadow .25s}
-.map.on .card{opacity:1;transform:none}
-.map.on .card:nth-child(1){transition-delay:.35s}.map.on .card:nth-child(2){transition-delay:.7s}.map.on .card:nth-child(3){transition-delay:1.05s}
-.card:hover{box-shadow:0 0 28px var(--cg);transition-delay:0s}
+.card{display:block;position:relative;text-decoration:none;padding:16px 16px 14px;background:#000;border:1px solid var(--cl);color:var(--hi);transition:box-shadow .25s}
+.card:hover{box-shadow:0 0 28px var(--cg)}
 .card .t{font-family:VT323,monospace;font-size:34px;line-height:1;color:var(--c);text-shadow:0 0 14px var(--cg)}
 .card .w{margin:8px 0 12px;font-size:var(--fs-md);color:var(--wh)}
 .card .l{font-size:var(--fs);color:var(--c);border-top:1px solid var(--cl);padding-top:8px;font-variant-numeric:tabular-nums}
@@ -101,8 +97,7 @@ section{margin:0 0 76px}
 .tl{position:relative;margin:0;padding:0 0 0 34px;list-style:none}
 .tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .tl::after{content:"";position:absolute;left:9px;top:6px;width:2px;height:calc((100% - 12px) * var(--p,0));background:linear-gradient(var(--g),#3df2ff);box-shadow:0 0 12px var(--g)}
-.tl li{position:relative;padding:0 0 34px;opacity:.28;transition:opacity .5s}
-.tl li.on{opacity:1}
+.tl li{position:relative;padding:0 0 34px}
 .tl li::before{content:"";position:absolute;left:-33px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line);transition:.4s}
 .tl li.on::before{border-color:var(--g);background:var(--g);box-shadow:0 0 14px var(--g)}
 .tl .d{font-size:var(--fs);letter-spacing:calc(.14em*var(--ls,1));text-transform:uppercase;color:var(--g)}
@@ -132,7 +127,7 @@ section{margin:0 0 76px}
 .me a.mail:hover{background:#fff}
 footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-size:var(--fs)}
 
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.n,.card,.hub,.tl li{transition:none;opacity:1;transform:none}.wire{animation:none!important}.cur,.cue i{animation:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.tl li::before{transition:none}.wire{animation:none!important}.cur,.cue i{animation:none}}
 </style>
 </head>
 <body>
@@ -143,7 +138,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-
 <section class="hero" aria-labelledby="h-top" style="margin-bottom:56px">
 <div class="hero-grid" aria-hidden="true"></div>
 <div class="kick">ABOUT · NSKN TERMINAL</div>
-<h1 class="tw" id="h-top" aria-label="I built this to see what AI can really do, and to make the data I care about easier to trust."><span id="tw" aria-hidden="true">I built this to see what AI can really do, and to make the data I care about easier to trust.</span><span class="cur" aria-hidden="true"></span></h1>
+<h1 class="tw" id="h-top">I built this to see what AI can really do, and to make the data I care about easier to trust.<span class="cur" aria-hidden="true"></span></h1>
 <div class="by"><b>Nathan Skown</b> · Chicago</div>
 <a class="cue" href="#numbers"><i aria-hidden="true"></i>By the numbers</a>
 </section>
@@ -151,16 +146,15 @@ footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-
 <section id="numbers" aria-labelledby="h-nums">
 <h2 id="h-nums"><span class="sn">1</span>By the numbers</h2>
 <div class="nums" id="nums">
-<div class="n mkt"><div class="k">Tickers searchable</div><div class="v" data-k="tick">10,443</div><div class="d">Any US stock, ETF or index, with a quote page</div></div>
-<div class="n mkt"><div class="k">13F ownership pages</div><div class="v" data-k="own">6,443</div><div class="d">Who owns each stock, from SEC filings</div></div>
-<div class="n spt"><div class="k">Games of sports history</div><div class="v" data-k="games">142,261</div><div class="d">Seven leagues, replayed to build and test the model</div></div>
-<div class="n spt"><div class="k">Teams rated</div><div class="v" data-k="teams">743</div><div class="d">Every team the model covers</div></div>
-<div class="n mus"><div class="k">Songs</div><div class="v" data-k="songs">1,802</div><div class="d">Across 600 artists, for the music games</div></div>
-<div class="n spt"><div class="k">Picks graded</div><div class="v" data-k="picks">168</div><div class="d">Just started. Too few to judge the model yet</div></div>
-<div class="n"><div class="k">Days since the first commit</div><div class="v" data-k="days">8</div><div class="d">October 13, 2026 to today</div></div>
-<div class="n"><div class="k">Code commits</div><div class="v" data-k="commits">112</div><div class="d">Plus about 380 automatic data refreshes (as of Oct 21)</div></div>
+<div class="n mkt"><div class="k">Tickers searchable</div><div class="v" data-k="tick">—</div><div class="d">Any US stock, ETF or index, with a quote page</div></div>
+<div class="n mkt"><div class="k">13F ownership pages</div><div class="v" data-k="own">—</div><div class="d">Who owns each stock, from SEC filings</div></div>
+<div class="n spt"><div class="k">Games of sports history</div><div class="v" data-k="games">—</div><div class="d" id="gamesNote">Past seasons, replayed to build and test the model</div></div>
+<div class="n spt"><div class="k">Teams rated</div><div class="v" data-k="teams">—</div><div class="d">Every team the model covers</div></div>
+<div class="n mus"><div class="k">Songs</div><div class="v" data-k="songs">—</div><div class="d" id="songsNote">For the music games</div></div>
+<div class="n spt"><div class="k">Picks graded</div><div class="v" data-k="picks">—</div><div class="d" id="picksNote">Saved before each game, graded after the final</div></div>
+<div class="n"><div class="k">Days since the first commit</div><div class="v" data-k="days">—</div><div class="d">October 13, 2026 to today</div></div>
 </div>
-<p class="note">The first six numbers are read from the site’s own data files each time this page loads, so they move as the site does. The commit counts are a snapshot.</p>
+<p class="note" id="numsNote">These numbers are read from the site’s own data files each time this page loads, so they move as the site does.</p>
 </section>
 
 <section id="why" aria-labelledby="h-why">
@@ -185,9 +179,9 @@ footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-
 <path class="wire" d="M450,0 C450,46 750,46 750,92" stroke="#d58bff"></path>
 </svg>
 <div class="cards">
-<a class="card c-mkt" href="/finance/"><span class="go" aria-hidden="true">→</span><div class="t">MARKETS</div><div class="w">Who owns a stock, what’s moving, and what’s reporting.</div><div class="l"><span data-k="own">6,443</span> ownership pages</div></a>
-<a class="card c-spt" href="/sports/"><span class="go" aria-hidden="true">→</span><div class="t">SPORTS</div><div class="w">A model that grades itself in public.</div><div class="l"><span data-k="picks">168</span> picks graded so far</div></a>
-<a class="card c-mus" href="/music/"><span class="go" aria-hidden="true">→</span><div class="t">MUSIC</div><div class="w">Two guessing games and a daily leaderboard.</div><div class="l"><span data-k="songs">1,802</span> songs to guess from</div></a>
+<a class="card c-mkt" href="/finance/"><span class="go" aria-hidden="true">→</span><div class="t">MARKETS</div><div class="w">Who owns a stock, what’s moving, and what’s reporting.</div><div class="l"><span data-k="own">—</span> ownership pages</div></a>
+<a class="card c-spt" href="/sports/"><span class="go" aria-hidden="true">→</span><div class="t">SPORTS</div><div class="w">A model that grades itself in public.</div><div class="l"><span data-k="picks">—</span> picks graded so far</div></a>
+<a class="card c-mus" href="/music/"><span class="go" aria-hidden="true">→</span><div class="t">MUSIC</div><div class="w">Two guessing games and a daily leaderboard.</div><div class="l"><span data-k="songs">—</span> songs to guess from</div></a>
 </div>
 </div>
 </section>
@@ -205,11 +199,11 @@ footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-
 <section id="story" aria-labelledby="h-story">
 <h2 id="h-story"><span class="sn">5</span>How it came together</h2>
 <ol class="tl" id="tl">
-<li><div class="d">Oct 13</div><h3>Markets launches</h3><p>Seven finance pages: dashboard, headlines, quotes, ownership, earnings, macro and IPOs.</p></li>
-<li><div class="d">Oct 14</div><h3>Sports, Music and the data pipeline</h3><p>Scores, team pages and a first house model; two music guessing games; hourly data jobs that run on their own.</p><img src="/assets/editions/v1-home.jpg" alt="The site’s home page on launch day" width="1200" height="750" loading="lazy"></li>
-<li><div class="d">Oct 15</div><h3>The terminal</h3><p>Each section gets its own color. Sports follows whichever teams you pick, and Markets takes a watchlist. A Right Now panel with delayed market numbers and the next games.</p><img src="/assets/editions/v2-home.jpg" alt="The site’s home page after the terminal redesign" width="1200" height="750" loading="lazy"></li>
+<li><div class="d">Oct 13</div><h3>Markets launches</h3><p>The first finance pages: a dashboard, headlines, quotes, ownership, earnings and macro.</p></li>
+<li><div class="d">Oct 14</div><h3>Sports, Music and the data pipeline</h3><p>Scores, team pages and a first house model; two music guessing games; hourly data jobs that run on their own.</p><img src="/assets/editions/v1-home.webp" alt="The site’s home page on launch day" width="1200" height="750" loading="lazy"></li>
+<li><div class="d">Oct 15</div><h3>The terminal</h3><p>Each section gets its own color. Sports follows whichever teams you pick, and Markets takes a watchlist. A Right Now panel with delayed market numbers and the next games.</p><img src="/assets/editions/v2-home.webp" alt="The site’s home page after the terminal redesign" width="1200" height="750" loading="lazy"></li>
 <li><div class="d">Oct 20</div><h3>Checks, and a closer look at the data</h3><p>A stock screener over SEC filings, a gate that holds back bad data, and the Under the Hood page.</p></li>
-<li><div class="d">Oct 21</div><h3>Data you can check</h3><p>An ownership view for any stock, an index event calendar, monthly notes written from the site’s own data, and a history of how the sports model improved.</p><img src="/assets/editions/v3-home.jpg" alt="The site’s home page today" width="1200" height="750" loading="lazy"><div class="more"><a href="/editions/">Every version, side by side →</a></div></li>
+<li><div class="d">Oct 21</div><h3>Data you can check</h3><p>An ownership view for any stock, an index event calendar, monthly notes written from the site’s own data, and a history of how the sports model improved.</p><img src="/assets/editions/v3-home.webp" alt="The site’s home page on October 21 (Edition 3)" width="1200" height="750" loading="lazy"><div class="more"><a href="/editions/">Every version since, side by side →</a></div></li>
 </ol>
 </section>
 
@@ -261,19 +255,6 @@ footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
 
-  /* typewriter */
-  var el = $('tw'), TXT = el.textContent;
-  if (!reduce) {
-    // the whole sentence stays in the layout (the untyped part is just invisible) so the page never jumps as it types
-    var a = document.createElement('span'), b = document.createElement('span');
-    b.style.visibility = 'hidden'; el.textContent = ''; el.appendChild(a); el.appendChild(b);
-    b.textContent = TXT; var i = 0;
-    (function step() {
-      i++; a.textContent = TXT.slice(0, i); b.textContent = TXT.slice(i);
-      if (i < TXT.length) setTimeout(step, /[,.]$/.test(TXT.slice(0, i)) ? 380 : 34 + Math.random() * 30);
-    })();
-  }
-
   /* live numbers */
   var vals = {};
   var days = (function () {
@@ -284,21 +265,29 @@ footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-
   })();
   if (days !== null) vals.days = days;
   var spans = document.querySelectorAll('[data-k]');
-  function paint(animate) {
+  function paint() {
     spans.forEach(function (s) {
-      var k = s.getAttribute('data-k'), v = vals[k];
-      if (v === undefined || v === null) return;
-      if (!animate || reduce) { s.textContent = fmt(v); return; }
-      var t0 = null;
-      (function tick(t) { if (t0 === null) t0 = t; var p = Math.min(1, (t - t0) / 1200); s.textContent = fmt(v * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); })(performance.now());
+      var v = vals[s.getAttribute('data-k')];
+      if (typeof v === 'number' && isFinite(v)) s.textContent = fmt(v);
     });
   }
-  var seen = false;
-  function onSeen() { if (seen) return; seen = true; paint(true); }
+  // a caption that fits how many picks have been graded so far
+  function picksCaption(n) {
+    if (n < 300) return 'Saved before each game, graded after the final. Still too few to judge the model';
+    if (n < 1500) return 'Saved before each game, graded after the final. Enough to see a trend, not to be sure';
+    return 'Saved before each game, graded after the final. See the scorecard on Under the Hood';
+  }
+  paint();
   fetch('/data/site.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
     var m = d.markets || {}, s = d.sports || {}, mu = d.music || {};
     vals.tick = m.tickersSearchable; vals.own = m.ownershipFiles; vals.games = s.historyGames; vals.teams = s.teamsRated; vals.songs = mu.songs; vals.picks = s.picksGraded;
-    if (seen) paint(false);
+    paint();
+    var lg = Object.keys(s.historyByLeague || {}).length;
+    if (lg) $('gamesNote').textContent = 'From ' + lg + ' leagues, replayed to build and test the model';
+    if (typeof mu.artists === 'number') $('songsNote').textContent = 'Across ' + fmt(mu.artists) + ' artists, for the music games';
+    if (typeof s.picksGraded === 'number') $('picksNote').textContent = picksCaption(s.picksGraded);
+    if (d.updated) $('numsNote').textContent = 'These numbers are read from the site’s own data files each time this page loads, so they move as the site does. Counts last changed ' +
+      new Date(d.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '.';
   }).catch(function () {});
 
   /* reveal on scroll */
@@ -308,9 +297,8 @@ footer{max-width:1080px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { cb(); io.disconnect(); } }); }, { threshold: th || 0.2 });
     io.observe(node);
   }
-  watch($('nums'), function () { $('nums').classList.add('on'); onSeen(); }, 0.15);
   watch($('mapbox'), function () { $('mapbox').classList.add('on'); }, 0.25);
-  if (reduce) { $('nums').classList.add('on'); $('mapbox').classList.add('on'); onSeen(); }
+  if (reduce) $('mapbox').classList.add('on');
 
   /* timeline: the line fills as you scroll, stops light up */
   var tl = $('tl'), stops = tl ? tl.querySelectorAll('li') : [];

@@ -24,6 +24,10 @@ jobs:
           echo "{\"at\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > data/lastupdated.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          # only this job's own files: the stamp, and the pages whose asset ?v= hashes stamp_assets.py rewrote
+          git add data/lastupdated.json
+          git add -u -- '*.html'
           git commit -m "Stamp last updated and asset hashes" || exit 0
-          git pull --rebase origin main && git push
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep $((i * 10)); done
+          echo "::error::could not push the stamp after 3 tries"
+          exit 1

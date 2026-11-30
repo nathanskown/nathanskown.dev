@@ -122,17 +122,56 @@ def standings(lg, season=None):
     if season:
         params["season"] = str(season)
     d = get(ESPN_V2 + path(lg) + "/standings", params)
+    year = (d.get("season") or {}).get("year") if isinstance(d.get("season"), dict) else d.get("season")
+    leaves = list(_leaves(d))
+    member = {e["team"]["id"]: i for i, (node, _) in enumerate(leaves) for e in node["standings"]["entries"]
+              if not re.search(r"independ|other", node.get("name") or "", re.I)}
+    splits = _splits_from_games(lg, member, year) if lg.startswith("ncaa") else {}
     groups = []
-    for node, parent in _leaves(d):
+    for node, parent in leaves:
         rows = [_row(e, lg.startswith("ncaa")) for e in node["standings"]["entries"]]
+        for r in rows:
+            for k, v in (splits.get(r["id"]) or {}).items():
+                r.setdefault(k, v)      # ESPN's own split wins when it sends one
         rows.sort(key=lambda r: _sort_key(lg, r))
         groups.append({"name": node.get("name"), "abbr": node.get("abbreviation"),
                        "parent": parent.get("name") if parent and parent is not d else None,
                        "teams": rows})
     if not groups:
         raise RuntimeError("no standings groups returned")
-    return {"lg": lg, "season": (d.get("season") or {}).get("year") if isinstance(d.get("season"), dict) else d.get("season"),
-            "groups": groups}
+    return {"lg": lg, "season": year, "groups": groups}
+
+
+def _splits_from_games(lg, member, year):
+    """Home, road and conference records from the house model's game cache, for college leagues where ESPN's
+    standings leave them out (college hockey sends only the overall record). A conference game is one between two
+    teams in the same standings group; neutral-site games count in neither home nor road. Ties stay ties (college
+    hockey settles conference points by shootout, which the scores don't show)."""
+    c = read(f"model/_games_{lg}.json") or {}
+    if not c.get("events") or (year and str(c.get("season")) != str(year)):
+        return {}
+    rec = {}
+    def add(tid, key, res):
+        r = rec.setdefault(tid, {}).setdefault(key, [0, 0, 0])
+        r["WLT".index(res)] += 1
+    for g in c["events"].values():
+        if not g.get("done") or g.get("t") not in (2, None) or g.get("hs") is None or g.get("as") is None:
+            continue
+        h, a = g["h"], g["a"]
+        rh = "T" if g["hs"] == g["as"] else ("W" if g["hs"] > g["as"] else "L")
+        ra = {"W": "L", "L": "W", "T": "T"}[rh]
+        if not g.get("n"):
+            add(h, "home", rh)
+            add(a, "road", ra)
+        if h in member and a in member and member[h] == member[a]:
+            add(h, "conf", rh)
+            add(a, "conf", ra)
+    fmt = lambda x: f"{x[0]}-{x[1]}" + (f"-{x[2]}" if lg == "ncaah" else "")
+    out = {}
+    for tid in set(member) | set(rec):
+        r = rec.get(tid, {})
+        out[tid] = {k: fmt(r.get(k, [0, 0, 0])) for k in ("home", "road", "conf") if k != "conf" or tid in member}
+    return out
 
 
 FULL_SEASON_GP = {"ncaab": 27, "ncaah": 30, "ncaaf": 11}
@@ -226,8 +265,40 @@ def teams_index():
 
 
 # ---------------------------------------------------------------- injuries
+def _et_day(iso):
+    """US Eastern calendar date of an ESPN UTC timestamp ('2026-11-30T01:20Z' -> '2026-11-29')."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    try:
+        t = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            from datetime import timezone
+            t = t.replace(tzinfo=timezone.utc)
+        return t.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _last_finals(lg):
+    """team id -> Eastern date of its latest finished game, from the house model's game cache (empty if missing)."""
+    last = {}
+    for g in ((read(f"model/_games_{lg}.json") or {}).get("events") or {}).values():
+        if g.get("done") and g.get("d"):
+            k = _et_day(g["d"])
+            for t in (g.get("h"), g.get("a")):
+                if k and k > last.get(t, ""):
+                    last[t] = k
+    return last
+
+
+# NFL out/doubtful/questionable designations are given for one game; once that game is final ESPN can keep showing
+# them until the next week's report, so rows given on or before the team's latest final get "past" (that game's date)
+GAME_DESIGNATIONS = {"Out", "Doubtful", "Questionable"}
+
+
 def injuries(lg):
     d = get(ESPN + path(lg) + "/injuries", timeout=60)
+    last = _last_finals(lg) if lg == "nfl" else {}
     teams = {}
     for t in d.get("injuries", []):
         rows = []
@@ -242,6 +313,9 @@ def injuries(lg):
                 "part": det.get("type"), "side": det.get("side") if det.get("side") not in (None, "Not Specified") else None,
                 "ret": det.get("returnDate"), "date": (i.get("date") or "")[:10] or None,
             }.items() if v})
+            tid, given = str((t.get("id"))), _et_day(i.get("date")) if i.get("date") else None
+            if last.get(tid) and given and given <= last[tid] and rows[-1].get("status") in GAME_DESIGNATIONS:
+                rows[-1]["past"] = last[tid]
         rank = {"Out": 0, "Injured Reserve": 0, "Doubtful": 1, "Questionable": 2, "Day-To-Day": 3}
         rows.sort(key=lambda r: (rank.get(r.get("status"), 4), r.get("name") or ""))
         teams[str(t.get("id"))] = rows

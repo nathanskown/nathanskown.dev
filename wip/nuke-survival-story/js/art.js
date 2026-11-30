@@ -28,7 +28,7 @@ var ART = {
   [PHARM]─[STRIP]─[CONEY]
       [HARDWARE] [GROCERY]
             │
-  [JEFF] [ADAM]  TAFT RD
+  [SHOP] [FORT]  TAFT RD
     │   ╱   │
   [COURT]───┤
     │       │
@@ -42,7 +42,7 @@ var ART = {
   mapLabels: {
     m5: "ON-RAMP", interchange: "OVERPASS", mall: "MALL", office: "OFFICE",
     pharmacy: "PHARM", strip: "STRIP", diner: "CONEY", hardware: "HARDWARE", grocery: "GROCERY",
-    garage: "JEFF", dunmore: "ADAM", street: "COURT", kitchen: "HOME", basement: "BSMT",
+    garage: "SHOP", dunmore: "FORT", street: "COURT", kitchen: "HOME", basement: "BSMT",
     church: "CHURCH", hub: "10 MILE", civic: "CIVIC", school: "SCHOOL",
     retirement: "WILLOW", bandroom: "BAND RM"
   }

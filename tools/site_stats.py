@@ -5,6 +5,7 @@ comes from here or from another data file at view time; none is typed by hand.
 """
 import json
 import re
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -43,17 +44,20 @@ def main():
         teams += len((load(sp / f"model/{lg}.json", {}) or {}).get("teams") or {})
     track = (load(sp / "track/summary.json", {}) or {}).get("all") or {}
 
-    def js_count(p, pat):
-        try:
-            return len(re.findall(pat, Path(p).read_text()))
-        except OSError:
-            return 0
     def artist_count():
         try:
             m = re.search(r'"meta":\{[^}]*"count":(\d+)', (ROOT / "music/data/artists.js").read_text()[:2000])
             return int(m.group(1)) if m else None
         except OSError:
             return None
+    def music_counts():
+        # the games' own code decides what is playable (see tools/music_counts.mjs); blank if Node is missing
+        try:
+            r = subprocess.run(["node", str(ROOT / "tools/music_counts.mjs")], capture_output=True, text=True, timeout=60)
+            return json.loads(r.stdout) if r.returncode == 0 else {}
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return {}
+    mc = music_counts()
     out = {
         "markets": {
             "tickersSearchable": len(tick.get("t") or []),
@@ -70,8 +74,8 @@ def main():
             "picksGraded": track.get("n"),
         },
         "music": {
-            "songs": js_count(ROOT / "music/data/tracks-generated.js", r'"title":') + js_count(ROOT / "music/data/tracks.js", r'title:') + js_count(ROOT / "music/data/tracks-2010s.js", r'title:'),
-            "artists": artist_count(),
+            "songs": mc.get("songs"),
+            "artists": mc.get("artists", artist_count()),
         },
     }
     prev = load(D / "site.json", {}) or {}

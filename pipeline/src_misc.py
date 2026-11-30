@@ -187,3 +187,34 @@ def is_junk(title, source=""):
     if source == "Yahoo Finance":
         return not YAHOO_EARN_RE.search(t) or bool(YAHOO_ADVICE_RE.search(t))
     return False
+
+
+# --- headline cleanup (same rules in src/finance/News.dc.html) ---
+# wire-service prefixes that are not part of the story: "R E P E A T --", "REPEAT:", "UPDATE 2-", "CORRECTED --"
+WIRE_PREFIX_RE = _re.compile(r"^\s*(?:(?:R\s+E\s+P\s+E\s+A\s+T|REPEAT|UPDATE(?:\s*\d+)?|CORRECT(?:ED|ION|ING)(?:\s+AND\s+REPLACING)?|REPLACING|RPT)\s*(?:--|-|—|–|:)+\s*)+", _re.I)
+# sites whose pieces are mostly paid-newsletter or "what $10,000 would be worth" promotion: shown, never NOTABLE
+PROMO_DOMAINS = ("fool.com", "247wallst.com", "investorplace.com", "zacks.com", "insidermonkey.com", "simplywall.st", "gurufocus.com",
+                 "marketbeat.com", "tipranks.com", "videonest.co", "stocktwits.com", "benzinga.com/premium")
+PROMO_RE = _re.compile(r"\$[\d,.]+[kmb]? investment|could be worth|would be worth|millionaire|we used the weakness|i.m buying|"
+                       r"should you (buy|sell)|buy (now|the dip|before)|stocks? to (buy|own|watch)|reasons? to (buy|sell|own)|"
+                       r"(top|best) \d* ?(stocks?|etfs?|picks?)|investing club|/investingclub/", _re.I)
+
+
+def clean_title(t):
+    t = WIRE_PREFIX_RE.sub("", t or "").strip()
+    return t[:1].upper() + t[1:] if t else t
+
+
+def publisher(link, source=""):
+    """The site that wrote the story. Yahoo Finance's feeds carry other publishers' stories: show their domain."""
+    m = _re.match(r"https?://([^/?#]+)", link or "")
+    host = (m.group(1).lower() if m else "")
+    host = _re.sub(r"^(www|feeds|rss|m|amp)\.", "", host)
+    if not host or host.endswith("finance.yahoo.com") or host == "yahoo.com":
+        return source or host
+    return host if source == "Yahoo Finance" else source
+
+
+def is_promo(title, link=""):
+    host_path = (link or "").lower()
+    return any(d in host_path for d in PROMO_DOMAINS) or bool(PROMO_RE.search(title or "")) or bool(PROMO_RE.search(host_path))

@@ -22,11 +22,12 @@
     if (!on && scenes.redraw) scenes.redraw();
   });
   var detonationUntil = 0, staticOn = false;
-  var flashesOn = !reduceMotion;
+  // Bright flashes are off unless the player turns them on (button in the key bar, or type "flashes on").
+  var flashesOn = false;
   try {
     var savedFlashes = localStorage.getItem('please-hold-v1:flashes');
     if (savedFlashes === 'off') flashesOn = false;
-    if (savedFlashes === 'on') flashesOn = true;
+    if (savedFlashes === 'on' && !reduceMotion) flashesOn = true;
   } catch (e) { /* private mode */ }
 
   var SHELL_PROMPT = 'guest@nskn:~$';
@@ -385,7 +386,8 @@
     if (persist) { try { localStorage.setItem('please-hold-v1:flashes', flashesOn ? 'on' : 'off'); } catch (e) { /* ignore */ } }
     var b = $('flashToggle');
     if (b) {
-      b.textContent = flashesOn ? 'FLASH ON' : 'FLASH OFF';
+      b.textContent = flashesOn ? 'BRIGHT FLASHES: ON' : 'BRIGHT FLASHES: OFF';
+      b.title = flashesOn ? 'Turn the bright flashes off' : 'Turn the bright flashes on';
       b.setAttribute('aria-pressed', flashesOn ? 'true' : 'false');
     }
     if (scenes.setNoFlash) scenes.setNoFlash(!flashesOn || reduceMotion);

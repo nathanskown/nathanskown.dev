@@ -15,6 +15,16 @@
 //
 // The leaderboard and sessions are stored in a Durable Object (SQLite-backed, created by the migration in
 // wrangler.jsonc on deploy), so no KV namespace is needed.
+//
+// Fair play: only the first daily a connection reveals an answer in counts. Every finished song or artist shows its
+// answer, so a second run from the same connection the same day could replay them; such a run plays normally but
+// can't be posted ("practice_run"). The trade-off: people sharing one connection (a household, an office) get one
+// counted run per game per day between them.
+//
+// Visitor addresses are only used for daily caps and the rule above, and are stored as a salted one-way hash.
+// OWNER SET-UP: add a Worker secret LB_IP_SALT (any 32+ random characters; Cloudflare dashboard > nathanskown-dev >
+// Settings > Variables and Secrets, or npx wrangler secret put LB_IP_SALT). Without it the hash is unsalted, as before.
+// Changing it later just resets today's per-connection counters.
 import { DurableObject } from "cloudflare:workers";
 import { isTitleMatch, isArtistMatch } from "./match.js";
 import { resolvePreview } from "./deezer.js";
@@ -41,6 +51,7 @@ const TRACK_POINTS = [5, 3, 2, 1];            // clip stages 1s / 2s / 4s / 8s
 const ARTIST_MAX = 5;                         // artist clue 1 is worth 5, then one less per clue, never below 1
 const BOARD_SIZE = 100, SHOW_TOP = 25, KEEP_DAYS = 14;
 const MAX_STARTS_PER_DAY = 12, MAX_POSTS_PER_DAY = 10, MAX_BAD_CLIPS = 2;
+const MAX_BODY = 2000, MAX_ADMIN_BODY = 1500000;   // bytes
 const BLOCKED = ["fuck", "shit", "cunt", "nigg", "fagg", "retard", "nazi", "hitler", "whore", "slut", "bitch"];
 
 function cleanName(raw) {
@@ -56,7 +67,15 @@ async function sha(text, bytes = 10) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(d)).slice(0, bytes).map(b => b.toString(16).padStart(2, "0")).join("");
 }
-const hashIp = ip => sha("nskn-lb|" + ip);
+let warnedNoSalt = false;
+// salted when the LB_IP_SALT secret is set, so a stored hash can't be matched back to an address by trying them all
+export function ipHashInput(ip, salt) {
+  return salt ? "nskn-lb|" + salt + "|" + ip : "nskn-lb|" + ip;
+}
+const hashIp = (ip, salt) => {
+  if (!salt && !warnedNoSalt) { warnedNoSalt = true; console.warn("music: LB_IP_SALT is not set; address hashes are unsalted"); }
+  return sha(ipHashInput(ip, salt));
+};
 const randomHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b => b.toString(16).padStart(2, "0")).join("");
 
 function safeEqual(a, b) {
@@ -113,6 +132,7 @@ export class MusicBoard extends DurableObject {
     const schedOldest = old.toISOString().slice(0, 10);
     const stale = [];
     for (const k of (await this.ctx.storage.list({ prefix: "rl:" })).keys()) if (!k.includes(":" + today + ":")) stale.push(k);
+    for (const k of (await this.ctx.storage.list({ prefix: "rv:" })).keys()) if (!k.includes(":" + today + ":")) stale.push(k);
     for (const k of (await this.ctx.storage.list({ prefix: "d:" })).keys()) if (k.slice(-10) < oldest) stale.push(k);
     for (const k of (await this.ctx.storage.list({ prefix: "sched:" })).keys()) if (k.slice(6) < schedOldest) stale.push(k);
     const sess = await this.ctx.storage.list({ prefix: "sess:" });
@@ -194,6 +214,14 @@ export class MusicBoard extends DurableObject {
     return { final: true, score: s.score, max: s.max, rounds: s.results.length };
   }
 
+  // The first session from a connection to reveal an answer today is the one that can be posted (see the top of file).
+  async markReveal(s) {
+    if (!s.ip || s.results.length !== 1) return;
+    const key = "rv:" + s.ip + ":" + s.date + ":" + s.game;
+    const first = await this.ctx.storage.get(key);
+    if (!first) await this.ctx.storage.put(key, s.sid);
+  }
+
   finishItem(s, item, got) {
     const pts = got ? worth(s.game, s.stage) : 0;
     s.score += pts; s.done = true;
@@ -212,7 +240,7 @@ export class MusicBoard extends DurableObject {
       const day = await this.ctx.storage.get("sched:" + date);
       if (!day || !Array.isArray(day[game]) || day[game].length < TOTAL) return fail(503, "daily_unavailable");
       if (!(await this.spend("s", ipHash, date, MAX_STARTS_PER_DAY))) return fail(429, "too_many");
-      const s = { sid: randomHex(12), game, date, p: 0, n: 0, stage: 0, done: true, score: 0, results: [], bad: 0, posted: false, final: false, cur: null, t: Date.now() };
+      const s = { sid: randomHex(12), game, date, p: 0, n: 0, stage: 0, done: true, score: 0, results: [], bad: 0, posted: false, final: false, cur: null, t: Date.now(), ip: ipHash };
       if (!(await this.advance(s, day))) return fail(503, "daily_unavailable");
       await this.ctx.storage.put("sess:" + s.sid, s);
       if (Math.random() < 0.05) await this.prune(date);
@@ -230,7 +258,7 @@ export class MusicBoard extends DurableObject {
     if (!day) return fail(503, "daily_unavailable");
     const game = s.game;
     const item = s.cur ? day[game][s.cur.i] : null;
-    const save = () => this.ctx.storage.put("sess:" + sid, s);
+    const save = async () => { await this.markReveal(s); await this.ctx.storage.put("sess:" + sid, s); };
 
     if (a === "guess" || a === "more" || a === "skip") {
       if (s.final || s.done || !item) return fail(400, "not_playing");
@@ -294,6 +322,10 @@ export class MusicBoard extends DurableObject {
     if (!s.final || !s.results.length) return fail(400, "not_finished");
     if (s.date !== date) return fail(400, "wrong_day", { today: date });
     if (s.posted) return fail(409, "already_posted");
+    if (s.ip) {
+      const first = await this.ctx.storage.get("rv:" + s.ip + ":" + s.date + ":" + s.game);
+      if (first && first !== s.sid) return fail(409, "practice_run");
+    }
     const name = cleanName(b.name);
     if (!name) return fail(400, "bad_name");
     if (name === "blocked") return fail(400, "name_not_allowed");
@@ -338,11 +370,28 @@ export class MusicBoard extends DurableObject {
 }
 
 /* ---------- request handling ---------- */
-async function readJson(request, limit) {
-  const txt = await request.text();
-  if (txt.length > limit) throw new Error("too big");
-  return JSON.parse(txt);
+// Reads a JSON body of at most `limit` bytes: refuses a bigger Content-Length up front and stops reading a body
+// without one as soon as it passes the limit, so a huge upload is never pulled into memory.
+export async function readJson(request, limit) {
+  const len = request.headers.get("content-length");
+  if (len !== null && !(Number(len) <= limit)) throw Object.assign(new Error("too big"), { tooBig: true });
+  if (!request.body) return JSON.parse("");
+  const reader = request.body.getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) { try { await reader.cancel(); } catch (e) {} throw Object.assign(new Error("too big"), { tooBig: true }); }
+    parts.push(value);
+  }
+  const buf = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) { buf.set(p, at); at += p.byteLength; }
+  return JSON.parse(new TextDecoder().decode(buf));
 }
+const badBody = e => (e && e.tooBig ? json({ error: "too_big" }, 413) : json({ error: "bad_json" }, 400));
 
 export async function handleMusic(request, env) {
   const url = new URL(request.url);
@@ -364,7 +413,7 @@ export async function handleMusic(request, env) {
     if (url.pathname === "/api/music/admin/days" && request.method === "GET") return json({ days: await stub.scheduleDays() });
     if (url.pathname === "/api/music/admin/schedule" && request.method === "PUT") {
       let b;
-      try { b = await readJson(request, 1500000); } catch (e) { return json({ error: "bad_json" }, 400); }
+      try { b = await readJson(request, MAX_ADMIN_BODY); } catch (e) { return badBody(e); }
       return json(await stub.putSchedule(b.days, b.replaceFuture === true));
     }
     return json({ error: "not_found" }, 404);
@@ -374,9 +423,9 @@ export async function handleMusic(request, env) {
     const origin = request.headers.get("Origin");
     if (!origin || !ALLOWED_ORIGIN.test(origin)) return json({ error: "origin_not_allowed" }, 403);
     let b;
-    try { b = await readJson(request, 2000); } catch (e) { return json({ error: "bad_json" }, 400); }
+    try { b = await readJson(request, MAX_BODY); } catch (e) { return badBody(e); }
     if (!b || typeof b !== "object") return json({ error: "bad_json" }, 400);
-    const ipHash = await hashIp(request.headers.get("CF-Connecting-IP") || "unknown");
+    const ipHash = await hashIp(request.headers.get("CF-Connecting-IP") || "unknown", env.LB_IP_SALT);
     const r = url.pathname === "/api/music/daily" ? await stub.daily(b, ipHash) : await stub.score(b, ipHash);
     return json(r.body, r.status);
   }

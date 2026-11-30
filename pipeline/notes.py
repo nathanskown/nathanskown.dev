@@ -34,6 +34,21 @@ def money(v):
     return s
 
 
+def nice_day(iso, year=True):
+    """'2026-11-01' (or a timestamp) -> 'Nov 1, 2026': readers should never see an ISO date."""
+    if not iso:
+        return ""
+    try:
+        if len(str(iso)) > 10:
+            from zoneinfo import ZoneInfo
+            d = datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date()
+        else:
+            d = date.fromisoformat(str(iso)[:10])
+    except ValueError:
+        return str(iso)
+    return f"{d.strftime('%b')} {d.day}" + (f", {d.year}" if year else "")
+
+
 def med(xs):
     xs = [x for x in xs if x is not None]
     return statistics.median(xs) if xs else None
@@ -45,7 +60,7 @@ def columns(scr):
     return [{k: d[k][i] for k in d} for i in range(n)]
 
 
-def ownership_section(members):
+def ownership_section(members, scr=None):
     sp = members.get("sp500") or []
     nm = members.get("names") or {}
     rows = []
@@ -66,23 +81,30 @@ def ownership_section(members):
                f"and index funds alone hold a median {passive:.1f}% of shares outstanding.")
     if chg is not None:
         bul.append(f"The median change in institutional ownership from the prior quarter was {pct(chg, 1).replace('%', ' points')}.")
+    # value every stock's net share flow at one price date: the screener's closing prices
+    d = (scr or {}).get("d") or {}
+    scr_px = dict(zip(d.get("sym") or [], d.get("px") or []))
+    px_day = (scr or {}).get("pxDate")
     flows = []
     for o in rows:
-        net, px = (o.get("tiles") or {}).get("net"), o.get("price")
+        net = (o.get("tiles") or {}).get("net")
+        px = (scr_px.get(o["sym"]) or o["price"]) if o.get("price") else None
+        if net and (not o.get("so") or abs(net) > 0.2 * o["so"]):
+            continue  # a fifth of the company changing hands in one quarter is a split or unit mismatch, not a flow
         if net and px:
             flows.append((net * px, o["sym"], o.get("name", o["sym"])))
     flows.sort()
     if len(flows) >= 6:
         top = flows[-3:][::-1]
         bot = flows[:3]
-        bul.append("Largest net institutional buying (shares bought, valued at today's price): " + "; ".join(f"{n} ({s}) {money(v)}" for v, s, n in top) + ".")
+        bul.append(f"Largest net institutional buying (shares bought, valued at the {nice_day(px_day, False) + ' ' if px_day else 'latest '}close): " + "; ".join(f"{n} ({s}) {money(v)}" for v, s, n in top) + ".")
         bul.append("Largest net selling: " + "; ".join(f"{n} ({s}) {money(v)}" for v, s, n in bot) + ".")
     conc = sorted(((o["tiles"].get("top10") or 0, o["sym"], o.get("name", o["sym"])) for o in rows), reverse=True)[:3]
     bul.append("Most concentrated shareholder bases (top 10 holders' share): " + "; ".join(f"{n} ({s}) {c:.0f}%" for c, s, n in conc) + ".")
     idx_heavy = sum(1 for x in t if (x.get("passive") or 0) >= 25)
     bul.append(f"{idx_heavy} of {len(rows)} companies now have a quarter or more of their shares held by index funds, which caps how much "
                "of the shareholder base an investor-relations program can actually move.")
-    return {"h": "Who owns the S&P 500", "src": f"SEC 13F filings, quarter ended {period}", "items": bul}
+    return {"h": "Who owns the S&P 500", "src": f"SEC 13F filings, quarter ended {nice_day(period)}", "items": bul}
 
 
 def market_section(scr, members):
@@ -106,7 +128,8 @@ def market_section(scr, members):
     if gap:
         near = sum(1 for r in gap if r["offHi"] > -5)
         bul.append(f"{near} members sit within 5% of their 52-week high.")
-    return {"h": "The month in stocks", "src": f"Prices as of {str(scr.get('asOf') or scr.get('updated') or '')[:10]}, delayed", "items": bul}
+    return {"h": "The month in stocks", "src": (f"Prices as of the {nice_day(scr['pxDate'])} close, delayed" if scr.get("pxDate")
+                                                       else f"Prices as of {nice_day(scr.get('asOf') or scr.get('updated'))}, delayed"), "items": bul}
 
 
 def earnings_section(e):
@@ -167,13 +190,14 @@ def sports_section(t):
     if not a.get("n"):
         return None
     return {"h": "The sports model, graded", "src": "Live picks, saved before each game", "items": [
-        f"The house model has made {a['n']} graded picks since launch and picked the winner {a['acc'] * 100:.0f}% of the time.",
+        f"The house model has made {a['n']:,} graded picks from launch through {nice_day(t.get('updated'))} and picked the winner {a['acc'] * 100:.0f}% of the time.",
         f"Its Brier score is {a['brier']:.3f} (a coin flip scores 0.250, always picking the home team {a.get('homeBrier', 0):.3f}); lower is better."]}
 
 
 def build(month, label, partial):
     members = load(FIN / "members.json", {}) or {}
-    parts = [ownership_section(members), market_section(load(FIN / "screener.json", {}) or {}, members),
+    scr = load(FIN / "screener.json", {}) or {}
+    parts = [ownership_section(members, scr), market_section(scr, members),
              earnings_section(load(FIN / "earnings.json", {}) or {}), macro_section(load(FIN / "macro.json", {}) or {}),
              index_section(load(FIN / "index_changes.json", {}) or {}, month),
              sports_section(load(SPT / "track" / "summary.json", {}))]
@@ -189,6 +213,8 @@ def build(month, label, partial):
     idx = load(out / "index.json", {"notes": []}) or {"notes": []}
     idx["notes"] = [n for n in idx.get("notes", []) if n["month"] != month] + [{"month": month, "label": label, "partial": partial, "published": note["published"]}]
     idx["notes"].sort(key=lambda n: n["month"], reverse=True)
+    if idx["notes"][0]["month"] == month:  # the newest note under a fixed name: the page loads it alongside the index
+        (out / "latest.json").write_text(json.dumps(note, separators=(",", ":"), ensure_ascii=False))
     (out / "index.json").write_text(json.dumps(idx, separators=(",", ":")))
     return note
 

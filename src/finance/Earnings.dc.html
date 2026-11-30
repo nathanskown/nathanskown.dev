@@ -129,7 +129,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-fkey" href="Calendar.dc.html">Index dates</a>
 </nav>
 <div class="t-sub">
-<span>Q3 2026 Earnings Season</span>
+<span>{{seasonTitle}}</span>
 <span class="dim">{{todayLabel}}</span>
 <span style="flex: 1 1 auto"></span>
 <span class="t-tag">{{liveTag}}</span>
@@ -337,11 +337,13 @@ class Component extends DCLogic {
       return { label: (wd.getUTCMonth() + 1) + '/' + wd.getUTCDate(), barStyle: 'width: 100%; border-radius: 0; height: ' + Math.max(2, Math.round(w.n / wmax * 44)) + 'px; background: ' + (w.current ? '#FFE9C7' : '#4A3517') + ';' };
     });
     var score = [
-      { label: 'Beat EPS estimates', value: S.beatPct === null || S.beatPct === undefined ? '—' : F.n(S.beatPct, 0) + '%', sub: (S.n || 0) + ' S&P 500 reporters so far', color: '#FFD89D' },
+      { label: 'Beat EPS estimates', value: S.beatPct === null || S.beatPct === undefined ? '—' : F.n(S.beatPct, 0) + '%',
+        sub: S.beats === undefined ? (S.n || 0) + ' S&P 500 reporters so far' : S.beats + ' beat · ' + (S.inline || 0) + ' in line · ' + (S.misses || 0) + ' missed, of ' + (S.n || 0) + ' with an estimate', color: '#FFD89D' },
       { label: 'Avg. EPS surprise', value: F.pct(S.avgSurprise, 1), sub: 'median ' + F.pct(S.medSurprise, 1), color: (S.avgSurprise || 0) >= 0 ? UP : DN },
       { label: 'Median EPS growth', value: S.medGrowth === null || S.medGrowth === undefined ? 'Pending' : F.pct(S.medGrowth, 1), sub: S.medGrowth === null || S.medGrowth === undefined ? 'year-ago EPS not in the feed yet' : 'vs. same quarter last year', color: (S.medGrowth || 0) >= 0 ? UP : DN },
       { label: 'Avg. reaction', value: F.pct(S.moveBeat, 1) + ' / ' + F.pct(S.moveMiss, 1), sub: 'first session after the report · beats / misses', color: '#FFD89D' },
-      { label: 'Reported / scheduled', value: (P.reported || 0) + ' / ' + (P.scheduled || 0), sub: 'S&P 500 companies this season', color: '#FFD89D' },
+      // the same "N of total" as the subtitle and progress bar; the scheduled count is context, not a second denominator
+      { label: 'Reported', value: (P.reported || 0) + ' of ' + (P.total || 500), sub: (P.scheduled ? P.scheduled + ' have a report date this season' : 'S&P 500 companies this season'), color: '#FFD89D' },
       { label: 'Season window', value: season.label || '—', sub: season.qend ? 'quarter ended ' + F.day(season.qend) : '', color: '#FFD89D' }
     ];
     var sectorRows = (E.sectors || []).filter(function (s) { return s.name !== 'Other'; }).map(function (s) {
@@ -352,16 +354,26 @@ class Component extends DCLogic {
     var TH = E.themes || {};
     var tmax = Math.max.apply(null, (TH.terms || []).map(function (t) { return t.share; }).concat([1]));
     var themes = (TH.terms || []).map(function (t) { return { n: t.term, pct: F.n(t.share, 1) + '% · ' + t.n, bar: 'height: 6px; border-radius: 0; background: #FFB84D; width: ' + Math.round(t.share / tmax * 100) + '%;' }; });
-    var filterTabs = [{ id: 'all', label: 'All' }, { id: 'beat', label: 'Beat EPS' }, { id: 'miss', label: 'Missed EPS' }].map(function (t) {
+    // beat / in line / miss compared on the cent, as the pipeline scores it (older files: worked out here the same way)
+    var resultOf = function (r) {
+      if (r.result) return r.result;
+      if (r.eps === null || r.eps === undefined || r.est === null || r.est === undefined) return null;
+      var e = Math.round(r.eps * 100), x = Math.round(r.est * 100);
+      return e > x ? 'beat' : e < x ? 'miss' : 'inline';
+    };
+    var filterTabs = [{ id: 'all', label: 'All' }, { id: 'beat', label: 'Beat EPS' }, { id: 'inline', label: 'In line' }, { id: 'miss', label: 'Missed EPS' }].map(function (t) {
       return { label: t.label, pressed: t.id === filt ? 'true' : 'false', pick: function () { self.setState({ filt: t.id }); }, btnStyle: tabStyle(t.id === filt) };
     });
-    var reports = (E.recent || []).filter(function (r) { return filt === 'all' || (filt === 'beat' ? r.beat : !r.beat); }).map(function (r) {
+    var reports = (E.recent || []).filter(function (r) { return filt === 'all' || resultOf(r) === filt; }).map(function (r) {
+      var res = resultOf(r);
       var g = r.lastYearEps ? (r.eps - r.lastYearEps) / Math.abs(r.lastYearEps) * 100 : null;
       var when = r.when === 'BMO' ? 'Before open' : (r.when === 'AMC' ? 'After close' : 'Time not given');
       return { t: r.sym, n: r.name, sector: r.sector || '—', date: F.day(r.date) + ' · ' + when,
         moveLabel: r.moveLive ? 'reaction so far today' : (r.when === 'AMC' ? 'next-session move' : 'report-day move'),
         move: r.move === null || r.move === undefined ? '—' : F.arrow(r.move) + ' ' + F.pct(r.move, 1), moveColor: r.move === null || r.move === undefined ? '#C99442' : (r.move >= 0 ? UP : DN),
-        eps: F.usd(r.eps, 2) + ' vs. ' + F.usd(r.est, 2), epsTag: (r.beat ? 'Beat ' : 'Missed ') + F.pct(r.surprisePct, 1), epsColor: r.beat ? UP : DN,
+        eps: F.usd(r.eps, 2) + (r.est === null || r.est === undefined ? '' : ' vs. ' + F.usd(r.est, 2)),
+        epsTag: res === 'beat' ? 'Beat ' + F.pct(r.surprisePct, 1) : res === 'miss' ? 'Missed ' + F.pct(r.surprisePct, 1) : res === 'inline' ? 'In line' : 'No estimate',
+        epsColor: res === 'beat' ? UP : res === 'miss' ? DN : '#C99442',
         ly: r.lastYearEps === null || r.lastYearEps === undefined ? '—' : F.usd(r.lastYearEps, 2), growth: g === null ? '' : F.pct(g, 1) + ' YoY', growthColor: (g || 0) >= 0 ? UP : DN,
         nEst: r.nEst ? String(r.nEst) : '—', mcap: F.money(r.mcap, 0) + ' mkt cap',
         newsUrl: 'https://finance.yahoo.com/quote/' + r.sym + '/news', secUrl: 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=' + r.sym + '&type=8-K',
@@ -375,14 +387,19 @@ class Component extends DCLogic {
     var sectorTabs = [{ id: 'all', label: 'All sectors' }].concat(secs.map(function (k) { return { id: k, label: k }; })).map(function (t) {
       return { label: t.label, pressed: t.id === sec ? 'true' : 'false', cls: 't-tab' + (t.id === sec ? ' is-on' : ''), pick: function () { self.setState({ sec: t.id }); } };
     });
-    var upAll = (E.upcoming || []).filter(function (u) { return (!ernWatch || wl.indexOf(u.sym) >= 0) && (sec === 'all' || (u.sector || 'Other') === sec); });
+    // a company whose report time has passed in New York is not upcoming any more: it shows as reported, results pending
+    var pend = (E.pending || []).concat((E.upcoming || []).filter(function (u) { return F.reportPassed(u.date, u.when); }));
+    var upAll = pend.concat((E.upcoming || []).filter(function (u) { return !F.reportPassed(u.date, u.when); }))
+      .filter(function (u) { return (!ernWatch || wl.indexOf(u.sym) >= 0) && (sec === 'all' || (u.sector || 'Other') === sec); });
     var upcoming = upAll.map(function (u) {
-      var today = u.date === todayIso;
-      return { date: F.day(u.date) + (today ? ' · Today' : ''), t: u.sym, href: 'Main.dc.html?sym=' + u.sym, n: u.name, sector: u.sector || '—', when: u.when, eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
+      var today = u.date === todayIso, done = u.status === 'pending' || F.reportPassed(u.date, u.when);
+      return { date: F.day(u.date) + (today ? ' · Today' : ''), t: u.sym, href: 'Main.dc.html?sym=' + u.sym, n: u.name, sector: u.sector || '—',
+        when: done ? 'Reported · results pending' : (u.when === 'BMO' || u.when === 'AMC' ? u.when : 'Time not given'), eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
         nEst: u.nEst ? String(u.nEst) : '—', mcap: F.money(u.mcap, 0), rowStyle: 'text-align: right;' + (today ? ' background: #261C0C;' : '') };
     });
-    var subtitle = st.err ? 'Earnings data is not available yet. The first daily refresh fills it in.' : (E.updated ? (P.reported || 0) + ' of ' + (P.total || 500) + ' S&P 500 companies have reported ' + (season.label || '') + ' results. ' + (S.n ? F.n(S.beatPct, 0) + '% beat the consensus EPS estimate, by ' + F.pct(S.avgSurprise, 1) + ' on average.' : 'The season is just getting started.') : 'Loading the season…');
+    var subtitle = st.err ? 'Earnings data is not available yet. The first daily refresh fills it in.' : (E.updated ? (P.reported || 0) + ' of ' + (P.total || 500) + ' S&P 500 companies have reported ' + (season.label || '') + ' results. ' + (S.n ? F.n(S.beatPct, 0) + '% of the ' + S.n + ' with a consensus estimate beat it' + (S.inline ? ', ' + S.inline + ' matched it' : '') + '; the average surprise is ' + F.pct(S.avgSurprise, 1) + '.' : 'The season is just getting started.') : 'Loading the season…');
     return {
+      seasonTitle: (season.label ? season.label + ' ' : '') + 'Earnings Season',
       liveTag: F.updated(E.updated), title: (season.label || '') + ' earnings season', subtitle: subtitle,
       progressText: (P.reported || 0) + ' of ' + (P.total || 500) + ' · ' + Math.round(pct) + '%', progressBar: 'width: ' + pct.toFixed(1) + '%; height: 8px; background: #FFB84D;',
       weeks: weeks, score: score, sectorRows: sectorRows, themes: themes, raised: TH.raised === undefined ? '—' : String(TH.raised), lowered: TH.lowered === undefined ? '—' : String(TH.lowered),
@@ -390,7 +407,7 @@ class Component extends DCLogic {
       p1Open: st.p1 !== false, p2Open: st.p2 !== false, p1Str: st.p1 !== false ? 'true' : 'false', p2Str: st.p2 !== false ? 'true' : 'false',
       p1Btn: st.p1 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾', p2Btn: st.p2 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾',
       toggle1: function () { self.setState({ p1: st.p1 === false }); }, toggle2: function () { self.setState({ p2: st.p2 === false }); },
-      sectorTabs: sectorTabs, noUpcoming: !!E.updated && !upcoming.length, upCount: upAll.length + ' scheduled · largest S&P 500 reporters, next two weeks',
+      sectorTabs: sectorTabs, noUpcoming: !!E.updated && !upcoming.length, upCount: (upAll.length - pend.length) + ' scheduled' + (pend.length ? ' · ' + pend.length + ' reported, results pending' : '') + ' · largest S&P 500 reporters, next two weeks',
       filterTabs: filterTabs, reports: reports, noReports: !!E.updated && !reports.length, upcoming: upcoming,
       ernWatchOn: ernWatch ? 'true' : 'false', ernWatchCls: 't-tab' + (ernWatch ? ' is-on' : ''),
       ernWatchToggle: function () { PREFS.set('fin.ernWatch', !ernWatch); self.setState({ ernWatch: !ernWatch }); }

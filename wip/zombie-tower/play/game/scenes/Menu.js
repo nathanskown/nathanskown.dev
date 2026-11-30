@@ -18,6 +18,9 @@ export class MenuScene extends Phaser.Scene {
 
   create() {
     fadeIn(this, 300);
+    // a way back to the project page, on the title screen only
+    const back = document.getElementById('back');
+    if (back) { back.hidden = false; this.events.once('shutdown', () => { back.hidden = true; }); }
     this.add.tileSprite(W / 2, H / 2, W, H, 'floor_garage');
     this.add.rectangle(W / 2, H / 2, W, H, 0x0d0b12, 0.55);
 
