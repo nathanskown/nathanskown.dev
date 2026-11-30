@@ -417,7 +417,7 @@ class Component extends DCLogic {
       var at = c.at ? new Date(c.at).getTime() : null, tm = at ? ' · ' + F.time(at / 1000) + ' ' + window.TZL : '';
       var past = at ? at <= Date.now() : days < 0;
       return { d: dd.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) + tm, n: c.name,
-        p: past ? 'Released' : (days === 0 ? 'Today' : (days === 1 ? 'Tomorrow' : 'In ' + days + ' days')) };
+        p: past ? 'Released' : (function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })(F.inDays(c.date) || 'today') };
     });
     var tiles = (M.tiles || []).map(function (t) { return { label: t.label, id: t.id, value: t.value, period: t.period, chg: t.chg, color: t.tone === 'good' ? UP : (t.tone === 'bad' ? DN : NEU) }; });
     var un = (M.tiles || []).filter(function (t) { return t.id === 'UNRATE'; })[0], cpi = (M.tiles || []).filter(function (t) { return t.id === 'CPIAUCSL'; })[0], ff = (M.tiles || []).filter(function (t) { return t.id === 'DFF'; })[0];

@@ -109,7 +109,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span class="t-live"><span class="t-dot"></span>DELAYED QUOTES</span>
 </div>
 <div class="t-help">
-<span class="dim t-hide-sm">Everything an analyst needs before the open, top to bottom</span>
+<span class="dim t-hide-sm">The latest session and what is ahead, top to bottom</span>
 </div>
 <div class="t-cmd">
 <label for="digestSearch" class="t-prompt">TICKER ›</label>
@@ -140,8 +140,9 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Digest title" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div style="min-width: 0">
-<div class="f-kicker" aria-hidden="true">BRIEF · before the open, top to bottom</div>
+<div class="f-kicker" aria-hidden="true">BRIEF · {{kicker}}</div>
 <h1 class="big" style="margin: 0">{{dateTitle}} Market Digest</h1>
+<sc-if value="{{edNote}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); margin-top: 4px">{{edNote}}</div></sc-if>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px">{{subtitle}}</div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -221,6 +222,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </section>
 
+<sc-if value="{{hasEdEarn}}" hint-placeholder-val="{{ false }}">
 <section class="t-panel" aria-label="Earnings and why they matter">
 <div class="t-ph"><h2>Earnings, and Why They Matter</h2><a href="Earnings.dc.html" style="font-size:var(--fs); letter-spacing: calc(.08em*var(--ls,1))">FULL CALENDAR <span class="t-k">GO</span></a></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 10px">
@@ -233,6 +235,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-for>
 </div>
 </section>
+</sc-if>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 18px">
 
@@ -315,7 +318,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </sc-for>
 <sc-if value="{{noToday}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">No S&amp;P 500 reports scheduled today.</div></sc-if>
-<div style="font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); color: #c99442; margin: 14px 0 2px">ALREADY REPORTED (LAST 2 DAYS)</div>
+<div style="font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); color: #c99442; margin: 14px 0 2px">{{doneTitle}}</div>
+<sc-if value="{{noDone}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">No S&amp;P 500 results in that window yet.</div></sc-if>
 <sc-for list="{{done}}" as="e" hint-placeholder-count="5">
 <div class="t-row" style="padding: 8px 0">
 <div style="display: flex; justify-content: space-between; gap: 10px">
@@ -412,8 +416,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </section>
 
-<section class="t-panel" aria-label="Rest of the week">
-<div class="t-ph"><h2>Rest of the Week</h2><a href="Macro.dc.html" style="font-size:var(--fs); letter-spacing: calc(.08em*var(--ls,1))">RELEASES <span class="t-k">GO</span></a></div>
+<section class="t-panel" aria-label="Next 7 days">
+<div class="t-ph"><h2>Next 7 Days</h2><a href="Macro.dc.html" style="font-size:var(--fs); letter-spacing: calc(.08em*var(--ls,1))">RELEASES <span class="t-k">GO</span></a></div>
 <div class="t-pb" style="padding-top: 4px">
 <sc-for list="{{week}}" as="wk" hint-placeholder-count="6">
 <div class="t-row" style="padding: 9px 0">
@@ -468,8 +472,22 @@ class Component extends DCLogic {
     var sgn = function (v, d, suf) { return v === null || v === undefined || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + (suf || ''); };
     var col = function (v) { return v === null || v === undefined || isNaN(v) ? FLAT : v > 0 ? UP : v < 0 ? DN : FLAT; };
     var tm = function (iso) { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: CT }); } catch (e) { return ''; } };
-    var dateTitle = '';
-    try { dateTitle = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: CT }); } catch (e) {}
+    // the edition is dated by its NYSE session (the file's date), not by the visitor's clock
+    var M = F.mkt(), nyToday = M.today;
+    var edDay = D.date || '';
+    var dateTitle = edDay ? F.wday(edDay, true) : '';
+    var edNote = !edDay || edDay === nyToday ? '' : (M.holiday ? 'US markets are closed today for a holiday. ' : !F.tradingDay(nyToday) ? 'US markets are closed today. ' : '') +
+      'This edition covers ' + F.wday(edDay, true) + '\'s session' + (F.tradingDay(nyToday) ? '; today\'s edition starts once the session opens.' : '; the next edition covers ' + F.wday(F.nextTradingDay(nyToday), true) + '.');
+    // watch items: drop what has already happened, and say when each one is from today's point of view
+    var nowMs = Date.now();
+    var fixWatch = function (list) {
+      return (list || []).filter(function (w) { return !w.at || Date.parse(w.at) > nowMs; }).filter(function (w) { return !w.date || w.date >= nyToday || w.t === 'Week ahead'; }).map(function (w) {
+        var o = Object.assign({}, w);
+        if (w.date && w.t !== 'Week ahead' && w.t !== 'Odds' && w.t !== 'Levels') o.t = w.date === nyToday ? 'Today' : F.wday(w.date);
+        if (/FOMC/.test(w.e || '') && w.date) o.e = w.e + ' (' + F.inDays(w.date) + ')';
+        return o;
+      });
+    };
     var money = function (v) { return v === null || v === undefined ? '—' : '$' + Number(v).toFixed(2); };
     var yieldTile = function (f) { return f.tag === 'YLD'; };
     var mk = function (f) {
@@ -479,7 +497,7 @@ class Component extends DCLogic {
     };
     var futures = [].concat(D.futures || [], D.macro || [], D.world || []).map(mk);
     var week = {};
-    (D.calWeek || []).forEach(function (c) { (week[c.date] = week[c.date] || []).push(c.name); });
+    (D.calWeek || []).forEach(function (c) { if (c.date > nyToday) (week[c.date] = week[c.date] || []).push(c.name); });
     var weekRows = Object.keys(week).sort().map(function (d) {
       var dd = '';
       try { dd = new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }); } catch (e) { dd = d; }
@@ -499,13 +517,14 @@ class Component extends DCLogic {
     return {
       hasEd: !!ED, noEd: !ED,
       edHeadline: ED ? ED.headline : '', edLede: ED ? ED.lede : '', edStale: stale,
-      edByline: ED ? (usingAuto ? 'Auto-written from today\'s data (rules, no AI) · refreshed ' + tm(D.updated) + ' ' + (window.TZL || 'CT') + (HAND ? ' · a hand-written edition appears here on days one is published' : '') : 'Written by Claude for ' + edDateLabel + ' · ' + tm(ED.written) + ' CT') : '',
+      edByline: ED ? (usingAuto ? 'Auto-written from the latest data (rules, no AI) · refreshed ' + tm(D.updated) + ' ' + window.TZL + (HAND ? ' · a hand-written edition appears here on days one is published' : '') : 'Written by Claude for ' + edDateLabel + ' · ' + tm(ED.written) + ' ' + window.TZL) : '',
       edMarketTitle: ED && ED.market ? ED.market.title : '', edPoints: ED && ED.market ? ED.market.points : [],
       edBottom: ED && ED.data ? ED.data.bottom : '',
       edData: ED && ED.data ? ED.data.rows.map(function (r) { var g = SIG[r.signal] || SIG.mix; return { n: r.n, read: r.read, why: r.why, label: g[0], color: g[1] }; }) : [],
-      edEarn: ED ? ED.earnings || [] : [], edWatch: ED ? ED.watch || [] : [], edWild: ED ? ED.wild || [] : [], edSources: ED ? ED.sources || [] : [],
+      edEarn: ED ? ED.earnings || [] : [], hasEdEarn: !!(ED && (ED.earnings || []).length), edWatch: ED ? fixWatch(ED.watch) : [], edWild: ED ? ED.wild || [] : [], edSources: ED ? ED.sources || [] : [],
       crt: this.props.crt ?? true,
-      dateTitle: dateTitle,
+      dateTitle: dateTitle, edNote: edNote,
+      kicker: D.past ? 'the last session, then what is ahead' : (M.state === 'open' ? 'today\'s session so far' : 'the latest session and what is ahead'),
       updatedLabel: D.updated ? 'Updated ' + tm(D.updated) + ' ' + window.TZL : '',
       liveTag: 'DELAYED QUOTES',
       subtitle: D.updated ? 'Updated ' + tm(D.updated) + ' ' + window.TZL + ' · rebuilt with each market-hours refresh' : 'Loading…',
@@ -520,17 +539,23 @@ class Component extends DCLogic {
       }),
       autoTone: (D.auto || {}).tone || '',
       lvlReads: (D.auto || {}).levels || [],
-      today: (D.reportingToday || []).map(function (e) { return { t: e.sym, n: e.name, when: e.when || '—', est: e.est === null || e.est === undefined ? '—' : money(e.est) }; }),
+      today: (D.reportingToday || []).map(function (e) {
+        var done = e.status === 'pending' || F.reportPassed(e.date || nyToday, e.when);
+        return { t: e.sym, n: e.name, when: done ? 'Reported · results pending' : (e.when === 'BMO' || e.when === 'AMC' ? e.when : 'Time not given'), est: e.est === null || e.est === undefined ? '—' : money(e.est) };
+      }),
       noToday: !!D.updated && !(D.reportingToday || []).length,
       done: (D.reported || []).map(function (e) {
         return { t: e.sym, n: e.name, eps: money(e.eps), est: money(e.est), color: col(e.surprisePct),
-                 sur: e.surprisePct === null || e.surprisePct === undefined ? '' : (e.surprisePct >= 0 ? 'BEAT ' : 'MISS ') + sgn(e.surprisePct, 1, '%'),
+                 // beat / in line / miss as the pipeline scored it on the cent; an exact match is never "BEAT +0.0%"
+                 sur: e.result === 'inline' ? 'IN LINE' : e.result === 'beat' ? 'BEAT ' + sgn(e.surprisePct, 1, '%') : e.result === 'miss' ? 'MISS ' + sgn(e.surprisePct, 1, '%') : (e.est === null || e.est === undefined ? 'NO ESTIMATE' : ''),
                  move: e.move === null || e.move === undefined ? '' : ' · stock ' + sgn(e.move, 2, '%'), ctx: ((D.auto || {}).earnings || {})[e.sym] || '' };
       }),
       news: (D.news || []).map(function (h) {
         return { time: tm(h.published), src: h.source, tick: (h.tickers || []).length ? ' · ' + h.tickers.join(', ') : '', h: h.title, link: h.link };
       }),
-      watch: D.watch || [],
+      watch: fixWatch(D.watch),
+      doneTitle: D.reportedSince ? 'ALREADY REPORTED (SINCE ' + F.wday(D.reportedSince).toUpperCase() + ')' : 'ALREADY REPORTED (RECENT SESSIONS)',
+      noDone: !!D.updated && !(D.reported || []).length,
       breadth: br ? br.adv + ' up · ' + br.dec + ' down (of ' + br.n + ')' : '',
       breadthBar: br ? 'height: 6px; background: #4ade80; width: ' + (100 * br.adv / Math.max(1, br.adv + br.dec)).toFixed(1) + '%;' : '',
       levels: (D.levels || []).map(function (l) {
