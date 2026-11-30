@@ -565,6 +565,10 @@ def build(lg):
                   if g["done"] and g["hs"] is not None and g["as"] is not None and g.get("t") in (2, None)]
         if lg in PRO_ONLY:
             played = [g for g in played if g["h"] in members and g["a"] in members]
+        if played:
+            # start time (UTC) of the latest final in the ratings; it changes only when a game finishes, so pages can
+            # say how current the ratings are without rewriting the file every hour
+            res["through"] = max(g["d"] for g in played)
         annotate_rest(lg, played, P)
         if lg == "mlb" and P.get("sp"):
             from . import extra
