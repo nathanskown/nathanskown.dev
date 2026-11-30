@@ -1,0 +1,9 @@
+# Status and log files that several data bots rewrite at the same time: merge them key by key on rebase
+# (tools/merge_json.py) so one bot's push never wipes another's entries. Each data workflow registers the driver with
+#   git config merge.jsonkeys.driver "python3 tools/merge_json.py %O %A %B"
+# Without that config (a normal clone) git falls back to its ordinary text merge.
+data/finance/status.json merge=jsonkeys
+data/sports/status.json merge=jsonkeys
+data/sports/status-lab.json merge=jsonkeys
+data/validation.json merge=jsonkeys
+data/site.json merge=jsonkeys
