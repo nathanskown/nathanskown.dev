@@ -371,6 +371,10 @@ def headlines():
     for kind, feeds in CONFIG["feeds"].items():
         for src, url in feeds.items():
             items = attempt(f"feed: {src}", mi.feed, url, default=[]) or []
+            if not items:
+                st = STATUS.get(f"feed: {src}")
+                if st is not None and not st.get("ok"):
+                    st["note"] = "kept earlier headlines"
             for it in items[:60]:
                 if it["link"] in seen:
                     continue
