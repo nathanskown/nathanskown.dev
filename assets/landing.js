@@ -442,7 +442,7 @@
       if (t.id === 'tnx' && t.chg != null) return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + Math.abs(Math.round(t.chg * 100)) + ' bp';
       return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + Math.abs(t.pct || 0).toFixed(2) + '%';
     }
-    /* Which US stock session the index numbers are from, in New York time. While that session is open: ''.
+    /* Which US stock session the index numbers are from, in New York time. While that session is open: 'TODAY'.
        Once it has closed (evenings, weekends, holidays): 'FRI CLOSE'. Uses the file's session block when present,
        else the index time with a 4 PM close. */
     var nyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -452,7 +452,10 @@
       if (!date) return '';
       var close = s.closeAt ? Date.parse(s.closeAt) : NaN;
       var open = date === nyDay(Date.now()) && (isNaN(close) ? Date.now() - d.asOf * 1000 < 20 * 60000 : Date.now() < close);
-      return open ? '' : new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase() + ' CLOSE';
+      return open ? 'TODAY' : new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase() + ' CLOSE';
+    }
+    function closePhrase(sl) {
+      return sl && sl.slice(-5) === 'CLOSE' ? sl.charAt(0) + sl.slice(1, 3).toLowerCase() + ' close' : '';
     }
     function hm(ms) { return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ' ' + ZONE; }
     function stamp(ms) {
@@ -467,7 +470,7 @@
     var IDXIDS = { spx: 1, ixic: 1, dji: 1, rut: 1, vix: 1, tnx: 1 };
     j('/data/finance/dashboard.json?v=' + v5).then(function (d) {
       var by = {}; (d.tiles || []).forEach(function (t) { by[t.id] = t; });
-      var sl = sessLabel(d), tOld = secOld(d, 'tiles');
+      var sl = sessLabel(d), cw = closePhrase(sl), tOld = secOld(d, 'tiles');
       mk = '<dt class="nk-now-h">MARKETS' + (sl ? ' · ' + sl : '') + '</dt>' + TILES.map(function (x) {
         var t = by[x[0]]; if (!t || t.price == null) return '';
         var up = (t.pct || 0) >= 0;
@@ -479,8 +482,8 @@
       if (spx && spx.price != null) {
         L.spx = spx.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + ((spx.pct || 0) >= 0 ? '▲' : '▼') + Math.abs(spx.pct || 0).toFixed(2) + '%';
         var cm = document.getElementById('cardMkt');
-        if (sl) L.spx += ' (' + sl.charAt(0) + sl.slice(1, 3).toLowerCase() + ' close)';
-        if (cm) cm.innerHTML = 'S&amp;P 500 <b>' + esc(L.spx.replace(/ \(.*\)$/, '')) + '</b> · ' + (sl ? esc(sl) : 'LIVE SESSION');
+        if (cw) L.spx += ' (' + cw + ')';
+        if (cm) cm.innerHTML = 'S&amp;P 500 <b>' + esc(L.spx.replace(/ \(.*\)$/, '')) + '</b> · ' + esc(sl || 'LIVE SESSION');
       }
       var NAMES = { spx: 'S&P 500', ixic: 'NASDAQ', dji: 'DOW', rut: 'RUSSELL', vix: 'VIX', tnx: 'US 10Y', dxy: 'DXY', wti: 'WTI', gold: 'GOLD', btc: 'BTC',
         ftse: 'FTSE', dax: 'DAX', sx5e: 'STOXX 50', n225: 'NIKKEI', hsi: 'HANG SENG', tsx: 'TSX', eurusd: 'EUR/USD', usdjpy: 'USD/JPY', gbpusd: 'GBP/USD' };
@@ -504,7 +507,7 @@
       }
       if (L.onUpdate) L.onUpdate();
       var asof = document.getElementById('nowAsOf');
-      if (asof && d.asOf) asof.textContent = (sl ? 'Stocks: ' + sl.charAt(0) + sl.slice(1, 3).toLowerCase() + ' close' : 'As of ' + hm(d.asOf * 1000)) +
+      if (asof && d.asOf) asof.textContent = (cw ? 'Stocks: ' + cw : (sl === 'TODAY' ? 'Stocks: today · as of ' + hm(d.asOf * 1000) : 'As of ' + hm(d.asOf * 1000))) +
         (tOld ? ' · some numbers as of ' + stamp(tOld) : '');
       render();
     }).catch(function () { mk = ''; render(); });
