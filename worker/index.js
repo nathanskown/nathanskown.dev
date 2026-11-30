@@ -4,6 +4,7 @@ import { handleQuote } from "./quote.js";
 import { handleEspn } from "./sports.js";
 import { handleLive } from "./live.js";
 import { handleMusic, MusicBoard } from "./music.js";
+import { runScheduled } from "./cron.js";
 
 export { MusicBoard };
 
@@ -84,5 +85,10 @@ export default {
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);
     else resp = await env.ASSETS.fetch(request); // falls through to 404.html for unknown paths
     return finish(resp, url);
+  },
+
+  // Cloudflare Cron Trigger (wrangler.jsonc "triggers"): starts the GitHub data workflows on time. See worker/cron.js.
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(runScheduled(controller.scheduledTime, env));
   },
 };
