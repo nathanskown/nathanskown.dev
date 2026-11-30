@@ -24,7 +24,7 @@
 </div>
 <form class="t-cmd" data-cmd>
 <label for="gameSearch" class="t-prompt">SEARCH ›</label>
-<input id="gameSearch" class="t-input" type="search" placeholder="SEARCH ANY TEAM" autocomplete="off" enterkeyhint="go">
+<input id="gameSearch" class="t-input" type="search" placeholder="TEAM OR PAGE NAME" autocomplete="off" enterkeyhint="go">
 </form>
 <nav class="t-fbar" aria-label="Sports pages">
 <span class="t-fbar-title">Sports</span>
@@ -496,8 +496,7 @@ class Component extends DCLogic {
       var gs = (S.forms[t.id] || []).filter(function (y) { return y.done && y.result && y.start < g.start && y.id !== String(g.id); }).slice(-5).reverse();
       if (gs.length) form.push({ abbr: t.abbr, games: gs.map(function (y) { return { d: SD.gameDay(y.start), at: y.home ? 'vs' : (y.neutral ? 'vs' : '@'), opp: y.opp.abbr || y.opp.short || '', res: y.result, cls: 's-res ' + y.result, score: y.score }; }) });
     });
-    var stCol = function (s) { return /out|reserve/i.test(s || '') ? 'color: var(--dn)' : /doubt|question|day/i.test(s || '') ? 'color: #ffb84d' : ''; };
-    var inj = (g.injuries || []).filter(function (x) { return x.list.length; }).map(function (x) { return { abbr: x.abbr, list: x.list.map(function (i) { return { name: i.name, pos: i.pos, detail: i.detail, status: i.status, style: stCol(i.status) }; }) }; });
+    var inj = (g.injuries || []).filter(function (x) { return x.list.length; }).map(function (x) { return { abbr: x.abbr, list: x.list.map(function (i) { var r = SD.injuryRow(i); return { name: r.name, pos: r.pos, detail: r.coach ? '' : (i.detail || ''), status: r.status, style: r.style }; }) }; });
 
     // player projections and projected total (NFL board data, matched to this game)
     var X = lg === 'nfl' ? S.props : null, gid = this.gid, pp = { has: false }, tot = { has: false };
