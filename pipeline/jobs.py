@@ -8,6 +8,7 @@ import statistics
 import time
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from . import src_market as mk
 from . import src_misc as mi
@@ -28,8 +29,106 @@ SECTORS = [("XLK", "Technology"), ("XLE", "Energy"), ("XLC", "Communication"), (
            ("XLRE", "Real Estate"), ("XLP", "Cons. Staples"), ("XLU", "Utilities")]
 
 
+# ---- New York market clock. "Today" for stocks is the NYSE session, whatever the server's zone. ----
+NY = ZoneInfo("America/New_York")
+OPEN_MIN, CLOSE_MIN, EARLY_CLOSE_MIN = 9 * 60 + 30, 16 * 60, 13 * 60
+INDEX_IDS = ("spx", "ixic", "dji", "rut")   # tiles that trade only in the US stock session
+
+
+def _utcnow():
+    """The one clock every market-time decision here reads (tests replace it to check weekends and holidays)."""
+    return datetime.now(timezone.utc)
+
+
+def _nyse_lists():
+    """NYSE full-day holidays and 1 PM early closes. The list is kept in one place, tools/check_freshness.py."""
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parent.parent / "tools" / "check_freshness.py"
+    try:
+        spec = importlib.util.spec_from_file_location("_nskn_nyse_calendar", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return frozenset(mod.HOLIDAYS), frozenset(mod.EARLY_CLOSE)
+    except Exception as e:  # never stop a refresh over it; weekends are still known
+        print("NYSE holiday list unavailable:", e)
+        return frozenset(), frozenset()
+
+
+HOLIDAYS, EARLY_CLOSE = _nyse_lists()
+
+
+def ny_now():
+    return _utcnow().astimezone(NY)
+
+
 def today():
-    return datetime.now(timezone.utc).date()
+    """Today's date in New York (not UTC: after 7-8 PM ET the UTC date is already tomorrow)."""
+    return ny_now().date()
+
+
+def trading_day(d):
+    return d.weekday() < 5 and d.isoformat() not in HOLIDAYS
+
+
+def prev_trading_day(d):
+    d -= timedelta(days=1)
+    while not trading_day(d):
+        d -= timedelta(days=1)
+    return d
+
+
+def next_trading_day(d):
+    d += timedelta(days=1)
+    while not trading_day(d):
+        d += timedelta(days=1)
+    return d
+
+
+def close_min(d):
+    return EARLY_CLOSE_MIN if d.isoformat() in EARLY_CLOSE else CLOSE_MIN
+
+
+def close_at(d):
+    """The NYSE close on day d, as an aware datetime."""
+    m = close_min(d)
+    return datetime(d.year, d.month, d.day, m // 60, m % 60, tzinfo=NY)
+
+
+def market_clock(now=None):
+    """Where the US stock market is: state pre / open / post (a trading day) or closed (weekend, holiday);
+    session = the session whose moves are the latest (today's once it opens, otherwise the prior one);
+    edition = the trading day a Digest written now belongs to (no new edition on weekends and holidays)."""
+    n = (now or _utcnow()).astimezone(NY)
+    d = n.date()
+    mins = n.hour * 60 + n.minute
+    if not trading_day(d):
+        state = "closed"
+    elif mins < OPEN_MIN:
+        state = "pre"
+    elif mins < close_min(d):
+        state = "open"
+    else:
+        state = "post"
+    return {"now": n, "today": d, "state": state, "session": d if state in ("open", "post") else prev_trading_day(d),
+            "edition": d if trading_day(d) else prev_trading_day(d), "holiday": d.weekday() < 5 and not trading_day(d),
+            "earlyClose": d.isoformat() in EARLY_CLOSE}
+
+
+def session_day(tiles):
+    """The New York date of the US stock session the index tiles describe (the S&P 500's last trade)."""
+    t = (tiles.get("spx") or {}).get("time")
+    return datetime.fromtimestamp(t, NY).date() if t else None
+
+
+def report_passed(e, now=None):
+    """True once a company's report time has passed on the New York clock: before-the-open reports at the 9:30 open,
+    after-the-close reports by 5:30 PM. With no time given the whole day has to pass (5:30 PM) before it counts."""
+    now = (now or _utcnow()).astimezone(NY)
+    d, today_ = e.get("date") or "", now.date().isoformat()
+    if d != today_:
+        return d < today_
+    return now.hour * 60 + now.minute >= (OPEN_MIN if (e.get("when") or "").upper() == "BMO" else 17 * 60 + 30)
 
 
 def ds(d):
@@ -203,6 +302,18 @@ def headlines():
     return items
 
 
+def _as_of(tiles):
+    """asOf is the last US index trade (S&P 500, Nasdaq, Dow, Russell), so a Friday close stays dated Friday all weekend;
+    liveAsOf is the newest trade of any tile (futures, crypto and FX trade around the clock).
+    session says which NYSE session the index moves belong to and when it closed, so pages can label it "Fri close"."""
+    idx = [t.get("time") or 0 for t in tiles if t.get("id") in INDEX_IDS]
+    out = {"asOf": max(idx or [0]) or None, "liveAsOf": max([t.get("time") or 0 for t in tiles] or [0]) or None, "session": None}
+    if out["asOf"]:
+        d = datetime.fromtimestamp(out["asOf"], NY).date()
+        out["session"] = {"date": ds(d), "closeAt": close_at(d).astimezone(timezone.utc).isoformat(), "earlyClose": ds(d) in EARLY_CLOSE}
+    return out
+
+
 def market():
     tiles = [x for x in (attempt(f"chart {t[1]}", _tile, *t) for t in TILES) if x]
     sectors = []
@@ -226,10 +337,9 @@ def market():
         ch = attempt(f"watch {s}", mk.chart, s, "1d", "5m")
         if ch:
             q = mk.quote_from_chart(ch)
-            watch.append({"sym": s, "name": q["name"] or s, "price": q["price"], "pct": q["pct"], "inUniverse": s in UNIVERSE})
+            watch.append({"sym": s, "name": q["name"] or s, "price": q["price"], "pct": q["pct"], "time": q["time"], "inUniverse": s in UNIVERSE})
     heads = attempt("headlines", headlines, default=[]) or [h for h in (read("headlines.json", {}) or {}).get("items", []) if mi.is_english(h.get("title", "")) and not mi.is_junk(h.get("title", ""), h.get("source", ""))]
-    asof = max([t.get("time") or 0 for t in tiles] or [0])
-    write("dashboard.json", {"updated": now_iso(), "asOf": asof, "tiles": tiles, "sectors": sectors, "movers": movers,
+    write("dashboard.json", {"updated": now_iso(), **_as_of(tiles), "tiles": tiles, "sectors": sectors, "movers": movers,
                              "breadth": breadth, "curve": curve, "watch": watch, "headlines": heads[:8]})
     attempt("prediction-market odds", odds)
     attempt("earnings season (same-day results)", earnings, mem, True)
@@ -397,6 +507,29 @@ def _season(d):
     return qend, f"Q{q} {qend.year}"
 
 
+def _clean_est(x):
+    """Nasdaq sends a $0.00 forecast where it has no consensus (pre-report rows and some reported ones, with no surprise
+    figure). Treat it as blank, so a missing estimate is never scored as a beat."""
+    if x.get("est") == 0 and x.get("surprise") in (None, 0):
+        x["est"] = None
+
+
+def eps_result(x):
+    """'beat', 'inline' or 'miss', comparing EPS with the consensus in whole cents; None without an estimate."""
+    if x.get("eps") is None or x.get("est") is None:
+        return None
+    e, s = round(x["eps"] + 1e-9, 2), round(x["est"] + 1e-9, 2)
+    return "beat" if e > s else "miss" if e < s else "inline"
+
+
+def surprise_pct(x):
+    """EPS surprise in %, on the same whole-cent values; None without a usable estimate. In line is exactly 0."""
+    if x.get("eps") is None or not x.get("est"):
+        return None
+    e, s = round(x["eps"] + 1e-9, 2), round(x["est"] + 1e-9, 2)
+    return 0.0 if e == s else r((e - s) / abs(s) * 100, 1)
+
+
 def earnings(mem, live=False):
     """Earnings season. live=True (hourly market job) refetches only today and yesterday so reports land the same day."""
     sp = set(mem.get("sp500", []))
@@ -434,8 +567,13 @@ def earnings(mem, live=False):
                 elif m.get(f) is not None:
                     x[f] = m[f]
     memo = {k: v for k, v in memo.items() if k.split(":")[-1] >= ds(start - timedelta(days=7))}
+    for v in days.values():
+        for x in v:
+            _clean_est(x)
     rows = [x for v in days.values() for x in v if x["sym"] in sp]
-    reported = [x for x in rows if x["date"] <= ds(d0) and x["eps"] is not None and x["est"] is not None]
+    # every company that has reported (EPS is in); only those with a consensus estimate are scored beat / in line / miss
+    reported = [x for x in rows if x["date"] <= ds(d0) and x["eps"] is not None]
+    scored = [x for x in reported if x["est"] is not None]
     live_moves = {}
     for x in reported:
         key = f"{x['sym']}:{x['date']}"
@@ -457,20 +595,23 @@ def earnings(mem, live=False):
                         moves[key] = mv
         except Exception as e:
             print("move skip", key, e)
-    beats = [x for x in reported if x["eps"] >= x["est"]]
-    surpr = [(x["eps"] - x["est"]) / abs(x["est"]) * 100 for x in reported if x["est"]]
+    res = {f"{x['sym']}:{x['date']}": eps_result(x) for x in reported}
+    beats = [x for x in scored if res[f"{x['sym']}:{x['date']}"] == "beat"]
+    inline = [x for x in scored if res[f"{x['sym']}:{x['date']}"] == "inline"]
+    misses = [x for x in scored if res[f"{x['sym']}:{x['date']}"] == "miss"]
+    surpr = [s_ for s_ in (surprise_pct(x) for x in scored) if s_ is not None]
     growth = [(x["eps"] - x["lastYearEps"]) / abs(x["lastYearEps"]) * 100 for x in reported if x.get("lastYearEps")]
     allmv = {**moves, **live_moves}
-    mv_b = [allmv[f"{x['sym']}:{x['date']}"] for x in beats if allmv.get(f"{x['sym']}:{x['date']}") is not None]
-    mv_m = [allmv[f"{x['sym']}:{x['date']}"] for x in reported if x not in beats and allmv.get(f"{x['sym']}:{x['date']}") is not None]
+    mv_of = lambda xs: [allmv[f"{x['sym']}:{x['date']}"] for x in xs if allmv.get(f"{x['sym']}:{x['date']}") is not None]  # noqa: E731
+    mv_b, mv_m = mv_of(beats), mv_of(misses)
     by_sec = defaultdict(lambda: [0, 0])
-    for x in reported:
-        s = sect.get(x["sym"], "Other")
-        by_sec[s][1] += 1
-        if x in beats:
-            by_sec[s][0] += 1
-    for s in set(sect.get(x, "Other") for x in sp):
-        by_sec.setdefault(s, [0, 0])
+    for x in scored:
+        s_ = sect.get(x["sym"], "Other")
+        by_sec[s_][1] += 1
+        if res[f"{x['sym']}:{x['date']}"] == "beat":
+            by_sec[s_][0] += 1
+    for s_ in set(sect.get(x, "Other") for x in sp):
+        by_sec.setdefault(s_, [0, 0])
     weeks = Counter()
     for x in rows:
         dd = date.fromisoformat(x["date"])
@@ -481,9 +622,13 @@ def earnings(mem, live=False):
     for x in recent:
         key = f"{x['sym']}:{x['date']}"
         recent_out.append({**x, "sector": sect.get(x["sym"]), "move": allmv.get(key), "moveLive": key in live_moves,
-                           "beat": x["eps"] >= x["est"], "surprisePct": r((x["eps"] - x["est"]) / abs(x["est"]) * 100, 1) if x["est"] else None})
-    upcoming = sorted([x for x in rows if ds(d0) <= x["date"] <= ds(d0 + timedelta(days=14))],
+                           "result": res[key], "beat": res[key] == "beat", "surprisePct": surprise_pct(x)})
+    now_ny = ny_now()
+    # a company leaves Upcoming once its report time has passed, even before Nasdaq has its EPS
+    upcoming = sorted([x for x in rows if ds(d0) <= x["date"] <= ds(d0 + timedelta(days=14)) and x["eps"] is None and not report_passed(x, now_ny)],
                       key=lambda x: (x["date"], -(x["mcap"] or 0)))
+    pending = sorted([{**x, "sector": sect.get(x["sym"]), "status": "pending"} for x in rows if x["eps"] is None and report_passed(x, now_ny)
+                      and x["date"] >= ds(d0 - timedelta(days=4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:12]
     # trim the upcoming table to the biggest names per day
     per_day = defaultdict(list)
     for x in upcoming:
@@ -493,15 +638,19 @@ def earnings(mem, live=False):
     write("earnings_cache.json", {"days": {k: v for k, v in days.items()}, "moves": moves, "movesV": 2, "memo": memo})
     all_cal = [x for v in days.values() for x in v]
     out = {"updated": now_iso(), "season": {"label": label, "qend": ds(qend), "start": ds(start)},
-           "progress": {"reported": len(reported), "total": len(sp), "scheduled": len({x["sym"] for x in rows})},
+           # reported / total use the same base (S&P 500 members); scheduled = members with a date on this season's calendar
+           "progress": {"reported": len(reported), "total": len(sp), "scheduled": len({x["sym"] for x in rows}), "scored": len(scored)},
            "weeks": [{"week": k, "n": n, "current": k == this_week} for k, n in sorted(weeks.items())],
-           "score": {"n": len(reported), "beatPct": r(len(beats) / len(reported) * 100, 1) if reported else None,
+           "score": {"n": len(scored), "beatPct": r(len(beats) / len(scored) * 100, 1) if scored else None,
+                     "beats": len(beats), "inline": len(inline), "misses": len(misses),
+                     "inlinePct": r(len(inline) / len(scored) * 100, 1) if scored else None,
+                     "missPct": r(len(misses) / len(scored) * 100, 1) if scored else None,
                      "avgSurprise": r(statistics.mean(surpr), 1) if surpr else None,
                      "medSurprise": r(statistics.median(surpr), 1) if surpr else None,
                      "medGrowth": r(statistics.median(growth), 1) if growth else None,
                      "moveBeat": r(statistics.mean(mv_b), 2) if mv_b else None, "moveMiss": r(statistics.mean(mv_m), 2) if mv_m else None},
            "sectors": sorted([{"name": s, "beat": b, "n": n} for s, (b, n) in by_sec.items()], key=lambda z: (-z["n"], z["name"])),
-           "recent": recent_out, "upcoming": [x for v in per_day.values() for x in v], "themes": themes}
+           "recent": recent_out, "upcoming": [x for v in per_day.values() for x in v], "pending": pending, "themes": themes}
     write("earnings.json", out)
     return all_cal
 
@@ -934,8 +1083,7 @@ def odds():
 
 
 def _ct_now():
-    from zoneinfo import ZoneInfo
-    return datetime.now(ZoneInfo("America/Chicago"))
+    return _utcnow().astimezone(ZoneInfo("America/Chicago"))
 
 
 # ---- rule-based daily story: fills the editorial slots from the numbers when no hand-written editorial exists for today (no AI, no cost) ----
@@ -968,41 +1116,144 @@ _IND_WHY = {
 }
 
 
-def _before_open():
-    """True before 9:30 AM New York time on a weekday: the only time futures lines belong in the Digest."""
-    from zoneinfo import ZoneInfo
-    n = datetime.now(ZoneInfo("America/New_York"))
-    return n.weekday() < 5 and (n.hour, n.minute) < (9, 30)
+def _before_open(clock=None):
+    """True before 9:30 AM New York time on an NYSE trading day (weekends, holidays excluded)."""
+    return (clock or market_clock())["state"] == "pre"
 
 
-def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, cal_today, heads, od, reads, auto_earn, es, tn):
+def _futures_window(clock, es):
+    """Futures lead the Digest only while stocks are shut and the next session is still ahead: before the open on a
+    trading day, or on a weekend or holiday once futures are trading again (a quote under three hours old)."""
+    if clock["state"] not in ("pre", "closed") or not es or es.get("pct") is None or not es.get("time"):
+        return False
+    return clock["now"].timestamp() - es["time"] < 3 * 3600
+
+
+def _next_open_label(clock):
+    d = clock["today"] if clock["state"] == "pre" else next_trading_day(clock["today"])
+    return "today's open" if d == clock["today"] else f"{d:%A}'s open"
+
+
+_PAST = ((r"\bare outrunning\b", "outran"), (r"\bare beating\b", "beat"), (r"\bis beating\b", "beat"), (r"\bare leading\b", "led"),
+         (r"\bvalue lags\b", "value lagged"), (r"\bare moving together\b", "moved together"), (r"\blead while\b", "led while"),
+         (r"\boutperform\b", "outperformed"), (r"\bleads\b", "led"), (r"\blags\b", "lagged"), (r"\bis driving\b", "drove"))
+
+
+def _past_tense(text, dl):
+    """Turn the story's present-tense market sentences into past tense for a finished session."""
     import re as _re
+    for a, b in _PAST:
+        text = _re.sub(a, b, text)
+    return text.replace(" today", f" on {dl}") if dl else text
+
+
+def _beat_word(sp):
+    return "in line" if sp == 0 else ("beat" if sp > 0 else "missed")
+
+
+_WHEN_WORDS = {"BMO": "before the open", "AMC": "after the close"}
+
+
+def _watch_items(clock, macro_, earn, ups):
+    """What to watch: only things still ahead. Releases left today and over the next seven days, today's reporters that
+    haven't reported, the week's largest reporters and the next Fed decision. Each item carries its time ("at", UTC) so
+    the page can drop it once it has passed, even if the file is a few hours old."""
+    now_iso_ = clock["now"].astimezone(timezone.utc).isoformat()
+    d0, horizon = clock["today"], clock["today"] + timedelta(days=7)
+    out = []
+    cal = sorted([c for c in macro_.get("calendar", []) if c.get("at") and c["at"] > now_iso_ and c["date"] <= ds(horizon)],
+                 key=lambda c: c["at"])
+    fomc_row = next((c for c in macro_.get("calendar", []) if c.get("name") == "FOMC rate decision" and c.get("at", "") > now_iso_), None)
+    for c in [c for c in cal if c["name"] != "FOMC rate decision"][:6]:
+        dd = date.fromisoformat(c["date"])
+        why = next((w for k, w in _RELEASE_WHY if k in c["name"].lower()), "Scheduled release; compare the number with the consensus forecast.")
+        out.append({"t": "Today" if dd == d0 else f"{dd:%a %b} {dd.day}", "e": f"{c['name']} · {c['et']} ET" if c.get("et") else c["name"],
+                    "why": why, "at": c["at"], "date": c["date"]})
+    if ups:
+        tops = ", ".join(f"{e['sym']} ({_WHEN_WORDS.get(e.get('when'), 'time not given')})" for e in ups[:5])
+        last = max(17 * 60 + 30 if e.get("when") != "BMO" else OPEN_MIN for e in ups)
+        at = datetime(d0.year, d0.month, d0.day, last // 60, last % 60, tzinfo=NY).astimezone(timezone.utc).isoformat()
+        out.append({"t": "Today", "e": f"{len(ups)} S&P 500 compan{'y reports' if len(ups) == 1 else 'ies report'}", "at": at, "date": ds(d0),
+                    "why": f"Largest by market value: {tops}. Guidance and margins move stocks more than the headline EPS beat."})
+    week = sorted([e for e in earn.get("upcoming", []) if ds(d0) < e.get("date", "") <= ds(horizon) and e.get("eps") is None],
+                  key=lambda e: -(e.get("mcap") or 0))[:5]
+    if week:
+        week.sort(key=lambda e: (e["date"], -(e.get("mcap") or 0)))
+        names = ", ".join(f"{e['sym']} {date.fromisoformat(e['date']):%a}" + (" " + _WHEN_WORDS[e["when"]] if e.get("when") in _WHEN_WORDS else "") for e in week)
+        out.append({"t": "Week ahead", "e": f"Largest S&P 500 reporters: {names}", "date": week[0]["date"],
+                    "why": "The biggest companies reporting in the next seven days. Their outlooks can move whole sectors."})
+    fomc = macro_.get("fomc")
+    if fomc:
+        days = (date.fromisoformat(fomc) - d0).days
+        if 0 <= days <= 21:
+            fd = date.fromisoformat(fomc)
+            out.append({"t": f"{fd:%a %b} {fd.day}", "e": "FOMC rate decision · 2:00 PM ET", "date": fomc, "at": (fomc_row or {}).get("at"),
+                        "why": "Every inflation, jobs and yield move between now and then shifts what traders expect the Fed to do."})
+    return out
+
+
+def _trend_read(l):
+    """Where an index sits against its 50- and 200-day averages, in words that match the numbers (within 0.1% = at it)."""
+    v50, v200 = l.get("vs50"), l.get("vs200")
+    pos = lambda v: "at" if abs(v) < 0.1 else ("above" if v > 0 else "below")  # noqa: E731
+    a, b = pos(v50), pos(v200)
+    if a == b == "above":
+        trend = "above both averages: trend intact"
+    elif a == b == "below":
+        trend = "below both averages: trend broken"
+    elif a == "below" and b == "above":
+        trend = "below the 50-day but above the 200-day: pullback inside an uptrend"
+    elif a == "above" and b == "below":
+        trend = "above the 50-day but below the 200-day: bouncing in a downtrend"
+    else:
+        trend = f"{a} its 50-day average and {b} its 200-day average"
+    return f"{trend}; {abs(l['offHigh']):.1f}% below its 52-week high."
+
+
+def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items, heads, od, reads, auto_earn, es, tn, clock=None):
+    import re as _re
+    clock = clock or market_clock()
     pct = lambda k: (tiles.get(k) or {}).get("pct")  # noqa: E731
     f1 = lambda v: f"{v:+.1f}%"  # noqa: E731
-    cutoff = (datetime.now(timezone.utc) - timedelta(hours=36)).isoformat()
-    pool = [h for h in heads.get("items", []) if (h.get("published") or "") >= cutoff and h.get("type") != "SEC filing"
-            and not mi.is_junk(h["title"], h.get("source", ""))]
-    pool_rel = [h for h in pool if digest_relevant(h)]
     secs = sorted(dash.get("sectors", []), key=lambda x: x.get("pct") or 0)
     spx, ixic, dji, rut = pct("spx"), pct("ixic"), pct("dji"), pct("rut")
     vx = tiles.get("vix") or {}
     br = dash.get("breadth") or {}
+    sess = session_day(tiles)
+    # the index numbers are a finished session's: after the close, before the open, weekends and holidays, or stale data
+    past = bool(sess) and (clock["state"] != "open" or sess < clock["today"])
+    dl = f"{sess:%A}" if sess else ""
+    pt = (lambda t: _past_tense(t, dl)) if past else (lambda t: t)  # noqa: E731
+    # headlines that can explain the movers: from the day before that session onward (a weekend no longer empties the pool)
+    since = datetime(sess.year, sess.month, sess.day, tzinfo=NY) - timedelta(hours=18) if sess else clock["now"] - timedelta(hours=36)
+    cutoff = min(since, clock["now"] - timedelta(hours=36)).astimezone(timezone.utc).isoformat()
+    pool = [h for h in heads.get("items", []) if (h.get("published") or "") >= cutoff and h.get("type") != "SEC filing"
+            and not mi.is_junk(h["title"], h.get("source", ""))]
+    pool_rel = [h for h in pool if digest_relevant(h)]
     # ---- headline + lede ----
     d = spx if spx is not None else (es or {}).get("pct")
     word = "little changed" if d is None or abs(d) < 0.15 else ("rise" if d > 0 else "fall") if abs(d) >= 0.6 else ("edge higher" if d > 0 else "edge lower")
     lead_sec = f", led by {secs[-1]['name']}" if secs and secs[-1].get("pct", 0) >= 0.8 and d and d > 0 else (f", with {secs[0]['name']} the weak spot" if secs and secs[0].get("pct", 0) <= -0.8 else "")
-    headline = ("Stocks " + word if word != "little changed" else "Stocks little changed") + lead_sec
+    if past:
+        word = {"rise": "rose", "fall": "fell", "edge higher": "edged higher", "edge lower": "edged lower"}.get(word, "were little changed")
+        headline = f"Stocks {word} {dl}" + lead_sec
+    else:
+        headline = ("Stocks " + word if word != "little changed" else "Stocks little changed") + lead_sec
     if rut is not None and spx is not None and rut - spx >= 0.9:
-        headline += "; small caps surge"
+        headline += "; small caps surged" if past else "; small caps surge"
     elif rut is not None and spx is not None and spx - rut >= 0.9:
-        headline += "; small caps lag"
+        headline += "; small caps lagged" if past else "; small caps lag"
     bits = []
     if spx is not None:
-        bits.append(f"The S&P 500 is {f1(spx)}, the Nasdaq {f1(ixic)}, the Dow {f1(dji)} and the Russell 2000 {f1(rut)}." if None not in (ixic, dji, rut) else f"The S&P 500 is {f1(spx)}.")
+        if past:
+            bits.append(f"On {dl} the S&P 500 closed {f1(spx)}, the Nasdaq {f1(ixic)}, the Dow {f1(dji)} and the Russell 2000 {f1(rut)}." if None not in (ixic, dji, rut) else f"On {dl} the S&P 500 closed {f1(spx)}.")
+        else:
+            bits.append(f"The S&P 500 is {f1(spx)}, the Nasdaq {f1(ixic)}, the Dow {f1(dji)} and the Russell 2000 {f1(rut)}." if None not in (ixic, dji, rut) else f"The S&P 500 is {f1(spx)}.")
     if br.get("n"):
-        bits.append(f"{br['adv']} of {br['n']} S&P 500 stocks are up.")
-    if es and es.get("pct") is not None and _before_open():
-        bits.append(f"Futures point {'higher' if es['pct'] > 0.15 else 'lower' if es['pct'] < -0.15 else 'flat'} ({es['pct']:+.2f}%).")
+        bits.append(f"{br['adv']} of {br['n']} S&P 500 stocks finished higher." if past else f"{br['adv']} of {br['n']} S&P 500 stocks are up.")
+    if _futures_window(clock, es):   # futures only matter until the next session starts
+        p = es["pct"]
+        bits.append(f"S&P futures are {'up' if p > 0.15 else 'down' if p < -0.15 else 'flat'}" + (f" {abs(p):.2f}%" if abs(p) > 0.15 else "") + f" ahead of {_next_open_label(clock)}.")
     lede = " ".join(bits)
     # ---- what's moving ----
     pts = []
@@ -1017,7 +1268,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, cal_today, 
             read = "The Nasdaq is beating the Dow: growth and AI names are leading while value lags."
         else:
             read = "The major indexes are moving together, so there is no strong rotation signal."
-        pts.append({"lead": "Index read: " + f"S&P {f1(spx)}, Nasdaq {f1(ixic)}, Dow {f1(dji)}, Russell 2000 {f1(rut)}.", "body": read})
+        pts.append({"lead": (f"{dl}'s index read: " if past else "Index read: ") + f"S&P {f1(spx)}, Nasdaq {f1(ixic)}, Dow {f1(dji)}, Russell 2000 {f1(rut)}.", "body": pt(read)})
     if secs:
         dfn = [s["pct"] for s in secs if s["name"] in _DEFENSIVE]
         cyc = [s["pct"] for s in secs if s["name"] not in _DEFENSIVE]
@@ -1026,7 +1277,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, cal_today, 
             tilt = (("Defensive and rate-sensitive sectors lead while small caps outperform, which fits easing yields more than a flight to safety." if (None not in (rut, spx) and rut - spx >= 0.7) else
                      "Defensive sectors (health care, utilities, staples, real estate) are beating cyclicals, a risk-off tilt.") if gap >= 0.6 else
                     "Cyclical sectors are beating defensives, a risk-on tilt." if gap <= -0.6 else "Defensives and cyclicals are moving together, so no clear risk-on or risk-off signal.")
-            pts.append({"lead": f"Sectors: {secs[-1]['name']} leads ({f1(secs[-1]['pct'])}), {secs[0]['name']} lags ({f1(secs[0]['pct'])}).", "body": tilt})
+            pts.append({"lead": pt(f"Sectors: {secs[-1]['name']} leads ({f1(secs[-1]['pct'])}), {secs[0]['name']} lags ({f1(secs[0]['pct'])})."), "body": pt(tilt)})
     mv = (dash.get("movers") or {})
     named = []
     for side in ("gainers", "losers"):
@@ -1043,7 +1294,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, cal_today, 
     if named:
         counts = Counter(h["title"] for m, h in named[:4] if h)
         shared = [t for t, n in counts.items() if n > 1]
-        parts = []
+        parts, quiet = [], []
         for m, h in named[:4]:
             tag = f"{m['sym']} ({m.get('sector') or 'n/a'}, {f1(m['pct'])})"
             if h and h["title"] in shared:
@@ -1051,29 +1302,32 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, cal_today, 
             elif h:
                 parts.append(tag + f": \"{h['title'][:110]}\" ({h['source']}).")
             else:
-                parts.append(tag + ": no headline in our feed yet; check the company's filings for a catalyst.")
+                quiet.append(tag)
+        if quiet:   # one plain line for movers with no matching story, instead of a filler sentence for each
+            parts.append(("Also among the biggest moves: " if parts else "") + ", ".join(quiet) + ".")
         body = " ".join(parts)
         for t in shared:
             body += f" Roundup: \"{t[:120]}\"."
-        pts.append({"lead": "Biggest S&P 500 movers.", "body": body})
+        pts.append({"lead": f"Biggest S&P 500 movers on {dl}." if past else "Biggest S&P 500 movers.", "body": body})
     macro_bits, rate_read = [], ""
     if tn and tn.get("chg") is not None:
         bp = tn["chg"] * 100
         if abs(bp) >= 3:
             rate_read = ("Falling yields ease pressure on rate-sensitive stocks like real estate, utilities and small caps." if bp < 0
                          else "Rising yields raise borrowing costs and pressure high-valuation growth stocks.")
-        macro_bits.append(f"the 10-year yield is {tn['price']:.2f}% ({bp:+.0f} bp)")
+        macro_bits.append(f"the 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}% ({bp:+.0f} bp)")
     for k, nm, thr in (("dxy", "the dollar", 0.5), ("wti", "WTI crude", 1.5), ("gold", "gold", 1.0), ("btc", "Bitcoin", 3.0)):
         v = pct(k)
         if v is not None and abs(v) >= thr:
             macro_bits.append(f"{nm} is {f1(v)}")
     if vx.get("price") is not None:
-        macro_bits.append(f"the VIX is {vx['price']:.1f} ({f1(vx.get('pct') or 0)})")
+        macro_bits.append(f"the VIX {'ended at' if past else 'is'} {vx['price']:.1f} ({f1(vx.get('pct') or 0)})")
     if macro_bits:
-        pts.append({"lead": "Rates, commodities and volatility: " + "; ".join(macro_bits) + ".", "body": rate_read or "No large cross-asset move is driving stocks today."})
+        pts.append({"lead": "Rates, commodities and volatility: " + "; ".join(macro_bits) + ".", "body": rate_read or ("No large cross-asset move stands out." if past else "No large cross-asset move is driving stocks today.")})
     big = [e for e in rec if e.get("move") is not None and abs(e["move"]) >= 3]
     if big:
-        pts.append({"lead": "Recent earnings reactions.", "body": " ".join(f"{e['sym']} {f1(e['move'])} ({'beat' if (e.get('surprisePct') or 0) >= 0 else 'missed'} by {abs(e.get('surprisePct') or 0):.1f}%)." for e in big[:5])})
+        pts.append({"lead": "Recent earnings reactions.", "body": " ".join(
+            f"{e['sym']} {f1(e['move'])} (" + ("no consensus estimate" if e.get("surprisePct") is None else ("in line with estimates" if e["surprisePct"] == 0 else f"{_beat_word(e['surprisePct'])} by {abs(e['surprisePct']):.1f}%")) + ")." for e in big[:5])})
     # ---- indicators ----
     rows, pos, neg = [], 0, 0
     names = {x["id"]: x["n"] for x in macro_.get("latest", [])}
@@ -1086,38 +1340,26 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, cal_today, 
     # ---- earnings ----
     earn = []
     for e in ups[:4]:
-        when = {"BMO": "Reports before the open", "AMC": "Reports after the close"}.get(e.get("when"), "Reports today")
-        res = f"Consensus EPS {e['est']}" + (f", up from {e['lastYearEps']} a year ago" if e.get("lastYearEps") else "") + "." if e.get("est") is not None else "Consensus EPS not available."
+        when = {"BMO": "Reports before the open", "AMC": "Reports after the close"}.get(e.get("when"), "Reports today, time not given")
+        res = f"Consensus EPS ${e['est']:.2f}" + (f", up from ${e['lastYearEps']:.2f} a year ago" if e.get("lastYearEps") else "") + "." if e.get("est") is not None else "Consensus EPS not available."
         mc = f"${e['mcap'] / 1e9:,.0f}B market cap" if e.get("mcap") else "Large reporter"
         earn.append({"sym": e["sym"], "name": e.get("name", ""), "when": when, "result": res,
                      "why": f"{mc}, so the result and especially the outlook can move {e.get('sector') or 'its sector'} peers. Watch guidance more than the headline beat."})
     for e in rec[:6]:
         if e["sym"] in auto_earn:
-            earn.append({"sym": e["sym"], "name": e.get("name", ""), "when": "Reported " + (date.fromisoformat(e["date"]).strftime("%a %b %-d") if e.get("date") else "recently"),
-                         "result": f"EPS {e.get('eps')} vs. {e.get('est')} expected ({(e.get('surprisePct') or 0):+.1f}%); stock {f1(e['move'])}.", "why": auto_earn[e["sym"]]})
-    # ---- what to watch ----
-    watch = []
-    for c in cal_today[:4]:
-        low = c["name"].lower()
-        why = next((w for k, w in _RELEASE_WHY if k in low), "Scheduled release; compare the number with the consensus forecast.")
-        watch.append({"t": c.get("et", "") + " ET" if c.get("et") else "Today", "e": c["name"], "why": why})
-    if ups:
-        tops = ", ".join(f"{e['sym']} ({e.get('when') or 'today'})" for e in ups[:5])
-        watch.append({"t": "Today", "e": f"{len(ups)} S&P 500 companies report", "why": f"Largest by market value: {tops}. Guidance and margins move stocks more than the headline EPS beat."})
-    fomc = macro_.get("fomc")
-    if fomc:
-        days = (date.fromisoformat(fomc) - date.fromisoformat(day)).days
-        if 0 <= days <= 21:
-            watch.append({"t": date.fromisoformat(fomc).strftime("%b %-d"), "e": "Next FOMC decision" + (" is today" if days == 0 else f" in {days} days"),
-                          "why": "Every inflation, jobs and yield move between now and then shifts what traders expect the Fed to do."})
+            sp = e.get("surprisePct")
+            earn.append({"sym": e["sym"], "name": e.get("name", ""), "when": "Reported " + (f"{date.fromisoformat(e['date']):%a %b} {date.fromisoformat(e['date']).day}" if e.get("date") else "recently"),
+                         "result": f"EPS ${e.get('eps'):.2f} vs. ${e.get('est'):.2f} expected (" + ("in line" if sp == 0 else f"{sp:+.1f}%") + f"); stock {f1(e['move'])}.", "why": auto_earn[e["sym"]]})
+    # ---- what to watch: only what is still ahead ----
+    watch = [dict(w) for w in watch_items]
     best = None
     for g in od.get("groups", []):
         for m in g.get("markets", []):
             if best is None or abs(m["pct"] - 50) < abs(best[1]["pct"] - 50):
                 best = (g, m)
-    if best and abs(best[1]["pct"] - 50) <= 35:
+    if best and abs(best[1]["pct"] - 50) <= 15:
         g, m = best
-        watch.append({"t": "Odds", "e": f"{g.get('event') or g['title']}: {m['label']} at {m['pct']:.0f}%", "why": "Prediction markets price this close to a coin flip, so a surprise in the data can swing it quickly (Kalshi)."})
+        watch.append({"t": "Odds", "e": f"{g.get('event') or g['title']}: {m['label']} at {m['pct']:.0f}%", "why": "Prediction markets price this near a coin flip, so a surprise in the data can swing it quickly (Kalshi)."})
     lvl_notes = []
     for l in levels:
         near = []
@@ -1134,36 +1376,81 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, cal_today, 
     # ---- anything wild ----
     wild = []
     if br.get("n") and br["adv"] / br["n"] >= 0.8:
-        wild.append({"tag": "BREADTH", "h": f"{br['adv']} of {br['n']} S&P 500 stocks are rising", "body": "That is unusually broad participation. Moves with this many stocks up tend to reflect macro news (rates, oil, policy) more than individual company stories."})
+        wild.append({"tag": "BREADTH", "h": f"{br['adv']} of {br['n']} S&P 500 stocks " + (f"rose on {dl}" if past else "are rising"), "body": "That is unusually broad participation. Moves with this many stocks up tend to reflect macro news (rates, oil, policy) more than individual company stories."})
     elif br.get("n") and br["adv"] / br["n"] <= 0.2:
-        wild.append({"tag": "BREADTH", "h": f"Only {br['adv']} of {br['n']} S&P 500 stocks are rising", "body": "That is a very one-sided tape. Selling this broad is usually driven by macro fear, not stock-specific news."})
+        wild.append({"tag": "BREADTH", "h": f"Only {br['adv']} of {br['n']} S&P 500 stocks " + (f"rose on {dl}" if past else "are rising"), "body": "That is a very one-sided tape. Selling this broad is usually driven by macro fear, not stock-specific news."})
     top_mv = max([m for side in ("gainers", "losers") for m in (mv.get(side) or [])], key=lambda m: abs(m.get("pct") or 0), default=None)
     if top_mv and abs(top_mv["pct"]) >= 8:
-        wild.append({"tag": "MOVER", "h": f"{top_mv['name']} ({top_mv['sym']}) is {f1(top_mv['pct'])}", "body": f"The largest one-day move in the S&P 500 today, in {top_mv.get('sector') or 'its sector'}. Moves this size for a large company usually come from earnings, guidance or a deal."})
+        wild.append({"tag": "MOVER", "h": f"{top_mv['name']} ({top_mv['sym']}) " + (f"closed {dl} {f1(top_mv['pct'])}" if past else f"is {f1(top_mv['pct'])}"), "body": ("The largest one-day move in the S&P 500 on " + dl if past else "The largest one-day move in the S&P 500 today") + f", in {top_mv.get('sector') or 'its sector'}. Moves this size for a large company usually come from earnings, guidance or a deal."})
     if None not in (rut, ixic) and abs(rut - ixic) >= 1.5:
         wild.append({"tag": "SPREAD", "h": f"A {abs(rut - ixic):.1f}-point gap between the Russell 2000 ({f1(rut)}) and the Nasdaq ({f1(ixic)})", "body": "Big gaps between index groups mark rotation days, when money moves between styles instead of in or out of stocks."})
     if tn and tn.get("price") is not None:
         hist = (macro_.get("history") or {}).get("DGS10") or []
-        since = next((h for h in reversed(hist[:-1]) if h[1] is not None and h[1] >= tn["price"]), None)
+        since_ = next((h for h in reversed(hist[:-1]) if h[1] is not None and h[1] >= tn["price"]), None)
         if tn["price"] >= 4.5:
-            ago = None if since is None else (int(day[:4]) - int(since[0][:4])) * 12 + int(day[5:7]) - int(since[0][5:7])
-            note = ("This is the highest monthly level in the roughly ten years of data on this site." if since is None else
-                    "Yields have sat at or above this level for months." if ago <= 3 else f"The monthly reading was last this high in {date.fromisoformat(since[0][:7] + '-01').strftime('%b %Y')}.")
-            wild.append({"tag": "RATES", "h": f"The 10-year Treasury yield is {tn['price']:.2f}%", "body": note + " High yields compete with stocks for money and raise borrowing costs across the economy."})
+            ago = None if since_ is None else (int(day[:4]) - int(since_[0][:4])) * 12 + int(day[5:7]) - int(since_[0][5:7])
+            note = ("This is the highest monthly level in the roughly ten years of data on this site." if since_ is None else
+                    "Yields have sat at or above this level for months." if ago <= 3 else f"The monthly reading was last this high in {date.fromisoformat(since_[0][:7] + '-01').strftime('%b %Y')}.")
+            wild.append({"tag": "RATES", "h": f"The 10-year Treasury yield {'ended' if past else 'is'} {tn['price']:.2f}%", "body": note + " High yields compete with stocks for money and raise borrowing costs across the economy."})
     for l in levels[:1]:
         if l.get("offHigh") is not None and l["offHigh"] <= -10:
             wild.append({"tag": "DRAWDOWN", "h": f"{l['n']} is {abs(l['offHigh']):.1f}% below its 52-week high", "body": "A drop of 10% or more from the high is the textbook definition of a market correction."})
     wild = wild[:4]
     srcs = [{"t": f"{h['source']}: {h['title'][:100]}", "u": h["link"]} for h in sorted([h for h in pool_rel if h.get("type") == "Publication" and h.get("source") != "Yahoo Finance"],
                                                                                             key=lambda h: h["published"], reverse=True)[:5]]
-    return {"headline": headline, "lede": lede, "market": {"title": "What is moving the market", "points": pts},
+    return {"headline": headline, "lede": lede, "session": sess.isoformat() if sess else None, "past": past,
+            "market": {"title": f"What moved the market {dl}" if past else "What is moving the market", "points": pts},
             "data": {"bottom": bottom, "rows": rows}, "earnings": earn, "watch": watch, "wild": wild, "sources": srcs}
 
 
+def _indicator_reads(latest):
+    """Plain reads of the latest economic releases, each tagged positive / negative / mixed for markets and the economy."""
+    def num(x):
+        try:
+            return float(str(x).replace("%", "").replace("K", "").replace("+", "").replace("M", ""))
+        except ValueError:
+            return None
+    # polarity: +1 means a higher reading is good for markets/economy, -1 means higher is bad
+    POL = {"CPIAUCSL": (-1, "Inflation", "inflation pressure rising", "inflation pressure easing"), "CPILFESL": (-1, "Core inflation", "underlying inflation pressure rising", "underlying inflation pressure easing"),
+           "UNRATE": (-1, "Unemployment", "the labor market is loosening", "the labor market is tightening"), "PAYEMS": (1, "Hiring", "hiring picked up", "hiring slowed"),
+           "RSAFS": (1, "Consumer spending", "spending picked up", "spending cooled"), "ICSA": (-1, "Layoff claims", "layoffs are rising", "layoffs are falling"),
+           "UMCSENT": (1, "Consumer sentiment", "consumer mood is improving", "consumer mood is worsening")}
+    # these are changes (monthly sales growth, jobs added), so the sign of the reading itself matters: slower growth is
+    # still growth, and only a drop is a negative
+    GROWTH = {"RSAFS": ("spending", "rose", "fell"), "PAYEMS": ("employers", "added jobs", "cut jobs")}
+    reads = []
+    for row in latest:
+        pol = POL.get(row["id"])
+        a, b = num(row["act"]), num(row["prior"])
+        if not pol or a is None or b is None:
+            continue
+        diff = a - b
+        if row["id"] in GROWTH:
+            who, up, down = GROWTH[row["id"]]
+            if a < 0:
+                sig, txt = "neg", f"{who[0].upper() + who[1:]} {down} ({row['act']}, after {row['prior']})."
+            elif diff >= 0:
+                sig, txt = "pos", f"{pol[2][0].upper() + pol[2][1:]} ({row['act']}, up from {row['prior']})."
+            else:
+                sig, txt = "mix", f"{who[0].upper() + who[1:]} still {up}, but more slowly ({row['act']}, after {row['prior']})."
+        elif abs(diff) < 1e-9:
+            sig, txt = "mix", f"Unchanged from {row['prior']}."
+        else:
+            good = (diff > 0) == (pol[0] > 0)
+            sig = "pos" if good else "neg"
+            phrase = pol[2] if diff > 0 else pol[3]
+            txt = f"{phrase[0].upper() + phrase[1:]} ({'up' if diff > 0 else 'down'} from {row['prior']})."
+        reads.append({"id": row["id"], "sig": sig, "read": txt})
+    return reads
+
+
 def digest():
-    """Morning briefing built only from data the site already has plus futures, global indexes and index levels."""
-    ct = _ct_now()
-    day = ct.date().isoformat()
+    """Daily briefing built only from data the site already has plus futures, global indexes and index levels.
+    An edition belongs to one NYSE session: on weekends and holidays the last session's edition is refreshed, never a new date."""
+    clock = market_clock()
+    now_ny = clock["now"]
+    day = ds(clock["edition"])
+    nyday = ds(clock["today"])
     dash, macro_, earn = read("dashboard.json", {}) or {}, read("macro.json", {}) or {}, read("earnings.json", {}) or {}
     heads, od = read("headlines.json", {}) or {}, read("odds.json", {}) or {}
 
@@ -1181,7 +1468,7 @@ def digest():
                            ("gold", "Gold", "FUT"), ("btc", "Bitcoin", "SPOT"), ("vix", "VIX", "IDX")):
         t = tiles.get(tid)
         if t:
-            macro_rows.append({"n": name, "tag": tag, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2)})
+            macro_rows.append({"n": name, "tag": tag, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2), "time": t.get("time")})
     world = [x for x in (quote("^STOXX50E", "Euro Stoxx 50", "EUROPE"), quote("^FTSE", "FTSE 100", "UK"), quote("^N225", "Nikkei 225", "JAPAN"),
                          quote("^HSI", "Hang Seng", "HK")) if x]
     # key levels: prior close vs 50- and 200-day averages and the 52-week range
@@ -1196,20 +1483,22 @@ def digest():
         levels.append({"n": name, "price": r(px, 2), "ma50": r(ma(50), 2), "ma200": r(ma(200), 2), "hi52": r(max(c), 2), "lo52": r(min(c), 2),
                        "vs50": r((px / ma(50) - 1) * 100, 2) if ma(50) else None, "vs200": r((px / ma(200) - 1) * 100, 2) if ma(200) else None,
                        "offHigh": r((px / max(c) - 1) * 100, 2)})
-    # economic calendar: today and the rest of the week (Central time)
+    # economic calendar, New York dates: today's releases and the next seven days
     cal = macro_.get("calendar", [])
-    end = (ct.date() + timedelta(days=7)).isoformat()
-    cal_today = [c for c in cal if c["date"] == day]
-    cal_week = [c for c in cal if day < c["date"] <= end]
-    # earnings today, split by timing, plus reports that already landed in the last two days
-    ups = [e for e in earn.get("upcoming", []) if e.get("date") == day]
-    rec = [e for e in earn.get("recent", []) if e.get("date") >= (ct.date() - timedelta(days=2)).isoformat()]
-    ups.sort(key=lambda e: -(e.get("mcap") or 0))
-    rec.sort(key=lambda e: -(e.get("mcap") or 0))
-    keep = ("sym", "name", "date", "when", "mcap", "est", "eps", "surprisePct", "move", "beat", "sector")
-    trim = lambda e: {k: e.get(k) for k in keep}  # noqa: E731
+    end = ds(clock["today"] + timedelta(days=7))
+    cal_today = [c for c in cal if c["date"] == nyday]
+    cal_week = [c for c in cal if nyday < c["date"] <= end]
+    # earnings today that haven't reported yet (a company leaves once its report time has passed), plus reports from the
+    # last three sessions (so Monday still shows last week's late reporters)
+    todays = [e for e in earn.get("upcoming", []) + earn.get("pending", []) if e.get("date") == nyday and e.get("eps") is None]
+    todays.sort(key=lambda e: -(e.get("mcap") or 0))
+    ups = [e for e in todays if not report_passed(e, now_ny)]
+    since = ds(prev_trading_day(prev_trading_day(clock["session"])))
+    rec = sorted([e for e in earn.get("recent", []) if (e.get("date") or "") >= since], key=lambda e: -(e.get("mcap") or 0))
+    keep = ("sym", "name", "date", "when", "mcap", "est", "eps", "surprisePct", "move", "beat", "result", "sector")
+    trim = lambda e: {**{k: e.get(k) for k in keep}, **({"status": "pending"} if e.get("eps") is None and report_passed(e, now_ny) else {})}  # noqa: E731
     # headlines from the last 24 hours, notable first
-    cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+    cutoff = (_utcnow() - timedelta(hours=24)).isoformat()
     spam = ("lost money", "who lost", "class action", "securities fraud", "law firm", "attorney", "investigation on behalf", "investors who", "lawsuit",
             "reminds investors", "deadline", "recover", "losses")
     pool = [h for h in heads.get("items", []) if (h.get("published") or "") >= cutoff and h.get("type") != "SEC filing"
@@ -1219,29 +1508,39 @@ def digest():
     rel = sorted([h for h in pool if h.get("type") != "Publication" and h.get("notable")], key=lambda h: h["published"], reverse=True)
     news = pubs[:6] + rel[:4]
     news.sort(key=lambda h: h["published"], reverse=True)
-    # things to watch: FOMC proximity, today's releases, biggest reporters
-    watch = []
-    fomc = macro_.get("fomc")
-    if fomc:
-        days = (date.fromisoformat(fomc) - ct.date()).days
-        watch.append({"t": date.fromisoformat(fomc).strftime("%b %-d"), "e": "Next FOMC decision" + (" is today" if days == 0 else f" in {days} days"), "why": f"Fed funds target now {macro_.get('target', ['—'])[0]}–{macro_.get('target', ['', '—'])[-1]}%" if macro_.get("target") else ""})
-    for c in cal_today[:4]:
-        watch.append({"t": "Today", "e": c["name"], "why": "Scheduled release"})
-    for e in ups[:3]:
-        watch.append({"t": e.get("when") or "Today", "e": f"{e['sym']} reports", "why": f"EPS estimate {e['est']}" if e.get("est") is not None else "Earnings"})
+    # things to watch: only what is still ahead
+    watch_items = _watch_items(clock, macro_, earn, ups)
+    tgt = macro_.get("target")
+    watch = [dict(w) for w in watch_items]
+    for w in watch:
+        if w["e"].startswith("FOMC") and tgt and None not in tgt:
+            w["why"] = f"Fed funds target now {tgt[0]:.2f}–{tgt[-1]:.2f}%"
     # headline summary: plain statements generated from the numbers, no editorial
     top = []
+    sess = session_day(tiles)
+    past = bool(sess) and (clock["state"] != "open" or sess < clock["today"])
+    past_day = f"{sess:%A}" if (sess and past) else ""
     es = next((f for f in futures if f["sym"] == "ES=F"), None)
-    if es and es["pct"] is not None:
-        top.append({"lead": f"S&P futures are {'up' if es['pct'] >= 0 else 'down'} {abs(es['pct']):.2f}%.",
+    fut_ok = _futures_window(clock, es)
+    spx_t, ixic_t = tiles.get("spx") or {}, tiles.get("ixic") or {}
+    if fut_ok:
+        top.append({"lead": f"S&P futures are {'up' if es['pct'] >= 0 else 'down'} {abs(es['pct']):.2f}% ahead of {_next_open_label(clock)}.",
                     "rest": "Nasdaq 100 futures " + next((f"{f['pct']:+.2f}%" for f in futures if f["sym"] == "NQ=F" and f["pct"] is not None), "n/a") + "."})
+    if spx_t.get("pct") is not None:
+        if past:
+            top.append({"lead": f"On {past_day} the S&P 500 closed {'up' if spx_t['pct'] >= 0 else 'down'} {abs(spx_t['pct']):.2f}%.",
+                        "rest": "Nasdaq " + (f"{ixic_t['pct']:+.2f}%" if ixic_t.get("pct") is not None else "n/a") + "."})
+        else:
+            top.append({"lead": f"The S&P 500 is {'up' if spx_t['pct'] >= 0 else 'down'} {abs(spx_t['pct']):.2f}%.",
+                        "rest": "Nasdaq " + (f"{ixic_t['pct']:+.2f}%" if ixic_t.get("pct") is not None else "n/a") + "."})
     tn = tiles.get("tnx")
     if tn and tn.get("price") is not None:
-        top.append({"lead": f"The 10-year yield is {tn['price']:.2f}%,", "rest": f"{'up' if (tn['chg'] or 0) >= 0 else 'down'} {abs((tn['chg'] or 0) * 100):.0f} bp on the day."})
-    best = max(rec + ups, key=lambda e: abs(e.get("surprisePct") or 0), default=None)
+        top.append({"lead": f"The 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}%,", "rest": f"{'up' if (tn['chg'] or 0) >= 0 else 'down'} {abs((tn['chg'] or 0) * 100):.0f} bp on {past_day or 'the day'}."})
+    best = max(rec, key=lambda e: abs(e.get("surprisePct") or 0), default=None)
     if best and best.get("surprisePct") is not None:
-        top.append({"lead": f"{best['sym']} {'beat' if best['surprisePct'] >= 0 else 'missed'} by {abs(best['surprisePct']):.1f}%.",
-                    "rest": f"EPS {best['eps']} vs. {best['est']} expected."})
+        sp = best["surprisePct"]
+        top.append({"lead": f"{best['sym']} " + ("matched estimates." if sp == 0 else f"{_beat_word(sp)} by {abs(sp):.1f}%."),
+                    "rest": f"EPS ${best['eps']:.2f} vs. ${best['est']:.2f} expected."})
     shift = None
     for g in od.get("groups", []):
         for m in g["markets"]:
@@ -1253,78 +1552,50 @@ def digest():
     if news:
         top.append({"lead": "Top headline:", "rest": news[0]["title"]})
     # ---- rule-based commentary: plain-English reads generated from the numbers (no AI, no cost) ----
-    def num(x):
-        try:
-            return float(str(x).replace("%", "").replace("K", "").replace("+", "").replace("M", ""))
-        except ValueError:
-            return None
-    # polarity: +1 means a higher reading is good for markets/economy, -1 means higher is bad
-    POL = {"CPIAUCSL": (-1, "Inflation", "inflation pressure rising", "inflation pressure easing"), "CPILFESL": (-1, "Core inflation", "underlying inflation pressure rising", "underlying inflation pressure easing"),
-           "UNRATE": (-1, "Unemployment", "the labor market is loosening", "the labor market is tightening"), "PAYEMS": (1, "Hiring", "hiring picked up", "hiring slowed"),
-           "RSAFS": (1, "Consumer spending", "spending picked up", "spending cooled"), "ICSA": (-1, "Layoff claims", "layoffs are rising", "layoffs are falling"),
-           "UMCSENT": (1, "Consumer sentiment", "consumer mood is improving", "consumer mood is worsening")}
-    reads = []
-    for row in macro_.get("latest", []):
-        pol = POL.get(row["id"])
-        a, b = num(row["act"]), num(row["prior"])
-        if not pol or a is None or b is None:
-            continue
-        diff = a - b
-        if abs(diff) < 1e-9:
-            sig, txt = "mix", f"Unchanged from {row['prior']}."
-        else:
-            good = (diff > 0) == (pol[0] > 0)
-            sig = "pos" if good else "neg"
-            phrase = pol[2] if diff > 0 else pol[3]
-            txt = f"{phrase[0].upper() + phrase[1:]} ({'up' if diff > 0 else 'down'} from {row['prior']})."
-        reads.append({"id": row["id"], "sig": sig, "read": txt})
+    reads = _indicator_reads(macro_.get("latest", []))
     auto_earn = {}
     for e in rec:
         sp, mv = e.get("surprisePct"), e.get("move")
         if sp is None or mv is None:
             continue
-        beat = sp >= 0
         size = "a big" if abs(sp) >= 10 else "a modest" if abs(sp) >= 3 else "a slim"
-        if beat and mv < -1:
+        if sp == 0:
+            txt = f"EPS matched the estimate; the stock {'rose' if mv > 0 else 'fell'} {abs(mv):.1f}%, so the outlook and the details did the talking."
+        elif sp > 0 and mv < -1:
             txt = f"Beat by {sp:.1f}% but the stock fell {abs(mv):.1f}%: expectations were high, or guidance and the mix of results disappointed."
-        elif beat and mv > 1:
+        elif sp > 0 and mv > 1:
             txt = f"{size.capitalize()} beat ({sp:+.1f}%), rewarded with a {mv:.1f}% gain."
-        elif not beat and mv > 1:
+        elif sp < 0 and mv > 1:
             txt = f"Missed by {abs(sp):.1f}% yet rose {mv:.1f}%: the bar was low or the outlook helped."
-        elif not beat and mv < -1:
+        elif sp < 0 and mv < -1:
             txt = f"{size.capitalize()} miss ({sp:+.1f}%), punished with a {abs(mv):.1f}% drop."
         else:
-            txt = f"{'Beat' if beat else 'Missed'} by {abs(sp):.1f}%; the stock barely moved ({mv:+.1f}%)."
+            txt = f"{'Beat' if sp > 0 else 'Missed'} by {abs(sp):.1f}%; the stock barely moved ({mv:+.1f}%)."
         auto_earn[e["sym"]] = txt
     tone_bits = []
-    if es and es["pct"] is not None and _before_open():
+    if fut_ok:
         p = es["pct"]
         tone_bits.append("S&P futures are " + ("sharply lower" if p <= -1 else "lower" if p <= -0.3 else "sharply higher" if p >= 1 else "higher" if p >= 0.3 else "little changed") + f" ({p:+.2f}%)")
     vx = tiles.get("vix")
     if vx and vx.get("pct") is not None:
-        tone_bits.append(f"the VIX is {vx['price']:.1f} ({vx['pct']:+.1f}%), " + ("a sign of rising caution" if vx["pct"] > 5 else "a sign of calm" if vx["pct"] < -5 else "steady"))
+        tone_bits.append(f"the VIX {'ended at' if past else 'is'} {vx['price']:.1f} ({vx['pct']:+.1f}%), " + ("a sign of rising caution" if vx["pct"] > 5 else "a sign of calm" if vx["pct"] < -5 else "steady"))
     if tn and tn.get("chg") is not None:
-        tone_bits.append(f"the 10-year yield is {tn['price']:.2f}% ({tn['chg'] * 100:+.0f} bp)")
+        tone_bits.append(f"the 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}% ({tn['chg'] * 100:+.0f} bp)")
     br2 = dash.get("breadth")
     if br2 and br2.get("n"):
-        tone_bits.append(f"{br2['adv']} of {br2['n']} S&P 500 stocks are up")
+        tone_bits.append(f"{br2['adv']} of {br2['n']} S&P 500 stocks " + (f"rose on {past_day}" if past_day else "are up"))
     secs = sorted(dash.get("sectors", []), key=lambda x: x.get("pct") or 0)
     if len(secs) >= 2:
-        tone_bits.append(f"{secs[-1]['name']} leads ({secs[-1]['pct']:+.1f}%) and {secs[0]['name']} lags ({secs[0]['pct']:+.1f}%)")
-    lvl_reads = []
-    for l in levels:
-        v50, v200 = l.get("vs50"), l.get("vs200")
-        if v50 is None or v200 is None:
-            continue
-        trend = ("above both averages: trend intact" if v50 > 0 and v200 > 0 else "below both averages: trend broken" if v50 < 0 and v200 < 0
-                 else "below the 50-day but above the 200-day: pullback inside an uptrend" if v200 > 0 else "above the 50-day but below the 200-day: bouncing in a downtrend")
-        lvl_reads.append({"n": l["n"], "read": f"{trend}; {abs(l['offHigh']):.1f}% below its 52-week high."})
+        tone_bits.append(f"{secs[-1]['name']} {'led' if past_day else 'leads'} ({secs[-1]['pct']:+.1f}%) and {secs[0]['name']} {'lagged' if past_day else 'lags'} ({secs[0]['pct']:+.1f}%)")
+    lvl_reads = [{"n": l["n"], "read": _trend_read(l)} for l in levels if l.get("vs50") is not None and l.get("vs200") is not None]
     auto = {"tone": ("; ".join(tone_bits)[0].upper() + "; ".join(tone_bits)[1:] + ".") if tone_bits else "", "reads": reads, "earnings": auto_earn, "levels": lvl_reads}
-    auto["story"] = attempt("auto story", _auto_story, day, tiles, dash, futures, levels, macro_, ups, rec, cal_today, heads, od, reads, auto_earn, es, tn, default=None)
-    write("digest.json", {"auto": auto, "updated": now_iso(), "date": day, "top": top, "futures": futures, "macro": macro_rows, "world": world,
+    auto["story"] = attempt("auto story", _auto_story, day, tiles, dash, futures, levels, macro_, ups, rec, watch_items, heads, od, reads, auto_earn, es, tn, clock, default=None)
+    write("digest.json", {"auto": auto, "updated": now_iso(), "date": day, "session": ds(sess) if sess else None, "past": past,
+                          "market": clock["state"], "holiday": clock["holiday"], "earlyClose": clock["earlyClose"],
+                          "top": top, "futures": futures, "macro": macro_rows, "world": world,
                           "levels": levels, "calToday": cal_today, "calWeek": cal_week[:14], "latest": macro_.get("latest", [])[:8],
-                          "reportingToday": [trim(e) for e in ups[:14]], "reported": [trim(e) for e in rec[:10]], "news": news, "watch": watch,
-                          "breadth": dash.get("breadth"), "odds": od.get("groups", [])})
+                          "reportingToday": [trim(e) for e in todays[:14]], "reported": [trim(e) for e in rec[:10]], "reportedSince": since,
+                          "news": news, "watch": watch, "breadth": dash.get("breadth"), "odds": od.get("groups", [])})
 
 
 SCREENER_MIN_ROWS = 500
