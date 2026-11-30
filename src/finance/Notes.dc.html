@@ -92,27 +92,35 @@
 class Component extends DCLogic {
   componentDidMount() {
     var self = this;
+    var asked = (self.state || {}).m;
+    /* the newest note loads in the same moment as the archive list, so the intro shows after one round trip */
+    if (!asked) DC.load('/data/finance/notes/latest.json').then(function (n) {
+      var st = self.state || {};
+      if (n && n.month && !st.note && (!st.m || st.m === n.month)) self.setState({ m: n.month, note: n });
+    }, function () { /* the index path below still loads it */ });
     DC.load('/data/finance/notes/index.json').then(function (ix) {
       self.setState({ ix: ix });
-      var want = (self.state || {}).m || ((ix.notes || [])[0] || {}).month;
-      if (want) self.open(want);
-      else self.setState({ none: true });
-    }, function () { self.setState({ none: true }); });
+      var st = self.state || {}, want = st.m || ((ix.notes || [])[0] || {}).month;
+      if (want && !(st.note && st.note.month === want)) self.open(want, true);
+      else if (!want) self.setState({ none: true });
+    }, function () { if (!(self.state || {}).note) self.setState({ none: true }); });
   }
-  open(m) {
+  open(m, keep) {
     var self = this;
-    this.setState({ m: m, note: null });
+    this.setState({ m: m, note: keep && (this.state || {}).note && this.state.note.month === m ? this.state.note : null });
     try { history.replaceState(null, '', '?m=' + m); } catch (e) {}
-    DC.load('/data/finance/notes/' + m + '.json').then(function (n) { self.setState({ note: n }); }, function () { self.setState({ none: true }); });
+    DC.load('/data/finance/notes/' + m + '.json').then(function (n) { if ((self.state || {}).m === m) self.setState({ note: n }); }, function () { self.setState({ none: true }); });
   }
   renderVals() {
     var S = this.state || {}, self = this, N = S.note, ix = (S.ix || {}).notes || [];
+    /* readers see 'Nov 1, 2026', never '2026-11-01' (older notes were written with ISO dates) */
+    var nice = function (t) { return String(t || '').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, function (x, y, mo, d) { return new Date(Date.UTC(+y, +mo - 1, +d, 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }); };
     var archive = ix.map(function (n) { var on = n.month === S.m; return { label: n.label.replace(/ \(.*\)$/, '') + (n.partial ? ' · to date' : ''), on: on ? 'true' : 'false', cls: 't-tab' + (on ? ' is-on' : ''), pick: function () { self.open(n.month); } }; });
     return {
       tag: N ? (N.partial ? 'MONTH TO DATE' : 'FINAL') : 'LOADING…', title: N ? N.label.replace(/ \(.*\)$/, '') : 'Data notes',
-      lead: N ? N.lead : '', meta: N ? 'Published ' + F.day(N.published) + ' ' + F.time(N.published) + ' ' + window.TZL + (N.partial ? '. A month-to-date edition; the full month replaces it in the first week of next month.' : '.') : '',
+      lead: N ? nice(N.lead) : 'Loading this month\'s note…', meta: N ? 'Published ' + F.day(N.published) + ' ' + F.time(N.published) + ' ' + window.TZL + (N.partial ? '. A month-to-date edition; the full month replaces it in the first week of next month.' : '.') : '',
       archive: archive, hasArchive: archive.length > 1, none: !!S.none, noneText: 'No notes published yet.',
-      sections: N ? N.sections.map(function (s, i) { return { i: i + 1, h: s.h, src: s.src, items: s.items }; }) : [],
+      sections: N ? N.sections.map(function (s, i) { return { i: i + 1, h: s.h, src: nice(s.src), items: (s.items || []).map(nice) }; }) : [],
       print: function () { window.print(); }
     };
   }
