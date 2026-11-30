@@ -372,15 +372,15 @@
       g.fact('TO TEN MILE');
       g.text('TO TEN MILE ↓', cx + 16, 230, { size: 8, color: C.dim });
       // lots
-      var lots = [[180, 'YOU', C.hi], [222, '', C.dim], [258, '', C.dim], [270, 'JEFF', C.g], [290, '', C.dim], [318, '', C.dim], [0, 'ADAM', C.amber], [40, '', C.dim], [140, '', C.dim], [62, 'ROB', C.g], [118, '', C.dim]];
+      var lots = [[180, 'YOU', C.hi], [222, '', C.dim], [258, '', C.dim], [270, 'SHOP', C.g], [290, '', C.dim], [318, '', C.dim], [0, 'FORT', C.amber], [40, '', C.dim], [140, '', C.dim], [62, 'LOT 9', C.g], [118, '', C.dim]];
       lots.forEach(function (L) {
         var a = L[0] * Math.PI / 180, hx = cx + Math.cos(a) * 82, hy = cy + Math.sin(a) * 66;
         var small = L[1] === 'YOU';
         g.rect(hx - (small ? 9 : 13), hy - (small ? 7 : 10), small ? 18 : 26, small ? 14 : 20, L[2], small ? 1.6 : 1);
         if (L[1]) g.text(L[1], hx, hy + (L[0] === 270 ? -16 : 24), { size: 9, color: L[2], align: 'center' });
-        if (L[1] === 'ADAM') { g.rect(hx - 22, hy - 18, 44, 36, C.amber, 1, [2, 2]); g.circle(hx + 18, hy, 3, C.amber); }
+        if (L[1] === 'FORT') { g.rect(hx - 22, hy - 18, 44, 36, C.amber, 1, [2, 2]); g.circle(hx + 18, hy, 3, C.amber); }
       });
-      g.fact('YOU · JEFF · ADAM · ROB');
+      g.fact('YOU · SHOP · FORT · LOT 9');
       person(g, cx, cy + 4, C.hi); g.fact('YOU ARE HERE'); g.text('YOU ARE HERE', cx, cy + 18, { size: 7, color: C.hi, align: 'center' });
       if (F(v, 'refugees')) for (var c = 0; c < 6; c++) car(g, cx - 8, 150 + c * 13 + Math.sin(t + c) * .5, C.amber, false);
       // wind + plume
