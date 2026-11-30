@@ -265,7 +265,9 @@ def check_digest(clock, g, ed, d, src, r):
         r.stale(page, f"Digest is dated {gdate}; today is {clock.today}", "check the digest job in refresh-finance")
 
     if clock.state in ("open", "post") and clock.minutes_since_open() > 75:
-        m = PREMARKET.findall(words)
+        # "KR Thu before the open" and "Reports before the open" are earnings times, not a claim the session hasn't started.
+        session_words = re.sub(r"(?:reports\s+|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\s+)before the open", " ", words, flags=re.I)
+        m = PREMARKET.findall(session_words)
         if m:
             r.stale(page, f"auto story uses pre-market wording after the open: {', '.join(sorted(set(x.lower() for x in m)))} "
                           f"(written {fmt(upd)})",
