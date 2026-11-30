@@ -165,6 +165,7 @@
 <sc-for list="{{sg.denseTabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
 <input class="s-input" style="width: 150px; min-height: 36px; font-size: 16px" type="search" placeholder="Filter players" value="{{sg.q}}" onInput="{{sg.onQ}}" aria-label="Filter players by name">
 </div>
+<sc-if value="{{sg.autoOut}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 0 0 8px">{{sg.autoOut}}</p></sc-if>
 <sc-if value="{{sg.hasOuts}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 0 0 8px">Marked out (your what-if, not news): <sc-for list="{{sg.outs}}" as="o"><button type="button" class="s-tab" style="min-height: 44px" onClick="{{o.pick}}">{{o.player}} ({{o.team}}) · put back</button> </sc-for><br>His ice time is shared by teammates at his position in proportion to their minutes (at most +30% each) and their chances are repriced. A quick estimate, not a full rerun.</p></sc-if>
 <sc-if value="{{sg.dist.has}}" hint-placeholder-val="{{false}}">
 <div class="s-card" style="margin: 0 0 10px; padding: 10px">
@@ -178,8 +179,8 @@
 <sc-for list="{{sg.teams}}" as="t" hint-placeholder-count="2">
 <h3 style="margin: 14px 0 6px; font-size: var(--fs); letter-spacing: calc(.08em*var(--ls,1))">{{t.abbr}}</h3>
 <div class="s-scroll" tabindex="0"><table class="{{sg.tcls}}">
-<thead><tr><th scope="col" class="l">Player</th><th scope="col">Expected shots</th><th scope="col">Most likely</th><sc-for list="{{sg.heads}}" as="h"><th scope="col">{{h.t}}</th></sc-for><th scope="col">Ceiling</th><th scope="col">Spread</th><th scope="col">Anytime goal</th><th scope="col">Ice time</th><th scope="col">What if he sits</th></tr></thead>
-<tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><button type="button" class="s-linkbtn" onClick="{{r.showDist}}" aria-label="Show {{r.player}}'s full range">{{r.player}}</button> <span class="dim">{{r.pos}}</span><sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><span class="dim" style="display: block; font-size: var(--fs-sm); font-weight: 400">{{r.flag}}</span></sc-if></th><td style="color: var(--wh); font-weight: 600">{{r.mean}}</td><td>{{r.mode}}</td><sc-for list="{{r.cells}}" as="c"><td>{{c.v}}</td></sc-for><td>{{r.ceil}}</td><td class="dim">{{r.spread}}</td><td>{{r.pg}}</td><td class="dim">{{r.toi}}</td><td><button type="button" class="s-tab" style="min-height: 44px" onClick="{{r.outPick}}" aria-label="Mark {{r.player}} out">{{r.outLbl}}</button></td></tr></sc-for></tbody>
+<thead><tr><th scope="col" class="l">Player</th><th scope="col">Expected shots</th><th scope="col">Most likely</th><sc-for list="{{sg.heads}}" as="h"><th scope="col">{{h.t}}</th></sc-for><th scope="col">Ceiling</th><th scope="col">Spread</th><th scope="col">Anytime goal</th><th scope="col">Ice time</th><sc-if value="{{sg.canOut}}" hint-placeholder-val="{{true}}"><th scope="col">What if he sits</th></sc-if></tr></thead>
+<tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><button type="button" class="s-linkbtn" onClick="{{r.showDist}}" aria-label="Show {{r.player}}'s full range">{{r.player}}</button> <span class="dim">{{r.pos}}</span><sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><span class="dim" style="display: block; font-size: var(--fs-sm); font-weight: 400">{{r.flag}}</span></sc-if></th><td style="color: var(--wh); font-weight: 600">{{r.mean}}</td><td>{{r.mode}}</td><sc-for list="{{r.cells}}" as="c"><td>{{c.v}}</td></sc-for><td>{{r.ceil}}</td><td class="dim">{{r.spread}}</td><td>{{r.pg}}</td><td class="dim">{{r.toi}}</td><sc-if value="{{r.canOut}}" hint-placeholder-val="{{true}}"><td><button type="button" class="s-tab" style="min-height: 44px" onClick="{{r.outPick}}" aria-label="Mark {{r.player}} out">{{r.outLbl}}</button></td></sc-if></tr></sc-for></tbody>
 </table></div>
 </sc-for>
 <sc-if value="{{sg.hasG}}" hint-placeholder-val="{{false}}">
@@ -200,6 +201,7 @@
 <div class="s-tabs" role="group" aria-label="Table view" style="margin-bottom: 8px">
 <sc-for list="{{tm.modeTabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
 </div>
+<sc-if value="{{tm.autoOut}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 0 0 8px">{{tm.autoOut}}</p></sc-if>
 <sc-if value="{{tm.hasOuts}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 0 0 8px">Marked out (your what-if, not news): <sc-for list="{{tm.outs}}" as="o"><button type="button" class="s-tab" style="min-height: 44px" onClick="{{o.pick}}">{{o.player}} ({{o.team}}) · put back</button> </sc-for><br>His minutes are shared by his teammates in proportion to their own (at most +25% each) and their projections scale with the extra time. A quick estimate, not a full rerun.</p></sc-if>
 <sc-if value="{{tm.dist.has}}" hint-placeholder-val="{{false}}">
 <div class="s-card" style="margin: 0 0 10px; padding: 10px">
@@ -213,8 +215,8 @@
 <sc-for list="{{tm.teams}}" as="t" hint-placeholder-count="2">
 <h3 style="margin: 14px 0 6px; font-size: var(--fs); letter-spacing: calc(.08em*var(--ls,1))">{{t.abbr}}</h3>
 <div class="s-scroll" tabindex="0"><table class="s-tbl">
-<thead><tr><th scope="col" class="l">Player</th><th scope="col">Minutes</th><th scope="col">Expected attempts</th><th scope="col">Expected makes</th><th scope="col">Most likely</th><sc-for list="{{tm.heads}}" as="h"><th scope="col">{{h.t}}</th></sc-for><th scope="col">What if he sits</th></tr></thead>
-<tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><button type="button" class="s-linkbtn" onClick="{{r.showDist}}" aria-label="Show {{r.player}}'s full range">{{r.player}}</button><sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><span class="dim" style="display: block; font-size: var(--fs-sm); font-weight: 400">{{r.flag}}</span></sc-if></th><td class="dim">{{r.min}}</td><td>{{r.a3}}</td><td style="color: var(--wh); font-weight: 600">{{r.mean}}</td><td>{{r.mode}}</td><sc-for list="{{r.cells}}" as="c"><td>{{c.v}}</td></sc-for><td><button type="button" class="s-tab" style="min-height: 44px" onClick="{{r.outPick}}" aria-label="Mark {{r.player}} out">Out</button></td></tr></sc-for></tbody>
+<thead><tr><th scope="col" class="l">Player</th><th scope="col">Minutes</th><th scope="col">Expected attempts</th><th scope="col">Expected makes</th><th scope="col">Most likely</th><sc-for list="{{tm.heads}}" as="h"><th scope="col">{{h.t}}</th></sc-for><sc-if value="{{tm.canOut}}" hint-placeholder-val="{{true}}"><th scope="col">What if he sits</th></sc-if></tr></thead>
+<tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><button type="button" class="s-linkbtn" onClick="{{r.showDist}}" aria-label="Show {{r.player}}'s full range">{{r.player}}</button><sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><span class="dim" style="display: block; font-size: var(--fs-sm); font-weight: 400">{{r.flag}}</span></sc-if></th><td class="dim">{{r.min}}</td><td>{{r.a3}}</td><td style="color: var(--wh); font-weight: 600">{{r.mean}}</td><td>{{r.mode}}</td><sc-for list="{{r.cells}}" as="c"><td>{{c.v}}</td></sc-for><sc-if value="{{r.canOut}}" hint-placeholder-val="{{true}}"><td><button type="button" class="s-tab" style="min-height: 44px" onClick="{{r.outPick}}" aria-label="Mark {{r.player}} out">Out</button></td></sc-if></tr></sc-for></tbody>
 </table></div>
 </sc-for>
 <p class="s-note" style="margin: 10px 0 0">{{tm.note}}</p>
@@ -233,7 +235,7 @@
 <path d="{{wp.area}}" fill="{{wp.aFill}}" clip-path="url(#wpBot)"></path>
 <line x1="0" y1="120" x2="800" y2="120" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></line>
 <path d="{{wp.line}}" fill="none" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
-<sc-for list="{{wp.marks}}" as="k" hint-placeholder-count="3"><circle cx="{{k.x}}" cy="{{k.y}}" r="5" fill="#ffc53d" stroke="#000" stroke-width="1.5"><title>{{k.t}}</title></circle></sc-for>
+<sc-for list="{{wp.marks}}" as="k" hint-placeholder-count="3"><circle cx="{{k.x}}" cy="{{k.y}}" r="5" fill="#ffb84d" stroke="#000" stroke-width="1.5"><title>{{k.t}}</title></circle></sc-for>
 </svg>
 <div class="s-wp-l s-wp-top">{{wp.hLabel}}</div><div class="s-wp-l s-wp-bot">{{wp.aLabel}}</div>
 </div>
@@ -278,21 +280,24 @@
 <sc-for list="{{scoring}}" as="p" hint-placeholder-count="6">
 <div class="s-game"><span class="d">{{p.when}}</span><span class="hi" style="width: 48px; flex: none">{{p.abbr}}</span><span class="o" style="white-space: normal">{{p.text}}</span><span class="r">{{p.score}}</span></div>
 </sc-for>
+<sc-if value="{{moreScoring}}" hint-placeholder-val="{{false}}"><button type="button" class="s-tab" style="margin-top: 10px; min-height: 44px" aria-expanded="{{scoringOpen}}" onClick="{{toggleScoring}}">{{moreScoringLabel}}</button></sc-if>
 </div>
 </section>
 </sc-if>
 
 <div class="s-cols">
+<sc-if value="{{hasFormPanel}}" hint-placeholder-val="{{true}}">
 <section class="t-panel" aria-label="Recent form">
 <div class="t-ph"><h2>Recent form</h2><span class="dim">{{seriesNote}}</span></div>
 <div class="t-pb">
-<sc-if value="{{noForm}}" hint-placeholder-val="{{false}}"><div class="s-empty">Recent games are not in the feed for this matchup.</div></sc-if>
+
 <sc-for list="{{form}}" as="f" hint-placeholder-count="2">
 <div class="t-th" style="margin-top: 6px">{{f.abbr}}</div>
 <sc-for list="{{f.games}}" as="x" hint-placeholder-count="5"><div class="s-game"><span class="d">{{x.d}}</span><span class="o">{{x.at}} {{x.opp}}</span><span class="{{x.cls}}">{{x.res}}</span><span class="r" style="min-width: 56px">{{x.score}}</span></div></sc-for>
 </sc-for>
 </div>
 </section>
+</sc-if>
 
 <section class="t-panel" aria-label="Injuries">
 <div class="t-ph"><h2>Injuries</h2><span class="dim">ESPN game feed</span></div>
@@ -338,6 +343,8 @@ class Component extends DCLogic {
     var self = this;
     SD.data('model/' + lg + '.json').then(function (m) { self.setState({ model: m }); }, function () {});
     SD.data('teams.json').then(function (x) { self.setState({ index: x }); }, function () {});
+    // the house's pick as it was frozen at the start (the track record's log), for live and finished games
+    if (id) SD.data('track/pregame_' + lg + '.json').then(function (x) { self.setState({ pregame: x }); }, function () { self.setState({ pregame: { games: {} } }); });
     if (['nba', 'nhl', 'ncaab', 'ncaaf'].indexOf(lg) >= 0 && id) SD.data('model/totals_' + lg + '.json').then(function (x) { self.setState({ totals: x }); }, function () {});
     if (lg === 'nhl') { try { var sxv = localStorage.getItem('nskn-sx'), sdv = localStorage.getItem('nskn-sd'); this.setState({ sx: sxv === 'exact' ? 'exact' : 'atleast', sw: localStorage.getItem('nskn-sw') === 'on' ? 'on' : 'off', sd: sdv === 'compact' ? 'compact' : 'comfortable' }); } catch (e) {} }
     if (lg === 'nba' && id) SD.data('props/nba.json').then(function (x) { self.setState({ nbap: x }); }, function () {});
@@ -362,6 +369,13 @@ class Component extends DCLogic {
     var self = this;
     SD.summary(this.lg, this.gid).then(function (g) {
       self.setState({ loading: false, g: g, err: false });
+      // ESPN's game feed only carries recent form for some games: fill it from the two teams' own schedules
+      if (!self.formAsked && !(g.last5 || []).some(function (x) { return x.games.length; }) && g.away && g.home) {
+        self.formAsked = true;
+        [g.away.id, g.home.id].forEach(function (tid) {
+          SD.schedule(self.lg, tid).then(function (sc) { var o = Object.assign({}, self.state.forms); o[tid] = sc.games; self.setState({ forms: o }); }, function () {});
+        });
+      }
       if (g.state === 'in') { clearTimeout(self.timer); self.timer = setTimeout(function () { self.load(); }, 30000); }
       else if (g.state === 'pre') { clearTimeout(self.timer); self.timer = setTimeout(function () { self.load(); }, 300000); }
     }, function () { self.setState({ loading: false, err: true }); });
@@ -400,13 +414,14 @@ class Component extends DCLogic {
     var side = function (t) {
       return { name: t.name || t.short || 'TBD', abbr: t.abbr || '', logo: logo(t) || '', href: t.href || '#', sub: [t.rank ? 'No. ' + t.rank : '', t.record].filter(Boolean).join(' · ') };
     };
-    var info = [g.venue, g.city, g.tv, g.attendance ? F.n(g.attendance) + ' attendance' : '', g.weather].filter(Boolean).join(' · ');
+    // venue line: place, city, crowd and weather (the broadcaster is not part of the venue; it shows with the start time)
+    var info = [g.venue, g.city, g.attendance ? F.n(g.attendance) + ' attendance' : '', g.weather, g.neutral ? 'Neutral site' : ''].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' · ');
     var hexOf = function (t, fb) { return '#' + String((idx[t.id] || {}).color || t.color || fb).replace('#', ''); };
     var color = hexOf(H, '12363B'), acolor = hexOf(A, '18434c');
     var vals = {
       note: g.note, away: side(A), home: side(H), info: info, detail: g.detail,
       score: pre ? 'vs' : (A.score || '0') + '–' + (H.score || '0'),
-      status: pre ? SD.gameDay(g.start) + ' · ' + SD.startTime(g.start, g.tbd) : g.detail,
+      status: pre ? SD.gameDay(g.start) + ' · ' + SD.startTime(g.start, g.tbd) + (g.tv ? ' · ' + g.tv : '') : g.detail,
       stStyle: stStyle(g.state), pill: 's-pill ' + (g.state === 'in' ? 'live' : pre ? 'pre' : 'final'),
       aria: pre ? (A.name || '') + ' at ' + (H.name || '') : (A.name || '') + ' ' + (A.score || '0') + ', ' + (H.name || '') + ' ' + (H.score || '0') + ', ' + (g.detail || '')
     };
@@ -419,6 +434,13 @@ class Component extends DCLogic {
     var m = S.model, p = m ? SD.project(m, A.id, H.id, g.neutral, g.start) : null, proj = { has: false, note: '' };
     var MA = m && m.teams ? m.teams[A.id] : null, MH = m && m.teams ? m.teams[H.id] : null;
     var enough = function (t) { return t && (t.gp >= (m.minGp || 0) || t.prior !== undefined); };
+    // once a game starts, show the pick the house logged before it began (frozen), not today's ratings re-run on it
+    var fz = !pre && S.pregame && S.pregame.games ? S.pregame.games[this.gid] : null, rerun = false;
+    if (fz && String(fz[0]) === String(H.id) && String(fz[1]) === String(A.id)) {
+      p = { pHome: fz[2], pAway: 1 - fz[2], margin: fz[3], hfa: null, ctx: null, qb: null, frozen: fz[4] || '' };
+    } else if (!pre && p) { fz = null; rerun = true; }
+    var frozenNote = function () { return 'The house’s pre-game pick, frozen at the start and logged on the track record' + (p.frozen ? ' (last refreshed ' + SD.gameDay(p.frozen) + ' ' + F.time(p.frozen) + ' ' + window.TZL + ')' : '') + '.'; };
+    var rerunNote = 'Rerun after the game: this game has no logged pre-game pick, so these are today’s house ratings, which already include its result. Not the pre-game pick.';
     var lp = p && g.state === 'in' ? SD.liveProb(m, lg, g, p) : null;
     var wpRaw = p && MA && MH && enough(MA) && enough(MH) ? SD.wpSeries(m, lg, g, p) : null, wp = { has: false };
     if (wpRaw && wpRaw.pts.length > 2) {
@@ -431,25 +453,25 @@ class Component extends DCLogic {
       var hi = Math.max.apply(null, wpRaw.pts.map(function (q) { return q.p; })), lo = Math.min.apply(null, wpRaw.pts.map(function (q) { return q.p; }));
       var perLbl = lg === 'mlb' ? ['1st', '3rd', '5th', '7th', '9th'] : lg === 'ncaab' ? ['Start', '2nd half', 'End'] : (wpRaw.periods === 3 ? ['Start', 'P2', 'P3', 'End'] : ['Start', 'Q2', 'Q3', 'Q4', 'End']);
       var grid = []; for (var gi = 1; gi < wpRaw.periods; gi++) grid.push((gi / wpRaw.periods * 800).toFixed(1));
-      var hcol = '#' + String((idx[H.id] || {}).color || H.color || '3df2ff').replace('#', ''), acol = '#' + String((idx[A.id] || {}).color || A.color || 'ff5470').replace('#', '');
+      var hcol = '#' + String((idx[H.id] || {}).color || H.color || '3df2ff').replace('#', ''), acol = '#' + String((idx[A.id] || {}).color || A.color || 'ff5f56').replace('#', '');
       wp = { has: true, line: line, area: line + ' L' + X(last.f) + ',120 L0,120 Z', grid: grid, xl: perLbl,
         hFill: hcol + 'aa', aFill: acol + 'aa', hLabel: (H.abbr || 'HOME') + ' ↑', aLabel: (A.abbr || 'AWAY') + ' ↓',
         marks: top3.map(function (k) { return { x: X(k.f), y: Y(k.p), t: nm(k) + ' · ' + (k.swing > 0 ? H.abbr : A.abbr) + ' +' + pc(Math.abs(k.swing)) }; }),
         hasSwing: top3.length > 0, swings: top3.map(function (k) { return nm(k) + ' (' + (k.swing > 0 ? H.abbr : A.abbr) + ' +' + pc(Math.abs(k.swing)) + ')'; }).join(' · '),
         sub: g.done ? 'How the game unfolded' : 'Live · updates with each score',
         aria: 'Win probability chart. ' + (H.abbr || 'Home') + ' started at ' + pc(wpRaw.pts[0].p) + ', peaked at ' + pc(hi) + ' and bottomed at ' + pc(lo) + (g.done ? '; final ' + (last.p === 1 ? (H.abbr || 'home') + ' won' : last.p === 0 ? (A.abbr || 'away') + ' won' : 'tie') : '; now ' + pc(last.p)) + '.',
-        note: 'Rebuilt from the scoring plays with the house model: the score at each moment plus the pre-game edge over the time left. Above the line favors ' + (H.abbr || 'home') + ', below favors ' + (A.abbr || 'away') + '.' + (g.done ? ' For a finished game the starting point uses today\'s ratings, which already include this result.' : '') + (lg === 'mlb' ? ' Baseball is placed by half-inning.' : '') };
+        note: 'Rebuilt from the scoring plays with the house model: the score at each moment plus the pre-game edge over the time left. Above the line favors ' + (H.abbr || 'home') + ', below favors ' + (A.abbr || 'away') + '.' + (fz ? ' The starting point is the frozen pre-game pick.' : rerun ? ' The starting point is a rerun with today\'s ratings (no pick was logged), which already include this result.' : '') + (lg === 'mlb' ? ' Baseball is placed by half-inning.' : '') };
     }
     if (p && enough(MA) && enough(MH)) {
       var pre0 = p;
       if (lp) p = Object.assign({}, p, lp);
-      var fav = p.margin >= 0 ? H : A;
+      var fav = p.margin >= 0 ? H : A, toss = Math.abs(p.margin) < 0.05;
       proj = { has: true, aName: A.short || A.abbr, hName: H.short || H.abbr, aP: Math.round(p.pAway * 100) + '%', hP: Math.round(p.pHome * 100) + '%',
-        margin: (fav.abbr || '') + ' by ' + Math.abs(p.margin).toFixed(1), marginNote: m.unit + (p.hfa ? ' · includes ' + p.hfa + ' home edge' : ' · neutral site') + (p.ctx ? ' · ' + p.ctx.join(' · ') : '') + (p.qb ? ' · QBs vs. their team\'s usual: ' + [p.qb.a, p.qb.h].map(function (q) { return (q[0] || '?').split(' ').slice(-1)[0] + ' ' + (q[1] > 0 ? '+' : q[1] < 0 ? '−' : '') + Math.abs(q[1]).toFixed(1); }).join(', ') : ''),
+        margin: toss ? 'Toss-up' : (fav.abbr || '') + ' by ' + Math.abs(p.margin).toFixed(1), marginNote: m.unit + (fz ? ' · pre-game' : p.hfa ? ' · includes ' + (+p.hfa).toFixed(1) + ' home edge' : (g.neutral ? ' · neutral site' : '')) + (p.ctx ? ' · ' + p.ctx.join(' · ') : '') + (p.qb ? ' · QBs vs. their team\'s usual: ' + [p.qb.a, p.qb.h].map(function (q) { return (q[0] || '?').split(' ').slice(-1)[0] + ' ' + (q[1] > 0 ? '+' : q[1] < 0 ? '−' : '') + Math.abs(q[1]).toFixed(1); }).join(', ') : ''),
         bar: 'width: ' + (p.pAway * 100).toFixed(1) + '%; background: ' + acolor + '; box-shadow: 0 0 12px ' + acolor + '88',
         vs: 'background: ' + color,
-        note: lp ? 'Live estimate: the current score plus the pre-game edge (' + ((pre0.margin >= 0 ? H : A).abbr || '') + ' by ' + Math.abs(pre0.margin).toFixed(1) + ') over the ' + Math.round(lp.left * 100) + '% of the game left. Bar: ' + (A.abbr || 'away') + ' share.' : (pre ? 'Pre-game read from the house ratings (' + (A.abbr || '') + ' ' + MA.rating.toFixed(1) + ', ' + (H.abbr || '') + ' ' + MH.rating.toFixed(1) + ').' :
-          'What the house ratings say about this matchup today. Ratings update after every game, so for a finished game this includes its result.') + ' Bar: ' + (A.abbr || 'away') + ' share.' };
+        note: lp ? 'Live estimate: the current score plus the pre-game edge (' + (Math.abs(pre0.margin) < 0.05 ? 'a toss-up' : ((pre0.margin >= 0 ? H : A).abbr || '') + ' by ' + Math.abs(pre0.margin).toFixed(1)) + ') over the ' + Math.round(lp.left * 100) + '% of the game left. ' + (fz ? frozenNote() + ' ' : rerun ? 'The pre-game edge is a rerun with today’s ratings: no pick was logged for this game. ' : '') + 'Bar: ' + (A.abbr || 'away') + ' share.' : (pre ? 'Pre-game read from the house ratings (' + (A.abbr || '') + ' ' + MA.rating.toFixed(1) + ', ' + (H.abbr || '') + ' ' + MH.rating.toFixed(1) + ').' :
+          (fz ? frozenNote() : rerunNote)) + ' Bar: ' + (A.abbr || 'away') + ' share.' };
       if (lp) proj.marginNote = m.unit + ' · projected final';
     } else proj.note = !m ? 'The house model file has not loaded.' : (!MA || !MH ? 'One of these teams is outside the divisions the house model rates.' : 'Too few games played this season for a fair projection (needs ' + m.minGp + ' each).');
 
@@ -470,7 +492,11 @@ class Component extends DCLogic {
     var form = (g.last5 || []).filter(function (x) { return x.games.length; }).map(function (x) {
       return { abbr: x.abbr, games: x.games.map(function (y) { return { d: SD.gameDay(y.date), at: y.at, opp: y.opp, res: y.result || '·', cls: 's-res ' + (y.result || 'x'), score: y.score }; }) };
     });
-    var stCol = function (s) { return /out|reserve/i.test(s || '') ? 'color: var(--dn)' : /doubt|question|day/i.test(s || '') ? 'color: #ffd166' : ''; };
+    if (!form.length && S.forms) [A, H].forEach(function (t) {
+      var gs = (S.forms[t.id] || []).filter(function (y) { return y.done && y.result && y.start < g.start && y.id !== String(g.id); }).slice(-5).reverse();
+      if (gs.length) form.push({ abbr: t.abbr, games: gs.map(function (y) { return { d: SD.gameDay(y.start), at: y.home ? 'vs' : (y.neutral ? 'vs' : '@'), opp: y.opp.abbr || y.opp.short || '', res: y.result, cls: 's-res ' + y.result, score: y.score }; }) });
+    });
+    var stCol = function (s) { return /out|reserve/i.test(s || '') ? 'color: var(--dn)' : /doubt|question|day/i.test(s || '') ? 'color: #ffb84d' : ''; };
     var inj = (g.injuries || []).filter(function (x) { return x.list.length; }).map(function (x) { return { abbr: x.abbr, list: x.list.map(function (i) { return { name: i.name, pos: i.pos, detail: i.detail, status: i.status, style: stCol(i.status) }; }) }; });
 
     // player projections and projected total (NFL board data, matched to this game)
@@ -478,7 +504,7 @@ class Component extends DCLogic {
     var TT = S.totals;
     if (TT && TT.games && g.start) {
       var tv = TT.games[String(g.start).slice(0, 16) + '|' + H.id + '|' + A.id];
-      if (tv) { var bt = TT.backtest || {}; tot = { has: true, v: tv[0].toFixed(1), s: (A.abbr || '') + ' ' + tv[2].toFixed(1) + ', ' + (H.abbr || '') + ' ' + tv[1].toFixed(1) + ' · ' + (m && m.unit ? m.unit : 'points') + (bt.maeModel ? ' · misses by ' + bt.maeModel + ' on average (' + bt.season + ')' : '') }; }
+      if (tv) { var bt = TT.backtest || {}; tot = { has: true, v: tv[0].toFixed(1), s: (A.abbr || '') + ' ' + tv[2].toFixed(1) + ', ' + (H.abbr || '') + ' ' + tv[1].toFixed(1) + ' · ' + (m && m.unit ? m.unit : 'points') + (bt.maeModel ? ' · misses by ' + (+bt.maeModel).toFixed(1) + ' on average (' + bt.season + ')' : '') }; }
     }
     if (X && !X.err) {
       var LBL = { rec_yds: 'Rec yards', receptions: 'Receptions', rush_yds: 'Rush yards', pass_yds: 'Pass yards' };
@@ -517,8 +543,8 @@ class Component extends DCLogic {
           tabs: mks.map(function (k) { return { label: LBL[k], on: k === mk ? 'true' : 'false', cls: 's-tab' + (k === mk ? ' is-on' : ''), pick: function () { cmp.setState({ pm: k }); } }; }),
           teams: teams, none: !teams.length, noneText: 'No projections for this stat in this game.',
           note: 'Median and middle 50%: the projection (share of team volume times efficiency, adjusted for the opponent) times how players with projections of this size actually finished over the last four seasons. '
-            + (bt ? 'Tested on ' + X.backtest.seasons[0] + '–' + X.backtest.seasons[1] + ', the median missed by ' + bt.mae + ' on average and ' + Math.round(bt.middle50 * 100) + '% of results landed in the middle 50%. ' : '')
-            + (lv ? 'This season so far: ' + lv.n + ' graded, missed by ' + lv.mae + '. ' : '')
+            + (bt ? 'Tested on ' + X.backtest.seasons[0] + '–' + X.backtest.seasons[1] + ', the median missed by ' + (+bt.mae).toFixed(dp) + ' on average and ' + Math.round(bt.middle50 * 100) + '% of results landed in the middle 50%. ' : '')
+            + (lv ? 'This season so far: ' + lv.n + ' graded, missed by ' + (+lv.mae).toFixed(dp) + '. ' : '')
             + 'Players ruled out or doubtful are left off and their volume goes to teammates who play. Enter a line to see the chance of going over it' + (shr < 1 ? ', pulled toward 50% by how much this season\'s graded projections overstated their confidence' : '') + ' (green at 58%+; 52.4% breaks even at -110). Ceiling is the 90th percentile: one result in ten finishes above it. Chance of reaching is how often players with projections this size cleared each mark; the top of the range is checked against results on the Track record page' + (liveTail ? ' (this season ' + liveTail + ')' : '') + '. Lines you enter stay in this browser. A projection, not a pick.' };
       }
     }
@@ -542,10 +568,17 @@ class Component extends DCLogic {
         bars: ps.map(function (p, k) { var h = Math.round(p / mx * 100); return { x: (k * w + 4).toFixed(1), w: (w - 8).toFixed(1), y: 120 - h, h: h, cx: (k * w + w / 2).toFixed(1), ty: 120 - h - 4, fill: '#3df2ff', p: p >= 0.995 ? '>99%' : p < 0.005 ? '<1%' : Math.round(p * 100) + '%', k: k === top ? top + '+' : String(k) }; }),
         note: 'From how players with similar projections finished in past seasons. Each bar is the chance of exactly that many; the last bar pools everything from ' + top + ' up.' };
     };
+    // players the game feed lists as Out: left off the projections (their time goes to teammates), not projected as if they play
+    var injKey = function (n) { var w = String(n || '').toLowerCase().replace(/[.,]/g, ' ').replace(/\s+(jr|sr|ii|iii|iv)\s*$/, '').trim().split(/\s+/); return w.length && w[0] ? w[0].charAt(0) + '|' + w[w.length - 1].replace(/[^a-z]/g, '') : ''; };
+    var listedOut = {}; (g.injuries || []).forEach(function (x) { x.list.forEach(function (i) { if (/^out$/i.test(i.status || '')) listedOut[x.abbr + ':' + injKey(i.name)] = 1; }); });
+    var isOut = function (r) { return /^out$/i.test(r.status || '') || !!listedOut[r.team + ':' + injKey(r.player)]; };
+    var whatIf = pre;   // the "what if he sits" buttons only make sense before the game
     var tm = { has: false }, BP = lg === 'nba' ? S.nbap : null;
     if (BP && !BP.err && BP.pmf && BP.edges) {
       var mineT = (BP.props || []).filter(function (r) { return r.espn === gid; });
-      var bOut = S.nbaOut || {}, bOutRows = mineT.filter(function (r) { return bOut[r.pid]; });
+      var bOut = Object.assign({}, whatIf ? S.nbaOut || {} : {}), autoT = {};
+      mineT.forEach(function (r) { if (isOut(r)) { bOut[r.pid] = 1; autoT[r.pid] = 1; } });
+      var bOutRows = mineT.filter(function (r) { return bOut[r.pid] && !autoT[r.pid]; }), autoRowsT = mineT.filter(function (r) { return autoT[r.pid]; });
       var bBand = function (m) { var i = 0; while (i < BP.edges.length && m >= BP.edges[i]) i++; return i; };
       var freedT = {}, poolT = {};
       mineT.forEach(function (r) { if (bOut[r.pid]) freedT[r.team] = (freedT[r.team] || 0) + r.min; else poolT[r.team] = (poolT[r.team] || 0) + r.min; });
@@ -565,12 +598,13 @@ class Component extends DCLogic {
         tm = { dist: dRow ? distOf('nba:' + dRow.pid, dRow.player, BP.pmf[dRow.band], 'threes-made', 7) : { has: false }, has: true, sub: 'House model · updated ' + F.day(BP.updated),
           modeTabs: [tabT('At least', !exT, 'atleast'), tabT('Exactly', exT, 'exact')],
           heads: KT.map(function (k) { return { t: exT ? 'Exactly ' + k : k + '+' }; }),
-          outs: bOutRows.map(function (r) { return { player: r.player, team: r.team, pick: setOutT(r.pid, false) }; }), hasOuts: bOutRows.length > 0,
+          outs: bOutRows.map(function (r) { return { player: r.player, team: r.team, pick: setOutT(r.pid, false) }; }), hasOuts: bOutRows.length > 0, canOut: whatIf,
+          autoOut: autoRowsT.length ? 'Listed out on the injury report, left off (their minutes go to teammates): ' + autoRowsT.map(function (r) { return r.player + ' (' + r.team + ')'; }).join(', ') + '.' : '',
           teams: [A, H].map(function (t) {
             var rs = mineT.filter(function (r) { return r.team === t.abbr; }).sort(function (a, b) { return b.mean - a.mean; }).slice(0, 10);
             return { abbr: t.abbr || '', rows: rs.map(function (r) { var pm = BP.pmf[r.band];
-              var fl = (r.status ? r.status + ' on the injury report, projected as if he plays' : '') + (r.moved ? (r.status ? ' · ' : '') + '+' + Math.round(r.moved * 100) + '% minutes with teammates out' : '');
-              return { showDist: function () { cmp.setState({ dist: 'nba:' + r.pid }); }, player: r.player, flag: fl, min: r.min.toFixed(0), a3: r.a3.toFixed(1), mean: r.mean.toFixed(2), mode: modeT(pm), outPick: setOutT(r.pid, true),
+              var fl = (r.status && !/^out$/i.test(r.status) ? r.status + ' on the injury report, projected as if he plays' : '') + (r.moved ? (r.status ? ' · ' : '') + '+' + Math.round(r.moved * 100) + '% minutes with teammates out' : '');
+              return { showDist: function () { cmp.setState({ dist: 'nba:' + r.pid }); }, player: r.player, flag: fl, min: r.min.toFixed(0), a3: r.a3.toFixed(1), mean: r.mean.toFixed(2), mode: modeT(pm), outPick: setOutT(r.pid, true), canOut: whatIf,
                 cells: KT.map(function (k) { return { v: pctT(exT ? pm[k] || 0 : tailT(pm, k)) }; }) }; }) };
           }).filter(function (t) { return t.rows.length; }),
           csv: function () { saveCsv('nba-threes-' + gid + '.csv', ['player', 'team', 'minutes', 'expected_3pa', 'expected_3pm', 'p_1plus', 'p_2plus', 'p_3plus', 'p_4plus', 'p_5plus'],
@@ -583,12 +617,15 @@ class Component extends DCLogic {
       var mineS = (NP.props || []).filter(function (r) { return r.espn === gid; });
       /* player-out what-if: an Out skater's ice time is shared by teammates at his position (forwards or defense) in proportion to their
          own minutes, capped at +30% each, and their projections scale with the extra time. A quick estimate, not a full model rerun. */
-      var outs = S.nhlOut || {}, outRows = [];
+      var outs = Object.assign({}, whatIf ? S.nhlOut || {} : {}), outRows = [], autoS = {};
+      mineS.forEach(function (r) { if (isOut(r)) { outs[r.pid] = 1; autoS[r.pid] = 1; } });
+      var autoRowsS = mineS.filter(function (r) { return autoS[r.pid]; });
+      if (!NP.edges) mineS = mineS.filter(function (r) { return !autoS[r.pid]; });
       if (NP.edges && Object.keys(outs).length) {
         var bandOf = function (m) { var i = 0; while (i < NP.edges.length && m >= NP.edges[i]) i++; return i; };
         var grp = function (r) { return r.team + (r.pos === 'D' ? ':D' : ':F'); }, freed = {}, pool = {};
         mineS.forEach(function (r) { if (outs[r.pid]) freed[grp(r)] = (freed[grp(r)] || 0) + r.toi; else pool[grp(r)] = (pool[grp(r)] || 0) + r.toi; });
-        outRows = mineS.filter(function (r) { return outs[r.pid]; });
+        outRows = mineS.filter(function (r) { return outs[r.pid] && !autoS[r.pid]; });
         mineS = mineS.filter(function (r) { return !outs[r.pid]; }).map(function (r) {
           var f = freed[grp(r)]; if (!f || !pool[grp(r)]) return r;
           var sc = Math.min(1.3, (r.toi + f * r.toi / pool[grp(r)]) / r.toi), m2 = r.mean * sc;
@@ -612,28 +649,29 @@ class Component extends DCLogic {
         var steams = [A, H].map(function (t) {
           var rs = mineS.filter(function (r) { return r.team === t.abbr && (!qf || r.player.toLowerCase().indexOf(qf) >= 0); }).sort(function (a, b) { return b.mean - a.mean; }).slice(0, qf ? 30 : 10);
           return { abbr: t.abbr || '', rows: rs.map(function (r) { var pm = NP.pmf[r.band];
-            return { showDist: function () { cmp.setState({ dist: 'nhl:' + r.pid }); }, outLbl: 'Out', outPick: setOut(r.pid, true), player: r.player, pos: r.pos, flag: (r.moved ? '+' + Math.round(r.moved * 100) + '% ice time with teammates out' + (r.flag ? ' · ' : '') : '') + (r.flag || ''), mean: r.mean.toFixed(2), mode: modeOf(pm), cells: KS.map(function (k) { return { v: fmtP(exact ? pm[k] || 0 : tailP(pm, k)) }; }).concat(why ? [{ v: r.spm !== undefined ? (r.spm * 60).toFixed(1) : '—' }, { v: r.of !== undefined ? (r.of >= 1 ? '+' : '') + ((r.of - 1) * 100).toFixed(0) + '%' : '—' }, { v: r.pp !== undefined ? r.pp.toFixed(1) + ' min' : '—' }] : []), ceil: ceilOf(pm), spread: spreadLbl(pm), pg: r.pg !== undefined ? fmtP(r.pg) : '—', toi: r.toi.toFixed(0) + ' min' }; }) };
+            return { showDist: function () { cmp.setState({ dist: 'nhl:' + r.pid }); }, outLbl: 'Out', outPick: setOut(r.pid, true), canOut: !!NP.edges && whatIf, player: r.player, pos: r.pos, flag: (r.moved ? '+' + Math.round(r.moved * 100) + '% ice time with teammates out' + (r.flag ? ' · ' : '') : '') + (r.flag || ''), mean: r.mean.toFixed(2), mode: modeOf(pm), cells: KS.map(function (k) { return { v: fmtP(exact ? pm[k] || 0 : tailP(pm, k)) }; }).concat(why ? [{ v: r.spm !== undefined ? (r.spm * 60).toFixed(1) : '—' }, { v: r.of !== undefined ? (r.of >= 1 ? '+' : '') + ((r.of - 1) * 100).toFixed(0) + '%' : '—' }, { v: r.pp !== undefined ? r.pp.toFixed(1) + ' min' : '—' }] : []), ceil: ceilOf(pm), spread: spreadLbl(pm), pg: r.pg !== undefined ? fmtP(r.pg) : '—', toi: r.toi.toFixed(0) + ' min' }; }) };
         }).filter(function (t) { return t.rows.length; });
         var gk = (NP.goalies || []).filter(function (r) { return r.espn === gid; }).map(function (r) { var pm = (NP.gpmf || [])[r.band] || [];
           return { player: r.player, team: r.team, shots: r.shots.toFixed(1), sv: (r.sv * 100).toFixed(1) + '%', mean: r.mean.toFixed(1), s20: pm.length ? fmtP(tailP(pm, 20)) : '—', s25: pm.length ? fmtP(tailP(pm, 25)) : '—', s30: pm.length ? fmtP(tailP(pm, 30)) : '—', s35: pm.length ? fmtP(tailP(pm, 35)) : '—', note: r.note }; });
         var nb2 = NP.backtest || {}, lastY = Object.keys(nb2).sort().pop(), bb = lastY ? nb2[lastY] : null, l3 = bb ? bb.ladder[2] : null;
         var dRowS = mineS.filter(function (r) { return S.dist === 'nhl:' + r.pid; })[0];
-        sg = { dist: dRowS ? distOf('nhl:' + dRowS.pid, dRowS.player, NP.pmf[dRowS.band], 'shot', 7) : { has: false }, outs: outRows.map(function (r) { return { player: r.player, team: r.team, pick: setOut(r.pid, false) }; }), hasOuts: outRows.length > 0, canOut: !!NP.edges, q: S.sq || '', onQ: function (e) { cmp.setState({ sq: e.target.value }); }, tcls: dense ? 's-tbl is-compact' : 's-tbl', heads: KS.map(function (k) { return { t: exact ? 'Exactly ' + k : k + '+' }; }).concat(why ? [{ t: 'Shots per 60' }, { t: 'Opponent allows' }, { t: 'Power-play time' }] : []),
+        sg = { dist: dRowS ? distOf('nhl:' + dRowS.pid, dRowS.player, NP.pmf[dRowS.band], 'shot', 7) : { has: false }, outs: outRows.map(function (r) { return { player: r.player, team: r.team, pick: setOut(r.pid, false) }; }), hasOuts: outRows.length > 0, canOut: !!NP.edges && whatIf,
+          autoOut: autoRowsS.length ? 'Listed out on the injury report, left off (their ice time goes to teammates): ' + autoRowsS.map(function (r) { return r.player + ' (' + r.team + ')'; }).join(', ') + '.' : '', q: S.sq || '', onQ: function (e) { cmp.setState({ sq: e.target.value }); }, tcls: dense ? 's-tbl is-compact' : 's-tbl', heads: KS.map(function (k) { return { t: exact ? 'Exactly ' + k : k + '+' }; }).concat(why ? [{ t: 'Shots per 60' }, { t: 'Opponent allows' }, { t: 'Power-play time' }] : []),
           whyTabs: [tabBtn('Inputs hidden', !why, setS('sw', 'off')), tabBtn('Show inputs', why, setS('sw', 'on'))],
           modeTabs: [tabBtn('At least', !exact, setS('sx', 'atleast')), tabBtn('Exactly', exact, setS('sx', 'exact'))], denseTabs: [tabBtn('Comfortable', !dense, setS('sd', 'comfortable')), tabBtn('Compact', dense, setS('sd', 'compact'))],
           csv: function () { saveCsv('nhl-shots-' + gid + '.csv', ['player', 'team', 'pos', 'expected_shots', 'expected_goals', 'anytime_goal_chance', 'p_1plus', 'p_2plus', 'p_3plus', 'p_4plus', 'p_5plus', 'ice_time_min'],
-          mineS.map(function (r) { var pm = NP.pmf[r.band]; return [r.player, r.team, r.pos, r.mean, r.gx, r.pg, tailP(pm, 1).toFixed(3), tailP(pm, 2).toFixed(3), tailP(pm, 3).toFixed(3), tailP(pm, 4).toFixed(3), tailP(pm, 5).toFixed(3), r.toi]; })); }, goalies: gk, hasG: gk.length > 0, has: steams.length > 0, sub: mineS[0].locked ? 'Final pre-game numbers' : 'Updated ' + F.day(NP.updated), teams: steams,
+          mineS.map(function (r) { var pm = NP.pmf[r.band]; return [r.player, r.team, r.pos, r.mean.toFixed(2), r.gx !== undefined ? r.gx.toFixed(2) : '', r.pg !== undefined ? r.pg.toFixed(3) : '', tailP(pm, 1).toFixed(3), tailP(pm, 2).toFixed(3), tailP(pm, 3).toFixed(3), tailP(pm, 4).toFixed(3), tailP(pm, 5).toFixed(3), r.toi.toFixed(1)]; })); }, goalies: gk, hasG: gk.length > 0, has: steams.length > 0, sub: mineS[0].locked ? 'Final pre-game numbers' : 'Updated ' + F.day(NP.updated), teams: steams,
           note: 'Expected shots on goal = the player\u2019s shots per minute times his expected ice time, adjusted for how many shots the opponent allows, with recent games weighted most. Most likely is the single most common count. Spread says how wide the range is for a projection this size (steady, typical or streaky). Flags such as a recent absence or a new team come from the box scores. Show inputs adds the player’s own shots per 60 minutes, how many more or fewer shots than average the opponent allows, and his recent power-play minutes per game (NHL API; shown for context, not a model input); the rest is his expected ice time and a small home-ice adjustment. The 1+ to 5+ columns are how often players with projections this size really took at least that many shots in the last three seasons; Ceiling is the 90th percentile (one night in ten ends above it). Anytime goal is expected shots times his own shooting percentage, turned into a chance the same way. Goalie rows assume the goalie who started the team\u2019s last game (the backup if it is the second game in two nights); starters are not confirmed until close to puck drop. Players listed as out or doubtful are left off. Lineup changes, power-play units and scratches that happen after the report are not known here.'
             + (bb ? ' Tested on ' + lastY + ' using only earlier seasons: ' + Math.round(l3.pred * 100) + '% of players were projected to take 3+ shots and ' + Math.round(l3.act * 100) + '% did.' : '') };
       }
     }
     return Object.assign(base, {
       picker: false, ok: true, pp: pp, sg: sg, tm: tm, tot: tot, statusTag: g.state === 'in' ? 'LIVE · AUTO-REFRESH' : (g.done ? 'FINAL' : 'PREVIEW'), hasLive: g.state === 'in', g: vals,
-      bandStyle: 'background: linear-gradient(100deg, ' + acolor + 'aa 0%, ' + acolor + '33 32%, rgba(3,7,12,.4) 50%, ' + color + '33 68%, ' + color + 'aa 100%), linear-gradient(180deg, transparent 40%, #03070c 100%), #03070c;',
+      bandStyle: 'background: #050c11; box-shadow: inset 8px 0 0 ' + acolor + ', inset -8px 0 0 ' + color + ';',
       heads: heads, lineRows: lineRows, hasLines: heads.length > 0, noLines: !heads.length, noLinesText: pre ? 'Line score fills in once the game starts.' : 'No period scores in the feed.',
       proj: proj, wp: wp, shareMsg: S.shareMsg || '',
       shareGo: function () {
-        var hc = '#' + String((idx[H.id] || {}).color || H.color || '3df2ff').replace('#', ''), ac = '#' + String((idx[A.id] || {}).color || A.color || 'ff5470').replace('#', '');
+        var hc = '#' + String((idx[H.id] || {}).color || H.color || '3df2ff').replace('#', ''), ac = '#' + String((idx[A.id] || {}).color || A.color || 'ff5f56').replace('#', '');
         var pH = proj.has ? p.pHome : null, when = pre ? SD.gameDay(g.start) + ' ' + SD.startTime(g.start, g.tbd) : (g.detail || '');
         cmp.setState({ shareMsg: 'Drawing the card…' });
         SD.shareCard({ league: (L.short || lg.toUpperCase()), status: String(when).toUpperCase(), aAbbr: A.abbr || 'AWAY', hAbbr: H.abbr || 'HOME', aName: A.name || '', hName: H.name || '',
@@ -645,8 +683,11 @@ class Component extends DCLogic {
       },
       stats: stats, hasStats: stats.length > 0, noStats: !stats.length, noStatsText: pre ? 'Box score fills in once the game starts.' : 'No team stats in the feed for this game.', statsNote: g.done ? 'Final' : (pre ? '' : 'Live'),
       leaders: leaders, noLeaders: !leaders.length, ldTitle: pre ? 'Season leaders' : 'Game leaders',
-      scoring: scoring, hasScoring: scoring.length > 0, scoringNote: scoring.length + ' scoring plays',
-      form: form, noForm: !form.length, seriesNote: (g.series || [])[0] || '',
+      // the last 10 scores, newest last; the full list on request
+      scoring: S.allScoring ? scoring : scoring.slice(-10), hasScoring: scoring.length > 0, scoringNote: scoring.length > 10 && !S.allScoring ? 'Last 10 of ' + scoring.length + ' scoring plays' : scoring.length + ' scoring plays',
+      moreScoring: scoring.length > 10, scoringOpen: S.allScoring ? 'true' : 'false', moreScoringLabel: S.allScoring ? 'Show the last 10' : 'Show all ' + scoring.length + ' scoring plays',
+      toggleScoring: () => this.setState({ allScoring: !S.allScoring }),
+      form: form, noForm: !form.length, hasFormPanel: form.length > 0, seriesNote: (g.series || [])[0] || '',
       inj: inj, noInj: !inj.length, noInjText: lg.indexOf('ncaa') === 0 ? 'ESPN does not publish college injury reports.' : 'No injuries listed for this game.',
       officials: (g.officials || []).join(' · '), hasOfficials: (g.officials || []).length > 0
     });
