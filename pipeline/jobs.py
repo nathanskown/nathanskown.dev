@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from . import nyse as _nyse
 from . import src_market as mk
 from . import src_misc as mi
 from . import src_sec as sec
@@ -41,22 +42,7 @@ def _utcnow():
     return datetime.now(timezone.utc)
 
 
-def _nyse_lists():
-    """NYSE full-day holidays and 1 PM early closes. The list is kept in one place, tools/check_freshness.py."""
-    import importlib.util
-    from pathlib import Path
-    path = Path(__file__).resolve().parent.parent / "tools" / "check_freshness.py"
-    try:
-        spec = importlib.util.spec_from_file_location("_nskn_nyse_calendar", path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return frozenset(mod.HOLIDAYS), frozenset(mod.EARLY_CLOSE)
-    except Exception as e:  # never stop a refresh over it; weekends are still known
-        print("NYSE holiday list unavailable:", e)
-        return frozenset(), frozenset()
-
-
-HOLIDAYS, EARLY_CLOSE = _nyse_lists()
+HOLIDAYS, EARLY_CLOSE = frozenset(_nyse.HOLIDAYS), frozenset(_nyse.EARLY_CLOSE)  # one list: pipeline/nyse.py
 
 
 def ny_now():
