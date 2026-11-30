@@ -371,3 +371,5 @@ body.has-crawl{padding-bottom:34px}
 .s-linkbtn:hover{color:var(--wh)}
 /* methodology subsections */
 .t .s-mh{margin:20px 0 4px;font-size:var(--fs-md);font-weight:600;color:var(--wh);letter-spacing:.04em}
+/* links inside a sentence are underlined, so they are not told apart by color alone (WCAG 1.4.1) */
+.t :is(p,li,.s-note,.s-empty) a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
