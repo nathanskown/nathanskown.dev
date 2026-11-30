@@ -10,7 +10,7 @@ import time
 
 from . import avail, mlbpitch, nbaprops, weather, cbbconf, cfbtalent, nhlgoalie, nhlprops, cbbret, cfbret, ctx, elo, market, sgo, totals, nflprops, espn, nflsnap, evolution, extra, history, lab, model, nflqb, odds, track, tune
 from .common import STATUS, attempt, now_iso, read, write
-from ..redact import redact_obj
+from ..redact import redact, redact_obj
 
 LAB_STATUS = "status-lab.json"
 
@@ -94,7 +94,7 @@ def main():
                        "failed": sorted(k for k, v in STATUS.items() if not v.get("ok"))}
         print(f"== {job}: {len(STATUS)} sources, {len(status[job]['failed'])} failed in {status[job]['seconds']}s")
         for k, v in STATUS.items():
-            print("  ", "ok " if v.get("ok") else "FAILED", k, v.get("result") or v.get("error"))
+            print("  ", "ok " if v.get("ok") else "FAILED", k, redact(str(v.get("result") or v.get("error")))[:2000])
     status["updated"] = now_iso()
     if not lab:
         public = status
