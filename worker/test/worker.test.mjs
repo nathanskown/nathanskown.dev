@@ -1,0 +1,244 @@
+// Unit tests for the site Worker's pure helpers and the music replay rule. No network.
+// Run: node --test worker/test/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { register } from "node:module";
+
+// worker/music.js imports "cloudflare:workers"; give it a tiny stand-in so it loads under Node
+register("data:text/javascript," + encodeURIComponent(`
+  export async function resolve(spec, ctx, next) {
+    if (spec === "cloudflare:workers") return { url: "data:text/javascript,export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }", shortCircuit: true };
+    return next(spec, ctx);
+  }`));
+
+const { dispatchesFor, cronMatches, fieldMatches, SCHEDULES } = await import("../cron.js");
+const { rateKey, bucketFor, allowLocal, errorTtl } = await import("../guard.js");
+const { errorCode } = await import("../quote.js");
+const { isWebLink } = await import("../live.js");
+const { cleanParams } = await import("../sports.js");
+const { ipHashInput, readJson, MusicBoard } = await import("../music.js");
+
+const at = (iso) => new Date(iso);
+const due = (iso) => dispatchesFor(at(iso)).map((d) => d.workflow + ":" + d.jobs).sort();
+
+test("cron fields", () => {
+  assert.ok(fieldMatches("13-21", 13) && fieldMatches("13-21", 21) && !fieldMatches("13-21", 22));
+  assert.ok(fieldMatches("0,6", 6) && !fieldMatches("0,6", 3));
+  assert.ok(fieldMatches("*/15", 30) && !fieldMatches("*/15", 31));
+  assert.ok(fieldMatches("*", 59));
+  assert.ok(cronMatches("23 9 3 * *", at("2026-12-03T09:23:00Z")) && !cronMatches("23 9 3 * *", at("2026-12-04T09:23:00Z")));
+});
+
+test("cron -> workflow jobs, same as the workflow files", () => {
+  // Monday 2026-11-30
+  assert.deepEqual(due("2026-11-30T13:07:00Z"), ["refresh-finance.yml:market fed"]);
+  assert.deepEqual(due("2026-11-30T21:07:00Z"), ["refresh-finance.yml:market fed"]);
+  assert.deepEqual(due("2026-11-30T22:07:00Z"), []);                       // weekday 22:07: nothing
+  assert.deepEqual(due("2026-11-30T11:17:00Z"), ["refresh-finance.yml:daily screener notes fed"]);
+  assert.deepEqual(due("2026-11-30T14:17:00Z"), ["refresh-sports.yml:live"]);
+  assert.deepEqual(due("2026-11-30T03:17:00Z"), ["refresh-sports.yml:live"]);
+  assert.deepEqual(due("2026-11-30T09:17:00Z"), ["refresh-sports.yml:live"]);
+  assert.deepEqual(due("2026-11-30T08:17:00Z"), []);
+  assert.deepEqual(due("2026-11-30T10:41:00Z"), ["refresh-sports.yml:daily"]);
+  // Saturday 2026-11-28: weekend headlines at 14:07 and 22:07 only
+  assert.deepEqual(due("2026-11-28T14:07:00Z"), ["refresh-finance.yml:market fed"]);
+  assert.deepEqual(due("2026-11-28T15:07:00Z"), []);
+  assert.deepEqual(due("2026-11-28T22:07:00Z"), ["refresh-finance.yml:market fed"]);
+  // the 3rd of the month
+  assert.deepEqual(due("2026-12-03T09:23:00Z"), ["refresh-finance.yml:quarterly"]);
+  assert.deepEqual(due("2026-12-04T09:23:00Z"), []);
+});
+
+test("every schedule minute is covered by the wrangler trigger", async () => {
+  const { readFileSync } = await import("node:fs");
+  const cfg = JSON.parse(readFileSync(new URL("../../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, ""));
+  const minutes = cfg.triggers.crons[0].split(" ")[0].split(",").map(Number);
+  for (const [, line] of SCHEDULES) for (const m of line.split(" ")[0].split(",")) assert.ok(minutes.includes(+m), line);
+});
+
+test("cron lines match the workflow files", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const wf of new Set(SCHEDULES.map((s) => s[0]))) {
+    const yml = readFileSync(new URL("../../.github/workflows/" + wf, import.meta.url), "utf8");
+    const lines = [...yml.matchAll(/- cron: "([^"]+)"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(SCHEDULES.filter((s) => s[0] === wf).map((s) => s[1]).sort(), lines, wf);
+  }
+});
+
+test("rate-limit keys and buckets", () => {
+  assert.equal(rateKey("203.0.113.9", "api"), "api|203.0.113.9");
+  assert.equal(rateKey("2001:DB8:1:2:3:4:5:6", "api"), "api|2001:db8:1:2::/64");
+  assert.equal(rateKey("2001:db8:1:2:ffff::1", "api"), rateKey("2001:db8:1:2:3:4:5:6", "api"));
+  assert.equal(rateKey("2001:db8::1", "heavy"), "heavy|2001:db8:0:0::/64");
+  assert.equal(rateKey(null, "api"), "api|unknown");
+  assert.equal(bucketFor("/api/quote", new URLSearchParams("part=filings&cik=1")), "heavy");
+  assert.equal(bucketFor("/api/quote", new URLSearchParams("part=fin&cik=1")), "heavy");
+  assert.equal(bucketFor("/api/quote", new URLSearchParams("part=lite&sym=A")), "api");
+  assert.equal(bucketFor("/api/espn/x", new URLSearchParams()), "api");
+  const t = 1e12;
+  let ok = 0;
+  for (let i = 0; i < 10; i++) if (allowLocal("k", 3, t)) ok++;
+  assert.equal(ok, 3);
+  assert.ok(allowLocal("k", 3, t + 61000), "new window");
+});
+
+test("error answers: short codes, cache times", () => {
+  assert.equal(errorCode("price unavailable: HTTP 404 https://query1.finance.yahoo.com/v8/..."), "unknown_symbol");
+  assert.equal(errorCode("price unavailable: HTTP 500 https://query1..."), "price_unavailable");
+  assert.equal(errorCode("HTTP 429 https://data.sec.gov/..."), "rate_limited");
+  assert.equal(errorCode("request budget used up"), "rate_limited");
+  assert.equal(errorCode("TypeError: something"), "upstream_unavailable");
+  assert.equal(errorTtl(404), 300);
+  assert.equal(errorTtl(502), 60);
+  assert.equal(errorTtl(400), 0);
+});
+
+test("feed links: web only", () => {
+  assert.ok(isWebLink("https://www.sec.gov/x"));
+  assert.ok(isWebLink(" http://example.com/a?b=1 "));
+  assert.ok(!isWebLink("javascript:alert(1)"));
+  assert.ok(!isWebLink("data:text/html,hi"));
+  assert.ok(!isWebLink("//evil.example"));
+  assert.ok(!isWebLink('https://a.example/"><script>'));
+});
+
+test("dc-runtime drops non-web hrefs", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../assets/dc-runtime.js", import.meta.url), "utf8");
+  const m = src.match(/var bare = .*\n\s*if \((.*)\) continue;/);
+  assert.ok(m, "href check present");
+  const drop = (val) => { const bare = val.replace(/[\x00-\x20]+/g, ""); return eval(m[1]); };
+  for (const v of ["javascript:alert(1)", " java\tscript:x", "JAVASCRIPT:x", "data:text/html,x", "vbscript:x"]) assert.ok(drop(v), v);
+  for (const v of ["https://x.example", "http://x", "/finance/", "Main.dc.html?sym=AAPL", "#top", "mailto:a@b.c", "?q=1"]) assert.ok(!drop(v), v);
+});
+
+test("ESPN params: only shapes the pages send", () => {
+  const now = new Date("2026-11-30T12:00:00Z");
+  const q = (s) => cleanParams(new URLSearchParams(s), now).toString();
+  assert.equal(q("dates=20261129&groups=80&limit=300"), "dates=20261129&groups=80&limit=300");
+  assert.equal(q("limit=301"), "limit=500");
+  assert.equal(q("limit=7"), "limit=25");
+  assert.equal(q("limit=99999"), "limit=1000");
+  assert.equal(q("limit=0"), "");
+  assert.equal(q("dates=19990101"), "");             // far from today: dropped
+  assert.equal(q("dates=20261340"), "");             // not a real day
+  assert.equal(q("dates=20261101-20261130"), "");    // ranges not used by the pages
+  assert.equal(q("seasontype=2&week=13"), "seasontype=2&week=13");
+  assert.equal(q("seasontype=9&week=99"), "");
+  assert.equal(q("season=2026&event=401772839"), "event=401772839&season=2026");
+  assert.equal(q("season=3000"), "");
+  assert.equal(q("level=3&foo=1&groups=80,81"), "level=3");
+  assert.equal(q("limit=300&limit=25"), "limit=300");   // first value wins: one key per request
+  assert.equal(q("week=05"), "week=5");
+});
+
+test("music: salted IP hash input, body cap", async () => {
+  assert.equal(ipHashInput("1.2.3.4", ""), "nskn-lb|1.2.3.4");
+  assert.equal(ipHashInput("1.2.3.4", undefined), "nskn-lb|1.2.3.4");
+  assert.equal(ipHashInput("1.2.3.4", "s3cret"), "nskn-lb|s3cret|1.2.3.4");
+  const req = (body, headers = {}) => new Request("https://x/api/music/daily", { method: "POST", body, headers });
+  assert.deepEqual(await readJson(req('{"a":"start"}'), 2000), { a: "start" });
+  await assert.rejects(readJson(req("{}", { "content-length": "999999" }), 2000), (e) => e.tooBig === true);
+  const big = new ReadableStream({ start(c) { for (let i = 0; i < 10; i++) c.enqueue(new TextEncoder().encode("x".repeat(500))); c.close(); } });
+  await assert.rejects(readJson(new Request("https://x/", { method: "POST", body: big, duplex: "half" }), 2000), (e) => e.tooBig === true);
+  await assert.rejects(readJson(req("not json"), 2000), (e) => !e.tooBig);
+});
+
+// ---------- replay rule, against a fake Durable Object store ----------
+function fakeStorage() {
+  const m = new Map();
+  return {
+    m,
+    async get(k) { return m.has(k) ? structuredClone(m.get(k)) : undefined; },
+    async put(k, v) { m.set(k, structuredClone(v)); },
+    async delete(ks) { for (const k of [].concat(ks)) m.delete(k); },
+    async list({ prefix }) { return new Map([...m].filter(([k]) => k.startsWith(prefix))); },
+  };
+}
+const chicagoToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const artist = (n) => ({ name: "Artist" + n, tracks: [{ name: "Hit" + n }, { name: "B" + n }], picked: ["Hit" + n, "B" + n], tags: ["rock"] });
+
+async function playAll(board, ip, how) {
+  let r = (await board.daily({ a: "start", game: "artist" }, ip)).body;
+  const sid = r.sid;
+  for (let i = 0; i < 5; i++) {
+    const body = how === "skip" ? { a: "skip", sid } : { a: "guess", sid, guess: "Artist" + i };
+    r = (await board.daily(body, ip)).body;
+    assert.ok(r.done, JSON.stringify(r));
+    r = (await board.daily({ a: "next", sid }, ip)).body;
+  }
+  assert.ok(r.final);
+  return sid;
+}
+
+test("music: a second run from the same connection can't be posted", async () => {
+  const storage = fakeStorage();
+  const board = new MusicBoard({ storage }, {});
+  storage.m.set("sched:" + chicagoToday(), { track: [], artist: [0, 1, 2, 3, 4].map(artist) });
+  const IP = "aaaaaaaaaaaaaaaaaaaa", OTHER = "bbbbbbbbbbbbbbbbbbbb";
+  const first = await playAll(board, IP, "skip");                  // skips everything: every answer revealed
+  const replay = await playAll(board, IP, "guess");                // then aces it
+  const r1 = await board.score({ sid: replay, name: "Replayer", secret: "0123456789abcdef" }, IP);
+  assert.equal(r1.status, 409);
+  assert.equal(r1.body.error, "practice_run");
+  const r2 = await board.score({ sid: first, name: "Honest", secret: "0123456789abcdef" }, IP);
+  assert.equal(r2.status, 200);
+  const other = await playAll(board, OTHER, "guess");              // another connection counts normally
+  const r3 = await board.score({ sid: other, name: "Someone", secret: "fedcba9876543210" }, OTHER);
+  assert.equal(r3.status, 200);
+  assert.equal(r3.body.top[0].name, "Someone");
+  assert.equal(r3.body.top[0].score, 25);
+});
+
+// ---------- /api/quote with a fake upstream ----------
+const { handleQuote } = await import("../quote.js");
+const ctx = { waitUntil() {} };
+globalThis.caches = { default: { async match() { return undefined; }, async put() {} } };
+
+test("part=lite: one Yahoo call, small answer", async () => {
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({ chart: { result: [{ meta: { regularMarketPrice: 101.5, chartPreviousClose: 100, regularMarketTime: 1764600000,
+      currency: "USD", longName: "Test Co" }, timestamp: [1764600000], indicators: { quote: [{ close: [101.5], volume: [5] }] } }] } }), { status: 200 });
+  };
+  const res = await handleQuote(new Request("https://nathanskown.dev/api/quote?part=lite&sym=test"), ctx);
+  const j = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=1d&interval=1d/);
+  assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: 1764600000, currency: "USD", name: "Test Co" });
+  assert.equal(j.api, 7);
+  assert.match(res.headers.get("cache-control"), /max-age=120/);
+});
+
+test("unknown symbol: short code, cached 5 min, no upstream address", async () => {
+  globalThis.fetch = async () => new Response("{}", { status: 404 });
+  const res = await handleQuote(new Request("https://nathanskown.dev/api/quote?part=lite&sym=ZZZZZ"), ctx);
+  const txt = await res.text();
+  assert.equal(res.status, 404);
+  assert.equal(txt, '{"error":"unknown_symbol"}');
+  assert.match(res.headers.get("cache-control"), /max-age=300/);
+});
+
+test("filings: SEC refusing everything stays under 50 outbound requests", async () => {
+  let n = 0;
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms) => realSetTimeout(fn, ms > 1000 ? 0 : ms);   // skip the back-off waits
+  const recent = { form: [], accessionNumber: [], filingDate: [], reportDate: [], primaryDocument: [], items: [] };
+  for (let k = 0; k < 40; k++) {
+    recent.form.push(k % 2 ? "4" : "SC 13G"); recent.accessionNumber.push("0000000000-26-" + String(k).padStart(6, "0"));
+    recent.filingDate.push("2026-11-01"); recent.reportDate.push(""); recent.primaryDocument.push("x.xml"); recent.items.push("");
+  }
+  globalThis.fetch = async (url) => {
+    n++;
+    if (/submissions/.test(url)) return new Response(JSON.stringify({ name: "Test", filings: { recent } }), { status: 200 });
+    return new Response("slow down", { status: 429 });
+  };
+  try {
+    const res = await handleQuote(new Request("https://nathanskown.dev/api/quote?part=filings&cik=320193"), ctx);
+    assert.equal(res.status, 200);
+    assert.ok(n <= 41, "outbound requests: " + n);
+    console.log("filings outbound requests with SEC refusing:", n);
+  } finally { globalThis.setTimeout = realSetTimeout; }
+});
