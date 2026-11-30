@@ -122,17 +122,56 @@ def standings(lg, season=None):
     if season:
         params["season"] = str(season)
     d = get(ESPN_V2 + path(lg) + "/standings", params)
+    year = (d.get("season") or {}).get("year") if isinstance(d.get("season"), dict) else d.get("season")
+    leaves = list(_leaves(d))
+    member = {e["team"]["id"]: i for i, (node, _) in enumerate(leaves) for e in node["standings"]["entries"]
+              if not re.search(r"independ|other", node.get("name") or "", re.I)}
+    splits = _splits_from_games(lg, member, year) if lg.startswith("ncaa") else {}
     groups = []
-    for node, parent in _leaves(d):
+    for node, parent in leaves:
         rows = [_row(e, lg.startswith("ncaa")) for e in node["standings"]["entries"]]
+        for r in rows:
+            for k, v in (splits.get(r["id"]) or {}).items():
+                r.setdefault(k, v)      # ESPN's own split wins when it sends one
         rows.sort(key=lambda r: _sort_key(lg, r))
         groups.append({"name": node.get("name"), "abbr": node.get("abbreviation"),
                        "parent": parent.get("name") if parent and parent is not d else None,
                        "teams": rows})
     if not groups:
         raise RuntimeError("no standings groups returned")
-    return {"lg": lg, "season": (d.get("season") or {}).get("year") if isinstance(d.get("season"), dict) else d.get("season"),
-            "groups": groups}
+    return {"lg": lg, "season": year, "groups": groups}
+
+
+def _splits_from_games(lg, member, year):
+    """Home, road and conference records from the house model's game cache, for college leagues where ESPN's
+    standings leave them out (college hockey sends only the overall record). A conference game is one between two
+    teams in the same standings group; neutral-site games count in neither home nor road. Ties stay ties (college
+    hockey settles conference points by shootout, which the scores don't show)."""
+    c = read(f"model/_games_{lg}.json") or {}
+    if not c.get("events") or (year and str(c.get("season")) != str(year)):
+        return {}
+    rec = {}
+    def add(tid, key, res):
+        r = rec.setdefault(tid, {}).setdefault(key, [0, 0, 0])
+        r["WLT".index(res)] += 1
+    for g in c["events"].values():
+        if not g.get("done") or g.get("t") not in (2, None) or g.get("hs") is None or g.get("as") is None:
+            continue
+        h, a = g["h"], g["a"]
+        rh = "T" if g["hs"] == g["as"] else ("W" if g["hs"] > g["as"] else "L")
+        ra = {"W": "L", "L": "W", "T": "T"}[rh]
+        if not g.get("n"):
+            add(h, "home", rh)
+            add(a, "road", ra)
+        if h in member and a in member and member[h] == member[a]:
+            add(h, "conf", rh)
+            add(a, "conf", ra)
+    fmt = lambda x: f"{x[0]}-{x[1]}" + (f"-{x[2]}" if lg == "ncaah" else "")
+    out = {}
+    for tid in set(member) | set(rec):
+        r = rec.get(tid, {})
+        out[tid] = {k: fmt(r.get(k, [0, 0, 0])) for k in ("home", "road", "conf") if k != "conf" or tid in member}
+    return out
 
 
 FULL_SEASON_GP = {"ncaab": 27, "ncaah": 30, "ncaaf": 11}

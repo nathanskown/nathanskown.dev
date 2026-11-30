@@ -68,6 +68,7 @@
 <h1 style="margin: 4px 0 0">{{t.name}}</h1>
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 8px">
 <span class="big" style="font-size: 34px; color: var(--wh)">{{t.record}}</span>
+<sc-if value="{{t.recLabel}}" hint-placeholder-val="{{false}}"><span class="dim">{{t.recLabel}}</span></sc-if>
 <span class="hi">{{t.standing}}</span>
 </div>
 <sc-if value="{{t.rankLine}}" hint-placeholder-val="{{true}}"><div class="dim" style="margin-top: 2px">{{t.rankLine}}</div></sc-if>
@@ -161,6 +162,7 @@
 </tbody>
 </table>
 </div>
+<sc-if value="{{st.note}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 8px 0 0">{{st.note}}</p></sc-if>
 </sc-if>
 </div>
 </section>
@@ -306,11 +308,24 @@ class Component extends DCLogic {
     var unit = model ? model.unit : (L.unit || 'pts');
     var enough = function (t) { return t && (t.gp >= (model.minGp || 0) || t.prior !== undefined); };
 
+    /* college: the place in the conference comes from the standings table shown below (ESPN's team summary can disagree with it) */
+    function confStanding() {
+      if (lg.indexOf('ncaa') !== 0 || !group || !row || /independ|other/i.test(group.name || '')) return '';
+      var cg = function (r) { var m2 = /^(\d+)-(\d+)(?:-(\d+))?/.exec(r.conf || ''); return m2 ? +m2[1] + +m2[2] + +(m2[3] || 0) : 0; };
+      var conf = String(group.name || '').replace(/ Conference$/, '');
+      if (!group.teams.some(function (r) { return cg(r) > 0; })) return conf + ' play not started';
+      var at = group.teams.indexOf(row) + 1, ord2 = function (n) { var s2 = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s2[(v - 20) % 10] || s2[v] || s2[0]); };
+      return ord2(at) + ' in ' + conf + (row.conf ? ' (' + row.conf + ' in conference)' : '');
+    }
+    // between seasons ESPN keeps serving last season's final record and splits under the new season: say so
+    var priorRec = !!(model && mt && !mt.gp && row && row.gp > 0 && model.season);
+    var priorLabel = priorRec ? SD.seasonLabel(lg, model.season - 1) + ' final' : '';
     var t = {
+      recLabel: priorLabel,
       name: name + ({ ncaaf: ' Football', ncaab: ' Basketball', ncaah: ' Hockey' }[lg] || ''), logo: me.logo || '', logoAlt: name + ' logo', lgLabel: L.label || lg.toUpperCase(), lgHref: 'Teams.dc.html?lg=' + lg,
       group: me.group || (group ? group.name : ''),
       record: st.record || (row && row.overall) || (S.loading ? '' : '0-0'),
-      standing: (function (x) { return /\b(null|undefined|nan)\b/i.test(x) ? '' : x; })(st.standing || (sched && sched.regTeam ? sched.regTeam.standing : '') || ''),
+      standing: confStanding() || (function (x) { return /\b(null|undefined|nan)\b/i.test(x) ? '' : x; })(st.standing || (sched && sched.regTeam ? sched.regTeam.standing : '') || ''),
       bandStyle: 'background: ' + color + '2e; box-shadow: inset 8px 0 0 ' + color + ';',
       rankLine: mt && enough(mt) ? 'House rating ' + sign(mt.rating) + ' ' + unit + ' vs. an average team · No. ' + mt.rank + ' of ' + teamN : ''
     };
@@ -358,7 +373,7 @@ class Component extends DCLogic {
     if (nx) {
       var nr = gameRow(nx), o2 = nr.o;
       next.title = nx.state === 'in' ? 'LIVE NOW' : 'NEXT UP';
-      next.line = (nx.home || nx.neutral ? 'vs ' : 'at ') + (o2.name || 'TBD');
+      next.line = (nx.home || nx.neutral ? 'vs ' : 'at ') + (o2.name || 'TBD') + (nx.neutral ? ' (neutral site)' : '');
       next.sub = nx.state === 'in' ? (nx.score + ' · ' + nx.detail) : [SD.gameDay(nx.start), SD.startTime(nx.start, nx.tbd), nx.tv].filter(Boolean).join(' · ');
       var pp = model ? SD.project(model, nx.home ? o2.id : id, nx.home ? id : o2.id, nx.neutral, nx.start) : null;
       var mo2 = model && model.teams ? model.teams[o2.id] : null;
@@ -392,12 +407,13 @@ class Component extends DCLogic {
     }
     if (row) {
       [['Home', row.home], ['Road', row.road], [lg.indexOf('ncaa') === 0 ? 'Conference' : 'vs. Conference', row.conf], ['vs. Division', row.div], ['Last 10', row.l10], ['Streak', row.streak]]
-        .forEach(function (x) { if (x[1] && x[1] !== '-') profile.push({ k: x[0], v: String(x[1]).split(',')[0], s: '', style: '' }); });
+        .forEach(function (x) { if (x[1] && x[1] !== '-') profile.push({ k: x[0], v: String(x[1]).split(',')[0], s: priorLabel, style: '' }); });
     }
     if (!profile.length) profile.push({ k: 'Record', v: t.record || '—', s: S.loading ? 'Loading…' : 'No games yet this season', style: '' });
 
     // standings table
-    var stv = { title: group ? group.name : 'Standings', allHref: 'Teams.dc.html?lg=' + lg, has: false, none: false, noneText: '', cols: [], rows: [] };
+    var stv = { title: group ? group.name : 'Standings', allHref: 'Teams.dc.html?lg=' + lg, has: false, none: false, noneText: '', cols: [], rows: [],
+      note: lg.indexOf('ncaa') === 0 ? 'Sorted by conference record, then overall record' + (lg === 'ncaah' ? ' (ties count half; shootout results that decide conference points are not in the data)' : '') + '. Neutral-site games count in neither home nor away.' : '' };
     if (group) {
       var cols, cells;
       if (lg === 'nhl') { cols = ['GP', 'W', 'L', 'OTL', 'PTS', 'DIFF']; cells = function (r) { return [r.gp, r.w, r.l, r.otl, r.pts, r.diff]; }; }
@@ -433,7 +449,7 @@ class Component extends DCLogic {
     var ld = S.leadersData && S.leadersData.teams ? S.leadersData.teams[id] : null, leaders = [], ldTitle = 'Season leaders', ldNote = '', noLeadersText = '';
     if (ld) {
       leaders = ld.map(function (x) { return { k: x.label, p: x.athlete.name, pos: x.athlete.pos || '', v: x.value }; });
-      ldNote = S.leadersData.current ? 'Season ' + S.leadersData.season : 'Last season (' + S.leadersData.season + ') · current season not started';
+      ldNote = S.leadersData.current ? 'Season ' + SD.seasonLabel(lg, S.leadersData.season) : 'Last season (' + SD.seasonLabel(lg, S.leadersData.season) + ') · current season not started';
     } else if (S.lastSummary) {
       var mineL = (S.lastSummary.leaders || []).filter(function (x) { return x.team === id; })[0];
       if (mineL) {
@@ -456,7 +472,7 @@ class Component extends DCLogic {
     return Object.assign(base, {
       hasTrend: trend.length > 0, trend: trend, trendSub: 'Updated ' + (TD && TD.updated ? F.day(TD.updated) : ''),
       ok: true, missing: false, hasLive: live.length > 0, statusTag: S.loading ? 'LOADING…' : (live.length ? 'LIVE GAME' : 'DATA'), t: t, next: next,
-      profile: profile, profileNote: mt && model ? 'House rating from ' + (model.games || 'all') + ' games this season' : '',
+      profile: profile, profileNote: mt && model ? (mt.gp ? 'House rating from ' + (model.games || 'all') + ' games this season' : 'No games yet this season: the house rating is a starting point carried over from last season') + (priorLabel ? '; records and splits are the ' + priorLabel + '.' : '') : '',
       margins: margins, hasMargins: margins.length > 1, marginAria: 'Bar chart of game margins: ' + diffs.join(', '),
       results: results, noResults: !S.loading && !resultsAll.length, noResultsText: S.schedErr ? 'The live schedule feed did not respond.' : 'No completed games yet this season.',
       resNote: done.length ? done.length + ' played' : '', moreResults: resultsAll.length > 8, moreResultsLabel: S.showAllRes ? 'Show fewer' : 'Show all ' + resultsAll.length,
