@@ -116,6 +116,68 @@
     if (Array.isArray(O[key])) return O[key];
     return (O[kind] || []).filter(function (x) { return !F.isPassive(x.n); });
   };
+
+  /* ---- NYSE market clock, in New York time: "today" for stocks is the NYSE session ----
+     Full-day holidays and 1 PM early closes: a copy of the list in tools/check_freshness.py (2026-2027).
+     Extend both each December. */
+  F.NYSE = {
+    holidays: ['2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
+      '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'],
+    early: ['2026-11-27', '2026-12-24', '2027-11-26']
+  };
+  F.nyParts = function (d) {
+    var p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d || new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return { iso: p.year + '-' + p.month + '-' + p.day, mins: +p.hour * 60 + +p.minute };
+  };
+  F.nyDate = function (d) { return F.nyParts(d).iso; };
+  var isoAdd = function (iso, k) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
+  F.tradingDay = function (iso) { var wd = new Date(iso + 'T12:00:00Z').getUTCDay(); return wd > 0 && wd < 6 && F.NYSE.holidays.indexOf(iso) < 0; };
+  F.prevTradingDay = function (iso) { do { iso = isoAdd(iso, -1); } while (!F.tradingDay(iso)); return iso; };
+  F.nextTradingDay = function (iso) { do { iso = isoAdd(iso, 1); } while (!F.tradingDay(iso)); return iso; };
+  F.closeMins = function (iso) { return F.NYSE.early.indexOf(iso) >= 0 ? 13 * 60 : 16 * 60; };
+  /* state: pre / open / post on a trading day, closed on weekends and holidays; session = the session whose moves are
+     the latest (today's once it opens) */
+  F.mkt = function (now) {
+    var p = F.nyParts(now), td = F.tradingDay(p.iso), close = F.closeMins(p.iso);
+    var state = !td ? 'closed' : p.mins < 570 ? 'pre' : p.mins < close ? 'open' : 'post';
+    var wd = new Date(p.iso + 'T12:00:00Z').getUTCDay();
+    return { today: p.iso, mins: p.mins, state: state, closeMins: close, early: close < 960, holiday: !td && wd > 0 && wd < 6,
+      session: state === 'open' || state === 'post' ? p.iso : F.prevTradingDay(p.iso) };
+  };
+  /* a date-only ISO string as 'Fri Nov 27' (long: 'Friday, November 27') */
+  F.wday = function (iso, long) { return iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', long ? { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' } : { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(/,(?= [A-Z][a-z]{2} )/, '') : ''; };
+  /* '' while a US stock-session price (trade time, epoch seconds) belongs to the session open right now; otherwise
+     'FRI CLOSE', so an earlier session's move never reads as today's (before the open, after the close, weekends, holidays) */
+  F.sess = function (ts, lower) {
+    if (!ts) return '';
+    var d = new Date(ts * 1000), m = F.mkt();
+    if (m.state === 'open' && F.nyDate(d) === m.today) return '';
+    var s = d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' }) + ' close';
+    return lower ? s : s.toUpperCase();
+  };
+  /* round-the-clock prices (futures, crypto, FX): '' when the trade is recent, else 'AS OF FRI 4:59 PM' */
+  F.ageTag = function (ts) {
+    if (!ts) return '';
+    if (Date.now() / 1000 - ts < 90 * 60) return '';
+    var d = new Date(ts * 1000);
+    return 'AS OF ' + d.toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short' }).toUpperCase() + ' ' + F.time(ts);
+  };
+  /* days from today (New York) to a date-only ISO string: 'today', 'tomorrow', 'in 9 days'; '' once it has passed */
+  F.inDays = function (iso) {
+    if (!iso) return '';
+    var n = Math.round((new Date(iso + 'T12:00:00Z') - new Date(F.nyDate() + 'T12:00:00Z')) / 86400000);
+    return n < 0 ? '' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days';
+  };
+  /* true once an earnings report's time has passed in New York: before-the-open at 9:30, after-the-close and
+     reports with no time given by 5:30 PM. Such a company is "reported, results pending", never upcoming. */
+  F.reportPassed = function (date, when) {
+    var p = F.nyParts();
+    if (date !== p.iso) return String(date) < p.iso;
+    return p.mins >= (String(when || '').toUpperCase() === 'BMO' ? 570 : 1050);
+  };
+
   var ROUTES = window.DC_ROUTES || {};
   function route(href) {
     var q = href.indexOf('?'), base = q < 0 ? href : href.slice(0, q);
