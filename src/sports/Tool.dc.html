@@ -162,7 +162,16 @@
 <div class="t-ph"><h2>{{trk.title}}</h2><span class="dim">{{trk.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{trk.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{trk.noneText}}</div></sc-if>
+<sc-if value="{{trk.hasSplit}}" hint-placeholder-val="{{true}}">
+<h3 style="margin: 0 0 6px; font-size: var(--fs-md)">By league</h3>
+<div class="s-scroll" tabindex="0"><table class="s-tbl">
+<thead><tr><th scope="col" class="l">League</th><th scope="col">Graded</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col">Closing price Brier, same games</th></tr></thead>
+<tbody><sc-for list="{{trk.split}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td>{{r.mkt}}</td></tr></sc-for></tbody>
+</table></div>
+<p class="s-note" style="margin: 6px 0 14px">{{trk.splitNote}}</p>
+</sc-if>
 <sc-if value="{{trk.has}}" hint-placeholder-val="{{true}}">
+<h3 style="margin: 0 0 6px; font-size: var(--fs-md)">{{trk.cardsTitle}}</h3>
 <div class="s-grid">
 <sc-for list="{{trk.cards}}" as="c" hint-placeholder-count="4"><div class="s-stat"><div class="k">{{c.k}}</div><div class="v">{{c.v}}</div><div class="s">{{c.s}}</div></div></sc-for>
 </div>
@@ -180,7 +189,7 @@
 <div class="t-pb">
 <sc-if value="{{trk.noRecent}}" hint-placeholder-val="{{false}}"><div class="s-empty">Nothing graded yet. Picks are graded after the final.</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="s-tbl">
-<thead><tr><th scope="col" class="l">Game</th><th scope="col">Date</th><th scope="col">Pick</th><th scope="col">Win prob.</th><th scope="col">Final</th><th scope="col">Result</th></tr></thead>
+<thead><tr><th scope="col" class="l">Game</th><th scope="col">Date (ET)</th><th scope="col">Pick (margin)</th><th scope="col">Win prob.</th><th scope="col">Final</th><th scope="col">Result</th></tr></thead>
 <tbody><sc-for list="{{trk.recent}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}">{{r.game}}</a> <span class="dim">{{r.lg}}</span></th><td>{{r.date}}</td><td>{{r.pick}}</td><td>{{r.prob}}</td><td>{{r.final}}</td><td style="{{r.style}}">{{r.res}}</td></tr></sc-for></tbody>
 </table></div>
 </div>
@@ -190,7 +199,7 @@
 <div class="t-pb">
 <sc-if value="{{trk.noPend}}" hint-placeholder-val="{{false}}"><div class="s-empty">No upcoming games logged right now.</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="s-tbl">
-<thead><tr><th scope="col" class="l">Game</th><th scope="col">Kickoff</th><th scope="col">Pick</th><th scope="col">Win prob.</th></tr></thead>
+<thead><tr><th scope="col" class="l">Game</th><th scope="col">Start</th><th scope="col">Pick (margin)</th><th scope="col">Win prob.</th></tr></thead>
 <tbody><sc-for list="{{trk.pend}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}">{{r.game}}</a> <span class="dim">{{r.lg}}</span></th><td>{{r.date}}</td><td>{{r.pick}}</td><td>{{r.prob}}</td></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 10px 0 0">A pick is refreshed every hour until the game starts, then frozen. What gets graded is the last projection made before the start.</p>
@@ -662,13 +671,17 @@ class Component extends DCLogic {
         if (n < 20) return { rng: Math.round(lo * 100) + '–' + Math.round(hi * 100) + '%', verdict: 'Too few to judge', st: 'color: var(--dim)' };
         return { rng: Math.round(lo * 100) + '–' + Math.round(hi * 100) + '%', verdict: Math.abs(z) < 2 ? 'Within normal noise' : (z > 0 ? 'Wins more than stated' : 'Wins less than stated') + ' (z ' + (z > 0 ? '+' : '') + z.toFixed(1) + ')', st: Math.abs(z) < 2 ? '' : 'color: #ffb84d' };
       };
-      var tr = { title: lg === 'all' ? 'Live record, all leagues' : SD.LEAGUES[lg].label + ' live record', sub: '', none: false, noneText: '', has: false, cards: [], cal: [], note: '', recent: [], pend: [], noRecent: false, noPend: false, recentSub: '', pendSub: '', bt: [], btNone: false, btNoneText: '', btSub: '', pp: { has: false }, sg: { has: false, hasGoal: false, hasSave: false }, th: { has: false }, tm: { has: false } };
+      var tr = { title: lg === 'all' ? 'Live record, all leagues' : SD.LEAGUES[lg].label + ' live record', sub: '', none: false, noneText: '', has: false, cards: [], cardsTitle: '', split: [], hasSplit: false, splitNote: '', cal: [], note: '', recent: [], pend: [], noRecent: false, noPend: false, recentSub: '', pendSub: '', bt: [], btNone: false, btNoneText: '', btSub: '', pp: { has: false }, sg: { has: false, hasGoal: false, hasSave: false }, th: { has: false }, tm: { has: false } };
+      // a chance is never shown as a sure thing: anything that rounds to 100% reads >99%
+      var pcap = function (v) { return v === null || v === undefined ? '—' : v >= 0.995 ? '>99%' : Math.round(v * 100) + '%'; };
+      var etDay = function (iso) { return new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }); };
       var pickRow = function (k, r, graded) {
-        var h = nm(k, r.h), a = nm(k, r.a), fav = r.p >= 0.5 ? h : a, fp = Math.max(r.p, 1 - r.p);
-        var row = { game: a.name + ' at ' + h.name + (r.n ? ' (neutral)' : ''), lg: SD.LEAGUES[k].short, href: SD.gameHref ? SD.gameHref(k, r.id) : '#', date: F.day(r.d + ':00Z'), pick: fav.abbr + ' ' + Math.abs(r.m).toFixed(1), prob: pc(fp) };
+        var h = nm(k, r.h), a = nm(k, r.a), flip = Math.abs(r.p - 0.5) < 0.005, fav = r.p >= 0.5 ? h : a, fp = Math.max(r.p, 1 - r.p);
+        var row = { game: a.name + ' at ' + h.name + (r.n ? ' (neutral)' : ''), lg: SD.LEAGUES[k].short, href: SD.gameHref ? SD.gameHref(k, r.id) : '#', date: etDay(r.d + ':00Z'),
+          pick: flip ? 'Toss-up' : fav.abbr + ' by ' + Math.abs(r.m).toFixed(1), prob: flip ? '50%' : pcap(fp) };
         if (graded) {
           var tie = r.hs === r.as, won = !tie && ((r.p >= 0.5) === (r.hs > r.as));
-          row.final = a.abbr + ' ' + r.as + ', ' + h.abbr + ' ' + r.hs; row.res = tie ? 'Tie' : won ? 'Right' : 'Wrong'; row.style = tie ? '' : won ? 'color: var(--up)' : 'color: var(--dn)';
+          row.final = a.abbr + ' ' + r.as + ', ' + h.abbr + ' ' + r.hs; row.res = tie ? 'Tie' : flip ? 'Not graded (toss-up)' : won ? 'Right' : 'Wrong'; row.style = tie || flip ? '' : won ? 'color: var(--up)' : 'color: var(--dn)';
         } else row.date = F.day(r.d + ':00Z') + ' · ' + F.time(r.d + ':00Z') + ' ' + window.TZL;   // the log stores UTC; show the visitor's clock
         return row;
       };
@@ -685,14 +698,26 @@ class Component extends DCLogic {
         tr.noRecent = !tr.recent.length; tr.noPend = !tr.pend.length;
         tr.sub = 'Updated ' + (T.updated ? F.day(T.updated) + ' ' + F.time(T.updated) + ' ' + window.TZL : '—');
         tr.recentSub = tr.recent.length ? 'Newest first, up to 40' : ''; tr.pendSub = pendN + ' logged' + (prog ? ', ' + prog + ' in progress' : '');
+        // per-league split first: the pooled numbers are dominated by whichever league plays the most games
+        var lgOrder = ['nfl', 'ncaaf', 'nhl', 'nba', 'ncaab', 'ncaah'], totN = (T.all || {}).n || 0, share = '';
+        tr.split = lgOrder.filter(function (k) { return keys.indexOf(k) >= 0 && T.leagues[k] && T.leagues[k].stats && T.leagues[k].stats.n; }).map(function (k) {
+          var e = T.leagues[k], s2 = e.stats, cl = e.close && e.close.n >= 20 ? e.close : null;
+          return { lg: SD.LEAGUES[k].label, n: s2.n, acc: pc(s2.acc), brier: f3(s2.brier), home: f3(s2.homeBrier),
+            mkt: cl ? f3(cl.market.brier) + ' vs house ' + f3(cl.house.brier) + ' (' + cl.n + ' games)' : 'too few games with a closing price', _n: s2.n, _k: k };
+        });
+        if (lg === 'all' && totN && tr.split.length) { var big = tr.split.slice().sort(function (x, y) { return y._n - x._n; })[0]; share = big.lg + ' is ' + Math.round(big._n / totN * 100) + '% of these games'; }
+        tr.hasSplit = tr.split.length > 0;
+        var past = []; keys.forEach(function (k) { ((T.leagues[k] || {}).past || []).forEach(function (q) { if (q.n) past.push(SD.LEAGUES[k].short + ' ' + q.season + ': ' + q.n + ' graded, ' + pc(q.acc) + ' right, Brier ' + f3(q.brier)); }); });
+        tr.splitNote = 'Brier is the average squared error of the win chance; lower is better. The closing-price column scores the betting market’s last price before each game (ESPN) on the same games, to show how far the house model is from the market; it is an accuracy check, not a line to bet. ' + (past.length ? 'Earlier seasons, kept on file: ' + past.join(' · ') + '.' : '');
         if (!st || !st.n) {
           tr.none = true;
           tr.noneText = 'Nothing graded yet. The log started when this page launched: ' + pendN + ' upcoming game' + (pendN === 1 ? ' is' : 's are') + ' saved so far, and each is graded after its final. There is no back-filled history here; the backtest below is the only past evidence.';
         } else {
           var small = st.n < 30;
           tr.has = true;
+          tr.cardsTitle = lg === 'all' ? 'All leagues pooled' + (share ? ' (' + share + ')' : '') : SD.LEAGUES[lg].label;
           tr.cards = [
-            { k: 'Graded picks', v: st.n, s: st.decided + ' decided' + (st.n - st.decided ? ', ' + (st.n - st.decided) + ' tied' : '') },
+            { k: 'Graded picks', v: st.n, s: st.decided + ' graded right or wrong' + (st.ties ? ', ' + st.ties + ' tied' : '') + (st.flips ? ', ' + st.flips + ' toss-ups (50%) not graded' : '') },
             { k: 'Picked right', v: pc(st.acc), s: st.hits + ' of ' + st.decided },
             { k: 'Brier score', v: f3(st.brier), s: 'coin flip .250 · always-home ' + f3(st.homeBrier) },
             { k: 'Avg. miss', v: st.mae.toFixed(1), s: 'bias ' + (st.bias > 0 ? '+' : '') + st.bias.toFixed(1) + ' (home minus projection)' }
