@@ -29,6 +29,8 @@ async function start() {
     // Load images as plain <img> files instead of blob: URLs, which the website's security policy blocks.
     loader: { imageLoadType: 'HTMLImageElement' },
     disableContextMenu: true,
+    // the game has no sound yet; skipping audio avoids the browser's "AudioContext was not allowed to start" warning
+    audio: { noAudio: true },
     physics: { default: 'arcade', arcade: { debug: false } },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
