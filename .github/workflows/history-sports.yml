@@ -34,17 +34,23 @@ jobs:
           python-version: "3.12"
       - run: pip install requests==2.32.3 numpy==2.1.3
       - name: Download seasons, tune, rebuild models
+        env:
+          LEAGUES: ${{ github.event.inputs.leagues || 'nfl,ncaaf,nhl,nba,ncaab,ncaah,mlb' }}
         run: |
           git config user.name "sports-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # shared status/log files merge key by key on rebase, so one bot's push can't wipe another's entries (.gitattributes)
+          git config merge.jsonkeys.driver "python3 $PWD/tools/merge_json.py %O %A %B"
           branch="${GITHUB_REF_NAME}"
           save() {
             git add data/sports
-            if git diff --cached --quiet; then echo "nothing new for $1"; return; fi
+            if git diff --cached --quiet; then echo "nothing new for $1"; return 0; fi
             git commit -q -m "data: $1"
-            for i in 1 2 3; do git pull -q --rebase -X theirs origin "$branch" && git push -q origin "HEAD:$branch" && break; sleep 5; done
+            for i in 1 2 3; do git pull -q --rebase --autostash -X theirs origin "$branch" && git push -q origin "HEAD:$branch" && return 0; sleep 5; done
+            echo "::error::could not push after 3 tries ($1)"
+            exit 1
           }
-          for lg in $(echo "${{ github.event.inputs.leagues || 'nfl,ncaaf,nhl,nba,ncaab,ncaah,mlb' }}" | tr ',' ' '); do
+          for lg in $(echo "$LEAGUES" | tr ',' ' '); do
             echo "::group::history $lg"
             HIST_LG=$lg python -m pipeline.sports.run history || echo "history $lg exited with an error"
             echo "::endgroup::"
@@ -74,7 +80,7 @@ jobs:
           except Exception as e:
               print("::notice title=moneypuck::missing " + str(e)[:200])
           PY
-          if [ "${{ github.event_name }}" = "push" ]; then echo "fetch-only run (push): skipping the refit"; exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then echo "fetch-only run (push): skipping the refit"; exit 0; fi
           echo "::group::tune"
           python -m pipeline.sports.run tune || echo "tune exited with an error"
           echo "::endgroup::"
