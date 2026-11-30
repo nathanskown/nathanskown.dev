@@ -87,7 +87,7 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
   // 1) live APIs
   var LIVE = [
     ['Market tiles', '/api/live?part=tiles', function (j) { return j && j.tiles ? j.tiles.length + ' tiles' : ''; }],
-    ['Quote API (AAPL)', '/api/quote?part=price&sym=AAPL', function (j) { return j && j.quote ? '$' + j.quote.price : ''; }],
+    ['Quote API (AAPL)', '/api/quote?part=lite&sym=AAPL', function (j) { return j && j.quote ? '$' + j.quote.price : ''; }],
     ['ESPN scoreboard (NFL)', '/api/espn/site/v2/sports/football/nfl/scoreboard', function (j) { return j && j.events ? j.events.length + ' games' : ''; }],
     ['Music leaderboard', '/api/music/board?game=track&scope=today', function (j) { return j && j.entries ? j.entries.length + ' scores today' : ''; }],
     ['Deezer preview lookup', 'https://music-api.nskown.workers.dev/health', function (j) { return j && j.ok ? 'ok' : ''; }]

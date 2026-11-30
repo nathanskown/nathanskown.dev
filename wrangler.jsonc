@@ -14,7 +14,16 @@
   },
   // www.nathanskown.dev needs a Custom Domain on this Worker (Cloudflare dashboard, see README "Domains") so that DNS
   // and the certificate exist; once it does, the Worker below redirects it to the main domain.
+  // No public *.workers.dev address: the site lives only at nathanskown.dev, where the zone's security rules apply.
+  // Preview URLs stay on because branch preview builds are how changes are checked before they go live. (Wrangler
+  // makes preview_urls follow workers_dev unless it is set, so it is set explicitly here.)
+  "workers_dev": false,
+  "preview_urls": true,
   "observability": { "enabled": true },
+  // Backup clock for the GitHub data bots (GitHub drops many scheduled runs). One trigger at the four minutes any
+  // workflow schedule uses; worker/cron.js decides which workflow is due and starts it. Needs the GH_DISPATCH_TOKEN
+  // Worker secret (how-to at the top of worker/cron.js); without it nothing is started.
+  "triggers": { "crons": ["7,17,23,41 * * * *"] },
   // Branch preview builds run `wrangler preview`, which refuses to run without this block. Previews do not get their own
   // Durable Object namespace, so the music leaderboard is not isolated there; production is unaffected.
   "previews": {},
