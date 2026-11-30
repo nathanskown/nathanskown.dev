@@ -150,6 +150,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-badge" href="News.dc.html" style="border-color: #ffb84d">HEADLINES <span class="t-k">GO</span></a>
 </div>
 </section>
+<div style="{{bodyStyle}}">
 
 <sc-if value="{{hasEd}}" hint-placeholder-val="{{ true }}">
 <section class="t-panel" aria-label="The read" style="border-color: #ffb84d; box-shadow: 0 0 22px rgba(255,184,77,.12)">
@@ -430,6 +431,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </div>
 
+</div>
 </main>
 
 <footer class="t-foot">
@@ -447,7 +449,7 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     DC.load('/data/finance/digest.json').then(function (j) { self.setState({ digest: j }); }).catch(function () { self.setState({ err: true }); });
-    DC.load('/data/finance/editorial.json').then(function (j) { self.setState({ ed: j }); }).catch(function () {});
+    DC.load('/data/finance/editorial.json').then(function (j) { self.setState({ ed: j, edDone: true }); }).catch(function () { self.setState({ edDone: true }); });
     this.timer = setInterval(function () {
       DC.load('/data/finance/digest.json').then(function (j) { self.setState({ digest: j }); }).catch(function () {});
     }, 300000);
@@ -515,6 +517,8 @@ class Component extends DCLogic {
     var br = D.breadth;
     var stale = !usingAuto && ED && D.date && ED.date !== D.date ? 'This editorial was written for ' + edDateLabel + '. Today\'s has not been written yet; the data below is current.' : '';
     return {
+      // the body stays hidden (space kept) until both files have answered, so nothing jumps as they arrive
+      bodyStyle: (D.updated || st.err) && st.edDone ? 'display: flex; flex-direction: column; gap: 18px' : 'display: flex; flex-direction: column; gap: 18px; visibility: hidden; min-height: 100vh',
       hasEd: !!ED, noEd: !ED,
       edHeadline: ED ? ED.headline : '', edLede: ED ? ED.lede : '', edStale: stale,
       edByline: ED ? (usingAuto ? 'Auto-written from the latest data (rules, no AI) · refreshed ' + tm(D.updated) + ' ' + window.TZL + (HAND ? ' · a hand-written edition appears here on days one is published' : '') : 'Written by Claude for ' + edDateLabel + ' · ' + tm(ED.written) + ' ' + window.TZL) : '',
