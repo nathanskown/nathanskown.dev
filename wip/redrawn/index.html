@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redrawn · NSKN Terminal</title>
+<meta name="description" content="A daily album-cover game: a famous cover, redrawn in a new art style. Guess the album in six looks.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/wip/redrawn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NSKN Terminal">
+<meta property="og:title" content="Redrawn · NSKN Terminal">
+<meta property="og:description" content="A famous album cover, redrawn in a new art style each day. Guess the album in six looks.">
+<meta property="og:url" content="https://nathanskown.dev/wip/redrawn/">
+<meta property="og:image" content="https://nathanskown.dev/wip/redrawn/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#020402">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=5ff5deda">
+<link rel="stylesheet" href="css/redrawn.css?v=43178ab1">
+</head>
+<body>
+<div class="nk rd">
+<a class="nk-skiplink" href="#main">Skip to content</a>
+<header class="rd-head">
+  <a class="nk-brand rd-brand" href="/">1-NSKN</a>
+  <span class="rd-crumb">» <a href="/wip/">WIP</a> » REDRAWN</span>
+  <span class="nk-spacer"></span>
+  <button type="button" class="rd-hbtn" id="helpBtn" aria-expanded="false" aria-controls="help">HELP</button>
+  <button type="button" class="rd-hbtn" id="statsBtn">STATS</button>
+</header>
+
+<main id="main" class="rd-main" tabindex="-1">
+  <h1 class="rd-title">Redrawn</h1>
+  <p class="rd-mode" id="mode">Loading…</p>
+
+  <section class="rd-help" id="help" hidden aria-label="How to play">
+    <p>Each day a famous album cover is redrawn in a strange art style. Guess the album.</p>
+    <p>Every wrong guess shows the same cover in a style a little closer to the real thing. You get six looks.</p>
+    <p class="rd-note">These drawings are early placeholders. Real art is coming.</p>
+    <button type="button" class="rd-btn" id="helpClose">GOT IT</button>
+  </section>
+
+  <figure class="rd-art">
+    <div class="rd-frame" id="frame">
+      <img id="pic" alt="" width="1024" height="1024" decoding="async">
+    </div>
+    <figcaption class="rd-cap">
+      <button type="button" class="rd-step" id="prevPic" aria-label="Previous style" hidden>◂</button>
+      <span id="cap">&nbsp;</span>
+      <button type="button" class="rd-step" id="nextPic" aria-label="Next style" hidden>▸</button>
+    </figcaption>
+  </figure>
+
+  <p class="rd-msg" id="msg" role="status"></p>
+  <ol class="rd-history" id="history" aria-label="Your guesses"></ol>
+
+  <section class="rd-result" id="result" hidden aria-labelledby="resultHead">
+    <h2 id="resultHead"></h2>
+    <p class="rd-answer" id="answer"></p>
+    <p><a id="credit" href="#" rel="noopener" target="_blank">About this album</a></p>
+    <pre class="rd-share" id="shareText"></pre>
+    <div class="rd-row">
+      <button type="button" class="rd-btn rd-primary" id="shareBtn">COPY RESULT</button>
+      <button type="button" class="rd-btn" id="practiceBtn2">PLAY PRACTICE</button>
+    </div>
+    <p class="rd-copied" id="copied" aria-live="polite"></p>
+    <p class="rd-next" id="nextDaily"></p>
+  </section>
+
+  <section class="rd-more" aria-label="More ways to play">
+    <div class="rd-row">
+      <button type="button" class="rd-btn" id="dailyBtn" hidden>TODAY'S DAILY</button>
+      <button type="button" class="rd-btn" id="practiceBtn">PRACTICE</button>
+      <button type="button" class="rd-btn" id="archiveBtn" aria-expanded="false" aria-controls="archive">ARCHIVE</button>
+    </div>
+    <div class="rd-archive" id="archive" hidden>
+      <p class="rd-note" id="archiveNote"></p>
+      <ul id="archiveList"></ul>
+    </div>
+  </section>
+
+  <p class="rd-credit">Drawings are original placeholders made for this game, not the official album art. Album facts link to Wikipedia.</p>
+</main>
+
+<form class="rd-bar" id="bar" autocomplete="off">
+  <ul class="rd-sugg" id="sugg" role="listbox" aria-label="Albums" hidden></ul>
+  <div class="rd-barrow">
+    <label class="rd-sr" for="guess">Guess the album</label>
+    <input id="guess" name="guess" type="text" placeholder="Album title…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
+    <button type="submit" class="rd-go" id="go">GO</button>
+  </div>
+  <p class="rd-left" id="left" aria-hidden="true"></p>
+</form>
+
+<footer class="rd-foot">
+  <span><a href="/">Home</a> · <a href="/wip/">WIP</a> · <a href="/about/">About</a></span>
+  <span>© 2026 NATHAN SKOWN</span>
+</footer>
+<dialog class="rd-dialog" id="stats" aria-labelledby="statsHead">
+  <h2 id="statsHead">Your daily stats</h2>
+  <dl class="rd-stats" id="statsGrid"></dl>
+  <h3>Wins by number of looks</h3>
+  <ol class="rd-dist" id="dist"></ol>
+  <p class="rd-note">Daily games only. Practice never changes these. Saved in this browser.</p>
+  <form method="dialog"><button class="rd-btn" autofocus>CLOSE</button></form>
+</dialog>
+</div>
+
+
+<p class="rd-sr" id="sr" aria-live="polite"></p>
+<script src="js/match.js?v=43178ab1"></script>
+<script src="js/app.js?v=43178ab1"></script>
+</body>
+</html>

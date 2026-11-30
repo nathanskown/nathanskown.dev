@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Redrawn tests</title>
+<style>body{background:#000;color:#8dff9c;font:14px ui-monospace,monospace;padding:16px}.f{color:#ff5f56}</style></head>
+<body><h1>Redrawn match tests</h1><pre id="out">running…</pre>
+<script src="../js/match.js"></script>
+<script>
+(async function () {
+  var M = window.RedrawnMatch, out = [], bad = 0;
+  var cat = await (await fetch('../data/catalog.json')).json(), puz = await (await fetch('../data/puzzles.json')).json(), sch = await (await fetch('../data/schedule.json')).json();
+  var I = M.build(cat.albums);
+  function t(name, ok) { out.push((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; }
+  function is(q, kind, id) { var r = M.resolve(I, q); t(JSON.stringify(q) + ' -> ' + kind + (id ? ' ' + id : ''), r.kind === kind && (!id || (r.album && r.album.id === id))); }
+  is('abbey road', 'album', 'abbey-road');
+  is('ABBEY ROAD!!', 'album', 'abbey-road');
+  is('sgt peppers by beatles', 'album', 'sgt-pepper');
+  is('Rumours - Fleetwood Mac', 'album', 'rumours');
+  is('Rumours – Fleetwood Mac', 'album', 'rumours');
+  is('Dark Side of the Moon by Pink Floyd', 'album', 'dark-side-of-the-moon');
+  is('dark side of the moon', 'album', 'dark-side-of-the-moon');
+  is('thriler', 'album', 'thriller');
+  is('Illmatic nas', 'album', 'illmatic');
+  is('pink floyd', 'artist');
+  is('the beatles', 'artist');
+  is('zzzz', 'none');
+  is('', 'none');
+  t('key: "The Four" == "4"', M.key('The Four') === '4');
+  t('key: roman iv -> 4', M.key('Part IV') === 'part 4');
+  t('key: lone I stays a word', M.key('I') === 'i');
+  t('suggest needs 2 chars', M.suggest(I, 't').length === 0 && M.suggest(I, 'th').length > 0);
+  var ids = {}; cat.albums.forEach(function (a) { ids[a.id] = 1; });
+  puz.puzzles.forEach(function (p) {
+    t('puzzle ' + p.id + ' is in the catalog', !!ids[p.id]);
+    t('puzzle ' + p.id + ' has 6 styles', p.styles.length === 6);
+    t('puzzle ' + p.id + ' answer resolves to itself', (M.resolve(I, p.album + ' by ' + p.artist).album || {}).id === p.id);
+  });
+  Object.keys(sch.days).forEach(function (d) { t('schedule ' + d + ' names a puzzle', puz.puzzles.some(function (p) { return p.id === sch.days[d]; })); });
+  document.getElementById('out').innerHTML = (bad ? '<b class="f">' + bad + ' FAILED</b>\n' : 'ALL PASS (' + out.length + ')\n') + out.join('\n').replace(/</g, '&lt;');
+  document.title = bad ? 'FAIL' : 'PASS';
+})();
+</script></body></html>
