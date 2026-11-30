@@ -94,15 +94,15 @@
 <section class="t-panel" aria-label="Season by season">
 <div class="t-ph"><h2>{{lgName}}: season by season</h2><span class="dim">{{ld.seasonSub}}</span></div>
 <div class="t-pb">
-<div class="hs-leg" aria-hidden="true"><span><i style="background: #7a8b90"></i>No model (home win rate)</span><span><i style="background: #ffc53d"></i>Launch settings</span><span><i style="background: #3df2ff"></i>Today’s settings</span><span><i class="o"></i>hollow cyan = today’s settings were fitted on this season</span></div>
+<div class="hs-leg" aria-hidden="true"><span><i style="background: #7a8b90"></i>No model (home win rate)</span><span><i style="background: #ffb84d"></i>Launch settings</span><span><i style="background: #3df2ff"></i>Today’s settings</span><span><i class="o"></i>hollow cyan = today’s settings were fitted on this season</span></div>
 <div class="s-wp" style="margin-top: 8px">
 <svg viewBox="0 0 800 270" role="img" aria-label="{{ch.aria}}" class="hs-svg">
 <sc-for list="{{ch.grid}}" as="g" hint-placeholder-count="4"><line x1="48" y1="{{g.y}}" x2="792" y2="{{g.y}}" stroke="rgba(255,255,255,.09)" stroke-width="1"></line><text x="42" y="{{g.ty}}" text-anchor="end" fill="#7fb4bc" font-size="11">{{g.t}}</text></sc-for>
 <sc-if value="{{ch.hasSplit}}" hint-placeholder-val="{{true}}"><rect x="{{ch.splitX}}" y="14" width="{{ch.splitW}}" height="224" fill="rgba(61,242,255,.05)"></rect><text x="{{ch.splitTx}}" y="28" fill="#7fb4bc" font-size="11">{{ch.splitLbl}}</text></sc-if>
 <path d="{{ch.base}}" fill="none" stroke="#7a8b90" stroke-width="2" stroke-dasharray="5 4"></path>
-<path d="{{ch.launch}}" fill="none" stroke="#ffc53d" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="{{ch.launch}}" fill="none" stroke="#ffb84d" stroke-width="2.5" stroke-linejoin="round"></path>
 <path d="{{ch.cur}}" fill="none" stroke="#3df2ff" stroke-width="2.5" stroke-linejoin="round"></path>
-<sc-for list="{{ch.dots}}" as="d" hint-placeholder-count="8"><circle cx="{{d.x}}" cy="{{d.y1}}" r="3.5" fill="#ffc53d"></circle><circle cx="{{d.x}}" cy="{{d.y2}}" r="4.5" fill="{{d.f2}}" stroke="#3df2ff" stroke-width="2"><title>{{d.t}}</title></circle><text x="{{d.x}}" y="260" text-anchor="middle" fill="#7fb4bc" font-size="11">{{d.l}}</text></sc-for>
+<sc-for list="{{ch.dots}}" as="d" hint-placeholder-count="8"><circle cx="{{d.x}}" cy="{{d.y1}}" r="3.5" fill="#ffb84d"></circle><circle cx="{{d.x}}" cy="{{d.y2}}" r="4.5" fill="{{d.f2}}" stroke="#3df2ff" stroke-width="2"><title>{{d.t}}</title></circle><text x="{{d.x}}" y="260" text-anchor="middle" fill="#7fb4bc" font-size="11">{{d.l}}</text></sc-for>
 </svg>
 </div>
 <p class="s-note" style="margin: 10px 0 0">Each point is that season’s Brier score (lower is better). Where a point is solid, today’s settings were fitted on the seasons <i>before</i> it and never saw it. Where it is hollow, today’s settings were fitted on seasons that include it, so the cyan line there is flattering by construction and only the solid points prove anything. The launch settings are the same every year, so the launch line is fair everywhere.</p>
