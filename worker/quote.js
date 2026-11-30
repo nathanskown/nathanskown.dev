@@ -359,6 +359,16 @@ async function form4(cik, f, budget) {
   return out;
 }
 
+// [filer name, subject company CIK] from a 13D/G index header (same rule as pipeline/src_sec.py filed_by). A company's
+// filing list also holds the 13D/Gs it filed about stakes in other companies; those are not holders of this stock.
+export function filedBy(hdr) {
+  hdr = hdr || "";
+  const block = (label) => { const m = hdr.match(new RegExp(label + ":([\\s\\S]*?)(?=SUBJECT COMPANY:|FILED BY:|$)")); return m ? m[1] : ""; };
+  const n = block("FILED BY").match(/COMPANY CONFORMED NAME:\s*([^\n<]+)/);
+  const k = block("SUBJECT COMPANY").match(/CENTRAL INDEX KEY:\s*(\d+)/);
+  return [n ? n[1].trim() : null, k ? +k[1] : null];
+}
+
 async function partFilings(cik) {
   const budget = { left: SEC_BUDGET };
   const sub = await getUp(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, "0")}.json`, { sec: true, cacheTtl: 3600, budget });
@@ -380,10 +390,11 @@ async function partFilings(cik) {
   const buys = yr.filter((x) => x.code === "P"), sells = yr.filter((x) => x.code === "S");
   const val = (xs) => xs.reduce((a, x) => a + (x.shares || 0) * (x.price || 0), 0);
   const holders5 = big.map((f, k) => {
-    const m = (hdrs[k] || "").match(/FILED BY:[\s\S]*?COMPANY CONFORMED NAME:\s*([^\n<]+)/);
-    return { form: f.form, date: f.filingDate, filer: m ? titleCase(m[1].trim()) : null, pct: null,
+    const [name, subject] = filedBy(hdrs[k]);
+    if (subject && subject !== +cik) return null;   // the company's own filing about a stake in another company
+    return { form: f.form, date: f.filingDate, filer: name ? titleCase(name) : null, pct: null,
       activist: /13D/i.test(f.form), url: furl(cik, f.accessionNumber, f.primaryDocument) };
-  });
+  }).filter(Boolean);
   return {
     cik, updated: nowIso(), name: sub.name, sic: sub.sicDescription || null, tickers: sub.tickers || [], exchanges: sub.exchanges || [],
     insider: { rows: ins.filter((x) => ["P", "S", "M", "A", "F"].includes(x.code)).slice(0, 12), net: r(val(buys) - val(sells), 0),
