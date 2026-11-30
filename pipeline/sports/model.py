@@ -357,11 +357,57 @@ def _from_history(lg, year):
     return ev
 
 
+WEEKLY_POST = {"nfl", "ncaaf"}      # leagues whose postseason games (playoffs, bowls, CFP) are logged on the track record
+
+
+def _scan_post(lg, si):
+    """Postseason games into the games cache (season type 3), so the track record logs picks for playoffs, bowls and
+    the College Football Playoff. Ratings stay on the regular season: build() leaves these games out."""
+    rel = f"model/_games_{lg}.json"
+    cache = read(rel) or {}
+    if cache.get("season") != si["year"] or cache.get("v") != CACHE_VERSION:
+        return 0
+    L = LEAGUES[lg]
+    base = {"limit": "300"}
+    if L.get("groups"):
+        base["groups"] = L["groups"]
+    now = datetime.now(timezone.utc)
+    done = set(cache.get("final") or [])
+    calls = 0
+    for block in si.get("calendar") or []:
+        if not isinstance(block, dict) or str(block.get("value")) != "3":
+            continue
+        for wk in block.get("entries", []):
+            key = f"p{wk['value']}"
+            start = wk.get("startDate")
+            if key in done or (start and datetime.fromisoformat(start.replace("Z", "+00:00")) > now + timedelta(days=8)):
+                continue
+            d = get(ESPN + path(lg) + "/scoreboard", dict(base, week=wk["value"], seasontype="3"))
+            calls += 1
+            rows = []
+            for e in d.get("events", []):
+                r = _event(e)
+                if r:
+                    r["t"] = 3
+                    cache["events"][e["id"]] = r
+                rows.append(r)
+            end = wk.get("endDate")
+            if rows and end and datetime.fromisoformat(end.replace("Z", "+00:00")) < now and all(r and (r["done"] or r["off"]) for r in rows):
+                cache.setdefault("final", []).append(key)
+    write(rel, cache)
+    return calls
+
+
 def games(lg, si):
     if si.get("type") in (3, 4):
         # regular season over (postseason / offseason): its games are final and history.py has stored them
         ev = _from_history(lg, si["year"])
         if ev:
+            if si.get("type") == 3 and lg in WEEKLY_POST:
+                try:
+                    _scan_post(lg, si)
+                except Exception as e:
+                    print("postseason scan failed:", str(e)[:120])
             return ev, "ESPN scoreboard (stored season)"
     rel = f"model/_games_{lg}.json"
     cache = read(rel) or {}
@@ -516,7 +562,7 @@ def build(lg):
         events, source = games(lg, si)
         res["source"] = source
         played = [dict(g, h=alias(lg, g["h"]), a=alias(lg, g["a"])) for g in events.values()
-                  if g["done"] and g["hs"] is not None and g["as"] is not None]
+                  if g["done"] and g["hs"] is not None and g["as"] is not None and g.get("t") in (2, None)]
         if lg in PRO_ONLY:
             played = [g for g in played if g["h"] in members and g["a"] in members]
         annotate_rest(lg, played, P)
