@@ -70,35 +70,62 @@
     open = v; panel.hidden = !v; btn.setAttribute('aria-expanded', String(v));
     if (v) { render(); panel.querySelector('.gl-x').focus(); } else btn.focus();
   }
+  /* Where the button lives. It never floats over the page: on Markets and Sports it docks into the ticker bar
+     at the bottom (just left of the pause button), and anywhere else it sits in its own strip at the bottom with
+     space kept free under the page so nothing is ever covered. */
+  function dock() {
+    var bar = document.querySelector('.f-tape, .s-crawl');
+    if (bar) {
+      if (btn.parentNode !== bar) bar.insertBefore(btn, bar.querySelector('button'));
+      document.body.classList.remove('gl-alone'); btn.classList.add('gl-docked');
+      return true;
+    }
+    if (!btn.parentNode) document.body.appendChild(btn);
+    document.body.classList.add('gl-alone');
+    return false;
+  }
   function init() {
     if (document.querySelector('.gl-btn')) return;
     btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'gl-btn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'glPanel');
-    btn.innerHTML = '<span aria-hidden="true">?</span> Plain English';
+    btn.setAttribute('aria-label', 'Plain English: what the terms on this page mean'); btn.title = 'Plain English';
+    btn.innerHTML = '<span class="gl-q" aria-hidden="true">?</span><span class="gl-t">Plain English</span>';
     panel = document.createElement('div');
     panel.id = 'glPanel'; panel.className = 'gl-panel'; panel.hidden = true;
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Plain-English meanings of the terms on this page');
     panel.innerHTML = '<div class="gl-h"><span><b>Plain English</b> <span class="gl-n"></span></span><button type="button" class="gl-x" aria-label="Close">✕</button></div><dl class="gl-l"></dl>';
     list = panel.querySelector('.gl-l');
-    document.body.appendChild(panel); document.body.appendChild(btn);
+    document.body.appendChild(panel);
+    // the ticker bar is added by another script, sometimes after this one runs: watch for it briefly
+    if (!dock() && window.MutationObserver) {
+      var mo = new MutationObserver(function () { if (dock()) mo.disconnect(); });
+      mo.observe(document.body, { childList: true });
+      setTimeout(function () { mo.disconnect(); }, 15000);
+    }
     btn.addEventListener('click', function () { setOpen(!open); });
     panel.querySelector('.gl-x').addEventListener('click', function () { setOpen(false); });
     document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') setOpen(false); });
   }
   var css = document.createElement('style');
   css.textContent =
-    '.gl-btn{position:fixed;right:14px;bottom:46px;z-index:61;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid currentColor;background:rgba(0,0,0,.88);color:var(--hi,#fff);font:600 var(--fs) "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}' +
-    '.gl-btn span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--a,#fff);color:#000;text-shadow:none}' +
-    '.gl-btn:hover{background:#000;border-color:var(--a,#fff)}' +
-    '.gl-btn:focus-visible,.gl-x:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
-    '.gl-panel{position:fixed;right:14px;bottom:94px;z-index:62;width:min(440px,calc(100vw - 28px));max-height:min(62vh,560px);overflow:auto;background:#050505;border:1px solid var(--a,#888);box-shadow:0 18px 50px rgba(0,0,0,.7);font:var(--fs)/1.55 "IBM Plex Mono",ui-monospace,monospace;color:var(--hi,#eee);text-shadow:none}' +
+    // own strip at the bottom when the page has no ticker bar; the page gets matching space underneath
+    '.gl-btn{position:fixed;right:12px;bottom:12px;z-index:61;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid currentColor;background:#000;color:var(--hi,#fff);font:600 var(--fs) "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;cursor:pointer}' +
+    'body.gl-alone{padding-bottom:68px}' +
+    // docked inside the ticker bar: same height as the bar, a plain segment like the pause button
+    '.gl-btn.gl-docked{position:static;flex:none;width:auto;min-height:0;height:100%;padding:0 12px;border:0;border-left:1px solid var(--line,#333);background:#000;box-shadow:none}' +
+    '.gl-q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--a,#fff);color:#000;text-shadow:none}' +
+    '.gl-btn:hover,.gl-btn.gl-docked:hover{background:#111;color:var(--hi,#fff)}' +
+    '.gl-btn:focus-visible,.gl-x:focus-visible{outline:2px solid #fff;outline-offset:-2px}' +
+    '.gl-panel{position:fixed;right:12px;bottom:76px;z-index:62;width:min(440px,calc(100vw - 24px));max-height:min(62vh,560px);overflow:auto;background:#050505;border:1px solid var(--a,#888);box-shadow:0 18px 50px rgba(0,0,0,.7);font:var(--fs)/1.55 "IBM Plex Mono",ui-monospace,monospace;color:var(--hi,#eee);text-shadow:none}' +
+    'body.has-tape .gl-panel,body.has-crawl .gl-panel{bottom:42px}' +
     '.gl-h{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:#0d0d0d;border-bottom:1px solid var(--line,#333)}' +
     '.gl-h b{color:var(--a,#fff);letter-spacing:calc(.08em*var(--ls,1))}.gl-n{color:var(--dim,#aaa);font-size:var(--fs);margin-left:6px}' +
-    '.gl-x{min-width:40px;min-height:36px;border:0;background:transparent;color:var(--hi,#fff);cursor:pointer;font:inherit}' +
+    '.gl-x{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--hi,#fff);cursor:pointer;font:inherit}' +
     '.gl-l{margin:0;padding:6px 12px 12px}.gl-i{padding:8px 0;border-bottom:1px solid var(--line,#222)}.gl-i dt{color:var(--wh,#fff);font-weight:600}.gl-i dd{margin:2px 0 0;color:var(--dim,#bbb)}' +
     '.gl-none{color:var(--dim,#aaa)}' +
-    '@media (max-width:760px){.gl-btn{bottom:50px;right:10px;min-height:38px;padding:0 10px}.gl-panel{right:10px;bottom:96px}}' +
-    '@media print{.gl-btn,.gl-panel{display:none}}';
+    // phones: icon only (the label stays for screen readers), 44px wide
+    '@media (max-width:760px){.gl-t{display:none}.gl-btn{padding:0;width:44px}.gl-btn.gl-docked{padding:0;width:44px}.gl-panel{right:8px;width:calc(100vw - 16px)}body.has-tape .gl-panel,body.has-crawl .gl-panel{bottom:46px}}' +
+    '@media print{.gl-btn,.gl-panel{display:none}body.gl-alone{padding-bottom:0}}';
   document.head.appendChild(css);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 })();

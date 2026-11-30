@@ -28,8 +28,8 @@ a{color:var(--g)}
 a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px rgba(141,255,156,.3)}
 .skip{position:absolute;left:8px;top:-60px;background:var(--g);color:#000;padding:8px 14px;font-weight:600;z-index:9}
 .skip:focus{top:8px}
-.bar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;background:linear-gradient(90deg,#8dff9c,#5ee08a);color:#000;padding:6px 14px;font-weight:600}
-.bar a{color:#000;text-decoration:none}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;background:var(--g);color:#000;padding:0 14px;font-weight:600}
+.bar a{color:#000;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .bar a:hover{text-decoration:underline}
 main{max-width:1120px;margin:0 auto;padding:26px 16px 70px}
 .kick{display:flex;align-items:center;gap:8px;font-size:var(--fs);letter-spacing:calc(.18em*var(--ls,1));text-transform:uppercase;color:var(--dim)}
@@ -76,6 +76,9 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .log li{padding:6px 0;border-bottom:1px solid var(--line);list-style:none}
 .log{margin:0;padding:0}
 .log time{color:var(--dim);font-size:var(--fs);display:inline-block;min-width:92px}
+.miss{list-style:none;margin:6px 0 4px;padding:0;font-size:var(--fs)}
+.miss li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:2px 0}
+.miss b{color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
 footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:var(--fs)}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 </style>
@@ -90,7 +93,16 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 
 <section aria-labelledby="h-nums">
 <h2 id="h-nums">By the numbers</h2>
-<div class="pb"><div class="nums" id="nums"><div class="n"><div class="k">Loading</div><div class="v">…</div></div></div>
+<div class="pb"><div class="nums" id="nums">
+<div class="n mkt"><div class="k">US tickers you can look up</div><div class="v" data-k="tick">—</div><div class="d">Any of them opens a quote page with prices, SEC financials, insider trades and filings.</div></div>
+<div class="n mkt"><div class="k">13F ownership histories</div><div class="v" data-k="own">—</div><div class="d">Stocks with institutional holders tracked quarter by quarter from SEC filings: who bought, who sold, index vs. active.</div></div>
+<div class="n mkt"><div class="k">Index members mapped</div><div class="v" data-k="mem">—</div><div class="d">S&amp;P 500, 400 and 600 constituents with sectors, behind the movers, breadth and screener.</div></div>
+<div class="n spt"><div class="k">Games of history behind the model</div><div class="v" data-k="games">—</div><div class="d" id="gamesD">Regular-season games, replayed week by week to fit and test the house model.</div></div>
+<div class="n spt"><div class="k">Teams rated right now</div><div class="v" data-k="teams">—</div><div class="d">Pro and college, refreshed hourly while games are on.</div></div>
+<div class="n spt"><div class="k">Picks graded live</div><div class="v" data-k="picks">—</div><div class="d">Saved before each game and graded after the final. The scorecard is below.</div></div>
+<div class="n mus"><div class="k">Songs in Guess the Track</div><div class="v" data-k="songs">—</div><div class="d">Spread across genres and decades so a round is not five pop hits.</div></div>
+<div class="n mus"><div class="k">Artists in Guess the Artist</div><div class="v" data-k="arts">—</div><div class="d">Each with its lesser-known top tracks, tags, era and home country.</div></div>
+</div>
 <p class="note" id="numsNote"></p></div>
 </section>
 
@@ -98,13 +110,13 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 <h2 id="h-flow">How a number gets to your screen</h2>
 <div class="pb">
 <div class="flow">
-<div class="step"><b>1 · Sources</b><span>Public feeds only: SEC EDGAR, FRED, Yahoo Finance, Nasdaq, Kalshi, ESPN, MLB Stats API, NHL API, MoneyPuck, nflverse, Deezer, Last.fm.</span></div>
-<div class="step"><b>2 · Scheduled jobs</b><span>GitHub Actions fetch on a timetable: markets hourly in trading hours, sports hourly while games are on, filings daily, 13F quarterly.</span><span class="live" id="flowJobs"></span></div>
+<div class="step"><b>1 · Sources</b><span id="flowSrc">Public feeds only: every source in the table below.</span></div>
+<div class="step"><b>2 · Scheduled jobs</b><span>GitHub Actions fetch on a timetable: market files hourly in trading hours, sports hourly while games are on, filings daily, 13F checked monthly for new quarters.</span><span class="live" id="flowJobs"></span></div>
 <div class="step"><b>3 · Publishing gate</b><span>Every file is checked before it is saved: prices in sane ranges, odds that add to 100%, records that add up. A failing file is held back.</span><span class="live" id="flowGate"></span></div>
 <div class="step"><b>4 · Edge</b><span>Files are served from Cloudflare's network. A small server answers live requests: any US ticker, live scoreboards, the music leaderboard.</span></div>
 <div class="step"><b>5 · Your browser</b><span>Pages draw charts, odds and projections from those files. Times show in your own time zone.</span><span class="live" id="flowNow"></span></div>
 </div>
-<p class="note">No paid data, no scraping of pages whose terms forbid it, and no betting lines shown anywhere. Market prices are delayed about 15 minutes. Nothing here is investment advice.</p>
+<p class="note">No paid data, no scraping of pages whose terms forbid it, and no betting lines shown anywhere. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
 </div>
 </section>
 
@@ -127,18 +139,19 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 <h2 id="h-src">Sources and what they feed</h2>
 <div class="pb wrap"><table>
 <thead><tr><th scope="col">Source</th><th scope="col">Used for</th><th scope="col">Refresh</th></tr></thead>
-<tbody>
+<tbody id="srcRows">
 <tr><th scope="row">SEC EDGAR</th><td>Quarterly financials (XBRL), insider Form 4s, 8-Ks, 13D/G, quarterly 13F holdings, company fundamentals for the screener</td><td>daily · quarterly</td></tr>
-<tr><th scope="row">Yahoo Finance</th><td>Delayed prices, charts and futures; headline feeds</td><td>hourly, trading hours</td></tr>
+<tr><th scope="row">Yahoo Finance</th><td>Delayed prices (about 15 minutes), charts and futures; headline feeds</td><td>quote pages on demand · market files hourly, trading hours</td></tr>
 <tr><th scope="row">FRED (St. Louis Fed)</th><td>Inflation, jobs, growth, rates and spreads on the macro page</td><td>daily</td></tr>
 <tr><th scope="row">U.S. Treasury</th><td>Yield curve</td><td>daily</td></tr>
-<tr><th scope="row">Nasdaq</th><td>Earnings and IPO calendars</td><td>daily</td></tr>
+<tr><th scope="row">Nasdaq</th><td>Earnings calendar</td><td>daily</td></tr>
 <tr><th scope="row">Kalshi</th><td>Prediction-market odds on Fed and inflation outcomes</td><td>hourly</td></tr>
 <tr><th scope="row">iShares, Wikipedia</th><td>Index membership lists (S&amp;P 500/400/600, Russell)</td><td>daily</td></tr>
 <tr><th scope="row">ESPN public API</th><td>Scores, schedules, standings, injuries, box scores</td><td>live · hourly</td></tr>
 <tr><th scope="row">MLB Stats API</th><td>Probable starting pitchers and pitching lines</td><td>daily in season</td></tr>
 <tr><th scope="row">NHL API</th><td>NHL skater box scores (shots, goals, ice time) and goalie saves for player projections and their record</td><td>hourly in season</td></tr>
 <tr><th scope="row">MoneyPuck</th><td>NHL expected goals</td><td>daily in season</td></tr>
+<tr><th scope="row">CollegeFootballData</th><td>College football results, when its key is set (otherwise ESPN)</td><td>hourly in season</td></tr>
 <tr><th scope="row">nflverse</th><td>NFL results back to 1999 and closing lines (used only to set the home edge and test the model)</td><td>seasonal</td></tr>
 <tr><th scope="row">Deezer · Last.fm · MusicBrainz</th><td>Song previews, artist catalog and tags, release dates and countries</td><td>on play · weekly</td></tr>
 </tbody></table></div>
@@ -165,24 +178,22 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
   };
   var LG = { nfl: 'NFL', ncaaf: 'College football', nba: 'NBA', nhl: 'NHL', mlb: 'MLB', ncaab: 'College basketball', ncaah: 'College hockey' };
 
+  // the "Sources" step lists exactly the sources in the table, so the two can't drift apart
+  var srcNames = [].map.call(document.querySelectorAll('#srcRows th'), function (th) { return th.textContent.replace(/\s*\(.*?\)/g, '').split(/\s*[·,]\s*/); });
+  srcNames = [].concat.apply([], srcNames).filter(Boolean);
+  if (srcNames.length) $('flowSrc').textContent = 'Public feeds only: ' + srcNames.join(', ') + '.';
+
   get('/data/site.json').then(function (s) {
     var M = s.markets || {}, S = s.sports || {}, U = s.music || {};
-    var lg = S.historyByLeague || {}, first = Math.min.apply(null, Object.keys(lg).map(function (k) { return lg[k].from; }).concat([9999]));
-    var tiles = [
-      ['mkt', 'US tickers you can look up', M.tickersSearchable, 'Any of them opens a quote page with prices, SEC financials, insider trades and filings.'],
-      ['mkt', '13F ownership histories', M.ownershipFiles, 'Stocks with institutional holders tracked quarter by quarter from SEC filings: who bought, who sold, index vs. active.'],
-      ['mkt', 'Index members mapped', M.indexMembers, 'S&P 500, 400 and 600 constituents with sectors, behind the movers, breadth and screener.'],
-      ['spt', 'Games of history behind the model', S.historyGames, 'Regular-season games from seven leagues, the earliest from ' + (first < 9999 ? first : 'the first season loaded') + ' (history depth differs by league), replayed week by week to fit and test the house model.'],
-      ['spt', 'Teams rated right now', S.teamsRated, 'Pro and college, refreshed hourly while games are on.'],
-      ['spt', 'Picks graded live', S.picksGraded, 'Saved before each game and graded after the final. The scorecard is below.'],
-      ['mus', 'Songs in Guess the Track', U.songs, 'Spread across genres and decades so a round is not five pop hits.'],
-      ['mus', 'Artists in Guess the Artist', U.artists, 'Each with its lesser-known top tracks, tags, era and home country.']
-    ];
-    $('nums').innerHTML = tiles.filter(function (t) { return t[2]; }).map(function (t) {
-      return '<div class="n ' + t[0] + '"><div class="k">' + esc(t[1]) + '</div><div class="v">' + fmt(t[2]) + '</div><div class="d">' + esc(t[3]) + '</div></div>';
-    }).join('');
+    var lg = S.historyByLeague || {}, keys = Object.keys(lg), first = Math.min.apply(null, keys.map(function (k) { return lg[k].from; }).concat([9999]));
+    var v = { tick: M.tickersSearchable, own: M.ownershipFiles, mem: M.indexMembers, games: S.historyGames, teams: S.teamsRated, picks: S.picksGraded, songs: U.songs, arts: U.artists };
+    [].forEach.call(document.querySelectorAll('#nums [data-k]'), function (el) {
+      var x = v[el.getAttribute('data-k')];
+      if (typeof x === 'number') el.textContent = fmt(x);
+    });
+    if (keys.length) $('gamesD').textContent = 'Regular-season games from ' + keys.length + ' leagues, the earliest from ' + (first < 9999 ? first : 'the first season loaded') + ' (history depth differs by league), replayed week by week to fit and test the house model.';
     $('numsNote').textContent = 'Counted from the published files ' + ago(s.updated) + '.';
-  }, function () { $('nums').innerHTML = '<p class="note">The counts file has not been written yet. It is created by the next data refresh.</p>'; });
+  }, function () { $('numsNote').textContent = 'The counts file has not been written yet. It is created by the next data refresh.'; });
 
   Promise.all([get('/data/finance/status.json').catch(function () { return {}; }), get('/data/sports/status.json').catch(function () { return {}; })]).then(function (r) {
     var t = [];
@@ -196,17 +207,25 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
   }, function () {});
   $('flowNow').innerHTML = '<br>Your clock: ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
+  // average miss off the final margin, per league: points, goals and runs can't share one number
+  var UNIT = { nfl: 'pts', ncaaf: 'pts', nba: 'pts', ncaab: 'pts', nhl: 'goals', ncaah: 'goals', mlb: 'runs' };
+  function missTile(L) {
+    var rows = Object.keys(LG).filter(function (k) { return L[k] && L[k].stats && L[k].stats.decided && typeof L[k].stats.mae === 'number'; }).map(function (k) {
+      return '<li><span>' + esc(LG[k]) + '</span><b>' + L[k].stats.mae.toFixed(1) + ' ' + UNIT[k] + '</b></li>';
+    });
+    if (!rows.length) return '';
+    return '<div class="n spt"><div class="k">Average miss, by league</div><ul class="miss">' + rows.join('') + '</ul><div class="d">How far off the final margin each projection was, in that sport’s own unit</div></div>';
+  }
   get('/data/sports/track/summary.json').then(function (T) {
     var a = T.all || {};
     if (!a.n) { $('trk').innerHTML = '<p class="note">No picks graded yet.</p>'; return; }
     var pc = function (x) { return Math.round(x * 100) + '%'; };
     var c = [
-      ['Picks graded', fmt(a.n), a.decided + ' decided'],
+      ['Picks graded', fmt(a.n), fmt(a.decided) + ' decided'],
       ['Picked the winner', pc(a.acc), 'home team won ' + pc(a.homeRate)],
       ['Brier score', a.brier.toFixed(3).replace(/^0/, ''), 'coin flip .250 · always-home ' + (a.homeBrier || 0).toFixed(3).replace(/^0/, '') + ' · lower is better'],
-      ['Average miss', (a.mae || 0).toFixed(1), 'points/goals/runs off the final margin']
     ];
-    $('trk').innerHTML = c.map(function (x) { return '<div class="n spt"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div><div class="d">' + esc(x[2]) + '</div></div>'; }).join('');
+    $('trk').innerHTML = c.map(function (x) { return '<div class="n spt"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div><div class="d">' + esc(x[2]) + '</div></div>'; }).join('') + missTile(T.leagues || {});
     // calibration chart
     // draw at the chart's real width so its labels stay at least 12px on a phone instead of shrinking with the picture
     var W = Math.max(300, Math.min(560, Math.round($('cal').getBoundingClientRect().width) || 560)), H = 250;
@@ -237,11 +256,12 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 
   // the site's own recent changes (bots' data refreshes left out)
   fetch('https://api.github.com/repos/nathanskown/nathanskown.dev/commits?sha=main&per_page=100').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (list) {
-    var DATA = /^(data:|refresh |daily challenge|sports data|music: daily|merge )/i;
+    // left out: data refreshes, automatic stamps and rebuilds, merges, and internal-only work (lab runs, tests, tooling)
+    var DATA = /^(data[:\s]|refresh |daily challenge|sports data|music: daily|merge |stamp |rebuild generated|lab[:\s-]|test[s:\s]|chore|ci[:\s]|wip[:\s])/i;
     var keep = (list || []).filter(function (x) {
       var msg = ((x.commit || {}).message || '').split('\n')[0], who = ((x.author || {}).login || '') + ' ' + (((x.commit || {}).author || {}).name || '');
-      return !DATA.test(msg) && !/\[bot\]|-bot\b/i.test(who);
-    }).slice(0, 12);
+      return msg && !DATA.test(msg) && !/\[bot\]|-bot\b|github-actions/i.test(who);
+    }).sort(function (a, b) { return new Date(b.commit.committer.date) - new Date(a.commit.committer.date); }).slice(0, 12);
     $('log').innerHTML = keep.length ? keep.map(function (x) {
       var d = new Date(x.commit.committer.date);
       return '<li><time datetime="' + esc(x.commit.committer.date) + '">' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</time> ' + esc(x.commit.message.split('\n')[0]) + '</li>';

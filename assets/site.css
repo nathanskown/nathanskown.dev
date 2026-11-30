@@ -275,7 +275,7 @@ body.nk-crt-on::before{display:none;animation:none}
 /* ---------- hero modes (MARKETS / SPORTS / MUSIC) ---------- */
 @property --hg{syntax:'<color>';inherits:true;initial-value:#ffbf3a}
 .nk-hero{--hg:#ffbf3a;--g:var(--hg);transition:--hg .9s ease;
---hi:color-mix(in srgb,var(--g) 55%,#ffffff);--dim:color-mix(in srgb,var(--g) 66%,#000000);--mute:color-mix(in srgb,var(--g) 40%,#000000);
+--hi:color-mix(in srgb,var(--g) 55%,#ffffff);--dim:color-mix(in srgb,var(--g) 72%,#000000);--mute:color-mix(in srgb,var(--g) 40%,#000000);
 --line:color-mix(in srgb,var(--g) 22%,#000000);--glow:color-mix(in srgb,var(--g) 38%,transparent)}
 .nk-hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
 background-image:radial-gradient(color-mix(in srgb,var(--hg) 55%,transparent) 1px,transparent 1.4px);background-size:18px 18px;
@@ -325,7 +325,8 @@ text-shadow:0 0 2px var(--hg),0 0 18px color-mix(in srgb,var(--hg) 45%,transpare
 .nk-tk:hover{background:var(--hover)}
 .nk-keys .nk-k{margin:0 1px}
 @media (prefers-reduced-motion:reduce){.nk-word,.nk-word-cur,.nk-eq i,.nk-tick-track{animation:none}.nk-hero{transition:none}}
-.nk-sec,.nk-dg{--hi:color-mix(in srgb,var(--g) 55%,#ffffff);--dim:color-mix(in srgb,var(--g) 66%,#000000);--mute:color-mix(in srgb,var(--g) 40%,#000000)}
+/* --dim at 72% keeps the purple Music card's small text above 4.5:1 on black (66% gave 4.2:1) */
+.nk-sec,.nk-dg{--hi:color-mix(in srgb,var(--g) 55%,#ffffff);--dim:color-mix(in srgb,var(--g) 72%,#000000);--mute:color-mix(in srgb,var(--g) 40%,#000000)}
 .nk-dg{--g:#8dff9c;--line:color-mix(in srgb,#8dff9c 22%,#000000);--glow:color-mix(in srgb,#8dff9c 38%,transparent)}
 @media (max-width:760px){.nk-word{font-size:19vw}.nk-word-cur{display:none}.nk-modes{gap:6px;flex-wrap:nowrap}.nk-mode{flex:1 1 0;min-width:0;padding:7px 6px 9px;font-size:var(--fs);letter-spacing:calc(.08em*var(--ls,1));white-space:nowrap}.nk-keys{display:none}.nk-hero .nk-kicker{font-size:var(--fs);letter-spacing:calc(.1em*var(--ls,1));white-space:nowrap}.nk-kick-mode{display:none}}
 
@@ -350,18 +351,18 @@ a.nk-fkey{display:inline-flex;align-items:center}
 @media (prefers-reduced-motion:reduce){.nk-nav-about.is-new .nk-start{animation:none}}
 @media (max-width:760px){.nk-nav-about{flex-wrap:nowrap;margin:0;padding:0 15px;border:0;border-right:1px solid var(--hi);background:rgba(255,255,255,.08)}.nk-nav-sub{display:none}.nk-start{margin-left:6px}.nk-newhere{margin:12px 0 0}}
 
-/* career: second featured nav row, in the Career page's blue */
-.nk-nav-career{--cv:#8fb0ff;flex-wrap:wrap;row-gap:0;margin:0 8px 8px;width:auto;padding:6px 8px 8px;border:1px solid var(--cv);color:#dfe5ff;background:rgba(143,176,255,.07);text-shadow:0 0 6px rgba(143,176,255,.35)}
-.nk-nav-career:hover{background:rgba(143,176,255,.16);color:#fff}
-.nk-nav-career .nk-num{color:#dfe5ff}
+/* career: second featured nav row, in the house green like the Career page itself (the three seat bars keep their colors) */
+.nk-nav-career{--cv:#8dff9c;flex-wrap:wrap;row-gap:0;margin:0 8px 8px;width:auto;padding:6px 8px 8px;border:1px solid var(--cv);color:var(--hi);background:rgba(141,255,156,.07)}
+.nk-nav-career:hover{background:rgba(141,255,156,.16);color:#fff}
+.nk-nav-career .nk-num{color:var(--hi)}
 .nk-cv{margin-left:auto;font-size:var(--fs-xs);font-weight:600;letter-spacing:calc(.12em*var(--ls,1));color:#000;background:var(--cv);padding:0 5px;text-shadow:none}
-.nk-nav-career .nk-nav-sub{color:#8e9ac0}
+.nk-nav-career .nk-nav-sub{color:var(--dim)}
 .nk-cv-seats{flex:1 1 100%;display:flex;gap:3px;padding:5px 0 0 24px}
 .nk-cv-seats i{height:3px;flex:1;background:var(--s);box-shadow:0 0 6px var(--s);transform:scaleX(0);transform-origin:left;animation:nkSeat .7s cubic-bezier(.3,.9,.2,1) forwards}
 .nk-cv-seats i:nth-child(2){animation-delay:.25s}.nk-cv-seats i:nth-child(3){animation-delay:.5s}
 @keyframes nkSeat{to{transform:none}}
 @media (prefers-reduced-motion:reduce){.nk-cv-seats i{animation:none;transform:none}}
-@media (max-width:760px){.nk-nav-career{flex-wrap:nowrap;margin:0;padding:0 15px;border:0;border-right:1px solid var(--cv);background:rgba(143,176,255,.12)}.nk-nav-career .nk-nav-sub,.nk-cv-seats{display:none}.nk-cv{margin-left:6px}}
+@media (max-width:760px){.nk-nav-career{flex-wrap:nowrap;margin:0;padding:0 15px;border:0;border-right:1px solid var(--cv);background:rgba(141,255,156,.12)}.nk-nav-career .nk-nav-sub,.nk-cv-seats{display:none}.nk-cv{margin-left:6px}}
 
 /* Market Analysis leads the page: full width, bigger type, with what's inside shown as plain labels */
 .nk-sec-lead{flex:1 1 100%;min-height:236px;gap:11px;padding:18px 20px 16px;border-width:2px}
@@ -401,3 +402,13 @@ a.nk-wip{margin-top:0;display:flex;align-items:center;min-height:44px;padding:0 
 
 /* small text gets a light glow (sharper); headlines keep the full one */
 :where(.nk) :where(h1){text-shadow:0 0 6px var(--glow)}
+
+/* tap targets: at least 44px tall on phones and touch screens (CLAUDE.md "Phone") */
+@media (max-width:760px),(pointer:coarse){
+.nk-nav,.nk-mode,.nk-x,.nk-newhere{min-height:44px}
+.nk-mode{display:flex;align-items:center;justify-content:center}
+.nk-now a{min-height:44px;align-items:center}
+.nk-tick{height:44px}
+.nk-status a,.nk-kv a{display:inline-flex;align-items:center;min-height:44px}
+.nk-skiplink{min-height:44px}
+}

@@ -513,18 +513,21 @@
   })();
 })();
 
-/* "Last updated": a small file the stamp-updated workflow rewrites after each site change (no outside calls).
-   The date written in index.html stays if the file is missing. */
+/* "Data last updated": the newest time a market or sports data job finished, read from the two status files the
+   data bots write (a run that changes nothing is never published, so this is when the data last changed).
+   Shows "—" until it loads; nothing is typed into the page. Date and time are in the visitor's own zone. */
 (function () {
   var out = document.getElementById('lastUpd');
   if (!out || !window.fetch) return;
-  fetch('/data/lastupdated.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (j) {
-      var d = new Date(j && j.at);
-      if (!isNaN(d)) out.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }).toUpperCase();
-    })
-    .catch(function () {});
+  var get = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return null; }); };
+  Promise.all([get('/data/finance/status.json'), get('/data/sports/status.json')]).then(function (rs) {
+    var t = rs.map(function (s) { return s && Date.parse(s.updated); }).filter(function (x) { return x > 0; });
+    if (!t.length) return;
+    var d = new Date(Math.max.apply(null, t));
+    out.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase() + ', ' +
+      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).toUpperCase();
+    out.title = d.toString();
+  });
 })();
 
 (function () {

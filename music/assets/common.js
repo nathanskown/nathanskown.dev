@@ -224,7 +224,7 @@
   MX.chrome = function (id, page) {
     const el = MX.$(id);
     if (!el) return;
-    const keys = [["/", "1) Home", ""], ["/music/track/", "2) Track", "track"], ["/music/artist/", "3) Artist", "artist"], ["/music/", "4) Music", "hub"], ["/music/leaderboard/", "5) Leaderboard", "board"]];
+    const keys = [["/music/", "1) Music", "hub"], ["/music/track/", "2) Track", "track"], ["/music/artist/", "3) Artist", "artist"], ["/music/leaderboard/", "4) Leaderboard", "board"], ["/", "5) Home", ""]];
     el.innerHTML =
       '<div class="mx-title"><span class="mx-brand">1-NSKN</span>' +
       '<a class="mx-chip" href="/">Main Menu</a><span class="mx-chip on">MUSIC</span>' +
@@ -323,12 +323,18 @@
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify(body)
     }),
+    /* a board day ("2026-11-29") written the way people say it: "Sun, Nov 29". The day is a calendar date, not a
+       moment, so it is read at noon UTC and printed in UTC to keep it from slipping a day in any time zone. */
+    day(d) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ""))) return String(d || "");
+      return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+    },
     board: (game, scope) => MX.lb.call("/board?game=" + encodeURIComponent(game) + "&scope=" + encodeURIComponent(scope)),
     table(entries, withDate, mine) {
       if (!entries || !entries.length) return '<p class="hint" style="margin:10px 0">No scores yet. Be the first.</p>';
       return '<table class="lb"><thead><tr><th>#</th><th>NAME</th><th class="n">SCORE</th>' + (withDate ? "<th class=\"n\">DAY</th>" : "") + "</tr></thead><tbody>" +
         entries.map((e, i) => '<tr' + (mine && e.name.toLowerCase() === mine.toLowerCase() ? ' class="me"' : "") + "><td>" + (i + 1) + "</td><td>" + MX.esc(e.name) + '</td><td class="n">' + e.score + " / " + e.max + "</td>" +
-          (withDate ? '<td class="n">' + MX.esc(e.date) + "</td>" : "") + "</tr>").join("") + "</tbody></table>";
+          (withDate ? '<td class="n">' + MX.esc(MX.lb.day(e.date)) + "</td>" : "") + "</tr>").join("") + "</tbody></table>";
     }
   };
 
@@ -354,7 +360,7 @@
     if (!el) return { refresh() {} };
     let seq = 0;
     const head = (date) => '<div class="db-head"><span class="db-t">TODAY\'S LEADERBOARD</span>' +
-      '<span class="dim">' + (date ? MX.esc(date) + " · " : "") + '<a href="/music/leaderboard/">full board &rsaquo;</a></span></div>';
+      '<span class="dim">' + (date ? MX.esc(MX.lb.day(date)) + " · " : "") + '<a href="/music/leaderboard/">full board &rsaquo;</a></span></div>';
     const refresh = async () => {
       const mine = ++seq;
       if (!MX.lb.enabled()) { el.innerHTML = head() + '<p class="hint" style="margin:8px 0 0">The leaderboard isn\'t switched on yet.</p>'; return; }
