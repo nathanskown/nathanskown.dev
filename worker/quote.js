@@ -1,16 +1,23 @@
 // On-demand quote data for any US-listed ticker, served at /api/quote (routed from worker/index.js).
 //   /api/quote?part=price&sym=AAPL           Yahoo prices, charts, stats, news       (cached 15 min)
+//   /api/quote?part=lite&sym=AAPL            just price, change, % and trade time    (cached 2 min)
 //   /api/quote?part=fin&cik=320193           SEC XBRL quarterly financials, shares   (cached 12 h)
 //   /api/quote?part=filings&cik=320193       SEC Form 4, 13D/G, 8-K                   (cached 1 h)
 // The quote page calls all three in parallel and assembles the same shape the nightly
 // pipeline writes for the core tickers. Three small calls keep each one inside the
-// free plan's per-request limits (CPU time and 50 outbound requests).
+// free plan's per-request limits (CPU time and 50 outbound requests). Pages that need only one price (watchlist,
+// status, Fed and ownership pages) use part=lite: one small Yahoo call instead of five.
+
+import { cacheError } from "./guard.js";
 
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 6; // bump when the output changes: new cache namespace, and the deploy check waits for it
-const TTL = { price: 900, fin: 43200, filings: 3600 };
+const API_VERSION = 7; // bump when the output changes: new cache namespace, and the deploy check waits for it
+const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
+// Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
+// (the cached submissions/concept fetches still count as requests).
+const SEC_BUDGET = 40;
 
 const r = (v, d = 2) => (v === null || v === undefined || !isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d);
 const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
@@ -23,7 +30,13 @@ const json = (obj, status = 200, ttl = 0) =>
     },
   });
 
-async function getUp(url, { kind = "json", sec = false, cacheTtl = 0, timeout = 15000 } = {}) {
+function spend(budget) {
+  if (!budget) return;
+  if (budget.left <= 0) { const err = new Error("request budget used up"); err.status = 429; throw err; }
+  budget.left--;
+}
+
+async function getUp(url, { kind = "json", sec = false, cacheTtl = 0, timeout = 15000, budget = null } = {}) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeout);
   try {
@@ -34,9 +47,11 @@ async function getUp(url, { kind = "json", sec = false, cacheTtl = 0, timeout = 
       signal: ctl.signal,
     };
     if (cacheTtl) init.cf = { cacheTtl, cacheEverything: true };
+    spend(budget);
     let res = await fetch(url, init);
-    for (let k = 0; sec && (res.status === 403 || res.status === 429) && k < 2; k++) {
+    for (let k = 0; sec && (res.status === 403 || res.status === 429) && k < 2 && (!budget || budget.left > 0); k++) {
       await new Promise((ok) => setTimeout(ok, 1200 * (k + 1)));  // SEC rate limit: back off and retry
+      spend(budget);
       res = await fetch(url, init);
     }
     if (!res.ok) {
@@ -65,13 +80,13 @@ async function pool(items, n, fn) {
 }
 
 // ---------------------------------------------------------------- prices (Yahoo)
-async function chart(sym, range, interval, events) {
+async function chart(sym, range, interval, events, cacheTtl = 0) {
   let last;
   for (const base of YAHOO) {
     try {
       const q = new URLSearchParams({ range, interval, includePrePost: "false" });
       if (events) q.set("events", events);
-      const j = await getUp(`${base}/v8/finance/chart/${encodeURIComponent(sym)}?${q}`);
+      const j = await getUp(`${base}/v8/finance/chart/${encodeURIComponent(sym)}?${q}`, { cacheTtl });
       const res = ((j.chart || {}).result || [])[0];
       if (!res) throw new Error(`no chart result for ${sym}`);
       const qt = ((res.indicators || {}).quote || [{}])[0];
@@ -112,19 +127,12 @@ function rssItems(xml) {
 
 async function partPrice(sym) {
   const [d1, d5, y5, spx, news] = await Promise.allSettled([
-    chart(sym, "1d", "5m"), chart(sym, "5d", "30m"), chart(sym, "5y", "1d", "div"), chart("^GSPC", "5y", "1d"),
-    getUp(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(sym)}&region=US&lang=en-US`, { kind: "text" }),
+    // the S&P 500's 5-year series only feeds beta, so one copy a few hours old is fine for every ticker
+    chart(sym, "1d", "5m"), chart(sym, "5d", "30m"), chart(sym, "5y", "1d", "div", 900), chart("^GSPC", "5y", "1d", null, 21600),
+    getUp(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(sym)}&region=US&lang=en-US`, { kind: "text", cacheTtl: 900 }),
   ]);
   if (d1.status !== "fulfilled") throw new Error(`price unavailable: ${d1.reason && d1.reason.message}`);
-  const m = d1.value.meta;
-  const price = m.regularMarketPrice ?? d1.value.c[d1.value.c.length - 1] ?? null;
-  const prev = m.chartPreviousClose ?? m.previousClose ?? null;
-  const chg = price !== null && prev ? price - prev : null;
-  const quote = {
-    price: r(price, 4), prev: r(prev, 4), chg: r(chg, 4), pct: chg !== null && prev ? r((chg / prev) * 100, 3) : null,
-    time: m.regularMarketTime ?? null, currency: m.currency ?? null, hi52: r(m.fiftyTwoWeekHigh, 4), lo52: r(m.fiftyTwoWeekLow, 4),
-    name: m.longName || m.shortName || null, exch: m.fullExchangeName || m.exchangeName || null, type: m.instrumentType || null,
-  };
+  const quote = quoteOf(d1.value);
   const pack = (t, c, step = 1) => ({ t: t.filter((_, k) => k % step === 0), c: c.filter((_, k) => k % step === 0).map((x) => r(x, 3)) });
   const charts = { "1D": pack(d1.value.t, d1.value.c) };
   if (d5.status === "fulfilled") charts["5D"] = pack(d5.value.t, d5.value.c);
@@ -163,8 +171,31 @@ async function partPrice(sym) {
     }
   }
   const newsItems = news.status === "fulfilled" ? rssItems(news.value).slice(0, 6) : [];
-  return { sym, updated: nowIso(), quote, charts, stats, ytd: r(ytd, 2), y1: r(y1, 2), news: newsItems,
-    errors: [d5, y5, news].filter((x) => x.status === "rejected").map((x) => String(x.reason && x.reason.message).slice(0, 140)) };
+  // which optional pieces failed, by name only (the reasons, with upstream addresses, stay in the Worker log)
+  const errors = [["5d", d5], ["5y", y5], ["news", news]].filter(([, x]) => x.status === "rejected").map(([k]) => k);
+  if (errors.length) console.warn("quote price partial", sym, [d5, y5, news].filter((x) => x.status === "rejected").map((x) => String(x.reason && x.reason.message).slice(0, 140)));
+  return { sym, updated: nowIso(), quote, charts, stats, ytd: r(ytd, 2), y1: r(y1, 2), news: newsItems, errors };
+}
+
+function quoteOf(ch) {
+  const m = ch.meta;
+  const price = m.regularMarketPrice ?? ch.c[ch.c.length - 1] ?? null;
+  const prev = m.chartPreviousClose ?? m.previousClose ?? null;
+  const chg = price !== null && prev ? price - prev : null;
+  return {
+    price: r(price, 4), prev: r(prev, 4), chg: r(chg, 4), pct: chg !== null && prev ? r((chg / prev) * 100, 3) : null,
+    time: m.regularMarketTime ?? null, currency: m.currency ?? null, hi52: r(m.fiftyTwoWeekHigh, 4), lo52: r(m.fiftyTwoWeekLow, 4),
+    name: m.longName || m.shortName || null, exch: m.fullExchangeName || m.exchangeName || null, type: m.instrumentType || null,
+  };
+}
+
+// one price: a single 1-day chart call (one bar a day keeps it small). Same field names as part=price's quote.
+async function partLite(sym) {
+  let ch;
+  try { ch = await chart(sym, "1d", "1d"); } catch (e) { throw new Error(`price unavailable: ${e && e.message}`); }
+  const q = quoteOf(ch);
+  if (q.price === null) throw new Error("price unavailable: empty");
+  return { sym, updated: nowIso(), quote: { price: q.price, prev: q.prev, chg: q.chg, pct: q.pct, time: q.time, currency: q.currency, name: q.name } };
 }
 
 // ---------------------------------------------------------------- financials (SEC XBRL)
@@ -214,10 +245,10 @@ function q4Shares(units) {
 }
 const directEnds = (units) => new Set(Array.isArray(units) ? units.filter((f) => f.start && days(f.start, f.end) >= 80 && days(f.start, f.end) <= 100).map((f) => f.end) : []);
 
-async function concept(cik, ns, tag) {
+async function concept(cik, ns, tag, budget) {
   try {
     const j = await getUp(`https://data.sec.gov/api/xbrl/companyconcept/CIK${String(cik).padStart(10, "0")}/${ns}/${tag}.json`,
-      { sec: true, cacheTtl: 43200 });
+      { sec: true, cacheTtl: 43200, budget });
     return j.units || {};
   } catch (e) {
     if (e.status === 404) return null; // company never reported this tag: normal
@@ -231,10 +262,11 @@ async function partFin(cik) {
   ODD.length = 0;
   // primary tags in parallel; fall back to older revenue tags only when needed
   LIMITED.n = 0;
+  const budget = { left: SEC_BUDGET };
   const tags = [["us-gaap", REV[0]], ["us-gaap", REV[1]], ["us-gaap", "GrossProfit"], ["us-gaap", "OperatingIncomeLoss"],
     ["us-gaap", "NetIncomeLoss"], ["us-gaap", "EarningsPerShareDiluted"], ["dei", "EntityCommonStockSharesOutstanding"],
     ["us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"]];
-  const [rev1, rev2, gp, op, ni, eps, shares, dil] = await pool(tags, 3, ([ns, tag]) => concept(cik, ns, tag));
+  const [rev1, rev2, gp, op, ni, eps, shares, dil] = await pool(tags, 3, ([ns, tag]) => concept(cik, ns, tag, budget));
   const merge = (...unitsList) => {
     const out = {};
     for (const u of unitsList) if (u) for (const [e, v] of Object.entries(quarters(u))) if (!(e in out)) out[e] = v;
@@ -243,12 +275,12 @@ async function partFin(cik) {
   let revQ = merge(rev1 && rev1.USD, rev2 && rev2.USD);
   const latest = Object.keys(revQ).sort().pop();
   if (!latest || days(latest, new Date().toISOString().slice(0, 10)) > 400) {
-    const more = await Promise.all(REV.slice(2).map((t) => concept(cik, "us-gaap", t)));
+    const more = await pool(REV.slice(2), 3, (t) => concept(cik, "us-gaap", t, budget));
     revQ = merge(rev1 && rev1.USD, rev2 && rev2.USD, ...more.map((u) => u && u.USD));
   }
   let epsU = eps && eps["USD/shares"];
   if (!epsU) {
-    const alt = await concept(cik, "us-gaap", "EarningsPerShareBasic");
+    const alt = await concept(cik, "us-gaap", "EarningsPerShareBasic", budget);
     epsU = alt && alt["USD/shares"];
   }
   const epsSeries = merge(epsU);
@@ -306,9 +338,9 @@ const xv = (s, path) => {
 };
 const titleCase = (s) => s.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
 
-async function form4(cik, f) {
+async function form4(cik, f, budget) {
   const doc = f.primaryDocument.replace(/^xsl[^/]+\//, "");
-  const x = await getUp(furl(cik, f.accessionNumber, doc), { kind: "text", sec: true, cacheTtl: 86400 * 30 });
+  const x = await getUp(furl(cik, f.accessionNumber, doc), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget });
   const owner = xv(x, "reportingOwner/reportingOwnerId/rptOwnerName") || "?";
   const rel = (x.match(/<reportingOwnerRelationship>([\s\S]*?)<\/reportingOwnerRelationship>/) || [])[1] || "";
   const yes = (t) => ["1", "true"].includes((xv(rel, t) || "").toLowerCase());
@@ -328,17 +360,19 @@ async function form4(cik, f) {
 }
 
 async function partFilings(cik) {
-  const sub = await getUp(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, "0")}.json`, { sec: true, cacheTtl: 3600 });
+  const budget = { left: SEC_BUDGET };
+  const sub = await getUp(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, "0")}.json`, { sec: true, cacheTtl: 3600, budget });
   const rec = (sub.filings || {}).recent || {};
   const n = (rec.form || []).length;
   const filings = [];
   for (let k = 0; k < n; k++) filings.push({ form: rec.form[k], accessionNumber: rec.accessionNumber[k], filingDate: rec.filingDate[k],
     reportDate: rec.reportDate[k], primaryDocument: rec.primaryDocument[k], items: rec.items ? rec.items[k] : "" });
-  const f4 = filings.filter((f) => f.form === "4").slice(0, 12);
-  const big = filings.filter((f) => /^(SC 13[DG]|SCHEDULE 13[DG])/i.test(f.form)).slice(0, 8);
+  // 1 + 10 + 6 = 17 requests when nothing is retried; retries stop when the budget is used up
+  const f4 = filings.filter((f) => f.form === "4").slice(0, 10);
+  const big = filings.filter((f) => /^(SC 13[DG]|SCHEDULE 13[DG])/i.test(f.form)).slice(0, 6);
   const [txs, hdrs] = await Promise.all([
-    pool(f4, 4, (f) => form4(cik, f)),
-    pool(big, 3, (f) => getUp(furl(cik, f.accessionNumber, `${f.accessionNumber}-index-headers.html`), { kind: "text", sec: true, cacheTtl: 86400 * 30 })),
+    pool(f4, 3, (f) => form4(cik, f, budget)),
+    pool(big, 2, (f) => getUp(furl(cik, f.accessionNumber, `${f.accessionNumber}-index-headers.html`), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget })),
   ]);
   const ins = txs.flat().filter(Boolean).sort((a, b) => String(b.date || b.filed).localeCompare(String(a.date || a.filed)));
   const cutoff = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
@@ -354,13 +388,20 @@ async function partFilings(cik) {
     cik, updated: nowIso(), name: sub.name, sic: sub.sicDescription || null, tickers: sub.tickers || [], exchanges: sub.exchanges || [],
     insider: { rows: ins.filter((x) => ["P", "S", "M", "A", "F"].includes(x.code)).slice(0, 12), net: r(val(buys) - val(sells), 0),
       buyers: new Set(buys.map((x) => x.name)).size, sellers: new Set(sells.map((x) => x.name)).size,
-      sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: f4.length },
+      sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: txs.filter(Boolean).length },
     holders5,
     eightK: filings.filter((f) => f.form === "8-K").slice(0, 6).map((f) => ({ date: f.filingDate, items: f.items, url: furl(cik, f.accessionNumber, f.primaryDocument) })),
   };
 }
 
 // ---------------------------------------------------------------- handler
+// internal error text -> the short code the browser gets (never an upstream address or message)
+export function errorCode(msg) {
+  msg = String(msg || "");
+  if (/price unavailable/.test(msg)) return /HTTP 404|no chart result/.test(msg) ? "unknown_symbol" : "price_unavailable";
+  return /rate|429|budget/i.test(msg) ? "rate_limited" : "upstream_unavailable";
+}
+
 export async function handleQuote(request, ctx) {
   if (request.method !== "GET") return json({ error: "GET only" }, 405);
   const url = new URL(request.url);
@@ -368,17 +409,19 @@ export async function handleQuote(request, ctx) {
   // share classes are written BRK.B on most sites but BRK-B at Yahoo
   const sym = (url.searchParams.get("sym") || "").toUpperCase().trim().replace(/^([A-Z]{1,6})[./]([A-Z]{1,2})$/, "$1-$2");
   const cik = url.searchParams.get("cik") || "";
-  if (!(part in TTL)) return json({ error: "part must be price, fin or filings" }, 400);
-  if (part === "price" && !/^[A-Z0-9^][A-Z0-9.\-=^]{0,11}$/.test(sym)) return json({ error: "bad sym" }, 400);
-  if (part !== "price" && !/^\d{1,10}$/.test(cik)) return json({ error: "bad cik" }, 400);
+  const bySym = part === "price" || part === "lite";
+  if (!(part in TTL)) return json({ error: "part must be price, lite, fin or filings" }, 400);
+  if (bySym && !/^[A-Z0-9^][A-Z0-9.\-=^]{0,11}$/.test(sym)) return json({ error: "bad sym" }, 400);
+  if (!bySym && !/^\d{1,10}$/.test(cik)) return json({ error: "bad cik" }, 400);
 
   // one canonical cache key per part + symbol, so ?v= busters and param order don't fragment it
-  const key = new Request(`${url.origin}/api/quote?v=${API_VERSION}&part=${part}&${part === "price" ? "sym=" + sym : "cik=" + +cik}`);
+  const key = new Request(`${url.origin}/api/quote?v=${API_VERSION}&part=${part}&${bySym ? "sym=" + sym : "cik=" + +cik}`);
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;
   try {
-    const body = part === "price" ? await partPrice(sym) : part === "fin" ? await partFin(+cik) : await partFilings(+cik);
+    const body = part === "price" ? await partPrice(sym) : part === "lite" ? await partLite(sym)
+      : part === "fin" ? await partFin(+cik) : await partFilings(+cik);
     body.api = API_VERSION;
     const ttl = body.rateLimited || (body.insider && body.insider.rateLimited) ? 120 : TTL[part];  // partial: retry soon
     const res = json(body, 200, ttl);
@@ -388,8 +431,8 @@ export async function handleQuote(request, ctx) {
     // keep upstream URLs and messages out of the response; they go to the Worker log instead
     console.error("quote", part, sym || cik, String(e && e.message || e).slice(0, 300));
     const msg = String(e && e.message || e);
-    const code = /price unavailable/.test(msg) ? (/HTTP 404/.test(msg) ? "unknown_symbol" : "price_unavailable")
-      : /rate|429/i.test(msg) ? "rate_limited" : "upstream_unavailable";
-    return json({ error: code }, code === "unknown_symbol" ? 404 : 502);
+    const code = errorCode(msg);
+    // errors are kept at the edge for a minute or five too, so a bad symbol or an outage isn't re-fetched per visitor
+    return cacheError(ctx, key, { error: code }, code === "unknown_symbol" ? 404 : 502);
   }
 }

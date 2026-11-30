@@ -4,6 +4,7 @@ import { handleQuote } from "./quote.js";
 import { handleEspn } from "./sports.js";
 import { handleLive } from "./live.js";
 import { handleMusic, MusicBoard } from "./music.js";
+import { allowRequest, tooMany } from "./guard.js";
 import { runScheduled } from "./cron.js";
 
 export { MusicBoard };
@@ -77,6 +78,8 @@ export default {
 
     const moved = canonicalRedirect(url);
     if (moved) return finish(moved, url);
+
+    if (url.pathname.startsWith("/api/") && !(await allowRequest(request, env, url))) return finish(tooMany(), url);
 
     let resp;
     if (url.pathname === "/api/quote") resp = await handleQuote(request, ctx);
