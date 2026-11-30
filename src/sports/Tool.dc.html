@@ -123,6 +123,7 @@
 <tbody><sc-for list="{{odds.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a> <span class="dim">{{r.grp}}</span></th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td style="{{c.st}}">{{c.v}}</td></sc-for></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 10px 0 0">{{odds.note}}</p>
+<sc-if value="{{odds.acc}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 8px 0 0">How accurate is the model? Its game-by-game win chances are graded on the <a href="TrackRecord.dc.html">track record page</a>, including a calibration table that checks whether a stated chance comes true that often. The season odds on this page are not graded separately yet.</p></sc-if>
 </div>
 </section>
 </sc-if>
@@ -539,7 +540,7 @@ class Component extends DCLogic {
     if (key === 'Injuries') {
       if (!this.state.avail) SD.data('track/avail.json').then(function (m) { self.setState({ avail: m }); }, function () {});
       if (!this.state.injuries[lg]) SD.data('injuries/' + lg + '.json').then(function (m) { var o = Object.assign({}, self.state.injuries); o[lg] = m; self.setState({ injuries: o }); }, function () {});
-    } else { this.loadModel(lg); if (key === 'LuckWatch') this.loadStandings(lg); }
+    } else { this.loadModel(lg); if (key === 'LuckWatch' || key === 'Odds') this.loadStandings(lg); }
   }
   renderVals() {
     var TOOLS = {
@@ -600,21 +601,24 @@ class Component extends DCLogic {
       out.sim = sim;
     }
     if (key === 'Odds') {
-      var o = { title: SD.LEAGUES[lg].label + ' playoff odds', sub: m && m.season ? 'Season ' + SD.seasonLabel(lg, m.season) : '', cols: [], rows: [], none: false, noneText: '', note: '' };
+      var o = { acc: false, title: SD.LEAGUES[lg].label + ' playoff odds', sub: m && m.season ? 'Season ' + SD.seasonLabel(lg, m.season) : '', cols: [], rows: [], none: false, noneText: '', note: '' };
       if (!m) { o.none = true; o.noneText = 'Loading…'; }
       else if (!m.odds) { o.none = true; o.noneText = 'Simulations are not available right now: ' + (m.oddsBasis || 'not run') + '.'; }
       else {
-        var ids = Object.keys(m.odds);
+        var ids = Object.keys(m.odds), recs = {};
+        (((S.stand || {})[lg] || {}).groups || []).forEach(function (g) { (g.teams || []).forEach(function (t) { recs[t.id] = lg === 'nhl' ? t.w + '-' + t.l + '-' + (t.otl || 0) : (t.overall || t.w + '-' + t.l); }); });
+        var recOf = function (id) { return recs[id] || '—'; };
         if (lg === 'nfl') {
-          o.cols = ['Rating', 'Proj. W', 'Playoffs', 'Division', 'No. 1 seed', 'Conf.', 'Title'];
+          o.cols = ['Record', 'Rating', 'Proj. W', 'Playoffs', 'Division', 'No. 1 seed', 'Conf.', 'Title'];
           ids.sort(function (x, y) { return m.odds[y].title - m.odds[x].title || m.odds[y].playoff - m.odds[x].playoff; });
-          o.rows = ids.map(function (id) { var r = m.odds[id], t = m.teams[id] || {}; return { name: (idx[id] || {}).name || id, logo: (idx[id] || {}).logo || '', href: SD.teamHref(lg, id), grp: t.group || '', cells: [rate(t.rating, 1), plain(r.wins.toFixed(1)), heat(r.playoff), heat(r.div), heat(r.seed1), heat(r.conf), heat(r.title)] }; });
+          o.rows = ids.map(function (id) { var r = m.odds[id], t = m.teams[id] || {}; return { name: (idx[id] || {}).name || id, logo: (idx[id] || {}).logo || '', href: SD.teamHref(lg, id), grp: t.group || '', cells: [plain(recOf(id)), rate(t.rating, 1), plain(r.wins.toFixed(1)), heat(r.playoff), heat(r.div), heat(r.seed1), heat(r.conf), heat(r.title)] }; });
         } else {
-          o.cols = ['Rating', 'Proj. PTS', 'Playoffs', 'Division', 'Conf.', 'Cup'];
+          o.cols = ['Record', 'Rating', 'Proj. PTS', 'Playoffs', 'Division', 'Conf.', 'Cup'];
           ids.sort(function (x, y) { return m.odds[y].title - m.odds[x].title || m.odds[y].playoff - m.odds[x].playoff; });
-          o.rows = ids.map(function (id) { var r = m.odds[id], t = m.teams[id] || {}; return { name: (idx[id] || {}).name || id, logo: (idx[id] || {}).logo || '', href: SD.teamHref(lg, id), grp: t.group || '', cells: [rate(t.rating, 2), plain(r.pts.toFixed(0)), heat(r.playoff), heat(r.div), heat(r.conf), heat(r.title)] }; });
+          o.rows = ids.map(function (id) { var r = m.odds[id], t = m.teams[id] || {}; return { name: (idx[id] || {}).name || id, logo: (idx[id] || {}).logo || '', href: SD.teamHref(lg, id), grp: t.group || '', cells: [plain(recOf(id)), rate(t.rating, 2), plain(r.pts.toFixed(0)), heat(r.playoff), heat(r.div), heat(r.conf), heat(r.title)] }; });
         }
-        o.note = m.oddsBasis + ' Ratings: ' + m.basis;
+        o.note = 'Each team’s current record counts as banked: only the remaining games are simulated. So a team with a good record and an average rating can still be a strong playoff favorite, and a team with a poor rating but a weak remaining schedule can still project well. ' + m.oddsBasis + ' Ratings: ' + m.basis;
+        o.acc = true;
       }
       out.odds = o;
     }
