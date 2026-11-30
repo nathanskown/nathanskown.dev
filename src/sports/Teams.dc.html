@@ -16,7 +16,7 @@
 <div class="t-title">
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
-<span class="t-live"><span class="t-dot"></span>LIVE</span>
+<span class="t-live"><span class="t-dot"></span>HOURLY DATA</span>
 <span class="dim">ALL TIMES {{tzLabel}}</span>
 </div>
 <div class="t-help">
@@ -151,7 +151,7 @@ class Component extends DCLogic {
     var L = SD.LEAGUES[lg];
     return {
       tabs: tabs, q: S.q, groups: groups, onQ: function (e) { self.setState({ q: e.target.value }); },
-      title: q ? 'Team search' : L.label + ' teams', statusTag: S.index ? 'LIVE DATA' : (S.err ? 'DATA UNAVAILABLE' : 'LOADING…'),
+      title: q ? 'Team search' : L.label + ' teams', statusTag: S.index ? 'DATA' : (S.err ? 'DATA UNAVAILABLE' : 'LOADING…'),
       note: q ? '' : (all[lg] ? all[lg].length + ' teams. Grouped by ' + (lg.indexOf('ncaa') === 0 ? 'conference' : 'division') + '. Rating is the house model’s margin against an average team; blank until a team has played enough games.' : ''),
       empty: !!S.index && !groups.length, emptyText: q ? 'No team matches “' + S.q + '”.' : 'No teams in this league’s index yet.',
       updated: S.status && S.status.updated ? 'Updated ' + F.day(S.status.updated) + ' ' + F.time(S.status.updated) + ' ' + window.TZL : ''

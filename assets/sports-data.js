@@ -31,6 +31,52 @@
     for (var k in (params || {})) if (params[k] !== undefined && params[k] !== null && params[k] !== '') q.push(k + '=' + encodeURIComponent(params[k]));
     return base + L.sport + '/' + L.slug + '/' + kind + (q.length ? '?' + q.join('&') : '');
   }
+  /* ---- one day key for the whole sports section: the US Eastern calendar day ----
+     ESPN files every game under its Eastern date (a 10 PM Pacific tip-off is still "Sunday"), so fetching,
+     grouping and labeling all use that day; clock times are still shown in the visitor's own zone with a label. */
+  var ETZ = 'America/New_York';
+  function etParts(d) {
+    var o = {};
+    try { new Intl.DateTimeFormat('en-US', { timeZone: ETZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); } catch (e) {}
+    return o;
+  }
+  /* 'YYYY-MM-DD' Eastern date of an ISO time or Date ('' if unreadable) */
+  function etKey(iso) {
+    var d = iso instanceof Date ? iso : new Date(iso);
+    if (!iso || isNaN(d)) return '';
+    var p = etParts(d); return p.year + '-' + p.month + '-' + p.day;
+  }
+  /* Eastern date `off` days from today, as 'YYYY-MM-DD' */
+  function etToday(off) {
+    var k = etKey(new Date()), t = Date.parse(k + 'T12:00:00Z') + (off || 0) * 864e5;
+    return new Date(t).toISOString().slice(0, 10);
+  }
+  /* ESPN's dates= value for that Eastern day */
+  function etDates(off) { return etToday(off).replace(/-/g, ''); }
+  function etHour() { var h = +etParts(new Date()).hour; return isNaN(h) ? 12 : h % 24; }
+  /* the Eastern game day as a short label ('Sun Nov 30'), from an ISO time or a 'YYYY-MM-DD' key */
+  function gameDay(iso, long) {
+    var k = String(iso || '').length === 10 ? iso : etKey(iso);
+    if (!k) return '';
+    return new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', long ? { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '');
+  }
+  /* ESPN fills games without a set start time with a placeholder: midnight or 11:59 PM Eastern */
+  function placeholderTime(iso, timeValid) {
+    if (timeValid === false) return true;
+    if (!iso) return true;
+    var p = etParts(new Date(iso)), hm = p.hour + ':' + p.minute;
+    return hm === '00:00' || hm === '24:00' || hm === '23:59';
+  }
+  /* a start time for a card or list: 'TBD' for placeholders, else the visitor's clock with its zone label */
+  function startTime(iso, tbd) {
+    if (tbd) return 'Time TBD';
+    var t = (window.F ? window.F.time(iso) : '') + ' ' + (window.TZL || ''), d = new Date(iso);
+    // far from US Eastern the visitor's clock can fall on another day than the game's Eastern date: say which
+    try { if (window.TZ && d.toLocaleDateString('en-CA', { timeZone: window.TZ }) !== etKey(d)) t = d.toLocaleDateString('en-US', { timeZone: window.TZ, weekday: 'short' }) + ' ' + t; } catch (e) {}
+    return t;
+  }
+
   // live feeds are shared for 20 seconds, so the page and the score crawl don't fetch the same scoreboard twice
   var recent = {};
   function get(url) {
@@ -83,7 +129,7 @@
     return {
       lg: lg, id: String(e.id), start: e.date, name: e.name || '', short: e.shortName || '', week: e.week ? e.week.number : null,
       // ESPN marks games without a set start time (it fills in 11:59 PM Eastern as a placeholder)
-      tbd: c.timeValid === false || /\bTBD\b/i.test(st.detail || '') || /T0[34]:59/.test(e.date || ''),
+      tbd: st.state === 'pre' && (placeholderTime(e.date, c.timeValid) || /\bTBD\b/i.test(st.detail || '')),
       state: st.state, done: st.done, detail: st.detail, period: st.period, clock: st.clock,
       neutral: !!c.neutralSite, venue: (c.venue || {}).fullName || '', city: ((c.venue || {}).address || {}).city || '',
       tv: tv, note: note || series, away: teams[0] || null, home: teams[1] || null,
@@ -149,6 +195,7 @@
         var res = '';
         if (st.done && my.score !== '' && op.score !== '') res = mine.winner ? 'W' : (opp.winner ? 'L' : 'T');
         return { id: String(e.id), start: e.date, week: e.week ? e.week.text || e.week.number : '', season: (e.seasonType || {}).name || '', home: mine.homeAway === 'home', neutral: !!c.neutralSite,
+          tbd: st.state === 'pre' && (placeholderTime(e.date, c.timeValid) || /\bTBD\b/i.test(st.detail || '')),
           opp: op, me: my, state: st.state, done: st.done, detail: st.detail, result: res, score: my.score && op.score ? my.score + '–' + op.score : '',
           tv: (c.broadcasts || []).map(function (b) { return (b.media || {}).shortName || (b.names || []).join('/'); }).filter(Boolean).join(', '), href: gameHref(lg, e.id) };
       });
@@ -227,10 +274,10 @@
         standings.push({ name: g.header || '', rows: rows });
       });
       return {
-        lg: lg, id: String(id), start: c.date, state: st.state, done: st.done, detail: st.detail, period: st.period, clock: st.clock, neutral: !!c.neutralSite,
+        lg: lg, id: String(id), start: c.date, tbd: st.state === 'pre' && (placeholderTime(c.date, c.timeValid) || /\bTBD\b/i.test(st.detail || '')), state: st.state, done: st.done, detail: st.detail, period: st.period, clock: st.clock, neutral: !!c.neutralSite,
         away: teams[0] || null, home: teams[1] || null, note: ((c.notes || [])[0] || {}).headline || '',
         venue: (gi.venue || {}).fullName || '', city: [((gi.venue || {}).address || {}).city, ((gi.venue || {}).address || {}).state].filter(Boolean).join(', '),
-        attendance: gi.attendance || null, weather: gi.weather ? (gi.weather.displayValue || '') + (gi.weather.temperature ? ' · ' + gi.weather.temperature + '°' : '') : '',
+        attendance: gi.attendance || null, weather: gi.weather ? [gi.weather.displayValue, gi.weather.temperature ? gi.weather.temperature + '°' : ''].filter(Boolean).join(' · ') : '',
         officials: (gi.officials || []).map(function (o) { return o.displayName + (o.position && o.position.displayName ? ' (' + o.position.displayName + ')' : ''); }),
         tv: (j.broadcasts || []).map(function (b) { return (b.media || {}).shortName || ''; }).filter(Boolean).join(', '),
         stats: statRows, leaders: leaders, scoring: scoring, injuries: injuries, last5: last5, series: series, standings: standings,
@@ -618,15 +665,20 @@
         .then(function (lists) {
           var all = [].concat.apply([], lists), fol = follows();
           var mine = function (e) { return fol.some(function (f) { return f.lg === e.lg && (String(f.id) === String(e.away.id) || String(f.id) === String(e.home.id)); }); };
-          var rank = { 'in': 0, pre: 1, post: 2 }, soon = Date.now() + 36 * 3600000;
-          all = all.filter(function (e) { return e.away && e.home && (e.state !== "pre" || Date.parse(e.start) < soon); })
+          // live games, games starting in the next 36 hours, and finals from about the last day (a start up to 27 hours ago
+          // covers a game that ended within 24); ESPN's weekly boards would otherwise keep last Thursday's finals rolling
+          var rank = { 'in': 0, pre: 1, post: 2 }, now = Date.now(), soon = now + 36 * 3600000, fresh = now - 27 * 3600000;
+          all = all.filter(function (e) {
+            var t = Date.parse(e.start);
+            return e.away && e.home && (e.state === 'in' || (e.state === 'pre' ? t < soon && t > now - 6 * 3600000 : t > fresh));
+          })
             .sort(function (a, b) { return (mine(b) - mine(a)) || (rank[a.state] - rank[b.state]) || (a.start < b.start ? -1 : 1); }).slice(0, 40);
           var live = all.some(function (e) { return e.state === 'in'; });
           var item = function (e) {
             var A = e.away, H = e.home, pre = e.state === 'pre';
             var nm = function (t) { return (t.rank ? t.rank + ' ' : '') + esc(t.abbr || t.short); };
             var sc = function (t) { return pre ? '' : ' <span class="' + (e.done && t.winner ? 'w' : '') + '">' + esc(t.score) + '</span>'; };
-            var st = e.state === 'in' ? '<span class="lv">' + esc(e.detail) + '</span>' : '<span class="st">' + esc(pre ? tm(e.start) : (e.detail || 'Final')) + '</span>';
+            var st = e.state === 'in' ? '<span class="lv">' + esc(e.detail) + '</span>' : '<span class="st">' + esc(pre ? (e.tbd ? gameDay(e.start) + ' TBD' : tm(e.start) + ' ' + (window.TZL || '')) : (e.detail || 'Final')) + '</span>';
             return '<a href="' + esc(url(e.href)) + '"><b>' + LEAGUES[e.lg].short + '</b> ' + nm(A) + sc(A) + ' <span class="st">' + (pre ? '@' : '·') + '</span> ' + nm(H) + sc(H) + ' ' + st + '</a>';
           };
           var html = all.length ? all.map(item).join('') : '<a href="/sports/"><span class="st">No games in the next day and a half. Full schedules on the scores page.</span></a>';
@@ -643,5 +695,6 @@
   }
 
   window.SD = { follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
-    standingsLive: standingsLive, slimStandings: slimStandings, normEvent: normEvent, teamHref: teamHref, gameHref: gameHref, project: project, liveProb: liveProb, wpSeries: wpSeries, shareCard: shareCard, Phi: Phi, num: num, teamList: teamList, findTeams: findTeams };
+    standingsLive: standingsLive, slimStandings: slimStandings,
+    etKey: etKey, etToday: etToday, etDates: etDates, etHour: etHour, gameDay: gameDay, placeholderTime: placeholderTime, startTime: startTime, normEvent: normEvent, teamHref: teamHref, gameHref: gameHref, project: project, liveProb: liveProb, wpSeries: wpSeries, shareCard: shareCard, Phi: Phi, num: num, teamList: teamList, findTeams: findTeams };
 })();
