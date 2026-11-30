@@ -2,7 +2,7 @@
 // most hourly finance and sports runs were dropped), so the site Worker also starts them itself through GitHub's
 // "workflow_dispatch" API, at the same times the workflow files list.
 //
-// How it fires: wrangler.jsonc has ONE Cloudflare Cron Trigger, "7,17,23,37,41 * * * *" (the five minutes-past-the-hour any
+// How it fires: wrangler.jsonc has ONE Cloudflare Cron Trigger, "7,17,23,37,41,47 * * * *" (the six minutes-past-the-hour any
 // workflow schedule uses). The free plan allows only a few cron triggers per account, so instead of one trigger per
 // schedule, scheduled() runs at each of those minutes and dispatchesFor() below decides which workflows are due.
 // The SCHEDULES table copies the "cron:" lines in .github/workflows/refresh-finance.yml and refresh-sports.yml, and the
@@ -30,6 +30,7 @@ export const SCHEDULES = [
   ["refresh-finance.yml", "17 11 * * *", "daily screener notes fed"],     // daily: quotes, earnings, macro
   ["refresh-finance.yml", "23 9 1,4,9,16 3,6,9,12 *", "quarterly"],       // after each SEC 13F data set is posted
   ["refresh-sports.yml", "17 0-6,14-23 * * *", "live"],                   // standings, injuries, house model
+  ["refresh-sports.yml", "47 1-5 * * *", "live"],                         // extra half-hour runs while night games finish
   ["refresh-sports.yml", "17 9 * * *", "live"],                           // overnight catch-up
   ["refresh-sports.yml", "41 10 * * *", "daily"],                         // teams index, leaders, then everything
 ];

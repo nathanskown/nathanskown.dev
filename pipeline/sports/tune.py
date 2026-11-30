@@ -574,7 +574,21 @@ def lineup_blend(L, years, p, folds):
     refitted, scored on held-out log loss. Games without a box score keep the plain projection."""
     if not any(getattr(L.seasons[y], "lu", None) is not None for y in years):
         return {"adopt": False, "reason": "no lineup data"}
-    P, U, A = run(L, years, p)
+    from . import ctx
+    # the player values behind lineup strength were chosen on these seasons, so they cannot be held-out tests
+    fitted_on = ctx.VALUE_FIT.get(L.lg, ())
+    folds = [f for f in folds if not fitted_on or f > max(fitted_on)]
+    # availability weight as fitted on seasons before each held-out one (ctx.job_fit), not on every season
+    cf = {f["holdout"]: f["beta"] for f in (((read("model/ctx.json") or {}).get(L.lg) or {}).get("folds") or [])}
+    runs = {}
+
+    def run_for(hold):
+        b = cf.get(hold) if (hold is not None and p.get("av")) else None
+        key = b if b is not None else "live"
+        if key not in runs:
+            runs[key] = run(L, years, dict(p, av=b) if b is not None else p)
+        return runs[key]
+    P, U, A = run_for(None)
     Y = np.concatenate([np.full(len(L.seasons[y].m), y) for y in years])
     LU = np.concatenate([L.seasons[y].lu if getattr(L.seasons[y], "lu", None) is not None else np.full(len(L.seasons[y].m), np.nan) for y in years])
     pv, ps = p.get("pv"), p.get("ps")
@@ -590,6 +604,7 @@ def lineup_blend(L, years, p, folds):
         return Q
     diffs, rec = [], []
     for hold in folds:
+        P, U, A = run_for(hold)
         tr, te = (Y < hold) & have, Y == hold
         if tr.sum() < 800 or (te & have).sum() < 300:
             continue
@@ -600,17 +615,20 @@ def lineup_blend(L, years, p, folds):
         base, new = score(P[te], U[te], A[te], s0, pv), score(Q[te], U[te], A[te], s1, pv)
         d = base["ll"] - new["ll"]
         diffs.append(d)
-        rec.append({"holdout": int(hold), "b": [round(float(x), 3) for x in b], "gain": round(float(d.mean()), 5), "mae": [round(base["mae"], 3), round(new["mae"], 3)]})
+        rec.append({"holdout": int(hold), "b": [round(float(x), 3) for x in b], "gain": round(float(d.mean()), 5), "base": round(base["logloss"], 5),
+                    "mae": [round(base["mae"], 3), round(new["mae"], 3)]})
     if len(rec) < 2:
         return {"adopt": False, "reason": "fewer than two held-out seasons with lineup data", "folds": rec}
     pooled = np.concatenate(diffs)
     gain = float(pooled.mean()); z = gain / (pooled.std(ddof=1) / math.sqrt(len(pooled))) if pooled.std() > 0 else 0.0
     pos = sum(1 for r in rec if r["gain"] > 0); worst = min(r["gain"] for r in rec)
     adopt = gain >= MIN_GAIN and worst >= WORST_FOLD and (z >= MIN_Z or (z >= MIN_Z_CONSISTENT and pos >= len(rec) - 1))
+    P, U, A = run_for(None)
     b = fit(have)
     Q = blend(b, np.ones(len(P), bool))
     return {"adopt": bool(adopt), "b": [round(float(x), 4) for x in b], "sigma": round(fit_sigma(Q, U, A, pv, ps), 3), "gain": round(gain, 5),
-            "z": round(float(z), 2), "foldsImproved": f"{pos}/{len(rec)}", "folds": rec}
+            "z": round(float(z), 2), "foldsImproved": f"{pos}/{len(rec)}", "folds": rec,
+            "pregame": "lineup strength from the rotation minus players who sat the previous game (no box score of the game itself)"}
 
 
 def tune(lg):

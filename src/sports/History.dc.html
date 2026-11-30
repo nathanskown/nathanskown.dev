@@ -24,7 +24,7 @@
 </div>
 <form class="t-cmd" data-cmd>
 <label for="histSearch" class="t-prompt">SEARCH ›</label>
-<input id="histSearch" class="t-input" type="search" placeholder="SEARCH ANY TEAM" autocomplete="off" enterkeyhint="go">
+<input id="histSearch" class="t-input" type="search" placeholder="TEAM OR PAGE NAME" autocomplete="off" enterkeyhint="go">
 </form>
 <nav class="t-fbar" aria-label="Sports pages">
 <span class="t-fbar-title">Sports</span>
@@ -94,15 +94,15 @@
 <section class="t-panel" aria-label="Season by season">
 <div class="t-ph"><h2>{{lgName}}: season by season</h2><span class="dim">{{ld.seasonSub}}</span></div>
 <div class="t-pb">
-<div class="hs-leg" aria-hidden="true"><span><i style="background: #7a8b90"></i>No model (home win rate)</span><span><i style="background: #ffc53d"></i>Launch settings</span><span><i style="background: #3df2ff"></i>Today’s settings</span><span><i class="o"></i>hollow cyan = today’s settings were fitted on this season</span></div>
+<div class="hs-leg" aria-hidden="true"><span><i style="background: #7a8b90"></i>No model (home win rate)</span><span><i style="background: #ffb84d"></i>Launch settings</span><span><i style="background: #3df2ff"></i>Today’s settings</span><span><i class="o"></i>hollow cyan = today’s settings were fitted on this season</span></div>
 <div class="s-wp" style="margin-top: 8px">
 <svg viewBox="0 0 800 270" role="img" aria-label="{{ch.aria}}" class="hs-svg">
 <sc-for list="{{ch.grid}}" as="g" hint-placeholder-count="4"><line x1="48" y1="{{g.y}}" x2="792" y2="{{g.y}}" stroke="rgba(255,255,255,.09)" stroke-width="1"></line><text x="42" y="{{g.ty}}" text-anchor="end" fill="#7fb4bc" font-size="11">{{g.t}}</text></sc-for>
 <sc-if value="{{ch.hasSplit}}" hint-placeholder-val="{{true}}"><rect x="{{ch.splitX}}" y="14" width="{{ch.splitW}}" height="224" fill="rgba(61,242,255,.05)"></rect><text x="{{ch.splitTx}}" y="28" fill="#7fb4bc" font-size="11">{{ch.splitLbl}}</text></sc-if>
 <path d="{{ch.base}}" fill="none" stroke="#7a8b90" stroke-width="2" stroke-dasharray="5 4"></path>
-<path d="{{ch.launch}}" fill="none" stroke="#ffc53d" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="{{ch.launch}}" fill="none" stroke="#ffb84d" stroke-width="2.5" stroke-linejoin="round"></path>
 <path d="{{ch.cur}}" fill="none" stroke="#3df2ff" stroke-width="2.5" stroke-linejoin="round"></path>
-<sc-for list="{{ch.dots}}" as="d" hint-placeholder-count="8"><circle cx="{{d.x}}" cy="{{d.y1}}" r="3.5" fill="#ffc53d"></circle><circle cx="{{d.x}}" cy="{{d.y2}}" r="4.5" fill="{{d.f2}}" stroke="#3df2ff" stroke-width="2"><title>{{d.t}}</title></circle><text x="{{d.x}}" y="260" text-anchor="middle" fill="#7fb4bc" font-size="11">{{d.l}}</text></sc-for>
+<sc-for list="{{ch.dots}}" as="d" hint-placeholder-count="8"><circle cx="{{d.x}}" cy="{{d.y1}}" r="3.5" fill="#ffb84d"></circle><circle cx="{{d.x}}" cy="{{d.y2}}" r="4.5" fill="{{d.f2}}" stroke="#3df2ff" stroke-width="2"><title>{{d.t}}</title></circle><text x="{{d.x}}" y="260" text-anchor="middle" fill="#7fb4bc" font-size="11">{{d.l}}</text></sc-for>
 </svg>
 </div>
 <p class="s-note" style="margin: 10px 0 0">Each point is that season’s Brier score (lower is better). Where a point is solid, today’s settings were fitted on the seasons <i>before</i> it and never saw it. Where it is hollow, today’s settings were fitted on seasons that include it, so the cyan line there is flattering by construction and only the solid points prove anything. The launch settings are the same every year, so the launch line is fair everywhere.</p>
@@ -151,9 +151,10 @@
 <div class="t-pb">
 <sc-if value="{{lv.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{lv.noneText}}</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="s-tbl">
-<thead><tr><th scope="col" class="l">League</th><th scope="col">Graded picks</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col" class="l">Read</th></tr></thead>
-<tbody><sc-for list="{{lv.rows}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td class="l">{{r.read}}</td></tr></sc-for></tbody>
+<thead><tr><th scope="col" class="l">League</th><th scope="col">Graded picks</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col">Market Brier, same games</th><th scope="col" class="l">Read</th></tr></thead>
+<tbody><sc-for list="{{lv.rows}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td style="{{r.mst}}">{{r.mkt}}</td><td class="l">{{r.read}}</td></tr></sc-for></tbody>
 </table></div>
+<sc-if value="{{lv.hasMkt}}" hint-placeholder-val="{{false}}"><p class="s-note hi" style="margin: 10px 0 0">{{lv.mktLine}}</p></sc-if>
 <p class="s-note" style="margin: 10px 0 0">This is the only record on the page that nobody could have tuned against: each pick is saved before the game and graded after it. It began on October 14, so for now it says very little. Roughly a few hundred graded games per league are needed before a Brier score means more than luck. <a href="TrackRecord.dc.html">Full track record</a>.</p>
 </div>
 </section>
@@ -219,7 +220,7 @@ class Component extends DCLogic {
         var L0 = d.ladder.filter(function (s) { return s.id === 'launch'; })[0], B = d.ladder[0], LN = d.ladder[d.ladder.length - 1];
         var better = 0; L0.folds.forEach(function (f, i) { if (LN.folds[i].brier < f.brier) better++; });
         var skill = 1 - LN.pooled.brier / B.pooled.brier, skill0 = 1 - L0.pooled.brier / B.pooled.brier;
-        ov.rows.push({ lg: name(k), href: '?lg=' + k, n: L0.pooled.n.toLocaleString(), b0: f4(L0.pooled.brier), b1: f4(LN.pooled.brier), st: LN.pooled.brier < L0.pooled.brier ? GOOD : BAD,
+        ov.rows.push({ lg: name(k), href: '?lg=' + k, n: L0.pooled.n.toLocaleString(), b0: f3(L0.pooled.brier), b1: f3(LN.pooled.brier), st: LN.pooled.brier < L0.pooled.brier ? GOOD : BAD,
           skill: (skill0 * 100).toFixed(1) + '% → ' + (skill * 100).toFixed(1) + '%', acc: pc(L0.pooled.acc) + ' → ' + pc(LN.pooled.acc), folds: better + ' of ' + L0.folds.length + ' seasons' });
       });
     }
@@ -242,19 +243,19 @@ class Component extends DCLogic {
         else if (d >= 0.0005) { dtxt = 'better by ' + d.toFixed(4).replace(/^0/, ''); dst = GOOD; }
         else if (d <= -0.0005) { dtxt = 'worse by ' + Math.abs(d).toFixed(4).replace(/^0/, ''); dst = BAD; }
         else dtxt = 'no real change';
-        ld.rows.push({ label: s.label, note: s.note, brier: f4(s.pooled.brier), acc: pc(s.pooled.acc), delta: dtxt, dst: dst,
+        ld.rows.push({ label: s.label, note: s.note, brier: f3(s.pooled.brier), acc: pc(s.pooled.acc), delta: dtxt, dst: dst,
           skill: (skill * 100).toFixed(1) + '%', bar: 'width: ' + Math.max(1, skill / Math.max(maxSkill, 1e-6) * 100).toFixed(1) + '%' + (i === 0 ? '; opacity: .45' : ''),
-          aria: s.label + ': Brier ' + f4(s.pooled.brier) + ', ' + pc(s.pooled.acc) + ' picked right' });
+          aria: s.label + ': Brier ' + f3(s.pooled.brier) + ', ' + pc(s.pooled.acc) + ' picked right' });
       });
       var held = D.heldOut;
       ld.sub = D.label + ' · ' + L0.pooled.n.toLocaleString() + ' games in held-out seasons ' + held[0] + '–' + held[held.length - 1];
-      ld.head = 'From the launch settings to today’s model, Brier went from ' + f4(L0.pooled.brier) + ' to ' + f4(LN.pooled.brier) + ' and the share of games picked right from ' + pc(L0.pooled.acc) + ' to ' + pc(LN.pooled.acc) + ', measured on ' + L0.pooled.n.toLocaleString() + ' games the fitted settings never saw. The no-model row scores a forecast that gives every game the home team’s usual win rate.';
+      ld.head = 'From the launch settings to today’s model, Brier went from ' + f3(L0.pooled.brier) + ' to ' + f3(LN.pooled.brier) + ' and the share of games picked right from ' + pc(L0.pooled.acc) + ' to ' + pc(LN.pooled.acc) + ', measured on ' + L0.pooled.n.toLocaleString() + ' games the fitted settings never saw. The no-model row scores a forecast that gives every game the home team’s usual win rate.';
       var VERD = function (a) { return a.delta >= 0.0005 ? 'Earning its place' : a.delta <= -0.0005 ? 'Slightly hurts on these seasons' : 'No measurable effect'; };
-      D.ablation.forEach(function (a) { ld.abl.push({ label: a.label, brier: f4(a.brier), delta: sgn(a.delta, 4), st: a.delta >= 0.0005 ? GOOD : a.delta <= -0.0005 ? BAD : FLAT, verdict: VERD(a) }); });
+      D.ablation.forEach(function (a) { ld.abl.push({ label: a.label, brier: f3(a.brier), delta: sgn(a.delta, 4), st: a.delta >= 0.0005 ? GOOD : a.delta <= -0.0005 ? BAD : FLAT, verdict: VERD(a) }); });
       if (lg === 'nfl' && S.tuned && S.tuned.nfl && S.tuned.nfl.market) {
         var mk = S.tuned.nfl.market;
         ld.hasMarket = true;
-        ld.market = 'Benchmark, honestly: over ' + mk.games.toLocaleString() + ' NFL games (' + mk.seasons[0] + '–' + mk.seasons[1] + ') the model’s Brier was ' + f4(mk.model.brier) + ' and the betting market’s closing price scored ' + f4(mk.market.brier) + ', picking ' + pc(mk.model.acc) + ' vs ' + pc(mk.market.acc) + ' right. The market is better, as expected from a model that only sees scores and rest. This site never shows betting lines; they are used only to measure the home edge and to run this check.';
+        ld.market = 'Benchmark, honestly: over ' + mk.games.toLocaleString() + ' NFL games (' + mk.seasons[0] + '–' + mk.seasons[1] + ') the model’s Brier was ' + f3(mk.model.brier) + ' and the betting market’s closing price scored ' + f3(mk.market.brier) + ', picking ' + pc(mk.model.acc) + ' vs ' + pc(mk.market.acc) + ' right. The market is better, as expected from a model that only sees scores and rest. This site never shows betting lines; they are used only to measure the home edge and to run this check.';
       }
       // chart
       var rows = D.seasons, n = rows.length, x0 = 64, x1 = 776;
@@ -273,8 +274,8 @@ class Component extends DCLogic {
       }
       rows.forEach(function (r, i) {
         ch.dots.push({ x: X(i).toFixed(1), y1: Y(r.launch).toFixed(1), y2: Y(r.current).toFixed(1), f1: '#020607', f2: r.heldOut ? '#3df2ff' : '#020607', l: String(r.y),
-          t: r.y + ': launch ' + f4(r.launch) + ', today’s ' + f4(r.current) + (r.heldOut ? ' (settings never saw this season)' : ' (settings were fitted on this season)') });
-        ch.rows.push({ y: r.y, n: r.n.toLocaleString(), base: f4(r.base), launch: f4(r.launch), cur: f4(r.current), acc: pc(r.acc), basis: r.heldOut ? 'Out of sample' : 'In sample' });
+          t: r.y + ': launch ' + f3(r.launch) + ', today’s ' + f3(r.current) + (r.heldOut ? ' (settings never saw this season)' : ' (settings were fitted on this season)') });
+        ch.rows.push({ y: r.y, n: r.n.toLocaleString(), base: f3(r.base), launch: f3(r.launch), cur: f3(r.current), acc: pc(r.acc), basis: r.heldOut ? 'Out of sample' : 'In sample' });
       });
       var nb = rows.filter(function (r) { return r.heldOut && r.current < r.launch; }).length, nh = rows.filter(function (r) { return r.heldOut; }).length;
       ch.aria = D.label + ' Brier score by season for no model, the launch settings and today’s settings, ' + rows[0].y + ' to ' + rows[n - 1].y + '. Today’s settings beat the launch settings in ' + nb + ' of the ' + nh + ' seasons they never saw.';
@@ -296,7 +297,7 @@ class Component extends DCLogic {
     out.tl = tl;
 
     // ---- live record
-    var lv = { none: false, noneText: '', rows: [], sub: '' };
+    var lv = { none: false, noneText: '', rows: [], sub: '', hasMkt: false, mktLine: '' }, mkts = [];
     var T = S.track;
     if (!T) { lv.none = true; lv.noneText = 'Loading…'; }
     else if (T.err) { lv.none = true; lv.noneText = 'The live record did not load.'; }
@@ -305,9 +306,20 @@ class Component extends DCLogic {
       ORDER.forEach(function (k) {
         var st = (T.leagues[k] || {}).stats; if (!st || !st.n) return;
         var big = st.n >= 300;
-        lv.rows.push({ lg: name(k), n: st.n, acc: pc(st.acc), brier: f4(st.brier), home: f4(st.homeBrier), read: st.n < 100 ? 'Too few games to judge' : big ? (st.brier < st.homeBrier ? 'Ahead of always-home' : 'Behind always-home') : (st.brier < st.homeBrier ? 'Ahead of always-home, early' : 'Behind always-home, early') });
+        // the betting market's last price before each game (ESPN closing line), scored on the same games: an accuracy check
+        var cl = (T.leagues[k] || {}).close, mk = cl && cl.n >= 20 ? cl : null;
+        if (mk) mkts.push({ lg: name(k), n: mk.n, h: mk.house.brier, m: mk.market.brier });
+        lv.rows.push({ lg: name(k), n: st.n, acc: pc(st.acc), brier: f3(st.brier), home: f3(st.homeBrier),
+          mkt: mk ? f3(mk.market.brier) + ' (house ' + f3(mk.house.brier) + ', ' + mk.n + ' games)' : '—', mst: mk ? (mk.market.brier < mk.house.brier ? BAD : GOOD) : '',
+          read: st.n < 100 ? 'Too few games to judge' : big ? (st.brier < st.homeBrier ? 'Ahead of always-home' : 'Behind always-home') : (st.brier < st.homeBrier ? 'Ahead of always-home, early' : 'Behind always-home, early') });
       });
       if (!lv.rows.length) { lv.none = true; lv.noneText = 'No picks have been graded yet.'; }
+      if (mkts.length) {
+        var behind = mkts.filter(function (x) { return x.m < x.h; });
+        lv.hasMkt = true;
+        lv.mktLine = 'Against the market, plainly: on the same graded games, the betting market’s closing price had a lower (better) Brier score than the house model in ' + behind.length + ' of ' + mkts.length + ' leagues' +
+          (behind.length ? ' (' + behind.map(function (x) { return x.lg + ' ' + f3(x.m) + ' vs ' + f3(x.h); }).join(', ') + ')' : '') + '. The house model sees scores, schedules and who is playing; the market sees all of that and more, so trailing it is expected. Market prices are used here only to grade the model.';
+      }
     }
     out.lv = lv;
     return out;
