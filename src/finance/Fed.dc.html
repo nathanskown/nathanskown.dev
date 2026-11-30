@@ -326,8 +326,9 @@ class Component extends DCLogic {
     }
     var tgt = M.target ? M.target[0].toFixed(2) + '–' + M.target[1].toFixed(2) + '%' : null;
     var nxt = M.fomc ? mdate(M.fomc) : null;
-    var days = M.fomc ? Math.round((new Date(M.fomc + 'T12:00:00Z') - new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) + 'T12:00:00Z')) / 86400000) : null;
-    var contextBadge = (tgt ? 'Fed funds target ' + tgt : 'Fed funds target —') + (nxt ? ' · next meeting ' + nxt + (days !== null && days >= 0 ? ' (' + (days === 0 ? 'today' : 'in ' + days + ' day' + (days === 1 ? '' : 's')) + ')' : '') : '');
+    // counted in the browser from New York's date, so it is right whatever day the data file was written
+    var inD = M.fomc ? F.inDays(M.fomc) : '';
+    var contextBadge = (tgt ? 'Fed funds target ' + tgt : 'Fed funds target —') + (nxt ? ' · next meeting ' + nxt + (inD ? ' (' + inD + ')' : '') : '');
     var lead = ms.length ? 'Every FOMC statement since ' + mdate(shown.length ? shown[0].date : ms[0].date) + ', marked up against the one before it, with what changed in plain English and how stocks, Treasury yields and the dollar moved after the 2:00 p.m. release.' : 'The statements load after the next data refresh.';
     return {
       lead: lead, contextBadge: contextBadge, tz: tzl, tabs: tabs, modes: modes,
