@@ -324,6 +324,17 @@
     DC_TREE.forEach(function (n) { build(n, vals, out, false); });
     patch(c._root, c._v || [], out);
     c._v = out;
+    focusScrollers(c._root);
+  }
+  /* A table that sticks out past the phone screen has to be reachable from the keyboard, not only by dragging. */
+  function focusScrollers(root) {
+    var nodes = (root || document).querySelectorAll('.t-pb, [style*="overflow-x"]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.scrollWidth <= el.clientWidth + 1) continue;
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')) el.setAttribute('aria-label', 'Scrolls sideways');
+    }
   }
 
   /* search bar on every inner page: type a ticker or company (Markets) or a team (Sports) and press Enter.
