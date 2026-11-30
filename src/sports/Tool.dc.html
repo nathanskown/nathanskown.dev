@@ -147,12 +147,14 @@
 <sc-if value="{{inj.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{inj.noneText}}</div></sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start">
 <sc-for list="{{inj.teams}}" as="T" hint-placeholder-count="4">
-<div class="s-card">
-<a class="s-team hi" href="{{T.href}}"><img class="s-logo" src="{{T.logo}}" alt="" loading="lazy">{{T.name}}</a>
-<sc-for list="{{T.list}}" as="i" hint-placeholder-count="3"><div class="s-game" style="min-height: 36px; padding: 6px 0"><span class="o">{{i.name}} <span class="dim">{{i.pos}} · {{i.part}}</span></span><span class="r" style="{{i.style}}">{{i.status}}</span></div></sc-for>
-</div>
+<details class="s-card s-inj" open="{{T.open}}">
+<summary><img class="s-logo" src="{{T.logo}}" alt="" loading="lazy"><span class="hi">{{T.name}}</span> <span class="dim">{{T.sum}}</span></summary>
+<sc-for list="{{T.list}}" as="i" hint-placeholder-count="3"><div class="s-game" style="min-height: 36px; padding: 6px 0"><span class="o">{{i.name}} <span class="dim">{{i.pos}} · {{i.part}}</span></span><span class="r" style="{{i.style}}">{{i.status}} <span class="dim">{{i.when}} {{i.retTxt}}</span></span></div></sc-for>
+<a class="s-inj-team" href="{{T.href}}">Team page ›</a>
+</details>
 </sc-for>
 </div>
+<div class="s-note" style="margin-top: 10px">{{inj.note}}</div>
 </div>
 </section>
 </sc-if>
@@ -661,15 +663,23 @@ class Component extends DCLogic {
     }
     if (key === 'Injuries') {
       var d = S.injuries[lg], q = (S.iq || '').trim().toLowerCase();
-      var stCol = function (s) { return /out|reserve|suspen/i.test(s || '') ? 'color: var(--dn)' : /doubt|question|day/i.test(s || '') ? 'color: #ffb84d' : ''; };
-      var tl = [];
+      var today = SD.etToday(0), tl = [];
       if (d && d.teams) Object.keys(d.teams).forEach(function (id) {
         var t = idx[id] || {}, name = t.name || id;
-        var list = d.teams[id].filter(function (i) { return !/^active$/i.test(i.status || ''); }).filter(function (i) { return !q || name.toLowerCase().indexOf(q) >= 0 || [i.name, i.status, i.part, i.pos].join(' ').toLowerCase().indexOf(q) >= 0; });
-        if (list.length) tl.push({ name: name, logo: t.logo || '', href: SD.teamHref(lg, id), list: list.map(function (i) { return { name: i.name, pos: i.pos || '', part: [i.side, i.part].filter(Boolean).join(' ') || '—', status: i.status || '', style: stCol(i.status) }; }) });
+        var list = d.teams[id].filter(function (i) { return !/^active$/i.test(i.status || ''); }).map(function (i) { return SD.injuryRow(i, today); })
+          .filter(function (i) { return !q || name.toLowerCase().indexOf(q) >= 0 || [i.name, i.status, i.part, i.pos].join(' ').toLowerCase().indexOf(q) >= 0; });
+        list.sort(function (x, y) { return (x.coach ? 1 : 0) - (y.coach ? 1 : 0); });   // healthy scratches after the injured
+        list.forEach(function (i) {
+          // NFL game designations are for one game: once that day has passed, say when the status was given instead of showing it as current
+          i.when = i.past;   // an NFL game designation whose game is over (dimmed by SD.injuryRow)
+          i.retTxt = i.ret !== '—' ? 'back ~' + i.ret : '';
+        });
+        var hurt = list.filter(function (i) { return !i.coach; }), nOut = hurt.filter(function (i) { return /^(Out|Injured|Suspended|Long)/.test(i.status); }).length;
+        if (list.length) tl.push({ name: name, logo: t.logo || '', href: SD.teamHref(lg, id), list: list, open: q ? true : false,
+          sum: hurt.length + ' listed' + (nOut ? ' · ' + nOut + ' out' : '') + (list.length > hurt.length ? ' · ' + (list.length - hurt.length) + ' coach’s decision' : '') });
       });
       tl.sort(function (x, y) { return x.name < y.name ? -1 : 1; });
-      var n = tl.reduce(function (s, t) { return s + t.list.length; }, 0);
+      var n = tl.reduce(function (s, t) { return s + t.list.filter(function (i) { return !i.coach; }).length; }, 0);
       var AV = S.avail && S.avail.leagues && S.avail.leagues[lg];
       out.av = { has: false };
       if (AV) {
@@ -677,8 +687,8 @@ class Component extends DCLogic {
           rows: AV.status.map(function (r) { return { status: r.status, n: r.n, played: r.played, rate: r.n >= 10 ? Math.round(r.rate * 100) + '%' : 'too few yet' }; }),
           note: (AV.status.length ? '' : 'No graded games yet: rows appear once listed players’ games are final. ') + 'Each listed player’s last status before 6:30 PM Eastern on game day, checked against that night’s box score (played = any minutes). Tracked forward only, so the counts start small; ' + AV.pending + ' listings are waiting on their games. Source: ESPN injury reports and box scores.' };
       }
-      out.inj = { title: SD.LEAGUES[lg].label + ' injury report', sub: d ? n + ' players' : '', teams: tl, q: S.iq, onQ: function (e) { self.setState({ iq: e.target.value }); },
-        none: !tl.length, noneText: !d ? 'Loading…' : (q ? 'Nothing matches “' + S.iq + '”.' : 'No injuries listed.') };
+      out.inj = { title: SD.LEAGUES[lg].label + ' injury report', sub: d ? n + ' players' + (S.status && S.status.updated ? ' · checked ' + F.day(S.status.updated) + ' ' + F.time(S.status.updated) + ' ' + window.TZL : '') : '', teams: tl, q: S.iq, onQ: function (e) { self.setState({ iq: e.target.value }); },
+        note: 'Tap a team to see its list. A return date shows only when ESPN gives a specific one more than 10 days out; its default is the next game or the 1st of a month. Players held out by the coach are listed as not injured. NFL game designations (out, doubtful, questionable) apply to one game; once that game is final they are dimmed until the next report. Source: ESPN injury reports.', none: !tl.length, noneText: !d ? 'Loading…' : (q ? 'Nothing matches “' + S.iq + '”.' : 'No injuries listed.') };
     }
     if (key === 'TrackRecord') {
       var T = S.track, B = S.back, f3 = function (v) { return v === null || v === undefined ? '—' : (+v).toFixed(3).replace(/^0/, ''); };

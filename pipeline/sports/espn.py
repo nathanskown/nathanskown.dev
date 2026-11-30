@@ -226,8 +226,40 @@ def teams_index():
 
 
 # ---------------------------------------------------------------- injuries
+def _et_day(iso):
+    """US Eastern calendar date of an ESPN UTC timestamp ('2026-11-30T01:20Z' -> '2026-11-29')."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    try:
+        t = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            from datetime import timezone
+            t = t.replace(tzinfo=timezone.utc)
+        return t.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _last_finals(lg):
+    """team id -> Eastern date of its latest finished game, from the house model's game cache (empty if missing)."""
+    last = {}
+    for g in ((read(f"model/_games_{lg}.json") or {}).get("events") or {}).values():
+        if g.get("done") and g.get("d"):
+            k = _et_day(g["d"])
+            for t in (g.get("h"), g.get("a")):
+                if k and k > last.get(t, ""):
+                    last[t] = k
+    return last
+
+
+# NFL out/doubtful/questionable designations are given for one game; once that game is final ESPN can keep showing
+# them until the next week's report, so rows given on or before the team's latest final get "past" (that game's date)
+GAME_DESIGNATIONS = {"Out", "Doubtful", "Questionable"}
+
+
 def injuries(lg):
     d = get(ESPN + path(lg) + "/injuries", timeout=60)
+    last = _last_finals(lg) if lg == "nfl" else {}
     teams = {}
     for t in d.get("injuries", []):
         rows = []
@@ -242,6 +274,9 @@ def injuries(lg):
                 "part": det.get("type"), "side": det.get("side") if det.get("side") not in (None, "Not Specified") else None,
                 "ret": det.get("returnDate"), "date": (i.get("date") or "")[:10] or None,
             }.items() if v})
+            tid, given = str((t.get("id"))), _et_day(i.get("date")) if i.get("date") else None
+            if last.get(tid) and given and given <= last[tid] and rows[-1].get("status") in GAME_DESIGNATIONS:
+                rows[-1]["past"] = last[tid]
         rank = {"Out": 0, "Injured Reserve": 0, "Doubtful": 1, "Questionable": 2, "Day-To-Day": 3}
         rows.sort(key=lambda r: (rank.get(r.get("status"), 4), r.get("name") or ""))
         teams[str(t.get("id"))] = rows

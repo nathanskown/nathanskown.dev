@@ -333,6 +333,11 @@ body.has-crawl{padding-bottom:34px}
 .hs-leg i.o{height:9px;width:9px;border:2px solid #3df2ff;border-radius:50%;background:transparent}
 .hs-det{margin-top:10px}
 .hs-det summary{cursor:pointer;color:var(--hi);min-height:44px;display:flex;align-items:center}
+.s-inj summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.s-inj summary .s-logo{flex:none}
+.s-inj summary::after{content:'+';margin-left:auto;color:var(--dim)}
+.s-inj[open] summary::after{content:'−'}
+.s-inj-team{display:inline-flex;align-items:center;min-height:44px}
 .hs-tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line)}
 .hs-tl li{position:relative;padding:0 0 18px 6px}
 .hs-tl li::before{content:"";position:absolute;left:-26px;top:5px;width:10px;height:10px;border-radius:50%;background:#020607;border:2px solid #3df2ff}
