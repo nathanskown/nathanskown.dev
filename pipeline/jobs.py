@@ -966,11 +966,26 @@ def odds():
     else:  # new day: yesterday's last readings become the comparison
         base, base_day = old.get("current", {}), day
     current = {}
+    upper = ((read("macro.json", {}) or {}).get("target") or [None, None])[1]  # Fed target range's upper bound (FRED DFEDTARU)
     for g in groups:
         for m in g["markets"]:
             current[m["id"]] = m["pct"]
             m["prev"] = base.get(m["id"])
-    write("odds.json", {"updated": now_iso(), "source": "Kalshi", "groups": groups, "current": current, "base": base, "baseDay": base_day})
+        # plain rows for the pages: "Hold (3.75–4.00%) 92%" instead of Kalshi's threshold ladder ("Above 4.00% 96%")
+        if g["id"] == "fed":
+            g["plain"] = src_odds.fed_plain(g["markets"], upper)
+            g["plainNote"] = f"Chance of each outcome at the meeting, from Kalshi's prices; the target range is now {upper - 0.25:.2f}–{upper:.2f}%." if upper else None
+        elif g["id"] == "cpi":
+            g["plain"] = src_odds.cpi_plain(g["markets"])
+            g["plainNote"] = "Chance of each one-month change in the CPI (rounded to 0.1%), from Kalshi's prices."
+        old_plain = {x["label"]: x.get("pct") for x in next((og.get("plain") or [] for og in old.get("groups", []) if og.get("id") == g["id"]), [])}
+        prev_day = old.get("plainBase", {}).get(g["id"], {}) if old.get("baseDay") == day else old_plain
+        for row in g.get("plain") or []:
+            row["prev"] = prev_day.get(row["label"])
+    plain_base = old.get("plainBase", {}) if old.get("baseDay") == day else {
+        og["id"]: {x["label"]: x.get("pct") for x in og.get("plain") or []} for og in old.get("groups", []) if og.get("plain")}
+    write("odds.json", {"updated": now_iso(), "source": "Kalshi", "groups": groups, "current": current, "base": base, "baseDay": base_day,
+                        "plainBase": plain_base})
 
 
 def _ct_now():

@@ -315,7 +315,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-for>
 <sc-if value="{{noOdds}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs)">Odds appear after the next market refresh.</div></sc-if>
 </div>
-<div style="padding: 0 14px 12px; font-size:var(--fs); color: #a87933">Market prices from Kalshi, not forecasts from this site. Change is measured against the prior day's last reading.</div>
+<div style="padding: 0 14px 12px; font-size:var(--fs); color: #a87933">Market prices from Kalshi, not forecasts from this site. {{oddsNote}} Change is measured against the prior day's last reading.</div>
 </section>
 
 </main>
@@ -345,6 +345,15 @@ class Component extends DCLogic {
     var oddsRows = function (O) {
       var rows = [];
       ((O && O.groups) || []).forEach(function (g) {
+        if (g.plain && g.plain.length) {  // plain outcome rows (cut / hold / hike; each CPI reading) built by the pipeline
+          g.plain.filter(function (m) { return m.pct >= 1; }).forEach(function (m, k) {
+            var d = m.prev === null || m.prev === undefined ? null : m.pct - m.prev;
+            rows.push({ group: k === 0 ? (g.event || g.title) : '', q: m.label.replace(/^-/, '−').replace(/^\+/, '+'), v: Math.round(m.pct) + '%',
+              bar: 'height: 6px; background: #ffb84d; box-shadow: 0 0 8px rgba(255,184,77,.5); width: ' + Math.max(1, Math.min(100, m.pct)) + '%;',
+              prev: d === null ? 'Change shows after the first full day of readings' : (Math.round(d) === 0 ? 'Unchanged' : (d > 0 ? 'Up ' : 'Down ') + Math.abs(d).toFixed(0) + (Math.abs(Math.round(d)) === 1 ? ' pt' : ' pts') + ' vs. prior day (' + Math.round(m.prev) + '%)') });
+          });
+          return;
+        }
         (g.markets || []).slice().sort(function (a, b) { return Math.abs(a.pct - 50) - Math.abs(b.pct - 50); }).slice(0, 3).forEach(function (m, k) {
           var d = m.prev === null || m.prev === undefined ? null : m.pct - m.prev;
           rows.push({ group: k === 0 ? (g.event || g.title) : '', q: /^(starts|yes)$/i.test(m.label || '') ? 'Yes' : m.label, v: Math.round(m.pct) + '%',
@@ -425,6 +434,7 @@ class Component extends DCLogic {
     var headline = st.err ? 'Economic data is not available yet. The first daily refresh fills it in.' : noData ? 'FRED did not answer on the last refresh, so there is no economic data to show yet. It fills in on the next daily refresh after the FRED API key is added.' : (M.updated ? [cpi ? 'CPI inflation ' + cpi.value + ' a year' : '', un ? 'unemployment ' + un.value : '', ff ? 'fed funds ' + ff.value : ''].filter(Boolean).join(' · ') + '. ' + bottom : 'Loading…');
     return {
       odds: oddsList, noOdds: !!st.odds && !oddsList.length,
+      oddsNote: ((st.odds && st.odds.groups) || []).map(function (g) { return g.plainNote || ''; }).filter(Boolean).join(' ') + (st.odds && st.odds.updated ? ' Read ' + F.day(st.odds.updated) + ' · ' + F.time(st.odds.updated) + ' ' + window.TZL + '.' : ''),
       liveTag: F.updated(M.updated), headline: headline, updatedBadge: M.updated ? 'Updated ' + F.day(M.updated) + ' · ' + F.time(M.updated) + ' ' + window.TZL + (M.keyed ? '' : ' · public CSV') : 'Loading',
       tiles: tiles, seriesTabs: seriesTabs, selName: d.name, selId: d.id, selLast: f(lastV), selNote: obs.length ? notes[sel]() : '', selLine: line, recs: recs,
       zeroStroke: (mn < 0 && mx > 0) ? '#A87933' : 'transparent', zeroY: (mn < 0 && mx > 0) ? toY(0).toFixed(1) : '0',
