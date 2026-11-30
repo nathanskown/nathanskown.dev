@@ -31,6 +31,90 @@
     for (var k in (params || {})) if (params[k] !== undefined && params[k] !== null && params[k] !== '') q.push(k + '=' + encodeURIComponent(params[k]));
     return base + L.sport + '/' + L.slug + '/' + kind + (q.length ? '?' + q.join('&') : '');
   }
+  /* ---- one day key for the whole sports section: the US Eastern calendar day ----
+     ESPN files every game under its Eastern date (a 10 PM Pacific tip-off is still "Sunday"), so fetching,
+     grouping and labeling all use that day; clock times are still shown in the visitor's own zone with a label. */
+  var ETZ = 'America/New_York';
+  function etParts(d) {
+    var o = {};
+    try { new Intl.DateTimeFormat('en-US', { timeZone: ETZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); } catch (e) {}
+    return o;
+  }
+  /* 'YYYY-MM-DD' Eastern date of an ISO time or Date ('' if unreadable) */
+  function etKey(iso) {
+    var d = iso instanceof Date ? iso : new Date(iso);
+    if (!iso || isNaN(d)) return '';
+    var p = etParts(d); return p.year + '-' + p.month + '-' + p.day;
+  }
+  /* Eastern date `off` days from today, as 'YYYY-MM-DD' */
+  function etToday(off) {
+    var k = etKey(new Date()), t = Date.parse(k + 'T12:00:00Z') + (off || 0) * 864e5;
+    return new Date(t).toISOString().slice(0, 10);
+  }
+  /* ESPN's dates= value for that Eastern day */
+  function etDates(off) { return etToday(off).replace(/-/g, ''); }
+  function etHour() { var h = +etParts(new Date()).hour; return isNaN(h) ? 12 : h % 24; }
+  /* the Eastern game day as a short label ('Sun Nov 30'), from an ISO time or a 'YYYY-MM-DD' key */
+  function gameDay(iso, long) {
+    var k = String(iso || '').length === 10 ? iso : etKey(iso);
+    if (!k) return '';
+    return new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', long ? { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '');
+  }
+  /* ESPN fills games without a set start time with a placeholder: midnight or 11:59 PM Eastern */
+  function placeholderTime(iso, timeValid) {
+    if (timeValid === false) return true;
+    if (!iso) return true;
+    var p = etParts(new Date(iso)), hm = p.hour + ':' + p.minute;
+    return hm === '00:00' || hm === '24:00' || hm === '23:59';
+  }
+  /* a start time for a card or list: 'TBD' for placeholders, else the visitor's clock with its zone label */
+  function startTime(iso, tbd) {
+    if (tbd) return 'Time TBD';
+    var t = (window.F ? window.F.time(iso) : '') + ' ' + (window.TZL || ''), d = new Date(iso);
+    // far from US Eastern the visitor's clock can fall on another day than the game's Eastern date: say which
+    try { if (window.TZ && d.toLocaleDateString('en-CA', { timeZone: window.TZ }) !== etKey(d)) t = d.toLocaleDateString('en-US', { timeZone: window.TZ, weekday: 'short' }) + ' ' + t; } catch (e) {}
+    return t;
+  }
+
+  /* one injury-report row in plain words. ESPN lists healthy scratches ("Coach's Decision") as Out, fills an unknown
+     return with the next game date or the 1st of a month, and uses its own status words; `today` is the Eastern date key */
+  var INJ_WORDS = { 'out': 'Out', 'injured reserve': 'Injured reserve', 'doubtful': 'Doubtful', 'questionable': 'Questionable', 'probable': 'Probable',
+    'day-to-day': 'Day to day', 'suspension': 'Suspended', 'suspended': 'Suspended', 'paternity': 'Paternity leave', 'bereavement': 'Bereavement leave',
+    'personal': 'Personal reason', 'not injury related': 'Not injured', 'injured list': 'Injured list', '7-day-il': 'Injured list (7-day)', '10-day-il': 'Injured list (10-day)',
+    '15-day-il': 'Injured list (15-day)', '60-day-il': 'Injured list (60-day)', 'long term injured reserve': 'Long-term injured reserve', 'ltir': 'Long-term injured reserve' };
+  function injuryRow(i, today) {
+    i = i || {};
+    var raw = String(i.status || '').trim(), part = [i.side, i.part || i.detail].filter(Boolean).join(' ');
+    var coach = /coach/i.test(String(i.part || i.detail || '')), st = INJ_WORDS[raw.toLowerCase()] || raw.replace(/-/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+    var ret = '';
+    if (i.ret && !coach) {
+      var days = (Date.parse(i.ret + 'T12:00:00Z') - Date.parse((today || etToday(0)) + 'T12:00:00Z')) / 864e5;
+      // ESPN's default for "no date yet" is the team's next game or the 1st of a month: only a specific date further out says anything
+      if (days > 10 && !/-01$/.test(i.ret)) ret = new Date(i.ret + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: i.ret.slice(0, 4) !== (today || etToday(0)).slice(0, 4) ? 'numeric' : undefined });
+    }
+    var as = i.date ? gameDay(i.date) : '', old = !!(i.date && today && i.date < today);
+    var tone = coach ? '' : /^(out|injured|suspend|long)/i.test(st) ? 'color: var(--dn)' : /^(doubt|question|day)/i.test(st) ? 'color: var(--gold)' : '';
+    return { name: i.name || '', pos: i.pos || '', part: coach ? '—' : (part || '—'), status: coach ? 'Not injured – coach’s decision' : st,
+      style: i.past && !coach ? 'color: var(--dim)' : tone, ret: ret || '—', coach: coach, as: as, old: old, out: !coach && /^out$/i.test(raw),
+      past: i.past && !coach ? 'for the ' + gameDay(i.past) + ' game, now final' : '' };
+  }
+
+  /* split-year leagues (ESPN numbers the season by the year it ends): 2027 -> '2026–27' */
+  var SPLIT = { nhl: 1, nba: 1, ncaab: 1, ncaah: 1 };
+  function seasonLabel(lg, yr) {
+    var y = parseInt(yr, 10);
+    if (!y) return '';
+    return SPLIT[lg] ? (y - 1) + '–' + String(y).slice(2) : String(y);
+  }
+  /* how current a ratings file is: the Eastern game day of the latest final it includes, plus when the data was last checked */
+  function ratingsAsOf(m, checked) {
+    var out = [];
+    if (m && m.through) out.push('latest final included: ' + gameDay(m.through + 'Z') + ' game, ' + startTime(m.through + 'Z') + ' start');
+    if (checked && window.F) out.push('data checked ' + window.F.day(checked) + ' ' + window.F.time(checked) + ' ' + (window.TZL || ''));
+    return out.join(' · ');
+  }
+
   // live feeds are shared for 20 seconds, so the page and the score crawl don't fetch the same scoreboard twice
   var recent = {};
   function get(url) {
@@ -83,7 +167,7 @@
     return {
       lg: lg, id: String(e.id), start: e.date, name: e.name || '', short: e.shortName || '', week: e.week ? e.week.number : null,
       // ESPN marks games without a set start time (it fills in 11:59 PM Eastern as a placeholder)
-      tbd: c.timeValid === false || /\bTBD\b/i.test(st.detail || '') || /T0[34]:59/.test(e.date || ''),
+      tbd: st.state === 'pre' && (placeholderTime(e.date, c.timeValid) || /\bTBD\b/i.test(st.detail || '')),
       state: st.state, done: st.done, detail: st.detail, period: st.period, clock: st.clock,
       neutral: !!c.neutralSite, venue: (c.venue || {}).fullName || '', city: ((c.venue || {}).address || {}).city || '',
       tv: tv, note: note || series, away: teams[0] || null, home: teams[1] || null,
@@ -149,6 +233,7 @@
         var res = '';
         if (st.done && my.score !== '' && op.score !== '') res = mine.winner ? 'W' : (opp.winner ? 'L' : 'T');
         return { id: String(e.id), start: e.date, week: e.week ? e.week.text || e.week.number : '', season: (e.seasonType || {}).name || '', home: mine.homeAway === 'home', neutral: !!c.neutralSite,
+          tbd: st.state === 'pre' && (placeholderTime(e.date, c.timeValid) || /\bTBD\b/i.test(st.detail || '')),
           opp: op, me: my, state: st.state, done: st.done, detail: st.detail, result: res, score: my.score && op.score ? my.score + '–' + op.score : '',
           tv: (c.broadcasts || []).map(function (b) { return (b.media || {}).shortName || (b.names || []).join('/'); }).filter(Boolean).join(', '), href: gameHref(lg, e.id) };
       });
@@ -227,10 +312,10 @@
         standings.push({ name: g.header || '', rows: rows });
       });
       return {
-        lg: lg, id: String(id), start: c.date, state: st.state, done: st.done, detail: st.detail, period: st.period, clock: st.clock, neutral: !!c.neutralSite,
+        lg: lg, id: String(id), start: c.date, tbd: st.state === 'pre' && (placeholderTime(c.date, c.timeValid) || /\bTBD\b/i.test(st.detail || '')), state: st.state, done: st.done, detail: st.detail, period: st.period, clock: st.clock, neutral: !!c.neutralSite,
         away: teams[0] || null, home: teams[1] || null, note: ((c.notes || [])[0] || {}).headline || '',
         venue: (gi.venue || {}).fullName || '', city: [((gi.venue || {}).address || {}).city, ((gi.venue || {}).address || {}).state].filter(Boolean).join(', '),
-        attendance: gi.attendance || null, weather: gi.weather ? (gi.weather.displayValue || '') + (gi.weather.temperature ? ' · ' + gi.weather.temperature + '°' : '') : '',
+        attendance: gi.attendance || null, weather: gi.weather ? [gi.weather.displayValue, gi.weather.temperature ? gi.weather.temperature + '°' : ''].filter(Boolean).join(' · ') : '',
         officials: (gi.officials || []).map(function (o) { return o.displayName + (o.position && o.position.displayName ? ' (' + o.position.displayName + ')' : ''); }),
         tv: (j.broadcasts || []).map(function (b) { return (b.media || {}).shortName || ''; }).filter(Boolean).join(', '),
         stats: statRows, leaders: leaders, scoring: scoring, injuries: injuries, last5: last5, series: series, standings: standings,
@@ -276,6 +361,13 @@
   function gameHref(lg, id) { return 'Game.dc.html?lg=' + lg + '&id=' + encodeURIComponent(id); }
 
   /* house model: projected margin and win probability from /data/sports/model/<lg>.json */
+  /* inverse of Phi by bisection (only used to turn a blended win chance back into a margin) */
+  function invPhi(p) {
+    p = Math.min(Math.max(p, 1e-6), 1 - 1e-6);
+    var lo = -6, hi = 6;
+    for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (Phi(mid) < p) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
   function Phi(z) { var t = 1 / (1 + 0.2316419 * Math.abs(z)); var d = 0.3989423 * Math.exp(-z * z / 2); var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
   /* rest edge for a game starting at `start` (ISO): per-day edge x (home rest - away rest), rest = days since the
      team's previous game (capped), from the game dates in the model file; 0 beyond those dates or without a start */
@@ -312,6 +404,7 @@
     // blended with an Elo rating where that tested better (pipeline/sports/elo.py): p = (1 - w) p + w p_Elo
     if (model.elo && model.elo.w && H.elo != null && A.elo != null) {
       p = (1 - model.elo.w) * p + model.elo.w / (1 + Math.pow(10, -((H.elo - A.elo) + (neutral ? 0 : model.elo.hfa)) / 400));
+      m = sg * invPhi(p);   // the margin that goes with the blended chance, so the two never favor different teams (track.py does the same)
     }
     return { margin: m, pHome: p, pAway: 1 - p, hfa: hfa, ctx: model.ctxInfo && start ? model.ctxInfo[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || null : null, qb: model.qbInfo && start ? model.qbInfo[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || null : null, coverage: model.coverage || null, basis: model.basis || '' };
   }
@@ -319,6 +412,13 @@
   /* In-game win probability: the current score plus the pre-game edge scaled to the time left, with the
      model's spread shrinking as the game runs out: P(home) = Φ((lead + edge·r) ÷ (σ·√r)), r = share of game left. */
   var GAME_SECS = { nfl: [4, 900], ncaaf: [4, 900], nba: [4, 720], ncaab: [2, 1200], nhl: [3, 1200], ncaah: [3, 1200] };
+  /* seconds left on a game clock: '7:42', or under a minute in basketball '45.2' (no colon); null if unreadable */
+  function clockSecs(c) {
+    var t = String(c || '').trim(), m = /^(\d+):(\d+)(?:\.\d+)?$/.exec(t);
+    if (m) return +m[1] * 60 + +m[2];
+    m = /^(\d+(?:\.\d+)?)$/.exec(t);
+    return m ? +m[1] : null;
+  }
   function liveProb(model, lg, g, pre) {
     if (!model || !pre || !g || g.state !== 'in' || !g.home || !g.away) return null;
     var lead = (num(g.home.score) || 0) - (num(g.away.score) || 0), f = null, per = +g.period || 0;
@@ -326,7 +426,7 @@
       var d = String(g.detail || ''), half = /^top/i.test(d) ? 0 : (/^(mid|bot)/i.test(d) ? 1 : (/^end/i.test(d) ? 2 : 0));
       f = Math.min(0.97, ((per - 1) * 2 + half) / 18);
     } else if (GAME_SECS[lg]) {
-      var P = GAME_SECS[lg], m = /(\d+):(\d+)/.exec(g.clock || ''), left = m ? +m[1] * 60 + +m[2] : P[1] / 2;
+      var P = GAME_SECS[lg], cs = clockSecs(g.clock), left = cs === null ? P[1] / 2 : cs;
       f = per > P[0] ? 0.97 : Math.min(0.99, ((per - 1) * P[1] + (P[1] - left)) / (P[0] * P[1]));
     }
     if (f === null || f < 0) return null;
@@ -348,13 +448,15 @@
     var fOf = function (sp) {
       var per = parseInt(String(sp.period).replace(/[^0-9]/g, ''), 10) || 1;
       if (base) { var top = String(sp.team) !== homeId; return Math.min(0.985, ((per - 1) * 2 + (top ? 0.5 : 1.5)) / 18); }
-      var m = /(\d+):(\d+)/.exec(sp.clock || ''), left = m ? +m[1] * 60 + +m[2] : P[1] / 2;
+      // the last minute of a basketball period reads '45.2' (no colon): parsing only m:ss put those plays mid-period,
+      // out of order, so a late basket could be credited with a swing toward the other team
+      var cs = clockSecs(sp.clock), left = cs === null ? P[1] / 2 : Math.min(cs, P[1]);
       if (per > P[0]) return Math.min(0.995, 0.97 + 0.01 * (per - P[0]));
       return Math.min(0.99, ((per - 1) * P[1] + (P[1] - left)) / (P[0] * P[1]));
     };
     var plays = (g.scoring || []).filter(function (sp) { return sp.home !== undefined && sp.away !== undefined && sp.home !== null; })
-      .map(function (sp) { return { f: fOf(sp), lead: (+sp.home) - (+sp.away), text: sp.text || '', abbr: sp.abbr || '' }; })
-      .sort(function (a, b) { return a.f - b.f; });
+      .map(function (sp, i) { return { f: fOf(sp), i: i, lead: (+sp.home) - (+sp.away), text: sp.text || '', abbr: sp.abbr || '' }; })
+      .sort(function (a, b) { return (a.f - b.f) || (a.i - b.i); });
     // where the game is now
     var fNow = 1;
     if (g.state === 'in') {
@@ -374,8 +476,11 @@
       final = hs > as ? 1 : hs < as ? 0 : 0.5;
       pts[pts.length - 1] = { f: 1, p: final, lead: (hs || 0) - (as || 0) };
     }
-    var marks = plays.map(function (pl) {
-      var before = prob(leadAt(pl.f - 0.001), Math.max(0, pl.f - 0.0005)), after = prob(pl.lead, pl.f);
+    // each score's swing is measured against the score just before it (plays in feed order), so two baskets in the
+    // same second each get their own swing
+    var marks = plays.map(function (pl, k) {
+      var prevLead = k ? plays[k - 1].lead : 0;
+      var before = prob(prevLead, Math.max(0, pl.f - 0.0005)), after = prob(pl.lead, pl.f);
       return { f: pl.f, p: after, swing: after - before, text: pl.text, abbr: pl.abbr };
     });
     return { pts: pts, marks: marks, end: fNow, final: final, periods: base ? 9 : P[0] };
@@ -390,11 +495,10 @@
     var fonts = document.fonts && document.fonts.load ? Promise.all(['400 120px VT323', '600 28px "IBM Plex Mono"', '400 24px "IBM Plex Mono"'].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
     return fonts.then(function () {
       var mono = '"IBM Plex Mono", ui-monospace, monospace', big = 'VT323, ui-monospace, monospace';
-      // background: away colour fading in from the left, home from the right
+      // background: a flat tint of the away colour on the left half and the home colour on the right
       x.fillStyle = '#03070c'; x.fillRect(0, 0, W, H);
-      var g1 = x.createLinearGradient(0, 0, W, 0);
-      g1.addColorStop(0, c.aColor + 'cc'); g1.addColorStop(0.42, c.aColor + '22'); g1.addColorStop(0.58, c.hColor + '22'); g1.addColorStop(1, c.hColor + 'cc');
-      x.fillStyle = g1; x.fillRect(0, 0, W, H);
+      x.fillStyle = c.aColor + '40'; x.fillRect(0, 0, W / 2, H);
+      x.fillStyle = c.hColor + '40'; x.fillRect(W / 2, 0, W / 2, H);
       x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, W, H);
       for (var i = 0; i < H; i += 4) { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, i, W, 1); }   // scanlines
       // top bar
@@ -434,7 +538,7 @@
         var gx = 60, gy = 440, gw = W - 120, gh = 120;
         x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(gx, gy, gw, gh);
         x.strokeStyle = 'rgba(255,255,255,.3)'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(gx, gy + gh / 2); x.lineTo(gx + gw, gy + gh / 2); x.stroke(); x.setLineDash([]);
-        x.strokeStyle = '#ffc53d'; x.lineWidth = 3; x.beginPath();
+        x.strokeStyle = '#3df2ff'; x.lineWidth = 3; x.beginPath();
         c.wp.forEach(function (q, k) { var px = gx + q.f * gw, py = gy + (1 - q.p) * gh; if (k) x.lineTo(px, py); else x.moveTo(px, py); });
         x.stroke(); x.lineWidth = 1;
         x.font = '400 18px ' + mono; x.fillStyle = 'rgba(255,255,255,.75)'; x.textAlign = 'left';
@@ -487,7 +591,7 @@
     'injuries': 'injuries', 'injury': 'injuries', 'injury report': 'injuries', 'playoff odds': 'odds', 'playoffs': 'odds', 'odds': 'odds',
     'simulator': 'simulator', 'matchup': 'simulator', 'methodology': 'methodology', 'method': 'methodology', 'how it works': 'methodology',
     'track record': 'track-record', 'record': 'track-record', 'picks': 'track-record', 'schedule strength': 'schedule-strength',
-    'strength of schedule': 'schedule-strength', 'luck watch': 'luck-watch', 'luck': 'luck-watch', 'spots': 'spots', 'situational spots': 'spots'
+    'strength of schedule': 'schedule-strength', 'luck watch': 'luck-watch', 'luck': 'luck-watch'
   };
   window.DC_LOOKUP = function (q) {
     var pg = PAGE_WORDS[String(q || '').trim().toLowerCase()];
@@ -610,15 +714,20 @@
         .then(function (lists) {
           var all = [].concat.apply([], lists), fol = follows();
           var mine = function (e) { return fol.some(function (f) { return f.lg === e.lg && (String(f.id) === String(e.away.id) || String(f.id) === String(e.home.id)); }); };
-          var rank = { 'in': 0, pre: 1, post: 2 }, soon = Date.now() + 36 * 3600000;
-          all = all.filter(function (e) { return e.away && e.home && (e.state !== "pre" || Date.parse(e.start) < soon); })
+          // live games, games starting in the next 36 hours, and finals from about the last day (a start up to 27 hours ago
+          // covers a game that ended within 24); ESPN's weekly boards would otherwise keep last Thursday's finals rolling
+          var rank = { 'in': 0, pre: 1, post: 2 }, now = Date.now(), soon = now + 36 * 3600000, fresh = now - 27 * 3600000;
+          all = all.filter(function (e) {
+            var t = Date.parse(e.start);
+            return e.away && e.home && (e.state === 'in' || (e.state === 'pre' ? t < soon && t > now - 6 * 3600000 : t > fresh));
+          })
             .sort(function (a, b) { return (mine(b) - mine(a)) || (rank[a.state] - rank[b.state]) || (a.start < b.start ? -1 : 1); }).slice(0, 40);
           var live = all.some(function (e) { return e.state === 'in'; });
           var item = function (e) {
             var A = e.away, H = e.home, pre = e.state === 'pre';
             var nm = function (t) { return (t.rank ? t.rank + ' ' : '') + esc(t.abbr || t.short); };
             var sc = function (t) { return pre ? '' : ' <span class="' + (e.done && t.winner ? 'w' : '') + '">' + esc(t.score) + '</span>'; };
-            var st = e.state === 'in' ? '<span class="lv">' + esc(e.detail) + '</span>' : '<span class="st">' + esc(pre ? tm(e.start) : (e.detail || 'Final')) + '</span>';
+            var st = e.state === 'in' ? '<span class="lv">' + esc(e.detail) + '</span>' : '<span class="st">' + esc(pre ? (e.tbd ? gameDay(e.start) + ' TBD' : tm(e.start) + ' ' + (window.TZL || '')) : (e.detail || 'Final')) + '</span>';
             return '<a href="' + esc(url(e.href)) + '"><b>' + LEAGUES[e.lg].short + '</b> ' + nm(A) + sc(A) + ' <span class="st">' + (pre ? '@' : '·') + '</span> ' + nm(H) + sc(H) + ' ' + st + '</a>';
           };
           var html = all.length ? all.map(item).join('') : '<a href="/sports/"><span class="st">No games in the next day and a half. Full schedules on the scores page.</span></a>';
@@ -634,6 +743,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crawl); else setTimeout(crawl, 0);
   }
 
-  window.SD = { follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
-    standingsLive: standingsLive, slimStandings: slimStandings, normEvent: normEvent, teamHref: teamHref, gameHref: gameHref, project: project, liveProb: liveProb, wpSeries: wpSeries, shareCard: shareCard, Phi: Phi, num: num, teamList: teamList, findTeams: findTeams };
+  window.SD = { injuryRow: injuryRow, seasonLabel: seasonLabel, ratingsAsOf: ratingsAsOf, follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
+    standingsLive: standingsLive, slimStandings: slimStandings,
+    etKey: etKey, etToday: etToday, etDates: etDates, etHour: etHour, gameDay: gameDay, placeholderTime: placeholderTime, startTime: startTime, normEvent: normEvent, teamHref: teamHref, gameHref: gameHref, project: project, liveProb: liveProb, wpSeries: wpSeries, shareCard: shareCard, Phi: Phi, num: num, teamList: teamList, findTeams: findTeams };
 })();

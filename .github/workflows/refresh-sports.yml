@@ -10,6 +10,7 @@ on:
   schedule:
     # hourly while games are on: 9 AM to 1 AM Central in summer (8 AM to midnight in winter); times are UTC
     - cron: "17 0-6,14-23 * * *"   # standings, injuries, house model
+    - cron: "47 1-5 * * *"         # extra half-hour runs while night games finish, so ratings and standings catch up soon after a final
     - cron: "17 9 * * *"           # one overnight catch-up for late West Coast finals (4 AM Central in summer)
     - cron: "41 10 * * *"   # daily (5:41 AM CT in summer): teams index, stat leaders, then everything hourly
   push:

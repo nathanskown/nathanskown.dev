@@ -425,12 +425,17 @@
     var followed = function (lg, id) { return FOLLOWS.some(function (f) { return f && f.lg === lg && String(f.id) === String(id); }); };
     var mk = '', games = '';
     function render() { box.innerHTML = mk + games; }
+    // games are grouped by their US Eastern date, as ESPN and the Sports page do; clock times stay in the visitor's zone
+    var etDay = function (ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); };
+    var etHm = function (ms) { return new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
     function when(iso) {
-      var d = new Date(iso), now = new Date();
-      var day = d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-      var same = d.toLocaleDateString('en-US') === now.toLocaleDateString('en-US');
+      var d = new Date(iso);
+      var same = etDay(d.getTime()) === etDay(Date.now());
+      var day = same ? 'TODAY' : new Date(etDay(d.getTime()) + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }).toUpperCase();
+      // ESPN files games without a set start time at midnight or 11:59 PM Eastern
+      if (/^(00:00|24:00|23:59)$/.test(etHm(d.getTime()))) return day + ' TBD';
       var t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
-      return (same ? 'TODAY' : day) + ' ' + t;
+      return day + ' ' + t + ' ' + ZONE;
     }
     // yields move in basis points, everything else in percent
     function chgTxt(t, up, sign) {
@@ -503,7 +508,6 @@
         (tOld ? ' · some numbers as of ' + stamp(tOld) : '');
       render();
     }).catch(function () { mk = ''; render(); });
-    var day = function (ms) { return new Date(ms).toLocaleDateString('en-US'); };
     Promise.all(LGS.map(function (L) {
       return j('/api/espn/site/v2/sports/' + L[1] + '/scoreboard').then(function (sb) {
         return (sb.events || []).map(function (e) {
@@ -520,10 +524,10 @@
     })).then(function (lists) {
       var failed = lists.every(function (x) { return x === null; });
       var all = [].concat.apply([], lists.filter(Boolean));
-      var today = day(Date.now()), soon = Date.now() + 36 * 3600000;
+      var today = etDay(Date.now()), soon = Date.now() + 36 * 3600000;
       var live = all.filter(function (g) { return g.state === 'in'; });
       var next = all.filter(function (g) { return g.state === 'pre' && g.at < soon; }).sort(function (a, b) { return a.at - b.at; });
-      var fin = all.filter(function (g) { return g.state === 'post' && day(g.at) === today; }).sort(function (a, b) { return b.at - a.at; });
+      var fin = all.filter(function (g) { return g.state === 'post' && etDay(g.at) === today; }).sort(function (a, b) { return b.at - a.at; });
       var pickMine = function (xs) { return xs.filter(function (g) { return g.mine; }).concat(xs.filter(function (g) { return !g.mine; })); };
       var rows = pickMine(live).concat(pickMine(next).slice(0, 4), fin).slice(0, 8);
       var L2 = window.NSKN_LIVE || {};
