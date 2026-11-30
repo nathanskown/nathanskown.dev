@@ -14,12 +14,17 @@ from datetime import datetime, timezone
 
 import requests
 
+from .redact import redact  # secret values are cut out of every error string (status.json is public)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "finance"
 CONFIG = json.loads((DATA / "config.json").read_text())
 
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/129.0 Safari/537.36")
+# The Fed's RSS feeds answered the browser-like headers below with HTTP 404 from Nov 1 2026 while the same URL works
+# for ordinary feed readers, so its feeds are fetched as a plainly named feed reader instead.
+FEED_UA = "Mozilla/5.0 (compatible; nathanskown.dev feed reader; +https://nathanskown.dev/under-the-hood/)"
 # SEC asks automated clients to identify themselves with a contact address.
 SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to"
 
@@ -35,6 +40,13 @@ SESSION = requests.Session()
 STATUS = {}
 
 
+def fomc_dates():
+    """Every scheduled FOMC decision day in config.json (keys fomc_2026, fomc_2027, ...), oldest first.
+    2027 dates: Fed press release of Nov 12 2026 (federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm),
+    confirmed on federalreserve.gov/monetarypolicy/fomccalendars.htm on Nov 30 2026. Add each new year as fomc_YYYY."""
+    return sorted({d for k, v in CONFIG.items() if k.startswith("fomc_") and k[5:].isdigit() for d in v})
+
+
 def now_iso():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
@@ -47,6 +59,8 @@ def headers_for(url):
     host = _host(url)
     if host.endswith("sec.gov"):
         return {"User-Agent": SEC_UA, "Accept-Encoding": "gzip, deflate"}
+    if host.endswith("federalreserve.gov") and "/feeds/" in url:
+        return {"User-Agent": FEED_UA, "Accept": "application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5"}
     if host == "api.nasdaq.com":
         return {"User-Agent": BROWSER_UA, "Accept": "application/json, text/plain, */*",
                 "Accept-Language": "en-US,en;q=0.9", "Origin": "https://www.nasdaq.com",
@@ -80,18 +94,19 @@ def get(url, params=None, kind="json", tries=3, timeout=20, stream=False):
             if r.status_code != 200:
                 if r.status_code in (401, 403):  # blocked, not just a missing document
                     _dead[host] = _dead.get(host, 0) + 1
-                raise RuntimeError(f"HTTP {r.status_code} for {url[:120]}")
+                raise RuntimeError(redact(f"HTTP {r.status_code} for {url[:120]}"))
             out = r if stream else (r.json() if kind == "json" else (r.content if kind == "bytes" else r.text))
             _dead[host] = 0
             return out
         except (requests.RequestException, ValueError) as e:
-            err = f"{type(e).__name__}: {str(e)[:160]}"
+            err = redact(f"{type(e).__name__}: {e}")[:160]
             time.sleep(1.5 * (attempt + 1))
     _dead[host] = _dead.get(host, 0) + 1
-    raise RuntimeError(err or f"failed {url[:120]}")
+    raise RuntimeError(redact(err or f"failed {url[:120]}"))
 
 
 def record(name, ok, n=None, error=None, note=None):
+    error, note = redact(error), redact(note)
     STATUS[name] = {k: v for k, v in {"ok": ok, "n": n, "error": error, "note": note, "at": now_iso()}.items() if v is not None}
 
 
@@ -103,8 +118,8 @@ def attempt(name, fn, *args, default=None, **kw):
         record(name, True, n=n)
         return out
     except Exception as e:  # noqa: BLE001 — every source failure is reported, never fatal
-        record(name, False, error=f"{type(e).__name__}: {str(e)[:300]}")
-        print(f"[{name}] FAILED\n{traceback.format_exc()[-1500:]}")
+        record(name, False, error=redact(f"{type(e).__name__}: {e}")[:300])
+        print(f"[{name}] FAILED\n{redact(traceback.format_exc()[-1500:])}")
         return default
 
 
@@ -165,9 +180,9 @@ def post_json(url, payload, headers=None, timeout=30, tries=3):
                 time.sleep(int(res.headers.get("ratelimit-reset", "0") or 0) + 6 * (attempt + 1))
                 continue
             if res.status_code != 200:
-                raise RuntimeError(f"HTTP {res.status_code} for {url}: {res.text[:120]}")
+                raise RuntimeError(redact(f"HTTP {res.status_code} for {url}: {res.text[:120]}"))
             return res.json()
         except requests.RequestException as e:
-            err = f"{type(e).__name__}: {str(e)[:160]}"
+            err = redact(f"{type(e).__name__}: {e}")[:160]
             time.sleep(3 * (attempt + 1))
-    raise RuntimeError(err or f"failed {url}")
+    raise RuntimeError(redact(err or f"failed {url}"))
