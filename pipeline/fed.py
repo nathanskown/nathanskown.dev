@@ -26,7 +26,7 @@ import re
 from datetime import datetime, time as dtime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from .net import CONFIG, get, now_iso, read, record, write
+from .net import CONFIG, fomc_dates, get, now_iso, read, record, write
 from .src_market import chart
 
 ET = ZoneInfo("America/New_York")
@@ -394,7 +394,7 @@ def meetings_list():
     """FOMC decision dates up to today, with the baseline statement first."""
     today = datetime.now(ET).date()
     base = CONFIG.get("fomc_baseline")
-    days = ([base] if base else []) + [d for d in CONFIG.get("fomc_2026", [])]
+    days = ([base] if base else []) + fomc_dates()
     return sorted({d for d in days if d <= today.isoformat()})
 
 
