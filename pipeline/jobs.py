@@ -4,6 +4,7 @@ market    (hourly in market hours): dashboard tiles, intraday charts, movers, se
 daily     (each morning): index members, per-ticker quote pages, earnings season, macro
 quarterly (monthly check): 13F institutional ownership from the SEC's quarterly data sets
 """
+import re
 import statistics
 import time
 from collections import Counter, defaultdict
@@ -1210,6 +1211,120 @@ def _trend_read(l):
     return f"{trend}; {abs(l['offHigh']):.1f}% below its 52-week high."
 
 
+# VIX wording by level, in one place. Upper bound (exclusive) and the word for that band.
+_VIX_BANDS = ((15, "calm"), (20, "normal"), (30, "elevated"), (float("inf"), "high"))
+
+
+def vix_band(level):
+    """'calm' under 15, 'normal' 15-20, 'elevated' 20-30, 'high' 30 and up."""
+    return next(w for hi, w in _VIX_BANDS if level < hi)
+
+
+def vix_read(level, pct):
+    """Plain read of the VIX: its level band, plus the day's direction when it moved more than 5%."""
+    band = vix_band(level)
+    move = "" if pct is None or abs(pct) <= 5 else (" and rising" if pct > 0 else (" but easing" if band in ("elevated", "high") else " and easing"))
+    return f"{'an' if band == 'elevated' else 'a'} {band} level{move}"
+
+
+# ---- direction check: every auto sentence's up / down claim has to match that day's numbers ----
+_UP_V = r"rose|rise|rises|rising|gained|gains|gain|climbed|climbs|surged|surge|surges|rallied|edged higher|edge higher"
+_DN_V = r"fell|fall|falls|falling|dropped|drops|declined|slid|sank|edged lower|edge lower"
+# verbs whose claim is about their object: "pressure growth stocks" says growth stocks fell, "eased pressure on X" says X rose
+_ON_UP = r"eased? pressure on|eases pressure on|easing pressure on|lifted|lifts|helped|helps"
+_ON_DN = r"weighed on|weighs on|weigh on|pressured|pressures|pressure|hit|hurt|hurts"
+_PREFIX = re.compile(r"\b(rising|falling|easing|higher|lower)\s+(yields?|bond yields)\b", re.I)
+
+
+def _claim_subjects(nums, sectors):
+    """Names a sentence can make a direction claim about, mapped to that day's move (None = not checkable)."""
+    subj = {"S&P 500 stocks": None, "stocks": nums.get("d"), "the stock market": nums.get("d"), "S&P futures": nums.get("es"),
+            "Nasdaq 100 futures": None, "S&P 500": nums.get("spx"), "S&P": nums.get("spx"), "Nasdaq": nums.get("ixic"),
+            "growth stocks": nums.get("ixic"), "high-valuation growth stocks": nums.get("ixic"), "tech": nums.get("ixic"),
+            "Dow": nums.get("dji"), "Russell 2000": nums.get("rut"), "small caps": nums.get("rut"),
+            "rate-sensitive stocks": nums.get("rut"), "10-year yield": nums.get("bp"), "yields": nums.get("bp"), "yield": nums.get("bp"),
+            "VIX": nums.get("vix"), "Bitcoin": nums.get("btc"), "gold": nums.get("gold"), "WTI crude": nums.get("wti"),
+            "crude": nums.get("wti"), "oil": nums.get("wti"), "the dollar": nums.get("dxy")}
+    for s in sectors:
+        if s.get("name") and s.get("pct") is not None:
+            subj[s["name"]] = s["pct"]
+    return subj
+
+
+def claim_problems(text, nums, sectors):
+    """Direction claims in `text` that the day's numbers contradict. Quoted headlines are not ours, so they are skipped."""
+    t = re.sub(r"\"[^\"]*\"", "", text)
+    subj = _claim_subjects(nums, sectors)
+    names = "|".join(re.escape(k) for k in sorted(subj, key=len, reverse=True))
+    bad = []
+
+    def check(name, up):
+        v = subj.get(next((k for k in subj if k.lower() == name.lower()), name))
+        if v is not None and ((up and v <= 0) or (not up and v >= 0)):
+            bad.append(f"{name} {'up' if up else 'down'} vs {v:+.2f}")
+    # "<subject> [a word or two] <verb>"
+    for m in re.finditer(rf"\b({names})\b(?:\s+[\w'-]+){{0,2}}?\s+({_UP_V}|{_DN_V})\b", t, re.I):
+        check(m.group(1), re.fullmatch(_UP_V, m.group(2), re.I) is not None)
+    # "<verb> <object>": "pressure high-valuation growth stocks", "eased pressure on rate-sensitive stocks"
+    for m in re.finditer(rf"\b({_ON_UP}|{_ON_DN})\s+({names})\b", t, re.I):
+        check(m.group(2), re.fullmatch(_ON_UP, m.group(1), re.I) is not None)
+    # "rising yields", "easing yields"
+    for m in _PREFIX.finditer(t):
+        check("yields", m.group(1).lower() in ("rising", "higher"))
+    # "led by <sector>" and "<sector> the weak spot" follow the sentence's own direction
+    lead = re.search(rf"\bled by ({names})\b", t)
+    if lead:
+        up = re.search(rf"\b({_UP_V})\b", t, re.I)
+        dn = re.search(rf"\b({_DN_V})\b", t, re.I)
+        if up and (not dn or up.start() < dn.start()):
+            check(lead.group(1), True)
+        elif dn:
+            check(lead.group(1), False)
+    weak = re.search(rf"\b({names}) the weak spot\b", t)
+    if weak:
+        check(weak.group(1), False)
+    return bad
+
+
+def keep_true(text, nums, sectors, clauses=False):
+    """Drop the sentences (or, for a headline, the clauses after the first) whose direction claims the numbers contradict."""
+    if not text:
+        return text
+    if clauses:
+        parts = re.split(r"(?=, led by |, with |; )", text)
+        return parts[0] + "".join(p for p in parts[1:] if not claim_problems(parts[0] + p, nums, sectors))
+    sents = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"])", text)
+    return " ".join(s for s in sents if not claim_problems(s, nums, sectors))
+
+
+def day_numbers(tiles, es=None, tn=None):
+    """The day's moves that direction claims are checked against (percent, except the 10-year in basis points)."""
+    pct = lambda k: (tiles.get(k) or {}).get("pct")  # noqa: E731
+    spx = pct("spx")
+    return {"spx": spx, "ixic": pct("ixic"), "dji": pct("dji"), "rut": pct("rut"), "vix": pct("vix"),
+            "btc": pct("btc"), "gold": pct("gold"), "wti": pct("wti"), "dxy": pct("dxy"),
+            "es": (es or {}).get("pct"), "d": spx if spx is not None else (es or {}).get("pct"),
+            "bp": tn["chg"] * 100 if tn and tn.get("chg") is not None else None}
+
+
+def _rate_read(bp, ixic, spx, rut, secs, past):
+    """What a 3bp+ move in the 10-year meant that day, said only as far as the stocks it names actually moved that way."""
+    sec = {s["name"]: s.get("pct") for s in secs}
+    if bp > 0:
+        if ixic is not None and ixic < 0:
+            return (f"Rising yields weighed on high-valuation growth stocks: the Nasdaq {'fell' if past else 'is down'} {abs(ixic):.1f}%." if spx is None or ixic <= spx
+                    else f"Yields rose {bp:.0f} bp and stocks slipped, though the Nasdaq held up better than the S&P 500.")
+        if ixic is not None:
+            return f"Yields rose {bp:.0f} bp, but growth stocks {'shrugged it off' if past else 'are shrugging it off'} (Nasdaq {ixic:+.1f}%)."
+        return ""
+    rs = [v for v in (rut, sec.get("Real Estate"), sec.get("Utilities")) if v is not None]
+    if not rs:
+        return ""
+    if sum(1 for v in rs if v > 0) * 2 > len(rs):
+        return "Falling yields eased pressure on rate-sensitive stocks like real estate, utilities and small caps." if past else "Falling yields ease pressure on rate-sensitive stocks like real estate, utilities and small caps."
+    return f"Yields fell {abs(bp):.0f} bp, but rate-sensitive stocks {'did not benefit' if past else 'are not benefiting'}" + (f" (Russell 2000 {rut:+.1f}%)." if rut is not None else ".")
+
+
 def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items, heads, od, reads, auto_earn, es, tn, clock=None):
     import re as _re
     clock = clock or market_clock()
@@ -1240,7 +1355,8 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     else:
         headline = ("Stocks " + word if word != "little changed" else "Stocks little changed") + lead_sec
     if rut is not None and spx is not None and rut - spx >= 0.9:
-        headline += "; small caps surged" if past else "; small caps surge"
+        # "surged" only when they actually rose; on a down day they only held up better
+        headline += ("; small caps surged" if past else "; small caps surge") if rut >= 0.5 else ("; small caps held up better" if past else "; small caps hold up better")
     elif rut is not None and spx is not None and spx - rut >= 0.9:
         headline += "; small caps lagged" if past else "; small caps lag"
     bits = []
@@ -1313,15 +1429,14 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     if tn and tn.get("chg") is not None:
         bp = tn["chg"] * 100
         if abs(bp) >= 3:
-            rate_read = ("Falling yields ease pressure on rate-sensitive stocks like real estate, utilities and small caps." if bp < 0
-                         else "Rising yields raise borrowing costs and pressure high-valuation growth stocks.")
+            rate_read = _rate_read(bp, ixic, spx, rut, secs, past)
         macro_bits.append(f"the 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}% ({bp:+.0f} bp)")
     for k, nm, thr in (("dxy", "the dollar", 0.5), ("wti", "WTI crude", 1.5), ("gold", "gold", 1.0), ("btc", "Bitcoin", 3.0)):
         v = pct(k)
         if v is not None and abs(v) >= thr:
             macro_bits.append(f"{nm} is {f1(v)}")
     if vx.get("price") is not None:
-        macro_bits.append(f"the VIX {'ended at' if past else 'is'} {vx['price']:.1f} ({f1(vx.get('pct') or 0)})")
+        macro_bits.append(f"the VIX {'ended at' if past else 'is'} {vx['price']:.1f} ({f1(vx.get('pct') or 0)}), {vix_read(vx['price'], vx.get('pct'))}")
     if macro_bits:
         pts.append({"lead": "Rates, commodities and volatility: " + "; ".join(macro_bits) + ".", "body": rate_read or ("No large cross-asset move stands out." if past else "No large cross-asset move is driving stocks today.")})
     big = [e for e in rec if e.get("move") is not None and abs(e["move"]) >= 3]
@@ -1398,6 +1513,15 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     wild = wild[:4]
     srcs = [{"t": f"{h['source']}: {h['title'][:100]}", "u": h["link"]} for h in sorted([h for h in pool_rel if h.get("type") == "Publication" and h.get("source") != "Yahoo Finance"],
                                                                                             key=lambda h: h["published"], reverse=True)[:5]]
+    # last pass: drop any sentence whose rise / fall / led-by / pressure claim the day's numbers contradict
+    nums = day_numbers(tiles, es, tn)
+    headline = keep_true(headline, nums, secs, clauses=True)
+    lede = keep_true(lede, nums, secs)
+    for p_ in pts:
+        if not p_["lead"].startswith("Biggest S&P 500 movers"):   # movers quote outside headlines, which are not our claims
+            p_["body"] = keep_true(p_["body"], nums, secs) or ("No large cross-asset move stands out." if p_["lead"].startswith("Rates,") else "")
+    for w in wild:
+        w["body"] = keep_true(w["body"], nums, secs)
     return {"headline": headline, "lede": lede, "session": sess.isoformat() if sess else None, "past": past,
             "market": {"title": f"What moved the market {dl}" if past else "What is moving the market", "points": pts},
             "data": {"bottom": bottom, "rows": rows}, "earnings": earn, "watch": watch, "wild": wild, "sources": srcs}
@@ -1575,10 +1699,11 @@ def digest():
     tone_bits = []
     if fut_ok:
         p = es["pct"]
-        tone_bits.append("S&P futures are " + ("sharply lower" if p <= -1 else "lower" if p <= -0.3 else "sharply higher" if p >= 1 else "higher" if p >= 0.3 else "little changed") + f" ({p:+.2f}%)")
+        # same 0.15% line as the lede, so the two never disagree about whether futures are up
+        tone_bits.append("S&P futures are " + ("sharply lower" if p <= -1 else "lower" if p < -0.15 else "sharply higher" if p >= 1 else "higher" if p > 0.15 else "little changed") + f" ({p:+.2f}%)")
     vx = tiles.get("vix")
     if vx and vx.get("pct") is not None:
-        tone_bits.append(f"the VIX {'ended at' if past else 'is'} {vx['price']:.1f} ({vx['pct']:+.1f}%), " + ("a sign of rising caution" if vx["pct"] > 5 else "a sign of calm" if vx["pct"] < -5 else "steady"))
+        tone_bits.append(f"the VIX {'ended at' if past else 'is'} {vx['price']:.1f} ({vx['pct']:+.1f}%), {vix_read(vx['price'], vx['pct'])}")
     if tn and tn.get("chg") is not None:
         tone_bits.append(f"the 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}% ({tn['chg'] * 100:+.0f} bp)")
     br2 = dash.get("breadth")
@@ -1588,6 +1713,7 @@ def digest():
     if len(secs) >= 2:
         tone_bits.append(f"{secs[-1]['name']} {'led' if past_day else 'leads'} ({secs[-1]['pct']:+.1f}%) and {secs[0]['name']} {'lagged' if past_day else 'lags'} ({secs[0]['pct']:+.1f}%)")
     lvl_reads = [{"n": l["n"], "read": _trend_read(l)} for l in levels if l.get("vs50") is not None and l.get("vs200") is not None]
+    tone_bits = [b for b in tone_bits if not claim_problems(b, day_numbers(tiles, es if fut_ok else None, tn), secs)]
     auto = {"tone": ("; ".join(tone_bits)[0].upper() + "; ".join(tone_bits)[1:] + ".") if tone_bits else "", "reads": reads, "earnings": auto_earn, "levels": lvl_reads}
     auto["story"] = attempt("auto story", _auto_story, day, tiles, dash, futures, levels, macro_, ups, rec, watch_items, heads, od, reads, auto_earn, es, tn, clock, default=None)
     write("digest.json", {"auto": auto, "updated": now_iso(), "date": day, "session": ds(sess) if sess else None, "past": past,
