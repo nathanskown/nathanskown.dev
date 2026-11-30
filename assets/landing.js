@@ -501,7 +501,7 @@
         }).join('');
         // the second copy only exists to make the loop seamless: hide it from screen readers and the Tab key
         tk.innerHTML = '<div class="nk-tick-run">' + one + '</div><div class="nk-tick-run" aria-hidden="true">' + one.replace(/<a /g, '<a tabindex="-1" ') + '</div>';
-        tk.closest('.nk-tick').hidden = false;
+        tk.closest('.nk-tick').classList.remove('nk-tick-wait');
         var tl = tk.closest('.nk-tick').querySelector('.nk-tick-l');
         if (tl) tl.textContent = 'MKTS · ' + (sl || 'LIVE');
       }
@@ -563,9 +563,15 @@
     var t = rs.map(function (s) { return s && Date.parse(s.updated); }).filter(function (x) { return x > 0; });
     if (!t.length) return;
     var d = new Date(Math.max.apply(null, t));
-    out.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase() + ', ' +
-      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).toUpperCase();
+    // same zone label as the title-bar clock (CT, ET...), never a CST/CT mix
+    var z = '';
+    try { z = (new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d).filter(function (p) { return p.type === 'timeZoneName'; })[0] || {}).value || ''; } catch (e) {}
+    z = z.replace(/^([ECMP])[SD]T$/, '$1T');
+    var hm = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toUpperCase() + (z ? ' ' + z : '');
+    out.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase() + ', ' + hm;
     out.title = d.toString();
+    var top = document.getElementById('dataAt');
+    if (top) { top.textContent = hm; top.title = d.toString(); }
   });
 })();
 
