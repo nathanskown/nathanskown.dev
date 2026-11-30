@@ -15,7 +15,7 @@ from . import nyse as _nyse
 from . import src_market as mk
 from . import src_misc as mi
 from . import src_sec as sec
-from .net import CONFIG, attempt, fomc_dates, get, now_iso, num, r, read, record, write
+from .net import CONFIG, STATUS, attempt, fomc_dates, get, now_iso, num, r, read, record, write
 
 UNIVERSE = CONFIG["universe"]
 TILES = [("spx", "^GSPC", "S&P 500", "", 2), ("ixic", "^IXIC", "Nasdaq Comp.", "", 2), ("dji", "^DJI", "Dow Jones", "", 2),
@@ -363,6 +363,10 @@ def headlines():
     for kind, feeds in CONFIG["feeds"].items():
         for src, url in feeds.items():
             items = attempt(f"feed: {src}", mi.feed, url, default=[]) or []
+            if not items:
+                st = STATUS.get(f"feed: {src}")
+                if st is not None and not st.get("ok"):
+                    st["note"] = "kept earlier headlines"
             for it in items[:60]:
                 if it["link"] in seen:
                     continue
