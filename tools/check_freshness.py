@@ -10,7 +10,7 @@ companies that already reported still listed as upcoming, and the homepage laggi
     python3 tools/check_freshness.py --json     # machine-readable output
 
 Only reads; changes nothing. Exit code 1 when anything is STALE, 0 otherwise (WARN alone doesn't fail).
-Market times follow New York (NYSE) hours. Holidays are listed below for 2026-2027; extend the list each year.
+Market times follow New York (NYSE) hours. Holidays live in pipeline/nyse.py (2026-2027); extend the list each year.
 """
 import argparse
 import json
@@ -23,22 +23,18 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from pipeline.nyse import COVERED_THROUGH, EARLY_CLOSE, HOLIDAYS, stale_after  # noqa: E402  (one holiday list for site and bots)
+
 SITE = "https://nathanskown.dev"
 NY = ZoneInfo("America/New_York")
 OPEN, CLOSE = time(9, 30), time(16, 0)
-
-# NYSE full-day closures and 1 PM early closes (nyse.com/markets/hours-calendars). Add next year's each December.
-HOLIDAYS = {
-    "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03",
-    "2026-09-07", "2026-11-26", "2026-12-25",
-    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05",
-    "2027-09-06", "2027-11-25", "2027-12-24",
-}
-EARLY_CLOSE = {"2026-11-27", "2026-12-24", "2027-11-26"}
+STALE_TRADING_MIN = 120   # US index data older than 2 hours of open-market time is stale
 
 # Pre-market wording that is wrong once the session has started.
 PREMARKET = re.compile(r"futures point|before the open|ahead of the open|pre-?market|at the open today|"
                        r"set to open|expected to open", re.I)
+PRIOR_LABEL = re.compile(r"""(>|['"])\s*prior close\s*(<|['"])""", re.I)
 FILLER = re.compile(r"no headline in our feed yet", re.I)
 
 
@@ -168,6 +164,11 @@ def check_dashboard(clock, d, r):
     asof = parse_ts(d.get("asOf"))
     tiles = {t.get("id"): t for t in d.get("tiles") or []}
 
+    for label, ts in (("updated", upd), ("asOf", asof)):
+        a = age_min(clock, ts)
+        if a is not None and a < -5:
+            r.stale(page, f"dashboard.json {label} is {-a:.0f} min in the future ({fmt(ts)}); a clock or time-zone bug")
+
     if clock.state == "open" and clock.minutes_since_open() > 75:
         a = age_min(clock, upd)
         if a is None or a > 90:
@@ -189,6 +190,15 @@ def check_dashboard(clock, d, r):
             lag.append(f"{t.get('name', tid)} {t.get('pct', 0):+.2f}% (last trade {fmt(tt)})")
         if clock.state == "pre" and last_trade_day < clock.session:
             lag.append(f"{t.get('name', tid)} is from {last_trade_day} (prior session was {clock.session})")
+    us = [parse_ts(tiles[t].get("time")) for t in INDEX_TILES if tiles.get(t) and tiles[t].get("time")]
+    us = [t for t in us if t]
+    if us and clock.state == "open":
+        due = stale_after(max(us), STALE_TRADING_MIN)
+        if clock.utc >= due:
+            r.stale(page, f"US index data is from {fmt(max(us))}: more than 2 hours of open-market time old (stale since {fmt(due)})",
+                    "check that refresh-finance ran this hour (GitHub drops scheduled runs; the Cloudflare cron should start it)")
+        else:
+            r.ok(page, f"US index data from {fmt(max(us))} is fresh until {fmt(due)}")
     if lag:
         r.stale(page, "index tiles show an earlier session's move as today's: " + "; ".join(lag),
                 "show the prior session as 'prior close' until today's first trade arrives")
@@ -216,9 +226,11 @@ def check_quotes(clock, q, d, r):
         r.stale(page, f"nightly quotes file is from {fmt(upd)}, more than one session old",
                 "check the daily refresh-finance run")
     session_started = clock.state in ("open", "post")
-    def labeled(name):  # the page itself says these are prior-close numbers
+    def labeled(name):
+        """The page shows a visible 'prior close' label: element text (>PRIOR CLOSE<) or a quoted label string
+        (' prior close'), not just the words somewhere in a comment, tooltip or caption like 'dashed line = prior close'."""
         try:
-            return "prior close" in (ROOT / "src" / "finance" / name).read_text().lower()
+            return bool(PRIOR_LABEL.search((ROOT / "src" / "finance" / name).read_text()))
         except OSError:
             return False
     if session_started and upd and upd < clock.open_at and labeled("Main.dc.html"):
@@ -344,6 +356,9 @@ def check_cadence(clock, L, r):
         applies = when == "any" or (when == "open" and clock.state == "open" and clock.minutes_since_open() > 75) or \
                   (when == "sports" and (hr_ct >= 10 or hr_ct < 1))
         a = age_min(clock, upd)
+        if a < -5:
+            r.stale("Data files", f"{rel} is dated {fmt(upd)}, {-a:.0f} min in the future; a clock or time-zone bug")
+            continue
         if applies and a > limit:
             r.stale("Data files", f"{rel} last updated {fmt(upd)} ({a / 60:.1f} h ago); expected {sched}")
 
@@ -358,7 +373,7 @@ def run(clock, live):
     ed = L.json("data/finance/editorial.json")
     e = L.json("data/finance/earnings.json")
     src = L.text("src/finance/Digest.dc.html")
-    if clock.today.year > 2027:
+    if clock.today.year > COVERED_THROUGH:
         r.warn("Checker", "holiday list in tools/check_freshness.py doesn't cover this year; market-hours checks may be off")
     check_dashboard(clock, d, r)
     check_quotes(clock, q, d if "__error__" not in d else {}, r)
