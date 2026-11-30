@@ -139,7 +139,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <main class="dash-main" style="max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px">
 
 <section aria-label="Market summary" style="flex: 1 1 100%; order: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
-<div style="min-width: 0">
+<div style="min-width: 0; flex: 1 1 100%">
 <div class="f-kicker" aria-hidden="true">WEI · US markets · delayed quotes</div>
 <h1 class="big" style="margin: 0; font-size: 56px; line-height: .9; color: #ffd89d; text-shadow: 0 0 2px #ffb84d, 0 0 18px rgba(255,184,77,.4)">{{h1}}</h1>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 40px">{{summary}}</div>
@@ -202,7 +202,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="font-size:var(--fs); color: {{t.color}}">{{t.pctText}}</span>
 </span>
 <span class="big" style="display: block; font-size: 30px; line-height: 1.05; color: #ffd89d; margin-top: 2px">{{t.disp}}</span>
-<sc-if value="{{t.tag}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: var(--fs-xs); color: #c99442; letter-spacing: .04em">{{t.tag}}</span></sc-if>
+<span style="display: block; min-height: 16px; line-height: 16px; font-size: var(--fs-xs); color: #c99442; letter-spacing: .04em">{{t.tag}}</span>
 <svg viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true" style="display: block; width: 100%; height: 30px; margin-top: 4px"><path d="{{t.spark}}" fill="none" stroke="{{t.color}}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>
 </button>
 </sc-for>
