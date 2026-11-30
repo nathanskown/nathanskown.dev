@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/music/assets/music.css?v=f7459afc">
+<link rel="stylesheet" href="/music/assets/music.css?v=9a0d1c95">
 </head>
 <body>
 <div class="mx">
@@ -57,7 +57,7 @@
 </div>
 
 <script src="/music/assets/config.js?v=8fc0ad13"></script>
-<script src="/music/assets/common.js?v=c4cf1d07"></script>
+<script src="/music/assets/common.js?v=f945e40e"></script>
 <script src="/music/assets/credits.js?v=a81ba3e9"></script>
 <script>
 (function () {
@@ -76,7 +76,7 @@
     try {
       const j = await MX.lb.board(game, scope);
       if (mine !== seq) return;
-      $("lbMeta").textContent = scope === "today" ? "Daily challenge for " + j.date + " (US Central calendar day). Top " + j.entries.length + "." : "Best single-day scores ever posted.";
+      $("lbMeta").textContent = scope === "today" ? "Daily challenge for " + MX.lb.day(j.date) + " (US Central calendar day)." + ((j.entries || []).length ? " Top " + j.entries.length + "." : "") : "Best single-day scores ever posted.";
       $("lbBody").innerHTML = MX.lb.table(j.entries, scope === "alltime", MX.lb.savedName());
     } catch (e) {
       if (mine !== seq) return;

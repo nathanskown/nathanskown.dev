@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/music/assets/music.css?v=f7459afc">
+<link rel="stylesheet" href="/music/assets/music.css?v=9a0d1c95">
 </head>
 <body>
 <div class="mx">
@@ -133,7 +133,7 @@
 </div>
 
 <script src="/music/assets/config.js?v=8fc0ad13"></script>
-<script src="/music/assets/common.js?v=c4cf1d07"></script>
+<script src="/music/assets/common.js?v=f945e40e"></script>
 <script src="/music/assets/variety.js?v=10a04f25"></script>
 <script src="/music/assets/credits.js?v=a81ba3e9"></script>
 <script src="/music/data/artists.js"></script>
@@ -192,15 +192,23 @@
     MX.renderFooter("foot");
     $("startBtn").textContent = "START · " + ROUND + " ARTISTS";
 
-    const tierN = {}, famN = {}, decN = {}, regN = {};
-    const bump = (o, k) => { if (k) o[k] = (o[k] || 0) + 1; };
-    ARTISTS.forEach(a => { bump(tierN, a.tier); bump(famN, famOf(a)); bump(decN, a.debutDecade && String(a.debutDecade)); bump(regN, regionOf(a)); });
-    const keep = (o, order) => (order || Object.keys(o).sort()).filter(k => o[k] >= ROUND);
+    /* Every artist lands in exactly one chip per group (missing or rare values go to an "Other"/"Unknown" chip),
+       so each group's chip counts add up to the whole pool. */
+    const keyOf = { t: a => a.tier || null, f: famOf, d: a => a.debutDecade ? String(a.debutDecade) : null, r: regionOf };
+    const N = { t: {}, f: {}, d: {}, r: {} };
+    ARTISTS.forEach(a => Object.keys(keyOf).forEach(g => { const k = String(keyOf[g](a)); N[g][k] = (N[g][k] || 0) + 1; }));
+    const group = (g, order, label, rest) => {
+      const o = N[g], opts = (order || Object.keys(o).filter(k => k !== "null").sort()).filter(k => k !== "null" && o[k] >= ROUND).map(k => ({ v: k, label: label ? label(k) : k, n: o[k] }));
+      const left = ARTISTS.length - opts.reduce((s, x) => s + x.n, 0);
+      if (left > 0) opts.push({ v: "__other", label: rest, n: left });
+      FILTER_SHOWN[g] = new Set(opts.map(x => x.v));
+      return opts;
+    };
     FILTER = MX.chipFilter("filter", "artist", [
-      { key: "t", label: "LEVEL", opts: keep(tierN, ["easy", "medium", "hard"]).map(t => ({ v: t, label: t, n: tierN[t] })) },
-      { key: "f", label: "GENRE", opts: keep(famN, MXV.FAMILIES.filter(f => f !== "Other")).map(f => ({ v: f, label: f, n: famN[f] })) },
-      { key: "d", label: "STARTED", opts: keep(decN).map(d => ({ v: d, label: d + "s", n: decN[d] })) },
-      { key: "r", label: "FROM", opts: keep(regN, REGIONS.map(r => r[0])).map(r => ({ v: r, label: r, n: regN[r] })) }
+      { key: "t", label: "LEVEL", opts: group("t", ["easy", "medium", "hard"], null, "Unrated") },
+      { key: "f", label: "GENRE", opts: group("f", MXV.FAMILIES.filter(f => f !== "Other"), null, "Other") },
+      { key: "d", label: "STARTED", opts: group("d", null, d => d + "s", "Unknown") },
+      { key: "r", label: "FROM", opts: group("r", REGIONS.map(r => r[0]), null, "Other / unknown") }
     ], () => poolNote());
     poolNote();
     $("dailyBtn").disabled = ARTISTS.length < 1;
@@ -216,7 +224,7 @@
     ["Africa & Middle East", ["Senegal", "Nigeria", "South Africa", "Ghana", "Israel", "Egypt", "Morocco", "Lebanon", "Turkey"]]
   ];
   const regionOf = a => { const r = a.country && REGIONS.find(r => r[1].includes(a.country)); return r ? r[0] : null; };
-  let FILTER = null;
+  let FILTER = null, FILTER_SHOWN = {};
   function poolNote() {
     if (!FILTER) return;
     const n = filtered().length;
@@ -226,8 +234,11 @@
 
   function filtered() {
     if (!FILTER) return ARTISTS;
-    return FILTER.apply(ARTISTS, (a, g, v) =>
-      g === "t" ? a.tier === v : g === "f" ? famOf(a) === v : g === "d" ? String(a.debutDecade) === v : regionOf(a) === v);
+    const keyOf = { t: a => a.tier || null, f: famOf, d: a => a.debutDecade ? String(a.debutDecade) : null, r: regionOf };
+    return FILTER.apply(ARTISTS, (a, g, v) => {
+      const k = String(keyOf[g](a));
+      return v === "__other" ? !FILTER_SHOWN[g].has(k) : k === v;
+    });
   }
   const SEEN = MX.seen("artist", 300);
   const spreadArtists = (list, rnd, n) => MXV.spread(list, rnd, { fam: famOf, artist: a => a.name, decade: a => a.debutDecade || null, limit: n });
