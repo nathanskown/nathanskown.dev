@@ -656,12 +656,17 @@ class Component extends DCLogic {
         var rk = function (f) { var o2 = {}; ids2.filter(function (id) { return f(m.teams[id]) !== undefined; }).sort(function (x, y) { return f(m.teams[y]) - f(m.teams[x]); }).forEach(function (id, i) { o2[id] = i + 1; }); return o2; };
         var rP = rk(function (t) { return t.sos; }), rR = rk(function (t) { return t.sosRem; });
         ids2.sort(function (x, y) { var a2 = m.teams[x], b2 = m.teams[y]; return so.hasRem ? ((b2.sosRem === undefined ? -99 : b2.sosRem) - (a2.sosRem === undefined ? -99 : a2.sosRem)) : b2.sos - a2.sos; });
-        var col = function (v) { return v >= 1 ? 'color: var(--dn)' : v <= -1 ? 'color: var(--up)' : ''; };   // red = harder, green = easier
+        // red = harder, green = easier: beyond one standard deviation of this league's schedule strengths, so the colors mean the same in every sport
+        var sv = ids2.map(function (id) { return m.teams[id].sos; }), mu = sv.reduce(function (a, b) { return a + b; }, 0) / (sv.length || 1);
+        var thr = Math.sqrt(sv.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / (sv.length || 1)) || 1;
+        var col = function (v) { return v >= thr ? 'color: var(--dn)' : v <= -thr ? 'color: var(--up)' : ''; };
+        // the words carry the meaning for anyone who can't tell the colors apart; one decimal for points, two for goals and runs, like the ratings
+        var cue = function (v) { return v >= thr ? ' harder' : v <= -thr ? ' easier' : ''; }, dp = /goal|run/.test(m.unit) ? 2 : 1;
         so.rows = ids2.slice(0, 140).map(function (id) { var t = m.teams[id], info = idx[id] || {};
-          return { name: info.name || id, logo: info.logo || '', href: SD.teamHref(lg, id), rating: sgn(t.rating, 1), ratingSt: '', sos: sgn(t.sos, 2), sosSt: col(t.sos), sosRank: rP[id] ? ord(rP[id]) : '—',
-            rem: t.sosRem === undefined ? '—' : sgn(t.sosRem, 2), remSt: col(t.sosRem || 0), remRank: rR[id] ? ord(rR[id]) : '—', left: t.left === undefined ? '—' : t.left + ' (' + (t.homeLeft || 0) + ')' }; });
+          return { name: info.name || id, logo: info.logo || '', href: SD.teamHref(lg, id), rating: sgn(t.rating, dp), ratingSt: '', sos: sgn(t.sos, dp) + cue(t.sos), sosSt: col(t.sos), sosRank: rP[id] ? ord(rP[id]) : '—',
+            rem: t.sosRem === undefined ? '—' : sgn(t.sosRem, dp) + cue(t.sosRem), remSt: col(t.sosRem || 0), remRank: rR[id] ? ord(rR[id]) : '—', left: t.left === undefined ? '—' : t.left + ' (' + (t.homeLeft || 0) + ')' }; });
         so.none = !so.rows.length; so.noneText = 'No games played yet this season.';
-        so.note = 'Average house rating of the opponents, in ' + m.unit + ' better (+) or worse (−) than an average team; 1st is the hardest. Red is a tougher schedule, green an easier one. ' + (so.hasRem ? 'Remaining games come from the published schedule and are rated with today\'s ratings, so they shift as the season goes on.' : 'Remaining strength of schedule is shown for the NFL and college football, where the whole regular season is published up front.');
+        so.note = 'Average house rating of the opponents, in ' + m.unit + ' better (+) or worse (−) than an average team; 1st is the hardest. Red, with the word harder, marks the toughest schedules in this league (more than ' + thr.toFixed(dp) + ' ' + m.unit + ' above average, one typical spread); green, with easier, the softest. ' + (so.hasRem ? 'Remaining games come from the published schedule and are rated with today\'s ratings, so they shift as the season goes on.' : 'Remaining strength of schedule is shown for the NFL and college football, where the whole regular season is published up front.');
       }
       out.sos = so;
     }
