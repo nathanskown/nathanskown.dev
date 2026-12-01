@@ -64,7 +64,7 @@
 <sc-for list="{{filters}}" as="f" hint-placeholder-count="6"><button type="button" class="{{f.cls}}" aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
 </div>
 
-<section class="t-panel" aria-label="Upcoming events">
+<section class="t-panel" aria-label="Upcoming events" style="min-height: 420px">
 <div class="t-ph"><h2>Upcoming, next 12 months</h2><span class="dim">{{count}}</span></div>
 <div class="t-pb">
 <sc-for list="{{months}}" as="mo" hint-placeholder-count="3">

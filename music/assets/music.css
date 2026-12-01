@@ -361,6 +361,8 @@ body.has-tape{padding-bottom:34px}
 
 /* Setup screens: Daily Challenge card above the Custom Quiz card */
 .daily-card,.custom-card{border:1px solid var(--line);background:var(--panel);margin-bottom:14px;padding:16px 18px 18px;position:relative}
+#dayBoard{min-height:132px}
+#setup{min-height:680px}
 .daily-card{border-color:var(--g);background:linear-gradient(180deg,color-mix(in srgb,var(--g) 13%,#000),var(--panel) 70%);box-shadow:0 0 0 1px color-mix(in srgb,var(--g) 30%,transparent),0 0 34px color-mix(in srgb,var(--g) 16%,transparent),inset 0 0 40px color-mix(in srgb,var(--g) 8%,transparent)}
 .dc-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:var(--fs);letter-spacing:.06em}
 .dc-tag{background:var(--g);color:#000;padding:1px 9px;font-weight:600;letter-spacing:calc(.16em*var(--ls,1));text-shadow:none}

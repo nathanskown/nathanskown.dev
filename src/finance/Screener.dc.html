@@ -139,10 +139,10 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <main id="main" style="max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px; display: flex; flex-direction: column; gap: 18px">
 
-<section aria-label="Screener title">
+<section aria-label="Screener title" style="min-height: 148px">
 <div class="f-kicker" aria-hidden="true">EQS · filter the US stock market down to the names that fit</div>
 <h1 class="big" style="margin: 0">Stock Screener</h1>
-<div style="color: #c99442; font-size: var(--fs); margin-top: 6px">{{subtitle}}</div>
+<div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 48px">{{subtitle}}</div>
 </section>
 
 <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}">
@@ -199,7 +199,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 </section>
 
-<section class="t-panel" aria-label="Results">
+<section class="t-panel" aria-label="Results" style="min-height: 560px">
 <div class="t-ph"><h2>Matches</h2>
 <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <label class="dim" style="display: flex; align-items: center; gap: 6px">Sort <select class="sel" style="min-height: 32px" onChange="{{onSort}}" aria-label="Sort by"><sc-for list="{{sortOpts}}" as="o" hint-placeholder-count="8"><option value="{{o.v}}" selected="{{o.sel}}">{{o.t}}</option></sc-for></select></label>
