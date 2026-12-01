@@ -67,7 +67,7 @@
 <div><span class="k">ON THE SLATE</span><span class="v">{{strip.total}}</span></div>
 <div><span class="k">{{strip.nextK}}</span><span class="s">{{strip.next}}</span><span class="s dim">{{strip.nextWhen}}</span></div>
 </div>
-<div class="s-tabs" role="group" aria-label="Day">
+<div class="s-tabs" role="group" aria-label="Day" style="flex: 1 1 100%">
 <sc-for list="{{days}}" as="d" hint-placeholder-count="3"><button type="button" class="{{d.cls}}" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.label}}</button></sc-for>
 </div>
 </section>
