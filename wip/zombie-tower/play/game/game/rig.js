@@ -2,7 +2,9 @@
 // game object (player, zombie, boss). The game object keeps its old size, physics body and gameplay; it
 // is just hidden, and the rig copies its position, depth, alpha, tint, scale and angle every frame.
 
-import { CHARS, RES } from '../art/chars.js';
+import { CHARS } from '../art/chars.js';
+import { RES } from '../art/res.js';
+import { assetUrl, sheetFile } from '../art/assets.js';
 
 const DIR_BY_OCTANT = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']; // octant 0 = east, clockwise (y points down)
 const LINEAR = 0; // Phaser.Textures.FilterMode.LINEAR
@@ -13,17 +15,46 @@ const animKey = (key, anim, dir) => `${key}__${anim}_${dir}`;
 export const BOSS_CHARS = Object.keys(CHARS).filter((k) => CHARS[k].boss);
 export const REGULAR_CHARS = Object.keys(CHARS).filter((k) => !CHARS[k].boss);
 
+// Ready = every animation of the character is loaded (a zombie never walks around frozen on its idle pose).
 export function charReady(scene, key) {
-  return !!CHARS[key] && scene.anims.exists(animKey(key, 'idle', 'S'));
+  const c = CHARS[key];
+  return !!c && Object.keys(c.anims).every((name) => scene.anims.exists(animKey(key, name, c.dirs[0])));
 }
 
-// Queue a character's sheets on a scene's loader (call from preload).
+// Queue a character's sheets on a scene's loader (Boot's preload only: the title screen needs them right away).
 export function loadChar(scene, key) {
   const c = CHARS[key];
   if (!c) return;
   for (const [name, a] of Object.entries(c.anims)) {
-    if (!scene.textures.exists(tex(key, name))) scene.load.spritesheet(tex(key, name), a.file, { frameWidth: a.cell, frameHeight: a.cell });
+    if (!scene.textures.exists(tex(key, name))) {
+      scene.load.spritesheet(tex(key, name), sheetFile(a.file), { frameWidth: a.cell, frameHeight: a.cell });
+    }
   }
+}
+
+// Everything else loads in the background, outside any scene (scenes restart between floors and would cancel
+// their own loader). ensureChars() starts what's missing and resolves once all of it is ready to use.
+const loading = new Map(); // character key -> Promise
+
+export function ensureChars(game, keys) {
+  return Promise.all(keys.filter((k) => CHARS[k]).map((key) => {
+    if (loading.has(key)) return loading.get(key);
+    const scene = game.scene.getScenes(false)[0];
+    if (charReady(scene, key)) return Promise.resolve();
+    const c = CHARS[key];
+    const p = Promise.all(Object.entries(c.anims).map(([name, a]) => new Promise((done) => {
+      if (game.textures.exists(tex(key, name))) { done(); return; }
+      const img = new Image();
+      img.onload = () => {
+        if (!game.textures.exists(tex(key, name))) game.textures.addSpriteSheet(tex(key, name), img, { frameWidth: a.cell, frameHeight: a.cell });
+        done();
+      };
+      img.onerror = () => { console.warn('[Zombie Tower] could not load', a.file); done(); };
+      img.src = assetUrl(sheetFile(a.file));
+    }))).then(() => { defineChar(scene, key); loading.delete(key); });
+    loading.set(key, p);
+    return p;
+  }));
 }
 
 // After loading: smooth filtering (these are painted 3D renders, not pixel art) and one animation per direction.
@@ -50,7 +81,7 @@ export function defineChar(scene, key) {
 // Free a character's memory (bosses, once their floor is over).
 export function unloadChar(scene, key) {
   const c = CHARS[key];
-  if (!c) return;
+  if (!c || loading.has(key)) return;
   for (const name of Object.keys(c.anims)) {
     c.dirs.forEach((dir) => scene.anims.remove(animKey(key, name, dir)));
     if (scene.textures.exists(tex(key, name))) scene.textures.remove(tex(key, name));
@@ -95,6 +126,11 @@ export class Rig {
     this.sheetScale = 1 / RES;
     this.dead = false;
     this.shadow = scene.textures.exists('fx_shadow') ? scene.add.image(host.x, host.y, 'fx_shadow') : null;
+    // readability ring at the feet, above the room's darkness: teal for Rook (also above blackout), faint for zombies
+    const hero = key === 'rook';
+    this.ring = scene.textures.exists('fx_ring') ? scene.add.image(host.x, host.y, 'fx_ring').setBlendMode('ADD')
+      .setTint(hero ? 0x3dffc5 : 0xe8e2d4).setDepth(hero ? 949 : 942) : null;
+    this.ringAlpha = hero ? 0.5 : 0.22;
     this.spr = scene.add.sprite(host.x, host.y, tex(key, 'idle'));
     this.setKey(key);
     host.setVisible(false); // the old sprite still exists for physics; the rig is what you see
@@ -217,6 +253,11 @@ export class Rig {
       sh.setPosition(fx, fy - 1).setScale(k * 1.15, k * 0.9).setDepth(h.depth - 0.5);
       sh.setAlpha(h.alpha * (this.dead ? 0.35 : 0.55)).setVisible(h.rigHidden !== true);
     }
+    if (this.ring) {
+      const k = (this.figure / 64) * Math.abs(h.scaleX);
+      this.ring.setPosition(fx, fy - 1).setScale(k * 1.05, k * 0.8)
+        .setAlpha(this.dead ? 0 : h.alpha * this.ringAlpha).setVisible(h.rigHidden !== true && !this.dead);
+    }
     if (h.isTinted) {
       s.tintFill = h.tintFill;
       s.setTint(h.tintTopLeft);
@@ -229,6 +270,7 @@ export class Rig {
     // mid-loop would skip entries and crash
     if (this.scene.sys.settings.status >= Phaser.Scenes.SHUTDOWN) return;
     this.shadow?.destroy();
+    this.ring?.destroy();
     this.spr.destroy();
   }
 }

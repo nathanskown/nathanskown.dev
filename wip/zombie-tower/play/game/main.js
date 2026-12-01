@@ -1,7 +1,8 @@
 // Zombie Tower entry point.
 
 import { W, H } from './config.js';
-import { RES } from './art/chars.js';
+import { RES } from './art/res.js';
+import { assetUrl, detectAvif } from './art/assets.js';
 import { BootScene } from './scenes/Boot.js';
 import { MenuScene } from './scenes/Menu.js';
 import { GameScene } from './scenes/Game.js';
@@ -19,6 +20,14 @@ async function start() {
       new Promise((r) => setTimeout(r, 2500)),
     ]);
   } catch { /* fallback font is fine */ }
+  await detectAvif(); // smaller character sheets where the browser supports them
+
+  // every file Phaser loads from art/ carries the game's version (see art/assets.js)
+  const addFile = Phaser.Loader.LoaderPlugin.prototype.addFile;
+  Phaser.Loader.LoaderPlugin.prototype.addFile = function (file) {
+    for (const f of Array.isArray(file) ? file : [file]) if (typeof f.url === 'string') f.url = assetUrl(f.url);
+    return addFile.call(this, file);
+  };
 
   // eslint-disable-next-line no-new
   window.game = new Phaser.Game({

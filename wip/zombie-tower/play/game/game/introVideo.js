@@ -1,5 +1,10 @@
 // The intro cinematic (builder package v2, 04_cutscenes/intro_animated/intro_share.mp4, re-encoded to
-// art/video/intro.mp4 by tools/encode_video.swift). Played in a plain <video> over the game, skippable.
+// art/video/intro.mp4 at 854x480 by tools/encode_video.swift). Played in a plain <video> over the game, skippable.
+// Its sound is effects only (rain, thunder, heartbeat), so there are no captions to show.
+
+import { assetUrl } from '../art/assets.js';
+
+export const INTRO_MB = 3.9; // shown on the WATCH INTRO link
 // The last shot leaves an empty "logo-safe" area of sky; the title is laid over it from 44.2 s.
 
 const SEEN = 'zombieTower.introSeen';
@@ -20,7 +25,7 @@ export function playIntro(done) {
   const box = document.createElement('div');
   Object.assign(box.style, { position: 'relative', width: 'min(100vw, calc(100vh * 16 / 9))', aspectRatio: '16 / 9' });
   const v = document.createElement('video');
-  v.src = 'art/video/intro.mp4';
+  v.src = assetUrl('art/video/intro.mp4');
   v.playsInline = true;
   v.setAttribute('playsinline', '');
   v.preload = 'auto';
@@ -40,8 +45,9 @@ export function playIntro(done) {
   const skip = document.createElement('button');
   skip.textContent = 'SKIP ›';
   Object.assign(skip.style, {
-    position: 'fixed', right: '18px', bottom: '16px', zIndex: '51', padding: '10px 16px', cursor: 'pointer',
-    font: '12px "Press Start 2P", monospace', color: '#e8e2d4', background: 'rgba(13,11,18,0.7)',
+    position: 'fixed', right: 'max(18px, env(safe-area-inset-right))', bottom: 'max(16px, env(safe-area-inset-bottom))',
+    zIndex: '51', minHeight: '48px', padding: '0 18px', cursor: 'pointer',
+    font: '14px "Press Start 2P", monospace', color: '#e8e2d4', background: 'rgba(13,11,18,0.8)',
     border: '2px solid #3dffc5', borderRadius: '4px',
   });
 
