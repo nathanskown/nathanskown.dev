@@ -35,7 +35,7 @@ export class EndScene extends Phaser.Scene {
     const elev = this.run.mode === 'elevator';
     const b1 = TOUCH ? 290 : 262, b2 = TOUCH ? 358 : 316; // two buttons, further apart on phones
     const wrap = W - 40;
-    const keys = (...b) => menuKeys(this, b);
+    const keys = (...b) => menuKeys(this, b, 0, { space: false, holdMs: 700 }); // Space is the shove key: no accidental retry
     if (this.mode === 'dead' && elev) {
       txt(this, W / 2, 110, 'RUN OVER', 32, '#ff5f56', { ox: 0.5, stroke: '#000', strokeThickness: 6 });
       txt(this, W / 2, 170, `STOP ${this.run.step + 1} OF ${this.run.route.length}  ·  ${this.run.kills} KILLS`, 10, '#e8e2d4', { ox: 0.5 });

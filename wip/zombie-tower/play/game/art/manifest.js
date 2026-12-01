@@ -12,7 +12,7 @@
 // Loaded as icon_<key>; items without one keep their code-drawn icon.
 export const GUN_IDS = ['pistol', 'nailgun', 'shotgun', 'smg', 'revolver', 'rifle', 'carbine', 'stapler', 'torch',
   'plasma', 'breacher', 'launcher', 'minigun', 'railgun'];
-export const ICONS = [...GUN_IDS.map((g) => `gun_${g}`), 'arm_riot', 'arm_vest', 'arm_kevlar', 'arm_hazsuit', 'arm_exoframe'];
+export const ICONS = [...GUN_IDS.map((g) => `gun_${g}`), 'arm_riot', 'arm_vest', 'arm_kevlar', 'arm_hazsuit', 'arm_exoframe', 'arm_gasmask'];
 
 // Seamless painted floors (art/floors/<theme>.jpg), made from the package's tileset sheets by tools/make_floor.swift.
 // The lobby's marble checkerboard is drawn in code (art/fx.js) because the painted one is at an angle.

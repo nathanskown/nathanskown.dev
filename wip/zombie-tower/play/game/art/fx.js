@@ -24,6 +24,13 @@ export function makeFxTextures(scene) {
     ctx.fillStyle = radial(ctx, w / 2, w / 2, w / 2, [[0, 'rgba(0,0,0,0.85)'], [0.55, 'rgba(0,0,0,0.5)'], [1, 'rgba(0,0,0,0)']]);
     ctx.fillRect(0, 0, w, w); ctx.restore();
   });
+  // soft light ring at a character's feet (tinted; drawn above the room's darkness so everyone stays easy to spot)
+  canvasTex(scene, 'fx_ring', 64, 32, (ctx, w, h) => {
+    ctx.save(); ctx.scale(1, h / w);
+    ctx.fillStyle = radial(ctx, w / 2, w / 2, w / 2, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.05)'],
+      [0.74, 'rgba(255,255,255,0.75)'], [0.84, 'rgba(255,255,255,0.55)'], [1, 'rgba(255,255,255,0)']]);
+    ctx.fillRect(0, 0, w, w); ctx.restore();
+  });
   // white glow (tinted for muzzle flashes, impacts, lights); additive blend
   canvasTex(scene, 'fx_glow', 64, 64, (ctx, w) => {
     ctx.fillStyle = radial(ctx, w / 2, w / 2, w / 2, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.55)'], [0.6, 'rgba(255,255,255,0.15)'], [1, 'rgba(255,255,255,0)']]);

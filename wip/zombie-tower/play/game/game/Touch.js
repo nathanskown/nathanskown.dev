@@ -10,7 +10,7 @@
 
 import { W, H, TOUCH, txt } from '../config.js';
 import { PAUSE_HIT } from './Hud.js';
-import { RES } from '../art/chars.js';
+import { RES } from '../art/res.js';
 
 // The canvas is RES x the 800x480 world; touch maths works in world units.
 const toWorld = (p) => ({ id: p.id, x: p.x / RES, y: p.y / RES });
