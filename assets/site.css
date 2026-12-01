@@ -263,6 +263,7 @@ body.nk-crt-on::before{display:none;animation:none}
 .nk-now a:hover span:last-child{color:#000}
 .nk-now .nk-live{color:var(--hi);font-weight:600}
 .nk-now-note{grid-column:1/-1;color:var(--dim);font-size:var(--fs);padding-top:4px}
+.nk-now-at{font-size:var(--fs-sm);letter-spacing:0;white-space:nowrap}
 @media (max-width:760px){.nk-rail .nk-rp-now{order:-1}}
 .nk-side-stats{margin-top:12px;border-top:1px solid var(--line)}
 .nk-side-stats .nk-sh{display:flex;justify-content:space-between}

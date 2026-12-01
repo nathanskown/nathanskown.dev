@@ -157,6 +157,13 @@
     var s = d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' }) + ' close';
     return lower ? s : s.toUpperCase();
   };
+  /* true when a price was set outside the 9:30 AM-5:30 PM New York day (VIX trades overnight): it is not a close */
+  F.offHours = function (ts) { if (!ts) return false; var m = F.nyParts(new Date(ts * 1000)).mins; return m < 570 || m > 1050; };
+  /* 'AS OF TUE 7:04 AM' in the visitor's zone, always (F.ageTag drops it while the trade is recent) */
+  F.atTag = function (ts) {
+    if (!ts) return '';
+    return 'AS OF ' + new Date(ts * 1000).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short' }).toUpperCase() + ' ' + F.time(ts);
+  };
   /* round-the-clock prices (futures, crypto, FX): '' when the trade is recent, else 'AS OF FRI 4:59 PM' */
   F.ageTag = function (ts) {
     if (!ts) return '';
