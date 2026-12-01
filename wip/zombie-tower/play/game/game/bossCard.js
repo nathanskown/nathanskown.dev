@@ -3,6 +3,7 @@
 // The fight is frozen while the card is up; any key or tap skips it.
 
 import { W, H, txt } from '../config.js';
+import { loadImages } from '../art/assets.js';
 
 export const BOSS_ART = {
   doorman: 'cs02_boss_doorman',
@@ -17,6 +18,13 @@ const texKey = (key) => `scene_${BOSS_ART[key]}`;
 
 export function loadBossArt(scene, key) {
   if (BOSS_ART[key] && !scene.textures.exists(texKey(key))) scene.load.image(texKey(key), `art/scenes/${BOSS_ART[key]}.jpg`);
+}
+
+// Load a boss's painting outside the scene loader, so arriving on that floor does not wait on it.
+export function ensureBossArt(game, keys) {
+  const list = (keys || []).filter((k) => BOSS_ART[k]).map((k) => [texKey(k), `art/scenes/${BOSS_ART[k]}.jpg`]);
+  if (!list.length || !game) return Promise.resolve();
+  return loadImages(game, list, (key) => { if (game.textures.exists(key)) game.textures.get(key).setFilter(0); });
 }
 
 export function unloadBossArt(scene, keep = []) {
