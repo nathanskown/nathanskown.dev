@@ -3,7 +3,8 @@
 import { bossCard, loadBossArt, unloadBossArt } from '../game/bossCard.js';
 import { THEMES } from '../art/themes.js';
 import { liftId, liftReady, queueLift } from './Lift.js';
-import { FLOOR_TINT } from '../art/manifest.js';
+import { FLOOR_TINT, PAINTED_FLOORS } from '../art/manifest.js';
+import { extrasReady } from './Boot.js';
 import { TILE, COLS, ROWS, W, H, TEAL, TEAL_HEX, TOUCH, REDUCED, txt } from '../config.js';
 import { FLOORS, floorPlan, zoneOf, TOP_FLOOR, twistFor, TWISTS } from '../data/floors.js';
 import { ENEMIES, ZONE_NEW, ZONE_MINIONS, pickEnemy, zombiesForFloor } from '../data/enemies.js';
@@ -103,10 +104,11 @@ export class GameScene extends Phaser.Scene {
   create() {
     this.ready = false;
     const missing = this.charsFor(this.floorN).filter((k) => !charReady(this, k));
-    if (!missing.length) { this.build(); return; }
+    const floorArt = this.textures.exists(`pfloor_${this.def?.theme}`) || !PAINTED_FLOORS.includes(this.def?.theme);
+    if (!missing.length && floorArt) { this.build(); return; }
     const t = txt(this, W / 2, H / 2, 'LOADING', 12, '#e8e2d4', { ox: 0.5, oy: 0.5 });
     const run = this.run;
-    ensureChars(this.game, missing).then(() => {
+    Promise.all([ensureChars(this.game, missing), floorArt ? null : extrasReady]).then(() => {
       if (this.run !== run || this.sys.settings.status >= Phaser.Scenes.SHUTDOWN) return; // left meanwhile
       t.destroy();
       this.build();
