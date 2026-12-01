@@ -41,9 +41,16 @@ export class GameScene extends Phaser.Scene {
       this.plan = floorPlan(ELEVATOR_EFFECTIVE[this.run.step]);
       this.plan.pick = () => pickEnemy(this.floorN);
       this.plan.minions = ZONE_MINIONS[zoneOf(this.floorN).id];
-      // stop 3 is the first one in zone 2 (new zombie types): 10% less health, like floors 11-12 of a climb.
-      // (Stop 5 plays as floor 11, which floorPlan already softens.)
-      if (this.run.step === 2) this.plan.hpScale *= 0.9;
+      // Stop 3 (step 2) is the first zone-2 stop: crawlers and spitters, on a floor-6 plan.
+      // It was killing test runs, so this stop only is a step easier than the 10% health cut it had:
+      // health is 25% under the floor-6 plan (1.60 -> 1.20, was 1.44), the wave is 8 zombies shorter
+      // (34 -> 26, and the elite twist still trims that to 20), and 3 fewer are on screen (17 -> 14).
+      // Stop 5 still plays as floor 11, which floorPlan already softens. No other stop changes.
+      if (this.run.step === 2) {
+        this.plan.hpScale *= 0.75;
+        this.plan.total = Math.max(12, this.plan.total - 8);
+        this.plan.maxAlive = Math.max(8, this.plan.maxAlive - 3);
+      }
     } else this.plan = floorPlan(this.floorN);
     if (this.run.nightShift) { // after beating the tower: tougher everything, no retry bonus
       this.plan.hpScale *= 1.45;
