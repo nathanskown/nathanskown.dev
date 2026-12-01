@@ -393,3 +393,6 @@ table.lb th.n{text-align:right}
 
 /* small text gets a light glow (sharper); headlines keep the full one */
 :where(h1,.mx-h1){text-shadow:0 0 6px var(--glow)}
+/* keep the title bar and keys space while common.js draws them, so the page does not jump down */
+#chrome:empty{min-height:61.5px}
+@media(max-width:700px){#chrome:empty{min-height:132px}}
