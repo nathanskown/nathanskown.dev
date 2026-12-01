@@ -53,6 +53,8 @@ position:relative;min-height:100vh;background:#020607;color:var(--a);font-family
 
 /* converted panels: first row becomes a numbered header band */
 .t main{counter-reset:pn 9}
+/* the footer starts below the fold, so it never jumps down as panels fill in */
+@media screen{.t main{min-height:100vh}}
 .t-panel,.t-card{counter-increment:pn}
 .t .t-card{padding:14px !important}
 .t .t-card > :first-child{margin:-14px -14px 12px !important;padding:5px 14px !important;min-height:30px;background:var(--band) !important;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}

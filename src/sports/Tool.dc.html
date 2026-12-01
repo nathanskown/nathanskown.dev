@@ -161,6 +161,7 @@
 </sc-if>
 
 <sc-if value="{{isTrack}}" hint-placeholder-val="{{false}}">
+<div style="{{trkBody}}">
 <section class="t-panel" aria-label="Live record">
 <div class="t-ph"><h2>{{trk.title}}</h2><span class="dim">{{trk.sub}}</span></div>
 <div class="t-pb">
@@ -382,6 +383,7 @@
 <p class="s-note" style="margin: 10px 0 0">Brier score: average squared error of the win probability, lower is better. A coin flip scores .250; always guessing the season’s home-win rate is the fairer bar. Avg. miss and bias are in the league’s scoring unit (bias above zero means home teams beat the projection on average). MLB is not logged or backtested: its ratings come from season totals, so there is no game history to replay.</p>
 </div>
 </section>
+</div>
 </sc-if>
 
 <sc-if value="{{isMeth}}" hint-placeholder-val="{{false}}">
@@ -560,7 +562,7 @@ class Component extends DCLogic {
     var lgTabs = tabsFor.map(function (k) { return { label: k === 'all' ? 'All' : SD.LEAGUES[k].short, on: k === lg ? 'true' : 'false', cls: 's-tab' + (k === lg ? ' is-on' : ''),
       pick: function () { history.replaceState(null, '', '?lg=' + k); self.setState({ lg: k, simA: null, simH: null }); self.loadLeague(k); } }; });
     var out = { code: TOOLS[key][0], title: TOOLS[key][1], blurb: TOOLS[key][2], fk: fk, tag: 'DATA',
-      showLg: !!live[key] && key !== 'Methodology', lgTabs: lgTabs, isSim: key === 'Simulator', isOdds: key === 'Odds', isInj: key === 'Injuries', isMeth: key === 'Methodology', isTrack: key === 'TrackRecord', isLuck: key === 'LuckWatch', isSos: key === 'Schedule' };
+      showLg: !!live[key] && key !== 'Methodology', lgTabs: lgTabs, isSim: key === 'Simulator', isOdds: key === 'Odds', isInj: key === 'Injuries', isMeth: key === 'Methodology', isTrack: key === 'TrackRecord', trkBody: 'display: flex; flex-direction: column; gap: 18px' + (key === 'TrackRecord' && !(S.track) ? '; visibility: hidden; min-height: 100vh' : ''), isLuck: key === 'LuckWatch', isSos: key === 'Schedule' };
     var m = S.models[lg];
     // odds cells: the number plus a cyan heat shade that deepens with the probability; near-locks turn gold
     var heat = function (p) {
