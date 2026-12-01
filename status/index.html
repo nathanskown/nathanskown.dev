@@ -104,6 +104,9 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
   var LIVE = [
     ['Market tiles', '/api/live?part=tiles', function (j) { return j && j.tiles ? j.tiles.length + ' tiles' : ''; }],
     ['Quote API (AAPL)', '/api/quote?part=lite&sym=AAPL', function (j) { return j && j.quote ? '$' + j.quote.price : ''; }],
+    ['Quote chart (AAPL)', '/api/quote?part=price&sym=AAPL', function (j) { return j && j.quote ? '$' + j.quote.price : ''; }],
+    ['Monthly data note', '/data/finance/notes/latest.json', function (j) { return j && j.label ? j.label : ''; }],
+    ['Music daily challenge', '/api/music/daily', function (j) { return j && j.ready ? 'schedule loaded' : ''; }],
     ['ESPN scoreboard (NFL)', '/api/espn/site/v2/sports/football/nfl/scoreboard', function (j) { return j && j.events ? j.events.length + ' games' : ''; }],
     ['Music leaderboard', '/api/music/board?game=track&scope=today', function (j) { return j && j.entries ? j.entries.length + ' scores today' : ''; }],
     ['Deezer preview lookup', 'https://music-api.nskown.workers.dev/health', function (j) { return j && j.ok ? 'ok' : ''; }]
@@ -239,15 +242,20 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
     if (!V) { $('gate').innerHTML = row(['Heartbeat', pill('warn', 'NOT YET'), 'Written after the next data refresh.']); done('gate', ['warn']); return; }
     var old = !V.at || Date.now() - new Date(V.at).getTime() > HB, k0 = old ? 'warn' : 'ok'; kinds.push(k0);
     var rows = [row(['Heartbeat (last run)', pill(k0, old ? 'LATE' : 'RAN'), esc(ago(V.at) + ' · ' + V.checks + ' checks on ' + V.checked + ' files' + (old ? ' · expected at least once a day' : ''))])];
-    var recent = (V.recent || []).filter(function (x) { return Date.now() - new Date(x.at).getTime() < 7 * 86400000; });
-    if (!recent.length) { rows.push(row(['Files held back, last 7 days', pill('ok', 'NONE'), 'Every file written passed.'])); kinds.push('ok'); }
-    recent.slice(0, 5).forEach(function (x) {
-      (x.held || []).forEach(function (h) {
-        kinds.push('warn');
-        var n = (h.why || []).length;
-        rows.push(row([esc(area(h.file)), pill('warn', 'HELD'), esc(ago(x.at) + ' · ' + (n ? n + ' row' + (n === 1 ? '' : 's') + ' failed a check' : 'failed a check') + ', so the last good version stayed up')]));
-      });
+    var currentHeld = {};
+    (V.held || []).forEach(function (h) { currentHeld[h.file] = h; });
+    Object.keys(currentHeld).forEach(function (f) {
+      kinds.push('warn');
+      var h = currentHeld[f], n = (h.why || []).length;
+      rows.push(row([esc(area(f)), pill('warn', 'HELD'), esc((n ? n + ' row' + (n === 1 ? '' : 's') + ' failed a check' : 'failed a check') + ', so the last good version stayed up')]));
     });
+    var recent = (V.recent || []).filter(function (x) { return Date.now() - new Date(x.at).getTime() < 7 * 86400000; });
+    var cleared = [];
+    recent.forEach(function (x) {
+      (x.held || []).forEach(function (h) { if (!currentHeld[h.file]) cleared.push(ago(x.at) + ' · ' + area(h.file)); });
+    });
+    if (!Object.keys(currentHeld).length && !cleared.length) { rows.push(row(['Files held back', pill('ok', 'NONE'), 'Every file written passed.'])); kinds.push('ok'); }
+    if (cleared.length) { rows.push(row(['Earlier holds, since cleared', pill('ok', 'CLEARED'), esc(cleared.slice(0, 4).join('; '))])); kinds.push('ok'); }
     $('gate').innerHTML = rows.join(''); done('gate', kinds);
   });
 
