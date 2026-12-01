@@ -1,11 +1,11 @@
 // One floor of the tower: build the map, spawn waves, fight, unlock the stairs.
 
-import { bossCard, loadBossArt, unloadBossArt } from '../game/bossCard.js';
+import { bossCard, loadBossArt, unloadBossArt, ensureBossArt } from '../game/bossCard.js';
 import { THEMES } from '../art/themes.js';
 import { liftId, liftReady, queueLift } from './Lift.js';
 import { FLOOR_TINT, PAINTED_FLOORS } from '../art/manifest.js';
 import { extrasReady } from './Boot.js';
-import { TILE, COLS, ROWS, W, H, TEAL, TEAL_HEX, TOUCH, REDUCED, txt } from '../config.js';
+import { TILE, COLS, ROWS, W, H, TEAL, TEAL_HEX, TOUCH, MIN_TEXT, REDUCED, txt } from '../config.js';
 import { FLOORS, floorPlan, zoneOf, TOP_FLOOR, twistFor, TWISTS } from '../data/floors.js';
 import { ENEMIES, ZONE_NEW, ZONE_MINIONS, pickEnemy, zombiesForFloor } from '../data/enemies.js';
 import { Player, DASH_MS } from '../game/Player.js';
@@ -244,7 +244,12 @@ export class GameScene extends Phaser.Scene {
     }
     if (!this.isFinalFloor) queueLift(this, liftId(this.floorN, this.nextFloorN())); // load the elevator in the background
     if (this.floorN % 10 === 6 && !this.elevator) this.time.delayedCall(1800, () => this.toast('CHECKPOINT', '#4ade80'));
-    if (!this.isFinalFloor) ensureChars(this.game, this.charsFor(this.nextFloorN())); // next floor's characters, in the background
+    if (!this.isFinalFloor) {
+      const nxt = FLOORS[this.nextFloorN()];
+      // Boss paintings are large. Start them on the floor before the fight so the boss floor does not sit on LOADING.
+      if (nxt?.boss) ensureBossArt(this.game, nxt.boss === 'founder' ? ['founder', 'founder2'] : [nxt.boss]);
+      ensureChars(this.game, this.charsFor(this.nextFloorN())); // next floor's characters, in the background
+    }
     this.ready = true;
   }
 
@@ -1139,8 +1144,11 @@ export class GameScene extends Phaser.Scene {
         else t = this.numPool.shift(), this.numPool.push(t);
       }
       this.tweens.killTweensOf(t);
+      const desk = c ? 14 : total >= 100 ? 12 : 10;
+      // On a phone the world is drawn smaller, so 10 game px is about 8 CSS px. MIN_TEXT is the size that still reads as 12 CSS px.
+      const size = TOUCH ? Math.max(desk, MIN_TEXT) : desk;
       t.setText(String(total)).setPosition(x + (Math.random() * 10 - 5), y).setVisible(true).setAlpha(1)
-        .setFontSize(c ? 14 : total >= 100 ? 12 : 10).setColor(c ? '#ff66ff' : total >= 100 ? '#ffe066' : '#ffffff').setScale(1.4);
+        .setFontSize(size).setColor(c ? '#ff66ff' : total >= 100 ? '#ffe066' : '#ffffff').setScale(1.4);
       this.tweens.add({ targets: t, scale: 1, duration: 90 });
       this.tweens.add({ targets: t, y: y - 20, alpha: 0, delay: 200, duration: 380, onComplete: () => t.setVisible(false) });
     });
