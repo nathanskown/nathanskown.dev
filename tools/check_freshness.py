@@ -305,6 +305,20 @@ def check_digest(clock, g, ed, d, src, r):
                     "move BMO reporters to 'reported' once 9:30 ET passes")
 
 
+def digest_shows_reported(x, today, t):
+    """The digest labels a 'reporting today' row 'Reported · results pending' once its status is
+    pending, or once its report time has passed: before-the-open at 9:30 ET, anything else at 5:30 PM ET."""
+    if x.get("status") == "pending":
+        return True
+    d = x.get("date") or ""
+    if d and d < today:
+        return True
+    if d != today:
+        return False
+    when = (x.get("when") or "").upper()
+    return t >= (OPEN if when == "BMO" else time(17, 30))
+
+
 def check_earnings(clock, e, g, r):
     page = "Earnings"
     if "__error__" in e:
@@ -315,6 +329,9 @@ def check_earnings(clock, e, g, r):
     rows = [("Upcoming", x) for x in e.get("upcoming") or []] + [("Digest 'reporting today'", x) for x in (g or {}).get("reportingToday") or []]
     for where, x in rows:
         if x.get("eps") is not None:
+            continue
+        # The digest already says these have reported. Flagging them as still upcoming is a false alarm.
+        if where.startswith("Digest") and digest_shows_reported(x, today, t):
             continue
         lab = f"{x.get('sym')} ({x.get('date')} {x.get('when') or '?'}) in {where}"
         if x.get("date") and x["date"] < today:
