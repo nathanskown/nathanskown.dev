@@ -96,7 +96,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 
 /* the two big section buttons */
 .nk-secs{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
-.nk-sec{position:relative;flex:1 1 250px;min-width:0;min-height:178px;display:flex;flex-direction:column;gap:8px;padding:13px 16px 14px;border:1px solid var(--g);background:rgba(0,0,0,.93);color:var(--hi);transition:background .15s,color .15s,box-shadow .2s}
+.nk-sec{position:relative;flex:1 1 250px;min-width:0;min-height:178px;display:flex;flex-direction:column;gap:8px;padding:13px 16px 14px;border:1px solid var(--g);background:#000;color:var(--hi);transition:background .15s,color .15s,box-shadow .2s}
 .nk-sec::before{content:"";position:absolute;inset:4px;border:1px dashed var(--line);pointer-events:none}
 .nk-sec:hover,.nk-sec:focus-visible{background:var(--g);color:#000;text-shadow:none;box-shadow:0 0 0 1px var(--g),0 0 40px var(--glow);outline:none}
 .nk-sec:hover::before,.nk-sec:focus-visible::before{border-color:rgba(0,0,0,.35)}
@@ -310,6 +310,8 @@ text-shadow:0 0 2px var(--hg),0 0 18px color-mix(in srgb,var(--hg) 45%,transpare
 .nk-eq i:nth-child(2){animation-delay:-.3s}.nk-eq i:nth-child(3){animation-delay:-.6s}.nk-eq i:nth-child(4){animation-delay:-.15s}.nk-eq i:nth-child(5){animation-delay:-.45s}
 @keyframes nk-eq{from{height:2px}to{height:12px}}
 /* scrolling market ticker */
+/* the ticker keeps its row while it loads, so the hero below never jumps */
+.nk-tick.nk-tick-wait{visibility:hidden}
 .nk-tick{display:flex;align-items:stretch;height:28px;background:#000;border-bottom:1px solid var(--line);overflow:hidden;font-size:var(--fs)}
 .nk-tick[hidden]{display:none}
 .nk-tick-l{display:flex;align-items:center;padding:0 10px;background:#ffbf3a;color:#000;text-shadow:none;font-weight:600;white-space:nowrap;flex:none;letter-spacing:calc(.12em*var(--ls,1))}
