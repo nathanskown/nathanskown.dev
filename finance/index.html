@@ -290,7 +290,7 @@ class Component extends DCLogic {
       tilesNote: join(sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : 'US stocks: today', stockAsOf, secAs('tiles') ? 'tiles last good ' + secAs('tiles') : ''),
       moversNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('movers') ? 'movers last good ' + secAs('movers') : '', secAs('breadth') ? 'breadth last good ' + secAs('breadth') : ''),
       sectorsNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
-      headNote: secAs('headlines'), watchNote: secAs('watch'),
+      headNote: secAs('headlines') ? 'last good ' + secAs('headlines') : '', watchNote: secAs('watch') ? 'last good ' + secAs('watch') : '',
       selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
       mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#4ade80' : '#a87933'),
       breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' : '',
@@ -303,7 +303,7 @@ class Component extends DCLogic {
       fomcLabel: fomc, targetLabel: M.target && M.target[0] !== null ? F.n(M.target[0], 2) + '–' + F.n(M.target[1], 2) + '%' : '—',
       moverTabs: moverTabs, movers: movers, sectors: sectors,
       curveNow: curve(C.now), curvePrev: curve(C.monthAgo), yields: yields,
-      curveNote: join(C.date ? 'As of ' + F.day(C.date) + ' · dashed = ' + F.day(C.monthAgoDate) : 'Daily par curve', secAs('curve')),
+      curveNote: join(C.date ? 'Curve date ' + F.day(C.date) + ' · dashed = ' + F.day(C.monthAgoDate) : 'Daily par curve', secAs('curve') ? 'last good ' + secAs('curve') : ''),
       earnDays: earnDays, headlines: headlines, watch: watch
     };
   }
