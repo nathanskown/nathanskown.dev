@@ -10,6 +10,10 @@
 
 import { W, H, TOUCH, txt } from '../config.js';
 import { PAUSE_HIT } from './Hud.js';
+import { RES } from '../art/chars.js';
+
+// The canvas is RES x the 800x480 world; touch maths works in world units.
+const toWorld = (p) => ({ id: p.id, x: p.x / RES, y: p.y / RES });
 
 const SIDE_BAR_MIN = 80; // CSS px
 
@@ -83,8 +87,9 @@ export class TouchControls {
     this.labels.forEach((l) => l.setVisible(this.enabled && !this.side));
   }
 
-  onDown(p) {
-    if (!p.wasTouch) return;
+  onDown(ptr) {
+    if (!ptr.wasTouch) return;
+    const p = toWorld(ptr);
     this.enable();
     // ignore the HUD pause button area
     if (p.x > W - PAUSE_HIT && p.y < PAUSE_HIT) return;
@@ -99,7 +104,8 @@ export class TouchControls {
     }
   }
 
-  onMove(p) {
+  onMove(ptr) {
+    const p = toWorld(ptr);
     if (p.id === this.movePtr) {
       const v = this.vec(this.moveOrigin, p);
       this.move = { x: v.x, y: v.y };

@@ -1,6 +1,7 @@
 // Zombie Tower entry point.
 
 import { W, H } from './config.js';
+import { RES } from './art/chars.js';
 import { BootScene } from './scenes/Boot.js';
 import { MenuScene } from './scenes/Menu.js';
 import { GameScene } from './scenes/Game.js';
@@ -8,6 +9,7 @@ import { DraftScene } from './scenes/Draft.js';
 import { PauseScene } from './scenes/Pause.js';
 import { EndScene } from './scenes/End.js';
 import { SetupScene } from './scenes/Setup.js';
+import { LiftScene } from './scenes/Lift.js';
 
 async function start() {
   // Wait (briefly) for the pixel font so text doesn't render in a fallback font.
@@ -22,10 +24,14 @@ async function start() {
   window.game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    width: W,
-    height: H,
+    // drawn at RES x the 800x480 world so the pre-rendered characters keep their detail
+    width: W * RES,
+    height: H * RES,
     backgroundColor: '#0d0b12',
-    pixelArt: true,
+    // Pixel textures stay sharp (no smoothing), but sprites move in sub-pixel steps so motion is smooth;
+    // the pre-rendered characters and painted art switch themselves to smooth filtering.
+    antialias: false,
+    roundPixels: false,
     // Load images as plain <img> files instead of blob: URLs, which the website's security policy blocks.
     loader: { imageLoadType: 'HTMLImageElement' },
     disableContextMenu: true,
@@ -34,7 +40,13 @@ async function start() {
     physics: { default: 'arcade', arcade: { debug: false } },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
-    scene: [BootScene, MenuScene, SetupScene, GameScene, DraftScene, PauseScene, EndScene],
+    scene: [BootScene, MenuScene, SetupScene, GameScene, DraftScene, PauseScene, EndScene, LiftScene],
+  });
+  // Every scene works in 800x480 world units; its camera zooms that up to fill the bigger canvas.
+  window.game.events.once('ready', () => {
+    for (const s of window.game.scene.scenes) {
+      s.sys.events.on('start', () => s.cameras.main.setZoom(RES).centerOn(W / 2, H / 2));
+    }
   });
   window.game.events.once('ready', () => {
     window.game.canvas.setAttribute('aria-label', 'Zombie Tower game');

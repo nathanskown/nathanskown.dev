@@ -4,6 +4,7 @@
 // Everything here quietly does nothing when a key is still a code-drawn placeholder.
 
 import { SHEETS } from '../art/sheets.js';
+import { charReady } from './rig.js';
 
 const LOOPING_FX = new Set(['goo', 'orb', 'shackle', 'blob']);
 
@@ -30,11 +31,28 @@ export function defineAnims(scene) {
 }
 
 export function hasArt(scene, key) {
-  return scene.anims.exists(`${key}_down`);
+  return charReady(scene, key) || scene.anims.exists(`${key}_down`);
+}
+
+// Old animation names -> the pre-rendered characters' animations.
+const RIG_ALIAS = {
+  attack: 'attack', hurt: 'hurt', death: 'death', idle: 'idle',
+  side: 'walk', down: 'walk', up: 'walk',
+  dodge_play: 'dodge', slam_play: 'attack', summon_play: 'attack', throw_play: 'attack',
+  cast_play: 'attack', wave_play: 'attack', spawn_play: 'attack',
+};
+
+function rigAnim(sprite, animKey) {
+  const keys = [sprite.rig.key, sprite.artKey, 'founder2', 'founder'];
+  for (const k of keys) {
+    if (animKey.startsWith(`${k}_`)) return RIG_ALIAS[animKey.slice(k.length + 1)] || null;
+  }
+  return null;
 }
 
 // Walk / idle in the direction of (vx, vy). Skipped while a one-off animation is playing.
 export function locomote(sprite, vx, vy, time, still = 6) {
+  if (sprite.rig) { sprite.rig.loco(vx, vy, time, still); return; }
   const key = sprite.artKey;
   if (!sprite.real || time < (sprite.animLock || 0)) return;
   let a;
@@ -52,6 +70,7 @@ export function locomote(sprite, vx, vy, time, still = 6) {
 
 // Hold the first frame of a direction (used when the player stands still but aims somewhere).
 export function holdFacing(sprite, ax, ay) {
+  if (sprite.rig) { sprite.rig.hold(ax, ay, sprite.scene.time.now); return; }
   const key = sprite.artKey;
   const s = SHEETS[key];
   if (ay > Math.abs(ax) * 0.6) { // aiming down: real idle animation
@@ -67,6 +86,11 @@ export function holdFacing(sprite, ax, ay) {
 
 // Play a one-off animation stretched to last `ms` (or its natural length), locking out walk anims.
 export function playFor(sprite, animKey, ms, time, opts = {}) {
+  if (sprite.rig) {
+    const name = rigAnim(sprite, animKey);
+    if (name === 'walk') return sprite.rig.play('walk', ms, time, { loop: true });
+    return name ? sprite.rig.play(name, ms, time, opts) : false;
+  }
   const A = sprite.scene.anims;
   if (!A.exists(animKey)) return false;
   const anim = A.get(animKey);

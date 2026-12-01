@@ -432,6 +432,16 @@ function lighting(scene) {
       ctx.beginPath(); ctx.arc(size / 2, size / 2, (size / 2) * rf, 0, Math.PI * 2); ctx.fill();
     }
   });
-  banded('lightmask', 224, [[1, 0.2], [0.82, 0.25], [0.64, 0.3], [0.46, 0.4]]);
-  banded('glow', 224, [[1, 0.25], [0.7, 0.35], [0.45, 0.5]]);
+  // smooth falloff (the characters are painted 3D renders now; banded rings looked out of place next to them)
+  const smooth = (key, size, stops) => {
+    canvasTexture(scene, key, size, size, (ctx) => {
+      const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      for (const [o, a] of stops) g.addColorStop(o, `rgba(255,255,255,${a})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+    });
+    scene.textures.get(key).setFilter(0);
+  };
+  smooth('lightmask', 224, [[0, 1], [0.35, 0.85], [0.7, 0.35], [1, 0]]);
+  smooth('glow', 224, [[0, 0.6], [0.4, 0.35], [0.75, 0.1], [1, 0]]);
+  void banded;
 }

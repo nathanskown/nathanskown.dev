@@ -55,11 +55,71 @@ export function decorate(scene, map, theme, floorN, cars = []) {
     img.setFlipX(rand() < 0.5);
   }
 
+  shadows(scene, map, cars);
+  ambience(scene, theme, rand);
   lights(scene, map, th, rand);
+}
+
+// Soft contact shadows: a dark band below every wall face, and a pool under props and cars.
+function shadows(scene, map, cars) {
+  const at = (c, r) => map[r]?.[c] ?? '#';
+  for (let r = 0; r < map.length; r++) {
+    for (let c = 0; c < map[r].length; c++) {
+      const ch = at(c, r);
+      if (ch === '#' && at(c, r + 1) !== '#') scene.add.image(cx(c), cx(r) + TILE / 2 + 5, 'fx_wallshade').setDepth(0.6);
+      if (ch === 'p' || ch === 'd' || ch === 'o') scene.add.image(cx(c) + 2, cx(r) + 11, 'fx_shadow').setScale(0.62, 0.55).setAlpha(0.5).setDepth(0.6);
+    }
+  }
+  for (const car of cars) {
+    scene.add.image(car.x + 2, car.y + 4, 'fx_shadow').setScale(car.horiz ? 1.45 : 0.8, car.horiz ? 1.3 : 2.4).setAlpha(0.55).setDepth(0.6);
+  }
+}
+
+// Drifting particles that give each area some air: dust, spores, embers, gold flecks, rain.
+const AMBIENCE = {
+  garage: { tint: [0xb8bcc4], n: 1, speed: 6, alpha: 0.35, scale: [0.15, 0.3] },
+  lobby: { tint: [0xffe2b0], n: 1, speed: 5, alpha: 0.4, scale: [0.15, 0.3] },
+  office: { tint: [0xdfe8ff], n: 1, speed: 6, alpha: 0.3, scale: [0.15, 0.3] },
+  labs: { tint: [0x3dffc5, 0x9ffff0], n: 1, speed: 9, alpha: 0.5, scale: [0.15, 0.35], rise: true, add: true },
+  containment: { tint: [0xff6a3a, 0xffb84d], n: 1, speed: 14, alpha: 0.6, scale: [0.12, 0.25], rise: true, add: true },
+  executive: { tint: [0xe8c060, 0xfff0b0], n: 1, speed: 5, alpha: 0.45, scale: [0.12, 0.25], add: true },
+  rooftop: { rain: true },
+};
+
+function ambience(scene, theme, rand) {
+  const a = AMBIENCE[theme];
+  if (!a || !scene.textures.exists('fx_dot')) return;
+  if (a.rain) {
+    scene.add.particles(0, 0, 'fx_rain', {
+      x: { min: -60, max: W + 60 }, y: -20, lifespan: 700, speedY: { min: 640, max: 760 }, speedX: -150,
+      rotate: 12, alpha: { start: 0.55, end: 0.25 }, scale: { min: 0.7, max: 1.1 }, frequency: 8, quantity: 3,
+    }).setDepth(944);
+    // splashes on the ground
+    scene.add.particles(0, 0, 'fx_dot', {
+      x: { min: 0, max: W }, y: { min: 0, max: H }, lifespan: 220, scale: { start: 0.05, end: 0.35 }, alpha: { start: 0.5, end: 0 },
+      tint: 0xbcd4ff, frequency: 25, quantity: 2,
+    }).setDepth(0.7);
+    // distant lightning: a faint flash now and then
+    const flash = () => {
+      if (!scene.sys.isActive()) return;
+      scene.cameras.main.flash(160, 140, 160, 220, true);
+      scene.time.delayedCall(220, () => scene.sys.isActive() && scene.cameras.main.flash(120, 120, 140, 200, true));
+      scene.time.delayedCall(9000 + Math.random() * 12000, flash);
+    };
+    scene.time.delayedCall(5000 + rand() * 6000, flash);
+    return;
+  }
+  scene.add.particles(0, 0, 'fx_dot', {
+    x: { min: 0, max: W }, y: { min: 0, max: H }, lifespan: { min: 5000, max: 9000 },
+    speedX: { min: -a.speed, max: a.speed }, speedY: a.rise ? { min: -a.speed * 1.6, max: -a.speed * 0.4 } : { min: -a.speed, max: a.speed },
+    scale: { min: a.scale[0], max: a.scale[1] }, alpha: { values: [0, 1, 1, 0], interpolation: 'linear' },
+    tint: a.tint, frequency: 140, quantity: a.n, blendMode: a.add ? 'ADD' : 'NORMAL', advance: 6000,
+  }).setDepth(943).setAlpha(a.alpha);
 }
 
 function lights(scene, map, th, rand) {
   const dark = scene.add.renderTexture(0, 0, W, H).setOrigin(0, 0).setDepth(940);
+  dark.texture.setFilter(0); // smooth (it's drawn at 2x)
   dark.fill(th.dark, th.darkAlpha);
   const small = scene.make.image({ key: 'lightmask', add: false });
   const lamps = [];

@@ -1,5 +1,9 @@
 // One floor of the tower: build the map, spawn waves, fight, unlock the stairs.
 
+import { bossCard, loadBossArt, unloadBossArt } from '../game/bossCard.js';
+import { THEMES } from '../art/themes.js';
+import { liftId, liftReady, queueLift } from './Lift.js';
+import { FLOOR_TINT } from '../art/manifest.js';
 import { TILE, COLS, ROWS, W, H, TEAL, TEAL_HEX, TOUCH, REDUCED, txt } from '../config.js';
 import { FLOORS, floorPlan, zoneOf, TOP_FLOOR, twistFor, TWISTS } from '../data/floors.js';
 import { ENEMIES, ZONE_NEW, ZONE_MINIONS, pickEnemy } from '../data/enemies.js';
@@ -12,6 +16,7 @@ import { recordFloor, recordWin } from '../state/meta.js';
 import { canvasTexture } from '../art/pixel.js';
 import { Zombie } from '../game/Zombie.js';
 import { BOSS_CLASSES } from '../game/Bosses.js';
+import { BOSS_CHARS, loadChar, defineChar, unloadChar, charReady, charSprite } from '../game/rig.js';
 import { FlowField } from '../game/FlowField.js';
 import { Hud } from '../game/Hud.js';
 import { TouchControls } from '../game/Touch.js';
@@ -57,6 +62,7 @@ export class GameScene extends Phaser.Scene {
     this.lockEnd = 0;
     this.lockdownOver = false; // the scene object is reused between floors: reset everything
     this.over = false;
+    this.cinematic = false;
     this.leaving = false;
     this.cleared = false;
     this.bossDead = false;
@@ -71,8 +77,29 @@ export class GameScene extends Phaser.Scene {
     this.nextToxic = 0;
   }
 
+  // Bosses' art is big, so each boss is loaded only for its own floor (and dropped afterwards).
+  bossChars() {
+    const b = this.def?.boss;
+    return !b ? [] : b === 'founder' ? ['founder', 'founder2'] : [b];
+  }
+
+  preload() {
+    const need = this.bossChars();
+    for (const k of BOSS_CHARS) if (!need.includes(k)) unloadChar(this, k);
+    for (const k of need) loadChar(this, k);
+    unloadBossArt(this, need);
+    for (const k of need) loadBossArt(this, k);
+    if (need.length) {
+      const t = txt(this, W / 2, H / 2, 'LOADING', 12, '#e8e2d4', { ox: 0.5, oy: 0.5 });
+      const onProgress = (v) => t.setText(`LOADING ${Math.round(v * 100)}%`);
+      this.load.on('progress', onProgress);
+      this.load.once('complete', () => { this.load.off('progress', onProgress); t.destroy(); });
+    }
+  }
+
   create() {
-    fadeIn(this, 300);
+    for (const k of this.bossChars()) defineChar(this, k);
+    if (!this.scene.isActive('Lift')) fadeIn(this, 300); // else the elevator doors reveal it
     this.buildMap();
 
     this.splats = this.add.graphics().setDepth(1);
@@ -86,6 +113,12 @@ export class GameScene extends Phaser.Scene {
 
     this.player = new Player(this, this.startPos.x, this.startPos.y, this.run);
     this.flow = new FlowField(this.solid, COLS, ROWS);
+    // Rook's flashlight: a soft cone along the aim, brighter on darker floors (drawn over the darkness layer)
+    const dk = THEMES[this.def.theme]?.darkAlpha ?? 0.4;
+    this.flashlight = this.add.image(0, 0, 'fx_cone').setOrigin(0, 0.5).setBlendMode('ADD').setDepth(941)
+      .setTint(0xfff1d6).setAlpha(0.06 + dk * 0.22).setScale(0.95, 0.8);
+    this.selfLight = this.add.image(0, 0, 'fx_glow').setBlendMode('ADD').setDepth(941).setTint(0xffe8c8)
+      .setAlpha(0.04 + dk * 0.1).setScale(2.2);
     this.flow.update(this.player.cx, this.player.cy);
 
     // collisions
@@ -114,6 +147,16 @@ export class GameScene extends Phaser.Scene {
       dust: fx([0xbbbbbb, 0x888888]),
       fire: fx([0xff8a2a, 0xffe066, 0xff5f56]),
       ice: fx([0x9fe8ff, 0xffffff]),
+      // spent casings fly out sideways and skitter to a stop
+      shells: this.add.particles(0, 0, 'fx_shell', {
+        speed: { min: 60, max: 110 }, angle: { min: 0, max: 360 }, lifespan: 700, rotate: { min: 0, max: 720 },
+        alpha: { start: 1, end: 0 }, scale: 0.6, gravityY: 0, emitting: false,
+      }).setDepth(3),
+      // soft additive glow puffs for impacts
+      glow: this.add.particles(0, 0, 'fx_dot', {
+        speed: { min: 20, max: 90 }, lifespan: { min: 120, max: 260 }, scale: { start: 0.9, end: 0 }, blendMode: 'ADD',
+        tint: [0xffe9a0, 0xffb84d], emitting: false,
+      }).setDepth(901),
     };
     this.numPool = [];
     this.bolts = this.add.graphics().setDepth(946);
@@ -177,7 +220,11 @@ export class GameScene extends Phaser.Scene {
     } else {
       this.hud.banner(`FLOOR ${this.floorN}`, this.def.name.toUpperCase());
     }
-    if (this.isBossFloor) this.spawnBoss();
+    if (this.isBossFloor) {
+      this.spawnBoss();
+      bossCard(this, this.def.boss, this.boss.bossName, this.elevator ? 'BOSS STOP' : `FLOOR ${this.floorN} · BOSS`);
+    }
+    if (!this.isFinalFloor) queueLift(this, liftId(this.floorN, this.nextFloorN())); // load the elevator in the background
     if (this.floorN % 10 === 6 && !this.elevator) this.time.delayedCall(1800, () => this.toast('CHECKPOINT', '#4ade80'));
   }
 
@@ -194,6 +241,12 @@ export class GameScene extends Phaser.Scene {
     const usedCar = new Set();
     const cars = [];
     let carColor = 0;
+    // one painted, seamless floor under the whole arena (replaces the per-tile pixel floor)
+    const painted = this.textures.exists(`pfloor_${theme}`);
+    if (painted) {
+      this.add.tileSprite(0, 0, W, H, `pfloor_${theme}`).setOrigin(0, 0).setTileScale(0.5).setDepth(0)
+        .setTint(FLOOR_TINT[theme] ?? 0xffffff);
+    }
 
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
@@ -204,7 +257,7 @@ export class GameScene extends Phaser.Scene {
         if (ch === 'S') floorKey = `spawn_${theme}`;
         else if (ch === 'h') { floorKey = `hazard_${theme}`; this.hazard.add(`${c},${r}`); }
         else if (h >= 80) floorKey = `floor_${theme}_${h < 90 ? 1 : h < 98 ? 2 : 3}`;
-        if (ch !== '#') this.add.image(x, y, floorKey).setDepth(0);
+        if (ch !== '#' && !(painted && floorKey.startsWith('floor_'))) this.add.image(x, y, floorKey).setDepth(0);
 
         if (SOLID.has(ch)) this.walls.create(x, y, 'blank32').setVisible(false);
 
@@ -284,8 +337,13 @@ export class GameScene extends Phaser.Scene {
 
   // ----------------------------------------------------------------- update
   update(time, delta) {
-    if (this.over) return;
+    if (this.over) { this.flashlight?.setVisible(false); this.selfLight?.setVisible(false); return; }
+    if (this.cinematic) return; // boss card on screen
     const p = this.player;
+    if (this.flashlight) {
+      this.flashlight.setPosition(p.gun.x, p.gun.y).setRotation(p.aim);
+      this.selfLight.setPosition(p.cx, p.cy - 6);
+    }
     const k = this.keys;
     const t = this.touch;
     p.tickReloads(time);
@@ -498,12 +556,13 @@ export class GameScene extends Phaser.Scene {
     s.ammo--;
     const mods = p.stats.mods;
     const lastRound = s.ammo === 0 && mods.boom;
-    const mx = p.gun.x + Math.cos(p.aim) * 18;
-    const my = p.gun.y + Math.sin(p.aim) * 18;
+    const { x: mx, y: my } = p.muzzle();
     for (let i = 0; i < s.st.pellets; i++) {
       const ang = p.aim + (Math.random() * 2 - 1) * s.st.spread;
-      const b = this.bullets.create(mx, my, s.st.proj || 'bullet');
+      const tracer = !s.st.proj;
+      const b = this.bullets.create(mx, my, tracer ? 'fx_tracer' : s.st.proj);
       b.setRotation(ang).setDepth(945);
+      if (tracer) b.setBlendMode('ADD').setScale(s.st.pellets > 1 ? 0.5 : 0.7, 0.8);
       b.body.setSize(6, 6);
       b.body.setVelocity(Math.cos(ang) * s.st.speed, Math.sin(ang) * s.st.speed);
       const crit = Math.random() < p.stats.crit;
@@ -530,18 +589,32 @@ export class GameScene extends Phaser.Scene {
         this.tweens.add({ targets: b, scale: 1.6, alpha: 0.2, duration: life });
       }
     }
-    if (!s.st.flame) {
-      const flash = this.add.image(mx, my, 'flash').setDepth(946).setRotation(p.aim);
-      this.time.delayedCall(45, () => flash.destroy());
-    }
+    if (!s.st.flame) this.muzzleFlash(mx, my, p.aim, s);
     if (s.st.pellets > 1 || s.st.shake) this.cameras.main.shake(60, 0.003);
     if (s.ammo <= 0) p.startReload(time);
+  }
+
+  // Muzzle flash: a bright star at the barrel, a brief warm light on the floor, and a spent shell.
+  muzzleFlash(x, y, ang, s) {
+    const big = s.st.pellets > 1 || s.st.blast || s.st.dmg >= 60;
+    const col = s.st.proj === 'plasma' || s.st.proj === 'rail' ? 0x7ff5ff : 0xffc870;
+    const star = this.add.image(x, y, 'fx_muzzle').setOrigin(0.1, 0.5).setRotation(ang).setDepth(946)
+      .setBlendMode('ADD').setTint(col === 0xffc870 ? 0xffffff : col).setScale(big ? 0.6 : 0.42, (big ? 0.6 : 0.42) * (0.8 + Math.random() * 0.4));
+    const light = this.add.image(x, y, 'fx_glow').setDepth(5).setBlendMode('ADD').setTint(col)
+      .setScale(big ? 2 : 1.3).setAlpha(big ? 0.45 : 0.3);
+    this.tweens.add({ targets: light, alpha: 0, duration: 110, onComplete: () => light.destroy() });
+    this.time.delayedCall(40, () => star.destroy());
+    if (!s.st.proj) {
+      const deg = Phaser.Math.RadToDeg(ang) + (Math.cos(ang) >= 0 ? 100 : -100); // ejected to the gun's right side
+      this.emitters.shells.setEmitterAngle({ min: deg - 25, max: deg + 25 });
+      this.emitters.shells.emitParticleAt(this.player.gun.x, this.player.gun.y, s.st.pellets > 1 ? 1 : 1);
+    }
   }
 
   bulletHitWall(b) {
     if (b.bounces > 0 && !b.blast && this.ricochet(b)) return;
     if (b.blast) this.explode(b.x, b.y, b.blast, b.dmg);
-    else this.emitters.spark.explode(3, b.x, b.y);
+    else { this.emitters.spark.explode(3, b.x, b.y); this.emitters.glow.explode(2, b.x, b.y); }
     b.destroy();
   }
 
@@ -684,7 +757,11 @@ export class GameScene extends Phaser.Scene {
       this.splats.fillCircle(z.cx + (Math.random() * 2 - 1) * (big ? 30 : 10), z.cy + (Math.random() * 2 - 1) * 8, 2 + Math.random() * (big ? 8 : 5));
     }
     z.body.enable = false;
-    if (z.real && this.anims.exists(`${z.artKey}_death`)) {
+    if (z.rig) {
+      z.setAngle(0).clearTint();
+      z.rig.die();
+      this.tweens.add({ targets: z, alpha: 0, delay: big ? 1600 : 650, duration: 400, onComplete: () => z.destroy() });
+    } else if (z.real && this.anims.exists(`${z.artKey}_death`)) {
       z.animLock = Infinity;
       z.setAngle(0).setScale(1).clearTint();
       z.play(`${z.artKey}_death`);
@@ -939,7 +1016,8 @@ export class GameScene extends Phaser.Scene {
     }
     if (!spots.length) return;
     const at = spots[Math.floor(Math.random() * spots.length)];
-    const img = this.add.sprite(at.x, at.y, 'rook').setTint(0xffc27f).setDepth(at.y);
+    const img = (charReady(this, 'rook') ? charSprite(this, at.x, at.y + 13, 'rook', 'idle', 'S') : this.add.sprite(at.x, at.y, 'rook'))
+      .setTint(0xffc27f).setDepth(at.y);
     const help = txt(this, at.x, at.y - 30, 'HELP!', 8, '#ffc27f', { ox: 0.5, stroke: '#000', strokeThickness: 3 }).setDepth(940);
     this.tweens.add({ targets: help, y: at.y - 34, yoyo: true, repeat: -1, duration: 350 });
     const bar = this.add.graphics().setDepth(940);
@@ -1050,10 +1128,23 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  // The floor the stairs lead to (for picking the elevator transition).
+  nextFloorN() {
+    return this.elevator ? this.run.route[this.run.step + 1] || this.floorN : this.floorN + 1;
+  }
+
   leaveFloor() {
     this.leaving = true;
     this.player.body.setVelocity(0, 0);
     this.player.writeBack();
+    const draft = { run: this.run, kind: this.isBossFloor && !this.elevator ? 'perk' : 'gear' };
+    const id = liftId(this.floorN, this.nextFloorN());
+    if (!REDUCED && liftReady(this, id)) {
+      // the elevator doors slam shut over this floor; the draft shows over the closed doors
+      this.scene.launch('Lift', { id, from: this.floorN, to: this.nextFloorN(), draft });
+      this.scene.bringToTop('Lift');
+      return;
+    }
     fadeOut(this, 450, () => {
       this.scene.start('Draft', { run: this.run, kind: this.isBossFloor && !this.elevator ? 'perk' : 'gear' });
     });
@@ -1065,7 +1156,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.pause();
     const p = this.player;
     p.gun.setVisible(false);
-    if (p.real) { p.setScale(1).play('rook_death'); } else {
+    if (p.rig) { p.clearTint(); p.setAlpha(1); p.rig.die(); } else if (p.real) { p.setScale(1).play('rook_death'); } else {
       p.setTint(0xff5f56);
       this.tweens.add({ targets: p, angle: 90, duration: 400 });
     }
