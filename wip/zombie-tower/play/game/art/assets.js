@@ -1,7 +1,8 @@
 // Where art comes from.
 // - Every art URL gets the game's version (?v=, written into index.html's import map by the website's
 //   tools/stamp_assets.py), so a new deploy never shows stale cached art and the server can cache it for a year.
-// - Character sheets exist as .avif (small) and .png (fallback); detectAvif() runs once before the game starts.
+// - Character sheets, icons, painted floors and scene paintings exist as .avif (small) and .png/.jpg (fallback);
+//   detectAvif() runs once before the game starts. tools/make_avif.sh writes the .avif copies.
 
 const V = new URL(import.meta.url).searchParams.get('v') || '';
 
@@ -20,4 +21,18 @@ export function detectAvif() {
   });
 }
 
-export const sheetFile = (file) => (IMG_EXT === 'avif' ? file.replace(/\.png$/, '.avif') : file);
+const HAS_AVIF = /^art\/(?:chars|icons|floors|scenes)\/[^?]*\.(?:png|jpg)$/;
+export const imgFile = (file) => (IMG_EXT === 'avif' && typeof file === 'string' && HAS_AVIF.test(file) ? file.replace(/\.(?:png|jpg)$/, '.avif') : file);
+export const sheetFile = imgFile;
+
+// Load images outside any scene (so leaving a scene can't cancel them) and add them as textures.
+// Resolves when all are done; a failed file is skipped (the game draws its placeholder instead).
+export function loadImages(game, list, onEach = () => {}) {
+  return Promise.all(list.map(([key, file]) => new Promise((done) => {
+    if (game.textures.exists(key)) { done(); return; }
+    const img = new Image();
+    img.onload = () => { if (!game.textures.exists(key)) { game.textures.addImage(key, img); onEach(key); } done(); };
+    img.onerror = () => { console.warn('[Zombie Tower] could not load', file); done(); };
+    img.src = assetUrl(imgFile(file));
+  })));
+}
