@@ -2,7 +2,7 @@
 
 Built the same way as the NHL shots projections (nhlprops.py), from ESPN box scores kept in data/sports/lab/nba_{year}.json:
   expected 3PM = expected minutes x his three-point attempts per minute x how many threes the opponent allows x his make rate
-  - minutes: recent minutes (half-life 6 games), then scaled so the players expected to play add up to 240 team minutes
+  - minutes: recent minutes (half-life 6 games), then scaled so the players expected to play add up to 240 team minutes, with no one over 48
     (in the backtest the players who actually dressed; live, the recent rotation minus anyone ruled out)
   - attempts per minute: his own rate, decayed (half-life 15 games) and pulled toward the league rate with 75 pseudo-minutes
   - opponent: threes attempted against them per game vs the league (half-life 15 games, 10 pseudo-games of average)
@@ -185,10 +185,30 @@ def _by_size(pairs):
     return out
 
 
-def _minutes(S, pids, total=240.0):
-    raw = {p: max(S.min_raw(p), 1.0) for p in pids}
-    s = sum(raw.values())
-    return {p: v * total / s for p, v in raw.items()} if s else raw
+def _minutes(S, pids, total=240.0, cap=48.0):
+    """Share the team's 240 minutes. Nobody is given more than a regulation game; the extra goes back to teammates.
+    A short-handed rotation used to hand one player most of the 240, and the publishing gate then held the whole file
+    (Tyrese Maxey and VJ Edgecombe, Nov 28)."""
+    raw = {p: max(float(S.min_raw(p)), 1.0) for p in pids}
+    left = set(raw)
+    out = {p: 0.0 for p in raw}
+    budget = float(total)
+    for _ in range(len(raw) + 1):
+        if not left or budget <= 0:
+            break
+        s = sum(raw[p] for p in left)
+        if not s:
+            break
+        over = [p for p in left if raw[p] * budget / s > cap + 1e-6]
+        if not over:
+            for p in left:
+                out[p] = raw[p] * budget / s
+            break
+        for p in over:
+            out[p] = cap
+            budget -= cap
+            left.discard(p)
+    return out
 
 
 def _tables(rows, years):
@@ -293,7 +313,7 @@ def job_props():
     q_by_team = {str(t): {norm(r["name"]): r.get("status") for r in rs if r.get("status") not in OUT_STATUS} for t, rs in inj.items()}
     now16 = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
     horizon = (datetime.now(timezone.utc) + timedelta(hours=40)).strftime("%Y-%m-%dT%H:%M")
-    props = []
+    props, skipped = [], 0
     for eid, e in sorted(ev.items(), key=lambda kv: kv[1]["d"]):
         if e.get("done") or not (now16 <= e["d"] <= horizon):
             continue
@@ -307,11 +327,18 @@ def job_props():
             for pid in pool:
                 if mins[pid] < 10:
                     continue
-                mu, mu_a = S.mu(pid, opp, mins[pid])
+                played = min(mins[pid], 48.0)
+                mu, mu_a = S.mu(pid, opp, played)
                 st = q_by_team.get(tid, {}).get(norm(S.P[pid]["name"]))
-                props.append({"pid": pid, "player": S.P[pid]["name"], "team": teams.get(tid, tid), "opp": teams.get(opp, opp), "home": tid == str(e["h"]),
-                              "espn": eid, "start": e["d"], "min": round(mins[pid], 1), "a3": round(mu_a, 2), "mean": round(mu, 2), "band": band(mu),
-                              "pct": round(S.parts[1], 3), "of": round(S.parts[2], 3), "tg": list(TG.tags(S, pid, tid, e["d"], tid == str(e["h"]), playing)), **({"status": st} if st else {})})
+                row = {"pid": pid, "player": S.P[pid]["name"], "team": teams.get(tid, tid), "opp": teams.get(opp, opp), "home": tid == str(e["h"]),
+                       "espn": eid, "start": e["d"], "min": round(played, 1), "a3": round(mu_a, 2), "mean": round(mu, 2), "band": band(mu),
+                       "pct": round(S.parts[1], 3), "of": round(S.parts[2], 3), "tg": list(TG.tags(S, pid, tid, e["d"], tid == str(e["h"]), playing)), **({"status": st} if st else {})}
+                # one impossible row used to fail the whole file; leave it out and keep the rest
+                if not (0 <= row["mean"] <= 12 and 0 <= row["min"] <= 48 and 0 <= row["band"] < len(pmf)):
+                    skipped += 1
+                    print(f"nba props: left out {row['player']} (mean {row['mean']}, minutes {row['min']}, band {row['band']})")
+                    continue
+                props.append(row)
     # publish projections only once the held-out test beats the league-wide baseline; until then the record still builds
     lb = back[max(back)] if back else None
     held = not lb or lb["rps"] >= lb["baselineRps"]
@@ -321,7 +348,7 @@ def job_props():
     write("props/nba.json", {"season": cur, "updated": now_iso(), "kmax": K, "edges": [round(float(x), 3) for x in edges],
                              "pmf": [[round(float(x), 4) for x in row] for row in pmf], "props": props, "held": held, "backtest": back, "theories": _theories(th_items), "liveLog": live,
                              "source": "ESPN box scores; house model"})
-    return {"props": len(props), "rows": len(rows), "backtest": {k: (v["rps"], v["poissonRps"]) for k, v in back.items()}}
+    return {"props": len(props), "skipped": skipped, "rows": len(rows), "backtest": {k: (v["rps"], v["poissonRps"]) for k, v in back.items()}}
 
 
 def _log_and_grade(cur, props, games, pmf):
