@@ -468,6 +468,16 @@
       return !isNaN(t) && !isNaN(u) && u - t > 15 * 60000 ? t : 0;
     }
     var IDXIDS = { spx: 1, ixic: 1, dji: 1, rut: 1, vix: 1, tnx: 1 };
+    /* VIX also trades overnight, so a US-session tile can hold a price from outside the 9:30-5:30 New York day.
+       Such a price is not a close: it is listed with the round-the-clock prices and shows its own time. */
+    var nyMin = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    function offHours(t) {
+      if (!t || !t.time) return false;
+      var p = nyMin.formatToParts(new Date(t.time * 1000)), h = 0, m = 0;
+      p.forEach(function (x) { if (x.type === 'hour') h = +x.value; if (x.type === 'minute') m = +x.value; });
+      return h * 60 + m < 570 || h * 60 + m > 1050;
+    }
+    function inSess(t) { return !!IDXIDS[t.id] && !offHours(t); }
     j('/data/finance/dashboard.json?v=' + v5).then(function (d) {
       var by = {}; (d.tiles || []).forEach(function (t) { by[t.id] = t; });
       var sl = sessLabel(d), cw = closePhrase(sl), tOld = secOld(d, 'tiles');
@@ -475,7 +485,7 @@
         var t = by[x[0]]; if (!t || t.price == null) return '';
         var up = (t.pct || 0) >= 0;
         var px = x[0] === 'tnx' ? t.price.toFixed(2) + '%' : t.price.toLocaleString('en-US', { minimumFractionDigits: x[2], maximumFractionDigits: x[2] });
-        return '<dt>' + esc(x[1]) + '</dt><dd>' + px + '</dd><dd class="nk-chg' + (up ? '' : ' nk-dn') + '">' + chgTxt(t, up, true) + '</dd>';
+        return '<dt>' + esc(x[1]) + (offHours(t) ? ' <span class="nk-now-at">' + esc(new Date(t.time * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) + '</span>' : '') + '</dt><dd>' + px + '</dd><dd class="nk-chg' + (up ? '' : ' nk-dn') + '">' + chgTxt(t, up, true) + '</dd>';
       }).join('');
       // hero line, MKT card and the scrolling ticker share these numbers
       var L = window.NSKN_LIVE || {}, spx = by.spx;
@@ -491,8 +501,8 @@
       if (tk && d.tiles && d.tiles.length) {
         // US stock tiles first under the session label, then what trades around the clock under LATEST
         var tk2 = d.tiles.filter(function (t) { return t.price != null; });
-        tk2 = sl ? tk2.filter(function (t) { return IDXIDS[t.id]; }).concat(tk2.filter(function (t) { return !IDXIDS[t.id]; })) : tk2;
-        var firstOther = sl ? (tk2.filter(function (t) { return !IDXIDS[t.id]; })[0] || {}).id : null;
+        tk2 = sl ? tk2.filter(inSess).concat(tk2.filter(function (t) { return !inSess(t); })) : tk2;
+        var firstOther = sl ? (tk2.filter(function (t) { return !inSess(t); })[0] || {}).id : null;
         var one = tk2.map(function (t) {
           var up = (t.pct || 0) >= 0, dp = t.price < 10 ? 4 : 2;
           return (t.id === firstOther ? '<span class="nk-tk"><b>LATEST ›</b></span>' : '') + '<a class="nk-tk' + (up ? '' : ' nk-dn') + '" href="/finance/"><b>' + esc(NAMES[t.id] || t.name) + '</b> ' +
@@ -511,8 +521,13 @@
         (tOld ? ' · some numbers as of ' + stamp(tOld) : '');
       render();
     }).catch(function () { mk = ''; render(); });
-    Promise.all(LGS.map(function (L) {
-      return j('/api/espn/site/v2/sports/' + L[1] + '/scoreboard').then(function (sb) {
+    // Ask for today's and tomorrow's games by date (New York game day). The undated scoreboard keeps showing
+    // last night's finals until mid-morning, which made the panel say "no games" on days that have them.
+    var ymd = function (ms) { return etDay(ms).replace(/-/g, ''); };
+    var DAYS = [ymd(Date.now()), ymd(Date.now() + 86400000)];
+    Promise.all([].concat.apply([], LGS.map(function (L) { return DAYS.map(function (dd) { return [L, dd]; }); })).map(function (LD) {
+      var L = LD[0];
+      return j('/api/espn/site/v2/sports/' + L[1] + '/scoreboard?dates=' + LD[1]).then(function (sb) {
         return (sb.events || []).map(function (e) {
           var c = (e.competitions || [])[0] || {}, st = ((c.status || {}).type || {});
           var cs = c.competitors || [];
@@ -526,7 +541,8 @@
       }).catch(function () { return null; });
     })).then(function (lists) {
       var failed = lists.every(function (x) { return x === null; });
-      var all = [].concat.apply([], lists.filter(Boolean));
+      var seen = {};
+      var all = [].concat.apply([], lists.filter(Boolean)).filter(function (g) { var k = g.L[0] + g.id; if (seen[k]) return false; seen[k] = 1; return true; });
       var today = etDay(Date.now()), soon = Date.now() + 36 * 3600000;
       var live = all.filter(function (g) { return g.state === 'in'; });
       var next = all.filter(function (g) { return g.state === 'pre' && g.at < soon; }).sort(function (a, b) { return a.at - b.at; });
