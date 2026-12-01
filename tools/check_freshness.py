@@ -34,6 +34,10 @@ STALE_TRADING_MIN = 120   # US index data older than 2 hours of open-market time
 # Pre-market wording that is wrong once the session has started.
 PREMARKET = re.compile(r"futures point|before the open|ahead of the open|pre-?market|at the open today|"
                        r"set to open|expected to open", re.I)
+# Earnings report times ("KR Thu before the open", "reports today before the open") are a schedule, not session
+# wording, so they're removed before PREMARKET is matched.
+REPORT_TIME = re.compile(r"\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s+(?:before the open|after the close)|"
+                         r"\breports?\s+(?:today\s+|tomorrow\s+)?(?:before the open|after the close)", re.I)
 PRIOR_LABEL = re.compile(r"""(>|['"])\s*prior close\s*(<|['"])""", re.I)
 FILLER = re.compile(r"no headline in our feed yet", re.I)
 
@@ -265,7 +269,7 @@ def check_digest(clock, g, ed, d, src, r):
         r.stale(page, f"Digest is dated {gdate}; today is {clock.today}", "check the digest job in refresh-finance")
 
     if clock.state in ("open", "post") and clock.minutes_since_open() > 75:
-        m = PREMARKET.findall(words)
+        m = PREMARKET.findall(REPORT_TIME.sub(" ", words))
         if m:
             r.stale(page, f"auto story uses pre-market wording after the open: {', '.join(sorted(set(x.lower() for x in m)))} "
                           f"(written {fmt(upd)})",
