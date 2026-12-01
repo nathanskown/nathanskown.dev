@@ -135,13 +135,9 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
     'sports:live': { name: 'Scores, standings and the sports model', runs: 'hourly while games are on', cron: [[17, range(0, 6).concat(range(14, 23)), EVERY, EVERY], [17, [9], EVERY, EVERY]], miss: 3 },
     'sports:daily': { name: 'Teams, stat leaders and rosters', runs: 'daily', cron: [[41, [10], EVERY, EVERY]], miss: 2 }
   };
-  /* A run is only saved when it changes some data, so a quiet run leaves no trace. A job counts as LATE only after
-     it has missed `miss` scheduled runs in a row; jobs that often find nothing new (no `miss`) are never called late. */
-  function nthExpected(cron, t, n) {
-    var at = lastExpected(cron, t);
-    for (var i = 1; i < n && at !== null; i++) at = lastExpected(cron, at - 1);
-    return at;
-  }
+  /* A run is only saved when it changes some data, so a quiet run leaves no trace. Jobs with no `miss`
+     (they often find nothing new) are never called late. Jobs that should run on every slot are LATE when the
+     saved run is older than the last slot that was already due. */
   var HAND = { 'sports:history': 'Past seasons download', 'sports:tune': 'Model tuning', 'sports:extra': 'Extra player and team stats' };
   // the most recent scheduled start at or before `t` (looks back up to 40 days, an hour at a time)
   function lastExpected(cron, t) {
@@ -169,7 +165,6 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
     return String(s).replace(/https?:\/\/\S+/g, 'the source site').replace(/(?:[\w.-]+\/)+[\w.-]+\.(?:json|py|js|csv|txt|ya?ml)\b/gi, 'a data file')
       .replace(/\b[\w-]+\.(?:json|py|js|csv)\b/gi, 'a data file').replace(/`[^`]*`/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 220);
   };
-  var GRACE = 90 * 60000;   // a scheduled run may start late and takes a while; give it 90 minutes before calling it missed
   Promise.all([get('/data/finance/status.json'), get('/data/sports/status.json')]).then(function (rs) {
     var rows = [], kinds = [], now = Date.now();
     [['finance', rs[0].j], ['sports', rs[1].j]].forEach(function (p) {
@@ -180,12 +175,14 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
         var J = JOBS[p[0] + ':' + job];
         if (!J) J = { name: (HAND[p[0] + ':' + job] || 'Other ' + p[0] + ' data'), runs: 'run by hand when needed', cron: null };
         var fin = new Date(x.finished).getTime();
-        var exp = J.cron ? lastExpected(J.cron, now - GRACE) : null;   // jobs started by hand have no timetable to miss
-        var late = !!(J.miss && exp !== null && fin < nthExpected(J.cron, now - GRACE, J.miss));
+        // Last expected is the latest slot already due, not a slot 90 minutes in the past.
+        // LATE matches the sentence above the table: the saved run is older than that slot.
+        var exp = J.cron ? lastExpected(J.cron, now) : null;
+        var late = !!(J.miss && exp !== null && fin < exp);
         var failed = (x.failed || Object.keys(x.sources || {}).filter(function (k) { return x.sources[k] && x.sources[k].ok === false; })).map(plain);
         var k = failed.length > 3 ? 'bad' : (failed.length || late) ? 'warn' : 'ok'; kinds.push(k);
         var problems = [];
-        if (late) problems.push('Has missed at least ' + J.miss + ' scheduled runs in a row; the data shown is from ' + when(fin) + '.');
+        if (late) problems.push('Missed its last expected run; the data shown is from ' + when(fin) + '.');
         if (failed.length) problems.push(failed.length + ' source' + (failed.length === 1 ? '' : 's') + ' failed: ' + failed.slice(0, 6).join(', ') + (failed.length > 6 ? ' and ' + (failed.length - 6) + ' more' : '') + '.');
         rows.push(row([esc(J.name) + '<br><span class="dim">' + esc(J.runs) + '</span>',
           pill(k, k === 'ok' ? 'OK' : late && !failed.length ? 'LATE' : k === 'bad' ? 'FAILING' : 'PARTIAL'),
