@@ -219,22 +219,37 @@ def build(month, label, partial):
     return note
 
 
+def missing_newest():
+    """True when the index names a month whose file is not there. Does not write latest.json."""
+    out = FIN / "notes"
+    idx = load(out / "index.json", {"notes": []}) or {"notes": []}
+    notes = [n for n in (idx.get("notes") or []) if n.get("month")]
+    if not notes:
+        return False
+    newest = max(n["month"] for n in notes)
+    return not (out / f"{newest}.json").exists()
+
+
 def main():
     today = date.today()
+    built = None
     if "--now" in sys.argv:
         m = today.strftime("%Y-%m")
-        return build(m, today.strftime("%B %Y") + f" (through {today.strftime('%b')} {today.day})", True)
-    # first week of a month: the full note for the month that just ended, once
-    if today.day > 7:
-        return None
-    y, mo = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
-    m = f"{y}-{mo:02d}"
-    have = load(FIN / "notes" / f"{m}.json")
-    if have and not have.get("partial"):
-        return None
-    return build(m, date(y, mo, 1).strftime("%B %Y"), False)
+        built = build(m, today.strftime("%B %Y") + f" (through {today.strftime('%b')} {today.day})", True)
+    elif today.day <= 7:
+        # first week of a month: the full note for the month that just ended, once
+        y, mo = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
+        m = f"{y}-{mo:02d}"
+        have = load(FIN / "notes" / f"{m}.json")
+        if not (have and not have.get("partial")):
+            built = build(m, date(y, mo, 1).strftime("%B %Y"), False)
+    if missing_newest():
+        return False
+    return built
 
 
 if __name__ == "__main__":
     n = main()
+    if n is False:
+        raise SystemExit("newest note file is missing")
     print(json.dumps({"month": n["month"], "sections": [s["h"] for s in n["sections"]]}) if n else "no note due")
