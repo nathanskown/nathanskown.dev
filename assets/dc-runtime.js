@@ -331,14 +331,25 @@
     DC_TREE.forEach(function (n) { build(n, vals, out, false); });
     patch(c._root, c._v || [], out);
     c._v = out;
-    focusScrollers(c._root);
+    armScrollers(c._root);
   }
-  /* A table that sticks out past the phone screen has to be reachable from the keyboard, not only by dragging. */
+  /* A wide table has to be reachable from the keyboard, not only by dragging. The first paint is often
+     empty, so the check runs again after the rows arrive and whenever the window changes size. */
+  var scrollArmed = false;
+  function armScrollers(root) {
+    focusScrollers(root);
+    if (scrollArmed) return;
+    scrollArmed = true;
+    [400, 1500].forEach(function (ms) { setTimeout(function () { focusScrollers(document); }, ms); });
+    window.addEventListener('resize', function () { focusScrollers(document); });
+  }
   function focusScrollers(root) {
-    var nodes = (root || document).querySelectorAll('.t-pb, [style*="overflow-x"]');
+    var nodes = (root || document).querySelectorAll('.t-pb, .t-card, .s-scroll, [style*="overflow-x"], [style*="min-width"]');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el.scrollWidth <= el.clientWidth + 1) continue;
+      var ox = window.getComputedStyle(el).overflowX;
+      if (ox !== 'auto' && ox !== 'scroll' && (el.getAttribute('style') || '').indexOf('overflow-x') < 0) continue;
       if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
       if (!el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')) el.setAttribute('aria-label', 'Scrolls sideways');
     }
