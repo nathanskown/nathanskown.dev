@@ -135,13 +135,9 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
     'sports:live': { name: 'Scores, standings and the sports model', runs: 'hourly while games are on', cron: [[17, range(0, 6).concat(range(14, 23)), EVERY, EVERY], [17, [9], EVERY, EVERY]], miss: 3 },
     'sports:daily': { name: 'Teams, stat leaders and rosters', runs: 'daily', cron: [[41, [10], EVERY, EVERY]], miss: 2 }
   };
-  /* A run is only saved when it changes some data, so a quiet run leaves no trace. A job counts as LATE only after
-     it has missed `miss` scheduled runs in a row; jobs that often find nothing new (no `miss`) are never called late. */
-  function nthExpected(cron, t, n) {
-    var at = lastExpected(cron, t);
-    for (var i = 1; i < n && at !== null; i++) at = lastExpected(cron, at - 1);
-    return at;
-  }
+  /* A run is only saved when it changes some data, so a quiet run leaves no trace. Jobs with no `miss`
+     (they often find nothing new) are never called late. Jobs that should run on every slot are LATE once the
+     last scheduled run has had time to finish and the saved run is still older than that slot. */
   var HAND = { 'sports:history': 'Past seasons download', 'sports:tune': 'Model tuning', 'sports:extra': 'Extra player and team stats' };
   // the most recent scheduled start at or before `t` (looks back up to 40 days, an hour at a time)
   function lastExpected(cron, t) {
@@ -180,12 +176,15 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
         var J = JOBS[p[0] + ':' + job];
         if (!J) J = { name: (HAND[p[0] + ':' + job] || 'Other ' + p[0] + ' data'), runs: 'run by hand when needed', cron: null };
         var fin = new Date(x.finished).getTime();
-        var exp = J.cron ? lastExpected(J.cron, now - GRACE) : null;   // jobs started by hand have no timetable to miss
-        var late = !!(J.miss && exp !== null && fin < nthExpected(J.cron, now - GRACE, J.miss));
+        // The column shows the last slot that is already due. Grace is only for the LATE call, so a run
+        // that started a few minutes ago is not late, and the column does not sit two hours behind the clock.
+        var exp = J.cron ? lastExpected(J.cron, now) : null;
+        var due = J.cron ? lastExpected(J.cron, now - GRACE) : null;
+        var late = !!(J.miss && due !== null && fin < due);
         var failed = (x.failed || Object.keys(x.sources || {}).filter(function (k) { return x.sources[k] && x.sources[k].ok === false; })).map(plain);
         var k = failed.length > 3 ? 'bad' : (failed.length || late) ? 'warn' : 'ok'; kinds.push(k);
         var problems = [];
-        if (late) problems.push('Has missed at least ' + J.miss + ' scheduled runs in a row; the data shown is from ' + when(fin) + '.');
+        if (late) problems.push('Missed its last expected run; the data shown is from ' + when(fin) + '.');
         if (failed.length) problems.push(failed.length + ' source' + (failed.length === 1 ? '' : 's') + ' failed: ' + failed.slice(0, 6).join(', ') + (failed.length > 6 ? ' and ' + (failed.length - 6) + ' more' : '') + '.');
         rows.push(row([esc(J.name) + '<br><span class="dim">' + esc(J.runs) + '</span>',
           pill(k, k === 'ok' ? 'OK' : late && !failed.length ? 'LATE' : k === 'bad' ? 'FAILING' : 'PARTIAL'),
