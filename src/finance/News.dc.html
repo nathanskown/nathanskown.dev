@@ -195,7 +195,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <aside style="flex: 1 1 320px; min-width: 0; min-height: 520px; display: flex; flex-direction: column; gap: 20px">
 
-<section class="t-card" aria-label="Most-mentioned tickers" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
+<section class="t-card" aria-label="Most-mentioned tickers" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px; min-height: 720px">
 <h2 style="margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Most-mentioned tickers</h2>
 <div style="color: #A87933; font-size:var(--fs); margin-bottom: 6px">Headlines tagged with each ticker, last 24 hours</div>
 <sc-for list="{{top}}" as="ts" hint-placeholder-count="5">
@@ -206,7 +206,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-for>
 </section>
 
-<section class="t-card" aria-label="Watchlist" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
+<section class="t-card" aria-label="Watchlist" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px; min-height: 180px">
 <h2 style="margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Watchlist</h2>
 <div style="color: #A87933; font-size:var(--fs); margin-bottom: 8px">Headlines mentioning these tickers are flagged</div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
@@ -216,7 +216,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </section>
 
-<section class="t-card" aria-label="Scheduled today" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
+<section class="t-card" aria-label="Scheduled today" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px; min-height: 320px">
 <h2 style="margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">On the calendar</h2>
 <sc-if value="{{noSched}}" hint-placeholder-val="{{ false }}"><div style="font-size: var(--fs); color: #A87933">No major releases or S&amp;P 500 earnings scheduled today.</div></sc-if>
 <sc-for list="{{sched}}" as="sc" hint-placeholder-count="4">
