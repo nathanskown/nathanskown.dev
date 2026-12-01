@@ -11,6 +11,8 @@ workflow runs it on every push to main as a safety net). Files with no change ar
 import hashlib
 import pathlib
 import re
+import subprocess
+from datetime import date
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REF = re.compile(r'''(["'(])(/(?:assets|music/assets)/[A-Za-z0-9_./-]+\.(?:css|js))(?:\?v=[0-9a-f]{8})?(?=["')])''')
@@ -66,6 +68,46 @@ def stamp_game(folder, with_map):
     return 0
 
 
+LOC = re.compile(r"<loc>https://nathanskown.dev([^<]*)</loc>\s*<lastmod>[^<]*</lastmod>")
+
+
+def page_path(loc):
+    rel = loc[1:] if loc.startswith("/") else loc
+    if rel.endswith("/") or rel == "":
+        rel += "index.html"
+    return rel
+
+
+def lastmod(rel):
+    """The date of the last commit that changed this page. A dirty file counts as today."""
+    p = ROOT / rel
+    if not p.is_file():
+        return None
+    if subprocess.run(["git", "diff", "--quiet", "--", rel], cwd=ROOT).returncode != 0:
+        return date.today().isoformat()
+    out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", rel], cwd=ROOT, capture_output=True, text=True)
+    return out.stdout.strip() or None
+
+
+def stamp_sitemap():
+    path = ROOT / "sitemap.xml"
+    if not path.is_file():
+        return 0
+    text = path.read_text()
+
+    def sub(m):
+        day = lastmod(page_path(m.group(1)))
+        if not day:
+            return m.group(0)
+        return f"<loc>https://nathanskown.dev{m.group(1)}</loc><lastmod>{day}</lastmod>"
+
+    n = LOC.sub(sub, text)
+    if n != text:
+        path.write_text(n)
+        return 1
+    return 0
+
+
 def main():
     changed = sum(stamp_game(f, m) for f, m in GAMES.items())
     for p in ROOT.rglob("*.html"):
@@ -76,6 +118,7 @@ def main():
         if n != t:
             p.write_text(n)
             changed += 1
+    changed += stamp_sitemap()
     print(f"stamped {changed} pages")
 
 
