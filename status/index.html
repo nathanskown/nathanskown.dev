@@ -136,8 +136,8 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
     'sports:daily': { name: 'Teams, stat leaders and rosters', runs: 'daily', cron: [[41, [10], EVERY, EVERY]], miss: 2 }
   };
   /* A run is only saved when it changes some data, so a quiet run leaves no trace. Jobs with no `miss`
-     (they often find nothing new) are never called late. Jobs that should run on every slot are LATE once the
-     last scheduled run has had time to finish and the saved run is still older than that slot. */
+     (they often find nothing new) are never called late. Jobs that should run on every slot are LATE when the
+     saved run is older than the last slot that was already due. */
   var HAND = { 'sports:history': 'Past seasons download', 'sports:tune': 'Model tuning', 'sports:extra': 'Extra player and team stats' };
   // the most recent scheduled start at or before `t` (looks back up to 40 days, an hour at a time)
   function lastExpected(cron, t) {
@@ -165,7 +165,6 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
     return String(s).replace(/https?:\/\/\S+/g, 'the source site').replace(/(?:[\w.-]+\/)+[\w.-]+\.(?:json|py|js|csv|txt|ya?ml)\b/gi, 'a data file')
       .replace(/\b[\w-]+\.(?:json|py|js|csv)\b/gi, 'a data file').replace(/`[^`]*`/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 220);
   };
-  var GRACE = 90 * 60000;   // a scheduled run may start late and takes a while; give it 90 minutes before calling it missed
   Promise.all([get('/data/finance/status.json'), get('/data/sports/status.json')]).then(function (rs) {
     var rows = [], kinds = [], now = Date.now();
     [['finance', rs[0].j], ['sports', rs[1].j]].forEach(function (p) {
@@ -176,11 +175,10 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
         var J = JOBS[p[0] + ':' + job];
         if (!J) J = { name: (HAND[p[0] + ':' + job] || 'Other ' + p[0] + ' data'), runs: 'run by hand when needed', cron: null };
         var fin = new Date(x.finished).getTime();
-        // The column shows the last slot that is already due. Grace is only for the LATE call, so a run
-        // that started a few minutes ago is not late, and the column does not sit two hours behind the clock.
+        // Last expected is the latest slot already due, not a slot 90 minutes in the past.
+        // LATE matches the sentence above the table: the saved run is older than that slot.
         var exp = J.cron ? lastExpected(J.cron, now) : null;
-        var due = J.cron ? lastExpected(J.cron, now - GRACE) : null;
-        var late = !!(J.miss && due !== null && fin < due);
+        var late = !!(J.miss && exp !== null && fin < exp);
         var failed = (x.failed || Object.keys(x.sources || {}).filter(function (k) { return x.sources[k] && x.sources[k].ok === false; })).map(plain);
         var k = failed.length > 3 ? 'bad' : (failed.length || late) ? 'warn' : 'ok'; kinds.push(k);
         var problems = [];
