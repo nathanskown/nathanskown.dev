@@ -544,7 +544,7 @@ class Component extends DCLogic {
       if (on) cur = t;
       var up = (t.pct || 0) >= 0;
       // US stock-session tiles say which session they show; round-the-clock ones (futures, crypto, FX, overseas) say when they last traded
-      var tag = asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? (t.time ? (F.sess(t.time) || 'TODAY') : '') : F.ageTag(t.time));
+      var tag = asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? (t.time ? (F.offHours(t.time) ? F.atTag(t.time) : (F.sess(t.time) || 'TODAY')) : '') : F.ageTag(t.time));
       return {
         name: t.name, disp: fmt(t.price, t.dec, t.unit), color: up ? UP : DN, tag: tag,
         pctText: t.pct === null || t.pct === undefined ? '—' : (t.unit === '%' ? F.arrow(t.chg) + ' ' + chgText(t) : F.arrow(t.pct) + ' ' + F.pct(t.pct)),
@@ -680,7 +680,7 @@ class Component extends DCLogic {
       moversNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), secAs('movers'), secAs('breadth')),
       sectorsNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), secAs('sectors')),
       headNote: secAs('headlines'), watchNote: secAs('watch'),
-      selWhen: cur.id in IDX ? (F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday'),
+      selWhen: cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday'),
       mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#4ade80' : '#a87933'),
       breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' : '',
       tiles: tiles, selName: cur.name, selDisp: fmt(cur.price, cur.dec, cur.unit), selChg: chgText(cur), selPct: F.pct(cur.pct),
