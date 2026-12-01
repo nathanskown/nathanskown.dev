@@ -97,7 +97,10 @@ body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:50;bac
 }
 @media (prefers-reduced-motion:reduce){.t *{animation:none !important;transition:none !important}}
 /* laptop widths (about 1366px): tighter page keys so the bar stays on one line */
-@media (min-width:761px) and (max-width:1500px){.t .t-fkey{padding:0 8px}.t-fbar-title{margin-right:8px}}
+@media (min-width:761px) and (max-width:1500px){.t .t-fbar{font-size:var(--fs)}.t .t-fkey{padding:0 7px}.t-fbar-title{margin-right:8px}}
+/* narrower desktops: one row that scrolls sideways, with the same MORE tab as phones, instead of a second row */
+@media (min-width:761px) and (max-width:1220px){.t-fbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.t-fbar::-webkit-scrollbar{display:none}.t .t-fkey{white-space:nowrap}
+.t-fbar::after{content:"MORE ›";content:"MORE ›"/"";position:sticky;right:0;flex:none;display:flex;align-items:center;padding:0 10px 0 12px;margin-left:auto;background:var(--a);color:#000;font-weight:600;font-size:var(--fs-sm);letter-spacing:.06em;box-shadow:-8px 0 8px var(--a);border-left:1px solid rgba(0,0,0,.35);pointer-events:none}}
 
 /* sports extras */
 .t-sub2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:var(--fs)}
