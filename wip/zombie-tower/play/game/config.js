@@ -71,8 +71,9 @@ export function button(scene, x, y, label, onClick, o = {}) {
 }
 
 // Keyboard for menus: arrow keys move between buttons, Enter (or Space) presses the focused one.
-// `start` is the button focused first.
-export function menuKeys(scene, buttons, start = 0) {
+// `start` is the button focused first. opts.space = false: Enter only (screens you reach mid-fight, where Space
+// is still the shove key). opts.holdMs: ignore keys, clicks and taps for that long after the screen opens.
+export function menuKeys(scene, buttons, start = 0, opts = {}) {
   let i = Math.max(0, Math.min(buttons.length - 1, start));
   const show = () => buttons.forEach((b, j) => {
     b.focused = j === i;
@@ -86,8 +87,14 @@ export function menuKeys(scene, buttons, start = 0) {
   kb.on('keydown-LEFT', () => move(-1));
   kb.on('keydown-DOWN', () => move(1));
   kb.on('keydown-RIGHT', () => move(1));
-  const go = () => buttons[i].press();
+  const hold = opts.holdMs || 0;
+  const opened = scene.time.now;
+  if (hold) {
+    scene.input.enabled = false;
+    scene.time.delayedCall(hold, () => { scene.input.enabled = true; });
+  }
+  const go = (e) => { if (!e?.repeat && scene.time.now - opened >= hold) buttons[i].press(); };
   kb.on('keydown-ENTER', go);
-  kb.on('keydown-SPACE', go);
+  if (opts.space !== false) kb.on('keydown-SPACE', go);
   return { focus: (j) => { i = j; show(); } };
 }

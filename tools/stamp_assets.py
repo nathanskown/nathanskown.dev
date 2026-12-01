@@ -35,11 +35,17 @@ LOCAL = re.compile(r'((?:src|href)=")((?![a-z]+:|/)[A-Za-z0-9_./-]+\.(?:css|js))
 IMAP = re.compile(r"(<!-- import map:[^\n]*-->\n)(.*?)(\s*<!-- /import map -->)", re.S)
 
 
+ART = (".png", ".jpg", ".jpeg", ".webp", ".avif", ".mp4")
+
+
 def stamp_game(folder, with_map):
-    """One 8-character hash over every .js/.css file in the game (tests excluded)."""
+    """One 8-character hash over every .js/.css file in the game (tests excluded) and its art.
+
+    The games add the same ?v= to their art URLs (Zombie Tower: game/art/assets.js), so the hash covers the art
+    too: changing a picture gives every file a new URL, and the Worker can cache versioned art for a year."""
     base = ROOT / folder
     files = sorted(p for p in base.rglob("*")
-                   if p.suffix in (".js", ".css") and "test" not in p.relative_to(base).parts)
+                   if p.suffix in (".js", ".css") + ART and not {"test", "_source"} & set(p.relative_to(base).parts))
     h = hashlib.sha256()
     for p in files:
         h.update(p.relative_to(base).as_posix().encode())

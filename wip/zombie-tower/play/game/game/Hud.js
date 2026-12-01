@@ -58,8 +58,9 @@ export class Hud {
     this.modIcons = [];
     this.refreshLoadout();
 
-    // boss bar
-    this.bossName = txt(scene, W / 2, TOUCH ? 46 : 40, '', 8, '#ff8a2a', { ox: 0.5 }).setDepth(D + 1).setVisible(false);
+    // boss bar: inside the top band, in place of the floor label (below it would cover the stairs tile)
+    this.bossX = TOUCH ? 360 : W / 2;
+    this.bossName = txt(scene, this.bossX, TOUCH ? 2 : 3, '', 8, '#ff8a2a', { ox: 0.5 }).setDepth(D + 1).setVisible(false);
   }
 
   refreshLoadout() {
@@ -148,13 +149,15 @@ export class Hud {
     // boss bar
     if (boss && boss.alive) {
       this.bossName.setVisible(true).setText(boss.bossName);
+      this.floorText.setVisible(false);
       const bf = Math.max(0, boss.hp / boss.maxHp);
-      const by = TOUCH ? 66 : 52;
-      g.fillStyle(0x2a1f2e, 1).fillRect(W / 2 - 180, by, 360, 10);
-      g.fillStyle(0xff8a2a, 1).fillRect(W / 2 - 179, by + 1, 358 * bf, 8);
-      g.lineStyle(2, 0x000000, 1).strokeRect(W / 2 - 180, by, 360, 10);
+      const bw = TOUCH ? 200 : 240, bh = TOUCH ? 8 : 6, by = TOUCH ? 28 : 19, bx = this.bossX - bw / 2;
+      g.fillStyle(0x2a1f2e, 1).fillRect(bx, by, bw, bh);
+      g.fillStyle(0xff8a2a, 1).fillRect(bx + 1, by + 1, (bw - 2) * bf, bh - 2);
+      g.lineStyle(1, 0x000000, 1).strokeRect(bx, by, bw, bh);
     } else {
       this.bossName.setVisible(false);
+      this.floorText.setVisible(true);
     }
   }
 

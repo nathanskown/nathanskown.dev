@@ -6,7 +6,7 @@ import { liftId, liftReady, queueLift } from './Lift.js';
 import { FLOOR_TINT } from '../art/manifest.js';
 import { TILE, COLS, ROWS, W, H, TEAL, TEAL_HEX, TOUCH, REDUCED, txt } from '../config.js';
 import { FLOORS, floorPlan, zoneOf, TOP_FLOOR, twistFor, TWISTS } from '../data/floors.js';
-import { ENEMIES, ZONE_NEW, ZONE_MINIONS, pickEnemy } from '../data/enemies.js';
+import { ENEMIES, ZONE_NEW, ZONE_MINIONS, pickEnemy, zombiesForFloor } from '../data/enemies.js';
 import { Player, DASH_MS } from '../game/Player.js';
 import { MAX_LVL, WEAPONS } from '../data/weapons.js';
 import { BURN, CRYO, BOOM, PIERCE, RICOCHET, RICOCHET_DMG, CHAIN } from '../data/mods.js';
@@ -16,7 +16,7 @@ import { recordFloor, recordWin } from '../state/meta.js';
 import { canvasTexture } from '../art/pixel.js';
 import { Zombie } from '../game/Zombie.js';
 import { BOSS_CLASSES } from '../game/Bosses.js';
-import { BOSS_CHARS, loadChar, defineChar, unloadChar, charReady, charSprite } from '../game/rig.js';
+import { BOSS_CHARS, unloadChar, charReady, charSprite, ensureChars } from '../game/rig.js';
 import { FlowField } from '../game/FlowField.js';
 import { Hud } from '../game/Hud.js';
 import { TouchControls } from '../game/Touch.js';
@@ -83,24 +83,39 @@ export class GameScene extends Phaser.Scene {
     return !b ? [] : b === 'founder' ? ['founder', 'founder2'] : [b];
   }
 
+  // Every character a floor can show: Rook, its zone's zombies, what its boss summons, the boss itself.
+  charsFor(n) {
+    const def = FLOORS[n];
+    if (!def) return [];
+    const boss = !def.boss ? [] : def.boss === 'founder' ? ['founder', 'founder2'] : [def.boss];
+    return ['rook', ...zombiesForFloor(n, zoneOf(n).id), ...boss];
+  }
+
   preload() {
     const need = this.bossChars();
     for (const k of BOSS_CHARS) if (!need.includes(k)) unloadChar(this, k);
-    for (const k of need) loadChar(this, k);
     unloadBossArt(this, need);
     for (const k of need) loadBossArt(this, k);
-    if (need.length) {
-      const t = txt(this, W / 2, H / 2, 'LOADING', 12, '#e8e2d4', { ox: 0.5, oy: 0.5 });
-      const onProgress = (v) => t.setText(`LOADING ${Math.round(v * 100)}%`);
-      this.load.on('progress', onProgress);
-      this.load.once('complete', () => { this.load.off('progress', onProgress); t.destroy(); });
-    }
   }
 
+  // The floor is built once its characters are in. They normally are already: each floor starts loading the
+  // next one's in the background (see build), so LOADING only shows on a slow connection.
   create() {
+    this.ready = false;
+    const missing = this.charsFor(this.floorN).filter((k) => !charReady(this, k));
+    if (!missing.length) { this.build(); return; }
+    const t = txt(this, W / 2, H / 2, 'LOADING', 12, '#e8e2d4', { ox: 0.5, oy: 0.5 });
+    const run = this.run;
+    ensureChars(this.game, missing).then(() => {
+      if (this.run !== run || this.sys.settings.status >= Phaser.Scenes.SHUTDOWN) return; // left meanwhile
+      t.destroy();
+      this.build();
+    });
+  }
+
+  build() {
     // physics stops at the floor's edges (the canvas is RES x bigger than the world, so the default would not)
     this.physics.world.setBounds(0, 0, W, H);
-    for (const k of this.bossChars()) defineChar(this, k);
     if (!this.scene.isActive('Lift')) fadeIn(this, 300); // else the elevator doors reveal it
     this.buildMap();
 
@@ -128,8 +143,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.zombies, this.walls);
     this.physics.add.collider(this.zombies, this.zombies);
     this.physics.add.collider(this.player, this.zombies, (_p, z) => this.onBite(z));
-    this.physics.add.collider(this.bullets, this.walls, (b) => this.bulletHitWall(b));
-    // bullets vs zombies: see bulletHits()
+    // bullets vs walls and zombies: see bulletHits()
     this.physics.add.collider(this.shots, this.walls, (s) => this.shotHitWall(s));
     this.physics.add.overlap(this.player, this.shots, (_p, s) => this.onShotHit(s));
     this.physics.add.overlap(this.player, this.medkits, (_p, m) => this.pickMedkit(m));
@@ -228,6 +242,8 @@ export class GameScene extends Phaser.Scene {
     }
     if (!this.isFinalFloor) queueLift(this, liftId(this.floorN, this.nextFloorN())); // load the elevator in the background
     if (this.floorN % 10 === 6 && !this.elevator) this.time.delayedCall(1800, () => this.toast('CHECKPOINT', '#4ade80'));
+    if (!this.isFinalFloor) ensureChars(this.game, this.charsFor(this.nextFloorN())); // next floor's characters, in the background
+    this.ready = true;
   }
 
   // ------------------------------------------------------------------ map
@@ -329,7 +345,6 @@ export class GameScene extends Phaser.Scene {
     b.initBody();
     this.boss = b;
     this.aliveCount++;
-    this.time.delayedCall(1700, () => this.toast(`BOSS: ${b.bossName}`, '#ff8a2a'));
   }
 
   // Boss calls in extra zombies right now.
@@ -339,6 +354,7 @@ export class GameScene extends Phaser.Scene {
 
   // ----------------------------------------------------------------- update
   update(time, delta) {
+    if (!this.ready) return; // still loading
     if (this.over) { this.flashlight?.setVisible(false); this.selfLight?.setVisible(false); return; }
     if (this.cinematic) return; // boss card on screen
     const p = this.player;
@@ -385,7 +401,7 @@ export class GameScene extends Phaser.Scene {
     p.updateVisual(time);
     this.flow.update(p.cx, p.cy);
     for (const z of this.zombies.getChildren().slice()) { z.updateAI(time, delta, this); this.keepInside(z, time); }
-    this.keepInside(p, time); // a crowd can shove the player into a wall too
+    this.keepInside(p, time, 100); // round body can slip past cover corners: pop the player out fast
 
     for (const b of this.bullets.getChildren().slice()) {
       if (time > b.dieAt) { if (b.blast) this.explode(b.x, b.y + b.lift, b.blast, b.dmg); b.destroy(); }
@@ -455,13 +471,13 @@ export class GameScene extends Phaser.Scene {
   // Knockback, blasts or crowd shoves can squeeze a zombie into or past a wall, where nothing can
   // reach it and the floor never clears. If one sits inside a wall for a moment, put it on the
   // nearest open tile.
-  keepInside(z, time) {
+  keepInside(z, time, wait = 300) {
     if (z.alive === false || !z.body) return;
     const c = Math.floor(z.cx / TILE), r = Math.floor(z.cy / TILE);
     const open = r >= 0 && r < ROWS && c >= 0 && c < COLS && !this.solid[r][c];
     if (open) { z.stuckSince = 0; return; }
     if (!z.stuckSince) { z.stuckSince = time; return; }
-    if (time - z.stuckSince < 300) return;
+    if (time - z.stuckSince < wait) return;
     const sc = Phaser.Math.Clamp(c, 0, COLS - 1), sr = Phaser.Math.Clamp(r, 0, ROWS - 1);
     const seen = new Set([`${sc},${sr}`]), q = [[sc, sr]];
     while (q.length) {
@@ -625,21 +641,38 @@ export class GameScene extends Phaser.Scene {
     b.destroy();
   }
 
-  // Bullets are drawn at gun height, but zombies are hit at their feet (their physics circles), so each
-  // bullet's ground point (b.y + b.lift) is tested along the whole path it moved this frame (no tunnelling).
+  // Bullets are drawn at gun height, but everything they hit is tested at foot level: zombies' physics circles
+  // and the floor's solid tiles (the same grid auto-aim uses for line of sight). Each bullet's ground point
+  // (b.y + b.lift) is checked along the whole path it moved this frame, so fast rounds can't skip through.
   bulletHits() {
     const zs = this.zombies.getChildren();
     for (const b of this.bullets.getChildren().slice()) {
       if (!b.active) continue;
       const x1 = b.x, y1 = b.y + b.lift, x0 = b.px, y0 = b.py;
       b.px = x1; b.py = y1;
-      const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1;
+      const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy), l2 = len * len || 1;
+      // first solid tile along the path (if any): nothing beyond it can be hit
+      let wallT = Infinity, freeT = 0;
+      for (let d = 0; d <= len; d += 4) {
+        const t = len ? d / len : 0;
+        const c = Math.floor((x0 + dx * t) / TILE), r = Math.floor((y0 + dy * t) / TILE);
+        if (this.solid[r]?.[c] !== false) { wallT = t; freeT = len ? Math.max(0, d - 4) / len : 0; break; }
+      }
+      const hits = [];
       for (const z of zs) {
-        if (!b.active) break;
         if (!z.alive || !z.body || b.hit.has(z)) continue;
         const zx = z.body.center.x, zy = z.body.center.y;
         const t = Math.max(0, Math.min(1, ((zx - x0) * dx + (zy - y0) * dy) / l2));
-        if (Math.hypot(x0 + dx * t - zx, y0 + dy * t - zy) <= z.body.halfWidth + 3) this.onBulletHit(b, z);
+        if (t <= wallT && Math.hypot(x0 + dx * t - zx, y0 + dy * t - zy) <= z.body.halfWidth + 3) hits.push([t, z]);
+      }
+      hits.sort((a, c) => a[0] - c[0]);
+      for (const [, z] of hits) { if (!b.active) break; this.onBulletHit(b, z); }
+      if (b.active && wallT !== Infinity) {
+        // stop it just short of the wall (ground point), then bounce or burst there
+        const t = freeT;
+        b.setPosition(x0 + dx * t, y0 + dy * t - b.lift);
+        b.px = b.x; b.py = b.y + b.lift;
+        this.bulletHitWall(b);
       }
     }
   }
@@ -964,7 +997,7 @@ export class GameScene extends Phaser.Scene {
     if (t === 'blackout') {
       const d = this.dark;
       d.clear();
-      d.fill(0x05040a, 0.94);
+      d.fill(0x05040a, TOUCH ? 0.86 : 0.92); // dark, but Rook (lit, with his ring on top) always shows
       d.erase('light', p.cx - 150 + Math.cos(p.aim) * 45, p.cy - 150 + Math.sin(p.aim) * 45);
       if (this.cleared) d.erase('light_s', this.stairs.x - 60, this.stairs.y - 60);
       for (const m of this.medkits.getChildren()) d.erase('light_s', m.x - 60, m.y - 60);

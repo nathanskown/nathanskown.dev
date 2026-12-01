@@ -134,8 +134,9 @@ export class DraftScene extends Phaser.Scene {
     const c = this.add.container(x, y);
     const bg = this.add.rectangle(0, 0, w, h, 0x14111c, 1).setStrokeStyle(3, color);
     const left = -w / 2;
-    const icon = this.add.image(left + 46, 0, card.icon);
-    icon.setScale(card.kind === 'weapon' ? 72 / icon.width : 2);
+    const icon = this.add.image(left + 46, 0, iconKey(this, card.icon));
+    if (icon.texture.key.startsWith('icon_')) icon.setScale(Math.min(76 / icon.width, 56 / icon.height)); // painted art
+    else icon.setScale(card.kind === 'weapon' ? 72 / icon.width : 2);
     const tx = left + 96, tw = w - 108;
     const tag = card.kind === 'perk' ? 'PERK'
       : `${card.kind.toUpperCase()} · ${card.upgrade ? `UP L${card.toLvl}` : card.toLvl > 1 ? `NEW L${card.toLvl}` : 'NEW'}`;

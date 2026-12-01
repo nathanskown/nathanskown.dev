@@ -15,6 +15,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.body.setCircle(8, 8, 14); // feet: center at (16, 22) of the 32x32 sprite
+    this.body.pushable = false; // a crowd can't shove Rook through cover (zombies give way instead)
     this.body.setCollideWorldBounds(true);
     this.body.setMass(2);
 
