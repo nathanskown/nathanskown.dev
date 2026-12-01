@@ -131,6 +131,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-sub">
 <span>Market Dashboard</span>
 <span class="dim">{{todayLabel}}</span>
+<span class="dim">{{sessionLabel}}</span>
 <span style="flex: 1 1 auto"></span>
 <span class="t-tag">{{liveTag}}</span>
 </div>
@@ -270,7 +271,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h3 style="margin: 16px 0 6px; font-size:var(--fs); font-weight: 500; color: #c99442; letter-spacing: calc(.12em*var(--ls,1))">COMING UP</h3>
 <sc-if value="{{noUpcoming}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size:var(--fs)">No major releases are scheduled in the next few days.</div></sc-if>
 <sc-for list="{{upcoming}}" as="u" hint-placeholder-count="4">
-<div style="display: flex; gap: 10px; font-size: var(--fs); padding: 4px 0"><span style="color: #ffd89d; min-width: 10ch; flex: none">{{u.d}}</span><span style="min-width: 0">{{u.e}}<span class="dim"> · {{u.tm}}</span></span></div>
+<div style="display: flex; gap: 10px; font-size: var(--fs); padding: 4px 0"><span style="color: #ffd89d; min-width: 10ch; flex: none">{{u.d}}</span><span style="min-width: 0">{{u.e}}<span class="dim"> · release {{u.tm}}</span></span></div>
 </sc-for>
 </div>
 </section>
@@ -573,8 +574,10 @@ class Component extends DCLogic {
     // US index moves belong to one NYSE session: say which, from the indexes' own last trade (never Bitcoin's or futures')
     var idxTime = Math.max.apply(null, [0].concat(allTiles.filter(function (t) { return t.id in IDX && t.id !== 'vix' && t.id !== 'tnx'; }).map(function (t) { return t.time || 0; }))) || null;
     var sessTag = F.sess(idxTime), sessDay = idxTime ? F.wday(F.nyDate(new Date(idxTime * 1000))) : '';
+    var tradeClock = idxTime ? F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL : '';
+    var stockAsOf = tradeClock ? 'as of ' + tradeClock : '';
     var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + (ixic ? ' · Nasdaq ' + F.pct(ixic.pct) : '') + (rut ? ' · Russell 2000 ' + F.pct(rut.pct) : '') +
-      (idxTime ? (sessTag ? ' · ' + sessDay + ' close, last trade ' : ' · as of ') + F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL : '') : (st.dashboardErr ? 'Market data is not available yet. The first refresh runs within the hour.' : 'Loading market data…');
+      (idxTime ? (sessTag ? ' · ' + sessDay + ' close, last trade ' + tradeClock : ' · ' + stockAsOf) : '') : (st.dashboardErr ? 'Market data is not available yet. The first refresh runs within the hour.' : 'Loading market data…');
     var macroRows = (M.latest || []).slice(0, 6).map(function (m) {
       // weekly series (jobless claims) are dated by the week they cover, monthly ones by month
       var weekly = /^(ICSA|CCSA|IC4WSA)$/.test(m.id || '') || /claims/i.test(m.n || '');
@@ -674,13 +677,13 @@ class Component extends DCLogic {
       czReset: function () { ['tiles', 'panels', 'watch', 'home'].forEach(function (k) { try { localStorage.removeItem('nskn.fin.' + k); } catch (e) {} }); self.setState({ pf: {}, wq: {} }); setTimeout(function () { self.loadWatch(); }, 0); },
       odds: oddsList, noOdds: !!st.odds && !oddsList.length,
       crt: this.props.crt !== false,
-      liveTag: F.updated(D.updated), summary: summary,
+      liveTag: F.updated(D.updated), summary: summary, sessionLabel: stockAsOf,
       h1: !idxTime || !sessTag ? 'MARKETS TODAY' : sessTag,
-      tilesNote: join(sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : 'US stocks: today', secAs('tiles')),
-      moversNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), secAs('movers'), secAs('breadth')),
-      sectorsNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), secAs('sectors')),
-      headNote: secAs('headlines'), watchNote: secAs('watch'),
-      selWhen: cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday'),
+      tilesNote: join(sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : 'US stocks: today', stockAsOf, secAs('tiles') ? 'tiles last good ' + secAs('tiles') : ''),
+      moversNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('movers') ? 'movers last good ' + secAs('movers') : '', secAs('breadth') ? 'breadth last good ' + secAs('breadth') : ''),
+      sectorsNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
+      headNote: secAs('headlines') ? 'last good ' + secAs('headlines') : '', watchNote: secAs('watch') ? 'last good ' + secAs('watch') : '',
+      selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
       mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#4ade80' : '#a87933'),
       breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' : '',
       tiles: tiles, selName: cur.name, selDisp: fmt(cur.price, cur.dec, cur.unit), selChg: chgText(cur), selPct: F.pct(cur.pct),
@@ -692,7 +695,7 @@ class Component extends DCLogic {
       fomcLabel: fomc, targetLabel: M.target && M.target[0] !== null ? F.n(M.target[0], 2) + '–' + F.n(M.target[1], 2) + '%' : '—',
       moverTabs: moverTabs, movers: movers, sectors: sectors,
       curveNow: curve(C.now), curvePrev: curve(C.monthAgo), yields: yields,
-      curveNote: join(C.date ? 'As of ' + F.day(C.date) + ' · dashed = ' + F.day(C.monthAgoDate) : 'Daily par curve', secAs('curve')),
+      curveNote: join(C.date ? 'Curve date ' + F.day(C.date) + ' · dashed = ' + F.day(C.monthAgoDate) : 'Daily par curve', secAs('curve') ? 'last good ' + secAs('curve') : ''),
       earnDays: earnDays, headlines: headlines, watch: watch
     };
   }
