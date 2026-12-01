@@ -1,8 +1,10 @@
 // Rook, the player. Holds weapon slots, health, and visual state.
 
+import { iconKey, GUN_LEN } from '../art/manifest.js';
 import { derived, hasPerk } from '../state/run.js';
 import { weaponStats } from '../data/weapons.js';
 import { hasArt, locomote, holdFacing } from './anim.js';
+import { makeRig } from './rig.js';
 
 export const DASH_MS = 150;
 const DASH_SPEED = 540;
@@ -18,6 +20,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     this.artKey = 'rook';
     this.real = hasArt(scene, 'rook');
+    this.rig = makeRig(this, 'rook');
     this.run = run;
     this.stats = derived(run);
     this.hp = Math.min(run.hp, this.stats.maxHp);
@@ -35,7 +38,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.bobT = 0;
     this.dead = false;
 
-    this.gun = scene.add.image(x, y, `gun_${this.cur().id}`).setOrigin(0.25, 0.55);
+    this.gun = scene.add.image(x, y, this.gunTex());
     this.fitGun();
   }
 
@@ -53,14 +56,28 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const other = 1 - this.slotIdx;
     if (!this.slots[other]) return false;
     this.slotIdx = other;
-    this.gun.setTexture(`gun_${this.cur().id}`);
+    this.gun.setTexture(this.gunTex());
     this.fitGun();
     return true;
   }
 
   // Code-drawn guns are 32 px wide and shrink next to real character art; drawn gun art (24 px) shows 1:1.
   fitGun() {
-    this.gun.setScale(this.real && this.gun.width >= 32 ? 0.75 : 1);
+    const id = this.cur().id;
+    this.painted = this.gun.texture.key.startsWith('icon_');
+    if (this.painted) {
+      // painted guns: held by the grip (left-lower part of the image), sized to the weapon
+      const pistol = this.gun.width < 120;
+      this.gun.setOrigin(pistol ? 0.3 : 0.36, pistol ? 0.62 : 0.6).setScale(GUN_LEN[id] / this.gun.width);
+    } else this.gun.setOrigin(0.25, 0.55).setScale(this.real && this.gun.width >= 32 ? 0.75 : 1);
+  }
+
+  gunTex() { return iconKey(this.scene, `gun_${this.cur().id}`); }
+
+  // Where the bullets come out (world px).
+  muzzle() {
+    const len = this.painted ? this.gun.displayWidth * (1 - this.gun.originX) : 18;
+    return { x: this.gun.x + Math.cos(this.aim) * len, y: this.gun.y + Math.sin(this.aim) * len };
   }
 
   selectSlot(i) {
@@ -129,7 +146,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.setScale(1, 1 + Math.abs(Math.sin(this.bobT)) * 0.06);
     }
     this.setDepth(this.y);
-    this.gun.setPosition(this.cx + (facingLeft ? -3 : 3), this.cy - 4);
+    if (this.rig) {
+      // held at chest height, pushed out along the aim (a little recoil kick after each shot)
+      const kick = Math.max(0, 1 - (time - this.cur().lastShot) / 90) * 2.5;
+      const reach = 5 - kick;
+      this.gun.setPosition(this.cx + Math.cos(this.aim) * reach, this.cy - 15 + Math.sin(this.aim) * reach * 0.5);
+    } else this.gun.setPosition(this.cx + (facingLeft ? -3 : 3), this.cy - 4);
     this.gun.setRotation(this.aim);
     this.gun.setFlipY(facingLeft);
     this.gun.setDepth(Math.sin(this.aim) < -0.3 ? this.depth - 1 : this.depth + 1);

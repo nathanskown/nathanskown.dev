@@ -2,6 +2,7 @@
 // plus banners and toasts.
 
 import { W, H, txt, TEAL, TEAL_HEX, TOUCH, LOCKED, REDUCED } from '../config.js';
+import { iconKey } from '../art/manifest.js';
 import { SLOTS } from '../data/armor.js';
 import { WEAPONS } from '../data/weapons.js';
 
@@ -65,13 +66,15 @@ export class Hud {
     const p = this.player;
     this.slotUi.forEach((ui, i) => {
       const s = p.slots[i];
-      ui.icon.setTexture(s ? `gun_${s.id}` : 'blank32').setScale(s ? 29 / ui.icon.width : 0.9);
+      ui.icon.setTexture(s ? iconKey(this.scene, `gun_${s.id}`) : 'blank32');
+      ui.icon.setScale(!s ? 0.9 : ui.icon.texture.key.startsWith('icon_') ? Math.min(30 / ui.icon.width, 16 / ui.icon.height) : 29 / ui.icon.width);
       ui.name.setText(s ? `${WEAPONS[s.id].short} L${s.lvl}` : 'EMPTY');
       ui.name.setColor(s ? '#ffffff' : LOCKED);
     });
     this.armorUi.forEach((ui) => {
       const a = this.run.armor[ui.slot];
-      ui.icon.setTexture(a ? `arm_${a.id}` : 'blank32');
+      ui.icon.setTexture(a ? iconKey(this.scene, `arm_${a.id}`) : 'blank32');
+      ui.icon.setScale(ui.icon.texture.key.startsWith('icon_') ? 24 / ui.icon.width : 0.7);
       ui.lvl.setText(a ? String(a.lvl) : '');
       ui.empty.setVisible(!a);
     });

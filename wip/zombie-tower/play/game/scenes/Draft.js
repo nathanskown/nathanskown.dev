@@ -1,6 +1,7 @@
 // Between floors: pick 1 of 3 cards (gear after normal floors, perks after bosses).
 
-import { W, H, TEAL, TEAL_HEX, MAX_BUILT_FLOOR, TOUCH, HINT, LOCKED, txt, button } from '../config.js';
+import { W, H, TEAL, TEAL_HEX, MAX_BUILT_FLOOR, TOUCH, HINT, LOCKED, REDUCED, txt, button } from '../config.js';
+import { iconKey } from '../art/manifest.js';
 import { fadeIn, fadeOut } from '../game/motion.js';
 import { gearDraft, perkDraft, needsReplaceChoice, applyCard } from '../game/cards.js';
 import { derived, saveCheckpoint, isElevator, ELEVATOR_PERK_AFTER } from '../state/run.js';
@@ -22,12 +23,36 @@ export class DraftScene extends Phaser.Scene {
     this.second = !!data.second; // Elevator Run: second pick after the same stop
     this.locked = false;
     this.replacePanel = null; // the scene object is reused between drafts
+    this.overLift = !!data.overLift || (this.scene.isActive('Lift') && this.scene.get('Lift').phase === 'draft');
+  }
+
+  // Fade this scene in/out. Over the elevator, fade only the cards (the doors stay visible behind them).
+  // (with reduced motion on, both switch at once)
+  fadeIn(ms) {
+    if (this.overLift && !REDUCED) { this.cameras.main.setAlpha(0); this.tweens.add({ targets: this.cameras.main, alpha: 1, duration: ms }); }
+    else { this.cameras.main.setAlpha(1); fadeIn(this, ms); }
+  }
+
+  fadeOut(ms, then) {
+    if (this.overLift && !REDUCED) this.tweens.add({ targets: this.cameras.main, alpha: 0, duration: ms, onComplete: then });
+    else fadeOut(this, ms, then);
+  }
+
+  // On to the next floor: ride the elevator if it's waiting, else start the floor directly.
+  toGame(run) {
+    if (this.overLift && this.scene.isActive('Lift')) {
+      this.scene.get('Lift').rideTo(run);
+      this.scene.stop();
+    } else this.scene.start('Game', { run });
   }
 
   create() {
-    fadeIn(this, 250);
-    this.add.tileSprite(W / 2, H / 2, W, H, `floor_${themeFor(Math.min(50, this.run.floor + 1))}`).setAlpha(0.25);
-    this.add.rectangle(W / 2, H / 2, W, H, 0x0d0b12, 0.7);
+    this.fadeIn(250);
+    if (this.overLift) this.add.rectangle(W / 2, H / 2, W, H, 0x0d0b12, 0.55);
+    else {
+      this.add.tileSprite(W / 2, H / 2, W, H, `floor_${themeFor(Math.min(50, this.run.floor + 1))}`).setAlpha(0.25);
+      this.add.rectangle(W / 2, H / 2, W, H, 0x0d0b12, 0.7);
+    }
 
     const isPerk = this.kind === 'perk';
     const elev = isElevator(this.run);
@@ -85,8 +110,9 @@ export class DraftScene extends Phaser.Scene {
     const tag = card.kind === 'perk' ? 'PERK'
       : `${card.kind.toUpperCase()} · ${card.upgrade ? `UPGRADE L${card.toLvl}` : card.toLvl > 1 ? `NEW L${card.toLvl}` : 'NEW'}`;
     const tagT = txt(this, 0, -h / 2 + 14, tag, 8, KIND_HEX[card.kind], { ox: 0.5, oy: 0.5 });
-    const icon = this.add.image(0, -h / 2 + 76, card.icon);
-    icon.setScale(card.kind === 'weapon' ? 96 / icon.width : 2.4);
+    const icon = this.add.image(0, -h / 2 + 76, iconKey(this, card.icon));
+    if (icon.texture.key.startsWith('icon_')) icon.setScale(Math.min(100 / icon.width, 62 / icon.height));
+    else icon.setScale(card.kind === 'weapon' ? 96 / icon.width : 2.4);
     const title = txt(this, 0, -h / 2 + 122, card.title.toUpperCase(), 10, '#ffffff', { ox: 0.5, align: 'center', wrap: w - 20 });
     const desc = txt(this, 0, -h / 2 + 146, card.desc, 8, HINT, { ox: 0.5, align: 'center', wrap: w - 24 });
     const lines = txt(this, 0, -h / 2 + 196, card.lines.join('\n'), 8, '#ffe066', { ox: 0.5, align: 'center', wrap: w - 12, lineSpacing: 4 });
@@ -173,21 +199,21 @@ export class DraftScene extends Phaser.Scene {
     } else {
       run.hp = Math.min(maxHp, run.hp + Math.round(maxHp * 0.25));
     }
-    fadeOut(this, 250, () => {
-      if (run.floor > MAX_BUILT_FLOOR) this.scene.start('End', { mode: 'victory', run });
-      else this.scene.start('Game', { run });
+    this.fadeOut(250, () => {
+      if (run.floor > MAX_BUILT_FLOOR) { this.scene.stop('Lift'); this.scene.start('End', { mode: 'victory', run }); }
+      else this.toGame(run);
     });
   }
 
   proceedElevator() {
     const run = this.run;
     if (this.kind === 'gear' && !this.second) {
-      fadeOut(this, 150, () => this.scene.restart({ run, kind: 'gear', second: true }));
+      this.fadeOut(150, () => this.scene.restart({ run, kind: 'gear', second: true, overLift: this.overLift }));
       return;
     }
     if (this.kind === 'gear' && run.step === ELEVATOR_PERK_AFTER && !run.perkTaken) {
       run.perkTaken = true;
-      fadeOut(this, 150, () => this.scene.restart({ run, kind: 'perk' }));
+      this.fadeOut(150, () => this.scene.restart({ run, kind: 'perk', overLift: this.overLift }));
       return;
     }
     run.step += 1;
@@ -195,6 +221,6 @@ export class DraftScene extends Phaser.Scene {
     const maxHp = derived(run).maxHp;
     if (this.kind === 'perk' || FLOORS[run.floor]?.boss) run.hp = maxHp;
     else run.hp = Math.min(maxHp, run.hp + Math.round(maxHp * 0.25));
-    fadeOut(this, 250, () => this.scene.start('Game', { run }));
+    this.fadeOut(250, () => this.toGame(run));
   }
 }

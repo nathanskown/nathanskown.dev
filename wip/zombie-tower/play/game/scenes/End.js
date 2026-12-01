@@ -1,6 +1,7 @@
 // Death screen and end-of-slice screen.
 
 import { W, H, TEAL_HEX, MAX_BUILT_FLOOR, WIN_KEY, TOUCH, HINT, txt, button, menuKeys } from '../config.js';
+import { charReady, charSprite } from '../game/rig.js';
 import { bumpMercy, newRun, saveCheckpoint, clearResume, MERCY_STEP, newElevatorRun } from '../state/run.js';
 import { fadeIn, fadeOut } from '../game/motion.js';
 import { CREW } from '../data/crew.js';
@@ -13,9 +14,22 @@ export class EndScene extends Phaser.Scene {
     this.run = data.run;
   }
 
+  preload() {
+    if (this.mode === 'victory' && !this.textures.exists('scene_cs08_ending')) this.load.image('scene_cs08_ending', 'art/scenes/cs08_ending.jpg');
+  }
+
   create() {
     fadeIn(this, 300);
     this.add.rectangle(W / 2, H / 2, W, H, 0x0d0b12, 1);
+    if (this.mode === 'victory' && this.textures.exists('scene_cs08_ending')) {
+      // the ending page: Rook on the roof at dawn
+      this.textures.get('scene_cs08_ending').setFilter(0);
+      const art = this.add.image(W / 2, H / 2, 'scene_cs08_ending');
+      const k = Math.max(W / art.width, H / art.height);
+      art.setScale(k).setAlpha(0);
+      this.tweens.add({ targets: art, alpha: 0.5, duration: 1200 });
+      this.tweens.add({ targets: art, scale: k * 1.08, duration: 20000, ease: 'Sine.easeOut' });
+    }
     this.add.image(W / 2, H / 2, 'vignette');
 
     const elev = this.run.mode === 'elevator';
@@ -53,9 +67,10 @@ export class EndScene extends Phaser.Scene {
       txt(this, W / 2, 124, 'THE FOUNDER IS DEAD. THE SUN COMES UP OVER THE ROOFTOP.', 8, '#e8e2d4', { ox: 0.5, align: 'center', wrap });
       txt(this, W / 2, 152 + v, `${this.run.kills} KILLS · ${this.run.perks.length} PERKS · CREW SAVED ${(this.run.crew || []).length}/${CREW.length}`, 10, '#ffe066', { ox: 0.5 });
       txt(this, W / 2, 176 + v, this.run.nightShift ? 'NIGHT SHIFT CLEARED. RESPECT.' : 'NIGHT SHIFT UNLOCKED · NEW CLIMB TO TRY IT', 8, '#c77dff', { ox: 0.5 });
-      const rook = this.add.sprite(W / 2, 226 + v, 'rook').setScale(3);
-      if (this.anims.exists('rook_idle')) rook.play('rook_idle');
-      this.tweens.add({ targets: rook, y: 220 + v, yoyo: true, repeat: -1, duration: 600 });
+      const rook = charReady(this, 'rook') ? charSprite(this, W / 2, 266 + v, 'rook', 'idle', 'S', 1.8)
+        : this.add.sprite(W / 2, 226 + v, 'rook').setScale(3);
+      if (!charReady(this, 'rook') && this.anims.exists('rook_idle')) rook.play('rook_idle');
+      this.tweens.add({ targets: rook, y: rook.y - 6, yoyo: true, repeat: -1, duration: 600 });
       keys(button(this, W / 2, TOUCH ? 336 : 300, 'NEW CLIMB', () => this.go('Setup'), { w: 320 }),
         button(this, W / 2, TOUCH ? 404 : 354, 'MAIN MENU', () => this.go('Menu'), { w: 320, color: 0x6b6580 }));
     }

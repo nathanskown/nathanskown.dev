@@ -10,9 +10,11 @@
 //   THE FOUNDER (50)    phase 1: keeps his distance and throws serum syringes, calls Executives.
 //                       phase 2 (below ~55%): transforms, energy novas, stomps, more Executives.
 
+import { bossCard } from './bossCard.js';
 import { BOSSES } from '../data/enemies.js';
 import { Doorman } from './Doorman.js';
 import { hasArt, locomote, playFor } from './anim.js';
+import { makeRig, charReady } from './rig.js';
 import { SHEETS } from '../art/sheets.js';
 
 const Wrap = (a) => Phaser.Math.Angle.Wrap(a);
@@ -28,6 +30,7 @@ class Boss extends Phaser.Physics.Arcade.Sprite {
     this.kind = id;
     this.artKey = key;
     this.real = hasArt(scene, key);
+    this.rig = makeRig(this, key);
     this.bossName = d.name;
     this.maxHp = d.hp;
     this.hp = d.hp;
@@ -81,6 +84,7 @@ class Boss extends Phaser.Physics.Arcade.Sprite {
     const [what, extra] = spec.split(':');
     if (what === 'fx') playFor(this, `${extra}_play`, ms, t);
     else if (what === 'loop') playFor(this, `${this.artKey}_${extra}`, ms, t, { loop: true });
+    else if (what === 'hold' && this.rig) this.rig.freeze(extra === 'idle' ? 'idle' : 'walk', ms, t);
     else if (what === 'hold') {
       this.anims.stop();
       this.setTexture(this.artKey, SHEETS[this.artKey].cols * { idle: 0, down: 1, up: 2, side: 3 }[extra]);
@@ -578,13 +582,15 @@ class Founder extends Boss {
         game.cameras.main.shake(50, 0.004 + t * 0.01);
         if (time > this.stateUntil) {
           this.clearTint();
-          if (this.real && hasArt(this.scene, 'founder2')) { this.artKey = 'founder2'; this.animLock = 0; this.play('founder2_idle'); }
+          if (this.rig && charReady(this.scene, 'founder2')) { this.artKey = 'founder2'; this.rig.setKey('founder2'); }
+          else if (this.real && hasArt(this.scene, 'founder2')) { this.artKey = 'founder2'; this.animLock = 0; this.play('founder2_idle'); }
           else this.setTexture('founder2');
           this.invulnerable = false;
           this.speed = this.d.speed;
           game.cameras.main.flash(400, 61, 255, 197);
           game.ring(this.cx, this.cy, 200);
           game.toast('PHASE 2', '#3dffc5');
+          bossCard(game, 'founder2', 'THE FOUNDER', 'PHASE 2 · NO LONGER HUMAN', 2200);
           this.state = 'move';
           this.nextAttack = time + 1000;
         }

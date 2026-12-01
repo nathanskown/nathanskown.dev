@@ -14,7 +14,8 @@
     html, body { margin: 0; height: 100%; background: #0d0b12; overflow: hidden; }
     body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     #game { width: 100vw; height: 100vh; height: 100dvh; }
-    canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    /* smooth scaling: most of the art is now pre-rendered 3D, which looks jagged with pixelated scaling */
+    canvas { image-rendering: auto; }
     [hidden] { display: none !important; }
 
     /* Phone held upright: the game needs landscape, so cover it with a "turn your phone" screen. */
@@ -61,50 +62,56 @@
   <script type="importmap">
   {
     "imports": {
-      "./game/art/manifest.js": "./game/art/manifest.js?v=6a47f64c",
-      "./game/art/monsters.js": "./game/art/monsters.js?v=6a47f64c",
-      "./game/art/pixel.js": "./game/art/pixel.js?v=6a47f64c",
-      "./game/art/placeholders.js": "./game/art/placeholders.js?v=6a47f64c",
-      "./game/art/sheets.js": "./game/art/sheets.js?v=6a47f64c",
-      "./game/art/themes.js": "./game/art/themes.js?v=6a47f64c",
-      "./game/art/tiles.js": "./game/art/tiles.js?v=6a47f64c",
-      "./game/config.js": "./game/config.js?v=6a47f64c",
-      "./game/data/armor.js": "./game/data/armor.js?v=6a47f64c",
-      "./game/data/crew.js": "./game/data/crew.js?v=6a47f64c",
-      "./game/data/enemies.js": "./game/data/enemies.js?v=6a47f64c",
-      "./game/data/floors.js": "./game/data/floors.js?v=6a47f64c",
-      "./game/data/mods.js": "./game/data/mods.js?v=6a47f64c",
-      "./game/data/perks.js": "./game/data/perks.js?v=6a47f64c",
-      "./game/data/weapons.js": "./game/data/weapons.js?v=6a47f64c",
-      "./game/fullscreen.js": "./game/fullscreen.js?v=6a47f64c",
-      "./game/game/Bosses.js": "./game/game/Bosses.js?v=6a47f64c",
-      "./game/game/Doorman.js": "./game/game/Doorman.js?v=6a47f64c",
-      "./game/game/FlowField.js": "./game/game/FlowField.js?v=6a47f64c",
-      "./game/game/Hud.js": "./game/game/Hud.js?v=6a47f64c",
-      "./game/game/Player.js": "./game/game/Player.js?v=6a47f64c",
-      "./game/game/Touch.js": "./game/game/Touch.js?v=6a47f64c",
-      "./game/game/Zombie.js": "./game/game/Zombie.js?v=6a47f64c",
-      "./game/game/aim.js": "./game/game/aim.js?v=6a47f64c",
-      "./game/game/anim.js": "./game/game/anim.js?v=6a47f64c",
-      "./game/game/cards.js": "./game/game/cards.js?v=6a47f64c",
-      "./game/game/decorate.js": "./game/game/decorate.js?v=6a47f64c",
-      "./game/game/motion.js": "./game/game/motion.js?v=6a47f64c",
-      "./game/main.js": "./game/main.js?v=6a47f64c",
-      "./game/scenes/Boot.js": "./game/scenes/Boot.js?v=6a47f64c",
-      "./game/scenes/Draft.js": "./game/scenes/Draft.js?v=6a47f64c",
-      "./game/scenes/End.js": "./game/scenes/End.js?v=6a47f64c",
-      "./game/scenes/Game.js": "./game/scenes/Game.js?v=6a47f64c",
-      "./game/scenes/Menu.js": "./game/scenes/Menu.js?v=6a47f64c",
-      "./game/scenes/Pause.js": "./game/scenes/Pause.js?v=6a47f64c",
-      "./game/scenes/Setup.js": "./game/scenes/Setup.js?v=6a47f64c",
-      "./game/state/meta.js": "./game/state/meta.js?v=6a47f64c",
-      "./game/state/run.js": "./game/state/run.js?v=6a47f64c",
-      "./game/state/settings.js": "./game/state/settings.js?v=6a47f64c"
+      "./game/art/chars.js": "./game/art/chars.js?v=3b36e409",
+      "./game/art/fx.js": "./game/art/fx.js?v=3b36e409",
+      "./game/art/manifest.js": "./game/art/manifest.js?v=3b36e409",
+      "./game/art/monsters.js": "./game/art/monsters.js?v=3b36e409",
+      "./game/art/pixel.js": "./game/art/pixel.js?v=3b36e409",
+      "./game/art/placeholders.js": "./game/art/placeholders.js?v=3b36e409",
+      "./game/art/sheets.js": "./game/art/sheets.js?v=3b36e409",
+      "./game/art/themes.js": "./game/art/themes.js?v=3b36e409",
+      "./game/art/tiles.js": "./game/art/tiles.js?v=3b36e409",
+      "./game/config.js": "./game/config.js?v=3b36e409",
+      "./game/data/armor.js": "./game/data/armor.js?v=3b36e409",
+      "./game/data/crew.js": "./game/data/crew.js?v=3b36e409",
+      "./game/data/enemies.js": "./game/data/enemies.js?v=3b36e409",
+      "./game/data/floors.js": "./game/data/floors.js?v=3b36e409",
+      "./game/data/mods.js": "./game/data/mods.js?v=3b36e409",
+      "./game/data/perks.js": "./game/data/perks.js?v=3b36e409",
+      "./game/data/weapons.js": "./game/data/weapons.js?v=3b36e409",
+      "./game/fullscreen.js": "./game/fullscreen.js?v=3b36e409",
+      "./game/game/Bosses.js": "./game/game/Bosses.js?v=3b36e409",
+      "./game/game/Doorman.js": "./game/game/Doorman.js?v=3b36e409",
+      "./game/game/FlowField.js": "./game/game/FlowField.js?v=3b36e409",
+      "./game/game/Hud.js": "./game/game/Hud.js?v=3b36e409",
+      "./game/game/Player.js": "./game/game/Player.js?v=3b36e409",
+      "./game/game/Touch.js": "./game/game/Touch.js?v=3b36e409",
+      "./game/game/Zombie.js": "./game/game/Zombie.js?v=3b36e409",
+      "./game/game/aim.js": "./game/game/aim.js?v=3b36e409",
+      "./game/game/anim.js": "./game/game/anim.js?v=3b36e409",
+      "./game/game/bossCard.js": "./game/game/bossCard.js?v=3b36e409",
+      "./game/game/cards.js": "./game/game/cards.js?v=3b36e409",
+      "./game/game/decorate.js": "./game/game/decorate.js?v=3b36e409",
+      "./game/game/introVideo.js": "./game/game/introVideo.js?v=3b36e409",
+      "./game/game/motion.js": "./game/game/motion.js?v=3b36e409",
+      "./game/game/rig.js": "./game/game/rig.js?v=3b36e409",
+      "./game/main.js": "./game/main.js?v=3b36e409",
+      "./game/scenes/Boot.js": "./game/scenes/Boot.js?v=3b36e409",
+      "./game/scenes/Draft.js": "./game/scenes/Draft.js?v=3b36e409",
+      "./game/scenes/End.js": "./game/scenes/End.js?v=3b36e409",
+      "./game/scenes/Game.js": "./game/scenes/Game.js?v=3b36e409",
+      "./game/scenes/Lift.js": "./game/scenes/Lift.js?v=3b36e409",
+      "./game/scenes/Menu.js": "./game/scenes/Menu.js?v=3b36e409",
+      "./game/scenes/Pause.js": "./game/scenes/Pause.js?v=3b36e409",
+      "./game/scenes/Setup.js": "./game/scenes/Setup.js?v=3b36e409",
+      "./game/state/meta.js": "./game/state/meta.js?v=3b36e409",
+      "./game/state/run.js": "./game/state/run.js?v=3b36e409",
+      "./game/state/settings.js": "./game/state/settings.js?v=3b36e409"
     }
   }
   </script>  <!-- /import map -->
   <!-- Phaser 3.88.2 game framework, kept in the project (the website only allows its own scripts). -->
-  <script src="vendor/phaser.min.js?v=6a47f64c"></script>
+  <script src="vendor/phaser.min.js?v=3b36e409"></script>
 </head>
 <body>
   <div id="game"></div>
@@ -123,7 +130,7 @@
     <button type="button" data-act="reload">RELOAD</button>
     <button type="button" data-act="melee">SHOVE</button>
   </div>
-  <script src="game/fullscreen.js?v=6a47f64c"></script>
-  <script type="module" src="game/main.js?v=6a47f64c"></script>
+  <script src="game/fullscreen.js?v=3b36e409"></script>
+  <script type="module" src="game/main.js?v=3b36e409"></script>
 </body>
 </html>

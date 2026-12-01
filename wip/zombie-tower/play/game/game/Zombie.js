@@ -12,6 +12,7 @@
 
 import { ENEMIES } from '../data/enemies.js';
 import { hasArt, locomote, playFor, effect } from './anim.js';
+import { makeRig } from './rig.js';
 
 const Wrap = (a) => Phaser.Math.Angle.Wrap(a);
 
@@ -24,6 +25,7 @@ export class Zombie extends Phaser.Physics.Arcade.Sprite {
     this.kind = type;
     this.artKey = type;
     this.real = hasArt(scene, type);
+    this.rig = makeRig(this, type);
     if (scene.anims.exists(`${type}_play`)) this.play(`${type}_play`); // blob wiggle
     this.cracked = false;
     this.isBoss = false;

@@ -5,6 +5,7 @@
 
 import { BOSSES } from '../data/enemies.js';
 import { hasArt, locomote, playFor } from './anim.js';
+import { makeRig } from './rig.js';
 
 const SLAM_R = 120;
 
@@ -17,6 +18,7 @@ export class Doorman extends Phaser.Physics.Arcade.Sprite {
     this.kind = 'doorman';
     this.artKey = 'doorman';
     this.real = hasArt(scene, 'doorman');
+    this.rig = makeRig(this, 'doorman');
     this.bossName = d.name;
     this.maxHp = Math.round(d.hp * hpScale);
     this.hp = this.maxHp;

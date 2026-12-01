@@ -7,6 +7,27 @@
 // Keep the same canvas size as the placeholder (32x32 characters, 64x64 bosses)
 // or adjust the hitbox in the matching game class.
 
+// Painted item icons (builder package v2): guns cut from 06_items_weapons_armor/weapons_sheet.jpg by
+// tools/key_cut.swift (all 14 weapons; also the gun Rook holds), armor from icons_64.
+// Loaded as icon_<key>; items without one keep their code-drawn icon.
+export const GUN_IDS = ['pistol', 'nailgun', 'shotgun', 'smg', 'revolver', 'rifle', 'carbine', 'stapler', 'torch',
+  'plasma', 'breacher', 'launcher', 'minigun', 'railgun'];
+export const ICONS = [...GUN_IDS.map((g) => `gun_${g}`), 'arm_riot', 'arm_vest', 'arm_kevlar', 'arm_hazsuit', 'arm_exoframe'];
+
+// Seamless painted floors (art/floors/<theme>.jpg), made from the package's tileset sheets by tools/make_floor.swift.
+// The lobby's marble checkerboard is drawn in code (art/fx.js) because the painted one is at an angle.
+export const PAINTED_FLOORS = ['garage', 'office', 'labs', 'containment', 'executive', 'rooftop'];
+export const FLOOR_TINT = { labs: 0xd8ecf0 };
+
+// Length of each painted gun in Rook's hands (world px).
+export const GUN_LEN = { pistol: 12, revolver: 13, stapler: 12, nailgun: 13, launcher: 13, smg: 17, carbine: 20,
+  minigun: 22, shotgun: 23, breacher: 23, torch: 22, plasma: 23, rifle: 25, railgun: 25 };
+
+// Texture key for an item's icon: the painted one if it loaded, else the code-drawn one.
+export function iconKey(scene, key) {
+  return scene.textures.exists(`icon_${key}`) ? `icon_${key}` : key;
+}
+
 export const REAL_ART = {
   // example: crate: 'art/props/crate.png',
 };
