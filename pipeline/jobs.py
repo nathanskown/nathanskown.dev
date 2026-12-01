@@ -2133,7 +2133,9 @@ def notes():
     """Monthly data notes (first week of each month): findings computed from the site's own data files."""
     from . import notes as _notes
     n = _notes.main()
-    record("data notes", True, note=(n or {}).get("month") or "no note due")
+    if n is False:
+        raise RuntimeError("the notes index names a month whose file is missing")
+    record("data notes", True, note=(n or {}).get("month") if isinstance(n, dict) else "no note due")
 
 
 def fed():

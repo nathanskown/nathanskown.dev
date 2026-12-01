@@ -84,9 +84,11 @@ jobs:
             echo "::error::could not push after 3 tries ($1)"
             return 1
           }
+          fail=0
           for job in $(python -m pipeline.run plan); do
             echo "::group::$job"
-            python -m pipeline.run "$job" || echo "job $job exited with an error"
+            python -m pipeline.run "$job" || { echo "::error::job $job failed"; fail=1; }
             echo "::endgroup::"
-            commit "$job"
+            commit "$job" || fail=1
           done
+          exit "$fail"
