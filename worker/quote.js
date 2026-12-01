@@ -13,7 +13,7 @@ import { cacheError } from "./guard.js";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 7; // bump when the output changes: new cache namespace, and the deploy check waits for it
+const API_VERSION = 8; // bump when the output changes: new cache namespace, and the deploy check waits for it
 const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
 // Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
 // (the cached submissions/concept fetches still count as requests).
@@ -125,7 +125,7 @@ function rssItems(xml) {
   return out;
 }
 
-async function partPrice(sym) {
+export async function partPrice(sym) {
   const [d1, d5, y5, spx, news] = await Promise.allSettled([
     // the S&P 500's 5-year series only feeds beta, so one copy a few hours old is fine for every ticker
     chart(sym, "1d", "5m"), chart(sym, "5d", "30m"), chart(sym, "5y", "1d", "div", 900), chart("^GSPC", "5y", "1d", null, 21600),
@@ -145,13 +145,14 @@ async function partPrice(sym) {
     for (const [key, days] of [["1M", 31], ["6M", 183], ["1Y", 366]]) charts[key] = pack(...sliceSince(t, c, now - days * 86400));
     charts.YTD = pack(...sliceSince(t, c, yearStart));
     charts["5Y"] = pack(t, c, 5);
+    const px = quote.price;
     const k0 = t.findIndex((x) => x >= yearStart);
     const priorClose = k0 > 0 ? c[k0 - 1] : null;
-    if (price && priorClose) ytd = (price / priorClose - 1) * 100;
+    if (px && priorClose) ytd = (px / priorClose - 1) * 100;
     const [, c1] = sliceSince(t, c, now - 365 * 86400);
-    if (c1.length && price) y1 = (price / c1[0] - 1) * 100;
+    if (c1.length && px) y1 = (px / c1[0] - 1) * 100;
     const divTtm = Object.entries(div).filter(([ts]) => +ts >= now - 365 * 86400).reduce((a, [, x]) => a + x, 0);
-    stats.divYield = price && divTtm ? r((divTtm / price) * 100, 2) : 0;
+    stats.divYield = px && divTtm ? r((divTtm / px) * 100, 2) : 0;
     const vols = v.slice(-63).filter(Boolean);
     stats.avgVol3m = vols.length ? r(vols.reduce((a, x) => a + x, 0) / vols.length, 0) : null;
     if (spx.status === "fulfilled" && t.length > 300) {

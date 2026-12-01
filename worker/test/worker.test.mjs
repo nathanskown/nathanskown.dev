@@ -13,7 +13,7 @@ register("data:text/javascript," + encodeURIComponent(`
 
 const { dispatchesFor, cronMatches, fieldMatches, SCHEDULES } = await import("../cron.js");
 const { rateKey, bucketFor, allowLocal, errorTtl } = await import("../guard.js");
-const { errorCode } = await import("../quote.js");
+const { errorCode, partPrice } = await import("../quote.js");
 const { isWebLink } = await import("../live.js");
 const { cleanParams } = await import("../sports.js");
 const { ipHashInput, readJson, MusicBoard } = await import("../music.js");
@@ -86,6 +86,32 @@ test("rate-limit keys and buckets", () => {
   for (let i = 0; i < 10; i++) if (allowLocal("k", 3, t)) ok++;
   assert.equal(ok, 3);
   assert.ok(allowLocal("k", 3, t + 61000), "new window");
+});
+
+test("part=price computes the year change from the quote price", async () => {
+  const real = globalThis.fetch;
+  const day = (iso) => Date.parse(iso) / 1000;
+  const chart = (price) => ({
+    chart: { result: [{
+      meta: { regularMarketPrice: price, chartPreviousClose: price - 1, regularMarketTime: day("2026-11-30T15:00:00Z"), currency: "USD", longName: "Apple", fiftyTwoWeekHigh: 200, fiftyTwoWeekLow: 100 },
+      timestamp: [day("2025-12-15T15:00:00Z"), day("2026-01-02T15:00:00Z"), day("2026-11-28T15:00:00Z")],
+      indicators: { quote: [{ close: [price - 10, price - 5, price], volume: [1e6, 1e6, 1e6] }] },
+    }] },
+  });
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes("headline")) return new Response("<rss></rss>", { status: 200 });
+    const price = u.includes("GSPC") ? 7000 : 100;
+    return new Response(JSON.stringify(chart(price)), { status: 200 });
+  };
+  try {
+    const out = await partPrice("AAPL");
+    assert.equal(out.quote.price, 100);
+    assert.equal(typeof out.ytd, "number");
+    assert.ok(out.charts["1D"].c.length > 0);
+  } finally {
+    globalThis.fetch = real;
+  }
 });
 
 test("error answers: short codes, cache times", () => {
@@ -214,7 +240,7 @@ test("part=lite: one Yahoo call, small answer", async () => {
   assert.equal(calls.length, 1);
   assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=1d&interval=1d/);
   assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: 1764600000, currency: "USD", name: "Test Co" });
-  assert.equal(j.api, 7);
+  assert.equal(j.api, 8);
   assert.match(res.headers.get("cache-control"), /max-age=120/);
 });
 
