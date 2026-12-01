@@ -230,6 +230,13 @@ export class MusicBoard extends DurableObject {
              lastItem: s.n >= TOTAL, reveal: revealOf(s.game, item, s.cur) };
   }
 
+  // Whether today's schedule is loaded. No songs, artists, or session: the status page calls this.
+  async dailyReady() {
+    const day = await this.ctx.storage.get("sched:" + chicagoDate());
+    const ok = (g) => !!(day && Array.isArray(day[g]) && day[g].length >= TOTAL);
+    return { ready: ok("track") && ok("artist") };
+  }
+
   async daily(b, ipHash) {
     const a = String(b.a || "");
     const date = chicagoDate();
@@ -417,6 +424,11 @@ export async function handleMusic(request, env) {
       return json(await stub.putSchedule(b.days, b.replaceFuture === true));
     }
     return json({ error: "not_found" }, 404);
+  }
+
+  if (url.pathname === "/api/music/daily" && request.method === "GET") {
+    const r = await stub.dailyReady();
+    return json(r.ready ? { ready: true } : { error: "daily_unavailable" }, r.ready ? 200 : 503, { "cache-control": "no-store" });
   }
 
   if ((url.pathname === "/api/music/daily" || url.pathname === "/api/music/score") && request.method === "POST") {

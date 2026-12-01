@@ -203,6 +203,14 @@ async function playAll(board, ip, how) {
   return sid;
 }
 
+test("music daily ready says whether a schedule is loaded and nothing else", async () => {
+  const storage = fakeStorage();
+  const board = new MusicBoard({ storage }, {});
+  assert.deepEqual(await board.dailyReady(), { ready: false });
+  storage.m.set("sched:" + chicagoToday(), { track: [0, 1, 2, 3, 4], artist: [0, 1, 2, 3, 4] });
+  assert.deepEqual(await board.dailyReady(), { ready: true });
+});
+
 test("music: a second run from the same connection can't be posted", async () => {
   const storage = fakeStorage();
   const board = new MusicBoard({ storage }, {});
