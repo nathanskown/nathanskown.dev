@@ -98,6 +98,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
+    // physics stops at the floor's edges (the canvas is RES x bigger than the world, so the default would not)
+    this.physics.world.setBounds(0, 0, W, H);
     for (const k of this.bossChars()) defineChar(this, k);
     if (!this.scene.isActive('Lift')) fadeIn(this, 300); // else the elevator doors reveal it
     this.buildMap();
@@ -127,7 +129,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.zombies, this.zombies);
     this.physics.add.collider(this.player, this.zombies, (_p, z) => this.onBite(z));
     this.physics.add.collider(this.bullets, this.walls, (b) => this.bulletHitWall(b));
-    this.physics.add.overlap(this.bullets, this.zombies, (b, z) => this.onBulletHit(b, z));
+    // bullets vs zombies: see bulletHits()
     this.physics.add.collider(this.shots, this.walls, (s) => this.shotHitWall(s));
     this.physics.add.overlap(this.player, this.shots, (_p, s) => this.onShotHit(s));
     this.physics.add.overlap(this.player, this.medkits, (_p, m) => this.pickMedkit(m));
@@ -361,7 +363,7 @@ export class GameScene extends Phaser.Scene {
     if (this.lastInput === 'touch') fire = this.touchAim(mx, my);
     else {
       this.target = null;
-      if (this.lastInput === 'mouse') p.aim = Math.atan2(mouse.worldY - p.cy, mouse.worldX - p.cx);
+      if (this.lastInput === 'mouse') p.aim = Math.atan2(mouse.worldY - p.handY, mouse.worldX - p.cx);
       else if (mx || my) p.aim = Math.atan2(my, mx);
       fire = mouse.leftButtonDown();
     }
@@ -383,10 +385,12 @@ export class GameScene extends Phaser.Scene {
     p.updateVisual(time);
     this.flow.update(p.cx, p.cy);
     for (const z of this.zombies.getChildren().slice()) { z.updateAI(time, delta, this); this.keepInside(z, time); }
+    this.keepInside(p, time); // a crowd can shove the player into a wall too
 
     for (const b of this.bullets.getChildren().slice()) {
-      if (time > b.dieAt) { if (b.blast) this.explode(b.x, b.y, b.blast, b.dmg); b.destroy(); }
+      if (time > b.dieAt) { if (b.blast) this.explode(b.x, b.y + b.lift, b.blast, b.dmg); b.destroy(); }
     }
+    this.bulletHits();
     for (const s of this.shots.getChildren().slice()) {
       if (time > s.dieAt) s.destroy();
       else if (s.spin) s.rotation += delta * 0.015;
@@ -452,7 +456,7 @@ export class GameScene extends Phaser.Scene {
   // reach it and the floor never clears. If one sits inside a wall for a moment, put it on the
   // nearest open tile.
   keepInside(z, time) {
-    if (!z.alive || !z.body) return;
+    if (z.alive === false || !z.body) return;
     const c = Math.floor(z.cx / TILE), r = Math.floor(z.cy / TILE);
     const open = r >= 0 && r < ROWS && c >= 0 && c < COLS && !this.solid[r][c];
     if (open) { z.stuckSince = 0; return; }
@@ -557,6 +561,7 @@ export class GameScene extends Phaser.Scene {
     const mods = p.stats.mods;
     const lastRound = s.ammo === 0 && mods.boom;
     const { x: mx, y: my } = p.muzzle();
+    const lift = p.cy - p.handY; // gun height above the feet
     for (let i = 0; i < s.st.pellets; i++) {
       const ang = p.aim + (Math.random() * 2 - 1) * s.st.spread;
       const tracer = !s.st.proj;
@@ -564,6 +569,8 @@ export class GameScene extends Phaser.Scene {
       b.setRotation(ang).setDepth(945);
       if (tracer) b.setBlendMode('ADD').setScale(s.st.pellets > 1 ? 0.5 : 0.7, 0.8);
       b.body.setSize(6, 6);
+      b.lift = lift;
+      b.px = p.cx; b.py = p.cy; // hit test starts at the shooter's feet, so point-blank shots land
       b.body.setVelocity(Math.cos(ang) * s.st.speed, Math.sin(ang) * s.st.speed);
       const crit = Math.random() < p.stats.crit;
       b.dmg = s.st.dmg * (crit ? 2 : 1);
@@ -613,14 +620,33 @@ export class GameScene extends Phaser.Scene {
 
   bulletHitWall(b) {
     if (b.bounces > 0 && !b.blast && this.ricochet(b)) return;
-    if (b.blast) this.explode(b.x, b.y, b.blast, b.dmg);
+    if (b.blast) this.explode(b.x, b.y + b.lift, b.blast, b.dmg);
     else { this.emitters.spark.explode(3, b.x, b.y); this.emitters.glow.explode(2, b.x, b.y); }
     b.destroy();
   }
 
+  // Bullets are drawn at gun height, but zombies are hit at their feet (their physics circles), so each
+  // bullet's ground point (b.y + b.lift) is tested along the whole path it moved this frame (no tunnelling).
+  bulletHits() {
+    const zs = this.zombies.getChildren();
+    for (const b of this.bullets.getChildren().slice()) {
+      if (!b.active) continue;
+      const x1 = b.x, y1 = b.y + b.lift, x0 = b.px, y0 = b.py;
+      b.px = x1; b.py = y1;
+      const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1;
+      for (const z of zs) {
+        if (!b.active) break;
+        if (!z.alive || !z.body || b.hit.has(z)) continue;
+        const zx = z.body.center.x, zy = z.body.center.y;
+        const t = Math.max(0, Math.min(1, ((zx - x0) * dx + (zy - y0) * dy) / l2));
+        if (Math.hypot(x0 + dx * t - zx, y0 + dy * t - zy) <= z.body.halfWidth + 3) this.onBulletHit(b, z);
+      }
+    }
+  }
+
   onBulletHit(b, z) {
     if (!b.active || !z.alive || b.hit.has(z)) return;
-    if (b.blast) { this.explode(b.x, b.y, b.blast, b.dmg); b.destroy(); return; }
+    if (b.blast) { this.explode(b.x, b.y + b.lift, b.blast, b.dmg); b.destroy(); return; }
     if (z.blocks?.(b)) {
       this.emitters.spark.explode(5, b.x, b.y);
       z.shieldHit(b.dmg, this);
@@ -864,10 +890,10 @@ export class GameScene extends Phaser.Scene {
     let best = null, bd = Infinity;
     for (const z of this.zombies.getChildren()) {
       if (!z.alive || !z.body || b.hit.has(z)) continue;
-      const d = Math.hypot(z.cx - b.x, z.cy - b.y);
+      const d = Math.hypot(z.cx - b.x, z.cy - (b.y + b.lift));
       if (d < bd && d < range) { best = z; bd = d; }
     }
-    const ang = best ? Math.atan2(best.cy - b.y, best.cx - b.x) : b.rotation + Math.PI;
+    const ang = best ? Math.atan2(best.cy - (b.y + b.lift), best.cx - b.x) : b.rotation + Math.PI;
     b.body.setVelocity(Math.cos(ang) * b.speed, Math.sin(ang) * b.speed);
     b.setRotation(ang);
     b.dieAt = this.time.now + (range / b.speed) * 1000;

@@ -51,6 +51,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   get cx() { return this.body.center.x; }
   get cy() { return this.body.center.y; }
+  // Height the gun is held at (world y). Bullets fly at this height but hit at foot level (Game.bulletHits).
+  get handY() { return this.cy - (this.rig ? 15 : 4); }
 
   swap() {
     const other = 1 - this.slotIdx;
@@ -150,8 +152,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       // held at chest height, pushed out along the aim (a little recoil kick after each shot)
       const kick = Math.max(0, 1 - (time - this.cur().lastShot) / 90) * 2.5;
       const reach = 5 - kick;
-      this.gun.setPosition(this.cx + Math.cos(this.aim) * reach, this.cy - 15 + Math.sin(this.aim) * reach * 0.5);
-    } else this.gun.setPosition(this.cx + (facingLeft ? -3 : 3), this.cy - 4);
+      this.gun.setPosition(this.cx + Math.cos(this.aim) * reach, this.handY + Math.sin(this.aim) * reach * 0.5);
+    } else this.gun.setPosition(this.cx + (facingLeft ? -3 : 3), this.handY);
     this.gun.setRotation(this.aim);
     this.gun.setFlipY(facingLeft);
     this.gun.setDepth(Math.sin(this.aim) < -0.3 ? this.depth - 1 : this.depth + 1);
