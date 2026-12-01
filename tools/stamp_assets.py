@@ -30,7 +30,7 @@ def stamp_text(text):
 
 
 # WIP games: folder -> does it need an import map for ES module imports
-GAMES = {"wip/nuke-survival-story": False, "wip/zombie-tower/play": True}
+GAMES = {"wip/nuke-survival-story": False, "wip/redrawn": False, "wip/zombie-tower/play": True}
 LOCAL = re.compile(r'((?:src|href)=")((?![a-z]+:|/)[A-Za-z0-9_./-]+\.(?:css|js))(?:\?v=[^"]*)?(")')
 IMAP = re.compile(r"(<!-- import map:[^\n]*-->\n)(.*?)(\s*<!-- /import map -->)", re.S)
 

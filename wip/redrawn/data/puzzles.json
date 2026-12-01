@@ -1,0 +1,1610 @@
+{
+ "puzzles": [
+  {
+   "id": "abbey-road",
+   "album": "Abbey Road",
+   "artist": "The Beatles",
+   "year": 1969,
+   "aliases": [],
+   "artistAliases": [
+    "beatles"
+   ],
+   "decade": 1960,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Abbey_Road",
+   "creditLabel": "Wikipedia",
+   "composition": "Four figures cross a zebra crossing in single file, trees on both sides.",
+   "styles": [
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/abbey-road/01-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). Four people walk in single file across a striped road crossing, trees on both sides and a white car parked at the left."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/abbey-road/02-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). Four people walk in single file across a striped road crossing, trees on both sides and a white car parked at the left."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/abbey-road/03-illuminated.svg",
+     "alt": "Illuminated manuscript (placeholder). Four people walk in single file across a striped road crossing, trees on both sides and a white car parked at the left."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/abbey-road/04-pixel.svg",
+     "alt": "16-bit game box (placeholder). Four people walk in single file across a striped road crossing, trees on both sides and a white car parked at the left."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/abbey-road/05-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). Four people walk in single file across a striped road crossing, trees on both sides and a white car parked at the left."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/abbey-road/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). Four people walk in single file across a striped road crossing, trees on both sides and a white car parked at the left."
+    }
+   ]
+  },
+  {
+   "id": "sgt-pepper",
+   "album": "Sgt. Pepper's Lonely Hearts Club Band",
+   "artist": "The Beatles",
+   "year": 1967,
+   "aliases": [
+    "sgt pepper",
+    "sergeant pepper",
+    "sgt peppers",
+    "sergeant peppers lonely hearts club band"
+   ],
+   "artistAliases": [
+    "beatles"
+   ],
+   "decade": 1960,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Sgt._Pepper%27s_Lonely_Hearts_Club_Band",
+   "creditLabel": "Wikipedia",
+   "composition": "A packed crowd of faces behind four uniformed figures, a bass drum and a flowerbed.",
+   "styles": [
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/sgt-pepper/01-blueprint.svg",
+     "alt": "Blueprint (placeholder). A packed crowd of faces fills the top. In front, four figures in bright uniforms stand behind a large drum, above a bed of red and yellow flowers."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/sgt-pepper/02-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). A packed crowd of faces fills the top. In front, four figures in bright uniforms stand behind a large drum, above a bed of red and yellow flowers."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/sgt-pepper/03-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). A packed crowd of faces fills the top. In front, four figures in bright uniforms stand behind a large drum, above a bed of red and yellow flowers."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/sgt-pepper/04-pixel.svg",
+     "alt": "16-bit game box (placeholder). A packed crowd of faces fills the top. In front, four figures in bright uniforms stand behind a large drum, above a bed of red and yellow flowers."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/sgt-pepper/05-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A packed crowd of faces fills the top. In front, four figures in bright uniforms stand behind a large drum, above a bed of red and yellow flowers."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/sgt-pepper/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A packed crowd of faces fills the top. In front, four figures in bright uniforms stand behind a large drum, above a bed of red and yellow flowers."
+    }
+   ]
+  },
+  {
+   "id": "velvet-underground-nico",
+   "album": "The Velvet Underground & Nico",
+   "artist": "The Velvet Underground & Nico",
+   "year": 1967,
+   "aliases": [
+    "vu and nico",
+    "banana album",
+    "velvet underground and nico",
+    "the banana album"
+   ],
+   "artistAliases": [
+    "velvet underground",
+    "the velvet underground",
+    "nico"
+   ],
+   "decade": 1960,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Velvet_Underground_%26_Nico",
+   "creditLabel": "Wikipedia",
+   "composition": "A single banana on a white field.",
+   "styles": [
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/velvet-underground-nico/01-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). A single banana lies diagonally on a plain white field, its tip a darker brown."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/velvet-underground-nico/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A single banana lies diagonally on a plain white field, its tip a darker brown."
+    },
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/velvet-underground-nico/03-crayon.svg",
+     "alt": "Kid's crayon drawing (placeholder). A single banana lies diagonally on a plain white field, its tip a darker brown."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/velvet-underground-nico/04-lego.svg",
+     "alt": "Brick-built diorama (placeholder). A single banana lies diagonally on a plain white field, its tip a darker brown."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/velvet-underground-nico/05-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A single banana lies diagonally on a plain white field, its tip a darker brown."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/velvet-underground-nico/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A single banana lies diagonally on a plain white field, its tip a darker brown."
+    }
+   ]
+  },
+  {
+   "id": "dark-side-of-the-moon",
+   "album": "The Dark Side of the Moon",
+   "artist": "Pink Floyd",
+   "year": 1973,
+   "aliases": [
+    "dark side of the moon",
+    "dsotm",
+    "dark side"
+   ],
+   "artistAliases": [],
+   "decade": 1970,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Dark_Side_of_the_Moon",
+   "creditLabel": "Wikipedia",
+   "composition": "A triangular prism on a black field; a thin white beam enters from the left and leaves as a fan of spectral colors.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/dark-side-of-the-moon/01-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). A triangle sits on a black field. A thin white line comes in from the left and leaves the triangle as a fan of six colored bands."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/dark-side-of-the-moon/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A triangle sits on a black field. A thin white line comes in from the left and leaves the triangle as a fan of six colored bands."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/dark-side-of-the-moon/03-illuminated.svg",
+     "alt": "Illuminated manuscript (placeholder). A triangle sits on a black field. A thin white line comes in from the left and leaves the triangle as a fan of six colored bands."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/dark-side-of-the-moon/04-pixel.svg",
+     "alt": "16-bit game box (placeholder). A triangle sits on a black field. A thin white line comes in from the left and leaves the triangle as a fan of six colored bands."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/dark-side-of-the-moon/05-poster.svg",
+     "alt": "Mid-century poster (placeholder). A triangle sits on a black field. A thin white line comes in from the left and leaves the triangle as a fan of six colored bands."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/dark-side-of-the-moon/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A triangle sits on a black field. A thin white line comes in from the left and leaves the triangle as a fan of six colored bands."
+    }
+   ]
+  },
+  {
+   "id": "led-zeppelin-iv",
+   "album": "Led Zeppelin IV",
+   "artist": "Led Zeppelin",
+   "year": 1971,
+   "aliases": [
+    "iv",
+    "zoso",
+    "led zeppelin 4",
+    "lz iv",
+    "lz4",
+    "untitled"
+   ],
+   "artistAliases": [
+    "zeppelin"
+   ],
+   "decade": 1970,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Led_Zeppelin_IV",
+   "creditLabel": "Wikipedia",
+   "composition": "A hunched figure carrying a bundle of sticks, shown as a framed picture on a peeling wall.",
+   "styles": [
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/led-zeppelin-iv/01-embroidery.svg",
+     "alt": "Embroidery sampler (placeholder). A framed picture hangs on a wall with peeling paper. Inside the frame, a bent old figure carries a bundle of sticks on their back."
+    },
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/led-zeppelin-iv/02-cave.svg",
+     "alt": "Cave painting (placeholder). A framed picture hangs on a wall with peeling paper. Inside the frame, a bent old figure carries a bundle of sticks on their back."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/led-zeppelin-iv/03-stained-glass.svg",
+     "alt": "Stained glass (placeholder). A framed picture hangs on a wall with peeling paper. Inside the frame, a bent old figure carries a bundle of sticks on their back."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/led-zeppelin-iv/04-lego.svg",
+     "alt": "Brick-built diorama (placeholder). A framed picture hangs on a wall with peeling paper. Inside the frame, a bent old figure carries a bundle of sticks on their back."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/led-zeppelin-iv/05-oil.svg",
+     "alt": "Renaissance oil painting (placeholder). A framed picture hangs on a wall with peeling paper. Inside the frame, a bent old figure carries a bundle of sticks on their back."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/led-zeppelin-iv/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A framed picture hangs on a wall with peeling paper. Inside the frame, a bent old figure carries a bundle of sticks on their back."
+    }
+   ]
+  },
+  {
+   "id": "rumours",
+   "album": "Rumours",
+   "artist": "Fleetwood Mac",
+   "year": 1977,
+   "aliases": [
+    "rumors"
+   ],
+   "artistAliases": [],
+   "decade": 1970,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Rumours_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "Two figures mid-dance on a pale field, curly lettering shapes above them.",
+   "styles": [
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/rumours/01-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). Two figures pose mid-dance on a pale field: a tall one in dark trousers on the left, and one in a flowing black dress with a raised knee on the right. Dark curly marks run across the top."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/rumours/02-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). Two figures pose mid-dance on a pale field: a tall one in dark trousers on the left, and one in a flowing black dress with a raised knee on the right. Dark curly marks run across the top."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/rumours/03-mosaic.svg",
+     "alt": "Mosaic (placeholder). Two figures pose mid-dance on a pale field: a tall one in dark trousers on the left, and one in a flowing black dress with a raised knee on the right. Dark curly marks run across the top."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/rumours/04-lego.svg",
+     "alt": "Brick-built diorama (placeholder). Two figures pose mid-dance on a pale field: a tall one in dark trousers on the left, and one in a flowing black dress with a raised knee on the right. Dark curly marks run across the top."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/rumours/05-poster.svg",
+     "alt": "Mid-century poster (placeholder). Two figures pose mid-dance on a pale field: a tall one in dark trousers on the left, and one in a flowing black dress with a raised knee on the right. Dark curly marks run across the top."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/rumours/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). Two figures pose mid-dance on a pale field: a tall one in dark trousers on the left, and one in a flowing black dress with a raised knee on the right. Dark curly marks run across the top."
+    }
+   ]
+  },
+  {
+   "id": "aladdin-sane",
+   "album": "Aladdin Sane",
+   "artist": "David Bowie",
+   "year": 1973,
+   "aliases": [],
+   "artistAliases": [
+    "bowie"
+   ],
+   "decade": 1970,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Aladdin_Sane",
+   "creditLabel": "Wikipedia",
+   "composition": "A pale face with closed eyes, split by a red-and-blue lightning bolt.",
+   "styles": [
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/aladdin-sane/01-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A pale face with closed eyes and short red-orange hair, cut diagonally by a red lightning bolt edged in blue."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/aladdin-sane/02-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). A pale face with closed eyes and short red-orange hair, cut diagonally by a red lightning bolt edged in blue."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/aladdin-sane/03-pixel.svg",
+     "alt": "16-bit game box (placeholder). A pale face with closed eyes and short red-orange hair, cut diagonally by a red lightning bolt edged in blue."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/aladdin-sane/04-mosaic.svg",
+     "alt": "Mosaic (placeholder). A pale face with closed eyes and short red-orange hair, cut diagonally by a red lightning bolt edged in blue."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/aladdin-sane/05-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A pale face with closed eyes and short red-orange hair, cut diagonally by a red lightning bolt edged in blue."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/aladdin-sane/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A pale face with closed eyes and short red-orange hair, cut diagonally by a red lightning bolt edged in blue."
+    }
+   ]
+  },
+  {
+   "id": "goodbye-yellow-brick-road",
+   "album": "Goodbye Yellow Brick Road",
+   "artist": "Elton John",
+   "year": 1973,
+   "aliases": [
+    "gybr"
+   ],
+   "artistAliases": [],
+   "decade": 1970,
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Goodbye_Yellow_Brick_Road",
+   "creditLabel": "Wikipedia",
+   "composition": "A figure in platform boots steps out of a wall poster onto a yellow road.",
+   "styles": [
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/goodbye-yellow-brick-road/01-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A figure in tall platform boots steps out of a poster on a wall, onto a glowing yellow road that runs away into the distance."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/goodbye-yellow-brick-road/02-embroidery.svg",
+     "alt": "Embroidery sampler (placeholder). A figure in tall platform boots steps out of a poster on a wall, onto a glowing yellow road that runs away into the distance."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/goodbye-yellow-brick-road/03-lego.svg",
+     "alt": "Brick-built diorama (placeholder). A figure in tall platform boots steps out of a poster on a wall, onto a glowing yellow road that runs away into the distance."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/goodbye-yellow-brick-road/04-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). A figure in tall platform boots steps out of a poster on a wall, onto a glowing yellow road that runs away into the distance."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/goodbye-yellow-brick-road/05-poster.svg",
+     "alt": "Mid-century poster (placeholder). A figure in tall platform boots steps out of a poster on a wall, onto a glowing yellow road that runs away into the distance."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/goodbye-yellow-brick-road/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A figure in tall platform boots steps out of a poster on a wall, onto a glowing yellow road that runs away into the distance."
+    }
+   ]
+  },
+  {
+   "id": "breakfast-in-america",
+   "album": "Breakfast in America",
+   "artist": "Supertramp",
+   "year": 1979,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 1970,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Breakfast_in_America",
+   "creditLabel": "Wikipedia",
+   "composition": "A waitress raises a glass of orange juice like a torch before a skyline of diner condiments.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/breakfast-in-america/01-cave.svg",
+     "alt": "Cave painting (placeholder). A smiling waitress in a white uniform holds a glass of orange juice high like a torch, in front of a skyline made of small boxes and bottles, under an orange sky."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/breakfast-in-america/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A smiling waitress in a white uniform holds a glass of orange juice high like a torch, in front of a skyline made of small boxes and bottles, under an orange sky."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/breakfast-in-america/03-illuminated.svg",
+     "alt": "Illuminated manuscript (placeholder). A smiling waitress in a white uniform holds a glass of orange juice high like a torch, in front of a skyline made of small boxes and bottles, under an orange sky."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/breakfast-in-america/04-pixel.svg",
+     "alt": "16-bit game box (placeholder). A smiling waitress in a white uniform holds a glass of orange juice high like a torch, in front of a skyline made of small boxes and bottles, under an orange sky."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/breakfast-in-america/05-oil.svg",
+     "alt": "Renaissance oil painting (placeholder). A smiling waitress in a white uniform holds a glass of orange juice high like a torch, in front of a skyline made of small boxes and bottles, under an orange sky."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/breakfast-in-america/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A smiling waitress in a white uniform holds a glass of orange juice high like a torch, in front of a skyline made of small boxes and bottles, under an orange sky."
+    }
+   ]
+  },
+  {
+   "id": "london-calling",
+   "album": "London Calling",
+   "artist": "The Clash",
+   "year": 1979,
+   "aliases": [],
+   "artistAliases": [
+    "clash"
+   ],
+   "decade": 1970,
+   "genre": "punk",
+   "creditUrl": "https://en.wikipedia.org/wiki/London_Calling",
+   "creditLabel": "Wikipedia",
+   "composition": "A bassist bends low and smashes a guitar, with block-color bars along two edges.",
+   "styles": [
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/london-calling/01-embroidery.svg",
+     "alt": "Embroidery sampler (placeholder). A black-and-white figure bends low and swings a guitar down toward the floor. A pink bar runs down the left edge and a green bar along the bottom."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/london-calling/02-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). A black-and-white figure bends low and swings a guitar down toward the floor. A pink bar runs down the left edge and a green bar along the bottom."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/london-calling/03-pixel.svg",
+     "alt": "16-bit game box (placeholder). A black-and-white figure bends low and swings a guitar down toward the floor. A pink bar runs down the left edge and a green bar along the bottom."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/london-calling/04-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). A black-and-white figure bends low and swings a guitar down toward the floor. A pink bar runs down the left edge and a green bar along the bottom."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/london-calling/05-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A black-and-white figure bends low and swings a guitar down toward the floor. A pink bar runs down the left edge and a green bar along the bottom."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/london-calling/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A black-and-white figure bends low and swings a guitar down toward the floor. A pink bar runs down the left edge and a green bar along the bottom."
+    }
+   ]
+  },
+  {
+   "id": "tapestry",
+   "album": "Tapestry",
+   "artist": "Carole King",
+   "year": 1971,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 1970,
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Tapestry_(Carole_King_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A woman sits in a sunny window nook with a cat, beside a woven wall hanging.",
+   "styles": [
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/tapestry/01-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A woman in a gray sweater sits in a sunny window nook with a cat beside her. A woven wall hanging covers the wall to her right."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/tapestry/02-blueprint.svg",
+     "alt": "Blueprint (placeholder). A woman in a gray sweater sits in a sunny window nook with a cat beside her. A woven wall hanging covers the wall to her right."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/tapestry/03-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). A woman in a gray sweater sits in a sunny window nook with a cat beside her. A woven wall hanging covers the wall to her right."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/tapestry/04-stained-glass.svg",
+     "alt": "Stained glass (placeholder). A woman in a gray sweater sits in a sunny window nook with a cat beside her. A woven wall hanging covers the wall to her right."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/tapestry/05-oil.svg",
+     "alt": "Renaissance oil painting (placeholder). A woman in a gray sweater sits in a sunny window nook with a cat beside her. A woven wall hanging covers the wall to her right."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/tapestry/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A woman in a gray sweater sits in a sunny window nook with a cat beside her. A woven wall hanging covers the wall to her right."
+    }
+   ]
+  },
+  {
+   "id": "unknown-pleasures",
+   "album": "Unknown Pleasures",
+   "artist": "Joy Division",
+   "year": 1979,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 1970,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Unknown_Pleasures",
+   "creditLabel": "Wikipedia",
+   "composition": "Stacked white waveform lines peak in the middle of a black field.",
+   "styles": [
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/unknown-pleasures/01-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). About twenty thin white lines are stacked on a black field. Each line is flat at the edges and spikes into jagged peaks in the middle."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/unknown-pleasures/02-embroidery.svg",
+     "alt": "Embroidery sampler (placeholder). About twenty thin white lines are stacked on a black field. Each line is flat at the edges and spikes into jagged peaks in the middle."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/unknown-pleasures/03-mosaic.svg",
+     "alt": "Mosaic (placeholder). About twenty thin white lines are stacked on a black field. Each line is flat at the edges and spikes into jagged peaks in the middle."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/unknown-pleasures/04-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). About twenty thin white lines are stacked on a black field. Each line is flat at the edges and spikes into jagged peaks in the middle."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/unknown-pleasures/05-clay.svg",
+     "alt": "Claymation still (placeholder). About twenty thin white lines are stacked on a black field. Each line is flat at the edges and spikes into jagged peaks in the middle."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/unknown-pleasures/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). About twenty thin white lines are stacked on a black field. Each line is flat at the edges and spikes into jagged peaks in the middle."
+    }
+   ]
+  },
+  {
+   "id": "thriller",
+   "album": "Thriller",
+   "artist": "Michael Jackson",
+   "year": 1982,
+   "aliases": [],
+   "artistAliases": [
+    "mj"
+   ],
+   "decade": 1980,
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Thriller_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A reclining figure in a white suit, a tiger cub by the knee, in a warm, pale room.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/thriller/01-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). A figure in a white suit reclines across the bottom of a pale, warmly lit room, with a small orange striped cat by the knee."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/thriller/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A figure in a white suit reclines across the bottom of a pale, warmly lit room, with a small orange striped cat by the knee."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/thriller/03-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). A figure in a white suit reclines across the bottom of a pale, warmly lit room, with a small orange striped cat by the knee."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/thriller/04-stained-glass.svg",
+     "alt": "Stained glass (placeholder). A figure in a white suit reclines across the bottom of a pale, warmly lit room, with a small orange striped cat by the knee."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/thriller/05-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A figure in a white suit reclines across the bottom of a pale, warmly lit room, with a small orange striped cat by the knee."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/thriller/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A figure in a white suit reclines across the bottom of a pale, warmly lit room, with a small orange striped cat by the knee."
+    }
+   ]
+  },
+  {
+   "id": "purple-rain",
+   "album": "Purple Rain",
+   "artist": "Prince",
+   "year": 1984,
+   "aliases": [],
+   "artistAliases": [
+    "prince and the revolution"
+   ],
+   "decade": 1980,
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Purple_Rain_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A rider on a motorcycle swallowed by purple haze.",
+   "styles": [
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/purple-rain/01-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A rider on a motorcycle sits in a thick purple haze, the bike's headlight glowing in the gloom."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/purple-rain/02-blueprint.svg",
+     "alt": "Blueprint (placeholder). A rider on a motorcycle sits in a thick purple haze, the bike's headlight glowing in the gloom."
+    },
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/purple-rain/03-crayon.svg",
+     "alt": "Kid's crayon drawing (placeholder). A rider on a motorcycle sits in a thick purple haze, the bike's headlight glowing in the gloom."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/purple-rain/04-illuminated.svg",
+     "alt": "Illuminated manuscript (placeholder). A rider on a motorcycle sits in a thick purple haze, the bike's headlight glowing in the gloom."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/purple-rain/05-oil.svg",
+     "alt": "Renaissance oil painting (placeholder). A rider on a motorcycle sits in a thick purple haze, the bike's headlight glowing in the gloom."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/purple-rain/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A rider on a motorcycle sits in a thick purple haze, the bike's headlight glowing in the gloom."
+    }
+   ]
+  },
+  {
+   "id": "like-a-virgin",
+   "album": "Like a Virgin",
+   "artist": "Madonna",
+   "year": 1984,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 1980,
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Like_a_Virgin_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A figure in a white wedding dress reclines on rumpled satin, looking at the camera.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/like-a-virgin/01-cave.svg",
+     "alt": "Cave painting (placeholder). A figure in a white wedding dress reclines on rumpled pale satin, looking straight out, with a dark belt buckle at the waist."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/like-a-virgin/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A figure in a white wedding dress reclines on rumpled pale satin, looking straight out, with a dark belt buckle at the waist."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/like-a-virgin/03-lego.svg",
+     "alt": "Brick-built diorama (placeholder). A figure in a white wedding dress reclines on rumpled pale satin, looking straight out, with a dark belt buckle at the waist."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/like-a-virgin/04-stained-glass.svg",
+     "alt": "Stained glass (placeholder). A figure in a white wedding dress reclines on rumpled pale satin, looking straight out, with a dark belt buckle at the waist."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/like-a-virgin/05-clay.svg",
+     "alt": "Claymation still (placeholder). A figure in a white wedding dress reclines on rumpled pale satin, looking straight out, with a dark belt buckle at the waist."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/like-a-virgin/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A figure in a white wedding dress reclines on rumpled pale satin, looking straight out, with a dark belt buckle at the waist."
+    }
+   ]
+  },
+  {
+   "id": "master-of-puppets",
+   "album": "Master of Puppets",
+   "artist": "Metallica",
+   "year": 1986,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 1980,
+   "genre": "metal",
+   "creditUrl": "https://en.wikipedia.org/wiki/Master_of_Puppets",
+   "creditLabel": "Wikipedia",
+   "composition": "Rows of white crosses, red strings rising from them to hands in a burning sky.",
+   "styles": [
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/master-of-puppets/01-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). Rows of small white crosses fill a field under a burning orange sky. Thin red strings rise from each cross to a pair of hands in the clouds."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/master-of-puppets/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). Rows of small white crosses fill a field under a burning orange sky. Thin red strings rise from each cross to a pair of hands in the clouds."
+    },
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/master-of-puppets/03-crayon.svg",
+     "alt": "Kid's crayon drawing (placeholder). Rows of small white crosses fill a field under a burning orange sky. Thin red strings rise from each cross to a pair of hands in the clouds."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/master-of-puppets/04-illuminated.svg",
+     "alt": "Illuminated manuscript (placeholder). Rows of small white crosses fill a field under a burning orange sky. Thin red strings rise from each cross to a pair of hands in the clouds."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/master-of-puppets/05-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). Rows of small white crosses fill a field under a burning orange sky. Thin red strings rise from each cross to a pair of hands in the clouds."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/master-of-puppets/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). Rows of small white crosses fill a field under a burning orange sky. Thin red strings rise from each cross to a pair of hands in the clouds."
+    }
+   ]
+  },
+  {
+   "id": "low-end-theory",
+   "album": "The Low End Theory",
+   "artist": "A Tribe Called Quest",
+   "year": 1991,
+   "aliases": [
+    "low end theory"
+   ],
+   "artistAliases": [
+    "tribe called quest",
+    "atcq",
+    "tribe"
+   ],
+   "decade": 1990,
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Low_End_Theory",
+   "creditLabel": "Wikipedia",
+   "composition": "A figure broken into overlapping blocks of orange, olive and black.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/low-end-theory/01-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). A figure on a black field is broken into overlapping blocks of orange, olive green and black, traced with thin light lines."
+    },
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/low-end-theory/02-cave.svg",
+     "alt": "Cave painting (placeholder). A figure on a black field is broken into overlapping blocks of orange, olive green and black, traced with thin light lines."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/low-end-theory/03-illuminated.svg",
+     "alt": "Illuminated manuscript (placeholder). A figure on a black field is broken into overlapping blocks of orange, olive green and black, traced with thin light lines."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/low-end-theory/04-stained-glass.svg",
+     "alt": "Stained glass (placeholder). A figure on a black field is broken into overlapping blocks of orange, olive green and black, traced with thin light lines."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/low-end-theory/05-poster.svg",
+     "alt": "Mid-century poster (placeholder). A figure on a black field is broken into overlapping blocks of orange, olive green and black, traced with thin light lines."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/low-end-theory/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A figure on a black field is broken into overlapping blocks of orange, olive green and black, traced with thin light lines."
+    }
+   ]
+  },
+  {
+   "id": "illmatic",
+   "album": "Illmatic",
+   "artist": "Nas",
+   "year": 1994,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 1990,
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Illmatic",
+   "creditLabel": "Wikipedia",
+   "composition": "A child's face floats above a fish-eye view of tall apartment blocks.",
+   "styles": [
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/illmatic/01-blueprint.svg",
+     "alt": "Blueprint (placeholder). A child's face, large and faded, floats above a curved, fish-eye view of tall brick apartment blocks."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/illmatic/02-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). A child's face, large and faded, floats above a curved, fish-eye view of tall brick apartment blocks."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/illmatic/03-stained-glass.svg",
+     "alt": "Stained glass (placeholder). A child's face, large and faded, floats above a curved, fish-eye view of tall brick apartment blocks."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/illmatic/04-mosaic.svg",
+     "alt": "Mosaic (placeholder). A child's face, large and faded, floats above a curved, fish-eye view of tall brick apartment blocks."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/illmatic/05-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A child's face, large and faded, floats above a curved, fish-eye view of tall brick apartment blocks."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/illmatic/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A child's face, large and faded, floats above a curved, fish-eye view of tall brick apartment blocks."
+    }
+   ]
+  },
+  {
+   "id": "weezer-blue",
+   "album": "Weezer",
+   "artist": "Weezer",
+   "year": 1994,
+   "aliases": [
+    "blue album",
+    "the blue album",
+    "weezer blue",
+    "weezer blue album"
+   ],
+   "artistAliases": [],
+   "decade": 1990,
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Weezer_(Blue_Album)",
+   "creditLabel": "Wikipedia",
+   "composition": "Five people in a row against a flat, bright blue wall.",
+   "styles": [
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/weezer-blue/01-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). Five people stand side by side in a straight row against a flat, bright blue wall."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/weezer-blue/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). Five people stand side by side in a straight row against a flat, bright blue wall."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/weezer-blue/03-lego.svg",
+     "alt": "Brick-built diorama (placeholder). Five people stand side by side in a straight row against a flat, bright blue wall."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/weezer-blue/04-stained-glass.svg",
+     "alt": "Stained glass (placeholder). Five people stand side by side in a straight row against a flat, bright blue wall."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/weezer-blue/05-clay.svg",
+     "alt": "Claymation still (placeholder). Five people stand side by side in a straight row against a flat, bright blue wall."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/weezer-blue/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). Five people stand side by side in a straight row against a flat, bright blue wall."
+    }
+   ]
+  },
+  {
+   "id": "miseducation",
+   "album": "The Miseducation of Lauryn Hill",
+   "artist": "Lauryn Hill",
+   "year": 1998,
+   "aliases": [
+    "miseducation",
+    "miseducation of lauryn hill"
+   ],
+   "artistAliases": [],
+   "decade": 1990,
+   "genre": "r&b",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Miseducation_of_Lauryn_Hill",
+   "creditLabel": "Wikipedia",
+   "composition": "A portrait carved into the wood-grain lid of a school desk.",
+   "styles": [
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/miseducation/01-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). The wood-grain lid of an old school desk, with a portrait of a face scratched into the wood like a carving."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/miseducation/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). The wood-grain lid of an old school desk, with a portrait of a face scratched into the wood like a carving."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/miseducation/03-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). The wood-grain lid of an old school desk, with a portrait of a face scratched into the wood like a carving."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/miseducation/04-pixel.svg",
+     "alt": "16-bit game box (placeholder). The wood-grain lid of an old school desk, with a portrait of a face scratched into the wood like a carving."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/miseducation/05-clay.svg",
+     "alt": "Claymation still (placeholder). The wood-grain lid of an old school desk, with a portrait of a face scratched into the wood like a carving."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/miseducation/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). The wood-grain lid of an old school desk, with a portrait of a face scratched into the wood like a carving."
+    }
+   ]
+  },
+  {
+   "id": "american-idiot",
+   "album": "American Idiot",
+   "artist": "Green Day",
+   "year": 2004,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 2000,
+   "genre": "punk",
+   "creditUrl": "https://en.wikipedia.org/wiki/American_Idiot",
+   "creditLabel": "Wikipedia",
+   "composition": "A hand grips a red, heart-shaped hand grenade on a black field.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/american-idiot/01-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). On a black field, a pale hand reaches up from the bottom gripping a red, heart-shaped hand grenade."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/american-idiot/02-embroidery.svg",
+     "alt": "Embroidery sampler (placeholder). On a black field, a pale hand reaches up from the bottom gripping a red, heart-shaped hand grenade."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/american-idiot/03-pixel.svg",
+     "alt": "16-bit game box (placeholder). On a black field, a pale hand reaches up from the bottom gripping a red, heart-shaped hand grenade."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/american-idiot/04-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). On a black field, a pale hand reaches up from the bottom gripping a red, heart-shaped hand grenade."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/american-idiot/05-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). On a black field, a pale hand reaches up from the bottom gripping a red, heart-shaped hand grenade."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/american-idiot/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). On a black field, a pale hand reaches up from the bottom gripping a red, heart-shaped hand grenade."
+    }
+   ]
+  },
+  {
+   "id": "demon-days",
+   "album": "Demon Days",
+   "artist": "Gorillaz",
+   "year": 2005,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 2000,
+   "genre": "alternative",
+   "creditUrl": "https://en.wikipedia.org/wiki/Demon_Days",
+   "creditLabel": "Wikipedia",
+   "composition": "Four cartoon faces in black hoods, one per square panel.",
+   "styles": [
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/demon-days/01-blueprint.svg",
+     "alt": "Blueprint (placeholder). A grid of four square panels, each showing a cartoon face peering out from a black hood."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/demon-days/02-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). A grid of four square panels, each showing a cartoon face peering out from a black hood."
+    },
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/demon-days/03-crayon.svg",
+     "alt": "Kid's crayon drawing (placeholder). A grid of four square panels, each showing a cartoon face peering out from a black hood."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/demon-days/04-pixel.svg",
+     "alt": "16-bit game box (placeholder). A grid of four square panels, each showing a cartoon face peering out from a black hood."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/demon-days/05-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A grid of four square panels, each showing a cartoon face peering out from a black hood."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/demon-days/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). A grid of four square panels, each showing a cartoon face peering out from a black hood."
+    }
+   ]
+  },
+  {
+   "id": "graduation",
+   "album": "Graduation",
+   "artist": "Kanye West",
+   "year": 2007,
+   "aliases": [],
+   "artistAliases": [
+    "kanye",
+    "ye"
+   ],
+   "decade": 2000,
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Graduation_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A small bear seen from behind faces a sunset and a candy-colored city.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/graduation/01-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). A small bear seen from behind faces a huge sunset and a bright, candy-colored city of clouds and round flowers."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/graduation/02-blueprint.svg",
+     "alt": "Blueprint (placeholder). A small bear seen from behind faces a huge sunset and a bright, candy-colored city of clouds and round flowers."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/graduation/03-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). A small bear seen from behind faces a huge sunset and a bright, candy-colored city of clouds and round flowers."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/graduation/04-mosaic.svg",
+     "alt": "Mosaic (placeholder). A small bear seen from behind faces a huge sunset and a bright, candy-colored city of clouds and round flowers."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/graduation/05-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A small bear seen from behind faces a huge sunset and a bright, candy-colored city of clouds and round flowers."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/graduation/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A small bear seen from behind faces a huge sunset and a bright, candy-colored city of clouds and round flowers."
+    }
+   ]
+  },
+  {
+   "id": "back-to-black",
+   "album": "Back to Black",
+   "artist": "Amy Winehouse",
+   "year": 2006,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 2000,
+   "genre": "soul",
+   "creditUrl": "https://en.wikipedia.org/wiki/Back_to_Black",
+   "creditLabel": "Wikipedia",
+   "composition": "A seated figure in a black dress with a tall beehive of hair, on a plain chair.",
+   "styles": [
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/back-to-black/01-blueprint.svg",
+     "alt": "Blueprint (placeholder). A seated figure in a short black dress, with a tall beehive of dark hair, sits on a plain chair against a pale wall."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/back-to-black/02-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). A seated figure in a short black dress, with a tall beehive of dark hair, sits on a plain chair against a pale wall."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/back-to-black/03-pixel.svg",
+     "alt": "16-bit game box (placeholder). A seated figure in a short black dress, with a tall beehive of dark hair, sits on a plain chair against a pale wall."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/back-to-black/04-lego.svg",
+     "alt": "Brick-built diorama (placeholder). A seated figure in a short black dress, with a tall beehive of dark hair, sits on a plain chair against a pale wall."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/back-to-black/05-clay.svg",
+     "alt": "Claymation still (placeholder). A seated figure in a short black dress, with a tall beehive of dark hair, sits on a plain chair against a pale wall."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/back-to-black/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A seated figure in a short black dress, with a tall beehive of dark hair, sits on a plain chair against a pale wall."
+    }
+   ]
+  },
+  {
+   "id": "to-pimp-a-butterfly",
+   "album": "To Pimp a Butterfly",
+   "artist": "Kendrick Lamar",
+   "year": 2015,
+   "aliases": [
+    "tpab"
+   ],
+   "artistAliases": [
+    "kendrick"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly",
+   "creditLabel": "Wikipedia",
+   "composition": "A black-and-white crowd posed on a lawn in front of a white columned building.",
+   "styles": [
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/to-pimp-a-butterfly/01-embroidery.svg",
+     "alt": "Embroidery sampler (placeholder). A black-and-white snapshot of a crowd of people posed shoulder to shoulder on a lawn in front of a large white building with columns."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/to-pimp-a-butterfly/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A black-and-white snapshot of a crowd of people posed shoulder to shoulder on a lawn in front of a large white building with columns."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/to-pimp-a-butterfly/03-mosaic.svg",
+     "alt": "Mosaic (placeholder). A black-and-white snapshot of a crowd of people posed shoulder to shoulder on a lawn in front of a large white building with columns."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/to-pimp-a-butterfly/04-stained-glass.svg",
+     "alt": "Stained glass (placeholder). A black-and-white snapshot of a crowd of people posed shoulder to shoulder on a lawn in front of a large white building with columns."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/to-pimp-a-butterfly/05-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A black-and-white snapshot of a crowd of people posed shoulder to shoulder on a lawn in front of a large white building with columns."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/to-pimp-a-butterfly/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). A black-and-white snapshot of a crowd of people posed shoulder to shoulder on a lawn in front of a large white building with columns."
+    }
+   ]
+  },
+  {
+   "id": "lemonade",
+   "album": "Lemonade",
+   "artist": "Beyoncé",
+   "year": 2016,
+   "aliases": [],
+   "artistAliases": [],
+   "decade": 2010,
+   "genre": "r&b",
+   "creditUrl": "https://en.wikipedia.org/wiki/Lemonade_(Beyonc%C3%A9_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A black-and-white portrait in a fur coat, braided hair, head bowed.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/lemonade/01-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). A black-and-white portrait of a person in a thick pale fur coat, braided hair, head bowed with a downward gaze."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/lemonade/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A black-and-white portrait of a person in a thick pale fur coat, braided hair, head bowed with a downward gaze."
+    },
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/lemonade/03-crayon.svg",
+     "alt": "Kid's crayon drawing (placeholder). A black-and-white portrait of a person in a thick pale fur coat, braided hair, head bowed with a downward gaze."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/lemonade/04-illuminated.svg",
+     "alt": "Illuminated manuscript (placeholder). A black-and-white portrait of a person in a thick pale fur coat, braided hair, head bowed with a downward gaze."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/lemonade/05-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A black-and-white portrait of a person in a thick pale fur coat, braided hair, head bowed with a downward gaze."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/lemonade/06-papercraft.svg",
+     "alt": "Cut-paper collage (placeholder). A black-and-white portrait of a person in a thick pale fur coat, braided hair, head bowed with a downward gaze."
+    }
+   ]
+  },
+  {
+   "id": "igor",
+   "album": "Igor",
+   "artist": "Tyler, the Creator",
+   "year": 2019,
+   "aliases": [],
+   "artistAliases": [
+    "tyler the creator",
+    "tyler"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Igor_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A blonde bob wig, a dark suit and a sideways glance on a bright pink field.",
+   "styles": [
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/igor/01-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). A head-and-shoulders portrait on a flat, bright pink field: a blonde bob wig, a dark suit, and eyes glancing sideways."
+    },
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/igor/02-cave.svg",
+     "alt": "Cave painting (placeholder). A head-and-shoulders portrait on a flat, bright pink field: a blonde bob wig, a dark suit, and eyes glancing sideways."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/igor/03-stained-glass.svg",
+     "alt": "Stained glass (placeholder). A head-and-shoulders portrait on a flat, bright pink field: a blonde bob wig, a dark suit, and eyes glancing sideways."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/igor/04-pixel.svg",
+     "alt": "16-bit game box (placeholder). A head-and-shoulders portrait on a flat, bright pink field: a blonde bob wig, a dark suit, and eyes glancing sideways."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/igor/05-clay.svg",
+     "alt": "Claymation still (placeholder). A head-and-shoulders portrait on a flat, bright pink field: a blonde bob wig, a dark suit, and eyes glancing sideways."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/igor/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). A head-and-shoulders portrait on a flat, bright pink field: a blonde bob wig, a dark suit, and eyes glancing sideways."
+    }
+   ]
+  },
+  {
+   "id": "when-we-all-fall-asleep",
+   "album": "When We All Fall Asleep, Where Do We Go?",
+   "artist": "Billie Eilish",
+   "year": 2019,
+   "aliases": [
+    "when we all fall asleep",
+    "wwafawdwg"
+   ],
+   "artistAliases": [
+    "billie"
+   ],
+   "decade": 2010,
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/When_We_All_Fall_Asleep,_Where_Do_We_Go%3F",
+   "creditLabel": "Wikipedia",
+   "composition": "A figure in white sits on the edge of a white bed in a dark room, eyes blank.",
+   "styles": [
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/when-we-all-fall-asleep/01-blueprint.svg",
+     "alt": "Blueprint (placeholder). In a dark room, a figure in loose white clothes sits on the edge of a white bed, dark hair falling forward, eyes pale and blank."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/when-we-all-fall-asleep/02-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). In a dark room, a figure in loose white clothes sits on the edge of a white bed, dark hair falling forward, eyes pale and blank."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/when-we-all-fall-asleep/03-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). In a dark room, a figure in loose white clothes sits on the edge of a white bed, dark hair falling forward, eyes pale and blank."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/when-we-all-fall-asleep/04-stained-glass.svg",
+     "alt": "Stained glass (placeholder). In a dark room, a figure in loose white clothes sits on the edge of a white bed, dark hair falling forward, eyes pale and blank."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/when-we-all-fall-asleep/05-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). In a dark room, a figure in loose white clothes sits on the edge of a white bed, dark hair falling forward, eyes pale and blank."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/when-we-all-fall-asleep/06-poster.svg",
+     "alt": "Mid-century poster (placeholder). In a dark room, a figure in loose white clothes sits on the edge of a white bed, dark hair falling forward, eyes pale and blank."
+    }
+   ]
+  },
+  {
+   "id": "after-hours",
+   "album": "After Hours",
+   "artist": "The Weeknd",
+   "year": 2020,
+   "aliases": [],
+   "artistAliases": [
+    "weeknd"
+   ],
+   "decade": 2020,
+   "genre": "r&b",
+   "creditUrl": "https://en.wikipedia.org/wiki/After_Hours_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A grinning face wrapped in white bandages, a red jacket, a solid red field.",
+   "styles": [
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/after-hours/01-ikea.svg",
+     "alt": "IKEA-style instructions (placeholder). On a solid red field, a figure in a red jacket shows a face wrapped in white bandages and a wide grin."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/after-hours/02-embroidery.svg",
+     "alt": "Embroidery sampler (placeholder). On a solid red field, a figure in a red jacket shows a face wrapped in white bandages and a wide grin."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/after-hours/03-pixel.svg",
+     "alt": "16-bit game box (placeholder). On a solid red field, a figure in a red jacket shows a face wrapped in white bandages and a wide grin."
+    },
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/after-hours/04-crayon.svg",
+     "alt": "Kid's crayon drawing (placeholder). On a solid red field, a figure in a red jacket shows a face wrapped in white bandages and a wide grin."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/after-hours/05-oil.svg",
+     "alt": "Renaissance oil painting (placeholder). On a solid red field, a figure in a red jacket shows a face wrapped in white bandages and a wide grin."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/after-hours/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). On a solid red field, a figure in a red jacket shows a face wrapped in white bandages and a wide grin."
+    }
+   ]
+  },
+  {
+   "id": "sos",
+   "album": "SOS",
+   "artist": "SZA",
+   "year": 2022,
+   "aliases": [
+    "s.o.s."
+   ],
+   "artistAliases": [],
+   "decade": 2020,
+   "genre": "r&b",
+   "creditUrl": "https://en.wikipedia.org/wiki/SOS_(SZA_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A tiny figure in a dark wetsuit at the end of a diving board over a gray sea.",
+   "styles": [
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/sos/01-schematic.svg",
+     "alt": "Science-textbook diagram (placeholder). A tiny figure in a dark wetsuit sits at the far end of a long white diving board, above a wide gray sea under a gray sky."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/sos/02-charcoal.svg",
+     "alt": "Atelier charcoal study (placeholder). A tiny figure in a dark wetsuit sits at the far end of a long white diving board, above a wide gray sea under a gray sky."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/sos/03-ukiyo-e.svg",
+     "alt": "Japanese woodblock (placeholder). A tiny figure in a dark wetsuit sits at the far end of a long white diving board, above a wide gray sea under a gray sky."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/sos/04-pixel.svg",
+     "alt": "16-bit game box (placeholder). A tiny figure in a dark wetsuit sits at the far end of a long white diving board, above a wide gray sea under a gray sky."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/sos/05-oil.svg",
+     "alt": "Renaissance oil painting (placeholder). A tiny figure in a dark wetsuit sits at the far end of a long white diving board, above a wide gray sea under a gray sky."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/sos/06-comics.svg",
+     "alt": "Sunday newspaper comic (placeholder). A tiny figure in a dark wetsuit sits at the far end of a long white diving board, above a wide gray sea under a gray sky."
+    }
+   ]
+  }
+ ]
+}

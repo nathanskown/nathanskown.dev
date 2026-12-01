@@ -1,0 +1,720 @@
+{
+ "albums": [
+  {
+   "id": "abbey-road",
+   "album": "Abbey Road",
+   "artist": "The Beatles",
+   "year": 1969,
+   "aliases": [],
+   "artistAliases": [
+    "beatles"
+   ]
+  },
+  {
+   "id": "sgt-pepper",
+   "album": "Sgt. Pepper's Lonely Hearts Club Band",
+   "artist": "The Beatles",
+   "year": 1967,
+   "aliases": [
+    "sgt pepper",
+    "sergeant pepper",
+    "sgt peppers",
+    "sergeant peppers lonely hearts club band"
+   ],
+   "artistAliases": [
+    "beatles"
+   ]
+  },
+  {
+   "id": "velvet-underground-nico",
+   "album": "The Velvet Underground & Nico",
+   "artist": "The Velvet Underground & Nico",
+   "year": 1967,
+   "aliases": [
+    "vu and nico",
+    "banana album",
+    "velvet underground and nico",
+    "the banana album"
+   ],
+   "artistAliases": [
+    "velvet underground",
+    "the velvet underground",
+    "nico"
+   ]
+  },
+  {
+   "id": "dark-side-of-the-moon",
+   "album": "The Dark Side of the Moon",
+   "artist": "Pink Floyd",
+   "year": 1973,
+   "aliases": [
+    "dark side of the moon",
+    "dsotm",
+    "dark side"
+   ],
+   "artistAliases": []
+  },
+  {
+   "id": "led-zeppelin-iv",
+   "album": "Led Zeppelin IV",
+   "artist": "Led Zeppelin",
+   "year": 1971,
+   "aliases": [
+    "iv",
+    "zoso",
+    "led zeppelin 4",
+    "lz iv",
+    "lz4",
+    "untitled"
+   ],
+   "artistAliases": [
+    "zeppelin"
+   ]
+  },
+  {
+   "id": "rumours",
+   "album": "Rumours",
+   "artist": "Fleetwood Mac",
+   "year": 1977,
+   "aliases": [
+    "rumors"
+   ],
+   "artistAliases": []
+  },
+  {
+   "id": "aladdin-sane",
+   "album": "Aladdin Sane",
+   "artist": "David Bowie",
+   "year": 1973,
+   "aliases": [],
+   "artistAliases": [
+    "bowie"
+   ]
+  },
+  {
+   "id": "goodbye-yellow-brick-road",
+   "album": "Goodbye Yellow Brick Road",
+   "artist": "Elton John",
+   "year": 1973,
+   "aliases": [
+    "gybr"
+   ],
+   "artistAliases": []
+  },
+  {
+   "id": "breakfast-in-america",
+   "album": "Breakfast in America",
+   "artist": "Supertramp",
+   "year": 1979,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "london-calling",
+   "album": "London Calling",
+   "artist": "The Clash",
+   "year": 1979,
+   "aliases": [],
+   "artistAliases": [
+    "clash"
+   ]
+  },
+  {
+   "id": "tapestry",
+   "album": "Tapestry",
+   "artist": "Carole King",
+   "year": 1971,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "unknown-pleasures",
+   "album": "Unknown Pleasures",
+   "artist": "Joy Division",
+   "year": 1979,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "thriller",
+   "album": "Thriller",
+   "artist": "Michael Jackson",
+   "year": 1982,
+   "aliases": [],
+   "artistAliases": [
+    "mj"
+   ]
+  },
+  {
+   "id": "purple-rain",
+   "album": "Purple Rain",
+   "artist": "Prince",
+   "year": 1984,
+   "aliases": [],
+   "artistAliases": [
+    "prince and the revolution"
+   ]
+  },
+  {
+   "id": "like-a-virgin",
+   "album": "Like a Virgin",
+   "artist": "Madonna",
+   "year": 1984,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "master-of-puppets",
+   "album": "Master of Puppets",
+   "artist": "Metallica",
+   "year": 1986,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "low-end-theory",
+   "album": "The Low End Theory",
+   "artist": "A Tribe Called Quest",
+   "year": 1991,
+   "aliases": [
+    "low end theory"
+   ],
+   "artistAliases": [
+    "tribe called quest",
+    "atcq",
+    "tribe"
+   ]
+  },
+  {
+   "id": "illmatic",
+   "album": "Illmatic",
+   "artist": "Nas",
+   "year": 1994,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "weezer-blue",
+   "album": "Weezer",
+   "artist": "Weezer",
+   "year": 1994,
+   "aliases": [
+    "blue album",
+    "the blue album",
+    "weezer blue",
+    "weezer blue album"
+   ],
+   "artistAliases": []
+  },
+  {
+   "id": "miseducation",
+   "album": "The Miseducation of Lauryn Hill",
+   "artist": "Lauryn Hill",
+   "year": 1998,
+   "aliases": [
+    "miseducation",
+    "miseducation of lauryn hill"
+   ],
+   "artistAliases": []
+  },
+  {
+   "id": "american-idiot",
+   "album": "American Idiot",
+   "artist": "Green Day",
+   "year": 2004,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "demon-days",
+   "album": "Demon Days",
+   "artist": "Gorillaz",
+   "year": 2005,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "graduation",
+   "album": "Graduation",
+   "artist": "Kanye West",
+   "year": 2007,
+   "aliases": [],
+   "artistAliases": [
+    "kanye",
+    "ye"
+   ]
+  },
+  {
+   "id": "back-to-black",
+   "album": "Back to Black",
+   "artist": "Amy Winehouse",
+   "year": 2006,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "to-pimp-a-butterfly",
+   "album": "To Pimp a Butterfly",
+   "artist": "Kendrick Lamar",
+   "year": 2015,
+   "aliases": [
+    "tpab"
+   ],
+   "artistAliases": [
+    "kendrick"
+   ]
+  },
+  {
+   "id": "lemonade",
+   "album": "Lemonade",
+   "artist": "Beyoncé",
+   "year": 2016,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "igor",
+   "album": "Igor",
+   "artist": "Tyler, the Creator",
+   "year": 2019,
+   "aliases": [],
+   "artistAliases": [
+    "tyler the creator",
+    "tyler"
+   ]
+  },
+  {
+   "id": "when-we-all-fall-asleep",
+   "album": "When We All Fall Asleep, Where Do We Go?",
+   "artist": "Billie Eilish",
+   "year": 2019,
+   "aliases": [
+    "when we all fall asleep",
+    "wwafawdwg"
+   ],
+   "artistAliases": [
+    "billie"
+   ]
+  },
+  {
+   "id": "after-hours",
+   "album": "After Hours",
+   "artist": "The Weeknd",
+   "year": 2020,
+   "aliases": [],
+   "artistAliases": [
+    "weeknd"
+   ]
+  },
+  {
+   "id": "sos",
+   "album": "SOS",
+   "artist": "SZA",
+   "year": 2022,
+   "aliases": [
+    "s.o.s."
+   ],
+   "artistAliases": []
+  },
+  {
+   "id": "wish-you-were-here-pink-floyd",
+   "album": "Wish You Were Here",
+   "artist": "Pink Floyd",
+   "year": 1975,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "the-wall-pink-floyd",
+   "album": "The Wall",
+   "artist": "Pink Floyd",
+   "year": 1979,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "revolver-the-beatles",
+   "album": "Revolver",
+   "artist": "The Beatles",
+   "year": 1966,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "let-it-be-the-beatles",
+   "album": "Let It Be",
+   "artist": "The Beatles",
+   "year": 1970,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "led-zeppelin-ii-led-zeppelin",
+   "album": "Led Zeppelin II",
+   "artist": "Led Zeppelin",
+   "year": 1969,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "back-in-black-ac-dc",
+   "album": "Back in Black",
+   "artist": "AC/DC",
+   "year": 1980,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "hotel-california-eagles",
+   "album": "Hotel California",
+   "artist": "Eagles",
+   "year": 1976,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "born-to-run-bruce-springsteen",
+   "album": "Born to Run",
+   "artist": "Bruce Springsteen",
+   "year": 1975,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "born-in-the-u-s-a-bruce-springsteen",
+   "album": "Born in the U.S.A.",
+   "artist": "Bruce Springsteen",
+   "year": 1984,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "the-joshua-tree-u2",
+   "album": "The Joshua Tree",
+   "artist": "U2",
+   "year": 1987,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "ok-computer-radiohead",
+   "album": "OK Computer",
+   "artist": "Radiohead",
+   "year": 1997,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "kid-a-radiohead",
+   "album": "Kid A",
+   "artist": "Radiohead",
+   "year": 2000,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "nevermind-nirvana",
+   "album": "Nevermind",
+   "artist": "Nirvana",
+   "year": 1991,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "appetite-for-destruction-guns-n-roses",
+   "album": "Appetite for Destruction",
+   "artist": "Guns N' Roses",
+   "year": 1987,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "bad-michael-jackson",
+   "album": "Bad",
+   "artist": "Michael Jackson",
+   "year": 1987,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "off-the-wall-michael-jackson",
+   "album": "Off the Wall",
+   "artist": "Michael Jackson",
+   "year": 1979,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "1989-taylor-swift",
+   "album": "1989",
+   "artist": "Taylor Swift",
+   "year": 2014,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "folklore-taylor-swift",
+   "album": "Folklore",
+   "artist": "Taylor Swift",
+   "year": 2020,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "21-adele",
+   "album": "21",
+   "artist": "Adele",
+   "year": 2011,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "blonde-frank-ocean",
+   "album": "Blonde",
+   "artist": "Frank Ocean",
+   "year": 2016,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "channel-orange-frank-ocean",
+   "album": "Channel Orange",
+   "artist": "Frank Ocean",
+   "year": 2012,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "good-kid-m-a-a-d-city-kendrick-lamar",
+   "album": "Good Kid, M.A.A.D City",
+   "artist": "Kendrick Lamar",
+   "year": 2012,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "damn-kendrick-lamar",
+   "album": "DAMN.",
+   "artist": "Kendrick Lamar",
+   "year": 2017,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "my-beautiful-dark-twisted-fantasy-kanye-west",
+   "album": "My Beautiful Dark Twisted Fantasy",
+   "artist": "Kanye West",
+   "year": 2010,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "the-college-dropout-kanye-west",
+   "album": "The College Dropout",
+   "artist": "Kanye West",
+   "year": 2004,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "ready-to-die-the-notorious-b-i-g",
+   "album": "Ready to Die",
+   "artist": "The Notorious B.I.G.",
+   "year": 1994,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "the-chronic-dr-dre",
+   "album": "The Chronic",
+   "artist": "Dr. Dre",
+   "year": 1992,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "random-access-memories-daft-punk",
+   "album": "Random Access Memories",
+   "artist": "Daft Punk",
+   "year": 2013,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "discovery-daft-punk",
+   "album": "Discovery",
+   "artist": "Daft Punk",
+   "year": 2001,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "am-arctic-monkeys",
+   "album": "AM",
+   "artist": "Arctic Monkeys",
+   "year": 2013,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "is-this-it-the-strokes",
+   "album": "Is This It",
+   "artist": "The Strokes",
+   "year": 2001,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "elephant-the-white-stripes",
+   "album": "Elephant",
+   "artist": "The White Stripes",
+   "year": 2003,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "ctrl-sza",
+   "album": "Ctrl",
+   "artist": "SZA",
+   "year": 2017,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "renaissance-beyoncé",
+   "album": "Renaissance",
+   "artist": "Beyoncé",
+   "year": 2022,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "future-nostalgia-dua-lipa",
+   "album": "Future Nostalgia",
+   "artist": "Dua Lipa",
+   "year": 2020,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "melodrama-lorde",
+   "album": "Melodrama",
+   "artist": "Lorde",
+   "year": 2017,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "born-this-way-lady-gaga",
+   "album": "Born This Way",
+   "artist": "Lady Gaga",
+   "year": 2011,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "remain-in-light-talking-heads",
+   "album": "Remain in Light",
+   "artist": "Talking Heads",
+   "year": 1980,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "bitches-brew-miles-davis",
+   "album": "Bitches Brew",
+   "artist": "Miles Davis",
+   "year": 1970,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "kind-of-blue-miles-davis",
+   "album": "Kind of Blue",
+   "artist": "Miles Davis",
+   "year": 1959,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "songs-in-the-key-of-life-stevie-wonder",
+   "album": "Songs in the Key of Life",
+   "artist": "Stevie Wonder",
+   "year": 1976,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "legend-bob-marley-the-wailers",
+   "album": "Legend",
+   "artist": "Bob Marley & The Wailers",
+   "year": 1984,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "arrival-abba",
+   "album": "Arrival",
+   "artist": "ABBA",
+   "year": 1976,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "paranoid-black-sabbath",
+   "album": "Paranoid",
+   "artist": "Black Sabbath",
+   "year": 1970,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "ten-pearl-jam",
+   "album": "Ten",
+   "artist": "Pearl Jam",
+   "year": 1991,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "hounds-of-love-kate-bush",
+   "album": "Hounds of Love",
+   "artist": "Kate Bush",
+   "year": 1985,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "tragic-kingdom-no-doubt",
+   "album": "Tragic Kingdom",
+   "artist": "No Doubt",
+   "year": 1995,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "un-verano-sin-ti-bad-bunny",
+   "album": "Un Verano Sin Ti",
+   "artist": "Bad Bunny",
+   "year": 2022,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "starboy-the-weeknd",
+   "album": "Starboy",
+   "artist": "The Weeknd",
+   "year": 2016,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "happier-than-ever-billie-eilish",
+   "album": "Happier Than Ever",
+   "artist": "Billie Eilish",
+   "year": 2021,
+   "aliases": [],
+   "artistAliases": []
+  }
+ ]
+}
