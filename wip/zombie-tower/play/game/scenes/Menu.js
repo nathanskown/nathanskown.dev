@@ -1,6 +1,6 @@
 // Title screen.
 
-import { playIntro, introSeen } from '../game/introVideo.js';
+import { playIntro, introSeen, INTRO_MB } from '../game/introVideo.js';
 import { W, H, TEAL_HEX, MAX_BUILT_FLOOR, TOUCH, HINT, REDUCED, txt, button, menuKeys } from '../config.js';
 import { charReady, charSprite } from '../game/rig.js';
 import { loadCheckpoint, loadResume, newElevatorRun } from '../state/run.js';
@@ -38,7 +38,7 @@ export class MenuScene extends Phaser.Scene {
 
     // shuffling zombies across the bottom
     for (let i = 0; i < 5; i++) {
-      const key = ['shambler', 'valet', 'crawler', 'shambler', 'executive'][i];
+      const key = ['shambler', 'valet', 'shambler', 'valet', 'shambler'][i]; // the ones loaded at startup
       const y = H - 70 - (i % 2) * 18;
       const z = charReady(this, key) ? charSprite(this, -40 - i * 140, y + 30, key, 'walk', 'E', 1.6)
         : this.add.sprite(-40 - i * 140, y, key).setScale(2);
@@ -69,14 +69,17 @@ export class MenuScene extends Phaser.Scene {
       buttons.push(button(this, W / 2, y, label, () => this.startRun(cp), { w: 320 }));
       y += step;
     }
-    // the first new climb opens with the intro cinematic
-    buttons.push(button(this, W / 2, y, 'NEW CLIMB', () => (introSeen() ? this.scene.start('Setup') : this.intro('Setup')), { w: 320 }));
+    // On a computer the first new climb opens with the intro movie. Not on phones (a 4 MB download nobody asked
+    // for) and not with reduced motion on (lots of lightning flashes): there it's only the WATCH INTRO link.
+    const autoIntro = !TOUCH && !REDUCED && !introSeen();
+    buttons.push(button(this, W / 2, y, 'NEW CLIMB', () => (autoIntro ? this.intro('Setup') : this.scene.start('Setup')), { w: 320 }));
     y += step;
     buttons.push(button(this, W / 2, y, 'ELEVATOR RUN · 10 FLOORS', () => this.startRun(newElevatorRun()), { w: 320, color: 0xe8a020 }));
     menuKeys(this, buttons);
 
     // replay the intro: top-right corner, with a thumb-sized tap area
-    const watch = txt(this, W - 14, 16, '> WATCH INTRO', 8, TEAL_HEX, { ox: 1, oy: 0.5 });
+    const label = `> WATCH INTRO · ${INTRO_MB} MB${REDUCED ? ' · FLASHING LIGHTS' : ''}`;
+    const watch = txt(this, W - 14, 16, label, 8, TEAL_HEX, { ox: 1, oy: 0.5 });
     this.add.zone(W - 14 - watch.width / 2, 16, Math.max(watch.width + 20, 120), 44)
       .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.intro());
     if (TOUCH) {

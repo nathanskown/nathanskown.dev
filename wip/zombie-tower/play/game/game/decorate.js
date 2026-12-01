@@ -2,7 +2,7 @@
 // (parking lines, carpet runner, helipad), and the lighting layer.
 // Purely visual: nothing here collides or affects gameplay.
 
-import { TILE, W, H } from '../config.js';
+import { TILE, W, H, TOUCH, REDUCED } from '../config.js';
 import { THEMES } from '../art/themes.js';
 import { seeded } from '../art/pixel.js';
 
@@ -92,7 +92,8 @@ function ambience(scene, theme, rand) {
   if (a.rain) {
     scene.add.particles(0, 0, 'fx_rain', {
       x: { min: -60, max: W + 60 }, y: -20, lifespan: 700, speedY: { min: 640, max: 760 }, speedX: -150,
-      rotate: 12, alpha: { start: 0.55, end: 0.25 }, scale: { min: 0.7, max: 1.1 }, frequency: 8, quantity: 3,
+      rotate: 12, alpha: TOUCH ? { start: 0.38, end: 0.15 } : { start: 0.55, end: 0.25 }, scale: { min: 0.7, max: 1.1 },
+      frequency: 8, quantity: TOUCH ? 2 : 3, // lighter on phones: the action has to read through it
     }).setDepth(944);
     // splashes on the ground
     scene.add.particles(0, 0, 'fx_dot', {
@@ -101,7 +102,7 @@ function ambience(scene, theme, rand) {
     }).setDepth(0.7);
     // distant lightning: a faint flash now and then
     const flash = () => {
-      if (!scene.sys.isActive()) return;
+      if (!scene.sys.isActive() || REDUCED) return; // no flashing with reduced motion
       scene.cameras.main.flash(160, 140, 160, 220, true);
       scene.time.delayedCall(220, () => scene.sys.isActive() && scene.cameras.main.flash(120, 120, 140, 200, true));
       scene.time.delayedCall(9000 + Math.random() * 12000, flash);
@@ -120,7 +121,8 @@ function ambience(scene, theme, rand) {
 function lights(scene, map, th, rand) {
   const dark = scene.add.renderTexture(0, 0, W, H).setOrigin(0, 0).setDepth(940);
   dark.texture.setFilter(0); // smooth (it's drawn at 2x)
-  dark.fill(th.dark, th.darkAlpha);
+  // darker rooms are capped (more on small phone screens) so the characters always read
+  dark.fill(th.dark, Math.min(th.darkAlpha, TOUCH ? 0.42 : 0.52));
   const small = scene.make.image({ key: 'lightmask', add: false });
   const lamps = [];
 

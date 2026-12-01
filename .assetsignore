@@ -29,3 +29,5 @@ data/sports/track/_*
 # lab job status (one-off research runs) stays off the public status page
 data/sports/status-lab.json
 .gitattributes
+# full-size originals of the Zombie Tower art (the game uses the smaller copies next to them)
+wip/zombie-tower/play/art/_source

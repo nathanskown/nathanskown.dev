@@ -8,7 +8,10 @@
 
 import { W, H, TEAL } from '../config.js';
 import { zoneOf } from '../data/floors.js';
-import { RES } from '../art/chars.js';
+import { RES } from '../art/res.js';
+import { setting } from '../state/settings.js';
+
+const shakeOn = () => setting('shake'); // the pause menu's SHAKE switch covers the elevator too
 
 // Source layer facts (1280x720), from each transition's <id>_timing.json.
 export const LIFTS = {
@@ -150,7 +153,7 @@ export class LiftScene extends Phaser.Scene {
     this.tweens.add({
       targets: this.doorR, x: 0, delay: 260, duration: 300, ease: 'Cubic.easeIn', onComplete: () => {
         this.stage.setScale(K);
-        this.cameras.main.shake(220, 0.012);
+        if (shakeOn()) this.cameras.main.shake(220, 0.012);
         this.flashRect.setAlpha(0.16);
         this.tweens.add({ targets: this.flashRect, alpha: 0, duration: 140 });
         const x = this.sx(L.seam);
@@ -219,7 +222,8 @@ export class LiftScene extends Phaser.Scene {
     // rumble (on top of the camera's normal centring)
     const cam = this.cameras.main;
     this.base = this.base || { x: cam.scrollX, y: cam.scrollY };
-    cam.setScroll(this.base.x + (Math.random() - 0.5) * 1.5 * this.speed, this.base.y + (Math.random() - 0.5) * 1.5 * this.speed);
+    const r = shakeOn() ? 1.5 * this.speed : 0;
+    cam.setScroll(this.base.x + (Math.random() - 0.5) * r, this.base.y + (Math.random() - 0.5) * r);
     if (this.L.win) {
       this.strip.y = this.stripY0 + this.stripTravel * e;
       const [x0, y0, x1, y1] = this.L.win;
@@ -247,7 +251,7 @@ export class LiftScene extends Phaser.Scene {
       this.num.setText(String(this.to));
       this.bezel.setScale(1.15);
       this.tweens.add({ targets: this.bezel, scale: 1, duration: 160 });
-      this.cameras.main.shake(120, 0.004);
+      if (shakeOn()) this.cameras.main.shake(120, 0.004);
       this.seamCore.setAlpha(0.9);
       this.time.delayedCall(220, () => this.part());
     };

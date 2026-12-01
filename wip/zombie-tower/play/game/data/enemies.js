@@ -39,6 +39,13 @@ export const ZONE_NEW = {
   5: ['executive'],
 };
 
+// Every zombie type floor n can spawn (what pickEnemy can return plus its boss's summons): the art it needs.
+export function zombiesForFloor(n, zoneId) {
+  const types = new Set(n <= 10 ? ['shambler', 'valet'] : Object.keys(MIX[Math.min(5, Math.ceil(n / 10))]));
+  for (const k of ZONE_MINIONS[zoneId] || []) types.add(k);
+  return [...types];
+}
+
 export function pickEnemy(n) {
   if (n <= 10) {
     const valetFrac = n < 3 ? 0 : Math.min(0.4, 0.07 * n);
