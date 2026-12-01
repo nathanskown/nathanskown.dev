@@ -199,7 +199,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 </section>
 
-<section class="t-panel" aria-label="Results">
+<section class="t-panel" aria-label="Results" style="min-height: 560px">
 <div class="t-ph"><h2>Matches</h2>
 <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <label class="dim" style="display: flex; align-items: center; gap: 6px">Sort <select class="sel" style="min-height: 32px" onChange="{{onSort}}" aria-label="Sort by"><sc-for list="{{sortOpts}}" as="o" hint-placeholder-count="8"><option value="{{o.v}}" selected="{{o.sel}}">{{o.t}}</option></sc-for></select></label>
