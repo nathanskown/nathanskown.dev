@@ -82,18 +82,32 @@ export function menuKeys(scene, buttons, start = 0, opts = {}) {
   });
   show();
   const kb = scene.input.keyboard;
-  const move = (d) => { i = (i + d + buttons.length) % buttons.length; show(); scene.registry.set(`focus:${scene.scene.key}`, i); };
+  const hold = opts.holdMs || 0;
+  const opened = scene.time.now;
+  const ready = () => scene.time.now - opened >= hold;
+  if (hold && kb) {
+    // Pointer and every key stay off together. A key still held from the fight (Enter, arrows, anything)
+    // must not skip the death or win screen the moment it appears. Space and taps were already covered.
+    scene.input.enabled = false;
+    kb.enabled = false;
+    scene.time.delayedCall(hold, () => {
+      scene.input.enabled = true;
+      kb.enabled = true;
+      if (typeof kb.resetKeys === 'function') kb.resetKeys();
+    });
+  }
+  const move = (d) => {
+    if (!ready()) return;
+    i = (i + d + buttons.length) % buttons.length;
+    show();
+    scene.registry.set(`focus:${scene.scene.key}`, i);
+  };
   kb.on('keydown-UP', () => move(-1));
   kb.on('keydown-LEFT', () => move(-1));
   kb.on('keydown-DOWN', () => move(1));
   kb.on('keydown-RIGHT', () => move(1));
-  const hold = opts.holdMs || 0;
-  const opened = scene.time.now;
-  if (hold) {
-    scene.input.enabled = false;
-    scene.time.delayedCall(hold, () => { scene.input.enabled = true; });
-  }
-  const go = (e) => { if (!e?.repeat && scene.time.now - opened >= hold) buttons[i].press(); };
+  const go = (e) => { if (!e?.repeat && ready()) buttons[i].press(); };
+  kb.on('keydown', (e) => { if (!ready()) e?.preventDefault?.(); });
   kb.on('keydown-ENTER', go);
   if (opts.space !== false) kb.on('keydown-SPACE', go);
   return { focus: (j) => { i = j; show(); } };
