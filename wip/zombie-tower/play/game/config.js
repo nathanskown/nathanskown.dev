@@ -62,7 +62,8 @@ export function button(scene, x, y, label, onClick, o = {}) {
   c.fill = 0x14111c;
   bg.on('pointerover', () => bg.setFillStyle(0x241d33, 1));
   bg.on('pointerout', () => bg.setFillStyle(c.focused ? 0x241d33 : c.fill, 1));
-  bg.on('pointerdown', () => onClick());
+  // press() so a screen can hold taps for a moment (the death and win screens do)
+  bg.on('pointerdown', () => c.press());
   c.bg = bg;
   c.label = t;
   c.press = onClick;
@@ -73,6 +74,8 @@ export function button(scene, x, y, label, onClick, o = {}) {
 // Keyboard for menus: arrow keys move between buttons, Enter (or Space) presses the focused one.
 // `start` is the button focused first. opts.space = false: Enter only (screens you reach mid-fight, where Space
 // is still the shove key). opts.holdMs: ignore keys, clicks and taps for that long after the screen opens.
+// The wait is wall time. The scene clock jumps when the death screen appears, so a scene timer
+// was letting go after about half a second.
 export function menuKeys(scene, buttons, start = 0, opts = {}) {
   let i = Math.max(0, Math.min(buttons.length - 1, start));
   const show = () => buttons.forEach((b, j) => {
@@ -83,17 +86,39 @@ export function menuKeys(scene, buttons, start = 0, opts = {}) {
   show();
   const kb = scene.input.keyboard;
   const hold = opts.holdMs || 0;
-  const opened = scene.time.now;
-  const ready = () => scene.time.now - opened >= hold;
-  if (hold && kb) {
-    // Pointer and every key stay off together. A key still held from the fight (Enter, arrows, anything)
-    // must not skip the death or win screen the moment it appears. Space and taps were already covered.
+  const wall = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+  const opened = wall();
+  const ready = () => wall() - opened >= hold;
+  if (hold) {
+    // Keys and taps share one guard. A finger still down from the fight, or a key still held,
+    // must not skip the death or win screen until the full wait has passed on the wall clock.
+    buttons.forEach((b) => {
+      const press = b.press;
+      b.press = () => { if (ready()) press(); };
+    });
     scene.input.enabled = false;
-    kb.enabled = false;
-    scene.time.delayedCall(hold, () => {
+    if (kb) kb.enabled = false;
+    const swallow = (pointer) => {
+      if (ready()) return;
+      pointer?.event?.preventDefault?.();
+      pointer?.event?.stopPropagation?.();
+    };
+    scene.input.on('pointerdown', swallow);
+    const release = () => {
+      if (!ready()) return;
+      scene.events.off('postupdate', watch);
+      scene.input.off('pointerdown', swallow);
       scene.input.enabled = true;
-      kb.enabled = true;
-      if (typeof kb.resetKeys === 'function') kb.resetKeys();
+      if (kb) {
+        kb.enabled = true;
+        if (typeof kb.resetKeys === 'function') kb.resetKeys();
+      }
+    };
+    const watch = () => { if (ready()) release(); };
+    scene.events.on('postupdate', watch);
+    scene.events.once('shutdown', () => {
+      scene.events.off('postupdate', watch);
+      scene.input.off('pointerdown', swallow);
     });
   }
   const move = (d) => {
