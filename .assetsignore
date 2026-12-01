@@ -21,6 +21,7 @@ data/sports/track/_picks_*
 data/sports/history/*
 data/sports/odds/*
 wip/nuke-survival-story/test
+wip/redrawn/test
 # sports research data (lab runs, raw line archives, the pick log's working files): kept in the repo, not served.
 # No page fetches these (checked Nov 30 2026: pages read track/summary, track/backtest and track/avail only).
 data/sports/lab/*

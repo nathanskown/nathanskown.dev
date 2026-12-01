@@ -1,0 +1,99 @@
+/* Redrawn: the WIP game page. Colors come from .nk in assets/site.css (green home tokens); no new palette. */
+.rd{--bar-h:112px;--kb:0px;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
+.rd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rd :where(button,input){font:inherit;color:inherit}
+.rd a{color:var(--hi)}
+
+/* header: one compact row */
+.rd-head{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 10px;background:#0a0d0a;border-bottom:1px solid var(--line);font-size:var(--fs);white-space:nowrap}
+.rd-brand{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.rd-crumb{color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.rd-crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--dim)}
+.rd-hbtn{min-height:44px;min-width:44px;padding:0 10px;background:transparent;border:1px solid var(--line);color:var(--hi);cursor:pointer;letter-spacing:calc(.06em*var(--ls,1))}
+.rd-hbtn:hover,.rd-hbtn[aria-expanded="true"]{border-color:var(--g)}
+
+.rd-main{width:100%;max-width:600px;margin:0 auto;padding:10px 12px 20px;box-sizing:border-box;min-width:0;flex:1 0 auto}
+.rd-title{margin:0;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:44px;line-height:1;color:var(--hi);text-shadow:0 0 6px var(--glow)}
+.rd-mode{margin:2px 0 10px;color:var(--dim);font-size:var(--fs)}
+.rd-note{color:var(--dim);font-size:var(--fs-sm)}
+
+.rd-help{border:1px solid var(--line);padding:10px 12px;margin:0 0 12px;background:#000}
+.rd-help p{margin:0 0 8px;font-size:var(--fs)}
+
+/* the drawing is the game: square, as wide as the column, never a sliver */
+.rd-art{margin:0}
+.rd-frame{position:relative;width:min(100%,max(200px,calc(100dvh - 300px)));aspect-ratio:1;margin:0 auto;border:1px solid var(--line);background:#000}
+.rd-frame img{display:block;width:100%;height:100%;object-fit:contain;transition:opacity .18s ease}
+.rd-frame.swap img{opacity:.15}
+.rd-cap{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:var(--hi);font-size:var(--fs);text-align:center}
+.rd-step{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:20px;line-height:1;background:transparent;border:1px solid var(--line);cursor:pointer;color:var(--hi)}
+.rd-step:disabled{opacity:.35;cursor:default}
+
+.rd-msg{min-height:1.45em;margin:4px 0;color:var(--hi);font-size:var(--fs)}
+.rd-msg.bad{color:#ffb84d}
+.rd-history{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.rd-history li{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border:1px solid var(--line);font-size:var(--fs);min-width:0}
+.rd-history li span:last-child{overflow-wrap:anywhere}
+.rd-history .x{color:#ff5f56}
+.rd-history .ok{color:#4ade80}
+
+.rd-result{border:1px solid var(--g);padding:12px;margin:0 0 12px;background:#000}
+.rd-result h2{margin:0 0 4px;font-size:var(--fs-lg);color:var(--hi)}
+.rd-answer{margin:0 0 6px;font-size:var(--fs-md)}
+.rd-result a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.rd-share{margin:6px 0 10px;padding:8px;border:1px dashed var(--line);font:inherit;font-size:var(--fs);white-space:pre-wrap;user-select:all}
+.rd-copied,.rd-next{margin:6px 0 0;color:var(--dim);font-size:var(--fs-sm)}
+
+.rd-row{display:flex;flex-wrap:wrap;gap:8px}
+.rd-btn{min-height:44px;padding:0 14px;background:transparent;border:1px solid var(--dim);color:var(--hi);cursor:pointer;letter-spacing:calc(.06em*var(--ls,1))}
+.rd-btn:hover{border-color:var(--g);background:var(--hover)}
+.rd-primary{background:var(--g);border-color:var(--g);color:#000;text-shadow:none;font-weight:600}
+.rd-primary:hover{background:var(--hi);color:#000}
+.rd-more{margin:8px 0}
+.rd-archive ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.rd-archive button{width:100%;text-align:left;min-height:44px;padding:0 10px;background:transparent;border:1px solid var(--line);cursor:pointer;color:var(--hi)}
+.rd-archive button span{color:var(--dim)}
+.rd-credit{margin:16px 0 0;color:var(--dim);font-size:var(--fs-sm)}
+
+/* the guess bar stays on the bottom edge, above the phone keyboard (--kb is set from visualViewport) */
+.rd-bar{position:fixed;left:0;right:0;bottom:var(--kb);z-index:50;margin:0;padding:8px 12px calc(6px + env(safe-area-inset-bottom));background:#050805;border-top:1px solid var(--line)}
+.rd-barrow{display:flex;gap:8px;max-width:576px;margin:0 auto}
+.rd-bar input{flex:1 1 auto;min-width:0;min-height:44px;padding:0 10px;font-size:16px;background:#000;border:1px solid var(--dim);color:var(--hi)}
+.rd-bar input::placeholder{color:var(--dim)}
+.rd-go{min-height:44px;min-width:64px;text-align:center;justify-content:center;background:var(--g);border:1px solid var(--g);color:#000;text-shadow:none;font-weight:600;cursor:pointer}
+.rd-go:disabled{background:transparent;color:var(--dim);border-color:var(--line);cursor:default}
+.rd-left{max-width:576px;margin:4px auto 0;color:var(--dim);font-size:var(--fs-sm);letter-spacing:calc(.1em*var(--ls,1))}
+.rd-sugg{position:absolute;left:12px;right:12px;bottom:100%;max-width:576px;margin:0 auto 4px;padding:0;list-style:none;background:#000;border:1px solid var(--dim);max-height:min(50vh,300px);overflow:auto}
+.rd-sugg li{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:4px 10px;cursor:pointer;border-bottom:1px solid var(--line)}
+.rd-sugg li small{color:var(--dim);font-size:var(--fs-sm)}
+.rd-sugg li[aria-selected="true"],.rd-sugg li:hover{background:var(--band)}
+
+.rd-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:6px 12px 10px;color:var(--dim);font-size:var(--fs);border-top:1px solid var(--line)}
+.rd-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--hi)}
+
+.rd-dialog{max-width:min(420px,calc(100vw - 24px));padding:16px;background:#000;color:var(--g);border:1px solid var(--g);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:var(--fs)}
+.rd-dialog::backdrop{background:rgba(0,0,0,.75)}
+.rd-dialog h2{margin:0 0 10px;font-size:var(--fs-lg);color:var(--hi)}
+.rd-dialog h3{margin:14px 0 6px;font-size:var(--fs);color:var(--hi)}
+.rd-dialog :where(button){font:inherit}
+.rd-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}
+.rd-stats div{text-align:center}
+.rd-stats dt{color:var(--dim);font-size:var(--fs-xs)}
+.rd-stats dd{margin:0;font-family:'VT323',ui-monospace,monospace;font-size:30px;color:var(--hi)}
+.rd-dist{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.rd-dist li{display:flex;align-items:center;gap:6px}
+.rd-dist b{display:inline-block;min-width:24px;padding:0 4px;background:var(--band);text-align:right;font-weight:400}
+.rd-dist b.on{background:var(--g);color:#000;text-shadow:none}
+
+:where(.rd) :focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+
+/* short screens (phone keyboard up): drop the extras first; the drawing keeps at least 200px */
+@media (max-height:620px){
+  .rd-title,.rd-credit,.rd-foot{display:none}
+  .rd-mode{margin:4px 0}
+  .rd-frame{width:min(100%,max(200px,calc(100dvh - 210px)))}
+  .rd-left{display:none}
+  .rd{--bar-h:64px}
+}
+@media (min-width:761px){.rd-title{font-size:56px}}
+@media (prefers-reduced-motion:reduce){.rd-frame img{transition:none}.rd-frame.swap img{opacity:1}}
