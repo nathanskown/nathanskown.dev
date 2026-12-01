@@ -224,8 +224,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <line x1="0" y1="93" x2="800" y2="93" stroke="#241A0B" stroke-width="1"></line>
 <line x1="0" y1="167" x2="800" y2="167" stroke="#241A0B" stroke-width="1"></line>
 <line x1="0" y1="240" x2="800" y2="240" stroke="#241A0B" stroke-width="1"></line>
-<path d="{{areaPath}}" fill="{{trendFill}}" stroke="none"></path>
-<path d="{{linePath}}" fill="none" stroke="{{trendColor}}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
+<path d="{{areaPath}}" fill="{{rangeFill}}" stroke="none"></path>
+<path d="{{linePath}}" fill="none" stroke="{{rangeColor}}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
 </svg>
 <div style="position: relative; height: 1.5em; color: #A87933; font-size:var(--fs); font-family: 'IBM Plex Mono', monospace; margin-top: 6px">
 <sc-for list="{{xLabels}}" as="x" hint-placeholder-count="5"><span style="{{x.st}}">{{x.t}}</span></sc-for>
@@ -633,7 +633,9 @@ class Component extends DCLogic {
     });
     var S = Q.stats || {};
     /* market cap and P/E move with the price: say which price they use */
-    var capWhen = Q.liveOverlay ? ' · latest price' : ((Q.quote || {}).time ? ' · ' + F.day(Q.quote.time) + ' close' : '');
+    // "close" only once that session has ended; during the session it is the latest trade time
+    var capT = (Q.quote || {}).time;
+    var capWhen = Q.liveOverlay ? ' · latest price' : (capT ? (F.sess(capT) ? ' · ' + F.day(capT) + ' close' : ' · as of ' + F.time(capT) + ' ' + window.TZL) : '');
     var stats = [
       { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : '—' },
       { label: 'EPS (TTM)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: S.divYield ? F.n(S.divYield, 2) + '%' : 'None' },
@@ -734,7 +736,7 @@ class Component extends DCLogic {
       priceText: F.usd(q.price, 2), trendColor: up ? UP : DN, trendFill: up ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
       trendArrow: up ? '▲' : '▼', chgText: dChg === null ? '—' : (up ? '+' : '−') + '$' + F.n(Math.abs(dChg), 2), pctText: F.pct(dChg !== null ? dChg / dPrev * 100 : null),
       rangeLabel: sessionWord,
-      rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] : '', rangeColor: rUp ? UP : DN, asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
+      rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] : '', rangeColor: rUp ? UP : DN, rangeFill: rUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)', asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
       ranges: ranges, linePath: line, areaPath: line + ' L800,260 L0,260 Z', xLabels: xLabels,
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,
       finHead: fq.map(function (x) { return qlab(x.end); }), fin: fin, noFin: !fq.length, noFinText: Q.secBusy ? 'The SEC\'s data service is rate-limiting requests right now. Reload in a couple of minutes.' : Q.staleTags ? 'This company\'s recent filings use XBRL tags the SEC\'s standardized data API does not return, so there are no current quarterly figures to show.' : 'No quarterly XBRL financials on file (common for ETFs, funds and foreign filers).', peers: peers, hasPeers: peers.length > 1,
