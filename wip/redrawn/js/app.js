@@ -344,7 +344,7 @@
     } else if (g.kind === 'daily') {
       el.mode.textContent = (g.date === t ? 'Daily · ' : 'Archive · ') + niceDate(g.date);
     } else {
-      el.mode.textContent = 'Practice · doesn’t count toward your stats' + (t < DATA.schedule.start ? ' · daily starts ' + niceDate(DATA.schedule.start) : '');
+      el.mode.textContent = 'Practice · doesn’t count toward your stats';
     }
     el.dailyBtn.hidden = !(g.kind !== 'daily' || g.date !== t) || t < DATA.schedule.start;
     var theme = g.kind === 'practice' || !g.date ? '' : themeOf(g.date);
@@ -742,7 +742,6 @@
       say('Archive. This play doesn’t change your streak.');
     } else if (t < DATA.schedule.start) {
       startPractice(false);
-      say('The daily starts on ' + niceDate(DATA.schedule.start) + '. Warm up with practice until then.');
     } else if (!startDaily(t)) {
       startPractice(false);
       say('No daily for today. Practice is open.');
