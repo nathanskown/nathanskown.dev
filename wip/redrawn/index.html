@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=c86f31b6">
-<link rel="stylesheet" href="css/redrawn.css?v=edf4da8c">
+<link rel="stylesheet" href="css/redrawn.css?v=5c5b6268">
 </head>
 <body>
 <div class="nk rd">
@@ -33,20 +33,15 @@
   <a class="nk-brand rd-brand" href="/">1-NSKN</a>
   <span class="rd-crumb">» <a href="/wip/">WIP</a> » REDRAWN</span>
   <span class="nk-spacer"></span>
-  <button type="button" class="rd-hbtn" id="helpBtn" aria-expanded="false" aria-controls="help">HELP</button>
-  <button type="button" class="rd-hbtn" id="statsBtn">STATS</button>
+  <button type="button" class="rd-hbtn rd-streak" id="streak" aria-label="Current streak 0 days">🔥 0</button>
+  <button type="button" class="rd-hbtn" id="helpBtn" aria-haspopup="dialog" aria-controls="help">HELP</button>
+  <button type="button" class="rd-hbtn" id="statsBtn" aria-haspopup="dialog" aria-controls="stats">STATS</button>
 </header>
 
 <main id="main" class="rd-main" tabindex="-1">
   <h1 class="rd-title">Redrawn</h1>
   <p class="rd-mode" id="mode">Loading…</p>
-
-  <section class="rd-help" id="help" hidden aria-label="How to play">
-    <p>Each day a famous album cover is redrawn in a strange art style. Guess the album.</p>
-    <p>Every wrong guess shows the same cover in a style a little closer to the real thing. You get six looks.</p>
-    <p>Next redraw shows the next picture and uses a look. Skip ends the puzzle and counts as a loss. When the game ends you see the real cover.</p>
-    <button type="button" class="rd-btn" id="helpClose">GOT IT</button>
-  </section>
+  <p class="rd-theme" id="theme" hidden></p>
 
   <figure class="rd-art">
     <div class="rd-frame" id="frame">
@@ -70,6 +65,7 @@
     <pre class="rd-share" id="shareText"></pre>
     <div class="rd-row">
       <button type="button" class="rd-btn rd-primary" id="shareBtn">COPY RESULT</button>
+      <button type="button" class="rd-btn" id="shareImg" aria-label="Share image">SHARE IMAGE</button>
       <button type="button" class="rd-btn" id="practiceBtn2">PLAY PRACTICE</button>
     </div>
     <p class="rd-copied" id="copied" aria-live="polite"></p>
@@ -80,11 +76,7 @@
     <div class="rd-row">
       <button type="button" class="rd-btn" id="dailyBtn" hidden>TODAY'S DAILY</button>
       <button type="button" class="rd-btn" id="practiceBtn">PRACTICE</button>
-      <button type="button" class="rd-btn" id="archiveBtn" aria-expanded="false" aria-controls="archive">ARCHIVE</button>
-    </div>
-    <div class="rd-archive" id="archive" hidden>
-      <p class="rd-note" id="archiveNote"></p>
-      <ul id="archiveList"></ul>
+      <a class="rd-btn" id="archiveBtn" href="archive/">ARCHIVE</a>
     </div>
   </section>
 
@@ -110,6 +102,13 @@
   <span><a href="/">Home</a> · <a href="/wip/">WIP</a> · <a href="/about/">About</a></span>
   <span>© 2026 NATHAN SKOWN</span>
 </footer>
+<dialog class="rd-dialog" id="help" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">How to play</h2>
+  <p>Each day a famous album cover is redrawn in a strange art style. Guess the album.</p>
+  <p>Every wrong guess shows the same cover in a style a little closer to the real thing. You get six looks. Some days have a theme.</p>
+  <p>Next redraw shows the next picture and uses a look. Skip ends the puzzle and counts as a loss. When the game ends you see the real cover.</p>
+  <form method="dialog"><button type="submit" class="rd-btn" id="helpClose">GOT IT</button></form>
+</dialog>
 <dialog class="rd-dialog" id="skipAsk" aria-labelledby="skipAskTitle">
   <h2 id="skipAskTitle">Skip this one?</h2>
   <p>This ends the puzzle and counts as a loss.</p>
@@ -121,16 +120,18 @@
 <dialog class="rd-dialog" id="stats" aria-labelledby="statsHead">
   <h2 id="statsHead">Your daily stats</h2>
   <dl class="rd-stats" id="statsGrid"></dl>
-  <h3>Wins by number of looks</h3>
+  <h3>Looks, skips and misses</h3>
   <ol class="rd-dist" id="dist"></ol>
-  <p class="rd-note">Daily games only. Practice never changes these. Saved in this browser.</p>
+  <h3>This month</h3>
+  <div class="rd-cal" id="cal"></div>
+  <p class="rd-note">Daily games only. Practice and archive never change these. Saved in this browser.</p>
   <form method="dialog"><button class="rd-btn" autofocus>CLOSE</button></form>
 </dialog>
 </div>
 
 
 <p class="rd-sr" id="sr" aria-live="polite"></p>
-<script src="js/match.js?v=edf4da8c"></script>
-<script src="js/app.js?v=edf4da8c"></script>
+<script src="js/match.js?v=5c5b6268"></script>
+<script src="js/app.js?v=5c5b6268"></script>
 </body>
 </html>

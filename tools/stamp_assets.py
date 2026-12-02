@@ -53,19 +53,21 @@ def stamp_game(folder, with_map):
         h.update(p.relative_to(base).as_posix().encode())
         h.update(p.read_bytes())
     v = h.hexdigest()[:8]
-    page = base / "index.html"
-    t = page.read_text()
-    n = LOCAL.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={v}{m.group(3)}", t)
-    if with_map:
-        mods = [p.relative_to(base).as_posix() for p in files if p.suffix == ".js"]
-        mods = [m for m in mods if m.startswith("game/")]
-        entries = ",\n".join(f'      "./{m}": "./{m}?v={v}"' for m in mods)
-        block = f'  <script type="importmap">\n  {{\n    "imports": {{\n{entries}\n    }}\n  }}\n  </script>'
-        n = IMAP.sub(lambda m: m.group(1) + block + m.group(3), n)
-    if n != t:
-        page.write_text(n)
-        return 1
-    return 0
+    changed = 0
+    pages = sorted(p for p in base.rglob("*.html") if not {"test", "_source"} & set(p.relative_to(base).parts))
+    for page in pages:
+        t = page.read_text()
+        n = LOCAL.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={v}{m.group(3)}", t)
+        if with_map and page == base / "index.html":
+            mods = [p.relative_to(base).as_posix() for p in files if p.suffix == ".js"]
+            mods = [m for m in mods if m.startswith("game/")]
+            entries = ",\n".join(f'      "./{m}": "./{m}?v={v}"' for m in mods)
+            block = f'  <script type="importmap">\n  {{\n    "imports": {{\n{entries}\n    }}\n  }}\n  </script>'
+            n = IMAP.sub(lambda m: m.group(1) + block + m.group(3), n)
+        if n != t:
+            page.write_text(n)
+            changed += 1
+    return changed
 
 
 LOC = re.compile(r"<loc>https://nathanskown.dev([^<]*)</loc>\s*<lastmod>[^<]*</lastmod>")
