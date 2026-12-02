@@ -1,7 +1,19 @@
 {
- "start": "2026-12-07",
+ "start": "2026-12-03",
  "cycleFrom": "2027-04-23",
  "days": {
+  "2026-12-03": {
+   "id": "abbey-road"
+  },
+  "2026-12-04": {
+   "id": "thriller"
+  },
+  "2026-12-05": {
+   "id": "rumours"
+  },
+  "2026-12-06": {
+   "id": "purple-rain"
+  },
   "2026-12-07": {
    "id": "dark-side-of-the-moon"
   },
