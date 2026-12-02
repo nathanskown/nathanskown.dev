@@ -4,6 +4,11 @@
   "link": "https://www.deezer.com/album/302068167",
   "title": "1989"
  },
+ "2001-dr-dre": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/0d9a24d054cbc5ab11843beed9f1422b/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/13606387",
+  "title": "2001"
+ },
  "21-adele": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/dc1ce848d830ecc93521be5a78350364/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/192713382",
@@ -33,6 +38,11 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/64e54e307bd5e2bdb27ffeb662fd910d/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/6899610",
   "title": "AM"
+ },
+ "american-heartbreak-zach-bryan": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/69a7dad07b7b9323cf635c0862f916fe/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/314971957",
+  "title": "American Heartbreak"
  },
  "american-idiot": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/c14f698c45f445a5ba9dba395f26d642/600x600-000000-80-0-0.jpg",
@@ -74,6 +84,26 @@
   "link": "https://www.deezer.com/album/13195340",
   "title": "Bat Out Of Hell"
  },
+ "because-the-internet-childish-gambino": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a07c38caadefae99abe4047dbcb0c778/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/650764021",
+  "title": "Because the Internet"
+ },
+ "beerbongs-bentleys-post-malone": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/c000a4d39f31f3716bf3f11aa5fab080/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/62183462",
+  "title": "beerbongs & bentleys"
+ },
+ "birds-in-the-trap-sing-mcknight-travis-scott": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a2f66f08468fb9897019e82ffb7a5fcb/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/14048552",
+  "title": "Birds In The Trap Sing McKnight"
+ },
+ "blink-182-blink-182": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/1eb33a9229dc458e5c45a84f10d3a215/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/13475611",
+  "title": "blink-182"
+ },
  "blonde-frank-ocean": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/aa7e6de00b0810f5051aa60b489f58d8/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/344137457",
@@ -88,6 +118,11 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/4b88942c26d25020a0fd49a7ad304532/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/254297",
   "title": "Blue"
+ },
+ "blue-slide-park-mac-miller": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/0f5333779533be48d7d95f37d80a2f35/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/838676332",
+  "title": "Blue Slide Park"
  },
  "born-in-the-usa": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/106f651bf559796879b90e83c50b3e96/600x600-000000-80-0-0.jpg",
@@ -120,10 +155,25 @@
   "link": "https://www.deezer.com/album/9908666",
   "title": "channel ORANGE"
  },
+ "circles-mac-miller": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/f775144a9c375ada83e1e014920a4d9a/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/127033012",
+  "title": "Circles"
+ },
+ "come-over-when-youre-sober-pt-1-lil-peep": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/e29b6fc03173d7e1f19daf91637a1a4b/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/494456771",
+  "title": "Come Over When You're Sober, Pt. 1"
+ },
  "crimson-king": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/17b0fbba415a4da845de4543052cfc66/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/78808872",
   "title": "In The Court Of The Crimson King (Expanded & Remastered Original Album Mix)"
+ },
+ "ctrl-sza": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/c2431a6ddfeaaea69562b7448e82d714/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/42724001",
+  "title": "Ctrl"
  },
  "currents-tame-impala": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/de5b9b704cd4ec36f8bf49beb3e17ba2/600x600-000000-80-0-0.jpg",
@@ -135,10 +185,25 @@
   "link": "https://www.deezer.com/album/39949511",
   "title": "DAMN."
  },
+ "dangerous-the-double-album-morgan-wallen": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/ae3bc77672fbdd0ab53a6b3e1c24051c/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/767572671",
+  "title": "Dangerous: The Double Album"
+ },
  "dark-side-of-the-moon": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/e635a8510c1a74bc089b3566ebbb9cb8/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/12114240",
   "title": "The Dark Side of the Moon"
+ },
+ "death-race-for-love-juice-wrld": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/f987eca394bfb6b4c2839f3e57476bb2/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/290509042",
+  "title": "Death Race For Love (Bonus Track Version)"
+ },
+ "definitely-maybe-oasis": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/c2ba6e9c72949c33df02ce5fac4580f8/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/153450592",
+  "title": "Definitely Maybe"
  },
  "demon-days": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/3dc29a565149240729afc08e1f251b46/600x600-000000-80-0-0.jpg",
@@ -160,10 +225,25 @@
   "link": "https://www.deezer.com/album/175927162",
   "title": "Elephant"
  },
+ "enema-of-the-state-blink-182": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/c25db71db5267c6919391c5f6d8b0d37/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/72704062",
+  "title": "Enema Of The State"
+ },
  "exile-on-main-st-the-rolling-stones": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/28e5ea6c9e305a2cb85a589b1260a88a/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/543353",
   "title": "Exile On Main Street (2010 Re-Mastered)"
+ },
+ "faces-mac-miller": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/970914c7b4938ee5565888039018272a/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/261245152",
+  "title": "Faces"
+ },
+ "faster-than-the-speed-of-night-bonnie-tyler": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a1a60473e51bb722cb8b2de751b3808d/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/137770592",
+  "title": "Faster Than the Speed of Night"
  },
  "freewheelin": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/452ff6b4b0fcf21d2d2506266b2c2a2b/600x600-000000-80-0-0.jpg",
@@ -184,6 +264,11 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/ec9187e7d91dd98fa218bbf9c6fe7179/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/10222930",
   "title": "good kid, m.A.A.d city"
+ },
+ "goodbye-good-riddance-juice-wrld": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/f8c4db1b0f346d6e4b1558f734ad4523/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/81337242",
+  "title": "Goodbye & Good Riddance"
  },
  "goodbye-yellow-brick-road": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/b34f389d15bcc5842d140c9c29e3bbd5/600x600-000000-80-0-0.jpg",
@@ -214,6 +299,16 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/ef02459f8e72f33acef71617a97d3999/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/6670584",
   "title": "Hotel California (2013 Remaster)"
+ },
+ "house-of-balloons-the-weeknd": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/912594cc88625ecbeeb6fce8ee178a74/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/215604342",
+  "title": "House Of Balloons (Original)"
+ },
+ "human-clay-creed": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/7c5e2402a3bcb04b871d503087ef56da/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/8015590",
+  "title": "Human Clay"
  },
  "hybrid-theory-linkin-park": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/033a271b5ec10842c287827c39244fb5/600x600-000000-80-0-0.jpg",
@@ -255,6 +350,11 @@
   "link": "https://www.deezer.com/album/11591214",
   "title": "Led Zeppelin IV (Remaster)"
  },
+ "legend-bob-marley-the-wailers": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/7ef360d8df760038e0330664ead31e55/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/129798982",
+  "title": "Legend (Deluxe Edition)"
+ },
  "lemonade": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/bb119e6869e38e386abf276eef6fe1c2/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/94528282",
@@ -280,6 +380,11 @@
   "link": "https://www.deezer.com/album/242316",
   "title": "The Low End Theory"
  },
+ "man-on-the-moon-the-end-of-day-kid-cudi": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/fb45fbde964b2efba817bc7f91aae53e/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/680100",
+  "title": "Man On The Moon: The End Of Day"
+ },
  "master-of-puppets": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/d54a60499e494039d187a0ca7ed3f2f6/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/51188172",
@@ -294,6 +399,11 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/0c424dbe627530cd06a6fd408baba3f3/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/42886601",
   "title": "Melodrama"
+ },
+ "meteora-linkin-park": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/882448ab63952aa16e502c82db2df160/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1346746",
+  "title": "Meteora"
  },
  "miseducation": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/79ea9d5f45c41d82e511c59f0bd8fc5a/600x600-000000-80-0-0.jpg",
@@ -310,6 +420,16 @@
   "link": "https://www.deezer.com/album/1252978",
   "title": "Nevermind (Remastered)",
   "manual": true
+ },
+ "nothing-was-the-same-drake": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/ce9e1271d327472a99aff7aa0bc58d5c/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/6941016",
+  "title": "Nothing Was The Same"
+ },
+ "onifc-wiz-khalifa": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/2d6583447f0da9284bec73517752253d/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/6141334",
+  "title": "O.N.I.F.C."
  },
  "parallel-lines": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/040aa7c539264730521db562c24bf414/600x600-000000-80-0-0.jpg",
@@ -340,6 +460,21 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/311bba0fc112d15f72c8b5a65f0456c1/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/6575789",
   "title": "Random Access Memories"
+ },
+ "recovery-eminem": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/be682506145061814eddee648edb7c59/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/595243",
+  "title": "Recovery"
+ },
+ "rodeo-travis-scott": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/c6fe182fb0f3485428906c7b21873046/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/11126554",
+  "title": "Rodeo"
+ },
+ "rolling-papers-wiz-khalifa": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/8335871834e391f5bb412c96bda7bfc4/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/938176",
+  "title": "Rolling Papers"
  },
  "rumours": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/9732751ce91d786dcf30069853697078/600x600-000000-80-0-0.jpg",
@@ -372,6 +507,11 @@
   "link": "https://www.deezer.com/album/70200002",
   "title": "Slippery When Wet"
  },
+ "some-girls-the-rolling-stones": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/4daeaee9a15329dc861f62976d0cbb7c/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1327608",
+  "title": "Some Girls"
+ },
  "sos": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/328d68300e654b21831b261e413780e0/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/383703577",
@@ -382,20 +522,60 @@
   "link": "https://www.deezer.com/album/107858",
   "title": "Stankonia"
  },
+ "starboy-the-weeknd": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/134778e4c4f19ea71c82408300925a9a/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/14652356",
+  "title": "Starboy"
+ },
+ "starting-over-chris-stapleton": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/33f03482022375829ad680cd428dcc9e/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/184472652",
+  "title": "Starting Over"
+ },
  "sticky-fingers-the-rolling-stones": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/cf61e42ee4036325e8d151489e6f38f7/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/384314",
   "title": "Sticky Fingers (Remastered)"
+ },
+ "stoney-post-malone": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/efd66ec02dc81074e5b3e7825db4c380/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/14781033",
+  "title": "Stoney (Deluxe)"
  },
  "straight-outta-compton-nwa": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/2f1ec14d68a7a719526969cf8388e9c5/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/10975090",
   "title": "Straight Outta Compton"
  },
+ "sublime-sublime": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/e59ad92844acb32752d14e0f16bff6b2/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/13420023",
+  "title": "Sublime"
+ },
+ "swimming-mac-miller": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/5c5774a43a421d37f58ae170df87b9e8/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/69352202",
+  "title": "Swimming"
+ },
+ "take-care-drake": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/6e7a6c8f36669dcd11abe7e7c3222e91/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1622724",
+  "title": "Take Care (Deluxe)"
+ },
  "tapestry": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/e34d44b406921cbdc47251fe7fae37ac/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/12487266",
   "title": "Tapestry"
+ },
+ "thats-life-frank-sinatra": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/25fbd0facbae36667ae050e79c484dd3/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/6975971",
+  "title": "That's Life"
+ },
+ "the-black-parade-my-chemical-romance": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/0f23ab7de2b53c5298044ef1de148c50/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/81797",
+  "title": "The Black Parade"
  },
  "the-blueprint-jay-z": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/27a4b0d7294fb555d1d23d666f8fb8fe/600x600-000000-80-0-0.jpg",
@@ -416,6 +596,16 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/f5e631e39c92d19e34ac41f8aa918ad7/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/906090462",
   "title": "The Fame"
+ },
+ "the-infamous-mobb-deep": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/d6e9c1a3ce072c0ecfe60abff98f06b9/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/114005",
+  "title": "The Infamous"
+ },
+ "the-life-of-pablo-kanye-west": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/e055ecc8d01680cda0460017087728be/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/13357219",
+  "title": "The Life Of Pablo"
  },
  "the-marshall-mathers-lp-eminem": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/941c2d3c366affdc662956559e078a4e/600x600-000000-80-0-0.jpg",
@@ -442,6 +632,11 @@
   "link": "https://www.deezer.com/album/9896728",
   "title": "To Pimp A Butterfly"
  },
+ "traveller-chris-stapleton": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/1dd028fd513eefb5993cf8fb5c46d576/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/10127538",
+  "title": "Traveller"
+ },
  "unknown-pleasures": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/013c601da70bf83a0fea61bd9c526449/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/109048922",
@@ -456,6 +651,11 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/f5e3bdb447ff459bc7d585352a92a6f5/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/71054242",
   "title": "The Velvet Underground & Nico (45th Anniversary / Super Deluxe Edition)"
+ },
+ "watch-the-throne-jay-z-kanye-west": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/5ff776f44edc5f7fbef5fa2169006f29/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/477673195",
+  "title": "Watch The Throne (Deluxe)"
  },
  "weezer-blue": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/8da35ebf20c7f714b6ee30040c10a118/600x600-000000-80-0-0.jpg",
@@ -481,6 +681,11 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/cb029c785b8d0cd624ddee9d4127ceff/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/12114242",
   "title": "Wish You Were Here"
+ },
+ "yeezus-kanye-west": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/5a56530f7906bd9786fa47bd0be421b3/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/6694046",
+  "title": "Yeezus"
  },
  "ziggy-stardust": {
   "cover": "https://cdn-images.dzcdn.net/images/cover/23bdeda0503dec55e7ba6a9f56d0c3c2/600x600-000000-80-0-0.jpg",
