@@ -1828,40 +1828,40 @@
    "composition": "A trumpeter in profile, eyes shut, in a teal-tinted photo.",
    "styles": [
     {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/kind-of-blue/01-cave.webp?v=a83c7608",
+     "alt": "Cave painting: A cave wall with a tall, smudgy red-ochre shape tapering upward, a thin black slash beside it and a faint black streak at left; no readable figure."
+    },
+    {
      "id": "blueprint",
      "label": "Blueprint",
-     "src": "img/puzzles/kind-of-blue/01-blueprint.svg?v=dbd01ece",
-     "alt": "Blueprint: White technical lines on blueprint blue. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
-    },
-    {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/kind-of-blue/02-embroidery.svg?v=4e0a8003",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
-    },
-    {
-     "id": "pixel",
-     "label": "16-bit game box",
-     "src": "img/puzzles/kind-of-blue/03-pixel.svg?v=a3ef97e9",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
+     "src": "img/puzzles/kind-of-blue/02-blueprint.webp?v=e968ce80",
+     "alt": "Blueprint: White loose sketch lines on bright blue paper forming a bent, flaring tube shape and a faint curved outline, with no labels or marks."
     },
     {
      "id": "stained-glass",
      "label": "Stained glass",
-     "src": "img/puzzles/kind-of-blue/04-stained-glass.svg?v=3b6b70ed",
-     "alt": "Stained glass: Colored glass pieces in black lead, in an arched window. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
+     "src": "img/puzzles/kind-of-blue/03-stained-glass.webp?v=37b1cdc8",
+     "alt": "Stained glass: A stained-glass window of cobalt and navy panes with scattered amber squares and a small dark silhouette of a trumpeter standing low in the lower left."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/kind-of-blue/04-pixel.webp?v=51938a19",
+     "alt": "16-bit game box: A 16-bit pixel portrait in teal and dark green of a Black trumpeter in profile with eyes shut, holding a trumpet."
     },
     {
      "id": "papercraft",
      "label": "Cut-paper collage",
-     "src": "img/puzzles/kind-of-blue/05-papercraft.svg?v=e4b56ec8",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
+     "src": "img/puzzles/kind-of-blue/05-papercraft.webp?v=1a69de85",
+     "alt": "Cut-paper collage: A cut-paper collage in warm tan and orange of a brass trumpet bell and valves seen close up on a cream paper background, with a sliver of a face at the left edge."
     },
     {
      "id": "poster",
      "label": "Mid-century poster",
-     "src": "img/puzzles/kind-of-blue/06-poster.svg?v=8dc0fbd3",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
+     "src": "img/puzzles/kind-of-blue/06-poster.webp?v=5dd178e2",
+     "alt": "Mid-century poster: A flat mid-century poster in teal and deep green of a Black trumpeter in profile with eyes closed, playing a trumpet, with a large pale teal shape behind his head."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/88aec77a2c4a8ed8dd3c709a9fe418bc/600x600-000000-80-0-0.jpg",
@@ -1888,40 +1888,40 @@
    "composition": "A couple walks arm in arm down a snowy city street.",
    "styles": [
     {
-     "id": "blueprint",
-     "label": "Blueprint",
-     "src": "img/puzzles/freewheelin/01-blueprint.svg?v=48412676",
-     "alt": "Blueprint: White technical lines on blueprint blue. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/freewheelin/01-cave.webp?v=23d1e46a",
+     "alt": "Cave painting: A sandy cave wall with a large rounded ochre-and-black blotch, a smaller blotch leaning against it, and a wavy dark smear below."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/freewheelin/02-embroidery.svg?v=a65fe893",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "src": "img/puzzles/freewheelin/02-embroidery.webp?v=7a30d034",
+     "alt": "Embroidery sampler: Cream linen with a loose band of green, purple and orange stitches along the top and two soft clusters of stitches below, one mostly purple and one mixed."
     },
     {
-     "id": "lego",
-     "label": "Brick-built diorama",
-     "src": "img/puzzles/freewheelin/03-lego.svg?v=5fd88f8f",
-     "alt": "Brick-built diorama: Built from plastic toy bricks. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/freewheelin/03-ukiyo-e.webp?v=43b0db2e",
+     "alt": "Japanese woodblock: A Japanese woodblock print of a long snowy city street lined with tall dark buildings, a tiny couple walking far away down the center under a pale sky."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/freewheelin/04-stained-glass.svg?v=5d63fa27",
-     "alt": "Stained glass: Colored glass pieces in black lead, in an arched window. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/freewheelin/04-pixel.webp?v=abe424d0",
+     "alt": "16-bit game box: A 16-bit pixel scene in grey tones of a couple walking arm in arm down a snowy city street, a man in a dark coat and a woman beside him, with parked cars at the right."
     },
     {
      "id": "clay",
      "label": "Claymation still",
-     "src": "img/puzzles/freewheelin/05-clay.svg?v=0fbefd80",
-     "alt": "Claymation still: Soft, rounded modeling-clay shapes. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "src": "img/puzzles/freewheelin/05-clay.webp?v=02cc03c4",
+     "alt": "Claymation still: A claymation close-up of two pairs of boots, one pair of dark blue and one of pink, trudging through lumpy white clay snow, with no faces."
     },
     {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/freewheelin/06-comics.svg?v=a58f3683",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/freewheelin/06-charcoal.webp?v=932d0240",
+     "alt": "Atelier charcoal study: An atelier charcoal study of a young couple walking arm in arm down a snowy city street, he in a long dark coat and she in a light coat, with cars and bare trees beside them."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/452ff6b4b0fcf21d2d2506266b2c2a2b/600x600-000000-80-0-0.jpg",
@@ -1945,40 +1945,40 @@
    "composition": "Four young men in leather jackets slouch against a brick wall.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/ramones/01-embroidery.svg?v=b684964e",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/ramones/01-cave.webp?v=4691f2cf",
+     "alt": "Cave painting: A cave wall with a wide band of red and black smears, two rounded lumps sitting on it, and speckled grey rock around."
     },
     {
      "id": "blueprint",
      "label": "Blueprint",
-     "src": "img/puzzles/ramones/02-blueprint.svg?v=a6b984c2",
-     "alt": "Blueprint: White technical lines on blueprint blue. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
-    },
-    {
-     "id": "lego",
-     "label": "Brick-built diorama",
-     "src": "img/puzzles/ramones/03-lego.svg?v=9a3c4d64",
-     "alt": "Brick-built diorama: Built from plastic toy bricks. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "src": "img/puzzles/ramones/02-blueprint.webp?v=2a9d5160",
+     "alt": "Blueprint: White sketchy lines on deep blue paper showing three rounded upright shapes of different heights inside a loose, uneven border."
     },
     {
      "id": "mosaic",
      "label": "Mosaic",
-     "src": "img/puzzles/ramones/04-mosaic.svg?v=8259bea3",
-     "alt": "Mosaic: Small stone tiles set in grout. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "src": "img/puzzles/ramones/03-mosaic.webp?v=d7f01c53",
+     "alt": "Mosaic: A mosaic of copper-brown tiles forming a wide wall texture, with four tiny dark figures in a row at the bottom edge."
     },
     {
-     "id": "poster",
-     "label": "Mid-century poster",
-     "src": "img/puzzles/ramones/05-poster.svg?v=3147eb36",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/ramones/04-pixel.webp?v=2fee1001",
+     "alt": "16-bit game box: A 16-bit pixel scene in greys of four young men in leather jackets slouching against a brick wall."
     },
     {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/ramones/06-comics.svg?v=d44cf9da",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/ramones/05-lego.webp?v=e8155244",
+     "alt": "Brick-built diorama: A toy-brick diorama of a bright red brick wall with four small plastic figures in black jackets standing in front of it, with little green plants at the base."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/ramones/06-charcoal.webp?v=15b7248a",
+     "alt": "Atelier charcoal study: An atelier charcoal study of four young men in leather jackets and jeans slouching in a row against a brick wall, heads tilted down."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/5e4fa09fd2de120d601098123f43e328/600x600-000000-80-0-0.jpg",
@@ -2060,40 +2060,40 @@
    "composition": "A rider on a motorcycle bursts from a grave under a red sky, a giant bat on a tower.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/bat-out-of-hell/01-schematic.svg?v=bacf8714",
-     "alt": "Science-textbook diagram: Labeled gray textbook figure with pointer lines. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/bat-out-of-hell/01-blueprint.webp?v=c68d56e2",
+     "alt": "Blueprint: White sketchy lines on blue paper: a low mound, a tall slanted pair of lines rising from it and two loose arcs above, with no labels or marks."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/bat-out-of-hell/02-embroidery.svg?v=c6089880",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "src": "img/puzzles/bat-out-of-hell/02-embroidery.webp?v=c01c19a8",
+     "alt": "Embroidery sampler: Pale linen with a loose diagonal swoosh of teal, yellow and grey stitches and a dense dark teal patch to the right."
     },
     {
-     "id": "lego",
-     "label": "Brick-built diorama",
-     "src": "img/puzzles/bat-out-of-hell/03-lego.svg?v=d2844d8d",
-     "alt": "Brick-built diorama: Built from plastic toy bricks. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/bat-out-of-hell/03-stained-glass.webp?v=8b4a9f20",
+     "alt": "Stained glass: A stained-glass window of purple and indigo panes with a large golden moon at the top and a dark gothic tower rising below it."
     },
     {
-     "id": "illuminated",
-     "label": "Illuminated manuscript",
-     "src": "img/puzzles/bat-out-of-hell/04-illuminated.svg?v=4e1bc487",
-     "alt": "Illuminated manuscript: A gilded, decorated manuscript page. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/bat-out-of-hell/04-pixel.webp?v=f55a2d14",
+     "alt": "16-bit game box: A 16-bit pixel scene of a big winged creature spreading its wings over a gothic tower under a red-orange sky, with a dark rider on a motorcycle at the lower left."
     },
     {
-     "id": "clay",
-     "label": "Claymation still",
-     "src": "img/puzzles/bat-out-of-hell/05-clay.svg?v=8a097325",
-     "alt": "Claymation still: Soft, rounded modeling-clay shapes. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/bat-out-of-hell/05-papercraft.webp?v=143967d4",
+     "alt": "Cut-paper collage: A cut-paper collage of a big black winged creature with spread wings over a dark castle tower, set against layered purple and orange sunset paper."
     },
     {
-     "id": "poster",
-     "label": "Mid-century poster",
-     "src": "img/puzzles/bat-out-of-hell/06-poster.svg?v=ce9bf712",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/bat-out-of-hell/06-oil.webp?v=15833f61",
+     "alt": "Renaissance oil painting: A Renaissance-style oil painting of a rider on a motorcycle bursting out of the ground beneath a blood-red sky, a giant winged creature spreading its wings over a gothic tower."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/8211d5978a8efd881d5c1769f3713a45/600x600-000000-80-0-0.jpg",
@@ -2117,38 +2117,38 @@
     {
      "id": "charcoal",
      "label": "Atelier charcoal study",
-     "src": "img/puzzles/parallel-lines/01-charcoal.svg?v=2d385a9c",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "src": "img/puzzles/parallel-lines/01-charcoal.webp?v=8c274d84",
+     "alt": "Atelier charcoal study: A loose grey charcoal smudge with a few vertical dark and light bands and blurry upright blotches on grey paper."
     },
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/parallel-lines/02-ikea.svg?v=c2f00c01",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/parallel-lines/02-embroidery.webp?v=a1b706f0",
+     "alt": "Embroidery sampler: Cream linen scattered with short red, purple and green stitches in loose vertical lines and a few small knots."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/parallel-lines/03-ukiyo-e.webp?v=14e1567c",
+     "alt": "Japanese woodblock: A Japanese woodblock print with a wide stripe pattern of indigo, red and cream on the right and a tiny white-clad woman and four tiny dark figures at the lower left."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/parallel-lines/03-pixel.svg?v=6c39f3a6",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "src": "img/puzzles/parallel-lines/04-pixel.webp?v=3df4836b",
+     "alt": "16-bit game box: A 16-bit pixel scene of four men in black suits and a woman in white standing in front of bold black and white diagonal stripes."
     },
     {
-     "id": "illuminated",
-     "label": "Illuminated manuscript",
-     "src": "img/puzzles/parallel-lines/04-illuminated.svg?v=72cb7011",
-     "alt": "Illuminated manuscript: A gilded, decorated manuscript page. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/parallel-lines/05-clay.webp?v=25124d01",
+     "alt": "Claymation still: A claymation close-up of a plain black suit jacket, white shirt and black tie on a headless torso, against pale clay with soft black and white stripes."
     },
     {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/parallel-lines/05-papercraft.svg?v=c3720bfb",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
-    },
-    {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/parallel-lines/06-comics.svg?v=b5f1c760",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/parallel-lines/06-poster.webp?v=86347c5d",
+     "alt": "Mid-century poster: A flat mid-century poster of four men in black suits and a woman in a white dress standing in a row in front of bold black and cream diagonal stripes."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/040aa7c539264730521db562c24bf414/600x600-000000-80-0-0.jpg",
@@ -2172,40 +2172,40 @@
    "composition": "Five young men feed goats at a petting zoo, a white goat in front.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/pet-sounds/01-embroidery.svg?v=c3c29be5",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
-    },
-    {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/pet-sounds/02-schematic.svg?v=56f189a8",
-     "alt": "Science-textbook diagram: Labeled gray textbook figure with pointer lines. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
-    },
-    {
-     "id": "lego",
-     "label": "Brick-built diorama",
-     "src": "img/puzzles/pet-sounds/03-lego.svg?v=2303157f",
-     "alt": "Brick-built diorama: Built from plastic toy bricks. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
-    },
-    {
      "id": "crayon",
      "label": "Kid's crayon drawing",
-     "src": "img/puzzles/pet-sounds/04-crayon.svg?v=9613082d",
-     "alt": "Kid's crayon drawing: Waxy, scribbly crayon colors on paper. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
+     "src": "img/puzzles/pet-sounds/01-crayon.webp?v=dce7a1b1",
+     "alt": "Kid's crayon drawing: A messy child's crayon scribble of orange and purple with a wavy brown line across the middle, a purple patch at top left and a brown blob at the bottom."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/pet-sounds/02-blueprint.webp?v=f0582af3",
+     "alt": "Blueprint: White loose lines on blue paper: several wavy parallel strokes running diagonally with three soft cloud-like blobs among them."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/pet-sounds/03-mosaic.webp?v=f920bcb8",
+     "alt": "Mosaic: A mosaic of pale sky-blue and straw-yellow tiles showing a wooden fence across the lower third and one small white goat standing at the left."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/pet-sounds/04-pixel.webp?v=3085a3e4",
+     "alt": "16-bit game box: A 16-bit pixel scene of five young men feeding goats at a petting zoo, with a white goat in the foreground and a wooden fence behind."
     },
     {
      "id": "clay",
      "label": "Claymation still",
-     "src": "img/puzzles/pet-sounds/05-clay.svg?v=5203ee1b",
-     "alt": "Claymation still: Soft, rounded modeling-clay shapes. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
+     "src": "img/puzzles/pet-sounds/05-clay.webp?v=2de45de1",
+     "alt": "Claymation still: A claymation close-up of a white clay goat in a green field with a hand holding out grain, with no people visible beyond the hand."
     },
     {
      "id": "poster",
      "label": "Mid-century poster",
-     "src": "img/puzzles/pet-sounds/06-poster.svg?v=9801076f",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
+     "src": "img/puzzles/pet-sounds/06-poster.webp?v=c328f527",
+     "alt": "Mid-century poster: A flat mid-century poster of five young men in casual clothes leaning over a wooden fence to feed goats at a petting zoo, a white goat in front, under a clear sky."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/ddfe7ab3d0a960099debb0bf56c70460/600x600-000000-80-0-0.jpg",
@@ -2228,40 +2228,40 @@
    "composition": "A screaming face fills the whole square.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/crimson-king/01-embroidery.svg?v=7425d18a",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/crimson-king/02-cave.svg?v=4f246a5c",
-     "alt": "Cave painting: Rough ochre and charcoal marks on a cracked rock wall. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
+     "src": "img/puzzles/crimson-king/01-cave.webp?v=7eebe6a4",
+     "alt": "Cave painting: A pale cave wall with a big lumpy dark-blue and ochre blotch with a ragged dark gash through it."
     },
     {
-     "id": "illuminated",
-     "label": "Illuminated manuscript",
-     "src": "img/puzzles/crimson-king/03-illuminated.svg?v=76e120ed",
-     "alt": "Illuminated manuscript: A gilded, decorated manuscript page. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/crimson-king/02-embroidery.webp?v=daba7b6d",
+     "alt": "Embroidery sampler: Grey-green linen with a rounded patch of purple, pink and yellow cross-hatched stitches and a few small colored knots scattered around it."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/crimson-king/03-mosaic.webp?v=e120359e",
+     "alt": "Mosaic: A mosaic of swirling red and orange tiles filling the square, with a small calm pale-blue face with closed eyes tucked into the upper right."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/crimson-king/04-pixel.svg?v=b73ef522",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
-    },
-    {
-     "id": "poster",
-     "label": "Mid-century poster",
-     "src": "img/puzzles/crimson-king/05-poster.svg?v=75de47f7",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
+     "src": "img/puzzles/crimson-king/04-pixel.webp?v=ef662025",
+     "alt": "16-bit game box: A 16-bit pixel scene of a huge screaming face with a wide open mouth in red, orange and blue tones, filling the whole square."
     },
     {
      "id": "papercraft",
      "label": "Cut-paper collage",
-     "src": "img/puzzles/crimson-king/06-papercraft.svg?v=68ba4432",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
+     "src": "img/puzzles/crimson-king/05-papercraft.webp?v=2c675bb7",
+     "alt": "Cut-paper collage: A torn-paper collage in teal, magenta and cream of a simplified screaming face with one round eye and a wide open mouth."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/crimson-king/06-oil.webp?v=d6903a2d",
+     "alt": "Renaissance oil painting: A Renaissance-style oil painting of an enormous screaming face with a wide open mouth and wild eyes in fiery reds and oranges, filling the whole square."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/17b0fbba415a4da845de4543052cfc66/600x600-000000-80-0-0.jpg",
@@ -2286,40 +2286,40 @@
    "composition": "A brick tenement front with little scenes in its windows.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/physical-graffiti/01-ikea.svg?v=51f50743",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/physical-graffiti/01-cave.webp?v=26a48f13",
+     "alt": "Cave painting: A cave wall with a tall blocky dark-ochre slab outlined in black, with a few smudgy lighter patches inside it."
     },
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/physical-graffiti/02-charcoal.svg?v=744f7834",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/physical-graffiti/02-embroidery.webp?v=c837941e",
+     "alt": "Embroidery sampler: Cream linen with a plump rounded block of teal, orange and brown satin stitches in patches, with no windows or details."
     },
     {
      "id": "ukiyo-e",
      "label": "Japanese woodblock",
-     "src": "img/puzzles/physical-graffiti/03-ukiyo-e.svg?v=95bfe398",
-     "alt": "Japanese woodblock: Flat woodblock-print colors with dark outlines. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "src": "img/puzzles/physical-graffiti/03-ukiyo-e.webp?v=1f1902aa",
+     "alt": "Japanese woodblock: A Japanese woodblock print of a tall tenement building at night seen from below, with three lit windows and tiny silhouettes in two of them, under an indigo sky with pale clouds."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/physical-graffiti/04-pixel.svg?v=6dc5ac27",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "src": "img/puzzles/physical-graffiti/04-pixel.webp?v=c812b55f",
+     "alt": "16-bit game box: A 16-bit pixel brick tenement building front with a grid of windows, each showing a small glowing scene."
     },
     {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/physical-graffiti/05-comics.svg?v=684eb16b",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/physical-graffiti/05-lego.webp?v=b875f86c",
+     "alt": "Brick-built diorama: A toy-brick diorama of a red-brick tenement corner on a grey baseplate with three small windows showing a cat, a lamp and a potted plant."
     },
     {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/physical-graffiti/06-papercraft.svg?v=38519fcf",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/physical-graffiti/06-poster.webp?v=1324a4d9",
+     "alt": "Mid-century poster: A flat mid-century poster of a brick tenement front with a grid of rows of windows, each window showing a different small scene lit in warm light."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/ee0b542bf86263b564007f085e232376/600x600-000000-80-0-0.jpg",
@@ -2459,40 +2459,40 @@
    "composition": "A portrait washed entirely in deep blue, eyes closed.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/blue-joni/01-schematic.svg?v=c8eff220",
-     "alt": "Science-textbook diagram: Labeled gray textbook figure with pointer lines. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/blue-joni/01-cave.webp?v=b57f4d69",
+     "alt": "Cave painting: A pale cave wall with a big rounded red-brown blotch with a lumpy lower edge and a faint separate smudge to its right."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/blue-joni/02-embroidery.svg?v=cfd9de9c",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "src": "img/puzzles/blue-joni/02-embroidery.webp?v=31886ed2",
+     "alt": "Embroidery sampler: Cream linen with a rounded patch of orange, green and pink stitches and a few long, trailing threads leaving it."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/blue-joni/03-stained-glass.webp?v=a35ca488",
+     "alt": "Stained glass: A stained-glass window in cobalt, sapphire and silver glass with a small pane showing a closed eye and eyebrow, plus a few teardrop shapes."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/blue-joni/03-pixel.svg?v=5f0d280e",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "src": "img/puzzles/blue-joni/04-pixel.webp?v=dbfbc1e4",
+     "alt": "16-bit game box: A 16-bit pixel portrait in blues of a woman with long hair, head tilted and eyes closed."
     },
     {
-     "id": "illuminated",
-     "label": "Illuminated manuscript",
-     "src": "img/puzzles/blue-joni/04-illuminated.svg?v=c4071d28",
-     "alt": "Illuminated manuscript: A gilded, decorated manuscript page. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/blue-joni/05-clay.webp?v=9ef009de",
+     "alt": "Claymation still: A claymation profile of a woman with long straight hair and closed eyes, sculpted in warm sandy clay against a cream wall."
     },
     {
      "id": "oil",
      "label": "Renaissance oil painting",
-     "src": "img/puzzles/blue-joni/05-oil.svg?v=6de087a3",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
-    },
-    {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/blue-joni/06-papercraft.svg?v=3e6a6f67",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "src": "img/puzzles/blue-joni/06-oil.webp?v=c72ea07e",
+     "alt": "Renaissance oil painting: A Renaissance-style oil portrait washed entirely in deep blue of a woman with long pale hair, head tilted back and eyes closed."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/4b88942c26d25020a0fd49a7ad304532/600x600-000000-80-0-0.jpg",
@@ -2512,40 +2512,40 @@
    "composition": "A black-and-white portrait, white shirt, jacket over one shoulder, against a sunlit wall.",
    "styles": [
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/horses/01-charcoal.svg?v=6b750228",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/horses/01-cave.webp?v=472f4b5a",
+     "alt": "Cave painting: A cave wall with a large soft pale-yellow patch, a faint grey band across its lower half and a few small orange dots."
     },
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/horses/02-ikea.svg?v=2b9b9058",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/horses/02-blueprint.webp?v=575496e0",
+     "alt": "Blueprint: White sketch lines on blue paper showing a tall narrow faceted shape in front of a flat rectangle with a ground line."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/horses/03-mosaic.svg?v=6958c4a5",
-     "alt": "Mosaic: Small stone tiles set in grout. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/horses/03-ukiyo-e.webp?v=6b263305",
+     "alt": "Japanese woodblock: A Japanese woodblock print of a huge pale wall split by a diagonal band of sunlight and shadow, with one small figure with a jacket over its shoulder at the lower right."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/horses/04-pixel.svg?v=cd14cc8e",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "src": "img/puzzles/horses/04-pixel.webp?v=912db5aa",
+     "alt": "16-bit game box: A 16-bit pixel black-and-white portrait of a thin figure with messy hair, a white shirt and tie, and a jacket over one shoulder, against a sunlit wall."
     },
     {
-     "id": "oil",
-     "label": "Renaissance oil painting",
-     "src": "img/puzzles/horses/05-oil.svg?v=08088a0d",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/horses/05-papercraft.webp?v=617876f8",
+     "alt": "Cut-paper collage: A cut-paper collage in ochre and cream of a white shirt, a loose dark tie and a dark jacket on a body with no head, against sunlit paper."
     },
     {
-     "id": "poster",
-     "label": "Mid-century poster",
-     "src": "img/puzzles/horses/06-poster.svg?v=7260e532",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/horses/06-charcoal.webp?v=0735e236",
+     "alt": "Atelier charcoal study: An atelier charcoal portrait of a thin figure with messy dark hair, a white shirt with a loose tie and a black jacket slung over one shoulder, against a sunlit wall."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/6d8164d4f569651063531577cc1e1b30/600x600-000000-80-0-0.jpg",
@@ -2567,40 +2567,40 @@
    "composition": "Four men in dark coats in a desert, a black-and-white strip on a black sleeve.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/joshua-tree/01-schematic.svg?v=4ea7bf00",
-     "alt": "Science-textbook diagram: Labeled gray textbook figure with pointer lines. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/joshua-tree/01-charcoal.webp?v=5f5cf687",
+     "alt": "Atelier charcoal study: A loose grey charcoal smudge on cream paper with a few soft blurry rounded blobs sitting on a dark horizontal band and a pale cloud of grain above."
     },
     {
-     "id": "cave",
-     "label": "Cave painting",
-     "src": "img/puzzles/joshua-tree/02-cave.svg?v=5ffc23d4",
-     "alt": "Cave painting: Rough ochre and charcoal marks on a cracked rock wall. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
-    },
-    {
-     "id": "ukiyo-e",
-     "label": "Japanese woodblock",
-     "src": "img/puzzles/joshua-tree/03-ukiyo-e.svg?v=7c710c63",
-     "alt": "Japanese woodblock: Flat woodblock-print colors with dark outlines. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/joshua-tree/02-blueprint.webp?v=03a56bbc",
+     "alt": "Blueprint: White sketch lines on blue paper: a low ground line with a thin spiky branching tree at center and a few tiny rough upright marks at the edges."
     },
     {
      "id": "mosaic",
      "label": "Mosaic",
-     "src": "img/puzzles/joshua-tree/04-mosaic.svg?v=0773dccc",
-     "alt": "Mosaic: Small stone tiles set in grout. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
+     "src": "img/puzzles/joshua-tree/03-mosaic.webp?v=b1c4b0be",
+     "alt": "Mosaic: A mosaic of a night desert with deep teal sky and gold star tiles, a golden-sand floor, a small spiky desert tree and four tiny dark figures standing in a row."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/joshua-tree/04-pixel.webp?v=2526475c",
+     "alt": "16-bit game box: A 16-bit pixel desert scene at dusk with four small figures standing in a line, a spiky desert tree at right and a purple sky."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/joshua-tree/05-papercraft.webp?v=77284dcf",
+     "alt": "Cut-paper collage: A torn-paper collage of a black spiky desert tree silhouette against stacked purple, magenta and orange paper strips, with no people."
     },
     {
      "id": "oil",
      "label": "Renaissance oil painting",
-     "src": "img/puzzles/joshua-tree/05-oil.svg?v=8c4cd86f",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
-    },
-    {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/joshua-tree/06-comics.svg?v=7eb83a0b",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
+     "src": "img/puzzles/joshua-tree/06-oil.webp?v=ba299e68",
+     "alt": "Renaissance oil painting: A Renaissance-style oil painting of four men in dark coats standing in a vast desert at dawn, a lone spiky desert tree beside them under a soft pink and violet sky."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/b255afa51b3c1af7872acb56da319c2d/600x600-000000-80-0-0.jpg",
@@ -2684,40 +2684,40 @@
    "composition": "Jagged white peaks under a pale sky streaked with red.",
    "styles": [
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/kid-a/01-charcoal.svg?v=64e7b710",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/kid-a/01-cave.webp?v=c57a7a77",
+     "alt": "Cave painting: A rough cave wall with a long red-ochre streak across the upper area and a few lumpy dark and red bumps along the bottom."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/kid-a/02-embroidery.svg?v=81bc2ee7",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "src": "img/puzzles/kid-a/02-embroidery.webp?v=aacc1174",
+     "alt": "Embroidery sampler: Pale grey linen with a few long pink, teal and yellow dashes in the upper area and a row of small triangular stitched bumps along the bottom."
     },
     {
      "id": "ukiyo-e",
      "label": "Japanese woodblock",
-     "src": "img/puzzles/kid-a/03-ukiyo-e.svg?v=f3cb958a",
-     "alt": "Japanese woodblock: Flat woodblock-print colors with dark outlines. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "src": "img/puzzles/kid-a/03-ukiyo-e.webp?v=74a6cb35",
+     "alt": "Japanese woodblock: A Japanese woodblock print of a huge pale grey-blue sky crossed by one red brushstroke, with a thin low line of small white-and-indigo mountains at the bottom."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/kid-a/04-stained-glass.svg?v=a252d138",
-     "alt": "Stained glass: Colored glass pieces in black lead, in an arched window. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/kid-a/04-pixel.webp?v=a9c3646b",
+     "alt": "16-bit game box: A 16-bit pixel scene of jagged white mountain peaks under a pale sky streaked with bands of red."
     },
     {
-     "id": "oil",
-     "label": "Renaissance oil painting",
-     "src": "img/puzzles/kid-a/05-oil.svg?v=33654083",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/kid-a/05-papercraft.webp?v=7ef96458",
+     "alt": "Cut-paper collage: A cut-paper collage of white and grey torn-paper mountain peaks against a deep navy sky with a single orange paper streak."
     },
     {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/kid-a/06-comics.svg?v=a63840d6",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/kid-a/06-poster.webp?v=7653e4c6",
+     "alt": "Mid-century poster: A flat mid-century poster of jagged white mountain peaks beneath a pale sky streaked with broad red bands."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/e5925065cdb1cefbc3bd75af4a1f1801/600x600-000000-80-0-0.jpg",
@@ -2742,40 +2742,40 @@
    "composition": "One robot helmet, half silver and half gold, on black.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/random-access-memories/01-ikea.svg?v=7d0b6b9a",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/random-access-memories/01-cave.webp?v=dcd021bd",
+     "alt": "Cave painting: A dusty rose and teal cave wall with a loose uneven ochre blotch and a faint separate grey smear, almost unreadable."
     },
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/random-access-memories/02-charcoal.svg?v=a98eced3",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/random-access-memories/02-embroidery.webp?v=ef3996c5",
+     "alt": "Embroidery sampler: Dark charcoal linen with four irregular gold French knots in a loose broken diagonal and two short unaligned silver ticks, mostly empty cloth."
     },
     {
      "id": "stained-glass",
      "label": "Stained glass",
-     "src": "img/puzzles/random-access-memories/03-stained-glass.svg?v=0e6fc1ff",
-     "alt": "Stained glass: Colored glass pieces in black lead, in an arched window. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "src": "img/puzzles/random-access-memories/03-stained-glass.webp?v=8d9e4366",
+     "alt": "Stained glass: A stained-glass window of mostly dark indigo leaded panes, with a small gold glass shard and a small silver glass shard low in the window."
     },
     {
-     "id": "crayon",
-     "label": "Kid's crayon drawing",
-     "src": "img/puzzles/random-access-memories/04-crayon.svg?v=6320631b",
-     "alt": "Kid's crayon drawing: Waxy, scribbly crayon colors on paper. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/random-access-memories/04-pixel.webp?v=6f09b11a",
+     "alt": "16-bit game box: A 16-bit pixel formal portrait of two generic robot helmets on a black field, the left helmet textured gold and the right helmet smooth silver, both with dark visors."
     },
     {
      "id": "clay",
      "label": "Claymation still",
-     "src": "img/puzzles/random-access-memories/05-clay.svg?v=970ec8d0",
-     "alt": "Claymation still: Soft, rounded modeling-clay shapes. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "src": "img/puzzles/random-access-memories/05-clay.webp?v=322af9d0",
+     "alt": "Claymation still: A claymation close-up of a sculpted textured gold robot helmet slightly turned on a dark clay surface, with only a sliver of a silver clay helmet at the right edge."
     },
     {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/random-access-memories/06-papercraft.svg?v=4aa92849",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/random-access-memories/06-poster.webp?v=0794ea72",
+     "alt": "Mid-century poster: A flat poster of two generic robot helmets posed like a formal portrait against a solid black field: a textured gold helmet on the left and a smooth silver helmet on the right, both with dark visors."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/311bba0fc112d15f72c8b5a65f0456c1/600x600-000000-80-0-0.jpg",
@@ -2801,40 +2801,40 @@
    "composition": "An instant photo cropped at the nose: red lips and a sweater with white birds.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/1989/01-ikea.svg?v=d280ccbb",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/1989/01-cave.webp?v=a08eafab",
+     "alt": "Cave painting: A cave wall with a rough rectangular ochre patch rimmed in dark, a small blob in its lower part and a few scattered dots."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/1989/02-embroidery.svg?v=3a12607f",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
-    },
-    {
-     "id": "crayon",
-     "label": "Kid's crayon drawing",
-     "src": "img/puzzles/1989/03-crayon.svg?v=ffed530a",
-     "alt": "Kid's crayon drawing: Waxy, scribbly crayon colors on paper. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "src": "img/puzzles/1989/02-embroidery.webp?v=54bd6216",
+     "alt": "Embroidery sampler: Cream linen with a loose round patch of sparse green, orange and lilac stitches and a few separate flecks."
     },
     {
      "id": "mosaic",
      "label": "Mosaic",
-     "src": "img/puzzles/1989/04-mosaic.svg?v=620bceff",
-     "alt": "Mosaic: Small stone tiles set in grout. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "src": "img/puzzles/1989/03-mosaic.webp?v=b04abf83",
+     "alt": "Mosaic: A mosaic of pale grey tiles with a white-bordered square photo frame at the lower right, holding pale blue tiles and a small cluster of red tiles."
     },
     {
-     "id": "oil",
-     "label": "Renaissance oil painting",
-     "src": "img/puzzles/1989/05-oil.svg?v=fdb8426d",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/1989/04-pixel.webp?v=7a41aa99",
+     "alt": "16-bit game box: A 16-bit pixel instant photo cropped at the nose: red smiling lips above a blue sweater collar with white birds, on a white border."
     },
     {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/1989/06-papercraft.svg?v=538c0d8c",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/1989/05-clay.webp?v=d793e93c",
+     "alt": "Claymation still: A claymation close-up of a chunky blue knitted-looking sweater collar with several white clay seagulls pressed into it."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/1989/06-poster.webp?v=8bc1a3b4",
+     "alt": "Mid-century poster: A flat mid-century poster of an instant photo cropped at the nose: a smile with red lips and a blue sweater with a pattern of white birds, in a white photo frame."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/022bb61617f167a10672c3c0092e82dc/600x600-000000-80-0-0.jpg",
