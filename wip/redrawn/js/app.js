@@ -13,6 +13,7 @@
     msg: $('msg'), history: $('history'), result: $('result'), resultHead: $('resultHead'), answer: $('answer'),
     credit: $('credit'), shareText: $('shareText'), shareBtn: $('shareBtn'), copied: $('copied'), nextDaily: $('nextDaily'),
     practiceBtn: $('practiceBtn'), practiceBtn2: $('practiceBtn2'), dailyBtn: $('dailyBtn'), archiveBtn: $('archiveBtn'),
+    nextRedraw: $('nextRedraw'), skipPuzzle: $('skipPuzzle'), skipAsk: $('skipAsk'),
     archive: $('archive'), archiveNote: $('archiveNote'), archiveList: $('archiveList'),
     bar: $('bar'), input: $('guess'), go: $('go'), sugg: $('sugg'), left: $('left'), sr: $('sr'),
     help: $('help'), helpBtn: $('helpBtn'), helpClose: $('helpClose'), statsBtn: $('statsBtn'), stats: $('stats'),
@@ -94,7 +95,7 @@
     st.played++;
     if (g.won) {
       st.wins++;
-      st.dist[g.guesses.length - 1]++;
+      st.dist[g.plays.length - 1]++;
       st.streak = st.lastWin === addDays(g.date, -1) ? st.streak + 1 : 1;
       st.best = Math.max(st.best, st.streak);
       st.lastWin = g.date;
@@ -108,8 +109,8 @@
     var id = puzzleIdFor(date);
     if (!id || !DATA.puzzles[id]) return false;
     var saved = store.days[date] || { id: id, guesses: [], done: false, won: false };
-    game = { kind: 'daily', date: date, puzzle: DATA.puzzles[id], guesses: saved.guesses.slice(), done: saved.done, won: saved.won };
-    game.view = game.done ? TURNS - 1 : Math.min(game.guesses.length, TURNS - 1);
+    game = { kind: 'daily', date: date, puzzle: DATA.puzzles[id], guesses: (saved.guesses || []).slice(), plays: playsFrom(saved), done: saved.done, won: saved.won };
+    game.view = game.done ? TURNS - 1 : Math.min(game.plays.length, TURNS - 1);
     render(quiet);
     return true;
   }
@@ -127,15 +128,22 @@
       var pool = practicePool(), last = p && p.id;
       var pick = pool.filter(function (id) { return id !== last; });
       if (!pick.length) pick = pool;
-      p = store.practice = { id: pick[Math.floor(Math.random() * pick.length)], guesses: [], done: false, won: false };
+      p = store.practice = { id: pick[Math.floor(Math.random() * pick.length)], guesses: [], plays: [], done: false, won: false };
       save();
     }
-    game = { kind: 'practice', puzzle: DATA.puzzles[p.id], guesses: p.guesses.slice(), done: p.done, won: p.won };
-    game.view = game.done ? TURNS - 1 : Math.min(game.guesses.length, TURNS - 1);
+    game = { kind: 'practice', puzzle: DATA.puzzles[p.id], guesses: (p.guesses || []).slice(), plays: playsFrom(p), done: p.done, won: p.won };
+    game.view = game.done ? TURNS - 1 : Math.min(game.plays.length, TURNS - 1);
     render();
   }
+  // Older saves only stored album guesses. A next-redraw is a look with no album, kept in order with the guesses.
+  function playsFrom(saved) {
+    if (saved.plays && saved.plays.length) return saved.plays.map(function (p) { return { k: p.k, id: p.id }; });
+    return (saved.guesses || []).map(function (id, i) {
+      return { k: saved.won && i === saved.guesses.length - 1 ? 'hit' : 'miss', id: id };
+    });
+  }
   function persist() {
-    var rec = { id: game.puzzle.id, guesses: game.guesses.slice(), done: game.done, won: game.won };
+    var rec = { id: game.puzzle.id, guesses: game.guesses.slice(), plays: game.plays.map(function (p) { return { k: p.k, id: p.id }; }), done: game.done, won: game.won };
     if (game.kind === 'daily') store.days[game.date] = rec; else store.practice = rec;
     save();
   }
@@ -171,20 +179,27 @@
     el.dailyBtn.hidden = !(g.kind !== 'daily' || g.date !== t) || t < DATA.schedule.start;
     showPic(g.view, false);
     el.history.innerHTML = '';
-    g.guesses.forEach(function (id, i) {
-      var a = albumById(id), li = document.createElement('li'), right = g.won && i === g.guesses.length - 1;
-      var mark = document.createElement('span'), txt = document.createElement('span');
-      mark.className = right ? 'ok' : 'x';
-      mark.textContent = right ? '✓' : '✗';
-      mark.setAttribute('aria-label', right ? 'right' : 'wrong');
-      txt.textContent = a ? a.album + ' – ' + a.artist : id;
+    g.plays.forEach(function (p) {
+      var li = document.createElement('li'), mark = document.createElement('span'), txt = document.createElement('span');
+      if (p.k === 'skip') {
+        mark.className = 'sk'; mark.textContent = '–'; mark.setAttribute('aria-label', 'skipped redraw');
+        txt.textContent = 'Next redraw';
+      } else {
+        var a = albumById(p.id), right = p.k === 'hit';
+        mark.className = right ? 'ok' : 'x';
+        mark.textContent = right ? '✓' : '✗';
+        mark.setAttribute('aria-label', right ? 'right' : 'wrong');
+        txt.textContent = a ? a.album + ' – ' + a.artist : p.id;
+      }
       li.appendChild(mark); li.appendChild(txt);
       el.history.appendChild(li);
     });
-    var used = g.guesses.length;
+    var used = g.plays.length;
     el.left.textContent = g.done ? '' : 'LOOKS ' + '●'.repeat(TURNS - used) + '○'.repeat(used) + '  ' + (TURNS - used) + ' left';
     el.bar.hidden = g.done;
     el.input.disabled = el.go.disabled = g.done;
+    el.nextRedraw.disabled = g.done || g.view >= g.puzzle.styles.length - 1;
+    el.skipPuzzle.disabled = g.done;
     document.querySelector('.rd').style.setProperty('--bar-h', g.done ? '0px' : '');
     closeSugg();
     if (g.done) showResult(); else { el.result.hidden = true; if (!quiet) el.msg.textContent = ''; }
@@ -193,13 +208,16 @@
   function shareString() {
     var sq = '';
     for (var i = 0; i < TURNS; i++) {
-      if (i < game.guesses.length) sq += game.won && i === game.guesses.length - 1 ? '🟩' : '⬛';
-      else sq += '⬜';
+      var p = game.plays[i];
+      if (!p) sq += '⬜';
+      else if (p.k === 'hit') sq += '🟩';
+      else if (p.k === 'skip') sq += '🟨';
+      else sq += '⬛';
     }
     return 'Redrawn ' + game.date + '\n' + sq + '\nnathanskown.dev/wip/redrawn/';
   }
   function showResult() {
-    var a = game.puzzle, n = game.guesses.length;
+    var a = game.puzzle, n = game.plays.length;
     el.result.hidden = false;
     el.resultHead.textContent = game.won ? 'Got it in ' + n + (n === 1 ? ' look!' : ' looks!') : 'Not this time.';
     el.answer.textContent = a.album + ' – ' + a.artist + ' (' + a.year + ')';
@@ -230,12 +248,13 @@
     var id = r.album.id;
     if (game.guesses.indexOf(id) >= 0) { say('You already tried ' + r.album.album + '. No look used.', true); return; }
     game.guesses.push(id);
+    game.plays.push({ k: id === game.puzzle.id ? 'hit' : 'miss', id: id });
     el.input.value = '';
     if (coarse) el.input.blur();
     if (id === game.puzzle.id) {
       game.done = game.won = true;
       el.sr.textContent = 'Right! ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.';
-    } else if (game.guesses.length >= TURNS) {
+    } else if (game.plays.length >= TURNS) {
       game.done = true;
       el.sr.textContent = 'Out of looks. It was ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.';
     }
@@ -249,12 +268,35 @@
       el.result.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
-    game.view = Math.min(game.guesses.length, TURNS - 1);
+    game.view = Math.min(game.plays.length, TURNS - 1);
     render(true);
     showPic(game.view, true);
     var st = game.puzzle.styles[game.view];
     say('Not ' + r.album.album + '. Here it is as: ' + st.label + '.', true);
-    el.sr.textContent = 'Wrong. ' + (TURNS - game.guesses.length) + ' looks left. New style: ' + st.label + '.';
+    el.sr.textContent = 'Wrong. ' + (TURNS - game.plays.length) + ' looks left. New style: ' + st.label + '.';
+  }
+  function nextRedraw() {
+    if (!game || game.done || game.view >= game.puzzle.styles.length - 1) return;
+    game.plays.push({ k: 'skip' });
+    game.view = Math.min(game.plays.length, TURNS - 1);
+    persist();
+    render(true);
+    showPic(game.view, true);
+    var st = game.puzzle.styles[game.view];
+    say('Next redraw: ' + st.label + '.');
+    el.sr.textContent = 'Next redraw. ' + (TURNS - game.plays.length) + ' looks left. New style: ' + st.label + '.';
+  }
+  function giveUp() {
+    if (!game || game.done) return;
+    game.done = true;
+    game.won = false;
+    if (game.kind === 'daily' && game.date === today()) recordDaily(game);
+    persist();
+    game.view = TURNS - 1;
+    render();
+    say('Skipped.', true);
+    el.sr.textContent = 'Skipped. It was ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.';
+    el.result.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   /* ---------- autocomplete (opens above the field so the keyboard never hides it) ---------- */
@@ -307,6 +349,12 @@
   /* ---------- buttons ---------- */
   el.prev.addEventListener('click', function () { if (game.view > 0) { game.view--; showPic(game.view); } });
   el.next.addEventListener('click', function () { if (game.view < TURNS - 1) { game.view++; showPic(game.view); } });
+  el.nextRedraw.addEventListener('click', nextRedraw);
+  el.skipPuzzle.addEventListener('click', function () {
+    if (!game || game.done) return;
+    if (el.skipAsk.showModal) el.skipAsk.showModal();
+  });
+  el.skipAsk.addEventListener('close', function () { if (el.skipAsk.returnValue === 'yes') giveUp(); });
   el.practiceBtn.addEventListener('click', function () { startPractice(game && game.kind === 'practice'); focusTop(); });
   el.practiceBtn2.addEventListener('click', function () { startPractice(true); focusTop(); });
   el.dailyBtn.addEventListener('click', function () { startDaily(today()); focusTop(); });
@@ -369,7 +417,7 @@
       lab.textContent = String(i + 1);
       bar.textContent = String(n);
       bar.style.width = 'calc(24px + ' + Math.round(70 * n / max) + '%)';
-      if (game && game.kind === 'daily' && game.won && game.date === today() && game.guesses.length === i + 1) bar.className = 'on';
+      if (game && game.kind === 'daily' && game.won && game.date === today() && game.plays.length === i + 1) bar.className = 'on';
       li.appendChild(lab); li.appendChild(bar);
       el.dist.appendChild(li);
     });
