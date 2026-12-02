@@ -1,0 +1,43 @@
+// Redrawn matcher check, runnable without a browser:  node wip/redrawn/test/match.test.js
+// Exits 1 if any listed guess stops matching the album it should (or starts using a look when it shouldn't).
+'use strict';
+const path = require('path');
+const fs = require('fs');
+const M = require('../js/match.js');
+const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
+const albums = read('catalog.json').albums;
+const puzzles = read('puzzles.json').puzzles;
+const schedule = read('schedule.json');
+const I = M.build(albums);
+let fails = 0, n = 0;
+const ok = (name, pass) => { n++; if (!pass) { fails++; console.log('FAIL ' + name); } };
+const is = (q, kind, id) => { const r = M.resolve(I, q); ok(JSON.stringify(q) + ' -> ' + kind + (id ? ' ' + id : ''), r.kind === kind && (!id || (r.album && r.album.id === id))); };
+
+// Titles, nicknames, punctuation and typos that must keep working
+[['DARK SIDE OF THE MOON', 'dark-side-of-the-moon'], ['dsotm', 'dark-side-of-the-moon'], ['zoso', 'led-zeppelin-iv'],
+ ['the blue album', 'weezer-blue'], ['thriler', 'thriller'], ['Abbey Road!!', 'abbey-road'], ['abbey rd', 'abbey-road'],
+ ['Abbey Road.', 'abbey-road'], ['abbey-road', 'abbey-road'], ['the dark side of the moon', 'dark-side-of-the-moon'],
+ ['rumors', 'rumours'], ['tpab', 'to-pimp-a-butterfly'], ['wywh', 'wish-you-were-here'], ['Wish You Were Here', 'wish-you-were-here'],
+ ['1989', '1989'], ['kida', 'kid-a'], ['ram', 'random-access-memories'], ['physical graffitti', 'physical-graffiti'],
+ ['appetite', 'appetite-for-destruction'], ['afterhours', 'after-hours'], ['sgt peppers', 'sgt-pepper'], ['banana album', 'velvet-underground-nico'],
+].forEach(([q, id]) => is(q, 'album', id));
+
+// Guesses that must NOT use a look
+is('Michael Jackson', 'artist');
+is('Radiohead', 'artist');
+is('zzzz not an album', 'none');
+
+// Every puzzle's own title (with its artist) resolves to itself, and every alias does too
+puzzles.forEach((p) => {
+  ok('puzzle ' + p.id + ' answer resolves', (M.resolve(I, p.album + ' by ' + p.artist).album || {}).id === p.id);
+  (p.aliases || []).forEach((a) => { const r = M.resolve(I, a + ' by ' + p.artist); ok('alias "' + a + '" -> ' + p.id, r.kind === 'album' && r.album.id === p.id); });
+  ok('puzzle ' + p.id + ' has 6 styles with versioned images', p.styles.length === 6 && p.styles.every((s) => /\?v=[0-9a-f]{8}$/.test(s.src)));
+  ok('puzzle ' + p.id + ' alt text differs per style', new Set(p.styles.map((s) => s.alt)).size === 6);
+});
+
+// Schedule: every day points at a real puzzle; unsafe covers never appear
+Object.entries(schedule.days).forEach(([d, id]) => ok('schedule ' + d + ' -> ' + id, puzzles.some((p) => p.id === id)));
+ok('no Houses of the Holy puzzle', !puzzles.some((p) => p.id === 'houses-of-the-holy'));
+
+console.log(n - fails + '/' + n + ' passed');
+process.exit(fails ? 1 : 0);

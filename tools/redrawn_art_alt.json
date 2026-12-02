@@ -1,0 +1,666 @@
+{
+ "dark-side-of-the-moon": {
+  "01-charcoal": "Muddy green-and-pink smudge of a triangle with a thin beam entering and rays fanning out.",
+  "02-schematic": "Washed-out pale triangle on grid paper with faded colored lines spreading from one side.",
+  "03-illuminated": "A medieval manuscript page with a gold and red vine border. On a black painted panel, a gold-leaf triangle catches a thin white line from the left and sends out a fan of blue, red, yellow, green, orange and purple bands to the right.",
+  "04-pixel": "Pixel-art game box. In a starry black sky, a glowing cyan-outlined triangle is hit by a white laser from the left, and a rainbow of six pixel bands streams out to the right.",
+  "05-poster": "A minimal flat poster on solid black. A pale grey triangle sits in the center. A thin white line enters from the left and leaves the right side as a fan of red, orange, yellow, green, blue and violet stripes.",
+  "06-papercraft": "A cut-paper collage on black card. A large white paper triangle is touched by a white paper strip from the left, and six colored paper strips fan out from its right side to the edge."
+ },
+ "rumours": {
+  "01-schematic": "An old textbook motion diagram on yellowed paper. A tall man in a vest stands with a hand on his hip at left; at right a woman in a long dark swirling dress lifts one knee mid-dance. Leader lines, dots and dashed arcs mark their joints, with a curly scroll ornament along the top.",
+  "02-ikea": "Flat-pack instruction drawing with featureless round-headed figures. A tall figure in dark trousers stands at left; a figure in a long black dress dances at right with a dotted arrow lifting the knee. A row of looping curls runs across the top.",
+  "03-mosaic": "A stone mosaic on a pale field. A tall bearded man in a dark vest and trousers stands with hands on hips; beside him a woman in a flowing black dress with sheer sleeves kicks up one knee. A band of black curling scrollwork runs across the top.",
+  "04-lego": "A brick-built diorama on a cream brick wall. A tall figure in a grey vest and black trousers stands at left; a figure in a flowing black dress made of bricks lifts one knee and spreads her arms. Black curly brick shapes hang across the top.",
+  "05-poster": "A flat cream poster. A tall bearded man in a black waistcoat and white shirt stands at left watching a blonde woman in a swirling black chiffon dress who kicks one knee high. Ornate black calligraphic swirls float across the top.",
+  "06-papercraft": "A cut-paper collage on cream. A tall bearded man in a black vest stands with a hand on his hip at left; a blonde woman in a ragged, flowing black tissue-paper dress dances with one knee raised at right. Black paper scroll flourishes run across the top."
+ },
+ "after-hours": {
+  "01-ikea": "Simple green-and-maroon line drawing of a grinning face wrapped in bandages, arrows pointing at it.",
+  "02-embroidery": "An embroidery hoop on cream linen. Inside a red stitched square, a figure with spiky black hair has white bandage stitches wrapped across the eyes and a huge toothy grin edged in red, wearing a red jacket.",
+  "03-pixel": "Pixel-art game box on a red field. A curly-haired man in a red suit jacket tilts his head back, white bandages across his nose and cheeks, flashing a wide toothy grin.",
+  "04-crayon": "A kid's crayon drawing scribbled in red. A smiling man with spiky black hair, white bandage strips across his face and a big grid of square teeth, wears a red jacket. A yellow sun sits in the corner.",
+  "05-oil": "An old-master oil portrait on a deep red ground. A curly-haired young man in a crimson jacket wears bandages across his face and grins widely, a trickle of blood at the lip.",
+  "06-comics": "A bold comic panel on a flat red background. A curly-haired young man in a red suit jacket and black shirt tilts his head back, white tape across his nose and cheeks, with a wide grin and a thin trickle of blood from his nose."
+ },
+ "abbey-road": {
+  "01-ikea": "Blurry mustard-and-plum fragment of simple walking stick figures above a few thick stripes.",
+  "02-charcoal": "Smudged olive-and-pink close crop of legs striding over pale bands on a street.",
+  "03-illuminated": "A medieval manuscript painting with a vine border. Four pilgrims in white, black, brown and blue robes walk in single file across a black-and-white striped road between rows of round gilded trees; a small white cart stands at the left.",
+  "04-pixel": "Pixel-art game box. On a sunny tree-lined city street, four characters walk in single file across a zebra crossing: one in a white suit with long hair, two in dark suits (one barefoot), one in denim. A small white car is parked at the left.",
+  "05-comics": "A comic panel of a leafy street. Four men walk in step across a zebra crossing from right to left: a long-haired bearded man in white, a man in a black suit, a barefoot man in a grey suit, and a man in denim. A white car is parked at left.",
+  "06-poster": "A flat green-and-cream poster. Four slim men walk in step across a zebra crossing on a tree-lined avenue: white suit leading, then black suit, then a barefoot dark suit, then denim. A white car is parked at the left curb."
+ },
+ "american-idiot": {
+  "01-charcoal": "Smudged purple-and-mint drawing of a hand gripping a round ribbed object.",
+  "02-embroidery": "Soft stitched patch of a green heart shape dripping onto a pale hand on black.",
+  "03-pixel": "Pixel-art game box on black. A pale hand grips a glossy red heart-shaped grenade with a grey lever and ring pin; red drips fall from it.",
+  "04-ukiyo-e": "A Japanese woodblock print on black. A pale hand rising from a patterned kimono sleeve holds a red heart-shaped grenade with a metal ring and lever; red drops fall down the wrist.",
+  "05-papercraft": "A cut-paper collage on black card. A white paper hand holds a torn-red-paper heart grenade with a grey ring pin and lever; red paper drips run down the hand.",
+  "06-poster": "A minimal black poster. A single off-white forearm rises from the bottom, its fist clutching a bright red heart-shaped grenade with a grey ring pin; red drips run down the arm."
+ },
+ "thriller": {
+  "01-charcoal": "Hazy sage-green sketch of a figure in a light suit reclining, an animal shape at its side.",
+  "02-schematic": "Soft blue line drawing of a reclining figure in a pale suit, cropped at the edges.",
+  "03-ukiyo-e": "A Japanese woodblock print on tatami with a glowing amber wall. A curly-haired man in a white suit and black shirt reclines on one elbow, knee raised, with a tiger cub lying beside his leg.",
+  "04-stained-glass": "A golden stained-glass window. A curly-haired man in a white suit and black shirt reclines on the floor, knee raised, and a striped orange-and-black tiger cub sleeps curled at his side.",
+  "05-papercraft": "A cut-paper collage on cream. A curly-haired young man in a crisp white suit and black open shirt reclines on one elbow, knee raised, and a paper tiger cub lies by his knee.",
+  "06-comics": "A comic panel on a pale warm background. A curly-haired young man in a white suit with wide lapels and an open black shirt reclines on his elbow, one knee raised, a cute striped tiger cub lying against his leg."
+ },
+ "weezer-blue": {
+  "01-ikea": "Warm sepia row of simple outlined standing figures, cropped at the edges.",
+  "02-schematic": "Blurry sepia crop of several people standing in a row, faces cut off at the top.",
+  "03-lego": "A brick-built diorama. Five brick figures in casual tees and jeans stand in a straight row in front of a bright blue brick wall; the middle one wears glasses.",
+  "04-stained-glass": "A stained-glass window with a bright blue background. Five young men in colorful t-shirts and a cardigan stand shoulder to shoulder in a straight row; one wears round glasses.",
+  "05-clay": "A claymation still. Five plasticine young men with deadpan faces stand in a straight row against a flat sky-blue wall; one wears a striped shirt and the second wears thick black glasses.",
+  "06-poster": "A flat poster with a solid sky-blue background. Five young men in t-shirts, a striped shirt and a dark cardigan stand side by side in a straight row, deadpan; the second from left wears black glasses."
+ },
+ "graduation": {
+  "01-charcoal": "A charcoal drawing. A small teddy bear sits with its back to the viewer, facing a huge pale sun on the horizon framed by puffy cloud towers and tall round flowers.",
+  "02-blueprint": "A white-on-blue blueprint. A small teddy bear seen from behind sits at the bottom facing a city of rounded cloud-shaped buildings and big round flowers drawn with compass arcs, a large sun circle above, with dimension lines and numbered callouts.",
+  "03-ukiyo-e": "A Japanese woodblock print at sunset. A brown teddy bear seen from behind sits on a path facing a huge sun, a dreamy city of pink, purple and turquoise swirling cloud towers, and big round flowers.",
+  "04-mosaic": "A glossy candy-colored mosaic. A brown teddy bear seen from behind faces a giant orange sunburst, surrounded by pink, purple, teal and lime cloud towers and big cartoon flowers.",
+  "05-comics": "A bright pop-art comic panel. A brown teddy bear seen from behind sits in a purple flower field facing a giant orange sun under a rainbow, with candy-colored rounded buildings on both sides.",
+  "06-papercraft": "A layered paper collage in candy colors. A brown felt teddy bear seen from behind faces a huge orange-and-pink paper sunset, with rounded pastel towers, paper rainbows and big bright flowers all around."
+ },
+ "lemonade": {
+  "01-charcoal": "Hazy green-and-peach close crop of long braids falling over a thick fur collar.",
+  "02-schematic": "An engraved textbook study on yellowed paper. A woman in profile bows her head, her cornrow braids traced with dashed lines, wearing a thick fur coat; a magnified circle shows the fur, with a few thin leader lines.",
+  "03-crayon": "A kid's crayon drawing in black and grey. A brown-skinned woman with long black braids bows her head with closed eyes, bundled in a giant fluffy grey-and-white coat.",
+  "04-illuminated": "A grey medieval manuscript painting with a thin gilded vine border. A woman with long braids bows her head in profile, wrapped in a heavy pale ermine-like fur mantle.",
+  "05-comics": "A black-and-white halftone comic panel. A woman with sleek cornrow braids and long braids over her shoulders bows her head with eyes lowered, wrapped in a thick fluffy white fur coat.",
+  "06-papercraft": "A monochrome paper collage on grey. A woman with rows of black paper braids bows her head with eyes closed, wrapped in a huge coat of layered, fringed white and grey paper fur."
+ },
+ "sgt-pepper": {
+  "01-blueprint": "Soft magenta blueprint blur of uniformed figures standing behind a big round drum.",
+  "02-charcoal": "Hazy navy-and-pink crowd of costumed figures packed around a glowing round shape.",
+  "03-ukiyo-e": "A Japanese woodblock print. A crowd of courtiers and samurai fills the top; four bandsmen in yellow, pink, light blue and red jackets hold brass horns behind a drum with a blue floral pattern, above red and yellow flowers.",
+  "04-pixel": "Pixel-art game box. A packed crowd of colorful pixel faces fills the top; four characters in yellow, pink, blue and red band uniforms hold horns beside a big drum with a flower pattern, above red and yellow pixel flowers.",
+  "05-comics": "A busy comic panel. A crowd of mustached faces in hats and glasses packs the background; four mustached bandsmen in yellow, pink, blue and red satin uniforms play horns and a flute behind an ornate floral bass drum, above red and yellow flowers.",
+  "06-papercraft": "A cut-paper collage. A crowd of paper faces in hats fills the top under a blue sky; four mustached bandsmen in yellow, pink, light blue and red satin uniforms hold brass horns behind a drum with a bright paper flower design, above big red and yellow paper flowers."
+ },
+ "purple-rain": {
+  "01-schematic": "Fuzzy olive-and-tan close crop of a rider's leg on a big motorcycle.",
+  "02-blueprint": "A violet-blue blueprint. A rider in a long coat sits on a motorcycle angled left, the headlight drawn with radiating lines, swirling fog lines all around and a row of flower outlines at the bottom.",
+  "03-crayon": "A kid's crayon drawing scribbled in purple. A curly-haired man in purple rides a black motorcycle with a yellow headlight shining rays, above a row of colorful crayon flowers.",
+  "04-illuminated": "A medieval manuscript painting with a floral border. A curly-haired rider in a purple cloak and white ruff sits on a silver motorcycle, its gold headlamp shining, against swirling purple mist and a low brick wall, with flowers along the bottom.",
+  "05-oil": "A dark oil painting. A curly-haired man in a purple coat and white ruffled shirt sits on a motorcycle angled left, its headlight glowing, wrapped in purple smoke beside a brick doorway, with flowers at the bottom.",
+  "06-comics": "A comic panel in purple haze. A curly-haired man in a long purple coat and white ruffled shirt sits on a purple-and-white motorcycle with its headlight blazing, a brick wall and open doorway behind him and a bed of flowers along the bottom."
+ },
+ "to-pimp-a-butterfly": {
+  "01-embroidery": "Blurry stitched hoop of a crowd of people in green tones standing in front of a big white building.",
+  "02-schematic": "An old textbook cutaway on yellowed paper. A grand domed building with tall columns is shown in cross-section with numbered callouts and a scale bar; a crowd of men on the lawn below raises bottles in celebration.",
+  "03-mosaic": "A black-and-white stone mosaic. A white mansion with a curved, columned portico fills the top; in front, a crowd of laughing young Black men and kids, some shirtless, raise bottles and hold fans of cash.",
+  "04-stained-glass": "A monochrome stained-glass window. A white mansion with a columned portico sits above a crowd of laughing young Black men and kids, some shirtless, holding up bottles and fans of money.",
+  "05-papercraft": "A black-and-white paper collage. A white mansion with a curved, columned portico stands behind a joyful crowd of young Black men and kids in tees and caps, some shirtless, raising bottles and fanned-out cash.",
+  "06-poster": "A black-and-white screenprint poster. A white mansion with a curved, columned portico and a flag on top fills the upper half; on the lawn, a smiling crowd of young Black men and kids stands shoulder to shoulder, some raising bottles and a fan of cash."
+ },
+ "unknown-pleasures": {
+  "01-schematic": "Soft rust-and-gold fragment of many stacked wavy lines rising into a ridge in the middle.",
+  "02-embroidery": "Blurred orange wavy lines on navy, tilted and cropped close.",
+  "03-mosaic": "A dark grey tile mosaic: small white tiles trace a block of stacked wavy lines that bunch into tall spiky peaks in the middle.",
+  "04-ukiyo-e": "A woodblock-style print with an indigo sky fading to dark: in the center, a block of stacked white lines rises into a ridge of sharp peaks.",
+  "05-clay": "A clay relief on a black ground: dozens of rolled cream-colored clay ridges are stacked one behind another, rising into a crest of jagged peaks in the middle.",
+  "06-poster": "A minimal black poster: a centered block of thin white horizontal lines, each flat at the edges and erupting into jagged peaks in the middle, stacked like a mountain range seen in layers."
+ },
+ "london-calling": {
+  "01-embroidery": "Blurry pale-green stitched hoop showing a figure bent low over a stringed instrument, a bright stripe at left.",
+  "02-ikea": "Purple-and-cream line sketch of a figure swinging a stringed instrument downward, a curved arrow beside it.",
+  "03-pixel": "A game-box style image in a grey frame: under three stage spotlights, a dark-haired figure in black bends double and smashes a bass guitar on the stage floor in front of a crowd. Pink bar on the left, green bar at the bottom.",
+  "04-ukiyo-e": "A woodblock-style print in black, grey and cream: a figure with wild dark hair bends forward, smashing a bass guitar onto a stage under spotlights, splinters flying, a crowd behind. Pink bar at left, green bar at bottom.",
+  "05-comics": "A black-and-white comic panel: under three spotlights, a musician in dark clothes bends double and slams a bass guitar into the stage with burst lines and debris, a crowd behind. A pink strip runs up the left edge and a green strip along the bottom.",
+  "06-papercraft": "A grey cut-paper collage: a dark-haired figure in black bends forward, smashing a bass guitar onto a stage under three spotlights, a paper crowd behind. A pink paper strip at left and a green strip along the bottom."
+ },
+ "aladdin-sane": {
+  "01-schematic": "Soft teal-and-sand sketch of a face with eyes closed and a dark zigzag shape across it.",
+  "02-ikea": "Simple outlined head on pale yellow with a navy zigzag shape floating beside it.",
+  "03-pixel": "A pixel-art portrait in a grey game-cartridge frame: a pale face with closed eyes and spiky orange hair, a red lightning bolt edged in blue across one eye, and a clear teardrop on the collarbone.",
+  "04-mosaic": "A stone tile mosaic: a pale face with closed eyes and a crop of orange tiles for hair, a red and blue lightning bolt down the face, and a glassy teardrop tile on the collarbone.",
+  "05-comics": "A comic-style portrait: spiky orange hair, eyes closed, a bold red lightning bolt outlined in blue across the face, and a clear teardrop resting on the collarbone.",
+  "06-papercraft": "A layered cut-paper portrait on white: feathery orange paper hair, closed eyes, a red-and-blue paper lightning bolt across the face, and a shiny teardrop on the collarbone."
+ },
+ "velvet-underground-nico": {
+  "01-ikea": "Loose purple outline of a long curved fruit on a mint-green ground.",
+  "02-schematic": "Fuzzy lavender close-up of a curved fruit with a small round diagram beside it.",
+  "03-crayon": "A child's crayon drawing on white paper: one curved yellow banana with a brown outline, brown tips and a few brown speckles.",
+  "04-lego": "A banana built from yellow toy bricks with brown brick tips, standing on a small white baseplate.",
+  "05-papercraft": "A layered yellow cut-paper banana with brown paper speckles and a brown stem, lying on a white background.",
+  "06-comics": "A comic-style drawing of a single ripe yellow banana with brown speckles and a thick black outline, on a cream halftone background."
+ },
+ "led-zeppelin-iv": {
+  "01-embroidery": "An embroidery hoop: a stitched framed picture of a bearded old man in a dark coat and hat, bent under a huge bundle of sticks on his back and leaning on a staff in a grassy field, with little embroidered roses around the frame.",
+  "02-cave": "A cave painting on cracked plaster: a dark silhouette of a cloaked, hunched figure with a staff carries a spiky bundle of sticks on its back, inside a rough red painted frame.",
+  "03-stained-glass": "A stained-glass window with pink and gold petal shapes around a central panel: an old man in a blue coat and black hat walks bent over with a bundle of sticks on his back and a staff, across a green field under a blue sky.",
+  "04-lego": "A toy-brick scene: a gold picture frame hangs on a wall of peeling floral wallpaper and grey bricks. In it, a brick-built old man in a blue coat and hat carries a bundle of sticks across a green field.",
+  "05-oil": "An old oil painting in an ornate gold frame, hung on a wall of peeling floral wallpaper: a bearded old man stoops under a large bundle of sticks, leaning on a staff in a grassy field.",
+  "06-papercraft": "A cut-paper collage: a gold frame on torn, peeling floral wallpaper and bare plaster. Inside, an old man in a dark coat and hat carries a bundle of sticks on his back with a walking staff."
+ },
+ "back-to-black": {
+  "01-blueprint": "A white-on-blue blueprint: a slim woman with a tall beehive hairdo sits on a bar stool in a short sleeveless dress and heels, legs crossed, hands in her lap, with dimension lines and numbered callouts.",
+  "02-ikea": "Instruction-manual drawing: a blank outline of a seated figure on a bar stool, a tall black beehive hairpiece with an arrow showing it going on the head, and an inset box with the hairpiece and a little black dress.",
+  "03-pixel": "A pixel-art image in a grey game frame: a woman with a tall black beehive and a black sleeveless dress sits on a wooden stool, legs crossed, in black heels, with small tattoos on her arms.",
+  "04-lego": "A toy-brick figure against a grey brick wall: a woman with a tall black brick beehive, black dress and small arm tattoos sits on a wooden stool with legs crossed and black heels.",
+  "05-clay": "A claymation figure on a pale grey backdrop: a woman with a towering black beehive, winged eyeliner and a black dress sits on a stool, legs crossed, with small arm tattoos and black heels.",
+  "06-comics": "A black-and-white comic drawing: a woman with a tall beehive, eyes closed, sits on a wooden stool in a short black dress and heels, legs crossed, hands folded, small tattoos on her arms."
+ },
+ "master-of-puppets": {
+  "01-ikea": "Blurred salmon-pink scene of two hands holding strings that run down to rows of small markers.",
+  "02-schematic": "Hazy mint-green field of endless rows of small cross-shaped markers under thin lines.",
+  "03-crayon": "A child's crayon drawing: a sky scribbled in red, orange and yellow, two big hands at the top with red strings falling to rows of white crosses on green grass.",
+  "04-illuminated": "A medieval manuscript painting with a gold vine border: two pale hands in a red and gold cloudy sky dangle red strings down to endless rows of white crosses on a dark field.",
+  "05-papercraft": "A layered cut-paper scene: two paper hands at the top of a fiery orange and red sky hold red strings that drop to rows of white paper crosses fading toward the horizon.",
+  "06-poster": "A mid-century style poster: two hands reach down from a blood-red, orange-streaked sky, holding red strings attached to rows of white crosses stretching off into the distance."
+ },
+ "goodbye-yellow-brick-road": {
+  "01-schematic": "An old textbook plate: a cutaway diagram of a tall platform boot with numbered parts beside a framed picture on a brick wall showing a winding yellow road through hills.",
+  "02-embroidery": "An embroidery piece: a figure with curly dark hair in a sparkly silver jacket and tall red platform boots steps through a red brick wall into a poster of a yellow road winding through green hills.",
+  "03-lego": "A toy-brick scene: a brick figure with curly hair, a silver sequined jacket and red platform boots steps into a torn poster on a red brick wall showing a yellow brick road winding through green hills, with scraps of floral posters around it.",
+  "04-ukiyo-e": "A woodblock-style print: a figure with long curly hair in a patterned jacket and red platform shoes steps from a brick wall into a scene of a yellow path winding through green hills to blue mountains.",
+  "05-poster": "A bold poster-style image: a figure in a glittering silver jacket and red platform boots steps through a torn poster on a red brick wall into a landscape where a yellow brick road winds through green hills under puffy clouds, with torn floral posters around it.",
+  "06-papercraft": "A cut-paper collage: a figure in a silver sequined jacket and red platform boots steps into a peeling poster of a yellow road winding through hills, on a brick wall covered in torn floral posters."
+ },
+ "breakfast-in-america": {
+  "01-cave": "A cave painting on rock: a smiling woman in a waitress apron raises a glass of orange juice high in one hand and holds a menu in the other, beside rows of stacked plates, bottles, cutlery and a coffee cup, with painted hand prints around.",
+  "02-schematic": "An old textbook plate: a smiling waitress with curly hair, cap and apron raises a glass of juice and holds a menu, beside a skyline built from stacked plates, cutlery and condiment bottles, with measurement lines.",
+  "03-illuminated": "A medieval manuscript painting with an ornate border: a cheerful waitress in a mint uniform and white apron lifts a glass of orange juice, in front of a city skyline made of plates, jugs and bottles, on a checkered floor.",
+  "04-pixel": "A pixel-art scene in a grey game frame: a waitress in a green uniform raises a glass of orange juice and holds a menu, beside a skyline of stacked plates, bottles and a coffee cup, on a blue checkered floor.",
+  "05-oil": "An oil painting with warm light: a smiling waitress in a green dress and apron raises a glowing glass of orange juice like a torch, holding a menu, beside a skyline of stacked plates, bottles and cups on a diner counter.",
+  "06-papercraft": "A cut-paper collage: a waitress in a mint dress and white apron raises a glass of juice and holds a menu, beside a skyline of paper plates, bottles and a cup, on a blue checkered diner floor."
+ },
+ "like-a-virgin": {
+  "01-cave": "A cave painting on pale rock: a simple figure with a mop of golden curls and a lace veil lies propped on one elbow, chin resting on her hand, on a pale sheet.",
+  "02-schematic": "An old textbook plate in sepia: a woman with short curly hair, a lace veil and a lace wedding gown lies on rumpled satin sheets, chin on her hand, with a circled detail of lace and numbered callouts.",
+  "03-lego": "A toy-brick scene: a figure with curly blonde hair, red lips and a lace veil reclines in a white lace wedding dress on a white brick bed, chin on her gloved hand.",
+  "04-stained-glass": "A stained-glass panel in white, silver and pale blue: a woman with curly blonde hair and a lace veil reclines on folds of satin, chin on her hand.",
+  "05-clay": "A claymation figure: a woman with curly blonde hair, red lips and a lace veil reclines in a white wedding gown and lace gloves on rumpled white satin, chin on her hand.",
+  "06-papercraft": "A cut-paper collage in white and cream: a woman with curly blonde hair and a lace veil lies on crumpled paper satin in a lace wedding gown, chin resting on her hand."
+ },
+ "illmatic": {
+  "01-blueprint": "A white-on-blue blueprint: tall apartment towers lean in from both sides over a street with parked cars, and a large faint circle hangs in the sky between them.",
+  "02-charcoal": "A charcoal study: the face of a young boy looks out from the sky above a street lined with tall apartment towers and parked cars.",
+  "03-stained-glass": "A stained-glass panel in amber and brown: a young boy's face fills the sky between tall apartment blocks, with old cars parked on the street below.",
+  "04-mosaic": "A sepia tile mosaic: a young boy's face appears among clouds above a street of tall apartment buildings and parked cars.",
+  "05-papercraft": "A sepia cut-paper collage: a faceted paper portrait of a young boy rises above paper clouds between towering apartment buildings, with paper cars on the street.",
+  "06-comics": "A sepia comic-style drawing: a young boy's face is overlaid on the sky above a city street, with tall apartment towers on both sides and old cars parked at the curb."
+ },
+ "demon-days": {
+  "01-blueprint": "A white-on-blue blueprint split into four panels, each a measured outline of a different cartoon head: spiky hair, straight bangs, long hair under a hood, and a round face in a hood.",
+  "02-ikea": "Instruction-manual drawing: four panels showing a black hood being pulled over a blank round head, with a bottom box showing the finished hood.",
+  "03-crayon": "A crayon drawing in a two-by-two grid on dark scribbled backgrounds: a pale face with spiky blue hair and dark eyes, a girl with straight black bangs, a grinning figure with long dark hair, and a round face with wide eyes in a grey hood.",
+  "04-pixel": "Pixel art in a two-by-two grid on dark grey: four cartoon faces, one with spiky blue hair and dark eyes, one with a black bob in a hood, one grinning under long dark hair, and one round wide-eyed face in a pale hood.",
+  "05-papercraft": "A cut-paper collage in a two-by-two grid of dark panels: four hooded cartoon characters, one with spiky blue hair, one with a black bob, one grinning with long dark hair, and one round-faced with wide eyes.",
+  "06-poster": "A muted mid-century poster divided into four dark squares, each holding one cartoon face: spiky blue hair with dark eyes, a black bob in a hood, a sly grin under long hair, and a round wide-eyed face in a pale hood."
+ },
+ "miseducation": {
+  "01-ikea": "Instruction-manual drawing: an exploded old school desk with its lid lifted off, a hand carving a woman's face with her hair pulled back into the lid, with dotted leader lines.",
+  "02-schematic": "A drafting-paper schematic: a young woman's three-quarter portrait, hair gathered back in curls, eyes lowered, built from fine measured contour lines with dimension arrows and a groove drawn along the top.",
+  "03-ukiyo-e": "A woodblock-style print: a young woman with curly hair tied back under an indigo headband, wearing a blue wrapped robe, looks to the side against a background of swirling wood grain.",
+  "04-pixel": "A brown sepia pixel-art image: a wooden desk lid with a pencil groove at the top and knots in the grain, with a woman's face and gathered-back hair carved into it.",
+  "05-clay": "A clay relief: a serene young woman's face with eyes lowered and hair gathered back in curls, pressed into a slab textured like wood grain with knots and a pencil groove across the top.",
+  "06-comics": "An ink drawing etched into an old wooden school desk lid: a calm young woman with curly hair pulled back, eyes lowered to the side, with knots and a pencil groove in the wood around her."
+ },
+ "when-we-all-fall-asleep": {
+  "01-blueprint": "A white-on-blue blueprint: two elevation views of a bed under a cone of light from a ceiling lamp, with a girl with long hair sitting on its edge, drawn in outline with dimension arrows.",
+  "02-schematic": "A white-on-black circuit diagram: wires, resistors and nodes trace the shape of a girl with messy hair sitting on the edge of a bed, two small hollow circles for eyes, under dashed lines of light.",
+  "03-ukiyo-e": "A dark Japanese-style print: a pale girl with very long loose black hair in white robes sits on a low platform bed, eyes blank and pale, under a glowing paper lantern.",
+  "04-stained-glass": "A dark stained-glass panel: a girl with messy dark hair in loose white clothes sits on the edge of a white bed, eyes blank white, in a shaft of pale light.",
+  "05-comics": "A black-and-white halftone comic panel: in a pitch-dark room, a girl in loose white clothes sits on the edge of a white bed, hands on the mattress, with blank white eyes and a faint smile.",
+  "06-poster": "A dark minimal poster: a girl with dark shoulder-length hair in a loose white top and trousers sits on the edge of a white bed in a black room, with glowing blank white eyes and a slight smile."
+ },
+ "igor": {
+  "01-ikea": "Instruction-manual drawing: a blonde bob wig with blunt bangs floating above a blank mannequin head with a curved arrow showing it going on, a dotted arrow to a jacket on a hanger, and a small pink square in the corner.",
+  "02-cave": "A cave painting: on a smear of pink-red pigment, a dark painted figure with a yellow block of bob-cut hair and a triangle body, surrounded by hand stencils.",
+  "03-stained-glass": "A stained-glass window with pink glass all around: a young man with a platinum blonde bob wig and blunt bangs, in a dark grey suit and white shirt, glances to the side.",
+  "04-pixel": "A pixel-art portrait on bright pink: a young man in a pale blonde bob wig with bangs, dark grey suit and white collar looks sideways.",
+  "05-clay": "A claymation bust on a bright pink backdrop: a young man in a glossy platinum blonde bob wig with blunt bangs, a dark grey suit and a white shirt, eyes glancing to the side.",
+  "06-poster": "A flat poster portrait on a solid bubblegum-pink background: a young man in a platinum blonde bob wig with blunt bangs, a dark grey suit jacket and a white shirt, glancing sideways with a deadpan look."
+ },
+ "sos": {
+  "01-schematic": "Burnt-orange fragment of a long thin platform stretching out over calm water.",
+  "02-charcoal": "A smudgy charcoal drawing: a long diving board on a lattice support juts over a grey sea under heavy clouds, a tiny dark figure sitting alone at its end.",
+  "03-ukiyo-e": "A Japanese-style woodblock print: a long wooden pier on a trestle stretches over a wide indigo sea with patterned waves, and a tiny figure in black sits at its very end.",
+  "04-pixel": "A grey-blue pixel-art scene: a long dark diving board juts from the left over a flat sea under a cloudy sky, with a tiny figure at its end.",
+  "05-oil": "An oil painting with thick brushstrokes: a weathered diving board on a steel lattice juts out high over a vast grey-blue sea under a silver sky, a small figure in a black wetsuit sitting at the end.",
+  "06-comics": "An ink-and-wash comic panel in slate grey: a long diving board on a lattice tower juts out over an endless calm sea, and a lone small figure in black sits at its edge, legs dangling."
+ },
+ "low-end-theory": {
+  "01-charcoal": "A charcoal drawing on black: grey faceted shards are stacked into a vague leaning, seated shape.",
+  "02-cave": "A cave painting on dark rock: angular red-ochre and green pigment shards stacked into an abstract leaning shape.",
+  "03-illuminated": "A manuscript page with a gilded vine border: on a black panel, gold-edged red and green faceted pieces form an abstract leaning shape.",
+  "04-stained-glass": "A dark stained-glass panel: glowing orange-red and olive-green shards assembled into an abstract leaning shape against black glass.",
+  "05-poster": "A black poster: a stylized, featureless kneeling figure seen in profile, leaning back with chin raised, its body made of curving bands of orange-red and olive green.",
+  "06-comics": "A comic panel on black with a few burst lines: a stylized, featureless figure kneels in profile, leaning back with chin raised, its body formed from curving orange-red and olive-green bands with black outlines."
+ },
+ "tapestry": {
+  "01-schematic": "A minimal line diagram: a window seat with a gridded window, a fringed wall hanging, a small hand loom, a cat drawn from simple shapes, and a wooden-mannequin figure sitting on the seat, with dimension arrows.",
+  "02-blueprint": "A white-on-blue blueprint: a woman with long curly hair sits barefoot on a window seat holding a small fringed weaving, with a cat beside her, a lace-curtained window behind and a striped fringed hanging on the wall, with dimension lines.",
+  "03-ukiyo-e": "A Japanese-style print: a woman with long wavy black hair in a green robe kneels by a lattice window holding a patterned woven cloth, while a striped grey cat sits by the window and a striped hanging with fringe hangs on the wall.",
+  "04-stained-glass": "A stained-glass window: a woman with curly amber hair in a yellow top sits on a green window seat with a patchwork fringed weaving across her knees, a grey striped cat beside her and a striped fringed hanging on the wall.",
+  "05-oil": "An oil painting in golden light: a barefoot woman with long curly hair in a mustard sweater and jeans sits on a green-cushioned window seat holding a small hand-woven weaving, with a grey tabby cat beside her and a striped fringed hanging on the wall.",
+  "06-comics": "A warm comic-style drawing: a barefoot woman with long curly hair in a mustard sweater sits in a sunny window nook holding a small woven weaving, a grey tabby cat on the cushion beside her and a striped fringed hanging on the wall."
+ },
+ "the-blueprint-jay-z": {
+  "01-charcoal": "A loose, rose-tinted charcoal sketch of a seated man in a dark suit, cropped and smudged, with blurred shapes on the floor around him.",
+  "02-ikea": "A wordless instruction drawing of a simple table and stool with small parts laid out around them and a figure seated at the top.",
+  "03-stained-glass": "A stained-glass window of a man in a suit sitting on a long bench with his hand at his chin, set against deep blue glass.",
+  "04-pixel": "A 16-bit pixel scene of a suited man sitting on a bench in a blue-lit room, a small object on the floor beside him.",
+  "05-oil": "An oil painting of a man in a dark suit seated on a bench, hand raised to his face, in warm low light.",
+  "06-comics": "A comic-book panel of a man in a blue suit sitting on a long bench with his hand at his chin, cool blue light around him."
+ },
+ "exile-on-main-st-the-rolling-stones": {
+  "01-blueprint": "A loose off-color grid of small framed snapshots in pale lines on a deep red ground, each frame holding a vague figure.",
+  "02-charcoal": "A smudged charcoal collage of many small photo squares, each with a blurry performer or odd figure.",
+  "03-mosaic": "A tile mosaic collage of dozens of small black-and-white snapshots of circus and sideshow performers.",
+  "04-illuminated": "A gilded manuscript page divided into small panels, each showing a dancing or posing figure.",
+  "05-comics": "A comic-book grid of many small black-and-white panels of performers, strongmen and dancers.",
+  "06-papercraft": "A cut-paper collage of dozens of black-and-white snapshot squares of performers, crowded edge to edge."
+ },
+ "the-chronic-dr-dre": {
+  "01-blueprint": "A loose off-color sketch on a rust ground, cropped close: part of a man's face and a cap brim inside a thin frame line.",
+  "02-crayon": "A child's crayon drawing of a smiling man in a red cap inside a decorative blue border.",
+  "03-mosaic": "A tile mosaic of a man's portrait in a round frame on a cream card with gold borders.",
+  "04-pixel": "A pixel-art portrait of a man in a cap set in a round medallion on a pale card with ornamental borders.",
+  "05-papercraft": "A cut-paper portrait of a man in a cap in an oval frame, with gold striped borders.",
+  "06-poster": "A cream card with ornate gold borders and a round black-and-white portrait of a man wearing a cap."
+ },
+ "whats-the-story-morning-glory-oasis": {
+  "01-schematic": "A textbook-style perspective diagram of a long narrow street lined with tall buildings, two small figures walking down the middle, empty callout circles at the sides.",
+  "02-charcoal": "A soft green-tinted charcoal sketch of a man walking past another figure on a long street at dawn.",
+  "03-ukiyo-e": "A woodblock print of two men in long coats passing each other on a narrow street that runs to a vanishing point.",
+  "04-lego": "A toy-brick street scene: two figures pass each other on a long narrow road between rows of tall houses.",
+  "05-oil": "An oil painting of two men passing on an empty street at early morning, shopfronts converging into the distance.",
+  "06-comics": "A comic panel of two men passing each other on a long narrow street lined with old buildings under early light."
+ },
+ "the-slim-shady-lp-eminem": {
+  "01-blueprint": "A loose off-color sketch on deep red paper: a pier with railings and the outline of a car below a full moon.",
+  "02-charcoal": "A smudged golden-toned charcoal scene of a man and a child standing on a pier at night, looking out over water under a moon.",
+  "03-stained-glass": "A stained-glass scene of a pier at night with a parked car, its trunk open, and two figures by the railing under a full moon.",
+  "04-pixel": "A pixel scene of a dark pier with a car whose trunk is open and two small figures at the railing under the moon.",
+  "05-clay": "A clay diorama of a moonlit pier, a car with its trunk open and a man and child at the railing.",
+  "06-comics": "A comic panel of a moonlit pier: a parked car with its trunk open and a man and child looking out over the water."
+ },
+ "the-college-dropout-kanye-west": {
+  "01-ikea": "A wordless instruction drawing: shelf boards, brackets and a picture frame laid out with arrows, and a small teddy bear on top.",
+  "02-schematic": "A pale blue diagram of tiered wooden bleachers with a teddy bear sitting on the top step.",
+  "03-embroidery": "A stitched picture in a gold frame: a teddy bear sits alone on wooden bleachers in a gym.",
+  "04-illuminated": "An illuminated manuscript page with a floral border framing a bear sitting on bleachers in a hall.",
+  "05-oil": "An oil painting of a teddy bear sitting on the end of wooden bleachers, framed in ornate gold.",
+  "06-papercraft": "A cut-paper scene in an ornate gold frame: a teddy bear in a red shirt sits on gym bleachers."
+ },
+ "the-marshall-mathers-lp-eminem": {
+  "01-blueprint": "A loose off-color sketch on red paper of a small house front with a porch and steps.",
+  "02-cave": "A faint cave-wall drawing of a seated figure on steps beside a bare branch.",
+  "03-ukiyo-e": "A woodblock print of a young man sitting on the front steps of a worn wooden house beside a bare tree.",
+  "04-crayon": "A crayon drawing of a blond young man sitting on the porch steps of a white house beside a bare tree.",
+  "05-lego": "A toy-brick scene of a young man sitting on the steps of a weathered porch, a leafless tree at the side.",
+  "06-poster": "A flat poster of a young man in white sitting on the porch steps of an old house, a bare tree beside it."
+ },
+ "late-registration-kanye-west": {
+  "01-schematic": "An off-color diagram on purple-blue paper of two tall carved doors opening onto a corridor, a small figure in the gap.",
+  "02-charcoal": "A loose charcoal sketch of two huge doors standing open with a small shape between them.",
+  "03-stained-glass": "A stained-glass window of a teddy bear in a blazer standing between tall carved doors with golden light behind.",
+  "04-mosaic": "A mosaic of a bear in a jacket standing in a doorway between two ornate wooden doors.",
+  "05-clay": "A clay model of a bear in a blue blazer standing between two open carved doors, warm light behind.",
+  "06-comics": "A comic panel of a teddy bear in a navy blazer standing in a bright doorway between two tall carved doors."
+ },
+ "808s-and-heartbreak-kanye-west": {
+  "01-ikea": "A wordless instruction drawing: a heart, a small pump, an inflated heart and a crumpled heart in a row with arrows.",
+  "02-schematic": "A cross-section diagram of a heart-shaped balloon, half pale green and half grey and crumpled.",
+  "03-embroidery": "An embroidery hoop on white cloth with a pink, slightly deflated heart balloon on a string.",
+  "04-pixel": "A pixel image of a pale pink deflated heart balloon on a grey background.",
+  "05-clay": "A clay model of a deflated pink heart balloon trailing a string, on a grey ground.",
+  "06-poster": "A flat poster of a crumpled pink heart-shaped balloon with a string, on plain grey."
+ },
+ "born-this-way-lady-gaga": {
+  "01-blueprint": "A loose gold-line blueprint on olive paper, cropped close: a wheel outline and a swoop of flowing lines.",
+  "02-cave": "A cave-wall painting of a figure with streaming hair whose lower half becomes a wheeled shape.",
+  "03-illuminated": "An illuminated panel showing a woman's head and shoulders merged into the body of a motorcycle.",
+  "04-lego": "A toy-brick figure: a blonde woman's head and shoulders built onto a black motorcycle.",
+  "05-oil": "A black-and-white oil painting of a woman whose head and shoulders merge into a chrome motorcycle.",
+  "06-comics": "A black-and-white comic panel of a woman's head and shoulders fused onto a motorcycle body."
+ },
+ "blonde-frank-ocean": {
+  "01-charcoal": "A loose charcoal and rust-orange smudge study: a dark head shape with hands raised to it.",
+  "02-ikea": "A wordless instruction drawing: a shower head, hands rinsing a head of hair, and a small bottle and arrows.",
+  "03-mosaic": "A mosaic of a young man with green hair standing in a shower, eyes closed, hands on his head; shoulders-up.",
+  "04-ukiyo-e": "A woodblock print of a man under a shower with green-dyed hair, eyes closed, hands on his head.",
+  "05-papercraft": "A cut-paper portrait of a young man in a tiled shower, green hair, eyes closed, hands on his head.",
+  "06-poster": "A flat poster of a young man under falling water, green hair, eyes shut, hands raised to his head; shoulders-up."
+ },
+ "astroworld-travis-scott": {
+  "01-schematic": "A textbook-style line diagram of a dome-shaped arch with an opening, a spray of dots blowing in from the side.",
+  "02-crayon": "A crayon drawing of a dark tunnel opening with small colourful figures walking toward it.",
+  "03-stained-glass": "A stained-glass scene of a giant golden head with an open mouth forming an entrance, crowds and roller coasters around it.",
+  "04-lego": "A toy-brick theme park: a huge gold head with its mouth as the gate, people lined up in front, coasters behind.",
+  "05-clay": "A clay model of a giant golden head whose open mouth is a park entrance, with a crowd and roller coasters.",
+  "06-comics": "A comic panel of an amusement park entrance shaped like a giant golden head with a gaping mouth, crowds and coasters around it."
+ },
+ "melodrama-lorde": {
+  "01-blueprint": "A loose pink-line sketch on mustard paper of a few soft curves, like a pillow and a reclining shape.",
+  "02-embroidery": "A simple embroidery of a woman's curly-haired head resting on a pillow, a pink cheek stitched in.",
+  "03-ukiyo-e": "A blue-toned woodblock print of a young woman lying in bed, head on a pillow, under a heavy blanket.",
+  "04-pixel": "A pixel image of a dark-haired woman lying in bed in deep blue light.",
+  "05-papercraft": "A cut-paper scene of a woman with dark curly hair lying in bed under blue covers, a pink blush on her cheek.",
+  "06-oil": "An oil painting of a young woman lying in bed under blue covers at night, lit in deep blue."
+ },
+ "future-nostalgia-dua-lipa": {
+  "01-ikea": "A wordless instruction drawing of car parts laid out with arrows: a steering wheel, a headlight, a fender, a windscreen frame and a star.",
+  "02-cave": "A loose turquoise and ochre cave-wall drawing of a figure riding in a simple box-shaped car.",
+  "03-illuminated": "An illuminated manuscript miniature of a woman driving an old open car, a crescent moon in the corner.",
+  "04-pixel": "A pixel scene of a woman driving a pale green convertible on a pink background with a crescent moon.",
+  "05-clay": "A clay model of a woman at the wheel of a pale green convertible under a crescent moon and stars on pink.",
+  "06-poster": "A flat poster of a woman with long dark hair driving a mint-green convertible against a hot-pink sky with a crescent moon."
+ },
+ "let-it-bleed-the-rolling-stones": {
+  "01-schematic": "A textbook-style diagram of a stack of discs on a central spindle, with callout lines.",
+  "02-cave": "A loose violet and ochre cave drawing of stacked round shapes on a vertical line.",
+  "03-crayon": "A crayon drawing of a tall stack: a record, a clock face, a pizza, a tyre and a cake with tiny figures on top.",
+  "04-mosaic": "A mosaic of a stacked tower: a record on a spindle, a can, a clock, a pizza, a tyre and a cake topped with little figures.",
+  "05-clay": "A clay model of a stack made of a record, a film can, a clock, a pizza, a tyre and a cake with small figures on top.",
+  "06-papercraft": "A cut-paper tower on a record player spindle: a clock, a pizza, a tyre and a cake decorated with tiny band figures."
+ },
+ "saturday-night-fever-bee-gees": {
+  "01-ikea": "A wordless instruction drawing: a jacket, flared trousers, a vest and a pointing hand laid out with arrows, and a mannequin with one arm raised.",
+  "02-embroidery": "A crude embroidery of a green stick figure with one arm raised, standing on patchy stitched squares in browns and greys.",
+  "03-stained-glass": "A stained-glass window of a dancer in a white suit pointing upward on a floor of glowing coloured squares.",
+  "04-pixel": "A pixel image of a dancer in white striking a pointing pose on a lit-up checkerboard floor.",
+  "05-lego": "A toy-brick dancer in a white suit pointing to the sky on a floor of glowing coloured tiles.",
+  "06-poster": "A flat poster of a man in a white three-piece suit pointing up, hand on hip, on a multicoloured lit dance floor."
+ },
+ "boston-boston": {
+  "01-blueprint": "A loose pale-yellow sketch on olive paper of three guitar-like outlines drifting over a large curved horizon.",
+  "02-cave": "A cave-wall painting in teal and ochre: a row of crude hourglass shapes with flame tufts drifting above a long arc.",
+  "03-illuminated": "An illuminated manuscript miniature of lute-shaped ships with glowing engines flying away from a burning planet.",
+  "04-mosaic": "A mosaic of guitar-shaped spaceships with blue engine glows flying in formation over an exploding orange planet.",
+  "05-oil": "An oil painting of a fleet of guitar-shaped spaceships streaking away from a fiery planet through starry space.",
+  "06-comics": "A comic panel of guitar-shaped spaceships flying in formation away from an exploding red-orange planet."
+ },
+ "blood-sugar-sex-magik-red-hot-chili-peppers": {
+  "01-charcoal": "A smudged charcoal sketch on grey-green paper: four faint heads in the corners turned inward toward a blurry blue tangle.",
+  "02-cave": "A cave-wall painting in mustard and violet: four round faces in the corners with wavy lines running to a sun-like flower in the centre.",
+  "03-embroidery": "An embroidery of four men's profiles in black thread in the corners, thorny vines running from each to a red rose in the centre.",
+  "04-stained-glass": "A stained-glass window of four men's profiles in the corners with thorny vines meeting at a glowing red rose.",
+  "05-papercraft": "A cut-paper design of four black silhouette profiles facing inward, thorny vines curling to a red paper rose.",
+  "06-poster": "A black, white and red poster: four men's profiles in the corners, thorny vines from each meeting at a single red rose."
+ },
+ "mellon-collie-and-the-infinite-sadness-the-smashing-pumpkins": {
+  "01-schematic": "A rust-red line diagram on lime paper: a five-pointed star with an oval inside, dotted points and empty callout circles.",
+  "02-cave": "A cave-wall painting: a rough red six-pointed star around a white circle with a frowning face, white dots around it.",
+  "03-pixel": "A pixel image of a woman's face and shoulders inside a gold star on a deep blue starry background.",
+  "04-mosaic": "A mosaic of a dreamy woman's face inside a large gold star, set in a deep blue sky of tiny stars.",
+  "05-illuminated": "An illuminated manuscript painting of a calm woman in a blue robe framed by a gold star, gold vines around the border.",
+  "06-oil": "An oil painting of a dreamy woman's face and shoulders inside a gold star cut-out, floating in a deep blue starry sky."
+ },
+ "homework-daft-punk": {
+  "01-blueprint": "A loose coral-line sketch on mint paper, cropped: the outline of a garment's back panel with an oval at its centre.",
+  "02-ikea": "A wordless instruction drawing: a jacket seen from behind, an oval dashed patch with an arrow, and a needle and thread.",
+  "03-charcoal": "A charcoal drawing of the back of a shiny black jacket with a large oval patch of wavy lines.",
+  "04-lego": "A toy-brick build of the back of a black jacket with a large grey-and-black oval patch of wavy stripes.",
+  "05-clay": "A clay model of the back of a black jacket with a large oval patch of rippling grey ridges.",
+  "06-embroidery": "The back of a black satin jacket with a large embroidered silver oval patch of wavy lines at its centre."
+ },
+ "elephant-the-white-stripes": {
+  "01-ikea": "A wordless instruction drawing: an amplifier, a paddle-shaped bat, a light bulb and peanuts laid out with arrows above two seated mannequin figures.",
+  "02-schematic": "An off-color sketch diagram of two seated figures on a box whose outlines overlap into a large animal head with ears.",
+  "03-ukiyo-e": "A red, white and black woodblock print of two robed figures seated on a black chest, a paddle, a skull and nut shells around them, a lantern above.",
+  "04-pixel": "A red, white and black pixel image of two figures sitting on an amplifier with a cricket bat, a skull and peanut shells, a bulb overhead.",
+  "05-papercraft": "A red, white and black cut-paper scene of two figures on an amplifier, a cricket bat leaning beside, a skull and peanut shells on the floor.",
+  "06-comics": "A red, white and black comic panel: two figures sit on an amplifier under a bare bulb, a cricket bat, a skull and peanut shells around them."
+ },
+ "stankonia-outkast": {
+  "01-blueprint": "A loose orange-line sketch on teal paper: two standing figure outlines beside a rectangle of wavy horizontal bands.",
+  "02-charcoal": "A blurry charcoal sketch on peach paper of two dark standing figures in front of wavy olive bands.",
+  "03-illuminated": "An illuminated manuscript miniature of two men standing before a black-and-white striped flag with white stars, one in a patterned coat, one in a long dark coat.",
+  "04-mosaic": "A mosaic of two men standing in front of a black-and-white striped flag with stars, one in a colourful patterned outfit, one in a dark coat.",
+  "05-clay": "A clay model of two men in front of a black-and-white striped flag, one in a bright patterned coat and head wrap, the other in a long dark coat.",
+  "06-poster": "A flat poster of two men standing calmly before a large black-and-white flag with stars, one in a bold patterned outfit and one in a dark overcoat."
+ },
+ "get-rich-or-die-tryin-50-cent": {
+  "01-ikea": "A wordless instruction drawing: a pane of glass with a small starburst crack, a cross pendant on a chain and a tank top, laid out as parts.",
+  "02-cave": "A pale blue cave-wall figure with broad shoulders and a small cross on its chest, scratched lines radiating from it.",
+  "03-stained-glass": "A stained-glass window of a strong man in a white tank top with a cross pendant, red glass behind and cracks radiating from his chest.",
+  "04-pixel": "A pixel portrait of a man in a white tank top with a cross pendant behind cracked glass on a red background.",
+  "05-oil": "An oil painting of a serious man in a white tank top and cross pendant behind a pane of glass cracked in a star pattern, deep red behind.",
+  "06-poster": "A flat poster of a strong man in a white tank top with a silver cross pendant behind glass with a starburst crack, on deep red."
+ },
+ "good-kid-maad-city-kendrick-lamar": {
+  "01-blueprint": "A loose pink-line sketch on mustard paper: a square photo frame, a table outline with two round shapes and two small bottles.",
+  "02-embroidery": "A crude embroidery in mint and lavender: a square frame, a table, round head shapes with a dark bar across two of them, and two bottles.",
+  "03-crayon": "A crayon drawing of a family photo in a kitchen: two young men at a table, a toddler on one's lap, a baby bottle and a soda bottle, black bars over the eyes.",
+  "04-ukiyo-e": "A muted woodblock-style print of a faded family snapshot: two young men at a kitchen table with a toddler, two bottles on the table, bars over their eyes.",
+  "05-lego": "A toy-brick version of a kitchen snapshot: two young men and a toddler at a table with a baby bottle and a soda bottle, black bars over their eyes.",
+  "06-papercraft": "A cut-paper instant photo of two young men at a kitchen table, a toddler on one's lap, a baby bottle and a soda bottle, black bars over the eyes."
+ },
+ "currents-tame-impala": {
+  "01-ikea": "A wordless instruction drawing of a few wavy strips and a small circle with dashed arrows.",
+  "02-cave": "A cave-wall painting of wavy ochre and green lines flowing across the rock and curling around a round blob.",
+  "03-embroidery": "An embroidery hoop stitched with flowing purple, orange and black lines swirling around a shiny silver bead.",
+  "04-illuminated": "A gilt-framed manuscript page of purple, orange and black bands swirling around a silver orb.",
+  "05-stained-glass": "A stained-glass window of purple, orange and black flowing bands bending around a glowing silver sphere.",
+  "06-poster": "A flat op-art poster of purple, orange and black flow lines swirling around a shiny silver ball."
+ },
+ "highway-61-revisited-bob-dylan": {
+  "01-charcoal": "A loose, smudged charcoal study in olive and mauve: two blurry figures, one seated low and one standing behind.",
+  "02-cave": "Crude cave-wall stick figures in ochre and green: one sits and one stands beside a tall plant-like mark.",
+  "03-ukiyo-e": "A Japanese woodblock print of a young man in a patterned shirt sitting on stone steps, with a second man standing behind him and a willow and a street beyond.",
+  "04-pixel": "A 16-bit pixel scene of a curly-haired young man in a patterned shirt sitting on steps, with another man standing behind him.",
+  "05-oil": "An oil painting of a young man in a light shirt seated in warm light, with a second man standing in the shadows behind him.",
+  "06-comics": "A comic panel of a curly-haired man in a patterned shirt sitting on city steps, with a man in a striped shirt beside him and a street behind."
+ },
+ "sticky-fingers-the-rolling-stones": {
+  "01-blueprint": "A loose, pale sketch on cyan paper: a faint vertical ladder-like strip with smudges of pink and yellow.",
+  "02-embroidery": "An embroidery hoop stitched with a vertical spine of short bars, flanked by olive and rust leaf sprigs.",
+  "03-mosaic": "A tile mosaic of blue denim texture with a silver zipper running down the middle.",
+  "04-pixel": "A 16-bit pixel close-up of blue denim with a zipper below a waistband.",
+  "05-clay": "A clay model of a blue pouch with a big silver zipper across its top.",
+  "06-poster": "A flat poster close-up of blue denim with a waistband and a silver zipper."
+ },
+ "whats-going-on-marvin-gaye": {
+  "01-embroidery": "An embroidery hoop with a tangle of dark stitches forming a tall upright shape among slanted yellow and coral stitches like rain.",
+  "02-cave": "A faded cave painting of a tall column-like figure with a flared red collar, surrounded by faint slanted rain marks.",
+  "03-ukiyo-e": "A Japanese woodblock print of a bearded man in a long dark coat standing in falling rain by the water.",
+  "04-pixel": "A 16-bit pixel portrait of a bearded man in a dark coat with the collar up, in grey rain.",
+  "05-illuminated": "An illuminated manuscript page with a gilded border around a bearded man in a dark coat, rain falling and a city behind.",
+  "06-comics": "A comic panel of a bearded man in a dark coat with his collar turned up, rain streaking past and a city skyline behind."
+ },
+ "back-in-black-ac-dc": {
+  "01-charcoal": "An almost black charcoal sheet in plum and olive, with one soft pale glow near the middle.",
+  "02-embroidery": "An embroidery hoop filled with dense navy cross-stitches, with a thin jagged pink thread running down the middle.",
+  "03-mosaic": "A mosaic of black tiles with a silver lightning bolt outlined in the center.",
+  "04-pixel": "A 16-bit pixel field of grey-black with a faint grey lightning bolt.",
+  "05-stained-glass": "A stained-glass window of black panes with a dark silver lightning bolt across them.",
+  "06-poster": "A plain black field with a thin grey lightning-bolt outline in the middle."
+ },
+ "slippery-when-wet-bon-jovi": {
+  "01-cave": "A faded cave painting of a lumpy dark-green blob dotted with ochre spots and crossed by a few ochre streaks.",
+  "02-blueprint": "A loose sketch on cyan paper of a crumpled, faceted sheet outline with orange and lilac smudges and small droplet circles.",
+  "03-papercraft": "A cut-paper collage of glossy black crumpled plastic beaded with water droplets.",
+  "04-pixel": "A 16-bit pixel close-up of dark grey wet streaks on black.",
+  "05-clay": "A clay model of a tied black plastic bag sitting on wet pavement by a brick wall.",
+  "06-poster": "A poster close-up of black wet plastic with water droplets and streaks."
+ },
+ "straight-outta-compton-nwa": {
+  "01-charcoal": "A smudged charcoal sketch in rust and teal: a ring of dark blob shapes around a pale center.",
+  "02-cave": "Six cave-painting stick figures in red and yellow, arranged in a circle with their heads toward the middle.",
+  "03-stained-glass": "A round stained-glass window of men in dark clothes in a ring, looking down from around a blue sky.",
+  "04-pixel": "A 16-bit pixel view looking up at dark-clothed figures in a ring against a blue sky with clouds.",
+  "05-lego": "Toy-brick figures in black clothes and sunglasses standing in a ring and looking down, with a cloudy sky behind them.",
+  "06-comics": "A comic panel looking up at men in dark clothes and sunglasses standing in a circle against a blue sky, their hands empty."
+ },
+ "dookie-green-day": {
+  "01-charcoal": "A loose charcoal sketch in violet and lime: a big puffy cloud over a row of scribbled rooftops, with flecks falling from above.",
+  "02-embroidery": "An embroidery hoop with a teal satin-stitch cloud rising above a row of small burgundy houses.",
+  "03-illuminated": "An illuminated manuscript page with a gilded border around a crowded town in chaos, a huge white cloud rising in the middle and objects falling.",
+  "04-pixel": "A 16-bit pixel town with a white cloud column rising from the middle.",
+  "05-clay": "A clay town with a big white puffy cloud rising in the middle and little figures and creatures all around as things fall from the sky.",
+  "06-comics": "A busy cartoon town packed with characters, a white puffy cloud rising in the center and objects raining down."
+ },
+ "aquemini-outkast": {
+  "01-cave": "A faded cave painting of two tall robed figures, one blue and one grey, standing on a horizon line under a large circle.",
+  "02-blueprint": "A loose sketch on cyan paper of two narrow robed figures, lime and pink, before a big white circle above low desert hills.",
+  "03-mosaic": "A mosaic of two short-haired Black men in flowing purple and rust robes standing in a desert under a huge moon and a swirling orange and violet sky.",
+  "04-pixel": "A 16-bit pixel scene of two robed figures in a swirling desert at dusk.",
+  "05-oil": "An oil painting of two Black men in flowing purple and rust robes facing each other in a cracked desert under a huge moon and a swirling dusk sky.",
+  "06-poster": "A poster of two Black men in long flowing robes standing in a painted desert under a huge moon and a glowing orange sky."
+ },
+ "doggystyle-snoop-dogg": {
+  "01-blueprint": "A blurry, cropped violet sketch: an outlined little house with a peeking pup and loose dog outlines around it.",
+  "02-embroidery": "An embroidery hoop with a lavender doghouse, a puppy face peeking out of it, and lime-stitched dog outlines nearby.",
+  "03-papercraft": "A cut-paper collage of puppies of several breeds around a wooden doghouse, a pup in a hat inside.",
+  "04-pixel": "A 16-bit pixel scene of a doghouse with dogs gathered around it by a picket fence.",
+  "05-clay": "Clay dogs gathered around a wooden doghouse while a pup in a hat peeks out.",
+  "06-comics": "A cartoon dog in a hat peeks out of a doghouse while other cartoon dogs gather around on the grass."
+ },
+ "baby-one-more-time-britney-spears": {
+  "01-charcoal": "A soft olive-and-ochre charcoal sketch of a blurred figure kneeling on a misty floor.",
+  "02-cave": "A crude cave painting of a teal-and-red figure kneeling with its hands held together.",
+  "03-stained-glass": "A stained-glass window of a woman with long blonde hair in a grey cardigan, kneeling with her hands clasped against pink glass.",
+  "04-pixel": "A 16-bit pixel figure in grey kneeling on a pale pink floor.",
+  "05-lego": "A toy-brick minifigure with blonde hair and a lavender cardigan kneeling on a pink brick floor, hands clasped.",
+  "06-poster": "A poster of a young woman in a pale grey cardigan kneeling on a soft pink floor with her hands clasped."
+ },
+ "californication-red-hot-chili-peppers": {
+  "01-cave": "A cave painting of a violet rectangle holding a pale green half-sun with rays over wavy lines.",
+  "02-charcoal": "A smudged blue-grey charcoal frame around a soft sunset glow and a distant ridge.",
+  "03-ukiyo-e": "A Japanese woodblock print of a swimming pool whose water shows an orange sunset sky and blue mountains, with palm fronds at the edges.",
+  "04-pixel": "A 16-bit pixel pool with a sunset and hills inside it.",
+  "05-papercraft": "A cut-paper collage of layered sunset clouds and purple hills inside a turquoise pool with a ladder.",
+  "06-poster": "A poster of a swimming pool whose water shows a sunset sky and distant mountains instead of a bottom, with a ladder at the side."
+ },
+ "hybrid-theory-linkin-park": {
+  "01-blueprint": "A loose white wireframe sketch on cyan paper of a figure with a round helmet and four coral-tinted wings.",
+  "02-cave": "A cave painting of a green stick figure with a pink round head and four long pink-and-green wings.",
+  "03-mosaic": "A mosaic of a helmeted figure in a long coat with dragonfly wings, in front of a red square on cream tiles.",
+  "04-pixel": "A 16-bit pixel figure in a helmet and coat with transparent wings, over a red square.",
+  "05-clay": "A grey clay figure in a helmet and coat with clear wings, standing before a red square.",
+  "06-poster": "A sketched soldier figure in a helmet and long coat with dragonfly wings, a red square behind it on cream paper."
+ },
+ "the-fame-lady-gaga": {
+  "01-charcoal": "A brown-and-sage charcoal smudge of a face hidden behind two dark round lenses, with a pale mass of hair and a tall collar.",
+  "02-embroidery": "An embroidery hoop with a faceless orange-outlined head, white hair, navy round sunglasses and a navy collar.",
+  "03-illuminated": "An illuminated manuscript page with a gilded patterned border around a woman with a platinum bob and round black sunglasses in an ornate collar.",
+  "04-pixel": "A 16-bit pixel portrait of a platinum-haired woman in large black sunglasses with a dark collar, on blue.",
+  "05-lego": "A toy-brick minifigure with platinum hair and black sunglasses in a silver quilted jacket with the collar up.",
+  "06-comics": "A comic-style close-up of a woman with platinum hair, big black sunglasses and red lips, a sparkling silver collar turned up around her face."
+ },
+ "21-adele": {
+  "01-cave": "A cave painting on dark rock of a yellow arc like a bowed head beside a red handprint.",
+  "02-embroidery": "An embroidery hoop with teal-stitched long hair falling around a faceless tilted head, and an orange hand near the cheek.",
+  "03-ukiyo-e": "A black-and-white Japanese woodblock print of a woman with her hair up, looking down with a hand near her face.",
+  "04-pixel": "A grey 16-bit pixel portrait of a woman looking down with a hand near her face.",
+  "05-oil": "A dark oil portrait of a woman with wavy hair looking down.",
+  "06-poster": "A black-and-white poster portrait of a woman with wavy hair looking down, one hand resting near her face."
+ },
+ "my-beautiful-dark-twisted-fantasy-kanye-west": {
+  "01-charcoal": "A blurred grey-green charcoal sketch of a dancer with a flared skirt and raised arms.",
+  "02-cave": "A cave painting of a blue stick dancer on one toe, with a yellow triangle skirt and a yellow ring overhead.",
+  "03-stained-glass": "A stained-glass window of a ballerina in a white faceted tutu against red glass.",
+  "04-pixel": "A 16-bit pixel ballerina in white, in an arabesque against deep red.",
+  "05-papercraft": "A folded white paper ballerina against crumpled red paper.",
+  "06-oil": "An oil painting of a ballerina in a white tutu in an arabesque against a deep red background."
+ },
+ "channel-orange-frank-ocean": {
+  "01-blueprint": "A blueprint-style sketch of a hatched lilac square with construction lines, on blue paper.",
+  "02-charcoal": "A smudged teal-green charcoal square on cream paper.",
+  "03-embroidery": "An embroidery hoop with a satin-stitched orange square on cream fabric.",
+  "04-pixel": "A 16-bit pixel orange square filling the frame.",
+  "05-mosaic": "A mosaic of orange tiles forming a square with a pale grout border.",
+  "06-poster": "A flat, bright orange square with nothing else on it."
+ },
+ "am-arctic-monkeys": {
+  "01-charcoal": "A faint, jittery grey line across pale pink paper.",
+  "02-embroidery": "An embroidery hoop of charcoal fabric with one thin mint running-stitch line across it.",
+  "03-mosaic": "A mosaic of black tiles with a jagged white sound-wave line across the middle.",
+  "04-pixel": "A grey 16-bit pixel sound wave on black.",
+  "05-stained-glass": "A stained-glass window of dark panes with a jagged white line across them.",
+  "06-poster": "A thin white sound-wave line on a plain black background."
+ },
+ "damn-kendrick-lamar": {
+  "01-cave": "A cave painting of a stooped blue figure beside a grid of yellow squares.",
+  "02-blueprint": "A blurred sketch on cyan of a pale figure with a bowed head in front of white brick lines.",
+  "03-ukiyo-e": "A Japanese woodblock print of a young man in a white T-shirt with his head tilted down, against a red brick wall.",
+  "04-pixel": "A 16-bit pixel man in a white T-shirt in front of red bricks.",
+  "05-clay": "A clay figure with curly hair in a white T-shirt, head bowed, against a brick wall.",
+  "06-poster": "A poster of a man in a white T-shirt standing against a red brick wall, his head tilted down."
+ },
+ "scorpion-drake": {
+  "01-blueprint": "A loose sketch on cyan paper of a faceless head outline with a pink-hatched beard and a ribbed collar.",
+  "02-cave": "A cave painting of a round green head with two dot eyes and an orange beard patch.",
+  "03-mosaic": "A grey tile mosaic portrait of a bearded man in a knit sweater.",
+  "04-pixel": "A greyscale 16-bit pixel portrait of a bearded man in a sweater.",
+  "05-oil": "An oil portrait of a bearded man in a brown sweater against a dark background.",
+  "06-charcoal": "A charcoal portrait of a bearded man in a sweater looking straight ahead."
+ },
+ "utopia-travis-scott": {
+  "01-blueprint": "A white sketched figure falling backward with arms up and motion lines, on deep blue paper.",
+  "02-cave": "A cave painting of a pink figure tumbling, with blue motion smears.",
+  "03-illuminated": "An illuminated manuscript page with a gilded border around a small figure tumbling through a black void.",
+  "04-pixel": "A pale 16-bit pixel figure falling diagonally through black.",
+  "05-clay": "A clay figure in pale clothes falling backward into blackness, arms flung out.",
+  "06-poster": "A blurred figure falling backward into a pitch-black void."
+ },
+ "short-n-sweet-sabrina-carpenter": {
+  "01-cave": "A cave painting of a green head in profile over purple shoulders, with a small green dot on one shoulder.",
+  "02-embroidery": "An embroidery hoop with an olive-stitched faceless head with wavy hair glancing back, a high collar, and a small orange heart on the shoulder.",
+  "03-ukiyo-e": "A Japanese woodblock print of a blonde woman in a dark blue kimono glancing back over her shoulder, a red kiss mark on it, against blue.",
+  "04-pixel": "A 16-bit pixel blonde woman glancing back, a red kiss mark on her shoulder, against blue.",
+  "05-papercraft": "A cut-paper collage of a blonde woman in a navy top looking over her shoulder, a red kiss mark on it, against blue paper.",
+  "06-poster": "A blonde woman glances back over her shoulder against a bright blue backdrop, a red kiss mark on her shoulder."
+ },
+ "wish-you-were-here": {
+  "01-blueprint": "A loose, off-color technical sketch in thin pale lines on a rust-red ground, cropped close: two hands meet in a handshake beside a tall flickering shape.",
+  "02-ikea": "A wordless instruction-manual drawing tinted pale green: two suited figures shake hands, with a double arrow between them and a dashed arrow pointing in from the corner.",
+  "03-embroidery": "An embroidery hoop stitched with two men in grey suits shaking hands on an empty studio lot; the man on the right is wrapped in stitched orange flames.",
+  "04-ukiyo-e": "A Japanese woodblock print of two robed men bowing and clasping hands between warehouse buildings; one figure is engulfed in stylised fire.",
+  "05-oil": "An oil painting of two businessmen shaking hands on a film-studio lot under a hazy sky; one of them is on fire.",
+  "06-poster": "A flat mid-century poster: two men in grey suits shake hands between plain studio buildings, and the man on the right is burning in bright orange flames."
+ },
+ "the-wall": {
+  "01-schematic": "An off-color diagram on lilac paper: a loose grid of brick outlines with a small inset box showing a single brick close up.",
+  "02-cave": "Rough cave-rock marks in muddy green: rows of crude brick-like rectangles stacked across the rock.",
+  "03-mosaic": "A tile mosaic of plain white brickwork, row after row of offset white bricks with grey mortar lines.",
+  "04-lego": "A surface built from white toy bricks, filling the whole frame in neat offset rows.",
+  "05-clay": "A clay model of white brickwork, each brick slightly lumpy, filling the frame.",
+  "06-papercraft": "A cut-paper panel of white bricks with soft shadows between the layers, filling the frame edge to edge."
+ },
+ "appetite-for-destruction": {
+  "01-ikea": "A wordless instruction drawing: a ring, a cross-shaped frame and five small round parts laid out with arrows.",
+  "02-cave": "Murky green cave-wall paint, cropped close: two crude skulls, one in a cap and one in a top hat, beside a round shape.",
+  "03-embroidery": "An embroidery hoop stitched with a gold cross on black, five cartoon skulls on its arms and centre, each with different hair or hats.",
+  "04-stained-glass": "A stained-glass panel of a gold cross bearing five skulls with hats and hair, glowing against dark glass.",
+  "05-clay": "A clay model of a cross with five sculpted skulls mounted on it, set on a dark ground.",
+  "06-poster": "A flat poster of a gold cross on black with five cartoon skulls, one at each arm and one in the middle."
+ },
+ "ziggy-stardust": {
+  "01-blueprint": "A loose mint-line sketch on mauve paper: a tall thin figure shape beside a step, a long rectangle above and three stacked boxes.",
+  "02-charcoal": "A pale green-tinted charcoal sketch of a slim figure with a guitar on a doorstep, boxes stacked to the left, a misty street behind.",
+  "03-ukiyo-e": "A woodblock print of a red-haired performer in a patterned robe holding a stringed instrument on a doorstep, rain falling on a lantern-lit lane.",
+  "04-pixel": "A pixel scene of a figure with a guitar on a dark street under a glowing blank sign, cardboard boxes beside.",
+  "05-oil": "An oil painting of a slim red-haired figure in a quilted jumpsuit holding a guitar on a doorstep under a glowing blank sign, wet street behind.",
+  "06-comics": "A comic panel of a red-haired guitarist in a quilted jumpsuit with one foot on a step, under a glowing blank sign on a rainy night street, boxes piled beside."
+ },
+ "born-in-the-usa": {
+  "01-schematic": "An off-color diagram in teal and mustard: a soft lumpy shape inside a rectangle with horizontal bands behind and empty callout circles.",
+  "02-ikea": "A wordless instruction drawing: a T-shirt, a pair of jeans seen from behind and a baseball cap, with an arrow sending the cap toward a back pocket.",
+  "03-embroidery": "An embroidery hoop stitched with a rear view of a man in a white T-shirt and jeans, a red cap in his back pocket, red and white stripes behind.",
+  "04-crayon": "A crayon drawing of a man from behind in a white T-shirt and blue jeans with a red cap in his back pocket, against red and white stripes.",
+  "05-clay": "A clay model, seen from behind, of a man in a white T-shirt and jeans with a red cap tucked in his back pocket, red and white stripes behind.",
+  "06-poster": "A flat poster of a man seen from behind in a white T-shirt and blue jeans, a red cap in his back pocket, against red and white stripes."
+ },
+ "hotel-california": {
+  "01-cave": "Crude cave marks in teal and violet: a row of tree-like shapes over a smudged purple rectangle.",
+  "02-charcoal": "A cold blue-grey charcoal sketch of tall palm trees fading into fog, with a faint building behind.",
+  "03-stained-glass": "A stained-glass window of a pink building with a tower between tall palm trees at sunset.",
+  "04-pixel": "A 16-bit pixel scene of palm silhouettes against an orange sky, with a pink building among them.",
+  "05-oil": "An oil painting of palm trees against an amber dusk sky, with a faint building in the haze.",
+  "06-poster": "A flat poster of black palm silhouettes in front of a lit pink hotel against an orange-to-blue dusk sky."
+ },
+ "nevermind-nirvana": {
+  "01-blueprint": "A loose sketch on cyan paper: wavy white water lines, an orange-and-magenta round shape with two hands reaching forward, and a small rectangle hanging from a hook.",
+  "02-cave": "A cave painting of a red figure seen from the chest up among yellow waves, arms raised toward a red rectangle on a yellow hook.",
+  "03-ukiyo-e": "A Japanese woodblock print of a smiling baby in a blue robe among curling waves, reaching toward a hook on a line.",
+  "04-pixel": "A 16-bit pixel scene of a baby swimming in blue water toward a hook.",
+  "05-papercraft": "A cut-paper baby swimming in blue water toward a banknote on a fishhook, its lower half lost in the rippling water.",
+  "06-poster": "A poster of a baby swimming underwater toward a banknote on a fishhook, its lower body fading into the blue water."
+ }
+}

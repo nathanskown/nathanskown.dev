@@ -13,14 +13,18 @@
 <meta property="og:description" content="A famous album cover, redrawn in a new art style each day. Guess the album in six looks.">
 <meta property="og:url" content="https://nathanskown.dev/wip/redrawn/">
 <meta property="og:image" content="https://nathanskown.dev/wip/redrawn/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Redrawn: a famous album cover redrawn in odd art styles, on a black terminal screen.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nathanskown.dev/wip/redrawn/img/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#020402">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=c86f31b6">
-<link rel="stylesheet" href="css/redrawn.css?v=63c1a032">
+<link rel="stylesheet" href="css/redrawn.css?v=4f69a9ee">
 </head>
 <body>
 <div class="nk rd">
@@ -40,8 +44,7 @@
   <section class="rd-help" id="help" hidden aria-label="How to play">
     <p>Each day a famous album cover is redrawn in a strange art style. Guess the album.</p>
     <p>Every wrong guess shows the same cover in a style a little closer to the real thing. You get six looks.</p>
-    <p>Next redraw shows the next picture and uses a look. Skip ends the puzzle and counts as a loss.</p>
-    <p class="rd-note">These drawings are early placeholders. Real art is coming.</p>
+    <p>Next redraw shows the next picture and uses a look. Skip ends the puzzle and counts as a loss. When the game ends you see the real cover.</p>
     <button type="button" class="rd-btn" id="helpClose">GOT IT</button>
   </section>
 
@@ -54,6 +57,7 @@
       <span id="cap">&nbsp;</span>
       <button type="button" class="rd-step" id="nextPic" aria-label="Next style" hidden>▸</button>
     </figcaption>
+    <p class="rd-flip" id="flipHint" hidden>Use ◂ ▸ to look back through all six styles.</p>
   </figure>
 
   <p class="rd-msg" id="msg" role="status"></p>
@@ -62,7 +66,7 @@
   <section class="rd-result" id="result" hidden aria-labelledby="resultHead">
     <h2 id="resultHead"></h2>
     <p class="rd-answer" id="answer"></p>
-    <p><a id="credit" href="#" rel="noopener" target="_blank">About this album</a></p>
+    <p class="rd-links"><a id="credit" href="#" rel="noopener" target="_blank">About this album</a> <a id="listen" href="#" rel="noopener" target="_blank" hidden>Listen on Deezer</a></p>
     <pre class="rd-share" id="shareText"></pre>
     <div class="rd-row">
       <button type="button" class="rd-btn rd-primary" id="shareBtn">COPY RESULT</button>
@@ -84,10 +88,10 @@
     </div>
   </section>
 
-  <p class="rd-credit">Drawings are original placeholders made for this game, not the official album art. Album facts link to Wikipedia.</p>
+  <p class="rd-credit">Drawings are original art made for this game, not the official album art. The real cover appears after each game (image from Deezer). Album facts link to Wikipedia.</p>
 </main>
 
-<form class="rd-bar" id="bar" autocomplete="off">
+<form class="rd-bar" id="bar" autocomplete="off" aria-label="Guess the album">
   <ul class="rd-sugg" id="sugg" role="listbox" aria-label="Albums" hidden></ul>
   <div class="rd-barrow">
     <label class="rd-sr" for="guess">Guess the album</label>
@@ -126,7 +130,7 @@
 
 
 <p class="rd-sr" id="sr" aria-live="polite"></p>
-<script src="js/match.js?v=63c1a032"></script>
-<script src="js/app.js?v=63c1a032"></script>
+<script src="js/match.js?v=4f69a9ee"></script>
+<script src="js/app.js?v=4f69a9ee"></script>
 </body>
 </html>
