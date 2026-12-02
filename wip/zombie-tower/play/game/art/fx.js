@@ -57,6 +57,13 @@ export function makeFxTextures(scene) {
     ctx.fillStyle = radial(ctx, 0, h / 2, w, [[0, 'rgba(255,255,255,0.9)'], [0.45, 'rgba(255,255,255,0.35)'], [1, 'rgba(255,255,255,0)']]);
     ctx.beginPath(); ctx.moveTo(0, h / 2 - 6); ctx.lineTo(w, 0); ctx.lineTo(w, h); ctx.lineTo(0, h / 2 + 6); ctx.closePath(); ctx.fill();
   });
+  // small down-pointing arrow over Rook's head (white, tinted teal), with a dark edge so it reads on any floor
+  canvasTex(scene, 'fx_chevron', 24, 18, (ctx) => {
+    ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(3, 3); ctx.lineTo(21, 3); ctx.lineTo(12, 15); ctx.closePath();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+  });
   // soft round particle
   canvasTex(scene, 'fx_dot', 16, 16, (ctx, w) => {
     ctx.fillStyle = radial(ctx, w / 2, w / 2, w / 2, [[0, 'rgba(255,255,255,1)'], [0.5, 'rgba(255,255,255,0.6)'], [1, 'rgba(255,255,255,0)']]);
