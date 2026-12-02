@@ -50,5 +50,16 @@ Object.entries(schedule.days).forEach(([d, entry]) => {
 });
 ok('no Houses of the Holy puzzle', !puzzles.some((p) => p.id === 'houses-of-the-holy'));
 
+const retag = {
+  'dookie-green-day': 'punk', 'blink-182-blink-182': 'punk', 'enema-of-the-state-blink-182': 'punk',
+  'weezer-blue': 'alternative', 'currents-tame-impala': 'alternative', 'am-arctic-monkeys': 'alternative',
+  'sublime-sublime': 'alternative', 'unknown-pleasures': 'alternative', 'blood-sugar-sex-magik-red-hot-chili-peppers': 'alternative'
+};
+puzzles.forEach((p) => {
+  ok('difficulty ' + p.id, p.difficulty === 'easy' || p.difficulty === 'medium' || p.difficulty === 'hard');
+  if (retag[p.id]) ok('retag ' + p.id, p.genre === retag[p.id]);
+});
+ok('practice excludes two albums', puzzles.filter((p) => p.practiceExclude).map((p) => p.id).sort().join() === 'my-beautiful-dark-twisted-fantasy-kanye-west,nevermind-nirvana');
+
 console.log(n - fails + '/' + n + ' passed');
 process.exit(fails ? 1 : 0);
