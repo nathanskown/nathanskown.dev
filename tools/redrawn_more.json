@@ -1,0 +1,779 @@
+{
+ "albums": [
+  {
+   "id": "the-blueprint-jay-z",
+   "album": "The Blueprint",
+   "artist": "Jay-Z",
+   "year": 2001,
+   "aliases": [
+    "blueprint"
+   ],
+   "artistAliases": [
+    "jay z",
+    "jay-z",
+    "jigga"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Blueprint_(album)",
+   "composition": "A man in glasses and a jacket sits on a table smoking a cigar and looking away, an ashtray and a microphone beside him, a group around him seen only from the shoes up, all washed in faded blue-grey."
+  },
+  {
+   "id": "exile-on-main-st-the-rolling-stones",
+   "album": "Exile on Main St.",
+   "artist": "The Rolling Stones",
+   "year": 1972,
+   "aliases": [
+    "exile on main street",
+    "exile on main st",
+    "exile"
+   ],
+   "artistAliases": [
+    "rolling stones",
+    "stones"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Exile_on_Main_St.",
+   "composition": "A crowded black-and-white collage of vintage sideshow and street portraits packed into a grid."
+  },
+  {
+   "id": "the-chronic-dr-dre",
+   "album": "The Chronic",
+   "artist": "Dr. Dre",
+   "year": 1992,
+   "aliases": [
+    "chronic"
+   ],
+   "artistAliases": [
+    "dre",
+    "dr dre"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Chronic",
+   "composition": "A parody of a rolling-paper pack: a cream-and-gold label with a man's portrait in a gold ring at its center."
+  },
+  {
+   "id": "whats-the-story-morning-glory-oasis",
+   "album": "(What's the Story) Morning Glory?",
+   "artist": "Oasis",
+   "year": 1995,
+   "aliases": [
+    "morning glory",
+    "whats the story morning glory"
+   ],
+   "artistAliases": [
+    "oasis"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/(What's_the_Story)_Morning_Glory%3F",
+   "composition": "Two men pass each other on a narrow London shopping street at dawn, a third figure far down the middle, strong one-point perspective in hazy blue."
+  },
+  {
+   "id": "the-slim-shady-lp-eminem",
+   "album": "The Slim Shady LP",
+   "artist": "Eminem",
+   "year": 1999,
+   "aliases": [
+    "slim shady lp",
+    "slim shady"
+   ],
+   "artistAliases": [
+    "eminem",
+    "slim shady"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Slim_Shady_LP",
+   "composition": "A moonlit pier at night: a man and a small child stand at the railing looking out over the water, while the back of an old sedan with its trunk open fills the foreground."
+  },
+  {
+   "id": "the-college-dropout-kanye-west",
+   "album": "The College Dropout",
+   "artist": "Kanye West",
+   "year": 2004,
+   "aliases": [
+    "college dropout"
+   ],
+   "artistAliases": [
+    "kanye",
+    "ye"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_College_Dropout",
+   "composition": "A teddy-bear mascot sits alone on the end of wooden gym bleachers, the picture set inside an ornate gold frame."
+  },
+  {
+   "id": "the-marshall-mathers-lp-eminem",
+   "album": "The Marshall Mathers LP",
+   "artist": "Eminem",
+   "year": 2000,
+   "aliases": [
+    "mmlp",
+    "marshall mathers"
+   ],
+   "artistAliases": [
+    "eminem",
+    "slim shady"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Marshall_Mathers_LP",
+   "composition": "A young man sits on the front steps of a modest wooden house, sepia-toned, a tree beside the porch."
+  },
+  {
+   "id": "late-registration-kanye-west",
+   "album": "Late Registration",
+   "artist": "Kanye West",
+   "year": 2005,
+   "aliases": [],
+   "artistAliases": [
+    "kanye",
+    "ye"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Late_Registration",
+   "composition": "A child-sized teddy-bear mascot in a blazer with a backpack stands between two towering carved wooden doors, bright light behind."
+  },
+  {
+   "id": "808s-and-heartbreak-kanye-west",
+   "album": "808s & Heartbreak",
+   "artist": "Kanye West",
+   "year": 2008,
+   "aliases": [
+    "808s and heartbreak",
+    "808s"
+   ],
+   "artistAliases": [
+    "kanye",
+    "ye"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/808s_%26_Heartbreak",
+   "composition": "A single deflated pink heart-shaped balloon on a pale grey field, extremely simple and strong."
+  },
+  {
+   "id": "born-this-way-lady-gaga",
+   "album": "Born This Way",
+   "artist": "Lady Gaga",
+   "year": 2011,
+   "aliases": [],
+   "artistAliases": [
+    "gaga",
+    "lady gaga"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Born_This_Way_(album)",
+   "composition": "Black-and-white: a woman's head and shoulders fused onto the body of a motorcycle, chrome and skin, a surreal hybrid."
+  },
+  {
+   "id": "blonde-frank-ocean",
+   "album": "Blonde",
+   "artist": "Frank Ocean",
+   "year": 2016,
+   "aliases": [
+    "blond"
+   ],
+   "artistAliases": [
+    "frank ocean"
+   ],
+   "genre": "r&b",
+   "creditUrl": "https://en.wikipedia.org/wiki/Blonde_(Frank_Ocean_album)",
+   "composition": "A tight crop of a young man in a shower, short dyed green hair, eyes closed, hands on his head, water running."
+  },
+  {
+   "id": "astroworld-travis-scott",
+   "album": "Astroworld",
+   "artist": "Travis Scott",
+   "year": 2018,
+   "aliases": [
+    "astro world"
+   ],
+   "artistAliases": [
+    "travis",
+    "travis scott"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Astroworld_(album)",
+   "composition": "A giant golden sculpted head with its mouth open as a theme-park gate, people walking in, blue sky."
+  },
+  {
+   "id": "melodrama-lorde",
+   "album": "Melodrama",
+   "artist": "Lorde",
+   "year": 2017,
+   "aliases": [],
+   "artistAliases": [
+    "lorde"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Melodrama_(Lorde_album)",
+   "composition": "A painted portrait of a young woman with dark curls lying on her side in bed, tucked into a comforter, washed in deep blue light with a warm flush on her cheek."
+  },
+  {
+   "id": "future-nostalgia-dua-lipa",
+   "album": "Future Nostalgia",
+   "artist": "Dua Lipa",
+   "year": 2020,
+   "aliases": [],
+   "artistAliases": [
+    "dua",
+    "dua lipa"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Future_Nostalgia",
+   "composition": "A woman with long dark hair at the wheel of a vintage convertible, set against a pink-magenta starry backdrop."
+  },
+  {
+   "id": "let-it-bleed-the-rolling-stones",
+   "album": "Let It Bleed",
+   "artist": "The Rolling Stones",
+   "year": 1969,
+   "aliases": [],
+   "artistAliases": [
+    "rolling stones",
+    "stones"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Let_It_Bleed",
+   "composition": "A teetering surreal layer cake stacked on a record-player spindle: a record, a film canister, a clock face, a pizza and a tyre, topped by an iced cake with tiny figurines."
+  },
+  {
+   "id": "saturday-night-fever-bee-gees",
+   "album": "Saturday Night Fever",
+   "artist": "Bee Gees",
+   "year": 1977,
+   "aliases": [
+    "saturday night fever soundtrack",
+    "snf"
+   ],
+   "artistAliases": [
+    "the bee gees",
+    "beegees"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Saturday_Night_Fever_(soundtrack)",
+   "composition": "A dancer in a white three-piece suit strikes a disco pose, one arm pointing up, on a multicolored lit-up dance floor."
+  },
+  {
+   "id": "boston-boston",
+   "album": "Boston",
+   "artist": "Boston",
+   "year": 1976,
+   "aliases": [],
+   "artistAliases": [],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Boston_(album)",
+   "composition": "Guitar-shaped spaceships above a planet, a bright science-fiction illustration."
+  },
+  {
+   "id": "blood-sugar-sex-magik-red-hot-chili-peppers",
+   "album": "Blood Sugar Sex Magik",
+   "artist": "Red Hot Chili Peppers",
+   "year": 1991,
+   "aliases": [
+    "bssm",
+    "blood sugar"
+   ],
+   "artistAliases": [
+    "rhcp",
+    "chili peppers",
+    "red hot chili peppers"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Blood_Sugar_Sex_Magik",
+   "composition": "Four black-and-white faces, one in each corner, around a single red rose; thorny black vines curl from their mouths and meet at the rose."
+  },
+  {
+   "id": "mellon-collie-and-the-infinite-sadness-the-smashing-pumpkins",
+   "album": "Mellon Collie and the Infinite Sadness",
+   "artist": "The Smashing Pumpkins",
+   "year": 1995,
+   "aliases": [
+    "mellon collie",
+    "melloncollie"
+   ],
+   "artistAliases": [
+    "smashing pumpkins",
+    "the smashing pumpkins"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Mellon_Collie_and_the_Infinite_Sadness",
+   "composition": "An art-nouveau painted woman's face and shoulders set inside a star, floating in a deep blue starry sky."
+  },
+  {
+   "id": "homework-daft-punk",
+   "album": "Homework",
+   "artist": "Daft Punk",
+   "year": 1997,
+   "aliases": [],
+   "artistAliases": [
+    "daft punk"
+   ],
+   "genre": "electronic",
+   "creditUrl": "https://en.wikipedia.org/wiki/Homework_(Daft_Punk_album)",
+   "composition": "The back of a black satin jacket with a large embroidered silver patch at its center."
+  },
+  {
+   "id": "elephant-the-white-stripes",
+   "album": "Elephant",
+   "artist": "The White Stripes",
+   "year": 2003,
+   "aliases": [],
+   "artistAliases": [
+    "white stripes",
+    "the white stripes"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Elephant_(album)",
+   "composition": "Two figures in red-and-white outfits sit on an amplifier among a cricket bat, a skull and peanut shells under a hanging light; their pose forms a hidden elephant head. Strict red, white and black."
+  },
+  {
+   "id": "stankonia-outkast",
+   "album": "Stankonia",
+   "artist": "OutKast",
+   "year": 2000,
+   "aliases": [],
+   "artistAliases": [
+    "outkast",
+    "out kast"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Stankonia",
+   "composition": "Two men stand in front of a huge black-and-white striped flag, one in a bold patterned outfit, one in a dark coat."
+  },
+  {
+   "id": "get-rich-or-die-tryin-50-cent",
+   "album": "Get Rich or Die Tryin'",
+   "artist": "50 Cent",
+   "year": 2003,
+   "aliases": [
+    "get rich or die trying",
+    "get rich"
+   ],
+   "artistAliases": [
+    "50 cent",
+    "50cent",
+    "fifty cent"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Get_Rich_or_Die_Tryin'_(album)",
+   "composition": "A strong man stands behind a pane of glass shattered by a single bullet-hole crack centered on his cross pendant, against a deep red background."
+  },
+  {
+   "id": "good-kid-maad-city-kendrick-lamar",
+   "album": "Good Kid, M.A.A.D City",
+   "artist": "Kendrick Lamar",
+   "year": 2012,
+   "aliases": [
+    "good kid maad city",
+    "gkmc",
+    "good kid m.a.a.d city"
+   ],
+   "artistAliases": [
+    "kendrick"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Good_Kid,_M.A.A.D_City",
+   "composition": "A faded family Polaroid: two young men at a kitchen table, a toddler on one's lap, a baby bottle and a soda bottle on the table, black bars over the adults' eyes."
+  },
+  {
+   "id": "currents-tame-impala",
+   "album": "Currents",
+   "artist": "Tame Impala",
+   "year": 2015,
+   "aliases": [],
+   "artistAliases": [
+    "tame impala"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Currents_(album)",
+   "composition": "Op-art flow lines in purple, black and orange-red stream across the frame and swirl into eddies around a silver sphere."
+  },
+  {
+   "id": "highway-61-revisited-bob-dylan",
+   "album": "Highway 61 Revisited",
+   "artist": "Bob Dylan",
+   "year": 1965,
+   "aliases": [
+    "highway 61"
+   ],
+   "artistAliases": [
+    "dylan",
+    "bob dylan"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Highway_61_Revisited",
+   "composition": "A young man in a motorcycle-print shirt sits on a doorstep holding sunglasses while a friend with a camera stands behind him."
+  },
+  {
+   "id": "sticky-fingers-the-rolling-stones",
+   "album": "Sticky Fingers",
+   "artist": "The Rolling Stones",
+   "year": 1971,
+   "aliases": [],
+   "artistAliases": [
+    "rolling stones",
+    "stones",
+    "the stones"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Sticky_Fingers",
+   "composition": "A close-up of worn blue denim with a metal zipper running down the middle."
+  },
+  {
+   "id": "whats-going-on-marvin-gaye",
+   "album": "What's Going On",
+   "artist": "Marvin Gaye",
+   "year": 1971,
+   "aliases": [
+    "whats going on"
+   ],
+   "artistAliases": [
+    "marvin",
+    "marvin gaye"
+   ],
+   "genre": "r&b",
+   "creditUrl": "https://en.wikipedia.org/wiki/What%27s_Going_On_(album)",
+   "composition": "A man in a dark coat with the collar turned up stands in the rain, looking off to the side."
+  },
+  {
+   "id": "back-in-black-ac-dc",
+   "album": "Back in Black",
+   "artist": "AC/DC",
+   "year": 1980,
+   "aliases": [],
+   "artistAliases": [
+    "acdc",
+    "ac dc",
+    "ac/dc"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Back_in_Black",
+   "composition": "An all-black cover with only a faint thin outline glinting in the middle."
+  },
+  {
+   "id": "slippery-when-wet-bon-jovi",
+   "album": "Slippery When Wet",
+   "artist": "Bon Jovi",
+   "year": 1986,
+   "aliases": [],
+   "artistAliases": [
+    "bon jovi"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Slippery_When_Wet",
+   "composition": "A glossy black plastic surface beaded with water, with streaks wiped through the wet."
+  },
+  {
+   "id": "straight-outta-compton-nwa",
+   "album": "Straight Outta Compton",
+   "artist": "N.W.A",
+   "year": 1988,
+   "aliases": [],
+   "artistAliases": [
+    "nwa",
+    "n.w.a"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Straight_Outta_Compton",
+   "composition": "Seen from below, a group of young men in dark clothes and caps stand over the viewer, looking down."
+  },
+  {
+   "id": "dookie-green-day",
+   "album": "Dookie",
+   "artist": "Green Day",
+   "year": 1994,
+   "aliases": [],
+   "artistAliases": [
+    "green day"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Dookie",
+   "composition": "A crowded cartoon town in chaos, with things raining from the sky and a giant puffy cloud rising in the middle."
+  },
+  {
+   "id": "aquemini-outkast",
+   "album": "Aquemini",
+   "artist": "OutKast",
+   "year": 1998,
+   "aliases": [],
+   "artistAliases": [
+    "outkast",
+    "out kast"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Aquemini",
+   "composition": "Two men in flowing futuristic robes stand in a painted desert under a huge moon and a glowing sky."
+  },
+  {
+   "id": "doggystyle-snoop-dogg",
+   "album": "Doggystyle",
+   "artist": "Snoop Doggy Dogg",
+   "year": 1993,
+   "aliases": [
+    "doggy style"
+   ],
+   "artistAliases": [
+    "snoop",
+    "snoop dogg",
+    "snoop doggy dogg"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Doggystyle",
+   "composition": "A cartoon dog in a hat peeks out of a doghouse while other cartoon dogs gather around."
+  },
+  {
+   "id": "baby-one-more-time-britney-spears",
+   "album": "...Baby One More Time",
+   "artist": "Britney Spears",
+   "year": 1999,
+   "aliases": [
+    "baby one more time",
+    "hit me baby one more time"
+   ],
+   "artistAliases": [
+    "britney",
+    "britney spears"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/...Baby_One_More_Time_(album)",
+   "composition": "A young woman in a pale cardigan kneels on a soft pink floor with her hands clasped."
+  },
+  {
+   "id": "californication-red-hot-chili-peppers",
+   "album": "Californication",
+   "artist": "Red Hot Chili Peppers",
+   "year": 1999,
+   "aliases": [],
+   "artistAliases": [
+    "rhcp",
+    "red hot chili peppers",
+    "chili peppers"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Californication_(album)",
+   "composition": "A swimming pool whose water shows a sunset sky and distant landscape instead of the bottom."
+  },
+  {
+   "id": "hybrid-theory-linkin-park",
+   "album": "Hybrid Theory",
+   "artist": "Linkin Park",
+   "year": 2000,
+   "aliases": [],
+   "artistAliases": [
+    "linkin park"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Hybrid_Theory",
+   "composition": "A sketched soldier figure with dragonfly wings stands on cream paper."
+  },
+  {
+   "id": "the-fame-lady-gaga",
+   "album": "The Fame",
+   "artist": "Lady Gaga",
+   "year": 2008,
+   "aliases": [
+    "fame"
+   ],
+   "artistAliases": [
+    "gaga",
+    "lady gaga"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Fame",
+   "composition": "A close-up of a woman with platinum hair and big sunglasses, a sparkling collar turned up around her face."
+  },
+  {
+   "id": "21-adele",
+   "album": "21",
+   "artist": "Adele",
+   "year": 2011,
+   "aliases": [
+    "twenty one",
+    "twenty-one"
+   ],
+   "artistAliases": [
+    "adele"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/21_(Adele_album)",
+   "composition": "A black-and-white portrait of a woman looking down, one hand resting near her face."
+  },
+  {
+   "id": "my-beautiful-dark-twisted-fantasy-kanye-west",
+   "album": "My Beautiful Dark Twisted Fantasy",
+   "artist": "Kanye West",
+   "year": 2010,
+   "aliases": [
+    "mbdtf"
+   ],
+   "artistAliases": [
+    "kanye",
+    "ye",
+    "kanye west"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/My_Beautiful_Dark_Twisted_Fantasy",
+   "composition": "A ballerina in a white tutu poses against a deep red background."
+  },
+  {
+   "id": "channel-orange-frank-ocean",
+   "album": "Channel Orange",
+   "artist": "Frank Ocean",
+   "year": 2012,
+   "aliases": [
+    "channel orange"
+   ],
+   "artistAliases": [
+    "frank ocean",
+    "frank"
+   ],
+   "genre": "r&b",
+   "creditUrl": "https://en.wikipedia.org/wiki/Channel_Orange",
+   "composition": "A flat, bright orange square with nothing else on it."
+  },
+  {
+   "id": "am-arctic-monkeys",
+   "album": "AM",
+   "artist": "Arctic Monkeys",
+   "year": 2013,
+   "aliases": [
+    "a.m."
+   ],
+   "artistAliases": [
+    "arctic monkeys"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/AM_(Arctic_Monkeys_album)",
+   "composition": "A thin white sound-wave line on a plain black background."
+  },
+  {
+   "id": "damn-kendrick-lamar",
+   "album": "DAMN.",
+   "artist": "Kendrick Lamar",
+   "year": 2017,
+   "aliases": [
+    "damn"
+   ],
+   "artistAliases": [
+    "kendrick",
+    "kendrick lamar",
+    "k dot"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Damn_(album)",
+   "composition": "A man in a white T-shirt stands against a red brick wall, head tilted down."
+  },
+  {
+   "id": "scorpion-drake",
+   "album": "Scorpion",
+   "artist": "Drake",
+   "year": 2018,
+   "aliases": [],
+   "artistAliases": [
+    "drake",
+    "drizzy"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Scorpion_(Drake_album)",
+   "composition": "A black-and-white portrait of a bearded man in a sweater looking straight ahead."
+  },
+  {
+   "id": "utopia-travis-scott",
+   "album": "Utopia",
+   "artist": "Travis Scott",
+   "year": 2023,
+   "aliases": [],
+   "artistAliases": [
+    "travis scott",
+    "travis"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Utopia_(Travis_Scott_album)",
+   "composition": "A blurred figure falls backward into a pitch-black void."
+  },
+  {
+   "id": "short-n-sweet-sabrina-carpenter",
+   "album": "Short n' Sweet",
+   "artist": "Sabrina Carpenter",
+   "year": 2024,
+   "aliases": [
+    "short and sweet",
+    "short n sweet"
+   ],
+   "artistAliases": [
+    "sabrina",
+    "sabrina carpenter"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Short_n%27_Sweet",
+   "composition": "A blonde woman glances back over her shoulder against a bright blue backdrop, a red kiss mark on her shoulder."
+  },
+  {
+   "id": "nevermind-nirvana",
+   "album": "Nevermind",
+   "artist": "Nirvana",
+   "year": 1991,
+   "aliases": [],
+   "artistAliases": [
+    "nirvana"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Nevermind",
+   "composition": "A baby swims underwater in a blue pool, reaching toward a banknote on a fishhook."
+  }
+ ],
+ "aliases": {
+  "wish-you-were-here": [
+   [
+    "wywh"
+   ],
+   [
+    "floyd",
+    "pink floyd"
+   ]
+  ],
+  "the-wall": [
+   [],
+   [
+    "floyd",
+    "pink floyd"
+   ]
+  ],
+  "appetite-for-destruction": [
+   [
+    "appetite"
+   ],
+   [
+    "gnr",
+    "guns n roses",
+    "guns and roses"
+   ]
+  ],
+  "ziggy-stardust": [
+   [
+    "ziggy stardust",
+    "ziggy",
+    "the rise and fall of ziggy stardust"
+   ],
+   [
+    "bowie"
+   ]
+  ],
+  "born-in-the-usa": [
+   [
+    "born in the usa",
+    "born in the u s a"
+   ],
+   [
+    "springsteen",
+    "bruce"
+   ]
+  ],
+  "hotel-california": [
+   [],
+   [
+    "the eagles",
+    "eagles"
+   ]
+  ]
+ },
+ "held": []
+}

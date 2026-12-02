@@ -1,21 +1,23 @@
 /* Redrawn: a daily album-cover game. One cover a day (US Central date), six art styles, six guesses.
  * Files: data/puzzles.json (the drawings), data/catalog.json (every album a guess can name), data/schedule.json (date -> puzzle).
  * Progress and stats live in this browser only (localStorage "nskn.redrawn.v1").
+ * Next redraw is saved as a play with no album. Once a game is over the frame shows the real cover (from Deezer).
  */
 (function () {
   'use strict';
   var M = window.RedrawnMatch;
   var SKEY = 'nskn.redrawn.v1';
   var TURNS = 6;
+  var FIRST_PRACTICE = 'rumours';
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     mode: $('mode'), frame: $('frame'), pic: $('pic'), cap: $('cap'), prev: $('prevPic'), next: $('nextPic'),
-    msg: $('msg'), history: $('history'), result: $('result'), resultHead: $('resultHead'), answer: $('answer'),
+    msg: $('msg'), flip: $('flipHint'), history: $('history'), result: $('result'), resultHead: $('resultHead'), answer: $('answer'),
     credit: $('credit'), shareText: $('shareText'), shareBtn: $('shareBtn'), copied: $('copied'), nextDaily: $('nextDaily'),
     practiceBtn: $('practiceBtn'), practiceBtn2: $('practiceBtn2'), dailyBtn: $('dailyBtn'), archiveBtn: $('archiveBtn'),
     nextRedraw: $('nextRedraw'), skipPuzzle: $('skipPuzzle'), skipAsk: $('skipAsk'),
     archive: $('archive'), archiveNote: $('archiveNote'), archiveList: $('archiveList'),
-    bar: $('bar'), input: $('guess'), go: $('go'), sugg: $('sugg'), left: $('left'), sr: $('sr'),
+    bar: $('bar'), input: $('guess'), go: $('go'), listen: $('listen'), sugg: $('sugg'), left: $('left'), sr: $('sr'),
     help: $('help'), helpBtn: $('helpBtn'), helpClose: $('helpClose'), statsBtn: $('statsBtn'), stats: $('stats'),
     statsGrid: $('statsGrid'), dist: $('dist')
   };
@@ -110,7 +112,7 @@
     if (!id || !DATA.puzzles[id]) return false;
     var saved = store.days[date] || { id: id, guesses: [], done: false, won: false };
     game = { kind: 'daily', date: date, puzzle: DATA.puzzles[id], guesses: (saved.guesses || []).slice(), plays: playsFrom(saved), done: saved.done, won: saved.won };
-    game.view = game.done ? TURNS - 1 : Math.min(game.plays.length, TURNS - 1);
+    game.view = game.done ? lastView() : Math.min(game.plays.length, TURNS - 1);
     render(quiet);
     return true;
   }
@@ -128,11 +130,13 @@
       var pool = practicePool(), last = p && p.id;
       var pick = pool.filter(function (id) { return id !== last; });
       if (!pick.length) pick = pool;
-      p = store.practice = { id: pick[Math.floor(Math.random() * pick.length)], guesses: [], plays: [], done: false, won: false };
+      // A brand-new player's first practice is a fair, middle-difficulty cover; after that it's random.
+      var first = !p && !Object.keys(store.days).length && pick.indexOf(FIRST_PRACTICE) >= 0;
+      p = store.practice = { id: first ? FIRST_PRACTICE : pick[Math.floor(Math.random() * pick.length)], guesses: [], plays: [], done: false, won: false };
       save();
     }
     game = { kind: 'practice', puzzle: DATA.puzzles[p.id], guesses: (p.guesses || []).slice(), plays: playsFrom(p), done: p.done, won: p.won };
-    game.view = game.done ? TURNS - 1 : Math.min(game.plays.length, TURNS - 1);
+    game.view = game.done ? lastView() : Math.min(game.plays.length, TURNS - 1);
     render();
   }
   // Older saves only stored album guesses. A next-redraw is a look with no album, kept in order with the guesses.
@@ -153,22 +157,33 @@
     for (var i = 0; i < DATA.albums.length; i++) if (DATA.albums[i].id === id) return DATA.albums[i];
     return null;
   }
+  // After a game: one extra view, the real cover, after the six drawings.
+  function lastView() { return game.done && game.puzzle.cover && !game.noCover ? TURNS : TURNS - 1; }
   function showPic(n, animate) {
-    var st = game.puzzle.styles[n];
+    var p = game.puzzle, real = n === TURNS;
+    var st = real ? { src: p.cover, alt: 'The real cover of ' + p.album + ' by ' + p.artist + '.', label: 'The real cover' } : p.styles[n];
     var swap = function () {
       el.pic.src = st.src;
       el.pic.alt = st.alt;
-      el.cap.textContent = (n + 1) + ' of ' + TURNS + ' · ' + st.label;
+      el.cap.textContent = real ? 'The real cover' : (n + 1) + ' of ' + TURNS + ' · ' + st.label;
+      el.frame.classList.toggle('real', real);
     };
     if (animate && el.pic.getAttribute('src') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       el.frame.classList.add('swap');
       setTimeout(function () { swap(); el.pic.onload = function () { el.frame.classList.remove('swap'); }; setTimeout(function () { el.frame.classList.remove('swap'); }, 400); }, 160);
     } else swap();
     var flip = game.done;
-    el.prev.hidden = el.next.hidden = !flip;
+    el.prev.hidden = el.next.hidden = el.flip.hidden = !flip;
+    // Fetch the next picture early so it appears instantly.
+    var ahead = game.done ? null : p.styles[n + 1];
+    if (ahead) (new Image()).src = ahead.src;
     el.prev.disabled = n <= 0;
-    el.next.disabled = n >= TURNS - 1;
+    el.next.disabled = n >= lastView();
   }
+  // If the real cover can't load (offline, blocked), fall back to the last drawing and stop offering it.
+  el.pic.addEventListener('error', function () {
+    if (game && game.view === TURNS) { game.noCover = true; game.view = TURNS - 1; showPic(game.view); }
+  });
   function render(quiet) {
     var g = game, t = today();
     if (g.kind === 'daily') {
@@ -214,7 +229,8 @@
       else if (p.k === 'skip') sq += '🟨';
       else sq += '⬛';
     }
-    return 'Redrawn ' + game.date + '\n' + sq + '\nnathanskown.dev/wip/redrawn/';
+    var num = dayNum(game.date) - dayNum(DATA.schedule.start) + 1;  // same for everyone on that Central date
+    return 'Redrawn #' + num + ' ' + game.date + '\n' + sq + '\nnathanskown.dev/wip/redrawn/';
   }
   function showResult() {
     var a = game.puzzle, n = game.plays.length;
@@ -223,6 +239,8 @@
     el.answer.textContent = a.album + ' – ' + a.artist + ' (' + a.year + ')';
     el.credit.href = a.creditUrl;
     el.credit.textContent = 'About this album on ' + (a.creditLabel || 'Wikipedia');
+    el.listen.hidden = !a.coverLink;
+    if (a.coverLink) el.listen.href = a.coverLink;
     var daily = game.kind === 'daily';
     el.shareText.hidden = el.shareBtn.hidden = !daily;
     el.shareText.textContent = daily ? shareString() : '';
@@ -241,7 +259,7 @@
     var raw = el.input.value;
     var r = albumOverride ? { kind: 'album', album: albumOverride } : M.resolve(DATA.index, raw);
     closeSugg();
-    if (!raw.trim() && !albumOverride) { say('Type an album title first.', true); return; }
+    if (!raw.trim() && !albumOverride) { say('Type an album title first, or tap Next redraw to see the next style.', true); return; }
     if (r.kind === 'none') { say('“' + raw.trim() + '” isn’t in the album list. No look used. Pick from the suggestions.', true); return; }
     if (r.kind === 'artist') { say('Which album by ' + r.artist + '? Add the title. No look used.', true); return; }
     if (r.kind === 'pick') { say('More than one album fits. Add the artist (for example “Title by Artist”). No look used.', true); return; }
@@ -262,10 +280,11 @@
     if (game.done && game.kind === 'daily' && game.date === today()) recordDaily(game);
     persist();
     if (game.done) {
-      game.view = TURNS - 1;
+      game.view = lastView();
       render();
-      say(game.won ? 'Right!' : 'Out of looks.', !game.won);
-      el.result.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      say(game.won ? 'Right! Here’s the real cover.' : 'Out of looks. Here’s the real cover.', !game.won);
+      // Show the real cover first; the result box sits right under it.
+      el.frame.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
     game.view = Math.min(game.plays.length, TURNS - 1);
@@ -292,11 +311,11 @@
     game.won = false;
     if (game.kind === 'daily' && game.date === today()) recordDaily(game);
     persist();
-    game.view = TURNS - 1;
+    game.view = lastView();
     render();
-    say('Skipped.', true);
+    say('Skipped. Here’s the answer, and the real cover.', true);
     el.sr.textContent = 'Skipped. It was ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.';
-    el.result.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.frame.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   /* ---------- autocomplete (opens above the field so the keyboard never hides it) ---------- */
@@ -348,7 +367,7 @@
 
   /* ---------- buttons ---------- */
   el.prev.addEventListener('click', function () { if (game.view > 0) { game.view--; showPic(game.view); } });
-  el.next.addEventListener('click', function () { if (game.view < TURNS - 1) { game.view++; showPic(game.view); } });
+  el.next.addEventListener('click', function () { if (game.view < lastView()) { game.view++; showPic(game.view); } });
   el.nextRedraw.addEventListener('click', nextRedraw);
   el.skipPuzzle.addEventListener('click', function () {
     if (!game || game.done) return;
@@ -360,7 +379,17 @@
   el.dailyBtn.addEventListener('click', function () { startDaily(today()); focusTop(); });
   el.helpBtn.addEventListener('click', function () { toggleHelp(el.help.hidden); });
   el.helpClose.addEventListener('click', function () { toggleHelp(false); el.helpBtn.focus(); });
-  function toggleHelp(open) { el.help.hidden = !open; el.helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  function toggleHelp(open) {
+    el.help.hidden = !open;
+    el.helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open && !store.seenHelp) { store.seenHelp = true; save(); }
+  }
+  // After a game, the arrow keys flip through the styles (unless you're typing).
+  document.addEventListener('keydown', function (e) {
+    if (!game || !game.done || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
+    if (e.key === 'ArrowLeft' && !el.prev.disabled) { e.preventDefault(); el.prev.click(); }
+    else if (e.key === 'ArrowRight' && !el.next.disabled) { e.preventDefault(); el.next.click(); }
+  });
   el.archiveBtn.addEventListener('click', function () {
     var open = el.archive.hidden;
     el.archive.hidden = !open;
@@ -436,7 +465,8 @@
     } else {
       startDaily(t);
     }
-    if (!coarse && !game.done) el.input.focus({ preventScroll: true });
+    if (!store.seenHelp) toggleHelp(true);  // first visit: show how to play once
+    else if (!coarse && !game.done) el.input.focus({ preventScroll: true });
   }).catch(function () {
     el.mode.textContent = 'Couldn’t load today’s cover. Check your connection and reload.';
     el.input.disabled = el.go.disabled = true;
