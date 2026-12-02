@@ -107,6 +107,17 @@
     // only an artist
     var by = index.filter(function (e) { return artistOk(e, whole); });
     if (by.length) return { kind: 'artist', artist: by[0].a.artist, albums: by.map(function (e) { return e.a; }) };
+    // part of a title, in whole words ("crimson king"), or with the spaces off ("college drop out")
+    var bare = whole.replace(/ /g, '');
+    if (bare.length >= 4) {
+      var part = index.filter(function (e) {
+        return e.titles.some(function (x) {
+          return (' ' + x + ' ').indexOf(' ' + whole + ' ') >= 0 || (bare.length >= 6 && x.replace(/ /g, '').indexOf(bare) >= 0);
+        });
+      });
+      if (part.length === 1) return { kind: 'album', album: part[0].a };
+      if (part.length > 1) return { kind: 'pick', albums: part.map(function (e) { return e.a; }) };
+    }
     return { kind: 'none' };
   }
 

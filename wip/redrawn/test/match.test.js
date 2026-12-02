@@ -22,6 +22,13 @@ const is = (q, kind, id) => { const r = M.resolve(I, q); ok(JSON.stringify(q) + 
  ['appetite', 'appetite-for-destruction'], ['afterhours', 'after-hours'], ['sgt peppers', 'sgt-pepper'], ['banana album', 'velvet-underground-nico'],
 ].forEach(([q, id]) => is(q, 'album', id));
 
+// Part of a title, in whole words or with the spaces off (playtest, Dec 1)
+[['crimson king', 'crimson-king'], ['in the court', 'crimson-king'], ['college drop out', 'the-college-dropout-kanye-west'],
+ ['morning glory', 'whats-the-story-morning-glory-oasis'], ['good kid', 'good-kid-maad-city-kendrick-lamar'], ['21', '21-adele'],
+ ['yeezus', 'yeezus-kanye-west'],
+].forEach(([q, id]) => is(q, 'album', id));
+is('let it', 'pick');
+
 // Guesses that must NOT use a look
 is('Michael Jackson', 'artist');
 is('Radiohead', 'artist');

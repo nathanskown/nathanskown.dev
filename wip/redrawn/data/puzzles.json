@@ -18,16 +18,16 @@
    "composition": "Four figures cross a zebra crossing in single file, trees on both sides.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/abbey-road/01-ikea.webp?v=f0d9d831",
-     "alt": "IKEA-style instructions: Blurry mustard-and-plum fragment of simple walking stick figures above a few thick stripes."
-    },
-    {
      "id": "charcoal",
      "label": "Atelier charcoal study",
-     "src": "img/puzzles/abbey-road/02-charcoal.webp?v=dcc997ee",
+     "src": "img/puzzles/abbey-road/01-charcoal.webp?v=dcc997ee",
      "alt": "Atelier charcoal study: Smudged olive-and-pink close crop of legs striding over pale bands on a street."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/abbey-road/02-ikea.webp?v=f0d9d831",
+     "alt": "IKEA-style instructions: Blurry mustard-and-plum fragment of simple walking stick figures above a few thick stripes."
     },
     {
      "id": "illuminated",
@@ -197,16 +197,16 @@
    "composition": "A triangular prism on a black field; a thin white beam enters from the left and leaves as a fan of spectral colors.",
    "styles": [
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/dark-side-of-the-moon/01-charcoal.webp?v=a4e95e11",
-     "alt": "Atelier charcoal study: Muddy green-and-pink smudge of a triangle with a thin beam entering and rays fanning out."
-    },
-    {
      "id": "schematic",
      "label": "Science-textbook diagram",
-     "src": "img/puzzles/dark-side-of-the-moon/02-schematic.webp?v=1c50c0f4",
+     "src": "img/puzzles/dark-side-of-the-moon/01-schematic.webp?v=1c50c0f4",
      "alt": "Science-textbook diagram: Washed-out pale triangle on grid paper with faded colored lines spreading from one side."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/dark-side-of-the-moon/02-charcoal.webp?v=a4e95e11",
+     "alt": "Atelier charcoal study: Muddy green-and-pink smudge of a triangle with a thin beam entering and rays fanning out."
     },
     {
      "id": "illuminated",
@@ -259,16 +259,16 @@
    "composition": "A hunched figure carrying a bundle of sticks, shown as a framed picture on a peeling wall.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/led-zeppelin-iv/01-embroidery.webp?v=5bd2c52b",
-     "alt": "Embroidery sampler: An embroidery hoop: a stitched framed picture of a bearded old man in a dark coat and hat, bent under a huge bundle of sticks on his back and leaning on a staff in a grassy field, with little embroidered roses around the frame."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/led-zeppelin-iv/02-cave.webp?v=42a9a272",
+     "src": "img/puzzles/led-zeppelin-iv/01-cave.webp?v=42a9a272",
      "alt": "Cave painting: A cave painting on cracked plaster: a dark silhouette of a cloaked, hunched figure with a staff carries a spiky bundle of sticks on its back, inside a rough red painted frame."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/led-zeppelin-iv/02-embroidery.webp?v=5bd2c52b",
+     "alt": "Embroidery sampler: An embroidery hoop: a stitched framed picture of a bearded old man in a dark coat and hat, bent under a huge bundle of sticks on his back and leaning on a staff in a grassy field, with little embroidered roses around the frame."
     },
     {
      "id": "stained-glass",
@@ -314,16 +314,16 @@
    "composition": "Two figures mid-dance on a pale field, curly lettering shapes above them.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/rumours/01-schematic.webp?v=11d115ba",
-     "alt": "Science-textbook diagram: An old textbook motion diagram on yellowed paper. A tall man in a vest stands with a hand on his hip at left; at right a woman in a long dark swirling dress lifts one knee mid-dance. Leader lines, dots and dashed arcs mark their joints, with a curly scroll ornament along the top."
-    },
-    {
      "id": "ikea",
      "label": "IKEA-style instructions",
-     "src": "img/puzzles/rumours/02-ikea.webp?v=58ee4eb3",
+     "src": "img/puzzles/rumours/01-ikea.webp?v=58ee4eb3",
      "alt": "IKEA-style instructions: Flat-pack instruction drawing with featureless round-headed figures. A tall figure in dark trousers stands at left; a figure in a long black dress dances at right with a dotted arrow lifting the knee. A row of looping curls runs across the top."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/rumours/02-schematic.webp?v=11d115ba",
+     "alt": "Science-textbook diagram: An old textbook motion diagram on yellowed paper. A tall man in a vest stands with a hand on his hip at left; at right a woman in a long dark swirling dress lifts one knee mid-dance. Leader lines, dots and dashed arcs mark their joints, with a curly scroll ornament along the top."
     },
     {
      "id": "mosaic",
@@ -372,16 +372,16 @@
    "composition": "A pale face with closed eyes, split by a red-and-blue lightning bolt.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/aladdin-sane/01-schematic.webp?v=72c87572",
-     "alt": "Science-textbook diagram: Soft teal-and-sand sketch of a face with eyes closed and a dark zigzag shape across it."
-    },
-    {
      "id": "ikea",
      "label": "IKEA-style instructions",
-     "src": "img/puzzles/aladdin-sane/02-ikea.webp?v=99558b5c",
+     "src": "img/puzzles/aladdin-sane/01-ikea.webp?v=99558b5c",
      "alt": "IKEA-style instructions: Simple outlined head on pale yellow with a navy zigzag shape floating beside it."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/aladdin-sane/02-schematic.webp?v=72c87572",
+     "alt": "Science-textbook diagram: Soft teal-and-sand sketch of a face with eyes closed and a dark zigzag shape across it."
     },
     {
      "id": "pixel",
@@ -540,16 +540,16 @@
    "composition": "A bassist bends low and smashes a guitar, with block-color bars along two edges.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/london-calling/01-embroidery.webp?v=3cd44867",
-     "alt": "Embroidery sampler: Blurry pale-green stitched hoop showing a figure bent low over a stringed instrument, a bright stripe at left."
-    },
-    {
      "id": "ikea",
      "label": "IKEA-style instructions",
-     "src": "img/puzzles/london-calling/02-ikea.webp?v=54631e31",
+     "src": "img/puzzles/london-calling/01-ikea.webp?v=54631e31",
      "alt": "IKEA-style instructions: Purple-and-cream line sketch of a figure swinging a stringed instrument downward, a curved arrow beside it."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/london-calling/02-embroidery.webp?v=3cd44867",
+     "alt": "Embroidery sampler: Blurry pale-green stitched hoop showing a figure bent low over a stringed instrument, a bright stripe at left."
     },
     {
      "id": "pixel",
@@ -865,16 +865,16 @@
    "composition": "Rows of white crosses, red strings rising from them to hands in a burning sky.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/master-of-puppets/01-ikea.webp?v=dda8dddb",
-     "alt": "IKEA-style instructions: Blurred salmon-pink scene of two hands holding strings that run down to rows of small markers."
-    },
-    {
      "id": "schematic",
      "label": "Science-textbook diagram",
-     "src": "img/puzzles/master-of-puppets/02-schematic.webp?v=12523b4e",
+     "src": "img/puzzles/master-of-puppets/01-schematic.webp?v=12523b4e",
      "alt": "Science-textbook diagram: Hazy mint-green field of endless rows of small cross-shaped markers under thin lines."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/master-of-puppets/02-ikea.webp?v=dda8dddb",
+     "alt": "IKEA-style instructions: Blurred salmon-pink scene of two hands holding strings that run down to rows of small markers."
     },
     {
      "id": "crayon",
@@ -1199,16 +1199,16 @@
    "composition": "Four cartoon faces in black hoods, one per square panel.",
    "styles": [
     {
-     "id": "blueprint",
-     "label": "Blueprint",
-     "src": "img/puzzles/demon-days/01-blueprint.webp?v=ff07b2a3",
-     "alt": "Blueprint: A white-on-blue blueprint split into four panels, each a measured outline of a different cartoon head: spiky hair, straight bangs, long hair under a hood, and a round face in a hood."
-    },
-    {
      "id": "ikea",
      "label": "IKEA-style instructions",
-     "src": "img/puzzles/demon-days/02-ikea.webp?v=88d6daa0",
+     "src": "img/puzzles/demon-days/01-ikea.webp?v=88d6daa0",
      "alt": "IKEA-style instructions: Instruction-manual drawing: four panels showing a black hood being pulled over a blank round head, with a bottom box showing the finished hood."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/demon-days/02-blueprint.webp?v=ff07b2a3",
+     "alt": "Blueprint: A white-on-blue blueprint split into four panels, each a measured outline of a different cartoon head: spiky hair, straight bangs, long hair under a hood, and a round face in a hood."
     },
     {
      "id": "crayon",
@@ -1482,16 +1482,16 @@
    "composition": "A young man with short bleached platinum hair, dark top, staring straight out on a flat bright pink field.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/igor/01-ikea.webp?v=012edf79",
-     "alt": "IKEA-style instructions: Instruction-manual drawing: a blonde bob wig with blunt bangs floating above a blank mannequin head with a curved arrow showing it going on, a dotted arrow to a jacket on a hanger, and a small pink square in the corner."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/igor/02-cave.webp?v=661d435b",
+     "src": "img/puzzles/igor/01-cave.webp?v=661d435b",
      "alt": "Cave painting: A cave painting: on a smear of pink-red pigment, a dark painted figure with a yellow block of bob-cut hair and a triangle body, surrounded by hand stencils."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/igor/02-ikea.webp?v=012edf79",
+     "alt": "IKEA-style instructions: Instruction-manual drawing: a blonde bob wig with blunt bangs floating above a blank mannequin head with a curved arrow showing it going on, a dotted arrow to a jacket on a hanger, and a small pink square in the corner."
     },
     {
      "id": "stained-glass",
@@ -2860,16 +2860,16 @@
    "composition": "A man in glasses and a jacket sits on a table smoking a cigar and looking away, an ashtray and a microphone beside him, a group around him seen only from the shoes up, all washed in faded blue-grey.",
    "styles": [
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/the-blueprint-jay-z/01-charcoal.webp?v=b4515c03",
-     "alt": "Atelier charcoal study: A loose, rose-tinted charcoal sketch of a seated man in a dark suit, cropped and smudged, with blurred shapes on the floor around him."
-    },
-    {
      "id": "ikea",
      "label": "IKEA-style instructions",
-     "src": "img/puzzles/the-blueprint-jay-z/02-ikea.webp?v=9c2c841d",
+     "src": "img/puzzles/the-blueprint-jay-z/01-ikea.webp?v=9c2c841d",
      "alt": "IKEA-style instructions: A wordless instruction drawing of a simple table and stool with small parts laid out around them and a figure seated at the top."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/the-blueprint-jay-z/02-charcoal.webp?v=b4515c03",
+     "alt": "Atelier charcoal study: A loose, rose-tinted charcoal sketch of a seated man in a dark suit, cropped and smudged, with blurred shapes on the floor around him."
     },
     {
      "id": "stained-glass",
@@ -3665,16 +3665,16 @@
    "composition": "A teetering surreal layer cake stacked on a record-player spindle: a record, a film canister, a clock face, a pizza and a tyre, topped by an iced cake with tiny figurines.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/let-it-bleed-the-rolling-stones/01-schematic.webp?v=8b54165e",
-     "alt": "Science-textbook diagram: A textbook-style diagram of a stack of discs on a central spindle, with callout lines."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/let-it-bleed-the-rolling-stones/02-cave.webp?v=bf5191b6",
+     "src": "img/puzzles/let-it-bleed-the-rolling-stones/01-cave.webp?v=bf5191b6",
      "alt": "Cave painting: A loose violet and ochre cave drawing of stacked round shapes on a vertical line."
+    },
+    {
+     "id": "schematic",
+     "label": "Science-textbook diagram",
+     "src": "img/puzzles/let-it-bleed-the-rolling-stones/02-schematic.webp?v=8b54165e",
+     "alt": "Science-textbook diagram: A textbook-style diagram of a stack of discs on a central spindle, with callout lines."
     },
     {
      "id": "crayon",
@@ -4123,16 +4123,16 @@
    "composition": "A strong man stands behind a pane of glass shattered by a single bullet-hole crack centered on his cross pendant, against a deep red background.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/get-rich-or-die-tryin-50-cent/01-ikea.webp?v=9521dc9b",
-     "alt": "IKEA-style instructions: A wordless instruction drawing: a pane of glass with a small starburst crack, a cross pendant on a chain and a tank top, laid out as parts."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/get-rich-or-die-tryin-50-cent/02-cave.webp?v=805be660",
+     "src": "img/puzzles/get-rich-or-die-tryin-50-cent/01-cave.webp?v=805be660",
      "alt": "Cave painting: A pale blue cave-wall figure with broad shoulders and a small cross on its chest, scratched lines radiating from it."
+    },
+    {
+     "id": "ikea",
+     "label": "IKEA-style instructions",
+     "src": "img/puzzles/get-rich-or-die-tryin-50-cent/02-ikea.webp?v=9521dc9b",
+     "alt": "IKEA-style instructions: A wordless instruction drawing: a pane of glass with a small starburst crack, a cross pendant on a chain and a tank top, laid out as parts."
     },
     {
      "id": "stained-glass",
@@ -4410,16 +4410,16 @@
    "composition": "A man in a dark coat with the collar turned up stands in the rain, looking off to the side.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/whats-going-on-marvin-gaye/01-embroidery.webp?v=2c5d8e01",
-     "alt": "Embroidery sampler: An embroidery hoop with a tangle of dark stitches forming a tall upright shape among slanted yellow and coral stitches like rain."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/whats-going-on-marvin-gaye/02-cave.webp?v=5edd7082",
+     "src": "img/puzzles/whats-going-on-marvin-gaye/01-cave.webp?v=5edd7082",
      "alt": "Cave painting: A faded cave painting of a tall column-like figure with a flared red collar, surrounded by faint slanted rain marks."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/whats-going-on-marvin-gaye/02-embroidery.webp?v=2c5d8e01",
+     "alt": "Embroidery sampler: An embroidery hoop with a tangle of dark stitches forming a tall upright shape among slanted yellow and coral stitches like rain."
     },
     {
      "id": "ukiyo-e",
@@ -4919,16 +4919,16 @@
    "composition": "A sketched soldier figure with dragonfly wings stands on cream paper.",
    "styles": [
     {
-     "id": "blueprint",
-     "label": "Blueprint",
-     "src": "img/puzzles/hybrid-theory-linkin-park/01-blueprint.webp?v=89f50d6a",
-     "alt": "Blueprint: A loose white wireframe sketch on cyan paper of a figure with a round helmet and four coral-tinted wings."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/hybrid-theory-linkin-park/02-cave.webp?v=d75d52b1",
+     "src": "img/puzzles/hybrid-theory-linkin-park/01-cave.webp?v=d75d52b1",
      "alt": "Cave painting: A cave painting of a green stick figure with a pink round head and four long pink-and-green wings."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/hybrid-theory-linkin-park/02-blueprint.webp?v=89f50d6a",
+     "alt": "Blueprint: A loose white wireframe sketch on cyan paper of a figure with a round helmet and four coral-tinted wings."
     },
     {
      "id": "mosaic",
@@ -5324,16 +5324,16 @@
    "composition": "A black-and-white portrait of a bearded man in a sweater looking straight ahead.",
    "styles": [
     {
-     "id": "blueprint",
-     "label": "Blueprint",
-     "src": "img/puzzles/scorpion-drake/01-blueprint.webp?v=a1b88a3b",
-     "alt": "Blueprint: A loose sketch on cyan paper of a faceless head outline with a pink-hatched beard and a ribbed collar."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/scorpion-drake/02-cave.webp?v=44ef376d",
+     "src": "img/puzzles/scorpion-drake/01-cave.webp?v=44ef376d",
      "alt": "Cave painting: A cave painting of a round green head with two dot eyes and an orange beard patch."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/scorpion-drake/02-blueprint.webp?v=a1b88a3b",
+     "alt": "Blueprint: A loose sketch on cyan paper of a faceless head outline with a pink-hatched beard and a ribbed collar."
     },
     {
      "id": "mosaic",
