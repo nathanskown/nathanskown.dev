@@ -9,6 +9,8 @@ import { assetUrl, sheetFile } from '../art/assets.js';
 const DIR_BY_OCTANT = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']; // octant 0 = east, clockwise (y points down)
 const LINEAR = 0; // Phaser.Textures.FilterMode.LINEAR
 
+const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const tex = (key, anim) => `${key}__${anim}`;
 const animKey = (key, anim, dir) => `${key}__${anim}_${dir}`;
 
@@ -130,7 +132,19 @@ export class Rig {
     const hero = key === 'rook';
     this.ring = scene.textures.exists('fx_ring') ? scene.add.image(host.x, host.y, 'fx_ring').setBlendMode('ADD')
       .setTint(hero ? 0x3dffc5 : 0xe8e2d4).setDepth(hero ? 949 : 942) : null;
-    this.ringAlpha = hero ? 0.5 : 0.22;
+    this.ringAlpha = hero ? 0.85 : 0.22;
+    this.hero = hero;
+    if (hero) {
+      // Rook must be easy to find in a crowd at phone size: a soft teal pool of light at his feet, and a small
+      // teal arrow over his head when zombies crowd him (and for the first moments of each floor).
+      this.pool = scene.textures.exists('fx_glow') ? scene.add.image(host.x, host.y, 'fx_glow').setBlendMode('ADD')
+        .setTint(0x3dffc5).setDepth(948) : null;
+      this.mark = scene.textures.exists('fx_chevron') ? scene.add.image(host.x, host.y, 'fx_chevron').setTint(0x3dffc5)
+        .setDepth(960).setAlpha(0) : null;
+      this.markUntil = scene.time.now + 2500;
+      this.markAlpha = 0;
+      this.crowdCheck = 0;
+    }
     this.spr = scene.add.sprite(host.x, host.y, tex(key, 'idle'));
     this.setKey(key);
     host.setVisible(false); // the old sprite still exists for physics; the rig is what you see
@@ -255,13 +269,38 @@ export class Rig {
     }
     if (this.ring) {
       const k = (this.figure / 64) * Math.abs(h.scaleX);
-      this.ring.setPosition(fx, fy - 1).setScale(k * 1.05, k * 0.8)
+      const big = this.hero ? 1.2 : 1;
+      this.ring.setPosition(fx, fy - 1).setScale(k * 1.05 * big, k * 0.8 * big)
         .setAlpha(this.dead ? 0 : h.alpha * this.ringAlpha).setVisible(h.rigHidden !== true && !this.dead);
     }
+    if (this.hero) this.syncHero(h, fx, fy);
     if (h.isTinted) {
       s.tintFill = h.tintFill;
       s.setTint(h.tintTopLeft);
     } else if (s.isTinted) s.clearTint();
+  }
+
+  syncHero(h, fx, fy) {
+    const show = h.rigHidden !== true && !this.dead;
+    const k = (this.figure / 64) * Math.abs(h.scaleX);
+    this.pool?.setPosition(fx, fy - 2).setScale(k * 1.5, k * 0.7).setAlpha(show ? h.alpha * 0.3 : 0).setVisible(show);
+    if (!this.mark) return;
+    const now = this.scene.time.now;
+    // count zombies close to Rook a few times a second (not every frame)
+    if (now >= this.crowdCheck) {
+      this.crowdCheck = now + 200;
+      let near = 0;
+      const zs = this.scene.zombies?.getChildren?.() || [];
+      for (const z of zs) {
+        if (z.active && z.alive !== false && z.body && Math.abs(z.body.center.x - fx) < 90 && Math.abs(z.body.center.y - fy) < 90) near++;
+      }
+      this.crowded = near >= 3;
+    }
+    const want = show && (this.crowded || now < this.markUntil) ? 1 : 0;
+    this.markAlpha += (want - this.markAlpha) * 0.15;
+    const bob = STILL ? 0 : Math.sin(now / 180) * 2;
+    const top = fy - this.figure * Math.abs(h.scaleX) - 9;
+    this.mark.setPosition(fx, top + bob).setAlpha(this.markAlpha * 0.95).setVisible(this.markAlpha > 0.02);
   }
 
   destroy() {
@@ -271,6 +310,8 @@ export class Rig {
     if (this.scene.sys.settings.status >= Phaser.Scenes.SHUTDOWN) return;
     this.shadow?.destroy();
     this.ring?.destroy();
+    this.pool?.destroy();
+    this.mark?.destroy();
     this.spr.destroy();
   }
 }
