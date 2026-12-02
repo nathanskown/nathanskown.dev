@@ -990,5 +990,117 @@
   "04-pixel": "A 16-bit pixel scene of a bold blue diagonal band cutting across a field of colorful geometric triangles.",
   "05-clay": "A claymation close-up of a sculpted bright-blue diagonal ramp with a few small colorful triangles on its surface.",
   "06-poster": "A flat poster of a bold blue diagonal band cutting across a field of colorful geometric triangles."
+ },
+ "kind-of-blue": {
+  "01-cave": "A cave wall with a tall, smudgy red-ochre shape tapering upward, a thin black slash beside it and a faint black streak at left; no readable figure.",
+  "02-blueprint": "White loose sketch lines on bright blue paper forming a bent, flaring tube shape and a faint curved outline, with no labels or marks.",
+  "03-stained-glass": "A stained-glass window of cobalt and navy panes with scattered amber squares and a small dark silhouette of a trumpeter standing low in the lower left.",
+  "04-pixel": "A 16-bit pixel portrait in teal and dark green of a Black trumpeter in profile with eyes shut, holding a trumpet.",
+  "05-papercraft": "A cut-paper collage in warm tan and orange of a brass trumpet bell and valves seen close up on a cream paper background, with a sliver of a face at the left edge.",
+  "06-poster": "A flat mid-century poster in teal and deep green of a Black trumpeter in profile with eyes closed, playing a trumpet, with a large pale teal shape behind his head."
+ },
+ "freewheelin": {
+  "01-cave": "A sandy cave wall with a large rounded ochre-and-black blotch, a smaller blotch leaning against it, and a wavy dark smear below.",
+  "02-embroidery": "Cream linen with a loose band of green, purple and orange stitches along the top and two soft clusters of stitches below, one mostly purple and one mixed.",
+  "03-ukiyo-e": "A Japanese woodblock print of a long snowy city street lined with tall dark buildings, a tiny couple walking far away down the center under a pale sky.",
+  "04-pixel": "A 16-bit pixel scene in grey tones of a couple walking arm in arm down a snowy city street, a man in a dark coat and a woman beside him, with parked cars at the right.",
+  "05-clay": "A claymation close-up of two pairs of boots, one pair of dark blue and one of pink, trudging through lumpy white clay snow, with no faces.",
+  "06-charcoal": "An atelier charcoal study of a young couple walking arm in arm down a snowy city street, he in a long dark coat and she in a light coat, with cars and bare trees beside them."
+ },
+ "ramones": {
+  "01-cave": "A cave wall with a wide band of red and black smears, two rounded lumps sitting on it, and speckled grey rock around.",
+  "02-blueprint": "White sketchy lines on deep blue paper showing three rounded upright shapes of different heights inside a loose, uneven border.",
+  "03-mosaic": "A mosaic of copper-brown tiles forming a wide wall texture, with four tiny dark figures in a row at the bottom edge.",
+  "04-pixel": "A 16-bit pixel scene in greys of four young men in leather jackets slouching against a brick wall.",
+  "05-lego": "A toy-brick diorama of a bright red brick wall with four small plastic figures in black jackets standing in front of it, with little green plants at the base.",
+  "06-charcoal": "An atelier charcoal study of four young men in leather jackets and jeans slouching in a row against a brick wall, heads tilted down."
+ },
+ "bat-out-of-hell": {
+  "01-blueprint": "White sketchy lines on blue paper: a low mound, a tall slanted pair of lines rising from it and two loose arcs above, with no labels or marks.",
+  "02-embroidery": "Pale linen with a loose diagonal swoosh of teal, yellow and grey stitches and a dense dark teal patch to the right.",
+  "03-stained-glass": "A stained-glass window of purple and indigo panes with a large golden moon at the top and a dark gothic tower rising below it.",
+  "04-pixel": "A 16-bit pixel scene of a big winged creature spreading its wings over a gothic tower under a red-orange sky, with a dark rider on a motorcycle at the lower left.",
+  "05-papercraft": "A cut-paper collage of a big black winged creature with spread wings over a dark castle tower, set against layered purple and orange sunset paper.",
+  "06-oil": "A Renaissance-style oil painting of a rider on a motorcycle bursting out of the ground beneath a blood-red sky, a giant winged creature spreading its wings over a gothic tower."
+ },
+ "parallel-lines": {
+  "01-charcoal": "A loose grey charcoal smudge with a few vertical dark and light bands and blurry upright blotches on grey paper.",
+  "02-embroidery": "Cream linen scattered with short red, purple and green stitches in loose vertical lines and a few small knots.",
+  "03-ukiyo-e": "A Japanese woodblock print with a wide stripe pattern of indigo, red and cream on the right and a tiny white-clad woman and four tiny dark figures at the lower left.",
+  "04-pixel": "A 16-bit pixel scene of four men in black suits and a woman in white standing in front of bold black and white diagonal stripes.",
+  "05-clay": "A claymation close-up of a plain black suit jacket, white shirt and black tie on a headless torso, against pale clay with soft black and white stripes.",
+  "06-poster": "A flat mid-century poster of four men in black suits and a woman in a white dress standing in a row in front of bold black and cream diagonal stripes."
+ },
+ "pet-sounds": {
+  "01-crayon": "A messy child's crayon scribble of orange and purple with a wavy brown line across the middle, a purple patch at top left and a brown blob at the bottom.",
+  "02-blueprint": "White loose lines on blue paper: several wavy parallel strokes running diagonally with three soft cloud-like blobs among them.",
+  "03-mosaic": "A mosaic of pale sky-blue and straw-yellow tiles showing a wooden fence across the lower third and one small white goat standing at the left.",
+  "04-pixel": "A 16-bit pixel scene of five young men feeding goats at a petting zoo, with a white goat in the foreground and a wooden fence behind.",
+  "05-clay": "A claymation close-up of a white clay goat in a green field with a hand holding out grain, with no people visible beyond the hand.",
+  "06-poster": "A flat mid-century poster of five young men in casual clothes leaning over a wooden fence to feed goats at a petting zoo, a white goat in front, under a clear sky."
+ },
+ "crimson-king": {
+  "01-cave": "A pale cave wall with a big lumpy dark-blue and ochre blotch with a ragged dark gash through it.",
+  "02-embroidery": "Grey-green linen with a rounded patch of purple, pink and yellow cross-hatched stitches and a few small colored knots scattered around it.",
+  "03-mosaic": "A mosaic of swirling red and orange tiles filling the square, with a small calm pale-blue face with closed eyes tucked into the upper right.",
+  "04-pixel": "A 16-bit pixel scene of a huge screaming face with a wide open mouth in red, orange and blue tones, filling the whole square.",
+  "05-papercraft": "A torn-paper collage in teal, magenta and cream of a simplified screaming face with one round eye and a wide open mouth.",
+  "06-oil": "A Renaissance-style oil painting of an enormous screaming face with a wide open mouth and wild eyes in fiery reds and oranges, filling the whole square."
+ },
+ "physical-graffiti": {
+  "01-cave": "A cave wall with a tall blocky dark-ochre slab outlined in black, with a few smudgy lighter patches inside it.",
+  "02-embroidery": "Cream linen with a plump rounded block of teal, orange and brown satin stitches in patches, with no windows or details.",
+  "03-ukiyo-e": "A Japanese woodblock print of a tall tenement building at night seen from below, with three lit windows and tiny silhouettes in two of them, under an indigo sky with pale clouds.",
+  "04-pixel": "A 16-bit pixel brick tenement building front with a grid of windows, each showing a small glowing scene.",
+  "05-lego": "A toy-brick diorama of a red-brick tenement corner on a grey baseplate with three small windows showing a cat, a lamp and a potted plant.",
+  "06-poster": "A flat mid-century poster of a brick tenement front with a grid of rows of windows, each window showing a different small scene lit in warm light."
+ },
+ "blue-joni": {
+  "01-cave": "A pale cave wall with a big rounded red-brown blotch with a lumpy lower edge and a faint separate smudge to its right.",
+  "02-embroidery": "Cream linen with a rounded patch of orange, green and pink stitches and a few long, trailing threads leaving it.",
+  "03-stained-glass": "A stained-glass window in cobalt, sapphire and silver glass with a small pane showing a closed eye and eyebrow, plus a few teardrop shapes.",
+  "04-pixel": "A 16-bit pixel portrait in blues of a woman with long hair, head tilted and eyes closed.",
+  "05-clay": "A claymation profile of a woman with long straight hair and closed eyes, sculpted in warm sandy clay against a cream wall.",
+  "06-oil": "A Renaissance-style oil portrait washed entirely in deep blue of a woman with long pale hair, head tilted back and eyes closed."
+ },
+ "horses": {
+  "01-cave": "A cave wall with a large soft pale-yellow patch, a faint grey band across its lower half and a few small orange dots.",
+  "02-blueprint": "White sketch lines on blue paper showing a tall narrow faceted shape in front of a flat rectangle with a ground line.",
+  "03-ukiyo-e": "A Japanese woodblock print of a huge pale wall split by a diagonal band of sunlight and shadow, with one small figure with a jacket over its shoulder at the lower right.",
+  "04-pixel": "A 16-bit pixel black-and-white portrait of a thin figure with messy hair, a white shirt and tie, and a jacket over one shoulder, against a sunlit wall.",
+  "05-papercraft": "A cut-paper collage in ochre and cream of a white shirt, a loose dark tie and a dark jacket on a body with no head, against sunlit paper.",
+  "06-charcoal": "An atelier charcoal portrait of a thin figure with messy dark hair, a white shirt with a loose tie and a black jacket slung over one shoulder, against a sunlit wall."
+ },
+ "joshua-tree": {
+  "01-charcoal": "A loose grey charcoal smudge on cream paper with a few soft blurry rounded blobs sitting on a dark horizontal band and a pale cloud of grain above.",
+  "02-blueprint": "White sketch lines on blue paper: a low ground line with a thin spiky branching tree at center and a few tiny rough upright marks at the edges.",
+  "03-mosaic": "A mosaic of a night desert with deep teal sky and gold star tiles, a golden-sand floor, a small spiky desert tree and four tiny dark figures standing in a row.",
+  "04-pixel": "A 16-bit pixel desert scene at dusk with four small figures standing in a line, a spiky desert tree at right and a purple sky.",
+  "05-papercraft": "A torn-paper collage of a black spiky desert tree silhouette against stacked purple, magenta and orange paper strips, with no people.",
+  "06-oil": "A Renaissance-style oil painting of four men in dark coats standing in a vast desert at dawn, a lone spiky desert tree beside them under a soft pink and violet sky."
+ },
+ "kid-a": {
+  "01-cave": "A rough cave wall with a long red-ochre streak across the upper area and a few lumpy dark and red bumps along the bottom.",
+  "02-embroidery": "Pale grey linen with a few long pink, teal and yellow dashes in the upper area and a row of small triangular stitched bumps along the bottom.",
+  "03-ukiyo-e": "A Japanese woodblock print of a huge pale grey-blue sky crossed by one red brushstroke, with a thin low line of small white-and-indigo mountains at the bottom.",
+  "04-pixel": "A 16-bit pixel scene of jagged white mountain peaks under a pale sky streaked with bands of red.",
+  "05-papercraft": "A cut-paper collage of white and grey torn-paper mountain peaks against a deep navy sky with a single orange paper streak.",
+  "06-poster": "A flat mid-century poster of jagged white mountain peaks beneath a pale sky streaked with broad red bands."
+ },
+ "1989": {
+  "01-cave": "A cave wall with a rough rectangular ochre patch rimmed in dark, a small blob in its lower part and a few scattered dots.",
+  "02-embroidery": "Cream linen with a loose round patch of sparse green, orange and lilac stitches and a few separate flecks.",
+  "03-mosaic": "A mosaic of pale grey tiles with a white-bordered square photo frame at the lower right, holding pale blue tiles and a small cluster of red tiles.",
+  "04-pixel": "A 16-bit pixel instant photo cropped at the nose: red smiling lips above a blue sweater collar with white birds, on a white border.",
+  "05-clay": "A claymation close-up of a chunky blue knitted-looking sweater collar with several white clay seagulls pressed into it.",
+  "06-poster": "A flat mid-century poster of an instant photo cropped at the nose: a smile with red lips and a blue sweater with a pattern of white birds, in a white photo frame."
+ },
+ "random-access-memories": {
+  "01-cave": "A dusty rose and teal cave wall with a loose uneven ochre blotch and a faint separate grey smear, almost unreadable.",
+  "02-embroidery": "Dark charcoal linen with four irregular gold French knots in a loose broken diagonal and two short unaligned silver ticks, mostly empty cloth.",
+  "03-stained-glass": "A stained-glass window of mostly dark indigo leaded panes, with a small gold glass shard and a small silver glass shard low in the window.",
+  "04-pixel": "A 16-bit pixel formal portrait of two generic robot helmets on a black field, the left helmet textured gold and the right helmet smooth silver, both with dark visors.",
+  "05-clay": "A claymation close-up of a sculpted textured gold robot helmet slightly turned on a dark clay surface, with only a sliver of a silver clay helmet at the right edge.",
+  "06-poster": "A flat poster of two generic robot helmets posed like a formal portrait against a solid black field: a textured gold helmet on the left and a smooth silver helmet on the right, both with dark visors."
  }
 }
