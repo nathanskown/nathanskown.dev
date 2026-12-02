@@ -1,7 +1,7 @@
 /* Redrawn: the WIP game page. Colors come from .nk in assets/site.css (green home tokens); no new palette. */
 .rd{--bar-h:168px;--kb:0px;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
 .rd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.rd :where(button,input){font:inherit;color:inherit}
+.rd :where(button,input,select){font:inherit;color:inherit}
 .rd a{color:var(--hi)}
 
 /* header: one compact row */
@@ -48,6 +48,7 @@ a.rd-btn{display:inline-flex;align-items:center;justify-content:center;text-deco
 .rd-result{border:1px solid var(--g);padding:12px;margin:0 0 12px;background:#000}
 .rd-result h2{margin:0 0 4px;font-size:var(--fs-lg);color:var(--hi)}
 .rd-answer{margin:0 0 6px;font-size:var(--fs-md)}
+.rd-diff{display:inline-flex;align-items:center;min-height:28px;margin:0 0 8px;padding:0 8px;border:1px solid var(--line);color:var(--hi);font-size:var(--fs-sm)}
 .rd-result a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .rd-share{margin:6px 0 10px;padding:8px;border:1px dashed var(--line);font:inherit;font-size:var(--fs);white-space:pre-wrap;user-select:all}
 .rd-copied,.rd-next{margin:6px 0 0;color:var(--dim);font-size:var(--fs-sm)}
@@ -58,6 +59,14 @@ a.rd-btn{display:inline-flex;align-items:center;justify-content:center;text-deco
 .rd-primary{background:var(--g);border-color:var(--g);color:#000;text-shadow:none;font-weight:600}
 .rd-primary:hover{background:var(--hi);color:#000}
 .rd-more{margin:8px 0}
+.rd-filters{display:grid;gap:8px;margin-top:8px}
+.rd-filter{display:flex;flex-direction:column;gap:2px}
+.rd-filter label{color:var(--dim);font-size:var(--fs-sm)}
+.rd-filters select{width:100%;min-height:44px;padding:0 8px;font-size:16px;background:#000;border:1px solid var(--dim);color:var(--hi)}
+.rd-filters .rd-btn{width:100%}
+.rd-filters .rd-btn:disabled{opacity:.4;cursor:default;background:transparent;color:var(--dim);border-color:var(--line)}
+.rd-filter-count{margin:0;color:var(--hi);font-size:var(--fs)}
+.rd-filter-empty{margin:0;color:#ffb84d;font-size:var(--fs)}
 .rd-archive{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 .rd-archive a,.rd-archive button{width:100%;text-align:left;min-height:44px;padding:8px 10px;background:transparent;border:1px solid var(--line);cursor:pointer;color:var(--hi);display:flex;flex-direction:column;justify-content:center;gap:2px;text-decoration:none;box-sizing:border-box}
 .rd-archive span{color:var(--dim);font-size:var(--fs-sm)}
