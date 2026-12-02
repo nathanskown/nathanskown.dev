@@ -31,7 +31,6 @@
     try { store = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { store = {}; }
     var days = store.days || {};
     list.innerHTML = '';
-    if (t <= start) { note.textContent = 'The daily starts on ' + niceDate(start) + '. Past days will show up here.'; return; }
     note.textContent = 'Past days, newest first. Playing one doesn’t change your streak.';
     for (var d = addDays(t, -1); d >= start; d = addDays(d, -1)) {
       if (!schedule.days[d]) continue;
@@ -48,6 +47,7 @@
       li.appendChild(a);
       list.appendChild(li);
     }
+    if (!list.children.length) note.textContent = 'No past days yet.';
   }).catch(function () {
     document.getElementById('note').textContent = 'The archive could not be loaded.';
   });
