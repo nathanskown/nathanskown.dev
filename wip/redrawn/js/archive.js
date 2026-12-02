@@ -1,4 +1,4 @@
-/* Past Redrawn dailies. Newest first. Future days are never listed. America/Chicago. */
+/* Past Redrawn dailies, newest first. Future days are never listed. The day changes at midnight US Central. */
 (function () {
   'use strict';
   var SKEY = 'nskn.redrawn.v1';
