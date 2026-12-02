@@ -18,11 +18,14 @@
     nextRedraw: $('nextRedraw'), skipPuzzle: $('skipPuzzle'), skipAsk: $('skipAsk'),
     bar: $('bar'), input: $('guess'), go: $('go'), listen: $('listen'), sugg: $('sugg'), left: $('left'), sr: $('sr'),
     help: $('help'), helpBtn: $('helpBtn'), helpClose: $('helpClose'), statsBtn: $('statsBtn'), stats: $('stats'),
-    statsGrid: $('statsGrid'), dist: $('dist'), cal: $('cal'), theme: $('theme'), streak: $('streak'), shareImg: $('shareImg')
+    statsGrid: $('statsGrid'), dist: $('dist'), cal: $('cal'), theme: $('theme'), streak: $('streak'), shareImg: $('shareImg'),
+    filters: $('filters'), fDecade: $('fDecade'), fGenre: $('fGenre'), fDifficulty: $('fDifficulty'),
+    filterCount: $('filterCount'), filterEmpty: $('filterEmpty'), filterStart: $('filterStart'), diffTag: $('diffTag')
   };
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
   var DATA = null;          // { puzzles: {id: puzzle}, order: [ids], albums: [...], index, schedule }
+  var filterPanel = false; // stays open when a filter matches nothing, so it can be loosened
   var store = load();
   var game = null;          // the game on screen: { kind: 'daily'|'practice', date?, puzzle, guesses: [albumId], done, won, view }
   var sugg = [], active = -1;
@@ -110,6 +113,7 @@
     if (!st.lastPlay && st.lastWin) { st.lastPlay = st.lastWin; st.lastResult = 'win'; }
     backfillStats(st, s.days, missing);
     s.stats = st;
+    migrateFilters(s);
     return s;
   }
   // Only fills a counter that was missing, and only from days that are finished.
@@ -147,6 +151,16 @@
     if (missing.streak) st.streak = cur;
     if (!st.lastPlay) { st.lastPlay = last.date; st.lastResult = last.won ? 'win' : 'loss'; }
   }
+  function keepChoice(value, allowed) { return allowed[value] ? value : 'any'; }
+  function migrateFilters(s) {
+    var f = s.filters && typeof s.filters === 'object' ? s.filters : {};
+    s.filters = {
+      decade: keepChoice(f.decade, { any: 1, '5060': 1, '70': 1, '80': 1, '90': 1, '00': 1, '10': 1, '20': 1 }),
+      genre: keepChoice(f.genre, { any: 1, 'hip-hop': 1, rock: 1, pop: 1, rnb: 1, punk: 1, alternative: 1, country: 1, other: 1 }),
+      difficulty: keepChoice(f.difficulty, { any: 1, easy: 1, medium: 1, hard: 1 })
+    };
+    if (!s.practiceBags || typeof s.practiceBags !== 'object' || Array.isArray(s.practiceBags)) s.practiceBags = {};
+  }
   function save() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { /* storage blocked: progress lasts this visit only */ } }
   function liveStreak() {
     var st = store.stats, t = today();
@@ -183,6 +197,7 @@
   /* ---------- starting a game ---------- */
   function startArchive(date) {
     var id = puzzleIdFor(date);
+    filterPanel = false;
     if (!id || !DATA.puzzles[id] || date >= today()) return false;
     var saved = store.days[date] || { id: id, guesses: [], done: false, won: false };
     game = { kind: 'archive', date: date, puzzle: DATA.puzzles[id], guesses: (saved.guesses || []).slice(), plays: playsFrom(saved), done: saved.done, won: saved.won, skipped: !!saved.skipped };
@@ -191,6 +206,7 @@
     return true;
   }
   function startDaily(date, quiet) {
+    filterPanel = false;
     var id = puzzleIdFor(date);
     if (!id || !DATA.puzzles[id]) return false;
     var saved = store.days[date] || { id: id, guesses: [], done: false, won: false };
@@ -200,28 +216,80 @@
     render(quiet);
     return true;
   }
+  function decadeKey(year) {
+    if (year < 1970) return '5060';
+    if (year < 1980) return '70';
+    if (year < 1990) return '80';
+    if (year < 2000) return '90';
+    if (year < 2010) return '00';
+    if (year < 2020) return '10';
+    return '20';
+  }
+  function genreKey(g) {
+    if (g === 'r&b' || g === 'soul') return 'rnb';
+    if (g === 'punk' || g === 'metal') return 'punk';
+    if (g === 'jazz' || g === 'folk' || g === 'electronic' || g === 'reggae') return 'other';
+    return g;
+  }
   function practicePool() {
-    var t = today(), played = [];
-    Object.keys(DATA.schedule.days).forEach(function (d) { if (d < t) { var id = entryId(DATA.schedule.days[d]); if (id) played.push(id); } });
-    // Before the daily has run long enough, practice can use any cover except today's.
-    var pool = played.length >= 5 ? played : DATA.order.slice();
-    var todays = puzzleIdFor(t);
-    return pool.filter(function (id, i) { return id !== todays && pool.indexOf(id) === i && DATA.puzzles[id]; });
+    var f = store.filters, todays = puzzleIdFor(today());
+    return DATA.order.filter(function (id) {
+      var p = DATA.puzzles[id];
+      if (!p || p.practiceExclude || id === todays) return false;
+      if (f.decade !== 'any' && decadeKey(p.year) !== f.decade) return false;
+      if (f.genre !== 'any' && genreKey(p.genre) !== f.genre) return false;
+      if (f.difficulty !== 'any' && p.difficulty !== f.difficulty) return false;
+      return true;
+    });
+  }
+  function shuffleIds(ids) {
+    var a = ids.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function filterKey() { var f = store.filters; return f.decade + '|' + f.genre + '|' + f.difficulty; }
+  // One shuffled pass through the current filter. When it runs out, the next pass starts over.
+  function takePracticeId(pool) {
+    var key = filterKey(), bag = store.practiceBags[key], allow = {};
+    pool.forEach(function (id) { allow[id] = 1; });
+    if (!bag || !Array.isArray(bag.left)) bag = store.practiceBags[key] = { left: [] };
+    bag.left = bag.left.filter(function (id) { return allow[id]; });
+    var last = store.practice && store.practice.id;
+    if (!bag.left.length) {
+      var fresh = shuffleIds(pool);
+      if (fresh.length > 1 && fresh[0] === last) fresh.push(fresh.shift());
+      bag.left = fresh;
+    } else if (bag.left.length > 1 && bag.left[0] === last) bag.left.push(bag.left.shift());
+    return bag.left.shift();
   }
   function startPractice(forceNew) {
     var p = store.practice;
-    if (forceNew || !p || !DATA.puzzles[p.id] || p.done) {
-      var pool = practicePool(), last = p && p.id;
-      var pick = pool.filter(function (id) { return id !== last; });
-      if (!pick.length) pick = pool;
-      // A brand-new player's first practice is a fair, middle-difficulty cover; after that it's random.
-      var first = !p && !Object.keys(store.days).length && pick.indexOf(FIRST_PRACTICE) >= 0;
-      p = store.practice = { id: first ? FIRST_PRACTICE : pick[Math.floor(Math.random() * pick.length)], guesses: [], plays: [], done: false, won: false };
+    var blocked = !p || !DATA.puzzles[p.id] || DATA.puzzles[p.id].practiceExclude;
+    if (forceNew || blocked || p.done) {
+      var pool = practicePool();
+      if (!pool.length) { filterPanel = true; paintFilters(); return false; }
+      var first = !p && !Object.keys(store.days).length && pool.indexOf(FIRST_PRACTICE) >= 0;
+      var id = first ? FIRST_PRACTICE : takePracticeId(pool);
+      if (first) {
+        var key = filterKey(), bag = store.practiceBags[key];
+        var rest = pool.filter(function (x) { return x !== FIRST_PRACTICE; });
+        if (!bag || !Array.isArray(bag.left)) store.practiceBags[key] = { left: shuffleIds(rest) };
+        else bag.left = bag.left.filter(function (x) { return x !== FIRST_PRACTICE; });
+      }
+      p = store.practice = { id: id, guesses: [], plays: [], done: false, won: false };
+      save();
+    } else if (practicePool().indexOf(p.id) >= 0) {
+      var seenKey = filterKey(), seen = store.practiceBags[seenKey];
+      if (!seen || !Array.isArray(seen.left)) store.practiceBags[seenKey] = { left: shuffleIds(practicePool().filter(function (x) { return x !== p.id; })) };
+      else seen.left = seen.left.filter(function (x) { return x !== p.id; });
       save();
     }
     game = { kind: 'practice', puzzle: DATA.puzzles[p.id], guesses: (p.guesses || []).slice(), plays: playsFrom(p), done: p.done, won: p.won };
     game.view = game.done ? lastView() : Math.min(game.plays.length, TURNS - 1);
     render();
+    return true;
   }
   // Older saves only stored album guesses. A next-redraw is a look with no album, kept in order with the guesses.
   function playsFrom(saved) {
@@ -310,6 +378,20 @@
     closeSugg();
     if (g.done) showResult(); else { el.result.hidden = true; if (!quiet) el.msg.textContent = ''; }
     el.msg.className = 'rd-msg';
+    paintFilters();
+  }
+  function paintFilters() {
+    var n = DATA ? practicePool().length : 0;
+    var on = filterPanel || !!(game && game.kind === 'practice');
+    el.filters.hidden = !on;
+    if (!on || !DATA) return;
+    var f = store.filters;
+    el.fDecade.value = f.decade;
+    el.fGenre.value = f.genre;
+    el.fDifficulty.value = f.difficulty;
+    el.filterCount.textContent = n === 1 ? '1 album' : n + ' albums';
+    el.filterEmpty.hidden = n !== 0;
+    el.filterStart.disabled = n === 0;
   }
   function squareRow() {
     var sq = '';
@@ -341,6 +423,16 @@
     el.result.hidden = false;
     el.resultHead.textContent = game.won ? 'Got it in ' + n + (n === 1 ? ' look!' : ' looks!') : skipped ? 'Skipped.' : 'Missed.';
     el.answer.textContent = a.album + ' – ' + a.artist + ' (' + a.year + ')';
+    if (game.kind === 'practice' && a.difficulty) {
+      var label = a.difficulty.charAt(0).toUpperCase() + a.difficulty.slice(1);
+      el.diffTag.hidden = false;
+      el.diffTag.textContent = label;
+      el.diffTag.setAttribute('aria-label', 'Difficulty ' + label);
+    } else {
+      el.diffTag.hidden = true;
+      el.diffTag.textContent = '';
+      el.diffTag.removeAttribute('aria-label');
+    }
     el.credit.href = a.creditUrl;
     el.credit.textContent = 'About this album on ' + (a.creditLabel || 'Wikipedia');
     el.listen.hidden = !a.coverLink;
@@ -480,8 +572,19 @@
     openDialog(el.skipAsk, el.skipPuzzle);
   });
   el.skipAsk.addEventListener('close', function () { if (el.skipAsk.returnValue === 'yes') giveUp(); });
-  el.practiceBtn.addEventListener('click', function () { startPractice(game && game.kind === 'practice'); focusTop(); });
-  el.practiceBtn2.addEventListener('click', function () { startPractice(true); focusTop(); });
+  el.practiceBtn.addEventListener('click', function () { if (startPractice(game && game.kind === 'practice')) focusTop(); });
+  el.practiceBtn2.addEventListener('click', function () { if (startPractice(true)) focusTop(); });
+  function onFilterChange() {
+    store.filters.decade = el.fDecade.value;
+    store.filters.genre = el.fGenre.value;
+    store.filters.difficulty = el.fDifficulty.value;
+    save();
+    paintFilters();
+  }
+  el.fDecade.addEventListener('change', onFilterChange);
+  el.fGenre.addEventListener('change', onFilterChange);
+  el.fDifficulty.addEventListener('change', onFilterChange);
+  el.filterStart.addEventListener('click', function () { if (!el.filterStart.disabled && startPractice(true)) focusTop(); });
   el.dailyBtn.addEventListener('click', function () { startDaily(today()); focusTop(); });
   function syncBar() { document.body.classList.toggle('panel-open', !!document.querySelector('dialog[open]')); }
   function openDialog(dlg, opener) {

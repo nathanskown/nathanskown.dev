@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=c86f31b6">
-<link rel="stylesheet" href="css/redrawn.css?v=34e3d9e4">
+<link rel="stylesheet" href="css/redrawn.css?v=ef4c225c">
 </head>
 <body>
 <div class="nk rd">
@@ -60,6 +60,7 @@
 
   <section class="rd-result" id="result" hidden aria-labelledby="resultHead">
     <h2 id="resultHead"></h2>
+    <p class="rd-diff" id="diffTag" hidden></p>
     <p class="rd-answer" id="answer"></p>
     <p class="rd-links"><a id="credit" href="#" rel="noopener" target="_blank">About this album</a> <a id="listen" href="#" rel="noopener" target="_blank" hidden>Listen on Deezer</a></p>
     <pre class="rd-share" id="shareText"></pre>
@@ -77,6 +78,47 @@
       <button type="button" class="rd-btn" id="dailyBtn" hidden>TODAY'S DAILY</button>
       <button type="button" class="rd-btn" id="practiceBtn">PRACTICE</button>
       <a class="rd-btn" id="archiveBtn" href="archive/">ARCHIVE</a>
+    </div>
+    <div class="rd-filters" id="filters" hidden>
+      <div class="rd-filter">
+        <label for="fDecade">Decade</label>
+        <select id="fDecade">
+          <option value="any">Any</option>
+          <option value="5060">'50s–'60s</option>
+          <option value="70">70s</option>
+          <option value="80">80s</option>
+          <option value="90">90s</option>
+          <option value="00">2000s</option>
+          <option value="10">2010s</option>
+          <option value="20">2020s</option>
+        </select>
+      </div>
+      <div class="rd-filter">
+        <label for="fGenre">Genre</label>
+        <select id="fGenre">
+          <option value="any">Any</option>
+          <option value="hip-hop">Hip-Hop</option>
+          <option value="rock">Rock</option>
+          <option value="pop">Pop</option>
+          <option value="rnb">R&amp;B/Soul</option>
+          <option value="punk">Punk/Metal</option>
+          <option value="alternative">Alternative/Indie</option>
+          <option value="country">Country</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="rd-filter">
+        <label for="fDifficulty">Difficulty</label>
+        <select id="fDifficulty">
+          <option value="any">Any</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+      <p class="rd-filter-count" id="filterCount" aria-live="polite">0 albums</p>
+      <p class="rd-filter-empty" id="filterEmpty" hidden>No albums match. Loosen a filter.</p>
+      <button type="button" class="rd-btn rd-primary" id="filterStart">START</button>
     </div>
   </section>
 
@@ -131,7 +173,7 @@
 
 
 <p class="rd-sr" id="sr" aria-live="polite"></p>
-<script src="js/match.js?v=34e3d9e4"></script>
-<script src="js/app.js?v=34e3d9e4"></script>
+<script src="js/match.js?v=ef4c225c"></script>
+<script src="js/app.js?v=ef4c225c"></script>
 </body>
 </html>
