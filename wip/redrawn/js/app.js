@@ -16,10 +16,9 @@
     credit: $('credit'), shareText: $('shareText'), shareBtn: $('shareBtn'), copied: $('copied'), nextDaily: $('nextDaily'),
     practiceBtn: $('practiceBtn'), practiceBtn2: $('practiceBtn2'), dailyBtn: $('dailyBtn'), archiveBtn: $('archiveBtn'),
     nextRedraw: $('nextRedraw'), skipPuzzle: $('skipPuzzle'), skipAsk: $('skipAsk'),
-    archive: $('archive'), archiveNote: $('archiveNote'), archiveList: $('archiveList'),
     bar: $('bar'), input: $('guess'), go: $('go'), listen: $('listen'), sugg: $('sugg'), left: $('left'), sr: $('sr'),
     help: $('help'), helpBtn: $('helpBtn'), helpClose: $('helpClose'), statsBtn: $('statsBtn'), stats: $('stats'),
-    statsGrid: $('statsGrid'), dist: $('dist')
+    statsGrid: $('statsGrid'), dist: $('dist'), cal: $('cal'), theme: $('theme'), streak: $('streak'), shareImg: $('shareImg')
   };
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
@@ -68,11 +67,19 @@
   /* ---------- which puzzle belongs to a date ---------- */
   // After the hand-made schedule runs out, every 30-day lap is a fixed shuffle of all puzzles (same for everyone).
   function rng(seed) { return function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
+  function entryId(e) { return !e ? null : (typeof e === 'string' ? e : e.id); }
+  function themeOf(date) {
+    var e = DATA.schedule.days[date];
+    return e && typeof e === 'object' && e.theme ? e.theme : '';
+  }
   function puzzleIdFor(date) {
     var s = DATA.schedule, days = s.days;
-    if (days[date]) return days[date];
-    var keys = Object.keys(days).sort(), last = keys[keys.length - 1];
+    if (days[date]) return entryId(days[date]);
     if (date < s.start) return null;
+    // cycleFrom keeps the day after the schedule from being filled with a repeat
+    // when a day (Nevermind) is taken off the list.
+    var last = s.cycleFrom || Object.keys(days).sort().pop();
+    if (date <= last) return null;
     var n = DATA.order.length, past = dayNum(date) - dayNum(last) - 1, lap = Math.floor(past / n);
     var ids = DATA.order.slice(), r = rng(7919 + lap * 104729);
     for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
@@ -83,42 +90,119 @@
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(SKEY) || 'null');
-      if (s && s.v === 1) return s;
+      if (s && s.v === 1) return migrate(s);
     } catch (e) { /* blocked or broken: start fresh */ }
-    return { v: 1, days: {}, practice: null, stats: { played: 0, wins: 0, streak: 0, best: 0, lastWin: null, dist: [0, 0, 0, 0, 0, 0] } };
+    return migrate({ v: 1, days: {}, practice: null, stats: {} });
+  }
+  function finiteNum(x) { return typeof x === 'number' && isFinite(x) ? x : null; }
+  function migrate(s) {
+    var st = s.stats || {};
+    if (!Array.isArray(st.dist)) st.dist = [];
+    for (var i = 0; i < 6; i++) if (finiteNum(st.dist[i]) == null) st.dist[i] = 0;
+    st.dist.length = 6;
+    var missing = {};
+    ['played', 'wins', 'streak', 'best', 'skipped', 'missed'].forEach(function (k) {
+      var n = finiteNum(st[k]);
+      if (n == null) { st[k] = 0; missing[k] = true; }
+      else st[k] = n;
+    });
+    s.days = s.days || {};
+    if (!st.lastPlay && st.lastWin) { st.lastPlay = st.lastWin; st.lastResult = 'win'; }
+    backfillStats(st, s.days, missing);
+    s.stats = st;
+    return s;
+  }
+  // Only fills a counter that was missing, and only from days that are finished.
+  function backfillStats(st, days, missing) {
+    var done = [];
+    Object.keys(days).forEach(function (d) {
+      var rec = days[d];
+      if (!rec || rec.done !== true) return;
+      var skipped = !!rec.skipped || (rec.plays || []).some(function (p) { return p.k === 'forfeit'; });
+      done.push({ date: d, won: !!rec.won, skipped: !rec.won && skipped });
+    });
+    if (!done.length) return;
+    done.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    if (missing.played) st.played = done.length;
+    if (missing.wins) st.wins = done.filter(function (x) { return x.won; }).length;
+    if (missing.skipped) st.skipped = done.filter(function (x) { return x.skipped; }).length;
+    if (missing.missed) st.missed = done.filter(function (x) { return !x.won && !x.skipped; }).length;
+    var best = 0, run = 0, prev = null;
+    done.forEach(function (x) {
+      run = x.won && prev && x.date === addDays(prev, 1) ? run + 1 : (x.won ? 1 : 0);
+      if (run > best) best = run;
+      prev = x.date;
+    });
+    var last = done[done.length - 1], cur = 0;
+    if (last.won) {
+      cur = 1;
+      for (var i = done.length - 2; i >= 0; i--) {
+        if (!done[i].won || done[i].date !== addDays(done[i + 1].date, -1)) break;
+        cur++;
+      }
+      var t = today();
+      if (last.date !== t && last.date !== addDays(t, -1)) cur = 0;
+    }
+    if (missing.best) st.best = best;
+    if (missing.streak) st.streak = cur;
+    if (!st.lastPlay) { st.lastPlay = last.date; st.lastResult = last.won ? 'win' : 'loss'; }
   }
   function save() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { /* storage blocked: progress lasts this visit only */ } }
   function liveStreak() {
     var st = store.stats, t = today();
-    return st.lastWin && (st.lastWin === t || st.lastWin === addDays(t, -1)) ? st.streak : 0;
+    if (!st.lastPlay || st.lastResult !== 'win' || !st.streak) return 0;
+    if (st.lastPlay === t || st.lastPlay === addDays(t, -1)) return st.streak;
+    return 0;
+  }
+  function paintStreak() {
+    var n = liveStreak();
+    if (!el.streak) return;
+    el.streak.textContent = '🔥 ' + n;
+    el.streak.setAttribute('aria-label', 'Current streak ' + n + ' days');
   }
   function recordDaily(g) {
-    var st = store.stats;
-    st.played++;
+    var st = store.stats, prev = st.lastPlay, prevResult = st.lastResult;
+    st.played = (st.played || 0) + 1;
+    st.lastPlay = g.date;
     if (g.won) {
-      st.wins++;
-      st.dist[g.plays.length - 1]++;
-      st.streak = st.lastWin === addDays(g.date, -1) ? st.streak + 1 : 1;
-      st.best = Math.max(st.best, st.streak);
+      st.wins = (st.wins || 0) + 1;
+      var bucket = g.plays.length - 1;
+      if (bucket >= 0 && bucket < 6) st.dist[bucket] = (st.dist[bucket] || 0) + 1;
+      st.streak = (prevResult === 'win' && prev === addDays(g.date, -1)) ? (st.streak || 0) + 1 : 1;
+      st.best = Math.max(st.best || 0, st.streak);
       st.lastWin = g.date;
+      st.lastResult = 'win';
     } else {
       st.streak = 0;
+      st.lastResult = 'loss';
+      if (g.plays.some(function (p) { return p.k === 'forfeit'; })) st.skipped = (st.skipped || 0) + 1;
+      else st.missed = (st.missed || 0) + 1;
     }
   }
 
   /* ---------- starting a game ---------- */
+  function startArchive(date) {
+    var id = puzzleIdFor(date);
+    if (!id || !DATA.puzzles[id] || date >= today()) return false;
+    var saved = store.days[date] || { id: id, guesses: [], done: false, won: false };
+    game = { kind: 'archive', date: date, puzzle: DATA.puzzles[id], guesses: (saved.guesses || []).slice(), plays: playsFrom(saved), done: saved.done, won: saved.won, skipped: !!saved.skipped };
+    game.view = game.done ? lastView() : Math.min(game.plays.length, TURNS - 1);
+    render();
+    return true;
+  }
   function startDaily(date, quiet) {
     var id = puzzleIdFor(date);
     if (!id || !DATA.puzzles[id]) return false;
     var saved = store.days[date] || { id: id, guesses: [], done: false, won: false };
     game = { kind: 'daily', date: date, puzzle: DATA.puzzles[id], guesses: (saved.guesses || []).slice(), plays: playsFrom(saved), done: saved.done, won: saved.won };
+    game.skipped = !!saved.skipped;
     game.view = game.done ? lastView() : Math.min(game.plays.length, TURNS - 1);
     render(quiet);
     return true;
   }
   function practicePool() {
     var t = today(), played = [];
-    Object.keys(DATA.schedule.days).forEach(function (d) { if (d < t) played.push(DATA.schedule.days[d]); });
+    Object.keys(DATA.schedule.days).forEach(function (d) { if (d < t) { var id = entryId(DATA.schedule.days[d]); if (id) played.push(id); } });
     // Before the daily has run long enough, practice can use any cover except today's.
     var pool = played.length >= 5 ? played : DATA.order.slice();
     var todays = puzzleIdFor(t);
@@ -147,8 +231,9 @@
     });
   }
   function persist() {
-    var rec = { id: game.puzzle.id, guesses: game.guesses.slice(), plays: game.plays.map(function (p) { return { k: p.k, id: p.id }; }), done: game.done, won: game.won };
-    if (game.kind === 'daily') store.days[game.date] = rec; else store.practice = rec;
+    var rec = { id: game.puzzle.id, guesses: game.guesses.slice(), plays: game.plays.map(function (p) { return { k: p.k, id: p.id }; }), done: game.done, won: game.won, skipped: !!game.skipped };
+    if (game.kind === 'daily' || game.kind === 'archive') store.days[game.date] = rec;
+    else if (game.kind === 'practice') store.practice = rec;
     save();
   }
 
@@ -186,12 +271,18 @@
   });
   function render(quiet) {
     var g = game, t = today();
-    if (g.kind === 'daily') {
+    if (g.kind === 'archive') {
+      el.mode.textContent = 'Archive · ' + niceDate(g.date);
+    } else if (g.kind === 'daily') {
       el.mode.textContent = (g.date === t ? 'Daily · ' : 'Archive · ') + niceDate(g.date);
     } else {
       el.mode.textContent = 'Practice · doesn’t count toward your stats' + (t < DATA.schedule.start ? ' · daily starts ' + niceDate(DATA.schedule.start) : '');
     }
     el.dailyBtn.hidden = !(g.kind !== 'daily' || g.date !== t) || t < DATA.schedule.start;
+    var theme = g.kind === 'practice' || !g.date ? '' : themeOf(g.date);
+    if (g.kind === 'daily' && g.date === t && theme) { el.theme.hidden = false; el.theme.textContent = "Today's theme: " + theme; }
+    else { el.theme.hidden = true; el.theme.textContent = ''; }
+    paintStreak();
     showPic(g.view, false);
     el.history.innerHTML = '';
     g.plays.forEach(function (p) {
@@ -220,33 +311,46 @@
     if (g.done) showResult(); else { el.result.hidden = true; if (!quiet) el.msg.textContent = ''; }
     el.msg.className = 'rd-msg';
   }
-  function shareString() {
+  function squareRow() {
     var sq = '';
     for (var i = 0; i < TURNS; i++) {
       var p = game.plays[i];
       if (!p) sq += '⬜';
       else if (p.k === 'hit') sq += '🟩';
       else if (p.k === 'skip') sq += '🟨';
-      else sq += '⬛';
+      else if (p.k === 'forfeit') sq += '⬛';
+      else sq += '🟥';
     }
-    var num = dayNum(game.date) - dayNum(DATA.schedule.start) + 1;  // same for everyone on that Central date
-    return 'Redrawn #' + num + ' ' + game.date + '\n' + sq + '\nnathanskown.dev/wip/redrawn/';
+    return sq;
+  }
+  function outcomeLine() {
+    if (game.won) return 'Solved on look ' + game.plays.length + '/6';
+    if (game.skipped || game.plays.some(function (p) { return p.k === 'forfeit'; })) return 'Skipped';
+    return 'Missed';
+  }
+  function shareString() {
+    var num = dayNum(game.date) - dayNum(DATA.schedule.start) + 1;
+    var theme = game.kind === 'practice' ? '' : themeOf(game.date);
+    var lines = ['Redrawn #' + num + (theme ? ' · ' + theme : ''), squareRow(), outcomeLine()];
+    if (game.kind === 'archive') lines.push('Archive');
+    lines.push('nathanskown.dev/wip/redrawn/');
+    return lines.join('\n');
   }
   function showResult() {
-    var a = game.puzzle, n = game.plays.length;
+    var a = game.puzzle, n = game.plays.length, skipped = outcomeLine() === 'Skipped';
     el.result.hidden = false;
-    el.resultHead.textContent = game.won ? 'Got it in ' + n + (n === 1 ? ' look!' : ' looks!') : 'Not this time.';
+    el.resultHead.textContent = game.won ? 'Got it in ' + n + (n === 1 ? ' look!' : ' looks!') : skipped ? 'Skipped.' : 'Missed.';
     el.answer.textContent = a.album + ' – ' + a.artist + ' (' + a.year + ')';
     el.credit.href = a.creditUrl;
     el.credit.textContent = 'About this album on ' + (a.creditLabel || 'Wikipedia');
     el.listen.hidden = !a.coverLink;
     if (a.coverLink) el.listen.href = a.coverLink;
-    var daily = game.kind === 'daily';
-    el.shareText.hidden = el.shareBtn.hidden = !daily;
-    el.shareText.textContent = daily ? shareString() : '';
+    var shareable = game.kind === 'daily' || game.kind === 'archive';
+    el.shareText.hidden = el.shareBtn.hidden = el.shareImg.hidden = !shareable;
+    el.shareText.textContent = shareable ? shareString() : '';
     el.copied.textContent = '';
     el.practiceBtn2.textContent = game.kind === 'practice' ? 'ANOTHER PRACTICE' : 'PLAY PRACTICE';
-    el.nextDaily.textContent = daily && game.date === today() ? resetText() : '';
+    el.nextDaily.textContent = game.kind === 'daily' && game.date === today() ? resetText() : '';
   }
   function say(text, bad) {
     el.msg.textContent = text;
@@ -307,8 +411,10 @@
   }
   function giveUp() {
     if (!game || game.done) return;
+    game.plays.push({ k: 'forfeit' });
     game.done = true;
     game.won = false;
+    game.skipped = true;
     if (game.kind === 'daily' && game.date === today()) recordDaily(game);
     persist();
     game.view = lastView();
@@ -371,32 +477,37 @@
   el.nextRedraw.addEventListener('click', nextRedraw);
   el.skipPuzzle.addEventListener('click', function () {
     if (!game || game.done) return;
-    if (el.skipAsk.showModal) el.skipAsk.showModal();
+    openDialog(el.skipAsk, el.skipPuzzle);
   });
   el.skipAsk.addEventListener('close', function () { if (el.skipAsk.returnValue === 'yes') giveUp(); });
   el.practiceBtn.addEventListener('click', function () { startPractice(game && game.kind === 'practice'); focusTop(); });
   el.practiceBtn2.addEventListener('click', function () { startPractice(true); focusTop(); });
   el.dailyBtn.addEventListener('click', function () { startDaily(today()); focusTop(); });
-  el.helpBtn.addEventListener('click', function () { toggleHelp(el.help.hidden); });
-  el.helpClose.addEventListener('click', function () { toggleHelp(false); el.helpBtn.focus(); });
-  function toggleHelp(open) {
-    el.help.hidden = !open;
-    el.helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (!open && !store.seenHelp) { store.seenHelp = true; save(); }
+  function syncBar() { document.body.classList.toggle('panel-open', !!document.querySelector('dialog[open]')); }
+  function openDialog(dlg, opener) {
+    dlg._back = opener || document.activeElement;
+    if (dlg.showModal && !dlg.open) dlg.showModal();
+    syncBar();
+    var title = dlg.querySelector('h2');
+    if (title) el.sr.textContent = title.textContent;
   }
+  document.querySelectorAll('dialog').forEach(function (dlg) {
+    dlg.addEventListener('close', function () {
+      if (dlg === el.help && !store.seenHelp) { store.seenHelp = true; save(); }
+      syncBar();
+      if (dlg._back && dlg._back.focus) dlg._back.focus();
+    });
+  });
+  el.helpBtn.addEventListener('click', function () { openDialog(el.help, el.helpBtn); });
+  el.helpClose.addEventListener('click', function () { el.help.close(); });
   // After a game, the arrow keys flip through the styles (unless you're typing).
   document.addEventListener('keydown', function (e) {
     if (!game || !game.done || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
     if (e.key === 'ArrowLeft' && !el.prev.disabled) { e.preventDefault(); el.prev.click(); }
     else if (e.key === 'ArrowRight' && !el.next.disabled) { e.preventDefault(); el.next.click(); }
   });
-  el.archiveBtn.addEventListener('click', function () {
-    var open = el.archive.hidden;
-    el.archive.hidden = !open;
-    el.archiveBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) buildArchive();
-  });
-  el.statsBtn.addEventListener('click', function () { buildStats(); if (el.stats.showModal) el.stats.showModal(); else el.stats.setAttribute('open', ''); });
+  el.streak.addEventListener('click', function () { buildStats(); openDialog(el.stats, el.streak); });
+  el.statsBtn.addEventListener('click', function () { buildStats(); openDialog(el.stats, el.statsBtn); });
   el.shareBtn.addEventListener('click', function () {
     var text = shareString(), done = function () { el.copied.textContent = 'Copied. Paste it anywhere.'; };
     var fallback = function () {
@@ -408,48 +519,112 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
     else fallback();
   });
+  function copyShareText() {
+    var text = shareString();
+    var done = function () { el.copied.textContent = 'Copied. Paste it anywhere.'; el.sr.textContent = 'Result copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { el.copied.textContent = text; });
+    else { el.copied.textContent = text; }
+  }
+  el.shareImg.addEventListener('click', function () {
+    if (!game || game.kind === 'practice') return;
+    drawShareCard(function (blob) {
+      var file = new File([blob], 'redrawn.png', { type: 'image/png' });
+      var payload = { files: [file], text: shareString() };
+      if (navigator.canShare && navigator.canShare(payload)) {
+        navigator.share(payload).catch(function () { copyShareText(); });
+      } else copyShareText();
+    });
+  });
+  function drawShareCard(done) {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = c.height = 1080;
+      var x = c.getContext('2d');
+      x.fillStyle = '#020402';
+      x.fillRect(0, 0, 1080, 1080);
+      x.save();
+      x.filter = 'blur(28px)';
+      var scale = Math.max(1080 / img.width, 1080 / img.height) * 1.2;
+      var w = img.width * scale, h = img.height * scale;
+      x.drawImage(img, (1080 - w) / 2, (1080 - h) / 2, w, h);
+      x.restore();
+      x.fillStyle = 'rgba(2,4,2,.62)';
+      x.fillRect(0, 0, 1080, 1080);
+      x.textAlign = 'center';
+      x.fillStyle = '#8dff9c';
+      x.font = '96px VT323, monospace';
+      var num = dayNum(game.date) - dayNum(DATA.schedule.start) + 1;
+      x.fillText('REDRAWN #' + num, 540, 200);
+      var theme = themeOf(game.date);
+      x.fillStyle = '#d6ffdc';
+      x.font = '36px "IBM Plex Mono", monospace';
+      if (theme) x.fillText(theme, 540, 270);
+      x.font = '54px "IBM Plex Mono", monospace';
+      x.fillStyle = '#8dff9c';
+      x.fillText(squareRow(), 540, 560);
+      x.font = '40px "IBM Plex Mono", monospace';
+      x.fillText(outcomeLine(), 540, 660);
+      if (game.kind === 'archive') x.fillText('Archive', 540, 730);
+      x.fillStyle = '#7fc78a';
+      x.font = '32px "IBM Plex Mono", monospace';
+      x.fillText('nathanskown.dev/wip/redrawn/', 540, 980);
+      c.toBlob(function (blob) { done(blob); }, 'image/png');
+    };
+    img.src = game.puzzle.styles[0].src;
+  }
   function focusTop() {
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (!coarse && !game.done) el.input.focus();
   }
 
-  function buildArchive() {
-    var t = today(), start = DATA.schedule.start;
-    el.archiveList.innerHTML = '';
-    if (t < start) { el.archiveNote.textContent = 'The daily starts on ' + niceDate(start) + '. Past days will show up here.'; return; }
-    el.archiveNote.textContent = 'Past days. Playing one here doesn’t change your stats.';
-    for (var d = t; d >= start; d = addDays(d, -1)) {
-      var li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
-      var rec = store.days[d];
-      b.type = 'button';
-      b.textContent = niceDate(d) + (d === t ? ' (today) ' : ' ');
-      s.textContent = !rec || !rec.guesses.length ? 'not played' : !rec.done ? 'in progress' : rec.won ? 'won in ' + rec.guesses.length : 'missed';
-      b.appendChild(s);
-      b.addEventListener('click', (function (day) { return function () { startDaily(day); focusTop(); }; })(d));
-      li.appendChild(b);
-      el.archiveList.appendChild(li);
-    }
-  }
   function buildStats() {
     var st = store.stats;
-    var cells = [['Played', st.played], ['Win %', st.played ? Math.round(100 * st.wins / st.played) : 0], ['Streak', liveStreak()], ['Best', st.best], ['Wins', st.wins]];
+    var cells = [
+      ['Played', st.played || 0],
+      ['Win %', st.played ? Math.round(100 * st.wins / st.played) : 0],
+      ['Streak', liveStreak()],
+      ['Best', st.best || 0]
+    ];
     el.statsGrid.innerHTML = '';
     cells.forEach(function (c) {
       var d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
       dt.textContent = c[0]; dd.textContent = c[1];
       d.appendChild(dt); d.appendChild(dd); el.statsGrid.appendChild(d);
     });
-    var max = Math.max.apply(null, st.dist.concat([1]));
+    var rows = st.dist.map(function (n, i) { return [String(i + 1), n]; }).concat([['Skip', st.skipped || 0], ['Miss', st.missed || 0]]);
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
     el.dist.innerHTML = '';
-    st.dist.forEach(function (n, i) {
+    rows.forEach(function (r) {
       var li = document.createElement('li'), lab = document.createElement('span'), bar = document.createElement('b');
-      lab.textContent = String(i + 1);
-      bar.textContent = String(n);
-      bar.style.width = 'calc(24px + ' + Math.round(70 * n / max) + '%)';
-      if (game && game.kind === 'daily' && game.won && game.date === today() && game.plays.length === i + 1) bar.className = 'on';
+      lab.textContent = r[0];
+      bar.textContent = String(r[1]);
+      bar.style.width = 'calc(24px + ' + Math.round(70 * r[1] / max) + '%)';
+      if (game && game.kind === 'daily' && game.won && game.date === today() && String(game.plays.length) === r[0]) bar.className = 'on';
       li.appendChild(lab); li.appendChild(bar);
       el.dist.appendChild(li);
     });
+    paintMonth();
+  }
+  function paintMonth() {
+    var t = today(), y = +t.slice(0, 4), m = +t.slice(5, 7);
+    var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    var dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    el.cal.innerHTML = '';
+    el.cal.setAttribute('aria-label', 'Played days in ' + new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }));
+    'SMTWTFS'.split('').forEach(function (ch) {
+      var s = document.createElement('span'); s.textContent = ch; el.cal.appendChild(s);
+    });
+    for (var i = 0; i < first; i++) el.cal.appendChild(document.createElement('i'));
+    for (var day = 1; day <= dim; day++) {
+      var key = y + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      var cell = document.createElement('i');
+      cell.textContent = String(day);
+      var rec = store.days[key];
+      if (rec && (rec.done || (rec.plays && rec.plays.length) || (rec.guesses && rec.guesses.length))) cell.className = 'on';
+      if (key === t) cell.className = (cell.className ? cell.className + ' ' : '') + 'today';
+      el.cal.appendChild(cell);
+    }
   }
 
   /* ---------- boot ---------- */
@@ -459,14 +634,21 @@
     res[0].puzzles.forEach(function (p) { puzzles[p.id] = p; order.push(p.id); });
     DATA = { puzzles: puzzles, order: order, albums: res[1].albums, index: M.build(res[1].albums), schedule: res[2] };
     var t = today();
-    if (t < DATA.schedule.start) {
+    var arch = /[?&]archive=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+    if (arch && arch[1] < t && arch[1] >= DATA.schedule.start && startArchive(arch[1])) {
+      say('Archive. This play doesn’t change your streak.');
+    } else if (t < DATA.schedule.start) {
       startPractice(false);
       say('The daily starts on ' + niceDate(DATA.schedule.start) + '. Warm up with practice until then.');
-    } else {
-      startDaily(t);
+    } else if (!startDaily(t)) {
+      startPractice(false);
+      say('No daily for today. Practice is open.');
+    } else if (themeOf(t)) {
+      el.sr.textContent = "Today's theme: " + themeOf(t);
     }
-    if (!store.seenHelp) toggleHelp(true);  // first visit: show how to play once
-    else if (!coarse && !game.done) el.input.focus({ preventScroll: true });
+    paintStreak();
+    if (!store.seenHelp) openDialog(el.help, el.helpBtn);
+    else if (!coarse && game && !game.done) el.input.focus({ preventScroll: true });
   }).catch(function () {
     el.mode.textContent = 'Couldn’t load today’s cover. Check your connection and reload.';
     el.input.disabled = el.go.disabled = true;

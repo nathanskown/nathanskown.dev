@@ -42,8 +42,12 @@ puzzles.forEach((p) => {
   ok('puzzle ' + p.id + ' alt text differs per style', new Set(p.styles.map((s) => s.alt)).size === 6);
 });
 
-// Schedule: every day points at a real puzzle; unsafe covers never appear
-Object.entries(schedule.days).forEach(([d, id]) => ok('schedule ' + d + ' -> ' + id, puzzles.some((p) => p.id === id)));
+// Schedule: every day points at a real puzzle. A day may be an id string or { id, theme }.
+Object.entries(schedule.days).forEach(([d, entry]) => {
+  const id = typeof entry === 'string' ? entry : entry && entry.id;
+  ok('schedule ' + d + ' -> ' + id, puzzles.some((p) => p.id === id));
+  if (entry && typeof entry === 'object' && entry.theme != null) ok('schedule ' + d + ' theme', typeof entry.theme === 'string' && entry.theme.length > 0);
+});
 ok('no Houses of the Holy puzzle', !puzzles.some((p) => p.id === 'houses-of-the-holy'));
 
 console.log(n - fails + '/' + n + ' passed');
