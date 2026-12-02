@@ -120,11 +120,11 @@
      Each mode recolors the hero, morphs the wireframe into its own surface, and retypes the line under the
      headline with live numbers when they're in. Hovering a section card (or a mode tab) jumps to that mode. */
   var MODES = [
-    { k: 'mkt', word: 'MARKETS', rgb: [255, 191, 58], card: 'secMkt', fig: 'FIG.1 · IMPLIED VOL SURFACE · SIMULATED · MOVE TO TILT',
+    { k: 'mkt', word: 'MARKETS', rgb: [255, 191, 58], card: 'secMkt', fig: 'FIG.1 · DECORATIVE SURFACE · MOVE TO TILT',
       line: function (L) { return L.spx ? 'S&P 500 ' + L.spx + '  ·  quotes, filings & 13F ownership for any US ticker' : 'quotes, filings & 13F ownership for any US ticker'; } },
-    { k: 'sprt', word: 'SPORTS', rgb: [102, 230, 242], card: 'secSprt', fig: 'FIG.2 · WIN PROBABILITY FIELD · SIMULATED · MOVE TO TILT',
+    { k: 'sprt', word: 'SPORTS', rgb: [61, 242, 255], card: 'secSprt', fig: 'FIG.2 · DECORATIVE FIELD · MOVE TO TILT',
       line: function (L) { return (L.live ? L.live + ' games in progress  ·  ' : L.next ? 'next up: ' + L.next + '  ·  ' : '') + 'scores, odds & simulations, every league'; } },
-    { k: 'mus', word: 'MUSIC', rgb: [213, 139, 255], card: 'secMusic', fig: 'FIG.3 · SPECTRUM RIPPLE · SIMULATED · MOVE TO TILT',
+    { k: 'mus', word: 'MUSIC', rgb: [213, 139, 255], card: 'secMusic', fig: 'FIG.3 · DECORATIVE RIPPLE · MOVE TO TILT',
       line: function () { return 'name the song from a one-second clip  ·  new daily challenge every day'; } }
   ];
   var LIVE = window.NSKN_LIVE = window.NSKN_LIVE || {};
@@ -362,37 +362,7 @@
       ctx.beginPath();
       pts[js].forEach(function (p3, k) { if (k === 0) ctx.moveTo(p3[0], p3[1]); else ctx.lineTo(p3[0], p3[1]); });
       ctx.stroke(); ctx.shadowBlur = 0;
-      ctx.font = '10px "IBM Plex Mono", ui-monospace, monospace';
-      ctx.fillStyle = 'rgba(' + RGB + ',0.72)';
-      // keep every label fully inside the frame (narrow screens used to clip them)
-      var put = function (txt, x, y) { var tw2 = ctx.measureText(txt).width; ctx.fillText(txt, Math.max(4, Math.min(x, w - tw2 - 4)), y); };
-      var lab = function (u2, v2, txt, dx, dy) { var p4 = proj(u2, v2, zF); put(txt, p4[0] + dx, p4[1] + dy); };
-      var AX = [
-        { x: [['80%', -1], ['100%', 0], ['120%', 1]], xl: 'STRIKE / SPOT', y: [['1M', -1], ['6M', 0], ['2Y', 1]], yl: 'TENOR' },
-        { x: [['-14', -1], ['0', 0], ['+14', 1]], xl: 'SCORE MARGIN', y: [['Q1', -1], ['HALF', 0], ['END', 1]], yl: 'CLOCK' },
-        { x: [['-1', -1], ['0', 0], ['+1', 1]], xl: 'STEREO FIELD', y: [['20HZ', -1], ['1K', 0], ['20K', 1]], yl: 'FREQ' }
-      ][dom];
-      if (w >= 560) {  // axis labels only where there's room for them
-        AX.x.forEach(function (x) { lab(x[1], -1.12, x[0], -12, 13); });
-        lab(0, -1.4, AX.xl, -38, 15);
-        AX.y.forEach(function (x) { lab(1.12, x[1], x[0], 6, 4); });
-        lab(1.42, 0, AX.yl, 6, 18);
-      }
-      var sl = pts[js][NU - 1];
-      ctx.fillStyle = 'rgba(' + RGB + ',0.95)';
-      put(dom === 0 ? 'T=' + TENORS[js] : dom === 1 ? 'Q' + (1 + Math.floor(js / NV * 4)) + ' ' + p2(14 - (js * 7) % 15) + ':00' : 'BAR ' + (js + 1), sl[0] + 8, sl[1] + 3);
-      if (best) {
-        var bx = best[0], by = best[1];
-        var txt = dom === 0 ? 'MAX IV ' + (16 + (best[3] + 0.2) * 22).toFixed(1) + '%  [SIM]'
-          : dom === 1 ? 'WIN PROB ' + Math.min(99.9, 50 + (best[3] + 0.3) / 0.62 * 50).toFixed(1) + '%  [SIM]'
-          : 'PEAK ' + (-12 + best[3] * 40).toFixed(1) + ' dB  [SIM]';
-        var tw = ctx.measureText(txt).width, left = bx + 20 + tw > w - 8;
-        ctx.strokeStyle = 'rgba(' + RGB + ',1)'; ctx.lineWidth = 1;
-        ctx.strokeRect(bx - 3.5, by - 3.5, 7, 7);
-        ctx.beginPath(); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by - 34); ctx.lineTo(left ? bx - 14 : bx + 14, by - 34); ctx.stroke();
-        ctx.fillStyle = 'rgba(' + RGB + ',1)';
-        put(txt, left ? bx - 18 - tw : bx + 18, by - 30);
-      }
+      // no numbers on the hero: it is decoration, and made-up figures (IV, win %) would read as data
     }
     if (!reduced) requestAnimationFrame(draw);
   }
@@ -486,7 +456,7 @@
         var up = (t.pct || 0) >= 0;
         var px = x[0] === 'tnx' ? t.price.toFixed(2) + '%' : t.price.toLocaleString('en-US', { minimumFractionDigits: x[2], maximumFractionDigits: x[2] });
         return '<dt>' + esc(x[1]) + (offHours(t) ? ' <span class="nk-now-at">' + esc(new Date(t.time * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) + '</span>' : '') + '</dt><dd>' + px + '</dd><dd class="nk-chg' + (up ? '' : ' nk-dn') + '">' + chgTxt(t, up, true) + '</dd>';
-      }).join('');
+      }).join('') + '<dd class="nk-now-note">Yahoo Finance · delayed ~15 min</dd>';
       // hero line, MKT card and the scrolling ticker share these numbers
       var L = window.NSKN_LIVE || {}, spx = by.spx;
       if (spx && spx.price != null) {
@@ -517,10 +487,15 @@
       }
       if (L.onUpdate) L.onUpdate();
       var asof = document.getElementById('nowAsOf');
-      if (asof && d.asOf) asof.textContent = (cw ? 'Stocks: ' + cw : (sl === 'TODAY' ? 'Stocks: today · as of ' + hm(d.asOf * 1000) : 'As of ' + hm(d.asOf * 1000))) +
+      if (asof && d.asOf) asof.textContent = (cw ? 'Stocks: ' + cw : (sl === 'TODAY' ? 'Stocks: today · as of ' + hm(d.asOf * 1000) : 'As of ' + stamp(d.asOf * 1000))) +
         (tOld ? ' · some numbers as of ' + stamp(tOld) : '');
       render();
-    }).catch(function () { mk = ''; render(); });
+    }).catch(function () {
+      mk = '<dt class="nk-now-h">MARKETS</dt><dd class="nk-now-note">Market data could not be loaded right now.</dd>';
+      var cm = document.getElementById('cardMkt'); if (cm) cm.textContent = 'Market data unavailable right now';
+      var tl = document.querySelector('.nk-tick-l'); if (tl) tl.textContent = 'MKTS · DATA UNAVAILABLE';
+      render();
+    });
     // Ask for today's and tomorrow's games by date (New York game day). The undated scoreboard keeps showing
     // last night's finals until mid-morning, which made the panel say "no games" on days that have them.
     var ymd = function (ms) { return etDay(ms).replace(/-/g, ''); };
@@ -553,10 +528,11 @@
       L2.live = live.length;
       L2.next = next.length ? next[0].away + ' @ ' + next[0].home + ' ' + when(next[0].at) : '';
       var cs2 = document.getElementById('cardSprt');
-      if (cs2 && !failed) cs2.innerHTML = live.length ? '<span class="nk-live-dot"></span><b>' + live.length + ' IN PROGRESS</b> · ' + esc(live[0].L[0] + ' ' + live[0].away + ' ' + live[0].as + '-' + live[0].hs + ' ' + live[0].home)
+      if (cs2 && failed) cs2.textContent = 'Scores unavailable right now';
+      else if (cs2) cs2.innerHTML = live.length ? '<span class="nk-live-dot"></span><b>' + live.length + ' IN PROGRESS</b> · ' + esc(live[0].L[0] + ' ' + live[0].away + ' ' + live[0].as + '-' + live[0].hs + ' ' + live[0].home)
         : next.length ? 'NEXT · <b>' + esc(next[0].L[0] + ' ' + next[0].away + ' @ ' + next[0].home) + '</b> ' + esc(when(next[0].at)) : 'No games in the next day and a half';
       if (L2.onUpdate) L2.onUpdate();
-      var head = '<dt class="nk-now-h">SPORTS · ' + (live.length ? live.length + ' IN PROGRESS' : 'TODAY') + '</dt>';
+      var head = '<dt class="nk-now-h">SPORTS · ' + (live.length ? live.length + ' IN PROGRESS' : 'NEXT 36 HRS') + '</dt>';
       games = head + (rows.length ? rows.map(function (g) {
         var left = '<b class="nk-lg">' + g.L[0] + '</b> ' + (g.state === 'pre' ? esc(g.away) + ' @ ' + esc(g.home) : esc(g.away) + ' ' + esc(g.as) + ' @ ' + esc(g.home) + ' ' + esc(g.hs));
         var right = g.state === 'in' ? '<span class="nk-live">' + esc(g.detail) + '</span>' : g.state === 'pre' ? esc(when(g.at)) : 'FINAL';
@@ -577,7 +553,7 @@
   var get = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return null; }); };
   Promise.all([get('/data/finance/status.json'), get('/data/sports/status.json')]).then(function (rs) {
     var t = rs.map(function (s) { return s && Date.parse(s.updated); }).filter(function (x) { return x > 0; });
-    if (!t.length) return;
+    if (!t.length) { out.textContent = 'UNAVAILABLE'; return; }
     var d = new Date(Math.max.apply(null, t));
     // same zone label as the title-bar clock (CT, ET...), never a CST/CT mix
     var z = '';
