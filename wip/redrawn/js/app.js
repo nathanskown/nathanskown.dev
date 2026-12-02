@@ -75,8 +75,11 @@
   function puzzleIdFor(date) {
     var s = DATA.schedule, days = s.days;
     if (days[date]) return entryId(days[date]);
-    var keys = Object.keys(days).sort(), last = keys[keys.length - 1];
     if (date < s.start) return null;
+    // cycleFrom keeps the day after the schedule from being filled with a repeat
+    // when a day (Nevermind) is taken off the list.
+    var last = s.cycleFrom || Object.keys(days).sort().pop();
+    if (date <= last) return null;
     var n = DATA.order.length, past = dayNum(date) - dayNum(last) - 1, lap = Math.floor(past / n);
     var ids = DATA.order.slice(), r = rng(7919 + lap * 104729);
     for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
@@ -91,15 +94,58 @@
     } catch (e) { /* blocked or broken: start fresh */ }
     return migrate({ v: 1, days: {}, practice: null, stats: {} });
   }
+  function finiteNum(x) { return typeof x === 'number' && isFinite(x) ? x : null; }
   function migrate(s) {
     var st = s.stats || {};
-    if (!st.dist || st.dist.length < 6) st.dist = [0, 0, 0, 0, 0, 0];
-    if (st.skipped == null) st.skipped = 0;
-    if (st.missed == null) st.missed = 0;
-    if (!st.lastPlay && st.lastWin) { st.lastPlay = st.lastWin; st.lastResult = 'win'; }
-    s.stats = st;
+    if (!Array.isArray(st.dist)) st.dist = [];
+    for (var i = 0; i < 6; i++) if (finiteNum(st.dist[i]) == null) st.dist[i] = 0;
+    st.dist.length = 6;
+    var missing = {};
+    ['played', 'wins', 'streak', 'best', 'skipped', 'missed'].forEach(function (k) {
+      var n = finiteNum(st[k]);
+      if (n == null) { st[k] = 0; missing[k] = true; }
+      else st[k] = n;
+    });
     s.days = s.days || {};
+    if (!st.lastPlay && st.lastWin) { st.lastPlay = st.lastWin; st.lastResult = 'win'; }
+    backfillStats(st, s.days, missing);
+    s.stats = st;
     return s;
+  }
+  // Only fills a counter that was missing, and only from days that are finished.
+  function backfillStats(st, days, missing) {
+    var done = [];
+    Object.keys(days).forEach(function (d) {
+      var rec = days[d];
+      if (!rec || rec.done !== true) return;
+      var skipped = !!rec.skipped || (rec.plays || []).some(function (p) { return p.k === 'forfeit'; });
+      done.push({ date: d, won: !!rec.won, skipped: !rec.won && skipped });
+    });
+    if (!done.length) return;
+    done.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    if (missing.played) st.played = done.length;
+    if (missing.wins) st.wins = done.filter(function (x) { return x.won; }).length;
+    if (missing.skipped) st.skipped = done.filter(function (x) { return x.skipped; }).length;
+    if (missing.missed) st.missed = done.filter(function (x) { return !x.won && !x.skipped; }).length;
+    var best = 0, run = 0, prev = null;
+    done.forEach(function (x) {
+      run = x.won && prev && x.date === addDays(prev, 1) ? run + 1 : (x.won ? 1 : 0);
+      if (run > best) best = run;
+      prev = x.date;
+    });
+    var last = done[done.length - 1], cur = 0;
+    if (last.won) {
+      cur = 1;
+      for (var i = done.length - 2; i >= 0; i--) {
+        if (!done[i].won || done[i].date !== addDays(done[i + 1].date, -1)) break;
+        cur++;
+      }
+      var t = today();
+      if (last.date !== t && last.date !== addDays(t, -1)) cur = 0;
+    }
+    if (missing.best) st.best = best;
+    if (missing.streak) st.streak = cur;
+    if (!st.lastPlay) { st.lastPlay = last.date; st.lastResult = last.won ? 'win' : 'loss'; }
   }
   function save() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { /* storage blocked: progress lasts this visit only */ } }
   function liveStreak() {
@@ -116,12 +162,12 @@
   }
   function recordDaily(g) {
     var st = store.stats, prev = st.lastPlay, prevResult = st.lastResult;
-    st.played++;
+    st.played = (st.played || 0) + 1;
     st.lastPlay = g.date;
     if (g.won) {
-      st.wins++;
+      st.wins = (st.wins || 0) + 1;
       var bucket = g.plays.length - 1;
-      if (bucket >= 0 && bucket < 6) st.dist[bucket]++;
+      if (bucket >= 0 && bucket < 6) st.dist[bucket] = (st.dist[bucket] || 0) + 1;
       st.streak = (prevResult === 'win' && prev === addDays(g.date, -1)) ? (st.streak || 0) + 1 : 1;
       st.best = Math.max(st.best || 0, st.streak);
       st.lastWin = g.date;
@@ -129,8 +175,8 @@
     } else {
       st.streak = 0;
       st.lastResult = 'loss';
-      if (g.plays.some(function (p) { return p.k === 'forfeit'; })) st.skipped++;
-      else st.missed++;
+      if (g.plays.some(function (p) { return p.k === 'forfeit'; })) st.skipped = (st.skipped || 0) + 1;
+      else st.missed = (st.missed || 0) + 1;
     }
   }
 
@@ -186,7 +232,8 @@
   }
   function persist() {
     var rec = { id: game.puzzle.id, guesses: game.guesses.slice(), plays: game.plays.map(function (p) { return { k: p.k, id: p.id }; }), done: game.done, won: game.won, skipped: !!game.skipped };
-    if (game.kind === 'daily') store.days[game.date] = rec; else store.practice = rec;
+    if (game.kind === 'daily' || game.kind === 'archive') store.days[game.date] = rec;
+    else if (game.kind === 'practice') store.practice = rec;
     save();
   }
 
@@ -224,7 +271,9 @@
   });
   function render(quiet) {
     var g = game, t = today();
-    if (g.kind === 'daily') {
+    if (g.kind === 'archive') {
+      el.mode.textContent = 'Archive · ' + niceDate(g.date);
+    } else if (g.kind === 'daily') {
       el.mode.textContent = (g.date === t ? 'Daily · ' : 'Archive · ') + niceDate(g.date);
     } else {
       el.mode.textContent = 'Practice · doesn’t count toward your stats' + (t < DATA.schedule.start ? ' · daily starts ' + niceDate(DATA.schedule.start) : '');
@@ -428,21 +477,24 @@
   el.nextRedraw.addEventListener('click', nextRedraw);
   el.skipPuzzle.addEventListener('click', function () {
     if (!game || game.done) return;
-    if (el.skipAsk.showModal) el.skipAsk.showModal();
+    openDialog(el.skipAsk, el.skipPuzzle);
   });
   el.skipAsk.addEventListener('close', function () { if (el.skipAsk.returnValue === 'yes') giveUp(); });
   el.practiceBtn.addEventListener('click', function () { startPractice(game && game.kind === 'practice'); focusTop(); });
   el.practiceBtn2.addEventListener('click', function () { startPractice(true); focusTop(); });
   el.dailyBtn.addEventListener('click', function () { startDaily(today()); focusTop(); });
+  function syncBar() { document.body.classList.toggle('panel-open', !!document.querySelector('dialog[open]')); }
   function openDialog(dlg, opener) {
     dlg._back = opener || document.activeElement;
     if (dlg.showModal && !dlg.open) dlg.showModal();
+    syncBar();
     var title = dlg.querySelector('h2');
     if (title) el.sr.textContent = title.textContent;
   }
   document.querySelectorAll('dialog').forEach(function (dlg) {
     dlg.addEventListener('close', function () {
       if (dlg === el.help && !store.seenHelp) { store.seenHelp = true; save(); }
+      syncBar();
       if (dlg._back && dlg._back.focus) dlg._back.focus();
     });
   });

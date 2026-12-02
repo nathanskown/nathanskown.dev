@@ -1,5 +1,6 @@
 {
  "start": "2026-12-07",
+ "cycleFrom": "2027-04-23",
  "days": {
   "2026-12-07": {
    "id": "dark-side-of-the-moon"
@@ -425,9 +426,6 @@
   },
   "2027-04-22": {
    "id": "recovery-eminem"
-  },
-  "2027-04-23": {
-   "id": "nevermind-nirvana"
   }
  }
 }

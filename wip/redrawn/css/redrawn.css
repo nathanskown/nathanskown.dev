@@ -104,11 +104,12 @@ a.rd-btn{display:inline-flex;align-items:center;justify-content:center;text-deco
 
 :where(.rd) :focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 
-/* short screens (phone keyboard up): drop the extras first; the drawing keeps at least 200px */
+/* short screens (phone keyboard up): drop the extras first; the style caption stays above the guess bar */
+body.panel-open #bar{display:none}
 @media (max-height:620px){
   .rd-title,.rd-credit,.rd-foot{display:none}
   .rd-mode{margin:4px 0}
-  .rd-frame{width:min(100%,max(200px,calc(100dvh - 210px)))}
+  .rd-frame{width:min(100%,max(140px,calc(100dvh - var(--bar-h) - 160px)))}
   .rd-left{display:none}
   .rd{--bar-h:124px}
 }
