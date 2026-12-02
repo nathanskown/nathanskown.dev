@@ -14,7 +14,10 @@
 
 .rd-main{width:100%;max-width:600px;margin:0 auto;padding:10px 12px 20px;box-sizing:border-box;min-width:0;flex:1 0 auto}
 .rd-title{margin:0;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:44px;line-height:1;color:var(--hi);text-shadow:0 0 6px var(--glow)}
-.rd-mode{margin:2px 0 10px;color:var(--dim);font-size:var(--fs)}
+.rd-mode{margin:2px 0 6px;color:var(--dim);font-size:var(--fs)}
+.rd-theme{margin:0 0 10px;color:var(--hi);font-size:var(--fs)}
+.rd-streak{letter-spacing:0}
+a.rd-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 .rd-note{color:var(--dim);font-size:var(--fs-sm)}
 
 .rd-help{border:1px solid var(--line);padding:10px 12px;margin:0 0 12px;background:#000}
@@ -55,9 +58,10 @@
 .rd-primary{background:var(--g);border-color:var(--g);color:#000;text-shadow:none;font-weight:600}
 .rd-primary:hover{background:var(--hi);color:#000}
 .rd-more{margin:8px 0}
-.rd-archive ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
-.rd-archive button{width:100%;text-align:left;min-height:44px;padding:0 10px;background:transparent;border:1px solid var(--line);cursor:pointer;color:var(--hi)}
-.rd-archive button span{color:var(--dim)}
+.rd-archive{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.rd-archive a,.rd-archive button{width:100%;text-align:left;min-height:44px;padding:8px 10px;background:transparent;border:1px solid var(--line);cursor:pointer;color:var(--hi);display:flex;flex-direction:column;justify-content:center;gap:2px;text-decoration:none;box-sizing:border-box}
+.rd-archive span{color:var(--dim);font-size:var(--fs-sm)}
+.rd-arch{padding-bottom:24px}
 .rd-credit{margin:16px 0 0;color:var(--dim);font-size:var(--fs-sm)}
 
 /* the guess bar stays on the bottom edge, above the phone keyboard (--kb is set from visualViewport) */
@@ -79,7 +83,12 @@
 .rd-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:6px 12px 10px;color:var(--dim);font-size:var(--fs);border-top:1px solid var(--line)}
 .rd-foot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--hi)}
 
-.rd-dialog{max-width:min(420px,calc(100vw - 24px));padding:16px;background:#000;color:var(--g);border:1px solid var(--g);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:var(--fs)}
+.rd-dialog{max-width:min(420px,calc(100vw - 24px));max-height:min(78dvh,640px);overflow:auto;padding:16px;background:#000;color:var(--g);border:1px solid var(--g);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:var(--fs)}
+.rd-dialog p{margin:0 0 8px;font-size:var(--fs)}
+.rd-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 10px}
+.rd-cal span,.rd-cal i{display:flex;align-items:center;justify-content:center;min-height:32px;font-style:normal;font-size:var(--fs-sm);color:var(--dim)}
+.rd-cal i.on{background:var(--g);color:#000}
+.rd-cal i.today{outline:1px solid var(--hi)}
 .rd-dialog::backdrop{background:rgba(0,0,0,.75)}
 .rd-dialog h2{margin:0 0 10px;font-size:var(--fs-lg);color:var(--hi)}
 .rd-dialog h3{margin:14px 0 6px;font-size:var(--fs);color:var(--hi)}
