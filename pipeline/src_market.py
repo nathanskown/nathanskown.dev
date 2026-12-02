@@ -90,15 +90,25 @@ def spark(symbols):
 
 def treasury_curve():
     """Daily par yield curve from treasury.gov: latest row and the row ~1 month earlier."""
+    # treasury.gov retired the old ".../daily-treasury-rates.csv/<year>/all" download (HTTP 404 from Dec 1 2026) and now
+    # publishes one archive file per year plus a current-month file. Each file is fetched on its own so one missing
+    # file (e.g. last year's) can't stop the curve; the run only fails if none of them load.
+    base = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"
     year = datetime.now(timezone.utc).year
-    rows = []
-    for y in (year - 1, year):
-        url = (f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all"
-               f"?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv")
-        text = get(url, kind="text")
-        rows += list(csv.DictReader(io.StringIO(text.lstrip("﻿"))))
+    urls = [f"{base}/daily-treasury-rate-archives/par-yield-curve-rates-{y}.csv" for y in (year - 1, year)]
+    urls.append(f"{base}/current-month/par-yield-curve/csv/current-month.csv")
+    by_date, errors = {}, []
+    for url in urls:
+        try:
+            text = get(url, kind="text")
+            for row in csv.DictReader(io.StringIO(text.lstrip("﻿"))):
+                if re.fullmatch(r"\d{2}/\d{2}/\d{4}", (row.get("Date") or "").strip()):
+                    by_date[row["Date"].strip()] = row
+        except Exception as e:  # noqa: BLE001 - keep going with the other files
+            errors.append(f"{url.rsplit('/', 1)[-1]}: {e}")
+    rows = list(by_date.values())
     if not rows:
-        raise RuntimeError("no treasury rows")
+        raise RuntimeError("no treasury rows; " + "; ".join(errors))
 
     def d(row):
         return datetime.strptime(row["Date"], "%m/%d/%Y")
