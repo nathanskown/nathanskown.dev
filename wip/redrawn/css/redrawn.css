@@ -1,5 +1,5 @@
 /* Redrawn: the WIP game page. Colors come from .nk in assets/site.css (green home tokens); no new palette. */
-.rd{--bar-h:112px;--kb:0px;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
+.rd{--bar-h:168px;--kb:0px;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
 .rd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rd :where(button,input){font:inherit;color:inherit}
 .rd a{color:var(--hi)}
@@ -36,6 +36,7 @@
 .rd-history li span:last-child{overflow-wrap:anywhere}
 .rd-history .x{color:#ff5f56}
 .rd-history .ok{color:#4ade80}
+.rd-history .sk{color:var(--hi)}
 
 .rd-result{border:1px solid var(--g);padding:12px;margin:0 0 12px;background:#000}
 .rd-result h2{margin:0 0 4px;font-size:var(--fs-lg);color:var(--hi)}
@@ -57,7 +58,10 @@
 
 /* the guess bar stays on the bottom edge, above the phone keyboard (--kb is set from visualViewport) */
 .rd-bar{position:fixed;left:0;right:0;bottom:var(--kb);z-index:50;margin:0;padding:8px 12px calc(6px + env(safe-area-inset-bottom));background:#050805;border-top:1px solid var(--line)}
-.rd-barrow{display:flex;gap:8px;max-width:576px;margin:0 auto}
+.rd-barrow{display:flex;flex-wrap:nowrap;gap:8px;max-width:576px;margin:0 auto}
+.rd-acts{display:flex;flex-wrap:nowrap;gap:8px;max-width:576px;margin:8px auto 0}
+.rd-acts .rd-btn{flex:1 1 0;min-width:0;min-height:44px;padding:0 8px}
+.rd-acts .rd-btn:disabled{opacity:.4;cursor:default;border-color:var(--line);color:var(--dim)}
 .rd-bar input{flex:1 1 auto;min-width:0;min-height:44px;padding:0 10px;font-size:16px;background:#000;border:1px solid var(--dim);color:var(--hi)}
 .rd-bar input::placeholder{color:var(--dim)}
 .rd-go{min-height:44px;min-width:64px;text-align:center;justify-content:center;background:var(--g);border:1px solid var(--g);color:#000;text-shadow:none;font-weight:600;cursor:pointer}
@@ -93,7 +97,7 @@
   .rd-mode{margin:4px 0}
   .rd-frame{width:min(100%,max(200px,calc(100dvh - 210px)))}
   .rd-left{display:none}
-  .rd{--bar-h:64px}
+  .rd{--bar-h:124px}
 }
 @media (min-width:761px){.rd-title{font-size:56px}}
 @media (prefers-reduced-motion:reduce){.rd-frame img{transition:none}.rd-frame.swap img{opacity:1}}
