@@ -157,6 +157,15 @@ def between(src, start, end):
     return src[i:src.index(end, i)]
 
 
+# The no-JavaScript block: readable terminal text without JavaScript, off screen (as before) with it.
+PRE_CSS = (".dc-pre{max-width:980px;margin:0 auto;padding:20px 16px 40px;min-height:0}"
+           ".dc-pre h1{font-family:'VT323',ui-monospace,monospace;font-size:40px;font-weight:400;color:var(--hi);margin:0 0 6px}"
+           ".dc-pre h2{font-size:var(--fs-md);color:var(--hi);margin:22px 0 6px;letter-spacing:calc(.08em*var(--ls,1));text-transform:uppercase}"
+           ".dc-pre p,.dc-pre li{margin:4px 0}.dc-pre ul{padding-left:18px}.dc-nav a{display:inline-block;padding:10px 12px 10px 0}"
+           ".dc-pre table{width:100%;max-width:560px}.dc-pre td,.dc-pre th{padding:4px 12px 4px 0;text-align:left;font-weight:400}.dc-pre .r{text-align:right}"
+           ".js .dc-pre{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;min-height:0;padding:0}")
+
+
 def build_page(path, cfg, props, title, section="", route=""):
     src = path.read_text()
     body = between(src, "</helmet>", "</x-dc>")
@@ -179,9 +188,15 @@ def build_page(path, cfg, props, title, section="", route=""):
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": full, "description": desc, "url": url,
                      "isPartOf": {"@type": "WebSite", "name": "NSKN Terminal", "url": SITE + "/"},
                      "author": {"@type": "Person", "name": "Nathan Skown", "url": SITE + "/about/"}}, separators=(",", ":")).replace("</", "<\\/")
-    pre = (f'<div id="app"><div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">'
+    # What a visitor without JavaScript (and a crawler or link preview) sees: the title, summary, links and a snapshot
+    # of the latest data. The Worker (worker/snapshot.js) fills the data-snap slot as the page is served. With JavaScript
+    # on, the class set in <head> moves this block off screen before it paints, and the runtime replaces it on mount.
+    snap = props.get("lg") and props.get("id") and f"team:{props['lg']}:{props['id']}" or section
+    pre = (f'<div id="app"><div class="t dc-pre">'
            f'<h1>{html.escape(title)}</h1><p>{html.escape(desc)}</p>'
-           f'<p><a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Music</a> <a href="/about/">About</a> <a href="/under-the-hood/">Under the hood</a></p></div></div>')
+           f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Music</a> <a href="/about/">About</a> <a href="/under-the-hood/">Under the hood</a></p>'
+           f'<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
+           f'<noscript><p class="dim">Turn on JavaScript for live, interactive numbers. This is the latest snapshot.</p></noscript></div></div>')
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -206,10 +221,11 @@ def build_page(path, cfg, props, title, section="", route=""):
 <noscript><link href="{FONTS}" rel="stylesheet"></noscript>
 <script type="application/ld+json">{ld}</script>
 <link rel="stylesheet" href="/{cfg["css"]}">
+<script>document.documentElement.className+=' js'</script>
+<style>{PRE_CSS}</style>
 </head>
 <body>
 {pre}
-<noscript><p style="font-family:monospace;padding:24px">This terminal needs JavaScript turned on.</p></noscript>
 <script>window.DC_ROUTES={routes};window.DC_TREE={tree};</script>
 <script src="/assets/dc-runtime.js"></script>
 {scripts}<script>

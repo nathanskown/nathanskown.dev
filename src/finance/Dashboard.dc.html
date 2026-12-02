@@ -455,7 +455,7 @@ class Component extends DCLogic {
     // start page: visitors who chose another page land there when they arrive from outside Market Analysis
     var home = PREFS.get('fin.home', 'dashboard'), dest = CZ.home.filter(function (h) { return h[0] === home; })[0];
     if (dest && dest[2] && !/\/finance\//.test(document.referrer || '') && (window.DC_ROUTES || {})[dest[2]]) { location.replace(window.DC_ROUTES[dest[2]]); return; }
-    DC.load('/data/finance/quotes/index.json').then(function (j) { self.setState({ qidx: j }); self.loadWatch(); }, function () { self.loadWatch(); });
+    DC.load('/data/finance/quotes/index.json').then(function (j) { self.setState({ qidx: j }); self.loadWatch(); }, function () { self.setState({ qidxErr: true }); self.loadWatch(); });
     DC.load('/data/finance/odds.json').then(function (j) { self.setState({ odds: j }); }).catch(function () {});
     ['dashboard', 'macro', 'earnings'].forEach(function (k) {
       DC.load('/data/finance/' + k + '.json').then(function (j) { var o = {}; o[k] = j; self.setState(o); }).catch(function () { var o = {}; o[k + 'Err'] = true; self.setState(o); });
@@ -577,7 +577,7 @@ class Component extends DCLogic {
     var tradeClock = idxTime ? F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL : '';
     var stockAsOf = tradeClock ? 'as of ' + tradeClock : '';
     var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + (ixic ? ' · Nasdaq ' + F.pct(ixic.pct) : '') + (rut ? ' · Russell 2000 ' + F.pct(rut.pct) : '') +
-      (idxTime ? (sessTag ? ' · ' + sessDay + ' close, last trade ' + tradeClock : ' · ' + stockAsOf) : '') : (st.dashboardErr ? 'Market data is not available yet. The first refresh runs within the hour.' : 'Loading market data…');
+      (idxTime ? (sessTag ? ' · ' + sessDay + ' close, last trade ' + tradeClock : ' · ' + stockAsOf) : '') : (st.dashboardErr ? 'Market data could not be loaded right now. The page tries again every 5 minutes.' : 'Loading market data…');
     var macroRows = (M.latest || []).slice(0, 6).map(function (m) {
       // weekly series (jobless claims) are dated by the week they cover, monthly ones by month
       var weekly = /^(ICSA|CCSA|IC4WSA)$/.test(m.id || '') || /claims/i.test(m.n || '');
@@ -628,7 +628,7 @@ class Component extends DCLogic {
     (D.watch || []).forEach(function (w) { qi[w.sym] = w; });
     ((st.qidx || {}).tickers || []).forEach(function (t) { if (!qi[t.sym]) { qi[t.sym] = t; nightly[t.sym] = true; } });
     var watch = wlist.map(function (sym) {
-      var live = (st.wq || {})[sym], w = live || qi[sym] || { sym: sym, name: 'Loading…' }, prior = !live && nightly[sym];
+      var live = (st.wq || {})[sym], w = live || qi[sym] || { sym: sym, name: st.qidx || st.qidxErr ? '' : 'Loading…' }, prior = !live && nightly[sym];
       // every row says when its move is from unless it is today's open session: 'FRI CLOSE', or 'prior close' for the nightly file
       var tag = w.price === undefined ? '' : (live ? '' : asOfTxt(oldAt(w.asOf))) || (w.time ? F.sess(w.time, true) : (prior ? 'prior close' : sessTag ? F.sess(idxTime, true) : ''));
       return { t: sym, n: w.name || '', px: w.price === undefined ? '—' : F.usd(w.price, 2), href: 'Main.dc.html?sym=' + sym, chg: w.pct === undefined ? '' : F.pct(w.pct) + (tag ? ' · ' + tag : ''), color: (w.pct || 0) >= 0 ? UP : DN };
