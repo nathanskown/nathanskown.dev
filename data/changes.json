@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-03T03:40:43+00:00",
+ "updated": "2026-12-03T04:03:28+00:00",
  "items": [
+  {
+   "at": "2026-12-03T04:03:03+00:00",
+   "msg": "Add 59 Redrawn albums for practice. (#162)"
+  },
   {
    "at": "2026-12-03T03:17:51+00:00",
    "msg": "Site audit: pages work without JavaScript, real headings, honest empty states (#160)"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-01T20:21:59+00:00",
    "msg": "Give sideways-scrolling market tables a keyboard stop after the rows load. (#148)"
-  },
-  {
-   "at": "2026-12-01T20:16:29+00:00",
-   "msg": "Use one market clock on the dashboard hero and the stock panels (#147)"
   }
  ]
 }
