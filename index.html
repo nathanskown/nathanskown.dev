@@ -63,7 +63,7 @@
 
 <main class="nk-center" id="main" tabindex="-1">
 <div class="nk-ph"><span>NSKN » Home</span></div>
-<div class="nk-tick nk-tick-wait" aria-label="Market ticker"><span class="nk-tick-l">MKTS · HOURLY</span><div class="nk-tick-win"><div class="nk-tick-track" id="tickTrack"></div></div></div>
+<div class="nk-tick nk-tick-wait" aria-label="Market ticker"><span class="nk-tick-l" id="tickLabel">MKTS</span><div class="nk-tick-win"><div class="nk-tick-track" id="tickTrack"></div></div></div>
 
 <div class="nk-hero" id="hero">
 <canvas class="nk-canvas" id="surface" aria-hidden="true"></canvas>
@@ -73,7 +73,7 @@
 <p class="nk-typed"><span class="nk-gt">&gt;</span> <span id="typed"></span><span class="nk-caret" aria-hidden="true"></span></p>
 <div class="nk-modes" aria-label="Modes">
 <button type="button" class="nk-mode" aria-pressed="false" data-mode="0" style="--mc:#ffbf3a"><span>01 MARKETS</span><i class="nk-mode-bar"></i></button>
-<button type="button" class="nk-mode" aria-pressed="false" data-mode="1" style="--mc:#66e6f2"><span>02 SPORTS</span><i class="nk-mode-bar"></i></button>
+<button type="button" class="nk-mode" aria-pressed="false" data-mode="1" style="--mc:#3df2ff"><span>02 SPORTS</span><i class="nk-mode-bar"></i></button>
 <button type="button" class="nk-mode" aria-pressed="false" data-mode="2" style="--mc:#d58bff"><span>03 MUSIC</span><i class="nk-mode-bar"></i></button>
 </div>
 
@@ -85,7 +85,7 @@
 <span class="nk-sec-live" id="cardMkt">Loading markets…</span>
 <span class="nk-sec-go"><span>OPEN MARKET ANALYSIS</span><span aria-hidden="true">→</span></span>
 </a>
-<a class="nk-sec" id="secSprt" href="/sports/" style="--g:#66e6f2;--glow:rgba(102,230,242,.18);--line:#12363b">
+<a class="nk-sec" id="secSprt" href="/sports/" style="--g:#3df2ff;--glow:rgba(61,242,255,.18);--line:#0f3a3f">
 <span class="nk-sec-t">SPORTS</span>
 <span class="nk-sec-d">Scores · game center · team pages · playoff odds · matchup simulator · injuries · pick track record</span>
 <span class="nk-sec-live" id="cardSprt">Loading scores…</span>
@@ -161,7 +161,7 @@
 <footer>
 <div class="nk-status">
 <span><a href="/about/">About</a> · <a href="/under-the-hood/">Under the hood</a> · <a href="/editions/">Editions</a> · <a href="/status/">Status</a></span>
-<span>Prices are delayed and refreshed hourly while markets are open. Not investment advice.</span>
+<span>Prices: Yahoo Finance, delayed ~15 min · saved data files update hourly. Not investment advice.</span>
 <span>© 2026 NATHAN SKOWN</span>
 </div>
 </footer>
@@ -176,6 +176,6 @@
 </div>
 
 </div>
-<script src="/assets/landing.js?v=96d41d2e" defer></script>
+<script src="/assets/landing.js?v=09b00779" defer></script>
 </body>
 </html>

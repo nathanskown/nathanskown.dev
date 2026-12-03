@@ -8,6 +8,7 @@ import { allowRequest, tooMany } from "./guard.js";
 import { runScheduled } from "./cron.js";
 import { handleBreach, BreachBoard } from "./breach.js";
 import { wantsSnapshot, addSnapshot } from "./snapshot.js";
+import { handleRedrawn } from "./redrawn.js";
 
 export { MusicBoard, BreachBoard };
 
@@ -112,6 +113,7 @@ export default {
     else if (url.pathname === "/api/live") resp = await handleLive(request, env, ctx);
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);
     else if (url.pathname.startsWith("/api/breach/")) resp = await handleBreach(request, env);
+    else if (url.pathname.startsWith("/api/redrawn/")) resp = await handleRedrawn(request, env);
     else if (request.method === "GET" && wantsSnapshot(url)) {
       // pages that carry a data snapshot for visitors without JavaScript (worker/snapshot.js): always fetch the whole file
       const plain = new Headers(request.headers);

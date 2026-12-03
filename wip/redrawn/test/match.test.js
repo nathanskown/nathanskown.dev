@@ -7,7 +7,8 @@ const M = require('../js/match.js');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
 const albums = read('catalog.json').albums;
 const puzzles = read('puzzles.json').puzzles;
-const schedule = read('schedule.json');
+// The schedule lives in the Worker (not served), so the answers aren't in the page's files.
+const schedule = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'worker', 'redrawn-schedule.json'), 'utf8'));
 const I = M.build(albums);
 let fails = 0, n = 0;
 const ok = (name, pass) => { n++; if (!pass) { fails++; console.log('FAIL ' + name); } };
@@ -42,9 +43,24 @@ puzzles.forEach((p) => {
   ok('puzzle ' + p.id + ' alt text differs per style', new Set(p.styles.map((s) => s.alt)).size === 6);
 });
 
-// Schedule: every day points at a real puzzle; unsafe covers never appear
-Object.entries(schedule.days).forEach(([d, id]) => ok('schedule ' + d + ' -> ' + id, puzzles.some((p) => p.id === id)));
+// Schedule: every day points at a real puzzle. A day may be an id string or { id, theme }.
+Object.entries(schedule.days).forEach(([d, entry]) => {
+  const id = typeof entry === 'string' ? entry : entry && entry.id;
+  ok('schedule ' + d + ' -> ' + id, puzzles.some((p) => p.id === id));
+  if (entry && typeof entry === 'object' && entry.theme != null) ok('schedule ' + d + ' theme', typeof entry.theme === 'string' && entry.theme.length > 0);
+});
 ok('no Houses of the Holy puzzle', !puzzles.some((p) => p.id === 'houses-of-the-holy'));
+
+const retag = {
+  'dookie-green-day': 'punk', 'blink-182-blink-182': 'punk', 'enema-of-the-state-blink-182': 'punk',
+  'weezer-blue': 'alternative', 'currents-tame-impala': 'alternative', 'am-arctic-monkeys': 'alternative',
+  'sublime-sublime': 'alternative', 'unknown-pleasures': 'alternative', 'blood-sugar-sex-magik-red-hot-chili-peppers': 'alternative'
+};
+puzzles.forEach((p) => {
+  ok('difficulty ' + p.id, p.difficulty === 'easy' || p.difficulty === 'medium' || p.difficulty === 'hard');
+  if (retag[p.id]) ok('retag ' + p.id, p.genre === retag[p.id]);
+});
+ok('practice excludes two albums', puzzles.filter((p) => p.practiceExclude).map((p) => p.id).sort().join() === 'my-beautiful-dark-twisted-fantasy-kanye-west,nevermind-nirvana');
 
 console.log(n - fails + '/' + n + ' passed');
 process.exit(fails ? 1 : 0);

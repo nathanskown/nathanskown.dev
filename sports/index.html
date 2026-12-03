@@ -75,7 +75,7 @@ class Component extends DCLogic {
         return [lg, b];
       }, function () { return [lg, { err: true, events: [] }]; });
     });
-    list.forEach(function (lg) { if (SD.LEAGUES[lg].teams && !self.state.models[lg]) SD.data('model/' + lg + '.json').then(function (m) { var o = Object.assign({}, self.state.models); o[lg] = m; self.setState({ models: o }); }, function () { var o = Object.assign({}, self.state.modelErr); o[lg] = true; self.setState({ modelErr: o }); }); });
+    list.forEach(function (lg) { if (SD.LEAGUES[lg].teams && !self.state.models[lg]) SD.data('model/' + lg + '.json').then(function (m) { var o = Object.assign({}, self.state.models); o[lg] = m; self.setState({ models: o }); }, function () { var o = Object.assign({}, self.state.models); o[lg] = { err: true }; self.setState({ models: o }); }); });
     Promise.all(jobs).then(function (rs) {
       var boards = Object.assign({}, self.state.boards);
       rs.forEach(function (r) { boards[r[0] + ':' + day] = r[1]; });
@@ -93,8 +93,8 @@ class Component extends DCLogic {
   }
   loadFollow(f) {
     var self = this;
-    SD.schedule(f.lg, f.id).then(function (s) { var o = Object.assign({}, self.state.fsched); o[f.lg + ':' + f.id] = s; self.setState({ fsched: o }); }, function () { var o = Object.assign({}, self.state.fschedErr); o[f.lg + ':' + f.id] = true; self.setState({ fschedErr: o }); });
-    if (SD.LEAGUES[f.lg] && SD.LEAGUES[f.lg].teams && !this.state.models[f.lg]) SD.data('model/' + f.lg + '.json').then(function (m) { var o = Object.assign({}, self.state.models); o[f.lg] = m; self.setState({ models: o }); }, function () {});
+    SD.schedule(f.lg, f.id).then(function (s) { var o = Object.assign({}, self.state.fsched); o[f.lg + ':' + f.id] = s; self.setState({ fsched: o }); }, function () { var o = Object.assign({}, self.state.fsched); o[f.lg + ':' + f.id] = { err: true }; self.setState({ fsched: o }); });
+    if (SD.LEAGUES[f.lg] && SD.LEAGUES[f.lg].teams && !this.state.models[f.lg]) SD.data('model/' + f.lg + '.json').then(function (m) { var o = Object.assign({}, self.state.models); o[f.lg] = m; self.setState({ models: o }); }, function () { var o = Object.assign({}, self.state.models); o[f.lg] = { err: true }; self.setState({ models: o }); });
   }
   hint(idx) {
     // three random teams from different leagues as examples, picked once per visit
@@ -125,7 +125,8 @@ class Component extends DCLogic {
       }); });
     }
     var mine = S.follows.map(function (f, i) { return { f: f, i: i, on: SD.inSeason(f.lg, f.id) }; }).sort(function (a, b) { return (b.on - a.on) || (a.i - b.i); }).map(function (o) { return o.f; }).map(function (f) {
-      var t = info[f.lg + ':' + f.id] || {}, s = S.fsched[f.lg + ':' + f.id], last = null, next = null;
+      var t = info[f.lg + ':' + f.id] || {}, s = S.fsched[f.lg + ':' + f.id], sErr = !!(s && s.err), last = null, next = null;
+      if (sErr) s = null;
       if (s) { s.games.forEach(function (g) { if (g.done) last = g; else if (!next && g.state !== 'post') next = g; }); }
       var opp = function (g) { return (g.home || g.neutral ? 'vs ' : 'at ') + (g.opp.abbr || g.opp.short || 'TBD'); };
       // one-line briefing: record and standing, recent form, house rank, and the house's chance in the next game
@@ -140,7 +141,7 @@ class Component extends DCLogic {
       }
       return { name: t.name || f.name, logo: t.logo || '', href: SD.teamHref(f.lg, f.id), removeLabel: 'Stop following ' + (t.name || f.name),
         remove: function () { self.saveFollows(S.follows.filter(function (x) { return !(x.lg === f.lg && x.id === f.id); })); },
-        last: last ? (last.result ? last.result + ' ' : '') + last.score + ' ' + opp(last) : (s ? '—' : (S.fschedErr || {})[f.lg + ':' + f.id] ? 'Schedule unavailable right now' : 'Loading…'), lastHref: last ? last.href : '#',
+        last: last ? (last.result ? last.result + ' ' : '') + last.score + ' ' + opp(last) : (s ? '—' : sErr ? 'Schedule unavailable right now' : 'Loading…'), lastHref: last ? last.href : '#',
         lastStyle: last && last.result === 'W' ? 'color: var(--up)' : last && last.result === 'L' ? 'color: var(--dn)' : '',
         next: next ? (next.state === 'in' ? 'LIVE ' + next.score + ' ' : F.day(next.start) + ' ' + F.time(next.start) + ' ') + opp(next) : (s ? 'None scheduled' : ''), nextHref: next ? next.href : '#',
         brief: brief.join(' · '), hasBrief: brief.length > 0, pNext: pNext, hasP: !!pNext };
@@ -245,8 +246,9 @@ class Component extends DCLogic {
       ids.sort(function (a, b) { return pm.teams[b].rating - pm.teams[a].rating; });
       power.rows = ids.slice(0, 10).map(function (k, i) { var t = info[plg + ':' + k] || {}; return { rank: i + 1, name: t.short || t.name || k, logo: t.logo || '', href: SD.teamHref(plg, k), rating: (pm.teams[k].rating >= 0.05 ? '+' : '') + (Math.abs(pm.teams[k].rating) < 0.05 ? '0.0' : pm.teams[k].rating.toFixed(1)) }; });
       power.none = !power.rows.length; power.noneText = 'Not enough games yet this season.';
-      power.note = 'Margin vs. an average team on a neutral field, in ' + pm.unit + '.';
-    } else { power.none = true; power.noneText = (S.modelErr || {})[plg] ? 'The ratings file did not load. Try again in a minute.' : 'Loading…'; }
+      power.note = 'Margin vs. an average team on a neutral field, in ' + pm.unit + '.' + (SD.ratingsAsOf(pm) ? ' Ratings ' + SD.ratingsAsOf(pm) + '.' : '');
+    } else if (pm && pm.err) { power.none = true; power.noneText = 'House ratings could not be loaded right now, so win chances are not shown. Refresh to try again.'; }
+    else { power.none = true; power.noneText = 'Loading…'; }
     var browse = ['nfl', 'mlb', 'nhl', 'nba', 'ncaaf', 'ncaab', 'ncaah'].map(function (k) { return { label: SD.LEAGUES[k].short, n: idx[k] ? idx[k].length : '', href: 'Teams.dc.html?lg=' + k }; });
 
     // summary strip: live count, games on the slate, and the next game to start
@@ -270,7 +272,7 @@ class Component extends DCLogic {
       var best = Y.rows.slice().sort(function (a, b) { return b.pit - a.pit; })[0];
       if (Date.parse(SD.etToday(0)) - Date.parse(Y.day) > 3 * 864e5) return;   // nothing graded in the last few days
       mc.rows.push({ title: x[1] + ' · ' + SD.gameDay(Y.day), line: Y.n + ' players graded · average miss ' + Y.mae.toFixed(2) + ' ' + x[2] + ' · within one of the projection ' + Math.round(w1 * 100) + '%',
-        best: best ? 'Biggest night against his projection: ' + best.player + ' (' + best.team + '), ' + best.act + ' ' + x[2] + ' vs ' + best.mean.toFixed(1) + ' projected' : '' });
+        best: best ? 'Biggest night against his projection' + (Y.rows.length < Y.n ? ' (among the ' + Y.rows.length + ' players in this list)' : '') + ': ' + best.player + ' (' + best.team + '), ' + best.act + ' ' + x[2] + ' vs ' + best.mean.toFixed(1) + ' projected' : '' });
     });
     mc.has = mc.rows.length > 0;
     var dl = SD.gameDay(SD.etToday(day), true);
@@ -279,7 +281,10 @@ class Component extends DCLogic {
       strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, boards: boards, power: power, browse: browse, mc: mc,
       dayLine: dl + ' (US Eastern game day) · Times in ' + window.TZL + (liveN ? ' · ' + liveN + ' live now' : ''),
       slateLabel: SD.gameDay(SD.etToday(day)) + ' ET', hasLive: liveN > 0,
-      statusTag: !S.loaded ? 'LOADING…' : (liveN ? 'LIVE · AUTO-REFRESH' : 'LIVE DATA')
+      statusTag: !S.loaded ? 'LOADING…' : (function () {
+        var bs = self.leaguesShown().map(function (lg) { return S.boards[lg + ':' + day]; }).filter(Boolean), bad = bs.filter(function (b) { return b.err; }).length;
+        return bs.length && bad === bs.length ? 'FEED ERROR' : bad ? 'PARTIAL DATA · ' + bad + ' FEED' + (bad > 1 ? 'S' : '') + ' DOWN' : (liveN ? 'LIVE · AUTO-REFRESH' : 'LIVE DATA');
+      })()
     };
   }
 }

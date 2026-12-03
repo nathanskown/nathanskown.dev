@@ -13,6 +13,7 @@
    ],
    "decade": 1960,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Abbey_Road",
    "creditLabel": "Wikipedia",
    "composition": "Four figures cross a zebra crossing in single file, trees on both sides.",
@@ -73,6 +74,7 @@
    ],
    "decade": 1960,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Sgt._Pepper%27s_Lonely_Hearts_Club_Band",
    "creditLabel": "Wikipedia",
    "composition": "A packed crowd of faces behind four uniformed figures, a bass drum and a flowerbed.",
@@ -135,6 +137,7 @@
    ],
    "decade": 1960,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Velvet_Underground_%26_Nico",
    "creditLabel": "Wikipedia",
    "composition": "A single banana on a white field.",
@@ -192,6 +195,7 @@
    "artistAliases": [],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Dark_Side_of_the_Moon",
    "creditLabel": "Wikipedia",
    "composition": "A triangular prism on a black field; a thin white beam enters from the left and leaves as a fan of spectral colors.",
@@ -254,6 +258,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Led_Zeppelin_IV",
    "creditLabel": "Wikipedia",
    "composition": "A hunched figure carrying a bundle of sticks, shown as a framed picture on a peeling wall.",
@@ -309,6 +314,7 @@
    "artistAliases": [],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Rumours_(album)",
    "creditLabel": "Wikipedia",
    "composition": "Two figures mid-dance on a pale field, curly lettering shapes above them.",
@@ -367,6 +373,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Aladdin_Sane",
    "creditLabel": "Wikipedia",
    "composition": "A pale face with closed eyes, split by a red-and-blue lightning bolt.",
@@ -423,6 +430,7 @@
    "artistAliases": [],
    "decade": 1970,
    "genre": "pop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Goodbye_Yellow_Brick_Road",
    "creditLabel": "Wikipedia",
    "composition": "A figure in platform boots steps out of a wall poster onto a yellow road.",
@@ -478,6 +486,7 @@
    "artistAliases": [],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Breakfast_in_America",
    "creditLabel": "Wikipedia",
    "composition": "A waitress raises a glass of orange juice like a torch before a skyline of diner condiments.",
@@ -535,6 +544,7 @@
    ],
    "decade": 1970,
    "genre": "punk",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/London_Calling",
    "creditLabel": "Wikipedia",
    "composition": "A bassist bends low and smashes a guitar, with block-color bars along two edges.",
@@ -588,6 +598,7 @@
    "artistAliases": [],
    "decade": 1970,
    "genre": "pop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Tapestry_(Carole_King_album)",
    "creditLabel": "Wikipedia",
    "composition": "A woman with long curly hair sits barefoot on a window seat in a dim wooden room, bright window at the upper right, a woven piece in her lap and a gray tabby cat in front.",
@@ -640,7 +651,8 @@
    "aliases": [],
    "artistAliases": [],
    "decade": 1970,
-   "genre": "rock",
+   "genre": "alternative",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Unknown_Pleasures",
    "creditLabel": "Wikipedia",
    "composition": "Stacked white waveform lines peak in the middle of a black field.",
@@ -697,6 +709,7 @@
    ],
    "decade": 1980,
    "genre": "pop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Thriller_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A young man in a bright white suit reclines across a black backdrop, dark shirt open, gold script at the top left.",
@@ -752,6 +765,7 @@
    ],
    "decade": 1980,
    "genre": "pop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Purple_Rain_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A rider on a motorcycle swallowed by purple haze.",
@@ -805,6 +819,7 @@
    "artistAliases": [],
    "decade": 1980,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Like_a_Virgin_(album)",
    "creditLabel": "Wikipedia",
    "composition": "Sepia photo: a woman with big curls reclines on dark satin pillows in a white lace bustier, tulle wedding skirt below, white bouquet at the left.",
@@ -860,6 +875,7 @@
    "artistAliases": [],
    "decade": 1980,
    "genre": "metal",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Master_of_Puppets",
    "creditLabel": "Wikipedia",
    "composition": "Rows of white crosses, red strings rising from them to hands in a burning sky.",
@@ -919,6 +935,7 @@
    ],
    "decade": 1990,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Low_End_Theory",
    "creditLabel": "Wikipedia",
    "composition": "A kneeling figure in profile drawn only in glowing red lines on black, a ring emblem by the knee, green lettering diagonally at the upper right.",
@@ -972,6 +989,7 @@
    "artistAliases": [],
    "decade": 1990,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Illmatic",
    "creditLabel": "Wikipedia",
    "composition": "A young boy's serious face, warm faded sepia, over a ghostly street of apartment blocks; a dark red gothic logo at the top right.",
@@ -1029,7 +1047,8 @@
    ],
    "artistAliases": [],
    "decade": 1990,
-   "genre": "rock",
+   "genre": "alternative",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Weezer_(Blue_Album)",
    "creditLabel": "Wikipedia",
    "composition": "Five people in a row against a flat, bright blue wall.",
@@ -1086,6 +1105,7 @@
    "artistAliases": [],
    "decade": 1990,
    "genre": "r&b",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Miseducation_of_Lauryn_Hill",
    "creditLabel": "Wikipedia",
    "composition": "A portrait carved into the wood-grain lid of a school desk.",
@@ -1141,6 +1161,7 @@
    "artistAliases": [],
    "decade": 2000,
    "genre": "punk",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/American_Idiot",
    "creditLabel": "Wikipedia",
    "composition": "A stark white hand from the bottom right grips a red heart-shaped grenade dripping red, on black; white and red lettering blocks top left.",
@@ -1194,6 +1215,7 @@
    "artistAliases": [],
    "decade": 2000,
    "genre": "alternative",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Demon_Days",
    "creditLabel": "Wikipedia",
    "composition": "Four cartoon faces in black hoods, one per square panel.",
@@ -1250,6 +1272,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Graduation_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A small bear seen from behind faces a sunset and a candy-colored city.",
@@ -1308,6 +1331,7 @@
    ],
    "decade": 2000,
    "genre": "soul",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Back_to_Black",
    "creditLabel": "Wikipedia",
    "composition": "A woman with a towering black beehive sits on a tall wooden stool against a dark blue-gray wall, pale top, light skirt, white heels.",
@@ -1365,6 +1389,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly",
    "creditLabel": "Wikipedia",
    "composition": "A black-and-white crowd posed on a lawn in front of a white columned building.",
@@ -1421,6 +1446,7 @@
    ],
    "decade": 2010,
    "genre": "r&b",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Lemonade_(Beyonc%C3%A9_album)",
    "creditLabel": "Wikipedia",
    "composition": "A woman with braids bows her head into a huge pale fur coat that fills the frame, cool blue-gray background.",
@@ -1477,6 +1503,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Igor_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A young man with short bleached platinum hair, dark top, staring straight out on a flat bright pink field.",
@@ -1535,6 +1562,7 @@
    ],
    "decade": 2010,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/When_We_All_Fall_Asleep,_Where_Do_We_Go%3F",
    "creditLabel": "Wikipedia",
    "composition": "A figure in white sits on the edge of a white bed in a dark room, eyes blank.",
@@ -1593,6 +1621,7 @@
    ],
    "decade": 2020,
    "genre": "r&b",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/After_Hours_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A grinning man with an afro and beard, nose and teeth bloodied, red jacket, dark blurry room, seen from below.",
@@ -1650,6 +1679,7 @@
    ],
    "decade": 2020,
    "genre": "r&b",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/SOS_(SZA_album)",
    "creditLabel": "Wikipedia",
    "composition": "A tiny figure in a dark wetsuit at the end of a diving board over a gray sea.",
@@ -1708,6 +1738,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Wish_You_Were_Here_(Pink_Floyd_album)",
    "creditLabel": "Wikipedia",
    "composition": "Two suited men shake hands on a studio lot; one of them is on fire.",
@@ -1768,6 +1799,7 @@
    ],
    "decade": 1980,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Born_in_the_U.S.A.",
    "creditLabel": "Wikipedia",
    "composition": "Faded jeans and a white T-shirt seen from behind, a red cap in the back pocket, against flag stripes.",
@@ -1823,45 +1855,46 @@
    ],
    "decade": 1950,
    "genre": "jazz",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Kind_of_Blue",
    "creditLabel": "Wikipedia",
    "composition": "A trumpeter in profile, eyes shut, in a teal-tinted photo.",
    "styles": [
     {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/kind-of-blue/01-cave.webp?v=a83c7608",
+     "alt": "Cave painting: A cave wall with a tall, smudgy red-ochre shape tapering upward, a thin black slash beside it and a faint black streak at left; no readable figure."
+    },
+    {
      "id": "blueprint",
      "label": "Blueprint",
-     "src": "img/puzzles/kind-of-blue/01-blueprint.svg?v=dbd01ece",
-     "alt": "Blueprint: White technical lines on blueprint blue. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
-    },
-    {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/kind-of-blue/02-embroidery.svg?v=4e0a8003",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
-    },
-    {
-     "id": "pixel",
-     "label": "16-bit game box",
-     "src": "img/puzzles/kind-of-blue/03-pixel.svg?v=a3ef97e9",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
+     "src": "img/puzzles/kind-of-blue/02-blueprint.webp?v=e968ce80",
+     "alt": "Blueprint: White loose sketch lines on bright blue paper forming a bent, flaring tube shape and a faint curved outline, with no labels or marks."
     },
     {
      "id": "stained-glass",
      "label": "Stained glass",
-     "src": "img/puzzles/kind-of-blue/04-stained-glass.svg?v=3b6b70ed",
-     "alt": "Stained glass: Colored glass pieces in black lead, in an arched window. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
+     "src": "img/puzzles/kind-of-blue/03-stained-glass.webp?v=37b1cdc8",
+     "alt": "Stained glass: A stained-glass window of cobalt and navy panes with scattered amber squares and a small dark silhouette of a trumpeter standing low in the lower left."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/kind-of-blue/04-pixel.webp?v=51938a19",
+     "alt": "16-bit game box: A 16-bit pixel portrait in teal and dark green of a Black trumpeter in profile with eyes shut, holding a trumpet."
     },
     {
      "id": "papercraft",
      "label": "Cut-paper collage",
-     "src": "img/puzzles/kind-of-blue/05-papercraft.svg?v=e4b56ec8",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
+     "src": "img/puzzles/kind-of-blue/05-papercraft.webp?v=1a69de85",
+     "alt": "Cut-paper collage: A cut-paper collage in warm tan and orange of a brass trumpet bell and valves seen close up on a cream paper background, with a sliver of a face at the left edge."
     },
     {
      "id": "poster",
      "label": "Mid-century poster",
-     "src": "img/puzzles/kind-of-blue/06-poster.svg?v=8dc0fbd3",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. A teal-tinted photo of a musician in profile, eyes closed and head bowed, playing a trumpet that angles down and to the right. Pale lettering sits in the top corner."
+     "src": "img/puzzles/kind-of-blue/06-poster.webp?v=5dd178e2",
+     "alt": "Mid-century poster: A flat mid-century poster in teal and deep green of a Black trumpeter in profile with eyes closed, playing a trumpet, with a large pale teal shape behind his head."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/88aec77a2c4a8ed8dd3c709a9fe418bc/600x600-000000-80-0-0.jpg",
@@ -1883,45 +1916,46 @@
    ],
    "decade": 1960,
    "genre": "folk",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Freewheelin%27_Bob_Dylan",
    "creditLabel": "Wikipedia",
    "composition": "A couple walks arm in arm down a snowy city street.",
    "styles": [
     {
-     "id": "blueprint",
-     "label": "Blueprint",
-     "src": "img/puzzles/freewheelin/01-blueprint.svg?v=48412676",
-     "alt": "Blueprint: White technical lines on blueprint blue. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/freewheelin/01-cave.webp?v=23d1e46a",
+     "alt": "Cave painting: A sandy cave wall with a large rounded ochre-and-black blotch, a smaller blotch leaning against it, and a wavy dark smear below."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/freewheelin/02-embroidery.svg?v=a65fe893",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "src": "img/puzzles/freewheelin/02-embroidery.webp?v=7a30d034",
+     "alt": "Embroidery sampler: Cream linen with a loose band of green, purple and orange stitches along the top and two soft clusters of stitches below, one mostly purple and one mixed."
     },
     {
-     "id": "lego",
-     "label": "Brick-built diorama",
-     "src": "img/puzzles/freewheelin/03-lego.svg?v=5fd88f8f",
-     "alt": "Brick-built diorama: Built from plastic toy bricks. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/freewheelin/03-ukiyo-e.webp?v=43b0db2e",
+     "alt": "Japanese woodblock: A Japanese woodblock print of a long snowy city street lined with tall dark buildings, a tiny couple walking far away down the center under a pale sky."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/freewheelin/04-stained-glass.svg?v=5d63fa27",
-     "alt": "Stained glass: Colored glass pieces in black lead, in an arched window. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/freewheelin/04-pixel.webp?v=abe424d0",
+     "alt": "16-bit game box: A 16-bit pixel scene in grey tones of a couple walking arm in arm down a snowy city street, a man in a dark coat and a woman beside him, with parked cars at the right."
     },
     {
      "id": "clay",
      "label": "Claymation still",
-     "src": "img/puzzles/freewheelin/05-clay.svg?v=0fbefd80",
-     "alt": "Claymation still: Soft, rounded modeling-clay shapes. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "src": "img/puzzles/freewheelin/05-clay.webp?v=02cc03c4",
+     "alt": "Claymation still: A claymation close-up of two pairs of boots, one pair of dark blue and one of pink, trudging through lumpy white clay snow, with no faces."
     },
     {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/freewheelin/06-comics.svg?v=a58f3683",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. A young couple walks arm in arm down the middle of a snowy city street toward the camera, he hunched in a suede jacket with hands in his pockets, she in a green coat. Parked cars and brownstones line the street."
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/freewheelin/06-charcoal.webp?v=932d0240",
+     "alt": "Atelier charcoal study: An atelier charcoal study of a young couple walking arm in arm down a snowy city street, he in a long dark coat and she in a light coat, with cars and bare trees beside them."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/452ff6b4b0fcf21d2d2506266b2c2a2b/600x600-000000-80-0-0.jpg",
@@ -1940,45 +1974,46 @@
    ],
    "decade": 1970,
    "genre": "punk",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Ramones_(album)",
    "creditLabel": "Wikipedia",
    "composition": "Four young men in leather jackets slouch against a brick wall.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/ramones/01-embroidery.svg?v=b684964e",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/ramones/01-cave.webp?v=4691f2cf",
+     "alt": "Cave painting: A cave wall with a wide band of red and black smears, two rounded lumps sitting on it, and speckled grey rock around."
     },
     {
      "id": "blueprint",
      "label": "Blueprint",
-     "src": "img/puzzles/ramones/02-blueprint.svg?v=a6b984c2",
-     "alt": "Blueprint: White technical lines on blueprint blue. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
-    },
-    {
-     "id": "lego",
-     "label": "Brick-built diorama",
-     "src": "img/puzzles/ramones/03-lego.svg?v=9a3c4d64",
-     "alt": "Brick-built diorama: Built from plastic toy bricks. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "src": "img/puzzles/ramones/02-blueprint.webp?v=2a9d5160",
+     "alt": "Blueprint: White sketchy lines on deep blue paper showing three rounded upright shapes of different heights inside a loose, uneven border."
     },
     {
      "id": "mosaic",
      "label": "Mosaic",
-     "src": "img/puzzles/ramones/04-mosaic.svg?v=8259bea3",
-     "alt": "Mosaic: Small stone tiles set in grout. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "src": "img/puzzles/ramones/03-mosaic.webp?v=d7f01c53",
+     "alt": "Mosaic: A mosaic of copper-brown tiles forming a wide wall texture, with four tiny dark figures in a row at the bottom edge."
     },
     {
-     "id": "poster",
-     "label": "Mid-century poster",
-     "src": "img/puzzles/ramones/05-poster.svg?v=3147eb36",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/ramones/04-pixel.webp?v=2fee1001",
+     "alt": "16-bit game box: A 16-bit pixel scene in greys of four young men in leather jackets slouching against a brick wall."
     },
     {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/ramones/06-comics.svg?v=d44cf9da",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. A grainy black-and-white photo of four young men in black leather jackets, ripped jeans and sneakers, slouching in a row against a brick wall."
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/ramones/05-lego.webp?v=e8155244",
+     "alt": "Brick-built diorama: A toy-brick diorama of a bright red brick wall with four small plastic figures in black jackets standing in front of it, with little green plants at the base."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/ramones/06-charcoal.webp?v=15b7248a",
+     "alt": "Atelier charcoal study: An atelier charcoal study of four young men in leather jackets and jeans slouching in a row against a brick wall, heads tilted down."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/5e4fa09fd2de120d601098123f43e328/600x600-000000-80-0-0.jpg",
@@ -1998,6 +2033,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Hotel_California_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A grand hotel at dusk seen through tall palm trees.",
@@ -2055,45 +2091,46 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Bat_Out_of_Hell",
    "creditLabel": "Wikipedia",
    "composition": "A rider on a motorcycle bursts from a grave under a red sky, a giant bat on a tower.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/bat-out-of-hell/01-schematic.svg?v=bacf8714",
-     "alt": "Science-textbook diagram: Labeled gray textbook figure with pointer lines. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/bat-out-of-hell/01-blueprint.webp?v=c68d56e2",
+     "alt": "Blueprint: White sketchy lines on blue paper: a low mound, a tall slanted pair of lines rising from it and two loose arcs above, with no labels or marks."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/bat-out-of-hell/02-embroidery.svg?v=c6089880",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "src": "img/puzzles/bat-out-of-hell/02-embroidery.webp?v=c01c19a8",
+     "alt": "Embroidery sampler: Pale linen with a loose diagonal swoosh of teal, yellow and grey stitches and a dense dark teal patch to the right."
     },
     {
-     "id": "lego",
-     "label": "Brick-built diorama",
-     "src": "img/puzzles/bat-out-of-hell/03-lego.svg?v=d2844d8d",
-     "alt": "Brick-built diorama: Built from plastic toy bricks. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/bat-out-of-hell/03-stained-glass.webp?v=8b4a9f20",
+     "alt": "Stained glass: A stained-glass window of purple and indigo panes with a large golden moon at the top and a dark gothic tower rising below it."
     },
     {
-     "id": "illuminated",
-     "label": "Illuminated manuscript",
-     "src": "img/puzzles/bat-out-of-hell/04-illuminated.svg?v=4e1bc487",
-     "alt": "Illuminated manuscript: A gilded, decorated manuscript page. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/bat-out-of-hell/04-pixel.webp?v=f55a2d14",
+     "alt": "16-bit game box: A 16-bit pixel scene of a big winged creature spreading its wings over a gothic tower under a red-orange sky, with a dark rider on a motorcycle at the lower left."
     },
     {
-     "id": "clay",
-     "label": "Claymation still",
-     "src": "img/puzzles/bat-out-of-hell/05-clay.svg?v=8a097325",
-     "alt": "Claymation still: Soft, rounded modeling-clay shapes. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/bat-out-of-hell/05-papercraft.webp?v=143967d4",
+     "alt": "Cut-paper collage: A cut-paper collage of a big black winged creature with spread wings over a dark castle tower, set against layered purple and orange sunset paper."
     },
     {
-     "id": "poster",
-     "label": "Mid-century poster",
-     "src": "img/puzzles/bat-out-of-hell/06-poster.svg?v=ce9bf712",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. Under a blood-red sky, a long-haired rider on a gleaming motorcycle bursts up out of a broken grave in the ground, while a huge dark winged creature perches on a tall tower behind."
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/bat-out-of-hell/06-oil.webp?v=15833f61",
+     "alt": "Renaissance oil painting: A Renaissance-style oil painting of a rider on a motorcycle bursting out of the ground beneath a blood-red sky, a giant winged creature spreading its wings over a gothic tower."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/8211d5978a8efd881d5c1769f3713a45/600x600-000000-80-0-0.jpg",
@@ -2110,6 +2147,7 @@
    "artistAliases": [],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Parallel_Lines",
    "creditLabel": "Wikipedia",
    "composition": "Four men in black suits and a woman in white in front of black and white stripes.",
@@ -2117,38 +2155,38 @@
     {
      "id": "charcoal",
      "label": "Atelier charcoal study",
-     "src": "img/puzzles/parallel-lines/01-charcoal.svg?v=2d385a9c",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "src": "img/puzzles/parallel-lines/01-charcoal.webp?v=8c274d84",
+     "alt": "Atelier charcoal study: A loose grey charcoal smudge with a few vertical dark and light bands and blurry upright blotches on grey paper."
     },
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/parallel-lines/02-ikea.svg?v=c2f00c01",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/parallel-lines/02-embroidery.webp?v=a1b706f0",
+     "alt": "Embroidery sampler: Cream linen scattered with short red, purple and green stitches in loose vertical lines and a few small knots."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/parallel-lines/03-ukiyo-e.webp?v=14e1567c",
+     "alt": "Japanese woodblock: A Japanese woodblock print with a wide stripe pattern of indigo, red and cream on the right and a tiny white-clad woman and four tiny dark figures at the lower left."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/parallel-lines/03-pixel.svg?v=6c39f3a6",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "src": "img/puzzles/parallel-lines/04-pixel.webp?v=3df4836b",
+     "alt": "16-bit game box: A 16-bit pixel scene of four men in black suits and a woman in white standing in front of bold black and white diagonal stripes."
     },
     {
-     "id": "illuminated",
-     "label": "Illuminated manuscript",
-     "src": "img/puzzles/parallel-lines/04-illuminated.svg?v=72cb7011",
-     "alt": "Illuminated manuscript: A gilded, decorated manuscript page. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/parallel-lines/05-clay.webp?v=25124d01",
+     "alt": "Claymation still: A claymation close-up of a plain black suit jacket, white shirt and black tie on a headless torso, against pale clay with soft black and white stripes."
     },
     {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/parallel-lines/05-papercraft.svg?v=c3720bfb",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
-    },
-    {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/parallel-lines/06-comics.svg?v=b5f1c760",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. Four men in sharp black suits, white shirts and thin black ties stand grinning in a row against a backdrop of bold black and white vertical stripes. A woman with platinum hair in a short white dress stands in front, hands on her hips."
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/parallel-lines/06-poster.webp?v=86347c5d",
+     "alt": "Mid-century poster: A flat mid-century poster of four men in black suits and a woman in a white dress standing in a row in front of bold black and cream diagonal stripes."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/040aa7c539264730521db562c24bf414/600x600-000000-80-0-0.jpg",
@@ -2167,45 +2205,46 @@
    ],
    "decade": 1960,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Pet_Sounds",
    "creditLabel": "Wikipedia",
    "composition": "Five young men feed goats at a petting zoo, a white goat in front.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/pet-sounds/01-embroidery.svg?v=c3c29be5",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
-    },
-    {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/pet-sounds/02-schematic.svg?v=56f189a8",
-     "alt": "Science-textbook diagram: Labeled gray textbook figure with pointer lines. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
-    },
-    {
-     "id": "lego",
-     "label": "Brick-built diorama",
-     "src": "img/puzzles/pet-sounds/03-lego.svg?v=2303157f",
-     "alt": "Brick-built diorama: Built from plastic toy bricks. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
-    },
-    {
      "id": "crayon",
      "label": "Kid's crayon drawing",
-     "src": "img/puzzles/pet-sounds/04-crayon.svg?v=9613082d",
-     "alt": "Kid's crayon drawing: Waxy, scribbly crayon colors on paper. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
+     "src": "img/puzzles/pet-sounds/01-crayon.webp?v=dce7a1b1",
+     "alt": "Kid's crayon drawing: A messy child's crayon scribble of orange and purple with a wavy brown line across the middle, a purple patch at top left and a brown blob at the bottom."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/pet-sounds/02-blueprint.webp?v=f0582af3",
+     "alt": "Blueprint: White loose lines on blue paper: several wavy parallel strokes running diagonally with three soft cloud-like blobs among them."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/pet-sounds/03-mosaic.webp?v=f920bcb8",
+     "alt": "Mosaic: A mosaic of pale sky-blue and straw-yellow tiles showing a wooden fence across the lower third and one small white goat standing at the left."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/pet-sounds/04-pixel.webp?v=3085a3e4",
+     "alt": "16-bit game box: A 16-bit pixel scene of five young men feeding goats at a petting zoo, with a white goat in the foreground and a wooden fence behind."
     },
     {
      "id": "clay",
      "label": "Claymation still",
-     "src": "img/puzzles/pet-sounds/05-clay.svg?v=5203ee1b",
-     "alt": "Claymation still: Soft, rounded modeling-clay shapes. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
+     "src": "img/puzzles/pet-sounds/05-clay.webp?v=2de45de1",
+     "alt": "Claymation still: A claymation close-up of a white clay goat in a green field with a hand holding out grain, with no people visible beyond the hand."
     },
     {
      "id": "poster",
      "label": "Mid-century poster",
-     "src": "img/puzzles/pet-sounds/06-poster.svg?v=9801076f",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. Five young men in sweaters crowd together at a petting zoo, holding out food to goats, a big white goat stretching up in front, with thick green leaves behind them. A pale band of bold lettering runs across the top."
+     "src": "img/puzzles/pet-sounds/06-poster.webp?v=c328f527",
+     "alt": "Mid-century poster: A flat mid-century poster of five young men in casual clothes leaning over a wooden fence to feed goats at a petting zoo, a white goat in front, under a clear sky."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/ddfe7ab3d0a960099debb0bf56c70460/600x600-000000-80-0-0.jpg",
@@ -2223,45 +2262,46 @@
    "artistAliases": [],
    "decade": 1960,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/In_the_Court_of_the_Crimson_King",
    "creditLabel": "Wikipedia",
    "composition": "A screaming face fills the whole square.",
    "styles": [
     {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/crimson-king/01-embroidery.svg?v=7425d18a",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
-    },
-    {
      "id": "cave",
      "label": "Cave painting",
-     "src": "img/puzzles/crimson-king/02-cave.svg?v=4f246a5c",
-     "alt": "Cave painting: Rough ochre and charcoal marks on a cracked rock wall. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
+     "src": "img/puzzles/crimson-king/01-cave.webp?v=7eebe6a4",
+     "alt": "Cave painting: A pale cave wall with a big lumpy dark-blue and ochre blotch with a ragged dark gash through it."
     },
     {
-     "id": "illuminated",
-     "label": "Illuminated manuscript",
-     "src": "img/puzzles/crimson-king/03-illuminated.svg?v=76e120ed",
-     "alt": "Illuminated manuscript: A gilded, decorated manuscript page. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/crimson-king/02-embroidery.webp?v=daba7b6d",
+     "alt": "Embroidery sampler: Grey-green linen with a rounded patch of purple, pink and yellow cross-hatched stitches and a few small colored knots scattered around it."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/crimson-king/03-mosaic.webp?v=e120359e",
+     "alt": "Mosaic: A mosaic of swirling red and orange tiles filling the square, with a small calm pale-blue face with closed eyes tucked into the upper right."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/crimson-king/04-pixel.svg?v=b73ef522",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
-    },
-    {
-     "id": "poster",
-     "label": "Mid-century poster",
-     "src": "img/puzzles/crimson-king/05-poster.svg?v=75de47f7",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
+     "src": "img/puzzles/crimson-king/04-pixel.webp?v=ef662025",
+     "alt": "16-bit game box: A 16-bit pixel scene of a huge screaming face with a wide open mouth in red, orange and blue tones, filling the whole square."
     },
     {
      "id": "papercraft",
      "label": "Cut-paper collage",
-     "src": "img/puzzles/crimson-king/06-papercraft.svg?v=68ba4432",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. An extreme close-up of a terrified face in hot pink and red, filling the whole square: bulging eyes with tiny pupils, flared nostrils and a huge open, screaming mouth with bared teeth. Blue at the edges."
+     "src": "img/puzzles/crimson-king/05-papercraft.webp?v=2c675bb7",
+     "alt": "Cut-paper collage: A torn-paper collage in teal, magenta and cream of a simplified screaming face with one round eye and a wide open mouth."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/crimson-king/06-oil.webp?v=d6903a2d",
+     "alt": "Renaissance oil painting: A Renaissance-style oil painting of an enormous screaming face with a wide open mouth and wild eyes in fiery reds and oranges, filling the whole square."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/17b0fbba415a4da845de4543052cfc66/600x600-000000-80-0-0.jpg",
@@ -2281,45 +2321,46 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Physical_Graffiti",
    "creditLabel": "Wikipedia",
    "composition": "A brick tenement front with little scenes in its windows.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/physical-graffiti/01-ikea.svg?v=51f50743",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/physical-graffiti/01-cave.webp?v=26a48f13",
+     "alt": "Cave painting: A cave wall with a tall blocky dark-ochre slab outlined in black, with a few smudgy lighter patches inside it."
     },
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/physical-graffiti/02-charcoal.svg?v=744f7834",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/physical-graffiti/02-embroidery.webp?v=c837941e",
+     "alt": "Embroidery sampler: Cream linen with a plump rounded block of teal, orange and brown satin stitches in patches, with no windows or details."
     },
     {
      "id": "ukiyo-e",
      "label": "Japanese woodblock",
-     "src": "img/puzzles/physical-graffiti/03-ukiyo-e.svg?v=95bfe398",
-     "alt": "Japanese woodblock: Flat woodblock-print colors with dark outlines. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "src": "img/puzzles/physical-graffiti/03-ukiyo-e.webp?v=1f1902aa",
+     "alt": "Japanese woodblock: A Japanese woodblock print of a tall tenement building at night seen from below, with three lit windows and tiny silhouettes in two of them, under an indigo sky with pale clouds."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/physical-graffiti/04-pixel.svg?v=6dc5ac27",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "src": "img/puzzles/physical-graffiti/04-pixel.webp?v=c812b55f",
+     "alt": "16-bit game box: A 16-bit pixel brick tenement building front with a grid of windows, each showing a small glowing scene."
     },
     {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/physical-graffiti/05-comics.svg?v=684eb16b",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/physical-graffiti/05-lego.webp?v=b875f86c",
+     "alt": "Brick-built diorama: A toy-brick diorama of a red-brick tenement corner on a grey baseplate with three small windows showing a cat, a lamp and a potted plant."
     },
     {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/physical-graffiti/06-papercraft.svg?v=38519fcf",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. The front of a tan brick tenement block, five stories of evenly spaced windows, with little colorful scenes and people showing through some of them. A pale sky above the cornice."
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/physical-graffiti/06-poster.webp?v=1324a4d9",
+     "alt": "Mid-century poster: A flat mid-century poster of a brick tenement front with a grid of rows of windows, each window showing a different small scene lit in warm light."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/ee0b542bf86263b564007f085e232376/600x600-000000-80-0-0.jpg",
@@ -2339,6 +2380,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Wall",
    "creditLabel": "Wikipedia",
    "composition": "A white brick wall, edge to edge, red scrawl in one corner.",
@@ -2399,6 +2441,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Rise_and_Fall_of_Ziggy_Stardust_and_the_Spiders_from_Mars",
    "creditLabel": "Wikipedia",
    "composition": "A figure with a guitar under a glowing shop sign on a night street.",
@@ -2454,45 +2497,46 @@
    ],
    "decade": 1970,
    "genre": "folk",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Blue_(Joni_Mitchell_album)",
    "creditLabel": "Wikipedia",
    "composition": "A portrait washed entirely in deep blue, eyes closed.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/blue-joni/01-schematic.svg?v=c8eff220",
-     "alt": "Science-textbook diagram: Labeled gray textbook figure with pointer lines. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/blue-joni/01-cave.webp?v=b57f4d69",
+     "alt": "Cave painting: A pale cave wall with a big rounded red-brown blotch with a lumpy lower edge and a faint separate smudge to its right."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/blue-joni/02-embroidery.svg?v=cfd9de9c",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "src": "img/puzzles/blue-joni/02-embroidery.webp?v=31886ed2",
+     "alt": "Embroidery sampler: Cream linen with a rounded patch of orange, green and pink stitches and a few long, trailing threads leaving it."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/blue-joni/03-stained-glass.webp?v=a35ca488",
+     "alt": "Stained glass: A stained-glass window in cobalt, sapphire and silver glass with a small pane showing a closed eye and eyebrow, plus a few teardrop shapes."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/blue-joni/03-pixel.svg?v=5f0d280e",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "src": "img/puzzles/blue-joni/04-pixel.webp?v=dbfbc1e4",
+     "alt": "16-bit game box: A 16-bit pixel portrait in blues of a woman with long hair, head tilted and eyes closed."
     },
     {
-     "id": "illuminated",
-     "label": "Illuminated manuscript",
-     "src": "img/puzzles/blue-joni/04-illuminated.svg?v=c4071d28",
-     "alt": "Illuminated manuscript: A gilded, decorated manuscript page. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/blue-joni/05-clay.webp?v=9ef009de",
+     "alt": "Claymation still: A claymation profile of a woman with long straight hair and closed eyes, sculpted in warm sandy clay against a cream wall."
     },
     {
      "id": "oil",
      "label": "Renaissance oil painting",
-     "src": "img/puzzles/blue-joni/05-oil.svg?v=6de087a3",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
-    },
-    {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/blue-joni/06-papercraft.svg?v=3e6a6f67",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. A head-and-shoulders portrait washed entirely in deep blue: long straight hair, eyes closed, lips slightly parted, face tilted gently, against a dark background. Small pale lettering at the top."
+     "src": "img/puzzles/blue-joni/06-oil.webp?v=c72ea07e",
+     "alt": "Renaissance oil painting: A Renaissance-style oil portrait washed entirely in deep blue of a woman with long pale hair, head tilted back and eyes closed."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/4b88942c26d25020a0fd49a7ad304532/600x600-000000-80-0-0.jpg",
@@ -2507,45 +2551,46 @@
    "artistAliases": [],
    "decade": 1970,
    "genre": "punk",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Horses_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A black-and-white portrait, white shirt, jacket over one shoulder, against a sunlit wall.",
    "styles": [
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/horses/01-charcoal.svg?v=6b750228",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/horses/01-cave.webp?v=472f4b5a",
+     "alt": "Cave painting: A cave wall with a large soft pale-yellow patch, a faint grey band across its lower half and a few small orange dots."
     },
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/horses/02-ikea.svg?v=2b9b9058",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/horses/02-blueprint.webp?v=575496e0",
+     "alt": "Blueprint: White sketch lines on blue paper showing a tall narrow faceted shape in front of a flat rectangle with a ground line."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/horses/03-mosaic.svg?v=6958c4a5",
-     "alt": "Mosaic: Small stone tiles set in grout. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/horses/03-ukiyo-e.webp?v=6b263305",
+     "alt": "Japanese woodblock: A Japanese woodblock print of a huge pale wall split by a diagonal band of sunlight and shadow, with one small figure with a jacket over its shoulder at the lower right."
     },
     {
      "id": "pixel",
      "label": "16-bit game box",
-     "src": "img/puzzles/horses/04-pixel.svg?v=cd14cc8e",
-     "alt": "16-bit game box: Chunky 16-bit pixels inside a game-box frame. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "src": "img/puzzles/horses/04-pixel.webp?v=912db5aa",
+     "alt": "16-bit game box: A 16-bit pixel black-and-white portrait of a thin figure with messy hair, a white shirt and tie, and a jacket over one shoulder, against a sunlit wall."
     },
     {
-     "id": "oil",
-     "label": "Renaissance oil painting",
-     "src": "img/puzzles/horses/05-oil.svg?v=08088a0d",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/horses/05-papercraft.webp?v=617876f8",
+     "alt": "Cut-paper collage: A cut-paper collage in ochre and cream of a white shirt, a loose dark tie and a dark jacket on a body with no head, against sunlit paper."
     },
     {
-     "id": "poster",
-     "label": "Mid-century poster",
-     "src": "img/puzzles/horses/06-poster.svg?v=7260e532",
-     "alt": "Mid-century poster: Clean flat shapes in true colors, like a print poster. A stark black-and-white portrait against a white wall lit by a triangle of sunlight: a thin figure with messy dark hair, a plain white shirt with a loose thin ribbon at the collar, and a black jacket slung over one shoulder."
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/horses/06-charcoal.webp?v=0735e236",
+     "alt": "Atelier charcoal study: An atelier charcoal portrait of a thin figure with messy dark hair, a white shirt with a loose tie and a black jacket slung over one shoulder, against a sunlit wall."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/6d8164d4f569651063531577cc1e1b30/600x600-000000-80-0-0.jpg",
@@ -2562,45 +2607,46 @@
    "artistAliases": [],
    "decade": 1980,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Joshua_Tree",
    "creditLabel": "Wikipedia",
    "composition": "Four men in dark coats in a desert, a black-and-white strip on a black sleeve.",
    "styles": [
     {
-     "id": "schematic",
-     "label": "Science-textbook diagram",
-     "src": "img/puzzles/joshua-tree/01-schematic.svg?v=4ea7bf00",
-     "alt": "Science-textbook diagram: Labeled gray textbook figure with pointer lines. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/joshua-tree/01-charcoal.webp?v=5f5cf687",
+     "alt": "Atelier charcoal study: A loose grey charcoal smudge on cream paper with a few soft blurry rounded blobs sitting on a dark horizontal band and a pale cloud of grain above."
     },
     {
-     "id": "cave",
-     "label": "Cave painting",
-     "src": "img/puzzles/joshua-tree/02-cave.svg?v=5ffc23d4",
-     "alt": "Cave painting: Rough ochre and charcoal marks on a cracked rock wall. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
-    },
-    {
-     "id": "ukiyo-e",
-     "label": "Japanese woodblock",
-     "src": "img/puzzles/joshua-tree/03-ukiyo-e.svg?v=7c710c63",
-     "alt": "Japanese woodblock: Flat woodblock-print colors with dark outlines. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/joshua-tree/02-blueprint.webp?v=03a56bbc",
+     "alt": "Blueprint: White sketch lines on blue paper: a low ground line with a thin spiky branching tree at center and a few tiny rough upright marks at the edges."
     },
     {
      "id": "mosaic",
      "label": "Mosaic",
-     "src": "img/puzzles/joshua-tree/04-mosaic.svg?v=0773dccc",
-     "alt": "Mosaic: Small stone tiles set in grout. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
+     "src": "img/puzzles/joshua-tree/03-mosaic.webp?v=b1c4b0be",
+     "alt": "Mosaic: A mosaic of a night desert with deep teal sky and gold star tiles, a golden-sand floor, a small spiky desert tree and four tiny dark figures standing in a row."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/joshua-tree/04-pixel.webp?v=2526475c",
+     "alt": "16-bit game box: A 16-bit pixel desert scene at dusk with four small figures standing in a line, a spiky desert tree at right and a purple sky."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/joshua-tree/05-papercraft.webp?v=77284dcf",
+     "alt": "Cut-paper collage: A torn-paper collage of a black spiky desert tree silhouette against stacked purple, magenta and orange paper strips, with no people."
     },
     {
      "id": "oil",
      "label": "Renaissance oil painting",
-     "src": "img/puzzles/joshua-tree/05-oil.svg?v=8c4cd86f",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
-    },
-    {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/joshua-tree/06-comics.svg?v=7eb83a0b",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. A wide black-and-white photo strip across a black sleeve: four men in dark coats stand in a loose row in a vast, empty desert, barren hills behind them. A line of small gold lettering sits above."
+     "src": "img/puzzles/joshua-tree/06-oil.webp?v=ba299e68",
+     "alt": "Renaissance oil painting: A Renaissance-style oil painting of four men in dark coats standing in a vast desert at dawn, a lone spiky desert tree beside them under a soft pink and violet sky."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/b255afa51b3c1af7872acb56da319c2d/600x600-000000-80-0-0.jpg",
@@ -2622,6 +2668,7 @@
    ],
    "decade": 1980,
    "genre": "metal",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Appetite_for_Destruction",
    "creditLabel": "Wikipedia",
    "composition": "Five skulls set on a dark cross on black, red lettering at the sides.",
@@ -2679,45 +2726,46 @@
    ],
    "decade": 2000,
    "genre": "alternative",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Kid_A",
    "creditLabel": "Wikipedia",
    "composition": "Jagged white peaks under a pale sky streaked with red.",
    "styles": [
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/kid-a/01-charcoal.svg?v=64e7b710",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/kid-a/01-cave.webp?v=c57a7a77",
+     "alt": "Cave painting: A rough cave wall with a long red-ochre streak across the upper area and a few lumpy dark and red bumps along the bottom."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/kid-a/02-embroidery.svg?v=81bc2ee7",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "src": "img/puzzles/kid-a/02-embroidery.webp?v=aacc1174",
+     "alt": "Embroidery sampler: Pale grey linen with a few long pink, teal and yellow dashes in the upper area and a row of small triangular stitched bumps along the bottom."
     },
     {
      "id": "ukiyo-e",
      "label": "Japanese woodblock",
-     "src": "img/puzzles/kid-a/03-ukiyo-e.svg?v=f3cb958a",
-     "alt": "Japanese woodblock: Flat woodblock-print colors with dark outlines. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "src": "img/puzzles/kid-a/03-ukiyo-e.webp?v=74a6cb35",
+     "alt": "Japanese woodblock: A Japanese woodblock print of a huge pale grey-blue sky crossed by one red brushstroke, with a thin low line of small white-and-indigo mountains at the bottom."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/kid-a/04-stained-glass.svg?v=a252d138",
-     "alt": "Stained glass: Colored glass pieces in black lead, in an arched window. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/kid-a/04-pixel.webp?v=a9c3646b",
+     "alt": "16-bit game box: A 16-bit pixel scene of jagged white mountain peaks under a pale sky streaked with bands of red."
     },
     {
-     "id": "oil",
-     "label": "Renaissance oil painting",
-     "src": "img/puzzles/kid-a/05-oil.svg?v=33654083",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/kid-a/05-papercraft.webp?v=7ef96458",
+     "alt": "Cut-paper collage: A cut-paper collage of white and grey torn-paper mountain peaks against a deep navy sky with a single orange paper streak."
     },
     {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/kid-a/06-comics.svg?v=a63840d6",
-     "alt": "Sunday newspaper comic: Bold ink outlines and halftone dots, like a newspaper comic. A cold, smeared landscape of jagged white and pale-blue mountain peaks under a dark, smoky sky, with an orange glow of fire breaking out at the upper left. Pale bold lettering sits at the top."
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/kid-a/06-poster.webp?v=7653e4c6",
+     "alt": "Mid-century poster: A flat mid-century poster of jagged white mountain peaks beneath a pale sky streaked with broad red bands."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/e5925065cdb1cefbc3bd75af4a1f1801/600x600-000000-80-0-0.jpg",
@@ -2737,45 +2785,46 @@
    ],
    "decade": 2010,
    "genre": "electronic",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Random_Access_Memories",
    "creditLabel": "Wikipedia",
    "composition": "One robot helmet, half silver and half gold, on black.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/random-access-memories/01-ikea.svg?v=7d0b6b9a",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/random-access-memories/01-cave.webp?v=dcd021bd",
+     "alt": "Cave painting: A dusty rose and teal cave wall with a loose uneven ochre blotch and a faint separate grey smear, almost unreadable."
     },
     {
-     "id": "charcoal",
-     "label": "Atelier charcoal study",
-     "src": "img/puzzles/random-access-memories/02-charcoal.svg?v=a98eced3",
-     "alt": "Atelier charcoal study: Smudged black-and-white charcoal sketch with hatching. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/random-access-memories/02-embroidery.webp?v=ef3996c5",
+     "alt": "Embroidery sampler: Dark charcoal linen with four irregular gold French knots in a loose broken diagonal and two short unaligned silver ticks, mostly empty cloth."
     },
     {
      "id": "stained-glass",
      "label": "Stained glass",
-     "src": "img/puzzles/random-access-memories/03-stained-glass.svg?v=0e6fc1ff",
-     "alt": "Stained glass: Colored glass pieces in black lead, in an arched window. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "src": "img/puzzles/random-access-memories/03-stained-glass.webp?v=8d9e4366",
+     "alt": "Stained glass: A stained-glass window of mostly dark indigo leaded panes, with a small gold glass shard and a small silver glass shard low in the window."
     },
     {
-     "id": "crayon",
-     "label": "Kid's crayon drawing",
-     "src": "img/puzzles/random-access-memories/04-crayon.svg?v=6320631b",
-     "alt": "Kid's crayon drawing: Waxy, scribbly crayon colors on paper. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/random-access-memories/04-pixel.webp?v=6f09b11a",
+     "alt": "16-bit game box: A 16-bit pixel formal portrait of two generic robot helmets on a black field, the left helmet textured gold and the right helmet smooth silver, both with dark visors."
     },
     {
      "id": "clay",
      "label": "Claymation still",
-     "src": "img/puzzles/random-access-memories/05-clay.svg?v=970ec8d0",
-     "alt": "Claymation still: Soft, rounded modeling-clay shapes. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "src": "img/puzzles/random-access-memories/05-clay.webp?v=322af9d0",
+     "alt": "Claymation still: A claymation close-up of a sculpted textured gold robot helmet slightly turned on a dark clay surface, with only a sliver of a silver clay helmet at the right edge."
     },
     {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/random-access-memories/06-papercraft.svg?v=4aa92849",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. On a black field, one robot-style helmet made of two halves: the left half polished silver, the right half gold, a dark visor across the middle and a thin seam down the center."
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/random-access-memories/06-poster.webp?v=0794ea72",
+     "alt": "Mid-century poster: A flat poster of two generic robot helmets posed like a formal portrait against a solid black field: a textured gold helmet on the left and a smooth silver helmet on the right, both with dark visors."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/311bba0fc112d15f72c8b5a65f0456c1/600x600-000000-80-0-0.jpg",
@@ -2796,45 +2845,46 @@
    ],
    "decade": 2010,
    "genre": "pop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/1989_(album)",
    "creditLabel": "Wikipedia",
    "composition": "An instant photo cropped at the nose: red lips and a sweater with white birds.",
    "styles": [
     {
-     "id": "ikea",
-     "label": "IKEA-style instructions",
-     "src": "img/puzzles/1989/01-ikea.svg?v=d280ccbb",
-     "alt": "IKEA-style instructions: Flat line-art assembly diagram with numbered parts. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/1989/01-cave.webp?v=a08eafab",
+     "alt": "Cave painting: A cave wall with a rough rectangular ochre patch rimmed in dark, a small blob in its lower part and a few scattered dots."
     },
     {
      "id": "embroidery",
      "label": "Embroidery sampler",
-     "src": "img/puzzles/1989/02-embroidery.svg?v=3a12607f",
-     "alt": "Embroidery sampler: Cross-stitch on cloth in an embroidery hoop. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
-    },
-    {
-     "id": "crayon",
-     "label": "Kid's crayon drawing",
-     "src": "img/puzzles/1989/03-crayon.svg?v=ffed530a",
-     "alt": "Kid's crayon drawing: Waxy, scribbly crayon colors on paper. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "src": "img/puzzles/1989/02-embroidery.webp?v=54bd6216",
+     "alt": "Embroidery sampler: Cream linen with a loose round patch of sparse green, orange and lilac stitches and a few separate flecks."
     },
     {
      "id": "mosaic",
      "label": "Mosaic",
-     "src": "img/puzzles/1989/04-mosaic.svg?v=620bceff",
-     "alt": "Mosaic: Small stone tiles set in grout. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "src": "img/puzzles/1989/03-mosaic.webp?v=b04abf83",
+     "alt": "Mosaic: A mosaic of pale grey tiles with a white-bordered square photo frame at the lower right, holding pale blue tiles and a small cluster of red tiles."
     },
     {
-     "id": "oil",
-     "label": "Renaissance oil painting",
-     "src": "img/puzzles/1989/05-oil.svg?v=fdb8426d",
-     "alt": "Renaissance oil painting: Thick, textured oil-paint brushstrokes. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/1989/04-pixel.webp?v=7a41aa99",
+     "alt": "16-bit game box: A 16-bit pixel instant photo cropped at the nose: red smiling lips above a blue sweater collar with white birds, on a white border."
     },
     {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/1989/06-papercraft.svg?v=538c0d8c",
-     "alt": "Cut-paper collage: Layered cut-paper shapes with soft shadows. A square instant photo with a thick white border and a wide bottom margin carrying a handwritten scrawl. The photo is cropped at the nose: red lips, a chin, light hair, and a dark sweater printed with small white birds."
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/1989/05-clay.webp?v=d793e93c",
+     "alt": "Claymation still: A claymation close-up of a chunky blue knitted-looking sweater collar with several white clay seagulls pressed into it."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/1989/06-poster.webp?v=8bc1a3b4",
+     "alt": "Mid-century poster: A flat mid-century poster of an instant photo cropped at the nose: a smile with red lips and a blue sweater with a pattern of white birds, in a white photo frame."
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/022bb61617f167a10672c3c0092e82dc/600x600-000000-80-0-0.jpg",
@@ -2855,6 +2905,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Blueprint_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A man in glasses and a jacket sits on a table smoking a cigar and looking away, an ashtray and a microphone beside him, a group around him seen only from the shoes up, all washed in faded blue-grey.",
@@ -2915,6 +2966,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Exile_on_Main_St.",
    "creditLabel": "Wikipedia",
    "composition": "A crowded black-and-white collage of vintage sideshow and street portraits packed into a grid.",
@@ -2973,6 +3025,7 @@
    ],
    "decade": 1990,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Chronic",
    "creditLabel": "Wikipedia",
    "composition": "A parody of a rolling-paper pack: a cream-and-gold label with a man's portrait in a gold ring at its center.",
@@ -3031,6 +3084,7 @@
    ],
    "decade": 1990,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/(What's_the_Story)_Morning_Glory%3F",
    "creditLabel": "Wikipedia",
    "composition": "Two men pass each other on a narrow London shopping street at dawn, a third figure far down the middle, strong one-point perspective in hazy blue.",
@@ -3090,6 +3144,7 @@
    ],
    "decade": 1990,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Slim_Shady_LP",
    "creditLabel": "Wikipedia",
    "composition": "A moonlit pier at night: a man and a small child stand at the railing looking out over the water, while the back of an old sedan with its trunk open fills the foreground.",
@@ -3148,6 +3203,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/The_College_Dropout",
    "creditLabel": "Wikipedia",
    "composition": "A teddy-bear mascot sits alone on the end of wooden gym bleachers, the picture set inside an ornate gold frame.",
@@ -3207,6 +3263,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Marshall_Mathers_LP",
    "creditLabel": "Wikipedia",
    "composition": "A young man sits on the front steps of a modest wooden house, sepia-toned, a tree beside the porch.",
@@ -3263,6 +3320,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Late_Registration",
    "creditLabel": "Wikipedia",
    "composition": "A child-sized teddy-bear mascot in a blazer with a backpack stands between two towering carved wooden doors, bright light behind.",
@@ -3322,6 +3380,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/808s_%26_Heartbreak",
    "creditLabel": "Wikipedia",
    "composition": "A single deflated pink heart-shaped balloon on a pale grey field, extremely simple and strong.",
@@ -3378,6 +3437,7 @@
    ],
    "decade": 2010,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Born_This_Way_(album)",
    "creditLabel": "Wikipedia",
    "composition": "Black-and-white: a woman's head and shoulders fused onto the body of a motorcycle, chrome and skin, a surreal hybrid.",
@@ -3435,6 +3495,7 @@
    ],
    "decade": 2010,
    "genre": "r&b",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Blonde_(Frank_Ocean_album)",
    "creditLabel": "Wikipedia",
    "composition": "A tight crop of a young man in a shower, short dyed green hair, eyes closed, hands on his head, water running.",
@@ -3493,6 +3554,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Astroworld_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A giant golden sculpted head with its mouth open as a theme-park gate, people walking in, blue sky.",
@@ -3548,6 +3610,7 @@
    ],
    "decade": 2010,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Melodrama_(Lorde_album)",
    "creditLabel": "Wikipedia",
    "composition": "A painted portrait of a young woman with dark curls lying on her side in bed, tucked into a comforter, washed in deep blue light with a warm flush on her cheek.",
@@ -3604,6 +3667,7 @@
    ],
    "decade": 2020,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Future_Nostalgia",
    "creditLabel": "Wikipedia",
    "composition": "A woman with long dark hair at the wheel of a vintage convertible, set against a pink-magenta starry backdrop.",
@@ -3660,6 +3724,7 @@
    ],
    "decade": 1960,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Let_It_Bleed",
    "creditLabel": "Wikipedia",
    "composition": "A teetering surreal layer cake stacked on a record-player spindle: a record, a film canister, a clock face, a pizza and a tyre, topped by an iced cake with tiny figurines.",
@@ -3719,6 +3784,7 @@
    ],
    "decade": 1970,
    "genre": "pop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Saturday_Night_Fever_(soundtrack)",
    "creditLabel": "Wikipedia",
    "composition": "A dancer in a white three-piece suit strikes a disco pose, one arm pointing up, on a multicolored lit-up dance floor.",
@@ -3772,6 +3838,7 @@
    "artistAliases": [],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Boston_(album)",
    "creditLabel": "Wikipedia",
    "composition": "Guitar-shaped spaceships above a planet, a bright science-fiction illustration.",
@@ -3831,7 +3898,8 @@
     "red hot chili peppers"
    ],
    "decade": 1990,
-   "genre": "rock",
+   "genre": "alternative",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Blood_Sugar_Sex_Magik",
    "creditLabel": "Wikipedia",
    "composition": "Four black-and-white faces, one in each corner, around a single red rose; thorny black vines curl from their mouths and meet at the rose.",
@@ -3891,6 +3959,7 @@
    ],
    "decade": 1990,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Mellon_Collie_and_the_Infinite_Sadness",
    "creditLabel": "Wikipedia",
    "composition": "An art-nouveau painted woman's face and shoulders set inside a star, floating in a deep blue starry sky.",
@@ -3946,6 +4015,7 @@
    ],
    "decade": 1990,
    "genre": "electronic",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Homework_(Daft_Punk_album)",
    "creditLabel": "Wikipedia",
    "composition": "The back of a black satin jacket with a large embroidered silver patch at its center.",
@@ -4002,6 +4072,7 @@
    ],
    "decade": 2000,
    "genre": "rock",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Elephant_(album)",
    "creditLabel": "Wikipedia",
    "composition": "Two figures in red-and-white outfits sit on an amplifier among a cricket bat, a skull and peanut shells under a hanging light; their pose forms a hidden elephant head. Strict red, white and black.",
@@ -4058,6 +4129,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Stankonia",
    "creditLabel": "Wikipedia",
    "composition": "Two men stand in front of a huge black-and-white striped flag, one in a bold patterned outfit, one in a dark coat.",
@@ -4118,6 +4190,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Get_Rich_or_Die_Tryin'_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A strong man stands behind a pane of glass shattered by a single bullet-hole crack centered on his cross pendant, against a deep red background.",
@@ -4177,6 +4250,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Good_Kid,_M.A.A.D_City",
    "creditLabel": "Wikipedia",
    "composition": "A faded family Polaroid: two young men at a kitchen table, a toddler on one's lap, a baby bottle and a soda bottle on the table, black bars over the adults' eyes.",
@@ -4231,7 +4305,8 @@
     "tame impala"
    ],
    "decade": 2010,
-   "genre": "rock",
+   "genre": "alternative",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Currents_(album)",
    "creditLabel": "Wikipedia",
    "composition": "Op-art flow lines in purple, black and orange-red stream across the frame and swirl into eddies around a silver sphere.",
@@ -4290,6 +4365,7 @@
    ],
    "decade": 1960,
    "genre": "rock",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Highway_61_Revisited",
    "creditLabel": "Wikipedia",
    "composition": "A young man in a motorcycle-print shirt sits on a doorstep holding sunglasses while a friend with a camera stands behind him.",
@@ -4347,6 +4423,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Sticky_Fingers",
    "creditLabel": "Wikipedia",
    "composition": "A close-up of worn blue denim with a metal zipper running down the middle.",
@@ -4405,6 +4482,7 @@
    ],
    "decade": 1970,
    "genre": "r&b",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/What%27s_Going_On_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A man in a dark coat with the collar turned up stands in the rain, looking off to the side.",
@@ -4462,6 +4540,7 @@
    ],
    "decade": 1980,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Back_in_Black",
    "creditLabel": "Wikipedia",
    "composition": "An all-black cover with only a faint thin outline glinting in the middle.",
@@ -4517,6 +4596,7 @@
    ],
    "decade": 1980,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Slippery_When_Wet",
    "creditLabel": "Wikipedia",
    "composition": "A glossy black plastic surface beaded with water, with streaks wiped through the wet.",
@@ -4573,6 +4653,7 @@
    ],
    "decade": 1980,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Straight_Outta_Compton",
    "creditLabel": "Wikipedia",
    "composition": "Seen from below, a group of young men in dark clothes and caps stand over the viewer, looking down.",
@@ -4627,7 +4708,8 @@
     "green day"
    ],
    "decade": 1990,
-   "genre": "rock",
+   "genre": "punk",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Dookie",
    "creditLabel": "Wikipedia",
    "composition": "A crowded cartoon town in chaos, with things raining from the sky and a giant puffy cloud rising in the middle.",
@@ -4684,6 +4766,7 @@
    ],
    "decade": 1990,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Aquemini",
    "creditLabel": "Wikipedia",
    "composition": "Two men in flowing futuristic robes stand in a painted desert under a huge moon and a glowing sky.",
@@ -4743,6 +4826,7 @@
    ],
    "decade": 1990,
    "genre": "hip-hop",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Doggystyle",
    "creditLabel": "Wikipedia",
    "composition": "A cartoon dog in a hat peeks out of a doghouse while other cartoon dogs gather around.",
@@ -4802,6 +4886,7 @@
    ],
    "decade": 1990,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/...Baby_One_More_Time_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A young woman in a pale cardigan kneels on a soft pink floor with her hands clasped.",
@@ -4859,6 +4944,7 @@
    ],
    "decade": 1990,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Californication_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A swimming pool whose water shows a sunset sky and distant landscape instead of the bottom.",
@@ -4914,6 +5000,7 @@
    ],
    "decade": 2000,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/Hybrid_Theory",
    "creditLabel": "Wikipedia",
    "composition": "A sketched soldier figure with dragonfly wings stands on cream paper.",
@@ -4972,6 +5059,7 @@
    ],
    "decade": 2000,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Fame",
    "creditLabel": "Wikipedia",
    "composition": "A close-up of a woman with platinum hair and big sunglasses, a sparkling collar turned up around her face.",
@@ -5030,6 +5118,7 @@
    ],
    "decade": 2010,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/21_(Adele_album)",
    "creditLabel": "Wikipedia",
    "composition": "A black-and-white portrait of a woman looking down, one hand resting near her face.",
@@ -5089,6 +5178,8 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
+   "practiceExclude": true,
    "creditUrl": "https://en.wikipedia.org/wiki/My_Beautiful_Dark_Twisted_Fantasy",
    "creditLabel": "Wikipedia",
    "composition": "A ballerina in a white tutu poses against a deep red background.",
@@ -5147,6 +5238,7 @@
    ],
    "decade": 2010,
    "genre": "r&b",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Channel_Orange",
    "creditLabel": "Wikipedia",
    "composition": "A flat, bright orange square with nothing else on it.",
@@ -5203,7 +5295,8 @@
     "arctic monkeys"
    ],
    "decade": 2010,
-   "genre": "rock",
+   "genre": "alternative",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/AM_(Arctic_Monkeys_album)",
    "creditLabel": "Wikipedia",
    "composition": "A thin white sound-wave line on a plain black background.",
@@ -5263,6 +5356,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Damn_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A man in a white T-shirt stands against a red brick wall, head tilted down.",
@@ -5319,6 +5413,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Scorpion_(Drake_album)",
    "creditLabel": "Wikipedia",
    "composition": "A black-and-white portrait of a bearded man in a sweater looking straight ahead.",
@@ -5375,6 +5470,7 @@
    ],
    "decade": 2020,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Utopia_(Travis_Scott_album)",
    "creditLabel": "Wikipedia",
    "composition": "A blurred figure falls backward into a pitch-black void.",
@@ -5434,6 +5530,7 @@
    ],
    "decade": 2020,
    "genre": "pop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Short_n%27_Sweet",
    "creditLabel": "Wikipedia",
    "composition": "A blonde woman glances back over her shoulder against a bright blue backdrop, a red kiss mark on her shoulder.",
@@ -5489,6 +5586,8 @@
    ],
    "decade": 1990,
    "genre": "rock",
+   "difficulty": "easy",
+   "practiceExclude": true,
    "creditUrl": "https://en.wikipedia.org/wiki/Nevermind",
    "creditLabel": "Wikipedia",
    "composition": "A baby swims underwater in a blue pool, reaching toward a banknote on a fishhook.",
@@ -5550,6 +5649,7 @@
    ],
    "decade": 1990,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/2001_(Dr._Dre_album)",
    "creditLabel": "Wikipedia",
    "composition": "A pitch-black field with a faint metallic gleam and a small pale leaf-like shape.",
@@ -5607,6 +5707,7 @@
    ],
    "decade": 2010,
    "genre": "r&b",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Ctrl_(SZA_album)",
    "creditLabel": "Wikipedia",
    "composition": "A young Black woman sits among old beige desktop computers and bulky monitors, looking toward the viewer.",
@@ -5663,6 +5764,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Swimming_(Mac_Miller_album)",
    "creditLabel": "Wikipedia",
    "composition": "A young man in a pink suit with bare, dusty feet sits inside a tall narrow box, an airplane window above him on a white ground.",
@@ -5721,6 +5823,7 @@
    ],
    "decade": 2010,
    "genre": "country",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Traveller_(Chris_Stapleton_album)",
    "creditLabel": "Wikipedia",
    "composition": "A bearded man in a cowboy hat stands alone in a desert, his face shadowed by the hat, in a grainy black-and-white photograph.",
@@ -5779,6 +5882,7 @@
    ],
    "decade": 1980,
    "genre": "reggae",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Legend_(Bob_Marley_and_the_Wailers_album)",
    "creditLabel": "Wikipedia",
    "composition": "A close-up of a Black man with long dreadlocks, looking slightly aside, warm and dignified.",
@@ -5841,6 +5945,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Watch_the_Throne",
    "creditLabel": "Wikipedia",
    "composition": "An ornate, densely patterned field of gold on black, like hammered luxury metal.",
@@ -5898,6 +6003,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Some_Girls",
    "creditLabel": "Wikipedia",
    "composition": "A grid of illustrated faces wearing colorful wigs and bright lipstick, like a vintage wig catalogue.",
@@ -5956,6 +6062,7 @@
    ],
    "decade": 2000,
    "genre": "rock",
+   "difficulty": "easy",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Black_Parade",
    "creditLabel": "Wikipedia",
    "composition": "A pale marching figure in a black formal uniform and a tall hat strides across a dark field.",
@@ -6010,7 +6117,8 @@
     "sublime"
    ],
    "decade": 1990,
-   "genre": "rock",
+   "genre": "alternative",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Sublime_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A man's bare upper back seen from behind, framed by a dense black-and-white border of flowers.",
@@ -6070,6 +6178,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Because_the_Internet",
    "creditLabel": "Wikipedia",
    "composition": "A small figure of a Black man stands alone in a vast, dimly lit room.",
@@ -6130,6 +6239,7 @@
    ],
    "decade": 2000,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Man_on_the_Moon:_The_End_of_Day",
    "creditLabel": "Wikipedia",
    "composition": "A Black man's face emerges from the surface of the moon against a dark sky.",
@@ -6189,6 +6299,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Death_Race_for_Love",
    "creditLabel": "Wikipedia",
    "composition": "In a stylized video-game demolition derby, a young Black man reaches toward wrecked cars under a harsh sky.",
@@ -6245,6 +6356,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Rolling_Papers_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A Black man's face appears faintly inside a swirl of pale smoke.",
@@ -6303,6 +6415,7 @@
    ],
    "decade": 2020,
    "genre": "country",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Dangerous:_The_Double_Album",
    "creditLabel": "Wikipedia",
    "composition": "A young man in a work jacket and jeans sits on the tailgate of a pickup, looking away, in dusty evening light.",
@@ -6362,7 +6475,8 @@
     "blink-182"
    ],
    "decade": 2000,
-   "genre": "rock",
+   "genre": "punk",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Blink-182_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A yellow smiley face with X-shaped eyes and a row of arrows along one side, on a warm orange field.",
@@ -6423,6 +6537,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Come_Over_When_You%27re_Sober,_Pt._1",
    "creditLabel": "Wikipedia",
    "composition": "A young man with pink-tinged hair lies on a white bed among pink stuffed toys and a pair of pink sneakers, a sheet pulled across his chest.",
@@ -6482,6 +6597,7 @@
    ],
    "decade": 2010,
    "genre": "r&b",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/House_of_Balloons",
    "creditLabel": "Wikipedia",
    "composition": "A woman lies on rumpled white sheets in a dim bedroom, her body covered by the bedding.",
@@ -6539,6 +6655,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Stoney_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A young man rests his chin on his hands against a flat orange background, looking pensive.",
@@ -6594,6 +6711,7 @@
    ],
    "decade": 1990,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Definitely_Maybe",
    "creditLabel": "Wikipedia",
    "composition": "Five young men relax in a cluttered living room; one lies on the wooden floor, the others sit around a sofa and a television, with a guitar and framed pictures nearby.",
@@ -6652,6 +6770,7 @@
    ],
    "decade": 1990,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Infamous",
    "creditLabel": "Wikipedia",
    "composition": "A black-and-white street portrait of two Black men outside a brick housing-project building; one stands in sharp focus in the foreground, the other slightly behind him.",
@@ -6707,6 +6826,7 @@
    ],
    "decade": 1990,
    "genre": "rock",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Human_Clay",
    "creditLabel": "Wikipedia",
    "composition": "A roughly modeled clay human figure stands at a dusty four-way crossroads under a dramatic sky.",
@@ -6763,6 +6883,7 @@
    ],
    "decade": 2020,
    "genre": "country",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/American_Heartbreak",
    "creditLabel": "Wikipedia",
    "composition": "A lone, slightly blurred young man stands in a wide grassy field under a muted sky.",
@@ -6819,6 +6940,7 @@
    ],
    "decade": 1980,
    "genre": "rock",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Faster_Than_the_Speed_of_Night",
    "creditLabel": "Wikipedia",
    "composition": "A woman's face with voluminous blonde hair emerges from deep darkness, a thin blue beam of light crossing the black field.",
@@ -6877,6 +6999,7 @@
    ],
    "decade": 1960,
    "genre": "jazz",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/That%27s_Life_(Frank_Sinatra_album)",
    "creditLabel": "Wikipedia",
    "composition": "A painted close-up portrait of a dignified middle-aged man, looking slightly aside, in warm colors.",
@@ -6935,6 +7058,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Rodeo_(Travis_Scott_album)",
    "creditLabel": "Wikipedia",
    "composition": "A close-up of a generic action figure of a young Black man with braids, posed like a collectible toy, no likeness of a real person.",
@@ -6995,6 +7119,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Birds_in_the_Trap_Sing_McKnight",
    "creditLabel": "Wikipedia",
    "composition": "A young Black man with large dark bird wings stands in deep shadow, a faint trail of smoke at his lips; generic, dignified, no likeness.",
@@ -7055,6 +7180,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Goodbye_%26_Good_Riddance",
    "creditLabel": "Wikipedia",
    "composition": "A small, simple blue illustration of a compact car sits slightly off-center on a plain cream-white field.",
@@ -7113,6 +7239,7 @@
    ],
    "decade": 2020,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Circles_(Mac_Miller_album)",
    "creditLabel": "Wikipedia",
    "composition": "A black-and-white close portrait of a generic young man covering most of his face with both hands, a sliver of one eye visible between his fingers.",
@@ -7171,6 +7298,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Faces_(mixtape)",
    "creditLabel": "Wikipedia",
    "composition": "A vivid cubist, fragmented portrait of a generic young man's face in yellow, blue, and pink, with disjointed shapes and a hint of surreal objects, no letters.",
@@ -7230,6 +7358,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/O.N.I.F.C.",
    "creditLabel": "Wikipedia",
    "composition": "A young Black man reclines in a black leather armchair, wearing an open snow-leopard fur coat and red-and-white striped pants; the coat covers his torso modestly; generic, dignified, no likeness.",
@@ -7287,6 +7416,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Take_Care_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A young Black man sits at a dim table with a burning candle, a gold goblet, and a perched owl; generic, dignified, no likeness.",
@@ -7345,6 +7475,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Nothing_Was_the_Same",
    "creditLabel": "Wikipedia",
    "composition": "A painted portrait of a generic young Black boy against a clear, vivid blue sky, looking calmly toward the viewer; dignified, no likeness.",
@@ -7404,6 +7535,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Yeezus",
    "creditLabel": "Wikipedia",
    "composition": "A clear compact-disc jewel case lies on a bare industrial surface, sealed with a raw strip of red packing tape and no lettering or artwork on the case.",
@@ -7465,6 +7597,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Life_of_Pablo",
    "creditLabel": "Wikipedia",
    "composition": "Two faded, slightly askew family snapshots of generic people rest on a flat, bright orange field, with no typography.",
@@ -7523,6 +7656,7 @@
    ],
    "decade": 2010,
    "genre": "r&b",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Starboy_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A young Black man with a closely cropped haircut kneels in dark blue shadow against a vivid red field, both hands raised to his head, a small crucifix pendant at his throat; generic, no likeness.",
@@ -7583,6 +7717,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Beerbongs_%26_Bentleys",
    "creditLabel": "Wikipedia",
    "composition": "A chrome luxury sedan and a simple plastic cup sit on a solid chrome-yellow field, with no badges, lettering, or logos.",
@@ -7641,6 +7776,7 @@
    ],
    "decade": 2020,
    "genre": "country",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Starting_Over_(Chris_Stapleton_album)",
    "creditLabel": "Wikipedia",
    "composition": "A lone man with a guitar case walks away down a quiet two-lane country road at sunrise, under a wide pale sky; generic, no likeness.",
@@ -7700,7 +7836,8 @@
     "blink182"
    ],
    "decade": 1990,
-   "genre": "rock",
+   "genre": "punk",
+   "difficulty": "medium",
    "creditUrl": "https://en.wikipedia.org/wiki/Enema_of_the_State",
    "creditLabel": "Wikipedia",
    "composition": "A generic woman in a modest, professional, knee-length nurse's uniform stands against a solid pink field and calmly pulls on a blue exam glove; nothing suggestive.",
@@ -7759,6 +7896,7 @@
    ],
    "decade": 2000,
    "genre": "rock",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Meteora_(album)",
    "creditLabel": "Wikipedia",
    "composition": "A person stands in a stone cloister of repeating arches, one arm raised toward a pillar as if painting it, seen mostly from behind; no readable marks on the stone.",
@@ -7816,6 +7954,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Recovery_(Eminem_album)",
    "creditLabel": "Wikipedia",
    "composition": "A young man in a dark hoodie walks away down a quiet suburban road under an overcast sky; generic, no likeness, seen from behind at a modest distance.",
@@ -7875,6 +8014,7 @@
    ],
    "decade": 2010,
    "genre": "hip-hop",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Blue_Slide_Park",
    "creditLabel": "Wikipedia",
    "composition": "A bold blue diagonal band, like a playground slide, cuts across a field of colorful geometric triangles, with no lettering.",
