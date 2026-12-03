@@ -28,13 +28,14 @@
 import { DurableObject } from "cloudflare:workers";
 import { isTitleMatch, isArtistMatch } from "./match.js";
 import { resolvePreview } from "./deezer.js";
+import { RedrawnCore } from "./redrawn-core.js";
 
-const chicagoDate = (d = new Date()) =>
+export const chicagoDate = (d = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
-const ALLOWED_ORIGIN = /^https:\/\/(www\.)?nathanskown\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+export const ALLOWED_ORIGIN = /^https:\/\/(www\.)?nathanskown\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
-function json(body, status = 200, extra = {}) {
+export function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: Object.assign({
@@ -54,7 +55,7 @@ const MAX_STARTS_PER_DAY = 12, MAX_POSTS_PER_DAY = 10, MAX_BAD_CLIPS = 2;
 const MAX_BODY = 2000, MAX_ADMIN_BODY = 1500000;   // bytes
 const BLOCKED = ["fuck", "shit", "cunt", "nigg", "fagg", "retard", "nazi", "hitler", "whore", "slut", "bitch"];
 
-function cleanName(raw) {
+export function cleanName(raw) {
   const n = String(raw || "").normalize("NFKC").replace(/[^A-Za-z0-9 ._'-]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
   if (n.length < 2) return null;
   const flat = n.toLowerCase().replace(/0/g, "o").replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/4/g, "a")
@@ -63,7 +64,7 @@ function cleanName(raw) {
   return n;
 }
 
-async function sha(text, bytes = 10) {
+export async function sha(text, bytes = 10) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(d)).slice(0, bytes).map(b => b.toString(16).padStart(2, "0")).join("");
 }
@@ -72,13 +73,13 @@ let warnedNoSalt = false;
 export function ipHashInput(ip, salt) {
   return salt ? "nskn-lb|" + salt + "|" + ip : "nskn-lb|" + ip;
 }
-const hashIp = (ip, salt) => {
+export const hashIp = (ip, salt) => {
   if (!salt && !warnedNoSalt) { warnedNoSalt = true; console.warn("music: LB_IP_SALT is not set; address hashes are unsalted"); }
   return sha(ipHashInput(ip, salt));
 };
-const randomHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b => b.toString(16).padStart(2, "0")).join("");
+export const randomHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b => b.toString(16).padStart(2, "0")).join("");
 
-function safeEqual(a, b) {
+export function safeEqual(a, b) {
   a = String(a); b = String(b);
   let diff = a.length ^ b.length;
   for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
@@ -119,6 +120,13 @@ function revealOf(game, item, cur) {
 }
 
 export class MusicBoard extends DurableObject {
+  // Redrawn's daily leaderboard runs in its own instance of this class (idFromName "redrawn"), so it shares no storage
+  // with the Music boards and needs no new Durable Object migration. See worker/redrawn.js.
+  async redrawn(op, args) {
+    if (!this._rd) this._rd = new RedrawnCore(this.ctx.storage, { cleanName, sha, randomHex, safeEqual });
+    if (!RedrawnCore.has(op)) throw new Error("redrawn: unknown op");
+    return this._rd[op](...args);
+  }
   async list(key) {
     const v = await this.ctx.storage.get(key);
     return Array.isArray(v) ? v : [];

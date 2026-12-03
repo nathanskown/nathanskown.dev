@@ -7,7 +7,8 @@ const M = require('../js/match.js');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
 const albums = read('catalog.json').albums;
 const puzzles = read('puzzles.json').puzzles;
-const schedule = read('schedule.json');
+// The schedule lives in the Worker (not served), so the answers aren't in the page's files.
+const schedule = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'worker', 'redrawn-schedule.json'), 'utf8'));
 const I = M.build(albums);
 let fails = 0, n = 0;
 const ok = (name, pass) => { n++; if (!pass) { fails++; console.log('FAIL ' + name); } };

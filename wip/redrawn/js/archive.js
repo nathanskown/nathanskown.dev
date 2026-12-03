@@ -25,8 +25,11 @@
     if (rec.skipped || (rec.plays && rec.plays.some(function (p) { return p.k === 'forfeit'; }))) return 'skipped';
     return 'missed';
   }
-  fetch('../data/schedule.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (schedule) {
-    var t = centralToday(), start = schedule.start, list = document.getElementById('list'), note = document.getElementById('note');
+  // Past days come from the site Worker, which keeps the schedule (future days never leave it).
+  fetch('/api/redrawn/archive', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (archive) {
+    var schedule = { days: {} };
+    archive.days.forEach(function (d) { schedule.days[d.date] = { id: d.id, theme: d.theme }; });
+    var t = archive.today || centralToday(), start = archive.start, list = document.getElementById('list'), note = document.getElementById('note');
     var store = {};
     try { store = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { store = {}; }
     var days = store.days || {};
