@@ -91,10 +91,11 @@ export async function handleRedrawn(request, env) {
 
 async function route(request, env) {
   const url = new URL(request.url);
-  if (!env.MUSIC_BOARD) return json({ error: "not_configured" }, 503);
-  const stub = env.MUSIC_BOARD.get(env.MUSIC_BOARD.idFromName(isPreview(url) ? "redrawn-preview" : "redrawn"));
-  // Branch previews run the live Durable Object code, which may not have Redrawn yet; answer "unavailable" instead of failing.
+  // Branch previews have no Durable Object binding: today and archive still work there, games answer "unavailable"
+  // (the page then opens practice). route()'s caller turns the thrown error into that answer.
   const call = async (op, ...args) => {
+    if (!env.MUSIC_BOARD) throw new Error("no board binding");
+    const stub = env.MUSIC_BOARD.get(env.MUSIC_BOARD.idFromName(isPreview(url) ? "redrawn-preview" : "redrawn"));
     try { return await stub.redrawn(op, args); } catch (e) { console.warn("redrawn: board call failed", op, e && e.message); throw e; }
   };
   const path = url.pathname;
