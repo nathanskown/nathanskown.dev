@@ -2,7 +2,8 @@
 
     python3 tools/redrawn_build.py
 
-Writes wip/redrawn/img/puzzles/<id>/0N-<style>.svg (six per puzzle; skipped where finished 0N-<style>.webp art is already in the folder) and wip/redrawn/data/{puzzles,catalog,schedule}.json
+Writes wip/redrawn/img/puzzles/<id>/0N-<style>.svg (six per puzzle; skipped where finished 0N-<style>.webp art is already in the folder) and wip/redrawn/data/{puzzles,catalog}.json and worker/redrawn-schedule.json (kept off the site so the answers stay private;
+note that file has hand-added themes and cycleFrom since this last wrote it)
 from tools/redrawn_scenes.py (what each cover shows) and tools/redrawn_art.py (how each style draws it).
 Each image link carries a ?v= content hash, so a redrawn image shows up for returning players the same day.
 Albums that only have finished artwork (no scene) are listed in tools/redrawn_more.json.
@@ -153,7 +154,7 @@ def main():
     data.mkdir(parents=True, exist_ok=True)
     (data / "puzzles.json").write_text(json.dumps({"puzzles": puzzles}, ensure_ascii=False, indent=1) + "\n")
     (data / "catalog.json").write_text(json.dumps({"albums": catalog}, ensure_ascii=False, indent=1) + "\n")
-    (data / "schedule.json").write_text(json.dumps({"start": START, "days": schedule}, indent=1) + "\n")
+    (ROOT / "worker" / "redrawn-schedule.json").write_text(json.dumps({"start": START, "days": schedule}, indent=1) + "\n")
     print(f"{len(puzzles)} puzzles, {len(catalog)} catalog albums, schedule {START} to {max(schedule)}")
 
 

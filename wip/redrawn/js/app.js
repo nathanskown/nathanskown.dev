@@ -1,6 +1,8 @@
 /* Redrawn: a daily album-cover game. One cover a day (US Central date), six art styles, six guesses.
- * Files: data/puzzles.json (the drawings), data/catalog.json (every album a guess can name), data/schedule.json (date -> puzzle).
- * Progress and stats live in this browser only (localStorage "nskn.redrawn.v1").
+ * Files: data/puzzles.json (the drawings), data/catalog.json (every album a guess can name).
+ * Today's daily is played against the site Worker (/api/redrawn/, worker/redrawn.js): it knows the schedule, checks
+ * guesses, hands out today's pictures one look at a time and keeps the leaderboard. Practice and the archive run here.
+ * Progress and personal stats live in this browser (localStorage "nskn.redrawn.v1").
  * Next redraw is saved as a play with no album. Once a game is over the frame shows the real cover (from Deezer).
  */
 (function () {
@@ -20,7 +22,10 @@
     help: $('help'), helpBtn: $('helpBtn'), helpClose: $('helpClose'), statsBtn: $('statsBtn'), stats: $('stats'),
     statsGrid: $('statsGrid'), dist: $('dist'), cal: $('cal'), theme: $('theme'), streak: $('streak'), shareImg: $('shareImg'),
     filters: $('filters'), fDecade: $('fDecade'), fGenre: $('fGenre'), fDifficulty: $('fDifficulty'),
-    filterCount: $('filterCount'), filterEmpty: $('filterEmpty'), filterStart: $('filterStart'), diffTag: $('diffTag')
+    filterCount: $('filterCount'), filterEmpty: $('filterEmpty'), filterStart: $('filterStart'), diffTag: $('diffTag'),
+    post: $('post'), postNote: $('postNote'), postForm: $('postForm'), postName: $('postName'), postMsg: $('postMsg'),
+    board: $('board'), boardBtn: $('boardBtn'), boardBtn2: $('boardBtn2'), boardToday: $('boardToday'), boardStreak: $('boardStreak'),
+    boardNote: $('boardNote')
   };
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 
@@ -29,6 +34,22 @@
   var store = load();
   var game = null;          // the game on screen: { kind: 'daily'|'practice', date?, puzzle, guesses: [albumId], done, won, view }
   var sugg = [], active = -1;
+  var busy = false;         // a daily move is on its way to the server
+
+  // Branch previews and local servers may pretend it's another day with ?day=YYYY-MM-DD (the live site ignores it).
+  var TEST_DAY = (function () {
+    var h = location.hostname, m = /[?&]day=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+    return m && (h === 'localhost' || h === '127.0.0.1' || h === '' || /\.localhost$/.test(h) || /\.workers\.dev$/.test(h)) ? m[1] : '';
+  })();
+  function api(path, body) {
+    var url = '/api/redrawn/' + path + (TEST_DAY ? (path.indexOf('?') >= 0 ? '&' : '?') + 'day=' + TEST_DAY : '');
+    var opts = body
+      ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(TEST_DAY ? Object.assign({ day: TEST_DAY }, body) : body) }
+      : { cache: 'no-store' };
+    return fetch(url, opts).then(function (r) {
+      return r.json().catch(function () { return { error: 'bad_reply' }; }).then(function (j) { j._status = r.status; return j; });
+    }, function () { return { error: 'offline' }; });
+  }
 
   /* ---------- dates (US Central, like the Music dailies) ---------- */
   function centralToday() {
@@ -39,14 +60,10 @@
       return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
     }
   }
-  // Local testing only: ?day=YYYY-MM-DD pretends it is that date. Ignored on the live site.
+  // Testing only: ?day=YYYY-MM-DD pretends it is that date (see TEST_DAY). Ignored on the live site.
   function today() {
-    var h = location.hostname;
-    if (h === 'localhost' || h === '127.0.0.1' || h === '' || /\.localhost$/.test(h)) {
-      var m = /[?&]day=(\d{4}-\d{2}-\d{2})/.exec(location.search);
-      if (m) return m[1];
-    }
-    return centralToday();
+    if (DATA && DATA.daily && DATA.daily.date) return DATA.daily.date;
+    return TEST_DAY || centralToday();
   }
   function dayNum(k) { var p = k.split('-'); return Math.round(Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5); }
   function keyOf(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
@@ -68,26 +85,12 @@
   }
 
   /* ---------- which puzzle belongs to a date ---------- */
-  // After the hand-made schedule runs out, every 30-day lap is a fixed shuffle of all puzzles (same for everyone).
-  function rng(seed) { return function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
-  function entryId(e) { return !e ? null : (typeof e === 'string' ? e : e.id); }
+  // The schedule lives on the server. The page only learns past days (for the archive) and today's theme.
   function themeOf(date) {
-    var e = DATA.schedule.days[date];
-    return e && typeof e === 'object' && e.theme ? e.theme : '';
+    if (DATA.daily && date === DATA.daily.date) return DATA.daily.theme || '';
+    return (DATA.past[date] && DATA.past[date].theme) || '';
   }
-  function puzzleIdFor(date) {
-    var s = DATA.schedule, days = s.days;
-    if (days[date]) return entryId(days[date]);
-    if (date < s.start) return null;
-    // cycleFrom keeps the day after the schedule from being filled with a repeat
-    // when a day (Nevermind) is taken off the list.
-    var last = s.cycleFrom || Object.keys(days).sort().pop();
-    if (date <= last) return null;
-    var n = DATA.order.length, past = dayNum(date) - dayNum(last) - 1, lap = Math.floor(past / n);
-    var ids = DATA.order.slice(), r = rng(7919 + lap * 104729);
-    for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
-    return ids[past % n];
-  }
+  function puzzleIdFor(date) { return DATA.past[date] ? DATA.past[date].id : null; }
 
   /* ---------- saved progress ---------- */
   function load() {
@@ -205,16 +208,52 @@
     render();
     return true;
   }
+  // Today's daily, played on the server. A saved game id picks the game back up after a reload.
   function startDaily(date, quiet) {
     filterPanel = false;
-    var id = puzzleIdFor(date);
-    if (!id || !DATA.puzzles[id]) return false;
-    var saved = store.days[date] || { id: id, guesses: [], done: false, won: false };
-    game = { kind: 'daily', date: date, puzzle: DATA.puzzles[id], guesses: (saved.guesses || []).slice(), plays: playsFrom(saved), done: saved.done, won: saved.won };
-    game.skipped = !!saved.skipped;
-    game.view = game.done ? lastView() : Math.min(game.plays.length, TURNS - 1);
-    render(quiet);
+    if (!DATA.daily || !DATA.daily.ready || date !== DATA.daily.date) return false;
+    var saved = store.days[date];
+    if (saved && saved.done && !saved.sid && DATA.puzzles[saved.id]) {  // finished before the leaderboard existed
+      game = { kind: 'daily', date: date, puzzle: DATA.puzzles[saved.id], guesses: (saved.guesses || []).slice(), plays: playsFrom(saved),
+        done: true, won: saved.won, skipped: !!saved.skipped, counted: false, legacy: true };
+      game.view = lastView();
+      render(quiet);
+      return true;
+    }
+    busy = true;
+    var first = saved && saved.sid ? api('play', { a: 'state', sid: saved.sid }) : api('play', { a: 'start' });
+    first.then(function (r) {
+      if (r.error === 'session_expired' && !(saved && saved.done)) return api('play', { a: 'start' });
+      return r;
+    }).then(function (r) {
+      busy = false;
+      if (!r.sid) { dailyFailed(r); return; }
+      game = { kind: 'daily', date: date };
+      fromServer(r);
+      game.view = game.done ? lastView() : Math.min(game.plays.length, TURNS - 1);
+      persist();
+      render(quiet);
+      if (game.done) afterDaily(false);
+      else if (!coarse) el.input.focus({ preventScroll: true });
+    });
     return true;
+  }
+  function dailyFailed(r) {
+    DATA.daily = null;
+    if (!game) startPractice(false);
+    say(r && r.error === 'too_many' ? 'Too many games started from this connection today. Practice is open.'
+      : 'Today’s daily couldn’t load. Practice is open while you wait; try reloading in a minute.', true);
+  }
+  // Copy the server's answer into the game on screen.
+  function fromServer(r) {
+    game.sid = r.sid;
+    game.num = r.num;
+    game.plays = r.plays.map(function (p) { return { k: p.k, id: p.id }; });
+    game.guesses = game.plays.filter(function (p) { return p.id; }).map(function (p) { return p.id; });
+    game.done = !!r.done; game.won = !!r.won; game.skipped = !!r.skipped;
+    game.counted = r.counted; game.posted = !!r.posted; game.secs = r.secs;
+    var base = r.answer && DATA.puzzles[r.answer.id] ? DATA.puzzles[r.answer.id] : {};
+    game.puzzle = Object.assign({}, base, r.answer || { id: null, album: '', artist: '' }, { styles: r.styles });
   }
   function decadeKey(year) {
     if (year < 1970) return '5060';
@@ -231,11 +270,12 @@
     if (g === 'jazz' || g === 'folk' || g === 'electronic' || g === 'reggae') return 'other';
     return g;
   }
+  // Practice holds back today's cover and the next two weeks' (the server says which, mixed in with each other).
   function practicePool() {
-    var f = store.filters, todays = puzzleIdFor(today());
+    var f = store.filters, hold = (DATA.daily && DATA.daily.hold) || [];
     return DATA.order.filter(function (id) {
       var p = DATA.puzzles[id];
-      if (!p || p.practiceExclude || id === todays) return false;
+      if (!p || p.practiceExclude || hold.indexOf(id) >= 0) return false;
       if (f.decade !== 'any' && decadeKey(p.year) !== f.decade) return false;
       if (f.genre !== 'any' && genreKey(p.genre) !== f.genre) return false;
       if (f.difficulty !== 'any' && p.difficulty !== f.difficulty) return false;
@@ -300,6 +340,7 @@
   }
   function persist() {
     var rec = { id: game.puzzle.id, guesses: game.guesses.slice(), plays: game.plays.map(function (p) { return { k: p.k, id: p.id }; }), done: game.done, won: game.won, skipped: !!game.skipped };
+    if (game.sid) rec.sid = game.sid;
     if (game.kind === 'daily' || game.kind === 'archive') store.days[game.date] = rec;
     else if (game.kind === 'practice') store.practice = rec;
     save();
@@ -346,7 +387,7 @@
     } else {
       el.mode.textContent = 'Practice · doesn’t count toward your stats';
     }
-    el.dailyBtn.hidden = !(g.kind !== 'daily' || g.date !== t) || t < DATA.schedule.start;
+    el.dailyBtn.hidden = !(g.kind !== 'daily' || g.date !== t) || t < DATA.schedule.start || !(DATA.daily && DATA.daily.ready);
     var theme = g.kind === 'practice' || !g.date ? '' : themeOf(g.date);
     if (g.kind === 'daily' && g.date === t && theme) { el.theme.hidden = false; el.theme.textContent = "Today's theme: " + theme; }
     else { el.theme.hidden = true; el.theme.textContent = ''; }
@@ -358,6 +399,9 @@
       if (p.k === 'skip') {
         mark.className = 'sk'; mark.textContent = '–'; mark.setAttribute('aria-label', 'skipped redraw');
         txt.textContent = 'Next redraw';
+      } else if (p.k === 'forfeit') {
+        mark.className = 'x'; mark.textContent = '✗'; mark.setAttribute('aria-label', 'skipped puzzle');
+        txt.textContent = 'Skipped the puzzle'; txt.className = 'skipped';
       } else {
         var a = albumById(p.id), right = p.k === 'hit';
         mark.className = right ? 'ok' : 'x';
@@ -372,7 +416,7 @@
     el.left.textContent = g.done ? '' : 'LOOKS ' + '●'.repeat(TURNS - used) + '○'.repeat(used) + '  ' + (TURNS - used) + ' left';
     el.bar.hidden = g.done;
     el.input.disabled = el.go.disabled = g.done;
-    el.nextRedraw.disabled = g.done || g.view >= g.puzzle.styles.length - 1;
+    el.nextRedraw.disabled = g.done || g.view >= TURNS - 1;
     el.skipPuzzle.disabled = g.done;
     document.querySelector('.rd').style.setProperty('--bar-h', g.done ? '0px' : '');
     closeSugg();
@@ -410,8 +454,9 @@
     if (game.skipped || game.plays.some(function (p) { return p.k === 'forfeit'; })) return 'Skipped';
     return 'Missed';
   }
+  function dayNumber() { return game.num || (dayNum(game.date) - dayNum(DATA.schedule.start) + 1); }
   function shareString() {
-    var num = dayNum(game.date) - dayNum(DATA.schedule.start) + 1;
+    var num = dayNumber();
     var theme = game.kind === 'practice' ? '' : themeOf(game.date);
     var lines = ['Redrawn #' + num + (theme ? ' · ' + theme : ''), squareRow(), outcomeLine()];
     if (game.kind === 'archive') lines.push('Archive');
@@ -443,6 +488,7 @@
     el.copied.textContent = '';
     el.practiceBtn2.textContent = game.kind === 'practice' ? 'ANOTHER PRACTICE' : 'PLAY PRACTICE';
     el.nextDaily.textContent = game.kind === 'daily' && game.date === today() ? resetText() : '';
+    if (!(game.kind === 'daily' && game.date === today())) el.post.hidden = true;
   }
   function say(text, bad) {
     el.msg.textContent = text;
@@ -461,6 +507,12 @@
     if (r.kind === 'pick') { say('More than one album fits. Add the artist (for example “Title by Artist”). No look used.', true); return; }
     var id = r.album.id;
     if (game.guesses.indexOf(id) >= 0) { say('You already tried ' + r.album.album + '. No look used.', true); return; }
+    if (game.kind === 'daily') {
+      el.input.value = '';
+      if (coarse) el.input.blur();
+      move({ a: 'guess', album: id }, function () { afterGuess(r.album); });
+      return;
+    }
     game.guesses.push(id);
     game.plays.push({ k: id === game.puzzle.id ? 'hit' : 'miss', id: id });
     el.input.value = '';
@@ -470,8 +522,30 @@
       el.sr.textContent = 'Right! ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.';
     } else if (game.plays.length >= TURNS) {
       game.done = true;
-      el.sr.textContent = 'Out of looks. It was ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.';
     }
+    afterGuess(r.album);
+  }
+  // Send one daily move to the server, then draw what it says.
+  function move(body, then) {
+    if (busy) return;
+    busy = true;
+    el.go.disabled = el.nextRedraw.disabled = el.skipPuzzle.disabled = true;
+    api('play', Object.assign({ sid: game.sid }, body)).then(function (r) {
+      busy = false;
+      if (!r.sid) {
+        render(true);
+        say(r.error === 'session_expired' ? 'That game expired. Reload to start today’s again.'
+          : r.error === 'already_guessed' ? 'You already tried that album. No look used.'
+          : 'Couldn’t reach the server, so no look was used. Try again.', true);
+        return;
+      }
+      fromServer(r);
+      then();
+    });
+  }
+  function afterGuess(album) {
+    if (game.done) el.sr.textContent = game.won ? 'Right! ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.'
+      : 'Out of looks. It was ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.';
     // Only today's daily counts; archive days and practice never touch the stats.
     if (game.done && game.kind === 'daily' && game.date === today()) recordDaily(game);
     persist();
@@ -481,18 +555,23 @@
       say(game.won ? 'Right! Here’s the real cover.' : 'Out of looks. Here’s the real cover.', !game.won);
       // Show the real cover first; the result box sits right under it.
       el.frame.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      afterDaily(true);
       return;
     }
     game.view = Math.min(game.plays.length, TURNS - 1);
     render(true);
     showPic(game.view, true);
     var st = game.puzzle.styles[game.view];
-    say('Not ' + r.album.album + '. Here it is as: ' + st.label + '.', true);
+    say('Not ' + album.album + '. Here it is as: ' + st.label + '.', true);
     el.sr.textContent = 'Wrong. ' + (TURNS - game.plays.length) + ' looks left. New style: ' + st.label + '.';
   }
   function nextRedraw() {
-    if (!game || game.done || game.view >= game.puzzle.styles.length - 1) return;
+    if (!game || game.done || game.view >= TURNS - 1) return;
+    if (game.kind === 'daily') { move({ a: 'redraw' }, afterRedraw); return; }
     game.plays.push({ k: 'skip' });
+    afterRedraw();
+  }
+  function afterRedraw() {
     game.view = Math.min(game.plays.length, TURNS - 1);
     persist();
     render(true);
@@ -503,10 +582,14 @@
   }
   function giveUp() {
     if (!game || game.done) return;
+    if (game.kind === 'daily') { move({ a: 'skip' }, afterGiveUp); return; }
     game.plays.push({ k: 'forfeit' });
     game.done = true;
     game.won = false;
     game.skipped = true;
+    afterGiveUp();
+  }
+  function afterGiveUp() {
     if (game.kind === 'daily' && game.date === today()) recordDaily(game);
     persist();
     game.view = lastView();
@@ -514,7 +597,88 @@
     say('Skipped. Here’s the answer, and the real cover.', true);
     el.sr.textContent = 'Skipped. It was ' + game.puzzle.album + ' by ' + game.puzzle.artist + '.';
     el.frame.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    afterDaily(true);
   }
+
+  /* ---------- leaderboard ---------- */
+  // A name is kept with a random secret made in this browser; the server lets only that browser post under it.
+  function lbSecret() {
+    if (!/^[0-9a-f]{32}$/.test(store.lbSecret || '')) {
+      var a = new Uint8Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      store.lbSecret = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      save();
+    }
+    return store.lbSecret;
+  }
+  // After today's daily ends: post it (automatically once a name is saved, so streaks stay honest), or offer the form.
+  function afterDaily(justFinished) {
+    if (!game || game.kind !== 'daily' || !game.done || game.date !== today()) return;
+    el.post.hidden = false;
+    el.postMsg.textContent = '';
+    el.postForm.hidden = true;
+    if (game.legacy) { el.postNote.textContent = 'This game was played before the leaderboard started, so it isn’t on the board.'; return; }
+    if (game.posted) { el.postNote.textContent = 'Your result is on today’s board.'; return; }
+    if (game.counted === false) { el.postNote.textContent = 'Only the first game finished on this connection today can go on the board.'; return; }
+    if (store.lbName && justFinished) { postResult(store.lbName); return; }
+    el.postNote.textContent = game.won ? 'Put your time on today’s board and start a streak.' : 'Post it to keep your streak honest. A miss resets it.';
+    el.postForm.hidden = false;
+    el.postName.value = store.lbName || '';
+  }
+  var POST_ERRORS = {
+    name_taken: 'Someone else already uses that name. Pick another.', name_not_allowed: 'Pick a different name.',
+    bad_name: 'Use 2–16 letters, numbers, spaces, dots or dashes.', name_already_played: 'That name already has a result today.',
+    practice_run: 'Only the first game finished on this connection today can go on the board.',
+    already_posted: 'Already posted.', too_many: 'Too many posts from this connection today.'
+  };
+  function postResult(name) {
+    el.postMsg.textContent = 'Posting…';
+    api('score', { sid: game.sid, name: name, secret: lbSecret() }).then(function (r) {
+      if (!r.ok) {
+        el.postMsg.textContent = POST_ERRORS[r.error] || 'Couldn’t post right now. Try again in a minute.';
+        el.postForm.hidden = !!(r.error === 'practice_run' || r.error === 'already_posted');
+        if (!el.postForm.hidden) el.postName.value = name;
+        if (r.error === 'already_posted') game.posted = true;
+        return;
+      }
+      store.lbName = name;
+      game.posted = true;
+      save();
+      el.postForm.hidden = true;
+      el.postNote.textContent = '';
+      el.postMsg.textContent = (r.rank ? 'Posted as ' + name + ': #' + r.rank + ' today. ' : 'Posted as ' + name + '. ') +
+        (r.streak ? 'Streak ' + r.streak + ' 🔥' : 'Streak reset.');
+    });
+  }
+  el.postForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = el.postName.value.trim();
+    if (name.length < 2) { el.postMsg.textContent = POST_ERRORS.bad_name; return; }
+    postResult(name);
+  });
+  function fmtSecs(n) { n = Math.max(0, n | 0); return Math.floor(n / 60) + ':' + ('0' + (n % 60)).slice(-2); }
+  function row(list, cells, mine) {
+    var li = document.createElement('li');
+    cells.forEach(function (c, i) { var sp = document.createElement('span'); sp.textContent = c; if (i === 1) sp.className = 'nm'; li.appendChild(sp); });
+    if (mine) li.className = 'me';
+    list.appendChild(li);
+  }
+  function buildBoard() {
+    el.boardToday.innerHTML = el.boardStreak.innerHTML = '';
+    el.boardNote.textContent = 'Loading…';
+    api('board').then(function (r) {
+      if (!r.date) { el.boardNote.textContent = 'The leaderboard couldn’t load right now. Try again in a minute.'; return; }
+      var me = (store.lbName || '').toLowerCase();
+      (r.today || []).forEach(function (e, i) { row(el.boardToday, [String(i + 1), e.name, e.looks + (e.looks === 1 ? ' look' : ' looks'), fmtSecs(e.secs)], e.name.toLowerCase() === me); });
+      (r.streaks || []).forEach(function (e, i) { row(el.boardStreak, [String(i + 1), e.name, '🔥 ' + e.n, 'best ' + e.best], e.name.toLowerCase() === me); });
+      if (!el.boardToday.children.length) row(el.boardToday, ['', 'No one has solved today’s cover yet.', '', '']);
+      if (!el.boardStreak.children.length) row(el.boardStreak, ['', 'No streaks yet.', '', '']);
+      el.boardNote.textContent = niceDate(r.date) + ' · ' + r.solved + ' of ' + r.posted + ' posted players solved it. Ranked by fewest looks, then time. Streaks count days in a row solved and posted.';
+    });
+  }
+  function openBoard(opener) { buildBoard(); openDialog(el.board, opener); }
+  el.boardBtn.addEventListener('click', function () { openBoard(el.boardBtn); });
+  el.boardBtn2.addEventListener('click', function () { openBoard(el.boardBtn2); });
 
   /* ---------- autocomplete (opens above the field so the keyboard never hides it) ---------- */
   function closeSugg() {
@@ -657,7 +821,7 @@
       x.textAlign = 'center';
       x.fillStyle = '#8dff9c';
       x.font = '96px VT323, monospace';
-      var num = dayNum(game.date) - dayNum(DATA.schedule.start) + 1;
+      var num = dayNumber();
       x.fillText('REDRAWN #' + num, 540, 200);
       var theme = themeOf(game.date);
       x.fillStyle = '#d6ffdc';
@@ -732,14 +896,18 @@
 
   /* ---------- boot ---------- */
   function getJSON(path) { return fetch(path, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); }); }
-  Promise.all([getJSON('data/puzzles.json'), getJSON('data/catalog.json'), getJSON('data/schedule.json')]).then(function (res) {
-    var puzzles = {}, order = [];
+  var arch = /[?&]archive=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+  Promise.all([getJSON('data/puzzles.json'), getJSON('data/catalog.json'), api('today'), arch ? api('archive') : null]).then(function (res) {
+    var puzzles = {}, order = [], daily = res[2] && res[2].date ? res[2] : null, past = {};
     res[0].puzzles.forEach(function (p) { puzzles[p.id] = p; order.push(p.id); });
-    DATA = { puzzles: puzzles, order: order, albums: res[1].albums, index: M.build(res[1].albums), schedule: res[2] };
+    ((res[3] && res[3].days) || []).forEach(function (d) { past[d.date] = d; });
+    DATA = { puzzles: puzzles, order: order, albums: res[1].albums, index: M.build(res[1].albums), daily: daily, past: past,
+      schedule: { start: (daily && daily.start) || (res[3] && res[3].start) || '9999-12-31' } };
     var t = today();
-    var arch = /[?&]archive=(\d{4}-\d{2}-\d{2})/.exec(location.search);
     if (arch && arch[1] < t && arch[1] >= DATA.schedule.start && startArchive(arch[1])) {
       say('Archive. This play doesn’t change your streak.');
+    } else if (!daily) {
+      dailyFailed(null);
     } else if (t < DATA.schedule.start) {
       startPractice(false);
     } else if (!startDaily(t)) {
