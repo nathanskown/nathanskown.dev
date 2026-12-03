@@ -1,6 +1,6 @@
 {
  "start": "2026-12-03",
- "cycleFrom": "2027-04-23",
+ "cycleFrom": "2027-04-22",
  "days": {
   "2026-12-03": {
    "id": "abbey-road"
@@ -21,7 +21,7 @@
    "id": "wish-you-were-here"
   },
   "2026-12-09": {
-   "id": "rumours"
+   "id": "definitely-maybe-oasis"
   },
   "2026-12-10": {
    "id": "after-hours"
@@ -59,10 +59,10 @@
    "id": "london-calling"
   },
   "2026-12-21": {
-   "id": "thriller"
+   "id": "enema-of-the-state-blink-182"
   },
   "2026-12-22": {
-   "id": "abbey-road"
+   "id": "starboy-the-weeknd"
   },
   "2026-12-23": {
    "id": "velvet-underground-nico"
@@ -93,7 +93,7 @@
    "id": "miseducation"
   },
   "2027-01-01": {
-   "id": "purple-rain",
+   "id": "faster-than-the-speed-of-night-bonnie-tyler",
    "theme": "1980s pop"
   },
   "2027-01-02": {
@@ -374,7 +374,7 @@
    "id": "stoney-post-malone"
   },
   "2027-04-01": {
-   "id": "definitely-maybe-oasis"
+   "id": "rumours"
   },
   "2027-04-02": {
    "id": "the-infamous-mobb-deep"
@@ -386,7 +386,7 @@
    "id": "american-heartbreak-zach-bryan"
   },
   "2027-04-05": {
-   "id": "faster-than-the-speed-of-night-bonnie-tyler"
+   "id": "purple-rain"
   },
   "2027-04-06": {
    "id": "thats-life-frank-sinatra"
@@ -422,7 +422,7 @@
    "id": "the-life-of-pablo-kanye-west"
   },
   "2027-04-17": {
-   "id": "starboy-the-weeknd"
+   "id": "abbey-road"
   },
   "2027-04-18": {
    "id": "beerbongs-bentleys-post-malone"
@@ -431,7 +431,7 @@
    "id": "starting-over-chris-stapleton"
   },
   "2027-04-20": {
-   "id": "enema-of-the-state-blink-182"
+   "id": "thriller"
   },
   "2027-04-21": {
    "id": "meteora-linkin-park"

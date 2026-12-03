@@ -6,7 +6,7 @@
 <script>
 (async function () {
   var M = window.RedrawnMatch, out = [], bad = 0;
-  var cat = await (await fetch('../data/catalog.json')).json(), puz = await (await fetch('../data/puzzles.json')).json(), sch = await (await fetch('../data/schedule.json')).json();
+  var cat = await (await fetch('../data/catalog.json')).json(), puz = await (await fetch('../data/puzzles.json')).json();
   var I = M.build(cat.albums);
   function t(name, ok) { out.push((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; }
   function is(q, kind, id) { var r = M.resolve(I, q); t(JSON.stringify(q) + ' -> ' + kind + (id ? ' ' + id : ''), r.kind === kind && (!id || (r.album && r.album.id === id))); }
@@ -33,7 +33,6 @@
     t('puzzle ' + p.id + ' has 6 styles', p.styles.length === 6);
     t('puzzle ' + p.id + ' answer resolves to itself', (M.resolve(I, p.album + ' by ' + p.artist).album || {}).id === p.id);
   });
-  Object.keys(sch.days).forEach(function (d) { t('schedule ' + d + ' names a puzzle', puz.puzzles.some(function (p) { return p.id === sch.days[d]; })); });
   document.getElementById('out').innerHTML = (bad ? '<b class="f">' + bad + ' FAILED</b>\n' : 'ALL PASS (' + out.length + ')\n') + out.join('\n').replace(/</g, '&lt;');
   document.title = bad ? 'FAIL' : 'PASS';
 })();

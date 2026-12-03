@@ -124,3 +124,16 @@ body.panel-open #bar{display:none}
 }
 @media (min-width:761px){.rd-title{font-size:56px}}
 @media (prefers-reduced-motion:reduce){.rd-frame img{transition:none}.rd-frame.swap img{opacity:1}}
+/* leaderboard: post form under the result, and the board window */
+.rd-post{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed var(--line)}
+.rd-post .rd-note{margin:0 0 8px}
+.rd-post form{margin:0 0 8px}
+.rd-post input{flex:1 1 160px;min-width:0;min-height:44px;padding:0 10px;font-size:16px;background:#000;border:1px solid var(--dim);color:var(--hi)}
+.rd-post input::placeholder{color:var(--dim)}
+.rd-board{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.rd-board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:8px;align-items:baseline;padding:6px 8px;border:1px solid var(--line);font-size:var(--fs)}
+.rd-board li span:first-child{color:var(--dim)}
+.rd-board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hi)}
+.rd-board li span:nth-child(n+3){color:var(--dim);white-space:nowrap}
+.rd-board li.me{border-color:var(--g)}
+.rd-post [hidden]{display:none}
