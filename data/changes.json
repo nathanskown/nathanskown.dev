@@ -1,0 +1,85 @@
+{
+ "updated": "2026-12-03T03:40:43+00:00",
+ "items": [
+  {
+   "at": "2026-12-03T03:17:51+00:00",
+   "msg": "Site audit: pages work without JavaScript, real headings, honest empty states (#160)"
+  },
+  {
+   "at": "2026-12-03T02:37:08+00:00",
+   "msg": "Redrawn: daily leaderboard and streak board (#159)"
+  },
+  {
+   "at": "2026-12-02T19:11:20+00:00",
+   "msg": "Add Redrawn practice filters, difficulty, and no repeats. (#156)"
+  },
+  {
+   "at": "2026-12-02T18:50:05+00:00",
+   "msg": "Start the Redrawn daily on December 3 (#157)"
+  },
+  {
+   "at": "2026-12-02T18:26:43+00:00",
+   "msg": "Credibility pass: honest empty states, clearer odds and labels, complete sources"
+  },
+  {
+   "at": "2026-12-02T16:57:12+00:00",
+   "msg": "Add Redrawn themes, a share card, and a streak archive (#155)"
+  },
+  {
+   "at": "2026-12-02T16:32:44+00:00",
+   "msg": "pipeline: fetch Treasury yield curve from its new file addresses"
+  },
+  {
+   "at": "2026-12-02T15:35:49+00:00",
+   "msg": "Redrawn: painted art for the last 14 albums that used simple drawings"
+  },
+  {
+   "at": "2026-12-02T12:17:34+00:00",
+   "msg": "Re-run the site build check (the first one stopped before it started)"
+  },
+  {
+   "at": "2026-12-02T12:16:59+00:00",
+   "msg": "Redrawn: 41 more albums (138 days, through Apr 23 2027)"
+  },
+  {
+   "at": "2026-12-02T12:14:05+00:00",
+   "msg": "Zombie Tower: make Rook easy to spot in a crowd"
+  },
+  {
+   "at": "2026-12-02T04:23:31+00:00",
+   "msg": "Redrawn: GO accepts part of a title, more near-miss albums, clearer-later look order"
+  },
+  {
+   "at": "2026-12-02T04:09:04+00:00",
+   "msg": "Redrawn: real artwork, 97 albums, real cover after each game"
+  },
+  {
+   "at": "2026-12-02T00:46:45+00:00",
+   "msg": "Add Next redraw and Skip under the Redrawn guess box. (#153)"
+  },
+  {
+   "at": "2026-12-01T21:05:03+00:00",
+   "msg": "Make Elevator Run stop 3 a little easier. (#152)"
+  },
+  {
+   "at": "2026-12-01T21:00:32+00:00",
+   "msg": "Keep the death and win screens up for a full 700 milliseconds. (#151)"
+  },
+  {
+   "at": "2026-12-01T20:22:21+00:00",
+   "msg": "Stop flagging a digest name the page already shows as reported. (#150)"
+  },
+  {
+   "at": "2026-12-01T20:22:14+00:00",
+   "msg": "Set each sitemap date from the last change to that page. (#149)"
+  },
+  {
+   "at": "2026-12-01T20:21:59+00:00",
+   "msg": "Give sideways-scrolling market tables a keyboard stop after the rows load. (#148)"
+  },
+  {
+   "at": "2026-12-01T20:16:29+00:00",
+   "msg": "Use one market clock on the dashboard hero and the stock panels (#147)"
+  }
+ ]
+}
