@@ -7,10 +7,15 @@
 /* header: one compact row */
 .rd-head{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 10px;background:#0a0d0a;border-bottom:1px solid var(--line);font-size:var(--fs);white-space:nowrap}
 .rd-brand{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-.rd-crumb{color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.rd-crumb{flex:0 1 auto;min-width:0;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .rd-crumb a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--dim)}
 .rd-hbtn{min-height:44px;min-width:44px;padding:0 10px;background:transparent;border:1px solid var(--line);color:var(--hi);cursor:pointer;letter-spacing:calc(.06em*var(--ls,1))}
 .rd-hbtn:hover,.rd-hbtn[aria-expanded="true"]{border-color:var(--g)}
+/* the header buttons keep their full width (their words never spill out); the breadcrumb gives way first */
+.rd-brand,.rd-hbtn{flex:0 0 auto}
+@media (max-width:420px){.rd-head{gap:4px;padding:0 8px}.rd-hbtn{padding:0 7px}}
+@media (max-width:360px){.rd-crumb{display:none}}
+@media (max-width:340px){.rd-head{gap:3px;padding:0 6px}.rd-hbtn{padding:0 5px}}
 
 .rd-main{width:100%;max-width:600px;margin:0 auto;padding:10px 12px 20px;box-sizing:border-box;min-width:0;flex:1 0 auto}
 .rd-title{margin:0;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:44px;line-height:1;color:var(--hi);text-shadow:0 0 6px var(--glow)}
