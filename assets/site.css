@@ -415,3 +415,12 @@ a.nk-wip{margin-top:0;display:flex;align-items:center;min-height:44px;padding:0 
 .nk-status a,.nk-kv a{display:inline-flex;align-items:center;min-height:44px}
 .nk-skiplink{min-height:44px}
 }
+
+/* Screen-reader text (the homepage heading's words; the big animated word beside it is decoration) */
+.nk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Without JavaScript (no "js" class on <html>): no frozen clocks, the heading's words show instead of a lone cursor,
+   and the digest and contact panels are open so the links to them land somewhere. */
+html:not(.js) .nk-jsonly,html:not(.js) .nk-x,html:not(.js) .nk-word-cur,html:not(.js) .nk-tick{display:none}
+html:not(.js) .nk-word{white-space:normal}
+html:not(.js) .nk-word .nk-sr{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:block;font-size:44px;line-height:1}
+html:not(.js) .nk #panel,html:not(.js) .nk [data-panel]{display:block !important}

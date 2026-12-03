@@ -1,6 +1,7 @@
 name: Stamp last updated
 
-# Writes the date of the latest site change to data/lastupdated.json (shown on the homepage).
+# Writes the date of the latest site change to data/lastupdated.json, and the latest changes themselves to
+# data/changes.json ("What's new" on Under the Hood).
 # Pushes that only touch data files are ignored, so this never loops.
 on:
   push:
@@ -18,14 +19,18 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
+          fetch-depth: 400   # tools/site_changes.py reads the recent history
       - name: Write and commit the stamp
         run: |
           python3 tools/stamp_assets.py   # keeps asset ?v= hashes in step with the files (safety net)
           echo "{\"at\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > data/lastupdated.json
+          python3 tools/site_changes.py || echo "::warning::data/changes.json not updated"
+          python3 tools/validate_data.py   # the same publishing check the data bots use; holds back a bad changes.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # only this job's own files: the stamp, and the pages whose asset ?v= hashes stamp_assets.py rewrote
           git add data/lastupdated.json
+          if [ -f data/changes.json ]; then git add data/changes.json; fi   # validate_data.py removes it if it fails its check
           git add -u -- '*.html'
           git commit -m "Stamp last updated and asset hashes" || exit 0
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep $((i * 10)); done

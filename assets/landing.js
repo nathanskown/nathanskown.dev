@@ -104,6 +104,7 @@
     var t = e.target.closest ? e.target.closest('[data-go]') : null;
     if (!t || !root.contains(t)) return;
     var k = t.getAttribute('data-go');
+    if (t.tagName === 'A') e.preventDefault();   // a real #digest link for visitors without JavaScript; here the panel opens instead
     if (TITLES[k]) opener = t;
     setActive(k, LABEL[k]);
     if (!TITLES[k] && opener && t.closest('#panel')) { try { opener.focus(); } catch (x) {} opener = null; }
@@ -491,9 +492,12 @@
         (tOld ? ' · some numbers as of ' + stamp(tOld) : '');
       render();
     }).catch(function () {
+      // say so instead of leaving "Loading…" up (a snapshot the server already put in the card stays)
       mk = '<dt class="nk-now-h">MARKETS</dt><dd class="nk-now-note">Market data could not be loaded right now.</dd>';
-      var cm = document.getElementById('cardMkt'); if (cm) cm.textContent = 'Market data unavailable right now';
-      var tl = document.querySelector('.nk-tick-l'); if (tl) tl.textContent = 'MKTS · DATA UNAVAILABLE';
+      var cm = document.getElementById('cardMkt');
+      if (cm && /^Loading/.test(cm.textContent)) cm.textContent = 'Market data unavailable right now';
+      var tl = document.querySelector('.nk-tick-l');
+      if (tl && document.querySelector('.nk-tick-wait')) tl.textContent = 'MKTS · DATA UNAVAILABLE';
       render();
     });
     // Ask for today's and tomorrow's games by date (New York game day). The undated scoreboard keeps showing
@@ -528,8 +532,9 @@
       L2.live = live.length;
       L2.next = next.length ? next[0].away + ' @ ' + next[0].home + ' ' + when(next[0].at) : '';
       var cs2 = document.getElementById('cardSprt');
-      if (cs2 && failed) cs2.textContent = 'Scores unavailable right now';
-      else if (cs2) cs2.innerHTML = live.length ? '<span class="nk-live-dot"></span><b>' + live.length + ' IN PROGRESS</b> · ' + esc(live[0].L[0] + ' ' + live[0].away + ' ' + live[0].as + '-' + live[0].hs + ' ' + live[0].home)
+      // a failed refresh keeps a snapshot the server already put in the card
+      if (cs2 && failed && /^Loading/.test(cs2.textContent)) cs2.textContent = 'Scores unavailable right now';
+      if (cs2 && !failed) cs2.innerHTML = live.length ? '<span class="nk-live-dot"></span><b>' + live.length + ' IN PROGRESS</b> · ' + esc(live[0].L[0] + ' ' + live[0].away + ' ' + live[0].as + '-' + live[0].hs + ' ' + live[0].home)
         : next.length ? 'NEXT · <b>' + esc(next[0].L[0] + ' ' + next[0].away + ' @ ' + next[0].home) + '</b> ' + esc(when(next[0].at)) : 'No games in the next day and a half';
       if (L2.onUpdate) L2.onUpdate();
       var head = '<dt class="nk-now-h">SPORTS · ' + (live.length ? live.length + ' IN PROGRESS' : 'NEXT 36 HRS') + '</dt>';

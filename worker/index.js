@@ -7,6 +7,7 @@ import { handleMusic, MusicBoard } from "./music.js";
 import { allowRequest, tooMany } from "./guard.js";
 import { runScheduled } from "./cron.js";
 import { handleBreach, BreachBoard } from "./breach.js";
+import { wantsSnapshot, addSnapshot } from "./snapshot.js";
 import { handleRedrawn } from "./redrawn.js";
 
 export { MusicBoard, BreachBoard };
@@ -113,6 +114,13 @@ export default {
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);
     else if (url.pathname.startsWith("/api/breach/")) resp = await handleBreach(request, env);
     else if (url.pathname.startsWith("/api/redrawn/")) resp = await handleRedrawn(request, env);
+    else if (request.method === "GET" && wantsSnapshot(url)) {
+      // pages that carry a data snapshot for visitors without JavaScript (worker/snapshot.js): always fetch the whole file
+      const plain = new Headers(request.headers);
+      plain.delete("if-none-match");
+      plain.delete("if-modified-since");
+      resp = addSnapshot(await env.ASSETS.fetch(new Request(request, { headers: plain })), url, env, ctx);
+    }
     else resp = await withRanges(request, await env.ASSETS.fetch(request)); // falls through to 404.html for unknown paths
     return finish(resp, url);
   },
