@@ -77,10 +77,14 @@
     var text = String(raw || '').trim();
     if (!key(text)) return { kind: 'none' };
     var tries = [];
-    // "Album - Artist", "Album by Artist", "Artist: Album"
-    var m = text.match(/^(.+?)\s+(?:[-–—]|by)\s+(.+)$/i);
-    if (m) tries.push([key(m[1]), key(m[2])], [key(m[2]), key(m[1])]);
-    m = text.match(/^(.+?)\s*:\s*(.+)$/);
+    // "Album - Artist", "Album by Artist", "Artist: Album".
+    // Try every separator, not just the first, so a title that contains "by" still matches.
+    var sep = /\s+(?:[-–—]|by)\s+/ig, cut;
+    while ((cut = sep.exec(text))) {
+      var left = text.slice(0, cut.index), right = text.slice(cut.index + cut[0].length);
+      if (left && right) tries.push([key(left), key(right)], [key(right), key(left)]);
+    }
+    var m = text.match(/^(.+?)\s*:\s*(.+)$/);
     if (m) tries.push([key(m[2]), key(m[1])]);
     var whole = key(text);
     // "Artist Album" or "Album Artist" with no separator

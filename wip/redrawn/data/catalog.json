@@ -1754,8 +1754,13 @@
    "album": "Bad",
    "artist": "Michael Jackson",
    "year": 1987,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "bad"
+   ],
+   "artistAliases": [
+    "michael jackson",
+    "mj"
+   ]
   },
   {
    "id": "off-the-wall-michael-jackson",
@@ -1774,12 +1779,21 @@
    "artistAliases": []
   },
   {
-   "id": "ready-to-die-the-notorious-b-i-g",
+   "id": "ready-to-die",
    "album": "Ready to Die",
    "artist": "The Notorious B.I.G.",
    "year": 1994,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "ready to die",
+    "rtd"
+   ],
+   "artistAliases": [
+    "the notorious b.i.g.",
+    "notorious big",
+    "biggie",
+    "biggie smalls",
+    "big"
+   ]
   },
   {
    "id": "discovery-daft-punk",
@@ -1846,12 +1860,16 @@
    "artistAliases": []
   },
   {
-   "id": "ten-pearl-jam",
+   "id": "pearl-jam-ten",
    "album": "Ten",
    "artist": "Pearl Jam",
    "year": 1991,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "ten"
+   ],
+   "artistAliases": [
+    "pearl jam"
+   ]
   },
   {
    "id": "hounds-of-love-kate-bush",
@@ -1942,12 +1960,19 @@
    "artistAliases": []
   },
   {
-   "id": "the-eminem-show-eminem",
+   "id": "the-eminem-show",
    "album": "The Eminem Show",
    "artist": "Eminem",
    "year": 2002,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "the eminem show",
+    "eminem show"
+   ],
+   "artistAliases": [
+    "eminem",
+    "slim shady",
+    "marshall mathers"
+   ]
   },
   {
    "id": "encore-eminem",
@@ -1962,8 +1987,13 @@
    "album": "Views",
    "artist": "Drake",
    "year": 2016,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "views"
+   ],
+   "artistAliases": [
+    "drake",
+    "aubrey graham"
+   ]
   },
   {
    "id": "the-fame-monster-lady-gaga",
@@ -2070,12 +2100,16 @@
    "artistAliases": []
   },
   {
-   "id": "lonerism-tame-impala",
+   "id": "lonerism",
    "album": "Lonerism",
    "artist": "Tame Impala",
    "year": 2012,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "lonerism"
+   ],
+   "artistAliases": [
+    "tame impala"
+   ]
   },
   {
    "id": "the-slow-rush-tame-impala",
@@ -2102,12 +2136,22 @@
    "artistAliases": []
   },
   {
-   "id": "speakerboxxx-the-love-below-outkast",
+   "id": "speakerboxxx-the-love-below",
    "album": "Speakerboxxx/The Love Below",
    "artist": "OutKast",
    "year": 2003,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "speakerboxxx",
+    "the love below",
+    "speakerboxxx/the love below",
+    "speakerboxxx the love below"
+   ],
+   "artistAliases": [
+    "outkast",
+    "out kast",
+    "big boi",
+    "andre 3000"
+   ]
   },
   {
    "id": "atliens-outkast",
@@ -2206,12 +2250,18 @@
    "artistAliases": []
   },
   {
-   "id": "stadium-arcadium-red-hot-chili-peppers",
+   "id": "stadium-arcadium",
    "album": "Stadium Arcadium",
    "artist": "Red Hot Chili Peppers",
    "year": 2006,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "stadium arcadium"
+   ],
+   "artistAliases": [
+    "rhcp",
+    "red hot chili peppers",
+    "chili peppers"
+   ]
   },
   {
    "id": "oops-i-did-it-again-britney-spears",
@@ -2510,20 +2560,741 @@
    "artistAliases": []
   },
   {
-   "id": "houses-of-the-holy-led-zeppelin",
+   "id": "houses-of-the-holy",
    "album": "Houses of the Holy",
    "artist": "Led Zeppelin",
    "year": 1973,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "houses of the holy",
+    "hoth"
+   ],
+   "artistAliases": [
+    "led zeppelin",
+    "zeppelin"
+   ]
   },
   {
-   "id": "thank-me-later-drake",
+   "id": "thank-me-later",
    "album": "Thank Me Later",
    "artist": "Drake",
    "year": 2010,
-   "aliases": [],
-   "artistAliases": []
+   "aliases": [
+    "thank me later"
+   ],
+   "artistAliases": [
+    "drake",
+    "aubrey graham"
+   ]
+  },
+  {
+   "id": "piano-man",
+   "album": "Piano Man",
+   "artist": "Billy Joel",
+   "year": 1973,
+   "aliases": [
+    "piano man"
+   ],
+   "artistAliases": [
+    "billy joel"
+   ]
+  },
+  {
+   "id": "imagine",
+   "album": "Imagine",
+   "artist": "John Lennon",
+   "year": 1971,
+   "aliases": [
+    "imagine"
+   ],
+   "artistAliases": [
+    "john lennon",
+    "lennon"
+   ]
+  },
+  {
+   "id": "van-halen-1984",
+   "album": "1984",
+   "artist": "Van Halen",
+   "year": 1984,
+   "aliases": [
+    "1984",
+    "nineteen eighty four",
+    "nineteen eighty-four"
+   ],
+   "artistAliases": [
+    "van halen"
+   ]
+  },
+  {
+   "id": "rebel-yell",
+   "album": "Rebel Yell",
+   "artist": "Billy Idol",
+   "year": 1983,
+   "aliases": [
+    "rebel yell"
+   ],
+   "artistAliases": [
+    "billy idol",
+    "idol"
+   ]
+  },
+  {
+   "id": "colour-and-the-shape",
+   "album": "The Colour and the Shape",
+   "artist": "Foo Fighters",
+   "year": 1997,
+   "aliases": [
+    "the colour and the shape",
+    "the color and the shape",
+    "colour and the shape",
+    "color and the shape"
+   ],
+   "artistAliases": [
+    "foo fighters",
+    "the foo fighters"
+   ]
+  },
+  {
+   "id": "hot-fuss",
+   "album": "Hot Fuss",
+   "artist": "The Killers",
+   "year": 2004,
+   "aliases": [
+    "hot fuss"
+   ],
+   "artistAliases": [
+    "the killers",
+    "killers"
+   ]
+  },
+  {
+   "id": "echoes-silence-patience-grace",
+   "album": "Echoes, Silence, Patience & Grace",
+   "artist": "Foo Fighters",
+   "year": 2007,
+   "aliases": [
+    "echoes silence patience and grace",
+    "echoes, silence, patience and grace",
+    "echoes silence patience grace"
+   ],
+   "artistAliases": [
+    "foo fighters",
+    "the foo fighters"
+   ]
+  },
+  {
+   "id": "riot-paramore",
+   "album": "Riot!",
+   "artist": "Paramore",
+   "year": 2007,
+   "aliases": [
+    "riot",
+    "riot!"
+   ],
+   "artistAliases": [
+    "paramore"
+   ]
+  },
+  {
+   "id": "discovery-elo",
+   "album": "Discovery",
+   "artist": "Electric Light Orchestra",
+   "year": 1979,
+   "aliases": [
+    "discovery"
+   ],
+   "artistAliases": [
+    "electric light orchestra",
+    "elo",
+    "the electric light orchestra"
+   ]
+  },
+  {
+   "id": "long-live-asap",
+   "album": "Long.Live.A$AP",
+   "artist": "A$AP Rocky",
+   "year": 2013,
+   "aliases": [
+    "long live asap",
+    "long.live.asap",
+    "long live a$ap",
+    "long.live.a$ap"
+   ],
+   "artistAliases": [
+    "asap rocky",
+    "a$ap rocky",
+    "rocky"
+   ]
+  },
+  {
+   "id": "the-end-black-eyed-peas",
+   "album": "The E.N.D.",
+   "artist": "The Black Eyed Peas",
+   "year": 2009,
+   "aliases": [
+    "the end",
+    "the e.n.d.",
+    "the e.n.d",
+    "the energy never dies"
+   ],
+   "artistAliases": [
+    "black eyed peas",
+    "the black eyed peas",
+    "bep"
+   ]
+  },
+  {
+   "id": "man-on-the-moon-ii",
+   "album": "Man on the Moon II: The Legend of Mr. Rager",
+   "artist": "Kid Cudi",
+   "year": 2010,
+   "aliases": [
+    "man on the moon 2",
+    "man on the moon ii",
+    "motm2",
+    "motm ii",
+    "legend of mr rager",
+    "the legend of mr. rager"
+   ],
+   "artistAliases": [
+    "kid cudi",
+    "cudi",
+    "scott mescudi"
+   ]
+  },
+  {
+   "id": "kids-mac-miller",
+   "album": "K.I.D.S.",
+   "artist": "Mac Miller",
+   "year": 2010,
+   "aliases": [
+    "kids",
+    "k.i.d.s.",
+    "kickin incredibly dope shit"
+   ],
+   "artistAliases": [
+    "mac miller",
+    "malcolm mccormick"
+   ]
+  },
+  {
+   "id": "macadelic",
+   "album": "Macadelic",
+   "artist": "Mac Miller",
+   "year": 2012,
+   "aliases": [
+    "macadelic"
+   ],
+   "artistAliases": [
+    "mac miller",
+    "malcolm mccormick"
+   ]
+  },
+  {
+   "id": "blacc-hollywood",
+   "album": "Blacc Hollywood",
+   "artist": "Wiz Khalifa",
+   "year": 2014,
+   "aliases": [
+    "blacc hollywood",
+    "black hollywood"
+   ],
+   "artistAliases": [
+    "wiz khalifa",
+    "cameron thomaz"
+   ]
+  },
+  {
+   "id": "tha-carter-iii",
+   "album": "Tha Carter III",
+   "artist": "Lil Wayne",
+   "year": 2008,
+   "aliases": [
+    "carter 3",
+    "carter iii",
+    "tha carter 3",
+    "the carter iii",
+    "the carter 3"
+   ],
+   "artistAliases": [
+    "lil wayne",
+    "weezy",
+    "dwayne carter"
+   ]
+  },
+  {
+   "id": "country-grammar",
+   "album": "Country Grammar",
+   "artist": "Nelly",
+   "year": 2000,
+   "aliases": [
+    "country grammar"
+   ],
+   "artistAliases": [
+    "nelly"
+   ]
+  },
+  {
+   "id": "magna-carta-holy-grail",
+   "album": "Magna Carta... Holy Grail",
+   "artist": "JAY-Z",
+   "year": 2013,
+   "aliases": [
+    "magna carta holy grail",
+    "magna carta",
+    "mchg",
+    "holy grail jay-z"
+   ],
+   "artistAliases": [
+    "jay-z",
+    "jay z",
+    "shawn carter",
+    "hov",
+    "hova"
+   ]
+  },
+  {
+   "id": "no-shoes-no-shirt-no-problems",
+   "album": "No Shoes, No Shirt, No Problems",
+   "artist": "Kenny Chesney",
+   "year": 2002,
+   "aliases": [
+    "no shoes no shirt no problems",
+    "nsnsnp"
+   ],
+   "artistAliases": [
+    "kenny chesney"
+   ]
+  },
+  {
+   "id": "brothers-in-arms",
+   "album": "Brothers in Arms",
+   "artist": "Dire Straits",
+   "year": 1985,
+   "aliases": [
+    "brothers in arms",
+    "bia"
+   ],
+   "artistAliases": [
+    "dire straits"
+   ]
+  },
+  {
+   "id": "dirt-alice-in-chains",
+   "album": "Dirt",
+   "artist": "Alice in Chains",
+   "year": 1992,
+   "aliases": [
+    "dirt",
+    "alice in chains dirt"
+   ],
+   "artistAliases": [
+    "alice in chains",
+    "aic"
+   ]
+  },
+  {
+   "id": "all-eyez-on-me",
+   "album": "All Eyez on Me",
+   "artist": "2Pac",
+   "year": 1996,
+   "aliases": [
+    "all eyez on me",
+    "all eyes on me",
+    "aeom"
+   ],
+   "artistAliases": [
+    "2pac",
+    "tupac",
+    "tupac shakur",
+    "makaveli"
+   ]
+  },
+  {
+   "id": "third-eye-blind",
+   "album": "Third Eye Blind",
+   "artist": "Third Eye Blind",
+   "year": 1997,
+   "aliases": [
+    "third eye blind",
+    "3eb",
+    "3eb debut",
+    "third eye blind self-titled"
+   ],
+   "artistAliases": [
+    "third eye blind",
+    "3eb"
+   ]
+  },
+  {
+   "id": "one-thing-at-a-time",
+   "album": "One Thing at a Time",
+   "artist": "Morgan Wallen",
+   "year": 2023,
+   "aliases": [
+    "one thing at a time",
+    "otat"
+   ],
+   "artistAliases": [
+    "morgan wallen"
+   ]
+  },
+  {
+   "id": "van-halen-1978",
+   "album": "Van Halen",
+   "artist": "Van Halen",
+   "year": 1978,
+   "aliases": [
+    "van halen",
+    "van halen 1978",
+    "van halen debut",
+    "van halen i"
+   ],
+   "artistAliases": [
+    "van halen"
+   ]
+  },
+  {
+   "id": "jar-of-flies",
+   "album": "Jar of Flies",
+   "artist": "Alice in Chains",
+   "year": 1994,
+   "aliases": [
+    "jar of flies"
+   ],
+   "artistAliases": [
+    "alice in chains",
+    "aic"
+   ]
+  },
+  {
+   "id": "acid-rap",
+   "album": "Acid Rap",
+   "artist": "Chance the Rapper",
+   "year": 2013,
+   "aliases": [
+    "acid rap"
+   ],
+   "artistAliases": [
+    "chance the rapper",
+    "chance",
+    "chancelor bennett"
+   ]
+  },
+  {
+   "id": "forest-hills-drive",
+   "album": "2014 Forest Hills Drive",
+   "artist": "J. Cole",
+   "year": 2014,
+   "aliases": [
+    "2014 forest hills drive",
+    "forest hills drive",
+    "fhd"
+   ],
+   "artistAliases": [
+    "j. cole",
+    "j cole",
+    "jcole",
+    "cole"
+   ]
+  },
+  {
+   "id": "culture-migos",
+   "album": "Culture",
+   "artist": "Migos",
+   "year": 2017,
+   "aliases": [
+    "culture",
+    "migos culture"
+   ],
+   "artistAliases": [
+    "migos"
+   ]
+  },
+  {
+   "id": "confessions-usher",
+   "album": "Confessions",
+   "artist": "Usher",
+   "year": 2004,
+   "aliases": [
+    "confessions",
+    "usher confessions"
+   ],
+   "artistAliases": [
+    "usher",
+    "usher raymond"
+   ]
+  },
+  {
+   "id": "teenage-dream",
+   "album": "Teenage Dream",
+   "artist": "Katy Perry",
+   "year": 2010,
+   "aliases": [
+    "teenage dream"
+   ],
+   "artistAliases": [
+    "katy perry"
+   ]
+  },
+  {
+   "id": "born-to-die",
+   "album": "Born to Die",
+   "artist": "Lana Del Rey",
+   "year": 2012,
+   "aliases": [
+    "born to die"
+   ],
+   "artistAliases": [
+    "lana del rey",
+    "lana",
+    "lizzy grant"
+   ]
+  },
+  {
+   "id": "what-you-see-is-what-you-get",
+   "album": "What You See Is What You Get",
+   "artist": "Luke Combs",
+   "year": 2019,
+   "aliases": [
+    "what you see is what you get",
+    "wysiwyg"
+   ],
+   "artistAliases": [
+    "luke combs"
+   ]
+  },
+  {
+   "id": "purgatory-tyler-childers",
+   "album": "Purgatory",
+   "artist": "Tyler Childers",
+   "year": 2017,
+   "aliases": [
+    "purgatory",
+    "tyler childers purgatory"
+   ],
+   "artistAliases": [
+    "tyler childers"
+   ]
+  },
+  {
+   "id": "led-zeppelin-i",
+   "album": "Led Zeppelin",
+   "artist": "Led Zeppelin",
+   "year": 1969,
+   "aliases": [
+    "led zeppelin",
+    "led zeppelin i",
+    "led zeppelin 1",
+    "lz i",
+    "lz1",
+    "hindenburg"
+   ],
+   "artistAliases": [
+    "led zeppelin",
+    "zeppelin"
+   ]
+  },
+  {
+   "id": "toxicity",
+   "album": "Toxicity",
+   "artist": "System of a Down",
+   "year": 2001,
+   "aliases": [
+    "toxicity",
+    "soad toxicity"
+   ],
+   "artistAliases": [
+    "system of a down",
+    "soad",
+    "system"
+   ]
+  },
+  {
+   "id": "a-rush-of-blood-to-the-head",
+   "album": "A Rush of Blood to the Head",
+   "artist": "Coldplay",
+   "year": 2002,
+   "aliases": [
+    "a rush of blood to the head",
+    "rush of blood to the head",
+    "arbtth"
+   ],
+   "artistAliases": [
+    "coldplay"
+   ]
+  },
+  {
+   "id": "sour",
+   "album": "SOUR",
+   "artist": "Olivia Rodrigo",
+   "year": 2021,
+   "aliases": [
+    "sour"
+   ],
+   "artistAliases": [
+    "olivia rodrigo",
+    "olivia"
+   ]
+  },
+  {
+   "id": "the-documentary",
+   "album": "The Documentary",
+   "artist": "The Game",
+   "year": 2005,
+   "aliases": [
+    "the documentary",
+    "documentary"
+   ],
+   "artistAliases": [
+    "the game",
+    "game",
+    "jayceon taylor"
+   ]
+  },
+  {
+   "id": "chief-eric-church",
+   "album": "Chief",
+   "artist": "Eric Church",
+   "year": 2011,
+   "aliases": [
+    "chief",
+    "eric church chief"
+   ],
+   "artistAliases": [
+    "eric church"
+   ]
+  },
+  {
+   "id": "yourself-or-someone-like-you",
+   "album": "Yourself or Someone Like You",
+   "artist": "Matchbox Twenty",
+   "year": 1996,
+   "aliases": [
+    "yourself or someone like you",
+    "yourself someone like you",
+    "matchbox twenty yourself or someone like you"
+   ],
+   "artistAliases": [
+    "matchbox twenty",
+    "matchbox 20",
+    "matchbox20"
+   ]
+  },
+  {
+   "id": "all-the-right-reasons",
+   "album": "All the Right Reasons",
+   "artist": "Nickelback",
+   "year": 2005,
+   "aliases": [
+    "all the right reasons",
+    "nickelback all the right reasons"
+   ],
+   "artistAliases": [
+    "nickelback"
+   ]
+  },
+  {
+   "id": "the-better-life",
+   "album": "The Better Life",
+   "artist": "3 Doors Down",
+   "year": 2000,
+   "aliases": [
+    "the better life",
+    "better life",
+    "3 doors down the better life"
+   ],
+   "artistAliases": [
+    "3 doors down",
+    "three doors down",
+    "3dd"
+   ]
+  },
+  {
+   "id": "only-by-the-night",
+   "album": "Only by the Night",
+   "artist": "Kings of Leon",
+   "year": 2008,
+   "aliases": [
+    "only by the night",
+    "only by night",
+    "kings of leon only by the night"
+   ],
+   "artistAliases": [
+    "kings of leon",
+    "kol"
+   ]
+  },
+  {
+   "id": "let-go",
+   "album": "Let Go",
+   "artist": "Avril Lavigne",
+   "year": 2002,
+   "aliases": [
+    "let go",
+    "avril lavigne let go"
+   ],
+   "artistAliases": [
+    "avril lavigne",
+    "avril"
+   ]
+  },
+  {
+   "id": "night-visions",
+   "album": "Night Visions",
+   "artist": "Imagine Dragons",
+   "year": 2012,
+   "aliases": [
+    "night visions",
+    "imagine dragons night visions"
+   ],
+   "artistAliases": [
+    "imagine dragons"
+   ]
+  },
+  {
+   "id": "doo-wops-and-hooligans",
+   "album": "Doo-Wops & Hooligans",
+   "artist": "Bruno Mars",
+   "year": 2010,
+   "aliases": [
+    "doo-wops & hooligans",
+    "doo wops and hooligans",
+    "doo-wops and hooligans",
+    "doo wops hooligans"
+   ],
+   "artistAliases": [
+    "bruno mars"
+   ]
+  },
+  {
+   "id": "purpose-justin-bieber",
+   "album": "Purpose",
+   "artist": "Justin Bieber",
+   "year": 2015,
+   "aliases": [
+    "purpose",
+    "justin bieber purpose"
+   ],
+   "artistAliases": [
+    "justin bieber",
+    "bieber"
+   ]
+  },
+  {
+   "id": "speak-now",
+   "album": "Speak Now",
+   "artist": "Taylor Swift",
+   "year": 2010,
+   "aliases": [
+    "speak now",
+    "taylor swift speak now"
+   ],
+   "artistAliases": [
+    "taylor swift",
+    "swift",
+    "taylor"
+   ]
   }
  ]
 }

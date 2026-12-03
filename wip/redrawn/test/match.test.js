@@ -49,7 +49,7 @@ Object.entries(schedule.days).forEach(([d, entry]) => {
   ok('schedule ' + d + ' -> ' + id, puzzles.some((p) => p.id === id));
   if (entry && typeof entry === 'object' && entry.theme != null) ok('schedule ' + d + ' theme', typeof entry.theme === 'string' && entry.theme.length > 0);
 });
-ok('no Houses of the Holy puzzle', !puzzles.some((p) => p.id === 'houses-of-the-holy'));
+ok('Houses of the Holy is a puzzle', puzzles.some((p) => p.id === 'houses-of-the-holy'));
 
 const retag = {
   'dookie-green-day': 'punk', 'blink-182-blink-182': 'punk', 'enema-of-the-state-blink-182': 'punk',
@@ -60,7 +60,7 @@ puzzles.forEach((p) => {
   ok('difficulty ' + p.id, p.difficulty === 'easy' || p.difficulty === 'medium' || p.difficulty === 'hard');
   if (retag[p.id]) ok('retag ' + p.id, p.genre === retag[p.id]);
 });
-ok('practice excludes two albums', puzzles.filter((p) => p.practiceExclude).map((p) => p.id).sort().join() === 'my-beautiful-dark-twisted-fantasy-kanye-west,nevermind-nirvana');
+ok('practice excludes three albums', puzzles.filter((p) => p.practiceExclude).map((p) => p.id).sort().join() === 'echoes-silence-patience-grace,my-beautiful-dark-twisted-fantasy-kanye-west,nevermind-nirvana');
 
 console.log(n - fails + '/' + n + ' passed');
 process.exit(fails ? 1 : 0);

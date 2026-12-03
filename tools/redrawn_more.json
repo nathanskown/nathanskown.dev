@@ -1382,6 +1382,1034 @@
    "genre": "hip-hop",
    "creditUrl": "https://en.wikipedia.org/wiki/Blue_Slide_Park",
    "composition": "A bold blue diagonal band, like a playground slide, cuts across a field of colorful geometric triangles, with no lettering."
+  },
+  {
+   "id": "piano-man",
+   "album": "Piano Man",
+   "artist": "Billy Joel",
+   "year": 1973,
+   "aliases": [
+    "piano man"
+   ],
+   "artistAliases": [
+    "billy joel"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Piano_Man_(album)",
+   "composition": "A close painted portrait of a young person with thick dark curly hair and a serious gaze against a dark field, with no typography."
+  },
+  {
+   "id": "imagine",
+   "album": "Imagine",
+   "artist": "John Lennon",
+   "year": 1971,
+   "aliases": [
+    "imagine"
+   ],
+   "artistAliases": [
+    "john lennon",
+    "lennon"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Imagine_(John_Lennon_album)",
+   "composition": "A close portrait of a young person with wavy hair and round wire-rimmed glasses, set against a soft cloudy sky, with no typography."
+  },
+  {
+   "id": "van-halen-1984",
+   "album": "1984",
+   "artist": "Van Halen",
+   "year": 1984,
+   "aliases": [
+    "1984",
+    "nineteen eighty four",
+    "nineteen eighty-four"
+   ],
+   "artistAliases": [
+    "van halen"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/1984_(Van_Halen_album)",
+   "composition": "A small plump winged childlike figure with curly golden hair leans on a pale stone ledge, modest and without cigarettes or typography."
+  },
+  {
+   "id": "rebel-yell",
+   "album": "Rebel Yell",
+   "artist": "Billy Idol",
+   "year": 1983,
+   "aliases": [
+    "rebel yell"
+   ],
+   "artistAliases": [
+    "billy idol",
+    "idol"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Rebel_Yell_(album)",
+   "composition": "A young person with spiky pale hair, a chain, and a raised arm, posed against a split red and black field, with no typography."
+  },
+  {
+   "id": "colour-and-the-shape",
+   "album": "The Colour and the Shape",
+   "artist": "Foo Fighters",
+   "year": 1997,
+   "aliases": [
+    "the colour and the shape",
+    "the color and the shape",
+    "colour and the shape",
+    "color and the shape"
+   ],
+   "artistAliases": [
+    "foo fighters",
+    "the foo fighters"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Colour_and_the_Shape",
+   "composition": "A silvery ball-and-stick molecular model of connected spheres floats on a deep blue field, with no typography."
+  },
+  {
+   "id": "hot-fuss",
+   "album": "Hot Fuss",
+   "artist": "The Killers",
+   "year": 2004,
+   "aliases": [
+    "hot fuss"
+   ],
+   "artistAliases": [
+    "the killers",
+    "killers"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Hot_Fuss",
+   "composition": "A pale open sky fills most of the square, with a low row of distant city buildings along the bottom edge, with no typography."
+  },
+  {
+   "id": "stadium-arcadium",
+   "album": "Stadium Arcadium",
+   "artist": "Red Hot Chili Peppers",
+   "year": 2006,
+   "aliases": [
+    "stadium arcadium"
+   ],
+   "artistAliases": [
+    "rhcp",
+    "red hot chili peppers",
+    "chili peppers"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Stadium_Arcadium",
+   "composition": "A ringed golden planet and a smaller reddish planet hang above a curving blue Earth in a starry sky, with no typography."
+  },
+  {
+   "id": "pearl-jam-ten",
+   "album": "Ten",
+   "artist": "Pearl Jam",
+   "year": 1991,
+   "aliases": [
+    "ten"
+   ],
+   "artistAliases": [
+    "pearl jam"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Ten_(Pearl_Jam_album)",
+   "composition": "A cluster of many raised hands and forearms reaches upward on a warm red field, with no letters on the hands and no typography."
+  },
+  {
+   "id": "echoes-silence-patience-grace",
+   "album": "Echoes, Silence, Patience & Grace",
+   "artist": "Foo Fighters",
+   "year": 2007,
+   "aliases": [
+    "echoes silence patience and grace",
+    "echoes, silence, patience and grace",
+    "echoes silence patience grace"
+   ],
+   "artistAliases": [
+    "foo fighters",
+    "the foo fighters"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Echoes,_Silence,_Patience_%26_Grace",
+   "composition": "An empty concert hall with a high vaulted ceiling and a single empty wooden chair standing alone on the wooden floor, with no typography. Invented scene; the official cover is typographic."
+  },
+  {
+   "id": "riot-paramore",
+   "album": "Riot!",
+   "artist": "Paramore",
+   "year": 2007,
+   "aliases": [
+    "riot",
+    "riot!"
+   ],
+   "artistAliases": [
+    "paramore"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Riot!",
+   "composition": "Four young people stand together in a high-contrast black-and-white stencil portrait on a plain white field, typography omitted. The standard typographic cover was set aside in favor of an official photo edition."
+  },
+  {
+   "id": "discovery-elo",
+   "album": "Discovery",
+   "artist": "Electric Light Orchestra",
+   "year": 1979,
+   "aliases": [
+    "discovery"
+   ],
+   "artistAliases": [
+    "electric light orchestra",
+    "elo",
+    "the electric light orchestra"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Discovery_(Electric_Light_Orchestra_album)",
+   "composition": "A modestly clothed figure in a red turban gazes down at a glowing jeweled egg-shaped ornament held in both hands, in a dark interior, with no logo or typography."
+  },
+  {
+   "id": "long-live-asap",
+   "album": "Long.Live.A$AP",
+   "artist": "A$AP Rocky",
+   "year": 2013,
+   "aliases": [
+    "long live asap",
+    "long.live.asap",
+    "long live a$ap",
+    "long.live.a$ap"
+   ],
+   "artistAliases": [
+    "asap rocky",
+    "a$ap rocky",
+    "rocky"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Long.Live.A$AP",
+   "composition": "A young Black man with cornrows, head bowed, is wrapped in a United States flag, in a black-and-white portrait with no typography."
+  },
+  {
+   "id": "the-end-black-eyed-peas",
+   "album": "The E.N.D.",
+   "artist": "The Black Eyed Peas",
+   "year": 2009,
+   "aliases": [
+    "the end",
+    "the e.n.d.",
+    "the e.n.d",
+    "the energy never dies"
+   ],
+   "artistAliases": [
+    "black eyed peas",
+    "the black eyed peas",
+    "bep"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_E.N.D.",
+   "composition": "A single large stylized green digital wireframe face looks forward on a black field with a green border, with no typography."
+  },
+  {
+   "id": "man-on-the-moon-ii",
+   "album": "Man on the Moon II: The Legend of Mr. Rager",
+   "artist": "Kid Cudi",
+   "year": 2010,
+   "aliases": [
+    "man on the moon 2",
+    "man on the moon ii",
+    "motm2",
+    "motm ii",
+    "legend of mr rager",
+    "the legend of mr. rager"
+   ],
+   "artistAliases": [
+    "kid cudi",
+    "cudi",
+    "scott mescudi"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Man_on_the_Moon_II:_The_Legend_of_Mr._Rager",
+   "composition": "A young Black man in a dark suit sits in a wooden chair in a wood-paneled room, head bowed and hands clasped, with a large window of stars behind him, with no typography."
+  },
+  {
+   "id": "thank-me-later",
+   "album": "Thank Me Later",
+   "artist": "Drake",
+   "year": 2010,
+   "aliases": [
+    "thank me later"
+   ],
+   "artistAliases": [
+    "drake",
+    "aubrey graham"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Thank_Me_Later",
+   "composition": "A high-contrast black, white, and red close-up of a young Black man's face, looking slightly upward, with no typography."
+  },
+  {
+   "id": "kids-mac-miller",
+   "album": "K.I.D.S.",
+   "artist": "Mac Miller",
+   "year": 2010,
+   "aliases": [
+    "kids",
+    "k.i.d.s.",
+    "kickin incredibly dope shit"
+   ],
+   "artistAliases": [
+    "mac miller",
+    "malcolm mccormick"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/K.I.D.S._(mixtape)",
+   "composition": "Four young men sit on outdoor wooden bleachers under trees with a boombox at the left; typography from the official mixtape cover is omitted."
+  },
+  {
+   "id": "macadelic",
+   "album": "Macadelic",
+   "artist": "Mac Miller",
+   "year": 2012,
+   "aliases": [
+    "macadelic"
+   ],
+   "artistAliases": [
+    "mac miller",
+    "malcolm mccormick"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Macadelic",
+   "composition": "A dense blue-ink crowd of modestly clothed people on a white field, some with dark bars over the eyes; the official cover is a dense blue line drawing of nude figures with large title type, so the puzzle uses a modestly clothed crowd and omits typography."
+  },
+  {
+   "id": "blacc-hollywood",
+   "album": "Blacc Hollywood",
+   "artist": "Wiz Khalifa",
+   "year": 2014,
+   "aliases": [
+    "blacc hollywood",
+    "black hollywood"
+   ],
+   "artistAliases": [
+    "wiz khalifa",
+    "cameron thomaz"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Blacc_Hollywood",
+   "composition": "A young Black man with locs, shirtless and tattooed, looks down at his empty hands against a white studio background, with no typography and no smoking or weed imagery."
+  },
+  {
+   "id": "tha-carter-iii",
+   "album": "Tha Carter III",
+   "artist": "Lil Wayne",
+   "year": 2008,
+   "aliases": [
+    "carter 3",
+    "carter iii",
+    "tha carter 3",
+    "the carter iii",
+    "the carter 3"
+   ],
+   "artistAliases": [
+    "lil wayne",
+    "weezy",
+    "dwayne carter"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Tha_Carter_III",
+   "composition": "A close formal portrait of a Black toddler in a light blue suit jacket against a dark field, with a small teardrop mark on each cheek, with no typography."
+  },
+  {
+   "id": "country-grammar",
+   "album": "Country Grammar",
+   "artist": "Nelly",
+   "year": 2000,
+   "aliases": [
+    "country grammar"
+   ],
+   "artistAliases": [
+    "nelly"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Country_Grammar",
+   "composition": "A young Black man in a dark teal sleeveless vest looks upward in front of a tall pale arch, with no typography and no lettering on the midriff."
+  },
+  {
+   "id": "magna-carta-holy-grail",
+   "album": "Magna Carta... Holy Grail",
+   "artist": "JAY-Z",
+   "year": 2013,
+   "aliases": [
+    "magna carta holy grail",
+    "magna carta",
+    "mchg",
+    "holy grail jay-z"
+   ],
+   "artistAliases": [
+    "jay-z",
+    "jay z",
+    "shawn carter",
+    "hov",
+    "hova"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Magna_Carta_Holy_Grail",
+   "composition": "Two modestly draped classical male marble statues stand together against a pale sky, the right-hand figure looking upward with one arm raised, with no typography."
+  },
+  {
+   "id": "no-shoes-no-shirt-no-problems",
+   "album": "No Shoes, No Shirt, No Problems",
+   "artist": "Kenny Chesney",
+   "year": 2002,
+   "aliases": [
+    "no shoes no shirt no problems",
+    "nsnsnp"
+   ],
+   "artistAliases": [
+    "kenny chesney"
+   ],
+   "genre": "country",
+   "creditUrl": "https://en.wikipedia.org/wiki/No_Shoes,_No_Shirt,_No_Problems",
+   "composition": "A man in a black cowboy hat and a black sleeveless tank looks toward the viewer, with soft green-blue hills and water behind him, with no typography."
+  },
+  {
+   "id": "brothers-in-arms",
+   "album": "Brothers in Arms",
+   "artist": "Dire Straits",
+   "year": 1985,
+   "aliases": [
+    "brothers in arms",
+    "bia"
+   ],
+   "artistAliases": [
+    "dire straits"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Brothers_in_Arms_(album)",
+   "composition": "A chrome resonator guitar floats against a pale blue sky with white clouds, neck pointing up and to the left, with no typography."
+  },
+  {
+   "id": "dirt-alice-in-chains",
+   "album": "Dirt",
+   "artist": "Alice in Chains",
+   "year": 1992,
+   "aliases": [
+    "dirt",
+    "alice in chains dirt"
+   ],
+   "artistAliases": [
+    "alice in chains",
+    "aic"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Dirt_(Alice_in_Chains_album)",
+   "composition": "A woman with long dark hair is half-buried in a mound of cracked orange-red earth, looking upward, with the earth covering her body, and with no typography."
+  },
+  {
+   "id": "all-eyez-on-me",
+   "album": "All Eyez on Me",
+   "artist": "2Pac",
+   "year": 1996,
+   "aliases": [
+    "all eyez on me",
+    "all eyes on me",
+    "aeom"
+   ],
+   "artistAliases": [
+    "2pac",
+    "tupac",
+    "tupac shakur",
+    "makaveli"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/All_Eyez_on_Me",
+   "composition": "A bald young Black man in a black tank and gold chain leans forward against a black background, one relaxed hand near his chain, with no typography."
+  },
+  {
+   "id": "third-eye-blind",
+   "album": "Third Eye Blind",
+   "artist": "Third Eye Blind",
+   "year": 1997,
+   "aliases": [
+    "third eye blind",
+    "3eb",
+    "3eb debut",
+    "third eye blind self-titled"
+   ],
+   "artistAliases": [
+    "third eye blind",
+    "3eb"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Third_Eye_Blind_(album)",
+   "composition": "An extreme red monochrome close-up of a face, a hand or forearm covering the eyes, mouth open, with no typography."
+  },
+  {
+   "id": "views-drake",
+   "album": "Views",
+   "artist": "Drake",
+   "year": 2016,
+   "aliases": [
+    "views"
+   ],
+   "artistAliases": [
+    "drake",
+    "aubrey graham"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Views_(album)",
+   "composition": "A young Black man sits on the rim of a tall concrete observation tower under a stormy grey sky, the tower filling the left side of the frame, with no typography."
+  },
+  {
+   "id": "one-thing-at-a-time",
+   "album": "One Thing at a Time",
+   "artist": "Morgan Wallen",
+   "year": 2023,
+   "aliases": [
+    "one thing at a time",
+    "otat"
+   ],
+   "artistAliases": [
+    "morgan wallen"
+   ],
+   "genre": "country",
+   "creditUrl": "https://en.wikipedia.org/wiki/One_Thing_at_a_Time",
+   "composition": "A man in a backward cap, cream quilted vest, jeans, and boots stands at the side of a white clapboard porch, looking off to the side, with no typography."
+  },
+  {
+   "id": "van-halen-1978",
+   "album": "Van Halen",
+   "artist": "Van Halen",
+   "year": 1978,
+   "aliases": [
+    "van halen",
+    "van halen 1978",
+    "van halen debut",
+    "van halen i"
+   ],
+   "artistAliases": [
+    "van halen"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Van_Halen_(album)",
+   "composition": "A 2x2 grid of live rock performance scenes on black: a guitarist with a red-and-white striped guitar, a leaping singer in an open yellow jacket, a drum kit with an orange fire burst, and a blond bassist in a white tee amid green smoke, with a winged emblem in the center and no typography."
+  },
+  {
+   "id": "jar-of-flies",
+   "album": "Jar of Flies",
+   "artist": "Alice in Chains",
+   "year": 1994,
+   "aliases": [
+    "jar of flies"
+   ],
+   "artistAliases": [
+    "alice in chains",
+    "aic"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Jar_of_Flies",
+   "composition": "A child with a pale face peers at a plain glass jar of flies resting on a surface, in muted warm tones, with no lettering on the jar and no typography."
+  },
+  {
+   "id": "lonerism",
+   "album": "Lonerism",
+   "artist": "Tame Impala",
+   "year": 2012,
+   "aliases": [
+    "lonerism"
+   ],
+   "artistAliases": [
+    "tame impala"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Lonerism",
+   "composition": "A view through ornate black iron gates and a round blank badge down a gravel path through a formal garden toward a distant palace under a blue sky, with no typography."
+  },
+  {
+   "id": "acid-rap",
+   "album": "Acid Rap",
+   "artist": "Chance the Rapper",
+   "year": 2013,
+   "aliases": [
+    "acid rap"
+   ],
+   "artistAliases": [
+    "chance the rapper",
+    "chance",
+    "chancelor bennett"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Acid_Rap",
+   "composition": "A young Black man in a tie-dye tank top stands before dark pine trees against a pink and purple sunset sky, looking toward the viewer, with no typography."
+  },
+  {
+   "id": "forest-hills-drive",
+   "album": "2014 Forest Hills Drive",
+   "artist": "J. Cole",
+   "year": 2014,
+   "aliases": [
+    "2014 forest hills drive",
+    "forest hills drive",
+    "fhd"
+   ],
+   "artistAliases": [
+    "j. cole",
+    "j cole",
+    "jcole",
+    "cole"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/2014_Forest_Hills_Drive",
+   "composition": "A Black man in a blue shirt and jeans sits on a rooftop ledge, looking off to the side, with a blue sky and green treetops behind him and no typography."
+  },
+  {
+   "id": "culture-migos",
+   "album": "Culture",
+   "artist": "Migos",
+   "year": 2017,
+   "aliases": [
+    "culture",
+    "migos culture"
+   ],
+   "artistAliases": [
+    "migos"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Culture_(Migos_album)",
+   "composition": "A round collage on black: three Black men in a cluster, a capitol dome and a temple roof, a text-free green road sign with an arrow, white roses covering a face, white doves, a red sports car, and flames at the bottom, with no typography."
+  },
+  {
+   "id": "confessions-usher",
+   "album": "Confessions",
+   "artist": "Usher",
+   "year": 2004,
+   "aliases": [
+    "confessions",
+    "usher confessions"
+   ],
+   "artistAliases": [
+    "usher",
+    "usher raymond"
+   ],
+   "genre": "r&b",
+   "creditUrl": "https://en.wikipedia.org/wiki/Confessions_(Usher_album)",
+   "composition": "A close three-quarter portrait of a young Black man in a black beanie and dark clothes with a thin gold chain, looking down and slightly aside, in dim low light with no typography."
+  },
+  {
+   "id": "teenage-dream",
+   "album": "Teenage Dream",
+   "artist": "Katy Perry",
+   "year": 2010,
+   "aliases": [
+    "teenage dream"
+   ],
+   "artistAliases": [
+    "katy perry"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Teenage_Dream_(Katy_Perry_album)",
+   "composition": "A woman with dark wavy hair lies on her side, fully clothed in a modest cream dress, on a field of pink and blue cotton-candy clouds, with no typography."
+  },
+  {
+   "id": "born-to-die",
+   "album": "Born to Die",
+   "artist": "Lana Del Rey",
+   "year": 2012,
+   "aliases": [
+    "born to die"
+   ],
+   "artistAliases": [
+    "lana del rey",
+    "lana",
+    "lizzy grant"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Born_to_Die",
+   "composition": "A fair-skinned woman with long auburn hair and bangs in an opaque white blouse looks at the viewer against a pale hazy sky, with no typography."
+  },
+  {
+   "id": "what-you-see-is-what-you-get",
+   "album": "What You See Is What You Get",
+   "artist": "Luke Combs",
+   "year": 2019,
+   "aliases": [
+    "what you see is what you get",
+    "wysiwyg"
+   ],
+   "artistAliases": [
+    "luke combs"
+   ],
+   "genre": "country",
+   "creditUrl": "https://en.wikipedia.org/wiki/What_You_See_Is_What_You_Get_(Luke_Combs_album)",
+   "composition": "A bearded man in a black cap, red buffalo-plaid flannel and a black shirt stands with his hands in his pockets against a plain grey field, with no lettering on the cap and no typography."
+  },
+  {
+   "id": "purgatory-tyler-childers",
+   "album": "Purgatory",
+   "artist": "Tyler Childers",
+   "year": 2017,
+   "aliases": [
+    "purgatory",
+    "tyler childers purgatory"
+   ],
+   "artistAliases": [
+    "tyler childers"
+   ],
+   "genre": "country",
+   "creditUrl": "https://en.wikipedia.org/wiki/Purgatory_(Tyler_Childers_album)",
+   "composition": "A pale irregular state-shaped silhouette with a thin rainbow prism edge floats on a black field, with no typography."
+  },
+  {
+   "id": "houses-of-the-holy",
+   "album": "Houses of the Holy",
+   "artist": "Led Zeppelin",
+   "year": 1973,
+   "aliases": [
+    "houses of the holy",
+    "hoth"
+   ],
+   "artistAliases": [
+    "led zeppelin",
+    "zeppelin"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Houses_of_the_Holy",
+   "composition": "Small fair-haired children in simple cream smocks climb the hexagonal basalt columns of a rocky coast with a round pool, under a glowing orange-to-pink sky, with no typography."
+  },
+  {
+   "id": "led-zeppelin-i",
+   "album": "Led Zeppelin",
+   "artist": "Led Zeppelin",
+   "year": 1969,
+   "aliases": [
+    "led zeppelin",
+    "led zeppelin i",
+    "led zeppelin 1",
+    "lz i",
+    "lz1",
+    "hindenburg"
+   ],
+   "artistAliases": [
+    "led zeppelin",
+    "zeppelin"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Led_Zeppelin_(album)",
+   "composition": "A huge black airship slants across a cream sky, burning, with black flames and smoke at its tail and a lattice mooring tower at the right, in grainy black-and-cream halftone with no typography."
+  },
+  {
+   "id": "bad-michael-jackson",
+   "album": "Bad",
+   "artist": "Michael Jackson",
+   "year": 1987,
+   "aliases": [
+    "bad"
+   ],
+   "artistAliases": [
+    "michael jackson",
+    "mj"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Bad_(album)",
+   "composition": "A young Black man with soft curly dark hair stands against a white background in a black leather jacket covered in silver buckles and straps, one hand at his belt buckle, with a red swoosh and a black stripe at the edge and no typography."
+  },
+  {
+   "id": "ready-to-die",
+   "album": "Ready to Die",
+   "artist": "The Notorious B.I.G.",
+   "year": 1994,
+   "aliases": [
+    "ready to die",
+    "rtd"
+   ],
+   "artistAliases": [
+    "the notorious b.i.g.",
+    "notorious big",
+    "biggie",
+    "biggie smalls",
+    "big"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Ready_to_Die",
+   "composition": "A small seated Black baby with a round afro, in a plain white diaper, sits in the middle of a mostly white field with a thin black bar at the top and a thin red bar at the bottom, with no typography."
+  },
+  {
+   "id": "the-eminem-show",
+   "album": "The Eminem Show",
+   "artist": "Eminem",
+   "year": 2002,
+   "aliases": [
+    "the eminem show",
+    "eminem show"
+   ],
+   "artistAliases": [
+    "eminem",
+    "slim shady",
+    "marshall mathers"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Eminem_Show",
+   "composition": "Deep-red theater curtains with gold fringe part in the center under a round red spotlight, a microphone stands on the stage, and a small man in dark clothes sits head-in-hand in the dark opening, with no typography."
+  },
+  {
+   "id": "speakerboxxx-the-love-below",
+   "album": "Speakerboxxx/The Love Below",
+   "artist": "OutKast",
+   "year": 2003,
+   "aliases": [
+    "speakerboxxx",
+    "the love below",
+    "speakerboxxx/the love below",
+    "speakerboxxx the love below"
+   ],
+   "artistAliases": [
+    "outkast",
+    "out kast",
+    "big boi",
+    "andre 3000"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Speakerboxxx/The_Love_Below",
+   "composition": "A split image: on the left a Black man in a long cream fur coat and jeans sits in a big round wicker chair on a white rug; on the right a Black man in a white flat cap, sunglasses and a white tank top with pearls sings against navy, with no typography."
+  },
+  {
+   "id": "toxicity",
+   "album": "Toxicity",
+   "artist": "System of a Down",
+   "year": 2001,
+   "aliases": [
+    "toxicity",
+    "soad toxicity"
+   ],
+   "artistAliases": [
+    "system of a down",
+    "soad",
+    "system"
+   ],
+   "genre": "metal",
+   "creditUrl": "https://en.wikipedia.org/wiki/Toxicity_(album)",
+   "composition": "A dry golden-brown scrub hillside under a hazy beige sky, with radio towers and small buildings along the ridge, with the official giant lettering omitted."
+  },
+  {
+   "id": "a-rush-of-blood-to-the-head",
+   "album": "A Rush of Blood to the Head",
+   "artist": "Coldplay",
+   "year": 2002,
+   "aliases": [
+    "a rush of blood to the head",
+    "rush of blood to the head",
+    "arbtth"
+   ],
+   "artistAliases": [
+    "coldplay"
+   ],
+   "genre": "alternative",
+   "creditUrl": "https://en.wikipedia.org/wiki/A_Rush_of_Blood_to_the_Head",
+   "composition": "On a plain white field, a grainy stippled grey bust of a head in profile facing left with a feathered wing sweeping back from the shoulder, with no typography."
+  },
+  {
+   "id": "sour",
+   "album": "SOUR",
+   "artist": "Olivia Rodrigo",
+   "year": 2021,
+   "aliases": [
+    "sour"
+   ],
+   "artistAliases": [
+    "olivia rodrigo",
+    "olivia"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Sour_(album)",
+   "composition": "A young woman with long wavy dark hair and arms crossed stands against flat lavender, her face covered in colorful glittery stickers, in a pink strappy top and a turquoise gingham skirt, with no typography."
+  },
+  {
+   "id": "the-documentary",
+   "album": "The Documentary",
+   "artist": "The Game",
+   "year": 2005,
+   "aliases": [
+    "the documentary",
+    "documentary"
+   ],
+   "artistAliases": [
+    "the game",
+    "game",
+    "jayceon taylor"
+   ],
+   "genre": "hip-hop",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Documentary",
+   "composition": "A young Black man, shirtless, sits on two gold-rimmed car wheels against a white ground, wearing loose black pants, black high-top sneakers with a white toe, and a thin gold chain, looking toward the viewer, with no typography."
+  },
+  {
+   "id": "chief-eric-church",
+   "album": "Chief",
+   "artist": "Eric Church",
+   "year": 2011,
+   "aliases": [
+    "chief",
+    "eric church chief"
+   ],
+   "artistAliases": [
+    "eric church"
+   ],
+   "genre": "country",
+   "creditUrl": "https://en.wikipedia.org/wiki/Chief_(album)",
+   "composition": "A tight close-up of a bearded man in a dark unlettered denim cap and dark aviator sunglasses, wearing a dark denim shirt, filling the frame, with no typography."
+  },
+  {
+   "id": "yourself-or-someone-like-you",
+   "album": "Yourself or Someone Like You",
+   "artist": "Matchbox Twenty",
+   "year": 1996,
+   "aliases": [
+    "yourself or someone like you",
+    "yourself someone like you",
+    "matchbox twenty yourself or someone like you"
+   ],
+   "artistAliases": [
+    "matchbox twenty",
+    "matchbox 20",
+    "matchbox20"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Yourself_or_Someone_Like_You",
+   "composition": "A black-and-white close-up of a heavyset man with a deadpan frown, wearing a quilted flight cap with ear flaps and thick black rectangular glasses, his face pressed behind a smudged pane of glass in a rough frame, with a small hand at the lower left and no typography."
+  },
+  {
+   "id": "all-the-right-reasons",
+   "album": "All the Right Reasons",
+   "artist": "Nickelback",
+   "year": 2005,
+   "aliases": [
+    "all the right reasons",
+    "nickelback all the right reasons"
+   ],
+   "artistAliases": [
+    "nickelback"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/All_the_Right_Reasons",
+   "composition": "A dark vintage muscle car speeds straight toward the viewer down a long empty highway beneath a dramatic orange sunset sky and steel-blue storm clouds, with no typography."
+  },
+  {
+   "id": "the-better-life",
+   "album": "The Better Life",
+   "artist": "3 Doors Down",
+   "year": 2000,
+   "aliases": [
+    "the better life",
+    "better life",
+    "3 doors down the better life"
+   ],
+   "artistAliases": [
+    "3 doors down",
+    "three doors down",
+    "3dd"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Better_Life",
+   "composition": "Rows of black film-strip frames, each holding a small grayscale portrait of a man, fill a dark background, with a blank cream tag hanging at the upper left and no typography or numbers."
+  },
+  {
+   "id": "only-by-the-night",
+   "album": "Only by the Night",
+   "artist": "Kings of Leon",
+   "year": 2008,
+   "aliases": [
+    "only by the night",
+    "only by night",
+    "kings of leon only by the night"
+   ],
+   "artistAliases": [
+    "kings of leon",
+    "kol"
+   ],
+   "genre": "rock",
+   "creditUrl": "https://en.wikipedia.org/wiki/Only_by_the_Night",
+   "composition": "A symmetrical splatter of black and red feathery brush strokes spreads like wings, centered on a plain white ground with generous margins and no typography."
+  },
+  {
+   "id": "let-go",
+   "album": "Let Go",
+   "artist": "Avril Lavigne",
+   "year": 2002,
+   "aliases": [
+    "let go",
+    "avril lavigne let go"
+   ],
+   "artistAliases": [
+    "avril lavigne",
+    "avril"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Let_Go_(Avril_Lavigne_album)",
+   "composition": "A young woman with long straight blonde hair, in a loose dark jacket over a white shirt with a loose tie and baggy dark trousers, stands on a busy city sidewalk with blurred pedestrians and parked cars behind her, with no typography."
+  },
+  {
+   "id": "night-visions",
+   "album": "Night Visions",
+   "artist": "Imagine Dragons",
+   "year": 2012,
+   "aliases": [
+    "night visions",
+    "imagine dragons night visions"
+   ],
+   "artistAliases": [
+    "imagine dragons"
+   ],
+   "genre": "alternative",
+   "creditUrl": "https://en.wikipedia.org/wiki/Night_Visions_(album)",
+   "composition": "A lone small figure in dark clothes stands on a plateau of packed hexagonal stone pillars under a vast stormy blue-grey sky, with no typography."
+  },
+  {
+   "id": "doo-wops-and-hooligans",
+   "album": "Doo-Wops & Hooligans",
+   "artist": "Bruno Mars",
+   "year": 2010,
+   "aliases": [
+    "doo-wops & hooligans",
+    "doo wops and hooligans",
+    "doo-wops and hooligans",
+    "doo wops hooligans"
+   ],
+   "artistAliases": [
+    "bruno mars"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Doo-Wops_%26_Hooligans",
+   "composition": "A winding golden-yellow road ribbon climbs across a pale cream ground to a tiny man in a dark suit seen from behind, casting a long shadow, with a small dark airplane flying in the upper right and no typography."
+  },
+  {
+   "id": "purpose-justin-bieber",
+   "album": "Purpose",
+   "artist": "Justin Bieber",
+   "year": 2015,
+   "aliases": [
+    "purpose",
+    "justin bieber purpose"
+   ],
+   "artistAliases": [
+    "justin bieber",
+    "bieber"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Purpose_(Justin_Bieber_album)",
+   "composition": "A black-and-white portrait of a young man with swept-up hair and light stubble, wearing a plain white t-shirt, with hands pressed together in prayer at his chin, tattooed forearms and wristbands, and tall abstract black-and-white shapes behind him, with no typography."
+  },
+  {
+   "id": "speak-now",
+   "album": "Speak Now",
+   "artist": "Taylor Swift",
+   "year": 2010,
+   "aliases": [
+    "speak now",
+    "taylor swift speak now"
+   ],
+   "artistAliases": [
+    "taylor swift",
+    "swift",
+    "taylor"
+   ],
+   "genre": "pop",
+   "creditUrl": "https://en.wikipedia.org/wiki/Speak_Now",
+   "composition": "A young woman with long curly golden-blonde hair twirls and looks over her shoulder, in a full purple ball gown billowing out to one side, against a white ground with purple and pink splashes and no typography."
   }
  ],
  "aliases": {

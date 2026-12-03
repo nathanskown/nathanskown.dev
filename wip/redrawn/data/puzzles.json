@@ -8058,6 +8058,3572 @@
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/0f5333779533be48d7d95f37d80a2f35/600x600-000000-80-0-0.jpg",
    "coverLink": "https://www.deezer.com/album/838676332"
+  },
+  {
+   "id": "piano-man",
+   "album": "Piano Man",
+   "artist": "Billy Joel",
+   "year": 1973,
+   "aliases": [
+    "piano man"
+   ],
+   "artistAliases": [
+    "billy joel"
+   ],
+   "decade": 1970,
+   "genre": "rock",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Piano_Man_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A close painted portrait of a young person with thick dark curly hair and a serious gaze against a dark field, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/piano-man/01-cave.webp?v=64944121",
+     "alt": "Cave painting: A dusty rose and teal cave wall with a loose uneven ochre blotch and a faint darker smudge, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/piano-man/02-embroidery.webp?v=5013fc01",
+     "alt": "Embroidery sampler: Mustard linen with a small loose cluster of dark grey French knots and two or three short unaligned pale stitches, mostly empty cloth."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/piano-man/03-stained-glass.webp?v=5d156039",
+     "alt": "Stained glass: A stained-glass close portrait of a young person with thick dark curly hair and a pale serious face, set in deep indigo and violet leaded panes."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/piano-man/04-pixel.webp?v=eacc293e",
+     "alt": "16-bit game box: A 16-bit pixel close portrait of a young person with thick dark curly hair and a serious gaze against a dark grey field."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/piano-man/05-papercraft.webp?v=49da4c47",
+     "alt": "Cut-paper collage: A cut-paper collage close portrait of a young person with thick dark curly hair, the face pieced from torn ivory and grey scraps on a dark paper ground."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/piano-man/06-charcoal.webp?v=05aa9fc5",
+     "alt": "Atelier charcoal study: An atelier charcoal close portrait of a young person with thick dark curly hair and a serious gaze against a dark field."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/15390c6252e20a695becd10336e60bc4/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1442408"
+  },
+  {
+   "id": "imagine",
+   "album": "Imagine",
+   "artist": "John Lennon",
+   "year": 1971,
+   "aliases": [
+    "imagine"
+   ],
+   "artistAliases": [
+    "john lennon",
+    "lennon"
+   ],
+   "decade": 1970,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Imagine_(John_Lennon_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A close portrait of a young person with wavy hair and round wire-rimmed glasses, set against a soft cloudy sky, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/imagine/01-charcoal.webp?v=c7d1f421",
+     "alt": "Atelier charcoal study: Soft grey and olive charcoal smudges on textured paper, with a faint circular hint and a paler oval smear, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/imagine/02-blueprint.webp?v=5d196641",
+     "alt": "Blueprint: Warm rust-red paper with a faint incomplete pale circle and almost no other marks, like an unfinished blueprint with no labels."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/imagine/03-ukiyo-e.webp?v=3aaa3096",
+     "alt": "Japanese woodblock: A Japanese woodblock close portrait of a young person with wavy dark hair and round wire-rimmed glasses against stylized cream clouds and a pale blue sky."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/imagine/04-pixel.webp?v=819233ed",
+     "alt": "16-bit game box: A 16-bit pixel close portrait of a young person with wavy hair and round glasses against a soft cloudy sky."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/imagine/05-papercraft.webp?v=c0afb189",
+     "alt": "Cut-paper collage: A cut-paper collage close portrait of a young person with wavy light-brown hair and round wire-rimmed glasses, surrounded by torn cream and pale-blue paper clouds."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/imagine/06-oil.webp?v=502461cb",
+     "alt": "Renaissance oil painting: A soft oil-painted close portrait of a young person with wavy hair and round wire-rimmed glasses against a cloudy pale sky."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/2675a9277dfabb74c32b7a3b2c9b0170/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/664237"
+  },
+  {
+   "id": "van-halen-1984",
+   "album": "1984",
+   "artist": "Van Halen",
+   "year": 1984,
+   "aliases": [
+    "1984",
+    "nineteen eighty four",
+    "nineteen eighty-four"
+   ],
+   "artistAliases": [
+    "van halen"
+   ],
+   "decade": 1980,
+   "genre": "rock",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/1984_(Van_Halen_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A small plump winged childlike figure with curly golden hair leans on a pale stone ledge, modest and without cigarettes or typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/van-halen-1984/01-crayon.webp?v=2a4b1001",
+     "alt": "Kid's crayon drawing: A messy kid's crayon drawing of purple and lime scribbled patches around a loose pale oval with two short ticks, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/van-halen-1984/02-embroidery.webp?v=bd9f76e4",
+     "alt": "Embroidery sampler: Dusty teal linen with a pale dashed oval of running stitch and two tiny unaligned cream knots, mostly empty cloth."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/van-halen-1984/03-mosaic.webp?v=72d3b125",
+     "alt": "Mosaic: A close mosaic portrait of a small plump winged childlike figure with curly golden hair and white wings, smiling behind a pale stone ledge, with no cigarettes."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/van-halen-1984/04-pixel.webp?v=a37dc294",
+     "alt": "16-bit game box: A 16-bit pixel scene of a small plump winged childlike figure with curly golden hair leaning on a pale stone ledge, with no cigarettes."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/van-halen-1984/05-clay.webp?v=901a0953",
+     "alt": "Claymation still: A claymation bust of a smiling childlike figure with curly golden hair and a small white wing, resting on a beige clay ledge, modest and without cigarettes."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/van-halen-1984/06-oil.webp?v=a118c170",
+     "alt": "Renaissance oil painting: A Renaissance-style oil painting of a small plump winged childlike figure with curly golden hair leaning on a pale stone ledge, modest and without cigarettes."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/0649448bcdeeeb48c25edc0e83653711/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/9884672"
+  },
+  {
+   "id": "rebel-yell",
+   "album": "Rebel Yell",
+   "artist": "Billy Idol",
+   "year": 1983,
+   "aliases": [
+    "rebel yell"
+   ],
+   "artistAliases": [
+    "billy idol",
+    "idol"
+   ],
+   "decade": 1980,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Rebel_Yell_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A young person with spiky pale hair, a chain, and a raised arm, posed against a split red and black field, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/rebel-yell/01-cave.webp?v=b44cb170",
+     "alt": "Cave painting: A dusty green and ochre cave wall with a loose pale jagged blotch and a faint dark smear, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/rebel-yell/02-blueprint.webp?v=4a4dc5a8",
+     "alt": "Blueprint: Olive-green paper with a loose jagged pale outline and a thin incomplete curved line, like an unfinished blueprint with no labels."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/rebel-yell/03-stained-glass.webp?v=cde2907b",
+     "alt": "Stained glass: A stained-glass window of red and black geometric panes with a stylized pale face and spiky yellow glass hair."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/rebel-yell/04-pixel.webp?v=d29e2177",
+     "alt": "16-bit game box: A 16-bit pixel portrait of a young person with spiky pale hair and a raised arm against a split red and black field."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/rebel-yell/05-papercraft.webp?v=c14792ed",
+     "alt": "Cut-paper collage: A cut-paper collage of spiky cream paper hair and a silver chain against torn red and black paper, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/rebel-yell/06-poster.webp?v=4bb7d7b8",
+     "alt": "Mid-century poster: A flat mid-century poster of a young person with spiky pale hair, a chain, and a raised arm against a split red and black field, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/eb0d342c982a77d5e1c106112dcd01c1/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/40483331"
+  },
+  {
+   "id": "colour-and-the-shape",
+   "album": "The Colour and the Shape",
+   "artist": "Foo Fighters",
+   "year": 1997,
+   "aliases": [
+    "the colour and the shape",
+    "the color and the shape",
+    "colour and the shape",
+    "color and the shape"
+   ],
+   "artistAliases": [
+    "foo fighters",
+    "the foo fighters"
+   ],
+   "decade": 1990,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Colour_and_the_Shape",
+   "creditLabel": "Wikipedia",
+   "composition": "A silvery ball-and-stick molecular model of connected spheres floats on a deep blue field, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/colour-and-the-shape/01-cave.webp?v=7c62fca1",
+     "alt": "Cave painting: A dusty rose and olive cave wall with two or three faint round ochre blotches, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/colour-and-the-shape/02-embroidery.webp?v=ee65b07d",
+     "alt": "Embroidery sampler: Dusty rose linen with three small irregular pale knots spaced unevenly, mostly empty cloth."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/colour-and-the-shape/03-ukiyo-e.webp?v=1a3d39ac",
+     "alt": "Japanese woodblock: A Japanese woodblock of a silvery ball-and-stick molecular model of connected spheres floating on a deep blue field."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/colour-and-the-shape/04-pixel.webp?v=029264a2",
+     "alt": "16-bit game box: A 16-bit pixel image of a silvery ball-and-stick molecular model of connected spheres on a blue field."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/colour-and-the-shape/05-clay.webp?v=355f707f",
+     "alt": "Claymation still: A claymation still of two grey clay spheres joined by a short rod, like a simple molecule, on a teal clay surface."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/colour-and-the-shape/06-poster.webp?v=db876846",
+     "alt": "Mid-century poster: A flat mid-century poster of a silvery ball-and-stick molecular model of connected spheres floating on a deep blue field, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/b60f3a75fb0eac77786603a940657164/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/8247832"
+  },
+  {
+   "id": "hot-fuss",
+   "album": "Hot Fuss",
+   "artist": "The Killers",
+   "year": 2004,
+   "aliases": [
+    "hot fuss"
+   ],
+   "artistAliases": [
+    "the killers",
+    "killers"
+   ],
+   "decade": 2000,
+   "genre": "rock",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Hot_Fuss",
+   "creditLabel": "Wikipedia",
+   "composition": "A pale open sky fills most of the square, with a low row of distant city buildings along the bottom edge, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/hot-fuss/01-charcoal.webp?v=36d5bf4a",
+     "alt": "Atelier charcoal study: Mostly empty warm brown charcoal paper with a few tiny faint rectangular smudges along the very bottom edge, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/hot-fuss/02-embroidery.webp?v=df3ad941",
+     "alt": "Embroidery sampler: Mustard linen with a few tiny unaligned grey running stitches along the very bottom edge, mostly empty cloth."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/hot-fuss/03-mosaic.webp?v=ebd24171",
+     "alt": "Mosaic: A pale blue mosaic of a wide open sky, with a faint row of tiny grey building tiles along the bottom edge."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/hot-fuss/04-pixel.webp?v=41924a09",
+     "alt": "16-bit game box: A 16-bit pixel view of a pale open sky with a low row of distant city buildings along the bottom edge."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/hot-fuss/05-papercraft.webp?v=d29ba6fb",
+     "alt": "Cut-paper collage: A cut-paper collage of torn pale-blue paper sky above a low row of small grey paper buildings along the bottom edge."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/hot-fuss/06-poster.webp?v=d2cd0640",
+     "alt": "Mid-century poster: A flat mid-century poster of a pale open sky filling most of the square, with a low row of distant city buildings along the bottom edge, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/8d9fdd5ce1f7e5a4a3774697df0347f3/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/164869492"
+  },
+  {
+   "id": "stadium-arcadium",
+   "album": "Stadium Arcadium",
+   "artist": "Red Hot Chili Peppers",
+   "year": 2006,
+   "aliases": [
+    "stadium arcadium"
+   ],
+   "artistAliases": [
+    "rhcp",
+    "red hot chili peppers",
+    "chili peppers"
+   ],
+   "decade": 2000,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Stadium_Arcadium",
+   "creditLabel": "Wikipedia",
+   "composition": "A ringed golden planet and a smaller reddish planet hang above a curving blue Earth in a starry sky, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/stadium-arcadium/01-cave.webp?v=28a602e4",
+     "alt": "Cave painting: A dusty rose and teal cave wall with a loose circular ochre blotch and a faint incomplete curved smear, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/stadium-arcadium/02-embroidery.webp?v=b295b375",
+     "alt": "Embroidery sampler: Dusty rose linen with a loose circular ring of uneven gold stitch and a tiny separate pale knot, mostly empty cloth."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/stadium-arcadium/03-stained-glass.webp?v=d433e75c",
+     "alt": "Stained glass: A stained-glass window of deep blue panes showing a ringed golden planet above a curving blue-and-white Earth."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/stadium-arcadium/04-pixel.webp?v=e23df239",
+     "alt": "16-bit game box: A 16-bit pixel view of a ringed golden planet and a smaller reddish planet above a curving blue Earth in a dark starry sky."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/stadium-arcadium/05-papercraft.webp?v=db560b89",
+     "alt": "Cut-paper collage: A cut-paper collage of a dark blue paper planet with a gold paper ring above torn beige and blue paper hills."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/stadium-arcadium/06-oil.webp?v=0b602850",
+     "alt": "Renaissance oil painting: An oil painting of a ringed golden planet and a smaller reddish planet hanging above a curving blue Earth in a starry sky."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/a3a4028b1192c50d82a579439cbfc4af/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/82107"
+  },
+  {
+   "id": "pearl-jam-ten",
+   "album": "Ten",
+   "artist": "Pearl Jam",
+   "year": 1991,
+   "aliases": [
+    "ten"
+   ],
+   "artistAliases": [
+    "pearl jam"
+   ],
+   "decade": 1990,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Ten_(Pearl_Jam_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A cluster of many raised hands and forearms reaches upward on a warm red field, with no letters on the hands and no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/pearl-jam-ten/01-cave.webp?v=68ab42dc",
+     "alt": "Cave painting: A dusty teal and ochre cave wall with two or three short faint irregular vertical smudges in the lower third, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/pearl-jam-ten/02-blueprint.webp?v=3e9b6bc0",
+     "alt": "Blueprint: Yellow-tan paper with three or four short incomplete pale vertical ticks of uneven height in the lower half, like an unfinished blueprint with no labels."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/pearl-jam-ten/03-ukiyo-e.webp?v=50934319",
+     "alt": "Japanese woodblock: A Japanese woodblock of many raised hands and forearms reaching upward on a warm red and orange field, with no letters on the hands."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/pearl-jam-ten/04-pixel.webp?v=3f8d7c97",
+     "alt": "16-bit game box: A 16-bit pixel view of a cluster of many raised hands reaching upward on a warm red field, with no letters on the hands."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/pearl-jam-ten/05-clay.webp?v=533bc9d8",
+     "alt": "Claymation still: A claymation still of many raised clay hands and forearms of different skin tones reaching upward on a warm reddish clay ground, with no rude gestures."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/pearl-jam-ten/06-poster.webp?v=6d986616",
+     "alt": "Mid-century poster: A mid-century poster of a cluster of many raised hands and forearms reaching upward on a warm red field, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/00ee8c40862fb4e258fcbeaa17d7199e/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/708674"
+  },
+  {
+   "id": "echoes-silence-patience-grace",
+   "album": "Echoes, Silence, Patience & Grace",
+   "artist": "Foo Fighters",
+   "year": 2007,
+   "aliases": [
+    "echoes silence patience and grace",
+    "echoes, silence, patience and grace",
+    "echoes silence patience grace"
+   ],
+   "artistAliases": [
+    "foo fighters",
+    "the foo fighters"
+   ],
+   "decade": 2000,
+   "genre": "rock",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Echoes,_Silence,_Patience_%26_Grace",
+   "creditLabel": "Wikipedia",
+   "composition": "An empty concert hall with a high vaulted ceiling and a single empty wooden chair standing alone on the wooden floor, with no typography. Invented scene; the official cover is typographic.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/echoes-silence-patience-grace/01-charcoal.webp?v=c5426bbc",
+     "alt": "Atelier charcoal study: Mostly empty olive and pale-pink charcoal paper with a faint rectangular grey wash and a tiny darker tick near the middle, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/echoes-silence-patience-grace/02-embroidery.webp?v=d41b3977",
+     "alt": "Embroidery sampler: Dusty olive linen with a faint rectangular running-stitch outline and one tiny darker knot near the middle, mostly empty cloth."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/echoes-silence-patience-grace/03-ukiyo-e.webp?v=74832a1f",
+     "alt": "Japanese woodblock: A Japanese woodblock of a vast empty wooden hall with a high vaulted ceiling and a single empty wooden chair standing alone on the floor."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/echoes-silence-patience-grace/04-pixel.webp?v=fcbfce66",
+     "alt": "16-bit game box: A 16-bit pixel view of an empty concert hall with a high vaulted ceiling and a single empty wooden chair on the wooden floor."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/echoes-silence-patience-grace/05-papercraft.webp?v=298102e3",
+     "alt": "Cut-paper collage: A cut-paper collage of a simple wooden chair made of brown torn paper, with a broken brown paper arch behind it on a cream ground."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/echoes-silence-patience-grace/06-oil.webp?v=e9e38905",
+     "alt": "Renaissance oil painting: An oil painting of an empty concert hall with a high vaulted ceiling and a single empty wooden chair standing alone on the wooden floor."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/eeb97de903db1fd395c03da4a26ef8f5/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1205341",
+   "practiceExclude": true
+  },
+  {
+   "id": "riot-paramore",
+   "album": "Riot!",
+   "artist": "Paramore",
+   "year": 2007,
+   "aliases": [
+    "riot",
+    "riot!"
+   ],
+   "artistAliases": [
+    "paramore"
+   ],
+   "decade": 2000,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Riot!",
+   "creditLabel": "Wikipedia",
+   "composition": "Four young people stand together in a high-contrast black-and-white stencil portrait on a plain white field, typography omitted. The standard typographic cover was set aside in favor of an official photo edition.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/riot-paramore/01-crayon.webp?v=44c8ebaf",
+     "alt": "Kid's crayon drawing: A messy kid's crayon drawing of four loose irregular green and brown wax scribbles, blob-like and uneven, almost unreadable as people."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/riot-paramore/02-blueprint.webp?v=05d3257b",
+     "alt": "Blueprint: Warm brown paper with four loose incomplete pale scribbled upright marks, uneven and overlapping, like an unfinished blueprint with no labels."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/riot-paramore/03-comics.webp?v=d449372f",
+     "alt": "Sunday newspaper comic: A black-and-white Sunday comic panel of four young people standing together on a plain white background, with no captions or speech balloons."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/riot-paramore/04-pixel.webp?v=ae034bed",
+     "alt": "16-bit game box: A 16-bit pixel high-contrast portrait of four young people standing together on a plain white field."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/riot-paramore/05-clay.webp?v=35ebe397",
+     "alt": "Claymation still: A high-contrast black-and-white claymation of four young people standing together, the shorter figure with pale blonde hair in front, against a plain white clay backdrop."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/riot-paramore/06-poster.webp?v=dd0b137a",
+     "alt": "Mid-century poster: A flat high-contrast black-and-white poster of four young people standing together on a plain white field, typography omitted."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/1a48b36fe9dd29b2bef2f5058cbe0c25/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/356913"
+  },
+  {
+   "id": "discovery-elo",
+   "album": "Discovery",
+   "artist": "Electric Light Orchestra",
+   "year": 1979,
+   "aliases": [
+    "discovery"
+   ],
+   "artistAliases": [
+    "electric light orchestra",
+    "elo",
+    "the electric light orchestra"
+   ],
+   "decade": 1970,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Discovery_(Electric_Light_Orchestra_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A modestly clothed figure in a red turban gazes down at a glowing jeweled egg-shaped ornament held in both hands, in a dark interior, with no logo or typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/discovery-elo/01-cave.webp?v=f894d4df",
+     "alt": "Cave painting: A dusty teal and rose cave wall with a loose dark vertical blotch and a small paler oval smear, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/discovery-elo/02-embroidery.webp?v=19d5e802",
+     "alt": "Embroidery sampler: Dusty teal linen with a loose dark vertical cluster of uneven stitches and a small separate pale oval of knots, mostly empty cloth."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/discovery-elo/03-illuminated.webp?v=2cf46369",
+     "alt": "Illuminated manuscript: An illuminated manuscript miniature of a figure in a red turban holding a glowing jeweled egg-shaped ornament, framed by a decorative gold and floral border with no writing."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/discovery-elo/04-pixel.webp?v=eb593f94",
+     "alt": "16-bit game box: A 16-bit pixel scene of a figure in a red turban gazing down at a glowing jeweled ornament held in both hands, in a dark interior."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/discovery-elo/05-papercraft.webp?v=1790b748",
+     "alt": "Cut-paper collage: A cut-paper collage of a figure in a deep red torn-paper turban holding a glowing gold, crimson, and blue paper ornament, with a small teapot in the dark background."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/discovery-elo/06-oil.webp?v=1669f86e",
+     "alt": "Renaissance oil painting: A Renaissance-style oil painting of a modestly clothed figure in a red turban gazing down at a glowing jeweled egg-shaped ornament held in both hands, in a dark interior, with no logo."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/4f845ca80b568a21125b7b57c899b9e8/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/11674502"
+  },
+  {
+   "id": "long-live-asap",
+   "album": "Long.Live.A$AP",
+   "artist": "A$AP Rocky",
+   "year": 2013,
+   "aliases": [
+    "long live asap",
+    "long.live.asap",
+    "long live a$ap",
+    "long.live.a$ap"
+   ],
+   "artistAliases": [
+    "asap rocky",
+    "a$ap rocky",
+    "rocky"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Long.Live.A$AP",
+   "creditLabel": "Wikipedia",
+   "composition": "A young Black man with cornrows, head bowed, is wrapped in a United States flag, in a black-and-white portrait with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/long-live-asap/01-charcoal.webp?v=7870d02a",
+     "alt": "Atelier charcoal study: Mostly empty soft grey charcoal paper with a loose darker oval smudge and a few pale angled streaks, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/long-live-asap/02-embroidery.webp?v=05128e67",
+     "alt": "Embroidery sampler: Dusty olive linen with a loose darker oval of soft smudged stitches and a few pale angled running stitches, mostly empty cloth."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/long-live-asap/03-ukiyo-e.webp?v=bc9add8e",
+     "alt": "Japanese woodblock: A Japanese woodblock portrait of a young Black man with cornrows, head bowed, wrapped in a flag with stars on the left and stripes across the chest, with no writing."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/long-live-asap/04-pixel.webp?v=a3526ec6",
+     "alt": "16-bit game box: A 16-bit pixel black-and-white portrait of a young Black man with cornrows, head bowed, wrapped in a flag with stars and stripes, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/long-live-asap/05-clay.webp?v=d862a158",
+     "alt": "Claymation still: A monochrome claymation portrait of a young Black man with cornrows, head bowed, wrapped in a sculpted flag with stars and stripes, with no writing."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/long-live-asap/06-oil.webp?v=b4e4bda2",
+     "alt": "Renaissance oil painting: A black-and-white oil portrait of a young Black man with cornrows, head bowed in a calm serious expression, wrapped in a United States flag, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/ca42a0630c1d60391ac44f3be6abcac0/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/85532802"
+  },
+  {
+   "id": "the-end-black-eyed-peas",
+   "album": "The E.N.D.",
+   "artist": "The Black Eyed Peas",
+   "year": 2009,
+   "aliases": [
+    "the end",
+    "the e.n.d.",
+    "the e.n.d",
+    "the energy never dies"
+   ],
+   "artistAliases": [
+    "black eyed peas",
+    "the black eyed peas",
+    "bep"
+   ],
+   "decade": 2000,
+   "genre": "pop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_E.N.D.",
+   "creditLabel": "Wikipedia",
+   "composition": "A single large stylized green digital wireframe face looks forward on a black field with a green border, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/the-end-black-eyed-peas/01-cave.webp?v=267f4b84",
+     "alt": "Cave painting: A dusty rose and ochre cave wall with only a faint soft round ochre blotch, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/the-end-black-eyed-peas/02-blueprint.webp?v=50bf3308",
+     "alt": "Blueprint: Rust-red paper with a loose incomplete pale circle, like an unfinished blueprint with no labels."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/the-end-black-eyed-peas/03-mosaic.webp?v=9cd6e96c",
+     "alt": "Mosaic: A mosaic of a single large stylized green tiled face on a black tiled field with a simple green tile border, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/the-end-black-eyed-peas/04-pixel.webp?v=43592d6e",
+     "alt": "16-bit game box: A 16-bit pixel image of a single large stylized green face on a black field with a green border, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/the-end-black-eyed-peas/05-papercraft.webp?v=7f9659d9",
+     "alt": "Cut-paper collage: A cut-paper collage of a single large stylized green paper face with a hand-cut grid across the skin, on a black field with a torn green paper border."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/the-end-black-eyed-peas/06-poster.webp?v=b03e082f",
+     "alt": "Mid-century poster: A flat mid-century poster of a single large stylized green digital wireframe face on a black field with a green border, typography omitted."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/ee510b61893be970d7f40308a32326a1/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/280457462"
+  },
+  {
+   "id": "man-on-the-moon-ii",
+   "album": "Man on the Moon II: The Legend of Mr. Rager",
+   "artist": "Kid Cudi",
+   "year": 2010,
+   "aliases": [
+    "man on the moon 2",
+    "man on the moon ii",
+    "motm2",
+    "motm ii",
+    "legend of mr rager",
+    "the legend of mr. rager"
+   ],
+   "artistAliases": [
+    "kid cudi",
+    "cudi",
+    "scott mescudi"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Man_on_the_Moon_II:_The_Legend_of_Mr._Rager",
+   "creditLabel": "Wikipedia",
+   "composition": "A young Black man in a dark suit sits in a wooden chair in a wood-paneled room, head bowed and hands clasped, with a large window of stars behind him, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/man-on-the-moon-ii/01-cave.webp?v=59a84f0b",
+     "alt": "Cave painting: A cracked ochre cave wall with a dark hunched seated blotch and a loose scatter of white and yellow dots above it, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/man-on-the-moon-ii/02-embroidery.webp?v=1f8fca24",
+     "alt": "Embroidery sampler: Beige linen with a small dark seated stitch-figure, a loose patch of yellow and teal French knots above, and a few brown running-stitch lines, mostly empty cloth."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/man-on-the-moon-ii/03-stained-glass.webp?v=70708334",
+     "alt": "Stained glass: A stained-glass scene of a young Black man in a dark suit sitting with bowed head and clasped hands, a starry teal and gold arched window behind him."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/man-on-the-moon-ii/04-pixel.webp?v=deeb2024",
+     "alt": "16-bit game box: A 16-bit pixel scene of a young Black man in a dark suit sitting in a wood-paneled room with a large window of stars behind him."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/man-on-the-moon-ii/05-papercraft.webp?v=bfb21f1d",
+     "alt": "Cut-paper collage: A cut-paper collage of a young Black man in a dark paper suit sitting with bowed head and clasped hands, a teal paper window of cut gold stars behind him."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/man-on-the-moon-ii/06-oil.webp?v=0eadced7",
+     "alt": "Renaissance oil painting: An oil painting of a young Black man in a dark suit sitting in a wooden chair in a wood-paneled room, head bowed and hands clasped, with a gold-framed window of stars behind him."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/a1237e106b3355ecac6c62c2ad79ef8d/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/693773"
+  },
+  {
+   "id": "thank-me-later",
+   "album": "Thank Me Later",
+   "artist": "Drake",
+   "year": 2010,
+   "aliases": [
+    "thank me later"
+   ],
+   "artistAliases": [
+    "drake",
+    "aubrey graham"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Thank_Me_Later",
+   "creditLabel": "Wikipedia",
+   "composition": "A high-contrast black, white, and red close-up of a young Black man's face, looking slightly upward, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/thank-me-later/01-charcoal.webp?v=be278a6f",
+     "alt": "Atelier charcoal study: Soft grey charcoal paper with a faint oval face-like smudge, one side darker, a thin reddish chalk smear around the edge, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/thank-me-later/02-blueprint.webp?v=02527117",
+     "alt": "Blueprint: A blue blueprint with incomplete pale contour lines of a large head and a few construction arcs, with no labels or dimensions."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/thank-me-later/03-mosaic.webp?v=65db9b56",
+     "alt": "Mosaic: A black, white, and red-outlined tile mosaic close-up of a young Black man's face looking slightly upward, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/thank-me-later/04-pixel.webp?v=b64d4116",
+     "alt": "16-bit game box: A 16-bit pixel high-contrast close-up of a young Black man's face in black and white with a thin red edge, looking slightly upward, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/thank-me-later/05-clay.webp?v=c40f9e5a",
+     "alt": "Claymation still: A claymation close-up of a young Black man's face in high-contrast black and white clay with a thin red outline, looking slightly upward, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/thank-me-later/06-poster.webp?v=1e603b9a",
+     "alt": "Mid-century poster: A mid-century graphic poster, a high-contrast black, white, and red close-up of a young Black man's face looking slightly upward, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/a0f59de55592d1742313d846183621d2/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/8722211"
+  },
+  {
+   "id": "kids-mac-miller",
+   "album": "K.I.D.S.",
+   "artist": "Mac Miller",
+   "year": 2010,
+   "aliases": [
+    "kids",
+    "k.i.d.s.",
+    "kickin incredibly dope shit"
+   ],
+   "artistAliases": [
+    "mac miller",
+    "malcolm mccormick"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/K.I.D.S._(mixtape)",
+   "creditLabel": "Wikipedia",
+   "composition": "Four young men sit on outdoor wooden bleachers under trees with a boombox at the left; typography from the official mixtape cover is omitted.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/kids-mac-miller/01-crayon.webp?v=073e860e",
+     "alt": "Kid's crayon drawing: A messy kid's crayon drawing of four faceless blob-people in purple, orange, green, and blue on a brown bench under a scribbled tree, with a gray box at the lower left."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/kids-mac-miller/02-blueprint.webp?v=f51645cd",
+     "alt": "Blueprint: A blue blueprint with four simple blocky seated outlines on a bench line, a rectangle at the lower left, and loose branching lines above, with no labels."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/kids-mac-miller/03-ukiyo-e.webp?v=12879027",
+     "alt": "Japanese woodblock: A Japanese woodblock of four young men sitting on wooden bleachers under trees, a boombox at the left, with no writing or seals."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/kids-mac-miller/04-pixel.webp?v=978baa3e",
+     "alt": "16-bit game box: A 16-bit pixel scene of four young men sitting on outdoor wooden bleachers under trees with a boombox at the left, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/kids-mac-miller/05-papercraft.webp?v=9186ed29",
+     "alt": "Cut-paper collage: A cut-paper collage of four young men sitting on wooden bleachers under leafy trees, a paper boombox on the front bench at the left, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/kids-mac-miller/06-oil.webp?v=9062adce",
+     "alt": "Renaissance oil painting: An oil painting of four young men sitting on outdoor wooden bleachers under trees, a boombox at the left, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/18b31331829e6cb42153ee5f8ac81dc2/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/835800402"
+  },
+  {
+   "id": "macadelic",
+   "album": "Macadelic",
+   "artist": "Mac Miller",
+   "year": 2012,
+   "aliases": [
+    "macadelic"
+   ],
+   "artistAliases": [
+    "mac miller",
+    "malcolm mccormick"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Macadelic",
+   "creditLabel": "Wikipedia",
+   "composition": "A dense blue-ink crowd of modestly clothed people on a white field, some with dark bars over the eyes; the official cover is a dense blue line drawing of nude figures with large title type, so the puzzle uses a modestly clothed crowd and omits typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/macadelic/01-charcoal.webp?v=d08bd096",
+     "alt": "Atelier charcoal study: A crowded unfinished charcoal page of overlapping oval smudges and loose body scribbles, almost unreadable, with no writing."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/macadelic/02-embroidery.webp?v=62614bb1",
+     "alt": "Embroidery sampler: Beige linen with a loose crowded field of small blue and grey oval stitches, mostly abstract, with no letters or monograms."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/macadelic/03-illuminated.webp?v=0bbacec2",
+     "alt": "Illuminated manuscript: An illuminated parchment page with a geometric gold border and a dense gathering of modestly robed figures in blue, some with dark bars over the eyes, with no writing."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/macadelic/04-pixel.webp?v=53002396",
+     "alt": "16-bit game box: A 16-bit pixel image of a dense blue-and-white crowd of modestly clothed people, some with dark bars over the eyes, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/macadelic/05-clay.webp?v=cf1e869d",
+     "alt": "Claymation still: A claymation still of many modestly clothed blue and white clay figures piled together, some with dark bars over the eyes, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/macadelic/06-poster.webp?v=d5a97c47",
+     "alt": "Mid-century poster: A mid-century poster of a dense blue-ink crowd of modestly clothed people on a white field, some with dark bars over the eyes, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/b82673ef096a4d48bd6a7b7c1f3ca971/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/835795882"
+  },
+  {
+   "id": "blacc-hollywood",
+   "album": "Blacc Hollywood",
+   "artist": "Wiz Khalifa",
+   "year": 2014,
+   "aliases": [
+    "blacc hollywood",
+    "black hollywood"
+   ],
+   "artistAliases": [
+    "wiz khalifa",
+    "cameron thomaz"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Blacc_Hollywood",
+   "creditLabel": "Wikipedia",
+   "composition": "A young Black man with locs, shirtless and tattooed, looks down at his empty hands against a white studio background, with no typography and no smoking or weed imagery.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/blacc-hollywood/01-cave.webp?v=4128de13",
+     "alt": "Cave painting: A pale cracked rock wall with a loose dark standing blotch, head tilted down and arms meeting in front, a few ochre dots on the chest, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/blacc-hollywood/02-embroidery.webp?v=60153eaa",
+     "alt": "Embroidery sampler: Pale linen with a loose brown stitched torso and bowed head, arms meeting in front, and a few rust French knots on the chest, mostly empty cloth."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/blacc-hollywood/03-ukiyo-e.webp?v=1b99289f",
+     "alt": "Japanese woodblock: A Japanese woodblock portrait of a young Black man with locs, looking down at his empty hands against a pale ground, decorative tattoos without writing, no seals."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/blacc-hollywood/04-pixel.webp?v=df9bea62",
+     "alt": "16-bit game box: A 16-bit pixel studio portrait of a young Black man with locs, looking down at his empty hands against a white field, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/blacc-hollywood/05-clay.webp?v=9c38297b",
+     "alt": "Claymation still: A claymation studio portrait of a young Black man with locs, looking down at his empty hands against a white wall, with no typography and no smoking."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/blacc-hollywood/06-oil.webp?v=75524250",
+     "alt": "Renaissance oil painting: An oil studio portrait of a young Black man with locs, shirtless and tattooed, looking down at his empty hands against a white background, with no typography and no smoking."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/ef4ef2d5f370b055752bef13966de5a5/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/8270490"
+  },
+  {
+   "id": "tha-carter-iii",
+   "album": "Tha Carter III",
+   "artist": "Lil Wayne",
+   "year": 2008,
+   "aliases": [
+    "carter 3",
+    "carter iii",
+    "tha carter 3",
+    "the carter iii",
+    "the carter 3"
+   ],
+   "artistAliases": [
+    "lil wayne",
+    "weezy",
+    "dwayne carter"
+   ],
+   "decade": 2000,
+   "genre": "hip-hop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Tha_Carter_III",
+   "creditLabel": "Wikipedia",
+   "composition": "A close formal portrait of a Black toddler in a light blue suit jacket against a dark field, with a small teardrop mark on each cheek, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/tha-carter-iii/01-crayon.webp?v=62048d69",
+     "alt": "Kid's crayon drawing: A messy kid's crayon bust of a small child-like shape in a scribbled blue jacket on a dark field, two tiny tick marks on the cheeks, almost no face."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/tha-carter-iii/02-blueprint.webp?v=93386100",
+     "alt": "Blueprint: A blue blueprint with a faint round head outline and a loose jacket shape, two tiny marks on the cheeks, almost no features, with no labels or numerals."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/tha-carter-iii/03-stained-glass.webp?v=ad3e69a6",
+     "alt": "Stained glass: A stained-glass close portrait of a Black toddler in a light blue suit jacket, a small glass teardrop mark on each cheek, against dark leaded panes."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/tha-carter-iii/04-pixel.webp?v=ae06b69a",
+     "alt": "16-bit game box: A 16-bit pixel close portrait of a Black toddler in a light blue suit jacket against a dark field, with a small teardrop mark on each cheek, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/tha-carter-iii/05-papercraft.webp?v=00f7ed56",
+     "alt": "Cut-paper collage: A cut-paper close portrait of a Black toddler in a light blue pinstriped paper jacket against a dark ground, a small teardrop mark on each cheek, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/tha-carter-iii/06-oil.webp?v=48509860",
+     "alt": "Renaissance oil painting: An oil close portrait of a Black toddler in a light blue suit jacket against a dark field, a small teardrop mark on each cheek, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/22f70f7a8ed63bc90e7958961e353ba0/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/320926387"
+  },
+  {
+   "id": "country-grammar",
+   "album": "Country Grammar",
+   "artist": "Nelly",
+   "year": 2000,
+   "aliases": [
+    "country grammar"
+   ],
+   "artistAliases": [
+    "nelly"
+   ],
+   "decade": 2000,
+   "genre": "hip-hop",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Country_Grammar",
+   "creditLabel": "Wikipedia",
+   "composition": "A young Black man in a dark teal sleeveless vest looks upward in front of a tall pale arch, with no typography and no lettering on the midriff.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/country-grammar/01-charcoal.webp?v=f42eb2fc",
+     "alt": "Atelier charcoal study: Soft grey charcoal paper with a faint upward-tilted head smudge, a darker vest-like blob, and a thin arching curve at the right, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/country-grammar/02-embroidery.webp?v=b107bb58",
+     "alt": "Embroidery sampler: Pale linen with a loose stitched figure looking upward, a teal vest-like patch of stitches, and a pale arching running-stitch curve at the right, mostly empty cloth."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/country-grammar/03-mosaic.webp?v=8dc99181",
+     "alt": "Mosaic: A tile mosaic of a young Black man in a dark teal sleeveless vest looking upward, a silver starburst pendant on his chest, a tall pale arch at the right, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/country-grammar/04-pixel.webp?v=ae467b5b",
+     "alt": "16-bit game box: A 16-bit pixel low-angle portrait of a young Black man in a dark teal sleeveless vest looking upward in front of a tall pale arch, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/country-grammar/05-clay.webp?v=a835310d",
+     "alt": "Claymation still: A claymation low-angle portrait of a young Black man in a dark teal sleeveless vest looking upward, a starburst pendant on his chest, a pale arch at the right, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/country-grammar/06-poster.webp?v=4946933d",
+     "alt": "Mid-century poster: A mid-century poster, low-angle, of a young Black man in a dark teal sleeveless vest looking upward in front of a tall pale arch, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/06661fb250ba6de1b5aa229aad346593/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/72172352"
+  },
+  {
+   "id": "magna-carta-holy-grail",
+   "album": "Magna Carta... Holy Grail",
+   "artist": "JAY-Z",
+   "year": 2013,
+   "aliases": [
+    "magna carta holy grail",
+    "magna carta",
+    "mchg",
+    "holy grail jay-z"
+   ],
+   "artistAliases": [
+    "jay-z",
+    "jay z",
+    "shawn carter",
+    "hov",
+    "hova"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Magna_Carta_Holy_Grail",
+   "creditLabel": "Wikipedia",
+   "composition": "Two modestly draped classical male marble statues stand together against a pale sky, the right-hand figure looking upward with one arm raised, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/magna-carta-holy-grail/01-cave.webp?v=26c8c48d",
+     "alt": "Cave painting: A pale cracked rock wall with two rough white head-and-shoulder blotches side by side, the right-hand blotch with a raised arm-like stroke, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/magna-carta-holy-grail/02-blueprint.webp?v=1caf4f22",
+     "alt": "Blueprint: A blue blueprint with two incomplete statue-like bust outlines side by side, the right-hand outline with one raised arm, with no labels or dimensions."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/magna-carta-holy-grail/03-ukiyo-e.webp?v=0cf8018c",
+     "alt": "Japanese woodblock: A Japanese woodblock of two modestly draped classical male marble statues, the right-hand figure looking upward with one arm raised, with no writing or seals."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/magna-carta-holy-grail/04-pixel.webp?v=9ce1b45c",
+     "alt": "16-bit game box: A 16-bit pixel image of two modestly draped classical male marble statues standing together, the right-hand figure looking upward with one arm raised, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/magna-carta-holy-grail/05-clay.webp?v=ea959a72",
+     "alt": "Claymation still: A claymation still of two modestly draped classical male statues in off-white clay, the right-hand figure looking upward with one arm raised, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/magna-carta-holy-grail/06-oil.webp?v=0123558c",
+     "alt": "Renaissance oil painting: An oil painting of two modestly draped classical male marble statues against a pale mottled sky, the right-hand figure looking upward with one arm raised, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/c705bb2d42ed280b87294e55356f0ebc/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/6745126"
+  },
+  {
+   "id": "no-shoes-no-shirt-no-problems",
+   "album": "No Shoes, No Shirt, No Problems",
+   "artist": "Kenny Chesney",
+   "year": 2002,
+   "aliases": [
+    "no shoes no shirt no problems",
+    "nsnsnp"
+   ],
+   "artistAliases": [
+    "kenny chesney"
+   ],
+   "decade": 2000,
+   "genre": "country",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/No_Shoes,_No_Shirt,_No_Problems",
+   "creditLabel": "Wikipedia",
+   "composition": "A man in a black cowboy hat and a black sleeveless tank looks toward the viewer, with soft green-blue hills and water behind him, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/no-shoes-no-shirt-no-problems/01-crayon.webp?v=65f5c4e5",
+     "alt": "Kid's crayon drawing: A messy kid's crayon drawing of a dark hat-like blob and a dark shirt on the left, with scribbled orange hills, purple water, and green grass, almost no face."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/no-shoes-no-shirt-no-problems/02-embroidery.webp?v=62ff1992",
+     "alt": "Embroidery sampler: Pale linen with a loose dark stitched silhouette of a wide hat on the left and scattered turquoise, green, and orange running stitches on the right, mostly empty cloth."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/no-shoes-no-shirt-no-problems/03-stained-glass.webp?v=b6c35936",
+     "alt": "Stained glass: A stained-glass close portrait of a man in a black cowboy hat and black tank, with pale turquoise and green glass hills and water behind him, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/no-shoes-no-shirt-no-problems/04-pixel.webp?v=9d189595",
+     "alt": "16-bit game box: A 16-bit pixel close portrait of a man in a black cowboy hat and black tank, with soft green-blue hills and water behind him, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/no-shoes-no-shirt-no-problems/05-papercraft.webp?v=be54f25b",
+     "alt": "Cut-paper collage: A cut-paper close portrait of a man in a black paper cowboy hat and black tank, with layered turquoise and green paper hills and water behind him, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/no-shoes-no-shirt-no-problems/06-poster.webp?v=1a0be62a",
+     "alt": "Mid-century poster: A mid-century close portrait of a man in a black cowboy hat and black sleeveless tank looking toward the viewer, with soft green-blue hills and water behind him, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/4e09ea8f2ddef8e034c8af1a8444af6e/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/107585"
+  },
+  {
+   "id": "brothers-in-arms",
+   "album": "Brothers in Arms",
+   "artist": "Dire Straits",
+   "year": 1985,
+   "aliases": [
+    "brothers in arms",
+    "bia"
+   ],
+   "artistAliases": [
+    "dire straits"
+   ],
+   "decade": 1980,
+   "genre": "rock",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Brothers_in_Arms_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A chrome resonator guitar floats against a pale blue sky with white clouds, neck pointing up and to the left, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/brothers-in-arms/01-cave.webp?v=c28cc1fd",
+     "alt": "Cave painting: A cracked cave wall with a faint ochre figure-eight blotch among rusty cloud-like stains, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/brothers-in-arms/02-embroidery.webp?v=8e970376",
+     "alt": "Embroidery sampler: Pale linen with a small pink, olive, and mustard stitched guitar-like shape among a few loose cream and pink cloud stitches, low detail."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/brothers-in-arms/03-stained-glass.webp?v=69efcf50",
+     "alt": "Stained glass: A stained-glass resonator guitar with a circular cone and f-holes floating among pale blue and white cloud-shaped panes, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/brothers-in-arms/04-pixel.webp?v=ace3cecc",
+     "alt": "16-bit game box: A 16-bit pixel scene of a chrome resonator guitar floating in a pale blue sky with white clouds, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/brothers-in-arms/05-papercraft.webp?v=500c09b3",
+     "alt": "Cut-paper collage: A cut-paper chrome resonator guitar set against layered pale blue and white paper clouds, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/brothers-in-arms/06-oil.webp?v=00f9f8ec",
+     "alt": "Renaissance oil painting: An oil painting of a chrome resonator guitar floating in a pale blue sky with soft white clouds, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/158d2c0837812bc9c6c41b31b7565c5e/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/8558461"
+  },
+  {
+   "id": "dirt-alice-in-chains",
+   "album": "Dirt",
+   "artist": "Alice in Chains",
+   "year": 1992,
+   "aliases": [
+    "dirt",
+    "alice in chains dirt"
+   ],
+   "artistAliases": [
+    "alice in chains",
+    "aic"
+   ],
+   "decade": 1990,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Dirt_(Alice_in_Chains_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A woman with long dark hair is half-buried in a mound of cracked orange-red earth, looking upward, with the earth covering her body, and with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/dirt-alice-in-chains/01-charcoal.webp?v=d046a70f",
+     "alt": "Atelier charcoal study: A loose grey charcoal sketch of a flat cracked field and a faint oval rising from a low mound, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/dirt-alice-in-chains/02-blueprint.webp?v=b84c6069",
+     "alt": "Blueprint: A blue blueprint of cracked ground and a low mound with a simple oval opening in its top, with no labels or dimensions."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/dirt-alice-in-chains/03-ukiyo-e.webp?v=ff2423f7",
+     "alt": "Japanese woodblock: A Japanese woodblock of a woman with long dark hair half-buried in a mound of cracked red-orange earth under an orange sky, looking slightly upward, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/dirt-alice-in-chains/04-pixel.webp?v=2fd64e23",
+     "alt": "16-bit game box: A 16-bit pixel scene of a woman with long dark hair half-buried in cracked orange earth, looking upward, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/dirt-alice-in-chains/05-clay.webp?v=700d4494",
+     "alt": "Claymation still: A claymation still of a woman with long dark hair half-buried in a cracked clay mound of orange-red earth, looking upward, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/dirt-alice-in-chains/06-oil.webp?v=f34614e5",
+     "alt": "Renaissance oil painting: An oil painting of a woman with long dark hair half-buried in a mound of cracked orange-red earth, looking upward, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/31752b79ecbbdc65a26593759c8e08f8/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1399089"
+  },
+  {
+   "id": "all-eyez-on-me",
+   "album": "All Eyez on Me",
+   "artist": "2Pac",
+   "year": 1996,
+   "aliases": [
+    "all eyez on me",
+    "all eyes on me",
+    "aeom"
+   ],
+   "artistAliases": [
+    "2pac",
+    "tupac",
+    "tupac shakur",
+    "makaveli"
+   ],
+   "decade": 1990,
+   "genre": "hip-hop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/All_Eyez_on_Me",
+   "creditLabel": "Wikipedia",
+   "composition": "A bald young Black man in a black tank and gold chain leans forward against a black background, one relaxed hand near his chain, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/all-eyez-on-me/01-crayon.webp?v=fc26be2d",
+     "alt": "Kid's crayon drawing: A messy kid's crayon drawing of a bald brown head, a dark shirt, and yellow necklace loops on a purple and green scribbled background, almost no face."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/all-eyez-on-me/02-embroidery.webp?v=57c5a727",
+     "alt": "Embroidery sampler: Pale linen with a loosely stitched brown bald head, a sparse dark shirt, and a gold-thread chain, the face almost unreadable."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/all-eyez-on-me/03-mosaic.webp?v=c4014783",
+     "alt": "Mosaic: A tile mosaic close portrait of a bald young Black man in a black tank and gold chain, leaning forward with a relaxed hand near the chain, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/all-eyez-on-me/04-pixel.webp?v=7c2d5c7b",
+     "alt": "16-bit game box: A 16-bit pixel close portrait of a bald young Black man in a black tank and gold chain against a black field, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/all-eyez-on-me/05-clay.webp?v=dd64d726",
+     "alt": "Claymation still: A claymation close portrait of a bald young Black man in a black tank and gold chain, one hand raised loosely near his face, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/all-eyez-on-me/06-poster.webp?v=78c26c87",
+     "alt": "Mid-century poster: A bold poster close portrait of a bald young Black man in a black tank and gold chain, leaning forward with a relaxed hand on the chain, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/7856515f9e28265943f125fad02f63b1/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/262791492"
+  },
+  {
+   "id": "third-eye-blind",
+   "album": "Third Eye Blind",
+   "artist": "Third Eye Blind",
+   "year": 1997,
+   "aliases": [
+    "third eye blind",
+    "3eb",
+    "3eb debut",
+    "third eye blind self-titled"
+   ],
+   "artistAliases": [
+    "third eye blind",
+    "3eb"
+   ],
+   "decade": 1990,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Third_Eye_Blind_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "An extreme red monochrome close-up of a face, a hand or forearm covering the eyes, mouth open, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/third-eye-blind/01-charcoal.webp?v=dfc5f047",
+     "alt": "Atelier charcoal study: A loose grey charcoal close-up with a dark horizontal smear across a faintly suggested face and a soft open mouth, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/third-eye-blind/02-blueprint.webp?v=8f280700",
+     "alt": "Blueprint: A blue blueprint close-up of a face with a band of horizontal lines across the eyes and a loose open oval for a mouth, with no labels or dimensions."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/third-eye-blind/03-illuminated.webp?v=070cfb8f",
+     "alt": "Illuminated manuscript: An illuminated manuscript close-up of a face in deep crimson, a hand covering the eyes and the mouth open, inside a letter-free gold border."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/third-eye-blind/04-pixel.webp?v=c07d41e2",
+     "alt": "16-bit game box: A 16-bit pixel extreme close-up of a red monochrome face with a hand covering the eyes and the mouth open, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/third-eye-blind/05-papercraft.webp?v=fef47d6d",
+     "alt": "Cut-paper collage: A cut-paper extreme close-up in red of a face with a paper hand covering the eyes and an open mouth, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/third-eye-blind/06-poster.webp?v=3222797d",
+     "alt": "Mid-century poster: A bold red monochrome poster close-up of a face with a hand covering the eyes and the mouth open, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/24a42d4ba1b4b03b9aedd55a688093f9/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/383055"
+  },
+  {
+   "id": "views-drake",
+   "album": "Views",
+   "artist": "Drake",
+   "year": 2016,
+   "aliases": [
+    "views"
+   ],
+   "artistAliases": [
+    "drake",
+    "aubrey graham"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Views_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A young Black man sits on the rim of a tall concrete observation tower under a stormy grey sky, the tower filling the left side of the frame, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/views-drake/01-cave.webp?v=afa21ca5",
+     "alt": "Cave painting: A cracked cave wall with a faint rust-colored vertical tower blotch and a tiny figure on top, and a cloudy stain to the right, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/views-drake/02-embroidery.webp?v=2a5b0c87",
+     "alt": "Embroidery sampler: Pale linen with a tall pink, olive, and mustard stitched pillar on the left and loose cloud-like stitches on the right, low detail."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/views-drake/03-ukiyo-e.webp?v=e0933a14",
+     "alt": "Japanese woodblock: A Japanese woodblock of the side of a tall concrete observation tower against a stormy grey sky, a small young Black man sitting on the top rim, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/views-drake/04-pixel.webp?v=ffd222b3",
+     "alt": "16-bit game box: A 16-bit pixel scene of a tall concrete observation tower under a stormy sky, a small figure sitting on the top rim, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/views-drake/05-clay.webp?v=2d601031",
+     "alt": "Claymation still: A claymation still of the side of a tall observation tower with puffy clay clouds, a small figure sitting on the top rim, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/views-drake/06-oil.webp?v=63eab02d",
+     "alt": "Renaissance oil painting: An oil painting of the side of a tall concrete observation tower under a stormy grey sky, a small young Black man sitting on the top rim, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/cae2f5dbb0efb67b681f696a259c61e1/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/13083004"
+  },
+  {
+   "id": "one-thing-at-a-time",
+   "album": "One Thing at a Time",
+   "artist": "Morgan Wallen",
+   "year": 2023,
+   "aliases": [
+    "one thing at a time",
+    "otat"
+   ],
+   "artistAliases": [
+    "morgan wallen"
+   ],
+   "decade": 2020,
+   "genre": "country",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/One_Thing_at_a_Time",
+   "creditLabel": "Wikipedia",
+   "composition": "A man in a backward cap, cream quilted vest, jeans, and boots stands at the side of a white clapboard porch, looking off to the side, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/one-thing-at-a-time/01-crayon.webp?v=92241fa0",
+     "alt": "Kid's crayon drawing: A messy kid's crayon drawing of a pink house with a yellow roof and a simple stick figure to the left, under a scribbled blue sky, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/one-thing-at-a-time/02-blueprint.webp?v=5567a839",
+     "alt": "Blueprint: A blue blueprint of a simple porch house and a small standing figure to the left, with no labels or dimensions."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/one-thing-at-a-time/03-stained-glass.webp?v=c6928641",
+     "alt": "Stained glass: A stained-glass white clapboard house with a front porch, a man in a pale cap, cream vest, and jeans standing on the steps, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/one-thing-at-a-time/04-pixel.webp?v=7ef80d8b",
+     "alt": "16-bit game box: A 16-bit pixel scene of a white clapboard house with a porch, a man in a cap and vest standing at the left, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/one-thing-at-a-time/05-papercraft.webp?v=92817b35",
+     "alt": "Cut-paper collage: A cut-paper white clapboard house with a porch, a man in a pale cap, cream vest, and jeans standing at the steps, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/one-thing-at-a-time/06-poster.webp?v=30663247",
+     "alt": "Mid-century poster: A poster of a white clapboard house filling the frame, a man in a backward pale cap, cream vest, jeans, and boots standing at the left by the porch, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/db22e72b0989df03db05897b8eec25ef/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/767042911"
+  },
+  {
+   "id": "van-halen-1978",
+   "album": "Van Halen",
+   "artist": "Van Halen",
+   "year": 1978,
+   "aliases": [
+    "van halen",
+    "van halen 1978",
+    "van halen debut",
+    "van halen i"
+   ],
+   "artistAliases": [
+    "van halen"
+   ],
+   "decade": 1970,
+   "genre": "rock",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Van_Halen_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A 2x2 grid of live rock performance scenes on black: a guitarist with a red-and-white striped guitar, a leaping singer in an open yellow jacket, a drum kit with an orange fire burst, and a blond bassist in a white tee amid green smoke, with a winged emblem in the center and no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/van-halen-1978/01-cave.webp?v=687ac409",
+     "alt": "Cave painting: A cave wall with rust and ochre smudges suggesting four small figures and an orange burst in the lower left, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/van-halen-1978/02-embroidery.webp?v=3b40fb91",
+     "alt": "Embroidery sampler: Pale linen with sparse stitched clusters: upright grey lines, a green patch, orange zigzags, and a few red-and-white marks, low detail."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/van-halen-1978/03-stained-glass.webp?v=1edc72f1",
+     "alt": "Stained glass: A stained-glass 2x2 of a guitarist, a high-kicking singer in an open yellow jacket, a drum kit in flames, and a blond bassist, with a plain winged emblem at the center and no lettering."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/van-halen-1978/04-pixel.webp?v=60505329",
+     "alt": "16-bit game box: A 16-bit pixel 2x2 of four small rock performers, an orange fire burst, and a pale winged emblem on a dark ground, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/van-halen-1978/05-papercraft.webp?v=ade3250e",
+     "alt": "Cut-paper collage: A cut-paper 2x2 of a guitarist, a high-kicking singer in a yellow jacket, a drum kit with a fire burst, and a blond bassist, with a paper winged emblem and no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/van-halen-1978/06-oil.webp?v=5e872c2b",
+     "alt": "Renaissance oil painting: An oil painting 2x2 of a guitarist with a striped guitar, a leaping singer, a drum kit with an orange burst, and a blond bassist in green smoke, with a winged emblem and no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/4b833c9a27e8b9e6522037ce94db6658/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/9893092"
+  },
+  {
+   "id": "jar-of-flies",
+   "album": "Jar of Flies",
+   "artist": "Alice in Chains",
+   "year": 1994,
+   "aliases": [
+    "jar of flies"
+   ],
+   "artistAliases": [
+    "alice in chains",
+    "aic"
+   ],
+   "decade": 1990,
+   "genre": "rock",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Jar_of_Flies",
+   "creditLabel": "Wikipedia",
+   "composition": "A child with a pale face peers at a plain glass jar of flies resting on a surface, in muted warm tones, with no lettering on the jar and no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/jar-of-flies/01-charcoal.webp?v=1e2edd17",
+     "alt": "Atelier charcoal study: A loose grey charcoal sketch of a tall oval jar and a small round shape beside it with a few flecks, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/jar-of-flies/02-blueprint.webp?v=0c9fc925",
+     "alt": "Blueprint: A blue blueprint outline of a plain jar with a lid and a few dots inside, with no labels or dimensions."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/jar-of-flies/03-ukiyo-e.webp?v=bbd33fc5",
+     "alt": "Japanese woodblock: A Japanese woodblock of a young person with dark hair peering at a glass jar of flies on a wooden table against a red wall, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/jar-of-flies/04-pixel.webp?v=2180f36f",
+     "alt": "16-bit game box: A 16-bit pixel scene of a child peering at a glass jar of flies against a rust-red wall, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/jar-of-flies/05-clay.webp?v=362aa690",
+     "alt": "Claymation still: A claymation still of a wide-eyed child looking at a glass jar of flies on a green table against a red wall, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/jar-of-flies/06-oil.webp?v=26940ae1",
+     "alt": "Renaissance oil painting: An oil painting of a child with a pale face peering over a table at a plain glass jar of flies against a red wall, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/63ed85388d2c22da2c99f3f0d7e6810f/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/113578"
+  },
+  {
+   "id": "lonerism",
+   "album": "Lonerism",
+   "artist": "Tame Impala",
+   "year": 2012,
+   "aliases": [
+    "lonerism"
+   ],
+   "artistAliases": [
+    "tame impala"
+   ],
+   "decade": 2010,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Lonerism",
+   "creditLabel": "Wikipedia",
+   "composition": "A view through ornate black iron gates and a round blank badge down a gravel path through a formal garden toward a distant palace under a blue sky, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/lonerism/01-cave.webp?v=a807de8d",
+     "alt": "Cave painting: A cave wall with vertical rust streaks and a pale blotch near the bottom, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/lonerism/02-embroidery.webp?v=a4b11154",
+     "alt": "Embroidery sampler: Pale linen with a row of black vertical stitches above scattered pink and gold seed stitches, low detail."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/lonerism/03-stained-glass.webp?v=c611f323",
+     "alt": "Stained glass: A stained-glass view through ornate black iron gates and a round blank badge toward a palace down a golden path, with green trees and a blue sky, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/lonerism/04-pixel.webp?v=22582bb3",
+     "alt": "16-bit game box: A 16-bit pixel scene looking through iron gates and a pale round badge down a sandy path toward a distant palace under a teal sky, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/lonerism/05-papercraft.webp?v=773596fd",
+     "alt": "Cut-paper collage: A cut-paper view through black iron gates with a round blank badge down a path through trees to a white palace under a blue sky, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/lonerism/06-poster.webp?v=3cce8820",
+     "alt": "Mid-century poster: A mid-century poster view through ornate iron gates with a round blank badge down a garden path toward a distant palace under a teal sky, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/9fe30ce99ef17cb1250bef071f15ccee/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/5946143"
+  },
+  {
+   "id": "acid-rap",
+   "album": "Acid Rap",
+   "artist": "Chance the Rapper",
+   "year": 2013,
+   "aliases": [
+    "acid rap"
+   ],
+   "artistAliases": [
+    "chance the rapper",
+    "chance",
+    "chancelor bennett"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Acid_Rap",
+   "creditLabel": "Wikipedia",
+   "composition": "A young Black man in a tie-dye tank top stands before dark pine trees against a pink and purple sunset sky, looking toward the viewer, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/acid-rap/01-crayon.webp?v=90036c87",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a smiling brown-skinned child in a white tank top on green and orange stripes, simple and unreadable as a real portrait."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/acid-rap/02-blueprint.webp?v=5b903313",
+     "alt": "Blueprint: A blue blueprint outline of a head and shoulders with a few small triangles at the sides, with no labels or dimensions."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/acid-rap/03-mosaic.webp?v=c8da688b",
+     "alt": "Mosaic: A tile mosaic of a young Black man in a tie-dye tank top before dark pines and a pink-purple sunset, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/acid-rap/04-pixel.webp?v=70035493",
+     "alt": "16-bit game box: A 16-bit pixel portrait of a young Black man in a tie-dye tank top before dark pines and a purple sunset, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/acid-rap/05-clay.webp?v=dfd56e9a",
+     "alt": "Claymation still: A claymation portrait of a young Black man in a tie-dye tank top before dark pines and a sunset, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/acid-rap/06-poster.webp?v=18f39a78",
+     "alt": "Mid-century poster: A bold poster portrait of a young Black man in a tie-dye tank top before dark pines and a pink-purple sunset, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/0658b937446ef3163708617ca1952c2c/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/101776032"
+  },
+  {
+   "id": "forest-hills-drive",
+   "album": "2014 Forest Hills Drive",
+   "artist": "J. Cole",
+   "year": 2014,
+   "aliases": [
+    "2014 forest hills drive",
+    "forest hills drive",
+    "fhd"
+   ],
+   "artistAliases": [
+    "j. cole",
+    "j cole",
+    "jcole",
+    "cole"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/2014_Forest_Hills_Drive",
+   "creditLabel": "Wikipedia",
+   "composition": "A Black man in a blue shirt and jeans sits on a rooftop ledge, looking off to the side, with a blue sky and green treetops behind him and no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/forest-hills-drive/01-cave.webp?v=ad16c790",
+     "alt": "Cave painting: A cave wall with a tiny seated ochre figure between round gold-green blobs above a red horizontal streak, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/forest-hills-drive/02-embroidery.webp?v=11dc71b4",
+     "alt": "Embroidery sampler: Pale linen with a small grey stitched seated lump among green and gold blobs, pink stitches below, and a few white clouds above, low detail."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/forest-hills-drive/03-ukiyo-e.webp?v=4c68770f",
+     "alt": "Japanese woodblock: A Japanese woodblock of a Black man in a blue shirt sitting on a rooftop edge with his arms on his knees, with puffy clouds and green hills behind him, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/forest-hills-drive/04-pixel.webp?v=01a22534",
+     "alt": "16-bit game box: A 16-bit pixel scene of a man in a dark top sitting on a rooftop ledge against a cloudy sky and green treetops, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/forest-hills-drive/05-papercraft.webp?v=526f23a2",
+     "alt": "Cut-paper collage: A cut-paper scene of a Black man in a blue shirt and jeans sitting on a brick ledge, with paper clouds and green treetops, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/forest-hills-drive/06-oil.webp?v=bced6a35",
+     "alt": "Renaissance oil painting: An oil painting of a Black man in a blue shirt and jeans sitting on a rooftop ledge under a blue sky with green treetops behind him, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/44c008f9f84d5e86fa222e972b1286ba/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/280445742"
+  },
+  {
+   "id": "culture-migos",
+   "album": "Culture",
+   "artist": "Migos",
+   "year": 2017,
+   "aliases": [
+    "culture",
+    "migos culture"
+   ],
+   "artistAliases": [
+    "migos"
+   ],
+   "decade": 2010,
+   "genre": "hip-hop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Culture_(Migos_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A round collage on black: three Black men in a cluster, a capitol dome and a temple roof, a text-free green road sign with an arrow, white roses covering a face, white doves, a red sports car, and flames at the bottom, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/culture-migos/01-charcoal.webp?v=5c8ce334",
+     "alt": "Atelier charcoal study: A loose charcoal smudge of a few dark round blots over a heavy dark mass at the bottom, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/culture-migos/02-embroidery.webp?v=9dfeef3f",
+     "alt": "Embroidery sampler: Teal linen with a gold stitched dome, three small stick-figure stitches in red, brown and cream, a white flower patch, and an orange wavy band, low detail."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/culture-migos/03-illuminated.webp?v=03eef09e",
+     "alt": "Illuminated manuscript: An illuminated manuscript roundel of three Black men beneath a golden dome, with white roses, doves, a red car, and flames, in a gold border with no lettering."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/culture-migos/04-pixel.webp?v=0ad0b646",
+     "alt": "16-bit game box: A 16-bit pixel collage of a pale dome, white doves, white roses, a red car, and orange flames on a dark ground, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/culture-migos/05-clay.webp?v=1db861bd",
+     "alt": "Claymation still: A claymation collage on black of three Black men, a capitol dome, a text-free green arrow sign, white roses, doves, a red car, and flames, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/culture-migos/06-poster.webp?v=67d2371c",
+     "alt": "Mid-century poster: A bold poster collage of three Black men, a capitol dome, a temple roof, a text-free arrow sign, white roses over a face, doves, a red car, and flames, on black, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/7212186055ff14dc684ef9c00726d968/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/304784387"
+  },
+  {
+   "id": "confessions-usher",
+   "album": "Confessions",
+   "artist": "Usher",
+   "year": 2004,
+   "aliases": [
+    "confessions",
+    "usher confessions"
+   ],
+   "artistAliases": [
+    "usher",
+    "usher raymond"
+   ],
+   "decade": 2000,
+   "genre": "r&b",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Confessions_(Usher_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A close three-quarter portrait of a young Black man in a black beanie and dark clothes with a thin gold chain, looking down and slightly aside, in dim low light with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/confessions-usher/01-crayon.webp?v=4ce6adcc",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a brown-skinned head in a black beanie with yellow necklace loops on an orange and green background, simple and loose."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/confessions-usher/02-blueprint.webp?v=cfbf43e5",
+     "alt": "Blueprint: A blue blueprint outline of a head in profile with a rounded cap and shoulders, with no labels or dimensions."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/confessions-usher/03-ukiyo-e.webp?v=a771179b",
+     "alt": "Japanese woodblock: A Japanese woodblock of a young Black man in a black beanie and dark clothes with a gold chain, looking down, with a microphone-like shape at the left, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/confessions-usher/04-pixel.webp?v=d790d17b",
+     "alt": "16-bit game box: A 16-bit pixel portrait of a dark-skinned young man in a dark beanie with a thin gold chain, in dim light, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/confessions-usher/05-papercraft.webp?v=19e1631f",
+     "alt": "Cut-paper collage: A cut-paper portrait of a young Black man in a black beanie and dark clothes with a gold chain, looking down, with a round paper studio mic at the left, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/confessions-usher/06-oil.webp?v=b6178c0c",
+     "alt": "Renaissance oil painting: An oil painting of a young Black man in a black beanie and dark shirt with a thin gold chain, looking down in dim light, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/b89c20012cccb051c8a4e04d98386f95/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1261242"
+  },
+  {
+   "id": "teenage-dream",
+   "album": "Teenage Dream",
+   "artist": "Katy Perry",
+   "year": 2010,
+   "aliases": [
+    "teenage dream"
+   ],
+   "artistAliases": [
+    "katy perry"
+   ],
+   "decade": 2010,
+   "genre": "pop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Teenage_Dream_(Katy_Perry_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A woman with dark wavy hair lies on her side, fully clothed in a modest cream dress, on a field of pink and blue cotton-candy clouds, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/teenage-dream/01-charcoal.webp?v=4c505eb2",
+     "alt": "Atelier charcoal study: A loose grey charcoal cloud field with a long, draped, fabric-covered shape lying across it and a small dark smudge at one end, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/teenage-dream/02-embroidery.webp?v=7753b6e6",
+     "alt": "Embroidery sampler: Pale linen with pink and blue stitched clouds around a cream mound topped by a small brown tuft, low detail."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/teenage-dream/03-stained-glass.webp?v=d1a1a2cc",
+     "alt": "Stained glass: A stained-glass scene of a woman with dark wavy hair lying on her side in a modest cream dress on pink and blue cloud tiles, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/teenage-dream/04-pixel.webp?v=314f7826",
+     "alt": "16-bit game box: A 16-bit pixel scene of a woman with dark hair lying on soft pink and blue clouds in a cream dress, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/teenage-dream/05-clay.webp?v=6f0b5a07",
+     "alt": "Claymation still: A claymation still of a dark-haired woman in a cream dress lying on her side on pink and blue cotton-candy clouds, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/teenage-dream/06-oil.webp?v=20ebdd44",
+     "alt": "Renaissance oil painting: An oil painting of a woman with dark wavy hair lying fully clothed in a cream dress on soft pink and blue clouds, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/770d18694739ed7a241f97f81367caf4/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1450100"
+  },
+  {
+   "id": "born-to-die",
+   "album": "Born to Die",
+   "artist": "Lana Del Rey",
+   "year": 2012,
+   "aliases": [
+    "born to die"
+   ],
+   "artistAliases": [
+    "lana del rey",
+    "lana",
+    "lizzy grant"
+   ],
+   "decade": 2010,
+   "genre": "pop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Born_to_Die",
+   "creditLabel": "Wikipedia",
+   "composition": "A fair-skinned woman with long auburn hair and bangs in an opaque white blouse looks at the viewer against a pale hazy sky, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/born-to-die/01-cave.webp?v=a5e2c049",
+     "alt": "Cave painting: A dark cave wall with a faint orange-red hair shape above a pale lump, with rust lines spreading to the sides, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/born-to-die/02-blueprint.webp?v=3c0e154c",
+     "alt": "Blueprint: A blue blueprint outline of a head with long wavy hair and rounded shoulders above a low wall, with no labels or dimensions."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/born-to-die/03-illuminated.webp?v=08d40342",
+     "alt": "Illuminated manuscript: An illuminated manuscript portrait of a young woman with long auburn hair in a white blouse in a gold frame, with a tree and a low wall behind her, with no lettering."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/born-to-die/04-pixel.webp?v=726e7e4c",
+     "alt": "16-bit game box: A 16-bit pixel portrait of a woman with long auburn hair in a white blouse against a pale hazy sky, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/born-to-die/05-papercraft.webp?v=16b6b4af",
+     "alt": "Cut-paper collage: A cut-paper portrait of a woman with long auburn hair and bangs in a white blouse before a stone wall, plants, and a paper cloud sky, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/born-to-die/06-poster.webp?v=bdb77902",
+     "alt": "Mid-century poster: A flat poster portrait of a woman with long auburn hair and bangs in an opaque white blouse against a pale hazy sky and a low wall, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/1bc26f716147530c5d86d5ca819710c2/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/670229061"
+  },
+  {
+   "id": "what-you-see-is-what-you-get",
+   "album": "What You See Is What You Get",
+   "artist": "Luke Combs",
+   "year": 2019,
+   "aliases": [
+    "what you see is what you get",
+    "wysiwyg"
+   ],
+   "artistAliases": [
+    "luke combs"
+   ],
+   "decade": 2010,
+   "genre": "country",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/What_You_See_Is_What_You_Get_(Luke_Combs_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A bearded man in a black cap, red buffalo-plaid flannel and a black shirt stands with his hands in his pockets against a plain grey field, with no lettering on the cap and no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/what-you-see-is-what-you-get/01-crayon.webp?v=2c9eb947",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a stick-legged figure in a black cap with a brown beard and a purple plaid shirt on a yellow scribbled background, loose and childlike."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/what-you-see-is-what-you-get/02-embroidery.webp?v=ce319c21",
+     "alt": "Embroidery sampler: Mustard linen with a loosely stitched black cap, pale face, brown beard, and red-and-green cross-stitched shirt, low detail."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/what-you-see-is-what-you-get/03-mosaic.webp?v=75710246",
+     "alt": "Mosaic: A tile mosaic of a bearded man in a black cap and red plaid flannel standing with hands in his pockets on a grey tiled field, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/what-you-see-is-what-you-get/04-pixel.webp?v=7c99f7d5",
+     "alt": "16-bit game box: A 16-bit pixel portrait of a bearded man in a black cap and red buffalo-plaid flannel on a grey field, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/what-you-see-is-what-you-get/05-clay.webp?v=8cf7f85b",
+     "alt": "Claymation still: A claymation portrait of a bearded man in a black cap and red plaid flannel with his hands in his pockets on a grey field, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/what-you-see-is-what-you-get/06-poster.webp?v=2fdc8e7c",
+     "alt": "Mid-century poster: A bold poster portrait of a bearded man in a black cap, red plaid flannel, and black shirt standing against a grey field, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/a89902c0b1e9af8891e72a80e6070eca/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/144792382"
+  },
+  {
+   "id": "purgatory-tyler-childers",
+   "album": "Purgatory",
+   "artist": "Tyler Childers",
+   "year": 2017,
+   "aliases": [
+    "purgatory",
+    "tyler childers purgatory"
+   ],
+   "artistAliases": [
+    "tyler childers"
+   ],
+   "decade": 2010,
+   "genre": "country",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Purgatory_(Tyler_Childers_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A pale irregular state-shaped silhouette with a thin rainbow prism edge floats on a black field, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/purgatory-tyler-childers/01-charcoal.webp?v=f77f0117",
+     "alt": "Atelier charcoal study: A loose grey charcoal swirl with a dark smudged blot in the middle, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/purgatory-tyler-childers/02-blueprint.webp?v=1cf8887a",
+     "alt": "Blueprint: A blue blueprint of a wavy irregular blob with thin concentric contour lines around it, with no labels or dimensions."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/purgatory-tyler-childers/03-ukiyo-e.webp?v=f1b2d8cc",
+     "alt": "Japanese woodblock: A Japanese woodblock of a pale irregular state-shaped silhouette ringed with bands of blue, red and gold on black, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/purgatory-tyler-childers/04-pixel.webp?v=a09be8a6",
+     "alt": "16-bit game box: A 16-bit pixel pale irregular silhouette with a blue, tan and gold edge on a dark grey field, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/purgatory-tyler-childers/05-papercraft.webp?v=694473ea",
+     "alt": "Cut-paper collage: A cut-paper pale irregular silhouette layered with bands of gold, red and navy paper on black, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/purgatory-tyler-childers/06-oil.webp?v=c30daf1f",
+     "alt": "Renaissance oil painting: An oil painting of a pale irregular state-shaped silhouette with a thin prism edge of blue, red and gold on black, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/a8879988b9835ee7dd3574b769c557c3/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/42276251"
+  },
+  {
+   "id": "houses-of-the-holy",
+   "album": "Houses of the Holy",
+   "artist": "Led Zeppelin",
+   "year": 1973,
+   "aliases": [
+    "houses of the holy",
+    "hoth"
+   ],
+   "artistAliases": [
+    "led zeppelin",
+    "zeppelin"
+   ],
+   "decade": 1970,
+   "genre": "rock",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Houses_of_the_Holy",
+   "creditLabel": "Wikipedia",
+   "composition": "Small fair-haired children in simple cream smocks climb the hexagonal basalt columns of a rocky coast with a round pool, under a glowing orange-to-pink sky, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/houses-of-the-holy/01-cave.webp?v=917b0679",
+     "alt": "Cave painting: A cave wall with a loose orange-pink wash over grey-brown blocky smudges and a few tiny pale upright marks, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/houses-of-the-holy/02-embroidery.webp?v=c7f62f85",
+     "alt": "Embroidery sampler: Pale linen with an orange-to-pink stitched band, a grey-green patch with a small teal circle, and a few cream stitches below, low detail."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/houses-of-the-holy/03-stained-glass.webp?v=e333f3d0",
+     "alt": "Stained glass: A stained-glass scene of small fair-haired children in cream smocks climbing hexagonal rock columns beside a round pool and the sea, under a glowing orange-pink sky, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/houses-of-the-holy/04-pixel.webp?v=a6e03a9a",
+     "alt": "16-bit game box: A 16-bit pixel scene of rocky hexagonal terraces by the sea under an orange sky, with a few tiny pale-smocked children, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/houses-of-the-holy/05-papercraft.webp?v=2b804873",
+     "alt": "Cut-paper collage: A cut-paper scene of fair-haired children in cream smocks climbing stepped paper rock columns by a teal pool and the sea, under a pink-orange paper sky, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/houses-of-the-holy/06-oil.webp?v=785c7bbf",
+     "alt": "Renaissance oil painting: An oil painting of small fair-haired children in long cream smocks climbing hexagonal basalt columns by a round pool at the sea, under an orange-pink sunset sky, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/87df66f7805c5bd5fdf353def5c3425f/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/11591216"
+  },
+  {
+   "id": "led-zeppelin-i",
+   "album": "Led Zeppelin",
+   "artist": "Led Zeppelin",
+   "year": 1969,
+   "aliases": [
+    "led zeppelin",
+    "led zeppelin i",
+    "led zeppelin 1",
+    "lz i",
+    "lz1",
+    "hindenburg"
+   ],
+   "artistAliases": [
+    "led zeppelin",
+    "zeppelin"
+   ],
+   "decade": 1960,
+   "genre": "rock",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Led_Zeppelin_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A huge black airship slants across a cream sky, burning, with black flames and smoke at its tail and a lattice mooring tower at the right, in grainy black-and-cream halftone with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/led-zeppelin-i/01-charcoal.webp?v=30c82ba3",
+     "alt": "Atelier charcoal study: A loose grey charcoal smear with one dark diagonal stroke and a few soft smudges, almost unreadable."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/led-zeppelin-i/02-blueprint.webp?v=ef96e19c",
+     "alt": "Blueprint: A blue blueprint outline of a long rounded airship hull tilted diagonally with a few rib lines and a small lattice tower, with no labels or dimensions."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/led-zeppelin-i/03-mosaic.webp?v=fa5ebcb2",
+     "alt": "Mosaic: A tile mosaic of a black airship slanting across a cream sky, with a burst of black and cream tiles at its tail, a lattice tower, and small rooftops, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/led-zeppelin-i/04-pixel.webp?v=37637e6e",
+     "alt": "16-bit game box: A 16-bit pixel scene of a black airship slanting across a cream sky, with dark smoke and a lattice tower at the right, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/led-zeppelin-i/05-papercraft.webp?v=15c1b337",
+     "alt": "Cut-paper collage: A cut-paper scene of a black airship with torn-paper black and white smoke trailing from its tail, a lattice tower, and small rooftops, on cream paper clouds, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/led-zeppelin-i/06-poster.webp?v=f499107c",
+     "alt": "Mid-century poster: A black-and-cream halftone poster of a huge airship burning across the sky, with black flames and smoke at its tail and a mooring tower at the right, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/e7e504911214f3ce512fecf78f42fbed/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/7820635"
+  },
+  {
+   "id": "bad-michael-jackson",
+   "album": "Bad",
+   "artist": "Michael Jackson",
+   "year": 1987,
+   "aliases": [
+    "bad"
+   ],
+   "artistAliases": [
+    "michael jackson",
+    "mj"
+   ],
+   "decade": 1980,
+   "genre": "pop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Bad_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A young Black man with soft curly dark hair stands against a white background in a black leather jacket covered in silver buckles and straps, one hand at his belt buckle, with a red swoosh and a black stripe at the edge and no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/bad-michael-jackson/01-crayon.webp?v=48dc2664",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a brown-skinned head with dark curly scribble hair, a black scribbled jacket with grey squares, a red swirl at the upper right, on yellow scribbles."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/bad-michael-jackson/02-blueprint.webp?v=80782149",
+     "alt": "Blueprint: A blue blueprint outline of a head with a puffy hair shape and jacket shoulders with a few small squares down the front, with no labels or dimensions."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/bad-michael-jackson/03-ukiyo-e.webp?v=0dcd2517",
+     "alt": "Japanese woodblock: A Japanese woodblock of a young Black man with soft curly hair in a black buckled leather jacket with a hand at his belt, with a red brush swoosh on cream, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/bad-michael-jackson/04-pixel.webp?v=c907b2bc",
+     "alt": "16-bit game box: A 16-bit pixel portrait of a young man in a black buckled leather jacket on white, with a red swoosh and a black stripe at the right, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/bad-michael-jackson/05-clay.webp?v=7799b7de",
+     "alt": "Claymation still: A claymation figure of a young Black man with soft curly hair in a black leather jacket with silver buckles, a hand at his belt, with a red clay swoosh on white, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/bad-michael-jackson/06-poster.webp?v=21cb992b",
+     "alt": "Mid-century poster: A flat-color poster of a young Black man with soft curly dark hair in a black leather jacket covered in silver buckles, a hand at his belt, with a red brush swoosh and a black stripe, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/cad261eafd0c6c15811200d5039b5b50/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/5814031"
+  },
+  {
+   "id": "ready-to-die",
+   "album": "Ready to Die",
+   "artist": "The Notorious B.I.G.",
+   "year": 1994,
+   "aliases": [
+    "ready to die",
+    "rtd"
+   ],
+   "artistAliases": [
+    "the notorious b.i.g.",
+    "notorious big",
+    "biggie",
+    "biggie smalls",
+    "big"
+   ],
+   "decade": 1990,
+   "genre": "hip-hop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Ready_to_Die",
+   "creditLabel": "Wikipedia",
+   "composition": "A small seated Black baby with a round afro, in a plain white diaper, sits in the middle of a mostly white field with a thin black bar at the top and a thin red bar at the bottom, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/ready-to-die/01-crayon.webp?v=8fbadf94",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a small brown figure with a big curly dark-brown scribble of hair and a white diaper box, between a black stripe above and a red stripe below, on white paper."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/ready-to-die/02-embroidery.webp?v=2a79630a",
+     "alt": "Embroidery sampler: White linen with a stitched curly dark-brown head, a tan face, a white patch body, brown arms and legs, a black bar above and a red bar below, low detail."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/ready-to-die/03-illuminated.webp?v=872aa5e9",
+     "alt": "Illuminated manuscript: An illuminated manuscript page with a small seated Black baby in a white diaper glowing with a golden halo in the center, inside a blue and gold vine border with no lettering."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/ready-to-die/04-pixel.webp?v=a1a2ba5e",
+     "alt": "16-bit game box: A 16-bit pixel scene of a tiny seated baby with curly dark hair in a white diaper on white, with a black bar at the top and a red bar at the bottom, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/ready-to-die/05-papercraft.webp?v=90d60c1b",
+     "alt": "Cut-paper collage: A cut-paper scene of a smiling seated Black baby with curly hair in a white paper diaper on white, with a black strip across the top and a red strip across the bottom, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/ready-to-die/06-poster.webp?v=03c32ef1",
+     "alt": "Mid-century poster: A clean poster of a small seated Black baby with a round afro in a plain white diaper in the middle of a white field, with a black bar at the top and a red bar at the bottom, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/7143c2cd04a78c9c969d230c69465a03/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/344440"
+  },
+  {
+   "id": "the-eminem-show",
+   "album": "The Eminem Show",
+   "artist": "Eminem",
+   "year": 2002,
+   "aliases": [
+    "the eminem show",
+    "eminem show"
+   ],
+   "artistAliases": [
+    "eminem",
+    "slim shady",
+    "marshall mathers"
+   ],
+   "decade": 2000,
+   "genre": "hip-hop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Eminem_Show",
+   "creditLabel": "Wikipedia",
+   "composition": "Deep-red theater curtains with gold fringe part in the center under a round red spotlight, a microphone stands on the stage, and a small man in dark clothes sits head-in-hand in the dark opening, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/the-eminem-show/01-charcoal.webp?v=0dcb1631",
+     "alt": "Atelier charcoal study: A loose grey charcoal sketch of draped curtains parted over a dark gap, a pale round glow at the left, and a thin pole with a dark blob near the bottom."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/the-eminem-show/02-blueprint.webp?v=976cd6fb",
+     "alt": "Blueprint: A blue blueprint outline of two tall draped curtains parted in the middle, a small circle at the left, and a thin pole with a round top at the bottom, with no labels or dimensions."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/the-eminem-show/03-stained-glass.webp?v=2788d110",
+     "alt": "Stained glass: A stained-glass scene of deep-red curtains with gold fringe parted over a dark blue opening, a red spotlight on the left, a microphone, and a tiny seated figure with his head in his hand, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/the-eminem-show/04-pixel.webp?v=e39aaad6",
+     "alt": "16-bit game box: A 16-bit pixel scene of red stage curtains parted over a dark opening with a pale spotlight at the left and a tiny seated figure, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/the-eminem-show/05-clay.webp?v=895801e1",
+     "alt": "Claymation still: A claymation stage set with red clay curtains and gold fringe parted over a dark opening, a red spotlight, a microphone, and a small clay man sitting with his head in his hands, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/the-eminem-show/06-oil.webp?v=dd0eccd9",
+     "alt": "Renaissance oil painting: An oil painting of a theater stage with heavy red velvet curtains parted at the center, a red spotlight, a microphone on a stand, and a tiny man in dark clothes sitting head-in-hand in the dark opening, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/cb0ce44e68a08568d837518c7ae7d1e3/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/14638278"
+  },
+  {
+   "id": "speakerboxxx-the-love-below",
+   "album": "Speakerboxxx/The Love Below",
+   "artist": "OutKast",
+   "year": 2003,
+   "aliases": [
+    "speakerboxxx",
+    "the love below",
+    "speakerboxxx/the love below",
+    "speakerboxxx the love below"
+   ],
+   "artistAliases": [
+    "outkast",
+    "out kast",
+    "big boi",
+    "andre 3000"
+   ],
+   "decade": 2000,
+   "genre": "hip-hop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Speakerboxxx/The_Love_Below",
+   "creditLabel": "Wikipedia",
+   "composition": "A split image: on the left a Black man in a long cream fur coat and jeans sits in a big round wicker chair on a white rug; on the right a Black man in a white flat cap, sunglasses and a white tank top with pearls sings against navy, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/speakerboxxx-the-love-below/01-cave.webp?v=ab8acaac",
+     "alt": "Cave painting: A cave wall with a split down the middle: an ochre seated shape inside a round fan outline on the left and a dark red-brown head-and-shoulders blob with a pale cap on the right, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/speakerboxxx-the-love-below/02-embroidery.webp?v=54d6fe26",
+     "alt": "Embroidery sampler: Linen split in two: on the cream half a tan stitched round fan outline with a navy blob and a cream tuft; on the navy half a pale cap patch, a brown oval, and a row of white knots, low detail."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/speakerboxxx-the-love-below/03-mosaic.webp?v=b5733018",
+     "alt": "Mosaic: A tile mosaic split in two: on the left a Black man in a long cream fur coat and jeans seated in a round wicker chair on a white rug; on the right a Black man in profile in a white cap, sunglasses, tank top and pearls on navy, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/speakerboxxx-the-love-below/04-pixel.webp?v=adb37511",
+     "alt": "16-bit game box: A 16-bit pixel image split in two: a man in a fur coat seated in a wicker chair on the left, and a figure in a white cap and white top on navy on the right, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/speakerboxxx-the-love-below/05-papercraft.webp?v=6522a1c6",
+     "alt": "Cut-paper collage: A cut-paper image split in two: on the left a bearded Black man in a cream paper fur coat sits in a woven wicker chair; on the right a Black man in profile in a white cap, sunglasses, tank top and pearls on navy, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/speakerboxxx-the-love-below/06-poster.webp?v=092a6cd7",
+     "alt": "Mid-century poster: A flat-color poster split in two: on the left a bearded Black man in a long cream fur coat, jeans and boots in a round wicker chair on a white rug; on the right a Black man in a white flat cap, sunglasses, white tank top and pearls against navy, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/cc7abf80b3511a2fd357b43b5e28a1f6/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/658832471"
+  },
+  {
+   "id": "toxicity",
+   "album": "Toxicity",
+   "artist": "System of a Down",
+   "year": 2001,
+   "aliases": [
+    "toxicity",
+    "soad toxicity"
+   ],
+   "artistAliases": [
+    "system of a down",
+    "soad",
+    "system"
+   ],
+   "decade": 2000,
+   "genre": "metal",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Toxicity_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A dry golden-brown scrub hillside under a hazy beige sky, with radio towers and small buildings along the ridge, with the official giant lettering omitted.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/toxicity/01-crayon.webp?v=a4a692c1",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a big golden-brown scribbled hill with dark green bush scribbles, a pale beige sky, and two tiny grey towers on top."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/toxicity/02-blueprint.webp?v=4996874d",
+     "alt": "Blueprint: A blue blueprint of a rounded hill with wavy contour lines, two thin towers on the ridge, and a few small bushes, with no labels or dimensions."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/toxicity/03-ukiyo-e.webp?v=01460275",
+     "alt": "Japanese woodblock: A Japanese woodblock of a dry ochre scrub hillside with dark bush tufts under a pale beige sky, and small towers and buildings on the ridge, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/toxicity/04-pixel.webp?v=497c3def",
+     "alt": "16-bit game box: A 16-bit pixel scene of a dry brown hillside under a hazy beige sky with faint towers on the ridge, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/toxicity/05-clay.webp?v=b1af50b3",
+     "alt": "Claymation still: A claymation hillside of cracked golden clay earth with dark scrub bushes, and slender towers and small white buildings along the ridge under a beige sky, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/toxicity/06-oil.webp?v=dd5e8db1",
+     "alt": "Renaissance oil painting: An oil painting of a dry golden-brown scrub hill under a hazy beige sky, with radio towers and small white buildings on the ridge, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/6baa3ad626e859f67bbddae6528fd949/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1434890"
+  },
+  {
+   "id": "a-rush-of-blood-to-the-head",
+   "album": "A Rush of Blood to the Head",
+   "artist": "Coldplay",
+   "year": 2002,
+   "aliases": [
+    "a rush of blood to the head",
+    "rush of blood to the head",
+    "arbtth"
+   ],
+   "artistAliases": [
+    "coldplay"
+   ],
+   "decade": 2000,
+   "genre": "alternative",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/A_Rush_of_Blood_to_the_Head",
+   "creditLabel": "Wikipedia",
+   "composition": "On a plain white field, a grainy stippled grey bust of a head in profile facing left with a feathered wing sweeping back from the shoulder, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/a-rush-of-blood-to-the-head/01-charcoal.webp?v=41995626",
+     "alt": "Atelier charcoal study: A very pale grey charcoal smudge at the left with a few thin streaks fanning to the right on white paper, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/a-rush-of-blood-to-the-head/02-embroidery.webp?v=d47e2fd2",
+     "alt": "Embroidery sampler: White linen with a patch of grey seed stitches at the left and a fan of long grey stitches radiating to the right, low detail."
+    },
+    {
+     "id": "illuminated",
+     "label": "Illuminated manuscript",
+     "src": "img/puzzles/a-rush-of-blood-to-the-head/03-illuminated.webp?v=15ded2e6",
+     "alt": "Illuminated manuscript: An illuminated manuscript page with a grey ink bust of a head in profile with a wreath and a gold-leaf wing, inside a vine border with no lettering."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/a-rush-of-blood-to-the-head/04-pixel.webp?v=fe0f9c21",
+     "alt": "16-bit game box: A 16-bit pixel grey bust of a head in profile with a feathered wing on a white field, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/a-rush-of-blood-to-the-head/05-papercraft.webp?v=cfb2a8d4",
+     "alt": "Cut-paper collage: A cut-paper bust of a head in profile facing left with a layered feathered wing in grey and charcoal on white, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/a-rush-of-blood-to-the-head/06-poster.webp?v=0b15e8da",
+     "alt": "Mid-century poster: A minimalist poster of a stippled grey bust of a head in profile with a feathered wing sweeping back from the shoulder, on white, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/5ba1787e1ec36dbbca38ff01fea8fb21/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/299821"
+  },
+  {
+   "id": "sour",
+   "album": "SOUR",
+   "artist": "Olivia Rodrigo",
+   "year": 2021,
+   "aliases": [
+    "sour"
+   ],
+   "artistAliases": [
+    "olivia rodrigo",
+    "olivia"
+   ],
+   "decade": 2020,
+   "genre": "pop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Sour_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A young woman with long wavy dark hair and arms crossed stands against flat lavender, her face covered in colorful glittery stickers, in a pink strappy top and a turquoise gingham skirt, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/sour/01-crayon.webp?v=cb52b11a",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a tan round face with dark brown curly scribble hair and sticker doodles, a pink triangle body with crossed arms, and a blue skirt, on purple."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/sour/02-blueprint.webp?v=729d5b89",
+     "alt": "Blueprint: A blue blueprint sketch of a long-haired head in profile, rounded shoulders with crossed arms, tiny stars and hearts near the face, and a checkered grid at the bottom, with no labels or dimensions."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/sour/03-mosaic.webp?v=4c178eab",
+     "alt": "Mosaic: A tile mosaic of a young woman with long wavy dark hair and her arms crossed, in a pink strappy top and a turquoise gingham skirt, with butterfly and heart tiles on her face, against lavender, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/sour/04-pixel.webp?v=0297ad2e",
+     "alt": "16-bit game box: A 16-bit pixel portrait of a young woman with long dark hair and crossed arms in a pink top, against a flat lavender background, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/sour/05-clay.webp?v=bffa34bc",
+     "alt": "Claymation still: A claymation figure of a young woman with wavy dark hair and crossed arms in a pink strappy top and gingham skirt, with small clay stickers on her face, on lavender, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/sour/06-poster.webp?v=15cd07a7",
+     "alt": "Mid-century poster: A flat-color poster of a young woman with long wavy dark hair and crossed arms, face covered in glittery butterfly, star and heart stickers, in a pink top and turquoise gingham skirt, on lavender, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/d74c7c110c0a6d0f3e1cd6b7bfac8ed6/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/231555462"
+  },
+  {
+   "id": "the-documentary",
+   "album": "The Documentary",
+   "artist": "The Game",
+   "year": 2005,
+   "aliases": [
+    "the documentary",
+    "documentary"
+   ],
+   "artistAliases": [
+    "the game",
+    "game",
+    "jayceon taylor"
+   ],
+   "decade": 2000,
+   "genre": "hip-hop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Documentary",
+   "creditLabel": "Wikipedia",
+   "composition": "A young Black man, shirtless, sits on two gold-rimmed car wheels against a white ground, wearing loose black pants, black high-top sneakers with a white toe, and a thin gold chain, looking toward the viewer, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/the-documentary/01-crayon.webp?v=0d2fa043",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a brown-skinned figure in a white shirt and black scribble pants sitting over two black circles, one with yellow spokes, with a yellow necklace loop, almost unreadable as a real portrait."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/the-documentary/02-blueprint.webp?v=a05e63de",
+     "alt": "Blueprint: A blue blueprint of a seated figure outlined over two large circles, one with faint radial spokes, with no labels or dimensions."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/the-documentary/03-ukiyo-e.webp?v=fc48a731",
+     "alt": "Japanese woodblock: A Japanese woodblock of a young Black man, shirtless, sitting on two car wheels, one with a gold-spoke rim, wearing loose black pants, black high-top sneakers, and a gold chain, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/the-documentary/04-pixel.webp?v=0ee6b992",
+     "alt": "16-bit game box: A 16-bit pixel scene of a shirtless young Black man sitting on two dark car wheels against a pale ground, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/the-documentary/05-papercraft.webp?v=d38a6ec6",
+     "alt": "Cut-paper collage: A cut-paper collage of a young Black man, shirtless, sitting on two paper car wheels, one with a gold-spoke rim and one a black tire, in black pants and high-top sneakers with a gold chain, with no typography."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/the-documentary/06-oil.webp?v=b77384e9",
+     "alt": "Renaissance oil painting: An oil painting of a young Black man, shirtless, sitting on two gold-rimmed car wheels against white, in loose black pants and black high-top sneakers with a thin gold chain, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/acc59621411f8e520d933e786e03eb8e/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/2381291"
+  },
+  {
+   "id": "chief-eric-church",
+   "album": "Chief",
+   "artist": "Eric Church",
+   "year": 2011,
+   "aliases": [
+    "chief",
+    "eric church chief"
+   ],
+   "artistAliases": [
+    "eric church"
+   ],
+   "decade": 2010,
+   "genre": "country",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/Chief_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A tight close-up of a bearded man in a dark unlettered denim cap and dark aviator sunglasses, wearing a dark denim shirt, filling the frame, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/chief-eric-church/01-cave.webp?v=20d0b868",
+     "alt": "Cave painting: A cave wall with a dark rounded blotch at the top, two small dark ovals beneath it, and a rust-colored stain below, almost unreadable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/chief-eric-church/02-embroidery.webp?v=ffc0af34",
+     "alt": "Embroidery sampler: Pale linen with a loosely stitched dark-blue cap shape, two small blue ovals, a brown beard tuft, and a few blue collar stitches, low detail."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/chief-eric-church/03-mosaic.webp?v=6c108d37",
+     "alt": "Mosaic: A tile mosaic close-up of a bearded man in a dark denim cap and dark aviator sunglasses, with a gold-stitched brim and a denim shirt collar, with no typography."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/chief-eric-church/04-pixel.webp?v=b57c988c",
+     "alt": "16-bit game box: A 16-bit pixel close-up of a bearded man in a dark cap and dark sunglasses, filling the frame, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/chief-eric-church/05-clay.webp?v=13b9b37e",
+     "alt": "Claymation still: A claymation close-up of a bearded man in a dark denim cap and dark aviator sunglasses, with a gold-stitched brim and a denim shirt collar, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/chief-eric-church/06-poster.webp?v=76497d8a",
+     "alt": "Mid-century poster: A tight poster close-up of a bearded man in a dark unlettered denim cap and dark aviator sunglasses, wearing a dark denim shirt, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/43b7235a69aae7715c3d6d8263cd41ff/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1176243"
+  },
+  {
+   "id": "yourself-or-someone-like-you",
+   "album": "Yourself or Someone Like You",
+   "artist": "Matchbox Twenty",
+   "year": 1996,
+   "aliases": [
+    "yourself or someone like you",
+    "yourself someone like you",
+    "matchbox twenty yourself or someone like you"
+   ],
+   "artistAliases": [
+    "matchbox twenty",
+    "matchbox 20",
+    "matchbox20"
+   ],
+   "decade": 1990,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Yourself_or_Someone_Like_You",
+   "creditLabel": "Wikipedia",
+   "composition": "A black-and-white close-up of a heavyset man with a deadpan frown, wearing a quilted flight cap with ear flaps and thick black rectangular glasses, his face pressed behind a smudged pane of glass in a rough frame, with a small hand at the lower left and no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/yourself-or-someone-like-you/01-crayon.webp?v=72758cdd",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a big round beige face with a scribbled grey hat, two thick black rectangle glasses and a frowning mouth inside a rough brown frame, with a small pink scribble in the corner, barely a portrait."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/yourself-or-someone-like-you/02-blueprint.webp?v=63b25264",
+     "alt": "Blueprint: A blue blueprint with a white outline of a rounded head wearing a flat cap and a pair of rectangular spectacles, inside a thin square border, with no labels or dimensions."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/yourself-or-someone-like-you/03-papercraft.webp?v=8b0478e4",
+     "alt": "Cut-paper collage: A cut-paper collage of a heavyset man with a deadpan frown in a patchwork paper flight cap and thick black glasses, behind pale translucent paper in a torn brown frame, with one paper hand at the lower left."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/yourself-or-someone-like-you/04-pixel.webp?v=1bd47152",
+     "alt": "16-bit game box: A 16-bit pixel portrait of a frowning man in a quilted cap and glasses behind a framed pane of glass, in greys, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/yourself-or-someone-like-you/05-clay.webp?v=b0212444",
+     "alt": "Claymation still: A claymation close-up of a frowning man in a quilted clay flight cap and thick dark glasses, with one clay hand raised against a smudged windowpane in a dark wooden frame."
+    },
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/yourself-or-someone-like-you/06-charcoal.webp?v=3519aeef",
+     "alt": "Atelier charcoal study: An atelier charcoal study of a heavyset frowning man in a quilted flight cap and thick black glasses, his face and one hand against a hazy windowpane in a rough dark frame, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/096f4acb57a8d563789179d64738f32b/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/344990"
+  },
+  {
+   "id": "all-the-right-reasons",
+   "album": "All the Right Reasons",
+   "artist": "Nickelback",
+   "year": 2005,
+   "aliases": [
+    "all the right reasons",
+    "nickelback all the right reasons"
+   ],
+   "artistAliases": [
+    "nickelback"
+   ],
+   "decade": 2000,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/All_the_Right_Reasons",
+   "creditLabel": "Wikipedia",
+   "composition": "A dark vintage muscle car speeds straight toward the viewer down a long empty highway beneath a dramatic orange sunset sky and steel-blue storm clouds, with no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/all-the-right-reasons/01-cave.webp?v=4d703f13",
+     "alt": "Cave painting: A cave wall with a dark smudged wedge rising to a point, a dark oval low on it, and a wide sweep of orange ochre streaks with dark smudges above it, barely recognizable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/all-the-right-reasons/02-embroidery.webp?v=51027080",
+     "alt": "Embroidery sampler: Linen with a wide grey stitched road narrowing to a point under bands of orange, gold and blue-grey thread, with a tiny dark stitched block on the road."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/all-the-right-reasons/03-stained-glass.webp?v=37a21275",
+     "alt": "Stained glass: A stained glass window of a dark muscle car with glowing yellow headlights facing the viewer on a long road, under orange and amber glass sunset clouds with steel-blue storm panes."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/all-the-right-reasons/04-pixel.webp?v=5463c2d2",
+     "alt": "16-bit game box: A 16-bit pixel scene of a dark muscle car with bright headlights on an empty road under an orange sunset and grey storm clouds, with no typography."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/all-the-right-reasons/05-comics.webp?v=1d282812",
+     "alt": "Sunday newspaper comic: A Sunday comic panel of a dark muscle car with glowing headlights racing toward the viewer on a desert highway, under orange sunset clouds and steel-blue storm clouds, with halftone dots and no text."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/all-the-right-reasons/06-oil.webp?v=98964b9b",
+     "alt": "Renaissance oil painting: An oil painting of a dark glossy muscle car with headlights on speeding toward the viewer down an empty highway beneath a glowing orange sunset and dark storm clouds, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/82320676f82ff507fb6e6ee52840ad13/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/338414"
+  },
+  {
+   "id": "the-better-life",
+   "album": "The Better Life",
+   "artist": "3 Doors Down",
+   "year": 2000,
+   "aliases": [
+    "the better life",
+    "better life",
+    "3 doors down the better life"
+   ],
+   "artistAliases": [
+    "3 doors down",
+    "three doors down",
+    "3dd"
+   ],
+   "decade": 2000,
+   "genre": "rock",
+   "difficulty": "hard",
+   "creditUrl": "https://en.wikipedia.org/wiki/The_Better_Life",
+   "creditLabel": "Wikipedia",
+   "composition": "Rows of black film-strip frames, each holding a small grayscale portrait of a man, fill a dark background, with a blank cream tag hanging at the upper left and no typography or numbers.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/the-better-life/01-charcoal.webp?v=85542760",
+     "alt": "Atelier charcoal study: A smudgy charcoal sketch of rows of small dark rectangles with pale centers, and one small blank tilted tag hanging at the upper left, barely recognizable."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/the-better-life/02-embroidery.webp?v=7b135bde",
+     "alt": "Embroidery sampler: Dark navy linen with rows of grey-outlined pale squares in a grid and one small cream square hanging on a thread at the upper left, with no faces or labels."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/the-better-life/03-lego.webp?v=e9e7a125",
+     "alt": "Brick-built diorama: A brick-built wall of rows of black film-strip frames, each holding a tiny grayscale brick portrait of a bearded man, with a blank cream tile at the upper left on a dark navy baseplate."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/the-better-life/04-pixel.webp?v=10f5766f",
+     "alt": "16-bit game box: A 16-bit pixel grid of small film frames holding dotted faces on a dark slate background, with a blank pale tag at the upper left, with no typography."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/the-better-life/05-mosaic.webp?v=093b5019",
+     "alt": "Mosaic: A tile mosaic of rows of black film-strip frames, each holding a tiny grayscale mosaic portrait of a man, on a navy ground, with a blank cream tag at the upper left."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/the-better-life/06-papercraft.webp?v=dae60a35",
+     "alt": "Cut-paper collage: A cut-paper collage of rows of black film-strip frames with tiny grayscale paper portraits of different men on a dark navy ground, with a blank cream paper tag hanging by string at the upper left and no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/e075197e5985cd4269f829f1ea217cad/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/246646"
+  },
+  {
+   "id": "only-by-the-night",
+   "album": "Only by the Night",
+   "artist": "Kings of Leon",
+   "year": 2008,
+   "aliases": [
+    "only by the night",
+    "only by night",
+    "kings of leon only by the night"
+   ],
+   "artistAliases": [
+    "kings of leon",
+    "kol"
+   ],
+   "decade": 2000,
+   "genre": "rock",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Only_by_the_Night",
+   "creditLabel": "Wikipedia",
+   "composition": "A symmetrical splatter of black and red feathery brush strokes spreads like wings, centered on a plain white ground with generous margins and no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/only-by-the-night/01-cave.webp?v=35d98323",
+     "alt": "Cave painting: A cave wall with a burst of red ochre and black charcoal streaks radiating from a central point, with scattered dots around it."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/only-by-the-night/02-blueprint.webp?v=9fe8d092",
+     "alt": "Blueprint: A blue blueprint with a white outline of a pair of wide feathered wings spread symmetrically from a central spine, with no labels or dimensions."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/only-by-the-night/03-stained-glass.webp?v=f89989ca",
+     "alt": "Stained glass: A stained glass window of a symmetrical wing-like burst of long pointed red, black and deep blue glass shards on clear pale glass panes."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/only-by-the-night/04-pixel.webp?v=33b4dde9",
+     "alt": "16-bit game box: A 16-bit pixel scene of a symmetrical splatter of black and red spiky shapes like wings on a plain white ground, with no typography."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/only-by-the-night/05-ukiyo-e.webp?v=a37f5844",
+     "alt": "Japanese woodblock: A Japanese woodblock of a symmetrical spread of black and crimson feathery brush strokes like wings with ink splatters on an off-white ground, with no typography."
+    },
+    {
+     "id": "poster",
+     "label": "Mid-century poster",
+     "src": "img/puzzles/only-by-the-night/06-poster.webp?v=6a54ef67",
+     "alt": "Mid-century poster: A mid-century poster of a perfectly symmetrical splatter of black and deep red feathery brush strokes spreading like wings on a plain white ground, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/a4d41f829fac22196b44e97824ee9180/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1435446"
+  },
+  {
+   "id": "let-go",
+   "album": "Let Go",
+   "artist": "Avril Lavigne",
+   "year": 2002,
+   "aliases": [
+    "let go",
+    "avril lavigne let go"
+   ],
+   "artistAliases": [
+    "avril lavigne",
+    "avril"
+   ],
+   "decade": 2000,
+   "genre": "pop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Let_Go_(Avril_Lavigne_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A young woman with long straight blonde hair, in a loose dark jacket over a white shirt with a loose tie and baggy dark trousers, stands on a busy city sidewalk with blurred pedestrians and parked cars behind her, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/let-go/01-crayon.webp?v=239623b8",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a thin dark stick figure with a big yellow scribble of hair, standing among grey and blue scribbled rectangles and black blobs, barely a person."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/let-go/02-blueprint.webp?v=e1574a93",
+     "alt": "Blueprint: A blue blueprint with white outlines of a tall narrow rounded shape, a few tall thin rectangles, and one long horizontal line, with no labels or dimensions."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/let-go/03-mosaic.webp?v=1ecc6746",
+     "alt": "Mosaic: A tile mosaic of a young woman with long straight blonde hair in a loose dark jacket, white shirt, loose tie and baggy dark trousers, on a cobbled city sidewalk with blurred pedestrians and cars."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/let-go/04-pixel.webp?v=b21d5102",
+     "alt": "16-bit game box: A 16-bit pixel scene of a blonde young woman in a dark jacket and baggy dark trousers on a busy blue-grey city sidewalk, with no typography."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/let-go/05-clay.webp?v=9f0a1d4a",
+     "alt": "Claymation still: A claymation figure of a young woman with long straight blonde clay hair in a loose dark jacket, white shirt, loose tie and baggy trousers, on a cobbled clay street with blurred pedestrians and cars."
+    },
+    {
+     "id": "comics",
+     "label": "Sunday newspaper comic",
+     "src": "img/puzzles/let-go/06-comics.webp?v=e42095c5",
+     "alt": "Sunday newspaper comic: A Sunday comic panel of a young woman with long straight blonde hair, a loose dark jacket, white shirt and dark tie, and baggy dark trousers, standing on a busy city sidewalk with blurred pedestrians and parked cars, with no text."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/1130d6301d5e87976279ea2f706fcc26/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/1440870"
+  },
+  {
+   "id": "night-visions",
+   "album": "Night Visions",
+   "artist": "Imagine Dragons",
+   "year": 2012,
+   "aliases": [
+    "night visions",
+    "imagine dragons night visions"
+   ],
+   "artistAliases": [
+    "imagine dragons"
+   ],
+   "decade": 2010,
+   "genre": "alternative",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Night_Visions_(album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A lone small figure in dark clothes stands on a plateau of packed hexagonal stone pillars under a vast stormy blue-grey sky, with no typography.",
+   "styles": [
+    {
+     "id": "charcoal",
+     "label": "Atelier charcoal study",
+     "src": "img/puzzles/night-visions/01-charcoal.webp?v=e1a3cbf6",
+     "alt": "Atelier charcoal study: A smoky charcoal sketch of a swirling dark spiral cloud above a mass of small dark blocks, with a tiny dark upright smudge on top of the blocks."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/night-visions/02-embroidery.webp?v=3d105584",
+     "alt": "Embroidery sampler: Pale grey linen with a swirl of blue, indigo and gold thread across the top, a field of grey-stitched hexagons below, and one tiny dark upright stitch on the horizon."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/night-visions/03-lego.webp?v=6b66008c",
+     "alt": "Brick-built diorama: A brick-built diorama of a tiny figure on a plateau of grey hexagonal brick pillars under a swirling sky of blue, indigo and gold bricks."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/night-visions/04-pixel.webp?v=a2021b3f",
+     "alt": "16-bit game box: A 16-bit pixel scene of a stormy blue-grey swirling sky over a wide field of hexagonal stone pillars with a tiny figure on the horizon, with no typography."
+    },
+    {
+     "id": "stained-glass",
+     "label": "Stained glass",
+     "src": "img/puzzles/night-visions/05-stained-glass.webp?v=84759945",
+     "alt": "Stained glass: A stained glass window of a swirl of blue and gold glass sky above a plateau of dark hexagonal pillars, with a tiny figure standing at the top."
+    },
+    {
+     "id": "ukiyo-e",
+     "label": "Japanese woodblock",
+     "src": "img/puzzles/night-visions/06-ukiyo-e.webp?v=12dabdb8",
+     "alt": "Japanese woodblock: A Japanese woodblock of a tiny figure in dark clothes on a plateau of packed hexagonal stone pillars under a swirling indigo and grey stormy sky, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/7e8314f4280cffde363547a495a260bc/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/5668261"
+  },
+  {
+   "id": "doo-wops-and-hooligans",
+   "album": "Doo-Wops & Hooligans",
+   "artist": "Bruno Mars",
+   "year": 2010,
+   "aliases": [
+    "doo-wops & hooligans",
+    "doo wops and hooligans",
+    "doo-wops and hooligans",
+    "doo wops hooligans"
+   ],
+   "artistAliases": [
+    "bruno mars"
+   ],
+   "decade": 2010,
+   "genre": "pop",
+   "difficulty": "medium",
+   "creditUrl": "https://en.wikipedia.org/wiki/Doo-Wops_%26_Hooligans",
+   "creditLabel": "Wikipedia",
+   "composition": "A winding golden-yellow road ribbon climbs across a pale cream ground to a tiny man in a dark suit seen from behind, casting a long shadow, with a small dark airplane flying in the upper right and no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/doo-wops-and-hooligans/01-cave.webp?v=65b40ef7",
+     "alt": "Cave painting: A cave wall with one winding yellow ochre band curling from bottom left to upper right, a tiny black stick figure at its end, and a dark smudge in the corner."
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "src": "img/puzzles/doo-wops-and-hooligans/02-blueprint.webp?v=878376aa",
+     "alt": "Blueprint: A blue blueprint with two long curved parallel white lines sweeping from the lower left toward the upper right, with one tiny dot and a short tick mark in the top corner."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/doo-wops-and-hooligans/03-mosaic.webp?v=4c2ae653",
+     "alt": "Mosaic: A tile mosaic of a winding golden-yellow tile road on a cream tile ground leading to a tiny man in a dark suit with a long shadow, and a small dark plane above."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/doo-wops-and-hooligans/04-pixel.webp?v=82fa437a",
+     "alt": "16-bit game box: A 16-bit pixel scene of a winding yellow road on a cream ground leading to a tiny dark-suited man, with a small plane in the corner, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/doo-wops-and-hooligans/05-papercraft.webp?v=cd0a403c",
+     "alt": "Cut-paper collage: A cut-paper collage of a winding golden-yellow paper road on cream paper leading to a tiny man in a dark suit with a paper shadow, and a small dark paper plane above."
+    },
+    {
+     "id": "clay",
+     "label": "Claymation still",
+     "src": "img/puzzles/doo-wops-and-hooligans/06-clay.webp?v=f8bbfbbe",
+     "alt": "Claymation still: A claymation still of a winding golden-yellow clay road across a cream ground leading to a tiny dark-suited man seen from behind, with a small dark plane flying above and no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/5b59dc18e109515420f8237719bd2186/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/665788"
+  },
+  {
+   "id": "purpose-justin-bieber",
+   "album": "Purpose",
+   "artist": "Justin Bieber",
+   "year": 2015,
+   "aliases": [
+    "purpose",
+    "justin bieber purpose"
+   ],
+   "artistAliases": [
+    "justin bieber",
+    "bieber"
+   ],
+   "decade": 2010,
+   "genre": "pop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Purpose_(Justin_Bieber_album)",
+   "creditLabel": "Wikipedia",
+   "composition": "A black-and-white portrait of a young man with swept-up hair and light stubble, wearing a plain white t-shirt, with hands pressed together in prayer at his chin, tattooed forearms and wristbands, and tall abstract black-and-white shapes behind him, with no typography.",
+   "styles": [
+    {
+     "id": "crayon",
+     "label": "Kid's crayon drawing",
+     "src": "img/puzzles/purpose-justin-bieber/01-crayon.webp?v=2dfa7dbb",
+     "alt": "Kid's crayon drawing: A kid's crayon drawing of a round beige head with a black scribble of hair, a white blob torso with two arms meeting in the middle, and tall black and grey scribbled stripes on either side."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/purpose-justin-bieber/02-embroidery.webp?v=33baebdc",
+     "alt": "Embroidery sampler: Pale linen with a black band on the left and a grey band on the right, a peach oval with a tuft of black thread at the top, and a white stitched triangle with two peach lines below."
+    },
+    {
+     "id": "lego",
+     "label": "Brick-built diorama",
+     "src": "img/puzzles/purpose-justin-bieber/03-lego.webp?v=a81de7d9",
+     "alt": "Brick-built diorama: A brick-built diorama of a minifigure with swept-up dark hair and stubble in a white t-shirt, hands pressed together at the chin, tattooed forearms and black wristbands, in front of black, white and grey brick pillars."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/purpose-justin-bieber/04-pixel.webp?v=3114141e",
+     "alt": "16-bit game box: A 16-bit pixel portrait in greys of a young man in a white t-shirt with his hands pressed together at his chin, tattooed forearms, and tall dark shapes behind, with no typography."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/purpose-justin-bieber/05-mosaic.webp?v=19740ada",
+     "alt": "Mosaic: A black, white and grey tile mosaic of a young man with a swept-up pompadour and light stubble, in a white t-shirt, hands pressed together at his chin, tattooed forearms and wristbands, with tall blurred pillars behind him."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/purpose-justin-bieber/06-oil.webp?v=79e32281",
+     "alt": "Renaissance oil painting: An oil painting in black and white tones of a young man with swept-up hair and light stubble, in a plain white t-shirt, with hands pressed together in prayer at his chin, tattooed forearms and leather wristbands, against tall dark brush-stroke shapes, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/35a50db01d6764caa78cf9bfe3eafc04/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/11674704"
+  },
+  {
+   "id": "speak-now",
+   "album": "Speak Now",
+   "artist": "Taylor Swift",
+   "year": 2010,
+   "aliases": [
+    "speak now",
+    "taylor swift speak now"
+   ],
+   "artistAliases": [
+    "taylor swift",
+    "swift",
+    "taylor"
+   ],
+   "decade": 2010,
+   "genre": "pop",
+   "difficulty": "easy",
+   "creditUrl": "https://en.wikipedia.org/wiki/Speak_Now",
+   "creditLabel": "Wikipedia",
+   "composition": "A young woman with long curly golden-blonde hair twirls and looks over her shoulder, in a full purple ball gown billowing out to one side, against a white ground with purple and pink splashes and no typography.",
+   "styles": [
+    {
+     "id": "cave",
+     "label": "Cave painting",
+     "src": "img/puzzles/speak-now/01-cave.webp?v=8b555364",
+     "alt": "Cave painting: A cave wall with a wide bell-shaped daub of violet pigment, a small round beige blob on top, a yellow ochre patch beside it, and a few violet dots."
+    },
+    {
+     "id": "embroidery",
+     "label": "Embroidery sampler",
+     "src": "img/puzzles/speak-now/02-embroidery.webp?v=611e5e13",
+     "alt": "Embroidery sampler: White linen with a wide bell of purple and violet satin stitch, a small peach oval on top with a tuft of golden thread, and a few purple knot stitches around."
+    },
+    {
+     "id": "mosaic",
+     "label": "Mosaic",
+     "src": "img/puzzles/speak-now/03-mosaic.webp?v=c8b37914",
+     "alt": "Mosaic: A tile mosaic of a young woman with long curly golden hair mid-twirl, looking over her shoulder, in a full purple ball gown billowing to one side on a cream ground with purple and pink tile splashes."
+    },
+    {
+     "id": "pixel",
+     "label": "16-bit game box",
+     "src": "img/puzzles/speak-now/04-pixel.webp?v=e4b2cbe2",
+     "alt": "16-bit game box: A 16-bit pixel scene of a golden-haired young woman in a flowing purple ball gown on a pale ground, with no typography."
+    },
+    {
+     "id": "papercraft",
+     "label": "Cut-paper collage",
+     "src": "img/puzzles/speak-now/05-papercraft.webp?v=5fe70cab",
+     "alt": "Cut-paper collage: A cut-paper collage of a young woman with curly golden paper hair, looking over her shoulder, in a layered purple, violet and magenta paper ball gown on white with torn paper scraps around."
+    },
+    {
+     "id": "oil",
+     "label": "Renaissance oil painting",
+     "src": "img/puzzles/speak-now/06-oil.webp?v=4e2f0866",
+     "alt": "Renaissance oil painting: An oil painting of a young woman with long curly golden-blonde hair, turning to look over her shoulder in a flowing purple ball gown billowing out to one side, against a pale cream ground with violet brush strokes, with no typography."
+    }
+   ],
+   "cover": "https://cdn-images.dzcdn.net/images/cover/206607a41af2d89261197e0c5449c837/600x600-000000-80-0-0.jpg",
+   "coverLink": "https://www.deezer.com/album/130716982"
   }
  ]
 }

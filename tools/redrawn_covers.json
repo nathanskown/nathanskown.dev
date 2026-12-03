@@ -691,5 +691,300 @@
   "cover": "https://cdn-images.dzcdn.net/images/cover/23bdeda0503dec55e7ba6a9f56d0c3c2/600x600-000000-80-0-0.jpg",
   "link": "https://www.deezer.com/album/11205422",
   "title": "The Rise and Fall of Ziggy Stardust and the Spiders from Mars (2012 Remaster)"
+ },
+ "piano-man": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/15390c6252e20a695becd10336e60bc4/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1442408",
+  "title": "Piano Man"
+ },
+ "imagine": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/2675a9277dfabb74c32b7a3b2c9b0170/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/664237",
+  "title": "Imagine"
+ },
+ "van-halen-1984": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/0649448bcdeeeb48c25edc0e83653711/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/9884672",
+  "title": "1984"
+ },
+ "rebel-yell": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/eb0d342c982a77d5e1c106112dcd01c1/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/40483331",
+  "title": "Rebel Yell"
+ },
+ "colour-and-the-shape": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/b60f3a75fb0eac77786603a940657164/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/8247832",
+  "title": "The Colour and the Shape"
+ },
+ "hot-fuss": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/8d9fdd5ce1f7e5a4a3774697df0347f3/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/164869492",
+  "title": "Hot Fuss"
+ },
+ "stadium-arcadium": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a3a4028b1192c50d82a579439cbfc4af/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/82107",
+  "title": "Stadium Arcadium"
+ },
+ "pearl-jam-ten": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/00ee8c40862fb4e258fcbeaa17d7199e/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/708674",
+  "title": "Ten"
+ },
+ "echoes-silence-patience-grace": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/eeb97de903db1fd395c03da4a26ef8f5/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1205341",
+  "title": "Echoes, Silence, Patience & Grace"
+ },
+ "riot-paramore": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/1a48b36fe9dd29b2bef2f5058cbe0c25/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/356913",
+  "title": "Riot!"
+ },
+ "discovery-elo": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/4f845ca80b568a21125b7b57c899b9e8/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/11674502",
+  "title": "Discovery"
+ },
+ "long-live-asap": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/ca42a0630c1d60391ac44f3be6abcac0/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/85532802",
+  "title": "Long.Live.A$AP"
+ },
+ "the-end-black-eyed-peas": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/ee510b61893be970d7f40308a32326a1/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/280457462",
+  "title": "The E.N.D."
+ },
+ "man-on-the-moon-ii": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a1237e106b3355ecac6c62c2ad79ef8d/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/693773",
+  "title": "Man on the Moon II: The Legend of Mr. Rager"
+ },
+ "thank-me-later": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a0f59de55592d1742313d846183621d2/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/8722211",
+  "title": "Thank Me Later"
+ },
+ "kids-mac-miller": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/18b31331829e6cb42153ee5f8ac81dc2/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/835800402",
+  "title": "K.I.D.S."
+ },
+ "macadelic": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/b82673ef096a4d48bd6a7b7c1f3ca971/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/835795882",
+  "title": "Macadelic"
+ },
+ "blacc-hollywood": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/ef4ef2d5f370b055752bef13966de5a5/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/8270490",
+  "title": "Blacc Hollywood"
+ },
+ "tha-carter-iii": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/22f70f7a8ed63bc90e7958961e353ba0/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/320926387",
+  "title": "Tha Carter III"
+ },
+ "country-grammar": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/06661fb250ba6de1b5aa229aad346593/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/72172352",
+  "title": "Country Grammar"
+ },
+ "magna-carta-holy-grail": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/c705bb2d42ed280b87294e55356f0ebc/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/6745126",
+  "title": "Magna Carta... Holy Grail"
+ },
+ "no-shoes-no-shirt-no-problems": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/4e09ea8f2ddef8e034c8af1a8444af6e/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/107585",
+  "title": "No Shoes, No Shirt, No Problems"
+ },
+ "brothers-in-arms": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/158d2c0837812bc9c6c41b31b7565c5e/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/8558461",
+  "title": "Brothers in Arms"
+ },
+ "dirt-alice-in-chains": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/31752b79ecbbdc65a26593759c8e08f8/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1399089",
+  "title": "Dirt"
+ },
+ "all-eyez-on-me": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/7856515f9e28265943f125fad02f63b1/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/262791492",
+  "title": "All Eyez on Me"
+ },
+ "third-eye-blind": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/24a42d4ba1b4b03b9aedd55a688093f9/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/383055",
+  "title": "Third Eye Blind"
+ },
+ "views-drake": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/cae2f5dbb0efb67b681f696a259c61e1/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/13083004",
+  "title": "Views"
+ },
+ "one-thing-at-a-time": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/db22e72b0989df03db05897b8eec25ef/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/767042911",
+  "title": "One Thing at a Time"
+ },
+ "van-halen-1978": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/4b833c9a27e8b9e6522037ce94db6658/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/9893092",
+  "title": "Van Halen"
+ },
+ "jar-of-flies": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/63ed85388d2c22da2c99f3f0d7e6810f/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/113578",
+  "title": "Jar of Flies"
+ },
+ "lonerism": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/9fe30ce99ef17cb1250bef071f15ccee/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/5946143",
+  "title": "Lonerism"
+ },
+ "acid-rap": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/0658b937446ef3163708617ca1952c2c/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/101776032",
+  "title": "Acid Rap"
+ },
+ "forest-hills-drive": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/44c008f9f84d5e86fa222e972b1286ba/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/280445742",
+  "title": "2014 Forest Hills Drive"
+ },
+ "culture-migos": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/7212186055ff14dc684ef9c00726d968/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/304784387",
+  "title": "Culture"
+ },
+ "confessions-usher": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/b89c20012cccb051c8a4e04d98386f95/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1261242",
+  "title": "Confessions"
+ },
+ "teenage-dream": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/770d18694739ed7a241f97f81367caf4/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1450100",
+  "title": "Teenage Dream"
+ },
+ "born-to-die": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/1bc26f716147530c5d86d5ca819710c2/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/670229061",
+  "title": "Born to Die"
+ },
+ "what-you-see-is-what-you-get": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a89902c0b1e9af8891e72a80e6070eca/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/144792382",
+  "title": "What You See Is What You Get"
+ },
+ "purgatory-tyler-childers": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a8879988b9835ee7dd3574b769c557c3/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/42276251",
+  "title": "Purgatory"
+ },
+ "houses-of-the-holy": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/87df66f7805c5bd5fdf353def5c3425f/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/11591216",
+  "title": "Houses of the Holy"
+ },
+ "led-zeppelin-i": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/e7e504911214f3ce512fecf78f42fbed/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/7820635",
+  "title": "Led Zeppelin"
+ },
+ "bad-michael-jackson": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/cad261eafd0c6c15811200d5039b5b50/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/5814031",
+  "title": "Bad"
+ },
+ "ready-to-die": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/7143c2cd04a78c9c969d230c69465a03/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/344440",
+  "title": "Ready to Die"
+ },
+ "the-eminem-show": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/cb0ce44e68a08568d837518c7ae7d1e3/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/14638278",
+  "title": "The Eminem Show"
+ },
+ "speakerboxxx-the-love-below": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/cc7abf80b3511a2fd357b43b5e28a1f6/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/658832471",
+  "title": "Speakerboxxx/The Love Below"
+ },
+ "toxicity": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/6baa3ad626e859f67bbddae6528fd949/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1434890",
+  "title": "Toxicity"
+ },
+ "a-rush-of-blood-to-the-head": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/5ba1787e1ec36dbbca38ff01fea8fb21/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/299821",
+  "title": "A Rush of Blood to the Head"
+ },
+ "sour": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/d74c7c110c0a6d0f3e1cd6b7bfac8ed6/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/231555462",
+  "title": "SOUR"
+ },
+ "the-documentary": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/acc59621411f8e520d933e786e03eb8e/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/2381291",
+  "title": "The Documentary"
+ },
+ "chief-eric-church": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/43b7235a69aae7715c3d6d8263cd41ff/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1176243",
+  "title": "Chief"
+ },
+ "yourself-or-someone-like-you": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/096f4acb57a8d563789179d64738f32b/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/344990",
+  "title": "Yourself or Someone Like You"
+ },
+ "all-the-right-reasons": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/82320676f82ff507fb6e6ee52840ad13/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/338414",
+  "title": "All the Right Reasons"
+ },
+ "the-better-life": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/e075197e5985cd4269f829f1ea217cad/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/246646",
+  "title": "The Better Life"
+ },
+ "only-by-the-night": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/a4d41f829fac22196b44e97824ee9180/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1435446",
+  "title": "Only by the Night"
+ },
+ "let-go": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/1130d6301d5e87976279ea2f706fcc26/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/1440870",
+  "title": "Let Go"
+ },
+ "night-visions": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/7e8314f4280cffde363547a495a260bc/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/5668261",
+  "title": "Night Visions"
+ },
+ "doo-wops-and-hooligans": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/5b59dc18e109515420f8237719bd2186/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/665788",
+  "title": "Doo-Wops & Hooligans"
+ },
+ "purpose-justin-bieber": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/35a50db01d6764caa78cf9bfe3eafc04/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/11674704",
+  "title": "Purpose"
+ },
+ "speak-now": {
+  "cover": "https://cdn-images.dzcdn.net/images/cover/206607a41af2d89261197e0c5449c837/600x600-000000-80-0-0.jpg",
+  "link": "https://www.deezer.com/album/130716982",
+  "title": "Speak Now"
  }
 }
