@@ -1102,5 +1102,477 @@
   "04-pixel": "A 16-bit pixel formal portrait of two generic robot helmets on a black field, the left helmet textured gold and the right helmet smooth silver, both with dark visors.",
   "05-clay": "A claymation close-up of a sculpted textured gold robot helmet slightly turned on a dark clay surface, with only a sliver of a silver clay helmet at the right edge.",
   "06-poster": "A flat poster of two generic robot helmets posed like a formal portrait against a solid black field: a textured gold helmet on the left and a smooth silver helmet on the right, both with dark visors."
+ },
+ "piano-man": {
+  "01-cave": "A dusty rose and teal cave wall with a loose uneven ochre blotch and a faint darker smudge, almost unreadable.",
+  "02-embroidery": "Mustard linen with a small loose cluster of dark grey French knots and two or three short unaligned pale stitches, mostly empty cloth.",
+  "03-stained-glass": "A stained-glass close portrait of a young person with thick dark curly hair and a pale serious face, set in deep indigo and violet leaded panes.",
+  "04-pixel": "A 16-bit pixel close portrait of a young person with thick dark curly hair and a serious gaze against a dark grey field.",
+  "05-papercraft": "A cut-paper collage close portrait of a young person with thick dark curly hair, the face pieced from torn ivory and grey scraps on a dark paper ground.",
+  "06-charcoal": "An atelier charcoal close portrait of a young person with thick dark curly hair and a serious gaze against a dark field."
+ },
+ "imagine": {
+  "01-charcoal": "Soft grey and olive charcoal smudges on textured paper, with a faint circular hint and a paler oval smear, almost unreadable.",
+  "02-blueprint": "Warm rust-red paper with a faint incomplete pale circle and almost no other marks, like an unfinished blueprint with no labels.",
+  "03-ukiyo-e": "A Japanese woodblock close portrait of a young person with wavy dark hair and round wire-rimmed glasses against stylized cream clouds and a pale blue sky.",
+  "04-pixel": "A 16-bit pixel close portrait of a young person with wavy hair and round glasses against a soft cloudy sky.",
+  "05-papercraft": "A cut-paper collage close portrait of a young person with wavy light-brown hair and round wire-rimmed glasses, surrounded by torn cream and pale-blue paper clouds.",
+  "06-oil": "A soft oil-painted close portrait of a young person with wavy hair and round wire-rimmed glasses against a cloudy pale sky."
+ },
+ "van-halen-1984": {
+  "01-crayon": "A messy kid's crayon drawing of purple and lime scribbled patches around a loose pale oval with two short ticks, almost unreadable.",
+  "02-embroidery": "Dusty teal linen with a pale dashed oval of running stitch and two tiny unaligned cream knots, mostly empty cloth.",
+  "03-mosaic": "A close mosaic portrait of a small plump winged childlike figure with curly golden hair and white wings, smiling behind a pale stone ledge, with no cigarettes.",
+  "04-pixel": "A 16-bit pixel scene of a small plump winged childlike figure with curly golden hair leaning on a pale stone ledge, with no cigarettes.",
+  "05-clay": "A claymation bust of a smiling childlike figure with curly golden hair and a small white wing, resting on a beige clay ledge, modest and without cigarettes.",
+  "06-oil": "A Renaissance-style oil painting of a small plump winged childlike figure with curly golden hair leaning on a pale stone ledge, modest and without cigarettes."
+ },
+ "rebel-yell": {
+  "01-cave": "A dusty green and ochre cave wall with a loose pale jagged blotch and a faint dark smear, almost unreadable.",
+  "02-blueprint": "Olive-green paper with a loose jagged pale outline and a thin incomplete curved line, like an unfinished blueprint with no labels.",
+  "03-stained-glass": "A stained-glass window of red and black geometric panes with a stylized pale face and spiky yellow glass hair.",
+  "04-pixel": "A 16-bit pixel portrait of a young person with spiky pale hair and a raised arm against a split red and black field.",
+  "05-papercraft": "A cut-paper collage of spiky cream paper hair and a silver chain against torn red and black paper, with no typography.",
+  "06-poster": "A flat mid-century poster of a young person with spiky pale hair, a chain, and a raised arm against a split red and black field, with no typography."
+ },
+ "colour-and-the-shape": {
+  "01-cave": "A dusty rose and olive cave wall with two or three faint round ochre blotches, almost unreadable.",
+  "02-embroidery": "Dusty rose linen with three small irregular pale knots spaced unevenly, mostly empty cloth.",
+  "03-ukiyo-e": "A Japanese woodblock of a silvery ball-and-stick molecular model of connected spheres floating on a deep blue field.",
+  "04-pixel": "A 16-bit pixel image of a silvery ball-and-stick molecular model of connected spheres on a blue field.",
+  "05-clay": "A claymation still of two grey clay spheres joined by a short rod, like a simple molecule, on a teal clay surface.",
+  "06-poster": "A flat mid-century poster of a silvery ball-and-stick molecular model of connected spheres floating on a deep blue field, with no typography."
+ },
+ "hot-fuss": {
+  "01-charcoal": "Mostly empty warm brown charcoal paper with a few tiny faint rectangular smudges along the very bottom edge, almost unreadable.",
+  "02-embroidery": "Mustard linen with a few tiny unaligned grey running stitches along the very bottom edge, mostly empty cloth.",
+  "03-mosaic": "A pale blue mosaic of a wide open sky, with a faint row of tiny grey building tiles along the bottom edge.",
+  "04-pixel": "A 16-bit pixel view of a pale open sky with a low row of distant city buildings along the bottom edge.",
+  "05-papercraft": "A cut-paper collage of torn pale-blue paper sky above a low row of small grey paper buildings along the bottom edge.",
+  "06-poster": "A flat mid-century poster of a pale open sky filling most of the square, with a low row of distant city buildings along the bottom edge, with no typography."
+ },
+ "stadium-arcadium": {
+  "01-cave": "A dusty rose and teal cave wall with a loose circular ochre blotch and a faint incomplete curved smear, almost unreadable.",
+  "02-embroidery": "Dusty rose linen with a loose circular ring of uneven gold stitch and a tiny separate pale knot, mostly empty cloth.",
+  "03-stained-glass": "A stained-glass window of deep blue panes showing a ringed golden planet above a curving blue-and-white Earth.",
+  "04-pixel": "A 16-bit pixel view of a ringed golden planet and a smaller reddish planet above a curving blue Earth in a dark starry sky.",
+  "05-papercraft": "A cut-paper collage of a dark blue paper planet with a gold paper ring above torn beige and blue paper hills.",
+  "06-oil": "An oil painting of a ringed golden planet and a smaller reddish planet hanging above a curving blue Earth in a starry sky."
+ },
+ "pearl-jam-ten": {
+  "01-cave": "A dusty teal and ochre cave wall with two or three short faint irregular vertical smudges in the lower third, almost unreadable.",
+  "02-blueprint": "Yellow-tan paper with three or four short incomplete pale vertical ticks of uneven height in the lower half, like an unfinished blueprint with no labels.",
+  "03-ukiyo-e": "A Japanese woodblock of many raised hands and forearms reaching upward on a warm red and orange field, with no letters on the hands.",
+  "04-pixel": "A 16-bit pixel view of a cluster of many raised hands reaching upward on a warm red field, with no letters on the hands.",
+  "05-clay": "A claymation still of many raised clay hands and forearms of different skin tones reaching upward on a warm reddish clay ground, with no rude gestures.",
+  "06-poster": "A mid-century poster of a cluster of many raised hands and forearms reaching upward on a warm red field, with no typography."
+ },
+ "echoes-silence-patience-grace": {
+  "01-charcoal": "Mostly empty olive and pale-pink charcoal paper with a faint rectangular grey wash and a tiny darker tick near the middle, almost unreadable.",
+  "02-embroidery": "Dusty olive linen with a faint rectangular running-stitch outline and one tiny darker knot near the middle, mostly empty cloth.",
+  "03-ukiyo-e": "A Japanese woodblock of a vast empty wooden hall with a high vaulted ceiling and a single empty wooden chair standing alone on the floor.",
+  "04-pixel": "A 16-bit pixel view of an empty concert hall with a high vaulted ceiling and a single empty wooden chair on the wooden floor.",
+  "05-papercraft": "A cut-paper collage of a simple wooden chair made of brown torn paper, with a broken brown paper arch behind it on a cream ground.",
+  "06-oil": "An oil painting of an empty concert hall with a high vaulted ceiling and a single empty wooden chair standing alone on the wooden floor."
+ },
+ "riot-paramore": {
+  "01-crayon": "A messy kid's crayon drawing of four loose irregular green and brown wax scribbles, blob-like and uneven, almost unreadable as people.",
+  "02-blueprint": "Warm brown paper with four loose incomplete pale scribbled upright marks, uneven and overlapping, like an unfinished blueprint with no labels.",
+  "03-comics": "A black-and-white Sunday comic panel of four young people standing together on a plain white background, with no captions or speech balloons.",
+  "04-pixel": "A 16-bit pixel high-contrast portrait of four young people standing together on a plain white field.",
+  "05-clay": "A high-contrast black-and-white claymation of four young people standing together, the shorter figure with pale blonde hair in front, against a plain white clay backdrop.",
+  "06-poster": "A flat high-contrast black-and-white poster of four young people standing together on a plain white field, typography omitted."
+ },
+ "discovery-elo": {
+  "01-cave": "A dusty teal and rose cave wall with a loose dark vertical blotch and a small paler oval smear, almost unreadable.",
+  "02-embroidery": "Dusty teal linen with a loose dark vertical cluster of uneven stitches and a small separate pale oval of knots, mostly empty cloth.",
+  "03-illuminated": "An illuminated manuscript miniature of a figure in a red turban holding a glowing jeweled egg-shaped ornament, framed by a decorative gold and floral border with no writing.",
+  "04-pixel": "A 16-bit pixel scene of a figure in a red turban gazing down at a glowing jeweled ornament held in both hands, in a dark interior.",
+  "05-papercraft": "A cut-paper collage of a figure in a deep red torn-paper turban holding a glowing gold, crimson, and blue paper ornament, with a small teapot in the dark background.",
+  "06-oil": "A Renaissance-style oil painting of a modestly clothed figure in a red turban gazing down at a glowing jeweled egg-shaped ornament held in both hands, in a dark interior, with no logo."
+ },
+ "long-live-asap": {
+  "01-charcoal": "Mostly empty soft grey charcoal paper with a loose darker oval smudge and a few pale angled streaks, almost unreadable.",
+  "02-embroidery": "Dusty olive linen with a loose darker oval of soft smudged stitches and a few pale angled running stitches, mostly empty cloth.",
+  "03-ukiyo-e": "A Japanese woodblock portrait of a young Black man with cornrows, head bowed, wrapped in a flag with stars on the left and stripes across the chest, with no writing.",
+  "04-pixel": "A 16-bit pixel black-and-white portrait of a young Black man with cornrows, head bowed, wrapped in a flag with stars and stripes, with no typography.",
+  "05-clay": "A monochrome claymation portrait of a young Black man with cornrows, head bowed, wrapped in a sculpted flag with stars and stripes, with no writing.",
+  "06-oil": "A black-and-white oil portrait of a young Black man with cornrows, head bowed in a calm serious expression, wrapped in a United States flag, with no typography."
+ },
+ "the-end-black-eyed-peas": {
+  "01-cave": "A dusty rose and ochre cave wall with only a faint soft round ochre blotch, almost unreadable.",
+  "02-blueprint": "Rust-red paper with a loose incomplete pale circle, like an unfinished blueprint with no labels.",
+  "03-mosaic": "A mosaic of a single large stylized green tiled face on a black tiled field with a simple green tile border, with no typography.",
+  "04-pixel": "A 16-bit pixel image of a single large stylized green face on a black field with a green border, with no typography.",
+  "05-papercraft": "A cut-paper collage of a single large stylized green paper face with a hand-cut grid across the skin, on a black field with a torn green paper border.",
+  "06-poster": "A flat mid-century poster of a single large stylized green digital wireframe face on a black field with a green border, typography omitted."
+ },
+ "man-on-the-moon-ii": {
+  "01-cave": "A cracked ochre cave wall with a dark hunched seated blotch and a loose scatter of white and yellow dots above it, almost unreadable.",
+  "02-embroidery": "Beige linen with a small dark seated stitch-figure, a loose patch of yellow and teal French knots above, and a few brown running-stitch lines, mostly empty cloth.",
+  "03-stained-glass": "A stained-glass scene of a young Black man in a dark suit sitting with bowed head and clasped hands, a starry teal and gold arched window behind him.",
+  "04-pixel": "A 16-bit pixel scene of a young Black man in a dark suit sitting in a wood-paneled room with a large window of stars behind him.",
+  "05-papercraft": "A cut-paper collage of a young Black man in a dark paper suit sitting with bowed head and clasped hands, a teal paper window of cut gold stars behind him.",
+  "06-oil": "An oil painting of a young Black man in a dark suit sitting in a wooden chair in a wood-paneled room, head bowed and hands clasped, with a gold-framed window of stars behind him."
+ },
+ "thank-me-later": {
+  "01-charcoal": "Soft grey charcoal paper with a faint oval face-like smudge, one side darker, a thin reddish chalk smear around the edge, almost unreadable.",
+  "02-blueprint": "A blue blueprint with incomplete pale contour lines of a large head and a few construction arcs, with no labels or dimensions.",
+  "03-mosaic": "A black, white, and red-outlined tile mosaic close-up of a young Black man's face looking slightly upward, with no typography.",
+  "04-pixel": "A 16-bit pixel high-contrast close-up of a young Black man's face in black and white with a thin red edge, looking slightly upward, with no typography.",
+  "05-clay": "A claymation close-up of a young Black man's face in high-contrast black and white clay with a thin red outline, looking slightly upward, with no typography.",
+  "06-poster": "A mid-century graphic poster, a high-contrast black, white, and red close-up of a young Black man's face looking slightly upward, with no typography."
+ },
+ "kids-mac-miller": {
+  "01-crayon": "A messy kid's crayon drawing of four faceless blob-people in purple, orange, green, and blue on a brown bench under a scribbled tree, with a gray box at the lower left.",
+  "02-blueprint": "A blue blueprint with four simple blocky seated outlines on a bench line, a rectangle at the lower left, and loose branching lines above, with no labels.",
+  "03-ukiyo-e": "A Japanese woodblock of four young men sitting on wooden bleachers under trees, a boombox at the left, with no writing or seals.",
+  "04-pixel": "A 16-bit pixel scene of four young men sitting on outdoor wooden bleachers under trees with a boombox at the left, with no typography.",
+  "05-papercraft": "A cut-paper collage of four young men sitting on wooden bleachers under leafy trees, a paper boombox on the front bench at the left, with no typography.",
+  "06-oil": "An oil painting of four young men sitting on outdoor wooden bleachers under trees, a boombox at the left, with no typography."
+ },
+ "macadelic": {
+  "01-charcoal": "A crowded unfinished charcoal page of overlapping oval smudges and loose body scribbles, almost unreadable, with no writing.",
+  "02-embroidery": "Beige linen with a loose crowded field of small blue and grey oval stitches, mostly abstract, with no letters or monograms.",
+  "03-illuminated": "An illuminated parchment page with a geometric gold border and a dense gathering of modestly robed figures in blue, some with dark bars over the eyes, with no writing.",
+  "04-pixel": "A 16-bit pixel image of a dense blue-and-white crowd of modestly clothed people, some with dark bars over the eyes, with no typography.",
+  "05-clay": "A claymation still of many modestly clothed blue and white clay figures piled together, some with dark bars over the eyes, with no typography.",
+  "06-poster": "A mid-century poster of a dense blue-ink crowd of modestly clothed people on a white field, some with dark bars over the eyes, with no typography."
+ },
+ "blacc-hollywood": {
+  "01-cave": "A pale cracked rock wall with a loose dark standing blotch, head tilted down and arms meeting in front, a few ochre dots on the chest, almost unreadable.",
+  "02-embroidery": "Pale linen with a loose brown stitched torso and bowed head, arms meeting in front, and a few rust French knots on the chest, mostly empty cloth.",
+  "03-ukiyo-e": "A Japanese woodblock portrait of a young Black man with locs, looking down at his empty hands against a pale ground, decorative tattoos without writing, no seals.",
+  "04-pixel": "A 16-bit pixel studio portrait of a young Black man with locs, looking down at his empty hands against a white field, with no typography.",
+  "05-clay": "A claymation studio portrait of a young Black man with locs, looking down at his empty hands against a white wall, with no typography and no smoking.",
+  "06-oil": "An oil studio portrait of a young Black man with locs, shirtless and tattooed, looking down at his empty hands against a white background, with no typography and no smoking."
+ },
+ "tha-carter-iii": {
+  "01-crayon": "A messy kid's crayon bust of a small child-like shape in a scribbled blue jacket on a dark field, two tiny tick marks on the cheeks, almost no face.",
+  "02-blueprint": "A blue blueprint with a faint round head outline and a loose jacket shape, two tiny marks on the cheeks, almost no features, with no labels or numerals.",
+  "03-stained-glass": "A stained-glass close portrait of a Black toddler in a light blue suit jacket, a small glass teardrop mark on each cheek, against dark leaded panes.",
+  "04-pixel": "A 16-bit pixel close portrait of a Black toddler in a light blue suit jacket against a dark field, with a small teardrop mark on each cheek, with no typography.",
+  "05-papercraft": "A cut-paper close portrait of a Black toddler in a light blue pinstriped paper jacket against a dark ground, a small teardrop mark on each cheek, with no typography.",
+  "06-oil": "An oil close portrait of a Black toddler in a light blue suit jacket against a dark field, a small teardrop mark on each cheek, with no typography."
+ },
+ "country-grammar": {
+  "01-charcoal": "Soft grey charcoal paper with a faint upward-tilted head smudge, a darker vest-like blob, and a thin arching curve at the right, almost unreadable.",
+  "02-embroidery": "Pale linen with a loose stitched figure looking upward, a teal vest-like patch of stitches, and a pale arching running-stitch curve at the right, mostly empty cloth.",
+  "03-mosaic": "A tile mosaic of a young Black man in a dark teal sleeveless vest looking upward, a silver starburst pendant on his chest, a tall pale arch at the right, with no typography.",
+  "04-pixel": "A 16-bit pixel low-angle portrait of a young Black man in a dark teal sleeveless vest looking upward in front of a tall pale arch, with no typography.",
+  "05-clay": "A claymation low-angle portrait of a young Black man in a dark teal sleeveless vest looking upward, a starburst pendant on his chest, a pale arch at the right, with no typography.",
+  "06-poster": "A mid-century poster, low-angle, of a young Black man in a dark teal sleeveless vest looking upward in front of a tall pale arch, with no typography."
+ },
+ "magna-carta-holy-grail": {
+  "01-cave": "A pale cracked rock wall with two rough white head-and-shoulder blotches side by side, the right-hand blotch with a raised arm-like stroke, almost unreadable.",
+  "02-blueprint": "A blue blueprint with two incomplete statue-like bust outlines side by side, the right-hand outline with one raised arm, with no labels or dimensions.",
+  "03-ukiyo-e": "A Japanese woodblock of two modestly draped classical male marble statues, the right-hand figure looking upward with one arm raised, with no writing or seals.",
+  "04-pixel": "A 16-bit pixel image of two modestly draped classical male marble statues standing together, the right-hand figure looking upward with one arm raised, with no typography.",
+  "05-clay": "A claymation still of two modestly draped classical male statues in off-white clay, the right-hand figure looking upward with one arm raised, with no typography.",
+  "06-oil": "An oil painting of two modestly draped classical male marble statues against a pale mottled sky, the right-hand figure looking upward with one arm raised, with no typography."
+ },
+ "no-shoes-no-shirt-no-problems": {
+  "01-crayon": "A messy kid's crayon drawing of a dark hat-like blob and a dark shirt on the left, with scribbled orange hills, purple water, and green grass, almost no face.",
+  "02-embroidery": "Pale linen with a loose dark stitched silhouette of a wide hat on the left and scattered turquoise, green, and orange running stitches on the right, mostly empty cloth.",
+  "03-stained-glass": "A stained-glass close portrait of a man in a black cowboy hat and black tank, with pale turquoise and green glass hills and water behind him, with no typography.",
+  "04-pixel": "A 16-bit pixel close portrait of a man in a black cowboy hat and black tank, with soft green-blue hills and water behind him, with no typography.",
+  "05-papercraft": "A cut-paper close portrait of a man in a black paper cowboy hat and black tank, with layered turquoise and green paper hills and water behind him, with no typography.",
+  "06-poster": "A mid-century close portrait of a man in a black cowboy hat and black sleeveless tank looking toward the viewer, with soft green-blue hills and water behind him, with no typography."
+ },
+ "brothers-in-arms": {
+  "01-cave": "A cracked cave wall with a faint ochre figure-eight blotch among rusty cloud-like stains, almost unreadable.",
+  "02-embroidery": "Pale linen with a small pink, olive, and mustard stitched guitar-like shape among a few loose cream and pink cloud stitches, low detail.",
+  "03-stained-glass": "A stained-glass resonator guitar with a circular cone and f-holes floating among pale blue and white cloud-shaped panes, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a chrome resonator guitar floating in a pale blue sky with white clouds, with no typography.",
+  "05-papercraft": "A cut-paper chrome resonator guitar set against layered pale blue and white paper clouds, with no typography.",
+  "06-oil": "An oil painting of a chrome resonator guitar floating in a pale blue sky with soft white clouds, with no typography."
+ },
+ "dirt-alice-in-chains": {
+  "01-charcoal": "A loose grey charcoal sketch of a flat cracked field and a faint oval rising from a low mound, almost unreadable.",
+  "02-blueprint": "A blue blueprint of cracked ground and a low mound with a simple oval opening in its top, with no labels or dimensions.",
+  "03-ukiyo-e": "A Japanese woodblock of a woman with long dark hair half-buried in a mound of cracked red-orange earth under an orange sky, looking slightly upward, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a woman with long dark hair half-buried in cracked orange earth, looking upward, with no typography.",
+  "05-clay": "A claymation still of a woman with long dark hair half-buried in a cracked clay mound of orange-red earth, looking upward, with no typography.",
+  "06-oil": "An oil painting of a woman with long dark hair half-buried in a mound of cracked orange-red earth, looking upward, with no typography."
+ },
+ "all-eyez-on-me": {
+  "01-crayon": "A messy kid's crayon drawing of a bald brown head, a dark shirt, and yellow necklace loops on a purple and green scribbled background, almost no face.",
+  "02-embroidery": "Pale linen with a loosely stitched brown bald head, a sparse dark shirt, and a gold-thread chain, the face almost unreadable.",
+  "03-mosaic": "A tile mosaic close portrait of a bald young Black man in a black tank and gold chain, leaning forward with a relaxed hand near the chain, with no typography.",
+  "04-pixel": "A 16-bit pixel close portrait of a bald young Black man in a black tank and gold chain against a black field, with no typography.",
+  "05-clay": "A claymation close portrait of a bald young Black man in a black tank and gold chain, one hand raised loosely near his face, with no typography.",
+  "06-poster": "A bold poster close portrait of a bald young Black man in a black tank and gold chain, leaning forward with a relaxed hand on the chain, with no typography."
+ },
+ "third-eye-blind": {
+  "01-charcoal": "A loose grey charcoal close-up with a dark horizontal smear across a faintly suggested face and a soft open mouth, almost unreadable.",
+  "02-blueprint": "A blue blueprint close-up of a face with a band of horizontal lines across the eyes and a loose open oval for a mouth, with no labels or dimensions.",
+  "03-illuminated": "An illuminated manuscript close-up of a face in deep crimson, a hand covering the eyes and the mouth open, inside a letter-free gold border.",
+  "04-pixel": "A 16-bit pixel extreme close-up of a red monochrome face with a hand covering the eyes and the mouth open, with no typography.",
+  "05-papercraft": "A cut-paper extreme close-up in red of a face with a paper hand covering the eyes and an open mouth, with no typography.",
+  "06-poster": "A bold red monochrome poster close-up of a face with a hand covering the eyes and the mouth open, with no typography."
+ },
+ "views-drake": {
+  "01-cave": "A cracked cave wall with a faint rust-colored vertical tower blotch and a tiny figure on top, and a cloudy stain to the right, almost unreadable.",
+  "02-embroidery": "Pale linen with a tall pink, olive, and mustard stitched pillar on the left and loose cloud-like stitches on the right, low detail.",
+  "03-ukiyo-e": "A Japanese woodblock of the side of a tall concrete observation tower against a stormy grey sky, a small young Black man sitting on the top rim, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a tall concrete observation tower under a stormy sky, a small figure sitting on the top rim, with no typography.",
+  "05-clay": "A claymation still of the side of a tall observation tower with puffy clay clouds, a small figure sitting on the top rim, with no typography.",
+  "06-oil": "An oil painting of the side of a tall concrete observation tower under a stormy grey sky, a small young Black man sitting on the top rim, with no typography."
+ },
+ "one-thing-at-a-time": {
+  "01-crayon": "A messy kid's crayon drawing of a pink house with a yellow roof and a simple stick figure to the left, under a scribbled blue sky, almost unreadable.",
+  "02-blueprint": "A blue blueprint of a simple porch house and a small standing figure to the left, with no labels or dimensions.",
+  "03-stained-glass": "A stained-glass white clapboard house with a front porch, a man in a pale cap, cream vest, and jeans standing on the steps, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a white clapboard house with a porch, a man in a cap and vest standing at the left, with no typography.",
+  "05-papercraft": "A cut-paper white clapboard house with a porch, a man in a pale cap, cream vest, and jeans standing at the steps, with no typography.",
+  "06-poster": "A poster of a white clapboard house filling the frame, a man in a backward pale cap, cream vest, jeans, and boots standing at the left by the porch, with no typography."
+ },
+ "van-halen-1978": {
+  "01-cave": "A cave wall with rust and ochre smudges suggesting four small figures and an orange burst in the lower left, almost unreadable.",
+  "02-embroidery": "Pale linen with sparse stitched clusters: upright grey lines, a green patch, orange zigzags, and a few red-and-white marks, low detail.",
+  "03-stained-glass": "A stained-glass 2x2 of a guitarist, a high-kicking singer in an open yellow jacket, a drum kit in flames, and a blond bassist, with a plain winged emblem at the center and no lettering.",
+  "04-pixel": "A 16-bit pixel 2x2 of four small rock performers, an orange fire burst, and a pale winged emblem on a dark ground, with no typography.",
+  "05-papercraft": "A cut-paper 2x2 of a guitarist, a high-kicking singer in a yellow jacket, a drum kit with a fire burst, and a blond bassist, with a paper winged emblem and no typography.",
+  "06-oil": "An oil painting 2x2 of a guitarist with a striped guitar, a leaping singer, a drum kit with an orange burst, and a blond bassist in green smoke, with a winged emblem and no typography."
+ },
+ "jar-of-flies": {
+  "01-charcoal": "A loose grey charcoal sketch of a tall oval jar and a small round shape beside it with a few flecks, almost unreadable.",
+  "02-blueprint": "A blue blueprint outline of a plain jar with a lid and a few dots inside, with no labels or dimensions.",
+  "03-ukiyo-e": "A Japanese woodblock of a young person with dark hair peering at a glass jar of flies on a wooden table against a red wall, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a child peering at a glass jar of flies against a rust-red wall, with no typography.",
+  "05-clay": "A claymation still of a wide-eyed child looking at a glass jar of flies on a green table against a red wall, with no typography.",
+  "06-oil": "An oil painting of a child with a pale face peering over a table at a plain glass jar of flies against a red wall, with no typography."
+ },
+ "lonerism": {
+  "01-cave": "A cave wall with vertical rust streaks and a pale blotch near the bottom, almost unreadable.",
+  "02-embroidery": "Pale linen with a row of black vertical stitches above scattered pink and gold seed stitches, low detail.",
+  "03-stained-glass": "A stained-glass view through ornate black iron gates and a round blank badge toward a palace down a golden path, with green trees and a blue sky, with no typography.",
+  "04-pixel": "A 16-bit pixel scene looking through iron gates and a pale round badge down a sandy path toward a distant palace under a teal sky, with no typography.",
+  "05-papercraft": "A cut-paper view through black iron gates with a round blank badge down a path through trees to a white palace under a blue sky, with no typography.",
+  "06-poster": "A mid-century poster view through ornate iron gates with a round blank badge down a garden path toward a distant palace under a teal sky, with no typography."
+ },
+ "acid-rap": {
+  "01-crayon": "A kid's crayon drawing of a smiling brown-skinned child in a white tank top on green and orange stripes, simple and unreadable as a real portrait.",
+  "02-blueprint": "A blue blueprint outline of a head and shoulders with a few small triangles at the sides, with no labels or dimensions.",
+  "03-mosaic": "A tile mosaic of a young Black man in a tie-dye tank top before dark pines and a pink-purple sunset, with no typography.",
+  "04-pixel": "A 16-bit pixel portrait of a young Black man in a tie-dye tank top before dark pines and a purple sunset, with no typography.",
+  "05-clay": "A claymation portrait of a young Black man in a tie-dye tank top before dark pines and a sunset, with no typography.",
+  "06-poster": "A bold poster portrait of a young Black man in a tie-dye tank top before dark pines and a pink-purple sunset, with no typography."
+ },
+ "forest-hills-drive": {
+  "01-cave": "A cave wall with a tiny seated ochre figure between round gold-green blobs above a red horizontal streak, almost unreadable.",
+  "02-embroidery": "Pale linen with a small grey stitched seated lump among green and gold blobs, pink stitches below, and a few white clouds above, low detail.",
+  "03-ukiyo-e": "A Japanese woodblock of a Black man in a blue shirt sitting on a rooftop edge with his arms on his knees, with puffy clouds and green hills behind him, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a man in a dark top sitting on a rooftop ledge against a cloudy sky and green treetops, with no typography.",
+  "05-papercraft": "A cut-paper scene of a Black man in a blue shirt and jeans sitting on a brick ledge, with paper clouds and green treetops, with no typography.",
+  "06-oil": "An oil painting of a Black man in a blue shirt and jeans sitting on a rooftop ledge under a blue sky with green treetops behind him, with no typography."
+ },
+ "culture-migos": {
+  "01-charcoal": "A loose charcoal smudge of a few dark round blots over a heavy dark mass at the bottom, almost unreadable.",
+  "02-embroidery": "Teal linen with a gold stitched dome, three small stick-figure stitches in red, brown and cream, a white flower patch, and an orange wavy band, low detail.",
+  "03-illuminated": "An illuminated manuscript roundel of three Black men beneath a golden dome, with white roses, doves, a red car, and flames, in a gold border with no lettering.",
+  "04-pixel": "A 16-bit pixel collage of a pale dome, white doves, white roses, a red car, and orange flames on a dark ground, with no typography.",
+  "05-clay": "A claymation collage on black of three Black men, a capitol dome, a text-free green arrow sign, white roses, doves, a red car, and flames, with no typography.",
+  "06-poster": "A bold poster collage of three Black men, a capitol dome, a temple roof, a text-free arrow sign, white roses over a face, doves, a red car, and flames, on black, with no typography."
+ },
+ "confessions-usher": {
+  "01-crayon": "A kid's crayon drawing of a brown-skinned head in a black beanie with yellow necklace loops on an orange and green background, simple and loose.",
+  "02-blueprint": "A blue blueprint outline of a head in profile with a rounded cap and shoulders, with no labels or dimensions.",
+  "03-ukiyo-e": "A Japanese woodblock of a young Black man in a black beanie and dark clothes with a gold chain, looking down, with a microphone-like shape at the left, with no typography.",
+  "04-pixel": "A 16-bit pixel portrait of a dark-skinned young man in a dark beanie with a thin gold chain, in dim light, with no typography.",
+  "05-papercraft": "A cut-paper portrait of a young Black man in a black beanie and dark clothes with a gold chain, looking down, with a round paper studio mic at the left, with no typography.",
+  "06-oil": "An oil painting of a young Black man in a black beanie and dark shirt with a thin gold chain, looking down in dim light, with no typography."
+ },
+ "teenage-dream": {
+  "01-charcoal": "A loose grey charcoal cloud field with a long, draped, fabric-covered shape lying across it and a small dark smudge at one end, almost unreadable.",
+  "02-embroidery": "Pale linen with pink and blue stitched clouds around a cream mound topped by a small brown tuft, low detail.",
+  "03-stained-glass": "A stained-glass scene of a woman with dark wavy hair lying on her side in a modest cream dress on pink and blue cloud tiles, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a woman with dark hair lying on soft pink and blue clouds in a cream dress, with no typography.",
+  "05-clay": "A claymation still of a dark-haired woman in a cream dress lying on her side on pink and blue cotton-candy clouds, with no typography.",
+  "06-oil": "An oil painting of a woman with dark wavy hair lying fully clothed in a cream dress on soft pink and blue clouds, with no typography."
+ },
+ "born-to-die": {
+  "01-cave": "A dark cave wall with a faint orange-red hair shape above a pale lump, with rust lines spreading to the sides, almost unreadable.",
+  "02-blueprint": "A blue blueprint outline of a head with long wavy hair and rounded shoulders above a low wall, with no labels or dimensions.",
+  "03-illuminated": "An illuminated manuscript portrait of a young woman with long auburn hair in a white blouse in a gold frame, with a tree and a low wall behind her, with no lettering.",
+  "04-pixel": "A 16-bit pixel portrait of a woman with long auburn hair in a white blouse against a pale hazy sky, with no typography.",
+  "05-papercraft": "A cut-paper portrait of a woman with long auburn hair and bangs in a white blouse before a stone wall, plants, and a paper cloud sky, with no typography.",
+  "06-poster": "A flat poster portrait of a woman with long auburn hair and bangs in an opaque white blouse against a pale hazy sky and a low wall, with no typography."
+ },
+ "what-you-see-is-what-you-get": {
+  "01-crayon": "A kid's crayon drawing of a stick-legged figure in a black cap with a brown beard and a purple plaid shirt on a yellow scribbled background, loose and childlike.",
+  "02-embroidery": "Mustard linen with a loosely stitched black cap, pale face, brown beard, and red-and-green cross-stitched shirt, low detail.",
+  "03-mosaic": "A tile mosaic of a bearded man in a black cap and red plaid flannel standing with hands in his pockets on a grey tiled field, with no typography.",
+  "04-pixel": "A 16-bit pixel portrait of a bearded man in a black cap and red buffalo-plaid flannel on a grey field, with no typography.",
+  "05-clay": "A claymation portrait of a bearded man in a black cap and red plaid flannel with his hands in his pockets on a grey field, with no typography.",
+  "06-poster": "A bold poster portrait of a bearded man in a black cap, red plaid flannel, and black shirt standing against a grey field, with no typography."
+ },
+ "purgatory-tyler-childers": {
+  "01-charcoal": "A loose grey charcoal swirl with a dark smudged blot in the middle, almost unreadable.",
+  "02-blueprint": "A blue blueprint of a wavy irregular blob with thin concentric contour lines around it, with no labels or dimensions.",
+  "03-ukiyo-e": "A Japanese woodblock of a pale irregular state-shaped silhouette ringed with bands of blue, red and gold on black, with no typography.",
+  "04-pixel": "A 16-bit pixel pale irregular silhouette with a blue, tan and gold edge on a dark grey field, with no typography.",
+  "05-papercraft": "A cut-paper pale irregular silhouette layered with bands of gold, red and navy paper on black, with no typography.",
+  "06-oil": "An oil painting of a pale irregular state-shaped silhouette with a thin prism edge of blue, red and gold on black, with no typography."
+ },
+ "houses-of-the-holy": {
+  "01-cave": "A cave wall with a loose orange-pink wash over grey-brown blocky smudges and a few tiny pale upright marks, almost unreadable.",
+  "02-embroidery": "Pale linen with an orange-to-pink stitched band, a grey-green patch with a small teal circle, and a few cream stitches below, low detail.",
+  "03-stained-glass": "A stained-glass scene of small fair-haired children in cream smocks climbing hexagonal rock columns beside a round pool and the sea, under a glowing orange-pink sky, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of rocky hexagonal terraces by the sea under an orange sky, with a few tiny pale-smocked children, with no typography.",
+  "05-papercraft": "A cut-paper scene of fair-haired children in cream smocks climbing stepped paper rock columns by a teal pool and the sea, under a pink-orange paper sky, with no typography.",
+  "06-oil": "An oil painting of small fair-haired children in long cream smocks climbing hexagonal basalt columns by a round pool at the sea, under an orange-pink sunset sky, with no typography."
+ },
+ "led-zeppelin-i": {
+  "01-charcoal": "A loose grey charcoal smear with one dark diagonal stroke and a few soft smudges, almost unreadable.",
+  "02-blueprint": "A blue blueprint outline of a long rounded airship hull tilted diagonally with a few rib lines and a small lattice tower, with no labels or dimensions.",
+  "03-mosaic": "A tile mosaic of a black airship slanting across a cream sky, with a burst of black and cream tiles at its tail, a lattice tower, and small rooftops, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a black airship slanting across a cream sky, with dark smoke and a lattice tower at the right, with no typography.",
+  "05-papercraft": "A cut-paper scene of a black airship with torn-paper black and white smoke trailing from its tail, a lattice tower, and small rooftops, on cream paper clouds, with no typography.",
+  "06-poster": "A black-and-cream halftone poster of a huge airship burning across the sky, with black flames and smoke at its tail and a mooring tower at the right, with no typography."
+ },
+ "bad-michael-jackson": {
+  "01-crayon": "A kid's crayon drawing of a brown-skinned head with dark curly scribble hair, a black scribbled jacket with grey squares, a red swirl at the upper right, on yellow scribbles.",
+  "02-blueprint": "A blue blueprint outline of a head with a puffy hair shape and jacket shoulders with a few small squares down the front, with no labels or dimensions.",
+  "03-ukiyo-e": "A Japanese woodblock of a young Black man with soft curly hair in a black buckled leather jacket with a hand at his belt, with a red brush swoosh on cream, with no typography.",
+  "04-pixel": "A 16-bit pixel portrait of a young man in a black buckled leather jacket on white, with a red swoosh and a black stripe at the right, with no typography.",
+  "05-clay": "A claymation figure of a young Black man with soft curly hair in a black leather jacket with silver buckles, a hand at his belt, with a red clay swoosh on white, with no typography.",
+  "06-poster": "A flat-color poster of a young Black man with soft curly dark hair in a black leather jacket covered in silver buckles, a hand at his belt, with a red brush swoosh and a black stripe, with no typography."
+ },
+ "ready-to-die": {
+  "01-crayon": "A kid's crayon drawing of a small brown figure with a big curly dark-brown scribble of hair and a white diaper box, between a black stripe above and a red stripe below, on white paper.",
+  "02-embroidery": "White linen with a stitched curly dark-brown head, a tan face, a white patch body, brown arms and legs, a black bar above and a red bar below, low detail.",
+  "03-illuminated": "An illuminated manuscript page with a small seated Black baby in a white diaper glowing with a golden halo in the center, inside a blue and gold vine border with no lettering.",
+  "04-pixel": "A 16-bit pixel scene of a tiny seated baby with curly dark hair in a white diaper on white, with a black bar at the top and a red bar at the bottom, with no typography.",
+  "05-papercraft": "A cut-paper scene of a smiling seated Black baby with curly hair in a white paper diaper on white, with a black strip across the top and a red strip across the bottom, with no typography.",
+  "06-poster": "A clean poster of a small seated Black baby with a round afro in a plain white diaper in the middle of a white field, with a black bar at the top and a red bar at the bottom, with no typography."
+ },
+ "the-eminem-show": {
+  "01-charcoal": "A loose grey charcoal sketch of draped curtains parted over a dark gap, a pale round glow at the left, and a thin pole with a dark blob near the bottom.",
+  "02-blueprint": "A blue blueprint outline of two tall draped curtains parted in the middle, a small circle at the left, and a thin pole with a round top at the bottom, with no labels or dimensions.",
+  "03-stained-glass": "A stained-glass scene of deep-red curtains with gold fringe parted over a dark blue opening, a red spotlight on the left, a microphone, and a tiny seated figure with his head in his hand, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of red stage curtains parted over a dark opening with a pale spotlight at the left and a tiny seated figure, with no typography.",
+  "05-clay": "A claymation stage set with red clay curtains and gold fringe parted over a dark opening, a red spotlight, a microphone, and a small clay man sitting with his head in his hands, with no typography.",
+  "06-oil": "An oil painting of a theater stage with heavy red velvet curtains parted at the center, a red spotlight, a microphone on a stand, and a tiny man in dark clothes sitting head-in-hand in the dark opening, with no typography."
+ },
+ "speakerboxxx-the-love-below": {
+  "01-cave": "A cave wall with a split down the middle: an ochre seated shape inside a round fan outline on the left and a dark red-brown head-and-shoulders blob with a pale cap on the right, almost unreadable.",
+  "02-embroidery": "Linen split in two: on the cream half a tan stitched round fan outline with a navy blob and a cream tuft; on the navy half a pale cap patch, a brown oval, and a row of white knots, low detail.",
+  "03-mosaic": "A tile mosaic split in two: on the left a Black man in a long cream fur coat and jeans seated in a round wicker chair on a white rug; on the right a Black man in profile in a white cap, sunglasses, tank top and pearls on navy, with no typography.",
+  "04-pixel": "A 16-bit pixel image split in two: a man in a fur coat seated in a wicker chair on the left, and a figure in a white cap and white top on navy on the right, with no typography.",
+  "05-papercraft": "A cut-paper image split in two: on the left a bearded Black man in a cream paper fur coat sits in a woven wicker chair; on the right a Black man in profile in a white cap, sunglasses, tank top and pearls on navy, with no typography.",
+  "06-poster": "A flat-color poster split in two: on the left a bearded Black man in a long cream fur coat, jeans and boots in a round wicker chair on a white rug; on the right a Black man in a white flat cap, sunglasses, white tank top and pearls against navy, with no typography."
+ },
+ "toxicity": {
+  "01-crayon": "A kid's crayon drawing of a big golden-brown scribbled hill with dark green bush scribbles, a pale beige sky, and two tiny grey towers on top.",
+  "02-blueprint": "A blue blueprint of a rounded hill with wavy contour lines, two thin towers on the ridge, and a few small bushes, with no labels or dimensions.",
+  "03-ukiyo-e": "A Japanese woodblock of a dry ochre scrub hillside with dark bush tufts under a pale beige sky, and small towers and buildings on the ridge, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a dry brown hillside under a hazy beige sky with faint towers on the ridge, with no typography.",
+  "05-clay": "A claymation hillside of cracked golden clay earth with dark scrub bushes, and slender towers and small white buildings along the ridge under a beige sky, with no typography.",
+  "06-oil": "An oil painting of a dry golden-brown scrub hill under a hazy beige sky, with radio towers and small white buildings on the ridge, with no typography."
+ },
+ "a-rush-of-blood-to-the-head": {
+  "01-charcoal": "A very pale grey charcoal smudge at the left with a few thin streaks fanning to the right on white paper, almost unreadable.",
+  "02-embroidery": "White linen with a patch of grey seed stitches at the left and a fan of long grey stitches radiating to the right, low detail.",
+  "03-illuminated": "An illuminated manuscript page with a grey ink bust of a head in profile with a wreath and a gold-leaf wing, inside a vine border with no lettering.",
+  "04-pixel": "A 16-bit pixel grey bust of a head in profile with a feathered wing on a white field, with no typography.",
+  "05-papercraft": "A cut-paper bust of a head in profile facing left with a layered feathered wing in grey and charcoal on white, with no typography.",
+  "06-poster": "A minimalist poster of a stippled grey bust of a head in profile with a feathered wing sweeping back from the shoulder, on white, with no typography."
+ },
+ "sour": {
+  "01-crayon": "A kid's crayon drawing of a tan round face with dark brown curly scribble hair and sticker doodles, a pink triangle body with crossed arms, and a blue skirt, on purple.",
+  "02-blueprint": "A blue blueprint sketch of a long-haired head in profile, rounded shoulders with crossed arms, tiny stars and hearts near the face, and a checkered grid at the bottom, with no labels or dimensions.",
+  "03-mosaic": "A tile mosaic of a young woman with long wavy dark hair and her arms crossed, in a pink strappy top and a turquoise gingham skirt, with butterfly and heart tiles on her face, against lavender, with no typography.",
+  "04-pixel": "A 16-bit pixel portrait of a young woman with long dark hair and crossed arms in a pink top, against a flat lavender background, with no typography.",
+  "05-clay": "A claymation figure of a young woman with wavy dark hair and crossed arms in a pink strappy top and gingham skirt, with small clay stickers on her face, on lavender, with no typography.",
+  "06-poster": "A flat-color poster of a young woman with long wavy dark hair and crossed arms, face covered in glittery butterfly, star and heart stickers, in a pink top and turquoise gingham skirt, on lavender, with no typography."
+ },
+ "the-documentary": {
+  "01-crayon": "A kid's crayon drawing of a brown-skinned figure in a white shirt and black scribble pants sitting over two black circles, one with yellow spokes, with a yellow necklace loop, almost unreadable as a real portrait.",
+  "02-blueprint": "A blue blueprint of a seated figure outlined over two large circles, one with faint radial spokes, with no labels or dimensions.",
+  "03-ukiyo-e": "A Japanese woodblock of a young Black man, shirtless, sitting on two car wheels, one with a gold-spoke rim, wearing loose black pants, black high-top sneakers, and a gold chain, with no typography.",
+  "04-pixel": "A 16-bit pixel scene of a shirtless young Black man sitting on two dark car wheels against a pale ground, with no typography.",
+  "05-papercraft": "A cut-paper collage of a young Black man, shirtless, sitting on two paper car wheels, one with a gold-spoke rim and one a black tire, in black pants and high-top sneakers with a gold chain, with no typography.",
+  "06-oil": "An oil painting of a young Black man, shirtless, sitting on two gold-rimmed car wheels against white, in loose black pants and black high-top sneakers with a thin gold chain, with no typography."
+ },
+ "chief-eric-church": {
+  "01-cave": "A cave wall with a dark rounded blotch at the top, two small dark ovals beneath it, and a rust-colored stain below, almost unreadable.",
+  "02-embroidery": "Pale linen with a loosely stitched dark-blue cap shape, two small blue ovals, a brown beard tuft, and a few blue collar stitches, low detail.",
+  "03-mosaic": "A tile mosaic close-up of a bearded man in a dark denim cap and dark aviator sunglasses, with a gold-stitched brim and a denim shirt collar, with no typography.",
+  "04-pixel": "A 16-bit pixel close-up of a bearded man in a dark cap and dark sunglasses, filling the frame, with no typography.",
+  "05-clay": "A claymation close-up of a bearded man in a dark denim cap and dark aviator sunglasses, with a gold-stitched brim and a denim shirt collar, with no typography.",
+  "06-poster": "A tight poster close-up of a bearded man in a dark unlettered denim cap and dark aviator sunglasses, wearing a dark denim shirt, with no typography."
+ },
+ "yourself-or-someone-like-you": {
+  "01-crayon": "A kid's crayon drawing of a big round beige face with a scribbled grey hat, two thick black rectangle glasses and a frowning mouth inside a rough brown frame, with a small pink scribble in the corner, barely a portrait.",
+  "02-blueprint": "A blue blueprint with a white outline of a rounded head wearing a flat cap and a pair of rectangular spectacles, inside a thin square border, with no labels or dimensions.",
+  "03-papercraft": "A cut-paper collage of a heavyset man with a deadpan frown in a patchwork paper flight cap and thick black glasses, behind pale translucent paper in a torn brown frame, with one paper hand at the lower left.",
+  "04-pixel": "A 16-bit pixel portrait of a frowning man in a quilted cap and glasses behind a framed pane of glass, in greys, with no typography.",
+  "05-clay": "A claymation close-up of a frowning man in a quilted clay flight cap and thick dark glasses, with one clay hand raised against a smudged windowpane in a dark wooden frame.",
+  "06-charcoal": "An atelier charcoal study of a heavyset frowning man in a quilted flight cap and thick black glasses, his face and one hand against a hazy windowpane in a rough dark frame, with no typography."
+ },
+ "all-the-right-reasons": {
+  "01-cave": "A cave wall with a dark smudged wedge rising to a point, a dark oval low on it, and a wide sweep of orange ochre streaks with dark smudges above it, barely recognizable.",
+  "02-embroidery": "Linen with a wide grey stitched road narrowing to a point under bands of orange, gold and blue-grey thread, with a tiny dark stitched block on the road.",
+  "03-stained-glass": "A stained glass window of a dark muscle car with glowing yellow headlights facing the viewer on a long road, under orange and amber glass sunset clouds with steel-blue storm panes.",
+  "04-pixel": "A 16-bit pixel scene of a dark muscle car with bright headlights on an empty road under an orange sunset and grey storm clouds, with no typography.",
+  "05-comics": "A Sunday comic panel of a dark muscle car with glowing headlights racing toward the viewer on a desert highway, under orange sunset clouds and steel-blue storm clouds, with halftone dots and no text.",
+  "06-oil": "An oil painting of a dark glossy muscle car with headlights on speeding toward the viewer down an empty highway beneath a glowing orange sunset and dark storm clouds, with no typography."
+ },
+ "the-better-life": {
+  "01-charcoal": "A smudgy charcoal sketch of rows of small dark rectangles with pale centers, and one small blank tilted tag hanging at the upper left, barely recognizable.",
+  "02-embroidery": "Dark navy linen with rows of grey-outlined pale squares in a grid and one small cream square hanging on a thread at the upper left, with no faces or labels.",
+  "03-lego": "A brick-built wall of rows of black film-strip frames, each holding a tiny grayscale brick portrait of a bearded man, with a blank cream tile at the upper left on a dark navy baseplate.",
+  "04-pixel": "A 16-bit pixel grid of small film frames holding dotted faces on a dark slate background, with a blank pale tag at the upper left, with no typography.",
+  "05-mosaic": "A tile mosaic of rows of black film-strip frames, each holding a tiny grayscale mosaic portrait of a man, on a navy ground, with a blank cream tag at the upper left.",
+  "06-papercraft": "A cut-paper collage of rows of black film-strip frames with tiny grayscale paper portraits of different men on a dark navy ground, with a blank cream paper tag hanging by string at the upper left and no typography."
+ },
+ "only-by-the-night": {
+  "01-cave": "A cave wall with a burst of red ochre and black charcoal streaks radiating from a central point, with scattered dots around it.",
+  "02-blueprint": "A blue blueprint with a white outline of a pair of wide feathered wings spread symmetrically from a central spine, with no labels or dimensions.",
+  "03-stained-glass": "A stained glass window of a symmetrical wing-like burst of long pointed red, black and deep blue glass shards on clear pale glass panes.",
+  "04-pixel": "A 16-bit pixel scene of a symmetrical splatter of black and red spiky shapes like wings on a plain white ground, with no typography.",
+  "05-ukiyo-e": "A Japanese woodblock of a symmetrical spread of black and crimson feathery brush strokes like wings with ink splatters on an off-white ground, with no typography.",
+  "06-poster": "A mid-century poster of a perfectly symmetrical splatter of black and deep red feathery brush strokes spreading like wings on a plain white ground, with no typography."
+ },
+ "let-go": {
+  "01-crayon": "A kid's crayon drawing of a thin dark stick figure with a big yellow scribble of hair, standing among grey and blue scribbled rectangles and black blobs, barely a person.",
+  "02-blueprint": "A blue blueprint with white outlines of a tall narrow rounded shape, a few tall thin rectangles, and one long horizontal line, with no labels or dimensions.",
+  "03-mosaic": "A tile mosaic of a young woman with long straight blonde hair in a loose dark jacket, white shirt, loose tie and baggy dark trousers, on a cobbled city sidewalk with blurred pedestrians and cars.",
+  "04-pixel": "A 16-bit pixel scene of a blonde young woman in a dark jacket and baggy dark trousers on a busy blue-grey city sidewalk, with no typography.",
+  "05-clay": "A claymation figure of a young woman with long straight blonde clay hair in a loose dark jacket, white shirt, loose tie and baggy trousers, on a cobbled clay street with blurred pedestrians and cars.",
+  "06-comics": "A Sunday comic panel of a young woman with long straight blonde hair, a loose dark jacket, white shirt and dark tie, and baggy dark trousers, standing on a busy city sidewalk with blurred pedestrians and parked cars, with no text."
+ },
+ "night-visions": {
+  "01-charcoal": "A smoky charcoal sketch of a swirling dark spiral cloud above a mass of small dark blocks, with a tiny dark upright smudge on top of the blocks.",
+  "02-embroidery": "Pale grey linen with a swirl of blue, indigo and gold thread across the top, a field of grey-stitched hexagons below, and one tiny dark upright stitch on the horizon.",
+  "03-lego": "A brick-built diorama of a tiny figure on a plateau of grey hexagonal brick pillars under a swirling sky of blue, indigo and gold bricks.",
+  "04-pixel": "A 16-bit pixel scene of a stormy blue-grey swirling sky over a wide field of hexagonal stone pillars with a tiny figure on the horizon, with no typography.",
+  "05-stained-glass": "A stained glass window of a swirl of blue and gold glass sky above a plateau of dark hexagonal pillars, with a tiny figure standing at the top.",
+  "06-ukiyo-e": "A Japanese woodblock of a tiny figure in dark clothes on a plateau of packed hexagonal stone pillars under a swirling indigo and grey stormy sky, with no typography."
+ },
+ "doo-wops-and-hooligans": {
+  "01-cave": "A cave wall with one winding yellow ochre band curling from bottom left to upper right, a tiny black stick figure at its end, and a dark smudge in the corner.",
+  "02-blueprint": "A blue blueprint with two long curved parallel white lines sweeping from the lower left toward the upper right, with one tiny dot and a short tick mark in the top corner.",
+  "03-mosaic": "A tile mosaic of a winding golden-yellow tile road on a cream tile ground leading to a tiny man in a dark suit with a long shadow, and a small dark plane above.",
+  "04-pixel": "A 16-bit pixel scene of a winding yellow road on a cream ground leading to a tiny dark-suited man, with a small plane in the corner, with no typography.",
+  "05-papercraft": "A cut-paper collage of a winding golden-yellow paper road on cream paper leading to a tiny man in a dark suit with a paper shadow, and a small dark paper plane above.",
+  "06-clay": "A claymation still of a winding golden-yellow clay road across a cream ground leading to a tiny dark-suited man seen from behind, with a small dark plane flying above and no typography."
+ },
+ "purpose-justin-bieber": {
+  "01-crayon": "A kid's crayon drawing of a round beige head with a black scribble of hair, a white blob torso with two arms meeting in the middle, and tall black and grey scribbled stripes on either side.",
+  "02-embroidery": "Pale linen with a black band on the left and a grey band on the right, a peach oval with a tuft of black thread at the top, and a white stitched triangle with two peach lines below.",
+  "03-lego": "A brick-built diorama of a minifigure with swept-up dark hair and stubble in a white t-shirt, hands pressed together at the chin, tattooed forearms and black wristbands, in front of black, white and grey brick pillars.",
+  "04-pixel": "A 16-bit pixel portrait in greys of a young man in a white t-shirt with his hands pressed together at his chin, tattooed forearms, and tall dark shapes behind, with no typography.",
+  "05-mosaic": "A black, white and grey tile mosaic of a young man with a swept-up pompadour and light stubble, in a white t-shirt, hands pressed together at his chin, tattooed forearms and wristbands, with tall blurred pillars behind him.",
+  "06-oil": "An oil painting in black and white tones of a young man with swept-up hair and light stubble, in a plain white t-shirt, with hands pressed together in prayer at his chin, tattooed forearms and leather wristbands, against tall dark brush-stroke shapes, with no typography."
+ },
+ "speak-now": {
+  "01-cave": "A cave wall with a wide bell-shaped daub of violet pigment, a small round beige blob on top, a yellow ochre patch beside it, and a few violet dots.",
+  "02-embroidery": "White linen with a wide bell of purple and violet satin stitch, a small peach oval on top with a tuft of golden thread, and a few purple knot stitches around.",
+  "03-mosaic": "A tile mosaic of a young woman with long curly golden hair mid-twirl, looking over her shoulder, in a full purple ball gown billowing to one side on a cream ground with purple and pink tile splashes.",
+  "04-pixel": "A 16-bit pixel scene of a golden-haired young woman in a flowing purple ball gown on a pale ground, with no typography.",
+  "05-papercraft": "A cut-paper collage of a young woman with curly golden paper hair, looking over her shoulder, in a layered purple, violet and magenta paper ball gown on white with torn paper scraps around.",
+  "06-oil": "An oil painting of a young woman with long curly golden-blonde hair, turning to look over her shoulder in a flowing purple ball gown billowing out to one side, against a pale cream ground with violet brush strokes, with no typography."
  }
 }
