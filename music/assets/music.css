@@ -398,3 +398,6 @@ table.lb th.n{text-align:right}
 /* keep the title bar and keys space while common.js draws them, so the page does not jump down */
 #chrome:empty{min-height:61.5px}
 @media(max-width:700px){#chrome:empty{min-height:132px}}
+
+/* the countdown needs JavaScript: without it, hide it rather than show a frozen --:--:-- */
+html:not(.js) .mx-jsonly{display:none}

@@ -265,10 +265,18 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
       }
       return '<tr><th scope="row">' + LG[k] + '</th><td class="r">' + x.seasons[0] + '–' + x.seasons[1] + '</td><td class="r">' + fmt(x.games) + '</td><td class="r">' + (x.adopt && rel !== null ? (rel * 100).toFixed(1) + '%' : 'kept simple') + '</td><td class="r"' + mtitle + '>' + mkt + '</td></tr>';
     });
-    $('fit').innerHTML = rows.join('') + (t.updated ? '<tr><td colspan="5" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</td></tr>' : '');
-  }, function () { $('fit').innerHTML = '<tr><td colspan="5" class="note">The model fit results could not be loaded right now.</td></tr>'; });
+    $('fit').innerHTML = rows.length ? rows.join('') + (t.updated ? '<tr><td colspan="5" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</td></tr>' : '')
+      : '<tr><td colspan="5" class="note">Collecting games: results appear after the first full season is fit.</td></tr>';
+  }, function () { if (!$('fit').children.length) $('fit').innerHTML = '<tr><td colspan="5" class="note">The model fit results could not be loaded right now.</td></tr>'; });
 
-  // the site's own recent changes (bots' data refreshes left out)
+  // the site's own recent changes (bots' data refreshes left out): data/changes.json is written from the commit history on
+  // every site change (.github/workflows/stamp-updated.yml); GitHub's API, which limits how often it can be read, is the fallback
+  function showLog(items) {
+    $('log').innerHTML = items.length ? items.map(function (x) {
+      return '<li><time datetime="' + esc(x.at) + '">' + new Date(x.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</time> ' + esc(x.msg) + '</li>';
+    }).join('') : '<li class="note">No site changes in the last hundred updates.</li>';
+  }
+  get('/data/changes.json').then(function (c) { if (!c || !Array.isArray(c.items)) throw new Error('shape'); showLog(c.items.slice(0, 12)); }).catch(function () {
   fetch('https://api.github.com/repos/nathanskown/nathanskown.dev/commits?sha=main&per_page=100').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (list) {
     // left out: data refreshes, automatic stamps and rebuilds, merges, and internal-only work (lab runs, tests, tooling)
     var DATA = /^(data[:\s]|refresh |daily challenge|sports data|music: daily|merge |stamp |rebuild generated|lab[:\s-]|test[s:\s]|chore|ci[:\s]|wip[:\s])/i;
@@ -280,7 +288,8 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
       var d = new Date(x.commit.committer.date);
       return '<li><time datetime="' + esc(x.commit.committer.date) + '">' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</time> ' + esc(x.commit.message.split('\n')[0]) + '</li>';
     }).join('') : '<li class="note">No site changes in the last hundred updates.</li>';
-  }).catch(function () { $('log').innerHTML = '<li class="note">The change history could not be loaded right now (GitHub limits how often it can be read).</li>'; });
+  }).catch(function () { $('log').innerHTML = '<li class="note">The change history could not be loaded right now. It is on <a href="https://github.com/nathanskown/nathanskown.dev/commits/main">GitHub</a>.</li>'; });
+  });
 })();
 </script>
 </body>

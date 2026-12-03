@@ -105,6 +105,12 @@ def digest(d, c):
     c.ok(bool((d.get("auto") or {}).get("story")), "digest has no auto-written story")
 
 
+def changes(d, c):
+    items = d.get("items") or []
+    c.ok(0 < len(items) <= 50, f"changes.json has {len(items)} entries")
+    c.ok(all(isinstance(x, dict) and x.get("msg") and str(x.get("at", ""))[:2] == "20" for x in items), "a change is missing its date or message")
+
+
 # ---------------------------------------------------------------- sports
 def model(d, c):
     teams = d.get("teams") or {}
@@ -424,6 +430,8 @@ def rule_for(rel):
         return digest
     if rel == "finance/fed.json":
         return fed
+    if rel == "changes.json":
+        return changes
     if rel == "sports/model/evolution.json":
         return evolution
     if rel == "sports/props/nba.json":

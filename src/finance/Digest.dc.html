@@ -531,7 +531,7 @@ class Component extends DCLogic {
       kicker: D.past ? 'the last session, then what is ahead' : (M.state === 'open' ? 'today\'s session so far' : 'the latest session and what is ahead'),
       updatedLabel: D.updated ? 'Updated ' + tm(D.updated) + ' ' + window.TZL : '',
       liveTag: 'DELAYED QUOTES',
-      subtitle: D.updated ? 'Updated ' + tm(D.updated) + ' ' + window.TZL + ' · rebuilt with each market-hours refresh' : 'Loading…',
+      subtitle: D.updated ? 'Updated ' + tm(D.updated) + ' ' + window.TZL + ' · rebuilt with each market-hours refresh' : st.err ? 'The digest could not be loaded right now' : 'Loading…',
       missing: !!st.err && !D.updated,
       top5: D.top || [],
       futures: futures,
