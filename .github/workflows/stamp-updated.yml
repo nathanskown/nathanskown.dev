@@ -32,6 +32,7 @@ jobs:
           git add data/lastupdated.json
           if [ -f data/changes.json ]; then git add data/changes.json; fi   # validate_data.py removes it if it fails its check
           git add -u -- '*.html'
+          git add -u -- sitemap.xml   # stamp_assets.py also sets each page's sitemap date (since #149); left unstaged, it blocked the push
           git commit -m "Stamp last updated and asset hashes" || exit 0
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q && exit 0; sleep $((i * 10)); done
           echo "::error::could not push the stamp after 3 tries"
