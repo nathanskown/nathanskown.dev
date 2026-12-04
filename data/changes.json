@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-03T23:46:12+00:00",
+ "updated": "2026-12-04T16:15:52+00:00",
  "items": [
+  {
+   "at": "2026-12-04T16:15:25+00:00",
+   "msg": "Redrawn: no repeat dailies, schedule Nevermind, update the WIP card"
+  },
   {
    "at": "2026-12-03T23:45:47+00:00",
    "msg": "Redrawn: header buttons keep their words inside on phones (#163)"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-01T20:22:21+00:00",
    "msg": "Stop flagging a digest name the page already shows as reported. (#150)"
-  },
-  {
-   "at": "2026-12-01T20:22:14+00:00",
-   "msg": "Set each sitemap date from the last change to that page. (#149)"
   }
  ]
 }
