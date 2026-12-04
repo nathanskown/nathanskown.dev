@@ -733,6 +733,8 @@
   el.nextRedraw.addEventListener('click', nextRedraw);
   el.skipPuzzle.addEventListener('click', function () {
     if (!game || game.done) return;
+    $('skipAskText').textContent = game.kind === 'daily' ? 'This ends the puzzle and counts as a loss.'
+      : 'This ends the round. Practice and archive games don\u2019t count toward your stats.';
     openDialog(el.skipAsk, el.skipPuzzle);
   });
   el.skipAsk.addEventListener('close', function () { if (el.skipAsk.returnValue === 'yes') giveUp(); });
