@@ -30,6 +30,11 @@ const is = (q, kind, id) => { const r = M.resolve(I, q); ok(JSON.stringify(q) + 
 ].forEach(([q, id]) => is(q, 'album', id));
 is('let it', 'pick');
 
+// Guess-list names that must not take over a puzzle's nickname (Dec 4: famous albums added to the guess list)
+is('iv', 'album', 'led-zeppelin-iv');
+is('dangerous', 'album', 'dangerous-the-double-album-morgan-wallen');
+[['red', 'Red'], ['achtung baby', 'Achtung Baby'], ['nfr', 'Norman Fucking Rockwell!']].forEach(([q, t]) => { const r = M.resolve(I, q); ok(JSON.stringify(q) + ' -> ' + t, r.kind === 'album' && r.album.album === t); });
+
 // Guesses that must NOT use a look
 is('Michael Jackson', 'artist');
 is('Radiohead', 'artist');
