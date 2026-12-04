@@ -1,6 +1,6 @@
 {
  "start": "2026-12-03",
- "cycleFrom": "2027-04-22",
+ "cycleFrom": "2027-04-19",
  "days": {
   "2026-12-03": {
    "id": "abbey-road"
@@ -374,7 +374,7 @@
    "id": "stoney-post-malone"
   },
   "2027-04-01": {
-   "id": "rumours"
+   "id": "nevermind-nirvana"
   },
   "2027-04-02": {
    "id": "the-infamous-mobb-deep"
@@ -386,57 +386,48 @@
    "id": "american-heartbreak-zach-bryan"
   },
   "2027-04-05": {
-   "id": "purple-rain"
-  },
-  "2027-04-06": {
    "id": "thats-life-frank-sinatra"
   },
-  "2027-04-07": {
+  "2027-04-06": {
    "id": "rodeo-travis-scott"
   },
-  "2027-04-08": {
+  "2027-04-07": {
    "id": "birds-in-the-trap-sing-mcknight-travis-scott"
   },
-  "2027-04-09": {
+  "2027-04-08": {
    "id": "goodbye-good-riddance-juice-wrld"
   },
-  "2027-04-10": {
+  "2027-04-09": {
    "id": "circles-mac-miller"
   },
-  "2027-04-11": {
+  "2027-04-10": {
    "id": "faces-mac-miller"
   },
-  "2027-04-12": {
+  "2027-04-11": {
    "id": "onifc-wiz-khalifa"
   },
-  "2027-04-13": {
+  "2027-04-12": {
    "id": "take-care-drake"
   },
-  "2027-04-14": {
+  "2027-04-13": {
    "id": "nothing-was-the-same-drake"
   },
-  "2027-04-15": {
+  "2027-04-14": {
    "id": "yeezus-kanye-west"
   },
-  "2027-04-16": {
+  "2027-04-15": {
    "id": "the-life-of-pablo-kanye-west"
   },
-  "2027-04-17": {
-   "id": "abbey-road"
-  },
-  "2027-04-18": {
+  "2027-04-16": {
    "id": "beerbongs-bentleys-post-malone"
   },
-  "2027-04-19": {
+  "2027-04-17": {
    "id": "starting-over-chris-stapleton"
   },
-  "2027-04-20": {
-   "id": "thriller"
-  },
-  "2027-04-21": {
+  "2027-04-18": {
    "id": "meteora-linkin-park"
   },
-  "2027-04-22": {
+  "2027-04-19": {
    "id": "recovery-eminem"
   }
  }
