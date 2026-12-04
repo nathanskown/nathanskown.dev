@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-04T16:15:52+00:00",
+ "updated": "2026-12-04T19:35:28+00:00",
  "items": [
+  {
+   "at": "2026-12-04T19:34:51+00:00",
+   "msg": "Redrawn: 333 famous albums added to the guess list, clearer Practice skip box"
+  },
   {
    "at": "2026-12-04T16:15:25+00:00",
    "msg": "Redrawn: no repeat dailies, schedule Nevermind, update the WIP card"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-01T21:00:32+00:00",
    "msg": "Keep the death and win screens up for a full 700 milliseconds. (#151)"
-  },
-  {
-   "at": "2026-12-01T20:22:21+00:00",
-   "msg": "Stop flagging a digest name the page already shows as reported. (#150)"
   }
  ]
 }
