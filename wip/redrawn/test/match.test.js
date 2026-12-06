@@ -35,6 +35,13 @@ is('iv', 'album', 'led-zeppelin-iv');
 is('dangerous', 'album', 'dangerous-the-double-album-morgan-wallen');
 [['red', 'Red'], ['achtung baby', 'Achtung Baby'], ['nfr', 'Norman Fucking Rockwell!']].forEach(([q, t]) => { const r = M.resolve(I, q); ok(JSON.stringify(q) + ' -> ' + t, r.kind === 'album' && r.album.album === t); });
 
+// Guess-list gaps found in the Dec 6 playtest
+[['brat', 'brat-charli-xcx'], ['jesus is king', 'jesus-is-king-kanye-west'], ['donuts', 'donuts-j-dilla'], ['camp', 'camp-childish-gambino'],
+ ['freudian', 'freudian-daniel-caesar'], ['saturation', 'saturation-brockhampton'], ['emotion', 'emotion-carly-rae-jepsen'],
+ ['hit me hard and soft', 'hit-me-hard-and-soft-billie-eilish'],
+].forEach(([q, id]) => is(q, 'album', id));
+ok('Bonnie Tyler puzzle is rated hard', (puzzles.find((p) => p.id === 'faster-than-the-speed-of-night-bonnie-tyler') || {}).difficulty === 'hard');
+
 // Guesses that must NOT use a look
 is('Michael Jackson', 'artist');
 is('Radiohead', 'artist');
