@@ -5988,6 +5988,94 @@
    "year": 2001,
    "aliases": [],
    "artistAliases": []
+  },
+  {
+   "id": "brat-charli-xcx",
+   "album": "Brat",
+   "artist": "Charli XCX",
+   "year": 2024,
+   "aliases": [],
+   "artistAliases": [
+    "charli"
+   ]
+  },
+  {
+   "id": "jesus-is-king-kanye-west",
+   "album": "Jesus Is King",
+   "artist": "Kanye West",
+   "year": 2019,
+   "aliases": [],
+   "artistAliases": [
+    "kanye",
+    "ye"
+   ]
+  },
+  {
+   "id": "donuts-j-dilla",
+   "album": "Donuts",
+   "artist": "J Dilla",
+   "year": 2006,
+   "aliases": [],
+   "artistAliases": [
+    "dilla",
+    "jay dee"
+   ]
+  },
+  {
+   "id": "camp-childish-gambino",
+   "album": "Camp",
+   "artist": "Childish Gambino",
+   "year": 2011,
+   "aliases": [],
+   "artistAliases": [
+    "gambino",
+    "childish gambino",
+    "donald glover"
+   ]
+  },
+  {
+   "id": "freudian-daniel-caesar",
+   "album": "Freudian",
+   "artist": "Daniel Caesar",
+   "year": 2017,
+   "aliases": [],
+   "artistAliases": []
+  },
+  {
+   "id": "saturation-brockhampton",
+   "album": "Saturation",
+   "artist": "Brockhampton",
+   "year": 2017,
+   "aliases": [
+    "saturation 1",
+    "saturation i"
+   ],
+   "artistAliases": []
+  },
+  {
+   "id": "emotion-carly-rae-jepsen",
+   "album": "Emotion",
+   "artist": "Carly Rae Jepsen",
+   "year": 2015,
+   "aliases": [
+    "e mo tion"
+   ],
+   "artistAliases": [
+    "carly rae",
+    "crj"
+   ]
+  },
+  {
+   "id": "hit-me-hard-and-soft-billie-eilish",
+   "album": "Hit Me Hard and Soft",
+   "artist": "Billie Eilish",
+   "year": 2024,
+   "aliases": [
+    "hmhas"
+   ],
+   "artistAliases": [
+    "billie"
+   ]
   }
  ]
 }
