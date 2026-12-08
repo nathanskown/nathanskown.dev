@@ -24,7 +24,7 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
-from .common import SESSION, UA, now_iso, read, write
+from .common import get, now_iso, read, write
 
 NV = "https://github.com/nflverse/nflverse-data/releases/download/"
 GAMES_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
@@ -39,10 +39,9 @@ ALIAS = {"OAK": "LV", "SD": "LAC", "STL": "LA"}
 
 
 def _csv(url):
-    r = SESSION.get(url, headers={"User-Agent": UA}, timeout=180)
-    if r.status_code != 200:
-        raise RuntimeError(f"{url.rsplit('/', 1)[-1]}: HTTP {r.status_code}")
-    return list(csv.DictReader(io.StringIO(r.text)))
+    # a stalled download gives up after 60s and is tried again (3 tries), so one slow fetch can't sink the whole job
+    text = get(url, kind="text", tries=3, timeout=60)
+    return list(csv.DictReader(io.StringIO(text)))
 
 
 def _season_rows(y):
