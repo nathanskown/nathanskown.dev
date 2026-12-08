@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-08T21:09:29+00:00",
+ "updated": "2026-12-08T21:11:45+00:00",
  "items": [
+  {
+   "at": "2026-12-08T21:10:08+00:00",
+   "msg": "Site review fixes: own fonts, script nonces, tap targets, layout shifts"
+  },
   {
    "at": "2026-12-08T21:09:05+00:00",
    "msg": "Sports: refresh twice an hour through the game window so every pick gets a last update shortly before its start"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-02T18:50:05+00:00",
    "msg": "Start the Redrawn daily on December 3 (#157)"
-  },
-  {
-   "at": "2026-12-02T18:26:43+00:00",
-   "msg": "Credibility pass: honest empty states, clearer odds and labels, complete sources"
   }
  ]
 }
