@@ -397,8 +397,9 @@
     // when the model says so (pv), widen the spread by how unsure both ratings still are (w = weight of evidence in games)
     // NBA: blended with lineup strength, the summed value of the players expected to play (model.lu, tune.lineup_blend)
     if (model.lu && model.luEdges && start) { var lu = model.luEdges[String(start).slice(0, 16) + '|' + homeId + '|' + awayId]; if (lu !== undefined) m = model.lu[0] + model.lu[1] * m + model.lu[2] * lu; }
-    // stretch where replaying past seasons showed the projections come out compressed (model.ms, tune.margin_scale)
-    if (model.ms) { m *= model.ms; hfa *= model.ms; }
+    // stretch where replaying past seasons showed the projections come out compressed (model.ms, tune.margin_scale);
+    // only the team-strength part is stretched, the home edge stays as measured
+    if (model.ms) m = hfa + model.ms * (m - hfa);
     var sg = (model.sigma || 13.5) * (model.pv && H.w && A.w ? Math.sqrt(1 + 1 / H.w + 1 / A.w) : 1);
     var p = Phi(m / sg);
     // blended with an Elo rating where that tested better (pipeline/sports/elo.py): p = (1 - w) p + w p_Elo

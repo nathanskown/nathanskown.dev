@@ -72,7 +72,7 @@ def project(model, h, a, neutral, start=None):
         if lu is not None:
             m = model["lu"][0] + model["lu"][1] * m + model["lu"][2] * lu
     if model.get("ms"):
-        m *= model["ms"]                                            # margin stretch (tune.margin_scale)
+        m = hfa + model["ms"] * (m - hfa)                           # margin stretch (tune.margin_scale); the home edge is not stretched
     sg = spread(model, H, A)
     p = M.phi(m / sg)
     e = model.get("elo")
