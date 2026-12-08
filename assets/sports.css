@@ -292,7 +292,7 @@ text-shadow:0 0 5px rgba(61,242,255,.18)}
 body.has-crawl{padding-bottom:34px}
 @keyframes s-crawl{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.s-crawl-track{animation:none}.s-crawl-win{overflow-x:auto}.sb:hover{transform:none}}
-@media (max-width:760px){.s-crawl{height:38px}.s-crawl-l .x{display:none}body.has-crawl{padding-bottom:38px}.s-strip > div{flex:1 1 calc(50% - 8px);min-width:0}.s-bigscore{font-size:64px}
+@media (max-width:760px){.s-crawl{height:44px}.s-crawl-l .x{display:none}body.has-crawl{padding-bottom:44px}.s-strip > div{flex:1 1 calc(50% - 8px);min-width:0}.s-bigscore{font-size:64px}
   .t-pb,.t-card{overflow-x:auto;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
   .s-game{flex-wrap:wrap}
   .s-game .r{min-width:0;max-width:100%;white-space:normal}
@@ -377,3 +377,15 @@ body.has-crawl{padding-bottom:34px}
 .t .s-mh{margin:20px 0 4px;font-size:var(--fs-md);font-weight:600;color:var(--wh);letter-spacing:.04em}
 /* links inside a sentence are underlined, so they are not told apart by color alone (WCAG 1.4.1) */
 .t :is(p,li,.s-note,.s-empty) a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+
+/* Tap targets on phones and touch screens: at least 44px (site rule). Controls grow to 44px tall; footer links get padding;
+   small links in tables and score cards get an invisible 44px hit area (::after) so the layout and look stay the same. */
+@media (max-width:760px),(pointer:coarse){
+.t .t-brand,.t .t-ph a{display:inline-flex;align-items:center;min-height:44px}
+.t .t-tab,.t .s-tab,.t .t-chipbtn,.t .t-chipl,.t .cal-ics,.t .t-ph a,.t .t-ph button,.t .t-row a,.t .s-btn{min-height:44px}
+.t .t-day a{min-height:44px;min-width:44px;justify-content:center}
+.t .thbtn{min-height:44px;min-width:44px}
+.t table a,.t .s-game a,.t .s-go{position:relative}
+.t .t-foot a{display:inline-block;padding:13px 0}
+.t table a::after,.t .s-game a::after,.t .s-go::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}

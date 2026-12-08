@@ -17,7 +17,8 @@ from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-FONTS = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap"
+# The site serves its own fonts (assets/fonts/fonts.css): no Google Fonts request in front of the first paint.
+FONTS = "/assets/fonts/fonts.css"
 
 TOOLS = {
     "Simulator": "simulator", "Odds": "odds", "Injuries": "injuries",
@@ -215,10 +216,9 @@ def build_page(path, cfg, props, title, section="", route=""):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="{cfg["theme"]}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="{FONTS}" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="{FONTS}" rel="stylesheet"></noscript>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
 <script type="application/ld+json">{ld}</script>
 <link rel="stylesheet" href="/{cfg["css"]}">
 <script>document.documentElement.className+=' js'</script>

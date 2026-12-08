@@ -151,7 +151,7 @@
 <div class="t-ph"><h2>{{power.title}}</h2><a class="dim" href="{{power.allHref}}">All teams →</a></div>
 <div class="t-pb">
 <sc-if value="{{power.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{power.noneText}}</div></sc-if>
-<table class="s-tbl"><tbody>
+<table class="s-tbl"><thead class="sr"><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Rating</th></tr></thead><tbody>
 <sc-for list="{{power.rows}}" as="r" hint-placeholder-count="10"><tr><td class="s-rank" style="width: 28px">{{r.rank}}</td><td class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></td><td class="hi">{{r.rating}}</td></tr></sc-for>
 </tbody></table>
 <p class="s-note" style="margin: 8px 0 0">{{power.note}}</p>

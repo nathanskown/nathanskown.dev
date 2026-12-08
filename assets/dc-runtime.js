@@ -253,8 +253,8 @@
       if (name === 'classname') name = 'class';
       if (name === 'href' && typeof val === 'string') {
         val = route(val);
-        // a link with nowhere to go renders as plain text instead of a dead link
-        if (tag === 'a' && (val === '#' || val === '')) continue;
+        // a link with nowhere to go renders as plain text (a <span>) instead of a dead link
+        if (tag === 'a' && (val === '#' || val === '')) { v.dead = true; continue; }
         // links come from feeds and data files: only web, mail and on-site links, never javascript: or data:
         var bare = val.replace(/[\x00-\x20]+/g, '');
         if (/^[a-z][a-z0-9+.\-]*:/i.test(bare) && !/^(https?|mailto|tel):/i.test(bare)) continue;
@@ -262,6 +262,7 @@
       if (val === undefined || val === null || val === false) continue;
       v.attrs[name] = val === true ? '' : String(val);
     }
+    if (v.dead && !Object.keys(v.ev).length) v.tag = 'span';
     for (var c = 0; c < node.c.length; c++) build(node.c[c], scope, v.kids, isSvg);
     out.push(v);
   }
