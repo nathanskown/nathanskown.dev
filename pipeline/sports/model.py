@@ -255,6 +255,14 @@ def phi(x):
     return 0.5 * (1 + math.erf(x / math.sqrt(2)))
 
 
+def phi_np(x):
+    """phi for a numpy array (Abramowitz-Stegun 7.1.26 erf, error under 2e-7), for the simulations' many games."""
+    z = np.abs(x) / math.sqrt(2)
+    t = 1 / (1 + 0.3275911 * z)
+    e = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * np.exp(-z * z)
+    return 0.5 * (1 + np.sign(x) * e)
+
+
 # ---------------------------------------------------------------- games cache
 def _event(e):
     c = e["competitions"][0]
@@ -696,7 +704,7 @@ def build(lg):
         if lg == "nfl":
             res["odds"], res["oddsBasis"] = nfl_odds(res, events, smap)
         if lg == "nhl":
-            res["odds"], res["oddsBasis"] = nhl_odds(res, smap)
+            res["odds"], res["oddsBasis"] = nhl_odds(res, smap, events)
 
     ranked = sorted(res["teams"], key=lambda t: -res["teams"][t]["rating"])
     for i, t in enumerate(ranked):
@@ -814,7 +822,57 @@ def nfl_odds(res, events, smap, N=10000):
 
 
 # ---------------------------------------------------------------- NHL season simulation
-def nhl_odds(res, smap, N=10000):
+NHL_API = "https://api-web.nhle.com/v1/schedule/"
+NHL_ABBR = {"NJD": "NJ", "SJS": "SJ", "TBL": "TB", "LAK": "LA", "UTA": "UTAH"}     # NHL tricode -> ESPN abbreviation, where they differ
+
+
+def nhl_schedule(smap):
+    """Every regular-season game still to play, as (start UTC, ESPN home id, ESPN away id), from the NHL's own schedule
+    (api-web.nhle.com, one call per week). Fetched once a day into model/_sched_nhl.json; None when it can't be had."""
+    now = datetime.now(timezone.utc)
+    cache = read("model/_sched_nhl.json") or {}
+    if cache.get("fetched", "")[:10] == now.date().isoformat() and cache.get("games"):
+        return cache["games"]
+    by_abbr = {r.get("abbr"): t for t, r in smap.items() if r.get("abbr")}
+    out, day, end, calls = [], now.date().isoformat(), None, 0
+    try:
+        while day and calls < 40 and (end is None or day <= end):
+            d = get(NHL_API + day)
+            calls += 1
+            end = end or (d.get("regularSeasonEndDate") or "")[:10] or None
+            for wk in d.get("gameWeek") or []:
+                for g in wk.get("games") or []:
+                    if g.get("gameType") != 2 or g.get("gameState") in ("OFF", "FINAL"):
+                        continue
+                    h, a = (by_abbr.get(x) or by_abbr.get(NHL_ABBR.get(x)) for x in (g["homeTeam"]["abbrev"], g["awayTeam"]["abbrev"]))
+                    if h and a:
+                        out.append([g["startTimeUTC"][:16], h, a])
+            day = d.get("nextStartDate")
+    except Exception as e:
+        print("NHL schedule fetch failed:", str(e)[:120])
+        return cache.get("games")             # yesterday's list is still right for every game not yet played
+    out = sorted({tuple(g) for g in out})
+    if not out:
+        return cache.get("games")
+    write("model/_sched_nhl.json", {"fetched": now.isoformat(timespec="seconds"), "source": "NHL schedule (api-web.nhle.com)",
+                                    "games": [list(g) for g in out]})
+    return [list(g) for g in out]
+
+
+def _nhl_remaining(ids, sched, events):
+    """Remaining games as (home index, away index): the schedule minus games the games cache already has as final (the
+    cache and the standings are refreshed together each hour, so nothing is counted twice). None without a schedule."""
+    if not sched:
+        return None
+    ix = {t: i for i, t in enumerate(ids)}
+    done = {(e["d"][:13], e["h"], e["a"]) for e in events.values() if e.get("done") and e.get("t", 2) == 2}
+    return [(ix[h], ix[a]) for d, h, a in sorted(sched) if h in ix and a in ix and (d[:13], h, a) not in done]
+
+
+NHL_SEASON = 84      # games per team from 2026-27 (82 before); used only when the schedule can't be read
+
+
+def nhl_odds(res, smap, events=None, N=10000):
     ids = sorted(t for t in res["teams"] if t in smap)
     if len(ids) < 30:
         return None, f"skipped: standings list {len(ids)} teams"
@@ -832,8 +890,26 @@ def nhl_odds(res, smap, N=10000):
     weight = np.array([T[t].get("w") or (T[t]["gp"] + res["k"]) for t in ids], float)
     tr = rating[None, :] + RNG.normal(0, 1, (N, n)) * (SIG / np.sqrt(weight))[None, :]
     pts = np.tile(pts0, (N, 1))
-    for i in range(n):
-        rem = int(max(0, 82 - gp[i]))
+    try:
+        remaining = _nhl_remaining(ids, nhl_schedule(smap), events or {})
+    except Exception as e:
+        print("NHL schedule unusable:", str(e)[:120]); remaining = None
+
+    def result(p, cnt):
+        """(regulation win, any win) for one side over cnt games, from its full-game win chance p (one value per simulation)."""
+        pot = 0.5 + (p - 0.5) * 0.4                 # ~23% of games reach OT/SO, closer to a coin flip
+        q = (p - 0.23 * pot) / 0.77
+        reg = RNG.random((N, cnt)) >= 0.23
+        u = RNG.random((N, cnt))
+        return reg, np.where(reg, u < q[:, None], u < pot[:, None])
+    for h, a in remaining or ():
+        p = phi_np((tr[:, h] - tr[:, a] + HFA) / SIG)
+        reg, win = result(p, 1)
+        win, reg = win[:, 0], reg[:, 0]
+        pts[:, h] += np.where(win, 2, np.where(reg, 0, 1))
+        pts[:, a] += np.where(win, np.where(reg, 0, 1), 2)
+    for i in range(n if remaining is None else 0):
+        rem = int(max(0, NHL_SEASON - gp[i]))
         if not rem:
             continue
         for home, cnt in ((True, rem // 2), (False, rem - rem // 2)):
@@ -891,8 +967,10 @@ def nhl_odds(res, smap, N=10000):
                   "playoff": round(P[t]["playoff"] / N, 3), "conf": round(P[t]["conf"] / N, 3), "title": round(P[t]["title"] / N, 3)}
         if has_div:
             out[t]["div"] = round(P[t]["div"] / N, 3)
-    return out, (f"{N:,} simulations of each team's remaining games against a league-average opponent (half at home), "
-                 "about 23% reaching overtime, then the 16-team bracket" + (" by division." if has_div else " by conference."))
+    how = ("each team's real remaining schedule (NHL schedule, api-web.nhle.com)" if remaining is not None else
+           "each team's remaining games against a league-average opponent (half at home; the NHL schedule could not be read)")
+    return out, (f"{N:,} simulations of {how}, about 23% of games reaching overtime, then the 16-team bracket"
+                 + (" by division." if has_div else " by conference."))
 
 
 def job_model():
