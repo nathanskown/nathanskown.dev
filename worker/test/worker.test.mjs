@@ -40,8 +40,11 @@ test("cron -> workflow jobs, same as the workflow files", () => {
   assert.deepEqual(due("2026-11-30T09:17:00Z"), ["refresh-sports.yml:live"]);
   assert.deepEqual(due("2026-11-30T08:17:00Z"), []);
   assert.deepEqual(due("2026-11-30T10:41:00Z"), ["refresh-sports.yml:daily"]);
-  assert.deepEqual(due("2026-11-30T02:47:00Z"), ["refresh-sports.yml:live"]);  // night half-hour runs, 01:47-05:47
+  assert.deepEqual(due("2026-11-30T02:47:00Z"), ["refresh-sports.yml:live"]);  // half-hour runs through the game window
+  assert.deepEqual(due("2026-11-30T00:47:00Z"), ["refresh-sports.yml:live"]);
+  assert.deepEqual(due("2026-11-30T18:47:00Z"), ["refresh-sports.yml:live"]);
   assert.deepEqual(due("2026-11-30T06:47:00Z"), []);
+  assert.deepEqual(due("2026-11-30T14:47:00Z"), []);
   // Saturday 2026-11-28: weekend headlines at 14:07 and 22:07 only
   assert.deepEqual(due("2026-11-28T14:07:00Z"), ["refresh-finance.yml:market fed"]);
   assert.deepEqual(due("2026-11-28T15:07:00Z"), []);

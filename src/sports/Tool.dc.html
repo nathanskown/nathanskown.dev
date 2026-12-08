@@ -206,7 +206,7 @@
 <thead><tr><th scope="col" class="l">Game</th><th scope="col">Start</th><th scope="col">Pick (margin)</th><th scope="col">Win prob.</th></tr></thead>
 <tbody><sc-for list="{{trk.pend}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}">{{r.game}}</a> <span class="dim">{{r.lg}}</span></th><td>{{r.date}}</td><td>{{r.pick}}</td><td>{{r.prob}}</td></tr></sc-for></tbody>
 </table></div>
-<p class="s-note" style="margin: 10px 0 0">A pick is refreshed every hour until the game starts, then frozen. What gets graded is the last projection made before the start.</p>
+<p class="s-note" style="margin: 10px 0 0">A pick is refreshed twice an hour (at :17 and :47) until the game starts, so most get a last update 11–15 minutes before the start; then it is frozen. What gets graded is the last projection made before the start.</p>
 </div>
 </section>
 <sc-if value="{{trk.pp.has}}" hint-placeholder-val="{{false}}">
@@ -484,7 +484,7 @@
 <section class="t-panel" aria-label="Sources">
 <div class="t-ph"><h2>Data sources</h2></div>
 <div class="t-pb s-note">
-<p style="margin: 0">Scores, schedules, box scores, standings, team lists, injury reports and stat leaders come from ESPN’s public site API. NFL seasons 1999–2013 and NFL closing lines come from nflverse (CC-BY 4.0). MLB probable starters and pitching lines come from the MLB Stats API (© MLB Advanced Media, used for non-commercial purposes). NHL expected goals are from <a href="https://moneypuck.com">MoneyPuck.com</a>. Live pages read it through this site’s own cache (about 30 seconds for scores); standings, injuries and ratings are rebuilt hourly by a scheduled job, and team lists and leaders daily. College football results switch to CollegeFootballData automatically when an API key is configured.</p>
+<p style="margin: 0">Scores, schedules, box scores, standings, team lists, injury reports and stat leaders come from ESPN’s public site API. NFL seasons 1999–2013 and NFL closing lines come from nflverse (CC-BY 4.0). MLB probable starters and pitching lines come from the MLB Stats API (© MLB Advanced Media, used for non-commercial purposes). NHL expected goals are from <a href="https://moneypuck.com">MoneyPuck.com</a>. Live pages read it through this site’s own cache (about 30 seconds for scores); standings, injuries and ratings are rebuilt by a scheduled job twice an hour while games are on (hourly otherwise), and team lists and leaders daily. College football results switch to CollegeFootballData automatically when an API key is configured.</p>
 <p style="margin-bottom: 0">Not shown or used in projections: betting lines (NFL closing lines only set the home edge and check the model), ESPN’s own win probabilities and predictions, and ESPN’s written recaps or injury notes.</p>
 </div>
 </section>
