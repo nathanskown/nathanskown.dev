@@ -92,6 +92,7 @@ body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:50;bac
 .t .t-fkey{min-height:44px;white-space:nowrap}
 .t-fbar-title{display:none}
 .t-cmd{margin:4px 8px 8px}
+.t-badge{white-space:normal}  /* long badges (S&P breadth line) wrap instead of widening the page */
 .t h1{font-size:40px !important}
 }
 @media (prefers-reduced-motion:reduce){.t *{animation:none !important;transition:none !important}}
