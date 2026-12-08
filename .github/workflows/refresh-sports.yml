@@ -1,7 +1,7 @@
 # Scheduler contract (shared with the Cloudflare cron in worker/): GitHub has been dropping most scheduled runs since
 # Nov 13 2026, so an outside scheduler also starts this workflow: workflow_dispatch on refresh-sports.yml, ref main,
 # with one input, `jobs` (string). It sends the same job sets the cron lines below run:
-#   "live"    hourly at :17 from 14:17 to 06:17 UTC, plus 09:17 UTC (late West Coast finals)
+#   "live"    hourly at :17 from 14:17 to 06:17 UTC, plus 09:17 UTC (late West Coast finals), and at :47 from 15:47 to 05:47 UTC
 #   "daily"   10:41 UTC (teams index, stat leaders, odds, then everything in live)
 # A dispatch with no `jobs` runs "daily". The schedules below stay as a backup.
 name: Refresh sports data
@@ -10,7 +10,8 @@ on:
   schedule:
     # hourly while games are on: 9 AM to 1 AM Central in summer (8 AM to midnight in winter); times are UTC
     - cron: "17 0-6,14-23 * * *"   # standings, injuries, house model
-    - cron: "47 1-5 * * *"         # extra half-hour runs while night games finish, so ratings and standings catch up soon after a final
+    - cron: "47 0-5,15-23 * * *"   # half-hour runs through the game window: every game gets a refresh 11-15 min before its start
+                                   # (injury news, scratches, confirmed goalies), and night finals are caught sooner
     - cron: "17 9 * * *"           # one overnight catch-up for late West Coast finals (4 AM Central in summer)
     - cron: "41 10 * * *"   # daily (5:41 AM CT in summer): teams index, stat leaders, then everything hourly
   push:
