@@ -12,25 +12,29 @@ import { handleRedrawn } from "./redrawn.js";
 
 export { MusicBoard, BreachBoard };
 
-/* Security headers on every response. The pages use inline scripts and styles, so the policy allows them, but it
-   pins down where scripts, connections, frames and forms may come from. Add a host here when the site starts using one. */
-const CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  // pictures: ESPN team logos and Deezer album covers; audio: Deezer 30-second previews (blob:/data: for the mock clips)
-  "img-src 'self' data: https://*.espncdn.com https://*.dzcdn.net https://api.deezer.com",
-  "media-src 'self' blob: data: https://*.dzcdn.net",
-  "connect-src 'self' https://music-api.nskown.workers.dev https://en.wikipedia.org https://api.github.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://fonts.googleapis.com https://fonts.gstatic.com",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'self'",
-].join("; ");
+/* Security headers on every response. Scripts: each page gets a fresh random nonce per request, written onto its own
+   <script> tags below (withNonce), so a script injected into a page by anyone else does not run. 'unsafe-inline' stays
+   only as a fallback for very old browsers: any browser that understands nonces ignores it. Styles still allow inline
+   style="" attributes, which the pages use everywhere. Add a host here when the site starts using one. */
+function csp(nonce) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'unsafe-inline' https://static.cloudflareinsights.com`,
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
+    // pictures: ESPN team logos and Deezer album covers; audio: Deezer 30-second previews (blob:/data: for the mock clips)
+    "img-src 'self' data: https://*.espncdn.com https://*.dzcdn.net https://api.deezer.com",
+    "media-src 'self' blob: data: https://*.dzcdn.net",
+    "connect-src 'self' https://music-api.nskown.workers.dev https://en.wikipedia.org https://api.github.com https://cloudflareinsights.com https://static.cloudflareinsights.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join("; ");
+}
 
 const SECURITY = {
-  "strict-transport-security": "max-age=31536000",
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
@@ -49,14 +53,39 @@ function cacheRule(path) {
 function finish(resp, url) {
   const h = new Headers(resp.headers);
   for (const [k, v] of Object.entries(SECURITY)) h.set(k, v);
-  if ((h.get("content-type") || "").includes("text/html")) h.set("content-security-policy", CSP);
+  const html = (h.get("content-type") || "").includes("text/html");
+  let nonce = null;
+  if (html) {
+    nonce = makeNonce();
+    h.set("content-security-policy", csp(nonce));
+    // the nonce changes on every request, so a page must never be answered with "304 use your old copy" (the old copy
+    // carries an old nonce and its scripts would be blocked). Without these validators browsers just fetch it again.
+    h.delete("etag");
+    h.delete("last-modified");
+  }
   if ((resp.status === 200 || resp.status === 206) && !url.pathname.startsWith("/api/") && /max-age=0/.test(h.get("cache-control") || "")) {
     // a ?v=<hash> URL changes whenever the file does (tools/stamp_assets.py), so it can be cached for a year
     const rule = /^[0-9a-f]{8}$/.test(url.searchParams.get("v") || "") && /\.(?:css|js|png|jpe?g|webp|avif|mp4)$/i.test(url.pathname)
       ? "public, max-age=31536000, immutable" : cacheRule(url.pathname);
     if (rule) h.set("cache-control", rule);
   }
-  return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
+  const out = new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
+  return nonce && resp.body ? withNonce(out, nonce) : out;
+}
+
+export function makeNonce() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...b));
+}
+
+// writes the nonce onto every <script> tag of a page (inline ones and the site's own files alike)
+export function withNonce(resp, nonce) {
+  return new HTMLRewriter().on("script", { element(el) { el.setAttribute("nonce", nonce); } }).transform(resp);
+}
+
+// a page address: ends in "/" or ".html", or has no file extension (/finance, /404 paths)
+export function isPagePath(pathname) {
+  return pathname.endsWith("/") || /\.html$/i.test(pathname) || !/\.[A-Za-z0-9]{1,8}$/.test(pathname);
 }
 
 /* Video needs byte ranges: iPhone Safari only plays (and seeks) an .mp4 that answers "Range: bytes=..." with 206
@@ -120,6 +149,17 @@ export default {
       plain.delete("if-none-match");
       plain.delete("if-modified-since");
       resp = addSnapshot(await env.ASSETS.fetch(new Request(request, { headers: plain })), url, env, ctx);
+    }
+    else if (isPagePath(url.pathname)) {
+      // pages are always sent whole (no 304): see the nonce note in finish()
+      const plain = new Headers(request.headers);
+      plain.delete("if-none-match");
+      plain.delete("if-modified-since");
+      resp = await env.ASSETS.fetch(new Request(request, { headers: plain }));
+      // the static server adds the trailing slash (/finance -> /finance/) with a temporary 307; make it permanent
+      if (resp.status === 307 && resp.headers.get("location")) {
+        resp = new Response(null, { status: 301, headers: { location: resp.headers.get("location"), "cache-control": "public, max-age=3600" } });
+      }
     }
     else resp = await withRanges(request, await env.ASSETS.fetch(request)); // falls through to 404.html for unknown paths
     return finish(resp, url);

@@ -15,9 +15,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#020402">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 :root{--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-md:15px;--fs-lg:16px;--ls:1}@media (max-width:760px){:root{--fs-sm:13.5px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}}
 
@@ -81,6 +81,14 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .miss b{color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
 footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:var(--fs)}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+/* Tap targets on phones and touch screens: at least 44px (site rule). Footer links get padding; the small
+   "scroll" cue gets an invisible 44px hit area (::after). */
+@media (max-width:760px),(pointer:coarse){
+.bar a{display:inline-flex;align-items:center;min-height:44px}
+footer a{display:inline-block;padding:13px 0}
+a.cue{position:relative}
+a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
 </style>
 </head>
 <body>
