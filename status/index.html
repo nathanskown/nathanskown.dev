@@ -6,11 +6,12 @@
 <title>System status · NSKN Terminal</title>
 <meta name="description" content="Health of every data feed behind nathanskown.dev: when each refresh last ran, which sources failed, and whether the live APIs answer.">
 <meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/status/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#020402">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 :root{--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-md:15px;--fs-lg:16px;--ls:1}@media (max-width:760px){:root{--fs-sm:13.5px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}}
 
@@ -24,7 +25,8 @@ a{color:var(--g)}
 .bar a{color:#000;display:inline-flex;align-items:center;min-height:44px}
 main{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
 h1{font-family:VT323,monospace;font-weight:400;font-size:56px;line-height:1;margin:6px 0 4px;color:var(--g);text-shadow:0 0 12px rgba(141,255,156,.45)}
-.lead{color:var(--dim);margin:0 0 22px}
+.lead{color:var(--dim);margin:0 0 22px;min-height:3.2em}
+@media (max-width:760px){.lead{min-height:4.8em}}
 section{border:1px solid var(--line);padding:16px;margin:0 0 18px;background:#030803}
 h2{font-size:var(--fs-lg);margin:0 0 10px;color:var(--g);letter-spacing:.04em}
 table{width:100%;border-collapse:collapse}
@@ -34,6 +36,14 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
 .s.ok{background:var(--ok)}.s.warn{background:var(--warn)}.s.bad{background:var(--bad)}.s.wait{background:#2a4a30;color:var(--hi)}
 .dim{color:var(--dim)}
 .wrap{overflow-x:auto}
+/* Tap targets on phones and touch screens: at least 44px (site rule). Footer links get padding; the small
+   "scroll" cue gets an invisible 44px hit area (::after). */
+@media (max-width:760px),(pointer:coarse){
+.bar a{display:inline-flex;align-items:center;min-height:44px}
+footer a{display:inline-block;padding:13px 0}
+a.cue{position:relative}
+a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
 </style>
 </head>
 <body>
@@ -45,7 +55,7 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
 
 <section aria-labelledby="h-live">
 <h2 id="h-live">Live APIs (checked from your browser just now)</h2>
-<div class="wrap"><table><thead><tr><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="live"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="live"><tr><td>Market tiles</td><td>…</td><td></td></tr><tr><td>Quote API (AAPL)</td><td>…</td><td></td></tr><tr><td>Quote chart (AAPL)</td><td>…</td><td></td></tr><tr><td>Monthly data note</td><td>…</td><td></td></tr><tr><td>Music daily challenge</td><td>…</td><td></td></tr><tr><td>ESPN scoreboard (NFL)</td><td>…</td><td></td></tr><tr><td>Music leaderboard</td><td>…</td><td></td></tr><tr><td>Deezer preview lookup</td><td>…</td><td></td></tr></tbody></table></div>
 </section>
 
 <section aria-labelledby="h-jobs">

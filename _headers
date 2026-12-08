@@ -5,7 +5,8 @@
 # This file cannot match query strings, so the rule is per file type; never link one of these without its ?v=.
 # Images change rarely and are linked without a stamp, so they get a week. Rules that overlap add their headers
 # together, so each path below gets exactly one Cache-Control.
-# No CSP here yet: the pages use inline scripts, so a policy needs the Worker or a nonce build step.
+# The Content-Security-Policy is set by the Worker (worker/index.js), which every page passes through.
+# Font files (assets/fonts) are cached for a year: replacing a font means giving the file a new name.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -23,6 +24,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /music/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/fonts/*.woff2
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/*.png

@@ -205,7 +205,7 @@ text-shadow:0 0 5px rgba(255,184,77,.18)}
 body.has-tape{padding-bottom:34px}
 @keyframes f-tape{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.f-tape-track{animation:none}.f-tape-win{overflow-x:auto}.t .tl:hover,.t .f-heat:hover{transform:none}}
-@media (max-width:760px){.f-tape{height:38px}.f-tape-l .x{display:none}body.has-tape{padding-bottom:38px}.t .f-price{font-size:56px !important}}
+@media (max-width:760px){.f-tape{height:44px}.f-tape-l .x{display:none}body.has-tape{padding-bottom:44px}.t .f-price{font-size:56px !important}}
 @media print{.f-tape,.t-crt,body::after{display:none}}
 
 /* screener */
@@ -415,3 +415,17 @@ body.has-tape{padding-bottom:34px}
 .t [style*="#A87933"]{color:#AA7A33 !important}
 /* links inside a sentence are underlined, so they are not told apart by color alone (WCAG 1.4.1) */
 .t :is(p,li,.s-note,.s-empty) a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+
+/* Tap targets on phones and touch screens: at least 44px (site rule). Controls grow to 44px tall; footer links get padding;
+   small links in tables and score cards get an invisible 44px hit area (::after) so the layout and look stay the same. */
+@media (max-width:760px),(pointer:coarse){
+.t .t-brand,.t .t-ph a{display:inline-flex;align-items:center;min-height:44px}
+.t .t-tab,.t .s-tab,.t .t-chipbtn,.t .t-chipl,.t .cal-ics,.t .t-ph a,.t .t-ph button,.t .t-row a,.t .s-btn{min-height:44px}
+.t .t-day a{min-height:44px;min-width:44px;justify-content:center}
+.t .thbtn{min-height:44px;min-width:44px}
+.t table a,.t .s-game a,.t .s-go{position:relative}
+.t .t-foot a{display:inline-block;padding:13px 0}
+.t table a::after,.t .s-game a::after,.t .s-go::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
+/* Quote page: on phones the sub-bar fills in to two lines once the quote loads; reserve them so the page doesn't jump */
+@media (max-width:760px){.q-sub{box-sizing:border-box;min-height:60px}}

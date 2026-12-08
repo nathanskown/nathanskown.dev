@@ -320,7 +320,7 @@ text-shadow:0 0 2px var(--hg),0 0 18px color-mix(in srgb,var(--hg) 45%,transpare
 .nk-tick-track{display:flex;width:max-content;height:100%;animation:nk-tape 70s linear infinite}
 .nk-tick:hover .nk-tick-track{animation-play-state:paused}
 .nk-tick.is-paused .nk-tick-track,.nk-tick:focus-within .nk-tick-track{animation-play-state:paused}
-.nk-tick-run{display:flex;align-items:center}
+.nk-tick-run{display:flex;align-items:stretch}
 .nk-tk{display:inline-flex;gap:6px;align-items:center;padding:0 16px;white-space:nowrap;color:var(--g);border-right:1px solid var(--line)}
 .nk-tk b{color:var(--hi);font-weight:500}
 .nk-tk span{color:var(--hi)}
