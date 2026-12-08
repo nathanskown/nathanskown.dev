@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import date, datetime
 
-from .net import get, r
+from .net import get, r, read, write
 
 _TICKERS = None
 
@@ -37,6 +37,47 @@ def recent_filings(sub):
 
 def filing_url(cik, acc, doc=""):
     return f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{doc}"
+
+
+# ---------------- 8-K press releases (exhibit 99.1) ----------------
+_REL = None  # accession -> exhibit URL, or "" when the filing has no EX-99 (filings never change, so lookups are kept)
+
+
+def exhibit_99(html, base="https://www.sec.gov"):
+    """The press-release exhibit in an EDGAR filing index page: EX-99.1 (or EX-99 / EX-99.01), else the first EX-99.x."""
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html or "", re.S | re.I):
+        href = re.search(r'href="(/Archives/[^"]+)"', tr)
+        typ = [c.strip().upper() for c in re.findall(r"<td[^>]*>([^<]*)</td>", tr)]
+        t = next((c for c in typ if c.startswith("EX-99")), None)
+        if href and t:
+            rows.append((t, base + href.group(1)))
+    best = [u for t, u in rows if re.fullmatch(r"EX-99(\.0?1)?", t)]
+    return (best or [u for _, u in rows] or [None])[0]
+
+
+def earnings_release(cik, f):
+    """URL of the results press release attached to an item 2.02 8-K; None if there is none (or the lookup failed)."""
+    global _REL
+    if _REL is None:
+        _REL = read("sec_releases.json", {}) or {}
+    acc = f["accessionNumber"]
+    if acc not in _REL:
+        html = get(filing_url(cik, acc, f"{acc}-index.htm"), kind="text")
+        _REL[acc] = {"url": exhibit_99(html) or "", "date": f.get("filingDate")}
+    return _REL[acc]["url"] or None
+
+
+def is_results(f):
+    return f.get("form") == "8-K" and bool(re.search(r"(^|,)\s*2\.02", f.get("items") or ""))
+
+
+def save_releases(keep_days=550):
+    """Write the lookups back, dropping filings older than about 18 months."""
+    if _REL is None:
+        return
+    cut = date.fromordinal(date.today().toordinal() - keep_days).isoformat()
+    write("sec_releases.json", {k: v for k, v in _REL.items() if (v.get("date") or "9") >= cut})
 
 
 # ---------------- company facts -> quarterly financials ----------------

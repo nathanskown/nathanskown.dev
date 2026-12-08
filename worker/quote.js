@@ -13,7 +13,7 @@ import { cacheError } from "./guard.js";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 8; // bump when the output changes: new cache namespace, and the deploy check waits for it
+const API_VERSION = 9; // bump when the output changes: new cache namespace, and the deploy check waits for it
 const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
 // Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
 // (the cached submissions/concept fetches still count as requests).
@@ -370,6 +370,18 @@ export function filedBy(hdr) {
   return [n ? n[1].trim() : null, k ? +k[1] : null];
 }
 
+// the press-release exhibit in an EDGAR filing index page: EX-99.1 (or EX-99 / EX-99.01), else the first EX-99.x
+function exhibit99(html) {
+  const rows = [];
+  for (const m of String(html || "").matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const href = /href="(\/Archives\/[^"]+)"/.exec(m[1]);
+    const t = [...m[1].matchAll(/<td[^>]*>([^<]*)<\/td>/gi)].map((c) => c[1].trim().toUpperCase()).find((c) => c.startsWith("EX-99"));
+    if (href && t) rows.push([t, "https://www.sec.gov" + href[1]]);
+  }
+  const best = rows.find(([t]) => /^EX-99(\.0?1)?$/.test(t)) || rows[0];
+  return best ? best[1] : null;
+}
+
 async function partFilings(cik) {
   const budget = { left: SEC_BUDGET };
   const sub = await getUp(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, "0")}.json`, { sec: true, cacheTtl: 3600, budget });
@@ -378,13 +390,22 @@ async function partFilings(cik) {
   const filings = [];
   for (let k = 0; k < n; k++) filings.push({ form: rec.form[k], accessionNumber: rec.accessionNumber[k], filingDate: rec.filingDate[k],
     reportDate: rec.reportDate[k], primaryDocument: rec.primaryDocument[k], items: rec.items ? rec.items[k] : "" });
-  // 1 + 10 + 6 = 17 requests when nothing is retried; retries stop when the budget is used up
+  // 1 + 10 + 6 + 2 = 19 requests when nothing is retried; retries stop when the budget is used up
   const f4 = filings.filter((f) => f.form === "4").slice(0, 10);
   const big = filings.filter((f) => /^(SC 13[DG]|SCHEDULE 13[DG])/i.test(f.form)).slice(0, 6);
   const [txs, hdrs] = await Promise.all([
     pool(f4, 3, (f) => form4(cik, f, budget)),
     pool(big, 2, (f) => getUp(furl(cik, f.accessionNumber, `${f.accessionNumber}-index-headers.html`), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget })),
   ]);
+  // results 8-Ks (item 2.02): link the press release itself (exhibit 99.1), read from the filing index; newest 2 at most
+  const eightK = filings.filter((f) => f.form === "8-K").slice(0, 6).map((f) => ({ date: f.filingDate, items: f.items, url: furl(cik, f.accessionNumber, f.primaryDocument), release: null }));
+  const results = filings.filter((f) => f.form === "8-K").slice(0, 6).map((f, i) => [f, i]).filter(([f]) => /(^|,)\s*2\.02/.test(f.items || "")).slice(0, 2);
+  await Promise.all(results.map(async ([f, i]) => {
+    try {
+      const html = await getUp(furl(cik, f.accessionNumber, `${f.accessionNumber}-index.htm`), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget });
+      eightK[i].release = exhibit99(html);
+    } catch (e) { /* keep the cover-form link */ }
+  }));
   const ins = txs.flat().filter(Boolean).sort((a, b) => String(b.date || b.filed).localeCompare(String(a.date || a.filed)));
   const cutoff = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
   const yr = ins.filter((x) => (x.date || x.filed) >= cutoff);
@@ -402,7 +423,7 @@ async function partFilings(cik) {
       buyers: new Set(buys.map((x) => x.name)).size, sellers: new Set(sells.map((x) => x.name)).size,
       sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: txs.filter(Boolean).length },
     holders5,
-    eightK: filings.filter((f) => f.form === "8-K").slice(0, 6).map((f) => ({ date: f.filingDate, items: f.items, url: furl(cik, f.accessionNumber, f.primaryDocument) })),
+    eightK,
   };
 }
 
