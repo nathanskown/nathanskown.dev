@@ -21,8 +21,9 @@ from .leagues import LEAGUES, path
 CORE = "https://sports.core.api.espn.com/v2/sports/"
 SEASONS = {"nhl": [2022, 2023, 2024, 2025, 2026], "nba": [2022, 2023, 2024, 2025, 2026], "ncaab": [2023, 2024, 2025, 2026],
            "nfl": [], "ncaaf": [2021, 2022, 2023, 2024, 2025, 2026], "ncaah": [], "mlb": []}
-WINDOW = {"nhl": ((10, 1), (6, 25)), "nba": ((10, 15), (6, 25)), "ncaab": ((11, 1), (3, 20)), "ncaaf": ((8, 20), (1, 20))}
-STEP = {"nhl": 7, "nba": 7, "ncaab": 1, "ncaaf": 7}
+WINDOW = {"nhl": ((10, 1), (6, 25)), "nba": ((10, 15), (6, 25)), "ncaab": ((11, 1), (3, 20)), "ncaaf": ((8, 20), (1, 20)),
+          "nfl": ((9, 1), (1, 15))}
+STEP = {"nhl": 7, "nba": 7, "ncaab": 1, "ncaaf": 7, "nfl": 7}
 FOOTBALL = {"nfl", "ncaaf"}                      # season year = start year, so the window runs into the next calendar year
 PROBE_DATES = {"nfl": "20251116", "ncaaf": "20251115", "nhl": "20260110", "nba": "20260110", "ncaab": "20260110",
                "ncaah": "20260110", "mlb": "20250715"}

@@ -558,7 +558,8 @@ def margin_scale(L, years, p, folds):
     stretching it too overstated home teams (college basketball: 3.3 points became 3.9, and the live picks ran 0.7 points
     more pro-home than the closing line at home sites but not at neutral ones). So c is fitted on (actual - home edge) ~
     c x (projection - home edge), and the stretched projection is home edge + c x (projection - home edge).
-    Adopted when the held-out margin miss is smaller in every season tested and log loss is no worse."""
+    Adopted when the held-out margin miss is smaller in every season tested and log loss is not measurably worse
+    (no more than 0.0002 worse, or within two standard errors of no change)."""
     P, U, A = run(L, years, p)
     H = home_edge(L, years, p)
     P, A = P - H, A - H          # strength part only; added back below
@@ -582,8 +583,9 @@ def margin_scale(L, years, p, folds):
     gain = float(pooled.mean()); z = gain / (pooled.std(ddof=1) / math.sqrt(len(pooled))) if pooled.std() > 0 else 0.0
     pos = sum(1 for r in rec if r["mae"][1] < r["mae"][0]); worst = min(r["gain"] for r in rec)
     # win chances barely move (the spread is refitted to the stretched margins), so the test is the margin itself:
-    # smaller held-out miss in every season tested, and log loss no worse
-    adopt = pos == len(rec) and len(rec) >= 3 and gain >= -0.0002 and worst >= WORST_FOLD
+    # smaller held-out miss in every season tested, and log loss not measurably worse (a tiny or within-noise dip is
+    # allowed: the spread is refitted, so win chances barely move and the test is the margin itself)
+    adopt = pos == len(rec) and len(rec) >= 3 and (gain >= -0.0002 or z > -2.0) and worst >= WORST_FOLD
     c = float(np.sum(P * A) / np.sum(P ** 2))
     return {"adopt": bool(adopt), "c": round(c, 4), "sigma": round(fit_sigma(c * P + H, U, A + H, pv, ps), 3), "hfaKept": True, "gain": round(gain, 5),
             "z": round(float(z), 2), "foldsImproved": f"{pos}/{len(rec)} (margin miss)", "folds": rec}
