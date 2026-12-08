@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-06T22:46:06+00:00",
+ "updated": "2026-12-08T04:43:58+00:00",
  "items": [
+  {
+   "at": "2026-12-08T04:43:38+00:00",
+   "msg": "Markets: let badges wrap on phones so /finance/ fits 375px (#165)"
+  },
+  {
+   "at": "2026-12-08T04:43:34+00:00",
+   "msg": "Tuning job: evolution ladder includes conference strength; NFL CSV fetch retries (#164)"
+  },
   {
    "at": "2026-12-06T22:45:39+00:00",
    "msg": "Redrawn: 8 more albums in the guess list, one puzzle rated Hard"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-02T04:09:04+00:00",
    "msg": "Redrawn: real artwork, 97 albums, real cover after each game"
-  },
-  {
-   "at": "2026-12-02T00:46:45+00:00",
-   "msg": "Add Next redraw and Skip under the Redrawn guess box. (#153)"
-  },
-  {
-   "at": "2026-12-01T21:05:03+00:00",
-   "msg": "Make Elevator Run stop 3 a little easier. (#152)"
   }
  ]
 }
