@@ -36,6 +36,9 @@ settings are fit on the seasons before it, then scored on that season, which the
 spread measured on the training seasons. They are adopted only if they beat the league's preset settings
 across those held-out seasons: pooled log loss better by at least MIN_GAIN, a paired game-by-game z of at
 least MIN_Z (or MIN_Z_CONSISTENT when most folds improved), and no held-out season clearly worse.
+Lockbox: the folds above are re-used for every candidate input, so one can pass by luck. Each run therefore freezes
+the live settings with the newest season they were chosen on; once a newer season is complete they are scored on it,
+and settings that do clearly worse there than the preset (z <= LOCKBOX_Z) are withdrawn (lockbox()).
 Pandemic seasons (no or few fans, odd schedules) are left out of fitting and scoring; they still serve as
 "last season" for the year after. Only the newest WINDOW seasons are used, so a long-gone era does not
 set today's numbers. model/tuned.json records every fold, the calibration of the held-out projections
@@ -57,6 +60,7 @@ MIN_GAIN = 0.0005
 MIN_Z = 1.5
 MIN_Z_CONSISTENT = 1.0
 WORST_FOLD = -0.004        # no held-out season may get worse by more than this
+LOCKBOX_Z = -2.0           # settings that do this much worse than the preset on a season no test saw are withdrawn
 COVID = {"nfl": {2020}, "ncaaf": {2020}, "nba": {2020, 2021}, "nhl": {2020, 2021}, "ncaab": {2021}, "ncaah": {2021}, "mlb": {2020}}
 GRID = {
     "k": [0.5, 0.7, 1.0, 1.4, 2.0, 2.8, 4.0, 5.6],                # multiples of the preset k
@@ -654,7 +658,27 @@ def lineup_blend(L, years, p, folds):
             "pregame": "lineup strength from the rotation minus players who sat the previous game (no box score of the game itself)"}
 
 
-def tune(lg):
+def lockbox(L, usable, live, base, prev):
+    """Lockbox (a season no test has seen). Each run freezes the live settings together with the newest season they
+    were chosen on. When a newer complete season exists, those frozen settings are scored on it against the preset,
+    both trained only on the seasons up to the freeze. The four held-out folds are re-used for every candidate input,
+    so a lucky pass is possible; this check is the one no search has touched. Returns the record to store."""
+    rec = dict(prev or {})
+    frozen, through = rec.get("frozen"), rec.get("through")
+    new = [y for y in usable if through is not None and y > through]
+    if frozen and new:
+        train = [y for y in usable if y <= through]
+        b, f = holdout(L, train, new, rec.get("base") or base), holdout(L, train, new, frozen)
+        d = b["ll"] - f["ll"]
+        sd = float(d.std(ddof=1)) if len(d) > 2 else 0.0
+        z = float(d.mean()) / (sd / math.sqrt(len(d))) if sd > 0 else 0.0
+        rec["result"] = {"seasons": new, "games": int(len(d)), "gain": round(float(d.mean()), 5), "z": round(z, 2),
+                         "tested": frozen, "pass": not (d.mean() < 0 and z <= LOCKBOX_Z), "checked": now_iso()}
+    rec.update({"frozen": {k: v for k, v in live.items() if k not in ("sigma", "sigmaMargin")}, "base": base, "through": usable[-1]})
+    return rec
+
+
+def tune(lg, prev=None):
     preset = {k: v for k, v in M.PARAMS[lg].items() if k in ("hfa", "divHfa", "k", "cap", "carry", "soft", "hl", "pv", "newp", "rest")}
     preset.setdefault("carry", 0.0)
     preset.setdefault("cap", None)
@@ -719,6 +743,14 @@ def tune(lg):
     fixed_live = fixed if (fixed and hcheck and hcheck["gain"] >= 0) else {}
     if adopt:
         final_fit, _ = search(L, usable, dict(rec[-1]["fit"], **fixed), preset, fixed)      # refit on every usable season
+    lb = None
+    try:
+        lb = lockbox(L, usable, final_fit or dict(preset, **fixed_live), dict(preset, **fixed_live), (prev or {}).get("lockbox"))
+        r = lb.get("result")
+        if adopt and r and not r["pass"] and r["tested"] == {k: v for k, v in final_fit.items() if k not in ("sigma", "sigmaMargin")}:
+            adopt, final_fit = False, None       # the same settings failed on the lockbox season: back to the preset
+    except Exception as e:
+        lb = dict((prev or {}).get("lockbox") or {}, error=str(e)[:160])
     params = final_fit or dict(preset, **fixed_live)
     P, U, A = run(L, usable, params)
     s0 = fit_sigma(P, U, A, params.get("pv"), params.get("ps"))
@@ -731,7 +763,7 @@ def tune(lg):
            "sigmaMargin": round(sm, 3),
            "seasons": [usable[0], usable[-1]], "covidExcluded": sorted(covid & set(L.years)), "droppedGames": L.dropped,
            "gain": round(gain, 5), "z": round(z, 2), "games": int(len(pooled)), "foldsImproved": f"{pos}/{len(rec)}",
-           "folds": rec, "heldOutCalibration": calibration(np.concatenate(held_p), np.concatenate(held_r)),
+           "folds": rec, "heldOutCalibration": calibration(np.concatenate(held_p), np.concatenate(held_r)), "lockbox": lb,
            "all": {k: (round(v, 4) if isinstance(v, float) else v) for k, v in allm.items() if k not in ("ll", "p", "res")}}
     try:
         out["ms"] = margin_scale(L, usable, params, folds)
@@ -744,7 +776,9 @@ def tune(lg):
             out["lu"] = {"adopt": False, "reason": str(e)[:160]}
     if lg in ("nfl", "nba", "nhl", "ncaab", "ncaaf"):
         out["market"] = market_check(L, [y for y in usable if y >= usable[-1] - 9], params, out["ms"].get("c") if out["ms"].get("adopt") else None)
-    if not adopt:
+    if not adopt and lb and (lb.get("result") or {}).get("pass") is False and gain >= MIN_GAIN:
+        out["reason"] = f"withdrawn: the same settings did worse than the preset on the lockbox season(s) {lb['result']['seasons']} (z {lb['result']['z']})"
+    elif not adopt:
         out["reason"] = (f"held-out gain {gain:.4f} (z {z:.1f}, {pos}/{len(rec)} seasons better, worst {worst:+.4f}) did not clear the bar "
                          f"(gain {MIN_GAIN}, z {MIN_Z}, or z {MIN_Z_CONSISTENT} with most seasons better; no season worse than {WORST_FOLD})")
     return out
@@ -756,7 +790,7 @@ def job_tune():
     brief = {}
     for lg in LEAGUES:
         try:
-            out[lg] = tune(lg)
+            out[lg] = tune(lg, prev.get(lg))
         except Exception as e:
             import traceback; traceback.print_exc()
             out[lg] = prev.get(lg) or {"adopt": False, "reason": f"error: {e}"[:160]}
