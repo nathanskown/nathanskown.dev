@@ -322,6 +322,19 @@ def replay(L, S, p, prior):
     return proj, u
 
 
+def home_edge(L, years, p):
+    """The plain home edge (hfa, or divHfa within a division; 0 at neutral sites) for every game, in run() order."""
+    out = []
+    for y in years:
+        S = L.seasons[y]
+        hv = np.full(len(S.m), float(p["hfa"]))
+        if p.get("divHfa") is not None:
+            hv[S.same] = p["divHfa"]
+        hv[S.n] = 0.0
+        out.append(hv)
+    return np.concatenate(out)
+
+
 def run(L, years, p):
     P, U, A = [], [], []
     for y in years:
@@ -500,7 +513,8 @@ def market_check(L, years, p, ms=None):
         return None
     P, U, A = run(L, years, p)
     if ms:
-        P = P * ms
+        H = home_edge(L, years, p)
+        P = H + ms * (P - H)          # the stretch leaves the home edge alone (margin_scale)
     s_mod = fit_sigma(P, U, A, p.get("pv"), p.get("ps"))
     m_all = score(P, U, A, s_mod, p.get("pv"))
     out = {"seasons": [min(years), max(years)], "marginScale": ms}
@@ -540,8 +554,14 @@ def margin_scale(L, years, p, folds):
     each held-out season, the factor c (least squares through zero, actual ~ c x projected) is fitted on earlier
     seasons only, the spread refitted on c x projection, and the held-out margin miss and log loss compared with the
     plain projection.
+    Only the team-strength part of the projection is stretched: the home edge is measured directly, not shrunk, so
+    stretching it too overstated home teams (college basketball: 3.3 points became 3.9, and the live picks ran 0.7 points
+    more pro-home than the closing line at home sites but not at neutral ones). So c is fitted on (actual - home edge) ~
+    c x (projection - home edge), and the stretched projection is home edge + c x (projection - home edge).
     Adopted when the held-out margin miss is smaller in every season tested and log loss is no worse."""
     P, U, A = run(L, years, p)
+    H = home_edge(L, years, p)
+    P, A = P - H, A - H          # strength part only; added back below
     Y = np.concatenate([np.full(len(L.seasons[y].m), y) for y in years])
     pv, ps = p.get("pv"), p.get("ps")
     diffs, rec = [], []
@@ -550,8 +570,9 @@ def margin_scale(L, years, p, folds):
         if tr.sum() < 200 or te.sum() < 50:
             continue
         c = float(np.sum(P[tr] * A[tr]) / np.sum(P[tr] ** 2))
-        s0, s1 = fit_sigma(P[tr], U[tr], A[tr], pv, ps), fit_sigma(c * P[tr], U[tr], A[tr], pv, ps)
-        base, new = score(P[te], U[te], A[te], s0, pv), score(c * P[te], U[te], A[te], s1, pv)
+        Ht, He = H[tr], H[te]
+        s0, s1 = fit_sigma(P[tr] + Ht, U[tr], A[tr] + Ht, pv, ps), fit_sigma(c * P[tr] + Ht, U[tr], A[tr] + Ht, pv, ps)
+        base, new = score(P[te] + He, U[te], A[te] + He, s0, pv), score(c * P[te] + He, U[te], A[te] + He, s1, pv)
         d = base["ll"] - new["ll"]
         diffs.append(d)
         rec.append({"holdout": int(hold), "c": round(c, 3), "gain": round(float(d.mean()), 5), "mae": [round(base["mae"], 3), round(new["mae"], 3)]})
@@ -564,7 +585,7 @@ def margin_scale(L, years, p, folds):
     # smaller held-out miss in every season tested, and log loss no worse
     adopt = pos == len(rec) and len(rec) >= 3 and gain >= -0.0002 and worst >= WORST_FOLD
     c = float(np.sum(P * A) / np.sum(P ** 2))
-    return {"adopt": bool(adopt), "c": round(c, 4), "sigma": round(fit_sigma(c * P, U, A, pv, ps), 3), "gain": round(gain, 5),
+    return {"adopt": bool(adopt), "c": round(c, 4), "sigma": round(fit_sigma(c * P + H, U, A + H, pv, ps), 3), "hfaKept": True, "gain": round(gain, 5),
             "z": round(float(z), 2), "foldsImproved": f"{pos}/{len(rec)} (margin miss)", "folds": rec}
 
 
