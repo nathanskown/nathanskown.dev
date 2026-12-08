@@ -31,3 +31,4 @@ data/sports/status-lab.json
 .gitattributes
 # full-size originals of the Zombie Tower art (the game uses the smaller copies next to them)
 wip/zombie-tower/play/art/_source
+data/sports/model/_sched_*
