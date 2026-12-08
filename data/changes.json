@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-08T05:49:53+00:00",
+ "updated": "2026-12-08T14:12:14+00:00",
  "items": [
+  {
+   "at": "2026-12-08T14:11:33+00:00",
+   "msg": "Sports model audit: grade swapped neutral-site games correctly, drop duplicate and 0-0 history rows, NBA Elo home edge 70, fading league scoring average for NBA and college basketball totals, clearer "
+  },
   {
    "at": "2026-12-08T05:49:09+00:00",
    "msg": "sports model: keep college basketball stretch, NFL closing lines, grade MLB"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-02T15:35:49+00:00",
    "msg": "Redrawn: painted art for the last 14 albums that used simple drawings"
-  },
-  {
-   "at": "2026-12-02T12:17:34+00:00",
-   "msg": "Re-run the site build check (the first one stopped before it started)"
   }
  ]
 }
