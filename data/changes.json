@@ -1,6 +1,22 @@
 {
- "updated": "2026-12-08T04:43:58+00:00",
+ "updated": "2026-12-08T05:49:53+00:00",
  "items": [
+  {
+   "at": "2026-12-08T05:49:09+00:00",
+   "msg": "sports model: keep college basketball stretch, NFL closing lines, grade MLB"
+  },
+  {
+   "at": "2026-12-08T05:49:09+00:00",
+   "msg": "sports model: stop the margin stretch from inflating home-court edge"
+  },
+  {
+   "at": "2026-12-08T04:43:48+00:00",
+   "msg": "Add favicon.ico so /favicon.ico stops returning 404 (#167)"
+  },
+  {
+   "at": "2026-12-08T04:43:44+00:00",
+   "msg": "Sports: static id=\"main\" so the skip link works on every sports page (#166)"
+  },
   {
    "at": "2026-12-08T04:43:38+00:00",
    "msg": "Markets: let badges wrap on phones so /finance/ fits 375px (#165)"
@@ -64,22 +80,6 @@
   {
    "at": "2026-12-02T12:17:34+00:00",
    "msg": "Re-run the site build check (the first one stopped before it started)"
-  },
-  {
-   "at": "2026-12-02T12:16:59+00:00",
-   "msg": "Redrawn: 41 more albums (138 days, through Apr 23 2027)"
-  },
-  {
-   "at": "2026-12-02T12:14:05+00:00",
-   "msg": "Zombie Tower: make Rook easy to spot in a crowd"
-  },
-  {
-   "at": "2026-12-02T04:23:31+00:00",
-   "msg": "Redrawn: GO accepts part of a title, more near-miss albums, clearer-later look order"
-  },
-  {
-   "at": "2026-12-02T04:09:04+00:00",
-   "msg": "Redrawn: real artwork, 97 albums, real cover after each game"
   }
  ]
 }
