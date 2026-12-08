@@ -684,12 +684,7 @@
     document.body.classList.add('has-crawl');
     // skip link past the long header to the page's main content
     var skip = document.createElement('a');
-    skip.className = 't-skip'; skip.href = '#main'; skip.textContent = 'Skip to content';
-    skip.addEventListener('click', function (ev) {
-      var m = document.querySelector('main') || document.querySelector('h1');
-      if (!m) return;
-      ev.preventDefault(); if (!m.id) m.id = 'main'; m.setAttribute('tabindex', '-1'); m.focus(); m.scrollIntoView();
-    });
+    skip.className = 't-skip'; skip.href = '#main'; skip.textContent = 'Skip to content';   // each page's <main> has id="main" tabindex="-1"
     document.body.insertBefore(skip, document.body.firstChild);   // outside the page's rendered tree, which the runtime owns
     var btn = box.querySelector('button');
     var paused = false;

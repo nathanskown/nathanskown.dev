@@ -53,7 +53,7 @@
 </header>
 
 <sc-if value="{{picker}}" hint-placeholder-val="{{false}}">
-<main class="s-wrap">
+<main class="s-wrap" id="main" tabindex="-1">
 <h1 class="sr">Game center</h1>
 <section class="t-panel" aria-label="Pick a game">
 <div class="t-ph"><h2>{{pick.title}}</h2><span class="dim">{{pick.note}}</span></div>
@@ -73,7 +73,7 @@
 </sc-if>
 
 <sc-if value="{{waiting}}" hint-placeholder-val="{{false}}">
-<main class="s-wrap"><h1 class="sr">Game center</h1><div class="s-empty" role="status">{{waitText}} <a href="{{lgPick}}">Pick another game →</a></div></main>
+<main class="s-wrap" id="main" tabindex="-1"><h1 class="sr">Game center</h1><div class="s-empty" role="status">{{waitText}} <a href="{{lgPick}}">Pick another game →</a></div></main>
 </sc-if>
 
 <sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
@@ -100,7 +100,7 @@
 </div>
 </div>
 
-<main class="s-wrap">
+<main class="s-wrap" id="main" tabindex="-1">
 
 <div class="s-cols">
 <section class="t-panel" aria-label="Line score">
