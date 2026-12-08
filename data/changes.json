@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-08T14:12:14+00:00",
+ "updated": "2026-12-08T15:35:01+00:00",
  "items": [
+  {
+   "at": "2026-12-08T15:34:30+00:00",
+   "msg": "NHL playoff odds on the real remaining schedule (84-game season), tuner lockbox season, Methodology fixes"
+  },
   {
    "at": "2026-12-08T14:11:33+00:00",
    "msg": "Sports model audit: grade swapped neutral-site games correctly, drop duplicate and 0-0 history rows, NBA Elo home edge 70, fading league scoring average for NBA and college basketball totals, clearer "
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-02T16:32:44+00:00",
    "msg": "pipeline: fetch Treasury yield curve from its new file addresses"
-  },
-  {
-   "at": "2026-12-02T15:35:49+00:00",
-   "msg": "Redrawn: painted art for the last 14 albums that used simple drawings"
   }
  ]
 }
