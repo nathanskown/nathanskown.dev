@@ -48,6 +48,7 @@ STAGES = [
     ("rest", "+ Days of rest", "Back-to-backs, byes and short weeks move the projection."),
     ("extra", "+ Expected goals / starting pitchers", "NHL ratings use expected-goals margin (MoneyPuck); MLB projections use the day's starters."),
     ("avail", "+ Who is playing", "NBA and NFL player availability, college football starting quarterbacks and college basketball roster turnover, from box scores, snap counts, rosters and injury reports."),
+    ("conf", "+ Conference strength", "College basketball preseason ratings move with the strength of each team's conference: teams in strong conferences start higher, low-major teams lower."),
 ]
 LAST = STAGES[-1][0]
 ORDER = tuple(s[0] for s in STAGES)
@@ -74,6 +75,8 @@ def stage_params(lg, fit):
     out["extra"] = dict(p)
     p = dict(p, **{k: fit[k] for k in ("av", "ret", "rp") if k in fit})
     out["avail"] = dict(p)
+    p = dict(p, **{k: fit[k] for k in ("cm",) if k in fit})
+    out["conf"] = dict(p)
     return out
 
 
@@ -94,6 +97,8 @@ def without(lg, fit, group):
         p.pop("xg", None); p.pop("sp", None)
     elif group == "avail":
         p.pop("av", None); p.pop("ret", None); p.pop("rp", None)
+    elif group == "conf":
+        p.pop("cm", None)
     return p
 
 
@@ -177,7 +182,8 @@ def league(lg, tuned):
     full = pool(per[LAST])
     ablation = []
     for g, label in (("carry", "last season carried over"), ("tuned", "fitted settings"), ("recency", "recency and uncertainty"),
-                     ("rest", "days of rest"), ("extra", "expected goals / starting pitchers"), ("avail", "who is playing")):
+                     ("rest", "days of rest"), ("extra", "expected goals / starting pitchers"), ("avail", "who is playing"),
+                     ("conf", "conference strength")):
         rows, applies = [], False
         for hold, f in sorted(folds.items()):
             train = [y for y in usable if y < hold]
