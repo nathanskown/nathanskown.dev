@@ -7,8 +7,10 @@
 //   POST /api/redrawn/score {sid, name, secret}   post a finished daily to today's board and the streak board
 //   GET  /api/redrawn/board              today's board (solved, fewest looks, then fastest) and current streaks
 //
-// Today's album never reaches the browser before its game is over: the schedule is bundled into the Worker from
-// worker/redrawn-schedule.json (not served), guesses are checked in the Durable Object, and today's pictures come
+// Today's album never reaches the browser before its game is over: the schedule is bundled into the Worker locked
+// (worker/redrawn-schedule.lock.json, made by tools/redrawn_schedule.py) and unlocked here with the REDRAWN_KEY
+// Worker secret, so the public repo never holds the answers. The same key orders the shuffle after the hand-made
+// schedule ends. Without the secret the daily answers "unavailable" and the page opens practice. Guesses are checked in the Durable Object, and today's pictures come
 // through /img under the game's id instead of their album-named file paths. The drawings themselves are still public
 // files (the archive and practice use them), so someone set on cheating could match picture files by hand; the
 // owner chose that trade-off (Dec 2 2026) over moving the art to private storage.
@@ -16,7 +18,7 @@
 // Fair play, as in Music: only the first game a connection finishes each day can be posted. Results and streaks
 // live in the "redrawn" instance of the MusicBoard Durable Object (worker/redrawn-core.js). Branch previews
 // (*.workers.dev) use a separate "redrawn-preview" instance and accept ?day=YYYY-MM-DD for testing.
-import schedule from "./redrawn-schedule.json";
+import locked from "./redrawn-schedule.lock.json";
 import { json, readJson, hashIp, chicagoDate, ALLOWED_ORIGIN } from "./music.js";
 
 const TURNS = 6, HOLD_DAYS = 14, MAX_BODY = 2000;
@@ -34,24 +36,52 @@ async function puzzles(env, origin) {
   return cache;
 }
 
+// ---- the locked schedule: AES-256-CTR + HMAC-SHA256, keys derived from REDRAWN_KEY (see tools/redrawn_schedule.py)
+const enc = new TextEncoder();
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function hexBytes(h) { const out = new Uint8Array(h.length / 2); for (let i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16); return out; }
+async function hmacKey(raw) { return crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); }
+async function hmac(key, data) { return new Uint8Array(await crypto.subtle.sign("HMAC", key, typeof data === "string" ? enc.encode(data) : data)); }
+
+let unlocked = null;   // { S: schedule, cycleKey } once unlocked, for the life of this Worker copy
+async function scheduleFor(env) {
+  if (unlocked) return unlocked;
+  const hex = String(env.REDRAWN_KEY || "").trim();
+  if (!/^[0-9a-f]{64}$/i.test(hex)) throw new Error("REDRAWN_KEY missing");
+  const root = await hmacKey(hexBytes(hex));
+  const iv = unb64(locked.iv), ct = unb64(locked.data);
+  const body = new Uint8Array(iv.length + ct.length); body.set(iv); body.set(ct, iv.length);
+  const ok = await crypto.subtle.verify("HMAC", await hmacKey(await hmac(root, "redrawn-mac")), unb64(locked.mac), body);
+  if (!ok) throw new Error("schedule lock check failed");
+  const aes = await crypto.subtle.importKey("raw", await hmac(root, "redrawn-enc"), { name: "AES-CTR" }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-CTR", counter: iv, length: 128 }, aes, ct);
+  unlocked = { S: JSON.parse(new TextDecoder().decode(plain)), cycleKey: await hmacKey(await hmac(root, "redrawn-cycle")), laps: {} };
+  return unlocked;
+}
+
 function dayNum(k) { const p = k.split("-"); return Math.round(Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5); }
 function addDays(k, n) { return new Date((dayNum(k) + n) * 864e5).toISOString().slice(0, 10); }
 const entryId = e => (!e ? null : typeof e === "string" ? e : e.id);
-const themeOf = date => { const e = schedule.days[date]; return e && typeof e === "object" && e.theme ? e.theme : ""; };
+const themeOf = (U, date) => { const e = U.S.days[date]; return e && typeof e === "object" && e.theme ? e.theme : ""; };
 
-// Same rule as the page used to run (wip/redrawn/js/app.js before Dec 2026): the hand-made schedule, then a fixed
-// shuffle of every puzzle per lap. The arithmetic is copied exactly so every day keeps its album.
-function rng(seed) { return function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
-function puzzleIdFor(date, order) {
-  const days = schedule.days;
+// The hand-made schedule, then every puzzle once per lap in an order only the key can produce
+// (sorted by HMAC(key, lap:id)), so nobody can work those days out from the public code.
+async function lapOrder(U, lap, order) {
+  const k = lap + ":" + order.length;
+  if (!U.laps[k]) {
+    const tagged = await Promise.all(order.map(async id => [Array.from(await hmac(U.cycleKey, lap + ":" + id)).map(b => b.toString(16).padStart(2, "0")).join(""), id]));
+    U.laps[k] = tagged.sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(t => t[1]);
+  }
+  return U.laps[k];
+}
+async function puzzleIdFor(U, date, order) {
+  const S = U.S, days = S.days;
   if (days[date]) return entryId(days[date]);
-  if (date < schedule.start) return null;
-  const last = schedule.cycleFrom || Object.keys(days).sort().pop();
+  if (date < S.start) return null;
+  const last = S.cycleFrom || Object.keys(days).sort().pop();
   if (date <= last) return null;
   const n = order.length, past = dayNum(date) - dayNum(last) - 1, lap = Math.floor(past / n);
-  const ids = order.slice(), r = rng(7919 + lap * 104729);
-  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
-  return ids[past % n];
+  return (await lapOrder(U, lap, order))[past % n];
 }
 
 function shuffled(list) {
@@ -68,11 +98,11 @@ function dateFor(url, body) {
 }
 
 // a game as the page sees it: the pictures it has unlocked, and the album only once it's over
-function view(r, p, date, url) {
+function view(U, r, p, date, url) {
   const q = isPreview(url) && date !== chicagoDate() ? "&day=" + date : "";
   const looks = r.done ? TURNS : Math.min(r.plays.length, TURNS - 1) + 1;
   const out = Object.assign({}, r, {
-    num: dayNum(date) - dayNum(schedule.start) + 1, theme: themeOf(date),
+    num: dayNum(date) - dayNum(U.S.start) + 1, theme: themeOf(U, date),
     styles: p.styles.slice(0, looks).map((st, i) => ({
       label: st.label, alt: st.alt,
       src: r.done ? "/wip/redrawn/" + st.src : "/api/redrawn/img?sid=" + r.sid + "&n=" + i + q,
@@ -100,25 +130,28 @@ async function route(request, env) {
   };
   const path = url.pathname;
 
-  let P;
-  try { P = await puzzles(env, url.origin); } catch (e) { return json({ error: "daily_unavailable" }, 503); }
+  let P, U;
+  try { P = await puzzles(env, url.origin); U = await scheduleFor(env); } catch (e) {
+    console.warn("redrawn: daily unavailable", e && e.message);
+    return json({ error: "daily_unavailable" }, 503);
+  }
 
   if (request.method === "GET") {
     const date = dateFor(url);
     if (path === "/api/redrawn/today") {
-      const id = puzzleIdFor(date, P.order);
+      const id = await puzzleIdFor(U, date, P.order);
       const hold = [];
-      for (let i = 0; i < HOLD_DAYS; i++) { const h = puzzleIdFor(addDays(date, i), P.order); if (h && !hold.includes(h)) hold.push(h); }
-      return json({ date, start: schedule.start, ready: !!(id && P.by[id]), num: dayNum(date) - dayNum(schedule.start) + 1,
-        theme: themeOf(date), hold: shuffled(hold) });
+      for (let i = 0; i < HOLD_DAYS; i++) { const h = await puzzleIdFor(U, addDays(date, i), P.order); if (h && !hold.includes(h)) hold.push(h); }
+      return json({ date, start: U.S.start, ready: !!(id && P.by[id]), num: dayNum(date) - dayNum(U.S.start) + 1,
+        theme: themeOf(U, date), hold: shuffled(hold) });
     }
     if (path === "/api/redrawn/archive") {
       const days = [];
-      for (let d = addDays(date, -1); d >= schedule.start; d = addDays(d, -1)) {
-        const id = puzzleIdFor(d, P.order);
-        if (id && P.by[id]) days.push({ date: d, id, theme: themeOf(d) });
+      for (let d = addDays(date, -1); d >= U.S.start; d = addDays(d, -1)) {
+        const id = await puzzleIdFor(U, d, P.order);
+        if (id && P.by[id]) days.push({ date: d, id, theme: themeOf(U, d) });
       }
-      return json({ start: schedule.start, today: date, days });
+      return json({ start: U.S.start, today: date, days });
     }
     if (path === "/api/redrawn/img") {
       const n = Number(url.searchParams.get("n"));
@@ -152,12 +185,12 @@ async function route(request, env) {
       const r = await call("score", date, b, ip);
       return json(r.body, r.status);
     }
-    const id = puzzleIdFor(date, P.order);
+    const id = await puzzleIdFor(U, date, P.order);
     if (!id || !P.by[id]) return json({ error: "daily_unavailable" }, 503);
     const day = { date, id };
     const r = b.a === "start" ? await call("start", day, ip) : await call("act", day, b);
     if (r.status !== 200 && !(r.body && r.body.sid)) return json(r.body, r.status);
-    return json(Object.assign(view(r.body, P.by[id], date, url), r.status !== 200 ? { error: r.body.error } : {}), r.status);
+    return json(Object.assign(view(U, r.body, P.by[id], date, url), r.status !== 200 ? { error: r.body.error } : {}), r.status);
   }
 
   return json({ error: "not_found" }, 404);

@@ -7,8 +7,10 @@ const M = require('../js/match.js');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
 const albums = read('catalog.json').albums;
 const puzzles = read('puzzles.json').puzzles;
-// The schedule lives in the Worker (not served), so the answers aren't in the page's files.
-const schedule = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'worker', 'redrawn-schedule.json'), 'utf8'));
+// The readable schedule is private (git-ignored; the repo holds only a locked copy). Check it when it's on this computer.
+let schedule = { days: {} };
+try { schedule = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'worker', 'redrawn-schedule.private.json'), 'utf8')); }
+catch (e) { console.log('(no private schedule here: schedule checks skipped)'); }
 const I = M.build(albums);
 let fails = 0, n = 0;
 const ok = (name, pass) => { n++; if (!pass) { fails++; console.log('FAIL ' + name); } };
