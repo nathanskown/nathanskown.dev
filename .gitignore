@@ -8,3 +8,6 @@ node_modules/
 family-handoff/
 family-import-out/
 .dev.vars
+
+# Redrawn daily answers: only the locked copy (worker/redrawn-schedule.lock.json) is committed
+worker/redrawn-schedule.private.json
