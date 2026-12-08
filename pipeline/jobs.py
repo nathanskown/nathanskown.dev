@@ -347,6 +347,17 @@ def headline_ok(h, tracked):
     return True
 
 
+def dash_headlines(heads, n=8, floor=4):
+    """The dashboard's short Headlines list: news stories and notable press releases first. SEC filings (titled only
+    "8-K - Company Inc.", which says nothing on its own) and ordinary press releases only fill in when there are fewer
+    than `floor` of those; the full Headlines page still lists them all. Newest first either way."""
+    heads = sorted(heads, key=lambda h: h.get("published") or "", reverse=True)
+    pick = [h for h in heads if h.get("type") == "Publication" or (h.get("type") == "Press release" and h.get("notable"))][:n]
+    if len(pick) < floor:
+        pick += [h for h in heads if h not in pick][:floor - len(pick)]
+    return sorted(pick, key=lambda h: h.get("published") or "", reverse=True)
+
+
 ITEM_NOTABLE = ("1.01", "1.03", "2.01", "2.02", "2.05", "2.06", "4.02", "5.02")
 
 
@@ -479,7 +490,7 @@ def market():
     tracked = tracked_tickers()
     heads = [h for h in heads if headline_ok(h, tracked)]  # same rules as the Headlines page
     write("dashboard.json", {"updated": now, **_as_of(tiles), "sectionAsOf": asof, "tiles": tiles, "sectors": sectors, "movers": movers,
-                             "breadth": breadth, "curve": curve, "watch": watch, "headlines": heads[:8]})
+                             "breadth": breadth, "curve": curve, "watch": watch, "headlines": dash_headlines(heads)})
     attempt("prediction-market odds", odds)
     attempt("earnings season (same-day results)", earnings, mem, True)
     attempt("market digest", digest)
@@ -1194,9 +1205,12 @@ def macro():
         o = raw.get(sid)
         if not o or len(o) < 14:
             continue
+        note = ""
         if kind == "yoy":
             y = _yoy(o)
             a, b, d1 = f"{y[-1][1]:.1f}%", f"{y[-2][1]:.1f}%", y[-1][0]
+            if o[-1][0] > d1:  # newer month out, but its year-ago month was never published (BLS skipped Oct 2025)
+                note = f"{mon(o[-1][0])} is out, but its yearly rate can't be computed: {mon(str(int(o[-1][0][:4]) - 1) + o[-1][0][4:])} was never published"
         elif kind == "mom":
             a, b, d1 = f"{(o[-1][1] / o[-2][1] - 1) * 100:+.1f}%", f"{(o[-2][1] / o[-3][1] - 1) * 100:+.1f}%", o[-1][0]
         elif kind == "diff":
@@ -1205,7 +1219,7 @@ def macro():
             a, b, d1 = f"{o[-1][1] / 1000:.0f}K", f"{o[-2][1] / 1000:.0f}K", o[-1][0]
         else:
             a, b, d1 = f"{o[-1][1]:.1f}" + ("%" if sid == "UNRATE" else ""), f"{o[-2][1]:.1f}" + ("%" if sid == "UNRATE" else ""), o[-1][0]
-        latest.append({"n": label, "id": sid, "act": a, "prior": b, "period": d1})
+        latest.append({"n": label, "id": sid, "act": a, "prior": b, "period": d1, **({"note": note} if note else {})})
     cal = attempt("fred release calendar", mi.fred_release_calendar, default=[]) or []
     cal = curate_calendar(cal, fomc_dates())
     fomc = next((d for d in fomc_dates() if d >= ds(today())), None)

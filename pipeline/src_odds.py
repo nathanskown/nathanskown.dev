@@ -7,7 +7,7 @@ BASE = "https://api.elections.kalshi.com/trade-api/v2"
 SERIES = [
     ("KXFED", "fed", "Fed rate decision", "https://kalshi.com/markets/kxfed"),
     ("KXCPI", "cpi", "Next CPI report", "https://kalshi.com/markets/kxcpi"),
-    ("KXRECSSNBER", "recession", "US recession this year", "https://kalshi.com/markets/kxrecssnber"),
+    ("KXRECSSNBER", "recession", "US recession", "https://kalshi.com/markets/kxrecssnber"),
 ]
 
 
@@ -98,6 +98,13 @@ def fetch_group(series, gid, title, link):
         return min((m.get("close_time") or m.get("expiration_time") or "9") for m in e["markets"])
     events.sort(key=close)
     ev = events[0]
+    if gid == "recession":
+        # one contract per calendar year; from October on, "this year" says little, so show next year's if it's open
+        from datetime import date
+        yr = date.today().year + (1 if date.today().month >= 10 else 0)
+        ev = next((e for e in events if (e.get("event_ticker") or "").endswith(f"-{yr % 100:02d}")), ev)
+        m = __import__("re").search(r"-(\d{2})$", ev.get("event_ticker") or "")
+        title = f"US recession in 20{m.group(1)}" if m else title
     rows = []
     for m in ev["markets"]:
         p = market_pct(m)

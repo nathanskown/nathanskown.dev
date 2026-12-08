@@ -141,7 +141,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Market summary" style="flex: 1 1 100%; order: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div style="min-width: 0; flex: 1 1 100%">
-<div class="f-kicker" aria-hidden="true">WEI · US markets · delayed ~15 min</div>
+<div class="f-kicker" aria-hidden="true">US markets · delayed ~15 min</div>
 <h1 class="big" style="margin: 0; font-size: 56px; line-height: .9; color: #ffd89d; text-shadow: 0 0 2px #ffb84d, 0 0 18px rgba(255,184,77,.4)">{{h1}}</h1>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 40px">{{summary}}</div>
 </div>
@@ -243,7 +243,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <section class="t-panel" aria-label="Today's economic data" style="{{P.econ}}">
-<div class="t-ph"><h2>Latest Economic Data</h2><span class="dim">Newest releases · FRED</span></div>
+<div class="t-ph"><h2>Latest Economic Data</h2><span class="dim">{{econNote}}</span></div>
 <div class="t-pb">
 <div style="overflow-x: auto">
 <table style="width: 100%; min-width: 330px; font-size: var(--fs)">
@@ -257,7 +257,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <tbody>
 <sc-for list="{{macro}}" as="m" hint-placeholder-count="5">
 <tr class="t-row" style="text-align: right">
-<th scope="row" style="text-align: left; padding: 8px 8px 8px 0; color: #ffd89d">{{m.n}}<span style="display: block; color: #c99442; font-size:var(--fs)">{{m.period}}</span></th>
+<th scope="row" style="text-align: left; padding: 8px 8px 8px 0; color: #ffd89d">{{m.n}}<span style="display: block; color: #c99442; font-size:var(--fs)">{{m.period}}</span><sc-if value="{{m.note}}" hint-placeholder-val="{{ false }}"><span style="display: block; color: #c99442; font-size:var(--fs-sm); font-weight: 400; max-width: 20ch">{{m.note}}</span></sc-if></th>
 <td class="hi" style="padding: 8px; font-weight: 600">{{m.act}}</td>
 <td style="padding: 8px 0 8px 8px; color: #c99442">{{m.prior}}</td>
 </tr>
@@ -310,7 +310,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <section class="t-panel" aria-label="Sector performance" style="{{P.sectors}}">
-<div class="t-ph"><h2>S&amp;P 500 Sectors</h2><span class="dim">{{sectorsNote}}</span></div>
+<div class="t-ph"><h2>Sector ETFs</h2><span class="dim">{{sectorsNote}}</span></div>
 <div class="t-pb">
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{sectors}}" as="sc" hint-placeholder-count="11">
@@ -333,6 +333,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <path d="{{curvePrev}}" fill="none" stroke="#664a1f" stroke-width="1.5" stroke-dasharray="4 4"></path>
 <path d="{{curveNow}}" fill="none" stroke="#ffb84d" stroke-width="2"></path>
 </svg>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; color: #c99442; font-size: var(--fs-sm); margin-top: 2px"><sc-for list="{{curveAxis}}" as="ax" hint-placeholder-count="5"><span>{{ax}}</span></sc-for></div>
+<div style="color: #c99442; font-size: var(--fs-sm); margin-top: 4px">{{curveScale}}</div>
 <table style="width: 100%; font-size: var(--fs); margin-top: 6px">
 <tbody>
 <sc-for list="{{yields}}" as="y" hint-placeholder-count="5">
@@ -351,7 +353,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 
 <section class="t-panel" aria-label="Earnings calendar" style="{{P.earnings}}">
-<div class="t-ph"><h2>Upcoming Earnings · S&amp;P 500</h2><span class="dim">Largest reporters · BMO before open · AMC after close · EPS estimate</span></div>
+<div class="t-ph"><h2>Upcoming Earnings · S&amp;P 500</h2><span class="dim">{{earnNote}}</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{earnDays}}" as="ed" hint-placeholder-count="5">
 <div class="{{ed.colCls}}">
@@ -422,7 +424,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <footer class="t-foot">
 <div style="max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #c99442; font-size:var(--fs); letter-spacing: .04em">
-<span>Prices: Yahoo Finance · Yields: U.S. Treasury · Economic data: FRED · Earnings: Nasdaq · Prices delayed ~15 min · rechecked about every minute while this page is open · saved data files update hourly</span>
+<span>Prices: Yahoo Finance · Yields: U.S. Treasury · Economic data: FRED · Earnings: Nasdaq · Prices delayed ~15 min · rechecked about every minute while this page is open</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 Nathan Skown</span>
 </div>
 </footer>
@@ -541,7 +543,7 @@ class Component extends DCLogic {
     };
     var chgText = function (t) {
       if (t.chg === null || t.chg === undefined) return '—';
-      if (t.unit === '%') return (t.chg >= 0 ? '+' : '−') + Math.abs(t.chg * 100).toFixed(0) + ' bp';
+      if (t.unit === '%') { var bp = Math.abs(t.chg * 100); return bp < 0.05 ? 'unch' : (t.chg >= 0 ? '+' : '−') + bp.toFixed(bp < 1 ? 1 : 0) + ' bp'; }
       return (t.chg >= 0 ? '+' : '−') + (t.unit === '$' ? '$' : '') + Math.abs(t.chg).toLocaleString('en-US', { minimumFractionDigits: t.dec, maximumFractionDigits: t.dec });
     };
     // A section (or item) the last refresh could not update keeps its older numbers, and the file says when:
@@ -555,14 +557,15 @@ class Component extends DCLogic {
     var tiles = tilesRaw.map(function (t) {
       var on = t.id === sel;
       if (on) cur = t;
+      var flat = t.unit === '%' && t.chg !== null && t.chg !== undefined && Math.abs(t.chg * 100) < 0.05;
       var up = (t.pct || 0) >= 0;
       // US stock-session tiles say which session they show; round-the-clock ones (futures, crypto, FX, overseas) say when they last traded
       var tag = asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? (t.time ? (F.offHours(t.time) ? F.atTag(t.time) : (F.sess(t.time) || 'TODAY')) : '') : F.ageTag(t.time));
       return {
-        name: t.name, disp: fmt(t.price, t.dec, t.unit), color: up ? UP : DN, tag: tag,
-        pctText: t.pct === null || t.pct === undefined ? '—' : (t.unit === '%' ? F.arrow(t.chg) + ' ' + chgText(t) : F.arrow(t.pct) + ' ' + F.pct(t.pct)),
+        name: t.name, disp: fmt(t.price, t.dec, t.unit), color: flat ? '#ffd89d' : (up ? UP : DN), tag: tag,
+        pctText: t.pct === null || t.pct === undefined ? '—' : (t.unit === '%' ? (flat ? '' : F.arrow(t.chg) + ' ') + chgText(t) : F.arrow(t.pct) + ' ' + F.pct(t.pct)),
         spark: path(t.c, 160, 3, 30), pressed: on ? 'true' : 'false',
-        pick: function () { self.setState({ sel: t.id }); }, cls: 'tl' + (on ? ' is-on' : '') + (t.pct === null || t.pct === undefined || t.pct === 0 ? '' : (up ? ' is-up' : ' is-dn'))
+        pick: function () { self.setState({ sel: t.id }); }, cls: 'tl' + (on ? ' is-on' : '') + (t.pct === null || t.pct === undefined || t.pct === 0 || flat ? '' : (up ? ' is-up' : ' is-dn'))
       };
     });
     cur = cur || { name: st.dashboardErr && !D.updated ? 'Chart unavailable' : 'Loading', c: [], t: [], dec: 2 };
@@ -597,7 +600,7 @@ class Component extends DCLogic {
       // weekly series (jobless claims) are dated by the week they cover, monthly ones by month
       var weekly = /^(ICSA|CCSA|IC4WSA)$/.test(m.id || '') || /claims/i.test(m.n || '');
       var pd = new Date(m.period + 'T12:00:00Z');
-      return { n: m.n, period: weekly ? 'Week ending ' + pd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : pd.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }), act: m.act, prior: m.prior };
+      return { n: m.n, period: weekly ? 'Week ending ' + pd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : pd.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }), act: m.act, prior: m.prior, note: m.note || '' };
     });
     var nowMs = Date.now();
     // next releases in time order, each with its date (a bare weekday repeats across weeks)
@@ -698,21 +701,25 @@ class Component extends DCLogic {
       h1: st.dashboardErr && !D.updated ? 'MARKET DATA UNAVAILABLE' : !idxTime ? 'MARKETS' : !sessTag ? 'MARKETS TODAY' : sessTag,
       tilesNote: st.dashboardErr && !D.updated ? '' : join(sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : 'US stocks: today', stockAsOf, secAs('tiles') ? 'tiles last good ' + secAs('tiles') : ''),
       moversNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('movers') ? 'movers last good ' + secAs('movers') : '', secAs('breadth') ? 'breadth last good ' + secAs('breadth') : ''),
-      sectorsNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
+      sectorsNote: join('S&P 500 Select Sector SPDR funds', sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
       headNote: secAs('headlines') ? 'last good ' + secAs('headlines') : '', watchNote: secAs('watch') ? 'last good ' + secAs('watch') : '',
       selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
-      mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#4ade80' : '#a87933'),
+      mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#ffb84d' : '#a87933'),
       breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' + (b.n - b.adv - b.dec > 0 ? ' · ' + (b.n - b.adv - b.dec) + ' UNCH' : '') + (sessTag ? ' · ' + sessTag : '') : '',
       tiles: tiles, selName: cur.name, selDisp: fmt(cur.price, cur.dec, cur.unit), selChg: chgText(cur), selPct: F.pct(cur.pct),
-      selArrow: F.arrow(cur.pct), selColor: cUp ? UP : DN, selFill: cUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
+      selArrow: chgText(cur) === 'unch' ? '' : F.arrow(cur.pct), selColor: chgText(cur) === 'unch' ? '#ffd89d' : (cUp ? UP : DN), selFill: cUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
       selLine: selLine, selArea: selLine + ' L800,260 L0,260 Z',
       baseY: prior ? (20 + (1 - (prior - mn) / (mx - mn)) * 220).toFixed(1) : '-10',
       yMax: series.length ? fmt(mx, cur.dec, cur.unit) : '', yMid: series.length ? fmt((mx + mn) / 2, cur.dec, cur.unit) : '', yMin: series.length ? fmt(mn, cur.dec, cur.unit) : '', xLabels: xLabels,
+      econNote: join('Newest releases · FRED', M.updated ? 'updated ' + F.day(M.updated) + ' ' + F.time(M.updated) + ' ' + window.TZL : ''),
+      earnNote: join('Largest reporters · BMO before open · AMC after close · EPS estimate: Nasdaq consensus', E.updated ? 'as of ' + F.day(E.updated) + ' ' + F.time(E.updated) + ' ' + window.TZL : ''),
+      curveAxis: ys.length ? (C.tenors || []) : [],
+      curveScale: ys.length ? 'Chart runs ' + F.n(ylo + 0.15, 2) + '% (bottom) to ' + F.n(yhi - 0.15, 2) + '% (top) · maturities evenly spaced, not to scale · solid = latest, dashed = a month earlier' : '',
       macro: macroRows, upcoming: upcoming, noUpcoming: M.updated && !upcoming.length,
       fomcLabel: fomc, targetLabel: M.target && M.target[0] !== null ? F.n(M.target[0], 2) + '–' + F.n(M.target[1], 2) + '%' : '—',
       moverTabs: moverTabs, movers: movers, sectors: sectors,
       curveNow: curve(C.now), curvePrev: curve(C.monthAgo), yields: yields,
-      curveNote: join(C.date ? 'Curve date ' + F.day(C.date) + ' · dashed = ' + F.day(C.monthAgoDate) : 'Daily par curve', secAs('curve') ? 'last good ' + secAs('curve') : ''),
+      curveNote: join(C.date ? 'U.S. Treasury par curve · ' + F.day(C.date) + ' · change vs prior Treasury day · dashed = ' + F.day(C.monthAgoDate) : 'U.S. Treasury par curve', secAs('curve') ? 'last good ' + secAs('curve') : ''),
       earnDays: earnDays, headlines: headlines, watch: watch,
       dashErr: !!st.dashboardErr && !D.updated, macroErr: !!st.macroErr && !M.updated,
       earnMsg: (!!st.earningsErr && !E.updated) || (!!E.updated && !earnDays.length),

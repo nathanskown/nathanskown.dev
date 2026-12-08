@@ -98,7 +98,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 <div class="n mkt"><div class="k">13F ownership histories</div><div class="v" data-k="own">—</div><div class="d">Stocks with institutional holders tracked quarter by quarter from SEC filings: who bought, who sold, index vs. active.</div></div>
 <div class="n mkt"><div class="k">Index members mapped</div><div class="v" data-k="mem">—</div><div class="d">S&amp;P 500, 400 and 600 constituents with sectors, behind the movers, breadth and screener.</div></div>
 <div class="n spt"><div class="k">Games of history behind the model</div><div class="v" data-k="games">—</div><div class="d" id="gamesD">Regular-season games, replayed week by week to fit and test the house model.</div></div>
-<div class="n spt"><div class="k">Teams rated right now</div><div class="v" data-k="teams">—</div><div class="d">Pro and college, refreshed hourly while games are on.</div></div>
+<div class="n spt"><div class="k">Teams with ratings</div><div class="v" data-k="teams">—</div><div class="d">Pro and college. Leagues in season refresh hourly while games are on; leagues in the offseason keep their final ratings.</div></div>
 <div class="n spt"><div class="k">Picks graded live</div><div class="v" data-k="picks">—</div><div class="d">Saved before each game and graded after the final. The scorecard is below.</div></div>
 <div class="n mus"><div class="k">Songs in Guess the Track</div><div class="v" data-k="songs">—</div><div class="d">Spread across genres and decades so a round is not five pop hits.</div></div>
 <div class="n mus"><div class="k">Artists in Guess the Artist</div><div class="v" data-k="arts">—</div><div class="d">Each with its lesser-known top tracks, tags, era and home country.</div></div>
@@ -128,7 +128,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 <div class="two">
 <div><svg class="cal" id="cal" viewBox="0 0 560 250" role="img" aria-label="Calibration chart"></svg>
 <p class="note">Calibration: when the model gave a team a given chance, how often that team actually won. A well-calibrated model sits on the diagonal. Small buckets are noisy.</p></div>
-<div class="wrap"><table><caption class="note" style="caption-side:bottom;text-align:left">Settings are fit on past seasons and kept only if they beat the simple version on later seasons the fit never saw. "Held-out games" are the games in those unseen test seasons. "Better than simple" is how much lower the prediction error (log loss) was on them than a plain rating with no tuning. "vs. closing market" compares the same error with sportsbook closing prices over the seasons shown on hover: a positive number means the market was more accurate. It is, in every league with market data.</caption>
+<div class="wrap"><table><caption class="note" style="caption-side:bottom;text-align:left">Settings are fit on past seasons and kept only if they beat the simple version on later seasons the fit never saw. "Held-out games" are the games in those unseen test seasons. "Better than simple" is how much lower the prediction error (log loss) was on them than a plain rating with no tuning. "vs. closing market" compares the same error with sportsbook closing prices over the seasons shown on hover: a positive number means the market was more accurate.<span id="fitSum"></span> The two columns use different games: held-out games include many with no sportsbook line (lopsided and small-school college games, which are easier to call), while the market column uses only games that had a closing line. That is how a league can score well on "Better than simple" and still trail the market.</caption>
 <thead><tr><th scope="col">League</th><th scope="col" class="r">Fit on</th><th scope="col" class="r">Held-out games</th><th scope="col" class="r">Better than simple</th><th scope="col" class="r">vs. closing market</th></tr></thead><tbody id="fit"></tbody></table></div>
 </div>
 <p class="note"><a href="/sports/track-record/">Full track record</a> · <a href="/sports/methodology/">How the model works</a></p>
@@ -157,7 +157,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 <tr><th scope="row">CollegeFootballData</th><td>College football results, when its key is set (otherwise ESPN)</td><td>hourly in season</td></tr>
 <tr><th scope="row">The Odds API · SportsGameOdds</th><td>Closing sportsbook prices, used only to grade the model after games; not shown as lines</td><td>daily in season</td></tr>
 <tr><th scope="row">Open-Meteo</th><td>Game-day weather for outdoor NFL games (wind, cold, rain)</td><td>daily in season</td></tr>
-<tr><th scope="row">nflverse</th><td>NFL results back to 1999 and closing lines (used only to set the home edge and test the model)</td><td>seasonal</td></tr>
+<tr><th scope="row">nflverse</th><td>NFL results back to 1999, play-by-play efficiency (EPA) behind the team and quarterback ratings, and closing lines (used to set the home edge and test the model)</td><td>seasonal</td></tr>
 <tr><th scope="row">Deezer · Last.fm · MusicBrainz</th><td>Song previews, artist catalog and tags, release dates and countries</td><td>on play · weekly</td></tr>
 </tbody></table></div>
 </section>
@@ -208,7 +208,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
   });
   get('/data/validation.json').then(function (v) {
     var recent = (v.recent || []).filter(function (x) { return Date.now() - new Date(x.at).getTime() < 7 * 86400000; });
-    $('flowGate').innerHTML = '<br>' + fmt(v.checks) + ' checks on the last run · ' + (recent.length ? recent.length + ' hold-back' + (recent.length === 1 ? '' : 's') + ' this week' : 'nothing held back this week');
+    $('flowGate').innerHTML = '<br>' + fmt(v.checks) + ' checks in the last full check' + (v.at ? ' (' + ago(v.at) + ')' : '') + ' · ' + (recent.length ? recent.length + ' hold-back' + (recent.length === 1 ? '' : 's') + ' this week' : 'nothing held back this week');
   }, function () { $('flowGate').innerHTML = '<br>Check results could not be loaded right now.'; });
   $('flowNow').innerHTML = '<br>Your clock: ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
@@ -227,9 +227,16 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
     var thru = T.updated ? new Date(T.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + new Date(T.updated).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
     var ex = (T.excluded || []).map(function (k) { return LG[k] || k.toUpperCase(); });
     var pc = function (x) { return Math.round(x * 100) + '%'; };
+    // a pooled hit rate leans on whichever league has the most games; say so when one league is a big share
+    var mixNote = function (L, n) {
+      var top = Object.keys(L).map(function (k) { return [k, ((L[k] || {}).stats || {})]; }).filter(function (x) { return x[1].n; })
+        .sort(function (p, q) { return q[1].n - p[1].n; })[0];
+      if (!top || !n || top[1].n / n < 0.35) return '';
+      return ' · ' + pc(top[1].n / n) + ' of picks are ' + (LG[top[0]] || top[0].toUpperCase()) + ' (' + pc(top[1].acc) + ' right, home team won ' + pc(top[1].homeRate) + '); per-league results on the track record page';
+    };
     var c = [
       ['Graded through', thru, fmt(a.decided) + ' of ' + fmt(a.n) + ' picks had a clear favorite and a winner (ties and near-50/50 calls are left out of win %)'],
-      ['Picked the winner', pc(a.acc), 'home team won ' + pc(a.homeRate)],
+      ['Picked the winner', pc(a.acc), 'home team won ' + pc(a.homeRate) + mixNote(T.leagues || {}, a.n)],
       ['Brier score', a.brier.toFixed(3).replace(/^0/, ''), 'coin flip .250' + (typeof a.homeBrier === 'number' ? ' · always-home ' + a.homeBrier.toFixed(3).replace(/^0/, '') : '') + ' · lower is better · closing market: see the table below'],
     ];
     $('trk').innerHTML = c.map(function (x) { return '<div class="n spt"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div><div class="d">' + esc(x[2]) + '</div></div>'; }).join('') + missTile(T.leagues || {}) +
@@ -253,6 +260,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
   }, function () { $('trk').innerHTML = '<p class="note">The track-record file did not load.</p>'; });
 
   get('/data/sports/model/tuned.json').then(function (t) {
+    var gaps = [];
     var rows = Object.keys(LG).filter(function (k) { return t[k] && t[k].seasons; }).map(function (k) {
       var x = t[k];
       var base = (x.folds || []).map(function (f) { return (f.preset || {}).logloss; }).filter(function (v) { return v > 0; });
@@ -260,11 +268,14 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
       var mk = x.market || {}, pair = mk.model && mk.market ? mk : mk.winChance, mkt = '—', mtitle = '';
       if (pair && pair.model && pair.market && pair.market.logloss > 0) {
         var gap = (pair.model.logloss - pair.market.logloss) / pair.market.logloss * 100;
-        mkt = (gap > 0 ? 'market ' + gap.toFixed(1) + '% better' : 'model ' + Math.abs(gap).toFixed(1) + '% better');
+        mkt = (gap > 0 ? 'market ' + gap.toFixed(1) + '% better' : 'model ' + Math.abs(gap).toFixed(1) + '% better') + ' · ' + fmt(pair.games || mk.games) + ' games';
+        gaps.push(gap);
         mtitle = ' title="Log loss ' + pair.model.logloss.toFixed(4) + ' (model) vs ' + pair.market.logloss.toFixed(4) + ' (closing market), ' + fmt(pair.games || mk.games) + ' games, ' + mk.seasons[0] + '–' + mk.seasons[1] + '"';
       }
       return '<tr><th scope="row">' + LG[k] + '</th><td class="r">' + x.seasons[0] + '–' + x.seasons[1] + '</td><td class="r">' + fmt(x.games) + '</td><td class="r">' + (x.adopt && rel !== null ? (rel * 100).toFixed(1) + '%' : 'kept simple') + '</td><td class="r"' + mtitle + '>' + mkt + '</td></tr>';
     });
+    var mb = gaps.filter(function (g) { return g > 0; }).length;
+    $('fitSum').textContent = gaps.length ? ' On the latest fit the market was more accurate in ' + (mb === gaps.length ? 'all ' + gaps.length : mb + ' of ' + gaps.length) + ' leagues with market data.' : '';
     $('fit').innerHTML = rows.length ? rows.join('') + (t.updated ? '<tr><td colspan="5" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</td></tr>' : '')
       : '<tr><td colspan="5" class="note">Collecting games: results appear after the first full season is fit.</td></tr>';
   }, function () { if (!$('fit').children.length) $('fit').innerHTML = '<tr><td colspan="5" class="note">The model fit results could not be loaded right now.</td></tr>'; });
