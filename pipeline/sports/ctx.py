@@ -406,10 +406,11 @@ def _current(lg):
 
 def job_collect_current():
     """Box scores for the current season's finished games (new ones only), so player values stay current. The same rows
-    carry ESPN's closing line, which track.py uses to grade picks against the close (NHL is collected for that alone)."""
+    carry ESPN's closing line, which track.py uses to grade picks against the close (NHL and NFL are collected for that
+    alone; the NFL's own player data comes from nflverse)."""
     from . import lab
     out = {}
-    for lg in ("nba", "ncaaf", "ncaab", "nhl"):
+    for lg in ("nba", "ncaaf", "ncaab", "nhl", "nfl"):
         year = (read(f"model/{lg}.json") or {}).get("season")
         if not year:
             continue

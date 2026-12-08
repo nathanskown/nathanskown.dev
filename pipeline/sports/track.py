@@ -11,8 +11,9 @@ Backtest (daily run)
   strictly before it. It shows how the same method would have done on games that are already
   over. It is a backtest, not a track record, and the page labels it that way.
 
-MLB is not logged yet (its projections leave out starting pitchers, which decide most of a baseball
-game's odds). Games ESPN postpones or cancels are dropped, not graded."""
+MLB is logged too: its projections carry the announced starting pitchers (model.spEdges), which a pick picks up once
+the starters are announced, as it is refreshed every run until first pitch. Games ESPN postpones or cancels are dropped,
+not graded."""
 import glob
 import math
 import re
@@ -22,7 +23,7 @@ from statistics import NormalDist
 from .common import DATA, read, write, now_iso
 from . import model as M
 
-LEAGUES = ["nfl", "ncaaf", "nhl", "nba", "ncaab", "ncaah"]
+LEAGUES = ["nfl", "ncaaf", "mlb", "nhl", "nba", "ncaab", "ncaah"]
 WEEKLY = {"nfl", "ncaaf"}                  # leagues whose schedule is grouped by week
 BUCKETS = [(0.5, 0.55), (0.55, 0.6), (0.6, 0.65), (0.65, 0.75), (0.75, 1.01)]
 RECENT, PENDING = 40, 40
@@ -258,7 +259,7 @@ def totals_score(rows):
 
 def summarize(now=None):
     now = now or datetime.now(timezone.utc)
-    out = {"updated": now_iso(), "leagues": {}, "excluded": ["mlb"]}
+    out = {"updated": now_iso(), "leagues": {}, "excluded": []}
     stamps = [(read(f"odds/{lg}.json") or {}).get("updated") for lg in LEAGUES]
     out["marketAsOf"] = max((x for x in stamps if x), default=None)     # when the market lines on file were last refreshed
     every = []
