@@ -14,7 +14,10 @@ import numpy as np
 
 from .common import now_iso, read, write
 
-CONF = {"nfl": dict(K=20, hfa=48, rev=1 / 3, mov="log"), "nba": dict(K=20, hfa=100, rev=0.25, mov="log"),
+# NBA home edge 70 (was FiveThirtyEight's 100): home advantage shrank after 2020, and on held-out seasons 70 beat 100 in
+# four of the five newest (2022-2026 gain 0.0071 vs 0.0046) and was better than no Elo in all eight; 100 left the blend
+# leaning home by about 0.8 points between equal teams. NHL 30 tested best among 20/30/45.
+CONF = {"nfl": dict(K=20, hfa=48, rev=1 / 3, mov="log"), "nba": dict(K=20, hfa=70, rev=0.25, mov="log"),
         "nhl": dict(K=6, hfa=30, rev=0.3, mov="hockey"), "ncaab": dict(K=38, hfa=110, rev=0.4, mov="log"),
         "ncaaf": dict(K=30, hfa=80, rev=0.4, mov="log")}
 WEIGHTS = [0.0, 0.1, 0.15, 0.2, 0.25, 0.3]

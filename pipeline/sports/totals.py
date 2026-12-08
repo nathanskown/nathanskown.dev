@@ -5,7 +5,8 @@ with older days counting less (half-life HL days) and last season carried in at 
     home points = league average + home offense - away defense + home edge / 2, and the same for the away side.
 Teams with fewer than MIN_GP games in the data share one pooled rating (college non-D-I opponents). Settings were
 chosen on 2019-22 seasons and checked on 2023 onward against closing totals (lab files): the model's miss is a little
-larger than the closing line's and picking overs and unders against the line has been break-even, so these are a
+larger than the closing line's (MU_HL, the half-life of the league scoring average, was
+added in 2026-12 after a 2023-26 backtest: NBA average miss 14.976 -> 14.965 and season bias near zero, NCAAB 13.409 -> 13.404) and picking overs and unders against the line has been break-even, so these are a
 baseline for context, not picks. The backtest below is re-run on the newest complete season each day.
 
 Writes data/sports/model/totals_{lg}.json: {"games": {"start16|home|away": [total, home, away]}, "backtest": {...}}."""
@@ -16,9 +17,9 @@ import numpy as np
 from . import history
 from .common import now_iso, read, write
 
-CONF = {"nba": dict(K=10, HL=20, CARRY=0.6, HOME=0.0, MIN_GP=5),
+CONF = {"nba": dict(K=10, HL=20, CARRY=0.6, HOME=0.0, MIN_GP=5, MU_HL=15),
         "nhl": dict(K=40, HL=120, CARRY=0.6, HOME=0.0, MIN_GP=5),
-        "ncaab": dict(K=6, HL=40, CARRY=0.6, HOME=0.0, MIN_GP=8),
+        "ncaab": dict(K=6, HL=40, CARRY=0.6, HOME=0.0, MIN_GP=8, MU_HL=15),
         "ncaaf": dict(K=8, HL=120, CARRY=0.6, HOME=0.0, MIN_GP=4)}
 
 
@@ -42,6 +43,7 @@ def _walk(G, c, upcoming=(), score_from=None):
     pool = len(teams); n = pool + 1
     idx = lambda t: ix.get(t, pool)
     f = 0.5 ** (1 / c["HL"])
+    fm = 0.5 ** (1 / c["MU_HL"]) if c.get("MU_HL") else 1.0     # the league's scoring level fades too (MU_HL days)
     A = np.zeros((2 * n, 2 * n)); b = np.zeros(2 * n); prior = np.zeros(2 * n)
     mu_s = mu_w = 0.0
     byday = {}
@@ -58,6 +60,7 @@ def _walk(G, c, upcoming=(), score_from=None):
         if last:
             dd = (date.fromisoformat(day) - date.fromisoformat(last)).days
             A *= f ** dd; b *= f ** dd
+            mu_s *= fm ** dd; mu_w *= fm ** dd
         last = day
         rows = byday[(y, day)]
         if score_from is not None and y >= score_from and mu_w:
@@ -78,6 +81,7 @@ def _walk(G, c, upcoming=(), score_from=None):
         if last:
             dd = max(0, (datetime.now(timezone.utc).date() - date.fromisoformat(last)).days)
             A *= f ** dd; b *= f ** dd
+            mu_s *= fm ** dd; mu_w *= fm ** dd
         sol = np.linalg.solve(A + c["K"] * np.eye(2 * n), b + c["K"] * prior)
         mu = mu_s / mu_w
         for d, h0, a0, neutral in upcoming:
