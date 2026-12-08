@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-08T15:49:57+00:00",
+ "updated": "2026-12-08T21:09:29+00:00",
  "items": [
+  {
+   "at": "2026-12-08T21:09:05+00:00",
+   "msg": "Sports: refresh twice an hour through the game window so every pick gets a last update shortly before its start"
+  },
   {
    "at": "2026-12-08T15:49:33+00:00",
    "msg": "Credibility pass 2: fixes from the skeptical-analyst review"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-02T18:26:43+00:00",
    "msg": "Credibility pass: honest empty states, clearer odds and labels, complete sources"
-  },
-  {
-   "at": "2026-12-02T16:57:12+00:00",
-   "msg": "Add Redrawn themes, a share card, and a streak archive (#155)"
   }
  ]
 }
