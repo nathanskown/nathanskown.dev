@@ -62,8 +62,10 @@ def lookup(idx, h, a, start, tol_min=TOL_MIN):
 
 
 def closing(lg, model=None):
-    """{ESPN event id: (closing home margin, no-vig home win chance, closing total)} from this season's lab file
-    (ESPN pickcenter, collected daily). Used only to grade picks against the close; never fed into a forecast."""
+    """{ESPN event id: (closing home margin, no-vig home win chance, closing total, home team id)} from this season's lab
+    file (ESPN pickcenter, collected daily). The home id says which side the line is from: ESPN can swap which team it
+    lists as home for a neutral-site game, so track.py turns the line round when the pick has the other side as home.
+    Used only to grade picks against the close; never fed into a forecast."""
     year = (model or {}).get("season")
     rows = ((read(f"lab/{lg}_{year}.json") or {}).get("g") or {}) if year else {}
     sg = (model or {}).get("sigma") or 13.0
@@ -73,7 +75,7 @@ def closing(lg, model=None):
         mk = float(r["sp"]) if r.get("sp") is not None and lg not in PUCK else (sg * _norm_inv(p) if p is not None else None)
         if mk is None:
             continue
-        out[eid] = (mk, p if p is not None else M.phi(mk / sg), r.get("tot"))
+        out[eid] = (mk, p if p is not None else M.phi(mk / sg), r.get("tot"), r.get("h"))
     return out
 
 
