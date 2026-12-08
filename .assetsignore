@@ -15,6 +15,7 @@ CLAUDE.md
 **/__pycache__
 data/finance/cusip_map.json
 data/finance/earnings_cache.json
+data/finance/sec_releases.json
 data/finance/ipo_cache.json
 data/sports/model/_games_*
 data/sports/track/_picks_*

@@ -248,7 +248,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size:var(--fs)">
 <a href="{{rp.newsUrl}}" target="_blank" rel="noopener" style="border: 1px solid #3D2C13; padding: 6px 10px">News ↗</a>
-<a href="{{rp.secUrl}}" target="_blank" rel="noopener" style="border: 1px solid #3D2C13; padding: 6px 10px">8-K filings ↗</a>
+<a href="{{rp.secUrl}}" target="_blank" rel="noopener" style="border: 1px solid #3D2C13; padding: 6px 10px">{{rp.secLabel}}</a>
 <a href="{{rp.quoteHref}}" style="border: 1px solid #3D2C13; padding: 6px 10px">Quote page</a>
 </div>
 </article>
@@ -379,7 +379,7 @@ class Component extends DCLogic {
         epsColor: res === 'beat' ? UP : res === 'miss' ? DN : '#C99442',
         ly: r.lastYearEps === null || r.lastYearEps === undefined ? '—' : F.usd(r.lastYearEps, 2), growth: g === null ? '' : F.pct(g, 1) + ' YoY', growthColor: (g || 0) >= 0 ? UP : DN,
         nEst: r.nEst ? String(r.nEst) : '—', mcap: F.money(r.mcap, 0) + ' mkt cap',
-        newsUrl: 'https://finance.yahoo.com/quote/' + r.sym + '/news', secUrl: 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=' + r.sym + '&type=8-K',
+        newsUrl: 'https://finance.yahoo.com/quote/' + r.sym + '/news', secUrl: r.release || ('https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=' + r.sym + '&type=8-K'), secLabel: r.release ? 'Press release ↗' : '8-K filings ↗',
         quoteHref: 'Main.dc.html?sym=' + r.sym };
     });
     var todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });

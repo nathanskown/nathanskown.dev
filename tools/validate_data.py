@@ -61,7 +61,18 @@ def dashboard(d, c):
         c.ok(finite(s.get("pct")) and abs(s["pct"]) < 20, f"sector {s.get('name')} move {s.get('pct')}")
 
 
+SEC_DOC = "https://www.sec.gov/Archives/edgar/data/"
+
+
+def sec_links(rows, c, what):
+    """Press-release links must point at an SEC filing document, never anywhere else."""
+    for x in rows or []:
+        u = x.get("release")
+        c.ok(u is None or (isinstance(u, str) and u.startswith(SEC_DOC)), f"{what} press-release link {u!r} is not an SEC filing")
+
+
 def quote(d, c):
+    sec_links(d.get("eightK"), c, f"{d.get('sym')} 8-K")
     q = d.get("quote") or {}
     c.ok(d.get("sym"), "quote file has no symbol")
     if q:
@@ -91,6 +102,7 @@ def headlines(d, c):
 
 
 def earnings(d, c):
+    sec_links(d.get("recent"), c, "earnings")
     sc = d.get("score") or {}
     for k in ("beatPct",):
         v = sc.get(k)

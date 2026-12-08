@@ -398,6 +398,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section class="t-card" aria-label="Recent 8-K filings" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <h2 style="margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Recent 8-K filings</h2>
+<div style="font-size:var(--fs-sm); color: #A87933; margin-bottom: 4px">SEC EDGAR · earnings rows open the press release</div>
 <sc-for list="{{eightK}}" as="ek" hint-placeholder-count="4">
 <a href="{{ek.url}}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #221909; color: #FFB84D; font-size: var(--fs)"><span>{{ek.items}}</span><span class="dim" style="flex: none">{{ek.d}}</span></a>
 </sc-for>
@@ -753,7 +754,7 @@ class Component extends DCLogic {
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })
           .map(function (i) { return EIGHTK[i] || 'Item ' + i; });
-        return { url: e.url, d: F.day(e.date), items: names.length ? names.join(' · ') : 'Exhibits only' };
+        return { url: e.release || e.url, d: F.day(e.date), items: names.length ? names.join(' · ') : 'Exhibits only' };
       }),
       hasOwn: !!O, noOwn: !O, noOwnText: Q.onDemand ? 'No 13F page for this security: it has fewer than 30 institutional holders or its CUSIP could not be matched to a ticker.' : '13F data builds once a month from the SEC\'s quarterly data sets.', ownPeriod: O ? quarter(O.period) : '', ownInst: O ? F.n(O.inst, 1) + '%' : '',
       ownChg: O && O.instChg !== null ? F.arrow(O.instChg) + ' ' + (O.instChg >= 0 ? '+' : '−') + F.n(Math.abs(O.instChg), 1) + ' pts QoQ' : '',

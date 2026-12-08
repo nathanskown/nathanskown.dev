@@ -600,7 +600,9 @@ def quote_page(sym, info, mem, spx_daily, cal):
     # an empty list means "membership unavailable" (member: None), not "not a member"
     idx += [{"name": "Russell 1000", "member": (sym in mem["r1000"]) if mem.get("r1000") else None},
             {"name": "Russell 2000", "member": (sym in mem["r2000"]) if mem.get("r2000") else None}]
-    eight_k = [{"date": f["filingDate"], "items": f.get("items"), "url": sec.filing_url(cik, f["accessionNumber"], f["primaryDocument"])}
+    eight_k = [{"date": f["filingDate"], "items": f.get("items"), "url": sec.filing_url(cik, f["accessionNumber"], f["primaryDocument"]),
+                # results 8-Ks: the press release itself (exhibit 99.1), not the mostly empty cover form
+                "release": attempt(f"8-K release {sym}", sec.earnings_release, cik, f, default=None) if sec.is_results(f) else None}
                for f in filings if f["form"] == "8-K"][:6]
     return {"sym": sym, "name": q["name"] or clean_name(title or sym), "exch": q["exch"], "sector": mem.get("sectors", {}).get(sym) or (sub or {}).get("sicDescription"),
             "updated": now_iso(), "quote": q, "charts": charts,
@@ -638,6 +640,7 @@ def quotes(mem, cal):
                         "sellersActive": own.get("sellersActive", [])[:3] if "sellersActive" in own else None,
                         "read": own["read"], "passive": own["tiles"].get("passive")}
         write(f"quotes/{sym}.json", p)
+    sec.save_releases()
     write("quotes/index.json", {"updated": now_iso(), "tickers": [
         {"sym": s, "name": p["name"], "price": p["quote"]["price"], "pct": p["quote"]["pct"]} for s, p in sorted(pages.items())]})
     return pages
@@ -676,6 +679,28 @@ def surprise_pct(x):
         return None
     e, s = round(x["eps"] + 1e-9, 2), round(x["est"] + 1e-9, 2)
     return 0.0 if e == s else r((e - s) / abs(s) * 100, 1)
+
+
+def _release(x, m):
+    """Attach the SEC press release for a reported quarter: the company's item 2.02 8-K filed from the day before the
+    report date to three days after it. Found links are kept in the earnings memo; a miss is retried after 3 hours."""
+    if m.get("release"):
+        x["release"] = m["release"]
+        return
+    tried = m.get("releaseTried")
+    if tried and datetime.fromisoformat(tried) > datetime.now(timezone.utc) - timedelta(hours=3):
+        return
+    m["releaseTried"] = now_iso()
+    cik = (attempt("sec ticker map", sec.tickers, default={}) or {}).get(x["sym"], (None,))[0]
+    if not cik:
+        return
+    sub = attempt(f"sec filings {x['sym']}", sec.submissions, cik, default=None)
+    d = date.fromisoformat(x["date"])
+    lo, hi = ds(d - timedelta(days=1)), ds(d + timedelta(days=3))
+    f = next((f for f in (sec.recent_filings(sub) if sub else []) if sec.is_results(f) and lo <= f["filingDate"] <= hi), None)
+    url = attempt(f"8-K release {x['sym']}", sec.earnings_release, cik, f, default=None) if f else None
+    if url:
+        x["release"] = m["release"] = url
 
 
 def earnings(mem, live=False):
@@ -769,6 +794,7 @@ def earnings(mem, live=False):
     recent_out = []
     for x in recent:
         key = f"{x['sym']}:{x['date']}"
+        _release(x, memo.setdefault(key, {}))
         recent_out.append({**x, "sector": sect.get(x["sym"]), "move": allmv.get(key), "moveLive": key in live_moves,
                            "result": res[key], "beat": res[key] == "beat", "surprisePct": surprise_pct(x)})
     now_ny = ny_now()
@@ -783,6 +809,7 @@ def earnings(mem, live=False):
         if len(per_day[x["date"]]) < 6:
             per_day[x["date"]].append({**x, "sector": sect.get(x["sym"])})
     themes = headline_themes()
+    sec.save_releases()
     write("earnings_cache.json", {"days": {k: v for k, v in days.items()}, "moves": moves, "movesV": 2, "memo": memo})
     all_cal = [x for v in days.values() for x in v]
     out = {"updated": now_iso(), "season": {"label": label, "qend": ds(qend), "start": ds(start)},
