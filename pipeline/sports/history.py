@@ -167,11 +167,24 @@ def job_history():
 
 
 def load(lg):
-    """{year: [dict, ...]} for every complete stored season, oldest first."""
+    """{year: [dict, ...]} for every complete stored season, oldest first.
+
+    Two kinds of bad rows in older files are left out here, so every model, the tuner, Elo and the totals see the same
+    clean games: exact repeats of a game (same start, teams and score: 39 in college basketball 2013, 19 in MLB 2015,
+    7 in college football 2012, 2 in MLB 2017-18) and 0-0 "finals" in basketball and football, which are games that
+    were never played (60 in college basketball 2013)."""
     seasons = {}
+    no_zero = lg in ("nba", "ncaab", "nfl", "ncaaf")
     for year in range(1990, 2040):
         s = read(f"history/{lg}_{year}.json")
         if s and s.get("complete"):
-            seasons[year] = [{"d": r[0], "h": r[1], "a": r[2], "hs": r[3], "as": r[4], "n": bool(r[5]), "wk": r[6],
-                              "sp": r[7] if len(r) > 7 else None} for r in s["g"]]
+            seen, rows = set(), []
+            for r in s["g"]:
+                key = (r[0], r[1], r[2], r[3], r[4])
+                if key in seen or (no_zero and r[3] == 0 and r[4] == 0):
+                    continue
+                seen.add(key)
+                rows.append({"d": r[0], "h": r[1], "a": r[2], "hs": r[3], "as": r[4], "n": bool(r[5]), "wk": r[6],
+                             "sp": r[7] if len(r) > 7 else None})
+            seasons[year] = rows
     return seasons

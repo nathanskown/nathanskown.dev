@@ -105,6 +105,17 @@ def spread(model, H, A):
     return s
 
 
+def _swapped(pk, g):
+    """True when ESPN now lists the pick's away team as home (it re-labels some neutral-site games after a pick is
+    logged). The pick keeps its own sides, so the score and lines from ESPN have to be turned round to match it."""
+    return (g["h"], g["a"]) == (pk["a"], pk["h"]) and pk["h"] != pk["a"]
+
+
+def _score(pk, g):
+    """(home score, away score) from the pick's side."""
+    return (g["as"], g["hs"]) if _swapped(pk, g) else (g["hs"], g["as"])
+
+
 def _result(hs, as_):
     return 1.0 if hs > as_ else (0.0 if hs < as_ else 0.5)
 
@@ -168,8 +179,8 @@ def update_picks(lg, now=None):
             picks.pop(eid, None)
             continue
         if pk and "hs" in pk:                             # already graded; ESPN sometimes corrects a final score
-            if g["done"] and g.get("hs") is not None and g.get("as") is not None and (pk["hs"], pk["as"]) != (g["hs"], g["as"]):
-                pk.update({"hs": g["hs"], "as": g["as"]})
+            if g["done"] and g.get("hs") is not None and g.get("as") is not None and (pk["hs"], pk["as"]) != _score(pk, g):
+                pk["hs"], pk["as"] = _score(pk, g)          # also repairs picks graded before sides were matched
             continue
         start = _parse(g["d"])
         if not g["done"] and start > now:                 # not started: save or refresh
@@ -188,7 +199,8 @@ def update_picks(lg, now=None):
             if t:
                 picks[eid]["t"] = round(float(t[0]), 1)  # house projected total (totals.py), logged so totals can be graded too
         elif pk and g["done"] and g.get("hs") is not None and g.get("as") is not None:
-            pk.update({"hs": g["hs"], "as": g["as"], "d": g["d"]})
+            hs, as_ = _score(pk, g)
+            pk.update({"hs": hs, "as": as_, "d": g["d"]})
             graded += 1
     lined = closed = 0
     for eid, pk in picks.items():                     # graded games: fill in market numbers the live pass missed
@@ -199,12 +211,17 @@ def update_picks(lg, now=None):
             if mk is not None:
                 pk["mk"], pk["mp"] = round(mk[0], 2), round(mk[1], 4)
                 lined += 1
-        if pk.get("cp") is None and eid in close:     # ESPN closing line, once the daily box-score pass has the game
-            ck, cp, ct = close[eid]
-            pk["ck"], pk["cp"] = round(ck, 2), round(cp, 4)
+        if eid in close:                              # ESPN closing line, once the daily box-score pass has the game
+            ck, cp, ct, home = close[eid]
+            if home is not None and home == pk["a"] and home != pk["h"]:
+                ck, cp = -ck, 1 - cp                  # the line is from the other side (ESPN swapped home and away)
+            ck, cp = round(ck, 2), round(cp, 4)
+            if (pk.get("ck"), pk.get("cp")) != (ck, cp):    # set once, or put right if an earlier run had the sides crossed
+                if pk.get("cp") is None:
+                    closed += 1
+                pk["ck"], pk["cp"] = ck, cp
             if ct is not None:
                 pk["ct"] = float(ct)
-            closed += 1
     write(f"track/_picks_{lg}.json", store)
     return {"added": added, "graded": graded, "total": len(picks), "lineFilled": lined, "closeFilled": closed}
 
