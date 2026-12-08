@@ -70,7 +70,8 @@ Terminal style everywhere, including one-off pages like About and Career:
     with a source link beside them and the date it was written shown on the page.
 - Approved sources: SEC EDGAR, FRED, Yahoo Finance, U.S. Treasury, Nasdaq, Kalshi, iShares, Wikipedia (index lists),
   ESPN public API, MLB Stats API, NHL API (api-web.nhle.com, api.nhle.com), MoneyPuck, nflverse, CollegeFootballData, The Odds API, SportsGameOdds,
-  Deezer, Last.fm, MusicBrainz.
+  Deezer, Last.fm, MusicBrainz, Federal Reserve, CNBC, MarketWatch, Business Wire, PR Newswire (headlines),
+  OpenFIGI, Open-Meteo.
 - **New source → stop and ask the owner first.** If approved, it must be free and public, its terms must allow
   automated use, and it gets added to the "Sources and what they feed" table on `under-the-hood/index.html` in
   the same change (plus the CSP `connect-src` in `worker/index.js` if the browser calls it directly).
@@ -116,7 +117,8 @@ On the site **or anywhere in the public repo** (including commit messages):
 
 ## Betting lines
 Sportsbook lines **may** be shown when they're labeled with the source and the time, never as a tip or "best bet".
-Under the Hood still says "no betting lines shown anywhere". Update that sentence the first time a page shows lines.
+Today closing prices are used only to grade the sports model (track record page). Under the Hood says so ("no lines
+are shown as tips or picks"); keep that sentence true if lines are ever shown on a page.
 
 ## Shipping
 - Never push, merge or deploy without the owner's explicit "yes" for that specific change. Use `/ship`.
