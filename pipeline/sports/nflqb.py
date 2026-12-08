@@ -27,7 +27,7 @@ import math
 
 import numpy as np
 
-from .common import SESSION, UA, read, write, now_iso
+from .common import get, read, write, now_iso
 
 NV = "https://github.com/nflverse/nflverse-data/releases/download/"
 GAMES_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
@@ -42,10 +42,9 @@ AB2ID = {"ARI": "22", "ATL": "1", "BAL": "33", "BUF": "2", "CAR": "29", "CHI": "
 
 
 def _csv(url):
-    r = SESSION.get(url, headers={"User-Agent": UA}, timeout=180)
-    if r.status_code != 200:
-        raise RuntimeError(f"{url.rsplit('/', 1)[-1]}: HTTP {r.status_code}")
-    return csv.DictReader(io.StringIO(r.text))
+    # a stalled download gives up after 60s and is tried again (3 tries), so one slow fetch can't sink the whole job
+    text = get(url, kind="text", tries=3, timeout=60)
+    return csv.DictReader(io.StringIO(text))
 
 
 def _season_perf(year):
