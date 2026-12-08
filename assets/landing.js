@@ -410,7 +410,11 @@
     }
     // yields move in basis points, everything else in percent
     function chgTxt(t, up, sign) {
-      if (t.id === 'tnx' && t.chg != null) return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + Math.abs(Math.round(t.chg * 100)) + ' bp';
+      if (t.id === 'tnx' && t.chg != null) {
+        var bp = Math.abs(t.chg * 100);
+        if (bp < 0.05) return 'unch';
+        return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + bp.toFixed(bp < 1 ? 1 : 0) + ' bp';
+      }
       return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + Math.abs(t.pct || 0).toFixed(2) + '%';
     }
     /* Which US stock session the index numbers are from, in New York time. While that session is open: 'TODAY'.
@@ -474,11 +478,17 @@
         var tk2 = d.tiles.filter(function (t) { return t.price != null; });
         tk2 = sl ? tk2.filter(inSess).concat(tk2.filter(function (t) { return !inSess(t); })) : tk2;
         var firstOther = sl ? (tk2.filter(function (t) { return !inSess(t); })[0] || {}).id : null;
+        // round-the-clock items whose last trade is more than 45 minutes old (an overseas close, a quiet FX hour) say when
+        var tAt = function (t) {
+          if (!t.time || inSess(t) || Date.now() - t.time * 1000 < 45 * 60000) return '';
+          var d = new Date(t.time * 1000), today = d.toDateString() === new Date().toDateString();
+          return ' <span>· ' + (today ? '' : d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase() + ' ') + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '</span>';
+        };
         var one = tk2.map(function (t) {
           var up = (t.pct || 0) >= 0, dp = t.price < 10 ? 4 : 2;
           return (t.id === firstOther ? '<span class="nk-tk"><b>LATEST ›</b></span>' : '') + '<a class="nk-tk' + (up ? '' : ' nk-dn') + '" href="/finance/"><b>' + esc(NAMES[t.id] || t.name) + '</b> ' +
             (t.id === 'tnx' ? t.price.toFixed(2) + '%' : t.price.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })) +
-            ' <span>' + chgTxt(t, up, false) + '</span></a>';
+            ' <span>' + chgTxt(t, up, false) + '</span>' + tAt(t) + '</a>';
         }).join('');
         // the second copy only exists to make the loop seamless: hide it from screen readers and the Tab key
         tk.innerHTML = '<div class="nk-tick-run">' + one + '</div><div class="nk-tick-run" aria-hidden="true">' + one.replace(/<a /g, '<a tabindex="-1" ') + '</div>';

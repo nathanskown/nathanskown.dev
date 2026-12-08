@@ -142,7 +142,7 @@ async function sportsHtml(origin, ctx, team) {
   if (lists.every((x) => x === null)) return "";
   const all = [].concat(...lists.filter(Boolean)).sort((a, b) => a.at - b.at);
   const shown = all.slice(0, 24);
-  return `<h2>Today's games · ${esc(day)}</h2>`
+  return `<h2>Pro games today · ${esc(day)}</h2>`
     + (shown.length ? `<table><tbody>${shown.map(gameRow).join("")}</tbody></table>` + (all.length > shown.length ? `<p class="dim">+${all.length - shown.length} more games today.</p>` : "")
       : "<p>No NFL, NBA, NHL or MLB games today.</p>")
     + gamesNote();
@@ -227,8 +227,13 @@ function hoodPage(resp, url, env, ctx) {
       const a = (T && T.all) || {};
       if (!a.n) return '<p class="note">Collecting games: the scorecard appears once the first picks are graded.</p>';
       const pc = (x) => Math.round(x * 100) + "%";
-      return [["Picks graded", fmt(a.n), fmt(a.decided) + " decided"], ["Picked the winner", pc(a.acc), "home team won " + pc(a.homeRate)],
-        ["Brier score", a.brier.toFixed(3).replace(/^0/, ""), "coin flip .250 · always-home " + (a.homeBrier || 0).toFixed(3).replace(/^0/, "") + " · lower is better"]]
+      // same cards as the page's own scorecard (under-the-hood/index.html), minus the per-league miss tile
+      const thru = T.updated ? new Date(T.updated).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " ET" : "—";
+      const top = Object.entries(T.leagues || {}).map(([k, v]) => [k, (v && v.stats) || {}]).filter((x) => x[1].n).sort((p, q) => q[1].n - p[1].n)[0];
+      const mix = top && top[1].n / a.n >= 0.35 ? " · " + pc(top[1].n / a.n) + " of picks are " + (LG_NAME[top[0]] || top[0].toUpperCase()) + " (" + pc(top[1].acc) + " right, home team won " + pc(top[1].homeRate) + "); per-league results on the track record page" : "";
+      return [["Graded through", thru, fmt(a.decided) + " of " + fmt(a.n) + " picks had a clear favorite and a winner (ties and near-50/50 calls are left out of win %)"],
+        ["Picked the winner", pc(a.acc), "home team won " + pc(a.homeRate) + mix],
+        ["Brier score", a.brier.toFixed(3).replace(/^0/, ""), "coin flip .250" + (typeof a.homeBrier === "number" ? " · always-home " + a.homeBrier.toFixed(3).replace(/^0/, "") : "") + " · lower is better · closing market: see the table below"]]
         .map((x) => `<div class="n spt"><div class="k">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="d">${esc(x[2])}</div></div>`).join("");
     }))
     .on("#cal", fill(async () => '<text x="280" y="125" fill="#7fc78a" font-size="14" text-anchor="middle">The chart draws when JavaScript is on.</text>'))
@@ -242,7 +247,7 @@ function hoodPage(resp, url, env, ctx) {
         let mkt = "—";
         if (pair && pair.model && pair.market && pair.market.logloss > 0) {
           const gap = (pair.model.logloss - pair.market.logloss) / pair.market.logloss * 100;
-          mkt = gap > 0 ? "market " + gap.toFixed(1) + "% better" : "model " + Math.abs(gap).toFixed(1) + "% better";
+          mkt = (gap > 0 ? "market " + gap.toFixed(1) + "% better" : "model " + Math.abs(gap).toFixed(1) + "% better") + " · " + fmt(pair.games || mk.games) + " games";
         }
         return `<tr><th scope="row">${LG_NAME[k]}</th><td class="r">${x.seasons[0]}–${x.seasons[1]}</td><td class="r">${fmt(x.games)}</td><td class="r">${x.adopt && rel !== null ? (rel * 100).toFixed(1) + "%" : "kept simple"}</td><td class="r">${mkt}</td></tr>`;
       });
