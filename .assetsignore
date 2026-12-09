@@ -33,3 +33,7 @@ data/sports/status-lab.json
 # full-size originals of the Zombie Tower art (the game uses the smaller copies next to them)
 wip/zombie-tower/play/art/_source
 data/sports/model/_sched_*
+# private family archive: never served as a file, even from a local deploy
+family-handoff
+family-import-out
+.dev.vars

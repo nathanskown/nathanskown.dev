@@ -1,0 +1,4 @@
+# for tools/family_import (run on your own computer): python3 -m pip install -r tools/family_import/requirements.txt
+# PDFs also need pdftoppm (Mac: brew install poppler), and uploads need Node.js for wrangler.
+Pillow>=10.0
+pypdf>=4.0
