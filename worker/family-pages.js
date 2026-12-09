@@ -1,105 +1,128 @@
 // Pages of the private family archive, drawn on the server from the D1 database (worker/family.js decides who sees
-// them). Same terminal look as the rest of the site, in the home green. No page here is a static file.
+// them). On purpose this does NOT use the public site's terminal look: it is a quiet, neutral design of its own
+// (system fonts, light and dark to match the device), so nothing about it ties it to the public site. No page here
+// is a static file, and no script runs on these pages.
 
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const CSS = `
-:root{--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-md:15px;--fs-lg:16px;--ls:1}@media (max-width:760px){:root{--fs-sm:13.5px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}}
-:root{--g:#8dff9c;--bg:#020402;--ok:#4ade80;--warn:#ffb84d;--bad:#ff5f56;
---hi:color-mix(in srgb,var(--g) 55%,#ffffff);--dim:color-mix(in srgb,var(--g) 76%,#000000);
---line:color-mix(in srgb,var(--g) 22%,#000000);--band:color-mix(in srgb,var(--g) 15%,#000000);
---hover:color-mix(in srgb,var(--g) 11%,#000000);--glow:color-mix(in srgb,var(--g) 38%,transparent)}
+:root{color-scheme:light dark;
+--bg:#f6f5f2;--card:#ffffff;--ink:#1c1b19;--ink2:#57534e;--ink3:#6f6a64;--line:#e5e2dc;--line2:#d6d2ca;
+--soft:#efede8;--accent:#3f3b36;--accent-ink:#ffffff;--stage:#e9e6e0;
+--ok-bg:#e6f0e3;--ok-ink:#2f5a2a;--warn-bg:#f6ecd9;--warn-ink:#7a5212;--bad:#a8322a;
+--radius:14px;--shadow:0 1px 2px rgba(28,27,25,.04),0 4px 16px rgba(28,27,25,.05);
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--serif:ui-serif,"New York",Charter,"Iowan Old Style",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{
+--bg:#161514;--card:#1f1e1c;--ink:#efece7;--ink2:#b9b4ac;--ink3:#9c968d;--line:#2e2c29;--line2:#3a3834;
+--soft:#262522;--accent:#e9e5de;--accent-ink:#161514;--stage:#121110;
+--ok-bg:#24321f;--ok-ink:#b5d8a8;--warn-bg:#3a2f1a;--warn-ink:#ebc982;--bad:#f08a80;
+--shadow:0 1px 2px rgba(0,0,0,.3)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--g);font:var(--fs)/1.5 'IBM Plex Mono',ui-monospace,monospace;text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:96;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.09) 3px,rgba(0,0,0,0) 4px)}
-a{color:var(--hi)}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:1px solid var(--hi);outline-offset:2px}
-::selection{background:var(--g);color:#000}
-:where(button,input){font-family:inherit;color:inherit}
-.skip{position:absolute;left:8px;top:-60px;background:var(--g);color:#000;padding:8px 14px;z-index:99}.skip:focus{top:8px}
-.tb{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 10px;background:#0a0d0a;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
-.brand{font-weight:600;color:var(--hi);letter-spacing:.05em;text-decoration:none}
-.chip{border:1px solid var(--line);background:#000;padding:1px 8px;color:var(--dim)}
-.live{display:inline-flex;align-items:center;gap:6px;color:var(--hi);margin-left:auto}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
-.cmd{display:flex;align-items:stretch;margin:6px 10px 8px;border:1px solid var(--line);background:#000;min-height:44px}
-.cmd:focus-within{border-color:var(--g)}
-.prompt{display:flex;align-items:center;padding:0 12px;background:var(--g);color:#000;text-shadow:none;font-weight:600;letter-spacing:calc(.08em*var(--ls,1));white-space:nowrap}
-.cmd input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--hi);font-size:16px;padding:0 12px;caret-color:var(--g)}
-.cmd input::placeholder{color:var(--dim);opacity:1}
-.cmd button{min-width:64px;padding:0 16px;background:none;border:0;border-left:1px solid var(--line);color:var(--hi);font-weight:600;letter-spacing:calc(.12em*var(--ls,1));cursor:pointer}
-.cmd button:hover{background:var(--g);color:#000;text-shadow:none}
-.fbar{display:flex;align-items:stretch;flex-wrap:wrap;background:var(--g);color:#000;text-shadow:none;font-size:var(--fs-lg);font-weight:500}
-.fbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-left:1px solid rgba(0,0,0,.35);color:#000;text-decoration:none}
-.fbar a:first-child{border-left:0}
-.fbar a:hover{background:#000;color:var(--g)}
-.fbar .r{margin-left:auto}
-.sub{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;padding:4px 10px;border-bottom:1px solid var(--line);color:var(--hi)}
-.sub a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--g)}
-.sub a:hover{color:var(--hi);text-decoration:underline}
-main{max-width:1100px;margin:0 auto;padding:14px 10px 60px}
-h1{font-family:VT323,monospace;font-weight:400;font-size:52px;line-height:1;margin:6px 0 8px;color:#fff;text-shadow:0 0 14px var(--glow);overflow-wrap:anywhere}
-.p{border:1px solid var(--line);background:#000;margin:0 0 16px}
-.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:3px 12px;min-height:32px;background:var(--band);color:var(--hi);font-size:var(--fs-md)}
-.ph h2{margin:0;font:inherit;font-weight:600;letter-spacing:calc(.1em*var(--ls,1));text-transform:uppercase}
-.ph .n{color:#000;background:var(--g);padding:0 6px;font-weight:600;text-shadow:none}
-.ph .meta{margin-left:auto;color:var(--dim);font-size:var(--fs-sm)}
-.pb{padding:12px}
-.dim{color:var(--dim)}
-.note{color:var(--dim);font-size:var(--fs-sm)}
-.b{display:inline-block;padding:0 7px;font-size:var(--fs-xs);font-weight:600;letter-spacing:calc(.08em*var(--ls,1));color:#000;text-shadow:none;vertical-align:middle}
-.b.ok{background:var(--ok)}.b.warn{background:var(--warn)}
-dl.v{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0}
-dl.v dt{color:var(--dim)}dl.v dd{margin:0;color:var(--hi);overflow-wrap:anywhere}
-.bio{color:var(--hi);margin:12px 0 0;max-width:72ch;white-space:pre-line}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--line2);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+:where(a,button,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+:where(button,input){font:inherit;color:inherit}
+.skip{position:absolute;left:12px;top:-60px;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px;z-index:9}.skip:focus{top:12px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.mark{font-family:var(--serif);font-size:20px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+.search{flex:1 1 auto;max-width:420px;margin-left:auto;position:relative}
+.search input{width:100%;min-height:44px;font-size:16px;padding:0 16px 0 40px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}
+.search input:focus{border-color:var(--ink3)}
+.search input::placeholder{color:var(--ink3)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:2}
+.out{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.out:hover{color:var(--ink)}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 72px}
+.crumb{display:inline-flex;align-items:center;min-height:44px;color:var(--ink2);text-decoration:none;margin:-8px 0 4px}
+.crumb:hover{color:var(--ink)}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,5vw,44px);line-height:1.15;letter-spacing:-.015em;margin:0 0 6px;overflow-wrap:anywhere}
+.lede{color:var(--ink2);margin:0 0 24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.chips a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;color:var(--ink2);font-size:14px}
+.chips a:hover{color:var(--ink);border-color:var(--line2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 20px;overflow:hidden}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px 0}
+.card-h h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.005em}
+.card-h .meta{color:var(--ink3);font-size:14px}
+.card-b{padding:12px 20px 20px}
+.muted{color:var(--ink2)}
+.note{color:var(--ink3);font-size:14px}
+.b{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.5;white-space:nowrap;vertical-align:middle}
+.b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b.ok{background:var(--ok-bg);color:var(--ok-ink)}.b.warn{background:var(--warn-bg);color:var(--warn-ink)}
+dl.v{display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:10px 24px;margin:0}
+dl.v dt{color:var(--ink3)}dl.v dd{margin:0;overflow-wrap:anywhere}
+dl.v dd a{display:inline-flex;align-items:center;min-height:44px}
+.bio{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);max-width:68ch;white-space:pre-line;font-family:var(--serif);font-size:17px;line-height:1.6}
 ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}
-ul.tree ul{margin-left:9px;padding-left:14px;border-left:1px solid var(--line)}
+ul.tree ul{margin-left:11px;padding-left:20px;border-left:1px solid var(--line2)}
 ul.tree li{position:relative}
-ul.tree ul>li::before{content:"";position:absolute;left:-14px;top:22px;width:10px;border-top:1px solid var(--line)}
-.who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;min-height:44px}
-.who a{color:var(--hi);text-decoration:none}.who a:hover{text-decoration:underline}
-.who .y{color:var(--dim)}
-.sp{color:var(--dim)}.sp a{color:var(--g)}
-.rel h3{margin:10px 0 4px;font-size:var(--fs);color:var(--dim);font-weight:500;letter-spacing:calc(.12em*var(--ls,1));text-transform:uppercase}
-.rel h3:first-child{margin-top:0}
+ul.tree ul>li::before{content:"";position:absolute;left:-20px;top:22px;width:14px;border-top:1px solid var(--line2)}
+/* names flow as text so long lines wrap cleanly; the vertical padding gives each link a 44px tap area */
+.who{padding:10px 0;line-height:1.5}
+.who a{text-decoration:none;font-weight:500;padding:11px 0}
+.y{margin-left:6px}
+.who a:hover{text-decoration:underline}
+.y{color:var(--ink3);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp{display:block;color:var(--ink3);padding-left:16px}
+.sp .y{white-space:nowrap}
+.sp a{font-weight:400;color:var(--ink2)}
+.rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:4px 28px}
+.rel h3{margin:6px 0 2px;font-size:13px;color:var(--ink3);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .rel ul{list-style:none;margin:0;padding:0}
-.rel li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:44px;border-bottom:1px solid var(--line)}
-.rel li a{color:var(--hi)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1fr));gap:10px}
-.tile{display:flex;flex-direction:column;border:1px solid var(--line);color:var(--hi);text-decoration:none;min-width:0}
-.tile:hover{border-color:var(--g)}
-.tile .im{aspect-ratio:1;background:#050a05;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.tile img{width:100%;height:100%;object-fit:cover;display:block}
-.tile .doc{font-family:VT323,monospace;font-size:34px;color:var(--g)}
-.tile .cap{padding:6px 8px;font-size:var(--fs-sm);overflow-wrap:anywhere}
-.tile .cap .dim{display:block}
-.full{display:block;max-width:100%;height:auto;margin:0 auto;background:#050a05}
-iframe.pdf{width:100%;height:80vh;border:1px solid var(--line);background:#fff}
-.hits{list-style:none;margin:0;padding:0}.hits li{border-bottom:1px solid var(--line)}
-form.login{display:flex;flex-direction:column;gap:12px;max-width:420px}
-form.login label{color:var(--hi)}
-form.login input[type=password]{font-size:16px;min-height:44px;padding:0 12px;background:#000;border:1px solid var(--line);color:var(--hi)}
-form.login input[type=password]:focus{border-color:var(--g);outline:0}
-form.login button{min-height:44px;background:var(--g);color:#000;border:0;font-weight:600;letter-spacing:calc(.12em*var(--ls,1));cursor:pointer;text-shadow:none}
-.err{color:var(--bad)}
-footer{padding:14px 10px 30px;color:var(--dim);font-size:var(--fs-sm);max-width:1100px;margin:0 auto}
-@media (max-width:760px){h1{font-size:42px}.tb .chip{display:none}.fbar a{padding:0 11px}}
-/* tap targets on phones and touch screens: at least 44px (site rule) */
-@media (max-width:760px),(pointer:coarse){
-.tb .brand,.who a,.rel li a,dl.v dd a,.pb p a,.sub a{display:inline-flex;align-items:center;min-height:44px}
-.cmd{min-height:46px}
+.rel li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rel li:last-child{border-bottom:0}
+.rel li a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:none}
+.rel li a:hover{text-decoration:underline}
+.rel .note{flex-basis:100%;margin-top:-8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,44%),1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:8px;text-decoration:none;min-width:0}
+.tile .im{aspect-ratio:1;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+.tile:hover img{transform:scale(1.03)}
+.tile .doc{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--ink3)}
+.tile .t{font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.tile .d{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.stage{background:var(--stage);display:flex;justify-content:center;padding:20px}
+.full{display:block;max-width:100%;max-height:82vh;height:auto;border-radius:6px;box-shadow:0 6px 30px rgba(0,0,0,.18)}
+iframe.pdf{width:100%;height:80vh;border:0;border-radius:6px;background:#fff}
+.stage-f{padding:12px 20px;border-top:1px solid var(--line)}
+.stage-f a{display:inline-flex;align-items:center;min-height:44px}
+.hits{list-style:none;margin:0;padding:0}.hits li{border-bottom:1px solid var(--line)}.hits li:last-child{border-bottom:0}
+.login-wrap{min-height:calc(100vh - 140px);display:flex;align-items:center;justify-content:center}
+.login{width:100%;max-width:380px;padding:32px 28px}
+.login h1{font-size:30px;margin-bottom:4px}
+.login form{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.login label{font-size:14px;font-weight:500;color:var(--ink2)}
+.login input[type=password]{min-height:48px;font-size:16px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);outline:0}
+.login input[type=password]:focus{border-color:var(--ink3);background:var(--card)}
+.login button{min-height:48px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+.login button:hover{opacity:.9}
+.err{color:var(--bad);margin:0;font-size:15px}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 36px;color:var(--ink3);font-size:13px}
+@media (max-width:640px){
+.top-in{flex-wrap:wrap;padding:8px 16px;gap:4px 12px}
+.search{order:3;flex-basis:100%;max-width:none;margin:0 0 6px}
+.out{margin-left:auto}
+main{padding:20px 16px 56px}
+.card-h{padding:14px 16px 0}.card-b{padding:10px 16px 16px}
+dl.v{grid-template-columns:1fr;gap:2px}dl.v dd{margin-bottom:10px}
+.stage{padding:12px}
 }
 `;
 
-const CLOCK = `<script>(function(){var e=document.getElementById('clk');function t(){e.textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}t();setInterval(t,15000);})();</script>`;
+const SEARCH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
 
 function shell({ title, body, signedIn = true, sub = "", q = "" }) {
-  const cmd = signedIn
-    ? `<form class="cmd" method="get" action="/family/" role="search"><label class="prompt" for="q">FAMILY&gt;</label><input id="q" name="q" type="search" value="${esc(q)}" placeholder="search a name" autocomplete="off" enterkeyhint="search"><button type="submit">GO</button></form>`
+  const top = signedIn
+    ? `<header class="top"><div class="top-in"><a class="mark" href="/family/">Family Archive</a>`
+      + `<form class="search" method="get" action="/family/" role="search">${SEARCH_ICON}<input id="q" name="q" type="search" value="${esc(q)}" placeholder="Search by name" aria-label="Search by name" autocomplete="off" enterkeyhint="search"></form>`
+      + `<a class="out" href="/family/logout">Log out</a></div></header>`
     : "";
-  const fbar = signedIn
-    ? `<nav class="fbar" aria-label="Archive"><a href="/family/">F1 TREE</a><a href="#q">F2 SEARCH</a><a class="r" href="/family/logout">F10 LOG OUT</a></nav>`
-    : `<nav class="fbar" aria-label="Site"><a href="/">F1 HOME</a></nav>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -108,22 +131,18 @@ function shell({ title, body, signedIn = true, sub = "", q = "" }) {
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="same-origin">
 <title>${esc(title)} · Private</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#020402">
-<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <style>${CSS}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="tb"><a class="brand" href="${signedIn ? "/family/" : "/"}">1-NSKN</a><span class="chip">PRIVATE ARCHIVE</span><span class="live"><span class="dot" aria-hidden="true"></span><span id="clk"></span></span></div>
-${cmd}
-${fbar}
-${sub ? `<nav class="sub" aria-label="Sections">${sub}</nav>` : ""}
+${top}
 <main id="main">
+${sub}
 ${body}
 </main>
-<footer>${signedIn ? "Private family archive. Not indexed, not shared, not linked from the public site." : "Private. Not indexed."}</footer>
-${CLOCK}
+${signedIn ? `<footer>Private. Shared only with family.</footer>` : ""}
 </body>
 </html>`;
 }
@@ -131,7 +150,7 @@ ${CLOCK}
 /* ---------- shared bits ---------- */
 
 export function badge(status) {
-  return status === "confirmed" ? `<span class="b ok">CONFIRMED</span>` : `<span class="b warn">UNCONFIRMED</span>`;
+  return status === "confirmed" ? `<span class="b ok">Confirmed</span>` : `<span class="b warn">Unconfirmed</span>`;
 }
 
 // a source that is just a web address becomes a link (opened without telling that site where the visitor came from)
@@ -159,28 +178,28 @@ const byBirth = (a, b) => (a.birth_year || 9999) - (b.birth_year || 9999) || dis
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "branch";
 const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-function panel(n, title, inner, meta = "", id = "") {
-  return `<section class="p"${id ? ` id="${esc(id)}"` : ""} aria-labelledby="h${n}"><div class="ph"><span class="n">${String(n).padStart(2, "0")}</span><h2 id="h${n}">${title}</h2>${meta ? `<span class="meta">${meta}</span>` : ""}</div><div class="pb">${inner}</div></section>`;
+function panel(n, title, inner, meta = "", id = "", bodyCls = "card-b") {
+  return `<section class="card"${id ? ` id="${esc(id)}"` : ""} aria-labelledby="h${n}"><div class="card-h"><h2 id="h${n}">${title}</h2>${meta ? `<span class="meta">${meta}</span>` : ""}</div><div class="${bodyCls}">${inner}</div></section>`;
 }
 
 /* ---------- login ---------- */
 
 export function renderLogin({ next = "/family/", ready = true, error = "" } = {}) {
   const inner = ready
-    ? `<form class="login" method="post" action="/family/login">
+    ? `<form method="post" action="/family/login">
 <input type="hidden" name="next" value="${esc(next)}">
-<label for="pw">Family password</label>
+<label for="pw">Password</label>
 <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
 ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ""}
-<button type="submit">LOG IN</button>
+<button type="submit">Continue</button>
 </form>
-<p class="note">You stay logged in on this device for 90 days.</p>`
-    : `<p>This archive is not set up yet.</p>`;
-  return shell({ title: "Log in", signedIn: false, body: `<h1>PRIVATE</h1>${panel(1, "Log in", inner)}` });
+<p class="note">You'll stay signed in on this device for 90 days.</p>`
+    : `<p class="muted">Not available yet.</p>`;
+  return shell({ title: "Sign in", signedIn: false, body: `<div class="login-wrap"><section class="card login"><h1>Private</h1><p class="muted" style="margin:0">Enter the password to continue.</p>${inner}</section></div>` });
 }
 
 export function renderNotFound(msg = "Nothing here. It may have been moved or removed.") {
-  return shell({ title: "Not found", body: `<h1>NOT FOUND</h1>${panel(1, "Not found", `<p>${esc(msg)}</p><p><a href="/family/">Back to the tree</a></p>`)}` });
+  return shell({ title: "Not found", body: `<h1>Not found</h1><p class="lede">${esc(msg)}</p><p><a href="/family/">Back to the family tree</a></p>` });
 }
 
 /* ---------- home: tree by branch + search ---------- */
@@ -224,13 +243,13 @@ export function buildTrees(persons, rels) {
 // a person's name, years and (in the tree and search) an UNCONFIRMED badge when their record is unconfirmed
 function whoLine(p, extra = "", withBadge = true) {
   const y = years(p);
-  return `<a href="/family/p/${esc(p.id)}">${esc(displayName(p))}</a>${y ? ` <span class="y">${esc(y)}</span>` : ""}${withBadge && p.status !== "confirmed" ? ` ${badge(p.status)}` : ""}${extra}`;
+  return `<a href="/family/p/${esc(p.id)}">${esc(displayName(p))}</a>${y ? `<span class="y">${esc(y)}</span>` : ""}${withBadge && p.status !== "confirmed" ? ` ${badge(p.status)}` : ""}${extra}`;
 }
 
 function treeHtml(nodes, cls = "") {
   if (!nodes.length) return "";
   return `<ul${cls ? ` class="${cls}"` : ""}>${nodes.map((n) => {
-    const sp = n.spouses.map((s) => `<span class="sp">∞ ${whoLine(s)}</span>`).join(" ");
+    const sp = n.spouses.map((s) => `<span class="sp">&amp; ${whoLine(s)}</span>`).join(" ");
     return `<li><div class="who">${whoLine(n.person)}${sp ? " " + sp : ""}</div>${treeHtml(n.children)}</li>`;
   }).join("")}</ul>`;
 }
@@ -252,21 +271,23 @@ export async function renderHome(db, q) {
   ]);
   const updated = persons.reduce((m, p) => (p.updated_at > m ? p.updated_at : m), (counts && counts.last) || "");
   const trees = buildTrees(persons, rels);
-  let body = `<h1>FAMILY ARCHIVE</h1><p class="dim">${persons.length} people · ${(counts && counts.items) || 0} photos, documents and clippings · records updated ${esc(day(updated))}</p>`;
+  let body = `<h1>Family tree</h1><p class="lede">${persons.length} ${persons.length === 1 ? "person" : "people"} · ${(counts && counts.items) || 0} photos, documents and clippings · updated ${esc(day(updated))}</p>`;
   let n = 1;
   const query = String(q || "").slice(0, 80);
   if (query.trim()) {
     const hits = searchPeople(persons, query);
     body += panel(n++, `Search: ${esc(query)}`, hits.length
-      ? `<ul class="hits">${hits.map((p) => `<li><div class="who">${whoLine(p, ` <span class="dim">${esc(p.branch)}</span>`)}</div></li>`).join("")}</ul>`
-      : `<p>No one matches “${esc(query)}”.</p>`, `${hits.length} found`);
+      ? `<ul class="hits">${hits.map((p) => `<li><div class="who">${whoLine(p, ` <span class="note">${esc(p.branch)}</span>`)}</div></li>`).join("")}</ul>`
+      : `<p class="muted">No one matches “${esc(query)}”.</p>`, `${hits.length} found`);
   }
-  if (!persons.length) body += panel(n++, "Tree", `<p>No one has been added yet.</p>`);
+  if (!persons.length) body += panel(n++, "Tree", `<p class="muted">No one has been added yet.</p>`);
   for (const t of trees) {
     body += panel(n++, `${esc(t.branch)} branch`, treeHtml(t.roots, "tree"), `${t.count} ${t.count === 1 ? "person" : "people"}`, "b-" + slug(t.branch));
   }
-  const sub = trees.map((t) => `<a href="#b-${esc(slug(t.branch))}">${esc(t.branch)}</a>`).join("");
-  return shell({ title: query ? `Search: ${query}` : "Family archive", body, sub, q: query });
+  // branch shortcuts go between the summary line and the first card
+  const chips = trees.length > 1 ? `<nav class="chips" aria-label="Branches">${trees.map((t) => `<a href="#b-${esc(slug(t.branch))}">${esc(t.branch)}</a>`).join("")}</nav>` : "";
+  body = body.replace("</p>", "</p>" + chips);
+  return shell({ title: query ? `Search: ${query}` : "Family archive", body, q: query });
 }
 
 /* ---------- person page ---------- */
@@ -314,22 +335,22 @@ export async function renderPerson(db, id) {
   const sib = new Set(groups.sibling.map((r) => r.id));
   for (const s of viaParents) if (!sib.has(s.id)) { sib.add(s.id); groups.sibling.push({ ...s, status: null, source: "shares a parent in this archive" }); }
   const label = { parent: "Parents", spouse: "Spouses", sibling: "Siblings", child: "Children" };
-  const relHtml = Object.keys(label).filter((k) => groups[k].length).map((k) => `<h3>${label[k]}</h3><ul>${groups[k]
+  const relHtml = Object.keys(label).filter((k) => groups[k].length).map((k) => `<div><h3>${label[k]}</h3><ul>${groups[k]
     .sort(byBirth)
-    .map((r) => `<li>${whoLine(r, "", false)}${r.status ? ` ${badge(r.status)}` : ""} <span class="note">${sourceHtml(r.source)}</span></li>`).join("")}</ul>`).join("");
+    .map((r) => `<li>${whoLine(r, "", false)}${r.status ? ` ${badge(r.status)}` : ""} <span class="note">${sourceHtml(r.source)}</span></li>`).join("")}</ul></div>`).join("");
 
   const tiles = items.map((it) => {
     const im = it.r2_thumb
       ? `<img src="/family-media/${esc(it.r2_thumb)}" alt="" loading="lazy" decoding="async">`
-      : `<span class="doc">${it.mime === "application/pdf" ? "PDF" : "IMG"}</span>`;
-    return `<a class="tile" href="/family/i/${esc(it.id)}"><span class="im">${im}</span><span class="cap">${esc(it.title)}<span class="dim">${esc(it.date || "undated")} · ${esc(it.type)}${it.status === "confirmed" ? "" : " · unconfirmed"}</span></span></a>`;
+      : `<span class="doc">${it.mime === "application/pdf" ? "PDF" : "IMAGE"}</span>`;
+    return `<a class="tile" href="/family/i/${esc(it.id)}"><span class="im">${im}</span><span class="t">${esc(it.title)}<span class="d">${esc(it.date || "Undated")} · ${esc(it.type)}${it.status === "confirmed" ? "" : " · unconfirmed"}</span></span></a>`;
   }).join("");
 
   const body = `<h1>${esc(displayName(p))}</h1>`
-    + panel(1, "Vitals", vitals, `updated ${esc(day(p.updated_at))}`)
-    + panel(2, "Relationships", relHtml ? `<div class="rel">${relHtml}</div>` : `<p class="dim">None recorded yet.</p>`)
-    + panel(3, "Photos, documents and clippings", tiles ? `<div class="grid">${tiles}</div>` : `<p class="dim">Nothing here yet.</p>`, `${items.length} item${items.length === 1 ? "" : "s"}`);
-  return shell({ title: displayName(p), body, sub: `<a href="/family/#b-${esc(slug(p.branch))}">« ${esc(p.branch)} branch</a>` });
+    + panel(1, "Details", vitals, `Updated ${esc(day(p.updated_at))}`)
+    + panel(2, "Family", relHtml ? `<div class="rel">${relHtml}</div>` : `<p class="muted">None recorded yet.</p>`)
+    + panel(3, "Photos, documents and clippings", tiles ? `<div class="grid">${tiles}</div>` : `<p class="muted">Nothing here yet.</p>`, `${items.length} item${items.length === 1 ? "" : "s"}`);
+  return shell({ title: displayName(p), body, sub: `<a class="crumb" href="/family/#b-${esc(slug(p.branch))}">← ${esc(p.branch)} branch</a>` });
 }
 
 /* ---------- item viewer ---------- */
@@ -344,13 +365,14 @@ export async function renderItem(db, id) {
   people.sort(byBirth);
   const src = `/family-media/${esc(it.r2_original)}`;
   const view = it.mime === "application/pdf"
-    ? `<iframe class="pdf" src="${src}" title="${esc(it.title)}"></iframe><p><a href="${src}">Open the PDF on its own</a></p>`
-    : `<a href="${src}"><img class="full" src="${src}" alt="${esc(it.title)}"></a>`;
+    ? `<div class="stage"><iframe class="pdf" src="${src}" title="${esc(it.title)}"></iframe></div><div class="stage-f"><a href="${src}">Open the PDF full screen</a></div>`
+    : `<div class="stage"><a href="${src}"><img class="full" src="${src}" alt="${esc(it.title)}"></a></div>`;
   const info = `<dl class="v"><dt>Type</dt><dd>${esc(it.type)}</dd><dt>Date</dt><dd>${esc(it.date || "undated")}</dd>`
     + `<dt>Record</dt><dd>${badge(it.status)}</dd><dt>Source</dt><dd>${sourceHtml(it.source)}</dd>`
     + `<dt>People</dt><dd>${people.length ? people.map((p) => `<a href="/family/p/${esc(p.id)}">${esc(displayName(p))}</a>`).join(", ") : "—"}</dd></dl>`
     + (it.caption ? `<p class="bio">${esc(it.caption)}</p>` : "");
-  const body = `<h1>${esc(it.title)}</h1>` + panel(1, esc(it.type), view) + panel(2, "About this item", info, `updated ${esc(day(it.updated_at))}`);
-  const back = people[0] ? `<a href="/family/p/${esc(people[0].id)}">« ${esc(displayName(people[0]))}</a>` : `<a href="/family/">« Tree</a>`;
+  const body = `<h1>${esc(it.title)}</h1><p class="lede">${esc(it.date || "Undated")} · ${esc(it.type)}</p>`
+    + `<section class="card">${view}</section>` + panel(2, "About this item", info, `Updated ${esc(day(it.updated_at))}`);
+  const back = people[0] ? `<a class="crumb" href="/family/p/${esc(people[0].id)}">← ${esc(displayName(people[0]))}</a>` : `<a class="crumb" href="/family/">← Family tree</a>`;
   return shell({ title: it.title, body, sub: back });
 }

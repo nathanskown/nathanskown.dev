@@ -291,12 +291,12 @@ test("pages: person, item, search, living people show only name, birth year and 
   const env = makeEnv();
   const cookie = cookieFrom(await login(env));
   const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
-  assert.match(ada, /CONFIRMED/);
+  assert.match(ada, />Confirmed</);
   assert.match(ada, /Made-up test record/);
   assert.match(ada, /Faketown/);
   assert.match(ada, /loading="lazy"/);
   assert.match(ada, /\/family-media\/items\/0123456789abcdef\/thumb\.webp/);
-  assert.match(ada, /Spouses[\s\S]*Bob Sample[\s\S]*UNCONFIRMED/);
+  assert.match(ada, /Spouses[\s\S]*Bob Sample[\s\S]*>Unconfirmed</);
 
   const cy = await (await call(env, "/family/p/cy-example", { cookie })).text();
   assert.match(cy, /Cy Testperson/);
