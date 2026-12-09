@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "changes.json"
 KEEP = 20
 SKIP = re.compile(r"^(data[:\s]|refresh |daily challenge|sports data|music: daily|merge |stamp |rebuild generated|lab[:\s-]|test[s:\s]|chore|ci[:\s]|wip[:\s])", re.I)
+# private work that never appears in the public "What's new" list (commit subject starts with it, or mentions it)
+PRIVATE = re.compile(r"\bfamily\b", re.I)
 BOT = re.compile(r"\[bot\]|-bot\b|github-actions", re.I)
 
 
@@ -31,7 +33,7 @@ def main():
             continue
         at, name, email, msg = parts
         msg = msg.strip()
-        if not msg or SKIP.search(msg) or BOT.search(name + " " + email):
+        if not msg or SKIP.search(msg) or PRIVATE.search(msg) or BOT.search(name + " " + email):
             continue
         items.append({"at": datetime.fromtimestamp(int(at), timezone.utc).isoformat(timespec="seconds"), "msg": msg[:200]})
         if len(items) == KEEP:

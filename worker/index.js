@@ -9,6 +9,7 @@ import { runScheduled } from "./cron.js";
 import { handleBreach, BreachBoard } from "./breach.js";
 import { wantsSnapshot, addSnapshot } from "./snapshot.js";
 import { handleRedrawn } from "./redrawn.js";
+import { isFamilyPath, handleFamily, familyHeaders } from "./family.js";
 
 export { MusicBoard, BreachBoard };
 
@@ -131,8 +132,14 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // private family archive (worker/family.js): every /family and /family-media answer, the login page and
+    // redirects included, carries the no-index / no-store headers; nothing there is a static file
+    const family = isFamilyPath(url.pathname);
+
     const moved = canonicalRedirect(url);
-    if (moved) return finish(moved, url);
+    if (moved) return family ? familyHeaders(finish(moved, url)) : finish(moved, url);
+
+    if (family) return familyHeaders(finish(await handleFamily(request, env, url), url));
 
     if (url.pathname.startsWith("/api/") && !(await allowRequest(request, env, url))) return finish(tooMany(), url);
 
