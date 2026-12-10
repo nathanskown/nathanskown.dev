@@ -92,7 +92,30 @@ def fundamentals(today, failures):
                         vals[cik] = v
                         used[cik] = f"{yy}Q{qq}"
             data[key] = {"v": vals, "when": used}
+    data["ttm"] = ni_ttm(today, data["ni"]["a"], fetch)
     return data
+
+
+def ni_ttm(today, annual, fetch):
+    """{cik: trailing-12-month net income}. A fiscal year that ended this calendar year (frame CY{this year}) is used
+    as is; otherwise last year's annual plus this year's first three calendar-quarter frames minus last year's same
+    three (only when all six quarters are on file). Anything else keeps the last annual figure."""
+    tags = next(c[2] for c in CONCEPTS if c[0] == "ni")
+    y = today.year
+    this_year = fetch("ni", "us-gaap", tags, "USD", f"CY{y}")
+    new = [fetch("ni", "us-gaap", tags, "USD", f"CY{y}Q{q}") for q in (1, 2, 3)]
+    old = [fetch("ni", "us-gaap", tags, "USD", f"CY{y - 1}Q{q}") for q in (1, 2, 3)]
+    out = {}
+    for cik, a in annual.items():
+        if cik in this_year:
+            out[cik] = this_year[cik]
+        elif all(cik in d for d in new + old):
+            out[cik] = a + sum(d[cik] for d in new) - sum(d[cik] for d in old)
+        else:
+            out[cik] = a
+    for cik, v in this_year.items():
+        out.setdefault(cik, v)
+    return out
 
 
 def spark_year(symbols):
@@ -103,7 +126,7 @@ def spark_year(symbols):
         j = None
         for base in YAHOO:
             try:
-                j = get(f"{base}/v8/finance/spark", params={"symbols": ",".join(chunk), "range": "1y", "interval": "1d"}, timeout=40)
+                j = get(f"{base}/v8/finance/spark", params={"symbols": ",".join(chunk), "range": "2y", "interval": "1d"}, timeout=40)
                 break
             except Exception:
                 j = None
@@ -122,6 +145,10 @@ def spark_year(symbols):
                     items.append((d.get("symbol") or sym, d.get("close") or [], d.get("timestamp") or []))
         for sym, closes, ts in items:
             pairs = [(c, t) for c, t in zip(closes, ts or [None] * len(closes)) if c]
+            # two years are fetched because Yahoo's "1y" starts a day after the same date last year; keep ~13 months,
+            # enough for the 1-year return's base close (same date a year ago) and last year's final close (YTD)
+            if pairs and pairs[-1][1]:
+                pairs = [p for p in pairs if not p[1] or p[1] >= pairs[-1][1] - 400 * 86400]
             if len(pairs) >= 22:
                 out[sym] = ([p[0] for p in pairs], [p[1] for p in pairs])
     if not out:
@@ -143,7 +170,7 @@ def price_features(closes, stamps):
     losses = [max(c[k - 1] - c[k], 0) for k in range(len(c) - 14, len(c))]
     ag, al = sum(gains) / 14, sum(losses) / 14
     rsi = 100.0 if al == 0 and ag > 0 else (r(100 - 100 / (1 + ag / al), 1) if al else None)
-    return {"px": r(px, 2), "d1": pc(1), "m1": pc(21), "m3": pc(63), "m6": pc(126), "y1": year_return(c, stamps), "ytd": ytd,
+    return {"px": r(px, 2 if px >= 1 else 4), "d1": pc(1), "m1": pc(21), "m3": pc(63), "m6": pc(126), "y1": year_return(c, stamps), "ytd": ytd,
             "offHi": r((px / max(c) - 1) * 100, 2), "aboveLo": r((px / min(c) - 1) * 100, 2),
             "v50": r((px / ma(50) - 1) * 100, 2) if ma(50) else None, "v200": r((px / ma(200) - 1) * 100, 2) if ma(200) else None, "rsi": rsi}
 

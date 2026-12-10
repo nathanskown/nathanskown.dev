@@ -240,7 +240,9 @@ def summarize(prev, cur, pdec, cdec):
         tally = f" Vote {cur['vote']['for']}–{cur['vote']['against']}." if cur.get("vote") else ""
         points.append({"topic": "Dissents", "text": f"{len(who)} dissent{'s' if len(who) != 1 else ''} ({', '.join(who)}), preferring {' / '.join(kinds)}.{tally}"})
     elif cur.get("votes") or cur.get("vote"):
-        points.append({"topic": "Dissents", "text": "No dissents." + (f" Vote {cur['vote']['for']}–{cur['vote']['against']}." if cur.get("vote") else "")})
+        was = [n for n, _ in dissents((prev or {}).get("votes"))]
+        since = f" Last meeting had {len(was)} ({', '.join(was)}); this time the vote was unanimous." if was else ""
+        points.append({"topic": "Dissents", "text": "No dissents." + (f" Vote {cur['vote']['for']}–{cur['vote']['against']}." if cur.get("vote") else "") + since})
     # wording
     if prev:
         ps, cs = _sentences(prev["paras"]), _sentences(cur["paras"])
