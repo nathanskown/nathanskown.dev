@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T04:48:50+00:00",
+ "updated": "2026-12-10T04:26:09+00:00",
  "items": [
   {
    "at": "2026-12-09T04:48:24+00:00",
@@ -64,22 +64,6 @@
   {
    "at": "2026-12-03T23:45:47+00:00",
    "msg": "Redrawn: header buttons keep their words inside on phones (#163)"
-  },
-  {
-   "at": "2026-12-03T04:03:03+00:00",
-   "msg": "Add 59 Redrawn albums for practice. (#162)"
-  },
-  {
-   "at": "2026-12-03T03:17:51+00:00",
-   "msg": "Site audit: pages work without JavaScript, real headings, honest empty states (#160)"
-  },
-  {
-   "at": "2026-12-03T02:37:08+00:00",
-   "msg": "Redrawn: daily leaderboard and streak board (#159)"
-  },
-  {
-   "at": "2026-12-02T19:11:20+00:00",
-   "msg": "Add Redrawn practice filters, difficulty, and no repeats. (#156)"
   }
  ]
 }
