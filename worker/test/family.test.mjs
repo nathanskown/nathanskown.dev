@@ -211,7 +211,7 @@ test("a wrong password is refused and gives no cookie; the right one logs in", a
   assert.equal(home.status, 200);
   assertFamilyHeaders(home);
   const html = await home.text();
-  assert.match(html, /Example branch/);
+  assert.match(html, /The Family Tree/);
   assert.match(html, /Ada Testperson/);
 
   const media = await call(env, "/family-media/items/0123456789abcdef/thumb.webp", { cookie });
@@ -292,6 +292,7 @@ test("pages: person, item, search, living people show only name, birth year and 
   const cookie = cookieFrom(await login(env));
   const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
   assert.match(ada, />Confirmed</);
+  assert.match(ada, /<h1 class="name">Ada Testperson<\/h1>/);
   assert.match(ada, /Made-up test record/);
   assert.match(ada, /Faketown/);
   assert.match(ada, /loading="lazy"/);
@@ -333,27 +334,119 @@ test("the database refuses place fields for living people and records without st
   assert.ok(!cols.some((c) => /place|city|residence|address|lat|lon|coord/.test(c)), "no place column on persons");
 });
 
-test("tree: parents above children, spouses on one line, everyone once", () => {
-  const P = (id, birth_year, branch = "Example") => ({ id, given_name: id, birth_year, branch, is_living: 0, status: "confirmed" });
-  const persons = [P("a", 1900), P("b", 1902), P("c", 1930), P("d", 1932), P("e", 1960), P("x", 1950, "Other")];
-  const rels = [
-    { person_a: "a", person_b: "b", type: "spouse" }, { person_a: "a", person_b: "c", type: "parent" },
-    { person_a: "b", person_b: "c", type: "parent" }, { person_a: "a", person_b: "d", type: "parent" },
-    { person_a: "c", person_b: "e", type: "parent" }, { person_a: "e", person_b: "x", type: "spouse" },
-  ];
-  const trees = pages.buildTrees(persons, rels);
-  const ex = trees.find((t) => t.branch === "Example");
-  assert.equal(ex.roots.length, 1);
-  assert.equal(ex.roots[0].person.id, "a");
-  assert.deepEqual(ex.roots[0].spouses.map((s) => s.id), ["b"]);
-  assert.deepEqual(ex.roots[0].children.map((c) => c.person.id), ["c", "d"]);
-  assert.equal(ex.roots[0].children[0].children[0].person.id, "e");
-  const ids = [];
-  const walk = (n) => { ids.push(n.person.id); n.children.forEach(walk); };
-  ex.roots.forEach(walk);
-  assert.deepEqual(ids.sort(), ["a", "c", "d", "e"]);
-  // a loop in the data does not hang the page
-  assert.ok(pages.buildTrees([P("p", 1), P("q", 2)], [{ person_a: "p", person_b: "q", type: "parent" }, { person_a: "q", person_b: "p", type: "parent" }]));
+const tree = await import("../family-tree.js");
+
+// a made-up family: "me", two parents, four grandparents, one great-grandparent, an aunt and her child, an in-law
+const P = (id, given, maiden, married, birth_year, extra = {}) => ({ id, given_name: given, maiden_name: maiden, married_name: married, birth_year, death_date: null, is_living: 0, status: "confirmed", ...extra });
+const FAM = [
+  P("gg", "Gus", "Alder", null, 1850), P("ga", "Abe", "Alder", null, 1880), P("gb", "Bea", "Birch", "Alder", 1882),
+  P("gc", "Cal", "Cedar", null, 1885), P("gd", "Dot", "Dunn", "Cedar", 1887),
+  P("dad", "Ed", "Alder", null, 1910), P("mom", "Fay", "Cedar", "Alder", 1912), P("aunt", "Gil", "Alder", null, 1914),
+  P("cousin", "Hal", "Alder", null, 1940), P("inlaw", "Ivy", "Elm", null, 1916), P("me", "Jo", "Alder", null, 1945, { is_living: 1 }),
+  P("stray", "Kit", "Fir", null, 1900),
+];
+const R = (a, b, type = "parent") => ({ person_a: a, person_b: b, type });
+const FAM_RELS = [
+  R("gg", "ga"), R("ga", "dad"), R("gb", "dad"), R("ga", "aunt"), R("gb", "aunt"), R("gc", "mom"), R("gd", "mom"),
+  R("dad", "me"), R("mom", "me"), R("aunt", "cousin"), R("ga", "gb", "spouse"), R("gc", "gd", "spouse"),
+  R("dad", "mom", "spouse"), R("aunt", "inlaw", "spouse"),
+];
+
+test("tree: four family lines from the grandparents, father's side first", () => {
+  const g = tree.familyGraph(FAM, FAM_RELS);
+  assert.equal(tree.chooseRoot(g, "me"), "me");
+  const lines = tree.familyLines(g, "me");
+  assert.deepEqual(lines.map((l) => l.gp), ["ga", "gb", "gc", "gd"]);
+  assert.deepEqual(lines.map((l) => l.key), ["alder", "birch", "cedar", "dunn"]);
+  const alder = lines[0].members;
+  for (const id of ["gg", "ga", "dad", "aunt", "cousin", "inlaw", "me"]) assert.ok(alder.has(id), id);
+  assert.ok(!alder.has("gc") && !alder.has("stray"));
+  assert.ok(lines[2].members.has("mom") && !lines[2].members.has("aunt"));
+});
+
+test("tree: parents above children, spouses side by side, nobody overlaps, loops do not hang", () => {
+  const g = tree.familyGraph(FAM, FAM_RELS);
+  const ids = new Set(FAM.map((p) => p.id));
+  const lay = tree.layoutTree(g, ids, "me");
+  assert.equal(lay.pos.size, FAM.length, "everyone placed once");
+  for (const [par, kid] of FAM_RELS.filter((r) => r.type === "parent").map((r) => [r.person_a, r.person_b])) {
+    assert.ok(lay.pos.get(par).y < lay.pos.get(kid).y, `${par} above ${kid}`);
+  }
+  assert.equal(lay.pos.get("dad").y, lay.pos.get("mom").y);
+  const boxes = [...lay.pos.values()];
+  for (let i = 0; i < boxes.length; i++) for (let k = i + 1; k < boxes.length; k++) {
+    const a = boxes[i], b = boxes[k];
+    assert.ok(a.y !== b.y || Math.abs(a.x - b.x) >= tree.BOX.w, "boxes on a row do not overlap");
+  }
+  assert.ok(lay.pos.get("stray").y >= Math.max(...FAM.filter((p) => p.id !== "stray").map((p) => lay.pos.get(p.id).y)), "unconnected people go last");
+  const paths = tree.treePaths(lay);
+  assert.ok(paths.families.length >= 4 && paths.couples.length >= 3);
+  const loop = tree.familyGraph([P("p", "P", null, null, 1), P("q", "Q", null, null, 2)], [R("p", "q"), R("q", "p")]);
+  assert.ok(tree.layoutTree(loop, new Set(["p", "q"]), "p"));
+});
+
+test("tree page: whole family, line filter without JavaScript, names escaped in the drawing and the data", async () => {
+  const evil = P("evil", `<img src=x onerror=alert(1)>`, `</script><script>alert(2)//`, null, 1950);
+  const view = pages.buildTreeView([...FAM, evil], [...FAM_RELS, R("aunt", "evil")], "me");
+  assert.equal(view.root, "me");
+  assert.deepEqual(Object.keys(view.layouts).sort(), ["alder", "all", "birch", "cedar", "dunn"]);
+
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec("DELETE FROM item_people; DELETE FROM relationships; DELETE FROM deceased_places; DELETE FROM persons;");
+  const ins = db.prepare("INSERT INTO persons VALUES (?, ?, ?, ?, ?, NULL, ?, 'Example', NULL, 'confirmed', 'Made-up test record', '2026-12-01')");
+  for (const p of [...FAM, evil]) ins.run(p.id, p.given_name, p.maiden_name, p.married_name, p.birth_year, p.is_living);
+  const rel = db.prepare("INSERT INTO relationships VALUES (?, ?, ?, 'confirmed', 'fake', '2026-12-01')");
+  for (const r of [...FAM_RELS, R("aunt", "evil")]) rel.run(r.person_a, r.person_b, r.type);
+  db.exec("INSERT INTO settings VALUES ('root_person', 'me')");
+  const cookie = cookieFrom(await login(env));
+
+  const home = await (await call(env, "/family/", { cookie })).text();
+  assert.match(home, /The Family Tree/);
+  assert.match(home, /aria-current="true"[^>]*>[\s\S]*?Whole family/);
+  for (const s of ["Alder", "Birch", "Cedar", "Dunn"]) assert.match(home, new RegExp(`href="/family/\\?line=${s.toLowerCase()}"`));
+  assert.match(home, /href="\/family\/p\/cousin"/, "every name is a link, so the tree works without JavaScript");
+  assert.ok(!home.includes("<img src=x"), "names are escaped in the drawing");
+  assert.ok(!home.includes("</script><script>alert(2)"), "names cannot close the data block");
+  const data = JSON.parse(/<script type="application\/json" id="tree-data">([^<]*)<\/script>/.exec(home)[1]);
+  assert.equal(data.sel, "all");
+  assert.equal(data.lay.all.n, FAM.length + 1);
+
+  const cedar = await (await call(env, "/family/?line=cedar", { cookie })).text();
+  assert.match(cedar, /href="\/family\/\?line=cedar" data-l="cedar" class="on" aria-current="true"/);
+  const cdata = JSON.parse(/id="tree-data">([^<]*)</.exec(cedar)[1]);
+  assert.equal(cdata.sel, "cedar");
+  assert.ok(cdata.lay.cedar.p.mom && !cdata.lay.cedar.p.aunt);
+  assert.match(cedar, /class="pl[^"]*gone[^"]*" data-id="aunt"/, "people outside the line are hidden, not removed");
+  const bad = await (await call(env, "/family/?line=%22%3E%3Cb%3E", { cookie })).text();
+  assert.ok(!bad.includes('"><b>'));
+
+  const focus = await (await call(env, "/family/?focus=cousin", { cookie })).text();
+  assert.equal(JSON.parse(/id="tree-data">([^<]*)</.exec(focus)[1]).focus, "cousin");
+
+  // profile: the headline says how this person is related, in words that never guess anyone's sex
+  const gg = await (await call(env, "/family/p/gg", { cookie })).text();
+  assert.match(gg, /Jo’s great-grandparent/);
+  assert.match(gg, /Alder line/);
+  const cousin = await (await call(env, "/family/p/cousin", { cookie })).text();
+  assert.match(cousin, /descendant of grandparent|child of/);
+  const me = await (await call(env, "/family/p/me", { cookie })).text();
+  assert.ok(!/Died|Birthplace|Buried/.test(me));
+  assert.match(me, /All four family lines/);
+});
+
+test("profile: the researcher's text is split into story, life spans, notes and sources without changing words", () => {
+  const bio = "Lived in St. Louis for years. Worked at a mill.\n\nBorn: 1 May 1900 – 2 June 1970 (Confirmed) (Confirmed)\nDied: 1 May 1900 – 2 June 1970 (Confirmed)\n\nMarriage (Confirmed): Married in 1925.\n\nResearch note: Census (Unconfirmed)\nOne census lists a Fred.\n\nSources:\n- A record: https://example.com/a\n- https://example.com/b";
+  const b = pages.parseBio(bio);
+  assert.equal(b.lede, "Lived in St. Louis for years. Worked at a mill.");
+  assert.equal(b.vitals.Born, "1 May 1900 – 2 June 1970 (Confirmed) (Confirmed)");
+  assert.deepEqual(b.events, [{ label: "Marriage", conf: "Confirmed", text: "Married in 1925." }]);
+  assert.deepEqual(b.research, [{ title: "Census", conf: "Unconfirmed", text: "One census lists a Fred." }]);
+  assert.deepEqual(b.sources, ["A record: https://example.com/a", "https://example.com/b"]);
+  const g = tree.familyGraph(FAM, FAM_RELS);
+  assert.equal(pages.relationTo(g, "me", "ga").text, "grandparent");
+  assert.equal(pages.relationTo(g, "me", "inlaw"), null, "an in-law with no line of descent gets no made-up label");
+  assert.equal(pages.relationTo(g, "me", "me"), null);
 });
 
 test("public site unchanged: no family headers, no family cookie, same security headers", async () => {
