@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-10T05:32:00+00:00",
+ "updated": "2026-12-10T23:32:01+00:00",
  "items": [
+  {
+   "at": "2026-12-10T23:31:34+00:00",
+   "msg": "Markets audit fixes: Fed target and odds, earnings basis, screener universe and P/E"
+  },
   {
    "at": "2026-12-09T04:48:24+00:00",
    "msg": "Link earnings press releases straight from SEC filings"
@@ -60,10 +64,6 @@
   {
    "at": "2026-12-04T16:15:25+00:00",
    "msg": "Redrawn: no repeat dailies, schedule Nevermind, update the WIP card"
-  },
-  {
-   "at": "2026-12-03T23:45:47+00:00",
-   "msg": "Redrawn: header buttons keep their words inside on phones (#163)"
   }
  ]
 }
