@@ -6,18 +6,19 @@
 export const BOX = { w: 184, h: 80 };   // one name plaque
 const SPOUSE_GAP = 26;                    // between husband and wife (room for the marriage link)
 const UNIT_GAP = 40;                      // between neighbouring couples or single people
-const ROW_H = 178;                        // top of one generation to the top of the next
+const ROW_H = 148;                        // top of one generation to the top of the next
 const MARGIN = 60;
 
 /* ---------- graph ---------- */
 
 export function familyGraph(persons, rels) {
   const byId = new Map(persons.map((p) => [p.id, p]));
-  const parents = new Map(), kids = new Map(), spouses = new Map(), sibs = new Map();
+  const parents = new Map(), kids = new Map(), spouses = new Map(), sibs = new Map(), status = new Map();
   const add = (m, k, v) => { if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(v)) m.get(k).push(v); };
   for (const r of rels) {
     const a = r.person_a, b = r.person_b;
     if (!byId.has(a) || !byId.has(b) || a === b) continue;
+    status.set(linkKey(r.type, a, b), r.status === "confirmed" ? "confirmed" : r.status ? "unconfirmed" : null);
     if (r.type === "parent") { add(kids, a, b); add(parents, b, a); }
     else if (r.type === "spouse") { add(spouses, a, b); add(spouses, b, a); }
     else if (r.type === "sibling") { add(sibs, a, b); add(sibs, b, a); }
@@ -27,8 +28,11 @@ export function familyGraph(persons, rels) {
     byId, persons,
     parentsOf: (id) => get(parents, id), kidsOf: (id) => get(kids, id),
     spousesOf: (id) => get(spouses, id), sibsOf: (id) => get(sibs, id),
+    // "confirmed", "unconfirmed", or null when the data carried no status
+    statusOf: (type, a, b) => status.get(linkKey(type, a, b)) ?? null,
   };
 }
+const linkKey = (type, a, b) => (type === "parent" ? `${type}|${a}|${b}` : `${type}|${[a, b].sort().join("|")}`);
 
 function walk(start, next) {
   const seen = new Set(), stack = [...start];
@@ -102,7 +106,7 @@ function generations(g, ids, start) {
 // size of the whole drawing. `side` gives each person a number (their line, left to right) used for the first order.
 export function layoutTree(g, ids, root, side = () => 0) {
   ids = new Set([...ids].filter((id) => g.byId.has(id)));
-  const out = { pos: new Map(), gen: new Map(), couples: [], families: [], width: 0, height: 0, looseRow: null };
+  const out = { pos: new Map(), gen: new Map(), couples: [], families: [], siblings: [], width: 0, height: 0, looseRow: null };
   if (!ids.size) return out;
 
   // main tree from the root; anyone not connected to it goes on one extra row at the bottom
@@ -220,41 +224,39 @@ export function layoutTree(g, ids, root, side = () => 0) {
     }
   }
 
-  // people not connected to the main tree: one row below it, packed left to right
-  let looseUnits = [];
-  if (loose.length) {
-    const ls = new Set(loose), seen = new Set();
-    for (const id of loose) {
-      if (seen.has(id)) continue;
-      const group = [...walk([id], (x) => [...g.spousesOf(x), ...g.parentsOf(x), ...g.kidsOf(x)].filter((s) => ls.has(s)))].sort((a, b) => birth(a) - birth(b) || a.localeCompare(b));
-      group.forEach((x) => seen.add(x));
-      const u = { members: group, x: 0 };
-      group.forEach((x) => unitOf.set(x, u));
-      looseUnits.push(u);
-    }
-    pack(looseUnits);
-  }
-
   // shift everything so the drawing starts at the margin
-  const all = [...units.flat(), ...looseUnits];
+  const all = units.flat();
   const minX = Math.min(...all.map((u) => u.x));
   all.forEach((u) => { u.x += MARGIN - minX; });
-  const mainW = Math.max(...units.flat().map((u) => u.x + width(u)), 0);
-  if (looseUnits.length) {
-    const lw = looseUnits[looseUnits.length - 1].x + width(looseUnits[looseUnits.length - 1]) - looseUnits[0].x;
-    const shift = Math.max(MARGIN, (mainW + MARGIN - lw) / 2) - looseUnits[0].x;
-    looseUnits.forEach((u) => { u.x += shift; });
-  }
   units.forEach((row, r) => row.forEach((u) => u.members.forEach((m) => {
     out.pos.set(m, { x: Math.round(u.x + offset(u, m)), y: MARGIN + r * ROW_H });
     out.gen.set(m, r);
   })));
-  if (looseUnits.length) {
+
+  // people not connected to the main tree: each group gets a small tree of its own (so parents still sit above
+  // their children), the groups side by side below the main tree
+  const subCouples = [];
+  if (loose.length) {
+    const ls = new Set(loose), seen = new Set(), groups = [];
+    for (const id of loose) {
+      if (seen.has(id)) continue;
+      const group = walk([id], (x) => [...g.spousesOf(x), ...g.parentsOf(x), ...g.kidsOf(x), ...g.sibsOf(x)].filter((s) => ls.has(s)));
+      group.forEach((x) => seen.add(x));
+      groups.push(group);
+    }
     out.looseRow = MARGIN + units.length * ROW_H + 40;
-    looseUnits.forEach((u) => u.members.forEach((m) => {
-      out.pos.set(m, { x: Math.round(u.x + offset(u, m)), y: out.looseRow + 34 });
-      out.gen.set(m, units.length + 1);
-    }));
+    const mainW = Math.max(...[...out.pos.values()].map((q) => q.x + BOX.w), 0);
+    const subs = groups.map((grp) => layoutTree(g, grp, [...grp].sort((a, b) => birth(a) - birth(b) || a.localeCompare(b))[0], side));
+    const total = subs.reduce((t, l) => t + l.width - MARGIN, 0) - UNIT_GAP;
+    let x = Math.max(MARGIN, (mainW + MARGIN - total) / 2);
+    for (const l of subs) {
+      for (const [m, q] of l.pos) {
+        out.pos.set(m, { x: Math.round(x + q.x - MARGIN), y: out.looseRow + 34 + q.y - MARGIN });
+        out.gen.set(m, units.length + 1 + l.gen.get(m));
+      }
+      subCouples.push(...l.couples);
+      x += l.width - MARGIN + UNIT_GAP;
+    }
   }
 
   // marriage links: neighbours in a unit who are married
@@ -262,6 +264,7 @@ export function layoutTree(g, ids, root, side = () => 0) {
     const a = u.members[i - 1], b = u.members[i];
     if (g.spousesOf(a).includes(b)) out.couples.push({ a, b });
   }
+  out.couples.push(...subCouples);
   // families: children grouped by their pair (or single) of parents shown in the drawing
   const fam = new Map();
   for (const id of out.pos.keys()) {
@@ -272,6 +275,19 @@ export function layoutTree(g, ids, root, side = () => 0) {
     fam.get(k).kids.push(id);
   }
   out.families = [...fam.values()];
+  // sibling links between people who share no parent in the drawing: grouped, so four siblings get one bracket
+  const shown = (a, b) => out.families.some((f) => f.kids.includes(a) && f.kids.includes(b));
+  const sibEdges = [];
+  for (const a of out.pos.keys()) for (const b of g.sibsOf(a)) if (a < b && out.pos.has(b) && !shown(a, b)) sibEdges.push([a, b]);
+  const sibSeen = new Set();
+  out.siblings = [];
+  for (const [a] of sibEdges) {
+    if (sibSeen.has(a)) continue;
+    const grp = [...walk([a], (x) => sibEdges.filter((e) => e.includes(x)).map((e) => (e[0] === x ? e[1] : e[0])))];
+    grp.forEach((x) => sibSeen.add(x));
+    const links = sibEdges.filter((e) => grp.includes(e[0]));
+    out.siblings.push({ members: grp, unconfirmed: links.some(([x, y]) => g.statusOf("sibling", x, y) !== "confirmed") });
+  }
   out.width = Math.round(Math.max(...[...out.pos.values()].map((p) => p.x + BOX.w)) + MARGIN);
   out.height = Math.round(Math.max(...[...out.pos.values()].map((p) => p.y + BOX.h)) + MARGIN);
   return out;
@@ -310,6 +326,13 @@ export function treePaths(lay) {
     for (let i = 0; i < ks.length; i++) d += `M${xs[i]} ${barY}V${ks[i].y}`;
     return { parents, kids, d };
   });
-  return { couples, families };
+  // a sibling group: a bracket above them, a short drop to each
+  const siblings = (lay.siblings || []).map(({ members, unconfirmed }) => {
+    const ps = members.map(P), y = Math.min(...ps.map((p) => p.y)) - 26;
+    const xs = ps.map((p) => p.x + BOX.w / 2);
+    const d = `M${Math.min(...xs)} ${y}H${Math.max(...xs)}` + ps.map((p, i) => `M${xs[i]} ${y}V${p.y}`).join("");
+    return { members, unconfirmed, d };
+  });
+  return { couples, families, siblings };
 }
 const avg2 = (a) => a.reduce((s, x) => s + x, 0) / a.length;

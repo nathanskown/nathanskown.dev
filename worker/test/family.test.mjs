@@ -35,7 +35,7 @@ function fakeD1() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   const dir = new URL("../family-migrations/", import.meta.url);
-  for (const f of readdirSync(dir).sort()) db.exec(readFileSync(new URL(f, dir), "utf8"));
+  for (const f of readdirSync(dir).filter((x) => /^\d{4}_[a-z0-9_]+\.sql$/.test(x)).sort()) db.exec(readFileSync(new URL(f, dir), "utf8"));
   const stmt = (sql, args = []) => ({
     bind: (...a) => stmt(sql, a),
     first: async () => db.prepare(sql).get(...args) ?? null,
@@ -62,9 +62,9 @@ const SECRET = "test-secret-".padEnd(48, "x");
 function seed(db) {
   const now = "2026-12-01T00:00:00Z";
   db.raw.exec(`
-    INSERT INTO persons VALUES ('ada-example', 'Ada', 'Example', 'Testperson', 1901, '1980-03-02', 0, 'Example', 'Fake bio.', 'confirmed', 'Made-up test record', '${now}');
-    INSERT INTO persons VALUES ('bob-sample', 'Bob', 'Sample', NULL, 1899, '1975', 0, 'Example', NULL, 'unconfirmed', 'https://example.com/fake', '${now}');
-    INSERT INTO persons VALUES ('cy-example', 'Cy', 'Testperson', NULL, 1990, NULL, 1, 'Example', NULL, 'confirmed', 'Made-up test record', '${now}');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('ada-example', 'Ada', 'Example', 'Testperson', 1901, '1980-03-02', 0, 'Example', 'Fake bio.', 'confirmed', 'Made-up test record', '${now}');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('bob-sample', 'Bob', 'Sample', NULL, 1899, '1975', 0, 'Example', NULL, 'unconfirmed', 'https://example.com/fake', '${now}');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('cy-example', 'Cy', 'Testperson', NULL, 1990, NULL, 1, 'Example', NULL, 'confirmed', 'Made-up test record', '${now}');
     INSERT INTO deceased_places VALUES ('ada-example', 'Faketown', NULL, NULL);
     INSERT INTO relationships VALUES ('ada-example', 'cy-example', 'parent', 'confirmed', 'fake', '${now}');
     INSERT INTO relationships VALUES ('ada-example', 'bob-sample', 'spouse', 'unconfirmed', 'fake', '${now}');
@@ -212,7 +212,7 @@ test("a wrong password is refused and gives no cookie; the right one logs in", a
   assertFamilyHeaders(home);
   const html = await home.text();
   assert.match(html, /The Family Tree/);
-  assert.match(html, /Ada Testperson/);
+  assert.match(html, /Ada Example \(Testperson\)/);
 
   const media = await call(env, "/family-media/items/0123456789abcdef/thumb.webp", { cookie });
   assert.equal(media.status, 200);
@@ -292,7 +292,9 @@ test("pages: person, item, search, living people show only name, birth year and 
   const cookie = cookieFrom(await login(env));
   const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
   assert.match(ada, />Confirmed</);
-  assert.match(ada, /<h1 class="name">Ada Testperson<\/h1>/);
+  assert.match(ada, /<h1 class="name">Ada Example \(Testperson\)<\/h1>/, "maiden surname first, married in parentheses");
+  assert.ok(!/née/.test(ada));
+  assert.match(ada, /alt="Not a real photo\."/, "photo alt text comes from the caption");
   assert.match(ada, /Made-up test record/);
   assert.match(ada, /Faketown/);
   assert.match(ada, /loading="lazy"/);
@@ -302,7 +304,7 @@ test("pages: person, item, search, living people show only name, birth year and 
   const cy = await (await call(env, "/family/p/cy-example", { cookie })).text();
   assert.match(cy, /Cy Testperson/);
   assert.match(cy, /1990/);
-  assert.match(cy, /Parents[\s\S]*Ada Testperson/);
+  assert.match(cy, /Parents[\s\S]*Ada Example \(Testperson\)/);
   assert.ok(!/Died|Birthplace|Buried|Place of death/.test(cy), "no death or place fields for the living");
 
   const item = await (await call(env, "/family/i/0123456789abcdef", { cookie })).text();
@@ -322,14 +324,14 @@ test("pages: person, item, search, living people show only name, birth year and 
 
 test("the database refuses place fields for living people and records without status or source", () => {
   const db = fakeD1().raw;
-  db.exec(`INSERT INTO persons VALUES ('liv-one', 'Liv', NULL, NULL, 1985, NULL, 1, 'Example', NULL, 'confirmed', 'fake', 'x')`);
+  db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('liv-one', 'Liv', NULL, NULL, 1985, NULL, 1, 'Example', NULL, 'confirmed', 'fake', 'x')`);
   assert.throws(() => db.exec(`INSERT INTO deceased_places VALUES ('liv-one', 'Faketown', NULL, NULL)`), /living/);
-  db.exec(`INSERT INTO persons VALUES ('old-one', 'Old', NULL, NULL, 1885, '1950', 0, 'Example', NULL, 'confirmed', 'fake', 'x')`);
+  db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('old-one', 'Old', NULL, NULL, 1885, '1950', 0, 'Example', NULL, 'confirmed', 'fake', 'x')`);
   db.exec(`INSERT INTO deceased_places VALUES ('old-one', 'Faketown', NULL, NULL)`);
   assert.throws(() => db.exec(`UPDATE persons SET is_living = 1, death_date = NULL WHERE id = 'old-one'`), /living/);
-  assert.throws(() => db.exec(`INSERT INTO persons VALUES ('no-src', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'confirmed', '  ', 'x')`));
-  assert.throws(() => db.exec(`INSERT INTO persons VALUES ('no-sts', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'maybe', 'fake', 'x')`));
-  assert.throws(() => db.exec(`INSERT INTO persons VALUES ('liv-two', 'X', NULL, NULL, 1990, NULL, 1, 'Example', 'a bio', 'confirmed', 'fake', 'x')`));
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('no-src', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'confirmed', '  ', 'x')`));
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('no-sts', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'maybe', 'fake', 'x')`));
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('liv-two', 'X', NULL, NULL, 1990, NULL, 1, 'Example', 'a bio', 'confirmed', 'fake', 'x')`));
   const cols = db.prepare("SELECT name FROM pragma_table_info('persons')").all().map((r) => r.name);
   assert.ok(!cols.some((c) => /place|city|residence|address|lat|lon|coord/.test(c)), "no place column on persons");
 });
@@ -381,6 +383,11 @@ test("tree: parents above children, spouses side by side, nobody overlaps, loops
   assert.ok(lay.pos.get("stray").y >= Math.max(...FAM.filter((p) => p.id !== "stray").map((p) => lay.pos.get(p.id).y)), "unconnected people go last");
   const paths = tree.treePaths(lay);
   assert.ok(paths.families.length >= 4 && paths.couples.length >= 3);
+  // a family with no link to the main tree still gets parents above children, below the main tree
+  const apart = tree.familyGraph([...FAM, P("st-kid", "Lu", "Fir", null, 1930)], [...FAM_RELS, R("stray", "st-kid")]);
+  const al = tree.layoutTree(apart, new Set([...ids, "st-kid"]), "me");
+  assert.ok(al.pos.get("stray").y < al.pos.get("st-kid").y);
+  assert.ok(al.pos.get("stray").y > al.pos.get("me").y);
   const loop = tree.familyGraph([P("p", "P", null, null, 1), P("q", "Q", null, null, 2)], [R("p", "q"), R("q", "p")]);
   assert.ok(tree.layoutTree(loop, new Set(["p", "q"]), "p"));
 });
@@ -394,7 +401,7 @@ test("tree page: whole family, line filter without JavaScript, names escaped in 
   const env = makeEnv();
   const db = env.FAMILY_DB.raw;
   db.exec("DELETE FROM item_people; DELETE FROM relationships; DELETE FROM deceased_places; DELETE FROM persons;");
-  const ins = db.prepare("INSERT INTO persons VALUES (?, ?, ?, ?, ?, NULL, ?, 'Example', NULL, 'confirmed', 'Made-up test record', '2026-12-01')");
+  const ins = db.prepare("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES (?, ?, ?, ?, ?, NULL, ?, 'Example', NULL, 'confirmed', 'Made-up test record', '2026-12-01')");
   for (const p of [...FAM, evil]) ins.run(p.id, p.given_name, p.maiden_name, p.married_name, p.birth_year, p.is_living);
   const rel = db.prepare("INSERT INTO relationships VALUES (?, ?, ?, 'confirmed', 'fake', '2026-12-01')");
   for (const r of [...FAM_RELS, R("aunt", "evil")]) rel.run(r.person_a, r.person_b, r.type);
@@ -429,7 +436,7 @@ test("tree page: whole family, line filter without JavaScript, names escaped in 
   assert.match(gg, /Jo’s great-grandparent/);
   assert.match(gg, /Alder line/);
   const cousin = await (await call(env, "/family/p/cousin", { cookie })).text();
-  assert.match(cousin, /descendant of grandparent|child of/);
+  assert.match(cousin, /Jo’s 1st cousin/);
   const me = await (await call(env, "/family/p/me", { cookie })).text();
   assert.ok(!/Died|Birthplace|Buried/.test(me));
   assert.match(me, /All four family lines/);
@@ -445,8 +452,84 @@ test("profile: the researcher's text is split into story, life spans, notes and 
   assert.deepEqual(b.sources, ["A record: https://example.com/a", "https://example.com/b"]);
   const g = tree.familyGraph(FAM, FAM_RELS);
   assert.equal(pages.relationTo(g, "me", "ga").text, "grandparent");
-  assert.equal(pages.relationTo(g, "me", "inlaw"), null, "an in-law with no line of descent gets no made-up label");
+  assert.deepEqual(pages.relationTo(g, "me", "inlaw"), { text: "aunt or uncle", who: "aunt", name: "Gil Alder", role: "Spouse" },
+    "an in-law is worded through the marriage, with neutral words when no sex is recorded");
+  assert.equal(pages.relationTo(g, "me", "stray"), null, "no connection, no label");
   assert.equal(pages.relationTo(g, "me", "me"), null);
+});
+
+test("profile: the researcher's summary leads and the portrait shows beside the name; never for living people", async () => {
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec("UPDATE persons SET summary = 'Ada ran a made-up bakery.', portrait = '0123456789abcdef' WHERE id = 'ada-example'");
+  assert.throws(() => db.exec("UPDATE persons SET summary = 'x' WHERE id = 'cy-example'"), /living/);
+  assert.throws(() => db.exec("UPDATE persons SET portrait = '0123456789abcdef' WHERE id = 'cy-example'"), /living/);
+  assert.throws(() => db.exec("UPDATE persons SET portrait = 'no-such-item' WHERE id = 'ada-example'"));
+  const cookie = cookieFrom(await login(env));
+  const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(ada, /<p class="stand">Ada ran a made-up bakery\.<\/p><p class="more">Fake bio\.<\/p>/);
+  assert.match(ada, /<header class="hero pic">[\s\S]*<img src="\/family-media\/items\/0123456789abcdef\/thumb\.webp" alt="Photo of Ada Example \(Testperson\)"/);
+  const cy = await (await call(env, "/family/p/cy-example", { cookie })).text();
+  assert.ok(!cy.includes('class="hero pic"'));
+});
+
+test("kinship: plain words from the recorded sex, step-ancestors, cousins with degree", () => {
+  const S = (p, sex) => ({ ...p, sex });
+  const people = [
+    S(P("g1", "Gus", "Alder", null, 1820), "male"), S(P("g2", "Una", "Moss", "Alder", 1822), "female"),
+    S(P("g2b", "Vi", "Reed", "Alder", 1830), "female"),
+    S(P("a1", "Al", "Alder", null, 1850), "male"), S(P("b1", "Bo", "Alder", null, 1852), "male"),
+    S(P("a2", "Cy", "Alder", null, 1880), "male"), S(P("b2", "Di", "Alder", null, 1882), "female"),
+    S(P("a3", "Ed", "Alder", null, 1910), "male"), S(P("b3", "Flo", "Alder", null, 1912), "female"),
+    S(P("me2", "Jo", "Alder", null, 1940), "male"), S(P("b4", "Hy", "Alder", null, 1942), "female"),
+    S(P("sib", "Kay", "Alder", null, 1945), "female"), P("nosex", "Lee", "Alder", null, 1915),
+  ];
+  const rels = [
+    R("g1", "a1"), R("g2", "a1"), R("g1", "b1"), R("g2", "b1"), R("g1", "g2", "spouse"), R("g1", "g2b", "spouse"),
+    R("a1", "a2"), R("a2", "a3"), R("a3", "me2"), R("a3", "sib"), R("b1", "b2"), R("b2", "b3"), R("b3", "b4"),
+    R("a2", "nosex"),
+  ];
+  const g = tree.familyGraph(people, rels);
+  const t = (id) => (pages.relationTo(g, "me2", id) || {}).text;
+  assert.equal(t("g1"), "great-great-grandfather");
+  assert.equal(t("g2"), "great-great-grandmother");
+  assert.equal(t("g2b"), "step-great-great-grandmother", "married to an ancestor, not recorded as that line's parent");
+  assert.equal(t("a2"), "grandfather");
+  assert.equal(t("a1"), "great-grandfather");
+  assert.equal(t("b1"), "great-great-uncle");
+  assert.equal(t("b2"), "1st cousin twice removed");
+  assert.equal(t("b3"), "2nd cousin once removed");
+  assert.equal(t("b4"), "3rd cousin");
+  assert.equal(t("sib"), "sister");
+  assert.equal(t("nosex"), "aunt or uncle", "no recorded sex: both words, never a guess");
+  assert.equal(pages.relationTo(g, "a3", "b1").text, "great-uncle");
+});
+
+test("names, sibling links and labels: export names everywhere, dashed unconfirmed siblings, one capitalised label", async () => {
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec(`UPDATE persons SET display_name = 'Ada (Adeline) Example (Testperson)', sex = 'female' WHERE id = 'ada-example';
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at, display_name)
+      VALUES ('mary-a', 'Mary A.', NULL, 'Sample', 1850, '1900', 0, 'Example', 'Born: About 1850 (Unconfirmed as a vital date)\nDied: 1900 (Confirmed)', 'unconfirmed', 'fake', 'x', 'Mary A. Sample');
+    INSERT INTO relationships VALUES ('bob-sample', 'mary-a', 'sibling', 'unconfirmed', 'fake', 'x');
+    INSERT INTO context (id, kind, title, body, url, date, status, source, updated_at) VALUES
+      ('00000000000000aa', 'note', 'A made-up lead', 'See https://example.com/lead', NULL, NULL, 'unconfirmed', 'fake', 'x'),
+      ('00000000000000bb', 'link', 'A made-up postcard', NULL, 'https://example.com/card', NULL, 'unconfirmed', 'fake', 'x');`);
+  const cookie = cookieFrom(await login(env));
+  const home = await (await call(env, "/family/", { cookie })).text();
+  assert.match(home, /Ada \(Adeline\) Example \(Testperson\)/);
+  const data = JSON.parse(/id="tree-data">([^<]*)</.exec(home)[1]);
+  assert.equal(data.nm["ada-example"][0], "Ada (Adeline) Example (Testperson)", "the embedded data uses the same name");
+  assert.match(home, /<path class="s u" d="[^"]+" data-p="(bob-sample mary-a|mary-a bob-sample)"/, "an unconfirmed sibling link is drawn dashed");
+  assert.ok(!/\(unconfirmed\)|, unconfirmed|· unconfirmed/.test(home), "no lowercase labels");
+  assert.match(home, /Also in the archive[\s\S]*A made-up lead[\s\S]*href="https:\/\/example\.com\/lead"[\s\S]*href="https:\/\/example\.com\/card"/);
+  const search = await (await call(env, "/family/?q=adeline", { cookie })).text();
+  assert.match(search, /1 found/);
+  const mary = await (await call(env, "/family/p/mary-a", { cookie })).text();
+  assert.match(mary, /<h1 class="name">Mary A\. Sample<\/h1>/);
+  assert.match(mary, /<dt>Born<\/dt><dd>About 1850 <span class="b warn">Unconfirmed<\/span><\/dd>/, "the label shows once, as the standard tag");
+  assert.ok(!/\(unconfirmed\)|Unconfirmed as a vital date\)<\/dd>/.test(mary));
+  assert.equal((mary.match(/>Unconfirmed</g) || []).length >= 1, true);
 });
 
 test("public site unchanged: no family headers, no family cookie, same security headers", async () => {
