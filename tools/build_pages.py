@@ -40,9 +40,10 @@ TEAM_PRESETS = {
 GAME_PRESETS = {"football": "nfl", "baseball": "mlb", "basketball": "nba", "hockey": "nhl"}
 
 # The public X list shown on /finance/wire/. Change it here, then run python3 tools/build_pages.py.
-# Use the https://x.com/<user>/lists/<slug> form (X's embed fails on the numeric /i/lists/<id> form).
+# Use the https://x.com/<user>/lists/<slug-or-number> form. X's embed fails on https://x.com/i/lists/<number>; to get
+# the right form, open https://publish.x.com/oembed?url=<that link> and copy its "url".
 # Empty, or not in that form: the page shows the headlines fallback.
-WIRE_LIST_URL = ""
+WIRE_LIST_URL = "https://x.com/VinceVegaTwits/lists/2131173496793239744"
 
 # section -> css, theme color, and pages: (route, source file, props, title)
 SECTIONS = {
