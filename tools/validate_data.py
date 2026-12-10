@@ -12,6 +12,7 @@ A non-zero exit means this script itself crashed; the workflows then publish not
 """
 import json
 import math
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -297,6 +298,9 @@ def screener(d, c):
     px = tab.get("px") or []
     c.ok(sum(1 for v in px if finite(v) and v > 0) >= 0.9 * max(len(px), 1), "screener: under 90% of rows have a price")
     c.ok(not any(finite(v) and v <= 0 for v in px), "screener has a zero or negative price")
+    names = tab.get("name") or []
+    etp = [s for s, nm in zip(tab.get("sym") or [], names) if re.search(r"\b(ETFs?|ETNs?|iShares|SPDR|ProShares)\b", nm or "")]
+    c.ok(len(etp) <= 3, f"screener lists exchange-traded products as companies: {etp[:5]}")
     caps = [(v, s) for v, s in zip(tab.get("mcap") or [], tab.get("sym") or []) if finite(v)]
     wild = sorted(((v, s) for v, s in caps if v >= MAX_MCAP_M or v < 0), reverse=True)
     c.ok(not wild, "screener market caps of $6T or more: " + ", ".join(f"{s} ${v / 1e6:.1f}T" for v, s in wild[:4]))
