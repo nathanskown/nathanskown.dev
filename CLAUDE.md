@@ -16,8 +16,11 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 
 ## Look (every public page)
 Terminal style everywhere, including one-off pages like About and Career:
-- **Exception: the private family archive (`/family/`, `worker/family-pages.js`)** has its own neutral, plain design on
-  purpose (owner's choice): system fonts, light/dark to match the device, no terminal chrome. Don't restyle it to match the site.
+- **Exception: the private family archive (`/family/`, `worker/family-pages.js`)** has its own design on
+  purpose (owner's choice): sleek black-and-white editorial look (system serif and sans fonts, hairline rules, small
+  uppercase labels), light/dark to match the device, no terminal chrome. Its only colours are the four family-line
+  colours. The home page is a zoomable top-down tree (`worker/family-tree.js` lays it out) filtered by the four
+  grandparent lines; profiles lead with headline facts. Don't restyle it to match the site.
 - Black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
   No other fonts. Fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. No light mode, no rounded cards, no gradients-as-decoration, no stock photos.
 - Terminal chrome: title bar (`1-NSKN` brand, live dot, clock), command line, colored function-key bar,
