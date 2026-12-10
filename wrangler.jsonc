@@ -35,6 +35,16 @@
       { "name": "BREACH", "class_name": "BreachBoard" }
     ]
   },
+  // Private family archive at /family/ (worker/family.js). Nothing here is public: the bucket has no public access and
+  // no custom domain, and the Worker serves its files only after the login check. Setup steps: tools/family_import/README.md.
+  // FAMILY_SESSION_VERSION: change it (2, 3, ...) after changing the family password to log everyone out.
+  "vars": { "FAMILY_SESSION_VERSION": "1" },
+  "d1_databases": [
+    { "binding": "FAMILY_DB", "database_name": "family", "database_id": "c600fe47-7677-43c3-bf50-b2aef04658fc", "migrations_dir": "worker/family-migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "FAMILY_MEDIA", "bucket_name": "family-archive" }
+  ],
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["MusicBoard"] },
     { "tag": "v2", "new_sqlite_classes": ["BreachBoard"] }

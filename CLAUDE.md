@@ -14,8 +14,10 @@ The owner is not a programmer: explain changes in plain words, one sentence each
   exception is `data/finance/editorial.json` (see Sources).
 - Anything that shouldn't be served as a public file goes in `.assetsignore`.
 
-## Look (every page, no exceptions)
+## Look (every public page)
 Terminal style everywhere, including one-off pages like About and Career:
+- **Exception: the private family archive (`/family/`, `worker/family-pages.js`)** has its own neutral, plain design on
+  purpose (owner's choice): system fonts, light/dark to match the device, no terminal chrome. Don't restyle it to match the site.
 - Black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
   No other fonts. Fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. No light mode, no rounded cards, no gradients-as-decoration, no stock photos.
 - Terminal chrome: title bar (`1-NSKN` brand, live dot, clock), command line, colored function-key bar,
