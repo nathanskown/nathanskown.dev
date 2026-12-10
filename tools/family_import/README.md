@@ -116,6 +116,8 @@ One JSON file per person, named `<person-id>.json`. A person id is 2–64 charac
 | `is_living` | yes | `true` or `false` |
 | `branch` | yes | the family line this person belongs to, usually a surname (the tree is grouped by this) |
 | `bio` | no | short text; left out for living people |
+| `display_name` | no | the name exactly as the researcher writes it: women under their surname at birth, the married surname in parentheses, e.g. `Ada (Adeline) Example (Testperson)` |
+| `sex` | no | `male` or `female` as recorded; used only to word relationships (great-aunt, 3rd great-grandmother); left out when not recorded |
 | `summary` | no | two to four plain sentences shown at the top of the profile; only facts already in the record; left out for living people |
 | `portrait` | no | file name of one of this person's own `items` (type `photo`) showing them, shown beside their name; left out for living people |
 | `birth_place`, `death_place`, `burial_place` | no | **only for people who have died** |
@@ -161,4 +163,16 @@ The summary at the end lists what was added, what was updated, and everything sk
 ```sh
 python3 -m unittest tools/family_import/test_family_import.py   # import rules and cleaning, fake files only
 node --test worker/test/family.test.mjs                         # login, throttle, headers, pages
+```
+
+## General notes and links (`general.json`, optional)
+
+Research notes and links that belong to no one person go in `family-handoff/general.json`. They are listed under
+"Also in the archive" on the tree page. When the file is present it replaces the whole list on each import.
+
+```json
+{
+  "notes": [{ "title": "A lead", "text": "What the record says.", "date": null, "status": "unconfirmed", "source": "where it came from" }],
+  "links": [{ "title": "A postcard", "url": "https://example.com/card", "date": null, "status": "unconfirmed", "source": "why it is a link only" }]
+}
 ```

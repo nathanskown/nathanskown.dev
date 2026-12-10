@@ -47,7 +47,7 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".gif", ".bmp"}
 PDF_EXT = {".pdf"}
 
 PERSON_FIELDS = {"id", "given_name", "maiden_name", "married_name", "birth_year", "death_date", "is_living", "branch",
-                 "bio", "summary", "portrait", "status", "source", "relationships", "items"}
+                 "bio", "summary", "portrait", "display_name", "sex", "status", "source", "relationships", "items"}
 # allowed only for people who have died
 DECEASED_PLACE_FIELDS = {"birth_place", "death_place", "burial_place"}
 # anything that looks like a place: refused outright on a living person (and unknown on anyone else)
@@ -139,6 +139,11 @@ def validate_person(raw: dict, file_id: str) -> tuple[dict | None, str | None, l
         notes.append(f"{pid}: bio left out (living people show only name, birth year and relationships)")
         bio = None
 
+    dn, sex = raw.get("display_name"), raw.get("sex")
+    if not blank(dn) and not isinstance(dn, str):
+        return None, "display_name must be text", notes
+    if sex is not None and sex not in ("male", "female"):
+        return None, "sex must be male, female or left out", notes
     summary, portrait = raw.get("summary"), raw.get("portrait")
     if not blank(summary) and not isinstance(summary, str):
         return None, "summary must be text", notes
@@ -159,6 +164,8 @@ def validate_person(raw: dict, file_id: str) -> tuple[dict | None, str | None, l
         "branch": raw["branch"].strip(),
         "bio": None if blank(bio) else bio.strip(),
         "summary": None if blank(summary) else summary.strip(),
+        "display_name": None if blank(dn) else dn.strip(),
+        "sex": sex,
         "status": raw["status"],
         "source": raw["source"].strip(),
     }
@@ -402,7 +409,7 @@ def q(v) -> str:
 
 def person_sql(p: dict, now: str) -> list[str]:
     cols = ["id", "given_name", "maiden_name", "married_name", "birth_year", "death_date", "is_living", "branch", "bio",
-            "summary", "status", "source"]
+            "summary", "display_name", "sex", "status", "source"]
     vals = ", ".join(q(p[c]) for c in cols)
     upd = ", ".join(f"{c} = excluded.{c}" for c in cols[1:]) + ", updated_at = excluded.updated_at"
     out = []
@@ -511,10 +518,50 @@ def load_handoff(root: Path, report: Report):
     return persons, list(rels.values()), items
 
 
+CONTEXT_FIELDS = {"title", "text", "url", "date", "status", "source"}
+
+
+def load_general(root: Path, report: Report):
+    """general.json -> list of context rows, or None when the handoff has no general.json (context left as it is)."""
+    path = root / "general.json"
+    if not path.is_file():
+        return None
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, UnicodeDecodeError) as e:
+        report.skip("general.json", f"not valid JSON ({e})")
+        return None
+    rows = []
+    for kind, key in (("note", "notes"), ("link", "links")):
+        for i, it in enumerate(raw.get(key) or []):
+            label = f"general {kind} #{i + 1}"
+            if not isinstance(it, dict) or set(it) - CONTEXT_FIELDS:
+                report.skip(label, "not an object with title, text/url, date, status and source")
+                continue
+            why = need_status_source(it)
+            if why or blank(it.get("title")):
+                report.skip(label, why or "missing title")
+                continue
+            body = None if blank(it.get("text")) else str(it["text"]).strip()
+            url = None if blank(it.get("url")) else str(it["url"]).strip()
+            if kind == "note" and not body:
+                report.skip(label, "a note needs text")
+                continue
+            if kind == "link" and not re.match(r"^https?://[^\s\"'<>]+$", url or ""):
+                report.skip(label, "a link needs an http(s) url")
+                continue
+            title = it["title"].strip()
+            rows.append({"id": hashlib.sha256(f"{kind}|{title}".encode()).hexdigest()[:16], "kind": kind, "title": title,
+                         "body": body, "url": url, "date": None if blank(it.get("date")) else str(it["date"]).strip(),
+                         "status": it["status"], "source": it["source"].strip()})
+    return rows
+
+
 def run(root: Path, dry_run: bool, local: bool, out_dir: Path | None = None, wrangler=None, report=None) -> Report:
     report = report or Report()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     persons, rels, item_specs = load_handoff(root, report)
+    context = load_general(root, report)
 
     cf = None if dry_run else (wrangler or Wrangler(local))
     existing_people, existing_items, existing_rels = set(), set(), set()
@@ -578,6 +625,11 @@ def run(root: Path, dry_run: bool, local: bool, out_dir: Path | None = None, wra
             else:
                 iid = hit[0]
         sql.append(f"UPDATE persons SET portrait = {q(iid)} WHERE id = {q(pid)};")
+    if context is not None:  # general.json is the whole list: replace what was there
+        sql.append("DELETE FROM context;")
+        cols = ["id", "kind", "title", "body", "url", "date", "status", "source"]
+        for c in context:
+            sql.append(f"INSERT INTO context ({', '.join(cols)}, updated_at) VALUES ({', '.join(q(c[k]) for k in cols)}, {q(now)});")
     (work / "import.sql").write_text("\n".join(sql) + "\n", encoding="utf-8")
 
     if cf:
@@ -598,6 +650,8 @@ def run(root: Path, dry_run: bool, local: bool, out_dir: Path | None = None, wra
     for it in items.values():
         line = f"item {it['id']} {it['label']} -> {it['r2_original']}"
         (report.updated if it["id"] in existing_items else report.added).append((verb + " " + line).strip())
+    for c in context or []:
+        report.added.append((verb + f" general {c['kind']}: {c['title']}").strip())
     report.notes.append(f"cleaned files and import.sql are in {work}" + (" (delete it when done)" if not out_dir else ""))
     return report
 
