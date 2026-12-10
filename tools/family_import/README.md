@@ -116,6 +116,8 @@ One JSON file per person, named `<person-id>.json`. A person id is 2–64 charac
 | `is_living` | yes | `true` or `false` |
 | `branch` | yes | the family line this person belongs to, usually a surname (the tree is grouped by this) |
 | `bio` | no | short text; left out for living people |
+| `summary` | no | two to four plain sentences shown at the top of the profile; only facts already in the record; left out for living people |
+| `portrait` | no | file name of one of this person's own `items` (type `photo`) showing them, shown beside their name; left out for living people |
 | `birth_place`, `death_place`, `burial_place` | no | **only for people who have died** |
 | `status` | yes | `confirmed` or `unconfirmed` |
 | `source` | yes | where this comes from (text, or a web address) |

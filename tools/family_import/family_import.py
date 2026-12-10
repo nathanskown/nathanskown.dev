@@ -47,7 +47,7 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".gif", ".bmp"}
 PDF_EXT = {".pdf"}
 
 PERSON_FIELDS = {"id", "given_name", "maiden_name", "married_name", "birth_year", "death_date", "is_living", "branch",
-                 "bio", "status", "source", "relationships", "items"}
+                 "bio", "summary", "portrait", "status", "source", "relationships", "items"}
 # allowed only for people who have died
 DECEASED_PLACE_FIELDS = {"birth_place", "death_place", "burial_place"}
 # anything that looks like a place: refused outright on a living person (and unknown on anyone else)
@@ -139,6 +139,15 @@ def validate_person(raw: dict, file_id: str) -> tuple[dict | None, str | None, l
         notes.append(f"{pid}: bio left out (living people show only name, birth year and relationships)")
         bio = None
 
+    summary, portrait = raw.get("summary"), raw.get("portrait")
+    if not blank(summary) and not isinstance(summary, str):
+        return None, "summary must be text", notes
+    if not blank(portrait) and (not isinstance(portrait, str) or "/" in portrait or "\\" in portrait or portrait.startswith(".")):
+        return None, "portrait must be the file name of one of this person's photos", notes
+    if living and (not blank(summary) or not blank(portrait)):
+        notes.append(f"{pid}: summary and portrait left out (living people show only name, birth year and relationships)")
+        summary = portrait = None
+
     person = {
         "id": pid,
         "given_name": raw["given_name"].strip(),
@@ -149,6 +158,7 @@ def validate_person(raw: dict, file_id: str) -> tuple[dict | None, str | None, l
         "is_living": 1 if living else 0,
         "branch": raw["branch"].strip(),
         "bio": None if blank(bio) else bio.strip(),
+        "summary": None if blank(summary) else summary.strip(),
         "status": raw["status"],
         "source": raw["source"].strip(),
     }
@@ -158,6 +168,7 @@ def validate_person(raw: dict, file_id: str) -> tuple[dict | None, str | None, l
         if not any(places.values()):
             places = None
     person["_places"] = places
+    person["_portrait"] = None if blank(portrait) else portrait.strip()
     return person, None, notes
 
 
@@ -218,6 +229,7 @@ def validate_item(raw, owner: str, folder: Path) -> tuple[dict | None, str | Non
         "caption": None if blank(raw.get("caption")) else raw["caption"].strip(),
         "status": raw["status"], "source": raw["source"].strip(),
         "people": [owner] + [p for p in people if p != owner],
+        "owner": owner, "file": name,
     }, None
 
 
@@ -390,7 +402,7 @@ def q(v) -> str:
 
 def person_sql(p: dict, now: str) -> list[str]:
     cols = ["id", "given_name", "maiden_name", "married_name", "birth_year", "death_date", "is_living", "branch", "bio",
-            "status", "source"]
+            "summary", "status", "source"]
     vals = ", ".join(q(p[c]) for c in cols)
     upd = ", ".join(f"{c} = excluded.{c}" for c in cols[1:]) + ", updated_at = excluded.updated_at"
     out = []
@@ -522,10 +534,11 @@ def run(root: Path, dry_run: bool, local: bool, out_dir: Path | None = None, wra
 
     work = Path(out_dir) if out_dir else Path(tempfile.mkdtemp(prefix="family-import-"))
     work.mkdir(parents=True, exist_ok=True)
-    items = {}
+    items, by_file = {}, {}
     for spec in item_specs:
         raw = spec["path"].read_bytes()
         iid = hashlib.sha256(raw).hexdigest()[:16]  # same file -> same item, however often it's listed
+        by_file[(spec["owner"], spec["file"])] = (iid, spec["type"])
         unknown_people = [p for p in spec["people"] if p not in known]
         if unknown_people:
             report.notes.append(f"{spec['label']}: not linked to unknown person {', '.join(unknown_people)}")
@@ -551,6 +564,20 @@ def run(root: Path, dry_run: bool, local: bool, out_dir: Path | None = None, wra
     sql = [s for p in persons.values() for s in person_sql(p, now)]
     sql += [rel_sql(r, now) for r in keep_rels]
     sql += [s for it in items.values() for s in item_sql(it, now)]
+    # portraits last: the photo must be in the database before a person can point at it
+    for pid, p in persons.items():
+        iid = None
+        if p.get("_portrait"):
+            hit = by_file.get((pid, p["_portrait"]))
+            if not hit:
+                report.notes.append(f"{pid}: portrait {p['_portrait']} is not one of this person's items; left out")
+            elif hit[1] != "photo":
+                report.notes.append(f"{pid}: portrait {p['_portrait']} is a {hit[1]}, not a photo; left out")
+            elif hit[0] not in items and hit[0] not in existing_items:
+                report.notes.append(f"{pid}: portrait {p['_portrait']} was skipped above; left out")
+            else:
+                iid = hit[0]
+        sql.append(f"UPDATE persons SET portrait = {q(iid)} WHERE id = {q(pid)};")
     (work / "import.sql").write_text("\n".join(sql) + "\n", encoding="utf-8")
 
     if cf:

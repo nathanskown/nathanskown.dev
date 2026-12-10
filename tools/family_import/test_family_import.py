@@ -274,6 +274,33 @@ class EndToEnd(unittest.TestCase):
         shutil.rmtree(self.root)
         shutil.rmtree(self.out)
 
+    def test_summary_and_portrait(self):
+        r = self.root
+        def add(pid, **f):
+            path = r / "people" / f"{pid}.json"
+            rec = json.loads(path.read_text())
+            rec.update(f)
+            path.write_text(json.dumps(rec))
+        add("ada-example", summary="  Ada ran a made-up bakery.  ", portrait="picnic.jpg")
+        add("bob-sample", portrait="not-there.jpg")
+        add("cy-example", summary="Living, so this is dropped.", portrait="x.jpg")
+        cf = FakeWrangler()
+        rep = fi.run(self.root, dry_run=False, local=True, out_dir=self.out, wrangler=cf)
+        rows = {x["id"]: x for x in cf.query("SELECT id, summary, portrait FROM persons")}
+        item = cf.query("SELECT id FROM items")[0]["id"]
+        self.assertEqual(rows["ada-example"]["summary"], "Ada ran a made-up bakery.")
+        self.assertEqual(rows["ada-example"]["portrait"], item)
+        self.assertIsNone(rows["bob-sample"]["portrait"])
+        self.assertTrue(any("bob-sample: portrait not-there.jpg" in n for n in rep.notes))
+        self.assertIsNone(rows["cy-example"]["summary"])
+        self.assertIsNone(rows["cy-example"]["portrait"])
+        self.assertTrue(any("cy-example: summary and portrait left out" in n for n in rep.notes))
+        self.assertIn("portrait must be", fi.validate_person({**BASE, "is_living": False, "portrait": "../x.jpg"}, "ada-example")[1])
+        # taking the portrait away in the handoff clears it on the next run
+        add("ada-example", portrait=None)
+        fi.run(self.root, dry_run=False, local=True, out_dir=self.out, wrangler=cf)
+        self.assertIsNone(cf.query("SELECT portrait FROM persons WHERE id='ada-example'")[0]["portrait"])
+
     def test_import_twice_no_duplicates(self):
         cf = FakeWrangler()
         rep = fi.run(self.root, dry_run=False, local=True, out_dir=self.out, wrangler=cf)

@@ -406,6 +406,12 @@ const apply=()=>{cam.setAttribute("transform","translate("+v.x.toFixed(2)+","+v.
 svg.style.setProperty("--k",v.k.toFixed(4));const f=v.k<.34;if(f!==far){far=f;svg.classList.toggle("far",f)}};
 const box=()=>svg.getBoundingClientRect();
 const stop=()=>{cancelAnimationFrame(anim);cancelAnimationFrame(glideRaf);cancelAnimationFrame(inertia);anim=glideRaf=inertia=0;tgt=null};
+function near(l){const L=D.lay[l],ps=(D.home||[]).map(id=>L.p[id]).filter(Boolean);if(ps.length<2)return fit(l);
+const b=box(),pad=b.width<640?20:60,x0=Math.min(...ps.map(p=>p[0])),y0=Math.min(...ps.map(p=>p[1])),x1=Math.max(...ps.map(p=>p[0]))+D.box[0],y1=Math.max(...ps.map(p=>p[1]))+D.box[1];
+let k=clampK(Math.min((b.width-pad*2)/(x1-x0),(b.height-pad*2)/(y1-y0),1));
+const me=L.p[D.home[0]],READ=b.width<640?.6:.7;
+if(k<READ&&me){k=READ;return{k,x:b.width/2-(me[0]+D.box[0]/2)*k,y:b.height*.66-(me[1]+D.box[1]/2)*k}}
+return{k,x:b.width/2-(x0+x1)/2*k,y:b.height/2-(y0+y1)/2*k}}
 const fit=(l,pad)=>{const L=D.lay[l],b=box();pad=pad==null?(b.width<640?16:44):pad;const k=clampK(Math.min((b.width-pad*2)/L.w,(b.height-pad*2)/L.h,1.1));return{k,x:(b.width-L.w*k)/2,y:(b.height-L.h*k)/2}};
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function to(t,ms){stop();if(reduce||!ms){v={...t};apply();return}
@@ -474,10 +480,10 @@ function pick(id){fi.value="";list();fi.blur();if(!D.lay[cur].p[id]){show("all",
 fi.addEventListener("input",list);
 fi.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!hits.length)return;sel=(sel+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;[...fl.querySelectorAll("button")].forEach((b,i)=>b.classList.toggle("sel",i===sel))}
 else if(e.key==="Enter"){e.preventDefault();if(hits[sel])pick(hits[sel][0])}else if(e.key==="Escape"){fi.value="";list()}});
-show(cur,true);v=fit(cur);apply();
+show(cur,true);v=near(cur);apply();
 if(!reduce){svg.classList.add("intro");setTimeout(()=>svg.classList.remove("intro"),2600)}
 if(D.focus&&D.lay[cur].p[D.focus])setTimeout(()=>fly(D.focus,true),reduce?0:900);
-let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!hinted)to(fit(cur),0)},150)});
+let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!hinted)to(near(cur),0)},150)});
 })();`;
 
 export async function renderHome(db, q, line = "", focus = "") {
@@ -524,6 +530,9 @@ export async function renderHome(db, q, line = "", focus = "") {
   const edges = Object.entries(view.layouts).map(([k, lay]) => edgesSvg(k, lay, k === sel, k === "all" ? tops : tops.filter((l) => l.key === k))).join("");
   const data = {
     box: [BOX.w, BOX.h], sel, focus: byId.has(focus) ? focus : null,
+    // the opening view: the archive's own person with their siblings, parents and grandparents
+    home: view.root ? [...new Set([view.root, ...view.g.sibsOf(view.root), ...view.g.parentsOf(view.root),
+      ...view.g.parentsOf(view.root).flatMap((x) => [...view.g.parentsOf(x)])])] : [],
     lay: Object.fromEntries(Object.entries(view.layouts).map(([k, lay]) => [k, { w: lay.width, h: lay.height, n: lay.pos.size, p: Object.fromEntries([...lay.pos].map(([id, q]) => [id, [q.x, q.y]])) }])),
     par: Object.fromEntries(persons.map((p) => [p.id, view.g.parentsOf(p.id)]).filter((x) => x[1].length)),
     kid: Object.fromEntries(persons.map((p) => [p.id, view.g.kidsOf(p.id)]).filter((x) => x[1].length)),
@@ -571,6 +580,12 @@ main{max-width:1080px}
 .hero .span{font:300 clamp(26px,3.6vw,40px)/1.1 var(--serif);margin:0;font-variant-numeric:lining-nums;letter-spacing:-.01em}
 .hero .rel{margin:26px 0 0;display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border:1px solid var(--ink);font:500 15px/1.3 var(--sans)}
 .hero .rel a{text-decoration-color:var(--line2)}
+.hero.pic{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:56px;align-items:end}
+.portrait{display:block;margin:0}
+.portrait .im{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--soft)}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.portrait .im:hover img{transform:scale(1.03)}
+.portrait figcaption{margin-top:10px;font-size:13px;line-height:1.45;color:var(--ink3)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));margin:0 0 72px;border-top:1px solid var(--ink)}
 .facts>div{padding:18px 24px 22px 0;border-bottom:1px solid var(--line)}
 .facts dt{font:600 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
@@ -608,6 +623,8 @@ ol.src li::before{content:counter(s,decimal-leading-zero);font:600 12px/2 var(--
 .colophon{margin-top:24px;color:var(--ink3);font-size:14px;overflow-wrap:anywhere}
 @media (max-width:640px){
 .hero{padding-bottom:28px}
+.hero.pic{grid-template-columns:1fr;gap:22px}
+.hero.pic .portrait{order:-1;width:min(64%,260px)}
 .facts{grid-template-columns:1fr 1fr;column-gap:18px}
 .facts>div{padding:14px 0 16px}
 .facts dd{font-size:19px}
@@ -689,17 +706,22 @@ const short = (t, n = 64) => (t && t.length <= n ? t : null);
 const stripConf = (t) => {
   let s = String(t || "").trim(), c = "";
   for (let m; (m = /^(.*?)\s*\((Confirmed|Unconfirmed)\)$/.exec(s));) { s = m[1]; c = c || m[2]; }
+  const lead = /^(Confirmed|Unconfirmed):?\s+(.+)$/.exec(s);
+  if (lead) { s = lead[2]; c = c === "Confirmed" && lead[1] === "Unconfirmed" ? "Unconfirmed" : c || lead[1]; }
   return [s, c];
 };
 // the export writes a life span on its "Born" line; split it at the dash (or ", to ") into birth and death wording
 const splitSpan = (t) => { const m = /^(.+?)(?: – |, to )(.+)$/.exec(t); return m ? [m[1].trim(), m[2].trim()] : [t, ""]; };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// a stored date (YYYY, YYYY-MM or YYYY-MM-DD) in words: "1886-03-26" → "26 March 1886"
+const longDate = (d) => { const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(String(d || "")); if (!m) return d || ""; return [m[3] ? +m[3] : "", m[2] ? MONTHS[+m[2] - 1] : "", m[1]].filter(Boolean).join(" "); };
 const flag = (t, c) => (t && c === "Unconfirmed" ? `${t} (unconfirmed)` : t);
 
 export async function renderPerson(db, id) {
   const p = await db.prepare("SELECT * FROM persons WHERE id = ?1").bind(id).first();
   if (!p) return null;
   const cols = "p.id, p.given_name, p.maiden_name, p.married_name, p.birth_year, p.death_date, p.is_living, p.status AS person_status";
-  const [places, { results: rels }, { results: viaParents }, { results: items }, { results: everyone }, { results: allRels }, stored] = await Promise.all([
+  const [places, { results: rels }, { results: viaParents }, { results: items }, { results: everyone }, { results: allRels }, stored, portrait] = await Promise.all([
     p.is_living ? null : db.prepare("SELECT birth_place, death_place, burial_place FROM deceased_places WHERE person_id = ?1").bind(id).first(),
     db.prepare(
       `SELECT x.kind, x.status, x.source, ${cols} FROM (
@@ -720,6 +742,7 @@ export async function renderPerson(db, id) {
     db.prepare("SELECT id, given_name, maiden_name, married_name, birth_year, death_date, is_living FROM persons").all(),
     db.prepare("SELECT person_a, person_b, type FROM relationships").all(),
     rootSetting(db),
+    p.portrait && !p.is_living ? db.prepare("SELECT id, title, date, r2_thumb FROM items WHERE id = ?1").bind(p.portrait).first() : null,
   ]);
 
   // where this person sits: their family line(s) and how they are related to the archive's own person
@@ -753,7 +776,7 @@ export async function renderPerson(db, id) {
     const bt = flag(short(b1), bc), dt = d2 ? flag(short(d2[1] || d2[0]), dc) : flag(short(b2), bc);
     facts.push(["Born", bt || p.birth_year || "—"]);
     if (places && places.birth_place && !(short(bt) || "").includes(places.birth_place)) facts.push(["Birthplace", places.birth_place]);
-    facts.push(["Died", dt || p.death_date || "—"]);
+    facts.push(["Died", dt || longDate(p.death_date) || "—"]);
     if (places && places.death_place && !(short(dt) || "").includes(places.death_place)) facts.push(["Place of death", places.death_place]);
     if ((places && places.burial_place) || short(bu)) facts.push(["Buried", (places && places.burial_place) || short(bu)]);
   }
@@ -761,13 +784,20 @@ export async function renderPerson(db, id) {
   facts.push(["Record", badge(p.status)]);
   const factsHtml = `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${k === "Record" ? v : esc(v)}</dd></div>`).join("")}</dl>`;
 
-  const hero = `<header class="hero"><p class="eyebrow">${dots ? `<span style="display:inline-flex;gap:5px">${dots}</span>` : ""}<span>${esc(lineTag || "Family archive")}</span></p>`
+  const pic = portrait && portrait.r2_thumb
+    ? `<figure class="portrait"><a class="im" href="/family/i/${esc(portrait.id)}"><img src="/family-media/${esc(portrait.r2_thumb)}" alt="${esc(`Photo of ${displayName(p)}`)}" decoding="async"></a>`
+      + `<figcaption>${esc(portrait.title)}${portrait.date ? ` · ${esc(portrait.date)}` : ""}</figcaption></figure>`
+    : "";
+  const hero = `<header class="hero${pic ? " pic" : ""}"><div><p class="eyebrow">${dots ? `<span style="display:inline-flex;gap:5px">${dots}</span>` : ""}<span>${esc(lineTag || "Family archive")}</span></p>`
     + `<h1 class="name">${esc(name.replace(/"([^"]+)"/g, "“$1”"))}</h1>${aka ? `<p class="aka">${esc(aka)}</p>` : ""}<p class="span">${esc(span)}</p>`
-    + (relHtml ? `<p class="rel">${relHtml}</p>` : "") + `</header>`;
+    + (relHtml ? `<p class="rel">${relHtml}</p>` : "") + `</div>${pic}</header>`;
 
   let n = 1;
   const sections = [];
-  if (bio.lede) {
+  if (p.summary && !p.is_living) {
+    // the researcher's plain-language summary leads; the full story follows at reading size
+    sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(p.summary)}</p>${bio.lede ? `<p class="more">${linkify(bio.lede)}</p>` : ""}</section>`);
+  } else if (bio.lede) {
     // the opening sentence is the standfirst; the rest of the story follows at reading size
     const m = /^([\s\S]{40,320}?(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Bros|Capt|Sgt|Lt|Gen|[A-Z]))[.!?])\s+(?=[A-Z“"(])([\s\S]+)$/.exec(bio.lede);
     const [first, rest] = m ? [m[1], m[2]] : [bio.lede, ""];

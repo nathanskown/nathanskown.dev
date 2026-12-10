@@ -62,9 +62,9 @@ const SECRET = "test-secret-".padEnd(48, "x");
 function seed(db) {
   const now = "2026-12-01T00:00:00Z";
   db.raw.exec(`
-    INSERT INTO persons VALUES ('ada-example', 'Ada', 'Example', 'Testperson', 1901, '1980-03-02', 0, 'Example', 'Fake bio.', 'confirmed', 'Made-up test record', '${now}');
-    INSERT INTO persons VALUES ('bob-sample', 'Bob', 'Sample', NULL, 1899, '1975', 0, 'Example', NULL, 'unconfirmed', 'https://example.com/fake', '${now}');
-    INSERT INTO persons VALUES ('cy-example', 'Cy', 'Testperson', NULL, 1990, NULL, 1, 'Example', NULL, 'confirmed', 'Made-up test record', '${now}');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('ada-example', 'Ada', 'Example', 'Testperson', 1901, '1980-03-02', 0, 'Example', 'Fake bio.', 'confirmed', 'Made-up test record', '${now}');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('bob-sample', 'Bob', 'Sample', NULL, 1899, '1975', 0, 'Example', NULL, 'unconfirmed', 'https://example.com/fake', '${now}');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('cy-example', 'Cy', 'Testperson', NULL, 1990, NULL, 1, 'Example', NULL, 'confirmed', 'Made-up test record', '${now}');
     INSERT INTO deceased_places VALUES ('ada-example', 'Faketown', NULL, NULL);
     INSERT INTO relationships VALUES ('ada-example', 'cy-example', 'parent', 'confirmed', 'fake', '${now}');
     INSERT INTO relationships VALUES ('ada-example', 'bob-sample', 'spouse', 'unconfirmed', 'fake', '${now}');
@@ -322,14 +322,14 @@ test("pages: person, item, search, living people show only name, birth year and 
 
 test("the database refuses place fields for living people and records without status or source", () => {
   const db = fakeD1().raw;
-  db.exec(`INSERT INTO persons VALUES ('liv-one', 'Liv', NULL, NULL, 1985, NULL, 1, 'Example', NULL, 'confirmed', 'fake', 'x')`);
+  db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('liv-one', 'Liv', NULL, NULL, 1985, NULL, 1, 'Example', NULL, 'confirmed', 'fake', 'x')`);
   assert.throws(() => db.exec(`INSERT INTO deceased_places VALUES ('liv-one', 'Faketown', NULL, NULL)`), /living/);
-  db.exec(`INSERT INTO persons VALUES ('old-one', 'Old', NULL, NULL, 1885, '1950', 0, 'Example', NULL, 'confirmed', 'fake', 'x')`);
+  db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('old-one', 'Old', NULL, NULL, 1885, '1950', 0, 'Example', NULL, 'confirmed', 'fake', 'x')`);
   db.exec(`INSERT INTO deceased_places VALUES ('old-one', 'Faketown', NULL, NULL)`);
   assert.throws(() => db.exec(`UPDATE persons SET is_living = 1, death_date = NULL WHERE id = 'old-one'`), /living/);
-  assert.throws(() => db.exec(`INSERT INTO persons VALUES ('no-src', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'confirmed', '  ', 'x')`));
-  assert.throws(() => db.exec(`INSERT INTO persons VALUES ('no-sts', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'maybe', 'fake', 'x')`));
-  assert.throws(() => db.exec(`INSERT INTO persons VALUES ('liv-two', 'X', NULL, NULL, 1990, NULL, 1, 'Example', 'a bio', 'confirmed', 'fake', 'x')`));
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('no-src', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'confirmed', '  ', 'x')`));
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('no-sts', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'maybe', 'fake', 'x')`));
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('liv-two', 'X', NULL, NULL, 1990, NULL, 1, 'Example', 'a bio', 'confirmed', 'fake', 'x')`));
   const cols = db.prepare("SELECT name FROM pragma_table_info('persons')").all().map((r) => r.name);
   assert.ok(!cols.some((c) => /place|city|residence|address|lat|lon|coord/.test(c)), "no place column on persons");
 });
@@ -381,6 +381,11 @@ test("tree: parents above children, spouses side by side, nobody overlaps, loops
   assert.ok(lay.pos.get("stray").y >= Math.max(...FAM.filter((p) => p.id !== "stray").map((p) => lay.pos.get(p.id).y)), "unconnected people go last");
   const paths = tree.treePaths(lay);
   assert.ok(paths.families.length >= 4 && paths.couples.length >= 3);
+  // a family with no link to the main tree still gets parents above children, below the main tree
+  const apart = tree.familyGraph([...FAM, P("st-kid", "Lu", "Fir", null, 1930)], [...FAM_RELS, R("stray", "st-kid")]);
+  const al = tree.layoutTree(apart, new Set([...ids, "st-kid"]), "me");
+  assert.ok(al.pos.get("stray").y < al.pos.get("st-kid").y);
+  assert.ok(al.pos.get("stray").y > al.pos.get("me").y);
   const loop = tree.familyGraph([P("p", "P", null, null, 1), P("q", "Q", null, null, 2)], [R("p", "q"), R("q", "p")]);
   assert.ok(tree.layoutTree(loop, new Set(["p", "q"]), "p"));
 });
@@ -394,7 +399,7 @@ test("tree page: whole family, line filter without JavaScript, names escaped in 
   const env = makeEnv();
   const db = env.FAMILY_DB.raw;
   db.exec("DELETE FROM item_people; DELETE FROM relationships; DELETE FROM deceased_places; DELETE FROM persons;");
-  const ins = db.prepare("INSERT INTO persons VALUES (?, ?, ?, ?, ?, NULL, ?, 'Example', NULL, 'confirmed', 'Made-up test record', '2026-12-01')");
+  const ins = db.prepare("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES (?, ?, ?, ?, ?, NULL, ?, 'Example', NULL, 'confirmed', 'Made-up test record', '2026-12-01')");
   for (const p of [...FAM, evil]) ins.run(p.id, p.given_name, p.maiden_name, p.married_name, p.birth_year, p.is_living);
   const rel = db.prepare("INSERT INTO relationships VALUES (?, ?, ?, 'confirmed', 'fake', '2026-12-01')");
   for (const r of [...FAM_RELS, R("aunt", "evil")]) rel.run(r.person_a, r.person_b, r.type);
@@ -447,6 +452,21 @@ test("profile: the researcher's text is split into story, life spans, notes and 
   assert.equal(pages.relationTo(g, "me", "ga").text, "grandparent");
   assert.equal(pages.relationTo(g, "me", "inlaw"), null, "an in-law with no line of descent gets no made-up label");
   assert.equal(pages.relationTo(g, "me", "me"), null);
+});
+
+test("profile: the researcher's summary leads and the portrait shows beside the name; never for living people", async () => {
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec("UPDATE persons SET summary = 'Ada ran a made-up bakery.', portrait = '0123456789abcdef' WHERE id = 'ada-example'");
+  assert.throws(() => db.exec("UPDATE persons SET summary = 'x' WHERE id = 'cy-example'"), /living/);
+  assert.throws(() => db.exec("UPDATE persons SET portrait = '0123456789abcdef' WHERE id = 'cy-example'"), /living/);
+  assert.throws(() => db.exec("UPDATE persons SET portrait = 'no-such-item' WHERE id = 'ada-example'"));
+  const cookie = cookieFrom(await login(env));
+  const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(ada, /<p class="stand">Ada ran a made-up bakery\.<\/p><p class="more">Fake bio\.<\/p>/);
+  assert.match(ada, /<header class="hero pic">[\s\S]*<img src="\/family-media\/items\/0123456789abcdef\/thumb\.webp" alt="Photo of Ada Testperson \(née Example\)"/);
+  const cy = await (await call(env, "/family/p/cy-example", { cookie })).text();
+  assert.ok(!cy.includes('class="hero pic"'));
 });
 
 test("public site unchanged: no family headers, no family cookie, same security headers", async () => {
