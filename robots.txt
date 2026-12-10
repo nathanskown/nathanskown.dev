@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /data/
 Disallow: /api/
+Disallow: /family
 
 Sitemap: https://nathanskown.dev/sitemap.xml
