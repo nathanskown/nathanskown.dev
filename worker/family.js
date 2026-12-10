@@ -279,7 +279,7 @@ async function handlePages(request, env, url) {
   const db = env.FAMILY_DB;
   const p = url.pathname;
   if (p === "/family") return new Response(null, { status: 301, headers: { location: "/family/" } });
-  if (p === "/family/") return html(await renderHome(db, url.searchParams.get("q") || ""));
+  if (p === "/family/") return html(await renderHome(db, url.searchParams.get("q") || "", url.searchParams.get("line") || "", url.searchParams.get("focus") || ""));
   let m = /^\/family\/p\/([a-z0-9][a-z0-9-]{1,63})\/?$/.exec(p);
   if (m) {
     const out = await renderPerson(db, m[1]);
