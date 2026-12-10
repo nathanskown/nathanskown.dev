@@ -6,6 +6,7 @@ Run: python3 -m unittest tools/family_import/test_family_import.py
 """
 import io
 import json
+import re
 import shutil
 import sqlite3
 import sys
@@ -91,7 +92,7 @@ class FakeWrangler:
     def __init__(self):
         self.db = sqlite3.connect(":memory:")
         self.db.execute("PRAGMA foreign_keys = ON")
-        for f in sorted(MIGRATIONS.glob("*.sql")):
+        for f in sorted(x for x in MIGRATIONS.glob("*.sql") if re.fullmatch(r"\d{4}_[a-z0-9_]+\.sql", x.name)):
             self.db.executescript(f.read_text())
         self.puts = []
         self.r2 = {}
@@ -300,6 +301,30 @@ class EndToEnd(unittest.TestCase):
         add("ada-example", portrait=None)
         fi.run(self.root, dry_run=False, local=True, out_dir=self.out, wrangler=cf)
         self.assertIsNone(cf.query("SELECT portrait FROM persons WHERE id='ada-example'")[0]["portrait"])
+
+    def test_display_name_sex_and_general_notes(self):
+        r = self.root
+        rec = json.loads((r / "people" / "ada-example.json").read_text())
+        rec.update(display_name="Ada (Adeline) Example (Testperson)", sex="female")
+        (r / "people" / "ada-example.json").write_text(json.dumps(rec))
+        (r / "general.json").write_text(json.dumps({
+            "notes": [{"title": "A made-up lead", "text": "Some text.", "status": "unconfirmed", "source": "fake"},
+                      {"title": "No text", "status": "unconfirmed", "source": "fake"}],
+            "links": [{"title": "A made-up card", "url": "https://example.com/card", "status": "unconfirmed", "source": "fake"},
+                      {"title": "Bad link", "url": "javascript:alert(1)", "status": "unconfirmed", "source": "fake"}]}))
+        cf = FakeWrangler()
+        rep = fi.run(self.root, dry_run=False, local=True, out_dir=self.out, wrangler=cf)
+        row = cf.query("SELECT display_name, sex FROM persons WHERE id='ada-example'")[0]
+        self.assertEqual((row["display_name"], row["sex"]), ("Ada (Adeline) Example (Testperson)", "female"))
+        self.assertEqual(sorted((c["kind"], c["title"]) for c in cf.query("SELECT kind, title FROM context")),
+                         [("link", "A made-up card"), ("note", "A made-up lead")])
+        skipped = " ".join(v for k, v in rep.skipped)
+        self.assertIn("a note needs text", skipped)
+        self.assertIn("http(s) url", skipped)
+        self.assertIn("sex must be", fi.validate_person({**BASE, "is_living": False, "sex": "x"}, "ada-example")[1])
+        # running again replaces the list instead of adding to it
+        fi.run(self.root, dry_run=False, local=True, out_dir=self.out, wrangler=cf)
+        self.assertEqual(cf.count("context"), 2)
 
     def test_import_twice_no_duplicates(self):
         cf = FakeWrangler()

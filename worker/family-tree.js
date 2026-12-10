@@ -13,11 +13,12 @@ const MARGIN = 60;
 
 export function familyGraph(persons, rels) {
   const byId = new Map(persons.map((p) => [p.id, p]));
-  const parents = new Map(), kids = new Map(), spouses = new Map(), sibs = new Map();
+  const parents = new Map(), kids = new Map(), spouses = new Map(), sibs = new Map(), status = new Map();
   const add = (m, k, v) => { if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(v)) m.get(k).push(v); };
   for (const r of rels) {
     const a = r.person_a, b = r.person_b;
     if (!byId.has(a) || !byId.has(b) || a === b) continue;
+    status.set(linkKey(r.type, a, b), r.status === "confirmed" ? "confirmed" : r.status ? "unconfirmed" : null);
     if (r.type === "parent") { add(kids, a, b); add(parents, b, a); }
     else if (r.type === "spouse") { add(spouses, a, b); add(spouses, b, a); }
     else if (r.type === "sibling") { add(sibs, a, b); add(sibs, b, a); }
@@ -27,8 +28,11 @@ export function familyGraph(persons, rels) {
     byId, persons,
     parentsOf: (id) => get(parents, id), kidsOf: (id) => get(kids, id),
     spousesOf: (id) => get(spouses, id), sibsOf: (id) => get(sibs, id),
+    // "confirmed", "unconfirmed", or null when the data carried no status
+    statusOf: (type, a, b) => status.get(linkKey(type, a, b)) ?? null,
   };
 }
+const linkKey = (type, a, b) => (type === "parent" ? `${type}|${a}|${b}` : `${type}|${[a, b].sort().join("|")}`);
 
 function walk(start, next) {
   const seen = new Set(), stack = [...start];
@@ -102,7 +106,7 @@ function generations(g, ids, start) {
 // size of the whole drawing. `side` gives each person a number (their line, left to right) used for the first order.
 export function layoutTree(g, ids, root, side = () => 0) {
   ids = new Set([...ids].filter((id) => g.byId.has(id)));
-  const out = { pos: new Map(), gen: new Map(), couples: [], families: [], width: 0, height: 0, looseRow: null };
+  const out = { pos: new Map(), gen: new Map(), couples: [], families: [], siblings: [], width: 0, height: 0, looseRow: null };
   if (!ids.size) return out;
 
   // main tree from the root; anyone not connected to it goes on one extra row at the bottom
@@ -271,6 +275,19 @@ export function layoutTree(g, ids, root, side = () => 0) {
     fam.get(k).kids.push(id);
   }
   out.families = [...fam.values()];
+  // sibling links between people who share no parent in the drawing: grouped, so four siblings get one bracket
+  const shown = (a, b) => out.families.some((f) => f.kids.includes(a) && f.kids.includes(b));
+  const sibEdges = [];
+  for (const a of out.pos.keys()) for (const b of g.sibsOf(a)) if (a < b && out.pos.has(b) && !shown(a, b)) sibEdges.push([a, b]);
+  const sibSeen = new Set();
+  out.siblings = [];
+  for (const [a] of sibEdges) {
+    if (sibSeen.has(a)) continue;
+    const grp = [...walk([a], (x) => sibEdges.filter((e) => e.includes(x)).map((e) => (e[0] === x ? e[1] : e[0])))];
+    grp.forEach((x) => sibSeen.add(x));
+    const links = sibEdges.filter((e) => grp.includes(e[0]));
+    out.siblings.push({ members: grp, unconfirmed: links.some(([x, y]) => g.statusOf("sibling", x, y) !== "confirmed") });
+  }
   out.width = Math.round(Math.max(...[...out.pos.values()].map((p) => p.x + BOX.w)) + MARGIN);
   out.height = Math.round(Math.max(...[...out.pos.values()].map((p) => p.y + BOX.h)) + MARGIN);
   return out;
@@ -309,6 +326,13 @@ export function treePaths(lay) {
     for (let i = 0; i < ks.length; i++) d += `M${xs[i]} ${barY}V${ks[i].y}`;
     return { parents, kids, d };
   });
-  return { couples, families };
+  // a sibling group: a bracket above them, a short drop to each
+  const siblings = (lay.siblings || []).map(({ members, unconfirmed }) => {
+    const ps = members.map(P), y = Math.min(...ps.map((p) => p.y)) - 26;
+    const xs = ps.map((p) => p.x + BOX.w / 2);
+    const d = `M${Math.min(...xs)} ${y}H${Math.max(...xs)}` + ps.map((p, i) => `M${xs[i]} ${y}V${p.y}`).join("");
+    return { members, unconfirmed, d };
+  });
+  return { couples, families, siblings };
 }
 const avg2 = (a) => a.reduce((s, x) => s + x, 0) / a.length;

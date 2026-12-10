@@ -153,10 +153,20 @@ export function sourceHtml(src) {
   return esc(s);
 }
 
+// The name as the researcher's export writes it: women under their surname at birth, the married surname in
+// parentheses ("Ada (Adeline) Example (Testperson)"). Records imported before display names existed are put in
+// the same form from their parts.
 export function displayName(p) {
-  const last = p.married_name || p.maiden_name || "";
-  const nee = p.married_name && p.maiden_name && p.married_name !== p.maiden_name ? ` (née ${p.maiden_name})` : "";
-  return `${p.given_name}${last ? " " + last : ""}${nee}`;
+  if (p.display_name) return p.display_name;
+  const m = p.maiden_name, w = p.married_name;
+  if (m && w && m !== w) return `${p.given_name} ${m} (${w})`;
+  return `${p.given_name}${m || w ? " " + (m || w) : ""}`;
+}
+// the part of the display name after the given name, for the second line of a name plaque
+function restOfName(p) {
+  const full = displayName(p), given = String(p.given_name || "");
+  if (given && full.startsWith(given)) return full.slice(given.length).trim();
+  return [p.maiden_name, p.married_name && p.married_name !== p.maiden_name ? `(${p.married_name})` : ""].filter(Boolean).join(" ");
 }
 
 function years(p) {
@@ -245,6 +255,7 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .edges.on{opacity:1;transition:opacity .8s ease .5s}
 .edges path{fill:none;stroke:var(--frame);stroke-width:1.1;stroke-linejoin:miter;vector-effect:non-scaling-stroke;transition:stroke .25s,stroke-width .25s,opacity .3s}
 .edges .m{stroke-width:1.1}
+.edges .u{stroke-dasharray:6 5}
 .edges .ring{fill:var(--paper);stroke:var(--frame);stroke-width:1.1;vector-effect:non-scaling-stroke}
 .edges .lz{fill:var(--ink3);font:600 13px var(--sans);letter-spacing:.16em;text-transform:uppercase}
 .edges .lzl{stroke:var(--line2);stroke-dasharray:2 6}
@@ -265,7 +276,7 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .far .big{opacity:1}
 .intro .pl:not(.gone){animation:rise .8s var(--ease) both;animation-delay:var(--d)}
 @keyframes rise{from{opacity:0}}
-.intro .edges.on path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s ease-out forwards .3s}
+.intro .edges.on path:not(.u){stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s ease-out forwards .3s}
 @keyframes draw{to{stroke-dashoffset:0}}
 .tools,.find,.hint{display:none}
 .js .tools{display:flex;position:absolute;right:18px;bottom:18px;flex-direction:column;z-index:2;border:1px solid var(--ink);background:var(--bg)}
@@ -290,6 +301,15 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .key i{display:inline-block;width:24px;height:13px;border:1px solid var(--ink);background:var(--plaque)}
 .key i.u{border-style:dashed}.key i.r{background:var(--ink)}
 .results{max-width:1600px;margin:24px auto 8px}
+.ctx{max-width:1600px;margin:56px auto 0;border-top:1px solid var(--ink);padding-top:14px}
+.ctx h2{margin:0 0 4px;color:var(--ink)}
+.ctx details,.ctx .cl{border-bottom:1px solid var(--line);padding:4px 0}
+.ctx summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;font:500 18px/1.35 var(--serif)}
+.ctx summary::-webkit-details-marker{display:none}
+.ctx .cb{white-space:pre-line;max-width:72ch;color:var(--ink2);overflow-wrap:anywhere;margin:4px 0 10px}
+.ctx .cl{padding:12px 0}
+.ctx .cl a{font:500 18px var(--serif)}
+.ctx .note{margin:4px 0 10px}
 @media (max-width:640px){
 main.wide{padding:24px 14px 30px}
 .tree-head{margin-bottom:14px}
@@ -311,24 +331,23 @@ const ZOOM_ICONS = {
 
 // one name plaque: band in the colour of its family line, given name, surname, then years (and née)
 function plaque(p, pos, cls, delay) {
-  const last = p.married_name || p.maiden_name || "";
-  const nee = p.married_name && p.maiden_name && p.married_name !== p.maiden_name ? `née ${p.maiden_name}` : "";
+  const last = restOfName(p);
   const y = p.is_living ? (p.birth_year ? `b. ${p.birth_year}` : "Living") : years(p);
-  const third = [nee, y].filter(Boolean).join(" · ");
+  const third = y;
   const mid = BOX.w / 2;
-  const label = `${displayName(p)}${y ? ", " + y : ""}${p.status === "confirmed" ? "" : ", unconfirmed"}`;
+  const label = `${displayName(p)}${y ? ", " + y : ""}${p.status === "confirmed" ? "" : " · Unconfirmed"}`;
   return `<g class="pl ${cls}" data-id="${esc(p.id)}" style="transform:translate(${pos.x}px,${pos.y}px);--d:${delay}ms">`
     + `<a href="/family/p/${esc(p.id)}" aria-label="${esc(label)}">`
     + `<rect class="o" width="${BOX.w}" height="${BOX.h}" rx="1"/><rect class="i" x="4" y="4" width="${BOX.w - 8}" height="${BOX.h - 8}" rx="4"/>`
     + `<rect class="band" x="0" y="0" width="3" height="${BOX.h}"/>`
-    + `<text text-anchor="middle"><tspan class="nm" x="${mid}" y="30">${esc(clip(p.given_name, 21))}</tspan>`
+    + `<text text-anchor="middle"><tspan class="nm" x="${mid}" y="30">${esc(clip(p.given_name.replace(/"([^"]+)"/g, "“$1”"), 21))}</tspan>`
     + `<tspan class="sn" x="${mid}" y="50">${esc(clip(last, 22))}</tspan>`
     + `<tspan class="yr" x="${mid}" y="69">${esc(clip(third, 27))}</tspan></text>`
     + `<title>${esc(label)}</title></a></g>`;
 }
 
 function edgesSvg(key, lay, on, labels) {
-  const { couples, families } = treePaths(lay);
+  const { couples, families, siblings } = treePaths(lay);
   let out = `<g class="edges${on ? " on" : ""}" data-l="${esc(key)}">`;
   // large family names over each line's oldest people, shown when zoomed far out: one baseline above the tree,
   // and a name that would land on its neighbour's is lifted one level
@@ -343,6 +362,7 @@ function edgesSvg(key, lay, on, labels) {
     out += `<text class="big" style="--lv:${lv}" x="${Math.round(x)}" y="${top - 30}" text-anchor="middle">${esc(l.surname.toUpperCase())} <tspan>${esc(firstWord(l.given))}’s line</tspan></text>`;
   }
   for (const f of families) out += `<path class="f" pathLength="1" d="${f.d}" data-p="${esc(f.parents.join(" "))}" data-c="${esc(f.kids.join(" "))}"/>`;
+  for (const sb of siblings) out += `<path class="s${sb.unconfirmed ? " u" : ""}" d="${sb.d}" data-p="${esc(sb.members.join(" "))}" data-c="${esc(sb.members.join(" "))}"><title>${sb.unconfirmed ? "Siblings · Unconfirmed" : "Siblings"}</title></path>`;
   for (const c of couples) out += `<path class="m" pathLength="1" d="${c.d}" data-p="${esc(c.a + " " + c.b)}" data-c="${esc(c.a + " " + c.b)}"/><circle class="ring" cx="${c.mx}" cy="${c.my}" r="4.5"/>`;
   if (lay.looseRow != null) {
     out += `<path class="lzl" pathLength="1" d="M60 ${lay.looseRow - 6}H${lay.width - 60}"/>`
@@ -488,11 +508,15 @@ let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!
 
 export async function renderHome(db, q, line = "", focus = "") {
   const [{ results: persons }, { results: rels }, counts, stored] = await Promise.all([
-    db.prepare("SELECT id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, status, updated_at FROM persons").all(),
-    db.prepare("SELECT person_a, person_b, type FROM relationships").all(),
+    db.prepare("SELECT * FROM persons").all(),
+    db.prepare("SELECT person_a, person_b, type, status FROM relationships").all(),
     db.prepare("SELECT COUNT(*) AS items, MAX(updated_at) AS last FROM items").first(),
     rootSetting(db),
   ]);
+  let context = [];
+  try {
+    context = (await db.prepare("SELECT kind, title, body, url, date, status, source FROM context ORDER BY kind DESC, title").all()).results;
+  } catch (e) { /* table not created yet */ }
   const updated = persons.reduce((m, p) => (p.updated_at > m ? p.updated_at : m), (counts && counts.last) || "");
   const query = String(q || "").slice(0, 80);
   let results = "";
@@ -546,7 +570,15 @@ export async function renderHome(db, q, line = "", focus = "") {
     + `<div class="tools"><button type="button" id="zin" aria-label="Zoom in">${ZOOM_ICONS.in}</button><button type="button" id="zout" aria-label="Zoom out">${ZOOM_ICONS.out}</button><button type="button" id="zfit" aria-label="Show the whole tree">${ZOOM_ICONS.fit}</button></div>`
     + `<p class="hint" id="hint">Drag to move · scroll or pinch to zoom · press a name to open it</p></section>`
     + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Unconfirmed</span><span><i class="r"></i>${esc(byId.get(view.root) ? byId.get(view.root).given_name : "")}</span><span>Point at a name to see their direct line</span><span>Zoomed out, colours show the four family lines</span></div>`;
-  const body = `<style>${TREE_CSS}</style>` + head + chips + results + tree;
+  const general = context.length ? `<section class="ctx" aria-labelledby="ctx-h"><h2 id="ctx-h" class="label">Also in the archive</h2>`
+    + `<p class="note">Research notes and links that are not tied to one person.</p>`
+    + context.map((c) => c.kind === "note"
+      ? `<details><summary><span>${esc(c.title)}</span>${badge(c.status)}</summary><p class="cb">${linkify(c.body)}</p>`
+        + `<p class="note">${c.date ? `${esc(c.date)} · ` : ""}Source: ${linkify(c.source)}</p></details>`
+      : `<div class="cl"><a href="${esc(c.url)}" rel="noopener noreferrer nofollow" target="_blank">${esc(c.title)}</a> ${badge(c.status)}`
+        + `<p class="note">${c.date ? `${esc(c.date)} · ` : ""}${esc(c.source)}</p></div>`).join("") + `</section>`
+    : "";
+  const body = `<style>${TREE_CSS}</style>` + head + chips + results + tree + general;
   const script = `<script type="application/json" id="tree-data">${json}</script><script>${TREE_JS}</script>`;
   return shell({ title: query ? `Search: ${query}` : "Family tree", body, q: query, wide: true, script });
 }
@@ -561,7 +593,7 @@ export function searchPeople(persons, q) {
   const words = fold(q).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return persons.filter((p) => {
-    const hay = fold([p.given_name, p.maiden_name, p.married_name, p.id].join(" "));
+    const hay = fold([displayName(p), p.given_name, p.maiden_name, p.married_name, p.id].join(" ").replace(/[()"“”]/g, " "));
     return words.every((w) => hay.includes(w));
   }).sort(byBirth);
 }
@@ -666,37 +698,78 @@ export function parseBio(bio) {
   return out;
 }
 
-const ORD = ["", "", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
-function ancestorWord(d) {
-  if (d === 1) return "parent";
-  if (d === 2) return "grandparent";
-  if (d === 3) return "great-grandparent";
-  if (d === 4) return "great-great-grandparent";
-  return `${ORD[d - 2] || d - 2 + "th"} great-grandparent`;
+const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+// "great-" steps: 0 → "", 1 → "great-", 2 → "great-great-", 3 → "3rd great-", …
+const greats = (n) => (n <= 0 ? "" : n === 1 ? "great-" : n === 2 ? "great-great-" : `${ordinal(n)} great-`);
+// a word by recorded sex: male, female, or the neutral word when the export records none
+const bySex = (p, m, f, n) => (p && p.sex === "male" ? m : p && p.sex === "female" ? f : n);
+const TIMES = ["", "once", "twice"];
+
+// one person's ancestors with how many generations up each is (the person themself at 0)
+function upward(g, id) {
+  const depth = new Map([[id, 0]]), queue = [id];
+  while (queue.length) {
+    const x = queue.shift();
+    for (const p of g.parentsOf(x)) if (!depth.has(p)) { depth.set(p, depth.get(x) + 1); queue.push(p); }
+  }
+  return depth;
 }
 
-// how someone is related to the archive's root person, in plain words (no guessing at anyone's sex)
-export function relationTo(g, root, id) {
-  if (!root || !id || id === root || !g.byId.has(root)) return null;
-  const depth = new Map(), queue = [[root, 0]];
-  while (queue.length) {
-    const [x, d] = queue.shift();
-    for (const p of g.parentsOf(x)) if (!depth.has(p)) { depth.set(p, d + 1); queue.push([p, d + 1]); }
-  }
-  const nameOf = (x) => displayName(g.byId.get(x));
-  if (depth.has(id)) return { text: ancestorWord(depth.get(id)) };
-  if (g.kidsOf(root).includes(id)) return { text: "child" };
-  if (g.parentsOf(root).some((p) => g.parentsOf(id).includes(p)) || g.sibsOf(root).includes(id)) return { text: "sibling" };
-  // the closest of the root's ancestors that this person descends from, or is married to
+// kinship by blood: the plain word for how `id` is related to `root`, or null when they share no ancestor
+function bloodTerm(g, root, id, up = upward(g, root)) {
+  const mine = upward(g, id);
   let best = null;
-  const up = new Set(), st = [...g.parentsOf(id)];
-  while (st.length) { const x = st.pop(); if (!up.has(x)) { up.add(x); st.push(...g.parentsOf(x)); } }
-  for (const a of up) if (depth.has(a) && (!best || depth.get(a) < depth.get(best))) best = a;
-  const direct = g.parentsOf(id).find((p) => p === best);
-  if (best && direct) return { text: `child of ${ancestorWord(depth.get(best))}`, who: best, name: nameOf(best), kind: "child" };
-  if (best) return { text: `descendant of ${ancestorWord(depth.get(best))}`, who: best, name: nameOf(best), kind: "desc" };
-  const sp = g.spousesOf(id).filter((s) => depth.has(s)).sort((a, b) => depth.get(a) - depth.get(b))[0];
-  if (sp) return { text: `spouse of ${ancestorWord(depth.get(sp))}`, who: sp, name: nameOf(sp), kind: "spouse" };
+  for (const [a, d2] of mine) if (up.has(a)) {
+    const d1 = up.get(a);
+    if (!best || d1 + d2 < best[0] + best[1] || (d1 + d2 === best[0] + best[1] && d1 < best[0])) best = [d1, d2];
+  }
+  // a sibling link with no parent recorded counts like a shared parent
+  if (!best) for (const s of g.sibsOf(id)) if (up.has(s)) { const d = up.get(s); if (!best || d + 1 < best[0]) best = [d + 1, 1]; }
+  if (!best) return null;
+  const p = g.byId.get(id), [d1, d2] = best;
+  if (d1 === 0 && d2 === 0) return null;
+  if (d2 === 0) return greats(d1 - 2) + (d1 === 1 ? bySex(p, "father", "mother", "parent") : bySex(p, "grandfather", "grandmother", "grandparent"));
+  if (d1 === 0) return greats(d2 - 2) + (d2 === 1 ? bySex(p, "son", "daughter", "child") : bySex(p, "grandson", "granddaughter", "grandchild"));
+  if (d1 === 1 && d2 === 1) {
+    const shared = g.parentsOf(root).filter((x) => g.parentsOf(id).includes(x)).length;
+    const half = shared === 1 && g.parentsOf(root).length === 2 && g.parentsOf(id).length === 2 ? "half-" : "";
+    return half + bySex(p, "brother", "sister", "sibling");
+  }
+  if (d2 === 1) return greats(d1 - 2) + bySex(p, "uncle", "aunt", "aunt or uncle");
+  if (d1 === 1) return greats(d2 - 2) + bySex(p, "nephew", "niece", "nephew or niece");
+  const removed = Math.abs(d1 - d2);
+  return `${ordinal(Math.min(d1, d2) - 1)} cousin${removed ? ` ${TIMES[removed] || removed + " times"} removed` : ""}`;
+}
+
+// How someone is related to the archive's own person, in plain kinship words. By blood first; otherwise through
+// a marriage (step-ancestors, and the husband or wife of a relative); otherwise "relative" if the two are connected
+// at all. Returns null for the root person and for people with no connection.
+export function relationTo(g, root, id) {
+  if (!root || !id || id === root || !g.byId.has(root) || !g.byId.has(id)) return null;
+  const up = upward(g, root), p = g.byId.get(id);
+  const blood = bloodTerm(g, root, id, up);
+  if (blood) return { text: blood };
+  if (g.spousesOf(root).includes(id)) return { text: bySex(p, "husband", "wife", "spouse") };
+  // married to one of the root's ancestors without being recorded as that line's parent: a step-ancestor
+  const anc = g.spousesOf(id).filter((x) => up.has(x)).sort((a, b) => up.get(a) - up.get(b))[0];
+  if (anc) {
+    const d = up.get(anc);
+    return { text: "step-" + greats(d - 2) + (d === 1 ? bySex(p, "father", "mother", "parent") : bySex(p, "grandfather", "grandmother", "grandparent")) };
+  }
+  // the husband or wife of a blood relative
+  for (const sp of g.spousesOf(id)) {
+    const t = bloodTerm(g, root, sp, up);
+    if (t) return { text: t, who: sp, name: displayName(g.byId.get(sp)), role: bySex(p, "Husband", "Wife", "Spouse") };
+  }
+  // anyone else connected through the recorded links
+  const seen = new Set([root]), stack = [root];
+  while (stack.length) {
+    const x = stack.pop();
+    for (const y of [...g.parentsOf(x), ...g.kidsOf(x), ...g.spousesOf(x), ...g.sibsOf(x)]) {
+      if (y === id) return { text: "relative" };
+      if (!seen.has(y)) { seen.add(y); stack.push(y); }
+    }
+  }
   return null;
 }
 
@@ -705,7 +778,11 @@ const short = (t, n = 64) => (t && t.length <= n ? t : null);
 // "15 May 1908 – 2 November 1982 (Confirmed)" → ["15 May 1908 – 2 November 1982", "Confirmed"]; repeated marks fold into one
 const stripConf = (t) => {
   let s = String(t || "").trim(), c = "";
-  for (let m; (m = /^(.*?)\s*\((Confirmed|Unconfirmed)\)$/.exec(s));) { s = m[1]; c = c || m[2]; }
+  // trailing marks: "(Unconfirmed)", "(Confirmed) (Confirmed)", "(Unconfirmed as a vital date)"
+  for (let m; (m = /^(.*?)\s*\((Confirmed|Unconfirmed)\b[^()]*\)$/.exec(s));) { s = m[1]; c = c === "Unconfirmed" ? c : m[2]; }
+  // a line that is only a mark, such as "Dates Unconfirmed", carries no date
+  const only = /^(?:dates?\s+)?(Confirmed|Unconfirmed)$/i.exec(s);
+  if (only) return ["", only[1][0].toUpperCase() + only[1].slice(1).toLowerCase()];
   const lead = /^(Confirmed|Unconfirmed):?\s+(.+)$/.exec(s);
   if (lead) { s = lead[2]; c = c === "Confirmed" && lead[1] === "Unconfirmed" ? "Unconfirmed" : c || lead[1]; }
   return [s, c];
@@ -715,12 +792,13 @@ const splitSpan = (t) => { const m = /^(.+?)(?: – |, to )(.+)$/.exec(t); retur
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // a stored date (YYYY, YYYY-MM or YYYY-MM-DD) in words: "1886-03-26" → "26 March 1886"
 const longDate = (d) => { const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(String(d || "")); if (!m) return d || ""; return [m[3] ? +m[3] : "", m[2] ? MONTHS[+m[2] - 1] : "", m[1]].filter(Boolean).join(" "); };
-const flag = (t, c) => (t && c === "Unconfirmed" ? `${t} (unconfirmed)` : t);
+// a value and its record label, shown once as the standard Unconfirmed badge
+const withMark = (t, c) => (t ? { v: String(t).replace(/^(Born|Died|Buried)\s+/i, ""), unc: c === "Unconfirmed" } : null);
 
 export async function renderPerson(db, id) {
   const p = await db.prepare("SELECT * FROM persons WHERE id = ?1").bind(id).first();
   if (!p) return null;
-  const cols = "p.id, p.given_name, p.maiden_name, p.married_name, p.birth_year, p.death_date, p.is_living, p.status AS person_status";
+  const cols = "p.id, p.given_name, p.maiden_name, p.married_name, p.display_name, p.sex, p.birth_year, p.death_date, p.is_living, p.status AS person_status";
   const [places, { results: rels }, { results: viaParents }, { results: items }, { results: everyone }, { results: allRels }, stored, portrait] = await Promise.all([
     p.is_living ? null : db.prepare("SELECT birth_place, death_place, burial_place FROM deceased_places WHERE person_id = ?1").bind(id).first(),
     db.prepare(
@@ -736,11 +814,11 @@ export async function renderPerson(db, id) {
        JOIN persons p ON p.id = r2.person_b WHERE r1.type = 'parent' AND r1.person_b = ?1 AND r2.person_b <> ?1`
     ).bind(id).all(),
     db.prepare(
-      `SELECT i.id, i.type, i.title, i.date, i.mime, i.r2_thumb, i.status FROM items i JOIN item_people ip ON ip.item_id = i.id
+      `SELECT i.id, i.type, i.title, i.date, i.caption, i.mime, i.r2_thumb, i.status FROM items i JOIN item_people ip ON ip.item_id = i.id
        WHERE ip.person_id = ?1 ORDER BY i.date IS NULL, i.date, i.title`
     ).bind(id).all(),
-    db.prepare("SELECT id, given_name, maiden_name, married_name, birth_year, death_date, is_living FROM persons").all(),
-    db.prepare("SELECT person_a, person_b, type FROM relationships").all(),
+    db.prepare("SELECT * FROM persons").all(),
+    db.prepare("SELECT person_a, person_b, type, status FROM relationships").all(),
     rootSetting(db),
     p.portrait && !p.is_living ? db.prepare("SELECT id, title, date, r2_thumb FROM items WHERE id = ?1").bind(p.portrait).first() : null,
   ]);
@@ -756,12 +834,11 @@ export async function renderPerson(db, id) {
   const rel = relationTo(g, root, p.id);
   const rootP = root ? g.byId.get(root) : null;
   const relHtml = rel && rootP
-    ? `${esc(nick(rootP))}’s ${esc(rel.text)}${rel.who ? ` <a href="/family/p/${esc(rel.who)}">${esc(rel.name)}</a>` : ""}`
+    ? (rel.role ? `${esc(rel.role)} of ${esc(nick(rootP))}’s ${esc(rel.text)} <a href="/family/p/${esc(rel.who)}">${esc(rel.name)}</a>` : `${esc(nick(rootP))}’s ${esc(rel.text)}`)
     : "";
 
-  const last = p.married_name || p.maiden_name || "";
-  const name = `${p.given_name}${last ? " " + last : ""}`;
-  const aka = p.married_name && p.maiden_name && p.married_name !== p.maiden_name ? `née ${p.maiden_name}` : "";
+  const name = displayName(p);
+  const aka = "";
   const span = p.is_living ? (p.birth_year ? `Born ${p.birth_year} · Living` : "Living") : `${p.birth_year || "?"} — ${p.death_date ? String(p.death_date).slice(0, 4) : "?"}`;
   const bio = p.is_living ? parseBio("") : parseBio(p.bio);
 
@@ -773,16 +850,17 @@ export async function renderPerson(db, id) {
     const [bs, bc] = stripConf(bio.vitals.Born), [ds, dc] = stripConf(bio.vitals.Died), [bu] = stripConf(bio.vitals.Buried);
     const [b1, b2] = splitSpan(bs);
     const d2 = ds ? splitSpan(ds) : null;
-    const bt = flag(short(b1), bc), dt = d2 ? flag(short(d2[1] || d2[0]), dc) : flag(short(b2), bc);
-    facts.push(["Born", bt || p.birth_year || "—"]);
-    if (places && places.birth_place && !(short(bt) || "").includes(places.birth_place)) facts.push(["Birthplace", places.birth_place]);
-    facts.push(["Died", dt || longDate(p.death_date) || "—"]);
-    if (places && places.death_place && !(short(dt) || "").includes(places.death_place)) facts.push(["Place of death", places.death_place]);
+    const bt = withMark(short(b1), bc) || withMark(p.birth_year, bc), dt = (d2 ? withMark(short(d2[1] || d2[0]), dc) : withMark(short(b2), bc)) || withMark(longDate(p.death_date), d2 ? dc : bc);
+    facts.push(["Born", bt || "—"]);
+    if (places && places.birth_place && !String((bt && bt.v) || "").includes(places.birth_place)) facts.push(["Birthplace", places.birth_place]);
+    facts.push(["Died", dt || "—"]);
+    if (places && places.death_place && !String((dt && dt.v) || "").includes(places.death_place)) facts.push(["Place of death", places.death_place]);
     if ((places && places.burial_place) || short(bu)) facts.push(["Buried", (places && places.burial_place) || short(bu)]);
   }
   if (mine.length) facts.push(["Family line", lineTag]);
   facts.push(["Record", badge(p.status)]);
-  const factsHtml = `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${k === "Record" ? v : esc(v)}</dd></div>`).join("")}</dl>`;
+  const cell = (k, v) => (k === "Record" ? v : v && typeof v === "object" ? `${esc(v.v)}${v.unc ? ` ${badge("unconfirmed")}` : ""}` : esc(v));
+  const factsHtml = `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${cell(k, v)}</dd></div>`).join("")}</dl>`;
 
   const pic = portrait && portrait.r2_thumb
     ? `<figure class="portrait"><a class="im" href="/family/i/${esc(portrait.id)}"><img src="/family-media/${esc(portrait.r2_thumb)}" alt="${esc(`Photo of ${displayName(p)}`)}" decoding="async"></a>`
@@ -823,9 +901,9 @@ export async function renderPerson(db, id) {
   if (items.length) {
     const tiles = items.map((it) => {
       const im = it.r2_thumb
-        ? `<img src="/family-media/${esc(it.r2_thumb)}" alt="" loading="lazy" decoding="async">`
+        ? `<img src="/family-media/${esc(it.r2_thumb)}" alt="${esc(it.caption || it.title)}" loading="lazy" decoding="async">`
         : `<span class="doc">${it.mime === "application/pdf" ? "PDF" : "IMAGE"}</span>`;
-      return `<a class="tile" href="/family/i/${esc(it.id)}"><span class="im">${im}</span><span class="t">${esc(it.title)}<span class="d">${esc(it.date || "Undated")} · ${esc(it.type)}${it.status === "confirmed" ? "" : " · unconfirmed"}</span></span></a>`;
+      return `<a class="tile" href="/family/i/${esc(it.id)}"><span class="im">${im}</span><span class="t">${esc(it.title)}<span class="d">${esc(it.date || "Undated")} · ${esc(it.type)}</span>${it.status === "confirmed" ? "" : `<span class="d">${badge("unconfirmed")}</span>`}</span></a>`;
     }).join("");
     sections.push(panel(n++, "Photos, documents &amp; clippings", `<div class="grid">${tiles}</div>`, `${items.length} item${items.length === 1 ? "" : "s"}`));
   }
@@ -847,7 +925,7 @@ export async function renderItem(db, id) {
   const it = await db.prepare("SELECT * FROM items WHERE id = ?1").bind(id).first();
   if (!it) return null;
   const { results: people } = await db.prepare(
-    `SELECT p.id, p.given_name, p.maiden_name, p.married_name, p.birth_year, p.death_date, p.is_living, p.status
+    `SELECT p.id, p.given_name, p.maiden_name, p.married_name, p.display_name, p.birth_year, p.death_date, p.is_living, p.status
      FROM item_people ip JOIN persons p ON p.id = ip.person_id WHERE ip.item_id = ?1`
   ).bind(id).all();
   people.sort(byBirth);
