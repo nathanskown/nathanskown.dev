@@ -6,7 +6,7 @@
 export const BOX = { w: 184, h: 80 };   // one name plaque
 const SPOUSE_GAP = 26;                    // between husband and wife (room for the marriage link)
 const UNIT_GAP = 40;                      // between neighbouring couples or single people
-const ROW_H = 178;                        // top of one generation to the top of the next
+const ROW_H = 148;                        // top of one generation to the top of the next
 const MARGIN = 60;
 
 /* ---------- graph ---------- */
@@ -220,41 +220,39 @@ export function layoutTree(g, ids, root, side = () => 0) {
     }
   }
 
-  // people not connected to the main tree: one row below it, packed left to right
-  let looseUnits = [];
-  if (loose.length) {
-    const ls = new Set(loose), seen = new Set();
-    for (const id of loose) {
-      if (seen.has(id)) continue;
-      const group = [...walk([id], (x) => [...g.spousesOf(x), ...g.parentsOf(x), ...g.kidsOf(x)].filter((s) => ls.has(s)))].sort((a, b) => birth(a) - birth(b) || a.localeCompare(b));
-      group.forEach((x) => seen.add(x));
-      const u = { members: group, x: 0 };
-      group.forEach((x) => unitOf.set(x, u));
-      looseUnits.push(u);
-    }
-    pack(looseUnits);
-  }
-
   // shift everything so the drawing starts at the margin
-  const all = [...units.flat(), ...looseUnits];
+  const all = units.flat();
   const minX = Math.min(...all.map((u) => u.x));
   all.forEach((u) => { u.x += MARGIN - minX; });
-  const mainW = Math.max(...units.flat().map((u) => u.x + width(u)), 0);
-  if (looseUnits.length) {
-    const lw = looseUnits[looseUnits.length - 1].x + width(looseUnits[looseUnits.length - 1]) - looseUnits[0].x;
-    const shift = Math.max(MARGIN, (mainW + MARGIN - lw) / 2) - looseUnits[0].x;
-    looseUnits.forEach((u) => { u.x += shift; });
-  }
   units.forEach((row, r) => row.forEach((u) => u.members.forEach((m) => {
     out.pos.set(m, { x: Math.round(u.x + offset(u, m)), y: MARGIN + r * ROW_H });
     out.gen.set(m, r);
   })));
-  if (looseUnits.length) {
+
+  // people not connected to the main tree: each group gets a small tree of its own (so parents still sit above
+  // their children), the groups side by side below the main tree
+  const subCouples = [];
+  if (loose.length) {
+    const ls = new Set(loose), seen = new Set(), groups = [];
+    for (const id of loose) {
+      if (seen.has(id)) continue;
+      const group = walk([id], (x) => [...g.spousesOf(x), ...g.parentsOf(x), ...g.kidsOf(x), ...g.sibsOf(x)].filter((s) => ls.has(s)));
+      group.forEach((x) => seen.add(x));
+      groups.push(group);
+    }
     out.looseRow = MARGIN + units.length * ROW_H + 40;
-    looseUnits.forEach((u) => u.members.forEach((m) => {
-      out.pos.set(m, { x: Math.round(u.x + offset(u, m)), y: out.looseRow + 34 });
-      out.gen.set(m, units.length + 1);
-    }));
+    const mainW = Math.max(...[...out.pos.values()].map((q) => q.x + BOX.w), 0);
+    const subs = groups.map((grp) => layoutTree(g, grp, [...grp].sort((a, b) => birth(a) - birth(b) || a.localeCompare(b))[0], side));
+    const total = subs.reduce((t, l) => t + l.width - MARGIN, 0) - UNIT_GAP;
+    let x = Math.max(MARGIN, (mainW + MARGIN - total) / 2);
+    for (const l of subs) {
+      for (const [m, q] of l.pos) {
+        out.pos.set(m, { x: Math.round(x + q.x - MARGIN), y: out.looseRow + 34 + q.y - MARGIN });
+        out.gen.set(m, units.length + 1 + l.gen.get(m));
+      }
+      subCouples.push(...l.couples);
+      x += l.width - MARGIN + UNIT_GAP;
+    }
   }
 
   // marriage links: neighbours in a unit who are married
@@ -262,6 +260,7 @@ export function layoutTree(g, ids, root, side = () => 0) {
     const a = u.members[i - 1], b = u.members[i];
     if (g.spousesOf(a).includes(b)) out.couples.push({ a, b });
   }
+  out.couples.push(...subCouples);
   // families: children grouped by their pair (or single) of parents shown in the drawing
   const fam = new Map();
   for (const id of out.pos.keys()) {

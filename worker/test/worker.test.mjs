@@ -251,7 +251,7 @@ test("part=lite: one Yahoo call, small answer", async () => {
   assert.equal(calls.length, 1);
   assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=1d&interval=1d/);
   assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: 1764600000, currency: "USD", name: "Test Co" });
-  assert.equal(j.api, 8);
+  assert.equal(j.api, 9);
   assert.match(res.headers.get("cache-control"), /max-age=120/);
 });
 
