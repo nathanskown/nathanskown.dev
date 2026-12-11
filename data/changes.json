@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T19:08:35+00:00",
+ "updated": "2026-12-11T19:09:28+00:00",
  "items": [
   {
    "at": "2026-12-11T19:04:59+00:00",
@@ -70,16 +70,16 @@
    "msg": "Fed page: screen-reader redline, policy sentence filed right, live line stops at the close (audit F-M3)"
   },
   {
+   "at": "2026-12-11T14:41:56+00:00",
+   "msg": "Digest: plain direction words, honest cross-asset line and sources (audit F-M1)"
+  },
+  {
    "at": "2026-12-11T14:39:45+00:00",
    "msg": "Quotes: cache prices 2 minutes during market hours (audit F-M12)"
   },
   {
    "at": "2026-12-11T08:22:02+00:00",
    "msg": "Team pages: \"House rating from 193 league games\", not the team's own games"
-  },
-  {
-   "at": "2026-12-11T08:20:17+00:00",
-   "msg": "Quote and IR pages: say which EPS basis each figure uses"
   }
  ]
 }
