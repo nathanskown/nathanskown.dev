@@ -274,7 +274,7 @@ class Component extends DCLogic {
     return Object.assign(base, {
       hasTrend: trend.length > 0, trend: trend, trendSub: 'Updated ' + (TD && TD.updated ? F.day(TD.updated) : ''),
       ok: true, missing: false, hasLive: live.length > 0, statusTag: S.loading ? 'LOADING…' : (live.length ? 'LIVE GAME' : 'DATA'), t: t, next: next,
-      profile: profile, profileNote: mt && model ? (mt.gp ? 'House rating from ' + (model.games || 'all') + ' games this season' : 'No games yet this season: the house rating is a starting point carried over from last season') + (priorLabel ? '; records and splits are the ' + priorLabel + '.' : '') : '',
+      profile: profile, profileNote: mt && model ? (mt.gp ? 'House rating from ' + (model.games ? model.games + ' league' : 'all league') + ' games this season' : 'No games yet this season: the house rating is a starting point carried over from last season') + (priorLabel ? '; records and splits are the ' + priorLabel + '.' : '') : '',
       margins: margins, hasMargins: margins.length > 1, marginAria: 'Bar chart of game margins: ' + diffs.join(', '),
       results: results, noResults: !S.loading && !resultsAll.length, noResultsText: S.schedErr ? 'The live schedule feed did not respond.' : 'No completed games yet this season.',
       resNote: done.length ? done.length + ' played' : '', moreResults: resultsAll.length > 8, moreResultsLabel: S.showAllRes ? 'Show fewer' : 'Show all ' + resultsAll.length,
