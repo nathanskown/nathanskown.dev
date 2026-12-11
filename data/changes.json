@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-10T23:47:16+00:00",
+ "updated": "2026-12-11T02:41:27+00:00",
  "items": [
+  {
+   "at": "2026-12-11T02:41:02+00:00",
+   "msg": "Markets: Wire page (embedded X list, headlines fallback) (#170)"
+  },
   {
    "at": "2026-12-10T23:31:34+00:00",
    "msg": "Markets audit fixes: Fed target and odds, earnings basis, screener universe and P/E"
@@ -60,10 +64,6 @@
   {
    "at": "2026-12-04T19:34:51+00:00",
    "msg": "Redrawn: 333 famous albums added to the guess list, clearer Practice skip box"
-  },
-  {
-   "at": "2026-12-04T16:15:25+00:00",
-   "msg": "Redrawn: no repeat dailies, schedule Nevermind, update the WIP card"
   }
  ]
 }
