@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T19:07:21+00:00",
+ "updated": "2026-12-11T19:07:49+00:00",
  "items": [
   {
    "at": "2026-12-11T14:53:47+00:00",
@@ -12,6 +12,30 @@
   {
    "at": "2026-12-11T14:48:50+00:00",
    "msg": "Redrawn: drop Doggystyle, make mostly-text covers practice-only"
+  },
+  {
+   "at": "2026-12-11T14:47:49+00:00",
+   "msg": "Index dates: 'Detected', not 'Effective'; one S&P index per stock (audit F-M2)"
+  },
+  {
+   "at": "2026-12-11T14:46:59+00:00",
+   "msg": "Quote page: source and as-of lines under key stats and peers (audit F-M5)"
+  },
+  {
+   "at": "2026-12-11T14:45:52+00:00",
+   "msg": "Markets: today's close isn't called old; the quote strip names its session (audit F-M13)"
+  },
+  {
+   "at": "2026-12-11T14:44:16+00:00",
+   "msg": "Macro: no OVERDUE on consumer sentiment's normal lag, no direction words for noise (audit F-M6)"
+  },
+  {
+   "at": "2026-12-11T14:43:33+00:00",
+   "msg": "Headlines: say how fresh the feed really is; NEW means the last hour; fewer routine 8-Ks (audit F-M4)"
+  },
+  {
+   "at": "2026-12-11T14:42:49+00:00",
+   "msg": "Fed page: screen-reader redline, policy sentence filed right, live line stops at the close (audit F-M3)"
   },
   {
    "at": "2026-12-11T14:39:45+00:00",
@@ -56,30 +80,6 @@
   {
    "at": "2026-12-11T08:05:02+00:00",
    "msg": "Status: check numbers against their release schedules; zone on every time"
-  },
-  {
-   "at": "2026-12-11T08:01:07+00:00",
-   "msg": "Home: market panel and ticker refresh from the live feed during the session; snapshot says its time"
-  },
-  {
-   "at": "2026-12-11T08:00:28+00:00",
-   "msg": "Earnings: link the results release when EPS hasn't reached the feed yet"
-  },
-  {
-   "at": "2026-12-11T07:59:31+00:00",
-   "msg": "Odds: day-over-day changes only within the same contract; CPI title names the month"
-  },
-  {
-   "at": "2026-12-11T07:58:31+00:00",
-   "msg": "Track record: skip closing lines that can't be the same game's market"
-  },
-  {
-   "at": "2026-12-11T07:55:44+00:00",
-   "msg": "13F: name the quarter, say when ownership adds up past 100%, check for new SEC sets more often"
-  },
-  {
-   "at": "2026-12-11T07:51:46+00:00",
-   "msg": "Fix a comment that swallowed the end of the Q4 share-count line"
   }
  ]
 }
