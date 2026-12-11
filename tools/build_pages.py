@@ -204,7 +204,7 @@ def build_page(path, cfg, props, title, section="", route=""):
     snap = props.get("lg") and props.get("id") and f"team:{props['lg']}:{props['id']}" or section
     pre = (f'<div id="app"><div class="t dc-pre">'
            f'<h1>{html.escape(title)}</h1><p>{html.escape(desc)}</p>'
-           f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Music</a> <a href="/about/">About</a> <a href="/under-the-hood/">Under the hood</a></p>'
+           f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Music</a> <a href="/about/">About</a> <a href="/career/">Career</a> <a href="/under-the-hood/">Under the hood</a></p>'
            f'<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
            f'<noscript><p class="dim">Turn on JavaScript for live, interactive numbers. This is the latest snapshot.</p></noscript></div></div>')
     return f"""<!doctype html>
