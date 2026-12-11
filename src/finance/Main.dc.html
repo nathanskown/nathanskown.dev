@@ -643,7 +643,7 @@ class Component extends DCLogic {
     var capT = (Q.quote || {}).time;
     var capWhen = Q.liveOverlay ? ' · latest price' : (capT ? (F.sess(capT) ? ' · ' + F.day(capT) + ' close' : ' · as of ' + F.time(capT) + ' ' + window.TZL) : '');
     var stats = [
-      { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM, GAAP)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : '—' },
+      { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM, GAAP)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : (S.epsTTM !== null && S.epsTTM !== undefined && S.epsTTM < 0 ? 'n/m (loss)' : '—') },
       { label: 'EPS (TTM, GAAP diluted)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: (S.divYield ? F.n(S.divYield, 2) + '%' : 'None') + (S.divSpecial ? ' + ' + F.usd(S.divSpecial, 2) + ' special' : '') },
       { label: '52-week range', value: F.n(S.lo52, 2) + ' – ' + F.n(S.hi52, 2) }, { label: 'Avg. volume (3M)', value: F.big(S.avgVol3m) },
       { label: 'Beta (5Y, weekly)', value: S.beta !== null && S.beta !== undefined ? F.n(S.beta, 2) : '—' }, { label: 'Shares out.', value: F.big(S.shares) + (S.sharesAsOf && S.shares ? ' (' + S.sharesAsOf + ')' : '') }
