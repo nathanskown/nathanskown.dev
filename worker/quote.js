@@ -163,8 +163,12 @@ export async function partPrice(sym) {
     const k0 = t.findIndex((x) => x >= yearStart);
     const priorClose = k0 > 0 ? c[k0 - 1] : null;
     if (px && priorClose) ytd = (px / priorClose - 1) * 100;
-    const [, c1] = sliceSince(t, c, now - 365 * 86400);
-    if (c1.length && px) y1 = (px / c1[0] - 1) * 100;
+    // same rule as the pipeline's year_return (pipeline/src_screen.py): the first close on or after one year before the
+    // last bar, so the quote page, peer table and screener show one 1Y figure (audit F-H4: 21.95% vs 21.7% for Costco)
+    // anchor on the bar of the quote's own session: before the open Yahoo can already list an empty bar for today
+    const qt = quote.time || Infinity, last = t.filter((x, i) => x <= qt && c[i]).pop() || t[t.length - 1], from = last - 365 * 86400;
+    const kb = t.findIndex((x, i) => x >= from && c[i]);
+    if (px && kb >= 0 && t[0] <= from + 7 * 86400) y1 = (px / c[kb] - 1) * 100;
     // special dividends (Costco's $15 or $30 one-offs) would swamp the yield; split them out (same rule as pipeline/jobs.py)
     const { regular, special } = splitDividends(div, now);
     stats.divYield = px && regular ? r((regular / px) * 100, 2) : 0;
