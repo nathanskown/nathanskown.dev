@@ -153,7 +153,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </nav>
 </sc-if>
 <nav class="q-strip" aria-label="Tracked tickers" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; align-items: center">
-<span style="flex: none; color: #A87933; font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); margin-right: 4px" title="Moves from the last full trading session, built nightly">PRIOR CLOSE</span>
+<span style="flex: none; color: #A87933; font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); margin-right: 4px" title="Moves from the last full trading session, built nightly">{{pickerHead}}</span>
 <sc-for list="{{picker}}" as="pk" hint-placeholder-count="12">
 <a href="{{pk.href}}" class="{{pk.cls}}" style="flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border: 1px solid #382811; background: #000; font-size:var(--fs); white-space: nowrap">{{pk.t}} <span style="color: {{pk.color}}">{{pk.chg}}</span></a>
 </sc-for>
@@ -577,6 +577,13 @@ class Component extends DCLogic {
     var st = this.state || {};
     var Q = st.q, idx = st.index || { tickers: [] };
     var cur = st.range || PREFS.get('fin.range', '1Y');   // last range picked in this browser
+    // the strip is the nightly file: name the session it closed, so it can't be read as today's moves (audit F-M13)
+    var pickerHead = (function () {
+      if (!idx.updated) return 'PRIOR CLOSE';
+      var p = F.nyParts(new Date(idx.updated));
+      var iso = F.tradingDay(p.iso) && p.mins >= F.closeMins(p.iso) ? p.iso : F.prevTradingDay(p.iso);
+      return F.wday(iso).toUpperCase() + ' CLOSE';
+    })();
     var picker = idx.tickers.map(function (t) {
       return { t: t.sym, href: 'Main.dc.html?sym=' + t.sym, chg: F.pct(t.pct, 1), color: (t.pct || 0) >= 0 ? UP : DN, cls: t.sym === st.sym ? 'hi' : '' };
     });
@@ -586,7 +593,7 @@ class Component extends DCLogic {
     if (Q && Q.sym && rec[0] !== Q.sym) rec = PREFS.set('fin.recent', [Q.sym].concat(rec.filter(function (x) { return x !== Q.sym; })).slice(0, 10));
     var recent = rec.map(function (t) { return { t: t, href: 'Main.dc.html?sym=' + encodeURIComponent(t), cls: t === st.sym ? 'hi' : '' }; });
     var A = st.about && st.aboutFor === (Q && Q.sym) ? st.about : null;
-    var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !!st.notTracked || !!st.err || !!st.loading, ready: !!Q, hasAbout: !!A, aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
+    var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, pickerHead: pickerHead, liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !!st.notTracked || !!st.err || !!st.loading, ready: !!Q, hasAbout: !!A, aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
       missingText: st.loading ? 'Loading ' + st.loading + '…' : (st.err ? 'Quote data is not available yet.' : (st.notTracked ? st.notTracked + (why[st.notFoundWhy] || ' was not found.') : '')),
       missingNote: st.loading ? 'Pulling prices from Yahoo Finance and filings from SEC EDGAR. The first look at a ticker takes a few seconds; repeat visits are cached.' :
         'Type any US-listed ticker or company name in the bar above. The quick picks across the top are the core watch list.' };
