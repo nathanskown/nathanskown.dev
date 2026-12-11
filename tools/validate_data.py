@@ -321,6 +321,9 @@ def members_file(d, c):
         c.ok(len(d.get(k) or []) >= lo, f"members: {k} has {len(d.get(k) or [])} names")
     c.ok(len(d.get("r1000") or []) >= 900 or not d.get("r1000"), f"members: Russell 1000 has {len(d.get('r1000') or [])} names")
     c.ok(isinstance(d.get("names"), dict) and len(d["names"]) >= 490, "members: names table is short")
+    s5, s4, s6 = (set(d.get(k) or []) for k in ("sp500", "sp400", "sp600"))
+    both = sorted((s5 & s4) | (s5 & s6) | (s4 & s6))
+    c.ok(not both, f"members: {len(both)} stocks are in two S&P indexes ({', '.join(both[:5])})")
 
 
 def tickers_file(d, c):
