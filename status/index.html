@@ -65,7 +65,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 </section>
 
 <section aria-labelledby="h-gate">
-<h2 id="h-gate">Publishing gate (a daily heartbeat: it runs with every data refresh)</h2>
+<h2 id="h-gate">Publishing gate (checks each data file as it is written; expected at least once a day)</h2>
 <p class="dim" style="margin:0 0 10px">Every data file is checked when it is written. A file that fails (an index price outside a sane range, playoff odds that don't add up, a record that doesn't match games played) is held back, and the site keeps showing the last version that passed.</p>
 <div class="wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="gate"></tbody></table></div>
 </section>
@@ -73,13 +73,13 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <h2 id="h-checks">Data sanity checks</h2>
 <div class="wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
 </section>
-<p class="dim">Times in your time zone. This page reads the same files and APIs the site does; nothing is cached for it.</p>
+<p class="dim">Every time shows its zone (yours). This page reads the same files and APIs the site does; nothing is cached for it.</p>
 </main>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var when = function (ms) { return new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  var when = function (ms) { return new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); };
   var ago = function (iso) {
     if (!iso) return '—';
     var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -87,7 +87,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   };
   var pill = function (k, t) { return '<span class="s ' + k + '">' + esc(t) + '</span>'; };
   var row = function (cells) { return '<tr>' + cells.map(function (c, i) { return i === 0 ? '<th scope="row">' + c + '</th>' : '<td>' + c + '</td>'; }).join('') + '</tr>'; };
-  $('now').textContent = new Date().toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  $('now').textContent = new Date().toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 
   // The header counts exactly the rows shown below that are not OK, section by section.
   var SECTIONS = { live: 'Live APIs', jobs: 'Scheduled refreshes', gate: 'Publishing gate', checks: 'Data sanity checks' };
@@ -267,10 +267,25 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   });
 
   // 3) sanity checks on the published data (optional, editorial-only checks are left out)
-  Promise.all([get('/data/finance/macro.json'), get('/data/finance/earnings.json'), get('/data/finance/dashboard.json'), get('/data/finance/ownership/AAPL.json'), get('/data/finance/members.json'), get('/data/finance/headlines.json'), get('/data/finance/digest.json')]).then(function (rs) {
+  Promise.all([get('/data/finance/macro.json'), get('/data/finance/earnings.json'), get('/data/finance/dashboard.json'), get('/data/finance/ownership/AAPL.json'), get('/data/finance/members.json'), get('/data/finance/headlines.json'), get('/data/finance/digest.json'), get('/data/finance/fed.json')]).then(function (rs) {
     var M = rs[0].j || {}, E = rs[1].j || {}, D = rs[2].j || {}, O = rs[3].j || {};
-    var MEM = rs[4].j || {}, HL = rs[5].j || {}, DG = rs[6].j || {};
+    var MEM = rs[4].j || {}, HL = rs[5].j || {}, DG = rs[6].j || {}, FED = rs[7].j || {};
     var checks = [];
+    // release-calendar checks: a number is stale when its next release came out and the site still shows the old one,
+    // however recently the file was rewritten
+    var late = (M.tiles || []).filter(function (t) { return t.overdue; });
+    checks.push(['Economic releases are current (each checked against its release schedule)', !late.length,
+      late.length ? late.map(function (t) { return t.label + ' still shows ' + (t.period || t.latestObs || 'an old period').split(' · ')[0]; }).join('; ') + ': the next release is out but not on the site yet'
+        : (M.tiles || []).length + ' indicators, none overdue']);
+    var pct2 = function (r) { return r.map(function (x) { return (+x).toFixed(2); }).join('–') + '%'; };
+    var mt = (FED.meetings || []).filter(function (x) { return x.decision && x.decision.range; }).slice(-1)[0], tg = M.target || [];
+    var fedOk = !mt || (tg[0] === mt.decision.range[0] && tg[1] === mt.decision.range[1]);
+    checks.push(['Fed target range matches the latest FOMC decision', fedOk,
+      mt ? 'FOMC ' + mt.date + ': ' + pct2(mt.decision.range) + '; site shows ' + (tg.length ? pct2(tg) : 'nothing') : 'no FOMC decision in the file', fedOk ? '' : 'bad']);
+    var qe = function (d) { var y = d.getUTCFullYear(), q = Math.floor(d.getUTCMonth() / 3); return q === 0 ? (y - 1) + '-12-31' : y + '-' + ['03-31', '06-30', '09-30'][q - 1]; };
+    var due13 = qe(new Date(Date.now() - 120 * 86400000)); // the SEC's quarterly 13F data sets arrive about 2-4 months after quarter end
+    checks.push(['13F holdings are from the newest quarter the SEC has posted (AAPL)', !O.period || O.period >= due13,
+      'holdings as of ' + (O.period || '—') + '; expected at least ' + due13 + ' (13F lags a quarter)']);
     var weekend = (M.calendar || []).filter(function (c) { var d = new Date(c.date + 'T12:00:00Z').getUTCDay(); return d === 0 || d === 6; });
     checks.push(['Release calendar has no weekend dates', !weekend.length, weekend.length + ' weekend entries']);
     var dupe = {}; (M.calendar || []).forEach(function (c) { dupe[c.name] = (dupe[c.name] || 0) + 1; });
