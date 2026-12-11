@@ -21,12 +21,34 @@ import { BOSS_CHARS, unloadChar, charReady, charSprite, ensureChars } from '../g
 import { FlowField } from '../game/FlowField.js';
 import { Hud } from '../game/Hud.js';
 import { TouchControls } from '../game/Touch.js';
-import { aimMode, autoTarget, assistTarget } from '../game/aim.js';
+import { aimMode, autoTarget, assistTarget, controlsMode } from '../game/aim.js';
 import { decorate } from '../game/decorate.js';
 import { fadeIn, fadeOut } from '../game/motion.js';
 import { clearCheckpoint, saveResume, clearResume, MAX_MERCY, MERCY_STEP, normalizeRun, isElevator, ELEVATOR_EFFECTIVE, derived } from '../state/run.js';
 
 const SOLID = new Set(['#', 'p', 'c', 'd', 'o']);
+
+// Super meter: fills with kills, energy orbs and close calls. Full = one SHOCKWAVE (phone button, F key).
+const SUPER_PER_KILL = 1 / 30;
+const SUPER_PER_ORB = 1 / 15;
+const SUPER_PER_DODGE = 1 / 10;
+const SUPER_REACH = 170;
+// Combo: kills less than COMBO_MS apart keep the streak going; getting hit ends it.
+// Every 5 kills in a streak adds 10% damage, up to +50%.
+const COMBO_MS = 2600;
+// One thumb: standing still steadies the aim, so Rook fires faster.
+const STEADY_MS = 160;
+const STEADY_FIRE = 0.7; // time between shots x0.7 (about 40% more shots)
+// Energy orbs dropped by zombies: pulled toward Rook when he gets close.
+const ORB_ODDS = 0.35;
+const ORB_PULL = 95;
+const ORB_MS = 7000;
+const MEDKIT_PULL = 70;
+// Close call: dashing through a bite or a shot slows time for a moment.
+const SLOWMO_MS = 520;   // real milliseconds
+const SLOWMO_SCALE = 0.3;
+const SLOWMO_COOLDOWN = 2500;
+const ONCE_KEY = 'zombieTower.oneThumbTips';
 
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
@@ -83,6 +105,13 @@ export class GameScene extends Phaser.Scene {
     this.wheelSwap = false;
     this.clouds = [];
     this.nextToxic = 0;
+    this.combo = 0;
+    this.comboUntil = 0;
+    this.slowEnd = 0;
+    this.nextSlowmo = 0;
+    this.steadySince = 0;
+    this.superWasReady = false;
+    this.run.superCharge = this.run.superCharge || 0;
   }
 
   // Bosses' art is big, so each boss is loaded only for its own floor (and dropped afterwards).
@@ -134,6 +163,7 @@ export class GameScene extends Phaser.Scene {
     this.shots = this.physics.add.group();
     this.medkits = this.physics.add.group();
     this.crates = this.physics.add.group();
+    this.orbs = this.add.group();
     const cam = this.cameras.main, shake = cam.shake.bind(cam);
     cam.shake = (...a) => (setting('shake') ? shake(...a) : cam); // pause-menu toggle
 
@@ -191,7 +221,7 @@ export class GameScene extends Phaser.Scene {
     this.hud = new Hud(this, this.player, this.run, this.def);
     this.hud.pauseHit.on('pointerdown', () => this.pauseGame());
     this.touch = new TouchControls(this);
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,R,Q,E,SPACE,ESC,ONE,TWO');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,R,Q,E,F,SPACE,ESC,ONE,TWO');
     // remember touch vs mouse across floors, so phone auto-aim works from the first frame
     this.lastInput = this.registry.get('lastInput') || 'mouse';
     if (this.lastInput === 'touch') this.touch.enable();
@@ -201,7 +231,8 @@ export class GameScene extends Phaser.Scene {
     this.reticle = this.add.graphics().setDepth(947);
     this.input.on('wheel', () => { this.wheelSwap = true; });
     this.events.on('resume', () => this.input.keyboard.resetKeys());
-    this.events.once('shutdown', () => this.touch.destroy());
+    this.events.once('shutdown', () => { this.touch.destroy(); this.endSlowmo(); });
+    this.oneThumbTips();
 
     // Pause on its own when the player is interrupted: tab hidden, app switched, window loses focus,
     // or the phone turned upright (the page then shows a "turn your phone" screen).
@@ -369,7 +400,8 @@ export class GameScene extends Phaser.Scene {
   // ----------------------------------------------------------------- update
   update(time, delta) {
     if (!this.ready) return; // still loading
-    if (this.over) { this.flashlight?.setVisible(false); this.selfLight?.setVisible(false); return; }
+    if (this.over) { this.flashlight?.setVisible(false); this.selfLight?.setVisible(false); if (this.slowEnd) this.endSlowmo(); return; }
+    this.loopNow = time; // real (unscaled) time, for slow motion
     if (this.cinematic) return; // boss card on screen
     const p = this.player;
     if (this.flashlight) {
@@ -390,7 +422,7 @@ export class GameScene extends Phaser.Scene {
     // aim + shoot
     const mouse = this.input.mousePointer;
     let fire;
-    if (this.lastInput === 'touch') fire = this.touchAim(mx, my);
+    if (this.lastInput === 'touch') fire = t.oneThumb ? this.oneThumbAim(mx, my) : this.touchAim(mx, my);
     else {
       this.target = null;
       if (this.lastInput === 'mouse') p.aim = Math.atan2(mouse.worldY - p.handY, mouse.worldX - p.cx);
@@ -408,8 +440,9 @@ export class GameScene extends Phaser.Scene {
     if (JD(k.ONE)) { p.selectSlot(0); this.hud.refreshLoadout(); }
     if (JD(k.TWO)) { p.selectSlot(1); this.hud.refreshLoadout(); }
     const right = this.lastInput === 'mouse' && mouse.rightButtonDown();
-    if ((JD(k.SPACE) | JD(k.E) | t.take('melee')) || (right && !this.prevRight)) this.melee(time);
+    if ((JD(k.SPACE) | JD(k.E) | t.take('melee')) || (right && !this.prevRight)) this.melee(time, t.takeDashAng());
     this.prevRight = right;
+    if ((JD(k.F) | t.take('super')) && this.run.superCharge >= 1 && !this.leaving) this.superBlast();
     if (JD(k.ESC)) { this.pauseGame(); return; }
 
     p.updateVisual(time);
@@ -428,8 +461,14 @@ export class GameScene extends Phaser.Scene {
     for (const m of this.medkits.getChildren().slice()) {
       const left = m.expireAt - time;
       if (left <= 0) m.destroy();
-      else if (left < 3000) m.setAlpha(REDUCED ? 0.6 : Math.floor(time / 120) % 2 ? 0.3 : 1); // about to vanish
+      else {
+        if (left < 3000) m.setAlpha(REDUCED ? 0.6 : Math.floor(time / 120) % 2 ? 0.3 : 1); // about to vanish
+        if (p.hp < p.stats.maxHp) this.pull(m, MEDKIT_PULL, delta);
+      }
     }
+    this.updateOrbs(time, delta);
+    if (this.combo && time > this.comboUntil) this.endCombo();
+    if (this.slowEnd && time > this.slowEnd) this.endSlowmo();
     this.updateToxic(time);
     this.updateBurns(time);
     if (this.twist) this.updateTwist(time);
@@ -450,7 +489,11 @@ export class GameScene extends Phaser.Scene {
     let remaining = this.queue.length + Math.max(0, this.aliveCount);
     if (this.twist === 'lockdown' && !this.cleared) remaining = `SURVIVE ${Math.max(0, Math.ceil((this.lockEnd - time) / 1000))}s`;
     this.hud.update(time, remaining, this.boss);
-    t.draw();
+    const sc = this.run.superCharge;
+    if (sc >= 1 && !this.superWasReady) { this.toast('SUPER READY!', TEAL_HEX); buzz([10, 40, 10]); }
+    this.superWasReady = sc >= 1;
+    t.setSuper(sc);
+    t.draw(time);
   }
 
   // ----------------------------------------------------------------- toxic
@@ -508,6 +551,28 @@ export class GameScene extends Phaser.Scene {
         seen.add(k); q.push([nc, nr]);
       }
     }
+  }
+
+  // One thumb: Rook picks his own target and fires whenever one is in sight.
+  oneThumbAim(mx, my) {
+    const p = this.player;
+    const range = this.twist === 'blackout' ? Math.min(210, p.cur().st.range) : p.cur().st.range;
+    const c = autoTarget(this, range, this.target);
+    this.target = c?.z || null;
+    if (c) { p.aim = c.ang; this.lullSince = 0; return true; }
+    if (mx || my) p.aim = Math.atan2(my, mx);
+    const now = this.time.now, s = p.cur();
+    if (!this.lullSince) this.lullSince = now;
+    else if (now - this.lullSince > 600 && s.ammo < s.st.mag * 0.5) p.startReload(now);
+    return false;
+  }
+
+  // One thumb: has Rook been standing still long enough to steady his aim?
+  steady(time) {
+    const still = this.player.body.velocity.length() < 12;
+    if (!still) { this.steadySince = 0; return false; }
+    if (!this.steadySince) this.steadySince = time;
+    return time - this.steadySince >= STEADY_MS;
   }
 
   // Phone aiming (see game/aim.js). Returns whether to fire this frame.
@@ -572,7 +637,8 @@ export class GameScene extends Phaser.Scene {
     const s = p.cur();
     const touch = this.lastInput === 'touch';
     if (p.isReloading(time)) { if (touch) this.autoSwap(time); return; }
-    if (time - s.lastShot < s.st.fireMs) return;
+    const steady = touch && this.touch.oneThumb && this.steady(time);
+    if (time - s.lastShot < s.st.fireMs * (steady ? STEADY_FIRE : 1)) return;
     if (s.ammo <= 0) { p.startReload(time); if (touch) this.autoSwap(time); return; }
     s.lastShot = time;
     const rounds = s.st.burst || 1;
@@ -703,8 +769,9 @@ export class GameScene extends Phaser.Scene {
     b.hit.add(z);
     const kx = Math.cos(b.rotation) * b.knock, ky = Math.sin(b.rotation) * b.knock;
     this.emitters.goo.explode(4, b.x, b.y);
-    z.hurt(b.dmg, kx, ky, this);
-    this.hitNum(z, b.dmg, b.crit);
+    const dmg = b.dmg * this.comboMul();
+    z.hurt(dmg, kx, ky, this);
+    this.hitNum(z, dmg, b.crit);
     this.applyHitMods(z, b.dmg, b);
     if (b.pierceLeft > 0) b.pierceLeft--;
     else b.destroy();
@@ -720,7 +787,7 @@ export class GameScene extends Phaser.Scene {
       if (!z.alive) continue;
       const dx = z.cx - x, dy = z.cy - y, d = Math.hypot(dx, dy) || 1;
       if (d > r + (z.isBoss ? 26 : 8)) continue;
-      const hit = dmg * (d < r * 0.5 ? 1 : 0.6);
+      const hit = dmg * (d < r * 0.5 ? 1 : 0.6) * this.comboMul();
       z.hurt(hit, (dx / d) * 220, (dy / d) * 220, this);
       this.hitNum(z, hit, false);
     }
@@ -729,12 +796,12 @@ export class GameScene extends Phaser.Scene {
   // Shove-dash (the old melee button): dash a short way where you're moving (or aiming), then
   // shove everything around you away. Shoved zombies are dazed: they can't move, bite or dodge.
   // A shove breaks a riot shield outright, and Executives stay dazed longer.
-  melee(time) {
+  melee(time, flick = null) {
     const p = this.player;
     if (time - p.lastMelee < p.stats.meleeCd || this.leaving) return;
     p.lastMelee = time;
     const v = p.body.velocity;
-    const ang = v.length() > 30 ? Math.atan2(v.y, v.x) : p.aim;
+    const ang = flick ?? (v.length() > 30 ? Math.atan2(v.y, v.x) : p.aim);
     p.dash(ang, time);
     buzz(12);
     this.emitters.dust.explode(8, p.cx, p.cy + 8);
@@ -755,7 +822,7 @@ export class GameScene extends Phaser.Scene {
       if (d > reach + rad) continue;
       this.emitters.dust.explode(6, z.cx, z.cy);
       if (z.shield && z.shieldHp > 0) z.shieldHit(1e9, this); // shields can't take a shove
-      const dmg = p.stats.meleeDmg * this.meleeScale();
+      const dmg = p.stats.meleeDmg * this.meleeScale() * this.comboMul();
       z.hurt(dmg, (dx / d) * 300, (dy / d) * 300, this);
       this.hitNum(z, dmg, false);
       if (z.alive && !z.isBoss) z.stagger(z.kind === 'executive' ? 1500 : 500);
@@ -768,6 +835,7 @@ export class GameScene extends Phaser.Scene {
   onBite(z) {
     const time = this.time.now;
     if (this.over || !z.canBite(time) || time - z.lastHit < 700) return;
+    if (this.dodging(time)) { z.lastHit = time; this.closeCall(z.cx, z.cy); return; }
     z.lastHit = time;
     const dmg = z.isBoss ? z.contactDamage() : z.dmg;
     z.attackAnim?.(time);
@@ -783,7 +851,7 @@ export class GameScene extends Phaser.Scene {
     if (r === 'dead') this.onPlayerDeath();
     else if (r === 'revived') { this.toast('SECOND WIND!', '#ffe066'); this.cameras.main.flash(300, 255, 230, 100); }
     else if (r === 'laststand') { this.toast('MARCUS PULLS YOU UP!', '#ffc27f'); this.cameras.main.flash(300, 255, 194, 127); buzz(80); }
-    else if (r > 0 && !quiet) { this.cameras.main.shake(90, 0.005); buzz(25); }
+    else if (r > 0 && !quiet) { this.cameras.main.shake(90, 0.005); buzz(25); if (this.combo) this.endCombo(true); }
   }
 
   // ------------------------------------------------------- enemy projectiles
@@ -810,6 +878,7 @@ export class GameScene extends Phaser.Scene {
   onShotHit(s) {
     if (!s.active || this.over) return;
     const p = this.player;
+    if (this.dodging(this.time.now)) { this.closeCall(s.x, s.y); s.destroy(); return; }
     this.damagePlayer(s.toxic ? s.dmg * p.stats.toxicMul : s.dmg);
     if (s.root) { p.root(s.root); this.toast('PINNED!', '#ff8a2a'); }
     (s.toxic ? this.emitters.goo : this.emitters.spark).explode(6, s.x, s.y);
@@ -820,6 +889,9 @@ export class GameScene extends Phaser.Scene {
     this.aliveCount--;
     this.run.kills++;
     const p = this.player;
+    this.addCombo();
+    this.addSuper(SUPER_PER_KILL);
+    if (!z.isBoss && Math.random() < ORB_ODDS) this.dropOrb(z.cx, z.cy);
     if (z.elite) this.eliteDown(z);
     if (!z.isBoss && !this.lockdownOver) this.tickMeter();
     if (p.stats.leech) p.heal(p.stats.leech);
@@ -948,6 +1020,148 @@ export class GameScene extends Phaser.Scene {
     return true;
   }
 
+  // ------------------------------------------------- combo, super, orbs, slow-mo
+  comboMul() { return 1 + Math.min(0.5, Math.floor(this.combo / 5) * 0.1); }
+
+  addCombo() {
+    const now = this.time.now;
+    this.combo = now < this.comboUntil ? this.combo + 1 : 1;
+    this.comboUntil = now + COMBO_MS;
+    if (this.combo >= 3) this.hud.combo(this.combo, this.comboMul());
+    if (this.combo === 10 || this.combo === 25 || this.combo === 50 || (this.combo > 50 && this.combo % 25 === 0)) {
+      this.toast(`${this.combo} STREAK!`, '#ffe066');
+      this.addSuper(SUPER_PER_ORB);
+    }
+  }
+
+  endCombo(hit = false) {
+    if (this.combo >= 3) this.hud.comboEnd(hit);
+    this.combo = 0;
+    this.comboUntil = 0;
+  }
+
+  addSuper(n) { this.run.superCharge = Math.min(1, (this.run.superCharge || 0) + n); }
+
+  // SHOCKWAVE: a big blast around Rook. Heavy damage, throws zombies back and dazes them, wipes out spit and
+  // bullets in the air, and a moment of slow motion.
+  superBlast() {
+    const p = this.player;
+    this.run.superCharge = 0;
+    this.superWasReady = false;
+    this.ring(p.cx, p.cy, SUPER_REACH, TEAL);
+    this.ring(p.cx, p.cy, SUPER_REACH * 0.6, 0xffffff);
+    this.emitters.glow.explode(30, p.cx, p.cy);
+    this.emitters.goo.explode(20, p.cx, p.cy);
+    if (!REDUCED) this.cameras.main.flash(160, 61, 255, 197);
+    this.cameras.main.shake(260, 0.012);
+    buzz([30, 30, 60]);
+    this.toast('SHOCKWAVE!', TEAL_HEX);
+    for (const s of this.shots.getChildren().slice()) s.destroy();
+    const base = (60 + 25 * this.floorN / 10) * this.meleeScale();
+    for (const z of this.zombies.getChildren().slice()) {
+      if (!z.alive) continue;
+      const dx = z.cx - p.cx, dy = z.cy - p.cy, d = Math.hypot(dx, dy) || 1;
+      if (d > SUPER_REACH + (z.isBoss ? z.width * 0.4 : 8)) continue;
+      if (z.shield && z.shieldHp > 0) z.shieldHit(1e9, this);
+      const dmg = (z.isBoss ? base * 1.5 : base * 2.5) * (d < SUPER_REACH * 0.5 ? 1 : 0.7);
+      z.hurt(dmg, (dx / d) * 420, (dy / d) * 420, this);
+      this.hitNum(z, dmg, false);
+      if (z.alive && !z.isBoss) z.stagger(1400);
+    }
+    p.invulnUntil = Math.max(p.invulnUntil, this.time.now + 500);
+    this.slowmo(380, 0.4);
+  }
+
+  dropOrb(x, y) {
+    if (this.orbs.getLength() >= 24) return;
+    // drawn above the room's darkness (like Rook's ring), so orbs show on blackout floors too
+    const o = this.add.image(x, y, 'fx_glow').setBlendMode('ADD').setTint(TEAL).setScale(0.5).setDepth(943);
+    o.core = this.add.image(x, y, 'fx_dot').setBlendMode('ADD').setTint(0xc8fff0).setScale(0.8).setDepth(943);
+    o.vx = (Math.random() * 2 - 1) * 60; o.vy = (Math.random() * 2 - 1) * 60; // pops out a little
+    o.born = this.time.now;
+    o.expireAt = this.time.now + ORB_MS;
+    this.orbs.add(o);
+  }
+
+  updateOrbs(time, delta) {
+    const p = this.player, dt = delta / 1000, now = this.time.now;
+    for (const o of this.orbs.getChildren().slice()) {
+      const left = o.expireAt - now;
+      if (left <= 0) { o.core.destroy(); o.destroy(); continue; }
+      const dx = p.cx - o.x, dy = p.cy - o.y, d = Math.hypot(dx, dy) || 1;
+      if (d < 14) {
+        this.addSuper(SUPER_PER_ORB);
+        this.emitters.glow.explode(4, o.x, o.y);
+        o.core.destroy(); o.destroy();
+        continue;
+      }
+      if (d < ORB_PULL && now - o.born > 250) {
+        // pulled in, faster the closer it gets
+        const pull = 260 + (1 - d / ORB_PULL) * 520;
+        o.vx = (dx / d) * pull; o.vy = (dy / d) * pull;
+      } else { o.vx *= 0.9; o.vy *= 0.9; }
+      o.x += o.vx * dt; o.y += o.vy * dt;
+      const bob = REDUCED ? 0 : Math.sin(now / 160 + o.born) * 1.5;
+      const fade = left < 2000 ? (REDUCED ? 0.6 : Math.floor(now / 120) % 2 ? 0.35 : 1) : 1;
+      o.setPosition(o.x, o.y).setAlpha(0.8 * fade);
+      o.core.setPosition(o.x, o.y + bob).setAlpha(fade);
+    }
+  }
+
+  // Medkits slide toward Rook when he is close (and hurt), like the orbs.
+  pull(m, reach, delta) {
+    const p = this.player;
+    const dx = p.cx - m.x, dy = p.cy - m.y, d = Math.hypot(dx, dy) || 1;
+    if (d > reach || d < 4) { m.body?.setVelocity(0, 0); return; }
+    const sp = 200 + (1 - d / reach) * 360;
+    m.body?.setVelocity((dx / d) * sp, (dy / d) * sp);
+  }
+
+  // Dashing (or just finished a dash): bites and shots pass through.
+  dodging(time) {
+    const p = this.player;
+    return p.isDashing(time) || (time < p.invulnUntil && time < p.dashUntil + 60);
+  }
+
+  // Close call: dashed through an attack. Time slows for a moment and the super meter gets a boost.
+  closeCall(x, y) {
+    const now = this.time.now;
+    if (now < this.nextSlowmo) return;
+    this.nextSlowmo = now + SLOWMO_COOLDOWN;
+    this.addSuper(SUPER_PER_DODGE);
+    this.emitters.glow.explode(6, x, y);
+    this.toast('CLOSE CALL!', TEAL_HEX);
+    buzz(20);
+    this.slowmo(SLOWMO_MS, SLOWMO_SCALE);
+  }
+
+  // Slow everything on this floor for `ms` real milliseconds. Rook keeps firing at full speed.
+  slowmo(ms, scale) {
+    this.slowEnd = Math.max(this.slowEnd, (this.loopNow ?? this.game.loop.time) + ms);
+    this.time.timeScale = scale;
+    this.tweens.timeScale = scale;
+    this.physics.world.timeScale = 1 / scale; // arcade physics: bigger = slower
+    this.anims.globalTimeScale = scale;
+    this.hud.slowmo(true);
+  }
+
+  endSlowmo() {
+    this.slowEnd = 0;
+    if (this.time) this.time.timeScale = 1;
+    if (this.tweens) this.tweens.timeScale = 1;
+    if (this.physics?.world) this.physics.world.timeScale = 1;
+    if (this.anims) this.anims.globalTimeScale = 1;
+    this.hud?.slowmo(false);
+  }
+
+  // First time on a phone with one-thumb controls: how to play, once per device.
+  oneThumbTips() {
+    if (!this.touch.oneThumb || this.lastInput !== 'touch') return;
+    try { if (localStorage.getItem(ONCE_KEY)) return; localStorage.setItem(ONCE_KEY, '1'); } catch { return; }
+    const tips = ['DRAG ANYWHERE TO MOVE. ROOK SHOOTS FOR YOU', 'STAND STILL TO SHOOT FASTER', 'FLICK TO DASH. DOUBLE-TAP TO SHOVE', 'GRAB THE TEAL ORBS TO CHARGE YOUR SUPER'];
+    tips.forEach((m, i) => this.time.delayedCall(2200 + i * 2300, () => !this.over && this.toast(m, '#e8e2d4')));
+  }
+
   // ------------------------------------------------------------ medkit meter
   // Every N kills, a medkit lands near you.
   tickMeter() {
@@ -1015,6 +1229,7 @@ export class GameScene extends Phaser.Scene {
       d.erase('light', p.cx - 150 + Math.cos(p.aim) * 45, p.cy - 150 + Math.sin(p.aim) * 45);
       if (this.cleared) d.erase('light_s', this.stairs.x - 60, this.stairs.y - 60);
       for (const m of this.medkits.getChildren()) d.erase('light_s', m.x - 60, m.y - 60);
+      for (const o of this.orbs.getChildren()) d.erase('light_s', o.x - 60, o.y - 60); // orbs glow through the dark
     } else if (t === 'lockdown' && !this.cleared) {
       if (this.queue.length < 4) for (let i = 0; i < 6; i++) this.queue.push(this.plan.pick());
       if (time > this.lockEnd) {

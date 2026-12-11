@@ -203,6 +203,10 @@ def update_picks(lg, now=None):
             pk.update({"hs": hs, "as": as_, "d": g["d"]})
             graded += 1
     lined = closed = 0
+    for pk in picks.values():                         # clear any already-stored close that fails the check below
+        if pk.get("ck") is not None and implausible_close(pk.get("mk"), pk["ck"]):
+            for k in ("ck", "cp", "ct"):
+                pk.pop(k, None)
     for eid, pk in picks.items():                     # graded games: fill in market numbers the live pass missed
         if "hs" not in pk:
             continue
@@ -216,6 +220,11 @@ def update_picks(lg, now=None):
             if home is not None and home == pk["a"] and home != pk["h"]:
                 ck, cp = -ck, 1 - cp                  # the line is from the other side (ESPN swapped home and away)
             ck, cp = round(ck, 2), round(cp, 4)
+            if implausible_close(pk.get("mk"), ck):          # a wrong-game match or flipped sides at the source: skip it
+                print(f"closing line skipped {lg} {eid}: earlier line {pk.get('mk')}, close {ck}")
+                for k in ("ck", "cp", "ct"):
+                    pk.pop(k, None)
+                continue
             if (pk.get("ck"), pk.get("cp")) != (ck, cp):    # set once, or put right if an earlier run had the sides crossed
                 if pk.get("cp") is None:
                     closed += 1
@@ -322,6 +331,24 @@ def summarize(now=None):
     out["all"] = score(every)
     write("track/summary.json", out)
     return {lg: v["stats"].get("n", 0) for lg, v in out["leagues"].items()}
+
+
+CLOSE_MOVE = 8      # points: closing lines never move this far from the earlier line in a real market
+CLOSE_FLIP = 3      # points: and never swap favorites when both sides of the swap are bigger than this
+
+
+def implausible_close(early, close):
+    """True for a closing line that can't be the same game's market: it moved more than CLOSE_MOVE points from the
+    earlier line logged for the game, or flipped the favorite by more than CLOSE_FLIP on both sides (audit SP-H5:
+    Jackson State at Baylor 53.5 -> 33.5, Detroit Mercy at MSU 29.5 -> 40.5, Vermont at Merrimack 15.5 -> -1.5).
+    With no earlier line, only an absurd spread (over 60) is rejected."""
+    if close is None:
+        return False
+    if abs(close) > 60:
+        return True
+    if early is None:
+        return False
+    return abs(close - early) > CLOSE_MOVE or (early * close < 0 and min(abs(early), abs(close)) > CLOSE_FLIP)
 
 
 def job_track():
