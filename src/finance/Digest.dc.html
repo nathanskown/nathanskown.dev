@@ -184,7 +184,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 
 <section class="t-panel" aria-label="Futures and overnight markets">
-<div class="t-ph"><h2>Futures &amp; Overnight</h2><span class="dim">vs prior close · delayed</span></div>
+<div class="t-ph"><h2>{{futTitle}}</h2><span class="dim">{{futNote}}</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{futures}}" as="f" hint-placeholder-count="12">
 <div style="background: #000; border: 1px solid #382811; padding: 10px 12px">
@@ -280,7 +280,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 </sc-if>
 
-<div style="font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); color: #c99442; padding-top: 6px">DATA BELOW · DELAYED QUOTES, REFRESHED HOURLY DURING MARKET HOURS</div>
+<div style="font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); color: #c99442; padding-top: 6px">{{dataBand}}</div>
 
 </sc-if>
 
@@ -503,9 +503,11 @@ class Component extends DCLogic {
     var mk = function (f) {
       var isY = yieldTile(f);
       return { n: f.n, tag: f.tag, v: num(f.price, f.dec === undefined ? 2 : f.dec) + (isY ? '%' : ''),
-               chg: isY ? sgn((f.chg || 0) * 100, 0, ' bp') : sgn(f.pct, 2, '%'), color: col(isY ? f.chg : f.pct) };
+               chg: f.staleFrom ? 'no trade yet today' : (isY ? sgn((f.chg || 0) * 100, 0, ' bp') : sgn(f.pct, 2, '%')), color: f.staleFrom ? '#c99442' : col(isY ? f.chg : f.pct) };
     };
-    var futures = [].concat(D.futures || [], D.macro || [], D.world || []).map(mk);
+    // before the open futures lead; from 9:30 the cash indexes lead and futures drop to the end (audit 9:45 M5)
+    var preOpen = !D.market || D.market === 'pre';
+    var futures = (preOpen ? [].concat(D.futures || [], D.macro || [], D.world || []) : [].concat(D.cash || [], D.macro || [], D.world || [], D.futures || [])).map(mk);
     var week = {};
     (D.calWeek || []).forEach(function (c) { if (c.date > nyToday) (week[c.date] = week[c.date] || []).push(c.name); });
     var weekRows = Object.keys(week).sort().map(function (d) {
@@ -540,9 +542,12 @@ class Component extends DCLogic {
       updatedLabel: D.updated ? 'Updated ' + tm(D.updated) + ' ' + window.TZL : '',
       liveTag: 'DELAYED QUOTES',
       subtitle: D.updated ? 'Updated ' + tm(D.updated) + ' ' + window.TZL + ' · rebuilt with each market-hours refresh' : st.err ? 'The digest could not be loaded right now' : 'Loading…',
+      // one freshness wording site-wide: the snapshot time, and where the minute-by-minute prices are (audit 9:45 M2)
+      dataBand: 'DATA BELOW · SNAPSHOT ' + (D.updated ? F.day(D.updated).toUpperCase() + ' ' + F.time(D.updated) + ' ' + window.TZL : '—') + ' · PRICES DELAYED ~15 MIN · LIVE PRICES ON THE DASHBOARD',
       missing: !!st.err && !D.updated,
       top5: D.top || [],
-      futures: futures,
+      futures: futures, futTitle: preOpen ? 'Futures & Overnight' : 'Markets at a Glance',
+      futNote: (preOpen ? 'vs prior close' : 'cash indexes first, futures last · vs prior close') + ' · delayed' + (D.updated ? ' · as of ' + F.time(D.updated) + ' ' + window.TZL : ''),
       calToday: D.calToday || [],
       noCalToday: !!D.updated && !(D.calToday || []).length,
       data: (D.latest || []).map(function (d) {

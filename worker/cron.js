@@ -25,6 +25,9 @@ const REF = "main";
 // [workflow file, cron line (UTC, same syntax as GitHub), value for the workflow's "jobs" input]
 export const SCHEDULES = [
   ["refresh-finance.yml", "7 13-21 * * 1-5", "market fed"],               // hourly through the US trading day
+  ["refresh-finance.yml", "41 13,14 * * 1-5", "market fed"],              // 9:41 AM ET: first post-open Digest by 9:45
+  ["refresh-finance.yml", "47 12,13 * * 1-5", "macro"],                   // 8:47 AM ET: economic releases (skips if none)
+  ["refresh-finance.yml", "17 14,15 * * 1-5", "macro"],                   // 10:17 AM ET: 10:00 releases, late 8:30 ones
   ["refresh-finance.yml", "37 21 * * 1-5", "market"],                     // after the close
   ["refresh-finance.yml", "7 14,22 * * 0,6", "market fed"],               // weekend headlines
   ["refresh-finance.yml", "17 11 * * *", "daily screener notes fed"],     // daily: quotes, earnings, macro

@@ -3,16 +3,20 @@
 # with one input, `jobs` (string, space separated). It sends the same job sets the cron lines below run:
 #   "market fed"                   hourly 13:07-21:07 UTC Mon-Fri, and 14:07 + 22:07 UTC Sat/Sun (headlines)
 #   "market"                       21:37 UTC Mon-Fri, after the close (closing snapshot)
+#   "market fed"                   13:41 + 14:41 UTC Mon-Fri (9:41 AM ET, first post-open Digest)
+#   "macro"                        12:47 + 13:47 and 14:17 + 15:17 UTC Mon-Fri (release mornings; skips when nothing came out)
 #   "daily screener notes fed"     11:17 UTC every day
 #   "quarterly"                    09:23 UTC every 3-4 days of Mar, Jun, Sep and Dec (13F data sets; SEC posts them on no fixed day)
-# Valid names: market daily screener notes fed quarterly headlines odds digest. On NYSE holidays the market job runs
+# Valid names: market macro daily screener notes fed quarterly headlines odds digest. On NYSE holidays the market job runs
 # only at 14 and 22 UTC whoever starts it (pipeline/run.py). The schedules below stay as a backup.
 name: Refresh finance data
 
 on:
   schedule:
     - cron: "7 13-21 * * 1-5"   # market + headlines: hourly through the US trading day (UTC)
-    - cron: "40 13,14 * * 1-5"  # 9:40 AM ET (summer and winter): a first post-open Digest by 9:45 instead of the pre-open one
+    - cron: "41 13,14 * * 1-5"  # 9:41 AM ET (summer and winter): a first post-open Digest by 9:45 instead of the pre-open one
+    - cron: "47 12,13 * * 1-5"  # 8:47 AM ET: economic data on release mornings (skips in seconds on other days)
+    - cron: "17 14,15 * * 1-5"  # 10:17 AM ET: 10:00 releases, and 8:30 ones FRED posted late
     - cron: "37 21 * * 1-5"     # market after the close (4:37 PM ET in winter, 5:37 PM in summer)
     - cron: "7 14,22 * * 0,6"   # headlines on weekends
     - cron: "17 11 * * *"       # daily: quotes, earnings, macro (6:17 AM CT in summer)
@@ -32,7 +36,7 @@ on:
         type: boolean
         default: false
       jobs:
-        description: "Optional: run only these jobs (space separated: market daily screener notes fed quarterly)"
+        description: "Optional: run only these jobs (space separated: market macro daily screener notes fed quarterly)"
         type: string
         default: ""
 

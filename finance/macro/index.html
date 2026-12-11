@@ -122,16 +122,20 @@ class Component extends DCLogic {
     var jo = L.filter(function (x) { return x.id === 'JTSJOL'; })[0], qr = L.filter(function (x) { return x.id === 'JTSQUR'; })[0];
     var laborNote = jo && qr ? 'Job openings: ' + jo.now + ' (a year ago ' + jo.prev + '). Quits rate: ' + qr.now + ' (a year ago ' + qr.prev + '). Fewer quits usually means workers feel less confident about finding a new job.' : '';
     var today = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) + 'T12:00:00Z');
+    var relToday = {}, relSid = {};  // today's releases: landed in FRED yet? (audit 9:45 H1)
+    (M.releasedToday || []).forEach(function (r) { relToday[r.name] = r; (r.series || []).forEach(function (sid) { relSid[sid] = r; }); });
     var calendar = (M.calendar || []).map(function (c) {
       var dd = new Date(c.date + 'T12:00:00Z'), days = Math.round((dd - today) / 86400000);
       var at = c.at ? new Date(c.at).getTime() : null, tm = at ? ' · ' + F.time(at / 1000) + ' ' + window.TZL : '';
       var past = at ? at <= Date.now() : days < 0;
       return { d: dd.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) + tm, n: c.name,
-        p: past ? 'Released' : (function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })(F.inDays(c.date) || 'today') };
+        p: past ? (relToday[c.name] && relToday[c.name].landed === false ? 'Released · waiting for FRED' : (relToday[c.name] && relToday[c.name].landed ? 'Released · on this page' : 'Released')) : (function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })(F.inDays(c.date) || 'today') };
     });
     var tiles = (M.tiles || []).map(function (t) {
       return { label: t.label, id: t.id, tip: 'FRED series ' + t.id + (t.source ? ' · ' + t.source : ''), value: t.value, period: t.period, chg: t.chg,
-        color: t.tone === 'good' ? UP : (t.tone === 'bad' ? DN : NEU), note: t.note || '', hasNote: !!t.note,
+        color: t.tone === 'good' ? UP : (t.tone === 'bad' ? DN : NEU),
+        note: relSid[t.id] && relSid[t.id].landed === false ? 'A new figure came out today at ' + F.time(new Date(relSid[t.id].at).getTime() / 1000) + ' ' + window.TZL + '; FRED hasn\'t posted it yet, so this is the prior release.' : (t.note || ''),
+        hasNote: !!(t.note || (relSid[t.id] && relSid[t.id].landed === false)),
         overdue: !!t.overdue, overdueTip: t.overdue ? 'The next figure after ' + F.day(t.latestObs) + ' is past its usual release date and has not reached FRED yet.' : '' };
     });
     var yearTicks = [];

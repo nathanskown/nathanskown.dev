@@ -87,7 +87,21 @@ def cpi_plain(markets):
     for (k0, p0), (k1, p1) in zip(lad, lad[1:]):
         out.append({"label": f"{k1:+.1f}%".replace("+0.0", "0.0").replace("-0.0", "0.0"), "pct": r(max(0.0, p0 - p1), 1)})
     out.append({"label": f"Above {lad[-1][0]:+.1f}%".replace("+0.0", "0.0"), "pct": r(lad[-1][1], 1)})
-    return [x for x in out if x["pct"] >= 0.5]
+    # the long thin tails (each bucket under 2%) merge into one "or lower" / "or higher" row at each end, so every
+    # reading between them is listed and none goes missing (the ladder jumped +0.3% -> +0.6% -> Above +0.9%; audit 9:45 M4)
+    keep = [k for k, x in enumerate(out) if x["pct"] >= 2.0]
+    if not keep:
+        return [x for x in out if x["pct"] >= 0.5]
+    i, j, n = keep[0], keep[-1], len(out) - 1
+    fmt = lambda v: f"{v:+.1f}%".replace("+0.0", "0.0").replace("-0.0", "0.0")  # noqa: E731
+    rows = [dict(x) for x in out[i:j + 1]]
+    if i > 0:  # row i stands for reading lad[i][0] (row 0 is "lad[0] or lower")
+        rows[0] = {"label": f"{fmt(lad[i][0])} or lower", "pct": r(sum(x["pct"] for x in out[:i + 1]), 1)}
+    if j < n:  # rows j+1..n: readings from lad[j+1][0] up (row n is "above lad[-1]")
+        tail = r(sum(x["pct"] for x in out[j + 1:]), 1)
+        if tail >= 0.5:
+            rows.append({"label": f"{fmt(lad[j + 1][0])} or higher" if j + 1 < n else out[n]["label"], "pct": tail})
+    return rows
 
 
 def fetch_group(series, gid, title, link):

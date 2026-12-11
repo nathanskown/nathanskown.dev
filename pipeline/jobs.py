@@ -138,7 +138,10 @@ def stale_index_tiles(tiles):
         t = tiles.get(k)
         if k == "spx" or not t or not t.get("time"):
             continue
-        if datetime.fromtimestamp(t["time"], NY).date() < sday or st - t["time"] > 1800:
+        # a price exactly equal to the prior close while the S&P 500 has moved is the feed repeating yesterday's close
+        # (seen Dec 11: ^RUT 2653.026 = prior close at 3:58 PM, chg 0.0), not a flat day
+        stuck = t.get("price") is not None and t.get("price") == t.get("prev") and (spx.get("chg") or 0) != 0
+        if datetime.fromtimestamp(t["time"], NY).date() < sday or st - t["time"] > 1800 or stuck:
             out[k] = {**t, "pct": None, "chg": None, "staleFrom": t.get("time")}
             stale.append(k)
     return out, stale
@@ -1109,6 +1112,36 @@ MAJOR_RELEASES = [
 ]
 
 
+# curated release name -> FRED series it updates on this site (the economic data table and tiles)
+RELEASE_SERIES = {"Consumer Price Index (CPI)": ["CPIAUCSL", "CPILFESL"], "Jobs report (Employment Situation)": ["UNRATE", "PAYEMS"],
+                  "GDP": ["A191RL1Q225SBEA"], "Personal income & PCE inflation": ["PCEPILFE"], "Retail sales": ["RSAFS"],
+                  "Initial jobless claims": ["ICSA"], "UMich consumer sentiment": ["UMCSENT"]}
+
+
+def releases_today(cal, raw_last, prev, now=None):
+    """Today's releases that feed the site, each marked landed / waiting. The baseline is each series' newest
+    observation from a run BEFORE the release time (kept in macro.json as releaseBase), so after 8:30 the page can say
+    "released 8:30, waiting for FRED" instead of showing last month's print as the latest (audit 9:45 H1)."""
+    from zoneinfo import ZoneInfo
+    now = now or _utcnow()
+    day = ds(now.astimezone(ZoneInfo("America/New_York")).date())
+    base = {k: v for k, v in ((prev or {}).get("releaseBase") or {}).items() if k.startswith(day)}
+    out = []
+    for c in cal:
+        sids = RELEASE_SERIES.get(c.get("name"))
+        if c.get("date") != day or not sids:
+            continue
+        key = f"{day}|{c['name']}"
+        at = datetime.fromisoformat(c["at"])
+        if now < at:  # not out yet: remember what the newest figure is now
+            base[key] = {sid: raw_last.get(sid) for sid in sids}
+            continue
+        b = base.get(key)
+        landed = None if not b else any(raw_last.get(sid) and raw_last.get(sid) != b.get(sid) for sid in sids)
+        out.append({"name": c["name"], "et": c["et"], "at": c["at"], "series": sids, "landed": landed})
+    return out, base
+
+
 def curate_calendar(cal, fomc_dates):
     """FRED release dates -> [{date, name, et, at}] for major releases on weekdays, plus FOMC decisions from config."""
     from zoneinfo import ZoneInfo
@@ -1213,7 +1246,7 @@ def macro():
         tiles.append(t_)
     if "UNRATE" in raw:
         (d1, v1), (_, v0) = last("UNRATE"), last("UNRATE", 2)
-        chg, tone = _arrow_pt(v1, v0)
+        chg, tone = _arrow_pt(v1, v0, noise=0.15)
         tiles.append(tile("Unemployment rate", "UNRATE", fmt(v1, 1, "%"), mon(d1) + f" · prior {v0:.1f}%", chg, tone))
     if "PAYEMS" in raw and len(raw["PAYEMS"]) > 4:
         p = raw["PAYEMS"]
@@ -1370,7 +1403,8 @@ def macro():
     cal = attempt("fred release calendar", mi.fred_release_calendar, default=[]) or []
     cal = curate_calendar(cal, fomc_dates())
     fomc = next((d for d in fomc_dates() if d >= ds(today())), None)
-    write("macro.json", {"updated": now_iso(), "keyed": bool(mi.FRED_KEY), "tiles": tiles, "history": history,
+    rel_today, rel_base = releases_today(cal, {sid: o[-1][0] for sid, o in raw.items() if o}, read("macro.json", {}))
+    write("macro.json", {"releasedToday": rel_today, "releaseBase": rel_base,"updated": now_iso(), "keyed": bool(mi.FRED_KEY), "tiles": tiles, "history": history,
                          "recessions": recessions, "signals": signals, "infl": infl, "labor": labor, "latest": latest,
                          "calendar": cal[:14], "fomc": fomc,
                          **_macro_target(raw, last)})
@@ -1384,6 +1418,22 @@ def ticker_list():
     out = sorted({(x["ticker"].upper().replace(".", "-"), x["name"], int(x["cik"]), x.get("exchange") or "") for x in rows if x.get("ticker")})
     write("tickers.json", {"updated": now_iso(), "fields": ["sym", "name", "cik", "exch"], "t": [list(x) for x in out]})
     return out
+
+
+def macro_release():
+    """Release-morning refresh (8:47 and 10:17 ET): rebuild macro.json only when one of the site's releases came out
+    today and hasn't reached FRED yet, so a CPI or jobs morning doesn't show last month's print until tomorrow."""
+    m = read("macro.json", {}) or {}
+    day = ds(ny_now().date())
+    due = [c for c in m.get("calendar") or [] if c.get("date") == day and c.get("name") in RELEASE_SERIES
+           and datetime.fromisoformat(c["at"]) <= _utcnow()]
+    if not due:
+        print("macro: no release of ours has come out yet today; skipping")
+        return True
+    if (m.get("releasedToday") or []) and all(x.get("landed") for x in m["releasedToday"]) and len(m["releasedToday"]) >= len(due):
+        print("macro: today's releases are already in; skipping")
+        return True
+    return macro()
 
 
 def daily():
@@ -1912,7 +1962,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     big = [e for e in rec if e.get("move") is not None and abs(e["move"]) >= 3]
     if big:
         pts.append({"lead": "Recent earnings reactions.", "body": " ".join(
-            f"{e['sym']} {f1(e['move'])}" + (" so far today" if e.get("moveLive") and not past else "") + " (" + ("no consensus estimate" if e.get("surprisePct") is None else ("in line with estimates" if e["surprisePct"] == 0 else f"{_beat_word(e['surprisePct'])} by {abs(e['surprisePct']):.1f}%")) + ")." for e in big[:5])})
+            f"{e['sym']} {f1(e['move'])}" + (" so far today" if e.get("moveLive") and not past else "") + " (" + ("no consensus estimate" if e.get("surprisePct") is None else ("in line with estimates" if e["surprisePct"] == 0 else f"{_beat_word(e['surprisePct'])} by {abs(e['surprisePct']):.1f}%, Nasdaq basis")) + ")." for e in big[:5])})
     # ---- indicators ----
     rows, pos, neg = [], 0, 0
     names = {x["id"]: x["n"] for x in macro_.get("latest", [])}
@@ -1934,7 +1984,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         if e["sym"] in auto_earn:
             sp = e.get("surprisePct")
             earn.append({"sym": e["sym"], "name": e.get("name", ""), "when": "Reported " + (f"{date.fromisoformat(e['date']):%a %b} {date.fromisoformat(e['date']).day}" if e.get("date") else "recently"),
-                         "result": f"EPS ${e.get('eps'):.2f} vs. ${e.get('est'):.2f} expected (" + ("in line" if sp == 0 else f"{sp:+.1f}%") + f"); stock {f1(e['move'])}" + (" so far today" if e.get("moveLive") and not past else "") + ".", "why": auto_earn[e["sym"]]})
+                         "result": f"EPS ${e.get('eps'):.2f} vs. ${e.get('est'):.2f} expected (" + ("in line" if sp == 0 else f"{sp:+.1f}%, Nasdaq basis") + f"); stock {f1(e['move'])}" + (" so far today" if e.get("moveLive") and not past else "") + ".", "why": auto_earn[e["sym"]]})
     # ---- what to watch: only what is still ahead ----
     watch = [dict(w) for w in watch_items]
     best = None
@@ -2017,7 +2067,8 @@ def _indicator_reads(latest):
     # still growth, and only a drop is a negative
     GROWTH = {"RSAFS": ("spending", "rose", "fell"), "PAYEMS": ("employers", "added jobs", "cut jobs")}
     # moves smaller than these are noise: no direction word and no positive / negative tag (audit F-M6)
-    NOISE = {"UMCSENT": 1.0, "ICSA": 10.0}
+    # unemployment moves of 0.1 pt are inside the survey's own margin of error (BLS: about ±0.2 pt), so they read as unchanged
+    NOISE = {"UMCSENT": 1.0, "ICSA": 10.0, "UNRATE": 0.15}
     reads = []
     for row in latest:
         pol = POL.get(row["id"])
@@ -2043,6 +2094,22 @@ def _indicator_reads(latest):
             phrase = pol[2] if diff > 0 else pol[3]
             txt = f"{phrase[0].upper() + phrase[1:]} ({'up' if diff > 0 else 'down'} from {row['prior']})."
         reads.append({"id": row["id"], "sig": sig, "read": txt})
+    # payrolls and unemployment from the same jobs report: when one says the labor market weakened and the other says it
+    # strengthened, score them together instead of calling each on its own (audit 9:45 H4)
+    by = {x["id"]: x for x in reads}
+    rows = {row["id"]: row for row in latest}
+    u, p = by.get("UNRATE"), by.get("PAYEMS")
+    if u and p and (rows["UNRATE"].get("period") == rows["PAYEMS"].get("period")) and {u["sig"], p["sig"]} == {"pos", "neg"}:
+        ua, ub, pa = rows["UNRATE"]["act"], rows["UNRATE"]["prior"], rows["PAYEMS"]["act"]
+        if p["sig"] == "neg":
+            why = (f"Mixed signal: unemployment fell to {ua} from {ub} in the same report where payrolls showed {pa}. "
+                   "That pairing usually means fewer people looking for work, not a tighter job market.")
+        else:
+            why = (f"Mixed signal: unemployment rose to {ua} from {ub} even as payrolls showed {pa}. "
+                   "That pairing usually means more people looking for work, not weaker hiring.")
+        u["sig"], u["read"] = "mix", why
+        p["sig"] = "mix"
+        p["read"] = p["read"].rstrip(".") + "; read it together with the unemployment rate."
     return reads
 
 
@@ -2071,6 +2138,14 @@ def digest():
         t = tiles.get(tid)
         if t:
             macro_rows.append({"n": name, "tag": tag, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2), "time": t.get("time")})
+    # cash indexes, for the panel after 9:30 (futures move below them then; audit 9:45 M5). A stale index keeps its
+    # level but no change, like the tiles.
+    cash = []
+    for tid, name in (("spx", "S&P 500"), ("ixic", "Nasdaq Comp."), ("dji", "Dow Jones"), ("rut", "Russell 2000")):
+        t = tiles.get(tid)
+        if t and t.get("price") is not None:
+            cash.append({"n": name, "tag": "INDEX", "price": t["price"], "chg": t.get("chg"), "pct": t.get("pct"), "dec": t.get("dec", 2),
+                         "time": t.get("time"), **({"staleFrom": t["staleFrom"]} if t.get("staleFrom") else {})})
     # world indexes come from the same snapshot as the tiles (which use each market's real prior close), so the Digest
     # and the dashboard can't disagree (audit F-H3: Hang Seng -0.57% here vs -0.08% on the tiles); a separate fetch only
     # when the tile is missing
@@ -2151,7 +2226,7 @@ def digest():
     best = max(rec, key=lambda e: abs(e.get("surprisePct") or 0), default=None)
     if best and best.get("surprisePct") is not None:
         sp = best["surprisePct"]
-        top.append({"lead": f"{best['sym']} " + ("matched estimates." if sp == 0 else f"{_beat_word(sp)} by {abs(sp):.1f}%."),
+        top.append({"lead": f"{best['sym']} " + ("matched estimates." if sp == 0 else f"{_beat_word(sp)} by {abs(sp):.1f}% (Nasdaq basis)."),
                     "rest": f"EPS ${best['eps']:.2f} vs. ${best['est']:.2f} expected."})
     shift = None
     for g in od.get("groups", []):
@@ -2170,23 +2245,23 @@ def digest():
         sp, mv = e.get("surprisePct"), e.get("move")
         if sp is None or mv is None:
             continue
-        size = "a big" if abs(sp) >= 5 else "a solid" if abs(sp) >= 2 else "a slim"
+        size = "a large" if abs(sp) >= 5 else "a notable" if abs(sp) >= 2 else "a small"  # Street sizing: 5%+ is large (audit 9:45 H5)
         if e.get("moveLive") and clock["state"] == "open":
             # the reaction day is today and still trading: report the move so far, no verdict on it (audit 9:45 C3)
-            eps_bit = "EPS matched the estimate" if sp == 0 else f"{'Beat' if sp > 0 else 'Missed'} by {abs(sp):.1f}%"
+            eps_bit = "EPS matched the estimate" if sp == 0 else f"{'Beat' if sp > 0 else 'Missed'} by {abs(sp):.1f}% (Nasdaq basis)"
             txt = f"{eps_bit}; the stock is {mv:+.1f}% so far today (as of {now_ny:%-I:%M %p} ET). The reaction isn't settled until the close."
         elif sp == 0:
             txt = f"EPS matched the estimate; the stock {'rose' if mv > 0 else 'fell'} {abs(mv):.1f}%, so the outlook and the details did the talking."
         elif sp > 0 and mv < -1:
-            txt = f"Beat by {sp:.1f}% but the stock fell {abs(mv):.1f}%: expectations were high, or guidance and the mix of results disappointed."
+            txt = f"Beat by {sp:.1f}% (Nasdaq basis) but the stock fell {abs(mv):.1f}%: expectations were high, or guidance and the mix of results disappointed."
         elif sp > 0 and mv > 1:
-            txt = f"{size.capitalize()} beat ({sp:+.1f}%), followed by {_a(mv)} {mv:.1f}% gain."
+            txt = f"{size.capitalize()} beat ({sp:+.1f}%, Nasdaq basis), followed by {_a(mv)} {mv:.1f}% gain."
         elif sp < 0 and mv > 1:
-            txt = f"Missed by {abs(sp):.1f}% yet rose {mv:.1f}%: the bar was low or the outlook helped."
+            txt = f"Missed by {abs(sp):.1f}% (Nasdaq basis) yet rose {mv:.1f}%: the bar was low or the outlook helped."
         elif sp < 0 and mv < -1:
-            txt = f"{size.capitalize()} miss ({sp:+.1f}%), followed by {_a(mv)} {abs(mv):.1f}% drop."
+            txt = f"{size.capitalize()} miss ({sp:+.1f}%, Nasdaq basis), followed by {_a(mv)} {abs(mv):.1f}% drop."
         else:
-            txt = f"{'Beat' if sp > 0 else 'Missed'} by {abs(sp):.1f}%; the stock barely moved ({mv:+.1f}%)."
+            txt = f"{'Beat' if sp > 0 else 'Missed'} by {abs(sp):.1f}% (Nasdaq basis); the stock barely moved ({mv:+.1f}%)."
         auto_earn[e["sym"]] = txt
     tone_bits = []
     if fut_ok:
@@ -2211,7 +2286,7 @@ def digest():
     auto["story"] = attempt("auto story", _auto_story, day, tiles, dash, futures, levels, macro_, ups, rec, watch_items, heads, od, reads, auto_earn, es, tn, clock, stale_idx, default=None)
     write("digest.json", {"auto": auto, "updated": now_iso(), "date": day, "session": ds(sess) if sess else None, "past": past,
                           "market": clock["state"], "holiday": clock["holiday"], "earlyClose": clock["earlyClose"],
-                          "top": top, "futures": futures, "macro": macro_rows, "world": world,
+                          "top": top, "futures": futures, "cash": cash, "macro": macro_rows, "world": world,
                           "levels": levels, "calToday": cal_today, "calWeek": cal_week[:14], "latest": macro_.get("latest", [])[:8],
                           "reportingToday": [trim(e) for e in todays[:14]], "reported": [trim(e) for e in rec[:10]], "reportedSince": since,
                           "news": news, "watch": watch, "breadth": dash.get("breadth"), "odds": od.get("groups", []),
@@ -2337,12 +2412,14 @@ def screener():
     for s, (cap, px) in live_caps.items():
         refs[s] = (cap, today.isoformat(), px)
     # the 30 tracked names: the nightly quote page has the share count (all classes, as converted); reuse it
-    quotes_basis = {}
+    quotes_basis, quote_eps = {}, {}
     for s in UNIVERSE:
         q = read(f"quotes/{s}.json", None) or {}
         st, qq = q.get("stats") or {}, q.get("quote") or {}
         if st.get("mcap") and qq.get("price"):
             quotes_basis[s] = st["mcap"] / qq["price"]
+        if st.get("epsTTM") and st["epsTTM"] > 0:
+            quote_eps[s] = st["epsTTM"]
     rows, extra = [], {}
     for sym in universe:
         if sym not in hist:
@@ -2391,7 +2468,14 @@ def screener():
             eps = f.get("eps") * k if (k and f.get("eps") is not None) else f.get("eps")
             dps = f.get("dps") * k if (k and f.get("dps") is not None) else f.get("dps")
         ttm = ((fund.get("ttm") or {}).get(x["cik"]) if x["cik"] else None)
-        if mcap and ttm and ttm > 0 and x["capK"] not in ("u", "x"):
+        eps_t = ((fund.get("epsTtm") or {}).get(x["cik"]) if x["cik"] else None)
+        if eps_t is not None and k:
+            eps_t *= k
+        if x["sym"] in quote_eps and px:
+            pe = px / quote_eps[x["sym"]]  # the quote page's own trailing EPS, so the two pages never disagree
+        elif eps_t and eps_t > 0 and px and x["capK"] not in ("u", "x", "ref"):
+            pe = px / eps_t  # price over trailing diluted EPS: the Street's convention and the quote pages' (audit 9:45 H6)
+        elif mcap and ttm and ttm > 0 and x["capK"] not in ("u", "x"):
             pe = mcap / (ttm / 1e6)  # trailing 12 months, whole-company value over whole-company earnings (any share class)
         elif x["capK"] in ("all", "ref", "q") and mcap and f.get("ni") and f["ni"] > 0:
             pe = mcap / (f["ni"] / 1e6)

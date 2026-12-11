@@ -1,4 +1,4 @@
-"""Entry point:  python -m pipeline.run market|daily|screener|notes|fed|quarterly|auto|plan
+"""Entry point:  python -m pipeline.run market|macro|daily|screener|notes|fed|quarterly|auto|plan
 
 'plan' prints the jobs to run for this trigger; the workflow then runs and commits each one.
 Triggers:
@@ -22,8 +22,11 @@ CRON_JOBS = {
     "17 11": ["daily", "screener", "notes", "fed"],   # daily, 6:17 AM CT in summer
     "23 9": ["quarterly"],                            # 13F data sets (checks for a new set, skips quickly if none)
     "37 21": ["market"],                              # after the close: closing snapshot
+    "47 12,13": ["macro"],                            # 8:47 AM ET (summer, winter): economic releases out at 8:30
+    "17 14,15": ["macro"],                            # 10:17 AM ET: 10:00 releases, and 8:30 ones FRED posted late
+    "41 13,14": ["market", "fed"],                          # 9:41 AM ET: first post-open Digest by 9:45
 }
-VALID = ("market", "daily", "screener", "notes", "fed", "quarterly", "headlines", "odds", "digest")  # names a run may ask for
+VALID = ("market", "macro", "daily", "screener", "notes", "fed", "quarterly", "headlines", "odds", "digest")  # names a run may ask for
 HOLIDAY_HOURS_UTC = (14, 22)  # on an NYSE holiday the market job (headlines, odds, digest) runs only at these hours
 STALE_MIN = 120               # market data older than 2 hours of open-market time counts as stale
 
@@ -114,7 +117,7 @@ def main():
     for job in which:
         STATUS.clear()
         t0 = time.time()
-        attempt(f"job {job}", getattr(jobs, job))
+        attempt(f"job {job}", jobs.macro_release if job == "macro" else getattr(jobs, job))
         status[job] = {"finished": now_iso(), "seconds": round(time.time() - t0), "sources": dict(STATUS),
                        "failed": sorted(k for k, v in STATUS.items() if not v.get("ok"))}
         print(f"== {job}: {len(STATUS)} sources, {len(status[job]['failed'])} failed in {status[job]['seconds']}s")
