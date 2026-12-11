@@ -192,7 +192,7 @@ function sectionPage(resp, url, env, ctx) {
   }
   return rw.on(".dc-snap", fill(async (el) => {
     let key = el.getAttribute("data-snap") || "";
-    if (tq && key === "sports") key = "team:" + tq[0] + ":" + tq[1];
+    if (tq && key === "sports" && await meta) key = "team:" + tq[0] + ":" + tq[1];
     if (key === "finance") return marketHtml(await market(env, origin, ctx));
     if (key === "sports") return sportsHtml(origin, ctx, null);
     const m = /^team:([a-z]+):(\w+)$/.exec(key);
