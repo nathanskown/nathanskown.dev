@@ -1,5 +1,5 @@
 // On-demand quote data for any US-listed ticker, served at /api/quote (routed from worker/index.js).
-//   /api/quote?part=price&sym=AAPL           Yahoo prices, charts, stats, news       (cached 15 min)
+//   /api/quote?part=price&sym=AAPL           Yahoo prices, charts, stats, news       (cached 2 min in session, 15 min otherwise)
 //   /api/quote?part=lite&sym=AAPL            just price, change, % and trade time    (cached 2 min)
 //   /api/quote?part=fin&cik=320193           SEC XBRL quarterly financials, shares   (cached 12 h)
 //   /api/quote?part=filings&cik=320193       SEC Form 4, 13D/G, 8-K                   (cached 1 h)
@@ -18,6 +18,16 @@ const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
 // Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
 // (the cached submissions/concept fetches still count as requests).
 const SEC_BUDGET = 40;
+
+// During the NYSE session (with a few minutes either side) prices are kept only 2 minutes, so the edge cache doesn't
+// stack another 15 on top of Yahoo's own ~15-minute delay (audit F-M12). Holidays fall back to the longer, harmless TTL.
+export function inSessionNY(now = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(now).map((x) => [x.type, x.value]));
+  if (p.weekday === "Sat" || p.weekday === "Sun") return false;
+  const m = +p.hour * 60 + +p.minute;
+  return m >= 9 * 60 + 25 && m <= 16 * 60 + 15;
+}
 
 const r = (v, d = 2) => (v === null || v === undefined || !isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d);
 const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
@@ -504,7 +514,7 @@ export async function handleQuote(request, ctx) {
     const body = part === "price" ? await partPrice(sym) : part === "lite" ? await partLite(sym)
       : part === "fin" ? await partFin(+cik) : await partFilings(+cik);
     body.api = API_VERSION;
-    const ttl = body.rateLimited || (body.insider && body.insider.rateLimited) ? 120 : TTL[part];  // partial: retry soon
+    const ttl = body.rateLimited || (body.insider && body.insider.rateLimited) ? 120 : part === "price" && inSessionNY() ? TTL.lite : TTL[part];  // partial: retry soon
     const res = json(body, 200, ttl);
     ctx.waitUntil(cache.put(key, res.clone()));
     return res;
