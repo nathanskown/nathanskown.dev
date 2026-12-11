@@ -287,7 +287,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-left: 0">Company</th>
 <th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">Mkt cap</th>
-<th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">P/E (TTM)</th>
+<th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">P/E (TTM, GAAP)</th>
 <th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">YTD</th>
 <th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-right: 0">1Y</th>
 </tr>
@@ -394,7 +394,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="font-size: 22px; font-weight: 600; margin: 4px 0 2px; color: #FFE9C7">{{nextDate}}</div>
 <div style="color: #FFB84D; font-size: var(--fs)">{{nextWhen}}</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
-<div><div style="color: #C99442; font-size:var(--fs)">EPS est.</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextEst}}</div></div>
+<div><div style="color: #C99442; font-size:var(--fs)">EPS est. <span style="font-size: var(--fs-sm)">(Nasdaq consensus)</span></div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextEst}}</div></div>
 <div><div style="color: #C99442; font-size:var(--fs)">Analysts</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextN}}</div></div>
 </div>
 </section>
@@ -643,8 +643,8 @@ class Component extends DCLogic {
     var capT = (Q.quote || {}).time;
     var capWhen = Q.liveOverlay ? ' · latest price' : (capT ? (F.sess(capT) ? ' · ' + F.day(capT) + ' close' : ' · as of ' + F.time(capT) + ' ' + window.TZL) : '');
     var stats = [
-      { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : '—' },
-      { label: 'EPS (TTM)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: (S.divYield ? F.n(S.divYield, 2) + '%' : 'None') + (S.divSpecial ? ' + ' + F.usd(S.divSpecial, 2) + ' special' : '') },
+      { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM, GAAP)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : '—' },
+      { label: 'EPS (TTM, GAAP diluted)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: (S.divYield ? F.n(S.divYield, 2) + '%' : 'None') + (S.divSpecial ? ' + ' + F.usd(S.divSpecial, 2) + ' special' : '') },
       { label: '52-week range', value: F.n(S.lo52, 2) + ' – ' + F.n(S.hi52, 2) }, { label: 'Avg. volume (3M)', value: F.big(S.avgVol3m) },
       { label: 'Beta (5Y, weekly)', value: S.beta !== null && S.beta !== undefined ? F.n(S.beta, 2) : '—' }, { label: 'Shares out.', value: F.big(S.shares) + (S.sharesAsOf && S.shares ? ' (' + S.sharesAsOf + ')' : '') }
     ];
@@ -657,7 +657,7 @@ class Component extends DCLogic {
       row('Gross margin', function (x) { return x.gm === null ? '—' : F.n(x.gm, 1) + '%'; }),
       row('Operating income', function (x) { return x.op === null ? '—' : F.n(x.op, 0); }),
       row('Net income', function (x) { return x.ni === null ? '—' : F.n(x.ni, 0); }),
-      row('Diluted EPS', function (x) { return x.eps === null ? '—' : F.usd(x.eps, 2); })
+      row('Diluted EPS (GAAP)', function (x) { return x.eps === null ? '—' : F.usd(x.eps, 2); })
     ] : [];
     var peers = (Q.peerRows || []).map(function (p) {
       var cs = function (v, last) { return 'padding: 10px ' + (last ? '0' : '10px') + ' 10px 10px; border-bottom: 1px solid #221909; color: ' + (v === null || v === undefined ? '#C99442' : (v >= 0 ? UP : DN)) + ';'; };
