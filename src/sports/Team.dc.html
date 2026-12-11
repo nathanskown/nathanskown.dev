@@ -474,8 +474,8 @@ class Component extends DCLogic {
     if (!leaders.length) noLeadersText = S.loading ? 'Loading…' : (pro ? 'Leaders load from the daily data refresh.' : 'No completed games with box scores yet.');
 
     var trend = [], TD = S.trendData;
-    if (lg === 'nhl' && TD && TD.teams && t && t.abbr) {
-      var NA = { TB: 'TBL', NJ: 'NJD', SJ: 'SJS', LA: 'LAK', UTAH: 'UTA' }, tt = TD.teams[NA[t.abbr] || t.abbr];
+    if (lg === 'nhl' && TD && TD.teams && me.abbr) {
+      var NA = { TB: 'TBL', NJ: 'NJD', SJ: 'SJS', LA: 'LAK', UTAH: 'UTA' }, tt = TD.teams[NA[me.abbr] || me.abbr];
       if (tt) var base0 = tt.season; [['season', 'This season'], ['last', 'Last season'], ['l30', 'Last 30'], ['l15', 'Last 15'], ['l10', 'Last 10'], ['l5', 'Last 5']].forEach(function (w) { var x = tt[w[0]]; if (!x) return; var rk = function (v) { return v === undefined ? '' : ' (' + v + ')'; };
         var dd = function (a, b, dp) { var v = a - b; return (v > 0 ? '+' : '') + v.toFixed(dp); };
         trend.push({ label: w[1], gp: x.gp, gf: x.gf.toFixed(2) + rk(x.rgf), ga: x.ga.toFixed(2) + rk(x.rga), sf: x.sf.toFixed(1) + rk(x.rsf), sa: x.sa.toFixed(1) + rk(x.rsa),
