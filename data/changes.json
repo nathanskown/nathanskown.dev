@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-11T20:52:53+00:00",
+ "updated": "2026-12-11T21:17:25+00:00",
  "items": [
+  {
+   "at": "2026-12-11T21:17:02+00:00",
+   "msg": "Markets 9:45 audit, high and medium fixes (H1-H8, M1-M6)"
+  },
   {
    "at": "2026-12-11T19:04:59+00:00",
    "msg": "Phones: 44px rule beats inline sizes; covers the command line, card links and the ticker strip"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T14:43:33+00:00",
    "msg": "Headlines: say how fresh the feed really is; NEW means the last hour; fewer routine 8-Ks (audit F-M4)"
-  },
-  {
-   "at": "2026-12-11T14:42:49+00:00",
-   "msg": "Fed page: screen-reader redline, policy sentence filed right, live line stops at the close (audit F-M3)"
   }
  ]
 }
