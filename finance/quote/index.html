@@ -332,10 +332,10 @@ class Component extends DCLogic {
           .map(function (i) { return EIGHTK[i] || 'Item ' + i; });
         return { url: e.release || e.url, d: F.day(e.date), items: names.length ? names.join(' · ') : 'Exhibits only' };
       }),
-      hasOwn: !!O, noOwn: !O, noOwnText: Q.onDemand ? 'No 13F page for this security: it has fewer than 30 institutional holders or its CUSIP could not be matched to a ticker.' : '13F data builds once a month from the SEC\'s quarterly data sets.', ownPeriod: O ? quarter(O.period) : '', ownInst: O ? F.n(O.inst, 1) + '%' : '',
+      hasOwn: !!O, noOwn: !O, noOwnText: Q.onDemand ? 'No 13F page for this security: it has fewer than 30 institutional holders or its CUSIP could not be matched to a ticker.' : '13F data builds once a month from the SEC\'s quarterly data sets.', ownPeriod: O ? quarter(O.period) : '', ownInst: O ? (O.inst > 100 ? 'Over 100%' : F.n(O.inst, 1) + '%') : '',
       ownChg: O && O.instChg !== null ? F.arrow(O.instChg) + ' ' + (O.instChg >= 0 ? '+' : '−') + F.n(Math.abs(O.instChg), 1) + ' pts QoQ' : '',
       ownChgColor: O && O.instChg >= 0 ? UP : DN, ownHolders: O ? F.n(O.holders, 0) + ' holders · ' + (O.holdersChg >= 0 ? '+' : '−') + Math.abs(O.holdersChg) : '',
-      ownBars: ownBars, ownBuy: O ? O.buyers.slice(0, 3).map(mv) : [], ownSell: O ? O.sellers.slice(0, 3).map(mv) : [], ownRead: O ? O.read : '',
+      ownBars: ownBars, ownBuy: O ? O.buyers.slice(0, 3).map(mv) : [], ownSell: O ? O.sellers.slice(0, 3).map(mv) : [], ownRead: O ? (O.inst > 100 ? '13F filings add up past 100% of shares outstanding: lent shares are reported by both sides and some managers are counted twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + quarter(O.period) + ':') : '',
       ownHref: 'Ownership.dc.html?ticker=' + Q.sym,
       news: (Q.news || []).map(function (n) { return { h: n.title, link: n.link, meta: (n.publisher || pubOf(n.link)) + ' · via Yahoo Finance · ' + F.day(n.published) }; })
     });
