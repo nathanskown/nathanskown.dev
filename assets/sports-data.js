@@ -395,27 +395,34 @@
     if (!A || !H || A.rating === null || H.rating === null || A.rating === undefined || H.rating === undefined) return null;
     var hfa = neutral ? 0 : (model.hfa || 0);
     if (model.divHfa !== undefined && A.group && A.group === H.group && !neutral) hfa = model.divHfa;
-    var m = H.rating - A.rating + hfa + restEdge(model, H, A, start);
+    // every step that moves the margin, in order, so the game page can show how the number adds up (audit SP-M5)
+    var key = start ? String(start).slice(0, 16) + '|' + homeId + '|' + awayId : '', steps = [];
+    var add = function (label, v) { if (v) { m += v; steps.push({ label: label, add: v, m: m }); } };
+    var m = H.rating - A.rating;
+    steps.push({ label: 'ratings', add: m, m: m });
+    add('home edge', hfa);
+    add('rest', restEdge(model, H, A, start));
     // MLB: announced starting pitchers' edge for this exact game, when the model file has it
-    if (model.spEdges && start) m += model.spEdges[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || 0;
+    if (model.spEdges && key) add('starting pitchers', model.spEdges[key] || 0);
     // NFL: the starting quarterback against the team's usual one, when the model file has it for this game
-    if (model.qbEdges && start) m += model.qbEdges[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || 0;
+    if (model.qbEdges && key) add('quarterbacks', model.qbEdges[key] || 0);
     // who is playing (NHL goalies, NBA availability, college QBs): adjustment written by the pipeline for this game
-    if (model.ctxEdges && start) m += model.ctxEdges[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || 0;
+    if (model.ctxEdges && key) add('who is playing', model.ctxEdges[key] || 0);
     // when the model says so (pv), widen the spread by how unsure both ratings still are (w = weight of evidence in games)
     // NBA: blended with lineup strength, the summed value of the players expected to play (model.lu, tune.lineup_blend)
-    if (model.lu && model.luEdges && start) { var lu = model.luEdges[String(start).slice(0, 16) + '|' + homeId + '|' + awayId]; if (lu !== undefined) m = model.lu[0] + model.lu[1] * m + model.lu[2] * lu; }
+    if (model.lu && model.luEdges && key) { var lu = model.luEdges[key]; if (lu !== undefined) { m = model.lu[0] + model.lu[1] * m + model.lu[2] * lu; steps.push({ label: 'blended with lineup strength (' + (lu >= 0 ? '+' : '−') + Math.abs(lu).toFixed(1) + ')', m: m }); } }
     // stretch where replaying past seasons showed the projections come out compressed (model.ms, tune.margin_scale);
     // only the team-strength part is stretched, the home edge stays as measured
-    if (model.ms) m = hfa + model.ms * (m - hfa);
+    if (model.ms && model.ms !== 1) { m = hfa + model.ms * (m - hfa); steps.push({ label: 'stretched ×' + (+model.ms).toFixed(2) + ' (past projections ran compressed)', m: m }); }
     var sg = (model.sigma || 13.5) * (model.pv && H.w && A.w ? Math.sqrt(1 + 1 / H.w + 1 / A.w) : 1);
     var p = Phi(m / sg);
     // blended with an Elo rating where that tested better (pipeline/sports/elo.py): p = (1 - w) p + w p_Elo
     if (model.elo && model.elo.w && H.elo != null && A.elo != null) {
       p = (1 - model.elo.w) * p + model.elo.w / (1 + Math.pow(10, -((H.elo - A.elo) + (neutral ? 0 : model.elo.hfa)) / 400));
       m = sg * invPhi(p);   // the margin that goes with the blended chance, so the two never favor different teams (track.py does the same)
+      steps.push({ label: 'blended with Elo', m: m });
     }
-    return { margin: m, pHome: p, pAway: 1 - p, hfa: hfa, ctx: model.ctxInfo && start ? model.ctxInfo[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || null : null, qb: model.qbInfo && start ? model.qbInfo[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || null : null, coverage: model.coverage || null, basis: model.basis || '' };
+    return { margin: m, pHome: p, pAway: 1 - p, hfa: hfa, ctx: model.ctxInfo && start ? model.ctxInfo[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || null : null, qb: model.qbInfo && start ? model.qbInfo[String(start).slice(0, 16) + '|' + homeId + '|' + awayId] || null : null, coverage: model.coverage || null, basis: model.basis || '', steps: steps };
   }
 
   /* In-game win probability: the current score plus the pre-game edge scaled to the time left, with the
