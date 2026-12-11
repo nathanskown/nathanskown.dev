@@ -395,6 +395,16 @@ def nfl_props(d, c):
     props_rows(d, c, "nfl", 700)   # yards, receptions, touchdowns
 
 
+def props_yesterday(d, c):
+    """The front page's slice of a props file: yesterday's grading or nothing, never a malformed row."""
+    c.ok(bool(d.get("updated")), "props yesterday: no updated time")
+    y = d.get("yesterday")
+    if y:
+        rows = y.get("rows") or []
+        c.ok(isinstance(y.get("n"), int) and y["n"] >= len(rows), "props yesterday: graded count is off")
+        c.ok(all(isinstance(r.get("act"), (int, float)) and isinstance(r.get("mean"), (int, float)) for r in rows), "props yesterday: a row lacks a number")
+
+
 def nhl_props(d, c):
     props_rows(d, c, "nhl", 15)    # shots on goal
     pmf = d.get("pmf") or []
@@ -467,6 +477,8 @@ def rule_for(rel):
         return evolution
     if rel == "sports/props/nba.json":
         return nba_props
+    if rel in ("sports/props/nba_yesterday.json", "sports/props/nhl_yesterday.json"):
+        return props_yesterday
     if rel == "sports/track/avail.json":
         return avail
     if rel == "sports/model/nhl_trend.json":
