@@ -351,6 +351,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </tbody>
 </table>
 <sc-if value="{{noInsiders}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); padding-top: 8px">No recent Form 4 transactions.</div></sc-if>
+<sc-if value="{{insNote}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs-sm); padding-top: 6px">{{insNote}}</div></sc-if>
 </div>
 <h3 style="margin: 0 0 6px; font-size: var(--fs); font-weight: 600; color: #FFD89D">5%+ holder filings</h3>
 <sc-for list="{{bigHolders}}" as="bh" hint-placeholder-count="4">
@@ -689,12 +690,16 @@ class Component extends DCLogic {
         sh: F.n(x.shares, 0), px: x.price ? F.usd(x.price, 2) + (isEx ? ' exercise' : '') : '—', val: val ? F.money(val) + (isEx ? ' at exercise' : '') : '—',
         color: x.code === 'P' ? UP : (x.code === 'S' ? DN : '#FFB84D') };
     });
+    // no Form 4 data at all reads as "—", never as a $0 net or 0 sales
+    var insNone = I.hasData === false || (I.hasData === undefined && !(I.rows || []).length && !I.sales && !I.buyers);
     var insTiles = [
-      { k: 'Net open-market, 12 mo', v: I.net ? F.money(I.net) : '$0', color: (I.net || 0) > 0 ? UP : ((I.net || 0) < 0 ? DN : '#FFD89D') },
-      { k: 'Buyers / sellers, 12 mo', v: (I.buyers || 0) + ' / ' + (I.sellers || 0), color: '#FFD89D' },
-      { k: 'Open-market sales', v: String(I.sales || 0), color: '#FFD89D' },
-      { k: 'Sales under 10b5-1 plans', v: (I.planSales || 0) + ' of ' + (I.sales || 0), color: '#FFD89D' }
+      { k: 'Net open-market, 12 mo', v: insNone ? '—' : (I.net ? F.money(I.net) : '$0'), color: (I.net || 0) > 0 ? UP : ((I.net || 0) < 0 ? DN : '#FFD89D') },
+      { k: 'Buyers / sellers, 12 mo', v: insNone ? '—' : (I.buyers || 0) + ' / ' + (I.sellers || 0), color: '#FFD89D' },
+      { k: 'Open-market sales', v: insNone ? '—' : String(I.sales || 0), color: '#FFD89D' },
+      { k: 'Sales under 10b5-1 plans', v: insNone ? '—' : (I.planSales || 0) + ' of ' + (I.sales || 0), color: '#FFD89D' }
     ];
+    var insNote = insNone ? 'No Form 4 data for the past 12 months.'
+      : (I.formsInYear && I.formsRead && I.formsInYear > I.formsRead ? '12-month totals are from the newest ' + I.formsRead + ' of ' + I.formsInYear + ' Form 4s filed this year.' : '');
     /* 5%+ holders: newest first, one row per filer (amendments collapse to the latest) */
     var fkey = function (n) { return String(n || '').toLowerCase().replace(/\b(llc|inc|corp|co|ltd|lp|plc|the)\b/g, '').replace(/[^a-z0-9]/g, ''); };
     var seen5 = {};
@@ -745,7 +750,7 @@ class Component extends DCLogic {
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,
       finHead: fq.map(function (x) { return qlab(x.end); }), fin: fin, noFin: !fq.length, noFinText: Q.secBusy ? 'The SEC\'s data service is rate-limiting requests right now. Reload in a couple of minutes.' : Q.staleTags ? 'This company\'s recent filings use XBRL tags the SEC\'s standardized data API does not return, so there are no current quarterly figures to show.' : 'No quarterly XBRL financials on file (common for ETFs, funds and foreign filers).', peers: peers, hasPeers: peers.length > 1,
       activist: !!act, activistText: act ? (act.filer || 'A holder') + ' filed a ' + act.form + ' on ' + F.day(act.date) + '. A 13D means the holder owns 5%+ and may seek to influence the company.' : '',
-      insTiles: insTiles, insiders: insiders, noInsiders: !insiders.length, bigHolders: bigs, noBig: !bigs.length,
+      insTiles: insTiles, insNote: insNote, insiders: insiders, noInsiders: !insiders.length, bigHolders: bigs, noBig: !bigs.length,
       indexes: idxRows, passiveText: O && O.passive !== undefined ? F.n(O.passive, 1) + '%' : '—',
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
