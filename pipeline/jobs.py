@@ -1335,6 +1335,16 @@ def quarterly():
 # ODDS + DIGEST (run with the hourly market job)
 # =====================================================================================
 
+def _contract(g):
+    """The Kalshi event a group's prices belong to (KXCPI-26DEC, KXFED-27JAN), from the group or its market tickers."""
+    if not g:
+        return None
+    if g.get("ticker"):
+        return g["ticker"]
+    ids = [m.get("id") or "" for m in g.get("markets") or []]
+    return ids[0].rsplit("-T", 1)[0] if ids and ids[0] else None
+
+
 def odds():
     """Prediction-market odds (Kalshi). Keeps the first reading of each UTC day as the 'previous day' baseline."""
     from . import src_odds
@@ -1359,12 +1369,25 @@ def odds():
         elif g["id"] == "cpi":
             g["plain"] = src_odds.cpi_plain(g["markets"])
             g["plainNote"] = "Chance of each one-month change in the CPI (rounded to 0.1%), from Kalshi's prices."
-        old_plain = {x["label"]: x.get("pct") for x in next((og.get("plain") or [] for og in old.get("groups", []) if og.get("id") == g["id"]), [])}
-        prev_day = old.get("plainBase", {}).get(g["id"], {}) if old.get("baseDay") == day else old_plain
+        # day-over-day change only against the same contract: when Kalshi rolls to the next month or meeting, the
+        # buckets keep their labels but price a different event, so the change is not a move (audit F-H5)
+        og = next((x for x in old.get("groups", []) if x.get("id") == g["id"]), {})
+        old_plain = {x["label"]: x.get("pct") for x in og.get("plain") or []}
+        tick = _contract(g)
+        if old.get("baseDay") == day:
+            pb = old.get("plainBase", {}).get(g["id"], {})
+            prev_day, prev_tick = (pb.get("rows", {}), pb.get("ticker")) if "rows" in pb else (pb, _contract(og))
+        else:
+            prev_day, prev_tick = old_plain, _contract(og)
+        rolled = bool(tick and prev_tick and tick != prev_tick)
+        g["newContract"] = rolled
         for row in g.get("plain") or []:
-            row["prev"] = prev_day.get(row["label"])
+            row["prev"] = None if rolled else prev_day.get(row["label"])
+        if rolled and g.get("plainNote"):
+            g["plainNote"] += " New contract today, so there is no change from the prior day."
     plain_base = old.get("plainBase", {}) if old.get("baseDay") == day else {
-        og["id"]: {x["label"]: x.get("pct") for x in og.get("plain") or []} for og in old.get("groups", []) if og.get("plain")}
+        og["id"]: {"ticker": _contract(og), "rows": {x["label"]: x.get("pct") for x in og.get("plain") or []}}
+        for og in old.get("groups", []) if og.get("plain")}
     write("odds.json", {"updated": now_iso(), "source": "Kalshi", "groups": groups, "current": current, "base": base, "baseDay": base_day,
                         "plainBase": plain_base})
 

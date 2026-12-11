@@ -117,7 +117,15 @@ def fetch_group(series, gid, title, link):
                      "closes": m.get("close_time"), "strike": strike_of(m), "strikeType": m.get("strike_type")})
     if not rows:
         raise RuntimeError(f"no priced markets for {series}")
-    return {"id": gid, "title": title, "event": ev.get("title"), "link": link, "markets": rows}
+    event = ev.get("title")
+    m = __import__("re").search(r"^KXCPI-(\d{2})([A-Z]{3})$", ev.get("event_ticker") or "")
+    if m:  # "CPI in December" could mean the release in December; name the month measured and when it comes out
+        mons = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+        k, yr = mons.index(m.group(2)) if m.group(2) in mons else None, 2000 + int(m.group(1))
+        if k is not None:
+            names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+            event = f"{names[k]} {yr} CPI (out in {names[(k + 1) % 12]}{' ' + str(yr + 1) if k == 11 else ''})"
+    return {"id": gid, "title": title, "event": event, "ticker": ev.get("event_ticker"), "link": link, "markets": rows}
 
 
 def all_groups():
