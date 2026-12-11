@@ -198,7 +198,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <h2 id="h-trust"><span class="sn">4</span>How far to trust it</h2>
 <ul class="trust">
 <li><b>Every number has a source.</b><span>SEC, FRED, ESPN and Nasdaq among them. <a href="/under-the-hood/">Under the hood</a> lists where each one comes from and how often it refreshes.</span></li>
-<li><b>Bad data is held back.</b><span>Files that fail an automatic check are not published, so a number is blank rather than wrong.</span></li>
+<li><b>Bad data is held back.</b><span>Files that fail an automatic check (broken, missing or impossible values) are not published. The check can’t tell when a source is simply late, so each panel shows when its numbers were last updated: look there before you rely on one.</span></li>
 <li><b>The sports model shows its misses.</b><span>Including the steps that did nothing. See the <a href="/sports/model-history/">model history</a>.</span></li>
 <li><b>Know the limits.</b><span>Prices are delayed, 13F data lags a quarter, and nothing here is investment or betting advice.</span></li>
 </ul>
@@ -224,7 +224,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <ul>
 <li><b>Picked the idea and the scope.</b> One site for markets, sports and music, then which pages each section needed and which to cut.</li>
 <li><b>Set the look.</b> A terminal feel on black, and a separate accent color for each section.</li>
-<li><b>Set the rules.</b> Nothing hardcoded to me or my teams, no betting lines for now, and a number that can’t be verified is shown as N/A instead of guessed.</li>
+<li><b>Set the rules.</b> No betting tips or picks, every number traced to a public source, and a number that can’t be verified is shown as N/A instead of guessed. Sportsbook closing lines are used in exactly two places: they set the NFL home edge, and they are the benchmark the model is graded against on the track record page.</li>
 <li><b>Opened the accounts it runs on.</b> The GitHub repo, Cloudflare hosting, the nathanskown.dev domain and the data-source keys.</li>
 <li><b>Reviewed everything and pushed back.</b> I read each page, flagged what looked off or confusing, and approved the wording before it went public.</li>
 <li><b>Decided what ships and when.</b> Music stayed unpublished until every piece was connected, and market commentary is rule-based so the site doesn’t depend on ongoing AI usage.</li>
