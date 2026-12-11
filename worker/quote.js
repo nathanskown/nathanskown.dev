@@ -125,6 +125,20 @@ function rssItems(xml) {
   return out;
 }
 
+/* Trailing-year dividends per share, split into regular and special. A payment is special when it is more than
+   2.5x the median of the (up to) four payments before it, which a one-step raise never is. */
+export function splitDividends(div, now) {
+  const pays = Object.entries(div || {}).map(([ts, a]) => [+ts, +a]).filter(([, a]) => a > 0).sort((x, y) => x[0] - y[0]);
+  let regular = 0, special = 0;
+  pays.forEach(([ts, a], k) => {
+    const prev = pays.slice(Math.max(0, k - 4), k).map((p) => p[1]).sort((x, y) => x - y);
+    const med = prev.length ? (prev[(prev.length - 1) >> 1] + prev[prev.length >> 1]) / 2 : null;
+    const isSpecial = med !== null && a > 2.5 * med;
+    if (ts >= now - 365 * 86400) { if (isSpecial) special += a; else regular += a; }
+  });
+  return { regular, special };
+}
+
 export async function partPrice(sym) {
   const [d1, d5, y5, spx, news] = await Promise.allSettled([
     // the S&P 500's 5-year series only feeds beta, so one copy a few hours old is fine for every ticker
@@ -151,8 +165,10 @@ export async function partPrice(sym) {
     if (px && priorClose) ytd = (px / priorClose - 1) * 100;
     const [, c1] = sliceSince(t, c, now - 365 * 86400);
     if (c1.length && px) y1 = (px / c1[0] - 1) * 100;
-    const divTtm = Object.entries(div).filter(([ts]) => +ts >= now - 365 * 86400).reduce((a, [, x]) => a + x, 0);
-    stats.divYield = px && divTtm ? r((divTtm / px) * 100, 2) : 0;
+    // special dividends (Costco's $15 or $30 one-offs) would swamp the yield; split them out (same rule as pipeline/jobs.py)
+    const { regular, special } = splitDividends(div, now);
+    stats.divYield = px && regular ? r((regular / px) * 100, 2) : 0;
+    stats.divSpecial = special ? r(special, 2) : 0;
     const vols = v.slice(-63).filter(Boolean);
     stats.avgVol3m = vols.length ? r(vols.reduce((a, x) => a + x, 0) / vols.length, 0) : null;
     if (spx.status === "fulfilled" && t.length > 300) {
