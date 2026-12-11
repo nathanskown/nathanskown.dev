@@ -2313,7 +2313,8 @@ def screener():
             "divY": (lambda v: v if v is not None and v <= 25 else None)(r(dps / px * 100, 2) if dps is not None and px and dps >= 0 else None),
             "debtEq": r(bs["liab"] / bs["equity"], 2) if bs.get("liab") is not None and bs.get("equity") and bs["equity"] > 0 else None,
             "cash": r(bs["cash"] / 1e6, 0) if bs.get("cash") is not None else None,
-            "inst": tr.get("inst"), "holders": tr.get("holders"), "instChg": tl.get("instChg"),
+            # 13F totals over 100% (shares on loan reported by both sides, double-counted managers) aren't a real share
+            "inst": tr.get("inst") if tr.get("inst") is None or tr.get("inst") <= 100 else None, "holders": tr.get("holders"), "instChg": tl.get("instChg"),
             "earnDays": (date.fromisoformat(nxt[sym]) - today).days if sym in nxt else None})
         out_rows.append(out)
     rows = out_rows
