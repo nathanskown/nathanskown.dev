@@ -1499,6 +1499,12 @@ def _past_tense(text, dl):
     return text.replace(" today", f" on {dl}") if dl else text
 
 
+def _a(v):
+    """'a' or 'an' before a number as it's read aloud: an 8.9% gain, an 11.2% drop, a 1.5% gain."""
+    lead = f"{abs(v):.1f}".split(".")[0]
+    return "an" if lead.startswith("8") or lead in ("11", "18") or (len(lead) in (5, 6) and lead.startswith(("11", "18"))) else "a"
+
+
 def _beat_word(sp):
     return "in line" if sp == 0 else ("beat" if sp > 0 else "missed")
 
@@ -1701,6 +1707,8 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     clock = clock or market_clock()
     pct = lambda k: (tiles.get(k) or {}).get("pct")  # noqa: E731
     f1 = lambda v: f"{v:+.1f}%"  # noqa: E731
+    # "up 1.2%" / "down 2.6%" / "flat": a sentence never reads "is -2.6%" (audit F-M1)
+    mvw = lambda v: "flat" if round(v, 1) == 0 else f"{'up' if v > 0 else 'down'} {abs(v):.1f}%"  # noqa: E731
     # a sector with no change yet is skipped, so one missing value can't stop the Digest from being written
     secs = sorted((x for x in dash.get("sectors", []) if isinstance(x.get("pct"), (int, float)) and x.get("name")), key=lambda x: x["pct"])
     spx, ixic, dji, rut = pct("spx"), pct("ixic"), pct("dji"), pct("rut")
@@ -1719,10 +1727,11 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     pool_rel = [h for h in pool if digest_relevant(h)]
     # ---- headline + lede ----
     d = spx if spx is not None else (es or {}).get("pct")
-    word = "little changed" if d is None or abs(d) < 0.15 else ("rise" if d > 0 else "fall") if abs(d) >= 0.6 else ("edge higher" if d > 0 else "edge lower")
+    word = ("little changed" if d is None or abs(d) < 0.15 else ("jump" if d > 0 else "slide") if abs(d) >= 2 else ("rise" if d > 0 else "fall") if abs(d) >= 0.6
+            else ("edge higher" if d > 0 else "edge lower"))
     lead_sec = f", led by {secs[-1]['name']}" if secs and secs[-1].get("pct", 0) >= 0.8 and d and d > 0 else (f", with {secs[0]['name']} the weak spot" if secs and secs[0].get("pct", 0) <= -0.8 else "")
     if past:
-        word = {"rise": "rose", "fall": "fell", "edge higher": "edged higher", "edge lower": "edged lower"}.get(word, "were little changed")
+        word = {"jump": "jumped", "slide": "slid", "rise": "rose", "fall": "fell", "edge higher": "edged higher", "edge lower": "edged lower"}.get(word, "were little changed")
         headline = f"Stocks {word} {dl}" + lead_sec
     else:
         headline = ("Stocks " + word if word != "little changed" else "Stocks little changed") + lead_sec
@@ -1734,9 +1743,9 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     bits = []
     if spx is not None:
         if past:
-            bits.append(f"On {dl} the S&P 500 closed {f1(spx)}, the Nasdaq {f1(ixic)}, the Dow {f1(dji)} and the Russell 2000 {f1(rut)}." if None not in (ixic, dji, rut) else f"On {dl} the S&P 500 closed {f1(spx)}.")
+            bits.append(f"On {dl} the S&P 500 closed {mvw(spx)}, the Nasdaq {mvw(ixic)}, the Dow {mvw(dji)} and the Russell 2000 {mvw(rut)}." if None not in (ixic, dji, rut) else f"On {dl} the S&P 500 closed {mvw(spx)}.")
         else:
-            bits.append(f"The S&P 500 is {f1(spx)}, the Nasdaq {f1(ixic)}, the Dow {f1(dji)} and the Russell 2000 {f1(rut)}." if None not in (ixic, dji, rut) else f"The S&P 500 is {f1(spx)}.")
+            bits.append(f"The S&P 500 is {mvw(spx)}, the Nasdaq {mvw(ixic)}, the Dow {mvw(dji)} and the Russell 2000 {mvw(rut)}." if None not in (ixic, dji, rut) else f"The S&P 500 is {mvw(spx)}.")
     if br.get("n"):
         bits.append(f"{br['adv']} of {br['n']} S&P 500 stocks finished higher." if past else f"{br['adv']} of {br['n']} S&P 500 stocks are up.")
     if _futures_window(clock, es):   # futures only matter until the next session starts
@@ -1770,7 +1779,10 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
             tilt = (("Defensive and rate-sensitive sectors lead while small caps outperform, which fits easing yields more than a flight to safety." if (None not in (rut, spx) and rut - spx >= 0.7) else
                      "Defensive sectors (health care, utilities, staples, real estate) are beating cyclicals, a risk-off tilt.") if gap >= 0.6 else
                     "Cyclical sectors are beating defensives, a risk-on tilt." if gap <= -0.6 else "Defensives and cyclicals are moving together, so no clear risk-on or risk-off signal.")
-            pts.append({"lead": pt(f"Sectors: {secs[-1]['name']} leads ({f1(secs[-1]['pct'])}), {secs[0]['name']} lags ({f1(secs[0]['pct'])})."), "body": pt(tilt)})
+            hi_, lo_ = secs[-1], secs[0]
+            hi_w = "leads" if hi_["pct"] > 0 else "falls least"
+            lo_w = "lags" if lo_["pct"] < 0 else "rises least"
+            pts.append({"lead": pt(f"Sectors: {hi_['name']} {hi_w} ({f1(hi_['pct'])}), {lo_['name']} {lo_w} ({f1(lo_['pct'])})."), "body": pt(tilt)})
     mv = (dash.get("movers") or {})
     named = []
     for side in ("gainers", "losers"):
@@ -1802,7 +1814,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         for t in shared:
             body += f" Roundup: \"{t[:120]}\"."
         pts.append({"lead": f"Biggest S&P 500 movers on {dl}." if past else "Biggest S&P 500 movers.", "body": body})
-    macro_bits, rate_read = [], ""
+    macro_bits, rate_read, big_x, x_fallback = [], "", False, ""
     if tn and tn.get("chg") is not None:
         bp = tn["chg"] * 100
         if abs(bp) >= 3:
@@ -1811,11 +1823,16 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     for k, nm, thr in (("dxy", "the dollar", 0.5), ("wti", "WTI crude", 1.5), ("gold", "gold", 1.0), ("btc", "Bitcoin", 3.0)):
         v = pct(k)
         if v is not None and abs(v) >= thr:
-            macro_bits.append(f"{nm} is {f1(v)}")
+            macro_bits.append(f"{nm} is {mvw(v)}")
+            big_x = True
     if vx.get("price") is not None:
         macro_bits.append(f"the VIX {'ended at' if past else 'is'} {vx['price']:.1f} ({f1(vx.get('pct') or 0)}), {vix_read(vx['price'], vx.get('pct'))}")
     if macro_bits:
-        pts.append({"lead": "Rates, commodities and volatility: " + "; ".join(macro_bits) + ".", "body": rate_read or ("No large cross-asset move stands out." if past else "No large cross-asset move is driving stocks today.")})
+        big_x = big_x or abs(vx.get("pct") or 0) >= 10
+        quiet_x = "No large cross-asset move stands out." if past else "No large cross-asset move stands out today."
+        loud_x = "Other assets moved sharply too, so stocks were not moving alone." if past else "Other assets are moving sharply too, so stocks are not moving alone."
+        x_fallback = loud_x if big_x else quiet_x
+        pts.append({"lead": "Rates, commodities and volatility: " + "; ".join(macro_bits) + ".", "body": rate_read or x_fallback})
     big = [e for e in rec if e.get("move") is not None and abs(e["move"]) >= 3]
     if big:
         pts.append({"lead": "Recent earnings reactions.", "body": " ".join(
@@ -1882,21 +1899,25 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         if tn["price"] >= 4.5:
             ago = None if since_ is None else (int(day[:4]) - int(since_[0][:4])) * 12 + int(day[5:7]) - int(since_[0][5:7])
             note = ("This is the highest monthly level in the roughly ten years of data on this site." if since_ is None else
-                    "Yields have sat at or above this level for months." if ago <= 3 else f"The monthly reading was last this high in {date.fromisoformat(since_[0][:7] + '-01').strftime('%b %Y')}.")
+                    f"The monthly average was last at or above this level in {date.fromisoformat(since_[0][:7] + '-01').strftime('%b %Y')}.")
             wild.append({"tag": "RATES", "h": f"The 10-year Treasury yield {'ended' if past else 'is'} {tn['price']:.2f}%", "body": note + " High yields compete with stocks for money and raise borrowing costs across the economy."})
     for l in levels[:1]:
         if l.get("offHigh") is not None and l["offHigh"] <= -10:
             wild.append({"tag": "DRAWDOWN", "h": f"{l['n']} is {abs(l['offHigh']):.1f}% below its 52-week high", "body": "A drop of 10% or more from the high is the textbook definition of a market correction."})
     wild = wild[:4]
-    srcs = [{"t": f"{h['source']}: {h['title'][:100]}", "u": h["link"]} for h in sorted([h for h in pool_rel if h.get("type") == "Publication" and h.get("source") != "Yahoo Finance"],
-                                                                                            key=lambda h: h["published"], reverse=True)[:5]]
+    # only headlines the story actually quotes (the movers section); the rules don't read anything else (audit F-M1)
+    srcs, seen_ = [], set()
+    for _m, h in named[:4]:
+        if h and h.get("link") and h["link"] not in seen_:
+            seen_.add(h["link"])
+            srcs.append({"t": f"{h['source']}: {h['title'][:100]}", "u": h["link"]})
     # last pass: drop any sentence whose rise / fall / led-by / pressure claim the day's numbers contradict
     nums = day_numbers(tiles, es, tn)
     headline = keep_true(headline, nums, secs, clauses=True)
     lede = keep_true(lede, nums, secs)
     for p_ in pts:
         if not p_["lead"].startswith("Biggest S&P 500 movers"):   # movers quote outside headlines, which are not our claims
-            p_["body"] = keep_true(p_["body"], nums, secs) or ("No large cross-asset move stands out." if p_["lead"].startswith("Rates,") else "")
+            p_["body"] = keep_true(p_["body"], nums, secs) or (x_fallback if p_["lead"].startswith("Rates,") else "")
     for w in wild:
         w["body"] = keep_true(w["body"], nums, secs)
     return {"headline": headline, "lede": lede, "session": sess.isoformat() if sess else None, "past": past,
@@ -2059,7 +2080,7 @@ def digest():
                 shift = (g, m)
     if shift and abs(shift[1]["pct"] - shift[1]["prev"]) >= 3:
         g, m = shift
-        top.append({"lead": f"Biggest odds move: {g.get('event') or g['title']} — {m['label']}.", "rest": f"{m['prev']:.0f}% → {m['pct']:.0f}% since the start of the day."})
+        top.append({"lead": f"Biggest odds move: {g.get('event') or g['title']} — {m['label']}.", "rest": f"{m['prev']:.0f}% → {m['pct']:.0f}% vs. the prior day."})
     if news:
         top.append({"lead": "Top headline:", "rest": news[0]["title"]})
     # ---- rule-based commentary: plain-English reads generated from the numbers (no AI, no cost) ----
@@ -2069,17 +2090,17 @@ def digest():
         sp, mv = e.get("surprisePct"), e.get("move")
         if sp is None or mv is None:
             continue
-        size = "a big" if abs(sp) >= 10 else "a modest" if abs(sp) >= 3 else "a slim"
+        size = "a big" if abs(sp) >= 5 else "a solid" if abs(sp) >= 2 else "a slim"
         if sp == 0:
             txt = f"EPS matched the estimate; the stock {'rose' if mv > 0 else 'fell'} {abs(mv):.1f}%, so the outlook and the details did the talking."
         elif sp > 0 and mv < -1:
             txt = f"Beat by {sp:.1f}% but the stock fell {abs(mv):.1f}%: expectations were high, or guidance and the mix of results disappointed."
         elif sp > 0 and mv > 1:
-            txt = f"{size.capitalize()} beat ({sp:+.1f}%), rewarded with a {mv:.1f}% gain."
+            txt = f"{size.capitalize()} beat ({sp:+.1f}%), followed by {_a(mv)} {mv:.1f}% gain."
         elif sp < 0 and mv > 1:
             txt = f"Missed by {abs(sp):.1f}% yet rose {mv:.1f}%: the bar was low or the outlook helped."
         elif sp < 0 and mv < -1:
-            txt = f"{size.capitalize()} miss ({sp:+.1f}%), punished with a {abs(mv):.1f}% drop."
+            txt = f"{size.capitalize()} miss ({sp:+.1f}%), followed by {_a(mv)} {abs(mv):.1f}% drop."
         else:
             txt = f"{'Beat' if sp > 0 else 'Missed'} by {abs(sp):.1f}%; the stock barely moved ({mv:+.1f}%)."
         auto_earn[e["sym"]] = txt
