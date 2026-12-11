@@ -294,7 +294,7 @@ test("pages: person, item, search, living people show only name, birth year and 
   assert.match(ada, />Confirmed</);
   assert.match(ada, /<h1 class="name">Ada Example \(Testperson\)<\/h1>/, "maiden surname first, married in parentheses");
   assert.ok(!/née/.test(ada));
-  assert.match(ada, /alt="Not a real photo\."/, "photo alt text comes from the caption");
+  assert.match(ada, /alt="[^"]*Not a real photo\."/, "photo alt text comes from the title and caption");
   assert.match(ada, /Made-up test record/);
   assert.match(ada, /Faketown/);
   assert.match(ada, /loading="lazy"/);
@@ -417,7 +417,12 @@ test("tree page: whole family, line filter without JavaScript, names escaped in 
   assert.ok(!home.includes("</script><script>alert(2)"), "names cannot close the data block");
   const data = JSON.parse(/<script type="application\/json" id="tree-data">([^<]*)<\/script>/.exec(home)[1]);
   assert.equal(data.sel, "all");
-  assert.equal(data.lay.all.n, FAM.length + 1);
+  assert.equal(data.lay.all.n, FAM.length, "everyone with a recorded link is drawn");
+  assert.match(home, /Also in the archive, not connected to the tree[\s\S]*href="\/family\/p\/stray"/, "someone with no link is listed under the tree");
+  assert.match(home, /<button type="button" id="vhome">Start with Jo<\/button><button type="button" id="vall">Show the whole tree<\/button>/);
+  const az = await (await call(env, "/family/people", { cookie })).text();
+  assert.match(az, /Everyone in the archive/);
+  assert.match(az, /Grandparents · \d+[\s\S]*Everyone, A–Z[\s\S]*href="\/family\/p\/stray"/);
 
   const cedar = await (await call(env, "/family/?line=cedar", { cookie })).text();
   assert.match(cedar, /href="\/family\/\?line=cedar" data-l="cedar" class="on" aria-current="true"/);
@@ -530,6 +535,23 @@ test("names, sibling links and labels: export names everywhere, dashed unconfirm
   assert.match(mary, /<dt>Born<\/dt><dd>About 1850 <span class="b warn">Unconfirmed<\/span><\/dd>/, "the label shows once, as the standard tag");
   assert.ok(!/\(unconfirmed\)|Unconfirmed as a vital date\)<\/dd>/.test(mary));
   assert.equal((mary.match(/>Unconfirmed</g) || []).length >= 1, true);
+});
+
+test("review fixes: readable links, one label word, relationship chain, spelling variants", () => {
+  assert.match(pages.linkify("see https://en.wikipedia.org/wiki/Fourth_(Union) here"), /href="https:\/\/en\.wikipedia\.org\/wiki\/Fourth_\(Union\)"[^>]*>en\.wikipedia\.org<\/a> here/, "a balanced ) stays in the address");
+  assert.match(pages.linkify("(see https://example.org/a)"), /href="https:\/\/example\.org\/a"[^>]*>example\.org<\/a>\)/, "a closing ) outside the address stays text");
+  const people = [{ ...P("gp", "Gus", "Alder", null, 1880), sex: "male" }, { ...P("dad", "Al", "Alder", null, 1910), sex: "male" },
+    { ...P("unc", "Bo", "Alder", null, 1912), sex: "male" }, { ...P("me", "Jo", "Alder", null, 1940), sex: "male" },
+    { ...P("aw", "Cy", "Moss", "Alder", 1915), sex: "female" }, { ...P("cz", "Di", "Alder", null, 1945), sex: "female" }];
+  const g = tree.familyGraph(people, [R("gp", "dad"), R("gp", "unc"), R("dad", "me"), R("unc", "cz"), R("unc", "aw", "spouse")]);
+  const c = pages.relationChain(g, "me", "unc");
+  assert.deepEqual([c.role, c.who, c.term], ["Brother", "dad", "father"], "uncle: brother of the father");
+  const w = pages.relationChain(g, "me", "aw");
+  assert.deepEqual([w.role, w.who, w.term], ["Wife", "unc", "uncle"]);
+  assert.equal(pages.relationChain(g, "me", "gp"), null, "direct ancestors need no chain");
+  const ps = [{ ...P("m1", "Ann", "Moses", null, 1850), bio: "Story.\n\nOther spellings: Mozis" }, P("m2", "Bea", "Mosses", null, 1860)];
+  assert.deepEqual(pages.searchPeople(ps, "mosses").map((p) => p.id), ["m1", "m2"], "doubled letters fold together");
+  assert.deepEqual(pages.searchPeople(ps, "mozis").map((p) => p.id), ["m1"], "other spellings are searched");
 });
 
 test("public site unchanged: no family headers, no family cookie, same security headers", async () => {
