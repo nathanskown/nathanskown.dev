@@ -1654,7 +1654,8 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     clock = clock or market_clock()
     pct = lambda k: (tiles.get(k) or {}).get("pct")  # noqa: E731
     f1 = lambda v: f"{v:+.1f}%"  # noqa: E731
-    secs = sorted(dash.get("sectors", []), key=lambda x: x.get("pct") or 0)
+    # a sector with no change yet is skipped, so one missing value can't stop the Digest from being written
+    secs = sorted((x for x in dash.get("sectors", []) if isinstance(x.get("pct"), (int, float)) and x.get("name")), key=lambda x: x["pct"])
     spx, ixic, dji, rut = pct("spx"), pct("ixic"), pct("dji"), pct("rut")
     vx = tiles.get("vix") or {}
     br = dash.get("breadth") or {}
@@ -2040,7 +2041,8 @@ def digest():
     br2 = dash.get("breadth")
     if br2 and br2.get("n"):
         tone_bits.append(f"{br2['adv']} of {br2['n']} S&P 500 stocks " + (f"rose on {past_day}" if past_day else "are up"))
-    secs = sorted(dash.get("sectors", []), key=lambda x: x.get("pct") or 0)
+    # a sector with no change yet is skipped, so one missing value can't stop the Digest from being written
+    secs = sorted((x for x in dash.get("sectors", []) if isinstance(x.get("pct"), (int, float)) and x.get("name")), key=lambda x: x["pct"])
     if len(secs) >= 2:
         tone_bits.append(f"{secs[-1]['name']} {'led' if past_day else 'leads'} ({secs[-1]['pct']:+.1f}%) and {secs[0]['name']} {'lagged' if past_day else 'lags'} ({secs[0]['pct']:+.1f}%)")
     lvl_reads = [{"n": l["n"], "read": _trend_read(l)} for l in levels if l.get("vs50") is not None and l.get("vs200") is not None]
