@@ -240,7 +240,8 @@ function q4Shares(units) {
   }
   for (const a of fy) {
     const b = ytd.find((y) => y.start === a.start && days(y.end, a.end) >= 70 && days(y.end, a.end) <= 130);
-    if (b) { const w = days(b.start, b.end) / days(a.start, a.end), q = (a.val - w * b.val) / (1 - w);   // weight by period length (16-week Q4s) if (Math.abs(q / a.val - 1) < 0.03) out[a.end] = q; }   // sanity band: share counts barely move in a quarter
+    // the fourth quarter's weighted share count, weighting by period length (Costco's Q4 is 16 weeks, not 13)
+    if (b) { const w = days(b.start, b.end) / days(a.start, a.end), q = (a.val - w * b.val) / (1 - w); if (Math.abs(q / a.val - 1) < 0.03) out[a.end] = q; }   // sanity band: share counts barely move in a quarter
   }
   return out;
 }
