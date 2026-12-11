@@ -124,7 +124,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <div class="step"><b>4 · Edge</b><span>Files are served from Cloudflare's network. A small server answers live requests: any US ticker, live scoreboards, the music leaderboard.</span></div>
 <div class="step"><b>5 · Your browser</b><span>Pages draw charts, odds and projections from those files. Times show in your own time zone.</span><span class="live" id="flowNow"></span></div>
 </div>
-<p class="note">No paid data and no scraping of pages whose terms forbid it. Sportsbook closing prices are used only to grade the sports model after the fact (on the track record page); no lines are shown as tips or picks. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
+<p class="note">No paid data and no scraping of pages whose terms forbid it. Sportsbook closing prices are used in two places: five seasons of NFL closing lines set the model’s NFL home edge, and closing prices are the benchmark the model is graded against on the track record page. No lines are shown as tips or picks. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
 </div>
 </section>
 
@@ -164,7 +164,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <tr><th scope="row">NHL API</th><td>NHL skater box scores (shots, goals, ice time) and goalie saves for player projections and their record; the remaining NHL schedule for playoff odds</td><td>hourly in season</td></tr>
 <tr><th scope="row">MoneyPuck</th><td>NHL expected goals</td><td>daily in season</td></tr>
 <tr><th scope="row">CollegeFootballData</th><td>College football results, when its key is set (otherwise ESPN)</td><td>hourly in season</td></tr>
-<tr><th scope="row">The Odds API · SportsGameOdds</th><td>Closing sportsbook prices, used only to grade the model after games; not shown as lines</td><td>daily in season</td></tr>
+<tr><th scope="row">The Odds API · SportsGameOdds</th><td>Closing sportsbook prices: the benchmark the model is graded against on the track record page; never shown as tips or picks</td><td>daily in season</td></tr>
 <tr><th scope="row">Open-Meteo</th><td>Game-day weather for outdoor NFL games (wind, cold, rain)</td><td>daily in season</td></tr>
 <tr><th scope="row">nflverse</th><td>NFL results back to 1999, play-by-play efficiency (EPA) behind the team and quarterback ratings, and closing lines (used to set the home edge and test the model)</td><td>seasonal</td></tr>
 <tr><th scope="row">Deezer · Last.fm · MusicBrainz</th><td>Song previews, artist catalog and tags, release dates and countries</td><td>on play · weekly</td></tr>
