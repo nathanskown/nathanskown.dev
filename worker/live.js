@@ -11,7 +11,7 @@ import { cacheError } from "./guard.js";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 2; // 2: news items carry `dash` (dashboard-worthy)
+const API_VERSION = 3; // 2: news items carry `dash` (dashboard-worthy); 3: tighter dash rule
 const TTL = { tiles: 60, movers: 90, news: 60 };
 
 const TILES = [["spx", "^GSPC", "S&P 500", "", 2], ["ixic", "^IXIC", "Nasdaq Comp.", "", 2], ["dji", "^DJI", "Dow Jones", "", 2],
@@ -30,13 +30,24 @@ const LAWSUIT_RE = /securities (fraud|class action|litigation)|class action|clas
 const YAHOO_EARN_RE = /earnings|quarterly results|\bq[1-4]\b.{0,40}(results|revenue|earnings|profit|sales)|reports? .{0,30}(revenue|profit|results|loss)|\b(beats?|misses|tops)\b|guidance|\brevenue\b|\beps\b|(net|operating|quarterly|adjusted) (profit|income)/i;
 const YAHOO_ADVICE_RE = /reasons?\b|should you|buy,? sell|\bto buy\b|buy (now|the dip|and hold|before)|chance to buy|time to (buy|sell)|worth (buying|owning)|what needs to be true|better (buy|stock)|best (stocks?|etfs?)|top (stocks?|etfs?)|\betfs?\b|trim or add|millionaire|compelling|stock i.m buying|\bto sell\b|buy or sell|is it (a )?(buy|sell)|the case for/i;
 const isJunk = (title, source) => LAWSUIT_RE.test(title || "") || (source === "Yahoo Finance" && (!YAHOO_EARN_RE.test(title || "") || YAHOO_ADVICE_RE.test(title || "")));
-// Dashboard-worthy (audit 9:45 H3): a news story needs a ticker or a market word, and isn't a lifestyle or advice column;
-// a press release must name a listed company and be notable. Mirrors headline_ok / dash_headlines in pipeline/jobs.py.
-const MARKET_RE = /\b(stocks?|shares|market|markets|wall street|dow|nasdaq|s&p|russell|fed|fomc|rates?|yields?|treasur\w+|inflation|cpi|jobs?|payrolls?|economy|economic|earnings|profit|revenue|guidance|oil|crude|gold|bitcoin|dollar|tariffs?|trade|bank|banks|ipo|merger|acquisition|deal|bonds?|credit|recession|investors?|traders?|sector|ceo|layoffs?|futures|equit\w+|indexes|index|opec\+?|chips?|semiconductors?|sanctions?|ecb|boj|central banks?|yen|yuan|gdp)\b/i;
+// Dashboard-worthy (audit 9:45 H3): a news story needs a ticker or a market word, and isn't a lifestyle or advice column
+// or a card-points ad; a press release must name a listed company (or be an FDA approval) and be notable; a Federal
+// Reserve release counts unless it's routine (single-bank approvals, enforcement actions, fee schedules). Anything
+// published more than 36 hours ago stays off the dashboard. Mirrors headline_ok / dash_headlines in pipeline/jobs.py.
+const MARKET_RE = /\b(stocks?|shares|market|markets|wall street|dow|nasdaq|s&p|russell|fed|fomc|rates?|yields?|treasur\w+|inflation|cpi|jobs?|payrolls?|economy|economic|earnings|profit|revenue|guidance|oil|crude|gold|bitcoin|dollar|tariffs?|trade|bank|banks|ipo|merger|acquisition|deal|bonds?|credit|recession|investors?|traders?|sector|ceo|layoffs?|futures|equit\w+|indexes|index|opec\+?|chips?|semiconductors?|sanctions?|ecb|boj|central banks?|yen|yuan|gdp|outages?|disruptions?|warns?|ceasefire)\b/i;
 const LIFESTYLE_RE = /\b(etiquette|gift(s| guide)?|holiday shopping|toys?|moneyist|my (husband|wife|sister|brother|daughter|son|mother|father|mom|dad|partner|boyfriend|girlfriend|landlord|neighbor)|i.m \d{2}|should i\b|retire (early|at)|recipe|travel tips|dating|wedding|staffing|hires? .{0,30}portfolio manager)\b/i;
-export const dashWorthy = (it) => !LIFESTYLE_RE.test(it.title || "") && (it.type === "Publication"
-  ? (it.tickers || []).length > 0 || MARKET_RE.test(it.title || "")
-  : it.type === "Press release" ? !!it.notable && (it.tickers || []).length > 0 : false);
+const PROMO_RE = /\b\d{1,3},?\d{3}[- ]points?\b|\bpoints? (offer|bonus)|companion pass|sign-?up bonus|welcome (offer|bonus)|ending soon|best credit cards?|ways to get \$/i;
+const FED_ROUTINE_RE = /approval of (an |two |three |\w+ )?applications?|enforcement action|college fed|pricing, effective|comment period|dollar thresholds|discount rate meetings|announces? .{0,40}(director|appointment)/i;
+const FDA_RE = /\bfda (approv|clear)\w*/i;
+export const dashWorthy = (it, now = Date.now()) => {
+  const t = it.title || "";
+  const age = (now - Date.parse(it.published || "")) / 3600000;
+  if (!(age <= 36) || LIFESTYLE_RE.test(t) || PROMO_RE.test(t)) return false;
+  if (it.source === "Federal Reserve") return !FED_ROUTINE_RE.test(t);
+  if (it.type === "Publication") return (it.tickers || []).length > 0 || MARKET_RE.test(t);
+  if (it.type === "Press release") return (!!it.notable && (it.tickers || []).length > 0) || (FDA_RE.test(t) && !SPAM_RE.test(t));
+  return false;
+};
 const isNotable = (title, kind, tickers) => !SPAM_RE.test(title) && !(kind === "Press release" && !tickers.size) && NOTABLE_RE.test(title);
 
 const EN = new Set("the and of to in for on with at by from is are was were after new says say will its over as an has have that this his her their it be not but or up out more than into about how what why who when amid against could would may year q1 q2 q3 q4 reports announces announced announce launches shares stock stocks inc corp".split(" "));
