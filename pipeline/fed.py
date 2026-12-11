@@ -30,6 +30,7 @@ from .net import CONFIG, fomc_dates, get, now_iso, read, record, write
 from .src_market import chart
 
 ET = ZoneInfo("America/New_York")
+RELEASE = dtime(14, 0)                 # FOMC statements are published at 2:00 PM ET
 URL = "https://www.federalreserve.gov/newsevents/pressreleases/monetary{ymd}a.htm"
 ZT_DURATION = 1.85            # modified duration used to turn a 2-year note futures price move into a yield move
 INTRADAY_DAYS = 55            # Yahoo serves 5-minute bars for about 60 days
@@ -392,12 +393,15 @@ def reaction(date, bars, daily, ty2, today):
 
 # ---------- job ----------
 
-def meetings_list():
-    """FOMC decision dates up to today, with the baseline statement first."""
-    today = datetime.now(ET).date()
+def meetings_list(now=None):
+    """FOMC decision dates whose statement is out, with the baseline statement first. On a decision day the
+    statement is published at 2:00 PM ET, so that day joins the list only from then on: a morning run used to ask
+    for a page that did not exist yet and showed Fed watch as failed until the afternoon."""
+    now = now or datetime.now(ET)
+    today, released = now.date().isoformat(), now.time() >= RELEASE
     base = CONFIG.get("fomc_baseline")
     days = ([base] if base else []) + fomc_dates()
-    return sorted({d for d in days if d <= today.isoformat()})
+    return sorted({d for d in days if d < today or (d == today and released)})
 
 
 def job_fed():
@@ -410,7 +414,12 @@ def job_fed():
         m = have.get(d, {"date": d})
         if "paras" not in m:
             ymd = d.replace("-", "")
-            raw = get(URL.format(ymd=ymd), kind="bytes")
+            try:
+                raw = get(URL.format(ymd=ymd), kind="bytes")
+            except RuntimeError:
+                if d == today.isoformat():
+                    break          # today's statement is a few minutes late going up: pick it up on the next run
+                raise
             st = parse_statement(raw.decode("utf-8", "replace"))
             m.update(st, url=URL.format(ymd=ymd), release=_et(datetime.fromisoformat(d).date(), 14, 0).isoformat(),
                      decision=decision(st["paras"]))
