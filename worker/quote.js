@@ -151,7 +151,8 @@ export async function partPrice(sym) {
     if (px && priorClose) ytd = (px / priorClose - 1) * 100;
     // same rule as the pipeline's year_return (pipeline/src_screen.py): the first close on or after one year before the
     // last bar, so the quote page, peer table and screener show one 1Y figure (audit F-H4: 21.95% vs 21.7% for Costco)
-    const last = t[t.length - 1], from = last - 365 * 86400;
+    // anchor on the bar of the quote's own session: before the open Yahoo can already list an empty bar for today
+    const qt = quote.time || Infinity, last = t.filter((x, i) => x <= qt && c[i]).pop() || t[t.length - 1], from = last - 365 * 86400;
     const kb = t.findIndex((x, i) => x >= from && c[i]);
     if (px && kb >= 0 && t[0] <= from + 7 * 86400) y1 = (px / c[kb] - 1) * 100;
     const divTtm = Object.entries(div).filter(([ts]) => +ts >= now - 365 * 86400).reduce((a, [, x]) => a + x, 0);
