@@ -355,7 +355,9 @@ class Component extends DCLogic {
           var p = pre && model ? SD.project(model, e.away.id, e.home.id, e.neutral, e.start) : null;
           var MA = model && model.teams ? model.teams[e.away.id] : null, MH = model && model.teams ? model.teams[e.home.id] : null;
           var en = function (t) { return t && (t.gp >= (model.minGp || 0) || t.prior !== undefined); };
-          var house = p && en(MA) && en(MH) ? 'House: ' + (p.pHome >= 0.5 ? e.home.abbr + ' ' + Math.round(p.pHome * 100) : e.away.abbr + ' ' + Math.round(p.pAway * 100)) + '% to win' : '';
+          // the projected margin beside the win chance: the site is about who wins and by how much (audit SP-M6)
+          var fav = p ? (p.pHome >= 0.5 ? e.home.abbr : e.away.abbr) : '', mg = p && isFinite(p.margin) ? Math.abs(p.margin) : null;
+          var house = p && en(MA) && en(MH) ? 'House: ' + fav + (mg !== null && mg >= 0.05 ? ' by ' + mg.toFixed(1) : '') + ' · ' + Math.round(Math.max(p.pHome, p.pAway) * 100) + '% to win' : '';
           var note = e.note ? e.note + (house ? ' · ' : '') : (house ? ' ' : '');
           if (day === 0) slate.push({ e: e, lg: lg });
           var row = function (t) {

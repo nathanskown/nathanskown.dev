@@ -374,7 +374,7 @@
 <section class="t-panel" aria-label="Backtest">
 <div class="t-ph"><h2>Backtest (not a track record)</h2><span class="dim">{{trk.btSub}}</span></div>
 <div class="t-pb">
-<p class="s-note hi" style="margin: 0 0 10px">A backtest replays games that were already over and rates each one using only games played before it. It is a fair test of the method but it was run by us after the fact, so it counts for less than the live record above. Rows with fewer than 20 games are hidden because they say nothing.</p>
+<p class="s-note hi" style="margin: 0 0 10px">A backtest replays games that were already over and rates each one using only games played before it. It is a fair test of the method but it was run by us after the fact, so it counts for less than the live record above. It also tests a simpler model than the live one: team ratings with rest and season priors only. The live forecast adds, depending on the league, injuries, starting quarterbacks and pitchers, lineups, the margin stretch and the Elo blend, so only the live record tests those. Rows with fewer than 20 games are hidden because they say nothing.</p>
 <sc-if value="{{trk.btNone}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{trk.btNoneText}}</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="s-tbl">
 <thead><tr><th scope="col" class="l">League</th><th scope="col">Games</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col">Avg. miss</th><th scope="col">Bias</th><th scope="col">Span</th></tr></thead>
