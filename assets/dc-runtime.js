@@ -253,8 +253,8 @@
       if (name === 'classname') name = 'class';
       if (name === 'href' && typeof val === 'string') {
         val = route(val);
-        // a link with nowhere to go renders as plain text instead of a dead link
-        if (tag === 'a' && (val === '#' || val === '')) continue;
+        // a link with nowhere to go renders as plain text (a <span>) instead of a dead link
+        if (tag === 'a' && (val === '#' || val === '')) { v.dead = true; continue; }
         // links come from feeds and data files: only web, mail and on-site links, never javascript: or data:
         var bare = val.replace(/[\x00-\x20]+/g, '');
         if (/^[a-z][a-z0-9+.\-]*:/i.test(bare) && !/^(https?|mailto|tel):/i.test(bare)) continue;
@@ -262,6 +262,7 @@
       if (val === undefined || val === null || val === false) continue;
       v.attrs[name] = val === true ? '' : String(val);
     }
+    if (v.dead && !Object.keys(v.ev).length) v.tag = 'span';
     for (var c = 0; c < node.c.length; c++) build(node.c[c], scope, v.kids, isSvg);
     out.push(v);
   }
@@ -304,7 +305,8 @@
       if (oText && nText) { if (o !== n) dom.nodeValue = n; continue; }
       if (oText || nText || o.tag !== n.tag) { parent.replaceChild(create(n), dom); continue; }
       update(dom, o, n);
-      patch(dom, o.kids, n.kids);
+      // data-dc-own: a third-party widget (the X timeline on /finance/wire/) owns this element's children; leave them alone
+      if (!('data-dc-own' in n.attrs)) patch(dom, o.kids, n.kids);
     }
     while (parent.childNodes.length > news.length) parent.removeChild(parent.lastChild);
   }
@@ -489,6 +491,11 @@
           out.stats = Object.assign({}, q.stats);
           ['mcap', 'pe'].forEach(function (f) { if (out.stats[f] > 0) out.stats[f] = out.stats[f] * k; });
         }
+        // the stock's own row in the peer table shows the same figures as its key stats (audit F-H4: Costco's market
+        // cap read 472.52B in one and 479.1B in the other); the other peers stay at their nightly close
+        if (q.peerRows) out.peerRows = q.peerRows.map(function (p) {
+          return p.me ? Object.assign({}, p, { mcap: out.stats ? out.stats.mcap : p.mcap, pe: out.stats ? out.stats.pe : p.pe, ytd: out.ytd, y1: out.y1 }) : p;
+        });
         out.liveOverlay = true;
         return out;
       }, function () { return q; });

@@ -15,9 +15,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#020402">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 :root{--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-md:15px;--fs-lg:16px;--ls:1}@media (max-width:760px){:root{--fs-sm:13.5px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}}
 
@@ -81,11 +81,19 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .miss b{color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
 footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:var(--fs)}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+/* Tap targets on phones and touch screens: at least 44px (site rule). Footer links get padding; the small
+   "scroll" cue gets an invisible 44px hit area (::after). */
+@media (max-width:760px),(pointer:coarse){
+.bar a{display:inline-flex;align-items:center;min-height:44px}
+footer a{display:inline-block;padding:13px 0}
+a.cue{position:relative}
+a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Music</a><a href="/about/">About</a><span style="flex:1"></span><a href="/status/">Live status ›</a></nav>
+<nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Music</a><a href="/about/">About</a><a href="/career/">Career</a><span style="flex:1"></span><a href="/status/">Live status ›</a></nav>
 <main id="main">
 <div class="kick">HOOD · how this site works</div>
 <h1>Under the hood</h1>
@@ -116,7 +124,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 <div class="step"><b>4 · Edge</b><span>Files are served from Cloudflare's network. A small server answers live requests: any US ticker, live scoreboards, the music leaderboard.</span></div>
 <div class="step"><b>5 · Your browser</b><span>Pages draw charts, odds and projections from those files. Times show in your own time zone.</span><span class="live" id="flowNow"></span></div>
 </div>
-<p class="note">No paid data and no scraping of pages whose terms forbid it. Sportsbook closing prices are used only to grade the sports model after the fact (on the track record page); no lines are shown as tips or picks. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
+<p class="note">No paid data and no scraping of pages whose terms forbid it. Sportsbook closing prices are used in two places: five seasons of NFL closing lines set the model’s NFL home edge, and closing prices are the benchmark the model is graded against on the track record page. No lines are shown as tips or picks. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
 </div>
 </section>
 
@@ -140,13 +148,14 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 <div class="pb wrap" tabindex="0" aria-label="Scrolls sideways"><table>
 <thead><tr><th scope="col">Source</th><th scope="col">Used for</th><th scope="col">Refresh</th></tr></thead>
 <tbody id="srcRows">
-<tr><th scope="row">SEC EDGAR</th><td>Quarterly financials (XBRL), insider Form 4s, 8-Ks, 13D/G, quarterly 13F holdings, company fundamentals for the screener</td><td>daily · quarterly</td></tr>
+<tr><th scope="row">SEC EDGAR</th><td>Quarterly financials (XBRL), insider Form 4s, 8-Ks and the earnings press releases filed with them, 13D/G, quarterly 13F holdings, company fundamentals for the screener</td><td>daily · quarterly</td></tr>
 <tr><th scope="row">Yahoo Finance</th><td>Delayed prices (about 15 minutes), charts and futures; headline feeds</td><td>quote pages on demand · market files hourly, trading hours</td></tr>
 <tr><th scope="row">FRED (St. Louis Fed)</th><td>Inflation, jobs, growth, rates and spreads on the macro page</td><td>daily</td></tr>
 <tr><th scope="row">U.S. Treasury</th><td>Daily par yield curve</td><td>each market run · Treasury publishes once a day</td></tr>
 <tr><th scope="row">Federal Reserve</th><td>FOMC statements and meeting dates; press-release headlines</td><td>after each meeting · hourly</td></tr>
 <tr><th scope="row">CNBC · MarketWatch · Business Wire · PR Newswire</th><td>Headline and press-release RSS feeds (titles and links only)</td><td>hourly, trading hours</td></tr>
 <tr><th scope="row">Nasdaq</th><td>Earnings calendar</td><td>daily</td></tr>
+<tr><th scope="row">X (embedded list)</th><td>The Wire page shows a public X list through X's own timeline widget, loaded only on that page. No X API and no data stored here; if it can't load, the page shows the site's headlines instead</td><td>live, in the browser</td></tr>
 <tr><th scope="row">Kalshi</th><td>Prediction-market odds on Fed, inflation and recession outcomes; NFL player-prop prices used only to grade projections</td><td>hourly</td></tr>
 <tr><th scope="row">OpenFIGI</th><td>Matching 13F CUSIPs to tickers</td><td>when new CUSIPs appear</td></tr>
 <tr><th scope="row">iShares, Wikipedia</th><td>Index membership lists (S&amp;P 500/400/600, Russell)</td><td>daily</td></tr>
@@ -155,7 +164,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-
 <tr><th scope="row">NHL API</th><td>NHL skater box scores (shots, goals, ice time) and goalie saves for player projections and their record; the remaining NHL schedule for playoff odds</td><td>hourly in season</td></tr>
 <tr><th scope="row">MoneyPuck</th><td>NHL expected goals</td><td>daily in season</td></tr>
 <tr><th scope="row">CollegeFootballData</th><td>College football results, when its key is set (otherwise ESPN)</td><td>hourly in season</td></tr>
-<tr><th scope="row">The Odds API · SportsGameOdds</th><td>Closing sportsbook prices, used only to grade the model after games; not shown as lines</td><td>daily in season</td></tr>
+<tr><th scope="row">The Odds API · SportsGameOdds</th><td>Closing sportsbook prices: the benchmark the model is graded against on the track record page; never shown as tips or picks</td><td>daily in season</td></tr>
 <tr><th scope="row">Open-Meteo</th><td>Game-day weather for outdoor NFL games (wind, cold, rain)</td><td>daily in season</td></tr>
 <tr><th scope="row">nflverse</th><td>NFL results back to 1999, play-by-play efficiency (EPA) behind the team and quarterback ratings, and closing lines (used to set the home edge and test the model)</td><td>seasonal</td></tr>
 <tr><th scope="row">Deezer · Last.fm · MusicBrainz</th><td>Song previews, artist catalog and tags, release dates and countries</td><td>on play · weekly</td></tr>

@@ -37,6 +37,22 @@ OPEN_MIN, CLOSE_MIN, EARLY_CLOSE_MIN = 9 * 60 + 30, 16 * 60, 13 * 60
 INDEX_IDS = ("spx", "ixic", "dji", "rut")   # tiles that trade only in the US stock session
 
 
+def split_dividends(div, now):
+    """Trailing-year dividends per share as (regular, special). A payment is special when it is more than 2.5x the
+    median of the (up to) four payments before it, which a one-step raise never is (same rule as worker/quote.js)."""
+    pays = sorted((int(ts), float(a)) for ts, a in (div or {}).items() if a and float(a) > 0)
+    regular = special = 0.0
+    for k, (ts, a) in enumerate(pays):
+        prev = [p[1] for p in pays[max(0, k - 4):k]]
+        is_special = bool(prev) and a > 2.5 * statistics.median(prev)
+        if ts >= now - 365 * 86400:
+            if is_special:
+                special += a
+            else:
+                regular += a
+    return regular, special
+
+
 def _utcnow():
     """The one clock every market-time decision here reads (tests replace it to check weekends and holidays)."""
     return datetime.now(timezone.utc)
@@ -505,6 +521,19 @@ def _slice_since(t, c, since_ts):
     return t[i:], c[i:]
 
 
+_SCR = None
+
+
+def _screener_cap(sym, price):
+    """Market cap from the last screener build (every share class counted), moved to today's price."""
+    global _SCR
+    if _SCR is None:
+        d = (read("screener.json", {}) or {}).get("d") or {}
+        _SCR = {s: (m, p) for s, m, p in zip(d.get("sym") or [], d.get("mcap") or [], d.get("px") or [])}
+    m, p = _SCR.get(sym, (None, None))
+    return m * 1e6 * price / p if m and p else None
+
+
 def quote_page(sym, info, mem, spx_daily, cal):
     cik, title = sec.tickers().get(sym, (None, None))
     d1 = mk.chart(sym, "1d", "5m")
@@ -530,7 +559,7 @@ def quote_page(sym, info, mem, spx_daily, cal):
     ytd = (price / prior_close - 1) * 100 if price and prior_close else None
     from .src_screen import clean_name, year_return
     y1 = year_return(c, t, price)  # same rule as the screener, so both pages show the same 1-year return
-    div_ttm = sum(a for ts, a in y5["div"].items() if int(ts) >= now - 365 * 86400)
+    div_ttm, div_special = split_dividends(y5["div"], now)  # special one-offs split out (Costco's $30)
     vols = [x for x in v[-63:] if x]
     beta = None
     if spx_daily and len(t) > 300:  # weekly returns vs the S&P 500, sampled on the same trading days
@@ -566,6 +595,8 @@ def quote_page(sym, info, mem, spx_daily, cal):
     nxt = next((x for x in cal if x["sym"] == sym and x["date"] >= ds(today())), None)
     if mcap is None and nxt and nxt.get("mcap"):
         mcap = nxt["mcap"]  # Nasdaq's figure, when SEC per-share data only exists by share class
+    if mcap is None and price:
+        mcap = _screener_cap(sym, price)  # e.g. Visa: diluted shares are reported only by class
     pe = price / eps_ttm if eps_ttm and eps_ttm > 0 and price else None
     ni4 = [q["ni"] for q in (fin or {}).get("quarters", [])[-4:] if q.get("ni") is not None]
     if pe is None and mcap and (fin or {}).get("ttmOk") and len(ni4) == 4 and sum(ni4) > 0:
@@ -592,7 +623,8 @@ def quote_page(sym, info, mem, spx_daily, cal):
     net = sum((x["shares"] or 0) * (x["price"] or 0) for x in buys) - sum((x["shares"] or 0) * (x["price"] or 0) for x in sells)
     insider = {"rows": [x for x in (ins or []) if x["code"] in ("P", "S", "M", "A", "F")][:12],
                "net": r(net, 0), "buyers": len({x["name"] for x in buys}), "sellers": len({x["name"] for x in sells}),
-               "sales": len(sells), "planSales": sum(1 for x in sells if x["plan"])}
+               "sales": len(sells), "planSales": sum(1 for x in sells if x["plan"]),
+               "since": cutoff, "hasData": bool(ins)}
     holders5 = attempt(f"13D/G {sym}", sec.big_holders, cik, filings, default=[]) if cik else []
     news = attempt(f"news {sym}", mi.feed, f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={sym}&region=US&lang=en-US", default=[]) or []
     idx = [{"name": "S&P 500", "member": sym in mem.get("sp500", [])}, {"name": "S&P MidCap 400", "member": sym in mem.get("sp400", [])},
@@ -600,11 +632,14 @@ def quote_page(sym, info, mem, spx_daily, cal):
     # an empty list means "membership unavailable" (member: None), not "not a member"
     idx += [{"name": "Russell 1000", "member": (sym in mem["r1000"]) if mem.get("r1000") else None},
             {"name": "Russell 2000", "member": (sym in mem["r2000"]) if mem.get("r2000") else None}]
-    eight_k = [{"date": f["filingDate"], "items": f.get("items"), "url": sec.filing_url(cik, f["accessionNumber"], f["primaryDocument"])}
+    eight_k = [{"date": f["filingDate"], "items": f.get("items"), "url": sec.filing_url(cik, f["accessionNumber"], f["primaryDocument"]),
+                # results 8-Ks: the press release itself (exhibit 99.1), not the mostly empty cover form
+                "release": attempt(f"8-K release {sym}", sec.earnings_release, cik, f, default=None) if sec.is_results(f) else None}
                for f in filings if f["form"] == "8-K"][:6]
     return {"sym": sym, "name": q["name"] or clean_name(title or sym), "exch": q["exch"], "sector": mem.get("sectors", {}).get(sym) or (sub or {}).get("sicDescription"),
             "updated": now_iso(), "quote": q, "charts": charts,
             "stats": {"pxTime": q.get("time"), "mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
+                      "divSpecial": r(div_special, 2) if div_special else 0,
                       "hi52": q["hi52"], "lo52": q["lo52"], "avgVol3m": r(statistics.mean(vols), 0) if vols else None,
                       "beta": r(beta, 2), "shares": shares, "epsTTM": r(eps_ttm, 2)},
             "ytd": r(ytd, 2), "y1": r(y1, 2), "fin": quarters, "insider": insider, "holders5": holders5, "index": idx,
@@ -638,6 +673,7 @@ def quotes(mem, cal):
                         "sellersActive": own.get("sellersActive", [])[:3] if "sellersActive" in own else None,
                         "read": own["read"], "passive": own["tiles"].get("passive")}
         write(f"quotes/{sym}.json", p)
+    sec.save_releases()
     write("quotes/index.json", {"updated": now_iso(), "tickers": [
         {"sym": s, "name": p["name"], "price": p["quote"]["price"], "pct": p["quote"]["pct"]} for s, p in sorted(pages.items())]})
     return pages
@@ -676,6 +712,80 @@ def surprise_pct(x):
         return None
     e, s = round(x["eps"] + 1e-9, 2), round(x["est"] + 1e-9, 2)
     return 0.0 if e == s else r((e - s) / abs(s) * 100, 1)
+
+
+def _release(x, m):
+    """Attach the SEC press release for a reported quarter: the company's item 2.02 8-K filed from the day before the
+    report date to three days after it. Found links are kept in the earnings memo; a miss is retried after 3 hours."""
+    if m.get("release"):
+        x["release"] = m["release"]
+        return
+    tried = m.get("releaseTried")
+    if tried and datetime.fromisoformat(tried) > datetime.now(timezone.utc) - timedelta(hours=3):
+        return
+    m["releaseTried"] = now_iso()
+    cik = (attempt("sec ticker map", sec.tickers, default={}) or {}).get(x["sym"], (None,))[0]
+    if not cik:
+        return
+    sub = attempt(f"sec filings {x['sym']}", sec.submissions, cik, default=None)
+    d = date.fromisoformat(x["date"])
+    lo, hi = ds(d - timedelta(days=1)), ds(d + timedelta(days=3))
+    f = next((f for f in (sec.recent_filings(sub) if sub else []) if sec.is_results(f) and lo <= f["filingDate"] <= hi), None)
+    url = attempt(f"8-K release {x['sym']}", sec.earnings_release, cik, f, default=None) if f else None
+    if url:
+        x["release"] = m["release"] = url
+
+
+def _gaap(x, m):
+    """The company's own GAAP diluted EPS and revenue for the reported quarter, from its 10-Q/10-K in SEC XBRL data
+    (the quarter ending 10-100 days before the report date). Nasdaq's EPS is a normalized figure that often matches
+    neither GAAP nor the company's adjusted number, so the card shows both. Kept once found; retried every 6 hours
+    until the 10-Q is filed (press releases are not tagged, so the filing is the first exact source)."""
+    if m.get("gaap"):
+        x["gaap"] = m["gaap"]
+        return
+    tried = m.get("gaapTried")
+    if tried and datetime.fromisoformat(tried) > datetime.now(timezone.utc) - timedelta(hours=6):
+        return
+    m["gaapTried"] = now_iso()
+    cik = (attempt("sec ticker map", sec.tickers, default={}) or {}).get(x["sym"], (None,))[0]
+    fin = attempt(f"sec facts {x['sym']}", sec.financials, cik, default=None) if cik else None
+    d = date.fromisoformat(x["date"])
+    q = next((q for q in reversed((fin or {}).get("quarters") or [])
+              if 10 <= (d - date.fromisoformat(q["end"])).days <= 100), None)
+    if q and q.get("eps") is not None:
+        x["gaap"] = m["gaap"] = {"end": q["end"], "eps": r(q["eps"], 2), "rev": q.get("rev")}
+
+
+def basis_flag(x):
+    """True when Nasdaq's figures look like a basis mismatch: a surprise over 25% or year-over-year growth over 100%."""
+    sp = x.get("surprisePct")
+    ly, e = x.get("lastYearEps"), x.get("eps")
+    g = (e - ly) / abs(ly) * 100 if ly and e is not None else None
+    return bool((sp is not None and abs(sp) > 25) or (g is not None and abs(g) > 100))
+
+
+def _pending_releases(pending):
+    """Companies past their report time whose EPS hasn't reached the Nasdaq feed yet (CIEN read "results pending"
+    for seven hours on Dec 10): link the results press release from their item 2.02 8-K, filed the same day, so the
+    page can say the release is out. EPS still comes only from the feed."""
+    if not pending:
+        return
+    ciks = {t[0]: t[2] for t in (read("tickers.json", {}) or {}).get("t", []) if len(t) > 2 and t[2]}
+    for x in pending:
+        cik = ciks.get(x["sym"])
+        if not cik:
+            continue
+        sub = sec.submissions(int(cik)).get("filings", {}).get("recent", {})
+        since = ds(date.fromisoformat(x["date"]) - timedelta(days=1))
+        for k, form in enumerate(sub.get("form", [])):
+            f = {"form": form, "items": sub["items"][k], "accessionNumber": sub["accessionNumber"][k], "filingDate": sub["filingDate"][k]}
+            if f["filingDate"] < since:
+                break
+            if sec.is_results(f):
+                x["release"] = sec.earnings_release(int(cik), f) or sec.filing_url(int(cik), f["accessionNumber"], f"{f['accessionNumber']}-index.htm")
+                x["releaseFiled"] = f["filingDate"]
+                break
 
 
 def earnings(mem, live=False):
@@ -769,20 +879,25 @@ def earnings(mem, live=False):
     recent_out = []
     for x in recent:
         key = f"{x['sym']}:{x['date']}"
+        _release(x, memo.setdefault(key, {}))
+        _gaap(x, memo[key])
         recent_out.append({**x, "sector": sect.get(x["sym"]), "move": allmv.get(key), "moveLive": key in live_moves,
                            "result": res[key], "beat": res[key] == "beat", "surprisePct": surprise_pct(x)})
+        recent_out[-1]["checkBasis"] = basis_flag(recent_out[-1])
     now_ny = ny_now()
     # a company leaves Upcoming once its report time has passed, even before Nasdaq has its EPS
     upcoming = sorted([x for x in rows if ds(d0) <= x["date"] <= ds(d0 + timedelta(days=14)) and x["eps"] is None and not report_passed(x, now_ny)],
                       key=lambda x: (x["date"], -(x["mcap"] or 0)))
     pending = sorted([{**x, "sector": sect.get(x["sym"]), "status": "pending"} for x in rows if x["eps"] is None and report_passed(x, now_ny)
                       and x["date"] >= ds(d0 - timedelta(days=4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:12]
+    attempt("8-K releases for pending reports", _pending_releases, pending, default=None)
     # trim the upcoming table to the biggest names per day
     per_day = defaultdict(list)
     for x in upcoming:
         if len(per_day[x["date"]]) < 6:
             per_day[x["date"]].append({**x, "sector": sect.get(x["sym"])})
     themes = headline_themes()
+    sec.save_releases()
     write("earnings_cache.json", {"days": {k: v for k, v in days.items()}, "moves": moves, "movesV": 2, "memo": memo})
     all_cal = [x for v in days.values() for x in v]
     out = {"updated": now_iso(), "season": {"label": label, "qend": ds(qend), "start": ds(start)},
@@ -1080,10 +1195,10 @@ def macro():
         tiles.append(tile("Real GDP (q/q ann.)", "A191RL1Q225SBEA", f"{v1:+.1f}%", f"Q{qn} {d1[:4]} · prior {v0:+.1f}%", chg, tone))
     if "DFF" in raw:
         d1, v1 = last("DFF")
-        lo, hi = last("DFEDTARL")[1], last("DFEDTARU")[1]
+        lo, hi, _ = fed_target(last("DFEDTARL")[1], last("DFEDTARU")[1], last("DFEDTARU")[0])
         yr = [v for d, v in raw["DFF"] if d <= ds(date.fromisoformat(d1) - timedelta(days=365))]
         chg = f"{(v1 - yr[-1]) * 100:+.0f} bp in 12 mo" if yr else ""
-        tiles.append(tile("Fed funds (effective)", "DFF", fmt(v1, 2, "%"), f"Target {lo:.2f}–{hi:.2f}%" if lo is not None and hi is not None else d1, chg, "neutral"))
+        tiles.append(tile("Fed funds (effective)", "DFF", fmt(v1, 2, "%"), _target_text(lo, hi) if lo is not None and hi is not None else d1, chg, "neutral"))
     # 10-year yield: FRED's DGS10 is the Treasury's own par-curve figure, a day or two late. When the Treasury curve on
     # the dashboard (same source the tape and status read) is newer, use it, so every page shows one number and date.
     curve = (read("dashboard.json", {}) or {}).get("curve") or {}
@@ -1226,7 +1341,7 @@ def macro():
     write("macro.json", {"updated": now_iso(), "keyed": bool(mi.FRED_KEY), "tiles": tiles, "history": history,
                          "recessions": recessions, "signals": signals, "infl": infl, "labor": labor, "latest": latest,
                          "calendar": cal[:14], "fomc": fomc,
-                         "target": [last("DFEDTARL")[1], last("DFEDTARU")[1]] if "DFEDTARL" in raw else None})
+                         **_macro_target(raw, last)})
 
 
 def ticker_list():
@@ -1262,6 +1377,16 @@ def quarterly():
 # ODDS + DIGEST (run with the hourly market job)
 # =====================================================================================
 
+def _contract(g):
+    """The Kalshi event a group's prices belong to (KXCPI-26DEC, KXFED-27JAN), from the group or its market tickers."""
+    if not g:
+        return None
+    if g.get("ticker"):
+        return g["ticker"]
+    ids = [m.get("id") or "" for m in g.get("markets") or []]
+    return ids[0].rsplit("-T", 1)[0] if ids and ids[0] else None
+
+
 def odds():
     """Prediction-market odds (Kalshi). Keeps the first reading of each UTC day as the 'previous day' baseline."""
     from . import src_odds
@@ -1273,7 +1398,8 @@ def odds():
     else:  # new day: yesterday's last readings become the comparison
         base, base_day = old.get("current", {}), day
     current = {}
-    upper = ((read("macro.json", {}) or {}).get("target") or [None, None])[1]  # Fed target range's upper bound (FRED DFEDTARU)
+    mac = read("macro.json", {}) or {}
+    upper = fed_target(*((mac.get("target") or [None, None])[:2]), mac.get("targetAsOf"))[1]  # upper bound of the current target range
     for g in groups:
         for m in g["markets"]:
             current[m["id"]] = m["pct"]
@@ -1285,12 +1411,25 @@ def odds():
         elif g["id"] == "cpi":
             g["plain"] = src_odds.cpi_plain(g["markets"])
             g["plainNote"] = "Chance of each one-month change in the CPI (rounded to 0.1%), from Kalshi's prices."
-        old_plain = {x["label"]: x.get("pct") for x in next((og.get("plain") or [] for og in old.get("groups", []) if og.get("id") == g["id"]), [])}
-        prev_day = old.get("plainBase", {}).get(g["id"], {}) if old.get("baseDay") == day else old_plain
+        # day-over-day change only against the same contract: when Kalshi rolls to the next month or meeting, the
+        # buckets keep their labels but price a different event, so the change is not a move (audit F-H5)
+        og = next((x for x in old.get("groups", []) if x.get("id") == g["id"]), {})
+        old_plain = {x["label"]: x.get("pct") for x in og.get("plain") or []}
+        tick = _contract(g)
+        if old.get("baseDay") == day:
+            pb = old.get("plainBase", {}).get(g["id"], {})
+            prev_day, prev_tick = (pb.get("rows", {}), pb.get("ticker")) if "rows" in pb else (pb, _contract(og))
+        else:
+            prev_day, prev_tick = old_plain, _contract(og)
+        rolled = bool(tick and prev_tick and tick != prev_tick)
+        g["newContract"] = rolled
         for row in g.get("plain") or []:
-            row["prev"] = prev_day.get(row["label"])
+            row["prev"] = None if rolled else prev_day.get(row["label"])
+        if rolled and g.get("plainNote"):
+            g["plainNote"] += " New contract today, so there is no change from the prior day."
     plain_base = old.get("plainBase", {}) if old.get("baseDay") == day else {
-        og["id"]: {x["label"]: x.get("pct") for x in og.get("plain") or []} for og in old.get("groups", []) if og.get("plain")}
+        og["id"]: {"ticker": _contract(og), "rows": {x["label"]: x.get("pct") for x in og.get("plain") or []}}
+        for og in old.get("groups", []) if og.get("plain")}
     write("odds.json", {"updated": now_iso(), "source": "Kalshi", "groups": groups, "current": current, "base": base, "baseDay": base_day,
                         "plainBase": plain_base})
 
@@ -1519,6 +1658,26 @@ def day_numbers(tiles, es=None, tn=None):
             "bp": tn["chg"] * 100 if tn and tn.get("chg") is not None else None}
 
 
+def _fomc_line(day):
+    """One sentence on the FOMC decision released on this session's date (from fed.json), or None."""
+    if not day:
+        return None
+    key = day.isoformat() if hasattr(day, "isoformat") else str(day)
+    meets = (read("fed.json", {}) or {}).get("meetings") or []
+    m = next((x for x in meets if x.get("date") == key and (x.get("decision") or {}).get("range")), None)
+    if not m:
+        return None
+    lo, hi = m["decision"]["range"]
+    prev = next((x for x in meets if x.get("date") == m.get("prev")), None)
+    p_hi = ((prev or {}).get("decision") or {}).get("range", [None, None])[1]
+    vote = m.get("vote") or {}
+    tally = f" (vote {vote['for']}–{vote['against']})" if vote.get("for") is not None else ""
+    if p_hi is None or abs(hi - p_hi) < 1e-9:
+        return f"The Fed held its target range at {lo:.2f}–{hi:.2f}%{tally}."
+    move = abs(hi - p_hi) * 100
+    return f"The Fed {'raised' if hi > p_hi else 'cut'} its target range {move:.0f} bp to {lo:.2f}–{hi:.2f}%{tally}."
+
+
 def _rate_read(bp, ixic, spx, rut, secs, past):
     """What a 3bp+ move in the 10-year meant that day, said only as far as the stocks it names actually moved that way."""
     sec = {s["name"]: s.get("pct") for s in secs}
@@ -1542,7 +1701,8 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     clock = clock or market_clock()
     pct = lambda k: (tiles.get(k) or {}).get("pct")  # noqa: E731
     f1 = lambda v: f"{v:+.1f}%"  # noqa: E731
-    secs = sorted(dash.get("sectors", []), key=lambda x: x.get("pct") or 0)
+    # a sector with no change yet is skipped, so one missing value can't stop the Digest from being written
+    secs = sorted((x for x in dash.get("sectors", []) if isinstance(x.get("pct"), (int, float)) and x.get("name")), key=lambda x: x["pct"])
     spx, ixic, dji, rut = pct("spx"), pct("ixic"), pct("dji"), pct("rut")
     vx = tiles.get("vix") or {}
     br = dash.get("breadth") or {}
@@ -1582,9 +1742,14 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     if _futures_window(clock, es):   # futures only matter until the next session starts
         p = es["pct"]
         bits.append(f"S&P futures are {'up' if p > 0.15 else 'down' if p < -0.15 else 'flat'}" + (f" {abs(p):.2f}%" if abs(p) > 0.15 else "") + f" ahead of {_next_open_label(clock)}.")
+    fomc_line = _fomc_line(sess)
+    if fomc_line:  # a Fed decision is the story of the day it lands: say it right after the index line
+        bits.insert(1, fomc_line)
     lede = " ".join(bits)
     # ---- what's moving ----
     pts = []
+    if fomc_line:
+        pts.append({"lead": "Fed decision.", "body": fomc_line + " See the Fed Day Redline for the statement changes and the market reaction."})
     if None not in (spx, ixic, dji, rut):
         if rut - spx >= 0.7:
             read = "Small caps are outrunning large caps. That usually means falling yields or improving growth expectations, because small companies borrow more and are more rate-sensitive."
@@ -1805,8 +1970,16 @@ def digest():
         t = tiles.get(tid)
         if t:
             macro_rows.append({"n": name, "tag": tag, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2), "time": t.get("time")})
-    world = [x for x in (quote("^STOXX50E", "Euro Stoxx 50", "EUROPE"), quote("^FTSE", "FTSE 100", "UK"), quote("^N225", "Nikkei 225", "JAPAN"),
-                         quote("^HSI", "Hang Seng", "HK")) if x]
+    # world indexes come from the same snapshot as the tiles (which use each market's real prior close), so the Digest
+    # and the dashboard can't disagree (audit F-H3: Hang Seng -0.57% here vs -0.08% on the tiles); a separate fetch only
+    # when the tile is missing
+    def world_row(tid, sym, name, tag):
+        t = tiles.get(tid)
+        if t and t.get("price") is not None:
+            return {"n": name, "tag": tag, "sym": sym, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2), "time": t.get("time")}
+        return quote(sym, name, tag)
+    world = [x for x in (world_row("sx5e", "^STOXX50E", "Euro Stoxx 50", "EUROPE"), world_row("ftse", "^FTSE", "FTSE 100", "UK"),
+                         world_row("n225", "^N225", "Nikkei 225", "JAPAN"), world_row("hsi", "^HSI", "Hang Seng", "HK")) if x]
     # key levels: prior close vs 50- and 200-day averages and the 52-week range
     levels = []
     for sym, name in (("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq Comp."), ("^RUT", "Russell 2000"), ("^DJI", "Dow Jones")):
@@ -1923,7 +2096,8 @@ def digest():
     br2 = dash.get("breadth")
     if br2 and br2.get("n"):
         tone_bits.append(f"{br2['adv']} of {br2['n']} S&P 500 stocks " + (f"rose on {past_day}" if past_day else "are up"))
-    secs = sorted(dash.get("sectors", []), key=lambda x: x.get("pct") or 0)
+    # a sector with no change yet is skipped, so one missing value can't stop the Digest from being written
+    secs = sorted((x for x in dash.get("sectors", []) if isinstance(x.get("pct"), (int, float)) and x.get("name")), key=lambda x: x["pct"])
     if len(secs) >= 2:
         tone_bits.append(f"{secs[-1]['name']} {'led' if past_day else 'leads'} ({secs[-1]['pct']:+.1f}%) and {secs[0]['name']} {'lagged' if past_day else 'lags'} ({secs[0]['pct']:+.1f}%)")
     lvl_reads = [{"n": l["n"], "read": _trend_read(l)} for l in levels if l.get("vs50") is not None and l.get("vs200") is not None]
@@ -1998,6 +2172,18 @@ def screener_basis(rows, groups, quotes_basis, refs, has_gaap):
     return factor
 
 
+_PRODUCT = re.compile(r"\b(ETFs?|ETNs?|Trust II|Funds?|ProShares|iShares|SPDR|Physical Gold|Physical Silver|Notes? due)\b", re.I)
+
+
+def _not_a_company(sym, name, exch, live_caps):
+    """An exchange-traded product rather than an operating company: its name says so, or Nasdaq's stock list
+    (which leaves out ETFs, ETNs and trusts) does not carry a listed symbol. The list check runs only when Nasdaq
+    returned a full list, and never for OTC names (Nasdaq's list has no OTC stocks)."""
+    if _PRODUCT.search(name or ""):
+        return True
+    return len(live_caps) >= 3000 and sym not in live_caps and exch.upper() not in ("OTC", "")
+
+
 def screener():
     """Stock screener table: price history for every listed stock with 13F coverage plus the S&P 1,500, joined to SEC fundamentals."""
     import glob as _glob
@@ -2069,6 +2255,8 @@ def screener():
         has_fund = gaap or bs.get("shares") is not None
         if not has_fund and not idx:
             continue  # ETFs, funds and trusts carry no company financials in the SEC data
+        if not idx and _not_a_company(sym, row[cols.index("name")] or "", row[cols.index("exch")] or "", live_caps):
+            continue  # ETNs, ETFs and commodity trusts: some file 10-Ks, and an issuer's ETN shares the issuer's SEC number
         px = pf["px"]
         so_all = (own or {}).get("soTotal") or so  # market cap counts every share class
         nm = mem.get("names", {}).get(sym) or row[cols.index("name")] or ""
@@ -2096,8 +2284,11 @@ def screener():
         else:
             eps = f.get("eps") * k if (k and f.get("eps") is not None) else f.get("eps")
             dps = f.get("dps") * k if (k and f.get("dps") is not None) else f.get("dps")
-        if x["capK"] in ("all", "ref", "q") and mcap and f.get("ni") and f["ni"] > 0:
-            pe = mcap / (f["ni"] / 1e6)  # whole-company value over whole-company earnings: same for every share class
+        ttm = ((fund.get("ttm") or {}).get(x["cik"]) if x["cik"] else None)
+        if mcap and ttm and ttm > 0 and x["capK"] not in ("u", "x"):
+            pe = mcap / (ttm / 1e6)  # trailing 12 months, whole-company value over whole-company earnings (any share class)
+        elif x["capK"] in ("all", "ref", "q") and mcap and f.get("ni") and f["ni"] > 0:
+            pe = mcap / (f["ni"] / 1e6)
         else:
             pe = px / eps if eps and eps > 0 and px else None
         fcf = (f.get("ocf") - f.get("capex")) if (f.get("ocf") is not None and f.get("capex") is not None) else None
@@ -2122,7 +2313,8 @@ def screener():
             "divY": (lambda v: v if v is not None and v <= 25 else None)(r(dps / px * 100, 2) if dps is not None and px and dps >= 0 else None),
             "debtEq": r(bs["liab"] / bs["equity"], 2) if bs.get("liab") is not None and bs.get("equity") and bs["equity"] > 0 else None,
             "cash": r(bs["cash"] / 1e6, 0) if bs.get("cash") is not None else None,
-            "inst": tr.get("inst"), "holders": tr.get("holders"), "instChg": tl.get("instChg"),
+            # 13F totals over 100% (shares on loan reported by both sides, double-counted managers) aren't a real share
+            "inst": tr.get("inst") if tr.get("inst") is None or tr.get("inst") <= 100 else None, "holders": tr.get("holders"), "instChg": tl.get("instChg"),
             "earnDays": (date.fromisoformat(nxt[sym]) - today).days if sym in nxt else None})
         out_rows.append(out)
     rows = out_rows
@@ -2152,7 +2344,40 @@ def notes():
     record("data notes", True, note=(n or {}).get("month") if isinstance(n, dict) else "no note due")
 
 
+def _macro_target(raw, last):
+    if "DFEDTARL" not in raw:
+        return {"target": None}
+    lo, hi, asof = fed_target(last("DFEDTARL")[1], last("DFEDTARU")[1], last("DFEDTARU")[0])
+    return {"target": [lo, hi], "targetAsOf": asof}
+
+
+def fed_target(lo, hi, asof):
+    """Current fed funds target range. FRED's DFEDTARL/DFEDTARU lag a decision by a day or more, so the newest FOMC
+    decision in fed.json wins when it is at least as new as FRED's last reading. Returns (lo, hi, as-of date)."""
+    meets = [m for m in (read("fed.json", {}) or {}).get("meetings") or [] if (m.get("decision") or {}).get("range")]
+    m = max(meets, key=lambda x: x["date"], default=None)
+    if m and (asof is None or m["date"] >= asof):
+        return m["decision"]["range"][0], m["decision"]["range"][1], m["date"]
+    return lo, hi, asof
+
+
+def _target_text(lo, hi):
+    return f"Target {lo:.2f}–{hi:.2f}%"
+
+
 def fed():
-    """Fed Day Redline: FOMC statements, their word-level changes and the market reaction (pipeline/fed.py)."""
+    """Fed Day Redline: FOMC statements, their word-level changes and the market reaction (pipeline/fed.py).
+    A new decision also updates the target range in macro.json right away (the dashboard, Fed and Macro pages read it),
+    instead of waiting a day for FRED."""
     from . import fed as _fed
-    return _fed.job_fed()
+    out = _fed.job_fed()
+    mac = read("macro.json")
+    if mac and mac.get("target"):
+        lo, hi, asof = fed_target(mac["target"][0], mac["target"][1], mac.get("targetAsOf"))
+        if [lo, hi] != mac["target"]:
+            mac["target"], mac["targetAsOf"] = [lo, hi], asof
+            for t in mac.get("tiles") or []:
+                if t.get("id") == "DFF":
+                    t["period"] = _target_text(lo, hi)
+            write("macro.json", mac)
+    return out

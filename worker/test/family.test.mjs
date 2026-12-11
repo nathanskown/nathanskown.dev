@@ -1,0 +1,619 @@
+// Tests for the private family archive (worker/family.js): nothing under /family or /family-media without a session,
+// wrong passwords refused and throttled, no-index headers everywhere, and the public site left as it was.
+// Fake data only. The database is a real SQLite copy of worker/family-migrations, run in memory.
+// Run: node --test worker/test/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import { readFileSync, readdirSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+
+register("data:text/javascript," + encodeURIComponent(`
+  export async function resolve(spec, ctx, next) {
+    if (spec === "cloudflare:workers") return { url: "data:text/javascript,export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }", shortCircuit: true };
+    return next(spec, ctx);
+  }
+  // wrangler bundles plain JSON imports (worker/redrawn.js); Node wants an import attribute, so load them here
+  export async function load(url, ctx, next) {
+    if (url.startsWith("file:") && url.endsWith(".json")) {
+      const { readFile } = await import("node:fs/promises");
+      return { format: "json", source: await readFile(new URL(url), "utf8"), shortCircuit: true };
+    }
+    return next(url, ctx);
+  }`));
+// the Workers HTMLRewriter (adds script nonces) does not exist in Node; pages pass through unchanged here
+globalThis.HTMLRewriter ??= class { on() { return this; } transform(r) { return r; } };
+
+const fam = await import("../family.js");
+const pages = await import("../family-pages.js");
+const site = (await import("../index.js")).default;
+
+/* ---------- fakes ---------- */
+
+// D1-shaped wrapper around node:sqlite
+function fakeD1() {
+  const db = new DatabaseSync(":memory:");
+  db.exec("PRAGMA foreign_keys = ON");
+  const dir = new URL("../family-migrations/", import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => /^\d{4}_[a-z0-9_]+\.sql$/.test(x)).sort()) db.exec(readFileSync(new URL(f, dir), "utf8"));
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    first: async () => db.prepare(sql).get(...args) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    run: async () => { db.prepare(sql).run(...args); return { success: true }; },
+    _q: () => (/^\s*SELECT/i.test(sql) ? { results: db.prepare(sql).all(...args) } : (db.prepare(sql).run(...args), { success: true })),
+  });
+  return { prepare: (sql) => stmt(sql), batch: async (list) => list.map((x) => x._q()), raw: db };
+}
+
+function fakeR2(files) {
+  return {
+    async get(key) {
+      if (!(key in files)) return null;
+      const bytes = new TextEncoder().encode(files[key]);
+      return { body: bytes, size: bytes.length, range: undefined };
+    },
+  };
+}
+
+const PASSWORD = "correct horse battery staple (test only)";
+const HASH = await fam.hashPassword(PASSWORD, 50000); // fewer rounds than production keeps the tests quick
+const SECRET = "test-secret-".padEnd(48, "x");
+
+function seed(db) {
+  const now = "2026-12-01T00:00:00Z";
+  db.raw.exec(`
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('ada-example', 'Ada', 'Example', 'Testperson', 1901, '1980-03-02', 0, 'Example', 'Fake bio.', 'confirmed', 'Made-up test record', '${now}');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('bob-sample', 'Bob', 'Sample', NULL, 1899, '1975', 0, 'Example', NULL, 'unconfirmed', 'https://example.com/fake', '${now}');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('cy-example', 'Cy', 'Testperson', NULL, 1990, NULL, 1, 'Example', NULL, 'confirmed', 'Made-up test record', '${now}');
+    INSERT INTO deceased_places VALUES ('ada-example', 'Faketown', NULL, NULL);
+    INSERT INTO relationships VALUES ('ada-example', 'cy-example', 'parent', 'confirmed', 'fake', '${now}');
+    INSERT INTO relationships VALUES ('ada-example', 'bob-sample', 'spouse', 'unconfirmed', 'fake', '${now}');
+    INSERT INTO items (id, type, title, date, caption, mime, r2_original, r2_thumb, status, source, updated_at) VALUES ('0123456789abcdef', 'photo', 'Fake picnic', '1950', 'Not a real photo.', 'image/jpeg', 'items/0123456789abcdef/original.jpg', 'items/0123456789abcdef/thumb.webp', 'confirmed', 'test', '${now}');
+    INSERT INTO item_people VALUES ('0123456789abcdef', 'ada-example');
+    INSERT INTO item_people VALUES ('0123456789abcdef', 'cy-example');
+  `);
+}
+
+function makeEnv(extra = {}) {
+  const db = fakeD1();
+  seed(db);
+  return {
+    FAMILY_PASSWORD_HASH: HASH,
+    FAMILY_SESSION_SECRET: SECRET,
+    FAMILY_SESSION_VERSION: "1",
+    FAMILY_DB: db,
+    FAMILY_MEDIA: fakeR2({ "items/0123456789abcdef/original.jpg": "JPEGDATA", "items/0123456789abcdef/thumb.webp": "WEBPDATA" }),
+    ASSETS: { fetch: async (req) => new Response("<!doctype html><title>public</title><p>public page</p>", { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } }) },
+    ...extra,
+  };
+}
+
+const BASE = "https://nathanskown.dev";
+let ipCounter = 0;
+function req(path, { method = "GET", cookie, body, ip } = {}) {
+  const headers = { "CF-Connecting-IP": ip || `198.51.100.${(ipCounter++ % 250) + 1}` };
+  if (cookie) headers.cookie = cookie;
+  if (body != null) headers["content-type"] = "application/x-www-form-urlencoded";
+  return new Request(BASE + path, { method, headers, body, redirect: "manual" });
+}
+const call = (env, path, opts) => site.fetch(req(path, opts), env, { waitUntil() {} });
+
+async function login(env, password = PASSWORD, ip) {
+  return call(env, "/family/login", { method: "POST", body: new URLSearchParams({ password, next: "/family/" }).toString(), ip });
+}
+
+function cookieFrom(resp) {
+  const all = resp.headers.getSetCookie();
+  const one = all.find((c) => c.includes("Path=/family;"));
+  return one ? one.split(";")[0] : null;
+}
+
+const PROTECTED = [
+  "/family", "/family/", "/family/?q=ada", "/family/p/ada-example", "/family/p/nobody-here", "/family/i/0123456789abcdef",
+  "/family/i/ffffffffffffffff", "/family/anything/else", "/family/logoutx", "/family-media", "/family-media/",
+  "/family-media/items/0123456789abcdef/original.jpg", "/family-media/items/0123456789abcdef/thumb.webp",
+  "/family-media/../family/", "/family/p/ada-example/",
+];
+
+function assertFamilyHeaders(resp, path) {
+  assert.equal(resp.headers.get("x-robots-tag"), "noindex, nofollow, noarchive", path);
+  assert.equal(resp.headers.get("cache-control"), "private, no-store", path);
+}
+
+/* ---------- tests ---------- */
+
+test("password hash: right password passes, wrong ones fail, bad hash strings never pass", async () => {
+  assert.ok(await fam.verifyPassword(PASSWORD, HASH));
+  assert.ok(!(await fam.verifyPassword(PASSWORD + " ", HASH)));
+  assert.ok(!(await fam.verifyPassword("", HASH)));
+  assert.ok(!(await fam.verifyPassword(PASSWORD, "")));
+  assert.ok(!(await fam.verifyPassword(PASSWORD, "plain-text-password")));
+  assert.ok(!(await fam.verifyPassword(PASSWORD, HASH.replace("$50000$", "$1000$")))); // too few rounds refused
+  assert.match(HASH, /^pbkdf2_sha256\$50000\$[A-Za-z0-9_-]{22}\$[A-Za-z0-9_-]{43}$/);
+  assert.ok(fam.constantTimeEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2])));
+  assert.ok(!fam.constantTimeEqual(new Uint8Array([1, 2]), new Uint8Array([1, 3])));
+  assert.ok(!fam.constantTimeEqual(new Uint8Array([1, 2]), new Uint8Array([1, 2, 3])));
+});
+
+test("the hash script writes the same format the Worker reads", async () => {
+  const { makeHash } = await import("../../tools/family_password_hash.mjs");
+  const h = await makeHash("another fake password", 50000);
+  assert.ok(await fam.verifyPassword("another fake password", h));
+  assert.ok(!(await fam.verifyPassword("another fake passwore", h)));
+});
+
+test("session cookie: signed, versioned, expires after 90 days", async () => {
+  const env = { FAMILY_SESSION_SECRET: SECRET, FAMILY_SESSION_VERSION: "1" };
+  const v = await fam.makeSession(env);
+  assert.ok(await fam.checkSession(env, v));
+  assert.ok(!(await fam.checkSession({ ...env, FAMILY_SESSION_VERSION: "2" }, v)), "bumping the version logs everyone out");
+  assert.ok(!(await fam.checkSession({ ...env, FAMILY_SESSION_SECRET: SECRET + "y" }, v)), "other secret");
+  const [ver, exp, sig] = v.split(".");
+  assert.ok(!(await fam.checkSession(env, `${ver}.${Number(exp) + 1}.${sig}`)), "edited expiry");
+  assert.ok(!(await fam.checkSession(env, v, Date.now() + 91 * 86400e3)), "expired");
+  assert.ok(await fam.checkSession(env, v, Date.now() + 89 * 86400e3));
+  assert.ok(!(await fam.checkSession(env, "1.9999999999.AAAA")));
+  assert.equal(await fam.makeSession({ FAMILY_SESSION_SECRET: "short" }), null, "a short secret keeps it locked");
+  const cookies = fam.sessionCookies(v);
+  for (const c of cookies) assert.match(c, /HttpOnly; Secure; SameSite=Lax; Max-Age=7776000$/);
+  assert.deepEqual(cookies.map((c) => /Path=([^;]+)/.exec(c)[1]), ["/family", "/family-media"]);
+});
+
+test("without a session every /family and /family-media path is locked", async () => {
+  const env = makeEnv();
+  for (const cookie of [undefined, "nskn_family=garbage", "nskn_family=1.9999999999.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "other=1"]) {
+    for (const path of PROTECTED) {
+      for (const method of ["GET", "HEAD", "POST"]) {
+        const r = await call(env, path, { method, cookie });
+        const text = await r.text();
+        assertFamilyHeaders(r, path);
+        assert.ok([301, 303, 401].includes(r.status), `${method} ${path} -> ${r.status}`);
+        if (r.status === 303) assert.match(r.headers.get("location"), /^\/family\/login/, path);
+        if (r.status === 301) assert.equal(r.headers.get("location"), "https://nathanskown.dev/family/", path); // /family/.. normalised
+        assert.ok(!/Ada|Bob|Testperson|Fake picnic|JPEGDATA|WEBPDATA/.test(text), `${method} ${path} leaked data`);
+      }
+    }
+  }
+});
+
+test("media paths never redirect to a page and never answer without a session", async () => {
+  const env = makeEnv();
+  const r = await call(env, "/family-media/items/0123456789abcdef/original.jpg");
+  assert.equal(r.status, 401);
+  assertFamilyHeaders(r);
+});
+
+test("the login page is the only thing served without a session, and it is marked noindex", async () => {
+  const env = makeEnv();
+  const r = await call(env, "/family/login");
+  assert.equal(r.status, 200);
+  assertFamilyHeaders(r);
+  const page = await r.text();
+  assert.match(page, /type="password"/);
+  assert.match(page, /noindex/);
+  assert.ok(!/Ada|Example branch/.test(page));
+});
+
+test("a wrong password is refused and gives no cookie; the right one logs in", async () => {
+  const env = makeEnv();
+  const bad = await login(env, "wrong password");
+  assert.equal(bad.status, 401);
+  assert.equal(bad.headers.getSetCookie().length, 0);
+  assertFamilyHeaders(bad);
+  const good = await login(env);
+  assert.equal(good.status, 303);
+  assert.equal(good.headers.get("location"), "/family/");
+  assertFamilyHeaders(good);
+  const cookie = cookieFrom(good);
+  assert.ok(cookie && cookie.startsWith("nskn_family="));
+
+  const home = await call(env, "/family/", { cookie });
+  assert.equal(home.status, 200);
+  assertFamilyHeaders(home);
+  const html = await home.text();
+  assert.match(html, /The Family Tree/);
+  assert.match(html, /Ada Example \(Testperson\)/);
+
+  const media = await call(env, "/family-media/items/0123456789abcdef/thumb.webp", { cookie });
+  assert.equal(media.status, 200);
+  assert.equal(media.headers.get("content-type"), "image/webp");
+  assertFamilyHeaders(media);
+  assert.equal(await media.text(), "WEBPDATA");
+
+  const nokey = await call(env, "/family-media/secret.html", { cookie });
+  assert.equal(nokey.status, 404, "only item keys can be read from the bucket");
+
+  const out = await call(env, "/family/logout", { cookie });
+  assert.equal(out.status, 303);
+  assert.ok(out.headers.getSetCookie().every((c) => /Max-Age=0/.test(c)));
+});
+
+test("a login from another site is refused", async () => {
+  const env = makeEnv();
+  const r = await site.fetch(new Request(BASE + "/family/login", {
+    method: "POST", body: "password=" + encodeURIComponent(PASSWORD),
+    headers: { origin: "https://evil.example", "content-type": "application/x-www-form-urlencoded" },
+  }), env, {});
+  assert.equal(r.status, 403);
+  assert.equal(r.headers.getSetCookie().length, 0);
+});
+
+test("after-login address stays inside /family/", () => {
+  assert.equal(fam.safeNext("/family/p/ada-example"), "/family/p/ada-example");
+  assert.equal(fam.safeNext("https://evil.example/"), "/family/");
+  assert.equal(fam.safeNext("//evil.example/family/"), "/family/");
+  assert.equal(fam.safeNext("/family//evil.example"), "/family/");
+  assert.equal(fam.safeNext("/family/../wip/"), "/family/");
+  assert.equal(fam.safeNext("/family/login"), "/family/");
+});
+
+test("the throttle trips after 10 wrong guesses in 15 minutes, even for the right password", async () => {
+  const env = makeEnv();
+  const ip = "203.0.113.77";
+  for (let i = 0; i < fam.THROTTLE.perVisitor; i++) assert.equal((await login(env, "wrong " + i, ip)).status, 401, "try " + i);
+  const blocked = await login(env, "wrong again", ip);
+  assert.equal(blocked.status, 429);
+  assertFamilyHeaders(blocked);
+  const right = await login(env, PASSWORD, ip);
+  assert.equal(right.status, 429, "locked out, right password or not");
+  assert.equal(right.headers.getSetCookie().length, 0);
+  // another visitor is not affected
+  assert.equal((await login(env, PASSWORD, "203.0.113.78")).status, 303);
+  // stored as a keyed hash, never the raw address
+  const keys = env.FAMILY_DB.raw.prepare("SELECT k FROM login_throttle").all().map((r) => r.k);
+  assert.ok(keys.every((k) => !k.includes("203.0.113")));
+  // the window ends after 15 minutes
+  const later = Date.now() + 16 * 60e3;
+  const tk = [{ k: keys.find((k) => k.startsWith("ip:")), limit: fam.THROTTLE.perVisitor }];
+  assert.ok(await fam.isThrottled(env.FAMILY_DB, tk));
+  assert.ok(!(await fam.isThrottled(env.FAMILY_DB, tk, later)));
+});
+
+test("everyone together is capped too (many addresses guessing)", async () => {
+  const db = fakeD1();
+  const keys = [{ k: "all", limit: fam.THROTTLE.everyone }];
+  for (let i = 0; i < fam.THROTTLE.everyone; i++) await fam.recordFailure(db, keys);
+  assert.ok(await fam.isThrottled(db, keys));
+});
+
+test("not set up (a secret or the database missing) means locked, never open", async () => {
+  for (const missing of ["FAMILY_PASSWORD_HASH", "FAMILY_SESSION_SECRET", "FAMILY_DB"]) {
+    const env = makeEnv({ [missing]: undefined });
+    const r = await login(env);
+    assert.equal(r.status, 503, missing);
+    assert.equal(r.headers.getSetCookie().length, 0);
+    assert.equal((await call(env, "/family/")).status, 303, missing);
+    assert.equal((await call(env, "/family-media/items/0123456789abcdef/original.jpg")).status, 401, missing);
+  }
+});
+
+test("pages: person, item, search, living people show only name, birth year and relationships", async () => {
+  const env = makeEnv();
+  const cookie = cookieFrom(await login(env));
+  const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(ada, />Confirmed</);
+  assert.match(ada, /<h1 class="name">Ada Example \(Testperson\)<\/h1>/, "maiden surname first, married in parentheses");
+  assert.ok(!/née/.test(ada));
+  assert.match(ada, /alt="[^"]*Not a real photo\."/, "photo alt text comes from the title and caption");
+  assert.match(ada, /Made-up test record/);
+  assert.match(ada, /Faketown/);
+  assert.match(ada, /loading="lazy"/);
+  assert.match(ada, /\/family-media\/items\/0123456789abcdef\/thumb\.webp/);
+  assert.match(ada, /Spouses[\s\S]*Bob Sample[\s\S]*>Unconfirmed</);
+
+  const cy = await (await call(env, "/family/p/cy-example", { cookie })).text();
+  assert.match(cy, /Cy Testperson/);
+  assert.match(cy, /1990/);
+  assert.match(cy, /Parents[\s\S]*Ada Example \(Testperson\)/);
+  assert.ok(!/Died|Birthplace|Buried|Place of death/.test(cy), "no death or place fields for the living");
+
+  const item = await (await call(env, "/family/i/0123456789abcdef", { cookie })).text();
+  assert.match(item, /Fake picnic/);
+  assert.match(item, /Not a real photo\./);
+  assert.match(item, /src="\/family-media\/items\/0123456789abcdef\/original\.jpg"/);
+
+  const search = await (await call(env, "/family/?q=testPERSON", { cookie })).text();
+  assert.match(search, /2 found/);
+  const none = await call(env, "/family/p/nobody-here", { cookie });
+  assert.equal(none.status, 404);
+  assertFamilyHeaders(none);
+
+  const xss = await (await call(env, "/family/?q=%3Cscript%3Ealert(1)%3C/script%3E", { cookie })).text();
+  assert.ok(!xss.includes("<script>alert"));
+});
+
+test("the database refuses place fields for living people and records without status or source", () => {
+  const db = fakeD1().raw;
+  db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('liv-one', 'Liv', NULL, NULL, 1985, NULL, 1, 'Example', NULL, 'confirmed', 'fake', 'x')`);
+  assert.throws(() => db.exec(`INSERT INTO deceased_places VALUES ('liv-one', 'Faketown', NULL, NULL)`), /living/);
+  db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('old-one', 'Old', NULL, NULL, 1885, '1950', 0, 'Example', NULL, 'confirmed', 'fake', 'x')`);
+  db.exec(`INSERT INTO deceased_places VALUES ('old-one', 'Faketown', NULL, NULL)`);
+  assert.throws(() => db.exec(`UPDATE persons SET is_living = 1, death_date = NULL WHERE id = 'old-one'`), /living/);
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('no-src', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'confirmed', '  ', 'x')`));
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('no-sts', 'X', NULL, NULL, 1900, NULL, 0, 'Example', NULL, 'maybe', 'fake', 'x')`));
+  assert.throws(() => db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('liv-two', 'X', NULL, NULL, 1990, NULL, 1, 'Example', 'a bio', 'confirmed', 'fake', 'x')`));
+  const cols = db.prepare("SELECT name FROM pragma_table_info('persons')").all().map((r) => r.name);
+  assert.ok(!cols.some((c) => /place|city|residence|address|lat|lon|coord/.test(c)), "no place column on persons");
+});
+
+const tree = await import("../family-tree.js");
+
+// a made-up family: "me", two parents, four grandparents, one great-grandparent, an aunt and her child, an in-law
+const P = (id, given, maiden, married, birth_year, extra = {}) => ({ id, given_name: given, maiden_name: maiden, married_name: married, birth_year, death_date: null, is_living: 0, status: "confirmed", ...extra });
+const FAM = [
+  P("gg", "Gus", "Alder", null, 1850), P("ga", "Abe", "Alder", null, 1880), P("gb", "Bea", "Birch", "Alder", 1882),
+  P("gc", "Cal", "Cedar", null, 1885), P("gd", "Dot", "Dunn", "Cedar", 1887),
+  P("dad", "Ed", "Alder", null, 1910), P("mom", "Fay", "Cedar", "Alder", 1912), P("aunt", "Gil", "Alder", null, 1914),
+  P("cousin", "Hal", "Alder", null, 1940), P("inlaw", "Ivy", "Elm", null, 1916), P("me", "Jo", "Alder", null, 1945, { is_living: 1 }),
+  P("stray", "Kit", "Fir", null, 1900),
+];
+const R = (a, b, type = "parent") => ({ person_a: a, person_b: b, type });
+const FAM_RELS = [
+  R("gg", "ga"), R("ga", "dad"), R("gb", "dad"), R("ga", "aunt"), R("gb", "aunt"), R("gc", "mom"), R("gd", "mom"),
+  R("dad", "me"), R("mom", "me"), R("aunt", "cousin"), R("ga", "gb", "spouse"), R("gc", "gd", "spouse"),
+  R("dad", "mom", "spouse"), R("aunt", "inlaw", "spouse"),
+];
+
+test("tree: four family lines from the grandparents, father's side first", () => {
+  const g = tree.familyGraph(FAM, FAM_RELS);
+  assert.equal(tree.chooseRoot(g, "me"), "me");
+  const lines = tree.familyLines(g, "me");
+  assert.deepEqual(lines.map((l) => l.gp), ["ga", "gb", "gc", "gd"]);
+  assert.deepEqual(lines.map((l) => l.key), ["alder", "birch", "cedar", "dunn"]);
+  const alder = lines[0].members;
+  for (const id of ["gg", "ga", "dad", "aunt", "cousin", "inlaw", "me"]) assert.ok(alder.has(id), id);
+  assert.ok(!alder.has("gc") && !alder.has("stray"));
+  assert.ok(lines[2].members.has("mom") && !lines[2].members.has("aunt"));
+});
+
+test("tree: parents above children, spouses side by side, nobody overlaps, loops do not hang", () => {
+  const g = tree.familyGraph(FAM, FAM_RELS);
+  const ids = new Set(FAM.map((p) => p.id));
+  const lay = tree.layoutTree(g, ids, "me");
+  assert.equal(lay.pos.size, FAM.length, "everyone placed once");
+  for (const [par, kid] of FAM_RELS.filter((r) => r.type === "parent").map((r) => [r.person_a, r.person_b])) {
+    assert.ok(lay.pos.get(par).y < lay.pos.get(kid).y, `${par} above ${kid}`);
+  }
+  assert.equal(lay.pos.get("dad").y, lay.pos.get("mom").y);
+  const boxes = [...lay.pos.values()];
+  for (let i = 0; i < boxes.length; i++) for (let k = i + 1; k < boxes.length; k++) {
+    const a = boxes[i], b = boxes[k];
+    assert.ok(a.y !== b.y || Math.abs(a.x - b.x) >= tree.BOX.w, "boxes on a row do not overlap");
+  }
+  assert.ok(lay.pos.get("stray").y >= Math.max(...FAM.filter((p) => p.id !== "stray").map((p) => lay.pos.get(p.id).y)), "unconnected people go last");
+  const paths = tree.treePaths(lay);
+  assert.ok(paths.families.length >= 4 && paths.couples.length >= 3);
+  // a family with no link to the main tree still gets parents above children, below the main tree
+  const apart = tree.familyGraph([...FAM, P("st-kid", "Lu", "Fir", null, 1930)], [...FAM_RELS, R("stray", "st-kid")]);
+  const al = tree.layoutTree(apart, new Set([...ids, "st-kid"]), "me");
+  assert.ok(al.pos.get("stray").y < al.pos.get("st-kid").y);
+  assert.ok(al.pos.get("stray").y > al.pos.get("me").y);
+  const loop = tree.familyGraph([P("p", "P", null, null, 1), P("q", "Q", null, null, 2)], [R("p", "q"), R("q", "p")]);
+  assert.ok(tree.layoutTree(loop, new Set(["p", "q"]), "p"));
+});
+
+test("tree page: whole family, line filter without JavaScript, names escaped in the drawing and the data", async () => {
+  const evil = P("evil", `<img src=x onerror=alert(1)>`, `</script><script>alert(2)//`, null, 1950);
+  const view = pages.buildTreeView([...FAM, evil], [...FAM_RELS, R("aunt", "evil")], "me");
+  assert.equal(view.root, "me");
+  assert.deepEqual(Object.keys(view.layouts).sort(), ["alder", "all", "birch", "cedar", "dunn"]);
+
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec("DELETE FROM item_people; DELETE FROM relationships; DELETE FROM deceased_places; DELETE FROM persons;");
+  const ins = db.prepare("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES (?, ?, ?, ?, ?, NULL, ?, 'Example', NULL, 'confirmed', 'Made-up test record', '2026-12-01')");
+  for (const p of [...FAM, evil]) ins.run(p.id, p.given_name, p.maiden_name, p.married_name, p.birth_year, p.is_living);
+  const rel = db.prepare("INSERT INTO relationships VALUES (?, ?, ?, 'confirmed', 'fake', '2026-12-01')");
+  for (const r of [...FAM_RELS, R("aunt", "evil")]) rel.run(r.person_a, r.person_b, r.type);
+  db.exec("INSERT INTO settings VALUES ('root_person', 'me')");
+  const cookie = cookieFrom(await login(env));
+
+  const home = await (await call(env, "/family/", { cookie })).text();
+  assert.match(home, /The Family Tree/);
+  assert.match(home, /aria-current="true"[^>]*>[\s\S]*?Whole family/);
+  for (const s of ["Alder", "Birch", "Cedar", "Dunn"]) assert.match(home, new RegExp(`href="/family/\\?line=${s.toLowerCase()}"`));
+  assert.match(home, /href="\/family\/p\/cousin"/, "every name is a link, so the tree works without JavaScript");
+  assert.ok(!home.includes("<img src=x"), "names are escaped in the drawing");
+  assert.ok(!home.includes("</script><script>alert(2)"), "names cannot close the data block");
+  const data = JSON.parse(/<script type="application\/json" id="tree-data">([^<]*)<\/script>/.exec(home)[1]);
+  assert.equal(data.sel, "all");
+  assert.equal(data.lay.all.n, FAM.length, "everyone with a recorded link is drawn");
+  assert.match(home, /Also in the archive, not connected to the tree[\s\S]*href="\/family\/p\/stray"/, "someone with no link is listed under the tree");
+  assert.match(home, /<button type="button" id="vhome">Start with Jo<\/button><button type="button" id="vall">Show the whole tree<\/button>/);
+  const az = await (await call(env, "/family/people", { cookie })).text();
+  assert.match(az, /Everyone in the archive/);
+  assert.match(az, /Grandparents · \d+[\s\S]*Everyone, A–Z[\s\S]*href="\/family\/p\/stray"/);
+
+  const cedar = await (await call(env, "/family/?line=cedar", { cookie })).text();
+  assert.match(cedar, /href="\/family\/\?line=cedar" data-l="cedar" class="on" aria-current="true"/);
+  const cdata = JSON.parse(/id="tree-data">([^<]*)</.exec(cedar)[1]);
+  assert.equal(cdata.sel, "cedar");
+  assert.ok(cdata.lay.cedar.p.mom && !cdata.lay.cedar.p.aunt);
+  assert.match(cedar, /class="pl[^"]*gone[^"]*" data-id="aunt"/, "people outside the line are hidden, not removed");
+  const bad = await (await call(env, "/family/?line=%22%3E%3Cb%3E", { cookie })).text();
+  assert.ok(!bad.includes('"><b>'));
+
+  const focus = await (await call(env, "/family/?focus=cousin", { cookie })).text();
+  assert.equal(JSON.parse(/id="tree-data">([^<]*)</.exec(focus)[1]).focus, "cousin");
+
+  // profile: the headline says how this person is related, in words that never guess anyone's sex
+  const gg = await (await call(env, "/family/p/gg", { cookie })).text();
+  assert.match(gg, /Jo’s great-grandparent/);
+  assert.match(gg, /Alder line/);
+  const cousin = await (await call(env, "/family/p/cousin", { cookie })).text();
+  assert.match(cousin, /Jo’s 1st cousin/);
+  const me = await (await call(env, "/family/p/me", { cookie })).text();
+  assert.ok(!/Died|Birthplace|Buried/.test(me));
+  assert.match(me, /All four family lines/);
+});
+
+test("profile: the researcher's text is split into story, life spans, notes and sources without changing words", () => {
+  const bio = "Lived in St. Louis for years. Worked at a mill.\n\nBorn: 1 May 1900 – 2 June 1970 (Confirmed) (Confirmed)\nDied: 1 May 1900 – 2 June 1970 (Confirmed)\n\nMarriage (Confirmed): Married in 1925.\n\nResearch note: Census (Unconfirmed)\nOne census lists a Fred.\n\nSources:\n- A record: https://example.com/a\n- https://example.com/b";
+  const b = pages.parseBio(bio);
+  assert.equal(b.lede, "Lived in St. Louis for years. Worked at a mill.");
+  assert.equal(b.vitals.Born, "1 May 1900 – 2 June 1970 (Confirmed) (Confirmed)");
+  assert.deepEqual(b.events, [{ label: "Marriage", conf: "Confirmed", text: "Married in 1925." }]);
+  assert.deepEqual(b.research, [{ title: "Census", conf: "Unconfirmed", text: "One census lists a Fred." }]);
+  assert.deepEqual(b.sources, ["A record: https://example.com/a", "https://example.com/b"]);
+  const g = tree.familyGraph(FAM, FAM_RELS);
+  assert.equal(pages.relationTo(g, "me", "ga").text, "grandparent");
+  assert.deepEqual(pages.relationTo(g, "me", "inlaw"), { text: "aunt or uncle", who: "aunt", name: "Gil Alder", role: "Spouse" },
+    "an in-law is worded through the marriage, with neutral words when no sex is recorded");
+  assert.equal(pages.relationTo(g, "me", "stray"), null, "no connection, no label");
+  assert.equal(pages.relationTo(g, "me", "me"), null);
+});
+
+test("profile: the researcher's summary leads and the portrait shows beside the name; never for living people", async () => {
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec("UPDATE persons SET summary = 'Ada ran a made-up bakery.', portrait = '0123456789abcdef' WHERE id = 'ada-example'");
+  assert.throws(() => db.exec("UPDATE persons SET summary = 'x' WHERE id = 'cy-example'"), /living/);
+  assert.throws(() => db.exec("UPDATE persons SET portrait = '0123456789abcdef' WHERE id = 'cy-example'"), /living/);
+  assert.throws(() => db.exec("UPDATE persons SET portrait = 'no-such-item' WHERE id = 'ada-example'"));
+  const cookie = cookieFrom(await login(env));
+  const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(ada, /<p class="stand">Ada ran a made-up bakery\.<\/p><p class="more">Fake bio\.<\/p>/);
+  assert.match(ada, /<header class="hero pic">[\s\S]*<img src="\/family-media\/items\/0123456789abcdef\/thumb\.webp" alt="Photo of Ada Example \(Testperson\)"/);
+  const cy = await (await call(env, "/family/p/cy-example", { cookie })).text();
+  assert.ok(!cy.includes('class="hero pic"'));
+});
+
+test("kinship: plain words from the recorded sex, step-ancestors, cousins with degree", () => {
+  const S = (p, sex) => ({ ...p, sex });
+  const people = [
+    S(P("g1", "Gus", "Alder", null, 1820), "male"), S(P("g2", "Una", "Moss", "Alder", 1822), "female"),
+    S(P("g2b", "Vi", "Reed", "Alder", 1830), "female"),
+    S(P("a1", "Al", "Alder", null, 1850), "male"), S(P("b1", "Bo", "Alder", null, 1852), "male"),
+    S(P("a2", "Cy", "Alder", null, 1880), "male"), S(P("b2", "Di", "Alder", null, 1882), "female"),
+    S(P("a3", "Ed", "Alder", null, 1910), "male"), S(P("b3", "Flo", "Alder", null, 1912), "female"),
+    S(P("me2", "Jo", "Alder", null, 1940), "male"), S(P("b4", "Hy", "Alder", null, 1942), "female"),
+    S(P("sib", "Kay", "Alder", null, 1945), "female"), P("nosex", "Lee", "Alder", null, 1915),
+  ];
+  const rels = [
+    R("g1", "a1"), R("g2", "a1"), R("g1", "b1"), R("g2", "b1"), R("g1", "g2", "spouse"), R("g1", "g2b", "spouse"),
+    R("a1", "a2"), R("a2", "a3"), R("a3", "me2"), R("a3", "sib"), R("b1", "b2"), R("b2", "b3"), R("b3", "b4"),
+    R("a2", "nosex"),
+  ];
+  const g = tree.familyGraph(people, rels);
+  const t = (id) => (pages.relationTo(g, "me2", id) || {}).text;
+  assert.equal(t("g1"), "great-great-grandfather");
+  assert.equal(t("g2"), "great-great-grandmother");
+  assert.equal(t("g2b"), "step-great-great-grandmother", "married to an ancestor, not recorded as that line's parent");
+  assert.equal(t("a2"), "grandfather");
+  assert.equal(t("a1"), "great-grandfather");
+  assert.equal(t("b1"), "great-great-uncle");
+  assert.equal(t("b2"), "1st cousin twice removed");
+  assert.equal(t("b3"), "2nd cousin once removed");
+  assert.equal(t("b4"), "3rd cousin");
+  assert.equal(t("sib"), "sister");
+  assert.equal(t("nosex"), "aunt or uncle", "no recorded sex: both words, never a guess");
+  assert.equal(pages.relationTo(g, "a3", "b1").text, "great-uncle");
+});
+
+test("names, sibling links and labels: export names everywhere, dashed unconfirmed siblings, one capitalised label", async () => {
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec(`UPDATE persons SET display_name = 'Ada (Adeline) Example (Testperson)', sex = 'female' WHERE id = 'ada-example';
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at, display_name)
+      VALUES ('mary-a', 'Mary A.', NULL, 'Sample', 1850, '1900', 0, 'Example', 'Born: About 1850 (Unconfirmed as a vital date)\nDied: 1900 (Confirmed)', 'unconfirmed', 'fake', 'x', 'Mary A. Sample');
+    INSERT INTO relationships VALUES ('bob-sample', 'mary-a', 'sibling', 'unconfirmed', 'fake', 'x');
+    INSERT INTO context (id, kind, title, body, url, date, status, source, updated_at) VALUES
+      ('00000000000000aa', 'note', 'A made-up lead', 'See https://example.com/lead', NULL, NULL, 'unconfirmed', 'fake', 'x'),
+      ('00000000000000bb', 'link', 'A made-up postcard', NULL, 'https://example.com/card', NULL, 'unconfirmed', 'fake', 'x');`);
+  const cookie = cookieFrom(await login(env));
+  const home = await (await call(env, "/family/", { cookie })).text();
+  assert.match(home, /Ada \(Adeline\) Example \(Testperson\)/);
+  const data = JSON.parse(/id="tree-data">([^<]*)</.exec(home)[1]);
+  assert.equal(data.nm["ada-example"][0], "Ada (Adeline) Example (Testperson)", "the embedded data uses the same name");
+  assert.match(home, /<path class="s u" d="[^"]+" data-p="(bob-sample mary-a|mary-a bob-sample)"/, "an unconfirmed sibling link is drawn dashed");
+  assert.ok(!/\(unconfirmed\)|, unconfirmed|· unconfirmed/.test(home), "no lowercase labels");
+  assert.match(home, /Also in the archive[\s\S]*A made-up lead[\s\S]*href="https:\/\/example\.com\/lead"[\s\S]*href="https:\/\/example\.com\/card"/);
+  const search = await (await call(env, "/family/?q=adeline", { cookie })).text();
+  assert.match(search, /1 found/);
+  const mary = await (await call(env, "/family/p/mary-a", { cookie })).text();
+  assert.match(mary, /<h1 class="name">Mary A\. Sample<\/h1>/);
+  assert.match(mary, /<dt>Born<\/dt><dd>About 1850 <span class="b warn">Unconfirmed<\/span><\/dd>/, "the label shows once, as the standard tag");
+  assert.ok(!/\(unconfirmed\)|Unconfirmed as a vital date\)<\/dd>/.test(mary));
+  assert.equal((mary.match(/>Unconfirmed</g) || []).length >= 1, true);
+});
+
+test("review fixes: readable links, one label word, relationship chain, spelling variants", () => {
+  assert.match(pages.linkify("see https://en.wikipedia.org/wiki/Fourth_(Union) here"), /href="https:\/\/en\.wikipedia\.org\/wiki\/Fourth_\(Union\)"[^>]*>en\.wikipedia\.org<\/a> here/, "a balanced ) stays in the address");
+  assert.match(pages.linkify("(see https://example.org/a)"), /href="https:\/\/example\.org\/a"[^>]*>example\.org<\/a>\)/, "a closing ) outside the address stays text");
+  const people = [{ ...P("gp", "Gus", "Alder", null, 1880), sex: "male" }, { ...P("dad", "Al", "Alder", null, 1910), sex: "male" },
+    { ...P("unc", "Bo", "Alder", null, 1912), sex: "male" }, { ...P("me", "Jo", "Alder", null, 1940), sex: "male" },
+    { ...P("aw", "Cy", "Moss", "Alder", 1915), sex: "female" }, { ...P("cz", "Di", "Alder", null, 1945), sex: "female" }];
+  const g = tree.familyGraph(people, [R("gp", "dad"), R("gp", "unc"), R("dad", "me"), R("unc", "cz"), R("unc", "aw", "spouse")]);
+  const c = pages.relationChain(g, "me", "unc");
+  assert.deepEqual([c.role, c.who, c.term], ["Brother", "dad", "father"], "uncle: brother of the father");
+  const w = pages.relationChain(g, "me", "aw");
+  assert.deepEqual([w.role, w.who, w.term], ["Wife", "unc", "uncle"]);
+  assert.equal(pages.relationChain(g, "me", "gp"), null, "direct ancestors need no chain");
+  const ps = [{ ...P("m1", "Ann", "Moses", null, 1850), bio: "Story.\n\nOther spellings: Mozis" }, P("m2", "Bea", "Mosses", null, 1860)];
+  assert.deepEqual(pages.searchPeople(ps, "mosses").map((p) => p.id), ["m1", "m2"], "doubled letters fold together");
+  assert.deepEqual(pages.searchPeople(ps, "mozis").map((p) => p.id), ["m1"], "other spellings are searched");
+});
+
+test("link check: two failures in a row mark a link dead; sites that refuse scripts do not count", async () => {
+  const links = await import("../family-links.js");
+  assert.deepEqual(links.linksIn("see https://a.example/x (and https://b.example/w_(y)) done."), ["https://a.example/x", "https://b.example/w_(y)"]);
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec(`UPDATE persons SET bio = 'Story.\n\nNote: https://gone.example/a https://blocked.example/b https://down.example/c https://fine.example/d' WHERE id = 'ada-example'`);
+  const answers = { "https://gone.example/a": 404, "https://blocked.example/b": 403, "https://fine.example/d": 200 };
+  const fetchFn = async (url) => { if (!(url in answers)) throw new Error("no answer"); return { status: answers[url] }; };
+  const first = await links.checkFamilyLinks(env, { fetchFn, now: new Date("2026-12-01T09:07:00Z") });
+  assert.equal(first.checked, 4);
+  assert.equal((await links.deadLinks(env.FAMILY_DB)).size, 0, "one failure is not enough");
+  await links.checkFamilyLinks(env, { fetchFn, now: new Date("2026-12-02T09:07:00Z") });
+  assert.deepEqual([...(await links.deadLinks(env.FAMILY_DB))].sort(), ["https://down.example/c", "https://gone.example/a"]);
+  const cookie = cookieFrom(await login(env));
+  const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(ada, />gone\.example<\/a> <span class="dead">link may be dead<\/span>/);
+  assert.ok(!/>blocked\.example<\/a> <span class="dead">/.test(ada) && !/>fine\.example<\/a> <span class="dead">/.test(ada));
+  answers["https://gone.example/a"] = 200;
+  await links.checkFamilyLinks(env, { fetchFn, now: new Date("2026-12-03T09:07:00Z") });
+  assert.ok(!(await links.deadLinks(env.FAMILY_DB)).has("https://gone.example/a"), "a link that works again is cleared");
+});
+
+test("thin pages and next leads; item pages show the viewing copy with the original to download", async () => {
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec(`UPDATE persons SET bio = 'Short story.\n\nNext lead: Look for a made-up record.', birth_year = NULL, death_date = NULL WHERE id = 'ada-example';
+    UPDATE items SET r2_view = 'items/0123456789abcdef/view-1600.webp'`);
+  const cookie = cookieFrom(await login(env));
+  const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(ada, /<dt>Dates<\/dt><dd><span class="muted">Not yet found<\/span>/, "no empty Born and Died boxes");
+  assert.match(ada, /What we are looking for[\s\S]*Look for a made-up record/);
+  const it = await (await call(env, "/family/i/0123456789abcdef", { cookie })).text();
+  assert.match(it, /src="\/family-media\/items\/0123456789abcdef\/view-1600\.webp"/);
+  assert.match(it, /href="\/family-media\/items\/0123456789abcdef\/original\.jpg" download>Download original/);
+});
+
+test("public site unchanged: no family headers, no family cookie, same security headers", async () => {
+  const env = makeEnv();
+  for (const path of ["/", "/finance/", "/sports/", "/music/", "/about/", "/familyx", "/families/", "/wip/"]) {
+    const r = await call(env, path, { cookie: "nskn_family=whatever" });
+    assert.equal(r.status, 200, path);
+    assert.equal(r.headers.get("x-robots-tag"), null, path);
+    assert.notEqual(r.headers.get("cache-control"), "private, no-store", path);
+    assert.equal(r.headers.getSetCookie().length, 0, path);
+    assert.ok(r.headers.get("content-security-policy"), path);
+    assert.equal(r.headers.get("referrer-policy"), "strict-origin-when-cross-origin", path);
+    assert.equal(await r.text(), "<!doctype html><title>public</title><p>public page</p>", path);
+  }
+  const www = await site.fetch(new Request("https://www.nathanskown.dev/family/p/x"), env, {});
+  assert.equal(www.status, 301);
+  assertFamilyHeaders(www);
+});
+
+test("robots.txt keeps crawlers out; sitemap and public pages never mention the archive", () => {
+  const root = new URL("../../", import.meta.url);
+  const robots = readFileSync(new URL("robots.txt", root), "utf8");
+  assert.match(robots, /^Disallow: \/family$/m);
+  assert.ok(!/family/i.test(readFileSync(new URL("sitemap.xml", root), "utf8")));
+  for (const page of ["index.html", "about/index.html", "status/index.html", "under-the-hood/index.html", "wip/index.html", "404.html"]) {
+    assert.ok(!/\/family\b|family-media/i.test(readFileSync(new URL(page, root), "utf8")), page);
+  }
+});

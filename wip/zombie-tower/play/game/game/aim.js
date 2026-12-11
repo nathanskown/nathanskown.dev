@@ -9,6 +9,20 @@ import { TILE, AIM_KEY } from '../config.js';
 const Wrap = (a) => Phaser.Math.Angle.Wrap(a);
 const ASSIST_CONE = 0.55; // radians either side of where you point (~30 degrees)
 
+// Phone control scheme (pause menu, saved per device):
+//   one  - one thumb: drag anywhere to move, Rook aims and fires on his own (faster when standing still),
+//          flick to dash, double-tap or a second finger to shove. The default.
+//   twin - the older two-stick layout (left half moves, right half aims), with the aim modes below.
+const CONTROLS_KEY = 'zombieTower.controls';
+
+export function controlsMode() {
+  try { return localStorage.getItem(CONTROLS_KEY) === 'twin' ? 'twin' : 'one'; } catch { return 'one'; }
+}
+
+export function setControlsMode(m) {
+  try { localStorage.setItem(CONTROLS_KEY, m); } catch { /* private mode: just this session */ }
+}
+
 export function aimMode() {
   try { return localStorage.getItem(AIM_KEY) === 'assist' ? 'assist' : 'auto'; } catch { return 'auto'; }
 }

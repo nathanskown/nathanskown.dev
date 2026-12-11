@@ -15,6 +15,7 @@ CLAUDE.md
 **/__pycache__
 data/finance/cusip_map.json
 data/finance/earnings_cache.json
+data/finance/sec_releases.json
 data/finance/ipo_cache.json
 data/sports/model/_games_*
 data/sports/track/_picks_*
@@ -32,3 +33,7 @@ data/sports/status-lab.json
 # full-size originals of the Zombie Tower art (the game uses the smaller copies next to them)
 wip/zombie-tower/play/art/_source
 data/sports/model/_sched_*
+# private family archive: never served as a file, even from a local deploy
+family-handoff
+family-import-out
+.dev.vars

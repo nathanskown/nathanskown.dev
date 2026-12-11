@@ -324,8 +324,8 @@
 
 <footer class="t-foot">
 <div style="max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size:var(--fs)" class="dim">
-<span>Scores, box scores and play text: ESPN public API · Projections: house model · No betting lines or third-party win probabilities · All times {{tzLabel}}</span>
-<span>Built by Nathan Skown</span>
+<span>Scores, box scores and play text: ESPN public API · Projections: house model · Betting lines: never shown as picks (closing lines set the NFL home edge and grade the model) · No third-party win probabilities · All times {{tzLabel}}</span>
+<span>Built by <a href="/career/">Nathan Skown</a></span>
 </div>
 </footer>
 
@@ -525,7 +525,7 @@ class Component extends DCLogic {
           if (out.length > 3) { var mid = 0, bd = 9; out.forEach(function (o, i) { var d = Math.abs(o.pr - 0.5); if (d < bd) { bd = d; mid = i; } }); var a = Math.max(0, Math.min(out.length - 3, mid - 1)); out = out.slice(a, a + 3); }
           return out.length ? out.map(function (o) { return o.T + '+ ' + Math.round(o.pr * 100) + '%'; }).join(' · ') : '—';
         };
-        var st = function (q) { return q === null ? 'dim' : q >= 0.58 ? 'color: var(--up); font-weight: 600' : ''; };
+        var st = function (q) { return q === null ? 'dim' : q >= 0.58 ? 'color: var(--wh); font-weight: 600' : ''; };
         var teams = [A, H].map(function (t) {
           var rs = mine.filter(function (r) { return r.market === mk && r.team === t.abbr; }).sort(function (a, b) { return b.median - a.median; });
           if (!rs.length) rs = mine.filter(function (r) { return r.market === mk && r.home === (t === H); }).sort(function (a, b) { return b.median - a.median; });
@@ -545,7 +545,7 @@ class Component extends DCLogic {
           note: 'Median and middle 50%: the projection (share of team volume times efficiency, adjusted for the opponent) times how players with projections of this size actually finished over the last four seasons. '
             + (bt ? 'Tested on ' + X.backtest.seasons[0] + '–' + X.backtest.seasons[1] + ', the median missed by ' + (+bt.mae).toFixed(dp) + ' on average and ' + Math.round(bt.middle50 * 100) + '% of results landed in the middle 50%. ' : '')
             + (lv ? 'This season so far: ' + lv.n + ' graded, missed by ' + (+lv.mae).toFixed(dp) + '. ' : '')
-            + 'Players ruled out or doubtful are left off and their volume goes to teammates who play. Enter a line to see the chance of going over it' + (shr < 1 ? ', pulled toward 50% by how much this season\'s graded projections overstated their confidence' : '') + ' (green at 58%+; 52.4% breaks even at -110). Ceiling is the 90th percentile: one result in ten finishes above it. Chance of reaching is how often players with projections this size cleared each mark; the top of the range is checked against results on the Track record page' + (liveTail ? ' (this season ' + liveTail + ')' : '') + '. Lines you enter stay in this browser. A projection, not a pick.' };
+            + 'Players ruled out or doubtful are left off and their volume goes to teammates who play. Enter a line to see the chance of going over it' + (shr < 1 ? ', pulled toward 50% by how much this season\'s graded projections overstated their confidence' : '') + '. These are chances from the model, not picks. Ceiling is the 90th percentile: one result in ten finishes above it. Chance of reaching is how often players with projections this size cleared each mark; the top of the range is checked against results on the Track record page' + (liveTail ? ' (this season ' + liveTail + ')' : '') + '. Lines you enter stay in this browser. A projection, not a pick.' };
       }
     }
 

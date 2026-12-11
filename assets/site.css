@@ -180,7 +180,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 .nk-crt,.nk-vig,.nk-sweep{display:none}
 body.nk-crt-on::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:96;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.10) 3px,rgba(0,0,0,0) 4px),radial-gradient(ellipse at center,rgba(0,0,0,0) 65%,rgba(0,0,0,.14) 100%)}
 body.nk-crt-on::before{content:"";pointer-events:none;position:fixed;left:0;right:0;top:0;height:160px;z-index:97;background:linear-gradient(180deg,transparent,color-mix(in srgb,#8dff9c 5%,transparent) 70%,transparent);transform:translateY(-160px);animation:nk-sweep 8s linear infinite;will-change:transform}
-.nk-boot{position:absolute;inset:0;z-index:90;background:#000;padding:clamp(22px,5vw,64px);font-family:'VT323',ui-monospace,monospace;font-size:clamp(19px,2vw,25px);line-height:1.28;color:var(--g);transition:opacity .45s ease}
+.nk-boot{position:absolute;inset:0;z-index:90;background:#000;padding:clamp(22px,5vw,64px);font-family:'VT323',ui-monospace,monospace;font-size:clamp(19px,2vw,25px);line-height:1.28;color:var(--g);transition:opacity .2s ease}
 .nk-boot.is-out{opacity:0;pointer-events:none}
 .nk-boot-in{max-width:900px}
 .nk-bl{display:flex;align-items:baseline;gap:10px;animation:nk-in .12s steps(2)}
@@ -320,7 +320,7 @@ text-shadow:0 0 2px var(--hg),0 0 18px color-mix(in srgb,var(--hg) 45%,transpare
 .nk-tick-track{display:flex;width:max-content;height:100%;animation:nk-tape 70s linear infinite}
 .nk-tick:hover .nk-tick-track{animation-play-state:paused}
 .nk-tick.is-paused .nk-tick-track,.nk-tick:focus-within .nk-tick-track{animation-play-state:paused}
-.nk-tick-run{display:flex;align-items:center}
+.nk-tick-run{display:flex;align-items:stretch}
 .nk-tk{display:inline-flex;gap:6px;align-items:center;padding:0 16px;white-space:nowrap;color:var(--g);border-right:1px solid var(--line)}
 .nk-tk b{color:var(--hi);font-weight:500}
 .nk-tk span{color:var(--hi)}

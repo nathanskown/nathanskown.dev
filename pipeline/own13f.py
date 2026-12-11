@@ -760,7 +760,8 @@ def build(max_sets=9, force=False):
             net = sum(delta.values())
             hold, hold0 = len(cur), len(prv)
             mood = "added to" if net > 0 else "trimmed"
-            read_txt = (f"Institutions {mood} {sym} last quarter: {abs(net) / 1e6:.1f}M shares net among managers that filed both "
+            qname = f"Q{(int(L[5:7]) - 1) // 3 + 1} {L[:4]}"  # name the quarter: the data can be months old
+            read_txt = (f"Institutions {mood} {sym} in {qname}: {abs(net) / 1e6:.1f}M shares net among managers that filed both "
                         f"quarters. {len(new)} managers opened a position and {len(closed)} closed one.")
             if so:
                 read_txt += f" Index funds hold {passive / so * 100:.1f}% of shares outstanding."

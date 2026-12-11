@@ -14,10 +14,15 @@ The owner is not a programmer: explain changes in plain words, one sentence each
   exception is `data/finance/editorial.json` (see Sources).
 - Anything that shouldn't be served as a public file goes in `.assetsignore`.
 
-## Look (every page, no exceptions)
+## Look (every public page)
 Terminal style everywhere, including one-off pages like About and Career:
+- **Exception: the private family archive (`/family/`, `worker/family-pages.js`)** has its own design on
+  purpose (owner's choice): sleek black-and-white editorial look (system serif and sans fonts, hairline rules, small
+  uppercase labels), light/dark to match the device, no terminal chrome. Its only colours are the four family-line
+  colours. The home page is a zoomable top-down tree (`worker/family-tree.js` lays it out) filtered by the four
+  grandparent lines; profiles lead with headline facts. Don't restyle it to match the site.
 - Black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
-  No other fonts. No light mode, no rounded cards, no gradients-as-decoration, no stock photos.
+  No other fonts. Fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. No light mode, no rounded cards, no gradients-as-decoration, no stock photos.
 - Terminal chrome: title bar (`1-NSKN` brand, live dot, clock), command line, colored function-key bar,
   section sub-bar, numbered panels with a colored header band. Scanlines as a `body::after` overlay.
 - Reuse the section's stylesheet and classes. Don't invent new chrome:
@@ -112,7 +117,7 @@ On the site **or anywhere in the public repo** (including commit messages):
 - **Secrets**: API keys, `MUSIC_ADMIN_TOKEN`, passwords. They live only in GitHub and Cloudflare secrets.
 - **Music daily-challenge answers or schedule**: only the Worker knows them.
 - **The owner's private info**: nothing from the private dashboard (calendar, reminders, mail), no personal
-  email, phone or address. Public contact is the GitHub link and the digest address already on the homepage.
+  email, phone or address. Public contact is the GitHub link, the LinkedIn profile and the digest address already on the homepage.
 - **Employer confidential info**: nothing non-public from the owner's investor-relations work.
 
 ## Betting lines

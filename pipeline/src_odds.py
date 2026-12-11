@@ -56,22 +56,24 @@ def _ladder(markets):
 
 
 def fed_plain(markets, upper):
-    """Kalshi's Fed ladder -> cut / hold / hike odds. Each rung is the chance the target range's upper bound ends at
-    or above that level: with the range at 3.75-4.00%, "4.00%" at 96% and "4.25%" at 4% means a 92% chance of a
-    hold, not a 96% chance of a hike. (The rung for today's upper bound is far above 50% while the next one up is
-    tiny, so the rungs cannot mean strictly above.)"""
+    """Kalshi's Fed ladder -> cut / hold / hike odds. Each rung pays if the target range's upper bound is strictly
+    greater than the strike after the meeting (Kalshi's rules: "greater than 4.25%"). With the range at 4.00-4.25%,
+    "above 4.25%" at 70% is a 70% chance of a hike, and "above 4.00%" minus "above 4.25%" is the chance of a hold.
+    Checked against settled markets: after the Dec 9, 2026 hike to 4.25%, "above 4.00%" settled yes and
+    "above 4.25%" settled no."""
     lad = _ladder(markets)
     if not lad or upper is None:
         return []
-    at = dict(lad)
-    ge = lambda x: next((p for k, p in lad if abs(k - x) < 1e-6), (100.0 if x <= lad[0][0] else 0.0))  # noqa: E731
-    lo = upper - 0.25
+    def gt(x):  # chance the upper bound ends strictly above x
+        hit = next((p for k, p in lad if abs(k - x) < 1e-6), None)
+        if hit is not None:
+            return hit
+        return 100.0 if x < lad[0][0] else 0.0
     rng = lambda u: f"{u - 0.25:.2f}–{u:.2f}%"  # noqa: E731
-    rows = [("Cut 0.50 pt or more", 100.0 - ge(lo)),
-            (f"Cut 0.25 pt (to {rng(lo)})", ge(lo) - ge(upper)),
-            (f"Hold ({rng(upper)})", ge(upper) - ge(upper + 0.25)),
-            ("Hike 0.25 pt or more", ge(upper + 0.25))]
-    del at
+    rows = [("Cut 0.50 pt or more", 100.0 - gt(upper - 0.50)),
+            (f"Cut 0.25 pt (to {rng(upper - 0.25)})", gt(upper - 0.50) - gt(upper - 0.25)),
+            (f"Hold ({rng(upper)})", gt(upper - 0.25) - gt(upper)),
+            (f"Hike 0.25 pt or more (to {rng(upper + 0.25)}+)", gt(upper))]
     return [{"label": a, "pct": r(max(0.0, b), 1)} for a, b in rows]
 
 
@@ -115,7 +117,15 @@ def fetch_group(series, gid, title, link):
                      "closes": m.get("close_time"), "strike": strike_of(m), "strikeType": m.get("strike_type")})
     if not rows:
         raise RuntimeError(f"no priced markets for {series}")
-    return {"id": gid, "title": title, "event": ev.get("title"), "link": link, "markets": rows}
+    event = ev.get("title")
+    m = __import__("re").search(r"^KXCPI-(\d{2})([A-Z]{3})$", ev.get("event_ticker") or "")
+    if m:  # "CPI in December" could mean the release in December; name the month measured and when it comes out
+        mons = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+        k, yr = mons.index(m.group(2)) if m.group(2) in mons else None, 2000 + int(m.group(1))
+        if k is not None:
+            names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+            event = f"{names[k]} {yr} CPI (out in {names[(k + 1) % 12]}{' ' + str(yr + 1) if k == 11 else ''})"
+    return {"id": gid, "title": title, "event": event, "ticker": ev.get("event_ticker"), "link": link, "markets": rows}
 
 
 def all_groups():

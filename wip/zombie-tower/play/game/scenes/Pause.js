@@ -1,9 +1,10 @@
 // Pause overlay (runs on top of the paused Game scene).
 
 import { W, H, TEAL, TOUCH, HINT, txt, button } from '../config.js';
-import { aimMode, setAimMode } from '../game/aim.js';
+import { aimMode, setAimMode, controlsMode, setControlsMode } from '../game/aim.js';
 import { setting, toggleSetting } from '../state/settings.js';
 import { CREW_BY_ID } from '../data/crew.js';
+import { TouchControls } from '../game/Touch.js';
 
 export class PauseScene extends Phaser.Scene {
   constructor() { super('Pause'); }
@@ -14,13 +15,19 @@ export class PauseScene extends Phaser.Scene {
     const T = TOUCH; // phones: taller buttons and bigger text, so the layout is tighter
     txt(this, W / 2, T ? 22 : 60, 'PAUSED', 24, '#ffffff', { ox: 0.5, stroke: '#000', strokeThickness: 6 });
     button(this, W / 2, T ? 92 : 124, 'RESUME', () => this.resume(), { w: 300 });
-    const auto = aimMode() === 'auto';
-    button(this, W / 2, T ? 158 : 176, `PHONE AIM: ${auto ? 'AUTO' : 'ASSIST'}`, () => {
-      setAimMode(auto ? 'assist' : 'auto');
-      this.scene.restart();
-    }, { w: 300, color: 0xe8a020 });
-    txt(this, W / 2, T ? 194 : 202, auto ? 'AIMS AND SHOOTS FOR YOU. RIGHT THUMB TAKES OVER.' : 'YOU AIM WITH THE RIGHT THUMB. SHOTS SNAP TO TARGETS.',
-      8, HINT, { ox: 0.5, align: 'center', wrap: W - 40 });
+    // controls: ONE THUMB, or TWO STICKS with auto aim or aim assist (one button cycles the three)
+    const one = controlsMode() === 'one', auto = aimMode() === 'auto';
+    const label = one ? 'CONTROLS: ONE THUMB' : `CONTROLS: 2 STICKS · ${auto ? 'AUTO' : 'ASSIST'}`;
+    button(this, W / 2, T ? 158 : 176, label, () => {
+      if (one) { setControlsMode('twin'); setAimMode('auto'); }
+      else if (auto) setAimMode('assist');
+      else setControlsMode('one');
+      this.restartGameControls();
+    }, { w: T ? 420 : 340, color: 0xe8a020 });
+    const hint = one ? 'DRAG TO MOVE, ROOK SHOOTS. FLICK = DASH, DOUBLE-TAP = SHOVE.'
+      : auto ? 'LEFT THUMB MOVES. AIMS AND SHOOTS FOR YOU. RIGHT THUMB TAKES OVER.'
+        : 'LEFT THUMB MOVES. RIGHT THUMB AIMS. SHOTS SNAP TO TARGETS.';
+    txt(this, W / 2, T ? 194 : 202, hint, 8, HINT, { ox: 0.5, align: 'center', wrap: W - 40 });
     [['shake', 'SHAKE'], ['vibrate', 'VIBRATE'], ['numbers', 'NUMBERS']].forEach(([k, label], i) => {
       button(this, W / 2 - (T ? 256 : 200) + i * (T ? 256 : 200), T ? 268 : 244, `${label}: ${setting(k) ? 'ON' : 'OFF'}`, () => {
         toggleSetting(k);
@@ -37,6 +44,20 @@ export class PauseScene extends Phaser.Scene {
     // phones: just the names (the perks are listed in full on a computer)
     if (crew.length && T) txt(this, W / 2, 400, 'CREW: ' + (run.crew || []).map((id) => CREW_BY_ID[id].name).join(', ').toUpperCase(), 8, '#ffc27f', { ox: 0.5, align: 'center', wrap: W - 40 });
     this.input.keyboard.once('keydown-ESC', () => this.resume());
+  }
+
+  // The touch controls are built when the floor starts: rebuild them for the new scheme, then redraw this menu.
+  restartGameControls() {
+    const g = this.scene.get('Game');
+    if (g?.touch) {
+      const on = g.touch.enabled;
+      g.touch.destroy();
+      g.touch.g.destroy();
+      g.touch.labels.forEach((l) => l.destroy());
+      g.touch = new TouchControls(g);
+      if (on) g.touch.enable();
+    }
+    this.scene.restart();
   }
 
   resume() {

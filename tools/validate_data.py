@@ -12,6 +12,7 @@ A non-zero exit means this script itself crashed; the workflows then publish not
 """
 import json
 import math
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -61,7 +62,18 @@ def dashboard(d, c):
         c.ok(finite(s.get("pct")) and abs(s["pct"]) < 20, f"sector {s.get('name')} move {s.get('pct')}")
 
 
+SEC_DOC = "https://www.sec.gov/Archives/edgar/data/"
+
+
+def sec_links(rows, c, what):
+    """Press-release links must point at an SEC filing document, never anywhere else."""
+    for x in rows or []:
+        u = x.get("release")
+        c.ok(u is None or (isinstance(u, str) and u.startswith(SEC_DOC)), f"{what} press-release link {u!r} is not an SEC filing")
+
+
 def quote(d, c):
+    sec_links(d.get("eightK"), c, f"{d.get('sym')} 8-K")
     q = d.get("quote") or {}
     c.ok(d.get("sym"), "quote file has no symbol")
     if q:
@@ -91,6 +103,7 @@ def headlines(d, c):
 
 
 def earnings(d, c):
+    sec_links(d.get("recent"), c, "earnings")
     sc = d.get("score") or {}
     for k in ("beatPct",):
         v = sc.get(k)
@@ -285,6 +298,9 @@ def screener(d, c):
     px = tab.get("px") or []
     c.ok(sum(1 for v in px if finite(v) and v > 0) >= 0.9 * max(len(px), 1), "screener: under 90% of rows have a price")
     c.ok(not any(finite(v) and v <= 0 for v in px), "screener has a zero or negative price")
+    names = tab.get("name") or []
+    etp = [s for s, nm in zip(tab.get("sym") or [], names) if re.search(r"\b(ETFs?|ETNs?|iShares|SPDR|ProShares)\b", nm or "")]
+    c.ok(len(etp) <= 3, f"screener lists exchange-traded products as companies: {etp[:5]}")
     caps = [(v, s) for v, s in zip(tab.get("mcap") or [], tab.get("sym") or []) if finite(v)]
     wild = sorted(((v, s) for v, s in caps if v >= MAX_MCAP_M or v < 0), reverse=True)
     c.ok(not wild, "screener market caps of $6T or more: " + ", ".join(f"{s} ${v / 1e6:.1f}T" for v, s in wild[:4]))

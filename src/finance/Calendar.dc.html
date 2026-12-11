@@ -8,7 +8,9 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 </helmet>
 <div class="t">
 
@@ -30,6 +32,7 @@
 <a class="t-fkey" href="Dashboard.dc.html">Markets</a>
 <a class="t-fkey" href="Digest.dc.html">Digest</a>
 <a class="t-fkey" href="News.dc.html">Headlines</a>
+<a class="t-fkey" href="Wire.dc.html">Wire</a>
 <a class="t-fkey" href="Main.dc.html">Quotes</a>
 <a class="t-fkey" href="IR.dc.html">IR view</a>
 <a class="t-fkey" href="Earnings.dc.html">Earnings</a>
@@ -111,7 +114,7 @@
 <footer class="t-foot">
 <div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Schedules: S&amp;P DJI, FTSE Russell, Nasdaq, MSCI, SEC · rule-based dates are labeled "expected"</span>
-<span><a href="Notes.dc.html">Data notes</a> · Not investment advice · © 2026 Nathan Skown</span>
+<span><a href="Notes.dc.html">Data notes</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
 </footer>
 <div class="t-crt" aria-hidden="true"></div>

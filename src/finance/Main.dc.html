@@ -8,7 +8,9 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
@@ -125,6 +127,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-fkey" href="Dashboard.dc.html">Markets</a>
 <a class="t-fkey" href="Digest.dc.html">Digest</a>
 <a class="t-fkey" href="News.dc.html">Headlines</a>
+<a class="t-fkey" href="Wire.dc.html">Wire</a>
 <a class="t-fkey is-on" href="#" aria-current="page">Quotes</a>
 <a class="t-fkey" href="IR.dc.html">IR view</a>
 <a class="t-fkey" href="Earnings.dc.html">Earnings</a>
@@ -133,7 +136,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-fkey" href="Fed.dc.html">Fed</a>
 <a class="t-fkey" href="Calendar.dc.html">Index dates</a>
 </nav>
-<div class="t-sub">
+<div class="t-sub q-sub">
 <span>{{secHead}}</span>
 <span class="dim">{{todayLabel}}</span>
 <span style="flex: 1 1 auto"></span>
@@ -284,7 +287,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-left: 0">Company</th>
 <th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">Mkt cap</th>
-<th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">P/E (TTM)</th>
+<th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">P/E (TTM, GAAP)</th>
 <th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">YTD</th>
 <th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-right: 0">1Y</th>
 </tr>
@@ -302,6 +305,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </tbody>
 </table>
 </div>
+<p style="margin: 10px 0 0; color: #C99442; font-size: var(--fs-sm)">{{peerNote}}</p>
 </section>
 </sc-if>
 
@@ -348,6 +352,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </tbody>
 </table>
 <sc-if value="{{noInsiders}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); padding-top: 8px">No recent Form 4 transactions.</div></sc-if>
+<sc-if value="{{insNote}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs-sm); padding-top: 6px">{{insNote}}</div></sc-if>
 </div>
 <h3 style="margin: 0 0 6px; font-size: var(--fs); font-weight: 600; color: #FFD89D">5%+ holder filings</h3>
 <sc-for list="{{bigHolders}}" as="bh" hint-placeholder-count="4">
@@ -389,13 +394,14 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="font-size: 22px; font-weight: 600; margin: 4px 0 2px; color: #FFE9C7">{{nextDate}}</div>
 <div style="color: #FFB84D; font-size: var(--fs)">{{nextWhen}}</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
-<div><div style="color: #C99442; font-size:var(--fs)">EPS est.</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextEst}}</div></div>
+<div><div style="color: #C99442; font-size:var(--fs)">EPS est. <span style="font-size: var(--fs-sm)">(Nasdaq consensus)</span></div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextEst}}</div></div>
 <div><div style="color: #C99442; font-size:var(--fs)">Analysts</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextN}}</div></div>
 </div>
 </section>
 
 <section class="t-card" aria-label="Recent 8-K filings" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <h2 style="margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Recent 8-K filings</h2>
+<div style="font-size:var(--fs-sm); color: #A87933; margin-bottom: 4px">SEC EDGAR · earnings rows open the press release</div>
 <sc-for list="{{eightK}}" as="ek" hint-placeholder-count="4">
 <a href="{{ek.url}}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #221909; color: #FFB84D; font-size: var(--fs)"><span>{{ek.items}}</span><span class="dim" style="flex: none">{{ek.d}}</span></a>
 </sc-for>
@@ -445,7 +451,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <footer class="t-foot">
 <div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Prices: Yahoo Finance (delayed) · Financials, insiders, 13D/G, 13F: SEC EDGAR · Earnings dates: Nasdaq · Refreshed daily</span>
-<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 Nathan Skown</span>
+<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
 </footer>
 
@@ -512,7 +518,7 @@ class Component extends DCLogic {
         self.setState({ loading: null, notTracked: null, q: {
           sym: sym, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (Fl && Fl.sic) || null,
           updated: P.updated, liveOverlay: true, quote: q, charts: P.charts, ytd: P.ytd, y1: P.y1, news: P.news,
-          stats: { mcap: mcap, pe: pe, divYield: P.stats.divYield, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
+          stats: { mcap: mcap, pe: pe, divYield: P.stats.divYield, divSpecial: P.stats.divSpecial, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
             shares: so, sharesAsOf: Fn ? Fn.sharesAsOf : null, epsTTM: Fn ? Fn.epsTTM : null },
           fin: Fn ? Fn.fin : [], insider: Fl ? Fl.insider : { rows: [] }, holders5: Fl ? Fl.holders5 : [], eightK: Fl ? Fl.eightK : [],
           index: [{ name: 'S&P 500', member: inIdx('sp500') }, { name: 'S&P MidCap 400', member: inIdx('sp400') }, { name: 'S&P SmallCap 600', member: inIdx('sp600') }]
@@ -637,8 +643,8 @@ class Component extends DCLogic {
     var capT = (Q.quote || {}).time;
     var capWhen = Q.liveOverlay ? ' · latest price' : (capT ? (F.sess(capT) ? ' · ' + F.day(capT) + ' close' : ' · as of ' + F.time(capT) + ' ' + window.TZL) : '');
     var stats = [
-      { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : '—' },
-      { label: 'EPS (TTM)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: S.divYield ? F.n(S.divYield, 2) + '%' : 'None' },
+      { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM, GAAP)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : '—' },
+      { label: 'EPS (TTM, GAAP diluted)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: (S.divYield ? F.n(S.divYield, 2) + '%' : 'None') + (S.divSpecial ? ' + ' + F.usd(S.divSpecial, 2) + ' special' : '') },
       { label: '52-week range', value: F.n(S.lo52, 2) + ' – ' + F.n(S.hi52, 2) }, { label: 'Avg. volume (3M)', value: F.big(S.avgVol3m) },
       { label: 'Beta (5Y, weekly)', value: S.beta !== null && S.beta !== undefined ? F.n(S.beta, 2) : '—' }, { label: 'Shares out.', value: F.big(S.shares) + (S.sharesAsOf && S.shares ? ' (' + S.sharesAsOf + ')' : '') }
     ];
@@ -651,7 +657,7 @@ class Component extends DCLogic {
       row('Gross margin', function (x) { return x.gm === null ? '—' : F.n(x.gm, 1) + '%'; }),
       row('Operating income', function (x) { return x.op === null ? '—' : F.n(x.op, 0); }),
       row('Net income', function (x) { return x.ni === null ? '—' : F.n(x.ni, 0); }),
-      row('Diluted EPS', function (x) { return x.eps === null ? '—' : F.usd(x.eps, 2); })
+      row('Diluted EPS (GAAP)', function (x) { return x.eps === null ? '—' : F.usd(x.eps, 2); })
     ] : [];
     var peers = (Q.peerRows || []).map(function (p) {
       var cs = function (v, last) { return 'padding: 10px ' + (last ? '0' : '10px') + ' 10px 10px; border-bottom: 1px solid #221909; color: ' + (v === null || v === undefined ? '#C99442' : (v >= 0 ? UP : DN)) + ';'; };
@@ -685,12 +691,16 @@ class Component extends DCLogic {
         sh: F.n(x.shares, 0), px: x.price ? F.usd(x.price, 2) + (isEx ? ' exercise' : '') : '—', val: val ? F.money(val) + (isEx ? ' at exercise' : '') : '—',
         color: x.code === 'P' ? UP : (x.code === 'S' ? DN : '#FFB84D') };
     });
+    // no Form 4 data at all reads as "—", never as a $0 net or 0 sales
+    var insNone = I.hasData === false || (I.hasData === undefined && !(I.rows || []).length && !I.sales && !I.buyers);
     var insTiles = [
-      { k: 'Net open-market, 12 mo', v: I.net ? F.money(I.net) : '$0', color: (I.net || 0) > 0 ? UP : ((I.net || 0) < 0 ? DN : '#FFD89D') },
-      { k: 'Buyers / sellers, 12 mo', v: (I.buyers || 0) + ' / ' + (I.sellers || 0), color: '#FFD89D' },
-      { k: 'Open-market sales', v: String(I.sales || 0), color: '#FFD89D' },
-      { k: 'Sales under 10b5-1 plans', v: (I.planSales || 0) + ' of ' + (I.sales || 0), color: '#FFD89D' }
+      { k: 'Net open-market, 12 mo', v: insNone ? '—' : (I.net ? F.money(I.net) : '$0'), color: (I.net || 0) > 0 ? UP : ((I.net || 0) < 0 ? DN : '#FFD89D') },
+      { k: 'Buyers / sellers, 12 mo', v: insNone ? '—' : (I.buyers || 0) + ' / ' + (I.sellers || 0), color: '#FFD89D' },
+      { k: 'Open-market sales', v: insNone ? '—' : String(I.sales || 0), color: '#FFD89D' },
+      { k: 'Sales under 10b5-1 plans', v: insNone ? '—' : (I.planSales || 0) + ' of ' + (I.sales || 0), color: '#FFD89D' }
     ];
+    var insNote = insNone ? 'No Form 4 data for the past 12 months.'
+      : (I.formsInYear && I.formsRead && I.formsInYear > I.formsRead ? '12-month totals are from the newest ' + I.formsRead + ' of ' + I.formsInYear + ' Form 4s filed this year.' : '');
     /* 5%+ holders: newest first, one row per filer (amendments collapse to the latest) */
     var fkey = function (n) { return String(n || '').toLowerCase().replace(/\b(llc|inc|corp|co|ltd|lp|plc|the)\b/g, '').replace(/[^a-z0-9]/g, ''); };
     var seen5 = {};
@@ -739,9 +749,9 @@ class Component extends DCLogic {
       rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] : '', rangeColor: rUp ? UP : DN, rangeFill: rUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)', asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
       ranges: ranges, linePath: line, areaPath: line + ' L800,260 L0,260 Z', xLabels: xLabels,
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,
-      finHead: fq.map(function (x) { return qlab(x.end); }), fin: fin, noFin: !fq.length, noFinText: Q.secBusy ? 'The SEC\'s data service is rate-limiting requests right now. Reload in a couple of minutes.' : Q.staleTags ? 'This company\'s recent filings use XBRL tags the SEC\'s standardized data API does not return, so there are no current quarterly figures to show.' : 'No quarterly XBRL financials on file (common for ETFs, funds and foreign filers).', peers: peers, hasPeers: peers.length > 1,
+      finHead: fq.map(function (x) { return qlab(x.end); }), fin: fin, noFin: !fq.length, noFinText: Q.secBusy ? 'The SEC\'s data service is rate-limiting requests right now. Reload in a couple of minutes.' : Q.staleTags ? 'This company\'s recent filings use XBRL tags the SEC\'s standardized data API does not return, so there are no current quarterly figures to show.' : 'No quarterly XBRL financials on file (common for ETFs, funds and foreign filers).', peers: peers, hasPeers: peers.length > 1, peerNote: Q.liveOverlay ? Q.sym + ' at the latest delayed price, the same figures as its key stats; peers at their last close (nightly file).' : 'All at the last close (nightly file).',
       activist: !!act, activistText: act ? (act.filer || 'A holder') + ' filed a ' + act.form + ' on ' + F.day(act.date) + '. A 13D means the holder owns 5%+ and may seek to influence the company.' : '',
-      insTiles: insTiles, insiders: insiders, noInsiders: !insiders.length, bigHolders: bigs, noBig: !bigs.length,
+      insTiles: insTiles, insNote: insNote, insiders: insiders, noInsiders: !insiders.length, bigHolders: bigs, noBig: !bigs.length,
       indexes: idxRows, passiveText: O && O.passive !== undefined ? F.n(O.passive, 1) + '%' : '—',
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
@@ -751,12 +761,12 @@ class Component extends DCLogic {
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })
           .map(function (i) { return EIGHTK[i] || 'Item ' + i; });
-        return { url: e.url, d: F.day(e.date), items: names.length ? names.join(' · ') : 'Exhibits only' };
+        return { url: e.release || e.url, d: F.day(e.date), items: names.length ? names.join(' · ') : 'Exhibits only' };
       }),
-      hasOwn: !!O, noOwn: !O, noOwnText: Q.onDemand ? 'No 13F page for this security: it has fewer than 30 institutional holders or its CUSIP could not be matched to a ticker.' : '13F data builds once a month from the SEC\'s quarterly data sets.', ownPeriod: O ? quarter(O.period) : '', ownInst: O ? F.n(O.inst, 1) + '%' : '',
+      hasOwn: !!O, noOwn: !O, noOwnText: Q.onDemand ? 'No 13F page for this security: it has fewer than 30 institutional holders or its CUSIP could not be matched to a ticker.' : '13F data builds once a month from the SEC\'s quarterly data sets.', ownPeriod: O ? quarter(O.period) : '', ownInst: O ? (O.inst > 100 ? 'Over 100%' : F.n(O.inst, 1) + '%') : '',
       ownChg: O && O.instChg !== null ? F.arrow(O.instChg) + ' ' + (O.instChg >= 0 ? '+' : '−') + F.n(Math.abs(O.instChg), 1) + ' pts QoQ' : '',
       ownChgColor: O && O.instChg >= 0 ? UP : DN, ownHolders: O ? F.n(O.holders, 0) + ' holders · ' + (O.holdersChg >= 0 ? '+' : '−') + Math.abs(O.holdersChg) : '',
-      ownBars: ownBars, ownBuy: O ? O.buyers.slice(0, 3).map(mv) : [], ownSell: O ? O.sellers.slice(0, 3).map(mv) : [], ownRead: O ? O.read : '',
+      ownBars: ownBars, ownBuy: O ? O.buyers.slice(0, 3).map(mv) : [], ownSell: O ? O.sellers.slice(0, 3).map(mv) : [], ownRead: O ? (O.inst > 100 ? '13F filings add up past 100% of shares outstanding: lent shares are reported by both sides and some managers are counted twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + quarter(O.period) + ':') : '',
       ownHref: 'Ownership.dc.html?ticker=' + Q.sym,
       news: (Q.news || []).map(function (n) { return { h: n.title, link: n.link, meta: (n.publisher || pubOf(n.link)) + ' · via Yahoo Finance · ' + F.day(n.published) }; })
     });

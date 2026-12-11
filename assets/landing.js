@@ -134,7 +134,8 @@
   var G = '#$%&*+=<>/?|0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   function type() {
     var T = MODES[mode].line(LIVE);
-    var out = $('typed');
+    var out = $('typed'), sr = $('typedSr');
+    if (sr) sr.textContent = T;   // screen readers get the whole line at once, not letter by letter
     clearInterval(typ);
     if (reduced) { out.textContent = T; return; }
     var i = 0;
@@ -212,8 +213,10 @@
   LIVE.onUpdate = function () { if (!state.booting && typedOnce) type(); };
 
   /* ---------- boot sequence ---------- */
+  // version string follows the calendar (YY.MM) so it never reads months out of date
+  var NOW = new Date(), VER = String(NOW.getFullYear()).slice(2) + '.' + ('0' + (NOW.getMonth() + 1)).slice(-2);
   var BOOT = [
-    ['NSKN TERMINAL v26.10 · (C) 2026 NATHAN SKOWN', 'READY'],
+    ['NSKN TERMINAL v' + VER + ' · (C) ' + NOW.getFullYear() + ' NATHAN SKOWN', 'READY'],
     ['POST · MEMORY CHECK · PHOSPHOR P1', 'OK'],
     ['MOUNT  /website', 'OK'],
     ['MOUNT  /website/finance', 'OK'],
@@ -242,17 +245,31 @@
       $('bootLines').appendChild(bootLine(BOOT[bootN]));
       bootN++;
       $('bootBar').style.width = Math.round(bootN / BOOT.length * 100) + '%';
-      if (bootN < BOOT.length) bt = setTimeout(step, 140 + Math.random() * 120);
-      else { $('bootReady').textContent = 'READY.'; bt = setTimeout(function () { endBoot(false); }, 700); }
+      // about one second in all (owner's choice): ten lines at ~55 ms, a short READY hold, then the fade
+      if (bootN < BOOT.length) bt = setTimeout(step, 45 + Math.random() * 20);
+      else { $('bootReady').textContent = 'READY.'; bt = setTimeout(function () { endBoot(false); }, 180); }
     };
-    clearTimeout(bt); bt = setTimeout(step, 260);
+    setBehind(true);
+    try { $('skipBoot').focus({ preventScroll: true }); } catch (e) { }
+    clearTimeout(bt); bt = setTimeout(step, 60);
   }
   function endBoot(skip) {
     if (!state.booting || state.bootOut) return;
     clearTimeout(bt);
     state.bootOut = true;
     $('boot').classList.add('is-out');
-    bt = setTimeout(function () { $('boot').hidden = true; state.booting = false; modeAt = performance.now(); scramble(); }, skip ? 220 : 470);
+    setBehind(false);
+    bt = setTimeout(function () { $('boot').hidden = true; state.booting = false; modeAt = performance.now(); scramble(); }, 220);
+  }
+  // while the boot screen is up, the page behind it can't take focus or be read out
+  function setBehind(on) {
+    // every sibling of the boot screen and of each box it sits in, up to <body>
+    for (var n = $('boot'); n && n !== document.body; n = n.parentNode) {
+      Array.prototype.forEach.call(n.parentNode.children, function (c) {
+        if (c === n || c.tagName === 'SCRIPT') return;
+        if (on) c.setAttribute('inert', ''); else c.removeAttribute('inert');
+      });
+    }
   }
   $('skipBoot').addEventListener('click', function () { endBoot(true); });
 
@@ -365,8 +382,14 @@
       ctx.stroke(); ctx.shadowBlur = 0;
       // no numbers on the hero: it is decoration, and made-up figures (IV, win %) would read as data
     }
-    if (!reduced) requestAnimationFrame(draw);
+    if (!reduced) { if (heroOn) requestAnimationFrame(draw); else looping = false; }
   }
+  // pause the hero animation while it is scrolled out of view (the browser already pauses hidden tabs)
+  var heroOn = true, looping = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    heroOn = es[es.length - 1].isIntersecting;
+    if (heroOn && !looping && !reduced) { looping = true; requestAnimationFrame(draw); }
+  }).observe(canvas);
 
   /* ---------- start ---------- */
   tick();
@@ -453,7 +476,8 @@
       return h * 60 + m < 570 || h * 60 + m > 1050;
     }
     function inSess(t) { return !!IDXIDS[t.id] && !offHours(t); }
-    j('/data/finance/dashboard.json?v=' + v5).then(function (d) {
+    // paint the markets panel, hero line and ticker from a dashboard snapshot (the hourly file, then the live feed)
+    function paint(d) {
       var by = {}; (d.tiles || []).forEach(function (t) { by[t.id] = t; });
       var sl = sessLabel(d), cw = closePhrase(sl), tOld = secOld(d, 'tiles');
       mk = '<dt class="nk-now-h">MARKETS' + (sl ? ' · ' + sl : '') + '</dt>' + TILES.map(function (x) {
@@ -494,14 +518,31 @@
         tk.innerHTML = '<div class="nk-tick-run">' + one + '</div><div class="nk-tick-run" aria-hidden="true">' + one.replace(/<a /g, '<a tabindex="-1" ') + '</div>';
         tk.closest('.nk-tick').classList.remove('nk-tick-wait');
         var tl = tk.closest('.nk-tick').querySelector('.nk-tick-l');
-        if (tl) tl.textContent = 'MKTS · ' + (sl || 'LIVE');
+        if (tl) tl.textContent = 'MKTS · ' + (sl === 'TODAY' && d.asOf ? 'AS OF ' + hm(d.asOf * 1000).toUpperCase() : (sl || 'AS OF ' + hm((d.asOf || 0) * 1000).toUpperCase()));
       }
       if (L.onUpdate) L.onUpdate();
       var asof = document.getElementById('nowAsOf');
       if (asof && d.asOf) asof.textContent = (cw ? 'Stocks: ' + cw : (sl === 'TODAY' ? 'Stocks: today · as of ' + hm(d.asOf * 1000) : 'As of ' + stamp(d.asOf * 1000))) +
         (tOld ? ' · some numbers as of ' + stamp(tOld) : '');
       render();
-    }).catch(function () {
+    }
+    // during the session the hourly file can be close to an hour old: swap in the shared live feed (the same one the
+    // Markets dashboard reads, cached at the edge) right away and every 2 minutes while the tab is open
+    function startLive(base) {
+      if (sessLabel(base) !== 'TODAY') return;
+      var pull = function () {
+        if (document.hidden) return;
+        j('/api/live?part=tiles').then(function (lv) {
+          if (!lv || !lv.tiles || !lv.tiles.length) return;
+          var d2 = Object.assign({}, base, { tiles: lv.tiles, asOf: lv.asOf || base.asOf, sectionAsOf: null });
+          if (sessLabel(d2) !== 'TODAY') return;
+          paint(d2);
+        }, function () { /* keep the snapshot */ });
+      };
+      pull();
+      setInterval(pull, 120000);
+    }
+    j('/data/finance/dashboard.json?v=' + v5).then(function (d) { paint(d); startLive(d); }).catch(function () {
       // say so instead of leaving "Loading…" up (a snapshot the server already put in the card stays)
       mk = '<dt class="nk-now-h">MARKETS</dt><dd class="nk-now-note">Market data could not be loaded right now.</dd>';
       var cm = document.getElementById('cardMkt');

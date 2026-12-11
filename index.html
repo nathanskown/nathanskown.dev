@@ -24,10 +24,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#020402">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=4c0a51d6">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
+<link rel="stylesheet" href="/assets/site.css?v=2294ad3a">
 <script>document.documentElement.className+=' js'</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"NSKN Terminal","url":"https://nathanskown.dev/"},{"@type":"Person","name":"Nathan Skown","url":"https://nathanskown.dev/about/","sameAs":["https://github.com/nathanskown"]}]}</script>
 </head>
@@ -70,7 +70,7 @@
 <div class="nk-hero-in">
 <div class="nk-kicker"><span class="nk-dot"></span>NSKN TERMINAL<span class="nk-sep">//</span><span id="modeName">MARKETS</span></div>
 <h1 class="nk-word" id="word"><span class="nk-sr">NSKN Terminal: markets, sports and music</span><span aria-hidden="true" id="wordA"></span><span class="nk-word-cur" aria-hidden="true">_</span></h1>
-<p class="nk-typed"><span class="nk-gt">&gt;</span> <span id="typed"></span><span class="nk-caret" aria-hidden="true"></span></p>
+<p class="nk-typed"><span class="nk-gt" aria-hidden="true">&gt;</span> <span class="nk-sr" id="typedSr"></span><span id="typed" aria-hidden="true"></span><span class="nk-caret" aria-hidden="true"></span></p>
 <div class="nk-modes" aria-label="Modes">
 <button type="button" class="nk-mode" aria-pressed="false" data-mode="0" style="--mc:#ffbf3a"><span>01 MARKETS</span><i class="nk-mode-bar"></i></button>
 <button type="button" class="nk-mode" aria-pressed="false" data-mode="1" style="--mc:#3df2ff"><span>02 SPORTS</span><i class="nk-mode-bar"></i></button>
@@ -176,6 +176,6 @@
 </div>
 
 </div>
-<script src="/assets/landing.js?v=e29e1207" defer></script>
+<script src="/assets/landing.js?v=f4733fec" defer></script>
 </body>
 </html>

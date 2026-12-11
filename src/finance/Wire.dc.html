@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wire</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
+</helmet>
+<div class="t">
+
+<header>
+<div class="t-title">
+<a class="t-brand" href="/">1-NSKN</a>
+<span style="flex: 1 1 auto"></span>
+<span class="t-live"><span class="t-dot"></span>{{liveTag}}</span>
+</div>
+<div class="t-help">
+<span class="dim t-hide-sm">Market posts from a public X list · opens on X</span>
+</div>
+<div class="t-cmd">
+<label for="wireSearch" class="t-prompt">TICKER ›</label>
+<input id="wireSearch" class="t-input" type="search" placeholder="TICKER OR COMPANY NAME" autocomplete="off">
+</div>
+<nav class="t-fbar" aria-label="Main">
+<span class="t-fbar-title">Markets</span>
+<a class="t-fkey" href="Dashboard.dc.html">Markets</a>
+<a class="t-fkey" href="Digest.dc.html">Digest</a>
+<a class="t-fkey" href="News.dc.html">Headlines</a>
+<a class="t-fkey is-on" href="#" aria-current="page">Wire</a>
+<a class="t-fkey" href="Main.dc.html">Quotes</a>
+<a class="t-fkey" href="IR.dc.html">IR view</a>
+<a class="t-fkey" href="Earnings.dc.html">Earnings</a>
+<a class="t-fkey" href="Macro.dc.html">Macro</a>
+<a class="t-fkey" href="Screener.dc.html">Screener</a>
+<a class="t-fkey" href="Fed.dc.html">Fed</a>
+<a class="t-fkey" href="Calendar.dc.html">Index dates</a>
+</nav>
+<div class="t-sub">
+<span>Wire</span>
+<span class="dim">{{todayLabel}}</span>
+<span style="flex: 1 1 auto"></span>
+<span class="t-tag">{{tag}}</span>
+</div>
+</header>
+
+<main id="main" tabindex="-1" class="wire-main">
+<h1 class="sr">Wire</h1>
+<section class="t-panel" aria-label="Wire">
+<div class="t-ph"><h2>WIRE · {{head}}</h2><span class="dim">{{note}}</span></div>
+<div class="t-pb wire-pb">
+<div id="wireX" class="wire-x" data-dc-own="" hidden="{{xHidden}}"></div>
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}"><div class="dim wire-wait" role="status">Loading posts from X…</div></sc-if>
+<sc-if value="{{fallback}}" hint-placeholder-val="{{ false }}">
+<p class="dim wire-why">{{why}}<sc-if value="{{listUrl}}" hint-placeholder-val="{{ false }}"> <a href="{{listUrl}}" target="_blank" rel="noopener">Open the list on X →</a></sc-if></p>
+<sc-for list="{{headlines}}" as="h" hint-placeholder-count="8">
+<a class="t-rowlink" href="{{h.link}}" target="_blank" rel="noopener">
+<span class="wire-time">{{h.time}}</span>
+<span class="wire-txt"><span class="wire-h">{{h.h}}</span><span class="wire-tag">{{h.tag}}</span></span>
+</a>
+</sc-for>
+<sc-if value="{{noHead}}" hint-placeholder-val="{{ false }}"><div class="dim wire-wait">{{noHeadText}}</div></sc-if>
+<p class="wire-more"><a href="News.dc.html">ALL HEADLINES <span class="t-k">GO</span></a></p>
+</sc-if>
+</div>
+</section>
+<p class="wire-foot dim">Posts are written by the accounts on the list, not by this site, and appear as X shows them. Nothing here is investment advice.</p>
+</main>
+
+<footer class="t-foot">
+<div style="max-width: 1100px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--dim2); font-size: var(--fs-sm)">
+<span>Posts: X (embedded list timeline) · Fallback headlines: publications, press wires and SEC 8-K filings</span>
+<span><a href="News.dc.html">Headlines</a> · <a href="Notes.dc.html">Data notes</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
+</div>
+</footer>
+<div class="t-crt" aria-hidden="true"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400},"list":{"default":""}}'>
+/* X's official list widget, loaded only on this page. If it can't show posts (script blocked, not logged in to X,
+   rate limited), the panel switches to the site's own headlines from data/finance/dashboard.json. */
+var WIRE_WAIT_MS = 6000;
+class Component extends DCLogic {
+  componentDidMount() {
+    var self = this, url = String(this.props.list || '').trim();
+    this.list = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/lists\/[A-Za-z0-9_-]+\/?$/.test(url) ? url.replace('twitter.com', 'x.com') : '';
+    DC.load('/data/finance/dashboard.json').then(function (d) { self.setState({ d: d }); }, function () { self.setState({ dErr: true }); });
+    if (!this.list) { this.fail('none'); return; }
+    var host = document.getElementById('wireX');
+    var a = document.createElement('a');
+    a.className = 'twitter-timeline';
+    a.href = this.list;
+    a.setAttribute('data-theme', 'dark');
+    a.setAttribute('data-chrome', 'noheader nofooter noborders transparent');
+    a.setAttribute('data-height', String(Math.round(window.innerHeight * (window.innerWidth <= 760 ? 0.7 : 0.8))));
+    a.setAttribute('data-dnt', 'true');
+    a.textContent = 'Posts from the list on X';
+    host.appendChild(a);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://platform.twitter.com/widgets.js';
+    s.charset = 'utf-8';
+    s.onerror = function () { self.fail('blocked'); };
+    document.body.appendChild(s);
+    this.timer = setTimeout(function () { self.check(); }, WIRE_WAIT_MS);
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  check() {
+    var f = document.querySelector('#wireX iframe');
+    if (f && f.getBoundingClientRect().height > 150) this.setState({ xOk: true });
+    else this.fail('empty');
+  }
+  fail(why) {
+    clearTimeout(this.timer);
+    if ((this.state || {}).why) return;
+    var host = document.getElementById('wireX');
+    if (host) host.innerHTML = '';
+    this.setState({ why: why });
+  }
+  renderVals() {
+    var S = this.state || {}, D = S.d || {}, fb = !!S.why;
+    var heads = (D.headlines || []).slice(0, 12).map(function (h) {
+      return { time: F.day(h.published) + ' ' + F.time(h.published), h: h.title, tag: h.type + ' · ' + h.source + (h.tickers && h.tickers.length ? ' · ' + h.tickers.join(' ') : ''), link: h.link };
+    });
+    var why = S.why === 'none' ? 'No X list is set up yet. Showing headlines.' : 'X feed unavailable. Showing headlines.';
+    return {
+      liveTag: fb ? 'HEADLINES' : 'LIVE', tag: fb ? 'FALLBACK' : (S.xOk ? 'X LIST' : 'LOADING…'),
+      head: fb ? 'HEADLINES' : 'X LIST',
+      note: fb ? (D.updated ? 'Headlines updated ' + F.day(D.updated) + ' ' + F.time(D.updated) + ' ' + window.TZL : (S.dErr ? 'Headlines could not be loaded' : 'Loading headlines…')) : 'Live from X · posts are not checked by this site',
+      xHidden: fb, waiting: !fb && !S.xOk, fallback: fb, why: why, listUrl: S.why === 'none' ? '' : this.list,
+      headlines: fb ? heads : [], noHead: fb && !heads.length && (S.d || S.dErr),
+      noHeadText: S.dErr ? 'Headlines could not be loaded right now.' : 'No headlines right now.'
+    };
+  }
+}
+</script>
+</body>
+</html>

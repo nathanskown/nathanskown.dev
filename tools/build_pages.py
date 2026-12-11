@@ -17,7 +17,8 @@ from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-FONTS = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap"
+# The site serves its own fonts (assets/fonts/fonts.css): no Google Fonts request in front of the first paint.
+FONTS = "/assets/fonts/fonts.css"
 
 TOOLS = {
     "Simulator": "simulator", "Odds": "odds", "Injuries": "injuries",
@@ -37,6 +38,12 @@ TEAM_PRESETS = {
     "msu-hockey": ("ncaah", "127", "Michigan State Hockey"),
 }
 GAME_PRESETS = {"football": "nfl", "baseball": "mlb", "basketball": "nba", "hockey": "nhl"}
+
+# The public X list shown on /finance/wire/. Change it here, then run python3 tools/build_pages.py.
+# Use the https://x.com/<user>/lists/<slug-or-number> form. X's embed fails on https://x.com/i/lists/<number>; to get
+# the right form, open https://publish.x.com/oembed?url=<that link> and copy its "url".
+# Empty, or not in that form: the page shows the headlines fallback.
+WIRE_LIST_URL = "https://x.com/VinceVegaTwits/lists/2131173496793239744"
 
 # section -> css, theme color, and pages: (route, source file, props, title)
 SECTIONS = {
@@ -58,11 +65,13 @@ SECTIONS = {
             ("macro", "Macro.dc.html", {}, "Macro monitor"),
             ("screener", "Screener.dc.html", {}, "Stock screener"),
             ("fed", "Fed.dc.html", {}, "Fed Day Redline"),
+            ("wire", "Wire.dc.html", {"list": WIRE_LIST_URL}, "Wire"),
         ],
         "routes": {
             "Dashboard.dc.html": "/finance/", "Digest.dc.html": "/finance/digest/", "News.dc.html": "/finance/headlines/", "Main.dc.html": "/finance/quote/",
             "Ownership.dc.html": "/finance/ownership/", "IR.dc.html": "/finance/ir/", "Calendar.dc.html": "/finance/index-calendar/", "Notes.dc.html": "/finance/notes/", "Earnings.dc.html": "/finance/earnings/",
             "Macro.dc.html": "/finance/macro/", "Screener.dc.html": "/finance/screener/", "Fed.dc.html": "/finance/fed/",
+            "Wire.dc.html": "/finance/wire/",
         },
     },
     "sports": {
@@ -94,6 +103,7 @@ PAGE_DESC = {
     ("finance", "earnings"): "Earnings season tracker for the S&P 500: beat rates, surprises, stock reactions and the reporting calendar.",
     ("finance", "macro"): "The US economy in numbers from FRED: inflation, jobs, growth, rates, recession signals and the release calendar.",
     ("finance", "screener"): "Stock screener for the US market: filter by valuation, growth, margins, momentum and ownership, with every data gap shown.",
+    ("finance", "wire"): "Wire: a live feed of market posts from a public X list, with the site's own headlines when X can't load.",
     ("finance", "fed"): "Every FOMC statement marked up against the one before it, a plain-English summary of what changed, and how stocks, Treasury yields and the dollar moved after each release.",
     ("sports", ""): "Scores and schedules for the NFL, MLB, NBA, NHL, college sports, soccer, golf and tennis, with house win probabilities.",
     ("sports", "teams"): "Every team in the NFL, MLB, NBA, NHL and college sports, with records and house-model ratings.",
@@ -180,11 +190,13 @@ def build_page(path, cfg, props, title, section="", route=""):
     scripts = "".join(f'<script src="{src}"></script>\n' for src in cfg.get("scripts", []))
     desc = PAGE_DESC.get((section, route), cfg.get("desc", ""))
     url = f"{SITE}/{section}/" + (f"{route}/" if route else "")
+    if route.startswith("team/") and "lg" in props:  # old short team URLs: the one canonical address is the query-string one
+        url = f"{SITE}/sports/team/?lg={props['lg']}&id={props['id']}"
     og = OG_IMAGE.get(section, "/assets/og/home.png")
     full = f"{title} · NSKN Terminal"
     # pages that show one ticker, team or game from the query string have no single canonical URL
     dynamic = route in ("quote", "ownership", "team", "game") or route.startswith("game/")
-    canon = "" if dynamic and route not in ("quote", "ownership") else f'<link rel="canonical" href="{url}">\n'
+    canon = "" if dynamic and route not in ("quote", "ownership") else f'<link rel="canonical" href="{html.escape(url)}">\n'
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": full, "description": desc, "url": url,
                      "isPartOf": {"@type": "WebSite", "name": "NSKN Terminal", "url": SITE + "/"},
                      "author": {"@type": "Person", "name": "Nathan Skown", "url": SITE + "/about/"}}, separators=(",", ":")).replace("</", "<\\/")
@@ -194,7 +206,7 @@ def build_page(path, cfg, props, title, section="", route=""):
     snap = props.get("lg") and props.get("id") and f"team:{props['lg']}:{props['id']}" or section
     pre = (f'<div id="app"><div class="t dc-pre">'
            f'<h1>{html.escape(title)}</h1><p>{html.escape(desc)}</p>'
-           f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Music</a> <a href="/about/">About</a> <a href="/under-the-hood/">Under the hood</a></p>'
+           f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Music</a> <a href="/about/">About</a> <a href="/career/">Career</a> <a href="/under-the-hood/">Under the hood</a></p>'
            f'<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
            f'<noscript><p class="dim">Turn on JavaScript for live, interactive numbers. This is the latest snapshot.</p></noscript></div></div>')
     return f"""<!doctype html>
@@ -208,17 +220,16 @@ def build_page(path, cfg, props, title, section="", route=""):
 <meta property="og:site_name" content="NSKN Terminal">
 <meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:url" content="{url}">
+<meta property="og:url" content="{html.escape(url)}">
 <meta property="og:image" content="{SITE}{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="{cfg["theme"]}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="{FONTS}" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="{FONTS}" rel="stylesheet"></noscript>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
 <script type="application/ld+json">{ld}</script>
 <link rel="stylesheet" href="/{cfg["css"]}">
 <script>document.documentElement.className+=' js'</script>
@@ -237,6 +248,23 @@ DC.mount(Component, {json.dumps(defaults)});
 """
 
 
+def team_sitemap():
+    """List every team page in sitemap.xml (one canonical query-string URL each), from the published team list,
+    between the <!-- teams --> markers. The worker gives each one its own title and description (worker/snapshot.js)."""
+    path, teams = ROOT / "sitemap.xml", ROOT / "data" / "sports" / "teams.json"
+    if not path.is_file() or not teams.is_file():
+        return
+    lgs = json.loads(teams.read_text()).get("leagues", {})
+    day = __import__("datetime").date.today().isoformat()
+    rows = "".join(f'  <url><loc>{SITE}/sports/team/?lg={lg}&amp;id={t["id"]}</loc><lastmod>{day}</lastmod></url>\n'
+                   for lg in ("nfl", "nba", "nhl", "mlb", "ncaaf", "ncaab", "ncaah") for t in lgs.get(lg, []) if t.get("id"))
+    text = path.read_text()
+    new = re.sub(r"(  <!-- teams -->\n)[\s\S]*?(  <!-- /teams -->)", lambda m: m.group(1) + rows + m.group(2), text)
+    old_rows = re.sub(r"<lastmod>[^<]*</lastmod>", "", text)
+    if re.sub(r"<lastmod>[^<]*</lastmod>", "", new) != old_rows:  # rewrite only when the team list itself changed
+        path.write_text(new)
+
+
 def main():
     for name, cfg in SECTIONS.items():
         for route, src_name, props, title in cfg["pages"]:
@@ -244,6 +272,7 @@ def main():
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(build_page(ROOT / "src" / name / src_name, cfg, props, title, name, route))
             print("built", out.relative_to(ROOT))
+    team_sitemap()
 
 
 if __name__ == "__main__":

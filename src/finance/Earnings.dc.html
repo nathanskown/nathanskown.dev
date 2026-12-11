@@ -8,7 +8,9 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
@@ -120,6 +122,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-fkey" href="Dashboard.dc.html">Markets</a>
 <a class="t-fkey" href="Digest.dc.html">Digest</a>
 <a class="t-fkey" href="News.dc.html">Headlines</a>
+<a class="t-fkey" href="Wire.dc.html">Wire</a>
 <a class="t-fkey" href="Main.dc.html">Quotes</a>
 <a class="t-fkey" href="IR.dc.html">IR view</a>
 <a class="t-fkey is-on" href="#" aria-current="page">Earnings</a>
@@ -215,7 +218,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Recently reported">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px">
-<h2 style="margin: 0; font-size: 18px; font-weight: 600; color: #FFD89D">Recently reported · largest S&amp;P 500 companies</h2>
+<div><h2 style="margin: 0; font-size: 18px; font-weight: 600; color: #FFD89D">Recently reported · largest S&amp;P 500 companies</h2>
+<div style="font-size:var(--fs-sm); color: #A87933; margin-top: 4px; max-width: 60ch">EPS, estimate and year-ago: Nasdaq consensus basis (normalized; it can differ from the company's GAAP and adjusted figures). Company GAAP figures come from its 10-Q once filed.</div></div>
 <div role="group" aria-label="Filter reports" style="display: flex; gap: 4px; background: #050403; border: 1px solid #382811; border-radius: 0; padding: 3px">
 <sc-for list="{{filterTabs}}" as="ft" hint-placeholder-count="3">
 <button type="button" onClick="{{ft.pick}}" aria-pressed="{{ft.pressed}}" style="{{ft.btnStyle}}">{{ft.label}}</button>
@@ -240,13 +244,14 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<div style="background: #0E0A05; padding: 8px 10px"><div style="font-size:var(--fs); color: #C99442">EPS</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-md); color: #FFD89D">{{rp.eps}}</div><div style="font-size:var(--fs); color: {{rp.epsColor}}">{{rp.epsTag}}</div></div>
+<div style="background: #0E0A05; padding: 8px 10px"><div style="font-size:var(--fs); color: #C99442">EPS (Nasdaq)</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-md); color: #FFD89D">{{rp.eps}}</div><div style="font-size:var(--fs); color: {{rp.epsColor}}">{{rp.epsTag}}</div></div>
 <div style="background: #0E0A05; padding: 8px 10px"><div style="font-size:var(--fs); color: #C99442">Year ago</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-md); color: #FFD89D">{{rp.ly}}</div><div style="font-size:var(--fs); color: {{rp.growthColor}}">{{rp.growth}}</div></div>
 <div style="background: #0E0A05; padding: 8px 10px"><div style="font-size:var(--fs); color: #C99442">Estimates</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-md); color: #FFD89D">{{rp.nEst}}</div><div style="font-size:var(--fs); color: #A87933">{{rp.mcap}}</div></div>
 </div>
+<div style="font-size:var(--fs); color: #C99442; background: #0E0A05; padding: 8px 10px"><span style="color: #A87933">Company GAAP:</span> <span style="color: #FFD89D">{{rp.gaap}}</span></div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size:var(--fs)">
 <a href="{{rp.newsUrl}}" target="_blank" rel="noopener" style="border: 1px solid #3D2C13; padding: 6px 10px">News ↗</a>
-<a href="{{rp.secUrl}}" target="_blank" rel="noopener" style="border: 1px solid #3D2C13; padding: 6px 10px">8-K filings ↗</a>
+<a href="{{rp.secUrl}}" target="_blank" rel="noopener" style="border: 1px solid #3D2C13; padding: 6px 10px">{{rp.secLabel}}</a>
 <a href="{{rp.quoteHref}}" style="border: 1px solid #3D2C13; padding: 6px 10px">Quote page</a>
 </div>
 </article>
@@ -290,7 +295,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <td style="text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace; white-space: nowrap">{{u.date}}</td>
 <th scope="row" style="text-align: left; font-weight: 500; padding: 10px; border-bottom: 1px solid #221909"><a href="{{u.href}}"><span style="font-family: 'IBM Plex Mono', monospace; color: #FFE9C7; margin-right: 8px">{{u.t}}</span>{{u.n}}</a></th>
 <td style="text-align: left; padding: 10px; border-bottom: 1px solid #221909; color: #C99442">{{u.sector}}</td>
-<td style="padding: 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace">{{u.when}}</td>
+<td style="padding: 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace">{{u.when}}<sc-if value="{{u.release}}" hint-placeholder-val="{{ false }}"> <a href="{{u.release}}" target="_blank" rel="noopener" aria-label="{{u.releaseLabel}}">8-K ↗</a></sc-if></td>
 <td style="padding: 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace">{{u.eps}}</td>
 <td style="padding: 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace">{{u.nEst}}</td>
 <td style="padding: 10px 0 10px 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace; color: #FFD89D">{{u.mcap}}</td>
@@ -307,7 +312,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <footer class="t-foot">
 <div style="max-width: 1320px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Earnings dates, estimates and results: Nasdaq · Sectors: S&amp;P 500 list (Wikipedia) · Price moves: Yahoo Finance · Themes: market headline feeds · Refreshed daily</span>
-<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 Nathan Skown</span>
+<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
 </footer>
 
@@ -340,7 +345,7 @@ class Component extends DCLogic {
     var score = [
       { label: 'Beat EPS estimates', value: S.beatPct === null || S.beatPct === undefined ? '—' : F.n(S.beatPct, 0) + '%',
         sub: S.beats === undefined ? (S.n || 0) + ' S&P 500 reporters so far' : S.beats + ' beat · ' + (S.inline || 0) + ' in line · ' + (S.misses || 0) + ' missed, of ' + (S.n || 0) + ' with an estimate', color: '#FFD89D' },
-      { label: 'Avg. EPS surprise', value: F.pct(S.avgSurprise, 1), sub: 'median ' + F.pct(S.medSurprise, 1), color: (S.avgSurprise || 0) >= 0 ? UP : DN },
+      { label: 'Median EPS surprise', value: F.pct(S.medSurprise, 1), sub: 'average ' + F.pct(S.avgSurprise, 1) + ' · Nasdaq basis', color: (S.medSurprise || 0) >= 0 ? UP : DN },
       { label: 'Median EPS growth', value: S.medGrowth === null || S.medGrowth === undefined ? 'Pending' : F.pct(S.medGrowth, 1), sub: S.medGrowth === null || S.medGrowth === undefined ? 'year-ago EPS not in the feed yet' : 'vs. same quarter last year', color: (S.medGrowth || 0) >= 0 ? UP : DN },
       { label: 'Avg. reaction', value: F.pct(S.moveBeat, 1) + ' / ' + F.pct(S.moveMiss, 1), sub: 'first session after the report · beats / misses', color: '#FFD89D' },
       // the same "N of total" as the subtitle and progress bar; the scheduled count is context, not a second denominator
@@ -373,11 +378,12 @@ class Component extends DCLogic {
         moveLabel: r.moveLive ? 'reaction so far today' : (r.when === 'AMC' ? 'next-session move' : 'report-day move'),
         move: r.move === null || r.move === undefined ? '—' : F.arrow(r.move) + ' ' + F.pct(r.move, 1), moveColor: r.move === null || r.move === undefined ? '#C99442' : (r.move >= 0 ? UP : DN),
         eps: F.usd(r.eps, 2) + (r.est === null || r.est === undefined ? '' : ' vs. ' + F.usd(r.est, 2)),
-        epsTag: res === 'beat' ? 'Beat ' + F.pct(r.surprisePct, 1) : res === 'miss' ? 'Missed ' + F.pct(r.surprisePct, 1) : res === 'inline' ? 'In line' : 'No estimate',
-        epsColor: res === 'beat' ? UP : res === 'miss' ? DN : '#C99442',
+        epsTag: (res === 'beat' ? 'Beat ' + F.pct(r.surprisePct, 1) : res === 'miss' ? 'Missed ' + F.pct(r.surprisePct, 1) : res === 'inline' ? 'In line' : 'No estimate') + (r.checkBasis ? ' · check basis' : ''),
+        epsColor: r.checkBasis ? '#ffb84d' : res === 'beat' ? UP : res === 'miss' ? DN : '#C99442',
+        gaap: r.gaap ? 'EPS ' + F.usd(r.gaap.eps, 2) + (r.gaap.rev ? ' · revenue ' + F.money(r.gaap.rev, 1) : '') + ' · quarter ended ' + F.day(r.gaap.end) : 'pending the 10-Q filing (see the press release)',
         ly: r.lastYearEps === null || r.lastYearEps === undefined ? '—' : F.usd(r.lastYearEps, 2), growth: g === null ? '' : F.pct(g, 1) + ' YoY', growthColor: (g || 0) >= 0 ? UP : DN,
         nEst: r.nEst ? String(r.nEst) : '—', mcap: F.money(r.mcap, 0) + ' mkt cap',
-        newsUrl: 'https://finance.yahoo.com/quote/' + r.sym + '/news', secUrl: 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=' + r.sym + '&type=8-K',
+        newsUrl: 'https://finance.yahoo.com/quote/' + r.sym + '/news', secUrl: r.release || ('https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=' + r.sym + '&type=8-K'), secLabel: r.release ? 'Press release ↗' : '8-K filings ↗',
         quoteHref: 'Main.dc.html?sym=' + r.sym };
     });
     var todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
@@ -395,10 +401,11 @@ class Component extends DCLogic {
     var upcoming = upAll.map(function (u) {
       var today = u.date === todayIso, done = u.status === 'pending' || F.reportPassed(u.date, u.when);
       return { date: F.day(u.date) + (today ? ' · Today' : ''), t: u.sym, href: 'Main.dc.html?sym=' + u.sym, n: u.name, sector: u.sector || '—',
-        when: done ? 'Reported · results pending' : (u.when === 'BMO' || u.when === 'AMC' ? u.when : 'Time not given'), eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
+        when: done ? (u.release ? 'Release out · EPS pending' : 'Reported · results pending') : (u.when === 'BMO' || u.when === 'AMC' ? u.when : 'Time not given'),
+        release: done && u.release ? u.release : '', releaseLabel: 'Read ' + u.sym + '’s results release (SEC 8-K)', eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
         nEst: u.nEst ? String(u.nEst) : '—', mcap: F.money(u.mcap, 0), rowStyle: 'text-align: right;' + (today ? ' background: #261C0C;' : '') };
     });
-    var subtitle = st.err ? 'Earnings data is not available yet. The first daily refresh fills it in.' : (E.updated ? (P.reported || 0) + ' of ' + (P.total || 500) + ' S&P 500 companies have reported ' + (season.label || '') + ' results. ' + (S.n ? F.n(S.beatPct, 0) + '% of the ' + S.n + ' with a consensus estimate beat it' + (S.inline ? ', ' + S.inline + ' matched it' : '') + '; the average surprise is ' + F.pct(S.avgSurprise, 1) + '.' : 'The season is just getting started.') : 'Loading the season…');
+    var subtitle = st.err ? 'Earnings data is not available yet. The first daily refresh fills it in.' : (E.updated ? (P.reported || 0) + ' of ' + (P.total || 500) + ' S&P 500 companies have reported ' + (season.label || '') + ' results. ' + (S.n ? F.n(S.beatPct, 0) + '% of the ' + S.n + ' with a consensus estimate beat it' + (S.inline ? ', ' + S.inline + ' matched it' : '') + '; the median surprise is ' + F.pct(S.medSurprise, 1) + ' (Nasdaq consensus basis).' : 'The season is just getting started.') : 'Loading the season…');
     return {
       seasonTitle: (season.label ? season.label + ' ' : '') + 'Earnings Season',
       liveTag: F.updated(E.updated), title: (season.label || '') + ' earnings season', subtitle: subtitle,

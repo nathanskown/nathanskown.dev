@@ -8,7 +8,9 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
@@ -121,6 +123,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-fkey" href="Dashboard.dc.html">Markets</a>
 <a class="t-fkey" href="Digest.dc.html">Digest</a>
 <a class="t-fkey" href="News.dc.html">Headlines</a>
+<a class="t-fkey" href="Wire.dc.html">Wire</a>
 <a class="t-fkey" href="Main.dc.html">Quotes</a>
 <a class="t-fkey" href="IR.dc.html">IR view</a>
 <a class="t-fkey" href="Earnings.dc.html">Earnings</a>
@@ -260,7 +263,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <footer class="t-foot">
 <div style="max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #c99442; font-size:var(--fs); letter-spacing: .04em">
 <span>Prices: Yahoo Finance, prior close · Financials: SEC EDGAR XBRL (last fiscal year) · Ownership: SEC 13F · Rebuilt every morning</span>
-<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 Nathan Skown</span>
+<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
 </footer>
 
@@ -427,7 +430,7 @@ class Component extends DCLogic {
       crt: this.props.crt ?? true,
       updatedLabel: D ? 'Data built ' + F.day(D.updated) + ', ' + F.time(D.updated) + ' ' + window.TZL + ' · ' + pxWhen(D) : 'Loading…',
       countTag: D ? n.toLocaleString('en-US') + ' STOCKS' : 'LOADING',
-      subtitle: D ? 'Fundamentals from the last fiscal year (SEC), prices through ' + pxShort(D) + '. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : 'Loading the screener table…',
+      subtitle: D ? 'Fundamentals from the last fiscal year (SEC; P/E on trailing 12 months), prices through ' + pxShort(D) + '. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : 'Loading the screener table…',
       missing: !D && !!st.err, missingText: 'The screener table is built each morning. It will appear after the next refresh.',
       presets: Component.PRESETS.map(function (p) { return { label: p.label, tip: p.tip, pressed: st.preset === p.id ? 'true' : 'false', pick: function () { self.applyPreset(p.id); } }; }),
       clearAll: function () { setState({ f: {}, preset: '', sector: '', exch: '', q: '', limit: 100 }); },
@@ -473,7 +476,7 @@ class Component extends DCLogic {
   var M = [
     { id: 'mcap', label: 'Market cap', short: 'Mkt cap', group: 'size', fmt: 'usdm', opts: [300, 2000, 10000, 50000, 200000, 1000000] },
     { id: 'px', label: 'Share price', short: 'Price', group: 'size', fmt: 'px', opts: [5, 10, 20, 50, 100, 200, 500] },
-    { id: 'pe', label: 'P/E (last fiscal year)', short: 'P/E', group: 'val', fmt: 'x', opts: [5, 10, 15, 20, 25, 30, 40, 60, 100] },
+    { id: 'pe', label: 'P/E (trailing 12 months)', short: 'P/E', group: 'val', fmt: 'x', opts: [5, 10, 15, 20, 25, 30, 40, 60, 100] },
     { id: 'ps', label: 'Price / sales', short: 'P/S', group: 'val', fmt: 'x', opts: [0.5, 1, 2, 3, 5, 10, 20] },
     { id: 'pb', label: 'Price / book', short: 'P/B', group: 'val', fmt: 'x', opts: [0.5, 1, 2, 3, 5, 10] },
     { id: 'fcfY', label: 'Free cash flow yield', short: 'FCF yld', group: 'val', fmt: 'pct', opts: [0, 2, 4, 6, 8, 10] },
@@ -501,7 +504,7 @@ class Component extends DCLogic {
     { id: 'v50', label: 'Versus 50-day average', short: 'vs 50D', group: 'mom', fmt: 'chg', opts: [-20, -10, -5, 0, 5, 10, 20] },
     { id: 'v200', label: 'Versus 200-day average', short: 'vs 200D', group: 'mom', fmt: 'chg', opts: [-20, -10, -5, 0, 5, 10, 20] },
     { id: 'rsi', label: 'RSI (14-day)', short: 'RSI', group: 'mom', fmt: 'num', opts: [20, 30, 40, 50, 60, 70, 80] },
-    { id: 'inst', label: 'Institutional ownership (13F)', short: 'Inst %', group: 'own', fmt: 'pct', opts: [20, 40, 60, 80, 100] },
+    { id: 'inst', label: 'Institutional ownership (13F, blank when filings add up past 100%)', short: 'Inst %', group: 'own', fmt: 'pct', opts: [20, 40, 60, 80, 100] },
     { id: 'holders', label: '13F holders', short: 'Holders', group: 'own', fmt: 'int', opts: [50, 100, 250, 500, 1000] },
     { id: 'instChg', label: 'Change in institutional share (pts)', short: 'Inst chg', group: 'own', fmt: 'chg', opts: [-5, -2, 0, 2, 5] },
     { id: 'earnDays', label: 'Reports earnings within (days)', short: 'Earnings', group: 'own', fmt: 'days', opts: [0, 3, 7, 14, 30] },
@@ -527,7 +530,7 @@ class Component extends DCLogic {
     'No analyst estimates: there is no forward P/E, PEG, earnings revisions, ratings or price targets. Those need a paid data source.',
     'No trading volume or short interest, so you cannot filter by liquidity. Market cap is the only size and liquidity proxy.',
     'Prices and returns are from the last price when the table was built: the prior close before the open, or a delayed intraday price if it was built during the session. Free cash flow needs both operating cash flow and capital spending, so many banks and insurers show blanks.',
-    'P/E here is market cap over last fiscal-year net income, so it can differ from the quote page, which uses the trailing four quarters. A P/E over 1,000x shows as n/m. ETFs and funds are excluded by having no company financials; a few shells or SPACs may remain.',
+    'P/E here is market cap over trailing-12-month net income from SEC filings (the last fiscal year when the quarters are not all on file). A P/E over 1,000x shows as n/m. ETFs, ETNs and commodity trusts are excluded (Nasdaq\'s stock list leaves them out); a few shells or SPACs may remain.',
     'Debt is shown as total liabilities over equity because the SEC debt tags vary too much to compare. Negative-equity companies are skipped on ratios built on equity.'
   ];
 })();

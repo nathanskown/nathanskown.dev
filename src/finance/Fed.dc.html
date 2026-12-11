@@ -8,7 +8,9 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
@@ -121,6 +123,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-fkey" href="Dashboard.dc.html">Markets</a>
 <a class="t-fkey" href="Digest.dc.html">Digest</a>
 <a class="t-fkey" href="News.dc.html">Headlines</a>
+<a class="t-fkey" href="Wire.dc.html">Wire</a>
 <a class="t-fkey" href="Main.dc.html">Quotes</a>
 <a class="t-fkey" href="IR.dc.html">IR view</a>
 <a class="t-fkey" href="Earnings.dc.html">Earnings</a>
@@ -234,7 +237,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <footer class="t-foot">
 <div style="max-width: 1320px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size: var(--fs-sm)">
 <span>Statements: federalreserve.gov · Prices: Yahoo Finance, Treasury.gov · Refreshed hourly</span>
-<span><a href="Macro.dc.html">Macro monitor</a> · <a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 Nathan Skown</span>
+<span><a href="Macro.dc.html">Macro monitor</a> · <a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
 </footer>
 

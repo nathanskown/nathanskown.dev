@@ -12,11 +12,14 @@
 <meta property="og:title" content="Career · Nathan Skown">
 <meta property="og:description" content="Company side. Investor side. The seat in between.">
 <meta property="og:url" content="https://nathanskown.dev/career/">
+<meta property="og:image" content="https://nathanskown.dev/assets/og/career.png">
+<meta property="og:image:alt" content="Career · Nathan Skown: Company side. Investor side. The seat in between.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#020402">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 :root{--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-md:15px;--fs-lg:16px;--ls:1}@media (max-width:760px){:root{--fs-sm:13.5px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}}
 
@@ -164,6 +167,7 @@ td.cur .cell{outline:1px solid rgba(255,255,255,.25);outline-offset:2px}
 .proof i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
 @media (max-width:900px){.bring{grid-template-columns:1fr}}
 
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* ---------- toolkit ---------- */
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .fb{font:inherit;font-size:var(--fs);letter-spacing:calc(.1em*var(--ls,1));text-transform:uppercase;padding:7px 12px;min-height:44px;background:#000;color:var(--dim);border:1px solid var(--line2);cursor:pointer}
@@ -269,6 +273,14 @@ body.lensed .case.lit{border-color:var(--ac);box-shadow:0 0 24px rgba(141,255,15
   *,*::before,*::after{animation:none!important;transition:none!important}
   .n{opacity:1;transform:none}
 }
+/* Tap targets on phones and touch screens: at least 44px (site rule). Footer links get padding; the small
+   "scroll" cue gets an invisible 44px hit area (::after). */
+@media (max-width:760px),(pointer:coarse){
+.bar a{display:inline-flex;align-items:center;min-height:44px}
+footer a{display:inline-block;padding:13px 0}
+a.cue{position:relative}
+a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
 </style>
 <noscript><style>.stop>*,.stop::before{opacity:1}.full{display:none}</style></noscript>
 </head>
@@ -308,7 +320,7 @@ body.lensed .case.lit{border-color:var(--ac);box-shadow:0 0 24px rgba(141,255,15
 <p class="lede2">Follow the marker as it moves around the table, and watch the grid fill in as each role adds something new.</p>
 <div class="path">
 
-<div class="scope" id="scope" aria-hidden="true">
+<div class="scope" id="scope" role="img" aria-label="Seat map: a marker moves around a table from early-career corporate finance, to investment research at Plante Moran, to investor relations advisory at Alpha IR, the seat in between.">
 <div class="sc-h"><span>SEAT MAP</span><b id="nowLbl">2017–19 · EARLY CAREER</b></div>
 <svg class="map" id="map" viewBox="0 0 420 160" focusable="false">
 <line class="tbl" x1="40" y1="100" x2="380" y2="100"/>
@@ -427,6 +439,7 @@ body.lensed .case.lit{border-color:var(--ac);box-shadow:0 0 24px rgba(141,255,15
 <button type="button" class="fb iv" aria-pressed="false" data-f="iv">Investor</button>
 <button type="button" class="fb br" aria-pressed="false" data-f="br">In between</button>
 </div>
+<p class="vh" id="toolsNow" aria-live="polite"></p>
 <div class="tools" id="tools"></div>
 </section>
 
@@ -441,8 +454,8 @@ body.lensed .case.lit{border-color:var(--ac);box-shadow:0 0 24px rgba(141,255,15
 <section id="contact" aria-labelledby="h-me" style="margin-bottom:0">
 <h2 id="h-me"><span class="sn">6</span>Get in touch</h2>
 <div class="me">
-<p>Want to talk markets, the site, or anything on this page? I’d be glad to hear from you. My résumé is available on request: email me and I’ll send it over.</p>
-<div class="btns"><a class="btn p" href="mailto:nskown@icloud.com?subject=R%C3%A9sum%C3%A9%20request">Email me for my résumé</a><a class="btn s" href="https://www.linkedin.com/in/nathan-skown" rel="noopener">LinkedIn ↗</a></div>
+<p>Want to talk markets, the site, or anything on this page? I’d be glad to hear from you. My résumé is available on request: message me on LinkedIn and I’ll send it over.</p>
+<div class="btns"><a class="btn p" href="https://www.linkedin.com/in/nathan-skown" rel="noopener">Message me on LinkedIn ↗</a><a class="btn s" href="https://github.com/nathanskown" rel="noopener">GitHub ↗</a></div>
 </div>
 </section>
 </main>
@@ -474,7 +487,7 @@ body.lensed .case.lit{border-color:var(--ac);box-shadow:0 0 24px rgba(141,255,15
     h += '</tr></thead><tbody>';
     CAPS.forEach(function (r) {
       h += '<tr><td class="cap">' + r[0] + '</td>';
-      r[1].forEach(function (v, j) { h += '<td class="' + COLS[j].seat + '" data-c="' + j + '">' + (v ? '<i class="cell l' + v + '"></i>' : '') + '</td>'; });
+      r[1].forEach(function (v, j) { h += '<td class="' + COLS[j].seat + '" data-c="' + j + '">' + (v ? '<i class="cell l' + v + '" aria-hidden="true"></i><span class="vh">' + (v === 2 ? 'Core to the job' : 'Part of the job') + '</span>' : '<span class="vh">Not part of the job</span>') + '</td>'; });
       h += '</tr>';
     });
     h += '</tbody></table>';
@@ -540,10 +553,11 @@ body.lensed .case.lit{border-color:var(--ac);box-shadow:0 0 24px rgba(141,255,15
     ['Excel: pivot tables, VLOOKUP', 'co iv'], ['Tableau', 'co'], ['Oracle SmartView', 'co'], ['MyForecast', 'co'], ['Microsoft Access', 'co'],
     ['SEC filings and 10-Ks', 'co'], ['AI tools: Claude, ChatGPT, Hatz', 'br']
   ];
+  var SEAT = { co: 'Early career', iv: 'Investor', br: 'In between' };
   var tw = $('tools');
   tw.innerHTML = TOOLS.map(function (t) {
     var s = t[1].split(' ');
-    return '<span class="tool" data-s="' + t[1] + '">' + t[0].replace(/&/g, '&amp;') + '<span class="w" aria-hidden="true">' + s.map(function (x) { return '<i class="' + x + '"></i>'; }).join('') + '</span></span>';
+    return '<span class="tool" data-s="' + t[1] + '">' + t[0].replace(/&/g, '&amp;') + '<span class="w" aria-hidden="true">' + s.map(function (x) { return '<i class="' + x + '"></i>'; }).join('') + '</span><span class="vh"> (used in: ' + s.map(function (x) { return SEAT[x]; }).join(', ') + ')</span></span>';
   }).join('');
   var COL = { co: '#ffa45c', iv: '#c6a6ff', br: '#5fe3a1', fd: '#b9c2cf' };
   document.querySelectorAll('.fb').forEach(function (b) {
@@ -555,6 +569,8 @@ body.lensed .case.lit{border-color:var(--ac);box-shadow:0 0 24px rgba(141,255,15
         var hit = f && t.getAttribute('data-s').split(' ').indexOf(f) > -1;
         t.classList.toggle('hit', !!hit); t.style.setProperty('--hc', COL[f] || '');
       });
+      var n = f ? tw.querySelectorAll('.tool.hit').length : TOOLS.length;
+      $('toolsNow').textContent = f ? 'Highlighting ' + n + ' tools used in ' + SEAT[f] + '.' : 'Showing all ' + n + ' tools.';
     });
   });
 })();

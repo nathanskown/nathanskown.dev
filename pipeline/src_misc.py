@@ -110,6 +110,12 @@ def _when(s):
     return d.astimezone(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _https(link):
+    """Feed links sometimes come as plain http:// (Business Wire does); every source the site uses serves https."""
+    link = (link or "").strip()
+    return "https://" + link[7:] if link.lower().startswith("http://") else link
+
+
 def feed(url):
     """RSS 2.0 or Atom -> [{title, link, summary, published}]."""
     # The Federal Reserve press feed and EDGAR's current-filings feeds are built on request.
@@ -119,11 +125,11 @@ def feed(url):
     root = ET.fromstring(raw)
     items = []
     for it in root.iter("item"):
-        items.append({"title": _clean(it.findtext("title")), "link": (it.findtext("link") or "").strip(),
+        items.append({"title": _clean(it.findtext("title")), "link": _https(it.findtext("link")),
                       "summary": _clean(it.findtext("description"))[:400], "published": _when(it.findtext("pubDate"))})
     for it in root.iter(ATOM + "entry"):
         link = it.find(ATOM + "link")
-        items.append({"title": _clean(it.findtext(ATOM + "title")), "link": link.get("href") if link is not None else "",
+        items.append({"title": _clean(it.findtext(ATOM + "title")), "link": _https(link.get("href")) if link is not None else "",
                       "summary": _clean(it.findtext(ATOM + "summary"))[:400],
                       "published": _when(it.findtext(ATOM + "updated") or it.findtext(ATOM + "published"))})
     return [i for i in items if i["title"] and i["link"]]
