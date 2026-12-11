@@ -32,7 +32,8 @@ async function puzzles(env, origin) {
   const d = await r.json();
   const by = {};
   d.puzzles.forEach(p => { by[p.id] = p; });
-  cache = { order: d.puzzles.map(p => p.id), by };
+  // practiceOnly albums (covers that are mostly words, decided Dec 11 2026) never come up as a daily
+  cache = { order: d.puzzles.filter(p => !p.practiceOnly).map(p => p.id), by };
   return cache;
 }
 
