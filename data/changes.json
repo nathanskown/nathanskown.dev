@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-11T21:42:01+00:00",
+ "updated": "2026-12-11T21:42:54+00:00",
  "items": [
+  {
+   "at": "2026-12-11T21:42:32+00:00",
+   "msg": "Dashboard headlines: tighter live filter (card-points ads out; Fed rules, FDA approvals, outages in)"
+  },
   {
    "at": "2026-12-11T21:41:38+00:00",
    "msg": "Please Hold: travel anywhere, PLANS, one name per place, a map that matches"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T14:45:12+00:00",
    "msg": "Earnings and Notes: drop filler, one default watchlist, Notes in the menu (audit F-M7, F-M8)"
-  },
-  {
-   "at": "2026-12-11T14:44:16+00:00",
-   "msg": "Macro: no OVERDUE on consumer sentiment's normal lag, no direction words for noise (audit F-M6)"
   }
  ]
 }
