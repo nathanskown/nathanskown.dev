@@ -216,11 +216,11 @@ function quarters(units, label = "") {
     const n = days(f.start, f.end);
     if (n >= 80 && n <= 100) q[f.end] = f.val;
     else if (n >= 350 && n <= 380) fy[f.end] = [f.val, f.start];
-    else if (n >= 260 && n <= 285) ytd9[f.end] = [f.val, f.start];
+    else if (n >= 230 && n <= 300) ytd9[f.end] = [f.val, f.start];   // wide: 52/53-week filers (Costco) report 36-week year-to-date
   }
   for (const [end, [val, start]] of Object.entries(fy)) {
     if (end in q) continue;
-    const nine = Object.entries(ytd9).find(([e, [, s]]) => s === start && days(e, end) < 100);
+    const nine = Object.entries(ytd9).find(([e, [, s]]) => s === start && days(e, end) >= 70 && days(e, end) <= 130);
     if (nine) q[end] = val - nine[1][0];
   }
   return q;
@@ -236,11 +236,11 @@ function q4Shares(units) {
   for (const f of units) {
     if (!f.start || !["10-K", "10-K/A", "10-Q", "10-Q/A"].includes(f.form)) continue;
     const n = days(f.start, f.end);
-    if (n >= 350 && n <= 380) fy.push(f); else if (n >= 260 && n <= 285) ytd.push(f);
+    if (n >= 350 && n <= 380) fy.push(f); else if (n >= 230 && n <= 300) ytd.push(f);
   }
   for (const a of fy) {
-    const b = ytd.find((y) => y.start === a.start && days(y.end, a.end) > 70 && days(y.end, a.end) < 110);
-    if (b) { const q = 4 * a.val - 3 * b.val; if (Math.abs(q / a.val - 1) < 0.03) out[a.end] = q; }   // sanity band: share counts barely move in a quarter
+    const b = ytd.find((y) => y.start === a.start && days(y.end, a.end) >= 70 && days(y.end, a.end) <= 130);
+    if (b) { const w = days(b.start, b.end) / days(a.start, a.end), q = (a.val - w * b.val) / (1 - w);   // weight by period length (16-week Q4s) if (Math.abs(q / a.val - 1) < 0.03) out[a.end] = q; }   // sanity band: share counts barely move in a quarter
   }
   return out;
 }
@@ -290,7 +290,15 @@ async function partFin(cik) {
   for (const e of Object.keys(epsSeries)) {
     if (!direct.has(e) && sh4[e] > 0 && niQ[e] > 0) epsSeries[e] = niQ[e] / sh4[e];
   }
-  const series = { rev: revQ, gp: merge(gp && gp.USD), op: merge(op && op.USD), ni: merge(ni && ni.USD), eps: epsSeries };
+  const gpQ = merge(gp && gp.USD);
+  // no GrossProfit tag on recent quarters (Costco reports merchandise costs instead): revenue minus cost of sales
+  const recentRev = Object.keys(revQ).sort().slice(-4);
+  if (recentRev.length && recentRev.every((e) => gpQ[e] == null)) {
+    const cost = await concept(cik, "us-gaap", "CostOfGoodsAndServicesSold", budget).catch(() => null);
+    const cq = merge(cost && cost.USD);
+    for (const [e, c] of Object.entries(cq)) if (gpQ[e] == null && revQ[e]) gpQ[e] = revQ[e] - c;
+  }
+  const series = { rev: revQ, gp: gpQ, op: merge(op && op.USD), ni: merge(ni && ni.USD), eps: epsSeries };
   // only recent quarters: some filers stopped using the standard tags years ago, and old numbers shown
   // as "latest" would mislead
   const cutoff = new Date(Date.now() - 548 * 86400000).toISOString().slice(0, 10);
@@ -306,8 +314,13 @@ async function partFin(cik) {
     return { end: x.end, rev: x.rev ? r(x.rev / 1e6, 1) : null, revYoY: r(yoy, 1), gm: x.gp && x.rev ? r((x.gp / x.rev) * 100, 1) : null,
       op: x.op ? r(x.op / 1e6, 1) : null, ni: x.ni ? r(x.ni / 1e6, 1) : null, eps: r(x.eps, 2) };
   });
-  const eps4 = qs.slice(-4).map((x) => x.eps).filter((x) => x !== null);
-  const ni4 = qs.slice(-4).map((x) => x.ni).filter((x) => x !== null);
+  // trailing twelve months only from four back-to-back quarters, the newest ending in the last 200 days; a gap would
+  // silently pull in a quarter from over a year ago (same rule as pipeline/src_sec.py financials)
+  const last4 = qs.slice(-4);
+  const run = last4.length === 4 && days(last4[0].end, last4[3].end) >= 250 && days(last4[0].end, last4[3].end) <= 300
+    && days(last4[3].end, new Date().toISOString().slice(0, 10)) <= 200;
+  const eps4 = run ? last4.map((x) => x.eps).filter((x) => x !== null) : [];
+  const ni4 = run ? last4.map((x) => x.ni).filter((x) => x !== null) : [];
   // shares: largest cover-page count on the latest date (multi-class filers report one line per class)
   let so = null, soEnd = null;
   for (const f of Array.isArray(shares && shares.shares) ? shares.shares : []) {
