@@ -38,7 +38,8 @@ Image.MAX_IMAGE_PIXELS = 200_000_000  # big scans are fine; refuse absurd "decom
 
 BUCKET = "family-archive"
 DATABASE = "family"
-THUMB_PX = 768
+THUMB_PX = 400   # tiles are about 240px wide; 400 stays sharp on high-density screens
+VIEW_PX = 1600   # the copy shown on an item page; the original is kept for "Download original"
 STATUSES = {"confirmed", "unconfirmed"}
 ITEM_TYPES = {"photo", "document", "clipping"}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
@@ -292,7 +293,8 @@ def leftover_metadata(data: bytes) -> list[str]:
 
 
 def clean_image(path: Path) -> tuple[bytes, str, bytes]:
-    """-> (clean original bytes, extension 'jpg' or 'png', 768px webp thumbnail bytes)."""
+    """-> (clean original bytes, extension 'jpg' or 'png', 400px webp thumbnail bytes). See make_view for the
+    viewing copy."""
     try:
         with Image.open(path) as src:
             src.seek(0)  # first frame of a GIF / multi-page TIFF
@@ -317,14 +319,29 @@ def clean_image(path: Path) -> tuple[bytes, str, bytes]:
     return data, ext, thumb
 
 
-def make_thumb(im: Image.Image) -> bytes:
+def make_view(path: Path) -> bytes | None:
+    """A 1600px WebP viewing copy of an image (from the cleaned pixels), or None for a PDF."""
+    if path.suffix.lower() == ".pdf":
+        return None
+    with Image.open(path) as src:
+        src.seek(0)
+        src.load()
+        im = _pixels_only(src)
+    blob = make_thumb(im, VIEW_PX, 82)
+    left = leftover_metadata(blob)
+    if left:
+        raise StripError(f"viewing copy still has {', '.join(left)} after stripping")
+    return blob
+
+
+def make_thumb(im: Image.Image, px: int = THUMB_PX, quality: int = 80) -> bytes:
     t = im.copy()
-    t.thumbnail((THUMB_PX, THUMB_PX), Image.LANCZOS)  # longest side 768px, never enlarged
+    t.thumbnail((px, px), Image.LANCZOS)  # longest side px, never enlarged
     if t.mode not in ("RGB", "RGBA"):
         t = t.convert("RGBA" if "A" in t.getbands() else "RGB")
     t = Image.frombytes(t.mode, t.size, t.tobytes())
     out = io.BytesIO()
-    t.save(out, "WEBP", quality=80, method=6)
+    t.save(out, "WEBP", quality=quality, method=6)
     return out.getvalue()
 
 
@@ -437,7 +454,7 @@ def rel_sql(r: tuple, now: str) -> str:
 
 
 def item_sql(it: dict, now: str) -> list[str]:
-    cols = ["id", "type", "title", "date", "caption", "mime", "r2_original", "r2_thumb", "status", "source"]
+    cols = ["id", "type", "title", "date", "caption", "mime", "r2_original", "r2_thumb", "r2_view", "status", "source"]
     vals = ", ".join(q(it[c]) for c in cols)
     upd = ", ".join(f"{c} = excluded.{c}" for c in cols[1:]) + ", updated_at = excluded.updated_at"
     out = [f"INSERT INTO items ({', '.join(cols)}, updated_at) VALUES ({vals}, {q(now)}) ON CONFLICT (id) DO UPDATE SET {upd};"]
@@ -564,10 +581,11 @@ def run(root: Path, dry_run: bool, local: bool, out_dir: Path | None = None, wra
     context = load_general(root, report)
 
     cf = None if dry_run else (wrangler or Wrangler(local))
-    existing_people, existing_items, existing_rels = set(), set(), set()
+    existing_people, existing_items, existing_rels = set(), {}, set()
     if cf:
         existing_people = {r["id"] for r in cf.query("SELECT id FROM persons")}
-        existing_items = {r["id"] for r in cf.query("SELECT id FROM items")}
+        # id -> thumbnail key: an item whose stored sizes are older than this importer's gets its files uploaded again
+        existing_items = {r["id"]: r["r2_thumb"] for r in cf.query("SELECT id, r2_thumb FROM items")}
         existing_rels = {(r["a"], r["b"], r["t"]) for r in cf.query("SELECT person_a AS a, person_b AS b, type AS t FROM relationships")}
     known = set(persons) | existing_people
 
@@ -598,15 +616,25 @@ def run(root: Path, dry_run: bool, local: bool, out_dir: Path | None = None, wra
         except StripError as e:
             report.skip(spec["label"], str(e))
             continue
-        key_o, key_t = f"items/{iid}/original.{ext}", f"items/{iid}/thumb.webp"
+        key_o, key_t = f"items/{iid}/original.{ext}", f"items/{iid}/thumb-{THUMB_PX}.webp"
         (work / iid).mkdir(exist_ok=True)
-        po, pt = work / iid / f"original.{ext}", work / iid / "thumb.webp"
+        po, pt = work / iid / f"original.{ext}", work / iid / f"thumb-{THUMB_PX}.webp"
         po.write_bytes(data)
         pt.write_bytes(thumb)
+        try:
+            view = make_view(spec["path"])
+        except StripError as e:
+            report.skip(spec["label"], str(e))
+            continue
+        key_v = pv = None
+        if view is not None:
+            key_v, pv = f"items/{iid}/view-{VIEW_PX}.webp", work / iid / f"view-{VIEW_PX}.webp"
+            pv.write_bytes(view)
         items[iid] = {"id": iid, "type": spec["type"], "title": spec["title"], "date": spec["date"],
-                      "caption": spec["caption"], "mime": MIME[ext], "r2_original": key_o, "r2_thumb": key_t,
+                      "caption": spec["caption"], "mime": MIME[ext], "r2_original": key_o, "r2_thumb": key_t, "r2_view": key_v,
                       "status": spec["status"], "source": spec["source"], "people": people,
-                      "_files": [(key_o, po, MIME[ext]), (key_t, pt, "image/webp")], "label": spec["label"]}
+                      "_files": [(key_o, po, MIME[ext]), (key_t, pt, "image/webp")] + ([(key_v, pv, "image/webp")] if key_v else []),
+                      "label": spec["label"]}
 
     sql = [s for p in persons.values() for s in person_sql(p, now)]
     sql += [rel_sql(r, now) for r in keep_rels]
@@ -634,8 +662,8 @@ def run(root: Path, dry_run: bool, local: bool, out_dir: Path | None = None, wra
 
     if cf:
         for it in items.values():
-            if it["id"] in existing_items:
-                continue  # already uploaded on an earlier run: the files for this id never change
+            if existing_items.get(it["id"]) == it["r2_thumb"]:
+                continue  # already uploaded at these sizes on an earlier run: the files for this id never change
             for key, path, ctype in it["_files"]:
                 cf.put(key, path, ctype)
         cf.execute_file(work / "import.sql")
