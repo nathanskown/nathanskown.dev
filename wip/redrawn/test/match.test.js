@@ -64,6 +64,10 @@ Object.entries(schedule.days).forEach(([d, entry]) => {
   if (entry && typeof entry === 'object' && entry.theme != null) ok('schedule ' + d + ' theme', typeof entry.theme === 'string' && entry.theme.length > 0);
 });
 ok('Houses of the Holy is a puzzle', puzzles.some((p) => p.id === 'houses-of-the-holy'));
+ok('Doggystyle is not a puzzle', !puzzles.some((p) => p.id === 'doggystyle-snoop-dogg'));
+const practiceOnly = puzzles.filter((p) => p.practiceOnly).map((p) => p.id);
+ok('eight albums are practice-only', practiceOnly.length === 8);
+ok('no practice-only album is a scheduled daily', Object.values(schedule.days).every((e) => !practiceOnly.includes(typeof e === 'string' ? e : e.id)));
 
 const retag = {
   'dookie-green-day': 'punk', 'blink-182-blink-182': 'punk', 'enema-of-the-state-blink-182': 'punk',
