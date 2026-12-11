@@ -2380,7 +2380,7 @@
    ],
    "decade": 1970,
    "genre": "rock",
-   "difficulty": "easy",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/The_Wall",
    "creditLabel": "Wikipedia",
    "composition": "A white brick wall, edge to edge, red scrawl in one corner.",
@@ -2423,7 +2423,8 @@
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/2bea643b92a8fc6b19a23756f718cbd4/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/12114248"
+   "coverLink": "https://www.deezer.com/album/12114248",
+   "practiceOnly": true
   },
   {
    "id": "ziggy-stardust",
@@ -4058,7 +4059,8 @@
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/b870579c8650cd59b1cce656dde2ef17/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/301775"
+   "coverLink": "https://www.deezer.com/album/301775",
+   "practiceOnly": true
   },
   {
    "id": "elephant-the-white-stripes",
@@ -4540,7 +4542,7 @@
    ],
    "decade": 1980,
    "genre": "rock",
-   "difficulty": "medium",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Back_in_Black",
    "creditLabel": "Wikipedia",
    "composition": "An all-black cover with only a faint thin outline glinting in the middle.",
@@ -4583,7 +4585,8 @@
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/41041b14873956eff0459c8ea2c296a8/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/9410100"
+   "coverLink": "https://www.deezer.com/album/9410100",
+   "practiceOnly": true
   },
   {
    "id": "slippery-when-wet-bon-jovi",
@@ -4596,7 +4599,7 @@
    ],
    "decade": 1980,
    "genre": "rock",
-   "difficulty": "medium",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Slippery_When_Wet",
    "creditLabel": "Wikipedia",
    "composition": "A glossy black plastic surface beaded with water, with streaks wiped through the wet.",
@@ -4639,7 +4642,8 @@
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/1f0365311a9d03c267f175e0ef79f40c/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/70200002"
+   "coverLink": "https://www.deezer.com/album/70200002",
+   "practiceOnly": true
   },
   {
    "id": "straight-outta-compton-nwa",
@@ -4810,66 +4814,6 @@
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/9aed5495a46ad76c9202589463133991/600x600-000000-80-0-0.jpg",
    "coverLink": "https://www.deezer.com/album/107860"
-  },
-  {
-   "id": "doggystyle-snoop-dogg",
-   "album": "Doggystyle",
-   "artist": "Snoop Doggy Dogg",
-   "year": 1993,
-   "aliases": [
-    "doggy style"
-   ],
-   "artistAliases": [
-    "snoop",
-    "snoop dogg",
-    "snoop doggy dogg"
-   ],
-   "decade": 1990,
-   "genre": "hip-hop",
-   "difficulty": "easy",
-   "creditUrl": "https://en.wikipedia.org/wiki/Doggystyle",
-   "creditLabel": "Wikipedia",
-   "composition": "A cartoon dog in a hat peeks out of a doghouse while other cartoon dogs gather around.",
-   "styles": [
-    {
-     "id": "blueprint",
-     "label": "Blueprint",
-     "src": "img/puzzles/doggystyle-snoop-dogg/01-blueprint.webp?v=3fa764fa",
-     "alt": "Blueprint: A blurry, cropped violet sketch: an outlined little house with a peeking pup and loose dog outlines around it."
-    },
-    {
-     "id": "embroidery",
-     "label": "Embroidery sampler",
-     "src": "img/puzzles/doggystyle-snoop-dogg/02-embroidery.webp?v=b3c6f0c3",
-     "alt": "Embroidery sampler: An embroidery hoop with a lavender doghouse, a puppy face peeking out of it, and lime-stitched dog outlines nearby."
-    },
-    {
-     "id": "papercraft",
-     "label": "Cut-paper collage",
-     "src": "img/puzzles/doggystyle-snoop-dogg/03-papercraft.webp?v=5cd3a0d1",
-     "alt": "Cut-paper collage: A cut-paper collage of puppies of several breeds around a wooden doghouse, a pup in a hat inside."
-    },
-    {
-     "id": "pixel",
-     "label": "16-bit game box",
-     "src": "img/puzzles/doggystyle-snoop-dogg/04-pixel.webp?v=f9bf0f0e",
-     "alt": "16-bit game box: A 16-bit pixel scene of a doghouse with dogs gathered around it by a picket fence."
-    },
-    {
-     "id": "clay",
-     "label": "Claymation still",
-     "src": "img/puzzles/doggystyle-snoop-dogg/05-clay.webp?v=9e33255a",
-     "alt": "Claymation still: Clay dogs gathered around a wooden doghouse while a pup in a hat peeks out."
-    },
-    {
-     "id": "comics",
-     "label": "Sunday newspaper comic",
-     "src": "img/puzzles/doggystyle-snoop-dogg/06-comics.webp?v=2deff628",
-     "alt": "Sunday newspaper comic: A cartoon dog in a hat peeks out of a doghouse while other cartoon dogs gather around on the grass."
-    }
-   ],
-   "cover": "https://cdn-images.dzcdn.net/images/cover/513525f8796e03f191e5496cdf39b192/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/415485177"
   },
   {
    "id": "baby-one-more-time-britney-spears",
@@ -5238,7 +5182,7 @@
    ],
    "decade": 2010,
    "genre": "r&b",
-   "difficulty": "medium",
+   "difficulty": "hard",
    "creditUrl": "https://en.wikipedia.org/wiki/Channel_Orange",
    "creditLabel": "Wikipedia",
    "composition": "A flat, bright orange square with nothing else on it.",
@@ -5281,7 +5225,8 @@
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/519400e29d268f449cf00af879e71af6/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/9908666"
+   "coverLink": "https://www.deezer.com/album/9908666",
+   "practiceOnly": true
   },
   {
    "id": "am-arctic-monkeys",
@@ -5692,7 +5637,8 @@
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/0d9a24d054cbc5ab11843beed9f1422b/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/13606387"
+   "coverLink": "https://www.deezer.com/album/13606387",
+   "practiceOnly": true
   },
   {
    "id": "ctrl-sza",
@@ -7819,7 +7765,8 @@
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/33f03482022375829ad680cd428dcc9e/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/184472652"
+   "coverLink": "https://www.deezer.com/album/184472652",
+   "practiceOnly": true
   },
   {
    "id": "enema-of-the-state-blink-182",
@@ -8474,7 +8421,8 @@
     }
    ],
    "cover": "https://cdn-images.dzcdn.net/images/cover/a3a4028b1192c50d82a579439cbfc4af/600x600-000000-80-0-0.jpg",
-   "coverLink": "https://www.deezer.com/album/82107"
+   "coverLink": "https://www.deezer.com/album/82107",
+   "practiceOnly": true
   },
   {
    "id": "pearl-jam-ten",

@@ -251,13 +251,14 @@ async function partNews(env) {
     for (const it of parseFeed(res.value).slice(0, 60)) {
       if (seen.has(it.link)) continue;
       seen.add(it.link);
-      if (!isEnglish(it.title) || isJunk(it.title, src)) continue;
+      // an item with no publish date is dropped: stamping it with the fetch time made old stories look new (audit F-M4)
+      if (!it.published || !isEnglish(it.title) || isJunk(it.title, src)) continue;
       const low = it.title.toLowerCase();
       const tick = new Set();
       for (const m of (it.title + " " + it.summary).matchAll(/\((?:NYSE|NASDAQ|Nasdaq|NYSE American|Cboe)[^:)]*:\s*([A-Z.]{1,6})\)/g)) tick.add(m[1]);
       for (const m of it.title.matchAll(/\$([A-Z]{1,5})\b/g)) tick.add(m[1]);
       for (const [re, t] of alias) if (re.test(low)) tick.add(t);
-      fresh.push({ title: it.title.slice(0, 240), link: it.link.trim(), source: src, type: kind, published: it.published || now, firstSeen: now,
+      fresh.push({ title: it.title.slice(0, 240), link: it.link.trim(), source: src, type: kind, published: it.published, firstSeen: now,
         tickers: [...tick].map((t) => t.replace(".", "-")).sort().slice(0, 6), notable: isNotable(it.title, kind, tick) });
     }
   });

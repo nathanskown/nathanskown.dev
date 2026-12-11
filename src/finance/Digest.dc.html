@@ -271,12 +271,14 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </div>
 
+<sc-if value="{{hasEdSources}}">
 <section class="t-panel" aria-label="Sources">
-<div class="t-ph"><h2>Sources for the Editorial</h2><span class="dim">Written from this reporting; check the originals</span></div>
+<div class="t-ph"><h2>{{edSrcHead}}</h2><span class="dim">{{edSrcSub}}</span></div>
 <div class="t-pb" style="display: flex; flex-wrap: wrap; gap: 6px 22px; font-size:var(--fs)">
 <sc-for list="{{edSources}}" as="u" hint-placeholder-count="8"><a href="{{u.u}}" target="_blank" rel="noopener">{{u.t}} ↗</a></sc-for>
 </div>
 </section>
+</sc-if>
 
 <div style="font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); color: #c99442; padding-top: 6px">DATA BELOW · DELAYED QUOTES, REFRESHED HOURLY DURING MARKET HOURS</div>
 
@@ -490,7 +492,9 @@ class Component extends DCLogic {
       return (list || []).filter(function (w) { return !w.at || Date.parse(w.at) > nowMs; }).filter(function (w) { return !w.date || w.date >= nyToday || w.t === 'Week ahead'; }).map(function (w) {
         var o = Object.assign({}, w);
         if (w.date && w.t !== 'Week ahead' && w.t !== 'Odds' && w.t !== 'Levels') o.t = w.date === nyToday ? 'Today' : F.wday(w.date);
-        if (/FOMC/.test(w.e || '') && w.date) o.e = w.e + ' (' + F.inDays(w.date) + ')';
+        // the pipeline writes the release time in ET; show it in the visitor's zone like the panel says
+        if (w.at && / · \d{1,2}:\d{2}(?: [AP]M)? ET$/.test(o.e || '')) o.e = o.e.replace(/ · \d{1,2}:\d{2}(?: [AP]M)? ET$/, ' · ' + F.time(w.at) + ' ' + window.TZL);
+        if (/FOMC/.test(w.e || '') && w.date) o.e = o.e + ' (' + F.inDays(w.date) + ')';
         return o;
       });
     };
@@ -529,7 +533,7 @@ class Component extends DCLogic {
       edMarketTitle: ED && ED.market ? ED.market.title : '', edPoints: ED && ED.market ? ED.market.points : [],
       edBottom: ED && ED.data ? ED.data.bottom : '',
       edData: ED && ED.data ? ED.data.rows.map(function (r) { var g = SIG[r.signal] || SIG.mix; return { n: r.n, read: r.read, why: r.why, label: g[0], color: g[1] }; }) : [],
-      edEarn: ED ? ED.earnings || [] : [], hasEdEarn: !!(ED && (ED.earnings || []).length), edWatch: ED ? fixWatch(ED.watch) : [], edWild: ED ? ED.wild || [] : [], edSources: ED ? ED.sources || [] : [],
+      edEarn: ED ? ED.earnings || [] : [], hasEdEarn: !!(ED && (ED.earnings || []).length), edWatch: ED ? fixWatch(ED.watch) : [], edWild: ED ? ED.wild || [] : [], edSources: ED ? ED.sources || [] : [], hasEdSources: !!(ED && (ED.sources || []).length), edSrcHead: usingAuto ? 'Headlines Quoted Above' : 'Sources for the Editorial', edSrcSub: usingAuto ? 'The movers section quotes these; check the originals' : 'Written from this reporting; check the originals',
       crt: this.props.crt ?? true,
       dateTitle: dateTitle, edNote: edNote,
       kicker: D.past ? 'the last session, then what is ahead' : (M.state === 'open' ? 'today\'s session so far' : 'the latest session and what is ahead'),
@@ -545,7 +549,7 @@ class Component extends DCLogic {
         var rd = ((D.auto || {}).reads || []).filter(function (x) { return x.id === d.id; })[0];
         return { n: d.n, a: d.act, p: d.prior, read: rd ? rd.read : '', color: rd ? (rd.sig === 'pos' ? UP : rd.sig === 'neg' ? DN : FLAT) : FLAT };
       }),
-      autoTone: (D.auto || {}).tone || '',
+      autoTone: usingAuto ? '' : (D.auto || {}).tone || '',  // the auto story's lede already says the same things
       lvlReads: (D.auto || {}).levels || [],
       today: (D.reportingToday || []).map(function (e) {
         var done = e.status === 'pending' || F.reportPassed(e.date || nyToday, e.when);
@@ -556,7 +560,7 @@ class Component extends DCLogic {
         return { t: e.sym, n: e.name, eps: money(e.eps), est: money(e.est), color: col(e.surprisePct),
                  // beat / in line / miss as the pipeline scored it on the cent; an exact match is never "BEAT +0.0%"
                  sur: e.result === 'inline' ? 'IN LINE' : e.result === 'beat' ? 'BEAT ' + sgn(e.surprisePct, 1, '%') : e.result === 'miss' ? 'MISS ' + sgn(e.surprisePct, 1, '%') : (e.est === null || e.est === undefined ? 'NO ESTIMATE' : ''),
-                 move: e.move === null || e.move === undefined ? '' : ' · stock ' + sgn(e.move, 2, '%'), ctx: ((D.auto || {}).earnings || {})[e.sym] || '' };
+                 move: e.move === null || e.move === undefined ? '' : ' · stock ' + sgn(e.move, 2, '%') + (e.moveLive && !D.past ? ' so far today' : ''), ctx: ((D.auto || {}).earnings || {})[e.sym] || '' };
       }),
       news: (D.news || []).map(function (h) {
         return { time: tm(h.published), src: h.source, tick: (h.tickers || []).length ? ' · ' + h.tickers.join(', ') : '', h: h.title, link: h.link };

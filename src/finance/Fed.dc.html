@@ -192,7 +192,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </span></div>
 <div class="t-pb">
 <div class="rl-sw" aria-label="Key" style="margin-bottom: 12px"><span><ins>added</ins> new wording</span><span><del>removed</del> dropped wording</span><span>plain text is unchanged</span></div>
-<div class="rl" role="document" aria-label="{{docLabel}}"><sc-for list="{{ops}}" as="o" hint-placeholder-count="12"><span class="{{o.cls}}">{{o.t}}</span></sc-for></div>
+<div class="rl" role="document" aria-label="{{docLabel}}"><sc-for list="{{ops}}" as="o" hint-placeholder-count="12"><span class="{{o.cls}}"><span class="sr">{{o.sr}}</span>{{o.t}}<span class="sr">{{o.srEnd}}</span></span></sc-for></div>
 <sc-if value="{{noPrev}}" hint-placeholder-val="{{ false }}"><p class="dim" style="font-size: var(--fs)">No earlier statement to compare with, so the text is shown unmarked.</p></sc-if>
 </div>
 </section>
@@ -311,9 +311,11 @@ class Component extends DCLogic {
       if (base) base.forEach(function (o) {
         if (mode === 'clean' && o[0] === '-') return;
         if (mode === 'prev' && o[0] === '+') return;
-        ops.push({ t: o[1], cls: mode === 'redline' ? (o[0] === '+' ? 'ins' : o[0] === '-' ? 'del' : '') : '' });
+        var c = mode === 'redline' ? (o[0] === '+' ? 'ins' : o[0] === '-' ? 'del' : '') : '';
+        // color and strike-through aren't read aloud, so screen readers hear "inserted:" / "deleted:" before each change
+        ops.push({ t: o[1], cls: c, sr: c === 'ins' ? ' [inserted: ' : c === 'del' ? ' [deleted: ' : '', srEnd: c ? '] ' : '' });
       });
-      else (cur.paras || []).forEach(function (p, k) { ops.push({ t: (k ? '\n\n' : '') + p, cls: '' }); });
+      else (cur.paras || []).forEach(function (p, k) { ops.push({ t: (k ? '\n\n' : '') + p, cls: '', sr: '', srEnd: '' }); });
       points = ((cur.summary && cur.summary.points) || []).map(function (p) { return { topic: p.topic, text: p.text }; });
     }
     var D = cur && cur.decision, PD = cur && cur.prev ? (ms.filter(function (m) { return m.date === cur.prev; })[0] || {}).decision : null;
@@ -323,7 +325,8 @@ class Component extends DCLogic {
     var dissenters = V ? V.against : (cur && cur.votes && /Voting against/.test(cur.votes) ? (cur.votes.split('Voting against')[1].match(/who preferred/g) || []).length : 0);
     var voteText = V ? V.for + '–' + V.against : (cur && cur.votes ? (dissenters ? 'Split' : 'Unanimous') : '—');
     var live = st.liveMoves, liveLine = '';
-    if (live && cur && r && !r.final) {
+    var MK = F.mkt();
+    if (live && cur && r && !r.final && MK.today === cur.date && MK.state === 'open') {
       var bits = [];
       [['spx', 'S&P 500', 'pct'], ['us10y', '10-year yield', 'bp'], ['dxy', 'Dollar index', 'pct']].forEach(function (x) { if (live[x[0]] !== undefined) bits.push(x[1] + ' ' + fmt(live[x[0]], x[2])); });
       liveLine = bits.length ? 'Since 2:00 p.m., on live quotes (delayed up to 15 minutes): ' + bits.join(' · ') + '.' : '';

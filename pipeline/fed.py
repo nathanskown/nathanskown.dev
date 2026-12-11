@@ -143,6 +143,8 @@ def redline(old, new):
 # ---------- plain-English summary ----------
 
 TOPICS = [("Policy rate", r"target range|federal funds rate|decided to"),
+          # "Today's policy action will help…" is about policy, not inflation, though it names inflation (audit F-M3)
+          ("Policy guidance", r"policy action|policy stance|policy decisions?\b"),
           ("Balance sheet", r"balance sheet|reserve balances|ample reserves|securities|Treasury|mortgage"),
           ("Inflation", r"inflation|prices|price stability|price increases"),
           ("Jobs", r"\bjob|unemployment|labor market|employment|workforce|payroll"),
@@ -282,7 +284,8 @@ def summarize(prev, cur, pdec, cdec):
         points.sort(key=lambda x: order.get(x["topic"], 99))
         if not (n_re or n_add or n_drop):
             points.append({"topic": "Wording", "text": "No wording changes from the previous statement."})
-        wording = f"{n_re} reworded, {n_add} added, {n_drop} dropped" if (n_re or n_add or n_drop) else "wording unchanged"
+        # the rate sentence and the vote are reported on their own above, so this count is the rest of the text
+        wording = (f"other wording: {n_re} reworded, {n_add} added, {n_drop} dropped" if (n_re or n_add or n_drop) else "other wording unchanged")
     else:
         wording = "first statement in this comparison"
     head = ""
