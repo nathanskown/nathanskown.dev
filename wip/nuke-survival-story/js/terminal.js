@@ -482,6 +482,10 @@
       if (v.playing && id === v.room) cls = 'here';
       else if (v.playing && near[id] && !v.talking && !v.ended) cls = 'near';
       else if (v.playing && v.visited.indexOf(id) >= 0) cls = 'seen';
+      // Anywhere you've been (or a note points to) is one tap away: the game shows the route and asks first.
+      if (cls === 'seen' && !v.talking && !v.ended && v.places && v.places[id]) {
+        return '<button type="button" class="seen far" data-go="go to ' + esc(v.places[id]) + '" aria-label="' + esc(v.places[id]) + ', walk there" title="Walk there">' + m + '</button>';
+      }
       if (cls === 'near') {
         var place = m.replace(/^\[|\]$/g, '');
         return '<button type="button" class="' + cls + '" data-go="' + esc(near[id]) + '" aria-label="' + esc(place) + ', go ' + esc(near[id]) + ', ' + mins[id] + ' min' + '" title="' + mins[id] + ' min walk">' + m + '</button>';
@@ -512,8 +516,35 @@
     party.innerHTML = v.party.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') || '<li class="empty">alone</li>';
   }
 
+  // A note's or plan step's place: tap it to walk there (the game shows the route and asks first).
+  function whereHtml(v, id, text) {
+    if (!text) return '';
+    var place = v.places && v.places[id];
+    if (place && id !== v.room && !v.talking && !v.ended) {
+      return ' <button type="button" class="where" data-go="go to ' + esc(place) + '" title="Walk there">' + esc(text) + '</button>';
+    }
+    return ' <span class="where">' + esc(text) + '</span>';
+  }
+  function renderPlans(v) {
+    var box = $('plans');
+    if (!box) return;
+    var plans = (v && v.playing && v.plans) || [];
+    box.innerHTML = plans.map(function (p) {
+      if (p.state === 'missed') {
+        return '<li class="plan missed"><span class="sr-only">Missed: </span><b>' + esc(p.title) + '</b>' + (p.why ? ' <span class="why">' + esc(p.why) + '</span>' : '') + '</li>';
+      }
+      return '<li class="plan"><b>' + esc(p.title) + '</b><ol class="steps">' + p.steps.map(function (st) {
+        var cls = st.state === 'open' ? (st.next ? 'next' : 'open') : st.state;
+        var label = st.state === 'done' ? 'Done: ' : (st.state === 'missed' ? 'Missed: ' : (st.next ? 'Next: ' : ''));
+        var extra = (st.due ? ' <span class="due">by ' + esc(st.due) + '</span>' : '') + (st.optional && st.state === 'open' ? ' <span class="opt">optional</span>' : '');
+        return '<li class="' + cls + '"><span class="sr-only">' + label + '</span>' + esc(st.text) + (st.state === 'open' ? whereHtml(v, st.where, st.whereText) : '') + extra + '</li>';
+      }).join('') + '</ol></li>';
+    }).join('');
+  }
+
   function renderNotes(v) {
     var list = $('notes'), count = $('notesCount'), legend = $('notesLegend');
+    renderPlans(v);
     var notes = (v && v.playing && v.notes) || [];
     var open = notes.filter(function (n) { return n.state === 'open'; });
     var order = { open: 0, done: 1, missed: 2 };
@@ -521,7 +552,7 @@
       var label = n.state === 'done' ? 'Done: ' : (n.state === 'missed' ? 'Missed: ' : '');
       var due = n.due ? ' <span class="due">by ' + esc(n.due) + '</span>' : '';
       var tail = n.state === 'missed' ? ' <span class="due">missed</span>' : '';
-      return '<li class="' + n.state + '"><span class="sr-only">' + label + '</span>' + esc(n.text) + due + tail + '</li>';
+      return '<li class="' + n.state + '"><span class="sr-only">' + label + '</span>' + esc(n.text) + (n.state === 'open' ? whereHtml(v, n.where, n.whereText) : '') + due + tail + '</li>';
     }).join('') || '<li class="empty">' + (v && v.playing ? 'Nothing yet. Talk to people.' : '—') + '</li>';
     count.textContent = open.length ? ' ' + open.length : '';
     $('notesKey').setAttribute('aria-label', '2) NOTES' + (open.length ? ', ' + open.length + ' open' : ''));
@@ -952,7 +983,7 @@
       pendingStripReset = false;
     }
   });
-  $('map').addEventListener('click', function (e) {
+  $('side').addEventListener('click', function (e) {
     var n = e.target.closest('[data-go]');
     if (!n) return;
     closeSide();
