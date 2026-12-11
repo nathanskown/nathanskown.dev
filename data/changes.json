@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-11T05:44:34+00:00",
+ "updated": "2026-12-11T05:44:51+00:00",
  "items": [
+  {
+   "at": "2026-12-11T05:44:29+00:00",
+   "msg": "HSTS matches on static files; boot-screen version follows the calendar (#178)"
+  },
+  {
+   "at": "2026-12-11T05:44:24+00:00",
+   "msg": "Copy: say exactly how betting lines are used; no \"blank rather than wrong\" promise (#176)"
+  },
   {
    "at": "2026-12-11T05:44:19+00:00",
    "msg": "Sports: NHL team trend panel renders; prop chances shown neutrally (#175)"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-08T04:43:44+00:00",
    "msg": "Sports: static id=\"main\" so the skip link works on every sports page (#166)"
-  },
-  {
-   "at": "2026-12-08T04:43:38+00:00",
-   "msg": "Markets: let badges wrap on phones so /finance/ fits 375px (#165)"
-  },
-  {
-   "at": "2026-12-08T04:43:34+00:00",
-   "msg": "Tuning job: evolution ladder includes conference strength; NFL CSV fetch retries (#164)"
   }
  ]
 }
