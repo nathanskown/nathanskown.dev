@@ -212,8 +212,10 @@
   LIVE.onUpdate = function () { if (!state.booting && typedOnce) type(); };
 
   /* ---------- boot sequence ---------- */
+  // version string follows the calendar (YY.MM) so it never reads months out of date
+  var NOW = new Date(), VER = String(NOW.getFullYear()).slice(2) + '.' + ('0' + (NOW.getMonth() + 1)).slice(-2);
   var BOOT = [
-    ['NSKN TERMINAL v26.10 · (C) 2026 NATHAN SKOWN', 'READY'],
+    ['NSKN TERMINAL v' + VER + ' · (C) ' + NOW.getFullYear() + ' NATHAN SKOWN', 'READY'],
     ['POST · MEMORY CHECK · PHOSPHOR P1', 'OK'],
     ['MOUNT  /website', 'OK'],
     ['MOUNT  /website/finance', 'OK'],
