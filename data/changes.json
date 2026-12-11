@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-11T02:41:27+00:00",
+ "updated": "2026-12-11T02:55:22+00:00",
  "items": [
+  {
+   "at": "2026-12-11T02:54:56+00:00",
+   "msg": "Redrawn: keep Dec 9 and 10 as the albums players already got"
+  },
+  {
+   "at": "2026-12-11T02:54:56+00:00",
+   "msg": "Redrawn: lock the daily schedule so the public repo can't show answers"
+  },
+  {
+   "at": "2026-12-11T02:41:14+00:00",
+   "msg": "Fed watch: wait for the 2 PM ET statement on decision days (#172)"
+  },
   {
    "at": "2026-12-11T02:41:02+00:00",
    "msg": "Markets: Wire page (embedded X list, headlines fallback) (#170)"
