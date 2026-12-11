@@ -29,13 +29,19 @@
  *    text, give: "item", take: "item", place: {item, room}, flag: "name",
  *    unflag: "name", add: {cash: -25}, set: {cash: 0}, join: "person",
  *    part: "person", move: {person: "roomId" or null}, time: minutes,
- *    goto: "roomId", ending: "endingId", death: "text (rewinds one move)"
+ *    goto: "roomId", travel: "roomId" (walks the fastest route there),
+ *    ending: "endingId", death: "text (rewinds one move)"
  *    Wrap any effect in { if: {...}, ...effect..., else: {...} } to make it
  *    conditional. A list of effects runs in order.
  *
- *  Rooms, items, people, uses, actions, events, hints and endings are below,
- *  in that order. Room/person/item ids (the keys like "kitchen") are what the
- *  rest of the file refers to; the `name` is what players see.
+ *  PLACES: each room's `place` is what exits, notes and travel call it
+ *  ("the strip mall"). Use the same words for it everywhere, and keep the
+ *  town map in art.js in step with the exits.
+ *
+ *  Rooms, items, people, uses, actions, events, hints, plans, notes and
+ *  endings are below, in that order. Room/person/item ids (the keys like
+ *  "kitchen") are what the rest of the file refers to; the `name` is what
+ *  players see. A person's `wait: false` stops "tell X to wait here".
  * ============================================================================
  */
 
@@ -72,9 +78,9 @@ var STORY = {
     waitMinutes: 15,
     // Multipliers on travel time. All that apply are multiplied together.
     moveModifiers: [
-      { if: { flag: "has_bike", without: ["ruth", "haddads"] }, factor: 0.5 },
-      { if: { with: "ruth" }, factor: 1.6 },
-      { if: { with: "haddads" }, factor: 1.2 }
+      { if: { flag: "has_bike", without: ["ruth", "haddads"] }, factor: 0.5, why: "You're on the bike." },
+      { if: { with: "ruth" }, factor: 1.6, why: "Steven walks slowly." },
+      { if: { with: "haddads" }, factor: 1.2, why: "Jose is tired." }
     ],
     events: [
       { at: "12:40 PM", effects: { fx: "flash" }, text: "Another flash, fainter, far off to the east-northeast. Macomb County, maybe. The sound comes almost two minutes later, a long low knock, like someone at a door in another house." },
@@ -154,7 +160,7 @@ var STORY = {
 
   help: [
     "COMMANDS",
-    "look (l): describe where you are.  examine X (x X): look closely at something.\ngo north (n, s, e, w, ne, nw, se, sw, up, down, in, out). You can also type a place: “go garage”.\ntake X, drop X, inventory (i)\ntalk to X, then answer with numbers.\nuse X, use X on Y, give X to Y\nwait (or wait 30): let time pass.  time: check the clock.\nnotes: what you've learned and what's still open.\nhint, endings, restart, quit\nfeedback: copy your whole playthrough to send to whoever shared this with you.\nshare: copy your ending.\nflashes: turn the bright flashes on or off.",
+    "look (l): describe where you are.  examine X (x X): look closely at something.\ngo north (n, s, e, w, ne, nw, se, sw, up, down, in, out). You can also type a place: “go garage”. Anywhere you've been, even across town: “go home”, “go to the pharmacy” (it shows the walk and asks first).\ntake X, drop X, inventory (i)\ntalk to X, then answer with numbers.  tell X to wait here / X, come with me\nuse X, use X on Y, give X to Y\nwait (or wait 30): let time pass.  time: check the clock.\nnotes: your plans for tonight, what you've learned, and what's still open.\nhint, endings, restart, quit\nfeedback: copy your whole playthrough to send to whoever shared this with you.\nshare: copy your ending.\nflashes: turn the bright flashes on or off.",
     "Every move costs time. Some things only work before a certain hour."
   ],
 
@@ -227,7 +233,7 @@ var STORY = {
 
     // ---------------------------------------------------------------- HOME
     kitchen: {
-      name: "Your Kitchen",
+      name: "Your Kitchen", place: "your house",
       aliases: ["home", "house", "kitchen", "my house"],
       text: [
         "Glass all over the floor from the east windows, glittering like spilled sugar. The power is out. The fridge has gone quiet for the first time in the two years you've owned it, and the silence is so complete that you can hear the house tick as it settles. Your laptop is open on the table next to half a turkey sandwich and the Q3 deck you were supposed to send by five. The Tigers tickets are still on the counter, under your keys.",
@@ -313,7 +319,7 @@ var STORY = {
     },
 
     basement: {
-      name: "Your Basement",
+      name: "Your Basement", place: "your basement",
       aliases: ["basement", "cellar"],
       text: [
         "Poured concrete walls, the furnace, the water heater, a dehumidifier that stopped humming when the power went. Half the room is finished, in the sense that you put down a rug: a couch from your parents' old basement, a TV, a treadmill that has become a coat rack. The other half is storage. Christmas bins, your dad's old toolbox, a pantry shelf of soup and the good pasta.",
@@ -380,7 +386,7 @@ var STORY = {
 
     // ---------------------------------------------------------------- THE COURT
     street: {
-      name: "Cedar Hollow Court",
+      name: "Cedar Hollow Court", place: "Cedar Hollow Court",
       aliases: ["street", "court", "cul de sac", "cedar hollow", "outside", "subdivision", "neighborhood"],
       text: [
         "Cedar Hollow Court: eleven houses around a cul-de-sac off Ten Mile. Ten of them are two-story colonials in four HOA-approved shades of beige. The eleventh is yours, a brick ranch about the size of their garages. Half the houses have lost their east-facing windows. Your neighbors stand in their driveways the way people do after a storm, phones held up, looking for bars that aren't coming.",
@@ -407,7 +413,7 @@ var STORY = {
     },
 
     garage: {
-      name: "Jeff's Garage",
+      name: "Jeff's Garage", place: "Jeff's garage",
       aliases: ["garage", "jeff's garage", "jeffs garage", "jeff's house"],
       text: [
         "Jeff keeps his garage the way he kept his station at the Wixom plant for thirty-one years: everything labeled, every tool hanging inside its own outline on the pegboard. A Tigers schedule magnet from three seasons ago is still on the beer fridge. Jeff says he'll take it down when they win something.",
@@ -433,7 +439,7 @@ var STORY = {
     },
 
     dunmore: {
-      name: "Adam's Yard",
+      name: "Adam's Yard", place: "Adam's yard",
       aliases: ["adams yard", "adam's yard", "bunker", "hatch", "fence"],
       text: [
         "Through the gate in the privacy fence is a yard planned by someone expecting this exact day. Rain barrels. Raised garden beds. Solar panels knocked crooked on their frames by the blast. In the middle of the lawn, under a fake boulder that isn't fooling anyone, is a round steel hatch. The summer you moved in, Adam asked you to help him carry a crate stenciled DO NOT TIP from his truck to that hatch. He never told you what was in it, and you never asked."
@@ -448,17 +454,17 @@ var STORY = {
 
     // ---------------------------------------------------------------- TEN MILE
     hub: {
-      name: "Ten Mile and Taft",
+      name: "Ten Mile and Taft", place: "Ten Mile and Taft",
       aliases: ["ten mile", "10 mile", "intersection", "taft", "taft road", "hub", "corner"],
       text: [
         "Ten Mile and Taft. You've sat at this light a thousand times on the way to work, drinking gas-station coffee and listening to sports radio argue about the Lions' offensive line. The light is dark now. A Novi police officer in a reflective vest stands in the middle of the intersection directing traffic by hand, and he's very good at it. Somehow that frightens you more than anything else today.",
         "Eastbound Ten Mile is nearly empty. Westbound is solid: cars, pickups, a SMART bus, all crawling away from Detroit at walking speed. People walk on the shoulder too, carrying kids, carrying nothing.",
-        "Cedar Hollow Court is back north. Taft Road runs up to Grand River and the shops to the northeast. The Civic Center and Novi High are east along Ten Mile. Willow Glen Senior Living is south. St. Clare's church is west, toward Beck."
+        "Cedar Hollow Court is back north. Taft Road runs northeast up to the strip mall on Grand River. The Civic Center and Novi High are east along Ten Mile. Willow Glen Senior Living is south. St. Clare's church is west, toward Beck."
       ],
       short: "Ten Mile and Taft. Dark signals, the officer, the slow westbound river of cars.",
       exits: {
         north: { to: "street", time: 20, label: "Cedar Hollow Court (home)", also: ["home"] },
-        northeast: { to: "strip", time: 35, label: "Grand River and the shops" },
+        northeast: { to: "strip", time: 35, label: "the strip mall" },
         east: { to: "civic", time: 12 },
         south: { to: "retirement", time: 10 },
         west: { to: "church", time: 8 }
@@ -471,7 +477,7 @@ var STORY = {
     },
 
     civic: {
-      name: "Novi Civic Center",
+      name: "Novi Civic Center", place: "the Civic Center",
       aliases: ["civic center", "civic", "city hall", "triage"],
       text: [
         "The city offices have become a triage point. Fire trucks fill the lot and generators roar. People from Detroit, Dearborn and Southfield stand in a line under the portico, some walking, some being carried. A nurse is writing numbers on foreheads in marker.",
@@ -491,7 +497,7 @@ var STORY = {
     },
 
     school: {
-      name: "Novi High School",
+      name: "Novi High School", place: "the high school",
       aliases: ["high school", "school", "gym", "novi high"],
       text: [
         { if: { notFlag: "dana_convinced" }, text: "The gym doors are propped open. Inside, maybe two hundred people sit on bleachers and cots under a roof of glass-block skylights, which is exactly the wrong place to be. The cafeteria's east windows are gone, and glass crunches all down the hallway." },
@@ -505,7 +511,7 @@ var STORY = {
       ],
       exits: {
         west: { to: "civic", time: 10, label: "the Civic Center" },
-        down: { to: "bandroom", time: 2, label: "the music wing stairs" }
+        down: { to: "bandroom", time: 2, label: "the band room" }
       },
       scenery: {
         "skylights, roof, ceiling": "Glass block, forty feet up. On a sunny day the gym looks like a cathedral. It is a terrible place to be when the sky starts falling as dust.",
@@ -515,7 +521,7 @@ var STORY = {
     },
 
     bandroom: {
-      name: "The Band Room",
+      name: "The Band Room", place: "the band room",
       aliases: ["band room", "bandroom", "music room", "music wing", "basement"],
       text: [
         "Below grade, under the music wing. Cinderblock walls, no windows, one steel door, the smell of valve oil and old carpet. Risers, music stands, a tuba in a case like a small coffin. The whiteboard still says FALL CONCERT: AN EVENING OF AMERICAN CLASSICS, OCT 23. DON'T FORGET BLACK SOCKS.",
@@ -526,7 +532,7 @@ var STORY = {
         "If everything's ready, someone has to close that door. (You could “close the door”.)"
       ],
       short: "The band room: cinderblock, the risers, the steel door.",
-      exits: { up: { to: "school", time: 2, label: "the gym" } },
+      exits: { up: { to: "school", time: 2 } },
       scenery: {
         "door, steel door": "Heavy, steel, on a closer. Once it's shut, it's shut.",
         "tuba, case, instruments": "Property of the Novi Wildcats Marching Band. Somebody has stuck a googly eye on the bell.",
@@ -549,7 +555,7 @@ var STORY = {
     },
 
     retirement: {
-      name: "Willow Glen Senior Living",
+      name: "Willow Glen Senior Living", place: "Willow Glen",
       aliases: ["willow glen", "retirement home", "senior living", "nursing home"],
       text: [
         "The lobby smells like coffee and Lysol. Two aides for sixty residents, both running. Most of the residents are in the dining room in wheelchairs and walkers, watching the aides run. A man in a VFW cap is explaining duck-and-cover to a woman who clearly remembers it better than he does.",
@@ -566,7 +572,7 @@ var STORY = {
     },
 
     church: {
-      name: "St. Clare's",
+      name: "St. Clare's", place: "St. Clare's",
       aliases: ["church", "st clares", "st. clare's", "st clare", "saint clares", "wedding"],
       text: [
         { if: { notFlag: "wedding_over" }, text: "Ryan's wedding is going on. White ribbons on the pews, a three-tier cake on a folding table in the entryway, maybe forty guests in good clothes. Some of them are crying for reasons that have nothing to do with weddings." },
@@ -589,7 +595,7 @@ var STORY = {
 
     // ---------------------------------------------------------------- GRAND RIVER
     strip: {
-      name: "Grand River Strip Mall",
+      name: "Grand River Strip Mall", place: "the strip mall",
       aliases: ["strip mall", "grand river", "shops", "strip", "parking lot"],
       text: [
         "A long lot of storefronts along Grand River. A hardware store to the north. A pharmacy to the west, with a line out the door. A Coney Island to the east, a generator rattling out back and its OPEN sign, unbelievably, lit. A grocery store anchors the northeast corner, where things look less orderly.",
@@ -612,14 +618,14 @@ var STORY = {
     },
 
     hardware: {
-      name: "Hardware Store",
+      name: "Hardware Store", place: "the hardware store",
       aliases: ["hardware", "hardware store", "chris's"],
       text: [
         "A hand-lettered sign on the door: CASH ONLY. NO RETURNS. YES, EVEN NOW. CLOSING AT 5. — CHRIS.",
         "Inside it's dim and crowded. People are buying what people buy: plastic sheeting, duct tape, flashlights, batteries. The generators sold out at 12:30. Chris, sixties, reading glasses on a chain, adds up purchases on a paper-roll calculator. He says each total out loud, like a man reading scripture."
       ],
       short: "The hardware store. Chris at the counter with his paper-roll calculator.",
-      exits: { south: { to: "strip", time: 2, label: "the strip mall lot" } },
+      exits: { south: { to: "strip", time: 2, label: "the strip mall" } },
       scenery: {
         "sign, door": "CASH ONLY. NO RETURNS. YES, EVEN NOW. — CHRIS.",
         "shelves, sheeting, tape, batteries": "The sheeting aisle is half gone. The tape aisle is all gone except for a pallet of the gray kind nobody likes, which is now going fast."
@@ -627,13 +633,13 @@ var STORY = {
     },
 
     pharmacy: {
-      name: "Pharmacy",
+      name: "Pharmacy", place: "the pharmacy",
       aliases: ["pharmacy", "drugstore", "drug store"],
       text: [
         "A hand-written sign: POTASSIUM IODIDE. 1 PER FAMILY. PLEASE READ THE INSERT. CLOSING 4:30. Behind the counter, the pharmacist, Dong, is filling prescriptions by flashlight, from memory and a paper log. Behind him, a fridge on a car battery and an inverter. The battery is from his own car. He'll be walking home."
       ],
       short: "The pharmacy. The line, the sign, Dong and his flashlight.",
-      exits: { east: { to: "strip", time: 2, label: "the strip mall lot" } },
+      exits: { east: { to: "strip", time: 2, label: "the strip mall" } },
       scenery: {
         "sign, insert, potassium iodide": "The insert, in tiny print: Potassium iodide protects only the thyroid gland from radioactive iodine. It does not protect against other radiation. Take only when advised by public health officials.",
         "fridge, battery, inverter": "Insulin, vaccines, eye drops. Dong has rigged it to a car battery from his own car."
@@ -641,14 +647,14 @@ var STORY = {
     },
 
     diner: {
-      name: "Coney Island",
+      name: "Coney Island", place: "the Coney",
       aliases: ["coney", "coney island", "diner", "greta's"],
       text: [
         "Booths, a counter, a griddle hissing on generator power. Every seat is full and nobody is paying. The owner, Greta, ladles chili onto hot dogs with the efficiency of a woman who has fed this town through two recessions and an ice storm and doesn't see why this should be any different.",
         "A battery radio by the register is tuned to the news. Above it, a framed dollar bill from 1968, and a photo of a man in a paper hat who has Greta's exact eyebrows."
       ],
       short: "The Coney. Greta at the griddle, the radio by the register.",
-      exits: { west: { to: "strip", time: 2, label: "the strip mall lot" } },
+      exits: { west: { to: "strip", time: 2, label: "the strip mall" } },
       scenery: {
         "radio, register": NEWS,
         "griddle, coneys, food, chili": "Coney dogs, chili, mustard, onions. The smell is so normal it hurts.",
@@ -660,7 +666,7 @@ var STORY = {
     },
 
     grocery: {
-      name: "Grocery Store",
+      name: "Grocery Store", place: "the grocery store",
       aliases: ["grocery", "grocery store", "supermarket", "store"],
       text: [
         "The automatic doors have been pried open and stay that way. Inside, it's dark and loud. The water aisle has been stripped down to the shelf paper. A manager with a bullhorn is losing an argument with three hundred people. In the dark, the freezer cases are sweating, and the floor is slick with something you decide not to think about. You have built slides about supply shocks. You have never stood inside one.",
@@ -668,7 +674,7 @@ var STORY = {
         { if: { notFlag: "trent_gone" }, text: "Near the registers, a man in a Lions windbreaker stands guard over a cart stacked with eight cases of water, one hand resting on something at his belt." }
       ],
       short: "The grocery store: dark, loud, stripped.",
-      exits: { southwest: { to: "strip", time: 3, label: "the strip mall lot" } },
+      exits: { southwest: { to: "strip", time: 3, label: "the strip mall" } },
       scenery: {
         "aisle, water aisle, shelves": "Shelf paper and a single price tag: SPRING WATER 24PK $4.99.",
         "manager, bullhorn": "“Please,” the manager says into the bullhorn. “Please. Please.” It's all he's got."
@@ -676,7 +682,7 @@ var STORY = {
     },
 
     mall: {
-      name: "The Mall",
+      name: "The Mall", place: "the mall",
       aliases: ["mall", "shopping mall", "center court"],
       text: [
         "Somebody decided the mall would make a good shelter because it's big, and about a thousand people agreed. They're in center court, under a three-story glass atrium, sitting on the edge of the dry fountain. The light coming through the glass is beautiful. That's the problem with it.",
@@ -688,9 +694,9 @@ var STORY = {
         { if: { flag: "warned_mall" }, text: "The mall. Center court is emptying into the service corridors." }
       ],
       exits: {
-        southeast: { to: "strip", time: 20, label: "the Grand River strip mall" },
-        north: { to: "interchange", time: 10, label: "the freeway overpass" },
-        east: { to: "office", time: 12, label: "Kessler Office Park" }
+        southeast: { to: "strip", time: 20, label: "the strip mall" },
+        north: { to: "interchange", time: 10, label: "the overpass" },
+        east: { to: "office", time: 12 }
       },
       scenery: {
         "atrium, glass, skylight, roof": "Three stories of glass panes, some already cracked from the blast wave. On a normal day it's a lovely place to sit with a pretzel.",
@@ -699,7 +705,7 @@ var STORY = {
     },
 
     interchange: {
-      name: "The Freeway Overpass",
+      name: "The Freeway Overpass", place: "the overpass",
       aliases: ["overpass", "interchange", "freeway", "highway", "i 96", "i96", "96"],
       text: [
         "From the Novi Road overpass you can see where I-96, I-696, I-275 and M-5 knot together. Nothing is moving on any of them. Westbound 96 is a parking lot to the horizon. People have gotten out of their cars and stand on the median, looking back east. Somewhere down there a car stereo is still playing, a Motown song you know every word to, and nobody turns it off.",
@@ -724,7 +730,7 @@ var STORY = {
     },
 
     office: {
-      name: "Kessler Office Park",
+      name: "Kessler Office Park", place: "Kessler Office Park",
       aliases: ["office", "office park", "work", "kessler"],
       text: [
         "Three glass buildings around a retention pond. In the lobby of yours, someone has set up a generator and run an orange extension cord up the stairwell. Your firm has the third floor: forty desks of people who move other people's money for a living, and a kitchen with a cold-brew tap that was the main selling point at your interview. Through a third-floor window you can see a light on in Conference Room B."
@@ -738,7 +744,7 @@ var STORY = {
     },
 
     m5: {
-      name: "M-5 On-Ramp",
+      name: "M-5 On-Ramp", place: "the M-5 on-ramp",
       aliases: ["m5", "m 5", "on ramp", "ramp", "m-5"],
       text: [
         "M-5 runs north from here, toward Walled Lake and Commerce and eventually the idea of Up North. It's completely jammed: all lanes and both shoulders, headlights on in the middle of the afternoon. A man is walking between the cars selling bottled water for twenty dollars apiece, and people are paying.",
@@ -897,7 +903,7 @@ var STORY = {
             again: "Jeff turns the radio down. “What do you need?”",
             choices: [
               { text: "What's the radio saying?", next: "radio" },
-              { text: "Have you heard from Karen?", next: "karen" },
+              { text: "Have you heard from your daughter?", next: "karen" },
               { text: "Can I borrow the radio?", if: { notFlag: "got_radio", lacks: "radio" }, next: "giveradio" },
               { text: "What are you going to do?", next: "plan" },
               { text: "I've got gas. Five gallons.", if: { has: "gas_can_full", notFlag: "truck_fueled" }, next: "fuel" },
@@ -912,7 +918,7 @@ var STORY = {
             menu: "start"
           },
           karen: {
-            text: "“Royal Oak's twelve miles from downtown.” He says it like a fact about the weather. “Phones are down. That's all that means. Phones are down.” He doesn't say anything else, and you don't make him.",
+            text: "“Karen? Royal Oak's twelve miles from downtown.” He says it like a fact about the weather. “Phones are down. That's all that means. Phones are down.” He doesn't say anything else, and you don't make him.",
             menu: "start"
           },
           giveradio: {
@@ -1161,7 +1167,7 @@ var STORY = {
           },
           ruth: {
             text: "Steven tells him. It takes ninety seconds. Mass, depth, distance from the roof. The band room, which Steven inspected in 1971. Coach Connor listens with his whole face. Then he says, “Steven? From Willow Glen? You ran the drills when my mom was in school.” He lifts the whistle, which is the most useful sound in the world. “EVERYBODY! We're moving! Grab your stuff, follow the cones, music wing stairs!”",
-            effects: { flag: ["dana_convinced", "ruth_at_school"] },
+            effects: [{ flag: ["dana_convinced", "ruth_at_school"], part: "ruth" }, { text: "Steven lets go of your arm. “I'll take the stairwell from here, dear. You go get them water and something for those windows.” He's already pointing people toward the cones." }],
             menu: "start"
           },
           marsh: {
@@ -1217,6 +1223,7 @@ var STORY = {
       talk: {
         start: [
           { if: { with: "ruth" }, node: "walking" },
+          { if: { flag: "ruth_at_school" }, node: "school" },
           { node: "start" }
         ],
         nodes: {
@@ -1228,8 +1235,8 @@ var STORY = {
               { text: "Where's the safest place in Novi?", next: "where" },
               { text: "How do I get water once the pressure's gone?", next: "water" },
               { text: "What's the crossword?", next: "crossword" },
-              { text: "Come with me. The high school needs you.", if: { notFlag: "ruth_left", before: "4:00 PM" }, next: "join" },
-              { text: "Come with me. The high school needs you.", if: { notFlag: "ruth_left", after: "4:00 PM" }, next: "locked" },
+              { text: "Come with me. The high school needs you.", if: { notFlag: "ruth_left", before: "4:00 PM", any: [{ flag: "knows_bandroom" }, { flag: "marsh_message" }, { visited: "school" }] }, next: "join" },
+              { text: "Come with me. The high school needs you.", if: { notFlag: "ruth_left", after: "4:00 PM", any: [{ flag: "knows_bandroom" }, { flag: "marsh_message" }, { visited: "school" }] }, next: "locked" },
               { text: "I have to go." }
             ]
           },
@@ -1259,6 +1266,22 @@ var STORY = {
           locked: {
             text: "“Elizabeth locked the doors at four, dear, and she's right to.” Steven looks down the hallway at sixty people sitting on the floor. “Besides. Somebody here has to know what they're doing.”",
             menu: "start"
+          },
+          school: {
+            text: [
+              { if: { notFlag: ["school_water", "school_sheeting"] }, text: "Steven is at the top of the music wing stairs with Connor's clipboard, counting heads. “Water, then something over those landing windows. Then we close the door. In that order, dear.”" },
+              { if: { flag: "school_water", notFlag: "school_sheeting" }, text: "Steven taps the clipboard. “Water's in. Now those landing windows. Plastic sheeting and tape, from the hardware store.”" },
+              { if: { flag: "school_sheeting", notFlag: "school_water" }, text: "Steven taps the clipboard. “Windows are done. Now water. A case, at least.”" },
+              { if: { flag: ["school_water", "school_sheeting"] }, text: "Steven looks down the stairs at the band room. “That's everything. Now somebody has to close that door.”" }
+            ],
+            choices: [
+              { text: "Come with me, Steven.", next: "stay" },
+              { text: "I'll be back." }
+            ]
+          },
+          stay: {
+            text: "“And leave Connor alone with two hundred people and a whistle?” He doesn't look up from the clipboard. “No, dear. I'm where I'm needed.”",
+            menu: "school"
           },
           walking: {
             text: "Steven walks with his hand on your arm. He is not using it for balance. He's using it to steer you.",
@@ -1517,7 +1540,7 @@ var STORY = {
 
     haddads: {
       name: "Mary and Jose", aliases: ["mary", "jose", "woman", "boy", "mom", "kid", "family"],
-      dossier: { age: "34 / 9", role: "ER nurse and son, from Dearborn", status: "Car out of gas on the I-96 shoulder." },
+      dossier: { age: "34 / 9", role: "ER nurse and son, from Dearborn", status: "Car out of gas below the overpass." },
       portrait: { prop: "pair" },
       count: 2,
       room: "interchange",
@@ -1671,25 +1694,74 @@ var STORY = {
   //  HINTS — the first one whose `if` is true is shown.
   // ==========================================================================
   hints: [
-    { if: { notFlag: ["bathtub_full", "water_off"], in: "kitchen" }, text: "The back door is open. Jeff's garage is across the court, and his radio is on." },
-    { if: { notFlag: "knows_get_inside", before: "1:00 PM" }, text: "Jeff's radio might know what's going on. His garage is north of your house, across the court." },
+    { if: { notFlag: ["bathtub_full", "water_off"], in: "kitchen" }, text: "The back door is open. Jeff's garage is at the north end of the court, and his radio is on." },
+    { if: { notFlag: "knows_get_inside", before: "1:00 PM" }, text: "Jeff's radio might know what's going on. His garage is at the north end of the court." },
     { if: { after: "12:45 PM", before: "1:45 PM", notFlag: ["witnessed", "wedding_over"] }, text: "Ryan's wedding is at St. Clare's, west of Ten Mile and Taft. By 1:45 the whole party goes downstairs, and the reception's water goes with them." },
     { if: { flag: "truck_fueled", notFlag: "ray_left", without: "ray", before: "5:30 PM", after: "4:15 PM" }, text: "Jeff leaves for the cabin at 5:30, with you or without you." },
     { if: { flag: "knows_dale_insulin", lacks: "insulin", notFlag: "dale_open", before: "4:30 PM" }, text: "Adam needs his insulin. The pharmacy on Grand River closes at 4:30." },
-    { if: { after: "3:00 PM", before: "4:00 PM", notFlag: ["haddads_moved", "haddads_walked"] }, text: "Someone is stranded on the I-96 shoulder by the mall. If nobody stops by four, they start walking." },
+    { if: { after: "3:00 PM", before: "4:00 PM", notFlag: ["haddads_moved", "haddads_walked"] }, text: "Someone is stranded below the overpass, north of the mall. If nobody stops by four, they start walking." },
     { if: { after: "3:15 PM", before: "4:00 PM", notFlag: ["ruth_left", "dana_convinced"] }, text: "Willow Glen locks its doors at four. Whoever you want from there, you need before then." },
     { if: { flag: "dana_convinced", notFlag: "school_sheeting", before: "5:00 PM", after: "3:30 PM" }, text: "The stairwell windows still need covering, and the hardware store closes at 5:00." },
     { if: { flag: "knows_dale_insulin", lacks: "insulin", notFlag: "dale_open" }, text: "Adam needs his insulin. The pharmacy is on Grand River." },
     { if: { notFlag: ["heard_of_ruth", "knows_shelter_basics"] }, text: "Someone in town remembers the last time people prepared for this. Greta at the Coney Island knows everyone, or try Willow Glen, south of Ten Mile." },
     { if: { notFlag: "dana_convinced", flag: "knows_bandroom" }, text: "Coach Connor needs a reason to move two hundred people: Steven himself, a word from the fire department, or the right detail about the building." },
-    { if: { flag: "dana_convinced", notFlag: "school_water" }, text: "The band room needs water. The church has more than it needs." },
+    { if: { flag: "dana_convinced", notFlag: "school_water", var: ["water", ">=", 1] }, text: "The band room needs water, and you're carrying some. Give it to Coach Connor." },
+    { if: { flag: "dana_convinced", notFlag: ["school_water", "wedding_over", "witnessed"], var: ["water", "<", 1] }, text: "The band room needs water. The wedding reception at St. Clare's has cases of it, until 1:45." },
+    { if: { flag: "dana_convinced", notFlag: ["school_water", "trent_gone"], var: ["water", "<", 1] }, text: "The band room needs water. The man in the Lions windbreaker at the grocery store has eight cases, and he might trade. He leaves at 3:00." },
     { if: { flag: "dana_convinced", notFlag: "school_sheeting" }, text: "The stairwell windows need covering. The hardware store sells sheeting." },
     { if: { flag: "knows_ray_plan", notFlag: "truck_fueled", lacks: "gas_can_full" }, text: "Jeff needs five gallons. The pumps are dead, but the freeway is full of abandoned cars. You'd need a can and a way to get the gas out." },
     { if: { flag: "truck_fueled", notFlag: "saw_gridlock" }, text: "Before you choose a route north, it might be worth seeing what M-5 looks like." },
     { if: { notFlag: ["bathtub_full", "heater_drained"], var: ["water", "<", 1] }, text: "Whatever you do tonight, you'll need water. Your own bathtub, the church, the grocery, the water heater..." },
-    { text: "There are several ways through tonight: your own basement, the high school, Adam's bunker, Jeff's truck. Each needs different things. The radio says the fallout comes after dark." }
+    { text: "There are several ways through tonight: your own basement, the high school, Adam's bunker, Jeff's truck. Each needs different things. Type “notes” to see the ones you know about, and what each still needs." }
   ],
 
+
+  // ==========================================================================
+  //  PLANS — the ways through the night, as checklists at the top of NOTES.
+  //  A plan appears once `show` is true. Each step is checked off when `done`
+  //  is true. `where` is a room id (or a condition giving one): NOTES shows how
+  //  far away it is, and the player can type "go to …" to walk there.
+  //  The next open step that isn't `optional` is marked ▸.
+  // ==========================================================================
+  plans: [
+    { id: "home", title: "Your basement", show: {},
+      steps: [
+        { text: "store water", where: { if: { flag: "water_off" }, text: "basement", else: "kitchen" },
+          done: { any: [{ flag: "bathtub_full" }, { flag: "heater_drained" }, { var: ["water", ">=", 1] }] } },
+        { text: "go down and “shelter here”", where: "basement" }
+      ] },
+    { id: "school", title: "The high school band room", show: { any: [{ flag: "knows_bandroom" }, { flag: "marsh_message" }] },
+      missed: { not: { flag: "school_water" }, var: ["water", "<", 1], flag: "trent_gone", any: [{ flag: "wedding_over" }, { flag: "witnessed" }] },
+      missedText: "the band room needs water, and there's none left to find.",
+      steps: [
+        { text: "convince Coach Connor", where: "school", done: { flag: "dana_convinced" } },
+        { text: "bring a case of water", done: { flag: "school_water" },
+          where: { if: { var: ["water", ">=", 1] }, text: "school", else: { if: { notFlag: ["wedding_over", "witnessed"] }, text: "church", else: { if: { notFlag: "trent_gone" }, text: "grocery" } } } },
+        { text: "bring plastic sheeting", done: { flag: "school_sheeting" }, due: { if: { lacks: "sheeting" }, text: "5:00 PM" },
+          where: { if: { has: "sheeting" }, text: "school", else: "hardware" },
+          missed: { after: "5:00 PM", lacks: "sheeting" } },
+        { text: "close the band room door", where: "bandroom" }
+      ] },
+    { id: "bunker", title: "Adam's bunker", show: { flag: "knows_dale_insulin" },
+      missed: { after: "4:30 PM", notFlag: ["got_insulin", "dale_has_insulin"] },
+      missedText: "the pharmacy closed at 4:30 without his insulin.",
+      steps: [
+        { text: "get his insulin from Dong", where: "pharmacy", due: "4:30 PM", done: { any: [{ flag: "got_insulin" }, { flag: "dale_has_insulin" }] } },
+        { text: "bring it to Adam", where: "dunmore", done: { flag: "dale_has_insulin" } },
+        { text: "go down the hatch", where: "dunmore" }
+      ] },
+    { id: "truck", title: "Jeff's truck, north", show: { flag: "knows_ray_plan" },
+      missed: { any: [{ flag: "ray_left", without: "ray" }, { after: "5:30 PM", notFlag: "truck_fueled" }] },
+      missedText: "Jeff's 5:30 came and went.",
+      steps: [
+        { text: "take the empty gas can", where: "garage", done: { any: [{ has: "gas_can" }, { has: "gas_can_full" }, { flag: "truck_fueled" }] } },
+        { text: "buy a siphon pump", where: "hardware", due: "5:00 PM", done: { any: [{ has: "siphon" }, { has: "gas_can_full" }, { flag: "truck_fueled" }] } },
+        { text: "siphon five gallons from a stuck car", where: "interchange", done: { any: [{ has: "gas_can_full" }, { flag: "truck_fueled" }] } },
+        { text: "give Jeff the gas", where: "garage", due: "5:30 PM", done: { flag: "truck_fueled" } },
+        { text: "see what M-5 looks like", where: "m5", optional: true, done: { flag: "saw_gridlock" } },
+        { text: "leave with Jeff", where: "garage", due: "5:30 PM" }
+      ] }
+  ],
 
   // ==========================================================================
   //  NOTES — the player's running list of what they've learned and what's
@@ -1698,47 +1770,57 @@ var STORY = {
   //  beside it while it's open. Type "notes" in the game, or open NOTES.
   // ==========================================================================
   notes: [
-    { id: "water", show: {}, due: "2:40 PM",
-      text: { if: { flag: "water_off" }, text: "Store water before you close any door. City water is off now: the church, the grocery, the water heater.", else: "Store water before you close any door: a gallon a day each, for two weeks. City water is still running, barely." },
+    { id: "water", show: {}, due: { if: { notFlag: "water_off" }, text: "2:40 PM" },
+      text: { if: { flag: "water_off" }, text: { if: { notFlag: "heater_drained" }, text: "Store water before you close any door. City water is off now, but the water heater in your basement is still full.", else: "Store water before you close any door. City water is off now." }, else: "Store water before you close any door: a gallon a day each, for two weeks. City water is still running, barely. Your bathtub would hold enough." },
+      where: { if: { flag: "water_off" }, text: "basement", else: "kitchen" },
       done: { any: [{ flag: "bathtub_full" }, { flag: "heater_drained" }, { var: ["water", ">=", 1] }] } },
     { id: "fallout", show: { any: [{ flag: "knows_get_inside" }, { flag: "knows_deadline" }] },
       text: [
         { if: { after: "4:30 PM" }, text: "Fallout: the radio's best estimate is {eta}. Be inside before it." },
         { if: { before: "4:30 PM", flag: "knows_deadline" }, text: "Fallout from the strikes out west is coming tonight, after dark. Be inside before it." },
-        { if: { before: "4:30 PM", notFlag: "knows_deadline" }, text: "The radio says get inside and stay inside, at least a day. Nobody has said yet when the fallout gets here." }
+        { if: { before: "4:30 PM", notFlag: "knows_deadline" }, text: "Get inside and stay inside, at least a day. Nobody has said yet when the fallout gets here." }
       ] },
     { id: "wedding", show: { any: [{ flag: "knows_wedding" }, { visited: "church" }] }, due: "1:45 PM",
-      text: "Ryan's wedding at St. Clare's, west of Ten Mile and Taft. 1:15 ceremony; everyone goes downstairs at 1:45.",
+      text: "Ryan's wedding at St. Clare's, west of Ten Mile and Taft. 1:15 ceremony; everyone goes downstairs at 1:45.", where: "church",
       done: { flag: "witnessed" }, missed: { flag: "wedding_over", notFlag: "witnessed" } },
     { id: "steven", show: { flag: "heard_of_ruth" }, due: "4:00 PM",
-      text: "Steven at Willow Glen, south of Ten Mile, ran civil defense for the county. Willow Glen locks its doors at 4:00.",
+      text: "Steven at Willow Glen, south of Ten Mile and Taft, ran civil defense for the county. Willow Glen locks its doors at 4:00.", where: "retirement",
       done: { any: [{ flag: "knows_shelter_basics" }, { flag: "ruth_left" }] }, missed: { after: "4:00 PM", notFlag: ["knows_shelter_basics", "ruth_left"] } },
     { id: "heater", show: { flag: "knows_waterheater" },
-      text: "Steven's way: drain the water heater in your basement. Forty gallons. You'll need the flashlight back there.",
+      text: "Steven's way: drain the water heater in your basement. Forty gallons. You'll need the flashlight back there.", where: "basement",
       done: { flag: "heater_drained" } },
     { id: "jeff_gas", show: { flag: "knows_ray_plan" },
-      text: "Jeff will drive north to his cabin past Gaylord if he gets five more gallons of gas. The pumps are dead; the freeway is full of abandoned cars.",
+      text: "Jeff will drive north to his cabin past Gaylord if he gets five more gallons of gas. The pumps are dead; the cars stuck at the overpass still have gas in them.",
+      where: { if: { has: "gas_can_full" }, text: "garage", else: "interchange" },
       done: { flag: "truck_fueled" } },
     { id: "jeff_leaves", show: { flag: "truck_fueled" }, due: "5:30 PM",
-      text: "Jeff leaves for the cabin at 5:30, with you or without you.",
+      text: "Jeff leaves for the cabin at 5:30, with you or without you.", where: "garage",
       done: { any: [{ with: "ray" }, { ending: "up_north" }] }, missed: { flag: "ray_left", without: "ray" } },
     { id: "adam", show: { flag: "knows_dale_insulin" }, due: "4:30 PM",
       text: { if: { has: "insulin" }, text: "Bring Adam his insulin. He's on the hatch, across the court.", else: "Adam needs his insulin refill. The pharmacy on Grand River closes at 4:30." },
+      where: { if: { has: "insulin" }, text: "dunmore", else: "pharmacy" },
       done: { flag: "dale_has_insulin" }, missed: { after: "4:30 PM", notFlag: ["got_insulin", "dale_has_insulin"] } },
     { id: "school", show: { any: [{ flag: "knows_bandroom" }, { flag: "marsh_message" }] },
-      text: "Coach Connor has two hundred people under the gym skylights at Novi High. The band room is below grade. He needs a reason he'll believe.",
+      text: "Coach Connor has two hundred people under the gym skylights at the high school. The band room is below grade. He needs a reason he'll believe.", where: "school",
       done: { flag: "dana_convinced" } },
     { id: "school_water", show: { flag: "dana_convinced" },
-      text: "The band room needs water. The church has more than it needs.",
-      done: { flag: "school_water" } },
+      text: [
+        { if: { var: ["water", ">=", 1] }, text: "The band room needs water. You're carrying some: give it to Coach Connor." },
+        { if: { var: ["water", "<", 1], notFlag: ["wedding_over", "witnessed"] }, text: "The band room needs water. The wedding reception at St. Clare's has cases of it, until 1:45." },
+        { if: { var: ["water", "<", 1], any: [{ flag: "wedding_over" }, { flag: "witnessed" }], notFlag: "trent_gone" }, text: "The band room needs water. A man at the grocery store is guarding eight cases, and he might trade. He leaves at 3:00." },
+        { if: { var: ["water", "<", 1], any: [{ flag: "wedding_over" }, { flag: "witnessed" }], flag: "trent_gone" }, text: "The band room needs water, and there's none left to find in town." }
+      ],
+      where: { if: { var: ["water", ">=", 1] }, text: "school", else: { if: { notFlag: ["wedding_over", "witnessed"] }, text: "church", else: { if: { notFlag: "trent_gone" }, text: "grocery" } } },
+      done: { flag: "school_water" }, missed: { var: ["water", "<", 1], flag: "trent_gone", any: [{ flag: "wedding_over" }, { flag: "witnessed" }] } },
     { id: "school_sheeting", show: { flag: "dana_convinced" }, due: "5:00 PM",
-      text: "The band room stairwell windows need covering. The hardware store sells sheeting until 5:00.",
+      text: { if: { has: "sheeting" }, text: "The band room stairwell windows need covering. You have the sheeting: give it to Coach Connor.", else: "The band room stairwell windows need covering. The hardware store sells sheeting until 5:00." },
+      where: { if: { has: "sheeting" }, text: "school", else: "hardware" },
       done: { flag: "school_sheeting" }, missed: { after: "5:00 PM", notFlag: "school_sheeting", lacks: "sheeting" } },
     { id: "family", show: { visited: "interchange" }, due: "4:00 PM",
-      text: "Mary and her son Jose are stranded on the I-96 shoulder by the mall. If nobody stops by 4:00, they start walking.",
+      text: "Mary and her son Jose are stranded below the overpass, north of the mall. If nobody stops by 4:00, they start walking.", where: "interchange",
       done: { flag: "haddads_moved" }, missed: { flag: "haddads_walked" } },
     { id: "mall", show: { visited: "mall" },
-      text: "A thousand people are sitting under the mall's glass atrium. Derek, the guard, is waiting for someone to tell him he's right.",
+      text: "A thousand people are sitting under the mall's glass atrium. Derek, the guard, is waiting for someone to tell him he's right.", where: "mall",
       done: { flag: "warned_mall" } }
   ],
 
@@ -1759,26 +1841,32 @@ var STORY = {
     { if: { with: "ray" }, text: "JEFF · With you." },
     { if: { ending: "up_north", without: "ray" }, text: "JEFF · Drove you north. He never once went over the speed limit." },
     { if: { not: { ending: "up_north" }, without: "ray", flag: "truck_fueled" }, text: "JEFF · Drove north alone at 5:30 with the gas you found him." },
-    { if: { not: { ending: "up_north" }, without: "ray", notFlag: "truck_fueled" }, text: "JEFF · Rode it out in his garage with the radio on, waiting to hear the words Royal Oak." },
+    { if: { not: { ending: "up_north" }, without: "ray", flag: "waiting_ray", notFlag: "truck_fueled" }, text: "JEFF · Waited where you left him, then found a basement and kept the radio on." },
+    { if: { not: { ending: "up_north" }, without: "ray", notFlag: ["truck_fueled", "waiting_ray"] }, text: "JEFF · Rode it out in his garage with the radio on, waiting to hear the words Royal Oak." },
 
     { if: { with: "ruth", not: { ending: "shelter_in_place" } }, text: "STEVEN · With you." },
-    { if: { with: "ruth", ending: "shelter_in_place" }, text: "STEVEN · Ran the band room. Officially, Coach Connor did." },
-    { if: { without: "ruth", visited: "retirement" }, text: "STEVEN · Sat on the floor of the Willow Glen hallway and finished yesterday's crossword." },
+    { if: { any: [{ with: "ruth" }, { flag: "ruth_at_school" }], ending: "shelter_in_place" }, text: "STEVEN · Ran the band room. Officially, Coach Connor did." },
+    { if: { flag: "ruth_at_school", without: "ruth", not: { ending: "shelter_in_place" } }, text: "STEVEN · Ran the band room at Novi High. Officially, Coach Connor did." },
+    { if: { flag: "waiting_ruth", without: "ruth", notFlag: "ruth_at_school" }, text: "STEVEN · Waited where you left him, then took charge of the nearest basement." },
+    { if: { without: "ruth", visited: "retirement", notFlag: ["ruth_at_school", "waiting_ruth"] }, text: "STEVEN · Sat on the floor of the Willow Glen hallway and finished yesterday's crossword." },
     { if: { without: "ruth", not: { visited: "retirement" } }, text: "STEVEN · You never met him. He knew exactly what to do, and nobody asked." },
 
     { if: { with: "haddads" }, text: "MARY AND JOSE · With you." },
-    { if: { without: "haddads", visited: "interchange" }, text: "MARY AND JOSE · Last seen walking west on the I-96 shoulder." },
+    { if: { without: "haddads", flag: "waiting_haddads" }, text: "MARY AND JOSE · Waited where you left them. A family on the next street took them in." },
+    { if: { without: "haddads", visited: "interchange", notFlag: "waiting_haddads" }, text: "MARY AND JOSE · Last seen walking west on the I-96 shoulder." },
     { if: { without: "haddads", not: { visited: "interchange" } }, text: "MARY AND JOSE · You never met them. They sat on the I-96 shoulder all afternoon, eleven miles from home." },
 
     { if: { with: "brenda" }, text: "ROB · With you, with the clipboard." },
-    { if: { without: "brenda" }, text: "ROB · Finished the check-in. Every name accounted for but one." },
+    { if: { without: "brenda", flag: "waiting_brenda" }, text: "ROB · Waited where you left him, clipboard and all." },
+    { if: { without: "brenda", notFlag: "waiting_brenda" }, text: "ROB · Finished the check-in. Every name accounted for but one." },
 
     { if: { ending: "locked_out" }, text: "ADAM · Outside his own hatch." },
     { if: { not: { ending: "locked_out" }, flag: "dale_has_insulin" }, text: "ADAM · In his bunker, with his insulin in the fridge." },
     { if: { not: { ending: "locked_out" }, notFlag: "dale_has_insulin" }, text: "ADAM · Sat on his hatch all night without his insulin." },
 
     { if: { with: "kyle" }, text: "BRENDAN · With you." },
-    { if: { without: "kyle", not: { ending: "business_as_usual" } }, text: "BRENDAN · Stayed in Conference Room B and finished slide 12." },
+    { if: { without: "kyle", flag: "waiting_kyle" }, text: "BRENDAN · Waited where you left him, refreshing a phone with no signal." },
+    { if: { without: "kyle", notFlag: "waiting_kyle", not: { ending: "business_as_usual" } }, text: "BRENDAN · Stayed in Conference Room B and finished slide 12." },
 
     { if: { ending: "shelter_in_place" }, text: "THE GYM · All 206 people, safe in the band room." },
     { if: { not: { ending: "shelter_in_place" }, flag: "dana_convinced" }, text: "THE GYM · Moved to the band room. Coach Connor closed the door himself." },
@@ -1805,8 +1893,8 @@ var STORY = {
       text: [
         "Coach Connor looks at you, then at the door, then back at you. You close it. The closer hisses. The latch clicks. It's {time}.",
         "There are two hundred and six people in a room built for sixty kids and their instruments. It smells like valve oil and fear, and by the third day, like everything else.",
-        { if: { with: "ruth" }, text: "Steven runs it. Not officially. Connor keeps the clipboard, but by the first night it's Steven who has assigned the latrine buckets to the corner behind the tuba lockers, set the water ration at a cup an hour for kids and two cups a day for everyone else, and started a schedule of who sleeps when. He does it with the calm of a man who inspected this room fifty-five years ago, because he did." },
-        { if: { without: "ruth" }, text: "Connor runs it with the whistle and the clipboard and a voice that gets hoarse on the second day and gone on the fourth. Somebody finds a whiteboard marker. Somebody else starts a schedule." },
+        { if: { any: [{ with: "ruth" }, { flag: "ruth_at_school" }] }, text: "Steven runs it. Not officially. Connor keeps the clipboard, but by the first night it's Steven who has assigned the latrine buckets to the corner behind the tuba lockers, set the water ration at a cup an hour for kids and two cups a day for everyone else, and started a schedule of who sleeps when. He does it with the calm of a man who inspected this room fifty-five years ago, because he did." },
+        { if: { without: "ruth", notFlag: "ruth_at_school" }, text: "Connor runs it with the whistle and the clipboard and a voice that gets hoarse on the second day and gone on the fourth. Somebody finds a whiteboard marker. Somebody else starts a schedule." },
         { if: { flag: "school_food" }, text: "Greta's coneys get split into thirds and handed to the youngest kids first. A six-year-old says it's the best thing he's ever eaten. Nobody corrects him." },
         { if: { with: "haddads" }, text: "Jose teaches the elementary kids a card game with rules he makes up as he goes. Mary, who turns out to be an ER nurse, rebandages forty people by flashlight." },
         { if: { with: "ray" }, text: "Jeff keeps the radio by his ear, turned down low, and every hour he passes on the news in a voice that makes the bad parts sound survivable." },

@@ -15,34 +15,33 @@
  */
 var ART = {
 
-  // The town map. Each [LABEL] must appear exactly once.
+  // The town map. Each [LABEL] must appear exactly once, and the lines between
+  // labels follow the exits in story.js (north is up).
   map: String.raw`
-      ▲ UP NORTH
-  [ON-RAMP]
-      │        I-96 · I-275 · I-696
-  [OVERPASS]═══════════════════════
-      │
-    [MALL]───────────[OFFICE]
-      │  GRAND RIVER AVE
-  ════╪════════════════════════════
-  [PHARM]─[STRIP]─[CONEY]
-      [HARDWARE] [GROCERY]
-            │
-  [SHOP] [FORT]  TAFT RD
-    │   ╱   │
-  [COURT]───┤
-    │       │
-  [HOME]    │
-    │       │          10 MILE RD
-  [BSMT]    │
-  [CHURCH]═[10 MILE]═[CIVIC]═[SCHOOL]
-            │                  │
-        [WILLOW]          [BAND RM]`,
+          ▲ UP NORTH
+          [ON-RAMP]
+              │
+          [OVERPASS]══ I-96 · I-275
+              │
+           [MALL]─[OFFICE]
+                  ╲[HARDWARE]
+                   ╲    │    [GROCERY]
+                    ╲   │   ╱
+             [PHARM]─[STRIP]─[CONEY]
+ GRAND RIVER AVE        │
+      [GARAGE]          │ TAFT RD
+          │             │
+[HOME]─[COURT]─[BUNKER] │
+  │       │             │
+[BSMT]    │     ┌───────┘
+[CHURCH]─[10 MILE]─[CIVIC]─[SCHOOL]
+             │                │
+         [WILLOW]         [BAND RM]`,
 
   mapLabels: {
     m5: "ON-RAMP", interchange: "OVERPASS", mall: "MALL", office: "OFFICE",
     pharmacy: "PHARM", strip: "STRIP", diner: "CONEY", hardware: "HARDWARE", grocery: "GROCERY",
-    garage: "SHOP", dunmore: "FORT", street: "COURT", kitchen: "HOME", basement: "BSMT",
+    garage: "GARAGE", dunmore: "BUNKER", street: "COURT", kitchen: "HOME", basement: "BSMT",
     church: "CHURCH", hub: "10 MILE", civic: "CIVIC", school: "SCHOOL",
     retirement: "WILLOW", bandroom: "BAND RM"
   }

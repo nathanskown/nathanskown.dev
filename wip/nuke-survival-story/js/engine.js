@@ -290,6 +290,7 @@
       if (e.time) advance(e.time);
       if (halt) return;
       if (e['goto']) enterRoom(e['goto']);
+      if (e.travel) travelTo(e.travel);
       if (e.ending) endGame(e.ending);
       else if (e.death) die(e.death);
       else if (e.ask) { pendingAsk = e.ask; mode = 'ask'; convo = null; say(T(e.ask.text), 'note'); out('(yes / no)', 'dim'); }
@@ -356,6 +357,9 @@
 
     // ---- rooms
     function room() { return story.rooms[S.room]; }
+    // How the story refers to a place in exits, notes and travel ("the strip mall"). Rooms without `place` use their name.
+    function placeName(id) { var r = story.rooms[id]; return r ? (r.place ? T(r.place) : r.name) : ''; }
+    function exitName(e) { return e.label ? T(e.label) : placeName(e.to); }
     function exitObj(v) { return typeof v === 'string' ? { to: v } : v; }
     function visibleExits(r) {
       return Object.keys(r.exits || {}).map(function (dir) { return { dir: dir, e: exitObj(r.exits[dir]) }; })
@@ -364,10 +368,11 @@
     function exitLine() {
       var xs = visibleExits(room());
       if (!xs.length) return 'There is no obvious way out.';
+      var why = slowReasons();
       return 'Exits: ' + xs.map(function (x) {
         var m = moveMinutes(x.e);
-        return x.dir + ' (' + (x.e.label ? T(x.e.label) : story.rooms[x.e.to].name) + (m >= LONG_WALK ? ', ' + m + ' min' : '') + ')';
-      }).join(', ') + '.';
+        return x.dir + ' (' + exitName(x.e) + (m >= LONG_WALK ? ', ' + m + ' min' : '') + ')';
+      }).join(', ') + '.' + (why ? ' (' + why + ')' : '');
     }
     function peopleHere() {
       return Object.keys(S.where).filter(function (id) {
@@ -398,7 +403,10 @@
       S.room = id;
       S.visited[id] = (S.visited[id] || 0) + 1;
       describe(false);
-      arr(room().onEnter).forEach(function (e, i) {
+      runOnEnter(id);
+    }
+    function runOnEnter(id) {
+      arr(story.rooms[id].onEnter).forEach(function (e, i) {
         if (halt) return;
         if (e.once !== false && !e.repeat) {
           var key = 'enter:' + id + ':' + i;
@@ -451,7 +459,7 @@
       for (var j = 0; j < xs.length; j++) if (phraseMatch(t, xs[j].e.also)) return xs[j].e;
       var cands = xs.map(function (x, i) {
         var dest = story.rooms[x.e.to];
-        return { id: i, names: [dest.name].concat(dest.aliases || [], x.e.label ? [T(x.e.label)] : []) };
+        return { id: i, names: [dest.name, placeName(x.e.to)].concat(dest.aliases || [], x.e.label ? [T(x.e.label)] : []) };
       });
       var k = pick(t, cands);
       return k == null ? null : xs[k].e;
@@ -464,11 +472,130 @@
       arr(story.clock.moveModifiers).forEach(function (m) { if (test(m['if'])) f *= m.factor; });
       return Math.max(1, Math.round(base * f));
     }
+    // Why walks take longer or shorter right now ("Steven walks slowly."), from moveModifiers' `why`.
+    function slowReasons() {
+      return arr(story.clock.moveModifiers).filter(function (m) { return m.why && test(m['if']); }).map(function (m) { return T(m.why); }).join(' ');
+    }
+    // Fastest way from one room to another through the exits open right now: { mins, steps: [{ dir, to, e }] }.
+    function routeFrom(from, to, anyHour) {
+      if (!story.rooms[from] || !story.rooms[to]) return null;
+      var dist = {}, prev = {}, done = {};
+      dist[from] = 0;
+      for (;;) {
+        var u = null;
+        Object.keys(dist).forEach(function (k) { if (!done[k] && (u === null || dist[k] < dist[u])) u = k; });
+        if (u === null || u === to) break;
+        done[u] = 1;
+        visibleExits(story.rooms[u]).forEach(function (x) {
+          if (!anyHour && x.e['if'] && !test(x.e['if'])) return;
+          var d = dist[u] + moveMinutes(x.e);
+          if (dist[x.e.to] == null || d < dist[x.e.to]) { dist[x.e.to] = d; prev[x.e.to] = { from: u, dir: x.dir, e: x.e }; }
+        });
+      }
+      if (dist[to] == null) return null;
+      var steps = [];
+      for (var r = to; r !== from; r = prev[r].from) steps.unshift({ dir: prev[r].dir, to: r, e: prev[r].e });
+      return { mins: dist[to], steps: steps };
+    }
+    // Places the player can travel to by name: anywhere they've been, or anywhere a note or plan points to.
+    function knownRooms() {
+      var k = {};
+      Object.keys(S.visited).forEach(function (id) { k[id] = 1; });
+      noteList().forEach(function (n) { if (n.where) k[n.where] = 1; });
+      planList().forEach(function (p) { p.steps.forEach(function (st) { if (st.where) k[st.where] = 1; }); });
+      return k;
+    }
+    function findPlace(q, exact) {
+      var t = clean(q);
+      if (!t) return null;
+      var cands = Object.keys(story.rooms).map(function (id) {
+        var r = story.rooms[id];
+        return { id: id, names: [r.name, placeName(id)].concat(r.aliases || []) };
+      });
+      if (exact) { for (var i = 0; i < cands.length; i++) if (cands[i].names.some(function (n) { return clean(n) === t; })) return cands[i].id; return null; }
+      return pick(t, cands);
+    }
+    // "go to the pharmacy" from across town: show the route and the time, and ask first.
+    function offerTravel(id) {
+      if (id === S.room) { say("You're already at " + placeName(id) + '.'); return true; }
+      if (!knownRooms()[id]) { say("You don't know the way to " + placeName(id) + ' yet. Get there once on foot, or hear about it from someone.'); out(exitLine(), 'dim'); return true; }
+      var r = routeFrom(S.room, id);
+      if (!r) { say(closedText(id)); return true; }
+      if (r.steps.length === 1) { go(r.steps[0].dir); return true; }
+      var via = r.steps.slice(0, -1).map(function (st) { return placeName(st.to); });
+      var why = slowReasons();
+      pendingAsk = {
+        text: 'To ' + placeName(id) + ' by way of ' + listAnd(via) + ': about ' + r.mins + ' min, so you would get there around ' + fmtTime(S.time + r.mins) + '.' + (why ? ' (' + why + ')' : '') + ' Go?',
+        yes: { travel: id },
+        no: 'You stay where you are.'
+      };
+      mode = 'ask';
+      convo = null;
+      say(T(pendingAsk.text), 'note');
+      out('(yes / no)', 'dim');
+      return true;
+    }
+    // Why a known place can't be reached: the locked door's own text if there is one.
+    function closedText(id) {
+      var any = routeFrom(S.room, id, true);
+      var shut = any && any.steps.filter(function (st) { return st.e['if'] && !test(st.e['if']); })[0];
+      return shut && shut.e.blocked ? T(shut.e.blocked) : "There's no way to get to " + placeName(id) + ' from here right now.';
+    }
+    function listAnd(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + (xs.length > 2 ? ',' : '') + ' and ' + xs[xs.length - 1]; }
+    // Walk the route one exit at a time. Places you've seen before pass in one line; timed news still prints
+    // as it happens. You stop early at a locked door, at a place you've never seen, or if something on the
+    // way moves you or asks you something.
+    function travelTo(id) {
+      var r = routeFrom(S.room, id);
+      if (!r) { say(closedText(id)); return; }
+      out('You head for ' + placeName(id) + '.', 'dim');
+      var passed = [];
+      function trail() { if (passed.length) out('On the way: ' + listAnd(passed) + '.', 'dim'); passed = []; }
+      for (var i = 0; i < r.steps.length; i++) {
+        var st = r.steps[i], e = st.e, last = i === r.steps.length - 1, from = S.room;
+        if (e['if'] && !test(e['if'])) {
+          trail();
+          if (i > 0) describe(false);
+          say(T(e.blocked) || "You can't go that way right now.");
+          stillAhead(id);
+          return;
+        }
+        markPicked(S.room + '|' + exitName(e));
+        advance(moveMinutes(e));
+        if (halt || S.ended || mode !== 'play' || convo || S.room !== from) return;
+        if (e.text) say(T(e.text));
+        if (last || !S.visited[st.to]) {
+          trail();
+          enterRoom(st.to);
+          if (!last && !halt && !S.ended) stillAhead(id);
+          return;
+        }
+        passed.push(placeName(st.to) + ' at ' + fmtTime(S.time).replace(/ (AM|PM)$/, ''));
+        S.room = st.to;
+        S.visited[st.to] = (S.visited[st.to] || 0) + 1;
+        held = [];
+        runOnEnter(st.to);
+        var seen = held; held = null;
+        if (seen.length || halt || S.ended || mode !== 'play' || convo) {
+          passed.pop();
+          trail();
+          if (!halt && !S.ended) describe(false);
+          seen.forEach(function (a) { print(a[0], a[1], a[2]); });
+          if (!halt && !S.ended) stillAhead(id);
+          return;
+        }
+      }
+    }
+    function stillAhead(id) {
+      var p = placeName(id);
+      out('(' + p.charAt(0).toUpperCase() + p.slice(1) + ' is still ahead: “go to ' + p.replace(/^the /i, '') + '”.)', 'dim');
+    }
     function go(q) {
       var e = findExit(q);
+      if (!e && !DIRS[clean(q)]) { var dest = findPlace(q); if (dest && offerTravel(dest)) return; }
       if (!e) { say(DIRS[clean(q)] ? "You can't go that way." : "You can't go there from here."); out(exitLine(), 'dim'); return; }
       if (e['if'] && !test(e['if'])) { say(T(e.blocked) || "You can't go that way right now."); return; }
-      markPicked(S.room + '|' + (e.label ? T(e.label) : story.rooms[e.to].name));
+      markPicked(S.room + '|' + exitName(e));
       advance(moveMinutes(e));
       if (halt) return;
       if (e.text) say(T(e.text));
@@ -576,6 +703,26 @@
       advance(n);
       if (!halt) out("It's " + fmtTime(S.time) + '.', 'note');
     }
+    // "tell Steven to wait here": anyone following you can stay put, and come along again later.
+    function waitHere(q) {
+      var pid = pick(q, peopleCands(S.party));
+      if (!pid) return say(S.party.length ? 'Nobody with you by that name.' : "Nobody's with you.");
+      var p = story.people[pid];
+      if (p.wait === false || (p.wait && p.wait['if'] && !test(p.wait['if']))) return say(T(p.wait && p.wait.no) || p.name + " won't stay behind.");
+      run({ part: pid, flag: 'waiting_' + pid });
+      say(T(p.wait && p.wait.text) || p.name + ' stays here. (Come back and say “' + p.name.split(' ')[0] + ', come with me” when you want them.)');
+    }
+    function followMe(q) {
+      var waiting = peopleHere().filter(function (id) { return S.flags['waiting_' + id]; });
+      var pid = pick(q, peopleCands(waiting));
+      if (!pid) {
+        var anyone = pick(q, peopleCands(peopleHere()));
+        if (anyone && S.party.indexOf(anyone) < 0) return say('That has to come from them. Talk to ' + story.people[anyone].name + '.');
+        return say(pick(q, peopleCands(S.party)) ? "They're already with you." : "There's nobody here by that name.");
+      }
+      run({ join: pid, unflag: 'waiting_' + pid });
+      say(story.people[pid].name + ' comes with you.');
+    }
     function hint() {
       var h = arr(story.hints).filter(function (x) { return test(x['if']); });
       say(h.length ? T(h[0].text) : T(story.text.noHint));
@@ -584,17 +731,63 @@
     function noteList() {
       return arr(story.notes).filter(function (n) { return test(n.show); }).map(function (n) {
         var state = n.done && test(n.done) ? 'done' : (n.missed && test(n.missed) ? 'missed' : 'open');
-        return { id: n.id, text: T(n.text), state: state, due: state === 'open' && n.due ? n.due : '' };
+        var where = state === 'open' ? T(n.where) : '';
+        if (where && !story.rooms[where]) where = '';
+        return { id: n.id, text: T(n.text), state: state, due: state === 'open' && n.due ? T(n.due) : '', where: where, whereText: where ? whereText(where) : '' };
       });
+    }
+    // "the pharmacy, 37 min" from here, or "here".
+    function whereText(id) {
+      if (id === S.room) return 'you are here';
+      var r = routeFrom(S.room, id);
+      return placeName(id) + (r ? ', ' + r.mins + ' min' : ', closed');
+    }
+    // ---- plans: the ways through the night the player has heard of, as checklists
+    function planList() {
+      return arr(story.plans).filter(function (p) { return test(p.show); }).map(function (p) {
+        var missed = !!(p.missed && test(p.missed));
+        var steps = arr(p.steps).filter(function (st) { return test(st.show); }).map(function (st) {
+          var done = !!(st.done && test(st.done));
+          var stMissed = !done && !!(st.missed && test(st.missed));
+          var where = !done && !stMissed ? T(st.where) : '';
+          if (where && !story.rooms[where]) where = '';
+          return { text: T(st.text), state: done ? 'done' : (stMissed ? 'missed' : 'open'), due: !done && !stMissed && st.due ? T(st.due) : '', where: where, whereText: where ? whereText(where) : '', optional: !!st.optional };
+        });
+        var next = null;
+        for (var i = 0; i < steps.length; i++) if (steps[i].state === 'open' && !steps[i].optional) { next = i; break; }
+        if (next != null) steps[next].next = true;
+        return { id: p.id, title: T(p.title), state: missed ? 'missed' : 'open', why: missed ? T(p.missedText) : '', steps: steps };
+      });
+    }
+    function listPlans() {
+      var plans = planList();
+      if (!plans.length) return false;
+      out('PLANS · ' + fmtTime(S.time), 'title');
+      plans.forEach(function (p) {
+        if (p.state === 'missed') { out('✗ ' + p.title + (p.why ? ': ' + p.why : ''), 'dim'); return; }
+        out(p.title.toUpperCase() + '  ' + p.steps.map(function (st) {
+          var mark = st.state === 'done' ? '✓ ' : (st.state === 'missed' ? '✗ ' : (st.next ? '▸ ' : '○ '));
+          var extra = [];
+          if (st.state === 'open' && st.whereText) extra.push(st.whereText);
+          if (st.due) extra.push('by ' + st.due);
+          if (st.optional && st.state === 'open') extra.push('optional');
+          return mark + st.text + (extra.length ? ' (' + extra.join(', ') + ')' : '');
+        }).join(' · '), 'text');
+      });
+      return true;
     }
     function listNotes() {
       var list = noteList();
-      if (!list.length) return say(T(story.text.noNotes || "Nothing written down yet. Talk to people; what they tell you ends up here."), 'dim');
-      out('NOTES · ' + fmtTime(S.time), 'title');
+      var anyPlans = listPlans();
+      if (!list.length) { if (!anyPlans) say(T(story.text.noNotes || "Nothing written down yet. Talk to people; what they tell you ends up here."), 'dim'); return; }
+      out('NOTES' + (anyPlans ? '' : ' · ' + fmtTime(S.time)), 'title');
       var order = { open: 0, done: 1, missed: 2 };
       list.sort(function (a, b) { return order[a.state] - order[b.state]; }).forEach(function (n) {
         var mark = n.state === 'done' ? '✓ ' : (n.state === 'missed' ? '✗ ' : '▸ ');
-        var tail = n.state === 'missed' ? ' (missed)' : (n.due ? ' (by ' + n.due + ')' : '');
+        var extra = [];
+        if (n.state === 'open' && n.whereText) extra.push(n.whereText);
+        if (n.due) extra.push('by ' + n.due);
+        var tail = n.state === 'missed' ? ' (missed)' : (extra.length ? ' (' + extra.join(', ') + ')' : '');
         out(mark + n.text + tail, n.state === 'open' ? 'text' : 'dim');
       });
     }
@@ -658,6 +851,9 @@
         var open = test(c['if']) && !(c.once && S.once[key]);
         return { c: c, key: key, open: open };
       }).filter(function (x) { return x.open || isPicked(x.key); });
+      // A choice with no reply and no effect just ends the talk: always last, always marked.
+      choices.forEach(function (x) { x.leave = !x.c.next && !x.c.effects && !x.c.pre && !x.c.time; x.label = T(x.c.text) + (x.leave ? ' ' + (tx('leaveMark') || '(leave)') : ''); });
+      choices = choices.filter(function (x) { return !x.leave; }).concat(choices.filter(function (x) { return x.leave; }));
       choices.forEach(function (x, i) { x.n = i + 1; });
       var anyOpen = false;
       for (var oi = 0; oi < choices.length; oi++) if (choices[oi].open) anyOpen = true;
@@ -665,7 +861,7 @@
       convo = { pid: pid, choices: choices };
       flushNews();
       choices.forEach(function (x) {
-        out(x.n + '. ' + T(x.c.text), 'choice', { id: x.key, picked: isPicked(x.key), spent: !x.open });
+        out(x.n + '. ' + x.label, 'choice', { id: x.key, picked: isPicked(x.key), spent: !x.open, leave: x.leave });
       });
       if (!S.once['tip:choices']) { S.once['tip:choices'] = 1; say(T(tx('choiceTip')), 'dim'); }
     }
@@ -824,10 +1020,14 @@
       if ((m = /^(?:give|show|hand|offer|bring) (.+?) to (.+)$/.exec(l))) return useCmd(m[1], m[2]);
       if ((m = /^(?:use|apply|put|attach) (.+?) (?:on|with|in|into|to|over) (.+)$/.exec(l))) return useCmd(m[1], m[2]);
       if ((m = /^use (.+)$/.exec(l))) return useCmd(m[1], null);
+      if ((m = /^(?:tell|ask) (.+?) to (?:wait|stay)(?: here| put)?$/.exec(l)) || (m = /^(.+?),? (?:wait|stay) (?:here|put)$/.exec(l))) return waitHere(m[1]);
+      if ((m = /^(?:tell|ask) (.+?) to (?:come|follow)(?: with)?(?: me| along)?$/.exec(l)) || (m = /^(.+?),? (?:come with me|follow me|come on)$/.exec(l))) return followMe(m[1]);
       if ((m = /^(?:wait|z|rest)(?: for)?(?: (\d+))?(?: min| mins| minutes)?$/.exec(l))) return wait(m[1] ? Number(m[1]) : 0);
       if (/^(hint|hints|stuck)$/.test(l)) return hint();
       if (/^(time|clock|what time is it)$/.test(l)) return out("It's " + fmtTime(S.time) + '.', 'note');
       if (findExit(l)) return go(l);
+      var place = findPlace(l, true);
+      if (place && offerTravel(place)) return;
       say(T(story.text.unknown));
     }
     function handle(raw) {
@@ -913,6 +1113,7 @@
         convo = null;
         if (/^(bye|goodbye|leave|nevermind|never mind|0|stop|back)$/.test(line)) { say(T(story.text.endTalk), 'dim'); return; }
       }
+      if (/^(bye|goodbye|good bye|nevermind|never mind)$/.test(line)) { say(T(story.text.endTalk), 'dim'); return; }
       if (/^\d+$/.test(line)) {
         var here = peopleHere().map(function (id) { return story.people[id].name; });
         return say(here.length
@@ -943,12 +1144,12 @@
         inventory: S.inv.map(function (id) { return story.items[id].name; }),
         party: S.party.map(function (id) { return story.people[id].name; }),
         visited: Object.keys(S.visited),
-        exits: visibleExits(r).map(function (x) { return { dir: x.dir, to: x.e.to, label: x.e.label ? T(x.e.label) : story.rooms[x.e.to].name, mins: moveMinutes(x.e), long: moveMinutes(x.e) >= LONG_WALK }; }),
+        exits: visibleExits(r).map(function (x) { return { dir: x.dir, to: x.e.to, label: exitName(x.e), mins: moveMinutes(x.e), long: moveMinutes(x.e) >= LONG_WALK }; }),
         people: peopleHere().map(function (id) { return { id: id, name: story.people[id].name, picked: isPicked('talk:' + id) }; }),
         items: roomItemsVisible().map(function (id) { return story.items[id].name; }),
         picked: S.picked ? JSON.parse(JSON.stringify(S.picked)) : {},
         choices: convo ? convo.choices.map(function (x) {
-          return { n: x.n, text: T(x.c.text), id: x.key, picked: isPicked(x.key), spent: !x.open };
+          return { n: x.n, text: x.label, id: x.key, picked: isPicked(x.key), spent: !x.open, leave: x.leave };
         }) : [],
         talking: !!convo || mode === 'ask',
         asking: mode === 'ask',
@@ -963,6 +1164,8 @@
         endingsTotal: Object.keys(story.endings).length,
         sheltered: shelteredCount(),
         notes: noteList(),
+        plans: planList(),
+        places: (function () { var k = knownRooms(), o = {}; Object.keys(k).forEach(function (id) { if (story.rooms[id]) o[id] = placeName(id); }); return o; })(),
         actions: availableActions()
       };
     }

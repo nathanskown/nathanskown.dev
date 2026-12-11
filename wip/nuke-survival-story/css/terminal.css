@@ -360,7 +360,8 @@ body.no-flash .flash.go, body.no-flash .flash.soft, body.no-flash .scene.static 
   .chip { max-width: none; }
   #input { font-size: 16px; }
   .cmd { padding: 8px 12px max(10px, env(safe-area-inset-bottom, 0px)); }
-  .scene-frame { --scene-cap: min(156px, max(96px, calc(var(--app-h, 100dvh) - 560px))); }
+  /* Set on the wrapper too, so the place facts beside the picture stop at the picture's height. */
+  .scene-frame, #scene .art-wrap { --scene-cap: min(156px, max(96px, calc(var(--app-h, 100dvh) - 560px))); }
 }
 /* Short window or the phone keyboard (--app-h around 500px): drop the picture
    and the chip row so the prompt and several lines of story stay on screen. */
@@ -465,6 +466,35 @@ body.compact #scene.person .ro-row.solo { font-size: 18px; white-space: nowrap; 
 .list.notes li.missed::before { content: "✗ "; color: var(--red); }
 .list.notes .due { color: var(--amber); white-space: nowrap; font-size: max(var(--fs-xs), .92em); }
 .list.notes li.missed .due { color: var(--red); }
+.list .where { font: inherit; color: var(--dim); font-size: max(var(--fs-xs), .92em); padding: 0; margin: 0; background: none; border: 0; text-align: left; }
+.list button.where { color: var(--hi); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.list button.where:hover, .list button.where:focus-visible { background: var(--band); outline: 1px solid var(--hi); outline-offset: 1px; }
+.list button.where::before, .list span.where::before { content: "· "; color: var(--dim); }
+/* Inline place links sit in running text; on touch screens the padding widens the target without moving the text. */
+@media (pointer: coarse) { .list button.where { padding: 12px 0; margin: -12px 0; } }
+
+/* ---- plans: the ways through the night, as checklists above the notes */
+.list.plans:empty { display: none; }
+.list.plans { border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-bottom: 2px; }
+.list.plans > li.plan { padding: 5px 0; line-height: 1.45; border-bottom: 1px dotted var(--line); }
+.list.plans > li.plan:last-child { border-bottom: 0; }
+.list.plans > li.plan::before { content: ""; }
+.list.plans b { color: var(--fg); font-weight: normal; letter-spacing: .04em; text-transform: uppercase; }
+.list.plans .steps { list-style: none; margin: 2px 0 0; padding: 0 0 0 2px; }
+.list.plans .steps li { padding: 1px 0; }
+.list.plans .steps li::before { content: "○ "; color: var(--mute); }
+.list.plans .steps li.next::before { content: "▸ "; color: var(--amber); }
+.list.plans .steps li.done { color: var(--dim); }
+.list.plans .steps li.done::before { content: "✓ "; color: var(--g); }
+.list.plans .steps li.missed { color: var(--mute); }
+.list.plans .steps li.missed::before { content: "✗ "; color: var(--red); }
+.list.plans .due { color: var(--amber); white-space: nowrap; font-size: max(var(--fs-xs), .92em); }
+.list.plans .opt { color: var(--mute); font-size: max(var(--fs-xs), .92em); }
+.list.plans li.plan.missed { color: var(--mute); }
+.list.plans li.plan.missed::before { content: "✗ "; color: var(--red); }
+.list.plans .why { color: var(--mute); }
+.map .far { cursor: pointer; }
+.map .far:hover, .map button.far:focus-visible { background: var(--band); outline: 1px solid var(--fg); outline-offset: 1px; }
 
 /* ---- phones: more room for the story */
 @media (max-width: 600px) {
