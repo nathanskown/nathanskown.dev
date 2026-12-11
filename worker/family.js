@@ -19,7 +19,7 @@ export const SESSION_DAYS = 90;
 export const THROTTLE = { perVisitor: 10, everyone: 200, windowSec: 15 * 60 };
 const MAX_ITERATIONS = 100000; // the most PBKDF2 rounds the Workers runtime allows
 const MIN_ITERATIONS = 50000;
-const MEDIA_KEY = /^items\/[0-9a-f]{16}\/(?:original\.(?:jpg|png|pdf)|thumb\.webp)$/;
+const MEDIA_KEY = /^items\/[0-9a-f]{16}\/(?:original\.(?:jpg|png|pdf)|thumb(?:-\d{2,4})?\.webp|view-\d{3,4}\.webp)$/;
 const MEDIA_TYPES = { jpg: "image/jpeg", png: "image/png", pdf: "application/pdf", webp: "image/webp" };
 
 export function isFamilyPath(pathname) {
