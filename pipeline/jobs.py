@@ -37,6 +37,22 @@ OPEN_MIN, CLOSE_MIN, EARLY_CLOSE_MIN = 9 * 60 + 30, 16 * 60, 13 * 60
 INDEX_IDS = ("spx", "ixic", "dji", "rut")   # tiles that trade only in the US stock session
 
 
+def split_dividends(div, now):
+    """Trailing-year dividends per share as (regular, special). A payment is special when it is more than 2.5x the
+    median of the (up to) four payments before it, which a one-step raise never is (same rule as worker/quote.js)."""
+    pays = sorted((int(ts), float(a)) for ts, a in (div or {}).items() if a and float(a) > 0)
+    regular = special = 0.0
+    for k, (ts, a) in enumerate(pays):
+        prev = [p[1] for p in pays[max(0, k - 4):k]]
+        is_special = bool(prev) and a > 2.5 * statistics.median(prev)
+        if ts >= now - 365 * 86400:
+            if is_special:
+                special += a
+            else:
+                regular += a
+    return regular, special
+
+
 def _utcnow():
     """The one clock every market-time decision here reads (tests replace it to check weekends and holidays)."""
     return datetime.now(timezone.utc)
@@ -543,7 +559,7 @@ def quote_page(sym, info, mem, spx_daily, cal):
     ytd = (price / prior_close - 1) * 100 if price and prior_close else None
     from .src_screen import clean_name, year_return
     y1 = year_return(c, t, price)  # same rule as the screener, so both pages show the same 1-year return
-    div_ttm = sum(a for ts, a in y5["div"].items() if int(ts) >= now - 365 * 86400)
+    div_ttm, div_special = split_dividends(y5["div"], now)  # special one-offs split out (Costco's $30)
     vols = [x for x in v[-63:] if x]
     beta = None
     if spx_daily and len(t) > 300:  # weekly returns vs the S&P 500, sampled on the same trading days
@@ -622,6 +638,7 @@ def quote_page(sym, info, mem, spx_daily, cal):
     return {"sym": sym, "name": q["name"] or clean_name(title or sym), "exch": q["exch"], "sector": mem.get("sectors", {}).get(sym) or (sub or {}).get("sicDescription"),
             "updated": now_iso(), "quote": q, "charts": charts,
             "stats": {"pxTime": q.get("time"), "mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
+                      "divSpecial": r(div_special, 2) if div_special else 0,
                       "hi52": q["hi52"], "lo52": q["lo52"], "avgVol3m": r(statistics.mean(vols), 0) if vols else None,
                       "beta": r(beta, 2), "shares": shares, "epsTTM": r(eps_ttm, 2)},
             "ytd": r(ytd, 2), "y1": r(y1, 2), "fin": quarters, "insider": insider, "holders5": holders5, "index": idx,
