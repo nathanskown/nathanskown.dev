@@ -4,6 +4,7 @@
 // site. No page here is a static file. The only script is the tree's zoom and pan on /family/; every page, the tree
 // included, works without it.
 
+import { deadLinks } from "./family-links.js";
 import { BOX, familyGraph, chooseRoot, familyLines, layoutTree, treePaths, ancestorsOf } from "./family-tree.js";
 
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -30,6 +31,7 @@ a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-dec
 a:hover{text-decoration-color:currentColor}
 :where(a,button,input,summary,[tabindex]):focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
 :where(button,input){font:inherit;color:inherit}
+.dead{display:inline-block;margin-left:4px;padding:0 6px;border:1px dashed var(--ink3);font:600 12px/1.6 var(--sans);letter-spacing:.06em;color:var(--ink2);white-space:nowrap}
 ::selection{background:var(--ink);color:var(--bg)}
 .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:9}.skip:focus{top:12px}
 .eyebrow,.label{font:600 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
@@ -419,7 +421,7 @@ const R=document.documentElement;R.classList.add("js");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tv=document.getElementById("tv"),svg=document.getElementById("tree"),cam=document.getElementById("cam");
 const W=D.box[0],H=D.box[1];
-const nodes=new Map([...svg.querySelectorAll(".pl")].map(n=>[n.dataset.id,n]));
+const nodes=new Map([...svg.querySelectorAll(".pl")].map(n=>[n.dataset.id,n]));let rove=null;
 const chips=[...document.querySelectorAll(".lines a")];
 const count=document.getElementById("count");
 let cur=D.sel,v={x:0,y:0,k:1},anim=0,glideRaf=0,tgt=null,inertia=0;
@@ -472,7 +474,16 @@ document.getElementById("zin").onclick=()=>{used();center(1.5)};
 document.getElementById("zout").onclick=()=>{used();center(1/1.5)};
 document.getElementById("zfit").onclick=()=>to(fit(cur),800);
 const vh=document.getElementById("vhome"),va=document.getElementById("vall");if(vh)vh.onclick=()=>{used();to(near(cur),800)};if(va)va.onclick=()=>{used();to(fit(cur),800)};
-tv.addEventListener("keydown",e=>{if(e.target.closest(".find"))return;const m={"+":()=>center(1.4),"=":()=>center(1.4),"-":()=>center(1/1.4),"0":()=>to(fit(cur),700),ArrowLeft:()=>pan(120,0),ArrowRight:()=>pan(-120,0),ArrowUp:()=>pan(0,120),ArrowDown:()=>pan(0,-120)}[e.key];if(m){e.preventDefault();m()}});
+// keyboard: one tab stop for the whole tree (the archive's own person, or the last name visited); on a name the arrow
+// keys move between relatives: up to a parent, down to a child, left and right along the same generation
+const pls=[...svg.querySelectorAll(".pl a")];pls.forEach(a=>a.setAttribute("tabindex","-1"));
+const r0=svg.querySelector('.pl[data-id="'+(D.focus||D.home[0]||"")+'"]:not(.gone) a')||svg.querySelector(".pl:not(.gone) a");if(r0){rove=r0;pls.forEach(a=>a.setAttribute("tabindex",a===rove?"0":"-1"))}
+function goTo(id){const a=svg.querySelector('.pl[data-id="'+id+'"]:not(.gone) a');if(!a)return false;if(rove)rove.setAttribute("tabindex","-1");rove=a;a.setAttribute("tabindex","0");a.focus({preventScroll:true});fly(id,false);return true}
+function rowMove(id,dir){const L=D.lay[cur].p,me=L[id];if(!me)return;const row=Object.entries(L).filter(([x,q])=>q[1]===me[1]).sort((a,b)=>a[1][0]-b[1][0]).map(([x])=>x);const i=row.indexOf(id)+dir;if(i>=0&&i<row.length)goTo(row[i])}
+tv.addEventListener("keydown",e=>{if(e.target.closest(".find"))return;const pl=e.target.closest&&e.target.closest(".pl");
+if(pl&&/^Arrow/.test(e.key)){e.preventDefault();used();const id=pl.dataset.id;
+if(e.key==="ArrowUp")(D.par[id]||[]).some(goTo);else if(e.key==="ArrowDown")(D.kid[id]||[]).some(goTo);else rowMove(id,e.key==="ArrowLeft"?-1:1);return}
+const m={"+":()=>center(1.4),"=":()=>center(1.4),"-":()=>center(1/1.4),"0":()=>to(fit(cur),700),ArrowLeft:()=>pan(120,0),ArrowRight:()=>pan(-120,0),ArrowUp:()=>pan(0,120),ArrowDown:()=>pan(0,-120)}[e.key];if(m){e.preventDefault();m()}});
 function pan(dx,dy){to({k:v.k,x:v.x+dx,y:v.y+dy},260)}
 function lineage(id){const s=new Set([id]);for(const[m,dir]of[[D.par,1],[D.kid,1]]){const st=[id];while(st.length){const x=st.pop();for(const y of m[x]||[])if(!s.has(y)){s.add(y);st.push(y)}}}return s}
 let hiId=null;
@@ -487,8 +498,9 @@ function show(l,first){if(!D.lay[l])l="all";const L=D.lay[l];
 for(const a of chips){const on=a.dataset.l===l;a.classList.toggle("on",on);on?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}
 for(const g of svg.querySelectorAll(".edges"))g.classList.toggle("on",g.dataset.l===l);
 for(const[id,n]of nodes){const p=L.p[id],a=n.querySelector("a");
-if(p){n.style.transitionDelay=reduce||first?"0s":(Math.min(p[1]/L.h,1)*.22).toFixed(3)+"s";n.style.transform="translate("+p[0]+"px,"+p[1]+"px)";n.classList.remove("gone");n.removeAttribute("aria-hidden");a.removeAttribute("tabindex")}
-else{n.style.transitionDelay="0s";n.classList.add("gone");n.setAttribute("aria-hidden","true");a.setAttribute("tabindex","-1")}}
+if(p){n.style.transitionDelay=reduce||first?"0s":(Math.min(p[1]/L.h,1)*.22).toFixed(3)+"s";n.style.transform="translate("+p[0]+"px,"+p[1]+"px)";n.classList.remove("gone");n.removeAttribute("aria-hidden");a.setAttribute("tabindex",a===rove?"0":"-1")}
+else{n.style.transitionDelay="0s";n.classList.add("gone");n.setAttribute("aria-hidden","true");a.setAttribute("tabindex","-1");if(a===rove)rove=null}}
+if(!rove){rove=svg.querySelector(".pl:not(.gone) a");if(rove)rove.setAttribute("tabindex","0")}
 cur=l;if(count)count.textContent=L.n+(L.n===1?" person":" people");
 if(!first){history.replaceState(null,"",l==="all"?location.pathname:"?line="+encodeURIComponent(l));to(fit(l),1100)}}
 for(const a of chips)a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();hi(null);used();show(a.dataset.l,false)});
@@ -512,6 +524,7 @@ let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!
 })();`;
 
 export async function renderHome(db, q, line = "", focus = "") {
+  linkify.dead = await deadLinks(db);
   const [{ results: persons }, { results: rels }, counts, stored] = await Promise.all([
     db.prepare("SELECT * FROM persons").all(),
     db.prepare("SELECT person_a, person_b, type, status FROM relationships").all(),
@@ -575,7 +588,7 @@ export async function renderHome(db, q, line = "", focus = "") {
     nm: Object.fromEntries(persons.filter((p) => !apart.includes(p)).map((p) => [p.id, [displayName(p), years(p), otherNames(p)]])),
   };
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
-  const tree = `<section class="tv" id="tv" tabindex="0" aria-label="Family tree. Drag to move, pinch or scroll to zoom, press a name to open it.">`
+  const tree = `<section class="tv" id="tv" tabindex="0" aria-label="Family tree. Drag to move, pinch or scroll to zoom, press a name to open it. With a keyboard, tab to a name, then use the arrow keys to move to parents, children and the same generation.">`
     + `<div class="find"><input id="find-q" type="search" placeholder="Find someone on the tree" aria-label="Find someone on the tree" autocomplete="off" enterkeyhint="go"><ul id="find-l"></ul></div>`
     + `<svg id="tree" xmlns="http://www.w3.org/2000/svg" width="${L.width}" height="${L.height}" viewBox="0 0 ${L.width} ${L.height}" role="group" aria-label="Family tree">`
     + `<g id="cam">${edges}${plaques}</g></svg>`
@@ -709,9 +722,12 @@ export function linkify(t) {
 }
 // the link text is the site's name ("familysearch.org"), so a paragraph reads as words, not addresses
 linkify.a = (u) => {
-  const host = /^https?:\/\/(?:www\.)?([^/?#]+)/i.exec(u.replace(/&amp;/g, "&"));
-  return `<a href="${u}" rel="noopener noreferrer nofollow" target="_blank" title="${u}">${esc(host ? host[1] : u)}</a>`;
+  const raw = u.replace(/&amp;/g, "&"), host = /^https?:\/\/(?:www\.)?([^/?#]+)/i.exec(raw);
+  const dead = linkify.dead.has(raw) ? ` <span class="dead">link may be dead</span>` : "";
+  return `<a href="${u}" rel="noopener noreferrer nofollow" target="_blank" title="${u}">${esc(host ? host[1] : u)}</a>${dead}`;
 };
+// addresses the daily link check has marked dead (worker/family-links.js); set at the start of each page
+linkify.dead = new Set();
 
 const VITAL = /^(Born|Died|Buried|Religion|Religion and occupation|Other spellings|Name note): /;
 
@@ -913,6 +929,7 @@ const dateWords = (d) => (/^\d{4}(-\d{2}){0,2}$/.test(String(d || "")) ? longDat
 export async function renderPerson(db, id) {
   const p = await db.prepare("SELECT * FROM persons WHERE id = ?1").bind(id).first();
   if (!p) return null;
+  linkify.dead = await deadLinks(db);
   const cols = "p.id, p.given_name, p.maiden_name, p.married_name, p.display_name, p.sex, p.birth_year, p.death_date, p.is_living, p.status AS person_status";
   const [places, { results: rels }, { results: viaParents }, { results: items }, { results: everyone }, { results: allRels }, stored, portrait] = await Promise.all([
     p.is_living ? null : db.prepare("SELECT birth_place, death_place, burial_place FROM deceased_places WHERE person_id = ?1").bind(id).first(),
@@ -971,9 +988,11 @@ export async function renderPerson(db, id) {
     const [b1, b2] = splitSpan(bs);
     const d2 = ds ? splitSpan(ds) : null;
     const bt = withMark(short(b1), bc) || withMark(p.birth_year, bc), dt = (d2 ? withMark(short(d2[1] || d2[0]), dc) : withMark(short(b2), bc)) || withMark(longDate(p.death_date), d2 ? dc : bc);
-    facts.push(["Born", bt || "—"]);
+    const noDates = !bt && !dt;
+    if (noDates) facts.push(["Dates", { v: "Not yet found", muted: true }]);
+    else facts.push(["Born", bt || "—"]);
     if (places && places.birth_place && !String((bt && bt.v) || "").includes(places.birth_place)) facts.push(["Birthplace", places.birth_place]);
-    facts.push(["Died", dt || "—"]);
+    if (!noDates) facts.push(["Died", dt || "—"]);
     if (places && places.death_place && !String((dt && dt.v) || "").includes(places.death_place)) facts.push(["Place of death", places.death_place]);
     if ((places && places.burial_place) || short(bu)) facts.push(["Buried", (places && places.burial_place) || short(bu)]);
     const [rl, rc] = stripConf(bio.vitals.Religion || "");
@@ -993,7 +1012,7 @@ export async function renderPerson(db, id) {
       + `<figcaption>${esc(portrait.title)}${portrait.date ? ` · ${esc(portrait.date)}` : ""}</figcaption></figure>`
     : "";
   const hero = `<header class="hero${pic ? " pic" : ""}"><div><p class="eyebrow">${dots ? `<span style="display:inline-flex;gap:5px">${dots}</span>` : ""}<span>${esc(lineTag || "Family archive")}</span></p>`
-    + `<h1 class="name">${esc(name.replace(/"([^"]+)"/g, "“$1”"))}</h1>${aka ? `<p class="aka">${esc(aka)}</p>` : ""}<p class="span">${esc(span)}</p>`
+    + `<h1 class="name">${esc(name.replace(/"([^"]+)"/g, "“$1”"))}</h1>${aka ? `<p class="aka">${esc(aka)}</p>` : ""}${/^[?\s—–-]*$/.test(span) ? "" : `<p class="span">${esc(span)}</p>`}`
     + (relHtml ? `<p class="rel">${relHtml}</p>` : "") + `</div>${pic}</header>`;
 
   let n = 1;
@@ -1009,9 +1028,15 @@ export async function renderPerson(db, id) {
   }
   if (p.is_living) sections.push(`<p class="living">Only names and family connections are shown for people who are living.</p>`);
   const events = [...bio.events, ...bio.other.map((t) => ({ label: "", conf: "", text: t }))];
+  // D8: a short record reads as "What we know", and the researcher's next leads get their own section
+  const thin = !p.is_living && String(p.bio || "").length < 1600;
+  const leads = events.filter((e) => /^next leads?$/i.test(e.label));
+  if (leads.length) events.splice(0, events.length, ...events.filter((e) => !leads.includes(e)));
   if (events.length) {
-    sections.push(panel(n++, "Life &amp; records", events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div>${evText(e)}</div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`));
+    sections.push(panel(n++, thin ? "What we know" : "Life &amp; records", events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div>${evText(e)}</div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`));
   }
+
+  if (leads.length) sections.push(panel(n++, "What we are looking for", leads.map((e) => `<div class="ev"><div>${e.conf ? badge(e.conf.toLowerCase()) : ""}</div>${evText(e)}</div>`).join("")));
 
   const groups = { parent: [], spouse: [], sibling: [], child: [] };
   for (const r of rels) (groups[r.kind] || []).push(r);
@@ -1081,6 +1106,7 @@ export async function renderPeople(db) {
 export async function renderItem(db, id) {
   const it = await db.prepare("SELECT * FROM items WHERE id = ?1").bind(id).first();
   if (!it) return null;
+  linkify.dead = await deadLinks(db);
   const { results: people } = await db.prepare(
     `SELECT p.id, p.given_name, p.maiden_name, p.married_name, p.display_name, p.birth_year, p.death_date, p.is_living, p.status
      FROM item_people ip JOIN persons p ON p.id = ip.person_id WHERE ip.item_id = ?1`
@@ -1089,7 +1115,8 @@ export async function renderItem(db, id) {
   const src = `/family-media/${esc(it.r2_original)}`;
   const view = it.mime === "application/pdf"
     ? `<div class="stage"><iframe class="pdf" src="${src}" title="${esc(it.title)}"></iframe></div><div class="stage-f"><a href="${src}">Open the PDF full screen</a></div>`
-    : `<div class="stage"><a href="${src}"><img class="full" src="${src}" alt="${esc(altText(it))}"></a></div>`;
+    : `<div class="stage"><a href="${src}"><img class="full" src="${it.r2_view ? `/family-media/${esc(it.r2_view)}` : src}" alt="${esc(altText(it))}" decoding="async"></a></div>`
+      + `<div class="stage-f"><a href="${src}" download>Download original</a></div>`;
   const info = `<dl class="v"><dt>Type</dt><dd>${esc(it.type)}</dd><dt>Date</dt><dd>${esc(dateWords(it.date) || "Undated")}</dd>`
     + `<dt>Record</dt><dd>${badge(it.status)}</dd>${plainSource(it.source) ? `<dt>Source</dt><dd>${linkify(plainSource(it.source))}</dd>` : ""}`
     + `<dt>People</dt><dd>${people.length ? people.map((p) => `<a href="/family/p/${esc(p.id)}">${esc(displayName(p))}</a>`).join(", ") : "—"}</dd></dl>`

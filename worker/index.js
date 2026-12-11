@@ -10,6 +10,7 @@ import { handleBreach, BreachBoard } from "./breach.js";
 import { wantsSnapshot, addSnapshot } from "./snapshot.js";
 import { handleRedrawn } from "./redrawn.js";
 import { isFamilyPath, handleFamily, familyHeaders } from "./family.js";
+import { checkFamilyLinks } from "./family-links.js";
 
 export { MusicBoard, BreachBoard };
 
@@ -118,8 +119,12 @@ export async function withRanges(request, resp) {
 /* One canonical address: https://nathanskown.dev. www and plain http get a permanent redirect that keeps the path and query.
    Local development and the *.workers.dev preview address are left alone. */
 const APEX = "nathanskown.dev";
+// retired addresses: a real 301 instead of the old pages' meta refresh, so links and search engines move over (audit S-M3)
+const MOVED = { "/wip/zombie-apocalypse-story/": "/wip/", "/wip/zombie-survival/": "/wip/zombie-tower/" };
 export function canonicalRedirect(url) {
   const host = url.hostname.toLowerCase();
+  const old = MOVED[url.pathname.endsWith("/") ? url.pathname : url.pathname + "/"] || MOVED[url.pathname.replace(/index\.html$/, "")];
+  if (old) return new Response(null, { status: 301, headers: { location: old + url.search, "cache-control": "public, max-age=3600" } });
   const ours = host === APEX || host === "www." + APEX;
   if (!ours) return null;
   if (host === "www." + APEX || url.protocol === "http:") {
@@ -177,7 +182,12 @@ export default {
   },
 
   // Cloudflare Cron Trigger (wrangler.jsonc "triggers"): starts the GitHub data workflows on time. See worker/cron.js.
+  // Once a day (09:07 UTC) it also checks a batch of the family archive's outbound links (worker/family-links.js).
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(runScheduled(controller.scheduledTime, env));
+    const t = new Date(controller.scheduledTime);
+    if (t.getUTCHours() === 9 && t.getUTCMinutes() === 7) {
+      ctx.waitUntil(checkFamilyLinks(env, { now: t }).catch((e) => console.error("family link check error", String((e && e.name) || "error"))));
+    }
   },
 };
