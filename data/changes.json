@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-11T14:34:24+00:00",
+ "updated": "2026-12-11T14:34:50+00:00",
  "items": [
+  {
+   "at": "2026-12-11T08:22:02+00:00",
+   "msg": "Team pages: \"House rating from 193 league games\", not the team's own games"
+  },
+  {
+   "at": "2026-12-11T08:13:00+00:00",
+   "msg": "Digest: world indexes come from the same snapshot as the market tiles"
+  },
   {
    "at": "2026-12-11T08:11:08+00:00",
    "msg": "Team pages: unknown team ids keep the general sports snapshot"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-11T05:44:24+00:00",
    "msg": "Copy: say exactly how betting lines are used; no \"blank rather than wrong\" promise (#176)"
-  },
-  {
-   "at": "2026-12-11T05:44:19+00:00",
-   "msg": "Sports: NHL team trend panel renders; prop chances shown neutrally (#175)"
-  },
-  {
-   "at": "2026-12-11T05:44:15+00:00",
-   "msg": "Sports: merge graded-pick logs game by game so bots can't erase grades (#174)"
   }
  ]
 }
