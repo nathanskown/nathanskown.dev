@@ -1,6 +1,26 @@
 {
- "updated": "2026-12-11T14:34:03+00:00",
+ "updated": "2026-12-11T14:34:24+00:00",
  "items": [
+  {
+   "at": "2026-12-11T08:11:08+00:00",
+   "msg": "Team pages: unknown team ids keep the general sports snapshot"
+  },
+  {
+   "at": "2026-12-11T08:09:39+00:00",
+   "msg": "Sports: every team page gets its own title, description and canonical URL; all 743 in the sitemap"
+  },
+  {
+   "at": "2026-12-11T08:08:03+00:00",
+   "msg": "Status: show the Fed range with two decimals"
+  },
+  {
+   "at": "2026-12-11T08:05:02+00:00",
+   "msg": "Status: check numbers against their release schedules; zone on every time"
+  },
+  {
+   "at": "2026-12-11T08:01:07+00:00",
+   "msg": "Home: market panel and ticker refresh from the live feed during the session; snapshot says its time"
+  },
   {
    "at": "2026-12-11T08:00:28+00:00",
    "msg": "Earnings: link the results release when EPS hasn't reached the feed yet"
@@ -60,26 +80,6 @@
   {
    "at": "2026-12-11T05:44:15+00:00",
    "msg": "Sports: merge graded-pick logs game by game so bots can't erase grades (#174)"
-  },
-  {
-   "at": "2026-12-11T05:44:11+00:00",
-   "msg": "Sports: add NFL reserve lists to injuries (Watson no longer expected to start) (#173)"
-  },
-  {
-   "at": "2026-12-11T02:54:56+00:00",
-   "msg": "Redrawn: keep Dec 9 and 10 as the albums players already got"
-  },
-  {
-   "at": "2026-12-11T02:54:56+00:00",
-   "msg": "Redrawn: lock the daily schedule so the public repo can't show answers"
-  },
-  {
-   "at": "2026-12-11T02:41:14+00:00",
-   "msg": "Fed watch: wait for the 2 PM ET statement on decision days (#172)"
-  },
-  {
-   "at": "2026-12-11T02:41:02+00:00",
-   "msg": "Markets: Wire page (embedded X list, headlines fallback) (#170)"
   }
  ]
 }
