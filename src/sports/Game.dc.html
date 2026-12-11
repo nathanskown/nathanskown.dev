@@ -132,6 +132,7 @@
 <div class="s-vs" style="{{proj.vs}}; margin-top: 12px" aria-hidden="true"><i style="{{proj.bar}}"></i></div>
 <div style="display: flex; justify-content: space-between; font-size:var(--fs); margin-top: 4px" class="dim" aria-hidden="true"><span>{{proj.aName}}</span><span>{{proj.hName}}</span></div>
 </sc-if>
+<sc-if value="{{proj.steps}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 10px 0 0">{{proj.steps}}</p></sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{proj.note}}</p>
 </div>
 </section>
@@ -474,6 +475,13 @@ class Component extends DCLogic {
         note: lp ? 'Live estimate: the current score plus the pre-game edge (' + (Math.abs(pre0.margin) < 0.05 ? 'a toss-up' : ((pre0.margin >= 0 ? H : A).abbr || '') + ' by ' + Math.abs(pre0.margin).toFixed(1)) + ') over the ' + Math.round(lp.left * 100) + '% of the game left. ' + (fz ? frozenNote() + ' ' : rerun ? 'The pre-game edge is a rerun with today’s ratings: no pick was logged for this game. ' : '') + 'Bar: ' + (A.abbr || 'away') + ' share.' : (pre ? 'Pre-game read from the house ratings (' + (A.abbr || '') + ' ' + MA.rating.toFixed(1) + ', ' + (H.abbr || '') + ' ' + MH.rating.toFixed(1) + ').' :
           (fz ? frozenNote() : rerunNote)) + ' Bar: ' + (A.abbr || 'away') + ' share.' };
       if (lp) proj.marginNote = m.unit + ' · projected final';
+      // how the margin adds up, step by step, from the home team's side (pre-game only; audit SP-M5)
+      if (!lp && !fz && p.steps && p.steps.length > 1) {
+        var sgn = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1); };
+        proj.steps = 'How it adds up, from ' + (H.abbr || 'home') + '’s side: ' + p.steps.map(function (x, i) {
+          return i === 0 ? 'ratings ' + sgn(x.add) : x.add !== undefined ? x.label + ' ' + sgn(x.add) : x.label + ' → ' + sgn(x.m);
+        }).join(' · ') + (p.steps[p.steps.length - 1].m !== p.margin ? ' · win chance blend → ' + sgn(p.margin) : '') + ' = ' + (toss ? 'toss-up' : (fav.abbr || '') + ' by ' + Math.abs(p.margin).toFixed(1)) + '.';
+      }
     } else proj.note = !m ? 'The house model file has not loaded.' : (!MA || !MH ? 'One of these teams is outside the divisions the house model rates.' : 'Too few games played this season for a fair projection (needs ' + m.minGp + ' each).');
 
     // stats
