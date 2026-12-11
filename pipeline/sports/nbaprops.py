@@ -348,6 +348,8 @@ def job_props():
     write("props/nba.json", {"season": cur, "updated": now_iso(), "kmax": K, "edges": [round(float(x), 3) for x in edges],
                              "pmf": [[round(float(x), 4) for x in row] for row in pmf], "props": props, "held": held, "backtest": back, "theories": _theories(th_items), "liveLog": live,
                              "source": "ESPN box scores; house model"})
+    # the Sports front page shows only yesterday's grading: a few KB instead of the whole file (audit S-M5)
+    write("props/nba_yesterday.json", {"updated": now_iso(), "yesterday": (live or {}).get("yesterday")})
     return {"props": len(props), "skipped": skipped, "rows": len(rows), "backtest": {k: (v["rps"], v["poissonRps"]) for k, v in back.items()}}
 
 
