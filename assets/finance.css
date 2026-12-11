@@ -445,3 +445,9 @@ body.has-tape{padding-bottom:34px}
 .wire-more{margin:12px 0 0;font-size:var(--fs);letter-spacing:calc(.08em*var(--ls,1))}
 .wire-foot{font-size:var(--fs-sm);margin:12px 0 0}
 @media (max-width:760px){.wire-main{padding:14px 10px 36px}.wire-x{height:70vh}.wire-time{width:56px}}
+/* Phones: every control is at least 44px tall (audit S-M4). min-height wins over the smaller inline heights in the designs. */
+@media (max-width:760px){
+  .t .t-fkey,.t .t-tab,.t .t-chipbtn,.t .thbtn,.t .cal-ics,.t .fd-btn,.t .ir-btn,.t .sel,.t .fsel .sel,.t .t-row a,.t .t-ph a,.t .t-day a,
+  .t main button,.t main select,.t main input:not([type=checkbox]):not([type=radio]),.t .q-strip a{min-height:44px}
+  .t .thbtn{display:inline-flex;align-items:center}
+}
