@@ -134,7 +134,8 @@
   var G = '#$%&*+=<>/?|0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   function type() {
     var T = MODES[mode].line(LIVE);
-    var out = $('typed');
+    var out = $('typed'), sr = $('typedSr');
+    if (sr) sr.textContent = T;   // screen readers get the whole line at once, not letter by letter
     clearInterval(typ);
     if (reduced) { out.textContent = T; return; }
     var i = 0;
@@ -244,17 +245,31 @@
       $('bootLines').appendChild(bootLine(BOOT[bootN]));
       bootN++;
       $('bootBar').style.width = Math.round(bootN / BOOT.length * 100) + '%';
-      if (bootN < BOOT.length) bt = setTimeout(step, 140 + Math.random() * 120);
-      else { $('bootReady').textContent = 'READY.'; bt = setTimeout(function () { endBoot(false); }, 700); }
+      // about one second in all (owner's choice): ten lines at ~55 ms, a short READY hold, then the fade
+      if (bootN < BOOT.length) bt = setTimeout(step, 45 + Math.random() * 20);
+      else { $('bootReady').textContent = 'READY.'; bt = setTimeout(function () { endBoot(false); }, 180); }
     };
-    clearTimeout(bt); bt = setTimeout(step, 260);
+    setBehind(true);
+    try { $('skipBoot').focus({ preventScroll: true }); } catch (e) { }
+    clearTimeout(bt); bt = setTimeout(step, 60);
   }
   function endBoot(skip) {
     if (!state.booting || state.bootOut) return;
     clearTimeout(bt);
     state.bootOut = true;
     $('boot').classList.add('is-out');
-    bt = setTimeout(function () { $('boot').hidden = true; state.booting = false; modeAt = performance.now(); scramble(); }, skip ? 220 : 470);
+    setBehind(false);
+    bt = setTimeout(function () { $('boot').hidden = true; state.booting = false; modeAt = performance.now(); scramble(); }, 220);
+  }
+  // while the boot screen is up, the page behind it can't take focus or be read out
+  function setBehind(on) {
+    // every sibling of the boot screen and of each box it sits in, up to <body>
+    for (var n = $('boot'); n && n !== document.body; n = n.parentNode) {
+      Array.prototype.forEach.call(n.parentNode.children, function (c) {
+        if (c === n || c.tagName === 'SCRIPT') return;
+        if (on) c.setAttribute('inert', ''); else c.removeAttribute('inert');
+      });
+    }
   }
   $('skipBoot').addEventListener('click', function () { endBoot(true); });
 
@@ -367,8 +382,14 @@
       ctx.stroke(); ctx.shadowBlur = 0;
       // no numbers on the hero: it is decoration, and made-up figures (IV, win %) would read as data
     }
-    if (!reduced) requestAnimationFrame(draw);
+    if (!reduced) { if (heroOn) requestAnimationFrame(draw); else looping = false; }
   }
+  // pause the hero animation while it is scrolled out of view (the browser already pauses hidden tabs)
+  var heroOn = true, looping = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    heroOn = es[es.length - 1].isIntersecting;
+    if (heroOn && !looping && !reduced) { looping = true; requestAnimationFrame(draw); }
+  }).observe(canvas);
 
   /* ---------- start ---------- */
   tick();
