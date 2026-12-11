@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-11T14:49:29+00:00",
+ "updated": "2026-12-11T14:54:21+00:00",
  "items": [
+  {
+   "at": "2026-12-11T14:53:47+00:00",
+   "msg": "Markets 9:45 audit fixes: stale index guard, early-trade Digest, live earnings reactions, oil read"
+  },
   {
    "at": "2026-12-11T14:49:06+00:00",
    "msg": "Sports tuner: fit the margin stretch only on games the site forecasts (no non-D-I or FCS opponents)"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T07:44:07+00:00",
    "msg": "Quote financials: fourth quarters for 52/53-week filers, gross margin from cost of sales, strict TTM"
-  },
-  {
-   "at": "2026-12-11T07:42:56+00:00",
-   "msg": "Digest: skip a sector with no change instead of failing the whole Digest"
   }
  ]
 }
