@@ -41,8 +41,9 @@ function fakeD1() {
     first: async () => db.prepare(sql).get(...args) ?? null,
     all: async () => ({ results: db.prepare(sql).all(...args) }),
     run: async () => { db.prepare(sql).run(...args); return { success: true }; },
+    _q: () => (/^\s*SELECT/i.test(sql) ? { results: db.prepare(sql).all(...args) } : (db.prepare(sql).run(...args), { success: true })),
   });
-  return { prepare: (sql) => stmt(sql), raw: db };
+  return { prepare: (sql) => stmt(sql), batch: async (list) => list.map((x) => x._q()), raw: db };
 }
 
 function fakeR2(files) {
@@ -68,7 +69,7 @@ function seed(db) {
     INSERT INTO deceased_places VALUES ('ada-example', 'Faketown', NULL, NULL);
     INSERT INTO relationships VALUES ('ada-example', 'cy-example', 'parent', 'confirmed', 'fake', '${now}');
     INSERT INTO relationships VALUES ('ada-example', 'bob-sample', 'spouse', 'unconfirmed', 'fake', '${now}');
-    INSERT INTO items VALUES ('0123456789abcdef', 'photo', 'Fake picnic', '1950', 'Not a real photo.', 'image/jpeg', 'items/0123456789abcdef/original.jpg', 'items/0123456789abcdef/thumb.webp', 'confirmed', 'test', '${now}');
+    INSERT INTO items (id, type, title, date, caption, mime, r2_original, r2_thumb, status, source, updated_at) VALUES ('0123456789abcdef', 'photo', 'Fake picnic', '1950', 'Not a real photo.', 'image/jpeg', 'items/0123456789abcdef/original.jpg', 'items/0123456789abcdef/thumb.webp', 'confirmed', 'test', '${now}');
     INSERT INTO item_people VALUES ('0123456789abcdef', 'ada-example');
     INSERT INTO item_people VALUES ('0123456789abcdef', 'cy-example');
   `);
@@ -552,6 +553,42 @@ test("review fixes: readable links, one label word, relationship chain, spelling
   const ps = [{ ...P("m1", "Ann", "Moses", null, 1850), bio: "Story.\n\nOther spellings: Mozis" }, P("m2", "Bea", "Mosses", null, 1860)];
   assert.deepEqual(pages.searchPeople(ps, "mosses").map((p) => p.id), ["m1", "m2"], "doubled letters fold together");
   assert.deepEqual(pages.searchPeople(ps, "mozis").map((p) => p.id), ["m1"], "other spellings are searched");
+});
+
+test("link check: two failures in a row mark a link dead; sites that refuse scripts do not count", async () => {
+  const links = await import("../family-links.js");
+  assert.deepEqual(links.linksIn("see https://a.example/x (and https://b.example/w_(y)) done."), ["https://a.example/x", "https://b.example/w_(y)"]);
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec(`UPDATE persons SET bio = 'Story.\n\nNote: https://gone.example/a https://blocked.example/b https://down.example/c https://fine.example/d' WHERE id = 'ada-example'`);
+  const answers = { "https://gone.example/a": 404, "https://blocked.example/b": 403, "https://fine.example/d": 200 };
+  const fetchFn = async (url) => { if (!(url in answers)) throw new Error("no answer"); return { status: answers[url] }; };
+  const first = await links.checkFamilyLinks(env, { fetchFn, now: new Date("2026-12-01T09:07:00Z") });
+  assert.equal(first.checked, 4);
+  assert.equal((await links.deadLinks(env.FAMILY_DB)).size, 0, "one failure is not enough");
+  await links.checkFamilyLinks(env, { fetchFn, now: new Date("2026-12-02T09:07:00Z") });
+  assert.deepEqual([...(await links.deadLinks(env.FAMILY_DB))].sort(), ["https://down.example/c", "https://gone.example/a"]);
+  const cookie = cookieFrom(await login(env));
+  const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(ada, />gone\.example<\/a> <span class="dead">link may be dead<\/span>/);
+  assert.ok(!/>blocked\.example<\/a> <span class="dead">/.test(ada) && !/>fine\.example<\/a> <span class="dead">/.test(ada));
+  answers["https://gone.example/a"] = 200;
+  await links.checkFamilyLinks(env, { fetchFn, now: new Date("2026-12-03T09:07:00Z") });
+  assert.ok(!(await links.deadLinks(env.FAMILY_DB)).has("https://gone.example/a"), "a link that works again is cleared");
+});
+
+test("thin pages and next leads; item pages show the viewing copy with the original to download", async () => {
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  db.exec(`UPDATE persons SET bio = 'Short story.\n\nNext lead: Look for a made-up record.', birth_year = NULL, death_date = NULL WHERE id = 'ada-example';
+    UPDATE items SET r2_view = 'items/0123456789abcdef/view-1600.webp'`);
+  const cookie = cookieFrom(await login(env));
+  const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(ada, /<dt>Dates<\/dt><dd><span class="muted">Not yet found<\/span>/, "no empty Born and Died boxes");
+  assert.match(ada, /What we are looking for[\s\S]*Look for a made-up record/);
+  const it = await (await call(env, "/family/i/0123456789abcdef", { cookie })).text();
+  assert.match(it, /src="\/family-media\/items\/0123456789abcdef\/view-1600\.webp"/);
+  assert.match(it, /href="\/family-media\/items\/0123456789abcdef\/original\.jpg" download>Download original/);
 });
 
 test("public site unchanged: no family headers, no family cookie, same security headers", async () => {
