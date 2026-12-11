@@ -71,6 +71,7 @@ class Component extends DCLogic {
     // Tear-sheet integrity: anything implausible or unverifiable prints as N/A rather than a wrong number.
     var okNum = function (v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi; };
     if (!okNum(px, 0.01, 100000)) px = null;
+    var instOver = T.inst !== null && T.inst !== undefined && T.inst > 100;   // 13F double counting or shares on loan: say so, don't hide it
     if (T.inst !== null && T.inst !== undefined && !okNum(T.inst, 0, 100)) T = Object.assign({}, T, { inst: null, instChg: null, top10: null, top25: null });
     if (T.top10 !== null && T.top10 !== undefined && (!okNum(T.top10, 0, 100) || (T.inst !== null && T.inst !== undefined && T.top10 > T.inst + 0.5))) T = Object.assign({}, T, { top10: null, top25: null });
     if (T.passive !== null && T.passive !== undefined && !okNum(T.passive, 0, 60)) T = Object.assign({}, T, { passive: null });
@@ -85,12 +86,12 @@ class Component extends DCLogic {
     var sgnBig = function (v) { return v === null || v === undefined ? '—' : (v >= 0 ? '+' : '−') + F.big(Math.abs(v)); };
     var col = function (v) { return v > 0 ? UP : v < 0 ? DN : HI; };
     var tiles = [
-      { k: 'Institutional ownership', v: T.inst !== null && T.inst !== undefined ? F.n(T.inst, 1) + '%' : NA, s: T.instChg !== null && T.instChg !== undefined ? (T.instChg >= 0 ? '+' : '−') + F.n(Math.abs(T.instChg), 1) + ' pts vs. ' + qtr(O.prior) : '', c: HI },
+      { k: 'Institutional ownership', v: instOver ? 'Over 100%' : T.inst !== null && T.inst !== undefined ? F.n(T.inst, 1) + '%' : NA, s: instOver ? '13F filings add up past 100%: lent shares are reported by both sides and some managers are counted twice' : T.instChg !== null && T.instChg !== undefined ? (T.instChg >= 0 ? '+' : '−') + F.n(Math.abs(T.instChg), 1) + ' pts vs. ' + qtr(O.prior) : '', c: HI },
       { k: '13F holders', v: (T.holders === null || T.holders === undefined ? NA : F.n(T.holders)), s: (T.holdersChg >= 0 ? '+' : '−') + F.n(Math.abs(T.holdersChg)) + ' · ' + T.new + ' new, ' + T.closed + ' sold out', c: HI },
       { k: 'Net institutional flow', v: (T.net === null || T.net === undefined ? NA : sgnBig(T.net) + ' sh'), s: px && T.net ? 'about ' + F.money(Math.abs(T.net * px), 1) + (T.net >= 0 ? ' bought' : ' sold') : 'shares, filers of both quarters', c: col(T.net) },
       { k: 'Index-fund share', v: T.passive !== null && T.passive !== undefined ? F.n(T.passive, 1) + '%' : NA, s: 'of shares outstanding, held by index funds', c: HI },
       { k: 'Top-10 concentration', v: T.top10 !== null && T.top10 !== undefined ? F.n(T.top10, 1) + '%' : NA, s: T.top25 ? 'top 25 hold ' + F.n(T.top25, 1) + '%' : 'of shares outstanding', c: HI },
-      { k: 'Turnover', v: O.flows && O.flows.turnover !== null && O.flows.turnover !== undefined ? F.n(O.flows.turnover, 1) + '%' : NA, s: 'of institutional shares changed hands last quarter', c: HI }
+      { k: 'Turnover', v: O.flows && O.flows.turnover !== null && O.flows.turnover !== undefined ? F.n(O.flows.turnover, 1) + '%' : NA, s: 'of institutional shares changed hands in ' + qtr(O.period), c: HI }
     ];
     var flows = O.flows, hasFlow = !!flows, flowRows = [], flowNote = '';
     if (flows) {
@@ -129,11 +130,11 @@ class Component extends DCLogic {
       if ((P.families || []).length) pasSub = (P.families || []).map(function (g) { return F.firm(g.n); }).join(', ');
       families = (P.families || []).map(function (g) { return { n: F.firm(g.n), note: ' · ' + F.n(g.pct, 2) + '% of shares', chg: g.chg === null || g.chg === undefined ? '—' : F.pct(g.chg, 1), c: g.chg === null || g.chg === undefined ? '#9a8a6a' : col(g.chg) }; });
       var net = P.net;
-      pasNote = (net === null || net === undefined ? '' : 'Net index-fund flow last quarter: ' + sgnBig(net) + ' shares. ') + 'Passive holdings move with index weights and fund inflows, not a view on the company.';
+      pasNote = (net === null || net === undefined ? '' : 'Net index-fund flow in ' + qtr(O.period) + ': ' + sgnBig(net) + ' shares. ') + 'Passive holdings move with index weights and fund inflows, not a view on the company.';
     } else {
       var fp = (O.top25 || []).filter(function (h) { return F.isPassive(h.n); });
       families = fp.map(function (h) { return { n: F.firm(h.n), note: ' · ' + (h.pct === null || h.pct === undefined ? '—' : F.n(h.pct, 2) + '% of shares'), chg: h.chg === null || h.chg === undefined || h.chg === 'New' ? '—' : F.pct(h.chg, 1), c: h.chg ? col(h.chg) : '#9a8a6a' }; });
-      pasNote = (O.flows && O.flows.index !== null && O.flows.index !== undefined ? 'Net index-fund flow last quarter: ' + sgnBig(O.flows.index) + ' shares. ' : '') + 'The eight-quarter passive trend arrives with the next 13F rebuild.';
+      pasNote = (O.flows && O.flows.index !== null && O.flows.index !== undefined ? 'Net index-fund flow in ' + qtr(O.period) + ': ' + sgnBig(O.flows.index) + ' shares. ' : '') + 'The eight-quarter passive trend arrives with the next 13F rebuild.';
     }
     /* market makers and broker-dealers hold a little of everything: not a real IR target (the 13F build drops them too) */
     var MM = /\b(citadel securities|jane street|virtu|two sigma securities|xtx|v-square|susquehanna|hudson river trading|optiver|flow traders|imc (chicago|trading|financial)|jump (trading|financial)|tower research|drw|wolverine|peak6|g1 execution|simplex|cantor fitzgerald|interactive brokers|robinhood|clear street|marex|securities,? (llc|inc|l\.?p\.?|ltd|corp)|broker|brokerage|clearing|market mak\w*|quantitative)\b/i;
@@ -187,7 +188,7 @@ class Component extends DCLogic {
       sym: sym, name: O.name || S.hitName || sym, period: qtr(O.period), quoteHref: 'Main.dc.html?sym=' + encodeURIComponent(sym),
       subline: [sector, idxNames.length ? idxNames[0] : '', mcap ? F.money(mcap, 1) + ' market cap' : ''].filter(Boolean).join(' · '),
       print: function () { window.print(); },
-      tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, 100), readText: O.read || '',
+      tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, 100), readText: String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
       hasFlow: hasFlow, flowRows: flowRows, flowNote: flowNote, flowSub: qtr(O.prior) + ' → ' + qtr(O.period),
       trend: trendC, trendAria: 'Institutional ownership by quarter: ' + trend.map(function (t) { return qtr(t.p) + ' ' + (t.inst === null ? 'n/a' : t.inst + '%'); }).join(', '),
       top: rows, topSub: 'Grouped by firm · ' + rows.length + ' largest', hasStyleMix: styleMix.length > 0, styleMix: styleMix, styleNote: styleNote, moverNote: moverNote,

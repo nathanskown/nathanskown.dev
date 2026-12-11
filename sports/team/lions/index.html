@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detroit Lions · NSKN Terminal</title>
 <meta name="description" content="Detroit Lions (NFL): record, schedule and results, standings, injuries, leaders and house-model ratings.">
-<link rel="canonical" href="https://nathanskown.dev/sports/team/lions/">
+<link rel="canonical" href="https://nathanskown.dev/sports/team/?lg=nfl&amp;id=8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSKN Terminal">
 <meta property="og:title" content="Detroit Lions · NSKN Terminal">
 <meta property="og:description" content="Detroit Lions (NFL): record, schedule and results, standings, injuries, leaders and house-model ratings.">
-<meta property="og:url" content="https://nathanskown.dev/sports/team/lions/">
+<meta property="og:url" content="https://nathanskown.dev/sports/team/?lg=nfl&amp;id=8">
 <meta property="og:image" content="https://nathanskown.dev/assets/og/sports.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Detroit Lions \u00b7 NSKN Terminal","description":"Detroit Lions (NFL): record, schedule and results, standings, injuries, leaders and house-model ratings.","url":"https://nathanskown.dev/sports/team/lions/","isPartOf":{"@type":"WebSite","name":"NSKN Terminal","url":"https://nathanskown.dev/"},"author":{"@type":"Person","name":"Nathan Skown","url":"https://nathanskown.dev/about/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Detroit Lions \u00b7 NSKN Terminal","description":"Detroit Lions (NFL): record, schedule and results, standings, injuries, leaders and house-model ratings.","url":"https://nathanskown.dev/sports/team/?lg=nfl&id=8","isPartOf":{"@type":"WebSite","name":"NSKN Terminal","url":"https://nathanskown.dev/"},"author":{"@type":"Person","name":"Nathan Skown","url":"https://nathanskown.dev/about/"}}</script>
 <link rel="stylesheet" href="/assets/sports.css?v=cc73c23a">
 <script>document.documentElement.className+=' js'</script>
 <style>.dc-pre{max-width:980px;margin:0 auto;padding:20px 16px 40px;min-height:0}.dc-pre h1{font-family:'VT323',ui-monospace,monospace;font-size:40px;font-weight:400;color:var(--hi);margin:0 0 6px}.dc-pre h2{font-size:var(--fs-md);color:var(--hi);margin:22px 0 6px;letter-spacing:calc(.08em*var(--ls,1));text-transform:uppercase}.dc-pre p,.dc-pre li{margin:4px 0}.dc-pre ul{padding-left:18px}.dc-nav a{display:inline-block;padding:10px 12px 10px 0}.dc-pre table{width:100%;max-width:560px}.dc-pre td,.dc-pre th{padding:4px 12px 4px 0;text-align:left;font-weight:400}.dc-pre .r{text-align:right}.js .dc-pre{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;min-height:0;padding:0}</style>
@@ -274,7 +274,7 @@ class Component extends DCLogic {
     return Object.assign(base, {
       hasTrend: trend.length > 0, trend: trend, trendSub: 'Updated ' + (TD && TD.updated ? F.day(TD.updated) : ''),
       ok: true, missing: false, hasLive: live.length > 0, statusTag: S.loading ? 'LOADING…' : (live.length ? 'LIVE GAME' : 'DATA'), t: t, next: next,
-      profile: profile, profileNote: mt && model ? (mt.gp ? 'House rating from ' + (model.games || 'all') + ' games this season' : 'No games yet this season: the house rating is a starting point carried over from last season') + (priorLabel ? '; records and splits are the ' + priorLabel + '.' : '') : '',
+      profile: profile, profileNote: mt && model ? (mt.gp ? 'House rating from ' + (model.games ? model.games + ' league' : 'all league') + ' games this season' : 'No games yet this season: the house rating is a starting point carried over from last season') + (priorLabel ? '; records and splits are the ' + priorLabel + '.' : '') : '',
       margins: margins, hasMargins: margins.length > 1, marginAria: 'Bar chart of game margins: ' + diffs.join(', '),
       results: results, noResults: !S.loading && !resultsAll.length, noResultsText: S.schedErr ? 'The live schedule feed did not respond.' : 'No completed games yet this season.',
       resNote: done.length ? done.length + ' played' : '', moreResults: resultsAll.length > 8, moreResultsLabel: S.showAllRes ? 'Show fewer' : 'Show all ' + resultsAll.length,

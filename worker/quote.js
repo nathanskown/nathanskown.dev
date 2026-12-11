@@ -125,6 +125,20 @@ function rssItems(xml) {
   return out;
 }
 
+/* Trailing-year dividends per share, split into regular and special. A payment is special when it is more than
+   2.5x the median of the (up to) four payments before it, which a one-step raise never is. */
+export function splitDividends(div, now) {
+  const pays = Object.entries(div || {}).map(([ts, a]) => [+ts, +a]).filter(([, a]) => a > 0).sort((x, y) => x[0] - y[0]);
+  let regular = 0, special = 0;
+  pays.forEach(([ts, a], k) => {
+    const prev = pays.slice(Math.max(0, k - 4), k).map((p) => p[1]).sort((x, y) => x - y);
+    const med = prev.length ? (prev[(prev.length - 1) >> 1] + prev[prev.length >> 1]) / 2 : null;
+    const isSpecial = med !== null && a > 2.5 * med;
+    if (ts >= now - 365 * 86400) { if (isSpecial) special += a; else regular += a; }
+  });
+  return { regular, special };
+}
+
 export async function partPrice(sym) {
   const [d1, d5, y5, spx, news] = await Promise.allSettled([
     // the S&P 500's 5-year series only feeds beta, so one copy a few hours old is fine for every ticker
@@ -155,8 +169,10 @@ export async function partPrice(sym) {
     const qt = quote.time || Infinity, last = t.filter((x, i) => x <= qt && c[i]).pop() || t[t.length - 1], from = last - 365 * 86400;
     const kb = t.findIndex((x, i) => x >= from && c[i]);
     if (px && kb >= 0 && t[0] <= from + 7 * 86400) y1 = (px / c[kb] - 1) * 100;
-    const divTtm = Object.entries(div).filter(([ts]) => +ts >= now - 365 * 86400).reduce((a, [, x]) => a + x, 0);
-    stats.divYield = px && divTtm ? r((divTtm / px) * 100, 2) : 0;
+    // special dividends (Costco's $15 or $30 one-offs) would swamp the yield; split them out (same rule as pipeline/jobs.py)
+    const { regular, special } = splitDividends(div, now);
+    stats.divYield = px && regular ? r((regular / px) * 100, 2) : 0;
+    stats.divSpecial = special ? r(special, 2) : 0;
     const vols = v.slice(-63).filter(Boolean);
     stats.avgVol3m = vols.length ? r(vols.reduce((a, x) => a + x, 0) / vols.length, 0) : null;
     if (spx.status === "fulfilled" && t.length > 300) {
@@ -220,11 +236,11 @@ function quarters(units, label = "") {
     const n = days(f.start, f.end);
     if (n >= 80 && n <= 100) q[f.end] = f.val;
     else if (n >= 350 && n <= 380) fy[f.end] = [f.val, f.start];
-    else if (n >= 260 && n <= 285) ytd9[f.end] = [f.val, f.start];
+    else if (n >= 230 && n <= 300) ytd9[f.end] = [f.val, f.start];   // wide: 52/53-week filers (Costco) report 36-week year-to-date
   }
   for (const [end, [val, start]] of Object.entries(fy)) {
     if (end in q) continue;
-    const nine = Object.entries(ytd9).find(([e, [, s]]) => s === start && days(e, end) < 100);
+    const nine = Object.entries(ytd9).find(([e, [, s]]) => s === start && days(e, end) >= 70 && days(e, end) <= 130);
     if (nine) q[end] = val - nine[1][0];
   }
   return q;
@@ -240,11 +256,12 @@ function q4Shares(units) {
   for (const f of units) {
     if (!f.start || !["10-K", "10-K/A", "10-Q", "10-Q/A"].includes(f.form)) continue;
     const n = days(f.start, f.end);
-    if (n >= 350 && n <= 380) fy.push(f); else if (n >= 260 && n <= 285) ytd.push(f);
+    if (n >= 350 && n <= 380) fy.push(f); else if (n >= 230 && n <= 300) ytd.push(f);
   }
   for (const a of fy) {
-    const b = ytd.find((y) => y.start === a.start && days(y.end, a.end) > 70 && days(y.end, a.end) < 110);
-    if (b) { const q = 4 * a.val - 3 * b.val; if (Math.abs(q / a.val - 1) < 0.03) out[a.end] = q; }   // sanity band: share counts barely move in a quarter
+    const b = ytd.find((y) => y.start === a.start && days(y.end, a.end) >= 70 && days(y.end, a.end) <= 130);
+    // the fourth quarter's weighted share count, weighting by period length (Costco's Q4 is 16 weeks, not 13)
+    if (b) { const w = days(b.start, b.end) / days(a.start, a.end), q = (a.val - w * b.val) / (1 - w); if (Math.abs(q / a.val - 1) < 0.03) out[a.end] = q; }   // sanity band: share counts barely move in a quarter
   }
   return out;
 }
@@ -294,7 +311,15 @@ async function partFin(cik) {
   for (const e of Object.keys(epsSeries)) {
     if (!direct.has(e) && sh4[e] > 0 && niQ[e] > 0) epsSeries[e] = niQ[e] / sh4[e];
   }
-  const series = { rev: revQ, gp: merge(gp && gp.USD), op: merge(op && op.USD), ni: merge(ni && ni.USD), eps: epsSeries };
+  const gpQ = merge(gp && gp.USD);
+  // no GrossProfit tag on recent quarters (Costco reports merchandise costs instead): revenue minus cost of sales
+  const recentRev = Object.keys(revQ).sort().slice(-4);
+  if (recentRev.length && recentRev.every((e) => gpQ[e] == null)) {
+    const cost = await concept(cik, "us-gaap", "CostOfGoodsAndServicesSold", budget).catch(() => null);
+    const cq = merge(cost && cost.USD);
+    for (const [e, c] of Object.entries(cq)) if (gpQ[e] == null && revQ[e]) gpQ[e] = revQ[e] - c;
+  }
+  const series = { rev: revQ, gp: gpQ, op: merge(op && op.USD), ni: merge(ni && ni.USD), eps: epsSeries };
   // only recent quarters: some filers stopped using the standard tags years ago, and old numbers shown
   // as "latest" would mislead
   const cutoff = new Date(Date.now() - 548 * 86400000).toISOString().slice(0, 10);
@@ -310,8 +335,13 @@ async function partFin(cik) {
     return { end: x.end, rev: x.rev ? r(x.rev / 1e6, 1) : null, revYoY: r(yoy, 1), gm: x.gp && x.rev ? r((x.gp / x.rev) * 100, 1) : null,
       op: x.op ? r(x.op / 1e6, 1) : null, ni: x.ni ? r(x.ni / 1e6, 1) : null, eps: r(x.eps, 2) };
   });
-  const eps4 = qs.slice(-4).map((x) => x.eps).filter((x) => x !== null);
-  const ni4 = qs.slice(-4).map((x) => x.ni).filter((x) => x !== null);
+  // trailing twelve months only from four back-to-back quarters, the newest ending in the last 200 days; a gap would
+  // silently pull in a quarter from over a year ago (same rule as pipeline/src_sec.py financials)
+  const last4 = qs.slice(-4);
+  const run = last4.length === 4 && days(last4[0].end, last4[3].end) >= 250 && days(last4[0].end, last4[3].end) <= 300
+    && days(last4[3].end, new Date().toISOString().slice(0, 10)) <= 200;
+  const eps4 = run ? last4.map((x) => x.eps).filter((x) => x !== null) : [];
+  const ni4 = run ? last4.map((x) => x.ni).filter((x) => x !== null) : [];
   // shares: largest cover-page count on the latest date (multi-class filers report one line per class)
   let so = null, soEnd = null;
   for (const f of Array.isArray(shares && shares.shares) ? shares.shares : []) {
@@ -343,22 +373,33 @@ const xv = (s, path) => {
 };
 const titleCase = (s) => s.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
 
+// true when footnote text says the trade was under a Rule 10b5-1 plan; negated sentences don't count (pipeline/src_sec.py plan_note)
+export function planNote(text) {
+  return String(text || "").split(/(?<=[.;])\s+/).some((s) => s.toLowerCase().replace(/\s/g, "").includes("10b5-1") && !/\b(not|no|neither|nor|without)\b/i.test(s));
+}
+
 async function form4(cik, f, budget) {
   const doc = f.primaryDocument.replace(/^xsl[^/]+\//, "");
   const x = await getUp(furl(cik, f.accessionNumber, doc), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget });
-  const owner = xv(x, "reportingOwner/reportingOwnerId/rptOwnerName") || "?";
+  // a filing can list several reporting owners (a fund and its manager): show them all, two at most by name
+  const owners = [...x.matchAll(/<rptOwnerName>([\s\S]*?)<\/rptOwnerName>/g)].map((m) => titleCase(m[1].trim())).filter(Boolean);
+  const owner = (owners.slice(0, 2).join(" & ") || "?") + (owners.length > 2 ? ` +${owners.length - 2}` : "");
   const rel = (x.match(/<reportingOwnerRelationship>([\s\S]*?)<\/reportingOwnerRelationship>/) || [])[1] || "";
   const yes = (t) => ["1", "true"].includes((xv(rel, t) || "").toLowerCase());
   const role = xv(rel, "officerTitle") || (yes("isDirector") ? "Director" : yes("isTenPercentOwner") ? "10% owner" : null);
-  const foot = (x.match(/<footnote[^>]*>[\s\S]*?<\/footnote>/g) || []).join(" ").toLowerCase();
-  const plan = ["1", "true"].includes((xv(x, "aff10b5One") || "").toLowerCase()) || foot.includes("10b5-1");
+  const notes = {};
+  for (const m of x.matchAll(/<footnote\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/footnote>/g)) notes[m[1]] = m[2];
+  const box = ["1", "true"].includes((xv(x, "aff10b5One") || "").toLowerCase());
   const out = [];
   for (const m of x.matchAll(/<nonDerivativeTransaction>([\s\S]*?)<\/nonDerivativeTransaction>/g)) {
     const t = m[1];
     const code = xv(t, "transactionCoding/transactionCode"), sh = xv(t, "transactionAmounts/transactionShares");
     if (!code || !sh) continue;
     const px = xv(t, "transactionAmounts/transactionPricePerShare");
-    out.push({ name: titleCase(owner), role, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
+    // only the footnotes this row points to; "not pursuant to a 10b5-1 plan" doesn't count
+    const refs = [...t.matchAll(/<footnoteId\s+id="([^"]+)"/g)].map((m) => m[1]);
+    const plan = box || planNote(refs.length ? refs.map((id) => notes[id] || "").join(" ") : Object.values(notes).join(" "));
+    out.push({ name: owner, role, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
       ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed: f.filingDate });
   }
   return out;
@@ -394,8 +435,10 @@ async function partFilings(cik) {
   const filings = [];
   for (let k = 0; k < n; k++) filings.push({ form: rec.form[k], accessionNumber: rec.accessionNumber[k], filingDate: rec.filingDate[k],
     reportDate: rec.reportDate[k], primaryDocument: rec.primaryDocument[k], items: rec.items ? rec.items[k] : "" });
-  // 1 + 10 + 6 + 2 = 19 requests when nothing is retried; retries stop when the budget is used up
-  const f4 = filings.filter((f) => f.form === "4").slice(0, 10);
+  // 1 + 20 + 6 + 2 = 29 requests when nothing is retried; retries stop when the budget is used up
+  // every Form 4 filed in the last year, 20 at most (the request budget), so the 12-month totals cover the year
+  const since = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
+  const f4All = filings.filter((f) => f.form === "4" && f.filingDate >= since), f4 = f4All.slice(0, 20);
   const big = filings.filter((f) => /^(SC 13[DG]|SCHEDULE 13[DG])/i.test(f.form)).slice(0, 6);
   const [txs, hdrs] = await Promise.all([
     pool(f4, 3, (f) => form4(cik, f, budget)),
@@ -425,7 +468,8 @@ async function partFilings(cik) {
     cik, updated: nowIso(), name: sub.name, sic: sub.sicDescription || null, tickers: sub.tickers || [], exchanges: sub.exchanges || [],
     insider: { rows: ins.filter((x) => ["P", "S", "M", "A", "F"].includes(x.code)).slice(0, 12), net: r(val(buys) - val(sells), 0),
       buyers: new Set(buys.map((x) => x.name)).size, sellers: new Set(sells.map((x) => x.name)).size,
-      sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: txs.filter(Boolean).length },
+      sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: txs.filter(Boolean).length,
+      formsInYear: f4All.length, since: cutoff, hasData: ins.length > 0 },
     holders5,
     eightK,
   };

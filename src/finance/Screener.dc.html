@@ -504,7 +504,7 @@ class Component extends DCLogic {
     { id: 'v50', label: 'Versus 50-day average', short: 'vs 50D', group: 'mom', fmt: 'chg', opts: [-20, -10, -5, 0, 5, 10, 20] },
     { id: 'v200', label: 'Versus 200-day average', short: 'vs 200D', group: 'mom', fmt: 'chg', opts: [-20, -10, -5, 0, 5, 10, 20] },
     { id: 'rsi', label: 'RSI (14-day)', short: 'RSI', group: 'mom', fmt: 'num', opts: [20, 30, 40, 50, 60, 70, 80] },
-    { id: 'inst', label: 'Institutional ownership (13F)', short: 'Inst %', group: 'own', fmt: 'pct', opts: [20, 40, 60, 80, 100] },
+    { id: 'inst', label: 'Institutional ownership (13F, blank when filings add up past 100%)', short: 'Inst %', group: 'own', fmt: 'pct', opts: [20, 40, 60, 80, 100] },
     { id: 'holders', label: '13F holders', short: 'Holders', group: 'own', fmt: 'int', opts: [50, 100, 250, 500, 1000] },
     { id: 'instChg', label: 'Change in institutional share (pts)', short: 'Inst chg', group: 'own', fmt: 'chg', opts: [-5, -2, 0, 2, 5] },
     { id: 'earnDays', label: 'Reports earnings within (days)', short: 'Earnings', group: 'own', fmt: 'days', opts: [0, 3, 7, 14, 30] },

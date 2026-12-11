@@ -61,7 +61,39 @@ export class Hud {
     // boss bar: inside the top band, in place of the floor label (below it would cover the stairs tile)
     this.bossX = TOUCH ? 360 : W / 2;
     this.bossName = txt(scene, this.bossX, TOUCH ? 2 : 3, '', 8, '#ff8a2a', { ox: 0.5 }).setDepth(D + 1).setVisible(false);
+
+    // super meter (top band, right of the HP bar): fills with kills, orbs and close calls.
+    // Phones show the charge on the SUPER button instead (Touch.js), so the top band stays readable.
+    this.showSuper = !TOUCH;
+    this.superX = 216; this.superW = 92; this.superY = 6; this.superH = 16;
+    this.superText = this.showSuper ? txt(scene, this.superX + this.superW / 2, this.superY + this.superH / 2 + 1, 'SUPER [F]', 8, '#ffffff',
+      { ox: 0.5, oy: 0.5, stroke: '#000', strokeThickness: 3 }).setDepth(D + 2) : null;
+
+    // combo streak: top left, under the health bar (clear of the stairs at the top centre)
+    this.comboText = txt(scene, 12, TOP + (TOUCH ? 12 : 10), '', 10, '#ffe066', { ox: 0, oy: 0.5, stroke: '#000', strokeThickness: 4 })
+      .setDepth(D + 4).setAlpha(0);
+
+    // slow motion: a faint teal wash over the floor
+    this.slowTint = scene.add.rectangle(W / 2, H / 2, W, H, TEAL, 0.13).setBlendMode('ADD').setDepth(949).setVisible(false);
   }
+
+  combo(n, mul) {
+    const t = this.comboText, s = this.scene;
+    s.tweens.killTweensOf(t);
+    const bonus = mul > 1 ? ` · +${Math.round((mul - 1) * 100)}% DMG` : '';
+    t.setText(`${n}x STREAK${bonus}`).setAlpha(1).setScale(REDUCED ? 1 : 1.25);
+    t.setColor(n >= 25 ? '#ff66ff' : n >= 10 ? '#ffb84d' : '#ffe066');
+    if (!REDUCED) s.tweens.add({ targets: t, scale: 1, duration: 120 });
+  }
+
+  comboEnd(hit) {
+    const t = this.comboText, s = this.scene;
+    s.tweens.killTweensOf(t);
+    if (hit) t.setColor('#ff5f56');
+    s.tweens.add({ targets: t, alpha: 0, delay: hit ? 300 : 0, duration: 400 });
+  }
+
+  slowmo(on) { this.slowTint?.setVisible(on && !REDUCED); }
 
   refreshLoadout() {
     const p = this.player;
@@ -118,6 +150,9 @@ export class Hud {
     // shove recharge dot
     const sh = Math.min(1, (time - p.lastMelee) / p.stats.meleeCd);
     g.fillStyle(sh >= 1 ? 0xffffff : 0x4a4560, 1).fillCircle(204, TOUCH ? 18 : 15, sh >= 1 ? 5 : 2 + 3 * sh);
+    // super meter
+    if (this.showSuper) this.drawSuper(g, time);
+
     const label = typeof remaining === 'string';
     this.leftText.setText(label ? remaining : remaining > 0 ? `ZOMBIES ${remaining}` : 'CLEAR');
     this.leftText.setColor(label ? '#ffb84d' : remaining > 0 ? '#ff8a8a' : TEAL_HEX);
@@ -159,6 +194,16 @@ export class Hud {
       this.bossName.setVisible(false);
       this.floorText.setVisible(true);
     }
+  }
+
+  drawSuper(g, time) {
+    const sf = Math.min(1, this.run.superCharge || 0);
+    const { superX: sx, superY: sy, superW: sw, superH: sh } = this;
+    g.fillStyle(0x2a1f2e, 1).fillRect(sx, sy, sw, sh);
+    const glow = sf >= 1 ? (REDUCED ? 1 : 0.65 + 0.35 * Math.abs(Math.sin(time / 180))) : 0.75;
+    g.fillStyle(TEAL, glow).fillRect(sx + 2, sy + 2, (sw - 4) * sf, sh - 4);
+    g.lineStyle(2, sf >= 1 ? 0xffffff : 0x000000, 1).strokeRect(sx, sy, sw, sh);
+    this.superText.setColor(sf >= 1 ? '#ffffff' : '#c9c3d6');
   }
 
   banner(title, sub) {
