@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T19:09:52+00:00",
+ "updated": "2026-12-11T19:10:33+00:00",
  "items": [
   {
    "at": "2026-12-11T19:04:59+00:00",
@@ -34,6 +34,10 @@
    "msg": "Sports: say when a season hasn't started instead of labeling last season's numbers with the new year (audit SP-M14)"
   },
   {
+   "at": "2026-12-11T14:50:38+00:00",
+   "msg": "Game page: show how the projected margin adds up, step by step (audit SP-M5)"
+  },
+  {
    "at": "2026-12-11T14:49:54+00:00",
    "msg": "Sports: as-of times on the game projection, game injuries, playoff odds and team outlook (audit SP-M4)"
   },
@@ -44,6 +48,10 @@
   {
    "at": "2026-12-11T14:48:50+00:00",
    "msg": "Redrawn: drop Doggystyle, make mostly-text covers practice-only"
+  },
+  {
+   "at": "2026-12-11T14:48:39+00:00",
+   "msg": "Sports: margin on score cards, market's miss beside the model's on totals, backtest says what it leaves out (audit SP-M6, SP-M8, SP-M12)"
   },
   {
    "at": "2026-12-11T14:47:49+00:00",
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-11T14:42:49+00:00",
    "msg": "Fed page: screen-reader redline, policy sentence filed right, live line stops at the close (audit F-M3)"
-  },
-  {
-   "at": "2026-12-11T14:41:56+00:00",
-   "msg": "Digest: plain direction words, honest cross-asset line and sources (audit F-M1)"
-  },
-  {
-   "at": "2026-12-11T14:39:45+00:00",
-   "msg": "Quotes: cache prices 2 minutes during market hours (audit F-M12)"
   }
  ]
 }
