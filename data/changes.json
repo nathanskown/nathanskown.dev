@@ -1,9 +1,13 @@
 {
- "updated": "2026-12-11T14:35:53+00:00",
+ "updated": "2026-12-11T14:36:24+00:00",
  "items": [
   {
    "at": "2026-12-11T08:22:02+00:00",
    "msg": "Team pages: \"House rating from 193 league games\", not the team's own games"
+  },
+  {
+   "at": "2026-12-11T08:20:17+00:00",
+   "msg": "Quote and IR pages: say which EPS basis each figure uses"
   },
   {
    "at": "2026-12-11T08:18:09+00:00",
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T05:56:40+00:00",
    "msg": "Zombie Tower: one-thumb phone controls, super meter, streaks, orbs, close calls"
-  },
-  {
-   "at": "2026-12-11T05:52:18+00:00",
-   "msg": "Quote pages: dividend yield counts regular dividends only; specials shown apart"
   }
  ]
 }
