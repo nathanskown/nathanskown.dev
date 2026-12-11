@@ -2,7 +2,7 @@
 import re
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 
 from .net import get, r, read, write
 
@@ -83,6 +83,7 @@ def save_releases(keep_days=550):
 # ---------------- company facts -> quarterly financials ----------------
 REV_TAGS = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet",
             "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerIncludingAssessedTax"]
+COST_TAGS = ["CostOfGoodsAndServicesSold", "CostOfRevenue", "CostOfGoodsSold"]  # gross profit = revenue - cost when GrossProfit isn't tagged
 TAGS = {"rev": REV_TAGS, "gp": ["GrossProfit"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"],
         "eps": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"]}
 
@@ -92,7 +93,9 @@ def _days(a, b):
 
 
 def _quarters(units):
-    """Standalone quarterly values keyed by period end; Q4 derived as FY minus 9-month YTD when needed."""
+    """Standalone quarterly values keyed by period end; Q4 derived as FY minus 9-month YTD when needed.
+    The 9-month window is wide (230-300 days) because 52/53-week filers like Costco report 36-week year-to-date
+    periods (252 days) and a 16-week fourth quarter; a narrower window dropped their fourth quarter entirely."""
     q, fy, ytd9 = {}, {}, {}
     for f in units:
         if "start" not in f or f.get("form") not in ("10-Q", "10-K", "10-Q/A", "10-K/A"):
@@ -103,12 +106,12 @@ def _quarters(units):
             q[key] = (f["val"], f["filed"])
         elif 350 <= n <= 380:
             fy[key] = (f["val"], f["start"])
-        elif 260 <= n <= 285:
+        elif 230 <= n <= 300:
             ytd9[key] = (f["val"], f["start"])
     for end, (val, start) in fy.items():
         if end in q:
             continue
-        nine = [v for e, (v, s) in ytd9.items() if s == start and _days(e, end) < 100]
+        nine = [v for e, (v, s) in ytd9.items() if s == start and 70 <= _days(e, end) <= 130]
         if nine:
             q[end] = (val - nine[0], None)
     return {e: v for e, (v, _) in q.items()}
@@ -138,6 +141,14 @@ def financials(cik):
                 for end, val in _quarters(vals).items():
                     merged.setdefault(end, val)
         out[key] = merged
+    # quarters without a GrossProfit tag (Costco reports merchandise costs instead): revenue minus cost of sales
+    cost = {}
+    for tag in COST_TAGS:
+        for end, val in _quarters(gaap.get(tag, {}).get("units", {}).get("USD") or []).items():
+            cost.setdefault(end, val)
+    for e, c in cost.items():
+        if out["gp"].get(e) is None and out["rev"].get(e):
+            out["gp"][e] = out["rev"][e] - c
     ends = sorted(set(out["rev"]) | set(out["ni"]), reverse=True)[:8]
     quarters = [{"end": e, **{k: out[k].get(e) for k in TAGS}} for e in sorted(ends)]
     shares = defaultdict(int)
@@ -152,7 +163,8 @@ def financials(cik):
     last4 = quarters[-4:]
     eps4 = [q["eps"] for q in last4 if q["eps"] is not None]
     # trailing twelve months only from four back-to-back quarters (a gap would mix in a quarter from over a year ago)
-    run = len(last4) == 4 and 250 <= _days(last4[0]["end"], last4[-1]["end"]) <= 300
+    run = len(last4) == 4 and 250 <= _days(last4[0]["end"], last4[-1]["end"]) <= 300 \
+        and _days(last4[-1]["end"], date.today().isoformat()) <= 200   # and recent: never a year-old "trailing" figure
     return {"quarters": quarters, "shares": sorted(shares.items())[-12:], "diluted": diluted, "ttmOk": run,
             "epsTTM": r(sum(eps4), 3) if run and len(eps4) == 4 else None}
 
@@ -193,11 +205,29 @@ def _t(node, path):
     return el.text.strip() if el is not None and el.text else None
 
 
+_NEG = re.compile(r"\b(not|no|neither|nor|without)\b", re.I)
+
+
+def plan_note(text):
+    """True when footnote text says the trade was made under a Rule 10b5-1 plan. Sentences that mention 10b5-1 with
+    a negation ("not made pursuant to a 10b5-1 plan") don't count."""
+    for sent in re.split(r"(?<=[.;])\s+", text or ""):
+        if "10b5-1" in sent.lower().replace(" ", "") and not _NEG.search(sent):
+            return True
+    return False
+
+
+def owner_names(names):
+    """A Form 4 can list several reporting owners (a fund and its manager, say): show them all, two at most by name."""
+    names = [person_name(n) for n in names if n] or ["?"]
+    return " & ".join(names[:2]) + (f" +{len(names) - 2}" if len(names) > 2 else "")
+
+
 def form4(cik, acc, doc):
     raw = re.sub(r"^xsl[^/]+/", "", doc)
     xml = get(filing_url(cik, acc, raw), kind="bytes")
     root = ET.fromstring(xml)
-    owner = _t(root, "reportingOwner/reportingOwnerId/rptOwnerName") or "?"
+    owners = [_t(o, "reportingOwnerId/rptOwnerName") for o in root.findall("reportingOwner")]
     rel = root.find("reportingOwner/reportingOwnerRelationship")
     role = None
     if rel is not None:
@@ -218,12 +248,14 @@ def form4(cik, acc, doc):
         ad = _t(tx, "transactionAmounts/transactionAcquiredDisposedCode/value")
         if not code or not sh:
             continue
-        foot = " ".join((f.text or "") for f in root.iter("footnote")).lower()
+        notes = {f.get("id"): (f.text or "") for f in root.iter("footnote")}
+        refs = [x.get("id") for x in tx.iter("footnoteId")]
+        foot = " ".join(notes.get(i, "") for i in refs) if refs else " ".join(notes.values())
         if code in ("M", "X") and not (px and float(px) > 0):
             px = ex_px.get(code) or ex_px.get("M") or ex_px.get("X") or px
         price = r(px, 2) if px else None
-        out.append({"name": person_name(owner), "nameFmt": "first-last", "role": role, "code": code, "type": CODES.get(code, code),
-                    "plan": plan or "10b5-1" in foot, "shares": r(sh, 0), "price": price if price else None,
+        out.append({"name": owner_names(owners), "nameFmt": "first-last", "role": role, "code": code, "type": CODES.get(code, code),
+                    "plan": plan or plan_note(foot), "shares": r(sh, 0), "price": price if price else None,
                     "value": r(float(sh) * price, 0) if price and sh else None,
                     "ad": ad, "date": _t(tx, "transactionDate/value")})
     return out
@@ -247,15 +279,19 @@ def person_name(raw):
     return " ".join(parts[1:] + parts[:1] + suffix)
 
 
-def insiders(cik, filings, limit=30):
+def insiders(cik, filings, days=365, limit=80):
+    """Every Form 4 filed in the last `days` (newest first, `limit` at most, so the 12-month totals see the whole year),
+    as transaction rows sorted by transaction date, newest first."""
+    since = (datetime.now(timezone.utc).date() - timedelta(days=days)).isoformat()
     rows = []
-    for f in [x for x in filings if x["form"] == "4"][:limit]:
+    for f in [x for x in filings if x["form"] == "4" and x["filingDate"] >= since][:limit]:
         try:
             for tx in form4(cik, f["accessionNumber"], f["primaryDocument"]):
                 tx["filed"] = f["filingDate"]
                 rows.append(tx)
         except Exception as e:  # one malformed filing should not sink the rest
             print("form4 skip", f["accessionNumber"], e)
+    rows.sort(key=lambda x: str(x.get("date") or x.get("filed") or ""), reverse=True)
     return rows
 
 

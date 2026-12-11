@@ -190,11 +190,13 @@ def build_page(path, cfg, props, title, section="", route=""):
     scripts = "".join(f'<script src="{src}"></script>\n' for src in cfg.get("scripts", []))
     desc = PAGE_DESC.get((section, route), cfg.get("desc", ""))
     url = f"{SITE}/{section}/" + (f"{route}/" if route else "")
+    if route.startswith("team/") and "lg" in props:  # old short team URLs: the one canonical address is the query-string one
+        url = f"{SITE}/sports/team/?lg={props['lg']}&id={props['id']}"
     og = OG_IMAGE.get(section, "/assets/og/home.png")
     full = f"{title} · NSKN Terminal"
     # pages that show one ticker, team or game from the query string have no single canonical URL
     dynamic = route in ("quote", "ownership", "team", "game") or route.startswith("game/")
-    canon = "" if dynamic and route not in ("quote", "ownership") else f'<link rel="canonical" href="{url}">\n'
+    canon = "" if dynamic and route not in ("quote", "ownership") else f'<link rel="canonical" href="{html.escape(url)}">\n'
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": full, "description": desc, "url": url,
                      "isPartOf": {"@type": "WebSite", "name": "NSKN Terminal", "url": SITE + "/"},
                      "author": {"@type": "Person", "name": "Nathan Skown", "url": SITE + "/about/"}}, separators=(",", ":")).replace("</", "<\\/")
@@ -218,7 +220,7 @@ def build_page(path, cfg, props, title, section="", route=""):
 <meta property="og:site_name" content="NSKN Terminal">
 <meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:url" content="{url}">
+<meta property="og:url" content="{html.escape(url)}">
 <meta property="og:image" content="{SITE}{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -246,6 +248,23 @@ DC.mount(Component, {json.dumps(defaults)});
 """
 
 
+def team_sitemap():
+    """List every team page in sitemap.xml (one canonical query-string URL each), from the published team list,
+    between the <!-- teams --> markers. The worker gives each one its own title and description (worker/snapshot.js)."""
+    path, teams = ROOT / "sitemap.xml", ROOT / "data" / "sports" / "teams.json"
+    if not path.is_file() or not teams.is_file():
+        return
+    lgs = json.loads(teams.read_text()).get("leagues", {})
+    day = __import__("datetime").date.today().isoformat()
+    rows = "".join(f'  <url><loc>{SITE}/sports/team/?lg={lg}&amp;id={t["id"]}</loc><lastmod>{day}</lastmod></url>\n'
+                   for lg in ("nfl", "nba", "nhl", "mlb", "ncaaf", "ncaab", "ncaah") for t in lgs.get(lg, []) if t.get("id"))
+    text = path.read_text()
+    new = re.sub(r"(  <!-- teams -->\n)[\s\S]*?(  <!-- /teams -->)", lambda m: m.group(1) + rows + m.group(2), text)
+    old_rows = re.sub(r"<lastmod>[^<]*</lastmod>", "", text)
+    if re.sub(r"<lastmod>[^<]*</lastmod>", "", new) != old_rows:  # rewrite only when the team list itself changed
+        path.write_text(new)
+
+
 def main():
     for name, cfg in SECTIONS.items():
         for route, src_name, props, title in cfg["pages"]:
@@ -253,6 +272,7 @@ def main():
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(build_page(ROOT / "src" / name / src_name, cfg, props, title, name, route))
             print("built", out.relative_to(ROOT))
+    team_sitemap()
 
 
 if __name__ == "__main__":

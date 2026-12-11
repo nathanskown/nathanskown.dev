@@ -295,7 +295,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <td style="text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace; white-space: nowrap">{{u.date}}</td>
 <th scope="row" style="text-align: left; font-weight: 500; padding: 10px; border-bottom: 1px solid #221909"><a href="{{u.href}}"><span style="font-family: 'IBM Plex Mono', monospace; color: #FFE9C7; margin-right: 8px">{{u.t}}</span>{{u.n}}</a></th>
 <td style="text-align: left; padding: 10px; border-bottom: 1px solid #221909; color: #C99442">{{u.sector}}</td>
-<td style="padding: 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace">{{u.when}}</td>
+<td style="padding: 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace">{{u.when}}<sc-if value="{{u.release}}" hint-placeholder-val="{{ false }}"> <a href="{{u.release}}" target="_blank" rel="noopener" aria-label="{{u.releaseLabel}}">8-K ↗</a></sc-if></td>
 <td style="padding: 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace">{{u.eps}}</td>
 <td style="padding: 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace">{{u.nEst}}</td>
 <td style="padding: 10px 0 10px 10px; border-bottom: 1px solid #221909; font-family: 'IBM Plex Mono', monospace; color: #FFD89D">{{u.mcap}}</td>
@@ -401,7 +401,8 @@ class Component extends DCLogic {
     var upcoming = upAll.map(function (u) {
       var today = u.date === todayIso, done = u.status === 'pending' || F.reportPassed(u.date, u.when);
       return { date: F.day(u.date) + (today ? ' · Today' : ''), t: u.sym, href: 'Main.dc.html?sym=' + u.sym, n: u.name, sector: u.sector || '—',
-        when: done ? 'Reported · results pending' : (u.when === 'BMO' || u.when === 'AMC' ? u.when : 'Time not given'), eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
+        when: done ? (u.release ? 'Release out · EPS pending' : 'Reported · results pending') : (u.when === 'BMO' || u.when === 'AMC' ? u.when : 'Time not given'),
+        release: done && u.release ? u.release : '', releaseLabel: 'Read ' + u.sym + '’s results release (SEC 8-K)', eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
         nEst: u.nEst ? String(u.nEst) : '—', mcap: F.money(u.mcap, 0), rowStyle: 'text-align: right;' + (today ? ' background: #261C0C;' : '') };
     });
     var subtitle = st.err ? 'Earnings data is not available yet. The first daily refresh fills it in.' : (E.updated ? (P.reported || 0) + ' of ' + (P.total || 500) + ' S&P 500 companies have reported ' + (season.label || '') + ' results. ' + (S.n ? F.n(S.beatPct, 0) + '% of the ' + S.n + ' with a consensus estimate beat it' + (S.inline ? ', ' + S.inline + ' matched it' : '') + '; the median surprise is ' + F.pct(S.medSurprise, 1) + ' (Nasdaq consensus basis).' : 'The season is just getting started.') : 'Loading the season…');

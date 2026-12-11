@@ -37,6 +37,22 @@ OPEN_MIN, CLOSE_MIN, EARLY_CLOSE_MIN = 9 * 60 + 30, 16 * 60, 13 * 60
 INDEX_IDS = ("spx", "ixic", "dji", "rut")   # tiles that trade only in the US stock session
 
 
+def split_dividends(div, now):
+    """Trailing-year dividends per share as (regular, special). A payment is special when it is more than 2.5x the
+    median of the (up to) four payments before it, which a one-step raise never is (same rule as worker/quote.js)."""
+    pays = sorted((int(ts), float(a)) for ts, a in (div or {}).items() if a and float(a) > 0)
+    regular = special = 0.0
+    for k, (ts, a) in enumerate(pays):
+        prev = [p[1] for p in pays[max(0, k - 4):k]]
+        is_special = bool(prev) and a > 2.5 * statistics.median(prev)
+        if ts >= now - 365 * 86400:
+            if is_special:
+                special += a
+            else:
+                regular += a
+    return regular, special
+
+
 def _utcnow():
     """The one clock every market-time decision here reads (tests replace it to check weekends and holidays)."""
     return datetime.now(timezone.utc)
@@ -543,7 +559,7 @@ def quote_page(sym, info, mem, spx_daily, cal):
     ytd = (price / prior_close - 1) * 100 if price and prior_close else None
     from .src_screen import clean_name, year_return
     y1 = year_return(c, t, price)  # same rule as the screener, so both pages show the same 1-year return
-    div_ttm = sum(a for ts, a in y5["div"].items() if int(ts) >= now - 365 * 86400)
+    div_ttm, div_special = split_dividends(y5["div"], now)  # special one-offs split out (Costco's $30)
     vols = [x for x in v[-63:] if x]
     beta = None
     if spx_daily and len(t) > 300:  # weekly returns vs the S&P 500, sampled on the same trading days
@@ -607,7 +623,8 @@ def quote_page(sym, info, mem, spx_daily, cal):
     net = sum((x["shares"] or 0) * (x["price"] or 0) for x in buys) - sum((x["shares"] or 0) * (x["price"] or 0) for x in sells)
     insider = {"rows": [x for x in (ins or []) if x["code"] in ("P", "S", "M", "A", "F")][:12],
                "net": r(net, 0), "buyers": len({x["name"] for x in buys}), "sellers": len({x["name"] for x in sells}),
-               "sales": len(sells), "planSales": sum(1 for x in sells if x["plan"])}
+               "sales": len(sells), "planSales": sum(1 for x in sells if x["plan"]),
+               "since": cutoff, "hasData": bool(ins)}
     holders5 = attempt(f"13D/G {sym}", sec.big_holders, cik, filings, default=[]) if cik else []
     news = attempt(f"news {sym}", mi.feed, f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={sym}&region=US&lang=en-US", default=[]) or []
     idx = [{"name": "S&P 500", "member": sym in mem.get("sp500", [])}, {"name": "S&P MidCap 400", "member": sym in mem.get("sp400", [])},
@@ -622,6 +639,7 @@ def quote_page(sym, info, mem, spx_daily, cal):
     return {"sym": sym, "name": q["name"] or clean_name(title or sym), "exch": q["exch"], "sector": mem.get("sectors", {}).get(sym) or (sub or {}).get("sicDescription"),
             "updated": now_iso(), "quote": q, "charts": charts,
             "stats": {"pxTime": q.get("time"), "mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
+                      "divSpecial": r(div_special, 2) if div_special else 0,
                       "hi52": q["hi52"], "lo52": q["lo52"], "avgVol3m": r(statistics.mean(vols), 0) if vols else None,
                       "beta": r(beta, 2), "shares": shares, "epsTTM": r(eps_ttm, 2)},
             "ytd": r(ytd, 2), "y1": r(y1, 2), "fin": quarters, "insider": insider, "holders5": holders5, "index": idx,
@@ -747,6 +765,29 @@ def basis_flag(x):
     return bool((sp is not None and abs(sp) > 25) or (g is not None and abs(g) > 100))
 
 
+def _pending_releases(pending):
+    """Companies past their report time whose EPS hasn't reached the Nasdaq feed yet (CIEN read "results pending"
+    for seven hours on Dec 10): link the results press release from their item 2.02 8-K, filed the same day, so the
+    page can say the release is out. EPS still comes only from the feed."""
+    if not pending:
+        return
+    ciks = {t[0]: t[2] for t in (read("tickers.json", {}) or {}).get("t", []) if len(t) > 2 and t[2]}
+    for x in pending:
+        cik = ciks.get(x["sym"])
+        if not cik:
+            continue
+        sub = sec.submissions(int(cik)).get("filings", {}).get("recent", {})
+        since = ds(date.fromisoformat(x["date"]) - timedelta(days=1))
+        for k, form in enumerate(sub.get("form", [])):
+            f = {"form": form, "items": sub["items"][k], "accessionNumber": sub["accessionNumber"][k], "filingDate": sub["filingDate"][k]}
+            if f["filingDate"] < since:
+                break
+            if sec.is_results(f):
+                x["release"] = sec.earnings_release(int(cik), f) or sec.filing_url(int(cik), f["accessionNumber"], f"{f['accessionNumber']}-index.htm")
+                x["releaseFiled"] = f["filingDate"]
+                break
+
+
 def earnings(mem, live=False):
     """Earnings season. live=True (hourly market job) refetches only today and yesterday so reports land the same day."""
     sp = set(mem.get("sp500", []))
@@ -849,6 +890,7 @@ def earnings(mem, live=False):
                       key=lambda x: (x["date"], -(x["mcap"] or 0)))
     pending = sorted([{**x, "sector": sect.get(x["sym"]), "status": "pending"} for x in rows if x["eps"] is None and report_passed(x, now_ny)
                       and x["date"] >= ds(d0 - timedelta(days=4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:12]
+    attempt("8-K releases for pending reports", _pending_releases, pending, default=None)
     # trim the upcoming table to the biggest names per day
     per_day = defaultdict(list)
     for x in upcoming:
@@ -1335,6 +1377,16 @@ def quarterly():
 # ODDS + DIGEST (run with the hourly market job)
 # =====================================================================================
 
+def _contract(g):
+    """The Kalshi event a group's prices belong to (KXCPI-26DEC, KXFED-27JAN), from the group or its market tickers."""
+    if not g:
+        return None
+    if g.get("ticker"):
+        return g["ticker"]
+    ids = [m.get("id") or "" for m in g.get("markets") or []]
+    return ids[0].rsplit("-T", 1)[0] if ids and ids[0] else None
+
+
 def odds():
     """Prediction-market odds (Kalshi). Keeps the first reading of each UTC day as the 'previous day' baseline."""
     from . import src_odds
@@ -1359,12 +1411,25 @@ def odds():
         elif g["id"] == "cpi":
             g["plain"] = src_odds.cpi_plain(g["markets"])
             g["plainNote"] = "Chance of each one-month change in the CPI (rounded to 0.1%), from Kalshi's prices."
-        old_plain = {x["label"]: x.get("pct") for x in next((og.get("plain") or [] for og in old.get("groups", []) if og.get("id") == g["id"]), [])}
-        prev_day = old.get("plainBase", {}).get(g["id"], {}) if old.get("baseDay") == day else old_plain
+        # day-over-day change only against the same contract: when Kalshi rolls to the next month or meeting, the
+        # buckets keep their labels but price a different event, so the change is not a move (audit F-H5)
+        og = next((x for x in old.get("groups", []) if x.get("id") == g["id"]), {})
+        old_plain = {x["label"]: x.get("pct") for x in og.get("plain") or []}
+        tick = _contract(g)
+        if old.get("baseDay") == day:
+            pb = old.get("plainBase", {}).get(g["id"], {})
+            prev_day, prev_tick = (pb.get("rows", {}), pb.get("ticker")) if "rows" in pb else (pb, _contract(og))
+        else:
+            prev_day, prev_tick = old_plain, _contract(og)
+        rolled = bool(tick and prev_tick and tick != prev_tick)
+        g["newContract"] = rolled
         for row in g.get("plain") or []:
-            row["prev"] = prev_day.get(row["label"])
+            row["prev"] = None if rolled else prev_day.get(row["label"])
+        if rolled and g.get("plainNote"):
+            g["plainNote"] += " New contract today, so there is no change from the prior day."
     plain_base = old.get("plainBase", {}) if old.get("baseDay") == day else {
-        og["id"]: {x["label"]: x.get("pct") for x in og.get("plain") or []} for og in old.get("groups", []) if og.get("plain")}
+        og["id"]: {"ticker": _contract(og), "rows": {x["label"]: x.get("pct") for x in og.get("plain") or []}}
+        for og in old.get("groups", []) if og.get("plain")}
     write("odds.json", {"updated": now_iso(), "source": "Kalshi", "groups": groups, "current": current, "base": base, "baseDay": base_day,
                         "plainBase": plain_base})
 
@@ -1636,7 +1701,8 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     clock = clock or market_clock()
     pct = lambda k: (tiles.get(k) or {}).get("pct")  # noqa: E731
     f1 = lambda v: f"{v:+.1f}%"  # noqa: E731
-    secs = sorted(dash.get("sectors", []), key=lambda x: x.get("pct") or 0)
+    # a sector with no change yet is skipped, so one missing value can't stop the Digest from being written
+    secs = sorted((x for x in dash.get("sectors", []) if isinstance(x.get("pct"), (int, float)) and x.get("name")), key=lambda x: x["pct"])
     spx, ixic, dji, rut = pct("spx"), pct("ixic"), pct("dji"), pct("rut")
     vx = tiles.get("vix") or {}
     br = dash.get("breadth") or {}
@@ -1904,8 +1970,16 @@ def digest():
         t = tiles.get(tid)
         if t:
             macro_rows.append({"n": name, "tag": tag, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2), "time": t.get("time")})
-    world = [x for x in (quote("^STOXX50E", "Euro Stoxx 50", "EUROPE"), quote("^FTSE", "FTSE 100", "UK"), quote("^N225", "Nikkei 225", "JAPAN"),
-                         quote("^HSI", "Hang Seng", "HK")) if x]
+    # world indexes come from the same snapshot as the tiles (which use each market's real prior close), so the Digest
+    # and the dashboard can't disagree (audit F-H3: Hang Seng -0.57% here vs -0.08% on the tiles); a separate fetch only
+    # when the tile is missing
+    def world_row(tid, sym, name, tag):
+        t = tiles.get(tid)
+        if t and t.get("price") is not None:
+            return {"n": name, "tag": tag, "sym": sym, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2), "time": t.get("time")}
+        return quote(sym, name, tag)
+    world = [x for x in (world_row("sx5e", "^STOXX50E", "Euro Stoxx 50", "EUROPE"), world_row("ftse", "^FTSE", "FTSE 100", "UK"),
+                         world_row("n225", "^N225", "Nikkei 225", "JAPAN"), world_row("hsi", "^HSI", "Hang Seng", "HK")) if x]
     # key levels: prior close vs 50- and 200-day averages and the 52-week range
     levels = []
     for sym, name in (("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq Comp."), ("^RUT", "Russell 2000"), ("^DJI", "Dow Jones")):
@@ -2022,7 +2096,8 @@ def digest():
     br2 = dash.get("breadth")
     if br2 and br2.get("n"):
         tone_bits.append(f"{br2['adv']} of {br2['n']} S&P 500 stocks " + (f"rose on {past_day}" if past_day else "are up"))
-    secs = sorted(dash.get("sectors", []), key=lambda x: x.get("pct") or 0)
+    # a sector with no change yet is skipped, so one missing value can't stop the Digest from being written
+    secs = sorted((x for x in dash.get("sectors", []) if isinstance(x.get("pct"), (int, float)) and x.get("name")), key=lambda x: x["pct"])
     if len(secs) >= 2:
         tone_bits.append(f"{secs[-1]['name']} {'led' if past_day else 'leads'} ({secs[-1]['pct']:+.1f}%) and {secs[0]['name']} {'lagged' if past_day else 'lags'} ({secs[0]['pct']:+.1f}%)")
     lvl_reads = [{"n": l["n"], "read": _trend_read(l)} for l in levels if l.get("vs50") is not None and l.get("vs200") is not None]
@@ -2238,7 +2313,8 @@ def screener():
             "divY": (lambda v: v if v is not None and v <= 25 else None)(r(dps / px * 100, 2) if dps is not None and px and dps >= 0 else None),
             "debtEq": r(bs["liab"] / bs["equity"], 2) if bs.get("liab") is not None and bs.get("equity") and bs["equity"] > 0 else None,
             "cash": r(bs["cash"] / 1e6, 0) if bs.get("cash") is not None else None,
-            "inst": tr.get("inst"), "holders": tr.get("holders"), "instChg": tl.get("instChg"),
+            # 13F totals over 100% (shares on loan reported by both sides, double-counted managers) aren't a real share
+            "inst": tr.get("inst") if tr.get("inst") is None or tr.get("inst") <= 100 else None, "holders": tr.get("holders"), "instChg": tl.get("instChg"),
             "earnDays": (date.fromisoformat(nxt[sym]) - today).days if sym in nxt else None})
         out_rows.append(out)
     rows = out_rows
