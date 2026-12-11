@@ -265,6 +265,9 @@ _ENTITY = re.compile(r"\b(llc|inc|corp|corporation|trust|lp|l\.p\.|fund|capital|
 _SUFFIX = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "md", "phd"}
 
 
+_HONORIFIC = {"mr", "mrs", "ms", "miss", "mx", "dr", "hon", "sir", "dame", "prof", "rev"}
+
+
 def person_name(raw):
     """SEC lists people surname first ('LEVINSON ARTHUR D'); show them first name first ('Arthur D Levinson').
     Companies and trusts keep their order."""
@@ -272,9 +275,10 @@ def person_name(raw):
     nice = s.title() if s.upper() == s or s.lower() == s else s
     if _ENTITY.search(s):
         return nice
-    parts = nice.split(" ")
+    # honorifics SEC filers sometimes type into the name ('JEWELL SARAH MR SALLY'): drop them (audit 9:45 M3)
+    parts = [x for x in nice.split(" ") if x.lower().rstrip(".") not in _HONORIFIC] or nice.split(" ")
     if len(parts) < 2:
-        return nice
+        return " ".join(parts)
     suffix = [parts.pop()] if parts[-1].lower() in _SUFFIX and len(parts) > 2 else []
     return " ".join(parts[1:] + parts[:1] + suffix)
 

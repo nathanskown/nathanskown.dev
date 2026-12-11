@@ -93,18 +93,21 @@ def fundamentals(today, failures):
                         used[cik] = f"{yy}Q{qq}"
             data[key] = {"v": vals, "when": used}
     data["ttm"] = ni_ttm(today, data["ni"]["a"], fetch)
+    # trailing diluted EPS, built the same way: the Street's P/E basis and the one the quote pages use (audit 9:45 H6)
+    data["epsTtm"] = ni_ttm(today, data["eps"]["a"], fetch, key="eps")
     return data
 
 
-def ni_ttm(today, annual, fetch):
+def ni_ttm(today, annual, fetch, key="ni"):
     """{cik: trailing-12-month net income}. A fiscal year that ended this calendar year (frame CY{this year}) is used
     as is; otherwise last year's annual plus this year's first three calendar-quarter frames minus last year's same
     three (only when all six quarters are on file). Anything else keeps the last annual figure."""
-    tags = next(c[2] for c in CONCEPTS if c[0] == "ni")
+    c = next(c for c in CONCEPTS if c[0] == key)
+    tags, unit = c[2], c[3]
     y = today.year
-    this_year = fetch("ni", "us-gaap", tags, "USD", f"CY{y}")
-    new = [fetch("ni", "us-gaap", tags, "USD", f"CY{y}Q{q}") for q in (1, 2, 3)]
-    old = [fetch("ni", "us-gaap", tags, "USD", f"CY{y - 1}Q{q}") for q in (1, 2, 3)]
+    this_year = fetch(key, "us-gaap", tags, unit, f"CY{y}")
+    new = [fetch(key, "us-gaap", tags, unit, f"CY{y}Q{q}") for q in (1, 2, 3)]
+    old = [fetch(key, "us-gaap", tags, unit, f"CY{y - 1}Q{q}") for q in (1, 2, 3)]
     out = {}
     for cik, a in annual.items():
         if cik in this_year:

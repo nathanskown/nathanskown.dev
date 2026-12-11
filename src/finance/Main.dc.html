@@ -154,7 +154,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </nav>
 </sc-if>
 <nav class="q-strip" aria-label="Tracked tickers" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; align-items: center">
-<span style="flex: none; color: #A87933; font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); margin-right: 4px" title="Moves from the last full trading session, built nightly">{{pickerHead}}</span>
+<span style="flex: none; color: #A87933; font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); margin-right: 4px" title="{{pickerTip}}">{{pickerHead}}</span>
 <sc-for list="{{picker}}" as="pk" hint-placeholder-count="12">
 <a href="{{pk.href}}" class="{{pk.cls}}" style="flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border: 1px solid #382811; background: #000; font-size:var(--fs); white-space: nowrap">{{pk.t}} <span style="color: {{pk.color}}">{{pk.chg}}</span></a>
 </sc-for>
@@ -410,7 +410,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <section class="t-card" aria-label="Institutional ownership 13F" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; margin-bottom: 10px">
 <h2 style="margin: 0; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Institutional ownership (13F)</h2>
 <span style="font-size:var(--fs); color: #A87933">{{ownPeriod}}</span>
 </div>
@@ -425,9 +425,9 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-for list="{{ownBars}}" as="ob" hint-placeholder-count="8"><div style="{{ob}}"></div></sc-for>
 </div>
 </div>
-<div style="font-size:var(--fs); font-weight: 600; letter-spacing: 0.06em; color: #4ADE80; margin-bottom: 2px">TOP BUYERS</div>
+<div style="font-size:var(--fs); font-weight: 600; letter-spacing: 0.06em; color: #4ADE80; margin-bottom: 2px">TOP BUYERS <span style="font-weight: 400; color: #A87933; letter-spacing: 0">· {{ownQ}}</span></div>
 <sc-for list="{{ownBuy}}" as="ob" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: var(--fs); border-bottom: 1px solid #221909"><span>{{ob.n}} <span style="color: #A87933">· {{ob.note}}</span></span><span style="font-family: 'IBM Plex Mono', monospace; color: #4ADE80">{{ob.v}}</span></div></sc-for>
-<div style="font-size:var(--fs); font-weight: 600; letter-spacing: 0.06em; color: #FF5F56; margin: 12px 0 2px">TOP SELLERS</div>
+<div style="font-size:var(--fs); font-weight: 600; letter-spacing: 0.06em; color: #FF5F56; margin: 12px 0 2px">TOP SELLERS <span style="font-weight: 400; color: #A87933; letter-spacing: 0">· {{ownQ}}</span></div>
 <sc-for list="{{ownSell}}" as="ob" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: var(--fs); border-bottom: 1px solid #221909"><span>{{ob.n}} <span style="color: #A87933">· {{ob.note}}</span></span><span style="font-family: 'IBM Plex Mono', monospace; color: #FF5F56">{{ob.v}}</span></div></sc-for>
 <p style="margin: 10px 0 12px; font-size: var(--fs); color: #C99442">{{ownRead}}</p>
 </sc-if>
@@ -471,7 +471,18 @@ class Component extends DCLogic {
       if (sym) self.fetchSym(sym, j);
       else self.setState({ err: true });
     });
+    // during the session the ticker strip shows today's moves from the live check (about every 90 s), not the
+    // nightly file's prior close (audit 9:45 M6)
+    var strip = function () {
+      if (document.hidden || F.mkt().state !== 'open') return;
+      fetch('/api/live?part=movers').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+        if (j && j.tracked && Object.keys(j.tracked).length) self.setState({ live: { at: j.updated, pct: j.tracked } });
+      }).catch(function () {});
+    };
+    setTimeout(strip, 1200);
+    this.stripT = setInterval(strip, 120000);
   }
+  componentWillUnmount() { clearInterval(this.stripT); }
   fetchSym(sym, idx) {
     var self = this;
     var core = (idx || (this.state || {}).index || { tickers: [] }).tickers.some(function (t) { return t.sym === sym; });
@@ -580,15 +591,18 @@ class Component extends DCLogic {
     var Q = st.q, idx = st.index || { tickers: [] };
     var cur = st.range || PREFS.get('fin.range', '1Y');   // last range picked in this browser
     // the strip is the nightly file: name the session it closed, so it can't be read as today's moves (audit F-M13)
-    var pickerHead = (function () {
+    var LV = st.live && F.mkt().state === 'open' ? st.live : null;
+    var nightHead = (function () {
       if (!idx.updated) return 'PRIOR CLOSE';
       var p = F.nyParts(new Date(idx.updated));
       var iso = F.tradingDay(p.iso) && p.mins >= F.closeMins(p.iso) ? p.iso : F.prevTradingDay(p.iso);
       return F.wday(iso).toUpperCase() + ' CLOSE';
     })();
-    var closeWord = pickerHead === 'PRIOR CLOSE' ? 'prior close' : pickerHead.replace(/^(\w)(\w+) (\w)(\w+) (\d+) CLOSE$/, function (m0, a, b, c, d, n) { return a + b.toLowerCase() + ' ' + c + d.toLowerCase() + ' ' + n + ' close'; });
+    var pickerHead = LV ? 'TODAY · ' + F.time(LV.at) + ' ' + window.TZL : nightHead;
+    var closeWord = nightHead === 'PRIOR CLOSE' ? 'prior close' : nightHead.replace(/^(\w)(\w+) (\w)(\w+) (\d+) CLOSE$/, function (m0, a, b, c, d, n) { return a + b.toLowerCase() + ' ' + c + d.toLowerCase() + ' ' + n + ' close'; });
     var picker = idx.tickers.map(function (t) {
-      return { t: t.sym, href: 'Main.dc.html?sym=' + t.sym, chg: F.pct(t.pct, 1), color: (t.pct || 0) >= 0 ? UP : DN, cls: t.sym === st.sym ? 'hi' : '' };
+      var pc = LV ? LV.pct[t.sym] : t.pct;
+      return { t: t.sym, href: 'Main.dc.html?sym=' + t.sym, chg: pc === undefined || pc === null ? '—' : F.pct(pc, 1), color: (pc || 0) >= 0 ? UP : DN, cls: t.sym === st.sym ? 'hi' : '' };
     });
     var why = { unknown: ' is not a ticker the SEC or Yahoo Finance recognizes.', price: ': no price data came back from Yahoo Finance.', error: ': the data service did not respond. Try again in a minute.' };
     // recently viewed tickers, remembered in this browser
@@ -596,7 +610,7 @@ class Component extends DCLogic {
     if (Q && Q.sym && rec[0] !== Q.sym) rec = PREFS.set('fin.recent', [Q.sym].concat(rec.filter(function (x) { return x !== Q.sym; })).slice(0, 10));
     var recent = rec.map(function (t) { return { t: t, href: 'Main.dc.html?sym=' + encodeURIComponent(t), cls: t === st.sym ? 'hi' : '' }; });
     var A = st.about && st.aboutFor === (Q && Q.sym) ? st.about : null;
-    var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, pickerHead: pickerHead, liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !!st.notTracked || !!st.err || !!st.loading, ready: !!Q, hasAbout: !!A, aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
+    var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, pickerHead: pickerHead, pickerTip: LV ? 'Moves so far today, rechecked about every 2 minutes (delayed)' : 'Moves from the last full trading session, built nightly', liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !!st.notTracked || !!st.err || !!st.loading, ready: !!Q, hasAbout: !!A, aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
       missingText: st.loading ? 'Loading ' + st.loading + '…' : (st.err ? 'Quote data is not available yet.' : (st.notTracked ? st.notTracked + (why[st.notFoundWhy] || ' was not found.') : '')),
       missingNote: st.loading ? 'Pulling prices from Yahoo Finance and filings from SEC EDGAR. The first look at a ticker takes a few seconds; repeat visits are cached.' :
         'Type any US-listed ticker or company name in the bar above. The quick picks across the top are the core watch list.' };
@@ -736,6 +750,12 @@ class Component extends DCLogic {
     var mv = function (x) { return { n: F.firm(x.n), note: x.note, v: (x.sh >= 0 ? '+' : '−') + F.big(Math.abs(x.sh)) }; };
     var q = Q.quote || {};
     var quarter = function (p) { var d = new Date(p + 'T12:00:00Z'); return 'Q' + (Math.floor(d.getUTCMonth() / 3) + 1) + ' ' + d.getUTCFullYear(); };
+    // 13F positions are a quarter-end snapshot filed 45 days later: give the date, and say when the next set is overdue (audit 9:45 H8)
+    var ownAsOf = function (p) {
+      var d = new Date(p + 'T12:00:00Z'), age = (Date.now() - d.getTime()) / 86400000;
+      return 'Positions as of ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' (' + quarter(p) + ')' +
+        (age > 140 ? ' · newer filings not in the SEC data set yet' : '');
+    };
     // honest labels: a live price is "today" (and delayed); a nightly-file price is last night's close unless its date is today
     var etDay = function (ts) { try { return new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return ''; } };
     var isLive = !!Q.liveOverlay, sameDay = q.time && etDay(q.time) === etDay(Date.now() / 1000);
@@ -775,7 +795,7 @@ class Component extends DCLogic {
           .map(function (i) { return EIGHTK[i] || 'Item ' + i; });
         return { url: e.release || e.url, d: F.day(e.date), items: names.length ? names.join(' · ') : 'Exhibits only' };
       }),
-      hasOwn: !!O, noOwn: !O, noOwnText: Q.onDemand ? 'No 13F page for this security: it has fewer than 30 institutional holders or its CUSIP could not be matched to a ticker.' : '13F data builds once a month from the SEC\'s quarterly data sets.', ownPeriod: O ? quarter(O.period) : '', ownInst: O ? (O.inst > 100 ? 'Over 100%' : F.n(O.inst, 1) + '%') : '',
+      hasOwn: !!O, noOwn: !O, noOwnText: Q.onDemand ? 'No 13F page for this security: it has fewer than 30 institutional holders or its CUSIP could not be matched to a ticker.' : '13F data builds once a month from the SEC\'s quarterly data sets.', ownPeriod: O ? ownAsOf(O.period) : '', ownQ: O ? 'in ' + quarter(O.period) : '', ownInst: O ? (O.inst > 100 ? 'Over 100%' : F.n(O.inst, 1) + '%') : '',
       ownChg: O && O.instChg !== null ? F.arrow(O.instChg) + ' ' + (O.instChg >= 0 ? '+' : '−') + F.n(Math.abs(O.instChg), 1) + ' pts QoQ' : '',
       ownChgColor: O && O.instChg >= 0 ? UP : DN, ownHolders: O ? F.n(O.holders, 0) + ' holders · ' + (O.holdersChg >= 0 ? '+' : '−') + Math.abs(O.holdersChg) : '',
       ownBars: ownBars, ownBuy: O ? O.buyers.slice(0, 3).map(mv) : [], ownSell: O ? O.sellers.slice(0, 3).map(mv) : [], ownRead: O ? (O.inst > 100 ? '13F filings add up past 100% of shares outstanding: lent shares are reported by both sides and some managers are counted twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + quarter(O.period) + ':') : '',
