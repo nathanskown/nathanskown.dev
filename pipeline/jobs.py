@@ -747,6 +747,29 @@ def basis_flag(x):
     return bool((sp is not None and abs(sp) > 25) or (g is not None and abs(g) > 100))
 
 
+def _pending_releases(pending):
+    """Companies past their report time whose EPS hasn't reached the Nasdaq feed yet (CIEN read "results pending"
+    for seven hours on Dec 10): link the results press release from their item 2.02 8-K, filed the same day, so the
+    page can say the release is out. EPS still comes only from the feed."""
+    if not pending:
+        return
+    ciks = {t[0]: t[2] for t in (read("tickers.json", {}) or {}).get("t", []) if len(t) > 2 and t[2]}
+    for x in pending:
+        cik = ciks.get(x["sym"])
+        if not cik:
+            continue
+        sub = sec.submissions(int(cik)).get("filings", {}).get("recent", {})
+        since = ds(date.fromisoformat(x["date"]) - timedelta(days=1))
+        for k, form in enumerate(sub.get("form", [])):
+            f = {"form": form, "items": sub["items"][k], "accessionNumber": sub["accessionNumber"][k], "filingDate": sub["filingDate"][k]}
+            if f["filingDate"] < since:
+                break
+            if sec.is_results(f):
+                x["release"] = sec.earnings_release(int(cik), f) or sec.filing_url(int(cik), f["accessionNumber"], f"{f['accessionNumber']}-index.htm")
+                x["releaseFiled"] = f["filingDate"]
+                break
+
+
 def earnings(mem, live=False):
     """Earnings season. live=True (hourly market job) refetches only today and yesterday so reports land the same day."""
     sp = set(mem.get("sp500", []))
@@ -849,6 +872,7 @@ def earnings(mem, live=False):
                       key=lambda x: (x["date"], -(x["mcap"] or 0)))
     pending = sorted([{**x, "sector": sect.get(x["sym"]), "status": "pending"} for x in rows if x["eps"] is None and report_passed(x, now_ny)
                       and x["date"] >= ds(d0 - timedelta(days=4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:12]
+    attempt("8-K releases for pending reports", _pending_releases, pending, default=None)
     # trim the upcoming table to the biggest names per day
     per_day = defaultdict(list)
     for x in upcoming:
