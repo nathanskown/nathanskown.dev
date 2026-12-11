@@ -1,9 +1,37 @@
 {
- "updated": "2026-12-11T19:08:07+00:00",
+ "updated": "2026-12-11T19:08:35+00:00",
  "items": [
+  {
+   "at": "2026-12-11T19:04:59+00:00",
+   "msg": "Phones: 44px rule beats inline sizes; covers the command line, card links and the ticker strip"
+  },
+  {
+   "at": "2026-12-11T14:55:07+00:00",
+   "msg": "Sports front page: load yesterday's prop grading from a 5 KB file, not the 330 KB props files (audit S-M5)"
+  },
+  {
+   "at": "2026-12-11T14:54:28+00:00",
+   "msg": "SEO: real 301s for the two retired WIP addresses; share tags on /status/ (audit S-M3)"
+  },
   {
    "at": "2026-12-11T14:53:47+00:00",
    "msg": "Markets 9:45 audit fixes: stale index guard, early-trade Digest, live earnings reactions, oil read"
+  },
+  {
+   "at": "2026-12-11T14:53:41+00:00",
+   "msg": "What's new: long titles end at a word and wrap (audit S-M2)"
+  },
+  {
+   "at": "2026-12-11T14:52:59+00:00",
+   "msg": "Phones: 44px minimum for Markets and Sports controls; WIP status reads as text (audit S-M4)"
+  },
+  {
+   "at": "2026-12-11T14:52:27+00:00",
+   "msg": "Times: Digest send time and pre-game line score in the visitor's zone (audit S-M6)"
+  },
+  {
+   "at": "2026-12-11T14:51:43+00:00",
+   "msg": "Sports: say when a season hasn't started instead of labeling last season's numbers with the new year (audit SP-M14)"
   },
   {
    "at": "2026-12-11T14:49:54+00:00",
@@ -52,34 +80,6 @@
   {
    "at": "2026-12-11T08:20:17+00:00",
    "msg": "Quote and IR pages: say which EPS basis each figure uses"
-  },
-  {
-   "at": "2026-12-11T08:18:09+00:00",
-   "msg": "Live quotes: anchor the 1-year window on the quote's own session"
-  },
-  {
-   "at": "2026-12-11T08:16:27+00:00",
-   "msg": "Live quotes: 1-year return uses the same start date as the nightly pipeline and screener"
-  },
-  {
-   "at": "2026-12-11T08:13:49+00:00",
-   "msg": "Quote pages: the stock's peer-table row matches its key stats"
-  },
-  {
-   "at": "2026-12-11T08:13:00+00:00",
-   "msg": "Digest: world indexes come from the same snapshot as the market tiles"
-  },
-  {
-   "at": "2026-12-11T08:11:08+00:00",
-   "msg": "Team pages: unknown team ids keep the general sports snapshot"
-  },
-  {
-   "at": "2026-12-11T08:09:39+00:00",
-   "msg": "Sports: every team page gets its own title, description and canonical URL; all 743 in the sitemap"
-  },
-  {
-   "at": "2026-12-11T08:08:03+00:00",
-   "msg": "Status: show the Fed range with two decimals"
   }
  ]
 }
