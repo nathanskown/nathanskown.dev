@@ -133,7 +133,7 @@ class Component extends DCLogic {
       out.sim = sim;
     }
     if (key === 'Odds') {
-      var o = { acc: false, title: SD.LEAGUES[lg].label + ' playoff odds', sub: m && m.season ? 'Season ' + SD.seasonLabel(lg, m.season) : '', cols: [], rows: [], none: false, noneText: '', note: '' };
+      var o = { acc: false, title: SD.LEAGUES[lg].label + ' playoff odds', sub: m && m.season ? ['Season ' + SD.seasonLabel(lg, m.season), SD.ratingsAsOf(m, (S.status || {}).updated)].filter(Boolean).join(' · ') : '', cols: [], rows: [], none: false, noneText: '', note: '' };
       if (!m) { o.none = true; o.noneText = 'Loading…'; }
       else if (!m.odds) { o.none = true; o.noneText = 'Simulations are not available right now: ' + (m.oddsBasis || 'not run') + '.'; }
       else {
