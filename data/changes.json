@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-11T14:33:26+00:00",
+ "updated": "2026-12-11T14:33:43+00:00",
  "items": [
+  {
+   "at": "2026-12-11T07:51:46+00:00",
+   "msg": "Fix a comment that swallowed the end of the Q4 share-count line"
+  },
+  {
+   "at": "2026-12-11T07:44:07+00:00",
+   "msg": "Quote financials: fourth quarters for 52/53-week filers, gross margin from cost of sales, strict TTM"
+  },
+  {
+   "at": "2026-12-11T07:42:56+00:00",
+   "msg": "Digest: skip a sector with no change instead of failing the whole Digest"
+  },
   {
    "at": "2026-12-11T06:01:17+00:00",
    "msg": "Insider panel: whole year of Form 4s, every owner, correct 10b5-1 flag, \"no data\" not $0"
@@ -68,18 +80,6 @@
   {
    "at": "2026-12-08T21:10:08+00:00",
    "msg": "Site review fixes: own fonts, script nonces, tap targets, layout shifts"
-  },
-  {
-   "at": "2026-12-08T21:09:05+00:00",
-   "msg": "Sports: refresh twice an hour through the game window so every pick gets a last update shortly before its start"
-  },
-  {
-   "at": "2026-12-08T15:49:33+00:00",
-   "msg": "Credibility pass 2: fixes from the skeptical-analyst review"
-  },
-  {
-   "at": "2026-12-08T15:34:30+00:00",
-   "msg": "NHL playoff odds on the real remaining schedule (84-game season), tuner lockbox season, Methodology fixes"
   }
  ]
 }
