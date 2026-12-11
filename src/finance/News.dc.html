@@ -130,6 +130,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-fkey" href="Screener.dc.html">Screener</a>
 <a class="t-fkey" href="Fed.dc.html">Fed</a>
 <a class="t-fkey" href="Calendar.dc.html">Index dates</a>
+<a class="t-fkey" href="Notes.dc.html">Notes</a>
 </nav>
 <div class="t-sub">
 <span>Headlines</span>
@@ -344,7 +345,7 @@ class Component extends DCLogic {
     var saveNP = function (patch) { var n = Object.assign({}, NP, patch); PREFS.set('fin.news', n); self.setState({ np: n }); };
     var paused = !!st.paused, watchOnly = !!NP.watchOnly, notableOnly = !!NP.notableOnly, hiddenSrc = NP.hidden || [];
     var tab = NP.tab || 'all';
-    var watchList = PREFS.get('fin.watch', ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL']);
+    var watchList = PREFS.get('fin.watch', ['AAPL', 'NVDA', 'JPM', 'F', 'GM']);  // one default everywhere: the dashboard's (config.json watchlist)
     var all = st.items || [];
     var now = Date.now();
     var typeMap = { all: null, pr: 'Press release', sec: 'SEC filing', pub: 'Publication' };
