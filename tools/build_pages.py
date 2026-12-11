@@ -39,6 +39,12 @@ TEAM_PRESETS = {
 }
 GAME_PRESETS = {"football": "nfl", "baseball": "mlb", "basketball": "nba", "hockey": "nhl"}
 
+# The public X list shown on /finance/wire/. Change it here, then run python3 tools/build_pages.py.
+# Use the https://x.com/<user>/lists/<slug-or-number> form. X's embed fails on https://x.com/i/lists/<number>; to get
+# the right form, open https://publish.x.com/oembed?url=<that link> and copy its "url".
+# Empty, or not in that form: the page shows the headlines fallback.
+WIRE_LIST_URL = "https://x.com/VinceVegaTwits/lists/2131173496793239744"
+
 # section -> css, theme color, and pages: (route, source file, props, title)
 SECTIONS = {
     "finance": {
@@ -59,11 +65,13 @@ SECTIONS = {
             ("macro", "Macro.dc.html", {}, "Macro monitor"),
             ("screener", "Screener.dc.html", {}, "Stock screener"),
             ("fed", "Fed.dc.html", {}, "Fed Day Redline"),
+            ("wire", "Wire.dc.html", {"list": WIRE_LIST_URL}, "Wire"),
         ],
         "routes": {
             "Dashboard.dc.html": "/finance/", "Digest.dc.html": "/finance/digest/", "News.dc.html": "/finance/headlines/", "Main.dc.html": "/finance/quote/",
             "Ownership.dc.html": "/finance/ownership/", "IR.dc.html": "/finance/ir/", "Calendar.dc.html": "/finance/index-calendar/", "Notes.dc.html": "/finance/notes/", "Earnings.dc.html": "/finance/earnings/",
             "Macro.dc.html": "/finance/macro/", "Screener.dc.html": "/finance/screener/", "Fed.dc.html": "/finance/fed/",
+            "Wire.dc.html": "/finance/wire/",
         },
     },
     "sports": {
@@ -95,6 +103,7 @@ PAGE_DESC = {
     ("finance", "earnings"): "Earnings season tracker for the S&P 500: beat rates, surprises, stock reactions and the reporting calendar.",
     ("finance", "macro"): "The US economy in numbers from FRED: inflation, jobs, growth, rates, recession signals and the release calendar.",
     ("finance", "screener"): "Stock screener for the US market: filter by valuation, growth, margins, momentum and ownership, with every data gap shown.",
+    ("finance", "wire"): "Wire: a live feed of market posts from a public X list, with the site's own headlines when X can't load.",
     ("finance", "fed"): "Every FOMC statement marked up against the one before it, a plain-English summary of what changed, and how stocks, Treasury yields and the dollar moved after each release.",
     ("sports", ""): "Scores and schedules for the NFL, MLB, NBA, NHL, college sports, soccer, golf and tennis, with house win probabilities.",
     ("sports", "teams"): "Every team in the NFL, MLB, NBA, NHL and college sports, with records and house-model ratings.",

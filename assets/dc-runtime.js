@@ -305,7 +305,8 @@
       if (oText && nText) { if (o !== n) dom.nodeValue = n; continue; }
       if (oText || nText || o.tag !== n.tag) { parent.replaceChild(create(n), dom); continue; }
       update(dom, o, n);
-      patch(dom, o.kids, n.kids);
+      // data-dc-own: a third-party widget (the X timeline on /finance/wire/) owns this element's children; leave them alone
+      if (!('data-dc-own' in n.attrs)) patch(dom, o.kids, n.kids);
     }
     while (parent.childNodes.length > news.length) parent.removeChild(parent.lastChild);
   }
