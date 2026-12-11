@@ -592,6 +592,8 @@ class Component extends DCLogic {
     // US index moves belong to one NYSE session: say which, from the indexes' own last trade (never Bitcoin's or futures')
     var idxTime = Math.max.apply(null, [0].concat(allTiles.filter(function (t) { return t.id in IDX && t.id !== 'vix' && t.id !== 'tnx'; }).map(function (t) { return t.time || 0; }))) || null;
     var sessTag = F.sess(idxTime), sessDay = idxTime ? F.wday(F.nyDate(new Date(idxTime * 1000))) : '';
+    // compared in New York's date: after Thursday's close, Thursday's close IS today's session (audit F-M13)
+    var sessLabel = !sessTag ? '' : (idxTime && F.nyDate(new Date(idxTime * 1000)) === MK.today ? 'Today\'s close (' + sessDay + ')' : sessDay + ' close · not today\'s session');
     var idxNY = idxTime ? F.nyParts(new Date(idxTime * 1000)) : null, idxClose = idxNY ? F.closeMins(idxNY.iso) : 0;
     var tradeClock = !idxTime ? '' : sessTag && idxNY.mins > idxClose
       ? F.day(idxTime) + ' ' + F.time(new Date(idxTime * 1000 - (idxNY.mins - idxClose) * 60000).toISOString()) + ' ' + window.TZL
@@ -703,8 +705,8 @@ class Component extends DCLogic {
       liveTag: D.liveAt ? 'PRICES CHECKED ' + F.time(D.liveAt) + ' ' + window.TZL : (st.dashboardErr && !D.updated ? 'DATA UNAVAILABLE' : F.updated(D.updated)), summary: summary, sessionLabel: stockAsOf,
       h1: st.dashboardErr && !D.updated ? 'MARKET DATA UNAVAILABLE' : !idxTime ? 'MARKETS' : !sessTag ? 'MARKETS TODAY' : sessTag,
       tilesNote: st.dashboardErr && !D.updated ? '' : join(sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : 'US stocks: today', stockAsOf, secAs('tiles') ? 'tiles last good ' + secAs('tiles') : ''),
-      moversNote: join(sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('movers') ? 'movers last good ' + secAs('movers') : '', secAs('breadth') ? 'breadth last good ' + secAs('breadth') : ''),
-      sectorsNote: join('S&P 500 Select Sector SPDR funds', sessTag ? sessDay + ' close · not today\'s session' : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
+      moversNote: join(sessTag ? sessLabel : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('movers') ? 'movers last good ' + secAs('movers') : '', secAs('breadth') ? 'breadth last good ' + secAs('breadth') : ''),
+      sectorsNote: join('S&P 500 Select Sector SPDR funds', sessTag ? sessLabel : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
       headNote: secAs('headlines') ? 'last good ' + secAs('headlines') : '', watchNote: secAs('watch') ? 'last good ' + secAs('watch') : '',
       selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
       mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#ffb84d' : '#a87933'),
