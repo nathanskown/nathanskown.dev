@@ -224,6 +224,7 @@ class Component extends DCLogic {
     } else if (!model) outlookNote = 'The house model file has not loaded.';
     else if (lg === 'nfl' || lg === 'nhl') outlookNote = 'Season simulations are not available right now (' + (model.oddsBasis || 'not run') + ').';
     else outlookNote = 'Season simulations run for the NFL and NHL. For ' + (L.label || lg) + ', the house model gives a rating and a win probability for each game (see the schedule).';
+    if (model && SD.ratingsAsOf(model, (S.status || {}).updated)) outlookNote += ' Ratings: ' + SD.ratingsAsOf(model, (S.status || {}).updated) + '.';
     if (model && model.basis) outlookNote += ' Ratings: ' + model.basis;
     // the plain-English line first; the method text sits behind "How these numbers are made"
     var outlookLead = '';
