@@ -1130,16 +1130,19 @@ def _monthly(obs):
 # Days from the newest observation's date (FRED dates a month by its first day, a week by its last) until the NEXT
 # figure is late: the next period plus the usual publishing delay and a few days' grace. Past this with nothing new,
 # the tile says the release is overdue instead of passing an old month off as the latest.
+# UMCSENT reaches FRED about a month after Michigan publishes it, so its window is longer than the release date suggests
+# (audit F-M6: it was flagged OVERDUE when it was on its normal schedule).
 RELEASE_LAG = {"CPIAUCSL": 81, "CPILFESL": 81, "PCEPILFE": 93, "UNRATE": 71, "PAYEMS": 71, "A191RL1Q225SBEA": 211, "RSAFS": 81,
-               "UMCSENT": 66, "ICSA": 12, "DGS10": 6, "T10Y2Y": 6, "BAMLH0A0HYM2": 6, "DFF": 6, "SAHMREALTIME": 71}
+               "UMCSENT": 95, "ICSA": 12, "DGS10": 6, "T10Y2Y": 6, "BAMLH0A0HYM2": 6, "DFF": 6, "SAHMREALTIME": 71}
 
 
-def _arrow_pt(new, old, d=1, unit=" pt", up_bad=True):
-    """Arrow and size of a change computed from the two figures as shown (so 3.3% vs 3.1% reads 0.2, never 0.1)."""
+def _arrow_pt(new, old, d=1, unit=" pt", up_bad=True, noise=0.0):
+    """Arrow and size of a change computed from the two figures as shown (so 3.3% vs 3.1% reads 0.2, never 0.1).
+    A change smaller than `noise` keeps its arrow but no good/bad color (48.0 vs 48.1 sentiment is not "worsening")."""
     a, b = round(new, d), round(old, d)
     diff = round(a - b, d)
     arrow = "▲" if diff > 0 else ("▼" if diff < 0 else "■")
-    tone = "neutral" if diff == 0 else (("bad" if diff > 0 else "good") if up_bad else ("good" if diff > 0 else "bad"))
+    tone = "neutral" if diff == 0 or abs(diff) < noise else (("bad" if diff > 0 else "good") if up_bad else ("good" if diff > 0 else "bad"))
     return f"{arrow} {abs(diff):.{d}f}{unit}", tone
 
 
@@ -1229,7 +1232,7 @@ def macro():
         tiles.append(tile("Retail sales (MoM)", "RSAFS", f"{m1:+.1f}%", mon(o[-1][0]) + f" · prior {m0:+.1f}%", chg, tone))
     if "UMCSENT" in raw:
         (d1, v1), (_, v0) = last("UMCSENT"), last("UMCSENT", 2)
-        chg, tone = _arrow_pt(v1, v0, unit="", up_bad=False)
+        chg, tone = _arrow_pt(v1, v0, unit="", up_bad=False, noise=1.0)
         tiles.append(tile("Consumer sentiment", "UMCSENT", f"{v1:.1f}", mon(d1) + f" · prior {v0:.1f}", chg, tone))
     for t_ in tiles:  # a release past its usual date with no new figure is flagged, not shown as the latest
         o = raw.get(t_["id"])
@@ -1913,12 +1916,14 @@ def _indicator_reads(latest):
             return None
     # polarity: +1 means a higher reading is good for markets/economy, -1 means higher is bad
     POL = {"CPIAUCSL": (-1, "Inflation", "inflation pressure rising", "inflation pressure easing"), "CPILFESL": (-1, "Core inflation", "underlying inflation pressure rising", "underlying inflation pressure easing"),
-           "UNRATE": (-1, "Unemployment", "the labor market is loosening", "the labor market is tightening"), "PAYEMS": (1, "Hiring", "hiring picked up", "hiring slowed"),
-           "RSAFS": (1, "Consumer spending", "spending picked up", "spending cooled"), "ICSA": (-1, "Layoff claims", "layoffs are rising", "layoffs are falling"),
+           "UNRATE": (-1, "Unemployment", "the unemployment rate rose", "the unemployment rate fell"), "PAYEMS": (1, "Hiring", "hiring picked up", "hiring slowed"),
+           "RSAFS": (1, "Consumer spending", "spending picked up", "spending cooled"), "ICSA": (-1, "Layoff claims", "jobless claims rose", "jobless claims fell"),
            "UMCSENT": (1, "Consumer sentiment", "consumer mood is improving", "consumer mood is worsening")}
     # these are changes (monthly sales growth, jobs added), so the sign of the reading itself matters: slower growth is
     # still growth, and only a drop is a negative
     GROWTH = {"RSAFS": ("spending", "rose", "fell"), "PAYEMS": ("employers", "added jobs", "cut jobs")}
+    # moves smaller than these are noise: no direction word and no positive / negative tag (audit F-M6)
+    NOISE = {"UMCSENT": 1.0, "ICSA": 10.0}
     reads = []
     for row in latest:
         pol = POL.get(row["id"])
@@ -1936,6 +1941,8 @@ def _indicator_reads(latest):
                 sig, txt = "mix", f"{who[0].upper() + who[1:]} still {up}, but more slowly ({row['act']}, after {row['prior']})."
         elif abs(diff) < 1e-9:
             sig, txt = "mix", f"Unchanged from {row['prior']}."
+        elif abs(diff) < NOISE.get(row["id"], 0):
+            sig, txt = "mix", f"Little changed ({row['act']}, after {row['prior']})."
         else:
             good = (diff > 0) == (pol[0] > 0)
             sig = "pos" if good else "neg"
