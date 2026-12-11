@@ -3,7 +3,7 @@
 // positions for a classic top-down chart (oldest generation at the top, couples side by side, children hanging
 // below their parents). worker/family-pages.js draws the result.
 
-export const BOX = { w: 184, h: 80 };   // one name plaque
+export const BOX = { w: 204, h: 86 };   // one name plaque (sized so names read at 19px and years at 15px)
 const SPOUSE_GAP = 26;                    // between husband and wife (room for the marriage link)
 const UNIT_GAP = 40;                      // between neighbouring couples or single people
 const ROW_H = 148;                        // top of one generation to the top of the next

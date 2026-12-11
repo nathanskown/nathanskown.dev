@@ -34,7 +34,7 @@ a:hover{text-decoration-color:currentColor}
 .dead{display:inline-block;margin-left:4px;padding:0 6px;border:1px dashed var(--ink3);font:600 12px/1.6 var(--sans);letter-spacing:.06em;color:var(--ink2);white-space:nowrap}
 ::selection{background:var(--ink);color:var(--bg)}
 .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:9}.skip:focus{top:12px}
-.eyebrow,.label{font:600 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+.eyebrow,.label{font:600 15px/1.4 var(--sans);letter-spacing:.01em;color:var(--ink2)}
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.2) blur(14px);backdrop-filter:saturate(1.2) blur(14px);border-bottom:1px solid var(--line)}
 .top-in{max-width:1240px;margin:0 auto;padding:8px 28px;display:flex;align-items:center;gap:20px}
 .mark{font:500 21px/1 var(--serif);letter-spacing:-.01em;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:10px;min-height:44px}
@@ -44,26 +44,26 @@ header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg
 .search input:focus{border-color:var(--ink)}
 .search input::placeholder{color:var(--ink3)}
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:2}
-.out{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--ink2);text-decoration:none;white-space:nowrap;font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.out{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--ink2);text-decoration:none;white-space:nowrap;font:600 16px var(--sans)}
 .out:hover{color:var(--ink)}
 main{max-width:1240px;margin:0 auto;padding:40px 28px 96px}
-.crumb{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink2);text-decoration:none;font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;margin:-12px 0 12px}
+.crumb{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink2);text-decoration:none;font:600 16px var(--sans);margin:-12px 0 12px}
 .crumb:hover{color:var(--ink)}
 h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5.2vw,60px);line-height:1.04;letter-spacing:-.02em;margin:0 0 10px;overflow-wrap:anywhere}
 .lede{color:var(--ink2);margin:0 0 28px;font-size:17px}
 .card{border-top:1px solid var(--ink);margin:0 0 56px}
 .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0 0}
-.card-h h2{margin:0;font:600 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.card-h h2{margin:0;font:600 17px/1.4 var(--sans);color:var(--ink)}
 .card-h .meta{color:var(--ink3);font-size:14px}
 .card-b{padding:22px 0 0}
 .muted{color:var(--ink2)}
 .note{color:var(--ink3);font-size:14px}
-.b{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:2px;font:600 12px/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;vertical-align:middle;border:1px solid var(--ink)}
+.b{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:2px;font:600 14px/1.6 var(--sans);letter-spacing:.02em;white-space:nowrap;vertical-align:middle;border:1px solid var(--ink)}
 .b{border-color:var(--line2);color:var(--ink2)}
 .b.ok::before{content:"";width:5px;height:9px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg);margin-right:2px}
 .b.warn{border-style:dashed;border-color:var(--ink3);color:var(--ink)}
 dl.v{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:12px 28px;margin:0}
-dl.v dt{color:var(--ink3);font:600 12px/1.9 var(--sans);letter-spacing:.14em;text-transform:uppercase}dl.v dd{margin:0;overflow-wrap:anywhere}
+dl.v dt{color:var(--ink2);font:600 15px/1.9 var(--sans)}dl.v dd{margin:0;overflow-wrap:anywhere}
 dl.v dd a{display:inline-flex;align-items:center;min-height:44px}
 .bio{margin:0;max-width:66ch;white-space:pre-line;font-size:18px;line-height:1.7}
 .who{padding:12px 0;line-height:1.5}
@@ -79,7 +79,7 @@ dl.v dd a{display:inline-flex;align-items:center;min-height:44px}
 .tile:hover img{transform:scale(1.04)}
 .tile .doc{font:600 12px var(--sans);letter-spacing:.16em;color:var(--ink3)}
 .tile .t{font:500 17px/1.35 var(--serif);overflow-wrap:anywhere}
-.tile .d{display:block;color:var(--ink3);font:13px/1.5 var(--sans);margin-top:4px}
+.tile .d{display:block;color:var(--ink2);font:15px/1.5 var(--sans);margin-top:4px}
 .stage{background:var(--stage);display:flex;justify-content:center;padding:32px}
 .full{display:block;max-width:100%;max-height:82vh;height:auto;box-shadow:0 20px 60px rgba(0,0,0,.18)}
 iframe.pdf{width:100%;height:80vh;border:0;background:#fff}
@@ -90,19 +90,24 @@ iframe.pdf{width:100%;height:80vh;border:0;background:#fff}
 .login{width:100%;max-width:400px;padding:8px 0 0;border-top:1px solid var(--ink)}
 .login h1{font-size:44px;margin:18px 0 6px}
 .login form{display:flex;flex-direction:column;gap:12px;margin-top:28px}
-.login label{font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.login label{font:600 16px var(--sans);color:var(--ink2)}
 .login input[type=password]{min-height:50px;font-size:16px;padding:0 14px;border:1px solid var(--line2);border-radius:2px;background:transparent;color:var(--ink);outline:0;transition:border-color .2s}
 .login input[type=password]:focus{border-color:var(--ink)}
-.login button{min-height:50px;border:0;border-radius:2px;background:var(--ink);color:var(--bg);font:600 13px var(--sans);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:opacity .2s}
+.login button{min-height:50px;border:0;border-radius:2px;background:var(--ink);color:var(--bg);font:600 17px var(--sans);cursor:pointer;transition:opacity .2s}
 .login button:hover{opacity:.86}
 .err{color:var(--bad);margin:0;font-size:15px}
-footer{max-width:1240px;margin:0 auto;padding:28px 28px 40px;color:var(--ink3);font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;border-top:1px solid var(--line)}
+footer{max-width:1240px;margin:0 auto;padding:28px 28px 40px;color:var(--ink3);font:15px/1.6 var(--sans);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;border-top:1px solid var(--line)}
+.sbtn{display:none}
 @media (max-width:640px){
 body{font-size:17px}
+header.top{position:static}
 .top-in{flex-wrap:wrap;padding:6px 18px;gap:2px 12px}
-.search{order:3;flex-basis:100%;max-width:none;margin:0 0 8px}
-.out{margin-left:auto}
-.out.lo{margin-left:18px}
+.mark{font-size:19px}
+.sbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto}
+.sbtn svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2}
+.search{display:none;order:3;flex-basis:100%;max-width:none;margin:0 0 8px}
+.search:target,.search:focus-within,.search:has(input:not(:placeholder-shown)){display:block}
+.out.lo{display:none}
 main{padding:28px 18px 64px}
 footer{padding:24px 18px 32px}
 dl.v{grid-template-columns:1fr;gap:2px}dl.v dd{margin-bottom:12px}
@@ -115,7 +120,8 @@ const SEARCH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11"
 function shell({ title, body, signedIn = true, sub = "", q = "", wide = false, script = "" }) {
   const top = signedIn
     ? `<header class="top"><div class="top-in"><a class="mark" href="/family/">Family Archive</a>`
-      + `<form class="search" method="get" action="/family/" role="search">${SEARCH_ICON}<input id="q" name="q" type="search" value="${esc(q)}" placeholder="Search by name" aria-label="Search by name" autocomplete="off" enterkeyhint="search"></form>`
+      + `<a class="sbtn" href="#sf" aria-label="Search by name">${SEARCH_ICON}</a>`
+      + `<form class="search" id="sf" method="get" action="/family/" role="search">${SEARCH_ICON}<input id="q" name="q" type="search" value="${esc(q)}" placeholder="Search by name" aria-label="Search by name" autocomplete="off" enterkeyhint="search"></form>`
       + `<a class="out" href="/family/people">People A–Z</a><a class="out lo" href="/family/logout">Log out</a></div></header>`
     : "";
   return `<!doctype html>
@@ -137,7 +143,7 @@ ${top}
 ${sub}
 ${body}
 </main>
-${signedIn ? `<footer${wide ? ' class="wide"' : ""}>Private. Shared only with family.</footer>` : ""}
+${signedIn ? `<footer${wide ? ' class="wide"' : ""}><span>Private. Shared only with family.</span><a href="/family/logout">Log out</a></footer>` : ""}
 ${script}
 </body>
 </html>`;
@@ -222,7 +228,7 @@ footer.wide{max-width:none}
 .lines{display:flex;gap:0;flex-wrap:wrap;margin:0 auto;max-width:1600px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
 .lines a{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:68px;padding:10px 22px 10px 0;margin-right:22px;text-decoration:none;color:var(--ink2);transition:color .3s var(--ease)}
 .lines a .s{font:500 21px/1.15 var(--serif);color:var(--ink);display:flex;align-items:center;gap:9px}
-.lines a small{font:600 11.5px var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.lines a small{font:500 15px var(--sans);color:var(--ink2)}
 .lines a .n{font:400 13px var(--sans);color:var(--ink3);font-variant-numeric:tabular-nums}
 .lines a::after{content:"";position:absolute;left:0;right:22px;bottom:-1px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
 .lines a:hover::after{transform:scaleX(.35)}
@@ -244,9 +250,9 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .pl .i{display:none}
 .pl .band{fill:var(--lm)}
 .pl.l0 .band{fill:var(--l0)}.pl.l1 .band{fill:var(--l1)}.pl.l2 .band{fill:var(--l2)}.pl.l3 .band{fill:var(--l3)}
-.pl .nm{fill:var(--ink);font-family:var(--serif);font-size:17px;font-weight:500}
-.pl .sn{fill:var(--ink);font-family:var(--serif);font-size:17px}
-.pl .yr{fill:var(--ink3);font-family:var(--sans);font-size:12.5px;letter-spacing:.06em}
+.pl .nm{fill:var(--ink);font-family:var(--serif);font-size:19px;font-weight:500}
+.pl .sn{fill:var(--ink);font-family:var(--serif);font-size:19px}
+.pl .yr{fill:var(--ink2);font-family:var(--sans);font-size:15px;letter-spacing:.02em}
 .pl.unc .o{stroke-dasharray:4 3}
 .pl.me .o{fill:var(--ink);stroke:var(--ink)}
 .pl.me .nm,.pl.me .sn{fill:var(--bg)}
@@ -260,7 +266,7 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .edges .m{stroke-width:1.1}
 .edges .u{stroke-dasharray:6 5}
 .edges .ring{fill:var(--paper);stroke:var(--frame);stroke-width:1.1;vector-effect:non-scaling-stroke}
-.edges .lz{fill:var(--ink3);font:600 13px var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.edges .lz{fill:var(--ink2);font:600 16px var(--sans);letter-spacing:.02em}
 .edges .lzl{stroke:var(--line2);stroke-dasharray:2 6}
 .hl .pl:not(.hi){opacity:.16}
 .hl .pl.gone{opacity:0}
@@ -281,8 +287,9 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 @keyframes rise{from{opacity:0}}
 .intro .edges.on path:not(.u){stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s ease-out forwards .3s}
 @keyframes draw{to{stroke-dashoffset:0}}
-.tools,.find,.hint,.views{display:none}
-.js .views{display:flex;flex-wrap:wrap;gap:10px;max-width:1600px;margin:0 auto 14px}
+.tools,.hint,.views button{display:none}
+.views{display:flex;flex-wrap:wrap;gap:10px;max-width:1600px;margin:0 auto 14px}
+.js .views button{display:inline-block}
 .views button{min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer}
 .views button:hover{background:var(--ink);color:var(--bg)}
 .js .tools{display:flex;position:absolute;right:18px;bottom:18px;flex-direction:column;z-index:2;border:1px solid var(--ink);background:var(--bg)}
@@ -290,19 +297,26 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .tools button:last-child{border-bottom:0}
 .tools button:hover{background:var(--ink);color:var(--bg)}
 .tools svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
-.js .find{display:block;position:absolute;left:18px;top:18px;width:min(340px,calc(100% - 36px));z-index:3}
+.find{display:none}
+.js .find{display:block;position:relative;max-width:1600px;margin:0 auto 14px;z-index:4}
+.js .find input{max-width:480px}
+.find ul{position:absolute;left:0;width:min(480px,100%)}
 .find input{width:100%;min-height:46px;font-size:16px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}
 .find input::placeholder{color:var(--ink3)}
 .find ul{list-style:none;margin:-1px 0 0;padding:0;border:1px solid var(--ink);background:var(--bg);max-height:50vh;overflow:auto}
 .find ul:empty{display:none}
 .find button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;font:500 17px var(--serif)}
 .find li:last-child button{border-bottom:0}
-.find button span{color:var(--ink3);font:13px var(--sans);white-space:nowrap}
+.find button span{color:var(--ink2);font:15px var(--sans);white-space:nowrap}
 .find button:hover,.find button.sel{background:var(--ink);color:var(--bg)}
 .find button:hover span,.find button.sel span{color:inherit;opacity:.7}
-.js .hint{display:block;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;padding:8px 14px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);font:600 11.5px var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity 1s}
+.js .hint{display:block;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;padding:8px 14px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);font:500 15px var(--sans);white-space:nowrap;pointer-events:none;transition:opacity 1s}
 .hint.off{opacity:0}
-.key{max-width:1600px;margin:14px auto 0;display:flex;gap:10px 26px;flex-wrap:wrap;color:var(--ink3);font-size:13px}
+.tch{display:none}
+@media (hover:none){.hov{display:none!important}.tch{display:inline}.key .tch{display:inline-flex}}
+.views a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font:600 15px/1 var(--sans)}
+.views a:hover{background:var(--ink);color:var(--bg)}
+.key{max-width:1600px;margin:14px auto 0;display:flex;gap:10px 26px;flex-wrap:wrap;color:var(--ink2);font-size:16px}
 .key span{display:inline-flex;align-items:center;gap:8px}
 .key i{display:inline-block;width:24px;height:13px;border:1px solid var(--ink);background:var(--plaque)}
 .key i.u{border-style:dashed}.key i.r{background:var(--ink)}
@@ -320,8 +334,9 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 main.wide{padding:24px 14px 30px}
 .tree-head{margin-bottom:14px}
 .tree-head .lede{text-align:left}
-.lines{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.lines a{flex:none;min-height:62px;margin-right:18px;padding-right:18px}
+.lines{display:grid;grid-template-columns:1fr 1fr}
+.lines a{min-height:62px;margin-right:12px;padding-right:0}
+.lines a::after{right:0}
 .tv{height:calc(100svh - 260px);min-height:440px}
 .js .hint{display:none}
 .big{display:none}
@@ -346,9 +361,9 @@ function plaque(p, pos, cls, delay) {
     + `<a href="/family/p/${esc(p.id)}" aria-label="${esc(label)}">`
     + `<rect class="o" width="${BOX.w}" height="${BOX.h}" rx="1"/><rect class="i" x="4" y="4" width="${BOX.w - 8}" height="${BOX.h - 8}" rx="4"/>`
     + `<rect class="band" x="0" y="0" width="3" height="${BOX.h}"/>`
-    + `<text text-anchor="middle"><tspan class="nm" x="${mid}" y="30">${esc(clip(p.given_name.replace(/"([^"]+)"/g, "“$1”"), 21))}</tspan>`
-    + `<tspan class="sn" x="${mid}" y="50">${esc(clip(last, 22))}</tspan>`
-    + `<tspan class="yr" x="${mid}" y="69">${esc(clip(third, 27))}</tspan></text>`
+    + `<text text-anchor="middle"><tspan class="nm" x="${mid}" y="31">${esc(clip(p.given_name.replace(/"([^"]+)"/g, "“$1”"), 20))}</tspan>`
+    + `<tspan class="sn" x="${mid}" y="54">${esc(clip(last, 21))}</tspan>`
+    + `<tspan class="yr" x="${mid}" y="76">${esc(clip(third, 24))}</tspan></text>`
     + `<title>${esc(label)}</title></a></g>`;
 }
 
@@ -435,7 +450,7 @@ const stop=()=>{cancelAnimationFrame(anim);cancelAnimationFrame(glideRaf);cancel
 function near(l){const L=D.lay[l],ps=(D.home||[]).map(id=>L.p[id]).filter(Boolean);if(ps.length<2)return fit(l);
 const b=box(),pad=b.width<640?20:60,x0=Math.min(...ps.map(p=>p[0])),y0=Math.min(...ps.map(p=>p[1])),x1=Math.max(...ps.map(p=>p[0]))+D.box[0],y1=Math.max(...ps.map(p=>p[1]))+D.box[1];
 let k=clampK(Math.min((b.width-pad*2)/(x1-x0),(b.height-pad*2)/(y1-y0),1));
-const me=L.p[D.home[0]],READ=b.width<640?.6:.7;
+const me=L.p[D.home[0]],READ=b.width<640?.85:1;  // names open at full reading size (19px names, 15px years)
 if(k<READ&&me){k=READ;return{k,x:b.width/2-(me[0]+D.box[0]/2)*k,y:b.height*.66-(me[1]+D.box[1]/2)*k}}
 return{k,x:b.width/2-(x0+x1)/2*k,y:b.height/2-(y0+y1)/2*k}}
 const fit=(l,pad)=>{const L=D.lay[l],b=box();pad=pad==null?(b.width<640?16:44):pad;const k=clampK(Math.min((b.width-pad*2)/L.w,(b.height-pad*2)/L.h,1.1));return{k,x:(b.width-L.w*k)/2,y:(b.height-L.h*k)/2}};
@@ -501,7 +516,7 @@ for(const[id,n]of nodes){const p=L.p[id],a=n.querySelector("a");
 if(p){n.style.transitionDelay=reduce||first?"0s":(Math.min(p[1]/L.h,1)*.22).toFixed(3)+"s";n.style.transform="translate("+p[0]+"px,"+p[1]+"px)";n.classList.remove("gone");n.removeAttribute("aria-hidden");a.setAttribute("tabindex",a===rove?"0":"-1")}
 else{n.style.transitionDelay="0s";n.classList.add("gone");n.setAttribute("aria-hidden","true");a.setAttribute("tabindex","-1");if(a===rove)rove=null}}
 if(!rove){rove=svg.querySelector(".pl:not(.gone) a");if(rove)rove.setAttribute("tabindex","0")}
-cur=l;if(count)count.textContent=L.n+(L.n===1?" person":" people");
+cur=l;if(count)count.textContent=L.n+(l==="all"?" on the tree":" in this line");
 if(!first){history.replaceState(null,"",l==="all"?location.pathname:"?line="+encodeURIComponent(l));to(fit(l),1100)}}
 for(const a of chips)a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();hi(null);used();show(a.dataset.l,false)});
 function fly(id,pulse){const p=D.lay[cur].p[id];if(!p)return;const b=box(),k=Math.max(v.k,b.width<640?.75:.95);
@@ -549,8 +564,11 @@ export async function renderHome(db, q, line = "", focus = "") {
       + (also.length ? `<h3 class="label">Mentioned in the research notes of</h3><ul class="hits">${also.map((p) => `<li><div class="who">${whoLine(p, relOf(p))}</div></li>`).join("")}</ul>` : ""),
       `${hits.length} found`) + `</div>`;
   }
+  // people with at least one recorded link are drawn on the tree; the rest are listed under it
+  const linkedAll = new Set(rels.flatMap((r) => [r.person_a, r.person_b]));
+  const onTree = persons.filter((p) => linkedAll.has(p.id) || p.id === stored).length;
   const head = `<div class="tree-head"><div><p class="eyebrow">The family archive · four lines</p><h1>The Family Tree</h1></div>`
-    + `<p class="lede"><span id="count">${persons.length} ${persons.length === 1 ? "person" : "people"}</span> · ${(counts && counts.items) || 0} photos, documents and clippings · updated ${esc(day(updated))}</p></div>`;
+    + `<p class="lede">${persons.length} ${persons.length === 1 ? "person" : "people"} (<span id="count">${onTree} on the tree</span>) · ${(counts && counts.items) || 0} photos, documents and clippings · updated ${esc(day(updated))}</p></div>`;
   if (!persons.length) {
     return shell({ title: "Family archive", body: head + results + panel(2, "Tree", `<p class="muted">No one has been added yet.</p>`), q: query, wide: true });
   }
@@ -588,13 +606,13 @@ export async function renderHome(db, q, line = "", focus = "") {
     nm: Object.fromEntries(persons.filter((p) => !apart.includes(p)).map((p) => [p.id, [displayName(p), years(p), otherNames(p)]])),
   };
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
-  const tree = `<section class="tv" id="tv" tabindex="0" aria-label="Family tree. Drag to move, pinch or scroll to zoom, press a name to open it. With a keyboard, tab to a name, then use the arrow keys to move to parents, children and the same generation.">`
-    + `<div class="find"><input id="find-q" type="search" placeholder="Find someone on the tree" aria-label="Find someone on the tree" autocomplete="off" enterkeyhint="go"><ul id="find-l"></ul></div>`
+  const finder = `<div class="find"><input id="find-q" type="search" placeholder="Find someone on the tree" aria-label="Find someone on the tree" autocomplete="off" enterkeyhint="go"><ul id="find-l"></ul></div>`;
+  const tree = finder + `<section class="tv" id="tv" tabindex="0" aria-label="Family tree. Drag to move, pinch or scroll to zoom, press a name to open it. With a keyboard, tab to a name, then use the arrow keys to move to parents, children and the same generation.">`
     + `<svg id="tree" xmlns="http://www.w3.org/2000/svg" width="${L.width}" height="${L.height}" viewBox="0 0 ${L.width} ${L.height}" role="group" aria-label="Family tree">`
     + `<g id="cam">${edges}${plaques}</g></svg>`
     + `<div class="tools"><button type="button" id="zin" aria-label="Zoom in">${ZOOM_ICONS.in}</button><button type="button" id="zout" aria-label="Zoom out">${ZOOM_ICONS.out}</button><button type="button" id="zfit" aria-label="Show the whole tree">${ZOOM_ICONS.fit}</button></div>`
-    + `<p class="hint" id="hint">Drag to move · scroll or pinch to zoom · press a name to open it</p></section>`
-    + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Unconfirmed</span><span><i class="r"></i>${esc(byId.get(view.root) ? byId.get(view.root).given_name : "")}</span><span>Point at a name to see their direct line</span><span>Zoomed out, colours show the four family lines</span></div>`;
+    + `<p class="hint" id="hint"><span class="hov">Drag to move · scroll to zoom · click a name to open it</span><span class="tch">Tap a name to open it · use + and − to zoom</span></p></section>`
+    + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Unconfirmed</span><span><i class="r"></i>${esc(byId.get(view.root) ? byId.get(view.root).given_name : "")}</span><span class="hov">Point at a name to see their direct line</span><span class="tch">Tap a name to open their page · drag with one finger to move</span><span>Zoomed out, colours show the four family lines</span></div>`;
   const general = context.length ? `<section class="ctx" aria-labelledby="ctx-h"><h2 id="ctx-h" class="label">Also in the archive</h2>`
     + `<p class="note">Research notes and links that are not tied to one person.</p>`
     + context.map((c) => c.kind === "note"
@@ -606,7 +624,7 @@ export async function renderHome(db, q, line = "", focus = "") {
   const apartHtml = apart.length ? `<section class="ctx" aria-labelledby="apart-h"><h2 id="apart-h" class="label">Also in the archive, not connected to the tree</h2>`
     + `<p class="note">No family link is recorded for these people yet.</p><ul class="hits">${apart.map((p) => `<li><div class="who">${whoLine(p)}</div></li>`).join("")}</ul></section>` : "";
   const rootP = view.root ? view.g.byId.get(view.root) : null;
-  const views = rootP ? `<div class="views"><button type="button" id="vhome">Start with ${esc(nick(rootP))}</button><button type="button" id="vall">Show the whole tree</button></div>` : "";
+  const views = rootP ? `<div class="views"><button type="button" id="vhome">Start with ${esc(nick(rootP))}</button><button type="button" id="vall">Show the whole tree</button><a href="/family/people">List view: everyone A–Z</a></div>` : `<div class="views"><a href="/family/people">List view: everyone A–Z</a></div>`;
   const body = `<style>${TREE_CSS}</style>` + head + chips + results + views + tree + apartHtml + general;
   const script = `<script type="application/json" id="tree-data">${json}</script><script>${TREE_JS}</script>`;
   return shell({ title: query ? `Search: ${query}` : "Family tree", body, q: query, wide: true, script });
@@ -653,17 +671,17 @@ main{max-width:1080px}
 .hero .name{font-size:clamp(46px,8.4vw,108px);line-height:.94;letter-spacing:-.035em;margin:18px 0 16px;font-weight:500}
 .hero .aka{font:italic 400 clamp(19px,2.2vw,24px)/1.3 var(--serif);color:var(--ink2);margin:0 0 8px}
 .hero .span{font:300 clamp(26px,3.6vw,40px)/1.1 var(--serif);margin:0;font-variant-numeric:lining-nums;letter-spacing:-.01em}
-.hero .rel{margin:26px 0 0;display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:9px 16px;border:1px solid var(--ink);font:500 15px/1.3 var(--sans)}
+.hero .rel{margin:26px 0 0;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 18px;border:1px solid var(--ink);font:400 20px/1.45 var(--serif);max-width:40em}
 .hero .rel a{text-decoration-color:var(--line2)}
 .hero.pic{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:56px;align-items:end}
 .portrait{display:block;margin:0}
 .portrait .im{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--soft)}
 .portrait img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
 .portrait .im:hover img{transform:scale(1.03)}
-.portrait figcaption{margin-top:10px;font-size:13px;line-height:1.45;color:var(--ink3)}
+.portrait figcaption{margin-top:10px;font-size:15px;line-height:1.45;color:var(--ink3)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));margin:0 0 72px;border-top:1px solid var(--ink)}
 .facts>div{padding:18px 24px 22px 0;border-bottom:1px solid var(--line)}
-.facts dt{font:600 14px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+.facts dt{font:600 16px/1.4 var(--sans);color:var(--ink2)}
 .facts dd{margin:8px 0 0;font:400 21px/1.35 var(--serif);overflow-wrap:anywhere}
 .facts dd .b{margin-top:4px}
 .story{margin:0 0 80px}
@@ -674,8 +692,13 @@ main{max-width:1080px}
 .ev:last-child{border-bottom:0}
 .ev h3{margin:0 0 10px;font:500 19px/1.3 var(--serif)}
 .ev p{margin:0;max-width:66ch;font-size:17px;line-height:1.75;color:var(--ink2);overflow-wrap:anywhere}
-.ev .more-notes summary{cursor:pointer;margin:12px 0 0;font:600 14px/1.4 var(--sans);letter-spacing:.04em;min-height:44px;display:flex;align-items:center}
+.ev .more-notes summary{cursor:pointer;margin:12px 0 0;font:600 16px/1.4 var(--sans);min-height:44px;display:flex;align-items:center}
 .ev .more-notes p{margin-top:8px}
+.ev .more-notes summary{list-style:none;gap:10px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.ev .more-notes summary::-webkit-details-marker{display:none}
+.ev .more-notes summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid var(--ink);font:500 18px/1 var(--sans);text-decoration:none}
+.ev .more-notes[open]>summary::before{content:"−"}
+.ev .cites{margin:8px 0 0;padding-left:1.2em;max-width:66ch;font-size:16px;line-height:1.65;color:var(--ink2);overflow-wrap:anywhere}.ev .cites li{margin:0 0 6px}
 .hero .rel .sep{color:var(--ink3)}
 .muted{color:var(--ink3)}
 .fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px 48px}
@@ -686,7 +709,7 @@ main{max-width:1080px}
 .pc{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;text-decoration:none;min-height:30px}
 .pc .pn{font:500 21px/1.25 var(--serif)}
 .pc:hover .pn{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-.pc .py{font-size:14px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.pc .py{font-size:16px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .fam .why{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:15px;color:var(--ink3);overflow-wrap:anywhere}
 .notes details{border-bottom:1px solid var(--line)}
 .notes details:last-child{border-bottom:0}
@@ -697,7 +720,7 @@ main{max-width:1080px}
 .notes details p{margin:0 0 22px;max-width:66ch;font-size:17px;line-height:1.75;color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere}
 ol.src{margin:0;padding:0;list-style:none;counter-reset:s;columns:2 340px;column-gap:48px}
 ol.src li{counter-increment:s;break-inside:avoid;display:grid;grid-template-columns:2.4em minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.55;color:var(--ink2);overflow-wrap:anywhere}
-ol.src li::before{content:counter(s,decimal-leading-zero);font:600 12px/2 var(--sans);letter-spacing:.08em;color:var(--ink3)}
+ol.src li::before{content:counter(s,decimal-leading-zero);font:600 15px/1.6 var(--sans);color:var(--ink3)}
 .living{font:italic 400 19px var(--serif);color:var(--ink2);margin:0 0 64px}
 .colophon{margin-top:24px;color:var(--ink3);font-size:14px;overflow-wrap:anywhere}
 @media (max-width:640px){
@@ -908,14 +931,48 @@ const withMark = (t, c) => (t ? { v: String(t).replace(/^(Born|Died|Buried)\s+/i
 
 // A3: when the badge already says Confirmed or Unconfirmed, the text does not start with the same word.
 // D4: a long entry shows its opening and folds the rest behind "Read the research notes".
+// Record citations in brackets ("(Confirmed, a compiled Social Security NUMIDENT and Death Master File index …)") are
+// hard going for a family reader. They move, word for word, into a "Where this comes from" fold under the entry. A
+// bracket that carries a label different from the entry's own badge leaves that label behind in the sentence, so an
+// Unconfirmed detail inside a Confirmed entry (or the reverse) still reads as such.
+const CITE = /^\((?:Confirmed|Unconfirmed)\b|\b(?:index|indexed|NUMIDENT|Death Master|entry|census|certificate|register|record|registry|page|film|FamilySearch|Find a Grave|obituary|newspaper|https?:\/\/|[a-z0-9-]+\.(?:org|gov|com|net))\b/i;
+export function splitCites(t, conf = "") {
+  let main = "", depth = 0, start = -1;
+  const cites = [];
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (ch === "(") { if (depth === 0) start = i; depth++; continue; }
+    if (ch === ")" && depth > 0) {
+      depth--;
+      if (depth === 0) {
+        const grp = t.slice(start, i + 1);
+        if (grp.length > 24 && CITE.test(grp)) {
+          cites.push(grp.slice(1, -1).trim());
+          const lab = /^\((Confirmed|Unconfirmed)\b/i.exec(grp);
+          main = main.replace(/\s+$/, "");
+          if (lab && lab[1].toLowerCase() !== String(conf).toLowerCase()) main += ` (${lab[1][0].toUpperCase()}${lab[1].slice(1).toLowerCase()})`;
+        } else main += grp;
+      }
+      continue;
+    }
+    if (depth === 0) main += ch;
+  }
+  if (depth > 0) main += t.slice(start); // an unclosed bracket stays as written
+  main = main.replace(/\s+([.,;:])/g, "$1").replace(/([A-Za-z])\.([.,;])/g, "$1$2").replace(/ {2,}/g, " ").trim();
+  return main.length >= 20 && cites.length ? { main, cites } : { main: t, cites: [] };
+}
+
 function evText(e) {
   let t = String(e.text || "");
   const m = /^(Confirmed|Unconfirmed)[:,]?\s+(.+)$/s.exec(t);
   if (m && e.conf && m[1].toLowerCase() === e.conf.toLowerCase()) t = m[2][0].toUpperCase() + m[2].slice(1);
-  if (t.split(/\s+/).length <= 140) return `<p>${linkify(t)}</p>`;
+  const { main, cites } = splitCites(t, e.conf);
+  const where = cites.length ? `<details class="more-notes"><summary>Where this comes from</summary><ul class="cites">${cites.map((c) => `<li>${linkify(c)}</li>`).join("")}</ul></details>` : "";
+  t = main;
+  if (t.split(/\s+/).length <= 140) return `<p>${linkify(t)}</p>${where}`;
   const cut = /^([\s\S]{200,700}?[.;])\s+(?=[A-Z(“"])([\s\S]+)$/.exec(t);
-  if (!cut) return `<p>${linkify(t)}</p>`;
-  return `<p>${linkify(cut[1])}</p><details class="more-notes"><summary>Read the research notes</summary><p>${linkify(cut[2])}</p></details>`;
+  if (!cut) return `<p>${linkify(t)}</p>${where}`;
+  return `<p>${linkify(cut[1])}</p><details class="more-notes"><summary>Read the research notes</summary><p>${linkify(cut[2])}</p></details>${where}`;
 }
 // the export's own name for itself is not a source a relative can use: leave it out of family rows (D7)
 const plainSource = (src) => String(src || "").replace(/(?:^|;\s*)[^;]*\(researcher's export\)\s*$/, "").replace(/^No source recorded in the researcher's export$/, "").trim();
@@ -971,7 +1028,7 @@ export async function renderPerson(db, id) {
     ? `${esc(chain.role)} of ${who(chain.who)}${chain.term ? `, ${esc(nick(rootP))}’s ${esc(chain.term)}` : chain.who === root ? "" : ""}${chain.unc ? ` ${badge("unconfirmed")}` : ""}`
     : "";
   const termHtml = rel && rootP && rel.text !== "relative" && !rel.role ? `${esc(nick(rootP))}’s ${esc(rel.text)}` : "";
-  const relHtml = [termHtml, chainHtml].filter(Boolean).join(`<span class="sep" aria-hidden="true">—</span>`) || (rel && rootP ? `${esc(nick(rootP))}’s relative` : "");
+  const relHtml = [termHtml, chainHtml].filter(Boolean).map((x) => `<span>${x}</span>`).join(`<span class="sep" aria-hidden="true">—</span>`) || (rel && rootP ? `${esc(nick(rootP))}’s relative` : "");
 
   const name = displayName(p);
   const bioV = p.is_living ? {} : parseBio(p.bio).vitals;
