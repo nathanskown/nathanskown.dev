@@ -130,6 +130,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a class="t-fkey" href="Screener.dc.html">Screener</a>
 <a class="t-fkey" href="Fed.dc.html">Fed</a>
 <a class="t-fkey" href="Calendar.dc.html">Index dates</a>
+<a class="t-fkey" href="Notes.dc.html">Notes</a>
 </nav>
 <div class="t-sub">
 <span>{{seasonTitle}}</span>
@@ -185,7 +186,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section class="t-card" aria-label="Beat rate by sector" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <h2 style="margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">EPS beat rate by sector</h2>
-<div style="color: #A87933; font-size:var(--fs); margin-bottom: 12px">Share of S&amp;P 500 reporters beating the consensus EPS estimate · count of reporters · small samples early in the season</div>
+<div style="color: #A87933; font-size:var(--fs); margin-bottom: 12px">Share of S&amp;P 500 reporters beating the consensus EPS estimate · count of reporters{{sampleNote}}</div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{sectorRows}}" as="r" hint-placeholder-count="11">
 <div style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 96px; align-items: center; gap: 12px; font-size: var(--fs)">
@@ -202,10 +203,13 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h2 style="margin: 0; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Market themes in the news</h2>
 <span style="color: #A87933; font-size:var(--fs)">{{themeNote}}</span>
 </div>
+<sc-if value="{{hasGuide}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 16px">
 <div style="background: #0E0A05; border: 1px solid #382811; padding: 10px 12px"><div style="font-size:var(--fs); color: #C99442">Guidance raised</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 22px; color: #4ADE80">{{raised}}</div><div style="font-size:var(--fs); color: #A87933">headlines</div></div>
 <div style="background: #0E0A05; border: 1px solid #382811; padding: 10px 12px"><div style="font-size:var(--fs); color: #C99442">Guidance lowered</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 22px; color: #FF5F56">{{lowered}}</div><div style="font-size:var(--fs); color: #A87933">headlines</div></div>
 </div>
+</sc-if>
+<sc-if value="{{noGuide}}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 16px; font-size: var(--fs); color: #A87933">No headlines about raised or lowered guidance in this window.</p></sc-if>
 <sc-for list="{{themes}}" as="t" hint-placeholder-count="6">
 <div style="padding: 7px 0">
 <div style="display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs)"><span>Mentions “{{t.n}}”</span><span style="font-family: 'IBM Plex Mono', monospace; color: #FFD89D">{{t.pct}}</span></div>
@@ -388,7 +392,7 @@ class Component extends DCLogic {
     });
     var todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
     var ernWatch = st.ernWatch !== undefined ? st.ernWatch : PREFS.get('fin.ernWatch', false);
-    var wl = PREFS.get('fin.watch', ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL']);
+    var wl = PREFS.get('fin.watch', ['AAPL', 'NVDA', 'JPM', 'F', 'GM']);  // one default everywhere: the dashboard's (config.json watchlist)
     var secs = []; (E.upcoming || []).forEach(function (u) { var k = u.sector || 'Other'; if (secs.indexOf(k) < 0) secs.push(k); }); secs.sort();
     var sec = st.sec && secs.indexOf(st.sec) >= 0 ? st.sec : 'all';
     var sectorTabs = [{ id: 'all', label: 'All sectors' }].concat(secs.map(function (k) { return { id: k, label: k }; })).map(function (t) {
@@ -410,7 +414,9 @@ class Component extends DCLogic {
       seasonTitle: (season.label ? season.label + ' ' : '') + 'Earnings Season',
       liveTag: F.updated(E.updated), title: (season.label || '') + ' earnings season', subtitle: subtitle,
       progressText: (P.reported || 0) + ' of ' + (P.total || 500) + ' · ' + Math.round(pct) + '%', progressBar: 'width: ' + pct.toFixed(1) + '%; height: 8px; background: #FFB84D;',
-      weeks: weeks, score: score, sectorRows: sectorRows, themes: themes, raised: TH.raised === undefined ? '—' : String(TH.raised), lowered: TH.lowered === undefined ? '—' : String(TH.lowered),
+      weeks: weeks, score: score, sectorRows: sectorRows, themes: themes, raised: TH.raised === undefined ? '—' : String(TH.raised), hasGuide: !!(TH.raised || TH.lowered), noGuide: TH.raised === 0 && TH.lowered === 0,
+      // "small samples" only while fewer than half the reporters are in
+      sampleNote: (function () { var n = 0; (E.sectors || []).forEach(function (s) { n += s.n || 0; }); return n < 250 ? ' · small samples early in the season' : ''; })(), lowered: TH.lowered === undefined ? '—' : String(TH.lowered),
       themeNote: TH.n ? 'Share of ' + TH.n + ' news headlines (press releases excluded)' + (TH.since ? ' since ' + F.day(TH.since) : '') : 'Builds as headlines accumulate',
       p1Open: st.p1 !== false, p2Open: st.p2 !== false, p1Str: st.p1 !== false ? 'true' : 'false', p2Str: st.p2 !== false ? 'true' : 'false',
       p1Btn: st.p1 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾', p2Btn: st.p2 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾',
