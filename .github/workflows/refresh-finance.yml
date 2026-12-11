@@ -12,6 +12,7 @@ name: Refresh finance data
 on:
   schedule:
     - cron: "7 13-21 * * 1-5"   # market + headlines: hourly through the US trading day (UTC)
+    - cron: "40 13,14 * * 1-5"  # 9:40 AM ET (summer and winter): a first post-open Digest by 9:45 instead of the pre-open one
     - cron: "37 21 * * 1-5"     # market after the close (4:37 PM ET in winter, 5:37 PM in summer)
     - cron: "7 14,22 * * 0,6"   # headlines on weekends
     - cron: "17 11 * * *"       # daily: quotes, earnings, macro (6:17 AM CT in summer)

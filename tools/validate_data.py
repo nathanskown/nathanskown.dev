@@ -116,6 +116,18 @@ def earnings(d, c):
 def digest(d, c):
     c.ok(bool(d.get("date")), "digest has no date")
     c.ok(bool((d.get("auto") or {}).get("story")), "digest has no auto-written story")
+    # an index that hasn't traded this session must not be quoted as today's move (audit 9:45 C1)
+    names = {"ixic": "Nasdaq", "dji": "Dow", "rut": "Russell 2000"}
+    st = (d.get("auto") or {}).get("story") or {}
+    mk = st.get("market") if isinstance(st.get("market"), dict) else {}
+    parts = [st.get("headline") or "", st.get("lede") or ""]
+    parts += [(p.get("lead") or "") + " " + (p.get("body") or "") for p in mk.get("points") or [] if isinstance(p, dict)]
+    parts += [(w.get("h") or "") for w in st.get("wild") or [] if isinstance(w, dict)]
+    txt = " ".join(parts)
+    if not d.get("past"):
+        for k in d.get("staleIndexes") or []:
+            n = names.get(k)
+            c.ok(not n or not re.search(re.escape(n) + r"\s*\(?[+-]\d", txt), f"digest quotes a stale {n} move as today's")
 
 
 def changes(d, c):

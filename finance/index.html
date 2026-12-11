@@ -193,7 +193,12 @@ class Component extends DCLogic {
       ? F.day(idxTime) + ' ' + F.time(new Date(idxTime * 1000 - (idxNY.mins - idxClose) * 60000).toISOString()) + ' ' + window.TZL
       : F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL;
     var stockAsOf = tradeClock ? 'as of ' + tradeClock : '';
-    var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + (ixic ? ' · Nasdaq ' + F.pct(ixic.pct) : '') + (rut ? ' · Russell 2000 ' + F.pct(rut.pct) : '') +
+    // an index whose last trade is from an earlier session than the S&P 500's (Yahoo's ^RUT often lags the open) is
+    // labeled with that session's close, so it never reads as today's move (audit 9:45 C1)
+    var idxDay = function (t) { return t && t.time ? F.nyDate(new Date(t.time * 1000)) : ''; };
+    var oldIdx = function (t) { return !!(t && spx && idxDay(t) && idxDay(spx) && idxDay(t) < idxDay(spx)); };
+    var idxBit = function (n, t) { return t ? ' · ' + n + (oldIdx(t) ? ' (' + F.wday(idxDay(t)) + ' close)' : '') + ' ' + F.pct(t.pct) : ''; };
+    var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + idxBit('Nasdaq', ixic) + idxBit('Russell 2000', rut) +
       (idxTime ? (sessTag ? ' · ' + sessDay + ' close, ' + tradeClock : ' · ' + stockAsOf) : '') : (st.dashboardErr ? 'Market data could not be loaded right now, so prices, movers, sectors, yields and headlines are not shown. Refresh the page to try again.' : 'Loading market data…');
     var macroRows = (M.latest || []).slice(0, 6).map(function (m) {
       // weekly series (jobless claims) are dated by the week they cover, monthly ones by month
