@@ -591,6 +591,16 @@ test("thin pages and next leads; item pages show the viewing copy with the origi
   assert.match(it, /href="\/family-media\/items\/0123456789abcdef\/original\.jpg" download>Download original/);
 });
 
+test("record citations fold under the entry word for word; a different label stays in the sentence", async () => {
+  const pages = await import("../family-pages.js");
+  const t = "Born 1 May 1900 in Faketown (Confirmed, a made-up census index entry, example.org). Buried at Nowhere Hill (Unconfirmed as a burial place, a made-up grave listing on example.com). Lived in Smallville (or nearby).";
+  const r = pages.splitCites(t, "Confirmed");
+  assert.equal(r.main, "Born 1 May 1900 in Faketown. Buried at Nowhere Hill (Unconfirmed). Lived in Smallville (or nearby).");
+  assert.deepEqual(r.cites, ["Confirmed, a made-up census index entry, example.org", "Unconfirmed as a burial place, a made-up grave listing on example.com"]);
+  assert.equal(pages.splitCites("Short (a made-up census index entry).", "").main, "Short (a made-up census index entry).", "too little left: nothing moves");
+  assert.equal(pages.splitCites("A made-up son of Fake Sr. (Confirmed, a made-up census index entry).", "Confirmed").main, "A made-up son of Fake Sr.");
+});
+
 test("public site unchanged: no family headers, no family cookie, same security headers", async () => {
   const env = makeEnv();
   for (const path of ["/", "/finance/", "/sports/", "/music/", "/about/", "/familyx", "/families/", "/wip/"]) {
