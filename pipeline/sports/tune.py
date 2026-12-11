@@ -339,6 +339,11 @@ def home_edge(L, years, p):
     return np.concatenate(out)
 
 
+def shown(L, years):
+    """True for games the site forecasts (neither team is the pooled outsider rating), in run() order."""
+    return np.concatenate([(L.seasons[y].h != L.pool) & (L.seasons[y].a != L.pool) for y in years])
+
+
 def run(L, years, p):
     P, U, A = [], [], []
     for y in years:
@@ -563,11 +568,17 @@ def margin_scale(L, years, p, folds):
     more pro-home than the closing line at home sites but not at neutral ones). So c is fitted on (actual - home edge) ~
     c x (projection - home edge), and the stretched projection is home edge + c x (projection - home edge).
     Adopted when the held-out margin miss is smaller in every season tested and log loss is not measurably worse
-    (no more than 0.0002 worse, or within two standard errors of no change)."""
+    (no more than 0.0002 worse, or within two standard errors of no change).
+    Fitted and scored only on games the site forecasts: games against the pooled outsider team (non-D-I, FCS) are left
+    out. Those are mostly lopsided early-season games the pooled rating compresses badly, and they pulled college
+    basketball's factor up to about 1.2, so games between two D-I teams came out 0.3-0.7 points too pro-home
+    (2023-26 held out; D-I-only factor about 1.05)."""
     P, U, A = run(L, years, p)
     H = home_edge(L, years, p)
+    keep = shown(L, years)
+    P, U, A, H = P[keep], U[keep], A[keep], H[keep]
     P, A = P - H, A - H          # strength part only; added back below
-    Y = np.concatenate([np.full(len(L.seasons[y].m), y) for y in years])
+    Y = np.concatenate([np.full(len(L.seasons[y].m), y) for y in years])[keep]
     pv, ps = p.get("pv"), p.get("ps")
     diffs, rec = [], []
     for hold in folds:

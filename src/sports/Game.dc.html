@@ -302,7 +302,7 @@
 </sc-if>
 
 <section class="t-panel" aria-label="Injuries">
-<div class="t-ph"><h2>Injuries</h2><span class="dim">ESPN game feed</span></div>
+<div class="t-ph"><h2>Injuries</h2><span class="dim">{{injSub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{noInj}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{noInjText}}</div></sc-if>
 <sc-for list="{{inj}}" as="T" hint-placeholder-count="2">
@@ -345,6 +345,7 @@ class Component extends DCLogic {
     var self = this;
     SD.data('model/' + lg + '.json').then(function (m) { self.setState({ model: m }); }, function () {});
     SD.data('teams.json').then(function (x) { self.setState({ index: x }); }, function () {});
+    SD.data('status.json').then(function (x) { self.setState({ status: x }); }, function () {});
     // the house's pick as it was frozen at the start (the track record's log), for live and finished games
     if (id) SD.data('track/pregame_' + lg + '.json').then(function (x) { self.setState({ pregame: x }); }, function () { self.setState({ pregame: { games: {} } }); });
     if (['nba', 'nhl', 'ncaab', 'ncaaf'].indexOf(lg) >= 0 && id) SD.data('model/totals_' + lg + '.json').then(function (x) { self.setState({ totals: x }); }, function () {});
@@ -370,7 +371,7 @@ class Component extends DCLogic {
   load() {
     var self = this;
     SD.summary(this.lg, this.gid).then(function (g) {
-      self.setState({ loading: false, g: g, err: false });
+      self.setState({ loading: false, g: g, err: false, gAt: new Date().toISOString() });
       // ESPN's game feed only carries recent form for some games: fill it from the two teams' own schedules
       if (!self.formAsked && !(g.last5 || []).some(function (x) { return x.games.length; }) && g.away && g.home) {
         self.formAsked = true;
@@ -421,7 +422,7 @@ class Component extends DCLogic {
     var hexOf = function (t, fb) { return '#' + String((idx[t.id] || {}).color || t.color || fb).replace('#', ''); };
     var color = hexOf(H, '12363B'), acolor = hexOf(A, '18434c');
     var vals = {
-      note: g.note, away: side(A), home: side(H), info: info, detail: g.detail,
+      note: g.note, away: side(A), home: side(H), info: info, detail: pre && g.start ? SD.gameDay(g.start) + ' · ' + SD.startTime(g.start, g.tbd) : g.detail,  // never ESPN's raw ET text (audit S-M6)
       score: pre ? 'vs' : (A.score || '0') + '–' + (H.score || '0'),
       status: pre ? SD.gameDay(g.start) + ' · ' + SD.startTime(g.start, g.tbd) + (g.tv ? ' · ' + g.tv : '') : g.detail,
       stStyle: stStyle(g.state), pill: 's-pill ' + (g.state === 'in' ? 'live' : pre ? 'pre' : 'final'),
@@ -482,6 +483,9 @@ class Component extends DCLogic {
           return i === 0 ? 'ratings ' + sgn(x.add) : x.add !== undefined ? x.label + ' ' + sgn(x.add) : x.label + ' → ' + sgn(x.m);
         }).join(' · ') + (p.steps[p.steps.length - 1].m !== p.margin ? ' · win chance blend → ' + sgn(p.margin) : '') + ' = ' + (toss ? 'toss-up' : (fav.abbr || '') + ' by ' + Math.abs(p.margin).toFixed(1)) + '.';
       }
+      // when the ratings behind this were built (audit SP-M4)
+      var asOf = SD.ratingsAsOf(m, (S.status || {}).updated);
+      if (asOf) proj.note += ' Ratings: ' + asOf + '.';
     } else proj.note = !m ? 'The house model file has not loaded.' : (!MA || !MH ? 'One of these teams is outside the divisions the house model rates.' : 'Too few games played this season for a fair projection (needs ' + m.minGp + ' each).');
 
     // stats
@@ -512,7 +516,9 @@ class Component extends DCLogic {
     var TT = S.totals;
     if (TT && TT.games && g.start) {
       var tv = TT.games[String(g.start).slice(0, 16) + '|' + H.id + '|' + A.id];
-      if (tv) { var bt = TT.backtest || {}; tot = { has: true, v: tv[0].toFixed(1), s: (A.abbr || '') + ' ' + tv[2].toFixed(1) + ', ' + (H.abbr || '') + ' ' + tv[1].toFixed(1) + ' · ' + (m && m.unit ? m.unit : 'points') + (bt.maeModel ? ' · misses by ' + (+bt.maeModel).toFixed(1) + ' on average (' + bt.season + ')' : '') }; }
+      if (tv) { var bt = TT.backtest || {}; tot = { has: true, v: tv[0].toFixed(1), s: (A.abbr || '') + ' ' + tv[2].toFixed(1) + ', ' + (H.abbr || '') + ' ' + tv[1].toFixed(1) + ' · ' + (m && m.unit ? m.unit : 'points') + (bt.maeModel ? ' · misses by ' + (+bt.maeModel).toFixed(1) + ' on average (' + bt.season + ')' : '')
+        // the market's miss on the same games, so the model's number isn't read as the best available (audit SP-M8)
+        + (bt.maeLine ? '; the closing total missed by ' + (+bt.maeLine).toFixed(1) + ' on the ' + bt.withLine + ' games with a line' + (bt.lineNote ? ' (' + bt.lineNote + ')' : '') : '') }; }
     }
     if (X && !X.err) {
       var LBL = { rec_yds: 'Rec yards', receptions: 'Receptions', rush_yds: 'Rush yards', pass_yds: 'Pass yards' };
@@ -696,7 +702,7 @@ class Component extends DCLogic {
       moreScoring: scoring.length > 10, scoringOpen: S.allScoring ? 'true' : 'false', moreScoringLabel: S.allScoring ? 'Show the last 10' : 'Show all ' + scoring.length + ' scoring plays',
       toggleScoring: () => this.setState({ allScoring: !S.allScoring }),
       form: form, noForm: !form.length, hasFormPanel: form.length > 0, seriesNote: (g.series || [])[0] || '',
-      inj: inj, noInj: !inj.length, noInjText: lg.indexOf('ncaa') === 0 ? 'ESPN does not publish college injury reports.' : 'No injuries listed for this game.',
+      inj: inj, injSub: 'ESPN game feed' + (S.gAt ? ' · read ' + F.time(S.gAt) + ' ' + window.TZL : ''), noInj: !inj.length, noInjText: lg.indexOf('ncaa') === 0 ? 'ESPN does not publish college injury reports.' : 'No injuries listed for this game.',
       officials: (g.officials || []).join(' · '), hasOfficials: (g.officials || []).length > 0
     });
   }
