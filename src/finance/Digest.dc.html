@@ -196,6 +196,21 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </section>
 
+<sc-if value="{{hasExt}}" hint-placeholder-val="{{ false }}">
+<section class="t-panel" aria-label="{{extTitle}}">
+<div class="t-ph"><h2>{{extTitle}}</h2><span class="dim">{{extNote}}</span></div>
+<div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 4px 18px">
+<sc-for list="{{extRows}}" as="x" hint-placeholder-count="6">
+<div class="t-row" style="display: flex; align-items: center; gap: 10px; padding: 8px 0">
+<a href="{{x.href}}" style="font-weight: 600; color: #ffd89d; width: 52px; flex: none">{{x.t}}</a>
+<span style="flex: 1 1 auto; min-width: 0; font-size: var(--fs)"><span style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.n}}</span><span style="display: block; color: #c99442">{{x.sub}}</span></span>
+<span style="flex: none; text-align: right; font-size: var(--fs); color: {{x.color}}">{{x.chg}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
 <sc-if value="{{hasEd}}" hint-placeholder-val="{{ true }}">
 
 <section class="t-panel" aria-label="Why the market moved">
@@ -304,7 +319,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <tbody>
 <sc-for list="{{data}}" as="d" hint-placeholder-count="5">
 <tr class="t-row" style="text-align: right">
-<th scope="row" style="text-align: left; padding: 8px 8px 8px 0; color: #ffd89d">{{d.n}}<span style="display: block; font-size:var(--fs); font-weight: 400; line-height: 1.4; color: {{d.color}}">{{d.read}}</span></th>
+<th scope="row" style="text-align: left; padding: 8px 8px 8px 0; color: #ffd89d"><a href="{{d.src}}" target="_blank" rel="noopener" title="Open this series on FRED" style="color: #ffd89d">{{d.n}} ↗</a><span style="display: block; font-size:var(--fs); font-weight: 400; line-height: 1.4; color: {{d.color}}">{{d.read}}</span></th>
 <td style="padding: 8px; font-weight: 600; color: {{d.color}}">{{d.a}}</td>
 <td style="padding: 8px 0 8px 8px; color: #c99442">{{d.p}}</td>
 </tr>
@@ -507,6 +522,18 @@ class Component extends DCLogic {
     };
     // before the open futures lead; from 9:30 the cash indexes lead and futures drop to the end (audit 9:45 M5)
     var preOpen = !D.market || D.market === 'pre';
+    // extended-hours movers: only while that window is still the latest trading (pre-market until 9:30, after-hours
+    // until the next open), and only from today's New York date (audit 9:45 limits #5)
+    var X = D.ext || null, nowState = F.mkt().state;
+    if (X) {
+      var xDay = new Date(X.asOf).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      var nyDay = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      if (xDay !== nyDay || (X.kind === 'pre' && nowState !== 'pre') || (X.kind === 'post' && nowState === 'open')) X = null;
+    }
+    var extRows = !X ? [] : [].concat(X.up || [], X.down || []).map(function (x) {
+      return { t: x.sym, href: 'Main.dc.html?sym=' + x.sym, n: x.name, sub: F.usd(x.price, 2) + ' vs. ' + F.usd(x.ref, 2) + ' close · ' + F.time(x.time),
+               chg: F.arrow(x.pct) + ' ' + sgn(x.pct, 2, '%'), color: x.pct >= 0 ? '#4ade80' : '#ff5f56' };
+    });
     var futures = (preOpen ? [].concat(D.futures || [], D.macro || [], D.world || []) : [].concat(D.cash || [], D.macro || [], D.world || [], D.futures || [])).map(mk);
     var week = {};
     (D.calWeek || []).forEach(function (c) { if (c.date > nyToday) (week[c.date] = week[c.date] || []).push(c.name); });
@@ -546,13 +573,15 @@ class Component extends DCLogic {
       dataBand: 'DATA BELOW · SNAPSHOT ' + (D.updated ? F.day(D.updated).toUpperCase() + ' ' + F.time(D.updated) + ' ' + window.TZL : '—') + ' · PRICES DELAYED ~15 MIN · LIVE PRICES ON THE DASHBOARD',
       missing: !!st.err && !D.updated,
       top5: D.top || [],
+      hasExt: extRows.length > 0, extRows: extRows, extTitle: X && X.kind === 'pre' ? 'Pre-Market Movers' : 'After-Hours Movers',
+      extNote: X ? 'largest ' + X.universe + ' S&P 500 companies · last ' + (X.kind === 'pre' ? 'pre-market' : 'after-hours') + ' trade vs. the last close · thin trading, prices can swing · Yahoo Finance, delayed · as of ' + F.time(X.asOf) + ' ' + window.TZL : '',
       futures: futures, futTitle: preOpen ? 'Futures & Overnight' : 'Markets at a Glance',
       futNote: (preOpen ? 'vs prior close' : 'cash indexes first, futures last · vs prior close') + ' · delayed' + (D.updated ? ' · as of ' + F.time(D.updated) + ' ' + window.TZL : ''),
       calToday: D.calToday || [],
       noCalToday: !!D.updated && !(D.calToday || []).length,
       data: (D.latest || []).map(function (d) {
         var rd = ((D.auto || {}).reads || []).filter(function (x) { return x.id === d.id; })[0];
-        return { n: d.n, a: d.act, p: d.prior, read: rd ? rd.read : '', color: rd ? (rd.sig === 'pos' ? UP : rd.sig === 'neg' ? DN : FLAT) : FLAT };
+        return { n: d.n, src: 'https://fred.stlouisfed.org/series/' + encodeURIComponent(d.id || ''), a: d.act, p: d.prior, read: rd ? rd.read : '', color: rd ? (rd.sig === 'pos' ? UP : rd.sig === 'neg' ? DN : FLAT) : FLAT };
       }),
       autoTone: usingAuto ? '' : (D.auto || {}).tone || '',  // the auto story's lede already says the same things
       lvlReads: (D.auto || {}).levels || [],

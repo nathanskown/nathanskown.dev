@@ -261,7 +261,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <tbody>
 <sc-for list="{{macro}}" as="m" hint-placeholder-count="5">
 <tr class="t-row" style="text-align: right">
-<th scope="row" style="text-align: left; padding: 8px 8px 8px 0; color: #ffd89d">{{m.n}}<span style="display: block; color: #c99442; font-size:var(--fs)">{{m.period}}</span><sc-if value="{{m.note}}" hint-placeholder-val="{{ false }}"><span style="display: block; color: #c99442; font-size:var(--fs-sm); font-weight: 400; max-width: 20ch">{{m.note}}</span></sc-if></th>
+<th scope="row" style="text-align: left; padding: 8px 8px 8px 0; color: #ffd89d"><a href="{{m.src}}" target="_blank" rel="noopener" title="Open this series on FRED" style="color: #ffd89d">{{m.n}} ↗</a><span style="display: block; color: #c99442; font-size:var(--fs)">{{m.period}}</span><sc-if value="{{m.note}}" hint-placeholder-val="{{ false }}"><span style="display: block; color: #c99442; font-size:var(--fs-sm); font-weight: 400; max-width: 20ch">{{m.note}}</span></sc-if></th>
 <td class="hi" style="padding: 8px; font-weight: 600">{{m.act}}</td>
 <td style="padding: 8px 0 8px 8px; color: #c99442">{{m.prior}}</td>
 </tr>
@@ -277,7 +277,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h3 style="margin: 16px 0 6px; font-size:var(--fs); font-weight: 500; color: #c99442; letter-spacing: calc(.12em*var(--ls,1))">COMING UP</h3>
 <sc-if value="{{noUpcoming}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size:var(--fs)">No major releases are scheduled in the next few days.</div></sc-if>
 <sc-for list="{{upcoming}}" as="u" hint-placeholder-count="4">
-<div style="display: flex; gap: 10px; font-size: var(--fs); padding: 4px 0"><span style="color: #ffd89d; min-width: 10ch; flex: none">{{u.d}}</span><span style="min-width: 0">{{u.e}}<span class="dim"> · release {{u.tm}}</span></span></div>
+<div style="display: flex; gap: 10px; font-size: var(--fs); padding: 4px 0"><span style="color: #ffd89d; min-width: 10ch; flex: none">{{u.d}}</span><span style="min-width: 0">{{u.e}}<span class="dim"> · {{u.tm}}</span></span></div>
 </sc-for>
 </div>
 </section>
@@ -301,7 +301,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a href="{{mv.href}}" style="font-weight: 600; color: #ffd89d; width: 52px; flex: none">{{mv.t}}</a>
 <span style="flex: 1 1 auto; min-width: 0">
 <span style="display: block; font-size: var(--fs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{mv.n}}</span>
-<span style="display: block; font-size:var(--fs); color: #c99442">{{mv.why}}</span>
+<span style="display: block; font-size:var(--fs); color: #c99442" title="{{mv.volTip}}">{{mv.why}}</span>
 </span>
 <span style="text-align: right; flex: none">
 <span style="display: block; font-size: var(--fs); color: #ffd89d">{{mv.px}}</span>
@@ -471,10 +471,10 @@ class Component extends DCLogic {
     DC.load('/data/finance/quotes/index.json').then(function (j) { self.setState({ qidx: j }); self.loadWatch(); }, function () { self.loadWatch(); });
     DC.load('/data/finance/odds.json').then(function (j) { self.setState({ odds: j }); }).catch(function () { self.setState({ oddsErr: true }); });
     ['dashboard', 'macro', 'earnings'].forEach(function (k) {
-      DC.load('/data/finance/' + k + '.json').then(function (j) { var o = {}; o[k] = j; self.setState(o); }).catch(function () { var o = {}; o[k + 'Err'] = true; self.setState(o); });
+      DC.load('/data/finance/' + k + '.json').then(function (j) { var o = {}; o[k] = j; if (k === 'dashboard') o.dashFile = j; self.setState(o); }).catch(function () { var o = {}; o[k + 'Err'] = true; self.setState(o); });
     });
     this.timer = setInterval(function () {
-      DC.load('/data/finance/dashboard.json').then(function (j) { self.setState({ dashboard: j }); }).catch(function () {});
+      DC.load('/data/finance/dashboard.json').then(function (j) { self.setState({ dashboard: j, dashFile: j }); }).catch(function () {});
     }, 300000);
     /* faster overlay: the Worker re-fetches prices about every minute; if it fails the hourly file stays on screen */
     var live = function (part) {
@@ -633,18 +633,31 @@ class Component extends DCLogic {
       // weekly series (jobless claims) are dated by the week they cover, monthly ones by month
       var weekly = /^(ICSA|CCSA|IC4WSA)$/.test(m.id || '') || /claims/i.test(m.n || '');
       var pd = new Date(m.period + 'T12:00:00Z');
-      return { n: m.n, period: weekly ? 'Week ending ' + pd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : pd.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }), act: m.act, prior: m.prior, note: relBy[m.id] ? relNote(relBy[m.id]) : (m.note || '') };
+      return { n: m.n, period: weekly ? 'Week ending ' + pd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : pd.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }), act: m.act, prior: m.prior, src: 'https://fred.stlouisfed.org/series/' + encodeURIComponent(m.id || ''), note: relBy[m.id] ? relNote(relBy[m.id]) : (m.note || '') };
     });
     var nowMs = Date.now();
     // next releases in time order, each with its date (a bare weekday repeats across weeks)
     var upcoming = (M.calendar || []).filter(function (c) { return !c.at || new Date(c.at).getTime() > nowMs; }).slice().sort(function (a, b2) {
       return (a.at || a.date + 'T23:59') < (b2.at || b2.date + 'T23:59') ? -1 : 1;
     }).slice(0, 5).map(function (c) {
-      return { d: F.wday(c.date).toUpperCase(), e: c.name, tm: c.at ? F.time(new Date(c.at).getTime() / 1000) + ' ' + window.TZL : 'time not set' };
+      var w = c.kind === 'auction' ? 'results ' : (c.kind === 'expiration' ? 'close ' : 'release ');
+      return { d: F.wday(c.date).toUpperCase(), e: c.name, tm: c.at ? w + F.time(new Date(c.at).getTime() / 1000) + ' ' + window.TZL : 'time not set' };
     });
     var mov = (D.movers || {})[tab] || [];
+    // volume context from the hourly file (the live check has prices only): shares so far and the pace against the
+    // 20-session average, labeled with when it was measured
+    var volBy = {};
+    ['gainers', 'losers'].forEach(function (k) { (((st.dashFile || D).movers || {})[k] || []).forEach(function (m) { if (m.vol) volBy[m.sym] = m; }); });
+    var bigN = function (v) { return v >= 1e9 ? F.n(v / 1e9, 1) + 'B' : v >= 1e6 ? F.n(v / 1e6, 1) + 'M' : v >= 1e3 ? F.n(v / 1e3, 0) + 'K' : String(v); };
+    var volTxt = function (m) {
+      var v = volBy[m.sym];
+      if (!v) return '';
+      return 'Vol ' + bigN(v.vol) + ' · ' + F.n(v.rvol, 1) + '× ' + (v.volPace ? 'normal pace' : 'avg') + (v.volPace ? ' at ' + F.time(v.volAt) : '');
+    };
     var movers = mov.map(function (m) {
-      return { t: m.sym, href: 'Main.dc.html?sym=' + m.sym, n: m.name, why: m.sector || '', px: F.usd(m.price, 2), chg: F.arrow(m.pct) + ' ' + F.pct(m.pct, 1), color: m.pct >= 0 ? UP : DN };
+      var vt = volTxt(m);
+      return { t: m.sym, href: 'Main.dc.html?sym=' + m.sym, n: m.name, why: [m.sector || '', vt].filter(Boolean).join(' · '), px: F.usd(m.price, 2), chg: F.arrow(m.pct) + ' ' + F.pct(m.pct, 1), color: m.pct >= 0 ? UP : DN,
+               volTip: vt ? 'Volume: shares traded so far vs. the average of the last 20 sessions, scaled to the share of the day gone by (volume runs heavier at the open and close, so early readings run high). Yahoo Finance, delayed.' : '' };
     });
     var moverTabs = [{ id: 'gainers', label: 'GAINERS' }, { id: 'losers', label: 'LOSERS' }].map(function (t) {
       var on = t.id === tab;

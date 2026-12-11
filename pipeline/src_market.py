@@ -10,9 +10,9 @@ from .net import get, r
 YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]
 
 
-def chart(symbol, rng="1d", interval="5m", events=None):
-    """One Yahoo chart call -> {meta, t[], c[], v[], div{}}."""
-    params = {"range": rng, "interval": interval, "includePrePost": "false"}
+def chart(symbol, rng="1d", interval="5m", events=None, prepost=False):
+    """One Yahoo chart call -> {meta, t[], c[], v[], div{}}. prepost=True adds pre-market and after-hours bars."""
+    params = {"range": rng, "interval": interval, "includePrePost": "true" if prepost else "false"}
     if events:
         params["events"] = events
     last = None

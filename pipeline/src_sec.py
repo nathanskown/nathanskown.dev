@@ -151,6 +151,17 @@ def financials(cik):
             out["gp"][e] = out["rev"][e] - c
     ends = sorted(set(out["rev"]) | set(out["ni"]), reverse=True)[:8]
     quarters = [{"end": e, **{k: out[k].get(e) for k in TAGS}} for e in sorted(ends)]
+    # the filing each quarter comes from (first filed, so an amendment doesn't replace the original), so the page can
+    # link every column to its 10-Q or 10-K (audit 9:45 limits #7)
+    first = {}
+    for tag in list(TAGS["rev"]) + list(TAGS["ni"]):
+        for f in gaap.get(tag, {}).get("units", {}).get("USD") or []:
+            if f.get("accn") and f.get("form") in ("10-Q", "10-K") and f.get("end") in ends:
+                if f["end"] not in first or f.get("filed", "") < first[f["end"]][1]:
+                    first[f["end"]] = (f["accn"], f.get("filed", ""), f["form"])
+    for q_ in quarters:
+        if q_["end"] in first:
+            q_["accn"], q_["form"] = first[q_["end"]][0], first[q_["end"]][2]
     shares = defaultdict(int)
     for f in facts.get("facts", {}).get("dei", {}).get("EntityCommonStockSharesOutstanding", {}).get("units", {}).get("shares", []):
         shares[f["end"]] = max(shares[f["end"]], f["val"])

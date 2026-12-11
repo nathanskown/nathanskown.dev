@@ -466,6 +466,79 @@ def headlines():
     return items
 
 
+def ext_movers(syms, names, now=None, n=5):
+    """Pre-market (4:00-9:30 AM ET) or after-hours (4:00-8:00 PM ET) moves for the largest S&P 500 companies
+    (audit 9:45 limits #5): the last extended-hours trade against the last regular-session close, and its time.
+    None outside those windows. Extended-hours trading is thin, so the page says so."""
+    from concurrent.futures import ThreadPoolExecutor
+    now = now or _utcnow()
+    nyn = now.astimezone(NY)
+    d, mins = nyn.date(), nyn.hour * 60 + nyn.minute
+    if not trading_day(d):
+        return None
+    if 4 * 60 <= mins < OPEN_MIN:
+        kind, lo, hi = "pre", 4 * 60, OPEN_MIN
+    elif close_min(d) <= mins < 20 * 60:
+        kind, lo, hi = "post", close_min(d), 20 * 60
+    else:
+        return None
+
+    def one(sym):
+        try:
+            ch = mk.chart(sym, "5d", "5m", prepost=True)
+        except Exception:  # noqa: BLE001
+            return None
+        # the official last close: Yahoo's regularMarketPrice is the prior close before the open and today's after it
+        reg_close, ext_px, ext_t, bars = (ch.get("meta") or {}).get("regularMarketPrice"), None, None, 0
+        for t, c in zip(ch["t"], ch["c"]):
+            x = datetime.fromtimestamp(t, NY)
+            m = x.hour * 60 + x.minute
+            if x.date() == d and lo <= m < hi and not (kind == "post" and m < lo + 5):  # 4:00 PM bar = closing auction
+                ext_px, ext_t, bars = c, t, bars + 1
+        # Yahoo gives no extended-hours volume, so ask for trades in at least three 5-minute bars instead
+        if not reg_close or not ext_px or bars < 3:
+            return None
+        return {"sym": sym, "name": names.get(sym, sym), "price": r(ext_px, 2), "ref": r(reg_close, 2),
+                "pct": r((ext_px / reg_close - 1) * 100, 2), "bars": bars, "time": ext_t}
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        rows = [x for x in ex.map(one, syms) if x]
+    record("extended-hours quotes", bool(rows), n=len(rows), note=f"{kind}: {len(rows)} of {len(syms)}")
+    if not rows:
+        return None
+    rows.sort(key=lambda x: x["pct"])
+    return {"kind": kind, "asOf": now.replace(microsecond=0).isoformat(), "n": len(rows), "universe": len(syms),
+            "up": [x for x in rows[::-1] if x["pct"] > 0][:n], "down": [x for x in rows if x["pct"] < 0][:n]}
+
+
+def mover_volume(rows, now=None):
+    """Volume context for the movers (audit 9:45 limits #1): shares traded in the session so far, the 20-session
+    average, and the pace (so-far volume over the average share of a full day by this point of the session, a
+    straight-line share of the day; volume runs heavier at the open and close, so early paces run high).
+    Adds vol, avgVol, rvol and volAt to each row in place."""
+    import statistics
+    now = now or _utcnow()
+    clock = market_clock(now)
+    nyn = now.astimezone(NY)
+    d = nyn.date()
+    if clock["state"] == "open":
+        span = close_min(d) - OPEN_MIN
+        frac = min(1.0, max(0.05, (nyn.hour * 60 + nyn.minute - OPEN_MIN) / span))
+    else:
+        frac = 1.0
+    for row in rows:
+        ch = attempt(f"volume {row['sym']}", mk.chart, row["sym"], "3mo", "1d", default=None)
+        if not ch or len(ch["v"]) < 21:
+            continue
+        today_v = ch["v"][-1]
+        base = [x for x in ch["v"][-21:-1] if x]
+        if not today_v or len(base) < 15:
+            continue
+        avg = statistics.mean(base)
+        row.update({"vol": int(today_v), "avgVol": int(avg), "rvol": r(today_v / (avg * frac), 2), "volAt": int(now.timestamp()),
+                    "volPace": clock["state"] == "open"})
+    return True
+
+
 def _as_of(tiles):
     """asOf is the last US index trade (S&P 500, Nasdaq, Dow, Russell), so a Friday close stays dated Friday all weekend;
     liveAsOf is the newest trade of any tile (futures, crypto and FX trade around the clock).
@@ -522,6 +595,7 @@ def market():
         rows = [{"sym": s, "name": mem["names"].get(s, s), "sector": mem["sectors"].get(s), **v} for s, v in px.items()]
         rows.sort(key=lambda x: x["pct"])
         movers = {"gainers": rows[::-1][:8], "losers": rows[:8]}
+        attempt("movers volume", mover_volume, movers["gainers"] + movers["losers"])
         breadth = {"adv": sum(1 for x in rows if x["pct"] > 0), "dec": sum(1 for x in rows if x["pct"] < 0), "n": len(rows)}
     movers = carry("movers", movers, bool(px))
     breadth = carry("breadth", breadth, bool(px))
@@ -646,7 +720,7 @@ def quote_page(sym, info, mem, spx_daily, cal):
             quarters.append({"end": x["end"], "rev": r(x["rev"] / 1e6 if x["rev"] else None, 1), "revYoY": r(yoy, 1),
                              "gm": r(x["gp"] / x["rev"] * 100 if x.get("gp") and x.get("rev") else None, 1),
                              "op": r(x["op"] / 1e6 if x.get("op") else None, 1), "ni": r(x["ni"] / 1e6 if x.get("ni") else None, 1),
-                             "eps": r(x["eps"], 2)})
+                             "eps": r(x["eps"], 2), **({"accn": x["accn"], "form": x.get("form")} if x.get("accn") else {})})
     ins = attempt(f"form 4 {sym}", sec.insiders, cik, filings, default=[]) if cik else []
     cutoff = ds(today() - timedelta(days=365))
     yr = [x for x in ins or [] if (x.get("date") or x["filed"]) >= cutoff]
@@ -1142,6 +1216,50 @@ def releases_today(cal, raw_last, prev, now=None):
     return out, base
 
 
+def quarterly_expirations(start, end):
+    """Quarterly options expiration (the third Friday of March, June, September and December, or the Thursday
+    before when that Friday is an NYSE holiday). S&P Dow Jones Indices' quarterly rebalance takes effect after the
+    close the same day, so volume spikes into that close."""
+    out = []
+    for y in range(start.year, end.year + 1):
+        for m in (3, 6, 9, 12):
+            d = date(y, m, 15)
+            d += timedelta(days=(4 - d.weekday()) % 7)  # first Friday on or after the 15th = third Friday
+            while not trading_day(d):
+                d -= timedelta(days=1)
+            if start <= d <= end:
+                out.append(d)
+    return out
+
+
+def add_market_events(cal, auctions):
+    """The release calendar plus the market's own events (audit 9:45 limits #3): note and bond auctions (results at
+    about 1:00 PM ET; a weak auction can move yields) and quarterly options expiration / index rebalance."""
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    out = list(cal)
+    first = date.fromisoformat(min((c["date"] for c in cal), default=ds(today())))
+    last_ = date.fromisoformat(max((c["date"] for c in cal), default=ds(today() + timedelta(days=21))))
+    for a in auctions:
+        if not (ds(first) <= a["date"] <= ds(last_)):
+            continue
+        name = f"{a['term']}-year {a['kind']} auction" + (" (reopening)" if a.get("reopening") else "")
+        if a.get("amount"):
+            name += f", ${a['amount'] / 1e9:.0f}B"
+        # competitive bids close at 1:00 PM ET for fixed-rate notes, bonds and TIPS, 11:30 AM for floating-rate notes
+        out.append({"date": a["date"], "name": name, "et": "11:30" if a["kind"] == "FRN" else "13:00", "id": None, "kind": "auction", "src": "TreasuryDirect"})
+    for d in quarterly_expirations(first, last_):
+        out.append({"date": ds(d), "name": "Quarterly options expiration and S&P index rebalance (at the close)", "et": "16:00",
+                    "id": None, "kind": "expiration"})
+    for c in out:
+        if not c.get("at"):
+            hh, mm = map(int, c["et"].split(":"))
+            y, mo, dd = map(int, c["date"].split("-"))
+            c["at"] = datetime(y, mo, dd, hh, mm, tzinfo=ny).astimezone(timezone.utc).isoformat()
+    out.sort(key=lambda c: c["at"])
+    return out
+
+
 def curate_calendar(cal, fomc_dates):
     """FRED release dates -> [{date, name, et, at}] for major releases on weekdays, plus FOMC decisions from config."""
     from zoneinfo import ZoneInfo
@@ -1402,11 +1520,12 @@ def macro():
         latest.append({"n": label, "id": sid, "act": a, "prior": b, "period": d1, **({"note": note} if note else {})})
     cal = attempt("fred release calendar", mi.fred_release_calendar, default=[]) or []
     cal = curate_calendar(cal, fomc_dates())
+    cal = add_market_events(cal, attempt("treasury auctions", mi.treasury_auctions, default=[]) or [])
     fomc = next((d for d in fomc_dates() if d >= ds(today())), None)
     rel_today, rel_base = releases_today(cal, {sid: o[-1][0] for sid, o in raw.items() if o}, read("macro.json", {}))
     write("macro.json", {"releasedToday": rel_today, "releaseBase": rel_base,"updated": now_iso(), "keyed": bool(mi.FRED_KEY), "tiles": tiles, "history": history,
                          "recessions": recessions, "signals": signals, "infl": infl, "labor": labor, "latest": latest,
-                         "calendar": cal[:14], "fomc": fomc,
+                         "calendar": cal[:24], "fomc": fomc,
                          **_macro_target(raw, last)})
 
 
@@ -1924,7 +2043,11 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         shared = [t for t, n in counts.items() if n > 1]
         parts, quiet = [], []
         for m, h in named[:4]:
-            tag = f"{m['sym']} ({m.get('sector') or 'n/a'}, {f1(m['pct'])})"
+            # volume says whether a move had real participation (audit 9:45 limits #1)
+            vol = ""
+            if m.get("rvol") is not None:
+                vol = f", {m['rvol']:.1f}x " + ("normal volume pace" if m.get("volPace") else "average volume")
+            tag = f"{m['sym']} ({m.get('sector') or 'n/a'}, {f1(m['pct'])}{vol})"
             if h and h["title"] in shared:
                 parts.append(tag + ": named in a movers roundup.")
             elif h:
@@ -2156,6 +2279,14 @@ def digest():
         return quote(sym, name, tag)
     world = [x for x in (world_row("sx5e", "^STOXX50E", "Euro Stoxx 50", "EUROPE"), world_row("ftse", "^FTSE", "FTSE 100", "UK"),
                          world_row("n225", "^N225", "Nikkei 225", "JAPAN"), world_row("hsi", "^HSI", "Hang Seng", "HK")) if x]
+    # pre-market / after-hours moves for the 100 largest S&P 500 companies by market cap (screener file)
+    scr = read("screener.json", {}) or {}
+    sd = scr.get("d") or {}
+    sp5 = set((members() or {}).get("sp500") or [])
+    big100 = []
+    if sd.get("sym") and sd.get("mcap"):
+        big100 = [sym for sym, cap in sorted(zip(sd["sym"], sd["mcap"]), key=lambda x: -(x[1] or 0)) if sym in sp5][:100]
+    ext = attempt("extended-hours movers", ext_movers, big100, (members() or {}).get("names") or {}, default=None) if big100 else None
     # key levels: prior close vs 50- and 200-day averages and the 52-week range
     levels = []
     for sym, name in (("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq Comp."), ("^RUT", "Russell 2000"), ("^DJI", "Dow Jones")):
@@ -2286,7 +2417,7 @@ def digest():
     auto["story"] = attempt("auto story", _auto_story, day, tiles, dash, futures, levels, macro_, ups, rec, watch_items, heads, od, reads, auto_earn, es, tn, clock, stale_idx, default=None)
     write("digest.json", {"auto": auto, "updated": now_iso(), "date": day, "session": ds(sess) if sess else None, "past": past,
                           "market": clock["state"], "holiday": clock["holiday"], "earlyClose": clock["earlyClose"],
-                          "top": top, "futures": futures, "cash": cash, "macro": macro_rows, "world": world,
+                          "top": top, "futures": futures, "cash": cash, "ext": ext, "macro": macro_rows, "world": world,
                           "levels": levels, "calToday": cal_today, "calWeek": cal_week[:14], "latest": macro_.get("latest", [])[:8],
                           "reportingToday": [trim(e) for e in todays[:14]], "reported": [trim(e) for e in rec[:10]], "reportedSince": since,
                           "news": news, "watch": watch, "breadth": dash.get("breadth"), "odds": od.get("groups", []),

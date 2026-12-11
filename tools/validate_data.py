@@ -94,6 +94,11 @@ def macro(d, c):
         c.ok(v in ("", "—") or (x is not None and math.isfinite(x)), f"macro tile {t.get('id')} reads {t.get('value')!r}")
         if t.get("id") == "UNRATE" and x is not None:
             c.ok(0 < x < 30, f"unemployment rate {x}%")
+    for e in d.get("calendar") or []:  # every calendar entry needs a real date and time
+        c.ok(bool(re.match(r"^\d{4}-\d{2}-\d{2}$", str(e.get("date") or ""))) and bool(e.get("at")) and bool(e.get("name")),
+             f"calendar entry {e!r:.80}")
+    for r_ in d.get("releasedToday") or []:
+        c.ok(r_.get("landed") in (True, False, None) and r_.get("series"), f"releasedToday entry {r_!r:.80}")
 
 
 def headlines(d, c):

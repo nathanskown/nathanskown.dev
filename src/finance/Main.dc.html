@@ -257,14 +257,14 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section class="t-card" aria-label="Quarterly financials" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
 <h2 style="margin: 0; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Quarterly financials</h2>
-<span style="color: #A87933; font-size:var(--fs)">USD millions except per share · SEC XBRL filings · quarter ended</span>
+<span style="color: #A87933; font-size:var(--fs)">USD millions except per share · SEC XBRL filings · quarter ended (tap a quarter to open its filing)</span>
 </div>
 <div style="overflow-x: auto">
 <table style="width: 100%; min-width: 560px; font-size: var(--fs-md)">
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-left: 0">Metric</th>
-<sc-for list="{{finHead}}" as="fh" hint-placeholder-count="5"><th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13">{{fh}}</th></sc-for>
+<sc-for list="{{finHead}}" as="fh" hint-placeholder-count="5"><th scope="col" style="font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13"><sc-if value="{{fh.url}}" hint-placeholder-val="{{ false }}"><a href="{{fh.url}}" target="_blank" rel="noopener" title="{{fh.tip}}">{{fh.l}} ↗</a></sc-if><sc-if value="{{fh.plain}}" hint-placeholder-val="{{ true }}">{{fh.l}}</sc-if></th></sc-for>
 </tr>
 </thead>
 <tbody>
@@ -781,7 +781,11 @@ class Component extends DCLogic {
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,
       // source and as-of under the stats, like every other data panel (audit F-M5)
       statsNote: 'Price, market cap, returns, range, volume and beta: Yahoo Finance' + (q.time ? ', as of ' + when : '') + '. EPS and shares: SEC EDGAR filings' + (S.sharesAsOf ? ' (shares as of ' + S.sharesAsOf + ')' : '') + '. Dividends: Yahoo Finance, trailing 12 months.',
-      finHead: fq.map(function (x) { return qlab(x.end); }), fin: fin, noFin: !fq.length, noFinText: Q.secBusy ? 'The SEC\'s data service is rate-limiting requests right now. Reload in a couple of minutes.' : Q.staleTags ? 'This company\'s recent filings use XBRL tags the SEC\'s standardized data API does not return, so there are no current quarterly figures to show.' : 'No quarterly XBRL financials on file (common for ETFs, funds and foreign filers).', peers: peers, hasPeers: peers.length > 1, peerNote: (Q.liveOverlay ? Q.sym + ' at the latest delayed price, the same figures as its key stats; peers at the ' + closeWord + ' (nightly file).' : 'All at the ' + closeWord + ' (nightly file).') + ' Prices: Yahoo Finance · earnings and shares: SEC EDGAR.',
+      // each quarter links to the filing its figures come from (audit 9:45 limits #7)
+      finHead: fq.map(function (x) {
+        var url = x.accn && Q.cik ? 'https://www.sec.gov/Archives/edgar/data/' + Number(Q.cik) + '/' + x.accn.replace(/-/g, '') + '/' + x.accn + '-index.htm' : '';
+        return { l: qlab(x.end), url: url, plain: !url, tip: url ? 'Open the ' + (x.form || 'filing') + ' on SEC EDGAR' : '' };
+      }), fin: fin, noFin: !fq.length, noFinText: Q.secBusy ? 'The SEC\'s data service is rate-limiting requests right now. Reload in a couple of minutes.' : Q.staleTags ? 'This company\'s recent filings use XBRL tags the SEC\'s standardized data API does not return, so there are no current quarterly figures to show.' : 'No quarterly XBRL financials on file (common for ETFs, funds and foreign filers).', peers: peers, hasPeers: peers.length > 1, peerNote: (Q.liveOverlay ? Q.sym + ' at the latest delayed price, the same figures as its key stats; peers at the ' + closeWord + ' (nightly file).' : 'All at the ' + closeWord + ' (nightly file).') + ' Prices: Yahoo Finance · earnings and shares: SEC EDGAR.',
       activist: !!act, activistText: act ? (act.filer || 'A holder') + ' filed a ' + act.form + ' on ' + F.day(act.date) + '. A 13D means the holder owns 5%+ and may seek to influence the company.' : '',
       insTiles: insTiles, insNote: insNote, insiders: insiders, noInsiders: !insiders.length, bigHolders: bigs, noBig: !bigs.length,
       indexes: idxRows, passiveText: O && O.passive !== undefined ? F.n(O.passive, 1) + '%' : '—',

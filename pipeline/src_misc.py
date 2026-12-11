@@ -70,6 +70,30 @@ def fred_series(sid, start="2015-01-01"):
     return out
 
 
+def treasury_auctions(days_ahead=21):
+    """Upcoming and announced Treasury note and bond auctions (TreasuryDirect, U.S. Treasury). Bills are left out:
+    they auction several times a week and rarely move markets. -> [{date, term, kind, reopening, amount, cusip}]"""
+    from datetime import date, timedelta
+    out, seen = [], set()
+    today = date.today()
+    for path, params in (("upcoming", {"format": "json"}), ("announced", {"format": "json", "days": 30})):
+        for x in get(f"https://www.treasurydirect.gov/TA_WS/securities/{path}", params=params) or []:
+            if x.get("securityType") not in ("Note", "Bond", "TIPS") and x.get("type") not in ("Note", "Bond", "TIPS"):
+                continue
+            d = str(x.get("competitiveAuctionCloseDate") or x.get("auctionDate") or "")[:10]
+            if not d or not (0 <= (date.fromisoformat(d) - today).days <= days_ahead) or (x.get("cusip"), d) in seen:
+                continue
+            seen.add((x.get("cusip"), d))
+            yrs, mos = int(x.get("securityTermYear") or 0), int(x.get("securityTermMonth") or 0)
+            term = yrs + (1 if mos >= 9 else 0)  # a reopening is sold a few months short of its original term
+            kind = "TIPS" if x.get("inflationProtected") == "Yes" else ("FRN" if x.get("floatingRate") == "Yes" else
+                                                                         ("bond" if x.get("securityType") == "Bond" else "note"))
+            amt = num(x.get("offeringAmount"))
+            out.append({"date": d, "term": term, "kind": kind, "reopening": x.get("reopening") == "Yes",
+                        "amount": amt, "cusip": x.get("cusip")})
+    return sorted(out, key=lambda a: a["date"])
+
+
 def fred_release_calendar(days_ahead=21):
     """Upcoming release dates (needs a FRED API key)."""
     if not FRED_KEY:
