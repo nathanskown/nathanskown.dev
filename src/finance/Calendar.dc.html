@@ -40,6 +40,7 @@
 <a class="t-fkey" href="Screener.dc.html">Screener</a>
 <a class="t-fkey" href="Fed.dc.html">Fed</a>
 <a class="t-fkey is-on" href="#" aria-current="page">Index dates</a>
+<a class="t-fkey" href="Notes.dc.html">Notes</a>
 </nav>
 <div class="t-sub">
 <span>Index Event Calendar</span>
@@ -91,10 +92,10 @@
 <div class="t-pb">
 <sc-if value="{{noChanges}}" hint-placeholder-val="{{ false }}"><div class="s-empty">No changes logged yet.</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="ir-tbl">
-<thead><tr><th scope="col">Effective</th><th scope="col">Index</th><th scope="col">Company</th><th scope="col">Change</th><th scope="col" class="r">IR view</th></tr></thead>
+<thead><tr><th scope="col">Detected</th><th scope="col">Index</th><th scope="col">Company</th><th scope="col">Change</th><th scope="col" class="r">IR view</th></tr></thead>
 <tbody><sc-for list="{{changes}}" as="c" hint-placeholder-count="6"><tr><td>{{c.d}}</td><td class="dim">{{c.idx}}</td><th scope="row">{{c.name}} <span class="dim">{{c.sym}}</span></th><td style="color: {{c.col}}">{{c.chg}}</td><td class="r"><a href="{{c.href}}">IR ›</a></td></tr></sc-for></tbody>
 </table></div>
-<p class="s-note" style="margin: 10px 0 0">Changes are found by comparing the member lists each day (S&amp;P lists from Wikipedia's tables of S&amp;P DJI announcements, Russell from iShares fund holdings), so a change shows up the day after it takes effect. Each add or drop links to the stock's shareholder base.</p>
+<p class="s-note" style="margin: 10px 0 0">Changes are found by comparing the member lists each day (S&amp;P lists from Wikipedia's tables of S&amp;P DJI announcements, Russell from iShares fund holdings), so a change shows up the day after it takes effect. <b>Detected</b> is the session the site's lists first showed it; the official effective date is in the S&amp;P DJI or FTSE Russell announcement, usually a day or two earlier. Each add or drop links to the stock's shareholder base.</p>
 </div>
 </section>
 

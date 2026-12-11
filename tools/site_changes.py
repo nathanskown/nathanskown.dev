@@ -35,7 +35,10 @@ def main():
         msg = msg.strip()
         if not msg or SKIP.search(msg) or PRIVATE.search(msg) or BOT.search(name + " " + email):
             continue
-        items.append({"at": datetime.fromtimestamp(int(at), timezone.utc).isoformat(timespec="seconds"), "msg": msg[:200]})
+        # a long subject is cut at a word, with an ellipsis, never mid-word (audit S-M2)
+        if len(msg) > 200:
+            msg = msg[:200].rsplit(" ", 1)[0].rstrip(",;:·-") + "…"
+        items.append({"at": datetime.fromtimestamp(int(at), timezone.utc).isoformat(timespec="seconds"), "msg": msg})
         if len(items) == KEEP:
             break
     if not items:

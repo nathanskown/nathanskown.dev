@@ -399,7 +399,7 @@ a.nk-wip{margin-top:0;display:flex;align-items:center;min-height:44px;padding:0 
 .nk-wip-card:hover{border-color:var(--g)}
 .nk-wip-card h2{margin:0;font-size:16px;font-weight:600;line-height:1.35;color:var(--hi);overflow-wrap:break-word}
 .nk-wip-card p{margin:0;color:var(--dim);font-size:var(--fs)}
-.nk-wip-status{align-self:flex-start;border:1px solid var(--dim);font-size:var(--fs-sm);letter-spacing:.04em;padding:2px 6px}
+.nk-wip-status{align-self:flex-start;font-size:var(--fs-sm);letter-spacing:.04em;padding:0;color:var(--dim)}  /* plain text, not a box: it was read as a button (audit S-M4) */
 .nk-wip-preview{min-height:120px;border:1px dashed var(--line);background:transparent}
 .nk-wip-back{display:inline-flex;align-items:center;min-height:44px;color:var(--hi);text-decoration:underline;text-underline-offset:3px}
 
