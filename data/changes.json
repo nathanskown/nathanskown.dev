@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-11T05:49:02+00:00",
+ "updated": "2026-12-11T05:57:51+00:00",
  "items": [
+  {
+   "at": "2026-12-11T05:56:40+00:00",
+   "msg": "Zombie Tower: one-thumb phone controls, super meter, streaks, orbs, close calls"
+  },
   {
    "at": "2026-12-11T05:48:42+00:00",
    "msg": "Home: boot screen in about one second; page behind it locked; hero pauses off-screen (#179)"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-08T05:49:09+00:00",
    "msg": "sports model: keep college basketball stretch, NFL closing lines, grade MLB"
-  },
-  {
-   "at": "2026-12-08T05:49:09+00:00",
-   "msg": "sports model: stop the margin stretch from inflating home-court edge"
   }
  ]
 }
