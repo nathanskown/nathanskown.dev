@@ -1970,8 +1970,16 @@ def digest():
         t = tiles.get(tid)
         if t:
             macro_rows.append({"n": name, "tag": tag, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2), "time": t.get("time")})
-    world = [x for x in (quote("^STOXX50E", "Euro Stoxx 50", "EUROPE"), quote("^FTSE", "FTSE 100", "UK"), quote("^N225", "Nikkei 225", "JAPAN"),
-                         quote("^HSI", "Hang Seng", "HK")) if x]
+    # world indexes come from the same snapshot as the tiles (which use each market's real prior close), so the Digest
+    # and the dashboard can't disagree (audit F-H3: Hang Seng -0.57% here vs -0.08% on the tiles); a separate fetch only
+    # when the tile is missing
+    def world_row(tid, sym, name, tag):
+        t = tiles.get(tid)
+        if t and t.get("price") is not None:
+            return {"n": name, "tag": tag, "sym": sym, "price": t["price"], "chg": t["chg"], "pct": t["pct"], "dec": t.get("dec", 2), "time": t.get("time")}
+        return quote(sym, name, tag)
+    world = [x for x in (world_row("sx5e", "^STOXX50E", "Euro Stoxx 50", "EUROPE"), world_row("ftse", "^FTSE", "FTSE 100", "UK"),
+                         world_row("n225", "^N225", "Nikkei 225", "JAPAN"), world_row("hsi", "^HSI", "Hang Seng", "HK")) if x]
     # key levels: prior close vs 50- and 200-day averages and the 52-week range
     levels = []
     for sym, name in (("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq Comp."), ("^RUT", "Russell 2000"), ("^DJI", "Dow Jones")):
