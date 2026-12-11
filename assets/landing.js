@@ -476,7 +476,8 @@
       return h * 60 + m < 570 || h * 60 + m > 1050;
     }
     function inSess(t) { return !!IDXIDS[t.id] && !offHours(t); }
-    j('/data/finance/dashboard.json?v=' + v5).then(function (d) {
+    // paint the markets panel, hero line and ticker from a dashboard snapshot (the hourly file, then the live feed)
+    function paint(d) {
       var by = {}; (d.tiles || []).forEach(function (t) { by[t.id] = t; });
       var sl = sessLabel(d), cw = closePhrase(sl), tOld = secOld(d, 'tiles');
       mk = '<dt class="nk-now-h">MARKETS' + (sl ? ' · ' + sl : '') + '</dt>' + TILES.map(function (x) {
@@ -517,14 +518,31 @@
         tk.innerHTML = '<div class="nk-tick-run">' + one + '</div><div class="nk-tick-run" aria-hidden="true">' + one.replace(/<a /g, '<a tabindex="-1" ') + '</div>';
         tk.closest('.nk-tick').classList.remove('nk-tick-wait');
         var tl = tk.closest('.nk-tick').querySelector('.nk-tick-l');
-        if (tl) tl.textContent = 'MKTS · ' + (sl || 'LIVE');
+        if (tl) tl.textContent = 'MKTS · ' + (sl === 'TODAY' && d.asOf ? 'AS OF ' + hm(d.asOf * 1000).toUpperCase() : (sl || 'AS OF ' + hm((d.asOf || 0) * 1000).toUpperCase()));
       }
       if (L.onUpdate) L.onUpdate();
       var asof = document.getElementById('nowAsOf');
       if (asof && d.asOf) asof.textContent = (cw ? 'Stocks: ' + cw : (sl === 'TODAY' ? 'Stocks: today · as of ' + hm(d.asOf * 1000) : 'As of ' + stamp(d.asOf * 1000))) +
         (tOld ? ' · some numbers as of ' + stamp(tOld) : '');
       render();
-    }).catch(function () {
+    }
+    // during the session the hourly file can be close to an hour old: swap in the shared live feed (the same one the
+    // Markets dashboard reads, cached at the edge) right away and every 2 minutes while the tab is open
+    function startLive(base) {
+      if (sessLabel(base) !== 'TODAY') return;
+      var pull = function () {
+        if (document.hidden) return;
+        j('/api/live?part=tiles').then(function (lv) {
+          if (!lv || !lv.tiles || !lv.tiles.length) return;
+          var d2 = Object.assign({}, base, { tiles: lv.tiles, asOf: lv.asOf || base.asOf, sectionAsOf: null });
+          if (sessLabel(d2) !== 'TODAY') return;
+          paint(d2);
+        }, function () { /* keep the snapshot */ });
+      };
+      pull();
+      setInterval(pull, 120000);
+    }
+    j('/data/finance/dashboard.json?v=' + v5).then(function (d) { paint(d); startLive(d); }).catch(function () {
       // say so instead of leaving "Loading…" up (a snapshot the server already put in the card stays)
       mk = '<dt class="nk-now-h">MARKETS</dt><dd class="nk-now-note">Market data could not be loaded right now.</dd>';
       var cm = document.getElementById('cardMkt');
