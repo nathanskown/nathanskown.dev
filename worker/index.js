@@ -10,6 +10,7 @@ import { handleBreach, BreachBoard } from "./breach.js";
 import { wantsSnapshot, addSnapshot } from "./snapshot.js";
 import { handleRedrawn } from "./redrawn.js";
 import { isFamilyPath, handleFamily, familyHeaders } from "./family.js";
+import { checkFamilyLinks } from "./family-links.js";
 
 export { MusicBoard, BreachBoard };
 
@@ -177,7 +178,12 @@ export default {
   },
 
   // Cloudflare Cron Trigger (wrangler.jsonc "triggers"): starts the GitHub data workflows on time. See worker/cron.js.
+  // Once a day (09:07 UTC) it also checks a batch of the family archive's outbound links (worker/family-links.js).
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(runScheduled(controller.scheduledTime, env));
+    const t = new Date(controller.scheduledTime);
+    if (t.getUTCHours() === 9 && t.getUTCMinutes() === 7) {
+      ctx.waitUntil(checkFamilyLinks(env, { now: t }).catch((e) => console.error("family link check error", String((e && e.name) || "error"))));
+    }
   },
 };
