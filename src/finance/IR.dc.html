@@ -346,7 +346,7 @@ class Component extends DCLogic {
     var kv = [
       { k: 'Price', v: px ? F.usd(px) + (px ? ' · ' + (Q && Q.quote && Q.quote.price === px && Q.quote.time ? (Q.liveOverlay ? 'latest, ' : 'close ') + F.day(Q.quote.time) : 'close before ' + F.day(O.updated)) : '') : NA }, { k: 'Market cap', v: mcap ? F.money(mcap, 1) : NA },
       { k: 'P/E (TTM)', v: okNum(st.pe, 0.5, 500) ? F.n(st.pe, 1) + 'x' : NA }, { k: '52-week range', v: st.hi52 ? F.n(st.lo52, 2) + '–' + F.n(st.hi52, 2) : (Q && Q.quote && Q.quote.hi52 ? F.n(Q.quote.lo52, 2) + '–' + F.n(Q.quote.hi52, 2) : NA) },
-      { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.when ? ' ' + nx.when : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) : '') : lastRep ? 'Not announced yet · last reported ' + dayY(lastRep) : 'Not announced yet' },
+      { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.when ? ' ' + nx.when : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) + ' (Nasdaq consensus)' : '') : lastRep ? 'Not announced yet · last reported ' + dayY(lastRep) : 'Not announced yet' },
       { k: 'Indexes', v: (idxNames.length ? idxNames.join(', ') : NA) + ((M.r1000 || []).length && (M.r2000 || []).length ? '' : ' (Russell membership unavailable right now)') }
     ];
     var peerRows = ((Q && Q.peerRows) || []).slice(0, 6).map(function (p) {
