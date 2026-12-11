@@ -83,6 +83,7 @@ def save_releases(keep_days=550):
 # ---------------- company facts -> quarterly financials ----------------
 REV_TAGS = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet",
             "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerIncludingAssessedTax"]
+COST_TAGS = ["CostOfGoodsAndServicesSold", "CostOfRevenue", "CostOfGoodsSold"]  # gross profit = revenue - cost when GrossProfit isn't tagged
 TAGS = {"rev": REV_TAGS, "gp": ["GrossProfit"], "op": ["OperatingIncomeLoss"], "ni": ["NetIncomeLoss"],
         "eps": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"]}
 
@@ -92,7 +93,9 @@ def _days(a, b):
 
 
 def _quarters(units):
-    """Standalone quarterly values keyed by period end; Q4 derived as FY minus 9-month YTD when needed."""
+    """Standalone quarterly values keyed by period end; Q4 derived as FY minus 9-month YTD when needed.
+    The 9-month window is wide (230-300 days) because 52/53-week filers like Costco report 36-week year-to-date
+    periods (252 days) and a 16-week fourth quarter; a narrower window dropped their fourth quarter entirely."""
     q, fy, ytd9 = {}, {}, {}
     for f in units:
         if "start" not in f or f.get("form") not in ("10-Q", "10-K", "10-Q/A", "10-K/A"):
@@ -103,12 +106,12 @@ def _quarters(units):
             q[key] = (f["val"], f["filed"])
         elif 350 <= n <= 380:
             fy[key] = (f["val"], f["start"])
-        elif 260 <= n <= 285:
+        elif 230 <= n <= 300:
             ytd9[key] = (f["val"], f["start"])
     for end, (val, start) in fy.items():
         if end in q:
             continue
-        nine = [v for e, (v, s) in ytd9.items() if s == start and _days(e, end) < 100]
+        nine = [v for e, (v, s) in ytd9.items() if s == start and 70 <= _days(e, end) <= 130]
         if nine:
             q[end] = (val - nine[0], None)
     return {e: v for e, (v, _) in q.items()}
@@ -138,6 +141,14 @@ def financials(cik):
                 for end, val in _quarters(vals).items():
                     merged.setdefault(end, val)
         out[key] = merged
+    # quarters without a GrossProfit tag (Costco reports merchandise costs instead): revenue minus cost of sales
+    cost = {}
+    for tag in COST_TAGS:
+        for end, val in _quarters(gaap.get(tag, {}).get("units", {}).get("USD") or []).items():
+            cost.setdefault(end, val)
+    for e, c in cost.items():
+        if out["gp"].get(e) is None and out["rev"].get(e):
+            out["gp"][e] = out["rev"][e] - c
     ends = sorted(set(out["rev"]) | set(out["ni"]), reverse=True)[:8]
     quarters = [{"end": e, **{k: out[k].get(e) for k in TAGS}} for e in sorted(ends)]
     shares = defaultdict(int)
@@ -152,7 +163,8 @@ def financials(cik):
     last4 = quarters[-4:]
     eps4 = [q["eps"] for q in last4 if q["eps"] is not None]
     # trailing twelve months only from four back-to-back quarters (a gap would mix in a quarter from over a year ago)
-    run = len(last4) == 4 and 250 <= _days(last4[0]["end"], last4[-1]["end"]) <= 300
+    run = len(last4) == 4 and 250 <= _days(last4[0]["end"], last4[-1]["end"]) <= 300 \
+        and _days(last4[-1]["end"], date.today().isoformat()) <= 200   # and recent: never a year-old "trailing" figure
     return {"quarters": quarters, "shares": sorted(shares.items())[-12:], "diluted": diluted, "ttmOk": run,
             "epsTTM": r(sum(eps4), 3) if run and len(eps4) == 4 else None}
 
