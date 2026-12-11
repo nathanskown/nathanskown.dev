@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T19:09:28+00:00",
+ "updated": "2026-12-11T19:09:52+00:00",
  "items": [
   {
    "at": "2026-12-11T19:04:59+00:00",
@@ -58,6 +58,10 @@
    "msg": "Markets: today's close isn't called old; the quote strip names its session (audit F-M13)"
   },
   {
+   "at": "2026-12-11T14:45:12+00:00",
+   "msg": "Earnings and Notes: drop filler, one default watchlist, Notes in the menu (audit F-M7, F-M8)"
+  },
+  {
    "at": "2026-12-11T14:44:16+00:00",
    "msg": "Macro: no OVERDUE on consumer sentiment's normal lag, no direction words for noise (audit F-M6)"
   },
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T14:39:45+00:00",
    "msg": "Quotes: cache prices 2 minutes during market hours (audit F-M12)"
-  },
-  {
-   "at": "2026-12-11T08:22:02+00:00",
-   "msg": "Team pages: \"House rating from 193 league games\", not the team's own games"
   }
  ]
 }
