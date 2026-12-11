@@ -588,4 +588,6 @@ def job_props():
     write("props/nhl.json", {"season": cur, "updated": now_iso(), "props": props, "pmf": [[round(float(x), 4) for x in p] for p in pmf], "kmax": K,
                              "live": live, "liveLog": livelog, "backtest": back, "edges": [round(float(x), 3) for x in edges], "theories": _theories(th_items), "goalies": goalies, "gpmf": [[round(float(x), 4) for x in p] for p in kpmf],
                              "backtestGoals": back_g, "backtestSaves": back_k, "source": "NHL box scores (api-web.nhle.com)"})
+    # the Sports front page shows only yesterday's grading: a few KB instead of the whole file (audit S-M5)
+    write("props/nhl_yesterday.json", {"updated": now_iso(), "yesterday": (livelog or {}).get("yesterday")})
     return {"added": added, "rows": len(rows), "props": len(props), "back": back, "live": live}

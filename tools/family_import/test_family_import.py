@@ -206,7 +206,13 @@ class Stripping(unittest.TestCase):
             self.assertEqual(im.size, (1200, 1600), "rotated by the orientation tag before it was dropped")
         with Image.open(io.BytesIO(thumb)) as im:
             self.assertEqual(im.format, "WEBP")
-            self.assertEqual(max(im.size), 768)
+            self.assertEqual(max(im.size), 400)
+        view = fi.make_view(src)
+        self.assertEqual(fi.leftover_metadata(view), [])
+        for marker in (b"FakeCam", b"Model T-Test", b"fake comment", b"xmpmeta", b"Exif"):
+            self.assertNotIn(marker, view)
+        with Image.open(io.BytesIO(view)) as im:
+            self.assertEqual((im.format, im.size), ("WEBP", (1200, 1600)), "the viewing copy is upright and not enlarged")
 
     def test_png_loses_text_xmp_and_exif(self):
         src = png_with_metadata(self.tmp / "in.png")
@@ -216,6 +222,8 @@ class Stripping(unittest.TestCase):
         self.assertEqual(fi.leftover_metadata(data), [])
         self.assertNotIn(b"Fake Person", data)
         with Image.open(io.BytesIO(thumb)) as im:
+            self.assertEqual(im.size, (400, 240), "longest side 400px")
+        with Image.open(io.BytesIO(fi.make_view(src))) as im:
             self.assertEqual(im.size, (500, 300), "small pictures are not enlarged")
 
     def test_refuses_when_gps_survives(self):
@@ -343,9 +351,9 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(cf.count("items"), 1, "the same picture under two people is one item")
         self.assertEqual(sorted(r["person_id"] for r in cf.query("SELECT person_id FROM item_people")),
                          ["ada-example", "bob-sample", "cy-example"])
-        self.assertEqual(len(cf.puts), 2)
+        self.assertEqual(len(cf.puts), 3, "original, thumbnail and viewing copy")
         for key, blob in cf.r2.items():
-            self.assertRegex(key, r"^items/[0-9a-f]{16}/(original\.jpg|thumb\.webp)$")
+            self.assertRegex(key, r"^items/[0-9a-f]{16}/(original\.jpg|thumb-400\.webp|view-1600\.webp)$")
             self.assertEqual(fi.leftover_metadata(blob), [], key)
         self.assertEqual(cf.query("SELECT birth_place FROM deceased_places")[0]["birth_place"], "Faketown")
         self.assertEqual(cf.query("SELECT bio FROM persons WHERE id='cy-example'")[0]["bio"], None)
@@ -354,7 +362,7 @@ class EndToEnd(unittest.TestCase):
         rep2 = fi.run(self.root, dry_run=False, local=True, out_dir=self.out, wrangler=cf)
         self.assertEqual((cf.count("persons"), cf.count("relationships"), cf.count("items"), cf.count("item_people")),
                          (3, 2, 1, 3))
-        self.assertEqual(len(cf.puts), 2, "no second upload")
+        self.assertEqual(len(cf.puts), 3, "no second upload")
         self.assertFalse(rep2.added, rep2.added)
         self.assertTrue(rep2.updated)
 
