@@ -190,7 +190,13 @@ class Component extends DCLogic {
     if (!Array.isArray(follows)) follows = [];
     this.setState({ lg: lg, follows: follows });
     SD.data('teams.json').then(function (x) { self.setState({ index: x }); }, function () {});
-    ['nhl', 'nba'].forEach(function (k) { SD.data('props/' + k + '.json').then(function (x) { var o = Object.assign({}, self.state.mprops); o[k] = x; self.setState({ mprops: o }); }, function () {}); });
+    // yesterday's grading only: a few KB, not the 300 KB props file (audit S-M5); the full file is the fallback until the small one exists
+    ['nhl', 'nba'].forEach(function (k) {
+      var put = function (x) { var o = Object.assign({}, self.state.mprops); o[k] = x; self.setState({ mprops: o }); };
+      SD.data('props/' + k + '_yesterday.json').then(function (x) { put({ liveLog: { yesterday: x.yesterday } }); }, function () {
+        SD.data('props/' + k + '.json').then(put, function () {});
+      });
+    });
     this.refresh();
     follows.forEach(function (f) { self.loadFollow(f); });
   }
@@ -355,7 +361,9 @@ class Component extends DCLogic {
           var p = pre && model ? SD.project(model, e.away.id, e.home.id, e.neutral, e.start) : null;
           var MA = model && model.teams ? model.teams[e.away.id] : null, MH = model && model.teams ? model.teams[e.home.id] : null;
           var en = function (t) { return t && (t.gp >= (model.minGp || 0) || t.prior !== undefined); };
-          var house = p && en(MA) && en(MH) ? 'House: ' + (p.pHome >= 0.5 ? e.home.abbr + ' ' + Math.round(p.pHome * 100) : e.away.abbr + ' ' + Math.round(p.pAway * 100)) + '% to win' : '';
+          // the projected margin beside the win chance: the site is about who wins and by how much (audit SP-M6)
+          var fav = p ? (p.pHome >= 0.5 ? e.home.abbr : e.away.abbr) : '', mg = p && isFinite(p.margin) ? Math.abs(p.margin) : null;
+          var house = p && en(MA) && en(MH) ? 'House: ' + fav + (mg !== null && mg >= 0.05 ? ' by ' + mg.toFixed(1) : '') + ' · ' + Math.round(Math.max(p.pHome, p.pAway) * 100) + '% to win' : '';
           var note = e.note ? e.note + (house ? ' · ' : '') : (house ? ' ' : '');
           if (day === 0) slate.push({ e: e, lg: lg });
           var row = function (t) {
