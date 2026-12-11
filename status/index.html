@@ -277,10 +277,11 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     checks.push(['Economic releases are current (each checked against its release schedule)', !late.length,
       late.length ? late.map(function (t) { return t.label + ' still shows ' + (t.period || t.latestObs || 'an old period').split(' · ')[0]; }).join('; ') + ': the next release is out but not on the site yet'
         : (M.tiles || []).length + ' indicators, none overdue']);
+    var pct2 = function (r) { return r.map(function (x) { return (+x).toFixed(2); }).join('–') + '%'; };
     var mt = (FED.meetings || []).filter(function (x) { return x.decision && x.decision.range; }).slice(-1)[0], tg = M.target || [];
     var fedOk = !mt || (tg[0] === mt.decision.range[0] && tg[1] === mt.decision.range[1]);
     checks.push(['Fed target range matches the latest FOMC decision', fedOk,
-      mt ? 'FOMC ' + mt.date + ': ' + mt.decision.range.join('–') + '%; site shows ' + (tg.length ? tg.join('–') + '%' : 'nothing') : 'no FOMC decision in the file', fedOk ? '' : 'bad']);
+      mt ? 'FOMC ' + mt.date + ': ' + pct2(mt.decision.range) + '; site shows ' + (tg.length ? pct2(tg) : 'nothing') : 'no FOMC decision in the file', fedOk ? '' : 'bad']);
     var qe = function (d) { var y = d.getUTCFullYear(), q = Math.floor(d.getUTCMonth() / 3); return q === 0 ? (y - 1) + '-12-31' : y + '-' + ['03-31', '06-30', '09-30'][q - 1]; };
     var due13 = qe(new Date(Date.now() - 120 * 86400000)); // the SEC's quarterly 13F data sets arrive about 2-4 months after quarter end
     checks.push(['13F holdings are from the newest quarter the SEC has posted (AAPL)', !O.period || O.period >= due13,
