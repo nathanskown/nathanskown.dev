@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-11T14:33:43+00:00",
+ "updated": "2026-12-11T14:34:03+00:00",
  "items": [
+  {
+   "at": "2026-12-11T08:00:28+00:00",
+   "msg": "Earnings: link the results release when EPS hasn't reached the feed yet"
+  },
+  {
+   "at": "2026-12-11T07:59:31+00:00",
+   "msg": "Odds: day-over-day changes only within the same contract; CPI title names the month"
+  },
+  {
+   "at": "2026-12-11T07:58:31+00:00",
+   "msg": "Track record: skip closing lines that can't be the same game's market"
+  },
   {
    "at": "2026-12-11T07:51:46+00:00",
    "msg": "Fix a comment that swallowed the end of the Q4 share-count line"
@@ -68,18 +80,6 @@
   {
    "at": "2026-12-11T02:41:02+00:00",
    "msg": "Markets: Wire page (embedded X list, headlines fallback) (#170)"
-  },
-  {
-   "at": "2026-12-10T23:31:34+00:00",
-   "msg": "Markets audit fixes: Fed target and odds, earnings basis, screener universe and P/E"
-  },
-  {
-   "at": "2026-12-09T04:48:24+00:00",
-   "msg": "Link earnings press releases straight from SEC filings"
-  },
-  {
-   "at": "2026-12-08T21:10:08+00:00",
-   "msg": "Site review fixes: own fonts, script nonces, tap targets, layout shifts"
   }
  ]
 }
