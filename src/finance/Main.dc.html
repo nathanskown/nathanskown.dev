@@ -305,6 +305,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </tbody>
 </table>
 </div>
+<p style="margin: 10px 0 0; color: #C99442; font-size: var(--fs-sm)">{{peerNote}}</p>
 </section>
 </sc-if>
 
@@ -743,7 +744,7 @@ class Component extends DCLogic {
       rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] : '', rangeColor: rUp ? UP : DN, rangeFill: rUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)', asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
       ranges: ranges, linePath: line, areaPath: line + ' L800,260 L0,260 Z', xLabels: xLabels,
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,
-      finHead: fq.map(function (x) { return qlab(x.end); }), fin: fin, noFin: !fq.length, noFinText: Q.secBusy ? 'The SEC\'s data service is rate-limiting requests right now. Reload in a couple of minutes.' : Q.staleTags ? 'This company\'s recent filings use XBRL tags the SEC\'s standardized data API does not return, so there are no current quarterly figures to show.' : 'No quarterly XBRL financials on file (common for ETFs, funds and foreign filers).', peers: peers, hasPeers: peers.length > 1,
+      finHead: fq.map(function (x) { return qlab(x.end); }), fin: fin, noFin: !fq.length, noFinText: Q.secBusy ? 'The SEC\'s data service is rate-limiting requests right now. Reload in a couple of minutes.' : Q.staleTags ? 'This company\'s recent filings use XBRL tags the SEC\'s standardized data API does not return, so there are no current quarterly figures to show.' : 'No quarterly XBRL financials on file (common for ETFs, funds and foreign filers).', peers: peers, hasPeers: peers.length > 1, peerNote: Q.liveOverlay ? Q.sym + ' at the latest delayed price, the same figures as its key stats; peers at their last close (nightly file).' : 'All at the last close (nightly file).',
       activist: !!act, activistText: act ? (act.filer || 'A holder') + ' filed a ' + act.form + ' on ' + F.day(act.date) + '. A 13D means the holder owns 5%+ and may seek to influence the company.' : '',
       insTiles: insTiles, insiders: insiders, noInsiders: !insiders.length, bigHolders: bigs, noBig: !bigs.length,
       indexes: idxRows, passiveText: O && O.passive !== undefined ? F.n(O.passive, 1) + '%' : '—',

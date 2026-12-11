@@ -491,6 +491,11 @@
           out.stats = Object.assign({}, q.stats);
           ['mcap', 'pe'].forEach(function (f) { if (out.stats[f] > 0) out.stats[f] = out.stats[f] * k; });
         }
+        // the stock's own row in the peer table shows the same figures as its key stats (audit F-H4: Costco's market
+        // cap read 472.52B in one and 479.1B in the other); the other peers stay at their nightly close
+        if (q.peerRows) out.peerRows = q.peerRows.map(function (p) {
+          return p.me ? Object.assign({}, p, { mcap: out.stats ? out.stats.mcap : p.mcap, pe: out.stats ? out.stats.pe : p.pe, ytd: out.ytd, y1: out.y1 }) : p;
+        });
         out.liveOverlay = true;
         return out;
       }, function () { return q; });
