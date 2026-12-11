@@ -7,3 +7,5 @@ data/sports/status.json merge=jsonkeys
 data/sports/status-lab.json merge=jsonkeys
 data/validation.json merge=jsonkeys
 data/site.json merge=jsonkeys
+# graded-pick logs: written by both the hourly refresh and the weekly tuning run; merged game by game
+data/sports/track/_picks_*.json merge=jsonkeys
