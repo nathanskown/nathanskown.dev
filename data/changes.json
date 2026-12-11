@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-11T02:55:22+00:00",
+ "updated": "2026-12-11T05:44:34+00:00",
  "items": [
+  {
+   "at": "2026-12-11T05:44:19+00:00",
+   "msg": "Sports: NHL team trend panel renders; prop chances shown neutrally (#175)"
+  },
+  {
+   "at": "2026-12-11T05:44:15+00:00",
+   "msg": "Sports: merge graded-pick logs game by game so bots can't erase grades (#174)"
+  },
+  {
+   "at": "2026-12-11T05:44:11+00:00",
+   "msg": "Sports: add NFL reserve lists to injuries (Watson no longer expected to start) (#173)"
+  },
   {
    "at": "2026-12-11T02:54:56+00:00",
    "msg": "Redrawn: keep Dec 9 and 10 as the albums players already got"
@@ -68,14 +80,6 @@
   {
    "at": "2026-12-08T04:43:34+00:00",
    "msg": "Tuning job: evolution ladder includes conference strength; NFL CSV fetch retries (#164)"
-  },
-  {
-   "at": "2026-12-06T22:45:39+00:00",
-   "msg": "Redrawn: 8 more albums in the guess list, one puzzle rated Hard"
-  },
-  {
-   "at": "2026-12-04T19:34:51+00:00",
-   "msg": "Redrawn: 333 famous albums added to the guess list, clearer Practice skip box"
   }
  ]
 }
