@@ -107,6 +107,14 @@
     if (!y) return '';
     return SPLIT[lg] ? (y - 1) + '–' + String(y).slice(2) : String(y);
   }
+  /* 'Season 2027' while games are being played; 'Season 2027 not started yet' when the model has no games in it, so an
+     offseason page never reads as if last season's numbers belong to the new one (audit SP-M14) */
+  function seasonTag(lg, m) {
+    if (!m || !m.season) return '';
+    var ts = m.teams ? Object.keys(m.teams).map(function (k) { return m.teams[k]; }) : [];
+    var started = !ts.length || ts.some(function (t) { return (t.gp || 0) > 0; });
+    return 'Season ' + seasonLabel(lg, m.season) + (started ? '' : ' not started yet');
+  }
   /* how current a ratings file is: the Eastern game day of the latest final it includes, plus when the data was last checked */
   function ratingsAsOf(m, checked) {
     var out = [];
@@ -739,7 +747,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crawl); else setTimeout(crawl, 0);
   }
 
-  window.SD = { injuryRow: injuryRow, seasonLabel: seasonLabel, ratingsAsOf: ratingsAsOf, follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
+  window.SD = { injuryRow: injuryRow, seasonLabel: seasonLabel, seasonTag: seasonTag, ratingsAsOf: ratingsAsOf, follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
     standingsLive: standingsLive, slimStandings: slimStandings,
     etKey: etKey, etToday: etToday, etDates: etDates, etHour: etHour, gameDay: gameDay, placeholderTime: placeholderTime, startTime: startTime, normEvent: normEvent, teamHref: teamHref, gameHref: gameHref, project: project, liveProb: liveProb, wpSeries: wpSeries, shareCard: shareCard, Phi: Phi, num: num, teamList: teamList, findTeams: findTeams };
 })();
