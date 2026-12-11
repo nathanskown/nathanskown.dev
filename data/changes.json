@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-11T05:44:51+00:00",
+ "updated": "2026-12-11T05:46:32+00:00",
  "items": [
+  {
+   "at": "2026-12-11T05:46:09+00:00",
+   "msg": "Career in every menu; Career share image, sitemap and screen-reader labels (audit S-H4, S-H5) (#177)"
+  },
   {
    "at": "2026-12-11T05:44:29+00:00",
    "msg": "HSTS matches on static files; boot-screen version follows the calendar (#178)"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-08T04:43:48+00:00",
    "msg": "Add favicon.ico so /favicon.ico stops returning 404 (#167)"
-  },
-  {
-   "at": "2026-12-08T04:43:44+00:00",
-   "msg": "Sports: static id=\"main\" so the skip link works on every sports page (#166)"
   }
  ]
 }
