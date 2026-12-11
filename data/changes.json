@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-11T14:49:15+00:00",
+ "updated": "2026-12-11T14:49:29+00:00",
  "items": [
+  {
+   "at": "2026-12-11T14:49:06+00:00",
+   "msg": "Sports tuner: fit the margin stretch only on games the site forecasts (no non-D-I or FCS opponents)"
+  },
   {
    "at": "2026-12-11T14:48:50+00:00",
    "msg": "Redrawn: drop Doggystyle, make mostly-text covers practice-only"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T07:42:56+00:00",
    "msg": "Digest: skip a sector with no change instead of failing the whole Digest"
-  },
-  {
-   "at": "2026-12-11T06:01:17+00:00",
-   "msg": "Insider panel: whole year of Form 4s, every owner, correct 10b5-1 flag, \"no data\" not $0"
   }
  ]
 }
