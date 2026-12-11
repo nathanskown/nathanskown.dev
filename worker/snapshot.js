@@ -157,10 +157,42 @@ const fill = (build) => ({
   },
 });
 
+// /sports/team/?lg=&id= serves one design for every team (743 of them): give each its own title, description and
+// canonical URL so search engines and link previews see the team, not "Team" (audit SP-H2)
+const TEAM_WHAT = { nfl: "NFL", nba: "NBA", nhl: "NHL", mlb: "MLB", ncaaf: "college football", ncaab: "college basketball", ncaah: "college hockey" };
+function teamQuery(url) {
+  if (url.pathname !== "/sports/team/") return null;
+  const lg = url.searchParams.get("lg") || "", id = url.searchParams.get("id") || "";
+  return LEAGUES[lg] && /^\w{1,12}$/.test(id) ? [lg, id] : null;
+}
+async function teamMeta(env, origin, ctx, lg, id) {
+  const all = await cached("teamlist", 3600, ctx, () => data(env, origin, "/data/sports/teams.json"));
+  const t = ((all && all.leagues && all.leagues[lg]) || []).find((x) => String(x.id) === id);
+  if (!t || !t.name) return null;
+  const name = lg.startsWith("ncaa") ? t.name + " " + { ncaaf: "football", ncaab: "basketball", ncaah: "hockey" }[lg] : t.name;
+  return { name, full: name + " · NSKN Terminal", desc: `${name} (${TEAM_WHAT[lg]}): record, schedule and results, standings, injuries, leaders and house-model ratings.`,
+    url: `https://nathanskown.dev/sports/team/?lg=${lg}&id=${id}` };
+}
+
 function sectionPage(resp, url, env, ctx) {
-  const origin = url.origin;
-  return new HTMLRewriter().on(".dc-snap", fill(async (el) => {
-    const key = el.getAttribute("data-snap") || "";
+  const origin = url.origin, tq = teamQuery(url);
+  const meta = tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : null;
+  const attr = (name, pick) => ({ async element(el) { const m = meta && await meta; if (m) el.setAttribute(name, pick(m)); } });
+  let rw = new HTMLRewriter();
+  if (meta) {
+    rw = rw.on("title", { async element(el) { const m = await meta; if (m) el.setInnerContent(m.full); } })
+      .on('meta[name="description"]', attr("content", (m) => m.desc))
+      .on('meta[property="og:description"]', attr("content", (m) => m.desc))
+      .on('meta[property="og:title"]', attr("content", (m) => m.full))
+      .on('meta[property="og:url"]', attr("content", (m) => m.url))
+      .on('script[type="application/ld+json"]', { async element(el) { const m = await meta; if (m) el.remove(); } })
+      .on("head", { async element(el) { const m = await meta; if (m) el.append(`<link rel="canonical" href="${esc(m.url)}">`, { html: true }); } })
+      .on(".dc-pre h1", fill(async () => { const m = await meta; return m ? esc(m.name) : ""; }))
+      .on(".dc-pre > p:first-of-type", fill(async () => { const m = await meta; return m ? esc(m.desc) : ""; }));
+  }
+  return rw.on(".dc-snap", fill(async (el) => {
+    let key = el.getAttribute("data-snap") || "";
+    if (tq && key === "sports") key = "team:" + tq[0] + ":" + tq[1];
     if (key === "finance") return marketHtml(await market(env, origin, ctx));
     if (key === "sports") return sportsHtml(origin, ctx, null);
     const m = /^team:([a-z]+):(\w+)$/.exec(key);
