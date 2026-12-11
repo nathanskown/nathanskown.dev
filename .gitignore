@@ -11,3 +11,13 @@ family-import-out/
 
 # Redrawn daily answers: only the locked copy (worker/redrawn-schedule.lock.json) is committed
 worker/redrawn-schedule.private.json
+
+# private data (audit S-H1): lives in the private repo nathanskown/nathanskown.dev-data and is copied in by
+# tools/private_data.sh (keep this list in step with PATHS there)
+data/sports/odds/
+data/sports/lab/
+data/sports/history/
+data/sports/status-lab.json
+data/sports/track/_*
+data/sports/model/_games_*
+data/sports/model/_sched_*

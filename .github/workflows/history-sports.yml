@@ -36,6 +36,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      # private data (audit S-H1): odds, pick logs, lab and history files come from the private data repo
+      - name: Load private data
+        env:
+          DATA_REPO_KEY: ${{ secrets.DATA_REPO_KEY }}
+        run: bash tools/private_data.sh pull
       - run: pip install requests==2.32.3 numpy==2.1.3
       - name: Download seasons, tune, rebuild models
         env:
@@ -89,3 +94,8 @@ jobs:
           python -m pipeline.sports.run tune || echo "tune exited with an error"
           echo "::endgroup::"
           save "sports tuning"
+      - name: Save private data
+        if: always()
+        env:
+          DATA_REPO_KEY: ${{ secrets.DATA_REPO_KEY }}
+        run: bash tools/private_data.sh push "${{ github.workflow }} run ${{ github.run_id }}"
