@@ -389,3 +389,9 @@ body.has-crawl{padding-bottom:34px}
 .t .t-foot a{display:inline-block;padding:13px 0}
 .t table a::after,.t .s-game a::after,.t .s-go::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
+/* Phones: every control is at least 44px tall (audit S-M4). min-height wins over the smaller inline heights in the designs. */
+@media (max-width:760px){
+  .t .t-fkey,.t .t-tab,.t .s-tab,.t .s-btn,.t .s-share,.t .t-chipl,.t .s-team,.t .t-row a,.t .t-ph a,
+  .t main button,.t main select,.t main input:not([type=checkbox]):not([type=radio]){min-height:44px}
+  .t .s-go{width:44px;height:44px}
+}
