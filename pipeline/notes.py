@@ -138,8 +138,11 @@ def earnings_section(e):
         return None
     season = (e.get("season") or {}).get("label", "")
     pr = e.get("progress") or {}
-    bul = [f"{sc['n']} S&P 500 companies have reported {season} so far ({pr.get('reported', sc['n'])} of {pr.get('total', 503)}); "
-           f"{sc.get('beatPct', 0):.0f}% beat the consensus EPS estimate, by {pct(sc.get('avgSurprise') or 0)} on average (median {pct(sc.get('medSurprise') or 0)})."]
+    # one count per sentence: how many reported, then how many of those could be scored (audit F-M8: "463 … (466 of 503)")
+    rep = pr.get("reported", sc["n"])
+    scored = "" if sc["n"] == rep else f" Of the {sc['n']} with a consensus estimate to compare,"
+    bul = [f"{rep} of {pr.get('total', 503)} S&P 500 companies have reported {season} so far." + (scored or "")
+           + f" {sc.get('beatPct', 0):.0f}% beat the consensus EPS estimate, by {pct(sc.get('avgSurprise') or 0)} on average (median {pct(sc.get('medSurprise') or 0)})."]
     if sc.get("moveBeat") is not None and sc.get("moveMiss") is not None:
         bul.append(f"The average next-day stock move was {pct(sc['moveBeat'])} after a beat and {pct(sc['moveMiss'])} after a miss"
                    + (", so beating has not been enough to be rewarded." if sc["moveBeat"] <= 0 else "."))
