@@ -28,7 +28,7 @@ export const SCHEDULES = [
   ["refresh-finance.yml", "37 21 * * 1-5", "market"],                     // after the close
   ["refresh-finance.yml", "7 14,22 * * 0,6", "market fed"],               // weekend headlines
   ["refresh-finance.yml", "17 11 * * *", "daily screener notes fed"],     // daily: quotes, earnings, macro
-  ["refresh-finance.yml", "23 9 1,4,9,16 3,6,9,12 *", "quarterly"],       // after each SEC 13F data set is posted
+  ["refresh-finance.yml", "23 9 1,4,9,12,16,20,24,28 3,6,9,12 *", "quarterly"],       // after each SEC 13F data set is posted
   ["refresh-sports.yml", "17 0-6,14-23 * * *", "live"],                   // standings, injuries, house model
   ["refresh-sports.yml", "47 0-5,15-23 * * *", "live"],                   // half-hour runs through the game window (pre-game refresh)
   ["refresh-sports.yml", "17 9 * * *", "live"],                           // overnight catch-up
