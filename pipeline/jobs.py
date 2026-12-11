@@ -204,6 +204,15 @@ def build_members():
             out["names"][x["sym"]] = x["name"]
     if not out["sp500"]:
         raise RuntimeError("S&P 500 list empty")
+    # A stock is in one S&P index at a time. Wikipedia's smaller-index tables are updated late, so a promoted stock can
+    # sit in both (PAYC in the 400 and the 600); the larger index wins (audit F-M2).
+    seen = set()
+    for key in ("sp500", "sp400", "sp600"):
+        dup = [s for s in out[key] if s in seen]
+        if dup:
+            out[key] = [s for s in out[key] if s not in seen]
+            record(f"index members {key} overlap removed", True, note=", ".join(sorted(dup))[:200])
+        seen |= set(out[key])
     asof, fresh = dict(old.get("russellAsOf") or {}), {}
     for key in ("r1000", "r2000"):  # Russell lists from iShares; keep yesterday's list if today's download fails
         got = attempt(f"index members {key} (iShares)", mk.russell_members, key, default=None)
