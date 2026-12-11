@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T14:54:21+00:00",
+ "updated": "2026-12-11T19:07:21+00:00",
  "items": [
   {
    "at": "2026-12-11T14:53:47+00:00",
@@ -12,6 +12,10 @@
   {
    "at": "2026-12-11T14:48:50+00:00",
    "msg": "Redrawn: drop Doggystyle, make mostly-text covers practice-only"
+  },
+  {
+   "at": "2026-12-11T14:39:45+00:00",
+   "msg": "Quotes: cache prices 2 minutes during market hours (audit F-M12)"
   },
   {
    "at": "2026-12-11T08:22:02+00:00",
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T07:51:46+00:00",
    "msg": "Fix a comment that swallowed the end of the Q4 share-count line"
-  },
-  {
-   "at": "2026-12-11T07:44:07+00:00",
-   "msg": "Quote financials: fourth quarters for 52/53-week filers, gross margin from cost of sales, strict TTM"
   }
  ]
 }
