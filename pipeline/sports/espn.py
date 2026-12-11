@@ -296,6 +296,59 @@ def _last_finals(lg):
 GAME_DESIGNATIONS = {"Out", "Doubtful", "Questionable"}
 
 
+# ESPN's NFL report lists a player on injured reserve only around the week he goes on it, so long-term IR (and PUP or
+# non-football-injury lists) drop out of it: on Dec 10, 2026 Deshaun Watson, Aidan Hutchinson and A.J. Brown were all
+# missing, and the QB model still expected Watson back. nflverse's weekly rosters carry every player's roster status;
+# the reserve lists are merged in below for players ESPN does not list. The 11 MB roster file is read at most every
+# 6 hours and boiled down to history/nfl_reserve.json.
+NV_ROSTER = "https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_{y}.csv"
+RESERVE = {"R01": ("Injured Reserve", None), "R48": ("Injured Reserve", "Designated to return"),
+           "R04": ("Out", "PUP list"), "R05": ("Out", "Non-football injury list"), "R49": ("Out", "Non-football illness list")}
+RESERVE_HOURS = 6
+
+
+def nfl_reserve(season):
+    """{ESPN team id: [{name, id, pos, status, part}]} for players on an NFL reserve list in the latest roster week."""
+    import csv
+    import io
+    from datetime import datetime, timedelta, timezone
+    from .nflqb import AB2ID
+    have = read("history/nfl_reserve.json") or {}
+    now = datetime.now(timezone.utc)
+    fresh = have.get("season") == season and have.get("at") and \
+        now - datetime.fromisoformat(have["at"]) < timedelta(hours=RESERVE_HOURS)
+    if fresh:
+        return have.get("teams") or {}
+    try:
+        text = get(NV_ROSTER.format(y=season), kind="text", tries=2, timeout=60)
+    except Exception:                                     # noqa: BLE001  keep the last list rather than drop it
+        return have.get("teams") or {}
+    rows = list(csv.DictReader(io.StringIO(text)))
+    wk = max((int(r["week"]) for r in rows if r.get("week", "").isdigit()), default=0)
+    teams = {}
+    for r in rows:
+        code = r.get("status_description_abbr")
+        if r.get("week") != str(wk) or r.get("status") != "RES" or code not in RESERVE or r.get("team") not in AB2ID:
+            continue
+        status, part = RESERVE[code]
+        teams.setdefault(AB2ID[r["team"]], []).append({k: v for k, v in {
+            "name": r.get("full_name"), "id": r.get("espn_id") or None, "pos": r.get("position"),
+            "status": status, "part": part, "list": "nflverse"}.items() if v})
+    write("history/nfl_reserve.json", {"season": season, "week": wk, "at": now.replace(microsecond=0).isoformat(), "teams": teams})
+    return teams
+
+
+def _with_reserve(teams, season):
+    """Add reserve-list players ESPN's report leaves out (matched by ESPN id, then by name)."""
+    from .nflqb import _nm
+    for tid, extra in nfl_reserve(season).items():
+        rows = teams.setdefault(tid, [])
+        ids = {r.get("id") for r in rows if r.get("id")}
+        names = {_nm(r.get("name")) for r in rows}
+        rows.extend(r for r in extra if r.get("id") not in ids and _nm(r.get("name")) not in names)
+    return teams
+
+
 def injuries(lg):
     d = get(ESPN + path(lg) + "/injuries", timeout=60)
     last = _last_finals(lg) if lg == "nfl" else {}
@@ -319,6 +372,13 @@ def injuries(lg):
         rank = {"Out": 0, "Injured Reserve": 0, "Doubtful": 1, "Questionable": 2, "Day-To-Day": 3}
         rows.sort(key=lambda r: (rank.get(r.get("status"), 4), r.get("name") or ""))
         teams[str(t.get("id"))] = rows
+    if lg == "nfl":
+        season = (read("model/nfl.json") or {}).get("season")
+        if season:
+            teams = _with_reserve(teams, season)
+            rank = {"Out": 0, "Injured Reserve": 0, "Doubtful": 1, "Questionable": 2, "Day-To-Day": 3}
+            for rows in teams.values():
+                rows.sort(key=lambda r: (rank.get(r.get("status"), 4), r.get("name") or ""))
     return {"lg": lg, "teams": teams}
 
 
