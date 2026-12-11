@@ -2,7 +2,7 @@
 import re
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 
 from .net import get, r, read, write
 
@@ -193,11 +193,29 @@ def _t(node, path):
     return el.text.strip() if el is not None and el.text else None
 
 
+_NEG = re.compile(r"\b(not|no|neither|nor|without)\b", re.I)
+
+
+def plan_note(text):
+    """True when footnote text says the trade was made under a Rule 10b5-1 plan. Sentences that mention 10b5-1 with
+    a negation ("not made pursuant to a 10b5-1 plan") don't count."""
+    for sent in re.split(r"(?<=[.;])\s+", text or ""):
+        if "10b5-1" in sent.lower().replace(" ", "") and not _NEG.search(sent):
+            return True
+    return False
+
+
+def owner_names(names):
+    """A Form 4 can list several reporting owners (a fund and its manager, say): show them all, two at most by name."""
+    names = [person_name(n) for n in names if n] or ["?"]
+    return " & ".join(names[:2]) + (f" +{len(names) - 2}" if len(names) > 2 else "")
+
+
 def form4(cik, acc, doc):
     raw = re.sub(r"^xsl[^/]+/", "", doc)
     xml = get(filing_url(cik, acc, raw), kind="bytes")
     root = ET.fromstring(xml)
-    owner = _t(root, "reportingOwner/reportingOwnerId/rptOwnerName") or "?"
+    owners = [_t(o, "reportingOwnerId/rptOwnerName") for o in root.findall("reportingOwner")]
     rel = root.find("reportingOwner/reportingOwnerRelationship")
     role = None
     if rel is not None:
@@ -218,12 +236,14 @@ def form4(cik, acc, doc):
         ad = _t(tx, "transactionAmounts/transactionAcquiredDisposedCode/value")
         if not code or not sh:
             continue
-        foot = " ".join((f.text or "") for f in root.iter("footnote")).lower()
+        notes = {f.get("id"): (f.text or "") for f in root.iter("footnote")}
+        refs = [x.get("id") for x in tx.iter("footnoteId")]
+        foot = " ".join(notes.get(i, "") for i in refs) if refs else " ".join(notes.values())
         if code in ("M", "X") and not (px and float(px) > 0):
             px = ex_px.get(code) or ex_px.get("M") or ex_px.get("X") or px
         price = r(px, 2) if px else None
-        out.append({"name": person_name(owner), "nameFmt": "first-last", "role": role, "code": code, "type": CODES.get(code, code),
-                    "plan": plan or "10b5-1" in foot, "shares": r(sh, 0), "price": price if price else None,
+        out.append({"name": owner_names(owners), "nameFmt": "first-last", "role": role, "code": code, "type": CODES.get(code, code),
+                    "plan": plan or plan_note(foot), "shares": r(sh, 0), "price": price if price else None,
                     "value": r(float(sh) * price, 0) if price and sh else None,
                     "ad": ad, "date": _t(tx, "transactionDate/value")})
     return out
@@ -247,15 +267,19 @@ def person_name(raw):
     return " ".join(parts[1:] + parts[:1] + suffix)
 
 
-def insiders(cik, filings, limit=30):
+def insiders(cik, filings, days=365, limit=80):
+    """Every Form 4 filed in the last `days` (newest first, `limit` at most, so the 12-month totals see the whole year),
+    as transaction rows sorted by transaction date, newest first."""
+    since = (datetime.now(timezone.utc).date() - timedelta(days=days)).isoformat()
     rows = []
-    for f in [x for x in filings if x["form"] == "4"][:limit]:
+    for f in [x for x in filings if x["form"] == "4" and x["filingDate"] >= since][:limit]:
         try:
             for tx in form4(cik, f["accessionNumber"], f["primaryDocument"]):
                 tx["filed"] = f["filingDate"]
                 rows.append(tx)
         except Exception as e:  # one malformed filing should not sink the rest
             print("form4 skip", f["accessionNumber"], e)
+    rows.sort(key=lambda x: str(x.get("date") or x.get("filed") or ""), reverse=True)
     return rows
 
 

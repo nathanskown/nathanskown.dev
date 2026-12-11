@@ -355,22 +355,33 @@ const xv = (s, path) => {
 };
 const titleCase = (s) => s.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
 
+// true when footnote text says the trade was under a Rule 10b5-1 plan; negated sentences don't count (pipeline/src_sec.py plan_note)
+export function planNote(text) {
+  return String(text || "").split(/(?<=[.;])\s+/).some((s) => s.toLowerCase().replace(/\s/g, "").includes("10b5-1") && !/\b(not|no|neither|nor|without)\b/i.test(s));
+}
+
 async function form4(cik, f, budget) {
   const doc = f.primaryDocument.replace(/^xsl[^/]+\//, "");
   const x = await getUp(furl(cik, f.accessionNumber, doc), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget });
-  const owner = xv(x, "reportingOwner/reportingOwnerId/rptOwnerName") || "?";
+  // a filing can list several reporting owners (a fund and its manager): show them all, two at most by name
+  const owners = [...x.matchAll(/<rptOwnerName>([\s\S]*?)<\/rptOwnerName>/g)].map((m) => titleCase(m[1].trim())).filter(Boolean);
+  const owner = (owners.slice(0, 2).join(" & ") || "?") + (owners.length > 2 ? ` +${owners.length - 2}` : "");
   const rel = (x.match(/<reportingOwnerRelationship>([\s\S]*?)<\/reportingOwnerRelationship>/) || [])[1] || "";
   const yes = (t) => ["1", "true"].includes((xv(rel, t) || "").toLowerCase());
   const role = xv(rel, "officerTitle") || (yes("isDirector") ? "Director" : yes("isTenPercentOwner") ? "10% owner" : null);
-  const foot = (x.match(/<footnote[^>]*>[\s\S]*?<\/footnote>/g) || []).join(" ").toLowerCase();
-  const plan = ["1", "true"].includes((xv(x, "aff10b5One") || "").toLowerCase()) || foot.includes("10b5-1");
+  const notes = {};
+  for (const m of x.matchAll(/<footnote\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/footnote>/g)) notes[m[1]] = m[2];
+  const box = ["1", "true"].includes((xv(x, "aff10b5One") || "").toLowerCase());
   const out = [];
   for (const m of x.matchAll(/<nonDerivativeTransaction>([\s\S]*?)<\/nonDerivativeTransaction>/g)) {
     const t = m[1];
     const code = xv(t, "transactionCoding/transactionCode"), sh = xv(t, "transactionAmounts/transactionShares");
     if (!code || !sh) continue;
     const px = xv(t, "transactionAmounts/transactionPricePerShare");
-    out.push({ name: titleCase(owner), role, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
+    // only the footnotes this row points to; "not pursuant to a 10b5-1 plan" doesn't count
+    const refs = [...t.matchAll(/<footnoteId\s+id="([^"]+)"/g)].map((m) => m[1]);
+    const plan = box || planNote(refs.length ? refs.map((id) => notes[id] || "").join(" ") : Object.values(notes).join(" "));
+    out.push({ name: owner, role, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
       ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed: f.filingDate });
   }
   return out;
@@ -406,8 +417,10 @@ async function partFilings(cik) {
   const filings = [];
   for (let k = 0; k < n; k++) filings.push({ form: rec.form[k], accessionNumber: rec.accessionNumber[k], filingDate: rec.filingDate[k],
     reportDate: rec.reportDate[k], primaryDocument: rec.primaryDocument[k], items: rec.items ? rec.items[k] : "" });
-  // 1 + 10 + 6 + 2 = 19 requests when nothing is retried; retries stop when the budget is used up
-  const f4 = filings.filter((f) => f.form === "4").slice(0, 10);
+  // 1 + 20 + 6 + 2 = 29 requests when nothing is retried; retries stop when the budget is used up
+  // every Form 4 filed in the last year, 20 at most (the request budget), so the 12-month totals cover the year
+  const since = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
+  const f4All = filings.filter((f) => f.form === "4" && f.filingDate >= since), f4 = f4All.slice(0, 20);
   const big = filings.filter((f) => /^(SC 13[DG]|SCHEDULE 13[DG])/i.test(f.form)).slice(0, 6);
   const [txs, hdrs] = await Promise.all([
     pool(f4, 3, (f) => form4(cik, f, budget)),
@@ -437,7 +450,8 @@ async function partFilings(cik) {
     cik, updated: nowIso(), name: sub.name, sic: sub.sicDescription || null, tickers: sub.tickers || [], exchanges: sub.exchanges || [],
     insider: { rows: ins.filter((x) => ["P", "S", "M", "A", "F"].includes(x.code)).slice(0, 12), net: r(val(buys) - val(sells), 0),
       buyers: new Set(buys.map((x) => x.name)).size, sellers: new Set(sells.map((x) => x.name)).size,
-      sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: txs.filter(Boolean).length },
+      sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: txs.filter(Boolean).length,
+      formsInYear: f4All.length, since: cutoff, hasData: ins.length > 0 },
     holders5,
     eightK,
   };
