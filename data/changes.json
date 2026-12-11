@@ -1,9 +1,21 @@
 {
- "updated": "2026-12-11T14:34:50+00:00",
+ "updated": "2026-12-11T14:35:53+00:00",
  "items": [
   {
    "at": "2026-12-11T08:22:02+00:00",
    "msg": "Team pages: \"House rating from 193 league games\", not the team's own games"
+  },
+  {
+   "at": "2026-12-11T08:18:09+00:00",
+   "msg": "Live quotes: anchor the 1-year window on the quote's own session"
+  },
+  {
+   "at": "2026-12-11T08:16:27+00:00",
+   "msg": "Live quotes: 1-year return uses the same start date as the nightly pipeline and screener"
+  },
+  {
+   "at": "2026-12-11T08:13:49+00:00",
+   "msg": "Quote pages: the stock's peer-table row matches its key stats"
   },
   {
    "at": "2026-12-11T08:13:00+00:00",
@@ -42,6 +54,10 @@
    "msg": "Track record: skip closing lines that can't be the same game's market"
   },
   {
+   "at": "2026-12-11T07:55:44+00:00",
+   "msg": "13F: name the quarter, say when ownership adds up past 100%, check for new SEC sets more often"
+  },
+  {
    "at": "2026-12-11T07:51:46+00:00",
    "msg": "Fix a comment that swallowed the end of the Q4 share-count line"
   },
@@ -64,22 +80,6 @@
   {
    "at": "2026-12-11T05:52:18+00:00",
    "msg": "Quote pages: dividend yield counts regular dividends only; specials shown apart"
-  },
-  {
-   "at": "2026-12-11T05:48:42+00:00",
-   "msg": "Home: boot screen in about one second; page behind it locked; hero pauses off-screen (#179)"
-  },
-  {
-   "at": "2026-12-11T05:46:09+00:00",
-   "msg": "Career in every menu; Career share image, sitemap and screen-reader labels (audit S-H4, S-H5) (#177)"
-  },
-  {
-   "at": "2026-12-11T05:44:29+00:00",
-   "msg": "HSTS matches on static files; boot-screen version follows the calendar (#178)"
-  },
-  {
-   "at": "2026-12-11T05:44:24+00:00",
-   "msg": "Copy: say exactly how betting lines are used; no \"blank rather than wrong\" promise (#176)"
   }
  ]
 }
