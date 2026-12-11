@@ -633,3 +633,27 @@
   n.addEventListener('click', mark);
   if (t) t.addEventListener('click', mark);
 })();
+
+/* The Digest is sent at a fixed Central time; show it in the visitor's own zone like every other time on the page
+   (audit S-M6). The HTML keeps "5:15 AM CT" for visitors without JavaScript. */
+(function () {
+  var els = document.querySelectorAll('[data-ct-time]');
+  if (!els.length || !window.Intl) return;
+  var chi = function (d) {   // hour and minute on the clock in Chicago for this instant
+    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    return p;
+  };
+  Array.prototype.forEach.call(els, function (el) {
+    var hm = el.getAttribute('data-ct-time').split(':'), now = new Date(), c = chi(now);
+    // that clock time today in Chicago: start from the UTC guess (CST is UTC-6) and correct by what Chicago reads
+    var t = Date.UTC(+c.year, +c.month - 1, +c.day, +hm[0] + 6, +hm[1]);
+    var got = chi(new Date(t)), off = (+got.hour * 60 + +got.minute) - (+hm[0] * 60 + +hm[1]);
+    if (off > 720) off -= 1440; if (off < -720) off += 1440;
+    var d = new Date(t - off * 60000), z = '';
+    try { z = (new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d).filter(function (p) { return p.type === 'timeZoneName'; })[0] || {}).value || ''; } catch (e) {}
+    z = z.replace(/^([ECMP])[SD]T$/, '$1T');
+    var txt = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + (z ? ' ' + z : '');
+    el.textContent = el.getAttribute('data-upper') ? txt.toUpperCase() : txt;
+  });
+})();
