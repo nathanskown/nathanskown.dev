@@ -17,16 +17,20 @@ export { MusicBoard, BreachBoard };
    <script> tags below (withNonce), so a script injected into a page by anyone else does not run. 'unsafe-inline' stays
    only as a fallback for very old browsers: any browser that understands nonces ignores it. Styles still allow inline
    style="" attributes, which the pages use everywhere. Add a host here when the site starts using one. */
-function csp(nonce) {
+// X's list widget, allowed only on the page that embeds it (/finance/wire/)
+const X_HOSTS = "https://platform.twitter.com https://syndication.twitter.com https://cdn.syndication.twimg.com https://*.twimg.com https://x.com https://twitter.com";
+function csp(nonce, x) {
+  const xs = x ? " " + X_HOSTS : "";
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'unsafe-inline' https://static.cloudflareinsights.com`,
-    "style-src 'self' 'unsafe-inline'",
+    `script-src 'self' 'nonce-${nonce}' 'unsafe-inline' https://static.cloudflareinsights.com${xs}`,
+    "style-src 'self' 'unsafe-inline'" + xs,
     "font-src 'self'",
     // pictures: ESPN team logos and Deezer album covers; audio: Deezer 30-second previews (blob:/data: for the mock clips)
-    "img-src 'self' data: https://*.espncdn.com https://*.dzcdn.net https://api.deezer.com",
+    "img-src 'self' data: https://*.espncdn.com https://*.dzcdn.net https://api.deezer.com" + xs,
     "media-src 'self' blob: data: https://*.dzcdn.net",
-    "connect-src 'self' https://music-api.nskown.workers.dev https://en.wikipedia.org https://api.github.com https://cloudflareinsights.com https://static.cloudflareinsights.com",
+    "connect-src 'self' https://music-api.nskown.workers.dev https://en.wikipedia.org https://api.github.com https://cloudflareinsights.com https://static.cloudflareinsights.com" + xs,
+    ...(x ? ["frame-src 'self' " + X_HOSTS] : []),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -58,7 +62,7 @@ function finish(resp, url) {
   let nonce = null;
   if (html) {
     nonce = makeNonce();
-    h.set("content-security-policy", csp(nonce));
+    h.set("content-security-policy", csp(nonce, /^\/finance\/wire\/?$/.test(url.pathname)));
     // the nonce changes on every request, so a page must never be answered with "304 use your old copy" (the old copy
     // carries an old nonce and its scripts would be blocked). Without these validators browsers just fetch it again.
     h.delete("etag");
