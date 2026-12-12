@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-11T21:42:54+00:00",
+ "updated": "2026-12-12T14:01:38+00:00",
  "items": [
+  {
+   "at": "2026-12-12T14:01:16+00:00",
+   "msg": "Markets: volume on movers, market-event calendar, pre-market and after-hours movers, source links"
+  },
+  {
+   "at": "2026-12-11T21:48:32+00:00",
+   "msg": "Private data: sports bots keep odds, pick logs, lab and history in the private data repo (audit S-H1, step 1)"
+  },
   {
    "at": "2026-12-11T21:42:32+00:00",
    "msg": "Dashboard headlines: tighter live filter (card-points ads out; Fed rules, FDA approvals, outages in)"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-11T14:46:59+00:00",
    "msg": "Quote page: source and as-of lines under key stats and peers (audit F-M5)"
-  },
-  {
-   "at": "2026-12-11T14:45:52+00:00",
-   "msg": "Markets: today's close isn't called old; the quote strip names its session (audit F-M13)"
-  },
-  {
-   "at": "2026-12-11T14:45:12+00:00",
-   "msg": "Earnings and Notes: drop filler, one default watchlist, Notes in the menu (audit F-M7, F-M8)"
   }
  ]
 }
