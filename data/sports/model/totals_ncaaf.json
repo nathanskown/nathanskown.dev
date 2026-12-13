@@ -1,1 +1,1 @@
-{"lg":"ncaaf","season":2026,"updated":"2026-12-13T14:42:25+00:00","conf":{"K":8,"HL":120,"CARRY":0.6,"HOME":0.0,"MIN_GP":4},"games":{},"backtest":{"season":2025,"games":887,"mae":12.51,"withLine":887,"maeModel":12.51,"maeLine":12.29,"ou":[462,425],"lineNote":null}}
+{"lg":"ncaaf","season":2026,"updated":"2026-12-13T14:46:48+00:00","conf":{"K":8,"HL":120,"CARRY":0.6,"HOME":0.0,"MIN_GP":4},"games":{},"backtest":{"season":2025,"games":887,"mae":12.51,"withLine":887,"maeModel":12.51,"maeLine":12.29,"ou":[462,425],"lineNote":null}}
