@@ -1,15 +1,16 @@
 // Title screen.
 
-import { playIntro, introSeen, INTRO_MB } from '../game/introVideo.js';
+import { playIntro, INTRO_MB } from '../game/introVideo.js';
 import { W, H, TEAL_HEX, MAX_BUILT_FLOOR, TOUCH, HINT, REDUCED, txt, button, menuKeys } from '../config.js';
 import { charReady, charSprite } from '../game/rig.js';
 import { loadCheckpoint, loadResume, newElevatorRun } from '../state/run.js';
 import { loadMeta } from '../state/meta.js';
-import { aimMode } from '../game/aim.js';
+import { aimMode, controlsMode } from '../game/aim.js';
 import { fadeIn, fadeOut } from '../game/motion.js';
 
 // What the phone controls do, matching the aim mode on the pause screen.
 export function phoneHint() {
+  if (controlsMode() === 'one') return 'PHONE: DRAG ANYWHERE TO MOVE · ROOK SHOOTS FOR YOU · FLICK TO DASH';
   return aimMode() === 'auto'
     ? 'PHONE: LEFT THUMB MOVES · AUTO-AIM SHOOTS · DRAG RIGHT SIDE TO AIM'
     : 'PHONE: LEFT THUMB MOVES · RIGHT THUMB AIMS + SHOOTS';
@@ -69,10 +70,8 @@ export class MenuScene extends Phaser.Scene {
       buttons.push(button(this, W / 2, y, label, () => this.startRun(cp), { w: 320 }));
       y += step;
     }
-    // On a computer the first new climb opens with the intro movie. Not on phones (a 4 MB download nobody asked
-    // for) and not with reduced motion on (lots of lightning flashes): there it's only the WATCH INTRO link.
-    const autoIntro = !TOUCH && !REDUCED && !introSeen();
-    buttons.push(button(this, W / 2, y, 'NEW CLIMB', () => (autoIntro ? this.intro('Setup') : this.scene.start('Setup')), { w: 320 }));
+    // The intro movie (INTRO_MB) plays only from the WATCH INTRO link, so the first load stays small.
+    buttons.push(button(this, W / 2, y, 'NEW CLIMB', () => this.scene.start('Setup'), { w: 320 }));
     y += step;
     buttons.push(button(this, W / 2, y, 'ELEVATOR RUN · 10 FLOORS', () => this.startRun(newElevatorRun()), { w: 320, color: 0xe8a020 }));
     menuKeys(this, buttons);
@@ -85,7 +84,7 @@ export class MenuScene extends Phaser.Scene {
     if (TOUCH) {
       txt(this, W / 2, H - 52, phoneHint(), 8, HINT, { ox: 0.5, align: 'center', wrap: W - 40 });
     } else {
-      txt(this, W / 2, H - 34, 'WASD MOVE · MOUSE AIM + SHOOT · R RELOAD · Q SWAP · SPACE SHOVE', 8, HINT, { ox: 0.5 });
+      txt(this, W / 2, H - 34, 'WASD MOVE · MOUSE AIM + SHOOT · R RELOAD · Q SWAP · SPACE SHOVE · F SUPER', 8, HINT, { ox: 0.5 });
       txt(this, W / 2, H - 18, phoneHint(), 8, HINT, { ox: 0.5 });
     }
   }
