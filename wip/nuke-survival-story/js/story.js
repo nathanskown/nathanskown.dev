@@ -148,7 +148,7 @@ var STORY = {
     // Touch screens (phones, tablets) read these instead of the "Type …" versions above.
     touch: {
       askName: "BRIGHTLINE FIBER · ACCOUNT VERIFICATION\nBefore we connect you, please say or enter the first name on the account.\n(Type your first name, or tap SKIP NAME.)",
-      afterIntro: "Somewhere in the next few hours, the fallout will arrive. Until then, the question isn't only where you'll be. It's who will be with you.\n\n(Tap the buttons below, or type. HINT is in the MENU if you're stuck. The game saves automatically.)",
+      afterIntro: "Somewhere in the next few hours, the fallout will arrive. The question isn't only where you'll be. It's who will be with you.\n\n(Tap the buttons or type. HINT is in the MENU. The game saves automatically.)",
       choiceTip: "(Tap an answer. Tap anything else to end the conversation.)",
       afterEnding: "Tap RESTART to play again, ENDINGS to see which endings you've found, or SHARE to copy your result.",
       notesTip: " (Open MENU → NOTES to see them all.)"
@@ -160,7 +160,7 @@ var STORY = {
 
   help: [
     "COMMANDS",
-    "look (l): describe where you are.  examine X (x X): look closely at something.\ngo north (n, s, e, w, ne, nw, se, sw, up, down, in, out). You can also type a place: “go garage”. Anywhere you've been, even across town: “go home”, “go to the pharmacy” (it shows the walk and asks first).\ntake X, drop X, inventory (i)\ntalk to X, then answer with numbers.  tell X to wait here / X, come with me\nuse X, use X on Y, give X to Y\nwait (or wait 30): let time pass.  time: check the clock.\nnotes: your plans for tonight, what you've learned, and what's still open.\nhint, endings, restart, quit\nfeedback: copy your whole playthrough to send to whoever shared this with you.\nshare: copy your ending.\nflashes: turn the bright flashes on or off.",
+    "look (l): describe where you are.  examine X (x X): look closely at something.\ngo north (n, s, e, w, ne, nw, se, sw, up, down, in, out). You can also type a place: “go garage”. Anywhere you've been, even across town: “go home”, “go to the pharmacy” (it shows the walk and asks first).\ntake X (or “take X and Y”), drop X, inventory (i or inv)\nmap: where you are and the places you know.  radio: the news, if there is a radio nearby.\ntalk to X, then answer with numbers.  tell X to wait here / X, come with me\nuse X, use X on Y, give X to Y\nwait (or wait 30): let time pass.  time: check the clock.\nnotes: your plans for tonight, what you've learned, and what's still open.\nhint, endings, restart, quit\nfeedback: copy your whole playthrough to send to whoever shared this with you.\nshare: copy your ending.\nflashes: turn the bright flashes on or off.",
     "Every move costs time. Some things only work before a certain hour."
   ],
 
@@ -211,18 +211,10 @@ var STORY = {
   },
 
   intro: [
-    "Novi, Michigan. A Thursday in September. 12:09 PM.",
-    "You have been on hold with Brightline Fiber for forty-seven minutes. The internet went out at nine. The hold music is a saxophone version of a song you almost recognize, and an automated voice has called you, {name}, “a valued customer” eleven times.",
-    "You are twenty-eight and you own a house, which still sounds like a lie when you say it out loud: the smallest house on Cedar Hollow Court, a brick ranch a mile off Beck and Ten Mile, with a basement that takes on water if you look at it wrong. The HOA newsletter calls it “the starter home.” You've decided to take that as a compliment.",
-    "You build slides about other people's money for a wealth-management firm off Twelve Mile. There's a Lions hoodie on the back of your chair that's older than your car, and two tickets to tonight's Tigers game on the counter under your keys, because you promised your little sister you'd drive to East Lansing, pick her up from State, and buy her a hot dog she'll complain about. Your older sister is in Arizona, working a hospital shift. The three of you have a group chat that is mostly memes and arguments about whose turn it is to call Mom.",
-    "At 12:09 every phone in the house screams at once. The cell on the counter. The tablet in the bedroom. The old flip phone in the junk drawer that you forgot still had a SIM card.",
+    "Novi, Michigan. A Thursday in September. You have been on hold with Brightline Fiber for forty-seven minutes. The hold music is a saxophone version of a song you almost recognize, and an automated voice has called you, {name}, “a valued customer” eleven times. At 12:09 every phone in the house screams at once.",
     "EMERGENCY ALERT\nBALLISTIC MISSILE THREAT INBOUND TO MICHIGAN. SEEK IMMEDIATE SHELTER. THIS IS NOT A DRILL.",
-    "You read it twice. Then you do what almost everyone does, the thing every pamphlet ever printed tells you not to do. You go to the window and look.",
-    "At 12:12 the sky to the southeast goes white. Not bright. White. For a second and a half, the shadows in your kitchen point the wrong way, and you think, absurdly, of the Tigers tickets.",
-    "You count without meaning to, the way you count after lightning. You get to a hundred and twenty-six.",
-    "Then the east windows come in all at once, and the sound arrives. It isn't a bang. It's a weight, as if the air itself has been dropped on the roof.",
-    "Then quiet. A car alarm. Two. Every dog on Cedar Hollow Court.",
-    "The landline receiver is still in your hand, still playing the saxophone.",
+    "You read it twice. Then you do what every pamphlet ever printed tells you not to do: you go to the window and look. At 12:12 the sky to the southeast goes white. Not bright. White. You count without meaning to, the way you count after lightning, and get to a hundred and twenty-six.",
+    "Then the east windows come in all at once. It isn't a bang. It's a weight, as if the air itself has been dropped on the roof. Then quiet. A car alarm. Every dog on Cedar Hollow Court. The receiver in your hand is still playing the saxophone.",
     "“Your call is important to us,” it says. “Please continue to hold.”"
   ],
 
@@ -236,11 +228,11 @@ var STORY = {
       name: "Your Kitchen", place: "your house",
       aliases: ["home", "house", "kitchen", "my house"],
       text: [
-        "Glass all over the floor from the east windows, glittering like spilled sugar. The power is out. The fridge has gone quiet for the first time in the two years you've owned it, and the silence is so complete that you can hear the house tick as it settles. Your laptop is open on the table next to half a turkey sandwich and the Q3 deck you were supposed to send by five. The Tigers tickets are still on the counter, under your keys.",
-        { if: { notFlag: "landline_dead" }, text: "The landline handset lies on the counter, off its cradle, still on hold. You can hear the saxophone from across the room." },
+        "Glass all over the floor from the east windows, glittering like spilled sugar. The power is out; the fridge has gone quiet for the first time in the two years you've owned it. Your laptop is open on the table next to half a turkey sandwich and the Q3 deck due by five. The Tigers tickets are still on the counter, under your keys.",
+        { if: { notFlag: "landline_dead" }, text: "The landline handset lies on the counter, off its cradle, still playing the saxophone." },
         { if: { flag: "landline_dead" }, text: "The landline handset lies on the counter. It's quiet now." },
         { if: { flag: "bathtub_full" }, text: "Down the hall, the bathtub is full to the overflow drain, and every pot you own sits on the counter full of water." },
-        "The basement door is by the pantry. The back door hangs open on the side yard. You don't remember opening it."
+        "The back door hangs open on the side yard. You don't remember opening it."
       ],
       short: [
         "Your kitchen: glass on the floor, the laptop, the phone on the counter.",
@@ -255,7 +247,9 @@ var STORY = {
         "window, windows, sky, cloud, southeast": "Southeast, past David and Stephanie's roofline, a column of cloud stands over where Detroit should be. Brown at the base, pink and gray at the edges, flattening at the top like it's hit a ceiling. It's already leaning east, away from you, toward Canada.",
         "laptop, deck, q3 deck, computer, slides": "Q3 REGIONAL PORTFOLIO REVIEW, DRAFT v7. Forty-one slides about allocation and drawdown and risk tolerance. Slide 12 still says [CHART GOES HERE]. Battery: 14%. You close the lid, then open it again, then close it.",
         "hoodie, lions hoodie, chair": "Honolulu blue, gone soft and thin from ten years of washing. It has outlasted three head coaches and one girlfriend. You put it on. It's not cold. You put it on anyway.",
-        "tickets, tigers tickets": "Two tickets for tonight, 7:10 first pitch, upper deck behind first base. Comerica Park is in the middle of everything you saw turn white. You turn them face down, which doesn't help at all.",
+        "tickets, tigers tickets": "Two tickets for tonight, 7:10 first pitch, upper deck behind first base. You promised your little sister you'd drive to East Lansing, pick her up from State, and buy her a hot dog she'd complain about. Comerica Park is in the middle of everything you saw turn white. You turn them face down, which doesn't help at all.",
+        "me, myself, self": "Twenty-eight. You build slides about other people's money for a wealth-management firm off Twelve Mile. Your little sister is at State in East Lansing; your older sister is in Arizona, working a hospital shift. The three of you have a group chat that is mostly memes and arguments about whose turn it is to call Mom.",
+        "house, ranch, starter home": "The smallest house on Cedar Hollow Court, a brick ranch a mile off Beck and Ten Mile, with a basement that takes on water if you look at it wrong. The HOA newsletter calls it “the starter home.” You've decided to take that as a compliment.",
         "photo, picture, magnet, sisters": "A photo under a Spartan helmet magnet: you and your sisters at a State game last November, faces painted green, all three of you visibly freezing and visibly happy. Your older sister flew in from Arizona for it. Your younger sister picked the seats and has not let anyone forget it.",
         "sink, faucet, tap": [
           { if: { notFlag: "water_off" }, text: "Water runs, a little weaker than usual. For now." },
@@ -434,7 +428,7 @@ var STORY = {
         "pegboard, tools": "A hammer inside a hammer outline. A wrench inside a wrench outline. One empty outline in the shape of a hacksaw, which is somehow the most unsettling thing in here."
       },
       actions: [
-        { say: ["listen to radio", "listen radio", "listen", "turn up radio"], effects: { flag: "knows_get_inside", text: NEWS } }
+        { say: ["listen to radio", "listen radio", "listen", "turn up radio", "radio", "news"], effects: { flag: "knows_get_inside", text: NEWS } }
       ]
     },
 
@@ -661,7 +655,7 @@ var STORY = {
         "booths, people, customers": "A table of linemen from DTE in their hi-vis, eating fast, not talking. A mother feeding a baby fries one at a time. Two old men arguing about the Tigers like the season still matters."
       },
       actions: [
-        { say: ["listen to radio", "listen radio", "listen", "listen to news"], effects: { flag: "knows_get_inside", text: NEWS } }
+        { say: ["listen to radio", "listen radio", "listen", "listen to news", "radio", "news"], effects: { flag: "knows_get_inside", text: NEWS } }
       ]
     },
 
@@ -1679,7 +1673,7 @@ var STORY = {
 
   // Commands that work anywhere (when their `if` is true).
   actions: [
-    { say: ["listen to radio", "listen radio", "turn on radio", "radio", "listen to news"], if: { has: "radio" }, time: 2, effects: { flag: "knows_get_inside", text: NEWS } },
+    { say: ["listen to radio", "listen radio", "turn on radio", "radio", "listen to news", "news"], if: { has: "radio" }, fail: "You don't have a radio. Your phone has a news app, which needs a signal, which nobody has.", time: 2, effects: { flag: "knows_get_inside", text: NEWS } },
     { say: ["look at cloud", "look at sky", "look up", "cloud", "sky"], effects: { text: [
       { if: { before: "3:00 PM" }, text: "Southeast, the cloud over Detroit has lost its mushroom shape and become a long brown shelf, drifting east toward Canada." },
       { if: { after: "3:00 PM", before: "7:34 PM" }, text: "The sky to the west is clear and blue and completely ordinary. That's where it's going to come from." },

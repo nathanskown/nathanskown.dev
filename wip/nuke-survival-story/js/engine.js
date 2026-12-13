@@ -505,6 +505,14 @@
       planList().forEach(function (p) { p.steps.forEach(function (st) { if (st.where) k[st.where] = 1; }); });
       return k;
     }
+    function showMap() {
+      var here = placeName(S.room), seen = {}, list = [];
+      Object.keys(knownRooms()).forEach(function (id) {
+        var p = placeName(id);
+        if (p && p !== here && !seen[p]) { seen[p] = 1; list.push(p); }
+      });
+      say("You're at " + here + '.' + (list.length ? ' Places you know the way to: ' + list.join(', ') + '. Type “go to” and a place.' : ''));
+    }
     function findPlace(q, exact) {
       var t = clean(q);
       if (!t) return null;
@@ -611,7 +619,22 @@
       if (clean(q) === 'room' || clean(q) === 'around') return describe(true);
       say("You don't see that here.");
     }
+    // "take the flashlight and wallet" / "take keys, wallet, flashlight": one at a time, in order.
+    function splitList(q) {
+      return String(q).replace(/(?:\s+and)+\s+/g, ' and ').split(/\s+and\s+/).map(function (x) { return x.replace(/^(?:the|a|an|my|some)\s+/, '').trim(); }).filter(Boolean);
+    }
+    function exactItem(q, ids) {
+      return ids.some(function (id) { return phraseMatch(q, [story.items[id].name].concat(story.items[id].aliases || [])); });
+    }
+    var listPart = '';
+    function listed(msg) { return listPart ? listPart.charAt(0).toUpperCase() + listPart.slice(1) + ': ' + msg.charAt(0).toLowerCase() + msg.slice(1) : msg; }
     function take(q) {
+      var parts = splitList(q);
+      if (parts.length > 1 && !exactItem(q, roomItemsVisible())) {
+        for (var i = 0; i < parts.length && !halt && mode === 'play' && !convo; i++) { listPart = parts[i]; take(parts[i]); }
+        listPart = '';
+        return;
+      }
       if (/^(all|everything)$/.test(clean(q))) {
         var any = false;
         roomItemsVisible().forEach(function (id) { if (story.items[id].take !== false && test(story.items[id].takeIf)) { any = true; take(story.items[id].name); } });
@@ -620,17 +643,17 @@
       }
       var id = pick(q, itemCands(roomItemsVisible()));
       if (!id) {
-        if (pick(q, itemCands(S.inv))) return say('You already have that.');
-        if (pick(q, peopleCands(peopleHere()))) return say("That's a person.");
-        if (sceneryText(q, room().scenery)) return say("You can't take that with you.");
-        return say("You don't see that here.");
+        if (pick(q, itemCands(S.inv))) return say(listed('You already have that.'));
+        if (pick(q, peopleCands(peopleHere()))) return say(listed("That's a person."));
+        if (sceneryText(q, room().scenery)) return say(listed("You can't take that with you."));
+        return say(listed("You don't see that here."));
       }
       var it = story.items[id];
-      if (it.take === false || !test(it.takeIf)) return say(T(it.noTake) || "You can't take that.");
+      if (it.take === false || !test(it.takeIf)) return say(listed(T(it.noTake) || "You can't take that."));
       var list = S.roomItems[S.room];
       if (S.inv.indexOf(id) >= 0) {
         list.splice(list.indexOf(id), 1);
-        return say('You already have that.');
+        return say(listed('You already have that.'));
       }
       advance(1);
       if (halt) return;
@@ -641,6 +664,8 @@
       run(it.onTake);
     }
     function drop(q) {
+      var parts = splitList(q);
+      if (parts.length > 1 && !exactItem(q, S.inv)) { parts.forEach(drop); return; }
       var id = pick(q, itemCands(S.inv));
       if (!id) return say("You aren't carrying that.");
       var it = story.items[id];
@@ -1001,6 +1026,7 @@
       var m;
       if (tryActions(l)) return;
       if (l === 'l' || l === 'look' || l === 'look around') return describe(true);
+      if (/^(map|m|show map|open map|look at map|check map|places)$/.test(l)) return showMap();
       if ((m = /^(?:look at|look in|look|examine|x|inspect|read|check|search|study|watch) (.+)$/.exec(l))) return examine(m[1]);
       if (DIRS[l]) return go(l);
       if (l === 'exit' || l === 'leave') { if (findExit('out')) return go('out'); return say(T(story.text.exitHint)); }
@@ -1032,6 +1058,8 @@
     }
     function handle(raw) {
       halt = false;
+      // Commas don't survive norm(); in a take/drop list they mean "and".
+      if (/^\s*(take|get|grab|pick up|pickup|collect|carry|drop|put down)\b/i.test(String(raw))) raw = String(raw).replace(/,/g, ' and ');
       var line = norm(raw);
       if (mode === 'off') return;
       if (mode === 'name') {
