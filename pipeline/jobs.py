@@ -1700,6 +1700,11 @@ def _past_tense(text, dl):
     return text.replace(" today", f" on {dl}") if dl else text
 
 
+def _usd(v):
+    """$1.23 / −$0.12: the minus goes before the dollar sign (audit F-L)."""
+    return ("−$" if v < 0 else "$") + f"{abs(v):.2f}"
+
+
 def _a(v):
     """'a' or 'an' before a number as it's read aloud: an 8.9% gain, an 11.2% drop, a 1.5% gain."""
     lead = f"{abs(v):.1f}".split(".")[0]
@@ -1967,6 +1972,8 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         headline = f"Stocks {word} {dl}" + lead_sec
     else:
         headline = ("Stocks " + word if word != "little changed" else "Stocks little changed") + lead_sec
+    if d is None:   # no index or futures number at all: never call that "little changed" (audit F-L)
+        headline = f"Market recap for {dl}: index data not in yet" if past else "Stocks: index data not in yet"
     # the first half hour is a handful of prints, not a session read: say so (audit 9:45 C2)
     into = clock["now"].hour * 60 + clock["now"].minute - OPEN_MIN if not past else None
     early = into is not None and 0 <= into < 30
@@ -2099,7 +2106,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
     earn = []
     for e in ups[:4]:
         when = {"BMO": "Reports before the open", "AMC": "Reports after the close"}.get(e.get("when"), "Reports today, time not given")
-        res = f"Consensus EPS ${e['est']:.2f}" + (f", up from ${e['lastYearEps']:.2f} a year ago" if e.get("lastYearEps") else "") + "." if e.get("est") is not None else "Consensus EPS not available."
+        res = f"Consensus EPS {_usd(e['est'])}" + (f", {'up from' if e['est'] > e['lastYearEps'] else 'down from' if e['est'] < e['lastYearEps'] else 'level with'} {_usd(e['lastYearEps'])} a year ago" if e.get("lastYearEps") is not None else "") + "." if e.get("est") is not None else "Consensus EPS not available."
         mc = f"${e['mcap'] / 1e9:,.0f}B market cap" if e.get("mcap") else "Large reporter"
         earn.append({"sym": e["sym"], "name": e.get("name", ""), "when": when, "result": res,
                      "why": f"{mc}, so the result and especially the outlook can move {e.get('sector') or 'its sector'} peers. Watch guidance more than the headline beat."})
@@ -2107,7 +2114,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         if e["sym"] in auto_earn:
             sp = e.get("surprisePct")
             earn.append({"sym": e["sym"], "name": e.get("name", ""), "when": "Reported " + (f"{date.fromisoformat(e['date']):%a %b} {date.fromisoformat(e['date']).day}" if e.get("date") else "recently"),
-                         "result": f"EPS ${e.get('eps'):.2f} vs. ${e.get('est'):.2f} expected (" + ("in line" if sp == 0 else f"{sp:+.1f}%, Nasdaq basis") + f"); stock {f1(e['move'])}" + (" so far today" if e.get("moveLive") and not past else "") + ".", "why": auto_earn[e["sym"]]})
+                         "result": f"EPS {_usd(e.get('eps'))} vs. {_usd(e.get('est'))} expected (" + ("in line" if sp == 0 else f"{sp:+.1f}%, Nasdaq basis") + f"); stock {f1(e['move'])}" + (" so far today" if e.get("moveLive") and not past else "") + ".", "why": auto_earn[e["sym"]]})
     # ---- what to watch: only what is still ahead ----
     watch = [dict(w) for w in watch_items]
     best = None
@@ -2358,7 +2365,7 @@ def digest():
     if best and best.get("surprisePct") is not None:
         sp = best["surprisePct"]
         top.append({"lead": f"{best['sym']} " + ("matched estimates." if sp == 0 else f"{_beat_word(sp)} by {abs(sp):.1f}% (Nasdaq basis)."),
-                    "rest": f"EPS ${best['eps']:.2f} vs. ${best['est']:.2f} expected."})
+                    "rest": f"EPS {_usd(best['eps'])} vs. {_usd(best['est'])} expected."})
     shift = None
     for g in od.get("groups", []):
         for m in g["markets"]:

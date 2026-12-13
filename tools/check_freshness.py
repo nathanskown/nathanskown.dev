@@ -385,6 +385,20 @@ def check_cadence(clock, L, r):
 
 
 # ---------------------------------------------------------------- main
+def check_typed_dates(clock, L, r):
+    """The index calendar's FTSE Russell and MSCI dates are typed in (no feed carries them): warn 90 days before they
+    run out, so the next year's schedule gets added in time (audit F-L)."""
+    import re as _re
+    from datetime import date as _date
+    src = L.text("src/finance/Calendar.dc.html")
+    if not isinstance(src, str):
+        return
+    days = [_date(int(y), int(m), int(dd)) for y, m, dd in _re.findall(r"D\((\d{4}), (\d{1,2}), (\d{1,2})\)", src)]
+    if days and (max(days) - clock.today).days < 90:
+        r.warn("Index dates", f"the typed FTSE Russell and MSCI dates run out on {max(days).isoformat()}",
+               "add the next published schedules in src/finance/Calendar.dc.html")
+
+
 def run(clock, live):
     L = Loader(live)
     r = Report()
@@ -401,6 +415,7 @@ def run(clock, live):
     check_digest(clock, g, ed, d if "__error__" not in d else {}, src, r)
     check_earnings(clock, e, g if "__error__" not in g else {}, r)
     check_cadence(clock, L, r)
+    check_typed_dates(clock, L, r)
     return r
 
 

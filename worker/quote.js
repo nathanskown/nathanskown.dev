@@ -382,6 +382,23 @@ const xv = (s, path) => {
   return (val ? val[1] : cur).trim() || null;
 };
 const titleCase = (s) => s.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+// SEC lists people surname first ("LEVINSON ARTHUR D"): show first name first, drop honorifics filers type in
+// ("JEWELL SARAH MR SALLY" → "Sarah Sally Jewell"); companies and trusts keep their order. Same rule as
+// pipeline/src_sec.py person_name() (audit F-L).
+const ENTITY_RE = /\b(llc|inc|corp|corporation|trust|lp|l\.p\.|fund|capital|holdings?|partners|ltd|plc|group|management|company|co|foundation|bank|n\.a\.|ag|sa)\b/i;
+const HONORIFIC = new Set(["mr", "mrs", "ms", "miss", "mx", "dr", "hon", "sir", "dame", "prof", "rev"]);
+const SUFFIX = new Set(["jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "md", "phd"]);
+export function personName(raw) {
+  const s = String(raw || "").replace(/,/g, " ").replace(/\s+/g, " ").trim();
+  if (!s) return "";
+  const nice = s === s.toUpperCase() || s === s.toLowerCase() ? titleCase(s) : s;
+  if (ENTITY_RE.test(s)) return nice;
+  let parts = nice.split(" ").filter((x) => !HONORIFIC.has(x.toLowerCase().replace(/\.$/, "")));
+  if (!parts.length) parts = nice.split(" ");
+  if (parts.length < 2) return parts.join(" ");
+  const suffix = SUFFIX.has(parts[parts.length - 1].toLowerCase()) && parts.length > 2 ? [parts.pop()] : [];
+  return parts.slice(1).concat(parts.slice(0, 1), suffix).join(" ");
+}
 
 // true when footnote text says the trade was under a Rule 10b5-1 plan; negated sentences don't count (pipeline/src_sec.py plan_note)
 export function planNote(text) {
@@ -392,7 +409,7 @@ async function form4(cik, f, budget) {
   const doc = f.primaryDocument.replace(/^xsl[^/]+\//, "");
   const x = await getUp(furl(cik, f.accessionNumber, doc), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget });
   // a filing can list several reporting owners (a fund and its manager): show them all, two at most by name
-  const owners = [...x.matchAll(/<rptOwnerName>([\s\S]*?)<\/rptOwnerName>/g)].map((m) => titleCase(m[1].trim())).filter(Boolean);
+  const owners = [...x.matchAll(/<rptOwnerName>([\s\S]*?)<\/rptOwnerName>/g)].map((m) => personName(m[1].trim())).filter(Boolean);
   const owner = (owners.slice(0, 2).join(" & ") || "?") + (owners.length > 2 ? ` +${owners.length - 2}` : "");
   const rel = (x.match(/<reportingOwnerRelationship>([\s\S]*?)<\/reportingOwnerRelationship>/) || [])[1] || "";
   const yes = (t) => ["1", "true"].includes((xv(rel, t) || "").toLowerCase());
