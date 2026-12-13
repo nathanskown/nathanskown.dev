@@ -180,6 +180,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-for list="{{top5}}" as="b" hint-placeholder-count="5"><li><span style="color: #ffd89d; font-weight: 600">{{b.lead}}</span> {{b.rest}}</li></sc-for>
 </ol>
 </div>
+<div class="dim" style="font-size: var(--fs-sm); margin-top: 10px">{{src60}}</div>
 </section>
 </sc-if>
 
@@ -240,6 +241,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </sc-for>
 </div>
+<div class="dim" style="font-size: var(--fs-sm); margin-top: 10px">{{srcData}}</div>
 </section>
 
 <sc-if value="{{hasEdEarn}}" hint-placeholder-val="{{ false }}">
@@ -254,6 +256,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </sc-for>
 </div>
+<div class="dim" style="font-size: var(--fs-sm); margin-top: 10px">{{srcEarnWhy}}</div>
 </section>
 </sc-if>
 
@@ -282,6 +285,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </sc-for>
 </div>
+<div class="dim" style="font-size: var(--fs-sm); margin-top: 10px">{{srcWild}}</div>
 </section>
 
 </div>
@@ -327,6 +331,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </tbody>
 </table>
 </div>
+<div class="dim" style="font-size: var(--fs-sm); margin-top: 10px">{{srcEcon}}</div>
 </section>
 
 <section class="t-panel" aria-label="Earnings today">
@@ -353,6 +358,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </sc-for>
 </div>
+<div class="dim" style="font-size: var(--fs-sm); margin-top: 10px">{{srcEarn}}</div>
 </section>
 
 </div>
@@ -367,6 +373,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </sc-for>
 </div>
+<div class="dim" style="font-size: var(--fs-sm); margin-top: 10px">{{srcNews}}</div>
 </section>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 18px">
@@ -498,6 +505,7 @@ class Component extends DCLogic {
     // the edition is dated by its NYSE session (the file's date), not by the visitor's clock
     var M = F.mkt(), nyToday = M.today;
     var edDay = D.date || '';
+    var atW = D.updated ? 'edition written ' + F.wday(new Date(D.updated).toLocaleDateString('en-CA', { timeZone: window.TZ || undefined })) + ' ' + F.time(D.updated) + ' ' + (window.TZL || '') : 'edition time unknown';
     var dateTitle = edDay ? F.wday(edDay, true) : '';
     var edNote = !edDay || edDay === nyToday ? '' : (M.holiday ? 'US markets are closed today for a holiday. ' : !F.tradingDay(nyToday) ? 'US markets are closed today. ' : '') +
       'This edition covers ' + F.wday(edDay, true) + '\'s session' + (F.tradingDay(nyToday) ? '; today\'s edition starts once the session opens.' : '; the next edition covers ' + F.wday(F.nextTradingDay(nyToday), true) + '.');
@@ -576,6 +584,13 @@ class Component extends DCLogic {
       hasExt: extRows.length > 0, extRows: extRows, extTitle: X && X.kind === 'pre' ? 'Pre-Market Movers' : 'After-Hours Movers',
       extNote: X ? 'largest ' + X.universe + ' S&P 500 companies · last ' + (X.kind === 'pre' ? 'pre-market' : 'after-hours') + ' trade vs. the last close · thin trading, prices can swing · Yahoo Finance, delayed · as of ' + F.time(X.asOf) + ' ' + window.TZL : '',
       futures: futures, futTitle: preOpen ? 'Futures & Overnight' : 'Markets at a Glance',
+      // source and time on every data panel (audit F-M5): the edition's own write time, in the visitor's zone
+      src60: 'Built from the panels below · ' + atW, srcData: 'Source: FRED (BLS, BEA, DOL and Fed releases) · ' + atW,
+      srcEarnWhy: 'Source: Nasdaq earnings calendar (Zacks-adjusted EPS) · prices: Yahoo Finance, delayed · ' + atW,
+      srcWild: 'Source: Yahoo Finance (delayed) and FRED · ' + atW,
+      srcEcon: 'Source: FRED (each row links to its series) · ' + atW,
+      srcEarn: 'Source: Nasdaq earnings calendar (Zacks-adjusted EPS) · ' + atW,
+      srcNews: 'Sources: the publisher named on each line · ' + atW,
       futNote: (preOpen ? 'vs prior close' : 'cash indexes first, futures last · vs prior close') + ' · delayed' + (D.updated ? ' · as of ' + F.time(D.updated) + ' ' + window.TZL : ''),
       calToday: D.calToday || [],
       noCalToday: !!D.updated && !(D.calToday || []).length,
