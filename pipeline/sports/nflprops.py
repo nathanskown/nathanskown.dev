@@ -551,5 +551,7 @@ def job_props():
            "backtest": {"props": back, "seasons": [cur - 3, cur - 1], "totals": _totals_backtest(thist, cur - 7, cur - 1)},
            "source": "nflverse (CC-BY 4.0) weekly player stats and schedules; ESPN injury report"}
     write("props/nfl.json", out)
+    # the track record page needs only these parts: a slim copy instead of the whole file (audit S-M5)
+    write("props/nfl_track.json", {k: out.get(k) for k in ("season", "week", "updated", "book", "liveRange", "backtest", "source")})
     return {"week": week, "props": len(rows), "totals": len(totals), "book": book, "kalshiMatched": sum(1 for r in rows if r.get("kalshi")),
             "kalshiEdges": len(kedges), "kalshiRecord": krec, "backtest": back}
