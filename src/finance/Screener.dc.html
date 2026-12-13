@@ -460,7 +460,8 @@ class Component extends DCLogic {
       exportCsv: function () {
         if (!D) return;
         var ids = ['sym', 'name', 'sector', 'exch'].concat(M.filter(function (m) { return m.id !== 'sector'; }).map(function (m) { return m.id; }));
-        var esc = function (v) { v = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+        // a text cell starting with = + - @ would run as a formula in a spreadsheet: prefix it with ' (numbers stay numbers)
+        var esc = function (v) { var num = typeof v === 'number'; v = v === null || v === undefined ? '' : String(v); if (!num && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
         var lines = [ids.join(',')];
         pass.forEach(function (i) { lines.push(ids.map(function (id) { return esc(d[id][i]); }).join(',')); });
         try {

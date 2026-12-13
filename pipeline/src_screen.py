@@ -169,9 +169,16 @@ def price_features(closes, stamps):
         yr = date.fromtimestamp(stamps[-1]).year
         prior = [cc for cc, t in zip(c, stamps) if t and date.fromtimestamp(t).year < yr]
         ytd = r((px / prior[-1] - 1) * 100, 2) if prior else None  # needs last year's final close in the one-year window
-    gains = [max(c[k] - c[k - 1], 0) for k in range(len(c) - 14, len(c))]
-    losses = [max(c[k - 1] - c[k], 0) for k in range(len(c) - 14, len(c))]
-    ag, al = sum(gains) / 14, sum(losses) / 14
+    # 14-day RSI with Wilder's smoothing, the standard definition (audit F-L: it was a plain 14-day average):
+    # seed with the first 14 days' averages, then each day ag = (ag*13 + gain)/14 over the whole history we have
+    d = [c[k] - c[k - 1] for k in range(1, len(c))]
+    ag = al = None
+    if len(d) >= 14:
+        ag, al = sum(max(x, 0) for x in d[:14]) / 14, sum(max(-x, 0) for x in d[:14]) / 14
+        for x in d[14:]:
+            ag, al = (ag * 13 + max(x, 0)) / 14, (al * 13 + max(-x, 0)) / 14
+    if ag is None:
+        ag = al = 0
     rsi = 100.0 if al == 0 and ag > 0 else (r(100 - 100 / (1 + ag / al), 1) if al else None)
     return {"px": r(px, 2 if px >= 1 else 4), "d1": pc(1), "m1": pc(21), "m3": pc(63), "m6": pc(126), "y1": year_return(c, stamps), "ytd": ytd,
             "offHi": r((px / max(c) - 1) * 100, 2), "aboveLo": r((px / min(c) - 1) * 100, 2),

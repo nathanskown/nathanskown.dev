@@ -272,7 +272,9 @@ class Component extends DCLogic {
       var m = new Date(O.period + 'T12:00:00Z').getUTCMonth() + 1, share = flows.index / ((Math.abs(flows.index) + Math.abs(flows.active)) || 1);
       var parts = [];
       parts.push(Math.abs(share) >= 0.5 ? 'Index funds did most of the net moving this quarter, which usually reflects index weights and fund flows rather than a view on the company.' : 'Active managers drove most of the change this quarter: the part of the shareholder base that is making a decision.');
-      if (m === 6) parts.push('This quarter includes the annual Russell reconstitution (late June), when index funds buy and sell stocks moving between the Russell 1000 and 2000; a big index-fund swing in a June quarter is often that reshuffle.');
+      // index-event context only where index funds did most of the moving (audit F-L: it showed on every stock)
+      if (Math.abs(share) < 0.5) { /* active managers drove it: no index-event note */ }
+      else if (m === 6) parts.push('This quarter includes the annual Russell reconstitution (late June), when index funds buy and sell stocks moving between the Russell 1000 and 2000; a big index-fund swing in a June quarter is often that reshuffle.');
       else parts.push('S&P and Russell index changes in the quarter can explain large index-fund moves; check the index calendar.');
       flowNote = parts.join(' ');
     } else flowNote = 'The flow split arrives with the next 13F rebuild. Net flow above is for all managers that filed both quarters.';

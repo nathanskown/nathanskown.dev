@@ -35,9 +35,10 @@
   /* formatting helpers shared by every page */
   var F = window.F = {
     n: function (v, d) { return v === null || v === undefined || isNaN(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); },
-    pct: function (v, d) { return v === null || v === undefined || isNaN(v) ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d === undefined ? 2 : d) + '%'; },
+    // a change that rounds to zero gets no sign and no arrow (audit F-L: "▲ +0.00%" read as a gain)
+    pct: function (v, d) { if (v === null || v === undefined || isNaN(v)) return '—'; var t = Math.abs(v).toFixed(d === undefined ? 2 : d); return (+t === 0 ? '' : v > 0 ? '+' : '−') + t + '%'; },
     usd: function (v, d) { return v === null || v === undefined || isNaN(v) ? '—' : (v < 0 ? '−$' : '$') + F.n(Math.abs(v), d === undefined ? 2 : d); },
-    arrow: function (v) { return v === null || v === undefined ? '' : (v >= 0 ? '▲' : '▼'); },
+    arrow: function (v) { return v === null || v === undefined || Math.abs(v) < 0.005 ? '' : (v > 0 ? '▲' : '▼'); },
     money: function (v, d) {
       if (v === null || v === undefined || isNaN(v)) return '—';
       var a = Math.abs(v), s = v < 0 ? '−$' : '$';
@@ -506,7 +507,15 @@
       var c = new Component(props);
       // deep links: ?mode=1&sport=football or ?sym=AAPL preset the page's state
       var init = {};
-      new URLSearchParams(location.search).forEach(function (v, k) { init[k] = /^-?\d+$/.test(v) ? Number(v) : v; });
+      // page settings from the address (?sym=, ?lg=, ?tab=...): simple values only. A parameter may not replace loaded
+      // data (an object or list in the page's state), an internal key, or carry a very long value (audit F-L)
+      var base = c.state || {};
+      new URLSearchParams(location.search).forEach(function (v, k) {
+        if (!/^[A-Za-z][\w-]{0,31}$/.test(k) || v.length > 200 || k === 'constructor' || k === 'prototype') return;
+        if (base[k] !== null && typeof base[k] === 'object') return;
+        if (typeof base[k] === 'function') return;
+        init[k] = /^-?\d{1,15}$/.test(v) ? Number(v) : v;
+      });
       if (Object.keys(init).length) c.state = Object.assign({}, c.state || {}, init);
       c._root = document.getElementById('app');
       c._root.innerHTML = '';   // drop the text-only copy that crawlers read before scripts run

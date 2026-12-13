@@ -29,6 +29,14 @@ const SPAM_RE = /lost money|who lost|class action|securities fraud|law firm|atto
 const LAWSUIT_RE = /securities (fraud|class action|litigation)|class action|class period|lead plaintiff|lost money|who lost|shareholder (alert|rights|class|investigation)|investors? (who|with|that|alert|are encouraged|should)|(encourages?|urges?|reminds?) (\w+ )?(investors|shareholders)|recover\w* (your |their )?(investment |investor )?losses|investigat\w* .{0,60}(on behalf|shareholders|investors)|on behalf of (\w+ )?(shareholders|investors)|law (firm|offices?)|attorneys?\b|fiduciary|pomerantz|rosen law|levi & korsinsky|bragar|faruqi|gross law|bronstein|kessler topaz|robbins (geller|llp)|schall|glancy|hagens berman|johnson fistel|block & leviton|portnoy|kirby mcinerney|halper sadeh|ademi|monteverde|rigrodsky|lowey|bernstein liebhard|\bdj?s law\b|deadline.{0,40}(plaintiff|lawsuit|class)/i;
 const YAHOO_EARN_RE = /earnings|quarterly results|\bq[1-4]\b.{0,40}(results|revenue|earnings|profit|sales)|reports? .{0,30}(revenue|profit|results|loss)|\b(beats?|misses|tops)\b|guidance|\brevenue\b|\beps\b|(net|operating|quarterly|adjusted) (profit|income)/i;
 const YAHOO_ADVICE_RE = /reasons?\b|should you|buy,? sell|\bto buy\b|buy (now|the dip|and hold|before)|chance to buy|time to (buy|sell)|worth (buying|owning)|what needs to be true|better (buy|stock)|best (stocks?|etfs?)|top (stocks?|etfs?)|\betfs?\b|trim or add|millionaire|compelling|stock i.m buying|\bto sell\b|buy or sell|is it (a )?(buy|sell)|the case for/i;
+// The site that wrote the story: Yahoo Finance's feeds carry other publishers' stories, so show their domain
+// (same rule as pipeline/src_misc.py publisher(); audit F-L: a beincrypto.com story was credited to Yahoo Finance)
+export function publisher(link, source) {
+  const m = /^https?:\/\/([^/?#]+)/i.exec(link || "");
+  const host = (m ? m[1].toLowerCase() : "").replace(/^(www|feeds|rss|m|amp)\./, "");
+  if (!host || host.endsWith("finance.yahoo.com") || host === "yahoo.com") return source || host;
+  return source === "Yahoo Finance" ? host : source;
+}
 const isJunk = (title, source) => LAWSUIT_RE.test(title || "") || (source === "Yahoo Finance" && (!YAHOO_EARN_RE.test(title || "") || YAHOO_ADVICE_RE.test(title || "")));
 // Dashboard-worthy (audit 9:45 H3): a news story needs a ticker or a market word, and isn't a lifestyle or advice column
 // or a card-points ad; a press release must name a listed company (or be an FDA approval) and be notable; a Federal
@@ -280,7 +288,7 @@ async function partNews(env) {
       for (const m of (it.title + " " + it.summary).matchAll(/\((?:NYSE|NASDAQ|Nasdaq|NYSE American|Cboe)[^:)]*:\s*([A-Z.]{1,6})\)/g)) tick.add(m[1]);
       for (const m of it.title.matchAll(/\$([A-Z]{1,5})\b/g)) tick.add(m[1]);
       for (const [re, t] of alias) if (re.test(low)) tick.add(t);
-      fresh.push({ title: it.title.slice(0, 240), link: it.link.trim(), source: src, type: kind, published: it.published, firstSeen: now,
+      fresh.push({ title: it.title.slice(0, 240), link: it.link.trim(), source: publisher(it.link, src), type: kind, published: it.published, firstSeen: now,
         tickers: [...tick].map((t) => t.replace(".", "-")).sort().slice(0, 6), notable: isNotable(it.title, kind, tick) });
       fresh[fresh.length - 1].dash = dashWorthy(fresh[fresh.length - 1]);
     }
