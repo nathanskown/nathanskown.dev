@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-13T22:42:27+00:00",
+ "updated": "2026-12-13T22:47:55+00:00",
  "items": [
+  {
+   "at": "2026-12-13T22:39:55+00:00",
+   "msg": "Sports bots take turns: history joins the refresh queue (audit SP-C2)"
+  },
   {
    "at": "2026-12-13T14:43:31+00:00",
    "msg": "Zombie Tower: calmer floor 1 with how-to prompts, intro only on request, narrow-window message"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T14:52:59+00:00",
    "msg": "Phones: 44px minimum for Markets and Sports controls; WIP status reads as text (audit S-M4)"
-  },
-  {
-   "at": "2026-12-11T14:52:27+00:00",
-   "msg": "Times: Digest send time and pre-game line score in the visitor's zone (audit S-M6)"
   }
  ]
 }
