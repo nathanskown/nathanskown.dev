@@ -23,8 +23,10 @@ permissions:
   contents: write
 
 # its own queue: sharing the hourly refresh's queue let a newer refresh cancel a waiting backfill
+# Same queue as refresh-sports.yml (audit SP-C2): both write model and track files, so they take turns instead of
+# running side by side and overwriting each other's files when they push. Runs wait; none are cancelled mid-run.
 concurrency:
-  group: sports-history
+  group: sports-data
   cancel-in-progress: false
 
 jobs:
