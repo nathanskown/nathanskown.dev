@@ -153,7 +153,7 @@ export function renderLogout() {
 
 function shell({ title, body, signedIn = true, sub = "", q = "", wide = false, script = "" }) {
   const top = signedIn
-    ? `<header class="top"><div class="top-in"><a class="mark" href="/family/">Family Archive</a>`
+    ? `<header class="top${wide ? " wide" : ""}"><div class="top-in"><a class="mark" href="/family/">Family Archive</a>`
       + `<a class="sbtn" href="#sf" aria-label="Search by name">${SEARCH_ICON}</a>`
       + `<form class="search" id="sf" method="get" action="/family/" role="search">${SEARCH_ICON}<input id="q" name="q" type="search" value="${esc(q)}" placeholder="Search by name" aria-label="Search by name" autocomplete="off" enterkeyhint="search"></form>`
       + `<a class="out" href="/family/people">People A–Z</a><form class="lof lo" method="post" action="/family/logout"><button class="out" type="submit">Log out</button></form></div></header>`
@@ -257,6 +257,7 @@ const firstWord = (t) => String(t || "").split(/\s+/)[0];
 const TREE_CSS = `
 main.wide{max-width:none;padding:36px 28px 40px}
 footer.wide{max-width:none}
+header.wide .top-in{max-width:none}
 .tree-head{max-width:1600px;margin:0 auto 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .tree-head h1{font-size:clamp(40px,6.4vw,84px);margin:8px 0 0;line-height:.98}
 .tree-head .lede{margin:0 0 6px;text-align:right;font-size:15px;color:var(--ink2);max-width:36ch}
@@ -724,6 +725,7 @@ main{max-width:1080px}
 .facts dt{font:600 16px/1.4 var(--sans);color:var(--ink2)}
 .facts dd{margin:8px 0 0;font:400 21px/1.35 var(--serif);overflow-wrap:anywhere}
 .facts dd .b{margin-top:4px}
+.unc-note{font-size:16px;color:var(--ink2);margin:0 0 8px;max-width:60ch}
 .story{margin:0 0 80px}
 .story .stand{font:400 clamp(22px,2.7vw,30px)/1.45 var(--serif);max-width:32em;margin:0 0 28px;letter-spacing:-.01em}
 .story .stand::first-letter{float:left;font-size:3.3em;line-height:.82;padding:6px 12px 0 0;font-weight:500}
@@ -1121,15 +1123,26 @@ export async function renderPerson(db, id) {
     if (places && places.death_place && !String((dt && dt.v) || "").includes(places.death_place)) facts.push(["Place of death", places.death_place]);
     if ((places && places.burial_place) || short(bu)) facts.push(["Buried", (places && places.burial_place) || short(bu)]);
     const [rl, rc] = stripConf(bio.vitals.Religion || "");
-    const rl1 = rl ? (/^[\s\S]{3,}?[a-z0-9)\]][.;](?=\s|$)/.exec(rl) || [rl])[0].replace(/[.;]$/, "") : "";
-    facts.push(["Religion", rl1 ? withMark(clip(rl1, 140), rc) : { v: "Not stated in the records read", muted: true }]);
+    // the first sentence that says something about religion, not about how the records were searched
+    const rlS = rl ? splitNotes(rl).main : "";
+    const rl1 = rlS && !PROCESS.test(rlS) ? (/^[\s\S]{3,}?[a-z0-9)\]][.;](?=\s|$)/.exec(rlS) || [rlS])[0].replace(/[.;]$/, "") : "";
+    // only a first sentence that names a faith or a church is a headline; otherwise the details are in the records below
+    const FAITH = /\b(?:Catholic|Lutheran|Baptist|Methodist|Protestant|Jewish|Reformed|Evangelical|Presbyterian|Episcopal|Christian|Orthodox|Mennonite|Quaker|church|parish|congregation|denomination|religion|pastor|minister)\b/i;
+    const NONE = /^(?:No religion|Religion is not named|Religion not named)/i;
+    // a cemetery's name or a birth in a "Catholic parish" says where, not what the person believed
+    const ASIDE = /\b(?:cemetery|memorial park|entombment|buried|burial|was born|were born)\b/i;
+    const faith = rl1 && FAITH.test(rl1) && !ASIDE.test(rl1) && !NONE.test(rl1);
+    facts.push(["Religion", faith ? withMark(clip(rl1.replace(/,?\s*(?:an?\s+)?Unconfirmed$/i, ""), 140), rc === "Unconfirmed" || /Unconfirmed$/i.test(rl1) ? "Unconfirmed" : rc)
+      : rl1 && !NONE.test(rl1) ? { v: "Not yet confirmed", muted: true } : { v: "Not stated in the records read", muted: true }]);
   }
   if (mine.length) facts.push(["Family line", lineTag]);
   // B1: the record can be Confirmed while its only links to the family are not
   const linkSt = rels.map((r) => r.status).filter(Boolean);
   facts.push(["Record found", badge(p.status)]);
   if (linkSt.length && linkSt.every((x) => x !== "confirmed")) facts.push(["Link to the family", badge("unconfirmed")]);
-  const cell = (k, v) => (/^(Record found|Link to the family)$/.test(k) ? v : v && v.muted ? `<span class="muted">${esc(v.v)}</span>` : v && typeof v === "object" ? `${esc(v.v)}${v.unc ? ` ${badge("unconfirmed")}` : ""}` : esc(v));
+  // a headline fact keeps its words but not its web addresses: the full entry, with its sources, is in Life & records
+  const factText = (t) => splitCites(String(t)).main.replace(/\s*\([^()]*https?:\/\/[^()]*\)/g, "").replace(/\s*https?:\/\/\S+/g, "").replace(/\s+([.,;:])/g, "$1").trim();
+  const cell = (k, v) => (/^(Record found|Link to the family)$/.test(k) ? v : v && v.muted ? `<span class="muted">${esc(v.v)}</span>` : v && typeof v === "object" ? `${esc(factText(v.v))}${v.unc ? ` ${badge("unconfirmed")}` : ""}` : esc(factText(v)));
   const factsHtml = `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${cell(k, v)}</dd></div>`).join("")}</dl>`;
 
   const pic = portrait && portrait.r2_thumb
@@ -1160,7 +1173,9 @@ export async function renderPerson(db, id) {
   const leads = events.filter((e) => /^next leads?$/i.test(e.label));
   if (leads.length) events.splice(0, events.length, ...events.filter((e) => !leads.includes(e)));
   if (events.length) {
-    sections.push(panel(n++, thin ? "What we know" : "Life &amp; records", events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div>${evText(e)}</div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`));
+    const uncNote = events.some((e) => /unconfirmed/i.test(`${e.conf} ${e.text}`)) || p.status !== "confirmed"
+      ? `<p class="note unc-note">“Not yet confirmed” and “Unconfirmed” both mean no record has been found for that detail yet. It is not a sign the detail is wrong.</p>` : "";
+    sections.push(panel(n++, thin ? "What we know" : "Life &amp; records", uncNote + events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div>${evText(e)}</div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`));
   }
 
   if (leads.length) sections.push(panel(n++, "What we are looking for", leads.map((e) => `<div class="ev"><div>${e.conf ? badge(e.conf.toLowerCase()) : ""}</div>${evText(e)}</div>`).join("")));
