@@ -174,21 +174,47 @@ async function teamMeta(env, origin, ctx, lg, id) {
     url: `https://nathanskown.dev/sports/team/?lg=${lg}&id=${id}` };
 }
 
+// /sports/game/?lg=&id= (and /sports/game/<sport>/?id=): one design for every game; give each its own title,
+// description and one canonical URL (audit S-M3). Names and date come from the site's cached ESPN game summary.
+const GAME_PRESET = { football: "nfl", baseball: "mlb", basketball: "nba", hockey: "nhl" };
+function gameQuery(url) {
+  const m = /^\/sports\/game\/(?:([a-z]+)\/)?$/.exec(url.pathname);
+  if (!m) return null;
+  const lg = url.searchParams.get("lg") || GAME_PRESET[m[1]] || "", id = url.searchParams.get("id") || "";
+  return LEAGUES[lg] && /^\d{1,14}$/.test(id) ? [lg, id] : null;
+}
+async function gameMeta(origin, ctx, lg, id) {
+  const url = `https://nathanskown.dev/sports/game/?lg=${lg}&id=${id}`;
+  const g = await cached("gamemeta:" + lg + ":" + id, 3600, ctx, async () => {
+    const r = await handleEspn(new Request(`${origin}/api/espn/site/v2/sports/${LEAGUES[lg][1]}/summary?event=${id}`), ctx);
+    if (!r.ok) throw new Error("espn " + r.status);
+    const c = (((await r.json()).header || {}).competitions || [])[0] || {};
+    const side = (h) => (((c.competitors || []).find((x) => x.homeAway === h) || {}).team || {});
+    const a = side("away"), h = side("home");
+    return { away: a.displayName || a.shortDisplayName || "", home: h.displayName || h.shortDisplayName || "", date: c.date || "", neutral: !!c.neutralSite };
+  }).catch(() => null);
+  if (!g || !g.away || !g.home) return { url };   // still one canonical address, with the page's own title
+  const day = g.date ? new Date(g.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" }) : "";
+  const name = `${g.away} ${g.neutral ? "vs." : "at"} ${g.home}`;
+  return { name, url, full: name + (day ? " · " + day : "") + " · NSKN Terminal",
+    desc: `${LEAGUES[lg][0]} game center${day ? " for " + day : ""}: ${name}. Score, box score, plays, win probability and the house-model pick.` };
+}
+
 function sectionPage(resp, url, env, ctx) {
-  const origin = url.origin, tq = teamQuery(url);
-  const meta = tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : null;
-  const attr = (name, pick) => ({ async element(el) { const m = meta && await meta; if (m) el.setAttribute(name, pick(m)); } });
+  const origin = url.origin, tq = teamQuery(url), gq = tq ? null : gameQuery(url);
+  const meta = tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : gq ? gameMeta(origin, ctx, gq[0], gq[1]).catch(() => null) : null;
+  const attr = (name, pick) => ({ async element(el) { const m = meta && await meta; if (m && pick(m)) el.setAttribute(name, pick(m)); } });
   let rw = new HTMLRewriter();
   if (meta) {
-    rw = rw.on("title", { async element(el) { const m = await meta; if (m) el.setInnerContent(m.full); } })
+    rw = rw.on("title", { async element(el) { const m = await meta; if (m && m.full) el.setInnerContent(m.full); } })
       .on('meta[name="description"]', attr("content", (m) => m.desc))
       .on('meta[property="og:description"]', attr("content", (m) => m.desc))
       .on('meta[property="og:title"]', attr("content", (m) => m.full))
       .on('meta[property="og:url"]', attr("content", (m) => m.url))
-      .on('script[type="application/ld+json"]', { async element(el) { const m = await meta; if (m) el.remove(); } })
+      .on('script[type="application/ld+json"]', { async element(el) { const m = await meta; if (m && m.full) el.remove(); } })
       .on("head", { async element(el) { const m = await meta; if (m) el.append(`<link rel="canonical" href="${esc(m.url)}">`, { html: true }); } })
-      .on(".dc-pre h1", fill(async () => { const m = await meta; return m ? esc(m.name) : ""; }))
-      .on(".dc-pre > p:first-of-type", fill(async () => { const m = await meta; return m ? esc(m.desc) : ""; }));
+      .on(".dc-pre h1", fill(async () => { const m = await meta; return m && m.name ? esc(m.name) : ""; }))
+      .on(".dc-pre > p:first-of-type", fill(async () => { const m = await meta; return m && m.desc ? esc(m.desc) : ""; }));
   }
   return rw.on(".dc-snap", fill(async (el) => {
     let key = el.getAttribute("data-snap") || "";
