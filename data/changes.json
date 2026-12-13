@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T14:39:21+00:00",
+ "updated": "2026-12-13T14:39:29+00:00",
  "items": [
   {
    "at": "2026-12-13T14:38:54+00:00",
@@ -16,6 +16,10 @@
   {
    "at": "2026-12-13T14:26:48+00:00",
    "msg": "Track record: load 31 KB of props summaries instead of the 590 KB props files (audit S-M5)"
+  },
+  {
+   "at": "2026-12-13T14:24:29+00:00",
+   "msg": "Game pages: their own title, description and one canonical address (audit S-M3)"
   },
   {
    "at": "2026-12-13T14:23:28+00:00",
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T14:50:38+00:00",
    "msg": "Game page: show how the projected margin adds up, step by step (audit SP-M5)"
-  },
-  {
-   "at": "2026-12-11T14:49:54+00:00",
-   "msg": "Sports: as-of times on the game projection, game injuries, playoff odds and team outlook (audit SP-M4)"
   }
  ]
 }
