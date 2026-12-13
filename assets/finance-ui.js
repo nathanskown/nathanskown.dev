@@ -61,8 +61,14 @@
       var mv = d.movers || {}, b = d.breadth;
       var html = tiles.map(tile).join('');
       if (b && b.n) html += '<a href="/finance/"><b>S&amp;P 500 BREADTH</b> <span class="u">' + b.adv + ' up</span> <span class="s">·</span> <span class="d">' + b.dec + ' down</span></a>';
-      if ((mv.gainers || []).length) html += '<span class="lbl">Top gainers</span>' + mv.gainers.slice(0, 3).map(mover).join('');
-      if ((mv.losers || []).length) html += '<span class="lbl">Top decliners</span>' + mv.losers.slice(0, 3).map(mover).join('');
+      // which session the movers are from (audit F-M5): "today" only while that session is trading
+      var sd = (d.session || {}).date, nyNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+      var nyKey = nyNow.getFullYear() + '-' + ('0' + (nyNow.getMonth() + 1)).slice(-2) + '-' + ('0' + nyNow.getDate()).slice(-2);
+      var mins = nyNow.getHours() * 60 + nyNow.getMinutes();
+      var sess = !sd ? '' : (sd === nyKey && mins >= 570 && mins < 960) ? ' today'
+        : ' · ' + new Date(sd + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) + ' close';
+      if ((mv.gainers || []).length) html += '<span class="lbl">Top gainers' + sess + '</span>' + mv.gainers.slice(0, 3).map(mover).join('');
+      if ((mv.losers || []).length) html += '<span class="lbl">Top decliners' + sess + '</span>' + mv.losers.slice(0, 3).map(mover).join('');
       if (!html) html = '<a href="/finance/"><span class="s">Market data is not available right now. The dashboard has the latest stored prices.</span></a>';
       var tr = document.getElementById('fTape');
       // second copy makes the loop seamless; hidden from screen readers and the tab order so each item is read once
@@ -81,7 +87,7 @@
         .then(function (r) {
           var d = r[0] || {}, live = r[1], mv = r[2];
           var out = { tiles: (live && live.tiles && live.tiles.length) ? live.tiles : (d.tiles || []),
-            movers: (mv && mv.movers) || d.movers, breadth: (mv && mv.breadth) || d.breadth };
+            movers: (mv && mv.movers) || d.movers, breadth: (mv && mv.breadth) || d.breadth, session: d.session };
           render(out);
         }, function () { render({}); });
       clearTimeout(timer); timer = setTimeout(load, open() ? 90000 : 900000);

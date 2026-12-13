@@ -207,7 +207,7 @@
 <thead><tr><th scope="col">Player</th><th scope="col" class="l">Injury</th><th scope="col" class="l">Status</th><th scope="col">Est. return</th></tr></thead>
 <tbody>
 <sc-for list="{{inj}}" as="i" hint-placeholder-count="4">
-<tr><td>{{i.name}} <span class="dim">{{i.pos}}</span></td><td class="l">{{i.part}}</td><td class="l" style="{{i.style}}">{{i.status}}</td><td>{{i.ret}}</td></tr>
+<tr><th scope="row">{{i.name}} <span class="dim">{{i.pos}}</span></th><td class="l">{{i.part}}</td><td class="l" style="{{i.style}}">{{i.status}}</td><td>{{i.ret}}</td></tr>
 </sc-for>
 </tbody>
 </table>

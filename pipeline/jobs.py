@@ -210,6 +210,8 @@ def members():
 def build_members():
     old = read("members.json", {}) or {}
     out = {"sectors": dict(old.get("sectors") or {}), "names": dict(old.get("names") or {})}
+    # when each S&P list was last read from Wikipedia: a kept list keeps its old date (audit F-M5)
+    sp_asof = dict(old.get("spAsOf") or {})
     for key, page in [("sp500", "List_of_S%26P_500_companies"), ("sp400", "List_of_S%26P_400_companies"),
                       ("sp600", "List_of_S%26P_600_companies")]:
         rows = attempt(f"index members {key}", mk.index_members, page, default=None)
@@ -222,6 +224,7 @@ def build_members():
                 st["note"] = kept
             continue
         out[key] = [x["sym"] for x in rows]
+        sp_asof[key] = today().isoformat()
         for x in rows:
             out["sectors"][x["sym"]] = x["sector"]
             out["names"][x["sym"]] = x["name"]
@@ -252,6 +255,7 @@ def build_members():
     # the pages and /status read these: a stale or empty list is shown as such, never silently dropped
     out["russellAsOf"] = asof
     out["russellFresh"] = fresh
+    out["spAsOf"] = sp_asof
     log_index_changes(old, out, asof)
     write("members.json", out)
     return out
@@ -749,6 +753,7 @@ def quote_page(sym, info, mem, spx_daily, cal):
                       "hi52": q["hi52"], "lo52": q["lo52"], "avgVol3m": r(statistics.mean(vols), 0) if vols else None,
                       "beta": r(beta, 2), "shares": shares, "epsTTM": r(eps_ttm, 2)},
             "ytd": r(ytd, 2), "y1": r(y1, 2), "fin": quarters, "insider": insider, "holders5": holders5, "index": idx,
+            "indexAsOf": {"sp": max((mem.get("spAsOf") or {}).values(), default=None), "russell": max((mem.get("russellAsOf") or {}).values(), default=None)},
             "news": [{"title": n["title"], "link": n["link"], "published": n["published"]} for n in news[:6]],
             "next": nxt, "eightK": eight_k, "peers": info.get("peers", []), "cik": cik}
 

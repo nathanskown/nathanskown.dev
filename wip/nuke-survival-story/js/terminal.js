@@ -386,7 +386,7 @@
     if (persist) { try { localStorage.setItem('please-hold-v1:flashes', flashesOn ? 'on' : 'off'); } catch (e) { /* ignore */ } }
     var b = $('flashToggle');
     if (b) {
-      b.textContent = flashesOn ? 'BRIGHT FLASHES: ON' : 'BRIGHT FLASHES: OFF';
+      b.textContent = flashesOn ? '[x] BRIGHT FLASHES' : '[ ] BRIGHT FLASHES';
       b.title = flashesOn ? 'Turn the bright flashes off' : 'Turn the bright flashes on';
       b.setAttribute('aria-pressed', flashesOn ? 'true' : 'false');
     }
@@ -504,7 +504,6 @@
     var inv = $('inv'), party = $('party');
     if (!v.playing) { inv.innerHTML = '<li class="empty">—</li>'; party.innerHTML = '<li class="empty">—</li>'; return; }
     var items = v.inventory.map(function (n) { return '<li>' + esc(n) + '</li>'; });
-    (STORY.inventoryNotes || []).forEach(function (n) { var t = game.resolve(n); if (t) items.push('<li class="note">' + esc(t) + '</li>'); });
     var cash = (v.vars && v.vars.cash) || 0;
     var water = [];
     if (v.flags && v.flags.bathtub_full) water.push('bathtub');
@@ -683,7 +682,10 @@
       // Title card: a saved game goes straight back in with one tap.
       var saved = game.savedSummary();
       if (saved) {
-        box.appendChild(chip('CONTINUE · ' + saved.clock + ', ' + saved.place, 'continue', 'alt big'));
+        var cont = chip('CONTINUE · ' + saved.clock, 'continue', 'alt big');
+        cont.title = 'Continue at ' + saved.clock + ', ' + saved.place;
+        cont.setAttribute('aria-label', cont.title);
+        box.appendChild(cont);
         box.appendChild(chip('NEW GAME', 'new game', 'big'));
       } else box.appendChild(chip('PLAY', 'play', 'alt big'));
       return;
@@ -735,7 +737,7 @@
     document.body.classList.toggle('playing', playing);
     document.body.classList.toggle('on-title', !playing);
     promptEl.textContent = game.isActive() ? GAME_PROMPT : SHELL_PROMPT;
-    $('clock').textContent = v.playing ? v.clock : '--:-- --';
+    $('clock').textContent = v.playing ? v.clock : '';
     $('liveText').textContent = v.playing ? (v.ended ? 'ENDED' : 'LIVE') : (game.isActive() ? 'MENU' : 'IDLE');
     $('crumb').textContent = v.playing ? v.roomName.toUpperCase() : 'PLEASE HOLD';
     renderScene(v);
@@ -789,7 +791,15 @@
       else print('Finish the story first, then type “share”.', 'dim');
       return;
     }
-    if (game.isActive()) { game.handle(line); return; }
+    if (game.isActive()) {
+      // Typed "map" also opens the map panel where it's hidden (phones).
+      if (/^(map|m|show map|open map|look at map|check map)$/.test(low) && getComputedStyle($('side')).transform !== 'none' && !document.body.classList.contains('show-side')) {
+        document.body.dataset.side = 'map';
+        openSide(input, 'map');
+      }
+      game.handle(line);
+      return;
+    }
     var cmd = line.trim().toLowerCase();
     if (!cmd) return;
     if (shell[cmd]) return shell[cmd]();

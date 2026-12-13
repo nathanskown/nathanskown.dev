@@ -70,7 +70,7 @@ export function tooMany() {
 // Short-lived edge copy of an error answer, so a bad symbol or an upstream outage isn't re-fetched by every visitor.
 // 404 (nothing there) keeps longer than 502 (upstream down, may come back soon).
 export function errorTtl(status) {
-  if (status === 404) return 300;
+  if (status === 404) return 60;   // a page that appears minutes later (a new game id) shouldn't stay "not found" for 5 minutes (audit S-L)
   if (status === 429) return 60;
   if (status >= 500) return 60;
   return 0;
