@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T14:39:06+00:00",
+ "updated": "2026-12-13T14:39:21+00:00",
  "items": [
   {
    "at": "2026-12-13T14:38:54+00:00",
@@ -8,6 +8,10 @@
   {
    "at": "2026-12-13T14:38:44+00:00",
    "msg": "Please Hold: site audit fixes (shorter opening, take lists, map and radio commands)"
+  },
+  {
+   "at": "2026-12-13T14:34:02+00:00",
+   "msg": "Sports polish and Breach first move (audit S-L, G-M1)"
   },
   {
    "at": "2026-12-13T14:26:48+00:00",
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T14:49:54+00:00",
    "msg": "Sports: as-of times on the game projection, game injuries, playoff odds and team outlook (audit SP-M4)"
-  },
-  {
-   "at": "2026-12-11T14:49:06+00:00",
-   "msg": "Sports tuner: fit the margin stretch only on games the site forecasts (no non-D-I or FCS opponents)"
   }
  ]
 }
