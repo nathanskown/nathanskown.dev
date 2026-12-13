@@ -49,6 +49,10 @@ const SLOWMO_MS = 520;   // real milliseconds
 const SLOWMO_SCALE = 0.3;
 const SLOWMO_COOLDOWN = 2500;
 const ONCE_KEY = 'zombieTower.oneThumbTips';
+const TAUGHT_KEY = 'zombieTower.floor1Cleared'; // floor 1 shows its how-to-play prompts until it has been cleared once
+// Floor 1 is the teaching floor (site review G-H1: 14 zombies at once killed new players in seconds):
+// fewer zombies, at most 5 at a time, slower, and a 4 s quiet start.
+const FLOOR1 = { total: 12, maxAlive: 5, spawnMs: 1400, speed: 0.85, graceMs: 4000 };
 
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
@@ -85,6 +89,11 @@ export class GameScene extends Phaser.Scene {
     this.isFinalFloor = this.elevator ? this.run.step === this.run.route.length - 1 : this.floorN >= TOP_FLOOR;
     this.twist = twistFor(this.floorN, this.run);
     this.zSpeedMul = 1;
+    this.teaching = this.floorN === 1 && !this.elevator && !this.run.nightShift;
+    if (this.teaching) {
+      Object.assign(this.plan, { total: FLOOR1.total, maxAlive: FLOOR1.maxAlive, spawnMs: FLOOR1.spawnMs });
+      this.zSpeedMul = FLOOR1.speed;
+    }
     this.survivor = null;
     this.eliteSpawned = false;
     this.eliteAt = 0;
@@ -232,7 +241,7 @@ export class GameScene extends Phaser.Scene {
     this.input.on('wheel', () => { this.wheelSwap = true; });
     this.events.on('resume', () => this.input.keyboard.resetKeys());
     this.events.once('shutdown', () => { this.touch.destroy(); this.endSlowmo(); });
-    this.oneThumbTips();
+    if (!this.floorOneTips()) this.oneThumbTips();
 
     // Pause on its own when the player is interrupted: tab hidden, app switched, window loses focus,
     // or the phone turned upright (the page then shows a "turn your phone" screen).
@@ -255,7 +264,9 @@ export class GameScene extends Phaser.Scene {
     this.queue = [];
     const total = this.twist === 'elite' ? Math.round(this.plan.total * 0.75) : this.plan.total;
     for (let i = 0; i < total; i++) this.queue.push(this.isBossFloor ? this.plan.minions[0] : this.plan.pick());
-    this.spawnStart = this.time.now + 1500;
+    // From the game's own clock (the one update() gets): the scene clock still holds the time this scene last ran,
+    // which made the quiet start before the first zombie zero on every floor.
+    this.spawnStart = this.game.loop.time + (this.teaching ? FLOOR1.graceMs : 1500);
     this.nextSpawn = this.spawnStart;
     if (this.twist) this.setupTwist();
     this.setupSurvivor();
@@ -484,6 +495,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.cleared && time > this.spawnStart && this.queue.length === 0 && this.aliveCount <= 0 &&
         (!this.isBossFloor || this.bossDead) && (this.twist !== 'elite' || this.eliteSpawned)) {
       this.unlockStairs();
+      if (this.teaching) { try { localStorage.setItem(TAUGHT_KEY, '1'); } catch { /* fine */ } }
     }
 
     let remaining = this.queue.length + Math.max(0, this.aliveCount);
@@ -1152,6 +1164,21 @@ export class GameScene extends Phaser.Scene {
     if (this.physics?.world) this.physics.world.timeScale = 1;
     if (this.anims) this.anims.globalTimeScale = 1;
     this.hud?.slowmo(false);
+  }
+
+  // Floor 1, until it has been cleared once: how to play, in the words of the controls in use.
+  floorOneTips() {
+    if (!this.teaching) return false;
+    try { if (localStorage.getItem(TAUGHT_KEY)) return false; } catch { return false; }
+    const t = this.touch;
+    const tips = this.lastInput !== 'touch' && !TOUCH
+      ? ['WASD TO MOVE', 'AIM WITH THE MOUSE. HOLD LEFT CLICK TO SHOOT', 'R TO RELOAD. SPACE TO SHOVE THEM BACK', 'KILLS FILL YOUR SUPER. F TO FIRE IT']
+      : t.oneThumb
+        ? ['DRAG ANYWHERE TO MOVE. ROOK SHOOTS FOR YOU', 'STAND STILL TO SHOOT FASTER', 'FLICK TO DASH. DOUBLE-TAP TO SHOVE', 'KILLS AND TEAL ORBS CHARGE YOUR SUPER']
+        : ['LEFT THUMB MOVES', 'RIGHT THUMB AIMS. ROOK SHOOTS', 'SHOVE PUSHES THEM BACK. RELOAD IS AUTOMATIC TOO', 'KILLS AND TEAL ORBS CHARGE YOUR SUPER'];
+    tips.forEach((m, i) => this.time.delayedCall(900 + i * 2600, () => !this.over && this.toast(m, '#e8e2d4')));
+    try { localStorage.setItem(ONCE_KEY, '1'); } catch { /* fine */ } // these cover the one-thumb tips too
+    return true;
   }
 
   // First time on a phone with one-thumb controls: how to play, once per device.

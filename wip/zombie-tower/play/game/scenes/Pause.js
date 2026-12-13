@@ -16,18 +16,9 @@ export class PauseScene extends Phaser.Scene {
     txt(this, W / 2, T ? 22 : 60, 'PAUSED', 24, '#ffffff', { ox: 0.5, stroke: '#000', strokeThickness: 6 });
     button(this, W / 2, T ? 92 : 124, 'RESUME', () => this.resume(), { w: 300 });
     // controls: ONE THUMB, or TWO STICKS with auto aim or aim assist (one button cycles the three)
-    const one = controlsMode() === 'one', auto = aimMode() === 'auto';
-    const label = one ? 'CONTROLS: ONE THUMB' : `CONTROLS: 2 STICKS · ${auto ? 'AUTO' : 'ASSIST'}`;
-    button(this, W / 2, T ? 158 : 176, label, () => {
-      if (one) { setControlsMode('twin'); setAimMode('auto'); }
-      else if (auto) setAimMode('assist');
-      else setControlsMode('one');
-      this.restartGameControls();
-    }, { w: T ? 420 : 340, color: 0xe8a020 });
-    const hint = one ? 'DRAG TO MOVE, ROOK SHOOTS. FLICK = DASH, DOUBLE-TAP = SHOVE.'
-      : auto ? 'LEFT THUMB MOVES. AIMS AND SHOOTS FOR YOU. RIGHT THUMB TAKES OVER.'
-        : 'LEFT THUMB MOVES. RIGHT THUMB AIMS. SHOTS SNAP TO TARGETS.';
-    txt(this, W / 2, T ? 194 : 202, hint, 8, HINT, { ox: 0.5, align: 'center', wrap: W - 40 });
+    // phones only: a computer always plays with keyboard and mouse, so the setting would do nothing there
+    if (T) this.controlsRow(T);
+    else txt(this, W / 2, 190, 'WASD MOVE · MOUSE AIM + SHOOT · R RELOAD · Q SWAP · SPACE SHOVE · F SUPER', 8, HINT, { ox: 0.5 });
     [['shake', 'SHAKE'], ['vibrate', 'VIBRATE'], ['numbers', 'NUMBERS']].forEach(([k, label], i) => {
       button(this, W / 2 - (T ? 256 : 200) + i * (T ? 256 : 200), T ? 268 : 244, `${label}: ${setting(k) ? 'ON' : 'OFF'}`, () => {
         toggleSetting(k);
@@ -44,6 +35,21 @@ export class PauseScene extends Phaser.Scene {
     // phones: just the names (the perks are listed in full on a computer)
     if (crew.length && T) txt(this, W / 2, 400, 'CREW: ' + (run.crew || []).map((id) => CREW_BY_ID[id].name).join(', ').toUpperCase(), 8, '#ffc27f', { ox: 0.5, align: 'center', wrap: W - 40 });
     this.input.keyboard.once('keydown-ESC', () => this.resume());
+  }
+
+  controlsRow(T) {
+    const one = controlsMode() === 'one', auto = aimMode() === 'auto';
+    const label = one ? 'CONTROLS: ONE THUMB' : `CONTROLS: 2 STICKS · ${auto ? 'AUTO' : 'ASSIST'}`;
+    button(this, W / 2, T ? 158 : 176, label, () => {
+      if (one) { setControlsMode('twin'); setAimMode('auto'); }
+      else if (auto) setAimMode('assist');
+      else setControlsMode('one');
+      this.restartGameControls();
+    }, { w: T ? 420 : 340, color: 0xe8a020 });
+    const hint = one ? 'DRAG TO MOVE, ROOK SHOOTS. FLICK = DASH, DOUBLE-TAP = SHOVE.'
+      : auto ? 'LEFT THUMB MOVES. AIMS AND SHOOTS FOR YOU. RIGHT THUMB TAKES OVER.'
+        : 'LEFT THUMB MOVES. RIGHT THUMB AIMS. SHOTS SNAP TO TARGETS.';
+    txt(this, W / 2, T ? 194 : 202, hint, 8, HINT, { ox: 0.5, align: 'center', wrap: W - 40 });
   }
 
   // The touch controls are built when the floor starts: rebuild them for the new scheme, then redraw this menu.
