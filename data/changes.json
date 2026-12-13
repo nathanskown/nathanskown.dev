@@ -1,9 +1,17 @@
 {
- "updated": "2026-12-13T14:38:52+00:00",
+ "updated": "2026-12-13T14:39:06+00:00",
  "items": [
+  {
+   "at": "2026-12-13T14:38:54+00:00",
+   "msg": "Redrawn: suggestions fill the box instead of guessing, room for the guess bar, no cut-off phone breadcrumb"
+  },
   {
    "at": "2026-12-13T14:38:44+00:00",
    "msg": "Please Hold: site audit fixes (shorter opening, take lists, map and radio commands)"
+  },
+  {
+   "at": "2026-12-13T14:26:48+00:00",
+   "msg": "Track record: load 31 KB of props summaries instead of the 590 KB props files (audit S-M5)"
   },
   {
    "at": "2026-12-13T14:23:28+00:00",
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-11T14:49:06+00:00",
    "msg": "Sports tuner: fit the margin stretch only on games the site forecasts (no non-D-I or FCS opponents)"
-  },
-  {
-   "at": "2026-12-11T14:48:50+00:00",
-   "msg": "Redrawn: drop Doggystyle, make mostly-text covers practice-only"
-  },
-  {
-   "at": "2026-12-11T14:48:39+00:00",
-   "msg": "Sports: margin on score cards, market's miss beside the model's on totals, backtest says what it leaves out (audit SP-M6, SP-M8, SP-M12)"
   }
  ]
 }
