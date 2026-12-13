@@ -1,5 +1,5 @@
 /* Redrawn: the WIP game page. Colors come from .nk in assets/site.css (green home tokens); no new palette. */
-.rd{--bar-h:168px;--kb:0px;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
+.rd{--bar-h:168px;--kb:0px;padding-bottom:calc(var(--bar-pad,var(--bar-h)) + 16px + env(safe-area-inset-bottom))}
 .rd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rd :where(button,input,select){font:inherit;color:inherit}
 .rd a{color:var(--hi)}
@@ -14,7 +14,7 @@
 /* the header buttons keep their full width (their words never spill out); the breadcrumb gives way first */
 .rd-brand,.rd-hbtn{flex:0 0 auto}
 @media (max-width:420px){.rd-head{gap:4px;padding:0 8px}.rd-hbtn{padding:0 7px}}
-@media (max-width:360px){.rd-crumb{display:none}}
+@media (max-width:420px){.rd-crumb{display:none}} /* too narrow to show it whole; the 1-NSKN brand still links home */
 @media (max-width:340px){.rd-head{gap:3px;padding:0 6px}.rd-hbtn{padding:0 5px}}
 
 .rd-main{width:100%;max-width:600px;margin:0 auto;padding:10px 12px 20px;box-sizing:border-box;min-width:0;flex:1 0 auto}

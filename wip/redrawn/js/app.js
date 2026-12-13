@@ -33,7 +33,7 @@
   var filterPanel = false; // stays open when a filter matches nothing, so it can be loosened
   var store = load();
   var game = null;          // the game on screen: { kind: 'daily'|'practice', date?, puzzle, guesses: [albumId], done, won, view }
-  var sugg = [], active = -1;
+  var sugg = [], active = -1, picked = null; // picked: the suggestion chosen, sent on GO/Enter
   var busy = false;         // a daily move is on its way to the server
 
   // Branch previews and local servers may pretend it's another day with ?day=YYYY-MM-DD (the live site ignores it).
@@ -419,6 +419,7 @@
     el.nextRedraw.disabled = g.done || g.view >= TURNS - 1;
     el.skipPuzzle.disabled = g.done;
     document.querySelector('.rd').style.setProperty('--bar-h', g.done ? '0px' : '');
+    fitBarPad();
     closeSugg();
     if (g.done) showResult(); else { el.result.hidden = true; if (!quiet) el.msg.textContent = ''; }
     el.msg.className = 'rd-msg';
@@ -698,7 +699,7 @@
       b.textContent = a.album; s.textContent = a.artist + ' · ' + a.year;
       li.appendChild(b); li.appendChild(s);
       li.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      li.addEventListener('click', function () { el.input.value = a.album; submit(a); });
+      li.addEventListener('click', function () { choose(a); });
       el.sugg.appendChild(li);
     });
     el.sugg.hidden = false;
@@ -710,15 +711,26 @@
     if (i >= 0) { el.input.setAttribute('aria-activedescendant', 'sg' + i); el.sugg.children[i].scrollIntoView({ block: 'nearest' }); }
     else el.input.removeAttribute('aria-activedescendant');
   }
-  el.input.addEventListener('input', openSugg);
+  // choosing a suggestion only fills the box; the guess goes in on GO or Enter (one mis-tap can't cost a look)
+  function choose(a) { el.input.value = a.album; picked = a; closeSugg(); el.input.focus(); }
+  el.input.addEventListener('input', function () { picked = null; openSugg(); });
   el.input.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown' && sugg.length) { e.preventDefault(); mark((active + 1) % sugg.length); }
     else if (e.key === 'ArrowUp' && sugg.length) { e.preventDefault(); mark(active <= 0 ? sugg.length - 1 : active - 1); }
     else if (e.key === 'Escape') { if (sugg.length) { e.preventDefault(); closeSugg(); } }
-    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); var a = sugg[active]; el.input.value = a.album; submit(a); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); choose(sugg[active]); }
   });
   el.input.addEventListener('blur', function () { setTimeout(closeSugg, 150); });
-  el.bar.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+  el.bar.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = picked && el.input.value === picked.album ? picked : null;
+    picked = null; submit(a);
+  });
+
+  /* the page ends with room for the whole guess bar, measured, so it never sits over the last buttons */
+  function fitBarPad() { document.querySelector('.rd').style.setProperty('--bar-pad', (el.bar.hidden ? 0 : el.bar.offsetHeight) + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(fitBarPad).observe(el.bar);
+  window.addEventListener('resize', fitBarPad);
 
   /* keep the guess bar above the phone keyboard */
   if (window.visualViewport) {
