@@ -12,7 +12,7 @@
 // If any of them is missing the archive stays locked: the login page says it is not set up and nothing else is served.
 
 import { rateKey } from "./guard.js";
-import { renderLogin, renderHome, renderPerson, renderItem, renderPeople, renderNotFound } from "./family-pages.js";
+import { renderLogin, renderHome, renderPerson, renderItem, renderPeople, renderNotFound, renderLogout, namesJson } from "./family-pages.js";
 
 export const COOKIE = "nskn_family";
 export const SESSION_DAYS = 90;
@@ -281,6 +281,7 @@ async function handlePages(request, env, url) {
   if (p === "/family") return new Response(null, { status: 301, headers: { location: "/family/" } });
   if (p === "/family/") return html(await renderHome(db, url.searchParams.get("q") || "", url.searchParams.get("line") || "", url.searchParams.get("focus") || ""));
   if (p === "/family/people" || p === "/family/people/") return html(await renderPeople(db));
+  if (p === "/family/names.json") return new Response(await namesJson(db), { headers: { "content-type": "application/json; charset=utf-8" } });
   let m = /^\/family\/p\/([a-z0-9][a-z0-9-]{1,63})\/?$/.exec(p);
   if (m) {
     const out = await renderPerson(db, m[1]);
@@ -294,11 +295,28 @@ async function handlePages(request, env, url) {
   return html(renderNotFound(), 404);
 }
 
+// Log out only by a POST sent from this site's own pages, so another site cannot sign a relative out. A plain visit
+// (an old link) gets a page with the Log out button.
+export function sameOrigin(request, url) {
+  const o = request.headers.get("origin"), sfs = request.headers.get("sec-fetch-site");
+  if (o) return o === url.origin;
+  if (sfs) return sfs === "same-origin";
+  return true; // a very old browser sends neither
+}
+function handleLogout(request, url) {
+  if (request.method === "POST") {
+    if (!sameOrigin(request, url)) return new Response("Not allowed.\n", { status: 403, headers: { "content-type": "text/plain; charset=utf-8" } });
+    return redirect("/family/login", clearCookies());
+  }
+  if (request.method === "GET" || request.method === "HEAD") return html(renderLogout());
+  return new Response(null, { status: 405, headers: { allow: "GET, POST" } });
+}
+
 // Answers every /family and /family-media request. The caller adds the site's security headers and familyHeaders().
 export async function handleFamily(request, env, url) {
   const p = url.pathname;
   if (p === "/family/login" || p === "/family/login/") return handleLogin(request, env, url);
-  if (p === "/family/logout" || p === "/family/logout/") return redirect("/family/login", clearCookies());
+  if (p === "/family/logout" || p === "/family/logout/") return handleLogout(request, url);
 
   const ok = configured(env) && (await checkSession(env, readCookie(request, COOKIE)));
   if (!ok) {

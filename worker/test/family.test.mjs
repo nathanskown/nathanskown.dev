@@ -224,9 +224,27 @@ test("a wrong password is refused and gives no cookie; the right one logs in", a
   const nokey = await call(env, "/family-media/secret.html", { cookie });
   assert.equal(nokey.status, 404, "only item keys can be read from the bucket");
 
-  const out = await call(env, "/family/logout", { cookie });
+  const ask = await call(env, "/family/logout", { cookie });
+  assert.equal(ask.status, 200, "a plain visit to /family/logout asks first");
+  assert.equal(ask.headers.getSetCookie().length, 0);
+  assert.match(await ask.text(), /<form class="lof" method="post" action="\/family\/logout">/);
+
+  const names = await call(env, "/family/names.json", { cookie });
+  assert.equal(names.status, 200);
+  assertFamilyHeaders(names);
+  assert.ok((await names.json()).some((n) => n[1] === "Ada Example (Testperson)"));
+  assert.equal((await call(env, "/family/names.json")).status, 303, "the name list needs the login too");
+
+  const out = await call(env, "/family/logout", { method: "POST", cookie });
   assert.equal(out.status, 303);
   assert.ok(out.headers.getSetCookie().every((c) => /Max-Age=0/.test(c)));
+});
+
+test("another site cannot sign a relative out", async () => {
+  const env = makeEnv();
+  const r = await site.fetch(new Request(BASE + "/family/logout", { method: "POST", headers: { origin: "https://evil.example" }, redirect: "manual" }), env, {});
+  assert.equal(r.status, 403);
+  assert.equal(r.headers.getSetCookie().length, 0);
 });
 
 test("a login from another site is refused", async () => {
@@ -300,7 +318,7 @@ test("pages: person, item, search, living people show only name, birth year and 
   assert.match(ada, /Faketown/);
   assert.match(ada, /loading="lazy"/);
   assert.match(ada, /\/family-media\/items\/0123456789abcdef\/thumb\.webp/);
-  assert.match(ada, /Spouses[\s\S]*Bob Sample[\s\S]*>Unconfirmed</);
+  assert.match(ada, /Spouses[\s\S]*Bob Sample[\s\S]*>Not yet confirmed</);
 
   const cy = await (await call(env, "/family/p/cy-example", { cookie })).text();
   assert.match(cy, /Cy Testperson/);
@@ -533,9 +551,9 @@ test("names, sibling links and labels: export names everywhere, dashed unconfirm
   assert.match(search, /1 found/);
   const mary = await (await call(env, "/family/p/mary-a", { cookie })).text();
   assert.match(mary, /<h1 class="name">Mary A\. Sample<\/h1>/);
-  assert.match(mary, /<dt>Born<\/dt><dd>About 1850 <span class="b warn">Unconfirmed<\/span><\/dd>/, "the label shows once, as the standard tag");
+  assert.match(mary, /<dt>Born<\/dt><dd>About 1850 <span class="b warn">Not yet confirmed<\/span><\/dd>/, "the label shows once, as the standard tag");
   assert.ok(!/\(unconfirmed\)|Unconfirmed as a vital date\)<\/dd>/.test(mary));
-  assert.equal((mary.match(/>Unconfirmed</g) || []).length >= 1, true);
+  assert.equal((mary.match(/>Not yet confirmed</g) || []).length >= 1, true);
 });
 
 test("review fixes: readable links, one label word, relationship chain, spelling variants", () => {
@@ -626,4 +644,13 @@ test("robots.txt keeps crawlers out; sitemap and public pages never mention the 
   for (const page of ["index.html", "about/index.html", "status/index.html", "under-the-hood/index.html", "wip/index.html", "404.html"]) {
     assert.ok(!/\/family\b|family-media/i.test(readFileSync(new URL(page, root), "utf8")), page);
   }
+});
+
+test("research-process sentences fold under the entry word for word; the story keeps the rest", async () => {
+  const { splitNotes } = await import("../family-pages.js");
+  const t = "Fake Sample farmed near Exampleton for forty years. The 1901 register has now been read. Mrs. Sample kept the store.";
+  const r = splitNotes(t);
+  assert.equal(r.main, "Fake Sample farmed near Exampleton for forty years. Mrs. Sample kept the store.");
+  assert.deepEqual(r.notes, ["The 1901 register has now been read."]);
+  assert.deepEqual(splitNotes("Short. This pass found nothing.").notes, [], "too little would be left, so nothing moves");
 });
