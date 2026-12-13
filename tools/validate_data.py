@@ -400,6 +400,12 @@ def nfl_props(d, c):
     props_rows(d, c, "nfl", 700)   # yards, receptions, touchdowns
 
 
+def props_track(d, c):
+    """The track record page's slim copy of a props file: dated, with its backtest."""
+    c.ok(bool(d.get("updated")), "props track: no updated time")
+    c.ok(isinstance(d.get("backtest"), dict) and bool(d["backtest"]), "props track: backtest missing")
+
+
 def props_yesterday(d, c):
     """The front page's slice of a props file: yesterday's grading or nothing, never a malformed row."""
     c.ok(bool(d.get("updated")), "props yesterday: no updated time")
@@ -484,6 +490,8 @@ def rule_for(rel):
         return nba_props
     if rel in ("sports/props/nba_yesterday.json", "sports/props/nhl_yesterday.json"):
         return props_yesterday
+    if rel in ("sports/props/nfl_track.json", "sports/props/nhl_track.json", "sports/props/nba_track.json"):
+        return props_track
     if rel == "sports/track/avail.json":
         return avail
     if rel == "sports/model/nhl_trend.json":

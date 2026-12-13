@@ -515,9 +515,11 @@ class Component extends DCLogic {
     if (key === 'TrackRecord') {
       SD.data('track/summary.json').then(function (x) { self.setState({ track: x }); }, function () { self.setState({ track: { err: true } }); });
       SD.data('track/backtest.json').then(function (x) { self.setState({ back: x }); }, function () { self.setState({ back: { err: true } }); });
-      SD.data('props/nfl.json').then(function (x) { self.setState({ props: x }); }, function () {});
-      SD.data('props/nhl.json').then(function (x) { self.setState({ nprops: x }); }, function () {});
-      SD.data('props/nba.json').then(function (x) { self.setState({ bprops: x }); }, function () {});
+      // slim copies made for this page (audit S-M5); the full file is the fallback until the next data run writes them
+      [['nfl', 'props'], ['nhl', 'nprops'], ['nba', 'bprops']].forEach(function (p) {
+        var put = function (x) { var o = {}; o[p[1]] = x; self.setState(o); };
+        SD.data('props/' + p[0] + '_track.json').then(put, function () { SD.data('props/' + p[0] + '.json').then(put, function () {}); });
+      });
     } else if (key === 'Methodology') {
       ['nfl', 'mlb', 'nhl', 'nba', 'ncaaf', 'ncaab', 'ncaah'].forEach(function (k) { self.loadModel(k); });
       // held-out test results for who-is-playing inputs, so the text says what the latest test showed
@@ -856,7 +858,7 @@ class Component extends DCLogic {
         sgp.sizeNote = (LL && LL.bySize && LL.bySize.length ? 'This season’s live log' : 'The latest held-out season') + ', grouped by projected shots. A gap of a tenth of a shot or more is shown in amber. The ladder chances come from the actual finishes in each group, so a gap here moves the projected average, not the chances.';
         if (LL && LL.weeks && LL.weeks.length) { sgp.hasWeeks = true; sgp.weeks = LL.weeks.map(function (w) { return { week: w.week, n: w.n, mae: w.mae.toFixed(2), bias: (w.bias > 0 ? '+' : '') + w.bias.toFixed(2), rps: w.rps.toFixed(4), pois: w.poisson.toFixed(4), st: w.rps < w.poisson ? 'color: #4ade80' : '' }; }); }
         var lb = NX.backtest[bts[bts.length - 1]];
-        sgp.cards = [{ k: 'Range score, latest test', v: lb.rps, s: 'minutes-only baseline ' + (lb.baselineRps || '—') + ' · lower is better' }, { k: 'Live graded', v: LL && LL.n ? LL.n : 0, s: (LL && LL.pending ? LL.pending : (NX.props || []).length) + ' projections waiting on their games' }];
+        sgp.cards = [{ k: 'Range score, latest test', v: lb.rps, s: 'minutes-only baseline ' + (lb.baselineRps || '—') + ' · lower is better' }, { k: 'Live graded', v: LL && LL.n ? LL.n : 0, s: (LL && LL.pending ? LL.pending : (NX.props ? NX.props.length : NX.propsN || 0)) + ' projections waiting on their games' }];
         sgp.note = 'Range score is the ranked probability score: the average squared gap between the predicted and actual cumulative chances of each shot count, lower is better (CRPS for counts). The live row starts empty and fills as games finish; nothing is back-filled.';
         var bg = NX.backtestGoals || {}, bk = NX.backtestSaves || {}, pcx = function (v) { return Math.round(v * 100) + '%'; };
         sgp.goalRows = Object.keys(bg).sort().map(function (y) { var b = bg[y], cc = {}; (b.calib || []).forEach(function (c) { cc[c.lo] = pcx(c.pred) + ' said, ' + pcx(c.act) + ' did'; });
