@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-12T14:01:38+00:00",
+ "updated": "2026-12-13T14:38:52+00:00",
  "items": [
+  {
+   "at": "2026-12-13T14:38:44+00:00",
+   "msg": "Please Hold: site audit fixes (shorter opening, take lists, map and radio commands)"
+  },
+  {
+   "at": "2026-12-13T14:23:28+00:00",
+   "msg": "Markets: source and date on index membership, every Digest panel, and the tape's movers (audit F-M5)"
+  },
   {
    "at": "2026-12-12T14:01:16+00:00",
    "msg": "Markets: volume on movers, market-event calendar, pre-market and after-hours movers, source links"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-11T14:48:39+00:00",
    "msg": "Sports: margin on score cards, market's miss beside the model's on totals, backtest says what it leaves out (audit SP-M6, SP-M8, SP-M12)"
-  },
-  {
-   "at": "2026-12-11T14:47:49+00:00",
-   "msg": "Index dates: 'Detected', not 'Effective'; one S&P index per stock (audit F-M2)"
-  },
-  {
-   "at": "2026-12-11T14:46:59+00:00",
-   "msg": "Quote page: source and as-of lines under key stats and peers (audit F-M5)"
   }
  ]
 }
