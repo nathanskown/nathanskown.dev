@@ -80,7 +80,7 @@ def job_nfl():
         except Exception:
             continue
         h = fc.get("hourly") or {}
-        at = kick.strftime("%Y-%m-%dT%H:00")
+        at = (kick + timedelta(minutes=30)).strftime("%Y-%m-%dT%H:00")   # nearest hour, not the hour it starts in: a 4:35 PM kick reads the 5 PM forecast (audit S-L)
         if at not in (h.get("time") or []):
             continue
         i = h["time"].index(at)

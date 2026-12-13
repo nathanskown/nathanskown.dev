@@ -37,6 +37,14 @@
 .bx-note{color:var(--dim);font-size:var(--fs-sm)}
 .bx-err{color:var(--warn)}
 .bx-sec{margin:0 0 28px}
+/* the full rules fold away so Play is the first thing to do (audit G-M1) */
+.bx-more{margin:0 0 28px}
+.bx-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--hi);font-size:var(--fs-md);list-style:none}
+.bx-more>summary::-webkit-details-marker{display:none}
+.bx-more>summary::before{content:"▸";display:inline-block;width:1em}
+.bx-more[open]>summary::before{content:"▾"}
+.bx-more>summary:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.bx-more[open]>summary{margin-bottom:18px}
 .bx-sec h2{margin:0 0 10px;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:30px;line-height:1;color:var(--hi)}
 .bx-sec p,.bx-sec li{margin:0;line-height:1.6;font-size:var(--fs)}
 .bx code{font:inherit;color:var(--hi)}
@@ -182,6 +190,8 @@
 </ol>
 </section>
 
+<details class="bx-more" id="bxRules">
+<summary>Full rules: commands, costs, grades</summary>
 <section class="bx-sec">
 <h2>Commands</h2>
 <div class="bx-tbl">
@@ -234,6 +244,7 @@
 <li>Practice runs use a random code and twist, and don't affect your streak.</li>
 </ul>
 </section>
+</details>
 
 <div class="bx-cta">
 <button class="bx-btn big bx-play" type="button" disabled>▶ Play</button>
@@ -389,7 +400,13 @@
     print("connecting to " + S.host + " (" + S.ip + ") … ok", "dim");
     print("target: 5-digit access code · power " + S.cost.start, "dim");
     print("twist: " + S.twist.name + " · " + S.twist.desc + " par " + S.twist.par + ".", "err");
-    print("tap a command below, or type help.", "dim");
+    // two short first moves instead of a rules wall (audit G-M1); "rules" still opens the full page
+    if (!(S.moves && S.moves.length)) {
+      const HINT = { parity: "is each digit odd or even?", range: "is each digit high (5–9) or low (0–4)?", sum: "what do the five digits add up to?" };
+      const open = Object.keys(HINT).filter((k) => S.cost[k] != null).slice(0, 2);
+      open.forEach((k, i) => print((i ? "then: " : "first move: ") + k + " · " + HINT[k] + " (" + S.cost[k] + " power)", "dim"));
+    }
+    print("tap a command below, or type help. full rules: type rules.", "dim");
   }
   function printMove(m) {
     if (m.cached) print("(already known, no charge)", "dim");
@@ -461,7 +478,7 @@
       case "practice": await startPractice(); return;
       case "daily": await startDaily(true); return;
       case "stats": showStats(); return;
-      case "rules": case "howto": openIntro(); return;
+      case "rules": case "howto": openIntro(true); return;
       case "export": exportStats(); return;
       case "import": importStats(line.split(/\s+/)[1]); return;
     }
@@ -830,8 +847,9 @@
     document.querySelectorAll(".bx-practice").forEach((b) => { b.disabled = false; });
     $("introNote").textContent = "Takes about 2 minutes.";
   }
-  function openIntro() {
+  function openIntro(rules) {
     fillIntro();
+    if (rules) $("bxRules").open = true;
     game.hidden = true;
     intro.hidden = false;
     window.scrollTo(0, 0);

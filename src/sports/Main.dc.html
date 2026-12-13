@@ -425,7 +425,7 @@ class Component extends DCLogic {
       var w1 = Y.within1 !== undefined ? Y.within1 : Y.rows.filter(function (r) { return Math.abs(r.act - r.mean) <= 1; }).length / Y.rows.length;
       var best = Y.rows.slice().sort(function (a, b) { return b.pit - a.pit; })[0];
       if (Date.parse(SD.etToday(0)) - Date.parse(Y.day) > 3 * 864e5) return;   // nothing graded in the last few days
-      mc.rows.push({ title: x[1] + ' · ' + SD.gameDay(Y.day), line: Y.n + ' players graded · average miss ' + Y.mae.toFixed(2) + ' ' + x[2] + ' · within one of the projection ' + Math.round(w1 * 100) + '%',
+      mc.rows.push({ title: x[1] + ' · ' + SD.gameDay(Y.day), line: Y.n + ' players graded · average miss ' + (typeof Y.mae === 'number' ? Y.mae.toFixed(2) : '—') + ' ' + x[2] + ' · within one of the projection ' + Math.round(w1 * 100) + '%',
         best: best ? 'Biggest night against his projection' + (Y.rows.length < Y.n ? ' (among the ' + Y.rows.length + ' players in this list)' : '') + ': ' + best.player + ' (' + best.team + '), ' + best.act + ' ' + x[2] + ' vs ' + best.mean.toFixed(1) + ' projected' : '' });
     });
     mc.has = mc.rows.length > 0;
