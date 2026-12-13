@@ -46,6 +46,14 @@ header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:2}
 .out{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--ink2);text-decoration:none;white-space:nowrap;font:600 16px var(--sans)}
 .out:hover{color:var(--ink)}
+.lof{margin:0;display:inline-flex}.lof button{background:none;border:0;cursor:pointer;min-height:44px;padding:0 2px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+header .lof button{text-decoration:none;font:600 16px var(--sans);color:var(--ink2)}header .lof button:hover{color:var(--ink)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--bg);border:1px solid var(--ink);z-index:40;max-height:60vh;overflow:auto}
+.sugg[hidden]{display:none}
+.lof .big{border:1px solid var(--ink);padding:0 22px;font:600 17px var(--sans);text-decoration:none;min-height:48px;margin:8px 0 24px}
+.sugg a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 14px;text-decoration:none;font:500 18px/1.3 var(--serif);color:var(--ink)}
+.sugg a span{color:var(--ink2);font:15px var(--sans);white-space:nowrap}
+.sugg a.sel,.sugg a:hover{background:var(--ink);color:var(--bg)}.sugg a.sel span,.sugg a:hover span{color:var(--bg)}
 main{max-width:1240px;margin:0 auto;padding:40px 28px 96px}
 .crumb{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink2);text-decoration:none;font:600 16px var(--sans);margin:-12px 0 12px}
 .crumb:hover{color:var(--ink)}
@@ -66,10 +74,10 @@ dl.v{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);
 dl.v dt{color:var(--ink2);font:600 15px/1.9 var(--sans)}dl.v dd{margin:0;overflow-wrap:anywhere}
 dl.v dd a{display:inline-flex;align-items:center;min-height:44px}
 .bio{margin:0;max-width:66ch;white-space:pre-line;font-size:18px;line-height:1.7}
-.who{padding:12px 0;line-height:1.5}
+.who{padding:12px 0;line-height:1.5;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
 .who a{text-decoration:none;font:500 19px var(--serif);padding:10px 0}
 .who a:hover{text-decoration:underline}
-.y{margin-left:10px;color:var(--ink3);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.y{color:var(--ink3);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr));gap:28px 20px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
 .d0{background:var(--l0)}.d1{background:var(--l1)}.d2{background:var(--l2)}.d3{background:var(--l3)}
@@ -107,7 +115,7 @@ header.top{position:static}
 .sbtn svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2}
 .search{display:none;order:3;flex-basis:100%;max-width:none;margin:0 0 8px}
 .search:target,.search:focus-within,.search:has(input:not(:placeholder-shown)){display:block}
-.out.lo{display:none}
+.lof.lo{display:none}
 main{padding:28px 18px 64px}
 footer{padding:24px 18px 32px}
 dl.v{grid-template-columns:1fr;gap:2px}dl.v dd{margin-bottom:12px}
@@ -117,12 +125,38 @@ dl.v{grid-template-columns:1fr;gap:2px}dl.v dd{margin-bottom:12px}
 
 const SEARCH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
 
+// The header search suggests names as you type (like the tree's own find box); Enter without a pick still lists every
+// match. The names come from /family/names.json, behind the same login, and are fetched only when the box is used.
+const SEARCH_JS = String.raw`(()=>{const f=document.getElementById("sf"),q=document.getElementById("q");if(!f||!q)return;
+const ul=document.createElement("ul");ul.id="sl";ul.className="sugg";ul.setAttribute("role","listbox");ul.setAttribute("aria-label","Matching names");ul.hidden=true;f.append(ul);
+q.setAttribute("role","combobox");q.setAttribute("aria-controls","sl");q.setAttribute("aria-expanded","false");q.setAttribute("aria-autocomplete","list");
+let N=null,hits=[],sel=-1;const fold=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+async function load(){if(N)return N;try{N=(await(await fetch("/family/names.json",{credentials:"same-origin"})).json()).map(n=>[...n,fold(n[1]+" "+n[0]+" "+(n[3]||""))])}catch(e){N=[]}return N}
+function draw(){ul.innerHTML="";hits.forEach((h,i)=>{const li=document.createElement("li"),a=document.createElement("a");a.href="/family/p/"+h[0];a.id="sl"+i;a.setAttribute("role","option");if(i===sel){a.className="sel";a.setAttribute("aria-selected","true")}a.append(h[1]);if(h[2]){const s=document.createElement("span");s.textContent=h[2];a.append(s)}li.append(a);ul.append(li)});
+ul.hidden=!hits.length;q.setAttribute("aria-expanded",hits.length?"true":"false");if(sel>=0)q.setAttribute("aria-activedescendant","sl"+sel);else q.removeAttribute("aria-activedescendant")}
+q.addEventListener("focus",load,{once:true});
+q.addEventListener("input",async()=>{const w=fold(q.value).split(/\s+/).filter(Boolean);const n=await load();hits=w.length?n.filter(x=>w.every(y=>x[4].includes(y))).slice(0,8):[];sel=-1;draw()});
+q.addEventListener("keydown",e=>{if((e.key==="ArrowDown"||e.key==="ArrowUp")&&hits.length){e.preventDefault();sel=e.key==="ArrowDown"?(sel+1)%hits.length:(sel<=0?hits.length-1:sel-1);draw()}
+else if(e.key==="Enter"&&sel>=0){e.preventDefault();location.href="/family/p/"+hits[sel][0]}else if(e.key==="Escape"){hits=[];sel=-1;draw()}});
+document.addEventListener("click",e=>{if(!f.contains(e.target)&&hits.length){hits=[];sel=-1;draw()}});})();`;
+
+// every person's name for the header search: [id, name, years, other names]
+export async function namesJson(db) {
+  const { results } = await db.prepare("SELECT * FROM persons").all();
+  return JSON.stringify(results.sort((a, b) => displayName(a).localeCompare(displayName(b))).map((p) => [p.id, displayName(p), years(p), otherNames(p)]));
+}
+
+// GET /family/logout (an old link or bookmark) asks first; the button sends the POST that signs out
+export function renderLogout() {
+  return shell({ title: "Log out", signedIn: false, body: `<h1>Log out?</h1><p class="lede">You will need the password to come back in on this device.</p><form class="lof" method="post" action="/family/logout"><button type="submit" class="big">Log out</button></form><p><a href="/family/">Back to the family tree</a></p>` });
+}
+
 function shell({ title, body, signedIn = true, sub = "", q = "", wide = false, script = "" }) {
   const top = signedIn
     ? `<header class="top"><div class="top-in"><a class="mark" href="/family/">Family Archive</a>`
       + `<a class="sbtn" href="#sf" aria-label="Search by name">${SEARCH_ICON}</a>`
       + `<form class="search" id="sf" method="get" action="/family/" role="search">${SEARCH_ICON}<input id="q" name="q" type="search" value="${esc(q)}" placeholder="Search by name" aria-label="Search by name" autocomplete="off" enterkeyhint="search"></form>`
-      + `<a class="out" href="/family/people">People A–Z</a><a class="out lo" href="/family/logout">Log out</a></div></header>`
+      + `<a class="out" href="/family/people">People A–Z</a><form class="lof lo" method="post" action="/family/logout"><button class="out" type="submit">Log out</button></form></div></header>`
     : "";
   return `<!doctype html>
 <html lang="en">
@@ -143,7 +177,8 @@ ${top}
 ${sub}
 ${body}
 </main>
-${signedIn ? `<footer${wide ? ' class="wide"' : ""}><span>Private. Shared only with family.</span><a href="/family/logout">Log out</a></footer>` : ""}
+${signedIn ? `<footer${wide ? ' class="wide"' : ""}><span>Private. Shared only with family.</span><form class="lof" method="post" action="/family/logout"><button type="submit">Log out</button></form></footer>` : ""}
+${signedIn ? `<script>${SEARCH_JS}</script>` : ""}
 ${script}
 </body>
 </html>`;
@@ -152,7 +187,7 @@ ${script}
 /* ---------- shared bits ---------- */
 
 export function badge(status) {
-  return status === "confirmed" ? `<span class="b ok">Confirmed</span>` : `<span class="b warn">Unconfirmed</span>`;
+  return status === "confirmed" ? `<span class="b ok">Confirmed</span>` : `<span class="b warn">Not yet confirmed</span>`;
 }
 
 // a source that is just a web address becomes a link (opened without telling that site where the visitor came from)
@@ -182,7 +217,7 @@ function years(p) {
   const b = p.birth_year ? String(p.birth_year) : "?";
   if (p.is_living) return p.birth_year ? `b. ${b}` : "";
   const d = p.death_date ? String(p.death_date).slice(0, 4) : "?";
-  return `${b}–${d}`;
+  return b === "?" && d === "?" ? "" : `${b}–${d}`;
 }
 
 const day = (iso) => (iso ? String(iso).slice(0, 10) : "—");
@@ -315,6 +350,7 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .tch{display:none}
 @media (hover:none){.hov{display:none!important}.tch{display:inline}.key .tch{display:inline-flex}}
 .views a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font:600 15px/1 var(--sans)}
+@media (max-width:640px){.views{gap:8px}.views button,.views a{padding:0 12px}}
 .views a:hover{background:var(--ink);color:var(--bg)}
 .key{max-width:1600px;margin:14px auto 0;display:flex;gap:10px 26px;flex-wrap:wrap;color:var(--ink2);font-size:16px}
 .key span{display:inline-flex;align-items:center;gap:8px}
@@ -356,7 +392,7 @@ function plaque(p, pos, cls, delay) {
   const y = p.is_living ? (p.birth_year ? `b. ${p.birth_year}` : "Living") : years(p);
   const third = y;
   const mid = BOX.w / 2;
-  const label = `${displayName(p)}${y ? ", " + y : ""}${p.status === "confirmed" ? "" : " · Unconfirmed"}`;
+  const label = `${displayName(p)}${y ? ", " + y : ""}${p.status === "confirmed" ? "" : " · Not yet confirmed"}`;
   return `<g class="pl ${cls}" data-id="${esc(p.id)}" style="transform:translate(${pos.x}px,${pos.y}px);--d:${delay}ms">`
     + `<a href="/family/p/${esc(p.id)}" aria-label="${esc(label)}">`
     + `<rect class="o" width="${BOX.w}" height="${BOX.h}" rx="1"/><rect class="i" x="4" y="4" width="${BOX.w - 8}" height="${BOX.h - 8}" rx="4"/>`
@@ -516,9 +552,9 @@ for(const[id,n]of nodes){const p=L.p[id],a=n.querySelector("a");
 if(p){n.style.transitionDelay=reduce||first?"0s":(Math.min(p[1]/L.h,1)*.22).toFixed(3)+"s";n.style.transform="translate("+p[0]+"px,"+p[1]+"px)";n.classList.remove("gone");n.removeAttribute("aria-hidden");a.setAttribute("tabindex",a===rove?"0":"-1")}
 else{n.style.transitionDelay="0s";n.classList.add("gone");n.setAttribute("aria-hidden","true");a.setAttribute("tabindex","-1");if(a===rove)rove=null}}
 if(!rove){rove=svg.querySelector(".pl:not(.gone) a");if(rove)rove.setAttribute("tabindex","0")}
-cur=l;if(count)count.textContent=L.n+(l==="all"?" on the tree":" in this line");
+cur=l;if(count)count.textContent=L.n+(l==="all"?" on the tree":" in this line");const ic=document.getElementById("icount");if(ic&&L.i!=null)ic.textContent=L.i;
 if(!first){history.replaceState(null,"",l==="all"?location.pathname:"?line="+encodeURIComponent(l));to(fit(l),1100)}}
-for(const a of chips)a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();hi(null);used();show(a.dataset.l,false)});
+for(const a of chips)a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||document.querySelector(".results"))return;e.preventDefault();hi(null);used();show(a.dataset.l,false)});
 function fly(id,pulse){const p=D.lay[cur].p[id];if(!p)return;const b=box(),k=Math.max(v.k,b.width<640?.75:.95);
 to({k,x:b.width/2-(p[0]+W/2)*k,y:b.height/2-(p[1]+H/2)*k},900);
 if(pulse){const n=nodes.get(id);n.classList.remove("pulse");void n.getBBox();setTimeout(()=>n.classList.add("pulse"),650);setTimeout(()=>n.classList.remove("pulse"),2600)}}
@@ -546,6 +582,8 @@ export async function renderHome(db, q, line = "", focus = "") {
     db.prepare("SELECT COUNT(*) AS items, MAX(updated_at) AS last FROM items").first(),
     rootSetting(db),
   ]);
+  let itemPeople = [];
+  try { itemPeople = (await db.prepare("SELECT item_id, person_id FROM item_people").all()).results; } catch (e) { /* none yet */ }
   let context = [];
   try {
     context = (await db.prepare("SELECT kind, title, body, url, date, status, source FROM context ORDER BY kind DESC, title").all()).results;
@@ -568,7 +606,7 @@ export async function renderHome(db, q, line = "", focus = "") {
   const linkedAll = new Set(rels.flatMap((r) => [r.person_a, r.person_b]));
   const onTree = persons.filter((p) => linkedAll.has(p.id) || p.id === stored).length;
   const head = `<div class="tree-head"><div><p class="eyebrow">The family archive · four lines</p><h1>The Family Tree</h1></div>`
-    + `<p class="lede">${persons.length} ${persons.length === 1 ? "person" : "people"} (<span id="count">${onTree} on the tree</span>) · ${(counts && counts.items) || 0} photos, documents and clippings · updated ${esc(day(updated))}</p></div>`;
+    + `<p class="lede">${persons.length} ${persons.length === 1 ? "person" : "people"} (<span id="count">${onTree} on the tree</span>) · <span id="icount">${(counts && counts.items) || 0}</span> photos, documents and clippings · updated ${esc(longDate(day(updated)))}</p></div>`;
   if (!persons.length) {
     return shell({ title: "Family archive", body: head + results + panel(2, "Tree", `<p class="muted">No one has been added yet.</p>`), q: query, wide: true });
   }
@@ -579,6 +617,8 @@ export async function renderHome(db, q, line = "", focus = "") {
   const sel = view.layouts[line] && line !== "all" ? line : "all";
   const L = view.layouts[sel];
   const byId = view.g.byId;
+  // photos, documents and clippings that show someone in a line
+  const itemsIn = (pos) => new Set(itemPeople.filter((x) => pos.has(x.person_id)).map((x) => x.item_id)).size;
   const chips = `<nav class="lines" aria-label="Family lines">`
     + `<a href="/family/" data-l="all"${sel === "all" ? ' class="on" aria-current="true"' : ""}><span class="s"><i class="dot dall"></i>Whole family</span><small>Everyone · ${persons.length}</small></a>`
     + view.lines.map((l, i) => `<a href="/family/?line=${esc(l.key)}" data-l="${esc(l.key)}"${sel === l.key ? ' class="on" aria-current="true"' : ""}>`
@@ -600,7 +640,7 @@ export async function renderHome(db, q, line = "", focus = "") {
     // the opening view: the archive's own person with their siblings, parents and grandparents
     home: view.root ? [...new Set([view.root, ...view.g.sibsOf(view.root), ...view.g.parentsOf(view.root),
       ...view.g.parentsOf(view.root).flatMap((x) => [...view.g.parentsOf(x)])])] : [],
-    lay: Object.fromEntries(Object.entries(view.layouts).map(([k, lay]) => [k, { w: lay.width, h: lay.height, n: lay.pos.size, p: Object.fromEntries([...lay.pos].map(([id, q]) => [id, [q.x, q.y]])) }])),
+    lay: Object.fromEntries(Object.entries(view.layouts).map(([k, lay]) => [k, { w: lay.width, h: lay.height, n: lay.pos.size, i: k === "all" ? (counts && counts.items) || 0 : itemsIn(lay.pos), p: Object.fromEntries([...lay.pos].map(([id, q]) => [id, [q.x, q.y]])) }])),
     par: Object.fromEntries(persons.map((p) => [p.id, view.g.parentsOf(p.id)]).filter((x) => x[1].length)),
     kid: Object.fromEntries(persons.map((p) => [p.id, view.g.kidsOf(p.id)]).filter((x) => x[1].length)),
     nm: Object.fromEntries(persons.filter((p) => !apart.includes(p)).map((p) => [p.id, [displayName(p), years(p), otherNames(p)]])),
@@ -612,7 +652,7 @@ export async function renderHome(db, q, line = "", focus = "") {
     + `<g id="cam">${edges}${plaques}</g></svg>`
     + `<div class="tools"><button type="button" id="zin" aria-label="Zoom in">${ZOOM_ICONS.in}</button><button type="button" id="zout" aria-label="Zoom out">${ZOOM_ICONS.out}</button><button type="button" id="zfit" aria-label="Show the whole tree">${ZOOM_ICONS.fit}</button></div>`
     + `<p class="hint" id="hint"><span class="hov">Drag to move · scroll to zoom · click a name to open it</span><span class="tch">Tap a name to open it · use + and − to zoom</span></p></section>`
-    + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Unconfirmed</span><span><i class="r"></i>${esc(byId.get(view.root) ? byId.get(view.root).given_name : "")}</span><span class="hov">Point at a name to see their direct line</span><span class="tch">Tap a name to open their page · drag with one finger to move</span><span>Zoomed out, colours show the four family lines</span></div>`;
+    + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Not yet confirmed: no record found yet</span><span><i class="r"></i>${esc(byId.get(view.root) ? byId.get(view.root).given_name : "")}</span><span class="hov">Point at a name to see their direct line</span><span class="tch">Tap a name to open their page · drag with one finger to move</span><span>Zoomed out, colours show the four family lines</span></div>`;
   const general = context.length ? `<section class="ctx" aria-labelledby="ctx-h"><h2 id="ctx-h" class="label">Also in the archive</h2>`
     + `<p class="note">Research notes and links that are not tied to one person.</p>`
     + context.map((c) => c.kind === "note"
@@ -692,13 +732,14 @@ main{max-width:1080px}
 .ev:last-child{border-bottom:0}
 .ev h3{margin:0 0 10px;font:500 19px/1.3 var(--serif)}
 .ev p{margin:0;max-width:66ch;font-size:17px;line-height:1.75;color:var(--ink2);overflow-wrap:anywhere}
-.ev .more-notes summary{cursor:pointer;margin:12px 0 0;font:600 16px/1.4 var(--sans);min-height:44px;display:flex;align-items:center}
-.ev .more-notes p{margin-top:8px}
-.ev .more-notes summary{list-style:none;gap:10px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
-.ev .more-notes summary::-webkit-details-marker{display:none}
-.ev .more-notes summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid var(--ink);font:500 18px/1 var(--sans);text-decoration:none}
-.ev .more-notes[open]>summary::before{content:"−"}
-.ev .cites{margin:8px 0 0;padding-left:1.2em;max-width:66ch;font-size:16px;line-height:1.65;color:var(--ink2);overflow-wrap:anywhere}.ev .cites li{margin:0 0 6px}
+:is(.ev,.story) .more-notes summary{cursor:pointer;margin:12px 0 0;font:600 16px/1.4 var(--sans);min-height:44px;display:flex;align-items:center}
+:is(.ev,.story) .more-notes p{margin-top:8px}
+.story .more-notes>.more{margin-top:16px}
+:is(.ev,.story) .more-notes summary{list-style:none;gap:10px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+:is(.ev,.story) .more-notes summary::-webkit-details-marker{display:none}
+:is(.ev,.story) .more-notes summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid var(--ink);font:500 18px/1 var(--sans);text-decoration:none}
+:is(.ev,.story) .more-notes[open]>summary::before{content:"−"}
+:is(.ev,.story) .cites{margin:8px 0 0;padding-left:1.2em;max-width:66ch;font-size:16px;line-height:1.65;color:var(--ink2);overflow-wrap:anywhere}:is(.ev,.story) .cites li{margin:0 0 6px}
 .hero .rel .sep{color:var(--ink3)}
 .muted{color:var(--ink3)}
 .fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px 48px}
@@ -962,13 +1003,40 @@ export function splitCites(t, conf = "") {
   return main.length >= 20 && cites.length ? { main, cites } : { main: t, cites: [] };
 }
 
+// Sentences about how the research was done ("… have now been read", "… are not given here", "returned HTTP 500")
+// are for the researcher, not the family. They move, word for word, into the same "Where this comes from" fold.
+const PROCESS = /\b(?:not given here|not listed here|not stated on this page|already on this Page|ha(?:s|ve) now been read|returned (?:a bot-check|HTTP \d+|an error)|kitodo|this pass|could not be opened from this environment|remains deferred|research log)\b/i;
+const SENT = /(?<=(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Nr|Bros|Capt|Sgt|Lt|Gen|Prof|Jno|Wm|[A-Z]))[.!?][”"’)]?)\s+(?=[A-Z“"(])/;
+export function splitNotes(t) {
+  const parts = String(t || "").split(SENT), keep = [], notes = [];
+  for (const x of parts) (PROCESS.test(x) ? notes : keep).push(x);
+  const main = keep.join(" ").trim();
+  return main.length >= 20 && notes.length ? { main, notes } : { main: String(t || ""), notes: [] };
+}
+const whereFold = (cites, notes) => (cites.length || notes.length
+  ? `<details class="more-notes"><summary>Where this comes from</summary><ul class="cites">${[...cites, ...notes].map((c) => `<li>${linkify(c)}</li>`).join("")}</ul></details>` : "");
+// a long story shows its opening; the rest folds behind "Read the full story", word for word
+function moreText(t) {
+  if (!t) return "";
+  if (t.split(/\s+/).length <= 220) return `<p class="more">${linkify(t)}</p>`;
+  const cut = /^([\s\S]{500,1200}?[.;])\s+(?=[A-Z(“"])([\s\S]+)$/.exec(t);
+  if (!cut) return `<p class="more">${linkify(t)}</p>`;
+  return `<p class="more">${linkify(cut[1])}</p><details class="more-notes"><summary>Read the full story</summary><p class="more">${linkify(cut[2])}</p></details>`;
+}
+// a story paragraph with its citations and research notes folded away
+function storyText(t) {
+  const a = splitCites(String(t || "")), b = splitNotes(a.main);
+  return { text: b.main, cites: a.cites, notes: b.notes };
+}
+
 function evText(e) {
   let t = String(e.text || "");
   const m = /^(Confirmed|Unconfirmed)[:,]?\s+(.+)$/s.exec(t);
   if (m && e.conf && m[1].toLowerCase() === e.conf.toLowerCase()) t = m[2][0].toUpperCase() + m[2].slice(1);
   const { main, cites } = splitCites(t, e.conf);
-  const where = cites.length ? `<details class="more-notes"><summary>Where this comes from</summary><ul class="cites">${cites.map((c) => `<li>${linkify(c)}</li>`).join("")}</ul></details>` : "";
-  t = main;
+  const { main: plain, notes } = splitNotes(main);
+  const where = whereFold(cites, notes);
+  t = plain;
   if (t.split(/\s+/).length <= 140) return `<p>${linkify(t)}</p>${where}`;
   const cut = /^([\s\S]{200,700}?[.;])\s+(?=[A-Z(“"])([\s\S]+)$/.exec(t);
   if (!cut) return `<p>${linkify(t)}</p>${where}`;
@@ -1076,12 +1144,14 @@ export async function renderPerson(db, id) {
   const sections = [];
   if (p.summary && !p.is_living) {
     // the researcher's plain-language summary leads; the full story follows at reading size
-    sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(p.summary)}</p>${bio.lede ? `<p class="more">${linkify(bio.lede)}</p>` : ""}</section>`);
+    const a = storyText(p.summary), b = storyText(bio.lede);
+    sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(a.text)}</p>${bio.lede ? moreText(b.text) : ""}${whereFold([...a.cites, ...b.cites], [...a.notes, ...b.notes])}</section>`);
   } else if (bio.lede) {
     // the opening sentence is the standfirst; the rest of the story follows at reading size
-    const m = /^([\s\S]{40,320}?(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Bros|Capt|Sgt|Lt|Gen|[A-Z]))[.!?])\s+(?=[A-Z“"(])([\s\S]+)$/.exec(bio.lede);
-    const [first, rest] = m ? [m[1], m[2]] : [bio.lede, ""];
-    sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(first)}</p>${rest ? `<p class="more">${linkify(rest)}</p>` : ""}</section>`);
+    const st = storyText(bio.lede);
+    const m = /^([\s\S]{40,320}?(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Bros|Capt|Sgt|Lt|Gen|[A-Z]))[.!?])\s+(?=[A-Z“"(])([\s\S]+)$/.exec(st.text);
+    const [first, rest] = m ? [m[1], m[2]] : [st.text, ""];
+    sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(first)}</p>${rest ? moreText(rest) : ""}${whereFold(st.cites, st.notes)}</section>`);
   }
   if (p.is_living) sections.push(`<p class="living">Only names and family connections are shown for people who are living.</p>`);
   const events = [...bio.events, ...bio.other.map((t) => ({ label: "", conf: "", text: t }))];
