@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T22:40:20+00:00",
+ "updated": "2026-12-14T22:44:16+00:00",
  "items": [
+  {
+   "at": "2026-12-14T22:43:57+00:00",
+   "msg": "Dingers: the crowd sounds like people, not static"
+  },
   {
    "at": "2026-12-14T22:39:49+00:00",
    "msg": "Dingers: a more lifelike 3D crowd"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-13T22:39:55+00:00",
    "msg": "Sports bots take turns: history joins the refresh queue (audit SP-C2)"
-  },
-  {
-   "at": "2026-12-13T14:43:31+00:00",
-   "msg": "Zombie Tower: calmer floor 1 with how-to prompts, intro only on request, narrow-window message"
   }
  ]
 }
