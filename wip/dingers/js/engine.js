@@ -220,37 +220,56 @@
     c=mix(c, vec3(.92,.9,.84), ch);
     return c;
   }
-  vec3 crowdAvg(){ return uTA*.32+uTB*.16+vec3(.42,.38,.34)*.2+vec3(.03,.04,.07)*.22; }
-  // a fan per seat: seat backs, stairs every 16 seats, shirts in the home colours, caps, a travelling wave
+  // the stands. u.x runs along the row (one unit a seat), u.y up the rows from the front (one unit a row).
+  // Lit from the field: the front rows are bright, the upper deck falls into shadow and haze, so the bowl has depth.
+  // Night crowds are mostly dark and neutral, with the home colours in pockets; seats empty out toward the top.
+  // Far away (a seat smaller than a pixel or so) it fades to the section's average, so it never sparkles.
+  float rowF(float row){ return clamp(row/40.,0.,1.); }
+  float rowLight(float row){ float f=rowF(row); return mix(1.05,.5,pow(f,.8)); }
+  vec3 shirtAvg(){ return uTA*.24+uTB*.06+vec3(.7,.69,.66)*.08+vec3(.07,.075,.095)*.36+vec3(.2,.19,.2)*.26; }
+  vec3 seatCol(){ return mix(vec3(.03,.045,.085),uTA*.3,.3); }
+  vec3 crowdAvg(){ return mix(seatCol(),shirtAvg()*.9+vec3(.5,.38,.3)*.06,.82); }
   vec3 crowd(vec2 u, out float em){
-    vec2 fw=fwidth(u); float far=smoothstep(.15,.5,max(fw.x,fw.y));
-    float row=floor(u.y), aisle=step(fract(u.x/16.),1./16.);
+    vec2 fw=fwidth(u); float px=max(fw.x,fw.y), far=smoothstep(.15,.5,px);
+    float row=floor(u.y), rf=rowF(row), lit=rowLight(u.y)*(1.+uExcite*.18); // the park brightens as it erupts
+    float aisle=step(fract(u.x/16.),1./16.);
+    float tier=step(mod(row,14.),.99)*step(2.,row); // a concourse walkway every 14 rows: the bowl reads in decks
+    float occ=mix(.93,.72,rf); // fuller down low, a few gaps up top
+    float pocket=smoothstep(.45,.8,vn(u*vec2(.045,.12)+3.)); // home fans bunch together in sections
     float wv=exp(-pow(mod(u.x*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*(.35+uExcite*.65);
     em=0.;
-    vec3 avg=crowdAvg()*(.82+.36*vn(u*vec2(.11,.6)))*mix(1.,.45,aisle)*(.9+.1*sin(row*1.3))*(1.+wv*.25);
-    if(far>.99) return avg*.6;
+    vec3 haze=vec3(.025,.03,.06); // night air: the far rows sink into dark blue, never into grey fog
+    // the section's average, used far away and blended in as seats get small
+    vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*mix(1.,.4,aisle)*(1.+wv*.22);
+    avg=mix(avg,vec3(.04,.045,.06),tier*.8)*lit;
+    avg=mix(avg,haze,rf*.3);
+    if(far>.99) return avg*.62;
     vec2 c=floor(u), f=fract(u); float h=h21(c), h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7);
-    vec3 seat=mix(vec3(.025,.035,.07),uTA*.35,.4)*(.8+.3*h3);
+    float aa=max(px*1.5,.04); // edge softness: about a pixel, so shapes don't crawl as the camera moves
+    vec3 seat=seatCol()*(.8+.3*h3);
     vec3 col;
-    if(aisle>.5){ col=vec3(.09,.09,.1)*(f.y<.45?1.:.7); }
-    else if(f.y<.1){ col=vec3(.07,.07,.08); }
-    else if(h>.9){ col=seat*(f.y<.6?1.:.6); }
+    if(tier>.5){ col=vec3(.05,.055,.07)*(f.y<.25?1.6:1.); }
+    else if(aisle>.5){ col=vec3(.09,.09,.1)*(f.y<.45?1.:.7); }
+    else if(f.y<.1){ col=vec3(.06,.065,.08); }
+    else if(h>occ){ col=seat*(f.y<.6?1.:.6); }
     else {
       float ex=uExcite, up=max(ex*step(.25,h2), wv*step(.35,h4));
       float bob=sin(uTime*(2.2+h*3.)+h*40.)*(.025+ex*.07)+up*.16;
-      vec3 shirt = h2<.4 ? uTA : h2<.6 ? uTB : h2<.76 ? vec3(.8,.79,.76) : h2<.86 ? vec3(.05,.05,.06) : vec3(h3,h21(c+3.1),h21(c+5.7))*.55;
-      shirt*= .72+.45*h3;
+      float pA=.12+.42*pocket;
+      vec3 shirt = h2<pA ? uTA : h2<pA+.06 ? uTB : h2<pA+.14 ? vec3(.74,.73,.7) : h2<pA+.5 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.45,.45);
+      shirt*=.75+.4*h3;
       vec3 skin=mix(vec3(.22,.1,.05),vec3(.75,.48,.34),h21(c+11.));
-      float sy=f.y-bob; // standing fans rise out of the row
-      float halfW=.33-max(0.,sy-.3)*.35;
-      float body=step(abs(f.x-.5),halfW)*step(.08,sy)*step(sy,.56);
-      vec2 hd=(f-vec2(.5,.7+bob))*vec2(1.,.9); float head=step(dot(hd,hd),.026);
-      float cap=head*step(.62,h3)*step(.72+bob,f.y);
-      float arms=up*step(.4,h3)*(step(abs(f.x-.16),.06)+step(abs(f.x-.84),.06))*step(.55+bob,f.y)*step(f.y,.98);
-      col=mix(seat*(f.y<.6?1.:.6),shirt,max(body,arms)); col=mix(col,skin,head); col=mix(col,uTA*.8,cap);
-      if(h21(c+floor(uTime*9.))>.9993-ex*.004 && body+head>0.) em=6.; // camera flashes
+      float sy=f.y-bob;
+      float halfW=.3-max(0.,sy-.3)*.3;
+      float body=smoothstep(halfW+aa,halfW-aa,abs(f.x-.5))*smoothstep(.08-aa,.08+aa,sy)*smoothstep(.58+aa,.58-aa,sy);
+      vec2 hd=(f-vec2(.5,.71+bob))*vec2(1.,.9); float head=smoothstep(.155+aa,.155-aa,length(hd));
+      float cap=head*step(.62,h3)*smoothstep(.72+bob-aa,.72+bob+aa,f.y);
+      float arms=up*step(.4,h3)*(smoothstep(.06+aa,.06-aa,abs(f.x-.16))+smoothstep(.06+aa,.06-aa,abs(f.x-.84)))*step(.55+bob,f.y)*step(f.y,.98);
+      col=mix(seat*(f.y<.6?1.:.6),shirt,clamp(max(body,arms),0.,1.)); col=mix(col,skin*.85,head); col=mix(col,uTA*.75,cap);
+      if(h21(c+floor(uTime*9.))>.9993-ex*.004 && body+head>.5) em=6.; // camera flashes
     }
-    return mix(col*.62,avg*.6,far);
+    col=mix(col*lit,haze,rf*.3);
+    return mix(col,avg,far)*.62; // the scene's lights do the rest
   }
   vec3 sky(vec3 d){
     float e=clamp(d.y,0.,1.);
