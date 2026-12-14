@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-14T22:54:02+00:00",
+ "updated": "2026-12-14T23:06:43+00:00",
  "items": [
+  {
+   "at": "2026-12-14T23:06:24+00:00",
+   "msg": "Dingers: keep the pitcher fully in view at the plate on every screen"
+  },
+  {
+   "at": "2026-12-14T23:06:24+00:00",
+   "msg": "Dingers: polish the park: city skyline, batter's eye, field edges, mound, glow"
+  },
   {
    "at": "2026-12-14T22:53:41+00:00",
    "msg": "Dingers: a richer night field, real dugouts, a padded wall, clearer far players"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-14T04:45:34+00:00",
    "msg": "Dingers: playtest fixes (tie rule, bigger ball, balance, share card, streaks) (#227)"
-  },
-  {
-   "at": "2026-12-14T04:13:03+00:00",
-   "msg": "Dingers: fixes from a full playtest"
-  },
-  {
-   "at": "2026-12-14T03:56:05+00:00",
-   "msg": "Dingers: daily late-game challenge in a 3D ballpark (WIP)"
   }
  ]
 }
