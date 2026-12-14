@@ -34,15 +34,43 @@
     pv = pl > 1e-4 ? V.mul(pv, 1 / pl) : [0, -1, 0];
     return V.add(V.add(a, V.mul(dir, x)), V.mul(pv, h));
   }
+  // an elbow that never folds into the chest: the elbow can sit anywhere on a circle around the shoulder-to-hand line,
+  // so try points around it and take the one nearest the preferred direction that keeps the arm outside the torso
+  function armIK(sh, hd, pole, spine, u, l, f) {
+    const base = ik(sh, hd, 1.02, 0.98, pole);
+    let d = V.sub(hd, sh); const L = V.len(d); if (L < 0.05) return base;
+    d = V.mul(d, 1 / L);
+    const c = V.add(sh, V.mul(d, V.dot(V.sub(base, sh), d))), rv = V.sub(base, c), h = V.len(rv);
+    if (h < 0.04) return base;
+    const e1 = V.mul(rv, 1 / h), e2 = V.cross(d, e1);
+    const inside = (p) => { // how far a point of the arm (radius ~.17) sits inside the chest
+      const r = V.sub(p, spine), ay = V.dot(r, u); if (ay < 0 || ay > 1.55) return 0;
+      const x = V.dot(r, l) / 0.68, z = V.dot(r, f) / 0.55, e = Math.sqrt(x * x + z * z);
+      return e < 1 ? 1 - e : 0;
+    };
+    const hand = hd, score = (el) => {
+      let s = 0;
+      for (let t = 0.4; t <= 1.001; t += 0.2) s += inside(V.lerp(sh, el, t));
+      for (let t = 0.2; t <= 0.81; t += 0.2) s += inside(V.lerp(el, hand, t));
+      return s;
+    };
+    let best = base, bs = score(base) * 20; if (bs === 0) return base;
+    for (let i = 1; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2, el = V.add(c, V.add(V.mul(e1, Math.cos(a) * h), V.mul(e2, Math.sin(a) * h)));
+      const sc = score(el) * 20 + (1 - Math.cos(a));
+      if (sc < bs) { bs = sc; best = el; }
+    }
+    return best;
+  }
   const batDir = (az, el) => [Math.sin(az * D2R) * Math.cos(el * D2R), Math.sin(el * D2R), Math.cos(az * D2R) * Math.cos(el * D2R)];
 
   // batter (right-handed, local: +z = facing the plate, +x = toward the pitcher)
   const B_STANCE = { pelvis: [-0.1, 2.95, -0.2], hipYaw: 0, chestYaw: -0.2, lean: 0.34, tilt: -0.05, footL: [1.0, 0, 0.05], footR: [-1.15, 0, -0.05], fyL: 0.35, fyR: 0.1,
-    hand: [-0.45, 5.0, 0.35], az: -120, el: 55, head: 1.25, kneeOut: 0.5 };
+    hand: [-1.06, 4.38, 0.62], az: -120, el: 55, head: 1.25, kneeOut: 0.5 };
   function batterPose(load, sw, pz) {
     const L = Object.assign({}, B_STANCE);
     const ld = clamp(load, 0, 1), lift = Math.sin(clamp((load - 0.15) / 0.7, 0, 1) * Math.PI);
-    L.hand = [-0.45 - 0.2 * ld, 5.0 + 0.08 * ld, 0.35 - 0.1 * ld]; L.chestYaw = -0.2 - 0.18 * ld; L.az = -120 - 8 * ld;
+    L.hand = [-1.06 - 0.21 * ld, 4.38, 0.62 - 0.39 * ld]; // hands off the back shoulder, a little in front; the load takes them back L.chestYaw = -0.2 - 0.18 * ld; L.az = -120 - 8 * ld;
     L.footL = [1.0 - 0.15 * lift + 0.35 * ld, 0.45 * lift, 0.05]; L.pelvis = [-0.1 - 0.1 * lift + 0.05 * ld, 2.95 - 0.05 * ld, -0.2];
     if (sw == null) return L;
     const u = clamp(sw, 0, 1);
@@ -73,6 +101,7 @@
     [1, { pelvis: [-0.1, 2.75, 4.3], hipYaw: 0, chestYaw: 0, lean: 0.45, tilt: 0, footL: [0.7, 0, 5.0], footR: [-0.8, 0, 4.4], fyL: 0.2, fyR: -0.2, gHand: [0.5, 3.6, 5.2], tHand: [-0.4, 3.5, 5.0], head: 0, kneeOut: 0.5 }],
   ];
   function pitcherPose(w, f) { return f > 0 ? keyed(PF, f) : keyed(PK, w); }
+  if (/[?&]debug\b/.test(location.search)) self.__poses = { batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
   function readyPose(t, crouch) { // infielders and outfielders
     const b = Math.sin(t * 1.7) * 0.04, c = crouch || 0;
     return { pelvis: [0, 2.75 - 0.35 * c + b, -0.1], hipYaw: 0, chestYaw: 0, lean: 0.35 + 0.3 * c, tilt: 0, footL: [0.95, 0, 0], footR: [-0.95, 0, 0], fyL: 0.3, fyR: -0.3,
@@ -942,8 +971,8 @@
     u = V.norm(V.add(V.mul(u, Math.cos(Q.tilt || 0)), V.mul(l0, Math.sin(Q.tilt || 0))));
     const l = V.norm(V.cross(u, f));
     const spine = V.add(pel, [0, 0.12, 0]);
-    const shL = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, 0.66), V.mul(f, 0.04)));
-    const shR = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, -0.66), V.mul(f, 0.04)));
+    let shL = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, 0.66), V.mul(f, 0.04)));
+    let shR = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, -0.66), V.mul(f, 0.04)));
     const neck = V.add(spine, V.mul(u, 1.88));
     const hy = Q.head || 0, hfwd = V.norm(V.add(V.mul(f, Math.cos(hy)), V.mul(l, Math.sin(hy)))), hl2 = V.norm(V.cross(u, hfwd));
     const head = V.add(V.add(neck, V.mul(u, 0.39)), V.mul(hfwd, 0.05));
@@ -951,11 +980,28 @@
     // hands
     let hL, hR;
     if (bat) { // both hands on the handle
-      const g = bat.grip; hL = V.add(g, V.mul(bat.dir, 0.22)); hR = g;
+      const g = bat.grip; hL = g; hR = V.add(g, V.mul(bat.dir, 0.22)); // the lead hand at the knob, the back hand above it
     } else { hL = Q.gHand; hR = Q.tHand; }
-    const epL = V.add(shL, V.add(V.mul(l, 0.7), V.add(V.mul(u, -1.3), V.mul(f, -0.4))));
+    // in chest coordinates (x across, y up the spine, z forward)
+    const toC = (p) => { const r = V.sub(p, spine); return [V.dot(r, l), V.dot(r, u), V.dot(r, f)]; };
+    const fromC = (x, y, z) => V.add(spine, V.add(V.mul(l, x), V.add(V.mul(u, y), V.mul(f, z))));
+    if (!bat) { // a hand never sits inside the chest: it rests on the surface, in front
+      const out = (p) => {
+        const c = toC(p); if (c[1] < -0.2 || c[1] > 1.7) return p;
+        const ex = c[0] / 0.66, ez = c[2] / 0.56, e = Math.hypot(ex, ez); if (e >= 1) return p;
+        return e < 1e-3 ? fromC(0, c[1], 0.56) : fromC(c[0] / e, c[1], c[2] / e);
+      };
+      hL = out(hL); hR = out(hR);
+    }
+    // a shoulder rolls forward and in when its arm reaches across the chest, so the upper arm passes in front of it
+    const roll = (sh, hd, side) => {
+      const k = clamp(0.25 - (toC(hd)[0] * side) / 0.9, 0, 1);
+      return k > 0 ? V.add(sh, V.add(V.mul(f, 0.26 * k), V.mul(l, -0.1 * k * side))) : sh;
+    };
+    shL = roll(shL, hL, 1); shR = roll(shR, hR, -1);
+    const epL = V.add(shL, V.add(V.mul(l, bat ? 0.2 : 0.7), V.add(V.mul(u, -1.3), V.mul(f, bat ? 0.9 : -0.4))));
     const epR = V.add(shR, V.add(V.mul(l, bat ? -1.4 : -0.7), V.add(V.mul(u, bat ? -0.2 : -1.3), V.mul(f, -0.5))));
-    const elL = ik(shL, hL, 1.02, 0.98, Q.epL || epL), elR = ik(shR, hR, 1.02, 0.98, Q.epR || epR);
+    const elL = armIK(shL, hL, Q.epL || epL, spine, u, l, f), elR = armIK(shR, hR, Q.epR || epR, spine, u, l, f);
 
     const set = (it, mtx) => { if (!it) return; it.model = mtx; it.nm = null; };
     const seg = (it, a, b, r) => set(it, segment(W(a), W(b), r));
