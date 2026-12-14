@@ -2,6 +2,7 @@
 (function (root) {
   "use strict";
   let ctx = null, master = null, crowd = null, crowdGain = null, on = true, noiseBuf = null;
+  let murmurGain = null, cheerGain = null, groanGain = null, bed = null;
   function init() {
     if (ctx || !on) return;
     const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
@@ -9,11 +10,91 @@
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); let b = 0;
     for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = 0.97 * b + 0.03 * w; d[i] = b * 6 + w * 0.15; }
-    // the crowd: a bed of filtered noise that swells with excitement
+    // the air of the park: a quiet low rumble under the voices (and the whole crowd until the voices are ready)
     crowd = ctx.createBufferSource(); crowd.buffer = noiseBuf; crowd.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = 0.6;
-    crowdGain = ctx.createGain(); crowdGain.gain.value = 0.05;
-    crowd.connect(bp).connect(crowdGain).connect(master); crowd.start();
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420; lp.Q.value = 0.4;
+    bed = ctx.createGain(); bed.gain.value = 0.05;
+    crowdGain = ctx.createGain(); crowdGain.gain.value = 1; crowdGain.connect(master);
+    crowd.connect(lp).connect(bed).connect(crowdGain); crowd.start();
+    murmurGain = ctx.createGain(); murmurGain.gain.value = 0; murmurGain.connect(crowdGain);
+    cheerGain = ctx.createGain(); cheerGain.gain.value = 0; cheerGain.connect(master);
+    groanGain = ctx.createGain(); groanGain.gain.value = 0; groanGain.connect(master);
+    buildCrowd();
+  }
+  // ---- the crowd, made from voices ----
+  // Thousands of people talking at once: each voice is a buzzing vocal cord (a sawtooth at a speaking pitch)
+  // shaped by two vowel resonances that change every syllable, in bursts of words with pauses between,
+  // spread left and right and blurred by the echo of the stands. Rendered once, off the main thread, into loops.
+  const VOWELS = [[800, 1200], [500, 1850], [330, 2250], [520, 900], [350, 780], [660, 1700]];
+  function stadiumEcho(oc, secs) { // a decaying cloud of noise: the sound bouncing around the bowl
+    const n = Math.floor(oc.sampleRate * secs), ir = oc.createBuffer(2, n, oc.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 80 ? i / 80 : 1); }
+    const cv = oc.createConvolver(); cv.buffer = ir; return cv;
+  }
+  function renderVoices(o) {
+    const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext; if (!OAC) return Promise.resolve(null);
+    const sr = 22050, len = o.secs + 1, oc = new OAC(2, sr * len, sr);
+    const dry = oc.createGain(), wet = oc.createGain(), echo = stadiumEcho(oc, 1.6), tone = oc.createBiquadFilter();
+    tone.type = "lowpass"; tone.frequency.value = o.bright; // far away: the top end rolls off
+    dry.gain.value = o.dry; wet.gain.value = 1 - o.dry; dry.connect(tone); wet.connect(echo).connect(tone); tone.connect(oc.destination);
+    for (let v = 0; v < o.voices; v++) {
+      const deep = Math.random() < 0.55, f0 = (deep ? 95 + Math.random() * 60 : 170 + Math.random() * 90) * o.pitch;
+      const osc = oc.createOscillator(); osc.type = "sawtooth";
+      const f1 = oc.createBiquadFilter(), f2 = oc.createBiquadFilter(); f1.type = f2.type = "bandpass"; f1.Q.value = 6; f2.Q.value = 9;
+      const g2 = oc.createGain(); g2.gain.value = 0.5;
+      const amp = oc.createGain(); amp.gain.value = 0;
+      const pan = oc.createStereoPanner ? oc.createStereoPanner() : null;
+      osc.connect(f1); osc.connect(f2); f2.connect(g2);
+      const out = pan || amp; f1.connect(amp); g2.connect(amp);
+      if (pan) { pan.pan.value = Math.random() * 1.8 - 0.9; amp.connect(pan); }
+      out.connect(dry); out.connect(wet);
+      const loud = (0.3 + Math.random() * 0.7) * o.level / Math.sqrt(o.voices);
+      let t = Math.random() * 1.2;
+      while (t < len) {
+        if (o.held) { // a cheer or a groan: one long vowel, rising or falling
+          const d = 0.8 + Math.random() * 1.6, [a, b2] = VOWELS[o.held[Math.floor(Math.random() * o.held.length)]];
+          osc.frequency.setValueAtTime(f0, t); osc.frequency.linearRampToValueAtTime(f0 * o.slide, t + d);
+          f1.frequency.setValueAtTime(a, t); f2.frequency.setValueAtTime(b2, t);
+          amp.gain.setValueAtTime(0, t); amp.gain.linearRampToValueAtTime(loud, t + 0.12); amp.gain.setValueAtTime(loud, t + d - 0.3); amp.gain.linearRampToValueAtTime(0, t + d);
+          t += d + Math.random() * 0.15;
+          continue;
+        }
+        const words = 2 + Math.floor(Math.random() * 7); // a phrase, then a breath
+        for (let w = 0; w < words && t < len; w++) {
+          const syl = 0.11 + Math.random() * 0.14, [a, b2] = VOWELS[Math.floor(Math.random() * VOWELS.length)];
+          const p = f0 * (0.88 + Math.random() * 0.3);
+          osc.frequency.setValueAtTime(p, t); osc.frequency.linearRampToValueAtTime(p * (0.93 + Math.random() * 0.1), t + syl);
+          f1.frequency.setValueAtTime(a, t); f2.frequency.setValueAtTime(b2, t);
+          const pk = loud * (0.6 + Math.random() * 0.4);
+          amp.gain.setValueAtTime(0.0001, t); amp.gain.linearRampToValueAtTime(pk, t + 0.03); amp.gain.linearRampToValueAtTime(pk * 0.5, t + syl * 0.75); amp.gain.linearRampToValueAtTime(0.0001, t + syl);
+          t += syl + (Math.random() < 0.25 ? 0.05 + Math.random() * 0.1 : 0.01);
+        }
+        t += 0.25 + Math.random() * 1.4;
+      }
+      osc.start(0); osc.stop(len);
+    }
+    return oc.startRendering().then((buf) => loopable(buf, sr));
+  }
+  function loopable(buf, sr) { // fold the last second over the first, so the loop has no seam
+    const fade = sr, n = buf.length - fade, out = ctx.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) {
+      const a = buf.getChannelData(c), o = out.getChannelData(c);
+      for (let i = 0; i < n; i++) o[i] = a[i];
+      for (let i = 0; i < fade; i++) { const k = i / fade; o[i] = a[i] * Math.sqrt(k) + a[n + i] * Math.sqrt(1 - k); }
+    }
+    return out;
+  }
+  function loopInto(buf, gainNode) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(gainNode); s.start(0, Math.random() * buf.duration); }
+  function buildCrowd() {
+    renderVoices({ voices: 70, secs: 9, level: 1.6, pitch: 1, bright: 2400, dry: 0.35 }).then((b) => {
+      if (!b) { bed.gain.value = 0.05; return; } // no offline audio: keep the old bed of noise
+      loopInto(b, murmurGain); const t = ctx.currentTime;
+      murmurGain.gain.setValueAtTime(0, t); murmurGain.gain.linearRampToValueAtTime(0.7, t + 1.5);
+      bed.gain.setValueAtTime(0.05, t); bed.gain.linearRampToValueAtTime(0.025, t + 1.5);
+      return renderVoices({ voices: 90, secs: 6, level: 2.2, pitch: 1.35, bright: 3200, dry: 0.45, held: [0, 5, 1], slide: 1.08 });
+    }).then((b) => { if (b) loopInto(b, cheerGain);
+      return renderVoices({ voices: 60, secs: 5, level: 1.6, pitch: 0.95, bright: 1600, dry: 0.4, held: [3, 4], slide: 0.82 });
+    }).then((b) => { if (b) loopInto(b, groanGain); }).catch(() => {});
   }
   function noise(dur, f, q, gain, type, t0) {
     if (!ctx) return; const t = (t0 || ctx.currentTime);
@@ -28,10 +109,14 @@
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
   }
-  function swell(level, secs) {
-    if (!ctx) return; const t = ctx.currentTime;
-    crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setValueAtTime(crowdGain.gain.value, t);
-    crowdGain.gain.linearRampToValueAtTime(level, t + 0.25); crowdGain.gain.linearRampToValueAtTime(0.05, t + 0.25 + secs);
+  function rise(g, level, attack, hold, secs, rest) { // a gain swells up and settles back to its resting level
+    const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.linearRampToValueAtTime(level, t + attack); g.gain.setValueAtTime(level, t + attack + hold); g.gain.linearRampToValueAtTime(rest || 0, t + attack + hold + secs);
+  }
+  function swell(level, secs) { // the whole park: the chatter gets louder, a cheer rises over it
+    if (!ctx) return;
+    rise(crowdGain, 1 + level * 1.4, 0.25, 0.2, secs, 1);
+    rise(cheerGain, level * 3, 0.35, secs * 0.3, secs);
   }
   const SFX = {
     crack(power) { // the bat: a sharp transient plus a woody ring
@@ -44,7 +129,7 @@
     release() { noise(0.12, 1400, 0.9, 0.18); },
     click() { tone(1800, 1200, 0.03, 0.08, "square"); },
     roar(big) { swell(big ? 0.7 : 0.35, big ? 3.5 : 1.8); },
-    groan() { swell(0.16, 1); },
+    groan() { if (ctx) rise(groanGain, 1, 0.25, 0.3, 1.3); }, // "ohh"
     organ() { // a little charge riff
       if (!ctx) return; const t = ctx.currentTime;
       [392, 523.25, 659.25, 783.99, 659.25, 783.99].forEach((f, i) => { tone(f, f, i === 5 ? 0.5 : 0.16, 0.12, "square", t + i * 0.16); tone(f / 2, f / 2, i === 5 ? 0.5 : 0.16, 0.08, "sawtooth", t + i * 0.16); });
