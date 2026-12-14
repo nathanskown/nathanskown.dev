@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T16:05:30+00:00",
+ "updated": "2026-12-14T16:39:32+00:00",
  "items": [
+  {
+   "at": "2026-12-14T16:39:06+00:00",
+   "msg": "Dingers: fielders chase, catch and throw; real club looks; smoother on slow phones"
+  },
   {
    "at": "2026-12-14T16:05:15+00:00",
    "msg": "Dingers: fix mirrored lighting, framing, two-out days and balance"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T21:48:32+00:00",
    "msg": "Private data: sports bots keep odds, pick logs, lab and history in the private data repo (audit S-H1, step 1)"
-  },
-  {
-   "at": "2026-12-11T21:42:32+00:00",
-   "msg": "Dashboard headlines: tighter live filter (card-points ads out; Fed rules, FDA approvals, outages in)"
   }
  ]
 }
