@@ -156,13 +156,13 @@
   layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU; layout(location=3) in vec3 aC;
   uniform mat4 uModel, uVP, uLVP; uniform mat3 uNM;
   out vec3 vW, vN, vC, vL; out vec2 vU; out vec4 vS;
-  void main(){ vec4 w=uModel*vec4(aP,1.); vW=w.xyz; vN=uNM*aN; vU=aU; vC=aC; vL=aP; vS=uLVP*w; gl_Position=uVP*w; }`;
+  void main(){ vec4 w=uModel*vec4(aP,1.); vW=w.xyz; vN=uNM*aN; vU=aU; vC=aC; vL=aP; vS=uLVP*(w+vec4(normalize(vN)*.06,0.)); gl_Position=uVP*w; } // normal offset: no shadow acne on curved bodies`;
   const FS_LIT = `#version 300 es
   precision highp float; precision highp sampler2DShadow;
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAlphaTest;
-  uniform int uMode, uUseTex, uUnlit; uniform sampler2D uTex; uniform sampler2DShadow uShadow;
+  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow;
   out vec4 o;
   ${NOISE}
   float shadowAt(vec4 s){ vec3 p=s.xyz/s.w*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
@@ -282,13 +282,20 @@
     if(uUnlit==1){ o=vec4((base+em)*uOut,alpha); return; }
     vec3 Vd=normalize(uCam-vW);
     float sh=shadowAt(vS);
-    float d1=max(dot(N,-uL1D),0.), d2=max(dot(N,-uL2D),0.);
+    float wr = uSurf==2 ? .45 : uSurf==1 ? .2 : 0.; // skin and cloth let light wrap around the form
+    float n1=dot(N,-uL1D), n2=dot(N,-uL2D);
+    float d1=max((n1+wr)/(1.+wr),0.), d2=max((n2+wr)/(1.+wr),0.);
+    if(uSurf==1){ // woven fabric: a fine weave and soft sheen, no plastic highlight
+      vec2 wv=vU*vec2(900.,700.); base*=.94+.06*sin(wv.x)*sin(wv.y)+.04*(vn(vU*vec2(60.,40.))-.5);
+      spec*=.35; shin=6.; }
     vec3 H1=normalize(-uL1D+Vd), H2=normalize(-uL2D+Vd);
     float fr=pow(1.-max(dot(N,Vd),0.),5.);
     float s1=pow(max(dot(N,H1),0.),shin)*(spec+fr*spec*2.), s2=pow(max(dot(N,H2),0.),shin)*spec;
     vec3 amb=mix(uGnd,uSky,N.y*.5+.5);
     vec3 c=base*(amb+uL1C*d1*sh+uL2C*d2)+uL1C*s1*sh+uL2C*s2+em;
     c+=fr*uSky*.35*(1.-step(.5,float(uMode==1)));
+    if(uSurf==1) c+=base*uL1C*pow(1.-max(dot(N,Vd),0.),3.)*.22*sh;                       // cloth sheen at the edges
+    if(uSurf==2){ float t=smoothstep(-.45,.15,n1)*(1.-smoothstep(.15,.6,n1)); c+=base*vec3(.55,.12,.06)*t*uL1C*.5*sh; } // warm light scattering under the skin
     float dist=length(vW-uCam); float fg=1.-exp(-pow(dist*uFogD,1.6));
     c=mix(c,uFog,fg);
     o=vec4(c*uOut,alpha);
@@ -376,6 +383,23 @@
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(g.i) : new Uint16Array(g.i), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     return { vao, n: g.i.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+  };
+  // a mesh whose positions, normals and shading are rewritten every frame (the players' bodies)
+  RP.dynMesh = function (nv, u, idx) {
+    const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const mk = (data, loc, size, usage) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); return b; };
+    const bp = mk(new Float32Array(nv * 3), 0, 3, gl.DYNAMIC_DRAW), bn = mk(new Float32Array(nv * 3), 1, 3, gl.DYNAMIC_DRAW);
+    mk(u, 2, 2, gl.STATIC_DRAW); const bc = mk(new Float32Array(nv * 3).fill(1), 3, 3, gl.DYNAMIC_DRAW);
+    const big = nv > 65535, ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(idx) : new Uint16Array(idx), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, n: idx.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, bp, bn, bc };
+  };
+  RP.updateMesh = function (m, p, n, c) {
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.bn); gl.bufferSubData(gl.ARRAY_BUFFER, 0, n);
+    if (c) { gl.bindBuffer(gl.ARRAY_BUFFER, m.bc); gl.bufferSubData(gl.ARRAY_BUFFER, 0, c); }
   };
   RP.texture = function (src, mip) {
     const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -487,7 +511,7 @@
       if (m !== lastMat) {
         gl.uniform3fv(p.u("uColor"), m.col || [1, 1, 1]); gl.uniform3fv(p.u("uEmis"), m.emis || [0, 0, 0]);
         gl.uniform1f(p.u("uSpec"), m.spec == null ? 0.25 : m.spec); gl.uniform1f(p.u("uShin"), m.shin || 32);
-        gl.uniform1i(p.u("uMode"), m.mode || 0); gl.uniform1i(p.u("uUnlit"), m.unlit ? 1 : 0);
+        gl.uniform1i(p.u("uMode"), m.mode || 0); gl.uniform1i(p.u("uUnlit"), m.unlit ? 1 : 0); gl.uniform1i(p.u("uSurf"), m.surf || 0);
         gl.uniform4fv(p.u("uP"), m.p || [0, 0, 0, 0]); gl.uniform4fv(p.u("uP2"), m.p2 || [0, 0, 0, 0]);
         gl.uniform1f(p.u("uAlphaTest"), m.alphaTest || 0);
         if (m.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.tex); gl.uniform1i(p.u("uUseTex"), m.mode === 6 ? 0 : 1); }
