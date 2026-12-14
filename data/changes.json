@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T15:18:36+00:00",
+ "updated": "2026-12-14T15:42:15+00:00",
  "items": [
+  {
+   "at": "2026-12-14T15:42:00+00:00",
+   "msg": "Dingers: fix arms going through bodies"
+  },
   {
    "at": "2026-12-14T15:18:22+00:00",
    "msg": "Dingers: realistic rules, phone framing and playtest fixes"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T21:41:38+00:00",
    "msg": "Please Hold: travel anywhere, PLANS, one name per place, a map that matches"
-  },
-  {
-   "at": "2026-12-11T21:17:02+00:00",
-   "msg": "Markets 9:45 audit, high and medium fixes (H1-H8, M1-M6)"
   }
  ]
 }
