@@ -1624,6 +1624,7 @@
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
     if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker") fov = fovFix(fov);
+    if (s.name === "plate" || s.name === "punch") [at, fov] = this.fitPlate(eye, at, fov);
     this.baseFov = fov;
     // frame the shot inside the uncovered part of the canvas
     const vw = this.view, H = Math.max(1, this.cv.clientHeight), W = Math.max(1, this.cv.clientWidth);
@@ -1631,6 +1632,20 @@
     this.cam.eye = eye; this.cam.at = at;
     this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * k)) / D2R;
     this.cam.shift = [((vw.x + vw.w / 2) / W) * 2 - 1, 1 - ((vw.y + vw.h / 2) / H) * 2];
+  };
+  // At the plate, keep the whole pitcher (glove up in his delivery) inside the open part of the screen with a little
+  // room above him, and the batter's feet inside at the bottom: tilt the camera, and only if both can't fit, widen it.
+  // Short or wide views (a phone with its browser bars showing) otherwise put him under the score bug.
+  SP.fitPlate = function (eye, at, fov) {
+    const top = P(0, 60.5, 9.6), bot = P(0, -1.2, 0), A = 0.82, B = 0.9;
+    const d = V.sub(at, eye), dist = V.len(d), hx = d[0], hz = d[2], hl = Math.hypot(hx, hz) || 1;
+    const elev = (pt) => { const q = V.sub(pt, eye); return Math.atan2(q[1], Math.hypot(q[0], q[2])); };
+    const eT = elev(top), eB = elev(bot); let c = Math.atan2(d[1], hl), h = (fov * D2R) / 2;
+    const ndc = (e) => Math.tan(e - c) / Math.tan(h);
+    if (ndc(eT) <= A) return [at, fov];
+    for (let i = 0; i < 24; i++, h *= 1.03) { c = eT - Math.atan(A * Math.tan(h)); if (ndc(eB) >= -B) break; }
+    const dir = [(hx / hl) * Math.cos(c), Math.sin(c), (hz / hl) * Math.cos(c)];
+    return [V.add(eye, V.mul(dir, dist)), (2 * h) / D2R];
   };
   // the part of the canvas the UI leaves uncovered (CSS px); eased so panels sliding in reframe the shot smoothly
   SP.setView = function (r, snap) {
