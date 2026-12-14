@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T22:44:16+00:00",
+ "updated": "2026-12-14T22:54:02+00:00",
  "items": [
+  {
+   "at": "2026-12-14T22:53:41+00:00",
+   "msg": "Dingers: a richer night field, real dugouts, a padded wall, clearer far players"
+  },
   {
    "at": "2026-12-14T22:43:57+00:00",
    "msg": "Dingers: the crowd sounds like people, not static"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T03:56:05+00:00",
    "msg": "Dingers: daily late-game challenge in a 3D ballpark (WIP)"
-  },
-  {
-   "at": "2026-12-13T22:39:55+00:00",
-   "msg": "Sports bots take turns: history joins the refresh queue (audit SP-C2)"
   }
  ]
 }
