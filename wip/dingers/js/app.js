@@ -304,7 +304,7 @@
     const tut = game.mode === "tutorial";
     const ab = tut ? tutAB(game.ti) : S.nextAB(game.sc, game.gs);
     const newBatter = !cur || cur.ab.bi !== ab.bi || o.first;
-    cur = { ab, sit: tut ? "" : store.sit || "", power: tut ? true : store.power !== false, input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1 };
+    cur = { ab, sit: tut ? "" : store.sit || "", power: tut ? true : store.power !== false, lift: !tut && store.power !== false && !!store.lift, input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1 };
     setPhase("idle"); paused = null;
     $("result").hidden = true; $("pauseBox").hidden = true; $("call").classList.remove("is-on");
     cast(ab, game.key || "tutorial");
@@ -350,8 +350,8 @@
     // two strikes with Power picked: Contact is the better bet (it fouls off more of the tough ones), so it lights up
     const nudge = live && game.mode === "daily" && cur.ab && cur.ab.s === 2 && cur.power;
     document.querySelectorAll(".dg-swb").forEach((b) => {
-      b.setAttribute("aria-pressed", String((b.dataset.swing === "power") === cur.power)); b.disabled = !live;
-      const n = nudge && b.dataset.swing !== "power"; b.classList.toggle("is-nudge", n);
+      b.setAttribute("aria-pressed", String(b.dataset.swing === swingName())); b.disabled = !live;
+      const n = nudge && b.dataset.swing === "contact"; b.classList.toggle("is-nudge", n);
       if (n) b.setAttribute("aria-description", "Two strikes: Contact protects the plate"); else b.removeAttribute("aria-description");
     });
     const pb = $("pitchBtn");
@@ -381,7 +381,14 @@
   }
 
   function pickSit(s) { if (phase !== "idle") return; cur.sit = s || ""; if (game.mode === "daily") { store.sit = cur.sit; save(); } renderControls(); SND.play("click"); say(s === "fb" ? "Sitting fastball" : s === "os" ? "Sitting off-speed" : "No guess"); }
-  function pickSwing(p) { if (phase !== "idle") return; cur.power = p === "power"; if (game.mode === "daily") { store.power = cur.power; save(); } renderControls(); SND.play("click"); say(cur.power ? "Power swing" : "Contact swing"); }
+  // three swings: Power, Contact, and Lift (a Power swing with an uppercut, for getting the ball in the air)
+  const swingName = () => (!cur.power ? "contact" : cur.lift ? "lift" : "power");
+  function pickSwing(p) {
+    if (phase !== "idle") return;
+    cur.power = p !== "contact"; cur.lift = p === "lift";
+    if (game.mode === "daily") { store.power = cur.power; store.lift = cur.lift; save(); }
+    renderControls(); SND.play("click"); say(p === "lift" ? "Lift swing" : cur.power ? "Power swing" : "Contact swing");
+  }
 
   /* ---------- the pitch ---------- */
   function throwPitch() {
@@ -407,6 +414,7 @@
     if (phase !== "flight" || cur.input || paused) return;
     if (ts < cur.releaseAt || ts > cur.endAt) return; // only while the ball is on its way
     cur.input = { action: "swing", dt: Math.round(ts - cur.idealAt), under: aim ? aim.under : null, side: aim ? aim.side : null, power: cur.power, sit: cur.sit || null, touch: !!touch };
+    if (cur.lift && cur.power) cur.input.lift = true; // only written when on, so earlier saved days replay the same
     cur.swingAt = performance.now() - SWING_MS * 0.42;
     SND.play("whoosh");
     resolve();
@@ -957,6 +965,7 @@
       if (s != null) { e.preventDefault(); pickSit(s); }
       else if (k === "p") pickSwing("power");
       else if (k === "c") pickSwing("contact");
+      else if (k === "l") pickSwing("lift");
       else if (go && (!onBtn || document.activeElement === $("pitchBtn"))) { e.preventDefault(); throwPitch(); }
       return;
     }

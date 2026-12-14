@@ -178,6 +178,9 @@
      units; null for a level swing at the middle of the zone), side (left/right miss, zone units), power, sit, touch } */
   function contact(ab, inp) {
     const p = ab.pitch, P = PITCHES[p.t], power = !!inp.power, touch = !!inp.touch;
+    // Lift: a Power swing with an uppercut built in. It meets the ball a little low on its own (a tap still aims,
+    // measured from that lower spot): more fly balls and homers, fewer grounders, more balls caught in the air
+    const lift = power && !!inp.lift, LIFT = 0.16;
     const two = (ab.s || 0) >= 2; // two strikes: a contact swing is built to spoil tough pitches
     // a contact swing is shorter, so its timing window is a little wider
     const sitF = winFactor({ sit: inp.sit, power }, p.t);
@@ -194,10 +197,10 @@
     const pw = perfectWin(touch, sitF), early = Math.max(0, -inp.dt - pw), late = Math.max(0, inp.dt - pw);
     // where on the bat it met the ball: a fraction of an inch decides grounder, liner or fly. Worked out from the
     // swing's own numbers, so it is the same for the same swing and pitch, but no swing can aim for it.
-    const h = hash(`${inp.dt}|${p.t}|${p.x}|${p.z}|${power ? 1 : 0}|${inp.under == null ? "" : Math.round(inp.under * 100)}`);
+    const h = hash(`${inp.dt}|${p.t}|${p.x}|${p.z}|${power ? (lift ? 2 : 1) : 0}|${inp.under == null ? "" : Math.round(inp.under * 100)}`);
     const J = ((h % 2001) / 1000) - 1, J2 = (((h >>> 11) % 1001) / 1000);
     let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 64 + 40 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12 - 9 * J2 * J2;
-    let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + under * (under > 0 ? 25 : 22) + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
+    let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + (lift ? (under + LIFT) * 25 : under * (under > 0 ? 25 : 22)) + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
     const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
     if (la > 72) return { kind: "foul", q, qt, why: "popped back" };

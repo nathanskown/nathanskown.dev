@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=c8c09625">
+<link rel="stylesheet" href="css/dingers.css?v=3c3c104f">
 </head>
 <body>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
@@ -131,6 +131,7 @@
         <div class="dg-sw" role="group" aria-label="Swing type">
           <button type="button" class="dg-swb" data-swing="power" aria-pressed="true" aria-keyshortcuts="P"><kbd aria-hidden="true">P</kbd>Power</button>
           <button type="button" class="dg-swb" data-swing="contact" aria-pressed="false" aria-keyshortcuts="C"><kbd aria-hidden="true">C</kbd>Contact</button>
+          <button type="button" class="dg-swb" data-swing="lift" aria-pressed="false" aria-keyshortcuts="L"><kbd aria-hidden="true">L</kbd>Lift</button>
         </div>
         <button type="button" class="dg-pitch" id="pitchBtn" aria-keyshortcuts="Space"><span id="pitchLbl">Pitch</span> <kbd id="pitchKey" aria-hidden="true">Space</kbd></button>
       </div>
@@ -138,7 +139,7 @@
         <div><dt>Space</dt><dd>Pitch, swing, next</dd></div>
         <div><dt>Click</dt><dd>Swing, aimed at the ball</dd></div>
         <div><dt>1–3</dt><dd>Guess the pitch</dd></div>
-        <div><dt>P / C</dt><dd>Power / Contact</dd></div>
+        <div><dt>P / C / L</dt><dd>Power / Contact / Lift</dd></div>
         <div><dt>R</dt><dd>Film room</dd></div>
         <div class="dg-trails" id="trailKey"></div>
       </dl>
@@ -202,11 +203,11 @@
   <p>Check the count, the outs, the runners and his pitch mix for this count. Behind in the count, pitchers throw more fastballs. Ahead, they try to get you to chase.</p>
   <h3>2. Guess the pitch if you want</h3>
   <p><b>Sit fastball</b> (four-seam, sinker, cutter) or <b>Sit off-speed</b> (slider, curve, changeup, splitter). Guess right and your timing window opens up a lot; guess wrong and it shrinks a little. Use his pitch mix: when one family is well over half, it's worth a guess. Or make no guess.</p>
-  <p><b>Power</b> hits it farther but misses more. <b>Contact</b> has a slightly wider timing window and puts more balls in play, mostly on the ground, and with two strikes it fouls off pitches a Power swing would miss. Many hitters swing for power early in the count and switch to Contact with two strikes.</p>
+  <p><b>Power</b> hits it farther but misses more. <b>Contact</b> has a slightly wider timing window and puts more balls in play, mostly on the ground, and with two strikes it fouls off pitches a Power swing would miss. <b>Lift</b> is a Power swing with an uppercut built in: it meets the ball a little low by itself, so you only have to time it. It hits more fly balls and home runs and fewer grounders, but more of those flies get caught. Many hitters swing for power early in the count and switch to Contact with two strikes.</p>
   <h3>3. Watch the trail, then swing</h3>
   <p>Tap <b>Pitch</b>. For the first third of its flight the ball leaves a coloured trail that tells you what it is:</p>
   <ul class="dg-trail-list" id="howTrails"></ul>
-  <p>Tap the ball as it crosses the plate (or press Space) to swing. On a phone the big Swing button works too: it swings level, like Space. <b>Where</b> you tap matters: right on the ball is a line drive, about a fingertip under it lifts it into the air, and the same distance over it hits a grounder. After each hit the launch angle shows how high it went (10° to 30° is the sweet spot). Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
+  <p>Tap the ball as it crosses the plate (or press Space) to swing. On a phone the big Swing button works too: it swings level, like Space. <b>Where</b> you tap matters: right on the ball is a line drive, about a fingertip under it lifts it into the air (or pick <b>Lift</b> and just tap the ball), and the same distance over it hits a grounder. After each hit the launch angle shows how high it went (10° to 30° is the sweet spot). Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
   <h3>Scoring</h3>
   <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner.</p>
   <h3>Your rank</h3>
@@ -232,12 +233,12 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/sim.js?v=c8c09625"></script>
-<script src="js/teams.js?v=c8c09625"></script>
-<script src="js/engine.js?v=c8c09625"></script>
-<script src="js/world.js?v=c8c09625"></script>
-<script src="js/field.js?v=c8c09625"></script>
-<script src="js/sound.js?v=c8c09625"></script>
-<script src="js/app.js?v=c8c09625"></script>
+<script src="js/sim.js?v=3c3c104f"></script>
+<script src="js/teams.js?v=3c3c104f"></script>
+<script src="js/engine.js?v=3c3c104f"></script>
+<script src="js/world.js?v=3c3c104f"></script>
+<script src="js/field.js?v=3c3c104f"></script>
+<script src="js/sound.js?v=3c3c104f"></script>
+<script src="js/app.js?v=3c3c104f"></script>
 </body>
 </html>

@@ -210,8 +210,8 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-ap:disabled:not([aria-pressed="true"]), .dg-swb:disabled:not([aria-pressed="true"]) { color: var(--mute); }
 .is-coach { animation: dg-coachpulse 1.2s ease-in-out infinite; }
 @keyframes dg-coachpulse { 50% { box-shadow: 0 0 0 3px var(--gold), 0 0 24px rgba(255, 210, 87, .7); } }
-.dg-go { display: grid; grid-template-columns: 1fr 1.25fr; gap: 6px; }
-.dg-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 14px; background: rgba(0, 0, 0, .35); }
+.dg-go { display: grid; grid-template-columns: 1.5fr 1fr; gap: 6px; }
+.dg-sw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 14px; background: rgba(0, 0, 0, .35); }
 /* two strikes with Power picked: Contact pulses with a small "2 strikes" tag */
 .dg-swb.is-nudge { box-shadow: 0 0 0 2px var(--gold, #ffb000); animation: dg-nudge 1.4s ease-in-out infinite; }
 .dg-swb.is-nudge::after { content: "2 strikes"; position: absolute; top: -9px; right: 8px; padding: 2px 6px; border-radius: 6px; background: var(--gold, #ffb000); color: #1a1405; font: 800 var(--fs-xs)/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
