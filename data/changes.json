@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T23:06:43+00:00",
+ "updated": "2026-12-14T23:30:23+00:00",
  "items": [
+  {
+   "at": "2026-12-14T23:30:01+00:00",
+   "msg": "Dingers: umpire, night sky, tower shadows, new scoreboard, pitch streak"
+  },
   {
    "at": "2026-12-14T23:06:24+00:00",
    "msg": "Dingers: keep the pitcher fully in view at the plate on every screen"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T04:50:50+00:00",
    "msg": "Sports scores: page through NFL and college football a week at a time"
-  },
-  {
-   "at": "2026-12-14T04:45:34+00:00",
-   "msg": "Dingers: playtest fixes (tie rule, bigger ball, balance, share card, streaks) (#227)"
   }
  ]
 }
