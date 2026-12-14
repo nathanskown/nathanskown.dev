@@ -278,8 +278,8 @@
     this.add(r.mesh(wallG), this.wallMat, M.ident());
     // distance markers
     for (const [a, t] of [[0, "400"], [-30, "355"], [30, "355"], [-44, "330"], [44, "330"]]) {
-      const R = S.wall(a) - 0.4, rad = a * D2R, tex = r.texture(numberCanvas(t), true);
-      this.add(m.quad, mat({ tex, alphaTest: 0.4, spec: 0 }), M.basis(P(R * Math.sin(rad), R * Math.cos(rad), 6.2), V.mul([Math.cos(rad), 0, Math.sin(rad)], 6.5), [0, 3.2, 0], [-Math.sin(rad), 0, Math.cos(rad)]));
+      const R = S.wall(a) - 0.9, rad = a * D2R, tex = r.texture(numberCanvas(t), true); // clear of the curve at its edges
+      this.add(m.quad, mat({ tex, alphaTest: 0.4, spec: 0, emis: [0.12, 0.12, 0.11] }), M.basis(P(R * Math.sin(rad), R * Math.cos(rad), 5.2), V.mul([Math.cos(rad), 0, Math.sin(rad)], 12), [0, 5.9, 0], [-Math.sin(rad), 0, Math.cos(rad)])); // big enough to read from the plate
     }
     // foul poles
     const yellow = mat({ col: [1, 0.78, 0.1], emis: [0.5, 0.36, 0.02], spec: 0.5 });
@@ -364,11 +364,32 @@
     band(0, 55, 62, 298, 117.6, 5, 5.5, mat({ col: [0.55, 0.57, 0.6], spec: 0.8, shin: 60 }));
     band(0, 55, 62, 298, 117.7, 0, 5, mat({ col: [0.02, 0.035, 0.07], spec: 0.25 }));
     band(0, 55, 66, 294, 165.4, 76, 77, mat({ col: [0.55, 0.57, 0.6], spec: 0.8, shin: 60 }));
-    // dugouts
-    for (const s of [-1, 1]) {
-      const x = s * 92, f = 40, yaw = s > 0 ? -Math.PI / 4 : Math.PI / 4;
-      this.add(m.cube, mat({ col: [0.03, 0.03, 0.04], spec: 0 }), M.trs(P(x, f, 2.5), yaw, [6, 5, 70]));
-      this.add(m.cube, mat({ col: [0.1, 0.16, 0.32], spec: 0.3 }), M.trs(P(x + s * 1.5, f - 1.5, 5.4), yaw, [9, 0.8, 72]));
+    // dugouts: built into the front of the lower bowl along each baseline, open toward the field.
+    // A team-colour roof with a lit front edge, a shadowy inside with a bench and a back wall, a rail across the front.
+    const dugArc = (a0, a1, r0, r1, h0, h1, nrm, mt) => { // a curved strip on the lower bowl's circle; nrm null = facing the field
+      const g = { p: [], n: [], u: [], c: [], i: [] }, n = Math.ceil(Math.abs(a1 - a0) / 1.5);
+      for (let j = 0; j <= n; j++) {
+        const a = (a0 + ((a1 - a0) * j) / n) * D2R, sx = Math.sin(a), sf = Math.cos(a), b = g.p.length / 3, nn = nrm || [-sx, 0, sf];
+        g.p.push(...P(sx * r0, 55 + sf * r0, h0), ...P(sx * r1, 55 + sf * r1, h1)); g.n.push(...nn, ...nn);
+        g.u.push(j / n, 0, j / n, 1); g.c.push(1, 1, 1, 1, 1, 1);
+        if (j) g.i.push(b - 2, b, b - 1, b - 1, b, b + 1);
+      }
+      return this.add(r.mesh(g), mt, M.ident());
+    };
+    this.dugRoof = mat({ col: [0.1, 0.16, 0.32], spec: 0.35, shin: 40 });
+    const dugDark = mat({ col: [0.012, 0.014, 0.02], spec: 0 }), dugBench = mat({ col: [0.05, 0.05, 0.06], spec: 0.1 });
+    const trim = mat({ col: [0.75, 0.76, 0.78], emis: [0.18, 0.18, 0.2], spec: 0.6, shin: 50 });
+    const rail = mat({ col: [0.6, 0.62, 0.66], spec: 0.8, shin: 60 });
+    for (const [a0, a1] of [[94, 121], [239, 266]]) {
+      dugArc(a0, a1, 105.5, 117.6, 0.03, 0.03, [0, 1, 0], dugDark);                    // the sunken floor in shadow
+      dugArc(a0, a1, 116.8, 116.8, 0, 5.6, null, dugDark);                              // back wall
+      dugArc(a0, a1, 113.5, 113.5, 0, 1.6, null, dugBench); dugArc(a0, a1, 113.5, 115.2, 1.6, 1.6, [0, 1, 0], dugBench); // the bench
+      dugArc(a0, a1, 104.8, 117.8, 6.1, 6.1, [0, 1, 0], this.dugRoof);                  // roof
+      dugArc(a0, a1, 104.8, 104.8, 5.3, 6.15, null, this.dugRoof);                      // roof front
+      dugArc(a0, a1, 104.75, 104.75, 5.3, 5.55, null, trim);                            // a pale lip under the roof edge
+      dugArc(a0, a1, 105.6, 105.6, 2.9, 3.25, null, rail);                              // the rail fans lean on
+      for (const e of [a0, a1]) { const t = e * D2R; this.add(m.cube, this.dugRoof, M.trs(P(Math.sin(t) * 111.3, 55 + Math.cos(t) * 111.3, 3.05), -t, [0.5, 6.1, 13])); } // end walls
+      for (let e = a0 + 3; e < a1; e += 3) { const t = e * D2R; this.add(m.tube, rail, segment(P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 0), P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 3.2), 0.12)); }
     }
     // light towers: emissive banks that bloom
     const lampMat = mat({ mode: 4, emis: [7.5, 7.1, 6.4], p: [8, 4, 0, 0], unlit: true });
@@ -1226,6 +1247,7 @@
     const oppChest = r.texture(chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st), true);
     const oppCap = opp.cap ? r.texture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st), true) : null;
     // the park is the home club's: its outfield wall colour (Fenway green, Dodger blue, Wrigley's ivy, the Giants' brick)
+    if (this.dugRoof) this.dugRoof.col = V.mul(h(team.a), 0.85); // the dugout roofs in the home club's colour
     if (this.wallMat) { const wc = hexL(team.wall || "#0d3321"); this.wallMat.col = team.ivy ? [0.06, 0.16, 0.04] : V.mul(wc, 1); this.wallMat.p = team.ivy ? [3, 0, 0, 0] : [1, 0, 0, 0]; }
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
