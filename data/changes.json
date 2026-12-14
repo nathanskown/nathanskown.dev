@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T04:13:24+00:00",
+ "updated": "2026-12-14T04:45:47+00:00",
  "items": [
+  {
+   "at": "2026-12-14T04:45:34+00:00",
+   "msg": "Dingers: playtest fixes (tie rule, bigger ball, balance, share card, streaks) (#227)"
+  },
   {
    "at": "2026-12-14T04:13:03+00:00",
    "msg": "Dingers: fixes from a full playtest"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T14:54:28+00:00",
    "msg": "SEO: real 301s for the two retired WIP addresses; share tags on /status/ (audit S-M3)"
-  },
-  {
-   "at": "2026-12-11T14:53:47+00:00",
-   "msg": "Markets 9:45 audit fixes: stale index guard, early-trade Digest, live earnings reactions, oil read"
   }
  ]
 }
