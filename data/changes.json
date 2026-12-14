@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T18:17:56+00:00",
+ "updated": "2026-12-14T20:21:18+00:00",
  "items": [
+  {
+   "at": "2026-12-14T20:20:57+00:00",
+   "msg": "Dingers: practice mode with random jams"
+  },
   {
    "at": "2026-12-14T18:17:38+00:00",
    "msg": "Dingers: Round 7 playtest fixes"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-13T14:34:02+00:00",
    "msg": "Sports polish and Breach first move (audit S-L, G-M1)"
-  },
-  {
-   "at": "2026-12-13T14:31:02+00:00",
-   "msg": "Markets polish: zero moves, −$0.12, real publishers, insider names, Wilder RSI, CSV safety (audit F-L)"
   }
  ]
 }
