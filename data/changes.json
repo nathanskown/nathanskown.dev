@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T17:41:31+00:00",
+ "updated": "2026-12-14T18:17:56+00:00",
  "items": [
+  {
+   "at": "2026-12-14T18:17:38+00:00",
+   "msg": "Dingers: Round 7 playtest fixes"
+  },
   {
    "at": "2026-12-14T17:41:11+00:00",
    "msg": "Dingers: Lift swing"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-13T14:31:02+00:00",
    "msg": "Markets polish: zero moves, −$0.12, real publishers, insider names, Wilder RSI, CSV safety (audit F-L)"
-  },
-  {
-   "at": "2026-12-13T14:26:48+00:00",
-   "msg": "Track record: load 31 KB of props summaries instead of the 590 KB props files (audit S-M5)"
   }
  ]
 }
