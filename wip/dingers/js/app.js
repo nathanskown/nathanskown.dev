@@ -188,7 +188,7 @@
     $("playBtn").textContent = day && day.done ? `See today's result (${day.pts} pts)` : day && day.log.length ? "Continue today's challenge" : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
     $("yestBtn").textContent = yd && yd.done ? `Yesterday's result (${yd.pts} pts)` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
-    $("tutBtn").textContent = store.tutorialDone ? "Practice: 4 guided pitches" : "New here? Learn in 4 pitches";
+    $("tutBtn").textContent = store.tutorialDone ? "Lesson: 4 guided pitches" : "New here? Learn in 4 pitches";
     setNo(`No. ${n}`, `${MON[d.getMonth()]} ${d.getDate()}`);
     applyTeam();
     const gs = S.newState(sc);
@@ -284,6 +284,16 @@
     const first = !day.log.length;
     setupPitch({ first, quiet: !first });
   }
+  // practice: a random jam against a random closer, as many as you like. Nothing is saved and nothing counts toward
+  // stats or streaks; the daily rules and scoring are otherwise the same
+  function startPractice() {
+    if (!store.team) return openClub("uni", () => startPractice());
+    const key = `practice-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`, sc = S.challenge(key);
+    game = { mode: "practice", key, sc, gs: S.newState(sc), log: [], day: null };
+    setNo("Practice", "Random jam");
+    if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
+    show("play"); setupPitch({ first: true });
+  }
   function startTutorial(thenPlay) {
     if (!store.team) return openClub("uni", () => startTutorial(true));
     game = { mode: "tutorial", key: null, sc: TUT_SC, gs: S.newState(TUT_SC), log: [], ti: 0, thenPlay: !!thenPlay };
@@ -314,11 +324,11 @@
     $("abTag").textContent = tut ? `Lesson ${game.ti + 1} of 4` : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
     if (stage) {
       stage.shot(reduceMQ.matches || !newBatter ? "plate" : "intro", { dur: o.first ? 2.6 : 1.8 });
-      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them] });
+      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut || game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them] });
     }
     if (newBatter && !o.quiet) {
       const sub = tut ? "Practice" : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
-      wipe(tut ? `Lesson ${game.ti + 1}` : o.first ? `No. ${dayNo(game.key)}` : `Batter ${ab.bi + 1}`, sub);
+      wipe(tut ? `Lesson ${game.ti + 1}` : o.first ? (game.mode === "practice" ? "Practice" : `No. ${dayNo(game.key)}`) : `Batter ${ab.bi + 1}`, o.first && game.mode === "practice" ? game.sc.title : sub);
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
     }
@@ -350,7 +360,7 @@
     const live = phase === "idle", moving = phase === "windup" || phase === "flight";
     document.querySelectorAll(".dg-ap").forEach((b) => { b.setAttribute("aria-pressed", String((b.dataset.sit || "") === (cur.sit || ""))); b.disabled = !live; });
     // two strikes with Power picked: Contact is the better bet (it fouls off more of the tough ones), so it lights up
-    const nudge = live && game.mode === "daily" && cur.ab && cur.ab.s === 2 && cur.power;
+    const nudge = live && game.mode !== "tutorial" && cur.ab && cur.ab.s === 2 && cur.power;
     document.querySelectorAll(".dg-swb").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.swing === swingName())); b.disabled = !live;
       const n = nudge && b.dataset.swing === "contact"; b.classList.toggle("is-nudge", n);
@@ -430,6 +440,7 @@
     const out = S.play(game.sc, game.gs, cur.ab, cur.input);
     cur.out = out;
     if (game.mode === "daily") record(cur.ab, cur.input, out);
+    else if (game.mode === "practice") { game.log.push({ ab: cur.ab, inp: cur.input, res: out.res, pts: out.pts }); game.gs = out.gs; }
     renderControls();
   }
   // where on the strike zone a tap landed, relative to where the ball will cross the plate
@@ -796,8 +807,9 @@
       setPhase("idle"); cur = null; clearTimeout(autoT);
       const tut = game.mode === "tutorial";
       const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.day && game.day.done ? endOf(game.day) : game.gs.end);
-      const no = tut ? null : dayNo(game.key);
+      const prac = game.mode === "practice", no = tut || prac ? null : dayNo(game.key);
       if (tut) $("dTitle").textContent = "Practice complete";
+      else if (prac) $("dTitle").textContent = "Practice · random jam · not saved";
       else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
       $("dScore").textContent = "0";
       $("dAvg").textContent = tut ? "You're ready for the daily challenge." : `${jamOf(game.day, game.sc).title}.`;
@@ -812,10 +824,10 @@
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
       $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
       $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, p = pa.reduce((a, e) => a + e.pts, 0); return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => S.emoji(e.res)).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>`; }).join("");
-      $("shareBtn").textContent = tut ? "Play today's challenge" : "Share";
-      $("shareBtn").dataset.text = tut ? "" : shareText(no, log, sum, game.sc, game.day && game.day.live !== false);
+      $("shareBtn").textContent = tut ? "Play today's challenge" : prac ? "New random jam" : "Share";
+      $("shareBtn").dataset.text = tut || prac ? "" : shareText(no, log, sum, game.sc, game.day && game.day.live !== false);
       $("shareMsg").textContent = "";
-      $("dStatsBtn").hidden = tut;
+      $("dStatsBtn").hidden = tut || prac;
       show("day"); $("dots").innerHTML = ""; tick();
       if (!tut) countTo($("dScore"), sum.pts, 1400); else $("dScore").textContent = "4/4";
       $("dScore").nextElementSibling.textContent = tut ? " lessons" : "pts";
@@ -829,11 +841,12 @@
       $("day").focus({ preventScroll: true });
       say(`${$("dTitle").textContent}. ${tut ? "Practice complete." : `${resultLine(sum)}. ${sum.pts} points. ${sum.rank}.`}`);
     };
-    if (app.dataset.screen === "play") wipe("Final", game.mode === "tutorial" ? "Practice" : `No. ${dayNo(game.key)}`, go);
+    if (app.dataset.screen === "play") wipe("Final", game.mode !== "daily" ? "Practice" : `No. ${dayNo(game.key)}`, go);
     else go();
   }
   async function share() {
     if (game && game.mode === "tutorial") return startDay(today());
+    if (game && game.mode === "practice") return startPractice();
     const text = $("shareBtn").dataset.text, msg = $("shareMsg");
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
@@ -880,6 +893,7 @@
   $("playBtn").addEventListener("click", () => startDay(today()));
   $("yestBtn").addEventListener("click", () => startDay(addDays(today(), -1)));
   $("tutBtn").addEventListener("click", () => startTutorial(false));
+  $("freeBtn").addEventListener("click", startPractice);
   $("howBtn").addEventListener("click", () => $("howDlg").showModal());
   $("statsBtn").addEventListener("click", openStats);
   $("dStatsBtn").addEventListener("click", openStats);
