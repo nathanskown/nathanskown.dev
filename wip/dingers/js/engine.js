@@ -170,6 +170,7 @@
     for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) r+=texture(uShadow,vec3(p.xy+vec2(x,y)*t*1.2,p.z-.0009));
     return r/9.; }
   float line(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
+  float soft(float x,float w){ return smoothstep(-w,w,x); } // 1 inside (x>0), with an edge about a pixel wide: no stair-steps
   // the playing surface, from world position: grass, clay, chalk
   vec3 field(vec2 q, out float spec){
     float r=length(q); float ang=degrees(atan(q.x,q.y));
@@ -177,7 +178,7 @@
     bool fair=abs(ang)<=45. && q.y>-2.;
     float st=mod(floor(q.y/14.),2.);
     float ck=mod(floor((q.x+q.y)/20.)+floor((q.y-q.x)/20.),2.);
-    float m = fair ? (r>132. ? ck : st) : mod(floor((r)/14.),2.)*.6;
+    float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
     vec3 g1=vec3(.042,.165,.033), g2=vec3(.064,.228,.045); // a deep, well-watered green under the lights
     // mowed stripes flip light and dark with the viewing direction, like real turf
     vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.)));
@@ -189,22 +190,26 @@
     for(int k=0;k<3;k++){ vec2 fp=k==0?vec2(-70.,150.):k==1?vec2(70.,150.):vec2(0.,215.); grass=mix(grass,grass*vec3(1.1,.98,.75),smoothstep(14.,2.,length(q-fp))*.35); }
     vec2 mc=vec2(0.,60.5);
     float dm=length(q-mc);
-    float skin = step(dm,95.)*step(abs(ang),48.)*step(-3.,q.y);
-    float inner = step(abs(q.x)+abs(q.y-62.),57.);
-    float dirt = max(skin*(1.-inner), step(r,13.));
-    dirt=max(dirt, step(dm,9.));
+    float aw=fq*.6+.03, awd=aw/max(r,1.)*57.3; // edge softness in feet, and in degrees for the angled edges
+    float skin = soft(95.-dm,aw)*soft(48.-abs(ang),awd)*soft(q.y+3.,aw);
+    float inner = soft(57.-(abs(q.x)+abs(q.y-62.)),aw*1.4);
+    float dirt = max(skin*(1.-inner), soft(13.-r,aw));
+    dirt=max(dirt, soft(9.-dm,aw));
     float od=min(length(q-vec2(-34.,-4.)),length(q-vec2(34.,-4.))); // on-deck circles
-    dirt=max(dirt, step(od,2.6));
-    dirt=max(dirt, step(length(q-vec2(63.6,63.6)),12.)*step(abs(ang),50.));
-    dirt=max(dirt, step(length(q-vec2(-63.6,63.6)),12.)*step(abs(ang),50.));
+    dirt=max(dirt, soft(2.6-od,aw));
+    dirt=max(dirt, soft(12.-length(q-vec2(63.6,63.6)),aw)*soft(50.-abs(ang),awd));
+    dirt=max(dirt, soft(12.-length(q-vec2(-63.6,63.6)),aw)*soft(50.-abs(ang),awd));
     // running lane down the first-base line
     float onL = dot(q, normalize(vec2(1.,1.))); float offL = dot(q, normalize(vec2(1.,-1.)));
-    dirt=max(dirt, step(abs(offL+1.5),1.6)*step(45.,onL)*step(onL,90.));
-    float track = fair ? step(wallR-15.,r)*step(r,wallR+2.) : 0.;
+    dirt=max(dirt, soft(1.6-abs(offL+1.5),aw)*soft(onL-45.,aw)*soft(90.-onL,aw));
+    float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : 0.;
     vec3 clay=vec3(.33,.13,.055)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
     clay=mix(clay, clay*.72, smoothstep(9.,4.,length(q))*.6); // watered around the plate
     clay=mix(clay, clay*.8, smoothstep(9.,6.,dm)*.4);
+    // the mound: a packed, lighter table on top, darker raked slopes, and the dug-out landing spot in front of the rubber
+    if(dm<9.7){ float hgt=vW.y; clay=mix(clay*.86, clay*vec3(1.2,1.12,1.04), smoothstep(.55,.78,hgt));
+      clay=mix(clay, clay*.6, smoothstep(1.6,.4,length((q-vec2(.6,55.8))*vec2(1.,.7)))*.8); }
     // scuffed, darker dirt where players dig in: around the bases and the cutout behind the plate
     float wear=0.; vec2 bs[3]; bs[0]=vec2(63.6,63.6); bs[1]=vec2(0.,127.3); bs[2]=vec2(-63.6,63.6);
     for(int k=0;k<3;k++) wear=max(wear,smoothstep(7.,1.5,length(q-bs[k])));
@@ -220,7 +225,9 @@
     float bx=abs(q.x);
     float box = max(line(bx-1.2,.12)*step(abs(q.y),3.), line(bx-5.2,.12)*step(abs(q.y),3.));
     box=max(box, (line(q.y-3.,.12)+line(q.y+3.,.12))*step(1.2,bx)*step(bx,5.2));
-    ch=max(ch,box*step(r,13.));
+    float scuff=smoothstep(4.,.5,length((vec2(bx,q.y)-vec2(3.2,.3))*vec2(1.,.8)))*(.5+.5*vn(q*2.5)); // batters dig in and rub the lines out
+    ch=max(ch,box*step(r,13.)*(1.-scuff*.85));
+    c=mix(c, vec3(.75,.7,.62), scuff*.12*step(r,13.)); // a film of chalk dust
     ch=max(ch, line(q.y+8.,.12)*step(bx,1.8)*0.);
     ch*= .85+.15*vn(q*30.);
     c=mix(c, vec3(.92,.9,.84), ch);
@@ -312,8 +319,20 @@
       float seam=line(sm,.09); float st=step(.5,fract(th*14.))*line(sm,.16)*(1.-seam);
       base=mix(vec3(.95,.93,.88), vec3(.78,.1,.1), max(seam*.85,st)); }
     else if(uMode==9){ float s=line(fract(vU.x*uP.x)-.5,.05)*(1.-smoothstep(.15,.4,fwidth(vU.x*uP.x))); base=mix(base, uP2.rgb, s*uP.y); }
-    else if(uMode==10){ vec2 g=floor(vU*vec2(uP.x,uP.y)); vec2 f=fract(vU*vec2(uP.x,uP.y)); float lit=step(.55,h21(g+floor(uTime*.05+h21(g)*3.)));
-      float w=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.75); base=vec3(.03,.035,.05); em=vec3(1.,.82,.55)*lit*w*1.6; }
+    else if(uMode==10){ vec2 g=floor(vU*vec2(uP.x,uP.y)); vec2 f=fract(vU*vec2(uP.x,uP.y));
+      if(uP.z<.5){ float lit=step(.55,h21(g+floor(uTime*.05+h21(g)*3.)));
+        float w=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.75); base=vec3(.03,.035,.05); em=vec3(1.,.82,.55)*lit*w*1.6; }
+      else { // the city at night: mostly dark offices, a few lit windows and the odd whole floor, warm and cool, sinking into haze
+        float fl=h21(vec2(g.y,floor(vW.x*.02)+floor(vW.z*.02)*7.)), id=h21(g+floor(uTime*.03+h21(g)*5.));
+        float lit=max(step(.8,id), step(.93,fl)*step(.15,id));
+        float w=step(.15,f.x)*step(f.x,.85)*step(.22,f.y)*step(f.y,.7);
+        vec3 wc=mix(vec3(1.,.78,.5),vec3(.7,.85,1.),step(.6,h21(g+3.1)))*(.55+.7*h21(g+7.7));
+        base=vec3(.022,.026,.038)*vC*(.85+.3*vn(vec2(vW.x+vW.z,vW.y)*.03));
+        em=wc*lit*w*1.5*mix(.25,1.,smoothstep(10.,220.,vW.y));
+        // drawn as silhouettes: dark shapes against the glow on the horizon, the far ring fading into the haze
+        float dd=length(vW-uCam), hz=smoothstep(700.,2600.,dd);
+        vec3 sil=base*(.9+.5*max(dot(N,-uL2D),0.))+em*mix(1.,.45,hz);
+        o=vec4(mix(sil, vec3(.07,.055,.085), hz*.8)*uOut,1.); return; } }
     if(uUnlit==1){ o=vec4((base+em)*uOut,alpha); return; }
     vec3 Vd=normalize(uCam-vW);
     if(uSurf>=1){ // far-off players: a touch more contrast and colour, so a grey road uniform doesn't melt into the clay
@@ -332,6 +351,7 @@
     float fr=pow(1.-max(dot(N,Vd),0.),5.);
     float s1=pow(max(dot(N,H1),0.),shin)*(spec+fr*spec*2.), s2=pow(max(dot(N,H2),0.),shin)*spec;
     vec3 amb=mix(uGnd,uSky,N.y*.5+.5);
+    if(uMode==1) amb*=mix(.72,1.,sh); // shadows on the grass and clay read a little deeper and crisper
     vec3 c=base*(amb+uL1C*d1*sh+uL2C*d2)+uL1C*s1*sh+uL2C*s2+em;
     c+=fr*uSky*.35*(1.-step(.5,float(uMode==1)));
     if(uSurf==1) c+=base*uL1C*pow(1.-max(dot(N,Vd),0.),3.)*.22*sh;                       // cloth sheen at the edges

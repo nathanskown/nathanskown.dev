@@ -285,7 +285,13 @@
     const yellow = mat({ col: [1, 0.78, 0.1], emis: [0.5, 0.36, 0.02], spec: 0.5 });
     for (const s of [-1, 1]) { const R = 331, x = s * R * Math.SQRT1_2, f = R * Math.SQRT1_2; this.add(m.tube, yellow, segment(P(x, f, 0), P(x, f, 80), 0.6)); }
     // batter's eye
-    this.add(m.cube, mat({ col: [0.02, 0.07, 0.045], spec: 0.02 }), M.trs(P(0, 428, 22), 0, [120, 44, 8]));
+    // a dark, matte backdrop (so the hitter can see the pitch) in tall panels, a steel cap, and a bed of shrubs at its foot
+    this.add(m.cube, mat({ mode: 9, col: [0.0055, 0.016, 0.011], p: [24, 1, 0, 0], p2: [0.016, 0.034, 0.024, 0], spec: 0.01 }), M.trs(P(0, 428, 22), 0, [120, 44, 8]));
+    this.add(m.cube, mat({ col: [0.08, 0.09, 0.11], spec: 0.5, shin: 40 }), M.trs(P(0, 427.6, 44.5), 0, [121.5, 1.2, 9]));
+    { const shrubs = []; let sd = 3; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 46; i++) { const x = -58 + (116 * i) / 45 + (rn() - 0.5) * 2, rr = 2.6 + rn() * 2.4, f = 419 + rn() * 4;
+        shrubs.push(tint(xform(sphere(1, 9, 6), M.trs(P(x, f, rr * 0.75), rn() * 6, [rr * 1.25, rr, rr * 1.1])), [0.7 + rn() * 0.5, 0.8 + rn() * 0.4, 0.7 + rn() * 0.4])); }
+      this.add(r.mesh(merge(shrubs)), mat({ col: [0.035, 0.11, 0.04], spec: 0.05 }), M.ident()); }
     // stands
     const crowd = mat({ mode: 2, spec: 0.02 });
     const fascia = mat({ col: [0.06, 0.08, 0.16], spec: 0.25, shin: 40 });
@@ -408,15 +414,34 @@
     this.add(m.cube, mat({ col: [0.03, 0.03, 0.05], spec: 0.5 }), M.trs(P(0, 470, 70), 0, [104, 50, 5]));
     this.add(m.quad, mat({ mode: 6, tex: this.boardTex, emis: [1.7, 0, 0] }), M.basis(P(0, 467.4, 70), [96, 0, 0], [0, 42, 0], [0, 0, 1]));
     for (const s of [-1, 1]) this.add(m.tube, towerMat, segment(P(s * 34, 471, 0), P(s * 34, 471, 46), 1.8));
-    // city skyline beyond the park
-    const sky = []; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 70; i++) {
-      const a = (-95 + rnd() * 190) * D2R, R = 950 + rnd() * 600, w = 40 + rnd() * 90, h = 60 + Math.pow(rnd(), 2) * 420, d = 40 + rnd() * 70;
+    // city skyline beyond the park: two rings of towers (near and far), stepped rooftops, a few spires with
+    // blinking red aircraft lights. Windows are a storey tall and a few feet wide; the shader lights only some of them.
+    const sky = [], masts = [], beacons = []; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const tower = (a, R, w, h, d, shade) => {
       const g = box(w, h, d);
-      for (let k = 0; k < g.u.length; k += 2) { g.u[k] *= Math.max(w, d) / 14; g.u[k + 1] *= h / 14; }
-      sky.push(xform(g, M.trs(P(Math.sin(a) * R, 120 + Math.cos(a) * R, h / 2), -a, 1)));
+      for (let k = 0; k < g.u.length; k += 2) { g.u[k] *= Math.max(w, d) / 7; g.u[k + 1] *= h / 12; }
+      sky.push(tint(xform(g, M.trs(P(Math.sin(a) * R, 120 + Math.cos(a) * R, h / 2), -a, 1)), shade));
+    };
+    for (let i = 0; i < 150; i++) {
+      const far = i >= 80, a = (-100 + rnd() * 200) * D2R, R = far ? 1700 + rnd() * 700 : 950 + rnd() * 600;
+      const w = 40 + rnd() * 90, h = (far ? 120 : 60) + Math.pow(rnd(), 2.2) * (far ? 620 : 460), d = 40 + rnd() * 70;
+      const shade = far ? [0.75, 0.8, 0.95] : [0.85 + rnd() * 0.3, 0.85 + rnd() * 0.25, 0.9 + rnd() * 0.25];
+      tower(a, R, w, h, d, shade);
+      let top = h;
+      if (h > 200 && rnd() < 0.55) { // a setback: a narrower tower on the roof
+        const k = 0.55 + rnd() * 0.25, h2 = h * (0.2 + rnd() * 0.35), g = box(w * k, h2, d * k);
+        for (let j = 0; j < g.u.length; j += 2) { g.u[j] *= (Math.max(w, d) * k) / 7; g.u[j + 1] *= h2 / 12; }
+        sky.push(tint(xform(g, M.trs(P(Math.sin(a) * R, 120 + Math.cos(a) * R, h + h2 / 2), -a, 1)), shade)); top = h + h2;
+      }
+      if (top > 260 && rnd() < 0.5) { // a spire or mast with a red light on top
+        const mh = 40 + rnd() * 90, base = P(Math.sin(a) * R, 120 + Math.cos(a) * R, top);
+        masts.push(xform(cyl(1, 0.4, 1, 6), M.basis(base, [2.2, 0, 0], [0, mh, 0], [0, 0, 2.2])));
+        beacons.push(V.add(base, [0, mh + 2, 0]));
+      }
     }
-    this.add(r.mesh(merge(sky)), mat({ mode: 10, p: [1, 1, 0, 0], spec: 0.1 }), M.ident());
+    this.add(r.mesh(merge(sky)), mat({ mode: 10, p: [1, 1, 1, 0], spec: 0.1 }), M.ident());
+    if (masts.length) this.add(r.mesh(merge(masts)), mat({ col: [0.03, 0.035, 0.05], spec: 0.2 }), M.ident());
+    this.beacons = beacons;
   };
 
   // recompute smooth normals from the triangles (after deforming a mesh)
@@ -1732,7 +1757,8 @@
       n = this.point(n, p, tc, 1.6 * age, 0.7 + 0.6 * age);
     }
     // extra glow on the light banks
-    for (const tw of this.towers) n = this.point(n, tw, [1, 0.95, 0.85], 0.35, 60);
+    for (const tw of this.towers) { n = this.point(n, tw, [1, 0.95, 0.85], 0.35, 60); n = this.point(n, tw, [0.95, 0.88, 0.72], 0.06, 230); } // and a wide, faint halo in the night air
+    if (this.beacons) { const on = Math.sin(this.time * 2.4) > 0.55; this.beacons.forEach((b, i) => { if (on !== (i % 3 === 0)) n = this.point(n, b, [1, 0.12, 0.08], 0.9, 9); }); } // aircraft lights, blinking in two groups
     // particles, written after the frame's own points
     const total = n + this.stepParts(dt, n);
     // ribbon scroll
