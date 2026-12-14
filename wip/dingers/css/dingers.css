@@ -19,6 +19,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:disabled { cursor: default; }
+.dg-btn-sm:disabled { opacity: .35; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); color: var(--dim); }
 .dg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -115,7 +116,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-team { position: relative; display: grid; place-items: center; gap: 2px; min-height: 58px; padding: 6px 2px; border-radius: 12px; border: 2px solid transparent; overflow: hidden;
   background: linear-gradient(140deg, var(--a) 0 58%, var(--b) 58% 66%, var(--a) 66%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); transition: transform .2s var(--spring); }
 .dg-team b { font: italic 900 18px/1 var(--display); color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .8); }
-.dg-team small { font: 700 var(--fs-xs)/1.05 var(--body); color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; max-width: 100%; text-align: center; overflow-wrap: anywhere; padding: 0 3px; }
+.dg-team small { font: 700 var(--fs-xs)/1.05 var(--body); color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; max-width: 100%; text-align: center; overflow-wrap: normal; -webkit-hyphens: auto; hyphens: auto; padding: 0 2px; }
 .dg-team:hover { transform: translateY(-2px); }
 .dg-team[aria-checked="true"] { border-color: #fff; transform: scale(1.04); box-shadow: 0 0 0 3px var(--gold), 0 8px 20px rgba(0, 0, 0, .5); }
 .dg-sub { margin: 0; color: var(--dim); font-size: var(--fs-sm); }
@@ -279,16 +280,18 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-day-end .is-2b { background: var(--good); color: #062010; }
 @keyframes dg-pop2 { from { opacity: 0; transform: scale(.6); } }
 .dg-day-emoji { margin: 2px 0; font-size: 28px; letter-spacing: 6px; line-height: 1.1; }
-.dg-day-emoji span { display: inline-block; animation: dg-pop2 .5s var(--spring) both; }
+.dg-day-emoji span { display: inline-block; margin: 0 7px; animation: dg-pop2 .5s var(--spring) both; }
 .dg-day-line { margin: 0; font-weight: 700; }
 .dg-day-like { margin: 0; color: var(--dim); font-style: italic; }
 .dg-day-abs { margin: 4px 0; padding: 0; list-style: none; display: grid; gap: 4px; text-align: left; }
 .dg-day-abs li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 5px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); animation: dg-row .45s var(--ease) both; }
 .dg-day-abs .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--ta); font: 800 var(--fs-sm)/1 var(--display); }
 .dg-day-abs .w { font-weight: 700; font-size: var(--fs-sm); }
+.dg-day-abs .e { margin-right: 8px; letter-spacing: 1px; }
 .dg-day-abs small { display: block; color: var(--dim); font-weight: 500; font-size: var(--fs-xs); }
 .dg-day-abs .p { font: 900 20px/1 var(--display); font-variant-numeric: tabular-nums; }
 .dg-day-btns { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-top: 4px; }
+.dg-day-btns.is-tut { grid-template-columns: 1fr; }
 .dg-share-msg { margin: 0; min-height: 1.2em; font-size: var(--fs-sm); color: var(--good); white-space: pre-line; }
 .dg-share-msg:empty { display: none; }
 

@@ -173,7 +173,7 @@
     const day = store.days[k];
     $("playBtn").textContent = day && day.done ? `See today's result (${day.pts} pts)` : day && day.log.length ? "Continue today's challenge" : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
-    $("yestBtn").textContent = yd && yd.done ? `Yesterday's result (${yd.pts} pts)` : "Play yesterday's challenge";
+    $("yestBtn").textContent = yd && yd.done ? `Yesterday's result (${yd.pts} pts)` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
     $("tutBtn").textContent = store.tutorialDone ? "Practice: 4 guided pitches" : "New here? Learn in 4 pitches";
     setNo(`No. ${n}`, `${MON[d.getMonth()]} ${d.getDate()}`);
     applyTeam();
@@ -526,7 +526,7 @@
       // tutorial: freeze once the trail has shown, so the coach can explain it
       if (phase === "flight" && L && L.pause && !cur.coachPaused && s >= 0.32) {
         cur.coachPaused = true;
-        pause("coach"); coach("Read the trail", L.pause, () => resume());
+        pause("coach"); coach("Read the trail", L.pause, () => replay());
         return playState(now);
       }
       if (phase === "flight" && L && L.ring && s > 0.45 && !cur.input) st.ring = Math.max(0, 1 - Math.abs(now - cur.idealAt) / 260);
@@ -623,6 +623,14 @@
     paused = null; $("pauseBox").hidden = true; $("coach").hidden = true;
     $("field").focus({ preventScroll: true });
   }
+  // the tutorial's mid-pitch lesson: after "Got it", the pitch is thrown again from his hand, so there's time to react
+  function replay() {
+    if (!paused) return;
+    resume();
+    const rel = performance.now() + 550; // the last part of the delivery, then the same pitch again
+    cur.releaseAt = rel; cur.t0 = rel - WINDUP; cur.idealAt = rel + cur.flight; cur.endAt = rel + cur.flight * 1.12;
+    setPhase("windup"); renderControls();
+  }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { pause("hidden"); SND.pause(); } else SND.resume(); });
 
   function coach(h, p, done, btn) {
@@ -638,7 +646,7 @@
   function where(p) {
     const h = p.x < -1 ? "inside, off the plate" : p.x > 1 ? "away, off the plate" : p.x < -0.34 ? "inside" : p.x > 0.34 ? "away" : "over the middle";
     const v = p.z < 0 ? (p.z < -0.45 ? "in the dirt" : "below the knees") : p.z > 1 ? "above the zone" : p.z < 0.34 ? "at the knees" : p.z > 0.67 ? "up" : "belt-high";
-    return `${v}, ${h}`;
+    return h === "over the middle" && (p.z < 0 || p.z > 1) ? v : `${v}, ${h}`;
   }
   function pitchWord(e) {
     const P = S.PITCHES[e.ab.pitch.t], r = e.res, i = e.inp;
@@ -652,7 +660,7 @@
     const looked = pa.find((e) => e.inp.action === "take" && S.isStrike(e.ab.pitch) && e.ab.s === 2);
     if (r.kind === "HR") return `<b>Crushed.</b> ${r.dist} ft at ${Math.round(r.ev)} mph off a ${P.name.toLowerCase()} ${where(last.ab.pitch)}.`;
     if (looked) return `<b>Tip:</b> with two strikes, protect the plate. That ${S.PITCHES[looked.ab.pitch.t].name.toLowerCase()} was ${where(looked.ab.pitch)}, a strike. Contact swings help there.`;
-    if (chased) return `<b>Tip:</b> the ${S.PITCHES[chased.ab.pitch.t].name.toLowerCase()} you swung at was ${where(chased.ab.pitch)}, out of the zone. Watch where the trail starts.`;
+    if (chased) return `<b>Tip:</b> the ${S.PITCHES[chased.ab.pitch.t].name.toLowerCase()} you swung at was ${where(chased.ab.pitch)}: a ball if you let it go. Watch where the trail starts.`;
     if (i.action === "swing" && Math.abs(i.dt) > S.perfectWin(i.touch)) return `<b>Tip:</b> you were ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"} on the ${P.name.toLowerCase()}. ${i.dt < 0 ? "Off-speed pitches arrive later than they look: wait on them." : "Fastballs get on you fast: start the swing a touch sooner."}`;
     if (i.action === "swing" && r.la != null && r.la < 8) return `<b>Tip:</b> that was on the ground. Tap a little under the ball to lift it.`;
     if (i.action === "swing" && r.la != null && r.la > 42) return `<b>Tip:</b> under it. Tap closer to the ball (or a touch above it) for a line drive.`;
@@ -739,13 +747,15 @@
       $("dEmoji").setAttribute("role", "img");
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
       $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
-      $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, p = pa.reduce((a, e) => a + e.pts, 0); return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w">${pa.map((e) => e.res.emoji).join("")} ${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>`; }).join("");
+      $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, p = pa.reduce((a, e) => a + e.pts, 0); return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => e.res.emoji).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>`; }).join("");
       $("shareBtn").textContent = tut ? "Play today's challenge" : "Share";
       $("shareBtn").dataset.text = tut ? "" : shareText(no, log, sum);
       $("shareMsg").textContent = "";
       $("dStatsBtn").hidden = tut;
       show("day"); $("dots").innerHTML = ""; tick();
       if (!tut) countTo($("dScore"), sum.pts, 1400); else $("dScore").textContent = "4/4";
+      $("dScore").nextElementSibling.textContent = tut ? " lessons" : "pts";
+      document.querySelector(".dg-day-btns").classList.toggle("is-tut", tut);
       $("ptsNum").textContent = tut ? 0 : sum.pts;
       if (stage) {
         stage.board({ big: tut ? "GRADUATED" : sum.headline.toUpperCase(), sub: tut ? "PRACTICE" : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
@@ -781,6 +791,9 @@
   function renderCal() {
     const { y, m } = calMonth, first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), tk = today();
     $("calH").textContent = `${MONTH[m]} ${y}`;
+    const now = fromKey(tk), ep = fromKey(EPOCH); // nothing to show before the first challenge or after this month
+    $("calNext").disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
+    $("calPrev").disabled = y < ep.getFullYear() || (y === ep.getFullYear() && m <= ep.getMonth());
     let html = "<tr>", col = 0;
     for (let i = 0; i < first.getDay(); i++, col++) html += '<td class="blank"></td>';
     for (let d = 1; d <= days; d++, col++) {
