@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T16:39:32+00:00",
+ "updated": "2026-12-14T17:07:50+00:00",
  "items": [
+  {
+   "at": "2026-12-14T17:07:23+00:00",
+   "msg": "Dingers: base runners, steadier daily difficulty, batting-glove colours, lighter phone load"
+  },
   {
    "at": "2026-12-14T16:39:06+00:00",
    "msg": "Dingers: fielders chase, catch and throw; real club looks; smoother on slow phones"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-12T14:01:16+00:00",
    "msg": "Markets: volume on movers, market-event calendar, pre-market and after-hours movers, source links"
-  },
-  {
-   "at": "2026-12-11T21:48:32+00:00",
-   "msg": "Private data: sports bots keep odds, pick logs, lab and history in the private data repo (audit S-H1, step 1)"
   }
  ]
 }
