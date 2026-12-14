@@ -73,7 +73,7 @@
   // how much a swing's guess and swing type stretch the timing window (inp: { sit, power })
   const winFactor = (inp, t) => sitFactor(inp.sit, t) * (inp.power === false ? 1.2 : 1);
   // one window for every device, so a phone and a laptop play the same game and share cards compare fairly
-  function perfectWin(touch, sitF) { return 40 * (sitF || 1); }
+  function perfectWin(touch, sitF) { return 48 * (sitF || 1); }
   function timingQ(dt, touch, sitF) { return clamp(1 - Math.max(0, Math.abs(dt) - perfectWin(touch, sitF)) / (150 * (sitF || 1)), 0, 1); }
   function timingWord(dt, touch, sitF) {
     const a = Math.abs(dt);
@@ -101,8 +101,8 @@
     { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 0, title: "Down one, runner on third, nobody out", short: "Down 1, runner on 3rd, 0 outs" },
     { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 1, title: "Down one, first and second, one out", short: "Down 1, runners on 1st and 2nd, 1 out" },
     { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 1, title: "Down one, tying run on second, one out", short: "Down 1, runner on 2nd, 1 out" },
-    { inn: 9, ahead: 1, runners: [1, 1, 1], outs: 2, count: [1, 0], title: "Down one, bases loaded, two outs, 1-0 count", short: "Down 1, bases loaded, 2 outs, 1-0" },
-    { inn: 9, ahead: 0, runners: [0, 1, 0], outs: 2, count: [1, 0], title: "Tied, winning run on second, two outs, 1-0 count", short: "Tied, runner on 2nd, 2 outs, 1-0" },
+    { inn: 9, ahead: 1, runners: [1, 0, 0], outs: 0, title: "Down one, runner on first, nobody out", short: "Down 1, runner on 1st, 0 outs" },
+    { inn: 12, ahead: 1, runners: [0, 1, 0], outs: 1, count: [0, 1], title: "Down one in the twelfth, runner on second, one out, 0-1 count", short: "Down 1 in the 12th, runner on 2nd, 1 out, 0-1" },
     { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, title: "Down one, first and third, one out", short: "Down 1, runners on 1st and 3rd, 1 out" },
   ];
   // closers. velo is the fastball; the other pitches are slower by their dv

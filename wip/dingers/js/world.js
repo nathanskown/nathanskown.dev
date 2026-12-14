@@ -66,11 +66,12 @@
 
   // batter (right-handed, local: +z = facing the plate, +x = toward the pitcher)
   const B_STANCE = { pelvis: [-0.1, 2.95, -0.2], hipYaw: 0, chestYaw: -0.2, lean: 0.34, tilt: -0.05, footL: [1.0, 0, 0.05], footR: [-1.15, 0, -0.05], fyL: 0.35, fyR: 0.1,
-    hand: [-1.06, 4.38, 0.62], az: -120, el: 55, head: 1.25, kneeOut: 0.5 };
+    hand: [-1.06, 4.38, 0.62], az: -120, el: 55, head: 1.5, kneeOut: 0.5 };
   function batterPose(load, sw, pz) {
     const L = Object.assign({}, B_STANCE);
     const ld = clamp(load, 0, 1), lift = Math.sin(clamp((load - 0.15) / 0.7, 0, 1) * Math.PI);
-    L.hand = [-1.06 - 0.21 * ld, 4.38, 0.62 - 0.39 * ld]; // hands off the back shoulder, a little in front; the load takes them back L.chestYaw = -0.2 - 0.18 * ld; L.az = -120 - 8 * ld;
+    // hands off the back shoulder, a little in front; the load takes them back. The eyes stay on the pitcher
+    L.hand = [-1.06 - 0.21 * ld, 4.38, 0.62 - 0.39 * ld]; L.chestYaw = -0.2 - 0.18 * ld; L.az = -120 - 8 * ld; L.head = 1.5 + 0.18 * ld;
     L.footL = [1.0 - 0.15 * lift + 0.35 * ld, 0.45 * lift, 0.05]; L.pelvis = [-0.1 - 0.1 * lift + 0.05 * ld, 2.95 - 0.05 * ld, -0.2];
     if (sw == null) return L;
     const u = clamp(sw, 0, 1);
@@ -83,7 +84,7 @@
     // the hands arc through the zone rather than cutting a straight line
     const out = keyed(keys, u);
     if (u > 0 && u < 0.5) { const k = Math.sin((u / 0.5) * Math.PI); out.hand = V.add(out.hand, [-0.15 * k, -0.35 * k, 0.45 * k]); }
-    if (u >= 0.5 && u < 1) { const k = Math.sin(((u - 0.5) / 0.5) * Math.PI); out.hand = V.add(out.hand, [0.55 * k, 0.1 * k, 0.45 * k]); }
+    if (u >= 0.5 && u < 1) { const k = Math.sin(((u - 0.5) / 0.5) * Math.PI); out.hand = V.add(out.hand, [0.55 * k, 0.4 * k, 0.45 * k]); } // the hands rise through the finish, so the lead arm clears the chest
     return out;
   }
   // pitcher (right-handed, local: +z = toward home, +x = glove side)
@@ -996,7 +997,7 @@
     // a shoulder rolls forward and in when its arm reaches across the chest, so the upper arm passes in front of it
     const roll = (sh, hd, side) => {
       const k = clamp(0.25 - (toC(hd)[0] * side) / 0.9, 0, 1);
-      return k > 0 ? V.add(sh, V.add(V.mul(f, 0.26 * k), V.mul(l, -0.1 * k * side))) : sh;
+      return k > 0 ? V.add(sh, V.add(V.mul(f, 0.36 * k), V.add(V.mul(l, -0.12 * k * side), V.mul(u, 0.06 * k)))) : sh;
     };
     shL = roll(shL, hL, 1); shR = roll(shR, hR, -1);
     const epL = V.add(shL, V.add(V.mul(l, bat ? 0.2 : 0.7), V.add(V.mul(u, -1.3), V.mul(f, bat ? 0.9 : -0.4))));
@@ -1022,7 +1023,7 @@
     frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd)), V.mul(us, this.look.helmet ? 0.17 : 0.15)), V.mul(hl2s, 0.56), V.mul(us, 0.04), V.mul(hfs, this.look.helmet ? 0.28 : 0.44));
     if (this.flap) { // ear flap on the side facing the pitcher (the batter's front side)
       const side = this.look.flapSide || 1;
-      frame(this.flap, V.add(V.add(head, V.mul(hl2s, 0.36 * side)), V.mul(us, -0.2)), V.mul(hl2s, 0.16), V.mul(us, 0.32), V.mul(hfs, 0.3));
+      frame(this.flap, V.add(V.add(V.add(head, V.mul(hl2s, 0.27 * side)), V.mul(us, -0.12)), V.mul(hfs, -0.04)), V.mul(hl2s, 0.08), V.mul(us, 0.25), V.mul(hfs, 0.22)); // hugs the helmet over the ear
     }
     if (this.earL) { // ears (the rest of the face is painted on)
       const at = (fx, fy, fz) => V.add(V.add(V.add(head, V.mul(hl2s, fx)), V.mul(us, fy)), V.mul(hfs, fz));
@@ -1134,7 +1135,7 @@
   const HEL = { gloss: [0.9, 90], matte: [0.08, 8], chrome: [1.8, 160] };
   SP.lookFor = function (team, home, o) {
     const h = hexL, A = h(team.a), B = h(team.b), white = h(team.home || "#f4f2ec"), gray = [0.36, 0.38, 0.41];
-    const jersey = V.mul(home ? white : gray, 0.74); // fabric reflects less than paint: keeps folds and shading visible under the lights
+    const jersey = V.mul(home ? white : gray, home ? 0.66 : 0.74); // fabric reflects less than paint: keeps folds and shading visible under the lights
     const out = Object.assign({
       jersey, pants: jersey, under: A, socks: A, cleats: [0.08, 0.08, 0.09], skin: SKINS[(o && o.skin) || 0], lid: A, pin: home && team.pin, pinCol: A,
       glove: [0.2, 0.085, 0.03],
@@ -1264,7 +1265,7 @@
   /* ---------- camera director ---------- */
   const SHOTS = {
     // the camera sits on the side away from the batter, so his body never hides the far edge of the plate
-    plate: (bh, wide) => { const s = bh === "L" ? -1 : 1; return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -27, 27), at: P(0, 17, 1.2), fov: 26 }; },
+    plate: (bh, wide) => { const s = bh === "L" ? -1 : 1; return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 }; }, // tall screens: room above the pitcher and below the batter
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
   };

@@ -262,7 +262,7 @@
     return c;
   }
   void main(){
-    vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
+    vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; // mirrored models get a clockwise front face, so this holds for them too
     vec3 base=uColor*vC; float spec=uSpec, shin=uShin; vec3 em=uEmis; float alpha=1.;
     if(uUseTex==1){ vec4 t=texture(uTex,vU); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
     if(uMode==1){ base=field(vec2(vW.x,-vW.z),spec); shin=24.; }
@@ -317,7 +317,7 @@
   out vec2 vU; void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); vU=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
   const FS_BRIGHT = `#version 300 es
   precision highp float; in vec2 vU; uniform sampler2D uT; uniform float uTh, uIn; out vec4 o;
-  void main(){ vec3 c=texture(uT,vU).rgb*uIn; float l=dot(c,vec3(.2126,.7152,.0722)); o=vec4(c*smoothstep(uTh,uTh+.7,l),1.); }`;
+  void main(){ vec3 c=texture(uT,vU).rgb*uIn; float l=dot(c,vec3(.2126,.7152,.0722)); o=vec4(c*smoothstep(uTh,uTh+1.2,l),1.); }`;
   const FS_BLUR = `#version 300 es
   precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uD; out vec4 o;
   void main(){ vec3 c=texture(uT,vU).rgb*.2270;
@@ -524,9 +524,11 @@
       }
       gl.uniformMatrix4fv(p.u("uModel"), false, it.model);
       gl.uniformMatrix3fv(p.u("uNM"), false, it.nm || (it.nm = M.normal(it.model)));
+      if (it.flip == null || it.flipFor !== it.model) { const m = it.model; it.flipFor = m; it.flip = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]) < 0 ? -1 : 1; }
+      gl.frontFace(it.flip < 0 ? gl.CW : gl.CCW);
       gl.bindVertexArray(it.mesh.vao); gl.drawElements(gl.TRIANGLES, it.mesh.n, it.mesh.type, 0);
     }
-    gl.depthMask(true); gl.disable(gl.CULL_FACE);
+    gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.frontFace(gl.CCW);
     // 3. additive sprites
     if (S.nPts) {
       gl.useProgram(this.pts); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
@@ -550,7 +552,7 @@
       if (set) set(prog); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const inv = 1 / this.out;
-    pass(this.bright, this.b1a, this.sceneT.t, (q) => { gl.uniform1f(q.u("uTh"), 0.85); gl.uniform1f(q.u("uIn"), inv); });
+    pass(this.bright, this.b1a, this.sceneT.t, (q) => { gl.uniform1f(q.u("uTh"), 1.7); gl.uniform1f(q.u("uIn"), inv); }); // only lamps, boards and flashes glow: lit uniforms keep their shading
     pass(this.blur, this.b1b, this.b1a.t, (q) => gl.uniform2f(q.u("uD"), 1 / this.b1a.w, 0));
     pass(this.blur, this.b1a, this.b1b.t, (q) => gl.uniform2f(q.u("uD"), 0, 1 / this.b1a.h));
     pass(this.blur, this.b2a, this.b1a.t, (q) => gl.uniform2f(q.u("uD"), 1 / this.b2a.w, 0));
