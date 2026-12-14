@@ -52,7 +52,7 @@
   const GEAR_NAME = { bat: "Bats", helmet: "Helmets", gloves: "Batting gloves", cleats: "Cleats" };
   function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && g.at <= store.bestStreak) || GEAR[k][0]; }
   function gear3D() { const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, gloves: gearPick("gloves").rgb || null, cleats: gearPick("cleats").rgb }; }
-  function gear2D() { return { bat: gearPick("bat").color, helmet: myTeam().a, cleats: gearPick("cleats").color }; }
+  function gear2D() { return { bat: gearPick("bat").color, helmet: myTeam().a, cleats: gearPick("cleats").color, gloves: gearPick("gloves").color || myTeam().b }; }
 
   /* ---------- teams and colours ---------- */
   const myTeam = () => TM.byId[store.team] || TM.byId.DGR;
@@ -89,7 +89,7 @@
   function cast(ab, seed) {
     oppTeam = TM.opponent(myTeam().id, seed || today());
     document.documentElement.style.setProperty("--opp", fillOf(oppTeam.a));
-    if (!stage) { if (field) field.gear = gear2D(); return; }
+    if (!stage) { if (field) { field.gear = gear2D(); field.team = myTeam(); field.opp = oppTeam; } return; }
     const key = [myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D())].join("|");
     if (key !== castKey) { castKey = key; stage.setCast({ team: myTeam(), opp: oppTeam, gear: gear3D(), name: jerseyName(), number: jerseyNum() }); if (stage.ab) stage.setAB(stage.ab); }
     if (ab) stage.setAB(ab);
@@ -347,7 +347,13 @@
   function renderControls() {
     const live = phase === "idle", moving = phase === "windup" || phase === "flight";
     document.querySelectorAll(".dg-ap").forEach((b) => { b.setAttribute("aria-pressed", String((b.dataset.sit || "") === (cur.sit || ""))); b.disabled = !live; });
-    document.querySelectorAll(".dg-swb").forEach((b) => { b.setAttribute("aria-pressed", String((b.dataset.swing === "power") === cur.power)); b.disabled = !live; });
+    // two strikes with Power picked: Contact is the better bet (it fouls off more of the tough ones), so it lights up
+    const nudge = live && game.mode === "daily" && cur.ab && cur.ab.s === 2 && cur.power;
+    document.querySelectorAll(".dg-swb").forEach((b) => {
+      b.setAttribute("aria-pressed", String((b.dataset.swing === "power") === cur.power)); b.disabled = !live;
+      const n = nudge && b.dataset.swing !== "power"; b.classList.toggle("is-nudge", n);
+      if (n) b.setAttribute("aria-description", "Two strikes: Contact protects the plate"); else b.removeAttribute("aria-description");
+    });
     const pb = $("pitchBtn");
     pb.classList.toggle("is-take", moving);
     if (moving) { $("pitchLbl").textContent = "Swing"; $("pitchKey").textContent = "Space"; pb.disabled = !!cur.input || phase !== "flight"; }
@@ -466,7 +472,7 @@
         if (r.kind === "HR") z = 22;
       }
       const t = (ang * Math.PI) / 180;
-      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
+      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
     } else cur.bb = null;
     const tut = game.mode === "tutorial";
     // the camera, the board and the crowd: the board waits for the ball to land

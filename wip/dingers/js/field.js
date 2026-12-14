@@ -41,7 +41,8 @@
   function Field(canvas, opts) {
     this.cv = canvas; this.ctx = canvas.getContext("2d"); this.bg = document.createElement("canvas");
     this.opts = opts || {}; this.ab = null; this.no = ""; this.jersey = "";
-    this.gear = { bat: "#d9b98a", helmet: "#1f3d73", cleats: "#15171c" };
+    this.gear = { bat: "#d9b98a", helmet: "#1f3d73", cleats: "#15171c", gloves: "#e9e6dc" };
+    this.team = { a: "#1f3d73", b: "#ffb000" }; this.opp = { a: "#8c1d2c", b: "#1c2c4c" }; // set by the app: your club and today's opponent
     this.W = 1; this.H = 1;
   }
   Field.prototype.resize = function () {
@@ -184,7 +185,7 @@
     ctx.save(); ctx.translate(base[0], base[1]); ctx.scale(k * (hand === "L" ? -1 : 1), k);
     const lean = after ? ease(Math.min(1, after)) : 0;
     ctx.translate(0, lean * 0.4); ctx.scale(1 + lean * 0.06, 1 + lean * 0.06);
-    const jersey = "#cdd1d8", trim = "#8c1d2c", pants = "#dcd8cc", skin = "#c58d68", glove = "#6b3e1e";
+    const jersey = "#c3c8d0", trim = this.opp.a, pants = "#cfd2d8", skin = "#c58d68", glove = "#6b3e1e"; // the visitors' road greys
     // legs: right (screen left) is the post leg; left (screen right) kicks then strides
     const kick = p < 0.35 ? 0 : p < 0.62 ? (p - 0.35) / 0.27 : p < 0.85 ? 1 - (p - 0.62) / 0.23 : 0;
     const stride = p < 0.62 ? 0 : Math.min(1, (p - 0.62) / 0.3) + lean * 0.2;
@@ -194,7 +195,9 @@
     // torso
     ctx.fillStyle = jersey; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.08;
     ctx.beginPath(); ctx.moveTo(-0.75, -5.2); ctx.lineTo(0.75, -5.2); ctx.lineTo(0.6, -3.0); ctx.lineTo(-0.6, -3.0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    shade(ctx, -0.75, -5.2, 1.5, 2.2);
     ctx.fillStyle = trim; ctx.fillRect(-0.6, -3.25, 1.2, 0.2);
+    ctx.fillRect(-0.04, -5.15, 0.08, 2.0); // the placket piping down the front
     // glove arm (screen right) tucks in; throwing arm (screen left) loads and comes over the top
     const g = p < 0.5 ? [0.1, -4.4] : [0.55 + kick * 0.2, -4.7];
     limb(ctx, [[0.7, -5.0], [0.75, -4.4], g], 0.36, jersey);
@@ -216,11 +219,48 @@
   // batter, seen from behind the catcher: profile, facing the plate. swing: null or 0..1
   Field.prototype.drawBatter = function (ctx, side, swing, jersey) {
     const x = side === "L" ? 2.9 : -2.9, base = this.P(x, 0.4, 0), k = base[2];
-    drawBatterAt(ctx, base[0], base[1], k, side, swing, this.gear, jersey);
+    drawBatterAt(ctx, base[0], base[1], k, side, swing, Object.assign({ team: this.team }, this.gear), jersey);
+  };
+  // soft light from the upper left: a figure reads as round instead of flat paper
+  function shade(ctx, x, y, w, h) {
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, "rgba(255,255,255,.18)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.22)");
+    ctx.save(); ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
+  }
+  // a small far-off player: fielders in the visitors' greys, runners in your club's whites with a batting helmet
+  function drawMini(ctx, q, jersey, trim, helmet) {
+    const k = q[2]; if (k < 1.2) return;
+    ctx.save(); ctx.translate(q[0], q[1]); ctx.scale(k, k);
+    limb(ctx, [[-0.3, -3.0], [-0.5, -1.5], [-0.6, 0]], 0.5, jersey);
+    limb(ctx, [[0.3, -3.0], [0.5, -1.5], [0.6, 0]], 0.5, jersey);
+    ctx.fillStyle = jersey; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.1;
+    ctx.beginPath(); ctx.moveTo(-0.7, -5.1); ctx.lineTo(0.7, -5.1); ctx.lineTo(0.55, -2.9); ctx.lineTo(-0.55, -2.9); ctx.closePath(); ctx.fill(); ctx.stroke();
+    limb(ctx, [[-0.65, -4.9], [-0.95, -3.9], [-0.8, -3.2]], 0.34, jersey); limb(ctx, [[0.65, -4.9], [0.95, -3.9], [0.8, -3.2]], 0.34, jersey);
+    ctx.fillStyle = trim; ctx.fillRect(-0.55, -3.15, 1.1, 0.2);
+    ctx.fillStyle = "#c08a66"; ctx.beginPath(); ctx.arc(0, -5.55, 0.38, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = trim; ctx.beginPath(); ctx.arc(0, -5.68, helmet ? 0.46 : 0.41, Math.PI, 0); ctx.fill();
+    ctx.restore();
+  }
+  // the defence at its spots and anyone on base (drawn deepest first so nearer players overlap them)
+  Field.prototype.drawPlayers = function (ctx, ab) {
+    if (!ab) return;
+    const pull = ab.bh === "R" ? -1 : 1;
+    let pos = [[60, 88], [30, 126], [-30, 126], [-60, 88], [-165, 255], [0, 305], [165, 255]];
+    if (ab.shift === "shift") pos = [[pull * -55, 95], [pull * 8, 138], [pull * 40, 130], [pull * 72, 98], [pull * 150, 275], [pull * 40, 310], [pull * -140, 270]];
+    if (ab.shift === "in") pos = [[52, 72], [20, 92], [-20, 92], [-52, 72], [-160, 250], [0, 295], [160, 250]];
+    if (ab.shift === "deep") pos = [[62, 86], [30, 128], [-30, 128], [-62, 86], [-185, 285], [0, 340], [185, 285]];
+    const list = pos.map(([x, y]) => ({ x, y, run: false }));
+    const bases = [[72, 66], [10, 122], [-70, 58]]; // a lead off each bag
+    (ab.runners || []).forEach((on, i) => { if (on) list.push({ x: bases[i][0], y: bases[i][1], run: true }); });
+    list.sort((a, b) => b.y - a.y).forEach((p) => {
+      const q = this.P(p.x, p.y, 0);
+      if (q[0] < -40 || q[0] > this.W + 40) return;
+      drawMini(ctx, q, p.run ? "#f1eee5" : "#c3c8d0", p.run ? this.team.a : this.opp.a, p.run);
+    });
   };
   function drawBatterAt(ctx, bx, by, k, side, swing, gear, jersey) {
     ctx.save(); ctx.translate(bx, by); ctx.scale(k * (side === "L" ? -1 : 1), k);
-    const white = "#f1eee5", navy = "#1c2c4c", skin = "#b98563";
+    const white = "#f1eee5", navy = (gear.team && gear.team.a) || "#1c2c4c", skin = "#b98563";
     const sw = swing == null ? 0 : ease(Math.min(1, swing));
     const turn = Math.min(1, sw * 1.4);
     // legs (feet apart along the line to the pitcher, so we see both)
@@ -235,6 +275,7 @@
     ctx.save(); ctx.translate(0.1, -3.0); ctx.rotate(-0.12 + turn * 0.18);
     ctx.fillStyle = white; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.08;
     ctx.beginPath(); ctx.moveTo(-0.7, 0); ctx.lineTo(0.65, 0); ctx.lineTo(0.8, -2.05); ctx.lineTo(-0.85, -2.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    shade(ctx, -0.85, -2.1, 1.65, 2.1);
     ctx.fillStyle = navy; ctx.fillRect(-0.7, -0.22, 1.35, 0.18);
     if (jersey) {
       ctx.save(); ctx.scale(side === "L" ? -1 : 1, 1);
@@ -252,7 +293,7 @@
     ctx.beginPath(); ctx.moveTo(0, -0.05); ctx.lineTo(L * 0.55, -0.07); ctx.lineTo(L, -0.14); ctx.arc(L, 0, 0.14, -Math.PI / 2, Math.PI / 2); ctx.lineTo(L * 0.55, 0.07); ctx.lineTo(0, 0.05); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#222"; ctx.fillRect(-0.1, -0.07, 0.25, 0.14);
     ctx.restore();
-    ctx.fillStyle = "#e9e6dc"; ctx.beginPath(); ctx.arc(hx, hy, 0.2, 0, 7); ctx.fill(); ctx.lineWidth = 0.05; ctx.stroke(); // batting gloves
+    ctx.fillStyle = gear.gloves || "#e9e6dc"; ctx.beginPath(); ctx.arc(hx, hy, 0.2, 0, 7); ctx.fill(); ctx.lineWidth = 0.05; ctx.stroke(); // batting gloves
     // head + helmet with ear flap
     ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0.15, -5.55, 0.38, 0, 7); ctx.fill();
     ctx.fillStyle = gear.helmet; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.07;
@@ -305,6 +346,7 @@
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const ab = st && st.ab;
     const hand = ab ? ab.ph : "R", side = ab ? ab.bh : "R";
+    this.drawPlayers(ctx, ab);
     this.drawPitcher(ctx, hand, st ? st.wind || 0 : 0, st ? st.post || 0 : 0);
     const z = st ? this.drawZone(ctx, st.phase === "flight" ? 0.3 : 0.42) : null;
     if (z && st.ring != null) {

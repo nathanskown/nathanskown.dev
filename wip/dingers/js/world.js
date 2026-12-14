@@ -1102,7 +1102,7 @@
       // no mirrored frames (they'd light the glove from inside): the pitcher gets the mirrored mesh, fielders a half turn
       frame(this.mitt, o, back ? l : V.mul(l, -1), u, V.mul(f, back ? 1 : -1));
     }
-    if (this.bat && bat) set(this.bat, segment(W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88))), 1));
+    if (this.bat && bat) { this.batEnds = [W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88)))]; set(this.bat, segment(this.batEnds[0], this.batEnds[1], 1)); }
     // jersey lettering: back reads correctly from behind, chest from the front, mirrored or not
     const flip = this.mirror ? -1 : 1;
     if (this.back) {
@@ -1218,7 +1218,7 @@
     if (this.cast) for (const it of this.cast) { const i = this.items.indexOf(it); if (i >= 0) this.items.splice(i, 1); if (it.surf) this.surfPool[it.surf.key].push(it.surf); }
     const before = this.items.length;
     const r = this.r, h = hexL, team = c.team, opp = c.opp;
-    this.teamA = h(team.a); this.teamB = h(team.b); this.teamAs = TM.hex(team.a); this.teamBs = TM.hex(team.b);
+    this.home = team; this.teamA = h(team.a); this.teamB = h(team.b); this.teamAs = TM.hex(team.a); this.teamBs = TM.hex(team.b);
     const fill = team.house ? "#1b2f6b" : team.a, edge = team.house ? "#ffb000" : team.b;
     const backTex = r.texture(backDecal(c.name || "", c.number == null ? 27 : c.number, fill, edge), true);
     // home whites carry the club's home wordmark; the visitors wear road greys with their road lettering
@@ -1364,6 +1364,35 @@
       const ready = readyPose(this.time + i * 0.9, 0.8);
       p.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, Math.min(1, r.vk)), clamp(r.vk * 3, 0, 1)) : ready);
     });
+  };
+
+  // the batter out of the box: down the line to the base the rules give him (a home run is a trot all the way round,
+  // an out peels off past first). The bat is left lying by the plate.
+  SP.batterRun = function (bb, dt) {
+    const B = this.batter, r = this.bRun, R = this.ab && this.ab.bh !== "L", box = [R ? -3.2 : 3.2, 0.4];
+    const to = { "1B": 1, "2B": 2, "3B": 3, HR: 4 }[bb.bk] || 1, hr = bb.bk === "HR", out = !bb.reach;
+    if (!r.dropped && B.bat && B.batEnds) { // let go of the bat: it lands across the front of the box
+      r.dropped = true; const L = V.len(V.sub(B.batEnds[1], B.batEnds[0]));
+      const a = P(box[0] * 0.6 + 0.8, 2.4, 0.12), dir = V.norm(P(R ? 0.9 : -0.9, 0.45, 0));
+      B.bat.model = segment(a, V.add(a, V.mul(dir, L)), 1); B.bat.nm = null;
+    }
+    const end = to * 90 + (out ? 14 : 0), sp = hr ? 26 : this.runPlan ? Math.max(42, this.runPlan.speed) : 42;
+    let at, dir = null;
+    if (r.d < end) { const was = r.at || box; r.d = Math.min(end, r.d + sp * dt); r.ph += ((sp * dt) / 6.5) * Math.PI * 2; at = null; dir = was; }
+    // the first stretch starts from the batter's box, not the plate
+    const d = r.d, k = clamp(d / 90, 0, 1);
+    if (d <= 90) at = [lerp(box[0], 63.6, k) + (out && d > 76 ? (d - 76) * 0.05 : 0), lerp(box[1], 63.6, k)];
+    else if (out) at = [63.6 + (d - 90) * 0.7, 63.6 + (d - 90) * 0.15];
+    else at = along(1, d - 90);
+    const moving = dir && Math.hypot(at[0] - dir[0], at[1] - dir[1]) > 1e-3;
+    const face = moving ? [at[0] - dir[0], at[1] - dir[1]] : [-at[0], 60.5 - at[1]];
+    r.at = at; r.vk = lerp(r.vk, moving ? (hr ? 0.6 : 1) : 0, 1 - Math.exp(-dt * 10));
+    const fw = P(face[0], face[1], 0), want = Math.atan2(fw[0], fw[2]), cur = r.yaw == null ? want : r.yaw;
+    let dy = want - cur; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+    r.yaw = cur + dy * (1 - Math.exp(-dt * 12));
+    B.place(P(at[0], at[1], 0), r.yaw, false);
+    const ready = readyPose(this.time, 0.5);
+    B.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, Math.min(1, r.vk)), clamp(r.vk * 3, 0, 1)) : ready);
   };
 
   // who goes after the ball, where, and when the play happens
@@ -1590,6 +1619,12 @@
       if (ab) {
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;
         const pz = S.worldTarget(ab).z;
+        // a fair ball: the batter finishes his swing, drops the bat and runs it out
+        const fb = st.bb && !st.bb.foul && st.bb.bk ? st.bb : null;
+        if (!fb) this.bRun = null;
+        else if (!this.bRun) this.bRun = { t0: this.time, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
+        if (this.bRun && this.time - this.bRun.t0 > 0.32) { this.batterRun(fb, dt); }
+        else {
         let q = batterPose(load, st.swing == null ? null : st.swing, pz);
         // the swing is timed so the bat meets the ball on the press, so it starts part-way through: blend in over a few
         // frames so the bat whips through the zone instead of jumping there
@@ -1610,6 +1645,7 @@
           this.r.post.flash = 0.35;
         }
         if (st.swing == null) this.contactFx = false;
+        }
       }
     }
     // the ball
@@ -1684,8 +1720,35 @@
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     return this.r.render({ items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: this.time, excite: this.excite, teamA: this.teamA, teamB: this.teamB });
   };
+  // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {
     this.excite = 1;
+    [0, 380, 760].forEach((t) => setTimeout(() => { this.r.post.flash = 0.3; }, t));
+    const style = (this.home && this.home.hr) || "fireworks";
+    if (style === "quiet") return; // Wrigley: no fireworks, just the crowd
+    if (style === "fountain") { // water jets along the outfield wall, in three waves
+      const blue = [[0.75, 0.88, 1], [1, 1, 1], [0.55, 0.75, 1]];
+      for (let w = 0; w < 3; w++) setTimeout(() => {
+        for (let a = -40; a <= 40; a += 10) { const R = 420, t = (a * Math.PI) / 180, o = P(R * Math.sin(t), R * Math.cos(t), 6);
+          for (let k = 0; k < 55; k++) { const sp = Math.random(); this.emit({ p: o.slice(), v: [(Math.random() - 0.5) * 16 * sp, 46 + Math.random() * 30, (Math.random() - 0.5) * 16 * sp], g: 30, drag: 0.35, life: 2.8, size: 3.4, col: blue[k % 3], a: 2 }); } }
+      }, w * 650);
+      return;
+    }
+    if (style === "apple") { // a big red apple rises behind the center-field fence
+      if (!this.apple) {
+        const red = { col: [0.75, 0.05, 0.05], emis: [0.35, 0.02, 0.02], spec: 0.9, shin: 60 }, stem = { col: [0.1, 0.45, 0.12], spec: 0.3 };
+        this.apple = [this.add(this.m.sphere, red, M.ident()), this.add(this.m.cube, stem, M.ident())];
+      }
+      const [body, leaf] = this.apple, t0 = this.time;
+      body.hidden = leaf.hidden = false;
+      const step = () => {
+        const k = this.time - t0, up = k < 1.4 ? sm(k / 1.4) : k < 4.4 ? 1 : 1 - sm((k - 4.4) / 1.4), y = -6 + up * 30;
+        body.model = M.trs(P(0, 412, y), 0, [9, 8.4, 9]); body.nm = null;
+        leaf.model = M.trs(P(0, 412, y + 9.5), 0.6, [1.2, 3, 2.6]); leaf.nm = null;
+        if (k < 6) requestAnimationFrame(step); else body.hidden = leaf.hidden = true;
+      };
+      step();
+    }
     const cols = [this.teamA.map((v) => Math.min(1, v * 1.6 + 0.15)), this.teamB.map((v) => Math.min(1, v * 1.4 + 0.1)), [1, 0.85, 0.4], [1, 1, 1]];
     const spots = [P(-120, 470, 150), P(120, 470, 160), P(0, 520, 190), P(-220, 380, 140), P(220, 380, 140)];
     spots.forEach((p, i) => setTimeout(() => this.firework(p, cols), i * 260 + Math.random() * 120));
