@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T17:07:50+00:00",
+ "updated": "2026-12-14T17:18:28+00:00",
  "items": [
+  {
+   "at": "2026-12-14T17:18:06+00:00",
+   "msg": "Dingers: batter runs it out, park home-run shows, two-strike nudge, fuller flat view"
+  },
   {
    "at": "2026-12-14T17:07:23+00:00",
    "msg": "Dingers: base runners, steadier daily difficulty, batting-glove colours, lighter phone load"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-13T14:23:28+00:00",
    "msg": "Markets: source and date on index membership, every Digest panel, and the tape's movers (audit F-M5)"
-  },
-  {
-   "at": "2026-12-12T14:01:16+00:00",
-   "msg": "Markets: volume on movers, market-event calendar, pre-market and after-hours movers, source links"
   }
  ]
 }
