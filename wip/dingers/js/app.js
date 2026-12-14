@@ -136,7 +136,7 @@
     { pitch: { t: "SL", mph: 86, x: 0.3, z: -0.55 }, before: "Not every pitch is worth swinging at. Tap Pitch and watch the trail.",
       pause: "A red streak is a slider. This one is diving into the dirt. Don't swing: just let it go by, and it's a ball.", after: { good: "Good take. Laying off pitches like that gets you ahead in the count.", bad: "That slider ended up in the dirt. Next time a red streak starts low, let it go." } },
     { pitch: { t: "FF", mph: 95, x: -0.2, z: 0.82 }, ring: true, before: "Where you tap aims the swing. Right on the ball is a line drive. A little under it lifts it into the air; a little over it chops it on the ground.",
-      pause: "White again, and this one's up in the zone. Tap just under the ball as it crosses the plate to lift it. The box on the plate is the strike zone.", after: { good: "Lifted. Getting under a high fastball is how home runs happen.", bad: "Aim just under the ball to lift it. Space always swings through the middle of the zone." } },
+      pause: "White again, and this one's up in the zone. Tap about a fingertip under the ball as it crosses the plate to lift it. The box on the plate is the strike zone.", after: { good: "Lifted. Getting under a high fastball is how home runs happen.", bad: "Aim just under the ball to lift it. Space always swings through the middle of the zone." } },
     { pitch: { t: "CH", mph: 86, x: 0.15, z: 0.35 }, before: "Your turn, no help. Before the pitch you can guess: Sit fastball or Sit off-speed. Guess right and the timing window opens up. This pitcher loves his changeup (blue streak).", after: null },
   ];
   function tutAB(i) {
@@ -428,7 +428,10 @@
     const ball = project(S.pitchPos(cur.ab, 1)), Z = S.ZONE;
     const t = S.worldTarget(cur.ab), top = project({ x: t.x, y: 1.2, z: Z.top }), bot = project({ x: t.x, y: 1.2, z: Z.bot }), side = project({ x: t.x + Z.hw, y: 1.2, z: t.z });
     if (!ball || !top || !bot || !side) return null;
-    const zh = Math.max(8, bot[1] - top[1]), zw = Math.max(6, Math.abs(side[0] - ball[0]));
+    // measured against a finger-sized step, not just the zone: on a phone the zone is ~35 px tall and a fingertip ~40 px,
+    // so "a little under" has to be a distance a thumb can actually hit
+    const touch = e.pointerType === "touch" || e.pointerType === "pen";
+    const zh = Math.max(touch ? 110 : 60, bot[1] - top[1]), zw = Math.max(touch ? 70 : 40, Math.abs(side[0] - ball[0]));
     const under = (e.clientY - ball[1]) / zh, dx = (e.clientX - ball[0]) / zw;
     if (Math.abs(under) > 1.8 || Math.abs(dx) > 2.4) return null; // nowhere near the ball: a level swing
     const sideSign = cur.ab.bh === "R" ? 1 : -1;
@@ -456,7 +459,7 @@
     else if (r.kind === "DP") { call = "Double play"; color = "#b52d25"; }
     else { call = r.label === "Sacrifice fly" ? "Sac fly" : r.label === "RBI groundout" ? "RBI out" : "Out"; color = "#3d4766"; }
     if (r.walkoff) sub = `${S.HIT[r.kind] || (r.kind === "BB" ? "Walk" : r.banner)}${r.dist && S.HIT[r.kind] ? ` · ${r.dist} ft` : ""} · ${cur.out.gs.us}-${cur.out.gs.them}`;
-    else if (r.dist && r.kind !== "F") sub = `${r.dist} ft${r.ev ? ` · ${Math.round(r.ev)} mph` : ""}`;
+    else if (r.dist && r.kind !== "F") sub = `${r.dist} ft${r.ev ? ` · ${Math.round(r.ev)} mph` : ""}${r.la != null ? ` · ${Math.round(r.la)}°` : ""}`; // the launch angle shows what aiming under or over did
     else sub = `${ab.pitch.mph} mph ${S.PITCHES[ab.pitch.t].short}`;
     if (r.runs && !r.walkoff) sub = `${r.runs} run${r.runs > 1 ? "s" : ""} in · ` + sub;
     cur.call = { text: call, color, sub };
@@ -474,6 +477,8 @@
       const t = (ang * Math.PI) / 180;
       cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
     } else cur.bb = null;
+    // ball four: the batter takes his base and anyone forced moves up a base
+    cur.walk = r.kind === "BB" && !reduceMQ.matches ? { key: `${game.key}|${cur.out.gs.n}`, rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0 } : null;
     const tut = game.mode === "tutorial";
     // the camera, the board and the crowd: the board waits for the ball to land
     if (stage) {
@@ -487,7 +492,7 @@
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
     showCall(cur.call, cur.bb ? Math.min(900, cur.bb.dur * 0.55) : 0);
     const endsPA = r.paEnd || cur.out.gs.over || tut;
-    const running = cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches; // let the runners finish their trip
+    const running = (cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches) || !!cur.walk; // let the runners (and a walked batter) finish their trip
     cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150) + (running ? 700 : 0);
   }
   function showCall(c, delay) {
@@ -566,6 +571,7 @@
           if ((cur.bb.hr || cur.out.res.walkoff) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); setTimeout(() => SND.play("boom"), 700); if (stage && !reduceMQ.matches) stage.fireworks(); }
           st.excite = cur.out.res.hit ? (cur.bb.hr || cur.out.res.walkoff ? 1 : 0.6) : 0;
         } else st.s = Math.min(s, 1.12);
+        st.walk = cur.walk || null;
         if (cur.out.res.walkoff) st.excite = 1;
         if (now >= cur.resultAt) afterPitch();
       }
@@ -695,7 +701,7 @@
     if (looked) return `<b>Tip:</b> with two strikes, protect the plate. That ${S.PITCHES[looked.ab.pitch.t].name.toLowerCase()} was ${where(looked.ab.pitch)}, a strike. A Contact swing fouls off more of those.`;
     if (chased) return `<b>Tip:</b> the ${S.PITCHES[chased.ab.pitch.t].name.toLowerCase()} you swung at was ${where(chased.ab.pitch)}: a ball if you let it go. Watch where the trail starts.`;
     if (i.action === "swing" && Math.abs(i.dt) > S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t))) return `<b>Tip:</b> you were ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"} on the ${P.name.toLowerCase()}. ${i.dt < 0 ? "Off-speed pitches arrive later than they look: wait on them." : "Fastballs get on you fast: start the swing a touch sooner."}`;
-    if (i.action === "swing" && r.la != null && r.la < 8) return `<b>Tip:</b> that was on the ground. Tap a little under the ball to lift it.`;
+    if (i.action === "swing" && r.la != null && r.la < 8) return `<b>Tip:</b> that was on the ground (${Math.round(r.la)}°). Tap about a fingertip under the ball to lift it.`;
     if (i.action === "swing" && r.la != null && r.la > 42) return `<b>Tip:</b> under it. Tap closer to the ball (or a touch above it) for a line drive.`;
     return `It was a <b>${last.ab.pitch.mph} mph ${P.name.toLowerCase()}</b>, ${where(last.ab.pitch)}.`;
   }

@@ -1325,8 +1325,9 @@
   };
   SP.runPlay = function (st, dt) {
     if (!this.runners) return;
-    const bb = st.bb && !st.bb.foul && st.bb.rb ? st.bb : null;
-    const key = bb ? `${bb.to.x}|${bb.to.y}|${bb.dur}` : null;
+    // a walk plays out like a ball in play with nothing to field: forced runners jog up a base
+    const wk = st.walk, bb = st.bb && !st.bb.foul && st.bb.rb ? st.bb : wk ? { rb: wk.rb, ra: wk.ra, runs: wk.runs, reach: true, out: false, ground: true, dur: 0, walk: true } : null;
+    const key = bb ? (bb.walk ? "w" + wk.key : `${bb.to.x}|${bb.to.y}|${bb.dur}`) : null;
     if (key !== this.runKey) {
       this.runKey = key; this.runPlan = null;
       if (bb) { // match runners (lead first) to where the rules say they end up
@@ -1338,7 +1339,7 @@
         const plan = {};
         before.forEach((b, k) => { const to = dest[k]; plan[b] = to != null && to >= b ? { to, out: false } : { to: Math.min(4, b + 1), out: true }; });
         let far = 0; for (const b in plan) far = Math.max(far, (plan[b].to - b) * 90 - LEAD[b]);
-        this.runPlan = { t0: this.time, wait, plan, speed: clamp(far / (T + 1.6 - wait), 30, 60) };
+        this.runPlan = { t0: this.time, wait, plan, speed: bb.walk ? 24 : clamp(far / (T + 1.6 - wait), 30, 60) };
       }
     }
     const rp = this.runPlan, T = rp ? this.time - rp.t0 : 0;
@@ -1376,7 +1377,7 @@
       const a = P(box[0] * 0.6 + 0.8, 2.4, 0.12), dir = V.norm(P(R ? 0.9 : -0.9, 0.45, 0));
       B.bat.model = segment(a, V.add(a, V.mul(dir, L)), 1); B.bat.nm = null;
     }
-    const end = to * 90 + (out ? 14 : 0), sp = hr ? 26 : this.runPlan ? Math.max(42, this.runPlan.speed) : 42;
+    const end = to * 90 + (out ? 14 : 0), sp = bb.walk ? 26 : hr ? 26 : this.runPlan ? Math.max(42, this.runPlan.speed) : 42; // a walk is a jog
     let at, dir = null;
     if (r.d < end) { const was = r.at || box; r.d = Math.min(end, r.d + sp * dt); r.ph += ((sp * dt) / 6.5) * Math.PI * 2; at = null; dir = was; }
     // the first stretch starts from the batter's box, not the plate
@@ -1620,7 +1621,7 @@
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;
         const pz = S.worldTarget(ab).z;
         // a fair ball: the batter finishes his swing, drops the bat and runs it out
-        const fb = st.bb && !st.bb.foul && st.bb.bk ? st.bb : null;
+        const fb = st.bb && !st.bb.foul && st.bb.bk ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true } : null;
         if (!fb) this.bRun = null;
         else if (!this.bRun) this.bRun = { t0: this.time, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
         if (this.bRun && this.time - this.bRun.t0 > 0.32) { this.batterRun(fb, dt); }

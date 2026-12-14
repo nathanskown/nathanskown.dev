@@ -185,7 +185,7 @@
     const zoneF = isStrike(p) ? 1 : clamp(0.75 - missBy(p) * 0.9, 0.1, 0.75);
     const under = inp.under == null ? p.z - 0.5 : clamp(inp.under, -1.6, 1.6);
     const side = inp.side == null ? 0 : clamp(inp.side, -1.6, 1.6);
-    const aimF = clamp(1 - Math.max(0, Math.abs(under) - 0.3) * 0.8 - Math.max(0, Math.abs(side) - 0.45) * 0.5, 0.3, 1);
+    const aimF = clamp(1 - Math.max(0, Math.abs(under) - 0.4) * 0.75 - Math.max(0, Math.abs(side) - 0.45) * 0.5, 0.3, 1); // a little under or over costs nothing
     // a closer's stuff: pitches on the corners are harder to square up than ones over the middle
     const locF = isStrike(p) ? 1 - 0.22 * clamp((Math.abs(p.x) - 0.3) / 0.7, 0, 1) - 0.18 * clamp((Math.abs(p.z - 0.5) - 0.2) / 0.3, 0, 1) : 1;
     const q = qt * zoneF * locF * aimF * 0.94 * (inp.sit && inp.sit !== P.fam ? 0.97 : 1) * (power ? 1 : 1.1);
@@ -197,7 +197,7 @@
     const h = hash(`${inp.dt}|${p.t}|${p.x}|${p.z}|${power ? 1 : 0}|${inp.under == null ? "" : Math.round(inp.under * 100)}`);
     const J = ((h % 2001) / 1000) - 1, J2 = (((h >>> 11) % 1001) / 1000);
     let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 64 + 40 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12 - 9 * J2 * J2;
-    let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + under * 22 + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
+    let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + under * (under > 0 ? 25 : 22) + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
     const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
     if (la > 72) return { kind: "foul", q, qt, why: "popped back" };

@@ -10,7 +10,7 @@ companies that already reported still listed as upcoming, and the homepage laggi
     python3 tools/check_freshness.py --json     # machine-readable output
 
 Only reads; changes nothing. Exit code 1 when anything is STALE, 0 otherwise (WARN alone doesn't fail).
-Market times follow New York (NYSE) hours. Holidays live in pipeline/nyse.py (2026-2027); extend the list each year.
+Market times follow New York (NYSE) hours. Holidays live in pipeline/nyse.py (2026-2028); extend the list each year.
 """
 import argparse
 import json
