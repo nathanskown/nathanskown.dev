@@ -223,7 +223,7 @@
       var evs = j.events || [];
       if (L.kind === 'golf') return { lg: lg, events: evs.map(normGolf) };
       if (L.kind === 'tennis') return { lg: lg, events: evs.map(function (e) { return normTennis(e, lg); }) };
-      return { lg: lg, events: evs.map(function (e) { return normEvent(e, lg); }), week: j.week ? j.week.number : null, season: j.season || null };
+      return { lg: lg, events: evs.map(function (e) { return normEvent(e, lg); }), week: j.week ? j.week.number : null, season: j.season || (evs[0] || {}).season || null };
     });
   }
 

@@ -153,6 +153,7 @@ body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:50;bac
 .t .s-tab{min-height:36px;padding:0 12px;border:1px solid var(--line);background:#000;color:var(--dim);cursor:pointer;font:inherit;font-size:var(--fs);letter-spacing:.06em}
 .t .s-tab:hover{color:var(--hi);border-color:var(--a)}
 .t .s-tab.is-on{background:var(--a);border-color:var(--a);color:#000;text-shadow:none}
+.t .s-tab:disabled{opacity:.45;cursor:default;color:var(--dim);border-color:var(--line)}
 .s-input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);background:#000;color:var(--hi);font:inherit;font-size:var(--fs-lg)}
 .s-input:focus{border-color:var(--a);outline:0}
 .s-card{background:#000;border:1px solid var(--line);padding:10px 12px;min-width:0}
