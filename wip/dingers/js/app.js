@@ -44,11 +44,14 @@
     bat: [{ id: "ash", name: "Ash", color: "#d9b98a", rgb: [0.86, 0.7, 0.5], spec: 0.5, at: 0 }, { id: "maple", name: "Black maple", color: "#2b2623", rgb: [0.07, 0.065, 0.06], spec: 1.1, at: 7 },
       { id: "cherry", name: "Cherry", color: "#8b2f24", rgb: [0.42, 0.1, 0.07], spec: 0.9, at: 60 }, { id: "gold", name: "Gold bat", color: "#e8b730", rgb: [1, 0.72, 0.2], spec: 2.2, at: 365 }],
     helmet: [{ id: "gloss", name: "Gloss", color: "#4a6ed8", at: 0 }, { id: "matte", name: "Matte", color: "#2d3550", at: 3 }, { id: "chrome", name: "Chrome", color: "#c9d1dc", at: 30 }],
+    gloves: [{ id: "team", name: "Team colour", color: null, at: 0 }, { id: "black", name: "Black", color: "#1a1b20", rgb: [0.06, 0.06, 0.07], at: 5 },
+      { id: "white", name: "White", color: "#eeece6", rgb: [0.9, 0.89, 0.86], at: 21 }, { id: "red", name: "Red", color: "#c22a2a", rgb: [0.62, 0.08, 0.08], at: 45 },
+      { id: "gold", name: "Gold", color: "#e2b23a", rgb: [0.95, 0.68, 0.2], at: 200 }],
     cleats: [{ id: "black", name: "Black", color: "#15171c", rgb: [0.05, 0.05, 0.06], at: 0 }, { id: "white", name: "White", color: "#f1efe8", rgb: [0.92, 0.91, 0.88], at: 14 }, { id: "volt", name: "Volt", color: "#c8ff3d", rgb: [0.72, 1, 0.15], at: 100 }],
   };
-  const GEAR_NAME = { bat: "Bats", helmet: "Helmets", cleats: "Cleats" };
+  const GEAR_NAME = { bat: "Bats", helmet: "Helmets", gloves: "Batting gloves", cleats: "Cleats" };
   function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && g.at <= store.bestStreak) || GEAR[k][0]; }
-  function gear3D() { const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, cleats: gearPick("cleats").rgb }; }
+  function gear3D() { const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, gloves: gearPick("gloves").rgb || null, cleats: gearPick("cleats").rgb }; }
   function gear2D() { return { bat: gearPick("bat").color, helmet: myTeam().a, cleats: gearPick("cleats").color }; }
 
   /* ---------- teams and colours ---------- */
@@ -178,7 +181,7 @@
     const k = today(), d = fromKey(k), st = stats(), sc = S.challenge(k);
     const n = dayNo(k);
     $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "") + (st.winStreak > 1 ? ` · ${st.winStreak} wins in a row` : "");
-    $("homeJam").innerHTML = `Today: <b>${esc(sc.title)}.</b><br>${esc(sc.goal)}.`;
+    $("homeJam").innerHTML = `Today: <b>${esc((store.days[k] && store.days[k].title) || sc.title)}.</b><br>${esc(sc.goal)}.`; // a day already started keeps the situation it began with
     const day = store.days[k];
     $("playBtn").textContent = day && day.done ? `See today's result (${day.pts} pts)` : day && day.log.length ? "Continue today's challenge" : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
@@ -221,7 +224,7 @@
     $("lockerList").innerHTML = Object.keys(GEAR).map((k) => `<div class="dg-lk"><h3>${GEAR_NAME[k]}</h3><div class="dg-lk-row">` +
       GEAR[k].map((g) => {
         const open = g.at <= best, on = gearPick(k).id === g.id;
-        return `<button type="button" data-k="${k}" data-id="${g.id}" aria-pressed="${on}" ${open ? "" : "disabled"}><i style="background:${g.color}" aria-hidden="true"></i><span>${g.name}${open ? "" : `<small>${g.at}-day streak</small>`}</span></button>`;
+        return `<button type="button" data-k="${k}" data-id="${g.id}" aria-pressed="${on}" ${open ? "" : "disabled"}><i style="background:${g.color || myTeam().b}" aria-hidden="true"></i><span>${g.name}${open ? "" : `<small>${g.at}-day streak</small>`}</span></button>`;
       }).join("") + "</div></div>").join("");
   }
   function selectTab(which) {
@@ -463,7 +466,7 @@
         if (r.kind === "HR") z = 22;
       }
       const t = (ang * Math.PI) / 180;
-      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
+      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
     } else cur.bb = null;
     const tut = game.mode === "tutorial";
     // the camera, the board and the crowd: the board waits for the ball to land
@@ -478,7 +481,8 @@
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
     showCall(cur.call, cur.bb ? Math.min(900, cur.bb.dur * 0.55) : 0);
     const endsPA = r.paEnd || cur.out.gs.over || tut;
-    cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150);
+    const running = cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches; // let the runners finish their trip
+    cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150) + (running ? 700 : 0);
   }
   function showCall(c, delay) {
     const el = $("call");

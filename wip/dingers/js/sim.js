@@ -92,18 +92,18 @@
   /* ---------- the daily challenge ---------- */
   // late-game jams. ahead: how many runs the other team leads by. Bottom of the inning, so a lead wins it on the spot.
   const JAMS = [
-{ inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, title: "Tied in the ninth, leading off", short: "Tied, leading off the 9th" },
+{ inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, count: [2, 0], title: "Tied in the ninth, leading off, 2-0 count", short: "Tied, leading off the 9th, 2-0" },
     { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 1, title: "Tied in the tenth, runner on second, one out", short: "Tied in the 10th, runner on 2nd, 1 out" },
-    { inn: 9, ahead: 0, runners: [1, 0, 0], outs: 1, title: "Tied, runner on first, one out", short: "Tied, runner on 1st, 1 out" },
-    { inn: 11, ahead: 1, runners: [0, 1, 0], outs: 0, title: "Down one in the eleventh, runner on second", short: "Down 1 in the 11th, runner on 2nd" },
+    { inn: 9, ahead: 0, runners: [1, 0, 0], outs: 0, title: "Tied, runner on first, nobody out", short: "Tied, runner on 1st, 0 outs" },
+    { inn: 11, ahead: 1, runners: [0, 1, 0], outs: 0, count: [0, 2], title: "Down one in the eleventh, runner on second, 0-2 count", short: "Down 1 in the 11th, runner on 2nd, 0-2" },
     { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 1, title: "Down two, second and third, one out", short: "Down 2, runners on 2nd and 3rd, 1 out" },
     { inn: 9, ahead: 2, runners: [1, 1, 1], outs: 1, title: "Down two, bases loaded, one out", short: "Down 2, bases loaded, 1 out" },
-    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 0, title: "Down one, runner on third, nobody out", short: "Down 1, runner on 3rd, 0 outs" },
+    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 1, title: "Down one, runner on third, one out", short: "Down 1, runner on 3rd, 1 out" },
     { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 1, title: "Down one, first and second, one out", short: "Down 1, runners on 1st and 2nd, 1 out" },
     { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 1, title: "Down one, tying run on second, one out", short: "Down 1, runner on 2nd, 1 out" },
     { inn: 9, ahead: 1, runners: [1, 0, 0], outs: 0, title: "Down one, runner on first, nobody out", short: "Down 1, runner on 1st, 0 outs" },
-    { inn: 12, ahead: 1, runners: [0, 1, 0], outs: 1, count: [0, 1], title: "Down one in the twelfth, runner on second, one out, 0-1 count", short: "Down 1 in the 12th, runner on 2nd, 1 out, 0-1" },
-    { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, title: "Down one, first and third, one out", short: "Down 1, runners on 1st and 3rd, 1 out" },
+    { inn: 12, ahead: 1, runners: [0, 1, 0], outs: 1, count: [1, 0], title: "Down one in the twelfth, runner on second, one out, 1-0 count", short: "Down 1 in the 12th, runner on 2nd, 1 out, 1-0" },
+    { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, count: [0, 2], title: "Down one, first and third, one out, 0-2 count", short: "Down 1, runners on 1st and 3rd, 1 out, 0-2" },
   ];
   // closers. velo is the fastball; the other pitches are slower by their dv
   const CLOSERS = [

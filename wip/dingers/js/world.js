@@ -1123,6 +1123,15 @@
   PP.sculpt = function (J) {
     if (!this.pantsS || this.pantsS.hidden) return;
     if (this.role === "field" && (this.tick = (this.tick || 0) + 1) % 2) return; // distant fielders: every other frame
+    // nobody sees a player outside the camera's view: skip his rebuild (he's rebuilt the moment he's back in frame)
+    const cam = this.st.cam;
+    if (cam && this.role !== "batter" && this.role !== "pitcher") {
+      const e = cam.eye, d = V.sub(V.add(this.pos || [0, 0, 0], [0, 3, 0]), e), L = V.len(d), cv = this.st.cv;
+      if (L > 8) {
+        const asp = cv && cv.clientHeight ? cv.clientWidth / cv.clientHeight : 1, half = Math.atan(Math.tan(((cam.fov || 40) * Math.PI) / 360) * Math.sqrt(1 + asp * asp));
+        if (V.dot(V.mul(d, 1 / L), V.norm(V.sub(cam.at, e))) < Math.cos(Math.min(1.5, half + 0.12 + 6 / L))) return;
+      }
+    }
     // a body that hasn't moved since the last rebuild (a set fielder, the catcher's squat between pitches) keeps its mesh:
     // the joints are compared to the last build at a precision finer than a pixel at any of these camera distances
     const q = (p) => `${Math.round(p[0] * 60)},${Math.round(p[1] * 60)},${Math.round(p[2] * 60)}`;
@@ -1221,7 +1230,7 @@
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
     this.batter = new Person(this, this.lookFor(team, true, {
-      helmet: true, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: h(team.b), backTex, chestTex, skin: 1, eyeBlack: true, whiskers: "stubble",
+      helmet: true, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), backTex, chestTex, skin: 1, eyeBlack: true, whiskers: "stubble",
     }), { role: "batter", face: true });
     const oppLook = (k) => this.lookFor(opp, false, { mitt: true, chestTex: oppChest, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a) });
     this.oppA = h(opp.a);
@@ -1230,6 +1239,9 @@
     this.ump = new Person(this, { jersey: [0.03, 0.04, 0.07], pants: [0.12, 0.13, 0.15], under: [0.03, 0.04, 0.07], socks: [0.02, 0.02, 0.03], cleats: [0.02, 0.02, 0.02], skin: SKINS[0], lid: [0.02, 0.025, 0.04], mask: true, chest: [0.02, 0.025, 0.04] }, { role: "ump" });
     this.fielders = [];
     for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, oppLook(k + 4), { role: "field", shadow: k < 4 }));
+    // base runners: your club, batting helmets on, one for each base
+    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(team, true, { helmet: true, lid: h(team.a), chestTex, skin: (k + 2) % SKINS.length, batGlove: h(team.b) }), { role: "field", shadow: true }));
+    this.runners.forEach((p) => p.hide(true));
     this.cast = this.items.slice(before);
     this.gear = c.gear;
   };
@@ -1293,6 +1305,67 @@
       p.pose(pose);
     });
   };
+  /* ---------- base runners ----------
+     Rules feet. Bases in order: home, first, second, third, home. A runner takes a lead toward the next base and
+     leans in with each pitch; on a ball in play everyone runs to where the rules put them (a fly ball out holds them
+     until the catch). A runner who is put out goes to the next base and then leaves the field. */
+  const BASES = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
+  const LEAD = [0, 12, 15, 9];
+  const along = (b, d) => { // a point d feet past base b on the way around
+    let i = b; while (d > 90 && i < 4) { d -= 90; i++; }
+    if (i >= 4) return BASES[4].slice();
+    const a = BASES[i], c = BASES[i + 1]; return [a[0] + ((c[0] - a[0]) * d) / 90, a[1] + ((c[1] - a[1]) * d) / 90];
+  };
+  SP.placeRunners = function (on) {
+    this.runPlan = null; this.runKey = null;
+    (this.runners || []).forEach((p, i) => {
+      const b = i + 1, here = !!on[i];
+      p.hide(!here); p.rs = here ? { b, d: LEAD[b], at: along(b, LEAD[b]), ph: 0, vk: 0, yaw: null, gone: false } : null;
+    });
+  };
+  SP.runPlay = function (st, dt) {
+    if (!this.runners) return;
+    const bb = st.bb && !st.bb.foul && st.bb.rb ? st.bb : null;
+    const key = bb ? `${bb.to.x}|${bb.to.y}|${bb.dur}` : null;
+    if (key !== this.runKey) {
+      this.runKey = key; this.runPlan = null;
+      if (bb) { // match runners (lead first) to where the rules say they end up
+        const before = [3, 2, 1].filter((b) => bb.rb[b - 1]), dest = [];
+        for (let k = 0; k < bb.runs; k++) dest.push(4);
+        [3, 2, 1].forEach((b) => { if (bb.ra[b - 1]) dest.push(b); });
+        if (bb.reach || bb.runs > before.length) dest.pop(); // the batter takes the last base reached (or his own run)
+        const T = Math.max(0.6, (bb.dur || 1500) / 1000), wait = bb.out && !bb.ground ? T : 0.12;
+        const plan = {};
+        before.forEach((b, k) => { const to = dest[k]; plan[b] = to != null && to >= b ? { to, out: false } : { to: Math.min(4, b + 1), out: true }; });
+        let far = 0; for (const b in plan) far = Math.max(far, (plan[b].to - b) * 90 - LEAD[b]);
+        this.runPlan = { t0: this.time, wait, plan, speed: clamp(far / (T + 1.6 - wait), 30, 60) };
+      }
+    }
+    const rp = this.runPlan, T = rp ? this.time - rp.t0 : 0;
+    this.runners.forEach((p, i) => {
+      const r = p.rs; if (!r || r.gone) return;
+      const b = i + 1, go = rp && rp.plan[b] && T > rp.wait;
+      let moving = false, dir = null;
+      if (go) {
+        const pl = rp.plan[b], end = (pl.to - b) * 90, step = rp.speed * dt;
+        if (r.d < end) { const was = along(b, r.d); r.d = Math.min(end, r.d + step); r.at = along(b, r.d); dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true; r.ph += (step / 6.5) * Math.PI * 2; }
+        else if (pl.out || pl.to === 4) { r.doneT = r.doneT == null ? T : r.doneT; if (T - r.doneT > (pl.out ? 0.9 : 0.5)) { r.gone = true; p.hide(true); return; } }
+      } else if (!rp) { // the lead: a shuffle off the bag as the pitch comes, then back
+        const want = LEAD[b] + (st.s != null ? 3.5 : st.wind ? 2 * st.wind : 0);
+        r.d += clamp(want - r.d, -8 * dt, 8 * dt); r.at = along(b, r.d);
+      }
+      r.vk = lerp(r.vk, moving ? 1 : 0, 1 - Math.exp(-dt * 10));
+      // face where he runs; standing, square to the plate side of the infield with the pitcher in view
+      const nb = BASES[Math.min(4, b + 1)], face = dir || [-r.at[0] * 0.6 + (nb[0] - r.at[0]) * 0.1, 60.5 - r.at[1]];
+      const fw = P(face[0], face[1], 0), want = Math.atan2(fw[0], fw[2]), cur = r.yaw == null ? want : r.yaw;
+      let dy = want - cur; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+      r.yaw = cur + dy * (1 - Math.exp(-dt * 10));
+      p.place(P(r.at[0], r.at[1], 0), r.yaw, false);
+      const ready = readyPose(this.time + i * 0.9, 0.8);
+      p.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, Math.min(1, r.vk)), clamp(r.vk * 3, 0, 1)) : ready);
+    });
+  };
+
   // who goes after the ball, where, and when the play happens
   SP.planPlay = function (bb) {
     const F = this.fieldHome, T = Math.max(0.6, (bb.dur || 1500) / 1000), land = [bb.to.x, bb.to.y], air = !bb.ground;
@@ -1329,9 +1402,11 @@
     if (ab.shift === "shift") pos = [[pullSide * -55, 95], [pullSide * 8, 138], [pullSide * 40, 130], [pullSide * 72, 98], [pullSide * 150, 275], [pullSide * 40, 310], [pullSide * -140, 270]];
     if (ab.shift === "in") pos = [[52, 72], [20, 92], [-20, 92], [-52, 72], [-160, 250], [0, 295], [160, 250]];
     if (ab.shift === "deep") pos = [[62, 86], [30, 128], [-30, 128], [-62, 86], [-185, 285], [0, 340], [185, 285]];
+    if (ab.runners && ab.runners[0] && ab.shift !== "shift") pos[0] = [69, 60]; // the first baseman holds the runner on
     this.fieldHome = pos.map((q) => q.slice());
     this.fielders.forEach((p, i) => { const [x, f] = pos[i]; const w = P(x, f, 0); p.place(w, Math.atan2(-w[0], -w[2]), false); p.fs = null; });
     this.play = null; this.playKey = null;
+    this.placeRunners(ab.runners || [0, 0, 0]);
     const R = ab.bh === "R";
     this.batter.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); // a step off the plate keeps the sightline open
     this.batter.look.flapSide = 1;
@@ -1501,6 +1576,7 @@
       // fielders get set as the pitcher delivers
       const crouch = sm((w - 0.6) / 0.4) * (1 - sm((f - 0.6) / 0.4));
       this.fieldPlay(st, dt, crouch);
+      this.runPlay(st, dt);
       this.ump.pose(umpPose(this.time));
       // the catcher sets a target and reaches for the pitch
       let glove = null;
