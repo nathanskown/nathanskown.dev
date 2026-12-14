@@ -281,6 +281,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 @keyframes dg-pop2 { from { opacity: 0; transform: scale(.6); } }
 .dg-day-emoji { margin: 2px 0; font-size: 28px; letter-spacing: 6px; line-height: 1.1; }
 .dg-day-emoji span { display: inline-block; margin: 0 7px; animation: dg-pop2 .5s var(--spring) both; }
+.dg-day-key { margin: 0; font-size: var(--fs-xs); color: var(--dim); line-height: 1.5; }
 .dg-day-line { margin: 0; font-weight: 700; }
 .dg-day-like { margin: 0; color: var(--dim); font-style: italic; }
 .dg-day-abs { margin: 4px 0; padding: 0; list-style: none; display: grid; gap: 4px; text-align: left; }
@@ -294,6 +295,14 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-day-btns.is-tut { grid-template-columns: 1fr; }
 .dg-share-msg { margin: 0; min-height: 1.2em; font-size: var(--fs-sm); color: var(--good); white-space: pre-line; }
 .dg-share-msg:empty { display: none; }
+
+/* phones: once the pitch is coming, the swing-type toggle steps aside and Swing becomes one big button */
+@media (pointer: coarse) and (max-width: 899px) {
+  [data-phase="windup"] .dg-go, [data-phase="flight"] .dg-go { grid-template-columns: 1fr; }
+  [data-phase="windup"] .dg-sw, [data-phase="flight"] .dg-sw { display: none; }
+  [data-phase="windup"] .dg-pitch, [data-phase="flight"] .dg-pitch { min-height: 84px; font-size: 30px; touch-action: manipulation; }
+  [data-phase="windup"] .dg-pitch kbd, [data-phase="flight"] .dg-pitch kbd { display: none; }
+}
 
 /* wipe transition between at-bats and screens */
 .dg-wipe { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; visibility: hidden; }
@@ -358,6 +367,8 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 }
 @media (max-width: 479px) {
   .dg-no-d { display: none; }
+  .dg-day-emoji { font-size: 24px; letter-spacing: 3px; }
+  .dg-day-emoji span { margin: 0 3px; }
   [data-screen="play"] .dg-brand-w, [data-screen="day"] .dg-brand-w { display: none; }
   .dg-top { gap: 8px; }
 }

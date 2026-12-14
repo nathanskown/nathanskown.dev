@@ -261,7 +261,7 @@
   /* ---------- frame ---------- */
   Field.prototype.ballAt = function (ab, s) { return S.pitchPos(ab, s); };
   Field.prototype.drawBall = function (ctx, w, scale) {
-    const q = this.P(w.x, w.y, w.z), r = Math.max(2.6, this.f * 0.13 * (scale || 1) / Math.max(1, w.y - CAM.y));
+    const q = this.P(w.x, w.y, w.z), r = Math.max(4, this.f * 0.2 * (scale || 1) / Math.max(1, w.y - CAM.y)); // bigger than life, for phones
     const sh = this.P(w.x, w.y, 0);
     ctx.fillStyle = "rgba(10,20,10,.28)"; ctx.beginPath(); ctx.ellipse(sh[0], sh[1], r * 1.1, r * 0.35, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "#fbf8ef"; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 1;

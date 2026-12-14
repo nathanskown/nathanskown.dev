@@ -99,7 +99,7 @@
   function summary(log, end) {
     let pts = 0, hits = 0, hr = 0, runs = 0;
     for (const e of log) { pts += e.pts; if (e.res.hit) hits++; if (e.res.kind === "HR") hr++; runs += e.res.runs || 0; }
-    return { pts, hits, hr, runs, pitches: log.length, end, rank: S.rank(pts, end), headline: S.HEADLINE[end] || "" };
+    return { pts, hits, hr, runs, pitches: log.length, end, rank: S.rank(pts, end, { hr }), headline: S.HEADLINE[end] || "" };
   }
   function stats() {
     const done = Object.keys(store.days).filter((k) => store.days[k].done).sort();
@@ -111,9 +111,16 @@
     while (onTime.has(k)) { streak++; k = addDays(k, -1); }
     let run = 0, bestRun = 0, prev = null;
     for (const d of [...onTime].sort()) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; bestRun = Math.max(bestRun, run); prev = d; }
+    // win streak: walk-offs on the day, in a row. A loss, a tie or a missed day ends it; today still unplayed doesn't.
+    const won = (d) => onTime.has(d) && store.days[d].end === "win";
+    let wk = today(), winStreak = 0;
+    if (!onTime.has(wk)) wk = addDays(wk, -1);
+    while (won(wk)) { winStreak++; wk = addDays(wk, -1); }
+    let wrun = 0, bestWin = 0, wprev = null;
+    for (const d of [...onTime].sort()) { wrun = won(d) ? (wprev && addDays(wprev, 1) === d ? wrun + 1 : 1) : 0; bestWin = Math.max(bestWin, wrun); wprev = won(d) ? d : null; }
     bestRun = Math.max(bestRun, store.bestStreak || 0);
     if (bestRun !== store.bestStreak) { store.bestStreak = bestRun; save(); }
-    return { played: done.length, avg: done.length ? Math.round(sum / done.length) : 0, best, wins, ties, hr, streak, bestStreak: bestRun, winPct: done.length ? Math.round((wins / done.length) * 100) : 0 };
+    return { played: done.length, avg: done.length ? Math.round(sum / done.length) : 0, best, wins, ties, hr, streak, bestStreak: bestRun, winStreak, bestWin, winPct: done.length ? Math.round((wins / done.length) * 100) : 0 };
   }
 
   /* ---------- the tutorial: four scripted pitches ---------- */
@@ -168,7 +175,7 @@
   function renderHome() {
     const k = today(), d = fromKey(k), st = stats(), sc = S.challenge(k);
     const n = dayNo(k);
-    $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "");
+    $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "") + (st.winStreak > 1 ? ` · ${st.winStreak} wins in a row` : "");
     $("homeJam").innerHTML = `Today: <b>${esc(sc.title)}.</b><br>${esc(sc.goal)}.`;
     const day = store.days[k];
     $("playBtn").textContent = day && day.done ? `See today's result (${day.pts} pts)` : day && day.log.length ? "Continue today's challenge" : "Play today's challenge";
@@ -659,9 +666,9 @@
     const chased = pa.find((e) => e.inp.action === "swing" && !S.isStrike(e.ab.pitch));
     const looked = pa.find((e) => e.inp.action === "take" && S.isStrike(e.ab.pitch) && e.ab.s === 2);
     if (r.kind === "HR") return `<b>Crushed.</b> ${r.dist} ft at ${Math.round(r.ev)} mph off a ${P.name.toLowerCase()} ${where(last.ab.pitch)}.`;
-    if (looked) return `<b>Tip:</b> with two strikes, protect the plate. That ${S.PITCHES[looked.ab.pitch.t].name.toLowerCase()} was ${where(looked.ab.pitch)}, a strike. Contact swings help there.`;
+    if (looked) return `<b>Tip:</b> with two strikes, protect the plate. That ${S.PITCHES[looked.ab.pitch.t].name.toLowerCase()} was ${where(looked.ab.pitch)}, a strike. A Contact swing fouls off more of those.`;
     if (chased) return `<b>Tip:</b> the ${S.PITCHES[chased.ab.pitch.t].name.toLowerCase()} you swung at was ${where(chased.ab.pitch)}: a ball if you let it go. Watch where the trail starts.`;
-    if (i.action === "swing" && Math.abs(i.dt) > S.perfectWin(i.touch)) return `<b>Tip:</b> you were ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"} on the ${P.name.toLowerCase()}. ${i.dt < 0 ? "Off-speed pitches arrive later than they look: wait on them." : "Fastballs get on you fast: start the swing a touch sooner."}`;
+    if (i.action === "swing" && Math.abs(i.dt) > S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t))) return `<b>Tip:</b> you were ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"} on the ${P.name.toLowerCase()}. ${i.dt < 0 ? "Off-speed pitches arrive later than they look: wait on them." : "Fastballs get on you fast: start the swing a touch sooner."}`;
     if (i.action === "swing" && r.la != null && r.la < 8) return `<b>Tip:</b> that was on the ground. Tap a little under the ball to lift it.`;
     if (i.action === "swing" && r.la != null && r.la > 42) return `<b>Tip:</b> under it. Tap closer to the ball (or a touch above it) for a line drive.`;
     return `It was a <b>${last.ab.pitch.mph} mph ${P.name.toLowerCase()}</b>, ${where(last.ab.pitch)}.`;
@@ -680,11 +687,11 @@
     if (r.runs) bits.push(`${r.runs} run${r.runs > 1 ? "s" : ""} score${r.runs > 1 ? "" : "s"}`);
     $("rLine").textContent = bits.join(" · ");
     $("rPitches").innerHTML = pa.map(pitchWord).join("");
-    const left = gs.over ? (gs.end === "win" ? `Final: ${gs.us}-${gs.them}. You walked it off.` : gs.end === "tie" ? `Three outs, but you tied it ${gs.us}-${gs.them}. Extra innings.` : `Three outs. Final: ${gs.them}-${gs.us}.`)
+    const left = gs.over ? (gs.end === "win" ? `Final: ${gs.us}-${gs.them}. You walked it off.` : gs.end === "tie" ? `Three outs, but you tied it ${gs.us}-${gs.them}. Extra innings.` : gs.us === gs.them ? `Three outs, still tied ${gs.us}-${gs.them}. No walk-off today.` : `Three outs. Final: ${gs.them}-${gs.us}.`)
       : `Now: ${gs.outs} out${gs.outs === 1 ? "" : "s"}, ${gs.runners.some(Boolean) ? ["first", "second", "third"].filter((_, i) => gs.runners[i]).join(" and ").replace(/^/, "runner" + (gs.runners.filter(Boolean).length > 1 ? "s on " : " on ")) : "bases empty"}, ${gs.us === gs.them ? "tied" : `down ${gs.them - gs.us}`}.`;
     $("rNote").innerHTML = `${tipFor(pa)}<br><span class="dg-r-now">${esc(left)}</span>`;
     const i = last.inp;
-    $("filmCap").textContent = i.action === "swing" ? (Math.abs(i.dt) <= S.perfectWin(i.touch) ? `Swing on time (${i.dt > 0 ? "+" : ""}${i.dt} ms)` : `Swing ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"}`) + (r.contact ? " · contact point circled" : "") : "No swing";
+    $("filmCap").textContent = i.action === "swing" ? (Math.abs(i.dt) <= S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t)) ? `Swing on time (${i.dt > 0 ? "+" : ""}${i.dt} ms)` : `Swing ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"}`) + (r.contact ? " · contact point circled" : "") : "No swing";
     $("nextLbl").textContent = gs.over ? "See the final" : "Next batter";
     $("result").hidden = false;
     renderDots();
@@ -698,7 +705,7 @@
     cancelAnimationFrame(filmT);
     if (!game || !game.log.length || $("result").hidden) return;
     const e = game.log[game.log.length - 1];
-    const rec = { action: e.inp.action, dt: e.inp.dt, touch: e.inp.touch, res: e.res, sitF: e.inp.sit ? (e.inp.sit === S.PITCHES[e.ab.pitch.t].fam ? 1.45 : 0.72) : 1 };
+    const rec = { action: e.inp.action, dt: e.inp.dt, touch: e.inp.touch, res: e.res, sitF: e.inp.action === "swing" ? S.winFactor(e.inp, e.ab.pitch.t) : 1 };
     const start = performance.now(), dur = reduceMQ.matches ? 0 : 1100;
     const step = () => {
       if ($("result").hidden) return;
@@ -725,9 +732,15 @@
     if (sum.pitches >= 12) return "You made him work. Tomorrow the pitches will fall your way.";
     return "The closer won this one. Shake it off: there's a new jam tomorrow.";
   }
-  function shareText(no, log, sum) {
-    const em = paOf(log).map((pa) => pa.map((e) => e.res.emoji).join("")).join(" ");
-    return `Dingers No. ${no} · ${sum.headline}\n${em}\n${sum.pts} pts · ${sum.rank}\nnathanskown.dev/dingers`;
+  // the result first, in one line anyone can compare, then the jam, the squares, and the extras
+  function resultLine(sum) {
+    const n = `${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
+    return sum.end === "win" ? `Walk-off in ${n}` : sum.end === "tie" ? `Tied it up in ${n}` : `Fell short in ${n}`;
+  }
+  function shareText(no, log, sum, sc, live) {
+    const em = paOf(log).map((pa) => pa.map((e) => S.emoji(e.res)).join("")).join(" ");
+    const st = stats(), streak = live && st.winStreak > 1 ? ` · ${st.winStreak}-day win streak` : "";
+    return `Dingers No. ${no} · ${resultLine(sum)}\n${sc.short || sc.title}\n${em}\n${sum.rank} · ${sum.pts} pts${streak}\nnathanskown.dev/dingers`;
   }
   function showDay() {
     const go = () => {
@@ -739,17 +752,19 @@
       else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
       $("dScore").textContent = "0";
       $("dAvg").textContent = tut ? "You're ready for the daily challenge." : `${game.sc.title}.`;
-      const end = $("dEnding"); end.textContent = tut ? "Graduated" : sum.headline; end.className = tut || sum.end === "win" ? "is-hr" : sum.end === "tie" ? "is-2b" : "";
+      const end = $("dEnding"); end.textContent = tut ? "Graduated" : resultLine(sum); end.className = tut || sum.end === "win" ? "is-hr" : sum.end === "tie" ? "is-2b" : "";
       $("dRank").textContent = tut ? "Rookie" : sum.rank; $("dRank").hidden = false;
       const pas = paOf(log);
-      $("dEmoji").innerHTML = pas.map((pa, i) => `<span style="animation-delay:${0.5 + i * 0.12}s">${pa.map((e) => e.res.emoji).join("")}</span>`).join(" ");
+      $("dEmoji").innerHTML = pas.map((pa, i) => `<span style="animation-delay:${0.5 + i * 0.12}s">${pa.map((e) => S.emoji(e.res)).join("")}</span>`).join(" ");
       $("dEmoji").setAttribute("aria-label", pas.map((pa, i) => `Batter ${i + 1}: ${pa[pa.length - 1].res.banner}`).join(", "));
       $("dEmoji").setAttribute("role", "img");
+      $("dKey").hidden = tut;
+      $("dKey").textContent = S.EMOJI_KEY.map(([e, w]) => `${e} ${w}`).join("  ·  ");
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
       $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
-      $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, p = pa.reduce((a, e) => a + e.pts, 0); return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => e.res.emoji).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>`; }).join("");
+      $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, p = pa.reduce((a, e) => a + e.pts, 0); return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => S.emoji(e.res)).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>`; }).join("");
       $("shareBtn").textContent = tut ? "Play today's challenge" : "Share";
-      $("shareBtn").dataset.text = tut ? "" : shareText(no, log, sum);
+      $("shareBtn").dataset.text = tut ? "" : shareText(no, log, sum, game.sc, game.day && game.day.live !== false);
       $("shareMsg").textContent = "";
       $("dStatsBtn").hidden = tut;
       show("day"); $("dots").innerHTML = ""; tick();
@@ -763,7 +778,7 @@
         else SND.play(sum && sum.end === "lose" ? "groan" : "roar", false);
       }
       $("day").focus({ preventScroll: true });
-      say(`${$("dTitle").textContent}. ${tut ? "Practice complete." : `${sum.headline} ${sum.pts} points. ${sum.rank}.`}`);
+      say(`${$("dTitle").textContent}. ${tut ? "Practice complete." : `${resultLine(sum)}. ${sum.pts} points. ${sum.rank}.`}`);
     };
     if (app.dataset.screen === "play") wipe("Final", game.mode === "tutorial" ? "Practice" : `No. ${dayNo(game.key)}`, go);
     else go();
@@ -782,7 +797,7 @@
   let calMonth = null;
   function openStats() {
     const s = stats();
-    const cells = [["Played", s.played], ["Walk-offs", s.wins], ["Win %", s.winPct + "%"], ["Streak", s.streak], ["Best streak", s.bestStreak], ["Best day", s.best], ["Avg points", s.avg], ["Homers", s.hr]];
+    const cells = [["Played", s.played], ["Walk-offs", s.wins], ["Win %", s.winPct + "%"], ["Homers", s.hr], ["Play streak", s.streak], ["Best play streak", s.bestStreak], ["Win streak", s.winStreak], ["Best win streak", s.bestWin]];
     $("statsGrid").innerHTML = cells.map(([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`).join("");
     const t = fromKey(today()); calMonth = calMonth || { y: t.getFullYear(), m: t.getMonth() };
     renderCal();
@@ -842,6 +857,10 @@
   $("calNext").addEventListener("click", () => moveCal(1));
   $("shareBtn").addEventListener("click", share);
   $("pitchBtn").addEventListener("click", (e) => (phase === "idle" ? throwPitch() : swing(stampOf(e), true, null)));
+  // on a phone the big Swing button swings the moment your finger lands, like a tap on the field
+  $("pitchBtn").addEventListener("pointerdown", (e) => {
+    if (phase === "flight" && (e.pointerType === "touch" || e.pointerType === "pen")) { e.preventDefault(); swing(stampOf(e), true, null); }
+  });
   $("nextBtn").addEventListener("click", next);
   $("filmBtn").addEventListener("click", film);
   $("resumeBtn").addEventListener("click", resume);
