@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-13T22:47:55+00:00",
+ "updated": "2026-12-14T03:56:26+00:00",
  "items": [
+  {
+   "at": "2026-12-14T03:56:05+00:00",
+   "msg": "Dingers: daily late-game challenge in a 3D ballpark (WIP)"
+  },
   {
    "at": "2026-12-13T22:39:55+00:00",
    "msg": "Sports bots take turns: history joins the refresh queue (audit SP-C2)"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T14:53:41+00:00",
    "msg": "What's new: long titles end at a word and wrap (audit S-M2)"
-  },
-  {
-   "at": "2026-12-11T14:52:59+00:00",
-   "msg": "Phones: 44px minimum for Markets and Sports controls; WIP status reads as text (audit S-M4)"
   }
  ]
 }
