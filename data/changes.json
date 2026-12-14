@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-14T17:18:28+00:00",
+ "updated": "2026-12-14T17:41:31+00:00",
  "items": [
+  {
+   "at": "2026-12-14T17:41:11+00:00",
+   "msg": "Dingers: Lift swing"
+  },
+  {
+   "at": "2026-12-14T17:41:11+00:00",
+   "msg": "Dingers: finger-sized aiming, launch angle readout, animated walks; NYSE 2028 holidays"
+  },
   {
    "at": "2026-12-14T17:18:06+00:00",
    "msg": "Dingers: batter runs it out, park home-run shows, two-strike nudge, fuller flat view"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-13T14:26:48+00:00",
    "msg": "Track record: load 31 KB of props summaries instead of the 590 KB props files (audit S-M5)"
-  },
-  {
-   "at": "2026-12-13T14:24:29+00:00",
-   "msg": "Game pages: their own title, description and one canonical address (audit S-M3)"
-  },
-  {
-   "at": "2026-12-13T14:23:28+00:00",
-   "msg": "Markets: source and date on index membership, every Digest panel, and the tape's movers (audit F-M5)"
   }
  ]
 }
