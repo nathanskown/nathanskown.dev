@@ -23,7 +23,9 @@ Terminal style everywhere, including one-off pages like About and Career:
   grandparent lines; profiles lead with headline facts. Don't restyle it to match the site.
 - **Exception: the Dingers game (`/wip/dingers/`)** has its own design on purpose (owner's choice): a 3D night-game
   ballpark drawn with WebGL (`js/engine.js`, `js/world.js`), broadcast-style glass panels, system condensed fonts and
-  the player's chosen team colours (names and colours only, no club logos). No terminal chrome. Its text-size names
+  the real clubs as close to life as possible (owner's choice): real names, colours, home whites and road greys,
+  pinstripes, jersey wordmarks and cap letters in generic lettering, and each home park's wall. Club logo artwork is
+  never drawn or copied (trademarks); only official licensed image files the owner supplies may add logos. No terminal chrome. Its text-size names
   and contrast rules still apply. Don't restyle it to match the site.
 - Black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
   No other fonts. Fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. No light mode, no rounded cards, no gradients-as-decoration, no stock photos.

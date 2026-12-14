@@ -103,10 +103,30 @@
   ];
   function pitcherPose(w, f) { return f > 0 ? keyed(PF, f) : keyed(PK, w); }
   if (/[?&]debug\b/.test(location.search)) self.__poses = { batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
+  if (/[?&]debug\b/.test(location.search)) setTimeout(() => { self.__decals = { chestDecal, capDecal }; });
   function readyPose(t, crouch) { // infielders and outfielders
     const b = Math.sin(t * 1.7) * 0.04, c = crouch || 0;
     return { pelvis: [0, 2.75 - 0.35 * c + b, -0.1], hipYaw: 0, chestYaw: 0, lean: 0.35 + 0.3 * c, tilt: 0, footL: [0.95, 0, 0], footR: [-0.95, 0, 0], fyL: 0.3, fyR: -0.3,
       gHand: [0.55, 2.55 - 0.2 * c, 0.75], tHand: [-0.55, 2.55 - 0.2 * c, 0.75], head: 0, kneeOut: 0.6 };
+  }
+  // a fielder on the move (local: +z = the way he faces, +x = glove side). ph: stride phase, k: 0 standing to 1 sprinting
+  function runPose(ph, k) {
+    const sL = Math.sin(ph), cL = Math.cos(ph), st = 1.25 * k, lift = 0.75 * k;
+    return { pelvis: [0, 2.95 - 0.12 * k + Math.abs(Math.sin(ph)) * 0.12 * k, 0], hipYaw: -0.15 * sL * k, chestYaw: 0.2 * sL * k, lean: 0.12 + 0.3 * k, tilt: 0,
+      footL: [0.42, Math.max(0, cL) * lift, sL * st], footR: [-0.42, Math.max(0, -cL) * lift, -sL * st], fyL: 0, fyR: 0,
+      gHand: [0.75, 3.65 + 0.35 * Math.max(0, -sL) * k, 0.3 - sL * 0.95 * k], tHand: [-0.75, 3.65 + 0.35 * Math.max(0, sL) * k, 0.3 + sL * 0.95 * k], head: 0, kneeOut: 0.25 };
+  }
+  // fielding the ball: a catch above the head, a scoop low in front, or a throw (u: 0 arm back to 1 follow-through)
+  function catchPose(high) {
+    return high ? { pelvis: [0, 3.0, 0], hipYaw: 0, chestYaw: 0, lean: -0.05, tilt: 0, footL: [0.55, 0, 0.35], footR: [-0.55, 0, -0.3], fyL: 0.1, fyR: -0.2, gHand: [0.35, 6.55, 0.85], tHand: [-0.05, 6.0, 0.9], head: 0, kneeOut: 0.3 }
+      : { pelvis: [0, 1.95, -0.25], hipYaw: 0, chestYaw: 0, lean: 1.0, tilt: 0, footL: [1.05, 0, 0.35], footR: [-1.05, 0, -0.1], fyL: 0.4, fyR: -0.4, gHand: [0.3, 0.55, 1.75], tHand: [-0.15, 0.8, 1.6], head: -0.1, kneeOut: 0.9 };
+  }
+  function throwPose(u) {
+    return keyed([
+      [0, { pelvis: [0, 2.9, 0], hipYaw: -1.2, chestYaw: -1.35, lean: 0.05, tilt: 0.05, footL: [0.4, 0, 1.4], footR: [-0.45, 0, -0.4], fyL: -0.3, fyR: -1.3, gHand: [0.9, 4.9, 1.5], tHand: [-1.6, 5.1, -0.9], head: 1.3, kneeOut: 0.4 }],
+      [0.55, { pelvis: [0, 2.8, 0.5], hipYaw: -0.2, chestYaw: -0.1, lean: 0.35, tilt: -0.1, footL: [0.4, 0, 1.6], footR: [-0.45, 0.3, 0.1], fyL: -0.1, fyR: -0.8, gHand: [0.7, 3.9, 1.0], tHand: [-0.5, 5.6, 1.9], head: 0.2, kneeOut: 0.4 }],
+      [1, { pelvis: [0, 2.7, 0.8], hipYaw: 0.3, chestYaw: 0.5, lean: 0.7, tilt: -0.1, footL: [0.4, 0, 1.6], footR: [-0.5, 0.6, 0.9], fyL: 0, fyR: -0.4, gHand: [0.5, 3.4, 0.9], tHand: [0.6, 2.9, 1.9], head: 0, kneeOut: 0.4 }],
+    ], u);
   }
   function catcherPose(glove) {
     return { pelvis: [0, 1.5, -0.35], hipYaw: 0, chestYaw: 0, lean: 0.3, tilt: 0, footL: [0.95, 0, 0.15], footR: [-0.95, 0, 0.15], fyL: 0.5, fyR: -0.5,
@@ -126,13 +146,46 @@
     x.font = `800 150px ${DISPLAY}`; x.lineWidth = 12; x.strokeStyle = edge; x.strokeText(String(num), 128, 150); x.fillStyle = fill; x.fillText(String(num), 128, 150);
     return c;
   }
-  function chestDecal(word, fill, edge) {
-    const c = canvas(512, 160), x = c.getContext("2d"), w = String(word).slice(0, 14);
+  // the word across the jersey, in the club's style: a flowing script with an underline tail, or arched block capitals.
+  // Generic lettering only: no club logo is copied
+  const OLD = "'Old English Text MT','Goudy Text MT','Lucida Blackletter',Georgia,'Times New Roman',serif";
+  const SCRIPT = "'Snell Roundhand','Brush Script MT','Segoe Script','Lucida Handwriting',cursive";
+  function chestDecal(word, fill, edge, style) {
+    const c = canvas(512, 160), x = c.getContext("2d"), w = String(word || "").slice(0, 14);
     x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
-    const size = Math.min(110, 760 / Math.max(4, w.length));
-    x.font = `italic 800 ${size}px ${DISPLAY}`;
-    x.save(); x.translate(256, 86); x.transform(1, 0, -0.18, 1, 0, 0);
-    x.lineWidth = 10; x.strokeStyle = edge; x.strokeText(w, 0, 0); x.fillStyle = fill; x.fillText(w, 0, 0); x.restore();
+    if (style === "o") { // one big old-style letter (Detroit's home chest)
+      x.font = `700 150px ${OLD}`; x.lineWidth = 10; x.strokeStyle = edge; x.strokeText(w, 256, 86); x.fillStyle = fill; x.fillText(w, 256, 86);
+    } else if (style === "s") {
+      const size = Math.min(118, 900 / Math.max(3.5, w.length));
+      x.font = `italic 700 ${size}px ${SCRIPT}`;
+      x.save(); x.translate(256, 74); x.rotate(-0.06);
+      // fit the width, then fatten the thin script strokes so it reads from the mound: outline, then a fill stroke, then the fill
+      const mw = x.measureText(w).width; if (mw > 470) x.scale(470 / mw, 1); else if (mw < 300) x.scale(Math.min(1.5, 330 / mw), 1.12);
+      x.lineWidth = 9; x.strokeStyle = edge; x.strokeText(w, 0, 0); x.lineWidth = 3.5; x.strokeStyle = fill; x.strokeText(w, 0, 0); x.fillStyle = fill; x.fillText(w, 0, 0);
+      // the tail: a swash from under the first letter out past the last
+      const tw = Math.min(440, x.measureText(w).width);
+      x.beginPath(); x.moveTo(-tw / 2 + 10, size * 0.42); x.quadraticCurveTo(0, size * 0.62, tw / 2 + 14, size * 0.3);
+      x.lineCap = "round"; x.lineWidth = 15; x.strokeStyle = edge; x.stroke(); x.lineWidth = 7; x.strokeStyle = fill; x.stroke();
+      x.restore();
+    } else {
+      const W = w.toUpperCase(), size = Math.min(104, 640 / Math.max(3, W.length));
+      x.font = `800 ${size}px ${DISPLAY}`;
+      const widths = [...W].map((ch) => x.measureText(ch).width), total = widths.reduce((a, b) => a + b, 0) + (W.length - 1) * size * 0.06;
+      const R = 620, a0 = -total / 2 / R; let acc = 0;
+      [...W].forEach((ch, k) => { // each letter stands on a gentle arch
+        const mid = acc + widths[k] / 2, a = a0 + mid / R; acc += widths[k] + size * 0.06;
+        x.save(); x.translate(256 + Math.sin(a) * R, 96 + R - Math.cos(a) * R + 4); x.rotate(a);
+        x.lineWidth = 11; x.strokeStyle = edge; x.strokeText(ch, 0, 0); x.fillStyle = fill; x.fillText(ch, 0, 0); x.restore();
+      });
+    }
+    return c;
+  }
+  // the cap's letters, upright and stacked tight like an embroidered front
+  function capDecal(t, fill, edge, style) {
+    const c = canvas(128, 128), x = c.getContext("2d"), w = String(t || "");
+    x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
+    const size = w.length > 2 ? 52 : w.length > 1 ? 70 : 100;
+    x.font = style === "o" ? `700 ${size + 6}px ${OLD}` : `800 ${size}px ${DISPLAY}`; x.lineWidth = 9; x.strokeStyle = edge; x.strokeText(w, 64, 68); x.fillStyle = fill; x.fillText(w, 64, 68);
     return c;
   }
   function numberCanvas(t) {
@@ -221,7 +274,8 @@
       wallG.p.push(...P(x, f, 0), ...P(x, f, 10)); wallG.n.push(...n, ...n); wallG.u.push(arc / 10, 0, arc / 10, 1); wallG.c.push(1, 1, 1, 1, 1, 1);
       if (a > -47) wallG.i.push(b - 2, b, b - 1, b - 1, b, b + 1);
     }
-    this.add(r.mesh(wallG), mat({ mode: 5, col: [0.05, 0.2, 0.13], p: [1, 0, 0, 0], spec: 0.1 }), M.ident());
+    this.wallMat = mat({ mode: 5, col: [0.05, 0.2, 0.13], p: [1, 0, 0, 0], spec: 0.1 });
+    this.add(r.mesh(wallG), this.wallMat, M.ident());
     // distance markers
     for (const [a, t] of [[0, "400"], [-30, "355"], [30, "355"], [-44, "330"], [44, "330"]]) {
       const R = S.wall(a) - 0.4, rad = a * D2R, tex = r.texture(numberCanvas(t), true);
@@ -629,8 +683,8 @@
     const g = sphere(1, 18, 14);
     for (let o = 0; o < g.p.length; o += 3) {
       let x = g.p[o], y = g.p[o + 1], z = g.p[o + 2]; const r = Math.hypot(y, z);
-      x *= 0.35; if (x > 0) x -= 0.25 * Math.exp(-(r * r) / 0.25) - 0.1 * sstep(0.7, 1, r);
-      g.p[o] = x; g.c[o] = g.c[o + 1] = g.c[o + 2] = 1 - 0.35 * Math.exp(-(r * r) / 0.2);
+      x *= 0.35; if (x > 0) x -= 0.16 * Math.exp(-(r * r) / 0.22) - 0.1 * sstep(0.7, 1, r); // a shallow bowl, not a hole
+      g.p[o] = x; g.c[o] = 1 - 0.14 * Math.exp(-(r * r) / 0.2); g.c[o + 1] = g.c[o + 2] = 1 - 0.2 * Math.exp(-(r * r) / 0.2); // warmer in the bowl
     }
     return smoothNormals(g);
   }
@@ -947,6 +1001,7 @@
     if (look.bat) add("bat", m.bat, mat({ col: look.bat, spec: look.batSpec || 0.7, shin: 70 }));
     if (look.backTex) add("back", m.quad, mat({ tex: look.backTex, alphaTest: 0.35, spec: 0.05 }), false);
     if (look.chestTex) add("front", m.quad, mat({ tex: look.chestTex, alphaTest: 0.35, spec: 0.05 }), false);
+    if (look.capTex && !look.helmet) add("capMark", m.quad, mat({ tex: look.capTex, alphaTest: 0.35, spec: 0.1 }), false);
     this.look = look;
   }
   const PP = Person.prototype;
@@ -1019,6 +1074,10 @@
     if (this.hair) frame(this.hair, head, V.mul(hl2s, 0.32), V.mul(us, 0.44), V.mul(hfs, 0.38));
     if (this.whisk) frame(this.whisk, head, V.mul(hl2s, 0.32), V.mul(us, 0.44), V.mul(hfs, 0.38));
     frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.18 : 0.17)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.8 : 0.86), V.mul(us, this.look.helmet ? 0.92 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
+    if (this.capMark) { // the letters on the cap's front panel, tipped back with the crown
+      const cf = V.norm(V.add(hfs, V.mul(us, 0.42)));
+      frame(this.capMark, V.add(V.add(head, V.mul(us, 0.42)), V.mul(hfs, 0.47)), V.mul(hl2s, 0.34 * (this.mirror ? -1 : 1)), V.mul(V.norm(V.cross(cf, hl2s)), 0.3), V.mul(cf, 1));
+    }
     const brimFwd = this.look.helmet ? 0.5 : 0.56;
     frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd)), V.mul(us, this.look.helmet ? 0.17 : 0.15)), V.mul(hl2s, 0.56), V.mul(us, 0.04), V.mul(hfs, this.look.helmet ? 0.28 : 0.44));
     if (this.flap) { // ear flap on the side facing the pitcher (the batter's front side)
@@ -1153,14 +1212,18 @@
     this.teamA = h(team.a); this.teamB = h(team.b); this.teamAs = TM.hex(team.a); this.teamBs = TM.hex(team.b);
     const fill = team.house ? "#1b2f6b" : team.a, edge = team.house ? "#ffb000" : team.b;
     const backTex = r.texture(backDecal(c.name || "", c.number == null ? 27 : c.number, fill, edge), true);
-    const chestTex = r.texture(chestDecal(team.name, fill, edge), true);
-    const oppChest = r.texture(chestDecal(opp.city || opp.name, opp.a, opp.b), true);
+    // home whites carry the club's home wordmark; the visitors wear road greys with their road lettering
+    const chestTex = team.hw === "" ? null : r.texture(chestDecal(team.hw || team.name, fill, edge, team.st), true);
+    const oppChest = r.texture(chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st), true);
+    const oppCap = opp.cap ? r.texture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st), true) : null;
+    // the park is the home club's: its outfield wall colour (Fenway green, Dodger blue, Wrigley's ivy, the Giants' brick)
+    if (this.wallMat) { const wc = hexL(team.wall || "#0d3321"); this.wallMat.col = team.ivy ? [0.06, 0.16, 0.04] : V.mul(wc, 1); this.wallMat.p = team.ivy ? [3, 0, 0, 0] : [1, 0, 0, 0]; }
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
     this.batter = new Person(this, this.lookFor(team, true, {
       helmet: true, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: h(team.b), backTex, chestTex, skin: 1, eyeBlack: true, whiskers: "stubble",
     }), { role: "batter", face: true });
-    const oppLook = (k) => this.lookFor(opp, false, { mitt: true, chestTex: oppChest, skin: k % SKINS.length, lid: h(opp.a) });
+    const oppLook = (k) => this.lookFor(opp, false, { mitt: true, chestTex: oppChest, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a) });
     this.oppA = h(opp.a);
     this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: [0.05, 0.03, 0.02], whiskers: "horseshoe", chew: true }), { role: "pitcher", face: true });
     this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(opp.a), chestTex: null }), { role: "catcher" });
@@ -1171,6 +1234,93 @@
     this.gear = c.gear;
   };
 
+  /* ---------- the defence ----------
+     Each fielder has a home spot for this batter. When the ball is put in play the one best placed goes after it:
+     under a fly ball, across to cut off a grounder, or into the gap after a hit, at a real sprint (about 27 ft/s).
+     Outs are caught on the run's last stride and grounders are thrown to first (second on a double play);
+     on a hit he picks the ball up and throws it back in. The rest drift toward the ball and turn to watch it.
+     All in rules feet (x across, y toward centre); P() turns them into world points. */
+  const RUN = 27, REACT = 0.22, FIRST = [63.6, 63.6], SECOND = [0, 127.3];
+  SP.fieldPlay = function (st, dt, crouch) {
+    const F = this.fielders; if (!F.length || !this.fieldHome) return;
+    const bb = st.bb && !st.bb.foul ? st.bb : null;
+    const key = bb ? `${bb.to.x}|${bb.to.y}|${bb.dur}` : null;
+    if (key !== this.playKey) { this.playKey = key; this.play = bb ? this.planPlay(bb) : null; }
+    const pl = this.play, T = pl ? this.time - pl.t0 : 0;
+    // where the ball is now, in rules feet (on the ground once it has landed)
+    let ball = null;
+    if (bb) { const u = clamp(bb.u, 0, 1); ball = [lerp(0, bb.to.x, u), lerp(0, bb.to.y, u)]; }
+    F.forEach((p, i) => {
+      const st0 = p.fs || (p.fs = { at: this.fieldHome[i].slice(), ph: Math.random() * 6, face: null });
+      let goal = this.fieldHome[i], pose = null, speed = RUN, face = null;
+      if (pl && i === pl.who) {
+        const go = T > REACT;
+        if (pl.out && T >= pl.tc) { // the catch, then the throw
+          goal = pl.spot; const k = T - pl.tc;
+          if (pl.air || k < 0.3) pose = catchPose(pl.air);
+          else { const tgt = bb.dp ? SECOND : FIRST; face = [tgt[0] - st0.at[0], tgt[1] - st0.at[1]]; pose = throwPose(clamp((k - 0.3) / 0.45, 0, 1)); }
+          if (pl.air && k > 0.6) { pose = throwPose(clamp((k - 0.6) / 0.45, 0, 1)); face = [SECOND[0] - st0.at[0], SECOND[1] - st0.at[1]]; }
+        } else if (go) {
+          goal = pl.out ? pl.spot : pl.rest;
+          speed = pl.out ? pl.pace : pl.fast;
+          // a hit: once the ball has stopped and he's on it, he picks it up and throws it back in
+          if (!pl.out && pl.pick == null && T >= pl.tl && Math.hypot(pl.rest[0] - st0.at[0], pl.rest[1] - st0.at[1]) < 1.5) pl.pick = T;
+          if (pl.pick != null) {
+            const k = T - pl.pick; face = [SECOND[0] - st0.at[0], SECOND[1] - st0.at[1]];
+            pose = k < 0.3 ? catchPose(false) : throwPose(clamp((k - 0.3) / 0.45, 0, 1)); goal = st0.at;
+          }
+        } else goal = st0.at;
+      } else if (pl && ball && T > REACT + 0.15) { // back up the play a few steps
+        const d = [ball[0] - this.fieldHome[i][0], ball[1] - this.fieldHome[i][1]], L = Math.hypot(d[0], d[1]);
+        const step = Math.min(L * 0.15, 18);
+        goal = L > 1 ? [this.fieldHome[i][0] + (d[0] / L) * step, this.fieldHome[i][1] + (d[1] / L) * step] : this.fieldHome[i];
+        speed = 12;
+      } else if (!pl) speed = 14; // jog back between pitches
+      // move toward the goal
+      const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy), stepL = Math.min(L, speed * dt);
+      if (L > 1e-3) { st0.at[0] += (dx / L) * stepL; st0.at[1] += (dy / L) * stepL; }
+      const clock = pl ? (pl.air ? 2.2 : 1.3) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / dt / (RUN * clock), 0.35, 1) : 0;
+      st0.vk = lerp(st0.vk || 0, vk, 1 - Math.exp(-dt * 10));
+      st0.ph += moving ? (stepL / 6.5) * Math.PI * 2 : 0; // feet keep pace with the ground (no sliding)
+      // which way he faces: where he runs, else the ball, else the plate
+      if (!face) face = moving ? [dx, dy] : ball ? [ball[0] - st0.at[0], ball[1] - st0.at[1]] : [-st0.at[0], -st0.at[1]];
+      const w = P(st0.at[0], st0.at[1], 0), fw = P(face[0], face[1], 0);
+      const want = Math.atan2(fw[0], fw[2]), cur = st0.yaw == null ? want : st0.yaw;
+      let dyaw = want - cur; while (dyaw > Math.PI) dyaw -= 2 * Math.PI; while (dyaw < -Math.PI) dyaw += 2 * Math.PI;
+      st0.yaw = cur + dyaw * (1 - Math.exp(-dt * 9));
+      p.place(w, st0.yaw, false);
+      if (!pose) pose = st0.vk > 0.05 ? lerpPose(readyPose(this.time + i * 1.3, crouch), runPose(st0.ph, Math.min(1, st0.vk * 1.15)), clamp(st0.vk * 3, 0, 1)) : readyPose(this.time + i * 1.3, crouch);
+      p.pose(pose);
+    });
+  };
+  // who goes after the ball, where, and when the play happens
+  SP.planPlay = function (bb) {
+    const F = this.fieldHome, T = Math.max(0.6, (bb.dur || 1500) / 1000), land = [bb.to.x, bb.to.y], air = !bb.ground;
+    let who = 0, best = 1e9, spot = land, tc = T;
+    F.forEach((h, i) => {
+      let s = land, t = T;
+      if (!air) { // grounders: cut it off where its path passes closest
+        const L = Math.hypot(land[0], land[1]) || 1, u = clamp((h[0] * land[0] + h[1] * land[1]) / (L * L), 0.15, 1);
+        s = [land[0] * u, land[1] * u]; t = T * Math.min(1, u * 1.15);
+      }
+      const need = Math.hypot(s[0] - h[0], s[1] - h[1]) / (RUN * (air ? 2.2 : 1.3)) + REACT, late = need - t;
+      const score = late + Math.hypot(s[0] - h[0], s[1] - h[1]) * 0.002;
+      if (score < best) { best = score; who = i; spot = s; tc = t; }
+    });
+    const h = F[who], dist = Math.hypot(spot[0] - h[0], spot[1] - h[1]);
+    const out = !!bb.out && !bb.hr;
+    // an out is made just in time (a touch early for a routine one); a hit gets there late and chases to where it stops
+    // the flight is shown faster than real hang time, so the fielders run on the same quickened clock
+    const quick = air ? 2.2 : 1.3, fast = RUN * quick;
+    const pace = out ? clamp(dist / Math.max(0.3, tc - REACT - 0.15), 6, fast) : fast;
+    // on a hit the ball gets past him: it lands or skips by, then rolls on a little before he gets to it
+    const Ll = Math.hypot(land[0], land[1]) || 1, roll = bb.hr ? -0.05 * Ll : air ? 14 : 8;
+    const rest = [land[0] + (land[0] / Ll) * roll, land[1] + (land[1] / Ll) * roll];
+    const restD = Math.hypot(rest[0] - h[0], rest[1] - h[1]);
+    const hitPace = clamp(restD / Math.max(0.3, T + 0.4 - REACT), 4, fast); // never there before the ball
+    return { t0: this.time, who, spot: out ? spot : land, rest, tc: Math.max(tc, dist / pace + REACT), tl: T, pick: null, out, air, pace, fast: out ? fast : hitPace };
+  };
+
   // where the fielders stand: standard, a pull shift, the infield in, or no-doubles depth
   SP.setAB = function (ab) {
     this.ab = ab;
@@ -1179,7 +1329,9 @@
     if (ab.shift === "shift") pos = [[pullSide * -55, 95], [pullSide * 8, 138], [pullSide * 40, 130], [pullSide * 72, 98], [pullSide * 150, 275], [pullSide * 40, 310], [pullSide * -140, 270]];
     if (ab.shift === "in") pos = [[52, 72], [20, 92], [-20, 92], [-52, 72], [-160, 250], [0, 295], [160, 250]];
     if (ab.shift === "deep") pos = [[62, 86], [30, 128], [-30, 128], [-62, 86], [-185, 285], [0, 340], [185, 285]];
-    this.fielders.forEach((p, i) => { const [x, f] = pos[i]; const w = P(x, f, 0); p.place(w, Math.atan2(-w[0], -w[2]) , false); });
+    this.fieldHome = pos.map((q) => q.slice());
+    this.fielders.forEach((p, i) => { const [x, f] = pos[i]; const w = P(x, f, 0); p.place(w, Math.atan2(-w[0], -w[2]), false); p.fs = null; });
+    this.play = null; this.playKey = null;
     const R = ab.bh === "R";
     this.batter.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); // a step off the plate keeps the sightline open
     this.batter.look.flapSide = 1;
@@ -1348,7 +1500,7 @@
       this.pitcher.pose(pitcherPose(w, f));
       // fielders get set as the pitcher delivers
       const crouch = sm((w - 0.6) / 0.4) * (1 - sm((f - 0.6) / 0.4));
-      this.fielders.forEach((p, i) => p.pose(readyPose(this.time + i * 1.3, crouch)));
+      this.fieldPlay(st, dt, crouch);
       this.ump.pose(umpPose(this.time));
       // the catcher sets a target and reaches for the pitch
       let glove = null;
@@ -1362,7 +1514,15 @@
       if (ab) {
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;
         const pz = S.worldTarget(ab).z;
-        const q = batterPose(load, st.swing == null ? null : st.swing, pz);
+        let q = batterPose(load, st.swing == null ? null : st.swing, pz);
+        // the swing is timed so the bat meets the ball on the press, so it starts part-way through: blend in over a few
+        // frames so the bat whips through the zone instead of jumping there
+        if (st.swing == null) this.swingT0 = null;
+        else {
+          if (this.swingT0 == null) { this.swingT0 = this.time; this.swingFrom = batterPose(load, null, pz); }
+          const b = sm((this.time - this.swingT0) / 0.055);
+          if (b < 1) q = lerpPose(this.swingFrom, q, b);
+        }
         // idle waggle
         if (st.swing == null && !(st.s > 0)) q.az += Math.sin(this.time * 2.2) * 9, (q.el += Math.sin(this.time * 1.7) * 4);
         const grip = q.hand, dir = batDir(q.az, q.el);

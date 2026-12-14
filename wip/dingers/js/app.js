@@ -463,12 +463,12 @@
         if (r.kind === "HR") z = 22;
       }
       const t = (ang * Math.PI) / 180;
-      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
+      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
     } else cur.bb = null;
     const tut = game.mode === "tutorial";
     // the camera, the board and the crowd: the board waits for the ball to land
     if (stage) {
-      if (cur.bb && cur.bb.dur && (Math.hypot(cur.bb.to.x, cur.bb.to.y) > 120 || r.kind === "HR")) stage.shot("track");
+      if (cur.bb && cur.bb.dur && (Math.hypot(cur.bb.to.x, cur.bb.to.y) > (cur.bb.foul ? 120 : 60) || r.kind === "HR")) stage.shot("track"); // follow it out to the fielders
       else if (!reduceMQ.matches && (r.kind === "KL" || r.kind === "K")) stage.shot("punch");
       setTimeout(() => { if (stage && cur && cur.out && cur.out.res === r) stage.board({ big: call.toUpperCase(), sub: sub.toUpperCase() }); }, cur.bb ? cur.bb.dur * 0.85 : 0);
     }
@@ -506,7 +506,7 @@
   }
 
   /* ---------- frame loop ---------- */
-  let frameDts = [], quality = 2;
+  let frameDts = [], quality = 2, fastRuns = 0;
   function playState(now) {
     const st = { mode: "play", ab: cur.ab, wind: 0, post: 0, s: null, swing: null, bb: null, ring: null, hit: false };
     if (cur.out) { const res = cur.out.res; st.hit = cur.input && cur.input.action === "swing" && !!(res.contact || res.kind === "F"); }
@@ -594,7 +594,18 @@
       lastOut = out;
       ringAt(st, out); zoneAt(st, out);
       // keep the frame rate up on slower phones
-      if (frame.last) { frameDts.push(now - frame.last); if (frameDts.length > 90) { const avg = frameDts.reduce((a, b) => a + b, 0) / frameDts.length; frameDts = []; if (avg > 24 && quality > 1) quality = Math.max(1, quality - 0.35); } }
+      // keep it smooth: render fewer pixels when frames run slow (down to 70% of the screen's own sharpness) and win them
+      // back when there's room. Gaps from a hidden tab or a switched-away app don't count
+      if (frame.last) {
+        const gap = now - frame.last; if (gap < 250) frameDts.push(gap);
+        if (frameDts.length > 90) {
+          const sorted = frameDts.slice().sort((a, b) => a - b), med = sorted[sorted.length >> 1]; frameDts = [];
+          const top = Math.min(2, devicePixelRatio || 1);
+          if (med > 22 && quality > 0.7) { quality = Math.max(0.7, Math.min(quality, top) - 0.2); fastRuns = 0; }
+          else if (med < 13 && quality < top) { if (++fastRuns >= 3) { quality = Math.min(top, quality + 0.2); fastRuns = 0; } }
+          else fastRuns = 0;
+        }
+      }
       frame.last = now;
     } else if (field && scr === "play" && cur) {
       st.phase = phase;
