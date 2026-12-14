@@ -193,6 +193,12 @@
     vec3 grass=mix(mix(g2,g1,m),mix(g1,g2,m),.35+.65*flip);
     float fq=length(fwidth(q)); float n=fbm(q*.35), n2=mix(vn(q*4.3),.5,smoothstep(.1,.25,fq)), n3=mix(vn(q*19.),.5,smoothstep(.02,.06,fq));
     grass*= .82+.32*n+.1*n2+.06*n3;
+    { // blades up close: tips catching the light and short dark gaps, leaning with the mowing, gone before they'd shimmer
+      vec2 bq=q*11.; float px=max(length(fwidth(bq)),1e-4), wb=1.-smoothstep(.3,.9,px);
+      if(wb>0.){ vec2 cell=floor(bq), f=fract(bq)-.5; float h=h21(cell), h2=h21(cell+17.3);
+        vec2 o=vec2(h-.5,h2-.5)*.5; float tip=smoothstep(.3,.0,length((f-o)*vec2(1.,.45+.4*flip)));
+        float streak=vn(q*vec2(3.,11.)+flip*3.)-.5;
+        grass*=1.+wb*(.32*tip*(h>.35?1.:-.7)+.22*streak); } }
     grass=mix(grass, grass*vec3(1.08,.95,.7), smoothstep(.55,.9,fbm(q*.08+5.))*.35); // worn patches
     // where fielders stand all game the grass is trampled thin
     for(int k=0;k<3;k++){ vec2 fp=k==0?vec2(-70.,150.):k==1?vec2(70.,150.):vec2(0.,215.); grass=mix(grass,grass*vec3(1.1,.98,.75),smoothstep(14.,2.,length(q-fp))*.35); }
@@ -377,7 +383,12 @@
     vec3 c=base*(amb+uL1C*d1*sh+uL2C*d2)+uL1C*s1*sh+uL2C*s2+em;
     c+=fr*uSky*.35*(1.-step(.5,float(uMode==1)));
     if(uSurf==1) c+=base*uL1C*pow(1.-max(dot(N,Vd),0.),3.)*.22*sh;                       // cloth sheen at the edges
-    if(uSurf==2){ float t=smoothstep(-.45,.15,n1)*(1.-smoothstep(.15,.6,n1)); c+=base*vec3(.55,.12,.06)*t*uL1C*.5*sh; } // warm light scattering under the skin
+    if(uSurf==2){ float t=smoothstep(-.45,.15,n1)*(1.-smoothstep(.15,.6,n1)); c+=base*vec3(.55,.12,.06)*t*uL1C*.5*sh; // warm light scattering under the skin
+      c-=base*amb*.22;                                                                                        // less flat fill, so the form reads
+      float sw=.55+.45*vn(vW.xy*38.+vW.z*21.);                                                                // sweat under the lights: a tight, broken highlight
+      c+=uL1C*pow(max(dot(N,H1),0.),110.)*.32*sw*sh + uL2C*pow(max(dot(N,H2),0.),70.)*.18*sw;
+      float rim=pow(1.-max(dot(N,Vd),0.),3.)*max(dot(N,-uL2D)*.5+.5,0.);                                      // a cool edge from the far towers
+      c+=vec3(.5,.6,.85)*rim*.16; }
     if(uMode==1){ float near=1.-smoothstep(60.,170.,length(vW.xz-vec2(0.,-55.)));
       if(near>0.){ float t=towerShadow(normalize(vec3(.55,.74,.4)))+towerShadow(normalize(vec3(-.62,.7,-.36)))+towerShadow(normalize(vec3(.64,.68,-.37)));
         c*=1.-.32*t*near; } }
@@ -395,7 +406,9 @@
   void main(){ vec4 v=uV*vec4(aP,1.); gl_Position=uPr*v; gl_PointSize=clamp(aS*uScale/max(.5,-v.z),1.,256.); vC=aC; }`;
   const FS_PTS = `#version 300 es
   precision mediump float; in vec4 vC; uniform float uOut; out vec4 o;
-  void main(){ vec2 c=gl_PointCoord*2.-1.; float d=dot(c,c); if(d>1.)discard; float a=exp(-d*3.5); o=vec4(vC.rgb*vC.a*a*uOut,0.); }`;
+  void main(){ vec2 c=gl_PointCoord*2.-1.; float d=dot(c,c); if(d>1.)discard;
+    if(vC.a<0.){ float k=-vC.a*(1.-d)*(1.-d); o=vec4(vC.rgb*k*uOut,k); return; } // a negative alpha is dust: it hides what's behind it
+    float a=exp(-d*3.5); o=vec4(vC.rgb*vC.a*a*uOut,0.); }`;
   const VS_FS = `#version 300 es
   out vec2 vU; void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); vU=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
   const FS_BRIGHT = `#version 300 es
@@ -614,7 +627,7 @@
     gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.frontFace(gl.CCW);
     // 3. additive sprites
     if (S.nPts) {
-      gl.useProgram(this.pts); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+      gl.useProgram(this.pts); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); // glows add light (alpha 0); dust covers
       gl.uniformMatrix4fv(this.pts.u("uV"), false, view); gl.uniformMatrix4fv(this.pts.u("uPr"), false, proj);
       gl.uniform1f(this.pts.u("uScale"), (H * 0.5) / Math.tan((S.cam.fov * Math.PI) / 360)); gl.uniform1f(this.pts.u("uOut"), this.out);
       gl.bindVertexArray(this.ptsVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ptsBuf);

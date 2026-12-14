@@ -3,7 +3,7 @@
    The renderer uses x across, y up, z toward the camera, so a rules point (x, fwd, up) sits at [x, up, -fwd]. */
 (function (root) {
   "use strict";
-  const { V, M, segment, box, lathe, sphere, cyl, quad, plane, xform, merge, tint, Renderer } = root.DGL;
+  const { V, M, segment, G, box, lathe, sphere, cyl, quad, plane, xform, merge, tint, Renderer } = root.DGL;
   const S = root.DingersSim, TM = root.DingersTeams;
   const P = (x, f, u) => [x, u, -f];
   const lin = (c) => c.map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
@@ -893,10 +893,36 @@
       palm.p[k] = sq(x) * 0.11; palm.p[k + 1] = 0.14 + sq(y) * 0.12; palm.p[k + 2] = z * (z > 0 ? 0.055 : 0.048);
     }
     parts.push(smoothNormals(palm));
-    [[0.08, 0.03, 1], [0.027, 0.031, 1.05], [-0.027, 0.03, 1], [-0.078, 0.027, 0.88]].forEach(([xc, r, L]) => {
-      parts.push(tubeG([[xc, 0.235, -0.02], [xc, 0.24 + 0.05 * L, 0.025], [xc * 0.97, 0.235 + 0.04 * L, 0.08], [xc * 0.94, 0.18, 0.085]], r, [0.96, 0.96, 0.96], 12));
+    // fingers: smooth curves through the knuckles (not straight pieces), thinning toward rounded tips
+    const fingerG = (cp, r0, r1, col) => {
+      const pts = [], N = cp.length - 1, cr = (a, b, c, d, t) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+      for (let i = 0; i < N; i++) for (let q = 0; q < 4; q++) { const t = q / 4, A = cp[Math.max(0, i - 1)], B = cp[i], C = cp[i + 1], D = cp[Math.min(N, i + 2)]; pts.push([0, 1, 2].map((j) => cr(A[j], B[j], C[j], D[j], t))); }
+      pts.push(cp[N]);
+      // one continuous skin swept along the curve, closed with half-domes at both ends
+      const g = G(), SEG = 14, n = pts.length;
+      const T = pts.map((q, i) => V.norm(V.sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)])));
+      let U = V.norm(V.cross(T[0], Math.abs(T[0][0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
+      const ringAt = (q, t, u, r, y0) => { const w = V.cross(t, u), base = g.p.length / 3;
+        for (let k = 0; k <= SEG; k++) { const a = (k / SEG) * Math.PI * 2, d = V.add(V.mul(u, Math.cos(a)), V.mul(w, Math.sin(a)));
+          const pp = V.add(q, V.mul(d, r)), nn = V.norm(V.add(V.mul(d, Math.sqrt(Math.max(0, 1 - y0 * y0))), V.mul(t, y0)));
+          g.p.push(pp[0], pp[1], pp[2]); g.n.push(nn[0], nn[1], nn[2]); g.u.push(k / SEG, 0); g.c.push(col[0], col[1], col[2]); }
+        return base; };
+      const rings = [];
+      const rad = (i) => r0 + (r1 - r0) * (i / (n - 1));
+      // start cap
+      for (let c = 4; c >= 1; c--) { const th = (c / 4) * (Math.PI / 2), r = rad(0); rings.push(ringAt(V.sub(pts[0], V.mul(T[0], Math.sin(th) * r)), T[0], U, Math.cos(th) * r + 1e-4, -Math.sin(th))); }
+      for (let i = 0; i < n; i++) {
+        if (i) { U = V.norm(V.sub(U, V.mul(T[i], V.dot(U, T[i])))); } // carry the frame along without twisting
+        rings.push(ringAt(pts[i], T[i], U, rad(i), 0));
+      }
+      for (let c = 1; c <= 4; c++) { const th = (c / 4) * (Math.PI / 2), r = rad(n - 1); rings.push(ringAt(V.add(pts[n - 1], V.mul(T[n - 1], Math.sin(th) * r)), T[n - 1], U, Math.cos(th) * r + 1e-4, Math.sin(th))); }
+      for (let rr = 0; rr + 1 < rings.length; rr++) for (let k = 0; k < SEG; k++) { const a = rings[rr] + k, b = rings[rr + 1] + k; g.i.push(a, b, a + 1, a + 1, b, b + 1); }
+      return g;
+    };
+    [[0.077, 0.032, 1], [0.026, 0.033, 1.05], [-0.026, 0.032, 1], [-0.075, 0.029, 0.88]].forEach(([xc, r, L]) => {
+      parts.push(fingerG([[xc, 0.232, -0.022], [xc, 0.24 + 0.05 * L, 0.025], [xc * 0.97, 0.235 + 0.04 * L, 0.08], [xc * 0.94, 0.18, 0.085]], r * 1.08, r * 0.86, [0.96, 0.95, 0.95]));
     });
-    parts.push(tubeG([[0.09, 0.05, 0.02], [0.12, 0.12, 0.06], [0.085, 0.18, 0.105], [0.035, 0.19, 0.118]], 0.032, [1, 1, 1], 12)); // thumb over the fingers
+    parts.push(fingerG([[0.09, 0.05, 0.02], [0.12, 0.12, 0.06], [0.085, 0.18, 0.105], [0.035, 0.19, 0.118]], 0.036, 0.029, [1, 1, 1])); // thumb over the fingers
     const g = merge(parts), S = [1 / 0.15, 1 / 0.36, 1 / 0.15];
     for (let k = 0; k < g.p.length; k += 3) {
       for (let j = 0; j < 3; j++) { g.p[k + j] *= S[j]; g.n[k + j] /= S[j]; }
@@ -1397,7 +1423,10 @@
       let moving = false, dir = null;
       if (go) {
         const pl = rp.plan[b], end = (pl.to - b) * 90, step = rp.speed * dt;
-        if (r.d < end) { const was = along(b, r.d); r.d = Math.min(end, r.d + step); r.at = along(b, r.d); dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true; r.ph += (step / 6.5) * Math.PI * 2; }
+        if (r.d < end) { const was = along(b, r.d); r.d = Math.min(end, r.d + step); r.at = along(b, r.d); dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true;
+          const ph0 = r.ph; r.ph += (step / 6.5) * Math.PI * 2;
+          if (Math.floor(ph0 / Math.PI) !== Math.floor(r.ph / Math.PI) && this.surface(r.at[0], r.at[1]) === "dirt") this.dust(P(r.at[0], r.at[1], 0), 2, { a: 0.28, size: 1, speed: 1.2, up: 0.8, life: 0.7 }); // spikes kicking up the base path
+          if (r.d >= end && !pl.out && pl.to < 4) { const d2 = dir ? V.norm(P(dir[0], dir[1], 0)) : [0, 0, 0]; this.dust(P(r.at[0], r.at[1], 0), 12, { a: 0.45, size: 1.7, speed: 3, up: 1.4, dir: V.mul(d2, 4) }); } } // pulling up at the bag
         else if (pl.out || pl.to === 4) { r.doneT = r.doneT == null ? T : r.doneT; if (T - r.doneT > (pl.out ? 0.9 : 0.5)) { r.gone = true; p.hide(true); return; } }
       } else if (!rp) { // the lead: a shuffle off the bag as the pitch comes, then back
         const want = LEAD[b] + (st.s != null ? 3.5 : st.wind ? 2 * st.wind : 0);
@@ -1587,6 +1616,29 @@
       this.emit({ p: at.slice(), v, g: o.g == null ? 32 : o.g, drag: o.drag || 0.9, life: (o.life || 1) * (0.6 + Math.random() * 0.6), size: o.size || 1, col, a: o.a || 2 });
     }
   };
+  // dust: soft clouds that hide what's behind them (negative alpha), drifting up and spreading as they fade
+  const DUST = { dirt: [0.62, 0.38, 0.22], track: [0.4, 0.29, 0.21], chalk: [1.35, 1.35, 1.3] };
+  SP.dust = function (at, n, o) {
+    o = o || {}; const col = DUST[o.kind || "dirt"];
+    for (let i = 0; i < n; i++) {
+      const th = Math.random() * Math.PI * 2, sp = (o.speed || 4) * (0.3 + Math.random() * 0.7), dir = o.dir || [0, 0, 0];
+      const v = [Math.cos(th) * sp + dir[0], (o.up || 1.5) * (0.4 + Math.random()), Math.sin(th) * sp + dir[2]];
+      const k = 0.85 + Math.random() * 0.3;
+      this.emit({ p: V.add(at, [(Math.random() - 0.5) * 0.6, 0.15 + Math.random() * 0.3, (Math.random() - 0.5) * 0.6]), v, g: -0.4, drag: o.drag || 3,
+        life: (o.life || 1.1) * (0.6 + Math.random() * 0.7), size: (o.size || 1.6) * (0.7 + Math.random() * 0.6), col: col.map((c) => c * k), a: -(o.a || 0.5) });
+    }
+  };
+  // what's underfoot at a spot on the field (x across, f out from the plate): the same layout the field shader paints
+  SP.surface = function (x, f) {
+    const r = Math.hypot(x, f), ang = Math.atan2(x, f) / D2R;
+    if (Math.abs(ang) > 45.5 || f < -2) return r > 60 ? "track" : "dirt";            // foul ground near the plate is dirt
+    if (Math.abs(Math.abs(ang) - 45) * D2R * r < 0.35 && f > 1) return "chalk";        // the foul lines
+    if (S.wall(ang) - r < 15) return "track";
+    if (Math.hypot(x, f - 60.5) < 9) return "dirt";                                    // the mound
+    if (r < 13) return "dirt";                                                           // around the plate
+    const inGrass = Math.abs(x) + Math.abs(f - 63.6) < 58;
+    return Math.hypot(x, f - 60.5) < 95 && !inGrass ? "dirt" : "grass";
+  };
   SP.firework = function (at, cols) {
     this.burst(at, 150, { speed: 70, cols, g: 18, drag: 1.2, life: 1.9, size: 2.4, a: 4 });
     this.burst(at, 40, { speed: 20, cols: [[1, 0.95, 0.8]], g: 10, drag: 1.5, life: 0.6, size: 4, a: 6 });
@@ -1760,6 +1812,14 @@
         if (bb.ground) z = Math.max(0.25, lerp(bb.from.z, 0.25, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 3);
         ballW = P(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u), z);
         this.tracer.push(ballW); if (this.tracer.length > 140) this.tracer.shift();
+        // where the ball meets the ground: a skip on the infield, a fly ball dropping in, a ball off the chalk
+        const zh = this.bbZ || (this.bbZ = []); if (this.bbU != null && u < this.bbU) zh.length = 0; this.bbU = u; zh.push([z, ballW]); if (zh.length > 3) zh.shift();
+        const hitGround = (p) => { const kind = this.surface(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u));
+          if (kind === "grass") this.dust(p, 3, { kind: "dirt", a: 0.18, size: 1, speed: 2, life: 0.6 });
+          else if (kind === "chalk") this.dust(p, 18, { kind, a: 0.2, size: 1, speed: 5.5, up: 1.6, life: 0.8 });
+          else this.dust(p, 12, { kind, a: 0.5, size: 1.8, speed: 4, up: 2.2 }); };
+        if (zh.length === 3 && zh[1][0] < zh[0][0] && zh[1][0] <= zh[2][0] && zh[1][0] < 0.8) hitGround(zh[1][1]);
+        if (u >= 1 && !this.landDone && !bb.hr && !(bb.out && !bb.ground) && bb.to.z < 1.5) { this.landDone = true; hitGround(ballW); }
         if (u >= 1 && bb.hr && !this.fwDone) { this.fwDone = true; this.fireworks(); }
       } else if (st.s != null && st.s >= 0) {
         const w = S.pitchPos(ab, Math.min(st.s, 1.12)); ballW = P(w.x, w.y, w.z);
@@ -1767,7 +1827,12 @@
       } else if (this.pitcher && st.wind > 0) {
         ballW = this.pitcher.handsW.R;
       }
-      if (st.s == null || st.s < 0.02) { this.trail = []; this.popDone = false; this.fwDone = false; }
+      if (st.s == null || st.s < 0.02) { this.trail = []; this.popDone = false; this.fwDone = false; this.landDone = false; this.bbZ = []; this.bbU = null; }
+      // the pitcher's front foot lands as he lets go; the batter's front foot plants as he swings
+      if (st.s != null && st.s >= 0 && !this.plantDone && !st.bb) { this.plantDone = true; const s3 = ab.ph === "L" ? -1 : 1; this.dust(P(0.5 * s3, 55.4, 0.55), 7, { a: 0.35, size: 1.2, speed: 2.5, up: 1.2, life: 0.9, dir: [0, 0, 1.5] }); }
+      if (st.s == null) this.plantDone = false;
+      if (st.swing != null && st.swing > 0.15 && !this.strideDone) { this.strideDone = true; const R = ab.bh !== "L"; this.dust(P(R ? -2.6 : 2.6, 1.6, 0), 6, { a: 0.3, size: 1, speed: 2, up: 1, life: 0.8 }); }
+      if (st.swing == null) this.strideDone = false;
       if (!st.bb) this.tracer = [];
     }
     st.ballW = ballW;
@@ -1824,6 +1889,18 @@
     }
     // extra glow on the light banks
     for (const tw of this.towers) { n = this.point(n, tw, [1, 0.95, 0.85], 0.35, 60); n = this.point(n, tw, [0.95, 0.88, 0.72], 0.06, 230); } // and a wide, faint halo in the night air
+    // the humid night air: a faint shaft of haze falling from each bank toward the infield, and moths and bugs
+    // circling in the light
+    this.towers.forEach((tw, ti) => {
+      const to = P(0, 70, 0), d = V.sub(to, tw);
+      for (let k = 1; k <= 5; k++) { const f = k / 7; n = this.point(n, V.add(tw, V.mul(d, f)), [0.9, 0.85, 0.72], 0.03 * (1 - f * 0.6), 40 + 160 * f); }
+      for (let m = 0; m < 14; m++) {
+        const sd = ti * 31 + m * 7.13, t = this.time * (0.6 + 0.5 * Math.sin(sd)), R = 10 + 22 * (0.5 + 0.5 * Math.sin(sd * 1.7));
+        const out = 0.12 + 0.2 * (0.5 + 0.5 * Math.sin(sd * 2.3)), c0 = V.add(tw, V.mul(d, out)); // out in the beam, in front of the glare
+        const pp = V.add(c0, [Math.sin(t + sd) * R + Math.sin(t * 7.1 + sd) * 0.8, Math.sin(t * 1.3 + sd * 2) * 8 + Math.sin(t * 9 + sd) * 0.6, Math.cos(t * 0.8 + sd) * R]);
+        n = this.point(n, pp, [1, 0.96, 0.85], 0.8 + 0.5 * Math.sin(t * 13 + sd), Math.max(2.2, V.len(V.sub(pp, this.cam.eye)) / 140)); // never smaller than a speck on screen
+      }
+    });
     if (this.beacons) { const on = Math.sin(this.time * 2.4) > 0.55; this.beacons.forEach((b, i) => { if (on !== (i % 3 === 0)) n = this.point(n, b, [1, 0.12, 0.08], 0.9, 9); }); } // aircraft lights, blinking in two groups
     // particles, written after the frame's own points
     const total = n + this.stepParts(dt, n);
