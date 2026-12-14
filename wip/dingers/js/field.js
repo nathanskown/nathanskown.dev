@@ -45,6 +45,18 @@
     this.team = { a: "#1f3d73", b: "#ffb000" }; this.opp = { a: "#8c1d2c", b: "#1c2c4c" }; // set by the app: your club and today's opponent
     this.W = 1; this.H = 1;
   }
+  // how far down the page's own overlays (score bug, batter tag) reach over the middle of the canvas, in canvas px
+  Field.prototype.hudBottom = function () {
+    if (typeof document === "undefined") return 0;
+    const c = this.cv.getBoundingClientRect(); let b = 0;
+    for (const id of ["sit", "abTag"]) {
+      const el = document.getElementById(id); if (!el || el.hidden) continue;
+      const r = el.getBoundingClientRect(); if (!r.height) continue;
+      const mid = c.left + c.width / 2, half = Math.min(c.width * 0.42, 260) / 2 + 8; // only overlays over the board's span count
+      if (r.right > mid - half && r.left < mid + half) b = Math.max(b, r.bottom - c.top);
+    }
+    return b;
+  };
   Field.prototype.resize = function () {
     const r = this.cv.getBoundingClientRect(), dpr = Math.min(2, root.devicePixelRatio || 1);
     const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
@@ -105,10 +117,11 @@
     // batter's eye (dark, so the pitch reads)
     ctx.fillStyle = C.eye; ctx.fillRect(W / 2 - eyeW / 2, deck, eyeW, wallTop - deck + 2);
     // scoreboard: the one terminal thing in the park
-    const sbW = Math.min(W * 0.42, 260), sbH = Math.max(26, Math.min(48, H * 0.075)), sbY = Math.max(4, upper - sbH - H * 0.03);
+    // it hangs below the score bug and the batter tag laid over the top of the field, so nothing covers its text
+    const sbW = Math.min(W * 0.42, 260), sbH = Math.max(26, Math.min(48, H * 0.075)), sbY = Math.max(4, upper - sbH - H * 0.03, (this.hb = this.hudBottom()) + 6);
     ctx.fillStyle = "#000"; ctx.fillRect(W / 2 - sbW / 2, sbY, sbW, sbH);
     ctx.strokeStyle = "#2d3a2f"; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - sbW / 2, sbY, sbW, sbH);
-    ctx.fillStyle = "#3a4a66"; ctx.fillRect(W / 2 - 3, sbY + sbH, 6, upper - sbY - sbH);
+    if (upper > sbY + sbH) { ctx.fillStyle = "#3a4a66"; ctx.fillRect(W / 2 - 3, sbY + sbH, 6, upper - sbY - sbH); }
     ctx.fillStyle = "#8dff9c"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     // the text always fits inside the board, however narrow the screen
     const label = this.no ? `DINGERS  ${this.no}` : "DINGERS";
@@ -313,10 +326,10 @@
     if (r > 5) { ctx.strokeStyle = "#c8443b"; ctx.lineWidth = Math.max(1, r * 0.12); ctx.beginPath(); ctx.arc(q[0] - r * 0.9, q[1], r * 0.75, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(q[0] + r * 0.9, q[1], r * 0.75, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke(); }
     return { x: q[0], y: q[1], r };
   };
-  Field.prototype.drawTrail = function (ctx, ab, s) {
+  Field.prototype.drawTrail = function (ctx, ab, s, frozen) {
     if (s > 0.43) return;
-    const P = S.PITCHES[ab.pitch.t], fade = s <= 0.33 ? 1 : 1 - (s - 0.33) / 0.1;
-    const from = Math.max(0, s - 0.16), to = Math.min(s, 0.33);
+    const P = S.PITCHES[ab.pitch.t], fade = s <= 0.33 || frozen ? 1 : 1 - (s - 0.33) / 0.1; // held whole while the coach talks
+    const from = frozen ? 0.02 : Math.max(0, s - 0.16), to = Math.min(s, 0.33);
     if (to <= from) return;
     ctx.save(); ctx.globalAlpha = 0.95 * fade; ctx.strokeStyle = P.trail; ctx.lineCap = "round";
     ctx.shadowColor = P.trail; ctx.shadowBlur = 10;
@@ -324,9 +337,11 @@
     let prev = null;
     for (let u = from; u <= to + 1e-6; u += 0.01) {
       const w = S.pitchPos(ab, u), q = this.P(w.x, w.y, w.z), r = this.f * 0.13 / (w.y - CAM.y);
-      if (prev) { ctx.lineWidth = Math.max(4, r * 2.2) * (0.35 + 0.65 * (u - from) / (to - from || 1)); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+      if (prev) { ctx.lineWidth = Math.max(frozen ? 7 : 4, r * 2.2) * (0.35 + 0.65 * (u - from) / (to - from || 1)); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
       prev = q;
     }
+    // paused for the coach: ring the ball so the eye finds it and the streak behind it
+    if (frozen && prev) { ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.lineWidth = 2.5; ctx.strokeStyle = "#ffd257"; ctx.beginPath(); ctx.arc(prev[0], prev[1], 16, 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore();
   };
   Field.prototype.drawZone = function (ctx, alpha) {
@@ -340,6 +355,8 @@
            bb: batted ball {u, from, to, h, ground}, call: {text, color}, ring: 0..1|null } */
   Field.prototype.draw = function (st) {
     this.resize();
+    // the overlays can appear or change after the background was painted: check now and then, repaint if they moved
+    if (this.bgOk && (this.tick = (this.tick || 0) + 1) % 30 === 0 && Math.abs(this.hudBottom() - (this.hb || 0)) > 2) this.bgOk = false;
     if (!this.bgOk) { this.paintBg(); this.bgOk = true; }
     const ctx = this.ctx; ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.bg, 0, 0);
@@ -354,7 +371,7 @@
       ctx.strokeRect(z.x - 6, z.y - 6, z.w + 12, z.h + 12); ctx.restore();
     }
     if (ab && st.s != null && st.s >= 0 && !st.bb) {
-      this.drawTrail(ctx, ab, st.s);
+      this.drawTrail(ctx, ab, st.s, st.frozen);
       const w = S.pitchPos(ab, Math.min(st.s, 1.12));
       const b = this.drawBall(ctx, w);
       // the read: for the first third of the flight a halo in the trail colour rides on the ball

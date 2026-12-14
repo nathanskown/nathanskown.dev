@@ -91,6 +91,39 @@
 
   /* ---------- the daily challenge ---------- */
   // late-game jams. ahead: how many runs the other team leads by. Bottom of the inning, so a lead wins it on the spot.
+  // A day's jam must never change once the day has begun (friends compare the same day), so every edit to the list
+  // ships as a new era that starts on a future date. Never edit a list whose era has started: add a new one.
+  // launch day, Dec 13 2026
+  const JAMS_0 = [
+    { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 2, title: "Down one, tying run on second, two outs" },
+    { inn: 9, ahead: 2, runners: [1, 1, 0], outs: 1, title: "Down two, two on, one out" },
+    { inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, title: "Tied in the ninth, leading off" },
+    { inn: 9, ahead: 3, runners: [1, 1, 1], outs: 2, title: "Down three, bases loaded, two outs" },
+    { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 0, title: "Extra innings, runner on second" },
+    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 1, title: "Down one, tying run on third, one out" },
+    { inn: 9, ahead: 2, runners: [1, 0, 0], outs: 0, title: "Down two, runner on first, nobody out" },
+    { inn: 9, ahead: 1, runners: [0, 0, 0], outs: 1, title: "Down one, bases empty, one out" },
+    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 2, count: [1, 2], title: "Down one, two on, two outs, down to your last strike" },
+    { inn: 11, ahead: 1, runners: [0, 1, 0], outs: 0, title: "Down one in the eleventh, runner on second" },
+    { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 2, title: "Down two, both in scoring position, two outs" },
+    { inn: 9, ahead: 0, runners: [1, 0, 1], outs: 1, title: "Tied, first and third, one out" },
+  ];
+  // Dec 14 2026
+  const JAMS_1 = [
+{ inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, title: "Tied in the ninth, leading off", short: "Tied, leading off the 9th" },
+    { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 1, title: "Tied in the tenth, runner on second, one out", short: "Tied in the 10th, runner on 2nd, 1 out" },
+    { inn: 9, ahead: 0, runners: [1, 0, 0], outs: 1, title: "Tied, runner on first, one out", short: "Tied, runner on 1st, 1 out" },
+    { inn: 11, ahead: 1, runners: [0, 1, 0], outs: 0, title: "Down one in the eleventh, runner on second", short: "Down 1 in the 11th, runner on 2nd" },
+    { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 1, title: "Down two, second and third, one out", short: "Down 2, runners on 2nd and 3rd, 1 out" },
+    { inn: 9, ahead: 2, runners: [1, 1, 1], outs: 1, title: "Down two, bases loaded, one out", short: "Down 2, bases loaded, 1 out" },
+    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 0, title: "Down one, runner on third, nobody out", short: "Down 1, runner on 3rd, 0 outs" },
+    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 1, title: "Down one, first and second, one out", short: "Down 1, runners on 1st and 2nd, 1 out" },
+    { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 1, title: "Down one, tying run on second, one out", short: "Down 1, runner on 2nd, 1 out" },
+    { inn: 9, ahead: 1, runners: [1, 1, 1], outs: 2, count: [1, 0], title: "Down one, bases loaded, two outs, 1-0 count", short: "Down 1, bases loaded, 2 outs, 1-0" },
+    { inn: 9, ahead: 0, runners: [0, 1, 0], outs: 2, count: [1, 0], title: "Tied, winning run on second, two outs, 1-0 count", short: "Tied, runner on 2nd, 2 outs, 1-0" },
+    { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, title: "Down one, first and third, one out", short: "Down 1, runners on 1st and 3rd, 1 out" },
+  ];
+  // from Dec 15 2026: steadier difficulty (no two-out days, counts that even out the hardest and easiest jams)
   const JAMS = [
 { inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, count: [2, 0], title: "Tied in the ninth, leading off, 2-0 count", short: "Tied, leading off the 9th, 2-0" },
     { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 1, title: "Tied in the tenth, runner on second, one out", short: "Tied in the 10th, runner on 2nd, 1 out" },
@@ -115,9 +148,11 @@
     { kind: "Four-pitch closer", velo: 96, mix: { FF: 40, SL: 25, CH: 20, CU: 15 } },
   ];
 
+  const JAM_ERAS = [{ from: "", jams: JAMS_0 }, { from: "2026-12-14", jams: JAMS_1 }, { from: "2026-12-15", jams: JAMS }];
+  const jamsFor = (key) => { let l = JAM_ERAS[0].jams; for (const e of JAM_ERAS) if (key >= e.from) l = e.jams; return l; };
   function challenge(key) {
-    const r = rng("dingers|" + key);
-    const jam = JAMS[Math.floor(r() * JAMS.length)], cl = CLOSERS[Math.floor(r() * CLOSERS.length)];
+    const r = rng("dingers|" + key), J = jamsFor(key);
+    const jam = J[Math.floor(r() * J.length)], cl = CLOSERS[Math.floor(r() * CLOSERS.length)];
     const ph = r() < 0.7 ? "R" : "L";
     const lineup = [0, 1, 2, 3, 4, 5].map(() => (r() < 0.62 ? "R" : "L"));
     const them = 2 + Math.floor(r() * 4), us = them - jam.ahead;
@@ -180,7 +215,7 @@
     const p = ab.pitch, P = PITCHES[p.t], power = !!inp.power, touch = !!inp.touch;
     // Lift: a Power swing with an uppercut built in. It meets the ball a little low on its own (a tap still aims,
     // measured from that lower spot): more fly balls and homers, fewer grounders, more balls caught in the air
-    const lift = power && !!inp.lift, LIFT = 0.16;
+    const lift = power && !!inp.lift, LIFT = 0.16, LIFT_HI = 6, LIFT_EV = 1; // the cost: an uppercut meets the ball less squarely, and high pitches go straight up
     const two = (ab.s || 0) >= 2; // two strikes: a contact swing is built to spoil tough pitches
     // a contact swing is shorter, so its timing window is a little wider
     const sitF = winFactor({ sit: inp.sit, power }, p.t);
@@ -201,6 +236,7 @@
     const J = ((h % 2001) / 1000) - 1, J2 = (((h >>> 11) % 1001) / 1000);
     let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 64 + 40 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12 - 9 * J2 * J2;
     let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + (lift ? (under + LIFT) * 25 : under * (under > 0 ? 25 : 22)) + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
+    if (lift) { ev -= LIFT_EV; la += LIFT_HI * clamp((p.z - 0.45) / 0.4, 0, 1); }
     const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
     if (la > 72) return { kind: "foul", q, qt, why: "popped back" };
@@ -339,10 +375,12 @@
   }
 
   /* the day's summary */
-  /* o: { last } from the day's log. Legend takes a win with something extra: the walk-off itself was an
-     extra-base hit (a double, triple or home run). */
+  /* o: { last, two, down2, key } from the day's log. Legend is the rare one (about 1 day in 20): any walk-off
+     extra-base hit with two strikes, or a walk-off home run after starting two or more runs down. Days before
+     Dec 15 2026 keep the rule they were played under: any walk-off extra-base hit. */
   function rank(pts, end, o) {
-    if (end === "win" && o && (o.last === "HR" || o.last === "2B" || o.last === "3B")) return "Legend";
+    const xbh = o && (o.last === "HR" || o.last === "2B" || o.last === "3B"), old = o && o.key && o.key < "2026-12-15";
+    if (end === "win" && xbh && (old || o.two || (o.last === "HR" && o.down2))) return "Legend";
     if (end === "win") return "Hero";
     if (end === "tie") return "Clutch";
     if (pts >= 150) return "Grinder";

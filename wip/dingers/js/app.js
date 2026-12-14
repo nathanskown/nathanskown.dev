@@ -99,18 +99,20 @@
   /* ---------- a day's record ---------- */
   // day: { log: [{ ab, inp, res, pts }], gs, pending, done, pts, end, rank, live }
   const paOf = (log) => { const pas = []; let curPA = []; for (const e of log) { curPA.push(e); if (e.res.paEnd) { pas.push(curPA); curPA = []; } } if (curPA.length) pas.push(curPA); return pas; };
+  // a saved day's result, as it was played. Only a "tie" saved before the tie fix without the score actually level
+  // (possible on launch night) counts as short; a real tie stays a tie, whatever rules version it was saved under
+  const endOf = (d) => (d.end === "tie" && !d.rules && d.gs && d.gs.us < d.gs.them ? "lose" : d.end);
   function summary(log, end) {
     let pts = 0, hits = 0, hr = 0, runs = 0;
     for (const e of log) { pts += e.pts; if (e.res.hit) hits++; if (e.res.kind === "HR") hr++; runs += e.res.runs || 0; }
-    const last = log.length ? log[log.length - 1].res.kind : null;
-    return { pts, hits, hr, runs, pitches: log.length, end, rank: S.rank(pts, end, { hr, last }), headline: S.HEADLINE[end] || "" };
+    const L = log.length ? log[log.length - 1] : null, last = L ? L.res.kind : null, two = !!(L && L.ab && L.ab.s === 2);
+    return { pts, hits, hr, runs, pitches: log.length, end, rank: S.rank(pts, end, { hr, last, two, down2: !!(game && game.sc && game.sc.them - game.sc.us >= 2), key: game && game.key }), headline: S.HEADLINE[end] || "" };
   }
   function stats() {
     const done = Object.keys(store.days).filter((k) => store.days[k].done).sort();
     const onTime = new Set(done.filter((k) => store.days[k].live !== false)); // yesterday's challenge doesn't keep a streak alive
     let sum = 0, best = 0, wins = 0, ties = 0, hr = 0;
-    // days saved before the tie fix (no rules version) could record a "tie" without scoring: those count as short
-    for (const k of done) { const d = store.days[k]; sum += d.pts; best = Math.max(best, d.pts); if (d.end === "win") wins++; if (d.end === "tie" && d.rules) ties++; hr += d.hr || 0; }
+    for (const k of done) { const d = store.days[k]; sum += d.pts; best = Math.max(best, d.pts); if (d.end === "win") wins++; if (endOf(d) === "tie") ties++; hr += d.hr || 0; }
     let k = today(), streak = 0;
     if (!onTime.has(k)) k = addDays(k, -1);
     while (onTime.has(k)) { streak++; k = addDays(k, -1); }
@@ -555,8 +557,9 @@
       const s = (now - cur.releaseAt) / cur.flight;
       st.s = s;
       const L = game.mode === "tutorial" ? TUT[game.ti] : null;
-      // tutorial: freeze once the trail has shown, so the coach can explain it
-      if (phase === "flight" && L && L.pause && !cur.coachPaused && s >= 0.32) {
+      // tutorial: freeze once the whole trail has been drawn (it reaches full length at about a third of the flight
+      // and starts pulling in just after), so the coach can point at it
+      if (phase === "flight" && L && L.pause && !cur.coachPaused && s >= 0.36) {
         cur.coachPaused = true;
         pause("coach"); coach("Read the trail", L.pause, () => replay());
         return playState(now);
@@ -780,7 +783,7 @@
   // the jam a saved day was actually played on: the rules can change after a day is saved, so never redraw it
   function jamOf(day, sc) {
     if (day && day.title) return { title: day.title, short: day.short || day.title };
-    if (day && !day.rules && day.log && day.log.length) return { title: "Played under earlier rules", short: "Earlier rules" };
+    // older saves didn't keep the jam's name, but each day's jam list is kept (see JAM_ERAS in sim.js), so redraw it
     return { title: sc.title, short: sc.short || sc.title };
   }
   function shareText(no, log, sum, sc, live) {
@@ -792,7 +795,7 @@
     const go = () => {
       setPhase("idle"); cur = null; clearTimeout(autoT);
       const tut = game.mode === "tutorial";
-      const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.gs.end);
+      const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.day && game.day.done ? endOf(game.day) : game.gs.end);
       const no = tut ? null : dayNo(game.key);
       if (tut) $("dTitle").textContent = "Practice complete";
       else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
@@ -860,7 +863,7 @@
     for (let d = 1; d <= days; d++, col++) {
       if (col && col % 7 === 0) html += "</tr><tr>";
       const k = `${y}-${pad(m + 1)}-${pad(d)}`, day = store.days[k];
-      const end = day && day.done ? (day.end === "tie" && !day.rules ? "lose" : day.end) : null;
+      const end = day && day.done ? endOf(day) : null;
       const cls = [end ? { win: "hr", tie: "d2", lose: "d1" }[end] : "", end && day.live === false ? "late" : "", k === tk ? "today" : ""].join(" ").trim();
       const sr = end ? `<span class="dg-sr">: ${S.HEADLINE[end]}, ${day.pts} points${day.live === false ? ", played late" : ""}</span>` : "";
       html += `<td class="${cls}">${d}${sr}</td>`;

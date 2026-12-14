@@ -26,7 +26,8 @@ Terminal style everywhere, including one-off pages like About and Career:
   the real clubs as close to life as possible (owner's choice): real names, colours, home whites and road greys,
   pinstripes, jersey wordmarks and cap letters in generic lettering, and each home park's wall. Club logo artwork is
   never drawn or copied (trademarks); only official licensed image files the owner supplies may add logos. No terminal chrome. Its text-size names
-  and contrast rules still apply. Don't restyle it to match the site.
+  and contrast rules still apply. Don't restyle it to match the site. A day's jam never changes once that day has
+  begun: edit the jam list only by adding a new era that starts tomorrow (`JAM_ERAS` in `js/sim.js`).
 - Black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
   No other fonts. Fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. No light mode, no rounded cards, no gradients-as-decoration, no stock photos.
 - Terminal chrome: title bar (`1-NSKN` brand, live dot, clock), command line, colored function-key bar,
