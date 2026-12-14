@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T04:53:58+00:00",
+ "updated": "2026-12-14T05:10:32+00:00",
  "items": [
+  {
+   "at": "2026-12-14T05:09:59+00:00",
+   "msg": "Dingers: real glove, catcher gear, hands and uniform detail"
+  },
   {
    "at": "2026-12-14T04:50:50+00:00",
    "msg": "Sports scores: page through NFL and college football a week at a time"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-11T19:04:59+00:00",
    "msg": "Phones: 44px rule beats inline sizes; covers the command line, card links and the ticker strip"
-  },
-  {
-   "at": "2026-12-11T14:55:07+00:00",
-   "msg": "Sports front page: load yesterday's prop grading from a 5 KB file, not the 330 KB props files (audit S-M5)"
   }
  ]
 }
