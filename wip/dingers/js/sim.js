@@ -125,17 +125,17 @@
   ];
   // from Dec 15 2026: steadier difficulty (no two-out days, counts that even out the hardest and easiest jams)
   const JAMS = [
-{ inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, count: [2, 0], title: "Tied in the ninth, leading off, 2-0 count", short: "Tied, leading off the 9th, 2-0" },
-    { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 1, title: "Tied in the tenth, runner on second, one out", short: "Tied in the 10th, runner on 2nd, 1 out" },
-    { inn: 9, ahead: 0, runners: [1, 0, 0], outs: 0, title: "Tied, runner on first, nobody out", short: "Tied, runner on 1st, 0 outs" },
+    { inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, count: [1, 1], title: "Tied in the ninth, leading off, 1-1 count", short: "Tied, leading off the 9th, 1-1" },
+    { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 1, count: [0, 2], title: "Tied in the tenth, runner on second, one out, 0-2 count", short: "Tied in the 10th, runner on 2nd, 1 out, 0-2" },
+    { inn: 9, ahead: 0, runners: [1, 0, 0], outs: 1, count: [0, 1], title: "Tied, runner on first, one out, 0-1 count", short: "Tied, runner on 1st, 1 out, 0-1" },
     { inn: 11, ahead: 1, runners: [0, 1, 0], outs: 0, count: [0, 2], title: "Down one in the eleventh, runner on second, 0-2 count", short: "Down 1 in the 11th, runner on 2nd, 0-2" },
-    { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 1, title: "Down two, second and third, one out", short: "Down 2, runners on 2nd and 3rd, 1 out" },
+    { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 0, title: "Down two, second and third, nobody out", short: "Down 2, runners on 2nd and 3rd, 0 outs" },
     { inn: 9, ahead: 2, runners: [1, 1, 1], outs: 1, title: "Down two, bases loaded, one out", short: "Down 2, bases loaded, 1 out" },
-    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 1, title: "Down one, runner on third, one out", short: "Down 1, runner on 3rd, 1 out" },
-    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 1, title: "Down one, first and second, one out", short: "Down 1, runners on 1st and 2nd, 1 out" },
-    { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 1, title: "Down one, tying run on second, one out", short: "Down 1, runner on 2nd, 1 out" },
-    { inn: 9, ahead: 1, runners: [1, 0, 0], outs: 0, title: "Down one, runner on first, nobody out", short: "Down 1, runner on 1st, 0 outs" },
-    { inn: 12, ahead: 1, runners: [0, 1, 0], outs: 1, count: [1, 0], title: "Down one in the twelfth, runner on second, one out, 1-0 count", short: "Down 1 in the 12th, runner on 2nd, 1 out, 1-0" },
+    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 1, count: [2, 0], title: "Down one, runner on third, one out, 2-0 count", short: "Down 1, runner on 3rd, 1 out, 2-0" },
+    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 1, count: [3, 1], title: "Down one, first and second, one out, 3-1 count", short: "Down 1, runners on 1st and 2nd, 1 out, 3-1" },
+    { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 0, title: "Down one, tying run on second, nobody out", short: "Down 1, runner on 2nd, 0 outs" },
+    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 0, count: [0, 2], title: "Down one, first and second, nobody out, 0-2 count", short: "Down 1, runners on 1st and 2nd, 0 outs, 0-2" },
+    { inn: 12, ahead: 1, runners: [0, 1, 0], outs: 0, count: [1, 0], title: "Down one in the twelfth, runner on second, nobody out, 1-0 count", short: "Down 1 in the 12th, runner on 2nd, 0 outs, 1-0" },
     { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, count: [0, 2], title: "Down one, first and third, one out, 0-2 count", short: "Down 1, runners on 1st and 3rd, 1 out, 0-2" },
   ];
   // closers. velo is the fastball; the other pitches are slower by their dv
@@ -149,10 +149,23 @@
   ];
 
   const JAM_ERAS = [{ from: "", jams: JAMS_0 }, { from: "2026-12-14", jams: JAMS_1 }, { from: "2026-12-15", jams: JAMS }];
-  const jamsFor = (key) => { let l = JAM_ERAS[0].jams; for (const e of JAM_ERAS) if (key >= e.from) l = e.jams; return l; };
+  const jamsFor = (key) => { let l = JAM_ERAS[0].jams, from = ""; for (const e of JAM_ERAS) if (key >= e.from) { l = e.jams; from = e.from; } return { l, from }; };
+  // From Dec 15 2026 the jams are dealt like a shuffled deck: every jam once, in a fresh order, before any repeats
+  // (and never the same jam two days running across decks). Practice games and the older eras draw at random.
+  const DECK_FROM = "2026-12-15", DECK_SEED = "dingers-deck-1";
+  const isDate = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
+  const dayIdx = (k) => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+  function deck(c, n) {
+    const r = rng(`${DECK_SEED}|${c}`), p = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    if (c > 0) { const prev = deck(c - 1, n); if (p[0] === prev[n - 1]) [p[0], p[1]] = [p[1], p[0]]; }
+    return p;
+  }
   function challenge(key) {
-    const r = rng("dingers|" + key), J = jamsFor(key);
-    const jam = J[Math.floor(r() * J.length)], cl = CLOSERS[Math.floor(r() * CLOSERS.length)];
+    const r = rng("dingers|" + key), E = jamsFor(key), J = E.l;
+    let pick = Math.floor(r() * J.length);
+    if (E.from >= DECK_FROM && isDate(key)) { const n = dayIdx(key) - dayIdx(E.from), c = Math.floor(n / J.length); pick = deck(c, J.length)[n - c * J.length]; }
+    const jam = J[pick], cl = CLOSERS[Math.floor(r() * CLOSERS.length)];
     const ph = r() < 0.7 ? "R" : "L";
     const lineup = [0, 1, 2, 3, 4, 5].map(() => (r() < 0.62 ? "R" : "L"));
     const them = 2 + Math.floor(r() * 4), us = them - jam.ahead;

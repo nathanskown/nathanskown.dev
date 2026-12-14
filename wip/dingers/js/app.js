@@ -86,10 +86,11 @@
   if (/[?&]debug\b/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
   $("stage").addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
   let oppTeam = null, castKey = "";
+  let homeField = null; // the flat home-screen park, made the first time it's needed
   function cast(ab, seed) {
     oppTeam = TM.opponent(myTeam().id, seed || today());
     document.documentElement.style.setProperty("--opp", fillOf(oppTeam.a));
-    if (!stage) { if (field) { field.gear = gear2D(); field.team = myTeam(); field.opp = oppTeam; } return; }
+    if (!stage) { if (field) { field.gear = gear2D(); field.team = myTeam(); field.opp = oppTeam; field.homeAB = ab || field.homeAB; } return; }
     const key = [myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D())].join("|");
     if (key !== castKey) { castKey = key; stage.setCast({ team: myTeam(), opp: oppTeam, gear: gear3D(), name: jerseyName(), number: jerseyNum() }); if (stage.ab) stage.setAB(stage.ab); }
     if (ab) stage.setAB(ab);
@@ -286,11 +287,13 @@
   }
   // practice: a random jam against a random closer, as many as you like. Nothing is saved and nothing counts toward
   // stats or streaks; the daily rules and scoring are otherwise the same
+  const practiceRun = { played: 0, won: 0 }; // this visit's practice record: shown on the end card, never saved
   function startPractice() {
     if (!store.team) return openClub("uni", () => startPractice());
     const key = `practice-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`, sc = S.challenge(key);
     game = { mode: "practice", key, sc, gs: S.newState(sc), log: [], day: null };
     setNo("Practice", "Random jam");
+    $("ptsNum").textContent = "0"; $("dots").innerHTML = ""; // don't flash the last game's points
     if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
     show("play"); setupPitch({ first: true });
   }
@@ -645,6 +648,12 @@
         }
       }
       frame.last = now;
+    } else if (field && scr === "home") {
+      // no 3D: a flat park fills the home screen behind the menu. It doesn't move, so it's drawn only when the
+      // size, the club or the jam changes
+      if (!homeField) { const c = document.createElement("canvas"); c.className = "dg-homebg"; c.setAttribute("aria-hidden", "true"); $("main").prepend(c); homeField = new F.Field(c); }
+      const sig = `${innerWidth}x${innerHeight}|${myTeam().id}|${field.homeAB ? field.homeAB.bh : ""}`;
+      if (homeField.sig !== sig) { Object.assign(homeField, { gear: field.gear, team: field.team, opp: field.opp, jersey: field.jersey, sig }); homeField.setDay(field.no || ""); homeField.draw({ mode: "play", ab: field.homeAB || null, wind: 0, post: 0, s: null, swing: null, bb: null }); }
     } else if (field && scr === "play" && cur) {
       st.phase = phase;
       st.call = phase === "after" && cur.call ? { text: cur.call.text.toUpperCase(), color: "#f6f1e4" } : null;
@@ -809,7 +818,10 @@
       const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.day && game.day.done ? endOf(game.day) : game.gs.end);
       const prac = game.mode === "practice", no = tut || prac ? null : dayNo(game.key);
       if (tut) $("dTitle").textContent = "Practice complete";
-      else if (prac) $("dTitle").textContent = "Practice · random jam · not saved";
+      else if (prac) {
+        if (!game.counted) { game.counted = true; practiceRun.played++; if (sum.end === "win") practiceRun.won++; }
+        $("dTitle").textContent = `Practice · ${practiceRun.won} of ${practiceRun.played} jam${practiceRun.played === 1 ? "" : "s"} won this visit · not saved`;
+      }
       else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
       $("dScore").textContent = "0";
       $("dAvg").textContent = tut ? "You're ready for the daily challenge." : `${jamOf(game.day, game.sc).title}.`;
