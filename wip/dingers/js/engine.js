@@ -286,7 +286,9 @@
     float n1=dot(N,-uL1D), n2=dot(N,-uL2D);
     float d1=max((n1+wr)/(1.+wr),0.), d2=max((n2+wr)/(1.+wr),0.);
     if(uSurf==1){ // woven fabric: a fine weave and soft sheen, no plastic highlight
-      vec2 wv=vU*vec2(900.,700.); base*=.94+.06*sin(wv.x)*sin(wv.y)+.04*(vn(vU*vec2(60.,40.))-.5);
+      // the weave fades out once a thread is smaller than about a pixel, so small or distant players don't shimmer
+      vec2 wv=vU*vec2(900.,700.); float wf=1.-smoothstep(.6,1.6,max(length(fwidth(wv.x)),length(fwidth(wv.y))));
+      base*=.94+.06*wf*sin(wv.x)*sin(wv.y)+.04*(vn(vU*vec2(60.,40.))-.5);
       spec*=.35; shin=6.; }
     vec3 H1=normalize(-uL1D+Vd), H2=normalize(-uL2D+Vd);
     float fr=pow(1.-max(dot(N,Vd),0.),5.);

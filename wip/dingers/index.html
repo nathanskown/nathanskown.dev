@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dingers · a daily baseball game</title>
-<meta name="description" content="A daily baseball game. Five plate appearances, one decisive pitch each: read the pitcher, pick your approach, time your swing.">
+<meta name="description" content="A daily baseball game: one late-game jam, the same for everyone. Read the closer, pick your approach, time your swing and walk it off.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://nathanskown.dev/wip/dingers/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="nathanskown.dev">
 <meta property="og:title" content="Dingers · a daily baseball game">
-<meta property="og:description" content="Five at-bats a day, one decisive pitch each. Read it, time it, tank it.">
+<meta property="og:description" content="One late-game jam a day, the same for everyone. Read it, time it, walk it off.">
 <meta property="og:url" content="https://nathanskown.dev/wip/dingers/">
 <meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=6557b104">
+<link rel="stylesheet" href="css/dingers.css?v=bac7e72d">
 </head>
 <body>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
@@ -202,16 +202,16 @@
   <p>Check the count, the outs, the runners and his pitch mix for this count. Behind in the count, pitchers throw more fastballs. Ahead, they try to get you to chase.</p>
   <h3>2. Guess the pitch if you want</h3>
   <p><b>Sit fastball</b> (four-seam, sinker, cutter) or <b>Sit off-speed</b> (slider, curve, changeup, splitter). Guess right and your timing window opens up a lot; guess wrong and it shrinks a little. Use his pitch mix: when one family is well over half, it's worth a guess. Or make no guess.</p>
-  <p><b>Power</b> hits it farther but misses more. <b>Contact</b> has a slightly wider timing window and puts more balls in play, and with two strikes it fouls off pitches a Power swing would miss.</p>
+  <p><b>Power</b> hits it farther but misses more. <b>Contact</b> has a slightly wider timing window and puts more balls in play, mostly on the ground, and with two strikes it fouls off pitches a Power swing would miss. Many hitters swing for power early in the count and switch to Contact with two strikes.</p>
   <h3>3. Watch the trail, then swing</h3>
   <p>Tap <b>Pitch</b>. For the first third of its flight the ball leaves a coloured trail that tells you what it is:</p>
   <ul class="dg-trail-list" id="howTrails"></ul>
   <p>Tap the ball as it crosses the plate (or press Space) to swing. On a phone the big Swing button works too: it swings level, like Space. <b>Where</b> you tap matters: right on the ball is a line drive, a little under it lifts it, a little over it hits a grounder. Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
   <h3>Scoring</h3>
-  <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A ball you take is 10, a walk 40, a two-strike foul 5. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss.</p>
+  <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner.</p>
   <h3>Your rank</h3>
-  <p><b>Legend</b>: win it with a home run in your day. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
-  <p>Your share card leads with how it ended and how many pitches it took, then the jam, so a friend can tell a hard day from an easy one.</p>
+  <p><b>Legend</b>: win it with a walk-off double, triple or home run. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
+  <p>In Stats, a tie counts as half a win in Win %. Your share card leads with how it ended and how many pitches it took, then the jam, so a friend can tell a hard day from an easy one.</p>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
   <form method="dialog"><button class="dg-cta" type="submit">Play ball</button></form>
 </dialog>
@@ -225,19 +225,19 @@
     <button type="button" class="dg-btn dg-btn-sm" id="calNext" aria-label="Next month">›</button>
   </div>
   <table class="dg-cal" id="cal" aria-labelledby="calH"><thead><tr><th scope="col" abbr="Sunday">S</th><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th></tr></thead><tbody></tbody></table>
-  <p class="dg-cal-key"><span class="k-hr">Walk-off</span> <span class="k-2b">Tied it</span> <span class="k-1b">Fell short</span></p>
+  <p class="dg-cal-key"><span class="k-hr">Walk-off</span> <span class="k-2b">Tied it</span> <span class="k-1b">Fell short</span> <span class="k-late">Played late</span></p>
   <p class="dg-fine">Saved on this device only.</p>
   <form method="dialog"><button class="dg-cta" type="submit">Close</button></form>
 </dialog>
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/sim.js?v=6557b104"></script>
-<script src="js/teams.js?v=6557b104"></script>
-<script src="js/engine.js?v=6557b104"></script>
-<script src="js/world.js?v=6557b104"></script>
-<script src="js/field.js?v=6557b104"></script>
-<script src="js/sound.js?v=6557b104"></script>
-<script src="js/app.js?v=6557b104"></script>
+<script src="js/sim.js?v=bac7e72d"></script>
+<script src="js/teams.js?v=bac7e72d"></script>
+<script src="js/engine.js?v=bac7e72d"></script>
+<script src="js/world.js?v=bac7e72d"></script>
+<script src="js/field.js?v=bac7e72d"></script>
+<script src="js/sound.js?v=bac7e72d"></script>
+<script src="js/app.js?v=bac7e72d"></script>
 </body>
 </html>

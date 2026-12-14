@@ -99,13 +99,15 @@
   function summary(log, end) {
     let pts = 0, hits = 0, hr = 0, runs = 0;
     for (const e of log) { pts += e.pts; if (e.res.hit) hits++; if (e.res.kind === "HR") hr++; runs += e.res.runs || 0; }
-    return { pts, hits, hr, runs, pitches: log.length, end, rank: S.rank(pts, end, { hr }), headline: S.HEADLINE[end] || "" };
+    const last = log.length ? log[log.length - 1].res.kind : null;
+    return { pts, hits, hr, runs, pitches: log.length, end, rank: S.rank(pts, end, { hr, last }), headline: S.HEADLINE[end] || "" };
   }
   function stats() {
     const done = Object.keys(store.days).filter((k) => store.days[k].done).sort();
     const onTime = new Set(done.filter((k) => store.days[k].live !== false)); // yesterday's challenge doesn't keep a streak alive
     let sum = 0, best = 0, wins = 0, ties = 0, hr = 0;
-    for (const k of done) { const d = store.days[k]; sum += d.pts; best = Math.max(best, d.pts); if (d.end === "win") wins++; if (d.end === "tie") ties++; hr += d.hr || 0; }
+    // days saved before the tie fix (no rules version) could record a "tie" without scoring: those count as short
+    for (const k of done) { const d = store.days[k]; sum += d.pts; best = Math.max(best, d.pts); if (d.end === "win") wins++; if (d.end === "tie" && d.rules) ties++; hr += d.hr || 0; }
     let k = today(), streak = 0;
     if (!onTime.has(k)) k = addDays(k, -1);
     while (onTime.has(k)) { streak++; k = addDays(k, -1); }
@@ -120,7 +122,7 @@
     for (const d of [...onTime].sort()) { wrun = won(d) ? (wprev && addDays(wprev, 1) === d ? wrun + 1 : 1) : 0; bestWin = Math.max(bestWin, wrun); wprev = won(d) ? d : null; }
     bestRun = Math.max(bestRun, store.bestStreak || 0);
     if (bestRun !== store.bestStreak) { store.bestStreak = bestRun; save(); }
-    return { played: done.length, avg: done.length ? Math.round(sum / done.length) : 0, best, wins, ties, hr, streak, bestStreak: bestRun, winStreak, bestWin, winPct: done.length ? Math.round((wins / done.length) * 100) : 0 };
+    return { played: done.length, avg: done.length ? Math.round(sum / done.length) : 0, best, wins, ties, hr, streak, bestStreak: bestRun, winStreak, bestWin, winPct: done.length ? Math.round(((wins + ties / 2) / done.length) * 100) : 0 }; // a tie is half a win
   }
 
   /* ---------- the tutorial: four scripted pitches ---------- */
@@ -219,7 +221,7 @@
     $("lockerList").innerHTML = Object.keys(GEAR).map((k) => `<div class="dg-lk"><h3>${GEAR_NAME[k]}</h3><div class="dg-lk-row">` +
       GEAR[k].map((g) => {
         const open = g.at <= best, on = gearPick(k).id === g.id;
-        return `<button type="button" data-k="${k}" data-id="${g.id}" aria-pressed="${on}" ${open ? "" : "disabled"}><i style="background:${g.color}" aria-hidden="true"></i>${g.name}${open ? "" : `<small>${g.at}-day streak</small>`}</button>`;
+        return `<button type="button" data-k="${k}" data-id="${g.id}" aria-pressed="${on}" ${open ? "" : "disabled"}><i style="background:${g.color}" aria-hidden="true"></i><span>${g.name}${open ? "" : `<small>${g.at}-day streak</small>`}</span></button>`;
       }).join("") + "</div></div>").join("");
   }
   function selectTab(which) {
@@ -256,7 +258,7 @@
     if (!store.team) return openClub("uni", () => (store.tutorialDone ? startDay(k) : startTutorial(true))); // first time: uniform, then the 4-pitch lesson
     const sc = S.challenge(k);
     let day = store.days[k];
-    if (!day) { day = store.days[k] = { log: [], gs: S.newState(sc), done: false, live: k === today() }; save(); }
+    if (!day) { day = store.days[k] = { log: [], gs: S.newState(sc), done: false, live: k === today(), rules: S.RULES, title: sc.title, short: sc.short }; save(); }
     game = { mode: "daily", key: k, sc, day, gs: day.gs, log: day.log };
     const n = dayNo(k), d = fromKey(k);
     setNo(`No. ${n}`, k === today() ? `${MON[d.getMonth()]} ${d.getDate()}` : "Yesterday");
@@ -561,8 +563,11 @@
     return st;
   }
   function viewRect() { // the part of the screen the UI leaves open for the ballpark
-    const W = innerWidth, H = innerHeight, top = document.querySelector(".dg-top").getBoundingClientRect().bottom;
-    const scr = app.dataset.screen; let el = null;
+    const W = innerWidth, H = innerHeight, scr = app.dataset.screen;
+    let top = document.querySelector(".dg-top").getBoundingClientRect().bottom;
+    // on a phone the score bug and the matchup tags sit over the top of the field: frame the mound below them
+    if (scr === "play" && !wideMQ.matches) for (const id of ["sit", "sitHands", "abTag"]) { const e = $(id); if (e && !e.hidden && e.offsetParent) top = Math.max(top, e.getBoundingClientRect().bottom + 4); }
+    let el = null;
     if (scr === "play") el = !$("result").hidden ? $("result") : $("panel");
     else if (scr === "club") el = document.querySelector(".dg-house-card");
     else if (scr === "day") el = document.querySelector(".dg-day-card");
@@ -737,10 +742,16 @@
     const n = `${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
     return sum.end === "win" ? `Walk-off in ${n}` : sum.end === "tie" ? `Tied it up in ${n}` : `Fell short in ${n}`;
   }
+  // the jam a saved day was actually played on: the rules can change after a day is saved, so never redraw it
+  function jamOf(day, sc) {
+    if (day && day.title) return { title: day.title, short: day.short || day.title };
+    if (day && !day.rules && day.log && day.log.length) return { title: "Played under earlier rules", short: "Earlier rules" };
+    return { title: sc.title, short: sc.short || sc.title };
+  }
   function shareText(no, log, sum, sc, live) {
     const em = paOf(log).map((pa) => pa.map((e) => S.emoji(e.res)).join("")).join(" ");
     const st = stats(), streak = live && st.winStreak > 1 ? ` · ${st.winStreak}-day win streak` : "";
-    return `Dingers No. ${no} · ${resultLine(sum)}\n${sc.short || sc.title}\n${em}\n${sum.rank} · ${sum.pts} pts${streak}\nnathanskown.dev/dingers`;
+    return `Dingers No. ${no} · ${resultLine(sum)}\n${jamOf(game.day, sc).short}\n${em}\n${sum.rank} · ${sum.pts} pts${streak}\nnathanskown.dev/dingers`;
   }
   function showDay() {
     const go = () => {
@@ -751,7 +762,7 @@
       if (tut) $("dTitle").textContent = "Practice complete";
       else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
       $("dScore").textContent = "0";
-      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : `${game.sc.title}.`;
+      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : `${jamOf(game.day, game.sc).title}.`;
       const end = $("dEnding"); end.textContent = tut ? "Graduated" : resultLine(sum); end.className = tut || sum.end === "win" ? "is-hr" : sum.end === "tie" ? "is-2b" : "";
       $("dRank").textContent = tut ? "Rookie" : sum.rank; $("dRank").hidden = false;
       const pas = paOf(log);
@@ -814,8 +825,9 @@
     for (let d = 1; d <= days; d++, col++) {
       if (col && col % 7 === 0) html += "</tr><tr>";
       const k = `${y}-${pad(m + 1)}-${pad(d)}`, day = store.days[k];
-      const cls = [day && day.done ? { win: "hr", tie: "d2", lose: "d1" }[day.end] : "", k === tk ? "today" : ""].join(" ").trim();
-      const sr = day && day.done ? `<span class="dg-sr">: ${S.HEADLINE[day.end]}, ${day.pts} points</span>` : "";
+      const end = day && day.done ? (day.end === "tie" && !day.rules ? "lose" : day.end) : null;
+      const cls = [end ? { win: "hr", tie: "d2", lose: "d1" }[end] : "", end && day.live === false ? "late" : "", k === tk ? "today" : ""].join(" ").trim();
+      const sr = end ? `<span class="dg-sr">: ${S.HEADLINE[end]}, ${day.pts} points${day.live === false ? ", played late" : ""}</span>` : "";
       html += `<td class="${cls}">${d}${sr}</td>`;
     }
     while (col % 7) { html += '<td class="blank"></td>'; col++; }

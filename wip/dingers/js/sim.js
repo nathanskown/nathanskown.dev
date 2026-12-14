@@ -72,7 +72,8 @@
   const sitFactor = (sit, t) => (!sit ? 1 : sit === PITCHES[t].fam ? SIT_RIGHT : SIT_WRONG);
   // how much a swing's guess and swing type stretch the timing window (inp: { sit, power })
   const winFactor = (inp, t) => sitFactor(inp.sit, t) * (inp.power === false ? 1.2 : 1);
-  function perfectWin(touch, sitF) { return (touch ? 45 : 36) * (sitF || 1); }
+  // one window for every device, so a phone and a laptop play the same game and share cards compare fairly
+  function perfectWin(touch, sitF) { return 40 * (sitF || 1); }
   function timingQ(dt, touch, sitF) { return clamp(1 - Math.max(0, Math.abs(dt) - perfectWin(touch, sitF)) / (150 * (sitF || 1)), 0, 1); }
   function timingWord(dt, touch, sitF) {
     const a = Math.abs(dt);
@@ -133,7 +134,7 @@
 
   // the pitcher's plan for this count: how often he throws a strike, and which pitches he leans on
   function zoneRate(b, s) {
-    const t = { "0-0": 0.6, "1-0": 0.66, "2-0": 0.74, "3-0": 0.9, "0-1": 0.5, "1-1": 0.56, "2-1": 0.64, "3-1": 0.78, "0-2": 0.3, "1-2": 0.38, "2-2": 0.48, "3-2": 0.64 };
+    const t = { "0-0": 0.62, "1-0": 0.68, "2-0": 0.74, "3-0": 0.9, "0-1": 0.5, "1-1": 0.56, "2-1": 0.64, "3-1": 0.78, "0-2": 0.3, "1-2": 0.38, "2-2": 0.48, "3-2": 0.64 };
     return t[`${b}-${s}`];
   }
   function mixFor(sc, b, s) {
@@ -191,22 +192,29 @@
     if (q < (power ? (two ? 0.44 : 0.4) : two ? 0.2 : 0.3)) return { kind: "whiff", q, qt };
     if (q < (!power && two ? 0.6 : 0.54)) return { kind: "foul", q, qt, why: "tip" };
     const pw = perfectWin(touch, sitF), early = Math.max(0, -inp.dt - pw), late = Math.max(0, inp.dt - pw);
-    let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 66 + 36 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12;
-    let la = (power ? 22 : 11) + under * 26 + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
+    // where on the bat it met the ball: a fraction of an inch decides grounder, liner or fly. Worked out from the
+    // swing's own numbers, so it is the same for the same swing and pitch, but no swing can aim for it.
+    const h = hash(`${inp.dt}|${p.t}|${p.x}|${p.z}|${power ? 1 : 0}|${inp.under == null ? "" : Math.round(inp.under * 100)}`);
+    const J = ((h % 2001) / 1000) - 1, J2 = (((h >>> 11) % 1001) / 1000);
+    let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 64 + 40 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12 - 9 * J2 * J2;
+    let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + under * 22 + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
     const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
-    if (la > 62) return { kind: "foul", q, qt, why: "popped back" };
+    if (la > 72) return { kind: "foul", q, qt, why: "popped back" };
     ev = Math.round(ev * 10) / 10; la = Math.round(la);
     return { kind: "play", q, qt, ev, la, spray, dist: Math.round(carry(ev, la)) };
   }
 
-  // runners: [first, second, third] as 0/1
-  function advance(runners, outs, kind) {
+  /* runners: [first, second, third] as 0/1. c (the batted ball, optional) decides the close calls: a runner on
+     second scores on a single to the outfield unless it's a soft one with fewer than two outs; a runner on first
+     scores on a double unless it's a softly hit one with fewer than two outs (he stops at third). */
+  function advance(runners, outs, kind, c) {
     const [r1, r2, r3] = runners;
+    const soft = c ? c.ev < 84 || (c.la != null && c.la < 10 && c.ev < 96) : false;
     if (kind === "HR") return { runs: r1 + r2 + r3 + 1, after: [0, 0, 0] };
     if (kind === "3B") return { runs: r1 + r2 + r3, after: [0, 0, 1] };
-    if (kind === "2B") { const r1s = r1 && outs === 2 ? 1 : 0; return { runs: r2 + r3 + r1s, after: [0, 1, r1 && !r1s ? 1 : 0] }; }
-    if (kind === "1B") { const r2s = r2 && outs === 2 ? 1 : 0; return { runs: r3 + r2s, after: [1, r1, r2 && !r2s ? 1 : 0] }; }
+    if (kind === "2B") { const r1s = r1 && (outs === 2 || (c && c.ev >= 92)) ? 1 : 0; return { runs: r2 + r3 + r1s, after: [0, 1, r1 && !r1s ? 1 : 0] }; }
+    if (kind === "1B") { const r2s = r2 && (outs === 2 || !soft) ? 1 : 0; return { runs: r3 + r2s, after: [1, r1 ? 1 : 0, (r2 && !r2s) ? 1 : 0] }; }
     if (kind === "BB") return { runs: r1 && r2 && r3 ? 1 : 0, after: [1, r1 ? 1 : r2, r1 && r2 ? 1 : r3] };
     return { runs: 0, after: runners.slice() };
   }
@@ -216,21 +224,21 @@
     const outs = ab.outs, run = ab.runners, shift = ab.shift;
     const pull = c.spray < -10, oppo = c.spray > 10;
     const W = wall(c.spray);
-    let kind, label, prod = false, dp = false;
+    let kind, label, prod = false, dp = false, gro = false;
     if (c.la < 10) {
       const hole = Math.abs((((c.spray + 60) % 24) + 24) % 24 - 12) < 3.5; // found a hole between fielders
       const through = c.ev >= (shift === "in" ? 95 : 104) || (c.ev >= (shift === "in" ? 80 : 86) && hole);
       if (through) { kind = "1B"; label = pull ? "Grounder through the left side" : oppo ? "Grounder through the right side" : "Grounder up the middle"; }
-      else if (run[0] && outs < 2 && c.ev >= 74) { kind = "DP"; label = "Ground ball, double play"; dp = true; }
+      else if (run[0] && outs < 2 && c.ev >= 84 && c.ev < 102 && Math.abs(c.spray) < 20) { kind = "DP"; label = "Ground ball, double play"; dp = true; }
       else if (run[2] && outs < 2 && shift !== "in") { kind = "OUT"; label = "RBI groundout"; prod = true; }
-      else kind = "OUT", label = c.ev < 75 ? "Weak roller, thrown out" : "Groundout";
+      else kind = "OUT", label = c.ev < 75 ? "Weak roller, thrown out" : "Groundout", gro = true;
     } else if (c.la < 24) {
       if (c.dist >= W) { kind = "HR"; label = "Line-drive home run"; }
       else if (c.dist >= W - 18 && Math.abs(c.spray) >= 22) { kind = "3B"; label = "Liner into the corner, triple"; }
       else if (c.dist >= W - 32 && shift !== "deep") { kind = "2B"; label = "Lined off the wall, double"; }
       else if (c.dist >= W - 32) { kind = "1B"; label = "Lined off the wall, held to a single"; }
       else if (c.ev >= 92 && c.dist >= 260 && Math.abs(c.spray) >= 10 && shift !== "deep") { kind = "2B"; label = "Lined into the gap, double"; }
-      else if (c.ev >= 93 || (c.ev >= 80 && Math.abs((((c.spray + 75) % 30) + 30) % 30 - 15) < 6.5)) { kind = "1B"; label = oppo ? "Line drive single the other way" : pull ? "Line drive single, pulled" : "Line drive single up the middle"; }
+      else if (c.ev >= 97 || (c.ev >= 82 && Math.abs((((c.spray + 75) % 30) + 30) % 30 - 15) < 6.5)) { kind = "1B"; label = oppo ? "Line drive single the other way" : pull ? "Line drive single, pulled" : "Line drive single up the middle"; }
       else { kind = "OUT"; label = c.ev >= 88 ? "Lined out, right at him" : "Soft liner, caught"; }
     } else if (c.la <= 45) {
       if (c.dist >= W) { kind = "HR"; label = "Home run"; }
@@ -239,17 +247,25 @@
         else { kind = "2B"; label = "Off the wall, double"; }
       } else if (c.dist >= 150 && c.dist < 235 && c.ev < 90) { kind = "1B"; label = oppo ? "Bloop single the other way" : "Bloop single, falls in"; }
       else if (run[2] && outs < 2 && c.dist >= 250) { kind = "OUT"; label = "Sacrifice fly"; prod = true; }
+      else if (run[1] && !run[2] && outs < 2 && c.dist >= 300) { kind = "OUT"; label = "Deep fly, runner tags to third"; prod = true; }
       else { kind = "OUT"; label = c.dist >= W - 40 ? "Warning track, caught" : "Fly out"; }
     } else { kind = "OUT"; label = "Popped up"; }
 
     let runs = 0, after = run.slice(), outsAfter = outs;
     if (kind === "OUT") {
       outsAfter = outs + 1;
-      if (prod && outsAfter < 3) { runs = 1; after = [run[0], run[1], 0]; }
+      if (outsAfter < 3 && label === "Deep fly, runner tags to third") after = [run[0], 0, 1];
+      else if (outsAfter < 3 && label === "RBI groundout") { runs = 1; after = [0, run[0], run[1]]; } // everyone moves up a base
+      else if (prod && outsAfter < 3) { runs = 1; after = [run[0], run[1], 0]; }
+      else if (gro && outsAfter < 3) {
+        // a groundout moves the runners up a base; with the infield in, the runner on third stays (or is forced out at home)
+        if (shift === "in" && run[2]) { after = run[0] && run[1] ? [1, 1, 1] : [0, run[0] || run[1] ? 1 : 0, 1]; if (run[0] && run[1]) label = "Grounder, forced at home"; }
+        else after = [0, run[0], run[1]];
+      }
     } else if (kind === "DP") {
       outsAfter = outs + 2; after = [0, 0, run[2] || run[1] ? 1 : 0];
       if (outsAfter < 3 && run[2]) { runs = 1; after = [0, 0, run[1] ? 1 : 0]; }
-    } else { const a = advance(run, outs, kind); runs = a.runs; after = a.after; }
+    } else { const a = advance(run, outs, kind, c); runs = a.runs; after = a.after; }
     return { kind, label, prod, dp, runs, after, outsAfter };
   }
 
@@ -277,7 +293,7 @@
         const a = advance(gs.runners, gs.outs, "BB");
         Object.assign(res, { kind: "BB", banner: "Walk", label: a.runs ? "Ball four, a run walks in" : "Ball four", runs: a.runs });
         ns.runners = a.after; pts += 40; endPA();
-      } else { Object.assign(res, { kind: "B", banner: "Ball", label: `Ball, ${gs.b + 1}-${gs.s}` }); ns.b += 1; pts += 10; }
+      } else { Object.assign(res, { kind: "B", banner: "Ball", label: `Ball, ${gs.b + 1}-${gs.s}` }); ns.b += 1; }
     };
     const strikeOne = (looking) => {
       if (gs.s === 2) { Object.assign(res, { kind: looking ? "KL" : "K", banner: looking ? "Strikeout looking" : "Strikeout swinging", label: looking ? "Called strike three" : "Swing and a miss, strike three" }); ns.outs += 1; endPA(); }
@@ -305,6 +321,8 @@
         ns.runners = r.after; ns.outs = r.outsAfter; endPA();
       }
     }
+    // a walk-off ends the game the moment the winning run scores: only a home run counts every runner
+    if (gs.us + res.runs > gs.them && res.kind !== "HR") { res.runs = gs.them + 1 - gs.us; }
     ns.us += res.runs; pts += res.runs * 40;
     // the game ends on a walk-off lead or the third out
     if (ns.us > ns.them) { ns.over = true; ns.end = "win"; pts += 250; res.walkoff = true; }
@@ -318,9 +336,10 @@
   }
 
   /* the day's summary */
-  /* o: { hr } from the day's log. Legend takes a win with something extra: at least one home run in it. */
+  /* o: { last } from the day's log. Legend takes a win with something extra: the walk-off itself was an
+     extra-base hit (a double, triple or home run). */
   function rank(pts, end, o) {
-    if (end === "win" && o && o.hr > 0) return "Legend";
+    if (end === "win" && o && (o.last === "HR" || o.last === "2B" || o.last === "3B")) return "Legend";
     if (end === "win") return "Hero";
     if (end === "tie") return "Clutch";
     if (pts >= 150) return "Grinder";
@@ -338,7 +357,8 @@
     return best;
   }
 
-  const api = { ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
+  const RULES = 2; // bump whenever a change would replay a saved day differently
+  const api = { RULES, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
     wall, carry, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersSim = api;

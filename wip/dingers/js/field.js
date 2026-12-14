@@ -109,9 +109,12 @@
     ctx.strokeStyle = "#2d3a2f"; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - sbW / 2, sbY, sbW, sbH);
     ctx.fillStyle = "#3a4a66"; ctx.fillRect(W / 2 - 3, sbY + sbH, 6, upper - sbY - sbH);
     ctx.fillStyle = "#8dff9c"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `${Math.round(sbH * 0.62)}px VT323, ui-monospace, monospace`;
+    // the text always fits inside the board, however narrow the screen
+    const label = this.no ? `DINGERS  ${this.no}` : "DINGERS";
+    let fs = Math.round(sbH * 0.62); ctx.font = `${fs}px VT323, ui-monospace, monospace`;
+    const tw = ctx.measureText(label).width; if (tw > sbW - 16) { fs = Math.max(12, Math.floor((fs * (sbW - 16)) / tw)); ctx.font = `${fs}px VT323, ui-monospace, monospace`; }
     ctx.shadowColor = "rgba(141,255,156,.6)"; ctx.shadowBlur = 6;
-    ctx.fillText(this.no ? `DINGERS  ${this.no}` : "DINGERS", W / 2, sbY + sbH / 2 + 1);
+    ctx.fillText(label, W / 2, sbY + sbH / 2 + 1);
     ctx.shadowBlur = 0;
 
     // grass base

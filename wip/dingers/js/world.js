@@ -1017,6 +1017,12 @@
   PP.sculpt = function (J) {
     if (!this.pantsS || this.pantsS.hidden) return;
     if (this.role === "field" && (this.tick = (this.tick || 0) + 1) % 2) return; // distant fielders: every other frame
+    // a body that hasn't moved since the last rebuild (a set fielder, the catcher's squat between pitches) keeps its mesh:
+    // the joints are compared to the last build at a precision finer than a pixel at any of these camera distances
+    const q = (p) => `${Math.round(p[0] * 60)},${Math.round(p[1] * 60)},${Math.round(p[2] * 60)}`;
+    const sig = [J.pel, J.spine, J.neck, J.u, J.f, J.hf, ...J.legs.flat(), ...J.arms.map((a) => a.slice(0, 3)).flat(), this.pos || [0, 0, 0]].map(q).join("|") + (this.mirror ? "m" : "") + Math.round((this.yaw || 0) * 500);
+    if (sig === this.sculptSig) return;
+    this.sculptSig = sig;
     const W = (p) => this.W(p), Wd = (d) => V.norm(this.Wd(d));
     const u = Wd(J.u), f = Wd(J.f), l = Wd(J.l), hf = Wd(J.hf), hl = Wd(J.hl), up = [0, 1, 0];
     const P = this.pantsS.surf, Sk = this.sockS.surf, Je = this.jerseyS.surf, Ar = this.armS.surf;
