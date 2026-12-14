@@ -66,7 +66,12 @@
   }
 
   /* ---------- timing ---------- */
-  // a flat "perfect" window, then a slope to nothing. Sitting on the right pitch family widens both.
+  // a flat "perfect" window, then a slope to nothing. Sitting on the right pitch family widens both; a wrong guess
+  // narrows them by less than a right one widens them, so an informed guess is worth making.
+  const SIT_RIGHT = 1.4, SIT_WRONG = 0.88;
+  const sitFactor = (sit, t) => (!sit ? 1 : sit === PITCHES[t].fam ? SIT_RIGHT : SIT_WRONG);
+  // how much a swing's guess and swing type stretch the timing window (inp: { sit, power })
+  const winFactor = (inp, t) => sitFactor(inp.sit, t) * (inp.power === false ? 1.2 : 1);
   function perfectWin(touch, sitF) { return (touch ? 45 : 36) * (sitF || 1); }
   function timingQ(dt, touch, sitF) { return clamp(1 - Math.max(0, Math.abs(dt) - perfectWin(touch, sitF)) / (150 * (sitF || 1)), 0, 1); }
   function timingWord(dt, touch, sitF) {
@@ -76,27 +81,28 @@
     return w + (dt < 0 ? "early" : "late");
   }
 
+  const CARRY = 6.8; // feet of carry per mph over 40: tuned so about 1 ball in play in 20 leaves the park
   const wall = (spray) => 400 - 70 * Math.min(1, Math.abs(spray) / 45);
   function carry(ev, la) {
     if (la <= 0) return Math.max(40, ev * 1.25);
-    return Math.max(30, (ev - 40) * 7.2 * Math.pow(Math.sin((2 * Math.min(la, 89) * Math.PI) / 180), 0.6));
+    return Math.max(30, (ev - 40) * CARRY * Math.pow(Math.sin((2 * Math.min(la, 89) * Math.PI) / 180), 0.6));
   }
 
   /* ---------- the daily challenge ---------- */
   // late-game jams. ahead: how many runs the other team leads by. Bottom of the inning, so a lead wins it on the spot.
   const JAMS = [
-    { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 2, title: "Down one, tying run on second, two outs" },
-    { inn: 9, ahead: 2, runners: [1, 1, 0], outs: 1, title: "Down two, two on, one out" },
-    { inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, title: "Tied in the ninth, leading off" },
-    { inn: 9, ahead: 3, runners: [1, 1, 1], outs: 2, title: "Down three, bases loaded, two outs" },
-    { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 0, title: "Extra innings, runner on second" },
-    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 1, title: "Down one, tying run on third, one out" },
-    { inn: 9, ahead: 2, runners: [1, 0, 0], outs: 0, title: "Down two, runner on first, nobody out" },
-    { inn: 9, ahead: 1, runners: [0, 0, 0], outs: 1, title: "Down one, bases empty, one out" },
-    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 2, count: [1, 2], title: "Down one, two on, two outs, down to your last strike" },
-    { inn: 11, ahead: 1, runners: [0, 1, 0], outs: 0, title: "Down one in the eleventh, runner on second" },
-    { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 2, title: "Down two, both in scoring position, two outs" },
-    { inn: 9, ahead: 0, runners: [1, 0, 1], outs: 1, title: "Tied, first and third, one out" },
+{ inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, title: "Tied in the ninth, leading off", short: "Tied, leading off the 9th" },
+    { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 1, title: "Tied in the tenth, runner on second, one out", short: "Tied in the 10th, runner on 2nd, 1 out" },
+    { inn: 9, ahead: 0, runners: [1, 0, 0], outs: 1, title: "Tied, runner on first, one out", short: "Tied, runner on 1st, 1 out" },
+    { inn: 11, ahead: 1, runners: [0, 1, 0], outs: 0, title: "Down one in the eleventh, runner on second", short: "Down 1 in the 11th, runner on 2nd" },
+    { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 1, title: "Down two, second and third, one out", short: "Down 2, runners on 2nd and 3rd, 1 out" },
+    { inn: 9, ahead: 2, runners: [1, 1, 1], outs: 1, title: "Down two, bases loaded, one out", short: "Down 2, bases loaded, 1 out" },
+    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 0, title: "Down one, runner on third, nobody out", short: "Down 1, runner on 3rd, 0 outs" },
+    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 1, title: "Down one, first and second, one out", short: "Down 1, runners on 1st and 2nd, 1 out" },
+    { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 1, title: "Down one, tying run on second, one out", short: "Down 1, runner on 2nd, 1 out" },
+    { inn: 9, ahead: 1, runners: [1, 1, 1], outs: 2, count: [1, 0], title: "Down one, bases loaded, two outs, 1-0 count", short: "Down 1, bases loaded, 2 outs, 1-0" },
+    { inn: 9, ahead: 0, runners: [0, 1, 0], outs: 2, count: [1, 0], title: "Tied, winning run on second, two outs, 1-0 count", short: "Tied, runner on 2nd, 2 outs, 1-0" },
+    { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, title: "Down one, first and third, one out", short: "Down 1, runners on 1st and 3rd, 1 out" },
   ];
   // closers. velo is the fastball; the other pitches are slower by their dv
   const CLOSERS = [
@@ -116,12 +122,12 @@
     const them = 2 + Math.floor(r() * 4), us = them - jam.ahead;
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
-    return { key, title: jam.title, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
+    return { key, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
       ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0 };
   }
 
   function newState(sc) {
-    return { us: sc.us, them: sc.them, outs: sc.outs, runners: sc.runners.slice(), b: sc.count[0], s: sc.count[1], bi: 0, pa: 0, n: 0, over: false, end: null };
+    return { us: sc.us, them: sc.them, outs: sc.outs, runners: sc.runners.slice(), b: sc.count[0], s: sc.count[1], bi: 0, pa: 0, n: 0, over: false, end: null, h: "" };
   }
   const countStr = (gs) => `${gs.b}-${gs.s}`;
 
@@ -149,7 +155,8 @@
 
   // the at-bat object the ballpark and the UI need for the next pitch
   function nextAB(sc, gs) {
-    const r = rng(`dingers|${sc.key}|${gs.bi}|${gs.pa}`);
+    // the first pitch is seeded by the day alone; after that, by what has happened in this game
+    const r = rng(`dingers|${sc.key}|${gs.bi}|${gs.pa}` + (gs.h ? `|${gs.h}` : ""));
     const odds = mixFor(sc, gs.b, gs.s);
     const t = pickW(r, Object.entries(odds).map(([id, w]) => ({ id, w }))).id, P = PITCHES[t];
     const inZone = r() < zoneRate(gs.b, gs.s);
@@ -170,7 +177,9 @@
      units; null for a level swing at the middle of the zone), side (left/right miss, zone units), power, sit, touch } */
   function contact(ab, inp) {
     const p = ab.pitch, P = PITCHES[p.t], power = !!inp.power, touch = !!inp.touch;
-    const sitF = !inp.sit ? 1 : inp.sit === P.fam ? 1.45 : 0.72;
+    const two = (ab.s || 0) >= 2; // two strikes: a contact swing is built to spoil tough pitches
+    // a contact swing is shorter, so its timing window is a little wider
+    const sitF = winFactor({ sit: inp.sit, power }, p.t);
     const qt = timingQ(inp.dt, touch, sitF);
     const zoneF = isStrike(p) ? 1 : clamp(0.75 - missBy(p) * 0.9, 0.1, 0.75);
     const under = inp.under == null ? p.z - 0.5 : clamp(inp.under, -1.6, 1.6);
@@ -178,11 +187,11 @@
     const aimF = clamp(1 - Math.max(0, Math.abs(under) - 0.3) * 0.8 - Math.max(0, Math.abs(side) - 0.45) * 0.5, 0.3, 1);
     // a closer's stuff: pitches on the corners are harder to square up than ones over the middle
     const locF = isStrike(p) ? 1 - 0.22 * clamp((Math.abs(p.x) - 0.3) / 0.7, 0, 1) - 0.18 * clamp((Math.abs(p.z - 0.5) - 0.2) / 0.3, 0, 1) : 1;
-    const q = qt * zoneF * locF * aimF * 0.94 * (inp.sit && inp.sit !== P.fam ? 0.85 : 1) * (power ? 1 : 1.1);
-    if (q < (power ? 0.4 : 0.3)) return { kind: "whiff", q, qt };
-    if (q < 0.54) return { kind: "foul", q, qt, why: "tip" };
+    const q = qt * zoneF * locF * aimF * 0.94 * (inp.sit && inp.sit !== P.fam ? 0.97 : 1) * (power ? 1 : 1.1);
+    if (q < (power ? (two ? 0.44 : 0.4) : two ? 0.2 : 0.3)) return { kind: "whiff", q, qt };
+    if (q < (!power && two ? 0.6 : 0.54)) return { kind: "foul", q, qt, why: "tip" };
     const pw = perfectWin(touch, sitF), early = Math.max(0, -inp.dt - pw), late = Math.max(0, inp.dt - pw);
-    let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 62 + 38 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12;
+    let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 66 + 36 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12;
     let la = (power ? 22 : 11) + under * 26 + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
     const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
@@ -244,6 +253,14 @@
     return { kind, label, prod, dp, runs, after, outsAfter };
   }
 
+  // one square per pitch on the share card. A called strike is purple: a white square draws as a hollow outline on
+  // some phones. Worked out from the result's kind, so days saved before this change show the same squares.
+  const EMOJI_KEY = [["🟩", "hit"], ["💥", "homer"], ["🟦", "ball"], ["🟨", "foul"], ["🟪", "called strike"], ["🟥", "swing and miss"], ["⚫", "out"]];
+  function emoji(res) {
+    const k = res.kind;
+    return k === "HR" ? "💥" : HIT[k] ? "🟩" : k === "B" || k === "BB" ? "🟦" : k === "F" ? "🟨" : k === "CS" || k === "KL" ? "🟪" : k === "SW" || k === "K" ? "🟥" : "⚫";
+  }
+  const HIST = { B: "b", BB: "w", CS: "c", KL: "c", SW: "s", K: "s", F: "f", "1B": "1", "2B": "2", "3B": "3", HR: "4", DP: "d", OUT: "o" };
   const HIT = { "1B": "Single", "2B": "Double", "3B": "Triple", HR: "Home run" };
   const HIT_PTS = { "1B": 60, "2B": 90, "3B": 110, HR: 160 };
 
@@ -269,7 +286,7 @@
     if (inp.action === "take") { if (strike) strikeOne(true); else ball(); }
     else {
       const c = contact(ab, inp);
-      res.timingWord = timingWord(inp.dt, inp.touch, !inp.sit ? 1 : inp.sit === PITCHES[p.t].fam ? 1.45 : 0.72);
+      res.timingWord = timingWord(inp.dt, inp.touch, winFactor({ sit: inp.sit, power: !!inp.power }, p.t));
       res.q = Math.round(c.q * 100) / 100;
       if (c.kind === "whiff") strikeOne(false);
       else if (c.kind === "foul") {
@@ -291,15 +308,19 @@
     ns.us += res.runs; pts += res.runs * 40;
     // the game ends on a walk-off lead or the third out
     if (ns.us > ns.them) { ns.over = true; ns.end = "win"; pts += 250; res.walkoff = true; }
-    else if (ns.outs >= 3) { ns.over = true; ns.end = ns.us === ns.them ? "tie" : "lose"; if (ns.end === "tie" && sc.startBehind) pts += 100; }
-    res.emoji = res.kind === "HR" ? "💥" : res.hit ? "🟩" : res.kind === "B" || res.kind === "BB" ? "🟦" : res.kind === "F" ? "🟨" : res.kind === "CS" || res.kind === "KL" ? "⬜" : res.kind === "SW" || res.kind === "K" ? "🟥" : "⚫";
+    // a tie counts only when you started behind and scored the tying run; a tied game that stays tied is a loss
+    else if (ns.outs >= 3) { ns.over = true; ns.end = ns.us === ns.them && sc.startBehind ? "tie" : "lose"; if (ns.end === "tie") pts += 100; }
+    res.emoji = emoji(res);
     res.pts = pts;
+    // the game's story so far: mixed into the next pitch's choice, so only the first pitch is the same for everyone
+    ns.h = (gs.h || "") + (HIST[res.kind] || "x");
     return { res, pts, gs: ns };
   }
 
   /* the day's summary */
-  function rank(pts, end) {
-    if (end === "win" && pts >= 520) return "Legend";
+  /* o: { hr } from the day's log. Legend takes a win with something extra: at least one home run in it. */
+  function rank(pts, end, o) {
+    if (end === "win" && o && o.hr > 0) return "Legend";
     if (end === "win") return "Hero";
     if (end === "tie") return "Clutch";
     if (pts >= 150) return "Grinder";
@@ -317,7 +338,7 @@
     return best;
   }
 
-  const api = { ZONE, PITCHES, SITS, SHIFTS, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, timingWord,
+  const api = { ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
     wall, carry, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersSim = api;

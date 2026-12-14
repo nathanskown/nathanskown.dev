@@ -494,7 +494,7 @@
     if (ab.shift === "deep") pos = [[62, 86], [30, 128], [-30, 128], [-62, 86], [-185, 285], [0, 340], [185, 285]];
     this.fielders.forEach((p, i) => { const [x, f] = pos[i]; const w = P(x, f, 0); p.place(w, Math.atan2(-w[0], -w[2]) , false); });
     const R = ab.bh === "R";
-    this.batter.place(P(R ? -2.9 : 2.9, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R);
+    this.batter.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); // a step off the plate keeps the sightline open
     this.batter.look.flapSide = 1;
     this.pitcher.place(P(0, 60.5, 0.83), 0, ab.ph === "L");
     this.catcher.place(P(0, -2.6, 0), Math.PI, false);
@@ -577,7 +577,8 @@
 
   /* ---------- camera director ---------- */
   const SHOTS = {
-    plate: (bh, wide) => (wide ? { eye: P(0.8, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(0.8, -27, 27), at: P(0, 17, 1.2), fov: 26 }),
+    // the camera sits on the side away from the batter, so his body never hides the far edge of the plate
+    plate: (bh, wide) => { const s = bh === "L" ? -1 : 1; return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -27, 27), at: P(0, 17, 1.2), fov: 26 }; },
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
   };
@@ -597,7 +598,7 @@
       const k = clamp(t / 1.6, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "intro") { // crane from high over centre field, over the pitcher, down behind the plate
-      const d = s.dur || 2.2, k = eio(t / d), pl = SHOTS.plate("R", aspect > 1.1);
+      const d = s.dur || 2.2, k = eio(t / d), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1);
       const p0 = P(40, 260, 120), p1 = P(-30, 120, 60), p2 = P(-10, -30, 26), p3 = pl.eye;
       const b = (a, b2, c, d2, u) => { const v = 1 - u; return V.add(V.add(V.mul(a, v * v * v), V.mul(b2, 3 * v * v * u)), V.add(V.mul(c, 3 * v * u * u), V.mul(d2, u * u * u))); };
       eye = b(p0, p1, p2, p3, k); at = V.lerp(P(0, 30, 2), pl.at, sm(t / d)); fov = lerp(38, pl.fov, k);
@@ -719,9 +720,10 @@
     this.ballItem.hidden = !ballW;
     if (ballW) {
       const spin = this.time * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
-      const r = 0.16, c = Math.cos(spin), s2 = Math.sin(spin);
+      // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
+      const r = st.bb ? 0.18 : 0.26, c = Math.cos(spin), s2 = Math.sin(spin);
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
-      n = this.point(n, ballW, [1, 1, 1], st.bb ? 0.6 : 0.35, 0.5);
+      n = this.point(n, ballW, [1, 1, 1], st.bb ? 0.6 : 0.55, st.bb ? 0.5 : 0.9);
       if (!st.bb && st.s != null && st.s >= 0) {
         if (!st.frozen && (!this.trail.length || this.trail[this.trail.length - 1].s !== st.s)) { this.trail.push({ p: ballW, s: st.s }); if (this.trail.length > 70) this.trail.shift(); }
         // the read: a solid ribbon in the pitch's colour streams behind the ball for the first third, then pulls in
@@ -736,6 +738,9 @@
         }
         for (let i = used; i < this.trailItems.length; i++) this.trailItems[i].hidden = true;
         if (cut < 1) n = this.point(n, V.add(ballW, [0, 0, 0.3]), col, 0.9 * (1 - cut), 0.7);
+        // a short white glow follows the ball all the way in, so it stays easy to track after the coloured read ends
+        const tail = this.trail.slice(-9, -1);
+        tail.forEach((e, i) => { const k = (i + 1) / (tail.length + 1); n = this.point(n, e.p, [1, 0.97, 0.9], 0.45 * k, 0.45 + 0.35 * k); });
       }
     }
     // batted-ball tracer in the team colour

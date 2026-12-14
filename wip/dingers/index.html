@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=f6dcaa27">
+<link rel="stylesheet" href="css/dingers.css?v=9b53a450">
 </head>
 <body>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
@@ -121,7 +121,7 @@
     <div class="dg-panel dg-card" id="panel">
       <p class="dg-lbl" id="oddsLbl">His pitch mix in this count</p>
       <ul class="dg-odds" id="odds" aria-labelledby="oddsLbl"></ul>
-      <p class="dg-lbl" id="sitLbl">Guess the pitch <span class="dg-lbl-n">optional · a right guess widens your timing window</span></p>
+      <p class="dg-lbl" id="sitLbl">Guess the pitch <span class="dg-lbl-n">optional · right widens your timing window, wrong narrows it a little</span></p>
       <div class="dg-appr dg-sits" role="group" aria-labelledby="sitLbl">
         <button type="button" class="dg-ap" data-sit="" aria-pressed="true" aria-keyshortcuts="1"><kbd aria-hidden="true">1</kbd><span>No guess</span></button>
         <button type="button" class="dg-ap" data-sit="fb" aria-pressed="false" aria-keyshortcuts="2"><kbd aria-hidden="true">2</kbd><span>Sit fastball</span></button>
@@ -178,6 +178,7 @@
       <p class="dg-day-avg" id="dAvg"></p>
       <p class="dg-day-end"><span id="dEnding"></span><span id="dRank"></span></p>
       <p class="dg-day-emoji" id="dEmoji"></p>
+      <p class="dg-day-key" id="dKey"></p>
       <p class="dg-day-line" id="dLine"></p>
       <p class="dg-day-like" id="dLike"></p>
       <ol class="dg-day-abs" id="dAbs"></ol>
@@ -200,14 +201,17 @@
   <h3>1. Read the situation</h3>
   <p>Check the count, the outs, the runners and his pitch mix for this count. Behind in the count, pitchers throw more fastballs. Ahead, they try to get you to chase.</p>
   <h3>2. Guess the pitch if you want</h3>
-  <p><b>Sit fastball</b> (four-seam, sinker, cutter) or <b>Sit off-speed</b> (slider, curve, changeup, splitter). Guess right and your timing window opens up; guess wrong and it shrinks. Or make no guess.</p>
-  <p><b>Power</b> hits it farther but misses more. <b>Contact</b> puts more balls in play.</p>
+  <p><b>Sit fastball</b> (four-seam, sinker, cutter) or <b>Sit off-speed</b> (slider, curve, changeup, splitter). Guess right and your timing window opens up a lot; guess wrong and it shrinks a little. Use his pitch mix: when one family is well over half, it's worth a guess. Or make no guess.</p>
+  <p><b>Power</b> hits it farther but misses more. <b>Contact</b> has a slightly wider timing window and puts more balls in play, and with two strikes it fouls off pitches a Power swing would miss.</p>
   <h3>3. Watch the trail, then swing</h3>
   <p>Tap <b>Pitch</b>. For the first third of its flight the ball leaves a coloured trail that tells you what it is:</p>
   <ul class="dg-trail-list" id="howTrails"></ul>
-  <p>Tap the ball as it crosses the plate (or press Space) to swing. <b>Where</b> you tap matters: right on the ball is a line drive, a little under it lifts it, a little over it hits a grounder. Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
+  <p>Tap the ball as it crosses the plate (or press Space) to swing. On a phone the big Swing button works too: it swings level, like Space. <b>Where</b> you tap matters: right on the ball is a line drive, a little under it lifts it, a little over it hits a grounder. Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
   <h3>Scoring</h3>
-  <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A ball you take is 10, a walk 40, a two-strike foul 5. Winning the game adds 250; tying it when you started behind adds 100.</p>
+  <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A ball you take is 10, a walk 40, a two-strike foul 5. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss.</p>
+  <h3>Your rank</h3>
+  <p><b>Legend</b>: win it with a home run in your day. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
+  <p>Your share card leads with how it ended and how many pitches it took, then the jam, so a friend can tell a hard day from an easy one.</p>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
   <form method="dialog"><button class="dg-cta" type="submit">Play ball</button></form>
 </dialog>
@@ -228,12 +232,12 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/sim.js?v=f6dcaa27"></script>
-<script src="js/teams.js?v=f6dcaa27"></script>
-<script src="js/engine.js?v=f6dcaa27"></script>
-<script src="js/world.js?v=f6dcaa27"></script>
-<script src="js/field.js?v=f6dcaa27"></script>
-<script src="js/sound.js?v=f6dcaa27"></script>
-<script src="js/app.js?v=f6dcaa27"></script>
+<script src="js/sim.js?v=9b53a450"></script>
+<script src="js/teams.js?v=9b53a450"></script>
+<script src="js/engine.js?v=9b53a450"></script>
+<script src="js/world.js?v=9b53a450"></script>
+<script src="js/field.js?v=9b53a450"></script>
+<script src="js/sound.js?v=9b53a450"></script>
+<script src="js/app.js?v=9b53a450"></script>
 </body>
 </html>
