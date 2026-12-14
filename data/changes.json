@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T22:07:37+00:00",
+ "updated": "2026-12-14T22:40:20+00:00",
  "items": [
+  {
+   "at": "2026-12-14T22:39:49+00:00",
+   "msg": "Dingers: a more lifelike 3D crowd"
+  },
   {
    "at": "2026-12-14T22:07:13+00:00",
    "msg": "Dingers: Round 9 polish"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-13T14:43:31+00:00",
    "msg": "Zombie Tower: calmer floor 1 with how-to prompts, intro only on request, narrow-window message"
-  },
-  {
-   "at": "2026-12-13T14:38:54+00:00",
-   "msg": "Redrawn: suggestions fill the box instead of guessing, room for the guess bar, no cut-off phone breadcrumb"
   }
  ]
 }
