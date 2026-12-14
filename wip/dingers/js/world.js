@@ -1283,7 +1283,8 @@
     this.oppA = h(opp.a);
     this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: [0.05, 0.03, 0.02], whiskers: "horseshoe", chew: true }), { role: "pitcher", face: true });
     this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(opp.a), chestTex: null }), { role: "catcher" });
-    this.ump = new Person(this, { jersey: [0.03, 0.04, 0.07], pants: [0.12, 0.13, 0.15], under: [0.03, 0.04, 0.07], socks: [0.02, 0.02, 0.03], cleats: [0.02, 0.02, 0.02], skin: SKINS[0], lid: [0.02, 0.025, 0.04], mask: true, chest: [0.02, 0.025, 0.04] }, { role: "ump" });
+    // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
+    this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump" });
     this.fielders = [];
     for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, oppLook(k + 4), { role: "field", shadow: k < 4 }));
     // base runners: your club, batting helmets on, one for each base
@@ -1496,31 +1497,68 @@
   SP.board = function (b) {
     const key = JSON.stringify(b);
     if (key === this.boardKey) return; this.boardKey = key;
+    this.boardB = b; this.boardFx = b.dinger ? { t0: this.time, last: -1 } : null;
+    this.drawBoard(b, 0);
+  };
+  SP.drawBoard = function (b, ft) {
     const c = this.boardCv, x = c.getContext("2d"), W = c.width, H = c.height, A = this.teamAs || this.teamA, B = this.teamBs || this.teamB;
-    const css = (v, k) => `rgb(${(v[0] * 255 * (k || 1)) | 0},${(v[1] * 255 * (k || 1)) | 0},${(v[2] * 255 * (k || 1)) | 0})`;
+    const css = (v, k) => typeof v === "string" && !k ? v : `rgb(${(v[0] * 255 * (k || 1)) | 0},${(v[1] * 255 * (k || 1)) | 0},${(v[2] * 255 * (k || 1)) | 0})`;
     x.fillStyle = "#02040a"; x.fillRect(0, 0, W, H);
-    if (b.big) {
+    x.textAlign = "center"; x.textBaseline = "middle";
+    if (b.dinger) { // a home run: sunburst rays turning behind DINGER!, flashing between the club's two colours
+      const fl = Math.floor(ft * 4) % 2, bg = fl ? B : A, fg = fl ? A : B;
+      x.fillStyle = css(bg, typeof bg === "string" ? 0 : 0.9); x.fillRect(0, 0, W, H);
+      x.save(); x.translate(W / 2, H / 2 + 4); x.rotate(ft * 0.6); x.fillStyle = css(fg, typeof fg === "string" ? 0 : 0.9); x.globalAlpha = 0.55;
+      for (let k = 0; k < 16; k++) { x.rotate((Math.PI * 2) / 16); x.beginPath(); x.moveTo(0, 0); x.lineTo(400, -38); x.lineTo(400, 38); x.closePath(); x.fill(); }
+      x.restore();
+      const pop = 1 + 0.16 * Math.max(0, 1 - ft * 2.2) * Math.cos(ft * 18), sz = 104 * Math.min(1, 0.4 + ft * 3) * pop;
+      x.save(); x.translate(W / 2, H / 2 - 8); x.rotate(-0.06); x.font = `italic 900 100px ${DISPLAY}`;
+      const fit = Math.min(1, (W - 70) / x.measureText("DINGER!").width); x.font = `italic 900 ${(sz * fit) | 0}px ${DISPLAY}`;
+      x.lineWidth = 12; x.strokeStyle = "#000"; x.strokeText("DINGER!", 0, 0); x.fillStyle = "#fff"; x.fillText("DINGER!", 0, 0); x.restore();
+      if (b.sub) { x.fillStyle = "#000"; x.fillRect(0, H - 34, W, 34); x.font = `800 24px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.sub, W / 2, H - 16); }
+      // stars twinkling round the edge
+      for (let k = 0; k < 18; k++) { const a = k * 2.4 + ft * 0.8, on = Math.sin(ft * 9 + k * 1.7) > 0.2; if (!on) continue;
+        x.fillStyle = "#fff"; x.beginPath(); x.arc(W / 2 + Math.cos(a) * 230, H / 2 + Math.sin(a) * 92, 4, 0, 7); x.fill(); }
+    } else if (b.big) {
       x.fillStyle = css(A, 0.9); x.fillRect(0, 0, W, H);
       x.fillStyle = css(B); x.fillRect(0, H - 26, W, 26); x.fillRect(0, 0, W, 10);
-      x.font = `italic 900 ${b.big.length > 9 ? 68 : 88}px ${DISPLAY}`; x.textAlign = "center"; x.textBaseline = "middle";
+      x.font = `italic 900 ${b.big.length > 9 ? 68 : 88}px ${DISPLAY}`;
       x.lineWidth = 8; x.strokeStyle = "#000"; x.strokeText(b.big, W / 2, H / 2 - 6); x.fillStyle = "#fff"; x.fillText(b.big, W / 2, H / 2 - 6);
       if (b.sub) { x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#000"; x.fillText(b.sub, W / 2, H - 13); }
     } else {
-      x.fillStyle = css(A, 0.85); x.fillRect(0, 0, W, 52);
-      x.font = `italic 900 40px ${DISPLAY}`; x.textAlign = "left"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText("DINGERS", 16, 27);
-      x.textAlign = "right"; x.font = `800 24px ${DISPLAY}`; x.fillStyle = css(B); x.fillText(b.no || "", W - 16, 28);
-      const row = (label, n, max, y, col) => {
-        x.textAlign = "left"; x.fillStyle = "#cfd6e6"; x.font = `800 26px ${DISPLAY}`; x.fillText(label, 18, y);
-        for (let i = 0; i < max; i++) { x.beginPath(); x.arc(150 + i * 34, y, 11, 0, 7); x.fillStyle = i < n ? col : "#1a2232"; x.fill(); }
-      };
+      x.fillStyle = css(A, 0.85); x.fillRect(0, 0, W, 46);
+      x.font = `italic 900 36px ${DISPLAY}`; x.textAlign = "left"; x.fillStyle = "#fff"; x.fillText("DINGERS", 14, 24);
+      x.textAlign = "right"; x.font = `800 22px ${DISPLAY}`; x.fillStyle = css(B); x.fillText(b.no || "", W - 14, 25);
       if (b.count) {
+        // the line: both clubs and their runs, an arrow on whoever is batting
+        const teams = b.teams || [["HOME", A], ["AWAY", this.oppA || [0.5, 0.5, 0.5]]], sc = b.score || [0, 0];
+        x.font = `800 18px ${DISPLAY}`; x.fillStyle = "#8b95ab"; x.textAlign = "right"; x.fillText("R", 238, 60);
+        [0, 1].forEach((k) => {
+          const y = 86 + k * 38;
+          x.fillStyle = css(teams[k][1]); x.fillRect(16, y - 14, 8, 28);
+          x.textAlign = "left"; x.font = `900 32px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(teams[k][0], 34, y + 1);
+          x.textAlign = "right"; x.font = `900 36px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText(String(sc[k]), 238, y + 1);
+          if (k === 0) { x.fillStyle = "#cfd6e6"; x.beginPath(); x.moveTo(126, y - 7); x.lineTo(138, y); x.lineTo(126, y + 7); x.fill(); }
+        });
+        // ball, strike and out lights
         const [bb, ss] = b.count.split("-").map(Number);
-        row("BALL", bb, 3, 86, "#38e07b"); row("STRIKE", ss, 2, 124, "#ff4b4b"); row("OUT", b.outs || 0, 2, 162, "#ffb000");
-        x.textAlign = "right"; x.font = `900 96px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.count, W - 18, 128);
-        x.font = `800 24px ${DISPLAY}`; x.fillStyle = "#cfd6e6"; x.fillText(b.inning || "", W - 18, 196);
-        if (b.mph) { x.textAlign = "left"; x.fillStyle = css(B); x.fillText(b.mph, 18, 200); }
+        const lights = (label, n, max, x0, col) => {
+          x.textAlign = "left"; x.fillStyle = "#cfd6e6"; x.font = `800 20px ${DISPLAY}`; x.fillText(label, x0, 168);
+          for (let i = 0; i < max; i++) { x.beginPath(); x.arc(x0 + 26 + i * 21, 168, 7.5, 0, 7); x.fillStyle = i < n ? col : "#1a2232"; x.fill(); }
+        };
+        lights("B", bb, 3, 16, "#38e07b"); lights("S", ss, 2, 108, "#ff4b4b"); lights("O", b.outs || 0, 2, 180, "#ffb000");
+        x.fillStyle = "#1a2232"; x.fillRect(256, 56, 2, 128);
+        // the count, big, and the inning
+        x.textAlign = "center"; x.font = `900 84px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.count, 384, 104);
+        x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#cfd6e6"; x.fillText(b.inning || "", 384, 162);
+        // the last pitch: speed and type along the bottom
+        x.fillStyle = "#0b1120"; x.fillRect(0, 190, W, 34);
+        x.textAlign = "left"; x.font = `800 18px ${DISPLAY}`; x.fillStyle = "#8b95ab"; x.fillText("LAST PITCH", 16, 208);
+        x.textAlign = "right";
+        if (b.mph) { x.font = `900 26px ${DISPLAY}`; x.fillStyle = css(B); x.fillText(b.mph, W - 16, 208); }
+        else { x.font = `800 20px ${DISPLAY}`; x.fillStyle = "#8b95ab"; x.fillText("FIRST PITCH COMING", W - 16, 208); }
       } else if (b.msg) {
-        x.textAlign = "center"; x.font = `italic 900 54px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.msg, W / 2, 134);
+        x.textAlign = "center"; x.font = `italic 900 54px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.msg, W / 2, 130);
       }
     }
     // LED dot mask
@@ -1659,6 +1697,8 @@
     const t = now / 1000, dt = this.last ? clamp(t - this.last, 0, 0.05) : 0.016; this.last = t; this.time += dt;
     st = st || {};
     this.excite = Math.max(st.excite || 0, this.excite - dt * 0.12);
+    if (this.boardFx) { const ft = this.time - this.boardFx.t0, step = Math.floor(ft * 20); // about 20 redraws a second, for 6 seconds
+      if (ft > 6) this.boardFx = null; else if (step !== this.boardFx.last) { this.boardFx.last = step; this.drawBoard(this.boardB, ft); } }
     const ab = this.ab;
     let n = 0;
     // the pitcher
@@ -1745,6 +1785,13 @@
       // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
       const r = st.bb ? 0.18 : 0.26, c = Math.cos(spin), s2 = Math.sin(spin);
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
+      // motion blur on the pitch: the faster it comes, the more the ball smears along its path
+      const prev = !st.bb && this.trail.length > 1 ? this.trail[this.trail.length - 2].p : null, mv = prev ? V.sub(ballW, prev) : null;
+      if (mv && V.len(mv) > 0.05 && st.s > 0.02) {
+        const k = clamp((ab.pitch.mph - 72) / 26, 0, 1), d = V.norm(mv), up = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+        const sd = V.norm(V.cross(d, up)), u2 = V.cross(sd, d);
+        this.ballItem.model = M.basis(ballW, V.mul(sd, r * 0.94), V.mul(u2, r * 0.94), V.mul(d, r * (1 + 1.6 * k))); this.ballItem.nm = null;
+      }
       n = this.point(n, ballW, [1, 1, 1], st.bb ? 0.6 : 0.55, st.bb ? 0.5 : 0.9);
       if (!st.bb && st.s != null && st.s >= 0) {
         if (!st.frozen && (!this.trail.length || this.trail[this.trail.length - 1].s !== st.s)) { this.trail.push({ p: ballW, s: st.s }); if (this.trail.length > 70) this.trail.shift(); }
@@ -1761,8 +1808,12 @@
         for (let i = used; i < this.trailItems.length; i++) this.trailItems[i].hidden = true;
         if (cut < 1) n = this.point(n, V.add(ballW, [0, 0, 0.3]), col, 0.9 * (1 - cut), 0.7);
         // a short white glow follows the ball all the way in, so it stays easy to track after the coloured read ends
-        const tail = this.trail.slice(-9, -1);
-        tail.forEach((e, i) => { const k = (i + 1) / (tail.length + 1); n = this.point(n, e.p, [1, 0.97, 0.9], 0.45 * k, 0.45 + 0.35 * k); });
+        // and on a hard one it stretches into a streak: longer and seamless the faster the pitch
+        const fast = clamp((ab.pitch.mph - 78) / 20, 0, 1), tail = this.trail.filter((e) => e.s <= st.s).slice(-(9 + Math.round(5 * fast)));
+        for (let i = 1; i < tail.length; i++) for (let q = 0; q < 3; q++) {
+          const k = (i - 1 + q / 3) / (tail.length - 1);
+          n = this.point(n, V.lerp(tail[i - 1].p, tail[i].p, q / 3), [1, 0.97, 0.9], (0.3 + 0.2 * fast) * k * k, 0.3 + 0.4 * k);
+        }
       }
     }
     // batted-ball tracer in the team colour

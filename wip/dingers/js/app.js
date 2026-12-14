@@ -329,7 +329,9 @@
     $("abTag").textContent = tut ? `Lesson ${game.ti + 1} of 4` : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
     if (stage) {
       stage.shot(reduceMQ.matches || !newBatter ? "plate" : "intro", { dur: o.first ? 2.6 : 1.8 });
-      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut || game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them] });
+      const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial"), lp = (game.log || [])[revealed() - 1];
+      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut || game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them],
+        teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
     }
     if (newBatter && !o.quiet) {
       const sub = tut ? "Practice" : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
@@ -510,7 +512,7 @@
     if (stage) {
       if (cur.bb && cur.bb.dur && (Math.hypot(cur.bb.to.x, cur.bb.to.y) > (cur.bb.foul ? 120 : 60) || r.kind === "HR")) stage.shot("track"); // follow it out to the fielders
       else if (!reduceMQ.matches && (r.kind === "KL" || r.kind === "K")) stage.shot("punch");
-      setTimeout(() => { if (stage && cur && cur.out && cur.out.res === r) stage.board({ big: call.toUpperCase(), sub: sub.toUpperCase() }); }, cur.bb ? cur.bb.dur * 0.85 : 0);
+      setTimeout(() => { if (stage && cur && cur.out && cur.out.res === r) stage.board({ big: call.toUpperCase(), sub: (r.kind === "HR" ? call + " · " + sub : sub).toUpperCase(), dinger: r.kind === "HR" }); }, cur.bb ? cur.bb.dur * 0.85 : 0);
     }
     if (r.kind === "HR" || r.walkoff) { SND.play("roar", true); setTimeout(() => SND.play("organ"), 900); }
     else if (r.hit) SND.play("roar", false);

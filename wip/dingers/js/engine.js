@@ -162,13 +162,21 @@
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAlphaTest;
-  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow;
+  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow; uniform mat4 uLVP;
   out vec4 o;
   ${NOISE}
   float shadowAt(vec4 s){ vec3 p=s.xyz/s.w*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
     vec2 t=1./vec2(textureSize(uShadow,0)); float r=0.;
     for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) r+=texture(uShadow,vec3(p.xy+vec2(x,y)*t*1.2,p.z-.0009));
     return r/9.; }
+  // under the lights each player throws several faint shadows, one per light tower. The other towers' shadows come
+  // from the one shadow map: step from the ground toward that tower and ask whether a body is in the way
+  float towerShadow(vec3 L){
+    float occ=0., dz=h21(gl_FragCoord.xy)-.5; vec2 t=1./vec2(textureSize(uShadow,0));
+    for(int i=0;i<4;i++){ float h=(float(i)+.5+dz*.9)*1.4; vec4 s=uLVP*vec4(vW+L*(h/L.y),1.); vec3 p=s.xyz/s.w*.5+.5;
+      vec2 j=vec2(float(i&1)-.5,float(i>>1)-.5)*t*1.6;
+      if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.&&p.z<1.) occ=max(occ,1.-texture(uShadow,vec3(p.xy+j,p.z-.0004))); }
+    return occ; }
   float line(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
   float soft(float x,float w){ return smoothstep(-w,w,x); } // 1 inside (x>0), with an edge about a pixel wide: no stair-steps
   // the playing surface, from world position: grass, clay, chalk
@@ -292,11 +300,25 @@
   }
   vec3 sky(vec3 d){
     float e=clamp(d.y,0.,1.);
-    vec3 c=mix(vec3(.16,.13,.19), vec3(.015,.025,.07), pow(e,.45));
-    c+=vec3(.25,.16,.1)*pow(1.-e,9.)*.8;
+    // deep navy overhead, lifting to a warm glow over the stands where the lights scatter in the haze
+    vec3 c=mix(vec3(.045,.05,.1), vec3(.006,.01,.032), pow(e,.38));
+    float dome=pow(1.-e,7.);
+    c+=vec3(.2,.11,.06)*dome*.9 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
+    // stars, fewer and dimmer near the glow
     vec2 sp=d.xz/(d.y+.25)*90.; float s=h21(floor(sp)); vec2 fs=fract(sp)-.5;
-    c+=step(.993,s)*smoothstep(.12,0.,length(fs))*vec3(1.)*e*1.4;
-    c+=vec3(.05,.05,.07)*fbm(d.xz/(d.y+.3)*2.+uTime*.004)*e*.8;
+    c+=step(.994,s)*smoothstep(.12,0.,length(fs))*vec3(.9,.92,1.)*smoothstep(.08,.5,e)*(.5+.9*h21(floor(sp)+7.));
+    // a soft moon low over left-centre field, with a faint halo
+    vec3 md=normalize(vec3(-.42,.36,-.83)); float mc=dot(d,md);
+    float disc=smoothstep(.99976,.99985,mc);
+    vec2 mp=vec2(dot(d,normalize(cross(md,vec3(0,1,0)))),d.y-md.y)*900.;
+    float mare=.82+.18*fbm(mp*.06+3.);
+    c=mix(c,vec3(.93,.91,.84)*mare*1.6,disc);
+    c+=vec3(.16,.17,.2)*pow(max(mc,0.),2500.)*.6 + vec3(.05,.055,.07)*pow(max(mc,0.),60.)*.5;
+    // thin clouds drifting by, lit warm from below near the horizon and cool by the moon higher up
+    vec2 cp=d.xz/(d.y+.12)*1.6+vec2(uTime*.006,uTime*.002);
+    float cl=smoothstep(.48,.8,fbm(cp)+.25*fbm(cp*3.1))*smoothstep(.02,.12,e)*(1.-smoothstep(.55,.9,e));
+    vec3 lit=mix(vec3(.15,.1,.08),vec3(.05,.055,.08),smoothstep(.05,.35,e))+vec3(.07,.07,.08)*pow(max(mc,0.),12.);
+    c=mix(c,lit,cl*.75*(1.-disc));
     return c;
   }
   void main(){
@@ -356,6 +378,9 @@
     c+=fr*uSky*.35*(1.-step(.5,float(uMode==1)));
     if(uSurf==1) c+=base*uL1C*pow(1.-max(dot(N,Vd),0.),3.)*.22*sh;                       // cloth sheen at the edges
     if(uSurf==2){ float t=smoothstep(-.45,.15,n1)*(1.-smoothstep(.15,.6,n1)); c+=base*vec3(.55,.12,.06)*t*uL1C*.5*sh; } // warm light scattering under the skin
+    if(uMode==1){ float near=1.-smoothstep(60.,170.,length(vW.xz-vec2(0.,-55.)));
+      if(near>0.){ float t=towerShadow(normalize(vec3(.55,.74,.4)))+towerShadow(normalize(vec3(-.62,.7,-.36)))+towerShadow(normalize(vec3(.64,.68,-.37)));
+        c*=1.-.32*t*near; } }
     float dist=length(vW-uCam); float fg=1.-exp(-pow(dist*uFogD,1.6));
     c=mix(c,uFog,fg);
     o=vec4(c*uOut,alpha);
