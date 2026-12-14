@@ -151,15 +151,22 @@
   const JAM_ERAS = [{ from: "", jams: JAMS_0 }, { from: "2026-12-14", jams: JAMS_1 }, { from: "2026-12-15", jams: JAMS }];
   const jamsFor = (key) => { let l = JAM_ERAS[0].jams, from = ""; for (const e of JAM_ERAS) if (key >= e.from) { l = e.jams; from = e.from; } return { l, from }; };
   // From Dec 15 2026 the jams are dealt like a shuffled deck: every jam once, in a fresh order, before any repeats
-  // (and never the same jam two days running across decks). Practice games and the older eras draw at random.
+  // (and no jam back within four days across decks). Practice games and the older eras draw at random.
   const DECK_FROM = "2026-12-15", DECK_SEED = "dingers-deck-1";
   const isDate = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
   const dayIdx = (k) => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+  const DECKS = {};
   function deck(c, n) {
+    if (DECKS[c + "|" + n]) return DECKS[c + "|" + n];
+    for (let k = 0; k < c; k++) if (!DECKS[k + "|" + n]) deck(k, n); // build earlier decks first, so no deep chain
     const r = rng(`${DECK_SEED}|${c}`), p = [...Array(n).keys()];
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
-    if (c > 0) { const prev = deck(c - 1, n); if (p[0] === prev[n - 1]) [p[0], p[1]] = [p[1], p[0]]; }
-    return p;
+    // across decks: none of the last four jams dealt may open the next deck, so a jam never returns within 4 days
+    if (c > 0) {
+      const tail = deck(c - 1, n).slice(-4);
+      for (let i = 0; i < 4; i++) if (tail.includes(p[i])) { const j = p.findIndex((v, k) => k >= 4 && !tail.includes(v)); [p[i], p[j]] = [p[j], p[i]]; }
+    }
+    return (DECKS[c + "|" + n] = p);
   }
   function challenge(key) {
     const r = rng("dingers|" + key), E = jamsFor(key), J = E.l;

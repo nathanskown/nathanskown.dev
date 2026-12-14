@@ -162,6 +162,8 @@
   function show(screen) {
     for (const id of ["home", "play", "day", "club"]) $(id).hidden = id !== screen;
     app.dataset.screen = screen;
+    // leaving the at-bat: drop the two-strike badge, so its text isn't left behind for screen readers
+    if (screen !== "play") document.querySelectorAll(".dg-swb.is-nudge").forEach((b) => { b.classList.remove("is-nudge"); b.removeAttribute("aria-description"); });
     if (stage) {
       if (screen === "home") stage.shot("home");
       if (screen === "club") stage.shot("locker");
@@ -186,9 +188,9 @@
     $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "") + (st.winStreak > 1 ? ` · ${st.winStreak} wins in a row` : "");
     $("homeJam").innerHTML = `Today: <b>${esc((store.days[k] && store.days[k].title) || sc.title)}.</b><br>${esc(sc.goal)}.`; // a day already started keeps the situation it began with
     const day = store.days[k];
-    $("playBtn").textContent = day && day.done ? `See today's result (${day.pts} pts)` : day && day.log.length ? "Continue today's challenge" : "Play today's challenge";
+    $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? "Continue today's challenge" : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
-    $("yestBtn").textContent = yd && yd.done ? `Yesterday's result (${yd.pts} pts)` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
+    $("yestBtn").textContent = yd && yd.done ? `Yesterday's result: ${yd.pts} pts` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
     $("tutBtn").textContent = store.tutorialDone ? "Lesson: 4 guided pitches" : "New here? Learn in 4 pitches";
     setNo(`No. ${n}`, `${MON[d.getMonth()]} ${d.getDate()}`);
     applyTeam();
@@ -652,8 +654,8 @@
       // no 3D: a flat park fills the home screen behind the menu. It doesn't move, so it's drawn only when the
       // size, the club or the jam changes
       if (!homeField) { const c = document.createElement("canvas"); c.className = "dg-homebg"; c.setAttribute("aria-hidden", "true"); $("main").prepend(c); homeField = new F.Field(c); }
-      const sig = `${innerWidth}x${innerHeight}|${myTeam().id}|${field.homeAB ? field.homeAB.bh : ""}`;
-      if (homeField.sig !== sig) { Object.assign(homeField, { gear: field.gear, team: field.team, opp: field.opp, jersey: field.jersey, sig }); homeField.setDay(field.no || ""); homeField.draw({ mode: "play", ab: field.homeAB || null, wind: 0, post: 0, s: null, swing: null, bb: null }); }
+      const sig = `${innerWidth}x${innerHeight}|${myTeam().id}|${field.homeAB ? field.homeAB.bh : ""}|${today()}`;
+      if (homeField.sig !== sig) { Object.assign(homeField, { gear: field.gear, team: field.team, opp: field.opp, jersey: field.jersey, sig }); homeField.setDay(`No. ${dayNo(today())}`); /* today's number, never a practice label */ homeField.draw({ mode: "play", ab: field.homeAB || null, wind: 0, post: 0, s: null, swing: null, bb: null }); }
     } else if (field && scr === "play" && cur) {
       st.phase = phase;
       st.call = phase === "after" && cur.call ? { text: cur.call.text.toUpperCase(), color: "#f6f1e4" } : null;
