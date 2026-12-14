@@ -120,7 +120,7 @@ export async function withRanges(request, resp) {
    Local development and the *.workers.dev preview address are left alone. */
 const APEX = "nathanskown.dev";
 // retired addresses: a real 301 instead of the old pages' meta refresh, so links and search engines move over (audit S-M3)
-const MOVED = { "/wip/zombie-apocalypse-story/": "/wip/", "/wip/zombie-survival/": "/wip/zombie-tower/" };
+const MOVED = { "/wip/zombie-apocalypse-story/": "/wip/", "/wip/zombie-survival/": "/wip/zombie-tower/", "/dingers/": "/wip/dingers/" };
 export function canonicalRedirect(url) {
   const host = url.hostname.toLowerCase();
   const old = MOVED[url.pathname.endsWith("/") ? url.pathname : url.pathname + "/"] || MOVED[url.pathname.replace(/index\.html$/, "")];

@@ -1,0 +1,389 @@
+/* Dingers: the field. A flat, illustrated broadcast view from behind home plate, drawn on a 2D canvas.
+   The still parts (stadium, grass, dirt, chalk, paper grain) are painted once per size into an offscreen canvas;
+   each frame adds the pitcher, batter, strike zone, ball and trail on top. */
+(function (root) {
+  "use strict";
+  const S = root.DingersSim;
+
+  const C = {
+    sky: "#0b1730", sky2: "#102244", stands: "#1b2a49", stands2: "#22355a", deck: "#0c1528", eye: "#0d2619",
+    wall: "#1c5235", wallTop: "#f2c94c", track: "#a97b4f", grass1: "#3c8838", grass2: "#47973f", dirt: "#c69462",
+    dirt2: "#b5834f", chalk: "#f6f1e4", ink: "#142019", lamp: "#fff6d6",
+  };
+  const CROWD = ["#e8e2d3", "#c94f4f", "#4f7fc9", "#d9b44a", "#8a94a6", "#5aa36b", "#d98a4a", "#2b2f3a"];
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  // paper grain: one small tile, made once
+  let grain = null;
+  function grainTile() {
+    if (grain) return grain;
+    const g = document.createElement("canvas"); g.width = g.height = 180;
+    const x = g.getContext("2d"), r = rng(7), img = x.createImageData(180, 180);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 200 + r() * 55; img.data[i] = v; img.data[i + 1] = v - 6; img.data[i + 2] = v - 18; img.data[i + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    x.strokeStyle = "rgba(120,96,60,.18)"; x.lineWidth = 0.6;
+    for (let i = 0; i < 26; i++) { // fibres
+      const a = r() * 180, b = r() * 180, l = 6 + r() * 14, t = r() * Math.PI;
+      x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(t) * l, b + Math.sin(t) * l); x.stroke();
+    }
+    grain = g; return g;
+  }
+
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function Field(canvas, opts) {
+    this.cv = canvas; this.ctx = canvas.getContext("2d"); this.bg = document.createElement("canvas");
+    this.opts = opts || {}; this.ab = null; this.no = ""; this.jersey = "";
+    this.gear = { bat: "#d9b98a", helmet: "#1f3d73", cleats: "#15171c" };
+    this.W = 1; this.H = 1;
+  }
+  Field.prototype.resize = function () {
+    const r = this.cv.getBoundingClientRect(), dpr = Math.min(2, root.devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+    if (W === this.W && H === this.H && this.dpr === dpr && this.bgOk) return;
+    this.W = W; this.H = H; this.dpr = dpr;
+    this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr);
+    this.bg.width = this.cv.width; this.bg.height = this.cv.height;
+    this.hy = H * (this.opts.hero ? 0.36 : 0.3);
+    this.f = Math.min(H * 1.5, W * 1.9);
+    if (this.opts.hero) this.f = Math.min(H * 1.6, W * 1.25);
+    this.paintBg(); this.bgOk = true;
+  };
+  Field.prototype.setDay = function (no) { if (no !== this.no) { this.no = no; this.bgOk = false; } };
+
+  const CAM = { y: -11, z: 5 };
+  Field.prototype.P = function (x, y, z) {
+    const d = Math.max(0.6, y - CAM.y);
+    return [this.W / 2 + (this.f * x) / d, this.hy + (this.f * (CAM.z - z)) / d, this.f / d];
+  };
+  Field.prototype.poly = function (ctx, pts) {
+    ctx.beginPath();
+    pts.forEach((p, i) => { const q = this.P(p[0], p[1], p[2] || 0); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+    ctx.closePath();
+  };
+
+  Field.prototype.paintBg = function () {
+    const ctx = this.bg.getContext("2d"), W = this.W, H = this.H, hy = this.hy, r = rng(11);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    // sky
+    ctx.fillStyle = C.sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.sky2; ctx.fillRect(0, hy - H * 0.28, W, H * 0.28);
+    const wallTop = this.P(0, 405, 9)[1];
+    const lower = wallTop - H * 0.085, deck = lower - H * 0.018, upper = deck - H * 0.085;
+    // light towers
+    for (const side of [-1, 1]) {
+      const x = W / 2 + side * W * 0.43, top = Math.max(8, upper - H * 0.17);
+      ctx.fillStyle = "#2a3550"; ctx.fillRect(x - 2, top + 16, 4, upper - top);
+      ctx.fillStyle = "#1a2236"; ctx.fillRect(x - 22, top, 44, 22);
+      ctx.fillStyle = C.lamp;
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) ctx.fillRect(x - 19 + i * 10, top + 3 + j * 9, 7, 6);
+      ctx.fillStyle = "rgba(255,246,214,.08)"; ctx.beginPath(); ctx.arc(x, top + 11, 46, 0, Math.PI * 2); ctx.fill();
+    }
+    // stands: upper deck, facade, lower bowl
+    ctx.fillStyle = C.stands2; ctx.fillRect(0, upper, W, deck - upper);
+    ctx.fillStyle = C.deck; ctx.fillRect(0, deck, W, lower - deck);
+    ctx.fillStyle = C.stands; ctx.fillRect(0, lower, W, wallTop - lower + 2);
+    // crowd
+    const eyeW = (this.f * 70) / 416;
+    for (const [a, b] of [[upper + 2, deck - 2], [lower + 2, wallTop - 1]]) {
+      const n = Math.round((W * (b - a)) / 26);
+      for (let i = 0; i < n; i++) {
+        const x = r() * W, y = a + r() * (b - a);
+        if (Math.abs(x - W / 2) < eyeW / 2 + 2 && b > lower) continue;
+        ctx.fillStyle = CROWD[(r() * CROWD.length) | 0];
+        ctx.fillRect(x, y, 2.2, 2.2);
+      }
+    }
+    // batter's eye (dark, so the pitch reads)
+    ctx.fillStyle = C.eye; ctx.fillRect(W / 2 - eyeW / 2, deck, eyeW, wallTop - deck + 2);
+    // scoreboard: the one terminal thing in the park
+    const sbW = Math.min(W * 0.42, 260), sbH = Math.max(26, Math.min(48, H * 0.075)), sbY = Math.max(4, upper - sbH - H * 0.03);
+    ctx.fillStyle = "#000"; ctx.fillRect(W / 2 - sbW / 2, sbY, sbW, sbH);
+    ctx.strokeStyle = "#2d3a2f"; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - sbW / 2, sbY, sbW, sbH);
+    ctx.fillStyle = "#3a4a66"; ctx.fillRect(W / 2 - 3, sbY + sbH, 6, upper - sbY - sbH);
+    ctx.fillStyle = "#8dff9c"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `${Math.round(sbH * 0.62)}px VT323, ui-monospace, monospace`;
+    ctx.shadowColor = "rgba(141,255,156,.6)"; ctx.shadowBlur = 6;
+    ctx.fillText(this.no ? `DINGERS  ${this.no}` : "DINGERS", W / 2, sbY + sbH / 2 + 1);
+    ctx.shadowBlur = 0;
+
+    // grass base
+    ctx.fillStyle = C.grass1; ctx.fillRect(0, wallTop, W, H);
+    // mowing stripes
+    for (let y = 16, k = 0; y < 420; y += 24, k++) {
+      if (k % 2) continue;
+      this.poly(ctx, [[-500, y], [500, y], [500, y + 24], [-500, y + 24]]); ctx.fillStyle = C.grass2; ctx.fill();
+    }
+    // warning track and wall
+    const arc = (dd, z) => { const pts = []; for (let a = -56; a <= 56; a += 2) { const R = S.wall(a) + dd, t = (a * Math.PI) / 180; pts.push([R * Math.sin(t), R * Math.cos(t), z]); } return pts; };
+    const tIn = arc(-15, 0), tOut = arc(0, 0);
+    this.poly(ctx, tIn.concat(tOut.slice().reverse())); ctx.fillStyle = C.track; ctx.fill();
+    const wB = arc(0, 0), wT = arc(0, 8);
+    this.poly(ctx, wB.concat(wT.slice().reverse())); ctx.fillStyle = C.wall; ctx.fill();
+    ctx.beginPath(); wT.forEach((p, i) => { const q = this.P(...p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+    ctx.strokeStyle = C.wallTop; ctx.lineWidth = 1.5; ctx.stroke();
+    // distance marker in centre
+    const dm = this.P(0, 400, 4.2), dmSize = Math.round(dm[2] * 4.5);
+    if (dmSize >= 12) { ctx.fillStyle = "#e9e4d4"; ctx.font = `${dmSize}px VT323, ui-monospace, monospace`; ctx.fillText("400", dm[0], dm[1]); }
+
+    // infield dirt (the skin), then the infield grass on top
+    const skin = []; for (let a = -110; a <= 110; a += 4) { const t = (a * Math.PI) / 180; skin.push([95 * Math.sin(t), 60.5 + 95 * Math.cos(t)]); }
+    this.poly(ctx, skin); ctx.fillStyle = C.dirt; ctx.fill();
+    this.poly(ctx, [[0, 13], [58, 66], [0, 117], [-58, 66]]); ctx.fillStyle = C.grass1; ctx.fill();
+    // stripes on the infield grass, clipped
+    ctx.save(); this.poly(ctx, [[0, 13], [58, 66], [0, 117], [-58, 66]]); ctx.clip();
+    for (let y = 16, k = 0; y < 120; y += 24, k++) { if (k % 2) continue; this.poly(ctx, [[-100, y], [100, y], [100, y + 24], [-100, y + 24]]); ctx.fillStyle = C.grass2; ctx.fill(); }
+    ctx.restore();
+    this.poly(ctx, [[0, 13], [58, 66], [0, 117], [-58, 66]]); ctx.strokeStyle = "rgba(20,32,25,.35)"; ctx.lineWidth = 1; ctx.stroke();
+    // bases
+    const bag = (x, y) => { this.poly(ctx, [[x, y - 1.1, 0.3], [x + 1.1, y, 0.3], [x, y + 1.1, 0.3], [x - 1.1, y, 0.3]]); ctx.fillStyle = C.chalk; ctx.fill(); };
+    bag(0, 127.3); bag(63.6, 63.6); bag(-63.6, 63.6);
+    // mound
+    const mound = []; for (let a = 0; a < 360; a += 10) { const t = (a * Math.PI) / 180; mound.push([9 * Math.sin(t), 60.5 + 9 * Math.cos(t), 0.35]); }
+    this.poly(ctx, mound); ctx.fillStyle = C.dirt; ctx.fill(); ctx.strokeStyle = C.dirt2; ctx.lineWidth = 1.2; ctx.stroke();
+    this.poly(ctx, [[-1, 60.3, 0.83], [1, 60.3, 0.83], [1, 60.8, 0.83], [-1, 60.8, 0.83]]); ctx.fillStyle = C.chalk; ctx.fill();
+    // home plate circle (clipped to what's in front of the camera)
+    const home = []; for (let a = -70; a <= 250; a += 8) { const t = (a * Math.PI) / 180; home.push([13 * Math.cos(t), Math.max(-7.5, 0.7 + 13 * Math.sin(t))]); }
+    this.poly(ctx, home); ctx.fillStyle = C.dirt; ctx.fill();
+    // foul lines and batter's boxes
+    ctx.strokeStyle = C.chalk; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (const s of [-1, 1]) {
+      const a = this.P(s * 0.71, 0.71, 0), b = this.P(s * 330 * 0.7071, 330 * 0.7071, 0);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      this.poly(ctx, [[s * 1.2, -3], [s * 5.2, -3], [s * 5.2, 3], [s * 1.2, 3]]); ctx.lineWidth = 1.6; ctx.stroke();
+    }
+    this.poly(ctx, [[-0.71, 1.42], [0.71, 1.42], [0.71, 0.71], [0, 0], [-0.71, 0.71]]); ctx.fillStyle = C.chalk; ctx.fill();
+    ctx.strokeStyle = "rgba(20,32,25,.5)"; ctx.lineWidth = 1; ctx.stroke();
+
+    // paper grain over everything
+    ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 0.22;
+    ctx.fillStyle = ctx.createPattern(grainTile(), "repeat"); ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  };
+
+  /* ---------- people ---------- */
+  function limb(ctx, pts, w, color) {
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.lineWidth = w; ctx.strokeStyle = C.ink; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke();
+    ctx.lineWidth = w - 0.16; ctx.strokeStyle = color; ctx.stroke();
+  }
+
+  // pitcher: p = windup 0..1 (1 = release), after = follow-through 0..1. Drawn facing the camera, in feet.
+  Field.prototype.drawPitcher = function (ctx, hand, p, after) {
+    const base = this.P(0, 60.5, 0.83), k = base[2];
+    ctx.save(); ctx.translate(base[0], base[1]); ctx.scale(k * (hand === "L" ? -1 : 1), k);
+    const lean = after ? ease(Math.min(1, after)) : 0;
+    ctx.translate(0, lean * 0.4); ctx.scale(1 + lean * 0.06, 1 + lean * 0.06);
+    const jersey = "#cdd1d8", trim = "#8c1d2c", pants = "#dcd8cc", skin = "#c58d68", glove = "#6b3e1e";
+    // legs: right (screen left) is the post leg; left (screen right) kicks then strides
+    const kick = p < 0.35 ? 0 : p < 0.62 ? (p - 0.35) / 0.27 : p < 0.85 ? 1 - (p - 0.62) / 0.23 : 0;
+    const stride = p < 0.62 ? 0 : Math.min(1, (p - 0.62) / 0.3) + lean * 0.2;
+    limb(ctx, [[-0.35, -3.1], [-0.5 - stride * 0.2, -1.6], [-0.55 - stride * 0.3, 0]], 0.5, pants);
+    const kx = 0.4 + stride * 0.9, ky = -1.6 - kick * 1.3;
+    limb(ctx, [[0.35, -3.1], [kx, ky], [0.55 + stride * 1.1, kick > 0.05 ? ky + 1.2 : -0.05 + stride * 0.15]], 0.5, pants);
+    // torso
+    ctx.fillStyle = jersey; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.08;
+    ctx.beginPath(); ctx.moveTo(-0.75, -5.2); ctx.lineTo(0.75, -5.2); ctx.lineTo(0.6, -3.0); ctx.lineTo(-0.6, -3.0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = trim; ctx.fillRect(-0.6, -3.25, 1.2, 0.2);
+    // glove arm (screen right) tucks in; throwing arm (screen left) loads and comes over the top
+    const g = p < 0.5 ? [0.1, -4.4] : [0.55 + kick * 0.2, -4.7];
+    limb(ctx, [[0.7, -5.0], [0.75, -4.4], g], 0.36, jersey);
+    ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(g[0], g[1], 0.32, 0, 7); ctx.fill(); ctx.lineWidth = 0.06; ctx.stroke();
+    let hx, hy;
+    if (after) { hx = lerp(-1.0, 0.5, lean); hy = lerp(-6.1, -3.3, lean); }
+    else if (p < 0.5) { hx = 0; hy = -4.4; }
+    else if (p < 0.8) { const t = (p - 0.5) / 0.3; hx = lerp(0, -1.5, t); hy = lerp(-4.4, -4.0 - t * 1.4, t); }
+    else { const t = (p - 0.8) / 0.2; hx = lerp(-1.5, -1.0, t); hy = lerp(-5.4, -6.1, t); }
+    limb(ctx, [[-0.7, -5.0], [(-0.7 + hx) / 2 - 0.3, (-5.0 + hy) / 2], [hx, hy]], 0.36, jersey);
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hx, hy, 0.16, 0, 7); ctx.fill();
+    // head and cap
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -5.65, 0.4, 0, 7); ctx.fill(); ctx.lineWidth = 0.07; ctx.stroke();
+    ctx.fillStyle = trim; ctx.beginPath(); ctx.arc(0, -5.78, 0.42, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-0.48, -5.8, 0.96, 0.12);
+    ctx.restore();
+  };
+
+  // batter, seen from behind the catcher: profile, facing the plate. swing: null or 0..1
+  Field.prototype.drawBatter = function (ctx, side, swing, jersey) {
+    const x = side === "L" ? 2.9 : -2.9, base = this.P(x, 0.4, 0), k = base[2];
+    drawBatterAt(ctx, base[0], base[1], k, side, swing, this.gear, jersey);
+  };
+  function drawBatterAt(ctx, bx, by, k, side, swing, gear, jersey) {
+    ctx.save(); ctx.translate(bx, by); ctx.scale(k * (side === "L" ? -1 : 1), k);
+    const white = "#f1eee5", navy = "#1c2c4c", skin = "#b98563";
+    const sw = swing == null ? 0 : ease(Math.min(1, swing));
+    const turn = Math.min(1, sw * 1.4);
+    // legs (feet apart along the line to the pitcher, so we see both)
+    limb(ctx, [[-0.2, -3.0], [-0.75, -1.6], [-0.7, -0.15]], 0.55, white);
+    limb(ctx, [[0.35, -3.0], [0.8 + turn * 0.25, -1.6], [0.75 + turn * 0.35, -0.15]], 0.55, white);
+    for (const fx of [-0.7, 0.75 + turn * 0.35]) { // stirrups + cleats
+      ctx.fillStyle = navy; ctx.fillRect(fx - 0.24, -0.85, 0.48, 0.55);
+      ctx.fillStyle = gear.cleats; ctx.beginPath(); ctx.ellipse(fx + 0.12, -0.12, 0.42, 0.16, 0, 0, 7); ctx.fill();
+      ctx.lineWidth = 0.06; ctx.strokeStyle = C.ink; ctx.stroke();
+    }
+    // torso, back to us, number on it
+    ctx.save(); ctx.translate(0.1, -3.0); ctx.rotate(-0.12 + turn * 0.18);
+    ctx.fillStyle = white; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.08;
+    ctx.beginPath(); ctx.moveTo(-0.7, 0); ctx.lineTo(0.65, 0); ctx.lineTo(0.8, -2.05); ctx.lineTo(-0.85, -2.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = navy; ctx.fillRect(-0.7, -0.22, 1.35, 0.18);
+    if (jersey) {
+      ctx.save(); ctx.scale(side === "L" ? -1 : 1, 1);
+      ctx.fillStyle = navy; ctx.font = "700 0.9px 'IBM Plex Mono', ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(jersey, 0, -1.1); ctx.restore();
+    }
+    ctx.restore();
+    // arms + bat. Hands start by the back shoulder, the bat points up and back; the swing brings it level through the zone
+    const hx = lerp(-0.25, 0.9, turn), hy = lerp(-5.0, -4.35, turn);
+    limb(ctx, [[-0.6, -4.9], [lerp(-0.8, 0.1, turn), -4.3], [hx, hy]], 0.36, white);
+    limb(ctx, [[0.6, -4.9], [lerp(0.5, 0.6, turn), -4.4], [hx + 0.05, hy + 0.05]], 0.36, white);
+    const ang = ((-118 + sw * 250) * Math.PI) / 180, L = 2.85;
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(ang);
+    ctx.fillStyle = gear.bat; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.06;
+    ctx.beginPath(); ctx.moveTo(0, -0.05); ctx.lineTo(L * 0.55, -0.07); ctx.lineTo(L, -0.14); ctx.arc(L, 0, 0.14, -Math.PI / 2, Math.PI / 2); ctx.lineTo(L * 0.55, 0.07); ctx.lineTo(0, 0.05); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#222"; ctx.fillRect(-0.1, -0.07, 0.25, 0.14);
+    ctx.restore();
+    ctx.fillStyle = "#e9e6dc"; ctx.beginPath(); ctx.arc(hx, hy, 0.2, 0, 7); ctx.fill(); ctx.lineWidth = 0.05; ctx.stroke(); // batting gloves
+    // head + helmet with ear flap
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0.15, -5.55, 0.38, 0, 7); ctx.fill();
+    ctx.fillStyle = gear.helmet; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.07;
+    ctx.beginPath(); ctx.arc(0.12, -5.62, 0.48, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(0.68, -5.5); ctx.lineTo(0.2, -5.45); ctx.lineTo(-0.1, -5.15); ctx.lineTo(-0.38, -5.3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(-0.05, -5.85, 0.18, 0.08, -0.5, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------- frame ---------- */
+  Field.prototype.ballAt = function (ab, s) { return S.pitchPos(ab, s); };
+  Field.prototype.drawBall = function (ctx, w, scale) {
+    const q = this.P(w.x, w.y, w.z), r = Math.max(2.6, this.f * 0.13 * (scale || 1) / Math.max(1, w.y - CAM.y));
+    const sh = this.P(w.x, w.y, 0);
+    ctx.fillStyle = "rgba(10,20,10,.28)"; ctx.beginPath(); ctx.ellipse(sh[0], sh[1], r * 1.1, r * 0.35, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fbf8ef"; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fill(); ctx.stroke();
+    if (r > 5) { ctx.strokeStyle = "#c8443b"; ctx.lineWidth = Math.max(1, r * 0.12); ctx.beginPath(); ctx.arc(q[0] - r * 0.9, q[1], r * 0.75, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(q[0] + r * 0.9, q[1], r * 0.75, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke(); }
+    return { x: q[0], y: q[1], r };
+  };
+  Field.prototype.drawTrail = function (ctx, ab, s) {
+    if (s > 0.43) return;
+    const P = S.PITCHES[ab.pitch.t], fade = s <= 0.33 ? 1 : 1 - (s - 0.33) / 0.1;
+    const from = Math.max(0, s - 0.16), to = Math.min(s, 0.33);
+    if (to <= from) return;
+    ctx.save(); ctx.globalAlpha = 0.95 * fade; ctx.strokeStyle = P.trail; ctx.lineCap = "round";
+    ctx.shadowColor = P.trail; ctx.shadowBlur = 10;
+    if (P.fam === "os" && (ab.pitch.t === "CH" || ab.pitch.t === "SP")) ctx.setLineDash([4, 4]);
+    let prev = null;
+    for (let u = from; u <= to + 1e-6; u += 0.01) {
+      const w = S.pitchPos(ab, u), q = this.P(w.x, w.y, w.z), r = this.f * 0.13 / (w.y - CAM.y);
+      if (prev) { ctx.lineWidth = Math.max(4, r * 2.2) * (0.35 + 0.65 * (u - from) / (to - from || 1)); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+      prev = q;
+    }
+    ctx.restore();
+  };
+  Field.prototype.drawZone = function (ctx, alpha) {
+    const Z = S.ZONE, a = this.P(-Z.hw, 1.2, Z.top), b = this.P(Z.hw, 1.2, Z.bot);
+    ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${alpha})`; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+    ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore();
+    return { x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1] };
+  };
+
+  /* st: { ab, phase: 'idle'|'windup'|'flight'|'after', wind 0..1, s, swing (0..1|null), after (0..1),
+           bb: batted ball {u, from, to, h, ground}, call: {text, color}, ring: 0..1|null } */
+  Field.prototype.draw = function (st) {
+    this.resize();
+    if (!this.bgOk) { this.paintBg(); this.bgOk = true; }
+    const ctx = this.ctx; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this.bg, 0, 0);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const ab = st && st.ab;
+    const hand = ab ? ab.ph : "R", side = ab ? ab.bh : "R";
+    this.drawPitcher(ctx, hand, st ? st.wind || 0 : 0, st ? st.post || 0 : 0);
+    const z = st ? this.drawZone(ctx, st.phase === "flight" ? 0.3 : 0.42) : null;
+    if (z && st.ring != null) {
+      ctx.save(); ctx.strokeStyle = "#ffb84d"; ctx.lineWidth = 3; ctx.globalAlpha = 0.35 + 0.65 * st.ring;
+      ctx.strokeRect(z.x - 6, z.y - 6, z.w + 12, z.h + 12); ctx.restore();
+    }
+    if (ab && st.s != null && st.s >= 0 && !st.bb) {
+      this.drawTrail(ctx, ab, st.s);
+      const w = S.pitchPos(ab, Math.min(st.s, 1.12));
+      const b = this.drawBall(ctx, w);
+      // the read: for the first third of the flight a halo in the trail colour rides on the ball
+      // (solid for fastballs, a spin dot for the slider, dashed for the tumbling changeup and splitter)
+      if (st.s <= 0.4) {
+        const P = S.PITCHES[ab.pitch.t], fade = st.s <= 0.33 ? 1 : 1 - (st.s - 0.33) / 0.07;
+        ctx.save(); ctx.globalAlpha = fade; ctx.strokeStyle = P.trail; ctx.shadowColor = P.trail; ctx.shadowBlur = 12; ctx.lineWidth = 3;
+        if (ab.pitch.t === "CH" || ab.pitch.t === "SP") ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 7, 0, 7); ctx.stroke();
+        if (ab.pitch.t === "SL") { ctx.fillStyle = "#e0453a"; ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(1.6, b.r * 0.55), 0, 7); ctx.fill(); }
+        ctx.restore();
+      }
+    }
+    this.drawBatter(ctx, side, st ? st.swing : null, this.jersey);
+    if (st && st.bb) {
+      const bb = st.bb, u = Math.min(1, bb.u);
+      let zz = lerp(bb.from.z, bb.to.z, u) + 4 * bb.h * u * (1 - u);
+      if (bb.ground) zz = Math.max(0.2, lerp(bb.from.z, 0.2, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 2.5);
+      const w = { x: lerp(bb.from.x, bb.to.x, u), y: lerp(bb.from.y, bb.to.y, u), z: zz };
+      this.drawBall(ctx, w, 1.15);
+    }
+    if (st && st.call) {
+      const q = this.P(0, 1.2, S.ZONE.top + 1.6);
+      ctx.save(); ctx.font = `${Math.round(Math.max(34, this.H * 0.09))}px VT323, ui-monospace, monospace`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 6; ctx.strokeStyle = "#000"; ctx.lineJoin = "round";
+      ctx.strokeText(st.call.text, q[0], q[1]); ctx.fillStyle = st.call.color; ctx.fillText(st.call.text, q[0], q[1]); ctx.restore();
+    }
+  };
+
+  /* ---------- film room: the pitch path from the catcher's side, the timing bar and the contact point ---------- */
+  function drawFilm(cv, ab, rec, prog) {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, root.devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#050805"; ctx.fillRect(0, 0, W, H);
+    const barH = 46, top = 8, ph = H - barH - top - 4;
+    // telephoto front view, centred on the zone, with the far end of the pitch squeezed toward the middle
+    const cx = W / 2, sc = Math.min((W - 16) / 3.6, ph / 4.2);
+    const map = (w) => { const d = Math.pow((w.y + 12) / 13.2, 0.45); return [cx + (w.x * sc) / d, top + ph - ((w.z - 1.0) * sc) / d]; };
+    const Z = S.ZONE;
+    const a = map({ x: -Z.hw, y: 1.2, z: Z.top }), b = map({ x: Z.hw, y: 1.2, z: Z.bot });
+    ctx.strokeStyle = "#8dff9c"; ctx.globalAlpha = 0.7; ctx.lineWidth = 1; ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    ctx.globalAlpha = 0.25;
+    for (let i = 1; i < 3; i++) { const x = a[0] + ((b[0] - a[0]) * i) / 3, y = a[1] + ((b[1] - a[1]) * i) / 3; ctx.beginPath(); ctx.moveTo(x, a[1]); ctx.lineTo(x, b[1]); ctx.moveTo(a[0], y); ctx.lineTo(b[0], y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    const P = S.PITCHES[ab.pitch.t], upto = Math.max(0.001, Math.min(1, prog));
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H - barH - 2); ctx.clip(); // pitches in the dirt stay above the timing bar
+    ctx.strokeStyle = P.trail; ctx.lineWidth = 2; ctx.setLineDash([2, 4]); ctx.beginPath();
+    for (let u = 0; u <= upto + 1e-6; u += 0.02) { const q = map(S.pitchPos(ab, u)); u ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
+    ctx.stroke(); ctx.setLineDash([]);
+    const end = map(S.pitchPos(ab, upto));
+    ctx.fillStyle = "#fbf8ef"; ctx.beginPath(); ctx.arc(end[0], end[1], 5, 0, 7); ctx.fill();
+    if (prog >= 1 && rec.res && rec.res.contact) { // contact point
+      ctx.strokeStyle = "#ffb84d"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(end[0], end[1], 10, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(end[0] - 14, end[1]); ctx.lineTo(end[0] + 14, end[1]); ctx.moveTo(end[0], end[1] - 14); ctx.lineTo(end[0], end[1] + 14); ctx.stroke();
+    }
+    ctx.restore();
+    // timing bar: -200 .. +200 ms, perfect window shaded, the tap marked
+    const by = H - barH + 14, bx0 = 12, bx1 = W - 12, mid = (bx0 + bx1) / 2, span = 200;
+    const tx = (ms) => mid + (Math.max(-span, Math.min(span, ms)) / span) * (bx1 - mid);
+    ctx.fillStyle = "#0f2014"; ctx.fillRect(bx0, by - 6, bx1 - bx0, 12);
+    const pw = S.perfectWin(rec.touch, rec.sitF);
+    ctx.fillStyle = "rgba(74,222,128,.5)"; ctx.fillRect(tx(-pw), by - 6, tx(pw) - tx(-pw), 12);
+    ctx.strokeStyle = "#8dff9c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mid, by - 9); ctx.lineTo(mid, by + 9); ctx.stroke();
+    ctx.fillStyle = "#6bc276"; ctx.font = "12px 'IBM Plex Mono', ui-monospace, monospace"; ctx.textBaseline = "top";
+    ctx.textAlign = "left"; ctx.fillText("EARLY", bx0, by + 10); ctx.textAlign = "right"; ctx.fillText("LATE", bx1, by + 10);
+    ctx.textAlign = "center"; ctx.fillText("IDEAL", mid, by + 10);
+    if (rec.action === "swing" && rec.dt != null) {
+      const x = tx(rec.dt); ctx.fillStyle = "#ffb84d";
+      ctx.beginPath(); ctx.moveTo(x, by - 7); ctx.lineTo(x - 6, by - 17); ctx.lineTo(x + 6, by - 17); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  root.DingersField = { Field, drawFilm, drawBatterAt, C };
+})(self);

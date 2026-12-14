@@ -1,0 +1,324 @@
+/* Dingers: the rules. The daily challenge, the pitcher's choices, the contact model and the score.
+   Everything here is deterministic: the same day and the same inputs always give the same pitches and results,
+   so every player faces exactly the same jam and is judged the same way. No randomness, no network. */
+(function (root) {
+  "use strict";
+
+  // strike zone in feet: half-width of the plate plus a ball, bottom and top of an average zone
+  const ZONE = { hw: 0.83, bot: 1.6, top: 3.4 };
+
+  /* fam: fb (fastballs) or os (off-speed and breaking). bx/bz: how far (ft) the pitch breaks over the last part of
+     its flight, glove side and up positive. trail: the colour of the read trail in the first third of the flight.
+     Every pitch has its own trail colour, so a good read is always possible. */
+  const PITCHES = {
+    FF: { name: "Four-seam fastball", short: "Fastball", fam: "fb", bx: 0, bz: -0.25, dv: 0, trail: "#ffffff", look: "white streak" },
+    SI: { name: "Sinker", short: "Sinker", fam: "fb", bx: -0.95, bz: -0.85, dv: -1, trail: "#5dff8a", look: "green streak" },
+    CT: { name: "Cutter", short: "Cutter", fam: "fb", bx: 0.55, bz: -0.45, dv: -4, trail: "#b98bff", look: "violet streak" },
+    SL: { name: "Slider", short: "Slider", fam: "os", bx: 1.35, bz: -0.9, dv: -9, trail: "#ff4747", look: "red streak" },
+    CU: { name: "Curveball", short: "Curve", fam: "os", bx: 0.55, bz: -2.3, dv: -15, trail: "#ffad1f", look: "orange streak" },
+    CH: { name: "Changeup", short: "Changeup", fam: "os", bx: -0.85, bz: -1.4, dv: -9, trail: "#33c4ff", look: "blue streak" },
+    SP: { name: "Splitter", short: "Splitter", fam: "os", bx: -0.2, bz: -1.9, dv: -8, trail: "#ff5fd2", look: "pink streak" },
+  };
+
+  // what you can sit on before a pitch (optional): guess right and the timing window opens up
+  const SITS = [
+    { id: null, label: "No guess", key: "1" },
+    { id: "fb", label: "Sit fastball", key: "2" },
+    { id: "os", label: "Sit off-speed", key: "3" },
+  ];
+
+  const SHIFTS = { none: "Normal defense", in: "Infield in", deep: "No-doubles defense" };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- a small seeded random source, so a day is the same for everyone ---------- */
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) {
+    let a = typeof seed === "number" ? seed : hash(String(seed));
+    return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const pickW = (r, items) => { const tot = items.reduce((a, b) => a + b.w, 0); let x = r() * tot; for (const it of items) { x -= it.w; if (x <= 0) return it; } return items[items.length - 1]; };
+
+  // flight time in seconds: hard stuff 1.2 s, a slow curve 2.0 s
+  function flightTime(p) { return clamp(1.2 + (97 - p.mph) * 0.04, 1.2, 2.0); }
+
+  function isStrike(p) { return Math.abs(p.x) <= 1 && p.z >= 0 && p.z <= 1; }
+  function missBy(p) { // how far outside the zone, in zone units
+    const dx = Math.max(0, Math.abs(p.x) - 1), dz = Math.max(0, -p.z, p.z - 1);
+    return Math.hypot(dx, dz);
+  }
+
+  /* World coordinates (feet): x across the plate from the catcher's view (+ = first-base side), y from the plate
+     toward the mound, z height. The pitch is described relative to the batter (x: -1 inside edge, +1 outer edge;
+     z: 0 bottom of the zone, 1 top). */
+  function worldTarget(ab) {
+    const p = ab.pitch;
+    const side = ab.bh === "R" ? 1 : -1; // RHH stands on the catcher's left, so his inside edge is -x
+    return { x: p.x * ZONE.hw * side, y: 1.2, z: ZONE.bot + p.z * (ZONE.top - ZONE.bot) };
+  }
+  function release(ab) { return { x: ab.ph === "R" ? -1.9 : 1.9, y: 54, z: 5.9 }; }
+  // position at s in [0,1] of the flight: heads for (target - break) and bends into the target late
+  function pitchPos(ab, s) {
+    const r = release(ab), t = worldTarget(ab), P = PITCHES[ab.pitch.t];
+    const gx = (ab.ph === "R" ? 1 : -1) * P.bx, gz = P.bz;
+    const e = s * s; // break grows late
+    return { x: r.x + (t.x - gx - r.x) * s + gx * e, y: r.y + (t.y - r.y) * s, z: r.z + (t.z - gz - r.z) * s + gz * e };
+  }
+
+  /* ---------- timing ---------- */
+  // a flat "perfect" window, then a slope to nothing. Sitting on the right pitch family widens both.
+  function perfectWin(touch, sitF) { return (touch ? 45 : 36) * (sitF || 1); }
+  function timingQ(dt, touch, sitF) { return clamp(1 - Math.max(0, Math.abs(dt) - perfectWin(touch, sitF)) / (150 * (sitF || 1)), 0, 1); }
+  function timingWord(dt, touch, sitF) {
+    const a = Math.abs(dt);
+    if (a <= perfectWin(touch, sitF)) return "On time";
+    const w = a < 90 ? "A touch " : a < 170 ? "" : "Way ";
+    return w + (dt < 0 ? "early" : "late");
+  }
+
+  const wall = (spray) => 400 - 70 * Math.min(1, Math.abs(spray) / 45);
+  function carry(ev, la) {
+    if (la <= 0) return Math.max(40, ev * 1.25);
+    return Math.max(30, (ev - 40) * 7.2 * Math.pow(Math.sin((2 * Math.min(la, 89) * Math.PI) / 180), 0.6));
+  }
+
+  /* ---------- the daily challenge ---------- */
+  // late-game jams. ahead: how many runs the other team leads by. Bottom of the inning, so a lead wins it on the spot.
+  const JAMS = [
+    { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 2, title: "Down one, tying run on second, two outs" },
+    { inn: 9, ahead: 2, runners: [1, 1, 0], outs: 1, title: "Down two, two on, one out" },
+    { inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, title: "Tied in the ninth, leading off" },
+    { inn: 9, ahead: 3, runners: [1, 1, 1], outs: 2, title: "Down three, bases loaded, two outs" },
+    { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 0, title: "Extra innings, runner on second" },
+    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 1, title: "Down one, tying run on third, one out" },
+    { inn: 9, ahead: 2, runners: [1, 0, 0], outs: 0, title: "Down two, runner on first, nobody out" },
+    { inn: 9, ahead: 1, runners: [0, 0, 0], outs: 1, title: "Down one, bases empty, one out" },
+    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 2, count: [1, 2], title: "Down one, two on, two outs, down to your last strike" },
+    { inn: 11, ahead: 1, runners: [0, 1, 0], outs: 0, title: "Down one in the eleventh, runner on second" },
+    { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 2, title: "Down two, both in scoring position, two outs" },
+    { inn: 9, ahead: 0, runners: [1, 0, 1], outs: 1, title: "Tied, first and third, one out" },
+  ];
+  // closers. velo is the fastball; the other pitches are slower by their dv
+  const CLOSERS = [
+    { kind: "Flamethrower", velo: 99, mix: { FF: 62, SL: 38 } },
+    { kind: "Sinkerballer", velo: 96, mix: { SI: 50, SL: 30, CH: 20 } },
+    { kind: "Splitter closer", velo: 97, mix: { FF: 55, SP: 45 } },
+    { kind: "Big curve", velo: 95, mix: { FF: 52, CU: 34, CH: 14 } },
+    { kind: "Cutter specialist", velo: 94, mix: { CT: 56, CU: 24, FF: 20 } },
+    { kind: "Four-pitch closer", velo: 96, mix: { FF: 40, SL: 25, CH: 20, CU: 15 } },
+  ];
+
+  function challenge(key) {
+    const r = rng("dingers|" + key);
+    const jam = JAMS[Math.floor(r() * JAMS.length)], cl = CLOSERS[Math.floor(r() * CLOSERS.length)];
+    const ph = r() < 0.7 ? "R" : "L";
+    const lineup = [0, 1, 2, 3, 4, 5].map(() => (r() < 0.62 ? "R" : "L"));
+    const them = 2 + Math.floor(r() * 4), us = them - jam.ahead;
+    const velo = cl.velo + Math.floor(r() * 3) - 1;
+    const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
+    return { key, title: jam.title, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
+      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0 };
+  }
+
+  function newState(sc) {
+    return { us: sc.us, them: sc.them, outs: sc.outs, runners: sc.runners.slice(), b: sc.count[0], s: sc.count[1], bi: 0, pa: 0, n: 0, over: false, end: null };
+  }
+  const countStr = (gs) => `${gs.b}-${gs.s}`;
+
+  // the pitcher's plan for this count: how often he throws a strike, and which pitches he leans on
+  function zoneRate(b, s) {
+    const t = { "0-0": 0.6, "1-0": 0.66, "2-0": 0.74, "3-0": 0.9, "0-1": 0.5, "1-1": 0.56, "2-1": 0.64, "3-1": 0.78, "0-2": 0.3, "1-2": 0.38, "2-2": 0.48, "3-2": 0.64 };
+    return t[`${b}-${s}`];
+  }
+  function mixFor(sc, b, s) {
+    const out = {};
+    for (const [t, w] of Object.entries(sc.mix)) {
+      const fb = PITCHES[t].fam === "fb";
+      let k = 1;
+      if (b === 3 && s < 2) k = fb ? 2.6 : 0.5;
+      else if (b > s) k = fb ? 1.5 : 0.75;
+      else if (s === 2 && b < 2) k = fb ? 0.7 : 1.5;
+      out[t] = w * k;
+    }
+    const tot = Object.values(out).reduce((a, b2) => a + b2, 0);
+    let pct = Object.fromEntries(Object.entries(out).map(([t, v]) => [t, Math.round((v / tot) * 100)]));
+    const fix = 100 - Object.values(pct).reduce((a, b2) => a + b2, 0);
+    const top = Object.keys(pct).sort((a, b2) => pct[b2] - pct[a])[0]; pct[top] += fix;
+    return pct;
+  }
+
+  // the at-bat object the ballpark and the UI need for the next pitch
+  function nextAB(sc, gs) {
+    const r = rng(`dingers|${sc.key}|${gs.bi}|${gs.pa}`);
+    const odds = mixFor(sc, gs.b, gs.s);
+    const t = pickW(r, Object.entries(odds).map(([id, w]) => ({ id, w }))).id, P = PITCHES[t];
+    const inZone = r() < zoneRate(gs.b, gs.s);
+    let x, z;
+    if (inZone) { x = -0.85 + r() * 1.7; z = 0.1 + r() * 0.8; }
+    else if (P.fam === "os") { x = -1.2 + r() * 2.4; z = -0.62 + r() * 0.5; } // buried below the knees
+    else if (r() < 0.5) { x = -0.6 + r() * 1.2; z = 1.12 + r() * 0.3; } // up out of the zone
+    else { x = (r() < 0.5 ? -1 : 1) * (1.14 + r() * 0.4); z = 0.1 + r() * 0.8; } // off the edge
+    const mph = sc.velo + P.dv + Math.round(r() * 2 - 1);
+    const runners = gs.runners;
+    const shift = runners[2] && gs.outs < 2 ? "in" : runners[0] && !runners[2] && sc.them - gs.us === 1 ? "deep" : "none";
+    return { inning: "B" + sc.inn, us: gs.us, them: gs.them, outs: gs.outs, runners: runners.slice(), count: countStr(gs), b: gs.b, s: gs.s,
+      ph: sc.ph, bh: sc.lineup[gs.bi % sc.lineup.length], shift, odds, bi: gs.bi, pa: gs.pa,
+      pitch: { t, mph, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 } };
+  }
+
+  /* contact model. inp: { dt (ms from the ideal contact moment), under (how far the swing is below the ball, zone
+     units; null for a level swing at the middle of the zone), side (left/right miss, zone units), power, sit, touch } */
+  function contact(ab, inp) {
+    const p = ab.pitch, P = PITCHES[p.t], power = !!inp.power, touch = !!inp.touch;
+    const sitF = !inp.sit ? 1 : inp.sit === P.fam ? 1.45 : 0.72;
+    const qt = timingQ(inp.dt, touch, sitF);
+    const zoneF = isStrike(p) ? 1 : clamp(0.75 - missBy(p) * 0.9, 0.1, 0.75);
+    const under = inp.under == null ? p.z - 0.5 : clamp(inp.under, -1.6, 1.6);
+    const side = inp.side == null ? 0 : clamp(inp.side, -1.6, 1.6);
+    const aimF = clamp(1 - Math.max(0, Math.abs(under) - 0.3) * 0.8 - Math.max(0, Math.abs(side) - 0.45) * 0.5, 0.3, 1);
+    // a closer's stuff: pitches on the corners are harder to square up than ones over the middle
+    const locF = isStrike(p) ? 1 - 0.22 * clamp((Math.abs(p.x) - 0.3) / 0.7, 0, 1) - 0.18 * clamp((Math.abs(p.z - 0.5) - 0.2) / 0.3, 0, 1) : 1;
+    const q = qt * zoneF * locF * aimF * 0.94 * (inp.sit && inp.sit !== P.fam ? 0.85 : 1) * (power ? 1 : 1.1);
+    if (q < (power ? 0.4 : 0.3)) return { kind: "whiff", q, qt };
+    if (q < 0.54) return { kind: "foul", q, qt, why: "tip" };
+    const pw = perfectWin(touch, sitF), early = Math.max(0, -inp.dt - pw), late = Math.max(0, inp.dt - pw);
+    let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 62 + 38 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12;
+    let la = (power ? 22 : 11) + under * 26 + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
+    const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
+    if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
+    if (la > 62) return { kind: "foul", q, qt, why: "popped back" };
+    ev = Math.round(ev * 10) / 10; la = Math.round(la);
+    return { kind: "play", q, qt, ev, la, spray, dist: Math.round(carry(ev, la)) };
+  }
+
+  // runners: [first, second, third] as 0/1
+  function advance(runners, outs, kind) {
+    const [r1, r2, r3] = runners;
+    if (kind === "HR") return { runs: r1 + r2 + r3 + 1, after: [0, 0, 0] };
+    if (kind === "3B") return { runs: r1 + r2 + r3, after: [0, 0, 1] };
+    if (kind === "2B") { const r1s = r1 && outs === 2 ? 1 : 0; return { runs: r2 + r3 + r1s, after: [0, 1, r1 && !r1s ? 1 : 0] }; }
+    if (kind === "1B") { const r2s = r2 && outs === 2 ? 1 : 0; return { runs: r3 + r2s, after: [1, r1, r2 && !r2s ? 1 : 0] }; }
+    if (kind === "BB") return { runs: r1 && r2 && r3 ? 1 : 0, after: [1, r1 ? 1 : r2, r1 && r2 ? 1 : r3] };
+    return { runs: 0, after: runners.slice() };
+  }
+
+  /* classify a ball in play: hit type, out type, runs. */
+  function inPlay(ab, c) {
+    const outs = ab.outs, run = ab.runners, shift = ab.shift;
+    const pull = c.spray < -10, oppo = c.spray > 10;
+    const W = wall(c.spray);
+    let kind, label, prod = false, dp = false;
+    if (c.la < 10) {
+      const hole = Math.abs((((c.spray + 60) % 24) + 24) % 24 - 12) < 3.5; // found a hole between fielders
+      const through = c.ev >= (shift === "in" ? 95 : 104) || (c.ev >= (shift === "in" ? 80 : 86) && hole);
+      if (through) { kind = "1B"; label = pull ? "Grounder through the left side" : oppo ? "Grounder through the right side" : "Grounder up the middle"; }
+      else if (run[0] && outs < 2 && c.ev >= 74) { kind = "DP"; label = "Ground ball, double play"; dp = true; }
+      else if (run[2] && outs < 2 && shift !== "in") { kind = "OUT"; label = "RBI groundout"; prod = true; }
+      else kind = "OUT", label = c.ev < 75 ? "Weak roller, thrown out" : "Groundout";
+    } else if (c.la < 24) {
+      if (c.dist >= W) { kind = "HR"; label = "Line-drive home run"; }
+      else if (c.dist >= W - 18 && Math.abs(c.spray) >= 22) { kind = "3B"; label = "Liner into the corner, triple"; }
+      else if (c.dist >= W - 32 && shift !== "deep") { kind = "2B"; label = "Lined off the wall, double"; }
+      else if (c.dist >= W - 32) { kind = "1B"; label = "Lined off the wall, held to a single"; }
+      else if (c.ev >= 92 && c.dist >= 260 && Math.abs(c.spray) >= 10 && shift !== "deep") { kind = "2B"; label = "Lined into the gap, double"; }
+      else if (c.ev >= 93 || (c.ev >= 80 && Math.abs((((c.spray + 75) % 30) + 30) % 30 - 15) < 6.5)) { kind = "1B"; label = oppo ? "Line drive single the other way" : pull ? "Line drive single, pulled" : "Line drive single up the middle"; }
+      else { kind = "OUT"; label = c.ev >= 88 ? "Lined out, right at him" : "Soft liner, caught"; }
+    } else if (c.la <= 45) {
+      if (c.dist >= W) { kind = "HR"; label = "Home run"; }
+      else if (c.dist >= W - 25 && shift !== "deep") {
+        if (Math.abs(c.spray) > 25 && c.dist >= W - 12) { kind = "3B"; label = "Off the wall in the corner, triple"; }
+        else { kind = "2B"; label = "Off the wall, double"; }
+      } else if (c.dist >= 150 && c.dist < 235 && c.ev < 90) { kind = "1B"; label = oppo ? "Bloop single the other way" : "Bloop single, falls in"; }
+      else if (run[2] && outs < 2 && c.dist >= 250) { kind = "OUT"; label = "Sacrifice fly"; prod = true; }
+      else { kind = "OUT"; label = c.dist >= W - 40 ? "Warning track, caught" : "Fly out"; }
+    } else { kind = "OUT"; label = "Popped up"; }
+
+    let runs = 0, after = run.slice(), outsAfter = outs;
+    if (kind === "OUT") {
+      outsAfter = outs + 1;
+      if (prod && outsAfter < 3) { runs = 1; after = [run[0], run[1], 0]; }
+    } else if (kind === "DP") {
+      outsAfter = outs + 2; after = [0, 0, run[2] || run[1] ? 1 : 0];
+      if (outsAfter < 3 && run[2]) { runs = 1; after = [0, 0, run[1] ? 1 : 0]; }
+    } else { const a = advance(run, outs, kind); runs = a.runs; after = a.after; }
+    return { kind, label, prod, dp, runs, after, outsAfter };
+  }
+
+  const HIT = { "1B": "Single", "2B": "Double", "3B": "Triple", HR: "Home run" };
+  const HIT_PTS = { "1B": 60, "2B": 90, "3B": 110, HR: 160 };
+
+  /* one pitch. inp: { action: 'swing'|'take', dt, under, side, power, sit, touch }. Returns the result, the points
+     it earned and the new game state (the old one is not changed). */
+  function play(sc, gs, ab, inp) {
+    const p = ab.pitch, strike = isStrike(p);
+    const ns = Object.assign({}, gs, { runners: gs.runners.slice(), n: gs.n + 1, pa: gs.pa + 1 });
+    const res = { kind: "", label: "", banner: "", hit: false, runs: 0, ev: null, la: null, dist: null, spray: null, contact: null, paEnd: false };
+    let pts = 0;
+    const endPA = () => { res.paEnd = true; ns.bi += 1; ns.pa = 0; ns.b = 0; ns.s = 0; };
+    const ball = () => {
+      if (gs.b === 3) {
+        const a = advance(gs.runners, gs.outs, "BB");
+        Object.assign(res, { kind: "BB", banner: "Walk", label: a.runs ? "Ball four, a run walks in" : "Ball four", runs: a.runs });
+        ns.runners = a.after; pts += 40; endPA();
+      } else { Object.assign(res, { kind: "B", banner: "Ball", label: `Ball, ${gs.b + 1}-${gs.s}` }); ns.b += 1; pts += 10; }
+    };
+    const strikeOne = (looking) => {
+      if (gs.s === 2) { Object.assign(res, { kind: looking ? "KL" : "K", banner: looking ? "Strikeout looking" : "Strikeout swinging", label: looking ? "Called strike three" : "Swing and a miss, strike three" }); ns.outs += 1; endPA(); }
+      else { Object.assign(res, { kind: looking ? "CS" : "SW", banner: looking ? "Called strike" : "Swing and a miss", label: `Strike, ${gs.b}-${gs.s + 1}` }); ns.s += 1; }
+    };
+    if (inp.action === "take") { if (strike) strikeOne(true); else ball(); }
+    else {
+      const c = contact(ab, inp);
+      res.timingWord = timingWord(inp.dt, inp.touch, !inp.sit ? 1 : inp.sit === PITCHES[p.t].fam ? 1.45 : 0.72);
+      res.q = Math.round(c.q * 100) / 100;
+      if (c.kind === "whiff") strikeOne(false);
+      else if (c.kind === "foul") {
+        Object.assign(res, { kind: "F", banner: gs.s === 2 ? "Fouled off, still alive" : "Foul ball", contact: { x: p.x, z: p.z }, spray: c.spray == null ? null : c.spray,
+          label: c.why === "tip" ? "Got a piece of it" : c.why === "pulled foul" ? "Way out front, hooked foul" : c.why === "popped back" ? "Fouled straight back" : "Late, sliced foul" });
+        if (gs.s < 2) ns.s += 1; else pts += 5;
+      } else {
+        const r = inPlay(ab, c);
+        Object.assign(res, { ev: c.ev, la: c.la, dist: c.dist, spray: c.spray, runs: r.runs, contact: { x: p.x, z: p.z }, kind: r.kind, label: r.label });
+        res.hit = !!HIT[r.kind];
+        res.banner = HIT[r.kind] || (r.kind === "DP" ? "Double play" : r.prod ? "Productive out" : "Out");
+        if (r.kind === "HR" && res.runs >= 4) res.banner = "Grand slam";
+        pts += Math.max(0, Math.round((c.ev - 70) * 0.8)); // hit it hard, get something for it
+        if (res.hit) pts += HIT_PTS[r.kind];
+        else if (r.prod) pts += 25;
+        ns.runners = r.after; ns.outs = r.outsAfter; endPA();
+      }
+    }
+    ns.us += res.runs; pts += res.runs * 40;
+    // the game ends on a walk-off lead or the third out
+    if (ns.us > ns.them) { ns.over = true; ns.end = "win"; pts += 250; res.walkoff = true; }
+    else if (ns.outs >= 3) { ns.over = true; ns.end = ns.us === ns.them ? "tie" : "lose"; if (ns.end === "tie" && sc.startBehind) pts += 100; }
+    res.emoji = res.kind === "HR" ? "💥" : res.hit ? "🟩" : res.kind === "B" || res.kind === "BB" ? "🟦" : res.kind === "F" ? "🟨" : res.kind === "CS" || res.kind === "KL" ? "⬜" : res.kind === "SW" || res.kind === "K" ? "🟥" : "⚫";
+    res.pts = pts;
+    return { res, pts, gs: ns };
+  }
+
+  /* the day's summary */
+  function rank(pts, end) {
+    if (end === "win" && pts >= 520) return "Legend";
+    if (end === "win") return "Hero";
+    if (end === "tie") return "Clutch";
+    if (pts >= 150) return "Grinder";
+    return "Benched";
+  }
+  const HEADLINE = { win: "Walk-off!", tie: "Tied it up", lose: "Fell short" };
+
+  // the inputs that hit a ball as hard as possible for this pitch: used to check every day is winnable
+  function bestSwing(ab) {
+    let best = null;
+    for (const sit of [null, "fb", "os"]) for (const power of [true, false]) for (const under of [-0.3, 0, 0.15, 0.3]) {
+      const c = contact(ab, { dt: 0, under, side: 0, power, sit, touch: false });
+      if (c.kind === "play" && (!best || c.dist > best.c.dist)) best = { c, inp: { dt: 0, under, side: 0, power, sit } };
+    }
+    return best;
+  }
+
+  const api = { ZONE, PITCHES, SITS, SHIFTS, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, timingWord,
+    wall, carry, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.DingersSim = api;
+})(typeof self !== "undefined" ? self : this);

@@ -1,0 +1,935 @@
+/* Dingers: the game. Screens, the pitch clock, input, saving, stats, streaks, the clubhouse and sharing.
+   One late-game jam a day (sim.js builds it from the date, the same for everyone), played pitch by pitch.
+   The 3D ballpark (world.js) is driven from one frame loop; without WebGL2 the 2D field (field.js) stands in.
+   Swing timing is judged from the input event's own timestamp (event.timeStamp), never from frame time.
+   Every pitch is saved the moment it is thrown and again when it resolves, so a reload can't redo a pitch. */
+(function () {
+  "use strict";
+  const S = self.DingersSim, F = self.DingersField, TM = self.DingersTeams, SND = self.DingersSound;
+  const $ = (id) => document.getElementById(id);
+  const app = $("app");
+  const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
+  const wideMQ = matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1)");
+  const WINDUP = 1000; // ms from tapping Pitch to release
+  const SWING_MS = 300;
+  const EPOCH = "2026-12-12"; // Dingers No. 1
+
+  /* ---------- storage (v2: the daily challenge; v1 kept only the uniform and gear) ---------- */
+  const LS = "dingers.v2";
+  let store;
+  try { store = JSON.parse(localStorage.getItem(LS)) || null; } catch (e) { store = null; }
+  if (!store) { let old = {}; try { old = JSON.parse(localStorage.getItem("dingers.v1")) || {}; } catch (e) { /* none */ }
+    store = { team: old.team || null, jname: old.jname || "", jnum: old.jnum == null ? 27 : old.jnum, sound: old.sound !== false, gear: old.gear || {}, bestStreak: 0, tutorialDone: !!old.tutorialDone }; }
+  store = Object.assign({ v: 2, days: {}, gear: {}, bestStreak: 0, team: null, jname: "", jnum: 27, sound: true, power: true, sit: "" }, store);
+  function save() { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) { /* private mode: play on without saving */ } }
+
+  /* ---------- dates (the visitor's local day) ---------- */
+  const pad = (n) => String(n).padStart(2, "0");
+  const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fromKey = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+  const today = () => keyOf(new Date());
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const dayNo = (k) => Math.round((fromKey(k) - fromKey(EPOCH)) / 864e5) + 1;
+  function untilMidnight() {
+    const now = new Date(), m = new Date(now); m.setHours(24, 0, 0, 0);
+    const s = Math.max(0, Math.floor((m - now) / 1000));
+    return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+  }
+
+  /* ---------- gear (cosmetic only) ---------- */
+  const GEAR = {
+    bat: [{ id: "ash", name: "Ash", color: "#d9b98a", rgb: [0.86, 0.7, 0.5], spec: 0.5, at: 0 }, { id: "maple", name: "Black maple", color: "#2b2623", rgb: [0.07, 0.065, 0.06], spec: 1.1, at: 7 },
+      { id: "cherry", name: "Cherry", color: "#8b2f24", rgb: [0.42, 0.1, 0.07], spec: 0.9, at: 60 }, { id: "gold", name: "Gold bat", color: "#e8b730", rgb: [1, 0.72, 0.2], spec: 2.2, at: 365 }],
+    helmet: [{ id: "gloss", name: "Gloss", color: "#4a6ed8", at: 0 }, { id: "matte", name: "Matte", color: "#2d3550", at: 3 }, { id: "chrome", name: "Chrome", color: "#c9d1dc", at: 30 }],
+    cleats: [{ id: "black", name: "Black", color: "#15171c", rgb: [0.05, 0.05, 0.06], at: 0 }, { id: "white", name: "White", color: "#f1efe8", rgb: [0.92, 0.91, 0.88], at: 14 }, { id: "volt", name: "Volt", color: "#c8ff3d", rgb: [0.72, 1, 0.15], at: 100 }],
+  };
+  const GEAR_NAME = { bat: "Bats", helmet: "Helmets", cleats: "Cleats" };
+  function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && g.at <= store.bestStreak) || GEAR[k][0]; }
+  function gear3D() { const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, cleats: gearPick("cleats").rgb }; }
+  function gear2D() { return { bat: gearPick("bat").color, helmet: myTeam().a, cleats: gearPick("cleats").color }; }
+
+  /* ---------- teams and colours ---------- */
+  const myTeam = () => TM.byId[store.team] || TM.byId.DGR;
+  const lum = (h) => { const c = TM.hex(h).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const toHex = (c) => "#" + c.map((v) => pad(Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16))).join("");
+  const mix = (h, to, k) => { const a = TM.hex(h), b = TM.hex(to); return toHex(a.map((v, i) => v + (b[i] - v) * k)); };
+  // a fill white text can sit on (4.5:1), and an accent that reads on the dark glass
+  function fillOf(h) { let c = h, k = 0; while (contrast(c, "#ffffff") < 4.6 && k < 20) c = mix(h, "#000000", (k += 1) * 0.05); return c; }
+  function accentOf(t) {
+    const base = lum(t.b) > lum(t.a) ? t.b : t.a; let c = base, k = 0;
+    while (contrast(c, "#0b0f1c") < 6 && k < 20) c = mix(base, "#ffffff", (k += 1) * 0.06);
+    return c;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const jerseyName = () => (store.jname || "").toUpperCase();
+  const jerseyNum = () => (store.jnum == null || store.jnum === "" ? 27 : store.jnum);
+  const teamName = (t) => `${t.city ? t.city + " " : ""}${t.name}`;
+  function applyTeam() {
+    const t = myTeam(), st = document.documentElement.style, fill = fillOf(t.a);
+    st.setProperty("--ta", fill); st.setProperty("--ta-l", mix(fill, "#ffffff", 0.18)); st.setProperty("--tb", accentOf(t));
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", mix(fill, "#050813", 0.7));
+    $("clubSw").style.background = `linear-gradient(135deg, ${t.a} 50%, ${t.b} 50%)`;
+    $("clubTxt").innerHTML = store.team ? `<b>${esc(teamName(t))}</b> · ${esc(jerseyName() ? jerseyName() + " " : "")}#${jerseyNum()}` : "Pick your team and uniform";
+  }
+
+  /* ---------- the stage: 3D if the browser can, 2D otherwise ---------- */
+  let stage = null, field = null;
+  try { stage = new self.DingersStage.Stage($("stage")); } catch (e) { stage = null; }
+  if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
+  if (/[?&]debug\b/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
+  $("stage").addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
+  let oppTeam = null, castKey = "";
+  function cast(ab, seed) {
+    oppTeam = TM.opponent(myTeam().id, seed || today());
+    document.documentElement.style.setProperty("--opp", fillOf(oppTeam.a));
+    if (!stage) { if (field) field.gear = gear2D(); return; }
+    const key = [myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D())].join("|");
+    if (key !== castKey) { castKey = key; stage.setCast({ team: myTeam(), opp: oppTeam, gear: gear3D(), name: jerseyName(), number: jerseyNum() }); if (stage.ab) stage.setAB(stage.ab); }
+    if (ab) stage.setAB(ab);
+    stage.ribbon(`${teamName(myTeam()).toUpperCase()}   ·   DINGERS   ·   ${jerseyName() ? jerseyName() + " " : "NUMBER "}${jerseyNum()}   ·   READ IT. TIME IT. WALK IT OFF.`);
+  }
+
+  /* ---------- a day's record ---------- */
+  // day: { log: [{ ab, inp, res, pts }], gs, pending, done, pts, end, rank, live }
+  const paOf = (log) => { const pas = []; let curPA = []; for (const e of log) { curPA.push(e); if (e.res.paEnd) { pas.push(curPA); curPA = []; } } if (curPA.length) pas.push(curPA); return pas; };
+  function summary(log, end) {
+    let pts = 0, hits = 0, hr = 0, runs = 0;
+    for (const e of log) { pts += e.pts; if (e.res.hit) hits++; if (e.res.kind === "HR") hr++; runs += e.res.runs || 0; }
+    return { pts, hits, hr, runs, pitches: log.length, end, rank: S.rank(pts, end), headline: S.HEADLINE[end] || "" };
+  }
+  function stats() {
+    const done = Object.keys(store.days).filter((k) => store.days[k].done).sort();
+    const onTime = new Set(done.filter((k) => store.days[k].live !== false)); // yesterday's challenge doesn't keep a streak alive
+    let sum = 0, best = 0, wins = 0, ties = 0, hr = 0;
+    for (const k of done) { const d = store.days[k]; sum += d.pts; best = Math.max(best, d.pts); if (d.end === "win") wins++; if (d.end === "tie") ties++; hr += d.hr || 0; }
+    let k = today(), streak = 0;
+    if (!onTime.has(k)) k = addDays(k, -1);
+    while (onTime.has(k)) { streak++; k = addDays(k, -1); }
+    let run = 0, bestRun = 0, prev = null;
+    for (const d of [...onTime].sort()) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; bestRun = Math.max(bestRun, run); prev = d; }
+    bestRun = Math.max(bestRun, store.bestStreak || 0);
+    if (bestRun !== store.bestStreak) { store.bestStreak = bestRun; save(); }
+    return { played: done.length, avg: done.length ? Math.round(sum / done.length) : 0, best, wins, ties, hr, streak, bestStreak: bestRun, winPct: done.length ? Math.round((wins / done.length) * 100) : 0 };
+  }
+
+  /* ---------- the tutorial: four scripted pitches ---------- */
+  const TUT_SC = { key: "tutorial", title: "Practice", goal: "Learn the trail, the timing and the aim", inn: 9, us: 3, them: 4, outs: 1, runners: [0, 1, 0], count: [1, 1], ph: "R", velo: 95, kind: "Practice", mix: { FF: 60, SL: 25, CH: 15 }, lineup: ["R"], startBehind: true };
+  const TUT = [
+    { pitch: { t: "FF", mph: 94, x: 0.05, z: 0.5 }, ring: true, before: "Every pitch leaves a coloured trail for the first third of its flight. Tap Pitch, then watch the ball leave his hand.",
+      pause: "See the white streak? White means a four-seam fastball: straight and fast. When you continue, tap the ball as it reaches the plate, right when the orange ring lights up (or press Space).", after: { good: "That's it. Fastball read, swing on time.", bad: "Close. The ring shows the moment: swing right as it lights up." } },
+    { pitch: { t: "SL", mph: 86, x: 0.3, z: -0.55 }, before: "Not every pitch is worth swinging at. Tap Pitch and watch the trail.",
+      pause: "A red streak is a slider. This one is diving into the dirt. Don't swing: just let it go by, and it's a ball.", after: { good: "Good take. Laying off pitches like that gets you ahead in the count.", bad: "That slider ended up in the dirt. Next time a red streak starts low, let it go." } },
+    { pitch: { t: "FF", mph: 95, x: -0.2, z: 0.82 }, ring: true, before: "Where you tap aims the swing. Right on the ball is a line drive. A little under it lifts it into the air; a little over it chops it on the ground.",
+      pause: "White again, and this one's up in the zone. Tap just under the ball as it crosses the plate to lift it. The box on the plate is the strike zone.", after: { good: "Lifted. Getting under a high fastball is how home runs happen.", bad: "Aim just under the ball to lift it. Space always swings through the middle of the zone." } },
+    { pitch: { t: "CH", mph: 86, x: 0.15, z: 0.35 }, before: "Your turn, no help. Before the pitch you can guess: Sit fastball or Sit off-speed. Guess right and the timing window opens up. This pitcher loves his changeup (blue streak).", after: null },
+  ];
+  function tutAB(i) {
+    const t = TUT[i];
+    return { inning: "B9", us: 3, them: 4, outs: 1, runners: [0, 1, 0], count: "1-1", b: 1, s: 1, ph: "R", bh: "R", shift: "none", odds: { FF: 60, SL: 25, CH: 15 }, bi: 0, pa: i, pitch: Object.assign({}, t.pitch) };
+  }
+
+  /* ---------- game state ---------- */
+  let game = null;   // { mode: 'daily'|'tutorial', key, sc, gs, day, log, ti }
+  let cur = null;    // the pitch being played
+  let phase = "idle"; // idle | windup | flight | after | result
+  let paused = null;  // { at, why: 'hidden'|'coach' }
+  let filmT = null, autoT = null, lastOut = null;
+
+  function setPhase(p) { phase = p; app.dataset.phase = p; }
+  function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
+  const innLabel = (ab) => (ab.inning[0] === "T" ? "TOP " : "BOT ") + ab.inning.slice(1);
+  const ordinal = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+
+  function show(screen) {
+    for (const id of ["home", "play", "day", "club"]) $(id).hidden = id !== screen;
+    app.dataset.screen = screen;
+    if (stage) {
+      if (screen === "home") stage.shot("home");
+      if (screen === "club") stage.shot("locker");
+      if (screen === "day") stage.shot("celebrate");
+    }
+  }
+  // a broadcast wipe; the callback runs while the screen is covered
+  function wipe(text, sub, mid) {
+    if (reduceMQ.matches) { if (mid) mid(); return; }
+    const w = $("wipe");
+    $("wipeT").innerHTML = esc(text) + (sub ? `<small>${esc(sub)}</small>` : "");
+    w.classList.remove("is-on"); void w.offsetWidth; w.classList.add("is-on");
+    SND.play("swish");
+    if (mid) setTimeout(mid, 480);
+    setTimeout(() => w.classList.remove("is-on"), 1300);
+  }
+
+  /* ---------- home ---------- */
+  function renderHome() {
+    const k = today(), d = fromKey(k), st = stats(), sc = S.challenge(k);
+    const n = dayNo(k);
+    $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "");
+    $("homeJam").innerHTML = `Today: <b>${esc(sc.title)}.</b><br>${esc(sc.goal)}.`;
+    const day = store.days[k];
+    $("playBtn").textContent = day && day.done ? `See today's result (${day.pts} pts)` : day && day.log.length ? "Continue today's challenge" : "Play today's challenge";
+    const y = addDays(k, -1), yd = store.days[y];
+    $("yestBtn").textContent = yd && yd.done ? `Yesterday's result (${yd.pts} pts)` : "Play yesterday's challenge";
+    $("tutBtn").textContent = store.tutorialDone ? "Practice: 4 guided pitches" : "New here? Learn in 4 pitches";
+    setNo(`No. ${n}`, `${MON[d.getMonth()]} ${d.getDate()}`);
+    applyTeam();
+    const gs = S.newState(sc);
+    cast(S.nextAB(sc, gs), k);
+    if (stage) stage.board({ msg: `No. ${n}`, no: `${MON[d.getMonth()]} ${d.getDate()}` });
+    $("dots").innerHTML = ""; $("ptsNum").textContent = day ? sumPts(day.log) : 0;
+    tick();
+  }
+  const sumPts = (log) => log.reduce((a, e) => a + e.pts, 0);
+  function tick() {
+    const t = `Next challenge in ${untilMidnight()}`;
+    $("homeNext").textContent = t;
+    $("dNext").textContent = game && game.mode === "tutorial" ? "" : t;
+    if (app.dataset.screen === "home" && renderHome.key !== today()) { renderHome.key = today(); renderHome(); }
+  }
+
+  /* ---------- clubhouse: team, name, number, gear ---------- */
+  let clubThen = null;
+  function openClub(tab, then) {
+    clubThen = then || null;
+    renderClub(); selectTab(tab || "uni");
+    $("clubDone").textContent = then ? "Play ball" : "Done";
+    show("club"); cast(null, today());
+    setNo("Clubhouse", "");
+    const sel = $("teams").querySelector('[aria-checked="true"]');
+    (tab === "gear" ? $("tabGear") : sel || $("jName")).focus({ preventScroll: true });
+  }
+  function teamLine(t) { return `Wearing: <b>${esc(teamName(t))}</b>${t.house ? " (house colours)" : ""}${t.pin ? ", home pinstripes" : ""}`; }
+  function renderClub() {
+    const mine = myTeam();
+    $("teams").innerHTML = TM.TEAMS.map((t) => `<button type="button" class="dg-team" role="radio" data-id="${t.id}" aria-checked="${t.id === mine.id}" tabindex="${t.id === mine.id ? 0 : -1}" aria-label="${esc(teamName(t))}" title="${esc(teamName(t))}" style="--a:${t.a};--b:${t.b}"><b>${t.id}</b><small>${t.name}</small></button>`).join("");
+    $("jName").value = store.jname || ""; $("jNum").value = String(jerseyNum());
+    $("teamSel").innerHTML = teamLine(mine);
+    const best = stats().bestStreak;
+    $("lockerList").innerHTML = Object.keys(GEAR).map((k) => `<div class="dg-lk"><h3>${GEAR_NAME[k]}</h3><div class="dg-lk-row">` +
+      GEAR[k].map((g) => {
+        const open = g.at <= best, on = gearPick(k).id === g.id;
+        return `<button type="button" data-k="${k}" data-id="${g.id}" aria-pressed="${on}" ${open ? "" : "disabled"}><i style="background:${g.color}" aria-hidden="true"></i>${g.name}${open ? "" : `<small>${g.at}-day streak</small>`}</button>`;
+      }).join("") + "</div></div>").join("");
+  }
+  function selectTab(which) {
+    const uni = which !== "gear";
+    $("tabUni").setAttribute("aria-selected", String(uni)); $("tabGear").setAttribute("aria-selected", String(!uni));
+    $("tabUni").tabIndex = uni ? 0 : -1; $("tabGear").tabIndex = uni ? -1 : 0;
+    $("paneUni").hidden = !uni; $("paneGear").hidden = uni;
+  }
+  function pickTeam(id) {
+    store.team = id; save(); applyTeam(); cast(null, game && game.key ? game.key : today());
+    $("teams").querySelectorAll(".dg-team").forEach((b) => { const on = b.dataset.id === id; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
+    $("teamSel").innerHTML = teamLine(myTeam());
+    SND.play("click");
+    say(`${teamName(myTeam())} uniform`);
+  }
+  let jerseyT = null;
+  function jerseyChanged(e) {
+    const nm = $("jName").value.toUpperCase().replace(/[^A-Z0-9 .'\-]/g, "").slice(0, 12);
+    const n = $("jNum").value.replace(/\D/g, "").slice(0, 2);
+    if (e && e.target === $("jNum") && $("jNum").value !== n) $("jNum").value = n; // digits only, as you type
+    store.jname = nm; store.jnum = n === "" ? 27 : Number(n);
+    save(); applyTeam();
+    clearTimeout(jerseyT); jerseyT = setTimeout(() => cast(null, today()), 250);
+  }
+  function clubDone() {
+    if (!store.team) { store.team = myTeam().id; save(); }
+    const then = clubThen; clubThen = null;
+    if (then) return then();
+    goHome();
+  }
+
+  /* ---------- starting a challenge ---------- */
+  function startDay(k) {
+    if (!store.team) return openClub("uni", () => (store.tutorialDone ? startDay(k) : startTutorial(true))); // first time: uniform, then the 4-pitch lesson
+    const sc = S.challenge(k);
+    let day = store.days[k];
+    if (!day) { day = store.days[k] = { log: [], gs: S.newState(sc), done: false, live: k === today() }; save(); }
+    game = { mode: "daily", key: k, sc, day, gs: day.gs, log: day.log };
+    const n = dayNo(k), d = fromKey(k);
+    setNo(`No. ${n}`, k === today() ? `${MON[d.getMonth()]} ${d.getDate()}` : "Yesterday");
+    if (field) { field.setDay(`No. ${n}`); field.jersey = String(jerseyNum()); }
+    // a pitch that was in the air when the page closed counts as taken: no do-overs
+    if (day.pending) {
+      const ab = day.pending.ab, out = S.play(sc, day.gs, ab, { action: "take" });
+      record(ab, { action: "take", left: true }, out);
+      game.gs = day.gs;
+      show("play");
+      cur = { ab, inp: { action: "take", left: true }, out, sit: "", power: true };
+      setPhase("result"); renderSit(ab); renderDots();
+      if (out.res.paEnd || out.gs.over) return showResult();
+      return setupPitch({ note: `You left during the last pitch, so it counted as a take: ${out.res.label}.` });
+    }
+    if (day.done) return showDay();
+    show("play");
+    const first = !day.log.length;
+    setupPitch({ first, quiet: !first });
+  }
+  function startTutorial(thenPlay) {
+    if (!store.team) return openClub("uni", () => startTutorial(true));
+    game = { mode: "tutorial", key: null, sc: TUT_SC, gs: S.newState(TUT_SC), log: [], ti: 0, thenPlay: !!thenPlay };
+    setNo("Practice", "");
+    if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
+    show("play"); setupPitch({ first: true });
+  }
+  function record(ab, inp, out) {
+    const day = game.day;
+    day.log.push({ ab, inp, res: out.res, pts: out.pts });
+    day.gs = out.gs; game.gs = out.gs; game.log = day.log; delete day.pending;
+    if (out.gs.over) { Object.assign(day, summary(day.log, out.gs.end), { done: true, finished: Date.now(), live: day.live !== false && game.key === today() }); stats(); }
+    save();
+  }
+
+  /* ---------- one pitch ---------- */
+  function setupPitch(o) {
+    o = o || {};
+    clearTimeout(autoT);
+    const tut = game.mode === "tutorial";
+    const ab = tut ? tutAB(game.ti) : S.nextAB(game.sc, game.gs);
+    const newBatter = !cur || cur.ab.bi !== ab.bi || o.first;
+    cur = { ab, sit: tut ? "" : store.sit || "", power: tut ? true : store.power !== false, input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1 };
+    setPhase("idle"); paused = null;
+    $("result").hidden = true; $("pauseBox").hidden = true; $("call").classList.remove("is-on");
+    cast(ab, game.key || "tutorial");
+    renderSit(ab); renderControls(); renderDots();
+    $("abTag").textContent = tut ? `Lesson ${game.ti + 1} of 4` : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
+    if (stage) {
+      stage.shot(reduceMQ.matches || !newBatter ? "plate" : "intro", { dur: o.first ? 2.6 : 1.8 });
+      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them] });
+    }
+    if (newBatter && !o.quiet) {
+      const sub = tut ? "Practice" : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
+      wipe(tut ? `Lesson ${game.ti + 1}` : o.first ? `No. ${dayNo(game.key)}` : `Batter ${ab.bi + 1}`, sub);
+      const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
+      const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
+    }
+    const delay = reduceMQ.matches || o.quiet ? 0 : 900;
+    if (tut) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(`Lesson ${game.ti + 1}`, TUT[game.ti].before, () => {}); }, delay);
+    else if (o.first) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(game.sc.title, `${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, () => {}, "Play ball"); }, delay);
+    else if (o.note) coach("Heads up", o.note, () => {});
+    else $("coach").hidden = true;
+    say(`${tut ? "Lesson " + (game.ti + 1) : "Batter " + (ab.bi + 1)}. ${innLabel(ab)}, ${ab.outs} out, count ${ab.count}. Score ${ab.us} to ${ab.them}.`);
+  }
+
+  function renderSit(ab) {
+    const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial");
+    $("sitInn").textContent = innLabel(ab);
+    $("sitUs").innerHTML = `${me.id} <b>${ab.us}</b>`;
+    $("sitThem").innerHTML = `${opp.id} <b>${ab.them}</b>`;
+    const outs = Math.min(2, ab.outs);
+    $("sitOuts").innerHTML = [0, 1].map((i) => `<i class="${i < outs ? "on" : ""}"></i>`).join("") + `<span class="dg-sr">${ab.outs} out${ab.outs === 1 ? "" : "s"}</span>`;
+    const on = ["first", "second", "third"].filter((_, i) => ab.runners[i]);
+    ["b1", "b2", "b3"].forEach((id, i) => $(id).classList.toggle("on", !!ab.runners[i]));
+    const bt = on.length === 0 ? "Bases empty" : on.length === 3 ? "Bases loaded" : `Runner${on.length > 1 ? "s" : ""} on ${on.join(" and ")}`;
+    $("basesTitle").textContent = bt; $("sitBases").setAttribute("aria-label", bt);
+    $("sitCount").textContent = ab.count; $("sitCount").setAttribute("aria-label", `Count ${ab.count}`);
+    $("sitHands").textContent = `${ab.ph === "R" ? "Righty" : "Lefty"} on the mound · you bat ${ab.bh === "R" ? "right" : "left"}` + (ab.shift !== "none" ? ` · ${S.SHIFTS[ab.shift]}` : "");
+    const odds = Object.entries(ab.odds).sort((a, b) => b[1] - a[1]);
+    $("odds").innerHTML = odds.map(([t, v]) => `<li style="color:${S.PITCHES[t].trail}"><span class="row"><span class="tr" aria-hidden="true"></span><span class="nm">${S.PITCHES[t].short}</span></span><span class="row2"><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}%</b></span></li>`).join("");
+  }
+  function renderControls() {
+    const live = phase === "idle", moving = phase === "windup" || phase === "flight";
+    document.querySelectorAll(".dg-ap").forEach((b) => { b.setAttribute("aria-pressed", String((b.dataset.sit || "") === (cur.sit || ""))); b.disabled = !live; });
+    document.querySelectorAll(".dg-swb").forEach((b) => { b.setAttribute("aria-pressed", String((b.dataset.swing === "power") === cur.power)); b.disabled = !live; });
+    const pb = $("pitchBtn");
+    pb.classList.toggle("is-take", moving);
+    if (moving) { $("pitchLbl").textContent = "Swing"; $("pitchKey").textContent = "Space"; pb.disabled = !!cur.input || phase !== "flight"; }
+    else { $("pitchLbl").textContent = "Pitch"; $("pitchKey").textContent = "Space"; pb.disabled = !live; }
+    $("pitchKey").hidden = pb.disabled;
+  }
+  // one dot per plate appearance: gold a home run, green a hit, blue a walk, grey an out
+  function renderDots() {
+    if (game.mode === "tutorial") { $("dots").innerHTML = TUT.map((_, i) => `<li class="${i < game.ti ? "is-done" : i === game.ti ? "is-cur" : ""}"><span class="dg-sr">Lesson ${i + 1}</span></li>`).join(""); $("ptsNum").textContent = "0"; return; }
+    const shown = game.log.slice(0, revealed());
+    const pas = paOf(shown), done = pas.filter((pa) => pa[pa.length - 1].res.paEnd);
+    const dots = done.map((pa, i) => { const r = pa[pa.length - 1].res; const cls = r.kind === "HR" ? "is-perfect" : r.hit ? "is-hit" : r.kind === "BB" ? "is-walk" : "is-done"; return `<li class="${cls}"><span class="dg-sr">Batter ${i + 1}: ${r.banner}</span></li>`; });
+    if (!game.gs.over && app.dataset.screen === "play") dots.push(`<li class="is-cur"><span class="dg-sr">Batting now</span></li>`);
+    $("dots").innerHTML = dots.join("");
+    countTo($("ptsNum"), sumPts(shown));
+  }
+  // the log is saved the instant a pitch resolves, but the points only show once the ball has landed
+  const revealed = () => (cur && cur.out && phase !== "result" && phase !== "idle" ? game.log.length - 1 : game.log.length);
+  function countTo(el, to, ms) {
+    const from = Number(el.textContent) || 0;
+    if (from === to || reduceMQ.matches) { el.textContent = to; return; }
+    const t0 = performance.now(), d = ms || 700;
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+    step();
+  }
+
+  function pickSit(s) { if (phase !== "idle") return; cur.sit = s || ""; if (game.mode === "daily") { store.sit = cur.sit; save(); } renderControls(); SND.play("click"); say(s === "fb" ? "Sitting fastball" : s === "os" ? "Sitting off-speed" : "No guess"); }
+  function pickSwing(p) { if (phase !== "idle") return; cur.power = p === "power"; if (game.mode === "daily") { store.power = cur.power; save(); } renderControls(); SND.play("click"); say(cur.power ? "Power swing" : "Contact swing"); }
+
+  /* ---------- the pitch ---------- */
+  function throwPitch() {
+    if (phase !== "idle" || paused || !$("coach").hidden) return;
+    const now = performance.now();
+    cur.t0 = now; cur.releaseAt = now + WINDUP;
+    cur.flight = S.flightTime(cur.ab.pitch) * 1000 * cur.slow;
+    cur.idealAt = cur.releaseAt + cur.flight;
+    cur.endAt = cur.releaseAt + cur.flight * 1.12;
+    cur.coachPaused = false; cur.sfx = {};
+    setPhase("windup");
+    if (game.mode === "daily") { game.day.pending = { ab: cur.ab }; save(); }
+    renderControls();
+    if (stage) stage.shot("plate");
+    $("field").focus({ preventScroll: true });
+    say("Here's the pitch. Tap the ball or press Space to swing, or let it go.");
+  }
+  function stampOf(e) {
+    const t = e && e.timeStamp, now = performance.now();
+    return t > 0 && Math.abs(t - now) < 1000 ? t : now; // some old browsers give epoch time: fall back to now
+  }
+  function swing(ts, touch, aim) {
+    if (phase !== "flight" || cur.input || paused) return;
+    if (ts < cur.releaseAt || ts > cur.endAt) return; // only while the ball is on its way
+    cur.input = { action: "swing", dt: Math.round(ts - cur.idealAt), under: aim ? aim.under : null, side: aim ? aim.side : null, power: cur.power, sit: cur.sit || null, touch: !!touch };
+    cur.swingAt = performance.now() - SWING_MS * 0.42;
+    SND.play("whoosh");
+    resolve();
+  }
+  function take() {
+    if (phase !== "flight" || cur.input || paused) return;
+    cur.input = { action: "take" };
+    resolve();
+  }
+  function resolve() {
+    const out = S.play(game.sc, game.gs, cur.ab, cur.input);
+    cur.out = out;
+    if (game.mode === "daily") record(cur.ab, cur.input, out);
+    renderControls();
+  }
+  // where on the strike zone a tap landed, relative to where the ball will cross the plate
+  function aimOf(e) {
+    if (!lastOut || !cur) return null;
+    const ball = project(S.pitchPos(cur.ab, 1)), Z = S.ZONE;
+    const t = S.worldTarget(cur.ab), top = project({ x: t.x, y: 1.2, z: Z.top }), bot = project({ x: t.x, y: 1.2, z: Z.bot }), side = project({ x: t.x + Z.hw, y: 1.2, z: t.z });
+    if (!ball || !top || !bot || !side) return null;
+    const zh = Math.max(8, bot[1] - top[1]), zw = Math.max(6, Math.abs(side[0] - ball[0]));
+    const under = (e.clientY - ball[1]) / zh, dx = (e.clientX - ball[0]) / zw;
+    if (Math.abs(under) > 1.8 || Math.abs(dx) > 2.4) return null; // nowhere near the ball: a level swing
+    const sideSign = cur.ab.bh === "R" ? 1 : -1;
+    return { under: Math.round(under * 100) / 100, side: Math.round(dx * sideSign * 100) / 100 };
+  }
+  function project(w) {
+    const m = lastOut.vp, p = [w.x, w.z, -w.y];
+    const x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], q = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+    if (q <= 0) return null;
+    return [((x / q) * 0.5 + 0.5) * innerWidth, (1 - ((y / q) * 0.5 + 0.5)) * innerHeight];
+  }
+
+  // after the ball reaches the plate: launch the batted ball and make the call
+  function outcomeAnim(now) {
+    const r = cur.out.res, ab = cur.ab;
+    cur.afterAt = now; setPhase("after"); renderControls();
+    let call, color, sub = "";
+    if (r.walkoff) { call = "Walk-off!"; color = "#b07800"; }
+    else if (S.HIT[r.kind]) { call = r.kind === "HR" && r.runs >= 4 ? "Grand slam" : S.HIT[r.kind]; color = r.kind === "HR" ? "#b07800" : "#13803f"; }
+    else if (r.kind === "BB") { call = "Ball four"; color = "#13803f"; }
+    else if (r.kind === "B") { call = "Ball"; color = "#1f6f8b"; }
+    else if (r.kind === "KL" || r.kind === "K") { call = "Strike three"; color = "#b52d25"; }
+    else if (r.kind === "CS" || r.kind === "SW") { call = r.kind === "SW" ? "Swing and miss" : "Strike"; color = "#b52d25"; }
+    else if (r.kind === "F") { call = "Foul ball"; color = "#8a5e00"; }
+    else if (r.kind === "DP") { call = "Double play"; color = "#b52d25"; }
+    else { call = r.label === "Sacrifice fly" ? "Sac fly" : r.label === "RBI groundout" ? "RBI out" : "Out"; color = "#3d4766"; }
+    if (r.walkoff) sub = `${S.HIT[r.kind] || (r.kind === "BB" ? "Walk" : r.banner)}${r.dist && S.HIT[r.kind] ? ` · ${r.dist} ft` : ""} · ${cur.out.gs.us}-${cur.out.gs.them}`;
+    else if (r.dist && r.kind !== "F") sub = `${r.dist} ft${r.ev ? ` · ${Math.round(r.ev)} mph` : ""}`;
+    else sub = `${ab.pitch.mph} mph ${S.PITCHES[ab.pitch.t].short}`;
+    if (r.runs && !r.walkoff) sub = `${r.runs} run${r.runs > 1 ? "s" : ""} in · ` + sub;
+    cur.call = { text: call, color, sub };
+    const from = S.pitchPos(ab, 1);
+    if (r.dist != null || r.kind === "F") {
+      const sideSign = ab.bh === "R" ? 1 : -1;
+      let ang, dist, h, z = 0, ground = false;
+      if (r.kind === "F") { const pull = cur.input.dt < 0; ang = r.spray != null ? r.spray * sideSign : (pull ? -1 : 1) * 62 * sideSign; if (Math.abs(ang) < 46) ang = (ang < 0 ? -1 : 1) * 58; dist = 160; h = 50; }
+      else {
+        ang = r.spray * sideSign; dist = r.dist;
+        if (r.la < 10) { ground = true; dist = Math.min(dist, 150); h = 0; }
+        else h = Math.min(140, (dist * Math.tan((Math.min(r.la, 60) * Math.PI) / 180)) / 3.2);
+        if (r.kind === "HR") z = 22;
+      }
+      const t = (ang * Math.PI) / 180;
+      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
+    } else cur.bb = null;
+    const tut = game.mode === "tutorial";
+    // the camera, the board and the crowd: the board waits for the ball to land
+    if (stage) {
+      if (cur.bb && cur.bb.dur && (Math.hypot(cur.bb.to.x, cur.bb.to.y) > 120 || r.kind === "HR")) stage.shot("track");
+      else if (!reduceMQ.matches && (r.kind === "KL" || r.kind === "K")) stage.shot("punch");
+      setTimeout(() => { if (stage && cur && cur.out && cur.out.res === r) stage.board({ big: call.toUpperCase(), sub: sub.toUpperCase() }); }, cur.bb ? cur.bb.dur * 0.85 : 0);
+    }
+    if (r.kind === "HR" || r.walkoff) { SND.play("roar", true); setTimeout(() => SND.play("organ"), 900); }
+    else if (r.hit) SND.play("roar", false);
+    else if (r.kind === "KL" || r.kind === "CS") SND.play("ump");
+    else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
+    showCall(cur.call, cur.bb ? Math.min(900, cur.bb.dur * 0.55) : 0);
+    const endsPA = r.paEnd || cur.out.gs.over || tut;
+    cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150);
+  }
+  function showCall(c, delay) {
+    const el = $("call");
+    setTimeout(() => {
+      $("callTxt").textContent = c.text; $("callSub").textContent = c.sub || "";
+      el.style.setProperty("--cc", c.color);
+      el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on");
+    }, delay || 0);
+  }
+  // the ball has landed: next pitch, the batter's card, or the lesson's feedback
+  function afterPitch() {
+    const r = cur.out.res;
+    if (game.mode === "tutorial") {
+      setPhase("result"); renderDots();
+      const L = TUT[game.ti], good = game.ti === 1 ? !cur.input || cur.input.action === "take" : r.hit || (r.ev && r.ev >= 88) || r.kind === "OUT";
+      const msg = L.after ? (good ? L.after.good : L.after.bad) : r.hit ? `${r.banner}! You read it, timed it and hit it. You're ready.` : `${r.banner}. Changeups take patience: the blue streak means wait a beat longer. You're ready for the real thing.`;
+      const last = game.ti === TUT.length - 1;
+      coach(r.banner, msg, () => { if (last) { store.tutorialDone = true; save(); showDay(); } else { game.ti++; setupPitch({ first: false }); } }, last ? "Finish" : "Next lesson");
+      return;
+    }
+    renderSit(Object.assign({}, cur.ab, { us: cur.out.gs.us, them: cur.out.gs.them, outs: cur.out.gs.outs, runners: cur.out.gs.runners, count: S.countStr(cur.out.gs) }));
+    if (r.paEnd || cur.out.gs.over) return showResult();
+    setPhase("result"); renderDots();
+    autoT = setTimeout(() => { if (phase === "result" && $("result").hidden) setupPitch({ quiet: true }); }, reduceMQ.matches ? 300 : 250);
+  }
+
+  /* ---------- frame loop ---------- */
+  let frameDts = [], quality = 2;
+  function playState(now) {
+    const st = { mode: "play", ab: cur.ab, wind: 0, post: 0, s: null, swing: null, bb: null, ring: null, hit: false };
+    if (cur.out) { const res = cur.out.res; st.hit = cur.input && cur.input.action === "swing" && !!(res.contact || res.kind === "F"); }
+    if (paused) {
+      const t = paused.at;
+      if (phase === "windup") st.wind = Math.min(1, (t - cur.t0) / WINDUP);
+      if (phase === "flight") { st.wind = 1; st.post = Math.min(1, (t - cur.releaseAt) / 600); st.s = (t - cur.releaseAt) / cur.flight; st.frozen = true; }
+      if (cur.swingAt != null) st.swing = Math.min(1, (t - cur.swingAt) / SWING_MS);
+      return st;
+    }
+    if (phase === "idle") return st;
+    if (phase === "result") {
+      st.mode = "result"; st.wind = 1; st.post = 1;
+      if (cur.swingAt != null) st.swing = 1;
+      return st;
+    }
+    if (phase === "windup") {
+      st.wind = Math.min(1, (now - cur.t0) / WINDUP);
+      if (now >= cur.releaseAt) { setPhase("flight"); renderControls(); SND.play("release"); }
+    }
+    if (phase === "flight" || phase === "after") {
+      st.wind = 1; st.post = Math.min(1, (now - cur.releaseAt) / 600);
+      const s = (now - cur.releaseAt) / cur.flight;
+      st.s = s;
+      const L = game.mode === "tutorial" ? TUT[game.ti] : null;
+      // tutorial: freeze once the trail has shown, so the coach can explain it
+      if (phase === "flight" && L && L.pause && !cur.coachPaused && s >= 0.32) {
+        cur.coachPaused = true;
+        pause("coach"); coach("Read the trail", L.pause, () => resume());
+        return playState(now);
+      }
+      if (phase === "flight" && L && L.ring && s > 0.45 && !cur.input) st.ring = Math.max(0, 1 - Math.abs(now - cur.idealAt) / 260);
+      if (cur.swingAt != null) st.swing = Math.min(1, (now - cur.swingAt) / SWING_MS);
+      // sounds on contact or the catch
+      if (cur.out && s >= 1 && !cur.sfx.contact) {
+        cur.sfx.contact = true;
+        if (st.hit) { if (cur.out.res.kind === "F") SND.play("foul"); else SND.play("crack", cur.input.power); }
+      }
+      if (s >= 1.06 && !cur.sfx.pop && !st.hit) { cur.sfx.pop = true; SND.play("pop"); }
+      if (phase === "flight" && !cur.input && now >= cur.endAt) take();
+      if (phase === "flight" && cur.out && s >= (cur.input.action === "take" || cur.out.res.kind === "SW" || cur.out.res.kind === "K" ? 1.12 : 1)) outcomeAnim(now);
+      if (phase === "after") {
+        if (cur.bb) {
+          const u = cur.bb.dur ? (now - cur.afterAt) / cur.bb.dur : 1;
+          st.bb = Object.assign({}, cur.bb, { u }); st.s = null;
+          st.shake = u < 0.15 && cur.input.power && !reduceMQ.matches ? 0.25 * (1 - u / 0.15) : 0;
+          if ((cur.bb.hr || cur.out.res.walkoff) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); setTimeout(() => SND.play("boom"), 700); if (stage && !reduceMQ.matches) stage.fireworks(); }
+          st.excite = cur.out.res.hit ? (cur.bb.hr || cur.out.res.walkoff ? 1 : 0.6) : 0;
+        } else st.s = Math.min(s, 1.12);
+        if (cur.out.res.walkoff) st.excite = 1;
+        if (now >= cur.resultAt) afterPitch();
+      }
+    }
+    return st;
+  }
+  function viewRect() { // the part of the screen the UI leaves open for the ballpark
+    const W = innerWidth, H = innerHeight, top = document.querySelector(".dg-top").getBoundingClientRect().bottom;
+    const scr = app.dataset.screen; let el = null;
+    if (scr === "play") el = !$("result").hidden ? $("result") : $("panel");
+    else if (scr === "club") el = document.querySelector(".dg-house-card");
+    else if (scr === "day") el = document.querySelector(".dg-day-card");
+    if (!el || el.hidden) return { x: 0, y: top, w: W, h: H - top };
+    const r = el.getBoundingClientRect();
+    if (wideMQ.matches) return { x: 0, y: top, w: Math.max(200, r.left - 8), h: H - top };
+    return { x: 0, y: top, w: W, h: Math.max(160, Math.min(H, r.top) - top - 4) };
+  }
+  function frame(now, manual) {
+    if (!manual) { requestAnimationFrame(frame); if (document.hidden) return; }
+    const scr = app.dataset.screen;
+    let st = { mode: scr === "day" ? "day" : scr === "club" ? "club" : "home" };
+    if (scr === "play" && cur) st = playState(now);
+    const v = viewRect();
+    if (scr === "play") { // the tap target is exactly the open part of the field
+      const m = $("main").getBoundingClientRect(), f = $("field").style;
+      f.left = v.x - m.left + "px"; f.top = v.y - m.top + "px"; f.width = v.w + "px"; f.height = v.h + "px";
+      const call = $("call").style; call.top = v.y - m.top + v.h * 0.26 + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px";
+    }
+    if (stage) {
+      stage.setView(v, !frame.started); frame.started = true;
+      st.quality = quality;
+      const out = stage.frame(now, st);
+      lastOut = out;
+      ringAt(st, out); zoneAt(st, out);
+      // keep the frame rate up on slower phones
+      if (frame.last) { frameDts.push(now - frame.last); if (frameDts.length > 90) { const avg = frameDts.reduce((a, b) => a + b, 0) / frameDts.length; frameDts = []; if (avg > 24 && quality > 1) quality = Math.max(1, quality - 0.35); } }
+      frame.last = now;
+    } else if (field && scr === "play" && cur) {
+      st.phase = phase;
+      st.call = phase === "after" && cur.call ? { text: cur.call.text.toUpperCase(), color: "#f6f1e4" } : null;
+      field.draw(st);
+    }
+  }
+  function ringAt(st, out) { // the tutorial timing ring sits where the ball will cross the plate
+    const ring = $("ring");
+    if (!st.ring || !out || !cur) { ring.style.opacity = 0; return; }
+    const p = project(S.pitchPos(cur.ab, 1)), mr = $("main").getBoundingClientRect();
+    if (!p) { ring.style.opacity = 0; return; }
+    ring.style.left = p[0] - mr.left + "px"; ring.style.top = p[1] - mr.top + "px";
+    ring.style.opacity = st.ring; ring.style.transform = `scale(${1.6 - st.ring * 0.6})`;
+  }
+  function zoneAt(st, out) { // a faint strike zone on the plate while you hit
+    const z = $("zone");
+    const on = out && cur && app.dataset.screen === "play" && (phase === "idle" || phase === "windup" || phase === "flight") && $("result").hidden;
+    z.classList.toggle("is-on", !!on);
+    if (!on) return;
+    const Z = S.ZONE, mr = $("main").getBoundingClientRect();
+    const pts = [[-Z.hw, Z.top], [Z.hw, Z.top], [Z.hw, Z.bot], [-Z.hw, Z.bot]].map(([x, h]) => project({ x, y: 0.7, z: h }));
+    if (pts.some((p) => !p)) return z.classList.remove("is-on");
+    $("zoneP").setAttribute("points", pts.map((p) => `${(p[0] - mr.left).toFixed(1)},${(p[1] - mr.top).toFixed(1)}`).join(" "));
+  }
+
+  /* ---------- pause (tab hidden, or the tutorial coach) ---------- */
+  function pause(why) {
+    if (paused || (phase !== "windup" && phase !== "flight")) return;
+    paused = { at: performance.now(), why };
+    if (why === "hidden") $("pauseBox").hidden = false;
+  }
+  function resume() {
+    if (!paused) return;
+    const shift = performance.now() - paused.at;
+    cur.t0 += shift; cur.releaseAt += shift; cur.idealAt += shift; cur.endAt += shift;
+    if (cur.swingAt != null) cur.swingAt += shift;
+    paused = null; $("pauseBox").hidden = true; $("coach").hidden = true;
+    $("field").focus({ preventScroll: true });
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { pause("hidden"); SND.pause(); } else SND.resume(); });
+
+  function coach(h, p, done, btn) {
+    $("coachH").textContent = h; $("coachP").textContent = p; $("coach").hidden = false;
+    $("coachGo").firstChild.textContent = (btn || "Got it") + " ";
+    coach.done = done;
+    $("coachGo").focus({ preventScroll: true });
+    say(`${h}. ${p}`);
+  }
+  function coachGo() { $("coach").hidden = true; const d = coach.done; coach.done = null; if (d) d(); if (phase === "idle") $("field").blur(); }
+
+  /* ---------- a batter's card ---------- */
+  function where(p) {
+    const h = p.x < -1 ? "inside, off the plate" : p.x > 1 ? "away, off the plate" : p.x < -0.34 ? "inside" : p.x > 0.34 ? "away" : "over the middle";
+    const v = p.z < 0 ? (p.z < -0.45 ? "in the dirt" : "below the knees") : p.z > 1 ? "above the zone" : p.z < 0.34 ? "at the knees" : p.z > 0.67 ? "up" : "belt-high";
+    return `${v}, ${h}`;
+  }
+  function pitchWord(e) {
+    const P = S.PITCHES[e.ab.pitch.t], r = e.res, i = e.inp;
+    const what = i.left ? "left mid-pitch: taken" : i.action === "take" ? (r.kind === "B" || r.kind === "BB" ? "taken for a ball" : "taken for a strike") : r.kind === "SW" || r.kind === "K" ? `swung through, ${r.timingWord.toLowerCase()}` : r.kind === "F" ? `fouled off, ${r.timingWord.toLowerCase()}` : `${r.timingWord.toLowerCase()}: ${r.label.toLowerCase()}`;
+    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what)}</span><b>${e.pts ? "+" + e.pts : "0"}</b></li>`;
+  }
+  // one practical tip from the batter's last pitches
+  function tipFor(pa) {
+    const last = pa[pa.length - 1], P = S.PITCHES[last.ab.pitch.t], i = last.inp, r = last.res;
+    const chased = pa.find((e) => e.inp.action === "swing" && !S.isStrike(e.ab.pitch));
+    const looked = pa.find((e) => e.inp.action === "take" && S.isStrike(e.ab.pitch) && e.ab.s === 2);
+    if (r.kind === "HR") return `<b>Crushed.</b> ${r.dist} ft at ${Math.round(r.ev)} mph off a ${P.name.toLowerCase()} ${where(last.ab.pitch)}.`;
+    if (looked) return `<b>Tip:</b> with two strikes, protect the plate. That ${S.PITCHES[looked.ab.pitch.t].name.toLowerCase()} was ${where(looked.ab.pitch)}, a strike. Contact swings help there.`;
+    if (chased) return `<b>Tip:</b> the ${S.PITCHES[chased.ab.pitch.t].name.toLowerCase()} you swung at was ${where(chased.ab.pitch)}, out of the zone. Watch where the trail starts.`;
+    if (i.action === "swing" && Math.abs(i.dt) > S.perfectWin(i.touch)) return `<b>Tip:</b> you were ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"} on the ${P.name.toLowerCase()}. ${i.dt < 0 ? "Off-speed pitches arrive later than they look: wait on them." : "Fastballs get on you fast: start the swing a touch sooner."}`;
+    if (i.action === "swing" && r.la != null && r.la < 8) return `<b>Tip:</b> that was on the ground. Tap a little under the ball to lift it.`;
+    if (i.action === "swing" && r.la != null && r.la > 42) return `<b>Tip:</b> under it. Tap closer to the ball (or a touch above it) for a line drive.`;
+    return `It was a <b>${last.ab.pitch.mph} mph ${P.name.toLowerCase()}</b>, ${where(last.ab.pitch)}.`;
+  }
+  function showResult() {
+    setPhase("result");
+    const pas = paOf(game.log), pa = pas[pas.length - 1], last = pa[pa.length - 1], r = last.res, gs = game.gs;
+    const pts = pa.reduce((a, e) => a + e.pts, 0);
+    const banner = $("rBanner");
+    banner.textContent = r.walkoff ? `Walk-off ${r.kind === "BB" ? "walk" : (S.HIT[r.kind] || r.banner).toLowerCase()}!` : r.banner;
+    banner.className = "dg-r-banner" + (r.walkoff || r.kind === "HR" ? " is-tank" : r.hit || r.kind === "BB" ? "" : " is-bad");
+    $("rPts").textContent = "0";
+    const bits = [r.label];
+    if (r.dist) bits.push(`${r.dist} ft`);
+    if (r.ev) bits.push(`${Math.round(r.ev)} mph off the bat`);
+    if (r.runs) bits.push(`${r.runs} run${r.runs > 1 ? "s" : ""} score${r.runs > 1 ? "" : "s"}`);
+    $("rLine").textContent = bits.join(" · ");
+    $("rPitches").innerHTML = pa.map(pitchWord).join("");
+    const left = gs.over ? (gs.end === "win" ? `Final: ${gs.us}-${gs.them}. You walked it off.` : gs.end === "tie" ? `Three outs, but you tied it ${gs.us}-${gs.them}. Extra innings.` : `Three outs. Final: ${gs.them}-${gs.us}.`)
+      : `Now: ${gs.outs} out${gs.outs === 1 ? "" : "s"}, ${gs.runners.some(Boolean) ? ["first", "second", "third"].filter((_, i) => gs.runners[i]).join(" and ").replace(/^/, "runner" + (gs.runners.filter(Boolean).length > 1 ? "s on " : " on ")) : "bases empty"}, ${gs.us === gs.them ? "tied" : `down ${gs.them - gs.us}`}.`;
+    $("rNote").innerHTML = `${tipFor(pa)}<br><span class="dg-r-now">${esc(left)}</span>`;
+    const i = last.inp;
+    $("filmCap").textContent = i.action === "swing" ? (Math.abs(i.dt) <= S.perfectWin(i.touch) ? `Swing on time (${i.dt > 0 ? "+" : ""}${i.dt} ms)` : `Swing ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"}`) + (r.contact ? " · contact point circled" : "") : "No swing";
+    $("nextLbl").textContent = gs.over ? "See the final" : "Next batter";
+    $("result").hidden = false;
+    renderDots();
+    countTo($("rPts"), pts, 900);
+    film();
+    if (stage) stage.shot("orbit", { a0: (pas.length * 1.7) % 6 });
+    $("result").focus({ preventScroll: true });
+    say(`${banner.textContent}. ${pts} points. ${r.label}. ${left}`);
+  }
+  function film() {
+    cancelAnimationFrame(filmT);
+    if (!game || !game.log.length || $("result").hidden) return;
+    const e = game.log[game.log.length - 1];
+    const rec = { action: e.inp.action, dt: e.inp.dt, touch: e.inp.touch, res: e.res, sitF: e.inp.sit ? (e.inp.sit === S.PITCHES[e.ab.pitch.t].fam ? 1.45 : 0.72) : 1 };
+    const start = performance.now(), dur = reduceMQ.matches ? 0 : 1100;
+    const step = () => {
+      if ($("result").hidden) return;
+      const p = dur ? Math.min(1, (performance.now() - start) / dur) : 1;
+      F.drawFilm($("film"), e.ab, rec, p);
+      if (p < 1) filmT = requestAnimationFrame(step);
+    };
+    step();
+  }
+  function next() {
+    if (phase !== "result" || $("result").hidden) return;
+    cancelAnimationFrame(filmT);
+    if (game.gs.over) return showDay();
+    setupPitch();
+  }
+
+  /* ---------- the final ---------- */
+  function like(sum) {
+    if (sum.end === "win" && sum.hr) return "You swung like a slugger who lives for the bottom of the ninth.";
+    if (sum.end === "win" && sum.pitches <= 3) return "First-pitch ambush. The closer is still staring at the replay board.";
+    if (sum.end === "win") return "You ground out a win the hard way. Managers love this kind of hitter.";
+    if (sum.end === "tie") return "You tied it up and handed it to the bullpen. Clutch.";
+    if (sum.hits) return "You got the rally going, but the closer slammed the door.";
+    if (sum.pitches >= 12) return "You made him work. Tomorrow the pitches will fall your way.";
+    return "The closer won this one. Shake it off: there's a new jam tomorrow.";
+  }
+  function shareText(no, log, sum) {
+    const em = paOf(log).map((pa) => pa.map((e) => e.res.emoji).join("")).join(" ");
+    return `Dingers No. ${no} · ${sum.headline}\n${em}\n${sum.pts} pts · ${sum.rank}\nnathanskown.dev/dingers`;
+  }
+  function showDay() {
+    const go = () => {
+      setPhase("idle"); cur = null; clearTimeout(autoT);
+      const tut = game.mode === "tutorial";
+      const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.gs.end);
+      const no = tut ? null : dayNo(game.key);
+      if (tut) $("dTitle").textContent = "Practice complete";
+      else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
+      $("dScore").textContent = "0";
+      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : `${game.sc.title}.`;
+      const end = $("dEnding"); end.textContent = tut ? "Graduated" : sum.headline; end.className = tut || sum.end === "win" ? "is-hr" : sum.end === "tie" ? "is-2b" : "";
+      $("dRank").textContent = tut ? "Rookie" : sum.rank; $("dRank").hidden = false;
+      const pas = paOf(log);
+      $("dEmoji").innerHTML = pas.map((pa, i) => `<span style="animation-delay:${0.5 + i * 0.12}s">${pa.map((e) => e.res.emoji).join("")}</span>`).join(" ");
+      $("dEmoji").setAttribute("aria-label", pas.map((pa, i) => `Batter ${i + 1}: ${pa[pa.length - 1].res.banner}`).join(", "));
+      $("dEmoji").setAttribute("role", "img");
+      $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
+      $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
+      $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, p = pa.reduce((a, e) => a + e.pts, 0); return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w">${pa.map((e) => e.res.emoji).join("")} ${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>`; }).join("");
+      $("shareBtn").textContent = tut ? "Play today's challenge" : "Share";
+      $("shareBtn").dataset.text = tut ? "" : shareText(no, log, sum);
+      $("shareMsg").textContent = "";
+      $("dStatsBtn").hidden = tut;
+      show("day"); $("dots").innerHTML = ""; tick();
+      if (!tut) countTo($("dScore"), sum.pts, 1400); else $("dScore").textContent = "4/4";
+      $("ptsNum").textContent = tut ? 0 : sum.pts;
+      if (stage) {
+        stage.board({ big: tut ? "GRADUATED" : sum.headline.toUpperCase(), sub: tut ? "PRACTICE" : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
+        if ((tut || sum.end === "win") && !reduceMQ.matches) { stage.fireworks(); SND.play("boom"); SND.play("roar", true); }
+        else SND.play(sum && sum.end === "lose" ? "groan" : "roar", false);
+      }
+      $("day").focus({ preventScroll: true });
+      say(`${$("dTitle").textContent}. ${tut ? "Practice complete." : `${sum.headline} ${sum.pts} points. ${sum.rank}.`}`);
+    };
+    if (app.dataset.screen === "play") wipe("Final", game.mode === "tutorial" ? "Practice" : `No. ${dayNo(game.key)}`, go);
+    else go();
+  }
+  async function share() {
+    if (game && game.mode === "tutorial") return startDay(today());
+    const text = $("shareBtn").dataset.text, msg = $("shareMsg");
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(text); msg.textContent = "Copied to the clipboard. Paste it anywhere."; }
+    catch (e) { msg.textContent = text; }
+  }
+
+  /* ---------- stats dialog ---------- */
+  let calMonth = null;
+  function openStats() {
+    const s = stats();
+    const cells = [["Played", s.played], ["Walk-offs", s.wins], ["Win %", s.winPct + "%"], ["Streak", s.streak], ["Best streak", s.bestStreak], ["Best day", s.best], ["Avg points", s.avg], ["Homers", s.hr]];
+    $("statsGrid").innerHTML = cells.map(([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`).join("");
+    const t = fromKey(today()); calMonth = calMonth || { y: t.getFullYear(), m: t.getMonth() };
+    renderCal();
+    $("statsDlg").showModal();
+  }
+  function renderCal() {
+    const { y, m } = calMonth, first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), tk = today();
+    $("calH").textContent = `${MONTH[m]} ${y}`;
+    let html = "<tr>", col = 0;
+    for (let i = 0; i < first.getDay(); i++, col++) html += '<td class="blank"></td>';
+    for (let d = 1; d <= days; d++, col++) {
+      if (col && col % 7 === 0) html += "</tr><tr>";
+      const k = `${y}-${pad(m + 1)}-${pad(d)}`, day = store.days[k];
+      const cls = [day && day.done ? { win: "hr", tie: "d2", lose: "d1" }[day.end] : "", k === tk ? "today" : ""].join(" ").trim();
+      const sr = day && day.done ? `<span class="dg-sr">: ${S.HEADLINE[day.end]}, ${day.pts} points</span>` : "";
+      html += `<td class="${cls}">${d}${sr}</td>`;
+    }
+    while (col % 7) { html += '<td class="blank"></td>'; col++; }
+    $("cal").tBodies[0].innerHTML = html + "</tr>";
+  }
+  function moveCal(n) { const d = new Date(calMonth.y, calMonth.m + n, 1); calMonth = { y: d.getFullYear(), m: d.getMonth() }; renderCal(); }
+
+  /* ---------- live region ---------- */
+  function say(t) { const el = $("live"); el.textContent = ""; setTimeout(() => (el.textContent = t), 30); }
+
+  /* ---------- wiring ---------- */
+  $("playBtn").addEventListener("click", () => startDay(today()));
+  $("yestBtn").addEventListener("click", () => startDay(addDays(today(), -1)));
+  $("tutBtn").addEventListener("click", () => startTutorial(false));
+  $("howBtn").addEventListener("click", () => $("howDlg").showModal());
+  $("statsBtn").addEventListener("click", openStats);
+  $("dStatsBtn").addEventListener("click", openStats);
+  $("lockerBtn").addEventListener("click", () => openClub("gear"));
+  $("clubChip").addEventListener("click", () => openClub("uni"));
+  $("clubDone").addEventListener("click", clubDone);
+  $("tabUni").addEventListener("click", () => selectTab("uni"));
+  $("tabGear").addEventListener("click", () => selectTab("gear"));
+  $("tabUni").parentElement.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const g = $("tabUni").getAttribute("aria-selected") === "true"; selectTab(g ? "gear" : "uni"); (g ? $("tabGear") : $("tabUni")).focus();
+  });
+  $("teams").addEventListener("click", (e) => { const b = e.target.closest(".dg-team"); if (b) pickTeam(b.dataset.id); });
+  $("teams").addEventListener("keydown", (e) => {
+    const btns = [...$("teams").querySelectorAll(".dg-team")], i = btns.indexOf(document.activeElement); if (i < 0) return;
+    const cols = Math.max(1, Math.round($("teams").clientWidth / btns[0].offsetWidth));
+    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key]; if (!d) return;
+    e.preventDefault(); const j = Math.max(0, Math.min(btns.length - 1, i + d)); btns[j].focus(); pickTeam(btns[j].dataset.id);
+  });
+  $("jName").addEventListener("input", jerseyChanged);
+  $("jNum").addEventListener("input", jerseyChanged);
+  $("homeBtn").addEventListener("click", goHome);
+  $("dHomeBtn").addEventListener("click", goHome);
+  $("calPrev").addEventListener("click", () => moveCal(-1));
+  $("calNext").addEventListener("click", () => moveCal(1));
+  $("shareBtn").addEventListener("click", share);
+  $("pitchBtn").addEventListener("click", (e) => (phase === "idle" ? throwPitch() : swing(stampOf(e), true, null)));
+  $("nextBtn").addEventListener("click", next);
+  $("filmBtn").addEventListener("click", film);
+  $("resumeBtn").addEventListener("click", resume);
+  $("coachGo").addEventListener("click", coachGo);
+  $("soundBtn").addEventListener("click", () => {
+    store.sound = !SND.on; save(); SND.set(store.sound); if (store.sound) SND.unlock();
+    $("soundBtn").setAttribute("aria-pressed", String(store.sound)); $("soundBtn").setAttribute("aria-label", store.sound ? "Sound on" : "Sound off");
+  });
+  document.querySelectorAll(".dg-ap").forEach((b) => b.addEventListener("click", () => pickSit(b.dataset.sit)));
+  document.querySelectorAll(".dg-swb").forEach((b) => b.addEventListener("click", () => pickSwing(b.dataset.swing)));
+  $("lockerList").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]"); if (!b || b.disabled) return;
+    store.gear[b.dataset.k] = b.dataset.id; save();
+    b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    SND.play("click"); cast(null, today());
+  });
+  // the field: one tap swings, aimed where you tap. pointerdown is the earliest, most honest moment
+  $("field").addEventListener("pointerdown", (e) => {
+    if (e.button > 0) return;
+    if (phase === "flight") { e.preventDefault(); swing(stampOf(e), e.pointerType === "touch" || e.pointerType === "pen", aimOf(e)); }
+    else if (phase === "idle" && $("coach").hidden && app.dataset.screen === "play") nudge();
+  });
+  $("field").addEventListener("click", (e) => e.preventDefault());
+  // tapping the field before the pitch points you at the Pitch button
+  function nudge() { const b = $("pitchBtn"); b.classList.remove("is-nudge"); void b.offsetWidth; b.classList.add("is-nudge"); }
+  // the first tap or key starts the audio (browsers require a gesture)
+  addEventListener("pointerdown", () => { if (store.sound) SND.unlock(); }, { capture: true });
+  addEventListener("keydown", () => { if (store.sound) SND.unlock(); }, { capture: true });
+  // mouse clicks shouldn't leave focus on a button (Space would press it again instead of pitching)
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button"); if (b && e.detail > 0 && b.id !== "field" && !b.closest(".dg-house")) b.blur(); });
+
+  function goHome() {
+    if (phase === "windup" || phase === "flight" || phase === "after") return; // finish the pitch first
+    if (paused) return;
+    cancelAnimationFrame(filmT); clearTimeout(autoT);
+    cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true;
+    show("home"); renderHome();
+    $("playBtn").focus({ preventScroll: true });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector("dialog[open]")) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const scr = app.dataset.screen;
+    const onBtn = document.activeElement && document.activeElement.tagName === "BUTTON" && document.activeElement.id !== "field";
+    const go = k === " " || k === "Enter";
+    if (scr !== "play" || !cur) return;
+    if (e.repeat) { if (go) e.preventDefault(); return; }
+    if (!$("coach").hidden) { if (go && !onBtn) { e.preventDefault(); coachGo(); } return; }
+    if (paused) { if (go) { e.preventDefault(); resume(); } return; }
+    if (phase === "windup" || phase === "flight") { if (go) { e.preventDefault(); swing(stampOf(e), false, null); } return; }
+    if (phase === "idle") {
+      const s = { 1: "", 2: "fb", 3: "os" }[k];
+      if (s != null) { e.preventDefault(); pickSit(s); }
+      else if (k === "p") pickSwing("power");
+      else if (k === "c") pickSwing("contact");
+      else if (go && (!onBtn || document.activeElement === $("pitchBtn"))) { e.preventDefault(); throwPitch(); }
+      return;
+    }
+    if (phase === "result" && !$("result").hidden) {
+      if (k === "r") { e.preventDefault(); film(); }
+      else if (go && (!onBtn || document.activeElement === $("nextBtn") || document.activeElement === $("result"))) { e.preventDefault(); next(); }
+    }
+  });
+
+  // trail legend (desktop panel and How to play)
+  function trailKey() {
+    const rows = Object.entries(S.PITCHES);
+    $("trailKey").innerHTML = rows.map(([, p]) => `<span><i style="color:${p.trail}" aria-hidden="true"></i>${p.short}</span>`).join("");
+    $("howTrails").innerHTML = rows.map(([, p]) => `<li><i style="color:${p.trail}" aria-hidden="true"></i><b>${p.name}</b>: ${p.look}${p.fam === "fb" ? " (fastball family)" : " (off-speed)"}</li>`).join("");
+  }
+
+  addEventListener("resize", () => { if (phase === "result") film(); });
+
+  /* ---------- boot ---------- */
+  SND.set(store.sound);
+  $("soundBtn").setAttribute("aria-pressed", String(!!store.sound)); $("soundBtn").setAttribute("aria-label", store.sound ? "Sound on" : "Sound off");
+  applyTeam(); trailKey(); stats();
+  show("home"); renderHome();
+  setInterval(tick, 1000);
+  requestAnimationFrame(frame);
+  if (/[?&]check\b/.test(location.search)) selfCheck();
+
+  // ?check: a year of challenges must build, end, and give every strike a swing that puts it in play
+  function selfCheck() {
+    const bad = []; let n = 0, pitches = 0;
+    for (let d = 0; d < 366; d++) {
+      const k = addDays(EPOCH, d), sc = S.challenge(k);
+      for (const plan of ["take", "swing"]) {
+        let gs = S.newState(sc), guard = 0;
+        while (!gs.over && guard++ < 80) {
+          const ab = S.nextAB(sc, gs); pitches++;
+          if (S.isStrike(ab.pitch) && !S.bestSwing(ab)) bad.push(`${k}: no playable swing at ${ab.pitch.t} ${ab.pitch.x},${ab.pitch.z}`);
+          gs = S.play(sc, gs, ab, plan === "take" ? { action: "take" } : { action: "swing", dt: 0, under: null, side: 0, power: true, sit: null, touch: false }).gs;
+        }
+        if (!gs.over) bad.push(`${k} ${plan}: never ended`);
+        n++;
+      }
+    }
+    const out = `${n} games checked, ${pitches} pitches. ${bad.length ? bad.length + " problems:\n" + bad.slice(0, 20).join("\n") : "All fine."}`;
+    console.log(out); window.__dingersCheck = { count: n, bad };
+  }
+})();

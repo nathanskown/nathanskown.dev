@@ -21,6 +21,10 @@ Terminal style everywhere, including one-off pages like About and Career:
   uppercase labels), light/dark to match the device, no terminal chrome. Its only colours are the four family-line
   colours. The home page is a zoomable top-down tree (`worker/family-tree.js` lays it out) filtered by the four
   grandparent lines; profiles lead with headline facts. Don't restyle it to match the site.
+- **Exception: the Dingers game (`/wip/dingers/`)** has its own design on purpose (owner's choice): a 3D night-game
+  ballpark drawn with WebGL (`js/engine.js`, `js/world.js`), broadcast-style glass panels, system condensed fonts and
+  the player's chosen team colours (names and colours only, no club logos). No terminal chrome. Its text-size names
+  and contrast rules still apply. Don't restyle it to match the site.
 - Black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
   No other fonts. Fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. No light mode, no rounded cards, no gradients-as-decoration, no stock photos.
 - Terminal chrome: title bar (`1-NSKN` brand, live dot, clock), command line, colored function-key bar,
