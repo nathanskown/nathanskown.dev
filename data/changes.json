@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T20:21:18+00:00",
+ "updated": "2026-12-14T21:22:59+00:00",
  "items": [
+  {
+   "at": "2026-12-14T21:22:41+00:00",
+   "msg": "Dingers: Round 8 playtest fixes"
+  },
   {
    "at": "2026-12-14T20:20:57+00:00",
    "msg": "Dingers: practice mode with random jams"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-13T14:38:44+00:00",
    "msg": "Please Hold: site audit fixes (shorter opening, take lists, map and radio commands)"
-  },
-  {
-   "at": "2026-12-13T14:34:02+00:00",
-   "msg": "Sports polish and Breach first move (audit S-L, G-M1)"
   }
  ]
 }
