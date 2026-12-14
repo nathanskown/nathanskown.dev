@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-14T21:22:59+00:00",
+ "updated": "2026-12-14T22:07:37+00:00",
  "items": [
+  {
+   "at": "2026-12-14T22:07:13+00:00",
+   "msg": "Dingers: Round 9 polish"
+  },
   {
    "at": "2026-12-14T21:22:41+00:00",
    "msg": "Dingers: Round 8 playtest fixes"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-13T14:38:54+00:00",
    "msg": "Redrawn: suggestions fill the box instead of guessing, room for the guess bar, no cut-off phone breadcrumb"
-  },
-  {
-   "at": "2026-12-13T14:38:44+00:00",
-   "msg": "Please Hold: site audit fixes (shorter opening, take lists, map and radio commands)"
   }
  ]
 }
