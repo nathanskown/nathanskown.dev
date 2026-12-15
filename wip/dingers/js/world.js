@@ -193,6 +193,15 @@
     x.font = `800 52px ${DISPLAY}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f2efe4"; x.fillText(t, 64, 34); return c;
   }
 
+  function signCanvas(t, accent) { // a wall sign: dark board, a colour band on the left, pale condensed lettering sized to fit
+    const c = canvas(1024, 192), x = c.getContext("2d");
+    x.fillStyle = "#03050a"; x.fillRect(0, 0, 1024, 192); // very dark: the park's floodlights brighten it a lot
+    x.fillStyle = accent; x.fillRect(0, 0, 54, 192); x.fillRect(54, 176, 970, 16);
+    x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 6; x.strokeRect(3, 3, 1018, 186);
+    let fs = 112; x.font = `800 ${fs}px ${DISPLAY}`; while (x.measureText(t).width > 900 && fs > 40) { fs -= 4; x.font = `800 ${fs}px ${DISPLAY}`; }
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f2efe4"; x.fillText(t, 54 + 970 / 2, 90); return c;
+  }
+
   /* ---------- the stage ---------- */
   function Stage(cv) {
     this.cv = cv;
@@ -280,6 +289,16 @@
     for (const [a, t] of [[0, "400"], [-30, "355"], [30, "355"], [-44, "330"], [44, "330"]]) {
       const R = S.wall(a) - 0.9, rad = a * D2R, tex = r.texture(numberCanvas(t), true); // clear of the curve at its edges
       this.add(m.quad, mat({ tex, alphaTest: 0.4, spec: 0, emis: [0.12, 0.12, 0.11] }), M.basis(P(R * Math.sin(rad), R * Math.cos(rad), 5.2), V.mul([Math.cos(rad), 0, Math.sin(rad)], 12), [0, 5.9, 0], [-Math.sin(rad), 0, Math.cos(rad)])); // big enough to read from the plate
+    }
+    // signs on the wall pads between the distance markers: made-up ballpark notices in plain lettering (no real brands)
+    const SIGNS = [[-38, "FIREWORKS FRIDAY", "#c8102e"], [-21, "ICE COLD LEMONADE", "#f2b705"], [-11, "KEEP YOUR EYE ON THE BALL", "#2a6fdb"],
+      [11, "KIDS RUN THE BASES SUNDAY", "#16a05d"], [21, "HOT DOGS · SECTION 104", "#e8702a"], [38, "WATCH FOR FOUL BALLS", "#7b4bd6"]];
+    for (const [a, t, accent] of SIGNS) {
+      // the wall isn't a circle (its distance changes with the angle), so lie the sign along the wall's real line
+      const w = 24, wp = (d) => { const q = (a + d) * D2R, R = S.wall(a + d); return [R * Math.sin(q), R * Math.cos(q)]; };
+      const L = wp(-2), Rr = wp(2), dl = Math.hypot(Rr[0] - L[0], Rr[1] - L[1]), tx = [(Rr[0] - L[0]) / dl, (Rr[1] - L[1]) / dl], nx = [tx[1], -tx[0]]; // nx points in toward the plate
+      const c0 = wp(0), o = 0.9, tex = r.texture(signCanvas(t, accent), true);
+      this.add(m.quad, mat({ tex, spec: 0.1, emis: [0.05, 0.05, 0.05] }), M.basis(P(c0[0] + nx[0] * o, c0[1] + nx[1] * o, 5.1), V.mul(P(tx[0], tx[1], 0), w), [0, 4.6, 0], P(nx[0], nx[1], 0)));
     }
     // foul poles
     const yellow = mat({ col: [1, 0.78, 0.1], emis: [0.5, 0.36, 0.02], spec: 0.5 });
@@ -1665,20 +1684,50 @@
     const inGrass = Math.abs(x) + Math.abs(f - 63.6) < 58;
     return Math.hypot(x, f - 60.5) < 95 && !inGrass ? "dirt" : "grass";
   };
-  SP.firework = function (at, cols) {
-    this.burst(at, 150, { speed: 70, cols, g: 18, drag: 1.2, life: 1.9, size: 2.4, a: 4 });
-    this.burst(at, 40, { speed: 20, cols: [[1, 0.95, 0.8]], g: 10, drag: 1.5, life: 0.6, size: 4, a: 6 });
+  // a firework shell: it climbs from behind the outfield on a sparking trail, then breaks into one of several shapes
+  const GOLD = [1, 0.72, 0.3], WHITE = [1, 0.96, 0.88];
+  SP.firework = function (at, cols, kind) {
+    const T = 1.05 + Math.random() * 0.25, y0 = 30, g = 32, vy = (at[1] - y0) / T + 0.5 * g * T;
+    this.emit({ p: [at[0] + (Math.random() - 0.5) * 20, y0, at[2]], v: [(Math.random() - 0.5) * 6, vy, 0], g, drag: 0, life: T, size: 2.6, col: GOLD, a: 3, trail: 0.45,
+      boom: (p) => this.breakShell(p, cols, kind || "peony") });
+  };
+  SP.breakShell = function (at, cols, kind) {
+    this.r.post.flash = Math.max(this.r.post.flash || 0, 0.12);
+    const pick = () => cols[(Math.random() * cols.length) | 0];
+    if (kind === "ring") { // a flat ring of stars, tilted a little toward the plate
+      const c = pick(), tilt = 0.5 + Math.random() * 0.5, sp = 90;
+      for (let i = 0; i < 90; i++) { const t = (i / 90) * Math.PI * 2, v = [Math.cos(t) * sp, Math.sin(t) * sp * tilt, Math.sin(t) * sp * (1 - tilt) * 0.6];
+        this.emit({ p: at.slice(), v, g: 14, drag: 1.3, life: 2, size: 3.3, col: c, a: 2.4, trail: Math.random() < 0.3 ? 0.25 : 0 }); }
+    } else if (kind === "willow") { // golden willow: slow stars that hang and drift down, twinkling, on long trails
+      for (let i = 0; i < 110; i++) { const th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), sp = 64 * (0.7 + Math.random() * 0.3);
+        this.emit({ p: at.slice(), v: [Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp, Math.sin(ph) * Math.sin(th) * sp], g: 9, drag: 1.6, life: 3.4 * (0.8 + Math.random() * 0.4), size: 3, col: GOLD, a: 2.4, tw: 1, trail: Math.random() < 0.25 ? 0.7 : 0 }); }
+    } else if (kind === "crossette") { // a few big stars that each split in four
+      const c = pick();
+      for (let i = 0; i < 8; i++) { const th = (i / 8) * 6.283 + Math.random() * 0.3, sp = 64, v = [Math.cos(th) * sp, (Math.random() - 0.2) * 24, Math.sin(th) * sp];
+        this.emit({ p: at.slice(), v, g: 12, drag: 0.8, life: 0.55, size: 3.4, col: c, a: 3, trail: 0.3,
+          boom: (p) => { for (let k = 0; k < 4; k++) { const t2 = (k / 4) * 6.283 + th; this.emit({ p: p.slice(), v: [Math.cos(t2) * 42, Math.sin(t2) * 42, (Math.random() - 0.5) * 26], g: 14, drag: 1.2, life: 1.2, size: 3, col: c, a: 2.4, trail: 0.25 }); } } }); }
+    } else { // peony: a full sphere in the club colours, with a white glitter core
+      this.burst(at, 140, { speed: 100, cols, g: 16, drag: 1.2, life: 2.1, size: 3.3, a: 2.2 });
+      for (let i = 0; i < 45; i++) { const th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), sp = 32 * Math.random();
+        this.emit({ p: at.slice(), v: [Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp, Math.sin(ph) * Math.sin(th) * sp], g: 6, drag: 1.5, life: 1.3, size: 2.2, col: WHITE, a: 3, tw: 1 }); }
+    }
+    this.burst(at, 16, { speed: 10, cols: [WHITE], g: 6, drag: 2, life: 0.22, size: 3.2, a: 3 }); // the flash of the break
   };
   SP.stepParts = function (dt, start) {
-    let n = start; const out = this.pts, keep = [];
+    let n = start; const out = this.pts, keep = [], born = [], booms = [];
     for (const q of this.parts) {
-      q.age += dt; if (q.age >= q.life) continue; keep.push(q);
+      q.age += dt; if (q.age >= q.life) { if (q.boom) booms.push(q); continue; } keep.push(q);
       const k = Math.exp(-q.drag * dt); q.v = V.mul(q.v, k); q.v[1] -= q.g * dt; q.p = V.add(q.p, V.mul(q.v, dt));
       if (q.p[1] < 0.05 && q.g > 0) { q.p[1] = 0.05; q.v[1] *= -0.3; }
       const fade = 1 - q.age / q.life;
-      if (n < 5990) { out.set([q.p[0], q.p[1], q.p[2], q.col[0], q.col[1], q.col[2], q.a * fade, q.size], n * 8); n++; }
+      let a = q.a * fade;
+      if (q.tw) a *= Math.random() < 0.55 ? 1 : 0.12; // glitter: stars that flicker on and off
+      if (q.trail && this.parts.length + born.length < 4200) born.push({ p: q.p.slice(), v: [(Math.random() - 0.5) * 3, -2 - Math.random() * 3, (Math.random() - 0.5) * 3], g: 4, drag: 2, life: q.trail * (0.5 + Math.random() * 0.5), age: 0, size: q.size * 0.55, col: q.col, a: q.a * 0.45 * fade });
+      if (n < 5990) { out.set([q.p[0], q.p[1], q.p[2], q.col[0], q.col[1], q.col[2], a, q.size], n * 8); n++; }
     }
-    this.parts = keep; return n - start;
+    this.parts = keep.concat(born);
+    for (const q of booms) q.boom(q.p);
+    return n - start;
   };
   SP.point = function (n, p, col, a, size) { if (n >= 5990) return n; this.pts.set([p[0], p[1], p[2], col[0], col[1], col[2], a, size], n * 8); return n + 1; };
 
@@ -1746,6 +1795,11 @@
     const vw = this.view, H = Math.max(1, this.cv.clientHeight), W = Math.max(1, this.cv.clientWidth);
     const k = clamp(H / Math.max(60, vw.h), 1, 4);
     this.cam.eye = eye; this.cam.at = at;
+    // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
+    // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
+    const dofGoal = s.name === "punch" ? 1 : s.name === "plate" ? 0.45 : 0, pp = this.r.post;
+    pp.dof = lerp(pp.dof || 0, dofGoal, 1 - Math.exp(-dt * 6));
+    pp.focus = s.name === "punch" ? V.len(V.sub(at, eye)) + 4 : 380;
     this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * k)) / D2R;
     this.cam.shift = [((vw.x + vw.w / 2) / W) * 2 - 1, 1 - ((vw.y + vw.h / 2) / H) * 2];
   };
@@ -1968,10 +2022,14 @@
       };
       step();
     }
-    const cols = [this.teamA.map((v) => Math.min(1, v * 1.6 + 0.15)), this.teamB.map((v) => Math.min(1, v * 1.4 + 0.1)), [1, 0.85, 0.4], [1, 1, 1]];
-    const spots = [P(-120, 470, 150), P(120, 470, 160), P(0, 520, 190), P(-220, 380, 140), P(220, 380, 140)];
-    spots.forEach((p, i) => setTimeout(() => this.firework(p, cols), i * 260 + Math.random() * 120));
-    setTimeout(() => spots.forEach((p, i) => setTimeout(() => this.firework(V.add(p, [0, 30, 0]), cols), i * 200)), 1500);
+    const vivid = (c) => { const m = Math.max(...c, 0.05); return c.map((v) => Math.min(1, (v / m) * 0.95 + 0.04)); }; // full-strength club colours, not washed toward white
+    const cols = [vivid(this.teamA), vivid(this.teamB), [1, 0.78, 0.32], [1, 0.3, 0.25], [0.35, 0.6, 1]];
+    const spots = [P(-130, 470, 210), P(130, 470, 220), P(0, 520, 260), P(-230, 390, 190), P(230, 390, 190)];
+    // shells go up from behind the outfield: a first volley of colour, then willows and crossettes, then a glittering finale
+    const w1 = ["peony", "ring", "peony", "ring", "peony"], w2 = ["willow", "crossette", "willow", "crossette", "willow"];
+    spots.forEach((p, i) => setTimeout(() => this.firework(p, cols, w1[i]), i * 260 + Math.random() * 120));
+    setTimeout(() => spots.forEach((p, i) => setTimeout(() => this.firework(V.add(p, [0, 30, 0]), cols, w2[i]), i * 220)), 1500);
+    setTimeout(() => [2, 0, 1].forEach((j, i) => setTimeout(() => this.firework(V.add(spots[j], [0, 45, 0]), [WHITE, GOLD], "peony"), i * 140)), 3100);
   };
 
   root.DingersStage = { Stage, P };

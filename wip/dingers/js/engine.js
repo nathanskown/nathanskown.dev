@@ -171,6 +171,7 @@
     return r/9.; }
   // under the lights each player throws several faint shadows, one per light tower. The other towers' shadows come
   // from the one shadow map: step from the ground toward that tower and ask whether a body is in the way
+  float dc(){ float d=length(vW-uCam); return d/(d+60.); } // distance, squeezed into 0..1 (fine steps near the camera)
   float towerShadow(vec3 L){
     // fixed heights blended together (no per-pixel jitter, so no grain): darkest near the feet, fading outward
     float occ=0., wsum=0.; vec2 t=1./vec2(textureSize(uShadow,0));
@@ -187,21 +188,29 @@
     float r=length(q); float ang=degrees(atan(q.x,q.y));
     float wallR=400.-70.*min(1.,abs(ang)/45.);
     bool fair=abs(ang)<=45. && q.y>-2.;
-    float st=mod(floor(q.y/14.),2.);
-    float ck=mod(floor((q.x+q.y)/20.)+floor((q.y-q.x)/20.),2.);
+    // mowing pattern with soft edges (a mower leaves a blurred seam, not a ruled line), softer still far away
+    float fq0=length(fwidth(q)), ke=clamp(3.5/max(fq0,1e-3),1.,9.);
+    float st=.5-.5*clamp(sin(3.14159*q.y/14.)*ke*.45,-1.,1.);
+    float ck=.5-.5*clamp(sin(3.14159*(q.x+q.y)/20.)*sin(3.14159*(q.y-q.x)/20.)*ke*.8,-1.,1.);
     float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
-    vec3 g1=vec3(.042,.165,.033), g2=vec3(.064,.228,.045); // a deep, well-watered green under the lights
+    vec3 g1=vec3(.044,.166,.034), g2=vec3(.062,.22,.044); // a deep, well-watered green under the lights; the stripes a gentler contrast
     // mowed stripes flip light and dark with the viewing direction, like real turf
     vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.)));
     vec3 grass=mix(mix(g2,g1,m),mix(g1,g2,m),.35+.65*flip);
     float fq=length(fwidth(q)); float n=fbm(q*.35), n2=mix(vn(q*4.3),.5,smoothstep(.1,.25,fq)), n3=mix(vn(q*19.),.5,smoothstep(.02,.06,fq));
-    grass*= .82+.32*n+.1*n2+.06*n3;
+    float n4=mix(vn(q*vec2(1.6,2.4)+7.),.5,smoothstep(.3,.8,fq)); // clumps a foot or so across: the grain you see from a few strides away
+    grass*= .8+.32*n+.17*n2+.13*n3+.14*(n4-.5);
     { // blades up close: tips catching the light and short dark gaps, leaning with the mowing, gone before they'd shimmer
       vec2 bq=q*11.; float px=max(length(fwidth(bq)),1e-4), wb=1.-smoothstep(.3,.9,px);
       if(wb>0.){ vec2 cell=floor(bq), f=fract(bq)-.5; float h=h21(cell), h2=h21(cell+17.3);
         vec2 o=vec2(h-.5,h2-.5)*.5; float tip=smoothstep(.3,.0,length((f-o)*vec2(1.,.45+.4*flip)));
         float streak=vn(q*vec2(3.,11.)+flip*3.)-.5;
-        grass*=1.+wb*(.32*tip*(h>.35?1.:-.7)+.22*streak); } }
+        grass*=1.+wb*(.32*tip*(h>.35?1.:-.7)+.22*streak); }
+      // a finer layer right at the camera's feet, so low shots stay crisp instead of going soft
+      vec2 fq2=q*31.; float p2=max(length(fwidth(fq2)),1e-4), w2=1.-smoothstep(.35,.9,p2);
+      if(w2>0.){ vec2 c2=floor(fq2), f2=fract(fq2)-.5; float g=h21(c2+41.);
+        float bl=smoothstep(.22,.0,abs(f2.x-(g-.5)*.4))*smoothstep(.5,-.1,f2.y*(.7+.3*flip));
+        grass*=1.+w2*(.38*bl*(g>.3?1.:-.8)-.06); } }
     grass=mix(grass, grass*vec3(1.08,.95,.7), smoothstep(.55,.9,fbm(q*.08+5.))*.35); // worn patches
     // where fielders stand all game the grass is trampled thin
     for(int k=0;k<3;k++){ vec2 fp=k==0?vec2(-70.,150.):k==1?vec2(70.,150.):vec2(0.,215.); grass=mix(grass,grass*vec3(1.1,.98,.75),smoothstep(14.,2.,length(q-fp))*.35); }
@@ -289,7 +298,13 @@
     avg=mix(avg,vec3(.006,.006,.01),portal);                          // the tunnel mouths are black
     avg*=lit;
     avg=mix(avg,haze,rf*.3);
-    if(far>.99) return avg*.62;
+    if(far>.99){
+      // camera flashes from far away: the seats are smaller than a pixel here, so test one patch about a pixel wide;
+      // its odds grow with the seats it covers, so a wide shot twinkles as much as a close one (more when the park erupts)
+      float cs=exp2(ceil(log2(max(px*2.2,1.)))); vec2 cc=floor(u/cs); // about two pixels wide, so a flash survives the smoothing
+      float odds=(.0004+uExcite*.004)*cs*cs*(1.-aisle)*(1.-tier)*(1.-portal);
+      if(h21(cc*1.37+floor(uTime*9.)*vec2(3.1,7.7))<odds) em=7.; // 7 = a white flash (see uMode 2)
+      return avg*.62; }
     vec2 c=floor(u), f=fract(u); float h=h21(c), h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7);
     float aa=max(px*1.5,.04); // edge softness: about a pixel, so shapes don't crawl as the camera moves
     vec3 seat=seatCol()*(.8+.3*h3);
@@ -317,7 +332,7 @@
       float cap=head*step(.62,h3)*smoothstep(.72+bob-aa,.72+bob+aa,f.y);
       float arms=up*step(.4,h3)*(smoothstep(.06+aa,.06-aa,abs(f.x-.16))+smoothstep(.06+aa,.06-aa,abs(f.x-.84)))*step(.55+bob,f.y)*step(f.y,.98);
       col=mix(seat*(f.y<.6?1.:.6),shirt,clamp(max(body,arms),0.,1.)); col=mix(col,skin*.85,head); col=mix(col,uTA*.75,cap);
-      if(h21(c+floor(uTime*9.))>.9993-ex*.004 && body+head>.5) em=6.; // camera flashes
+      if(h21(c+floor(uTime*9.))>.9993-ex*.006 && body+head>.5) em=6.; // camera flashes
     }
     col=mix(col*lit,haze,rf*.3);
     return mix(col,avg,far)*.62; // the scene's lights do the rest
@@ -350,17 +365,18 @@
     vec3 base=uColor*vC; float spec=uSpec, shin=uShin; vec3 em=uEmis; float alpha=1.;
     if(uUseTex==1){ vec4 t=texture(uTex,vU); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
     if(uMode==1){ base=field(vec2(vW.x,-vW.z),spec); shin=24.; }
-    else if(uMode==2){ float e; base=crowd(vU,e); em+=base*e; spec=.02; }
-    else if(uMode==3){ o=vec4(sky(normalize(vW-uCam))*uOut,1.); return; }
+    else if(uMode==2){ float e; base=crowd(vU,e); em+=e>6.5?vec3(3.,2.9,2.7):base*e; spec=.02; }
+    else if(uMode==3){ o=vec4(sky(normalize(vW-uCam))*uOut,1.); return; } // alpha: how far away (1 = sky), for the focus blur
     else if(uMode==4){ vec2 g=fract(vU*uP.xy); float on=step(.12,g.x)*step(g.x,.88)*step(.12,g.y)*step(g.y,.88);
-      o=vec4((uEmis*on+vec3(.04))*uOut,1.); return; }
+      o=vec4((uEmis*on+vec3(.04))*uOut,dc()); return; }
     else if(uMode==5){ // outfield wall pads: each panel cushioned (lit in the middle, shadowed at the seams), a yellow line on top
-      float px=fract(vU.x*uP.x), fw=fwidth(vU.x*uP.x), near=1.-smoothstep(.08,.3,fw);
-      float seam=line(px-.5,.012+fw)*.6, pillow=mix(1.,.82+.3*sin(3.14159*fract(px+.5)),near);
-      base=uColor*(1.-seam*.5)*pillow*(.9+.1*vn(vU*vec2(400.,8.)));
+      float px=fract(vU.x*uP.x), fw=fwidth(vU.x*uP.x), near=1.-smoothstep(.12,.45,fw);
+      float seam=line(px-.5,.018+fw)*mix(.35,.85,near), pillow=mix(1.,.78+.36*sin(3.14159*fract(px+.5)),near); // the seams carry further out now
+      float bolt=line(vU.y-.12,.012)*near*.35; base=uColor*(1.-bolt);
+      base=base*(1.-seam*.6)*pillow*(.88+.14*vn(vU*vec2(400.,8.)))*(.94+.12*h21(vec2(floor(vU.x*uP.x),3.))); // each pad weathered a little differently
       base*=mix(.7,1.,smoothstep(0.,.25,vU.y)); // dirt and shade near the track
       if(vU.y>.885) base=vec3(.95,.72,.08); else if(vU.y>.86) base*=.45; }
-    else if(uMode==6){ o=vec4(texture(uTex,vU+vec2(uP.x,0.)).rgb*uEmis.x*uOut,1.); return; }
+    else if(uMode==6){ o=vec4(texture(uTex,vU+vec2(uP.x,0.)).rgb*uEmis.x*uOut,dc()); return; }
     else if(uMode==8){ vec3 p=normalize(vL); float th=atan(p.z,p.x); float sm=p.y-.62*cos(2.*th)*sqrt(max(0.,1.-p.y*p.y))*.95;
       float seam=line(sm,.09); float st=step(.5,fract(th*14.))*line(sm,.16)*(1.-seam);
       base=mix(vec3(.95,.93,.88), vec3(.78,.1,.1), max(seam*.85,st)); }
@@ -386,8 +402,8 @@
         // drawn as silhouettes: dark shapes against the glow on the horizon, the far ring fading into the haze
         float dd=length(vW-uCam), hz=smoothstep(1300.,3900.,dd);
         vec3 sil=base*(.9+.5*max(dot(N,-uL2D),0.))+em*mix(1.,.45,hz);
-        o=vec4(mix(sil, vec3(.07,.055,.085), hz*.8)*uOut,1.); return; } }
-    if(uUnlit==1){ o=vec4((base+em)*uOut,alpha); return; }
+        o=vec4(mix(sil, vec3(.07,.055,.085), hz*.8)*uOut,dc()); return; } }
+    if(uUnlit==1){ o=vec4((base+em)*uOut,uMode==11?alpha:dc()); return; }
     vec3 Vd=normalize(uCam-vW);
     if(uSurf>=1){ // far-off players: a touch more contrast and colour, so a grey road uniform doesn't melt into the clay
       float farP=smoothstep(110.,260.,length(vW-uCam)); float l=dot(base,vec3(.299,.587,.114));
@@ -420,7 +436,7 @@
         c*=1.-.32*t*near; } }
     float dist=length(vW-uCam); float fg=1.-exp(-pow(dist*uFogD,1.6));
     c=mix(c,uFog,fg);
-    o=vec4(c*uOut,alpha);
+    o=vec4(c*uOut,uMode==11?alpha:dc()); // the net blends by its alpha; everything else stores its distance there
   }`;
   const VS_DEPTH = `#version 300 es
   layout(location=0) in vec3 aP; uniform mat4 uModel, uLVP; void main(){ gl_Position=uLVP*uModel*vec4(aP,1.); }`;
@@ -446,11 +462,17 @@
     c+=(texture(uT,vU+uD*1.3846).rgb+texture(uT,vU-uD*1.3846).rgb)*.3162;
     c+=(texture(uT,vU+uD*3.2308).rgb+texture(uT,vU-uD*3.2308).rgb)*.0703; o=vec4(c,1.); }`;
   const FS_COMP = `#version 300 es
-  precision highp float; in vec2 vU; uniform sampler2D uT, uB1, uB2; uniform float uIn, uExp, uFlash, uBars, uTime, uSat, uFade; uniform vec2 uRes; out vec4 o;
+  precision highp float; in vec2 vU; uniform sampler2D uT, uB1, uB2; uniform float uIn, uExp, uFlash, uBars, uTime, uSat, uFade, uDof, uFocus; uniform vec2 uRes; out vec4 o;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
   void main(){
-    vec3 c=texture(uT,vU).rgb*uIn;
+    vec4 s0=texture(uT,vU); vec3 c=s0.rgb*uIn;
+    if(uDof>.01){ // focus blur: only what lies behind the focus distance softens, and sharp things in front never smear onto it
+      float coc=uDof*clamp((s0.a-uFocus)/.22,0.,1.);
+      if(coc>.02){ float r=coc*7.*uRes.y/900.; vec3 acc=c; float wsum=1.; float rot=h(vU*uRes)*6.283;
+        for(int i=0;i<10;i++){ float fi=float(i), a=fi*2.39996+rot, rr=r*sqrt((fi+.5)/10.); vec2 uv=vU+vec2(cos(a),sin(a))*rr/uRes;
+          vec4 t=texture(uT,uv); float w=step(uFocus,t.a); acc+=t.rgb*uIn*w; wsum+=w; }
+        c=acc/wsum; } }
     c+=texture(uB1,vU).rgb*.55+texture(uB2,vU).rgb*.75;
     c=aces(c*uExp);
     float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uSat);
@@ -642,7 +664,7 @@
         else gl.uniform1i(p.u("uUseTex"), 0);
         if (m.cull) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
         if (m.noDepth || m.blend) gl.depthMask(false); else gl.depthMask(true);
-        if (m.blend) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND); // see-through (the backstop net)
+        if (m.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); } else gl.disable(gl.BLEND); // alpha keeps the distance behind // see-through (the backstop net)
         lastMat = m;
       }
       gl.uniformMatrix4fv(p.u("uModel"), false, it.model);
@@ -654,7 +676,7 @@
     gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.frontFace(gl.CCW);
     // 3. additive sprites
     if (S.nPts) {
-      gl.useProgram(this.pts); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); // glows add light (alpha 0); dust covers
+      gl.useProgram(this.pts); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); // glows add light (alpha 0); dust covers
       gl.uniformMatrix4fv(this.pts.u("uV"), false, view); gl.uniformMatrix4fv(this.pts.u("uPr"), false, proj);
       gl.uniform1f(this.pts.u("uScale"), (H * 0.5) / Math.tan((S.cam.fov * Math.PI) / 360)); gl.uniform1f(this.pts.u("uOut"), this.out);
       gl.bindVertexArray(this.ptsVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ptsBuf);
@@ -687,6 +709,7 @@
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.b1a.t); gl.uniform1i(q.u("uB1"), 1);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.b2b.t); gl.uniform1i(q.u("uB2"), 2);
       gl.uniform1f(q.u("uIn"), inv); gl.uniform1f(q.u("uExp"), P.exp); gl.uniform1f(q.u("uFlash"), P.flash); gl.uniform1f(q.u("uBars"), P.bars);
+      gl.uniform1f(q.u("uDof"), P.dof || 0); gl.uniform1f(q.u("uFocus"), (P.focus || 400) / ((P.focus || 400) + 60));
       gl.uniform1f(q.u("uTime"), S.time); gl.uniform1f(q.u("uSat"), P.sat); gl.uniform1f(q.u("uFade"), P.fade); gl.uniform2f(q.u("uRes"), W, H);
     });
     gl.activeTexture(gl.TEXTURE0);
