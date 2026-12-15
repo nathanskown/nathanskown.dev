@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T04:07:10+00:00",
+ "updated": "2026-12-15T04:47:27+00:00",
  "items": [
+  {
+   "at": "2026-12-15T04:47:05+00:00",
+   "msg": "Dingers: new home, broadcast graphics, jersey close-ups, 50-player ladder, fixes"
+  },
   {
    "at": "2026-12-15T04:06:53+00:00",
    "msg": "Dingers: outs end in a glove; camera flashes as small fading pops"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T17:07:23+00:00",
    "msg": "Dingers: base runners, steadier daily difficulty, batting-glove colours, lighter phone load"
-  },
-  {
-   "at": "2026-12-14T16:39:06+00:00",
-   "msg": "Dingers: fielders chase, catch and throw; real club looks; smoother on slow phones"
   }
  ]
 }
