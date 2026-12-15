@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T18:20:03+00:00",
+ "updated": "2026-12-15T21:08:51+00:00",
  "items": [
+  {
+   "at": "2026-12-15T21:08:26+00:00",
+   "msg": "Dingers Round 14: 24-jam deck and a smarter infield, both from Dec 18"
+  },
   {
    "at": "2026-12-15T18:19:39+00:00",
    "msg": "Dingers Round 13: Pitch stays in view on short laptops, readable intro line, best score per park"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T22:39:49+00:00",
    "msg": "Dingers: a more lifelike 3D crowd"
-  },
-  {
-   "at": "2026-12-14T22:07:13+00:00",
-   "msg": "Dingers: Round 9 polish"
   }
  ]
 }
