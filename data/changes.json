@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T04:56:20+00:00",
+ "updated": "2026-12-15T05:15:45+00:00",
  "items": [
+  {
+   "at": "2026-12-15T05:15:08+00:00",
+   "msg": "Dingers: playtest fixes - landscape phones, read bonus, difficulty, tap timing"
+  },
   {
    "at": "2026-12-15T04:55:52+00:00",
    "msg": "Dingers: stop the camera jolt at every pitch on phones"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T17:41:11+00:00",
    "msg": "Dingers: finger-sized aiming, launch angle readout, animated walks; NYSE 2028 holidays"
-  },
-  {
-   "at": "2026-12-14T17:18:06+00:00",
-   "msg": "Dingers: batter runs it out, park home-run shows, two-strike nudge, fuller flat view"
   }
  ]
 }
