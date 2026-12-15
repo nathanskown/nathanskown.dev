@@ -1377,7 +1377,15 @@
     const bb = st.bb && !st.bb.foul ? st.bb : null;
     const key = bb ? `${bb.to.x}|${bb.to.y}|${bb.dur}` : null;
     if (key !== this.playKey) { this.playKey = key; this.play = bb ? this.planPlay(bb) : null; }
-    const pl = this.play, T = pl ? this.time - pl.t0 : 0;
+    const pl = this.play;
+    // the play runs on the ball's clock (the page's real time), not the animation's: on a slow phone the animation clock
+    // falls behind, and the fielder would still be running after the ball had landed
+    let T = 0, mdt = dt;
+    if (pl) {
+      T = bb && bb.dur ? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000) : this.time - pl.t0;
+      if (bb && bb.dur) { mdt = clamp(T - (pl.lastT == null ? T : pl.lastT), 0, 3); pl.lastT = T; }
+      pl.T = T;
+    }
     // where the ball is now, in rules feet (on the ground once it has landed)
     let ball = null;
     if (bb) { const u = clamp(bb.u, 0, 1); ball = [lerp(0, bb.to.x, u), lerp(0, bb.to.y, u)]; }
@@ -1408,9 +1416,9 @@
         speed = 12;
       } else if (!pl) speed = 14; // jog back between pitches
       // move toward the goal
-      const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy), stepL = Math.min(L, speed * dt);
+      const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy), stepL = Math.min(L, speed * mdt);
       if (L > 1e-3) { st0.at[0] += (dx / L) * stepL; st0.at[1] += (dy / L) * stepL; }
-      const clock = pl ? (pl.air ? 2.2 : 1.3) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / dt / (RUN * clock), 0.35, 1) : 0;
+      const clock = pl ? (pl.air ? 2.2 : 1.3) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / Math.max(mdt, 1e-3) / (RUN * clock), 0.35, 1) : 0;
       st0.vk = lerp(st0.vk || 0, vk, 1 - Math.exp(-dt * 10));
       st0.ph += moving ? (stepL / 6.5) * Math.PI * 2 : 0; // feet keep pace with the ground (no sliding)
       // which way he faces: where he runs, else the ball, else the plate
@@ -1461,13 +1469,16 @@
         this.runPlan = { t0: this.time, wait, plan, speed: bb.walk ? 24 : clamp(far / (T + 1.6 - wait), 30, 60) };
       }
     }
-    const rp = this.runPlan, T = rp ? this.time - rp.t0 : 0;
+    const rp = this.runPlan, ballClock = bb && !bb.walk && bb.dur;
+    let T = 0, rdt = dt; // runners run on the ball's clock too (see fieldPlay)
+    if (rp) { T = ballClock ? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000) : this.time - rp.t0;
+      if (ballClock) { rdt = clamp(T - (rp.lastT == null ? T : rp.lastT), 0, 3); rp.lastT = T; } }
     this.runners.forEach((p, i) => {
       const r = p.rs; if (!r || r.gone) return;
       const b = i + 1, go = rp && rp.plan[b] && T > rp.wait;
       let moving = false, dir = null;
       if (go) {
-        const pl = rp.plan[b], end = (pl.to - b) * 90, step = rp.speed * dt;
+        const pl = rp.plan[b], end = (pl.to - b) * 90, step = rp.speed * rdt;
         if (r.d < end) { const was = along(b, r.d); r.d = Math.min(end, r.d + step); r.at = along(b, r.d); dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true;
           const ph0 = r.ph; r.ph += (step / 6.5) * Math.PI * 2;
           if (Math.floor(ph0 / Math.PI) !== Math.floor(r.ph / Math.PI) && this.surface(r.at[0], r.at[1]) === "dirt") this.dust(P(r.at[0], r.at[1], 0), 2, { a: 0.28, size: 1, speed: 1.2, up: 0.8, life: 0.7 }); // spikes kicking up the base path
@@ -1521,29 +1532,31 @@
   // who goes after the ball, where, and when the play happens
   SP.planPlay = function (bb) {
     const F = this.fieldHome, T = Math.max(0.6, (bb.dur || 1500) / 1000), land = [bb.to.x, bb.to.y], air = !bb.ground;
-    let who = 0, best = 1e9, spot = land, tc = T;
+    const out = !!bb.out && !bb.hr;
+    let who = 0, best = 1e9, spot = land, tc = T, cu = 1;
     F.forEach((h, i) => {
-      let s = land, t = T;
-      if (!air) { // grounders: cut it off where its path passes closest
-        const L = Math.hypot(land[0], land[1]) || 1, u = clamp((h[0] * land[0] + h[1] * land[1]) / (L * L), 0.15, 1);
-        s = [land[0] * u, land[1] * u]; t = T * Math.min(1, u * 1.15);
+      let s = land, t = T, u = 1;
+      const needAt = (q) => Math.hypot(q[0] - h[0], q[1] - h[1]) / (RUN * (air ? 2.2 : 1.3)) + REACT;
+      if (!air) { // grounders: cut it off where its path passes closest, or sooner if he can get there in time
+        const L = Math.hypot(land[0], land[1]) || 1; u = clamp((h[0] * land[0] + h[1] * land[1]) / (L * L), 0.15, 1);
+        if (out) for (let v = 0.15; v <= 1.001; v += 0.05) if (needAt([land[0] * v, land[1] * v]) <= T * v - 0.08) { u = Math.max(v, Math.min(u, 1)); break; }
+        s = [land[0] * u, land[1] * u]; t = T * u; // the ball rolls out at an even pace (see the ball below)
       }
-      const need = Math.hypot(s[0] - h[0], s[1] - h[1]) / (RUN * (air ? 2.2 : 1.3)) + REACT, late = need - t;
-      const score = late + Math.hypot(s[0] - h[0], s[1] - h[1]) * 0.002;
-      if (score < best) { best = score; who = i; spot = s; tc = t; }
+      const late = needAt(s) - t, score = late + Math.hypot(s[0] - h[0], s[1] - h[1]) * 0.002;
+      if (score < best) { best = score; who = i; spot = s; tc = t; cu = u; }
     });
     const h = F[who], dist = Math.hypot(spot[0] - h[0], spot[1] - h[1]);
-    const out = !!bb.out && !bb.hr;
     // an out is made just in time (a touch early for a routine one); a hit gets there late and chases to where it stops
     // the flight is shown faster than real hang time, so the fielders run on the same quickened clock
     const quick = air ? 2.2 : 1.3, fast = RUN * quick;
-    const pace = out ? clamp(dist / Math.max(0.3, tc - REACT - 0.15), 6, fast) : fast;
+    // an out is always made: if it's a long run he goes all out (a diving stab, a full sprint) and still gets there first
+    const pace = out ? clamp(dist / Math.max(0.3, tc - REACT - 0.15), 6, fast * 2.5) : fast;
     // on a hit the ball gets past him: it lands or skips by, then rolls on a little before he gets to it
     const Ll = Math.hypot(land[0], land[1]) || 1, roll = bb.hr ? -0.05 * Ll : air ? 14 : 8;
     const rest = [land[0] + (land[0] / Ll) * roll, land[1] + (land[1] / Ll) * roll];
     const restD = Math.hypot(rest[0] - h[0], rest[1] - h[1]);
     const hitPace = clamp(restD / Math.max(0.3, T + 0.4 - REACT), 4, fast); // never there before the ball
-    return { t0: this.time, who, spot: out ? spot : land, rest, tc: Math.max(tc, dist / pace + REACT), tl: T, pick: null, out, air, pace, fast: out ? fast : hitPace };
+    return { t0: this.time, who, spot: out ? spot : land, rest, tc: out ? tc : Math.max(tc, dist / pace + REACT), tl: T, pick: null, out, air, pace, fast: out ? fast : hitPace, cu: out && !air ? cu : 1, key: `${bb.to.x}|${bb.to.y}|${bb.dur}` };
   };
 
   // where the fielders stand: standard, a pull shift, the infield in, or no-doubles depth
@@ -1887,10 +1900,17 @@
     let ballW = null;
     if (ab && st.mode === "play") {
       if (st.bb) {
-        const bb = st.bb, u = clamp(bb.u, 0, 1);
-        let z = lerp(bb.from.z, bb.to.z, u) + 4 * bb.h * u * (1 - u);
+        const bb = st.bb, pl = this.play && this.play.key === `${bb.to.x}|${bb.to.y}|${bb.dur}` ? this.play : null;
+        // an out ends in a glove: a grounder stops where the fielder cuts it off, a fly or liner is caught about chest high
+        const u = clamp(bb.u, 0, pl && pl.out && bb.ground ? pl.cu : 1), endZ = bb.out && !bb.ground && !bb.hr ? 4.5 : bb.to.z;
+        let z = lerp(bb.from.z, endZ, u) + 4 * bb.h * u * (1 - u);
         if (bb.ground) z = Math.max(0.25, lerp(bb.from.z, 0.25, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 3);
         ballW = P(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u), z);
+        if (pl && pl.out && bb.ground && bb.u >= pl.cu) { // in his glove, then thrown across to first (second on a double play)
+          const fs = this.fielders[pl.who] && this.fielders[pl.who].fs, k = (pl.T == null ? this.time - pl.t0 : pl.T) - pl.tc;
+          if (fs) { const at = fs.at, tgt = bb.dp ? SECOND : FIRST, r = clamp((k - 0.55) / 0.45, 0, 1);
+            ballW = r > 0 ? P(lerp(at[0], tgt[0], r), lerp(at[1], tgt[1], r), 4.5 + 6 * r * (1 - r)) : P(at[0], at[1], 3); }
+        }
         this.tracer.push(ballW); if (this.tracer.length > 140) this.tracer.shift();
         // where the ball meets the ground: a skip on the infield, a fly ball dropping in, a ball off the chalk
         const zh = this.bbZ || (this.bbZ = []); if (this.bbU != null && u < this.bbU) zh.length = 0; this.bbU = u; zh.push([z, ballW]); if (zh.length > 3) zh.shift();

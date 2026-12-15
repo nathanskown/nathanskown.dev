@@ -278,6 +278,13 @@
   vec3 shirtAvg(){ return uTA*.24+uTB*.06+vec3(.7,.69,.66)*.08+vec3(.07,.075,.095)*.36+vec3(.2,.19,.2)*.26; }
   vec3 seatCol(){ return mix(vec3(.03,.045,.085),uTA*.3,.3); }
   vec3 crowdAvg(){ return mix(seatCol(),shirtAvg()*.9+vec3(.5,.38,.3)*.06,.82); }
+  // a camera flash in one fan (or one patch of fans): each keeps its own beat (per seconds apart, give or take), and on
+  // any beat it goes off with a chance set so about 'lit' of them glow at once; it pops and fades in about a tenth of a second
+  float popFlash(vec2 c, float lit, float per){
+    float P=per*(.6+.8*h21(c+4.1)), t=uTime/P+h21(c*1.71+.3), n=floor(t), s=fract(t)*P;
+    if(h21(c*.93+n*vec2(1.7,3.3))>lit*P/.12) return 0.;
+    return s<.035?1.:exp(-(s-.035)*30.);
+  }
   vec3 crowd(vec2 u, out float em){
     vec2 fw=fwidth(u); float px=max(fw.x,fw.y), far=smoothstep(.15,.5,px);
     float row=floor(u.y), rf=rowF(row), lit=rowLight(u.y)*(1.+uExcite*.18); // the park brightens as it erupts
@@ -301,9 +308,12 @@
     if(far>.99){
       // camera flashes from far away: the seats are smaller than a pixel here, so test one patch about a pixel wide;
       // its odds grow with the seats it covers, so a wide shot twinkles as much as a close one (more when the park erupts)
-      float cs=exp2(ceil(log2(max(px*2.2,1.)))); vec2 cc=floor(u/cs); // about two pixels wide, so a flash survives the smoothing
-      float odds=(.0004+uExcite*.004)*cs*cs*(1.-aisle)*(1.-tier)*(1.-portal);
-      if(h21(cc*1.37+floor(uTime*9.)*vec2(3.1,7.7))<odds) em=7.; // 7 = a white flash (see uMode 2)
+      float cs=exp2(ceil(log2(max(px*3.,1.)))); vec2 cc=floor(u/cs); // a patch about three pixels wide
+      // each patch holds many fans: about this share of them is mid-flash at any moment (a few at rest, lots when it erupts)
+      float share=(.00004+uExcite*.0007)*cs*cs*(1.-aisle)*(1.-tier)*(1.-portal);
+      vec2 at=(cc+.2+.6*vec2(h21(cc+2.3),h21(cc+8.9)))*cs; // where in the patch it goes off
+      float k=popFlash(cc,share,.7)*smoothstep(1.1,.2,length((u-at)/px)); // a round dot a pixel or two across
+      if(k>.01) em=7.+k; // 7 and up = a white flash, its strength in the fraction (see uMode 2)
       return avg*.62; }
     vec2 c=floor(u), f=fract(u); float h=h21(c), h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7);
     float aa=max(px*1.5,.04); // edge softness: about a pixel, so shapes don't crawl as the camera moves
@@ -332,7 +342,10 @@
       float cap=head*step(.62,h3)*smoothstep(.72+bob-aa,.72+bob+aa,f.y);
       float arms=up*step(.4,h3)*(smoothstep(.06+aa,.06-aa,abs(f.x-.16))+smoothstep(.06+aa,.06-aa,abs(f.x-.84)))*step(.55+bob,f.y)*step(f.y,.98);
       col=mix(seat*(f.y<.6?1.:.6),shirt,clamp(max(body,arms),0.,1.)); col=mix(col,skin*.85,head); col=mix(col,uTA*.75,cap);
-      if(h21(c+floor(uTime*9.))>.9993-ex*.006 && body+head>.5) em=6.; // camera flashes
+      // a phone held up at the face: a small white pop that fades, never the whole fan lighting up
+      float k=popFlash(c,.0006+ex*.01,3.);
+      if(k>.01){ vec2 ph=(f-vec2(h3<.5?.34:.66,.7+bob))/vec2(1.,.9); float pd=smoothstep(.09+aa,.03,length(ph));
+        col=mix(col,vec3(.9),k*smoothstep(.12,.06,length(ph))*.35); if(pd>.02) em=7.+k*pd; }
     }
     col=mix(col*lit,haze,rf*.3);
     return mix(col,avg,far)*.62; // the scene's lights do the rest
@@ -365,7 +378,7 @@
     vec3 base=uColor*vC; float spec=uSpec, shin=uShin; vec3 em=uEmis; float alpha=1.;
     if(uUseTex==1){ vec4 t=texture(uTex,vU); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
     if(uMode==1){ base=field(vec2(vW.x,-vW.z),spec); shin=24.; }
-    else if(uMode==2){ float e; base=crowd(vU,e); em+=e>6.5?vec3(3.,2.9,2.7):base*e; spec=.02; }
+    else if(uMode==2){ float e; base=crowd(vU,e); em+=e>6.5?vec3(1.,.97,.92)*4.5*(e-7.):base*e; spec=.02; }
     else if(uMode==3){ o=vec4(sky(normalize(vW-uCam))*uOut,1.); return; } // alpha: how far away (1 = sky), for the focus blur
     else if(uMode==4){ vec2 g=fract(vU*uP.xy); float on=step(.12,g.x)*step(g.x,.88)*step(.12,g.y)*step(g.y,.88);
       o=vec4((uEmis*on+vec3(.04))*uOut,dc()); return; }
