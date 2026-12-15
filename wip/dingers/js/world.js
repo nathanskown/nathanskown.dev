@@ -336,9 +336,52 @@
       this.add(r.mesh(fr), fascia, M.ident());
       return arcLen;
     };
-    // outfield bleachers (follow the wall)
-    bowl(0, 0, -50, -11, (a) => S.wall(clamp(a, -45, 45)) + 14, 120, 13, 78, 0);
-    bowl(0, 0, 11, 50, (a) => S.wall(clamp(a, -45, 45)) + 14, 120, 13, 78, 0);
+    // outfield bleachers (follow the wall), right up to the sides of the batter's eye
+    bowl(0, 0, -50, -8.4, (a) => S.wall(clamp(a, -45, 45)) + 14, 120, 13, 78, 0);
+    bowl(0, 0, 8.4, 50, (a) => S.wall(clamp(a, -45, 45)) + 14, 120, 13, 78, 0);
+    // a solid end wall wherever a stand stops, so nothing shows through underneath. pts: [x, f, h] around the face
+    const endWall = (pts, mt, uvs) => {
+      const g = { p: [], n: [], u: [], c: [], i: [] }, a = P(...pts[0]), b = P(...pts[1]), c = P(...pts[2]);
+      const nn = V.norm(V.cross(V.sub(b, a), V.sub(c, a)));
+      pts.forEach((q, k) => { g.p.push(...P(...q)); g.n.push(...nn); g.u.push(...(uvs ? uvs[k] : [0, 0])); g.c.push(1, 1, 1); });
+      for (let k = 1; k < pts.length - 1; k++) g.i.push(0, k, k + 1, 0, k + 1, k); // both sides
+      return this.add(r.mesh(g), mt, M.ident());
+    };
+    const standEnd = mat({ col: [0.012, 0.015, 0.026], spec: 0.08, shin: 20 }); // in shadow, so it reads as structure, not a pale sheet
+    const suiteEnd = mat({ mode: 10, p: [12, 14, 0, 0], spec: 0.08 }); // windows about 11 feet apart
+    for (const sgn of [-1, 1]) { // the bleachers' ends beside the batter's eye
+      const t = 8.4 * D2R * sgn, ri = S.wall(8.4) + 14, ro = ri + 120, at = (rr, h) => [Math.sin(t) * rr, Math.cos(t) * rr, h];
+      endWall([at(ri, 0), at(ri, 13), at(ro, 78), at(ro, 0)], standEnd);
+    }
+    // corner stands down each line: they fill the wedge between the end of the infield seats and the outfield
+    // bleachers, sharing both their edges, so the bowl runs all the way round with no grass showing through
+    for (const sgn of [-1, 1]) {
+      const bA = 62 * D2R, oA = 50 * D2R, w = (rr, t) => [sgn * Math.sin(t) * rr, Math.cos(t) * rr];
+      const inA = [sgn * Math.sin(bA) * 118, 55 + Math.cos(bA) * 118, 5], outA = [sgn * Math.sin(bA) * 238, 55 + Math.cos(bA) * 238, 58];
+      const ri = S.wall(45) + 14, inB = [...w(ri, oA), 13], outB = [...w(ri + 120, oA), 78];
+      const g = { p: [], n: [], u: [], c: [], i: [] }, fr = { p: [], n: [], u: [], c: [], i: [] }, N = 24;
+      let len = 0, prevI = null;
+      for (let j = 0; j <= N; j++) {
+        const k = j / N, li = inA.map((v, q) => lerp(v, inB[q], k)), lo = outA.map((v, q) => lerp(v, outB[q], k));
+        const pi = P(...li), po = P(...lo); if (prevI) len += V.len(V.sub(pi, prevI)); prevI = pi;
+        // lit like the rest of the bowl: facing up, tipped toward the field by the rake of the seats
+        const hz = Math.hypot(lo[0] - li[0], lo[1] - li[1]), inw = V.norm(P(li[0] - lo[0], li[1] - lo[1], 0));
+        const nrm = V.norm(V.add([0, 1, 0], V.mul(inw, (lo[2] - li[2]) / hz)));
+        const b = g.p.length / 3, depth = V.len(V.sub(po, pi));
+        g.p.push(...pi, ...po); g.n.push(...nrm, ...nrm); g.u.push(len / 2.2, 0, len / 2.2, depth / 3); g.c.push(1, 1, 1, 1, 1, 1);
+        // one face only, wound like the bowl's seats (mirrored on the other side); a second, back face would win the depth tie and hide the fans
+        if (j) g.i.push(...(sgn < 0 ? [b - 2, b, b - 1, b - 1, b, b + 1] : [b - 2, b - 1, b, b - 1, b + 1, b]));
+        const toF = V.norm(P(-li[0], -li[1] + 60, 0)), fb = fr.p.length / 3;
+        fr.p.push(...P(li[0], li[1], 0), ...pi); fr.n.push(...toF, ...toF); fr.u.push(len / 20, 0, len / 20, 1); fr.c.push(1, 1, 1, 1, 1, 1);
+        if (j) fr.i.push(fb - 2, fb, fb - 1, fb - 1, fb, fb + 1, fb - 2, fb - 1, fb, fb - 1, fb + 1, fb);
+      }
+      this.add(r.mesh(g), crowd, M.ident());
+      this.add(r.mesh(fr), fascia, M.ident());
+      // the upper deck's open end above it: a wall of suites and stair-tower windows, like the concourse behind the deck
+      const uA = 66 * D2R, ua = (rr, h) => [sgn * Math.sin(uA) * rr, 55 + Math.cos(uA) * rr, h];
+      // it sits on top of the lower seats (whose back row is 58 ft up), never down through them
+      endWall([ua(165, 64), ua(165, 76), ua(305, 160), ua(305, 58), ua(238, 58)], suiteEnd, [[0, 64 / 160], [0, 76 / 160], [1, 1], [1, 58 / 160], [0.52, 58 / 160]]);
+    }
     // lower bowl around the infield, upper deck above it
     bowl(0, 55, 62, 298, 118, 120, 5, 58, 0);
     const deckLen = bowl(0, 55, 66, 294, 165, 140, 76, 160, 64);
@@ -1455,7 +1498,11 @@
     // a walk plays out like a ball in play with nothing to field: forced runners jog up a base
     const wk = st.walk, bb = st.bb && !st.bb.foul && st.bb.rb ? st.bb : wk ? { rb: wk.rb, ra: wk.ra, runs: wk.runs, reach: true, out: false, ground: true, dur: 0, walk: true } : null;
     const key = bb ? (bb.walk ? "w" + wk.key : `${bb.to.x}|${bb.to.y}|${bb.dur}`) : null;
-    if (key !== this.runKey) {
+    if (key !== this.runKey && !key && this.runPlan) {
+      // the play is over on screen (the result card is up) but runners may still be on their way: let them finish
+      // where the play sends them, never drift back to the bag they started from (a run scored would back away from home)
+      this.runKey = key; this.runPlan.free = true; this.runPlan.lastT = null;
+    } else if (key !== this.runKey) {
       this.runKey = key; this.runPlan = null;
       if (bb) { // match runners (lead first) to where the rules say they end up
         const before = [3, 2, 1].filter((b) => bb.rb[b - 1]), dest = [];
@@ -1772,6 +1819,17 @@
       const b = (a, b2, c, d2, u) => { const v = 1 - u; return V.add(V.add(V.mul(a, v * v * v), V.mul(b2, 3 * v * v * u)), V.add(V.mul(c, 3 * v * u * u), V.mul(d2, u * u * u))); };
       eye = b(p0, p1, p2, p3, k); at = V.lerp(P(0, 30, 2), pl.at, sm(t / d)); fov = lerp(38, pl.fov, k);
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
+    } else if (s.name === "walkup") { // a new batter: close on his back so the name and number read, then glide to the plate view
+      const b = this.batter ? this.batter.pos : P(-3.2, 0.4, 0), sd = this.ab && this.ab.bh === "L" ? -1 : 1, hold = s.hold || 2, d = hold + 0.9;
+      const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1);
+      let e0, e1, a0, a1, f0;
+      if (s.v) { e0 = [-sd * 6.4, 2.2, -2.4]; e1 = [-sd * 6.9, 4.6, -1.2]; a0 = [0, 4.1, 0]; a1 = [0, 4.7, 0]; f0 = 34; } // low, rising past the number to the name
+      else { e0 = [-sd * 7.4, 4.9, 3.2]; e1 = [-sd * 5.6, 4.7, 1.1]; a0 = [0, 4.5, 0.2]; a1 = [0, 4.4, 0]; f0 = 30; } // over the shoulder, pushing in
+      const back = aspect < 1 ? 1.45 : 1; // tall phone screens: step back so the jersey, not the legs, fills the frame
+      eye = V.add(V.add(b, V.lerp(e0, e1, eio(u)).map((v, i) => (i === 1 ? v + (back - 1) * 0.8 : v * back))), handheld(0.4));
+      at = V.add(b, V.lerp(a0, a1, eio(u)).map((v, i) => (i === 1 ? v + (back - 1) * 0.6 : v))); fov = f0;
+      if (t > hold) { const k = eio(clamp((t - hold) / (d - hold), 0, 1)); eye = V.lerp(eye, pl.eye, k); at = V.lerp(at, pl.at, k); fov = lerp(fov, pl.fov, k); }
+      if (t >= d) this.shotState = { name: "plate", t0: this.time };
     } else if (s.name === "plate" || s.name === "punch") {
       const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1), k = s.name === "punch" ? 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3) : clamp(t / 0.6, 0, 1);
       const from = s.from || target;
@@ -1945,6 +2003,7 @@
     if (!this.trailItems) { this.trailMat = { col: [1, 1, 1], unlit: true, spec: 0, shin: 1 }; this.trailItems = []; for (let i = 0; i < 60; i++) { const it = this.add(this.m.tube, this.trailMat, M.ident()); it.hidden = true; this.trailItems.push(it); } }
     if (!ballW || st.bb || st.s == null) for (const it of this.trailItems) it.hidden = true;
     this.ballItem.hidden = !ballW;
+    this.ballItem.mat.col = [1, 1, 1]; // white unless the pitch below marks it low
     if (ballW) {
       const spin = this.time * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
       // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
@@ -1957,7 +2016,8 @@
         const sd = V.norm(V.cross(d, up)), u2 = V.cross(sd, d);
         this.ballItem.model = M.basis(ballW, V.mul(sd, r * 0.94), V.mul(u2, r * 0.94), V.mul(d, r * (1 + 1.6 * k))); this.ballItem.nm = null;
       }
-      n = this.point(n, ballW, [1, 1, 1], st.bb ? 0.6 : 0.55, st.bb ? 0.5 : 0.9);
+      const dips = !st.bb && st.s != null && st.s > 0.5 && ballW[1] < S.ZONE.bot; // under the knees: red, not white
+      n = this.point(n, ballW, dips ? [1, 0.3, 0.24] : [1, 1, 1], st.bb ? 0.6 : 0.55, st.bb ? 0.5 : 0.9);
       if (!st.bb && st.s != null && st.s >= 0) {
         if (!st.frozen && (!this.trail.length || this.trail[this.trail.length - 1].s !== st.s)) { this.trail.push({ p: ballW, s: st.s }); if (this.trail.length > 70) this.trail.shift(); }
         // the read: a solid ribbon in the pitch's colour streams behind the ball for the first third, then pulls in
@@ -1974,11 +2034,15 @@
         if (cut < 1) n = this.point(n, V.add(ballW, [0, 0, 0.3]), col, 0.9 * (1 - cut), 0.7);
         // a short white glow follows the ball all the way in, so it stays easy to track after the coloured read ends
         // and on a hard one it stretches into a streak: longer and seamless the faster the pitch
+        // once the ball has dropped below the knees it turns red: that one is diving out of the zone (into the dirt)
         const fast = clamp((ab.pitch.mph - 78) / 20, 0, 1), tail = this.trail.filter((e) => e.s <= st.s).slice(-(9 + Math.round(5 * fast)));
+        const low = dips, gc = low ? [1, 0.32, 0.26] : [1, 0.97, 0.9];
         for (let i = 1; i < tail.length; i++) for (let q = 0; q < 3; q++) {
           const k = (i - 1 + q / 3) / (tail.length - 1);
-          n = this.point(n, V.lerp(tail[i - 1].p, tail[i].p, q / 3), [1, 0.97, 0.9], (0.3 + 0.2 * fast) * k * k, 0.3 + 0.4 * k);
+          n = this.point(n, V.lerp(tail[i - 1].p, tail[i].p, q / 3), gc, (0.3 + 0.2 * fast) * k * k * (low ? 1.6 : 1), 0.3 + 0.4 * k);
         }
+        if (low) { n = this.point(n, ballW, [1, 0.22, 0.16], 1.1, 1.9); n = this.point(n, ballW, [1, 0.3, 0.24], 0.9, 1.1); } // a red halo round the ball itself
+        this.ballItem.mat.col = low ? [1, 0.3, 0.24] : [1, 1, 1]; // and the ball goes red too
       }
     }
     // batted-ball tracer in the team colour

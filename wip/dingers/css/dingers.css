@@ -76,24 +76,45 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-cta kbd { margin-left: 6px; vertical-align: 2px; color: #fff; background: rgba(0, 0, 0, .25); }
 @keyframes dg-sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 
-/* HOME */
-.dg-home { display: flex; flex-direction: column; justify-content: space-between; padding: 6px 12px max(12px, env(safe-area-inset-bottom)); }
-.dg-hero { text-align: center; padding-top: 3vh; animation: dg-rise .9s var(--ease) both; }
-.dg-kicker { margin: 0 0 8px; font: 700 var(--fs-sm)/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--tb); text-shadow: 0 2px 10px rgba(0, 0, 0, .9); }
-.dg-logo { margin: 0; font: italic 900 clamp(68px, 21vw, 150px)/.85 var(--display); letter-spacing: -.01em; text-transform: uppercase; color: #fff;
-  text-shadow: 0 4px 0 var(--ta), 0 8px 0 rgba(0, 0, 0, .35), 0 0 40px rgba(0, 0, 0, .6); }
+/* HOME: a broadcast open. A live chip, the wordmark on a two-tone rule, today's jam as a score bug, then the menu */
+.dg-home { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 6px 12px max(12px, env(safe-area-inset-bottom)); }
+.dg-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 2.5vh; animation: dg-rise .9s var(--ease) both; }
+.dg-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 12px; border-radius: 999px; background: rgba(8, 12, 26, .82); box-shadow: inset 0 0 0 1px var(--edge-2), 0 6px 18px rgba(0, 0, 0, .4);
+  font: 800 var(--fs-xs)/1.2 var(--display); letter-spacing: calc(.12em*var(--ls,1)); text-transform: uppercase; color: var(--ink); }
+.dg-live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 0 rgba(255, 95, 86, .7); animation: dg-live 2s infinite; }
+@keyframes dg-live { 70% { box-shadow: 0 0 0 7px rgba(255, 95, 86, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 95, 86, 0); } }
+.dg-logo { position: relative; margin: 0; padding-bottom: 12px; font: italic 900 clamp(64px, 20vw, 150px)/.84 var(--display); letter-spacing: -.02em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 10px 40px rgba(0, 0, 0, .65); }
 .dg-logo span + span { color: var(--tb); }
-.dg-tag { margin: 14px auto 0; max-width: 30em; font: 600 var(--fs-lg)/1.35 var(--body); color: #eef1fa; text-shadow: 0 2px 12px rgba(0, 0, 0, .95), 0 0 2px #000; }
-.dg-menu { display: grid; gap: 8px; padding: 12px; max-width: 520px; width: 100%; margin: 0 auto; animation: dg-rise .8s .15s var(--ease) both; }
-.dg-menu .dg-cta { min-height: 58px; font-size: 24px; }
+.dg-logo::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: 0; height: 6px; transform: skewX(-18deg); background: linear-gradient(90deg, #fff 0 58%, var(--tb) 58% 100%); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+.dg-slogan { margin: 10px 0 0; font: 700 var(--fs-sm)/1.2 var(--display); letter-spacing: calc(.12em*var(--ls,1)); text-transform: uppercase; color: var(--dim); text-shadow: 0 2px 10px rgba(0, 0, 0, .9); }
+.dg-jam { display: grid; justify-items: center; gap: 8px; margin-top: 14px; padding: 10px 14px 12px; max-width: 460px; width: 100%; border-radius: var(--r-sm); background: rgba(8, 12, 26, .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px var(--edge), inset 3px 0 0 var(--tb), 0 14px 36px rgba(0, 0, 0, .4); }
+.dg-jam-h { margin: 0; font: 800 var(--fs-xs)/1 var(--display); letter-spacing: calc(.14em*var(--ls,1)); text-transform: uppercase; color: var(--tb); }
+.dg-bug.dg-homebug { position: static; height: 34px; border-radius: 8px; font-size: var(--fs); animation: none; box-shadow: 0 0 0 1px var(--edge); }
+.dg-homebug .dg-bases { height: 34px; padding: 4px 3px; }
+.dg-tag { margin: 0; max-width: 30em; font: 500 var(--fs)/1.4 var(--body); color: #e6eaf6; }
+.dg-tag b { color: #fff; font-weight: 700; }
+.dg-menu { display: grid; gap: 8px; padding: 12px; max-width: 520px; width: 100%; margin: 0 auto; animation: dg-rise .8s .15s var(--ease) both; position: relative; overflow: hidden; }
+.dg-menu::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, rgba(255, 255, 255, .7) 0 58%, var(--tb) 58% 100%); }
+.dg-menu .dg-cta { min-height: 60px; font-size: 24px; }
 .dg-menu-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dg-menu-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .dg-menu .dg-btn { font-size: var(--fs-sm); padding: 8px 10px; }
+.dg-yest { background: transparent; color: var(--dim); }
+.dg-ico { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dg-ico .fill { fill: currentColor; stroke: none; }
+.dg-menu .dg-mode { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; background: rgba(255, 255, 255, .09);
+  font: italic 800 var(--fs-lg)/1 var(--display); letter-spacing: calc(.08em*var(--ls,1)); text-transform: uppercase; }
+.dg-mode .dg-ico { width: 22px; height: 22px; color: var(--tb); }
+.dg-menu .dg-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 6px 4px; background: rgba(0, 0, 0, .22);
+  font: 700 var(--fs-xs)/1.1 var(--display); letter-spacing: calc(.08em*var(--ls,1)); text-transform: uppercase; color: var(--dim); }
+.dg-tool:hover:not(:disabled) { color: var(--ink); }
 .dg-club { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--edge); background: rgba(0, 0, 0, .25); text-align: left; font-weight: 600; }
 .dg-club:hover { border-color: var(--edge-2); }
 .dg-club-go { margin-left: auto; color: var(--tb); font: 700 var(--fs-sm)/1 var(--display); letter-spacing: .04em; white-space: nowrap; }
 .dg-swatch { flex: none; width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--ta) 50%, var(--tb) 50%); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }
-.dg-next { margin: 0; text-align: center; font: 700 var(--fs-sm)/1.2 var(--display); letter-spacing: .06em; color: var(--dim); font-variant-numeric: tabular-nums; }
+.dg-next { margin: 0; text-align: center; font: 700 var(--fs-sm)/1.2 var(--display); letter-spacing: calc(.08em*var(--ls,1)); text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
 .dg-fine { margin: 0; font-size: var(--fs-xs); color: var(--mute); text-align: center; line-height: 1.4; }
 @keyframes dg-rise { from { opacity: 0; transform: translateY(24px); } }
 
@@ -140,7 +161,8 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-bug { position: absolute; z-index: 2; left: 8px; top: 4px; display: flex; align-items: stretch; height: 40px; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
   font: 800 var(--fs-md)/1 var(--display); letter-spacing: .02em; animation: dg-bug-in .7s var(--ease) both; }
 .dg-bug > * { display: flex; align-items: center; padding: 0 8px; background: rgba(8, 12, 26, .88); }
-.dg-bug-inn { background: var(--tb); color: #0b0f1c; font-style: italic; white-space: nowrap; }
+.dg-bug-inn { gap: 5px; background: #000 !important; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .18); }
+.dg-inn-arw { width: 10px; height: 8px; fill: #fff; }
 .dg-bug-score { padding: 0 !important; background: none !important; }
 .dg-bug-score span { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 8px; white-space: nowrap; }
 .dg-bug-score .t-us { background: var(--ta); }
@@ -205,10 +227,19 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-zone.is-on { opacity: 1; }
 .dg-zone polygon { fill: rgba(255, 255, 255, .04); stroke: rgba(255, 255, 255, .55); stroke-width: 1.5; stroke-dasharray: 5 4; }
 [data-phase="flight"] .dg-zone polygon { stroke: rgba(255, 255, 255, .35); }
+/* below the knees: a faint red band down to the dirt, under a solid knee line, so a low pitch reads as low */
+.dg-zone .dg-zone-low { fill: rgba(255, 95, 86, .13); stroke: none; }
+[data-phase="flight"] .dg-zone .dg-zone-low { stroke: none; }
+.dg-zone-knee { stroke: rgba(255, 255, 255, .85); stroke-width: 2; stroke-linecap: round; }
+[data-phase="flight"] .dg-zone-knee { stroke: rgba(255, 255, 255, .7); }
+.dg-zone.is-low .dg-zone-low { fill: rgba(255, 95, 86, .42); }
+.dg-zone.is-low .dg-zone-knee { stroke: #ff5f56; }
 .dg-appr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .dg-ap, .dg-swb { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--edge); background: rgba(255, 255, 255, .06);
   font: italic 800 var(--fs-lg)/1 var(--display); letter-spacing: .02em; text-transform: uppercase; transition: background .2s, border-color .2s, transform .15s var(--spring), box-shadow .2s; }
 .dg-ap kbd, .dg-swb kbd { display: none; font-style: normal; }
+/* phones and tablets: no keyboard, so no key hints anywhere */
+@media (hover: none) and (pointer: coarse) { kbd, .dg-legend .dg-k, .dg-keyonly { display: none !important; } }
 .dg-ap:hover:not(:disabled), .dg-swb:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
 .dg-ap[aria-pressed="true"], .dg-swb[aria-pressed="true"] { background: linear-gradient(135deg, var(--ta-l), var(--ta)); border-color: rgba(255, 255, 255, .5); box-shadow: 0 0 0 2px var(--tb), 0 6px 18px rgba(0, 0, 0, .4); transform: scale(1.02); }
 .dg-ap:disabled:not([aria-pressed="true"]), .dg-swb:disabled:not([aria-pressed="true"]) { color: var(--mute); }
@@ -303,6 +334,21 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-day-abs .p { font: 900 20px/1 var(--display); font-variant-numeric: tabular-nums; }
 .dg-day-btns { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-top: 4px; }
 .dg-day-btns.is-tut { grid-template-columns: 1fr; }
+.dg-day-btns.has-copy { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+.dg-day-btns .dg-btn { padding-left: 8px; padding-right: 8px; }
+.dg-day-pro { margin: 0; font-weight: 600; color: var(--ink); }
+.dg-ladder { text-align: left; border-radius: var(--r-sm); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--edge); }
+.dg-ladder summary { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 8px 12px; cursor: pointer; list-style: none; font: 700 var(--fs-sm)/1.2 var(--display); letter-spacing: calc(.08em*var(--ls,1)); text-transform: uppercase; color: var(--tb); }
+.dg-ladder summary::-webkit-details-marker { display: none; }
+.dg-ladder summary::after { content: "▾"; margin-left: 6px; }
+.dg-ladder[open] summary::after { content: "▴"; }
+.dg-ladder ol { margin: 0; padding: 0 8px 8px; list-style: none; display: grid; gap: 2px; max-height: 260px; overflow: auto; }
+.dg-ladder li { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 8px; font-size: var(--fs-sm); color: var(--dim); }
+.dg-ladder li .r { font: 800 var(--fs-sm)/1 var(--display); font-variant-numeric: tabular-nums; color: var(--mute); }
+.dg-ladder li .p { font: 700 var(--fs-sm)/1 var(--display); font-variant-numeric: tabular-nums; }
+.dg-ladder li.is-you { background: var(--ta); color: #fff; box-shadow: inset 3px 0 0 var(--tb); }
+.dg-ladder li.is-you .r { color: var(--tb); }
+.dg-ladder li em { font-style: normal; color: var(--tb); font-weight: 700; }
 .dg-share-msg { margin: 0; min-height: 1.2em; font-size: var(--fs-sm); color: var(--good); white-space: pre-line; }
 .dg-share-msg:empty { display: none; }
 
@@ -364,9 +410,11 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 
 /* short phones */
 @media (max-height: 740px) {
-  .dg-logo { font-size: clamp(56px, 16vw, 110px); }
+  .dg-logo { font-size: clamp(56px, 16vw, 110px); padding-bottom: 9px; }
   .dg-hero { padding-top: 1vh; }
-  .dg-tag { font-size: var(--fs); margin-top: 8px; }
+  .dg-slogan { display: none; }
+  .dg-jam { margin-top: 10px; padding: 8px 12px 10px; gap: 6px; }
+  .dg-kicker { margin-bottom: 8px; }
   .dg-ap { min-height: 44px; }
   .dg-r-body { grid-template-columns: 1fr 1fr; }
   .dg-film canvas { max-height: 130px; }
@@ -392,9 +440,14 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   :root { --fs-sm: 13px; --fs: 14px; --fs-md: 15px; --fs-lg: 16px; --top: 64px; }
   .dg-top { padding-left: 20px; padding-right: 20px; }
   .dg-home { flex-direction: row; align-items: center; justify-content: space-between; padding: 20px 40px 40px; }
-  .dg-hero { text-align: left; padding: 0; max-width: 54%; align-self: flex-start; padding-top: 6vh; }
+  .dg-hero { align-items: flex-start; text-align: left; padding: 0; max-width: 54%; align-self: flex-start; padding-top: 5vh; }
   .dg-logo { font-size: clamp(110px, 12vw, 190px); }
-  .dg-tag { margin-left: 0; font-size: 20px; }
+  .dg-logo::after { left: 1%; right: 6%; }
+  .dg-slogan { font-size: var(--fs); }
+  .dg-jam { justify-items: start; margin-top: 18px; padding: 14px 18px 16px; }
+  .dg-bug.dg-homebug { height: 40px; font-size: var(--fs-lg); }
+  .dg-homebug .dg-bases { height: 40px; }
+  .dg-tag { font-size: 17px; }
   .dg-menu { width: 420px; margin: 0; align-self: flex-end; }
   .dg-house { justify-content: center; align-items: flex-end; padding: 16px 24px; }
   .dg-house-card { margin: 0; width: 460px; max-height: 100%; height: 100%; }
@@ -436,6 +489,41 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 @keyframes dg-side { from { transform: translateX(60px); opacity: 0; } }
 
 /* reduced motion: no wipes or slams; things just appear */
+/* ===== graphics package: one type system for every button, and broadcast-style calls and cards =====
+   Condensed caps, upright and tracked out, for every control; italics are kept for the wordmark only.
+   Primary actions are solid white with dark type; calls are a dark plate with a coloured stripe and a white tab. */
+.dg-btn, .dg-club, .dg-tabs button, .dg-film-btn, .dg-lk-row button { font-family: var(--display); font-weight: 700; letter-spacing: calc(.06em*var(--ls,1)); text-transform: uppercase; }
+.dg-cta { border-radius: 12px; font: 800 20px/1 var(--display); letter-spacing: calc(.07em*var(--ls,1)); color: #0b0f1c; background: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 12px 30px rgba(0, 0, 0, .45); }
+.dg-cta::after { content: none; animation: none; }
+.dg-cta:hover { filter: none; background: #e8edf9; }
+.dg-cta kbd, .dg-pitch kbd { color: #0b0f1c; background: rgba(0, 0, 0, .08); border-color: rgba(0, 0, 0, .14); font-family: var(--display); letter-spacing: .04em; }
+.dg-menu .dg-cta { font-size: 22px; }
+.dg-pitch { border-radius: 12px; font: 800 22px/1 var(--display); letter-spacing: calc(.07em*var(--ls,1)); background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 10px 26px rgba(0, 0, 0, .45); }
+.dg-pitch.is-take { background: #e5483d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25), 0 10px 26px rgba(0, 0, 0, .45); }
+.dg-pitch.is-take kbd { color: #fff; background: rgba(0, 0, 0, .2); border-color: rgba(255, 255, 255, .25); }
+.dg-ap, .dg-swb, .dg-menu .dg-mode { font-style: normal; font-weight: 700; letter-spacing: calc(.06em*var(--ls,1)); }
+.dg-ap[aria-pressed="true"], .dg-swb[aria-pressed="true"] { background: var(--ta); border-color: rgba(255, 255, 255, .35); box-shadow: inset 0 -3px 0 var(--tb), 0 6px 18px rgba(0, 0, 0, .4); }
+.dg-swb.is-nudge::after { font-style: normal; letter-spacing: .06em; }
+/* the call: slides in like a TV graphic, holds, wipes out */
+.dg-call { gap: 0; }
+.dg-call span { position: relative; padding: 12px 30px 15px 42px; border-radius: 6px; font: 800 clamp(32px, 9vw, 70px)/.95 var(--display); letter-spacing: .01em; color: #fff;
+  background: rgba(6, 9, 20, .94); transform: none; text-shadow: none; box-shadow: 0 22px 50px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.dg-call span::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; border-radius: 6px 0 0 6px; background: var(--cc, var(--tb)); }
+.dg-call span::after { content: ""; position: absolute; left: 14px; right: 0; bottom: 0; height: 4px; border-radius: 0 0 6px 0; background: var(--cc, var(--tb)); }
+.dg-call small { margin-top: -1px; padding: 7px 14px 8px; border-radius: 0 0 6px 6px; background: #fff; color: #0b0f1c; font: 800 var(--fs-sm)/1 var(--display); letter-spacing: calc(.1em*var(--ls,1)); font-variant-numeric: tabular-nums; box-shadow: 0 10px 24px rgba(0, 0, 0, .4); }
+.dg-call.is-on { animation: dg-call 2s var(--ease) both; }
+@keyframes dg-call { 0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-28px); } 14%, 82% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } 100% { opacity: 0; clip-path: inset(0 0 0 100%); transform: translateX(28px); } }
+/* coach and pause cards: a label tab, a stripe down the side */
+.dg-coach, .dg-pause { padding: 16px 16px 14px 20px; border-radius: 14px; box-shadow: inset 4px 0 0 var(--tb), inset 0 0 0 1px var(--edge), 0 22px 60px rgba(0, 0, 0, .55); }
+.dg-coach-h { font: 800 var(--fs-sm)/1 var(--display); letter-spacing: calc(.14em*var(--ls,1)); color: var(--tb); }
+.dg-coach-p, .dg-pause p { font-size: var(--fs-md); line-height: 1.5; color: var(--ink); }
+/* result and day cards: upright headlines */
+.dg-r-banner { font-style: normal; font-weight: 800; letter-spacing: .005em; }
+.dg-day-big span { font-style: normal; font-weight: 800; text-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.dg-day-end span { font-style: normal; font-weight: 800; letter-spacing: calc(.08em*var(--ls,1)); font-size: var(--fs-md); padding: 7px 12px; border-radius: 6px; }
+.dg-matchup, .dg-abtag { font-style: normal; letter-spacing: calc(.08em*var(--ls,1)); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .dg-wipe { display: none; }

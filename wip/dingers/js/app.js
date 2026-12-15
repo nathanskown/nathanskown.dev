@@ -22,6 +22,19 @@
     store = { team: old.team || null, jname: old.jname || "", jnum: old.jnum == null ? 27 : old.jnum, sound: old.sound !== false, gear: old.gear || {}, bestStreak: 0, tutorialDone: !!old.tutorialDone }; }
   store = Object.assign({ v: 2, days: {}, gear: {}, bestStreak: 0, team: null, jname: "", jnum: 27, sound: true, power: true, sit: "" }, store);
   function save() { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) { /* private mode: play on without saving */ } }
+  // the founder's private link (?founder=<code>) opens every piece of gear on that device. Only a fingerprint of the
+  // code lives here, never the code itself
+  const FOUNDER = "e64933c0ade5c3d3a7f32d3492a8db881423e87427981b4827149c7d28d8e10c";
+  (async () => {
+    const q = new URLSearchParams(location.search), code = q.get("founder");
+    if (!code) return;
+    q.delete("founder"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+      if ([...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("") !== FOUNDER) return;
+      store.founder = true; save(); castKey = ""; if (app.dataset.screen === "home") renderHome();
+    } catch (e) { /* no secure context: nothing to unlock */ }
+  })();
 
   /* ---------- dates (the visitor's local day) ---------- */
   const pad = (n) => String(n).padStart(2, "0");
@@ -50,7 +63,8 @@
     cleats: [{ id: "black", name: "Black", color: "#15171c", rgb: [0.05, 0.05, 0.06], at: 0 }, { id: "white", name: "White", color: "#f1efe8", rgb: [0.92, 0.91, 0.88], at: 14 }, { id: "volt", name: "Volt", color: "#c8ff3d", rgb: [0.72, 1, 0.15], at: 100 }],
   };
   const GEAR_NAME = { bat: "Bats", helmet: "Helmets", gloves: "Batting gloves", cleats: "Cleats" };
-  function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && g.at <= store.bestStreak) || GEAR[k][0]; }
+  const gearBest = () => (store.founder ? Infinity : store.bestStreak); // a founder has it all
+  function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && g.at <= gearBest()) || GEAR[k][0]; }
   function gear3D() { const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, gloves: gearPick("gloves").rgb || null, cleats: gearPick("cleats").rgb }; }
   function gear2D() { return { bat: gearPick("bat").color, helmet: myTeam().a, cleats: gearPick("cleats").color, gloves: gearPick("gloves").color || myTeam().b }; }
 
@@ -137,7 +151,7 @@
     { pitch: { t: "FF", mph: 94, x: 0.05, z: 0.5 }, ring: true, before: "Every pitch leaves a coloured trail for the first third of its flight. Tap Pitch, then watch the ball leave his hand.",
       pause: "See the white streak? White means a four-seam fastball: straight and fast. When you continue, tap the ball as it reaches the plate, right when the orange ring lights up (or press Space).", after: { good: "That's it. Fastball read, swing on time.", bad: "Close. The ring shows the moment: swing right as it lights up." } },
     { pitch: { t: "SL", mph: 86, x: 0.3, z: -0.55 }, before: "Not every pitch is worth swinging at. Tap Pitch and watch the trail.",
-      pause: "A red streak is a slider. This one is diving into the dirt. Don't swing: just let it go by, and it's a ball.", after: { good: "Good take. Laying off pitches like that gets you ahead in the count.", bad: "That slider ended up in the dirt. Next time a red streak starts low, let it go." } },
+      pause: "A red streak is a slider. This one is diving into the dirt: when you continue, watch the ball turn red as it drops below the bottom line of the zone. Don't swing: just let it go by, and it's a ball.", after: { good: "Good take. Laying off pitches like that gets you ahead in the count.", bad: "That slider ended up in the dirt. Next time a red streak starts low, let it go." } },
     { pitch: { t: "FF", mph: 95, x: -0.2, z: 0.82 }, ring: true, before: "Where you tap aims the swing. Right on the ball is a line drive. A little under it lifts it into the air; a little over it chops it on the ground.",
       pause: "White again, and this one's up in the zone. Tap about a fingertip under the ball as it crosses the plate to lift it. The box on the plate is the strike zone.", after: { good: "Lifted. Getting under a high fastball is how home runs happen.", bad: "Aim just under the ball to lift it. Space always swings through the middle of the zone." } },
     { pitch: { t: "CH", mph: 86, x: 0.15, z: 0.35 }, before: "Your turn, no help. Before the pitch you can guess: Sit fastball or Sit off-speed. Guess right and the timing window opens up. This pitcher loves his changeup (blue streak).", after: null },
@@ -157,6 +171,9 @@
   function setPhase(p) { phase = p; app.dataset.phase = p; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
   const innLabel = (ab) => (ab.inning[0] === "T" ? "TOP " : "BOT ") + ab.inning.slice(1);
+  // the score bug's inning: an arrow (up = top, down = bottom) and the number, said in words for screen readers
+  const innBug = (ab) => { const top = ab.inning[0] === "T", n = ab.inning.slice(1);
+    return `<svg class="dg-inn-arw" viewBox="0 0 10 8" aria-hidden="true"><path d="${top ? "M5 0 10 8H0z" : "M0 0h10L5 8z"}"/></svg><span aria-hidden="true">${n}</span><span class="dg-sr">${top ? "Top" : "Bottom"} of the ${n}${["th", "st", "nd", "rd"][(n % 100 >= 11 && n % 100 <= 13) || n % 10 > 3 ? 0 : n % 10]}</span>`; };
   const ordinal = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 
   function show(screen) {
@@ -186,21 +203,29 @@
     const k = today(), d = fromKey(k), st = stats(), sc = S.challenge(k);
     const n = dayNo(k);
     $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "") + (st.winStreak > 1 ? ` · ${st.winStreak} wins in a row` : "");
-    $("homeJam").innerHTML = `Today: <b>${esc((store.days[k] && store.days[k].title) || sc.title)}.</b><br>${esc(sc.goal)}.`; // a day already started keeps the situation it began with
+    $("homeJam").innerHTML = `<b>${esc((store.days[k] && store.days[k].title) || sc.title)}.</b> ${esc(sc.goal)}.`; // a day already started keeps the situation it began with
     const day = store.days[k];
     $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? "Continue today's game" : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
     $("yestBtn").textContent = yd && yd.done ? `Yesterday's result: ${yd.pts} pts` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
-    $("tutBtn").textContent = store.tutorialDone ? "Lesson: 4 guided pitches" : "New here? Learn in 4 pitches";
     setNo(`No. ${n}`, `${MON[d.getMonth()]} ${d.getDate()}`);
     applyTeam();
-    const gs = S.newState(sc);
-    cast(S.nextAB(sc, gs), k);
+    const gs = S.newState(sc), ab0 = S.nextAB(sc, gs);
+    cast(ab0, k);
+    homeBug(ab0);
     if (stage) stage.board({ msg: `No. ${n}`, no: `${MON[d.getMonth()]} ${d.getDate()}` });
     $("dots").innerHTML = ""; $("ptsNum").textContent = day ? sumPts(day.log) : 0;
     tick();
   }
   const sumPts = (log) => log.reduce((a, e) => a + e.pts, 0);
+  // today's jam as a broadcast score bug: inning, score, runners, outs (the sentence under it says it in words)
+  function homeBug(ab) {
+    const me = myTeam(), opp = oppTeam, base = (on, x, y) => `<rect class="${on ? "on" : ""}" x="${x}" y="${y}" width="10" height="10" transform="rotate(45 ${x + 5} ${y + 5})"/>`;
+    $("homeBug").innerHTML = `<span class="dg-bug-inn">${innBug(ab)}</span>` +
+      `<span class="dg-bug-score"><span class="t-us">${esc(me.id)} <b>${ab.us}</b></span><span class="t-them">${esc(opp.id)} <b>${ab.them}</b></span></span>` +
+      `<span><svg class="dg-bases" viewBox="0 0 44 30">${base(ab.runners[1], 17, 2)}${base(ab.runners[2], 5, 14)}${base(ab.runners[0], 29, 14)}</svg></span>` +
+      `<span class="dg-bug-outs">${[0, 1].map((i) => `<i class="${i < Math.min(2, ab.outs) ? "on" : ""}"></i>`).join("")}</span>`;
+  }
   function tick() {
     const t = `Next challenge in ${untilMidnight()}`;
     $("homeNext").textContent = t;
@@ -225,7 +250,8 @@
     $("teams").innerHTML = TM.TEAMS.map((t) => `<button type="button" class="dg-team" role="radio" data-id="${t.id}" aria-checked="${t.id === mine.id}" tabindex="${t.id === mine.id ? 0 : -1}" aria-label="${esc(teamName(t))}" title="${esc(teamName(t))}" style="--a:${t.a};--b:${t.b}"><b>${t.id}</b><small>${t.name}</small></button>`).join("");
     $("jName").value = store.jname || ""; $("jNum").value = String(jerseyNum());
     $("teamSel").innerHTML = teamLine(mine);
-    const best = stats().bestStreak;
+    const best = store.founder ? Infinity : stats().bestStreak;
+    $("lockerNote").textContent = store.founder ? "Founder: every piece of gear is yours. It's just for looks: gear never changes how you hit." : "Gear unlocks with your best streak. It's just for looks: gear never changes how you hit.";
     $("lockerList").innerHTML = Object.keys(GEAR).map((k) => `<div class="dg-lk"><h3>${GEAR_NAME[k]}</h3><div class="dg-lk-row">` +
       GEAR[k].map((g) => {
         const open = g.at <= best, on = gearPick(k).id === g.id;
@@ -328,7 +354,10 @@
     renderSit(ab); renderControls(); renderDots();
     $("abTag").textContent = tut ? `Lesson ${game.ti + 1} of 4` : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
     if (stage) {
-      stage.shot(reduceMQ.matches || !newBatter ? "plate" : "intro", { dur: o.first ? 2.6 : 1.8 });
+      // a new game opens on the crane; each new batter after that gets a close look at the name and number on his back
+      if (reduceMQ.matches || !newBatter) stage.shot("plate");
+      else if (o.first) stage.shot("intro", { dur: 2.6 });
+      else stage.shot("walkup", { v: ab.bi % 2, hold: 2 });
       const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial"), lp = (game.log || [])[revealed() - 1];
       stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut || game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them],
         teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
@@ -349,7 +378,7 @@
 
   function renderSit(ab) {
     const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial");
-    $("sitInn").textContent = innLabel(ab);
+    $("sitInn").innerHTML = innBug(ab);
     $("sitUs").innerHTML = `${me.id} <b>${ab.us}</b>`;
     $("sitThem").innerHTML = `${opp.id} <b>${ab.them}</b>`;
     const outs = Math.min(2, ab.outs);
@@ -359,7 +388,8 @@
     const bt = on.length === 0 ? "Bases empty" : on.length === 3 ? "Bases loaded" : `Runner${on.length > 1 ? "s" : ""} on ${on.join(" and ")}`;
     $("basesTitle").textContent = bt; $("sitBases").setAttribute("aria-label", bt);
     $("sitCount").textContent = ab.count; $("sitCount").setAttribute("aria-label", `Count ${ab.count}`);
-    $("sitHands").textContent = `${ab.ph === "R" ? "Righty" : "Lefty"} on the mound · you bat ${ab.bh === "R" ? "right" : "left"}` + (ab.shift !== "none" ? ` · ${S.SHIFTS[ab.shift]}` : "");
+    $("sitHands").textContent = `${ab.ph}HP · ${ab.bh}HB` + (ab.shift !== "none" ? ` · ${S.SHIFTS[ab.shift]}` : ""); // broadcast shorthand: right-handed pitcher, left-handed batter
+    $("sitHands").setAttribute("aria-label", `${ab.ph === "R" ? "Right" : "Left"}-handed pitcher, you bat ${ab.bh === "R" ? "right" : "left"}` + (ab.shift !== "none" ? `, ${S.SHIFTS[ab.shift]}` : ""));
     const odds = Object.entries(ab.odds).sort((a, b) => b[1] - a[1]);
     $("odds").innerHTML = odds.map(([t, v]) => `<li style="color:${S.PITCHES[t].trail}"><span class="row"><span class="tr" aria-hidden="true"></span><span class="nm">${S.PITCHES[t].short}</span></span><span class="row2"><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}%</b></span></li>`).join("");
   }
@@ -476,16 +506,16 @@
   function outcomeAnim(now) {
     const r = cur.out.res, ab = cur.ab;
     cur.afterAt = now; setPhase("after"); renderControls();
-    let call, color, sub = "";
-    if (r.walkoff) { call = "Walk-off!"; color = "#b07800"; }
-    else if (S.HIT[r.kind]) { call = r.kind === "HR" && r.runs >= 4 ? "Grand slam" : S.HIT[r.kind]; color = r.kind === "HR" ? "#b07800" : "#13803f"; }
-    else if (r.kind === "BB") { call = "Ball four"; color = "#13803f"; }
-    else if (r.kind === "B") { call = "Ball"; color = "#1f6f8b"; }
-    else if (r.kind === "KL" || r.kind === "K") { call = "Strike three"; color = "#b52d25"; }
-    else if (r.kind === "CS" || r.kind === "SW") { call = r.kind === "SW" ? "Swing and miss" : "Strike"; color = "#b52d25"; }
-    else if (r.kind === "F") { call = "Foul ball"; color = "#8a5e00"; }
-    else if (r.kind === "DP") { call = "Double play"; color = "#b52d25"; }
-    else { call = r.label === "Sacrifice fly" ? "Sac fly" : r.label === "RBI groundout" ? "RBI out" : "Out"; color = "#3d4766"; }
+    let call, color, sub = ""; // color: the accent stripe on the call (the words are always white on dark)
+    if (r.walkoff) { call = "Walk-off!"; color = "#ffb000"; }
+    else if (S.HIT[r.kind]) { call = r.kind === "HR" && r.runs >= 4 ? "Grand slam" : S.HIT[r.kind]; color = r.kind === "HR" ? "#ffb000" : "#4ade80"; }
+    else if (r.kind === "BB") { call = "Ball four"; color = "#4ade80"; }
+    else if (r.kind === "B") { call = "Ball"; color = "#5cc8f0"; }
+    else if (r.kind === "KL" || r.kind === "K") { call = "Strike three"; color = "#ff5f56"; }
+    else if (r.kind === "CS" || r.kind === "SW") { call = r.kind === "SW" ? "Swing and miss" : "Strike"; color = "#ff5f56"; }
+    else if (r.kind === "F") { call = "Foul ball"; color = "#ffb84d"; }
+    else if (r.kind === "DP") { call = "Double play"; color = "#ff5f56"; }
+    else { call = r.label === "Sacrifice fly" ? "Sac fly" : r.label === "RBI groundout" ? "RBI out" : "Out"; color = "#9aa6c4"; }
     if (r.walkoff) sub = `${S.HIT[r.kind] || (r.kind === "BB" ? "Walk" : r.banner)}${r.dist && S.HIT[r.kind] ? ` · ${r.dist} ft` : ""} · ${cur.out.gs.us}-${cur.out.gs.them}`;
     else if (r.dist && r.kind !== "F") sub = `${r.dist} ft${r.ev ? ` · ${Math.round(r.ev)} mph` : ""}${r.la != null ? ` · ${Math.round(r.la)}°` : ""}`; // the launch angle shows what aiming under or over did
     else sub = `${ab.pitch.mph} mph ${S.PITCHES[ab.pitch.t].short}`;
@@ -633,7 +663,11 @@
       const call = $("call").style; call.top = v.y - m.top + v.h * 0.26 + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px";
     }
     if (stage) {
-      stage.setView(v, !frame.started); frame.started = true;
+      // on a phone the panel shrinks to one big Swing button while the pitch is on its way: keep the camera framed as it
+      // was, so the picture doesn't slide and zoom under the windup (and back again after)
+      let sv = v;
+      if (scr === "play" && !wideMQ.matches) { if (phase === "windup" || phase === "flight" || phase === "after") sv = frame.idleView || v; else frame.idleView = v; }
+      stage.setView(sv, !frame.started); frame.started = true;
       st.quality = quality;
       const out = stage.frame(now, st);
       lastOut = out;
@@ -674,13 +708,21 @@
   }
   function zoneAt(st, out) { // a faint strike zone on the plate while you hit
     const z = $("zone");
-    const on = out && cur && app.dataset.screen === "play" && (phase === "idle" || phase === "windup" || phase === "flight") && $("result").hidden;
+    const on = out && cur && app.dataset.screen === "play" && (phase === "idle" || phase === "windup" || phase === "flight") && $("result").hidden
+      && !(stage && stage.shotState && (stage.shotState.name === "walkup" || stage.shotState.name === "intro")); // not over the batter's back on the walk-up
     z.classList.toggle("is-on", !!on);
+    // the band below the knees lights up once the pitch has dropped under them
+    z.classList.toggle("is-low", !!on && phase === "flight" && st.s != null && st.s > 0.5 && S.pitchPos(cur.ab, Math.min(st.s, 1)).z < S.ZONE.bot);
     if (!on) return;
     const Z = S.ZONE, mr = $("main").getBoundingClientRect();
-    const pts = [[-Z.hw, Z.top], [Z.hw, Z.top], [Z.hw, Z.bot], [-Z.hw, Z.bot]].map(([x, h]) => project({ x, y: 0.7, z: h }));
+    // the zone, plus the band below it down to the dirt: a pitch heading into the red band is low (a ball), so a curve
+    // that dips can be read against a solid knee line instead of guessed at
+    const pts = [[-Z.hw, Z.top], [Z.hw, Z.top], [Z.hw, Z.bot], [-Z.hw, Z.bot], [Z.hw, 0], [-Z.hw, 0]].map(([x, h]) => project({ x, y: 0.7, z: h }));
     if (pts.some((p) => !p)) return z.classList.remove("is-on");
-    $("zoneP").setAttribute("points", pts.map((p) => `${(p[0] - mr.left).toFixed(1)},${(p[1] - mr.top).toFixed(1)}`).join(" "));
+    const xy = pts.map((p) => [(p[0] - mr.left).toFixed(1), (p[1] - mr.top).toFixed(1)]), list = (ix) => ix.map((i) => xy[i].join(",")).join(" ");
+    $("zoneP").setAttribute("points", list([0, 1, 2, 3]));
+    $("zoneLow").setAttribute("points", list([3, 2, 4, 5]));
+    const k = $("zoneKnee"); k.setAttribute("x1", xy[3][0]); k.setAttribute("y1", xy[3][1]); k.setAttribute("x2", xy[2][0]); k.setAttribute("y2", xy[2][1]);
   }
 
   /* ---------- pause (tab hidden, or the tutorial coach) ---------- */
@@ -707,7 +749,10 @@
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { pause("hidden"); SND.pause(); } else SND.resume(); });
 
+  const noKeys = matchMedia("(hover: none) and (pointer: coarse)"); // a phone or tablet: don't mention the Space bar
+  const keyless = (t) => (noKeys.matches ? t.replace(/ \(or press Space\)/g, "").replace(/ or press Space/g, "").replace(/\bSpace always swings/g, "The Swing button always swings") : t);
   function coach(h, p, done, btn) {
+    p = keyless(p);
     $("coachH").textContent = h; $("coachP").textContent = p; $("coach").hidden = false;
     $("coachGo").firstChild.textContent = (btn || "Got it") + " ";
     coach.done = done;
@@ -810,6 +855,33 @@
     // older saves didn't keep the jam's name, but each day's jam list is kept (see JAM_ERAS in sim.js), so redraw it
     return { title: sc.title, short: sc.short || sc.title };
   }
+  // the ladder: 50 big-leaguers to compare the day's score with, just for fun. Each rung is about 2% of days for an
+  // average player (simulated), so #1 is roughly a top-2% day and the bottom half is mostly nights the closer won
+  const PRO = [
+    [613, "Shohei Ohtani"], [569, "Aaron Judge"], [555, "Juan Soto"], [539, "Bobby Witt Jr."], [525, "José Ramírez"],
+    [512, "Mookie Betts"], [496, "Freddie Freeman"], [485, "Gunnar Henderson"], [462, "Kyle Tucker"], [449, "Fernando Tatis Jr."],
+    [442, "Julio Rodríguez"], [427, "Yordan Alvarez"], [418, "Corey Seager"], [413, "Francisco Lindor"], [407, "Vladimir Guerrero Jr."],
+    [403, "Bryce Harper"], [384, "Rafael Devers"], [371, "Ronald Acuña Jr."], [341, "Elly De La Cruz"], [299, "Corbin Carroll"],
+    [282, "Jackson Merrill"], [263, "Cal Raleigh"], [251, "Pete Alonso"], [240, "Kyle Schwarber"], [224, "Manny Machado"],
+    [198, "Adley Rutschman"], [127, "Trea Turner"], [101, "Matt Olson"], [72, "Austin Riley"], [59, "Jazz Chisholm Jr."],
+    [48, "Wyatt Langford"], [42, "James Wood"], [38, "Riley Greene"], [35, "Marcus Semien"], [32, "Ozzie Albies"],
+    [30, "William Contreras"], [27, "Bo Bichette"], [25, "Christian Yelich"], [23, "Mike Trout"], [22, "Paul Goldschmidt"],
+    [21, "Jose Altuve"], [19, "Dansby Swanson"], [18, "Andrés Giménez"], [16, "Ketel Marte"], [14, "Seiya Suzuki"],
+    [12, "Willy Adames"], [10, "CJ Abrams"], [6, "Steven Kwan"], [3, "Nico Hoerner"], [0, "Luis Arraez"]];
+  const PRO_WHY = (rank) => rank <= 5 ? "an MVP-type night" : rank <= 15 ? "an All-Star night" : rank <= 25 ? "a big night when it counted"
+    : rank <= 35 ? "solid, grown-up at-bats" : rank <= 45 ? "you battled; it didn't fall your way" : "even the best have nights like this";
+  const proRank = (pts) => PRO.findIndex(([min]) => pts >= min) + 1;
+  function proLike(pts) { const k = proRank(pts); return `MLB comparison: #${k} of ${PRO.length}, ${PRO[k - 1][1]}. ${PRO_WHY(k)[0].toUpperCase() + PRO_WHY(k).slice(1)}.`; }
+  // the whole ladder, your rung marked, with the score each one takes
+  function proLadder(pts) {
+    const k = proRank(pts);
+    return PRO.map(([min, who], i) => `<li class="${i + 1 === k ? "is-you" : ""}"${i + 1 === k ? ' aria-current="true"' : ""}><span class="r">${i + 1}</span><span class="w">${esc(who)}${i + 1 === k ? " <em>· you</em>" : ""}</span><span class="p">${min ? min + "+" : "0+"}</span></li>`).join("");
+  }
+  // the Copy button: just the day's score and the current play streak
+  function copyText(no, sum) {
+    const n = stats().streak;
+    return `Dingers No. ${no} · ${sum.pts} pts · ${n ? `${n}-day streak` : "no streak yet"}\nnathanskown.dev/dingers`;
+  }
   function shareText(no, log, sum, sc, live) {
     const em = paOf(log).map((pa) => pa.map((e) => S.emoji(e.res)).join("")).join(" ");
     const st = stats(), streak = live && st.winStreak > 1 ? ` · ${st.winStreak}-day win streak` : "";
@@ -839,11 +911,15 @@
       $("dKey").textContent = S.EMOJI_KEY.map(([e, w]) => `${e} ${w}`).join("  ·  ");
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
       $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
+      $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut;
+      $("dLadder").hidden = tut; if (!tut) { $("dLadderList").innerHTML = proLadder(sum.pts); $("dLadder").open = false; }
       $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, p = pa.reduce((a, e) => a + e.pts, 0); return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => S.emoji(e.res)).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>`; }).join("");
       $("shareBtn").textContent = tut ? "Play today's challenge" : prac ? "New random jam" : "Share";
       $("shareBtn").dataset.text = tut || prac ? "" : shareText(no, log, sum, game.sc, game.day && game.day.live !== false);
       $("shareMsg").textContent = "";
       $("dStatsBtn").hidden = tut || prac;
+      $("copyBtn").hidden = tut || prac; $("copyBtn").dataset.text = tut || prac ? "" : copyText(no, sum); $("copyBtn").textContent = "Copy";
+      document.querySelector(".dg-day-btns").classList.toggle("has-copy", !(tut || prac));
       show("day"); $("dots").innerHTML = ""; tick();
       if (!tut) countTo($("dScore"), sum.pts, 1400); else $("dScore").textContent = "4/4";
       $("dScore").nextElementSibling.textContent = tut ? " lessons" : "pts";
@@ -936,6 +1012,16 @@
   $("calPrev").addEventListener("click", () => moveCal(-1));
   $("calNext").addEventListener("click", () => moveCal(1));
   $("shareBtn").addEventListener("click", share);
+  $("dLadder").addEventListener("toggle", () => { // open on your rung
+    const me = $("dLadderList").querySelector(".is-you"), ol = $("dLadderList");
+    if ($("dLadder").open && me) ol.scrollTop = me.offsetTop - ol.offsetTop - ol.clientHeight / 2 + me.clientHeight / 2;
+  });
+  $("copyBtn").addEventListener("click", async () => {
+    const b = $("copyBtn"), text = b.dataset.text, msg = $("shareMsg");
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; msg.textContent = "Score and streak copied. Paste it anywhere."; }
+    catch (e) { msg.textContent = text; } // no clipboard here: show it, so it can be copied by hand
+    setTimeout(() => { b.textContent = "Copy"; }, 2000);
+  });
   $("pitchBtn").addEventListener("click", (e) => (phase === "idle" ? throwPitch() : swing(stampOf(e), true, null)));
   // on a phone the big Swing button swings the moment your finger lands, like a tap on the field
   $("pitchBtn").addEventListener("pointerdown", (e) => {

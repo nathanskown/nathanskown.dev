@@ -243,6 +243,9 @@
     vec3 trk=vec3(.21,.14,.095)*(.85+.25*fbm(q*.4)); // the warning track: dark crushed brick
     vec3 c=mix(grass, clay, dirt);
     c=mix(c, trk, track);
+    // outside the park (beyond the outfield wall, and behind the stands): a concourse of dark concrete, never grass
+    float outP = fair ? soft(r-(wallR+1.5),aw) : max(soft(length(q-vec2(0.,55.))-240.,aw)*soft(110.-q.y,aw), soft(r-470.,aw)); // foul ground down the lines stays grass
+    c=mix(c, vec3(.06,.062,.07)*(.85+.3*fbm(q*.2)), outP);
     // edge softening: a lip where grass meets clay
     spec = mix(mix(.08,.03,dirt),.015,track); // the track is matte: no sheen washing it out at low angles
     // chalk: foul lines, batter's boxes, catcher's box, coach boxes
@@ -392,7 +395,7 @@
     else if(uMode==6){ o=vec4(texture(uTex,vU+vec2(uP.x,0.)).rgb*uEmis.x*uOut,dc()); return; }
     else if(uMode==8){ vec3 p=normalize(vL); float th=atan(p.z,p.x); float sm=p.y-.62*cos(2.*th)*sqrt(max(0.,1.-p.y*p.y))*.95;
       float seam=line(sm,.09); float st=step(.5,fract(th*14.))*line(sm,.16)*(1.-seam);
-      base=mix(vec3(.95,.93,.88), vec3(.78,.1,.1), max(seam*.85,st)); }
+      base=mix(vec3(.95,.93,.88), vec3(.78,.1,.1), max(seam*.85,st))*uColor; } // tinted red when a pitch dives under the knees
     else if(uMode==11){ // safety netting: a diamond mesh of thin dark cord. Up close the cords show; once they're finer
       // than a pixel the net becomes the faint veil it looks like from the stands
       vec2 q=vU*uP.xy; vec2 d=vec2(q.x+q.y,q.x-q.y); vec2 fw=max(fwidth(d),1e-4);
