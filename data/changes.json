@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T01:48:28+00:00",
+ "updated": "2026-12-15T02:28:23+00:00",
  "items": [
+  {
+   "at": "2026-12-15T02:28:04+00:00",
+   "msg": "Dingers: smoother plate shadows, distant skyline, structured stands, backstop net, night grass"
+  },
   {
    "at": "2026-12-15T01:48:06+00:00",
    "msg": "Dingers: smoother hands, livelier skin, dust, grass blades, moths in the lights"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T15:18:22+00:00",
    "msg": "Dingers: realistic rules, phone framing and playtest fixes"
-  },
-  {
-   "at": "2026-12-14T05:09:59+00:00",
-   "msg": "Dingers: real glove, catcher gear, hands and uniform detail"
   }
  ]
 }
