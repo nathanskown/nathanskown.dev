@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T03:19:46+00:00",
+ "updated": "2026-12-15T04:07:10+00:00",
  "items": [
+  {
+   "at": "2026-12-15T04:06:53+00:00",
+   "msg": "Dingers: outs end in a glove; camera flashes as small fading pops"
+  },
   {
    "at": "2026-12-15T03:19:25+00:00",
    "msg": "Dingers: fewer hits from Dec 16 with eased jams; shorter Continue button; flat home backdrop off the title"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T16:39:06+00:00",
    "msg": "Dingers: fielders chase, catch and throw; real club looks; smoother on slow phones"
-  },
-  {
-   "at": "2026-12-14T16:05:15+00:00",
-   "msg": "Dingers: fix mirrored lighting, framing, two-out days and balance"
   }
  ]
 }
