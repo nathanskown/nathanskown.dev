@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T04:47:27+00:00",
+ "updated": "2026-12-15T04:56:20+00:00",
  "items": [
+  {
+   "at": "2026-12-15T04:55:52+00:00",
+   "msg": "Dingers: stop the camera jolt at every pitch on phones"
+  },
   {
    "at": "2026-12-15T04:47:05+00:00",
    "msg": "Dingers: new home, broadcast graphics, jersey close-ups, 50-player ladder, fixes"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T17:18:06+00:00",
    "msg": "Dingers: batter runs it out, park home-run shows, two-strike nudge, fuller flat view"
-  },
-  {
-   "at": "2026-12-14T17:07:23+00:00",
-   "msg": "Dingers: base runners, steadier daily difficulty, batting-glove colours, lighter phone load"
   }
  ]
 }
