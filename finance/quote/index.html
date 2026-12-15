@@ -368,7 +368,7 @@ class Component extends DCLogic {
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
       nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Not scheduled yet',
-      nextWhen: N ? (N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : 'Dates appear about two weeks ahead',
+      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : 'Dates appear about two weeks ahead',
       nextEst: N && N.est !== null ? F.usd(N.est, 2) : '—', nextN: N && N.nEst ? String(N.nEst) : '—',
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })

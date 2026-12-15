@@ -91,6 +91,26 @@ class Clock:
         return f"{self.ny:%a %b %d %I:%M %p} New York ({words[self.state]})"
 
 
+# ---------------------------------------------------------------- refresh timetable
+RUN_GRACE = timedelta(minutes=30)   # time for a run to finish and deploy
+
+
+def last_refresh_due(now_utc, daily=True):
+    """Start of the newest refresh-finance run that should be live by now (cron lines in refresh-finance.yml):
+    the market job at :07 from 13 to 21 UTC and 21:37 on trading days, plus (daily=True) the 11:17 UTC daily job.
+    Overnight nothing runs, so a check made then must not expect data newer than the evening's last run."""
+    t = now_utc - RUN_GRACE
+    for back in range(12):
+        d = (t - timedelta(days=back)).date()
+        slots = [(11, 17)] if daily else []
+        if trading_day(d):
+            slots += [(h, 7) for h in range(13, 22)] + [(21, 37)]
+        due = [x for x in (datetime(d.year, d.month, d.day, h, m, tzinfo=timezone.utc) for h, m in slots) if x <= t]
+        if due:
+            return max(due)
+    return t
+
+
 # ---------------------------------------------------------------- helpers
 def parse_ts(v):
     """ISO string or epoch seconds -> aware UTC datetime (None if missing)."""
@@ -265,7 +285,9 @@ def check_digest(clock, g, ed, d, src, r):
     story = auto.get("story") or {}
     words = json.dumps(story) + " " + (auto.get("tone") or "")
 
-    if clock.is_trading_day and clock.ny.time() >= time(8, 0) and gdate and gdate < clock.today.isoformat():
+    # today's edition is due once the day's first market run has had time to land, not from midnight
+    built = last_refresh_due(clock.utc, daily=False).astimezone(NY).date()
+    if clock.is_trading_day and built == clock.today and gdate and gdate < clock.today.isoformat():
         r.stale(page, f"Digest is dated {gdate}; today is {clock.today}", "check the digest job in refresh-finance")
 
     if clock.state in ("open", "post") and clock.minutes_since_open() > 75:
@@ -325,7 +347,10 @@ def check_earnings(clock, e, g, r):
         return r.stale(page, f"earnings.json could not be read ({e['__error__']})")
     today = clock.today.isoformat()
     t = clock.ny.time()
-    past, bmo, amc = [], [], []
+    # The pages move a company to "reported, results pending" on their own once its report time passes (F.reportPassed).
+    # The file catches up at the next refresh, so a leftover row is a fault only if a refresh was due after that time.
+    due = last_refresh_due(clock.utc).astimezone(NY)
+    waiting, past, bmo, amc = [], [], [], []
     rows = [("Upcoming", x) for x in e.get("upcoming") or []] + [("Digest 'reporting today'", x) for x in (g or {}).get("reportingToday") or []]
     for where, x in rows:
         if x.get("eps") is not None:
@@ -334,6 +359,12 @@ def check_earnings(clock, e, g, r):
         if where.startswith("Digest") and digest_shows_reported(x, today, t):
             continue
         lab = f"{x.get('sym')} ({x.get('date')} {x.get('when') or '?'}) in {where}"
+        is_bmo = (x.get("when") or "").upper() == "BMO"
+        if x.get("date"):
+            reported = datetime.combine(date.fromisoformat(x["date"]), OPEN if is_bmo else time(17, 30), NY)
+            if due < reported <= clock.ny:
+                waiting.append(lab)
+                continue
         if x.get("date") and x["date"] < today:
             past.append(lab)
         elif x.get("date") == today and (x.get("when") or "").upper() == "BMO" and t >= OPEN:
@@ -351,7 +382,8 @@ def check_earnings(clock, e, g, r):
     if unknown:
         r.warn(page, f"today's reporters with unknown timing (shows '—'): {', '.join(unknown)}")
     if not (past or bmo or amc):
-        r.ok(page, "no already-reported companies in Upcoming")
+        r.ok(page, "reported since the last refresh, shown on the pages as 'results pending': " + "; ".join(waiting) if waiting
+             else "no already-reported companies in Upcoming")
 
 
 # File -> (what writes it, max age in minutes that's normal, when that limit applies)
