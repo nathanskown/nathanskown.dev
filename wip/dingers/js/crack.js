@@ -11,7 +11,7 @@
      off the stands and the outfield a third of a second and more later: the slapback that makes a homer sound huge.
 
    Everything is worked out from the hit itself (exit speed, quality, launch angle), so a barrel and a jam never
-   sound alike, and the same hit always makes the same sound. Rendered once per kind of hit and cached. */
+   sound alike, and the same hit always makes the same sound. A set of them is made ahead of time (see "the ready-made set"). */
 (function (root) {
   "use strict";
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -147,17 +147,68 @@
     if (!b) { b = toBuffer(ctx, render(ctx.sampleRate, o)); if (cache.size > 40) cache.delete(cache.keys().next().value); cache.set(k, b); }
     return b;
   }
+  // plays a buffer at `when` on the audio clock (now if it's missing or past). Returns a handle, so a sound that's been
+  // lined up can be called off
   function playBuf(ctx, dest, b, gain, when) {
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = 0.985 + Math.random() * 0.03; g.gain.value = gain;
-    s.connect(g).connect(dest); s.start(when || ctx.currentTime);
+    const t = Math.max(when || 0, ctx.currentTime);
+    s.connect(g).connect(dest); s.start(t);
+    return { when: t, started: () => ctx.currentTime >= t, stop() { try { s.stop(); } catch (e) { /* already over */ } g.disconnect(); } };
   }
-  // warm the cache with the common hits, so the first crack of the day is on time (call after the audio unlocks)
-  function warm(ctx) { for (const o of [{ ev: 104, q: 0.95, la: 25, hr: true }, { ev: 96, q: 0.8, la: 12 }, { ev: 84, q: 0.6, la: 5 }, { ev: 74, q: 0.45, la: -5 }, { kind: "foul", ev: 80, q: 0.6 }, { kind: "tip", q: 0.45 }]) buffer(ctx, o); }
+
+  /* ---- the ready-made set ----
+     Rendering a crack takes 5 to 20 ms on a laptop and several times that on a phone, and half of all good swings are
+     tapped as the ball arrives, so there is no time to render then. Instead a set covering the range of real hits is
+     rendered beforehand in a background worker (this same file), and each hit plays its nearest match, with the volume
+     set for its own exit speed. A hit far from all of them still gets its own render. */
+  const PLAYS = [[62, 0.57], [68, 0.57], [73, 0.57], [76, 0.64], [81, 0.62], [81, 0.7], [86, 0.72], [89, 0.78], [93, 0.82], [93, 0.88], [98, 0.88], [99, 0.95], [104, 0.93], [109, 0.96]];
+  const SET = PLAYS.map(([ev, q]) => ({ kind: "play", ev, q, la: 10 }))
+    .concat([[97, 0.88], [102, 0.91], [105, 0.95], [110, 0.97]].map(([ev, q]) => ({ kind: "play", ev, q, la: 26, hr: true })),
+      [[82, 0.5], [87, 0.68], [92, 0.88]].map(([ev, q]) => ({ kind: "foul", ev, q, la: 15 })), [[78, 0.32], [82, 0.48]].map(([ev, q]) => ({ kind: "tip", ev, q, la: 15 })));
+  const MITTS = [78, 81, 84, 87, 90, 93, 96, 99];
+  const ready = [], mitts = []; // { o, b }
+  let started = false;
+  const isBig = (o) => (o.kind || "play") === "play" && !!(o.hr || (o.ev >= 100 && o.la >= 15 && o.la <= 40)); // as in render()
+  const loudness = (ev) => 0.45 + 0.55 * clamp((ev - 50) / 60, 0.15, 1);
+  function nearest(o) {
+    const kind = o.kind || "play", big = isBig(o), ev = o.ev == null ? 92 : o.ev, q = o.q == null ? 0.75 : o.q; let best = null, d = 1e9;
+    for (const r of ready) {
+      if (r.o.kind !== kind || isBig(r.o) !== big) continue;
+      const de = Math.abs(r.o.ev - ev), dq = Math.abs(r.o.q - q), x = de / 6 + dq / 0.1;
+      if (kind !== "tip" && (de > 9 || dq > 0.15)) continue; // a tip is a tick whatever its numbers
+      if (x < d) { d = x; best = r; }
+    }
+    return best && { b: best.b, gain: kind === "tip" ? 1 : loudness(ev) / loudness(best.o.ev) };
+  }
+  // prepare the set (call after the audio unlocks). Without workers, one at a time in the page's idle moments
+  const SRC = typeof document !== "undefined" && document.currentScript ? document.currentScript.src : "";
+  function warm(ctx) {
+    if (started) return; started = true;
+    const take = (i, ch) => { const b = toBuffer(ctx, ch); if (i < SET.length) ready.push({ o: SET[i], b }); else mitts.push({ mph: MITTS[i - SET.length], b }); };
+    const all = SET.length + MITTS.length; let next = 0, slow = false;
+    const idle = root.requestIdleCallback ? (f) => root.requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 120);
+    const onPage = () => { if (slow) return; slow = true; const step = () => { if (next >= all) return; const i = next++; take(i, one(ctx.sampleRate, i)); idle(step); }; idle(step); };
+    try {
+      const w = new Worker(SRC);
+      w.onmessage = (e) => { if (slow) return; next = e.data.i + 1; take(e.data.i, [e.data.l, e.data.r]); if (next >= all) w.terminate(); };
+      w.onerror = () => { w.terminate(); onPage(); };
+      w.postMessage({ sr: ctx.sampleRate });
+    } catch (e) { onPage(); }
+  }
+  const one = (sr, i) => (i < SET.length ? render(sr, SET[i]) : renderMitt(sr, { mph: MITTS[i - SET.length] }));
+  if (typeof WorkerGlobalScope !== "undefined" && root instanceof WorkerGlobalScope) { // this file running as the worker
+    root.onmessage = (e) => { for (let i = 0; i < SET.length + MITTS.length; i++) { const [l, r] = one(e.data.sr, i); root.postMessage({ i, l, r }, [l.buffer, r.buffer]); } };
+    return;
+  }
 
   const api = {
-    render, renderMitt, warm,
-    play(ctx, dest, o, when) { if (ctx) playBuf(ctx, dest, buffer(ctx, o || {}), 1.25, when); },
-    mitt(ctx, dest, mph, when) { if (!ctx) return; const k = `mitt|${Math.round(mph || 92)}`; let b = cache.get(k); if (!b) { b = toBuffer(ctx, renderMitt(ctx.sampleRate, { mph })); cache.set(k, b); } playBuf(ctx, dest, b, 1, when); },
+    render, renderMitt, warm, readyCount: () => ready.length + mitts.length,
+    play(ctx, dest, o, when) { if (!ctx) return null; o = o || {}; const n = cache.has(keyOf(o)) ? null : nearest(o); return playBuf(ctx, dest, n ? n.b : buffer(ctx, o), 1.25 * (n ? n.gain : 1), when); },
+    mitt(ctx, dest, mph, when) {
+      if (!ctx) return null; mph = mph || 92;
+      const n = mitts.slice().sort((a, b) => Math.abs(a.mph - mph) - Math.abs(b.mph - mph))[0]; if (n && Math.abs(n.mph - mph) <= 4) return playBuf(ctx, dest, n.b, 1, when);
+      const k = `mitt|${Math.round(mph)}`; let b = cache.get(k); if (!b) { b = toBuffer(ctx, renderMitt(ctx.sampleRate, { mph })); cache.set(k, b); } return playBuf(ctx, dest, b, 1, when);
+    },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCrack = api;

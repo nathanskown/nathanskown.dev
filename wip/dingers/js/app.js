@@ -157,7 +157,7 @@
   }
 
   /* ---------- the tutorial: four scripted pitches ---------- */
-  const TUT_SC = { key: "tutorial", title: "Practice", goal: "Learn the trail, the timing and the aim", inn: 9, us: 3, them: 4, outs: 1, runners: [0, 1, 0], count: [1, 1], ph: "R", velo: 95, kind: "Practice", mix: { FF: 60, SL: 25, CH: 15 }, lineup: ["R"], startBehind: true };
+  const TUT_SC = { key: "tutorial", title: "Tutorial", goal: "Learn the trail, the timing and the aim", inn: 9, us: 3, them: 4, outs: 1, runners: [0, 1, 0], count: [1, 1], ph: "R", velo: 95, kind: "Tutorial", mix: { FF: 60, SL: 25, CH: 15 }, lineup: ["R"], startBehind: true };
   const TUT = [
     { pitch: { t: "FF", mph: 94, x: 0.05, z: 0.5 }, ring: true, before: "Every pitch leaves a coloured trail for the first third of its flight. Tap Pitch, then watch the ball leave his hand.",
       pause: "See the white streak? White means a four-seam fastball: straight and fast. When you continue, tap the ball as it reaches the plate, right when the orange ring lights up (or press Space).", after: { good: "That's it. Fastball read, swing on time.", bad: "Close. The ring shows the moment: swing right as it lights up." } },
@@ -347,8 +347,8 @@
   function startTutorial(thenPlay) {
     if (!store.team) return openClub("uni", () => startTutorial(true));
     game = { mode: "tutorial", key: null, sc: TUT_SC, gs: S.newState(TUT_SC), log: [], ti: 0, thenPlay: !!thenPlay };
-    setNo("Practice", "");
-    if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
+    setNo("Tutorial", "");
+    if (field) { field.setDay("TUTORIAL"); field.jersey = String(jerseyNum()); }
     show("play"); setupPitch({ first: true });
   }
   function record(ab, inp, out) {
@@ -378,11 +378,11 @@
       else if (o.first) stage.shot("intro", { dur: 2.6 });
       else stage.shot("walkup", { v: ab.bi % 2, hold: 2 });
       const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial"), lp = (game.log || [])[revealed() - 1];
-      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut || game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them],
+      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut ? "TUTORIAL" : game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them],
         teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
     }
     if (newBatter && !o.quiet) {
-      const sub = tut ? "Practice" : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
+      const sub = tut ? "Tutorial" : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
       wipe(tut ? `Lesson ${game.ti + 1}` : o.first ? (game.mode === "practice" ? "Practice" : `No. ${dayNo(game.key)}`) : `Batter ${ab.bi + 1}`, o.first && game.mode === "practice" ? game.sc.title : sub);
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
@@ -504,7 +504,18 @@
     cur.swingAt = performance.now() - SWING_MS * 0.42;
     SND.play("whoosh");
     resolve();
+    lineUpCrack();
   }
+  /* the crack of the bat, set on the audio clock the moment you swing (the rules have already made the call), so it lands
+     exactly when the ball reaches the plate instead of on whichever frame comes next. The tutorial can stop a pitch in
+     mid-air and throw it again, so there the crack waits for the ball (see playState) */
+  const hitBall = () => !!(cur && cur.out && cur.input && cur.input.action === "swing" && (cur.out.res.contact || cur.out.res.kind === "F"));
+  const crackOf = (r) => ({ kind: r.kind === "F" ? (r.why === "tip" ? "tip" : "foul") : "play", ev: r.ev == null ? 70 + 25 * (r.q || 0.5) : r.ev, q: r.q, la: r.la, hr: r.kind === "HR" });
+  function lineUpCrack() {
+    if (!hitBall() || cur.crack || cur.sfx.contact || game.mode === "tutorial") return;
+    cur.crack = SND.crackAt(crackOf(cur.out.res), cur.idealAt);
+  }
+  function dropCrack() { if (cur && cur.crack && !cur.crack.started()) { cur.crack.stop(); cur.crack = null; } }
   function take() {
     if (phase !== "flight" || cur.input || paused) return;
     cur.input = { action: "take" };
@@ -688,7 +699,7 @@
       // sounds on contact or the catch
       if (cur.out && s >= 1 && !cur.sfx.contact) {
         cur.sfx.contact = true;
-        if (st.hit) { const r = cur.out.res; SND.play("crack", { kind: r.kind === "F" ? (r.why === "tip" ? "tip" : "foul") : "play", ev: r.ev == null ? 70 + 25 * (r.q || 0.5) : r.ev, q: r.q, la: r.la, hr: r.kind === "HR" }); }
+        if (st.hit && !cur.crack) SND.play("crack", crackOf(cur.out.res));
       }
       if (s >= 1.06 && !cur.sfx.pop && !st.hit) { cur.sfx.pop = true; SND.play("pop", cur.ab.pitch.mph); }
       if (phase === "flight" && !cur.input && now >= cur.endAt) take();
@@ -816,6 +827,7 @@
   function pause(why) {
     if (paused || (phase !== "windup" && phase !== "flight")) return;
     paused = { at: performance.now(), why };
+    dropCrack();
     if (why === "hidden") $("pauseBox").hidden = false;
   }
   function resume() {
@@ -824,6 +836,7 @@
     cur.t0 += shift; cur.releaseAt += shift; cur.idealAt += shift; cur.endAt += shift;
     if (cur.swingAt != null) cur.swingAt += shift;
     paused = null; $("pauseBox").hidden = true; $("coach").hidden = true;
+    lineUpCrack();
     $("field").focus({ preventScroll: true });
   }
   // the tutorial's mid-pitch lesson: after "Got it", the pitch is thrown again from his hand, so there's time to react
@@ -985,7 +998,7 @@
       const tut = game.mode === "tutorial";
       const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.day && game.day.done ? endOf(game.day) : game.gs.end);
       const prac = game.mode === "practice", no = tut || prac ? null : dayNo(game.key);
-      if (tut) $("dTitle").textContent = "Practice complete";
+      if (tut) $("dTitle").textContent = "Tutorial complete";
       else if (prac) {
         if (!game.counted) { game.counted = true; practiceRun.played++; if (sum.end === "win") practiceRun.won++; }
         $("dTitle").textContent = `Practice · ${practiceRun.won} of ${practiceRun.played} jam${practiceRun.played === 1 ? "" : "s"} won this visit · not saved`;
@@ -1028,14 +1041,14 @@
       document.querySelector(".dg-day-btns").classList.toggle("is-tut", tut);
       $("ptsNum").textContent = tut ? 0 : sum.pts;
       if (stage) {
-        stage.board({ big: tut ? "GRADUATED" : sum.headline.toUpperCase(), sub: tut ? "PRACTICE" : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
+        stage.board({ big: tut ? "GRADUATED" : sum.headline.toUpperCase(), sub: tut ? "TUTORIAL" : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
         if ((tut || sum.end === "win") && !reduceMQ.matches) { stage.fireworks(); SND.play("boom"); SND.play("roar", true); }
         else SND.play(sum && sum.end === "lose" ? "groan" : "roar", false);
       }
       $("day").focus({ preventScroll: true });
-      say(`${$("dTitle").textContent}. ${tut ? "Practice complete." : `${resultLine(sum)}. ${sum.pts} points. ${sum.rank}.`}`);
+      say(`${$("dTitle").textContent}. ${tut ? "Tutorial complete." : `${resultLine(sum)}. ${sum.pts} points. ${sum.rank}.`}`);
     };
-    if (app.dataset.screen === "play") wipe("Final", game.mode !== "daily" ? "Practice" : `No. ${dayNo(game.key)}`, go);
+    if (app.dataset.screen === "play") wipe("Final", game.mode === "tutorial" ? "Tutorial" : game.mode !== "daily" ? "Practice" : `No. ${dayNo(game.key)}`, go);
     else go();
   }
   async function share() {
@@ -1211,7 +1224,7 @@
     if (phase === "windup" || phase === "flight" || phase === "after") return; // finish the pitch first
     if (paused) return;
     cancelAnimationFrame(filmT); clearTimeout(autoT);
-    cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true;
+    dropCrack(); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true;
     show("home"); renderHome();
     $("playBtn").focus({ preventScroll: true });
   }

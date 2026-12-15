@@ -3,10 +3,23 @@
   "use strict";
   let ctx = null, master = null, crowd = null, crowdGain = null, on = true, noiseBuf = null;
   let murmurGain = null, cheerGain = null, groanGain = null, bed = null;
+  const LIMIT_TRIM = 0.73;
+  // a moment on the page's clock (performance.now) as a moment on the audio clock, less the time sound takes to reach the
+  // speaker, so it's heard when the picture shows it
+  function audioTime(at) {
+    const lag = Math.min(0.12, Math.max(0, ctx.outputLatency || ctx.baseLatency || 0));
+    return ctx.currentTime + (at - performance.now()) / 1000 - lag;
+  }
   function init() {
     if (ctx || !on) return;
     const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.55;
+    // a limiter on the whole mix: a homer's crack, the roar, the organ and the fireworks together used to pass full volume,
+    // which a phone speaker turns into a crackle. Quiet moments pass through unchanged
+    const lim = ctx.createDynamicsCompressor(), trim = ctx.createGain();
+    lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.2;
+    trim.gain.value = LIMIT_TRIM; // undo the limiter's built-in boost
+    master.connect(lim).connect(trim).connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); let b = 0;
     for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = 0.97 * b + 0.03 * w; d[i] = b * 6 + w * 0.15; }
@@ -121,7 +134,7 @@
   const SFX = {
     crack(o) { // the bat: rendered from the hit itself by crack.js (barrel, jam, off the end, foul, tip); the old synth if it's missing
       if (typeof o !== "object" || o === null) o = { kind: "play", ev: o ? 100 : 90, q: 0.8 };
-      if (root.DingersCrack) return root.DingersCrack.play(ctx, master, o);
+      if (root.DingersCrack) return root.DingersCrack.play(ctx, master, o, o.when);
       if (o.kind !== "play") { noise(0.06, 2000, 1.5, 0.7); tone(700, 300, 0.08, 0.25, "triangle"); return; }
       noise(0.09, 2600, 1.2, 1.4); noise(0.05, 5200, 2, 0.8);
       tone(o.ev >= 98 ? 1150 : 900, 380, 0.12, 0.5, "triangle"); tone(240, 120, 0.18, 0.4, "sine");
@@ -142,8 +155,11 @@
     swish() { noise(0.35, 1800, 0.6, 0.2, "highpass"); },
   };
   root.DingersSound = {
-    unlock() { const first = !ctx; init(); if (ctx && ctx.state === "suspended") ctx.resume(); if (first && ctx && root.DingersCrack) (root.requestIdleCallback || setTimeout)(() => root.DingersCrack.warm(ctx), 300); },
+    unlock() { init(); if (ctx && ctx.state === "suspended") ctx.resume(); if (ctx && root.DingersCrack) root.DingersCrack.warm(ctx); }, // warm() only works once, in the background
     play(name, a) { if (!on || !ctx) return; try { SFX[name](a); } catch (e) { /* audio is optional */ } },
+    // line up the crack for the moment the ball reaches the plate (at: performance.now time). Returns a handle with
+    // started() and stop(), or null if there's no sound to play
+    crackAt(o, at) { if (!on || !ctx || ctx.state !== "running" || !root.DingersCrack) return null; try { return SFX.crack(Object.assign({ when: audioTime(at) }, o)) || null; } catch (e) { return null; } },
     get on() { return on; },
     set(v) { on = !!v; if (ctx) { if (on) ctx.resume(); else ctx.suspend(); } else if (on) init(); },
     pause() { if (ctx && ctx.state === "running") ctx.suspend(); },
