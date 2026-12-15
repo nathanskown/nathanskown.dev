@@ -1954,11 +1954,18 @@
   SP.point = function (n, p, col, a, size) { if (n >= 5990) return n; this.pts.set([p[0], p[1], p[2], col[0], col[1], col[2], a, size], n * 8); return n + 1; };
 
   /* ---------- camera director ---------- */
+  const HIGH_CAM = typeof location !== "undefined" && /[?&]cam=high\b/.test(location.search);
   const SHOTS = {
     // the camera sits on the side away from the batter, so his body never hides the far edge of the plate
     // short: a phone turned sideways. A closer, lower camera makes the near plate (and the zone and ball) grow more than
     // the far mound, so they stay at least as big as on an upright phone
-    plate: (bh, wide, short) => { const s = bh === "L" ? -1 : 1; if (short) return { eye: P(s * 1.3, -19, 14), at: P(0, 22, 2.4), fov: 34 }; return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 }; }, // tall screens: room above the pitcher and below the batter
+    // Upright phones and wide screens now use a lower, closer spot: 14 ft up, 18 ft back (was 28 or 23 up, ~30 back).
+    // This doubles the strike zone on a phone and the gap between a knee-high strike and a ball just under it.
+    // Lower than ~12 ft, the catcher's helmet hides the bottom of the zone. 2.2 ft to the side keeps the batter off the plate.
+    // ?cam=high brings back the old camera to compare on a real phone.
+    plate: (bh, wide, short) => { const s = bh === "L" ? -1 : 1; if (short) return { eye: P(s * 1.3, -19, 14), at: P(0, 22, 2.4), fov: 34 };
+      if (HIGH_CAM) return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 };
+      return wide ? { eye: P(s * 2.2, -18, 14), at: P(0, 18, 2.2), fov: 26 } : { eye: P(s * 2.2, -18, 14), at: P(0, 18, 2.2), fov: 29 }; },
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
   };
@@ -2040,7 +2047,11 @@
     }
     this.rawCam = { eye: eye.slice(), at: at.slice(), fov };
     if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker") fov = fovFix(fov); // keep this list in step with free() in SP.shot
-    if (s.name === "plate" || s.name === "punch") [at, fov] = this.fitPlate(eye, at, fov);
+    if (s.name === "plate" || s.name === "punch") {
+      // the intro and walk-up hand over to the plate view without a "from": ease the framing in, or it snaps in one frame
+      const fit = this.fitPlate(eye, at, fov), k = s.name === "plate" && !s.from ? sm(t / 0.6) : 1;
+      at = V.lerp(at, fit[0], k); fov = lerp(fov, fit[1], k);
+    }
     this.baseFov = fov;
     // frame the shot inside the uncovered part of the canvas
     const vw = this.view, H = Math.max(1, this.cv.clientHeight), W = Math.max(1, this.cv.clientWidth);
