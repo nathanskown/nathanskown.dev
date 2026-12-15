@@ -226,6 +226,10 @@
   // the run that matters, so the infield stays back and a grounder scores him. Like the 24-jam deck, it starts the first
   // day nobody has played; if it ships later, move both dates to the first day after it goes live.
   const INFIELD_FROM = "2026-12-18";
+  // rules v7: a hit that ends the game is scored by the real rule (Official Baseball Rule 9.06(f)): the batter gets only as
+  // many bases as the winning run needed, so it's a single with that run on third and at most a double from second. Home
+  // runs count in full. If it ships late, move only this date to the first day after it goes live.
+  const WALKOFF_FROM = "2026-12-18";
   const readEV = (ab, fam) => ((ab.v || 1) >= 4 ? 1 + 0.06 * (1 - famShare(ab, fam)) : READ_EV);
   const readPts = (ab, fam) => ((ab.v || 1) >= 4 ? Math.round(10 + 40 * (1 - famShare(ab, fam))) : READ_PTS);
   // the one decision the situation asks for before the pitch (rules v3 and practice); null when there's nothing to ask
@@ -272,7 +276,7 @@
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
     return { key, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
-      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : isDate(key) && key < WALLBALL_FROM ? 4 : isDate(key) && key < INFIELD_FROM ? 5 : 6,
+      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : isDate(key) && key < WALLBALL_FROM ? 4 : isDate(key) && key < INFIELD_FROM ? 5 : isDate(key) && key < WALKOFF_FROM ? 6 : 7,
       park: PK && isDate(key) && key >= SURPRISE_FROM ? PK.forDay(key) : PK && !isDate(key) ? practicePark(key) : null };
   }
 
@@ -482,6 +486,11 @@
         const ap = approach(ab); if (ap && ap.want === "contact" && swingType(inp) === "contact") { pts += SMART_PTS; res.smart = SMART_PTS; } // spoiled it with the right swing
       } else {
         const r = inPlay(ab, c);
+        if ((ab.v || 1) >= 7 && (r.kind === "2B" || r.kind === "3B") && gs.us + r.runs > gs.them) {
+          // the runner carrying the winning run is the one this many places from the front; he needed 1 base from third, 2 from second, 3 from first
+          const ahead = [2, 1, 0].filter((b) => gs.runners[b]), need = 3 - ahead[gs.them - gs.us];
+          if (need < (r.kind === "2B" ? 2 : 3)) { r.kind = need + "B"; r.label = r.label.replace(/(double|triple)$/, `walk-off ${need === 1 ? "single" : "double"}`); }
+        }
         Object.assign(res, { ev: c.ev, la: c.la, dist: c.dist, spray: c.spray, runs: r.runs, contact: { x: p.x, z: p.z }, kind: r.kind, label: r.label });
         res.hit = !!HIT[r.kind];
         res.banner = HIT[r.kind] || (r.kind === "DP" ? "Double play" : r.prod ? "Productive out" : "Out");
@@ -576,7 +585,7 @@
     else if (pts != null && pts !== sum) add("other", pts - sum);
     return o;
   }
-  const RULES = 6; // bump whenever a change would replay a saved day differently
+  const RULES = 7; // bump whenever a change would replay a saved day differently
   const api = { RULES, approach, READ_FROM, SURPRISE_FROM, famShare, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
     wall, carry, parks: PK, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
