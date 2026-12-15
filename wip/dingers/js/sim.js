@@ -3,6 +3,8 @@
    so every player faces exactly the same jam and is judged the same way. No randomness, no network. */
 (function (root) {
   "use strict";
+  // rules v4: the day's ballpark (parks.js). In the browser it loads first; in node it's required beside this file
+  const PK = root.DingersParks || (typeof require === "function" ? require("./parks.js") : null);
 
   // strike zone in feet: half-width of the plate plus a ball, bottom and top of an average zone
   const ZONE = { hw: 0.83, bot: 1.6, top: 3.4 };
@@ -70,9 +72,26 @@
   // a flat "perfect" window, then a slope to nothing. Sitting on the right pitch family widens both; a wrong guess
   // narrows them by less than a right one widens them, so an informed guess is worth making.
   const SIT_RIGHT = 1.4, SIT_WRONG = 0.88;
-  const sitFactor = (sit, t) => (!sit ? 1 : sit === PITCHES[t].fam ? SIT_RIGHT : SIT_WRONG);
-  // how much a swing's guess and swing type stretch the timing window (inp: { sit, power })
-  const winFactor = (inp, t) => sitFactor(inp.sit, t) * (inp.power === false ? 1.2 : 1);
+  // rules v4 (from SURPRISE_FROM): a guess pays by how bold it was. Sitting on the family he throws most is a small
+  // edge; sitting on the one he rarely throws, and being right, is a big one. A wrong guess costs a little more.
+  // Without this, "always sit on the bigger bar" was free: +10 points of win rate for no thought (Round 11 sims).
+  // A wrong guess has to weaken contact, not just shrink the window: a miss is often cheaper than an easy out, so with
+  // the window alone a coin-flip guess still paid (+3 points of win rate). Tuned so a blind guess is worth about
+  // nothing and reading the mix is worth about 3 points.
+  const SIT_BASE = 0.3, SIT_BOLD = 0.3, SIT_WRONG4 = 0.65, FOOLED_EV = 0.93;
+  // the share (0..1) of the pitcher's mix in this count that belongs to one family
+  function famShare(ab, fam) {
+    if (!ab || !ab.odds) return 0.5;
+    let f = 0, t = 0; for (const k in ab.odds) { t += ab.odds[k]; if (PITCHES[k].fam === fam) f += ab.odds[k]; }
+    return t ? f / t : 0.5;
+  }
+  const sitFactor = (sit, t, ab) => {
+    if (!sit) return 1;
+    if (ab && (ab.v || 1) >= 4) return sit === PITCHES[t].fam ? 1 + SIT_BASE + SIT_BOLD * (1 - famShare(ab, sit)) : SIT_WRONG4;
+    return sit === PITCHES[t].fam ? SIT_RIGHT : SIT_WRONG;
+  };
+  // how much a swing's guess and swing type stretch the timing window (inp: { sit, power }). Pass ab for rules v4.
+  const winFactor = (inp, t, ab) => sitFactor(inp.sit, t, ab) * (inp.power === false ? 1.2 : 1);
   // one window for every device, so a phone and a laptop play the same game and share cards compare fairly
   function perfectWin(touch, sitF) { return 48 * (sitF || 1); }
   function timingQ(dt, touch, sitF) { return clamp(1 - Math.max(0, Math.abs(dt) - perfectWin(touch, sitF)) / (150 * (sitF || 1)), 0, 1); }
@@ -181,6 +200,11 @@
   // third with fewer than two outs wants Lift for the sac fly; two strikes want Contact) with a "Smart swing" bonus.
   // A wrong guess still costs only the narrower window. Earlier days keep the rules they were played under.
   const READ_FROM = "2026-12-17", READ_EV = 1.03, READ_PTS = 25, SMART_PTS = 15;
+  // rules v4: the read bonus scales with how bold the guess was (see SIT_BOLD). It starts the day v3 would have, so
+  // no daily was ever played under v3's free guess. parks.js START must be the same day.
+  const SURPRISE_FROM = "2026-12-17";
+  const readEV = (ab, fam) => ((ab.v || 1) >= 4 ? 1 + 0.06 * (1 - famShare(ab, fam)) : READ_EV);
+  const readPts = (ab, fam) => ((ab.v || 1) >= 4 ? Math.round(10 + 40 * (1 - famShare(ab, fam))) : READ_PTS);
   // the one decision the situation asks for before the pitch (rules v3 and practice); null when there's nothing to ask
   function approach(ab) {
     if (!ab || (ab.v || 1) < 3) return null;
@@ -214,7 +238,8 @@
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
     return { key, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
-      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : 3 };
+      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : 4,
+      park: PK && isDate(key) && key >= SURPRISE_FROM ? PK.forDay(key) : null };
   }
 
   function newState(sc) {
@@ -223,7 +248,10 @@
   const countStr = (gs) => `${gs.b}-${gs.s}`;
 
   // the pitcher's plan for this count: how often he throws a strike, and which pitches he leans on
-  function zoneRate(b, s) {
+  // rules v4 (from SURPRISE_FROM): pitchers miss more when behind, so walks come back toward a real 8%
+  const ZONE_V4 = { "0-0": 0.62, "1-0": 0.68, "2-0": 0.68, "3-0": 0.78, "0-1": 0.5, "1-1": 0.56, "2-1": 0.64, "3-1": 0.68, "0-2": 0.3, "1-2": 0.38, "2-2": 0.48, "3-2": 0.58 };
+  function zoneRate(b, s, key) {
+    if (isDate(key) && key >= SURPRISE_FROM) return ZONE_V4[`${b}-${s}`];
     const t = { "0-0": 0.62, "1-0": 0.68, "2-0": 0.74, "3-0": 0.9, "0-1": 0.5, "1-1": 0.56, "2-1": 0.64, "3-1": 0.78, "0-2": 0.3, "1-2": 0.38, "2-2": 0.48, "3-2": 0.64 };
     return t[`${b}-${s}`];
   }
@@ -250,7 +278,7 @@
     const r = rng(`dingers|${sc.key}|${gs.bi}|${gs.pa}` + (gs.h ? `|${gs.h}` : ""));
     const odds = mixFor(sc, gs.b, gs.s);
     const t = pickW(r, Object.entries(odds).map(([id, w]) => ({ id, w }))).id, P = PITCHES[t];
-    const inZone = r() < zoneRate(gs.b, gs.s);
+    const inZone = r() < zoneRate(gs.b, gs.s, sc.key);
     let x, z;
     if (inZone) { x = -0.85 + r() * 1.7; z = 0.1 + r() * 0.8; }
     else if (P.fam === "os") { x = -1.2 + r() * 2.4; z = -0.62 + r() * 0.5; } // buried below the knees
@@ -260,7 +288,7 @@
     const runners = gs.runners;
     const shift = runners[2] && gs.outs < 2 ? "in" : runners[0] && !runners[2] && sc.them - gs.us === 1 ? "deep" : "none";
     return { inning: "B" + sc.inn, us: gs.us, them: gs.them, outs: gs.outs, runners: runners.slice(), count: countStr(gs), b: gs.b, s: gs.s,
-      ph: sc.ph, bh: sc.lineup[gs.bi % sc.lineup.length], shift, odds, bi: gs.bi, pa: gs.pa, v: sc.v || 1,
+      ph: sc.ph, bh: sc.lineup[gs.bi % sc.lineup.length], shift, odds, bi: gs.bi, pa: gs.pa, v: sc.v || 1, park: sc.park || null,
       pitch: { t, mph, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 } };
   }
 
@@ -273,7 +301,7 @@
     const lift = power && !!inp.lift, LIFT = 0.16, LIFT_HI = 6, LIFT_EV = 1; // the cost: an uppercut meets the ball less squarely, and high pitches go straight up
     const two = (ab.s || 0) >= 2; // two strikes: a contact swing is built to spoil tough pitches
     // a contact swing is shorter, so its timing window is a little wider
-    const sitF = winFactor({ sit: inp.sit, power }, p.t);
+    const sitF = winFactor({ sit: inp.sit, power }, p.t, ab);
     const qt = timingQ(inp.dt, touch, sitF);
     const zoneF = isStrike(p) ? 1 : clamp(0.75 - missBy(p) * 0.9, 0.1, 0.75);
     const under = inp.under == null ? p.z - 0.5 : clamp(inp.under, -1.6, 1.6);
@@ -293,12 +321,13 @@
     let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + (lift ? (under + LIFT) * 25 : under * (under > 0 ? 25 : 22)) + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
     if (lift) { ev -= LIFT_EV; la += LIFT_HI * clamp((p.z - 0.45) / 0.4, 0, 1); }
     const read = (ab.v || 1) >= 3 && !!inp.sit && inp.sit === P.fam; // rules v3: the right guess squares it up better
-    if (read) ev *= READ_EV;
+    if (read) ev *= readEV(ab, P.fam);
+    else if ((ab.v || 1) >= 4 && inp.sit) ev *= FOOLED_EV; // rules v4: fooled, so weaker contact
     const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
     if (la > 72) return { kind: "foul", q, qt, why: "popped back" };
     ev = Math.round(ev * 10) / 10; la = Math.round(la);
-    return { kind: "play", q, qt, ev, la, spray, dist: Math.round(carry(ev, la, ab.v)), read };
+    return { kind: "play", q, qt, ev, la, spray, dist: Math.round(carry(ev, la, ab.v) * (ab.park && PK ? PK.byId[ab.park].carry : 1)), read, readPts: read ? readPts(ab, P.fam) : 0 };
   }
 
   /* runners: [first, second, third] as 0/1. c (the batted ball, optional) decides the close calls: a runner on
@@ -322,7 +351,10 @@
     const outs = ab.outs, run = ab.runners, shift = ab.shift;
     const pull = c.spray < -10, oppo = c.spray > 10, v2 = ab.v >= 2;
     const gap = (w) => Math.abs((((c.spray + 75) % 30) + 30) % 30 - 15) < w; // between outfielders
-    const W = wall(c.spray);
+    // rules v4: the day's park. Its wall at this angle (a lefty's pull side is right field), and how far the ball must carry
+    // to clear it (a tall wall turns line-drive homers into doubles off the wall)
+    const fa = ab.bh === "L" ? -c.spray : c.spray;
+    const W = ab.park && PK ? PK.simWall(ab.park, fa) : wall(c.spray), WH = ab.park && PK ? PK.clearDist(ab.park, fa, c.la) : W;
     let kind, label, prod = false, dp = false, gro = false;
     if (c.la < 10) {
       const hole = Math.abs((((c.spray + 60) % 24) + 24) % 24 - 12) < (v2 ? 3.3 : 3.5); // found a hole between fielders
@@ -333,7 +365,7 @@
       else if (run[2] && outs < 2 && shift !== "in") { kind = "OUT"; label = "RBI groundout"; prod = true; }
       else kind = "OUT", label = c.ev < 75 ? "Weak roller, thrown out" : "Groundout", gro = true;
     } else if (c.la < 24) {
-      if (c.dist >= W) { kind = "HR"; label = "Line-drive home run"; }
+      if (c.dist >= WH) { kind = "HR"; label = "Line-drive home run"; }
       else if (c.dist >= W - 18 && Math.abs(c.spray) >= 22) { kind = "3B"; label = "Liner into the corner, triple"; }
       else if (c.dist >= W - 32 && shift !== "deep") { kind = "2B"; label = "Lined off the wall, double"; }
       else if (c.dist >= W - 32) { kind = "1B"; label = "Lined off the wall, held to a single"; }
@@ -341,7 +373,7 @@
       else if (v2 ? c.ev >= 100 || (c.ev >= 85 && gap(5.3)) : c.ev >= 97 || (c.ev >= 82 && gap(6.5))) { kind = "1B"; label = oppo ? "Line drive single the other way" : pull ? "Line drive single, pulled" : "Line drive single up the middle"; }
       else { kind = "OUT"; label = c.ev >= 88 ? "Lined out, right at him" : "Soft liner, caught"; }
     } else if (c.la <= 45) {
-      if (c.dist >= W) { kind = "HR"; label = "Home run"; }
+      if (c.dist >= WH) { kind = "HR"; label = "Home run"; }
       else if (c.dist >= W - 25 && shift !== "deep") {
         if (Math.abs(c.spray) > 25 && c.dist >= W - 12) { kind = "3B"; label = "Off the wall in the corner, triple"; }
         else { kind = "2B"; label = "Off the wall, double"; }
@@ -402,11 +434,11 @@
     if (inp.action === "take") { if (strike) strikeOne(true); else ball(); }
     else {
       const c = contact(ab, inp);
-      res.timingWord = timingWord(inp.dt, inp.touch, winFactor({ sit: inp.sit, power: !!inp.power }, p.t));
+      res.timingWord = timingWord(inp.dt, inp.touch, winFactor({ sit: inp.sit, power: !!inp.power }, p.t, ab));
       res.q = Math.round(c.q * 100) / 100;
       if (c.kind === "whiff") strikeOne(false);
       else if (c.kind === "foul") {
-        Object.assign(res, { kind: "F", banner: gs.s === 2 ? "Fouled off, still alive" : "Foul ball", contact: { x: p.x, z: p.z }, spray: c.spray == null ? null : c.spray,
+        Object.assign(res, { kind: "F", why: c.why, banner: gs.s === 2 ? "Fouled off, still alive" : "Foul ball", contact: { x: p.x, z: p.z }, spray: c.spray == null ? null : c.spray,
           label: c.why === "tip" ? "Got a piece of it" : c.why === "pulled foul" ? "Way out front, hooked foul" : c.why === "popped back" ? "Fouled straight back" : "Late, sliced foul" });
         if (gs.s < 2) ns.s += 1; else pts += 5;
         const ap = approach(ab); if (ap && ap.want === "contact" && swingType(inp) === "contact") { pts += SMART_PTS; res.smart = SMART_PTS; } // spoiled it with the right swing
@@ -419,7 +451,7 @@
         pts += Math.max(0, Math.round((c.ev - 70) * 0.8)); // hit it hard, get something for it
         if (res.hit) pts += HIT_PTS[r.kind];
         else if (r.prod) { pts += 25; res.prod = true; }
-        if (c.read) { pts += READ_PTS; res.read = READ_PTS; } // rules v3: read it right and put it in play
+        if (c.read) { pts += c.readPts; res.read = c.readPts; } // rules v3: read it right and put it in play
         const ap = approach(ab); if (ap && swingType(inp) === ap.want) { pts += SMART_PTS; res.smart = SMART_PTS; }
         ns.runners = r.after; ns.outs = r.outsAfter; endPA();
       }
@@ -503,9 +535,9 @@
     else if (pts != null && pts !== sum) add("other", pts - sum);
     return o;
   }
-  const RULES = 3; // bump whenever a change would replay a saved day differently
-  const api = { RULES, approach, READ_FROM, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
-    wall, carry, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
+  const RULES = 4; // bump whenever a change would replay a saved day differently
+  const api = { RULES, approach, READ_FROM, SURPRISE_FROM, famShare, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
+    wall, carry, parks: PK, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersSim = api;
 })(typeof self !== "undefined" ? self : this);

@@ -119,13 +119,16 @@
     rise(cheerGain, level * 3, 0.35, secs * 0.3, secs);
   }
   const SFX = {
-    crack(power) { // the bat: a sharp transient plus a woody ring
+    crack(o) { // the bat: rendered from the hit itself by crack.js (barrel, jam, off the end, foul, tip); the old synth if it's missing
+      if (typeof o !== "object" || o === null) o = { kind: "play", ev: o ? 100 : 90, q: 0.8 };
+      if (root.DingersCrack) return root.DingersCrack.play(ctx, master, o);
+      if (o.kind !== "play") { noise(0.06, 2000, 1.5, 0.7); tone(700, 300, 0.08, 0.25, "triangle"); return; }
       noise(0.09, 2600, 1.2, 1.4); noise(0.05, 5200, 2, 0.8);
-      tone(power ? 1150 : 900, 380, 0.12, 0.5, "triangle"); tone(240, 120, 0.18, 0.4, "sine");
+      tone(o.ev >= 98 ? 1150 : 900, 380, 0.12, 0.5, "triangle"); tone(240, 120, 0.18, 0.4, "sine");
     },
-    foul() { noise(0.06, 2000, 1.5, 0.7); tone(700, 300, 0.08, 0.25, "triangle"); },
+    foul() { SFX.crack({ kind: "foul", ev: 80, q: 0.6 }); },
     whoosh() { noise(0.22, 900, 0.7, 0.35, "bandpass"); },
-    pop() { noise(0.07, 420, 1.4, 1.2); tone(160, 70, 0.09, 0.6, "sine"); }, // ball into the mitt
+    pop(mph) { if (root.DingersCrack) return root.DingersCrack.mitt(ctx, master, mph || 92); noise(0.07, 420, 1.4, 1.2); tone(160, 70, 0.09, 0.6, "sine"); }, // ball into the mitt
     release() { noise(0.12, 1400, 0.9, 0.18); },
     click() { tone(1800, 1200, 0.03, 0.08, "square"); },
     roar(big) { swell(big ? 0.7 : 0.35, big ? 3.5 : 1.8); },
@@ -139,7 +142,7 @@
     swish() { noise(0.35, 1800, 0.6, 0.2, "highpass"); },
   };
   root.DingersSound = {
-    unlock() { init(); if (ctx && ctx.state === "suspended") ctx.resume(); },
+    unlock() { const first = !ctx; init(); if (ctx && ctx.state === "suspended") ctx.resume(); if (first && ctx && root.DingersCrack) (root.requestIdleCallback || setTimeout)(() => root.DingersCrack.warm(ctx), 300); },
     play(name, a) { if (!on || !ctx) return; try { SFX[name](a); } catch (e) { /* audio is optional */ } },
     get on() { return on; },
     set(v) { on = !!v; if (ctx) { if (on) ctx.resume(); else ctx.suspend(); } else if (on) init(); },

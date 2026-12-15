@@ -161,7 +161,7 @@
   precision highp float; precision highp sampler2DShadow;
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
-  uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAlphaTest;
+  uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAlphaTest, uWall[5];
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow; uniform mat4 uLVP;
   out vec4 o;
   ${NOISE}
@@ -187,6 +187,9 @@
   vec3 field(vec2 q, out float spec){
     float r=length(q); float ang=degrees(atan(q.x,q.y));
     float wallR=400.-70.*min(1.,abs(ang)/45.);
+    if(uWall[0]>0.){ // the day's ballpark: its five distances, eased between, the same curve as parks.js
+      float s=clamp((ang+45.)/22.5,0.,3.9999); int i=int(s); float e=(1.-cos(3.14159265*(s-float(i))))*.5;
+      wallR=mix(uWall[i],uWall[i+1],e); }
     bool fair=abs(ang)<=45. && q.y>-2.;
     // mowing pattern with soft edges (a mower leaves a blurred seam, not a ruled line), softer still far away
     float fq0=length(fwidth(q)), ke=clamp(3.5/max(fq0,1e-3),1.,9.);
@@ -661,6 +664,7 @@
     gl.uniform3fv(p.u("uCam"), S.cam.eye);
     gl.uniform3fv(p.u("uL1D"), L.dir); gl.uniform3fv(p.u("uL1C"), L.col); gl.uniform3fv(p.u("uL2D"), L.dir2); gl.uniform3fv(p.u("uL2C"), L.col2);
     gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
+    gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);

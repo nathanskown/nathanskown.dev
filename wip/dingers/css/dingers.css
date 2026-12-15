@@ -249,7 +249,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-sw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 14px; background: rgba(0, 0, 0, .35); }
 /* two strikes with Power picked: Contact pulses with a small "2 strikes" tag */
 .dg-swb.is-nudge { box-shadow: 0 0 0 2px var(--gold, #ffb000); animation: dg-nudge 1.4s ease-in-out infinite; }
-.dg-swb.is-nudge::after { content: attr(data-nudge); position: absolute; top: -9px; right: 8px; padding: 2px 6px; border-radius: 6px; background: var(--gold, #ffb000); color: #1a1405; font: 800 var(--fs-xs)/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.dg-swb.is-nudge::after { content: attr(data-nudge); position: absolute; top: -13px; right: 50%; transform: translateX(50%); white-space: nowrap; padding: 2px 6px; border-radius: 6px; background: var(--gold, #ffb000); color: #1a1405; font: 800 var(--fs-xs)/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
 @keyframes dg-nudge { 50% { box-shadow: 0 0 0 4px rgba(255, 176, 0, .55); } }
 @media (prefers-reduced-motion: reduce) { .dg-swb.is-nudge { animation: none; } }
 .dg-sw .dg-swb { min-height: 50px; border-radius: 11px; font-size: var(--fs-md); border-color: transparent; }
@@ -476,6 +476,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   .dg-film canvas { max-height: 210px; }
   .dg-bug { left: 20px; top: 10px; height: 46px; font-size: 18px; }
   .dg-matchup { left: 20px; top: 64px; }
+  .dg-pstrip.dg-pstrip { left: 20px; top: 94px; }
   .dg-abtag { right: 428px; top: 10px; font-size: var(--fs-sm); padding: 6px 10px; }
   [data-phase="result"] .dg-abtag { right: 452px; }
   .dg-day { align-items: flex-end; justify-content: center; padding: 16px 24px; }
@@ -503,7 +504,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   .dg-homebug .dg-bases { height: 32px; }
   .dg-tag { font-size: var(--fs); }
   .dg-menu { flex: none; width: min(360px, 46vw); align-self: stretch; max-height: 100%; overflow-y: auto; gap: 6px; padding: 10px; }
-  .dg-menu .dg-cta { min-height: 52px; font-size: 20px; }
+  .dg-home .dg-menu .dg-cta { min-height: 52px; font-size: clamp(15px, 2.35vw, 20px); white-space: nowrap; }
   .dg-panel { right: max(8px, env(safe-area-inset-right)); top: 4px; bottom: 6px; width: 300px; padding: 10px; gap: 6px; }
   .dg-panel .dg-legend, .dg-panel .dg-lbl-n { display: none !important; }
   .dg-odds li { grid-template-columns: 96px 1fr; padding: 3px 8px; }
@@ -517,7 +518,8 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   .dg-film canvas { max-height: 120px; }
   .dg-bug { left: max(10px, env(safe-area-inset-left)); top: 6px; height: 38px; font-size: 15px; }
   .dg-matchup { left: max(10px, env(safe-area-inset-left)); top: 50px; }
-  .dg-abtag { right: 320px; top: 6px; }
+  .dg-pstrip.dg-pstrip { left: max(10px, env(safe-area-inset-left)); top: 78px; }
+  .dg-abtag { right: 320px; top: 46px; }
   [data-phase="result"] .dg-abtag { right: 360px; }
   /* coach notes sit over the control column, so the plate and the ball stay in full view */
   .dg-coach, .dg-pause { left: auto; right: max(8px, env(safe-area-inset-right)); top: 4px; bottom: auto; width: 300px; max-height: calc(100% - 10px); overflow-y: auto; padding: 10px 12px; gap: 6px; }
@@ -554,6 +556,8 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-lag-track { position: relative; height: 40px; }
 .dg-lag-track b { position: absolute; left: 80%; top: 0; bottom: 0; width: 3px; margin-left: 9px; background: var(--tb); }
 .dg-lag-track i { position: absolute; top: 10px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px rgba(255, 255, 255, .7); }
+.dg-nw { white-space: nowrap; }
+.dg-park { margin: 6px 0 2px; font-size: var(--fs-sm); line-height: 1.4; color: var(--dim); } .dg-park b { color: #fff; }
 .dg-diff { margin: 2px 0 0; font: 700 var(--fs-sm)/1.3 var(--display); letter-spacing: calc(.08em*var(--ls,1)); text-transform: uppercase; color: var(--dim); }
 .dg-diff[data-d="tough"] { color: #ff8a80; } .dg-diff[data-d="easy"] { color: var(--good); }
 .dg-rival { margin: 2px 0 0; font-weight: 700; color: var(--tb); }
@@ -597,6 +601,23 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-r-banner { font-style: normal; font-weight: 800; letter-spacing: .005em; }
 .dg-day-big span { font-style: normal; font-weight: 800; text-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
 .dg-day-end span { font-style: normal; font-weight: 800; letter-spacing: calc(.08em*var(--ls,1)); font-size: var(--fs-md); padding: 7px 12px; border-radius: 6px; }
+/* this batter's pitches, under the matchup */
+.dg-pstrip { position: absolute; z-index: 2; left: 8px; top: 78px; display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.dg-pstrip[hidden], .dg-replay[hidden], .dg-lag-test[hidden] { display: none; }
+.dg-pstrip li { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; font: 800 var(--fs-xs)/1 var(--display); color: #0a0f1e; background: #ff9d97; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.dg-pstrip .is-B { background: #7fd4f5; } .dg-pstrip .is-F { background: #ffc46b; }
+/* the replay's label and its Skip button, over the bottom of the field */
+.dg-replay { position: absolute; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 14px; border-radius: 12px; background: rgba(8, 12, 26, .92); box-shadow: 0 0 0 1px var(--edge); white-space: nowrap; }
+.dg-replay span { font: 800 var(--fs-sm)/1 var(--display); letter-spacing: calc(.12em*var(--ls,1)); text-transform: uppercase; color: var(--tb); }
+.dg-replay .dg-btn { min-height: 44px; }
+@media (hover: none) and (pointer: coarse) { .dg-replay kbd { display: none; } }
+/* the ballpark passport */
+.dg-pass { display: grid; gap: 8px; margin-top: 14px; } .dg-pass h3, .dg-pass p { margin: 0; } .dg-pass p { font-size: var(--fs-sm); color: var(--dim); }
+.dg-pass h3 { display: flex; justify-content: space-between; gap: 10px; } .dg-pass h3 span { color: var(--tb); font-variant-numeric: tabular-nums; }
+.dg-pass ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dg-pass li { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 8px 2px; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, .28); text-align: center; color: var(--dim); font-size: var(--fs-xs); line-height: 1.2; }
+.dg-pass li b { font-weight: 700; } .dg-pass svg { width: 46px; height: 43px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; opacity: .6; }
+.dg-pass .is-got { border: 2px solid var(--tb); color: var(--ink); } .dg-pass .is-got svg { opacity: 1; color: var(--tb); fill: rgba(255, 255, 255, .08); transform: rotate(-5deg); }
 .dg-matchup, .dg-abtag { font-style: normal; letter-spacing: calc(.08em*var(--ls,1)); }
 
 @media (prefers-reduced-motion: reduce) {

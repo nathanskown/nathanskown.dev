@@ -226,6 +226,16 @@
     if (pool.length) return pool.pop();
     const sf = new Surf(grids); sf.key = key; sf.mesh = this.r.dynMesh(sf.nv, sf.u, sf.idx); return sf;
   };
+  // the day's ballpark: an id from parks.js, or null for the plain park (practice, and days before parks)
+  SP.setPark = function (id) {
+    id = id || null;
+    if (id === (this.park || null)) return;
+    this.park = id;
+    const old = new Set(this.outfield), gl = this.r.gl, keep = new Set(Object.values(this.m));
+    this.items = this.items.filter((it) => !old.has(it));
+    for (const it of old) { if (it.mesh && it.mesh.vao && !keep.has(it.mesh)) gl.deleteVertexArray(it.mesh.vao); if (it.mat && it.mat.tex && it.mat !== this.wallMat) gl.deleteTexture(it.mat.tex); }
+    this.buildOutfield();
+  };
   SP.add = function (mesh, mat, model, shadow) { const it = { mesh, mat, model: model || M.ident(), nm: null, shadow: !!shadow }; this.items.push(it); return it; };
   SP.meshes = function () {
     const r = this.r;
@@ -246,6 +256,9 @@
       helmet: r.mesh(lathe([[0.49, -0.12], [0.5, 0.05], [0.47, 0.25], [0.36, 0.42], [0.2, 0.5], [0.001, 0.52]], 22)),
       cap: r.mesh(lathe([[0.4, -0.02], [0.41, 0.12], [0.36, 0.3], [0.2, 0.4], [0.001, 0.42]], 18)),
       bat: r.mesh(lathe([[0.001, 0], [0.085, 0], [0.09, 0.04], [0.05, 0.09], [0.045, 0.9], [0.06, 1.45], [0.105, 2.15], [0.112, 2.7], [0.1, 2.8], [0.001, 2.81]], 16)),
+      // a broken bat: the handle he keeps, and the barrel (centred on its own middle) that spins away
+      batHandle: r.mesh(lathe([[0.001, 0], [0.085, 0], [0.09, 0.04], [0.05, 0.09], [0.045, 0.82], [0.03, 0.95], [0.012, 1.12], [0.001, 1.18]], 12)),
+      batBarrel: r.mesh(lathe([[0.001, -1.02], [0.02, -0.96], [0.04, -0.78], [0.06, -0.5], [0.105, 0.2], [0.112, 0.75], [0.1, 0.85], [0.001, 0.86]], 14)),
       ball: r.mesh(sphere(1, 24, 14)),
       head: r.mesh(headGeo(false, false)),
       ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
@@ -273,36 +286,47 @@
     hp.i.push(0, 1, 2, 0, 2, 3, 0, 3, 4);
     this.add(r.mesh(hp), white, M.ident());
     // pitcher's rosin + on-deck circles are left to the imagination; add the outfield wall
+    this.wallMat = this.wallMat || mat({ mode: 5, col: [0.05, 0.2, 0.13], p: [1, 0, 0, 0], spec: 0.1 });
+    // the outfield follows the day's ballpark (parks.js). setPark throws these pieces away and builds them again
+    const wallAt = (a) => { a = clamp(a, -45, 45); return this.park ? S.parks.simWall(this.park, a) : S.wall(a); };
+    const hgtAt = (a) => (this.park ? S.parks.height(this.park, clamp(a, -45, 45)) : 10);
+    const seatAt = (a) => Math.max(13, hgtAt(a) + 3); // the front row sits above the wall
+    // on the waterfront (and up in the mountains) the outfield seats drop low, so the view beyond them shows
+    const DIP = { harbor: [12, 43], bay: [12, 43], lakeside: [-43, 43], canyon: [-43, 43] };
+    const dipAt = (a) => { const d = DIP[this.park]; if (!d || a < d[0] || a > d[1] || Math.abs(a) < 10) return 0; const b = Math.abs(a); return sm((b - 10) / 6) * sm((43 - b) / 6); };
+    const outWall = () => {
     const wallG = { p: [], n: [], u: [], c: [], i: [] }; let arc = 0, prev = null;
     for (let a = -47; a <= 47; a += 1) {
-      const R = S.wall(clamp(a, -45, 45)) + (Math.abs(a) > 45 ? 0 : 0), t = a * D2R, x = R * Math.sin(t), f = R * Math.cos(t);
+      const R = wallAt(a), t = a * D2R, x = R * Math.sin(t), f = R * Math.cos(t);
       if (prev) arc += Math.hypot(x - prev[0], f - prev[1]);
       prev = [x, f];
       const n = V.norm([-Math.sin(t), 0, Math.cos(t)]);
       const b = wallG.p.length / 3;
-      wallG.p.push(...P(x, f, 0), ...P(x, f, 10)); wallG.n.push(...n, ...n); wallG.u.push(arc / 10, 0, arc / 10, 1); wallG.c.push(1, 1, 1, 1, 1, 1);
+      wallG.p.push(...P(x, f, 0), ...P(x, f, hgtAt(a))); wallG.n.push(...n, ...n); wallG.u.push(arc / 10, 0, arc / 10, 1); wallG.c.push(1, 1, 1, 1, 1, 1);
       if (a > -47) wallG.i.push(b - 2, b, b - 1, b - 1, b, b + 1);
     }
-    this.wallMat = mat({ mode: 5, col: [0.05, 0.2, 0.13], p: [1, 0, 0, 0], spec: 0.1 });
     this.add(r.mesh(wallG), this.wallMat, M.ident());
     // distance markers
-    for (const [a, t] of [[0, "400"], [-30, "355"], [30, "355"], [-44, "330"], [44, "330"]]) {
-      const R = S.wall(a) - 0.9, rad = a * D2R, tex = r.texture(numberCanvas(t), true); // clear of the curve at its edges
-      this.add(m.quad, mat({ tex, alphaTest: 0.4, spec: 0, emis: [0.12, 0.12, 0.11] }), M.basis(P(R * Math.sin(rad), R * Math.cos(rad), 5.2), V.mul([Math.cos(rad), 0, Math.sin(rad)], 12), [0, 5.9, 0], [-Math.sin(rad), 0, Math.cos(rad)])); // big enough to read from the plate
+    for (const [a, t] of (this.park ? S.parks.markers(this.park).map(([q, d]) => [clamp(q, -44, 44), String(d)]) : [[0, "400"], [-30, "355"], [30, "355"], [-44, "330"], [44, "330"]])) {
+      const k = Math.min(1, hgtAt(a) / 10), R = wallAt(a) - 0.9, rad = a * D2R, tex = r.texture(numberCanvas(t), true); // clear of the curve at its edges
+      this.add(m.quad, mat({ tex, alphaTest: 0.4, spec: 0, emis: [0.12, 0.12, 0.11] }), M.basis(P(R * Math.sin(rad), R * Math.cos(rad), 5.2 * k), V.mul([Math.cos(rad), 0, Math.sin(rad)], 12 * k), [0, 5.9 * k, 0], [-Math.sin(rad), 0, Math.cos(rad)])); // big enough to read from the plate
     }
     // signs on the wall pads between the distance markers: made-up ballpark notices in plain lettering (no real brands)
     const SIGNS = [[-38, "FIREWORKS FRIDAY", "#c8102e"], [-21, "ICE COLD LEMONADE", "#f2b705"], [-11, "KEEP YOUR EYE ON THE BALL", "#2a6fdb"],
       [11, "KIDS RUN THE BASES SUNDAY", "#16a05d"], [21, "HOT DOGS · SECTION 104", "#e8702a"], [38, "WATCH FOR FOUL BALLS", "#7b4bd6"]];
-    for (const [a, t, accent] of SIGNS) {
+    for (const [a0, t, accent] of SIGNS) {
+      const a = this.park && Math.abs(a0) === 21 ? Math.sign(a0) * 30 : a0; // a park's alley distances sit at 22.5 degrees
+      if (hgtAt(a) < 7.5) continue; // no room on a low wall
       // the wall isn't a circle (its distance changes with the angle), so lie the sign along the wall's real line
-      const w = 24, wp = (d) => { const q = (a + d) * D2R, R = S.wall(a + d); return [R * Math.sin(q), R * Math.cos(q)]; };
+      const w = 24, wp = (d) => { const q = (a + d) * D2R, R = wallAt(a + d); return [R * Math.sin(q), R * Math.cos(q)]; };
       const L = wp(-2), Rr = wp(2), dl = Math.hypot(Rr[0] - L[0], Rr[1] - L[1]), tx = [(Rr[0] - L[0]) / dl, (Rr[1] - L[1]) / dl], nx = [tx[1], -tx[0]]; // nx points in toward the plate
       const c0 = wp(0), o = 0.9, tex = r.texture(signCanvas(t, accent), true);
       this.add(m.quad, mat({ tex, spec: 0.1, emis: [0.05, 0.05, 0.05] }), M.basis(P(c0[0] + nx[0] * o, c0[1] + nx[1] * o, 5.1), V.mul(P(tx[0], tx[1], 0), w), [0, 4.6, 0], P(nx[0], nx[1], 0)));
     }
     // foul poles
     const yellow = mat({ col: [1, 0.78, 0.1], emis: [0.5, 0.36, 0.02], spec: 0.5 });
-    for (const s of [-1, 1]) { const R = 331, x = s * R * Math.SQRT1_2, f = R * Math.SQRT1_2; this.add(m.tube, yellow, segment(P(x, f, 0), P(x, f, 80), 0.6)); }
+    for (const s of [-1, 1]) { const R = wallAt(45 * s) + 1, x = s * R * Math.SQRT1_2, f = R * Math.SQRT1_2; this.add(m.tube, yellow, segment(P(x, f, 0), P(x, f, 80), 0.6)); }
+    };
     // batter's eye
     // a dark, matte backdrop (so the hitter can see the pitch) in tall panels, a steel cap, and a bed of shrubs at its foot
     this.add(m.cube, mat({ mode: 9, col: [0.0055, 0.016, 0.011], p: [24, 1, 0, 0], p2: [0.016, 0.034, 0.024, 0], spec: 0.01 }), M.trs(P(0, 428, 22), 0, [120, 44, 8]));
@@ -318,15 +342,16 @@
       const g = { p: [], n: [], u: [], c: [], i: [] }, fr = { p: [], n: [], u: [], c: [], i: [] };
       const step = 1.5, nA = Math.ceil((a1 - a0) / step); let arcLen = 0;
       for (let j = 0; j <= nA; j++) {
-        const a = (a0 + ((a1 - a0) * j) / nA) * D2R, ri = typeof rIn === "function" ? rIn(a / D2R) : rIn;
+        const a = (a0 + ((a1 - a0) * j) / nA) * D2R, ri = typeof rIn === "function" ? rIn(a / D2R) : rIn, hIn = typeof h0 === "function" ? h0(a / D2R) : h0,
+          rO = typeof rOut === "function" ? rOut(a / D2R) : rOut, hO = typeof h1 === "function" ? h1(a / D2R) : h1;
         const sx = Math.sin(a), sf = Math.cos(a);
-        const inn = P(cx + sx * ri, cf + sf * ri, h0), out = P(cx + sx * (ri + rOut), cf + sf * (ri + rOut), h1);
-        if (j) arcLen += ((a1 - a0) / nA) * D2R * (ri + rOut * 0.5);
+        const inn = P(cx + sx * ri, cf + sf * ri, hIn), out = P(cx + sx * (ri + rO), cf + sf * (ri + rO), hO);
+        if (j) arcLen += ((a1 - a0) / nA) * D2R * (ri + rO * 0.5);
         const toC = V.norm([-sx, 0, sf]);
-        const slope = V.norm(V.sub(out, inn)), nrm = V.norm(V.add([0, 1, 0], V.mul(toC, (h1 - h0) / rOut)));
+        const slope = V.norm(V.sub(out, inn)), nrm = V.norm(V.add([0, 1, 0], V.mul(toC, (hO - hIn) / rO)));
         void slope;
         const b = g.p.length / 3;
-        g.p.push(...inn, ...out); g.n.push(...nrm, ...nrm); g.u.push(arcLen / 2.2, 0, arcLen / 2.2, rOut / 3); g.c.push(1, 1, 1, 1, 1, 1);
+        g.p.push(...inn, ...out); g.n.push(...nrm, ...nrm); g.u.push(arcLen / 2.2, 0, arcLen / 2.2, rO / 3); g.c.push(1, 1, 1, 1, 1, 1);
         if (j) g.i.push(b - 2, b, b - 1, b - 1, b, b + 1);
         const fb = fr.p.length / 3, base = P(cx + sx * ri, cf + sf * ri, front == null ? 0 : front);
         fr.p.push(...base, ...inn); fr.n.push(...toC, ...toC); fr.u.push(arcLen / 20, 0, arcLen / 20, 1); fr.c.push(1, 1, 1, 1, 1, 1);
@@ -337,8 +362,10 @@
       return arcLen;
     };
     // outfield bleachers (follow the wall), right up to the sides of the batter's eye
-    bowl(0, 0, -50, -8.4, (a) => S.wall(clamp(a, -45, 45)) + 14, 120, 13, 78, 0);
-    bowl(0, 0, 8.4, 50, (a) => S.wall(clamp(a, -45, 45)) + 14, 120, 13, 78, 0);
+    const outSeats = () => {
+      bowl(0, 0, -50, -8.4, (a) => wallAt(a) + 14, (a) => lerp(120, 26, dipAt(a)), seatAt, (a) => lerp(78, seatAt(a) + 10, dipAt(a)), 0);
+      bowl(0, 0, 8.4, 50, (a) => wallAt(a) + 14, (a) => lerp(120, 26, dipAt(a)), seatAt, (a) => lerp(78, seatAt(a) + 10, dipAt(a)), 0);
+    };
     // a solid end wall wherever a stand stops, so nothing shows through underneath. pts: [x, f, h] around the face
     const endWall = (pts, mt, uvs) => {
       const g = { p: [], n: [], u: [], c: [], i: [] }, a = P(...pts[0]), b = P(...pts[1]), c = P(...pts[2]);
@@ -349,16 +376,16 @@
     };
     const standEnd = mat({ col: [0.012, 0.015, 0.026], spec: 0.08, shin: 20 }); // in shadow, so it reads as structure, not a pale sheet
     const suiteEnd = mat({ mode: 10, p: [12, 14, 0, 0], spec: 0.08 }); // windows about 11 feet apart
-    for (const sgn of [-1, 1]) { // the bleachers' ends beside the batter's eye
-      const t = 8.4 * D2R * sgn, ri = S.wall(8.4) + 14, ro = ri + 120, at = (rr, h) => [Math.sin(t) * rr, Math.cos(t) * rr, h];
-      endWall([at(ri, 0), at(ri, 13), at(ro, 78), at(ro, 0)], standEnd);
-    }
+    const outEnds = () => { for (const sgn of [-1, 1]) { // the bleachers' ends beside the batter's eye
+      const t = 8.4 * D2R * sgn, ri = wallAt(8.4 * sgn) + 14, ro = ri + 120, at = (rr, h) => [Math.sin(t) * rr, Math.cos(t) * rr, h];
+      endWall([at(ri, 0), at(ri, seatAt(8.4 * sgn)), at(ro, 78), at(ro, 0)], standEnd);
+    } };
     // corner stands down each line: they fill the wedge between the end of the infield seats and the outfield
     // bleachers, sharing both their edges, so the bowl runs all the way round with no grass showing through
-    for (const sgn of [-1, 1]) {
+    const outCorners = () => { for (const sgn of [-1, 1]) {
       const bA = 62 * D2R, oA = 50 * D2R, w = (rr, t) => [sgn * Math.sin(t) * rr, Math.cos(t) * rr];
       const inA = [sgn * Math.sin(bA) * 118, 55 + Math.cos(bA) * 118, 5], outA = [sgn * Math.sin(bA) * 238, 55 + Math.cos(bA) * 238, 58];
-      const ri = S.wall(45) + 14, inB = [...w(ri, oA), 13], outB = [...w(ri + 120, oA), 78];
+      const ri = wallAt(45 * sgn) + 14, inB = [...w(ri, oA), seatAt(45 * sgn)], outB = [...w(ri + 120, oA), 78];
       const g = { p: [], n: [], u: [], c: [], i: [] }, fr = { p: [], n: [], u: [], c: [], i: [] }, N = 24;
       let len = 0, prevI = null;
       for (let j = 0; j <= N; j++) {
@@ -381,7 +408,12 @@
       const uA = 66 * D2R, ua = (rr, h) => [sgn * Math.sin(uA) * rr, 55 + Math.cos(uA) * rr, h];
       // it sits on top of the lower seats (whose back row is 58 ft up), never down through them
       endWall([ua(165, 64), ua(165, 76), ua(305, 160), ua(305, 58), ua(238, 58)], suiteEnd, [[0, 64 / 160], [0, 76 / 160], [1, 1], [1, 58 / 160], [0.52, 58 / 160]]);
-    }
+    } };
+    this.buildOutfield = () => {
+      const n = this.items.length; outWall(); outSeats(); outEnds(); outCorners(); this.scenery(wallAt, hgtAt);
+      this.outfield = this.items.slice(n);
+    };
+    this.buildOutfield();
     // lower bowl around the infield, upper deck above it
     bowl(0, 55, 62, 298, 118, 120, 5, 58, 0);
     const deckLen = bowl(0, 55, 66, 294, 165, 140, 76, 160, 64);
@@ -527,9 +559,112 @@
         beacons.push(V.add(base, [0, mh + 2, 0]));
       }
     }
-    this.add(r.mesh(merge(sky)), mat({ mode: 10, p: [1, 1, 1, 0], spec: 0.1 }), M.ident());
-    if (masts.length) this.add(r.mesh(merge(masts)), mat({ col: [0.03, 0.035, 0.05], spec: 0.2 }), M.ident());
-    this.beacons = beacons;
+    this.city = [this.add(r.mesh(merge(sky)), mat({ mode: 10, p: [1, 1, 1, 0], spec: 0.1 }), M.ident())];
+    if (masts.length) this.city.push(this.add(r.mesh(merge(masts)), mat({ col: [0.03, 0.035, 0.05], spec: 0.2 }), M.ident()));
+    this.cityBeacons = beacons; this.beacons = beacons;
+  };
+
+  /* What stands beyond the outfield in each park (parks.js): drawn from boxes, cylinders and flat cut-outs, merged into
+     a few meshes. The plain park gets nothing extra. From the plate only what rises over the seats shows, so landmarks
+     are tall; from the high cameras you see the rest. Called by buildOutfield, so it is thrown away with the old park. */
+  SP.scenery = function (wallAt, hgtAt) {
+    const r = this.r, park = this.park && S.parks.byId[this.park], solid = [], lit = [], win = [], lamps = [];
+    this.train = null;
+    const noCity = { canyon: 1, lakeside: 1 }[this.park];
+    for (const it of this.city || []) it.hidden = !!noCity;
+    if (!park) { if (this.cityBeacons) this.beacons = this.cityBeacons; return; }
+    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const at = (a, R, h) => P(Math.sin(a * D2R) * R, Math.cos(a * D2R) * R, h || 0);
+    // a box standing at angle a, R feet out, turned to face the plate
+    const block = (list, a, R, w, h, d, col, up) => list.push(tint(xform(box(w, h, d), M.trs(at(a, R, (up || 0) + h / 2), -a * D2R, 1)), col));
+    const house = (a, R, w, h, d, col, up) => { const g = box(w, h, d); for (let k = 0; k < g.u.length; k += 2) { g.u[k] *= Math.max(w, d) / 9; g.u[k + 1] *= h / 12; } win.push(tint(xform(g, M.trs(at(a, R, (up || 0) + h / 2), -a * D2R, 1)), col)); };
+    const pipe = (list, p, q, rad, col, rad2) => { const L = V.len(V.sub(q, p)); list.push(tint(xform(cyl(rad, rad2 == null ? rad : rad2, L, 8), segment(p, q, 1 / 1)), col)); };
+    const rod = (list, p, q, rad, col) => { const L = V.len(V.sub(q, p)), d = V.mul(V.sub(q, p), 1 / L), ref = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], X = V.norm(V.cross(ref, d)), Z = V.cross(X, d);
+      list.push(tint(xform(cyl(rad, rad, 1, 6), M.basis(p, X, V.mul(d, L), Z)), col)); };
+    const column = (list, a, R, r0, r1, h, col, up) => list.push(tint(xform(cyl(r0, r1, h, 14, true), M.trs(at(a, R, up || 0), 0, 1)), col));
+    void pipe;
+    const STEEL = [0.16, 0.18, 0.23], BRICK = [0.2, 0.075, 0.05], PALE = [0.5, 0.5, 0.48];
+    const span = (o) => [o.from == null ? -45 : o.from, o.to == null ? 45 : o.to];
+    const K = {
+      water: (o) => { // a dark sheet from behind the seats to the horizon
+        const [a0, a1] = span(o), g = { p: [], n: [], u: [], c: [], i: [] }, R0 = 470, R1 = 4200, n = 40;
+        for (let j = 0; j <= n; j++) { const a = a0 + ((a1 - a0) * j) / n, b = g.p.length / 3; g.p.push(...at(a, R0, 1.5), ...at(a, R1, 1.5)); g.n.push(0, 1, 0, 0, 1, 0); g.u.push(0, 0, 0, 1); g.c.push(1, 1, 1, 1, 1, 1); if (j) g.i.push(b - 2, b, b - 1, b - 1, b, b + 1); }
+        this.add(r.mesh(g), { col: [0.012, 0.035, 0.06], spec: 0.9, shin: 60, mode: 0 }, M.ident());
+        for (let k = 0; k < 46; k++) { const a = lerp(a0, a1, rnd()), R = 640 + rnd() * 1500; block(lit, a, R, 16 + rnd() * 46, 0.5, 1.6, [0.2, 0.24, 0.3], 1.8); } // lights lying on the water
+      },
+      boats: (o) => { const [a0, a1] = span(o), n = o.count || 4;
+        for (let k = 0; k < n; k++) { const a = lerp(a0, a1, (k + 0.5) / n) + (rnd() - 0.5) * 3, R = 620 + rnd() * 260, H = 58 + rnd() * 26, w = 34 + rnd() * 12;
+          if (Math.abs(a) > 44) continue;
+          block(solid, a, R, w, 6, 11, PALE, 2); block(solid, a, R, w * 0.4, 5, 8, [0.6, 0.6, 0.6], 8);
+          const foot = at(a, R, 8), top = at(a, R, H), side = V.mul(V.norm(V.sub(at(a + 1, R), at(a, R))), w * 0.46); rod(solid, foot, top, 0.6, PALE);
+          const sail = { p: [], n: [], u: [], c: [], i: [] }, nn = V.norm(V.sub(P(0, 0, 0), at(a, R))); // a mainsail and a jib, facing the park
+          for (const [f, sd] of [[1, 1], [0.7, -1]]) { const b = sail.p.length / 3; sail.p.push(...V.add(at(a, R, 14), V.mul(side, 0.06 * sd)), ...V.add(at(a, R, 14), V.mul(side, sd * f)), ...V.add(at(a, R, 8 + (H - 10) * (f > 0.8 ? 1 : 0.86)), V.mul(side, 0.06 * sd))); for (let q = 0; q < 3; q++) { sail.n.push(...nn); sail.u.push(0, 0); sail.c.push(0.5, 0.49, 0.45); } sail.i.push(b, b + 1, b + 2, b, b + 2, b + 1); }
+          lit.push(sail); lamps.push(V.add(top, [0, 2, 0])); } },
+      cranes: (o) => { const [a0, a1] = span(o), n = o.count || 3, col = [0.42, 0.13, 0.05];
+        for (let k = 0; k < n; k++) { const a = lerp(a0, a1, (k + 0.5) / n), R = o.dist || 700, H = 210;
+          for (const d of [-2.2, 2.2]) for (const q of [0, 44]) rod(solid, at(a + d, R + q), at(a + d * 0.8, R + q, 130), 3, col); // four legs
+          for (const h of [62, 128]) for (const q of [0, 44]) rod(solid, at(a - 2.1, R + q, h), at(a + 2.1, R + q, h), 2.4, col);
+          rod(solid, at(a, R + 22, 128), at(a, R + 22, H), 2.6, col); // the mast, the long arm over the water and its stays
+          rod(solid, at(a - 7, R + 22, 136), at(a + 5, R + 22, 136), 3, col); rod(solid, at(a, R + 22, H), at(a - 6.6, R + 22, 138), 1.1, STEEL); rod(solid, at(a, R + 22, H), at(a + 4.8, R + 22, 138), 1.1, STEEL);
+          lamps.push(at(a, R + 22, H + 4)); } },
+      lighthouse: (o) => { const a = o.at, R = o.dist;
+        for (let k = 0; k < 5; k++) column(solid, a, R, 19 - k * 1.8, 17.2 - k * 1.8, 34, k % 2 ? [0.5, 0.07, 0.05] : [0.62, 0.62, 0.6], k * 34);
+        column(solid, a, R, 14, 14, 3, STEEL, 170); column(lit, a, R, 7, 7, 14, [1.6, 1.3, 0.7], 173); column(solid, a, R, 10, 0.6, 12, [0.4, 0.06, 0.05], 187);
+        this.lighthouse = at(a, R, 180); },
+      smokestacks: (o) => { const n = o.count || 2; block(win, o.at, o.dist + 60, 250, 96, 70, [1.1, 0.8, 0.62]);
+        for (let k = 0; k < n; k++) { const a = o.at + (k - (n - 1) / 2) * 7; column(solid, a, o.dist, 12, 8, 235, BRICK); column(solid, a, o.dist, 9, 9, 12, PALE, 212); lamps.push(at(a, o.dist, 240)); } },
+      railBridge: (o) => { const [a0, a1] = span(o), R = Math.max(o.dist, 590), n = 12, h0 = 92, h1 = 122;
+        for (let k = 0; k < n; k++) { const a = lerp(a0, a1, k / n), b = lerp(a0, a1, (k + 1) / n);
+          rod(solid, at(a, R, h0), at(b, R, h0), 2.4, STEEL); rod(solid, at(a, R, h1), at(b, R, h1), 1.8, STEEL); rod(solid, at(a, R, h0), at(a, R, h1), 1.2, STEEL); rod(solid, at(a, R, k % 2 ? h0 : h1), at(b, R, k % 2 ? h1 : h0), 1.2, STEEL);
+          if (k % 3 === 0) rod(solid, at(a, R), at(a, R, h0), 5, BRICK); } },
+      brickRow: (o) => { const [a0, a1] = span(o); for (let a = a0; a < a1; a += 4.6) house(a + 2.3, Math.max(o.dist, 580), 42, 96 + rnd() * 44, 46, [1.25, 0.72, 0.55]); },
+      warehouse: (o) => { const [a0, a1] = span(o), a = (a0 + a1) / 2, R = 590; house(a, R, (a1 - a0) * D2R * R, 128, 60, [1.2, 0.78, 0.6]); block(solid, a, R, (a1 - a0) * D2R * R + 6, 4, 66, STEEL, 128); },
+      rooftopStands: (o) => { const [a0, a1] = span(o); for (let a = a0 + 3; a < a1; a += 6.2) { const h = 92 + rnd() * 16; house(a, 575, 52, h, 44, [1.15, 0.85, 0.7]);
+        for (let k = 0; k < 4; k++) block(solid, a, 562 + k * 9, 46, 4 + k * 5, 8, k % 2 ? [0.1, 0.16, 0.3] : [0.16, 0.22, 0.36], h); } }, // bleachers on the roofs across the street
+      mountains: () => { for (const [R, hh, col, n] of [[3600, 760, [0.035, 0.045, 0.075], 60], [2900, 470, [0.022, 0.034, 0.045], 70]]) { // two ridgelines, snow on the far one
+          const g = { p: [], n: [], u: [], c: [], i: [] };
+          for (let j = 0; j <= n; j++) { const a = -105 + (210 * j) / n, pk = hh * (0.5 + 0.28 * Math.sin(j * 0.9 + R) + 0.22 * Math.sin(j * 2.3 + 1) + (rnd() - 0.5) * 0.22), b = g.p.length / 3, nn = V.norm(V.sub(P(0, 0, 0), at(a, R)));
+            const snow = hh > 500 ? clamp((pk - 420) / 260, 0, 1) : 0, sc = V.lerp(col, [0.3, 0.33, 0.4], snow);
+            g.p.push(...at(a, R, -500), ...at(a, R, pk * 0.72), ...at(a, R + 60, pk)); for (let q = 0; q < 3; q++) { g.n.push(...nn); g.u.push(0, 0); } g.c.push(...col, ...col, ...sc);
+            if (j) for (const q of [0, 1]) g.i.push(b - 3 + q, b + q, b - 2 + q, b - 2 + q, b + q, b + 1 + q, b - 3 + q, b - 2 + q, b + q, b - 2 + q, b + 1 + q, b + q); }
+          lit.push(g); } },
+      pines: () => { for (let k = 0; k < 90; k++) { const a = -47 + rnd() * 94, R = 560 + rnd() * 260, h = 52 + rnd() * 62, c = 0.7 + rnd() * 0.6; if (Math.abs(a) < 7) continue;
+          for (let q = 0; q < 3; q++) solid.push(tint(xform(cyl(h * (0.2 - q * 0.045), 0.3, h * 0.5, 7), M.trs(at(a, R, h * (0.12 + q * 0.25)), 0, 1)), [0.02 * c, 0.055 * c, 0.03 * c])); } },
+      grainElevator: (o) => { for (let k = 0; k < 5; k++) column(solid, o.at + (k - 2) * 3.1, o.dist, 16, 16, 150, [0.42, 0.41, 0.38]); block(solid, o.at, o.dist, 70, 26, 26, [0.4, 0.39, 0.36], 150); block(solid, o.at + 7, o.dist, 30, 190, 30, [0.38, 0.37, 0.35]); lamps.push(at(o.at + 7, o.dist, 194)); },
+      bridge: (o) => { const [a0, a1] = span(o), R = o.dist, col = [0.34, 0.1, 0.05], T = [lerp(a0, a1, 0.25), lerp(a0, a1, 0.75)]; // a suspension bridge far across the bay, lit along its cables
+        rod(solid, at(a0 - 8, R, 120), at(a1 + 8, R, 120), 9, col);
+        for (const t of T) for (const d of [-0.5, 0.5]) { rod(solid, at(t + d, R), at(t + d, R, 560), 11, col); lamps.push(at(t + d, R, 570)); }
+        const y = (a) => { const m = (T[0] + T[1]) / 2, w = (T[1] - T[0]) / 2; return a > T[0] && a < T[1] ? 150 + 400 * ((a - m) / w) ** 2 : Math.max(125, 550 - 430 * Math.min(1, (a <= T[0] ? T[0] - a : a - T[1]) / w)); };
+        for (let k = 0; k < 44; k++) { const a = lerp(a0 - 8, a1 + 8, k / 44), b = lerp(a0 - 8, a1 + 8, (k + 1) / 44); rod(solid, at(a, R, y(a)), at(b, R, y(b)), 4, col); if (k % 2) rod(solid, at(a, R, 120), at(a, R, y(a)), 1.8, col); block(lit, a, R - 8, 9, 9, 3, [0.9, 0.75, 0.45], y(a)); } },
+      pier: (o) => { const a = o.at, R = o.dist; for (let k = -4; k <= 4; k++) { rod(solid, at(a + k * 1.5, R), at(a + k * 1.5, R, 16), 2, STEEL); block(lit, a + k * 1.5, R - 14, 3, 3, 3, [1.3, 1, 0.55], 30); } block(solid, a, R, 190, 5, 24, [0.16, 0.11, 0.07], 15);
+        const c = at(a, R, 92), N = 16, X = V.norm(V.sub(at(a + 1, R), at(a, R))); // and a big wheel at the end of it, lit up
+        for (let k = 0; k < N; k++) { const q = (k / N) * Math.PI * 2, q2 = ((k + 1) / N) * Math.PI * 2, pt = (t, m) => V.add(c, V.add(V.mul(X, Math.cos(t) * m), [0, Math.sin(t) * m, 0])); rod(lit, pt(q, 66), pt(q2, 66), 1.3, [0.7, 0.2, 0.5]); rod(solid, c, pt(q, 66), 0.7, PALE); lit.push(tint(xform(box(6, 6, 6), M.trs(pt(q, 66), 0, 1)), [[1.2, 0.9, 0.3], [0.3, 0.8, 1.2], [1.2, 0.35, 0.35]][k % 3])); }
+        for (const d of [-2.4, 2.4]) rod(solid, at(a + d, R), c, 2, PALE); },
+      train: () => { // a working engine and cars on a track along the top of the left-field wall
+        const deck = { p: [], n: [], u: [], c: [], i: [] };
+        for (let a = -45; a <= -9; a += 1) { const b = deck.p.length / 3, h = hgtAt(a) + 0.4; deck.p.push(...at(a, wallAt(a) + 0.5, h), ...at(a, wallAt(a) + 13, h)); deck.n.push(0, 1, 0, 0, 1, 0); deck.u.push(0, 0, 0, 1); deck.c.push(...STEEL, ...STEEL); if (a > -45) deck.i.push(b - 2, b, b - 1, b - 1, b, b + 1); }
+        solid.push(deck);
+        const car = (g, m) => { const it = this.add(r.mesh(g), m, M.ident()); it.hidden = false; return it; }, paint = { col: [1, 1, 1], spec: 0.5, shin: 40 };
+        const eng = merge([tint(xform(box(13, 4.5, 6), M.trs([-1, 5, 0], 0, 1)), [0.03, 0.035, 0.045]), tint(xform(box(6, 8, 6.4), M.trs([-6, 6, 0], 0, 1)), [0.35, 0.05, 0.04]), tint(xform(cyl(0.9, 1.5, 4.5, 10), M.trs([4.6, 7, 0], 0, 1)), [0.03, 0.03, 0.035]), tint(xform(box(17, 1.6, 6.6), M.trs([-1, 2, 0], 0, 1)), [0.35, 0.05, 0.04])]);
+        const wag = (c) => merge([tint(xform(box(14, 5, 6), M.trs([0, 4.8, 0], 0, 1)), c), tint(xform(box(15, 1.2, 6.4), M.trs([0, 1.8, 0], 0, 1)), [0.05, 0.05, 0.06])]);
+        this.train = { wallAt, hgtAt, cars: [car(eng, paint), car(wag([0.4, 0.2, 0.04]), paint), car(wag([0.05, 0.14, 0.3]), paint), car(wag([0.32, 0.05, 0.05]), paint)] }; },
+    };
+    for (const o of park.scenery || []) if (K[o.kind]) K[o.kind](o);
+    if (solid.length) this.add(r.mesh(merge(solid)), { col: [1, 1, 1], spec: 0.15, shin: 20, emis: [0.012, 0.014, 0.02] }, M.ident());
+    if (win.length) this.add(r.mesh(merge(win)), { col: [1, 1, 1], mode: 10, p: [1, 1, 1, 0], spec: 0.1 }, M.ident());
+    if (lit.length) this.add(r.mesh(merge(lit)), { col: [1, 1, 1], unlit: true, spec: 0 }, M.ident());
+    this.beacons = (noCity ? [] : this.cityBeacons || []).concat(lamps);
+  };
+  // the train on the wall: it rolls slowly toward center and back, and whistles past on a homer by running faster
+  SP.runTrain = function (dt) {
+    const T = this.train; if (!T) return;
+    T.d = (T.d == null ? 0 : T.d) + dt * (6 + 30 * (this.excite || 0));
+    const L = 150, k = T.d % (2 * L), dist = k < L ? k : 2 * L - k; // feet along the wall
+    T.cars.forEach((it, i) => {
+      const a = -40 + ((dist - i * 17 + 51) / T.wallAt(-25)) / D2R, R = T.wallAt(a) + 6.5, t = a * D2R;
+      const R2 = T.wallAt(a + 1) + 6.5, t2 = (a + 1) * D2R, p = P(Math.sin(t) * R, Math.cos(t) * R, T.hgtAt(a) + 0.5), X = V.norm(V.sub(P(Math.sin(t2) * R2, Math.cos(t2) * R2, T.hgtAt(a + 1) + 0.5), p)), Z = V.norm(V.cross(X, [0, 1, 0]));
+      it.model = M.basis(p, X, V.cross(Z, X), Z); it.nm = null;
+    });
   };
 
   // recompute smooth normals from the triangles (after deforming a mesh)
@@ -1547,6 +1682,33 @@
     });
   };
 
+  // a jammed swing snaps the bat: he follows through with the handle while the barrel cartwheels toward the mound
+  SP.breakBat = function () {
+    const B = this.batter; if (!B || !B.bat || !B.batEnds || this.barrel) return;
+    const a = B.batEnds[0], d = V.norm(V.sub(B.batEnds[1], a)), s = this.ab && this.ab.bh === "L" ? 1 : -1;
+    B.bat.mesh = this.m.batHandle;
+    const it = this.add(this.m.batBarrel, B.bat.mat, M.ident(), true), at = V.add(a, V.mul(d, 1.95));
+    this.barrel = { it, p: at, d, v: V.add(P(s * 5, 27, 0), [0, 10, 0]), ax: V.norm([0.5 * s, 1, 0.25]), w: 11, bat: B.bat, rest: false };
+    this.burst(V.add(a, V.mul(d, 1.1)), 26, { speed: 11, cols: [[0.75, 0.55, 0.32], [0.5, 0.34, 0.18]], g: 24, drag: 1.6, life: 0.7, size: 0.32, a: 1.4 }); // splinters
+  };
+  SP.flyBarrel = function (dt) {
+    const b = this.barrel; if (!b) return;
+    if (!b.rest) {
+      b.v[1] -= 32 * dt; b.p = V.add(b.p, V.mul(b.v, dt));
+      const t = b.w * dt, k = b.ax, d = b.d, c = Math.cos(t), s = Math.sin(t); // turn the barrel about its own axis of spin
+      b.d = V.norm(V.add(V.add(V.mul(d, c), V.mul(V.cross(k, d), s)), V.mul(k, V.dot(k, d) * (1 - c))));
+      if (b.p[1] < 0.12) { // it skips along the grass, flat, and stops
+        b.p[1] = 0.12; b.d = V.norm([b.d[0], 0, b.d[2] || 0.01]); b.ax = [0, 1, 0]; b.w *= 0.6;
+        b.v = Math.abs(b.v[1]) > 5 ? [b.v[0] * 0.55, -b.v[1] * 0.3, b.v[2] * 0.55] : [0, 0, 0]; if (!b.v[1]) b.rest = true;
+      }
+    }
+    b.it.model = segment(b.p, V.add(b.p, b.d), 1); b.it.nm = null;
+  };
+  SP.mendBat = function () {
+    const b = this.barrel; if (!b) return;
+    this.barrel = null; b.bat.mesh = this.m.bat; const i = this.items.indexOf(b.it); if (i >= 0) this.items.splice(i, 1);
+  };
+
   // the batter out of the box: down the line to the base the rules give him (a home run is a trot all the way round,
   // an out peels off past first). The bat is left lying by the plate.
   SP.batterRun = function (bb, dt) {
@@ -1738,7 +1900,7 @@
     const r = Math.hypot(x, f), ang = Math.atan2(x, f) / D2R;
     if (Math.abs(ang) > 45.5 || f < -2) return r > 60 ? "track" : "dirt";            // foul ground near the plate is dirt
     if (Math.abs(Math.abs(ang) - 45) * D2R * r < 0.35 && f > 1) return "chalk";        // the foul lines
-    if (S.wall(ang) - r < 15) return "track";
+    if ((this.park ? S.parks.simWall(this.park, ang) : S.wall(ang)) - r < 15) return "track";
     if (Math.hypot(x, f - 60.5) < 9) return "dirt";                                    // the mound
     if (r < 13) return "dirt";                                                           // around the plate
     const inGrass = Math.abs(x) + Math.abs(f - 63.6) < 58;
@@ -1855,6 +2017,11 @@
       eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, P(0, 150, 0), 0.25), k);
       const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
       if (st.shake) eye = V.add(eye, [(Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake, 0]);
+    } else if (s.name === "replay") { // a homer or walk-off again, slowly: low, from the open side of the batter, then up after the ball
+      const sd = this.ab && this.ab.bh === "L" ? -1 : 1, k = sm((st.after || 0) / 0.9), far = aspect < 1 ? 1.15 : 1;
+      eye = V.add(P(sd * 15 * far, 5.5 * far, 3.1), V.mul([sd * -1.2, 0.3, 0.6], clamp(t / 3, 0, 1)));
+      at = P(sd * -0.9, 0.9, 3.3); fov = lerp(27, 36, k);
+      if (st.ballW && k > 0) { const d = V.sub(st.ballW, eye), L = V.len(d) || 1; at = V.lerp(at, V.add(eye, V.mul(d, 15 / L)), k * 0.93); }
     } else if (s.name === "orbit") { // behind the result card: a slow move around the plate
       const a = this.time * 0.12 + (s.a0 || 0), R = 30;
       eye = V.add(P(0, 2, 7.5), [Math.sin(a) * R, Math.sin(this.time * 0.2) * 1.5, Math.cos(a) * R]); at = P(0, 6, 3.5); fov = 34;
@@ -1881,9 +2048,9 @@
     this.cam.eye = eye; this.cam.at = at;
     // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
     // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
-    const dofGoal = s.name === "punch" ? 1 : s.name === "plate" ? 0.45 : 0, pp = this.r.post;
+    const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? 0.8 * (1 - sm((st.after || 0) / 0.35)) : s.name === "plate" ? 0.45 : 0, pp = this.r.post;
     pp.dof = lerp(pp.dof || 0, dofGoal, 1 - Math.exp(-dt * 6));
-    pp.focus = s.name === "punch" ? V.len(V.sub(at, eye)) + 4 : 380;
+    pp.focus = s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
     this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * k)) / D2R;
     this.cam.shift = [((vw.x + vw.w / 2) / W) * 2 - 1, 1 - ((vw.y + vw.h / 2) / H) * 2];
   };
@@ -1941,6 +2108,13 @@
         // a fair ball: the batter finishes his swing, drops the bat and runs it out
         const fb = st.bb && !st.bb.foul && st.bb.bk ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true } : null;
         if (!fb) this.bRun = null;
+        // the replay starts back in the box; everyone on the bases steps out of the picture for it
+        if (!!st.slow !== !!this.inReplay) {
+          this.inReplay = !!st.slow; const B = this.batter;
+          if (st.slow) { const R = ab.bh !== "L"; B.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); }
+          (this.runners || []).forEach((p) => p.hide(!!st.slow || !p.rs || !!p.rs.gone));
+        }
+        if (st.swing == null) this.mendBat();
         else if (!this.bRun) this.bRun = { t0: this.time, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
         if (this.bRun && this.time - this.bRun.t0 > 0.32) { this.batterRun(fb, dt); }
         else {
@@ -1950,18 +2124,18 @@
         if (st.swing == null) this.swingT0 = null;
         else {
           if (this.swingT0 == null) { this.swingT0 = this.time; this.swingFrom = batterPose(load, null, pz); }
-          const b = sm((this.time - this.swingT0) / 0.055);
+          const b = sm((this.time - this.swingT0) / (0.055 / (st.slow || 1)));
           if (b < 1) q = lerpPose(this.swingFrom, q, b);
         }
         // idle waggle
         if (st.swing == null && !(st.s > 0)) q.az += Math.sin(this.time * 2.2) * 9, (q.el += Math.sin(this.time * 1.7) * 4);
         const grip = q.hand, dir = batDir(q.az, q.el);
         this.batter.pose(q, { grip, dir });
-        if (st.swing != null && st.swing > 0.35 && st.swing < 0.62 && !this.contactFx && st.hit) {
-          this.contactFx = true;
+        if (st.swing != null && st.swing > 0.35 && (st.slow ? !!st.bb : st.swing < 0.62) && !this.contactFx && st.hit) {
+          this.contactFx = true; if (st.broke) this.breakBat();
           const c = S.pitchPos(ab, 1), cw = P(c.x, c.y, c.z);
-          this.burst(cw, 60, { speed: 26, cols: [[1, 0.95, 0.8], [1, 0.75, 0.3]], g: 20, drag: 3, life: 0.35, size: 0.5, a: 5 });
-          this.r.post.flash = 0.35;
+          this.burst(cw, st.slow ? 26 : 60, { speed: st.slow ? 9 : 26, cols: [[1, 0.95, 0.8], [1, 0.75, 0.3]], g: st.slow ? 6 : 20, drag: 3, life: 0.35, size: st.slow ? 0.1 : 0.5, a: st.slow ? 1.5 : 5 });
+          this.r.post.flash = st.slow ? 0.12 : 0.35;
         }
         if (st.swing == null) this.contactFx = false;
         }
@@ -1982,7 +2156,7 @@
           if (fs) { const at = fs.at, tgt = bb.dp ? SECOND : FIRST, r = clamp((k - 0.55) / 0.45, 0, 1);
             ballW = r > 0 ? P(lerp(at[0], tgt[0], r), lerp(at[1], tgt[1], r), 4.5 + 6 * r * (1 - r)) : P(at[0], at[1], 3); }
         }
-        this.tracer.push(ballW); if (this.tracer.length > 140) this.tracer.shift();
+        const tl = this.tracer[this.tracer.length - 1]; if (!st.slow || !tl || V.len(V.sub(tl, ballW)) > 1.5) this.tracer.push(ballW); if (this.tracer.length > 140) this.tracer.shift();
         // where the ball meets the ground: a skip on the infield, a fly ball dropping in, a ball off the chalk
         const zh = this.bbZ || (this.bbZ = []); if (this.bbU != null && u < this.bbU) zh.length = 0; this.bbU = u; zh.push([z, ballW]); if (zh.length > 3) zh.shift();
         const hitGround = (p) => { const kind = this.surface(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u));
@@ -2007,6 +2181,7 @@
       if (!st.bb) this.tracer = [];
     }
     st.ballW = ballW;
+    this.runTrain(dt); this.flyBarrel(dt * (st.slow || 1));
     // camera
     this.direct(dt, st);
     const locker = this.shotState && this.shotState.name === "locker";
@@ -2018,19 +2193,19 @@
     this.ballItem.hidden = !ballW;
     this.ballItem.mat.col = [1, 1, 1]; // white unless the pitch below marks it low
     if (ballW) {
-      const spin = this.time * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
+      const spin = this.time * (st.slow || 1) * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
       // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
-      const r = st.bb ? 0.18 : 0.26, c = Math.cos(spin), s2 = Math.sin(spin);
+      const r = st.slow ? 0.14 : st.bb ? 0.18 : 0.26, c = Math.cos(spin), s2 = Math.sin(spin);
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
       // motion blur on the pitch: the faster it comes, the more the ball smears along its path
-      const prev = !st.bb && this.trail.length > 1 ? this.trail[this.trail.length - 2].p : null, mv = prev ? V.sub(ballW, prev) : null;
+      const prev = !st.bb && !st.slow && this.trail.length > 1 ? this.trail[this.trail.length - 2].p : null, mv = prev ? V.sub(ballW, prev) : null;
       if (mv && V.len(mv) > 0.05 && st.s > 0.02) {
         const k = clamp((ab.pitch.mph - 72) / 26, 0, 1), d = V.norm(mv), up = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
         const sd = V.norm(V.cross(d, up)), u2 = V.cross(sd, d);
         this.ballItem.model = M.basis(ballW, V.mul(sd, r * 0.94), V.mul(u2, r * 0.94), V.mul(d, r * (1 + 1.6 * k))); this.ballItem.nm = null;
       }
       const dips = !st.bb && st.s != null && st.s > 0.5 && ballW[1] < S.ZONE.bot; // under the knees: red, not white
-      n = this.point(n, ballW, dips ? [1, 0.3, 0.24] : [1, 1, 1], st.bb ? 0.6 : 0.55, st.bb ? 0.5 : 0.9);
+      n = this.point(n, ballW, dips ? [1, 0.3, 0.24] : [1, 1, 1], st.slow ? 0.2 : st.bb ? 0.6 : 0.55, st.bb || st.slow ? 0.5 : 0.9);
       if (!st.bb && st.s != null && st.s >= 0) {
         if (!st.frozen && (!this.trail.length || this.trail[this.trail.length - 1].s !== st.s)) { this.trail.push({ p: ballW, s: st.s }); if (this.trail.length > 70) this.trail.shift(); }
         // the read: a solid ribbon in the pitch's colour streams behind the ball for the first third, then pulls in
@@ -2060,9 +2235,10 @@
     }
     // batted-ball tracer in the team colour
     const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
-    for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < 3; k++) {
-      const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / 3), age = i / this.tracer.length;
-      n = this.point(n, p, tc, 1.6 * age, 0.7 + 0.6 * age);
+    const tk = st.slow ? 9 : 3, tz = st.slow ? 0.35 : 1; // close up in the replay: finer, closer dots
+    for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < tk; k++) {
+      const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / tk), age = i / this.tracer.length;
+      n = this.point(n, p, tc, (st.slow ? 0.7 : 1.6) * age, (0.7 + 0.6 * age) * tz);
     }
     // extra glow on the light banks
     for (const tw of this.towers) { n = this.point(n, tw, [1, 0.95, 0.85], 0.35, 60); n = this.point(n, tw, [0.95, 0.88, 0.72], 0.06, 230); } // and a wide, faint halo in the night air
@@ -2088,7 +2264,7 @@
     post.bars = lerp(post.bars, st.bars || 0, 1 - Math.exp(-dt * 5)); post.fade = Math.max(st.fade || 0, post.fade - dt * 2.5);
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
-    return this.r.render({ items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: this.time, excite: this.excite, teamA: this.teamA, teamB: this.teamB });
+    return this.r.render({ wall: this.park ? S.parks.markers(this.park).map(([a]) => S.parks.simWall(this.park, a)) : null, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: this.time, excite: this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {
