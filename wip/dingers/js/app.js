@@ -1057,13 +1057,19 @@
     for (const k of Object.keys(store.days).sort()) { const d = store.days[k]; if (d && d.done && endOf(d) === "win") { const p = S.challenge(k).park; if (p && !got[p]) got[p] = k; } }
     return got;
   }
+  // your best finished score in each park: parks score very differently, so one overall best mostly says which park you drew
+  function parkBests() {
+    const top = {};
+    for (const k of Object.keys(store.days)) { const d = store.days[k]; if (!d || !d.done || !Number.isFinite(d.pts)) continue; const p = S.challenge(k).park; if (p) top[p] = Math.max(top[p] || 0, d.pts); }
+    return top;
+  }
   function renderPassport() {
-    const PK = S.parks, got = stamps(), n = Object.keys(got).length;
+    const PK = S.parks, got = stamps(), top = parkBests(), n = Object.keys(got).length;
     $("passN").textContent = `${n} of ${PK.PARKS.length}`;
     $("passport").innerHTML = PK.PARKS.map((p) => {
       let d = "M30 50"; for (let a = -45; a <= 45; a += 5) { const r = 10 + (PK.wall(p.id, a) - 300) * 0.24, t = (a * Math.PI) / 180; d += `L${(30 + Math.sin(t) * r).toFixed(1)} ${(50 - Math.cos(t) * r).toFixed(1)}`; } // the park's own outline
       const k = got[p.id], f = k ? fromKey(k) : null;
-      return `<li class="${k ? "is-got" : ""}"><svg viewBox="0 0 60 56" aria-hidden="true"><path d="${d}Z"/><path class="inf" d="M30 50l6.4-6.4-6.4-6.4-6.4 6.4Z"/></svg><b>${esc(p.name)}</b><span>${k ? `${MON[f.getMonth()]} ${f.getDate()}` : "No win yet"}</span></li>`;
+      return `<li class="${k ? "is-got" : ""}"><svg viewBox="0 0 60 56" aria-hidden="true"><path d="${d}Z"/><path class="inf" d="M30 50l6.4-6.4-6.4-6.4-6.4 6.4Z"/></svg><b>${esc(p.name)}</b><span>${k ? `${MON[f.getMonth()]} ${f.getDate()}` : "No win yet"}</span>${p.id in top ? `<span class="pts">Best ${top[p.id]} pts</span>` : ""}</li>`;
     }).join("");
   }
   function openStats() {

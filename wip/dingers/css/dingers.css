@@ -634,3 +634,23 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-rookie input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--tb); }
 .dg-rookie b { display: block; color: var(--ink); }
 .dg-statsH:focus, #statsH:focus { outline: none; }
+
+/* Round 13 */
+/* the wipe's second line was the club's accent colour on a stripe of that same accent: white on a dark plate reads on every club */
+.dg-wipe-t { padding: 0 24px; }
+.dg-wipe-t small { width: fit-content; max-width: 100%; margin: 12px auto 0; padding: .35em .7em; border-radius: 8px; background: rgba(8, 12, 26, .92); color: #fff; line-height: 1.15; letter-spacing: calc(.06em*var(--ls,1)); text-shadow: none; }
+.dg-winnote { margin-top: 8px; }
+.dg-pass li .pts { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* short laptop windows: the swing row and Pitch stay pinned to the bottom of the panel instead of dropping below its fold */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 521px) and (max-height: 760px) {
+  .dg-panel { scroll-padding-bottom: 150px; }
+  .dg-panel .dg-sitq { order: -1; }
+  .dg-panel .dg-go { position: sticky; bottom: -14px; margin: 0 -14px; padding: 8px 14px 14px; background: rgb(10, 14, 28); z-index: 1; }
+  .dg-appr.dg-sits { grid-template-columns: repeat(3, 1fr); }
+  .dg-sits .dg-ap { justify-content: center; text-align: center; min-height: 46px; padding: 4px 6px; font-size: var(--fs-sm); }
+  .dg-sits .dg-ap span { white-space: normal; line-height: 1.1; }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 521px) and (max-height: 620px) {
+  .dg-panel .dg-lbl-n { display: none; }
+  .dg-odds li { padding: 3px 10px; }
+}
