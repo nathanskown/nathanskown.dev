@@ -81,7 +81,7 @@
 
   /* ---------- the stage: 3D if the browser can, 2D otherwise ---------- */
   let stage = null, field = null;
-  try { stage = new self.DingersStage.Stage($("stage")); } catch (e) { stage = null; }
+  try { if (!/[?&]flat\b/.test(location.search)) stage = new self.DingersStage.Stage($("stage")); } catch (e) { stage = null; } // ?flat: test the no-3D view
   if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
   if (/[?&]debug\b/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
   $("stage").addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
@@ -188,7 +188,7 @@
     $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "") + (st.winStreak > 1 ? ` · ${st.winStreak} wins in a row` : "");
     $("homeJam").innerHTML = `Today: <b>${esc((store.days[k] && store.days[k].title) || sc.title)}.</b><br>${esc(sc.goal)}.`; // a day already started keeps the situation it began with
     const day = store.days[k];
-    $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? "Continue today's challenge" : "Play today's challenge";
+    $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? "Continue today's game" : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
     $("yestBtn").textContent = yd && yd.done ? `Yesterday's result: ${yd.pts} pts` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
     $("tutBtn").textContent = store.tutorialDone ? "Lesson: 4 guided pitches" : "New here? Learn in 4 pitches";

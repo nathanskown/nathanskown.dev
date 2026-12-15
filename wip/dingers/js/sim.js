@@ -84,9 +84,10 @@
 
   const CARRY = 6.8; // feet of carry per mph over 40: tuned so about 1 ball in play in 20 leaves the park
   const wall = (spray) => 400 - 70 * Math.min(1, Math.abs(spray) / 45);
-  function carry(ev, la) {
+  const CARRY2 = 6.62; // from Dec 16 2026: a little less carry, so homers are about 1 ball in play in 22
+  function carry(ev, la, v) {
     if (la <= 0) return Math.max(40, ev * 1.25);
-    return Math.max(30, (ev - 40) * CARRY * Math.pow(Math.sin((2 * Math.min(la, 89) * Math.PI) / 180), 0.6));
+    return Math.max(30, (ev - 40) * (v === 2 ? CARRY2 : CARRY) * Math.pow(Math.sin((2 * Math.min(la, 89) * Math.PI) / 180), 0.6));
   }
 
   /* ---------- the daily challenge ---------- */
@@ -138,6 +139,22 @@
     { inn: 12, ahead: 1, runners: [0, 1, 0], outs: 0, count: [1, 0], title: "Down one in the twelfth, runner on second, nobody out, 1-0 count", short: "Down 1 in the 12th, runner on 2nd, 0 outs, 1-0" },
     { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, count: [0, 2], title: "Down one, first and third, one out, 0-2 count", short: "Down 1, runners on 1st and 3rd, 1 out, 0-2" },
   ];
+  // from Dec 16 2026, with the sharper fielding (FIELD_FROM): the same twelve slots in the same deck order, each eased
+  // (an extra runner, one fewer out, or a friendlier count) so every jam stays about as winnable as before
+  const JAMS_2 = [
+    { inn: 9, ahead: 0, runners: [1, 0, 0], outs: 0, count: [1, 2], title: "Tied in the ninth, runner on first, nobody out, 1-2 count", short: "Tied, runner on 1st, 0 outs, 1-2" },
+    { inn: 10, ahead: 0, runners: [0, 1, 0], outs: 1, count: [1, 0], title: "Tied in the tenth, runner on second, one out, 1-0 count", short: "Tied in the 10th, runner on 2nd, 1 out, 1-0" },
+    { inn: 9, ahead: 0, runners: [1, 0, 0], outs: 1, count: [2, 0], title: "Tied, runner on first, one out, 2-0 count", short: "Tied, runner on 1st, 1 out, 2-0" },
+    { inn: 11, ahead: 1, runners: [1, 1, 0], outs: 0, count: [1, 2], title: "Down one in the eleventh, first and second, nobody out, 1-2 count", short: "Down 1 in the 11th, runners on 1st and 2nd, 0 outs, 1-2" },
+    { inn: 9, ahead: 2, runners: [1, 1, 1], outs: 0, title: "Down two, bases loaded, nobody out", short: "Down 2, bases loaded, 0 outs" },
+    { inn: 9, ahead: 1, runners: [1, 1, 1], outs: 1, count: [0, 2], title: "Down one, bases loaded, one out, 0-2 count", short: "Down 1, bases loaded, 1 out, 0-2" },
+    { inn: 9, ahead: 1, runners: [0, 0, 1], outs: 0, count: [1, 2], title: "Down one, runner on third, nobody out, 1-2 count", short: "Down 1, runner on 3rd, 0 outs, 1-2" },
+    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 0, count: [0, 1], title: "Down one, first and second, nobody out, 0-1 count", short: "Down 1, runners on 1st and 2nd, 0 outs, 0-1" },
+    { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 0, count: [0, 2], title: "Down one, first and third, nobody out, 0-2 count", short: "Down 1, runners on 1st and 3rd, 0 outs, 0-2" },
+    { inn: 9, ahead: 1, runners: [0, 1, 1], outs: 1, count: [0, 2], title: "Down one, second and third, one out, 0-2 count", short: "Down 1, runners on 2nd and 3rd, 1 out, 0-2" },
+    { inn: 12, ahead: 0, runners: [0, 1, 0], outs: 1, count: [0, 2], title: "Tied in the twelfth, runner on second, one out, 0-2 count", short: "Tied in the 12th, runner on 2nd, 1 out, 0-2" },
+    { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, count: [1, 1], title: "Down one, first and third, one out, 1-1 count", short: "Down 1, runners on 1st and 3rd, 1 out, 1-1" },
+  ];
   // closers. velo is the fastball; the other pitches are slower by their dv
   const CLOSERS = [
     { kind: "Flamethrower", velo: 99, mix: { FF: 62, SL: 38 } },
@@ -148,11 +165,16 @@
     { kind: "Four-pitch closer", velo: 96, mix: { FF: 40, SL: 25, CH: 20, CU: 15 } },
   ];
 
-  const JAM_ERAS = [{ from: "", jams: JAMS_0 }, { from: "2026-12-14", jams: JAMS_1 }, { from: "2026-12-15", jams: JAMS }];
-  const jamsFor = (key) => { let l = JAM_ERAS[0].jams, from = ""; for (const e of JAM_ERAS) if (key >= e.from) { l = e.jams; from = e.from; } return { l, from }; };
+  // deck: the day the shuffled deal counts from. An era that swaps jams slot for slot keeps dealing where the last left off
+  const JAM_ERAS = [{ from: "", jams: JAMS_0 }, { from: "2026-12-14", jams: JAMS_1 }, { from: "2026-12-15", jams: JAMS }, { from: "2026-12-16", deck: "2026-12-15", jams: JAMS_2 }];
+  const jamsFor = (key) => { let l = JAM_ERAS[0].jams, from = "", dk = ""; for (const e of JAM_ERAS) if (key >= e.from) { l = e.jams; from = e.from; dk = e.deck || e.from; } return { l, from, deck: dk }; };
   // From Dec 15 2026 the jams are dealt like a shuffled deck: every jam once, in a fresh order, before any repeats
   // (and no jam back within four days across decks). Practice games and the older eras draw at random.
   const DECK_FROM = "2026-12-15", DECK_SEED = "dingers-deck-1";
+  // From Dec 16 2026 the fielders are sharper: fewer grounders find holes, fewer liners and bloops drop, and the ball
+  // carries a little less, so about 3 balls in play in 10 fall for hits, like real baseball. Earlier days keep the
+  // rules they were played under (saved games replay the same); practice uses the new ones.
+  const FIELD_FROM = "2026-12-16";
   const isDate = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
   const dayIdx = (k) => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
   const DECKS = {};
@@ -171,7 +193,7 @@
   function challenge(key) {
     const r = rng("dingers|" + key), E = jamsFor(key), J = E.l;
     let pick = Math.floor(r() * J.length);
-    if (E.from >= DECK_FROM && isDate(key)) { const n = dayIdx(key) - dayIdx(E.from), c = Math.floor(n / J.length); pick = deck(c, J.length)[n - c * J.length]; }
+    if (E.from >= DECK_FROM && isDate(key)) { const n = dayIdx(key) - dayIdx(E.deck), c = Math.floor(n / J.length); pick = deck(c, J.length)[n - c * J.length]; }
     const jam = J[pick], cl = CLOSERS[Math.floor(r() * CLOSERS.length)];
     const ph = r() < 0.7 ? "R" : "L";
     const lineup = [0, 1, 2, 3, 4, 5].map(() => (r() < 0.62 ? "R" : "L"));
@@ -179,7 +201,7 @@
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
     return { key, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
-      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0 };
+      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : 2 };
   }
 
   function newState(sc) {
@@ -225,7 +247,7 @@
     const runners = gs.runners;
     const shift = runners[2] && gs.outs < 2 ? "in" : runners[0] && !runners[2] && sc.them - gs.us === 1 ? "deep" : "none";
     return { inning: "B" + sc.inn, us: gs.us, them: gs.them, outs: gs.outs, runners: runners.slice(), count: countStr(gs), b: gs.b, s: gs.s,
-      ph: sc.ph, bh: sc.lineup[gs.bi % sc.lineup.length], shift, odds, bi: gs.bi, pa: gs.pa,
+      ph: sc.ph, bh: sc.lineup[gs.bi % sc.lineup.length], shift, odds, bi: gs.bi, pa: gs.pa, v: sc.v || 1,
       pitch: { t, mph, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 } };
   }
 
@@ -261,18 +283,20 @@
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
     if (la > 72) return { kind: "foul", q, qt, why: "popped back" };
     ev = Math.round(ev * 10) / 10; la = Math.round(la);
-    return { kind: "play", q, qt, ev, la, spray, dist: Math.round(carry(ev, la)) };
+    return { kind: "play", q, qt, ev, la, spray, dist: Math.round(carry(ev, la, ab.v)) };
   }
 
   /* runners: [first, second, third] as 0/1. c (the batted ball, optional) decides the close calls: a runner on
      second scores on a single to the outfield unless it's a soft one with fewer than two outs; a runner on first
      scores on a double unless it's a softly hit one with fewer than two outs (he stops at third). */
-  function advance(runners, outs, kind, c) {
+  function advance(runners, outs, kind, c, v) {
     const [r1, r2, r3] = runners;
-    const soft = c ? c.ev < 84 || (c.la != null && c.la < 10 && c.ev < 96) : false;
+    // from Dec 16 2026 runners go on contact with the game on the line: only a soft single on the infield grass holds a
+    // runner on second, and a runner on first scores on any double that isn't a soft one
+    const soft = c ? (v === 2 ? c.ev < 78 && c.la != null && c.la < 10 : c.ev < 84 || (c.la != null && c.la < 10 && c.ev < 96)) : false;
     if (kind === "HR") return { runs: r1 + r2 + r3 + 1, after: [0, 0, 0] };
     if (kind === "3B") return { runs: r1 + r2 + r3, after: [0, 0, 1] };
-    if (kind === "2B") { const r1s = r1 && (outs === 2 || (c && c.ev >= 92)) ? 1 : 0; return { runs: r2 + r3 + r1s, after: [0, 1, r1 && !r1s ? 1 : 0] }; }
+    if (kind === "2B") { const r1s = r1 && (outs === 2 || (c && c.ev >= (v === 2 ? 84 : 92))) ? 1 : 0; return { runs: r2 + r3 + r1s, after: [0, 1, r1 && !r1s ? 1 : 0] }; }
     if (kind === "1B") { const r2s = r2 && (outs === 2 || !soft) ? 1 : 0; return { runs: r3 + r2s, after: [1, r1 ? 1 : 0, (r2 && !r2s) ? 1 : 0] }; }
     if (kind === "BB") return { runs: r1 && r2 && r3 ? 1 : 0, after: [1, r1 ? 1 : r2, r1 && r2 ? 1 : r3] };
     return { runs: 0, after: runners.slice() };
@@ -281,12 +305,14 @@
   /* classify a ball in play: hit type, out type, runs. */
   function inPlay(ab, c) {
     const outs = ab.outs, run = ab.runners, shift = ab.shift;
-    const pull = c.spray < -10, oppo = c.spray > 10;
+    const pull = c.spray < -10, oppo = c.spray > 10, v2 = ab.v === 2;
+    const gap = (w) => Math.abs((((c.spray + 75) % 30) + 30) % 30 - 15) < w; // between outfielders
     const W = wall(c.spray);
     let kind, label, prod = false, dp = false, gro = false;
     if (c.la < 10) {
-      const hole = Math.abs((((c.spray + 60) % 24) + 24) % 24 - 12) < 3.5; // found a hole between fielders
-      const through = c.ev >= (shift === "in" ? 95 : 104) || (c.ev >= (shift === "in" ? 80 : 86) && hole);
+      const hole = Math.abs((((c.spray + 60) % 24) + 24) % 24 - 12) < (v2 ? 3.3 : 3.5); // found a hole between fielders
+      const through = v2 ? c.ev >= (shift === "in" ? 97 : 106) || (c.ev >= (shift === "in" ? 83 : 89) && hole)
+        : c.ev >= (shift === "in" ? 95 : 104) || (c.ev >= (shift === "in" ? 80 : 86) && hole);
       if (through) { kind = "1B"; label = pull ? "Grounder through the left side" : oppo ? "Grounder through the right side" : "Grounder up the middle"; }
       else if (run[0] && outs < 2 && c.ev >= 84 && c.ev < 102 && Math.abs(c.spray) < 20) { kind = "DP"; label = "Ground ball, double play"; dp = true; }
       else if (run[2] && outs < 2 && shift !== "in") { kind = "OUT"; label = "RBI groundout"; prod = true; }
@@ -297,14 +323,14 @@
       else if (c.dist >= W - 32 && shift !== "deep") { kind = "2B"; label = "Lined off the wall, double"; }
       else if (c.dist >= W - 32) { kind = "1B"; label = "Lined off the wall, held to a single"; }
       else if (c.ev >= 92 && c.dist >= 260 && Math.abs(c.spray) >= 10 && shift !== "deep") { kind = "2B"; label = "Lined into the gap, double"; }
-      else if (c.ev >= 97 || (c.ev >= 82 && Math.abs((((c.spray + 75) % 30) + 30) % 30 - 15) < 6.5)) { kind = "1B"; label = oppo ? "Line drive single the other way" : pull ? "Line drive single, pulled" : "Line drive single up the middle"; }
+      else if (v2 ? c.ev >= 100 || (c.ev >= 85 && gap(5.3)) : c.ev >= 97 || (c.ev >= 82 && gap(6.5))) { kind = "1B"; label = oppo ? "Line drive single the other way" : pull ? "Line drive single, pulled" : "Line drive single up the middle"; }
       else { kind = "OUT"; label = c.ev >= 88 ? "Lined out, right at him" : "Soft liner, caught"; }
     } else if (c.la <= 45) {
       if (c.dist >= W) { kind = "HR"; label = "Home run"; }
       else if (c.dist >= W - 25 && shift !== "deep") {
         if (Math.abs(c.spray) > 25 && c.dist >= W - 12) { kind = "3B"; label = "Off the wall in the corner, triple"; }
         else { kind = "2B"; label = "Off the wall, double"; }
-      } else if (c.dist >= 150 && c.dist < 235 && c.ev < 90) { kind = "1B"; label = oppo ? "Bloop single the other way" : "Bloop single, falls in"; }
+      } else if (c.dist >= 150 && c.dist < 235 && c.ev < 90 && (!v2 || gap(7))) { kind = "1B"; label = oppo ? "Bloop single the other way" : "Bloop single, falls in"; }
       else if (run[2] && outs < 2 && c.dist >= 250) { kind = "OUT"; label = "Sacrifice fly"; prod = true; }
       else if (run[1] && !run[2] && outs < 2 && c.dist >= 300) { kind = "OUT"; label = "Deep fly, runner tags to third"; prod = true; }
       else { kind = "OUT"; label = c.dist >= W - 40 ? "Warning track, caught" : "Fly out"; }
@@ -324,7 +350,7 @@
     } else if (kind === "DP") {
       outsAfter = outs + 2; after = [0, 0, run[2] || run[1] ? 1 : 0];
       if (outsAfter < 3 && run[2]) { runs = 1; after = [0, 0, run[1] ? 1 : 0]; }
-    } else { const a = advance(run, outs, kind, c); runs = a.runs; after = a.after; }
+    } else { const a = advance(run, outs, kind, c, ab.v); runs = a.runs; after = a.after; }
     return { kind, label, prod, dp, runs, after, outsAfter };
   }
 
