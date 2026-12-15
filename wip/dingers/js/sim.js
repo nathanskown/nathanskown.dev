@@ -175,6 +175,22 @@
     { inn: 12, ahead: 0, runners: [0, 1, 0], outs: 1, count: [0, 2], title: "Tied in the twelfth, runner on second, one out, 0-2 count", short: "Tied in the 12th, runner on 2nd, 1 out, 0-2" },
     { inn: 9, ahead: 1, runners: [1, 0, 1], outs: 1, count: [1, 1], title: "Down one, first and third, one out, 1-1 count", short: "Down 1, runners on 1st and 3rd, 1 out, 1-1" },
   ];
+  // from Dec 18 2026: a 24-jam deck, so a jam comes back every few weeks instead of every week or two. The twelve above
+  // plus twelve new ones, five of them with two outs (counts set so a day is about as winnable as before)
+  const JAMS_3 = JAMS_2.concat([
+    { inn: 9, ahead: 2, runners: [0, 1, 1], outs: 0, count: [2, 1], title: "Down two, second and third, nobody out, 2-1 count", short: "Down 2, runners on 2nd and 3rd, 0 outs, 2-1" },
+    { inn: 9, ahead: 1, runners: [0, 1, 0], outs: 0, count: [1, 1], title: "Down one, tying run on second, nobody out, 1-1 count", short: "Down 1, runner on 2nd, 0 outs, 1-1" },
+    { inn: 9, ahead: 0, runners: [0, 0, 1], outs: 2, count: [2, 1], title: "Tied, runner on third, two outs, 2-1 count", short: "Tied, runner on 3rd, 2 outs, 2-1" },
+    { inn: 9, ahead: 0, runners: [1, 1, 0], outs: 2, count: [2, 1], title: "Tied, first and second, two outs, 2-1 count", short: "Tied, runners on 1st and 2nd, 2 outs, 2-1" },
+    { inn: 9, ahead: 1, runners: [1, 1, 0], outs: 1, count: [3, 1], title: "Down one, first and second, one out, 3-1 count", short: "Down 1, runners on 1st and 2nd, 1 out, 3-1" },
+    { inn: 9, ahead: 0, runners: [0, 0, 0], outs: 0, count: [3, 1], title: "Tied in the ninth, leading off, 3-1 count", short: "Tied, leading off the 9th, 3-1" },
+    { inn: 10, ahead: 1, runners: [0, 1, 0], outs: 0, title: "Down one in the tenth, runner on second, nobody out", short: "Down 1 in the 10th, runner on 2nd, 0 outs" },
+    { inn: 11, ahead: 1, runners: [0, 1, 1], outs: 2, count: [3, 0], title: "Down one in the eleventh, second and third, two outs, 3-0 count", short: "Down 1 in the 11th, runners on 2nd and 3rd, 2 outs, 3-0" },
+    { inn: 9, ahead: 2, runners: [1, 1, 1], outs: 1, count: [2, 1], title: "Down two, bases loaded, one out, 2-1 count", short: "Down 2, bases loaded, 1 out, 2-1" },
+    { inn: 9, ahead: 0, runners: [1, 1, 1], outs: 2, count: [3, 2], title: "Tied, bases loaded, two outs, full count", short: "Tied, bases loaded, 2 outs, 3-2" },
+    { inn: 13, ahead: 0, runners: [0, 1, 0], outs: 2, count: [3, 0], title: "Tied in the thirteenth, runner on second, two outs, 3-0 count", short: "Tied in the 13th, runner on 2nd, 2 outs, 3-0" },
+    { inn: 9, ahead: 0, runners: [1, 0, 1], outs: 1, count: [0, 2], title: "Tied, first and third, one out, 0-2 count", short: "Tied, runners on 1st and 3rd, 1 out, 0-2" },
+  ]);
   // closers. velo is the fastball; the other pitches are slower by their dv
   const CLOSERS = [
     { kind: "Flamethrower", velo: 99, mix: { FF: 62, SL: 38 } },
@@ -186,8 +202,8 @@
   ];
 
   // deck: the day the shuffled deal counts from. An era that swaps jams slot for slot keeps dealing where the last left off
-  const JAM_ERAS = [{ from: "", jams: JAMS_0 }, { from: "2026-12-14", jams: JAMS_1 }, { from: "2026-12-15", jams: JAMS }, { from: "2026-12-16", deck: "2026-12-15", jams: JAMS_2 }];
-  const jamsFor = (key) => { let l = JAM_ERAS[0].jams, from = "", dk = ""; for (const e of JAM_ERAS) if (key >= e.from) { l = e.jams; from = e.from; dk = e.deck || e.from; } return { l, from, deck: dk }; };
+  const JAM_ERAS = [{ from: "", jams: JAMS_0 }, { from: "2026-12-14", jams: JAMS_1 }, { from: "2026-12-15", jams: JAMS }, { from: "2026-12-16", deck: "2026-12-15", jams: JAMS_2 }, { from: "2026-12-18", jams: JAMS_3, seed: "dingers-deck-14" }];
+  const jamsFor = (key) => { let l = JAM_ERAS[0].jams, from = "", dk = "", seed = DECK_SEED; for (const e of JAM_ERAS) if (key >= e.from) { l = e.jams; from = e.from; dk = e.deck || e.from; seed = e.seed || DECK_SEED; } return { l, from, deck: dk, seed }; };
   // From Dec 15 2026 the jams are dealt like a shuffled deck: every jam once, in a fresh order, before any repeats
   // (and no jam back within four days across decks). Practice games and the older eras draw at random.
   const DECK_FROM = "2026-12-15", DECK_SEED = "dingers-deck-1";
@@ -206,6 +222,10 @@
   // rules v5: wall-ball hits in deep parks (see inPlay). Ships before the first park day, so no past day changes;
   // if it ships later, set this to the first day after it goes live.
   const WALLBALL_FROM = "2026-12-17";
+  // rules v6: the infield comes in only when the runner on third is the tying or winning run. Down two or more he isn't
+  // the run that matters, so the infield stays back and a grounder scores him. Like the 24-jam deck, it starts the first
+  // day nobody has played; if it ships later, move both dates to the first day after it goes live.
+  const INFIELD_FROM = "2026-12-18";
   const readEV = (ab, fam) => ((ab.v || 1) >= 4 ? 1 + 0.06 * (1 - famShare(ab, fam)) : READ_EV);
   const readPts = (ab, fam) => ((ab.v || 1) >= 4 ? Math.round(10 + 40 * (1 - famShare(ab, fam))) : READ_PTS);
   // the one decision the situation asks for before the pitch (rules v3 and practice); null when there's nothing to ask
@@ -218,24 +238,33 @@
   const isDate = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
   const dayIdx = (k) => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
   const DECKS = {};
-  function deck(c, n) {
-    if (DECKS[c + "|" + n]) return DECKS[c + "|" + n];
-    for (let k = 0; k < c; k++) if (!DECKS[k + "|" + n]) deck(k, n); // build earlier decks first, so no deep chain
-    const r = rng(`${DECK_SEED}|${c}`), p = [...Array(n).keys()];
+  // seed: each deck era deals its own order. before: jams (by slot) dealt just before the era began, kept out of its first four days
+  function deck(c, n, seed, before) {
+    const id = (k) => `${seed}|${k}|${n}`;
+    if (DECKS[id(c)]) return DECKS[id(c)];
+    for (let k = 0; k < c; k++) if (!DECKS[id(k)]) deck(k, n, seed, before); // build earlier decks first, so no deep chain
+    const r = rng(`${seed}|${c}`), p = [...Array(n).keys()];
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
     // across decks: none of the last four jams dealt may open the next deck, so a jam never returns within 4 days
-    if (c > 0) {
-      const tail = deck(c - 1, n).slice(-4);
+    const tail = c > 0 ? deck(c - 1, n, seed, before).slice(-4) : before || [];
+    if (tail.length) {
       for (let i = 0; i < 4; i++) if (tail.includes(p[i])) { const j = p.findIndex((v, k) => k >= 4 && !tail.includes(v)); [p[i], p[j]] = [p[j], p[i]]; }
     }
-    return (DECKS[c + "|" + n] = p);
+    return (DECKS[id(c)] = p);
   }
   // a practice key can name its park after an @ ("practice-x@bay"); anything else plays in the plain park
   const practicePark = (key) => { const m = /@([a-z]+)$/.exec(key); return m && PK.byId[m[1]] ? m[1] : null; };
+  // which of an era's jams were dealt in the four days before it began
+  function lastJams(E) {
+    if (DECKS["before|" + E.seed]) return DECKS["before|" + E.seed];
+    const out = [];
+    for (let i = 4; i >= 1; i--) { const k = new Date((dayIdx(E.from) - i) * 864e5).toISOString().slice(0, 10), j = E.l.findIndex((x) => x.title === challenge(k).title); if (j >= 0) out.push(j); }
+    return (DECKS["before|" + E.seed] = out);
+  }
   function challenge(key) {
     const r = rng("dingers|" + key), E = jamsFor(key), J = E.l;
     let pick = Math.floor(r() * J.length);
-    if (E.from >= DECK_FROM && isDate(key)) { const n = dayIdx(key) - dayIdx(E.deck), c = Math.floor(n / J.length); pick = deck(c, J.length)[n - c * J.length]; }
+    if (E.from >= DECK_FROM && isDate(key)) { const n = dayIdx(key) - dayIdx(E.deck), c = Math.floor(n / J.length); pick = deck(c, J.length, E.seed, E.seed === DECK_SEED ? null : lastJams(E))[n - c * J.length]; }
     const jam = J[pick], cl = CLOSERS[Math.floor(r() * CLOSERS.length)];
     const ph = r() < 0.7 ? "R" : "L";
     const lineup = [0, 1, 2, 3, 4, 5].map(() => (r() < 0.62 ? "R" : "L"));
@@ -243,7 +272,7 @@
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
     return { key, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
-      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : isDate(key) && key < WALLBALL_FROM ? 4 : 5,
+      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : isDate(key) && key < WALLBALL_FROM ? 4 : isDate(key) && key < INFIELD_FROM ? 5 : 6,
       park: PK && isDate(key) && key >= SURPRISE_FROM ? PK.forDay(key) : PK && !isDate(key) ? practicePark(key) : null };
   }
 
@@ -291,7 +320,7 @@
     else { x = (r() < 0.5 ? -1 : 1) * (1.14 + r() * 0.4); z = 0.1 + r() * 0.8; } // off the edge
     const mph = sc.velo + P.dv + Math.round(r() * 2 - 1);
     const runners = gs.runners;
-    const shift = runners[2] && gs.outs < 2 ? "in" : runners[0] && !runners[2] && sc.them - gs.us === 1 ? "deep" : "none";
+    const shift = runners[2] && gs.outs < 2 && ((sc.v || 1) < 6 || sc.them - gs.us <= 1) ? "in" : runners[0] && !runners[2] && sc.them - gs.us === 1 ? "deep" : "none";
     return { inning: "B" + sc.inn, us: gs.us, them: gs.them, outs: gs.outs, runners: runners.slice(), count: countStr(gs), b: gs.b, s: gs.s,
       ph: sc.ph, bh: sc.lineup[gs.bi % sc.lineup.length], shift, odds, bi: gs.bi, pa: gs.pa, v: sc.v || 1, park: sc.park || null,
       pitch: { t, mph, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 } };
@@ -523,7 +552,7 @@
     const avg = Math.round(all.reduce((x, y) => x + y, 0) / N), top = all[Math.floor(N * 0.9)];
     return { p: W / N, avg, top };
   }
-  // From WALLBALL_FROM the labels follow the real spread of days (about a quarter Tough, a sixth Easy). The old cut-offs
+  // From WALLBALL_FROM the labels follow the real spread of days (a quarter to a third Tough, about a sixth Easy). The old cut-offs
   // called a third of all days Tough and almost none Easy once walks and parks came in.
   const diffTag = (o, key) => { const p = o.p, nw = isDate(key) && key >= WALLBALL_FROM, lo = nw ? 0.4 : 0.45, hi = nw ? 0.65 : 0.75, word = p < lo ? "Tough" : p > hi ? "Easy" : "Fair";
     return { p, avg: o.avg, top: o.top, word, line: `${word} day · good hitters win ${Math.round(p * 100)}%` }; };
@@ -547,7 +576,7 @@
     else if (pts != null && pts !== sum) add("other", pts - sum);
     return o;
   }
-  const RULES = 5; // bump whenever a change would replay a saved day differently
+  const RULES = 6; // bump whenever a change would replay a saved day differently
   const api = { RULES, approach, READ_FROM, SURPRISE_FROM, famShare, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
     wall, carry, parks: PK, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
