@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T21:44:47+00:00",
+ "updated": "2026-12-15T23:01:37+00:00",
  "items": [
+  {
+   "at": "2026-12-15T23:01:17+00:00",
+   "msg": "Dingers Round 16: bat crack on time, a limiter, flat-view batter on screen, Tutorial labels"
+  },
   {
    "at": "2026-12-15T21:44:30+00:00",
    "msg": "Dingers Round 15: walk-off hits scored by the real rule, from Dec 18"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T22:53:41+00:00",
    "msg": "Dingers: a richer night field, real dugouts, a padded wall, clearer far players"
-  },
-  {
-   "at": "2026-12-14T22:43:57+00:00",
-   "msg": "Dingers: the crowd sounds like people, not static"
   }
  ]
 }
