@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T23:13:07+00:00",
+ "updated": "2026-12-15T23:18:56+00:00",
  "items": [
+  {
+   "at": "2026-12-15T23:18:35+00:00",
+   "msg": "Redrawn: show the right real cover for Weezer (Blue Album)"
+  },
   {
    "at": "2026-12-15T23:12:48+00:00",
    "msg": "Dingers: lower, closer batting camera, with the framing eased in"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T23:06:24+00:00",
    "msg": "Dingers: keep the pitcher fully in view at the plate on every screen"
-  },
-  {
-   "at": "2026-12-14T23:06:24+00:00",
-   "msg": "Dingers: polish the park: city skyline, batter's eye, field edges, mound, glow"
   }
  ]
 }
