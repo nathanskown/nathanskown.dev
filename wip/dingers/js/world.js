@@ -1798,7 +1798,16 @@
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
   };
-  SP.shot = function (name, o) { this.shotState = Object.assign({ name, t0: this.time, from: { eye: this.cam.eye.slice(), at: this.cam.at.slice(), fov: this.baseFov || this.cam.fov } }, o || {}); };
+  SP.shot = function (name, o) {
+    // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
+    if (name === "plate" && !o && this.shotState && this.shotState.name === "plate") return;
+    // start from the camera as the shot itself set it, before the screen-shape zoom and plate framing: those are
+    // applied again on top every frame, and starting from the adjusted values made the zoom jump at every pitch
+    const free = (n) => n === "track" || n === "home" || n === "celebrate" || n === "locker"; // shots that skip that zoom
+    const now = { eye: this.cam.eye, at: this.cam.at, fov: this.baseFov || this.cam.fov };
+    const raw = this.rawCam && !free(name) && !free(this.shotState ? this.shotState.name : "plate") ? this.rawCam : now;
+    this.shotState = Object.assign({ name, t0: this.time, from: { eye: raw.eye.slice(), at: raw.at.slice(), fov: raw.fov } }, o || {});
+  };
   SP.direct = function (dt, st) {
     if (!this.view) this.view = { x: 0, y: 0, w: this.cv.clientWidth || 1, h: this.cv.clientHeight || 1 };
     if (this.viewGoal) { const g = this.viewGoal, e = 1 - Math.exp(-dt * 7); for (const q of ["x", "y", "w", "h"]) this.view[q] = lerp(this.view[q], g[q], e); }
@@ -1859,7 +1868,8 @@
       const k = clamp(t / 1.4, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
-    if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker") fov = fovFix(fov);
+    this.rawCam = { eye: eye.slice(), at: at.slice(), fov };
+    if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker") fov = fovFix(fov); // keep this list in step with free() in SP.shot
     if (s.name === "plate" || s.name === "punch") [at, fov] = this.fitPlate(eye, at, fov);
     this.baseFov = fov;
     // frame the shot inside the uncovered part of the canvas
