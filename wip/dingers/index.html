@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=cff83a3f">
+<link rel="stylesheet" href="css/dingers.css?v=7af61dbe">
 </head>
 <body>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
@@ -26,7 +26,7 @@
 <a class="dg-skip" href="#main">Skip to content</a>
 
 <header class="dg-top">
-  <button type="button" class="dg-brand" id="homeBtn" aria-label="Dingers home"><span class="dg-brand-d" aria-hidden="true">D</span><span class="dg-brand-w">DINGERS</span></button>
+  <button type="button" class="dg-brand" id="homeBtn" aria-label="DINGERS home"><span class="dg-brand-d" aria-hidden="true">D</span><span class="dg-brand-w">DINGERS</span></button>
   <span class="dg-no" id="dayNo"></span>
   <span class="dg-sp"></span>
   <ol class="dg-dots" id="dots" aria-label="Plate appearances"></ol>
@@ -48,6 +48,8 @@
         <p class="dg-jam-h">Today's jam</p>
         <div class="dg-bug dg-homebug" id="homeBug" aria-hidden="true"></div>
         <p class="dg-tag" id="homeJam">Read it. Time it. Walk it off.</p>
+        <p class="dg-diff" id="homeDiff"></p>
+        <p class="dg-rival" id="homeRival" hidden></p>
       </div>
     </div>
     <div class="dg-card dg-menu">
@@ -133,6 +135,7 @@
         <button type="button" class="dg-ap" data-sit="fb" aria-pressed="false" aria-keyshortcuts="2"><kbd aria-hidden="true">2</kbd><span>Sit fastball</span></button>
         <button type="button" class="dg-ap" data-sit="os" aria-pressed="false" aria-keyshortcuts="3"><kbd aria-hidden="true">3</kbd><span>Sit off-speed</span></button>
       </div>
+      <p class="dg-sitq" id="sitQ" hidden></p>
       <div class="dg-go">
         <div class="dg-sw" role="group" aria-label="Swing type">
           <button type="button" class="dg-swb" data-swing="power" aria-pressed="true" aria-keyshortcuts="P"><kbd aria-hidden="true">P</kbd>Power</button>
@@ -141,14 +144,16 @@
         </div>
         <button type="button" class="dg-pitch" id="pitchBtn" aria-keyshortcuts="Space"><span id="pitchLbl">Pitch</span> <kbd id="pitchKey" aria-hidden="true">Space</kbd></button>
       </div>
-      <dl class="dg-legend" aria-label="Keys and pitch trails">
+      <div class="dg-legend" role="group" aria-label="Keys and pitch trails">
+      <dl class="dg-keylist">
         <div class="dg-k"><dt>Space</dt><dd>Pitch, swing, next</dd></div>
         <div class="dg-k"><dt>Click</dt><dd>Swing, aimed at the ball</dd></div>
         <div class="dg-k"><dt>1–3</dt><dd>Guess the pitch</dd></div>
         <div class="dg-k"><dt>P / C / L</dt><dd>Power / Contact / Lift</dd></div>
         <div class="dg-k"><dt>R</dt><dd>Film room</dd></div>
-        <div class="dg-trails" id="trailKey"></div>
       </dl>
+      <div class="dg-trails" id="trailKey"></div>
+      </div>
     </div>
 
     <section class="dg-result dg-card" id="result" aria-labelledby="rBanner" hidden tabindex="-1">
@@ -187,6 +192,9 @@
       <p class="dg-day-emoji" id="dEmoji"></p>
       <p class="dg-day-key" id="dKey"></p>
       <p class="dg-day-line" id="dLine"></p>
+      <p class="dg-day-parts" id="dParts"></p>
+      <p class="dg-day-ref" id="dRef" hidden></p>
+      <p class="dg-day-rival" id="dRival" hidden></p>
       <p class="dg-day-like" id="dLike"></p>
       <p class="dg-day-pro" id="dPro"></p>
       <details class="dg-ladder" id="dLadder" hidden><summary>See the full ladder: 50 big-leaguers</summary><ol id="dLadderList"></ol></details>
@@ -207,23 +215,37 @@
 
 <dialog class="dg-dialog" id="howDlg" aria-labelledby="howH">
   <h2 id="howH">How to play</h2>
+  <ul class="dg-how-sum">
+    <li><b>One jam a day</b>, the same for everyone: win it with a walk-off or make three outs.</li>
+    <li><b>Read</b> his pitch mix and guess fastball or off-speed if you like.</li>
+    <li><b>Watch the trail's colour</b>, then tap the ball as it crosses the plate.</li>
+    <li><b>Score</b> for hits, runs, hard contact and the win.</li>
+  </ul>
   <p>Every day there's <b>one late-game jam</b>, the same for everyone: bottom of the ninth (or later), your team behind or tied, sometimes with runners on, a closer on the mound. You bat until it's decided: <b>win it with a walk-off</b>, or make three outs.</p>
-  <h3>1. Read the situation</h3>
+  <details class="dg-how" open><summary>Read</summary>
+<h4>1. Read the situation</h4>
   <p>Check the count, the outs, the runners and his pitch mix for this count. Behind in the count, pitchers throw more fastballs. Ahead, they try to get you to chase.</p>
-  <h3>2. Guess the pitch if you want</h3>
-  <p><b>Sit fastball</b> (four-seam, sinker, cutter) or <b>Sit off-speed</b> (slider, curve, changeup, splitter). Guess right and your timing window opens up a lot; guess wrong and it shrinks a little. Use his pitch mix: when one family is well over half, it's worth a guess. Or make no guess.</p>
+<h4>2. Guess the pitch if you want</h4>
+  <p><b>Sit fastball</b> (four-seam, sinker, cutter) or <b>Sit off-speed</b> (slider, curve, changeup, splitter). Guess right and your timing window opens up a lot; guess wrong and it shrinks a little. From Dec 17 a right guess also squares the ball up a little better and scores a <b>Read it</b> bonus when you put it in play; a wrong guess only narrows the window. Use his pitch mix: the further one family is from half, the safer the guess. Near 50/50 it's a coin flip. Or make no guess.</p>
   <p><b>Power</b> hits it farther but misses more. <b>Contact</b> has a slightly wider timing window and puts more balls in play, mostly on the ground, and with two strikes it fouls off pitches a Power swing would miss. <b>Lift</b> is a Power swing with an uppercut built in: it meets the ball a little low by itself, so you only have to time it. It hits more fly balls and home runs and fewer grounders, but more of those flies get caught. Many hitters swing for power early in the count and switch to Contact with two strikes.</p>
-  <h3>3. Watch the trail, then swing</h3>
+  <p>Some situations ask for one swing: with a runner on third and fewer than two outs a fly ball scores him (<b>Lift</b>), and with two strikes you protect the plate (<b>Contact</b>). The panel says so before the pitch, and picking that swing earns a <b>Smart swing</b> bonus.</p>
+  </details>
+  <details class="dg-how"><summary>Swing</summary>
   <p>Tap <b>Pitch</b>. For the first third of its flight the ball leaves a coloured trail that tells you what it is:</p>
   <ul class="dg-trail-list" id="howTrails"></ul>
   <p>Tap the ball as it crosses the plate<span class="dg-keyonly"> (or press Space)</span> to swing. On a phone the big Swing button works too: it swings level, like Space. <b>Where</b> you tap matters: right on the ball is a line drive, about a fingertip under it lifts it into the air (or pick <b>Lift</b> and just tap the ball), and the same distance over it hits a grounder. After each hit the launch angle shows how high it went (10° to 30° is the sweet spot). Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
   <p>The dashed box on the plate is the strike zone, with a solid line along the bottom at the knees. If a pitch drops below that line, the ball turns red and the band under the zone lights up red: it's going low, into the dirt, so let it go.</p>
-  <h3>Scoring</h3>
-  <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner.</p>
-  <h3>Your rank</h3>
+  </details>
+  <details class="dg-how"><summary>Scoring</summary>
+  <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner. From Dec 17, reading the pitch right adds 25 (Read it) and the swing the situation asks for adds 15 (Smart swing).</p>
+  <p>Every jam is checked by simulation: the home screen says how often a good hitter wins it (<b>Tough</b> under 45%, <b>Easy</b> over 75%), and your final screen shows what good hitters average that day, so you can tell a tough day from a bad one.</p>
+  </details>
+  <details class="dg-how"><summary>Ranks</summary>
   <p><b>Legend</b> (rare): win it with a walk-off double, triple or home run with two strikes, or a walk-off home run from two or more runs down. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
   <p>In Stats, a tie counts as half a win in Win %. Your share card leads with how it ended and how many pitches it took, then the jam, so a friend can tell a hard day from an easy one.</p>
   <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
+  <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Stats has a <b>Tap timing</b> setting that measures your device's delay.</p>
+  </details>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
   <form method="dialog"><button class="dg-cta" type="submit">Play ball</button></form>
 </dialog>
@@ -238,18 +260,25 @@
   </div>
   <table class="dg-cal" id="cal" aria-labelledby="calH"><thead><tr><th scope="col" abbr="Sunday">S</th><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th></tr></thead><tbody></tbody></table>
   <p class="dg-cal-key"><span class="k-hr">Walk-off</span> <span class="k-2b">Tied it</span> <span class="k-1b">Fell short</span> <span class="k-late">Played late</span></p>
+  <section class="dg-lag" aria-labelledby="lagH">
+    <h3 id="lagH">Tap timing</h3>
+    <p>Some phones and screens register a tap a little late. If your swings keep coming out late, measure it here: the delay is taken off every swing from now on.</p>
+    <div class="dg-lag-row"><label for="lagIn">Tap delay</label><input type="range" id="lagIn" min="-100" max="100" step="5"><output id="lagOut" for="lagIn"></output></div>
+    <button type="button" class="dg-btn" id="lagCal">Measure it: 8 taps</button>
+    <div class="dg-lag-test" id="lagTest" hidden><div class="dg-lag-track" aria-hidden="true"><i id="lagDot"></i><b></b></div><p id="lagMsg" role="status">Tap anywhere in this box the moment the ball reaches the line.</p></div>
+  </section>
   <p class="dg-fine">Saved on this device only.</p>
   <form method="dialog"><button class="dg-cta" type="submit">Close</button></form>
 </dialog>
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/sim.js?v=cff83a3f"></script>
-<script src="js/teams.js?v=cff83a3f"></script>
-<script src="js/engine.js?v=cff83a3f"></script>
-<script src="js/world.js?v=cff83a3f"></script>
-<script src="js/field.js?v=cff83a3f"></script>
-<script src="js/sound.js?v=cff83a3f"></script>
-<script src="js/app.js?v=cff83a3f"></script>
+<script src="js/sim.js?v=7af61dbe"></script>
+<script src="js/teams.js?v=7af61dbe"></script>
+<script src="js/engine.js?v=7af61dbe"></script>
+<script src="js/world.js?v=7af61dbe"></script>
+<script src="js/field.js?v=7af61dbe"></script>
+<script src="js/sound.js?v=7af61dbe"></script>
+<script src="js/app.js?v=7af61dbe"></script>
 </body>
 </html>

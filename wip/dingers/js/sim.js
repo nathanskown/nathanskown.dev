@@ -65,6 +65,7 @@
     return { x: r.x + (t.x - gx - r.x) * s + gx * e, y: r.y + (t.y - r.y) * s, z: r.z + (t.z - gz - r.z) * s + gz * e };
   }
 
+  const swingType = (inp) => (!inp.power ? "contact" : inp.lift ? "lift" : "power");
   /* ---------- timing ---------- */
   // a flat "perfect" window, then a slope to nothing. Sitting on the right pitch family widens both; a wrong guess
   // narrows them by less than a right one widens them, so an informed guess is worth making.
@@ -87,7 +88,7 @@
   const CARRY2 = 6.62; // from Dec 16 2026: a little less carry, so homers are about 1 ball in play in 22
   function carry(ev, la, v) {
     if (la <= 0) return Math.max(40, ev * 1.25);
-    return Math.max(30, (ev - 40) * (v === 2 ? CARRY2 : CARRY) * Math.pow(Math.sin((2 * Math.min(la, 89) * Math.PI) / 180), 0.6));
+    return Math.max(30, (ev - 40) * (v >= 2 ? CARRY2 : CARRY) * Math.pow(Math.sin((2 * Math.min(la, 89) * Math.PI) / 180), 0.6));
   }
 
   /* ---------- the daily challenge ---------- */
@@ -175,6 +176,18 @@
   // carries a little less, so about 3 balls in play in 10 fall for hits, like real baseball. Earlier days keep the
   // rules they were played under (saved games replay the same); practice uses the new ones.
   const FIELD_FROM = "2026-12-16";
+  // From Dec 17 2026 (rules v3) the read pays on its own: a right guess that puts the ball in play is squared up
+  // better (+6% exit velocity) and scores a "Read it" bonus, and the situation can ask for one swing type (a runner on
+  // third with fewer than two outs wants Lift for the sac fly; two strikes want Contact) with a "Smart swing" bonus.
+  // A wrong guess still costs only the narrower window. Earlier days keep the rules they were played under.
+  const READ_FROM = "2026-12-17", READ_EV = 1.03, READ_PTS = 25, SMART_PTS = 15;
+  // the one decision the situation asks for before the pitch (rules v3 and practice); null when there's nothing to ask
+  function approach(ab) {
+    if (!ab || (ab.v || 1) < 3) return null;
+    if (ab.runners && ab.runners[2] && ab.outs < 2) return { want: "lift", tag: "Sac fly", q: `Runner on third, ${ab.outs ? "one out" : "nobody out"}: a fly ball scores him. Lift?` };
+    if ((ab.s || 0) >= 2) return { want: "contact", tag: "2 strikes", q: "Two strikes: protect the plate. Contact?" };
+    return null;
+  }
   const isDate = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
   const dayIdx = (k) => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
   const DECKS = {};
@@ -201,7 +214,7 @@
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
     return { key, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
-      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : 2 };
+      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : 3 };
   }
 
   function newState(sc) {
@@ -279,11 +292,13 @@
     let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 64 + 40 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12 - 9 * J2 * J2;
     let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + (lift ? (under + LIFT) * 25 : under * (under > 0 ? 25 : 22)) + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
     if (lift) { ev -= LIFT_EV; la += LIFT_HI * clamp((p.z - 0.45) / 0.4, 0, 1); }
+    const read = (ab.v || 1) >= 3 && !!inp.sit && inp.sit === P.fam; // rules v3: the right guess squares it up better
+    if (read) ev *= READ_EV;
     const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
     if (la > 72) return { kind: "foul", q, qt, why: "popped back" };
     ev = Math.round(ev * 10) / 10; la = Math.round(la);
-    return { kind: "play", q, qt, ev, la, spray, dist: Math.round(carry(ev, la, ab.v)) };
+    return { kind: "play", q, qt, ev, la, spray, dist: Math.round(carry(ev, la, ab.v)), read };
   }
 
   /* runners: [first, second, third] as 0/1. c (the batted ball, optional) decides the close calls: a runner on
@@ -293,10 +308,10 @@
     const [r1, r2, r3] = runners;
     // from Dec 16 2026 runners go on contact with the game on the line: only a soft single on the infield grass holds a
     // runner on second, and a runner on first scores on any double that isn't a soft one
-    const soft = c ? (v === 2 ? c.ev < 78 && c.la != null && c.la < 10 : c.ev < 84 || (c.la != null && c.la < 10 && c.ev < 96)) : false;
+    const soft = c ? (v >= 2 ? c.ev < 78 && c.la != null && c.la < 10 : c.ev < 84 || (c.la != null && c.la < 10 && c.ev < 96)) : false;
     if (kind === "HR") return { runs: r1 + r2 + r3 + 1, after: [0, 0, 0] };
     if (kind === "3B") return { runs: r1 + r2 + r3, after: [0, 0, 1] };
-    if (kind === "2B") { const r1s = r1 && (outs === 2 || (c && c.ev >= (v === 2 ? 84 : 92))) ? 1 : 0; return { runs: r2 + r3 + r1s, after: [0, 1, r1 && !r1s ? 1 : 0] }; }
+    if (kind === "2B") { const r1s = r1 && (outs === 2 || (c && c.ev >= (v >= 2 ? 84 : 92))) ? 1 : 0; return { runs: r2 + r3 + r1s, after: [0, 1, r1 && !r1s ? 1 : 0] }; }
     if (kind === "1B") { const r2s = r2 && (outs === 2 || !soft) ? 1 : 0; return { runs: r3 + r2s, after: [1, r1 ? 1 : 0, (r2 && !r2s) ? 1 : 0] }; }
     if (kind === "BB") return { runs: r1 && r2 && r3 ? 1 : 0, after: [1, r1 ? 1 : r2, r1 && r2 ? 1 : r3] };
     return { runs: 0, after: runners.slice() };
@@ -305,7 +320,7 @@
   /* classify a ball in play: hit type, out type, runs. */
   function inPlay(ab, c) {
     const outs = ab.outs, run = ab.runners, shift = ab.shift;
-    const pull = c.spray < -10, oppo = c.spray > 10, v2 = ab.v === 2;
+    const pull = c.spray < -10, oppo = c.spray > 10, v2 = ab.v >= 2;
     const gap = (w) => Math.abs((((c.spray + 75) % 30) + 30) % 30 - 15) < w; // between outfielders
     const W = wall(c.spray);
     let kind, label, prod = false, dp = false, gro = false;
@@ -394,6 +409,7 @@
         Object.assign(res, { kind: "F", banner: gs.s === 2 ? "Fouled off, still alive" : "Foul ball", contact: { x: p.x, z: p.z }, spray: c.spray == null ? null : c.spray,
           label: c.why === "tip" ? "Got a piece of it" : c.why === "pulled foul" ? "Way out front, hooked foul" : c.why === "popped back" ? "Fouled straight back" : "Late, sliced foul" });
         if (gs.s < 2) ns.s += 1; else pts += 5;
+        const ap = approach(ab); if (ap && ap.want === "contact" && swingType(inp) === "contact") { pts += SMART_PTS; res.smart = SMART_PTS; } // spoiled it with the right swing
       } else {
         const r = inPlay(ab, c);
         Object.assign(res, { ev: c.ev, la: c.la, dist: c.dist, spray: c.spray, runs: r.runs, contact: { x: p.x, z: p.z }, kind: r.kind, label: r.label });
@@ -402,7 +418,9 @@
         if (r.kind === "HR" && res.runs >= 4) res.banner = "Grand slam";
         pts += Math.max(0, Math.round((c.ev - 70) * 0.8)); // hit it hard, get something for it
         if (res.hit) pts += HIT_PTS[r.kind];
-        else if (r.prod) pts += 25;
+        else if (r.prod) { pts += 25; res.prod = true; }
+        if (c.read) { pts += READ_PTS; res.read = READ_PTS; } // rules v3: read it right and put it in play
+        const ap = approach(ab); if (ap && swingType(inp) === ap.want) { pts += SMART_PTS; res.smart = SMART_PTS; }
         ns.runners = r.after; ns.outs = r.outsAfter; endPA();
       }
     }
@@ -444,8 +462,49 @@
     return best;
   }
 
-  const RULES = 2; // bump whenever a change would replay a saved day differently
-  const api = { RULES, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
+  /* how hard a day is: the share of games a good-but-human hitter wins (timing off by about 40 ms, swings at most
+     strikes and a few balls, guesses when one family is 60% or more). Seeded by the day, so everyone sees the same */
+  function dayOdds(key, n) {
+    const sc = challenge(key), N = n || 300, all = []; let W = 0;
+    for (let g = 0; g < N; g++) {
+      let gs = newState(sc), guard = 0, pts = 0; const r = rng(`odds|${key}|${g}`);
+      while (!gs.over && guard++ < 60) {
+        const ab = nextAB(sc, gs), st = isStrike(ab.pitch), sw = st ? r() < 0.85 : r() < 0.25, dt = (r() + r() + r() - 1.5) * 80;
+        let f = 0, t = 0; for (const k in ab.odds) { t += ab.odds[k]; if (PITCHES[k].fam === "fb") f += ab.odds[k]; }
+        const fs = t ? f / t : 0.5, sit = fs >= 0.6 ? "fb" : fs <= 0.4 ? "os" : null, ap = approach(ab), typ = ap ? ap.want : r() < 0.6 ? "power" : "contact";
+        const o = play(sc, gs, ab, sw ? { action: "swing", dt, under: (r() - 0.5) * 0.5, side: 0, power: typ !== "contact", lift: typ === "lift", sit, touch: false } : { action: "take" });
+        gs = o.gs; pts += o.pts;
+      }
+      if (gs.end === "win") W++;
+      all.push(pts);
+    }
+    all.sort((x, y) => x - y);
+    const avg = Math.round(all.reduce((x, y) => x + y, 0) / N), top = all[Math.floor(N * 0.9)];
+    return { p: W / N, avg, top };
+  }
+  const diffTag = (o) => { const p = o.p; return { p, avg: o.avg, top: o.top, word: p < 0.45 ? "Tough" : p > 0.75 ? "Easy" : "Fair", line: `${p < 0.45 ? "Tough" : p > 0.75 ? "Easy" : "Fair"} day · good hitters win ${Math.round(p * 100)}%` }; };
+
+  /* where one pitch's points came from, worked out from the saved result alone (so old saved days break down too).
+     Keys: hits, runs, hard (hard-hit), walk, prod (productive out), foul, read, smart, win, tie */
+  function ptsParts(res, pts) {
+    const o = {};
+    const add = (k, v) => { if (v) o[k] = (o[k] || 0) + v; };
+    const inPlayK = res.kind && res.kind !== "F" && res.ev != null;
+    if (inPlayK) add("hard", Math.max(0, Math.round((res.ev - 70) * 0.8)));
+    add("hits", HIT_PTS[res.kind] || 0);
+    if (res.kind === "BB") add("walk", 40);
+    if (res.prod || res.banner === "Productive out") add("prod", 25);
+    if (res.kind === "F" && res.banner === "Fouled off, still alive") add("foul", 5);
+    add("read", res.read || 0); add("smart", res.smart || 0);
+    add("runs", (res.runs || 0) * 40);
+    if (res.walkoff) add("win", 250);
+    let sum = 0; for (const k in o) sum += o[k];
+    if (pts != null && pts - sum === 100) add("tie", 100); // tying it after starting behind: only the total tells
+    else if (pts != null && pts !== sum) add("other", pts - sum);
+    return o;
+  }
+  const RULES = 3; // bump whenever a change would replay a saved day differently
+  const api = { RULES, approach, READ_FROM, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
     wall, carry, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersSim = api;

@@ -555,7 +555,7 @@
   const FACE_TH = 1.6; // the texture covers the head out to this angle from straight ahead; beyond it is plain skin
   const srgb = (c) => Math.round(255 * Math.pow(clamp(c, 0, 1), 1 / 2.2));
   function paintFace(o) {
-    const S = 1400, W = Math.round(0.7 * S), H = Math.round(0.94 * S), cv = canvas(W, H), x = cv.getContext("2d");
+    const S = 1400, W = Math.round(0.7 * S), H = Math.round(0.94 * S), cv = canvas(W, H), x = cv.getContext("2d", { willReadFrequently: true }); // read back below: keep it off the GPU, or reading it stalls the GPU
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const sk = o.skin.map(srgb), hr = (o.hair || [0.03, 0.02, 0.015]).map(srgb), ir = (o.iris || [0.09, 0.045, 0.02]).map(srgb);
     const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -1794,7 +1794,9 @@
   /* ---------- camera director ---------- */
   const SHOTS = {
     // the camera sits on the side away from the batter, so his body never hides the far edge of the plate
-    plate: (bh, wide) => { const s = bh === "L" ? -1 : 1; return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 }; }, // tall screens: room above the pitcher and below the batter
+    // short: a phone turned sideways. A closer, lower camera makes the near plate (and the zone and ball) grow more than
+    // the far mound, so they stay at least as big as on an upright phone
+    plate: (bh, wide, short) => { const s = bh === "L" ? -1 : 1; if (short) return { eye: P(s * 1.3, -19, 14), at: P(0, 22, 2.4), fov: 34 }; return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 }; }, // tall screens: room above the pitcher and below the batter
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
   };
@@ -1812,6 +1814,7 @@
     if (!this.view) this.view = { x: 0, y: 0, w: this.cv.clientWidth || 1, h: this.cv.clientHeight || 1 };
     if (this.viewGoal) { const g = this.viewGoal, e = 1 - Math.exp(-dt * 7); for (const q of ["x", "y", "w", "h"]) this.view[q] = lerp(this.view[q], g[q], e); }
     const s = this.shotState || { name: "plate", t0: 0 }, t = this.time - s.t0, aspect = this.view.w / Math.max(1, this.view.h);
+    const short = aspect > 0.95 && this.view.h < 430; // a phone on its side: the field is a short box beside the controls
     // keep a similar width of view on tall phones and wide desktops
     const fovFix = (f) => aspect > 1 ? f * 1.22 : Math.max(f, (2 * Math.atan(Math.tan((f * 0.86 * D2R) / 2) / Math.max(0.45, aspect)) * 180) / Math.PI);
     let eye, at, fov;
@@ -1823,14 +1826,14 @@
       const k = clamp(t / 1.6, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "intro") { // crane from high over centre field, over the pitcher, down behind the plate
-      const d = s.dur || 2.2, k = eio(t / d), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1);
+      const d = s.dur || 2.2, k = eio(t / d), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short);
       const p0 = P(40, 260, 120), p1 = P(-30, 120, 60), p2 = P(-10, -30, 26), p3 = pl.eye;
       const b = (a, b2, c, d2, u) => { const v = 1 - u; return V.add(V.add(V.mul(a, v * v * v), V.mul(b2, 3 * v * v * u)), V.add(V.mul(c, 3 * v * u * u), V.mul(d2, u * u * u))); };
       eye = b(p0, p1, p2, p3, k); at = V.lerp(P(0, 30, 2), pl.at, sm(t / d)); fov = lerp(38, pl.fov, k);
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
     } else if (s.name === "walkup") { // a new batter: close on his back so the name and number read, then glide to the plate view
       const b = this.batter ? this.batter.pos : P(-3.2, 0.4, 0), sd = this.ab && this.ab.bh === "L" ? -1 : 1, hold = s.hold || 2, d = hold + 0.9;
-      const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1);
+      const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short);
       let e0, e1, a0, a1, f0;
       if (s.v) { e0 = [-sd * 6.4, 2.2, -2.4]; e1 = [-sd * 6.9, 4.6, -1.2]; a0 = [0, 4.1, 0]; a1 = [0, 4.7, 0]; f0 = 34; } // low, rising past the number to the name
       else { e0 = [-sd * 7.4, 4.9, 3.2]; e1 = [-sd * 5.6, 4.7, 1.1]; a0 = [0, 4.5, 0.2]; a1 = [0, 4.4, 0]; f0 = 30; } // over the shoulder, pushing in
@@ -1840,7 +1843,7 @@
       if (t > hold) { const k = eio(clamp((t - hold) / (d - hold), 0, 1)); eye = V.lerp(eye, pl.eye, k); at = V.lerp(at, pl.at, k); fov = lerp(fov, pl.fov, k); }
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
     } else if (s.name === "plate" || s.name === "punch") {
-      const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1), k = s.name === "punch" ? 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3) : clamp(t / 0.6, 0, 1);
+      const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short), k = s.name === "punch" ? 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3) : clamp(t / 0.6, 0, 1);
       const from = s.from || target;
       eye = V.add(V.lerp(from.eye, target.eye, k), handheld(s.name === "plate" ? 1 : 0.5));
       at = V.lerp(from.at, target.at, k); fov = lerp(from.fov, target.fov, k);

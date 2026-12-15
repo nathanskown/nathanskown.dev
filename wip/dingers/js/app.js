@@ -9,7 +9,8 @@
   const $ = (id) => document.getElementById(id);
   const app = $("app");
   const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
-  const wideMQ = matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1)");
+  // laptops, and phones turned sideways: the controls sit in a column beside the field (matches the CSS)
+  const wideMQ = matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 520px) and (min-width: 560px)");
   const WINDUP = 1000; // ms from tapping Pitch to release
   const SWING_MS = 300;
   const EPOCH = "2026-12-12"; // Dingers No. 1
@@ -20,8 +21,17 @@
   try { store = JSON.parse(localStorage.getItem(LS)) || null; } catch (e) { store = null; }
   if (!store) { let old = {}; try { old = JSON.parse(localStorage.getItem("dingers.v1")) || {}; } catch (e) { /* none */ }
     store = { team: old.team || null, jname: old.jname || "", jnum: old.jnum == null ? 27 : old.jnum, sound: old.sound !== false, gear: old.gear || {}, bestStreak: 0, tutorialDone: !!old.tutorialDone }; }
-  store = Object.assign({ v: 2, days: {}, gear: {}, bestStreak: 0, team: null, jname: "", jnum: 27, sound: true, power: true, sit: "" }, store);
+  store = Object.assign({ v: 2, days: {}, gear: {}, bestStreak: 0, team: null, jname: "", jnum: 27, sound: true, power: true, sit: "", lag: 0 }, store);
   function save() { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) { /* private mode: play on without saving */ } }
+  // a friend's challenge link (?vs=<day no>-<points>, from a share card): their score shows on the home screen and on
+  // that day's final screen. Kept for this visit only; the link is tidied out of the address bar
+  let rival = null;
+  { const q = new URLSearchParams(location.search), v = q.get("vs"), m = v && /^(\d{1,5})-(\d{1,5})$/.exec(v);
+    if (m) rival = { no: +m[1], pts: +m[2] };
+    if (v) { q.delete("vs"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } }
+  // how hard each day is (simulated once per day, the same for everyone): cached for the visit
+  const oddsCache = {};
+  const diffOf = (k) => oddsCache[k] || (oddsCache[k] = S.diffTag(S.dayOdds(k)));
   // the founder's private link (?founder=<code>) opens every piece of gear on that device. Only a fingerprint of the
   // code lives here, never the code itself
   const FOUNDER = "e64933c0ade5c3d3a7f32d3492a8db881423e87427981b4827149c7d28d8e10c";
@@ -125,14 +135,15 @@
   }
   function stats() {
     const done = Object.keys(store.days).filter((k) => store.days[k].done).sort();
-    const onTime = new Set(done.filter((k) => store.days[k].live !== false)); // yesterday's challenge doesn't keep a streak alive
+    const onTime = new Set(done.filter((k) => store.days[k].live !== false)); // played on the day: the win streak counts only these
+    const kept = new Set(done); // the play streak forgives a missed midnight: finishing yesterday's challenge late keeps it going
     let sum = 0, best = 0, wins = 0, ties = 0, hr = 0;
     for (const k of done) { const d = store.days[k]; sum += d.pts; best = Math.max(best, d.pts); if (d.end === "win") wins++; if (endOf(d) === "tie") ties++; hr += d.hr || 0; }
     let k = today(), streak = 0;
-    if (!onTime.has(k)) k = addDays(k, -1);
-    while (onTime.has(k)) { streak++; k = addDays(k, -1); }
+    if (!kept.has(k)) k = addDays(k, -1);
+    while (kept.has(k)) { streak++; k = addDays(k, -1); }
     let run = 0, bestRun = 0, prev = null;
-    for (const d of [...onTime].sort()) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; bestRun = Math.max(bestRun, run); prev = d; }
+    for (const d of [...kept].sort()) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; bestRun = Math.max(bestRun, run); prev = d; }
     // win streak: walk-offs on the day, in a row. A loss, a tie or a missed day ends it; today still unplayed doesn't.
     const won = (d) => onTime.has(d) && store.days[d].end === "win";
     let wk = today(), winStreak = 0;
@@ -204,6 +215,9 @@
     const n = dayNo(k);
     $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "") + (st.winStreak > 1 ? ` · ${st.winStreak} wins in a row` : "");
     $("homeJam").innerHTML = `<b>${esc((store.days[k] && store.days[k].title) || sc.title)}.</b> ${esc(sc.goal)}.`; // a day already started keeps the situation it began with
+    const df = diffOf(k); $("homeDiff").textContent = df.line; $("homeDiff").dataset.d = df.word.toLowerCase();
+    $("homeRival").hidden = !rival;
+    if (rival) $("homeRival").textContent = rival.no === n ? `A friend scored ${rival.pts} on today's jam. Beat it.` : `A friend scored ${rival.pts} on No. ${rival.no}.`;
     const day = store.days[k];
     $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? "Continue today's game" : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
@@ -397,11 +411,15 @@
     const live = phase === "idle", moving = phase === "windup" || phase === "flight";
     document.querySelectorAll(".dg-ap").forEach((b) => { b.setAttribute("aria-pressed", String((b.dataset.sit || "") === (cur.sit || ""))); b.disabled = !live; });
     // two strikes with Power picked: Contact is the better bet (it fouls off more of the tough ones), so it lights up
-    const nudge = live && game.mode !== "tutorial" && cur.ab && cur.ab.s === 2 && cur.power;
+    // rules v3: the situation asks for one swing (Lift for a sac fly, Contact with two strikes) and pays a bonus for it
+    const ap = game.mode !== "tutorial" && cur.ab ? S.approach(cur.ab) : null;
+    const want = ap ? ap.want : cur.ab && cur.ab.s === 2 && cur.power ? "contact" : null;
+    const nudge = live && game.mode !== "tutorial" && !!want && swingName() !== want;
+    $("sitQ").hidden = !(ap && live); if (ap) $("sitQ").innerHTML = `${esc(ap.q)} <b>+15 if you pick it</b>`;
     document.querySelectorAll(".dg-swb").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.swing === swingName())); b.disabled = !live;
-      const n = nudge && b.dataset.swing === "contact"; b.classList.toggle("is-nudge", n);
-      if (n) b.setAttribute("aria-description", "Two strikes: Contact protects the plate"); else b.removeAttribute("aria-description");
+      const n = nudge && b.dataset.swing === want; b.classList.toggle("is-nudge", n);
+      if (n) { b.dataset.nudge = ap ? ap.tag : "2 strikes"; b.setAttribute("aria-description", ap ? ap.q : "Two strikes: Contact protects the plate"); } else b.removeAttribute("aria-description");
     });
     const pb = $("pitchBtn");
     pb.classList.toggle("is-take", moving);
@@ -462,7 +480,8 @@
   function swing(ts, touch, aim) {
     if (phase !== "flight" || cur.input || paused) return;
     if (ts < cur.releaseAt || ts > cur.endAt) return; // only while the ball is on its way
-    cur.input = { action: "swing", dt: Math.round(ts - cur.idealAt), under: aim ? aim.under : null, side: aim ? aim.side : null, power: cur.power, sit: cur.sit || null, touch: !!touch };
+    // dt: how early (negative) or late the swing was, less this device's tap delay (Tap timing, in Stats)
+    cur.input = { action: "swing", dt: Math.round(ts - cur.idealAt - (store.lag || 0)), under: aim ? aim.under : null, side: aim ? aim.side : null, power: cur.power, sit: cur.sit || null, touch: !!touch };
     if (cur.lift && cur.power) cur.input.lift = true; // only written when on, so earlier saved days replay the same
     cur.swingAt = performance.now() - SWING_MS * 0.42;
     SND.play("whoosh");
@@ -566,7 +585,9 @@
     const r = cur.out.res;
     if (game.mode === "tutorial") {
       setPhase("result"); renderDots();
-      const L = TUT[game.ti], good = game.ti === 1 ? !cur.input || cur.input.action === "take" : r.hit || (r.ev && r.ev >= 88) || r.kind === "OUT";
+      // lesson 3 is about aiming under the ball: it passes only when the tap was under the ball and it went up in the air
+      const lifted = cur.input && cur.input.action === "swing" && cur.input.under != null && cur.input.under > 0.05 && r.la != null && r.la >= 10 && r.la <= 30;
+      const L = TUT[game.ti], good = game.ti === 1 ? !cur.input || cur.input.action === "take" : game.ti === 2 ? lifted : r.hit || (r.ev && r.ev >= 88) || r.kind === "OUT";
       const msg = L.after ? (good ? L.after.good : L.after.bad) : r.hit ? `${r.banner}! You read it, timed it and hit it. You're ready.` : `${r.banner}. Changeups take patience: the blue streak means wait a beat longer. You're ready for the real thing.`;
       const last = game.ti === TUT.length - 1;
       coach(r.banner, msg, () => { if (last) { store.tutorialDone = true; save(); showDay(); } else { game.ti++; setupPitch({ first: false }); } }, last ? "Finish" : "Next lesson");
@@ -580,6 +601,10 @@
 
   /* ---------- frame loop ---------- */
   let frameDts = [], quality = 2, fastRuns = 0;
+  // ?fps: a small readout of the frame rate (average, slowest 5% and the current sharpness)
+  const fpsEl = /[?&]fps\b/.test(location.search) ? Object.assign(document.createElement("div"), { className: "dg-fps", role: "status" }) : null;
+  let fpsLog = [], fpsAt = 0;
+  if (fpsEl) document.body.append(fpsEl);
   function playState(now) {
     const st = { mode: "play", ab: cur.ab, wind: 0, post: 0, s: null, swing: null, bb: null, ring: null, hit: false };
     if (cur.out) { const res = cur.out.res; st.hit = cur.input && cur.input.action === "swing" && !!(res.contact || res.kind === "F"); }
@@ -676,7 +701,12 @@
       // keep it smooth: render fewer pixels when frames run slow (down to 70% of the screen's own sharpness) and win them
       // back when there's room. Gaps from a hidden tab or a switched-away app don't count
       if (frame.last) {
-        const gap = now - frame.last; if (gap < 250) frameDts.push(gap);
+        const gap = now - frame.last; if (gap < 250) { frameDts.push(gap); if (fpsEl) fpsLog.push(gap); }
+        if (fpsEl && now - fpsAt > 500 && fpsLog.length) { // ?fps: the frame rate on a real phone, no devtools needed
+          const s = fpsLog.slice().sort((a, b) => a - b), avg = s.reduce((a, b) => a + b, 0) / s.length, p95 = s[Math.min(s.length - 1, Math.floor(s.length * 0.95))];
+          fpsEl.textContent = `${Math.round(1000 / avg)} fps · avg ${avg.toFixed(1)} ms · p95 ${p95.toFixed(1)} ms · quality ${quality.toFixed(1)}x`;
+          fpsAt = now; if (fpsLog.length > 240) fpsLog = fpsLog.slice(-240);
+        }
         if (frameDts.length > 90) {
           const sorted = frameDts.slice().sort((a, b) => a - b), med = sorted[sorted.length >> 1]; frameDts = [];
           const top = Math.min(2, devicePixelRatio || 1);
@@ -770,7 +800,8 @@
   function pitchWord(e) {
     const P = S.PITCHES[e.ab.pitch.t], r = e.res, i = e.inp;
     const what = i.left ? "left mid-pitch: taken" : i.action === "take" ? (r.kind === "B" || r.kind === "BB" ? "taken for a ball" : "taken for a strike") : r.kind === "SW" || r.kind === "K" ? `swung through, ${r.timingWord.toLowerCase()}` : r.kind === "F" ? `fouled off, ${r.timingWord.toLowerCase()}` : `${r.timingWord.toLowerCase()}: ${r.label.toLowerCase()}`;
-    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what)}</span><b>${e.pts ? "+" + e.pts : "0"}</b></li>`;
+    const bonus = (r.read ? ` · read it +${r.read}` : "") + (r.smart ? ` · smart swing +${r.smart}` : "");
+    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what + bonus)}</span><b>${e.pts ? "+" + e.pts : "0"}</b></li>`;
   }
   // one practical tip from the batter's last pitches
   function tipFor(pa) {
@@ -880,12 +911,13 @@
   // the Copy button: just the day's score and the current play streak
   function copyText(no, sum) {
     const n = stats().streak;
-    return `Dingers No. ${no} · ${sum.pts} pts · ${n ? `${n}-day streak` : "no streak yet"}\nnathanskown.dev/dingers`;
+    return `Dingers No. ${no} · ${sum.pts} pts · ${n ? `${n}-day streak` : "no streak yet"}\nBeat it: nathanskown.dev/dingers?vs=${no}-${sum.pts}`;
   }
   function shareText(no, log, sum, sc, live) {
     const em = paOf(log).map((pa) => pa.map((e) => S.emoji(e.res)).join("")).join(" ");
     const st = stats(), streak = live && st.winStreak > 1 ? ` · ${st.winStreak}-day win streak` : "";
-    return `Dingers No. ${no} · ${resultLine(sum)}\n${jamOf(game.day, sc).short}\n${em}\n${sum.rank} · ${sum.pts} pts${streak}\nnathanskown.dev/dingers`;
+    const df = diffOf(game.key);
+    return `Dingers No. ${no} · ${resultLine(sum)}\n${jamOf(game.day, sc).short} · ${df.word} day (${Math.round(df.p * 100)}%)\n${em}\n${sum.rank} · ${sum.pts} pts${streak}\nBeat it: nathanskown.dev/dingers?vs=${no}-${sum.pts}`;
   }
   function showDay() {
     const go = () => {
@@ -909,6 +941,14 @@
       $("dEmoji").setAttribute("role", "img");
       $("dKey").hidden = tut;
       $("dKey").textContent = S.EMOJI_KEY.map(([e, w]) => `${e} ${w}`).join("  ·  ");
+      const isDay = !tut && !prac;
+      const PART = [["hits", "Hits"], ["runs", "Runs"], ["hard", "Hard-hit"], ["walk", "Walks"], ["prod", "Productive outs"], ["foul", "Two-strike fouls"], ["read", "Read it"], ["smart", "Smart swings"], ["win", "Win"], ["tie", "Tie"], ["other", "Other"]];
+      const parts = {}; for (const e of log) { const p = S.ptsParts(e.res, e.pts); for (const q in p) parts[q] = (parts[q] || 0) + p[q]; }
+      $("dParts").hidden = tut; $("dParts").innerHTML = tut ? "" : '<span class="dg-sr">Where your points came from: </span>' + (PART.filter(([q]) => parts[q]).map(([q, w]) => `<span><b>${parts[q]}</b> ${w}</span>`).join("") || "<span>No points this time</span>");
+      const df = isDay ? diffOf(game.key) : null;
+      $("dRef").hidden = !df; if (df) $("dRef").textContent = `${df.line}. Good hitters average about ${Math.round(df.avg / 10) * 10} today; the top 10% reach ${Math.round(df.top / 10) * 10}.`;
+      const vs = isDay && rival && rival.no === no ? rival : null;
+      $("dRival").hidden = !vs; if (vs) $("dRival").textContent = sum.pts > vs.pts ? `You beat your friend: ${sum.pts} to ${vs.pts}.` : sum.pts === vs.pts ? `Dead even with your friend: ${vs.pts} each.` : `Your friend wins this one: ${vs.pts} to your ${sum.pts}.`;
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
       $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
       $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut;
@@ -954,9 +994,32 @@
     const cells = [["Played", s.played], ["Walk-offs", s.wins], ["Win %", s.winPct + "%"], ["Homers", s.hr], ["Play streak", s.streak], ["Best play streak", s.bestStreak], ["Win streak", s.winStreak], ["Best win streak", s.bestWin]];
     $("statsGrid").innerHTML = cells.map(([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`).join("");
     const t = fromKey(today()); calMonth = calMonth || { y: t.getFullYear(), m: t.getMonth() };
-    renderCal();
+    renderCal(); lagShow();
     $("statsDlg").showModal();
   }
+  // tap timing: a manual offset, or measured from 8 taps on a ball reaching a line
+  function lagShow() { $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
+  $("lagIn").addEventListener("input", (e) => { store.lag = Math.max(-100, Math.min(100, Math.round(+e.target.value / 5) * 5)); save(); lagShow(); });
+  let lagRun = null;
+  $("lagCal").addEventListener("click", () => {
+    const box = $("lagTest"), dot = $("lagDot"), N = 8, GO = 900, GAP = 1300, t0 = performance.now() + 600, taps = [];
+    box.hidden = false; $("lagCal").disabled = true; $("lagMsg").textContent = "Tap anywhere in this box the moment the ball reaches the line.";
+    const arrive = (i) => t0 + i * GAP + GO;
+    const onTap = (e) => { e.preventDefault(); const t = stampOf(e); let best = null; for (let i = 0; i < N; i++) { const d = t - arrive(i); if (Math.abs(d) < 350 && (!best || Math.abs(d) < Math.abs(best))) best = d; } if (best != null) taps.push(best); };
+    box.addEventListener("pointerdown", onTap);
+    const step = (now) => {
+      const i = Math.floor((now - t0) / GAP), u = (now - t0 - i * GAP) / GO;
+      dot.style.left = `${Math.max(0, Math.min(1.05, now < t0 ? 0 : u)) * 80}%`; dot.style.opacity = now < t0 || u > 1.15 ? 0 : 1;
+      if (now < arrive(N - 1) + 500) { lagRun = requestAnimationFrame(step); return; }
+      box.removeEventListener("pointerdown", onTap); $("lagCal").disabled = false; lagRun = null;
+      if (taps.length < 5) { $("lagMsg").textContent = `Only ${taps.length} taps counted. Try again, tapping as the ball meets the line.`; return; }
+      const m = taps.sort((a, b) => a - b)[taps.length >> 1];
+      store.lag = Math.max(-100, Math.min(100, Math.round(m / 5) * 5)); save(); lagShow();
+      $("lagMsg").textContent = `Your taps land ${Math.abs(Math.round(m))} ms ${m >= 0 ? "late" : "early"} on average. Set to ${store.lag > 0 ? "+" : ""}${store.lag} ms.`;
+    };
+    if (lagRun) cancelAnimationFrame(lagRun);
+    lagRun = requestAnimationFrame(step);
+  });
   function renderCal() {
     const { y, m } = calMonth, first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), tk = today();
     $("calH").textContent = `${MONTH[m]} ${y}`;
@@ -1122,12 +1185,17 @@
         while (!gs.over && guard++ < 80) {
           const ab = S.nextAB(sc, gs); pitches++;
           if (S.isStrike(ab.pitch) && !S.bestSwing(ab)) bad.push(`${k}: no playable swing at ${ab.pitch.t} ${ab.pitch.x},${ab.pitch.z}`);
-          gs = S.play(sc, gs, ab, plan === "take" ? { action: "take" } : { action: "swing", dt: 0, under: null, side: 0, power: true, sit: null, touch: false }).gs;
+          const o = S.play(sc, gs, ab, plan === "take" ? { action: "take" } : { action: "swing", dt: 0, under: null, side: 0, power: true, sit: null, touch: false });
+          const pp = S.ptsParts(o.res, o.pts); if (Object.values(pp).reduce((a, b) => a + b, 0) !== o.pts || pp.other) bad.push(`${k}: points breakdown doesn't add up (${o.pts})`);
+          gs = o.gs;
         }
         if (!gs.over) bad.push(`${k} ${plan}: never ended`);
         n++;
       }
     }
+    // every coming day gets a difficulty: none may be all but unwinnable (under 10%) or a sure thing (over 97%) for a good hitter
+    const odds = []; for (let d = 0; d < 60; d++) { const k = addDays(today(), d), o = S.dayOdds(k, 200); odds.push(o.p); if (o.p < 0.1 || o.p > 0.97) bad.push(`${k}: a good hitter wins ${Math.round(o.p * 100)}%`); }
+    console.log(`Next 60 days: good hitters win ${Math.round(Math.min(...odds) * 100)}% to ${Math.round(Math.max(...odds) * 100)}%, ${odds.filter((x) => x < 0.45).length} tough, ${odds.filter((x) => x > 0.75).length} easy.`);
     const out = `${n} games checked, ${pitches} pitches. ${bad.length ? bad.length + " problems:\n" + bad.slice(0, 20).join("\n") : "All fine."}`;
     console.log(out); window.__dingersCheck = { count: n, bad };
   }
