@@ -134,6 +134,14 @@
 </sc-if>
 <sc-if value="{{proj.steps}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 10px 0 0">{{proj.steps}}</p></sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{proj.note}}</p>
+<sc-if value="{{mk.has}}" hint-placeholder-val="{{false}}">
+<div class="s-grid" style="margin-top: 14px">
+<div class="s-stat"><div class="k">{{mk.aName}}</div><div class="v">{{mk.aP}}</div><div class="s">market-informed chance</div></div>
+<div class="s-stat"><div class="k">{{mk.hName}}</div><div class="v">{{mk.hP}}</div><div class="s">market-informed chance</div></div>
+</div>
+<p class="s-note" style="margin: 8px 0 0">{{mk.note}}</p>
+</sc-if>
+<sc-if value="{{mk.none}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 10px 0 0">{{mk.none}}</p></sc-if>
 </div>
 </section>
 
@@ -325,7 +333,7 @@
 
 <footer class="t-foot">
 <div style="max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size:var(--fs)" class="dim">
-<span>Scores, box scores and play text: ESPN public API · Projections: house model · Betting lines: never shown as picks (closing lines set the NFL home edge and grade the model) · No third-party win probabilities · All times {{tzLabel}}</span>
+<span>Scores, box scores and play text: ESPN public API · Projections: house model · Betting lines: sportsbook line via ESPN, shown with its time for context and never as a pick (closing lines also set the NFL home edge and grade the model) · No third-party win probabilities · All times {{tzLabel}}</span>
 <span>Built by <a href="/career/">Nathan Skown</a></span>
 </div>
 </footer>
@@ -348,6 +356,8 @@ class Component extends DCLogic {
     SD.data('status.json').then(function (x) { self.setState({ status: x }); }, function () {});
     // the house's pick as it was frozen at the start (the track record's log), for live and finished games
     if (id) SD.data('track/pregame_' + lg + '.json').then(function (x) { self.setState({ pregame: x }); }, function () { self.setState({ pregame: { games: {} } }); });
+    // the sportsbook line ESPN lists for each upcoming game (pipeline/sports/lines.py): the market-informed chance
+    if (['nfl', 'ncaaf', 'nba', 'ncaab', 'nhl'].indexOf(lg) >= 0 && id) SD.data('model/lines_' + lg + '.json').then(function (x) { self.setState({ lines: x }); }, function () {});
     if (['nba', 'nhl', 'ncaab', 'ncaaf'].indexOf(lg) >= 0 && id) SD.data('model/totals_' + lg + '.json').then(function (x) { self.setState({ totals: x }); }, function () {});
     if (lg === 'nhl') { try { var sxv = localStorage.getItem('nskn-sx'), sdv = localStorage.getItem('nskn-sd'); this.setState({ sx: sxv === 'exact' ? 'exact' : 'atleast', sw: localStorage.getItem('nskn-sw') === 'on' ? 'on' : 'off', sd: sdv === 'compact' ? 'compact' : 'comfortable' }); } catch (e) {} }
     if (lg === 'nba' && id) SD.data('props/nba.json').then(function (x) { self.setState({ nbap: x }); }, function () {});
@@ -510,6 +520,27 @@ class Component extends DCLogic {
       if (gs.length) form.push({ abbr: t.abbr, games: gs.map(function (y) { return { d: SD.gameDay(y.start), at: y.home ? 'vs' : (y.neutral ? 'vs' : '@'), opp: y.opp.abbr || y.opp.short || '', res: y.result, cls: 's-res ' + y.result, score: y.score }; }) });
     });
     var inj = (g.injuries || []).filter(function (x) { return x.list.length; }).map(function (x) { return { abbr: x.abbr, list: x.list.map(function (i) { var r = SD.injuryRow(i); return { name: r.name, pos: r.pos, detail: r.coach ? '' : (i.detail || ''), status: r.status, style: r.style }; }) }; });
+
+    // market-informed chance: the betting line's chance with the sportsbook's cut removed, shown next to the house
+    // forecast and never mixed into it; labeled with its source and the time it was read, and frozen at the start
+    var mk = { has: false, none: '' }, LN = S.lines;
+    if (LN && LN.games && g.start) {
+      var st16 = String(g.start).slice(0, 16), lv = LN.games[st16 + '|' + H.id + '|' + A.id];
+      if (!lv) Object.keys(LN.games).forEach(function (k) {   // start times can differ by a few minutes between feeds
+        var q = k.split('|');
+        if (!lv && q[1] === String(H.id) && q[2] === String(A.id) && Math.abs(new Date(q[0] + ':00Z') - new Date(st16 + ':00Z')) <= 3 * 3600e3) lv = LN.games[k];
+      });
+      if (lv) {
+        var lf = lv.sp === null || lv.sp === undefined ? null : (lv.sp >= 0 ? H : A), lt = String(lv.t || '');
+        mk = { has: true, aName: (A.short || A.abbr || 'Away'), hName: (H.short || H.abbr || 'Home'),
+          aP: Math.round((1 - lv.p) * 100) + '%', hP: Math.round(lv.p * 100) + '%',
+          note: (pre ? 'Market-informed: ' : 'Market-informed, the last line read before the start: ') + 'the betting market’s chance with the sportsbook’s cut removed, from the ' + (lv.prov || 'sportsbook') + ' line listed by ESPN'
+            + (lf ? ' (' + (Math.abs(lv.sp) < 0.05 ? 'pick ’em' : (lf.abbr || '') + ' −' + Math.abs(lv.sp).toFixed(1)) + ')' : '')
+            + (lt ? ', read ' + SD.gameDay(lt) + ' ' + F.time(lt) + ' ' + window.TZL : '') + '.'
+            + (lv.from === 'spread' ? ' Only a spread was listed, so the chance comes from the spread.' : '')
+            + ' On past seasons and this one, the market was more accurate than the house model in every sport tested: it carries news the house can’t see, like late injury reports. Shown for context, not as a tip or pick.' };
+      } else if (pre) mk.none = 'Market-informed: no sportsbook line is listed for this game yet, so the house forecast is the only one.';
+    }
 
     // player projections and projected total (NFL board data, matched to this game)
     var X = lg === 'nfl' ? S.props : null, gid = this.gid, pp = { has: false }, tot = { has: false };
@@ -683,7 +714,7 @@ class Component extends DCLogic {
       picker: false, ok: true, pp: pp, sg: sg, tm: tm, tot: tot, statusTag: g.state === 'in' ? 'LIVE · AUTO-REFRESH' : (g.done ? 'FINAL' : 'PREVIEW'), hasLive: g.state === 'in', g: vals,
       bandStyle: 'background: #050c11; box-shadow: inset 8px 0 0 ' + acolor + ', inset -8px 0 0 ' + color + ';',
       heads: heads, lineRows: lineRows, hasLines: heads.length > 0, noLines: !heads.length, noLinesText: pre ? 'Line score fills in once the game starts.' : 'No period scores in the feed.',
-      proj: proj, wp: wp, shareMsg: S.shareMsg || '',
+      proj: proj, mk: mk, wp: wp, shareMsg: S.shareMsg || '',
       shareGo: function () {
         var hc = '#' + String((idx[H.id] || {}).color || H.color || '3df2ff').replace('#', ''), ac = '#' + String((idx[A.id] || {}).color || A.color || 'ff5f56').replace('#', '');
         var pH = proj.has ? p.pHome : null, when = pre ? SD.gameDay(g.start) + ' ' + SD.startTime(g.start, g.tbd) : (g.detail || '');

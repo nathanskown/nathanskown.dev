@@ -237,6 +237,19 @@ def totals(d, c):
     c.ok(finite(b.get("mae")) and 0 < b["mae"] < 30, f"totals backtest error {b.get('mae')}")
 
 
+def lines(d, c):
+    """Sportsbook lines for the market-informed chance (pipeline/sports/lines.py): each a sane no-vig chance with its
+    source and the time it was read."""
+    c.ok(isinstance(d.get("source"), str) and d["source"], "lines file has no source")
+    _fresh(c, d.get("updated"), "lines", max_days=14)
+    games = d.get("games")
+    c.ok(isinstance(games, dict), "lines games is not a table")  # an empty table is fine out of season
+    bad = [k for k, v in (games or {}).items()
+           if not (isinstance(v, dict) and finite(v.get("p")) and 0 < v["p"] < 1 and isinstance(v.get("t"), str)
+                   and v.get("from") in ("moneyline", "spread") and (v.get("sp") is None or (finite(v["sp"]) and abs(v["sp"]) <= 60)))]
+    c.ok(not bad, f"{len(bad)} lines with a missing or impossible chance, spread or time: {bad[:3]}")
+
+
 def tuning(d, c):
     """Fitted adjustment settings (one league's, or a dict of leagues): whether adopted, size and significance of the gain."""
     units = [d] if "adopt" in d else [v for v in d.values() if isinstance(v, dict)]
@@ -498,6 +511,8 @@ def rule_for(rel):
         return nhl_trend
     if rel.startswith("sports/model/totals_"):
         return totals
+    if rel.startswith("sports/model/lines_"):
+        return lines
     if rel in TUNING_FILES:
         return tuning
     if rel in RATING_MODELS:  # only real rating models get the rating checks; helper files get their own rule or none

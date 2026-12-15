@@ -124,7 +124,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <div class="step"><b>4 · Edge</b><span>Files are served from Cloudflare's network. A small server answers live requests: any US ticker, live scoreboards, the music leaderboard.</span></div>
 <div class="step"><b>5 · Your browser</b><span>Pages draw charts, odds and projections from those files. Times show in your own time zone.</span><span class="live" id="flowNow"></span></div>
 </div>
-<p class="note">No paid data and no scraping of pages whose terms forbid it. Sportsbook closing prices are used in two places: five seasons of NFL closing lines set the model’s NFL home edge, and closing prices are the benchmark the model is graded against on the track record page. No lines are shown as tips or picks. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
+<p class="note">No paid data and no scraping of pages whose terms forbid it. Sportsbook prices are used in three places: five seasons of NFL closing lines set the model’s NFL home edge, closing prices are the benchmark the model is graded against on the track record page, and game pages show a separate market-informed chance (the sportsbook line ESPN lists, with its time) next to the house forecast, which never uses it. No lines are shown as tips or picks. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
 </div>
 </section>
 
@@ -159,7 +159,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <tr><th scope="row">Kalshi</th><td>Prediction-market odds on Fed, inflation and recession outcomes; NFL player-prop prices used only to grade projections</td><td>hourly</td></tr>
 <tr><th scope="row">OpenFIGI</th><td>Matching 13F CUSIPs to tickers</td><td>when new CUSIPs appear</td></tr>
 <tr><th scope="row">iShares, Wikipedia</th><td>Index membership lists (S&amp;P 500/400/600, Russell)</td><td>daily</td></tr>
-<tr><th scope="row">ESPN public API</th><td>Scores, schedules, standings, injuries, box scores</td><td>live · hourly</td></tr>
+<tr><th scope="row">ESPN public API</th><td>Scores, schedules, standings, injuries, box scores; the sportsbook line it lists on each upcoming game, for the market-informed chance on game pages</td><td>live · hourly</td></tr>
 <tr><th scope="row">MLB Stats API</th><td>Probable starting pitchers and pitching lines</td><td>daily in season</td></tr>
 <tr><th scope="row">NHL API</th><td>NHL skater box scores (shots, goals, ice time) and goalie saves for player projections and their record; the remaining NHL schedule for playoff odds</td><td>hourly in season</td></tr>
 <tr><th scope="row">MoneyPuck</th><td>NHL expected goals</td><td>daily in season</td></tr>
