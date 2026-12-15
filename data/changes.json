@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T14:55:58+00:00",
+ "updated": "2026-12-15T15:35:34+00:00",
  "items": [
+  {
+   "at": "2026-12-15T15:35:13+00:00",
+   "msg": "Dingers Round 12: practice ballparks, Rookie timing, deep-park hits, new day labels"
+  },
   {
    "at": "2026-12-15T14:55:11+00:00",
    "msg": "Dingers: ballparks, rules v4 and Round 11, plus scenery, replay, broken bats, pitch strip and passport"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T21:22:41+00:00",
    "msg": "Dingers: Round 8 playtest fixes"
-  },
-  {
-   "at": "2026-12-14T20:20:57+00:00",
-   "msg": "Dingers: practice mode with random jams"
   }
  ]
 }
