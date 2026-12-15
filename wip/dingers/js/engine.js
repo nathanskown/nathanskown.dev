@@ -172,11 +172,14 @@
   // under the lights each player throws several faint shadows, one per light tower. The other towers' shadows come
   // from the one shadow map: step from the ground toward that tower and ask whether a body is in the way
   float towerShadow(vec3 L){
-    float occ=0., dz=h21(gl_FragCoord.xy)-.5; vec2 t=1./vec2(textureSize(uShadow,0));
-    for(int i=0;i<4;i++){ float h=(float(i)+.5+dz*.9)*1.4; vec4 s=uLVP*vec4(vW+L*(h/L.y),1.); vec3 p=s.xyz/s.w*.5+.5;
-      vec2 j=vec2(float(i&1)-.5,float(i>>1)-.5)*t*1.6;
-      if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.&&p.z<1.) occ=max(occ,1.-texture(uShadow,vec3(p.xy+j,p.z-.0004))); }
-    return occ; }
+    // fixed heights blended together (no per-pixel jitter, so no grain): darkest near the feet, fading outward
+    float occ=0., wsum=0.; vec2 t=1./vec2(textureSize(uShadow,0));
+    for(int i=0;i<6;i++){ float h=(float(i)+.5)*.95; vec4 s=uLVP*vec4(vW+L*(h/L.y),1.); vec3 p=s.xyz/s.w*.5+.5; float w=1.-float(i)*.12;
+      if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.&&p.z<1.){
+        float a=texture(uShadow,vec3(p.xy+vec2(-.5,-.5)*t*1.5,p.z-.0004))+texture(uShadow,vec3(p.xy+vec2(.5,.5)*t*1.5,p.z-.0004));
+        occ+=w*(1.-a*.5); }
+      wsum+=w; }
+    return clamp(occ/wsum*2.2,0.,1.); }
   float line(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
   float soft(float x,float w){ return smoothstep(-w,w,x); } // 1 inside (x>0), with an edge about a pixel wide: no stair-steps
   // the playing surface, from world position: grass, clay, chalk
@@ -247,10 +250,14 @@
     c=mix(c, vec3(.92,.9,.84), ch);
     // the lights: brightest over the infield, falling off toward the wall and the foul corners,
     // with soft pools where the six towers aim
-    float lightF=mix(1.08,.72,smoothstep(70.,wallR+10.,r))*mix(1.,.85,smoothstep(40.,60.,abs(ang)));
+    float lightF=mix(1.08,.6,smoothstep(80.,wallR+10.,r))*mix(1.,.8,smoothstep(38.,60.,abs(ang)));
     vec2 tw[6]; tw[0]=vec2(-120.,140.); tw[1]=vec2(120.,140.); tw[2]=vec2(-150.,60.); tw[3]=vec2(150.,60.); tw[4]=vec2(-110.,300.); tw[5]=vec2(110.,300.);
     float pool=0.; for(int k=0;k<6;k++) pool+=exp(-dot(q-tw[k],q-tw[k])/5200.);
     lightF*=.94+.1*pool;
+    // night grade: away from the infield the green cools and deepens, like turf at the edge of the lights
+    float edge=smoothstep(140.,wallR,r);
+    c*=mix(vec3(1.),vec3(.86,.9,1.06),edge);
+    float l=dot(c,vec3(.299,.587,.114)); c=mix(c,vec3(l),.12*edge);
     return c*lightF;
   }
   // the stands. u.x runs along the row (one unit a seat), u.y up the rows from the front (one unit a row).
@@ -265,24 +272,35 @@
   vec3 crowd(vec2 u, out float em){
     vec2 fw=fwidth(u); float px=max(fw.x,fw.y), far=smoothstep(.15,.5,px);
     float row=floor(u.y), rf=rowF(row), lit=rowLight(u.y)*(1.+uExcite*.18); // the park brightens as it erupts
-    float aisle=step(fract(u.x/16.),1./16.);
-    float tier=step(mod(row,14.),.99)*step(2.,row); // a concourse walkway every 14 rows: the bowl reads in decks
+    float sec=floor(u.x/18.), sx=u.x-sec*18.;                      // sections 18 seats wide
+    float aisle=step(sx,2.);                                          // a two-seat concrete stairway between sections
+    float tier=step(mod(row,14.),1.99)*step(2.,row);                  // a two-row walkway every 14 rows: the bowl reads in decks
+    float rm=mod(row,14.);
+    float portal=step(mod(sec,2.),.5)*step(5.,sx)*step(sx,11.)*step(10.5,rm)*(1.-tier)*step(14.,row); // tunnels out to the concourse, below every other walkway
     float occ=mix(.93,.72,rf); // fuller down low, a few gaps up top
     float pocket=smoothstep(.45,.8,vn(u*vec2(.045,.12)+3.)); // home fans bunch together in sections
     float wv=exp(-pow(mod(u.x*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*(.35+uExcite*.65);
     em=0.;
     vec3 haze=vec3(.025,.03,.06); // night air: the far rows sink into dark blue, never into grey fog
     // the section's average, used far away and blended in as seats get small
-    vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*mix(1.,.4,aisle)*(1.+wv*.22);
-    avg=mix(avg,vec3(.04,.045,.06),tier*.8)*lit;
+    vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*(1.+wv*.22);
+    avg=mix(avg,vec3(.15,.145,.14),aisle*.85);                       // stairs: lit concrete
+    avg=mix(avg,vec3(.09,.09,.1),tier*.85);                           // walkway
+    avg=mix(avg,vec3(.006,.006,.01),portal);                          // the tunnel mouths are black
+    avg*=lit;
     avg=mix(avg,haze,rf*.3);
     if(far>.99) return avg*.62;
     vec2 c=floor(u), f=fract(u); float h=h21(c), h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7);
     float aa=max(px*1.5,.04); // edge softness: about a pixel, so shapes don't crawl as the camera moves
     vec3 seat=seatCol()*(.8+.3*h3);
     vec3 col;
-    if(tier>.5){ col=vec3(.05,.055,.07)*(f.y<.25?1.6:1.); }
-    else if(aisle>.5){ col=vec3(.09,.09,.1)*(f.y<.45?1.:.7); }
+    if(portal>.5){ col=vec3(.006,.006,.01)+vec3(.05,.04,.03)*step(rm,10.99)*0.; col*=1.; }
+    else if(tier>.5){ col=vec3(.085,.085,.095)*(rm<1.?1.:.85);
+      if(rm<1. && f.y<.12) col=vec3(.03,.032,.04);                    // the walkway's front edge
+      if(rm>=1. && f.y>.82) col=vec3(.42,.42,.45);                    // a railing along the back of the walkway
+      if(rm>=1. && f.y>.55 && f.y<.82 && fract(u.x*.25)<.06) col=vec3(.3,.3,.33); } // its posts
+    else if(aisle>.5){ col=vec3(.16,.155,.15)*(f.y<.5?1.:.62);            // concrete steps: a lit tread, a shaded riser
+      if(abs(sx-1.)<.06) col=vec3(.4,.4,.42); }                       // a handrail down the middle
     else if(f.y<.1){ col=vec3(.06,.065,.08); }
     else if(h>occ){ col=seat*(f.y<.6?1.:.6); }
     else {
@@ -346,19 +364,27 @@
     else if(uMode==8){ vec3 p=normalize(vL); float th=atan(p.z,p.x); float sm=p.y-.62*cos(2.*th)*sqrt(max(0.,1.-p.y*p.y))*.95;
       float seam=line(sm,.09); float st=step(.5,fract(th*14.))*line(sm,.16)*(1.-seam);
       base=mix(vec3(.95,.93,.88), vec3(.78,.1,.1), max(seam*.85,st)); }
+    else if(uMode==11){ // safety netting: a diamond mesh of thin dark cord. Up close the cords show; once they're finer
+      // than a pixel the net becomes the faint veil it looks like from the stands
+      vec2 q=vU*uP.xy; vec2 d=vec2(q.x+q.y,q.x-q.y); vec2 fw=max(fwidth(d),1e-4);
+      vec2 g=abs(fract(d)-.5); float wcord=.07;
+      vec2 cov=clamp((wcord-(.5-g))/fw+.5,0.,1.); float cord=max(cov.x,cov.y);
+      float veil=.2; float k=smoothstep(.25,.6,max(fw.x,fw.y));
+      alpha=mix(cord*.9,veil,k)*uP.z; base=vec3(.34,.35,.37); spec=.5; shin=30.; }
     else if(uMode==9){ float s=line(fract(vU.x*uP.x)-.5,.05)*(1.-smoothstep(.15,.4,fwidth(vU.x*uP.x))); base=mix(base, uP2.rgb, s*uP.y); }
     else if(uMode==10){ vec2 g=floor(vU*vec2(uP.x,uP.y)); vec2 f=fract(vU*vec2(uP.x,uP.y));
       if(uP.z<.5){ float lit=step(.55,h21(g+floor(uTime*.05+h21(g)*3.)));
         float w=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.75); base=vec3(.03,.035,.05); em=vec3(1.,.82,.55)*lit*w*1.6; }
       else { // the city at night: mostly dark offices, a few lit windows and the odd whole floor, warm and cool, sinking into haze
         float fl=h21(vec2(g.y,floor(vW.x*.02)+floor(vW.z*.02)*7.)), id=h21(g+floor(uTime*.03+h21(g)*5.));
-        float lit=max(step(.8,id), step(.93,fl)*step(.15,id));
+        float cl=vn(g*vec2(.16,.11)+floor(vW.x*.013)*3.7+floor(vW.z*.013)*5.3); // offices still working come in patches
+        float lit=max(step(.9-.28*cl,id)*step(.38,cl), step(.95,fl)*step(.15,id));
         float w=step(.15,f.x)*step(f.x,.85)*step(.22,f.y)*step(f.y,.7);
         vec3 wc=mix(vec3(1.,.78,.5),vec3(.7,.85,1.),step(.6,h21(g+3.1)))*(.55+.7*h21(g+7.7));
         base=vec3(.022,.026,.038)*vC*(.85+.3*vn(vec2(vW.x+vW.z,vW.y)*.03));
         em=wc*lit*w*1.5*mix(.25,1.,smoothstep(10.,220.,vW.y));
         // drawn as silhouettes: dark shapes against the glow on the horizon, the far ring fading into the haze
-        float dd=length(vW-uCam), hz=smoothstep(700.,2600.,dd);
+        float dd=length(vW-uCam), hz=smoothstep(1300.,3900.,dd);
         vec3 sil=base*(.9+.5*max(dot(N,-uL2D),0.))+em*mix(1.,.45,hz);
         o=vec4(mix(sil, vec3(.07,.055,.085), hz*.8)*uOut,1.); return; } }
     if(uUnlit==1){ o=vec4((base+em)*uOut,alpha); return; }
@@ -615,7 +641,8 @@
         if (m.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.tex); gl.uniform1i(p.u("uUseTex"), m.mode === 6 ? 0 : 1); }
         else gl.uniform1i(p.u("uUseTex"), 0);
         if (m.cull) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
-        if (m.noDepth) gl.depthMask(false); else gl.depthMask(true);
+        if (m.noDepth || m.blend) gl.depthMask(false); else gl.depthMask(true);
+        if (m.blend) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND); // see-through (the backstop net)
         lastMat = m;
       }
       gl.uniformMatrix4fv(p.u("uModel"), false, it.model);

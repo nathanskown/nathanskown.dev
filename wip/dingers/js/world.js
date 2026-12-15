@@ -397,6 +397,28 @@
       for (const e of [a0, a1]) { const t = e * D2R; this.add(m.cube, this.dugRoof, M.trs(P(Math.sin(t) * 111.3, 55 + Math.cos(t) * 111.3, 3.05), -t, [0.5, 6.1, 13])); } // end walls
       for (let e = a0 + 3; e < a1; e += 3) { const t = e * D2R; this.add(m.tube, rail, segment(P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 0), P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 3.2), 0.12)); }
     }
+    // safety netting behind home plate, dugout to dugout: tall behind the plate, lower toward the ends, a steel cable
+    // along the top and slim poles holding it up. Added after the stands so they show through it
+    {
+      const g = { p: [], n: [], u: [], c: [], i: [] }, R = 104.4, A0 = 96, A1 = 264, n = 120, top = (a) => 13 + 19 * Math.exp(-(((a - 180) / 46) ** 2));
+      let s0 = 0;
+      for (let j = 0; j <= n; j++) {
+        const a = A0 + ((A1 - A0) * j) / n, t = a * D2R, sx = Math.sin(t), sf = Math.cos(t), b = g.p.length / 3, nn = [-sx, 0, sf];
+        if (j) s0 += (((A1 - A0) / n) * D2R) * R;
+        g.p.push(...P(sx * R, 55 + sf * R, 3.4), ...P(sx * R, 55 + sf * R, top(a))); g.n.push(...nn, ...nn);
+        g.u.push(s0, 3.4, s0, top(a)); g.c.push(1, 1, 1, 1, 1, 1);
+        if (j) g.i.push(b - 2, b, b - 1, b - 1, b, b + 1);
+      }
+      this.netMat = mat({ mode: 11, p: [1 / 0.16, 1 / 0.16, 1, 0], blend: true });
+      const cable = [], poles = [];
+      for (let j = 0; j < n; j++) {
+        const a = A0 + ((A1 - A0) * j) / n, b2 = a + (A1 - A0) / n, t = a * D2R, t2 = b2 * D2R;
+        cable.push(xform(cyl(1, 1, 1, 5), segment(P(Math.sin(t) * R, 55 + Math.cos(t) * R, top(a)), P(Math.sin(t2) * R, 55 + Math.cos(t2) * R, top(b2)), 0.06)));
+      }
+      for (let a = A0; a <= A1 + 0.01; a += 21) { const t = a * D2R; poles.push(xform(cyl(1, 1, 1, 8), segment(P(Math.sin(t) * (R + 0.3), 55 + Math.cos(t) * (R + 0.3), 0), P(Math.sin(t) * (R + 0.3), 55 + Math.cos(t) * (R + 0.3), top(a) + 0.6), 0.2))); }
+      this.add(r.mesh(merge(cable.concat(poles))), mat({ col: [0.1, 0.105, 0.12], spec: 0.6, shin: 40 }), M.ident());
+      this.netItem = this.add(r.mesh(g), this.netMat, M.ident());
+    }
     // light towers: emissive banks that bloom
     const lampMat = mat({ mode: 4, emis: [7.5, 7.1, 6.4], p: [8, 4, 0, 0], unlit: true });
     const towerMat = mat({ col: [0.12, 0.13, 0.17], spec: 0.4 });
@@ -417,20 +439,24 @@
     // city skyline beyond the park: two rings of towers (near and far), stepped rooftops, a few spires with
     // blinking red aircraft lights. Windows are a storey tall and a few feet wide; the shader lights only some of them.
     const sky = [], masts = [], beacons = []; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const tower = (a, R, w, h, d, shade) => {
+    const tower = (a, R, w, h, d, shade, ww, wh) => { // ww, wh: this building's window spacing (feet), so no two facades share a grid
       const g = box(w, h, d);
-      for (let k = 0; k < g.u.length; k += 2) { g.u[k] *= Math.max(w, d) / 7; g.u[k + 1] *= h / 12; }
+      for (let k = 0; k < g.u.length; k += 2) { g.u[k] *= Math.max(w, d) / ww; g.u[k + 1] *= h / wh; }
       sky.push(tint(xform(g, M.trs(P(Math.sin(a) * R, 120 + Math.cos(a) * R, h / 2), -a, 1)), shade));
     };
     for (let i = 0; i < 150; i++) {
-      const far = i >= 80, a = (-100 + rnd() * 200) * D2R, R = far ? 1700 + rnd() * 700 : 950 + rnd() * 600;
-      const w = 40 + rnd() * 90, h = (far ? 120 : 60) + Math.pow(rnd(), 2.2) * (far ? 620 : 460), d = 40 + rnd() * 70;
+      // set well back from the park, so it reads as a city across town rather than buildings over the bleachers;
+      // straight out behind centre field it is lower, so the board and the batter's eye keep a clear sky behind them
+      const far = i >= 80, a = (-100 + rnd() * 200) * D2R, R = far ? 2700 + rnd() * 900 : 1650 + rnd() * 700;
+      const cf = 1 - 0.55 * Math.exp(-((a / D2R) ** 2) / (2 * 22 * 22));
+      const w = 40 + rnd() * 90, h = ((far ? 140 : 70) + Math.pow(rnd(), 2.4) * (far ? 640 : 430)) * cf, d = 40 + rnd() * 70;
       const shade = far ? [0.75, 0.8, 0.95] : [0.85 + rnd() * 0.3, 0.85 + rnd() * 0.25, 0.9 + rnd() * 0.25];
-      tower(a, R, w, h, d, shade);
+      const ww = 5 + rnd() * 7, wh = 10 + rnd() * 5;
+      tower(a, R, w, h, d, shade, ww, wh);
       let top = h;
       if (h > 200 && rnd() < 0.55) { // a setback: a narrower tower on the roof
         const k = 0.55 + rnd() * 0.25, h2 = h * (0.2 + rnd() * 0.35), g = box(w * k, h2, d * k);
-        for (let j = 0; j < g.u.length; j += 2) { g.u[j] *= (Math.max(w, d) * k) / 7; g.u[j + 1] *= h2 / 12; }
+        for (let j = 0; j < g.u.length; j += 2) { g.u[j] *= (Math.max(w, d) * k) / ww; g.u[j + 1] *= h2 / wh; }
         sky.push(tint(xform(g, M.trs(P(Math.sin(a) * R, 120 + Math.cos(a) * R, h + h2 / 2), -a, 1)), shade)); top = h + h2;
       }
       if (top > 260 && rnd() < 0.5) { // a spire or mast with a red light on top
@@ -1910,6 +1936,7 @@
     const post = this.r.post; post.flash = Math.max(0, post.flash - dt * 2.2);
     post.bars = lerp(post.bars, st.bars || 0, 1 - Math.exp(-dt * 5)); post.fade = Math.max(st.fade || 0, post.fade - dt * 2.5);
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
+    if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
     return this.r.render({ items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: this.time, excite: this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
