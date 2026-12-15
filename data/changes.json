@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-15T14:30:35+00:00",
+ "updated": "2026-12-15T14:37:49+00:00",
  "items": [
+  {
+   "at": "2026-12-15T14:37:27+00:00",
+   "msg": "Sports: market-informed chance on game pages, from the sportsbook line ESPN lists"
+  },
   {
    "at": "2026-12-15T14:29:36+00:00",
    "msg": "Status page and freshness check: no false alarms overnight"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-14T18:17:38+00:00",
    "msg": "Dingers: Round 7 playtest fixes"
-  },
-  {
-   "at": "2026-12-14T17:41:11+00:00",
-   "msg": "Dingers: Lift swing"
   }
  ]
 }
