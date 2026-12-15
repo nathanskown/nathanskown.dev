@@ -31,11 +31,11 @@
     const out = new Float32Array(x.length), combs = [0.0297, 0.0371, 0.0411, 0.0437].map((d) => Math.round(d * sr * 1.6));
     for (const n of combs) {
       const buf = new Float32Array(n), g = Math.pow(10, (-3 * n) / (sr * secs)); let idx = 0, lp = 0;
-      for (let i = 0; i < x.length; i++) { const y = buf[idx]; lp = y * (1 - damp) + lp * damp; buf[idx] = x[i] + lp * g; out[i] += y * 0.25; idx = (idx + 1) % n; }
+      for (let i = 0; i < x.length; i++) { const y = buf[idx]; lp = y * (1 - damp) + lp * damp; buf[idx] = x[i] + lp * g; out[i] += y * 0.25; if (++idx === n) idx = 0; }
     }
     for (const d of [0.005, 0.0017]) {
       const n = Math.round(d * sr), buf = new Float32Array(n), g = 0.6; let idx = 0;
-      for (let i = 0; i < out.length; i++) { const b = buf[idx], y = -g * out[i] + b; buf[idx] = out[i] + g * y; out[i] = y; idx = (idx + 1) % n; }
+      for (let i = 0; i < out.length; i++) { const b = buf[idx], y = -g * out[i] + b; buf[idx] = out[i] + g * y; out[i] = y; if (++idx === n) idx = 0; }
     }
     return out;
   }
@@ -99,8 +99,9 @@
     // 5. the ballpark: early bounces off the backstop and dugouts, the slapback off the stands, and a soft tail
     const L = new Float32Array(len), R = new Float32Array(len);
     for (let i = 0; i < len; i++) { L[i] = dry[i]; R[i] = dry[i]; }
+    const lp = {}; // each tap's filtered copy of the dry hit, made once per cut-off rather than once per tap (much faster, same sound)
     const tap = (src, delay, gain, pan, fc) => {
-      const s0 = Math.round(delay * sr), y = lowpass(Float32Array.from(src), sr, fc);
+      const s0 = Math.round(delay * sr), y = lp[fc] || (lp[fc] = lowpass(Float32Array.from(src), sr, fc));
       for (let i = 0; i + s0 < len; i++) { L[i + s0] += y[i] * gain * (1 - pan); R[i + s0] += y[i] * gain * (1 + pan); }
     };
     [[0.011, 0.22, -0.5], [0.017, 0.17, 0.6], [0.029, 0.12, -0.3], [0.043, 0.08, 0.4]].forEach(([d, g, p]) => tap(dry, d, g, p, 4500));

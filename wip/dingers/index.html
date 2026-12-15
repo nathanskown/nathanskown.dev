@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=2a13e907">
+<link rel="stylesheet" href="css/dingers.css?v=2c91a305">
 </head>
 <body>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
@@ -242,12 +242,12 @@
   </details>
   <details class="dg-how"><summary>Scoring</summary>
   <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner. From Dec 17 each day is also played in a different made-up ballpark, with its own distances and wall heights, the same for everyone. Also from Dec 17, reading the pitch right adds 10 to 50, more for a surprise pitch (Read it), and the swing the situation asks for adds 15 (Smart swing).</p>
-  <p>Every jam is checked by simulation: the home screen says how often a good hitter wins it (<b>Tough</b> under 45%, <b>Easy</b> over 75%), and your final screen shows what good hitters average that day, so you can tell a tough day from a bad one.</p>
+  <p>Every jam is checked by simulation: the home screen says how often a good hitter wins it (<b>Tough</b> under 40%, <b>Easy</b> over 65%; before Dec 17 the lines were 45% and 75%), and your final screen shows what good hitters average that day, so you can tell a tough day from a bad one.</p>
   </details>
   <details class="dg-how"><summary>Ranks</summary>
   <p><b>Legend</b> (rare): win it with a walk-off double, triple or home run with two strikes, or a walk-off home run from two or more runs down. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
   <p>In Stats, a tie counts as half a win in Win %. Your share card leads with how it ended and how many pitches it took, then the jam, so a friend can tell a hard day from an easy one.</p>
-  <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
+  <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Each practice game is played in a random one of the eight ballparks. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
   <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Stats has a <b>Tap timing</b> setting that measures your device's delay.</p>
   </details>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
@@ -255,7 +255,7 @@
 </dialog>
 
 <dialog class="dg-dialog" id="statsDlg" aria-labelledby="statsH">
-  <h2 id="statsH">Stats</h2>
+  <h2 id="statsH" tabindex="-1">Stats</h2>
   <div class="dg-stats" id="statsGrid"></div>
   <div class="dg-cal-head">
     <button type="button" class="dg-btn dg-btn-sm" id="calPrev" aria-label="Previous month">‹</button>
@@ -274,6 +274,7 @@
     <p>Some phones and screens register a tap a little late. If your swings keep coming out late, measure it here: the delay is taken off every swing from now on.</p>
     <div class="dg-lag-row"><label for="lagIn">Tap delay</label><input type="range" id="lagIn" min="-100" max="100" step="5"><output id="lagOut" for="lagIn"></output></div>
     <button type="button" class="dg-btn" id="lagCal">Measure it: 8 taps</button>
+    <label class="dg-rookie"><input type="checkbox" id="rookieIn"> <span><b>Rookie timing</b> The tutorial's orange ring lights up on every pitch at the moment to swing, and each swing counts a quarter closer to perfect. Your share card says Rookie timing, so friends know.</span></label>
     <div class="dg-lag-test" id="lagTest" hidden><div class="dg-lag-track" aria-hidden="true"><i id="lagDot"></i><b></b></div><p id="lagMsg" role="status">Tap anywhere in this box the moment the ball reaches the line.</p></div>
   </section>
   <p class="dg-fine">Saved on this device only.</p>
@@ -282,14 +283,14 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=2a13e907"></script>
-<script src="js/sim.js?v=2a13e907"></script>
-<script src="js/teams.js?v=2a13e907"></script>
-<script src="js/engine.js?v=2a13e907"></script>
-<script src="js/world.js?v=2a13e907"></script>
-<script src="js/field.js?v=2a13e907"></script>
-<script src="js/crack.js?v=2a13e907"></script>
-<script src="js/sound.js?v=2a13e907"></script>
-<script src="js/app.js?v=2a13e907"></script>
+<script src="js/parks.js?v=2c91a305"></script>
+<script src="js/sim.js?v=2c91a305"></script>
+<script src="js/teams.js?v=2c91a305"></script>
+<script src="js/engine.js?v=2c91a305"></script>
+<script src="js/world.js?v=2c91a305"></script>
+<script src="js/field.js?v=2c91a305"></script>
+<script src="js/crack.js?v=2c91a305"></script>
+<script src="js/sound.js?v=2c91a305"></script>
+<script src="js/app.js?v=2c91a305"></script>
 </body>
 </html>

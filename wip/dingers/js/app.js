@@ -31,7 +31,7 @@
     if (v) { q.delete("vs"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } }
   // how hard each day is (simulated once per day, the same for everyone): cached for the visit
   const oddsCache = {};
-  const diffOf = (k) => oddsCache[k] || (oddsCache[k] = S.diffTag(S.dayOdds(k)));
+  const diffOf = (k) => oddsCache[k] || (oddsCache[k] = S.diffTag(S.dayOdds(k), k));
   // the founder's private link (?founder=<code>) opens every piece of gear on that device. Only a fingerprint of the
   // code lives here, never the code itself
   const FOUNDER = "e64933c0ade5c3d3a7f32d3492a8db881423e87427981b4827149c7d28d8e10c";
@@ -335,9 +335,11 @@
   const practiceRun = { played: 0, won: 0 }; // this visit's practice record: shown on the end card, never saved
   function startPractice() {
     if (!store.team) return openClub("uni", () => startPractice());
-    const key = `practice-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`, sc = S.challenge(key);
+    // practice plays in a ballpark too: a random one each game, or the one named by ?park= (for trying a park before its day)
+    const P = S.parks.PARKS, pin = new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : P[Math.floor(Math.random() * P.length)].id;
+    const key = `practice-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`, sc = S.challenge(key);
     game = { mode: "practice", key, sc, gs: S.newState(sc), log: [], day: null };
-    setNo("Practice", "Random jam");
+    setNo("Practice", S.parks.byId[pk].name);
     $("ptsNum").textContent = "0"; $("dots").innerHTML = ""; // don't flash the last game's points
     if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
     show("play"); setupPitch({ first: true });
@@ -387,7 +389,7 @@
     }
     const delay = reduceMQ.matches || o.quiet ? 0 : 900;
     if (tut) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(`Lesson ${game.ti + 1}`, TUT[game.ti].before, () => {}); }, delay);
-    else if (o.first) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(game.sc.title, `${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, () => {}, "Play ball"); }, delay);
+    else if (o.first) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(game.sc.title, `${game.mode === "practice" && game.sc.park ? `At ${S.parks.byId[game.sc.park].name}. ` : ""}${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, () => {}, "Play ball"); }, delay);
     else if (o.note) coach("Heads up", o.note, () => {});
     else $("coach").hidden = true;
     say(`${tut ? "Lesson " + (game.ti + 1) : "Batter " + (ab.bi + 1)}. ${innLabel(ab)}, ${ab.outs} out, count ${ab.count}. Score ${ab.us} to ${ab.them}.`);
@@ -494,7 +496,10 @@
     if (phase !== "flight" || cur.input || paused) return;
     if (ts < cur.releaseAt || ts > cur.endAt) return; // only while the ball is on its way
     // dt: how early (negative) or late the swing was, less this device's tap delay (Tap timing, in Stats)
-    cur.input = { action: "swing", dt: Math.round(ts - cur.idealAt - (store.lag || 0)), under: aim ? aim.under : null, side: aim ? aim.side : null, power: cur.power, sit: cur.sit || null, touch: !!touch };
+    // Rookie timing (Stats): each swing counts a quarter closer to perfect, and the share card says so
+    const raw = ts - cur.idealAt - (store.lag || 0);
+    cur.input = { action: "swing", dt: Math.round(store.rookie ? raw * ROOKIE : raw), under: aim ? aim.under : null, side: aim ? aim.side : null, power: cur.power, sit: cur.sit || null, touch: !!touch };
+    if (store.rookie) cur.input.rookie = true; // only written when on, so earlier saved days replay the same
     if (cur.lift && cur.power) cur.input.lift = true; // only written when on, so earlier saved days replay the same
     cur.swingAt = performance.now() - SWING_MS * 0.42;
     SND.play("whoosh");
@@ -536,6 +541,7 @@
 
   // after the ball reaches the plate: launch the batted ball and make the call
   // the weakest balls in play off the hands break the bat. Looks only: the rules have already made the call
+  const ROOKIE = 0.75; // Rookie timing: how much of a swing's timing error counts
   const brokeBat = (e) => !!(e && e.inp && e.inp.action === "swing" && e.res.ev != null && e.res.ev < 74 && e.inp.dt > 15 && e.ab.pitch.x < 0.34 && e.res.kind !== "HR");
   /* ---------- the replay: a homer or a walk-off hit once more, slowly, from beside the plate ---------- */
   const REP_PRE = 230, REP_POST = 560, REP_SLOW = 0.2, REP_FAST = 0.32; // real ms either side of contact, and the speeds
@@ -677,7 +683,7 @@
         pause("coach"); coach("Read the trail", L.pause, () => replay());
         return playState(now);
       }
-      if (phase === "flight" && L && L.ring && s > 0.45 && !cur.input) st.ring = Math.max(0, 1 - Math.abs(now - cur.idealAt) / 260);
+      if (phase === "flight" && (L ? L.ring : store.rookie) && s > 0.45 && !cur.input) st.ring = Math.max(0, 1 - Math.abs(now - cur.idealAt) / 260);
       if (cur.swingAt != null) st.swing = Math.min(1, (now - cur.swingAt) / SWING_MS);
       // sounds on contact or the catch
       if (cur.out && s >= 1 && !cur.sfx.contact) {
@@ -963,13 +969,15 @@
   // the Copy button: just the day's score and the current play streak
   function copyText(no, sum) {
     const n = stats().streak;
-    return `Dingers No. ${no} · ${sum.pts} pts · ${n ? `${n}-day streak` : "no streak yet"}\nBeat it: nathanskown.dev/dingers?vs=${no}-${sum.pts}`;
+    return `Dingers No. ${no} · ${sum.pts} pts${rookieTag(game.log)} · ${n ? `${n}-day streak` : "no streak yet"}\nBeat it: nathanskown.dev/dingers?vs=${no}-${sum.pts}`;
   }
+  const rookieTag = (log) => ((log || []).some((e) => e.inp && e.inp.rookie) ? " · Rookie timing" : "");
   function shareText(no, log, sum, sc, live) {
     const em = paOf(log).map((pa) => pa.map((e) => S.emoji(e.res)).join("")).join(" ");
     const st = stats(), streak = live && st.winStreak > 1 ? ` · ${st.winStreak}-day win streak` : "";
     const df = diffOf(game.key);
-    return `Dingers No. ${no} · ${resultLine(sum)}\n${jamOf(game.day, sc).short} · ${df.word} day (${Math.round(df.p * 100)}%)${sc.park ? ` · ${S.parks.byId[sc.park].name}` : ""}\n${em}\n${sum.rank} · ${sum.pts} pts${streak}\nBeat it: nathanskown.dev/dingers?vs=${no}-${sum.pts}`;
+    const rookie = rookieTag(log);
+    return `Dingers No. ${no} · ${resultLine(sum)}\n${jamOf(game.day, sc).short} · ${df.word} day (${Math.round(df.p * 100)}%)${sc.park ? ` · ${S.parks.byId[sc.park].name}` : ""}\n${em}\n${sum.rank} · ${sum.pts} pts${rookie}${streak}\nBeat it: nathanskown.dev/dingers?vs=${no}-${sum.pts}`;
   }
   function showDay() {
     const go = () => {
@@ -1053,7 +1061,7 @@
     const PK = S.parks, got = stamps(), n = Object.keys(got).length;
     $("passN").textContent = `${n} of ${PK.PARKS.length}`;
     $("passport").innerHTML = PK.PARKS.map((p) => {
-      let d = "M30 50"; for (let a = -45; a <= 45; a += 5) { const r = PK.wall(p.id, a) * 0.1, t = (a * Math.PI) / 180; d += `L${(30 + Math.sin(t) * r).toFixed(1)} ${(50 - Math.cos(t) * r).toFixed(1)}`; } // the park's own outline
+      let d = "M30 50"; for (let a = -45; a <= 45; a += 5) { const r = 10 + (PK.wall(p.id, a) - 300) * 0.24, t = (a * Math.PI) / 180; d += `L${(30 + Math.sin(t) * r).toFixed(1)} ${(50 - Math.cos(t) * r).toFixed(1)}`; } // the park's own outline
       const k = got[p.id], f = k ? fromKey(k) : null;
       return `<li class="${k ? "is-got" : ""}"><svg viewBox="0 0 60 56" aria-hidden="true"><path d="${d}Z"/><path class="inf" d="M30 50l6.4-6.4-6.4-6.4-6.4 6.4Z"/></svg><b>${esc(p.name)}</b><span>${k ? `${MON[f.getMonth()]} ${f.getDate()}` : "No win yet"}</span></li>`;
     }).join("");
@@ -1064,10 +1072,12 @@
     $("statsGrid").innerHTML = cells.map(([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`).join("");
     const t = fromKey(today()); calMonth = calMonth || { y: t.getFullYear(), m: t.getMonth() };
     renderCal(); renderPassport(); lagShow();
-    $("statsDlg").showModal();
+    // open at the top: showModal focuses the first live control, which is the Tap delay slider near the bottom
+    $("statsDlg").showModal(); $("statsH").focus({ preventScroll: true }); $("statsDlg").scrollTop = 0;
   }
   // tap timing: a manual offset, or measured from 8 taps on a ball reaching a line
-  function lagShow() { $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
+  $("rookieIn").addEventListener("change", (e) => { store.rookie = !!e.target.checked; save(); });
+  function lagShow() { $("rookieIn").checked = !!store.rookie; $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
   $("lagIn").addEventListener("input", (e) => { store.lag = Math.max(-100, Math.min(100, Math.round(+e.target.value / 5) * 5)); save(); lagShow(); });
   let lagRun = null;
   $("lagCal").addEventListener("click", () => {

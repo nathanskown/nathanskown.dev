@@ -203,6 +203,9 @@
   // rules v4: the read bonus scales with how bold the guess was (see SIT_BOLD). It starts the day v3 would have, so
   // no daily was ever played under v3's free guess. parks.js START must be the same day.
   const SURPRISE_FROM = "2026-12-17";
+  // rules v5: wall-ball hits in deep parks (see inPlay). Ships before the first park day, so no past day changes;
+  // if it ships later, set this to the first day after it goes live.
+  const WALLBALL_FROM = "2026-12-17";
   const readEV = (ab, fam) => ((ab.v || 1) >= 4 ? 1 + 0.06 * (1 - famShare(ab, fam)) : READ_EV);
   const readPts = (ab, fam) => ((ab.v || 1) >= 4 ? Math.round(10 + 40 * (1 - famShare(ab, fam))) : READ_PTS);
   // the one decision the situation asks for before the pitch (rules v3 and practice); null when there's nothing to ask
@@ -227,6 +230,8 @@
     }
     return (DECKS[c + "|" + n] = p);
   }
+  // a practice key can name its park after an @ ("practice-x@bay"); anything else plays in the plain park
+  const practicePark = (key) => { const m = /@([a-z]+)$/.exec(key); return m && PK.byId[m[1]] ? m[1] : null; };
   function challenge(key) {
     const r = rng("dingers|" + key), E = jamsFor(key), J = E.l;
     let pick = Math.floor(r() * J.length);
@@ -238,8 +243,8 @@
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
     return { key, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
-      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : 4,
-      park: PK && isDate(key) && key >= SURPRISE_FROM ? PK.forDay(key) : null };
+      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : isDate(key) && key < WALLBALL_FROM ? 4 : 5,
+      park: PK && isDate(key) && key >= SURPRISE_FROM ? PK.forDay(key) : PK && !isDate(key) ? practicePark(key) : null };
   }
 
   function newState(sc) {
@@ -355,6 +360,10 @@
     // to clear it (a tall wall turns line-drive homers into doubles off the wall)
     const fa = ab.bh === "L" ? -c.spray : c.spray;
     const W = ab.park && PK ? PK.simWall(ab.park, fa) : wall(c.spray), WH = ab.park && PK ? PK.clearDist(ab.park, fa, c.la) : W;
+    // rules v5 (from WALLBALL_FROM): a deep wall is a home-run problem, not a hit problem. Outfielders in a deep park
+    // still play at normal depth, so a liner that would reach a normal wall is a double there too (and a deep alley
+    // leaves more room for triples). Without this, Bayfront Yard turned gap doubles into outs and won only 31%.
+    const WB = ab.park && PK && ab.v >= 5 ? Math.min(W, wall(c.spray) + 8) : W;
     let kind, label, prod = false, dp = false, gro = false;
     if (c.la < 10) {
       const hole = Math.abs((((c.spray + 60) % 24) + 24) % 24 - 12) < (v2 ? 3.3 : 3.5); // found a hole between fielders
@@ -366,16 +375,16 @@
       else kind = "OUT", label = c.ev < 75 ? "Weak roller, thrown out" : "Groundout", gro = true;
     } else if (c.la < 24) {
       if (c.dist >= WH) { kind = "HR"; label = "Line-drive home run"; }
-      else if (c.dist >= W - 18 && Math.abs(c.spray) >= 22) { kind = "3B"; label = "Liner into the corner, triple"; }
-      else if (c.dist >= W - 32 && shift !== "deep") { kind = "2B"; label = "Lined off the wall, double"; }
-      else if (c.dist >= W - 32) { kind = "1B"; label = "Lined off the wall, held to a single"; }
+      else if (c.dist >= WB - 18 && Math.abs(c.spray) >= 22) { kind = "3B"; label = "Liner into the corner, triple"; }
+      else if (c.dist >= WB - 32 && shift !== "deep") { kind = "2B"; label = "Lined off the wall, double"; }
+      else if (c.dist >= WB - 32) { kind = "1B"; label = "Lined off the wall, held to a single"; }
       else if (c.ev >= 92 && c.dist >= 260 && Math.abs(c.spray) >= 10 && shift !== "deep") { kind = "2B"; label = "Lined into the gap, double"; }
       else if (v2 ? c.ev >= 100 || (c.ev >= 85 && gap(5.3)) : c.ev >= 97 || (c.ev >= 82 && gap(6.5))) { kind = "1B"; label = oppo ? "Line drive single the other way" : pull ? "Line drive single, pulled" : "Line drive single up the middle"; }
       else { kind = "OUT"; label = c.ev >= 88 ? "Lined out, right at him" : "Soft liner, caught"; }
     } else if (c.la <= 45) {
       if (c.dist >= WH) { kind = "HR"; label = "Home run"; }
-      else if (c.dist >= W - 25 && shift !== "deep") {
-        if (Math.abs(c.spray) > 25 && c.dist >= W - 12) { kind = "3B"; label = "Off the wall in the corner, triple"; }
+      else if (c.dist >= WB - 25 && shift !== "deep") {
+        if (Math.abs(c.spray) > 25 && c.dist >= WB - 12) { kind = "3B"; label = "Off the wall in the corner, triple"; }
         else { kind = "2B"; label = "Off the wall, double"; }
       } else if (c.dist >= 150 && c.dist < 235 && c.ev < 90 && (!v2 || gap(7))) { kind = "1B"; label = oppo ? "Bloop single the other way" : "Bloop single, falls in"; }
       else if (run[2] && outs < 2 && c.dist >= 250) { kind = "OUT"; label = "Sacrifice fly"; prod = true; }
@@ -514,7 +523,10 @@
     const avg = Math.round(all.reduce((x, y) => x + y, 0) / N), top = all[Math.floor(N * 0.9)];
     return { p: W / N, avg, top };
   }
-  const diffTag = (o) => { const p = o.p; return { p, avg: o.avg, top: o.top, word: p < 0.45 ? "Tough" : p > 0.75 ? "Easy" : "Fair", line: `${p < 0.45 ? "Tough" : p > 0.75 ? "Easy" : "Fair"} day · good hitters win ${Math.round(p * 100)}%` }; };
+  // From WALLBALL_FROM the labels follow the real spread of days (about a quarter Tough, a sixth Easy). The old cut-offs
+  // called a third of all days Tough and almost none Easy once walks and parks came in.
+  const diffTag = (o, key) => { const p = o.p, nw = isDate(key) && key >= WALLBALL_FROM, lo = nw ? 0.4 : 0.45, hi = nw ? 0.65 : 0.75, word = p < lo ? "Tough" : p > hi ? "Easy" : "Fair";
+    return { p, avg: o.avg, top: o.top, word, line: `${word} day · good hitters win ${Math.round(p * 100)}%` }; };
 
   /* where one pitch's points came from, worked out from the saved result alone (so old saved days break down too).
      Keys: hits, runs, hard (hard-hit), walk, prod (productive out), foul, read, smart, win, tie */
@@ -535,7 +547,7 @@
     else if (pts != null && pts !== sum) add("other", pts - sum);
     return o;
   }
-  const RULES = 4; // bump whenever a change would replay a saved day differently
+  const RULES = 5; // bump whenever a change would replay a saved day differently
   const api = { RULES, approach, READ_FROM, SURPRISE_FROM, famShare, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
     wall, carry, parks: PK, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
