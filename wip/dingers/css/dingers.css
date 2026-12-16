@@ -353,7 +353,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-ladder li.is-you { background: var(--ta); color: #fff; box-shadow: inset 3px 0 0 var(--tb); }
 .dg-ladder li.is-you .r { color: var(--tb); }
 .dg-ladder li em { font-style: normal; color: var(--tb); font-weight: 700; }
-.dg-share-msg { margin: 0; min-height: 1.2em; font-size: var(--fs-sm); color: var(--good); white-space: pre-line; }
+.dg-share-msg { margin: 0; font-size: var(--fs-sm); color: var(--good); white-space: pre-line; }
 .dg-share-msg:empty { display: none; }
 
 /* phones: once the pitch is coming, the swing-type toggle steps aside and Swing becomes one big button */

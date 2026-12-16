@@ -1104,18 +1104,19 @@
     const k = proRank(pts);
     return PRO.map(([min, who], i) => `<li class="${i + 1 === k ? "is-you" : ""}"${i + 1 === k ? ' aria-current="true"' : ""}><span class="r">${i + 1}</span><span class="w">${esc(who)}${i + 1 === k ? " <em>· you</em>" : ""}</span><span class="p">${min ? min + "+" : "0+"}</span></li>`).join("");
   }
-  // the Copy button: just the day's score and the current play streak
-  function copyText(no, sum) {
-    const n = stats().streak;
-    return `Dingers No. ${no} · ${sum.pts} pts${rookieTag(game.log)} · ${n ? `${n}-day streak` : "no streak yet"}\nBeat it: https://nathanskown.dev/wip/dingers/?vs=${no}-${sum.pts}`;
-  }
-  const rookieTag = (log) => ((log || []).some((e) => e.inp && e.inp.rookie) ? " · Rookie timing" : "");
-  function shareText(no, log, sum, sc, live) {
-    const em = paOf(log).map((pa) => pa.map((e) => S.emoji(e.res)).join("")).join(" ");
-    const st = stats(), streak = live && st.winStreak > 1 ? ` · ${st.winStreak}-day win streak` : "";
-    const df = diffOf(game.key);
-    const rookie = rookieTag(log);
-    return `Dingers No. ${no} · ${resultLine(sum)}\n${jamOf(game.day, sc).short} · ${df.word} day (${Math.round(df.p * 100)}%)${sc.park ? ` · ${S.parks.byId[sc.park].name}` : ""}\n${em}\n${sum.rank} · ${sum.pts} pts${rookie}${streak}\nBeat it: https://nathanskown.dev/wip/dingers/?vs=${no}-${sum.pts}`;
+  // what Share and Copy both give: the play streak, then the result in words anyone can follow, player or not
+  // (no emojis and no game number, by the owner's choice)
+  const shareText = (sum) => `Dingers Daily Challenge - ${stats().streak} Day Streak\n${{ win: "Won", tie: "Tied" }[sum.end] || "Lost"} with ${sum.pts} point${sum.pts === 1 ? "" : "s"} (a good score is ${Math.round(diffOf(game.key).avg / 10) * 10})`;
+  // copy on any computer or phone: the modern way, or the old one where a browser lacks or refuses it
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* try the old way */ }
+    const t = document.createElement("textarea"), back = document.activeElement;
+    t.value = text; t.readOnly = true; t.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(t); t.focus({ preventScroll: true }); t.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { /* no luck */ }
+    t.remove(); if (back) back.focus({ preventScroll: true });
+    return ok;
   }
   function showDay() {
     const go = () => {
@@ -1169,10 +1170,10 @@
       const archived = tut && game.targetDay && game.targetDay !== today();
       if (archived) $("dLike").textContent = "Ready to take on your friend's challenge.";
       $("shareBtn").textContent = archived ? "Play No. " + dayNo(game.targetDay) : tut ? "Play today's challenge" : prac ? "New random jam" : "Share";
-      $("shareBtn").dataset.text = tut || prac ? "" : shareText(no, log, sum, game.sc, game.day && game.day.live !== false);
+      $("shareBtn").dataset.text = tut || prac ? "" : shareText(sum);
       $("shareMsg").textContent = "";
       $("dStatsBtn").hidden = tut || prac;
-      $("copyBtn").hidden = tut || prac; $("copyBtn").dataset.text = tut || prac ? "" : copyText(no, sum); $("copyBtn").textContent = "Copy";
+      $("copyBtn").hidden = tut || prac; $("copyBtn").dataset.text = $("shareBtn").dataset.text; $("copyBtn").textContent = "Copy";
       document.querySelector(".dg-day-btns").classList.toggle("has-copy", !(tut || prac));
       show("day"); $("dots").innerHTML = ""; tick();
       if (!tut) countTo($("dScore"), sum.pts, 1400); else $("dScore").textContent = "4/4";
@@ -1197,8 +1198,7 @@
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
     }
-    try { await navigator.clipboard.writeText(text); msg.textContent = "Copied to the clipboard. Paste it anywhere."; }
-    catch (e) { msg.textContent = text; }
+    msg.textContent = (await copy(text)) ? "Copied to the clipboard. Paste it anywhere." : text; // can't copy here: show it instead
   }
 
   /* ---------- stats dialog ---------- */
@@ -1340,8 +1340,8 @@
   });
   $("copyBtn").addEventListener("click", async () => {
     const b = $("copyBtn"), text = b.dataset.text, msg = $("shareMsg");
-    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; msg.textContent = "Score and streak copied. Paste it anywhere."; }
-    catch (e) { msg.textContent = text; } // no clipboard here: show it, so it can be copied by hand
+    if (await copy(text)) { b.textContent = "Copied"; msg.textContent = "Streak and result copied. Paste it anywhere."; }
+    else msg.textContent = text; // can't copy here: show it, so it can be copied by hand
     setTimeout(() => { b.textContent = "Copy"; }, 2000);
   });
   // Pitch with the briefing or a lesson card still up: that's a "got it" too, so put the card away and pitch
