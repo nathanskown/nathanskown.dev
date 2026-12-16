@@ -88,6 +88,22 @@
     if (u >= 0.5 && u < 1) { const k = Math.sin(((u - 0.5) / 0.5) * Math.PI); out.hand = V.add(out.hand, [0.55 * k, 0.4 * k, 0.45 * k]); } // the hands rise through the finish, so the lead arm clears the chest
     return out;
   }
+  // pull the bat's sweet spot onto the ball through the contact window, so the barrel and the ball occupy the same point
+  const BAT_SWEET = 2.33; // feet along the bat from the hands to the meat of the barrel (the mesh is longer than the skeleton segment)
+  function meetBall(q, u, ball) {
+    if (!ball || u == null) return q;
+    const k = 1 - clamp(Math.abs(u - 0.46) / 0.2, 0, 1);
+    if (k <= 0) return q;
+    const hand0 = q.hand, to = V.sub(ball, hand0), dist = V.len(to);
+    if (dist < 0.15) return q;
+    const dirWant = V.mul(to, 1 / dist);
+    const hand = V.lerp(hand0, V.sub(ball, V.mul(dirWant, BAT_SWEET)), k);
+    const d = V.norm(V.sub(ball, hand));
+    q.hand = hand;
+    q.el = Math.asin(clamp(d[1], -1, 1)) / D2R;
+    q.az = Math.atan2(d[0], d[2]) / D2R;
+    return q;
+  }
   // pitcher (right-handed, local: +z = toward home, +x = glove side)
   const PK = [
     [0, { pelvis: [0, 3.15, 0], hipYaw: 0, chestYaw: 0, lean: 0.08, tilt: 0, footL: [0.45, 0, -0.1], footR: [-0.45, 0, 0.0], fyL: 0, fyR: 0, gHand: [0.15, 4.55, 0.55], tHand: [-0.05, 4.5, 0.55], head: 0, kneeOut: 0.3 }],
@@ -110,12 +126,33 @@
     return { pelvis: [0, 2.75 - 0.35 * c + b, -0.1], hipYaw: 0, chestYaw: 0, lean: 0.35 + 0.3 * c, tilt: 0, footL: [0.95, 0, 0], footR: [-0.95, 0, 0], fyL: 0.3, fyR: -0.3,
       gHand: [0.55, 2.55 - 0.2 * c, 0.75], tHand: [-0.55, 2.55 - 0.2 * c, 0.75], head: 0, kneeOut: 0.6 };
   }
+  // stride length matches travel: one full cycle (both feet) covers 4*A feet, and during the planted half
+  // the foot moves backward relative to the body at exactly the body's speed, so it doesn't skate
+  function gaitOf(k) {
+    const A = lerp(0.85, 2.05, clamp(k, 0, 1));
+    return { A, cycle: 4 * A };
+  }
+  function advanceGait(ph, dist, k) { return ph + (dist / gaitOf(Math.max(0.2, k)).cycle) * Math.PI * 2; }
+  function footGait(phase, k) {
+    const A = gaitOf(k).A;
+    let t = phase / (Math.PI * 2); t -= Math.floor(t);
+    if (t < 0.5) return { y: 0.02, z: lerp(A, -A, t / 0.5) }; // planted: slides back under the body
+    const u = (t - 0.5) / 0.5;
+    return { y: Math.sin(u * Math.PI) * (0.28 + 0.75 * k), z: lerp(-A, A, u) };
+  }
   // a fielder on the move (local: +z = the way he faces, +x = glove side). ph: stride phase, k: 0 standing to 1 sprinting
   function runPose(ph, k) {
-    const sL = Math.sin(ph), cL = Math.cos(ph), st = 1.25 * k, lift = 0.75 * k;
-    return { pelvis: [0, 2.95 - 0.12 * k + Math.abs(Math.sin(ph)) * 0.12 * k, 0], hipYaw: -0.15 * sL * k, chestYaw: 0.2 * sL * k, lean: 0.12 + 0.3 * k, tilt: 0,
-      footL: [0.42, Math.max(0, cL) * lift, sL * st], footR: [-0.42, Math.max(0, -cL) * lift, -sL * st], fyL: 0, fyR: 0,
-      gHand: [0.75, 3.65 + 0.35 * Math.max(0, -sL) * k, 0.3 - sL * 0.95 * k], tHand: [-0.75, 3.65 + 0.35 * Math.max(0, sL) * k, 0.3 + sL * 0.95 * k], head: 0, kneeOut: 0.25 };
+    const sL = Math.sin(ph), fL = footGait(ph, k), fR = footGait(ph + Math.PI, k);
+    return { pelvis: [0, 2.95 - 0.16 * k + Math.abs(Math.sin(ph * 2)) * 0.05 * k, 0], hipYaw: -0.12 * sL * k, chestYaw: 0.16 * sL * k, lean: 0.14 + 0.26 * k, tilt: 0.04 * sL * k,
+      footL: [0.46, fL.y, fL.z], footR: [-0.46, fR.y, fR.z], fyL: 0, fyR: 0,
+      gHand: [0.72, 3.55 + 0.35 * Math.max(0, -sL) * k, 0.28 - sL * 0.85 * k], tHand: [-0.72, 3.55 + 0.35 * Math.max(0, sL) * k, 0.28 + sL * 0.85 * k], head: -0.06 * k, kneeOut: 0.22 };
+  }
+  // a leap at the wall: u 0 is the last stride, 1 is full stretch, glove above the padding
+  function leapPose(u) {
+    const k = clamp(u, 0, 1);
+    return { pelvis: [0, 3.05 + 1.15 * k, 0.15 * k], hipYaw: 0, chestYaw: 0, lean: -0.15 - 0.35 * k, tilt: 0,
+      footL: [0.38, 0.15 + 1.35 * k, 0.25], footR: [-0.36, 0.1 + 0.55 * k, -0.45], fyL: -0.5, fyR: 0.7,
+      gHand: [0.28, 6.4 + 4.6 * k, 1.05 + 0.35 * k], tHand: [-0.15, 5.4 + 2.4 * k, 0.7], head: -0.35 * k, kneeOut: 0.25 };
   }
   // fielding the ball: a catch above the head, a scoop low in front, or a throw (u: 0 arm back to 1 follow-through)
   function catchPose(high) {
@@ -214,9 +251,10 @@
     this.items = []; this.time = 0; this.excite = 0; this.parts = [];
     this.pts = new Float32Array(8 * 6000); this.nPts = 0;
     this.light = {
-      dir: V.norm([0.32, -0.78, -0.53]), col: [2.15, 2.05, 1.9],
-      dir2: V.norm([-0.45, -0.55, 0.7]), col2: [0.5, 0.55, 0.72],
-      sky: [0.17, 0.2, 0.3], gnd: [0.1, 0.085, 0.06], fog: [0.035, 0.042, 0.075], fogD: 0.00105,
+      // warm stadium key from the first-base side, cool sky fill from behind the plate
+      dir: V.norm([0.46, -0.84, -0.28]), col: [2.55, 2.12, 1.55],
+      dir2: V.norm([-0.22, -0.42, 0.88]), col2: [0.62, 0.74, 1.05],
+      sky: [0.24, 0.30, 0.46], gnd: [0.18, 0.12, 0.07], fog: [0.04, 0.048, 0.085], fogD: 0.00092,
       shadowBox: { center: P(0, 45, 0), ext: 105 },
     };
     this.cam = { eye: P(0, -14, 8.2), at: P(0, 45, 3.2), fov: 26 };
@@ -266,6 +304,8 @@
       batBarrel: r.mesh(lathe([[0.001, -1.02], [0.02, -0.96], [0.04, -0.78], [0.06, -0.5], [0.105, 0.2], [0.112, 0.75], [0.1, 0.85], [0.001, 0.86]], 14)),
       ball: r.mesh(sphere(1, 24, 14)),
       head: r.mesh(headGeo(false, false)),
+      stache: r.mesh(stacheGeo()),
+      eye: r.mesh(eyeGeo()),
       ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
       neck: r.mesh(lathe([[0.001, -0.05], [1.35, -0.02], [1.15, 0.15], [1.0, 0.4], [0.96, 0.75], [1.04, 1.0], [0.001, 1.02]], 18)),
       hand: r.mesh(handGeo()), shoe: r.mesh(shoeGeo()), ...(() => { const g = mittGeo(); return { mitt: r.mesh(g), mittM: r.mesh(mirrorG(g)), cmitt: r.mesh(catcherMittGeo()) }; })(), maskG: r.mesh(maskGeo()), bill: r.mesh(billGeo()), chestG: r.mesh(chestGeo()),
@@ -750,7 +790,7 @@
     blob(0, -0.206, 0.045, 0.012, "rgba(70,35,25,0.3)");
     blob(0, -0.255, 0.05, 0.03, "rgba(255,236,216,0.12)");
     // stubble: a dense dusting of short dark hairs over the jaw, chin and upper lip
-    if (o.whiskers) {
+    if (o.whiskers && o.whiskers !== "toon") {
       const inBeard = (px, py) => {
         const ax = Math.abs(px), top = -0.09 + 0.02 * sstep(0.1, 0.24, ax) - 0.02 * sstep(0.08, 0.16, ax) * (1 - sstep(0.2, 0.26, ax));
         if (py > top || ax > 0.29 || py < -0.34) return false;
@@ -769,6 +809,24 @@
         x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
       }
       x.restore();
+    }
+    // a chunky cartoon face: big cheeks, a big nose, friendly eyes and a dark horseshoe that reads from the stands
+    if (o.whiskers === "toon") {
+      both((k) => blob(0.16 * k, -0.06, 0.12, 0.1, "rgba(210,60,55,0.62)"));
+      blob(0, -0.01, 0.05, 0.1, "rgba(255,214,186,0.55)");
+      blob(0, -0.1, 0.055, 0.04, "rgba(170,55,48,0.7)");
+      both((k) => {
+        x.fillStyle = "#f7f3ea"; x.beginPath(); x.ellipse(0.125 * k, 0.055, 0.062, 0.048, 0, 0, TAU); x.fill();
+        x.fillStyle = "#140e0c"; x.beginPath(); x.arc(0.132 * k, 0.05, 0.03, 0, TAU); x.fill();
+        x.fillStyle = "#fff"; x.beginPath(); x.arc(0.12 * k, 0.064, 0.009, 0, TAU); x.fill();
+        x.strokeStyle = "#140e0c"; x.lineWidth = 0.02; x.lineCap = "round";
+        x.beginPath(); x.moveTo(0.05 * k, 0.115); x.quadraticCurveTo(0.13 * k, 0.155, 0.21 * k, 0.1); x.stroke();
+      });
+      x.strokeStyle = "#6a2418"; x.lineWidth = 0.014; x.lineCap = "round";
+      x.beginPath(); x.moveTo(-0.08, -0.175); x.quadraticCurveTo(0, -0.24, 0.08, -0.175); x.stroke();
+      x.fillStyle = "#140e0c";
+      x.beginPath(); x.ellipse(0, -0.12, 0.18, 0.05, 0, 0, TAU); x.fill();
+      both((k) => { x.beginPath(); x.ellipse(0.12 * k, -0.2, 0.042, 0.1, 0.25 * k, 0, TAU); x.fill(); });
     }
     // an old-school horseshoe mustache: a thick bar over the lip that runs down past the corners of the mouth
     if (o.whiskers === "horseshoe") {
@@ -899,7 +957,36 @@
       { const j = y < -0.6 ? 0.85 + 0.15 * sstep(-0.1, 0.5, z) : 1; col = [j, j, j]; }
       g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z; g.c[o] = col[0]; g.c[o + 1] = col[1]; g.c[o + 2] = col[2];
     }
-    return smoothNormals(g);
+    return smoothNormals(toonHead(g, !chew && !stub));
+  }
+  // round the skull into an original chunky cartoon head: big cheeks, a friendly brush mustache, simple eyes on the
+  // unpainted heads (the batter and pitcher already wear a painted face). Not a gum-pouch mascot.
+  function toonHead(g, paintEyes) {
+    for (let o = 0; o < g.p.length; o += 3) {
+      let x = g.p[o], y = g.p[o + 1], z = g.p[o + 2];
+      const len = Math.hypot(x, y, z) || 1, sx = x / len, sy = y / len, sz = z / len;
+      const keep = sz > 0.15 && sy < -0.05 ? 0.2 : 0.4;
+      x = x * (1 - keep) + sx * keep; y = y * (1 - keep) + sy * keep; z = z * (1 - keep) + sz * keep;
+      const ax = Math.abs(x);
+      const cheek = Math.exp(-((ax - 0.38) ** 2) / 0.04 - ((y + 0.02) ** 2) / 0.028) * (z > -0.05 ? 1 : 0);
+      x += Math.sign(x || 1) * 0.22 * cheek; z += 0.1 * cheek;
+      const nose = Math.exp(-(ax * ax) / 0.012 - ((y + 0.02) ** 2) / 0.018) * (z > 0.1 ? 1 : 0);
+      z += 0.34 * nose;
+      const yf = y - 0.02;
+      const st = Math.exp(-(ax * ax) / 0.04 - ((yf + 0.32) ** 2) / 0.004) * (z > 0.05 ? 1 : 0);
+      const leg = Math.exp(-((ax - 0.28) ** 2) / 0.008 - ((yf + 0.48) ** 2) / 0.012) * (z > 0.05 ? 1 : 0);
+      z += 0.22 * st + 0.16 * leg; y -= 0.06 * leg;
+      g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z;
+      if (st + leg > 0.25) { g.c[o] = 0.12; g.c[o + 1] = 0.06; g.c[o + 2] = 0.04; }
+      else if (cheek > 0.35) { g.c[o] = Math.min(1.2, g.c[o] * 1.15); g.c[o + 1] *= 0.72; g.c[o + 2] *= 0.68; }
+      if (paintEyes) {
+        const eye = Math.exp(-((ax - 0.2) ** 2) / 0.008 - ((y - 0.08) ** 2) / 0.007) * (z > 0.2 ? 1 : 0);
+        const pupil = Math.exp(-((ax - 0.2) ** 2) / 0.0022 - ((y - 0.07) ** 2) / 0.0025) * (z > 0.35 ? 1 : 0);
+        if (eye > 0.4) { g.c[o] = g.c[o + 1] = g.c[o + 2] = 0.92; }
+        if (pupil > 0.45) { g.c[o] = 0.04; g.c[o + 1] = 0.025; g.c[o + 2] = 0.015; }
+      }
+    }
+    return g;
   }
   // hair: a thin shell over the skull; a painted mask gives a smooth hairline and fine strands
   const hairLine = (z) => 0.4 + 0.24 * sstep(0.25, 0.6, z) - 0.85 * sstep(-0.25, -0.75, z); // forehead, above the ears, down to the nape
@@ -971,6 +1058,34 @@
       x *= 0.78 + 0.22 * Math.sin(Math.min(1, (y + 1) / 1.4) * Math.PI * 0.5) - 0.12 * Math.max(0, y - 0.6);
       g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z;
       const c = z < -0.3 ? 0.35 : 1; g.c[o] = g.c[o + 1] = g.c[o + 2] = c;
+    }
+    return smoothNormals(g);
+  }
+  // a thick dark horseshoe: a bar over the lip and two legs that hang past the mouth. Original; no gum pouch.
+  function stacheGeo() {
+    const bar = sphere(1, 16, 10);
+    for (let k = 0; k < bar.p.length; k += 3) { bar.p[k] *= 0.62; bar.p[k + 1] *= 0.36; bar.p[k + 2] *= 0.34; }
+    const leg = (s) => {
+      const g = sphere(1, 12, 8);
+      for (let k = 0; k < g.p.length; k += 3) { g.p[k] = g.p[k] * 0.16 + s * 0.46; g.p[k + 1] = g.p[k + 1] * 0.42 - 0.28; g.p[k + 2] = g.p[k + 2] * 0.18 + 0.04; }
+      return g;
+    };
+    const curl = (s) => {
+      const g = sphere(1, 10, 8);
+      for (let k = 0; k < g.p.length; k += 3) { g.p[k] = g.p[k] * 0.22 + s * 0.78; g.p[k + 1] = g.p[k + 1] * 0.18 + 0.04; g.p[k + 2] = g.p[k + 2] * 0.2 + 0.1; }
+      return g;
+    };
+    return tint(merge([bar, leg(1), leg(-1), curl(1), curl(-1)]), [0.1, 0.045, 0.025]);
+  }
+  // a cartoon eye: white ball, dark pupil on the front, a catchlight. Vertex colours carry the drawing.
+  function eyeGeo() {
+    const g = sphere(1, 14, 10);
+    for (let k = 0; k < g.p.length; k += 3) {
+      const z = g.p[k + 2], x = g.p[k], y = g.p[k + 1];
+      const pupil = z > 0.2 && x * x + y * y < 0.2;
+      const glint = z > 0.55 && x < -0.08 && y > 0.08;
+      const c = glint ? 1 : pupil ? 0.03 : 0.96;
+      g.c[k] = g.c[k + 1] = g.c[k + 2] = c;
     }
     return smoothNormals(g);
   }
@@ -1273,13 +1388,25 @@
     st.heads = st.heads || {};
     if (hk && !st.heads[hk]) { const g = headGeo(!!look.chew, stub); st.heads[hk] = { head: st.r.mesh(g) }; }
     add("neck", m.neck, skin);
+    const rosy = (c) => [Math.min(1, c[0] * 1.05 + 0.12), c[1] * 0.62, c[2] * 0.58];
     if (o.face) {
       if (!st.heads[hk]) { const g = headGeo(!!look.chew, stub); st.heads[hk] = { head: st.r.mesh(g) }; }
       const fk = JSON.stringify([look.skin, look.hair, look.iris, look.whiskers, !!look.eyeBlack]);
       st.faceTex = st.faceTex || {};
       st.faceTex[fk] = st.faceTex[fk] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, iris: look.iris, whiskers: look.whiskers, eyeBlack: look.eyeBlack }), true);
-      add("head", st.heads[hk].head, mat({ col: [1, 1, 1], tex: st.faceTex[fk], spec: 0.09, shin: 14, surf: 2 }));
-    } else add("head", hk ? st.heads[hk].head : m.head, skin);
+      add("head", st.heads[hk].head, mat({ col: [0.4, 0.36, 0.32], tex: st.faceTex[fk], spec: 0.03, shin: 6, emis: [0.1, 0.055, 0.035] }));
+    } else add("head", hk ? st.heads[hk].head : m.head, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.04, 0.02, 0.015] }));
+    add("stache", m.stache, mat({ col: [0.07, 0.035, 0.02], spec: 0.02, shin: 4, unlit: true }), false);
+    if (!look.mask) {
+      const eyeMat = mat({ col: [1, 1, 1], spec: 0, shin: 1, unlit: true });
+      const browMat = mat({ col: look.hair || [0.08, 0.04, 0.02], spec: 0, shin: 1, unlit: true });
+      add("eyeL", m.eye, eyeMat, false); add("eyeR", m.eye, eyeMat, false);
+      add("browL", m.sphereLo, browMat, false); add("browR", m.sphereLo, browMat, false);
+      add("nose", m.sphereLo, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.05, 0.025, 0.018] }), false);
+      const cheekMat = mat({ col: rosy(look.skin), spec: 0, shin: 1, unlit: true });
+      add("cheekL", m.sphereLo, cheekMat, false);
+      add("cheekR", m.sphereLo, cheekMat, false);
+    }
     add("lid", look.helmet ? m.helmet : m.cap, lid); add("brim", m.bill, lid);
     if (look.helmet) add("flap", m.sphere, lid);
     for (const s of ["L", "R"]) {
@@ -1311,11 +1438,13 @@
   PP.Wd = function (d) { const q = this.mirror ? [-d[0], d[1], d[2]] : d; return V.rotY(q, this.yaw); };
   PP.local = function (w) { const q = V.rotY(V.sub(w, this.pos), -this.yaw); return this.mirror ? [-q[0], q[1], q[2]] : q; };
   PP.pose = function (Q, bat) {
+    // shorter legs: drop the hips so the knees bend more, and leave the hands where the poses put them so a swing still meets the ball
+    Q = Object.assign({}, Q, { pelvis: [Q.pelvis[0], Q.pelvis[1] - 0.22, Q.pelvis[2]] });
     const W = (p) => this.W(p), Wd = (d) => this.Wd(d);
     const up = [0, 1, 0];
     const hf = V.rotY([0, 0, 1], Q.hipYaw), hl = V.rotY([1, 0, 0], Q.hipYaw);
     const pel = Q.pelvis;
-    const hipL = V.add(pel, V.add(V.mul(hl, 0.33), [0, -0.14, 0])), hipR = V.add(pel, V.add(V.mul(hl, -0.33), [0, -0.14, 0]));
+    const hipL = V.add(pel, V.add(V.mul(hl, 0.42), [0, -0.14, 0])), hipR = V.add(pel, V.add(V.mul(hl, -0.42), [0, -0.14, 0]));
     const ankL = V.add(Q.footL, [0, 0.3, 0]), ankR = V.add(Q.footR, [0, 0.3, 0]);
     const kpL = V.add(hipL, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyL || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, Q.kneeOut || 0.3)));
     const kpR = V.add(hipR, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyR || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, -(Q.kneeOut || 0.3))));
@@ -1327,12 +1456,12 @@
     u = V.norm(V.add(V.mul(u, Math.cos(Q.tilt || 0)), V.mul(l0, Math.sin(Q.tilt || 0))));
     const l = V.norm(V.cross(u, f));
     const spine = V.add(pel, [0, 0.12, 0]);
-    let shL = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, 0.66), V.mul(f, 0.04)));
-    let shR = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, -0.66), V.mul(f, 0.04)));
+    let shL = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, 0.8), V.mul(f, 0.04)));
+    let shR = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, -0.8), V.mul(f, 0.04)));
     const neck = V.add(spine, V.mul(u, 1.88));
     const hy = Q.head || 0, hfwd = V.norm(V.add(V.mul(f, Math.cos(hy)), V.mul(l, Math.sin(hy)))), hl2 = V.norm(V.cross(u, hfwd));
-    const head = V.add(V.add(neck, V.mul(u, 0.39)), V.mul(hfwd, 0.05));
-    const HS = 0.9, hl2s = V.mul(hl2, HS), us = V.mul(u, HS), hfs = V.mul(hfwd, HS); // the head and everything on it, a touch smaller
+    const head = V.add(V.add(neck, V.mul(u, 0.55)), V.mul(hfwd, 0.04));
+    const HS = 1.48, hl2s = V.mul(hl2, HS), us = V.mul(u, HS), hfs = V.mul(hfwd, HS); // a big cartoon head that still fits the broadcast frame
     // hands
     let hL, hR;
     if (bat) { // both hands on the handle
@@ -1369,17 +1498,30 @@
       frame(this["foot" + s], V.add(V.add(ank, [0, -0.19, 0]), V.mul(fd, 0.24)), V.mul(fl, 0.2), V.mul(fd, 0.58), [0, 0.17, 0]);
     }
     frame(this.belt, V.add(spine, V.mul(u, -0.04)), V.mul(V.norm(V.lerp(hl, l, 0.3)), 0.475), V.mul(u, 0.15), V.mul(V.norm(V.lerp(hf, f, 0.3)), 0.335));
-    seg(this.neck, neck, V.add(neck, V.mul(u, 0.46)), 0.225);
-    frame(this.head, head, V.mul(hl2s, 0.32), V.mul(us, 0.44), V.mul(hfs, 0.38));
-    if (this.hair) frame(this.hair, head, V.mul(hl2s, 0.32), V.mul(us, 0.44), V.mul(hfs, 0.38));
-    if (this.whisk) frame(this.whisk, head, V.mul(hl2s, 0.32), V.mul(us, 0.44), V.mul(hfs, 0.38));
+    seg(this.neck, neck, V.add(neck, V.mul(u, 0.5)), 0.3);
+    frame(this.head, head, V.mul(hl2s, 0.34), V.mul(us, 0.42), V.mul(hfs, 0.4));
+    if (this.hair) frame(this.hair, head, V.mul(hl2s, 0.34), V.mul(us, 0.42), V.mul(hfs, 0.4));
+    const onFace = (fx, fy, fz) => V.add(head, V.add(V.mul(hl2s, fx), V.add(V.mul(us, fy), V.mul(hfs, fz))));
+    if (this.stache) { // a dark horseshoe under the nose, wide enough to read from behind the plate
+      frame(this.stache, onFace(0, -0.28, 0.4), V.mul(hl2, 0.86), V.mul(u, 0.5), V.mul(hfwd, 0.34));
+    }
+    if (this.eyeL) {
+      for (const [sd, k] of [["L", 1], ["R", -1]]) {
+        frame(this["eye" + sd], onFace(0.16 * k, 0.12, 0.44), V.mul(hl2, 0.13), V.mul(u, 0.12), V.mul(hfwd, 0.09));
+        frame(this["brow" + sd], onFace(0.16 * k, 0.22, 0.4), V.mul(hl2, 0.16), V.mul(u, 0.04), V.mul(hfwd, 0.04));
+      }
+      frame(this.nose, onFace(0, -0.02, 0.48), V.mul(hl2, 0.11), V.mul(u, 0.16), V.mul(hfwd, 0.18));
+      frame(this.cheekL, onFace(0.22, -0.08, 0.38), V.mul(hl2, 0.16), V.mul(u, 0.13), V.mul(hfwd, 0.12));
+      frame(this.cheekR, onFace(-0.22, -0.08, 0.38), V.mul(hl2, 0.16), V.mul(u, 0.13), V.mul(hfwd, 0.12));
+    }
+    if (this.whisk) frame(this.whisk, head, V.mul(hl2s, 0.34), V.mul(us, 0.42), V.mul(hfs, 0.4));
     frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.18 : 0.17)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.8 : 0.86), V.mul(us, this.look.helmet ? 0.92 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
     if (this.capMark) { // the letters on the cap's front panel, tipped back with the crown
       const cf = V.norm(V.add(hfs, V.mul(us, 0.42)));
       frame(this.capMark, V.add(V.add(head, V.mul(us, 0.42)), V.mul(hfs, 0.47)), V.mul(hl2s, 0.34 * (this.mirror ? -1 : 1)), V.mul(V.norm(V.cross(cf, hl2s)), 0.3), V.mul(cf, 1));
     }
-    const brimFwd = this.look.helmet ? 0.5 : 0.56;
-    frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd)), V.mul(us, this.look.helmet ? 0.17 : 0.15)), V.mul(hl2s, 0.56), V.mul(us, 0.04), V.mul(hfs, this.look.helmet ? 0.28 : 0.44));
+    const brimFwd = this.look.helmet ? 0.42 : 0.46;
+    frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd)), V.mul(us, this.look.helmet ? 0.28 : 0.3)), V.mul(hl2s, 0.46), V.mul(us, 0.03), V.mul(hfs, this.look.helmet ? 0.12 : 0.14));
     if (this.flap) { // ear flap on the side facing the pitcher (the batter's front side)
       const side = this.look.flapSide || 1;
       frame(this.flap, V.add(V.add(V.add(head, V.mul(hl2s, 0.27 * side)), V.mul(us, -0.12)), V.mul(hfs, -0.04)), V.mul(hl2s, 0.08), V.mul(us, 0.25), V.mul(hfs, 0.22)); // hugs the helmet over the ear
@@ -1401,6 +1543,7 @@
       const back = this.role === "pitcher", o = V.add(V.add(hL, V.mul(u, back ? -0.12 : 0.1)), V.mul(f, back ? 0.2 : 0.1));
       // no mirrored frames (they'd light the glove from inside): the pitcher gets the mirrored mesh, fielders a half turn
       frame(this.mitt, o, back ? l : V.mul(l, -1), u, V.mul(f, back ? 1 : -1));
+      this.gloveW = W(o); // the pocket, so a catch can put the ball in the glove instead of beside it
     }
     if (this.bat && bat) { this.batEnds = [W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88)))]; set(this.bat, segment(this.batEnds[0], this.batEnds[1], 1)); }
     // jersey lettering: back reads correctly from behind, chest from the front, mirrored or not
@@ -1416,6 +1559,7 @@
     this.sculpt({ pel, spine, u, f, l, hf, hl, neck, legs: [[hipL, kneeL, ankL], [hipR, kneeR, ankR]], arms: [[shL, elL, hL, 1], [shR, elR, hR, -1]] });
     this.handsW = { L: W(hL), R: W(hR) };
     this.headW = W(head);
+    this.faceDir = V.norm(Wd(hfwd));
     return { hL, hR };
   };
 
@@ -1451,7 +1595,7 @@
       const mid = V.lerp(pts[0], pts[2], 0.5), kf = V.sub(pts[1], mid), ref = V.len(kf) > 0.05 ? V.norm(kf) : hf; // the knee's front
       const pantEnd = 0.7, sockA = 0.6, bend = clamp(1 - V.dot(V.norm(V.sub(pts[1], pts[0])), V.norm(V.sub(pts[2], pts[1]))), 0, 1) * 1.6;
       P.sweep(1 + k, (t) => path(t * pantEnd), () => ref, (t) => {
-        const x = t * pantEnd, r = 0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.08 * sstep(0.08, 0.45, x) - 0.03 * sstep(0.42, 0.52, x) + 0.04 * bump(x, 0.62, 0.05) - 0.05 * sstep(0.66, 0.7, x);
+        const x = t * pantEnd, r = (0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.08 * sstep(0.08, 0.45, x) - 0.03 * sstep(0.42, 0.52, x) + 0.04 * bump(x, 0.62, 0.05) - 0.05 * sstep(0.66, 0.7, x)) * 1.12;
         return [r * 0.97, r, 0.02 * bump(x, 0.52, 0.04) - 0.03 * bump(x, 0.15, 0.12), 0, 2, 1 - 0.3 * bump(x, 0, 0.06)];
       }, (t, a) => { const x = t * pantEnd;
         return 0.09 * ab(a, 0, 0.7) * bump(x, 0.24, 0.12) + 0.08 * ab(a, Math.PI, 0.8) * bump(x, 0.27, 0.12) + 0.05 * ab(a, Math.PI / 2, 0.5) * bump(x, 0.2, 0.1)
@@ -1468,8 +1612,8 @@
     // torso: waist to neck, twisting from the hips to the chest, broad shoulders and a fuller chest
     const base = W(V.add(J.spine, V.mul(J.u, -0.06))), nk = W(V.add(J.neck, V.mul(J.u, 0.1)));
     Je.sweep(0, (t) => V.lerp(base, nk, t), (t) => V.norm(V.lerp(hf, f, sstep(0, 0.75, t))), (t) => {
-      const dep = 0.31 + 0.07 * bump(t, 0.58, 0.22) - 0.12 * sstep(0.86, 1, t);
-      const wid = 0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.15 * sstep(0.5, 0.8, t) - 0.12 * sstep(0.8, 0.93, t) - 0.3 * sstep(0.9, 1, t);
+      const dep = (0.31 + 0.07 * bump(t, 0.58, 0.22) - 0.12 * sstep(0.86, 1, t)) * 1.14;
+      const wid = (0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.15 * sstep(0.5, 0.8, t) - 0.12 * sstep(0.8, 0.93, t) - 0.3 * sstep(0.9, 1, t)) * 1.28;
       return [dep, wid, 0.03 * bump(t, 0.6, 0.15) - 0.02 * bump(t, 0.85, 0.1), 0, 2 + 0.45 * bump(t, 0.7, 0.12), 1 - 0.18 * bump(t, 0.78, 0.07)];
     }, (t, a) => 0.1 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
       + 0.07 * (ab(a, Math.PI - 0.6, 0.45) + ab(a, Math.PI + 0.6, 0.45)) * bump(t, 0.73, 0.09) - 0.05 * ab(a, Math.PI, 0.14) * sstep(0.15, 0.3, t) * (1 - sstep(0.8, 0.9, t))
@@ -1499,7 +1643,8 @@
   };
 
   /* ---------- looks ---------- */
-  const SKINS = [[0.68, 0.4, 0.27], [0.5, 0.27, 0.15], [0.29, 0.14, 0.07], [0.15, 0.07, 0.035], [0.78, 0.5, 0.36]];
+  const SKINS = [[0.58, 0.34, 0.24], [0.42, 0.24, 0.15], [0.26, 0.14, 0.08], [0.15, 0.08, 0.045], [0.68, 0.42, 0.3], [0.5, 0.3, 0.2]];
+  const HAIRS = [[0.07, 0.04, 0.025], [0.02, 0.015, 0.01], [0.32, 0.18, 0.08], [0.12, 0.06, 0.03], [0.5, 0.42, 0.32], [0.18, 0.1, 0.05]];
   const HEL = { gloss: [0.9, 90], matte: [0.08, 8], chrome: [1.8, 160] };
   SP.lookFor = function (team, home, o) {
     const h = hexL, A = h(team.a), B = h(team.b), white = h(team.home || "#f4f2ec"), gray = [0.36, 0.38, 0.41];
@@ -1531,18 +1676,18 @@
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
     this.batter = new Person(this, this.lookFor(team, true, {
-      helmet: true, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), backTex, chestTex, skin: 1, eyeBlack: true, whiskers: "stubble",
+      helmet: true, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), backTex, chestTex, skin: 4, eyeBlack: true, whiskers: "toon", hair: HAIRS[2],
     }), { role: "batter", face: true });
-    const oppLook = (k) => this.lookFor(opp, false, { mitt: true, chestTex: oppChest, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a) });
+    const oppLook = (k) => this.lookFor(opp, false, { mitt: true, chestTex: oppChest, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a), whiskers: "toon", hair: HAIRS[k % HAIRS.length] });
     this.oppA = h(opp.a);
-    this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: [0.05, 0.03, 0.02], whiskers: "horseshoe", chew: true }), { role: "pitcher", face: true });
-    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(opp.a), chestTex: null }), { role: "catcher" });
+    this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0] }), { role: "pitcher", face: true });
+    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(opp.a), chestTex: null, whiskers: null }), { role: "catcher" });
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump" });
     this.fielders = [];
-    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, oppLook(k + 4), { role: "field", shadow: k < 4 }));
+    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, oppLook(k + 4), { role: "field", face: true, shadow: k < 4 }));
     // base runners: your club, batting helmets on, one for each base
-    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(team, true, { helmet: true, lid: h(team.a), chestTex, skin: (k + 2) % SKINS.length, batGlove: h(team.b) }), { role: "field", shadow: true }));
+    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(team, true, { helmet: true, lid: h(team.a), chestTex, skin: (k + 1) % SKINS.length, batGlove: h(team.b), whiskers: "toon", hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
     this.runners.forEach((p) => p.hide(true));
     this.cast = this.items.slice(before);
     this.gear = c.gear;
@@ -1593,9 +1738,14 @@
       const base = pl ? pl.cover.indexOf(i) : -1, to = (b) => { face = [STAND[b][0] - st0.at[0], STAND[b][1] - st0.at[1]]; };
       if (pl && i === pl.who) {
         if (T > REACT) { goal = pl.spot; speed = pl.pace; } else goal = st0.at;
-        if (pl.carry && T > pl.grab + 0.2) { goal = STAND[pl.carry]; speed = 30; } // first baseman, ball in hand, steps on the bag himself
+        if (pl.hr && T > (pl.tc || 0) - 0.4) { // a homer: he leaps at the wall and the ball clears the glove
+          const leapT = (pl.tc || 0) - 0.4, up = sm(clamp((T - leapT) / 0.4, 0, 1)), down = sm(clamp((T - (pl.tc || 0) - 0.08) / 0.34, 0, 1));
+          pose = leapPose(clamp(up - down, 0, 1)); face = [-st0.at[0], -st0.at[1]];
+          if (!pl.leapt && up > 0.2) { pl.leapt = true; this.dust(P(st0.at[0], st0.at[1], 0), 8, { a: 0.4, size: 1.4, speed: 3, up: 1.6, life: 0.6 }); }
+        } else if (pl.carry && T > (pl.grab || 0) + 0.2) { goal = STAND[pl.carry]; speed = 30; } // first baseman, ball in hand, steps on the bag himself
         else if (pl.grab != null && T > pl.grab - 0.3 && T < pl.grab + 0.28) { pose = catchPose(pl.out && pl.air && !pl.low); pk = sm((T - pl.grab + 0.3) / 0.26); }
-      } else if (base > 0) { // covering a bag
+      } else if (pl && pl.hr && i >= 4 && i < 7 && T > REACT) { goal = pl.spot; speed = RUN * 1.35; } // the other outfielders turn and chase
+      else if (base > 0) { // covering a bag
         if (T > REACT + 0.08) { goal = STAND[base]; speed = pl.runs[base]; } else goal = st0.at;
       } else if (pl && ball && T > REACT + 0.15 && i < 7) { // back up the play a few steps
         const d = [ball[0] - home[0], ball[1] - home[1]], L = Math.hypot(d[0], d[1]), step = Math.min(L * 0.15, 18);
@@ -1614,7 +1764,7 @@
       if (L > 1e-3) { st0.at[0] += (dx / L) * stepL; st0.at[1] += (dy / L) * stepL; }
       const clock = pl ? (pl.air ? 2.2 : 1.3) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / Math.max(mdt, 1e-3) / (RUN * clock), 0.35, 1) : 0;
       st0.vk = lerp(st0.vk || 0, vk, 1 - Math.exp(-dt * 10));
-      st0.ph += moving ? (stepL / 6.5) * Math.PI * 2 : 0; // feet keep pace with the ground (no sliding)
+      if (moving && !pose) st0.ph = advanceGait(st0.ph, stepL, Math.max(0.35, st0.vk)); // feet keep pace with the ground (no sliding)
       // which way he faces: where he runs, else the ball, else the plate
       if (!face) face = moving ? [dx, dy] : ball ? [ball[0] - st0.at[0], ball[1] - st0.at[1]] : [-st0.at[0], -st0.at[1]];
       const mound = 0.83 * clamp(1.5 - far(st0.at, [0, 60.5]) / 9, 0, 1), w = P(st0.at[0], st0.at[1], i === 7 ? mound : 0), fw = P(face[0], face[1], 0);
@@ -1695,6 +1845,7 @@
       this.runKey = key; this.runPlan = null;
       if (bb) { // match runners (lead first) to where the rules say they end up
         const rp = this.runPlan = this.planRuns(bb), pl = this.play; rp.t0 = this.time;
+        if (bb.trot) rp.speed = 22; // the showcase homer is a trot, not a sprint
         // a runner who is out gets to the bag just after the throw does
         if (pl && !bb.walk) for (const b in rp.plan) { const g = rp.plan[b], t = g.out && pl.throws.find((q) => q.to === g.to); if (t) g.speed = clamp(((g.to - b) * 90 - LEAD[b]) / (t.arr + 0.15 - rp.wait), 14, 46); }
       }
@@ -1710,7 +1861,7 @@
       if (go) {
         const pl = rp.plan[b], end = (pl.to - b) * 90, step = (pl.speed || rp.speed) * rdt;
         if (r.d < end) { const was = along(b, r.d); r.d = Math.min(end, r.d + step); r.at = along(b, r.d); dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true;
-          const ph0 = r.ph; r.ph += (step / 6.5) * Math.PI * 2;
+          const ph0 = r.ph; r.ph = advanceGait(r.ph, step, bb.trot ? 0.55 : 0.85);
           if (Math.floor(ph0 / Math.PI) !== Math.floor(r.ph / Math.PI) && this.surface(r.at[0], r.at[1]) === "dirt") this.dust(P(r.at[0], r.at[1], 0), 2, { a: 0.28, size: 1, speed: 1.2, up: 0.8, life: 0.7 }); // spikes kicking up the base path
           if (r.d >= end && !pl.out && pl.to < 4) { const d2 = dir ? V.norm(P(dir[0], dir[1], 0)) : [0, 0, 0]; this.dust(P(r.at[0], r.at[1], 0), 12, { a: 0.45, size: 1.7, speed: 3, up: 1.4, dir: V.mul(d2, 4) }); } } // pulling up at the bag
         else if (pl.out || pl.to === 4) { r.doneT = r.doneT == null ? T : r.doneT; if (T - r.doneT > (pl.out ? 0.9 : 0.5)) { r.gone = true; p.hide(true); return; } }
@@ -1729,7 +1880,8 @@
       r.yaw = cur + dy * (1 - Math.exp(-dt * 10));
       p.place(P(r.at[0], r.at[1], 0), r.yaw, false);
       const ready = readyPose(this.time + i * 0.9, 0.8);
-      p.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, Math.min(1, r.vk)), clamp(r.vk * 3, 0, 1)) : ready);
+      const rk = bb && bb.trot ? 0.55 : Math.min(1, r.vk);
+      p.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, rk), clamp(r.vk * 3, 0, 1)) : ready);
     });
   };
 
@@ -1770,10 +1922,10 @@
       const a = P(box[0] * 0.6 + 0.8, 2.4, 0.12), dir = V.norm(P(R ? 0.9 : -0.9, 0.45, 0));
       B.bat.model = segment(a, V.add(a, V.mul(dir, L)), 1); B.bat.nm = null;
     }
-    const end = to * 90 + (out ? 14 : 0), top = bb.walk || hr ? 26 : this.runPlan ? Math.max(42, this.runPlan.speed) : 42; // a walk is a jog
-    const sp = out && pl ? (pl.air && pl.T > pl.grab ? 16 : pl.beat ? clamp(90 / (pl.beat + 0.2 - 0.32), 18, 42) : 42) : top; // out by a step at first; he eases up once a fly is caught
+    const end = to * 90 + (out ? 14 : 0), top = bb.trot ? 24 : bb.walk || hr ? 26 : this.runPlan ? Math.max(42, this.runPlan.speed) : 42;
+    const sp = bb.trot ? 24 : out && pl ? (pl.air && pl.T > pl.grab ? 16 : pl.beat ? clamp(90 / (pl.beat + 0.2 - 0.32), 18, 42) : 42) : top; // a showcase homer trots; an out eases up once the ball is caught
     let at, dir = null;
-    if (r.d < end) { const was = r.at || box; r.d = Math.min(end, r.d + sp * dt); r.ph += ((sp * dt) / 6.5) * Math.PI * 2; at = null; dir = was; }
+    if (r.d < end) { const was = r.at || box; r.d = Math.min(end, r.d + sp * dt); r.ph = advanceGait(r.ph, sp * dt, bb.trot ? 0.7 : hr ? 0.7 : 0.9); at = null; dir = was; }
     // the first stretch starts from the batter's box, not the plate
     const d = r.d, k = clamp(d / 90, 0, 1);
     if (d <= 90) at = [lerp(box[0], 63.6, k) + (out && d > 76 ? (d - 76) * 0.05 : 0), lerp(box[1], 63.6, k)];
@@ -1786,8 +1938,8 @@
     let dy = want - cur; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
     r.yaw = cur + dy * (1 - Math.exp(-dt * 12));
     B.place(P(at[0], at[1], 0), r.yaw, false);
-    const ready = readyPose(this.time, 0.5);
-    B.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, Math.min(1, r.vk)), clamp(r.vk * 3, 0, 1)) : ready);
+    const ready = readyPose(this.time, 0.5), bk = bb.trot ? 0.7 : hr ? 0.7 : Math.min(1, r.vk);
+    B.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, bk), clamp(r.vk * 3, 0, 1)) : ready);
   };
 
   // who goes after the ball, who covers each bag, and when every catch and throw happens
@@ -1821,7 +1973,15 @@
     const pace = out ? clamp(dist / Math.max(0.3, tc - REACT - 0.15), 6, fast * 2.5) : clamp(dist / Math.max(0.3, T + rollT - REACT), 4, fast);
     const grab = bb.hr ? null : out ? tc : Math.max(T + rollT, REACT + dist / pace) + 0.05;
     const runs = this.planRuns(bb), pl = { t0: this.time, T: 0, who, spot, pace, grab, out, air, low: false, cu: out && !air ? cu : 1, stop: rest, rollT, force: runs.force, cover: [], runs: [], throws: [], carry: 0, beat: 0, key: `${bb.to.x}|${bb.to.y}|${bb.dur}` };
-    if (bb.hr) return Object.assign(pl, { end: T });
+    if (bb.hr) { // the nearest outfielder sprints to this park's wall and leaps; the ball is timed to clear his glove
+      const ang = Math.atan2(land[0], land[1]), deg = clamp(ang / D2R, -45, 45);
+      const wR = this.park && S.parks ? S.parks.simWall(this.park, deg) : S.wall(deg);
+      const uW = clamp(wR / Ll, 0.55, 0.94), spotW = [Math.sin(ang) * (wR - 7), Math.cos(ang) * (wR - 7)];
+      let whoW = 4, bestW = 1e9;
+      [4, 5, 6].forEach((i) => { const h0 = this.spotOf(i), d = Math.hypot(spotW[0] - h0[0], spotW[1] - h0[1]); if (d < bestW) { bestW = d; whoW = i; } });
+      const h0 = this.spotOf(whoW), distW = Math.hypot(spotW[0] - h0[0], spotW[1] - h0[1]), tc = T * uW;
+      return Object.assign(pl, { who: whoW, spot: spotW, pace: clamp(distW / Math.max(0.28, tc - REACT - 0.35), 10, RUN * 2.6), tc, end: T, hr: true, uW, leapt: false, air: true, out: false, grab: null });
+    }
     // which bags the ball goes to
     let bags = [];
     if (out && !air) bags = runs.force ? [4] : bb.dp ? [2, 1] : [1];
@@ -2054,6 +2214,11 @@
       return wide ? { eye: P(s * 2.2, -18, 14), at: P(0, 18, 2.2), fov: 26 } : { eye: P(s * 2.2, -18, 14), at: P(0, 18, 2.2), fov: 29 }; },
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
+    // a touch wider than the punch, so a big-headed swing and the ball both stay in the frame
+    replay: (bh) => { // the same behind-the-plate broadcast angle, moved in so the swing fills the open part of the screen
+      const s = bh === "L" ? -1 : 1;
+      return { eye: P(s * 6, -16, 12), at: P(-s * 1.2, 2.4, 3.4), fov: 30 };
+    },
   };
   SP.shot = function (name, o) {
     // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
@@ -2097,8 +2262,8 @@
       at = V.add(b, V.lerp(a0, a1, eio(u)).map((v, i) => (i === 1 ? v + (back - 1) * 0.6 : v))); fov = f0;
       if (t > hold) { const k = eio(clamp((t - hold) / (d - hold), 0, 1)); eye = V.lerp(eye, pl.eye, k); at = V.lerp(at, pl.at, k); fov = lerp(fov, pl.fov, k); }
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
-    } else if (s.name === "plate" || s.name === "punch") {
-      const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short), k = s.name === "punch" ? 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3) : clamp(t / 0.6, 0, 1);
+    } else if (s.name === "plate" || s.name === "punch" || s.name === "replay") {
+      const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short), k = s.name === "plate" ? clamp(t / 0.6, 0, 1) : 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3);
       const from = s.from || target;
       eye = V.add(V.lerp(from.eye, target.eye, k), handheld(s.name === "plate" ? 1 : 0.5));
       at = V.lerp(from.at, target.at, k); fov = lerp(from.fov, target.fov, k);
@@ -2109,6 +2274,17 @@
       const goal = V.add(P(0, -48, 46), [this.trackAt[0] * 0.15, 0, 0]);
       eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, P(0, 150, 0), 0.25), k);
       const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
+      // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
+      if (st.bb && st.bb.hr && this.play && this.play.hr && this.fielders[this.play.who] && this.fielders[this.play.who].pos) {
+        const uW = this.play.uW || 0.82, near = 1 - clamp(Math.abs((st.bb.u || 0) - uW) / 0.22, 0, 1);
+        if (near > 0.02) {
+          const spot = this.fielders[this.play.who].pos;
+          const side = spot[0] >= 0 ? 1 : -1;
+          eye = V.lerp(eye, [spot[0] + side * 11, 10, spot[2] + 16], near);
+          at = V.lerp(at, [spot[0], 11, spot[2]], near);
+          fov = lerp(fov, 38, near);
+        }
+      }
       if (st.shake) eye = V.add(eye, [(Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake, 0]);
     } else if (s.name === "replay") { // a homer or walk-off again, slowly: low, from the open side of the batter, then up after the ball
       const sd = this.ab && this.ab.bh === "L" ? -1 : 1, k = sm((st.after || 0) / 0.9), far = aspect < 1 ? 1.15 : 1;
@@ -2125,6 +2301,12 @@
       eye = V.add(b, [Math.sin(a) * R, 4.2 + Math.sin(this.time * 0.4) * 0.6, Math.cos(a) * R]); at = V.add(b, [0, 3.4, 0]); fov = 40;
       const k = clamp(t / 1, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
+    } else if (s.name === "mug") { // a close look at one fielder's face, for the showcase pictures
+      const p = s.who === "batter" ? this.batter : ((this.fielders || [])[s.who == null ? 5 : s.who] || this.batter);
+      const h = p && p.headW ? p.headW : P(0, 200, 5.4);
+      const face = (p && p.faceDir) || (p ? V.rotY([0, 0, 1], p.yaw || 0) : [0, 0, 1]);
+      eye = V.add(h, V.add(V.mul(face, 6.2), [0, 0.7, 0]));
+      at = V.add(h, [0, -0.55, 0]); fov = 24;
     } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
       const a = Math.sin(this.time * 0.09);
       eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52;
@@ -2132,7 +2314,7 @@
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
     this.rawCam = { eye: eye.slice(), at: at.slice(), fov };
-    if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker") fov = fovFix(fov); // keep this list in step with free() in SP.shot
+    if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker" && s.name !== "mug") fov = fovFix(fov); // keep this list in step with free() in SP.shot
     if (s.name === "plate" || s.name === "punch") {
       // the intro and walk-up hand over to the plate view without a "from": ease the framing in, or it snaps in one frame
       const fit = this.fitPlate(eye, at, fov), k = s.name === "plate" && !s.from ? sm(t / 0.6) : 1;
@@ -2148,7 +2330,8 @@
     const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? 0.8 * (1 - sm((st.after || 0) / 0.35)) : s.name === "plate" ? 0.45 : 0, pp = this.r.post;
     pp.dof = lerp(pp.dof || 0, dofGoal, 1 - Math.exp(-dt * 6));
     pp.focus = s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
-    this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * k)) / D2R;
+    const widen = s.name === "mug" ? 1 : k; // a face close-up stays tight; every other shot fills the open part of the screen
+    this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * widen)) / D2R;
     this.cam.shift = [((vw.x + vw.w / 2) / W) * 2 - 1, 1 - ((vw.y + vw.h / 2) / H) * 2];
   };
   // At the plate, keep the whole pitcher (glove up in his delivery) inside the open part of the screen with a little
@@ -2214,8 +2397,9 @@
         }
         if (st.swing == null) this.mendBat();
         else if (!this.bRun) this.bRun = { age: 0, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
+        if (st.replay != null) this.bRun = null; // the showcase replay puts him back in the box
         const bdt = this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age += bdt;
-        if (fb && this.bRun && this.bRun.age > 0.32) { this.batterRun(fb, bdt); }
+        if (fb && this.bRun && !st.replay && this.bRun.age > 0.32) { this.batterRun(fb, bdt); }
         else {
         let q = batterPose(load, st.swing == null ? null : st.swing, pz);
         // the swing is timed so the bat meets the ball on the press, so it starts part-way through: blend in over a few
@@ -2240,11 +2424,16 @@
           this.batter.pose(q, { grip, dir: d2 });
           if (k > 0.98) this.hitGap = V.len(V.sub(V.add(this.batter.batEnds[0], V.mul(V.norm(V.sub(this.batter.batEnds[1], this.batter.batEnds[0])), SWEET + 0.12)), P(c.x, c.y, c.z)));
         } else this.batter.pose(q, { grip, dir });
+        if (this.batter.batEnds) {
+          const a = this.batter.batEnds[0], b2 = this.batter.batEnds[1];
+          this.barrelW = V.add(a, V.mul(V.sub(b2, a), 2.45)); // the fat part of the barrel, past the skeleton end
+        }
         if (st.swing != null && st.swing >= CONTACT - 0.03 && (st.slow ? !!st.bb : st.swing < 0.75) && !this.contactFx && st.hit) {
           this.contactFx = true; if (st.broke) this.breakBat();
-          const c = S.pitchPos(ab, 1), cw = P(c.x, c.y, c.z);
-          this.burst(cw, st.slow ? 26 : 60, { speed: st.slow ? 9 : 26, cols: [[1, 0.95, 0.8], [1, 0.75, 0.3]], g: st.slow ? 6 : 20, drag: 3, life: 0.35, size: st.slow ? 0.1 : 0.5, a: st.slow ? 1.5 : 5 });
-          this.r.post.flash = st.slow ? 0.12 : 0.35;
+          const cw = this.barrelW || P(S.pitchPos(ab, 1).x, S.pitchPos(ab, 1).y, S.pitchPos(ab, 1).z);
+          this.burst(cw, st.slow ? 26 : 36, { speed: st.slow ? 9 : 16, cols: [[1, 0.95, 0.8], [1, 0.75, 0.3]], g: st.slow ? 6 : 12, drag: 4, life: 0.28, size: st.slow ? 0.1 : 0.35, a: st.slow ? 1.5 : 2.4 });
+          if (!st.slow) this.dust(V.add(cw, [0, -cw[1] + 0.05, 0]), 10, { kind: "chalk", a: 0.35, size: 0.7, speed: 2.5, up: 1.8, life: 0.35 });
+          this.r.post.flash = st.slow ? 0.12 : 0.22;
         }
         if (st.swing == null) this.contactFx = false;
         }
@@ -2260,13 +2449,20 @@
         // an out ends in a glove: a grounder stops where the fielder cuts it off, a fly or liner is caught about chest high
         const u = clamp(bb.u, 0, pl && pl.out && bb.ground ? pl.cu : 1), endZ = bb.out && !bb.ground && !bb.hr ? 4.5 : bb.to.z;
         let z = lerp(bb.from.z, endZ, u) + 4 * bb.h * u * (1 - u);
+        if (bb.hr) { // a deep fly: it climbs, then crosses the wall just over a leaping glove (about 15 ft) and drops into the seats
+          const uW = pl && pl.uW || 0.82, apexU = uW * 0.58, z0 = bb.from.z, apex = 32, zWall = 15.5, zEnd = 22;
+          if (u < apexU) z = lerp(z0, apex, Math.sin((u / apexU) * Math.PI / 2));
+          else if (u < uW) z = lerp(apex, zWall, (u - apexU) / (uW - apexU));
+          else z = lerp(zWall, zEnd, clamp((u - uW) / (1 - uW), 0, 1));
+        }
         if (bb.ground) z = Math.max(0.25, lerp(bb.from.z, 0.25, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 3);
         ballW = P(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u), z);
         if (pl && !pl.out && bb.u >= 1 && !bb.hr) { const r = 1 - Math.pow(1 - clamp((pl.T - bb.dur / 1000) / pl.rollT, 0, 1), 2); ballW = P(lerp(bb.to.x, pl.stop[0], r), lerp(bb.to.y, pl.stop[1], r), 0.2 + Math.abs(Math.sin(r * 9)) * (1 - r) * 1.2); } // a hit rolls on
         const held = pl && pl.grab != null ? this.heldBall(pl) : null;
-        if (held) ballW = held;
-        else if (pl && pl.out && pl.T > pl.grab - 0.14) ballW = V.lerp(ballW, this.actor(pl.who).handsW.L, sm((pl.T - pl.grab + 0.14) / 0.14)); // into the glove
-        if (held) this.trace(ballW);
+        if (st.replay != null && this.barrelW) ballW = this.barrelW.slice(); // the showcase replay sticks the ball on the barrel
+        else if (held) ballW = held;
+        else if (pl && pl.out && pl.grab != null && pl.T > pl.grab - 0.14) ballW = V.lerp(ballW, this.actor(pl.who).handsW.L, sm((pl.T - pl.grab + 0.14) / 0.14)); // into the glove
+        if (held && st.replay == null) this.trace(ballW);
         else { const tl = this.tracer[this.tracer.length - 1]; if (!st.slow || !tl || V.len(V.sub(tl, ballW)) > 1.5) this.tracer.push(ballW); if (this.tracer.length > 140) this.tracer.shift(); }
         // where the ball meets the ground: a skip on the infield, a fly ball dropping in, a ball off the chalk
         const zh = this.bbZ || (this.bbZ = []); if (this.bbU != null && u < this.bbU) zh.length = 0; this.bbU = u; zh.push([z, ballW]); if (zh.length > 3) zh.shift();
@@ -2366,6 +2562,12 @@
       }
     });
     if (this.beacons) { const on = Math.sin(this.time * 2.4) > 0.55; this.beacons.forEach((b, i) => { if (on !== (i % 3 === 0)) n = this.point(n, b, [1, 0.12, 0.08], 0.9, 9); }); } // aircraft lights, blinking in two groups
+    // soft contact shadows: a round dark blob on the ground under each player and under the ball
+    const shade = (p, sz, a) => { n = this.point(n, p, [0.015, 0.012, 0.01], -a, sz); };
+    const feet = (p) => { if (p && p.head && !p.head.hidden && p.pos) shade([p.pos[0], 0.07, p.pos[2]], 3.4, 0.4); };
+    feet(this.batter); feet(this.pitcher); feet(this.catcher); feet(this.ump);
+    (this.fielders || []).forEach(feet); (this.runners || []).forEach(feet);
+    if (ballW) { const hk = clamp(1 - ballW[1] / 36, 0, 1); if (hk > 0.08) shade([ballW[0], 0.06, ballW[2]], 1.1 + 0.8 * (1 - hk), 0.45 * hk); }
     // particles, written after the frame's own points
     const total = n + this.stepParts(dt, n);
     // ribbon scroll

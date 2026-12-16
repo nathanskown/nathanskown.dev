@@ -167,7 +167,7 @@
   ${NOISE}
   float shadowAt(vec4 s){ vec3 p=s.xyz/s.w*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
     vec2 t=1./vec2(textureSize(uShadow,0)); float r=0.;
-    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) r+=texture(uShadow,vec3(p.xy+vec2(x,y)*t*1.2,p.z-.0009));
+    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) r+=texture(uShadow,vec3(p.xy+vec2(x,y)*t*1.85,p.z-.0012));
     return r/9.; }
   // under the lights each player throws several faint shadows, one per light tower. The other towers' shadows come
   // from the one shadow map: step from the ground toward that tower and ask whether a body is in the way
@@ -196,7 +196,7 @@
     float st=.5-.5*clamp(sin(3.14159*q.y/14.)*ke*.45,-1.,1.);
     float ck=.5-.5*clamp(sin(3.14159*(q.x+q.y)/20.)*sin(3.14159*(q.y-q.x)/20.)*ke*.8,-1.,1.);
     float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
-    vec3 g1=vec3(.044,.166,.034), g2=vec3(.062,.22,.044); // a deep, well-watered green under the lights; the stripes a gentler contrast
+    vec3 g1=vec3(.048,.175,.032), g2=vec3(.072,.235,.042); // a deep, well-watered green under the lights; the stripes a gentler contrast
     // mowed stripes flip light and dark with the viewing direction, like real turf
     vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.)));
     vec3 grass=mix(mix(g2,g1,m),mix(g1,g2,m),.35+.65*flip);
@@ -232,7 +232,7 @@
     float onL = dot(q, normalize(vec2(1.,1.))); float offL = dot(q, normalize(vec2(1.,-1.)));
     dirt=max(dirt, soft(1.6-abs(offL+1.5),aw)*soft(onL-45.,aw)*soft(90.-onL,aw));
     float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : 0.;
-    vec3 clay=vec3(.33,.13,.055)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
+    vec3 clay=vec3(.36,.145,.058)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
     clay=mix(clay, clay*.72, smoothstep(9.,4.,length(q))*.6); // watered around the plate
     clay=mix(clay, clay*.8, smoothstep(9.,6.,dm)*.4);
