@@ -692,3 +692,12 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   .dg-panel { gap: 5px; padding: 7px; }
   .dg-panel .dg-sitq { font-size: 12px; }
 }
+
+#saveWarning { position: fixed; z-index: 100; top: env(safe-area-inset-top, 0); left: 50%; transform: translateX(-50%); width: max-content; max-width: 95%; background: #ffd257; color: #12182a; padding: 4px 10px; border-radius: 6px; font-size: 12px; pointer-events: none; }
+#recapCoach { padding: 12px; border-radius: var(--r-sm); background: linear-gradient(115deg, rgba(255,255,255,.09), rgba(255,255,255,.025)); text-align: left; }
+#dTip { margin: 0 0 10px; font-size: var(--fs-sm); line-height: 1.45; }
+#dTip b, #breakdown summary { color: var(--tb); }
+#breakdown summary { cursor: pointer; padding: 12px; font: 700 var(--fs-sm)/1.3 var(--display); }
+#clubTxt, #homeRival, #dRival, #dTip { overflow-wrap: anywhere; }
+i[data-pitch="CH"], i[data-pitch="SP"], i[data-pitch="SL"] { width: 18px; height: 0; background: none; border-radius: 0; border-top: 3px dashed currentColor; box-shadow: none; vertical-align: middle; }
+i[data-pitch="SL"] { border-top-style: dotted; }

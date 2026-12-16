@@ -144,7 +144,12 @@
     pop(mph) { if (root.DingersCrack) return root.DingersCrack.mitt(ctx, master, mph || 92); noise(0.07, 420, 1.4, 1.2); tone(160, 70, 0.09, 0.6, "sine"); }, // ball into the mitt
     release() { noise(0.12, 1400, 0.9, 0.18); },
     click() { tone(1800, 1200, 0.03, 0.08, "square"); },
-    roar(big) { swell(big ? 0.7 : 0.35, big ? 3.5 : 1.8); },
+    roar(play) {
+      if (play === true) swell(0.7, 3.5);
+      else if (play === "homer") swell(0.52, 2.8);
+      else if (play === "extra") swell(0.42, 2.2);
+      else swell(0.29, 1.6);
+    },
     groan() { if (ctx) rise(groanGain, 1, 0.25, 0.3, 1.3); }, // "ohh"
     organ() { // a little charge riff
       if (!ctx) return; const t = ctx.currentTime;

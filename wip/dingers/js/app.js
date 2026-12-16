@@ -23,12 +23,15 @@
   if (!store) { let old = {}; try { old = JSON.parse(localStorage.getItem("dingers.v1")) || {}; } catch (e) { /* none */ }
     store = { team: old.team || null, jname: old.jname || "", jnum: old.jnum == null ? 27 : old.jnum, sound: old.sound !== false, gear: old.gear || {}, bestStreak: 0, tutorialDone: !!old.tutorialDone }; }
   store = Object.assign({ v: 2, days: {}, gear: {}, bestStreak: 0, team: null, jname: "", jnum: 27, sound: true, power: true, sit: "", lag: 0 }, store);
-  function save() { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) { /* private mode: play on without saving */ } }
+  function save() {
+    try { localStorage.setItem(LS, JSON.stringify(store)); $("saveWarning").hidden = true; }
+    catch (e) { $("saveWarning").hidden = false; }
+  }
   // a friend's challenge link (?vs=<day no>-<points>, from a share card): their score shows on the home screen and on
   // that day's final screen. Kept for this visit only; the link is tidied out of the address bar
   let rival = null;
   { const q = new URLSearchParams(location.search), v = q.get("vs"), m = v && /^(\d{1,5})-(\d{1,5})$/.exec(v);
-    if (m) rival = { no: +m[1], pts: +m[2] };
+    if (m && +m[1] > 0) rival = { no: +m[1], pts: +m[2] };
     if (v) { q.delete("vs"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } }
   // how hard each day is (simulated once per day, the same for everyone): cached for the visit
   const oddsCache = {};
@@ -109,7 +112,22 @@
   try { if (!/[?&]flat\b/.test(location.search)) stage = new self.DingersStage.Stage($("stage")); } catch (e) { stage = null; } // ?flat: test the no-3D view
   if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
   if (/[?&]debug\b/.test(location.search) || /[?&]showcase=/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
-  $("stage").addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
+  $("stage").addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    if (!stage) return;
+    pause("hidden");
+    stage = lastOut = null;
+    $("stage").hidden = true;
+    $("cv").hidden = false;
+    field = new F.Field($("cv"));
+    field.jersey = String(jerseyNum());
+    field.setDay(game?.mode === "daily" ? "No. " + dayNo(game.key) : (game?.mode || "").toUpperCase());
+    cast(cur?.ab, game?.key);
+    ringAt({}, null);
+    zoneAt({}, null);
+    if (cur?.rep) endReplay();
+    say("Graphics interrupted. Switched to the 2D field.");
+  });
   let oppTeam = null, castKey = "";
   let homeField = null; // the flat home-screen park, made the first time it's needed
   function cast(ab, seed) {
@@ -220,6 +238,8 @@
     const pk = sc.park && S.parks.byId[sc.park]; $("homePark").hidden = !pk;
     if (pk) $("homePark").innerHTML = `<b>Tonight at ${esc(pk.name)}.</b> ${esc(pk.note)}`;
     $("homeDiff").dataset.d = df.word.toLowerCase();
+    $("archivePlay").hidden = !(rival && rival.no > 0 && rival.no < n);
+    if (!$("archivePlay").hidden) $("archivePlay").textContent = "Open No. " + rival.no;
     $("homeRival").hidden = !rival;
     if (rival) $("homeRival").textContent = rival.no === n ? `A friend scored ${rival.pts} on today's jam. Beat it.` : `A friend scored ${rival.pts} on No. ${rival.no}.`;
     const day = store.days[k];
@@ -307,13 +327,13 @@
 
   /* ---------- starting a challenge ---------- */
   function startDay(k) {
-    if (!store.team) return openClub("uni", () => (store.tutorialDone ? startDay(k) : startTutorial(true))); // first time: uniform, then the 4-pitch lesson
+    if (!store.team) return openClub("uni", () => (store.tutorialDone ? startDay(k) : startTutorial(true, k))); // first time: uniform, then the 4-pitch lesson
     const sc = S.challenge(k);
     let day = store.days[k];
     if (!day) { day = store.days[k] = { log: [], gs: S.newState(sc), done: false, live: k === today(), rules: S.RULES, title: sc.title, short: sc.short }; save(); }
     game = { mode: "daily", key: k, sc, day, gs: day.gs, log: day.log };
     const n = dayNo(k), d = fromKey(k);
-    setNo(`No. ${n}`, k === today() ? `${MON[d.getMonth()]} ${d.getDate()}` : "Yesterday");
+    setNo(`No. ${n}`, `${MON[d.getMonth()]} ${d.getDate()}`);
     if (field) { field.setDay(`No. ${n}`); field.jersey = String(jerseyNum()); }
     // a pitch that was in the air when the page closed counts as taken: no do-overs
     if (day.pending) {
@@ -357,9 +377,9 @@
     if (field) { field.setDay("SHOWCASE"); field.jersey = String(jerseyNum()); }
     show("play"); setupPitch({ first: true, quiet: true });
   }
-  function startTutorial(thenPlay) {
+  function startTutorial(thenPlay, targetDay = null) {
     if (!store.team) return openClub("uni", () => startTutorial(true));
-    game = { mode: "tutorial", key: null, sc: TUT_SC, gs: S.newState(TUT_SC), log: [], ti: 0, thenPlay: !!thenPlay };
+    game = { mode: "tutorial", key: null, sc: TUT_SC, gs: S.newState(TUT_SC), log: [], ti: 0, thenPlay: !!thenPlay, targetDay };
     setNo("Tutorial", "");
     if (field) { field.setDay("TUTORIAL"); field.jersey = String(jerseyNum()); }
     show("play"); setupPitch({ first: true });
@@ -654,8 +674,8 @@
       if (STEP) cur.boardAt = now + (cur.bb ? cur.bb.dur * 0.85 : 0), cur.boardPayload = board;
       else setTimeout(() => { if (stage && cur && cur.out && cur.out.res === r) stage.board(board); }, cur.bb ? cur.bb.dur * 0.85 : 0);
     }
-    if (r.kind === "HR" || r.walkoff) { SND.play("roar", true); setTimeout(() => SND.play("organ"), 900); }
-    else if (r.hit) SND.play("roar", false);
+    if (r.kind === "HR" || r.walkoff) { SND.play("roar", r.walkoff ? true : "homer"); setTimeout(() => SND.play("organ"), 900); }
+    else if (r.hit) SND.play("roar", ["2B", "3B"].includes(r.kind) ? "extra" : false);
     else if (r.kind === "KL" || r.kind === "CS") SND.play("ump");
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
     showCall(cur.call, cur.bb ? Math.min(900, cur.bb.dur * 0.55) : 0);
@@ -778,7 +798,7 @@
         if (STEP && cur.boardAt && now >= cur.boardAt && stage && cur.boardPayload) { stage.board(cur.boardPayload); cur.boardAt = null; }
         if (now >= cur.resultAt) {
           const r = cur.out.res;
-          if (stage && st.hit && cur.bb && cur.bb.dur && (r.kind === "HR" || r.walkoff) && game.mode !== "tutorial" && game.mode !== "showcase" && !reduceMQ.matches) { startReplay(now); return replayState(Object.assign(st, { bb: null, s: null, swing: null, shake: 0, walk: null }), now); }
+          if (!store.shortReplay && stage && st.hit && cur.bb && cur.bb.dur && (r.kind === "HR" || r.walkoff) && game.mode !== "tutorial" && game.mode !== "showcase" && !reduceMQ.matches) { startReplay(now); return replayState(Object.assign(st, { bb: null, s: null, swing: null, shake: 0, walk: null }), now); }
           afterPitch();
         }
       }
@@ -841,13 +861,13 @@
       // keep it smooth: render fewer pixels when frames run slow (down to 70% of the screen's own sharpness) and win them
       // back when there's room. Gaps from a hidden tab or a switched-away app don't count
       if (frame.last) {
-        const gap = now - frame.last; if (gap < 250) { frameDts.push(gap); if (fpsEl) fpsLog.push(gap); }
+        const gap = now - frame.last; if (gap < 250) { if (frameDts.length < 91) frameDts.push(gap); if (fpsEl) fpsLog.push(gap); }
         if (fpsEl && now - fpsAt > 500 && fpsLog.length) { // ?fps: the frame rate on a real phone, no devtools needed
           const s = fpsLog.slice().sort((a, b) => a - b), avg = s.reduce((a, b) => a + b, 0) / s.length, p95 = s[Math.min(s.length - 1, Math.floor(s.length * 0.95))];
           fpsEl.textContent = `${Math.round(1000 / avg)} fps · avg ${avg.toFixed(1)} ms · p95 ${p95.toFixed(1)} ms · quality ${quality.toFixed(1)}x`;
           fpsAt = now; if (fpsLog.length > 240) fpsLog = fpsLog.slice(-240);
         }
-        if (frameDts.length > 90) {
+        if (frameDts.length > 90 && (scr !== "play" || phase === "idle" || phase === "result")) {
           const sorted = frameDts.slice().sort((a, b) => a - b), med = sorted[sorted.length >> 1]; frameDts = [];
           const top = Math.min(2, devicePixelRatio || 1);
           if (med > 22 && quality > 0.7) { quality = Math.max(0.7, Math.min(quality, top) - 0.2); fastRuns = 0; }
@@ -1058,7 +1078,7 @@
   // the Copy button: just the day's score and the current play streak
   function copyText(no, sum) {
     const n = stats().streak;
-    return `Dingers No. ${no} · ${sum.pts} pts${rookieTag(game.log)} · ${n ? `${n}-day streak` : "no streak yet"}\nBeat it: nathanskown.dev/dingers?vs=${no}-${sum.pts}`;
+    return `Dingers No. ${no} · ${sum.pts} pts${rookieTag(game.log)} · ${n ? `${n}-day streak` : "no streak yet"}\nBeat it: https://nathanskown.dev/wip/dingers/?vs=${no}-${sum.pts}`;
   }
   const rookieTag = (log) => ((log || []).some((e) => e.inp && e.inp.rookie) ? " · Rookie timing" : "");
   function shareText(no, log, sum, sc, live) {
@@ -1066,7 +1086,7 @@
     const st = stats(), streak = live && st.winStreak > 1 ? ` · ${st.winStreak}-day win streak` : "";
     const df = diffOf(game.key);
     const rookie = rookieTag(log);
-    return `Dingers No. ${no} · ${resultLine(sum)}\n${jamOf(game.day, sc).short} · ${df.word} day (${Math.round(df.p * 100)}%)${sc.park ? ` · ${S.parks.byId[sc.park].name}` : ""}\n${em}\n${sum.rank} · ${sum.pts} pts${rookie}${streak}\nBeat it: nathanskown.dev/dingers?vs=${no}-${sum.pts}`;
+    return `Dingers No. ${no} · ${resultLine(sum)}\n${jamOf(game.day, sc).short} · ${df.word} day (${Math.round(df.p * 100)}%)${sc.park ? ` · ${S.parks.byId[sc.park].name}` : ""}\n${em}\n${sum.rank} · ${sum.pts} pts${rookie}${streak}\nBeat it: https://nathanskown.dev/wip/dingers/?vs=${no}-${sum.pts}`;
   }
   function showDay() {
     const go = () => {
@@ -1103,9 +1123,23 @@
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
       $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
       $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut;
+      $("breakdown").open = false;
+      $("recapCoach").hidden = $("breakdown").hidden = tut;
+      if (!tut && pas.length) {
+        const pair = log.filter(e => e.inp.action === "swing").slice(-2);
+        const repeat = pair.length === 2 && pair.every(e => ["SW", "K"].includes(e.res.kind)
+          && Math.abs(e.inp.dt) >= 75 && Math.sign(e.inp.dt) === Math.sign(pair[0].inp.dt));
+        $("dTip").innerHTML = repeat
+          ? `Your last two swings were ${pair[0].inp.dt < 0 ? "early" : "late"}. Try three taps on the line without changing your settings.`
+          : tipFor(pas[pas.length - 1]);
+        $("timingDrill").hidden = !repeat;
+        $("practiceAgain").hidden = prac;
+      }
       $("dLadder").hidden = tut; if (!tut) { $("dLadderList").innerHTML = proLadder(sum.pts); $("dLadder").open = false; }
       $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, tie = tieOf(pa), p = pa.reduce((a, e) => a + e.pts, 0) - tie; return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => S.emoji(e.res)).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>${tie ? `<li class="is-tie" style="animation-delay:${0.27 + i * 0.07}s"><span class="n" aria-hidden="true">=</span><span class="w">Tied it up<small>Bonus for sending it to extra innings</small></span><span class="p">${tie}</span></li>` : ""}`; }).join("");
-      $("shareBtn").textContent = tut ? "Play today's challenge" : prac ? "New random jam" : "Share";
+      const archived = tut && game.targetDay && game.targetDay !== today();
+      if (archived) $("dLike").textContent = "Ready to take on your friend's challenge.";
+      $("shareBtn").textContent = archived ? "Play No. " + dayNo(game.targetDay) : tut ? "Play today's challenge" : prac ? "New random jam" : "Share";
       $("shareBtn").dataset.text = tut || prac ? "" : shareText(no, log, sum, game.sc, game.day && game.day.live !== false);
       $("shareMsg").textContent = "";
       $("dStatsBtn").hidden = tut || prac;
@@ -1118,7 +1152,7 @@
       $("ptsNum").textContent = tut ? 0 : sum.pts;
       if (stage) {
         stage.board({ big: tut ? "GRADUATED" : sum.headline.toUpperCase(), sub: tut ? "TUTORIAL" : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
-        if ((tut || sum.end === "win") && !reduceMQ.matches) { stage.fireworks(); SND.play("boom"); SND.play("roar", true); }
+        if ((tut || sum.end === "win") && !reduceMQ.matches) { stage.fireworks(); SND.play("boom"); SND.play("roar", !tut); }
         else SND.play(sum && sum.end === "lose" ? "groan" : "roar", false);
       }
       $("day").focus({ preventScroll: true });
@@ -1128,7 +1162,7 @@
     else go();
   }
   async function share() {
-    if (game && game.mode === "tutorial") return startDay(today());
+    if (game && game.mode === "tutorial") return startDay(game.targetDay || today());
     if (game && game.mode === "practice") return startPractice();
     const text = $("shareBtn").dataset.text, msg = $("shareMsg");
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
@@ -1172,20 +1206,36 @@
   }
   // tap timing: a manual offset, or measured from 8 taps on a ball reaching a line
   $("rookieIn").addEventListener("change", (e) => { store.rookie = !!e.target.checked; save(); });
-  function lagShow() { $("rookieIn").checked = !!store.rookie; $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
+  function lagShow() { $("shortReplay").checked = !!store.shortReplay; $("rookieIn").checked = !!store.rookie; $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
   $("lagIn").addEventListener("input", (e) => { store.lag = Math.max(-100, Math.min(100, Math.round(+e.target.value / 5) * 5)); save(); lagShow(); });
   let lagRun = null;
-  $("lagCal").addEventListener("click", () => {
-    const box = $("lagTest"), dot = $("lagDot"), N = 8, GO = 900, GAP = 1300, t0 = performance.now() + 600, taps = [];
-    box.hidden = false; $("lagCal").disabled = true; $("lagMsg").textContent = "Tap anywhere in this box the moment the ball reaches the line.";
+  for (const button of [$("lagCal"), $("drillStart")]) button.addEventListener("click", () => {
+    const drill = button.id === "drillStart";
+    const box = $("lagTest"), dot = $("lagDot"), N = drill ? 3 : 8, GO = 900, GAP = 1300, t0 = performance.now() + 600, taps = [];
+    box.hidden = false; $("drillStart").disabled = $("lagCal").disabled = true; box.scrollIntoView({ block: "nearest" }); $("lagMsg").textContent = "Tap anywhere in this box the moment the ball reaches the line.";
     const arrive = (i) => t0 + i * GAP + GO;
-    const onTap = (e) => { e.preventDefault(); const t = stampOf(e); let best = null; for (let i = 0; i < N; i++) { const d = t - arrive(i); if (Math.abs(d) < 350 && (!best || Math.abs(d) < Math.abs(best))) best = d; } if (best != null) taps.push(best); };
+    const onTap = (e) => {
+      e.preventDefault();
+      const t = stampOf(e), index = Math.round((t - arrive(0)) / GAP);
+      const best = t - arrive(index);
+      if (index < 0 || index >= N || Math.abs(best) >= 350) return;
+      if (drill) {
+        if (taps[index] != null) return;
+        taps[index] = best;
+        $("lagMsg").textContent = `${index + 1}/3 · ${Math.abs(Math.round(best))} ms ${best < 0 ? "early" : "late"}`;
+      } else taps.push(best);
+    };
     box.addEventListener("pointerdown", onTap);
     const step = (now) => {
       const i = Math.floor((now - t0) / GAP), u = (now - t0 - i * GAP) / GO;
       dot.style.left = `${Math.max(0, Math.min(1.05, now < t0 ? 0 : u)) * 80}%`; dot.style.opacity = now < t0 || u > 1.15 ? 0 : 1;
       if (now < arrive(N - 1) + 500) { lagRun = requestAnimationFrame(step); return; }
-      box.removeEventListener("pointerdown", onTap); $("lagCal").disabled = false; lagRun = null;
+      box.removeEventListener("pointerdown", onTap); $("drillStart").disabled = $("lagCal").disabled = false; lagRun = null;
+      if (drill) {
+        const hits = taps.filter(Number.isFinite);
+        $("lagMsg").textContent = hits.length ? `${hits.length}/3 taps · Mean error ${Math.round(hits.reduce((n,t) => n + Math.abs(t), 0) / hits.length)} ms. Settings unchanged.` : "No taps recorded. Try again.";
+        return;
+      }
       if (taps.length < 5) { $("lagMsg").textContent = `Only ${taps.length} taps counted. Try again, tapping as the ball meets the line.`; return; }
       const m = taps.sort((a, b) => a - b)[taps.length >> 1];
       store.lag = Math.max(-100, Math.min(100, Math.round(m / 5) * 5)); save(); lagShow();
@@ -1222,6 +1272,12 @@
   $("playBtn").addEventListener("click", () => startDay(today()));
   $("yestBtn").addEventListener("click", () => startDay(addDays(today(), -1)));
   $("tutBtn").addEventListener("click", () => startTutorial(false));
+  $("archivePlay").onclick = () => {
+    if (rival && rival.no > 0 && rival.no < dayNo(today())) startDay(addDays(EPOCH, rival.no - 1));
+  };
+  $("practiceAgain").onclick = () => startPractice();
+  $("timingDrill").onclick = () => { openStats(); $("drillStart").focus(); };
+  $("shortReplay").onchange = e => { store.shortReplay = e.target.checked; save(); };
   $("freeBtn").addEventListener("click", startPractice);
   $("howBtn").addEventListener("click", () => $("howDlg").showModal());
   $("statsBtn").addEventListener("click", openStats);
@@ -1337,8 +1393,8 @@
   // trail legend (desktop panel and How to play)
   function trailKey() {
     const rows = Object.entries(S.PITCHES);
-    $("trailKey").innerHTML = rows.map(([, p]) => `<span><i style="color:${p.trail}" aria-hidden="true"></i>${p.short}</span>`).join("");
-    $("howTrails").innerHTML = rows.map(([, p]) => `<li><i style="color:${p.trail}" aria-hidden="true"></i><b>${p.name}</b>: ${p.look}${p.fam === "fb" ? " (fastball family)" : " (off-speed)"}</li>`).join("");
+    $("trailKey").innerHTML = rows.map(([code, p]) => `<span><i data-pitch="${code}" style="color:${p.trail}" aria-hidden="true"></i>${p.short}</span>`).join("");
+    $("howTrails").innerHTML = rows.map(([code, p]) => `<li><i data-pitch="${code}" style="color:${p.trail}" aria-hidden="true"></i><b>${p.name}</b>: ${p.look}${p.fam === "fb" ? " (fastball family)" : " (off-speed)"}</li>`).join("");
   }
 
   addEventListener("resize", () => { if (phase === "result") film(); });

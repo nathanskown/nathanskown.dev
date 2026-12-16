@@ -16,9 +16,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=8ad109cb">
+<link rel="stylesheet" href="css/dingers.css?v=broadcast4">
 </head>
 <body>
+<div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
 <div class="dg-vignette" aria-hidden="true"></div>
 
@@ -51,6 +52,7 @@
         <p class="dg-park" id="homePark" hidden></p>
         <p class="dg-diff" id="homeDiff"></p>
         <p class="dg-rival" id="homeRival" hidden></p>
+        <button class="dg-btn" id="archivePlay" hidden></button>
       </div>
     </div>
     <div class="dg-card dg-menu">
@@ -196,13 +198,23 @@
       <p class="dg-park" id="dStamp" hidden></p>
       <p class="dg-day-key" id="dKey"></p>
       <p class="dg-day-line" id="dLine"></p>
-      <p class="dg-day-parts" id="dParts"></p>
-      <p class="dg-day-ref" id="dRef" hidden></p>
+
+
       <p class="dg-day-rival" id="dRival" hidden></p>
       <p class="dg-day-like" id="dLike"></p>
       <p class="dg-day-pro" id="dPro"></p>
+      <section id="recapCoach" hidden>
+        <p id="dTip"></p>
+        <button class="dg-btn" id="practiceAgain">Practice</button>
+        <button class="dg-btn" id="timingDrill" hidden>Timing drill</button>
+      </section>
       <details class="dg-ladder" id="dLadder" hidden><summary>See the full ladder: 50 big-leaguers</summary><ol id="dLadderList"></ol></details>
-      <ol class="dg-day-abs" id="dAbs"></ol>
+      <details id="breakdown" hidden>
+        <summary>At-bats &amp; points</summary>
+        <p class="dg-day-parts" id="dParts"></p>
+        <p class="dg-day-ref" id="dRef" hidden></p>
+        <ol class="dg-day-abs" id="dAbs"></ol>
+      </details>
       <div class="dg-day-btns">
         <button type="button" class="dg-cta" id="shareBtn">Share</button>
         <button type="button" class="dg-btn" id="copyBtn" hidden>Copy</button>
@@ -271,9 +283,11 @@
     <ul id="passport"></ul>
   </section>
   <section class="dg-lag" aria-labelledby="lagH">
+    <label class="dg-rookie"><input type="checkbox" id="shortReplay"> <span><b>Short highlights</b> Skip automatic slow-motion replays. Film stays available.</span></label>
     <h3 id="lagH">Tap timing</h3>
     <p>Some phones and screens register a tap a little late. If your swings keep coming out late, measure it here: the delay is taken off every swing from now on.</p>
     <div class="dg-lag-row"><label for="lagIn">Tap delay</label><input type="range" id="lagIn" min="-100" max="100" step="5"><output id="lagOut" for="lagIn"></output></div>
+    <button type="button" class="dg-btn" id="drillStart">Practice 3 taps · no changes</button>
     <button type="button" class="dg-btn" id="lagCal">Measure it: 8 taps</button>
     <label class="dg-rookie"><input type="checkbox" id="rookieIn"> <span><b>Rookie timing</b> The tutorial's orange ring lights up on every pitch at the moment to swing, and each swing counts a quarter closer to perfect. Your share card says Rookie timing, so friends know.</span></label>
     <div class="dg-lag-test" id="lagTest" hidden><div class="dg-lag-track" aria-hidden="true"><i id="lagDot"></i><b></b></div><p id="lagMsg" role="status">Tap anywhere in this box the moment the ball reaches the line.</p></div>
@@ -288,10 +302,10 @@
 <script src="js/sim.js?v=8ad109cb"></script>
 <script src="js/teams.js?v=95108c36"></script>
 <script src="js/engine.js?v=8ad109cb"></script>
-<script src="js/world.js?v=8ad109cb"></script>
-<script src="js/field.js?v=8ad109cb"></script>
+<script src="js/world.js?v=broadcast4"></script>
+<script src="js/field.js?v=broadcast4"></script>
 <script src="js/crack.js?v=95108c36"></script>
-<script src="js/sound.js?v=95108c36"></script>
-<script src="js/app.js?v=8ad109cb"></script>
+<script src="js/sound.js?v=broadcast4"></script>
+<script src="js/app.js?v=broadcast4"></script>
 </body>
 </html>

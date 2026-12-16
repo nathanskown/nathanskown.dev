@@ -70,7 +70,7 @@
     hand: [-1.06, 4.38, 0.62], az: -120, el: 55, head: 1.5, kneeOut: 0.5 };
   function batterPose(load, sw, pz) {
     const L = Object.assign({}, B_STANCE);
-    const ld = clamp(load, 0, 1), lift = Math.sin(clamp((load - 0.15) / 0.7, 0, 1) * Math.PI);
+    const ld = sm(load), lift = Math.sin(sm((load - 0.15) / 0.7) * Math.PI);
     // hands off the back shoulder, a little in front; the load takes them back. The eyes stay on the pitcher
     L.hand = [-1.06 - 0.21 * ld, 4.38, 0.62 - 0.39 * ld]; L.chestYaw = -0.2 - 0.18 * ld; L.az = -120 - 8 * ld; L.head = 1.5 + 0.18 * ld;
     L.footL = [1.0 - 0.15 * lift + 0.35 * ld, 0.45 * lift, 0.05]; L.pelvis = [-0.1 - 0.1 * lift + 0.05 * ld, 2.95 - 0.05 * ld, -0.2];
@@ -117,7 +117,12 @@
     [0.4, { pelvis: [0, 2.5, 3.9], hipYaw: 0.4, chestYaw: 0.8, lean: 0.95, tilt: 0, footL: [0.3, 0, 5.1], footR: [-0.4, 1.0, 3.2], fyL: 0.3, fyR: 0.2, gHand: [0.4, 3.4, 4.0], tHand: [0.9, 2.9, 5.0], head: 0, kneeOut: 0.4 }],
     [1, { pelvis: [-0.1, 2.75, 4.3], hipYaw: 0, chestYaw: 0, lean: 0.45, tilt: 0, footL: [0.7, 0, 5.0], footR: [-0.8, 0, 4.4], fyL: 0.2, fyR: -0.2, gHand: [0.5, 3.6, 5.2], tHand: [-0.4, 3.5, 5.0], head: 0, kneeOut: 0.5 }],
   ];
-  function pitcherPose(w, f) { return f > 0 ? keyed(PF, f) : keyed(PK, w); }
+  function pitcherPose(w, f) {
+    const pose = f > 0 ? keyed(PF, f) : keyed(PK, w);
+    const transfer = Math.sin(Math.PI * sm((w - 0.52) / 0.48));
+    const [x,y,z] = pose.pelvis;
+    return { ...pose, pelvis: [x + 0.13 * transfer, y, z], tilt: pose.tilt - 0.045 * transfer };
+  }
   if (/[?&]debug\b/.test(location.search)) self.__poses = { batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
   if (/[?&]debug\b/.test(location.search)) setTimeout(() => { self.__decals = { chestDecal, capDecal }; });
   function readyPose(t, crouch) { // infielders and outfielders
@@ -642,6 +647,28 @@
     const column = (list, a, R, r0, r1, h, col, up) => list.push(tint(xform(cyl(r0, r1, h, 14, true), M.trs(at(a, R, up || 0), 0, 1)), col));
     void pipe;
     const STEEL = [0.16, 0.18, 0.23], BRICK = [0.2, 0.075, 0.05], PALE = [0.5, 0.5, 0.48];
+    // Faceted roofs above the corner seats. Leave the batter's eye clear.
+    const roofs = {
+      prairie: [[0.95,0.58,0.18], [0,4,8,4,0]],
+      harbor: [[0.22,0.76,0.9], [13,5,1,5,13]],
+      mill: [[0.94,0.36,0.18], [0,9,0,9,0]],
+      canyon: [[1,0.49,0.25], [2,11,5,16,1]],
+      ivy: [[0.36,0.79,0.41], [1,5,5,5,1]],
+      bay: [[0.26,0.61,1], [0,4,9,13,16]],
+      railyard: [[1,0.32,0.21], [7,7,0,7,7]],
+      lakeside: [[0.34,0.87,0.82], [0,8,3,8,0]]
+    };
+    const [trim, roof] = roofs[this.park] || roofs.prairie;
+    for (const side of [-1,1]) {
+      for (let j = 0; j < roof.length; j++) {
+        const a = side * (31 + j * 3), R = wallAt(a) + 75, h = 69 + roof[j];
+        block(solid, a, R, 24, 2, 30, STEEL, h);
+        block(lit, a, R - 15.2, 22, 1.1, 0.5, trim, h);
+        rod(solid, at(a,R+10), at(a,R+10,h), 1, STEEL);
+        rod(solid, at(a,R+10,h-12), at(a,R-13,h), 0.55, PALE);
+        block(solid, a, wallAt(a)-0.45, 1.2, hgtAt(a)*0.65, 0.3, trim, 0.3);
+      }
+    }
     const span = (o) => [o.from == null ? -45 : o.from, o.to == null ? 45 : o.to];
     const K = {
       water: (o) => { // a dark sheet from behind the seats to the horizon
@@ -1349,8 +1376,9 @@
     const neck = V.add(spine, V.mul(u, 1.88));
     // Keep the gaze level as the shoulders rotate through a delivery or swing.
     const hy = Q.head || 0;
-    const headUp = V.norm(V.lerp(u, up, this.role === "batter" ? 0.72 : 0.48));
+    const upright = V.norm(V.lerp(u, up, this.role === "batter" ? 0.72 : 0.48));
     const gaze = V.add(V.mul(f, Math.cos(hy)), V.mul(l, Math.sin(hy)));
+    const headUp = Q.nod ? V.norm(V.add(upright, V.mul(gaze, Q.nod))) : upright;
     const hl2 = V.norm(V.cross(headUp, gaze)), hfwd = V.cross(hl2, headUp);
     const head = V.add(V.add(neck, V.mul(u, 0.51)), V.mul(hfwd, 0.04));
     const HS = 1.17, hl2s = V.mul(hl2, HS), us = V.mul(headUp, HS), hfs = V.mul(hfwd, HS);
@@ -2315,6 +2343,14 @@
           if (st.hit) b = Math.max(b, st.swing >= CONTACT ? 1 : sm((st.swing - this.swingIn) / (CONTACT - this.swingIn))); // a last-instant tap still gets the bat there with the ball
           if (b < 1) q = lerpPose(this.swingFrom, q, b);
         }
+        if (st.swing == null && !st.s) {
+          const breath = Math.sin(this.time * 2.2) * (1 - sm(load));
+          q.pelvis[1] += 0.024 * breath;
+          q.hand[1] += 0.04 * breath;
+          q.lean -= 0.009 * breath;
+        }
+        // Follow the visible approach, then lift the chin into the follow-through.
+        if (st.s > 0 && !st.bb) q.nod = sm((st.s - 0.45) / 0.55) * (0.25 - 0.04 * (pz - 2.5));
         // idle waggle
         if (st.swing == null && !(st.s > 0)) q.az += Math.sin(this.time * 2.2) * 9, (q.el += Math.sin(this.time * 1.7) * 4);
         const dir = batDir(q.az, q.el); let grip = q.hand;
@@ -2439,6 +2475,11 @@
         for (let i = 1; i < L && used < this.trailItems.length; i++) {
           const a = tr[i - 1], b = tr[i], age = (L - i) / L;
           if (i / L < cut) continue; // the tail pulls in toward the ball
+          if ((ab.pitch.t === "CH" || ab.pitch.t === "SP") && i % 5 >= 3) continue;
+          if (ab.pitch.t === "SL") {
+            if (i % 3 === 1) n = this.point(n, b.p, col, 0.32, 1);
+            continue;
+          }
           const it = this.trailItems[used++]; it.hidden = false; it.model = segment(a.p, b.p, 0.05 + 0.1 * (1 - age)); it.nm = null;
         }
         for (let i = used; i < this.trailItems.length; i++) this.trailItems[i].hidden = true;

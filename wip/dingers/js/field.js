@@ -437,11 +437,11 @@
     if (to <= from) return;
     ctx.save(); ctx.globalAlpha = 0.95 * fade; ctx.strokeStyle = P.trail; ctx.lineCap = "round";
     ctx.shadowColor = P.trail; ctx.shadowBlur = 10;
-    if (P.fam === "os" && (ab.pitch.t === "CH" || ab.pitch.t === "SP")) ctx.setLineDash([4, 4]);
+    const stride = ab.pitch.t === "SL" ? 4 : ["CH","SP"].includes(ab.pitch.t) ? 6 : 0;
     let prev = null;
     for (let u = from; u <= to + 1e-6; u += 0.01) {
       const w = S.pitchPos(ab, u), q = this.P(w.x, w.y, w.z), r = this.f * 0.13 / (w.y - CAM.y);
-      if (prev) { ctx.lineWidth = Math.max(frozen ? 7 : 4, r * 2.2) * (0.35 + 0.65 * (u - from) / (to - from || 1)); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+      if (prev && (!stride || Math.round(u * 100) % stride < (stride === 4 ? 1 : 3))) { ctx.lineWidth = Math.max(frozen ? 7 : 4, r * 2.2) * (0.35 + 0.65 * (u - from) / (to - from || 1)); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
       prev = q;
     }
     // paused for the coach: ring the ball so the eye finds it and the streak behind it
