@@ -820,144 +820,41 @@
   const srgb = (c) => Math.round(255 * Math.pow(clamp(c, 0, 1), 1 / 2.2));
   function paintFace(o) {
     const S = 1400, W = Math.round(0.7 * S), H = Math.round(0.94 * S), cv = canvas(W, H), x = cv.getContext("2d", { willReadFrequently: true }); // read back below: keep it off the GPU, or reading it stalls the GPU
-    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const sk = o.skin.map(srgb), hr = (o.hair || [0.03, 0.02, 0.015]).map(srgb), ir = (o.iris || [0.09, 0.045, 0.02]).map(srgb);
-    const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-    x.setTransform(S, 0, 0, -S, W / 2, H / 2);
-    x.fillStyle = rgba(sk, 1); x.fillRect(-1, -1, 2, 2);
-    const blob = (cx, cy, rx, ry, col, rot) => {
-      x.save(); x.translate(cx, cy); if (rot) x.rotate(rot); x.scale(rx, ry);
-      const gr = x.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, "0)"));
-      x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 1, 0, TAU); x.fill(); x.restore();
+    // Graphic shapes stay legible when the head is only a few pixels across.
+    const sk = o.skin.map(srgb), ink = "#201824";
+    const hair = (o.hair || [.03,.02,.015]).map(c => srgb(c*.48));
+    const fill = (path, color) => { x.fillStyle = color; x.fill(new Path2D(path)); };
+    const oval = (a,b,w,h,color) => {
+      x.beginPath(); x.ellipse(a,b,w,h,0,0,TAU); x.fillStyle=color; x.fill();
     };
-    const both = (f) => { f(1); f(-1); };
-    const stroke = (pts, w, col, blur) => {
-      x.save(); if (blur) x.filter = `blur(${blur}px)`; x.strokeStyle = col; x.lineWidth = w; x.lineCap = "round"; x.beginPath();
-      x.moveTo(pts[0], pts[1]);
-      if (pts.length === 6) x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else if (pts.length === 8) x.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); else x.lineTo(pts[2], pts[3]);
-      x.stroke(); x.restore();
-    };
-    // Break up the flat jaw plane below the cheek and under the chin.
-    both(k => blob(.197*k,-.115,.069,.07,"rgba(72,35,25,.14)"));
-    blob(0,-.303,.17,.035,"rgba(49,25,17,.19)");
-    // tone: lighter forehead, warm cheeks and nose, darker sides, shade under the jaw
-    blob(0, 0.2, 0.26, 0.16, "rgba(255,240,222,0.12)");
-    both((k) => blob(0.14 * k, -0.07, 0.08, 0.06, "rgba(190,70,60,0.16)"));
-    both((k) => blob(0.25 * k, 0.04, 0.1, 0.22, "rgba(60,30,20,0.2)"));
-    both((k) => blob(0.2 * k, -0.17, 0.07, 0.11, "rgba(70,40,30,0.14)"));
-    blob(0, -0.3, 0.2, 0.06, "rgba(50,25,20,0.25)");
-    // eye sockets, lid creases, under-eye
-    both((k) => {
-      blob(0.12 * k, 0.062, 0.09, 0.058, "rgba(80,40,30,0.24)");
-      blob(0.115 * k, 0.098, 0.07, 0.022, "rgba(70,35,25,0.22)");
-      blob(0.125 * k, 0.022, 0.06, 0.02, "rgba(95,45,60,0.2)");
-      blob(0.048 * k, 0.045, 0.018, 0.05, "rgba(70,35,25,0.22)");
-    });
-    // nose: shaded sides, lit bridge and tip, wings, the shadow underneath, nostrils
-    both((k) => blob(0.033 * k, -0.03, 0.014, 0.065, "rgba(80,40,30,0.26)"));
-    blob(0, 0.0, 0.011, 0.065, "rgba(255,236,216,0.2)");
-    blob(0, -0.07, 0.015, 0.013, "rgba(255,240,226,0.3)");
-    blob(0, -0.074, 0.03, 0.022, "rgba(190,80,70,0.16)");
-    both((k) => { blob(0.038 * k, -0.096, 0.015, 0.014, "rgba(150,70,60,0.2)"); stroke([0.03 * k, -0.082, 0.054 * k, -0.092, 0.042 * k, -0.11], 0.003, "rgba(70,30,25,0.45)", 2); });
-    blob(0, -0.113, 0.036, 0.011, "rgba(60,25,20,0.42)");
-    both((k) => { x.save(); x.filter = "blur(2px)"; x.fillStyle = "rgba(40,15,12,0.85)"; x.beginPath(); x.ellipse(0.019 * k, -0.104, 0.011, 0.0055, 0.3 * k, 0, TAU); x.fill(); x.restore(); });
-    // smile lines and philtrum
-    both((k) => { stroke([0.046 * k, -0.092, 0.088 * k, -0.12, 0.096 * k, -0.2], 0.011, "rgba(80,40,30,0.26)", 5); stroke([0.054 * k, -0.096, 0.094 * k, -0.125, 0.103 * k, -0.2], 0.008, "rgba(255,235,215,0.1)", 5); });
-    both((k) => stroke([0.012 * k, -0.118, 0.016 * k, -0.147], 0.006, "rgba(80,40,30,0.14)", 3));
-    // lips
-    const lipA = rgba([sk[0] * 0.72, sk[1] * 0.5, sk[2] * 0.5].map(Math.round), 0.7), lipB = rgba([sk[0] * 0.8, sk[1] * 0.58, sk[2] * 0.57].map(Math.round), 0.6);
-    x.save(); x.fillStyle = lipA; x.beginPath(); x.moveTo(-0.08, -0.164);
-    x.quadraticCurveTo(-0.05, -0.149, -0.018, -0.142); x.lineTo(0, -0.148); x.lineTo(0.018, -0.142); x.quadraticCurveTo(0.05, -0.149, 0.08, -0.164);
-    x.quadraticCurveTo(0, -0.169, -0.08, -0.164); x.fill(); x.restore();
-    x.save(); x.fillStyle = lipB; x.beginPath(); x.moveTo(-0.075, -0.166); x.quadraticCurveTo(0, -0.17, 0.075, -0.166);
-    x.bezierCurveTo(0.055, -0.194, -0.055, -0.194, -0.075, -0.166); x.fill(); x.restore();
-    blob(0, -0.177, 0.028, 0.007, "rgba(255,222,212,0.16)");
-    stroke([-0.083, -0.165, 0, -0.171, 0.083, -0.165], 0.0035, "rgba(45,15,15,0.85)", 1);
-    both((k) => blob(0.084 * k, -0.166, 0.012, 0.008, "rgba(50,20,15,0.45)"));
-    blob(0, -0.206, 0.045, 0.012, "rgba(70,35,25,0.3)");
-    blob(0, -0.255, 0.05, 0.03, "rgba(255,236,216,0.12)");
-    // stubble: a dense dusting of short dark hairs over the jaw, chin and upper lip
+    x.setTransform(S/1000,0,0,-S/1000,W/2,H/2);
+    x.fillStyle = "rgb("+sk+")"; x.fillRect(-350,-470,700,940);
+    const brow = "rgb("+hair+")", tilt = o.eyeBlack ? 8 : o.whiskers ? 4 : -3;
     if (o.whiskers) {
-      const inBeard = (px, py) => {
-        const ax = Math.abs(px), top = -0.09 + 0.02 * sstep(0.1, 0.24, ax) - 0.02 * sstep(0.08, 0.16, ax) * (1 - sstep(0.2, 0.26, ax));
-        if (py > top || ax > 0.29 || py < -0.34) return false;
-        if (ax < 0.088 && py < -0.141 && py > -0.196) return false;                // lips
-        if (ax < 0.052 && py > -0.12) return false;                                  // nose
-        return true;
-      };
-      if (o.whiskers === "stubble") { x.save(); x.filter = "blur(6px)"; x.fillStyle = rgba(hr, 0.1); x.beginPath(); x.ellipse(0, -0.2, 0.26, 0.13, 0, 0, TAU); x.fill(); x.restore(); }
-      x.save(); x.lineCap = "round";
-      for (let i = 0; i < 26000; i++) {
-        const px = (rnd() - 0.5) * 0.6, py = -0.34 + rnd() * 0.34;
-        if (!inBeard(px, py)) continue;
-        const edge = sstep(0, 0.04, Math.min(0.29 - Math.abs(px), -0.09 + 0.02 * sstep(0.1, 0.24, Math.abs(px)) - py));
-        x.strokeStyle = rgba(hr, (o.whiskers === "stubble" ? 0.15 : 0.21) * edge); x.lineWidth = 0.0012 + rnd() * 0.0008; x.beginPath();
-        const a = -Math.PI / 2 + (rnd() - 0.5) * 0.8 + px * 2, l = 0.002 + rnd() * 0.002;
-        x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
-      }
+      fill("M-317 40 Q-260 -142 -145 -160 L-101 -207 Q0 -227 101 -207 L145 -160 Q260 -142 317 40 L320 -450 H-320Z",
+        "rgba("+hair+","+(o.whiskers==="horseshoe" ? .84 : .27)+")");
+    }
+    for (const side of [-1,1]) {
+      x.save(); x.scale(side,1);
+      oval(160,-23,54,19,"rgba(179,63,27,.14)");
+      const eye = new Path2D("M49 42 Q102 86 185 73 Q171 4 92 13 Q62 17 49 42Z");
+      x.fillStyle="#fff5de"; x.fill(eye);
+      x.save(); x.clip(eye);
+      oval(110,48,36,42,ink);
+      oval(110,41,27,31,"#814330");
+      oval(110,52,24,31,"#151421");
+      oval(99,63,9,9,"#ffffff");
+      x.restore();
+      fill("M45 38 Q84 88 196 83 L182 62 Q113 80 45 38",ink);
+      fill("M34 "+(103-tilt)+" L143 139 Q181 146 208 112 L159 113 L46 "+(75-tilt)+"Z",brow);
+      if(o.eyeBlack) fill("M73 -12 L197 -1 L190 -29 L82 -39Z","#232130");
       x.restore();
     }
-    // an old-school horseshoe mustache: a thick bar over the lip that runs down past the corners of the mouth
-    if (o.whiskers === "horseshoe") {
-      x.save(); x.lineCap = "round";
-      for (let i = 0; i < 6000; i++) {
-        const leg = rnd() < 0.45, k = rnd() < 0.5 ? 1 : -1;
-        let px, py;
-        if (leg) { px = k * (0.072 + rnd() * 0.026); py = -0.14 - rnd() * 0.115; }
-        else { px = (rnd() - 0.5) * 0.17; py = -0.117 - rnd() * 0.03 - 0.008 * (Math.abs(px) / 0.085); }
-        const a = -Math.PI / 2 + (leg ? 0.08 * k : px * 4) + (rnd() - 0.5) * 0.35, l = 0.01 + rnd() * 0.012, t = rnd();
-        x.strokeStyle = t < 0.12 ? "rgba(255,240,225,0.18)" : rgba(hr.map((c) => Math.round(c * (0.7 + 0.6 * t))), 0.8);
-        x.lineWidth = 0.0016 + rnd() * 0.001; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
-      }
-      x.restore();
-    }
-    // eyes: almond whites, a detailed iris, lids, lashes and a catchlight
-    both((k) => {
-      const cx = 0.116 * k, cy = 0.056, ew = 0.059;
-      const ix = cx - k * ew, iy = cy - 0.003, ox = cx + k * ew, oy = cy + 0.003;
-      const top = [ix, iy, cx - k * ew * 0.45, cy + 0.030, cx + k * ew * 0.45, cy + 0.029, ox, oy];
-      const almond = () => { x.beginPath(); x.moveTo(ix, iy); x.bezierCurveTo(top[2], top[3], top[4], top[5], ox, oy); x.bezierCurveTo(cx + k * ew * 0.4, cy - 0.017, cx - k * ew * 0.4, cy - 0.017, ix, iy); x.closePath(); };
-      x.save(); almond(); x.fillStyle = "rgb(214,200,188)"; x.fill(); x.clip();
-      blob(ix + k * 0.004, iy, 0.014, 0.012, "rgba(200,105,95,0.55)");
-      blob(ox - k * 0.004, oy, 0.012, 0.012, "rgba(170,120,110,0.35)");
-      const icx = cx + k * 0.002, icy = cy + 0.003, R = 0.0245;
-      const gi = x.createRadialGradient(icx, icy, 0, icx, icy, R);
-      gi.addColorStop(0, rgba(ir.map((c) => Math.min(255, c * 0.9 + 10)), 1)); gi.addColorStop(0.55, rgba(ir.map((c) => Math.min(255, c * 1.15 + 12)), 1)); gi.addColorStop(0.85, rgba(ir.map((c) => c * 0.6), 1)); gi.addColorStop(1, "rgba(20,12,10,1)");
-      x.fillStyle = gi; x.beginPath(); x.arc(icx, icy, R, 0, TAU); x.fill();
-      for (let i = 0; i < 70; i++) { const a = rnd() * TAU; x.strokeStyle = rnd() < 0.5 ? "rgba(255,230,190,0.22)" : "rgba(10,5,0,0.3)"; x.lineWidth = 0.0008; x.beginPath(); x.moveTo(icx + Math.cos(a) * 0.008, icy + Math.sin(a) * 0.008); x.lineTo(icx + Math.cos(a) * R * 0.92, icy + Math.sin(a) * R * 0.92); x.stroke(); }
-      x.fillStyle = "rgb(8,6,6)"; x.beginPath(); x.arc(icx, icy, 0.0082, 0, TAU); x.fill();
-      const gl = x.createLinearGradient(0, cy + 0.03, 0, cy - 0.004); gl.addColorStop(0, "rgba(40,20,15,0.75)"); gl.addColorStop(1, "rgba(40,20,15,0)");
-      x.fillStyle = gl; x.fillRect(cx - 0.07, cy - 0.03, 0.14, 0.07);
-      x.fillStyle = "rgba(255,255,255,0.92)"; x.beginPath(); x.arc(icx - 0.006, icy + 0.007, 0.0032, 0, TAU); x.fill();
-      x.restore();
-      stroke(top, 0.0055, "rgba(28,14,10,0.95)");
-      for (let i = 0; i <= 20; i++) {
-        const t = 0.1 + 0.85 * (i / 20), m = 1 - t;
-        const px = m * m * m * top[0] + 3 * m * m * t * top[2] + 3 * m * t * t * top[4] + t * t * t * top[6], py = m * m * m * top[1] + 3 * m * m * t * top[3] + 3 * m * t * t * top[5] + t * t * t * top[7];
-        const a = Math.PI / 2 + k * (0.2 + 0.9 * t) * 0.6;
-        stroke([px, py, px + Math.cos(a) * 0.007 * k * 0 + k * 0.004 * t, py + 0.006], 0.0014, "rgba(20,10,8,0.85)");
-      }
-      stroke([ox, oy, cx + k * ew * 0.4, cy - 0.017, cx - k * ew * 0.4, cy - 0.017, ix, iy], 0.0022, "rgba(110,55,50,0.55)");
-      stroke([ix + k * 0.004, iy + 0.012, cx - k * ew * 0.3, cy + 0.045, cx + k * ew * 0.5, cy + 0.043, ox + k * 0.002, oy + 0.01], 0.0032, "rgba(70,35,25,0.4)", 2);
-      if (o.eyeBlack) { x.save(); x.filter = "blur(1px)"; x.fillStyle = "rgba(14,12,12,0.93)"; x.beginPath(); x.ellipse(0.126 * k, -0.014, 0.046, 0.013, -0.08 * k, 0, TAU); x.fill(); x.restore(); }
-    });
-    // brows: drawn hair by hair, thicker at the inner end
-    both((k) => {
-      const P0 = [0.036 * k, 0.094 + k*.002], P1 = [0.115 * k, 0.132], P2 = [0.192 * k, 0.106];
-      blob(0.11 * k, 0.115, 0.075, 0.013, rgba(hr, 0.3), 0.05 * k);
-      x.save(); x.lineCap = "round";
-      for (let i = 0; i < 900; i++) {
-        const t = rnd(), m = 1 - t, bx = m * m * P0[0] + 2 * m * t * P1[0] + t * t * P2[0], by = m * m * P0[1] + 2 * m * t * P1[1] + t * t * P2[1];
-        const th = 0.027 * (1 - 0.65 * t), off = (rnd() - 0.5) * th;
-        const along = Math.atan2(2 * m * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]), 2 * m * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]));
-        const up = k > 0 ? Math.PI / 2 - 0.35 : Math.PI / 2 + 0.35, a = up * (1 - sstep(0.05, 0.5, t)) + along * sstep(0.05, 0.5, t) + (rnd() - 0.5) * 0.4;
-        const l = 0.008 + rnd() * 0.008;
-        x.strokeStyle = rgba(hr.map((c) => Math.round(c * (0.8 + 0.5 * rnd()))), 0.75); x.lineWidth = 0.0013 + rnd() * 0.0008;
-        x.beginPath(); x.moveTo(bx, by + off - 0.003); x.lineTo(bx + Math.cos(a) * l * (k > 0 ? 1 : 1), by + off - 0.003 + Math.sin(a) * l); x.stroke();
-      }
-      x.restore();
-    });
-    // wrap into the head's texture: straight ahead in the middle, out to FACE_TH at the edge; linear colour, fine skin grain
+    fill("M-34 -67 L2 -80 L40 -65 L13 -93 L-13 -92Z","rgba(86,34,23,.58)");
+    fill(o.eyeBlack ? "M-93 -145 Q3 -162 95 -122 Q59 -180 -93 -145" :
+      "M-83 -157 Q-21 -133 81 -148 Q-5 -152 -83 -157",ink);
+    if(o.whiskers==="horseshoe") fill("M-119 -174 Q-91 -98 0 -109 Q90 -98 119 -174 L74 -138 L0 -128 L-74 -138Z",brow);
+    // wrap into the head's texture: straight ahead in the middle, out to FACE_TH at the edge; linear colour
     const src = x.getImageData(0, 0, W, H).data, T = 512, out = canvas(T, T), ox = out.getContext("2d"), img = ox.createImageData(T, T), d = img.data;
     const lin = new Float32Array(256); for (let i = 0; i < 256; i++) lin[i] = Math.pow(i / 255, 2.2) * 255;
     for (let py = 0; py < T; py++) for (let px = 0; px < T; px++) {
@@ -966,9 +863,9 @@
       const cx = Math.round(W / 2 + fx * S), cy = Math.round(H / 2 - fy * S), w = 1 - sstep(1.2, 1.5, th);
       let R = sk[0], G = sk[1], B = sk[2];
       if (cx >= 0 && cy >= 0 && cx < W && cy < H && w > 0) { const si = (cy * W + cx) * 4; R += (src[si] - R) * w; G += (src[si + 1] - G) * w; B += (src[si + 2] - B) * w; }
-      const n = 1 + 0.05 * (Math.sin(px * 12.9898 + py * 78.233) * 43758.5453 % 1);
+
       const o4 = (py * T + px) * 4;
-      d[o4] = Math.min(255, lin[R | 0] * n); d[o4 + 1] = Math.min(255, lin[G | 0] * n); d[o4 + 2] = Math.min(255, lin[B | 0] * n); d[o4 + 3] = 255;
+      d[o4] = Math.min(255, lin[R | 0]); d[o4 + 1] = Math.min(255, lin[G | 0]); d[o4 + 2] = Math.min(255, lin[B | 0]); d[o4 + 3] = 255;
     }
     ox.putImageData(img, 0, 0); return out;
   }
@@ -976,50 +873,23 @@
   function headGeo(rows = 120, columns = 100) {
     const g = sphere(1, rows, columns);
     const E = (x, x0, sx, y, y0, sy) => Math.exp(-((x - x0) * (x - x0)) / (sx * sx) - ((y - y0) * (y - y0)) / (sy * sy));
-    const lineD = (x, y, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1); return Math.hypot(x - ax - vx * t, y - ay - vy * t); };
     for (let o = 0; o < g.p.length; o += 3) {
       let x = g.p[o], y = g.p[o + 1], z = g.p[o + 2];
       { const th = Math.acos(clamp(z, -1, 1)), d = Math.hypot(x, y), r = Math.min(th / FACE_TH, 1), vi = (o / 3) * 2;
         g.u[vi] = 0.5 + (d > 1e-6 ? x / d : 0) * r * 0.5; g.u[vi + 1] = 0.5 + (d > 1e-6 ? y / d : -1) * r * 0.5; }
       const front = sstep(0.05, 0.6, z), ax = Math.abs(x);
-      // skull and jaw: a narrower lower face, a defined jaw corner, a flatter underside, flatter back
-      if (y < -0.25) { const k = (-y - 0.25) / 0.75; x *= 1 - (0.16 * k + 0.16 * k * k) * (0.68 + 0.32 * front); z *= 1 - 0.1 * k; }
-      // Carry the lower jaw forward under the mouth, then round into the neck.
-      const jaw = sstep(-.22,-.83,y);
-      z += .19 * jaw * front;
-      y -= .09 * jaw * front;
-      if (y < -.84) y = -.84 + (y + .84) * .57;
-      [y, z] = skull(y, z);
-      x -= 0.02 * E(y, 0.28, 0.18, z, 0.45, 0.2) * Math.sign(x); // temples
-      if (z > 0) z += 0.2 * (1 - z) * sstep(0.05, 0.55, z) * (1 - sstep(0.75, 1, ax)) * (y > -0.65 ? 1 : 0.5); // a flatter front to the face, sides turning sharper
-      x += 0.025 * Math.sign(x) * E(y, -0.5, 0.13, z, 0.15, 0.35) * sstep(0.4, 0.7, ax);                     // the corner of the jaw
-      x += 0.014 * Math.sign(x) * E(y, -0.02, 0.12, z, 0.45, 0.25);                                          // cheekbones, side on
-      // the face (front only). yf: features sit higher, eyes at the middle of the head like a real skull
-      const yf = y - 0.14;
-      let dz = 0;
-      dz += 0.055 * E(ax, 0.36, 0.26, yf, 0.17, 0.055) + 0.06 * E(ax, 0, 0.14, yf, 0.14, 0.06);          // brow ridge and glabella
-      const sock = E(ax, 0.38, 0.15, yf, -0.01, 0.1); dz -= 0.049 * sock;                                    // eye sockets
-      dz += 0.023 * E(ax, 0.38, 0.16, yf, 0.075, 0.035);
-      dz += .017 * E(ax,.37,.125,yf,.01,.052);                                                   // upper lid fold
-      dz -= 0.025 * E(ax, 0.36, 0.12, yf, -0.12, 0.03);                                                   // under-eye
-      const cheek = E(ax, 0.56, 0.15, yf, -0.17, 0.11); dz += 0.036 * cheek; x += 0.014 * cheek * Math.sign(x) * front; // cheekbones
-      dz += 0.06 * E(ax, 0.3, 0.17, yf, -0.27, 0.13);                                                     // fleshy mid-cheek beside the nose
-      dz -= 0.025 * E(ax, 0.55, 0.09, yf, -0.45, 0.1);                                                    // cheek hollow
-      const bridge = Math.exp(-(ax * ax) / (0.096 * 0.096)) * sstep(0.14, -0.05, yf) * sstep(-0.42, -0.3, yf);
-      dz += bridge * (0.065 + 0.125 * clamp((0.1 - yf) / 0.4, 0, 1));                                        // nose bridge, rising to the tip
-      dz += 0.083 * E(ax, 0, 0.11, yf, -0.31, 0.075);                                                        // nose tip
-      dz += 0.08 * E(ax, 0.15, 0.065, yf, -0.335, 0.05);                                                  // nostril wings
-      const nos = E(ax, 0.09, 0.035, yf, -0.385, 0.016); dz -= 0.025 * nos;                                // nostrils
-      dz -= 0.014 * E(ax, 0, 0.022, yf, -0.43, 0.035);                                                    // philtrum
-      const nl = Math.exp(-(lineD(ax, yf, 0.22, -0.34, 0.34, -0.6) ** 2) / 0.0007); dz -= 0.009 * nl;    // smile lines
-      const ul = E(ax, 0, 0.24, yf, -0.475, 0.03) * (1 + 0.25 * E(ax, 0.08, 0.05, yf, -0.47, 0.03)), ll = E(ax, 0, 0.21, yf, -0.56, 0.036);
-      dz += 0.028 * ul + 0.034 * ll;                                                                         // lips, with a cupid's bow
-      const ml = E(ax, 0, 0.26, yf, -0.515, 0.011); dz -= 0.035 * ml; dz -= 0.03 * E(ax, 0.27, 0.035, yf, -0.52, 0.03); // mouth line, corners
-      dz -= 0.03 * E(ax, 0, 0.14, yf, -0.65, 0.035);                                                      // under the lower lip
-      dz += 0.067 * E(ax, 0, 0.31, yf, -0.76, 0.115) - 0.012 * E(ax, 0, 0.02, yf, -0.8, 0.05);               // chin, faint cleft
-      z += dz * front;
-      // The painted texture supplies the fine details. Keep only broad jaw shading here.
-      const shade = y < -0.6 ? 0.85 + 0.15 * sstep(-0.1, 0.5, z) : 1;
+      // Broad planes and a compact chin. Match the hair shell above the ears.
+      const jaw = sstep(-.17,-.86,y);
+      x *= 1-.115*jaw;
+      z += front*(.16*jaw+.18*(1-z));
+      [y,z] = skull(y,z);
+      if(y<-.62) y = -.62+(y+.62)*.65;
+      const bridge = E(ax,0,.122,y,-.04,.205);
+      const tip = E(ax,0,.16,y,-.14,.092);
+      const cheek = E(ax,.55,.31,y,-.13,.21);
+      const chin = E(ax,0,.46,y,-.58,.19);
+      z += front*(.104*bridge+.108*tip+.045*cheek+.085*chin);
+      const shade = 1-.18*sstep(-.49,-.84,y);
       g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z; g.c[o] = g.c[o + 1] = g.c[o + 2] = shade;
     }
     return smoothNormals(g);
@@ -1392,9 +1262,9 @@
     add("belt", m.tube, belt);
     add("neck", m.neck, skin);
     if (o.face) {
-      const fk = JSON.stringify([look.skin, look.hair, look.iris, look.whiskers, !!look.eyeBlack]);
+      const fk = JSON.stringify([look.skin, look.hair, look.whiskers, !!look.eyeBlack]);
       st.faceTex = st.faceTex || {};
-      st.faceTex[fk] = st.faceTex[fk] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, iris: look.iris, whiskers: look.whiskers, eyeBlack: look.eyeBlack }), true);
+      st.faceTex[fk] = st.faceTex[fk] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, whiskers: look.whiskers, eyeBlack: look.eyeBlack }), true);
       add("head", m.head, mat({ tex: st.faceTex[fk], surf: 3, spec: 0.035, shin: 24 }));
     } else add("head", m.head, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.04, 0.02, 0.015] }));
     add("lid", look.helmet ? m.helmet : m.cap, lid); add("brim", m.bill, lid);
