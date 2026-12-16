@@ -744,3 +744,33 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 }
 .steady *, .steady *::after, .steady *::before { animation-duration: .01ms!important; transition-duration: .01ms!important; animation-delay: 0s!important; }
 .steady #call.is-on { animation: none!important; opacity: 1; }
+
+/* Ballpark broadcast package */
+#broadcast { position:absolute; z-index:4; pointer-events:none; transform:translateY(-100%); padding:0 5%; box-sizing:border-box; color:white; --trim:#85e5ff; }
+#broadcast.gold { --trim:#ffcb56; }
+.dg-lower {
+  width:fit-content; max-width:100%; padding:9px 27px 9px 14px; box-sizing:border-box;
+  background:linear-gradient(105deg,#061329 30%,#07162edb 82%,transparent),var(--ta);
+  border-left:5px solid var(--trim); clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%);
+  animation:dg-slide-in .26s ease-out both; text-transform:uppercase;
+}
+.dg-lower small,.dg-lower span { display:block; font:800 11px/1.3 system-ui; letter-spacing:.07em; }
+.dg-lower small { color:var(--trim); letter-spacing:.14em; }
+.dg-lower strong { display:block; font:italic 900 clamp(22px,4vw,36px)/1.14 var(--display); margin:2px 0; }
+@keyframes dg-slide-in { from { opacity:0; transform:translateX(-32px); } }
+.dg-wipe.cinema .dg-wipe-a {
+  background:radial-gradient(ellipse at 45% 0%,#ffffff40,transparent 53%),
+    repeating-linear-gradient(90deg,transparent 0 34px,#ffffff09 34px 36px),
+    linear-gradient(90deg,var(--ta) 14%,#051226 38% 65%,var(--ta) 87%);
+}
+.cinema .dg-wipe-t b { display:block; margin-bottom:12px; font:800 clamp(11px,1.6vw,18px)/1.2 system-ui; letter-spacing:.24em; }
+.cinema .dg-wipe-t small { color:#ffdc82; }
+.victory .dg-wipe-t { color:#ffda78; text-shadow:0 4px #7b410e,0 0 26px #ffad4055; }
+.victory .dg-wipe-t b,.victory .dg-wipe-t small { color:white; text-shadow:0 2px #07152c; }
+@media(max-height:480px) {
+  .dg-lower { padding:4px 20px 4px 8px; }
+  .dg-lower strong { font-size:18px; }
+  .dg-lower small,.dg-lower span { font-size:9px; }
+}
+/* The cutaway carries its own score. Keep the pre-play count out of frame. */
+#play:has(#broadcast:not([hidden])) :is(#sit,#sitHands,#abTag,#pstrip) { visibility:hidden; }

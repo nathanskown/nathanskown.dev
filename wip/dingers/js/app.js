@@ -127,6 +127,7 @@
     cast(cur?.ab, game?.key);
     ringAt({}, null);
     zoneAt({}, null);
+    $("broadcast").hidden = true;
     if (cur?.rep) endReplay();
     say("Graphics interrupted. Switched to the 2D field.");
   });
@@ -218,6 +219,7 @@
     for (const id of ["home", "play", "day", "club"]) $(id).hidden = id !== screen;
     app.dataset.screen = screen;
     // leaving the at-bat: drop the two-strike badge, so its text isn't left behind for screen readers
+    if (screen !== "play") $("broadcast").hidden = true;
     if (screen !== "play") document.querySelectorAll(".dg-swb.is-nudge").forEach((b) => { b.classList.remove("is-nudge"); b.removeAttribute("aria-description"); });
     if (stage) {
       if (screen === "home") stage.shot("home");
@@ -226,14 +228,42 @@
     }
   }
   // a broadcast wipe; the callback runs while the screen is covered
+  const featured = () => game && (isInn() || game.mode === "daily");
+  // Graphics live only for their shot. Input always cuts straight back to gameplay.
+  function lowerThird(tag, title, stats, gold = false) {
+    const box = $("broadcast");
+    $("cutTag").textContent = tag;
+    $("cutTitle").textContent = title;
+    $("cutStats").textContent = stats;
+    box.classList.toggle("gold",gold);
+    box.hidden = false;
+  }
+  function moundShot() {
+    if (!featured() || reduceMQ.matches || !stage || phase !== "idle") return;
+    const arm = isInn() ? I.armFor(game.sc,game.gs.inn) : game.sc;
+    stage.shot("mound");
+    lowerThird(isInn() ? "Bottom " + ordinal(game.gs.inn) : modeName(),
+      arm.kind, [arm.ph + "HP", arm.velo + " MPH", ...Object.keys(arm.mix).filter(k => arm.mix[k] > 0)].join(" · "));
+  }
   function wipe(text, sub, mid) {
     if (reduceMQ.matches) { if (mid) mid(); return; }
     const w = $("wipe");
-    $("wipeT").innerHTML = esc(text) + (sub ? `<small>${esc(sub)}</small>` : "");
+    const final = !!mid && featured();
+    const won = final && game.gs.end === "win";
+    const park = game?.sc?.park && S.parks.byId[game.sc.park]?.name;
+    const tag = final ? modeName() : featured() ? park || "Dingers" : "";
+    w.classList.toggle("cinema", !!featured());
+    w.classList.toggle("victory", !!won);
+    if (final) {
+      text = won ? (game.log.at(-1)?.res.walkoff ? "Walk-off win" : "Victory") : game.gs.end === "tie" ? "Tie game" : "Final";
+      sub = myTeam().id + "  " + game.gs.us + "  –  " + game.gs.them + "  " + oppTeam.id;
+    }
+    $("wipeT").innerHTML = (tag ? `<b>${esc(tag)}</b>` : "") + esc(text) + (sub ? `<small>${esc(sub)}</small>` : "");
     w.classList.remove("is-on"); void w.offsetWidth; w.classList.add("is-on");
     SND.play("swish");
     if (mid) setTimeout(mid, 480);
-    setTimeout(() => w.classList.remove("is-on"), 1300);
+    clearTimeout(wipe.timer);
+    wipe.timer = setTimeout(() => w.classList.remove("is-on"), 1300);
   }
 
   /* ---------- home ---------- */
@@ -258,7 +288,7 @@
     };
     if (location.protocol === "file:" || !self.Worker) return finish();
     try {
-      worker = new Worker("js/odds-worker.js?v=dugout26");
+      worker = new Worker("js/odds-worker.js?v=cinema27");
       worker.onmessage = e => finish(e.data);
       worker.onerror = e => { e.preventDefault(); finish(); };
       worker.postMessage(key);
@@ -430,7 +460,7 @@
     const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : "Their closer is in"}: a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
     const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." : "") :
       behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : " Score one and it's over.";
-    coach(`Bottom ${ordinal(n)}`, did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, () => {}, "Batter up");
+    coach(`Bottom ${ordinal(n)}`, did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
     const sequence = $("sequence");
     sequence.hidden = false;
     sequence.replaceChildren(...top.plays.map((play, i) => {
@@ -486,7 +516,7 @@
     const newBatter = !cur || cur.ab.bi !== ab.bi || o.first;
     const pk = game.picks || store; // practice keeps its own guess and swing for the whole game; the daily game saves them
     cur = { ab, sit: tut || showc ? "" : pk.sit || "", power: tut || showc ? true : pk.power !== false, lift: showc || (!tut && pk.power !== false && !!pk.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
-    setPhase("idle"); paused = null;
+    setPhase("idle"); paused = null; $("broadcast").hidden = true;
     $("result").hidden = true; $("pauseBox").hidden = true; $("call").classList.remove("is-on");
     cast(ab, game.key || "tutorial");
     renderSit(ab); renderControls(); renderDots();
@@ -510,7 +540,7 @@
     if (showc) $("coach").hidden = true;
     else if (o.half) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") inningCard(o.half); }, delay);
     else if (tut) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(`Lesson ${game.ti + 1}`, TUT[game.ti].before, () => {}); }, delay);
-    else if (o.first) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(game.sc.title, `${game.mode === "practice" && game.sc.park ? `At ${S.parks.byId[game.sc.park].name}. ` : ""}${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, () => {}, "Play ball"); }, delay);
+    else if (o.first) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(game.sc.title, `${game.mode === "practice" && game.sc.park ? `At ${S.parks.byId[game.sc.park].name}. ` : ""}${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, moundShot, "Play ball"); }, delay);
     else if (o.note) coach("Heads up", o.note, () => {});
     else $("coach").hidden = true;
     say(`${tut ? "Lesson " + (game.ti + 1) : "Batter " + (ab.bi + 1)}. ${innLabel(ab)}, ${ab.outs} out, count ${ab.count}. Score ${ab.us} to ${ab.them}.`);
@@ -615,6 +645,8 @@
     cur.idealAt = cur.releaseAt + cur.flight;
     cur.endAt = cur.releaseAt + cur.flight * 1.12;
     cur.coachPaused = false; cur.sfx = {};
+    $("broadcast").hidden = true;
+    $("wipe").classList.remove("is-on");
     setPhase("windup");
     if (game.mode === "daily") { game.day.pending = { ab: cur.ab, rookie: !!store.rookie }; save(); }
     renderControls();
@@ -706,7 +738,9 @@
   /* ---------- the replay: a homer or a walk-off hit once more, slowly, from beside the plate ---------- */
   const REP_PRE = 230, REP_SLOW = 0.2, REP_LINGER = 600, REP_FAST = 0.9, REP_HOLD = 450; // real ms before contact and its speed, ms on screen spent slow after it, then the speed the ball is followed at
   function startReplay(now) {
+    $("broadcast").hidden = true;
     cur.rep = { t0: now, uW: stage.play && stage.play.uW, homer: cur.out.res.kind === "HR" }; $("call").classList.remove("is-on"); $("replay").hidden = false;
+    $("replay").firstElementChild.textContent = "Replay";
     stage.shot("replay"); say("Replay");
   }
   function endReplay() { if (!cur || !cur.rep || phase !== "after") return; $("replay").hidden = true; cur.rep = null; afterPitch(); }
@@ -719,7 +753,18 @@
       let left = air - land;
       if (cur.rep.homer) for (let leg = 0; leg < stage.trotLegs.length; leg++) {
         const ms = stage.trotLegs[leg].ms + (leg === stage.trotLegs.length - 1 ? 500 : 0); // a beat on the plate at the end
-        if (left < ms) { st.swing = 1; st.trot = { leg }; return st; }
+        if (left < ms) {
+          st.swing = 1; st.trot = { leg, progress: left/ms };
+          if (featured()) {
+            st.bars = .46;
+            if (leg === 2) st.cheer = left/1000;
+            if (cur.rep.leg !== leg) {
+              cur.rep.leg = leg;
+              $("replay").firstElementChild.textContent = ["First base", "Second base", "Coming home"][leg];
+            }
+          }
+          return st;
+        }
         left -= ms;
       }
       endReplay(); return playState(now);
@@ -788,7 +833,9 @@
     else if (r.hit) SND.play("roar", ["2B", "3B"].includes(r.kind) ? "extra" : false);
     else if (r.kind === "KL" || r.kind === "CS") SND.play("ump");
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
-    showCall(cur.call, cur.bb ? Math.min(900, cur.bb.dur * 0.55) : 0);
+    cur.feature = !!(featured() && stage && !reduceMQ.matches && !store.shortReplay && cur.bb?.dur &&
+      !cur.bb.foul && r.hit && (r.walkoff || r.kind === "HR" || r.runs || r.kind === "3B"));
+    if (!cur.feature) showCall(cur.call, cur.bb ? Math.min(900, cur.bb.dur * 0.55) : 0);
     const endsPA = r.paEnd || cur.out.gs.over || tut;
     renderControls();
     const running = (cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches) || !!cur.walk; // let the runners (and a walked batter) finish their trip
@@ -812,6 +859,7 @@
   }
   // the ball has landed: next pitch, the batter's card, or the lesson's feedback
   function afterPitch() {
+    $("broadcast").hidden = true;
     const r = cur.out.res;
     if (game.mode === "tutorial") {
       setPhase("result"); renderDots();
@@ -906,6 +954,21 @@
               }
             }
           }
+          if (cur.feature && u >= 1 && now < cur.resultAt) {
+            const r = cur.out.res;
+            if (!cur.sfx.follow) {
+              cur.sfx.follow = true;
+              const gold = r.walkoff || cur.bb.hr;
+              if (stage) stage.shot("follow", {gold});
+              const title = r.walkoff && cur.bb.hr ? "Walk-off homer" : cur.call.text;
+              const stats = [r.dist && r.dist+" FT", r.ev && Math.round(r.ev)+" MPH", r.la != null && Math.round(r.la)+"°"].filter(Boolean);
+              lowerThird(myTeam().id+" "+cur.out.gs.us+"  –  "+cur.out.gs.them+" "+oppTeam.id, title, stats.join(" · "), gold);
+              SND.play("swish");
+              say(title + ". " + cur.call.sub);
+            }
+            st.cheer = Math.max(0,(now-cur.afterAt-cur.bb.dur)/1000);
+            st.bars = .38;
+          }
           st.shake = u < 0.15 && cur.input.power && !reduceMQ.matches ? 0.25 * (1 - u / 0.15) : 0;
           if ((cur.bb.hr || cur.out.res.walkoff) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); playLater("boom", 700); if (stage && !reduceMQ.matches) stage.fireworks(); }
           st.excite = cur.deep && u < .97 ? .18 + .46*u : cur.out.res.hit ? (cur.bb.hr || cur.out.res.walkoff ? 1 : 0.6) : 0;
@@ -973,6 +1036,13 @@
     if (scr === "play") { // the tap target is exactly the open part of the field
       const m = $("main").getBoundingClientRect(), f = $("field").style;
       f.left = v.x - m.left + "px"; f.top = v.y - m.top + "px"; f.width = v.w + "px"; f.height = v.h + "px";
+      if (stage?.shotState?.name === "mound" && phase === "idle") st.bars = .32;
+      if (!$("broadcast").hidden && !["mound","follow"].includes(stage?.shotState?.name)) $("broadcast").hidden = true;
+      if (!$("broadcast").hidden) {
+        const strip = $("broadcast").style;
+        strip.left = (v.x - m.left) + "px"; strip.width = v.w + "px";
+        strip.top = (v.y-m.top+v.h-12) + "px";
+      }
       const call = $("call").style; call.top = v.y - m.top + v.h * 0.26 + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px";
       if (cur && cur.rep) { const q = $("replay").style; q.left = v.x - m.left + v.w / 2 + "px"; q.top = v.y - m.top + v.h - 58 + "px"; }
     }
@@ -989,6 +1059,7 @@
         sv = frame.idleView;
       } else frame.idleView = null;
       stage.setView(sv, !frame.started); frame.started = true;
+      st.cinema = featured() && !reduceMQ.matches;
       st.camera = store.camera;
       st.replayView = store.replayView;
       st.quality = store.graphics === "eco" ? .85 : store.graphics === "detail" ? 2 : quality;
@@ -1036,7 +1107,7 @@
   function zoneAt(st, out) { // a faint strike zone on the plate while you hit
     const z = $("zone");
     const on = out && cur && app.dataset.screen === "play" && (phase === "idle" || phase === "windup" || phase === "flight") && $("result").hidden
-      && !(stage && stage.shotState && (stage.shotState.name === "walkup" || stage.shotState.name === "intro")); // not over the batter's back on the walk-up
+      && !(stage && stage.shotState && (stage.shotState.name === "walkup" || stage.shotState.name === "intro" || stage.shotState.name === "mound")); // not over the batter's back on the walk-up
     z.classList.toggle("is-on", !!on);
     if (!on) return;
     const Z = S.ZONE, mr = $("main").getBoundingClientRect(), cv = field && $("cv").getBoundingClientRect();

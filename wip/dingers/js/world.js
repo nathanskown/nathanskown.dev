@@ -1916,7 +1916,7 @@
 
   // the batter out of the box: down the line to the base the rules give him (a home run is a trot all the way round,
   // an out peels off past first). The bat is left lying by the plate.
-  SP.batterRun = function (bb, dt) {
+  SP.batterRun = function (bb, dt, cheer) {
     const B = this.batter, r = this.bRun, R = this.ab && this.ab.bh !== "L", box = [R ? -3.2 : 3.2, 0.4];
     const to = { "1B": 1, "2B": 2, "3B": 3, HR: 4 }[bb.bk] || 1, hr = bb.bk === "HR", pl = bb.walk ? null : this.play, out = !bb.reach && !(pl && pl.force);
     if (!r.dropped && B.bat && B.batEnds) { // let go of the bat: it lands across the front of the box
@@ -1942,7 +1942,15 @@
     B.look.flapSide = R ? 1 : -1; // in the box a left-handed hitter is a mirror image; on the bases he isn't, so his flap moves with him
     B.place(P(at[0], at[1], 0), r.yaw, false);
     const ready = readyPose(this.time, 0.5), bk = bb.trot || hr ? 0.7 : 0.9;
-    B.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, bk), clamp(r.vk * 3, 0, 1)) : ready);
+    const stride = r.vk > .05 ? lerpPose(ready, runPose(r.ph, bk), clamp(r.vk*3,0,1)) : ready;
+    if (cheer != null) {
+      const lift = sm(cheer/.35), pump = sm((cheer-.36)/.25) - sm((cheer-.61)/.24);
+      stride.tHand = V.lerp(stride.tHand, [-1.04,6.32-.95*pump,.52],lift);
+      stride.lean *= 1-.75*lift;
+      stride.head += .32*lift;
+      stride.tilt += .07*lift;
+    }
+    B.pose(stride);
   };
 
   // who goes after the ball, who covers each bag, and when every catch and throw happens
@@ -2261,11 +2269,28 @@
       const b = (a, b2, c, d2, u) => { const v = 1 - u; return V.add(V.add(V.mul(a, v * v * v), V.mul(b2, 3 * v * v * u)), V.add(V.mul(c, 3 * v * u * u), V.mul(d2, u * u * u))); };
       eye = b(p0, p1, p2, p3, k); at = V.lerp(P(0, 30, 2), pl.at, sm(t / d)); fov = lerp(38, pl.fov, k);
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
+    } else if (s.name === "mound") {
+      // Long lens from the first/third-base well. Pitch immediately overrides it.
+      const side = this.ab?.ph === "L" ? -1 : 1;
+      const u = sm(t/2.2);
+      eye = P(side*lerp(9,5,u),lerp(43,45,u),lerp(3,4.1,u));
+      at = P(0,60.5,4.05); fov = 25;
+      if (t >= 2.2) this.shot("plate");
+    } else if (s.name === "follow" && this.batter) {
+      // Low rail camera travels with the runner, easing around the outside shoulder.
+      const b = this.batter.pos, u = sm((st.cheer || 0)/1.5);
+      const yaw = this.batter.yaw + lerp(.77,.28,u);
+      const radius = lerp(13.8,11.4,u);
+      eye = V.add(b,[Math.sin(yaw)*radius,lerp(2.15,3.65,u),Math.cos(yaw)*radius]);
+      at = V.add(b,[0,3.45,0]); fov = 34;
     } else if (s.name === "walkup") { // a new batter: close on his back so the name and number read, then glide to the plate view
       const b = this.batter ? this.batter.pos : P(-3.2, 0.4, 0), sd = this.ab && this.ab.bh === "L" ? -1 : 1, hold = s.hold || 2, d = hold + 0.9;
       const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera);
       let e0, e1, a0, a1, f0;
-      if (s.v) { e0 = [-sd * 6.4, 2.2, -2.4]; e1 = [-sd * 6.9, 4.6, -1.2]; a0 = [0, 4.1, 0]; a1 = [0, 4.7, 0]; f0 = 34; } // low, rising past the number to the name
+      if (st.cinema && this.ab?.bi % 3 === 2) {
+        e0 = [sd*8.6,2.65,-5]; e1 = [sd*7.4,4.15,-4];
+        a0 = [0,4.05,0]; a1 = [0,4.58,0]; f0 = 28;
+      } else if (s.v) { e0 = [-sd * 6.4, 2.2, -2.4]; e1 = [-sd * 6.9, 4.6, -1.2]; a0 = [0, 4.1, 0]; a1 = [0, 4.7, 0]; f0 = 34; } // low, rising past the number to the name
       else { e0 = [-sd * 7.4, 4.9, 3.2]; e1 = [-sd * 5.6, 4.7, 1.1]; a0 = [0, 4.5, 0.2]; a1 = [0, 4.4, 0]; f0 = 30; } // over the shoulder, pushing in
       const back = aspect < 1 ? 1.45 : 1; // tall phone screens: step back so the jersey, not the legs, fills the frame
       eye = V.add(V.add(b, V.lerp(e0, e1, eio(u)).map((v, i) => (i === 1 ? v + (back - 1) * 0.8 : v * back))), handheld(0.4));
@@ -2303,6 +2328,15 @@
     } else if (s.name === "replay" && st.trot && this.bRun && this.bRun.at) { // rounding the bases: three quick cuts from inside the diamond
       const T = TROT[st.trot.leg], b = this.bRun.at, tall = aspect < 1 ? 1.12 : 1;
       eye = V.add(P(T.eye[0], T.eye[1], T.eye[2]), handheld(0.5)); at = P(b[0], b[1], 3.1); fov = T.fov * tall;
+      if (st.cinema) {
+        const u = sm(st.trot.progress);
+        if (st.trot.leg === 0) eye = P(lerp(37,44,u),lerp(68,81,u),lerp(2.1,4,u));
+        if (st.trot.leg === 1) eye = P(lerp(20,-17,u),100,lerp(19,9,u));
+        if (st.trot.leg === 2) {
+          eye = P(lerp(9,4,u),lerp(-19,-14,u),lerp(2.4,4,u));
+          at = P(b[0],b[1],3.6); fov = 33*tall;
+        }
+      }
     } else if (s.name === "replay") { // slowly at the plate from the batter's open side, then up and after the ball
       const sd = this.ab && this.ab.bh === "L" ? -1 : 1, far = aspect < 1 ? 1.15 : 1, air = st.since || 0; // air: ms since contact, as shown
       const low = V.add(P(sd * 15 * far, 5.5 * far, 3.1), V.mul([sd * -1.2, 0.3, 0.6], clamp(t / 3, 0, 1))), plate = P(sd * -0.9, 0.9, 3.3);
@@ -2362,8 +2396,9 @@
     // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
     // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
     const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? (st.trot ? 0 : 0.8 * (1 - sm((st.since || 0) / 300))) : s.name === "plate" ? 0.45 : 0, pp = this.r.post;
-    pp.dof = lerp(pp.dof || 0, dofGoal, 1 - Math.exp(-dt * 6));
-    pp.focus = s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
+    const portrait = s.name === "follow" || s.name === "mound";
+    pp.dof = lerp(pp.dof || 0, portrait ? .64 : dofGoal, 1 - Math.exp(-dt * 6));
+    pp.focus = portrait || s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
     const widen = s.name === "mug" ? 1 : k; // a face close-up stays tight; every other shot fills the open part of the screen
     this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * widen)) / D2R;
     this.cam.shift = [((vw.x + vw.w / 2) / W) * 2 - 1, 1 - ((vw.y + vw.h / 2) / H) * 2];
@@ -2449,7 +2484,7 @@
         }
         if (st.replay != null) this.bRun = null; // the showcase replay puts him back in the box
         const bdt = st.trot || this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age += bdt;
-        if (fb && this.bRun && !st.replay && this.bRun.age > 0.32) { this.batterRun(fb, bdt); }
+        if (fb && this.bRun && !st.replay && this.bRun.age > 0.32) { this.batterRun(fb, bdt, st.cheer); }
         else {
         this.batter.look.flapSide = 1;
         let q = batterPose(load, st.swing == null ? null : st.swing, pz);
@@ -2572,9 +2607,19 @@
     this.runTrain(st.reducedMotion ? 0 : dt); this.flyBarrel(dt * (st.slow || 1));
     // camera
     this.direct(dt, st);
+    if (st.cheer != null && this.batter && !st.reducedMotion) {
+      if (!this.cheering) {
+        const b = this.batter.pos;
+        for (const sign of [-1,1]) this.burst(V.add(b,[sign*4,1.7,-2]),28,{
+          speed: 12, cols: [this.teamB,[1,.68,.14],[1,.96,.74]], g: 17, drag: 1.1,
+          life: 1.3, size: .13, a: 2.2
+        });
+      }
+      this.cheering = true;
+    } else this.cheering = false;
     // The virtual batting camera looks through the battery to keep low strikes visible.
     const shot = this.shotState;
-    const cutaway = shot && (shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
+    const cutaway = shot && (shot.name === "follow" || shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
       (shot.name === "track" && this.time - shot.t0 < 0.28));
     if (this.ump && this.hidOthers !== cutaway) { this.hidOthers = cutaway; this.ump.hide(cutaway); this.catcher.hide(cutaway); }
     // Cull the entire player from the current shot, never just his uniform from
