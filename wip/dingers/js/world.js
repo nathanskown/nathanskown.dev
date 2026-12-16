@@ -62,7 +62,7 @@
     }
     return best;
   }
-  const CONTACT = 0.42, SWEET = 2.05; // how far into the swing the bat meets the ball, and how far up the bat (ft from the hands)
+  const CONTACT = 0.42, SWEET = 2.33; // how far into the swing the bat meets the ball, and how far up the bat (ft from the hands)
   const batDir = (az, el) => [Math.sin(az * D2R) * Math.cos(el * D2R), Math.sin(el * D2R), Math.cos(az * D2R) * Math.cos(el * D2R)];
 
   // batter (right-handed, local: +z = facing the plate, +x = toward the pitcher)
@@ -89,7 +89,6 @@
     return out;
   }
   // pull the bat's sweet spot onto the ball through the contact window, so the barrel and the ball occupy the same point
-  const BAT_SWEET = 2.33; // feet along the bat from the hands to the meat of the barrel (the mesh is longer than the skeleton segment)
   function meetBall(q, u, ball) {
     if (!ball || u == null) return q;
     const k = 1 - clamp(Math.abs(u - 0.46) / 0.2, 0, 1);
@@ -97,7 +96,7 @@
     const hand0 = q.hand, to = V.sub(ball, hand0), dist = V.len(to);
     if (dist < 0.15) return q;
     const dirWant = V.mul(to, 1 / dist);
-    const hand = V.lerp(hand0, V.sub(ball, V.mul(dirWant, BAT_SWEET)), k);
+    const hand = V.lerp(hand0, V.sub(ball, V.mul(dirWant, SWEET)), k);
     const d = V.norm(V.sub(ball, hand));
     q.hand = hand;
     q.el = Math.asin(clamp(d[1], -1, 1)) / D2R;
@@ -1660,6 +1659,7 @@
   /* ---------- cast ---------- */
   SP.setCast = function (c) {
     // c: { team, opp, gear: {bat, batSpec, helmet: 'gloss'|..., cleats}, name, number, ab }
+    this.hidOthers = null;
     if (this.cast) for (const it of this.cast) { const i = this.items.indexOf(it); if (i >= 0) this.items.splice(i, 1); if (it.surf) this.surfPool[it.surf.key].push(it.surf); }
     const before = this.items.length;
     const r = this.r, h = hexL, team = c.team, opp = c.opp;
@@ -2228,7 +2228,8 @@
     const free = (n) => n === "track" || n === "home" || n === "celebrate" || n === "locker"; // shots that skip that zoom
     const now = { eye: this.cam.eye, at: this.cam.at, fov: this.baseFov || this.cam.fov };
     const raw = this.rawCam && !free(name) && !free(this.shotState ? this.shotState.name : "plate") ? this.rawCam : now;
-    this.shotState = Object.assign({ name, t0: this.time, from: { eye: raw.eye.slice(), at: raw.at.slice(), fov: raw.fov } }, o || {});
+    if (name === "track") this.trackAt = null;
+    this.shotState = Object.assign({ delayLift: name === "track" && this.shotState?.name === "plate", name, t0: this.time, from: { eye: raw.eye.slice(), at: raw.at.slice(), fov: raw.fov } }, o || {});
   };
   SP.direct = function (dt, st) {
     if (!this.view) this.view = { x: 0, y: 0, w: this.cv.clientWidth || 1, h: this.cv.clientHeight || 1 };
@@ -2265,18 +2266,19 @@
     } else if (s.name === "plate" || s.name === "punch" || s.name === "replay") {
       const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short), k = s.name === "plate" ? clamp(t / 0.6, 0, 1) : 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3);
       const from = s.from || target;
-      eye = V.add(V.lerp(from.eye, target.eye, k), handheld(s.name === "plate" ? 1 : 0.5));
+      eye = V.add(V.lerp(from.eye, target.eye, k), handheld(s.name === "plate" ? 0 : 0.5));
       at = V.lerp(from.at, target.at, k); fov = lerp(from.fov, target.fov, k);
     } else if (s.name === "track") { // follow the ball in flight from high behind home
       const ball = st.ballW || P(0, 60, 10);
-      this.trackAt = this.trackAt ? V.lerp(this.trackAt, ball, 1 - Math.exp(-dt * 6)) : ball.slice();
-      const k = 1 - Math.pow(1 - clamp(t / 0.5, 0, 1), 3);
+      this.trackAt = this.trackAt ? V.lerp(this.trackAt, ball, 1 - Math.exp(-dt * 11)) : ball.slice();
+      // Let contact register before the crane rises. Pick up a replay already in flight immediately.
+      const k = s.delayLift ? sm((t - 0.065) / 0.43) : sm(t / 0.22);
       const goal = V.add(P(0, -48, 46), [this.trackAt[0] * 0.15, 0, 0]);
-      eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, P(0, 150, 0), 0.25), k);
+      eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, 0.58), k);
       const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
       // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
       if (st.bb && st.bb.hr && this.play && this.play.hr && this.fielders[this.play.who] && this.fielders[this.play.who].pos) {
-        const uW = this.play.uW || 0.82, near = 1 - clamp(Math.abs((st.bb.u || 0) - uW) / 0.22, 0, 1);
+        const uW = this.play.uW || 0.82, near = 1 - sm(Math.abs((st.bb.u || 0) - uW) / 0.22);
         if (near > 0.02) {
           const spot = this.fielders[this.play.who].pos;
           const side = spot[0] >= 0 ? 1 : -1;
@@ -2390,10 +2392,11 @@
         if (fb) this.lastFb = fb; else if (st.mode === "result" && this.bRun) fb = this.lastFb; // the card is up: he still runs it out
         if (!fb) this.bRun = null;
         // the replay starts back in the box; everyone on the bases steps out of the picture for it
-        if (!!st.slow !== !!this.inReplay) {
-          this.inReplay = !!st.slow; const B = this.batter;
-          if (st.slow) { const R = ab.bh !== "L"; B.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); }
-          (this.runners || []).forEach((p) => p.hide(!!st.slow || !p.rs || !!p.rs.gone));
+        const replaying = !!st.slow || st.replay != null;
+        if (replaying !== !!this.inReplay) {
+          this.inReplay = replaying; const B = this.batter;
+          if (replaying) { const R = ab.bh !== "L"; B.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); }
+          (this.runners || []).forEach((p) => p.hide(replaying || !p.rs || !!p.rs.gone));
         }
         if (st.swing == null) this.mendBat();
         else if (!this.bRun) this.bRun = { age: 0, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
@@ -2419,21 +2422,18 @@
           const c = S.pitchPos(ab, 1), b = this.batter.local(P(c.x, c.y, c.z)), k = st.swing < CONTACT ? sm((st.swing - 0.08) / (CONTACT - 0.1)) : 1 - sm((st.swing - CONTACT - 0.04) / 0.4);
           const at = batDir(this.hitAz == null ? 0 : this.hitAz, q.el); // the bat at contact points square across the plate
           const e = V.sub(V.sub(b, V.mul(at, SWEET)), q.hand), L = V.len(e), off = V.mul(e, (k * Math.min(L, 1.7)) / (L || 1));
-          const d2 = V.norm(V.lerp(dir, at, k * 0.9)); grip = V.add(q.hand, off);
+          const d2 = V.norm(V.lerp(dir, at, k)); grip = V.add(q.hand, off);
           q = Object.assign({}, q, { pelvis: V.add(q.pelvis, [off[0] * 0.5, off[1] * 0.15, off[2] * 0.5]) }); // the body goes with the hands, so the arms still reach
           this.batter.pose(q, { grip, dir: d2 });
           if (k > 0.98) this.hitGap = V.len(V.sub(V.add(this.batter.batEnds[0], V.mul(V.norm(V.sub(this.batter.batEnds[1], this.batter.batEnds[0])), SWEET + 0.12)), P(c.x, c.y, c.z)));
         } else this.batter.pose(q, { grip, dir });
-        if (this.batter.batEnds) {
-          const a = this.batter.batEnds[0], b2 = this.batter.batEnds[1];
-          this.barrelW = V.add(a, V.mul(V.sub(b2, a), 2.45)); // the fat part of the barrel, past the skeleton end
-        }
         if (st.swing != null && st.swing >= CONTACT - 0.03 && (st.slow ? !!st.bb : st.swing < 0.75) && !this.contactFx && st.hit) {
           this.contactFx = true; if (st.broke) this.breakBat();
-          const cw = this.barrelW || P(S.pitchPos(ab, 1).x, S.pitchPos(ab, 1).y, S.pitchPos(ab, 1).z);
-          this.burst(cw, st.slow ? 26 : 36, { speed: st.slow ? 9 : 16, cols: [[1, 0.95, 0.8], [1, 0.75, 0.3]], g: st.slow ? 6 : 12, drag: 4, life: 0.28, size: st.slow ? 0.1 : 0.35, a: st.slow ? 1.5 : 2.4 });
+          const impact = S.pitchPos(ab, 1);
+          const cw = P(impact.x, impact.y, impact.z);
+          this.burst(cw, st.slow ? 12 : 16, { speed: st.slow ? 9 : 16, cols: [[1, 0.95, 0.8], [1, 0.75, 0.3]], g: st.slow ? 6 : 12, drag: 4, life: 0.28, size: st.slow ? 0.08 : 0.16, a: st.slow ? 1.5 : 2.4 });
           if (!st.slow) this.dust(V.add(cw, [0, -cw[1] + 0.05, 0]), 10, { kind: "chalk", a: 0.35, size: 0.7, speed: 2.5, up: 1.8, life: 0.35 });
-          this.r.post.flash = st.slow ? 0.12 : 0.22;
+          this.r.post.flash = st.slow ? 0.04 : 0.065;
         }
         if (st.swing == null) this.contactFx = false;
         }
@@ -2447,22 +2447,32 @@
       if (st.bb) {
         const bb = st.bb, pl = this.play && this.play.key === `${bb.to.x}|${bb.to.y}|${bb.dur}` ? this.play : null;
         // an out ends in a glove: a grounder stops where the fielder cuts it off, a fly or liner is caught about chest high
-        const u = clamp(bb.u, 0, pl && pl.out && bb.ground ? pl.cu : 1), endZ = bb.out && !bb.ground && !bb.hr ? 4.5 : bb.to.z;
+        // Rewind only the displayed ball during the showcase close-up.
+        const progress = st.replay == null ? bb.u : Math.max(0, st.swing - CONTACT) * 0.13;
+        const u = clamp(progress, 0, pl && pl.out && bb.ground ? pl.cu : 1), endZ = bb.out && !bb.ground && !bb.hr ? 4.5 : bb.to.z;
         let z = lerp(bb.from.z, endZ, u) + 4 * bb.h * u * (1 - u);
-        if (bb.hr) { // a deep fly: it climbs, then crosses the wall just over a leaping glove (about 15 ft) and drops into the seats
-          const uW = pl && pl.uW || 0.82, apexU = uW * 0.58, z0 = bb.from.z, apex = 32, zWall = 15.5, zEnd = 22;
-          if (u < apexU) z = lerp(z0, apex, Math.sin((u / apexU) * Math.PI / 2));
-          else if (u < uW) z = lerp(apex, zWall, (u - apexU) / (uW - apexU));
-          else z = lerp(zWall, zEnd, clamp((u - uW) / (1 - uW), 0, 1));
+        if (bb.hr) {
+          // A continuous arc through the wall crossing. The landing point is in the seats.
+          const wall = pl && pl.uW || 0.82;
+          const apexAt = wall * 0.52, apex = 48, clearance = 15.5;
+          if (u < apexAt) z = apex - (apex - bb.from.z) * (1 - u / apexAt) ** 2;
+          else if (u < wall) z = apex - (apex - clearance) * ((u - apexAt) / (wall - apexAt)) ** 2;
+          else z = lerp(clearance, 12, (u - wall) / (1 - wall));
         }
         if (bb.ground) z = Math.max(0.25, lerp(bb.from.z, 0.25, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 3);
         ballW = P(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u), z);
         if (pl && !pl.out && bb.u >= 1 && !bb.hr) { const r = 1 - Math.pow(1 - clamp((pl.T - bb.dur / 1000) / pl.rollT, 0, 1), 2); ballW = P(lerp(bb.to.x, pl.stop[0], r), lerp(bb.to.y, pl.stop[1], r), 0.2 + Math.abs(Math.sin(r * 9)) * (1 - r) * 1.2); } // a hit rolls on
         const held = pl && pl.grab != null ? this.heldBall(pl) : null;
-        if (st.replay != null && this.barrelW) ballW = this.barrelW.slice(); // the showcase replay sticks the ball on the barrel
+        if (st.replay != null) {
+          this.tracer.length = 0;
+          if (st.swing < CONTACT) {
+            const incoming = S.pitchPos(ab, 1 - (CONTACT - st.swing) * 0.5);
+            ballW = P(incoming.x, incoming.y, incoming.z);
+          }
+        }
         else if (held) ballW = held;
         else if (pl && pl.out && pl.grab != null && pl.T > pl.grab - 0.14) ballW = V.lerp(ballW, this.actor(pl.who).handsW.L, sm((pl.T - pl.grab + 0.14) / 0.14)); // into the glove
-        if (held && st.replay == null) this.trace(ballW);
+        if (st.replay != null || held) this.trace(ballW);
         else { const tl = this.tracer[this.tracer.length - 1]; if (!st.slow || !tl || V.len(V.sub(tl, ballW)) > 1.5) this.tracer.push(ballW); if (this.tracer.length > 140) this.tracer.shift(); }
         // where the ball meets the ground: a skip on the infield, a fly ball dropping in, a ball off the chalk
         const zh = this.bbZ || (this.bbZ = []); if (this.bbU != null && u < this.bbU) zh.length = 0; this.bbU = u; zh.push([z, ballW]); if (zh.length > 3) zh.shift();
@@ -2475,6 +2485,13 @@
         if (u >= 1 && bb.hr && !this.fwDone) { this.fwDone = true; this.fireworks(); }
       } else if (st.s != null && st.s >= 0) {
         const w = S.pitchPos(ab, Math.min(st.s, 1.12)); ballW = P(w.x, w.y, w.z);
+        // Carry the hand offset through release, then merge into the rules path before the break.
+        if (this.pitcher && st.s < 0.22) {
+          const hand = this.pitcher.W(PF[0][1].tHand);
+          const start = S.release(ab);
+          const offset = V.sub(hand, P(start.x, start.y, start.z));
+          ballW = V.add(ballW, V.mul(offset, 1 - sm(st.s / 0.22)));
+        }
         if (st.s >= 1.1 && !this.popDone && !st.hit) { this.popDone = true; this.burst(V.add(ballW, [0, -0.3, 0]), 26, { speed: 5, cols: [[0.55, 0.4, 0.28]], g: 6, drag: 2.5, life: 0.7, size: 0.7, a: 1.2 }); }
       } else if (this.pitcher && st.wind > 0) {
         ballW = this.pitcher.handsW.R;
@@ -2491,8 +2508,11 @@
     this.runTrain(dt); this.flyBarrel(dt * (st.slow || 1));
     // camera
     this.direct(dt, st);
-    const locker = this.shotState && this.shotState.name === "locker";
-    if (this.ump && this.hidOthers !== locker) { this.hidOthers = locker; this.ump.hide(locker); this.catcher.hide(locker); }
+    // The virtual batting camera looks through the battery to keep low strikes visible.
+    const shot = this.shotState;
+    const cutaway = shot && (shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
+      (shot.name === "track" && this.time - shot.t0 < 0.28));
+    if (this.ump && this.hidOthers !== cutaway) { this.hidOthers = cutaway; this.ump.hide(cutaway); this.catcher.hide(cutaway); }
     // ball mesh
     if (!this.ballItem) this.ballItem = this.add(this.m.ball, { col: [1, 1, 1], spec: 0.35, shin: 40, mode: 8 }, M.ident(), true);
     if (!this.trailItems) { this.trailMat = { col: [1, 1, 1], unlit: true, spec: 0, shin: 1 }; this.trailItems = []; for (let i = 0; i < 60; i++) { const it = this.add(this.m.tube, this.trailMat, M.ident()); it.hidden = true; this.trailItems.push(it); } }

@@ -196,7 +196,7 @@
     float st=.5-.5*clamp(sin(3.14159*q.y/14.)*ke*.45,-1.,1.);
     float ck=.5-.5*clamp(sin(3.14159*(q.x+q.y)/20.)*sin(3.14159*(q.y-q.x)/20.)*ke*.8,-1.,1.);
     float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
-    vec3 g1=vec3(.048,.175,.032), g2=vec3(.072,.235,.042); // a deep, well-watered green under the lights; the stripes a gentler contrast
+    vec3 g1=vec3(.017,.087,.032), g2=vec3(.035,.152,.052); // a deep, well-watered green under the lights; the stripes a gentler contrast
     // mowed stripes flip light and dark with the viewing direction, like real turf
     vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.)));
     vec3 grass=mix(mix(g2,g1,m),mix(g1,g2,m),.35+.65*flip);
@@ -232,7 +232,7 @@
     float onL = dot(q, normalize(vec2(1.,1.))); float offL = dot(q, normalize(vec2(1.,-1.)));
     dirt=max(dirt, soft(1.6-abs(offL+1.5),aw)*soft(onL-45.,aw)*soft(90.-onL,aw));
     float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : 0.;
-    vec3 clay=vec3(.36,.145,.058)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
+    vec3 clay=vec3(.285,.093,.044)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
     clay=mix(clay, clay*.72, smoothstep(9.,4.,length(q))*.6); // watered around the plate
     clay=mix(clay, clay*.8, smoothstep(9.,6.,dm)*.4);
@@ -244,16 +244,26 @@
     for(int k=0;k<3;k++) wear=max(wear,smoothstep(7.,1.5,length(q-bs[k])));
     clay=mix(clay, clay*vec3(.78,.74,.72), wear*.55*(.7+.3*vn(q*3.)));
     vec3 trk=vec3(.21,.14,.095)*(.85+.25*fbm(q*.4)); // the warning track: dark crushed brick
+    // Cleats push damp clay aside, exposing a darker pivot with a dry raised lip.
+    if(r<8.){
+      vec2 foot=vec2(abs(q.x)-3.12,abs(q.y-.22)-1.31);
+      float groove=length(foot*vec2(.85,1.45))+.16*(n2-.5)+.09*(n3-.5);
+      float pivot=1.-smoothstep(.22,.86,groove);
+      float lip=1.-smoothstep(.03,.25,abs(groove-.62));
+      float grain=vn(q*vec2(11.,31.)+4.*n2);
+      clay*=1.-pivot*(.54-.33*grain)+lip*.28;
+      clay+=vec3(.083,.046,.023)*smoothstep(.69,.94,n3);
+    }
     vec3 c=mix(grass, clay, dirt);
     c=mix(c, trk, track);
     // outside the park (beyond the outfield wall, and behind the stands): a concourse of dark concrete, never grass
     float outP = fair ? soft(r-(wallR+1.5),aw) : max(soft(length(q-vec2(0.,55.))-240.,aw)*soft(110.-q.y,aw), soft(r-470.,aw)); // foul ground down the lines stays grass
     c=mix(c, vec3(.06,.062,.07)*(.85+.3*fbm(q*.2)), outP);
     // edge softening: a lip where grass meets clay
-    spec = mix(mix(.08,.03,dirt),.015,track); // the track is matte: no sheen washing it out at low angles
+    spec = mix(mix(.018,.009,dirt),.015,track); // the track is matte: no sheen washing it out at low angles
     // chalk: foul lines, batter's boxes, catcher's box, coach boxes
     float ch=0.;
-    if(q.y>0. && r<wallR+1.) ch=max(ch, line((abs(q.x)-q.y)*.7071,.22));
+    if(q.y>3. && r<wallR+1.) ch=max(ch, line((abs(q.x)-q.y)*.7071,.22));
     float bx=abs(q.x);
     float box = max(line(bx-1.2,.12)*step(abs(q.y),3.), line(bx-5.2,.12)*step(abs(q.y),3.));
     box=max(box, (line(q.y-3.,.12)+line(q.y+3.,.12))*step(1.2,bx)*step(bx,5.2));
@@ -261,14 +271,16 @@
     ch=max(ch,box*step(r,13.)*(1.-scuff*.85));
     c=mix(c, vec3(.75,.7,.62), scuff*.12*step(r,13.)); // a film of chalk dust
     ch=max(ch, line(q.y+8.,.12)*step(bx,1.8)*0.);
-    ch*= .85+.15*vn(q*30.);
+    ch*= mix(.58+.42*n3,1.,smoothstep(4.,14.,r));
     c=mix(c, vec3(.92,.9,.84), ch);
     // the lights: brightest over the infield, falling off toward the wall and the foul corners,
     // with soft pools where the six towers aim
     float lightF=mix(1.08,.6,smoothstep(80.,wallR+10.,r))*mix(1.,.8,smoothstep(38.,60.,abs(ang)));
     vec2 tw[6]; tw[0]=vec2(-120.,140.); tw[1]=vec2(120.,140.); tw[2]=vec2(-150.,60.); tw[3]=vec2(150.,60.); tw[4]=vec2(-110.,300.); tw[5]=vec2(110.,300.);
     float pool=0.; for(int k=0;k<6;k++) pool+=exp(-dot(q-tw[k],q-tw[k])/5200.);
-    lightF*=.94+.1*pool;
+    lightF*=.76+.18*pool;
+    // Overlapping light cones at home and on the mound.
+    lightF+=.21*exp(-r*r/125.)+.32*exp(-dm*dm/210.);
     // night grade: away from the infield the green cools and deepens, like turf at the edge of the lights
     float edge=smoothstep(140.,wallR,r);
     c*=mix(vec3(1.),vec3(.86,.9,1.06),edge);
@@ -361,7 +373,7 @@
     // deep navy overhead, lifting to a warm glow over the stands where the lights scatter in the haze
     vec3 c=mix(vec3(.045,.05,.1), vec3(.006,.01,.032), pow(e,.38));
     float dome=pow(1.-e,7.);
-    c+=vec3(.2,.11,.06)*dome*.9 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
+    c+=vec3(.14,.07,.055)*dome*.75 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
     // stars, fewer and dimmer near the glow
     vec2 sp=d.xz/(d.y+.25)*90.; float s=h21(floor(sp)); vec2 fs=fract(sp)-.5;
     c+=step(.994,s)*smoothstep(.12,0.,length(fs))*vec3(.9,.92,1.)*smoothstep(.08,.5,e)*(.5+.9*h21(floor(sp)+7.));
@@ -428,6 +440,7 @@
       float farP=smoothstep(110.,260.,length(vW-uCam)); float l=dot(base,vec3(.299,.587,.114));
       base=mix(base, max(mix(vec3(l),base,1.45)*mix(1.,.78,step(.35,l)),0.), farP*.85); }
     float sh=shadowAt(vS);
+    if(uMode==1) sh=mix(.14,1.,sh);
     float wr = uSurf==2 ? .45 : uSurf==1 ? .2 : 0.; // skin and cloth let light wrap around the form
     float n1=dot(N,-uL1D), n2=dot(N,-uL2D);
     float d1=max((n1+wr)/(1.+wr),0.), d2=max((n2+wr)/(1.+wr),0.);
@@ -443,6 +456,13 @@
     if(uMode==1) amb*=mix(.72,1.,sh); // shadows on the grass and clay read a little deeper and crisper
     vec3 c=base*(amb+uL1C*d1*sh+uL2C*d2)+uL1C*s1*sh+uL2C*s2+em;
     c+=fr*uSky*.35*(1.-step(.5,float(uMode==1)));
+    // High blue-white backlight picks out the shoulders and cap against the stands.
+    if(uSurf>0){
+      float edge=pow(1.-clamp(dot(N,Vd),0.,1.),2.5);
+      float back=max(dot(N,normalize(vec3(.55,.76,-.62))),0.);
+      c+=vec3(.32,.50,.78)*edge*back;
+    }
+    if(uMode==8) c+=base*.32;
     if(uSurf==1) c+=base*uL1C*pow(1.-max(dot(N,Vd),0.),3.)*.22*sh;                       // cloth sheen at the edges
     if(uSurf==2){ float t=smoothstep(-.45,.15,n1)*(1.-smoothstep(.15,.6,n1)); c+=base*vec3(.55,.12,.06)*t*uL1C*.5*sh; // warm light scattering under the skin
       c-=base*amb*.22;                                                                                        // less flat fill, so the form reads
@@ -452,7 +472,7 @@
       c+=vec3(.5,.6,.85)*rim*.16; }
     if(uMode==1){ float near=1.-smoothstep(60.,170.,length(vW.xz-vec2(0.,-55.)));
       if(near>0.){ float t=towerShadow(normalize(vec3(.55,.74,.4)))+towerShadow(normalize(vec3(-.62,.7,-.36)))+towerShadow(normalize(vec3(.64,.68,-.37)));
-        c*=1.-.32*t*near; } }
+        c*=1.-.17*t*near; } }
     float dist=length(vW-uCam); float fg=1.-exp(-pow(dist*uFogD,1.6));
     c=mix(c,uFog,fg);
     o=vec4(c*uOut,uMode==11?alpha:dc()); // the net blends by its alpha; everything else stores its distance there
@@ -493,11 +513,14 @@
           vec4 t=texture(uT,uv); float w=step(uFocus,t.a); acc+=t.rgb*uIn*w; wsum+=w; }
         c=acc/wsum; } }
     c+=texture(uB1,vU).rgb*.55+texture(uB2,vU).rgb*.75;
+    // Preserve warm highlights while cooling the shadows in the seating bowl.
+    float shade=1.-smoothstep(.015,.32,dot(c,vec3(.2126,.7152,.0722)));
+    c*=mix(vec3(.99,1.,1.025),vec3(.76,.88,1.07),shade);
     c=aces(c*uExp);
     float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uSat);
     c=pow(c,vec3(1./2.2));
     vec2 d=vU-.5; c*=1.-dot(d,d)*.55;
-    c+=(h(vU*uRes+fract(uTime)*91.)-.5)*.025;
+    c+=(h(vU*uRes+fract(uTime)*91.)-.5)*.013;
     c=mix(c,vec3(1.),uFlash);
     c*=1.-uFade;
     float bar=uBars*.11; if(vU.y<bar||vU.y>1.-bar) c=vec3(0.);
