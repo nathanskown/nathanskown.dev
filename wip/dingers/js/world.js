@@ -2129,9 +2129,9 @@
     // This doubles the strike zone on a phone and the gap between a knee-high strike and a ball just under it.
     // Lower than ~12 ft, the catcher's helmet hides the bottom of the zone. 2.2 ft to the side keeps the batter off the plate.
     // ?cam=high brings back the old camera to compare on a real phone.
-    plate: (bh, wide, short) => { const s = bh === "L" ? -1 : 1; if (short) return { eye: P(s * 1.3, -19, 14), at: P(0, 22, 2.4), fov: 34 };
+    plate: (bh, wide, short) => { const s = bh === "L" ? -1 : 1; if (short) return { eye: P(s * 0.45, -19, 8.6), at: P(0, 18, 2.6), fov: 31 };
       if (HIGH_CAM) return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 };
-      return wide ? { eye: P(s * 2.2, -18, 14), at: P(0, 18, 2.2), fov: 26 } : { eye: P(s * 2.2, -18, 14), at: P(0, 18, 2.2), fov: 29 }; },
+      return wide ? { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: 26 } : { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: 29 }; },
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
     // a touch wider than the punch, so a big-headed swing and the ball both stay in the frame
@@ -2464,8 +2464,8 @@
       const r = st.slow ? 0.14 : st.bb ? 0.18 : 0.26, c = Math.cos(spin), s2 = Math.sin(spin);
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
       // Keep the ball round and preserve seam rotation. The fading trail carries the motion.
-      const dips = !st.bb && st.s != null && st.s > 0.5 && ballW[1] < S.ZONE.bot; // under the knees: red, not white
-      n = this.point(n, ballW, dips ? [1, 0.3, 0.24] : [1, 1, 1], st.slow ? 0.2 : st.bb ? 0.6 : 0.55, st.bb || st.slow ? 0.5 : 0.9);
+      const offPlate = st.outside && !st.bb;
+      n = this.point(n, ballW, offPlate ? [1, 0.3, 0.24] : [1, 1, 1], st.slow ? 0.2 : st.bb ? 0.6 : 0.55, st.bb || st.slow ? 0.5 : 0.9);
       if (!st.bb && st.s != null && st.s >= 0) {
         // the read: a solid ribbon in the pitch's colour streams behind the ball for the first third, then pulls in
         const T = S.PITCHES[ab.pitch.t], col = lin(TM.hex(T.trail));
@@ -2486,22 +2486,30 @@
         if (cut < 1) n = this.point(n, V.add(ballW, [0, 0, 0.3]), col, 0.9 * (1 - cut), 0.7);
         // a short white glow follows the ball all the way in, so it stays easy to track after the coloured read ends
         // and on a hard one it stretches into a streak: longer and seamless the faster the pitch
-        // once the ball has dropped below the knees it turns red: that one is diving out of the zone (into the dirt)
+        // Keep a white leather core against the coral warning trail.
         const fast = clamp((ab.pitch.mph - 78) / 20, 0, 1), tail = this.trail.slice(-(9 + Math.round(5 * fast)));
-        const low = dips, gc = low ? [1, 0.32, 0.26] : [1, 0.97, 0.9];
+        const gc = offPlate ? [1, 0.32, 0.26] : [1, 0.97, 0.9];
         for (let i = 1; i < tail.length; i++) for (let q = 0; q < 3; q++) {
           const k = (i - 1 + q / 3) / (tail.length - 1);
-          n = this.point(n, V.lerp(tail[i - 1].p, tail[i].p, q / 3), gc, (0.3 + 0.2 * fast) * k * k * (low ? 1.6 : 1), 0.3 + 0.4 * k);
+          n = this.point(n, V.lerp(tail[i - 1].p, tail[i].p, q / 3), gc, (0.3 + 0.2 * fast) * k * k * (offPlate ? 1.3 : 1), 0.3 + 0.4 * k);
         }
-        if (low) { n = this.point(n, ballW, [1, 0.22, 0.16], 1.1, 1.9); n = this.point(n, ballW, [1, 0.3, 0.24], 0.9, 1.1); } // a red halo round the ball itself
-        this.ballItem.mat.col = low ? [1, 0.3, 0.24] : [1, 1, 1]; // and the ball goes red too
+        if (offPlate) n = this.point(n, ballW, [1, 0.15, 0.07], 0.85, 1.2);
       }
     }
-    // batted-ball tracer in the team colour
+    // A gold core fades into the club colour on home runs.
+    const gold = st.bb?.hr && !st.reducedMotion;
     const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
     const tk = st.slow ? 9 : 3, tz = st.slow ? 0.35 : 1; // close up in the replay: finer, closer dots
     for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < tk; k++) {
       const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / tk), age = i / this.tracer.length;
+      if (gold) {
+        n = this.point(n, p, [1, 0.45 + age * 0.45, 0.15], age * 1.8, 0.52 * tz);
+        if (k === 0 && i % 2 === 0) {
+          const spread = (1 - age) * tz;
+          const ember = V.add(p, [Math.sin(i * 5) * spread, -spread * 2, Math.cos(i * 5) * spread]);
+          n = this.point(n, ember, [1, 0.5, 0.1], 1.2 * age, 0.32 * tz);
+        }
+      }
       n = this.point(n, p, tc, (st.slow ? 0.7 : 1.6) * age, (0.7 + 0.6 * age) * tz);
     }
     // extra glow on the light banks

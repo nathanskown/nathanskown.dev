@@ -73,7 +73,7 @@
   Field.prototype.setPark = function (id) { if ((id || null) !== (this.park || null)) { this.park = id || null; this.bgOk = false; } };
   Field.prototype.setDay = function (no) { if (no !== this.no) { this.no = no; this.bgOk = false; } };
 
-  const CAM = { y: -11, z: 5 };
+  const CAM = { y: -11, z: 4.45 };
   Field.prototype.P = function (x, y, z) {
     const d = Math.max(0.6, y - CAM.y);
     return [this.W / 2 + (this.f * x) / d, this.hy + (this.f * (CAM.z - z)) / d, this.f / d];
@@ -451,7 +451,8 @@
   Field.prototype.drawZone = function (ctx, alpha) {
     const Z = S.ZONE, a = this.P(-Z.hw, 1.2, Z.top), b = this.P(Z.hw, 1.2, Z.bot);
     ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${alpha})`; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
-    ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore();
+    if (this.cv.id !== "cv") ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    ctx.restore();
     return { x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1] };
   };
 
@@ -479,11 +480,11 @@
       this.drawTrail(ctx, ab, st.s, st.frozen);
       const w = S.pitchPos(ab, Math.min(st.s, 1.12));
       const b = this.drawBall(ctx, w);
-      if (z && st.s > .5 && w.z < S.ZONE.bot) {
+      if (z && st.outside) {
         ctx.save();
         ctx.strokeStyle = "#ff594c"; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(z.x, z.y + z.h); ctx.lineTo(z.x + z.w, z.y + z.h); ctx.stroke();
+
         ctx.restore();
       }
       // the read: for the first third of the flight a halo in the trail colour rides on the ball

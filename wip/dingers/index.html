@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=broadcast4">
+<link rel="stylesheet" href="css/dingers.css?v=plate5">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -120,7 +120,15 @@
     <ol class="dg-pstrip" id="pstrip" role="img" hidden></ol>
     <p class="dg-abtag" id="abTag"></p>
 
-    <svg class="dg-zone" id="zone" aria-hidden="true"><polygon class="dg-zone-low" id="zoneLow" points="0,0"/><polygon id="zoneP" points="0,0"/><line class="dg-zone-knee" id="zoneKnee"/></svg>
+    <svg class="dg-zone" id="zone" aria-hidden="true">
+      <polygon id="zoneP" points="0,0"/>
+      <path id="zoneCorners"/>
+      <path id="zoneEdge"/>
+      <g id="zoneFlag">
+        <rect x="-50" y="-10" width="100" height="20" rx="6"/>
+        <text id="zoneWord" text-anchor="middle" y="4"></text>
+      </g>
+    </svg>
     <div class="dg-call" id="call" aria-hidden="true"><span id="callTxt"></span><small id="callSub"></small></div>
     <div class="dg-replay" id="replay" hidden><span aria-hidden="true">Replay</span><button type="button" class="dg-btn" id="repSkip">Skip <kbd aria-hidden="true">Space</kbd></button></div>
     <div class="dg-ring" id="ring" aria-hidden="true"></div>
@@ -250,7 +258,7 @@
   <p>Tap <b>Pitch</b>. For the first third of its flight the ball leaves a coloured trail that tells you what it is:</p>
   <ul class="dg-trail-list" id="howTrails"></ul>
   <p>Tap the ball as it crosses the plate<span class="dg-keyonly"> (or press Space)</span> to swing. On a phone the big Swing button works too: it swings level, like Space. <b>Where</b> you tap matters: right on the ball is a line drive, about a fingertip under it lifts it into the air (or pick <b>Lift</b> and just tap the ball), and the same distance over it hits a grounder. After each hit the launch angle shows how high it went (10° to 30° is the sweet spot). Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
-  <p>The dashed box on the plate is the strike zone, with a solid line along the bottom at the knees. If a pitch drops below that line, the ball turns red and the band under the zone lights up red: it's going low, into the dirt, so let it go.</p>
+  <p>The white box marks the strike zone. When a pitch is headed out of the zone, the edge it will miss lights up coral. Look for HIGH, LOW, INSIDE or OUTSIDE before deciding whether to swing.</p>
   </details>
   <details class="dg-how"><summary>Scoring</summary>
   <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner. From Dec 18 a walk-off hit also counts only as many bases as the winning run needed: with that run on third, a ball off the wall is a single. From Dec 17 each day is also played in a different made-up ballpark, with its own distances and wall heights, the same for everyone. Also from Dec 17, reading the pitch right adds 10 to 50, more for a surprise pitch (Read it), and the swing the situation asks for adds 15 (Smart swing).</p>
@@ -302,10 +310,10 @@
 <script src="js/sim.js?v=8ad109cb"></script>
 <script src="js/teams.js?v=95108c36"></script>
 <script src="js/engine.js?v=8ad109cb"></script>
-<script src="js/world.js?v=broadcast4"></script>
-<script src="js/field.js?v=broadcast4"></script>
+<script src="js/world.js?v=plate5"></script>
+<script src="js/field.js?v=plate5"></script>
 <script src="js/crack.js?v=95108c36"></script>
-<script src="js/sound.js?v=broadcast4"></script>
-<script src="js/app.js?v=broadcast4"></script>
+<script src="js/sound.js?v=plate5"></script>
+<script src="js/app.js?v=plate5"></script>
 </body>
 </html>

@@ -181,7 +181,7 @@
     { pitch: { t: "FF", mph: 94, x: 0.05, z: 0.5 }, ring: true, before: "Every pitch leaves a coloured trail for the first third of its flight. Tap Pitch, then watch the ball leave his hand.",
       pause: "See the white streak? White means a four-seam fastball: straight and fast. When you continue, tap the ball as it reaches the plate, right when the orange ring lights up (or press Space).", after: { good: "That's it. Fastball read, swing on time.", bad: "Close. The ring shows the moment: swing right as it lights up." } },
     { pitch: { t: "SL", mph: 86, x: 0.3, z: -0.55 }, before: "Not every pitch is worth swinging at. Tap Pitch and watch the trail.",
-      pause: "A red streak is a slider. This one is diving into the dirt: when you continue, watch the ball turn red as it drops below the bottom line of the zone. Don't swing: just let it go by, and it's a ball.", after: { good: "Good take. Laying off pitches like that gets you ahead in the count.", bad: "That slider ended up in the dirt. Next time a red streak starts low, let it go." } },
+      pause: "The red trail means slider. Watch for LOW and a glowing bottom edge as the pitch dives. Let it pass for a ball.", after: { good: "Good take. Laying off pitches like that gets you ahead in the count.", bad: "That slider ended up in the dirt. When LOW appears, let it go." } },
     { pitch: { t: "FF", mph: 95, x: -0.2, z: 0.82 }, ring: true, before: "Where you tap aims the swing. Right on the ball is a line drive. A little under it lifts it into the air; a little over it chops it on the ground.",
       pause: "White again, and this one's up in the zone. Tap about a fingertip under the ball as it crosses the plate to lift it. The box on the plate is the strike zone.", after: { good: "Lifted. Getting under a high fastball is how home runs happen.", bad: "Aim just under the ball to lift it. Space always swings through the middle of the zone." } },
     { pitch: { t: "CH", mph: 86, x: 0.15, z: 0.35 }, before: "Your turn, no help. Before the pitch you can guess: Sit fastball or Sit off-speed. Guess right and the timing window opens up. This pitcher loves his changeup (blue streak).", after: null },
@@ -827,7 +827,10 @@
     clock = now;
     const scr = app.dataset.screen;
     let st = { mode: scr === "day" ? "day" : scr === "club" ? "club" : "home" };
-    if (scr === "play" && cur) st = playState(now);
+    if (scr === "play" && cur) {
+      st = playState(now);
+      st.outside = phase === "flight" && st.s >= 0.55 && !paused && !S.isStrike(cur.ab.pitch);
+    }
     { // the ballpark on show: the game's own while one is on, today's everywhere else
       const pk = (scr === "play" || scr === "day") && game ? game.sc.park : todayPark();
       if (stage) stage.setPark(pk); else if (field) { field.setPark(pk); if (homeField) homeField.setPark(todayPark()); }
@@ -886,6 +889,7 @@
       st.phase = phase;
       st.call = phase === "after" && cur.call ? { text: cur.call.text.toUpperCase(), color: "#f6f1e4" } : null;
       field.draw(st);
+      zoneAt(st, field);
     }
   }
   function ringAt(st, out) { // the tutorial timing ring sits where the ball will cross the plate
@@ -901,18 +905,43 @@
     const on = out && cur && app.dataset.screen === "play" && (phase === "idle" || phase === "windup" || phase === "flight") && $("result").hidden
       && !(stage && stage.shotState && (stage.shotState.name === "walkup" || stage.shotState.name === "intro")); // not over the batter's back on the walk-up
     z.classList.toggle("is-on", !!on);
-    // the band below the knees lights up once the pitch has dropped under them
-    z.classList.toggle("is-low", !!on && phase === "flight" && st.s != null && st.s > 0.5 && S.pitchPos(cur.ab, Math.min(st.s, 1)).z < S.ZONE.bot);
     if (!on) return;
-    const Z = S.ZONE, mr = $("main").getBoundingClientRect();
-    // the zone, plus the band below it down to the dirt: a pitch heading into the red band is low (a ball), so a curve
-    // that dips can be read against a solid knee line instead of guessed at
-    const pts = [[-Z.hw, Z.top], [Z.hw, Z.top], [Z.hw, Z.bot], [-Z.hw, Z.bot], [Z.hw, 0], [-Z.hw, 0]].map(([x, h]) => project({ x, y: 0.7, z: h }));
-    if (pts.some((p) => !p)) return z.classList.remove("is-on");
-    const xy = pts.map((p) => [(p[0] - mr.left).toFixed(1), (p[1] - mr.top).toFixed(1)]), list = (ix) => ix.map((i) => xy[i].join(",")).join(" ");
-    $("zoneP").setAttribute("points", list([0, 1, 2, 3]));
-    $("zoneLow").setAttribute("points", list([3, 2, 4, 5]));
-    const k = $("zoneKnee"); k.setAttribute("x1", xy[3][0]); k.setAttribute("y1", xy[3][1]); k.setAttribute("x2", xy[2][0]); k.setAttribute("y2", xy[2][1]);
+    const Z = S.ZONE, mr = $("main").getBoundingClientRect(), cv = field && $("cv").getBoundingClientRect();
+    // Use the same crossing plane as worldTarget and touch aim.
+    const pts = [[-Z.hw, Z.top], [Z.hw, Z.top], [Z.hw, Z.bot], [-Z.hw, Z.bot]].map(([x,h]) => {
+      const p = field ? field.P(x, 1.2, h) : project({x, y: 1.2, z: h});
+      return p && [p[0] + (cv?.left || 0) - mr.left, p[1] + (cv?.top || 0) - mr.top];
+    });
+    if (pts.some(p => !p)) return z.classList.remove("is-on");
+    $("zoneP").setAttribute("points", pts.join(" "));
+    const corners = pts.map(([x,y],i) => {
+      const tip = ([a,b]) => [x + (a-x)*0.18, y + (b-y)*0.18];
+      return `M${tip(pts[(i+3)%4])}L${x},${y} ${tip(pts[(i+1)%4])}`;
+    });
+    $("zoneCorners").setAttribute("d", corners.join(""));
+    z.classList.toggle("off-plate", !!st.outside);
+    if (!st.outside) return;
+    const { x, z: h } = cur.ab.pitch;
+    const words = [], edges = [];
+    const mark = (i, word) => {
+      edges.push(`M${pts[i]}L${pts[(i+1)%4]}`);
+      words.push(word);
+    };
+    if (h > 1) mark(0, "HIGH");
+    if (h < 0) mark(2, "LOW");
+    if (Math.abs(x) > 1) mark((x > 0) === (cur.ab.bh === "R") ? 1 : 3, x > 0 ? "OUTSIDE" : "INSIDE");
+    $("zoneEdge").setAttribute("d", edges.join(""));
+    $("zoneWord").textContent = words.join(" · ");
+    // Park the label across from the miss, clear of the incoming ball.
+    const right = (x > 0) === (cur.ab.bh === "R");
+    const half = words.length === 2 ? 50 : 34;
+    const rect = $("zoneFlag").querySelector("rect");
+    rect.setAttribute("x", -half);
+    rect.setAttribute("width", 2 * half);
+    const cx = Math.max(half + 5, Math.min(mr.width - half - 5,
+      right ? pts[0][0] - half - 9 : pts[1][0] + half + 9));
+    const cy = pts[0][1] + 10;
+    $("zoneFlag").setAttribute("transform", `translate(${cx} ${cy})`);
   }
 
   /* ---------- pause (tab hidden, or the tutorial coach) ---------- */
