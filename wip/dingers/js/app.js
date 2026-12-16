@@ -399,7 +399,8 @@
     const tut = game.mode === "tutorial", showc = game.mode === "showcase";
     const ab = tut ? tutAB(game.ti) : showc ? showcaseAB() : S.nextAB(game.sc, game.gs);
     const newBatter = !cur || cur.ab.bi !== ab.bi || o.first;
-    cur = { ab, sit: tut || showc ? "" : store.sit || "", power: tut || showc ? true : store.power !== false, lift: showc || (!tut && store.power !== false && !!store.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
+    const pk = game.picks || store; // practice keeps its own guess and swing for the whole game; the daily game saves them
+    cur = { ab, sit: tut || showc ? "" : pk.sit || "", power: tut || showc ? true : pk.power !== false, lift: showc || (!tut && pk.power !== false && !!pk.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
     setPhase("idle"); paused = null;
     $("result").hidden = true; $("pauseBox").hidden = true; $("call").classList.remove("is-on");
     cast(ab, game.key || "tutorial");
@@ -500,13 +501,17 @@
     step();
   }
 
-  function pickSit(s) { if (phase !== "idle") return; cur.sit = s || ""; if (game.mode === "daily") { store.sit = cur.sit; save(); } renderControls(); SND.play("click"); say(s === "fb" ? "Sitting fastball" : s === "os" ? "Sitting off-speed" : "No guess"); }
+  function keepPicks() {
+    const p = { sit: cur.sit, power: cur.power, lift: cur.lift };
+    if (game.mode === "daily") { Object.assign(store, p); save(); } else if (game.mode === "practice") game.picks = p;
+  }
+  function pickSit(s) { if (phase !== "idle") return; cur.sit = s || ""; keepPicks(); renderControls(); SND.play("click"); say(s === "fb" ? "Sitting fastball" : s === "os" ? "Sitting off-speed" : "No guess"); }
   // three swings: Power, Contact, and Lift (a Power swing with an uppercut, for getting the ball in the air)
   const swingName = () => (!cur.power ? "contact" : cur.lift ? "lift" : "power");
   function pickSwing(p) {
     if (phase !== "idle") return;
     cur.power = p !== "contact"; cur.lift = p === "lift";
-    if (game.mode === "daily") { store.power = cur.power; store.lift = cur.lift; save(); }
+    keepPicks();
     renderControls(); SND.play("click"); say(p === "lift" ? "Lift swing" : cur.power ? "Power swing" : "Contact swing");
   }
 
@@ -829,7 +834,8 @@
     let st = { mode: scr === "day" ? "day" : scr === "club" ? "club" : "home" };
     if (scr === "play" && cur) {
       st = playState(now);
-      st.outside = phase === "flight" && st.s >= 0.55 && !paused && !S.isStrike(cur.ab.pitch);
+      // the off-zone flag gives the pitch away, so it's a learning aid: never in the daily game unless Rookie timing is on
+      st.outside = (game.mode !== "daily" || !!store.rookie) && phase === "flight" && st.s >= 0.55 && !paused && !S.isStrike(cur.ab.pitch);
     }
     { // the ballpark on show: the game's own while one is on, today's everywhere else
       const pk = (scr === "play" || scr === "day") && game ? game.sc.park : todayPark();

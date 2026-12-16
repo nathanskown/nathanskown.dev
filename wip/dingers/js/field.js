@@ -49,9 +49,11 @@
   Field.prototype.hudBottom = function () {
     if (typeof document === "undefined") return 0;
     const c = this.cv.getBoundingClientRect(); let b = 0;
+    this.tags = 0; // the lowest edge of the tags anywhere: the batter's helmet stays under it
     for (const id of ["sit", "abTag"]) {
       const el = document.getElementById(id); if (!el || el.hidden) continue;
       const r = el.getBoundingClientRect(); if (!r.height) continue;
+      this.tags = Math.max(this.tags, r.bottom - c.top);
       const mid = c.left + c.width / 2, half = Math.min(c.width * 0.42, 260) / 2 + 8; // only overlays over the board's span count
       if (r.right > mid - half && r.left < mid + half) b = Math.max(b, r.bottom - c.top);
     }
@@ -127,6 +129,7 @@
     // scoreboard: the one terminal thing in the park
     // it hangs below the score bug and the batter tag laid over the top of the field, so nothing covers its text
     const sbW = Math.min(W * 0.42, 260), sbH = Math.max(26, Math.min(48, H * 0.075)), sbY = Math.max(4, upper - sbH - H * 0.03, (this.hb = this.hudBottom()) + 6);
+    this.board = { half: sbW / 2, bottom: sbY + sbH };
     ctx.fillStyle = "#000"; ctx.fillRect(W / 2 - sbW / 2, sbY, sbW, sbH);
     ctx.strokeStyle = "#2d3a2f"; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - sbW / 2, sbY, sbW, sbH);
     if (upper > sbY + sbH) { ctx.fillStyle = "#3a4a66"; ctx.fillRect(W / 2 - 3, sbY + sbH, 6, upper - sbY - sbH); }
@@ -254,6 +257,10 @@
       k = Math.max(0.6 * f, Math.min(f, (half - 0.95 * f) / (REACH + IN)));
       bx = this.W / 2 + Math.sign(x) * Math.min(Math.abs(x) * f, half - REACH * k);
     }
+    // on a wide, short screen he'd stand up into the score bug and tags: cap his height (6.6 ft to the top of the helmet)
+    const under = (y) => { k = Math.min(k, Math.max(0.5 * f, (base[1] - (y || 0) - 4) / 6.6)); };
+    under(this.tags);
+    if (this.board && Math.abs(bx - this.W / 2) - 0.8 * k < this.board.half) under(this.board.bottom); // and off the scoreboard's lettering
     drawBatterAt(ctx, bx, base[1], k, side, swing, Object.assign({ team: this.team }, this.gear), jersey);
   };
   // soft light from the upper left: a figure reads as round instead of flat paper

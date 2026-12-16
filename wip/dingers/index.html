@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=13779f10">
+<link rel="stylesheet" href="css/dingers.css?v=e30b1d9d">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -258,7 +258,7 @@
   <p>Tap <b>Pitch</b>. For the first third of its flight the ball leaves a coloured trail that tells you what it is:</p>
   <ul class="dg-trail-list" id="howTrails"></ul>
   <p>Tap the ball as it crosses the plate<span class="dg-keyonly"> (or press Space)</span> to swing. On a phone the big Swing button works too: it swings level, like Space. <b>Where</b> you tap matters: right on the ball is a line drive, about a fingertip under it lifts it into the air (or pick <b>Lift</b> and just tap the ball), and the same distance over it hits a grounder. After each hit the launch angle shows how high it went (10° to 30° is the sweet spot). Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
-  <p>The white box marks the strike zone. When a pitch is headed out of the zone, the edge it will miss lights up coral. Look for HIGH, LOW, INSIDE or OUTSIDE before deciding whether to swing.</p>
+  <p>The white box marks the strike zone. In the tutorial, in Practice and with Rookie timing on, the edge lights up coral when a pitch is going to miss, with HIGH, LOW, INSIDE or OUTSIDE beside it. In the daily challenge you read it yourself.</p>
   </details>
   <details class="dg-how"><summary>Scoring</summary>
   <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner. From Dec 18 a walk-off hit also counts only as many bases as the winning run needed: with that run on third, a ball off the wall is a single. From Dec 17 each day is also played in a different made-up ballpark, with its own distances and wall heights, the same for everyone. Also from Dec 17, reading the pitch right adds 10 to 50, more for a surprise pitch (Read it), and the swing the situation asks for adds 15 (Smart swing).</p>
@@ -297,7 +297,7 @@
     <div class="dg-lag-row"><label for="lagIn">Tap delay</label><input type="range" id="lagIn" min="-100" max="100" step="5"><output id="lagOut" for="lagIn"></output></div>
     <button type="button" class="dg-btn" id="drillStart">Practice 3 taps · no changes</button>
     <button type="button" class="dg-btn" id="lagCal">Measure it: 8 taps</button>
-    <label class="dg-rookie"><input type="checkbox" id="rookieIn"> <span><b>Rookie timing</b> The tutorial's orange ring lights up on every pitch at the moment to swing, and each swing counts a quarter closer to perfect.</span></label>
+    <label class="dg-rookie"><input type="checkbox" id="rookieIn"> <span><b>Rookie timing</b> The tutorial's orange ring lights up on every pitch at the moment to swing, each swing counts a quarter closer to perfect, and pitches that will miss the zone are flagged on the way in.</span></label>
     <div class="dg-lag-test" id="lagTest" hidden><div class="dg-lag-track" aria-hidden="true"><i id="lagDot"></i><b></b></div><p id="lagMsg" role="status">Tap anywhere in this box the moment the ball reaches the line.</p></div>
   </section>
   <p class="dg-fine">Saved on this device only.</p>
@@ -306,14 +306,14 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=13779f10"></script>
-<script src="js/sim.js?v=13779f10"></script>
-<script src="js/teams.js?v=13779f10"></script>
-<script src="js/engine.js?v=13779f10"></script>
-<script src="js/world.js?v=13779f10"></script>
-<script src="js/field.js?v=13779f10"></script>
-<script src="js/crack.js?v=13779f10"></script>
-<script src="js/sound.js?v=13779f10"></script>
-<script src="js/app.js?v=13779f10"></script>
+<script src="js/parks.js?v=e30b1d9d"></script>
+<script src="js/sim.js?v=e30b1d9d"></script>
+<script src="js/teams.js?v=e30b1d9d"></script>
+<script src="js/engine.js?v=e30b1d9d"></script>
+<script src="js/world.js?v=e30b1d9d"></script>
+<script src="js/field.js?v=e30b1d9d"></script>
+<script src="js/crack.js?v=e30b1d9d"></script>
+<script src="js/sound.js?v=e30b1d9d"></script>
+<script src="js/app.js?v=e30b1d9d"></script>
 </body>
 </html>

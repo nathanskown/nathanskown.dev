@@ -2120,18 +2120,20 @@
   SP.point = function (n, p, col, a, size) { if (n >= 5990) return n; this.pts.set([p[0], p[1], p[2], col[0], col[1], col[2], a, size], n * 8); return n + 1; };
 
   /* ---------- camera director ---------- */
-  const HIGH_CAM = typeof location !== "undefined" && /[?&]cam=high\b/.test(location.search);
+  const CAM = (typeof location !== "undefined" && /[?&]cam=(high|mid)\b/.exec(location.search) || [])[1]; // compare cameras on a real phone
   const SHOTS = {
     // the camera sits on the side away from the batter, so his body never hides the far edge of the plate
     // short: a phone turned sideways. A closer, lower camera makes the near plate (and the zone and ball) grow more than
     // the far mound, so they stay at least as big as on an upright phone
-    // Upright phones and wide screens now use a lower, closer spot: 14 ft up, 18 ft back (was 28 or 23 up, ~30 back).
-    // This doubles the strike zone on a phone and the gap between a knee-high strike and a ball just under it.
-    // Lower than ~12 ft, the catcher's helmet hides the bottom of the zone. 2.2 ft to the side keeps the batter off the plate.
-    // ?cam=high brings back the old camera to compare on a real phone.
-    plate: (bh, wide, short) => { const s = bh === "L" ? -1 : 1; if (short) return { eye: P(s * 0.45, -19, 8.6), at: P(0, 18, 2.6), fov: 31 };
-      if (HIGH_CAM) return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 };
-      return wide ? { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: 26 } : { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: 29 }; },
+    // 8.2 ft up, 18 ft back: the biggest strike zone, and the widest gap between a knee-high strike and a ball just under
+    // it. The catcher and umpire would block the plate from here, so they're hidden until the pitch is over ("cutaway",
+    // below): if that ever changes, the camera has to go back up to about 14 ft.
+    // ?cam=mid (14 ft) and ?cam=high (23 or 28 ft) bring back the earlier cameras to compare on a real phone.
+    plate: (bh, wide, short) => { const s = bh === "L" ? -1 : 1;
+      if (CAM === "mid") return short ? { eye: P(s * 1.3, -19, 14), at: P(0, 22, 2.4), fov: 34 } : { eye: P(s * 1.5, -18, 14), at: P(0, 18, 2.2), fov: wide ? 26 : 29 };
+      if (short) return { eye: P(s * 0.45, -19, 8.6), at: P(0, 18, 2.6), fov: 31 };
+      if (CAM === "high") return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 };
+      return { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: wide ? 26 : 29 }; },
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
     // a touch wider than the punch, so a big-headed swing and the ball both stay in the frame

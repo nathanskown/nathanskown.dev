@@ -564,7 +564,7 @@
   // From WALLBALL_FROM the labels follow the real spread of days (a quarter to a third Tough, about a sixth Easy). The old cut-offs
   // called a third of all days Tough and almost none Easy once walks and parks came in.
   const diffTag = (o, key) => { const p = o.p, nw = isDate(key) && key >= WALLBALL_FROM, lo = nw ? 0.4 : 0.45, hi = nw ? 0.65 : 0.75, word = p < lo ? "Tough" : p > hi ? "Easy" : "Fair";
-    return { p, avg: o.avg, top: o.top, word, line: `${word} day · Simulated wins ${Math.round(p * 100)}%` }; };
+    return { p, avg: o.avg, top: o.top, word, line: `${word} day · Good hitters win ${Math.round(p * 100)}% in sims` }; };
 
   /* where one pitch's points came from, worked out from the saved result alone (so old saved days break down too).
      Keys: hits, runs, hard (hard-hit), walk, prod (productive out), foul, read, smart, win, tie */
