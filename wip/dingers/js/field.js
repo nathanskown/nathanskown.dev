@@ -88,8 +88,11 @@
     const ctx = this.bg.getContext("2d"), W = this.W, H = this.H, hy = this.hy, r = rng(11);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     // sky
-    ctx.fillStyle = C.sky; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = C.sky2; ctx.fillRect(0, hy - H * 0.28, W, H * 0.28);
+    const dusk = ctx.createLinearGradient(0, 0, 0, hy);
+    dusk.addColorStop(0, C.sky);
+    dusk.addColorStop(.6, C.sky2);
+    dusk.addColorStop(1, "#966c70");
+    ctx.fillStyle = dusk; ctx.fillRect(0, 0, W, H);
     const wallTop = this.P(0, 405, 9)[1];
     const lower = wallTop - H * 0.085, deck = lower - H * 0.018, upper = deck - H * 0.085;
     // light towers
@@ -99,7 +102,10 @@
       ctx.fillStyle = "#1a2236"; ctx.fillRect(x - 22, top, 44, 22);
       ctx.fillStyle = C.lamp;
       for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) ctx.fillRect(x - 19 + i * 10, top + 3 + j * 9, 7, 6);
-      ctx.fillStyle = "rgba(255,246,214,.08)"; ctx.beginPath(); ctx.arc(x, top + 11, 46, 0, Math.PI * 2); ctx.fill();
+      const glow = ctx.createRadialGradient(x, top + 11, 3, x, top + 11, 58);
+      glow.addColorStop(0, "rgba(255,246,214,.43)");
+      glow.addColorStop(1, "rgba(208,222,255,0)");
+      ctx.fillStyle = glow; ctx.fillRect(x - 58, top - 47, 116, 116);
     }
     // stands: upper deck, facade, lower bowl
     ctx.fillStyle = C.stands2; ctx.fillRect(0, upper, W, deck - upper);
@@ -175,13 +181,19 @@
     // foul lines and batter's boxes
     ctx.strokeStyle = C.chalk; ctx.lineWidth = 2; ctx.lineCap = "round";
     for (const s of [-1, 1]) {
-      const a = this.P(s * 0.71, 0.71, 0), b = this.P(s * 330 * 0.7071, 330 * 0.7071, 0);
+      const a = this.P(s * 3, 3, 0), b = this.P(s * 330 * 0.7071, 330 * 0.7071, 0);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       this.poly(ctx, [[s * 1.2, -3], [s * 5.2, -3], [s * 5.2, 3], [s * 1.2, 3]]); ctx.lineWidth = 1.6; ctx.stroke();
     }
     this.poly(ctx, [[-0.71, 1.42], [0.71, 1.42], [0.71, 0.71], [0, 0], [-0.71, 0.71]]); ctx.fillStyle = C.chalk; ctx.fill();
     ctx.strokeStyle = "rgba(20,32,25,.5)"; ctx.lineWidth = 1; ctx.stroke();
 
+    // Bake the pool of stadium light into the static layer.
+    const light = ctx.createRadialGradient(W / 2, H * .62, 0, W / 2, H * .62, Math.hypot(W, H) * .55);
+    light.addColorStop(0, "rgba(255,241,194,.12)");
+    light.addColorStop(.48, "rgba(20,56,74,.06)");
+    light.addColorStop(1, "rgba(4,11,33,.53)");
+    ctx.fillStyle = light; ctx.fillRect(0, wallTop, W, H - wallTop);
     // paper grain over everything
     ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 0.22;
     ctx.fillStyle = ctx.createPattern(grainTile(), "repeat"); ctx.fillRect(0, 0, W, H);
@@ -409,7 +421,11 @@
     const q = this.P(w.x, w.y, w.z), r = Math.max(4, this.f * 0.2 * (scale || 1) / Math.max(1, w.y - CAM.y)); // bigger than life, for phones
     const sh = this.P(w.x, w.y, 0);
     ctx.fillStyle = "rgba(10,20,10,.28)"; ctx.beginPath(); ctx.ellipse(sh[0], sh[1], r * 1.1, r * 0.35, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = "#fbf8ef"; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 1;
+    const leather = ctx.createRadialGradient(q[0] - r * .33, q[1] - r * .36, 0, q[0], q[1], r);
+    leather.addColorStop(0, "#ffffff");
+    leather.addColorStop(.65, "#fff9ed");
+    leather.addColorStop(1, "#b6bfd2");
+    ctx.fillStyle = leather; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fill(); ctx.stroke();
     if (r > 5) { ctx.strokeStyle = "#c8443b"; ctx.lineWidth = Math.max(1, r * 0.12); ctx.beginPath(); ctx.arc(q[0] - r * 0.9, q[1], r * 0.75, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(q[0] + r * 0.9, q[1], r * 0.75, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke(); }
     return { x: q[0], y: q[1], r };
@@ -463,6 +479,13 @@
       this.drawTrail(ctx, ab, st.s, st.frozen);
       const w = S.pitchPos(ab, Math.min(st.s, 1.12));
       const b = this.drawBall(ctx, w);
+      if (z && st.s > .5 && w.z < S.ZONE.bot) {
+        ctx.save();
+        ctx.strokeStyle = "#ff594c"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(z.x, z.y + z.h); ctx.lineTo(z.x + z.w, z.y + z.h); ctx.stroke();
+        ctx.restore();
+      }
       // the read: for the first third of the flight a halo in the trail colour rides on the ball
       // (solid for fastballs, a spin dot for the slider, dashed for the tumbling changeup and splitter)
       if (st.s <= 0.4) {

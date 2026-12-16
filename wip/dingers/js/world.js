@@ -1280,7 +1280,7 @@
     const skin = mat({ col: look.skin, spec: 0.18, shin: 26, surf: 2 });
     const sock = mat({ col: look.socks, spec: 0.05 });
     const cleat = mat({ col: look.cleats, spec: 0.6, shin: 60 });
-    const lid = mat({ col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.08, shin: look.lidShin || 90 });
+    const lid = mat({ mode: look.helmet ? 13 : 14, col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.08, shin: look.lidShin || 90 });
     const belt = mat({ col: [0.06, 0.06, 0.07], spec: 0.4 });
     st.gloveTex = st.gloveTex || st.r.texture(gloveTex(), true);
     const glove = mat({ col: [1, 1, 1], tex: st.gloveTex, spec: 0.55, shin: 38 });
@@ -1315,7 +1315,7 @@
     if (look.mitt) { add("mitt", this.role === "pitcher" ? m.mittM : this.role === "catcher" ? m.cmitt : m.mitt, glove); this.handL.hidden = true; } // the glove hand is inside the glove
     if (look.mask) add("mask", m.maskG, mat({ col: [1, 1, 1], spec: 0.6, shin: 50 }));
     if (look.chest) add("chestPad", m.chestG, mat({ col: look.chest, spec: 0.25, shin: 16, surf: 1 }));
-    if (look.bat) add("bat", m.bat, mat({ col: look.bat, spec: look.batSpec || 0.7, shin: 70 }));
+    if (look.bat) add("bat", m.bat, mat({ mode: 15, col: look.bat, spec: look.batSpec || 0.7, shin: 70 }));
     if (look.capTex) add("capMark", m.quad, mat({ tex: look.capTex, alphaTest: 0.35, spec: 0.1 }), false);
     this.look = look;
   }
@@ -2133,10 +2133,11 @@
     let eye, at, fov;
     const handheld = (k) => [Math.sin(this.time * 0.7) * 0.06 * k, Math.sin(this.time * 0.9 + 1) * 0.05 * k, 0];
     if (s.name === "home") { // a slow drone sweep inside the bowl: always above the seats, never through them
-      const a = this.time * 0.05 + 2.6, R = 120;
-      eye = V.add(P(0, 112, 0), [Math.sin(a) * R, 62 + Math.sin(this.time * 0.13) * 10, Math.cos(a) * R * 0.85]);
+      const sweep = st.reducedMotion ? 0 : this.time;
+      const a = sweep * 0.05 + 2.6, R = 120;
+      eye = V.add(P(0, 112, 0), [Math.sin(a) * R, 62 + Math.sin(sweep * 0.13) * 10, Math.cos(a) * R * 0.85]);
       at = V.lerp(P(0, 60, 4), P(0, 260, 30), 0.5 + 0.5 * Math.sin(a + 1.2)); fov = 50;
-      const k = clamp(t / 1.6, 0, 1);
+      const k = st.reducedMotion ? 1 : clamp(t / 1.6, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "intro") { // crane from high over centre field, over the pitcher, down behind the plate
       const d = s.dur || 2.2, k = eio(t / d), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short);
@@ -2164,8 +2165,9 @@
       const ball = st.ballW || P(0, 60, 10);
       this.trackAt = this.trackAt ? V.lerp(this.trackAt, ball, 1 - Math.exp(-dt * 11)) : ball.slice();
       // Let contact register before the crane rises. Pick up a replay already in flight immediately.
-      const k = s.delayLift ? sm((t - 0.065) / 0.43) : sm(t / 0.22);
-      const goal = V.add(P(0, -48, 46), [this.trackAt[0] * 0.15, 0, 0]);
+      const ground = st.bb && st.bb.ground;
+      const k = s.delayLift ? sm((t - 0.065) / (ground ? 0.32 : 0.43)) : sm(t / 0.22);
+      const goal = V.add(P(0, -48, ground ? 32 : 46), [this.trackAt[0] * 0.15, 0, 0]);
       eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, 0.58), k);
       const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
       // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
@@ -2250,6 +2252,13 @@
 
   /* ---------- per frame ---------- */
   /* st: { mode: 'home'|'play'|'result'|'day', ab, wind, post, s, swing, bb, catchAt, hit, take } */
+  SP.pitchPoint = function (ab, s) {
+    const w = S.pitchPos(ab, s), point = P(w.x, w.y, w.z);
+    if (!this.pitcher || s >= 0.22) return point;
+    const hand = this.pitcher.W(PF[0][1].tHand), start = S.release(ab);
+    const offset = V.sub(hand, P(start.x, start.y, start.z));
+    return V.add(point, V.mul(offset, 1 - sm(s / 0.22)));
+  };
   SP.frame = function (now, st) {
     const t = now / 1000, dt = this.last ? clamp(t - this.last, 0, 0.05) : 0.016; this.last = t; this.time += dt;
     st = st || {};
@@ -2374,21 +2383,23 @@
           else this.dust(p, 12, { kind, a: 0.5, size: 1.8, speed: 4, up: 2.2 }); };
         if (zh.length === 3 && zh[1][0] < zh[0][0] && zh[1][0] <= zh[2][0] && zh[1][0] < 0.8) hitGround(zh[1][1]);
         if (u >= 1 && !this.landDone && !bb.hr && !(bb.out && !bb.ground) && bb.to.z < 1.5) { this.landDone = true; hitGround(ballW); }
-        if (u >= 1 && bb.hr && !this.fwDone) { this.fwDone = true; this.fireworks(); }
+        if (!st.reducedMotion && u >= 1 && bb.hr && !this.fwDone) { this.fwDone = true; this.fireworks(); }
       } else if (st.s != null && st.s >= 0) {
-        const w = S.pitchPos(ab, Math.min(st.s, 1.12)); ballW = P(w.x, w.y, w.z);
-        // Carry the hand offset through release, then merge into the rules path before the break.
-        if (this.pitcher && st.s < 0.22) {
-          const hand = this.pitcher.W(PF[0][1].tHand);
-          const start = S.release(ab);
-          const offset = V.sub(hand, P(start.x, start.y, start.z));
-          ballW = V.add(ballW, V.mul(offset, 1 - sm(st.s / 0.22)));
+        // Sample by distance through the pitch so high-refresh screens get the same read.
+        const progress = Math.min(st.s, 1.12);
+        ballW = this.pitchPoint(ab, progress);
+        if (this.trailAB !== ab || progress < this.trailProgress) this.trail.length = 0;
+        this.trailAB = ab;
+        this.trailProgress = progress;
+        while (this.trail.length <= progress * 60) {
+          const s = this.trail.length / 60;
+          this.trail.push({ s, p: this.pitchPoint(ab, s) });
         }
         if (st.s >= 1.1 && !this.popDone && !st.hit) { this.popDone = true; this.burst(V.add(ballW, [0, -0.3, 0]), 26, { speed: 5, cols: [[0.55, 0.4, 0.28]], g: 6, drag: 2.5, life: 0.7, size: 0.7, a: 1.2 }); }
       } else if (this.pitcher && st.wind > 0) {
         ballW = this.pitcher.handsW.R;
       }
-      if (st.s == null || st.s < 0.02) { this.trail = []; this.popDone = false; this.fwDone = false; if (!st.bb) { this.landDone = false; this.bbZ = []; this.bbU = null; } }
+      if (st.s == null || st.s < 0.02) { if (st.s == null) this.trail.length = 0; this.popDone = false; this.fwDone = false; if (!st.bb) { this.landDone = false; this.bbZ = []; this.bbU = null; } }
       // the pitcher's front foot lands as he lets go; the batter's front foot plants as he swings
       if (st.s != null && st.s >= 0 && !this.plantDone && !st.bb) { this.plantDone = true; const s3 = ab.ph === "L" ? -1 : 1; this.dust(P(0.5 * s3, 55.4, 0.55), 7, { a: 0.35, size: 1.2, speed: 2.5, up: 1.2, life: 0.9, dir: [0, 0, 1.5] }); }
       if (st.s == null) this.plantDone = false;
@@ -2412,25 +2423,18 @@
     this.ballItem.hidden = !ballW;
     this.ballItem.mat.col = [1, 1, 1]; // white unless the pitch below marks it low
     if (ballW) {
-      const spin = this.time * (st.slow || 1) * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
+      const spin = (st.s != null && !st.bb ? st.s : this.time * (st.slow || 1)) * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
       // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
       const r = st.slow ? 0.14 : st.bb ? 0.18 : 0.26, c = Math.cos(spin), s2 = Math.sin(spin);
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
-      // motion blur on the pitch: the faster it comes, the more the ball smears along its path
-      const prev = !st.bb && !st.slow && this.trail.length > 1 ? this.trail[this.trail.length - 2].p : null, mv = prev ? V.sub(ballW, prev) : null;
-      if (mv && V.len(mv) > 0.05 && st.s > 0.02) {
-        const k = clamp((ab.pitch.mph - 72) / 26, 0, 1), d = V.norm(mv), up = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
-        const sd = V.norm(V.cross(d, up)), u2 = V.cross(sd, d);
-        this.ballItem.model = M.basis(ballW, V.mul(sd, r * 0.94), V.mul(u2, r * 0.94), V.mul(d, r * (1 + 1.6 * k))); this.ballItem.nm = null;
-      }
+      // Keep the ball round and preserve seam rotation. The fading trail carries the motion.
       const dips = !st.bb && st.s != null && st.s > 0.5 && ballW[1] < S.ZONE.bot; // under the knees: red, not white
       n = this.point(n, ballW, dips ? [1, 0.3, 0.24] : [1, 1, 1], st.slow ? 0.2 : st.bb ? 0.6 : 0.55, st.bb || st.slow ? 0.5 : 0.9);
       if (!st.bb && st.s != null && st.s >= 0) {
-        if (!st.frozen && (!this.trail.length || this.trail[this.trail.length - 1].s !== st.s)) { this.trail.push({ p: ballW, s: st.s }); if (this.trail.length > 70) this.trail.shift(); }
         // the read: a solid ribbon in the pitch's colour streams behind the ball for the first third, then pulls in
         const T = S.PITCHES[ab.pitch.t], col = lin(TM.hex(T.trail));
         this.trailMat.col = col.map((v) => v * 1.15);
-        const tr = this.trail.filter((e) => e.s <= 0.4), L = tr.length, cut = st.s <= 0.36 ? 0 : clamp((st.s - 0.36) / 0.14, 0, 1);
+        const tr = this.trail.slice(0, 25), L = tr.length, cut = st.s <= 0.36 ? 0 : clamp((st.s - 0.36) / 0.14, 0, 1);
         let used = 0;
         for (let i = 1; i < L && used < this.trailItems.length; i++) {
           const a = tr[i - 1], b = tr[i], age = (L - i) / L;
@@ -2442,7 +2446,7 @@
         // a short white glow follows the ball all the way in, so it stays easy to track after the coloured read ends
         // and on a hard one it stretches into a streak: longer and seamless the faster the pitch
         // once the ball has dropped below the knees it turns red: that one is diving out of the zone (into the dirt)
-        const fast = clamp((ab.pitch.mph - 78) / 20, 0, 1), tail = this.trail.filter((e) => e.s <= st.s).slice(-(9 + Math.round(5 * fast)));
+        const fast = clamp((ab.pitch.mph - 78) / 20, 0, 1), tail = this.trail.slice(-(9 + Math.round(5 * fast)));
         const low = dips, gc = low ? [1, 0.32, 0.26] : [1, 0.97, 0.9];
         for (let i = 1; i < tail.length; i++) for (let q = 0; q < 3; q++) {
           const k = (i - 1 + q / 3) / (tail.length - 1);

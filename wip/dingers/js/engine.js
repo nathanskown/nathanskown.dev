@@ -230,7 +230,7 @@
     dirt=max(dirt, soft(12.-length(q-vec2(-63.6,63.6)),aw)*soft(50.-abs(ang),awd));
     // running lane down the first-base line
     float onL = dot(q, normalize(vec2(1.,1.))); float offL = dot(q, normalize(vec2(1.,-1.)));
-    dirt=max(dirt, soft(1.6-abs(offL+1.5),aw)*soft(onL-45.,aw)*soft(90.-onL,aw));
+    dirt=max(dirt, soft(1.6-abs(offL-1.5),aw)*soft(onL-45.,aw)*soft(90.-onL,aw));
     float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : 0.;
     vec3 clay=vec3(.285,.093,.044)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
@@ -254,7 +254,9 @@
       clay*=1.-pivot*(.54-.33*grain)+lip*.28;
       clay+=vec3(.083,.046,.023)*smoothstep(.69,.94,n3);
     }
-    vec3 c=mix(grass, clay, dirt);
+    // Windrows and uneven color across the cut, with darker soil at the grass lip.
+    grass*=.92+.13*vn(q*vec2(.24,.047));
+    vec3 c=mix(grass, clay, dirt)*(1.-.46*dirt*(1.-dirt));
     c=mix(c, trk, track);
     // outside the park (beyond the outfield wall, and behind the stands): a concourse of dark concrete, never grass
     float outP = fair ? soft(r-(wallR+1.5),aw) : max(soft(length(q-vec2(0.,55.))-240.,aw)*soft(110.-q.y,aw), soft(r-470.,aw)); // foul ground down the lines stays grass
@@ -270,7 +272,11 @@
     float scuff=smoothstep(4.,.5,length((vec2(bx,q.y)-vec2(3.2,.3))*vec2(1.,.8)))*(.5+.5*vn(q*2.5)); // batters dig in and rub the lines out
     ch=max(ch,box*step(r,13.)*(1.-scuff*.85));
     c=mix(c, vec3(.75,.7,.62), scuff*.12*step(r,13.)); // a film of chalk dust
-    ch=max(ch, line(q.y+8.,.12)*step(bx,1.8)*0.);
+    // Batter and catcher markings, running lane, and worn on-deck rings.
+    ch=max(ch,line(od-2.55,.075)*.72);
+    ch=max(ch,line(q.y+8.,.11)*step(bx,1.8));
+    ch=max(ch,line(bx-1.8,.11)*step(abs(q.y+5.5),2.5));
+    ch=max(ch,line(offL-3.,.13)*step(45.,onL)*step(onL,90.));
     ch*= mix(.58+.42*n3,1.,smoothstep(4.,14.,r));
     c=mix(c, vec3(.92,.9,.84), ch);
     // the lights: brightest over the infield, falling off toward the wall and the foul corners,
@@ -337,7 +343,11 @@
     float aa=max(px*1.5,.04); // edge softness: about a pixel, so shapes don't crawl as the camera moves
     vec3 seat=seatCol()*(.8+.3*h3);
     vec3 col;
-    if(portal>.5){ col=vec3(.006,.006,.01)+vec3(.05,.04,.03)*step(rm,10.99)*0.; col*=1.; }
+    if(portal>.5){
+      float lamp=1.-smoothstep(.12,.45,abs(rm-13.45));
+      col=mix(vec3(.006,.008,.018),vec3(.66,.42,.21),lamp);
+      em=lamp*1.4;
+    }
     else if(tier>.5){ col=vec3(.085,.085,.095)*(rm<1.?1.:.85);
       if(rm<1. && f.y<.12) col=vec3(.03,.032,.04);                    // the walkway's front edge
       if(rm>=1. && f.y>.82) col=vec3(.42,.42,.45);                    // a railing along the back of the walkway
@@ -409,7 +419,9 @@
       if(vU.y>.885) base=vec3(.95,.72,.08); else if(vU.y>.86) base*=.45; }
     else if(uMode==6){ o=vec4(texture(uTex,vU+vec2(uP.x,0.)).rgb*uEmis.x*uOut,dc()); return; }
     else if(uMode==8){ vec3 p=normalize(vL); float th=atan(p.z,p.x); float sm=p.y-.62*cos(2.*th)*sqrt(max(0.,1.-p.y*p.y))*.95;
-      float seam=line(sm,.09); float st=step(.5,fract(th*14.))*line(sm,.16)*(1.-seam);
+      float seam=line(sm,.044);
+      float stitch=th*8.6+abs(sm)*2.8;
+      float st=line(fract(stitch)-.5,.19)*line(sm,.14)*(1.-smoothstep(.28,.7,fwidth(stitch)));
       base=mix(vec3(.95,.93,.88), vec3(.78,.1,.1), max(seam*.85,st))*uColor; } // tinted red when a pitch dives under the knees
     else if(uMode==11){ // safety netting: a diamond mesh of thin dark cord. Up close the cords show; once they're finer
       // than a pixel the net becomes the faint veil it looks like from the stands
@@ -428,6 +440,24 @@
         vec4 ink=texture(uTex,vU);
         base=mix(base,pow(ink.rgb,vec3(2.2))*vC,ink.a);
       }
+    }
+    else if(uMode==13){
+      // Broad reflections from the light banks in the helmet clear coat.
+      vec3 refl=reflect(normalize(vW-uCam),N);
+      vec2 bank=abs(vec2(abs(refl.x)-.62,refl.y-.64));
+      float strip=(1.-smoothstep(.08,.18,bank.x))*(1.-smoothstep(.015,.085,bank.y));
+      em+=vec3(.48,.6,.82)*strip;
+    }
+    else if(uMode==14){
+      float panel=abs(fract(vU.x*6.)-.5);
+      base*=1.-.28*(1.-smoothstep(.008,.035,panel))*(1.-smoothstep(.01,.08,fwidth(vU.x)));
+    }
+    else if(uMode==15){
+      float grain=vn(vec2(vU.x*44.,vL.y*2.));
+      base*=.78+.38*grain;
+      float wrap=fract(vL.y*15.+vU.x);
+      if(vL.y<.88) base=vec3(.026,.032,.045)*(.68+.32*smoothstep(.04,.22,wrap));
+      if(abs(vL.y-.91)<.028) base=vec3(.86,.68,.36);
     }
     else if(uMode==10){ vec2 g=floor(vU*vec2(uP.x,uP.y)); vec2 f=fract(vU*vec2(uP.x,uP.y));
       if(uP.z<.5){ float lit=step(.55,h21(g+floor(uTime*.05+h21(g)*3.)));

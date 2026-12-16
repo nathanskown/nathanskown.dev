@@ -101,7 +101,7 @@
     st.setProperty("--ta", fill); st.setProperty("--ta-l", mix(fill, "#ffffff", 0.18)); st.setProperty("--tb", accentOf(t));
     document.querySelector('meta[name="theme-color"]').setAttribute("content", mix(fill, "#050813", 0.7));
     $("clubSw").style.background = `linear-gradient(135deg, ${t.a} 50%, ${t.b} 50%)`;
-    $("clubTxt").innerHTML = store.team ? `<b>${esc(teamName(t))}</b> · ${esc(jerseyName() ? jerseyName() + " " : "")}#${jerseyNum()}` : "Pick your team and uniform";
+    $("clubTxt").innerHTML = store.team ? `<b>${esc(teamName(t))}</b> · ${esc(jerseyName() ? jerseyName() + " " : "")}#${jerseyNum()}` : "Pick your team";
   }
 
   /* ---------- the stage: 3D if the browser can, 2D otherwise ---------- */
@@ -441,10 +441,16 @@
       if (n) { b.dataset.nudge = ap ? ap.tag : "2 strikes"; b.setAttribute("aria-description", ap ? ap.q : "Two strikes: Contact protects the plate"); } else b.removeAttribute("aria-description");
     });
     const pb = $("pitchBtn");
-    pb.classList.toggle("is-take", moving);
-    if (moving) { $("pitchLbl").textContent = "Swing"; $("pitchKey").textContent = "Space"; pb.disabled = !!cur.input || (phase !== "flight" && phase !== "windup"); } // live in the windup too, so an early tap gets an answer
-    else { $("pitchLbl").textContent = "Pitch"; $("pitchKey").textContent = "Space"; pb.disabled = !live; }
-    $("pitchKey").hidden = pb.disabled;
+    const waiting = phase === "windup";
+    pb.classList.toggle("is-take", phase === "flight");
+    pb.disabled = !live && (!moving || !!cur.input);
+    let label = "Pitch";
+    if (waiting) label = "Get ready";
+    else if (moving) label = "Swing";
+    else if (phase === "after") label = cur.bb && !cur.bb.foul ? "In play" : cur.out.res.banner || "Result";
+    $("pitchLbl").textContent = label;
+    $("pitchKey").textContent = "Space";
+    $("pitchKey").hidden = pb.disabled || waiting;
   }
   // one dot per plate appearance: gold a home run, green a hit, blue a walk, grey an out
   // this batter's pitches so far, under the score bug: B a ball, S a strike, F a foul
@@ -601,7 +607,7 @@
   }
   function outcomeAnim(now) {
     const r = cur.out.res, ab = cur.ab;
-    cur.afterAt = now; setPhase("after"); renderControls();
+    cur.afterAt = now; setPhase("after");
     let call, color, sub = ""; // color: the accent stripe on the call (the words are always white on dark)
     if (r.walkoff) { call = "Walk-off!"; color = "#ffb000"; }
     else if (S.HIT[r.kind]) { call = r.kind === "HR" && r.runs >= 4 ? "Grand slam" : S.HIT[r.kind]; color = r.kind === "HR" ? "#ffb000" : "#4ade80"; }
@@ -654,6 +660,7 @@
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
     showCall(cur.call, cur.bb ? Math.min(900, cur.bb.dur * 0.55) : 0);
     const endsPA = r.paEnd || cur.out.gs.over || tut;
+    renderControls();
     const running = (cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches) || !!cur.walk; // let the runners (and a walked batter) finish their trip
     cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150) + (running ? 700 : 0);
     if (game.mode === "showcase" && cur.bb && cur.bb.trot) cur.resultAt = now + cur.bb.dur + 14000; // hold on the trot so each base is touched before the card covers the field
@@ -816,9 +823,17 @@
       // on a phone the panel shrinks to one big Swing button while the pitch is on its way: keep the camera framed as it
       // was, so the picture doesn't slide and zoom under the windup (and back again after)
       let sv = v;
-      if (scr === "play" && !wideMQ.matches) { if (phase === "windup" || phase === "flight" || phase === "after") sv = frame.idleView || v; else frame.idleView = v; }
+      if (scr === "play" && !wideMQ.matches) {
+        const inMotion = phase === "windup" || phase === "flight" || phase === "after";
+        if (!inMotion || frame.idleView?.w !== v.w || frame.idleHeight !== innerHeight) {
+          frame.idleView = v;
+          frame.idleHeight = innerHeight;
+        }
+        sv = frame.idleView;
+      } else frame.idleView = null;
       stage.setView(sv, !frame.started); frame.started = true;
       st.quality = quality;
+      st.reducedMotion = reduceMQ.matches;
       const out = stage.frame(now, st);
       lastOut = out;
       ringAt(st, out); zoneAt(st, out);
@@ -1082,7 +1097,7 @@
       const parts = {}; for (const e of log) { const p = S.ptsParts(e.res, e.pts); for (const q in p) parts[q] = (parts[q] || 0) + p[q]; }
       $("dParts").hidden = tut; $("dParts").innerHTML = tut ? "" : '<span class="dg-sr">Where your points came from: </span>' + (PART.filter(([q]) => parts[q]).map(([q, w]) => `<span><b>${parts[q]}</b> ${w}</span>`).join("") || "<span>No points this time</span>");
       const df = isDay ? diffOf(game.key) : null;
-      $("dRef").hidden = !df; if (df) $("dRef").textContent = `${df.line}. Good hitters average about ${Math.round(df.avg / 10) * 10} today; the top 10% reach ${Math.round(df.top / 10) * 10}.`;
+      $("dRef").hidden = !df; if (df) $("dRef").textContent = `${df.line}. Simulated hitters average about ${Math.round(df.avg / 10) * 10} today; the top 10% reach ${Math.round(df.top / 10) * 10}.`;
       const vs = isDay && rival && rival.no === no ? rival : null;
       $("dRival").hidden = !vs; if (vs) $("dRival").textContent = sum.pts > vs.pts ? `You beat your friend: ${sum.pts} to ${vs.pts}.` : sum.pts === vs.pts ? `Dead even with your friend: ${vs.pts} each.` : `Your friend wins this one: ${vs.pts} to your ${sum.pts}.`;
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
@@ -1357,8 +1372,8 @@
       }
     }
     // every coming day gets a difficulty: none may be all but unwinnable (under 10%) or a sure thing (over 97%) for a good hitter
-    const odds = []; for (let d = 0; d < 60; d++) { const k = addDays(today(), d), o = S.dayOdds(k, 200); odds.push(o.p); if (o.p < 0.1 || o.p > 0.97) bad.push(`${k}: a good hitter wins ${Math.round(o.p * 100)}%`); }
-    console.log(`Next 60 days: good hitters win ${Math.round(Math.min(...odds) * 100)}% to ${Math.round(Math.max(...odds) * 100)}%, ${odds.filter((x) => x < 0.45).length} tough, ${odds.filter((x) => x > 0.75).length} easy.`);
+    const odds = []; for (let d = 0; d < 60; d++) { const k = addDays(today(), d), o = S.dayOdds(k, 200); odds.push(S.diffTag(o, k)); if (o.p < 0.1 || o.p > 0.97) bad.push(`${k}: a good hitter wins ${Math.round(o.p * 100)}%`); }
+    console.log(`Next 60 days: good hitters win ${Math.round(Math.min(...odds.map(o => o.p)) * 100)}% to ${Math.round(Math.max(...odds.map(o => o.p)) * 100)}%, ${odds.filter((x) => x.word === "Tough").length} tough, ${odds.filter((x) => x.word === "Easy").length} easy.`);
     const out = `${n} games checked, ${pitches} pitches. ${bad.length ? bad.length + " problems:\n" + bad.slice(0, 20).join("\n") : "All fine."}`;
     console.log(out); window.__dingersCheck = { count: n, bad };
   }
