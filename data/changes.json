@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-16T20:52:08+00:00",
+ "updated": "2026-12-16T21:20:39+00:00",
  "items": [
+  {
+   "at": "2026-12-16T21:20:01+00:00",
+   "msg": "Dingers: first version of Three Innings (batting only)"
+  },
   {
    "at": "2026-12-16T20:51:48+00:00",
    "msg": "Dingers: playtest round 18"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-15T18:19:39+00:00",
    "msg": "Dingers Round 13: Pitch stays in view on short laptops, readable intro line, best score per park"
-  },
-  {
-   "at": "2026-12-15T15:35:13+00:00",
-   "msg": "Dingers Round 12: practice ballparks, Rookie timing, deep-park hits, new day labels"
   }
  ]
 }
