@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-15T23:18:56+00:00",
+ "updated": "2026-12-16T01:16:35+00:00",
  "items": [
+  {
+   "at": "2026-12-16T01:16:14+00:00",
+   "msg": "Dingers: the flat backup view acts out plays too"
+  },
+  {
+   "at": "2026-12-16T01:16:14+00:00",
+   "msg": "Dingers: fielders cover the bases, throws are caught, bats meet the ball, runners run it out"
+  },
   {
    "at": "2026-12-15T23:18:35+00:00",
    "msg": "Redrawn: show the right real cover for Weezer (Blue Album)"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-15T01:48:06+00:00",
    "msg": "Dingers: smoother hands, livelier skin, dust, grass blades, moths in the lights"
-  },
-  {
-   "at": "2026-12-14T23:30:01+00:00",
-   "msg": "Dingers: umpire, night sky, tower shadows, new scoreboard, pitch streak"
-  },
-  {
-   "at": "2026-12-14T23:06:24+00:00",
-   "msg": "Dingers: keep the pitcher fully in view at the plate on every screen"
   }
  ]
 }
