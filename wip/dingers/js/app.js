@@ -107,7 +107,7 @@
   let stage = null, field = null;
   try { if (!/[?&]flat\b/.test(location.search)) stage = new self.DingersStage.Stage($("stage")); } catch (e) { stage = null; } // ?flat: test the no-3D view
   if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
-  if (/[?&]debug\b/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
+  if (/[?&]debug\b/.test(location.search) || /[?&]showcase=/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
   $("stage").addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
   let oppTeam = null, castKey = "";
   let homeField = null; // the flat home-screen park, made the first time it's needed
@@ -177,7 +177,7 @@
   let cur = null;    // the pitch being played
   let phase = "idle"; // idle | windup | flight | after | result
   let paused = null;  // { at, why: 'hidden'|'coach' }
-  let filmT = null, autoT = null, lastOut = null;
+  let filmT = null, autoT = null, lastOut = null, clock = 0;
 
   function setPhase(p) { phase = p; app.dataset.phase = p; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
@@ -339,6 +339,18 @@
     if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
     show("play"); setupPitch({ first: true });
   }
+  function showcaseAB() {
+    return { inning: "B9", us: 3, them: 4, outs: 0, runners: [0, 1, 0], count: "1-0", b: 1, s: 0, ph: "R", bh: "R", shift: "none",
+      odds: { FF: 100 }, bi: 0, pa: 0, v: 3, pitch: { t: "FF", mph: 95, x: 0.04, z: 0.62 } };
+  }
+  function startShowcase() {
+    const sc = { key: "showcase", title: "Showcase", short: "Showcase homer", goal: "Watch one home run", inn: 9, us: 3, them: 4, outs: 0, runners: [0, 1, 0], count: [1, 0], ph: "R", velo: 95, kind: "Closer", mix: { FF: 100 }, lineup: ["R"], startBehind: true, v: 3 };
+    game = { mode: "showcase", key: "showcase", sc, gs: S.newState(sc), log: [] };
+    setNo("Showcase", "Home run");
+    $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
+    if (field) { field.setDay("SHOWCASE"); field.jersey = String(jerseyNum()); }
+    show("play"); setupPitch({ first: true, quiet: true });
+  }
   function startTutorial(thenPlay) {
     if (!store.team) return openClub("uni", () => startTutorial(true));
     game = { mode: "tutorial", key: null, sc: TUT_SC, gs: S.newState(TUT_SC), log: [], ti: 0, thenPlay: !!thenPlay };
@@ -358,10 +370,10 @@
   function setupPitch(o) {
     o = o || {};
     clearTimeout(autoT);
-    const tut = game.mode === "tutorial";
-    const ab = tut ? tutAB(game.ti) : S.nextAB(game.sc, game.gs);
+    const tut = game.mode === "tutorial", showc = game.mode === "showcase";
+    const ab = tut ? tutAB(game.ti) : showc ? showcaseAB() : S.nextAB(game.sc, game.gs);
     const newBatter = !cur || cur.ab.bi !== ab.bi || o.first;
-    cur = { ab, sit: tut ? "" : store.sit || "", power: tut ? true : store.power !== false, lift: !tut && store.power !== false && !!store.lift, input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1 };
+    cur = { ab, sit: tut || showc ? "" : store.sit || "", power: tut || showc ? true : store.power !== false, lift: showc || (!tut && store.power !== false && !!store.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
     setPhase("idle"); paused = null;
     $("result").hidden = true; $("pauseBox").hidden = true; $("call").classList.remove("is-on");
     cast(ab, game.key || "tutorial");
@@ -369,12 +381,12 @@
     $("abTag").textContent = tut ? `Lesson ${game.ti + 1} of 4` : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
     if (stage) {
       // a new game opens on the crane; each new batter after that gets a close look at the name and number on his back
-      if (reduceMQ.matches || !newBatter) stage.shot("plate");
+      if (showc || reduceMQ.matches || !newBatter) stage.shot("plate");
       else if (o.first) stage.shot("intro", { dur: 2.6 });
       else stage.shot("walkup", { v: ab.bi % 2, hold: 2 });
       const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial"), lp = (game.log || [])[revealed() - 1];
-      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: tut || game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them],
-        teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
+      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: showc ? "SHOWCASE" : tut || game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them],
+        teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && !showc && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
     }
     if (newBatter && !o.quiet) {
       const sub = tut ? "Practice" : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
@@ -383,7 +395,8 @@
       const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
     }
     const delay = reduceMQ.matches || o.quiet ? 0 : 900;
-    if (tut) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(`Lesson ${game.ti + 1}`, TUT[game.ti].before, () => {}); }, delay);
+    if (showc) $("coach").hidden = true;
+    else if (tut) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(`Lesson ${game.ti + 1}`, TUT[game.ti].before, () => {}); }, delay);
     else if (o.first) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(game.sc.title, `${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, () => {}, "Play ball"); }, delay);
     else if (o.note) coach("Heads up", o.note, () => {});
     else $("coach").hidden = true;
@@ -460,7 +473,7 @@
   /* ---------- the pitch ---------- */
   function throwPitch() {
     if (phase !== "idle" || paused || !$("coach").hidden) return;
-    const now = performance.now();
+    const now = game && game.mode === "showcase" && clock ? clock : performance.now();
     cur.t0 = now; cur.releaseAt = now + WINDUP;
     cur.flight = S.flightTime(cur.ab.pitch) * 1000 * cur.slow;
     cur.idealAt = cur.releaseAt + cur.flight;
@@ -483,7 +496,7 @@
     // dt: how early (negative) or late the swing was, less this device's tap delay (Tap timing, in Stats)
     cur.input = { action: "swing", dt: Math.round(ts - cur.idealAt - (store.lag || 0)), under: aim ? aim.under : null, side: aim ? aim.side : null, power: cur.power, sit: cur.sit || null, touch: !!touch };
     if (cur.lift && cur.power) cur.input.lift = true; // only written when on, so earlier saved days replay the same
-    cur.swingAt = performance.now() - SWING_MS * 0.42;
+    cur.swingAt = (game && game.mode === "showcase" && clock ? clock : performance.now()) - SWING_MS * 0.42;
     SND.play("whoosh");
     resolve();
   }
@@ -492,11 +505,20 @@
     cur.input = { action: "take" };
     resolve();
   }
+  // a scripted home run for ?showcase=homer: the swing is real, the result is fixed so the owner can watch it without earning one
+  function showcaseOut() {
+    const gs = game.gs, runs = (gs.runners[0] ? 1 : 0) + (gs.runners[1] ? 1 : 0) + (gs.runners[2] ? 1 : 0) + 1;
+    const us = gs.us + runs, walkoff = us > gs.them;
+    const res = { kind: "HR", label: "Home run", banner: "Home run", hit: true, runs, ev: 106.4, la: 28, dist: 421, spray: -12,
+      contact: { x: cur.ab.pitch.x, z: cur.ab.pitch.z }, paEnd: true, walkoff, emoji: "💥", pts: 0, q: 0.92, timingWord: "On time" };
+    const ns = Object.assign({}, gs, { runners: [0, 0, 0], us, outs: gs.outs, over: walkoff, end: walkoff ? "win" : null, n: gs.n + 1 });
+    return { res, pts: 160 + runs * 40 + (walkoff ? 250 : 0), gs: ns };
+  }
   function resolve() {
-    const out = S.play(game.sc, game.gs, cur.ab, cur.input);
+    const out = game.mode === "showcase" ? showcaseOut() : S.play(game.sc, game.gs, cur.ab, cur.input);
     cur.out = out;
     if (game.mode === "daily") record(cur.ab, cur.input, out);
-    else if (game.mode === "practice") { game.log.push({ ab: cur.ab, inp: cur.input, res: out.res, pts: out.pts }); game.gs = out.gs; }
+    else if (game.mode === "practice" || game.mode === "showcase") { game.log.push({ ab: cur.ab, inp: cur.input, res: out.res, pts: out.pts }); game.gs = out.gs; }
     renderControls();
   }
   // where on the strike zone a tap landed, relative to where the ball will cross the plate
@@ -552,7 +574,8 @@
         if (r.kind === "HR") z = 22;
       }
       const t = (ang * Math.PI) / 180;
-      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)) };
+      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
+      if (cur.bb.trot) cur.bb.dur = 4800;
     } else cur.bb = null;
     // ball four: the batter takes his base and anyone forced moves up a base
     cur.walk = r.kind === "BB" && !reduceMQ.matches ? { key: `${game.key}|${cur.out.gs.n}`, rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0 } : null;
@@ -561,7 +584,9 @@
     if (stage) {
       if (cur.bb && cur.bb.dur && (Math.hypot(cur.bb.to.x, cur.bb.to.y) > (cur.bb.foul ? 120 : 60) || r.kind === "HR")) stage.shot("track"); // follow it out to the fielders
       else if (!reduceMQ.matches && (r.kind === "KL" || r.kind === "K")) stage.shot("punch");
-      setTimeout(() => { if (stage && cur && cur.out && cur.out.res === r) stage.board({ big: call.toUpperCase(), sub: (r.kind === "HR" ? call + " · " + sub : sub).toUpperCase(), dinger: r.kind === "HR" }); }, cur.bb ? cur.bb.dur * 0.85 : 0);
+      const board = { big: call.toUpperCase(), sub: (r.kind === "HR" ? call + " · " + sub : sub).toUpperCase(), dinger: r.kind === "HR" };
+      if (STEP) cur.boardAt = now + (cur.bb ? cur.bb.dur * 0.85 : 0), cur.boardPayload = board;
+      else setTimeout(() => { if (stage && cur && cur.out && cur.out.res === r) stage.board(board); }, cur.bb ? cur.bb.dur * 0.85 : 0);
     }
     if (r.kind === "HR" || r.walkoff) { SND.play("roar", true); setTimeout(() => SND.play("organ"), 900); }
     else if (r.hit) SND.play("roar", false);
@@ -571,6 +596,7 @@
     const endsPA = r.paEnd || cur.out.gs.over || tut;
     const running = (cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches) || !!cur.walk; // let the runners (and a walked batter) finish their trip
     cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150) + (running ? 700 : 0);
+    if (game.mode === "showcase" && cur.bb && cur.bb.trot) cur.resultAt = now + cur.bb.dur + 14000; // hold on the trot so each base is touched before the card covers the field
   }
   function showCall(c, delay) {
     const el = $("call");
@@ -607,6 +633,11 @@
   if (fpsEl) document.body.append(fpsEl);
   function playState(now) {
     const st = { mode: "play", ab: cur.ab, wind: 0, post: 0, s: null, swing: null, bb: null, ring: null, hit: false };
+    if (game.mode === "showcase" && !paused) {
+      if (cur.autoAt == null) cur.autoAt = now + 700;
+      if (phase === "idle" && now >= cur.autoAt && $("coach").hidden) throwPitch();
+      if (phase === "flight" && !cur.input && cur.idealAt && now >= cur.idealAt - 16) swing(cur.idealAt, false, { under: 0.18, side: 0 });
+    }
     if (cur.out) { const res = cur.out.res; st.hit = cur.input && cur.input.action === "swing" && !!(res.contact || res.kind === "F"); }
     if (paused) {
       const t = paused.at;
@@ -654,9 +685,26 @@
           st.shake = u < 0.15 && cur.input.power && !reduceMQ.matches ? 0.25 * (1 - u / 0.15) : 0;
           if ((cur.bb.hr || cur.out.res.walkoff) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); setTimeout(() => SND.play("boom"), 700); if (stage && !reduceMQ.matches) stage.fireworks(); }
           st.excite = cur.out.res.hit ? (cur.bb.hr || cur.out.res.walkoff ? 1 : 0.6) : 0;
+          if (game.mode === "showcase" && cur.bb.hr && !reduceMQ.matches) {
+            if (!cur.replay && !cur.replayDone && u >= 0.16) {
+              cur.replay = { t0: now, dur: 1100, uHold: u };
+              if (stage) stage.shot("replay");
+              showCall({ text: "Replay", color: "#ffb000", sub: "the swing" }, 0);
+            }
+            if (cur.replay) {
+              const p = (now - cur.replay.t0) / cur.replay.dur;
+              if (p < 1) { st.bb = Object.assign({}, cur.bb, { u: cur.replay.uHold }); st.replay = p; st.swing = 0.3 + 0.34 * p; st.hit = true; st.bars = 0.42; st.s = 1; }
+              else {
+                cur.afterAt += cur.replay.dur; cur.resultAt += cur.replay.dur; cur.replay = null; cur.replayDone = true;
+                if (stage) stage.shot("track");
+                st.bb = Object.assign({}, cur.bb, { u: cur.bb.dur ? (now - cur.afterAt) / cur.bb.dur : 1 });
+              }
+            }
+          }
         } else st.s = Math.min(s, 1.12);
         st.walk = cur.walk || null;
         if (cur.out.res.walkoff) st.excite = 1;
+        if (STEP && cur.boardAt && now >= cur.boardAt && stage && cur.boardPayload) { stage.board(cur.boardPayload); cur.boardAt = null; }
         if (now >= cur.resultAt) afterPitch();
       }
     }
@@ -676,8 +724,10 @@
     if (wideMQ.matches) return { x: 0, y: top, w: Math.max(200, r.left - 8), h: H - top };
     return { x: 0, y: top, w: W, h: Math.max(160, Math.min(H, r.top) - top - 4) };
   }
+  const STEP = /[?&]step=1\b/.test(location.search); // render only when __dg.frame is called, so a screenshot pass can walk the clock
   function frame(now, manual) {
-    if (!manual) { requestAnimationFrame(frame); if (document.hidden) return; }
+    if (!manual) { if (STEP) return; requestAnimationFrame(frame); if (document.hidden) return; }
+    clock = now;
     const scr = app.dataset.screen;
     let st = { mode: scr === "day" ? "day" : scr === "club" ? "club" : "home" };
     if (scr === "play" && cur) st = playState(now);
@@ -835,7 +885,7 @@
     $("rNote").innerHTML = `${tipFor(pa)}<br><span class="dg-r-now">${esc(left)}</span>`;
     const i = last.inp;
     $("filmCap").textContent = i.action === "swing" ? (Math.abs(i.dt) <= S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t)) ? `Swing on time (${i.dt > 0 ? "+" : ""}${i.dt} ms)` : `Swing ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"}`) + (r.contact ? " · contact point circled" : "") : "No swing";
-    $("nextLbl").textContent = gs.over ? "See the final" : "Next batter";
+    $("nextLbl").textContent = game.mode === "showcase" ? "Home" : gs.over ? "See the final" : "Next batter";
     $("result").hidden = false;
     renderDots();
     countTo($("rPts"), pts, 900);
@@ -861,7 +911,7 @@
   function next() {
     if (phase !== "result" || $("result").hidden) return;
     cancelAnimationFrame(filmT);
-    if (game.gs.over) return showDay();
+    if (game.gs.over) return game.mode === "showcase" ? goHome() : showDay();
     setupPitch();
   }
 
@@ -1173,6 +1223,7 @@
   show("home"); renderHome();
   setInterval(tick, 1000);
   requestAnimationFrame(frame);
+  if (/[?&]showcase=homer\b/.test(location.search)) startShowcase();
   if (/[?&]check\b/.test(location.search)) selfCheck();
 
   // ?check: a year of challenges must build, end, and give every strike a swing that puts it in play

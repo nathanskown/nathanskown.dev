@@ -250,8 +250,9 @@
     ctx.beginPath(); ctx.moveTo(-0.7, -5.1); ctx.lineTo(0.7, -5.1); ctx.lineTo(0.55, -2.9); ctx.lineTo(-0.55, -2.9); ctx.closePath(); ctx.fill(); ctx.stroke();
     limb(ctx, [[-0.65, -4.9], [-0.95, -3.9], [-0.8, -3.2]], 0.34, jersey); limb(ctx, [[0.65, -4.9], [0.95, -3.9], [0.8, -3.2]], 0.34, jersey);
     ctx.fillStyle = trim; ctx.fillRect(-0.55, -3.15, 1.1, 0.2);
-    ctx.fillStyle = "#c08a66"; ctx.beginPath(); ctx.arc(0, -5.55, 0.38, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = trim; ctx.beginPath(); ctx.arc(0, -5.68, helmet ? 0.46 : 0.41, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#c08a66"; ctx.beginPath(); ctx.arc(0, -5.7, 0.58, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#3a2416"; ctx.beginPath(); ctx.ellipse(0, -5.42, 0.32, 0.09, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = trim; ctx.beginPath(); ctx.arc(0, -5.95, helmet ? 0.62 : 0.56, Math.PI, 0); ctx.fill();
     ctx.restore();
   }
   // the defence at its spots and anyone on base (drawn deepest first so nearer players overlap them)
@@ -308,9 +309,10 @@
     ctx.restore();
     ctx.fillStyle = gear.gloves || "#e9e6dc"; ctx.beginPath(); ctx.arc(hx, hy, 0.2, 0, 7); ctx.fill(); ctx.lineWidth = 0.05; ctx.stroke(); // batting gloves
     // head + helmet with ear flap
-    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0.15, -5.55, 0.38, 0, 7); ctx.fill();
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0.15, -5.75, 0.55, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3a2416"; ctx.beginPath(); ctx.ellipse(0.18, -5.48, 0.28, 0.08, 0, 0, 7); ctx.fill();
     ctx.fillStyle = gear.helmet; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.07;
-    ctx.beginPath(); ctx.arc(0.12, -5.62, 0.48, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(0.68, -5.5); ctx.lineTo(0.2, -5.45); ctx.lineTo(-0.1, -5.15); ctx.lineTo(-0.38, -5.3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0.12, -5.9, 0.62, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(0.78, -5.7); ctx.lineTo(0.2, -5.62); ctx.lineTo(-0.15, -5.3); ctx.lineTo(-0.48, -5.48); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(-0.05, -5.85, 0.18, 0.08, -0.5, 0, 7); ctx.fill();
     ctx.restore();
   }
