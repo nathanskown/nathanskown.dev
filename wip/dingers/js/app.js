@@ -12,7 +12,8 @@
   // laptops, and phones turned sideways: the controls sit in a column beside the field (matches the CSS)
   const wideMQ = matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 520px) and (min-width: 560px)");
   const WINDUP = 1000; // ms from tapping Pitch to release
-  const SWING_MS = 300;
+  const SWING_MS = 300, MEET = 0.42; // how far into the swing the bat meets the ball
+  const swingPhase = (t) => Math.min(1, Math.max(0, t < cur.meetAt ? MEET * (1 - (cur.meetAt - t) / cur.lead) : MEET + (t - cur.meetAt) / SWING_MS));
   const EPOCH = "2026-12-12"; // Dingers No. 1
 
   /* ---------- storage (v2: the daily challenge; v1 kept only the uniform and gear) ---------- */
@@ -514,9 +515,13 @@
     cur.input = { action: "swing", dt: Math.round(store.rookie ? raw * ROOKIE : raw), under: aim ? aim.under : null, side: aim ? aim.side : null, power: cur.power, sit: cur.sit || null, touch: !!touch };
     if (store.rookie) cur.input.rookie = true; // only written when on, so earlier saved days replay the same
     if (cur.lift && cur.power) cur.input.lift = true; // only written when on, so earlier saved days replay the same
-    cur.swingAt = (game && game.mode === "showcase" && clock ? clock : performance.now()) - SWING_MS * 0.42;
+    cur.swingAt = performance.now() - SWING_MS * MEET;
     SND.play("whoosh");
     resolve();
+    // when he hits it, the bat gets to the plate with the ball, however early the tap was (a miss keeps the tap's own timing)
+    cur.meetAt = hitBall() ? Math.max(cur.idealAt, performance.now()) : cur.swingAt + SWING_MS * MEET;
+    cur.lead = Math.max(SWING_MS * MEET, cur.meetAt - performance.now()); cur.swingAt = cur.meetAt - cur.lead;
+    if (game && game.mode === "showcase" && STEP && clock) { const shift = clock - performance.now(); cur.swingAt += shift; cur.meetAt += shift; }
     lineUpCrack();
   }
   /* the crack of the bat, set on the audio clock the moment you swing (the rules have already made the call), so it lands
@@ -588,7 +593,7 @@
     const v = t < pre ? c - REP_PRE + t * REP_SLOW : c + (t - pre) * REP_FAST; // the moment being shown
     if (v >= c + REP_POST) { endReplay(); return playState(now); }
     st.slow = t < pre ? REP_SLOW : REP_FAST; st.wind = 1; st.post = Math.min(1, (v - cur.releaseAt) / 600); st.excite = 1;
-    if (cur.swingAt != null && v >= cur.swingAt) st.swing = Math.min(1, (v - cur.swingAt) / SWING_MS);
+    if (cur.swingAt != null && v >= cur.swingAt) st.swing = swingPhase(v);
     st.after = Math.max(0, (v - c) / REP_POST);
     if (v < c) st.s = Math.min(1, 1 - (c - v) / cur.flight);
     else st.bb = Object.assign({}, cur.bb, { u: cur.bb.dur ? (v - c) / cur.bb.dur : 0, foul: true, hr: false }); // "foul": nobody runs or fields it twice
@@ -629,7 +634,7 @@
         }
       }
       const t = (ang * Math.PI) / 180;
-      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
+      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", over: cur.out.gs.outs >= 3, foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
       if (cur.bb.trot) cur.bb.dur = 4800;
     } else cur.bb = null;
     // ball four: the batter takes his base and anyone forced moves up a base
@@ -652,6 +657,8 @@
     const running = (cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches) || !!cur.walk; // let the runners (and a walked batter) finish their trip
     cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150) + (running ? 700 : 0);
     if (game.mode === "showcase" && cur.bb && cur.bb.trot) cur.resultAt = now + cur.bb.dur + 14000; // hold on the trot so each base is touched before the card covers the field
+    // let an out be finished (the throw caught) before the card comes up
+    if (stage && cur.bb && cur.bb.dur && cur.bb.out) cur.resultAt = Math.max(cur.resultAt, Math.min(cur.resultAt + 900, now + stage.planPlay(cur.bb).end * 1000 + 350));
   }
   function showCall(c, delay) {
     const el = $("call");
@@ -698,7 +705,7 @@
       const t = paused.at;
       if (phase === "windup") st.wind = Math.min(1, (t - cur.t0) / WINDUP);
       if (phase === "flight") { st.wind = 1; st.post = Math.min(1, (t - cur.releaseAt) / 600); st.s = (t - cur.releaseAt) / cur.flight; st.frozen = true; }
-      if (cur.swingAt != null) st.swing = Math.min(1, (t - cur.swingAt) / SWING_MS);
+      if (cur.swingAt != null) st.swing = swingPhase(t);
       return st;
     }
     if (phase === "idle") return st;
@@ -726,7 +733,7 @@
         return playState(now);
       }
       if (phase === "flight" && (L ? L.ring : store.rookie) && s > 0.45 && !cur.input) st.ring = Math.max(0, 1 - Math.abs(now - cur.idealAt) / 260);
-      if (cur.swingAt != null) st.swing = Math.min(1, (now - cur.swingAt) / SWING_MS);
+      if (cur.swingAt != null) st.swing = swingPhase(now);
       // sounds on contact or the catch
       if (cur.out && s >= 1 && !cur.sfx.contact) {
         cur.sfx.contact = true;
@@ -884,7 +891,7 @@
     if (!paused) return;
     const shift = performance.now() - paused.at;
     cur.t0 += shift; cur.releaseAt += shift; cur.idealAt += shift; cur.endAt += shift;
-    if (cur.swingAt != null) cur.swingAt += shift;
+    if (cur.swingAt != null) { cur.swingAt += shift; cur.meetAt += shift; }
     paused = null; $("pauseBox").hidden = true; $("coach").hidden = true;
     lineUpCrack();
     $("field").focus({ preventScroll: true });
