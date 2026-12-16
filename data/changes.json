@@ -1,6 +1,26 @@
 {
- "updated": "2026-12-16T17:55:17+00:00",
+ "updated": "2026-12-16T19:44:49+00:00",
  "items": [
+  {
+   "at": "2026-12-16T19:31:27+00:00",
+   "msg": "Lower the batting camera, flag off-zone pitches and add gold home-run trails"
+  },
+  {
+   "at": "2026-12-16T19:21:13+00:00",
+   "msg": "Protect active pitches and refine Dingers presentation, coaching and challenge links"
+  },
+  {
+   "at": "2026-12-16T19:14:51+00:00",
+   "msg": "Dingers: stabilize pitch trails, refine field and gear, clarify swing timing and simulated odds"
+  },
+  {
+   "at": "2026-12-16T19:04:06+00:00",
+   "msg": "Rebuild Dingers faces, fit printed uniforms to moving players and light the scoreboard"
+  },
+  {
+   "at": "2026-12-16T18:55:16+00:00",
+   "msg": "Dingers: refine night lighting, batting sightlines, contact and home run tracking"
+  },
   {
    "at": "2026-12-16T17:54:58+00:00",
    "msg": "Dingers: five display fixes from the play test"
@@ -60,26 +80,6 @@
   {
    "at": "2026-12-15T14:37:27+00:00",
    "msg": "Sports: market-informed chance on game pages, from the sportsbook line ESPN lists"
-  },
-  {
-   "at": "2026-12-15T14:29:36+00:00",
-   "msg": "Status page and freshness check: no false alarms overnight"
-  },
-  {
-   "at": "2026-12-15T05:15:08+00:00",
-   "msg": "Dingers: playtest fixes - landscape phones, read bonus, difficulty, tap timing"
-  },
-  {
-   "at": "2026-12-15T04:55:52+00:00",
-   "msg": "Dingers: stop the camera jolt at every pitch on phones"
-  },
-  {
-   "at": "2026-12-15T04:47:05+00:00",
-   "msg": "Dingers: new home, broadcast graphics, jersey close-ups, 50-player ladder, fixes"
-  },
-  {
-   "at": "2026-12-15T04:06:53+00:00",
-   "msg": "Dingers: outs end in a glove; camera flashes as small fading pops"
   }
  ]
 }
