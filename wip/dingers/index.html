@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=e97c9a31">
+<link rel="stylesheet" href="css/dingers.css?v=dugout26">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -65,7 +65,7 @@
       </div>
       <div class="dg-menu-3">
         <button type="button" class="dg-btn dg-tool" id="howBtn" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.6"/><circle cx="12" cy="17" r=".6" class="fill"/></svg><span>How to play</span></button>
-        <button type="button" class="dg-btn dg-tool" id="statsBtn" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V12M10 19V6M15 19v-9M20 19V9"/></svg><span>Stats</span></button>
+        <button type="button" class="dg-btn dg-tool" id="statsBtn" aria-label="Stats and settings" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V12M10 19V6M15 19v-9M20 19V9"/></svg><span>Stats ⚙</span></button>
         <button type="button" class="dg-btn dg-tool" id="lockerBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 6.5 5.5 10 7 9.3V20h10V9.3l1.5.7L20 6.5 16 4c-.6 1.4-2.2 2.3-4 2.3S8.6 5.4 8 4z"/></svg><span>Locker</span></button>
       </div>
       <button type="button" class="dg-club" id="clubChip"><span class="dg-swatch" id="clubSw" aria-hidden="true"></span><span id="clubTxt">Pick your team</span><span class="dg-club-go" aria-hidden="true">Uniform ›</span></button>
@@ -122,6 +122,7 @@
     <p class="dg-abtag" id="abTag"></p>
 
     <svg class="dg-zone" id="zone" aria-hidden="true">
+      <path id="zoneGrid"/>
       <polygon id="zoneP" points="0,0"/>
       <path id="zoneCorners"/>
       <path id="zoneEdge"/>
@@ -136,6 +137,7 @@
 
     <div class="dg-coach dg-card" id="coach" role="dialog" aria-labelledby="coachH" hidden>
       <p class="dg-coach-h" id="coachH">Coach</p>
+      <div class="dg-sequence" id="sequence" hidden></div>
       <table class="dg-line" id="coachLine" hidden></table>
       <p class="dg-coach-p" id="coachP"></p>
       <button type="button" class="dg-cta" id="coachGo">Got it <kbd aria-hidden="true">Space</kbd></button>
@@ -271,7 +273,7 @@
   <p><b>Legend</b> (rare): win it with a walk-off double, triple or home run with two strikes, or a walk-off home run from two or more runs down. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
   <p>In Stats, a tie counts as half a win in Win %. Share and Copy give your play streak and the day's result, ready to paste to a friend.</p>
   <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Each practice game is played in a random one of the eight ballparks. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
-  <p><b>Three innings</b> is a short whole game: you bat in the bottom of each inning, and the other team's half is played for you. Extra innings start with a runner on second. It isn't saved and doesn't count toward stats or streaks.</p>
+  <p><b>Three innings</b> is a short whole game: you bat in each bottom half needed to decide the game, and the other team's half is played for you. Extra innings start with a runner on second. It isn't saved and doesn't count toward stats or streaks.</p>
   <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Stats has a <b>Tap timing</b> setting that measures your device's delay.</p>
   </details>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
@@ -279,7 +281,7 @@
 </dialog>
 
 <dialog class="dg-dialog" id="statsDlg" aria-labelledby="statsH">
-  <h2 id="statsH" tabindex="-1">Stats</h2>
+  <h2 id="statsH" tabindex="-1">Stats &amp; settings</h2>
   <div class="dg-stats" id="statsGrid"></div>
   <p class="dg-fine dg-winnote">Win %: a tie counts as half a win.</p>
   <div class="dg-cal-head">
@@ -294,6 +296,14 @@
     <p>Walk it off in a park's daily challenge to earn its stamp. Some parks give up far more points than others, so each one keeps its own best score.</p>
     <ul id="passport"></ul>
   </section>
+  <fieldset class="dg-display"><legend>Broadcast settings</legend>
+    <label>Batting camera<select id="camera"><option value="low">Low · Plate</option><option value="mid">Raised · Broadcast</option><option value="high">High · Field</option></select></label>
+    <label>Replay camera<select id="replayView"><option value="side">Side · Chase</option><option value="high">Elevated</option><option value="reverse">Reverse angle</option></select></label>
+    <label>Graphics<select id="graphics"><option value="auto">Adaptive</option><option value="eco">Battery saver</option><option value="detail">Full detail</option></select></label>
+    <label>Strike zone<select id="guide"><option value="box">Outline</option><option value="grid">Nine zones</option><option value="bold">High contrast</option></select></label>
+    <label><input type="checkbox" id="steady"> Reduce camera motion and effects</label>
+    <p id="graphicsNote">Camera and quality settings apply to 3D play.</p>
+  </fieldset>
   <section class="dg-lag" aria-labelledby="lagH">
     <label class="dg-rookie"><input type="checkbox" id="shortReplay"> <span><b>Short highlights</b> Skip automatic slow-motion replays. Film stays available.</span></label>
     <h3 id="lagH">Tap timing</h3>
@@ -310,15 +320,16 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=e97c9a31"></script>
-<script src="js/sim.js?v=e97c9a31"></script>
-<script src="js/innings.js?v=e97c9a31"></script>
-<script src="js/teams.js?v=e97c9a31"></script>
-<script src="js/engine.js?v=e97c9a31"></script>
-<script src="js/world.js?v=e97c9a31"></script>
-<script src="js/field.js?v=e97c9a31"></script>
-<script src="js/crack.js?v=e97c9a31"></script>
-<script src="js/sound.js?v=e97c9a31"></script>
-<script src="js/app.js?v=e97c9a31"></script>
+<script src="js/parks.js?v=dugout26"></script>
+<script src="js/sim.js?v=dugout26"></script>
+<script src="js/innings.js?v=dugout26"></script>
+<script src="js/teams.js?v=dugout26"></script>
+<script src="js/engine.js?v=dugout26"></script>
+<script src="js/world.js?v=dugout26"></script>
+<script src="js/field.js?v=dugout26"></script>
+<script src="js/crack.js?v=dugout26"></script>
+<script src="js/sound.js?v=dugout26"></script>
+<script src="js/presentation.js?v=dugout26"></script>
+<script src="js/app.js?v=dugout26"></script>
 </body>
 </html>

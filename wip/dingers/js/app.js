@@ -8,7 +8,7 @@
   const S = self.DingersSim, F = self.DingersField, TM = self.DingersTeams, SND = self.DingersSound;
   const $ = (id) => document.getElementById(id);
   const app = $("app");
-  const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
+  const systemMotion = matchMedia("(prefers-reduced-motion: reduce)"), reduceMQ = { get matches() { return !!store.steady || systemMotion.matches; } };
   // laptops, and phones turned sideways: the controls sit in a column beside the field (matches the CSS)
   const wideMQ = matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 520px) and (min-width: 560px)");
   const WINDUP = 1000; // ms from tapping Pitch to release
@@ -108,6 +108,8 @@
   }
 
   /* ---------- the stage: 3D if the browser can, 2D otherwise ---------- */
+  const presentation = self.DingersPresentation;
+  const pace = presentation.pacing();
   let stage = null, field = null;
   try { if (!/[?&]flat\b/.test(location.search)) stage = new self.DingersStage.Stage($("stage")); } catch (e) { stage = null; } // ?flat: test the no-3D view
   if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
@@ -116,7 +118,7 @@
     e.preventDefault();
     if (!stage) return;
     pause("hidden");
-    stage = lastOut = null;
+    stage = lastOut = null; displaySettings();
     $("stage").hidden = true;
     $("cv").hidden = false;
     field = new F.Field($("cv"));
@@ -235,15 +237,42 @@
   }
 
   /* ---------- home ---------- */
+  const calculating = new Set();
+  function homeOdds(key) {
+    const el = $("homeDiff");
+    const display = tag => {
+      oddsCache[key] = tag;
+      if (today() !== key) return;
+      el.textContent = tag.line;
+      el.dataset.d = tag.word.toLowerCase();
+    };
+    if (oddsCache[key]) return display(oddsCache[key]);
+    if (calculating.has(key)) return;
+    calculating.add(key);
+    el.textContent = "Calculating today's odds…";
+    let worker;
+    const finish = tag => {
+      worker?.terminate();
+      calculating.delete(key);
+      display(tag || diffOf(key));
+    };
+    if (location.protocol === "file:" || !self.Worker) return finish();
+    try {
+      worker = new Worker("js/odds-worker.js?v=dugout26");
+      worker.onmessage = e => finish(e.data);
+      worker.onerror = e => { e.preventDefault(); finish(); };
+      worker.postMessage(key);
+    } catch { finish(); }
+  }
   function renderHome() {
     const k = today(), d = fromKey(k), st = stats(), sc = S.challenge(k);
     const n = dayNo(k);
     $("homeToday").textContent = `No. ${n} · ${WD[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}` + (st.streak ? ` · ${st.streak}-day streak` : "") + (st.winStreak > 1 ? ` · ${st.winStreak} wins in a row` : "");
     $("homeJam").innerHTML = `<b>${esc((store.days[k] && store.days[k].title) || sc.title).replace(/\d-\d count/, (c) => `<span class="dg-nw">${c}</span>`)}.</b> ${esc(sc.goal)}.`; // a day already started keeps the situation it began with
-    const df = diffOf(k); $("homeDiff").textContent = df.line;
+    homeOdds(k);
     const pk = sc.park && S.parks.byId[sc.park]; $("homePark").hidden = !pk;
     if (pk) $("homePark").innerHTML = `<b>Tonight at ${esc(pk.name)}.</b> ${esc(pk.note)}`;
-    $("homeDiff").dataset.d = df.word.toLowerCase();
+
     $("archivePlay").hidden = !(rival && rival.no > 0 && rival.no < n);
     if (!$("archivePlay").hidden) $("archivePlay").textContent = "Open No. " + rival.no;
     $("homeRival").hidden = !rival;
@@ -344,7 +373,7 @@
     // a pitch that was in the air when the page closed counts as taken: no do-overs
     if (day.pending) {
       const ab = day.pending.ab, out = S.play(sc, day.gs, ab, { action: "take" });
-      record(ab, { action: "take", left: true }, out);
+      record(ab, { action: "take", left: true, rookie: !!day.pending.rookie }, out);
       game.gs = day.gs;
       show("play");
       cur = { ab, inp: { action: "take", left: true }, out, sit: "", power: true };
@@ -388,23 +417,39 @@
   function theirTurn() {
     const top = I.theirHalf(game.sc, game.gs);
     game.gs = I.startOurs(game.gs, top);
+    if (game.gs.over) {
+      $("result").hidden = true;
+      game.finalTop = top;
+      return showDay();
+    }
     setupPitch({ first: game.gs.inn === 1, half: top });
   }
   function inningCard(top) {
     const gs = game.gs, a = I.armFor(game.sc, gs.inn), n = gs.inn, behind = gs.them - gs.us;
     const did = top.runs ? `They score ${top.runs} on ${top.hits} hit${top.hits === 1 ? "" : "s"}.` : top.hits ? `They get ${top.hits} hit${top.hits === 1 ? "" : "s"} but don't score.` : "Your pitcher sets them down without a hit.";
     const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : "Their closer is in"}: a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
-    const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." : "") : behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : behind === 0 ? " Score one and it's over." : " You're ahead, so this one's for insurance.";
+    const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." : "") :
+      behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : " Score one and it's over.";
     coach(`Bottom ${ordinal(n)}`, did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, () => {}, "Batter up");
+    const sequence = $("sequence");
+    sequence.hidden = false;
+    sequence.replaceChildren(...top.plays.map((play, i) => {
+      const chip = document.createElement("span");
+      chip.textContent = play.kind + (play.runs ? " +" + play.runs : "");
+      chip.title = play.text;
+      chip.classList.toggle("scored", !!play.runs);
+      chip.style.animationDelay = Math.min(i * 70, 420) + "ms";
+      return chip;
+    }));
     lineScore($("coachLine"), gs);
   }
   function lineScore(el, gs) {
     const n = Math.max(I.INNINGS, gs.line.them.length), me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key), cols = Array.from({ length: n }, (_, i) => i);
-    const row = (id, runs, tot, mine) => `<tr><th scope="row">${id}</th>${cols.map((i) => `<td${mine && !gs.over && i === gs.inn - 1 ? ' class="is-now"' : ""}>${runs[i] == null || (mine && !gs.over && i === gs.inn - 1 && !runs[i]) ? "" : runs[i]}</td>`).join("")}<td class="is-r">${tot}</td></tr>`;
+    const row = (id, runs, tot, mine) => `<tr><th scope="row">${id}</th>${cols.map((i) => `<td${mine && !gs.over && i === gs.inn - 1 ? ' class="is-now"' : ""}>${mine && gs.skippedBottom && i === gs.inn - 1 ? "X" : runs[i] == null || (mine && !gs.over && i === gs.inn - 1 && !runs[i]) ? "" : runs[i]}</td>`).join("")}<td class="is-r">${tot}</td></tr>`;
     el.innerHTML = `<caption class="dg-sr">Runs by inning</caption><thead><tr><td></td>${cols.map((i) => `<th scope="col">${i + 1}</th>`).join("")}<th scope="col">R</th></tr></thead><tbody>${row(opp.id, gs.line.them, gs.them)}${row(me.id, gs.line.us, gs.us, true)}</tbody>`;
     el.hidden = false;
   }
-  const inningsLine = (gs) => { const ex = gs.inn > I.INNINGS ? ` in ${gs.inn}` : ""; return gs.end !== "win" ? `You lose${ex}` : gs.outs < 3 ? `Walk-off win${ex}` : `You win${ex}`; };
+  const inningsLine = (gs) => { const ex = gs.inn > I.INNINGS ? ` in ${gs.inn}` : ""; return gs.end !== "win" ? `You lose${ex}` : !gs.skippedBottom && gs.outs < 3 ? `Walk-off win${ex}` : `You win${ex}`; };
   function showcaseAB() {
     return { inning: "B9", us: 3, them: 4, outs: 0, runners: [0, 1, 0], count: "1-0", b: 1, s: 0, ph: "R", bh: "R", shift: "none",
       odds: { FF: 100 }, bi: 0, pa: 0, v: 3, pitch: { t: "FF", mph: 95, x: 0.04, z: 0.62 } };
@@ -482,6 +527,11 @@
     ["b1", "b2", "b3"].forEach((id, i) => $(id).classList.toggle("on", !!ab.runners[i]));
     const bt = on.length === 0 ? "Bases empty" : on.length === 3 ? "Bases loaded" : `Runner${on.length > 1 ? "s" : ""} on ${on.join(" and ")}`;
     $("basesTitle").textContent = bt; $("sitBases").setAttribute("aria-label", bt);
+    if ($("sitCount").textContent !== ab.count && !reduceMQ.matches) {
+      const node = $("sitCountWrap");
+      node.classList.remove("dg-flip");
+      requestAnimationFrame(() => node.classList.add("dg-flip"));
+    }
     $("sitCount").textContent = ab.count; $("sitCount").setAttribute("aria-label", `Count ${ab.count}`);
     $("sitHands").textContent = `${ab.ph}HP · ${ab.bh}HB` + (ab.shift !== "none" ? ` · ${S.SHIFTS[ab.shift]}` : ""); // broadcast shorthand: right-handed pitcher, left-handed batter
     $("sitHands").setAttribute("aria-label", `${ab.ph === "R" ? "Right" : "Left"}-handed pitcher, you bat ${ab.bh === "R" ? "right" : "left"}` + (ab.shift !== "none" ? `, ${S.SHIFTS[ab.shift]}` : ""));
@@ -566,7 +616,7 @@
     cur.endAt = cur.releaseAt + cur.flight * 1.12;
     cur.coachPaused = false; cur.sfx = {};
     setPhase("windup");
-    if (game.mode === "daily") { game.day.pending = { ab: cur.ab }; save(); }
+    if (game.mode === "daily") { game.day.pending = { ab: cur.ab, rookie: !!store.rookie }; save(); }
     renderControls();
     if (stage) stage.shot("plate");
     $("field").focus({ preventScroll: true });
@@ -608,7 +658,7 @@
   function dropCrack() { if (cur && cur.crack && !cur.crack.started()) { cur.crack.stop(); cur.crack = null; } }
   function take() {
     if (phase !== "flight" || cur.input || paused) return;
-    cur.input = { action: "take" };
+    cur.input = store.rookie ? { action: "take", rookie: true } : { action: "take" };
     resolve();
   }
   // a scripted home run for ?showcase=homer: the swing is real, the result is fixed so the owner can watch it without earning one
@@ -699,6 +749,7 @@
     else if (r.dist && r.kind !== "F") sub = `${r.dist} ft${r.ev ? ` · ${Math.round(r.ev)} mph` : ""}${r.la != null ? ` · ${Math.round(r.la)}°` : ""}`; // the launch angle shows what aiming under or over did
     else sub = `${ab.pitch.mph} mph ${S.PITCHES[ab.pitch.t].short}`;
     if (r.runs && !r.walkoff) sub = `${r.runs} run${r.runs > 1 ? "s" : ""} in · ` + sub;
+    if (!r.dist && game.mode !== "tutorial") sub += " · " + presentation.pitchRead(ab, cur.input);
     cur.call = { text: call, color, sub };
     const from = S.pitchPos(ab, 1);
     if (r.dist != null || r.kind === "F") {
@@ -718,7 +769,7 @@
       }
       const t = (ang * Math.PI) / 180;
       cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", over: cur.out.gs.outs >= 3, foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
-      if (cur.bb.trot) cur.bb.dur = 4800;
+      if (cur.bb.trot && !reduceMQ.matches) cur.bb.dur = 4800;
     } else cur.bb = null;
     // ball four: the batter takes his base and anyone forced moves up a base
     cur.walk = r.kind === "BB" && !reduceMQ.matches ? { key: `${game.key}|${cur.out.gs.n}`, rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0 } : null;
@@ -731,7 +782,9 @@
       if (STEP) cur.boardAt = now + (cur.bb ? cur.bb.dur * 0.85 : 0), cur.boardPayload = board;
       else setTimeout(() => { if (stage && cur && cur.out && cur.out.res === r) stage.board(board); }, cur.bb ? cur.bb.dur * 0.85 : 0);
     }
-    if (r.kind === "HR" || r.walkoff) { SND.play("roar", r.walkoff ? true : "homer"); setTimeout(() => SND.play("organ"), 900); }
+    cur.deep = cur.bb?.dur && !cur.bb.ground && !cur.bb.foul && r.dist >= 235;
+    if (cur.deep) SND.play("suspense");
+    else if (r.kind === "HR" || r.walkoff) { SND.play("roar", r.walkoff ? true : "homer"); playLater("organ", 900); }
     else if (r.hit) SND.play("roar", ["2B", "3B"].includes(r.kind) ? "extra" : false);
     else if (r.kind === "KL" || r.kind === "CS") SND.play("ump");
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
@@ -740,13 +793,18 @@
     renderControls();
     const running = (cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches) || !!cur.walk; // let the runners (and a walked batter) finish their trip
     cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150) + (running ? 700 : 0);
-    if (game.mode === "showcase" && cur.bb && cur.bb.trot) cur.resultAt = now + cur.bb.dur + 14000; // hold on the trot so each base is touched before the card covers the field
+    if (!reduceMQ.matches && game.mode === "showcase" && cur.bb && cur.bb.trot) cur.resultAt = now + cur.bb.dur + 14000; // hold on the trot so each base is touched before the card covers the field
     // let an out be finished (the throw caught) before the card comes up
     if (stage && cur.bb && cur.bb.dur && cur.bb.out) cur.resultAt = Math.max(cur.resultAt, Math.min(cur.resultAt + 900, now + stage.planPlay(cur.bb).end * 1000 + 350));
   }
+  function playLater(name, delay) {
+    const pitch = cur;
+    setTimeout(() => { if (cur === pitch && !document.hidden && !paused) SND.play(name); }, delay);
+  }
   function showCall(c, delay) {
-    const el = $("call");
+    const el = $("call"), pitch = cur;
     setTimeout(() => {
+      if (cur !== pitch || app.dataset.screen !== "play") return;
       $("callTxt").textContent = c.text; $("callSub").textContent = c.sub || "";
       el.style.setProperty("--cc", c.color);
       el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on");
@@ -772,7 +830,7 @@
   }
 
   /* ---------- frame loop ---------- */
-  let frameDts = [], quality = 2, fastRuns = 0;
+  let frameDts = [], quality = Math.min(2, devicePixelRatio || 1);
   // ?fps: a small readout of the frame rate (average, slowest 5% and the current sharpness)
   const fpsEl = /[?&]fps\b/.test(location.search) ? Object.assign(document.createElement("div"), { className: "dg-fps", role: "status" }) : null;
   let fpsLog = [], fpsAt = 0;
@@ -802,7 +860,7 @@
     }
     if (phase === "windup") {
       st.wind = Math.min(1, (now - cur.t0) / WINDUP);
-      if (now >= cur.releaseAt) { setPhase("flight"); renderControls(); SND.play("release"); }
+      if (now >= cur.releaseAt) { setPhase("flight"); renderControls(); SND.play("release", cur.ab.pitch.mph); }
     }
     if (phase === "flight" || phase === "after") {
       st.wind = 1; st.post = Math.min(1, (now - cur.releaseAt) / 600);
@@ -830,9 +888,27 @@
         if (cur.bb) {
           const u = cur.bb.dur ? (now - cur.afterAt) / cur.bb.dur : 1;
           st.bb = Object.assign({}, cur.bb, { u }); st.s = null;
+          if (cur.bb.dur && !cur.bb.foul) {
+            const step = Math.floor((now - cur.afterAt - 320) / 275);
+            if (step >= 0 && step < 5 && cur.sfx.step !== step && u < 1) {
+              cur.sfx.step = step;
+              SND.play("cleat");
+            }
+            if (!cur.sfx.arrived && u >= .97) {
+              cur.sfx.arrived = true;
+              if (cur.bb.out) SND.play("catchBall");
+              if (cur.bb.ground) SND.play("skid");
+              if (cur.deep) {
+                const r = cur.out.res;
+                if (r.hit || r.walkoff) SND.play("roar", r.walkoff ? true : cur.bb.hr ? "homer" : r.kind === "1B" ? false : "extra");
+                else SND.play("groan");
+                if (r.walkoff || cur.bb.hr) playLater("organ", 510);
+              }
+            }
+          }
           st.shake = u < 0.15 && cur.input.power && !reduceMQ.matches ? 0.25 * (1 - u / 0.15) : 0;
-          if ((cur.bb.hr || cur.out.res.walkoff) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); setTimeout(() => SND.play("boom"), 700); if (stage && !reduceMQ.matches) stage.fireworks(); }
-          st.excite = cur.out.res.hit ? (cur.bb.hr || cur.out.res.walkoff ? 1 : 0.6) : 0;
+          if ((cur.bb.hr || cur.out.res.walkoff) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); playLater("boom", 700); if (stage && !reduceMQ.matches) stage.fireworks(); }
+          st.excite = cur.deep && u < .97 ? .18 + .46*u : cur.out.res.hit ? (cur.bb.hr || cur.out.res.walkoff ? 1 : 0.6) : 0;
           if (game.mode === "showcase" && cur.bb.hr && !reduceMQ.matches) {
             if (!cur.replay && !cur.replayDone && u >= 0.16) {
               cur.replay = { t0: now, dur: 1100, uHold: u };
@@ -887,7 +963,7 @@
     if (scr === "play" && cur) {
       st = playState(now);
       // the off-zone flag gives the pitch away, so it's a learning aid: never in a real game unless Rookie timing is on
-      st.outside = ((game.mode !== "daily" && !isInn()) || !!store.rookie) && phase === "flight" && st.s >= 0.55 && !paused && !S.isStrike(cur.ab.pitch);
+      st.outside = phase === "flight" && presentation.warning(game.mode, !!store.rookie, st.s, paused, S.isStrike(cur.ab.pitch));
     }
     { // the ballpark on show: the game's own while one is on, today's everywhere else
       const pk = (scr === "play" || scr === "day") && game ? game.sc.park : todayPark();
@@ -913,7 +989,9 @@
         sv = frame.idleView;
       } else frame.idleView = null;
       stage.setView(sv, !frame.started); frame.started = true;
-      st.quality = quality;
+      st.camera = store.camera;
+      st.replayView = store.replayView;
+      st.quality = store.graphics === "eco" ? .85 : store.graphics === "detail" ? 2 : quality;
       st.reducedMotion = reduceMQ.matches;
       const out = stage.frame(now, st);
       lastOut = out;
@@ -922,18 +1000,15 @@
       // keep it smooth: render fewer pixels when frames run slow (down to 70% of the screen's own sharpness) and win them
       // back when there's room. Gaps from a hidden tab or a switched-away app don't count
       if (frame.last) {
-        const gap = now - frame.last; if (gap < 250) { if (frameDts.length < 91) frameDts.push(gap); if (fpsEl) fpsLog.push(gap); }
+        const gap = now - frame.last; if (gap < 250) { if (gap > 0) { frameDts.push(gap); if (frameDts.length > 120) frameDts.shift(); } if (fpsEl) fpsLog.push(gap); }
         if (fpsEl && now - fpsAt > 500 && fpsLog.length) { // ?fps: the frame rate on a real phone, no devtools needed
           const s = fpsLog.slice().sort((a, b) => a - b), avg = s.reduce((a, b) => a + b, 0) / s.length, p95 = s[Math.min(s.length - 1, Math.floor(s.length * 0.95))];
           fpsEl.textContent = `${Math.round(1000 / avg)} fps · avg ${avg.toFixed(1)} ms · p95 ${p95.toFixed(1)} ms · quality ${quality.toFixed(1)}x`;
           fpsAt = now; if (fpsLog.length > 240) fpsLog = fpsLog.slice(-240);
         }
         if (frameDts.length > 90 && (scr !== "play" || phase === "idle" || phase === "result")) {
-          const sorted = frameDts.slice().sort((a, b) => a - b), med = sorted[sorted.length >> 1]; frameDts = [];
-          const top = Math.min(2, devicePixelRatio || 1);
-          if (med > 22 && quality > 0.7) { quality = Math.max(0.7, Math.min(quality, top) - 0.2); fastRuns = 0; }
-          else if (med < 13 && quality < top) { if (++fastRuns >= 3) { quality = Math.min(top, quality + 0.2); fastRuns = 0; } }
-          else fastRuns = 0;
+          quality = pace(frameDts, quality, Math.min(2, devicePixelRatio || 1));
+          frameDts = [];
         }
       }
       frame.last = now;
@@ -972,6 +1047,11 @@
     });
     if (pts.some(p => !p)) return z.classList.remove("is-on");
     $("zoneP").setAttribute("points", pts.join(" "));
+    if (store.guide === "grid") {
+      const along = (i,j,t) => pts[i].map((v,k) => v + (pts[j][k] - v) * t);
+      $("zoneGrid").setAttribute("d", [1/3, 2/3].map(t =>
+        `M${along(0,1,t)}L${along(3,2,t)}M${along(0,3,t)}L${along(1,2,t)}`).join(""));
+    }
     const corners = pts.map(([x,y],i) => {
       const tip = ([a,b]) => [x + (a-x)*0.18, y + (b-y)*0.18];
       return `M${tip(pts[(i+3)%4])}L${x},${y} ${tip(pts[(i+1)%4])}`;
@@ -1032,7 +1112,7 @@
   const keyless = (t) => (noKeys.matches ? t.replace(/ \(or press Space\)/g, "").replace(/ or press Space/g, "").replace(/\bSpace always swings/g, "The Swing button always swings") : t);
   function coach(h, p, done, btn) {
     p = keyless(p);
-    $("coachLine").hidden = true;
+    $("sequence").hidden = $("coachLine").hidden = true;
     $("coachH").textContent = h; $("coachP").textContent = p; $("coach").hidden = false;
     $("coachGo").firstChild.textContent = (btn || "Got it") + " ";
     coach.done = done;
@@ -1091,12 +1171,13 @@
     $("rNote").innerHTML = `${tipFor(pa)}<br><span class="dg-r-now">${esc(left)}</span>`;
     const i = last.inp;
     $("filmCap").textContent = i.action === "swing" ? (Math.abs(i.dt) <= S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t, last.ab)) ? `Swing on time (${i.dt > 0 ? "+" : ""}${i.dt} ms)` : `Swing ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"}`) + (r.contact ? " · contact point circled" : "") : "No swing";
+    $("filmCap").textContent += " · " + where(last.ab.pitch) + (pa.length > 1 ? " · Numbers show earlier pitches" : "");
     $("nextLbl").textContent = game.mode === "showcase" ? "Home" : gs.over ? "See the final" : gs.half === "done" ? `On to the ${ordinal(gs.inn + 1)}` : "Next batter";
     $("result").hidden = false;
     renderDots();
     countTo($("rPts"), pts, 900);
     film();
-    if (stage) stage.shot("orbit", { a0: (pas.length * 1.7) % 6 });
+    if (stage && !reduceMQ.matches) stage.shot("orbit", { a0: (pas.length * 1.7) % 6 });
     $("result").focus({ preventScroll: true });
     say(`${banner.textContent}. ${pts} points. ${r.label}. ${left}`);
   }
@@ -1104,7 +1185,9 @@
     cancelAnimationFrame(filmT);
     if (!game || !game.log.length || $("result").hidden) return;
     const e = game.log[game.log.length - 1];
-    const rec = { action: e.inp.action, dt: e.inp.dt, touch: e.inp.touch, res: e.res, sitF: e.inp.action === "swing" ? S.winFactor(e.inp, e.ab.pitch.t, e.ab) : 1 };
+    const history = paOf(game.log).at(-1).slice(0,-1).map(item => item.ab);
+    $("film").setAttribute("aria-label", "Pitch location history. Last pitch " + presentation.pitchRead(e.ab,e.inp));
+    const rec = { history, action: e.inp.action, dt: e.inp.dt, touch: e.inp.touch, res: e.res, sitF: e.inp.action === "swing" ? S.winFactor(e.inp, e.ab.pitch.t, e.ab) : 1 };
     const start = performance.now(), dur = reduceMQ.matches ? 0 : 1100;
     const step = () => {
       if ($("result").hidden) return;
@@ -1167,7 +1250,7 @@
   }
   // what Share and Copy both give: the play streak, then the result in words anyone can follow, player or not
   // (no emojis and no game number, by the owner's choice)
-  const shareText = (sum) => `Dingers Daily Challenge - ${stats().streak} Day Streak\n${{ win: "Won", tie: "Tied" }[sum.end] || "Lost"} with ${sum.pts} point${sum.pts === 1 ? "" : "s"} (a good score is ${Math.round(diffOf(game.key).avg / 10) * 10})`;
+  const shareText = (sum) => `Dingers Daily No. ${dayNo(game.key)}${game.log.some(e => e.inp?.rookie) ? " · Rookie timing" : ""} - ${stats().streak} Day Streak\n${{ win: "Won", tie: "Tied" }[sum.end] || "Lost"} with ${sum.pts} point${sum.pts === 1 ? "" : "s"} (a good score is ${Math.round(diffOf(game.key).avg / 10) * 10})`;
   // copy on any computer or phone: the modern way, or the old one where a browser lacks or refuses it
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* try the old way */ }
@@ -1196,7 +1279,7 @@
       }
       else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
       $("dScore").textContent = "0";
-      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : inns ? `At ${S.parks.byId[game.sc.park].name}.` : `${jamOf(game.day, game.sc).title}.`;
+      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : inns ? (game.gs.skippedBottom ? `They scored ${game.finalTop.runs} in the top of the third. No bottom half needed.` : `At ${S.parks.byId[game.sc.park].name}.`) : `${jamOf(game.day, game.sc).title}.`;
       const end = $("dEnding"); end.textContent = tut ? "Graduated" : inns ? inningsLine(game.gs) : resultLine(sum); end.className = tut || sum.end === "win" ? "is-hr" : sum.end === "tie" ? "is-2b" : "";
       $("dRank").textContent = tut ? "Rookie" : sum.rank; $("dRank").hidden = inns;
       $("dBox").hidden = true; if (inns) lineScore($("dBox"), game.gs);
@@ -1302,6 +1385,24 @@
     $("statsDlg").showModal(); $("statsH").focus({ preventScroll: true }); $("statsDlg").scrollTop = 0;
   }
   // tap timing: a manual offset, or measured from 8 taps on a ball reaching a line
+  function displaySettings() {
+    for (const id of ["camera", "graphics", "guide", "replayView"]) {
+      const el = $(id);
+      el.value = store[id] || el.options[0].value;
+      el.disabled = !stage && id !== "guide";
+    }
+    $("steady").checked = !!store.steady;
+    $("graphicsNote").textContent = stage ? "Graphics and camera settings are saved on this device." : "2D field active. Camera and graphics controls require WebGL.";
+    document.documentElement.dataset.guide = $("guide").value;
+    document.documentElement.classList.toggle("steady", !!store.steady);
+  }
+  for (const id of ["camera", "graphics", "guide", "replayView", "steady"]) {
+    $(id).onchange = e => {
+      store[id] = id === "steady" ? e.target.checked : e.target.value;
+      save(); displaySettings();
+    };
+  }
+  displaySettings();
   $("rookieIn").addEventListener("change", (e) => { store.rookie = !!e.target.checked; save(); });
   function lagShow() { $("shortReplay").checked = !!store.shortReplay; $("rookieIn").checked = !!store.rookie; $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
   $("lagIn").addEventListener("input", (e) => { store.lag = Math.max(-100, Math.min(100, Math.round(+e.target.value / 5) * 5)); save(); lagShow(); });

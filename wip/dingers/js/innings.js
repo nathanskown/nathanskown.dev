@@ -65,7 +65,12 @@
 
   // after their half: the score is in, and you come up
   function startOurs(gs, top) {
-    const line = { them: gs.line.them.concat(top.runs), us: gs.line.us.concat(0) };
+    const them = gs.line.them.concat(top.runs);
+    if (gs.inn >= INNINGS && gs.us > gs.them + top.runs) {
+      return { ...gs, them: gs.them + top.runs, line: { them, us: gs.line.us.slice() },
+        half: "done", over: true, end: "win", skippedBottom: true };
+    }
+    const line = { them, us: gs.line.us.concat(0) };
     return Object.assign({}, gs, { them: gs.them + top.runs, line, half: "ours", outs: 0, b: 0, s: 0, pa: 0, runners: openBases(gs.inn) });
   }
 

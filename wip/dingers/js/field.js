@@ -529,7 +529,9 @@
     const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#050805"; ctx.fillRect(0, 0, W, H);
+    const backdrop = ctx.createLinearGradient(0, 0, W, H);
+    backdrop.addColorStop(0, "#142842"); backdrop.addColorStop(1, "#050c19");
+    ctx.fillStyle = backdrop; ctx.fillRect(0, 0, W, H);
     const barH = 46, top = 8, ph = H - barH - top - 4;
     // telephoto front view, centred on the zone, with the far end of the pitch squeezed toward the middle
     const cx = W / 2, sc = Math.min((W - 16) / 3.6, ph / 4.2);
@@ -542,6 +544,13 @@
     ctx.globalAlpha = 1;
     const P = S.PITCHES[ab.pitch.t], upto = Math.max(0.001, Math.min(1, prog));
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H - barH - 2); ctx.clip(); // pitches in the dirt stay above the timing bar
+    ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+    for (const [i, prior] of (rec.history || []).entries()) {
+      const [x,y] = map(S.worldTarget(prior));
+      ctx.fillStyle = "#122235"; ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = S.isStrike(prior.pitch) ? "#82dfff" : "#ff987a"; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.fillText(i+1,x,y+3.5);
+    }
     ctx.strokeStyle = P.trail; ctx.lineWidth = 2; ctx.setLineDash([2, 4]); ctx.beginPath();
     for (let u = 0; u <= upto + 1e-6; u += 0.02) { const q = map(S.pitchPos(ab, u)); u ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
     ctx.stroke(); ctx.setLineDash([]);

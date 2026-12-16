@@ -142,7 +142,17 @@
     foul() { SFX.crack({ kind: "foul", ev: 80, q: 0.6 }); },
     whoosh() { noise(0.22, 900, 0.7, 0.35, "bandpass"); },
     pop(mph) { if (root.DingersCrack) return root.DingersCrack.mitt(ctx, master, mph || 92); noise(0.07, 420, 1.4, 1.2); tone(160, 70, 0.09, 0.6, "sine"); }, // ball into the mitt
-    release() { noise(0.12, 1400, 0.9, 0.18); },
+    release(mph = 92) {
+      const speed = Math.max(.8, Math.min(1.15, mph/92));
+      noise(.13/speed, 1450*speed, .95, .18*speed);
+    },
+    suspense() {
+      rise(crowdGain, 1.55, .7, .16, 1.3, 1);
+      rise(cheerGain, .48, .72, .18, 1.2);
+    },
+    cleat() { noise(.055, 880, .85, .075); tone(127, 60, .075, .035, "triangle"); },
+    catchBall() { noise(.08, 680, 1.3, .26); tone(205, 85, .11, .1, "triangle"); },
+    skid() { noise(.29, 2600, .6, .105, "bandpass"); },
     click() { tone(1800, 1200, 0.03, 0.08, "square"); },
     roar(play) {
       if (play === true) swell(0.7, 3.5);

@@ -720,3 +720,27 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-line tbody th { text-align: left; }
 .dg-line .is-r { color: var(--gold); }
 .dg-line .is-now { background: rgba(255, 255, 255, .1); }
+
+/* Broadcast controls and pitch breakdown */
+.dg-display { border: 1px solid var(--edge); padding: 12px; border-radius: 14px; display: grid; gap: 10px; min-width: 0; margin: 14px 0; }
+.dg-display legend { padding: 0 6px; font: 800 16px var(--display); text-transform: uppercase; color: var(--tb); }
+.dg-display label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); }
+.dg-display select { max-width: 60%; min-height: 44px; color: var(--ink); background: #14223d; border: 1px solid var(--edge); padding: 4px 8px; border-radius: 8px; font: inherit; }
+.dg-display input { accent-color: var(--tb); width: 20px; height: 20px; flex: none; }
+#graphicsNote { margin: 0; color: var(--dim); font-size: var(--fs-xs); }
+#zoneGrid { display: none; fill: none; stroke: #fff6; stroke-width: 1; }
+[data-guide="grid"] #zoneGrid { display: block; }
+[data-guide="bold"] #zoneP { stroke-width: 2.4; stroke: white; stroke-dasharray: none; fill: #08132433; }
+[data-guide="bold"] #zoneCorners { stroke: #ffe58b; stroke-width: 4; }
+.dg-sequence { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-block: 6px; }
+.dg-sequence span { border-radius: 4px; background: #ffffff18; padding: 3px 6px; font: 700 12px var(--display); }
+.dg-sequence .scored { background: #ffcc66; color: #142039; }
+#callSub { max-width: 94%; text-align: center; font-size: clamp(11px, 1.55vw, 16px); line-height: 1.35; letter-spacing: .035em; text-wrap: balance; }
+#sit { box-shadow: 0 5px 16px #0004, inset 0 -2px #ffffff12; }
+#sitCount { font-variant-numeric: tabular-nums; }
+@keyframes score-in { from { opacity: .3; transform: translateY(5px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dg-sequence span, .dg-flip { animation: score-in .22s ease-out both; }
+}
+.steady *, .steady *::after, .steady *::before { animation-duration: .01ms!important; transition-duration: .01ms!important; animation-delay: 0s!important; }
+.steady #call.is-on { animation: none!important; opacity: 1; }

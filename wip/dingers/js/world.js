@@ -138,16 +138,18 @@
   }
   function advanceGait(ph, dist, k) { return ph + (dist / gaitOf(Math.max(0.2, k)).cycle) * Math.PI * 2; }
   function footGait(phase, k) {
-    const A = gaitOf(k).A;
+    const A = gaitOf(Math.max(.2,k)).A;
     let t = phase / (Math.PI * 2); t -= Math.floor(t);
     if (t < 0.5) return { y: 0.02, z: lerp(A, -A, t / 0.5) }; // planted: slides back under the body
     const u = (t - 0.5) / 0.5;
-    return { y: Math.sin(u * Math.PI) * (0.28 + 0.75 * k), z: lerp(-A, A, u) };
+    // Hermite recovery matches the planted foot velocity at both joins.
+    return { y: .02 + Math.sin(u * Math.PI) ** 2 * (.28 + .75 * k),
+      z: lerp(-A, A, 2 * sm(u) - u) };
   }
   // a fielder on the move (local: +z = the way he faces, +x = glove side). ph: stride phase, k: 0 standing to 1 sprinting
   function runPose(ph, k) {
     const sL = Math.sin(ph), fL = footGait(ph, k), fR = footGait(ph + Math.PI, k);
-    return { pelvis: [0, 2.95 - 0.16 * k + Math.abs(Math.sin(ph * 2)) * 0.05 * k, 0], hipYaw: -0.12 * sL * k, chestYaw: 0.16 * sL * k, lean: 0.14 + 0.26 * k, tilt: 0.04 * sL * k,
+    return { pelvis: [0, 2.95 - 0.16 * k + Math.sin(ph) ** 2 * 0.085 * k, 0], hipYaw: -0.12 * sL * k, chestYaw: 0.19 * Math.sin(ph - .18) * k, lean: 0.14 + 0.26 * k, tilt: 0.04 * sL * k,
       footL: [0.46, fL.y, fL.z], footR: [-0.46, fR.y, fR.z], fyL: 0, fyR: 0,
       gHand: [0.72, 3.55 + 0.35 * Math.max(0, -sL) * k, 0.28 - sL * 0.85 * k], tHand: [-0.72, 3.55 + 0.35 * Math.max(0, sL) * k, 0.28 + sL * 0.85 * k], head: -0.06 * k, kneeOut: 0.22 };
   }
@@ -255,6 +257,7 @@
     this.items = []; this.time = 0; this.excite = 0; this.parts = [];
     this.pts = new Float32Array(8 * 6000); this.nPts = 0;
     this.light = {
+      horizon: [.14,.07,.055],
       // warm stadium key from the first-base side, cool sky fill from behind the plate
       dir: V.norm([0.46, -0.84, -0.28]), col: [2.55, 2.12, 1.55],
       dir2: V.norm([-0.22, -0.42, 0.88]), col2: [0.62, 0.74, 1.05],
@@ -278,9 +281,23 @@
     id = id || null;
     if (id === (this.park || null)) return;
     this.park = id;
+    // Horizon glow is reflected by cloud bases and distance haze.
+    this.light.horizon = ({
+      prairie:[.34,.129,.048], harbor:[.09,.18,.28], mill:[.26,.095,.065],
+      canyon:[.37,.12,.09], ivy:[.14,.095,.20], bay:[.205,.135,.27],
+      railyard:[.27,.16,.059], lakeside:[.065,.19,.23]
+    })[id] || [.14,.07,.055];
+    this.light.fog = V.add([.026,.034,.073], V.mul(this.light.horizon,.13));
     const old = new Set(this.outfield), gl = this.r.gl, keep = new Set(Object.values(this.m));
     this.items = this.items.filter((it) => !old.has(it));
-    for (const it of old) { if (it.mesh && it.mesh.vao && !keep.has(it.mesh)) gl.deleteVertexArray(it.mesh.vao); if (it.mat && it.mat.tex && it.mat !== this.wallMat) gl.deleteTexture(it.mat.tex); }
+    const textures = new Set();
+    for (const it of this.items) { keep.add(it.mesh); if (it.mat?.tex) textures.add(it.mat.tex); }
+    for (const it of old) {
+      if (it.mesh && !keep.has(it.mesh)) { it.mesh.dispose?.(); keep.add(it.mesh); }
+      if (it.mat?.tex && it.mat !== this.wallMat && !textures.has(it.mat.tex)) {
+        textures.add(it.mat.tex); gl.deleteTexture(it.mat.tex);
+      }
+    }
     this.buildOutfield();
   };
   SP.add = function (mesh, mat, model, shadow) { const it = { mesh, mat, model: model || M.ident(), nm: null, shadow: !!shadow }; this.items.push(it); return it; };
@@ -307,7 +324,7 @@
       batHandle: r.mesh(lathe([[0.001, 0], [0.085, 0], [0.09, 0.04], [0.05, 0.09], [0.045, 0.82], [0.03, 0.95], [0.012, 1.12], [0.001, 1.18]], 12)),
       batBarrel: r.mesh(lathe([[0.001, -1.02], [0.02, -0.96], [0.04, -0.78], [0.06, -0.5], [0.105, 0.2], [0.112, 0.75], [0.1, 0.85], [0.001, 0.86]], 14)),
       ball: r.mesh(sphere(1, 24, 14)),
-      head: r.mesh(headGeo()),
+      head: r.mesh(headGeo()), distantHead: r.mesh(headGeo(32,24)),
       flap: r.mesh(flapGeo()), ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
       neck: r.mesh(lathe([[0.001, -0.05], [1.35, -0.02], [1.15, 0.15], [1.0, 0.4], [0.96, 0.75], [1.04, 1.0], [0.001, 1.02]], 18)),
       hand: r.mesh(handGeo()), shoe: r.mesh(shoeGeo()), ...(() => { const g = mittGeo(); return { mitt: r.mesh(g), mittM: r.mesh(mirrorG(g)), cmitt: r.mesh(catcherMittGeo()) }; })(), maskG: r.mesh(maskGeo()), bill: r.mesh(billGeo()), chestG: r.mesh(chestGeo()),
@@ -539,6 +556,26 @@
       for (const e of [a0, a1]) { const t = e * D2R; this.add(m.cube, this.dugRoof, M.trs(P(Math.sin(t) * 111.3, 55 + Math.cos(t) * 111.3, 3.05), -t, [0.5, 6.1, 13])); } // end walls
       for (let e = a0 + 3; e < a1; e += 3) { const t = e * D2R; this.add(m.tube, rail, segment(P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 0), P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 3.2), 0.12)); }
     }
+    // Two rows of reserves lean over the rails. Batch each bench into a single draw.
+    this.benches = [];
+    for (const start of [94,239]) {
+      const pieces = [];
+      for (let j=0;j<9;j++) {
+        const a=(start+3+j*2.55)*D2R, R=107.1+(j%3)*.44;
+        const part=(shape,h,size,col,offset=0) => {
+          const pos=P(Math.sin(a)*(R+offset),55+Math.cos(a)*(R+offset),h);
+          pieces.push(tint(xform(shape,M.trs(pos,-a,size)),col));
+        };
+        const jersey = j%2 ? [.095,.14,.22] : [.47,.49,.52];
+        const height = (j%3)*.10;
+        part(cyl(.44,.68,1.85,8),2.14,[1,1,1],jersey);
+        part(sphere(1,9,7),4.41+height,[.33,.43,.36],j%2?[.32,.15,.085]:[.65,.37,.22],-.24);
+        part(sphere(1,9,6),4.72+height,[.38,.22,.41],[.04,.06,.12],-.25);
+        part(box(.6,.065,.35),4.68+height,[1,1,1],[.06,.08,.13],-.63);
+        part(box(1.32,.26,.46),3.32,[1,1,1],jersey,-.63);
+      }
+      this.benches.push(this.add(r.mesh(merge(pieces)), mat({spec:.05}), M.ident()));
+    }
     // safety netting behind home plate, dugout to dugout: tall behind the plate, lower toward the ends, a steel cable
     // along the top and slim poles holding it up. Added after the stands so they show through it
     {
@@ -633,6 +670,7 @@
   SP.scenery = function (wallAt, hgtAt) {
     const r = this.r, park = this.park && S.parks.byId[this.park], solid = [], lit = [], win = [], lamps = [];
     this.train = null;
+    this.pennants = [];
     const noCity = { canyon: 1, lakeside: 1 }[this.park];
     for (const it of this.city || []) it.hidden = !!noCity;
     if (!park) { if (this.cityBeacons) this.beacons = this.cityBeacons; return; }
@@ -662,6 +700,12 @@
     for (const side of [-1,1]) {
       for (let j = 0; j < roof.length; j++) {
         const a = side * (31 + j * 3), R = wallAt(a) + 75, h = 69 + roof[j];
+        if (j % 2 === 0) {
+          const mast = at(a,R,h+21);
+          rod(solid,at(a,R,h),mast,.26,PALE);
+          const flag = this.add(this.m.cube, { col: j === 2 ? PALE : trim, spec:.08 }, M.ident());
+          this.pennants.push({flag, mast, a});
+        }
         block(solid, a, R, 24, 2, 30, STEEL, h);
         block(lit, a, R - 15.2, 22, 1.1, 0.5, trim, h);
         rod(solid, at(a,R+10), at(a,R+10,h), 1, STEEL);
@@ -793,6 +837,9 @@
       if (pts.length === 6) x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else if (pts.length === 8) x.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); else x.lineTo(pts[2], pts[3]);
       x.stroke(); x.restore();
     };
+    // Break up the flat jaw plane below the cheek and under the chin.
+    both(k => blob(.197*k,-.115,.069,.07,"rgba(72,35,25,.14)"));
+    blob(0,-.303,.17,.035,"rgba(49,25,17,.19)");
     // tone: lighter forehead, warm cheeks and nose, darker sides, shade under the jaw
     blob(0, 0.2, 0.26, 0.16, "rgba(255,240,222,0.12)");
     both((k) => blob(0.14 * k, -0.07, 0.08, 0.06, "rgba(190,70,60,0.16)"));
@@ -801,7 +848,7 @@
     blob(0, -0.3, 0.2, 0.06, "rgba(50,25,20,0.25)");
     // eye sockets, lid creases, under-eye
     both((k) => {
-      blob(0.12 * k, 0.062, 0.09, 0.058, "rgba(80,40,30,0.34)");
+      blob(0.12 * k, 0.062, 0.09, 0.058, "rgba(80,40,30,0.24)");
       blob(0.115 * k, 0.098, 0.07, 0.022, "rgba(70,35,25,0.22)");
       blob(0.125 * k, 0.022, 0.06, 0.02, "rgba(95,45,60,0.2)");
       blob(0.048 * k, 0.045, 0.018, 0.05, "rgba(70,35,25,0.22)");
@@ -896,12 +943,12 @@
     });
     // brows: drawn hair by hair, thicker at the inner end
     both((k) => {
-      const P0 = [0.036 * k, 0.102], P1 = [0.115 * k, 0.132], P2 = [0.192 * k, 0.106];
+      const P0 = [0.036 * k, 0.094 + k*.002], P1 = [0.115 * k, 0.132], P2 = [0.192 * k, 0.106];
       blob(0.11 * k, 0.115, 0.075, 0.013, rgba(hr, 0.3), 0.05 * k);
       x.save(); x.lineCap = "round";
       for (let i = 0; i < 900; i++) {
         const t = rnd(), m = 1 - t, bx = m * m * P0[0] + 2 * m * t * P1[0] + t * t * P2[0], by = m * m * P0[1] + 2 * m * t * P1[1] + t * t * P2[1];
-        const th = 0.016 * (1 - 0.65 * t), off = (rnd() - 0.5) * th;
+        const th = 0.02 * (1 - 0.7 * t), off = (rnd() - 0.5) * th;
         const along = Math.atan2(2 * m * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]), 2 * m * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]));
         const up = k > 0 ? Math.PI / 2 - 0.35 : Math.PI / 2 + 0.35, a = up * (1 - sstep(0.05, 0.5, t)) + along * sstep(0.05, 0.5, t) + (rnd() - 0.5) * 0.4;
         const l = 0.008 + rnd() * 0.008;
@@ -926,8 +973,8 @@
     ox.putImageData(img, 0, 0); return out;
   }
   const skull = (y, z) => [y > 0.2 ? 0.2 + (y - 0.2) * 0.9 : y, z < 0 ? z * 0.9 : z];
-  function headGeo() {
-    const g = sphere(1, 120, 100);
+  function headGeo(rows = 120, columns = 100) {
+    const g = sphere(1, rows, columns);
     const E = (x, x0, sx, y, y0, sy) => Math.exp(-((x - x0) * (x - x0)) / (sx * sx) - ((y - y0) * (y - y0)) / (sy * sy));
     const lineD = (x, y, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1); return Math.hypot(x - ax - vx * t, y - ay - vy * t); };
     for (let o = 0; o < g.p.length; o += 3) {
@@ -936,8 +983,8 @@
         g.u[vi] = 0.5 + (d > 1e-6 ? x / d : 0) * r * 0.5; g.u[vi + 1] = 0.5 + (d > 1e-6 ? y / d : -1) * r * 0.5; }
       const front = sstep(0.05, 0.6, z), ax = Math.abs(x);
       // skull and jaw: a narrower lower face, a defined jaw corner, a flatter underside, flatter back
-      if (y < -0.25) { const k = (-y - 0.25) / 0.75; x *= 1 - 0.6 * k * k * (0.6 + 0.4 * front); z *= 1 - 0.1 * k; }
-      if (y < -0.62) y = -0.62 + (y + 0.62) * 0.55;
+      if (y < -0.25) { const k = (-y - 0.25) / 0.75; x *= 1 - 0.59 * k * k * (0.68 + 0.32 * front); z *= 1 - 0.1 * k; }
+      if (y < -0.62) y = -0.62 + (y + 0.62) * 0.72;
       [y, z] = skull(y, z);
       x -= 0.045 * E(y, 0.28, 0.18, z, 0.45, 0.2) * Math.sign(x); // temples
       if (z > 0) z += 0.2 * (1 - z) * sstep(0.05, 0.55, z) * (1 - sstep(0.75, 1, ax)) * (y > -0.65 ? 1 : 0.5); // a flatter front to the face, sides turning sharper
@@ -947,24 +994,25 @@
       const yf = y - 0.14;
       let dz = 0;
       dz += 0.055 * E(ax, 0.36, 0.26, yf, 0.17, 0.055) + 0.06 * E(ax, 0, 0.14, yf, 0.14, 0.06);          // brow ridge and glabella
-      const sock = E(ax, 0.38, 0.15, yf, -0.01, 0.1); dz -= 0.072 * sock;                                    // eye sockets
-      dz += 0.03 * E(ax, 0.38, 0.12, yf, 0.075, 0.025);                                                   // upper lid fold
+      const sock = E(ax, 0.38, 0.15, yf, -0.01, 0.1); dz -= 0.049 * sock;                                    // eye sockets
+      dz += 0.023 * E(ax, 0.38, 0.16, yf, 0.075, 0.035);
+      dz += .017 * E(ax,.37,.125,yf,.01,.052);                                                   // upper lid fold
       dz -= 0.025 * E(ax, 0.36, 0.12, yf, -0.12, 0.03);                                                   // under-eye
       const cheek = E(ax, 0.56, 0.15, yf, -0.17, 0.11); dz += 0.07 * cheek; x += 0.04 * cheek * Math.sign(x) * front; // cheekbones
       dz += 0.06 * E(ax, 0.3, 0.17, yf, -0.27, 0.13);                                                     // fleshy mid-cheek beside the nose
       dz -= 0.025 * E(ax, 0.55, 0.09, yf, -0.45, 0.1);                                                    // cheek hollow
       const bridge = Math.exp(-(ax * ax) / (0.075 * 0.075)) * sstep(0.14, -0.05, yf) * sstep(-0.42, -0.3, yf);
-      dz += bridge * (0.09 + 0.19 * clamp((0.1 - yf) / 0.4, 0, 1));                                        // nose bridge, rising to the tip
-      dz += 0.1 * E(ax, 0, 0.1, yf, -0.31, 0.065);                                                        // nose tip
+      dz += bridge * (0.08 + 0.155 * clamp((0.1 - yf) / 0.4, 0, 1));                                        // nose bridge, rising to the tip
+      dz += 0.083 * E(ax, 0, 0.11, yf, -0.31, 0.075);                                                        // nose tip
       dz += 0.08 * E(ax, 0.15, 0.065, yf, -0.335, 0.05);                                                  // nostril wings
       const nos = E(ax, 0.09, 0.035, yf, -0.385, 0.016); dz -= 0.025 * nos;                                // nostrils
       dz -= 0.014 * E(ax, 0, 0.022, yf, -0.43, 0.035);                                                    // philtrum
       const nl = Math.exp(-(lineD(ax, yf, 0.22, -0.34, 0.34, -0.6) ** 2) / 0.0007); dz -= 0.028 * nl;    // smile lines
       const ul = E(ax, 0, 0.24, yf, -0.475, 0.03) * (1 + 0.25 * E(ax, 0.08, 0.05, yf, -0.47, 0.03)), ll = E(ax, 0, 0.21, yf, -0.56, 0.036);
-      dz += 0.07 * ul + 0.08 * ll;                                                                         // lips, with a cupid's bow
-      const ml = E(ax, 0, 0.26, yf, -0.515, 0.011); dz -= 0.06 * ml; dz -= 0.03 * E(ax, 0.27, 0.035, yf, -0.52, 0.03); // mouth line, corners
+      dz += 0.049 * ul + 0.058 * ll;                                                                         // lips, with a cupid's bow
+      const ml = E(ax, 0, 0.26, yf, -0.515, 0.011); dz -= 0.035 * ml; dz -= 0.03 * E(ax, 0.27, 0.035, yf, -0.52, 0.03); // mouth line, corners
       dz -= 0.03 * E(ax, 0, 0.14, yf, -0.65, 0.035);                                                      // under the lower lip
-      dz += 0.12 * E(ax, 0, 0.24, yf, -0.79, 0.09) - 0.012 * E(ax, 0, 0.02, yf, -0.8, 0.05);               // chin, faint cleft
+      dz += 0.10 * E(ax, 0, 0.28, yf, -0.76, 0.115) - 0.012 * E(ax, 0, 0.02, yf, -0.8, 0.05);               // chin, faint cleft
       z += dz * front;
       // The painted texture supplies the fine details. Keep only broad jaw shading here.
       const shade = y < -0.6 ? 0.85 + 0.15 * sstep(-0.1, 0.5, z) : 1;
@@ -1364,7 +1412,7 @@
   }
   const PP = Person.prototype;
   PP.place = function (pos, yaw, mirror) { this.pos = pos; this.yaw = yaw; this.mirror = !!mirror; };
-  PP.hide = function (h) { for (const k in this) if (this[k] && this[k].mesh) this[k].hidden = h; };
+  PP.hide = function (h) { for (const k in this) if (this[k]?.mesh) this[k].hidden = h || (k === "handL" && !!this.mitt); };
   PP.W = function (p) { const q = this.mirror ? [-p[0], p[1], p[2]] : p; return V.add(this.pos, V.rotY(q, this.yaw)); };
   PP.Wd = function (d) { const q = this.mirror ? [-d[0], d[1], d[2]] : d; return V.rotY(q, this.yaw); };
   PP.local = function (w) { const q = V.rotY(V.sub(w, this.pos), -this.yaw); return this.mirror ? [-q[0], q[1], q[2]] : q; };
@@ -1436,8 +1484,8 @@
     frame(this.belt, V.add(spine, V.mul(u, -0.04)), V.mul(V.norm(V.lerp(hl, l, 0.3)), 0.475), V.mul(u, 0.15), V.mul(V.norm(V.lerp(hf, f, 0.3)), 0.335));
     seg(this.neck, V.sub(neck, V.mul(u, 0.12)), V.add(neck, V.mul(u, 0.5)), 0.185);
     // Keep the skull, hairline and ears together as proportions vary across the roster.
-    const width = this.look.faceWidth ?? 0.319;
-    const height = this.look.faceHeight ?? 0.434;
+    const width = this.look.faceWidth ?? 0.301;
+    const height = this.look.faceHeight ?? 0.46;
     frame(this.head, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
     if (this.hair) frame(this.hair, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
     frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.75 : Math.max(0.79, width * 2.55)), V.mul(us, this.look.helmet ? 0.92 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
@@ -1454,7 +1502,7 @@
     if (this.earL) { // ears (the rest of the face is painted on)
       const at = (fx, fy, fz) => V.add(V.add(V.add(head, V.mul(hl2s, fx)), V.mul(us, fy)), V.mul(hfs, fz));
       for (const [sd, k] of [["L", 1], ["R", -1]]) {
-        frame(this["ear" + sd], at((width - 0.012) * k, -0.012, -0.04), V.mul(hl2s, 0.05 * k), V.mul(us, 0.105), V.mul(hfs, 0.065));
+        frame(this["ear" + sd], at((width + .003) * k, -.016, .005), V.mul(hl2s, .13 * k), V.mul(us, .091), V.mul(hfs, .053));
       }
     }
     if (this.mask) frame(this.mask, V.add(V.add(head, V.mul(hfs, 0.38)), V.mul(us, -0.03)), V.mul(hl2s, 1.05), V.mul(us, 1.0), V.mul(hfs, 1.05));
@@ -1471,7 +1519,7 @@
       this.gloveW = W(o); // the pocket, so a catch can put the ball in the glove instead of beside it
     }
     if (this.bat && bat) { this.batEnds = [W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88)))]; set(this.bat, segment(this.batEnds[0], this.batEnds[1], 1)); }
-    this.sculpt({ pel, spine, u, f, l, hf, hl, neck, legs: [[hipL, kneeL, ankL], [hipR, kneeR, ankR]], arms: [[shL, elL, hL, 1], [shR, elR, hR, -1]] });
+    this.joints = { pel, spine, u, f, l, hf, hl, neck, legs: [[hipL, kneeL, ankL], [hipR, kneeR, ankR]], arms: [[shL, elL, hL, 1], [shR, elR, hR, -1]] };
     this.handsW = { L: W(hL), R: W(hR) };
     this.headW = W(head);
     this.faceDir = V.norm(Wd(hfwd));
@@ -1481,16 +1529,6 @@
   // sweep every body surface from this frame's skeleton (all in world space)
   PP.sculpt = function (J) {
     if (!this.pantsS || this.pantsS.hidden) return;
-    if (this.role === "field" && (this.tick = (this.tick || 0) + 1) % 2) return; // distant fielders: every other frame
-    // nobody sees a player outside the camera's view: skip his rebuild (he's rebuilt the moment he's back in frame)
-    const cam = this.st.cam;
-    if (cam && this.role !== "batter" && this.role !== "pitcher") {
-      const e = cam.eye, d = V.sub(V.add(this.pos || [0, 0, 0], [0, 3, 0]), e), L = V.len(d), cv = this.st.cv;
-      if (L > 8) {
-        const asp = cv && cv.clientHeight ? cv.clientWidth / cv.clientHeight : 1, half = Math.atan(Math.tan(((cam.fov || 40) * Math.PI) / 360) * Math.sqrt(1 + asp * asp));
-        if (V.dot(V.mul(d, 1 / L), V.norm(V.sub(cam.at, e))) < Math.cos(Math.min(1.5, half + 0.12 + 6 / L))) return;
-      }
-    }
     // a body that hasn't moved since the last rebuild (a set fielder, the catcher's squat between pitches) keeps its mesh:
     // the joints are compared to the last build at a precision finer than a pixel at any of these camera distances
     const q = (p) => `${Math.round(p[0] * 60)},${Math.round(p[1] * 60)},${Math.round(p[2] * 60)}`;
@@ -1612,7 +1650,7 @@
     }), { role: "batter", face: true });
     const oppLook = (k) => this.lookFor(opp, false, {
       mitt: true, shirt: roadShirt, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a),
-      faceWidth: [0.295, 0.32, 0.308, 0.327][k % 4], faceHeight: [0.46, 0.425, 0.444][k % 3],
+      faceWidth: [0.289, 0.307, 0.296, 0.314][k % 4], faceHeight: [0.46, 0.425, 0.444][k % 3],
       whiskers: [null, "stubble", "horseshoe"][k % 3], hair: HAIRS[k % HAIRS.length],
     });
     this.oppA = h(opp.a);
@@ -1625,6 +1663,10 @@
     // base runners: your club, batting helmets on, one for each base
     this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(team, true, { helmet: true, capTex: homeCap, lid: h(team.a), shirt: runnerShirt, skin: (k + 1) % SKINS.length, batGlove: h(team.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
     this.runners.forEach((p) => p.hide(true));
+    this.people = [this.batter, this.pitcher, this.catcher, this.ump, ...this.fielders, ...this.runners];
+    for (const player of this.people) {
+      player.drawables = Object.values(player).filter(item => item?.mesh?.vao);
+    }
     this.cast = this.items.slice(before);
     this.gear = c.gear;
   };
@@ -1700,7 +1742,7 @@
       if (L > 1e-3) { st0.at[0] += (dx / L) * stepL; st0.at[1] += (dy / L) * stepL; }
       const clock = pl ? (pl.air ? 2.2 : 1.3) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / Math.max(mdt, 1e-3) / (RUN * clock), 0.35, 1) : 0;
       st0.vk = lerp(st0.vk || 0, vk, 1 - Math.exp(-dt * 10));
-      if (moving && !pose) st0.ph = advanceGait(st0.ph, stepL, Math.max(0.35, st0.vk)); // feet keep pace with the ground (no sliding)
+      if (moving && !pose) st0.ph = advanceGait(st0.ph, stepL, Math.min(1, st0.vk * 1.15)); // feet keep pace with the ground (no sliding)
       // which way he faces: where he runs, else the ball, else the plate
       if (!face) face = moving ? [dx, dy] : ball ? [ball[0] - st0.at[0], ball[1] - st0.at[1]] : [-st0.at[0], -st0.at[1]];
       const mound = 0.83 * clamp(1.5 - far(st0.at, [0, 60.5]) / 9, 0, 1), w = P(st0.at[0], st0.at[1], i === 7 ? mound : 0), fw = P(face[0], face[1], 0);
@@ -1711,7 +1753,14 @@
       const stand = readyPose(this.time + i * 1.3, pl ? 0 : crouch);
       let q = st0.vk > 0.05 ? lerpPose(stand, runPose(st0.ph, Math.min(1, st0.vk * 1.15)), clamp(st0.vk * 3, 0, 1)) : stand;
       if (pose) q = lerpPose(q, pose, pk);
-      if (pl && st0.q) q = lerpPose(st0.q, q, 1 - Math.exp(-dt * 26)); // no jump from one action to the next
+      if (pl && st0.q) {
+        const target = q;
+        q = lerpPose(st0.q, target, 1 - Math.exp(-dt * 26));
+        if (moving && !pose) {
+          q.footL = target.footL;
+          q.footR = target.footR;
+        }
+      } // no jump from one action to the next
       st0.q = q; p.pose(q);
     }
   };
@@ -1768,6 +1817,13 @@
     let most = 0; for (const b in plan) most = Math.max(most, (plan[b].to - b) * 90 - (tag ? 0 : LEAD[b]));
     return { wait, plan, tag, force, until: out && bb.over && !bb.ground ? T : 1e9, speed: bb.walk ? 24 : clamp(most / (T + 1.6 - wait), 30, 60) };
   };
+  // Feet-first slide. The leading ankle follows the original path to the bag,
+  // so only the pose changes. The trailing knee folds under the runner.
+  const FEET_FIRST = {
+    pelvis: [0,.81,-2.78], hipYaw: -.12, chestYaw: .16, lean: -.51, tilt: -.13,
+    footL: [.22,.07,0], footR: [-.66,.04,-1.72], fyL: .08, fyR: -.74,
+    gHand: [1.28,1.4,-3.32], tHand: [-1.2,.52,-3.51], head: -.08, kneeOut: .55
+  };
   SP.runPlay = function (st, dt) {
     if (!this.runners) return;
     // a walk plays out like a ball in play with nothing to field: forced runners jog up a base
@@ -1796,13 +1852,22 @@
       let moving = false, dir = null;
       if (go) {
         const pl = rp.plan[b], end = (pl.to - b) * 90, step = (pl.speed || rp.speed) * rdt;
-        if (r.d < end) { const was = along(b, r.d); r.d = Math.min(end, r.d + step); r.at = along(b, r.d); dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true;
-          const ph0 = r.ph; r.ph = advanceGait(r.ph, step, bb && bb.trot ? 0.55 : 0.85);
+        const travel = Math.min(step, Math.max(0,end-r.d));
+        if (r.d < end) { const was = along(b, r.d); r.d += travel; r.at = along(b, r.d); dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true;
+          const ph0 = r.ph; r.ph = advanceGait(r.ph, travel, bb && bb.trot ? 0.55 : 0.85);
           if (Math.floor(ph0 / Math.PI) !== Math.floor(r.ph / Math.PI) && this.surface(r.at[0], r.at[1]) === "dirt") this.dust(P(r.at[0], r.at[1], 0), 2, { a: 0.28, size: 1, speed: 1.2, up: 0.8, life: 0.7 }); // spikes kicking up the base path
           if (r.d >= end && !pl.out && pl.to < 4) { const d2 = dir ? V.norm(P(dir[0], dir[1], 0)) : [0, 0, 0]; this.dust(P(r.at[0], r.at[1], 0), 12, { a: 0.45, size: 1.7, speed: 3, up: 1.4, dir: V.mul(d2, 4) }); } } // pulling up at the bag
         else if (pl.out || pl.to === 4) { r.doneT = r.doneT == null ? T : r.doneT; if (T - r.doneT > (pl.out ? 0.9 : 0.5)) { r.gone = true; p.hide(true); return; } }
+        if (!st.reducedMotion && (pl.out || (rp.tag && pl.to === 4))) {
+          const remaining = end - r.d;
+          r.slide = sm(1 - remaining / 14);
+          if (r.slide > .75 && !r.skid) {
+            r.skid = true;
+            this.dust(P(r.at[0],r.at[1],.12),18,{a:.4,size:1.5,speed:3,up:1.25,life:.48});
+          }
+        }
       } else if (rp && rp.tag && T <= rp.wait && r.d > 0.2) { // a fly ball: back to the bag, ready to tag up
-        const was = along(b, r.d), step = Math.min(r.d, 24 * rdt); r.d -= step; r.at = along(b, r.d); r.ph += (step / 6.5) * Math.PI * 2;
+        const was = along(b, r.d), step = Math.min(r.d, 24 * rdt); r.d -= step; r.at = along(b, r.d); r.ph = advanceGait(r.ph, step, .85);
         if (step > 0) { dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true; }
       } else if (!rp) { // the lead: a shuffle off the bag as the pitch comes, then back
         const want = LEAD[b] + (st.s != null ? 3.5 : st.wind ? 2 * st.wind : 0);
@@ -1813,11 +1878,12 @@
       const nb = BASES[Math.min(4, b + 1)], face = dir || [-r.at[0] * 0.6 + (nb[0] - r.at[0]) * 0.1, 60.5 - r.at[1]];
       const fw = P(face[0], face[1], 0), want = Math.atan2(fw[0], fw[2]), cur = r.yaw == null ? want : r.yaw;
       let dy = want - cur; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-      r.yaw = cur + dy * (1 - Math.exp(-dt * 10));
+      if (!r.skid) r.yaw = cur + dy * (1 - Math.exp(-dt * 10));
       p.place(P(r.at[0], r.at[1], 0), r.yaw, false);
       const ready = readyPose(this.time + i * 0.9, 0.8);
-      const rk = bb && bb.trot ? 0.55 : Math.min(1, r.vk);
-      p.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, rk), clamp(r.vk * 3, 0, 1)) : ready);
+      const rk = bb && bb.trot ? 0.55 : 0.85;
+      const stride = r.vk > .05 ? lerpPose(ready, runPose(r.ph, rk), clamp(r.vk*3,0,1)) : ready;
+      p.pose(r.slide ? lerpPose(stride, FEET_FIRST, r.slide) : stride);
     });
   };
 
@@ -1861,7 +1927,7 @@
     const end = to * 90 + (out ? 14 : 0), top = bb.trot ? 24 : bb.walk || hr ? 26 : this.runPlan ? Math.max(42, this.runPlan.speed) : 42;
     const sp = bb.trot ? 24 : out && pl ? (pl.air && pl.T > pl.grab ? 16 : pl.beat ? clamp(90 / (pl.beat + 0.2 - 0.32), 18, 42) : 42) : top; // a showcase homer trots; an out eases up once the ball is caught
     let at, dir = null;
-    if (r.d < end) { const was = r.at || box; r.d = Math.min(end, r.d + sp * dt); r.ph = advanceGait(r.ph, sp * dt, bb.trot ? 0.7 : hr ? 0.7 : 0.9); at = null; dir = was; }
+    if (r.d < end) { const was = r.at || box, step = Math.min(end-r.d, sp*dt); r.d += step; r.ph = advanceGait(r.ph, step, bb.trot ? 0.7 : hr ? 0.7 : 0.9); at = null; dir = was; }
     // the first stretch starts from the batter's box, not the plate
     const d = r.d, k = clamp(d / 90, 0, 1);
     if (d <= 90) at = [lerp(box[0], 63.6, k) + (out && d > 76 ? (d - 76) * 0.05 : 0), lerp(box[1], 63.6, k)];
@@ -1875,7 +1941,7 @@
     if (moving || r.leg == null) r.yaw = cur + dy * (1 - Math.exp(-dt * 12)); // in the replay he holds his line across the plate
     B.look.flapSide = R ? 1 : -1; // in the box a left-handed hitter is a mirror image; on the bases he isn't, so his flap moves with him
     B.place(P(at[0], at[1], 0), r.yaw, false);
-    const ready = readyPose(this.time, 0.5), bk = bb.trot ? 0.7 : hr ? 0.7 : Math.min(1, r.vk);
+    const ready = readyPose(this.time, 0.5), bk = bb.trot || hr ? 0.7 : 0.9;
     B.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, bk), clamp(r.vk * 3, 0, 1)) : ready);
   };
 
@@ -2146,10 +2212,10 @@
     // it. The catcher and umpire would block the plate from here, so they're hidden until the pitch is over ("cutaway",
     // below): if that ever changes, the camera has to go back up to about 14 ft.
     // ?cam=mid (14 ft) and ?cam=high (23 or 28 ft) bring back the earlier cameras to compare on a real phone.
-    plate: (bh, wide, short) => { const s = bh === "L" ? -1 : 1;
-      if (CAM === "mid") return short ? { eye: P(s * 1.3, -19, 14), at: P(0, 22, 2.4), fov: 34 } : { eye: P(s * 1.5, -18, 14), at: P(0, 18, 2.2), fov: wide ? 26 : 29 };
-      if (short) return { eye: P(s * 0.45, -19, 8.6), at: P(0, 18, 2.6), fov: 31 };
-      if (CAM === "high") return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 };
+    plate: (bh, wide, short, camera) => { const s = bh === "L" ? -1 : 1;
+      if (camera === "mid") return short ? { eye: P(s * 1.3, -19, 14), at: P(0, 22, 2.4), fov: 34 } : { eye: P(s * 1.5, -18, 14), at: P(0, 18, 2.2), fov: wide ? 26 : 29 };
+      if (short && camera !== "high") return { eye: P(s * 0.45, -19, 8.6), at: P(0, 18, 2.6), fov: 31 };
+      if (camera === "high") return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 };
       return { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: wide ? 26 : 29 }; },
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
@@ -2174,13 +2240,14 @@
   };
   SP.direct = function (dt, st) {
     if (!this.view) this.view = { x: 0, y: 0, w: this.cv.clientWidth || 1, h: this.cv.clientHeight || 1 };
-    if (this.viewGoal) { const g = this.viewGoal, e = 1 - Math.exp(-dt * 7); for (const q of ["x", "y", "w", "h"]) this.view[q] = lerp(this.view[q], g[q], e); }
+    if (this.viewGoal) { const g = this.viewGoal, e = st.reducedMotion || st.s != null ? 1 : 1 - Math.exp(-dt * 10); for (const q of ["x", "y", "w", "h"]) this.view[q] = lerp(this.view[q], g[q], e); }
     const s = this.shotState || { name: "plate", t0: 0 }, t = this.time - s.t0, aspect = this.view.w / Math.max(1, this.view.h);
     const short = aspect > 0.95 && this.view.h < 430; // a phone on its side: the field is a short box beside the controls
     // keep a similar width of view on tall phones and wide desktops
     const fovFix = (f) => aspect > 1 ? f * 1.22 : Math.max(f, (2 * Math.atan(Math.tan((f * 0.86 * D2R) / 2) / Math.max(0.45, aspect)) * 180) / Math.PI);
     let eye, at, fov;
-    const handheld = (k) => [Math.sin(this.time * 0.7) * 0.06 * k, Math.sin(this.time * 0.9 + 1) * 0.05 * k, 0];
+    const handheld = (k) => st.reducedMotion ? [0,0,0] : [Math.sin(this.time * 0.7) * 0.06 * k, Math.sin(this.time * 0.9 + 1) * 0.05 * k, 0];
+    const drift = st.reducedMotion ? 0 : this.time;
     if (s.name === "home") { // a slow drone sweep inside the bowl: always above the seats, never through them
       const sweep = st.reducedMotion ? 0 : this.time;
       const a = sweep * 0.05 + 2.6, R = 120;
@@ -2189,14 +2256,14 @@
       const k = st.reducedMotion ? 1 : clamp(t / 1.6, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "intro") { // crane from high over centre field, over the pitcher, down behind the plate
-      const d = s.dur || 2.2, k = eio(t / d), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short);
+      const d = s.dur || 2.2, k = eio(t / d), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera);
       const p0 = P(40, 260, 120), p1 = P(-30, 120, 60), p2 = P(-10, -30, 26), p3 = pl.eye;
       const b = (a, b2, c, d2, u) => { const v = 1 - u; return V.add(V.add(V.mul(a, v * v * v), V.mul(b2, 3 * v * v * u)), V.add(V.mul(c, 3 * v * u * u), V.mul(d2, u * u * u))); };
       eye = b(p0, p1, p2, p3, k); at = V.lerp(P(0, 30, 2), pl.at, sm(t / d)); fov = lerp(38, pl.fov, k);
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
     } else if (s.name === "walkup") { // a new batter: close on his back so the name and number read, then glide to the plate view
       const b = this.batter ? this.batter.pos : P(-3.2, 0.4, 0), sd = this.ab && this.ab.bh === "L" ? -1 : 1, hold = s.hold || 2, d = hold + 0.9;
-      const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short);
+      const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera);
       let e0, e1, a0, a1, f0;
       if (s.v) { e0 = [-sd * 6.4, 2.2, -2.4]; e1 = [-sd * 6.9, 4.6, -1.2]; a0 = [0, 4.1, 0]; a1 = [0, 4.7, 0]; f0 = 34; } // low, rising past the number to the name
       else { e0 = [-sd * 7.4, 4.9, 3.2]; e1 = [-sd * 5.6, 4.7, 1.1]; a0 = [0, 4.5, 0.2]; a1 = [0, 4.4, 0]; f0 = 30; } // over the shoulder, pushing in
@@ -2206,7 +2273,7 @@
       if (t > hold) { const k = eio(clamp((t - hold) / (d - hold), 0, 1)); eye = V.lerp(eye, pl.eye, k); at = V.lerp(at, pl.at, k); fov = lerp(fov, pl.fov, k); }
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
     } else if (s.name === "plate" || s.name === "punch") {
-      const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short), k = s.name === "plate" ? clamp(t / 0.6, 0, 1) : 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3);
+      const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera), k = st.reducedMotion || st.s != null ? 1 : s.name === "plate" ? sm(t / 0.6) : 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3);
       const from = s.from || target;
       eye = V.add(V.lerp(from.eye, target.eye, k), handheld(s.name === "plate" ? 0 : 0.5));
       at = V.lerp(from.at, target.at, k); fov = lerp(from.fov, target.fov, k);
@@ -2216,8 +2283,10 @@
       // Let contact register before the crane rises. Pick up a replay already in flight immediately.
       const ground = st.bb && st.bb.ground;
       const k = s.delayLift ? sm((t - 0.065) / (ground ? 0.32 : 0.43)) : sm(t / 0.22);
+      // Extrapolate a short distance from the smoothed track. Ease off near a catch.
+      const lead = st.bb && !ground ? .29 * (1-sm((st.bb.u-.64)/.32)) : 0;
       const goal = V.add(P(0, -48, ground ? 32 : 46), [this.trackAt[0] * 0.15, 0, 0]);
-      eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, 0.58), k);
+      eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, .72 + lead), k);
       const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
       // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
       if (st.bb && st.bb.hr && this.play && this.play.hr && this.fielders[this.play.who] && this.fielders[this.play.who].pos) {
@@ -2230,7 +2299,7 @@
           fov = lerp(fov, 38, near);
         }
       }
-      if (st.shake) eye = V.add(eye, [(Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake, 0]);
+      if (st.shake && !st.reducedMotion) eye = V.add(eye, [.29*Math.sin(t*47)*st.shake, .34*Math.sin(t*36)*st.shake, 0]);
     } else if (s.name === "replay" && st.trot && this.bRun && this.bRun.at) { // rounding the bases: three quick cuts from inside the diamond
       const T = TROT[st.trot.leg], b = this.bRun.at, tall = aspect < 1 ? 1.12 : 1;
       eye = V.add(P(T.eye[0], T.eye[1], T.eye[2]), handheld(0.5)); at = P(b[0], b[1], 3.1); fov = T.fov * tall;
@@ -2238,6 +2307,14 @@
       const sd = this.ab && this.ab.bh === "L" ? -1 : 1, far = aspect < 1 ? 1.15 : 1, air = st.since || 0; // air: ms since contact, as shown
       const low = V.add(P(sd * 15 * far, 5.5 * far, 3.1), V.mul([sd * -1.2, 0.3, 0.6], clamp(t / 3, 0, 1))), plate = P(sd * -0.9, 0.9, 3.3);
       eye = low; at = plate; fov = 27;
+      if (st.replayView === "high") {
+        // Elevated replay looks down the barrel before the chase.
+        low[1] += 4.5; low[2] += 3;
+        fov = 31;
+      } else if (st.replayView === "reverse") {
+        low[0] *= -.8; low[1] += 2; low[2] -= 7;
+        fov = 33;
+      }
       if (st.ballW && st.bb) {
         const bb = st.bb, L = Math.hypot(bb.to.x, bb.to.y) || 1, ux = bb.to.x / L, uy = bb.to.y / L, ball = st.ballW;
         const gone = Math.max(0, ball[0] * P(ux, uy, 0)[0] + ball[2] * P(ux, uy, 0)[2]);
@@ -2246,7 +2323,7 @@
         const back = Math.min(Math.max(-6, gone - lerp(16, 46, sm(gone / 200))), wall - 34);
         const chase = P(ux * back - uy * 7, uy * back + ux * 7, Math.max(6, ball[1] * 0.8 + 5)), k = sm((air - 320) / 900);
         const look = V.norm(V.sub(ball, low)), early = V.lerp(plate, V.add(low, V.mul(look, 15)), sm((air - 60) / 700) * 0.93);
-        eye = V.lerp(low, chase, k); at = V.lerp(early, ball, k); fov = lerp(27, 40, k);
+        eye = V.lerp(low, chase, k); at = V.lerp(early, ball, k); fov = lerp(fov, 40, k);
       }
     } else if (s.name === "orbit") { // behind the result card: a slow move around the plate
       const a = this.time * 0.12 + (s.a0 || 0), R = 30;
@@ -2254,9 +2331,9 @@
       const k = clamp(t / 0.8, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "locker") {
-      const b = this.batter ? this.batter.pos : P(-2.9, 0.4, 0), a = this.time * 0.35 + 1.2, R = 11;
-      eye = V.add(b, [Math.sin(a) * R, 4.2 + Math.sin(this.time * 0.4) * 0.6, Math.cos(a) * R]); at = V.add(b, [0, 3.4, 0]); fov = 40;
-      const k = clamp(t / 1, 0, 1);
+      const b = this.batter ? this.batter.pos : P(-2.9, 0.4, 0), a = drift * 0.35 + 1.2, R = 11;
+      eye = V.add(b, [Math.sin(a) * R, 4.2 + Math.sin(drift * 0.4) * 0.6, Math.cos(a) * R]); at = V.add(b, [0, 3.4, 0]); fov = 40;
+      const k = st.reducedMotion ? 1 : clamp(t / 1, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "mug") { // a close look at one fielder's face, for the showcase pictures
       const p = s.who === "batter" ? this.batter : ((this.fielders || [])[s.who == null ? 5 : s.who] || this.batter);
@@ -2265,9 +2342,9 @@
       eye = V.add(h, V.add(V.mul(face, 6.2), [0, 0.7, 0]));
       at = V.add(h, [0, -0.55, 0]); fov = 24;
     } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
-      const a = Math.sin(this.time * 0.09);
+      const a = Math.sin(drift * 0.09);
       eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52;
-      const k = clamp(t / 1.4, 0, 1);
+      const k = st.reducedMotion ? 1 : clamp(t / 1.4, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
     this.rawCam = { eye: eye.slice(), at: at.slice(), fov };
@@ -2324,6 +2401,10 @@
     const t = now / 1000, dt = this.last ? clamp(t - this.last, 0, 0.05) : 0.016; this.last = t; this.time += dt;
     st = st || {};
     this.excite = Math.max(st.excite || 0, this.excite - dt * 0.12);
+    for (const [i,bench] of this.benches.entries()) {
+      const rise = st.reducedMotion ? 0 : this.excite * (.19 + .13*Math.sin(this.time*8+i));
+      bench.model = M.trs([0,rise,0],0,1);
+    }
     if (this.boardFx) { const ft = this.time - this.boardFx.t0, step = Math.floor(ft * 20); // about 20 redraws a second, for 6 seconds
       if (ft > 6) this.boardFx = null; else if (step !== this.boardFx.last) { this.boardFx.last = step; this.drawBoard(this.boardB, ft); } }
     const ab = this.ab;
@@ -2482,7 +2563,13 @@
       if (!st.bb) this.tracer = [];
     }
     st.ballW = ballW;
-    this.runTrain(dt); this.flyBarrel(dt * (st.slow || 1));
+    for (const {flag,mast,a} of this.pennants || []) {
+      const wave = st.reducedMotion ? 0 : Math.sin(this.time*2.3+a*.15);
+      const yaw = -.2 + .16*wave;
+      const mid = V.add(mast,V.rotY([5,-2.4,0],yaw));
+      flag.model = M.trs(mid,yaw,[10,4.6,.18]); flag.nm = null;
+    }
+    this.runTrain(st.reducedMotion ? 0 : dt); this.flyBarrel(dt * (st.slow || 1));
     // camera
     this.direct(dt, st);
     // The virtual batting camera looks through the battery to keep low strikes visible.
@@ -2490,6 +2577,25 @@
     const cutaway = shot && (shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
       (shot.name === "track" && this.time - shot.t0 < 0.28));
     if (this.ump && this.hidOthers !== cutaway) { this.hidOthers = cutaway; this.ump.hide(cutaway); this.catcher.hide(cutaway); }
+    // Cull the entire player from the current shot, never just his uniform from
+    // the previous shot. A runner's head and clothes must move on the same frame.
+    for (const player of this.people || []) {
+      if (!player.joints || player.head.hidden) continue;
+      const delta = V.sub(V.add(player.pos, [0,3,0]), this.cam.eye);
+      const distance = V.len(delta);
+      const span = Math.hypot(this.cv.clientWidth / Math.max(1,this.cv.clientHeight)
+        * (1+Math.abs(this.cam.shift[0])), 1+Math.abs(this.cam.shift[1]));
+      const angle = Math.atan(Math.tan(this.cam.fov * D2R / 2) * span);
+      const culled = distance > 10 && V.dot(V.norm(delta), V.norm(V.sub(this.cam.at,this.cam.eye)))
+        < Math.cos(angle + 8 / distance);
+      if (player.culled !== culled) {
+        player.culled = culled;
+        for (const item of player.drawables) item.culled = culled;
+      }
+      if (culled) continue;
+      player.head.mesh = distance > 58 ? this.m.distantHead : this.m.head;
+      player.sculpt(player.joints);
+    }
     // ball mesh
     if (!this.ballItem) this.ballItem = this.add(this.m.ball, { col: [1, 1, 1], spec: 0.35, shin: 40, mode: 8 }, M.ident(), true);
     if (!this.trailItems) { this.trailMat = { col: [1, 1, 1], unlit: true, spec: 0, shin: 1 }; this.trailItems = []; for (let i = 0; i < 60; i++) { const it = this.add(this.m.tube, this.trailMat, M.ident()); it.hidden = true; this.trailItems.push(it); } }
@@ -2567,7 +2673,16 @@
     if (this.beacons) { const on = Math.sin(this.time * 2.4) > 0.55; this.beacons.forEach((b, i) => { if (on !== (i % 3 === 0)) n = this.point(n, b, [1, 0.12, 0.08], 0.9, 9); }); } // aircraft lights, blinking in two groups
     // soft contact shadows: a round dark blob on the ground under each player and under the ball
     const shade = (p, sz, a) => { n = this.point(n, p, [0.015, 0.012, 0.01], -a, sz); };
-    const feet = (p) => { if (p && p.head && !p.head.hidden && p.pos) shade([p.pos[0], 0.07, p.pos[2]], 3.4, 0.4); };
+    const feet = (p) => {
+      if (!p?.pos || !p.head || p.head.hidden || p.culled) return;
+      const ground = p === this.pitcher ? p.pos[1] : 0;
+      shade([p.pos[0], ground + .07, p.pos[2]], 3.15, .32);
+      for (const foot of [p.footL, p.footR]) {
+        const m = foot.model;
+        const weight = 1 - sm((m[13] - ground - .15) / .65);
+        if (weight > 0) shade([m[12],ground+.055,m[14]],1.16,weight*.51);
+      }
+    };
     feet(this.batter); feet(this.pitcher); feet(this.catcher); feet(this.ump);
     (this.fielders || []).forEach(feet); (this.runners || []).forEach(feet);
     if (ballW) { const hk = clamp(1 - ballW[1] / 36, 0, 1); if (hk > 0.08) shade([ballW[0], 0.06, ballW[2]], 1.1 + 0.8 * (1 - hk), 0.45 * hk); }
@@ -2580,7 +2695,7 @@
     post.bars = lerp(post.bars, st.bars || 0, 1 - Math.exp(-dt * 5)); post.fade = Math.max(st.fade || 0, post.fade - dt * 2.5);
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
-    return this.r.render({ wall: this.park ? S.parks.markers(this.park).map(([a]) => S.parks.simWall(this.park, a)) : null, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: this.time, excite: this.excite, teamA: this.teamA, teamB: this.teamB });
+    return this.r.render({ wall: this.park ? S.parks.markers(this.park).map(([a]) => S.parks.simWall(this.park, a)) : null, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {

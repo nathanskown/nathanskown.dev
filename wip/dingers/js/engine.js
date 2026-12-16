@@ -160,6 +160,7 @@
   const FS_LIT = `#version 300 es
   precision highp float; precision highp sampler2DShadow;
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
+  uniform vec3 uHorizon;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAlphaTest, uWall[5];
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow; uniform mat4 uLVP;
@@ -256,6 +257,19 @@
     }
     // Windrows and uneven color across the cut, with darker soil at the grass lip.
     grass*=.92+.13*vn(q*vec2(.24,.047));
+    // Filter blade grain, rake marks and cleat dimples before they alias.
+    float detail=1.-smoothstep(.035,.18,fq);
+    if(detail>0.){
+      float blade=vn(q*vec2(13.,4.)+n2*2.);
+      grass*=1.+detail*.23*(blade-.5);
+      float furrow=sin(29.*r+1.8*n2)*.045;
+      clay*=1.+detail*(furrow*(1.-wear)+.22*(blade-.5));
+      if(r<7.){
+        vec2 studs=fract(q*vec2(4.,3.))-.5;
+        float stamp=1.-smoothstep(.08,.23,length(studs));
+        clay*=1.-.28*detail*stamp*smoothstep(.54,.82,n2);
+      }
+    }
     vec3 c=mix(grass, clay, dirt)*(1.-.46*dirt*(1.-dirt));
     c=mix(c, trk, track);
     // outside the park (beyond the outfield wall, and behind the stands): a concourse of dark concrete, never grass
@@ -357,7 +371,9 @@
     else if(f.y<.1){ col=vec3(.06,.065,.08); }
     else if(h>occ){ col=seat*(f.y<.6?1.:.6); }
     else {
-      float ex=uExcite, up=max(ex*step(.25,h2), wv*step(.35,h4));
+      float ex=uExcite;
+      float section=.82+.18*sin(uTime*4.+floor(u.x/12.)+row*.3);
+      float up=max(ex*section*step(.25,h2), wv*step(.35,h4));
       float bob=sin(uTime*(2.2+h*3.)+h*40.)*(.025+ex*.07)+up*.16;
       float pA=.12+.42*pocket;
       vec3 shirt = h2<pA ? uTA : h2<pA+.06 ? uTB : h2<pA+.14 ? vec3(.74,.73,.7) : h2<pA+.5 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.45,.45);
@@ -383,7 +399,7 @@
     // deep navy overhead, lifting to a warm glow over the stands where the lights scatter in the haze
     vec3 c=mix(vec3(.045,.05,.1), vec3(.006,.01,.032), pow(e,.38));
     float dome=pow(1.-e,7.);
-    c+=vec3(.14,.07,.055)*dome*.75 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
+    c+=uHorizon*dome*.85 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
     // stars, fewer and dimmer near the glow
     vec2 sp=d.xz/(d.y+.25)*90.; float s=h21(floor(sp)); vec2 fs=fract(sp)-.5;
     c+=step(.994,s)*smoothstep(.12,0.,length(fs))*vec3(.9,.92,1.)*smoothstep(.08,.5,e)*(.5+.9*h21(floor(sp)+7.));
@@ -398,6 +414,7 @@
     vec2 cp=d.xz/(d.y+.12)*1.6+vec2(uTime*.006,uTime*.002);
     float cl=smoothstep(.48,.8,fbm(cp)+.25*fbm(cp*3.1))*smoothstep(.02,.12,e)*(1.-smoothstep(.55,.9,e));
     vec3 lit=mix(vec3(.15,.1,.08),vec3(.05,.055,.08),smoothstep(.05,.35,e))+vec3(.07,.07,.08)*pow(max(mc,0.),12.);
+    lit += uHorizon*.72*pow(1.-e,5.);
     c=mix(c,lit,cl*.75*(1.-disc));
     return c;
   }
@@ -419,10 +436,11 @@
       if(vU.y>.885) base=vec3(.95,.72,.08); else if(vU.y>.86) base*=.45; }
     else if(uMode==6){ o=vec4(texture(uTex,vU+vec2(uP.x,0.)).rgb*uEmis.x*uOut,dc()); return; }
     else if(uMode==8){ vec3 p=normalize(vL); float th=atan(p.z,p.x); float sm=p.y-.62*cos(2.*th)*sqrt(max(0.,1.-p.y*p.y))*.95;
-      float seam=line(sm,.044);
-      float stitch=th*8.6+abs(sm)*2.8;
+      float seam=line(sm,.034);
+      float stitch=th*9.55+abs(sm)*2.8;
       float st=line(fract(stitch)-.5,.19)*line(sm,.14)*(1.-smoothstep(.28,.7,fwidth(stitch)));
-      base=mix(vec3(.95,.93,.88), vec3(.78,.1,.1), max(seam*.85,st))*uColor; } // tinted red when a pitch dives under the knees
+      float leather=1.+.055*(vn(p.xy*56.)-.5)*(1.-smoothstep(.01,.06,fwidth(p.x)));
+      base=mix(vec3(.97,.95,.91)*leather, vec3(.68,.055,.05), max(seam*.78,st))*uColor; }
     else if(uMode==11){ // safety netting: a diamond mesh of thin dark cord. Up close the cords show; once they're finer
       // than a pixel the net becomes the faint veil it looks like from the stands
       vec2 q=vU*uP.xy; vec2 d=vec2(q.x+q.y,q.x-q.y); vec2 fw=max(fwidth(d),1e-4);
@@ -488,6 +506,8 @@
       // the weave fades out once a thread is smaller than about a pixel, so small or distant players don't shimmer
       vec2 wv=vU*vec2(900.,700.); float wf=1.-smoothstep(.6,1.6,max(length(fwidth(wv.x)),length(fwidth(wv.y))));
       base*=.94+.06*wf*sin(wv.x)*sin(wv.y)+.04*(vn(vU*vec2(60.,40.))-.5);
+      float folds=sin(vU.y*58.+sin(vU.x*18.)*1.8);
+      base*=1.+folds*.048*(1.-smoothstep(.005,.04,fwidth(vU.y)));
       spec*=.35; shin=6.; }
     vec3 H1=normalize(-uL1D+Vd), H2=normalize(-uL2D+Vd);
     float fr=pow(1.-max(dot(N,Vd),0.),5.);
@@ -506,6 +526,15 @@
     if(uSurf==3){
       // Soft fill under the bill keeps the eyes readable in a dugout close-up.
       c=base*(vec3(.42,.39,.38)+.54*uL1C*max(0.,.45+.55*n1)*mix(.55,1.,sh)+.48*uL2C*d2);
+    }
+    if(uSurf==3){
+      float rim=pow(1.-clamp(dot(N,Vd),0.,1.),3.);
+      c+=.09*rim*vec3(.76,.78,1.) + vec3(1.,.83,.72)*.045*pow(max(dot(N,H1),0.),30.);
+    }
+    if(uMode==13){
+      vec3 refl=reflect(-Vd,N);
+      float bank=pow(max(dot(refl,normalize(vec3(.55,.56,-.63))),0.),88.);
+      c+=vec3(.55,.71,.96)*bank*.48+uSky*.18*smoothstep(.05,.8,refl.y);
     }
     if(uMode==8) c+=base*.32;
     if(uSurf==1) c+=base*uL1C*pow(1.-max(dot(N,Vd),0.),3.)*.22*sh;                       // cloth sheen at the edges
@@ -610,12 +639,13 @@
   const RP = Renderer.prototype;
   RP.mesh = function (g) {
     const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    const buf = (data, loc, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); };
+    const buffers = [];
+    const buf = (data, loc, size) => { const b = gl.createBuffer(); buffers.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); };
     buf(g.p, 0, 3); buf(g.n, 1, 3); buf(g.u, 2, 2); buf(g.c, 3, 3);
     const big = g.p.length / 3 > 65535, ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(g.i) : new Uint16Array(g.i), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    return { vao, n: g.i.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+    return { vao, dispose() { gl.deleteVertexArray(vao); for (const b of buffers) gl.deleteBuffer(b); gl.deleteBuffer(ib); }, n: g.i.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
   };
   // a mesh whose positions, normals and shading are rewritten every frame (the players' bodies)
   RP.dynMesh = function (nv, u, idx) {
@@ -718,7 +748,7 @@
     gl.uniformMatrix4fv(this.depth.u("uLVP"), false, lvp);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
     for (const it of S.items) {
-      if (it.hidden || !it.shadow) continue;
+      if (it.hidden || it.culled || !it.shadow) continue;
       gl.uniformMatrix4fv(this.depth.u("uModel"), false, it.model);
       gl.bindVertexArray(it.mesh.vao); gl.drawElements(gl.TRIANGLES, it.mesh.n, it.mesh.type, 0);
     }
@@ -731,7 +761,7 @@
     gl.uniformMatrix4fv(p.u("uVP"), false, vp); gl.uniformMatrix4fv(p.u("uLVP"), false, lvp);
     gl.uniform3fv(p.u("uCam"), S.cam.eye);
     gl.uniform3fv(p.u("uL1D"), L.dir); gl.uniform3fv(p.u("uL1C"), L.col); gl.uniform3fv(p.u("uL2D"), L.dir2); gl.uniform3fv(p.u("uL2C"), L.col2);
-    gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
+    gl.uniform3fv(p.u("uHorizon"), L.horizon); gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
@@ -740,7 +770,7 @@
     const order = S.sky ? [S.sky].concat(S.items) : S.items;
     let lastMat = null;
     for (const it of order) {
-      if (it.hidden) continue;
+      if (it.hidden || it.culled) continue;
       const m = it.mat;
       if (m !== lastMat) {
         gl.uniform3fv(p.u("uColor"), m.col || [1, 1, 1]); gl.uniform3fv(p.u("uEmis"), m.emis || [0, 0, 0]);
