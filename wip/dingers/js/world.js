@@ -913,14 +913,14 @@
     }
     // eyes: almond whites, a detailed iris, lids, lashes and a catchlight
     both((k) => {
-      const cx = 0.122 * k, cy = 0.056, ew = 0.053;
+      const cx = 0.116 * k, cy = 0.056, ew = 0.059;
       const ix = cx - k * ew, iy = cy - 0.003, ox = cx + k * ew, oy = cy + 0.003;
-      const top = [ix, iy, cx - k * ew * 0.45, cy + 0.024, cx + k * ew * 0.45, cy + 0.023, ox, oy];
+      const top = [ix, iy, cx - k * ew * 0.45, cy + 0.030, cx + k * ew * 0.45, cy + 0.029, ox, oy];
       const almond = () => { x.beginPath(); x.moveTo(ix, iy); x.bezierCurveTo(top[2], top[3], top[4], top[5], ox, oy); x.bezierCurveTo(cx + k * ew * 0.4, cy - 0.017, cx - k * ew * 0.4, cy - 0.017, ix, iy); x.closePath(); };
       x.save(); almond(); x.fillStyle = "rgb(214,200,188)"; x.fill(); x.clip();
       blob(ix + k * 0.004, iy, 0.014, 0.012, "rgba(200,105,95,0.55)");
       blob(ox - k * 0.004, oy, 0.012, 0.012, "rgba(170,120,110,0.35)");
-      const icx = cx + k * 0.002, icy = cy + 0.003, R = 0.0215;
+      const icx = cx + k * 0.002, icy = cy + 0.003, R = 0.0245;
       const gi = x.createRadialGradient(icx, icy, 0, icx, icy, R);
       gi.addColorStop(0, rgba(ir.map((c) => Math.min(255, c * 0.9 + 10)), 1)); gi.addColorStop(0.55, rgba(ir.map((c) => Math.min(255, c * 1.15 + 12)), 1)); gi.addColorStop(0.85, rgba(ir.map((c) => c * 0.6), 1)); gi.addColorStop(1, "rgba(20,12,10,1)");
       x.fillStyle = gi; x.beginPath(); x.arc(icx, icy, R, 0, TAU); x.fill();
@@ -948,7 +948,7 @@
       x.save(); x.lineCap = "round";
       for (let i = 0; i < 900; i++) {
         const t = rnd(), m = 1 - t, bx = m * m * P0[0] + 2 * m * t * P1[0] + t * t * P2[0], by = m * m * P0[1] + 2 * m * t * P1[1] + t * t * P2[1];
-        const th = 0.02 * (1 - 0.7 * t), off = (rnd() - 0.5) * th;
+        const th = 0.027 * (1 - 0.65 * t), off = (rnd() - 0.5) * th;
         const along = Math.atan2(2 * m * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]), 2 * m * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]));
         const up = k > 0 ? Math.PI / 2 - 0.35 : Math.PI / 2 + 0.35, a = up * (1 - sstep(0.05, 0.5, t)) + along * sstep(0.05, 0.5, t) + (rnd() - 0.5) * 0.4;
         const l = 0.008 + rnd() * 0.008;
@@ -983,13 +983,17 @@
         g.u[vi] = 0.5 + (d > 1e-6 ? x / d : 0) * r * 0.5; g.u[vi + 1] = 0.5 + (d > 1e-6 ? y / d : -1) * r * 0.5; }
       const front = sstep(0.05, 0.6, z), ax = Math.abs(x);
       // skull and jaw: a narrower lower face, a defined jaw corner, a flatter underside, flatter back
-      if (y < -0.25) { const k = (-y - 0.25) / 0.75; x *= 1 - 0.59 * k * k * (0.68 + 0.32 * front); z *= 1 - 0.1 * k; }
-      if (y < -0.62) y = -0.62 + (y + 0.62) * 0.72;
+      if (y < -0.25) { const k = (-y - 0.25) / 0.75; x *= 1 - (0.16 * k + 0.16 * k * k) * (0.68 + 0.32 * front); z *= 1 - 0.1 * k; }
+      // Carry the lower jaw forward under the mouth, then round into the neck.
+      const jaw = sstep(-.22,-.83,y);
+      z += .19 * jaw * front;
+      y -= .09 * jaw * front;
+      if (y < -.84) y = -.84 + (y + .84) * .57;
       [y, z] = skull(y, z);
-      x -= 0.045 * E(y, 0.28, 0.18, z, 0.45, 0.2) * Math.sign(x); // temples
+      x -= 0.02 * E(y, 0.28, 0.18, z, 0.45, 0.2) * Math.sign(x); // temples
       if (z > 0) z += 0.2 * (1 - z) * sstep(0.05, 0.55, z) * (1 - sstep(0.75, 1, ax)) * (y > -0.65 ? 1 : 0.5); // a flatter front to the face, sides turning sharper
       x += 0.025 * Math.sign(x) * E(y, -0.5, 0.13, z, 0.15, 0.35) * sstep(0.4, 0.7, ax);                     // the corner of the jaw
-      x += 0.035 * Math.sign(x) * E(y, -0.02, 0.12, z, 0.45, 0.25);                                          // cheekbones, side on
+      x += 0.014 * Math.sign(x) * E(y, -0.02, 0.12, z, 0.45, 0.25);                                          // cheekbones, side on
       // the face (front only). yf: features sit higher, eyes at the middle of the head like a real skull
       const yf = y - 0.14;
       let dz = 0;
@@ -998,21 +1002,21 @@
       dz += 0.023 * E(ax, 0.38, 0.16, yf, 0.075, 0.035);
       dz += .017 * E(ax,.37,.125,yf,.01,.052);                                                   // upper lid fold
       dz -= 0.025 * E(ax, 0.36, 0.12, yf, -0.12, 0.03);                                                   // under-eye
-      const cheek = E(ax, 0.56, 0.15, yf, -0.17, 0.11); dz += 0.07 * cheek; x += 0.04 * cheek * Math.sign(x) * front; // cheekbones
+      const cheek = E(ax, 0.56, 0.15, yf, -0.17, 0.11); dz += 0.036 * cheek; x += 0.014 * cheek * Math.sign(x) * front; // cheekbones
       dz += 0.06 * E(ax, 0.3, 0.17, yf, -0.27, 0.13);                                                     // fleshy mid-cheek beside the nose
       dz -= 0.025 * E(ax, 0.55, 0.09, yf, -0.45, 0.1);                                                    // cheek hollow
-      const bridge = Math.exp(-(ax * ax) / (0.075 * 0.075)) * sstep(0.14, -0.05, yf) * sstep(-0.42, -0.3, yf);
-      dz += bridge * (0.08 + 0.155 * clamp((0.1 - yf) / 0.4, 0, 1));                                        // nose bridge, rising to the tip
+      const bridge = Math.exp(-(ax * ax) / (0.096 * 0.096)) * sstep(0.14, -0.05, yf) * sstep(-0.42, -0.3, yf);
+      dz += bridge * (0.065 + 0.125 * clamp((0.1 - yf) / 0.4, 0, 1));                                        // nose bridge, rising to the tip
       dz += 0.083 * E(ax, 0, 0.11, yf, -0.31, 0.075);                                                        // nose tip
       dz += 0.08 * E(ax, 0.15, 0.065, yf, -0.335, 0.05);                                                  // nostril wings
       const nos = E(ax, 0.09, 0.035, yf, -0.385, 0.016); dz -= 0.025 * nos;                                // nostrils
       dz -= 0.014 * E(ax, 0, 0.022, yf, -0.43, 0.035);                                                    // philtrum
-      const nl = Math.exp(-(lineD(ax, yf, 0.22, -0.34, 0.34, -0.6) ** 2) / 0.0007); dz -= 0.028 * nl;    // smile lines
+      const nl = Math.exp(-(lineD(ax, yf, 0.22, -0.34, 0.34, -0.6) ** 2) / 0.0007); dz -= 0.009 * nl;    // smile lines
       const ul = E(ax, 0, 0.24, yf, -0.475, 0.03) * (1 + 0.25 * E(ax, 0.08, 0.05, yf, -0.47, 0.03)), ll = E(ax, 0, 0.21, yf, -0.56, 0.036);
-      dz += 0.049 * ul + 0.058 * ll;                                                                         // lips, with a cupid's bow
+      dz += 0.028 * ul + 0.034 * ll;                                                                         // lips, with a cupid's bow
       const ml = E(ax, 0, 0.26, yf, -0.515, 0.011); dz -= 0.035 * ml; dz -= 0.03 * E(ax, 0.27, 0.035, yf, -0.52, 0.03); // mouth line, corners
       dz -= 0.03 * E(ax, 0, 0.14, yf, -0.65, 0.035);                                                      // under the lower lip
-      dz += 0.10 * E(ax, 0, 0.28, yf, -0.76, 0.115) - 0.012 * E(ax, 0, 0.02, yf, -0.8, 0.05);               // chin, faint cleft
+      dz += 0.067 * E(ax, 0, 0.31, yf, -0.76, 0.115) - 0.012 * E(ax, 0, 0.02, yf, -0.8, 0.05);               // chin, faint cleft
       z += dz * front;
       // The painted texture supplies the fine details. Keep only broad jaw shading here.
       const shade = y < -0.6 ? 0.85 + 0.15 * sstep(-0.1, 0.5, z) : 1;
@@ -1347,6 +1351,8 @@
         for (let j = 0; j <= g.S; j++) {
         const jp = j === g.S ? 1 : j + 1, jm = j === 0 ? g.S - 1 : j - 1;
         const a = row + jp * 3, b = row + jm * 3, c = ip + j * 3, d = im + j * 3, o = row + j * 3;
+        // All vertices at a closed sleeve tip share its outward normal.
+        if (i === 0 && g.poleNormal) { Nn.set(g.poleNormal,o); continue; }
         const ux = P[a] - P[b], uy = P[a + 1] - P[b + 1], uz = P[a + 2] - P[b + 2];
         const vx = P[c] - P[d], vy = P[c + 1] - P[d + 1], vz = P[c + 2] - P[d + 2];
         let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -1445,7 +1451,7 @@
     const headUp = Q.nod ? V.norm(V.add(upright, V.mul(gaze, Q.nod))) : upright;
     const hl2 = V.norm(V.cross(headUp, gaze)), hfwd = V.cross(hl2, headUp);
     const head = V.add(V.add(neck, V.mul(u, 0.51)), V.mul(hfwd, 0.04));
-    const HS = 1.17, hl2s = V.mul(hl2, HS), us = V.mul(headUp, HS), hfs = V.mul(hfwd, HS);
+    const HS = 1.10, hl2s = V.mul(hl2, HS), us = V.mul(headUp, HS), hfs = V.mul(hfwd, HS);
     // hands
     let hL, hR;
     if (bat) { // both hands on the handle
@@ -1484,8 +1490,8 @@
     frame(this.belt, V.add(spine, V.mul(u, -0.04)), V.mul(V.norm(V.lerp(hl, l, 0.3)), 0.475), V.mul(u, 0.15), V.mul(V.norm(V.lerp(hf, f, 0.3)), 0.335));
     seg(this.neck, V.sub(neck, V.mul(u, 0.12)), V.add(neck, V.mul(u, 0.5)), 0.185);
     // Keep the skull, hairline and ears together as proportions vary across the roster.
-    const width = this.look.faceWidth ?? 0.301;
-    const height = this.look.faceHeight ?? 0.46;
+    const width = this.look.faceWidth ?? 0.288;
+    const height = this.look.faceHeight ?? 0.45;
     frame(this.head, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
     if (this.hair) frame(this.hair, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
     frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.75 : Math.max(0.79, width * 2.55)), V.mul(us, this.look.helmet ? 0.92 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
@@ -1548,12 +1554,12 @@
       const mid = V.lerp(pts[0], pts[2], 0.5), kf = V.sub(pts[1], mid), ref = V.len(kf) > 0.05 ? V.norm(kf) : hf; // the knee's front
       const pantEnd = 0.7, sockA = 0.6, bend = clamp(1 - V.dot(V.norm(V.sub(pts[1], pts[0])), V.norm(V.sub(pts[2], pts[1]))), 0, 1) * 1.6;
       P.sweep(1 + k, (t) => path(t * pantEnd), () => ref, (t) => {
-        const x = t * pantEnd, r = (0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.08 * sstep(0.08, 0.45, x) - 0.03 * sstep(0.42, 0.52, x) + 0.04 * bump(x, 0.62, 0.05) - 0.05 * sstep(0.66, 0.7, x)) * 1.12;
+        const x = t * pantEnd, r = (0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.08 * sstep(0.08, 0.45, x) - 0.03 * sstep(0.42, 0.52, x) + 0.04 * bump(x, 0.62, 0.05) - 0.05 * sstep(0.66, 0.7, x)) * 1.015;
         return [r * 0.97, r, 0.02 * bump(x, 0.52, 0.04) - 0.03 * bump(x, 0.15, 0.12), 0, 2, 1 - 0.3 * bump(x, 0, 0.06)];
       }, (t, a) => { const x = t * pantEnd;
         return 0.09 * ab(a, 0, 0.7) * bump(x, 0.24, 0.12) + 0.08 * ab(a, Math.PI, 0.8) * bump(x, 0.27, 0.12) + 0.05 * ab(a, Math.PI / 2, 0.5) * bump(x, 0.2, 0.1)
-          + 0.13 * ab(a, 0, 0.32) * bump(x, 0.5, 0.035) + 0.03 * ab(a, 0, 0.07) * sstep(0.08, 0.2, x)
-          + bend * 0.07 * Math.sin(x * 260) * ab(a, Math.PI, 0.9) * bump(x, 0.52, 0.045) + bend * 0.04 * Math.sin(a * 3 + x * 60) * bump(x, 0.45, 0.06)
+          + 0.065 * ab(a, 0, 0.32) * bump(x, 0.5, 0.035) + 0.03 * ab(a, 0, 0.07) * sstep(0.08, 0.2, x)
+          + bend * 0.032 * Math.sin(x * 260) * ab(a, Math.PI, 0.9) * bump(x, 0.52, 0.045) + bend * 0.04 * Math.sin(a * 3 + x * 60) * bump(x, 0.45, 0.06)
           + 0.05 * Math.sin(a * 7 + k) * bump(x, 0.635, 0.035); },
       (t, a) => { const x = t * pantEnd; return 1 - 0.14 * (ab(a, Math.PI / 2, 0.03) + ab(a, -Math.PI / 2, 0.03)) - 0.35 * ab(a, Math.PI, 0.7) * bump(x, 0.52, 0.04) * (0.4 + bend) - 0.25 * ab(a, Math.PI / 2 * (k ? -1 : 1), 0.7) * bump(x, 0, 0.08); });
       Sk.sweep(k, (t) => path(sockA + t * (0.985 - sockA)), () => ref, (t) => {
@@ -1566,9 +1572,9 @@
     const base = W(V.add(J.spine, V.mul(J.u, -0.06))), nk = W(V.add(J.neck, V.mul(J.u, 0.1)));
     Je.sweep(0, (t) => V.lerp(base, nk, t), (t) => V.norm(V.lerp(hf, f, sstep(0, 0.75, t))), (t) => {
       const dep = (0.31 + 0.07 * bump(t, 0.58, 0.22) - 0.097 * sstep(0.86, 1, t)) * 1.14;
-      const wid = (0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.15 * sstep(0.5, 0.8, t) - 0.12 * sstep(0.8, 0.93, t) - 0.3 * sstep(0.9, 1, t)) * 1.28;
+      const wid = (0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.15 * sstep(0.5, 0.8, t) - 0.12 * sstep(0.8, 0.93, t) - 0.3 * sstep(0.9, 1, t)) * 1.21;
       return [dep, wid, 0.03 * bump(t, 0.6, 0.15) - 0.02 * bump(t, 0.85, 0.1), 0, 2 + 0.45 * bump(t, 0.7, 0.12), 1 - 0.18 * bump(t, 0.78, 0.07)];
-    }, (t, a) => 0.1 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
+    }, (t, a) => 0.055 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
       + 0.07 * (ab(a, Math.PI - 0.6, 0.45) + ab(a, Math.PI + 0.6, 0.45)) * bump(t, 0.73, 0.09) - 0.05 * ab(a, Math.PI, 0.14) * sstep(0.15, 0.3, t) * (1 - sstep(0.8, 0.9, t))
       + 0.06 * (ab(a, Math.PI / 2, 0.5) + ab(a, -Math.PI / 2, 0.5)) * bump(t, 0.5, 0.14) + 0.025 * ab(a, 0, 0.05) * (1 - sstep(0.85, 0.95, t))
       + 0.07 * Math.sin(a * 9) * (1 - sstep(0.02, 0.14, t)) + 0.035 * Math.sin(a * 5 + t * 6) * bump(t, 0.3, 0.12)
@@ -1589,8 +1595,15 @@
         + 0.12 * ab(a, Math.PI * 0.65, 0.6) * bump(t, 0.66, 0.06) + 0.08 * ab(a, -Math.PI * 0.4, 0.6) * bump(t, 0.68, 0.07)
         + 0.045 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.02 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
       (t, a) => 1 - 0.3 * ab(a, Math.PI, 0.6) * bump(t, 0.56, 0.03) - 0.25 * ab(a, Math.PI / 2 * side, 0.8) * bump(t, 0.12, 0.06) - 0.22 * Math.max(0, -Math.sin(a * 3 + t * 60)) * bump(t, 0.53, 0.045), true);
-      Je.sweep(1 + k, (t) => path(t * 0.42), () => ref, (t) => { const r = 0.183 + 0.097 * sstep(0, 0.29, t) - 0.016 * t; return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
-        (t, a) => 0.07 * Math.sin(a * 4 + t * 7) * t + 0.05 * Math.sin(a * 7) * bump(t, 1, 0.12), (t, a) => 1 - 0.18 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
+      // A rounded sleeve cap follows the upper arm alone. A tight bend at the
+      // shoulder used to turn adjacent fabric rings inside out.
+      const axis = V.norm(V.sub(pts[2],pts[1]));
+      const cap = V.sub(pts[1],V.mul(axis,.25)), cuff = V.lerp(pts[1],pts[2],.71);
+      Je.grids[1 + k].poleNormal = V.mul(axis,-1);
+      Je.sweep(1 + k, (t) => V.lerp(cap,cuff,t), () => ref, (t) => {
+        const h = Math.max(0,1-t/.31);
+        const r = .276 * Math.sqrt(1-h*h) - .036 * sstep(.32,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
+        (t, a) => 0.036 * Math.sin(a * 4 + t * 7) * t + 0.024 * Math.sin(a * 7) * bump(t, 1, 0.12), (t, a) => 1 - 0.18 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
     });
     for (const sf of [P, Sk, Je, Ar]) { sf.normals(); this.st.r.updateMesh(sf.mesh, sf.p, sf.n, sf.c); }
   };
@@ -1646,15 +1659,15 @@
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
     this.batter = new Person(this, this.lookFor(team, true, {
-      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, skin: 4, eyeBlack: true, whiskers: "stubble", hair: HAIRS[2],
+      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, skin: 4, eyeBlack: true, whiskers: "stubble", hair: HAIRS[0],
     }), { role: "batter", face: true });
     const oppLook = (k) => this.lookFor(opp, false, {
       mitt: true, shirt: roadShirt, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a),
-      faceWidth: [0.289, 0.307, 0.296, 0.314][k % 4], faceHeight: [0.46, 0.425, 0.444][k % 3],
+      faceWidth: [0.279, 0.296, 0.286, 0.302][k % 4], faceHeight: [0.455, 0.438, 0.448][k % 3],
       whiskers: [null, "stubble", "horseshoe"][k % 3], hair: HAIRS[k % HAIRS.length],
     });
     this.oppA = h(opp.a);
-    this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0] }), { role: "pitcher", face: true });
+    this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0], whiskers: "stubble" }), { role: "pitcher", face: true });
     this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(opp.a), shirt: null, whiskers: null }), { role: "catcher" });
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump" });
@@ -1662,6 +1675,11 @@
     for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, oppLook(k + 4), { role: "field", face: true, shadow: k < 4 }));
     // base runners: your club, batting helmets on, one for each base
     this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(team, true, { helmet: true, capTex: homeCap, lid: h(team.a), shirt: runnerShirt, skin: (k + 1) % SKINS.length, batGlove: h(team.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
+    // Reuse the home roster's materials across at-bats, including replays.
+    this.lineupFaces = [this.batter, ...this.runners].map((player,i) => ({
+      head: player.head.mat, hair: player.hair.mat, skin: player.neck.mat,
+      faceWidth: [.288,.299,.282,.293][i], faceHeight: [.45,.44,.456,.447][i]
+    }));
     this.runners.forEach((p) => p.hide(true));
     this.people = [this.batter, this.pitcher, this.catcher, this.ump, ...this.fielders, ...this.runners];
     for (const player of this.people) {
@@ -2029,6 +2047,13 @@
   // where the fielders stand: standard, a pull shift, the infield in, or no-doubles depth
   SP.setAB = function (ab) {
     this.ab = ab;
+    const face = this.lineupFaces[(ab.bi || 0) % this.lineupFaces.length];
+    const hitter = this.batter;
+    hitter.head.mat = face.head;
+    hitter.hair.mat = face.hair;
+    hitter.neck.mat = hitter.earL.mat = hitter.earR.mat = face.skin;
+    hitter.look.faceWidth = face.faceWidth;
+    hitter.look.faceHeight = face.faceHeight;
     const pullSide = ab.bh === "R" ? -1 : 1; // RHH pull to the left side (-x)
     let pos = [[60, 88], [30, 126], [-30, 126], [-60, 88], [-165, 255], [0, 305], [165, 255]];
     if (ab.shift === "shift") pos = [[pullSide * -55, 95], [pullSide * 8, 138], [pullSide * 40, 130], [pullSide * 72, 98], [pullSide * 150, 275], [pullSide * 40, 310], [pullSide * -140, 270]];

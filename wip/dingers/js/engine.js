@@ -452,8 +452,22 @@
     else if(uMode==12){
       bool sleeve=vU.x>1.5;
       float stripe=line(fract(vU.x*uP.x)-.5,.05)*(1.-smoothstep(.15,.4,fwidth(vU.x*uP.x)));
-      float trim=sleeve ? line(vU.y-.91,.043)+line(vU.y-.985,.012) : smoothstep(.961,.972,vU.y);
-      base=mix(base,uP2.rgb*vC,max(trim,stripe*uP.y));
+      // Front is split at the UV seam. Keep the placket symmetric through a twist.
+      float x=min(vU.x,1.-vU.x), y=vU.y;
+      float collar=.963-.069*max(0.,1.-x/.085);
+      float trim=sleeve ? line(y-.915,.032)+line(y-.972,.012) : smoothstep(collar,collar+.009,y);
+      base=mix(base,uP2.rgb*vC,max(trim,stripe*uP.y*.72));
+      if(sleeve){
+        base*=1.-.18*line(y-.855,.007);
+      }else{
+        float detail=1.-smoothstep(.006,.023,fwidth(vU.x));
+        float edge=line(x-.017,.0035)*(1.-smoothstep(.83,.87,y));
+        base=mix(base,uP2.rgb*vC,edge*.53*detail);
+        float d=length(vec2(x*2.4,mod(y+.006,.151)-.0755));
+        float button=(1.-smoothstep(.010,.015,d))*detail*step(y,.84);
+        base*=1.-.35*line(d-.014,.005)*detail*step(y,.84);
+        base=mix(base,vec3(.78,.76,.71)*vC,button);
+      }
       if(!sleeve && uUseTex==1){
         vec4 ink=texture(uTex,vU);
         base=mix(base,pow(ink.rgb,vec3(2.2))*vC,ink.a);
