@@ -924,11 +924,14 @@
     const v = p.z < 0 ? (p.z < -0.45 ? "in the dirt" : "below the knees") : p.z > 1 ? "above the zone" : p.z < 0.34 ? "at the knees" : p.z > 0.67 ? "up" : "belt-high";
     return h === "over the middle" && (p.z < 0 || p.z > 1) ? v : `${v}, ${h}`;
   }
+  // the bonus for tying it comes with the last out: show it as its own thing, so a strikeout doesn't look worth 100
+  const tieOf = (pa) => pa.reduce((a, e) => a + (S.ptsParts(e.res, e.pts).tie || 0), 0);
   function pitchWord(e) {
     const P = S.PITCHES[e.ab.pitch.t], r = e.res, i = e.inp;
     const what = i.left ? "left mid-pitch: taken" : i.action === "take" ? (r.kind === "B" || r.kind === "BB" ? "taken for a ball" : "taken for a strike") : r.kind === "SW" || r.kind === "K" ? `swung through, ${r.timingWord.toLowerCase()}` : r.kind === "F" ? `fouled off, ${r.timingWord.toLowerCase()}` : `${r.timingWord.toLowerCase()}: ${r.label.toLowerCase()}`;
     const bonus = (r.read ? ` · read it +${r.read}` : "") + (r.smart ? ` · smart swing +${r.smart}` : "");
-    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what + bonus)}</span><b>${e.pts ? "+" + e.pts : "0"}</b></li>`;
+    const pts = e.pts - tieOf([e]);
+    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what + bonus)}</span><b>${pts ? "+" + pts : "0"}</b></li>`;
   }
   // one practical tip from the batter's last pitches
   function tipFor(pa) {
@@ -956,6 +959,7 @@
     if (r.ev) bits.push(`${Math.round(r.ev)} mph off the bat`);
     if (brokeBat(last)) bits.push("broken bat");
     if (r.runs) bits.push(`${r.runs} run${r.runs > 1 ? "s" : ""} score${r.runs > 1 ? "" : "s"}`);
+    if (tieOf(pa)) bits.push(`+${tieOf(pa)} for tying it up`);
     $("rLine").textContent = bits.join(" · ");
     $("rPitches").innerHTML = pa.map(pitchWord).join("");
     const left = gs.over ? (gs.end === "win" ? `Final: ${gs.us}-${gs.them}. You walked it off.` : gs.end === "tie" ? `Three outs, but you tied it ${gs.us}-${gs.them}. Extra innings.` : gs.us === gs.them ? `Three outs, still tied ${gs.us}-${gs.them}. No walk-off today.` : `Three outs. Final: ${gs.them}-${gs.us}.`)
@@ -1070,7 +1074,7 @@
       $("dEmoji").setAttribute("aria-label", pas.map((pa, i) => `Batter ${i + 1}: ${pa[pa.length - 1].res.banner}`).join(", "));
       $("dEmoji").setAttribute("role", "img");
       $("dKey").hidden = tut;
-      $("dKey").textContent = S.EMOJI_KEY.map(([e, w]) => `${e} ${w}`).join("  ·  ");
+      $("dKey").innerHTML = S.EMOJI_KEY.map(([e, w]) => `<span>${e} ${w}</span>`).join(" · "); // each square stays with its word
       const isDay = !tut && !prac;
       const pk = isDay && game.sc.park, stamp = pk && stamps()[pk] === game.key; // the first win in this park
       $("dStamp").hidden = !stamp; if (stamp) $("dStamp").innerHTML = `New passport stamp: <b>${esc(S.parks.byId[pk].name)}</b>`;
@@ -1085,7 +1089,7 @@
       $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
       $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut;
       $("dLadder").hidden = tut; if (!tut) { $("dLadderList").innerHTML = proLadder(sum.pts); $("dLadder").open = false; }
-      $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, p = pa.reduce((a, e) => a + e.pts, 0); return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => S.emoji(e.res)).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>`; }).join("");
+      $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, tie = tieOf(pa), p = pa.reduce((a, e) => a + e.pts, 0) - tie; return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => S.emoji(e.res)).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>${tie ? `<li class="is-tie" style="animation-delay:${0.27 + i * 0.07}s"><span class="n" aria-hidden="true">=</span><span class="w">Tied it up<small>Bonus for sending it to extra innings</small></span><span class="p">${tie}</span></li>` : ""}`; }).join("");
       $("shareBtn").textContent = tut ? "Play today's challenge" : prac ? "New random jam" : "Share";
       $("shareBtn").dataset.text = tut || prac ? "" : shareText(no, log, sum, game.sc, game.day && game.day.live !== false);
       $("shareMsg").textContent = "";
@@ -1240,7 +1244,8 @@
     catch (e) { msg.textContent = text; } // no clipboard here: show it, so it can be copied by hand
     setTimeout(() => { b.textContent = "Copy"; }, 2000);
   });
-  $("pitchBtn").addEventListener("click", (e) => (phase === "idle" ? throwPitch() : swing(stampOf(e), true, null)));
+  // Pitch with the briefing or a lesson card still up: that's a "got it" too, so put the card away and pitch
+  $("pitchBtn").addEventListener("click", (e) => (phase === "idle" ? (!$("coach").hidden && coachGo(), throwPitch()) : swing(stampOf(e), true, null)));
   // on a phone the big Swing button swings the moment your finger lands, like a tap on the field
   $("pitchBtn").addEventListener("pointerdown", (e) => {
     if (phase === "flight" && (e.pointerType === "touch" || e.pointerType === "pen")) { e.preventDefault(); swing(stampOf(e), true, null); }
