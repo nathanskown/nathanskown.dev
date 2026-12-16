@@ -45,6 +45,13 @@ for (let d=0; d<365; d++) {
       const take=mode==="take" || (mode==="zone" && !S.isStrike(ab.pitch));
       const input=take?{action:"take"}:{action:"swing",dt:Math.round((rng()-.5)*180),side:0,under:0,power:false,touch:false};
       const out=rules.play(sc,gs,ab,input);
+      assert.equal(out.gs.us-gs.us,out.res.runs);
+      if(out.gs.outs===3) assert.equal(out.res.runs,0);
+      if(out.res.paEnd && !out.res.walkoff && out.gs.outs<3) {
+        // Every existing runner plus the hitter must be safe, scored or retired.
+        assert.equal(gs.runners.reduce(add,0)+1,
+          out.gs.runners.reduce(add,0)+out.res.runs+out.gs.outs-gs.outs);
+      }
       gs=out.gs;
       pitches++;
       if(inn) assert.equal(gs.line.us.reduce(add,0),gs.us);
@@ -57,7 +64,7 @@ assert(skipped && extras);
 console.log({games,pitches,skipped,extras});
 
 // Exercise runner placement and the final slide without a GPU.
-global.location = {search:""};
+global.location = {search:"?debug"};
 global.self = { DingersSim:S };
 require("../wip/dingers/js/engine.js");
 require("../wip/dingers/js/teams.js");
@@ -76,4 +83,75 @@ for(const reducedMotion of [true,false]) {
   }
   assert.equal(runner.rs.d,90);
   assert.equal(!!runner.rs.skid,!reducedMotion);
+}
+
+// The animation must retire the forced runner, not a runner ahead of him.
+const stage=Object.create(self.DingersStage.Stage.prototype);
+const ground={ground:true,out:true,rb:[1,1,1],ra:[0,0,1],runs:1,dur:1250};
+assert.deepEqual(stage.planRuns({...ground,dp:true}).plan,{
+  1:{to:2,out:true},2:{to:3,out:false},3:{to:4,out:false}
+});
+assert.equal(stage.planRuns({...ground,ra:[1,1,1],runs:0}).plan[3].out,true);
+const sac=stage.planRuns({...ground,ground:false,ra:[1,1,0]});
+assert.equal(sac.wait,1.25);
+assert.equal(sac.plan[3].to,4);
+const walk=stage.planRuns({walk:true,rb:[0,1,1],ra:[1,1,1],reach:true,runs:0});
+assert.equal(walk.plan[3].to,3);
+assert.equal(walk.plan[2].to,2);
+const win=stage.planRuns({...ground,out:false,reach:true,walkoff:true,bk:"1B",ra:[1,1,0]});
+assert.deepEqual(win.plan,{1:{to:2,out:false},2:{to:3,out:false},3:{to:4,out:false}});
+for (const fps of [24,60,120]) {
+  const hitter={look:{},place(){},pose(q){this.q=q;}};
+  const scorer={hide(v){this.hidden=v;},place(){},pose(){}};
+  Object.assign(stage,{time:0,batter:hitter,ab:{bh:"L"},runners:[{}, {}, scorer].map(p=>({hide(){},...p})),dust(){},surface(){return "grass";}});
+  for(const base of [1,2,3]){
+    stage.bRun={age:1,d:12,ph:0,vk:1,yaw:null,dropped:true};
+    for(let i=0;i<fps*2;i++){
+      stage.batterRun({bk:base+"B",reach:true,arrival:i/fps},1/fps);
+      assert(Object.values(hitter.q).flat().every(Number.isFinite));
+    }
+    assert.equal(stage.bRun.d,90*base);
+    assert.deepEqual(stage.bRun.at,[[63.6,63.6],[0,127.3],[-63.6,63.6]][base-1]);
+  }
+  stage.placeRunners([0,0,1]);
+  const bb={rb:[0,0,1],ra:[1,0,0],runs:1,reach:true,bk:"1B",dur:1000,to:{x:0,y:100}};
+  for(let i=0;i<=fps*5;i++){
+    stage.time=bb.u=i/fps;
+    stage.runPlay({bb},1/fps);
+  }
+  const r=stage.runners[2].rs;
+  assert(r.exit>10 && r.at[0]>10);
+  for(let i=0;i<fps*6;i++) stage.runPlay({},1/fps);
+  assert(r.gone);
+}
+
+// Sample the actual skeleton against an elliptical torso at multiple heights.
+const {Person,runPose,batterPose,pitcherPose,batDir}=self.__poses;
+const {V}=self.DGL;
+const actor=Object.assign(Object.create(Person.prototype),{look:{},bat:{}});
+for(const mirror of [false,true]) {
+  actor.place([0,0,0],.4,mirror);
+  for(const mode of ["run","pitch",1.1,2.5,4.2]) {
+    actor.role=mode==="pitch"?"pitcher":"batter";
+    for(let i=0;i<=200;i++){
+      const t=i/200;
+      const q=mode==="run"?runPose(t*Math.PI*2,.9):mode==="pitch"?
+        pitcherPose(Math.min(1,t*1.5),Math.max(0,t*3-2)):batterPose(1,t,mode);
+      actor.pose(q,q.hand?{grip:q.hand,dir:batDir(q.az,q.el)}:null);
+      const {spine,u,l,f,arms}=actor.joints;
+      if(q.hand){
+        const [knob,end]=actor.batEnds;
+        const axis=V.norm(V.sub(end,knob));
+        for(const hand of Object.values(actor.handsW))
+          assert(V.len(V.cross(V.sub(hand,knob),axis))<1e-6);
+      }
+      for(const [shoulder,elbow,hand] of arms) for(let j=3;j<=20;j++){
+        const p=V.sub(j<10?V.lerp(shoulder,elbow,j/10):V.lerp(elbow,hand,(j-10)/10),spine);
+        assert(p.every(Number.isFinite));
+        const y=V.dot(u,p);
+        if(y>=0 && y<=1.75) assert(Math.hypot(V.dot(l,p)/.7,V.dot(f,p)/.47)>=1,
+          'arm inside torso at '+mode+' frame '+i);
+      }
+    }
+  }
 }

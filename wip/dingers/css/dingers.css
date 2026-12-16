@@ -774,3 +774,8 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 }
 /* The cutaway carries its own score. Keep the pre-play count out of frame. */
 #play:has(#broadcast:not([hidden])) :is(#sit,#sitHands,#abTag,#pstrip) { visibility:hidden; }
+
+/* Leave the runner and bag visible under the call. */
+.dg-call.on-base span { font-size:clamp(24px,min(8vw,6vh),54px); padding:5px 20px; }
+.dg-call.on-base small { background:#08172e; color:#ffda78; font-size:clamp(11px,2vh,17px); }
+@media (max-height:480px) { .dg-call.on-base small { padding:2px 8px; } }

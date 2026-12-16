@@ -793,7 +793,11 @@
     if (r.walkoff) sub = `${S.HIT[r.kind] || (r.kind === "BB" ? "Walk" : r.banner)}${r.dist && S.HIT[r.kind] ? ` · ${r.dist} ft` : ""} · ${cur.out.gs.us}-${cur.out.gs.them}`;
     else if (r.dist && r.kind !== "F") sub = `${r.dist} ft${r.ev ? ` · ${Math.round(r.ev)} mph` : ""}${r.la != null ? ` · ${Math.round(r.la)}°` : ""}`; // the launch angle shows what aiming under or over did
     else sub = `${ab.pitch.mph} mph ${S.PITCHES[ab.pitch.t].short}`;
-    if (r.runs && !r.walkoff) sub = `${r.runs} run${r.runs > 1 ? "s" : ""} in · ` + sub;
+    if (r.runs) {
+      // A run on a double play counts, but the hitter gets no RBI.
+      const credit = r.kind === "DP" ? "Run scores" : r.runs+" RBI";
+      sub = credit+" · "+(r.walkoff ? sub : myTeam().id+" "+cur.out.gs.us+" – "+cur.out.gs.them+" "+oppTeam.id);
+    }
     if (!r.dist && game.mode !== "tutorial") sub += " · " + presentation.pitchRead(ab, cur.input);
     cur.call = { text: call, color, sub };
     const from = S.pitchPos(ab, 1);
@@ -813,7 +817,7 @@
         }
       }
       const t = (ang * Math.PI) / 180;
-      cur.bb = { u: 0, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", over: cur.out.gs.outs >= 3, foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
+      cur.bb = { u: 0, walkoff: !!r.walkoff, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", over: cur.out.gs.outs >= 3, foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
       if (cur.bb.trot && !reduceMQ.matches) cur.bb.dur = 4800;
     } else cur.bb = null;
     // ball four: the batter takes his base and anyone forced moves up a base
@@ -833,14 +837,15 @@
     else if (r.hit) SND.play("roar", ["2B", "3B"].includes(r.kind) ? "extra" : false);
     else if (r.kind === "KL" || r.kind === "CS") SND.play("ump");
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
-    cur.feature = !!(featured() && stage && !reduceMQ.matches && !store.shortReplay && cur.bb?.dur &&
-      !cur.bb.foul && r.hit && (r.walkoff || r.kind === "HR" || r.runs || r.kind === "3B"));
+    cur.feature = !!((featured() || game.mode === "practice") && stage && !reduceMQ.matches && !store.shortReplay && cur.bb?.dur &&
+      !cur.bb.foul && r.hit);
     if (!cur.feature) showCall(cur.call, cur.bb ? Math.min(900, cur.bb.dur * 0.55) : 0);
     const endsPA = r.paEnd || cur.out.gs.over || tut;
     renderControls();
     const running = (cur.bb && !cur.bb.foul && cur.bb.rb && cur.bb.rb.some(Boolean) && !reduceMQ.matches) || !!cur.walk; // let the runners (and a walked batter) finish their trip
     cur.resultAt = now + (cur.bb ? cur.bb.dur : 0) + (reduceMQ.matches ? 500 : r.kind === "HR" || r.walkoff ? 1700 : endsPA ? 1000 : 1150) + (running ? 700 : 0);
     if (!reduceMQ.matches && game.mode === "showcase" && cur.bb && cur.bb.trot) cur.resultAt = now + cur.bb.dur + 14000; // hold on the trot so each base is touched before the card covers the field
+    if (cur.feature) cur.resultAt = now + cur.bb.dur + (cur.bb.hr ? 2450 : 2120);
     // let an out be finished (the throw caught) before the card comes up
     if (stage && cur.bb && cur.bb.dur && cur.bb.out) cur.resultAt = Math.max(cur.resultAt, Math.min(cur.resultAt + 900, now + stage.planPlay(cur.bb).end * 1000 + 350));
   }
@@ -903,6 +908,7 @@
     if (phase === "after" && cur.rep) return replayState(st, now);
     if (phase === "result") {
       st.mode = "result"; st.wind = 1; st.post = 1;
+      st.retired = cur.out?.res.kind==="K" || cur.out?.res.kind==="KL";
       if (cur.swingAt != null) st.swing = 1;
       return st;
     }
@@ -959,14 +965,21 @@
             if (!cur.sfx.follow) {
               cur.sfx.follow = true;
               const gold = r.walkoff || cur.bb.hr;
-              if (stage) stage.shot("follow", {gold});
-              const title = r.walkoff && cur.bb.hr ? "Walk-off homer" : cur.call.text;
+              const base = cur.bb.hr ? 0 : Number(r.kind[0]);
+              if (stage) stage.shot("follow", {gold,base});
+              const score=myTeam().id+" "+cur.out.gs.us+" – "+cur.out.gs.them+" "+oppTeam.id;
+              const credit=(r.runs ? r.runs+" RBI · " : "")+score;
+              showCall({...cur.call,text:r.walkoff ? "Walk-off!" : r.banner,sub:credit},0);
+              const title = (r.runs ? r.runs+" RBI · " : "") + (S.HIT[r.kind] || cur.call.text);
               const stats = [r.dist && r.dist+" FT", r.ev && Math.round(r.ev)+" MPH", r.la != null && Math.round(r.la)+"°"].filter(Boolean);
-              lowerThird(myTeam().id+" "+cur.out.gs.us+"  –  "+cur.out.gs.them+" "+oppTeam.id, title, stats.join(" · "), gold);
+              lowerThird(r.walkoff ? title : "Batted ball", r.kind==="HR" ? r.dist+" FT" : Math.round(r.ev)+" MPH",
+                stats.filter(v=>!v.endsWith(r.kind==="HR"?"FT":"MPH")).join(" · "), gold);
               SND.play("swish");
-              say(title + ". " + cur.call.sub);
+              say((r.walkoff ? "Walk-off. " : "")+title+". "+score);
             }
-            st.cheer = Math.max(0,(now-cur.afterAt-cur.bb.dur)/1000);
+            const elapsed=(now-cur.afterAt-cur.bb.dur)/1000;
+            if (!cur.bb.hr) st.bb.arrival=elapsed;
+            if (cur.bb.hr || (elapsed>1.4 && (r.runs || r.kind==="3B"))) st.cheer=cur.bb.hr?elapsed:elapsed-1.4;
             st.bars = .38;
           }
           st.shake = u < 0.15 && cur.input.power && !reduceMQ.matches ? 0.25 * (1 - u / 0.15) : 0;
@@ -1043,7 +1056,10 @@
         strip.left = (v.x - m.left) + "px"; strip.width = v.w + "px";
         strip.top = (v.y-m.top+v.h-12) + "px";
       }
-      const call = $("call").style; call.top = v.y - m.top + v.h * 0.26 + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px";
+      const call = $("call").style;
+      const following=stage?.shotState?.name==="follow";
+      $("call").classList.toggle("on-base",following);
+      call.top = v.y - m.top + v.h * (following ? .045 : .26) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px";
       if (cur && cur.rep) { const q = $("replay").style; q.left = v.x - m.left + v.w / 2 + "px"; q.top = v.y - m.top + v.h - 58 + "px"; }
     }
     if (stage) {

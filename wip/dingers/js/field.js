@@ -232,7 +232,13 @@
     // glove arm (screen right) tucks in; throwing arm (screen left) loads and comes over the top
     const g = p < 0.5 ? [0.1, -4.4] : [0.55 + kick * 0.2, -4.7];
     limb(ctx, [[0.7, -5.0], [0.75, -4.4], g], 0.36, jersey);
-    ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(g[0], g[1], 0.32, 0, 7); ctx.fill(); ctx.lineWidth = 0.06; ctx.stroke();
+    ctx.fillStyle = glove; ctx.beginPath(); ctx.ellipse(g[0],g[1],.39,.47,-.25,0,7); ctx.fill(); ctx.lineWidth=.06; ctx.stroke();
+    ctx.strokeStyle="#bd8256"; ctx.lineWidth=.035;
+    for(const offset of [-.2,-.06,.08,.22]){
+      ctx.beginPath();ctx.moveTo(g[0]+offset,g[1]+.08);
+      ctx.lineTo(g[0]+offset-.08,g[1]-.32);ctx.stroke();
+    }
+    ctx.strokeStyle=C.ink;
     let hx, hy;
     if (after) { hx = lerp(-1.0, 0.5, lean); hy = lerp(-6.1, -3.3, lean); }
     else if (p < 0.5) { hx = 0; hy = -4.4; }
@@ -294,7 +300,7 @@
       const me = { fieldHome: this.homes(ab), park: this.park, time: 0, spotOf: SP.spotOf, planRuns: SP.planRuns };
       const ball = bb || { rb: wk.rb, ra: wk.ra, runs: wk.runs, reach: true, out: false, ground: true, dur: 0, walk: true };
       const go = SP.planRuns.call(me, ball), f = bb ? SP.planPlay.call(me, bb) : null;
-      if (f) for (const b in go.plan) { const g = go.plan[b], t = g.out && f.throws.find((q) => q.to === g.to); if (t) g.speed = Math.max(14, Math.min(46, ((g.to - b) * 90 - LEADS[b]) / (t.arr + 0.15 - go.wait))); }
+      if (f) for (const b in go.plan) { const g = go.plan[b], t = g.out && f.throws.find((q) => q.to === g.to); if (t) g.speed = Math.max(14, Math.min(29, ((g.to - b) * 90 - LEADS[b]) / (t.arr + 0.15 - go.wait))); }
       this.play = { id: key, f, go, bb: ball, T: 0, t0: now }; this.playAb = ab;
     }
     this.playAt = now; this.play.T = bb ? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000) : (now - this.play.t0) / 1000;
@@ -314,14 +320,24 @@
     const g = go.plan[b], lead = LEADS[b]; if (!g) return round(b, lead);
     if (go.tag && T <= go.wait) return round(b, Math.max(0, lead - 24 * T));
     const d0 = go.tag ? 0 : lead, end = (g.to - b) * 90, t = Math.min(T, go.until) - go.wait, d = d0 + Math.max(0, t) * (g.speed || go.speed);
-    if (d >= end && (g.out || g.to === 4) && d - end > 25) return null;
+    if(g.stranded && d>=end-16) return null;
+    if(d>=end && g.to===4 && !g.out) {
+      const exit=(d-end)*17/go.speed;
+      return exit>=100?null:[.95*exit,.0028*exit*exit-.25*exit];
+    }
+    if(g.out && d>end+25) return null;
     return d >= end && g.to === b ? round(b, 0) : round(b, Math.min(d, end));
   }
   function batterAt(p, side, T) { // out of the box and down the line; null while he's still swinging
     const bb = p.bb, f = p.f, box = [side === "L" ? 3.2 : -3.2, 0.4]; if (T < 0.32) return null;
     const safe = bb.reach || (f && f.force), to = { "1B": 1, "2B": 2, "3B": 3, HR: 4 }[bb.bk] || 1;
-    const v = bb.walk || bb.bk === "HR" ? 26 : safe ? Math.max(42, p.go.speed) : f && f.beat ? Math.max(18, Math.min(42, 90 / (f.beat - 0.12))) : 42;
+    const v = bb.walk ? 15 : bb.bk==="HR" ? 20 : safe ? 25 : f && f.beat ? Math.max(16, Math.min(28, 90 / (f.beat - 0.12))) : 26;
     let d = (T - 0.32) * v; if (!safe && f && f.air && T > f.grab) d = Math.max(0, f.grab - 0.32) * v + (T - Math.max(0.32, f.grab)) * 16;
+    if(d>360 && bb.hr) {
+      const exit=(d-360)*17/v;
+      return exit>=100?null:[.95*exit,.0028*exit*exit-.25*exit];
+    }
+    if(!safe && d>104) return d>204?null:[73.4+.39*(d-104),65.7-.65*(d-104)];
     if (!safe) return d <= 90 ? toward(box, BAGS[1], d) : [63.6 + Math.min(14, d - 90) * 0.7, 63.6 + Math.min(14, d - 90) * 0.15];
     d = Math.min(d, to * 90); return d <= 90 ? toward(box, BAGS[1], d) : round(1, d - 90);
   }
@@ -346,10 +362,10 @@
     ctx.save(); ctx.translate(q[0], q[1]); ctx.scale(k, k);
     const s = run == null ? 0 : Math.sin(run), up = run == null ? 0 : 0.9;
     limb(ctx, [[-0.3, -3.0], [-0.5 - s * 0.35, -1.5 - up * 0.3 * Math.max(0, s)], [-0.6 - s * 0.7 + up * 0.5, -up * Math.max(0, s)]], 0.5, jersey);
-    limb(ctx, [[0.3, -3.0], [0.5 - s * 0.35, -1.5 - up * 0.3 * Math.max(0, -s)], [0.6 - s * 0.7 - up * 0.5, -up * Math.max(0, -s)]], 0.5, jersey);
+    limb(ctx, [[0.3, -3.0], [0.5 + s * 0.35, -1.5 - up * 0.3 * Math.max(0, -s)], [0.6 + s * 0.7 - up * 0.5, -up * Math.max(0, -s)]], 0.5, jersey);
     ctx.fillStyle = jersey; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.1;
     ctx.beginPath(); ctx.moveTo(-0.7, -5.1); ctx.lineTo(0.7, -5.1); ctx.lineTo(0.55, -2.9); ctx.lineTo(-0.55, -2.9); ctx.closePath(); ctx.fill(); ctx.stroke();
-    limb(ctx, [[-0.65, -4.9], [-0.95, -3.9], [-0.8, -3.2]], 0.34, jersey); limb(ctx, reach ? [[0.65, -4.9], [1.05, -5.0], [1.15, -5.7]] : [[0.65, -4.9], [0.95, -3.9], [0.8, -3.2]], 0.34, jersey);
+    limb(ctx, [[-0.65, -4.9], [-0.95+.35*s, -3.9], [-0.8+.68*s, -3.2-up*.7]], 0.34, jersey); limb(ctx, reach ? [[0.65, -4.9], [1.05, -5.0], [1.15, -5.7]] : [[0.65, -4.9], [0.95-.35*s, -3.9], [0.8-.68*s, -3.2-up*.7]], 0.34, jersey);
     if (reach) { ctx.fillStyle = "#6b3e1e"; ctx.beginPath(); ctx.arc(1.15, -5.85, 0.34, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.fillStyle = trim; ctx.fillRect(-0.55, -3.15, 1.1, 0.2);
     ctx.fillStyle = "#c08a66"; ctx.beginPath(); ctx.arc(0, -5.7, 0.58, 0, 7); ctx.fill(); ctx.stroke();
@@ -505,7 +521,7 @@
         ctx.restore();
       }
     }
-    if (!play || !batterAt(play, side, play.T)) this.drawBatter(ctx, side, st ? st.swing : null, this.jersey);
+    if ((!play || play.T < .32) && !st?.retired) this.drawBatter(ctx, side, st ? st.swing : null, this.jersey);
     const live = play ? ballIn(play, play.T) : null;
     if (live) this.drawBall(ctx, live, 1.15);
     else if (st && st.bb) {
