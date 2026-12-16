@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-16T01:31:47+00:00",
+ "updated": "2026-12-16T17:55:17+00:00",
  "items": [
+  {
+   "at": "2026-12-16T17:54:58+00:00",
+   "msg": "Dingers: five display fixes from the play test"
+  },
   {
    "at": "2026-12-16T01:24:01+00:00",
    "msg": "Catch the branch up with the live site again, and keep the new cartoon faces."
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-15T04:06:53+00:00",
    "msg": "Dingers: outs end in a glove; camera flashes as small fading pops"
-  },
-  {
-   "at": "2026-12-15T03:19:25+00:00",
-   "msg": "Dingers: fewer hits from Dec 16 with eased jams; shorter Continue button; flat home backdrop off the title"
   }
  ]
 }
