@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-16T01:16:35+00:00",
+ "updated": "2026-12-16T01:31:47+00:00",
  "items": [
+  {
+   "at": "2026-12-16T01:24:01+00:00",
+   "msg": "Catch the branch up with the live site again, and keep the new cartoon faces."
+  },
+  {
+   "at": "2026-12-16T01:19:55+00:00",
+   "msg": "Give the ballplayers a big cartoon face, and catch this branch up with the live site."
+  },
   {
    "at": "2026-12-16T01:16:14+00:00",
    "msg": "Dingers: the flat backup view acts out plays too"
@@ -8,6 +16,10 @@
   {
    "at": "2026-12-16T01:16:14+00:00",
    "msg": "Dingers: fielders cover the bases, throws are caught, bats meet the ball, runners run it out"
+  },
+  {
+   "at": "2026-12-16T00:22:21+00:00",
+   "msg": "Show a scripted home run so the swing, the leap, and the trot can be watched on demand."
   },
   {
    "at": "2026-12-15T23:18:35+00:00",
@@ -68,18 +80,6 @@
   {
    "at": "2026-12-15T03:19:25+00:00",
    "msg": "Dingers: fewer hits from Dec 16 with eased jams; shorter Continue button; flat home backdrop off the title"
-  },
-  {
-   "at": "2026-12-15T02:56:08+00:00",
-   "msg": "Dingers: wall pads and signs, softer mowing, rising fireworks, crowd flashes, focus blur"
-  },
-  {
-   "at": "2026-12-15T02:28:04+00:00",
-   "msg": "Dingers: smoother plate shadows, distant skyline, structured stands, backstop net, night grass"
-  },
-  {
-   "at": "2026-12-15T01:48:06+00:00",
-   "msg": "Dingers: smoother hands, livelier skin, dust, grass blades, moths in the lights"
   }
  ]
 }
