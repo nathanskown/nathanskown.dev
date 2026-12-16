@@ -69,6 +69,8 @@
     if (this.opts.hero) this.f = Math.min(H * 1.6, W * 1.25);
     this.paintBg(); this.bgOk = true;
   };
+  // the day's ballpark (an id from parks.js, or null for the plain park)
+  Field.prototype.setPark = function (id) { if ((id || null) !== (this.park || null)) { this.park = id || null; this.bgOk = false; } };
   Field.prototype.setDay = function (no) { if (no !== this.no) { this.no = no; this.bgOk = false; } };
 
   const CAM = { y: -11, z: 5 };
@@ -139,16 +141,17 @@
       this.poly(ctx, [[-500, y], [500, y], [500, y + 24], [-500, y + 24]]); ctx.fillStyle = C.grass2; ctx.fill();
     }
     // warning track and wall
-    const arc = (dd, z) => { const pts = []; for (let a = -56; a <= 56; a += 2) { const R = S.wall(a) + dd, t = (a * Math.PI) / 180; pts.push([R * Math.sin(t), R * Math.cos(t), z]); } return pts; };
+    const pk = this.park;
+    const arc = (dd, z) => { const pts = []; for (let a = -56; a <= 56; a += 2) { const R = (pk ? S.parks.simWall(pk, a) : S.wall(a)) + dd, t = (a * Math.PI) / 180; pts.push([R * Math.sin(t), R * Math.cos(t), z === "top" ? (pk ? S.parks.height(pk, a) : 8) : z]); } return pts; };
     const tIn = arc(-15, 0), tOut = arc(0, 0);
     this.poly(ctx, tIn.concat(tOut.slice().reverse())); ctx.fillStyle = C.track; ctx.fill();
-    const wB = arc(0, 0), wT = arc(0, 8);
+    const wB = arc(0, 0), wT = arc(0, "top");
     this.poly(ctx, wB.concat(wT.slice().reverse())); ctx.fillStyle = C.wall; ctx.fill();
     ctx.beginPath(); wT.forEach((p, i) => { const q = this.P(...p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
     ctx.strokeStyle = C.wallTop; ctx.lineWidth = 1.5; ctx.stroke();
     // distance marker in centre
-    const dm = this.P(0, 400, 4.2), dmSize = Math.round(dm[2] * 4.5);
-    if (dmSize >= 12) { ctx.fillStyle = "#e9e4d4"; ctx.font = `${dmSize}px VT323, ui-monospace, monospace`; ctx.fillText("400", dm[0], dm[1]); }
+    const dm = this.P(0, pk ? S.parks.simWall(pk, 0) : 400, 4.2), dmSize = Math.round(dm[2] * 4.5);
+    if (dmSize >= 12) { ctx.fillStyle = "#e9e4d4"; ctx.font = `${dmSize}px VT323, ui-monospace, monospace`; ctx.fillText(pk ? String(Math.round(S.parks.wall(pk, 0))) : "400", dm[0], dm[1]); }
 
     // infield dirt (the skin), then the infield grass on top
     const skin = []; for (let a = -110; a <= 110; a += 4) { const t = (a * Math.PI) / 180; skin.push([95 * Math.sin(t), 60.5 + 95 * Math.cos(t)]); }
@@ -231,8 +234,15 @@
 
   // batter, seen from behind the catcher: profile, facing the plate. swing: null or 0..1
   Field.prototype.drawBatter = function (ctx, side, swing, jersey) {
-    const x = side === "L" ? 2.9 : -2.9, base = this.P(x, 0.4, 0), k = base[2];
-    drawBatterAt(ctx, base[0], base[1], k, side, swing, Object.assign({ team: this.team }, this.gear), jersey);
+    const x = side === "L" ? 2.9 : -2.9, base = this.P(x, 0.4, 0), f = base[2];
+    // on a tall, narrow screen his usual spot runs off the edge: bring him in, and a little smaller so he still clears the
+    // strike zone. REACH is how far he and his bat stretch away from the plate, IN how far he leans over it (both in feet)
+    const REACH = 1.75, IN = 0.95, half = this.W / 2 - 4; let k = f, bx = base[0];
+    if (Math.abs(x) * f + REACH * f > half) {
+      k = Math.max(0.6 * f, Math.min(f, (half - 0.95 * f) / (REACH + IN)));
+      bx = this.W / 2 + Math.sign(x) * Math.min(Math.abs(x) * f, half - REACH * k);
+    }
+    drawBatterAt(ctx, bx, base[1], k, side, swing, Object.assign({ team: this.team }, this.gear), jersey);
   };
   // soft light from the upper left: a figure reads as round instead of flat paper
   function shade(ctx, x, y, w, h) {

@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=showcase1">
+<link rel="stylesheet" href="css/dingers.css?v=faces3">
 </head>
 <body>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
@@ -48,6 +48,7 @@
         <p class="dg-jam-h">Today's jam</p>
         <div class="dg-bug dg-homebug" id="homeBug" aria-hidden="true"></div>
         <p class="dg-tag" id="homeJam">Read it. Time it. Walk it off.</p>
+        <p class="dg-park" id="homePark" hidden></p>
         <p class="dg-diff" id="homeDiff"></p>
         <p class="dg-rival" id="homeRival" hidden></p>
       </div>
@@ -114,10 +115,12 @@
       <span class="dg-bug-count" id="sitCountWrap"><b id="sitCount"></b></span>
     </div>
     <p class="dg-matchup" id="sitHands"></p>
+    <ol class="dg-pstrip" id="pstrip" role="img" hidden></ol>
     <p class="dg-abtag" id="abTag"></p>
 
     <svg class="dg-zone" id="zone" aria-hidden="true"><polygon class="dg-zone-low" id="zoneLow" points="0,0"/><polygon id="zoneP" points="0,0"/><line class="dg-zone-knee" id="zoneKnee"/></svg>
     <div class="dg-call" id="call" aria-hidden="true"><span id="callTxt"></span><small id="callSub"></small></div>
+    <div class="dg-replay" id="replay" hidden><span aria-hidden="true">Replay</span><button type="button" class="dg-btn" id="repSkip">Skip <kbd aria-hidden="true">Space</kbd></button></div>
     <div class="dg-ring" id="ring" aria-hidden="true"></div>
 
     <div class="dg-coach dg-card" id="coach" role="dialog" aria-labelledby="coachH" hidden>
@@ -129,7 +132,7 @@
     <div class="dg-panel dg-card" id="panel">
       <p class="dg-lbl" id="oddsLbl">His pitch mix in this count</p>
       <ul class="dg-odds" id="odds" aria-labelledby="oddsLbl"></ul>
-      <p class="dg-lbl" id="sitLbl">Guess the pitch <span class="dg-lbl-n">optional · right widens your timing window, wrong narrows it a little</span></p>
+      <p class="dg-lbl" id="sitLbl">Guess the pitch <span class="dg-lbl-n">optional · right helps you square it up, wrong means weaker contact</span></p>
       <div class="dg-appr dg-sits" role="group" aria-labelledby="sitLbl">
         <button type="button" class="dg-ap" data-sit="" aria-pressed="true" aria-keyshortcuts="1"><kbd aria-hidden="true">1</kbd><span>No guess</span></button>
         <button type="button" class="dg-ap" data-sit="fb" aria-pressed="false" aria-keyshortcuts="2"><kbd aria-hidden="true">2</kbd><span>Sit fastball</span></button>
@@ -190,6 +193,7 @@
       <p class="dg-day-avg" id="dAvg"></p>
       <p class="dg-day-end"><span id="dEnding"></span><span id="dRank"></span></p>
       <p class="dg-day-emoji" id="dEmoji"></p>
+      <p class="dg-park" id="dStamp" hidden></p>
       <p class="dg-day-key" id="dKey"></p>
       <p class="dg-day-line" id="dLine"></p>
       <p class="dg-day-parts" id="dParts"></p>
@@ -226,7 +230,7 @@
 <h4>1. Read the situation</h4>
   <p>Check the count, the outs, the runners and his pitch mix for this count. Behind in the count, pitchers throw more fastballs. Ahead, they try to get you to chase.</p>
 <h4>2. Guess the pitch if you want</h4>
-  <p><b>Sit fastball</b> (four-seam, sinker, cutter) or <b>Sit off-speed</b> (slider, curve, changeup, splitter). Guess right and your timing window opens up a lot; guess wrong and it shrinks a little. From Dec 17 a right guess also squares the ball up a little better and scores a <b>Read it</b> bonus when you put it in play; a wrong guess only narrows the window. Use his pitch mix: the further one family is from half, the safer the guess. Near 50/50 it's a coin flip. Or make no guess.</p>
+  <p><b>Sit fastball</b> (four-seam, sinker, cutter) or <b>Sit off-speed</b> (slider, curve, changeup, splitter). Guess right and your timing window opens up a lot; guess wrong and it shrinks a little. From Dec 17 a right guess also squares the ball up and scores a <b>Read it</b> bonus when you put it in play, bigger the more surprising the pitch. A wrong guess means weaker contact, so guess when the mix tells you something. Use his pitch mix: the further one family is from half, the safer the guess. Near 50/50 it's a coin flip. Or make no guess.</p>
   <p><b>Power</b> hits it farther but misses more. <b>Contact</b> has a slightly wider timing window and puts more balls in play, mostly on the ground, and with two strikes it fouls off pitches a Power swing would miss. <b>Lift</b> is a Power swing with an uppercut built in: it meets the ball a little low by itself, so you only have to time it. It hits more fly balls and home runs and fewer grounders, but more of those flies get caught. Many hitters swing for power early in the count and switch to Contact with two strikes.</p>
   <p>Some situations ask for one swing: with a runner on third and fewer than two outs a fly ball scores him (<b>Lift</b>), and with two strikes you protect the plate (<b>Contact</b>). The panel says so before the pitch, and picking that swing earns a <b>Smart swing</b> bonus.</p>
   </details>
@@ -237,13 +241,13 @@
   <p>The dashed box on the plate is the strike zone, with a solid line along the bottom at the knees. If a pitch drops below that line, the ball turns red and the band under the zone lights up red: it's going low, into the dirt, so let it go.</p>
   </details>
   <details class="dg-how"><summary>Scoring</summary>
-  <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner. From Dec 17, reading the pitch right adds 25 (Read it) and the swing the situation asks for adds 15 (Smart swing).</p>
-  <p>Every jam is checked by simulation: the home screen says how often a good hitter wins it (<b>Tough</b> under 45%, <b>Easy</b> over 75%), and your final screen shows what good hitters average that day, so you can tell a tough day from a bad one.</p>
+  <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner. From Dec 18 a walk-off hit also counts only as many bases as the winning run needed: with that run on third, a ball off the wall is a single. From Dec 17 each day is also played in a different made-up ballpark, with its own distances and wall heights, the same for everyone. Also from Dec 17, reading the pitch right adds 10 to 50, more for a surprise pitch (Read it), and the swing the situation asks for adds 15 (Smart swing).</p>
+  <p>Every jam is checked by simulation: the home screen says how often a good hitter wins it (<b>Tough</b> under 40%, <b>Easy</b> over 65%; before Dec 17 the lines were 45% and 75%), and your final screen shows what good hitters average that day, so you can tell a tough day from a bad one.</p>
   </details>
   <details class="dg-how"><summary>Ranks</summary>
   <p><b>Legend</b> (rare): win it with a walk-off double, triple or home run with two strikes, or a walk-off home run from two or more runs down. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
   <p>In Stats, a tie counts as half a win in Win %. Your share card leads with how it ended and how many pitches it took, then the jam, so a friend can tell a hard day from an easy one.</p>
-  <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
+  <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Each practice game is played in a random one of the eight ballparks. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
   <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Stats has a <b>Tap timing</b> setting that measures your device's delay.</p>
   </details>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
@@ -251,8 +255,9 @@
 </dialog>
 
 <dialog class="dg-dialog" id="statsDlg" aria-labelledby="statsH">
-  <h2 id="statsH">Stats</h2>
+  <h2 id="statsH" tabindex="-1">Stats</h2>
   <div class="dg-stats" id="statsGrid"></div>
+  <p class="dg-fine dg-winnote">Win %: a tie counts as half a win.</p>
   <div class="dg-cal-head">
     <button type="button" class="dg-btn dg-btn-sm" id="calPrev" aria-label="Previous month">‹</button>
     <h3 id="calH"></h3>
@@ -260,11 +265,17 @@
   </div>
   <table class="dg-cal" id="cal" aria-labelledby="calH"><thead><tr><th scope="col" abbr="Sunday">S</th><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th></tr></thead><tbody></tbody></table>
   <p class="dg-cal-key"><span class="k-hr">Walk-off</span> <span class="k-2b">Tied it</span> <span class="k-1b">Fell short</span> <span class="k-late">Played late</span></p>
+  <section class="dg-pass" aria-labelledby="passH">
+    <h3 id="passH">Ballpark passport <span id="passN"></span></h3>
+    <p>Walk it off in a park's daily challenge to earn its stamp. Some parks give up far more points than others, so each one keeps its own best score.</p>
+    <ul id="passport"></ul>
+  </section>
   <section class="dg-lag" aria-labelledby="lagH">
     <h3 id="lagH">Tap timing</h3>
     <p>Some phones and screens register a tap a little late. If your swings keep coming out late, measure it here: the delay is taken off every swing from now on.</p>
     <div class="dg-lag-row"><label for="lagIn">Tap delay</label><input type="range" id="lagIn" min="-100" max="100" step="5"><output id="lagOut" for="lagIn"></output></div>
     <button type="button" class="dg-btn" id="lagCal">Measure it: 8 taps</button>
+    <label class="dg-rookie"><input type="checkbox" id="rookieIn"> <span><b>Rookie timing</b> The tutorial's orange ring lights up on every pitch at the moment to swing, and each swing counts a quarter closer to perfect. Your share card says Rookie timing, so friends know.</span></label>
     <div class="dg-lag-test" id="lagTest" hidden><div class="dg-lag-track" aria-hidden="true"><i id="lagDot"></i><b></b></div><p id="lagMsg" role="status">Tap anywhere in this box the moment the ball reaches the line.</p></div>
   </section>
   <p class="dg-fine">Saved on this device only.</p>
@@ -273,12 +284,14 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/sim.js?v=showcase1"></script>
-<script src="js/teams.js?v=showcase1"></script>
-<script src="js/engine.js?v=showcase1"></script>
-<script src="js/world.js?v=showcase1"></script>
-<script src="js/field.js?v=showcase1"></script>
-<script src="js/sound.js?v=showcase1"></script>
-<script src="js/app.js?v=showcase1"></script>
+<script src="js/parks.js?v=faces3"></script>
+<script src="js/sim.js?v=faces3"></script>
+<script src="js/teams.js?v=faces3"></script>
+<script src="js/engine.js?v=faces3"></script>
+<script src="js/world.js?v=faces3"></script>
+<script src="js/field.js?v=faces3"></script>
+<script src="js/crack.js?v=faces3"></script>
+<script src="js/sound.js?v=faces3"></script>
+<script src="js/app.js?v=faces3"></script>
 </body>
 </html>

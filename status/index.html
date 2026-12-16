@@ -170,6 +170,11 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     }
     return null;
   }
+  // The newest finance run that should be live by now (30 minutes to finish and deploy). Nothing runs overnight, so the
+  // checks below compare the data with that run, not with the clock: a late-night visit is not a fault.
+  var lastDue = function (cron) { return lastExpected(cron, Date.now() - 30 * 60000); };
+  var nyIso = function (ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); };
+  var nyMins = function (ms) { var p = new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit' }).split(':'); return (+p[0] % 24) * 60 + +p[1]; };
   // plain names for the sources a job reports, so the table never shows internal file or job names
   var SRC = { standings: 'standings', injuries: 'injury reports', avail: 'player availability', model: 'sports model', qb: 'NFL quarterbacks',
     nfl_weather: 'game-day weather', board: 'NFL player projections', nhl_board: 'NHL player projections', nba_board: 'NBA player projections', track: 'pick track record',
@@ -304,9 +309,11 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     checks.push(['13F holder change ties to new minus closed (AAPL)', T.holdersChg === undefined || T.holdersChg === T.new - T.closed, 'holders ' + T.holdersChg + ' vs ' + T.new + ' − ' + T.closed]);
     var huge = (O.buyers || []).filter(function (b) { return O.so && b.note === 'New position' && b.sh > 0.005 * O.so; });
     checks.push(['No implausible new 13F stakes (AAPL)', !huge.length, huge.length ? huge.length + ' holder' + (huge.length === 1 ? '' : 's') + ' to review' : 'ok']);
-    var today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-    var stale = (E.upcoming || []).filter(function (x) { return x.date < today; });
-    checks.push(['Earnings calendar has no past dates under "upcoming"', !stale.length, stale.length + ' stale rows']);
+    // a company that reported after the last refresh is still in the file; the pages already show it as "results pending"
+    var mkt = lastDue(FIN_MARKET), mktDay = nyIso(mkt), wk = [0, 6].indexOf(new Date(mkt).getUTCDay()) >= 0;
+    var eDue = lastDue(FIN_MARKET.concat(FIN_DAILY)), eDay = nyIso(eDue), eMin = nyMins(eDue);
+    var stale = (E.upcoming || []).filter(function (x) { return x.date < eDay || (x.date === eDay && eMin >= (String(x.when || '').toUpperCase() === 'BMO' ? 570 : 1050)); });
+    checks.push(['Earnings calendar had no past dates under "upcoming" at the last refresh', !stale.length, stale.length + ' stale rows']);
     var mAge = M.updated ? (Date.now() - new Date(M.updated).getTime()) / 3600000 : 999;
     checks.push(['Macro data refreshed in the last 48 hours', mAge < 48, M.updated ? mAge.toFixed(0) + ' hours old' : 'no timestamp']);
     var ru = ['r1000', 'r2000'].filter(function (k) { return !(MEM[k] || []).length; });
@@ -320,9 +327,10 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
         : ruOld.length ? rn(ruOld) + ' list is more than 7 days old'
         : (ruStale.length ? 'ok, but the latest download failed for the ' + rn(ruStale) + ' (showing the last good list)' : 'ok'),
       ru.length ? 'bad' : '']);
-    var hl = (HL.items || [])[0], hAge = hl ? (Date.now() - new Date(hl.published).getTime()) / 3600000 : 999, wk = new Date().getDay() % 6 === 0;
-    checks.push(['Newest headline is under 6 hours old (weekdays)', wk || hAge < 6, hl ? hAge.toFixed(1) + ' hours old' : 'no headlines']);
-    checks.push(['Digest was built today (New York date)', !DG.date || DG.date === today || wk, 'digest date ' + (DG.date || 'missing')]);
+    var hl = (HL.items || [])[0], hAge = hl ? (Date.now() - new Date(hl.published).getTime()) / 3600000 : 999;
+    var hLag = hl ? (mkt - new Date(hl.published).getTime()) / 3600000 : 999;
+    checks.push(['Newest headline was under 6 hours old at the last refresh (weekdays)', !!hl && (wk || hLag < 6), hl ? hAge.toFixed(1) + ' hours old now; last refresh due ' + when(mkt) : 'no headlines']);
+    checks.push(['Digest is from the latest market day it was due (New York date)', !DG.date || DG.date >= mktDay || wk, 'digest date ' + (DG.date || 'missing') + '; expected ' + mktDay + ' or later']);
     checks.push(['Digest has an auto-written story', !!((DG.auto || {}).story), (DG.auto || {}).story ? 'ok' : 'missing']);
     var kinds = [];
     $('checks').innerHTML = checks.map(function (c) { var k = c[1] ? 'ok' : (c[3] === 'bad' ? 'bad' : 'warn'); kinds.push(k); return row([esc(c[0]), pill(k, c[1] ? 'PASS' : (k === 'bad' ? 'FAILING' : 'CHECK')), esc(c[2])]); }).join('');

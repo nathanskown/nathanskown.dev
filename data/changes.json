@@ -1,6 +1,46 @@
 {
- "updated": "2026-12-15T05:15:45+00:00",
+ "updated": "2026-12-15T23:18:56+00:00",
  "items": [
+  {
+   "at": "2026-12-15T23:18:35+00:00",
+   "msg": "Redrawn: show the right real cover for Weezer (Blue Album)"
+  },
+  {
+   "at": "2026-12-15T23:12:48+00:00",
+   "msg": "Dingers: lower, closer batting camera, with the framing eased in"
+  },
+  {
+   "at": "2026-12-15T23:01:17+00:00",
+   "msg": "Dingers Round 16: bat crack on time, a limiter, flat-view batter on screen, Tutorial labels"
+  },
+  {
+   "at": "2026-12-15T21:44:30+00:00",
+   "msg": "Dingers Round 15: walk-off hits scored by the real rule, from Dec 18"
+  },
+  {
+   "at": "2026-12-15T21:08:26+00:00",
+   "msg": "Dingers Round 14: 24-jam deck and a smarter infield, both from Dec 18"
+  },
+  {
+   "at": "2026-12-15T18:19:39+00:00",
+   "msg": "Dingers Round 13: Pitch stays in view on short laptops, readable intro line, best score per park"
+  },
+  {
+   "at": "2026-12-15T15:35:13+00:00",
+   "msg": "Dingers Round 12: practice ballparks, Rookie timing, deep-park hits, new day labels"
+  },
+  {
+   "at": "2026-12-15T14:55:11+00:00",
+   "msg": "Dingers: ballparks, rules v4 and Round 11, plus scenery, replay, broken bats, pitch strip and passport"
+  },
+  {
+   "at": "2026-12-15T14:37:27+00:00",
+   "msg": "Sports: market-informed chance on game pages, from the sportsbook line ESPN lists"
+  },
+  {
+   "at": "2026-12-15T14:29:36+00:00",
+   "msg": "Status page and freshness check: no false alarms overnight"
+  },
   {
    "at": "2026-12-15T05:15:08+00:00",
    "msg": "Dingers: playtest fixes - landscape phones, read bonus, difficulty, tap timing"
@@ -40,46 +80,6 @@
   {
    "at": "2026-12-14T23:06:24+00:00",
    "msg": "Dingers: keep the pitcher fully in view at the plate on every screen"
-  },
-  {
-   "at": "2026-12-14T23:06:24+00:00",
-   "msg": "Dingers: polish the park: city skyline, batter's eye, field edges, mound, glow"
-  },
-  {
-   "at": "2026-12-14T22:53:41+00:00",
-   "msg": "Dingers: a richer night field, real dugouts, a padded wall, clearer far players"
-  },
-  {
-   "at": "2026-12-14T22:43:57+00:00",
-   "msg": "Dingers: the crowd sounds like people, not static"
-  },
-  {
-   "at": "2026-12-14T22:39:49+00:00",
-   "msg": "Dingers: a more lifelike 3D crowd"
-  },
-  {
-   "at": "2026-12-14T22:07:13+00:00",
-   "msg": "Dingers: Round 9 polish"
-  },
-  {
-   "at": "2026-12-14T21:22:41+00:00",
-   "msg": "Dingers: Round 8 playtest fixes"
-  },
-  {
-   "at": "2026-12-14T20:20:57+00:00",
-   "msg": "Dingers: practice mode with random jams"
-  },
-  {
-   "at": "2026-12-14T18:17:38+00:00",
-   "msg": "Dingers: Round 7 playtest fixes"
-  },
-  {
-   "at": "2026-12-14T17:41:11+00:00",
-   "msg": "Dingers: Lift swing"
-  },
-  {
-   "at": "2026-12-14T17:41:11+00:00",
-   "msg": "Dingers: finger-sized aiming, launch angle readout, animated walks; NYSE 2028 holidays"
   }
  ]
 }
