@@ -250,37 +250,113 @@
     g.addColorStop(0, "rgba(255,255,255,.18)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.22)");
     ctx.save(); ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
   }
+  /* the play itself, from the same plan as the 3D park (planPlay in world.js): who fields it, who covers each bag, when
+     every throw leaves and lands, and where the runners go. Here each player is just a spot at time T, in rules feet. */
+  const BAGS = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]], LEADS = [0, 12, 15, 9];
+  const STAND = [null, [61.2, 63.6], [0, 124.9], [-61.2, 63.6], [0, 2.2]];
+  const toward = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return L < 1e-3 ? b : [lerp(a[0], b[0], Math.min(1, d / L)), lerp(a[1], b[1], Math.min(1, d / L))]; };
+  const round = (b, d) => { let i = b; while (d > 90 && i < 4) { d -= 90; i++; } return i >= 4 ? BAGS[4] : toward(BAGS[i], BAGS[i + 1], (d / 90) * Math.hypot(BAGS[i + 1][0] - BAGS[i][0], BAGS[i + 1][1] - BAGS[i][1])); };
+  Field.prototype.homes = function (ab) {
+    const pull = ab.bh === "R" ? -1 : 1;
+    if (ab.shift === "shift") return [[pull * -55, 95], [pull * 8, 138], [pull * 40, 130], [pull * 72, 98], [pull * 150, 275], [pull * 40, 310], [pull * -140, 270]];
+    const pos = ab.shift === "in" ? [[52, 72], [20, 92], [-20, 92], [-52, 72], [-160, 250], [0, 295], [160, 250]]
+      : ab.shift === "deep" ? [[62, 86], [30, 128], [-30, 128], [-62, 86], [-185, 285], [0, 340], [185, 285]]
+        : [[60, 88], [30, 126], [-30, 126], [-60, 88], [-165, 255], [0, 305], [165, 255]];
+    if (ab.runners && ab.runners[0]) pos[0] = [69, 60]; // the first baseman holds the runner on
+    return pos;
+  };
+  Field.prototype.follow = function (st, ab) {
+    const SP = root.DingersStage && root.DingersStage.Stage.prototype, now = performance.now();
+    const bb = st && st.bb && !st.bb.foul && st.bb.dur && st.bb.rb ? st.bb : null, wk = st && st.walk;
+    const key = bb ? `${bb.to.x}|${bb.to.y}|${bb.dur}` : wk ? "w" + wk.key : null;
+    if (!key && this.play && this.playAb === ab && st && st.mode === "result") { this.play.T += Math.min(0.1, (now - this.playAt) / 1000); this.playAt = now; return this.play; } // the card is up: finish the play
+    if (!key || !SP || !SP.planPlay) { this.play = null; return null; }
+    if (!this.play || this.play.id !== key) {
+      const me = { fieldHome: this.homes(ab), park: this.park, time: 0, spotOf: SP.spotOf, planRuns: SP.planRuns };
+      const ball = bb || { rb: wk.rb, ra: wk.ra, runs: wk.runs, reach: true, out: false, ground: true, dur: 0, walk: true };
+      const go = SP.planRuns.call(me, ball), f = bb ? SP.planPlay.call(me, bb) : null;
+      if (f) for (const b in go.plan) { const g = go.plan[b], t = g.out && f.throws.find((q) => q.to === g.to); if (t) g.speed = Math.max(14, Math.min(46, ((g.to - b) * 90 - LEADS[b]) / (t.arr + 0.15 - go.wait))); }
+      this.play = { id: key, f, go, bb: ball, T: 0, t0: now }; this.playAb = ab;
+    }
+    this.playAt = now; this.play.T = bb ? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000) : (now - this.play.t0) / 1000;
+    return this.play;
+  };
+  // where fielder i is at time T
+  function fielderAt(f, i, home, T) {
+    const base = f.cover.indexOf(i);
+    if (i === f.who) {
+      const at = T > 0.22 ? toward(home, f.spot, f.pace * (T - 0.22)) : home;
+      return f.carry && T > f.grab + 0.2 ? toward(f.spot, STAND[f.carry], 30 * (T - f.grab - 0.2)) : at;
+    }
+    if (base > 0 && f.runs[base]) return T > 0.3 ? toward(home, STAND[base], f.runs[base] * (T - 0.3)) : home;
+    return home;
+  }
+  function runnerAt(go, b, T) { // null once he's scored or been put out
+    const g = go.plan[b], lead = LEADS[b]; if (!g) return round(b, lead);
+    if (go.tag && T <= go.wait) return round(b, Math.max(0, lead - 24 * T));
+    const d0 = go.tag ? 0 : lead, end = (g.to - b) * 90, t = Math.min(T, go.until) - go.wait, d = d0 + Math.max(0, t) * (g.speed || go.speed);
+    if (d >= end && (g.out || g.to === 4) && d - end > 25) return null;
+    return d >= end && g.to === b ? round(b, 0) : round(b, Math.min(d, end));
+  }
+  function batterAt(p, side, T) { // out of the box and down the line; null while he's still swinging
+    const bb = p.bb, f = p.f, box = [side === "L" ? 3.2 : -3.2, 0.4]; if (T < 0.32) return null;
+    const safe = bb.reach || (f && f.force), to = { "1B": 1, "2B": 2, "3B": 3, HR: 4 }[bb.bk] || 1;
+    const v = bb.walk || bb.bk === "HR" ? 26 : safe ? Math.max(42, p.go.speed) : f && f.beat ? Math.max(18, Math.min(42, 90 / (f.beat - 0.12))) : 42;
+    let d = (T - 0.32) * v; if (!safe && f && f.air && T > f.grab) d = Math.max(0, f.grab - 0.32) * v + (T - Math.max(0.32, f.grab)) * 16;
+    if (!safe) return d <= 90 ? toward(box, BAGS[1], d) : [63.6 + Math.min(14, d - 90) * 0.7, 63.6 + Math.min(14, d - 90) * 0.15];
+    d = Math.min(d, to * 90); return d <= 90 ? toward(box, BAGS[1], d) : round(1, d - 90);
+  }
+  // the ball once it's down, fielded or thrown; null while it's still on its way from the bat
+  function ballIn(p, T) {
+    const f = p.f, bb = p.bb; if (!f || bb.hr) return null;
+    if (T < f.grab) {
+      const t = T - bb.dur / 1000; if (f.out || t < 0) return null;
+      const r = 1 - Math.pow(1 - Math.min(1, t / f.rollT), 2); return { x: lerp(bb.to.x, f.stop[0], r), y: lerp(bb.to.y, f.stop[1], r), z: 0.2 };
+    }
+    let at = f.carry ? fielderAt(f, f.who, f.spot, T) : f.spot;
+    for (const t of f.throws) {
+      if (T < t.rel) break;
+      const to = STAND[t.to]; if (T < t.arr) { const r = (T - t.rel) / (t.arr - t.rel); return { x: lerp(at[0], to[0], r), y: lerp(at[1], to[1], r), z: 4.5 + 4 * r * (1 - r) * t.lob }; }
+      at = to;
+    }
+    return { x: at[0] + 0.6, y: at[1], z: 4 };
+  }
   // a small far-off player: fielders in the visitors' greys, runners in your club's whites with a batting helmet
-  function drawMini(ctx, q, jersey, trim, helmet) {
+  function drawMini(ctx, q, jersey, trim, helmet, run, reach) { // run: his stride (radians) while he's moving; reach: glove up for the ball
     const k = q[2]; if (k < 1.2) return;
     ctx.save(); ctx.translate(q[0], q[1]); ctx.scale(k, k);
-    limb(ctx, [[-0.3, -3.0], [-0.5, -1.5], [-0.6, 0]], 0.5, jersey);
-    limb(ctx, [[0.3, -3.0], [0.5, -1.5], [0.6, 0]], 0.5, jersey);
+    const s = run == null ? 0 : Math.sin(run), up = run == null ? 0 : 0.9;
+    limb(ctx, [[-0.3, -3.0], [-0.5 - s * 0.35, -1.5 - up * 0.3 * Math.max(0, s)], [-0.6 - s * 0.7 + up * 0.5, -up * Math.max(0, s)]], 0.5, jersey);
+    limb(ctx, [[0.3, -3.0], [0.5 - s * 0.35, -1.5 - up * 0.3 * Math.max(0, -s)], [0.6 - s * 0.7 - up * 0.5, -up * Math.max(0, -s)]], 0.5, jersey);
     ctx.fillStyle = jersey; ctx.strokeStyle = C.ink; ctx.lineWidth = 0.1;
     ctx.beginPath(); ctx.moveTo(-0.7, -5.1); ctx.lineTo(0.7, -5.1); ctx.lineTo(0.55, -2.9); ctx.lineTo(-0.55, -2.9); ctx.closePath(); ctx.fill(); ctx.stroke();
-    limb(ctx, [[-0.65, -4.9], [-0.95, -3.9], [-0.8, -3.2]], 0.34, jersey); limb(ctx, [[0.65, -4.9], [0.95, -3.9], [0.8, -3.2]], 0.34, jersey);
+    limb(ctx, [[-0.65, -4.9], [-0.95, -3.9], [-0.8, -3.2]], 0.34, jersey); limb(ctx, reach ? [[0.65, -4.9], [1.05, -5.0], [1.15, -5.7]] : [[0.65, -4.9], [0.95, -3.9], [0.8, -3.2]], 0.34, jersey);
+    if (reach) { ctx.fillStyle = "#6b3e1e"; ctx.beginPath(); ctx.arc(1.15, -5.85, 0.34, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.fillStyle = trim; ctx.fillRect(-0.55, -3.15, 1.1, 0.2);
     ctx.fillStyle = "#c08a66"; ctx.beginPath(); ctx.arc(0, -5.55, 0.38, 0, 7); ctx.fill(); ctx.stroke();
     ctx.fillStyle = trim; ctx.beginPath(); ctx.arc(0, -5.68, helmet ? 0.46 : 0.41, Math.PI, 0); ctx.fill();
     ctx.restore();
   }
   // the defence at its spots and anyone on base (drawn deepest first so nearer players overlap them)
-  Field.prototype.drawPlayers = function (ctx, ab) {
+  Field.prototype.drawPlayers = function (ctx, ab, p) {
     if (!ab) return;
-    const pull = ab.bh === "R" ? -1 : 1;
-    let pos = [[60, 88], [30, 126], [-30, 126], [-60, 88], [-165, 255], [0, 305], [165, 255]];
-    if (ab.shift === "shift") pos = [[pull * -55, 95], [pull * 8, 138], [pull * 40, 130], [pull * 72, 98], [pull * 150, 275], [pull * 40, 310], [pull * -140, 270]];
-    if (ab.shift === "in") pos = [[52, 72], [20, 92], [-20, 92], [-52, 72], [-160, 250], [0, 295], [160, 250]];
-    if (ab.shift === "deep") pos = [[62, 86], [30, 128], [-30, 128], [-62, 86], [-185, 285], [0, 340], [185, 285]];
-    const list = pos.map(([x, y]) => ({ x, y, run: false }));
-    const bases = [[72, 66], [10, 122], [-70, 58]]; // a lead off each bag
-    (ab.runners || []).forEach((on, i) => { if (on) list.push({ x: bases[i][0], y: bases[i][1], run: true }); });
-    list.sort((a, b) => b.y - a.y).forEach((p) => {
-      const q = this.P(p.x, p.y, 0);
+    const T = p ? p.T : 0, f = p && p.f, list = [];
+    const add = (fn, run, reach) => { const at = fn(T); if (!at) return; const was = p ? fn(Math.max(0, T - 0.05)) || at : at, moving = Math.hypot(at[0] - was[0], at[1] - was[1]) > 0.15; list.push({ x: at[0], y: at[1], run, stride: moving ? T * 17 + list.length : null, reach }); };
+    this.homes(ab).forEach((h, i) => {
+      const t = f && f.throws.find((q) => f.cover[q.to] === i), soon = t ? t.arr : f && f.who === i ? f.grab : null;
+      add((q) => (f ? fielderAt(f, i, h, q) : h), false, soon != null && T > soon - 0.3 && T < soon + 0.35);
+    });
+    if (f && this.pitcherRuns(p)) add((q) => fielderAt(f, 7, [0, 56.2], q), false, f.who === 7 && Math.abs(T - f.grab) < 0.3);
+    (ab.runners || []).forEach((on, i) => { if (on) add((q) => (p ? runnerAt(p.go, i + 1, q) : round(i + 1, LEADS[i + 1])), true); });
+    if (p && batterAt(p, ab.bh, T)) add((q) => batterAt(p, ab.bh, q), true);
+    list.sort((a, b) => b.y - a.y).forEach((m) => {
+      const q = this.P(m.x, m.y, 0);
       if (q[0] < -40 || q[0] > this.W + 40) return;
-      drawMini(ctx, q, p.run ? "#f1eee5" : "#c3c8d0", p.run ? this.team.a : this.opp.a, p.run);
+      drawMini(ctx, q, m.run ? "#f1eee5" : "#c3c8d0", m.run ? this.team.a : this.opp.a, m.run, m.stride, m.reach);
     });
   };
+  // the pitcher leaves the mound only when the play needs him
+  Field.prototype.pitcherRuns = function (p) { return !!(p && p.f && p.T > 0.3 && (p.f.who === 7 || p.f.cover.includes(7))); };
   function drawBatterAt(ctx, bx, by, k, side, swing, gear, jersey) {
     ctx.save(); ctx.translate(bx, by); ctx.scale(k * (side === "L" ? -1 : 1), k);
     const white = "#f1eee5", navy = (gear.team && gear.team.a) || "#1c2c4c", skin = "#b98563";
@@ -373,8 +449,9 @@
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const ab = st && st.ab;
     const hand = ab ? ab.ph : "R", side = ab ? ab.bh : "R";
-    this.drawPlayers(ctx, ab);
-    this.drawPitcher(ctx, hand, st ? st.wind || 0 : 0, st ? st.post || 0 : 0);
+    const play = ab ? this.follow(st, ab) : null;
+    this.drawPlayers(ctx, ab, play);
+    if (!this.pitcherRuns(play)) this.drawPitcher(ctx, hand, st ? st.wind || 0 : 0, st ? st.post || 0 : 0);
     const z = st ? this.drawZone(ctx, st.phase === "flight" ? 0.3 : 0.42) : null;
     if (z && st.ring != null) {
       ctx.save(); ctx.strokeStyle = "#ffb84d"; ctx.lineWidth = 3; ctx.globalAlpha = 0.35 + 0.65 * st.ring;
@@ -395,10 +472,12 @@
         ctx.restore();
       }
     }
-    this.drawBatter(ctx, side, st ? st.swing : null, this.jersey);
-    if (st && st.bb) {
+    if (!play || !batterAt(play, side, play.T)) this.drawBatter(ctx, side, st ? st.swing : null, this.jersey);
+    const live = play ? ballIn(play, play.T) : null;
+    if (live) this.drawBall(ctx, live, 1.15);
+    else if (st && st.bb) {
       const bb = st.bb, u = Math.min(1, bb.u);
-      let zz = lerp(bb.from.z, bb.to.z, u) + 4 * bb.h * u * (1 - u);
+      let zz = lerp(bb.from.z, play && play.f && play.f.out && !bb.ground ? 5.5 : bb.to.z, u) + 4 * bb.h * u * (1 - u);
       if (bb.ground) zz = Math.max(0.2, lerp(bb.from.z, 0.2, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 2.5);
       const w = { x: lerp(bb.from.x, bb.to.x, u), y: lerp(bb.from.y, bb.to.y, u), z: zz };
       this.drawBall(ctx, w, 1.15);
