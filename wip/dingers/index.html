@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=e30b1d9d">
+<link rel="stylesheet" href="css/dingers.css?v=074dba63">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -58,7 +58,8 @@
     <div class="dg-card dg-menu">
       <button type="button" class="dg-cta" id="playBtn">Play today's challenge</button>
       <button type="button" class="dg-btn dg-yest" id="yestBtn">Play yesterday's challenge</button>
-      <div class="dg-menu-2">
+      <div class="dg-menu-2 dg-modes">
+        <button type="button" class="dg-btn dg-mode" id="innBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.5v7M9 12h6" /></svg><span>Three innings</span></button>
         <button type="button" class="dg-btn dg-mode" id="freeBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" class="fill"/></svg><span>Practice</span></button>
         <button type="button" class="dg-btn dg-mode" id="tutBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.6 3 2.2 5 2.2s3.5-.6 5-2.2v-4.5"/></svg><span>Tutorial</span></button>
       </div>
@@ -135,6 +136,7 @@
 
     <div class="dg-coach dg-card" id="coach" role="dialog" aria-labelledby="coachH" hidden>
       <p class="dg-coach-h" id="coachH">Coach</p>
+      <table class="dg-line" id="coachLine" hidden></table>
       <p class="dg-coach-p" id="coachP"></p>
       <button type="button" class="dg-cta" id="coachGo">Got it <kbd aria-hidden="true">Space</kbd></button>
     </div>
@@ -205,6 +207,7 @@
       <p class="dg-day-emoji" id="dEmoji"></p>
       <p class="dg-park" id="dStamp" hidden></p>
       <p class="dg-day-key" id="dKey"></p>
+      <table class="dg-line" id="dBox" hidden></table>
       <p class="dg-day-line" id="dLine"></p>
 
 
@@ -268,6 +271,7 @@
   <p><b>Legend</b> (rare): win it with a walk-off double, triple or home run with two strikes, or a walk-off home run from two or more runs down. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
   <p>In Stats, a tie counts as half a win in Win %. Share and Copy give your play streak and the day's result, ready to paste to a friend.</p>
   <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Each practice game is played in a random one of the eight ballparks. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
+  <p><b>Three innings</b> is a short whole game: you bat in the bottom of each inning, and the other team's half is played for you. Extra innings start with a runner on second. It isn't saved and doesn't count toward stats or streaks.</p>
   <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Stats has a <b>Tap timing</b> setting that measures your device's delay.</p>
   </details>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
@@ -306,14 +310,15 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=e30b1d9d"></script>
-<script src="js/sim.js?v=e30b1d9d"></script>
-<script src="js/teams.js?v=e30b1d9d"></script>
-<script src="js/engine.js?v=e30b1d9d"></script>
-<script src="js/world.js?v=e30b1d9d"></script>
-<script src="js/field.js?v=e30b1d9d"></script>
-<script src="js/crack.js?v=e30b1d9d"></script>
-<script src="js/sound.js?v=e30b1d9d"></script>
-<script src="js/app.js?v=e30b1d9d"></script>
+<script src="js/parks.js?v=074dba63"></script>
+<script src="js/sim.js?v=074dba63"></script>
+<script src="js/innings.js?v=074dba63"></script>
+<script src="js/teams.js?v=074dba63"></script>
+<script src="js/engine.js?v=074dba63"></script>
+<script src="js/world.js?v=074dba63"></script>
+<script src="js/field.js?v=074dba63"></script>
+<script src="js/crack.js?v=074dba63"></script>
+<script src="js/sound.js?v=074dba63"></script>
+<script src="js/app.js?v=074dba63"></script>
 </body>
 </html>

@@ -1781,7 +1781,7 @@
       if (go) {
         const pl = rp.plan[b], end = (pl.to - b) * 90, step = (pl.speed || rp.speed) * rdt;
         if (r.d < end) { const was = along(b, r.d); r.d = Math.min(end, r.d + step); r.at = along(b, r.d); dir = [r.at[0] - was[0], r.at[1] - was[1]]; moving = true;
-          const ph0 = r.ph; r.ph = advanceGait(r.ph, step, bb.trot ? 0.55 : 0.85);
+          const ph0 = r.ph; r.ph = advanceGait(r.ph, step, bb && bb.trot ? 0.55 : 0.85);
           if (Math.floor(ph0 / Math.PI) !== Math.floor(r.ph / Math.PI) && this.surface(r.at[0], r.at[1]) === "dirt") this.dust(P(r.at[0], r.at[1], 0), 2, { a: 0.28, size: 1, speed: 1.2, up: 0.8, life: 0.7 }); // spikes kicking up the base path
           if (r.d >= end && !pl.out && pl.to < 4) { const d2 = dir ? V.norm(P(dir[0], dir[1], 0)) : [0, 0, 0]; this.dust(P(r.at[0], r.at[1], 0), 12, { a: 0.45, size: 1.7, speed: 3, up: 1.4, dir: V.mul(d2, 4) }); } } // pulling up at the bag
         else if (pl.out || pl.to === 4) { r.doneT = r.doneT == null ? T : r.doneT; if (T - r.doneT > (pl.out ? 0.9 : 0.5)) { r.gone = true; p.hide(true); return; } }

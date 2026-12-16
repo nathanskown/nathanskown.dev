@@ -198,6 +198,11 @@
   let paused = null;  // { at, why: 'hidden'|'coach' }
   let filmT = null, autoT = null, lastOut = null, clock = 0;
 
+  const I = self.DingersInnings; // Three Innings wraps the daily game's at-bat rules in a whole game (see innings.js)
+  const isInn = () => !!game && game.mode === "innings";
+  const rules = () => (isInn() ? I : S);
+  const modeName = () => ({ practice: "Practice", innings: "Three innings" }[game.mode] || `No. ${dayNo(game.key)}`);
+
   function setPhase(p) { phase = p; app.dataset.phase = p; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
   const innLabel = (ab) => (ab.inning[0] === "T" ? "TOP " : "BOT ") + ab.inning.slice(1);
@@ -365,6 +370,40 @@
     if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
     show("play"); setupPitch({ first: true });
   }
+  /* ---------- three innings ---------- */
+  // a short whole game: their half (simulated for now, see innings.js), then you bat, three times over. Nothing is saved
+  const inningsRun = { played: 0, won: 0 }; // this visit's record
+  function startInnings() {
+    if (!store.team) return openClub("uni", () => startInnings());
+    const P = S.parks.PARKS, pin = new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : P[Math.floor(Math.random() * P.length)].id;
+    const key = `innings-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`, sc = I.setup(key);
+    game = { mode: "innings", key, sc, gs: I.newState(sc), log: [], day: null };
+    setNo("Three innings", S.parks.byId[pk].name);
+    $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
+    if (field) { field.setDay("3 INNINGS"); field.jersey = String(jerseyNum()); }
+    show("play"); theirTurn();
+  }
+  // their half goes by, then you're up. When there's a pitching game, it starts here and calls the rest when it's done
+  function theirTurn() {
+    const top = I.theirHalf(game.sc, game.gs);
+    game.gs = I.startOurs(game.gs, top);
+    setupPitch({ first: game.gs.inn === 1, half: top });
+  }
+  function inningCard(top) {
+    const gs = game.gs, a = I.armFor(game.sc, gs.inn), n = gs.inn, behind = gs.them - gs.us;
+    const did = top.runs ? `They score ${top.runs} on ${top.hits} hit${top.hits === 1 ? "" : "s"}.` : top.hits ? `They get ${top.hits} hit${top.hits === 1 ? "" : "s"} but don't score.` : "Your pitcher sets them down without a hit.";
+    const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : "Their closer is in"}: a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
+    const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." : "") : behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : behind === 0 ? " Score one and it's over." : " You're ahead, so this one's for insurance.";
+    coach(`Bottom ${ordinal(n)}`, did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, () => {}, "Batter up");
+    lineScore($("coachLine"), gs);
+  }
+  function lineScore(el, gs) {
+    const n = Math.max(I.INNINGS, gs.line.them.length), me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key), cols = Array.from({ length: n }, (_, i) => i);
+    const row = (id, runs, tot, mine) => `<tr><th scope="row">${id}</th>${cols.map((i) => `<td${mine && !gs.over && i === gs.inn - 1 ? ' class="is-now"' : ""}>${runs[i] == null || (mine && !gs.over && i === gs.inn - 1 && !runs[i]) ? "" : runs[i]}</td>`).join("")}<td class="is-r">${tot}</td></tr>`;
+    el.innerHTML = `<caption class="dg-sr">Runs by inning</caption><thead><tr><td></td>${cols.map((i) => `<th scope="col">${i + 1}</th>`).join("")}<th scope="col">R</th></tr></thead><tbody>${row(opp.id, gs.line.them, gs.them)}${row(me.id, gs.line.us, gs.us, true)}</tbody>`;
+    el.hidden = false;
+  }
+  const inningsLine = (gs) => { const ex = gs.inn > I.INNINGS ? ` in ${gs.inn}` : ""; return gs.end !== "win" ? `You lose${ex}` : gs.outs < 3 ? `Walk-off win${ex}` : `You win${ex}`; };
   function showcaseAB() {
     return { inning: "B9", us: 3, them: 4, outs: 0, runners: [0, 1, 0], count: "1-0", b: 1, s: 0, ph: "R", bh: "R", shift: "none",
       odds: { FF: 100 }, bi: 0, pa: 0, v: 3, pitch: { t: "FF", mph: 95, x: 0.04, z: 0.62 } };
@@ -397,7 +436,7 @@
     o = o || {};
     clearTimeout(autoT);
     const tut = game.mode === "tutorial", showc = game.mode === "showcase";
-    const ab = tut ? tutAB(game.ti) : showc ? showcaseAB() : S.nextAB(game.sc, game.gs);
+    const ab = tut ? tutAB(game.ti) : showc ? showcaseAB() : rules().nextAB(game.sc, game.gs);
     const newBatter = !cur || cur.ab.bi !== ab.bi || o.first;
     const pk = game.picks || store; // practice keeps its own guess and swing for the whole game; the daily game saves them
     cur = { ab, sit: tut || showc ? "" : pk.sit || "", power: tut || showc ? true : pk.power !== false, lift: showc || (!tut && pk.power !== false && !!pk.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
@@ -412,17 +451,18 @@
       else if (o.first) stage.shot("intro", { dur: 2.6 });
       else stage.shot("walkup", { v: ab.bi % 2, hold: 2 });
       const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial"), lp = (game.log || [])[revealed() - 1];
-      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: showc ? "SHOWCASE" : tut ? "TUTORIAL" : game.mode === "practice" ? "PRACTICE" : `No. ${dayNo(game.key)}`, score: [ab.us, ab.them],
+      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: showc ? "SHOWCASE" : tut ? "TUTORIAL" : modeName().toUpperCase().replace("NO.", "No."), score: [ab.us, ab.them],
         teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && !showc && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
     }
     if (newBatter && !o.quiet) {
       const sub = tut ? "Tutorial" : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
-      wipe(tut ? `Lesson ${game.ti + 1}` : o.first ? (game.mode === "practice" ? "Practice" : `No. ${dayNo(game.key)}`) : `Batter ${ab.bi + 1}`, o.first && game.mode === "practice" ? game.sc.title : sub);
+      wipe(tut ? `Lesson ${game.ti + 1}` : o.half ? `Bottom ${ordinal(game.gs.inn)}` : o.first ? modeName() : `Batter ${ab.bi + 1}`, o.first && game.mode === "practice" ? game.sc.title : sub);
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
     }
     const delay = reduceMQ.matches || o.quiet ? 0 : 900;
     if (showc) $("coach").hidden = true;
+    else if (o.half) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") inningCard(o.half); }, delay);
     else if (tut) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(`Lesson ${game.ti + 1}`, TUT[game.ti].before, () => {}); }, delay);
     else if (o.first) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(game.sc.title, `${game.mode === "practice" && game.sc.park ? `At ${S.parks.byId[game.sc.park].name}. ` : ""}${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, () => {}, "Play ball"); }, delay);
     else if (o.note) coach("Heads up", o.note, () => {});
@@ -485,7 +525,7 @@
     renderStrip();
     if (game.mode === "tutorial") { $("dots").innerHTML = TUT.map((_, i) => `<li class="${i < game.ti ? "is-done" : i === game.ti ? "is-cur" : ""}"><span class="dg-sr">Lesson ${i + 1}</span></li>`).join(""); $("ptsNum").textContent = "0"; return; }
     const shown = game.log.slice(0, revealed());
-    const pas = paOf(shown), done = pas.filter((pa) => pa[pa.length - 1].res.paEnd);
+    const pas = paOf(isInn() ? shown.filter((e) => e.ab.inning === "B" + game.gs.inn) : shown), done = pas.filter((pa) => pa[pa.length - 1].res.paEnd); // a whole game has too many batters for one row
     const dots = done.map((pa, i) => { const r = pa[pa.length - 1].res; const cls = r.kind === "HR" ? "is-perfect" : r.hit ? "is-hit" : r.kind === "BB" ? "is-walk" : "is-done"; return `<li class="${cls}"><span class="dg-sr">Batter ${i + 1}: ${r.banner}</span></li>`; });
     if (!game.gs.over && app.dataset.screen === "play") dots.push(`<li class="is-cur"><span class="dg-sr">Batting now</span></li>`);
     $("dots").innerHTML = dots.join("");
@@ -503,7 +543,7 @@
 
   function keepPicks() {
     const p = { sit: cur.sit, power: cur.power, lift: cur.lift };
-    if (game.mode === "daily") { Object.assign(store, p); save(); } else if (game.mode === "practice") game.picks = p;
+    if (game.mode === "daily") { Object.assign(store, p); save(); } else if (game.mode === "practice" || isInn()) game.picks = p;
   }
   function pickSit(s) { if (phase !== "idle") return; cur.sit = s || ""; keepPicks(); renderControls(); SND.play("click"); say(s === "fb" ? "Sitting fastball" : s === "os" ? "Sitting off-speed" : "No guess"); }
   // three swings: Power, Contact, and Lift (a Power swing with an uppercut, for getting the ball in the air)
@@ -580,10 +620,10 @@
     return { res, pts: 160 + runs * 40 + (walkoff ? 250 : 0), gs: ns };
   }
   function resolve() {
-    const out = game.mode === "showcase" ? showcaseOut() : S.play(game.sc, game.gs, cur.ab, cur.input);
+    const out = game.mode === "showcase" ? showcaseOut() : rules().play(game.sc, game.gs, cur.ab, cur.input);
     cur.out = out;
     if (game.mode === "daily") record(cur.ab, cur.input, out);
-    else if (game.mode === "practice" || game.mode === "showcase") { game.log.push({ ab: cur.ab, inp: cur.input, res: out.res, pts: out.pts }); game.gs = out.gs; }
+    else if (game.mode === "practice" || game.mode === "innings" || game.mode === "showcase") { game.log.push({ ab: cur.ab, inp: cur.input, res: out.res, pts: out.pts }); game.gs = out.gs; }
     renderControls();
   }
   // where on the strike zone a tap landed, relative to where the ball will cross the plate
@@ -834,8 +874,8 @@
     let st = { mode: scr === "day" ? "day" : scr === "club" ? "club" : "home" };
     if (scr === "play" && cur) {
       st = playState(now);
-      // the off-zone flag gives the pitch away, so it's a learning aid: never in the daily game unless Rookie timing is on
-      st.outside = (game.mode !== "daily" || !!store.rookie) && phase === "flight" && st.s >= 0.55 && !paused && !S.isStrike(cur.ab.pitch);
+      // the off-zone flag gives the pitch away, so it's a learning aid: never in a real game unless Rookie timing is on
+      st.outside = ((game.mode !== "daily" && !isInn()) || !!store.rookie) && phase === "flight" && st.s >= 0.55 && !paused && !S.isStrike(cur.ab.pitch);
     }
     { // the ballpark on show: the game's own while one is on, today's everywhere else
       const pk = (scr === "play" || scr === "day") && game ? game.sc.park : todayPark();
@@ -980,6 +1020,7 @@
   const keyless = (t) => (noKeys.matches ? t.replace(/ \(or press Space\)/g, "").replace(/ or press Space/g, "").replace(/\bSpace always swings/g, "The Swing button always swings") : t);
   function coach(h, p, done, btn) {
     p = keyless(p);
+    $("coachLine").hidden = true;
     $("coachH").textContent = h; $("coachP").textContent = p; $("coach").hidden = false;
     $("coachGo").firstChild.textContent = (btn || "Got it") + " ";
     coach.done = done;
@@ -1032,12 +1073,13 @@
     if (tieOf(pa)) bits.push(`+${tieOf(pa)} for tying it up`);
     $("rLine").textContent = bits.join(" · ");
     $("rPitches").innerHTML = pa.map(pitchWord).join("");
-    const left = gs.over ? (gs.end === "win" ? `Final: ${gs.us}-${gs.them}. You walked it off.` : gs.end === "tie" ? `Three outs, but you tied it ${gs.us}-${gs.them}. Extra innings.` : gs.us === gs.them ? `Three outs, still tied ${gs.us}-${gs.them}. No walk-off today.` : `Three outs. Final: ${gs.them}-${gs.us}.`)
-      : `Now: ${gs.outs} out${gs.outs === 1 ? "" : "s"}, ${gs.runners.some(Boolean) ? ["first", "second", "third"].filter((_, i) => gs.runners[i]).join(" and ").replace(/^/, "runner" + (gs.runners.filter(Boolean).length > 1 ? "s on " : " on ")) : "bases empty"}, ${gs.us === gs.them ? "tied" : `down ${gs.them - gs.us}`}.`;
+    const left = isInn() && (gs.over || gs.half === "done") ? (gs.over ? `Final: ${gs.us}-${gs.them}. ${inningsLine(gs)}.` : `Three outs. ${gs.us === gs.them ? "Tied" : gs.us > gs.them ? "You lead" : "You trail"} ${Math.max(gs.us, gs.them)}-${Math.min(gs.us, gs.them)} after ${gs.inn}.`)
+      : gs.over ? (gs.end === "win" ? `Final: ${gs.us}-${gs.them}. You walked it off.` : gs.end === "tie" ? `Three outs, but you tied it ${gs.us}-${gs.them}. Extra innings.` : gs.us === gs.them ? `Three outs, still tied ${gs.us}-${gs.them}. No walk-off today.` : `Three outs. Final: ${gs.them}-${gs.us}.`)
+      : `Now: ${gs.outs} out${gs.outs === 1 ? "" : "s"}, ${gs.runners.some(Boolean) ? ["first", "second", "third"].filter((_, i) => gs.runners[i]).join(" and ").replace(/^/, "runner" + (gs.runners.filter(Boolean).length > 1 ? "s on " : " on ")) : "bases empty"}, ${gs.us === gs.them ? "tied" : gs.us > gs.them ? `up ${gs.us - gs.them}` : `down ${gs.them - gs.us}`}.`;
     $("rNote").innerHTML = `${tipFor(pa)}<br><span class="dg-r-now">${esc(left)}</span>`;
     const i = last.inp;
     $("filmCap").textContent = i.action === "swing" ? (Math.abs(i.dt) <= S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t, last.ab)) ? `Swing on time (${i.dt > 0 ? "+" : ""}${i.dt} ms)` : `Swing ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"}`) + (r.contact ? " · contact point circled" : "") : "No swing";
-    $("nextLbl").textContent = game.mode === "showcase" ? "Home" : gs.over ? "See the final" : "Next batter";
+    $("nextLbl").textContent = game.mode === "showcase" ? "Home" : gs.over ? "See the final" : gs.half === "done" ? `On to the ${ordinal(gs.inn + 1)}` : "Next batter";
     $("result").hidden = false;
     renderDots();
     countTo($("rPts"), pts, 900);
@@ -1064,6 +1106,7 @@
     if (phase !== "result" || $("result").hidden) return;
     cancelAnimationFrame(filmT);
     if (game.gs.over) return game.mode === "showcase" ? goHome() : showDay();
+    if (game.gs.half === "done") { game.gs = I.nextInning(game.gs); return theirTurn(); }
     setupPitch();
   }
 
@@ -1129,22 +1172,27 @@
       setPhase("idle"); cur = null; clearTimeout(autoT);
       const tut = game.mode === "tutorial";
       const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.day && game.day.done ? endOf(game.day) : game.gs.end);
-      const prac = game.mode === "practice", no = tut || prac ? null : dayNo(game.key);
+      const inns = isInn(), prac = inns || game.mode === "practice", no = tut || prac ? null : dayNo(game.key);
       if (tut) $("dTitle").textContent = "Tutorial complete";
+      else if (inns) {
+        if (!game.counted) { game.counted = true; inningsRun.played++; if (sum.end === "win") inningsRun.won++; }
+        $("dTitle").textContent = `Three innings · won ${inningsRun.won} of ${inningsRun.played}`;
+      }
       else if (prac) {
         if (!game.counted) { game.counted = true; practiceRun.played++; if (sum.end === "win") practiceRun.won++; }
         $("dTitle").textContent = `Practice · ${practiceRun.won} of ${practiceRun.played} jam${practiceRun.played === 1 ? "" : "s"} won this visit · not saved`;
       }
       else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
       $("dScore").textContent = "0";
-      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : `${jamOf(game.day, game.sc).title}.`;
-      const end = $("dEnding"); end.textContent = tut ? "Graduated" : resultLine(sum); end.className = tut || sum.end === "win" ? "is-hr" : sum.end === "tie" ? "is-2b" : "";
-      $("dRank").textContent = tut ? "Rookie" : sum.rank; $("dRank").hidden = false;
+      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : inns ? `At ${S.parks.byId[game.sc.park].name}.` : `${jamOf(game.day, game.sc).title}.`;
+      const end = $("dEnding"); end.textContent = tut ? "Graduated" : inns ? inningsLine(game.gs) : resultLine(sum); end.className = tut || sum.end === "win" ? "is-hr" : sum.end === "tie" ? "is-2b" : "";
+      $("dRank").textContent = tut ? "Rookie" : sum.rank; $("dRank").hidden = inns;
+      $("dBox").hidden = true; if (inns) lineScore($("dBox"), game.gs);
       const pas = paOf(log);
       $("dEmoji").innerHTML = pas.map((pa, i) => `<span style="animation-delay:${0.5 + i * 0.12}s">${pa.map((e) => S.emoji(e.res)).join("")}</span>`).join(" ");
       $("dEmoji").setAttribute("aria-label", pas.map((pa, i) => `Batter ${i + 1}: ${pa[pa.length - 1].res.banner}`).join(", "));
       $("dEmoji").setAttribute("role", "img");
-      $("dKey").hidden = tut;
+      $("dKey").hidden = $("dEmoji").hidden = tut || inns; // a whole game's squares fill the card: the line score says it better
       $("dKey").innerHTML = S.EMOJI_KEY.map(([e, w]) => `<span>${e} ${w}</span>`).join(" · "); // each square stays with its word
       const isDay = !tut && !prac;
       const pk = isDay && game.sc.park, stamp = pk && stamps()[pk] === game.key; // the first win in this park
@@ -1157,8 +1205,8 @@
       const vs = isDay && rival && rival.no === no ? rival : null;
       $("dRival").hidden = !vs; if (vs) $("dRival").textContent = sum.pts > vs.pts ? `You beat your friend: ${sum.pts} to ${vs.pts}.` : sum.pts === vs.pts ? `Dead even with your friend: ${vs.pts} each.` : `Your friend wins this one: ${vs.pts} to your ${sum.pts}.`;
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
-      $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : like(sum);
-      $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut;
+      $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : inns ? (sum.end === "win" ? "That one goes in the win column. Nice game." : "Not this time. Run it back.") : like(sum);
+      $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut || inns;
       $("breakdown").open = false;
       $("recapCoach").hidden = $("breakdown").hidden = tut;
       if (!tut && pas.length) {
@@ -1171,35 +1219,37 @@
         $("timingDrill").hidden = !repeat;
         $("practiceAgain").hidden = prac;
       }
-      $("dLadder").hidden = tut; if (!tut) { $("dLadderList").innerHTML = proLadder(sum.pts); $("dLadder").open = false; }
+      $("dLadder").hidden = tut || inns; if (!tut && !inns) { $("dLadderList").innerHTML = proLadder(sum.pts); $("dLadder").open = false; }
       $("dAbs").innerHTML = pas.map((pa, i) => { const r = pa[pa.length - 1].res, tie = tieOf(pa), p = pa.reduce((a, e) => a + e.pts, 0) - tie; return `<li style="animation-delay:${0.2 + i * 0.07}s"><span class="n">${i + 1}</span><span class="w"><span class="e" aria-hidden="true">${pa.map((e) => S.emoji(e.res)).join("")}</span>${esc(r.banner)}<small>${esc(r.label)}${r.dist ? `, ${r.dist} ft` : ""}</small></span><span class="p">${p}</span></li>${tie ? `<li class="is-tie" style="animation-delay:${0.27 + i * 0.07}s"><span class="n" aria-hidden="true">=</span><span class="w">Tied it up<small>Bonus for sending it to extra innings</small></span><span class="p">${tie}</span></li>` : ""}`; }).join("");
       const archived = tut && game.targetDay && game.targetDay !== today();
       if (archived) $("dLike").textContent = "Ready to take on your friend's challenge.";
-      $("shareBtn").textContent = archived ? "Play No. " + dayNo(game.targetDay) : tut ? "Play today's challenge" : prac ? "New random jam" : "Share";
+      $("shareBtn").textContent = archived ? "Play No. " + dayNo(game.targetDay) : tut ? "Play today's challenge" : inns ? "Play again" : prac ? "New random jam" : "Share";
       $("shareBtn").dataset.text = tut || prac ? "" : shareText(sum);
       $("shareMsg").textContent = "";
       $("dStatsBtn").hidden = tut || prac;
       $("copyBtn").hidden = tut || prac; $("copyBtn").dataset.text = $("shareBtn").dataset.text; $("copyBtn").textContent = "Copy";
       document.querySelector(".dg-day-btns").classList.toggle("has-copy", !(tut || prac));
       show("day"); $("dots").innerHTML = ""; tick();
-      if (!tut) countTo($("dScore"), sum.pts, 1400); else $("dScore").textContent = "4/4";
-      $("dScore").nextElementSibling.textContent = tut ? " lessons" : "pts";
+      if (inns) $("dScore").textContent = `${game.gs.us}-${game.gs.them}`; // a whole game is about the score, not the points
+      else if (!tut) countTo($("dScore"), sum.pts, 1400); else $("dScore").textContent = "4/4";
+      $("dScore").nextElementSibling.textContent = tut ? " lessons" : inns ? " final" : "pts";
       document.querySelector(".dg-day-btns").classList.toggle("is-tut", tut);
       $("ptsNum").textContent = tut ? 0 : sum.pts;
       if (stage) {
-        stage.board({ big: tut ? "GRADUATED" : sum.headline.toUpperCase(), sub: tut ? "TUTORIAL" : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
+        stage.board({ big: tut ? "GRADUATED" : inns ? (sum.end === "win" ? "YOU WIN" : "YOU LOSE") : sum.headline.toUpperCase(), sub: tut ? "TUTORIAL" : inns ? `FINAL ${game.gs.us}-${game.gs.them}` : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
         if ((tut || sum.end === "win") && !reduceMQ.matches) { stage.fireworks(); SND.play("boom"); SND.play("roar", !tut); }
         else SND.play(sum && sum.end === "lose" ? "groan" : "roar", false);
       }
       $("day").focus({ preventScroll: true });
-      say(`${$("dTitle").textContent}. ${tut ? "Tutorial complete." : `${resultLine(sum)}. ${sum.pts} points. ${sum.rank}.`}`);
+      say(`${$("dTitle").textContent}. ${tut ? "Tutorial complete." : inns ? `${inningsLine(game.gs)}, ${game.gs.us} to ${game.gs.them}.` : `${resultLine(sum)}. ${sum.pts} points. ${sum.rank}.`}`);
     };
-    if (app.dataset.screen === "play") wipe("Final", game.mode === "tutorial" ? "Tutorial" : game.mode !== "daily" ? "Practice" : `No. ${dayNo(game.key)}`, go);
+    if (app.dataset.screen === "play") wipe("Final", game.mode === "tutorial" ? "Tutorial" : modeName(), go);
     else go();
   }
   async function share() {
     if (game && game.mode === "tutorial") return startDay(game.targetDay || today());
     if (game && game.mode === "practice") return startPractice();
+    if (isInn()) return startInnings();
     const text = $("shareBtn").dataset.text, msg = $("shareMsg");
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
@@ -1314,6 +1364,7 @@
   $("timingDrill").onclick = () => { openStats(); $("drillStart").focus(); };
   $("shortReplay").onchange = e => { store.shortReplay = e.target.checked; save(); };
   $("freeBtn").addEventListener("click", startPractice);
+  $("innBtn").addEventListener("click", startInnings);
   $("howBtn").addEventListener("click", () => $("howDlg").showModal());
   $("statsBtn").addEventListener("click", openStats);
   $("dStatsBtn").addEventListener("click", openStats);

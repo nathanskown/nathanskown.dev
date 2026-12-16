@@ -107,6 +107,9 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-menu .dg-mode { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; background: rgba(255, 255, 255, .09);
   font: italic 800 var(--fs-lg)/1 var(--display); letter-spacing: calc(.08em*var(--ls,1)); text-transform: uppercase; }
 .dg-mode .dg-ico { width: 22px; height: 22px; color: var(--tb); }
+/* three ways to play besides the daily: icon over name, so all three fit one row on a phone */
+.dg-modes { grid-template-columns: 1.25fr 1fr 1fr; }
+.dg-menu .dg-modes .dg-mode { flex-direction: column; gap: 5px; min-height: 62px; padding: 8px 4px; font-size: var(--fs-md); letter-spacing: calc(.04em*var(--ls,1)); white-space: nowrap; }
 .dg-menu .dg-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 6px 4px; background: rgba(0, 0, 0, .22);
   font: 700 var(--fs-xs)/1.1 var(--display); letter-spacing: calc(.08em*var(--ls,1)); text-transform: uppercase; color: var(--dim); }
 .dg-tool:hover:not(:disabled) { color: var(--ink); }
@@ -704,3 +707,12 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 #clubTxt, #homeRival, #dRival, #dTip { overflow-wrap: anywhere; }
 i[data-pitch="CH"], i[data-pitch="SP"], i[data-pitch="SL"] { width: 18px; height: 0; background: none; border-radius: 0; border-top: 3px dashed currentColor; box-shadow: none; vertical-align: middle; }
 i[data-pitch="SL"] { border-top-style: dotted; }
+
+/* Three Innings: the line score, between innings and on the final screen */
+.dg-line { width: 100%; max-width: 360px; margin: 0 auto; border-collapse: collapse; font: 700 var(--fs-md)/1 var(--display); font-variant-numeric: tabular-nums; text-align: center; }
+.dg-line[hidden] { display: none; }
+.dg-line th, .dg-line td { padding: 8px 4px; border-bottom: 1px solid var(--edge); }
+.dg-line thead th { padding: 4px; font-size: var(--fs-sm); color: var(--dim); }
+.dg-line tbody th { text-align: left; }
+.dg-line .is-r { color: var(--gold); }
+.dg-line .is-now { background: rgba(255, 255, 255, .1); }
