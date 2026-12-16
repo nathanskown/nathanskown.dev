@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-16T19:44:49+00:00",
+ "updated": "2026-12-16T20:32:29+00:00",
  "items": [
+  {
+   "at": "2026-12-16T20:32:08+00:00",
+   "msg": "Dingers: share and copy give the streak and a plain-words result"
+  },
   {
    "at": "2026-12-16T19:31:27+00:00",
    "msg": "Lower the batting camera, flag off-zone pitches and add gold home-run trails"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-15T14:55:11+00:00",
    "msg": "Dingers: ballparks, rules v4 and Round 11, plus scenery, replay, broken bats, pitch strip and passport"
-  },
-  {
-   "at": "2026-12-15T14:37:27+00:00",
-   "msg": "Sports: market-informed chance on game pages, from the sportsbook line ESPN lists"
   }
  ]
 }
