@@ -203,7 +203,8 @@
   const rules = () => (isInn() ? I : S);
   const modeName = () => ({ practice: "Practice", innings: "Three innings" }[game.mode] || `No. ${dayNo(game.key)}`);
 
-  function setPhase(p) { phase = p; app.dataset.phase = p; }
+  // hold: between pitches of one at-bat the controls stay where they are
+  function setPhase(p, hold) { phase = p; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
   const innLabel = (ab) => (ab.inning[0] === "T" ? "TOP " : "BOT ") + ab.inning.slice(1);
   // the score bug's inning: an arrow (up = top, down = bottom) and the number, said in words for screen readers
@@ -495,7 +496,7 @@
     const ap = game.mode !== "tutorial" && cur.ab ? S.approach(cur.ab) : null;
     const want = ap ? ap.want : cur.ab && cur.ab.s === 2 && cur.power ? "contact" : null;
     const nudge = live && game.mode !== "tutorial" && !!want && swingName() !== want;
-    $("sitQ").hidden = !(ap && live); if (ap) $("sitQ").innerHTML = `${esc(ap.q)} <b>+15 if you pick it</b>`;
+    $("sitQ").hidden = !ap; if (ap) $("sitQ").innerHTML = `${esc(ap.q)} <b>+15 if you pick it</b>`;
     document.querySelectorAll(".dg-swb").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.swing === swingName())); b.disabled = !live;
       const n = nudge && b.dataset.swing === want; b.classList.toggle("is-nudge", n);
@@ -508,7 +509,7 @@
     let label = "Pitch";
     if (waiting) label = "Get ready";
     else if (moving) label = "Swing";
-    else if (phase === "after") label = cur.bb && !cur.bb.foul ? "In play" : cur.out.res.banner || "Result";
+    else if (phase === "after") label = cur.bb && !cur.bb.foul ? "In play" : cur.out.res.kind === "F" ? "Foul ball" : cur.out.res.banner || "Result";
     $("pitchLbl").textContent = label;
     $("pitchKey").textContent = "Space";
     $("pitchKey").hidden = pb.disabled || waiting;
@@ -653,21 +654,32 @@
   const ROOKIE = 0.75; // Rookie timing: how much of a swing's timing error counts
   const brokeBat = (e) => !!(e && e.inp && e.inp.action === "swing" && e.res.ev != null && e.res.ev < 74 && e.inp.dt > 15 && e.ab.pitch.x < 0.34 && e.res.kind !== "HR");
   /* ---------- the replay: a homer or a walk-off hit once more, slowly, from beside the plate ---------- */
-  const REP_PRE = 230, REP_POST = 560, REP_SLOW = 0.2, REP_FAST = 0.32; // real ms either side of contact, and the speeds
+  const REP_PRE = 230, REP_SLOW = 0.2, REP_LINGER = 600, REP_FAST = 0.9, REP_HOLD = 450; // real ms before contact and its speed, ms on screen spent slow after it, then the speed the ball is followed at
   function startReplay(now) {
-    cur.rep = { t0: now }; $("call").classList.remove("is-on"); $("replay").hidden = false;
+    cur.rep = { t0: now, uW: stage.play && stage.play.uW, homer: cur.out.res.kind === "HR" }; $("call").classList.remove("is-on"); $("replay").hidden = false;
     stage.shot("replay"); say("Replay");
   }
   function endReplay() { if (!cur || !cur.rep || phase !== "after") return; $("replay").hidden = true; cur.rep = null; afterPitch(); }
+  // slow motion through contact, then after the ball until it lands; a homer ends with cuts of the trip round the bases
   function replayState(st, now) {
-    const t = now - cur.rep.t0, pre = REP_PRE / REP_SLOW, c = cur.afterAt; // c: the moment of contact
-    const v = t < pre ? c - REP_PRE + t * REP_SLOW : c + (t - pre) * REP_FAST; // the moment being shown
-    if (v >= c + REP_POST) { endReplay(); return playState(now); }
-    st.slow = t < pre ? REP_SLOW : REP_FAST; st.wind = 1; st.post = Math.min(1, (v - cur.releaseAt) / 600); st.excite = 1;
+    const t = now - cur.rep.t0, pre = REP_PRE / REP_SLOW, c = cur.afterAt, air = Math.max(0, t - pre); // c: the moment of contact
+    const past = air < REP_LINGER ? air * 0.3 : REP_LINGER * 0.3 + (air - REP_LINGER) * REP_FAST, land = REP_LINGER + (cur.bb.dur - REP_LINGER * 0.3) / REP_FAST + REP_HOLD;
+    st.wind = 1; st.post = 1; st.excite = 1;
+    if (air >= land) {
+      let left = air - land;
+      if (cur.rep.homer) for (let leg = 0; leg < stage.trotLegs.length; leg++) {
+        const ms = stage.trotLegs[leg].ms + (leg === stage.trotLegs.length - 1 ? 500 : 0); // a beat on the plate at the end
+        if (left < ms) { st.swing = 1; st.trot = { leg }; return st; }
+        left -= ms;
+      }
+      endReplay(); return playState(now);
+    }
+    const v = t < pre ? c - REP_PRE + t * REP_SLOW : c + past; // the moment being shown
+    st.slow = t < pre ? REP_SLOW : air < REP_LINGER ? 0.3 : REP_FAST; st.since = air;
+    st.post = Math.min(1, (v - cur.releaseAt) / 600);
     if (cur.swingAt != null && v >= cur.swingAt) st.swing = swingPhase(v);
-    st.after = Math.max(0, (v - c) / REP_POST);
     if (v < c) st.s = Math.min(1, 1 - (c - v) / cur.flight);
-    else st.bb = Object.assign({}, cur.bb, { u: cur.bb.dur ? (v - c) / cur.bb.dur : 0, foul: true, hr: false }); // "foul": nobody runs or fields it twice
+    else st.bb = Object.assign({}, cur.bb, { u: Math.min(1, (v - c) / cur.bb.dur), foul: true, uW: cur.rep.uW }); // "foul": nobody runs or fields it twice
     return st;
   }
   function outcomeAnim(now) {
@@ -713,7 +725,7 @@
     const tut = game.mode === "tutorial";
     // the camera, the board and the crowd: the board waits for the ball to land
     if (stage) {
-      if (cur.bb && cur.bb.dur && (Math.hypot(cur.bb.to.x, cur.bb.to.y) > (cur.bb.foul ? 120 : 60) || r.kind === "HR")) stage.shot("track"); // follow it out to the fielders
+      if (cur.bb && cur.bb.dur && !cur.bb.foul && (Math.hypot(cur.bb.to.x, cur.bb.to.y) > 60 || r.kind === "HR")) stage.shot("track"); // follow it out to the fielders; a foul keeps the plate view, so the picture holds still between pitches
       else if (!reduceMQ.matches && (r.kind === "KL" || r.kind === "K")) stage.shot("punch");
       const board = { big: call.toUpperCase(), sub: (r.kind === "HR" ? call + " · " + sub : sub).toUpperCase(), dinger: r.kind === "HR" };
       if (STEP) cur.boardAt = now + (cur.bb ? cur.bb.dur * 0.85 : 0), cur.boardPayload = board;
@@ -755,7 +767,7 @@
     }
     renderSit(Object.assign({}, cur.ab, { us: cur.out.gs.us, them: cur.out.gs.them, outs: cur.out.gs.outs, runners: cur.out.gs.runners, count: S.countStr(cur.out.gs) }));
     if (r.paEnd || cur.out.gs.over) return showResult();
-    setPhase("result"); renderDots();
+    setPhase("result", true); renderDots();
     autoT = setTimeout(() => { if (phase === "result" && $("result").hidden) setupPitch({ quiet: true }); }, reduceMQ.matches ? 300 : 250);
   }
 

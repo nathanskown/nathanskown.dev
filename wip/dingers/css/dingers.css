@@ -203,11 +203,11 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 
 /* control panel (phone: bottom sheet) */
 .dg-panel { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); padding: 10px; display: grid; gap: 8px; transition: transform .55s var(--ease), opacity .4s; }
-[data-phase="windup"] .dg-panel > :not(.dg-go), [data-phase="flight"] .dg-panel > :not(.dg-go), [data-phase="after"] .dg-panel > :not(.dg-go) { display: none; }
-[data-phase="windup"] .dg-go { animation: dg-go-in .35s var(--ease) both; }
-@keyframes dg-go-in { from { transform: translateY(16px); opacity: .4; } }
-[data-phase="windup"] .dg-sw, [data-phase="flight"] .dg-sw, [data-phase="after"] .dg-sw { opacity: .5; }
-[data-phase="result"] .dg-panel { transform: translateY(115%); opacity: 0; pointer-events: none; }
+/* the panel keeps its size and place for the whole at-bat: while a pitch is live its choices only dim */
+.dg-panel > *, .dg-sw { transition: opacity .25s; }
+[data-phase="windup"] .dg-panel > :not(.dg-go), [data-phase="flight"] .dg-panel > :not(.dg-go), [data-phase="after"] .dg-panel > :not(.dg-go), [data-hold="1"] .dg-panel > :not(.dg-go) { opacity: .4; }
+[data-phase="windup"] .dg-sw, [data-phase="flight"] .dg-sw, [data-phase="after"] .dg-sw, [data-hold="1"] .dg-sw { opacity: .4; }
+[data-phase="result"]:not([data-hold="1"]) .dg-panel { transform: translateY(115%); opacity: 0; pointer-events: none; }
 .dg-panel.is-enter { animation: dg-panel-in .6s var(--ease) both; }
 @keyframes dg-panel-in { from { transform: translateY(40px); opacity: 0; } }
 .dg-odds { flex: 1; display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; min-width: 0; }
@@ -359,12 +359,11 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-share-msg { margin: 0; font-size: var(--fs-sm); color: var(--good); white-space: pre-line; }
 .dg-share-msg:empty { display: none; }
 
-/* phones: once the pitch is coming, the swing-type toggle steps aside and Swing becomes one big button */
+/* phones: while the pitch is coming, the whole panel is the Swing button, so a thumb can land anywhere on it */
 @media (max-width: 540px), (pointer: coarse) and (max-width: 899px) {
-  [data-phase="windup"] .dg-go, [data-phase="flight"] .dg-go { grid-template-columns: 1fr; }
-  [data-phase="windup"] .dg-sw, [data-phase="flight"] .dg-sw { display: none; }
-  [data-phase="windup"] .dg-pitch, [data-phase="flight"] .dg-pitch { min-height: 84px; font-size: 30px; touch-action: manipulation; }
-  [data-phase="windup"] .dg-pitch kbd, [data-phase="flight"] .dg-pitch kbd { display: none; }
+  .dg-pitch { touch-action: manipulation; }
+  [data-phase="windup"] .dg-panel .dg-pitch, [data-phase="flight"] .dg-panel .dg-pitch { position: static; overflow: visible; transform: none; transition: none; }
+  [data-phase="windup"] .dg-pitch::after, [data-phase="flight"] .dg-pitch::after { content: ""; position: absolute; inset: 0; z-index: 2; }
 }
 
 /* wipe transition between at-bats and screens */
@@ -464,10 +463,9 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   .dg-house { justify-content: center; align-items: flex-end; padding: 16px 24px; }
   .dg-house-card { margin: 0; width: 460px; max-height: 100%; height: 100%; }
   .dg-panel { left: auto; right: 16px; top: 8px; bottom: 16px; width: 392px; padding: 14px; align-content: start; overflow: auto; }
-  [data-phase="windup"] .dg-panel > :not(.dg-go), [data-phase="flight"] .dg-panel > :not(.dg-go), [data-phase="after"] .dg-panel > :not(.dg-go) { display: revert; opacity: .4; }
   [data-phase] .dg-panel > .dg-odds { display: flex; }
   [data-phase] .dg-panel > .dg-appr, [data-phase] .dg-panel > .dg-legend { display: grid; }
-  [data-phase="result"] .dg-panel { transform: translateX(110%); }
+  [data-phase="result"]:not([data-hold="1"]) .dg-panel { transform: translateX(110%); }
   .dg-odds { flex-direction: column; }
   .dg-odds li { grid-template-columns: 112px 1fr; align-items: center; padding: 7px 10px; }
   .dg-odds .nm { font-size: var(--fs-sm); }
@@ -578,6 +576,13 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-rival { margin: 2px 0 0; font-weight: 700; color: var(--tb); }
 .dg-sitq { margin: 0; padding: 7px 10px; border-radius: 10px; background: rgba(255, 176, 0, .12); box-shadow: inset 3px 0 0 var(--gold); font-size: var(--fs-sm); line-height: 1.35; }
 .dg-sitq b { color: var(--gold); white-space: nowrap; }
+/* laptops: the hint sits under the Pitch button, so it never pushes a button down between pitches */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 721px) { .dg-panel > .dg-sitq { order: 1; } .dg-panel > .dg-legend { order: 2; } }
+/* upright phones: the situation's hint floats just above the panel, so the panel never grows or shrinks during an at-bat */
+@media (max-width: 899px) and (min-height: 431px) {
+  .dg-panel > .dg-sitq { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); margin: 0; padding: 6px 10px; background: rgba(16, 20, 34, .95); box-shadow: inset 3px 0 0 var(--gold), 0 0 0 1px var(--edge); pointer-events: none; }
+  [data-phase="windup"] .dg-panel > .dg-sitq, [data-phase="flight"] .dg-panel > .dg-sitq, [data-phase="after"] .dg-panel > .dg-sitq, [data-hold="1"] .dg-panel > .dg-sitq { opacity: 0; }
+}
 .dg-day-parts { margin: 2px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: var(--fs-sm); color: var(--dim); }
 .dg-day-parts b { color: var(--ink); font: 800 var(--fs-md)/1 var(--display); font-variant-numeric: tabular-nums; }
 .dg-day-ref { margin: 0; font-size: var(--fs-sm); color: var(--dim); }
@@ -594,7 +599,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-cta kbd, .dg-pitch kbd { color: #0b0f1c; background: rgba(0, 0, 0, .08); border-color: rgba(0, 0, 0, .14); font-family: var(--display); letter-spacing: .04em; }
 .dg-menu .dg-cta { font-size: 22px; }
 .dg-pitch { border-radius: 12px; font: 800 22px/1 var(--display); letter-spacing: calc(.07em*var(--ls,1)); background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 10px 26px rgba(0, 0, 0, .45); }
-.dg-pitch.is-take { background: #e5483d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25), 0 10px 26px rgba(0, 0, 0, .45); }
+.dg-pitch.is-take { background: #d63a2f; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25), 0 10px 26px rgba(0, 0, 0, .45); }
 .dg-pitch.is-take kbd { color: #fff; background: rgba(0, 0, 0, .2); border-color: rgba(255, 255, 255, .25); }
 .dg-ap, .dg-swb, .dg-menu .dg-mode { font-style: normal; font-weight: 700; letter-spacing: calc(.06em*var(--ls,1)); }
 .dg-ap[aria-pressed="true"], .dg-swb[aria-pressed="true"] { background: var(--ta); border-color: rgba(255, 255, 255, .35); box-shadow: inset 0 -3px 0 var(--tb), 0 6px 18px rgba(0, 0, 0, .4); }
@@ -690,7 +695,6 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   .dg-menu .dg-cta { font-size: clamp(16px, 4.6vw, 20px); }
   .dg-panel .dg-pitch { padding-inline: 4px; font-size: 18px; }
   .dg-panel .dg-pitch kbd { display: none; }
-  [data-phase="flight"] .dg-panel .dg-pitch, [data-phase="windup"] .dg-panel .dg-pitch { font-size: 24px; }
 }
 
 @media (max-width: 365px) {

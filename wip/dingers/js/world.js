@@ -308,7 +308,7 @@
       batBarrel: r.mesh(lathe([[0.001, -1.02], [0.02, -0.96], [0.04, -0.78], [0.06, -0.5], [0.105, 0.2], [0.112, 0.75], [0.1, 0.85], [0.001, 0.86]], 14)),
       ball: r.mesh(sphere(1, 24, 14)),
       head: r.mesh(headGeo()),
-      ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
+      flap: r.mesh(flapGeo()), ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
       neck: r.mesh(lathe([[0.001, -0.05], [1.35, -0.02], [1.15, 0.15], [1.0, 0.4], [0.96, 0.75], [1.04, 1.0], [0.001, 1.02]], 18)),
       hand: r.mesh(handGeo()), shoe: r.mesh(shoeGeo()), ...(() => { const g = mittGeo(); return { mitt: r.mesh(g), mittM: r.mesh(mirrorG(g)), cmitt: r.mesh(catcherMittGeo()) }; })(), maskG: r.mesh(maskGeo()), bill: r.mesh(billGeo()), chestG: r.mesh(chestGeo()),
     };
@@ -1002,6 +1002,22 @@
     for (let k = 0; k < o.p.length; k++) o.p[k] += o.n[k] * d;
     return o;
   }
+  // the helmet's ear flap: the shell itself carried down over the ear. It starts on the helmet's own rim (same radius, same
+  // frame), so there is no seam or gap, and has an inner face and a rounded lower edge
+  function flapGeo() {
+    const p = [], c = [], i = [], uv = [], NU = 26, NV = 10, T = 0.035;
+    for (let face = 0; face < 2; face++) for (let v = 0; v <= NV; v++) for (let u = 0; u <= NU; u++) {
+      const t = (u / NU) * 2 - 1, k = v / NV, a = Math.PI / 2 + 0.1 + t * 0.78; // round the head, centred just behind the side
+      const drop = 0.5 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.6)), 1 / 1.9), y = -0.04 - k * (drop + 0.04);
+      const r = (y > -0.12 ? 0.4885 + (y + 0.12) * 0.059 : lerp(0.4885, 0.468, k * k)) - (face ? T * (1 - sstep(0.86, 1, k)) : 0);
+      p.push(Math.sin(a) * r, y, Math.cos(a) * r); c.push(1, 1, 1); uv.push(u / NU, k);
+    }
+    const row = NU + 1, n = row * (NV + 1);
+    for (let face = 0; face < 2; face++) for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) {
+      const q = face * n + v * row + u; if (face) i.push(q, q + 1, q + row, q + 1, q + row + 1, q + row); else i.push(q, q + row, q + 1, q + 1, q + row, q + row + 1);
+    }
+    return smoothNormals({ p, c, i, u: uv, n: new Array(p.length).fill(0) });
+  }
   function earGeo() {
     const g = sphere(1, 18, 14);
     for (let o = 0; o < g.p.length; o += 3) {
@@ -1328,7 +1344,7 @@
       add("head", m.head, mat({ tex: st.faceTex[fk], surf: 3, spec: 0.035, shin: 24 }));
     } else add("head", m.head, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.04, 0.02, 0.015] }));
     add("lid", look.helmet ? m.helmet : m.cap, lid); add("brim", m.bill, lid);
-    if (look.helmet) add("flap", m.sphere, lid);
+    if (look.helmet) add("flap", m.flap, lid);
     for (const s of ["L", "R"]) {
       add("foot" + s, m.shoe, cleat); add("hand" + s, m.hand, look.batGlove ? mat({ col: look.batGlove, spec: 0.3, surf: 1 }) : skin);
     }
@@ -1433,7 +1449,7 @@
     frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd)), V.mul(us, 0.215)), V.mul(hl2s, 0.55), V.mul(us, 0.03), V.mul(hfs, 0.27));
     if (this.flap) { // ear flap on the side facing the pitcher (the batter's front side)
       const side = this.look.flapSide || 1;
-      frame(this.flap, V.add(V.add(V.add(head, V.mul(hl2s, 0.27 * side)), V.mul(us, -0.12)), V.mul(hfs, -0.04)), V.mul(hl2s, 0.08), V.mul(us, 0.25), V.mul(hfs, 0.22)); // hugs the helmet over the ear
+      frame(this.flap, V.add(V.add(head, V.mul(us, 0.275)), V.mul(hfs, -0.01)), V.mul(hl2s, 0.75 * side), V.mul(us, 0.92), V.mul(hfs, 0.95)); // the helmet's own frame, so it grows out of the rim
     }
     if (this.earL) { // ears (the rest of the face is painted on)
       const at = (fx, fy, fz) => V.add(V.add(V.add(head, V.mul(hl2s, fx)), V.mul(us, fy)), V.mul(hfs, fz));
@@ -1856,7 +1872,8 @@
     r.at = at; r.vk = lerp(r.vk, moving ? (hr ? 0.6 : 1) : 0, 1 - Math.exp(-dt * 10));
     const fw = P(face[0], face[1], 0), want = Math.atan2(fw[0], fw[2]), cur = r.yaw == null ? want : r.yaw;
     let dy = want - cur; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-    r.yaw = cur + dy * (1 - Math.exp(-dt * 12));
+    if (moving || r.leg == null) r.yaw = cur + dy * (1 - Math.exp(-dt * 12)); // in the replay he holds his line across the plate
+    B.look.flapSide = R ? 1 : -1; // in the box a left-handed hitter is a mirror image; on the bases he isn't, so his flap moves with him
     B.place(P(at[0], at[1], 0), r.yaw, false);
     const ready = readyPose(this.time, 0.5), bk = bb.trot ? 0.7 : hr ? 0.7 : Math.min(1, r.vk);
     B.pose(r.vk > 0.05 ? lerpPose(ready, runPose(r.ph, bk), clamp(r.vk * 3, 0, 1)) : ready);
@@ -2136,12 +2153,14 @@
       return { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: wide ? 26 : 29 }; },
     // the reaction shot: low from the side the batter faces
     punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
-    // a touch wider than the punch, so a big-headed swing and the ball both stay in the frame
-    replay: (bh) => { // the same behind-the-plate broadcast angle, moved in so the swing fills the open part of the screen
-      const s = bh === "L" ? -1 : 1;
-      return { eye: P(s * 6, -16, 12), at: P(-s * 1.2, 2.4, 3.4), fov: 30 };
-    },
   };
+  // the home run replay's trip round the bases, in feet run from the plate: rounding first, rounding second, then home
+  const TROT = [
+    { from: 70, to: 114, eye: [34, 66, 6], fov: 27 },
+    { from: 164, to: 208, eye: [-4, 88, 6], fov: 27 },
+    { from: 318, to: 360, eye: [5, -17, 5], fov: 27 },
+  ];
+  SP.trotLegs = TROT.map((l) => ({ ms: ((l.to - l.from) / 26) * 1000 }));
   SP.shot = function (name, o) {
     // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
     if (name === "plate" && !o && this.shotState && this.shotState.name === "plate") return;
@@ -2186,7 +2205,7 @@
       at = V.add(b, V.lerp(a0, a1, eio(u)).map((v, i) => (i === 1 ? v + (back - 1) * 0.6 : v))); fov = f0;
       if (t > hold) { const k = eio(clamp((t - hold) / (d - hold), 0, 1)); eye = V.lerp(eye, pl.eye, k); at = V.lerp(at, pl.at, k); fov = lerp(fov, pl.fov, k); }
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
-    } else if (s.name === "plate" || s.name === "punch" || s.name === "replay") {
+    } else if (s.name === "plate" || s.name === "punch") {
       const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short), k = s.name === "plate" ? clamp(t / 0.6, 0, 1) : 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3);
       const from = s.from || target;
       eye = V.add(V.lerp(from.eye, target.eye, k), handheld(s.name === "plate" ? 0 : 0.5));
@@ -2212,11 +2231,23 @@
         }
       }
       if (st.shake) eye = V.add(eye, [(Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake, 0]);
-    } else if (s.name === "replay") { // a homer or walk-off again, slowly: low, from the open side of the batter, then up after the ball
-      const sd = this.ab && this.ab.bh === "L" ? -1 : 1, k = sm((st.after || 0) / 0.9), far = aspect < 1 ? 1.15 : 1;
-      eye = V.add(P(sd * 15 * far, 5.5 * far, 3.1), V.mul([sd * -1.2, 0.3, 0.6], clamp(t / 3, 0, 1)));
-      at = P(sd * -0.9, 0.9, 3.3); fov = lerp(27, 36, k);
-      if (st.ballW && k > 0) { const d = V.sub(st.ballW, eye), L = V.len(d) || 1; at = V.lerp(at, V.add(eye, V.mul(d, 15 / L)), k * 0.93); }
+    } else if (s.name === "replay" && st.trot && this.bRun && this.bRun.at) { // rounding the bases: three quick cuts from inside the diamond
+      const T = TROT[st.trot.leg], b = this.bRun.at, tall = aspect < 1 ? 1.12 : 1;
+      eye = V.add(P(T.eye[0], T.eye[1], T.eye[2]), handheld(0.5)); at = P(b[0], b[1], 3.1); fov = T.fov * tall;
+    } else if (s.name === "replay") { // slowly at the plate from the batter's open side, then up and after the ball
+      const sd = this.ab && this.ab.bh === "L" ? -1 : 1, far = aspect < 1 ? 1.15 : 1, air = st.since || 0; // air: ms since contact, as shown
+      const low = V.add(P(sd * 15 * far, 5.5 * far, 3.1), V.mul([sd * -1.2, 0.3, 0.6], clamp(t / 3, 0, 1))), plate = P(sd * -0.9, 0.9, 3.3);
+      eye = low; at = plate; fov = 27;
+      if (st.ballW && st.bb) {
+        const bb = st.bb, L = Math.hypot(bb.to.x, bb.to.y) || 1, ux = bb.to.x / L, uy = bb.to.y / L, ball = st.ballW;
+        const gone = Math.max(0, ball[0] * P(ux, uy, 0)[0] + ball[2] * P(ux, uy, 0)[2]);
+        const wall = this.park && S.parks ? S.parks.simWall(this.park, Math.atan2(bb.to.x, bb.to.y) / D2R) : L;
+        // trail the ball, dropping further back as it climbs, and stop short of the wall so it sails on into the seats
+        const back = Math.min(Math.max(-6, gone - lerp(16, 46, sm(gone / 200))), wall - 34);
+        const chase = P(ux * back - uy * 7, uy * back + ux * 7, Math.max(6, ball[1] * 0.8 + 5)), k = sm((air - 320) / 900);
+        const look = V.norm(V.sub(ball, low)), early = V.lerp(plate, V.add(low, V.mul(look, 15)), sm((air - 60) / 700) * 0.93);
+        eye = V.lerp(low, chase, k); at = V.lerp(early, ball, k); fov = lerp(27, 40, k);
+      }
     } else if (s.name === "orbit") { // behind the result card: a slow move around the plate
       const a = this.time * 0.12 + (s.a0 || 0), R = 30;
       eye = V.add(P(0, 2, 7.5), [Math.sin(a) * R, Math.sin(this.time * 0.2) * 1.5, Math.cos(a) * R]); at = P(0, 6, 3.5); fov = 34;
@@ -2253,7 +2284,7 @@
     this.cam.eye = eye; this.cam.at = at;
     // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
     // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
-    const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? 0.8 * (1 - sm((st.after || 0) / 0.35)) : s.name === "plate" ? 0.45 : 0, pp = this.r.post;
+    const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? (st.trot ? 0 : 0.8 * (1 - sm((st.since || 0) / 300))) : s.name === "plate" ? 0.45 : 0, pp = this.r.post;
     pp.dof = lerp(pp.dof || 0, dofGoal, 1 - Math.exp(-dt * 6));
     pp.focus = s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
     const widen = s.name === "mug" ? 1 : k; // a face close-up stays tight; every other shot fills the open part of the screen
@@ -2319,11 +2350,11 @@
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;
         const pz = S.worldTarget(ab).z;
         // a fair ball: the batter finishes his swing, drops the bat and runs it out
-        let fb = st.bb && !st.bb.foul && st.bb.bk ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true } : null;
+        let fb = st.trot ? { bk: "HR", reach: true } : st.bb && !st.bb.foul && st.bb.bk ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true } : null;
         if (fb) this.lastFb = fb; else if (st.mode === "result" && this.bRun) fb = this.lastFb; // the card is up: he still runs it out
         if (!fb) this.bRun = null;
         // the replay starts back in the box; everyone on the bases steps out of the picture for it
-        const replaying = !!st.slow || st.replay != null;
+        const replaying = !!st.slow || st.replay != null || !!st.trot;
         if (replaying !== !!this.inReplay) {
           this.inReplay = replaying; const B = this.batter;
           if (replaying) { const R = ab.bh !== "L"; B.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); }
@@ -2331,10 +2362,15 @@
         }
         if (st.swing == null) this.mendBat();
         else if (!this.bRun) this.bRun = { age: 0, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
+        if (st.trot && (!this.bRun || this.bRun.leg !== st.trot.leg)) { // each cut picks him up already running
+          const d = TROT[st.trot.leg].from, q = d - 0.2;
+          this.bRun = { leg: st.trot.leg, age: 1, d, ph: d / 3, vk: 0.6, yaw: null, dropped: st.trot.leg > 0, at: q <= 90 ? [63.6 * q / 90, 63.6 * q / 90] : along(1, q - 90) };
+        }
         if (st.replay != null) this.bRun = null; // the showcase replay puts him back in the box
-        const bdt = this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age += bdt;
+        const bdt = st.trot || this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age += bdt;
         if (fb && this.bRun && !st.replay && this.bRun.age > 0.32) { this.batterRun(fb, bdt); }
         else {
+        this.batter.look.flapSide = 1;
         let q = batterPose(load, st.swing == null ? null : st.swing, pz);
         // the swing is timed so the bat meets the ball on the press, so it starts part-way through: blend in over a few
         // frames so the bat whips through the zone instead of jumping there
@@ -2392,7 +2428,7 @@
         let z = lerp(bb.from.z, endZ, u) + 4 * bb.h * u * (1 - u);
         if (bb.hr) {
           // A continuous arc through the wall crossing. The landing point is in the seats.
-          const wall = pl && pl.uW || 0.82;
+          const wall = pl && pl.uW || bb.uW || 0.82; // a replay keeps the live play's arc
           const apexAt = wall * 0.52, apex = 48, clearance = 15.5;
           if (u < apexAt) z = apex - (apex - bb.from.z) * (1 - u / apexAt) ** 2;
           else if (u < wall) z = apex - (apex - clearance) * ((u - apexAt) / (wall - apexAt)) ** 2;

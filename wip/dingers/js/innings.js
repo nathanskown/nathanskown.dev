@@ -12,7 +12,8 @@
 (function (root) {
   "use strict";
   const S = root.DingersSim || (typeof require !== "undefined" ? require("./sim.js") : null);
-  const INNINGS = 3, FAR = 99; // FAR: a lead sim.js can never reach, so it plays an ordinary inning with no walk-off
+  const INNINGS = 3, FAR = 99, MOST = 4; // FAR: a lead sim.js can never reach, so it plays an ordinary inning with no walk-off
+  // MOST: the most runs they can score in an inning while you can only watch. Lift it when you do the pitching
 
   // the arms you face: a starter for the first two innings, a closer from the third on. Starters throw softer than the
   // daily game's closers and show more pitches
@@ -54,6 +55,7 @@
       else if (k === "1B") { const home = a2 && r() < 0.6 ? 1 : 0; n = a3 + home; b = [1, a1, a2 && !home ? 1 : 0]; }
       else if (k === "2B") { const home = a1 && r() < 0.45 ? 1 : 0; n = a3 + a2 + home; b = [0, 1, a1 && !home ? 1 : 0]; }
       else { n = a1 + a2 + a3 + (k === "HR" ? 1 : 0); b = k === "HR" ? [0, 0, 0] : [0, 0, 1]; }
+      if (runs + n > MOST) { b = [a1, a2, a3]; n = 0; k = "OUT"; outs++; } // anything that would go past the cap is an out instead
       if (S.HIT[k]) hits++;
       runs += n;
       plays.push({ kind: k, runs: n, text: SAY[k] + (n ? ` (${n} in)` : "") });
