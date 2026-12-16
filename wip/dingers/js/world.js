@@ -302,9 +302,7 @@
       batHandle: r.mesh(lathe([[0.001, 0], [0.085, 0], [0.09, 0.04], [0.05, 0.09], [0.045, 0.82], [0.03, 0.95], [0.012, 1.12], [0.001, 1.18]], 12)),
       batBarrel: r.mesh(lathe([[0.001, -1.02], [0.02, -0.96], [0.04, -0.78], [0.06, -0.5], [0.105, 0.2], [0.112, 0.75], [0.1, 0.85], [0.001, 0.86]], 14)),
       ball: r.mesh(sphere(1, 24, 14)),
-      head: r.mesh(headGeo(false, false)),
-      stache: r.mesh(stacheGeo()),
-      eye: r.mesh(eyeGeo()),
+      head: r.mesh(headGeo()),
       ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
       neck: r.mesh(lathe([[0.001, -0.05], [1.35, -0.02], [1.15, 0.15], [1.0, 0.4], [0.96, 0.75], [1.04, 1.0], [0.001, 1.02]], 18)),
       hand: r.mesh(handGeo()), shoe: r.mesh(shoeGeo()), ...(() => { const g = mittGeo(); return { mitt: r.mesh(g), mittM: r.mesh(mirrorG(g)), cmitt: r.mesh(catcherMittGeo()) }; })(), maskG: r.mesh(maskGeo()), bill: r.mesh(billGeo()), chestG: r.mesh(chestGeo()),
@@ -329,7 +327,8 @@
     pts.forEach(([x, f]) => { hp.p.push(...P(x, f, 0.04)); hp.n.push(0, 1, 0); hp.u.push(0, 0); hp.c.push(1, 1, 1); });
     hp.i.push(0, 1, 2, 0, 2, 3, 0, 3, 4);
     this.add(r.mesh(hp), white, M.ident());
-    // pitcher's rosin + on-deck circles are left to the imagination; add the outfield wall
+    // A canvas rosin bag on the back slope of the mound.
+    this.add(m.sphere, white, M.trs(P(-1.6, 62.2, 0.83), 0.42, [0.26, 0.095, 0.16]), true);
     this.wallMat = this.wallMat || mat({ mode: 5, col: [0.05, 0.2, 0.13], p: [1, 0, 0, 0], spec: 0.1 });
     // the outfield follows the day's ballpark (parks.js). setPark throws these pieces away and builds them again
     const wallAt = (a) => { a = clamp(a, -45, 45); return this.park ? S.parks.simWall(this.park, a) : S.wall(a); };
@@ -574,6 +573,21 @@
     this.add(m.cube, mat({ col: [0.03, 0.03, 0.05], spec: 0.5 }), M.trs(P(0, 470, 70), 0, [104, 50, 5]));
     this.add(m.quad, mat({ mode: 6, tex: this.boardTex, emis: [1.7, 0, 0] }), M.basis(P(0, 467.4, 70), [96, 0, 0], [0, 42, 0], [0, 0, 1]));
     for (const s of [-1, 1]) this.add(m.tube, towerMat, segment(P(s * 34, 471, 0), P(s * 34, 471, 46), 1.8));
+    // Scoreboard catwalk, lattice and illuminated trim, batched by material.
+    const frame = [], lamps = [];
+    const girder = (a, b, radius) => frame.push(xform(cyl(1, 1, 1, 6), segment(a, b, radius)));
+    for (const level of [45, 96, 100]) girder(P(-54, 467, level), P(54, 467, level), 0.42);
+    for (let i = -54; i < 54; i += 6) {
+      girder(P(i, 467, 96), P(i + 3, 467, 100), 0.24);
+      girder(P(i + 3, 467, 100), P(i + 6, 467, 96), 0.24);
+      lamps.push(xform(box(3.8, .62, .6), M.trs(P(i + 3, 466, 95), 0, 1)));
+    }
+    for (const side of [-1, 1]) {
+      girder(P(side * 52, 467, 45), P(side * 52, 467, 100), .65);
+      girder(P(side * 34, 471, 21), P(side * 52, 471, 45), .85);
+    }
+    this.add(r.mesh(merge(frame)), towerMat, M.ident());
+    this.add(r.mesh(merge(lamps)), mat({ unlit: true, emis: [2.4, 1.65, .88] }), M.ident());
     // city skyline beyond the park: two rings of towers (near and far), stepped rooftops, a few spires with
     // blinking red aircraft lights. Windows are a storey tall and a few feet wide; the shader lights only some of them.
     const sky = [], masts = [], beacons = []; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -789,7 +803,7 @@
     blob(0, -0.206, 0.045, 0.012, "rgba(70,35,25,0.3)");
     blob(0, -0.255, 0.05, 0.03, "rgba(255,236,216,0.12)");
     // stubble: a dense dusting of short dark hairs over the jaw, chin and upper lip
-    if (o.whiskers && o.whiskers !== "toon") {
+    if (o.whiskers) {
       const inBeard = (px, py) => {
         const ax = Math.abs(px), top = -0.09 + 0.02 * sstep(0.1, 0.24, ax) - 0.02 * sstep(0.08, 0.16, ax) * (1 - sstep(0.2, 0.26, ax));
         if (py > top || ax > 0.29 || py < -0.34) return false;
@@ -799,33 +813,15 @@
       };
       if (o.whiskers === "stubble") { x.save(); x.filter = "blur(6px)"; x.fillStyle = rgba(hr, 0.1); x.beginPath(); x.ellipse(0, -0.2, 0.26, 0.13, 0, 0, TAU); x.fill(); x.restore(); }
       x.save(); x.lineCap = "round";
-      for (let i = 0; i < 60000; i++) {
+      for (let i = 0; i < 26000; i++) {
         const px = (rnd() - 0.5) * 0.6, py = -0.34 + rnd() * 0.34;
         if (!inBeard(px, py)) continue;
         const edge = sstep(0, 0.04, Math.min(0.29 - Math.abs(px), -0.09 + 0.02 * sstep(0.1, 0.24, Math.abs(px)) - py));
-        x.strokeStyle = rgba(hr, (o.whiskers === "stubble" ? 0.2 : 0.36) * edge); x.lineWidth = 0.0012 + rnd() * 0.0008; x.beginPath();
+        x.strokeStyle = rgba(hr, (o.whiskers === "stubble" ? 0.15 : 0.21) * edge); x.lineWidth = 0.0012 + rnd() * 0.0008; x.beginPath();
         const a = -Math.PI / 2 + (rnd() - 0.5) * 0.8 + px * 2, l = 0.002 + rnd() * 0.002;
         x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
       }
       x.restore();
-    }
-    // a chunky cartoon face: big cheeks, a big nose, friendly eyes and a dark horseshoe that reads from the stands
-    if (o.whiskers === "toon") {
-      both((k) => blob(0.16 * k, -0.06, 0.12, 0.1, "rgba(210,60,55,0.62)"));
-      blob(0, -0.01, 0.05, 0.1, "rgba(255,214,186,0.55)");
-      blob(0, -0.1, 0.055, 0.04, "rgba(170,55,48,0.7)");
-      both((k) => {
-        x.fillStyle = "#f7f3ea"; x.beginPath(); x.ellipse(0.125 * k, 0.055, 0.062, 0.048, 0, 0, TAU); x.fill();
-        x.fillStyle = "#140e0c"; x.beginPath(); x.arc(0.132 * k, 0.05, 0.03, 0, TAU); x.fill();
-        x.fillStyle = "#fff"; x.beginPath(); x.arc(0.12 * k, 0.064, 0.009, 0, TAU); x.fill();
-        x.strokeStyle = "#140e0c"; x.lineWidth = 0.02; x.lineCap = "round";
-        x.beginPath(); x.moveTo(0.05 * k, 0.115); x.quadraticCurveTo(0.13 * k, 0.155, 0.21 * k, 0.1); x.stroke();
-      });
-      x.strokeStyle = "#6a2418"; x.lineWidth = 0.014; x.lineCap = "round";
-      x.beginPath(); x.moveTo(-0.08, -0.175); x.quadraticCurveTo(0, -0.24, 0.08, -0.175); x.stroke();
-      x.fillStyle = "#140e0c";
-      x.beginPath(); x.ellipse(0, -0.12, 0.18, 0.05, 0, 0, TAU); x.fill();
-      both((k) => { x.beginPath(); x.ellipse(0.12 * k, -0.2, 0.042, 0.1, 0.25 * k, 0, TAU); x.fill(); });
     }
     // an old-school horseshoe mustache: a thick bar over the lip that runs down past the corners of the mouth
     if (o.whiskers === "horseshoe") {
@@ -888,7 +884,7 @@
       x.restore();
     });
     // wrap into the head's texture: straight ahead in the middle, out to FACE_TH at the edge; linear colour, fine skin grain
-    const src = x.getImageData(0, 0, W, H).data, T = 1024, out = canvas(T, T), ox = out.getContext("2d"), img = ox.createImageData(T, T), d = img.data;
+    const src = x.getImageData(0, 0, W, H).data, T = 512, out = canvas(T, T), ox = out.getContext("2d"), img = ox.createImageData(T, T), d = img.data;
     const lin = new Float32Array(256); for (let i = 0; i < 256; i++) lin[i] = Math.pow(i / 255, 2.2) * 255;
     for (let py = 0; py < T; py++) for (let px = 0; px < T; px++) {
       const dx = ((px + 0.5) / T - 0.5) * 2, dy = (1 - (py + 0.5) / T - 0.5) * 2, r = Math.hypot(dx, dy), th = Math.min(r, 1) * FACE_TH;
@@ -903,7 +899,7 @@
     ox.putImageData(img, 0, 0); return out;
   }
   const skull = (y, z) => [y > 0.2 ? 0.2 + (y - 0.2) * 0.9 : y, z < 0 ? z * 0.9 : z];
-  function headGeo(chew, stub) {
+  function headGeo() {
     const g = sphere(1, 120, 100);
     const E = (x, x0, sx, y, y0, sy) => Math.exp(-((x - x0) * (x - x0)) / (sx * sx) - ((y - y0) * (y - y0)) / (sy * sy));
     const lineD = (x, y, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1); return Math.hypot(x - ax - vx * t, y - ay - vy * t); };
@@ -913,18 +909,18 @@
         g.u[vi] = 0.5 + (d > 1e-6 ? x / d : 0) * r * 0.5; g.u[vi + 1] = 0.5 + (d > 1e-6 ? y / d : -1) * r * 0.5; }
       const front = sstep(0.05, 0.6, z), ax = Math.abs(x);
       // skull and jaw: a narrower lower face, a defined jaw corner, a flatter underside, flatter back
-      if (y < -0.25) { const k = (-y - 0.25) / 0.75; x *= 1 - 0.34 * k * k * (0.6 + 0.4 * front); z *= 1 - 0.1 * k; }
+      if (y < -0.25) { const k = (-y - 0.25) / 0.75; x *= 1 - 0.6 * k * k * (0.6 + 0.4 * front); z *= 1 - 0.1 * k; }
       if (y < -0.62) y = -0.62 + (y + 0.62) * 0.55;
       [y, z] = skull(y, z);
       x -= 0.045 * E(y, 0.28, 0.18, z, 0.45, 0.2) * Math.sign(x); // temples
       if (z > 0) z += 0.2 * (1 - z) * sstep(0.05, 0.55, z) * (1 - sstep(0.75, 1, ax)) * (y > -0.65 ? 1 : 0.5); // a flatter front to the face, sides turning sharper
-      x += 0.07 * Math.sign(x) * E(y, -0.5, 0.13, z, 0.15, 0.35) * sstep(0.4, 0.7, ax);                     // the corner of the jaw
+      x += 0.025 * Math.sign(x) * E(y, -0.5, 0.13, z, 0.15, 0.35) * sstep(0.4, 0.7, ax);                     // the corner of the jaw
       x += 0.035 * Math.sign(x) * E(y, -0.02, 0.12, z, 0.45, 0.25);                                          // cheekbones, side on
       // the face (front only). yf: features sit higher, eyes at the middle of the head like a real skull
       const yf = y - 0.14;
-      let dz = 0, col = [1, 1, 1];
-      dz += 0.11 * E(ax, 0.36, 0.26, yf, 0.17, 0.055) + 0.06 * E(ax, 0, 0.14, yf, 0.14, 0.06);          // brow ridge and glabella
-      const sock = E(ax, 0.38, 0.15, yf, -0.01, 0.1); dz -= 0.15 * sock;                                    // eye sockets
+      let dz = 0;
+      dz += 0.055 * E(ax, 0.36, 0.26, yf, 0.17, 0.055) + 0.06 * E(ax, 0, 0.14, yf, 0.14, 0.06);          // brow ridge and glabella
+      const sock = E(ax, 0.38, 0.15, yf, -0.01, 0.1); dz -= 0.072 * sock;                                    // eye sockets
       dz += 0.03 * E(ax, 0.38, 0.12, yf, 0.075, 0.025);                                                   // upper lid fold
       dz -= 0.025 * E(ax, 0.36, 0.12, yf, -0.12, 0.03);                                                   // under-eye
       const cheek = E(ax, 0.56, 0.15, yf, -0.17, 0.11); dz += 0.07 * cheek; x += 0.04 * cheek * Math.sign(x) * front; // cheekbones
@@ -942,50 +938,12 @@
       const ml = E(ax, 0, 0.26, yf, -0.515, 0.011); dz -= 0.06 * ml; dz -= 0.03 * E(ax, 0.27, 0.035, yf, -0.52, 0.03); // mouth line, corners
       dz -= 0.03 * E(ax, 0, 0.14, yf, -0.65, 0.035);                                                      // under the lower lip
       dz += 0.12 * E(ax, 0, 0.24, yf, -0.79, 0.09) - 0.012 * E(ax, 0, 0.02, yf, -0.8, 0.05);               // chin, faint cleft
-      if (chew) { const b = E(x, 0.5, 0.2, yf, -0.44, 0.15) * sstep(-0.2, 0.3, z); x += 0.085 * b; z += 0.03 * b; } // a wad of chew in one cheek
       z += dz * front;
-      // shading painted into the skin: socket shadow, nostrils, smile lines, lips, warm cheeks, under the jaw
-      const lip = clamp(ul + ll, 0, 1) * front;
-      let ao = 1 - 0.22 * sock * front - 0.3 * nos * front - 0.15 * nl * front - 0.7 * ml * front;
-      if (y < -0.6) ao *= 0.82 + 0.18 * sstep(-0.1, 0.5, z);
-      // five o'clock shadow: a soft grey-blue darkening over the jaw, chin and upper lip
-      const sx = g.p[o], sy = g.p[o + 1] - 0.14, sz = g.p[o + 2], sa = Math.abs(sx);
-      const beardZone = stub ? sstep(-0.32, -0.42, sy - 0.1 * sstep(0.35, 0.8, sa)) * sstep(-0.45, -0.1, sz) * (1 - E(sa, 0, 0.23, sy, -0.52, 0.065)) * (1 - 0.6 * sstep(-0.8, -0.95, sy)) : 0;
-      col = [ao * (1 - 0.06 * lip) * (1 + 0.05 * cheek * front), ao * (1 - 0.4 * lip) * (1 - 0.03 * cheek * front), ao * (1 - 0.36 * lip)];
-      col = [col[0] * (1 - 0.8 * beardZone), col[1] * (1 - 0.78 * beardZone), col[2] * (1 - 0.68 * beardZone)]; // shadow reads grey-blue on skin
-      { const j = y < -0.6 ? 0.85 + 0.15 * sstep(-0.1, 0.5, z) : 1; col = [j, j, j]; }
-      g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z; g.c[o] = col[0]; g.c[o + 1] = col[1]; g.c[o + 2] = col[2];
+      // The painted texture supplies the fine details. Keep only broad jaw shading here.
+      const shade = y < -0.6 ? 0.85 + 0.15 * sstep(-0.1, 0.5, z) : 1;
+      g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z; g.c[o] = g.c[o + 1] = g.c[o + 2] = shade;
     }
-    return smoothNormals(toonHead(g, !chew && !stub));
-  }
-  // round the skull into an original chunky cartoon head: big cheeks, a friendly brush mustache, simple eyes on the
-  // unpainted heads (the batter and pitcher already wear a painted face). Not a gum-pouch mascot.
-  function toonHead(g, paintEyes) {
-    for (let o = 0; o < g.p.length; o += 3) {
-      let x = g.p[o], y = g.p[o + 1], z = g.p[o + 2];
-      const len = Math.hypot(x, y, z) || 1, sx = x / len, sy = y / len, sz = z / len;
-      const keep = sz > 0.15 && sy < -0.05 ? 0.2 : 0.4;
-      x = x * (1 - keep) + sx * keep; y = y * (1 - keep) + sy * keep; z = z * (1 - keep) + sz * keep;
-      const ax = Math.abs(x);
-      const cheek = Math.exp(-((ax - 0.38) ** 2) / 0.04 - ((y + 0.02) ** 2) / 0.028) * (z > -0.05 ? 1 : 0);
-      x += Math.sign(x || 1) * 0.22 * cheek; z += 0.1 * cheek;
-      const nose = Math.exp(-(ax * ax) / 0.012 - ((y + 0.02) ** 2) / 0.018) * (z > 0.1 ? 1 : 0);
-      z += 0.34 * nose;
-      const yf = y - 0.02;
-      const st = Math.exp(-(ax * ax) / 0.04 - ((yf + 0.32) ** 2) / 0.004) * (z > 0.05 ? 1 : 0);
-      const leg = Math.exp(-((ax - 0.28) ** 2) / 0.008 - ((yf + 0.48) ** 2) / 0.012) * (z > 0.05 ? 1 : 0);
-      z += 0.22 * st + 0.16 * leg; y -= 0.06 * leg;
-      g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z;
-      if (st + leg > 0.25) { g.c[o] = 0.12; g.c[o + 1] = 0.06; g.c[o + 2] = 0.04; }
-      else if (cheek > 0.35) { g.c[o] = Math.min(1.2, g.c[o] * 1.15); g.c[o + 1] *= 0.72; g.c[o + 2] *= 0.68; }
-      if (paintEyes) {
-        const eye = Math.exp(-((ax - 0.2) ** 2) / 0.008 - ((y - 0.08) ** 2) / 0.007) * (z > 0.2 ? 1 : 0);
-        const pupil = Math.exp(-((ax - 0.2) ** 2) / 0.0022 - ((y - 0.07) ** 2) / 0.0025) * (z > 0.35 ? 1 : 0);
-        if (eye > 0.4) { g.c[o] = g.c[o + 1] = g.c[o + 2] = 0.92; }
-        if (pupil > 0.45) { g.c[o] = 0.04; g.c[o + 1] = 0.025; g.c[o + 2] = 0.015; }
-      }
-    }
-    return g;
+    return smoothNormals(g);
   }
   // hair: a thin shell over the skull; a painted mask gives a smooth hairline and fine strands
   const hairLine = (z) => 0.4 + 0.24 * sstep(0.25, 0.6, z) - 0.85 * sstep(-0.25, -0.75, z); // forehead, above the ears, down to the nape
@@ -1017,28 +975,6 @@
     for (let k = 0; k < o.p.length; k++) o.p[k] += o.n[k] * d;
     return o;
   }
-  // facial hair masks on the same sphere layout as the head: an old-school horseshoe mustache over stubble, or a short full beard
-  function faceMask(kind) {
-    const W = 512, H = 512, c = canvas(W, H), x = c.getContext("2d"), img = x.createImageData(W, H);
-    const rnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
-    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-      const u = (px + 0.5) / W, v = 1 - (py + 0.5) / H, t = -Math.PI / 2 + Math.PI * v, r = Math.cos(t);
-      const X = r * Math.cos(u * TAU), Y = Math.sin(t), Z = r * Math.sin(u * TAU), ax = Math.abs(X), yf = Y - 0.14;
-      const strand = 0.5 + 0.5 * Math.sin(X * 260 + yf * 40), grain = rnd(px, py), fuzz = (grain - 0.5) * 0.018;
-      const lips = ax < 0.25 && yf < -0.455 && yf > -0.61 - 0.02 * (ax / 0.25);
-      const jaw = Z > -0.35 && yf < -0.3 + 0.12 * sstep(0.3, 0.75, ax) - (Z < 0.2 ? 0.25 * sstep(0.2, -0.3, Z) : 0) && !lips && !(ax < 0.2 && yf > -0.43);
-      // horseshoe: a thick bar over the upper lip that runs down past the mouth corners
-      const bar = ax < 0.3 && yf < -0.392 - 0.04 * sstep(0.12, 0, ax) + fuzz && yf > -0.475 + fuzz;
-      const legs = ax > 0.225 + fuzz && ax < 0.315 + fuzz && yf < -0.4 && yf > -0.7 + fuzz && Z > 0.4;
-      let a = 0, sh = 0.75 + 0.25 * strand;
-      if (bar || legs) a = 1;
-      else if (kind === "beard" && jaw) { a = grain > 0.12 ? 1 : 0; sh = 0.6 + 0.4 * strand; }
-      const o = (py * W + px) * 4;
-      img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.round(255 * sh); img.data[o + 3] = a * 255;
-    }
-    x.putImageData(img, 0, 0); return c;
-  }
-  // an ear: a flat C-shaped shell with a rim and a hollow
   function earGeo() {
     const g = sphere(1, 18, 14);
     for (let o = 0; o < g.p.length; o += 3) {
@@ -1057,34 +993,6 @@
       x *= 0.78 + 0.22 * Math.sin(Math.min(1, (y + 1) / 1.4) * Math.PI * 0.5) - 0.12 * Math.max(0, y - 0.6);
       g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z;
       const c = z < -0.3 ? 0.35 : 1; g.c[o] = g.c[o + 1] = g.c[o + 2] = c;
-    }
-    return smoothNormals(g);
-  }
-  // a thick dark horseshoe: a bar over the lip and two legs that hang past the mouth. Original; no gum pouch.
-  function stacheGeo() {
-    const bar = sphere(1, 16, 10);
-    for (let k = 0; k < bar.p.length; k += 3) { bar.p[k] *= 0.62; bar.p[k + 1] *= 0.36; bar.p[k + 2] *= 0.34; }
-    const leg = (s) => {
-      const g = sphere(1, 12, 8);
-      for (let k = 0; k < g.p.length; k += 3) { g.p[k] = g.p[k] * 0.16 + s * 0.46; g.p[k + 1] = g.p[k + 1] * 0.42 - 0.28; g.p[k + 2] = g.p[k + 2] * 0.18 + 0.04; }
-      return g;
-    };
-    const curl = (s) => {
-      const g = sphere(1, 10, 8);
-      for (let k = 0; k < g.p.length; k += 3) { g.p[k] = g.p[k] * 0.22 + s * 0.78; g.p[k + 1] = g.p[k + 1] * 0.18 + 0.04; g.p[k + 2] = g.p[k + 2] * 0.2 + 0.1; }
-      return g;
-    };
-    return tint(merge([bar, leg(1), leg(-1), curl(1), curl(-1)]), [0.1, 0.045, 0.025]);
-  }
-  // a cartoon eye: white ball, dark pupil on the front, a catchlight. Vertex colours carry the drawing.
-  function eyeGeo() {
-    const g = sphere(1, 14, 10);
-    for (let k = 0; k < g.p.length; k += 3) {
-      const z = g.p[k + 2], x = g.p[k], y = g.p[k + 1];
-      const pupil = z > 0.2 && x * x + y * y < 0.2;
-      const glint = z > 0.55 && x < -0.08 && y > 0.08;
-      const c = glint ? 1 : pupil ? 0.03 : 0.96;
-      g.c[k] = g.c[k + 1] = g.c[k + 2] = c;
     }
     return smoothNormals(g);
   }
@@ -1288,9 +1196,10 @@
     this.nv = nv; this.p = new Float32Array(nv * 3); this.n = new Float32Array(nv * 3); this.c = new Float32Array(nv * 3).fill(1);
     this.d = new Float32Array(nv * 3); // outward radial direction, to orient normals
     this.u = new Float32Array(nv * 2); this.idx = [];
+    // Secondary grids occupy the next UV tile so the shirt shader can distinguish sleeves.
     for (const g of this.grids) {
-      for (let i = 0; i < g.R; i++) for (let j = 0; j <= g.S; j++) { const k = g.o + i * (g.S + 1) + j; this.u[k * 2] = j / g.S; this.u[k * 2 + 1] = i / (g.R - 1); }
-      for (let i = 0; i < g.R - 1; i++) for (let j = 0; j < g.S; j++) { const a = g.o + i * (g.S + 1) + j, b = a + g.S + 1; this.idx.push(a, b, a + 1, a + 1, b, b + 1); }
+      for (let i = 0; i < g.R; i++) for (let j = 0; j <= g.S; j++) { const k = g.o + i * (g.S + 1) + j; this.u[k * 2] = j / g.S + (g.o ? 2 : 0); this.u[k * 2 + 1] = i / (g.R - 1); }
+      for (let i = 0; i < g.R - 1; i++) for (let j = 0; j < g.S; j++) { const a = g.o + i * (g.S + 1) + j, b = a + g.S + 1; this.idx.push(a, a + 1, b, a + 1, b + 1, b); }
     }
   }
   // path through points with each inner corner rounded (k: fraction of the shorter side used for the bend)
@@ -1364,13 +1273,14 @@
     this.st = st; this.mirror = false; this.pos = [0, 0, 0]; this.yaw = 0; this.role = o.role || "field";
     const m = st.m, mat = (x) => Object.assign({ col: [1, 1, 1], spec: 0.12, shin: 20 }, x);
     const sh = o.shadow !== false;
-    const jersey = mat({ col: look.jersey, mode: look.pin ? 9 : 0, p: [22, 0.85, 0, 0], p2: look.pinCol ? look.pinCol.concat(1) : [0, 0, 0, 0], spec: 0.08 });
+    const jersey = mat({ col: look.jersey, mode: 12, tex: look.shirt, p: [22, look.pin ? 0.85 : 0, 0, 0],
+      p2: look.under.concat(1), spec: 0.05 });
     const pants = mat({ col: look.pants, spec: 0.06 });
     const under = mat({ col: look.under, spec: 0.1 });
     const skin = mat({ col: look.skin, spec: 0.18, shin: 26, surf: 2 });
     const sock = mat({ col: look.socks, spec: 0.05 });
     const cleat = mat({ col: look.cleats, spec: 0.6, shin: 60 });
-    const lid = mat({ col: look.lid, spec: look.lidSpec == null ? 0.9 : look.lidSpec, shin: look.lidShin || 90 });
+    const lid = mat({ col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.08, shin: look.lidShin || 90 });
     const belt = mat({ col: [0.06, 0.06, 0.07], spec: 0.4 });
     st.gloveTex = st.gloveTex || st.r.texture(gloveTex(), true);
     const glove = mat({ col: [1, 1, 1], tex: st.gloveTex, spec: 0.55, shin: 38 });
@@ -1383,40 +1293,21 @@
     surf("jerseyS", [[34, 40], [18, 32], [18, 32]], Object.assign({}, jersey, { surf: 1 }));
     surf("armS", [[38, 20], [38, 20]], Object.assign({}, look.bareArms ? skin : under, { surf: look.bareArms ? 2 : 1 }));
     add("belt", m.tube, belt);
-    const stub = !!look.whiskers, hk = (look.chew ? "c" : "") + (stub ? "s" : "");
-    st.heads = st.heads || {};
-    if (hk && !st.heads[hk]) { const g = headGeo(!!look.chew, stub); st.heads[hk] = { head: st.r.mesh(g) }; }
     add("neck", m.neck, skin);
-    const rosy = (c) => [Math.min(1, c[0] * 1.05 + 0.12), c[1] * 0.62, c[2] * 0.58];
     if (o.face) {
-      if (!st.heads[hk]) { const g = headGeo(!!look.chew, stub); st.heads[hk] = { head: st.r.mesh(g) }; }
       const fk = JSON.stringify([look.skin, look.hair, look.iris, look.whiskers, !!look.eyeBlack]);
       st.faceTex = st.faceTex || {};
       st.faceTex[fk] = st.faceTex[fk] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, iris: look.iris, whiskers: look.whiskers, eyeBlack: look.eyeBlack }), true);
-      add("head", st.heads[hk].head, mat({ col: [0.4, 0.36, 0.32], tex: st.faceTex[fk], spec: 0.03, shin: 6, emis: [0.1, 0.055, 0.035] }));
-    } else add("head", hk ? st.heads[hk].head : m.head, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.04, 0.02, 0.015] }));
-    add("stache", m.stache, mat({ col: [0.07, 0.035, 0.02], spec: 0.02, shin: 4, unlit: true }), false);
-    if (!look.mask) {
-      const eyeMat = mat({ col: [1, 1, 1], spec: 0, shin: 1, unlit: true });
-      const browMat = mat({ col: look.hair || [0.08, 0.04, 0.02], spec: 0, shin: 1, unlit: true });
-      add("eyeL", m.eye, eyeMat, false); add("eyeR", m.eye, eyeMat, false);
-      add("browL", m.sphereLo, browMat, false); add("browR", m.sphereLo, browMat, false);
-      add("nose", m.sphereLo, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.05, 0.025, 0.018] }), false);
-      const cheekMat = mat({ col: rosy(look.skin), spec: 0, shin: 1, unlit: true });
-      add("cheekL", m.sphereLo, cheekMat, false);
-      add("cheekR", m.sphereLo, cheekMat, false);
-    }
+      add("head", m.head, mat({ tex: st.faceTex[fk], surf: 3, spec: 0.035, shin: 24 }));
+    } else add("head", m.head, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.04, 0.02, 0.015] }));
     add("lid", look.helmet ? m.helmet : m.cap, lid); add("brim", m.bill, lid);
     if (look.helmet) add("flap", m.sphere, lid);
     for (const s of ["L", "R"]) {
       add("foot" + s, m.shoe, cleat); add("hand" + s, m.hand, look.batGlove ? mat({ col: look.batGlove, spec: 0.3, surf: 1 }) : skin);
     }
     if (o.face) {
-      const dark = mat({ col: [0.02, 0.015, 0.012], spec: 0.9, shin: 120 }), white = mat({ col: [0.6, 0.58, 0.55], spec: 0.8, shin: 90 });
-      const brow = mat({ col: look.hair || [0.03, 0.02, 0.015], spec: 0.05 }), lip = mat({ col: V.mul(look.skin, 0.62), spec: 0.3 });
       st.hairTex = st.hairTex || st.r.texture(hairMask(), true);
       add("hair", m.hair, mat({ col: look.hair || [0.03, 0.02, 0.015], tex: st.hairTex, alphaTest: 0.5, spec: 0.35, shin: 18 }), false); // no shadow: the clear part of the shell must not darken the face
-      const iris = mat({ col: look.iris || [0.09, 0.045, 0.02], spec: 1.2, shin: 160 });
       for (const sd of ["L", "R"]) {
         add("ear" + sd, m.ear, skin, false); // eyes, brows, lips and eye black are painted onto the head
       }
@@ -1425,9 +1316,7 @@
     if (look.mask) add("mask", m.maskG, mat({ col: [1, 1, 1], spec: 0.6, shin: 50 }));
     if (look.chest) add("chestPad", m.chestG, mat({ col: look.chest, spec: 0.25, shin: 16, surf: 1 }));
     if (look.bat) add("bat", m.bat, mat({ col: look.bat, spec: look.batSpec || 0.7, shin: 70 }));
-    if (look.backTex) add("back", m.quad, mat({ tex: look.backTex, alphaTest: 0.35, spec: 0.05 }), false);
-    if (look.chestTex) add("front", m.quad, mat({ tex: look.chestTex, alphaTest: 0.35, spec: 0.05 }), false);
-    if (look.capTex && !look.helmet) add("capMark", m.quad, mat({ tex: look.capTex, alphaTest: 0.35, spec: 0.1 }), false);
+    if (look.capTex) add("capMark", m.quad, mat({ tex: look.capTex, alphaTest: 0.35, spec: 0.1 }), false);
     this.look = look;
   }
   const PP = Person.prototype;
@@ -1458,9 +1347,13 @@
     let shL = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, 0.8), V.mul(f, 0.04)));
     let shR = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, -0.8), V.mul(f, 0.04)));
     const neck = V.add(spine, V.mul(u, 1.88));
-    const hy = Q.head || 0, hfwd = V.norm(V.add(V.mul(f, Math.cos(hy)), V.mul(l, Math.sin(hy)))), hl2 = V.norm(V.cross(u, hfwd));
-    const head = V.add(V.add(neck, V.mul(u, 0.55)), V.mul(hfwd, 0.04));
-    const HS = 1.48, hl2s = V.mul(hl2, HS), us = V.mul(u, HS), hfs = V.mul(hfwd, HS); // a big cartoon head that still fits the broadcast frame
+    // Keep the gaze level as the shoulders rotate through a delivery or swing.
+    const hy = Q.head || 0;
+    const headUp = V.norm(V.lerp(u, up, this.role === "batter" ? 0.72 : 0.48));
+    const gaze = V.add(V.mul(f, Math.cos(hy)), V.mul(l, Math.sin(hy)));
+    const hl2 = V.norm(V.cross(headUp, gaze)), hfwd = V.cross(hl2, headUp);
+    const head = V.add(V.add(neck, V.mul(u, 0.51)), V.mul(hfwd, 0.04));
+    const HS = 1.17, hl2s = V.mul(hl2, HS), us = V.mul(headUp, HS), hfs = V.mul(hfwd, HS);
     // hands
     let hL, hR;
     if (bat) { // both hands on the handle
@@ -1497,30 +1390,19 @@
       frame(this["foot" + s], V.add(V.add(ank, [0, -0.19, 0]), V.mul(fd, 0.24)), V.mul(fl, 0.2), V.mul(fd, 0.58), [0, 0.17, 0]);
     }
     frame(this.belt, V.add(spine, V.mul(u, -0.04)), V.mul(V.norm(V.lerp(hl, l, 0.3)), 0.475), V.mul(u, 0.15), V.mul(V.norm(V.lerp(hf, f, 0.3)), 0.335));
-    seg(this.neck, neck, V.add(neck, V.mul(u, 0.5)), 0.3);
-    frame(this.head, head, V.mul(hl2s, 0.34), V.mul(us, 0.42), V.mul(hfs, 0.4));
-    if (this.hair) frame(this.hair, head, V.mul(hl2s, 0.34), V.mul(us, 0.42), V.mul(hfs, 0.4));
-    const onFace = (fx, fy, fz) => V.add(head, V.add(V.mul(hl2s, fx), V.add(V.mul(us, fy), V.mul(hfs, fz))));
-    if (this.stache) { // a dark horseshoe under the nose, wide enough to read from behind the plate
-      frame(this.stache, onFace(0, -0.28, 0.4), V.mul(hl2, 0.86), V.mul(u, 0.5), V.mul(hfwd, 0.34));
-    }
-    if (this.eyeL) {
-      for (const [sd, k] of [["L", 1], ["R", -1]]) {
-        frame(this["eye" + sd], onFace(0.16 * k, 0.12, 0.44), V.mul(hl2, 0.13), V.mul(u, 0.12), V.mul(hfwd, 0.09));
-        frame(this["brow" + sd], onFace(0.16 * k, 0.22, 0.4), V.mul(hl2, 0.16), V.mul(u, 0.04), V.mul(hfwd, 0.04));
-      }
-      frame(this.nose, onFace(0, -0.02, 0.48), V.mul(hl2, 0.11), V.mul(u, 0.16), V.mul(hfwd, 0.18));
-      frame(this.cheekL, onFace(0.22, -0.08, 0.38), V.mul(hl2, 0.16), V.mul(u, 0.13), V.mul(hfwd, 0.12));
-      frame(this.cheekR, onFace(-0.22, -0.08, 0.38), V.mul(hl2, 0.16), V.mul(u, 0.13), V.mul(hfwd, 0.12));
-    }
-    if (this.whisk) frame(this.whisk, head, V.mul(hl2s, 0.34), V.mul(us, 0.42), V.mul(hfs, 0.4));
-    frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.18 : 0.17)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.8 : 0.86), V.mul(us, this.look.helmet ? 0.92 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
+    seg(this.neck, V.sub(neck, V.mul(u, 0.12)), V.add(neck, V.mul(u, 0.5)), 0.185);
+    // Keep the skull, hairline and ears together as proportions vary across the roster.
+    const width = this.look.faceWidth ?? 0.319;
+    const height = this.look.faceHeight ?? 0.434;
+    frame(this.head, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
+    if (this.hair) frame(this.hair, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
+    frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.75 : Math.max(0.79, width * 2.55)), V.mul(us, this.look.helmet ? 0.92 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
     if (this.capMark) { // the letters on the cap's front panel, tipped back with the crown
-      const cf = V.norm(V.add(hfs, V.mul(us, 0.42)));
-      frame(this.capMark, V.add(V.add(head, V.mul(us, 0.42)), V.mul(hfs, 0.47)), V.mul(hl2s, 0.34 * (this.mirror ? -1 : 1)), V.mul(V.norm(V.cross(cf, hl2s)), 0.3), V.mul(cf, 1));
+      const cf = V.norm(V.add(hfs, V.mul(us, this.look.helmet ? 0.14 : 0.32)));
+      frame(this.capMark, V.add(V.add(head, V.mul(us, 0.323)), V.mul(hfs, this.look.helmet ? 0.48 : 0.427)), V.mul(hl2s, 0.34 * (this.mirror ? -1 : 1)), V.mul(V.norm(V.cross(cf, hl2s)), 0.3), V.mul(cf, 1));
     }
-    const brimFwd = this.look.helmet ? 0.42 : 0.46;
-    frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd)), V.mul(us, this.look.helmet ? 0.28 : 0.3)), V.mul(hl2s, 0.46), V.mul(us, 0.03), V.mul(hfs, this.look.helmet ? 0.12 : 0.14));
+    const brimFwd = this.look.helmet ? 0.45 : 0.435;
+    frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd)), V.mul(us, 0.215)), V.mul(hl2s, 0.55), V.mul(us, 0.03), V.mul(hfs, 0.27));
     if (this.flap) { // ear flap on the side facing the pitcher (the batter's front side)
       const side = this.look.flapSide || 1;
       frame(this.flap, V.add(V.add(V.add(head, V.mul(hl2s, 0.27 * side)), V.mul(us, -0.12)), V.mul(hfs, -0.04)), V.mul(hl2s, 0.08), V.mul(us, 0.25), V.mul(hfs, 0.22)); // hugs the helmet over the ear
@@ -1528,7 +1410,7 @@
     if (this.earL) { // ears (the rest of the face is painted on)
       const at = (fx, fy, fz) => V.add(V.add(V.add(head, V.mul(hl2s, fx)), V.mul(us, fy)), V.mul(hfs, fz));
       for (const [sd, k] of [["L", 1], ["R", -1]]) {
-        frame(this["ear" + sd], at(0.305 * k, 0.03, -0.04), V.mul(hl2s, 0.05 * k), V.mul(us, 0.105), V.mul(hfs, 0.065));
+        frame(this["ear" + sd], at((width - 0.012) * k, -0.012, -0.04), V.mul(hl2s, 0.05 * k), V.mul(us, 0.105), V.mul(hfs, 0.065));
       }
     }
     if (this.mask) frame(this.mask, V.add(V.add(head, V.mul(hfs, 0.38)), V.mul(us, -0.03)), V.mul(hl2s, 1.05), V.mul(us, 1.0), V.mul(hfs, 1.05));
@@ -1545,16 +1427,6 @@
       this.gloveW = W(o); // the pocket, so a catch can put the ball in the glove instead of beside it
     }
     if (this.bat && bat) { this.batEnds = [W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88)))]; set(this.bat, segment(this.batEnds[0], this.batEnds[1], 1)); }
-    // jersey lettering: back reads correctly from behind, chest from the front, mirrored or not
-    const flip = this.mirror ? -1 : 1;
-    if (this.back) {
-      const o = V.add(V.add(spine, V.mul(u, 1.28)), V.mul(f, -0.4));
-      set(this.back, M.basis(W(o), V.mul(Wd(V.mul(l, -1)), 0.92 * flip), Wd(V.mul(u, 0.92)), Wd(V.mul(f, -1))));
-    }
-    if (this.front) {
-      const o = V.add(V.add(spine, V.mul(u, 1.3)), V.mul(f, 0.43));
-      set(this.front, M.basis(W(o), V.mul(Wd(l), 0.95 * flip), Wd(V.mul(u, 0.3)), Wd(f)));
-    }
     this.sculpt({ pel, spine, u, f, l, hf, hl, neck, legs: [[hipL, kneeL, ankL], [hipR, kneeR, ankR]], arms: [[shL, elL, hL, 1], [shR, elR, hR, -1]] });
     this.handsW = { L: W(hL), R: W(hR) };
     this.headW = W(head);
@@ -1611,7 +1483,7 @@
     // torso: waist to neck, twisting from the hips to the chest, broad shoulders and a fuller chest
     const base = W(V.add(J.spine, V.mul(J.u, -0.06))), nk = W(V.add(J.neck, V.mul(J.u, 0.1)));
     Je.sweep(0, (t) => V.lerp(base, nk, t), (t) => V.norm(V.lerp(hf, f, sstep(0, 0.75, t))), (t) => {
-      const dep = (0.31 + 0.07 * bump(t, 0.58, 0.22) - 0.12 * sstep(0.86, 1, t)) * 1.14;
+      const dep = (0.31 + 0.07 * bump(t, 0.58, 0.22) - 0.097 * sstep(0.86, 1, t)) * 1.14;
       const wid = (0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.15 * sstep(0.5, 0.8, t) - 0.12 * sstep(0.8, 0.93, t) - 0.3 * sstep(0.9, 1, t)) * 1.28;
       return [dep, wid, 0.03 * bump(t, 0.6, 0.15) - 0.02 * bump(t, 0.85, 0.1), 0, 2 + 0.45 * bump(t, 0.7, 0.12), 1 - 0.18 * bump(t, 0.78, 0.07)];
     }, (t, a) => 0.1 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
@@ -1629,13 +1501,13 @@
       const pts = [W(V.add(V.add(sh, V.mul(J.l, -0.3 * side)), V.mul(J.u, -0.06))), W(V.add(sh, V.mul(J.u, -0.04))), W(el), W(wrist)], path = bentPath(pts, 0.6);
       const mid = V.lerp(pts[1], pts[3], 0.5), ef = V.sub(pts[2], mid), ref = V.len(ef) > 0.05 ? V.norm(ef) : V.mul(u, -1);
       Ar.sweep(k, path, () => ref, (t) => {
-        const r = 0.2 - 0.05 * (1 - sstep(0.05, 0.2, t)) + 0.03 * bump(t, 0.2, 0.07) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.045 * bump(t, 0.7, 0.07) - 0.085 * sstep(0.75, 1, t);
+        const r = 0.105 + 0.095 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.045 * bump(t, 0.7, 0.07) - 0.085 * sstep(0.75, 1, t);
         return [r, r * 0.92, 0.02 * bump(t, 0.3, 0.08), 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
       }, (t, a) => 0.1 * ab(a, 0, 0.8) * bump(t, 0.34, 0.09) + 0.14 * ab(a, Math.PI, 0.7) * bump(t, 0.37, 0.07) + 0.16 * ab(a, 0, 0.3) * bump(t, 0.575, 0.022)
         + 0.12 * ab(a, Math.PI * 0.65, 0.6) * bump(t, 0.66, 0.06) + 0.08 * ab(a, -Math.PI * 0.4, 0.6) * bump(t, 0.68, 0.07)
         + 0.045 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.02 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
       (t, a) => 1 - 0.3 * ab(a, Math.PI, 0.6) * bump(t, 0.56, 0.03) - 0.25 * ab(a, Math.PI / 2 * side, 0.8) * bump(t, 0.12, 0.06) - 0.22 * Math.max(0, -Math.sin(a * 3 + t * 60)) * bump(t, 0.53, 0.045), true);
-      Je.sweep(1 + k, (t) => path(t * 0.38), () => ref, (t) => { const r = 0.11 + 0.14 * sstep(0, 0.32, t) - 0.015 * t; return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
+      Je.sweep(1 + k, (t) => path(t * 0.42), () => ref, (t) => { const r = 0.183 + 0.097 * sstep(0, 0.29, t) - 0.016 * t; return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
         (t, a) => 0.07 * Math.sin(a * 4 + t * 7) * t + 0.05 * Math.sin(a * 7) * bump(t, 1, 0.12), (t, a) => 1 - 0.18 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
     });
     for (const sf of [P, Sk, Je, Ar]) { sf.normals(); this.st.r.updateMesh(sf.mesh, sf.p, sf.n, sf.c); }
@@ -1665,29 +1537,49 @@
     const r = this.r, h = hexL, team = c.team, opp = c.opp;
     this.home = team; this.teamA = h(team.a); this.teamB = h(team.b); this.teamAs = TM.hex(team.a); this.teamBs = TM.hex(team.b);
     const fill = team.house ? "#1b2f6b" : team.a, edge = team.house ? "#ffb000" : team.b;
-    const backTex = r.texture(backDecal(c.name || "", c.number == null ? 27 : c.number, fill, edge), true);
-    // home whites carry the club's home wordmark; the visitors wear road greys with their road lettering
-    const chestTex = team.hw === "" ? null : r.texture(chestDecal(team.hw || team.name, fill, edge, team.st), true);
-    const oppChest = r.texture(chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st), true);
-    const oppCap = opp.cap ? r.texture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st), true) : null;
+    // The torso seam runs down the button placket. Split the front print across it.
+    for (const texture of this.kitTextures || []) r.gl.deleteTexture(texture);
+    this.kitTextures = [];
+    const kitTexture = (cv) => {
+      const tex = r.texture(cv, true);
+      this.kitTextures.push(tex);
+      return tex;
+    };
+    const shirt = (front, back) => {
+      const cv = canvas(1024, 512), ctx = cv.getContext("2d");
+      if (front) for (const seam of [0, 1024]) ctx.drawImage(front, seam - 150, 111, 300, 104);
+      if (back) ctx.drawImage(back, 380, 89, 264, 295);
+      return kitTexture(cv);
+    };
+    const back = backDecal(c.name || "", c.number ?? 27, fill, edge);
+    const front = team.hw === "" ? null : chestDecal(team.hw || team.name, fill, edge, team.st);
+    const homeShirt = shirt(front, back);
+    const runnerShirt = shirt(front);
+    const roadShirt = shirt(chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st));
+    const homeCap = kitTexture(capDecal(team.cap || "D", "#f4f2ec", team.b, team.st));
+    const oppCap = opp.cap ? kitTexture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st)) : null;
     // the park is the home club's: its outfield wall colour (Fenway green, Dodger blue, Wrigley's ivy, the Giants' brick)
     if (this.dugRoof) this.dugRoof.col = V.mul(h(team.a), 0.85); // the dugout roofs in the home club's colour
     if (this.wallMat) { const wc = hexL(team.wall || "#0d3321"); this.wallMat.col = team.ivy ? [0.06, 0.16, 0.04] : V.mul(wc, 1); this.wallMat.p = team.ivy ? [3, 0, 0, 0] : [1, 0, 0, 0]; }
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
     this.batter = new Person(this, this.lookFor(team, true, {
-      helmet: true, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), backTex, chestTex, skin: 4, eyeBlack: true, whiskers: "toon", hair: HAIRS[2],
+      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, skin: 4, eyeBlack: true, whiskers: "stubble", hair: HAIRS[2],
     }), { role: "batter", face: true });
-    const oppLook = (k) => this.lookFor(opp, false, { mitt: true, chestTex: oppChest, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a), whiskers: "toon", hair: HAIRS[k % HAIRS.length] });
+    const oppLook = (k) => this.lookFor(opp, false, {
+      mitt: true, shirt: roadShirt, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a),
+      faceWidth: [0.295, 0.32, 0.308, 0.327][k % 4], faceHeight: [0.46, 0.425, 0.444][k % 3],
+      whiskers: [null, "stubble", "horseshoe"][k % 3], hair: HAIRS[k % HAIRS.length],
+    });
     this.oppA = h(opp.a);
     this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0] }), { role: "pitcher", face: true });
-    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(opp.a), chestTex: null, whiskers: null }), { role: "catcher" });
+    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(opp.a), shirt: null, whiskers: null }), { role: "catcher" });
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump" });
     this.fielders = [];
     for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, oppLook(k + 4), { role: "field", face: true, shadow: k < 4 }));
     // base runners: your club, batting helmets on, one for each base
-    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(team, true, { helmet: true, lid: h(team.a), chestTex, skin: (k + 1) % SKINS.length, batGlove: h(team.b), whiskers: "toon", hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
+    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(team, true, { helmet: true, capTex: homeCap, lid: h(team.a), shirt: runnerShirt, skin: (k + 1) % SKINS.length, batGlove: h(team.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
     this.runners.forEach((p) => p.hide(true));
     this.cast = this.items.slice(before);
     this.gear = c.gear;

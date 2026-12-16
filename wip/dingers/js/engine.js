@@ -394,7 +394,7 @@
   void main(){
     vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; // mirrored models get a clockwise front face, so this holds for them too
     vec3 base=uColor*vC; float spec=uSpec, shin=uShin; vec3 em=uEmis; float alpha=1.;
-    if(uUseTex==1){ vec4 t=texture(uTex,vU); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
+    if(uUseTex==1 && uMode!=12){ vec4 t=texture(uTex,vU); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
     if(uMode==1){ base=field(vec2(vW.x,-vW.z),spec); shin=24.; }
     else if(uMode==2){ float e; base=crowd(vU,e); em+=e>6.5?vec3(1.,.97,.92)*4.5*(e-7.):base*e; spec=.02; }
     else if(uMode==3){ o=vec4(sky(normalize(vW-uCam))*uOut,1.); return; } // alpha: how far away (1 = sky), for the focus blur
@@ -419,6 +419,16 @@
       float veil=.2; float k=smoothstep(.25,.6,max(fw.x,fw.y));
       alpha=mix(cord*.9,veil,k)*uP.z; base=vec3(.34,.35,.37); spec=.5; shin=30.; }
     else if(uMode==9){ float s=line(fract(vU.x*uP.x)-.5,.05)*(1.-smoothstep(.15,.4,fwidth(vU.x*uP.x))); base=mix(base, uP2.rgb, s*uP.y); }
+    else if(uMode==12){
+      bool sleeve=vU.x>1.5;
+      float stripe=line(fract(vU.x*uP.x)-.5,.05)*(1.-smoothstep(.15,.4,fwidth(vU.x*uP.x)));
+      float trim=sleeve ? line(vU.y-.91,.043)+line(vU.y-.985,.012) : smoothstep(.961,.972,vU.y);
+      base=mix(base,uP2.rgb*vC,max(trim,stripe*uP.y));
+      if(!sleeve && uUseTex==1){
+        vec4 ink=texture(uTex,vU);
+        base=mix(base,pow(ink.rgb,vec3(2.2))*vC,ink.a);
+      }
+    }
     else if(uMode==10){ vec2 g=floor(vU*vec2(uP.x,uP.y)); vec2 f=fract(vU*vec2(uP.x,uP.y));
       if(uP.z<.5){ float lit=step(.55,h21(g+floor(uTime*.05+h21(g)*3.)));
         float w=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.75); base=vec3(.03,.035,.05); em=vec3(1.,.82,.55)*lit*w*1.6; }
@@ -457,10 +467,15 @@
     vec3 c=base*(amb+uL1C*d1*sh+uL2C*d2)+uL1C*s1*sh+uL2C*s2+em;
     c+=fr*uSky*.35*(1.-step(.5,float(uMode==1)));
     // High blue-white backlight picks out the shoulders and cap against the stands.
-    if(uSurf>0){
+    if(uSurf==2){
       float edge=pow(1.-clamp(dot(N,Vd),0.,1.),2.5);
       float back=max(dot(N,normalize(vec3(.55,.76,-.62))),0.);
       c+=vec3(.32,.50,.78)*edge*back;
+    }
+    if(uSurf==1) c=mix(c,base*(amb+.82*uL1C*d1*sh+.76*uL2C*d2),.75);
+    if(uSurf==3){
+      // Soft fill under the bill keeps the eyes readable in a dugout close-up.
+      c=base*(vec3(.42,.39,.38)+.54*uL1C*max(0.,.45+.55*n1)*mix(.55,1.,sh)+.48*uL2C*d2);
     }
     if(uMode==8) c+=base*.32;
     if(uSurf==1) c+=base*uL1C*pow(1.-max(dot(N,Vd),0.),3.)*.22*sh;                       // cloth sheen at the edges
