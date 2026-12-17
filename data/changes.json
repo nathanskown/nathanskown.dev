@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-17T02:30:12+00:00",
+ "updated": "2026-12-17T03:28:47+00:00",
  "items": [
+  {
+   "at": "2026-12-17T03:27:47+00:00",
+   "msg": "Dingers: deep flies score the runner, and stay on screen until they're caught"
+  },
   {
    "at": "2026-12-17T02:29:27+00:00",
    "msg": "Dingers round two: daily derby with a leaderboard, road trip, bat only, evener days"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-16T01:24:01+00:00",
    "msg": "Catch the branch up with the live site again, and keep the new cartoon faces."
-  },
-  {
-   "at": "2026-12-16T01:19:55+00:00",
-   "msg": "Give the ballplayers a big cartoon face, and catch this branch up with the live site."
   }
  ]
 }
