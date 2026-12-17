@@ -73,9 +73,16 @@
   }
   // the home screen's Career button: "Continue" with your name and level once a career exists
   function homeBtn() {
-    const s = $("careerBtn") && $("careerBtn").querySelector("small"); if (!s) return;
+    if (!$("careerBtn")) return;
     const c = sandbox ? load() : car;
-    s.textContent = c && c.p && c.stage !== "retired" ? `Continue · ${c.p.name}, ${c.level === "COL" ? "college" : C.LV[c.level].name}` : "New · college to the Hall of Fame";
+    $("careerBtn").querySelector("span").textContent = c ? c.stage === "retired" ? "View career" : c.game ? "Resume game" : "Continue career" : loadNote ? "Recover career" : "Start a career";
+    $("careerHero").textContent = c ? c.p.name : "From campus to the majors.";
+    $("careerPitch").textContent = c ? `${c.year} · ${C.LV[c.level].name} · ${P.teamName(P.myTeam(c))}` : "Build your hitter. Three games to impress the scouts.";
+    $("careerSlotNo").textContent = "Slot " + active + " / 3";
+    if (c && c.stage !== "retired") {
+      const goal = c.daily?.day === L.dayKey() && c.daily.list.find(x=>!x.done);
+      $("careerPitch").textContent += goal ? ` · Today: ${goal.t} (${goal.p}/${goal.n})` : c.ready && c.level !== "MLB" ? ` · ${c.ready.pct}% ready for promotion` : "";
+    }
   }
   // keep a career's short story when it ends or is replaced
   function toHall(c) { if (!c || !c.p) return; const H = json(LSH, []), s = C.summary(c); const i = H.findIndex((x) => x.id === s.id); if (i >= 0) H[i] = s; else H.push(s); if (H.length > 30) H.shift(); return put(LSH, JSON.stringify(H)); }
@@ -142,6 +149,26 @@
     homeBtn();
     open();
   };
+  const guide = [
+    ["Your first three games","Pick a college and play three showcase games. Scouts weigh your results, quality of contact and tools when the draft comes around.","Play the featured at-bats. Your swing timing is always yours."],
+    ["Build a hitter","Pick a training focus after games. Contact helps simulated singles, Power helps extra-base hits and Eye helps walks.","After three featured games, visit Player → Skill tree. Spend one point per skill or save it for later."],
+    ["Earn the call","Check Home for your promotion report. Performance matters most. Manager trust and scout reputation each contribute up to 15 points.","Complete team objectives and take the manager’s challenges seriously. A hit isn’t the only way to get on base."],
+    ["Back your teammates","Defend a teammate in the feed to raise chemistry and leadership. Being liked can complete a clubhouse objective worth five promotion points.","After five seasons of MLB service, positive chemistry and at least 52 Leadership can earn you the captaincy. Chemistry also counts toward your Hall case."],
+    ["Keep the memories","Visit Player → My cards for your latest stats and milestone jerseys. Send a friend the card and a link to start their own career.","Your three saves live in this browser. Export each one in More → Settings before switching devices."]
+  ];
+  let step = 0;
+  function showGuide(i=0) {
+    step=i;
+    const [title,detail,tip]=guide[i];
+    $("guideHeading").textContent=title; $("guideDetail").textContent=detail; $("guideTip").textContent=tip;
+    $("guideStep").textContent=`Career guide · ${i+1} / ${guide.length}`;
+    $("guideBack").disabled=!i; $("guideNext").textContent=i===guide.length-1 ? "Done" : "Next";
+    if (!$("careerGuide").open) $("careerGuide").showModal();
+    $("careerGuide").scrollTop=0;
+  }
+  $("guideBack").onclick=()=>showGuide(step-1);
+  $("guideNext").onclick=()=>step===guide.length-1 ? $("careerGuide").close() : showGuide(step+1);
+  $("careerGuideBtn").onclick=()=>showGuide();
   function open() { view = null; A.setNo("Career"); A.show("career"); dress(); boardUp(); render(); }
   function render() {
     const b = body(); b.scrollTop = 0; $("career").classList.remove("is-look");
@@ -182,10 +209,11 @@
       ${loadNote ? `<p class="cr-warn">${esc(loadNote)}</p>` : ""}
       ${loadNote && recovery() ? '<button type="button" class="dg-btn" data-a="recover">Restore last backup</button>' : ""}
       <p class="cr-lead">Three games to impress the scouts. A lifetime to reach the Hall.</p>
+      <button type="button" class="dg-cta" data-a="create">Create your player</button>
+      <button type="button" class="dg-btn" data-a="guide">Career guide · Five quick tips</button>
       <ol class="cr-steps"><li><b>Showcase</b> Three college games decide your draft spot.</li><li><b>The minors</b> Rookie ball to Triple-A. Earn each promotion: the farm director tells you exactly where you stand.</li><li><b>The big leagues</b> Full seasons, the playoff race, the postseason, awards and contracts.</li><li><b>The long run</b> Aging, a farewell season, retirement and the Hall.</li></ol>
       <p class="cr-note">Along the way: a rival pitcher who's had your number since college, a reporter who's never impressed, a roommate with habits, sponsors, a shop, a scrapbook, trophies and cutscenes you can always skip.</p>
       <p class="cr-note">You play the at-bats that matter. Your swing decides them, exactly like the rest of the game. Saved on this device only (backups in More, Settings). Free, and it stays free.</p>
-      <button type="button" class="dg-cta" data-a="create">Create your player</button>
       ${H.length ? `<p class="cr-note">${H.length} earlier career${H.length > 1 ? "s" : ""} on this device: you'll find ${H.length > 1 ? "them" : "it"} in More, Hall.</p>` : ""}`;
   }
   const RH_ONLY = ["C", "2B", "SS", "3B"];
@@ -293,6 +321,7 @@
         <p class="cr-note">Simulating often lowers simulated results. Your own swings stay the same.</p>`}</section>
       <ol class="cr-route" aria-label="Path to the majors">${path}</ol>
       ${recent ? `<div class="cr-recent" aria-label="Recent games">${recent}</div>` : ""}
+      <div class="cr-grid2"><button type="button" class="dg-btn" data-a="skills">Skill tree · ${L.skillTree(car).points} pts</button><button type="button" class="dg-btn" data-a="guide">Career guide</button></div>
       ${chips()}
       ${car.injury ? `<p class="cr-warn">${car.injury.rest ? `On the injured list (${esc(car.injury.part)}).` : `Playing through a sore ${esc(car.injury.part)}: less pop for about ${car.injury.games} more games.`}</p>` : ""}
 ` : ""}
@@ -604,17 +633,27 @@
   function renderShare() {
     const s = shareView;
     body().innerHTML = `${head("Share", s.kind === "mem" && s.m ? s.m.title : "Your card")}
-      <img class="cr-share-img" src="${s.url}" alt="${esc(s.text)}" width="540" height="675">
+      <label for="crEdition" class="cr-lbl">Choose a card</label>
+      <select class="cr-sel" id="crEdition"><option value="">Current player</option>${car.retired ? `<option value="retired" ${s.kind==="retire"?"selected":""}>Career summary</option>` : ""}
+      ${car.book.slice().reverse().map(m=>`<option value="${esc(m.id)}" ${m.id===s.m?.id ? "selected":""}>${m.y} · ${esc(m.title)}${m.card ? "" : " · Story"}</option>`).join("")}</select>
+      ${s.url ? `<img class="cr-share-img" src="${s.url}" alt="${esc(s.text)}" width="540" height="675">` : ""}
       <p class="cr-note">${esc(s.text)}</p>
       ${navigator.share ? `<button type="button" class="dg-cta" data-a="shareGo">Share</button>` : ""}
-      <a class="dg-btn cr-dl" href="${s.url}" download="dingers-career.png">Download the image</a>
-      <button type="button" class="dg-btn" data-a="shareCopy">Copy the words</button><p class="cr-note" id="crShareMsg" role="status"></p>
+      ${s.url ? `<a class="dg-btn cr-dl" href="${s.url}" download="dingers-career.png">Download the image</a>` : ""}
+      <button type="button" class="dg-btn" data-a="shareCopy">Copy text &amp; game link</button><p class="cr-note" id="crShareMsg" role="status"></p>
       <button type="button" class="dg-btn" data-a="shareDone">Done</button>`;
   }
   function share(kind, id) {
-    const m = kind === "mem" ? car.book.find((x) => x.id === id) : null;
+    const m = kind === "mem" || kind === "stage" ? car.book.find((x) => x.id === id) : null;
     let url = ""; try { url = P.shareCanvas(car, kind, m).toDataURL("image/png"); } catch (e) { url = ""; }
-    shareView = { kind, m, url, text: P.shareText(car, kind, m) }; render();
+    const text = P.shareText(car,kind,m) + "\nStart your own career https://nathanskown.dev/wip/dingers/?career=1";
+    // Prepare the attachment before the tap so mobile browsers retain the user gesture.
+    const current = shareView = { kind, m, url, text };
+    if (url && navigator.share && navigator.canShare) {
+      const bytes=Uint8Array.from(atob(url.split(",")[1]),ch=>ch.charCodeAt(0));
+      current.file = new File([bytes],"dingers-career.png",{type:"image/png"});
+    }
+    render();
   }
 
   /* ---------- the preview tools' sandbox ---------- */
@@ -660,6 +699,17 @@
       loadNote = "";
       return open();
     }
+    if (a === "guide") return showGuide();
+    if (a === "skills") { tab="player"; render(); $("skillTree")?.scrollIntoView({block:"center"}); return; }
+    if (a === "learn") {
+      const node=L.skillTree(car).branches.flatMap(b=>b.nodes).find(n=>n.id===v);
+      if (!node?.available || !confirm(`Spend one point on ${node.name}? This choice is permanent.`)) return;
+      if (L.learn(car,v)) {
+        save(); render();
+        $("skillTree")?.scrollIntoView({block:"center"});
+      }
+      return;
+    }
     if (a === "slots") return showSlots();
     if (a === "create") {
       if (loadNote && !form && (!confirm("Start over? The unreadable save will be set aside on this device.") || !put(LS + ".unreadable", get(LS)))) return;
@@ -687,7 +737,13 @@
     } // a fresh simulated at-bat: the sim plays it safe, so this is never a way around a tough count
     if (a === "final") return finish();
     if (a === "hub") { view = car.game ? "hub" : null; tab = "home"; return render(); }
-    if (a === "train") { C.train(car, v); view = null; save(); return render(); }
+    if (a === "train") {
+      const value = () => v==="spd" ? car.r.spd : L.dev(car,v==="eye" ? "dis" : v);
+      const before = value();
+      C.train(car, v);
+      note = v==="rest" ? "Rest day · Recovery work complete" : `${C.TRAIN.find(x=>x[0]===v)[1]} training · ${before.toFixed(1)} → ${value().toFixed(1)}`;
+      view = null; save(); return render();
+    }
     if (a === "go") { view = null; return render(); }
     if (a === "choose") { C.resolve(car, b.dataset.id, v); save(); view = null; return render(); }
     if (a === "offer") { C.answerOffer(car, v); save(); view = null; return render(); }
@@ -714,11 +770,17 @@
     if (a === "retireNo") { ui.retireAsk = false; return render(); }
     if (a === "retire") { ui.retireAsk = false; if (!backup()) return alert("Could not back up your career."); C.retire(car); save(); if (!sandbox) toHall(car); return render(); }
     if (a === "newCareer") { if (!sandbox) { if (!archive()) return; } car = null; form = null; tab = "home"; view = null; if (!sandbox) { try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } dress(); return render(); }
-    if (a === "share") return share(v, b.dataset.id);
+    if (a === "share") return share(v==="mem" && car.book.some(x=>x.id===b.dataset.id && x.card) ? "stage" : v, b.dataset.id);
     if (a === "shareDone") { shareView = null; return render(); }
     if (a === "shareCopy") { const t = shareView.text; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $("crShareMsg").textContent = "Copied."; }, () => { $("crShareMsg").textContent = t; }); return; }
     if (a === "shareGo") {
-      const s = shareView; fetch(s.url).then((r) => r.blob()).then((bl) => { const f = new File([bl], "dingers-career.png", { type: "image/png" }); return navigator.canShare && navigator.canShare({ files: [f] }) ? navigator.share({ files: [f], text: s.text }) : navigator.share({ text: s.text }); }).catch(() => { const m = $("crShareMsg"); if (m) m.textContent = "Sharing didn't work here. Download the image instead."; });
+      const s = shareView;
+      const data = {text:s.text};
+      if (s.file && navigator.canShare?.({files:[s.file]})) data.files=[s.file];
+      navigator.share(data).catch(err => {
+        const msg=$("crShareMsg");
+        if (msg && err.name !== "AbortError") msg.textContent="Try downloading the image and copying the game link.";
+      });
       return;
     }
     if (a === "pref") { prefs[b.dataset.k] = v; put(LSP, JSON.stringify(prefs)); const y = body().scrollTop; render(); body().scrollTop = y; return; }
@@ -750,6 +812,13 @@
     car = c; tab = "home"; dressedFor = ""; dress(); render();
   }
   document.addEventListener("change", (e) => {
+    if (e.target.id === "crEdition") {
+      if (e.target.value==="retired") return share("retire");
+      const m=car.book.find(x=>x.id===e.target.value);
+      share(m ? m.card ? "stage" : "mem" : "card",m?.id);
+      $("crEdition").focus();
+      return;
+    }
     if (e.target.id !== "crFileIn" || !e.target.files || !e.target.files[0]) return;
     const f = e.target.files[0]; if (f.size > 4e6) { $("crCodeMsg").textContent = "That file is too big to be a backup."; return; }
     const input = e.target, target = KEY;
@@ -764,5 +833,8 @@
     e.preventDefault(); n.click();
   });
   $("careerBtn").addEventListener("click", open); homeBtn();
+  if (new URLSearchParams(location.search).get("career")==="1" && !document.querySelector("dialog[open]")) {
+    if (car || loadNote) showSlots(); else open();
+  }
   self.DingersCareerUI = { open, paDone, left, pitched, get car() { return car; } };
 })();

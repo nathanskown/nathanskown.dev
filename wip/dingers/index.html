@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=71297ae3">
+<link rel="stylesheet" href="css/dingers.css?v=772676d4">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -49,7 +49,18 @@
     <div class="dg-hero">
       <p class="dg-kicker"><span class="dg-live" aria-hidden="true"></span><span id="homeToday"></span></p>
       <h1 id="homeH" class="dg-logo"><span>DING</span><span>ERS</span></h1>
-      <p class="dg-slogan">One jam a day. The same for everyone.</p>
+      <div class="dg-feature">
+        <div class="dg-feature-top">Career mode <span id="careerSlotNo">Slot 1 / 3</span></div>
+        <h2 id="careerHero">From campus<br>to the majors.</h2>
+        <p id="careerPitch">Build your hitter. Three games to impress the scouts.</p>
+        <button type="button" class="dg-cta dg-career-btn" id="careerBtn"><span>Start a career</span></button>
+        <div class="dg-feature-links">
+          <button type="button" id="careerSlotsBtn" aria-haspopup="dialog" aria-controls="careerSlots">My careers</button>
+          <button type="button" id="careerGuideBtn" aria-haspopup="dialog">How Career works</button>
+        </div>
+      </div>
+    </div>
+    <div class="dg-card dg-menu">
       <div class="dg-jam">
         <p class="dg-jam-h">Today's jam</p>
         <div class="dg-bug dg-homebug" id="homeBug" aria-hidden="true"></div>
@@ -59,14 +70,8 @@
         <p class="dg-rival" id="homeRival" hidden></p>
         <button class="dg-btn" id="archivePlay" hidden></button>
       </div>
-    </div>
-    <div class="dg-card dg-menu">
       <button type="button" class="dg-cta" id="playBtn">Play today's challenge</button>
       <button type="button" class="dg-btn dg-yest" id="yestBtn">Play yesterday's challenge</button>
-      <div class="dg-career-row">
-        <button type="button" class="dg-btn dg-career-btn" id="careerBtn">Career <small>New · college to the Hall of Fame</small></button>
-        <button type="button" class="dg-btn" id="careerSlotsBtn" aria-haspopup="dialog" aria-controls="careerSlots">My careers</button>
-      </div>
       <div class="dg-held" id="held" hidden><button type="button" class="dg-btn" id="heldInn" hidden></button><button type="button" class="dg-btn" id="heldDerby" hidden></button></div>
       <div class="dg-menu-2 dg-modes">
         <button type="button" class="dg-btn dg-mode" id="innBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.5v7M9 12h6" /></svg><span>Three innings</span></button>
@@ -292,6 +297,12 @@
 
 <div class="dg-wipe" id="wipe" aria-hidden="true"><div class="dg-wipe-a"></div><div class="dg-wipe-b"></div><p class="dg-wipe-t" id="wipeT"></p></div>
 
+<dialog class="dg-dialog" id="careerGuide" aria-labelledby="guideHeading">
+  <p class="dg-feature-top" id="guideStep"></p>
+  <div aria-live="polite"><h2 id="guideHeading"></h2><p id="guideDetail"></p><p id="guideTip"></p></div>
+  <div class="cr-grid2"><button class="dg-btn" id="guideBack">Back</button><button class="dg-cta" id="guideNext">Next</button></div>
+  <form method="dialog"><button class="dg-btn">Close guide</button></form>
+</dialog>
 <dialog class="dg-dialog" id="careerSlots" aria-labelledby="careerSlotsTitle">
   <h2 id="careerSlotsTitle">My careers</h2>
   <p>Keep three players on this device. Pick an empty slot to start fresh or continue a saved career.</p>
@@ -436,30 +447,30 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=71297ae3"></script>
-<script src="js/sim.js?v=71297ae3"></script>
-<script src="js/pitching.js?v=71297ae3"></script>
-<script src="js/innings.js?v=71297ae3"></script>
-<script src="js/career-story.js?v=71297ae3"></script>
-<script src="js/career-events.js?v=71297ae3"></script>
-<script src="js/career-world.js?v=71297ae3"></script>
-<script src="js/career-life.js?v=71297ae3"></script>
-<script src="js/career.js?v=71297ae3"></script>
-<script src="js/teams.js?v=71297ae3"></script>
-<script src="js/engine.js?v=71297ae3"></script>
-<script src="js/animation.js?v=71297ae3"></script>
-<script src="js/baserunning.js?v=71297ae3"></script>
-<script src="js/broadcast.js?v=71297ae3"></script>
-<script src="js/fielding.js?v=71297ae3"></script>
-<script src="js/camera.js?v=71297ae3"></script>
-<script src="js/world.js?v=71297ae3"></script>
-<script src="js/field.js?v=71297ae3"></script>
-<script src="js/crack.js?v=71297ae3"></script>
-<script src="js/sound.js?v=71297ae3"></script>
-<script src="js/presentation.js?v=71297ae3"></script>
-<script src="js/storage.js?v=71297ae3"></script>
-<script src="js/app.js?v=71297ae3"></script>
-<script src="js/career-panes.js?v=71297ae3"></script>
-<script src="js/career-ui.js?v=71297ae3"></script>
+<script src="js/parks.js?v=772676d4"></script>
+<script src="js/sim.js?v=772676d4"></script>
+<script src="js/pitching.js?v=772676d4"></script>
+<script src="js/innings.js?v=772676d4"></script>
+<script src="js/career-story.js?v=772676d4"></script>
+<script src="js/career-events.js?v=772676d4"></script>
+<script src="js/career-world.js?v=772676d4"></script>
+<script src="js/career-life.js?v=772676d4"></script>
+<script src="js/career.js?v=772676d4"></script>
+<script src="js/teams.js?v=772676d4"></script>
+<script src="js/engine.js?v=772676d4"></script>
+<script src="js/animation.js?v=772676d4"></script>
+<script src="js/baserunning.js?v=772676d4"></script>
+<script src="js/broadcast.js?v=772676d4"></script>
+<script src="js/fielding.js?v=772676d4"></script>
+<script src="js/camera.js?v=772676d4"></script>
+<script src="js/world.js?v=772676d4"></script>
+<script src="js/field.js?v=772676d4"></script>
+<script src="js/crack.js?v=772676d4"></script>
+<script src="js/sound.js?v=772676d4"></script>
+<script src="js/presentation.js?v=772676d4"></script>
+<script src="js/storage.js?v=772676d4"></script>
+<script src="js/app.js?v=772676d4"></script>
+<script src="js/career-panes.js?v=772676d4"></script>
+<script src="js/career-ui.js?v=772676d4"></script>
 </body>
 </html>

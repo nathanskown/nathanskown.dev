@@ -118,7 +118,7 @@
     ["pow", "Power", "More extra-base hits in simulated games"],
     ["eye", "Eye", "More walks in simulated games"],
     ["spd", "Speed", "Infield hits, steals and extra bases"],
-    ["fld", "Fielding", "Keeps you in the lineup"],
+    ["fld", "Fielding", "Defensive profile"],
     ["clu", "Clutch", "Counts toward your scouting grade"],
     ["dur", "Durability", "Fewer and shorter injuries"],
   ];
@@ -784,7 +784,7 @@
   }
 
   /* ---------- training, between games ---------- */
-  const TRAIN = [["con", "Contact", "Cage work on timing"], ["pow", "Power", "Weight room and launch-angle work"], ["eye", "Eye", "Video and pitch recognition"], ["spd", "Speed", "Sprints and baserunning"], ["fld", "Fielding", "Ground balls and footwork"], ["rest", "Rest", "Recover: helps you heal and shake a cold streak"]];
+  const TRAIN = [["con", "Contact", "More simulated singles"], ["pow", "Power", "More simulated extra-base hits"], ["eye", "Eye", "More simulated walks"], ["spd", "Speed", "More triples and stolen bases"], ["lead", "Leadership", "Work toward captaincy"], ["rest", "Rest", "Recover: helps you heal and shake a cold streak"]];
   const ageF = (a) => (a <= 23 ? 1 : a <= 26 ? 0.75 : a <= 29 ? 0.4 : 0.15);
   function grow(car, k, base) {
     const room = clamp((car.cap[k] - car.r[k]) / 20, 0, 1), staff = 1 + (car.draft && car.draft.bonus ? Math.min(0.25, car.draft.bonus / 4e7) : 0);
@@ -796,6 +796,11 @@
     car.training = k;
     const lvF = car.level === "MLB" ? 0.3 : car.level === "COL" ? 1.2 : 0.8; // most growing happens in the minors
     if (k === "rest") { car.form = clamp(car.form + 0.15, -1, 1); if (car.injury) { car.injury.games -= 2; if (car.injury.games <= 0) healed(car); } return 0; }
+    if (k === "lead") {
+      const before = L.dev(car,"lead");
+      L.grow(car,"lead",.8 * lvF);
+      return L.dev(car,"lead") - before;
+    }
     const d = grow(car, k, 1.1 * lvF);
     // a little development comes along with the work (backyard cage and cage membership add a bit more)
     const dk = { con: "con", pow: "pow", eye: "dis" }[k]; if (dk) L.grow(car, dk, 0.15 * lvF * (car.perks["ls-cage"] ? 1.6 : 1) * (car.perks["tr-cage"] ? 1.3 : 1));

@@ -30,6 +30,32 @@
     const b = BASE[k] ? car.r[BASE[k]] : 0, x = (car.dx && car.dx[k]) || 0, age = Math.max(0, car.age - 31) * (k === "lead" ? 0 : k === "cons" ? 0.4 : 1.5);
     return clamp(Math.round((b + x - age) * 10) / 10, 20, 80);
   }
+  // Each branch requires its first skill before the second. Spending is optional.
+  const SKILLS = [
+    ["Bat control", ["touch","Contact","con","More singles and fewer strikeouts in simulations"], ["zone","Discipline","dis","More walks in simulations"]],
+    ["Extra bases", ["drive","Power","pow","More simulated doubles and homers"], ["legs","Speed","spd","More chances for triples and steals"]],
+    ["Clubhouse", ["voice","Leadership","lead","Work toward the captain’s role"], ["steady","Consistency","cons","Soften the effect of a slump in simulations"]]
+  ];
+  function skillTree(car) {
+    const earned = [3,8,16,30,50,80], owned = car.skills || [];
+    const points = earned.filter(n => car.n >= n).length - owned.length;
+    const branches = SKILLS.map(([title,...nodes]) => ({title, nodes:nodes.map(([id,name,key,detail],i) => {
+      const raw = key === "spd", value = raw ? car.r.spd : dev(car,key);
+      const cap = raw ? car.cap.spd : 80;
+      const done = owned.includes(id);
+      const locked = i > 0 && !owned.includes(nodes[0][0]) && dev(car,nodes[0][2]) < 80;
+      return {id,name,key,detail,value,done,locked, gain:Math.max(0,Math.min(2,cap-value)), available:!done && !locked && value<cap && points>0 && car.stage!=="retired"};
+    })}));
+    return {branches, points, next:earned.find(n=>n>car.n)};
+  }
+  function learn(car,id) {
+    const node = skillTree(car).branches.flatMap(b=>b.nodes).find(n=>n.id===id);
+    if (!node?.available) return false;
+    if (node.key === "spd") car.r.spd += node.gain;
+    else car.dx[node.key] = (car.dx[node.key] || 0) + node.gain;
+    (car.skills ||= []).push(id);
+    return true;
+  }
   function devAll(car) { const o = {}; for (const [k] of DEV) o[k] = dev(car, k); return o; }
   // raise (or lower) a rating by d. Room to grow shrinks as you near 80
   function grow(car, k, d) {
@@ -529,6 +555,13 @@
     if (B.some((x) => x.id === id)) return null;
     const t = K && car.level ? K.teamFor(car, car.level) : {};
     const m = Object.assign({ id, y: car.year, age: car.age, n: car.n, level: car.level, team: t.full || "", name: car.p.name, num: car.p.num }, o);
+    // Preserve the line as it stood at the milestone. Older saves keep their original memory text.
+    if (car.career && car.mlb && /^(commit|draft|lv.+|callup|debut|allstarMLB|captain|champ[0-9]+|retire|hof)$/.test(id)) {
+      const major = car.level === "MLB" && car.mlb.pa > 0;
+      const line = major ? car.mlb : car.level === "COL" ? car.season.stats : car.career;
+      m.card = { club:car.club, college:car.college, pos:car.p.pos, scope:major ? "MLB" : car.level === "COL" ? "College" : "Career",
+        h:line.h, ab:line.ab, hr:line.hr, rbi:line.rbi };
+    }
     B.push(m); if (B.length > 80) B.splice(0, B.length - 80);
     return m;
   }
@@ -599,7 +632,7 @@
     return { score: h.score, need: 100, parts: h.parts, eligible: h.eligible, tips: tips.slice(0, 4) };
   }
 
-  const api = { bind, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
+  const api = { bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerLife = api;
 })(typeof self !== "undefined" ? self : this);

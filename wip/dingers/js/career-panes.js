@@ -78,13 +78,25 @@
   }
 
   /* ---------- Player: the card, the development ratings, where you stand, your contract ---------- */
+  function skills(car) {
+    const tree = L.skillTree(car);
+    return `<section class="cr-tree" id="skillTree"><h3 class="cr-h3">Skill tree · ${tree.points} available</h3>
+      <p class="cr-note">${tree.next ? `Next point at ${tree.next} featured games. You’ve finished ${car.n}.` : "All six points earned."} Each skill costs one point. Your live swing stays the same.</p>
+      ${tree.branches.map(b=>`<h4>${b.title}</h4><div class="cr-grid2">${b.nodes.map(n=>`<button class="cr-opt" data-a="learn" data-v="${n.id}" ${n.available ? "" : "disabled"}>
+        <b>${n.name} · ${+n.value.toFixed(1)}</b><small>${n.detail}</small>
+        <strong>${n.done ? "✓ Learned" : !n.gain ? "At ceiling" : n.locked ? "Requires "+b.nodes[0].name : "+" + (+n.gain.toFixed(2)) + " " + n.name}</strong></button>`).join("")}</div>`).join("")}</section>`;
+  }
   function player(car) {
     const D = L.devAll(car), Sd = L.standing(car);
-    return `${card(car)}<button type="button" class="dg-btn" data-a="share" data-v="card">Share your card</button>
+    return `${card(car)}<button type="button" class="dg-btn" data-a="share" data-v="card">My cards · Preview &amp; share</button>
+      ${skills(car)}
       <h3 class="cr-h3">Development <small>${L.devOverall(car)} overall</small></h3>
       <ul class="cr-rates">${L.DEV.map(([k, n, note]) => { const v = Math.round(D[k]); return `<li><span><b>${n}</b> <small>${esc(note)}</small></span>${meter(v - 20, 60, "", `${n}: ${v}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
       <p class="cr-note">20 to 80, the scouts' scale. These shape your career: scouting, promotions, contracts, the games you don't play and what the story offers you. They never change the swing you take yourself.</p>
       <h3 class="cr-h3">Where you stand</h3>
+      <div class="cr-box"><b>${car.captain ? "Team captain" : "Path to captaincy"}</b>
+        <p class="cr-note">MLB service ${Math.min(5,car.svc || 0)}/5 · Leadership ${D.lead}/52 · ${car.chem >= 1 ? "Liked in the clubhouse" : "Build positive chemistry"}</p>
+        <small>Back teammates in the feed and choose Leadership after games. The club checks at the start of each new season.</small></div>
       <ul class="cr-rates">${L.STAND.filter(([k]) => k !== "lead").map(([k, n]) => `<li><span><b>${n}</b> <small>${L.word(Sd[k])}</small></span>${meter(Sd[k], 100, "", `${n}: ${Sd[k]} of 100`)}<b class="cr-val">${Sd[k]}</b></li>`).join("")}</ul>
       ${contract(car)}
       ${hallTrack(car)}
@@ -262,6 +274,12 @@
 
   /* ---------- shareable cards: an image to download or share, and the same in plain words ---------- */
   function shareText(car, kind, m) {
+    if (kind === "stage") return `${m.name} · #${m.num} · ${m.title} · ${m.y} · ${m.team}`;
+
+    if (kind === "card" && car.level === "COL") {
+      const s=car.season.stats;
+      return `${car.p.name} · #${car.p.num} · ${teamName(myTeam(car))}${s.ab ? " · "+pct(s.h/s.ab)+" AVG" : ""}`;
+    }
     const nm = car.p.name, t = myTeam(car), cs = C.slash(car.mlb && car.mlb.pa ? car.mlb : car.career), src = car.mlb && car.mlb.pa ? car.mlb : car.career;
     if (kind === "mem" && m) return `${m.title}: ${m.head}. ${m.y}${m.team ? `, ${m.team}` : ""}. Dingers Career mode`;
     if (kind === "retire") return `${nm} retires: ${car.svc} big league seasons, ${car.mlb.h} hits, ${car.mlb.hr} homers${car.retired && car.retired.hof && car.retired.hof.inducted ? ", Hall of Famer" : ""}. Dingers Career mode`;
@@ -272,6 +290,38 @@
     const W0 = 1080, H0 = 1350, cv = document.createElement("canvas"); cv.width = W0; cv.height = H0;
     const g = cv.getContext("2d"), t = lookOf(myTeam(car)), a = A.fillOf(t.a) || "#123", b = t.b || "#fc3";
     const font = (w, s) => `${w} ${s}px "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif`;
+    if (kind === "stage" || kind === "card") {
+      const s = m?.card, player = m || car.p, major = car.mlb?.pa > 0;
+      const stats = s || (major ? car.mlb : car.level === "COL" ? car.season.stats : car.career);
+      const colors = s ? (m.level === "COL" ? C.COL[s.college] : TM.byId[s.club]) : t;
+      const ink = colors?.a || "#244778", trim = "#ffd17a";
+      const line = (text,y,size,color="#fff",max=910) => {
+        g.fillStyle=color; g.font=font(900,size); g.fillText(String(text),540,y,max);
+      };
+      g.textAlign="center";
+      const bg=g.createLinearGradient(0,0,900,1350);
+      bg.addColorStop(0,"#091427"); bg.addColorStop(.6,ink); bg.addColorStop(1,"#091427");
+      g.fillStyle=bg; g.fillRect(0,0,1080,1350);
+      g.fillStyle="#05132688"; g.fillRect(0,0,1080,1350);
+      g.strokeStyle=trim; g.lineWidth=5; g.strokeRect(36,36,1008,1278);
+      line("D I N G E R S   /   "+(m?.y || car.year),125,40,trim);
+      line((m?.title || C.LV[car.level].name).toUpperCase(),222,78);
+      // A back-of-jersey illustration in the colors at the time of the milestone.
+      g.beginPath();
+      for (const [x,y] of [[435,290],[320,330],[170,487],[287,592],[340,543],[340,792],[740,792],[740,543],[793,592],[910,487],[760,330],[645,290]]) g.lineTo(x,y);
+      g.quadraticCurveTo(540,420,435,290); g.closePath();
+      g.fillStyle=ink; g.fill(); g.strokeStyle="#fff"; g.lineWidth=10; g.stroke();
+      g.fillStyle="#0006"; g.fillRect(341,405,398,356);
+      line(s?.pos || car.p.pos,475,48,trim);
+      line(player.num,705,242,"#fff",342);
+      line(player.name.toUpperCase(),915,103);
+      line(m?.team || teamName(myTeam(car)),980,46,trim);
+      const scope = s?.scope || (major ? "MLB" : car.level === "COL" ? "College" : "Career");
+      line(stats.ab ? `${scope}    ${pct(stats.h/stats.ab)} AVG    ${stats.hr} HR    ${stats.rbi} RBI` : "THE JOURNEY BEGINS",1090,46);
+      line("Build your own career",1210,44,trim);
+      line("nathanskown.dev/wip/dingers/?career=1",1268,34);
+      return cv;
+    }
     g.fillStyle = "#0b0f1c"; g.fillRect(0, 0, W0, H0);
     g.fillStyle = a; g.fillRect(40, 40, W0 - 80, H0 - 80);
     g.fillStyle = b; g.fillRect(40, 40, W0 - 80, 18); g.fillRect(40, H0 - 58, W0 - 80, 18);
@@ -295,7 +345,7 @@
       g.fillText(kind === "retire" ? `${car.svc} big league seasons${car.retired && car.retired.hof && car.retired.hof.inducted ? "  ·  Hall of Famer" : ""}` : `${car.mlb && car.mlb.pa ? "In the majors" : "Pro career"}  ·  ${car.awards.length} awards  ·  ${car.titles || 0} titles`, W0 / 2, y + 110);
     }
     g.fillStyle = "#fff"; g.font = `italic ${font(900, 64)}`; g.fillText("DINGERS", W0 / 2, H0 - 140);
-    g.font = font(700, 30); g.fillStyle = "rgba(255,255,255,.8)"; g.fillText("CAREER MODE", W0 / 2, H0 - 96);
+    g.font = font(700, 30); g.fillStyle = "rgba(255,255,255,.8)"; g.fillText("nathanskown.dev/wip/dingers/?career=1", W0 / 2, H0 - 96);
     return cv;
   }
 

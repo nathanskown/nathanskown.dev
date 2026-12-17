@@ -23,6 +23,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         if webgl:
             assert page.evaluate("!!__dg.stage")
         page.wait_for_function("document.getElementById('homeDiff').textContent.includes('%')")
+        page.click("#careerGuideBtn")
+        for i in range(5):
+            assert f"{i+1} / 5" in page.text_content("#guideStep")
+            page.click("#guideNext")
+        assert not page.is_visible("#careerGuide")
         page.click("#settingsBtn")
         page.select_option("#guide","bold")
         page.check("#steady")
@@ -109,6 +114,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.fill("#crName","Alex River")
         for action in ("toLook","toCollege","college","sceneSkip"):
             career(action)
+        assert not page.is_visible("#home")
+        career("skills")
+        assert page.locator("#skillTree button").count()==6
+        career("share")
+        page.select_option("#crEdition","commit")
+        assert "?career=1" in page.inner_text("#crBody")
+        assert page.eval_on_selector(".cr-share-img","e=>e.naturalWidth===1080")
+        career("shareDone")
         for width,height in [(320,568),(740,360),(390,844)]:
             page.set_viewport_size({"width":width,"height":height})
             for tab in ("player","stats","club","more","home"):

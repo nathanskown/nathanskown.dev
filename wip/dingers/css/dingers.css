@@ -1359,3 +1359,52 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 #careerSlotList [aria-current=true] {border-color:#85e9c0;background:#143f38}
 #careerSlotList small {color:#ffda88;font-size:12px}
 #careerSlotList span {font:500 14px/1.3 var(--body);text-transform:none;letter-spacing:0;color:#d9e4f0}
+
+/* Career marquee and daily scoreboard */
+#home {overflow:auto;overscroll-behavior:contain}
+#home .dg-menu {overflow-y:auto;flex-shrink:0}
+#home .dg-jam {margin:0;max-width:none;gap:5px;padding:10px;background:#081321aa}
+#home .dg-hero {gap:10px}
+.dg-feature {width:min(100%,490px);text-align:left;padding:20px;border-radius:18px;background:linear-gradient(98deg,#061223 12%,#0a2034ed 51%,#0c203892),url('../img/tile.jpg') center/cover;border:1px solid #e8f4ff47;box-shadow:0 14px 38px #0005}
+.dg-feature-top {display:flex;justify-content:space-between;color:#ffda85;font:800 13px var(--display);text-transform:uppercase;letter-spacing:.12em}
+.dg-feature-top span {color:#b8cdde}
+.dg-feature h2 {font:italic 900 clamp(38px,4.3vw,64px)/.98 var(--display);text-transform:uppercase;letter-spacing:-.02em;max-width:13ch;margin:14px 0 10px;overflow-wrap:anywhere}
+#careerPitch {margin:0 0 16px;font:500 16px/1.35 var(--body);max-width:36ch;color:#e4efff}
+#careerBtn {width:100%;justify-content:center;min-height:50px;background:linear-gradient(105deg,#ffdb83,#ffb956);color:#131c2a}
+.dg-feature-links {display:flex;justify-content:space-between;gap:6px;margin-bottom:-10px}
+.dg-feature-links button {min-height:44px;background:none;color:#f0f6ff;border:none;text-decoration:underline;text-underline-offset:4px;font:700 14px var(--body)}
+#guideTip {padding:14px;border-left:3px solid #ffce74;background:#203047;border-radius:6px}
+.cr-tree h4 {margin:14px 0 6px;color:#ffda85}
+.cr-tree strong {font-size:13px;color:#8ff2ca}
+.cr-tree button:disabled {opacity:.82}
+.cr-tree button {overflow-wrap:anywhere}
+@media(max-width:899px) and (orientation:portrait), (max-width:559px) {
+  #home:not([hidden]) {display:block}
+  #home .dg-hero {padding-top:0;gap:4px;margin:0 auto 10px}
+  #home .dg-logo {font-size:clamp(56px,15vw,84px)}
+  .dg-feature {padding:13px;max-width:520px}
+  .dg-feature h2 {font-size:clamp(26px,7vw,38px);max-width:none;margin:8px 0}
+  #careerPitch {font-size:14px;margin-bottom:10px}
+}
+@media (orientation:landscape) and (min-width:560px) {
+  #home .dg-menu {max-height:100%;align-self:center}
+  #home .dg-hero {padding-top:0;max-height:100%;overflow:auto}
+  #home .dg-logo {font-size:min(11vw,16vh)}
+}
+@media(max-height:530px) {
+  .dg-feature {padding:10px}
+  .dg-feature h2 {font-size:24px;max-width:none;margin:6px 0}
+  #careerPitch {font-size:13px;margin-bottom:8px}
+}
+@media (max-height:700px) and (orientation:portrait) {
+  #home .dg-logo {font-size:44px;padding-bottom:6px}
+  #home .dg-kicker,#home .dg-park {display:none}
+  #home .dg-feature {padding:10px}
+  #home .dg-feature h2 {font-size:22px}
+  #home .dg-jam {padding:6px;gap:3px}
+  #home .dg-tag {font-size:14px}
+}
+@media (max-height:600px) and (orientation:portrait) {
+  #home .dg-menu #playBtn {min-height:48px;padding:8px}
+  #home .dg-feature h2 {font-size:19px;letter-spacing:-.03em}
+}

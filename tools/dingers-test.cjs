@@ -336,6 +336,27 @@ for(const park of S.parks.PARKS) {
 // Career mode (career.js and its helpers): whole careers, college to retirement, for an excellent, an average and a
 // struggling hitter. No player ratings can modify a swing.
 { const C = require("../wip/dingers/js/career.js"), CL = require("../wip/dingers/js/career-life.js");
+  {
+    const c=C.newCareer({name:"Jo Stone",seed:"tree"},Date.UTC(2026,11,17));
+    const initial=JSON.stringify(c.book[0].card);
+    assert(!CL.learn(c,"touch"));
+    c.n=3;
+    assert(!CL.learn(c,"zone"));
+    const before=CL.dev(c,"con");
+    assert(CL.learn(c,"touch"));
+    assert.equal(CL.dev(c,"con"),before+2);
+    assert(!CL.learn(c,"drive"));
+    c.n=8;
+    assert(!CL.learn(c,"touch"));
+    assert(CL.learn(c,"zone"));
+    const saved=C.importCode(C.exportCode(c));
+    assert.deepEqual(saved.skills,["touch","zone"]);
+    assert.equal(CL.skillTree(saved).points,0);
+    const lead=CL.dev(c,"lead");
+    C.train(c,"lead"); assert(CL.dev(c,"lead")>lead);
+    c.season.stats.hr=2;
+    assert.equal(JSON.stringify(c.book[0].card),initial);
+  }
   const run = (seed, skill, style, pers) => {
     const car = C.newCareer({ name: "Test Player", num: 7, bats: "S", pos: "SS", town: "Springfield", style, personality: pers, college: "LKS", seed }, Date.UTC(2026, 11, 17));
     const r = S.rng("career-test|" + seed); let steps = 0, pas = 0, feat = 0, toMLB = null, maxPct = 0;
