@@ -39,7 +39,8 @@
     const mgr = person(r), line = pick(r, MANAGERS); let mate = person(r);
     for (let i = 0; i < 6 && mate.split(" ")[1] === mgr.split(" ")[1]; i++) mate = person(r);
     const quirk = pick(r, QUIRKS); let coach = person(r);
-    for (let i = 0; i < 6 && (coach === mgr || coach === mate); i++) coach = person(r);
+    const sur = (n) => n.split(" ")[1]; // nobody on one staff shares a surname with the manager or your roommate
+    for (let i = 0; i < 12 && (sur(coach) === sur(mgr) || sur(coach) === sur(mate)); i++) coach = person(r);
     return { mgr, line, mate, quirk, coach };
   }
 
@@ -121,6 +122,8 @@
     (c, t) => `Thirsty Thursday in ${t.city}. The grounds crew danced on the dugout roof. It went viral in three counties.`,
     (c) => `${c.p.name}'s walk-up song, "${c.p.song}", is now the most requested song at the ballpark's karaoke night.`,
   ];
+  // the FLAVOR lines that need a ballpark crowd or a promotions department
+  const GATE = new Set([0, 2, 3, 7, 8, 10, 12, 13]);
   const COLLEGE_FLAVOR = [
     (c, t) => `The ${t.name} pep band played "${c.p.song}" four times in one inning. A tuba was involved.`,
     (c) => `${c.p.name} turned in a history paper titled "The Infield Fly Rule as a Social Contract." It got a B.`,
@@ -137,7 +140,7 @@
     { id: "bus", cd: 12, when: (c) => pro(c) && c.level !== "MLB", // big league clubs fly
       make: (c) => ({ title: "Bus trouble", text: `It's 2:40 a.m. on the highway and the bus just made a noise like a dying trombone. You're stuck for at least three hours. ${c.crew.mate} is already asleep on the floor.`, choices: [["sing", "Lead a sing-along", `Opening number: "${c.p.song}"`], ["sleep", "Sleep in the luggage rack", "Surprisingly comfortable"], ["waffle", "Walk to the waffle place", "It's a mile. It's open all night"]] }),
       pick: (k, H) => { if (k === "sing") { H.chem(1); H.news(`The ${H.team} bus broke down at 2:40 a.m. and ${H.nm} led a 90-minute sing-along. Reviews are mixed.`); } else if (k === "sleep") { H.form(0.1); H.news(`${H.nm} slept through a three-hour bus breakdown in the luggage rack and woke up "never better."`); } else { H.fans(4); H.form(-0.05); H.news(`${H.nm} walked a mile to an all-night waffle place during a bus breakdown and came back with 40 waffles. Legend.`); } } },
-    { id: "bobble", once: true, when: (c) => pro(c) && c.fans >= 35,
+    { id: "bobble", once: true, when: (c) => pro(c) && c.level !== "R" && c.fans >= 35,
       make: () => ({ title: "Bobblehead night", text: "The club is giving away your bobblehead on Saturday. You've seen the prototype. It looks like a potato wearing your jersey.", choices: [["sign", "Sign 300 of them before the game", "The fans will love it. Your hand won't"], ["fix", "Ask, gently, about the nose", "It's a big nose"], ["love", "Say you love it", "It's growing on you. Like a potato"]] }),
       pick: (k, H) => { if (k === "sign") { H.fans(8); H.form(-0.1); H.news(`${H.nm} signed 300 bobbleheads before the game, then went to the plate with a cramp in the signing hand.`); } else if (k === "fix") { H.news(`The ${H.nm} bobblehead's nose has been "adjusted." It now looks like a different potato.`); H.fans(2); } else { H.chem(1); H.fans(4); H.news(`${H.nm} on the potato bobblehead: "Honestly? Best likeness I've ever had." The clubhouse has adopted it as a mascot.`); } } },
     { id: "host", once: true, when: (c) => c.level === "A",
@@ -207,7 +210,8 @@
     // the odd little news item: minor league life (and college), not the big leagues. Each one at most twice a career
     if (r() < 0.18 && car.level !== "MLB") {
       const col = car.level === "COL", pool = col ? COLLEGE_FLAVOR : FLAVOR, seen = car.flavor || (car.flavor = []), used = car.flavorN || (car.flavorN = {});
-      const ok = pool.map((f, i) => i).filter((i) => !seen.includes((col ? "c" : "p") + i) && (used[(col ? "c" : "p") + i] || 0) < 2);
+      // the complex league (rookie ball) plays at the club's own complex: no gate, no promo nights, no mascot, hardly a crowd
+      const ok = pool.map((f, i) => i).filter((i) => !seen.includes((col ? "c" : "p") + i) && (used[(col ? "c" : "p") + i] || 0) < 2 && !(car.level === "R" && !col && GATE.has(i)));
       if (ok.length) { const i = pick(r, ok), id = (col ? "c" : "p") + i; seen.push(id); used[id] = (used[id] || 0) + 1; if (seen.length > (col ? 2 : 9)) seen.shift(); H.news(pool[i](car, t, s), "fun"); }
     }
     if (car.pending.length || car.offers || r() > 0.38 || car.cool.anyEvent > car.n) return;

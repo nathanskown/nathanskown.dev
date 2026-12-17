@@ -399,6 +399,15 @@ for(const park of S.parks.PARKS) {
   { const ST = require("../wip/dingers/js/career-story.js"); const ids = ST.EVENTS.map((e) => e.id); assert.strictEqual(new Set(ids).size, ids.length, "two stories share a name");
     for (const x of Object.values(tiers)) for (const [id, n] of Object.entries(x.car.evN || {})) { const e = ST.EVENTS.find((q) => q.id === id); assert(n <= ((e && e.max) || 4), id + " told " + n + " times"); }
     assert(!ST.EVENTS.find((e) => e.id === "bus").when({ level: "MLB" }, {}), "bus trouble in the majors"); }
+  // mentoring: a long big league career gets a prospect to mentor, who moves up the ladder; a short one doesn't
+  { const P = tiers.great.car.people || {}; assert(P.mentee && P.mentee.name && !/undefined/.test(P.mentee.name), "a veteran should get a prospect to mentor");
+    assert(["A+", "AA", "AAA", "MLB"].includes(P.mentee.level) && (tiers.great.car.mentored || 0) <= 2);
+    assert(!(tiers.poor.car.people || {}).mentee, "a short career shouldn't get a mentee");
+    console.log({ mentee: P.mentee.level, mentored: tiers.great.car.mentored || 0, avgMentee: ((tiers.avg.car.people || {}).mentee || {}).level || "none" }); }
+  // no hitting coach shares a surname with his manager or your roommate
+  { const ST = require("../wip/dingers/js/career-story.js"), S2 = require("../wip/dingers/js/sim.js"); let clash = 0;
+    for (let i = 0; i < 400; i++) { const c = ST.crew(S2.rng("crew" + i)), sur = (n) => n.split(" ")[1]; if (sur(c.coach) === sur(c.mgr) || sur(c.coach) === sur(c.mate)) clash++; }
+    assert(clash <= 2, "coach surname clashes: " + clash); }
   // the Hall's ballot: up to five winters, 75% to get in
   for (const x of Object.values(tiers)) { const h = x.car.retired.hof; assert(Array.isArray(h.ballot) && h.ballot.length <= 5); if (h.inducted) assert(h.ballot[h.ballot.length - 1].pct >= 75 && h.eligible); }
   // never swinging: the sim plays it safe, so a career it bats through hits poorly and stays out of the Hall

@@ -67,9 +67,29 @@
       { id: "gold", name: "Gold", color: "#e2b23a", rgb: [0.95, 0.68, 0.2], at: 200 }],
     cleats: [{ id: "black", name: "Black", color: "#15171c", rgb: [0.05, 0.05, 0.06], at: 0 }, { id: "white", name: "White", color: "#f1efe8", rgb: [0.92, 0.91, 0.88], at: 14 }, { id: "volt", name: "Volt", color: "#c8ff3d", rgb: [0.72, 1, 0.15], at: 100 }],
   };
+  // gear earned by doing something, not by streak: "ach" names the feat (ACH below). Still only for looks
+  GEAR.bat.splice(2, 0, { id: "birch", name: "Walk-off birch", color: "#ecd9a6", rgb: [0.93, 0.84, 0.62], spec: 0.7, ach: "walkoff" }, { id: "moon", name: "Moonshot", color: "#24345e", rgb: [0.1, 0.15, 0.32], spec: 1.4, ach: "moon" });
+  GEAR.helmet.splice(2, 0, { id: "satin", name: "Satin", color: "#3c4a72", ach: "stamps3" });
+  GEAR.gloves.splice(2, 0, { id: "navy", name: "Navy", color: "#1d2d5c", rgb: [0.1, 0.15, 0.32], ach: "hr10" });
+  GEAR.cleats.splice(2, 0, { id: "gray", name: "Road gray", color: "#9a9ea6", rgb: [0.6, 0.61, 0.64], ach: "derby20" }, { id: "gold", name: "Gold", color: "#e2b23a", rgb: [0.95, 0.68, 0.2], ach: "parks8" });
+  const ACH = {
+    walkoff: { what: "Walk off a daily game", ok: (s) => s.wins >= 1 },
+    moon: { what: "Hit one 450 feet", ok: () => ((store.derby || {}).far || 0) >= 450 || farDaily() >= 450 },
+    stamps3: { what: "Stamp 3 parks", ok: () => Object.keys(stamps()).length >= 3 },
+    hr10: { what: "10 homers in daily games", ok: (s) => s.hr >= 10 },
+    derby20: { what: "Score 20 in a Derby", ok: () => ((store.derby || {}).best || 0) >= 20 },
+    parks8: { what: "Stamp 8 parks", ok: () => Object.keys(stamps()).length >= 8 },
+  };
+  // your longest daily-game homer, from the saved pitch logs
+  function farDaily() { let far = 0; for (const k of Object.keys(store.days)) for (const e of (store.days[k] && store.days[k].log) || []) if (e && e.res && e.res.kind === "HR" && e.res.dist > far) far = e.res.dist; return far; }
+  let achMemo = null; // worked out once per Locker visit: the logs don't change while it's open
+  function gearOpen(g) {
+    if (store.founder) return true;
+    if (g.ach) { if (!achMemo) { const s = stats(); achMemo = {}; for (const k of Object.keys(ACH)) achMemo[k] = !!ACH[k].ok(s); } return achMemo[g.ach]; }
+    return g.at <= (store.bestStreak || 0);
+  }
   const GEAR_NAME = { bat: "Bats", helmet: "Helmets", gloves: "Batting gloves", cleats: "Cleats" };
-  const gearBest = () => (store.founder ? Infinity : store.bestStreak); // a founder has it all
-  function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && g.at <= gearBest()) || GEAR[k][0]; }
+  function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && gearOpen(g)) || GEAR[k][0]; }
   function gear3D() { if (look && look.gear) { const g = (k) => GEAR[k].find((x) => x.id === look.gear[k]) || GEAR[k][0], b = g("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: g("helmet").id, gloves: g("gloves").rgb || null, cleats: g("cleats").rgb }; } const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, gloves: gearPick("gloves").rgb || null, cleats: gearPick("cleats").rgb }; }
   function gear2D() { return { bat: gearPick("bat").color, helmet: myTeam().a, cleats: gearPick("cleats").color, gloves: gearPick("gloves").color || myTeam().b }; }
 
@@ -359,13 +379,27 @@
     $("teams").innerHTML = TM.TEAMS.map((t) => `<button type="button" class="dg-team" role="radio" data-id="${t.id}" aria-checked="${t.id === mine.id}" tabindex="${t.id === mine.id ? 0 : -1}" aria-label="${esc(teamName(t))}" title="${esc(teamName(t))}" style="--a:${t.a};--b:${t.b}"><b>${t.id}</b><small>${t.name}</small></button>`).join("");
     $("jName").value = store.jname || ""; $("jNum").value = String(jerseyNum());
     $("teamSel").innerHTML = teamLine(mine);
-    const best = store.founder ? Infinity : stats().bestStreak;
-    $("lockerNote").textContent = store.founder ? "Founder: every piece of gear is yours. It's just for looks: gear never changes how you hit." : "Gear unlocks with your best streak. It's just for looks: gear never changes how you hit.";
+    stats(); achMemo = null; // stats() keeps the best streak current; the feats are checked fresh each visit
+    $("lockerNote").textContent = store.founder ? "Founder: every piece of gear is yours. It's just for looks: gear never changes how you hit." : "Gear unlocks with your best streak, and some with a feat like a walk-off or a park stamp. It's just for looks: gear never changes how you hit.";
+    // without 3D the clubhouse view above is empty, so the gear gets a flat picture here instead
+    $("lockerArt").hidden = !!stage; if (!stage) $("lockerArt").innerHTML = lockerArt();
     $("lockerList").innerHTML = Object.keys(GEAR).map((k) => `<div class="dg-lk"><h3>${GEAR_NAME[k]}</h3><div class="dg-lk-row">` +
       GEAR[k].map((g) => {
-        const open = g.at <= best, on = gearPick(k).id === g.id;
-        return `<button type="button" data-k="${k}" data-id="${g.id}" aria-pressed="${on}" ${open ? "" : "disabled"}><i style="background:${g.color || myTeam().b}" aria-hidden="true"></i><span>${g.name}${open ? "" : `<small>${g.at}-day streak</small>`}</span></button>`;
+        const open = gearOpen(g), on = gearPick(k).id === g.id;
+        return `<button type="button" data-k="${k}" data-id="${g.id}" aria-pressed="${on}" ${open ? "" : "disabled"}><i style="background:${g.color || myTeam().b}" aria-hidden="true"></i><span>${g.name}${open ? "" : `<small>${g.ach ? ACH[g.ach].what : g.at + "-day streak"}</small>`}</span></button>`;
       }).join("") + "</div></div>").join("");
+  }
+  function lockerArt() {
+    const t = myTeam(), g = gear2D(), hel = gearPick("helmet").color;
+    return `<svg viewBox="0 0 120 150" role="img" aria-label="Your gear: ${esc(gearPick("bat").name)} bat, ${esc(gearPick("helmet").name)} helmet, ${esc(gearPick("gloves").name)} gloves, ${esc(gearPick("cleats").name)} cleats">
+      <rect x="78" y="8" width="7" height="72" rx="3.5" transform="rotate(28 81 80)" fill="${g.bat}" stroke="rgba(0,0,0,.5)"/>
+      <path d="M40 30a20 18 0 0 1 40 0v6H40Z" fill="${t.a}" stroke="${hel}" stroke-width="3"/><rect x="74" y="32" width="14" height="4" rx="2" fill="${t.a}"/>
+      <circle cx="60" cy="44" r="11" fill="#c99a76"/>
+      <path d="M38 60q22-8 44 0l4 40H34Z" fill="#f4f1ea" stroke="${t.a}" stroke-width="3"/>
+      <circle cx="78" cy="72" r="7" fill="${g.gloves}" stroke="rgba(0,0,0,.4)"/><circle cx="70" cy="76" r="7" fill="${g.gloves}" stroke="rgba(0,0,0,.4)"/>
+      <path d="M38 100h18l-2 36H40ZM64 100h18l-2 36H66Z" fill="#d9d6cf"/>
+      <rect x="34" y="134" width="24" height="9" rx="4" fill="${g.cleats}" stroke="rgba(255,255,255,.35)"/><rect x="62" y="134" width="24" height="9" rx="4" fill="${g.cleats}" stroke="rgba(255,255,255,.35)"/>
+    </svg>`;
   }
   function selectTab(which) {
     const uni = which !== "gear";
@@ -445,8 +479,9 @@
       Object.assign(sc, { us: 0, them: loaded ? 3 : 0, runners: loaded ? [1,1,1] : [0,0,0], outs: loaded ? 0 : 2, count:[0,0] });
     }
     if (pitch || hand || sit) {
-      sc.title = $("trainSit").selectedOptions[0].text;
-      sc.goal = "Take the lead before the third out.";
+      // a pitch or arm drill keeps the jam's own title and goal; only the two set-up situations change the score
+      if (sit) sc.title = $("trainSit").selectedOptions[0].text;
+      if (sit === "bases" || sit === "tie") sc.goal = "Take the lead before the third out.";
       sc.kind = pitch ? S.PITCHES[pitch].short + " drill" : "practice pitcher";
       sc.startBehind = sc.them > sc.us;
     }
@@ -571,7 +606,7 @@
     if (!game.aim) game.aim = { t: game.sc.arm.pitches[0], x: 0, z: 0.5 };
     cur = { ab, top: true, sit: "", power: true, lift: false, input: null, out: null, sfx: {}, slow: 0.72 };
     app.dataset.side = "pitch"; setPhase("idle"); paused = null;
-    $("result").hidden = true; $("pauseBox").hidden = true; $("call").classList.remove("is-on"); $("coach").hidden = true;
+    $("result").hidden = true; $("pauseBox").hidden = true; clearCall(); $("coach").hidden = true;
     cast(ab, game.key); renderSit(ab); renderTypes(); renderControls(); renderDots();
     $("abTag").textContent = `${PIT.HITTERS[ab.who].name} up`;
     if (stage) {
@@ -659,7 +694,7 @@
     const gs = game.gs, ab = PIT.derby.nextAB(game.sc, gs), b = derbyBest();
     cur = { ab, derby: true, sit: "", power: true, lift: true, input: null, out: null, sfx: {}, slow: 0.72 };
     app.dataset.side = "derby"; setPhase("idle", !o.first); paused = null;
-    $("result").hidden = true; $("pauseBox").hidden = true; $("coach").hidden = true; if (o.first) $("call").classList.remove("is-on");
+    $("result").hidden = true; $("pauseBox").hidden = true; $("coach").hidden = true; if (o.first) clearCall();
     cast(ab, game.key); renderDerby(); renderControls();
     if (stage) { stage.shot(o.first && !reduceMQ.matches ? "intro" : "plate", o.first && !reduceMQ.matches ? { dur: 2.6 } : undefined); if (o.first) stage.board({ msg: "HOME RUN DERBY", no: "DERBY" }); }
     if (o.first) {
@@ -832,7 +867,7 @@
     cur = { ab, sit: tut || showc ? "" : pk.sit || "", power: tut || showc ? true : pk.power !== false, lift: showc || (!tut && pk.power !== false && !!pk.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
     app.dataset.side = ""; $("ptsLbl").textContent = "PTS";
     setPhase("idle"); paused = null; $("broadcast").hidden = true;
-    $("result").hidden = true; $("pauseBox").hidden = true; $("call").classList.remove("is-on");
+    $("result").hidden = true; $("pauseBox").hidden = true; clearCall();
     cast(ab, game.key || "tutorial");
     renderSit(ab); renderControls(); renderDots();
     $("abTag").textContent = tut ? `Lesson ${game.ti + 1} of 4` : isCareer() ? game.sc.tag : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
@@ -1174,7 +1209,8 @@
       if (cur.bb && cur.bb.dur && !cur.bb.foul && (top || cur.bb.reach || Math.hypot(cur.bb.to.x, cur.bb.to.y) > 60)) stage.shot("track", top ? { cut: true } : undefined); // follow it out to the fielders; a foul keeps the plate view, so the picture holds still between pitches
       else if (!top && !reduceMQ.matches && (r.kind === "KL" || r.kind === "K")) stage.shot("punch");
       const board = { big: call.toUpperCase(), sub: (r.kind === "HR" ? call + " · " + sub : sub).toUpperCase(), dinger: r.kind === "HR" && !top };
-      cur.boardPayload=board;
+      // a ball, strike or foul: the overlay already says it, so the big screen doesn't say it a second time; the next pitch updates its count
+      cur.boardPayload = r.paEnd || derby || top ? board : null;
     }
     // the batter tag shows the new out count as soon as the at-bat ends, not at the next pitch
     if (!top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1} · ${cur.out.gs.outs} out${cur.out.gs.outs === 1 ? "" : "s"}`;
@@ -1246,6 +1282,9 @@
     const pitch = cur;
     setTimeout(() => { if (cur === pitch && !document.hidden && !paused) SND.play(name); }, delay);
   }
+  // the call fades out after 2 s; its words go too, so "Strike three" isn't left in the page for the next batter
+  function clearCall() { const el = $("call"); el.classList.remove("is-on"); $("callTxt").textContent = ""; $("callSub").textContent = ""; }
+  $("call").addEventListener("animationend", (e) => { if (e.target === $("call")) clearCall(); });
   function showCall(c, delay) {
     const el = $("call"), pitch = cur;
     setTimeout(() => {
@@ -2110,13 +2149,19 @@
       if (col && col % 7 === 0) html += "</tr><tr>";
       const k = `${y}-${pad(m + 1)}-${pad(d)}`, day = store.days[k];
       const end = day && day.done ? endOf(day) : null;
-      const cls = [end ? { win: "hr", tie: "d2", lose: "d1" }[end] : "", end && day.live === false ? "late" : "", k === tk ? "today" : ""].join(" ").trim();
-      const sr = end ? `<span class="dg-sr">: ${S.HEADLINE[end]}, ${day.pts} points${day.live === false ? ", played late" : ""}</span>` : "";
-      html += `<td class="${cls}">${d}${sr}</td>`;
+      // before No. 1 and after today there was no game: those days are blank, not missed
+      const off = k < EPOCH || k > tk, isToday = k === tk;
+      const state = off ? "off" : end ? "" : isToday ? (day && day.log.length ? "now" : "open") : day && day.log.length ? "part" : "miss";
+      const cls = [end ? { win: "hr", tie: "d2", lose: "d1" }[end] : "", end && day.live === false ? "late" : "", isToday ? "today" : "", state].join(" ").trim();
+      if (off) { html += `<td class="${cls}">${d}</td>`; continue; }
+      const what = end ? `${S.HEADLINE[end]}, ${day.pts} points${day.live === false ? ", played late" : ""}` : isToday ? (state === "now" ? "today, in progress" : "today, not played yet") : state === "part" ? "started, not finished" : "not played";
+      // every day from No. 1 to today is the archive: tap one to play it (an old day counts as played late)
+      html += `<td class="${cls}"><button type="button" data-k="${k}" aria-label="${MONTH[m]} ${d}, No. ${dayNo(k)}: ${what}">${d}</button></td>`;
     }
     while (col % 7) { html += '<td class="blank"></td>'; col++; }
     $("cal").tBodies[0].innerHTML = html + "</tr>";
   }
+  $("cal").addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (!b) return; $("statsDlg").close(); startDay(b.dataset.k); });
   function moveCal(n) { const d = new Date(calMonth.y, calMonth.m + n, 1); calMonth = { y: d.getFullYear(), m: d.getMonth() }; renderCal(); }
 
   /* ---------- live region ---------- */
@@ -2218,6 +2263,7 @@
     store.gear[b.dataset.k] = b.dataset.id; save();
     b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     SND.play("click"); cast(null, today());
+    if (!stage) $("lockerArt").innerHTML = lockerArt();
   });
   // the field: one tap swings, aimed where you tap. pointerdown is the earliest, most honest moment
   $("field").addEventListener("pointerdown", (e) => {

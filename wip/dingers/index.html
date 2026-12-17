@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=14debc21">
+<link rel="stylesheet" href="css/dingers.css?v=71297ae3">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -105,6 +105,7 @@
       </div>
       <div class="dg-pane" id="paneGear" role="tabpanel" aria-labelledby="tabGear" hidden>
         <p class="dg-sub" id="lockerNote">Gear unlocks with your best streak. It's just for looks: gear never changes how you hit.</p>
+        <div class="dg-lk-art" id="lockerArt" hidden></div>
         <div id="lockerList"></div>
       </div>
       <button type="button" class="dg-cta" id="clubDone">Done</button>
@@ -399,7 +400,8 @@
     <button type="button" class="dg-btn dg-btn-sm" id="calNext" aria-label="Next month">›</button>
   </div>
   <table class="dg-cal" id="cal" aria-labelledby="calH"><thead><tr><th scope="col" abbr="Sunday">S</th><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th></tr></thead><tbody></tbody></table>
-  <p class="dg-cal-key"><span class="k-hr">Walk-off</span> <span class="k-2b">Tied it</span> <span class="k-1b">Fell short</span> <span class="k-late">Played late</span></p>
+  <p class="dg-cal-key"><span class="k-hr">Walk-off</span> <span class="k-2b">Tied it</span> <span class="k-1b">Fell short</span> <span class="k-late">Played late</span> <span class="k-today">Today</span> <span class="k-miss">Not played</span></p>
+  <p class="dg-fine dg-cal-note">Tap any day to play it or see how it went. Old days count as played late and don't add to your streak.</p>
   <section class="dg-pass" aria-labelledby="passH">
     <h3 id="passH">Ballpark passport <span id="passN"></span></h3>
     <p>Walk it off in a park's daily challenge to earn its stamp. Some parks give up far more points than others, so each one keeps its own best score.</p>
@@ -434,30 +436,30 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=14debc21"></script>
-<script src="js/sim.js?v=14debc21"></script>
-<script src="js/pitching.js?v=14debc21"></script>
-<script src="js/innings.js?v=14debc21"></script>
-<script src="js/career-story.js?v=14debc21"></script>
-<script src="js/career-events.js?v=14debc21"></script>
-<script src="js/career-world.js?v=14debc21"></script>
-<script src="js/career-life.js?v=14debc21"></script>
-<script src="js/career.js?v=14debc21"></script>
-<script src="js/teams.js?v=14debc21"></script>
-<script src="js/engine.js?v=14debc21"></script>
-<script src="js/animation.js?v=14debc21"></script>
-<script src="js/baserunning.js?v=14debc21"></script>
-<script src="js/broadcast.js?v=14debc21"></script>
-<script src="js/fielding.js?v=14debc21"></script>
-<script src="js/camera.js?v=14debc21"></script>
-<script src="js/world.js?v=14debc21"></script>
-<script src="js/field.js?v=14debc21"></script>
-<script src="js/crack.js?v=14debc21"></script>
-<script src="js/sound.js?v=14debc21"></script>
-<script src="js/presentation.js?v=14debc21"></script>
-<script src="js/storage.js?v=14debc21"></script>
-<script src="js/app.js?v=14debc21"></script>
-<script src="js/career-panes.js?v=14debc21"></script>
-<script src="js/career-ui.js?v=14debc21"></script>
+<script src="js/parks.js?v=71297ae3"></script>
+<script src="js/sim.js?v=71297ae3"></script>
+<script src="js/pitching.js?v=71297ae3"></script>
+<script src="js/innings.js?v=71297ae3"></script>
+<script src="js/career-story.js?v=71297ae3"></script>
+<script src="js/career-events.js?v=71297ae3"></script>
+<script src="js/career-world.js?v=71297ae3"></script>
+<script src="js/career-life.js?v=71297ae3"></script>
+<script src="js/career.js?v=71297ae3"></script>
+<script src="js/teams.js?v=71297ae3"></script>
+<script src="js/engine.js?v=71297ae3"></script>
+<script src="js/animation.js?v=71297ae3"></script>
+<script src="js/baserunning.js?v=71297ae3"></script>
+<script src="js/broadcast.js?v=71297ae3"></script>
+<script src="js/fielding.js?v=71297ae3"></script>
+<script src="js/camera.js?v=71297ae3"></script>
+<script src="js/world.js?v=71297ae3"></script>
+<script src="js/field.js?v=71297ae3"></script>
+<script src="js/crack.js?v=71297ae3"></script>
+<script src="js/sound.js?v=71297ae3"></script>
+<script src="js/presentation.js?v=71297ae3"></script>
+<script src="js/storage.js?v=71297ae3"></script>
+<script src="js/app.js?v=71297ae3"></script>
+<script src="js/career-panes.js?v=71297ae3"></script>
+<script src="js/career-ui.js?v=71297ae3"></script>
 </body>
 </html>

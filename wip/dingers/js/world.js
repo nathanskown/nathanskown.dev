@@ -1485,7 +1485,7 @@
   /* ---------- looks ---------- */
   const SKINS = [[0.58, 0.34, 0.24], [0.42, 0.24, 0.15], [0.26, 0.14, 0.08], [0.15, 0.08, 0.045], [0.68, 0.42, 0.3], [0.5, 0.3, 0.2]];
   const HAIRS = [[0.07, 0.04, 0.025], [0.02, 0.015, 0.01], [0.32, 0.18, 0.08], [0.12, 0.06, 0.03], [0.5, 0.42, 0.32], [0.18, 0.1, 0.05]];
-  const HEL = { gloss: [0.9, 90], matte: [0.08, 8], chrome: [1.8, 160] };
+  const HEL = { gloss: [0.9, 90], satin: [0.4, 40], matte: [0.08, 8], chrome: [1.8, 160] };
   SP.lookFor = function (team, home, o) {
     const h = hexL, A = h(team.a), B = h(team.b), white = h(team.home || "#f4f2ec"), gray = [0.36, 0.38, 0.41];
     const jersey = V.mul(home ? white : gray, home ? 0.66 : 0.74); // fabric reflects less than paint: keeps folds and shading visible under the lights

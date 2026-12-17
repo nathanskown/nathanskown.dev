@@ -125,9 +125,24 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
   the +15 and waits between pitches, the batter tag updates right after an out, the home Continue button
   shows outs and count, and the park note is reworded. The pitch mix label stays "in this count": the
   mix does change with the count (sim.js mixFor), just not at even counts.
-- Not done from those rounds: the Jumbotron "Strike three" lingering and BALL showing twice (couldn't
-  reproduce without playing a real day), the Stats calendar states, Locker achievement unlocks, and
-  mentoring as its own system. Balance check: `r20.js`-style runs of 5 careers per skill level.
+- The four items left open after those rounds are now done (branch feat/dingers-outstanding):
+  - Scoreboard: the call ("Strike three", "Ball") clears its words once it fades, so nothing stale stays in the
+    page for the next batter. A ball, strike or foul no longer also takes over the big screen with the same word;
+    only the end of a plate appearance does (app.js clearCall, boardPayload).
+  - Stats calendar: days before No. 1 and after today are blank, missed days look different from played-late
+    days, today has a dashed outline (in progress or not), and a started-but-unfinished day has a bar. Every day
+    from No. 1 to today is a button: the calendar is the archive. Old days count as played late, as before.
+  - Locker: six pieces of gear unlock with feats instead of streaks (ACH in app.js): a walk-off, a 450-foot
+    homer, 3 and 8 park stamps, 10 daily homers, 20 in a Derby. Without 3D (?flat) the Locker shows a flat
+    picture of your gear. Still only for looks.
+  - Mentoring (career-life.js mentorCheck/mentorWork/mentorWinter, career.js mentorWinter): from age 30 with 4
+    big league seasons the club pairs you with a made-up prospect. Three story scenes (menteeFilm, menteeVisit,
+    menteeSlump) are your time with him; each winter he may move up. Reaching the majors gives Leadership and
+    the Mentor trophy. Up to two a career. Shown on the People tab.
+- Round 22: the other builder's commits on main covered the tab bar, crowds, injuries, sponsor cooldown,
+  hometown night, salary line and labels. This branch adds the rest: rival news says who's ahead, no double
+  period after a brand, no promo/mascot/crowd lines in rookie ball, no hitting coach sharing a surname with the
+  manager or roommate, practice drills keep the jam's own goal, and the Derby park hover is no longer gold.
 
 ## Not built (on purpose or for later)
 

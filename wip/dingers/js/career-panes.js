@@ -190,6 +190,8 @@
     const a = P.ace, h = a.h2h;
     rows.push(row(a, `${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()}, ${C.LV[a.level].name} · ${h.pa ? `you're ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}${h.ab ? "" : `, ${h.pa} PA`}` : "you haven't faced him yet"}`));
     if (car.rival) rows.push(row({ name: car.rival.name, role: "Draft-class rival", rel: car.rival.rel, notes: [] }, `${C.POS_NAME[car.rival.pos]} · ${C.LV[car.rival.level].name}${car.rival.club ? `, ${esc(TM.byId[car.rival.club] ? TM.byId[car.rival.club].name : "")}` : ""}`));
+    if (P.mentee) { const m = P.mentee; rows.push(row(m, m.done ? `${m.pos} · made the majors in ${m.doneY}` : `${m.pos} · ${C.LV[m.level].name} · ${m.prog >= 30 ? "close to the next level" : m.prog >= 12 ? "making progress" : "early days"}`)); }
+    for (const x of P.mentees || []) rows.push(row({ name: x.name, role: "Mentored", rel: 60, notes: [] }, `${x.pos} · made the majors in ${x.y}`));
     for (const k of ["roomie", "coach", "colMate", "kid", "agent", "skeptic"]) if (P[k]) rows.push(row(P[k], k === "roomie" && P[k].quirk ? `${P[k].quirk}` : k === "colMate" && P[k].club ? `now with the ${esc(TM.byId[P[k].club] ? TM.byId[P[k].club].name : "")}, ${C.LV[P[k].level] ? C.LV[P[k].level].name : ""}` : ""));
     return `<ul class="cr-people">${rows.join("")}</ul><p class="cr-note">People remember. How you treat them changes what they say about you, and what happens next.</p>`;
   }

@@ -672,7 +672,8 @@
       bump: (k, d) => (DEVK[k] ? L.grow(car, DEVK[k], d) : bump(car, k, d)),
       cash: (d, why) => L.pay(car, d, why || (d > 0 ? "Story" : "Story expense")), flag: (k) => { car.flags[k] = 1; }, trophy: (id) => trophy(car, id),
       rep: (d) => { car.rep = clamp((car.rep || 0) + d, 0, 100); }, lead: (d) => L.grow(car, "lead", d), rel: (id, d, note) => L.rel(car, id, d, note),
-      memory: (id, o) => L.memory(car, id, o), post: (o) => L.post(car, o), pv: (m) => L.pv(car, m) };
+      memory: (id, o) => L.memory(car, id, o), post: (o) => L.post(car, o), pv: (m) => L.pv(car, m),
+      mentor: (d) => L.mentorWork(car, d) };
     return H;
   }
   function buy(car, id) { return L.buy(car, id, helpers(car)); }
@@ -771,8 +772,15 @@
   function rivalNews(car, r) {
     const v = car.rival, s = slash(v.stats);
     if (v.stats.ab < 12) return;
+    // the same level: say who's ahead, by OPS, with your line when you lead
+    const race = () => {
+      const me = car.lvStats || blank(); if (me.ab < 12) return "Same level. You haven't had enough at-bats to compare yet.";
+      const ms = slash(me), d = ms.ops - s.ops;
+      if (Math.abs(d) < 0.02) return `Dead even: you're hitting ${f3(ms.avg)} with ${me.hr} homer${me.hr === 1 ? "" : "s"}.`;
+      return d > 0 ? `You lead: ${f3(ms.avg)} and ${me.hr} homer${me.hr === 1 ? "" : "s"}.` : `He's ahead of you. You're at ${f3(ms.avg)}.`;
+    };
     const where = v.club ? (v.level === "MLB" ? teamFor({ club: v.club }, "MLB").full : v.level === "COL" ? "" : affiliate(v.club, v.level).full) : "";
-    news(car, `${v.name} is hitting ${f3(s.avg)} with ${v.stats.hr} homer${v.stats.hr === 1 ? "" : "s"}${where ? ` for the ${where}` : ""}. ${v.club === car.club && car.level === v.level ? "Teammates now. Still keeping score." : LV[v.level].i > LV[car.level].i ? "Ahead of you, for now." : LV[v.level].i < LV[car.level].i ? "You've passed him." : "Neck and neck."}`, "rival");
+    news(car, `${v.name} is hitting ${f3(s.avg)} with ${v.stats.hr} homer${v.stats.hr === 1 ? "" : "s"}${where ? ` for the ${where}` : ""}. ${v.club === car.club && car.level === v.level ? "Teammates now. Still keeping score." : LV[v.level].i > LV[car.level].i ? "Ahead of you, for now." : LV[v.level].i < LV[car.level].i ? "You've passed him." : race()}`, "rival");
   }
 
   /* ---------- training, between games ---------- */
@@ -1159,6 +1167,7 @@
     if ((car.svc || 0) >= 10) trophy(car, "decade");
     if (car.seasons.filter((s) => s.level !== "COL").length >= 10) trophy(car, "decade");
     const strOf = (club) => { const t = car.league && W.byId(car.league, club); return t ? t.str : 0.5; };
+    mentorWinter(car);
     if (relWhy) { release(car, relWhy); return "winter"; }
     L.winter(car, strOf);
     if (!car.offers) L.sponsorOffer(car, "winter");
@@ -1174,6 +1183,11 @@
     car.stage = inMinors ? "minors" : "mlb"; car.lvGames = 0; startSeason(car);
     if (inMinors) arrive(car, car.level);
     captainCheck(car);
+    const mt = L.mentorCheck(car);
+    if (mt) {
+      news(car, `The ${teamFor(car, "MLB").full} have asked ${car.p.name} to mentor ${mt.name}, a ${mt.age}-year-old ${{ C: "catcher", SS: "shortstop", CF: "center fielder", RF: "outfielder" }[mt.pos] || "infielder"} in ${LV[mt.level].name}. "You've been where he is," says the farm director.`, "big", "sunny");
+      L.rel(car, "mentee", 0, "Paired up in spring training");
+    }
     if (car.age >= 32) news(car, `${car.p.name} turns ${car.age}. ${L.pv(car, { grinder: "Still first in the cage.", quiet: "Still says nothing. Still hits.", showman: "Still has the bat flip. Slightly lower trajectory.", clown: "Still pranks the rookies. Slower getaway now." })}`, "story");
     news(car, `Spring training: ${car.p.name} opens the ${car.year} season with the ${car.season.team}.`, "story");
     return true;
@@ -1212,6 +1226,17 @@
       car.season.team = affiliate(car.club, car.level).full; setCrew(car); car.league = newLeague(car, car.level, 0); arrive(car, car.level);
     }
     return { club: c.club, from };
+  }
+  // the prospect you mentor: each winter he may move up; reaching the majors is the payoff
+  function mentorWinter(car) {
+    const w = L.mentorWinter(car); if (!w) return;
+    const m = w.m, nm = car.p.name;
+    if (m.done) {
+      trophy(car, "mentor"); L.rel(car, "mentee", 15, "Made the majors");
+      news(car, `${m.name} makes the big leagues. The first call after he got the news went to his mentor, ${nm}. ${w.worked >= 20 ? `"Everything I know about hitting a slider, I learned on ${nm}'s phone at midnight."` : `"Glad I could help a little," says ${nm}.`}`, "big", "sunny");
+      L.memory(car, "mentor" + car.year, { kind: "award", title: "Mentor", head: `${m.name} reaches the majors`, text: `You met him in spring training ${m.since}, a kid in the minors with a long swing and a notebook. Now he has a locker of his own.`, stats: `${m.pos} · mentored since ${m.since}` });
+    } else if (w.up) news(car, `${m.name}, the prospect ${nm} mentors, moves up to ${LV[m.level].name}. ${w.worked >= 20 ? "He credits the extra work." : "He did most of it on his own this year."}`, "story", "priya");
+    else news(car, `${m.name}, the prospect ${nm} mentors, stays in ${LV[m.level].name} another year. ${w.worked >= 20 ? "He's close." : "He could use more of your time."}`, "story");
   }
   // the captain's C: years of being the one the clubhouse follows
   function captainCheck(car) {

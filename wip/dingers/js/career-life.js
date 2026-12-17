@@ -86,6 +86,37 @@
     x.rel = clamp(Math.round((x.rel || 0) + d), -100, 100);
     if (note) { x.notes = x.notes || []; x.notes.unshift({ y: car.year, t: note }); if (x.notes.length > 6) x.notes.length = 6; }
   }
+  /* ---------- mentoring: late in a big league career the club pairs you with one of its prospects. Time you give him
+     (story choices) moves him up the ladder; when he reaches the majors it counts toward Leadership and a trophy.
+     Up to two in a career. It never touches the swing ---------- */
+  const MENTOR_UP = ["A+", "AA", "AAA", "MLB"];
+  function mentorCheck(car) {
+    const P = people(car), m = P.mentee;
+    if (car.level !== "MLB" || car.age < 30 || (car.svc || 0) < 4) return null;
+    if (m && (!m.done || (car.mentored || 0) >= 2 || car.year - m.doneY < 2)) return null;
+    if (m && m.done) { P.mentees = (P.mentees || []).concat([{ name: m.name, pos: m.pos, y: m.doneY }]); }
+    const r = rng(`${car.seed}|mentee|${car.year}`), used = new Set([P.ace && P.ace.name, P.colMate && P.colMate.name, P.roomie && P.roomie.name]);
+    let name = person(r); for (let i = 0; i < 6 && used.has(name); i++) name = person(r);
+    P.mentee = { id: "mentee", role: "The prospect you mentor", name, pos: pick(r, ["SS", "CF", "2B", "3B", "C", "RF"]), age: 19 + Math.floor(r() * 3), level: r() < 0.5 ? "A+" : "AA", prog: 0, rel: 30, club: car.club, since: car.year, notes: [] };
+    grow(car, "lead", 1);
+    return P.mentee;
+  }
+  // time spent on him this season (0-100 a level). d is the size of the choice
+  function mentorWork(car, d) { const m = people(car).mentee; if (!m || m.done) return; m.prog = clamp((m.prog || 0) + d, 0, 100); m.seasonWork = (m.seasonWork || 0) + d; }
+  // the winter: he moves up a level if the season's work (plus his own) got him there. Returns what happened, for the news
+  function mentorWinter(car) {
+    const m = (car.people || {}).mentee; if (!m || m.done) return null;
+    const r = rng(`${car.seed}|menteeW|${car.year}`), own = 14 + Math.floor(r() * 14); // he works too
+    m.prog = (m.prog || 0) + own; m.age = (m.age || 20) + 1;
+    const worked = m.seasonWork || 0; m.seasonWork = 0;
+    if (m.prog < 45) return { m, up: false, worked };
+    m.prog = Math.min(30, m.prog - 45);
+    const i = MENTOR_UP.indexOf(m.level); m.level = MENTOR_UP[Math.min(MENTOR_UP.length - 1, i + 1)];
+    if (m.level === "MLB") { m.done = true; m.doneY = car.year; car.mentored = (car.mentored || 0) + 1; grow(car, "lead", 3); }
+    else grow(car, "lead", 0.5);
+    return { m, up: true, worked };
+  }
+
   // the rival pitcher moves up the ladder too, a little behind you or a little ahead
   function aceStep(car, why) {
     const a = people(car).ace, r = rng(`${car.seed}|aceStep|${car.n}|${why}`), order = ["COL", "R", "A", "A+", "AA", "AAA", "MLB"];
@@ -405,7 +436,7 @@
     if (conflict) {
       // Include the rest of this year and two full seasons.
       (car.sponsorBlockedUntil ||= {})[conflict.id] = car.year + 2;
-      car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand}.`, "story"); }
+      car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand.replace(/\.$/, "")}.`, "story"); }
     (car.spons || (car.spons = [])).push({ id: o.id, brand: o.brand, what: o.what, pay, left: o.years, gear: o.gear, since: car.year });
     pay2(car, pay, `Sponsor: ${o.brand}`); trophy(car, "sponsor");
     H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${o.id === "pizza" ? "The commercial involves a pizza being thrown like a fastball." : o.id === "motors" ? "The commercial involves pointing at a sedan." : "The photo shoot took nine hours."}`, "story");
@@ -516,7 +547,7 @@
     ["streak20", "Twenty straight", "Hit in 20 straight featured games"], ["daily", "Daily grind", "Complete 10 daily goals"], ["sweep", "Clean sweep", "All three daily goals in a day"],
     ["mattress", "Sleep is a skill", "Replace the minor league mattress"], ["kid", "Fan for life", "Make a young fan's day, twice"], ["million", "Millionaire", "Have $1 million in the bank"],
     ["farewell", "Farewell tour", "Retire"], ["hof", "Hall of Famer", "Get voted into the Hall of Fame"],
-    ["comeback", "The comeback", "Back to the majors on a minor league deal"], ["captain", "Captain", "Wear the C for your club"], ["legacy", "Legacy", "Build something that outlasts the career"],
+    ["comeback", "The comeback", "Back to the majors on a minor league deal"], ["captain", "Captain", "Wear the C for your club"], ["mentor", "Mentor", "A prospect you mentored reaches the majors"], ["legacy", "Legacy", "Build something that outlasts the career"],
   ];
   if (ST && !ST.TROPHIES.some((t) => t[0] === MORE_TROPHIES[0][0])) ST.TROPHIES.push(...MORE_TROPHIES);
   function trophy(car, id) { if (K) K.trophy(car, id); }
@@ -568,7 +599,7 @@
     return { score: h.score, need: 100, parts: h.parts, eligible: h.eligible, tips: tips.slice(0, 4) };
   }
 
-  const api = { bind, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
+  const api = { bind, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerLife = api;
 })(typeof self !== "undefined" ? self : this);
