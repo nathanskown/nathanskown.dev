@@ -143,12 +143,21 @@
   const last2 = (c) => { const g = c.season.games.slice(-2); return { hr: g.reduce((a, x) => a + x.hr, 0), h: g.reduce((a, x) => a + x.h, 0) }; };
   function cover(car, g) {
     const seen = car.hlSeen || (car.hlSeen = []);
-    const ok = COVER.filter((x) => x.when(car, g));
+    const history = car.coverHistory ||= {};
+    const ok = COVER.filter(x => {
+      const prev = history[x.id];
+      return (!prev || (car.n - prev.n >= 25 && (prev.year !== car.year || prev.count < 2))) && x.when(car,g);
+    });
     // a fresh headline if there is one; otherwise the one used longest ago, never the same one twice running
     const c = ok.find((x) => !seen.includes(x.id)) || ok.slice().sort((a, b) => seen.indexOf(b.id) - seen.indexOf(a.id))[0];
     if (!c) return null;
     seen.unshift(c.id); if (seen.length > 10) seen.length = 10;
-    const t = c.t(car, g); K.news(car, t, c.kind, c.by); return t;
+    const prev = history[c.id], uses = (prev?.uses || 0) + 1;
+    history[c.id] = { n: car.n, year: car.year, count: prev?.year === car.year ? prev.count + 1 : 1, uses };
+    const variants = [c.t(car, g)];
+    if (c.id === "gw") variants.push(`${nm(car)} Drives In the Deciding Run Against ${g.opp}`, `${tn(car)} Lean on ${nm(car)} for a ${g.us}–${g.them} Win`.replace(/^the /,"The "));
+    if (c.id === "h3") variants.push(`${g.line.h} Hits for ${nm(car)} Against ${g.opp}`, `${nm(car)} Finds the Gaps Again and Again in a ${g.line.h}-Hit Game`);
+    const t = variants[(uses - 1) % variants.length]; K.news(car, t, c.kind, c.by); return t;
   }
   // the network's other beats: promotion talk, the prospect list, the award race, the rival
   function beats(car, g) {
@@ -377,7 +386,7 @@
   // offers come at the start of a season and after a big moment
   function sponsorOffer(car, why) {
     const m = market(car), lv = lvIdx(car), have = (car.spons || []).map((s) => s.id), r = rng(`${car.seed}|spons|${car.n}|${why}`);
-    const ok = BRANDS.filter((b) => m >= b.mkt && lv >= b.lv && !have.includes(b.id) && !(car.cool["sp-" + b.id] > car.n));
+    const ok = BRANDS.filter((b) => m >= b.mkt && lv >= b.lv && !have.includes(b.id) && !(car.sponsorBlockedUntil?.[b.id] >= car.year) && !(car.cool["sp-" + b.id] > car.n));
     if (!ok.length || (car.offers && car.offers.length)) return null;
     const b = ok[ok.length - 1 - Math.floor(r() * Math.min(2, ok.length))];
     const pe = car.p.personality, mult = pe === "showman" ? 1.25 : pe === "quiet" ? 0.9 : 1;
@@ -393,7 +402,10 @@
     let pay = o.pay;
     if (k === "haggle") { const r = rng(`${car.seed}|haggle|${car.n}|${o.id}`); if (r() < (car.p.personality === "showman" ? 0.6 : 0.5)) pay = Math.round((pay * 1.25) / 500) * 500; else { H.news(`${o.brand} walked away after ${nm(car)}'s agent asked for more. "We'll circle back," they said. They will not.`, "story"); return "walked"; } }
     const conflict = o.gear && (car.spons || []).find((s) => s.gear);
-    if (conflict) { car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand}.`, "story"); }
+    if (conflict) {
+      // Include the rest of this year and two full seasons.
+      (car.sponsorBlockedUntil ||= {})[conflict.id] = car.year + 2;
+      car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand}.`, "story"); }
     (car.spons || (car.spons = [])).push({ id: o.id, brand: o.brand, what: o.what, pay, left: o.years, gear: o.gear, since: car.year });
     pay2(car, pay, `Sponsor: ${o.brand}`); trophy(car, "sponsor");
     H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${o.id === "pizza" ? "The commercial involves a pizza being thrown like a fastball." : o.id === "motors" ? "The commercial involves pointing at a sedan." : "The photo shoot took nine hours."}`, "story");

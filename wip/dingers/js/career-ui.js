@@ -249,7 +249,7 @@
       ${note ? `<p class="cr-promo" role="status">${esc(note)}</p>` : ""}
       ${tab === "home" ? `<p class="cr-season">${esc(seasonLine())}</p>
       <section class="cr-next${post ? " is-gold" : ""}" aria-labelledby="crNextH"><h3 id="crNextH">${esc(nextLabel())}</h3>
-        <p class="cr-sub">${esc(opp)}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} expected` : ""}</p>
+        <p class="cr-sub">${esc(opp)}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} ${car.level === "R" ? "scouts and family expected" : "expected"}` : ""}</p>
         ${arm ? `<div class="cr-arm"><b>${g.ace ? "Rival" : "Starter"} · ${arm.ph}HP</b><strong>${esc(arm.name)}</strong><small>${esc(arm.kind)} · up to ${arm.velo + 1} mph</small></div>` : ""}
         ${car.game ? `<button type="button" class="dg-cta" data-a="play">${car.game.i >= C.PAS ? "See the final" : "Resume game"}</button>` : `<p class="cr-sub">${col ? "Scouts in the stands. Four at-bats." : post ? "Every pitch matters now. Four at-bats." : "Four at-bats. The games in between are simulated from how you've been hitting."}</p>
         <button type="button" class="dg-cta" data-a="play">Play the game</button>

@@ -349,7 +349,7 @@ for(const park of S.parks.PARKS) {
         assert.deepEqual(o.res, expected.res);
         assert(o.gs.over === !!(o.res.paEnd || o.res.walkoff)); assert.equal(o.gs.them, sc.them); log.push({ ab, inp, res: o.res }); gs = o.gs; }
       assert(gs.over); pas++; C.recordPA(car, sc, gs, log); };
-    const scenes = [], events = new Set(), kinds = new Set();
+    const scenes = [], events = new Set(), kinds = new Set(), towns = new Set(), covers = new Map();
     while (steps++ < 9000) { const nx = C.next(car); kinds.add(nx.k);
       if (nx.k === "scene") { const s = car.scenes.shift(); scenes.push(typeof s === "string" ? s : s.id); continue; }
       if (nx.k === "choice") { if (nx.ev.story) { events.add(nx.ev.id); assert(nx.ev.choices.length >= 2 && nx.ev.title && nx.ev.text, nx.ev.id); } C.buy(car, "spread"); C.resolve(car, nx.ev.id, nx.ev.choices[steps % nx.ev.choices.length][0]); continue; }
@@ -361,7 +361,18 @@ for(const park of S.parks.PARKS) {
       if (nx.k === "winter") { if (car.age >= 36 && C.canRetire(car)) C.retire(car); else if (C.mustRetire(car)) C.retire(car); else assert(C.newYear(car)); continue; }
       if (nx.k === "retired") break;
       if (nx.k === "callup") { toMLB = feat; playPA(C.startDebut(car)); C.finishDebut(car); continue; }
-      const g = C.startGame(car); while (g.i < C.PAS) playPA(g); C.finishGame(car); feat++; C.train(car, ["con", "pow", "eye"][feat % 3]);
+      const g = C.startGame(car);
+      if (g.town) { assert(!towns.has(car.level)); towns.add(car.level); }
+      const cap = S.parks.byId[C.moment(car,g).park].capacity;
+      assert(g.crowd <= cap && (!g.post || g.crowd >= Math.round(.98*cap)));
+      while (g.i < C.PAS) playPA(g);
+      C.finishGame(car);
+      for (const [id,h] of Object.entries(car.coverHistory || {})) {
+        if (h.n !== car.n) continue;
+        assert(h.count <= 2 && h.n - (covers.get(id) ?? -25) >= 25);
+        covers.set(id,h.n);
+      }
+      feat++; C.train(car, ["con", "pow", "eye"][feat % 3]);
       if (car.ready && car.level !== "MLB") { assert(car.ready.pct >= 0 && car.ready.pct <= 150); maxPct = Math.max(maxPct, car.ready.pct); }
       assert(car.fans >= 0 && car.fans <= 100 && car.cash >= 0 && Math.abs(car.chem) <= 3 && Math.abs(car.trust) <= 3, "standing out of range"); }
     assert.equal(car.stage, "retired", seed + " never retired");
@@ -397,6 +408,20 @@ for(const park of S.parks.PARKS) {
   // the same seed and the same swings make the very same career (nothing reads the clock or Math.random mid-career)
   const again = run("t1", 30, "power", "showman").car, strip = (c) => JSON.stringify(Object.assign({}, c, { daily: null, dailyDone: 0, cash: 0, tx: [] }));
   assert.equal(strip(again), strip(tiers.great.car), "career not repeatable");
+  {
+    const car=C.newCareer({name:"River",seed:"density"}, Date.UTC(2026,11,17));
+    const g=C.startGame(car);
+    let aboard=0, risp=0;
+    for (let i=0;i<20000;i++) {
+      g.key="density-"+Math.floor(i/4);
+      g.i=i%4;
+      const [a,b,c]=C.moment(car,g).runners;
+      aboard+=a+b+c;
+      risp+=b||c;
+    }
+    console.log({runners:aboard/20000,risp:risp/20000});
+    assert(Math.abs(aboard/20000-.64)<.02 && Math.abs(risp/20000-.27)<.02);
+  }
   // The player sees the bases before choosing to simulate. Score those exact runners.
   for (let n=0; n<200; n++) {
     const car=C.newCareer({name:"Sam Lake", seed:"bases"+n}, Date.UTC(2026,11,17));
@@ -418,6 +443,7 @@ for(const park of S.parks.PARKS) {
   {
     const c=C.newCareer({name:"Test River",style:"balanced",seed:"audit2"},Date.UTC(2026,11,17));
     C.autopilot(c,x=>x.stage==="callup");
+    assert(c.tx.some(x=>x.amt>0 && x.t.endsWith(" salary after taxes")), "missing salary transaction");
     const g=C.startDebut(c);
     C.simPA(c,g);
     C.finishDebut(c);
@@ -429,6 +455,14 @@ for(const park of S.parks.PARKS) {
     assert.equal(c.league.day,day+3);
     assert.equal(c.season.w+c.season.l,games+3);
     assert.equal(c.mlb.pa,pa);
+    c.injury={ask:true,games:20,part:"ankle",rehab:"AAA"};
+    c.pending=[{id:"injury"}];
+    C.resolve(c,"injury","rest");
+    assert.equal(c.season.rehab.line.g,3);
+    assert.equal(c.season.rehab.line.pa,12);
+    assert.equal(c.league.day,day+23);
+    assert.equal(c.mlb.pa,pa);
+    assert.equal(c.injury,null);
   }
   // the shop: no double purchases, no spending money you don't have
   const shop = C.newCareer({ name: "Shop Test", style: "contact", seed: "shop" }, Date.UTC(2026, 11, 17));

@@ -251,7 +251,7 @@
     // your at-bats: early, middle, late, and one with the game on the line
     const inns = [1 + Math.floor(r() * 2), 3 + Math.floor(r() * 2), 5 + Math.floor(r() * 2), 7 + Math.floor(r() * 3)];
     const starter = arm(r, lv, false), pen = arm(r, lv, true);
-    const town = !!car.p.town && !car.season.games.some((g) => g.town) && n === Math.floor(car.season.feat / 2) && lv !== "COL" && !ser;
+    const town = !!car.p.town && !car.flags.townLevels?.[lv] && !car.season.games.some(g => g.town && g.lv === lv) && n === Math.floor(car.season.feat / 2) && lv !== "COL" && !ser;
     // now and then, your rival pitcher starts against you (never for your own team)
     const A = L.people(car).ace, r2 = rnd(`${car.seed}|aceGame|${car.year}|${lv}|${n}|${car.n}`);
     let aceOn = false;
@@ -266,9 +266,10 @@
   }
   // how many people are in the stands: small in rookie ball, packed in October; your fans fill a few more seats
   function crowdFor(car, g, ser) {
-    const base = { COL: 1800, R: 350, A: 3800, "A+": 4600, AA: 6200, AAA: 8800, MLB: 31000 }[car.level], r = rnd(`${g.key}|crowd`);
-    if (ser) return 44000 + Math.round(r() * 4000);
-    return Math.round((base * (0.8 + r() * 0.35) * (1 + car.fans / 250) * (g.ace ? 1.08 : 1)) / 10) * 10;
+    const base = { COL: 1800, R: 110, A: 3800, "A+": 4600, AA: 6200, AAA: 8800, MLB: 31000 }[car.level], r = rnd(`${g.key}|crowd`);
+    const capacity = S.parks?.byId[parkFor(car,g)]?.capacity || 41000;
+    if (ser) return Math.round(capacity * (.98 + .02 * r()));
+    return Math.min(Math.floor(capacity * .965), Math.round((base * (0.8 + r() * 0.35) * (1 + car.fans / 250) * (g.ace ? 1.08 : 1)) / 10) * 10);
   }
   // the crowd's size for the sound and the scoreboard (0.4 a rookie-ball crowd, 1 a big league one, 1.3 October)
   const atmos = (car, g) => ({ crowd: clamp(g.post ? 1.3 : Math.sqrt(g.crowd / 31000), 0.4, 1.15), big: !!g.post, label: g.label || null });
@@ -288,8 +289,11 @@
     if (g.home && k >= 9 && sc0.us > sc0.them) { k = g.inns[i] = 8; sc0 = scoreAt(g, k); } // ahead at home after their ninth: there's no bottom of the ninth
     const late = k >= 7;
     const outs = Math.floor(r() * 3), roll = r();
-    let runners = roll < 0.42 ? [0, 0, 0] : roll < 0.62 ? [1, 0, 0] : roll < 0.76 ? [0, 1, 0] : roll < 0.84 ? [1, 1, 0] : roll < 0.9 ? [0, 0, 1] : roll < 0.95 ? [1, 0, 1] : roll < 0.98 ? [0, 1, 1] : [1, 1, 1];
-    if (i === 3 && !runners.some(Boolean) && r() < 0.6) runners = [0, 1, 0]; // the big one usually has someone on
+    // Featured appearances only. Half empty, 23% first only, 27% in scoring
+    // position. The same distribution applies to the fourth appearance.
+    const runners = roll < .50 ? [0,0,0] : roll < .73 ? [1,0,0] :
+      roll < .83 ? [0,1,0] : roll < .875 ? [0,0,1] : roll < .94 ? [1,1,0] :
+      roll < .97 ? [1,0,1] : roll < .985 ? [0,1,1] : [1,1,1];
     const a = late ? g.arms[1] : g.arms[0], Lv = LV[car.level];
     const walkOff = g.home && k >= 9 && sc0.us <= sc0.them;
     const bh = car.p.bats === "S" ? (a.ph === "R" ? "L" : "R") : car.p.bats;
@@ -483,10 +487,12 @@
       const g = blank(); g.g = 1;
       const pas = r() < 0.4 ? 5 : 4;
       for (let k = 0; k < pas; k++) add(g, simLine(car, outcome(car, r), r));
-      add(tot, g);
-      const won = r() < clamp(str + 0.025 * (g.h - 1.1) + 0.035 * g.hr, 0.25, 0.75); // one bat in a lineup of nine
+      // Keep the game and injury draws in their original order. A late scratch
+      // removes this simulated batting line and the hitter's effect on the win.
+      const result = r(), scratch = injuryRoll(car, r);
+      if (!scratch) add(tot, g);
+      const won = scratch ? result < str : result < clamp(str + 0.025 * (g.h - 1.1) + 0.035 * g.hr, 0.25, 0.75); // one bat in a lineup of nine
       if (won) w++; res.push(won);
-      injuryRoll(car, r);
       if (car.injury && car.injury.through) { car.injury.games--; if (car.injury.games <= 0) healed(car); }
     }
     return { line: tot, w, l: n - w, res };
@@ -495,9 +501,23 @@
     if (car.injury || car.flags.injCD > 0) return;
     if (r() < (80 - car.r.dur) / 3500 * (1 + Math.max(0, car.age - 32) * 0.15) * (car.perks && car.perks.nutri ? 0.5 : 1) * (car.perks && car.perks["eq-guard"] ? 0.7 : 1)) {
       const parts = ["wrist", "hamstring", "shoulder", "ankle", "oblique"], part = pick(r, parts), games = 6 + Math.floor(r() * 12);
-      car.injury = { part, games, ask: true }; car.flags.injCD = 10;
+      car.flags.injCD = 10;
+      const roll = rnd(car.seed + "|medical|" + car.year + "|" + car.n), severity = roll();
+      if (severity < .28) {
+        news(car, `${car.p.name} sits out one game with a bruised ${pick(roll, ["shin","thumb","heel"])}. Day to day, no further treatment needed.`, "story");
+        return true;
+      }
+      const available = (car.season.feat - car.season.played - 1) * (car.season.debut ? 4 : planOf(car.level).gap);
+      if (severity > .88 && available >= 15) {
+        const days = Math.min(available, 15 + Math.floor(roll()*16));
+        const rehab = ({MLB:"AAA",AAA:"AA",AA:"A+","A+":"A",A:"R",R:"R"})[car.level];
+        car.injury = { part, games:days, ask:true, rehab };
+        car.pending.push({id:"injury", title:`Injured list · ${days} games`, text:`Your ${part} needs time to heal. The final three games include a rehab assignment with ${affiliate(car.club,rehab).full}.`, choices:[["rest","Begin recovery","Simulate rest and three rehab games"]]});
+        return;
+      }
+      car.injury = { part, games, ask: true };
       const how = pick(r, [`The trainers say your ${part} needs about ${games} games of rest.`, `You felt it on a swing in the cage: your ${part}. The team doctor's guess is ${games} games.`, `The MRI is clean, but your ${part} is angry. About ${games} games, says the trainer, if you rest it.`, `You tweaked your ${part} running out a grounder. The trainers want ${games} games off.`]);
-      car.pending.push({ id: "injury", title: `Sore ${part}`, text: `${how} You can play through it, but you won't have your full swing.`, choices: [["rest", "Rest it", "Miss the games, come back at full strength"], ["through", "Play through it", "Stay in the lineup, with less pop until it heals"]] });
+      car.pending.push({ id: "injury", title: pick(roll, [`Sore ${part}`, `Trainer’s report · ${part}`, `A setback for your ${part}`, `Lineup decision · ${part}`]), text: `${how} You can play through it, but you won't have your full swing.`, choices: [["rest", "Rest it", "Miss the games, come back at full strength"], ["through", "Play through it", "Stay in the lineup, with less pop until it heals"]] });
     }
   }
   function healed(car) { news(car, `${car.p.name} is back to full strength after the ${car.injury.part} trouble.`, "story"); car.injury = null; }
@@ -551,6 +571,7 @@
     records(car, line, recap);
     recap.scouts = scoutNote(car, line, recap);
     if (car.level !== "COL" && car.league && !g.post) W.day(car.league, { won, opp: g.opp.id });
+    if (g.town) (car.flags.townLevels ||= {})[car.level] = true;
     if (g.town && car.p.town) news(car, `Hometown night: a busload from ${car.p.town} came out to see ${car.p.name}${line.h ? ` and saw ${line.h} hit${line.h > 1 ? "s" : ""}` : ""}.`, "home");
     L.cover(car, recap);
     if (g.cele && line.hr && !(car.cool.cele > car.n)) { car.cool.cele = car.n + 14; news(car, celeLine(car, g), "fun"); }
@@ -566,7 +587,10 @@
     car.game = null;
     if (g.post) { postGame(car, won, recap); car.last = recap; return recap; }
     // between this game and the next: the games you don't play
-    const gap = car.level === "COL" ? 0 : car.season.debut ? 4 : planOf(car.level).gap;
+    const scheduled = car.level === "COL" ? 0 : car.season.debut ? 4 : planOf(car.level).gap;
+    const consumed = Math.min(scheduled, car.season.ilPlayed || 0);
+    if (consumed) car.season.ilPlayed -= consumed;
+    const gap = scheduled - consumed;
     if (gap && car.season.played < car.season.feat) {
       const bg = simGames(car, gap, "gap");
       addSeason(car, bg.line, car.level); car.season.w += bg.w; car.season.l += bg.l; recap.between = bg;
@@ -710,6 +734,20 @@
     if (ev.story) { L.dailyTick(car, "talk", 1); return ST.resolve(car, ev, k, helpers(car), rnd(`${car.seed}|ev|${id}|${car.n}`)); }
     if (id === "slump") { if (k === "fix") { bump(car, "con", 3); bump(car, "pow", -2); car.form = 0; news(car, `${nm} reworks the swing with the hitting coach: shorter, quicker, more contact.`, "story"); } else { car.flags.trusted = 1; L.grow(car, "clu", 2); news(car, `${nm} on the slump: "I trust my swing. It'll come."`, "story"); } }
     if (id === "vet") { if (k === "yes") { L.grow(car, "dis", 3); bump(car, "spd", -1); car.trust = clamp(car.trust + 1, -3, 3); news(car, `${nm} has been in the cage at 1 p.m. every day with the club's oldest veteran.`, "story"); } else car.trust = clamp(car.trust - 1, -3, 3); }
+    if (id === "injury" && car.injury?.rehab) {
+      const { rehab, games } = car.injury, team = affiliate(car.club,rehab).full;
+      car.injury.rest = true;
+      const bg = simGames(car, games, "il");
+      car.season.ilPlayed = (car.season.ilPlayed || 0) + games;
+      car.season.w += bg.w; car.season.l += bg.l;
+      if (car.league) for (const won of bg.res) W.day(car.league, {won});
+      const r = rnd(car.seed + "|rehab|" + car.n), line = blank();
+      line.g = 3;
+      for (let i=0; i<12; i++) add(line, simLine(car, outcome(car,r,rehab), r));
+      car.season.rehab = { team, line, games };
+      news(car, `${nm} returns after ${games} games on the injured list, going ${line.h} for ${line.ab} over three rehab games with ${team}.`, "story");
+      return;
+    }
     if (id === "injury") { const inj = car.injury; if (!inj) return; inj.ask = false; if (k === "rest") { inj.rest = true; news(car, `${nm} heads to the injured list with a sore ${inj.part}.`, "story"); const bg = simGames(car, inj.games, "rest"); car.season.w += bg.w; car.season.l += bg.res.length - bg.w; if (car.league) for (const w of bg.res) W.day(car.league, { won: w }); } else { inj.through = true; news(car, `${nm} is playing through a sore ${inj.part}.`, "story"); } }
     if (id === "school") { if (k === "stay") backToSchool(car); else declare(car); }
     if (id === "sign") sign(car, k);
@@ -1213,7 +1251,7 @@
     // simulated at-bats; the swing you take yourself is always your own)
     if (car.age >= 33) for (const k of ["con", "pow", "eye"]) car.r[k] = clamp(Math.round((car.r[k] - (car.age - 32) * 0.45) * 100) / 100, 20, 80);
     car.form = car.perks && car.perks["ls-vacation"] ? 0.2 : 0;
-    car.flags = { injCD: 0, gerald: car.flags.gerald, met: car.flags.met, hometown: car.flags.hometown, field: car.flags.field, scholar: car.flags.scholar, ball: car.flags.ball, farewell: car.flags.farewell, demoted: car.flags.demoted, bounce: car.flags.bounce, signature: car.flags.signature, feud: car.flags.feud };
+    car.flags = { townLevels: car.flags.townLevels, injCD: 0, gerald: car.flags.gerald, met: car.flags.met, hometown: car.flags.hometown, field: car.flags.field, scholar: car.flags.scholar, ball: car.flags.ball, farewell: car.flags.farewell, demoted: car.flags.demoted, bounce: car.flags.bounce, signature: car.flags.signature, feud: car.flags.feud };
     car.injury = null; car.recent = []; if (car.rival) car.rival.stats = blank();
     // the people you know move up too
     const P = L.people(car), r = rnd(`${car.seed}|winter|${car.year}`);
@@ -1275,6 +1313,7 @@
     for (const k of Object.keys(d)) if (car[k] == null) car[k] = d[k];
     for (const k of ["fans", "cash", "chem", "trust", "rep", "form"]) if (!Number.isFinite(car[k])) car[k] = d[k];
     car.cash = Math.max(0, car.cash); car.fans = clamp(car.fans, 0, 100);
+    for (const game of car.season?.games || []) if (game.town) (car.flags.townLevels ||= {})[game.lv || car.level] = true;
     car.p = Object.assign({ throws: "R", nick: "", height: 73, build: "athletic", stance:"classic", personality: "grinder", song: ST.SONGS[0], celebrate: ST.CELEBRATIONS[0] }, car.p);
     car.p.look = Object.assign({ skin: 0, hair: 0, whiskers: null, eyeBlack: true, bat: "ash", gloves: "team", cleats: "black", helmet: "gloss" }, car.p.look || {});
     if (!car.collegeName && COL[car.college]) car.collegeName = COL[car.college].name;

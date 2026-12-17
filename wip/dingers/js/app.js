@@ -307,7 +307,13 @@
     $("homeRival").hidden = !rival;
     if (rival) $("homeRival").textContent = rival.no === n ? `A friend scored ${rival.pts} on today's jam. Beat it.` : `A friend scored ${rival.pts} on No. ${rival.no}.`;
     const day = store.days[k];
-    $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? `Continue today's game${day.gs && !day.gs.over ? ` · ${day.gs.outs} out${day.gs.outs === 1 ? "" : "s"}, ${S.countStr(day.gs)} count` : ""}` : "Play today's challenge";
+    const play = $("playBtn"), resume = day && !day.done && day.log.length;
+    play.textContent = day?.done ? `Today's result: ${day.pts} pts` : resume ? "Continue today's game" : "Play today's challenge";
+    if (resume && day.gs && !day.gs.over) {
+      const state = document.createElement("small");
+      state.textContent = `${day.gs.outs} out${day.gs.outs === 1 ? "" : "s"}, ${S.countStr(day.gs)} count`;
+      play.append(" ", state);
+    }
     const y = addDays(k, -1), yd = store.days[y];
     $("yestBtn").textContent = yd && yd.done ? `Yesterday's result: ${yd.pts} pts` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
     renderHeld();
@@ -735,7 +741,7 @@
     if (matchKey) $("matchDerby").textContent = "Play the same round · " + parkOf(matchKey).name;
     $("dkBeat").hidden = beat == null; if (beat != null) $("dkBeat").innerHTML = `A friend scored <b>${beat}</b>. Beat it.`;
     $("dkPark").textContent = pk.name; $("dkMine").textContent = d ? `Your best today: ${pts(d.best)}` : "You haven't played today's yet.";
-    $("dkParks").innerHTML = parkTiles((p) => ({ got: !!best[p.id], line: best[p.id] ? `Best ${best[p.id].best}` : "Not played" }));
+    $("dkParks").innerHTML = parkTiles((p) => ({ got: !!best[p.id], line: best[p.id] ? `Played · Best ${best[p.id].best}` : "Not played" }));
     if (!$("derbyDlg").open) $("derbyDlg").showModal();
     $("derbyH").focus({ preventScroll: true }); $("derbyDlg").scrollTop = 0; loadBoard();
   }

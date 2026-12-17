@@ -83,6 +83,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert "410 ft" in page.inner_text("#spray")
         assert page.evaluate("JSON.parse(localStorage['dingers.v2']).derby.far===410")
         page.reload()
+        page.click("#derbyBtn")
+        assert "played · best" in page.locator("#dkParks .is-got").first.inner_text().lower()
+        page.reload()
         page.click("#playBtn")
         page.wait_for_timeout(500)
         if page.is_visible("#coachGo"):
@@ -111,6 +114,15 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             for tab in ("player","stats","club","more","home"):
                 page.click("#crTab-"+tab)
                 assert page.eval_on_selector("#crBody","el=>el.scrollWidth<=el.clientWidth+1"), (width,tab)
+            page.click("#crTab-club")
+            page.click('[data-sub="club"][data-v="bank"]')
+            assert page.eval_on_selector("#crBody","""el=>{
+              el.scrollTop=el.scrollHeight;
+              const tabs=el.querySelector(".cr-tabs").getBoundingClientRect();
+              return Math.abs(tabs.bottom-innerHeight)<3 &&
+                el.querySelector(".cr-tx").getBoundingClientRect().bottom<=tabs.top;
+            }"""), (width,height)
+            page.click("#crTab-home")
         for action in ("play","hub","play","stepIn"):
             career(action)
         page.wait_for_function("__dg.game?.mode==='career'")

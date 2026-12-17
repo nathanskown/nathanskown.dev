@@ -39,7 +39,7 @@
     return `<section class="cr-box" aria-labelledby="crRdy"><h3 class="cr-h3" id="crRdy">Promotion readiness <small>${esc(nxt)}</small></h3>
       <div class="cr-ready">${meter(Math.min(R.pct, 100), 100, R.pct >= 100 ? "is-go" : "", `${Math.min(R.pct, 100)}% ready for ${nxt}`)}<b>${Math.min(R.pct, 100)}%</b></div>
       <p class="cr-note">${esc(eta)} ${R.games} game${R.games === 1 ? "" : "s"} here. Usually ${R.min} to ${R.max}.</p>
-      <ul class="cr-parts"><li><span>Performance ${R.games ? `<small>best case: ${esc(R.path)}</small>` : "<small>after your first game here</small>"}</span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
+      <ul class="cr-parts"><li><span>Performance ${R.games ? `<small>Ceiling if you keep hitting: ${esc(R.path)}</small>` : "<small>after your first game here</small>"}</span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
       <h4 class="cr-h4">Objectives</h4><ul class="cr-checks">${R.objs.map((o) => `<li class="${o.done ? "is-done" : ""}"><span aria-hidden="true">${o.done ? "✓" : "○"}</span>${esc(o.t)}<span class="dg-sr">${o.done ? " (done)" : " (to do)"}</span></li>`).join("")}</ul>
       ${R.why.length && R.pct < 100 ? `<h4 class="cr-h4">What's holding you back</h4><ul class="cr-why">${R.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</section>`;
   }
@@ -60,7 +60,7 @@
   function goals(car) {
     const D = L.daily(car);
     return `<section class="cr-box" aria-labelledby="crDay"><h3 class="cr-h3" id="crDay">Today's Career goals <small>${D.list.filter((g) => g.done).length} of 3</small></h3>
-      <ul class="cr-goals">${D.list.map((g, i) => `<li class="${g.done ? "is-done" : ""}"><span><b>${esc(g.t)}</b><small>${g.done ? "Done" : `${g.p} of ${g.n}`} · ${esc(g.rw.t)}</small></span>${!g.done && !D.reroll ? `<button type="button" class="dg-btn" data-a="reroll" data-v="${i}" aria-label="Swap the goal: ${esc(g.t)}">Swap</button>` : ""}</li>`).join("")}</ul>
+      <ul class="cr-goals">${D.list.map((g, i) => `<li class="${g.done ? "is-done" : ""}"><span><b>${esc(g.t)}</b> <small>${g.done ? "Done" : `${g.p} of ${g.n}`} · ${esc(g.rw.t)}</small></span>${!g.done && !D.reroll ? `<button type="button" class="dg-btn" data-a="reroll" data-v="${i}" aria-label="Swap the goal: ${esc(g.t)}">Swap</button>` : ""}</li>`).join("")}</ul>
       <p class="cr-note">Three new goals each day. One swap a day. Miss a day and nothing's lost. These are separate from the daily challenge.</p></section>`;
   }
   // the Dingers Network: a newspaper front page from the last few games
@@ -82,13 +82,13 @@
     const D = L.devAll(car), Sd = L.standing(car);
     return `${card(car)}<button type="button" class="dg-btn" data-a="share" data-v="card">Share your card</button>
       <h3 class="cr-h3">Development <small>${L.devOverall(car)} overall</small></h3>
-      <ul class="cr-rates">${L.DEV.map(([k, n, note]) => { const v = Math.round(D[k]); return `<li><span><b>${n}</b><small>${esc(note)}</small></span>${meter(v - 20, 60, "", `${n}: ${v}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
+      <ul class="cr-rates">${L.DEV.map(([k, n, note]) => { const v = Math.round(D[k]); return `<li><span><b>${n}</b> <small>${esc(note)}</small></span>${meter(v - 20, 60, "", `${n}: ${v}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
       <p class="cr-note">20 to 80, the scouts' scale. These shape your career: scouting, promotions, contracts, the games you don't play and what the story offers you. They never change the swing you take yourself.</p>
       <h3 class="cr-h3">Where you stand</h3>
-      <ul class="cr-rates">${L.STAND.filter(([k]) => k !== "lead").map(([k, n]) => `<li><span><b>${n}</b><small>${L.word(Sd[k])}</small></span>${meter(Sd[k], 100, "", `${n}: ${Sd[k]} of 100`)}<b class="cr-val">${Sd[k]}</b></li>`).join("")}</ul>
+      <ul class="cr-rates">${L.STAND.filter(([k]) => k !== "lead").map(([k, n]) => `<li><span><b>${n}</b> <small>${L.word(Sd[k])}</small></span>${meter(Sd[k], 100, "", `${n}: ${Sd[k]} of 100`)}<b class="cr-val">${Sd[k]}</b></li>`).join("")}</ul>
       ${contract(car)}
       ${hallTrack(car)}
-      <details class="cr-more"><summary>Your tools at the plate</summary><ul class="cr-rates">${C.RATINGS.map(([k, n, note]) => { const v = Math.round(car.r[k]); return `<li><span><b>${n}</b><small>${esc(note)}</small></span>${meter(v - 20, 60, "", `${n}: ${v}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
+      <details class="cr-more"><summary>Your tools at the plate</summary><ul class="cr-rates">${C.RATINGS.map(([k, n, note]) => { const v = Math.round(car.r[k]); return `<li><span><b>${n}</b> <small>${esc(note)}</small></span>${meter(v - 20, 60, "", `${n}: ${v}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
         <p class="cr-note">Training and experience shape your scouting report. Every swing you take uses standard Dingers timing and power.</p></details>
       ${scout(car)}
       <button type="button" class="dg-btn" data-a="look">Change your look and gear</button>`;
@@ -181,12 +181,12 @@
   function inbox(car) {
     const messages = Object.values(L.people(car)).flatMap(x => (x?.notes || []).map(m => ({...m,name:x.name})));
     messages.sort((a,b) => b.y-a.y);
-    return messages.length ? '<ul class="cr-people">' + messages.map(m => `<li><span><b>${esc(m.name)} · ${esc(m.y)}</b><small>${esc(m.t)}</small></span></li>`).join("") + '</ul>' : '<p class="cr-note">Notes from your baseball circle will appear here as your career unfolds.</p>';
+    return messages.length ? '<ul class="cr-people">' + messages.map(m => `<li><span><b>${esc(m.name)} · ${esc(m.y)}</b> <small>${esc(m.t)}</small></span></li>`).join("") + '</ul>' : '<p class="cr-note">Notes from your baseball circle will appear here as your career unfolds.</p>';
   }
   function people(car) {
     const P = L.people(car), cr = car.crew || {}, rows = [];
-    const row = (x, extra) => `<li><span><b>${esc(x.name)}</b><small>${esc(x.role)}${extra ? ` · ${extra}` : ""}</small>${(x.notes || []).length ? `<small class="cr-memo">${esc(x.notes[0].t)} (${x.notes[0].y})</small>` : ""}</span><span class="cr-rel ${x.rel >= 25 ? "is-good" : x.rel <= -25 ? "is-bad" : ""}">${L.relWord(x.rel || 0)}</span></li>`;
-    if (cr.mgr) rows.push(`<li><span><b>${esc(cr.mgr)}</b><small>${car.level === "COL" ? "Head coach" : "Manager"} · ${esc(car.crewTeam || "")}</small></span><span class="cr-rel">${car.trust >= 1 ? "Believes in you" : car.trust <= -1 ? "Unsure" : "Watching"}</span></li>`);
+    const row = (x, extra) => `<li><span><b>${esc(x.name)}</b> <small>${esc(x.role)}${extra ? ` · ${extra}` : ""}</small>${(x.notes || []).length ? `<small class="cr-memo">${esc(x.notes[0].t)} (${x.notes[0].y})</small>` : ""}</span><span class="cr-rel ${x.rel >= 25 ? "is-good" : x.rel <= -25 ? "is-bad" : ""}">${L.relWord(x.rel || 0)}</span></li>`;
+    if (cr.mgr) rows.push(`<li><span><b>${esc(cr.mgr)}</b> <small>${car.level === "COL" ? "Head coach" : "Manager"} · ${esc(car.crewTeam || "")}</small></span><span class="cr-rel">${car.trust >= 1 ? "Believes in you" : car.trust <= -1 ? "Unsure" : "Watching"}</span></li>`);
     const a = P.ace, h = a.h2h;
     rows.push(row(a, `${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()}, ${C.LV[a.level].name} · ${h.pa ? `you're ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}${h.ab ? "" : `, ${h.pa} PA`}` : "you haven't faced him yet"}`));
     if (car.rival) rows.push(row({ name: car.rival.name, role: "Draft-class rival", rel: car.rival.rel, notes: [] }, `${C.POS_NAME[car.rival.pos]} · ${C.LV[car.rival.level].name}${car.rival.club ? `, ${esc(TM.byId[car.rival.club] ? TM.byId[car.rival.club].name : "")}` : ""}`));
@@ -198,15 +198,18 @@
     const why = { owned: "Owned", later: "Later", cash: "Can't afford" };
     return `${sub("shop", L.CATS, cat)}<p class="cr-note">Bank: <b>${cash(car.cash)}</b>. ${car.level === "COL" ? "College money is small for now: a summer job and a local NIL deal or two buy the small stuff." : "Game money only, earned by playing. Nothing here costs real money."}</p>
       <ul class="cr-shop">${items.map((it) => { const st = L.canBuy(car, it), sure = ask === it.id;
-        return `<li${sure ? ' class="is-ask"' : ""}><span><b>${esc(it.name)}</b><small>${esc(it.note)}${it.kind === "season" ? " · this season" : it.kind === "repeat" ? " · any time" : ""}${st === "later" ? ` · unlocks at ${esc(C.LEVELS[it.lv].name)}` : ""}</small></span>
+        return `<li${sure ? ' class="is-ask"' : ""}><span><b>${esc(it.name)}</b> <small>${esc(it.note)}${it.kind === "season" ? " · this season" : it.kind === "repeat" ? " · any time" : ""}${st === "later" ? ` · unlocks at ${esc(C.LEVELS[it.lv].name)}` : ""}</small></span>
         ${sure ? `<span class="cr-ask"><button type="button" class="dg-btn is-go" data-a="buy" data-v="${it.id}">Buy for ${cash(it.cost)}</button><button type="button" class="dg-btn" data-a="buyNo">Cancel</button></span>` : `<button type="button" class="dg-btn" data-a="buyAsk" data-v="${it.id}"${st === "ok" ? "" : " disabled"}>${st === "ok" ? (it.cost ? cash(it.cost) : "Free") : `${why[st] || "–"}${it.cost && st !== "owned" ? ` · ${cash(it.cost)}` : ""}`}</button>`}</li>`; }).join("")}</ul>
       <p class="cr-note" id="crShopMsg" role="status">${esc(ui.shopMsg || "")}</p>`;
   }
   function bank(car) {
-    const T = (car.tx || []).slice(0, 15), sp = car.spons || [];
+    const tx = car.tx || [], T = tx.slice(0, 15), sp = car.spons || [];
+    const lastPay = tx.find(x => x.amt > 0 && typeof x.t === "string" && x.t.endsWith(" salary after taxes"));
+    const dollars = n => "$" + Math.abs(n).toLocaleString("en-US");
     return `<p class="cr-big">${cash(car.cash)}</p><p class="cr-note">Game money. Your bonus, your salary after taxes, sponsors and bonuses come in; the shop goes out.</p>
+      ${lastPay ? `<p class="cr-note">Last paycheck · ${esc(lastPay.y)} · ${esc(lastPay.t)} <b>${dollars(lastPay.amt)}</b></p>` : ""}
       ${sp.length ? `<h3 class="cr-h3">Sponsors</h3><ul class="cr-list-plain">${sp.map((s) => `<li><b>${esc(s.brand)}</b>: ${C.money(s.pay)} a season, ${s.left} season${s.left === 1 ? "" : "s"} left</li>`).join("")}</ul>` : ""}
-      <h3 class="cr-h3">Recent</h3><ul class="cr-tx">${T.map((x) => `<li><span>${esc(x.t)}<small>${x.y}</small></span><b class="${x.amt < 0 ? "is-out" : "is-in"}">${x.amt < 0 ? "−" : "+"}${cash(Math.abs(x.amt))}</b></li>`).join("") || "<li><span>Nothing yet</span></li>"}</ul>`;
+      <h3 class="cr-h3">Recent</h3><ul class="cr-tx">${T.map((x) => `<li><span>${esc(x.t)} <small>· ${esc(x.y)}</small></span> <b class="${x.amt < 0 ? "is-out" : "is-in"}">${x.amt < 0 ? "−" : "+"}${dollars(x.amt)}</b></li>`).join("") || "<li><span>Nothing yet</span></li>"}</ul>`;
   }
 
   /* ---------- More: trophies, the scrapbook, the paper's archive, the hall of careers, settings ---------- */
@@ -218,7 +221,7 @@
     const T = ST.TROPHIES, got = T.filter(([k]) => car.trophies[k]).length;
     return `<h3 class="cr-h3">Trophy case <small>${got} of ${T.length}</small></h3>${meter(got, T.length, "", `${got} of ${T.length} trophies`)}
       ${sub("case", [["all","All"],["earned","Earned"],["locked","To earn"]], ui.sub.case || "all")}
-      <ul class="cr-trophies">${T.filter(([id]) => ui.sub.case === "earned" ? car.trophies[id] : ui.sub.case === "locked" ? !car.trophies[id] : true).map(([k, n, how]) => { const t = car.trophies[k]; return `<li class="${t ? "is-got" : ""}">${t ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6H3Q3 16 12 16M23 6H29Q29 16 20 16"/><path fill="currentColor" d="M7 3H25Q25 17 18 19V24L24 26V29H8V26L14 24V19Q7 17 7 3"/><path fill="#754714" d="M16 6L17 9L21 9L18 11L19 15L16 13L13 15L14 11L11 9L15 9Z"/></svg>' : ""}<b>${esc(n)}</b><small>${t ? `${t.y}, age ${t.age}` : esc(how)}</small></li>`; }).join("")}</ul>
+      <ul class="cr-trophies">${T.filter(([id]) => ui.sub.case === "earned" ? car.trophies[id] : ui.sub.case === "locked" ? !car.trophies[id] : true).map(([k, n, how]) => { const t = car.trophies[k]; return `<li class="${t ? "is-got" : ""}">${t ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6H3Q3 16 12 16M23 6H29Q29 16 20 16"/><path fill="currentColor" d="M7 3H25Q25 17 18 19V24L24 26V29H8V26L14 24V19Q7 17 7 3"/><path fill="#754714" d="M16 6L17 9L21 9L18 11L19 15L16 13L13 15L14 11L11 9L15 9Z"/></svg>' : ""}<b>${esc(n)}</b> <small>${t ? `${t.y}, age ${t.age}` : esc(how)}</small></li>`; }).join("")}</ul>
       ${car.awards.length ? `<h3 class="cr-h3">Awards <small>${car.awards.length}</small></h3><ul class="cr-news">${car.awards.slice().reverse().map((a) => `<li class="is-big"><small>${a.y}</small> ${esc(a.name.replace(/^a /, ""))}</li>`).join("")}</ul>` : ""}`;
   }
   function book(car) {
@@ -233,7 +236,7 @@
   }
   function hall(car, ui) {
     const H = ui.hall || [];
-    return `<h3 class="cr-h3">Hall of careers <small>this device</small></h3>${H.length ? `<ul class="cr-people">${H.slice().reverse().map((h) => `<li><span><b>${esc(h.name)}${h.nick ? ` "${esc(h.nick)}"` : ""}</b><small>${esc(h.years)} · ${h.teams.map((t) => esc(t)).join(", ")} · ${h.svc} big league season${h.svc === 1 ? "" : "s"}</small><small>Majors: ${h.mlb.h} H, ${h.mlb.hr} HR, ${esc(h.mlb.avg)} AVG · ${h.titles} title${h.titles === 1 ? "" : "s"}, ${h.awards} awards</small></span><span class="cr-rel ${h.hof && h.hof.in ? "is-good" : ""}">${h.hof && h.hof.in ? "Hall of Famer" : h.retired ? "Retired" : "Earlier save"}</span></li>`).join("")}</ul>` : `<p class="cr-note">Finished careers land here, so a new player never erases the old one's story.</p>`}`;
+    return `<h3 class="cr-h3">Hall of careers <small>this device</small></h3>${H.length ? `<ul class="cr-people">${H.slice().reverse().map((h) => `<li><span><b>${esc(h.name)}${h.nick ? ` "${esc(h.nick)}"` : ""}</b> <small>${esc(h.years)} · ${h.teams.map((t) => esc(t)).join(", ")} · ${h.svc} big league season${h.svc === 1 ? "" : "s"}</small> <small>Majors: ${h.mlb.h} H, ${h.mlb.hr} HR, ${esc(h.mlb.avg)} AVG · ${h.titles} title${h.titles === 1 ? "" : "s"}, ${h.awards} awards</small></span><span class="cr-rel ${h.hof && h.hof.in ? "is-good" : ""}">${h.hof && h.hof.in ? "Hall of Famer" : h.retired ? "Retired" : "Earlier save"}</span></li>`).join("")}</ul>` : `<p class="cr-note">Finished careers land here, so a new player never erases the old one's story.</p>`}`;
   }
   function settings(car, ui) {
     return `<h3 class="cr-h3">Cutscenes</h3><div class="dg-seg" role="group" aria-label="Cutscenes">${[["full", "Show them"], ["short", "Big moments only"]].map(([k, l]) => `<button type="button" data-a="pref" data-k="scenes" data-v="${k}" aria-pressed="${(ui.prefs.scenes || "full") === k}">${l}</button>`).join("")}</div>
