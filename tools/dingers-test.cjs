@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 const S = require("../wip/dingers/js/sim.js");
 const I = require("../wip/dingers/js/innings.js");
+const Q = require("../wip/dingers/js/pitching.js");
 const D = require("../wip/dingers/js/presentation.js");
 for (const mode of ["daily","innings","practice","tutorial"]) {
   const learn = ["practice","tutorial"].includes(mode);
@@ -27,18 +28,30 @@ for (let d=0; d<365; d++) {
       assert(++n < 500,day);
       if(inn && gs.half==="done") gs=I.nextInning(gs);
       if(inn && gs.half==="theirs") {
-        const top=I.theirHalf(sc,gs);
-        const clinched=gs.inn>=I.INNINGS && gs.us>gs.them+top.runs;
-        gs=I.startOurs(gs,top);
+        // You pitch the top half, one pitch at a time.
+        while(gs.half==="theirs") {
+          assert(++n < 500,day);
+          const ab=Q.nextAB(sc,gs), was=gs, ts=sc.arm.pitches;
+          ab.pitch=Q.release(sc,gs,ab,{t:ts[Math.floor(rng()*ts.length)],x:(rng()-.5)*1.8,z:rng()},Math.round((rng()-.5)*300)).pitch;
+          const o=I.pitched(sc,gs,ab,Q.bat(sc,gs,ab));
+          gs=o.gs;
+          pitches++;
+          assert.equal(gs.them-was.them,o.res.runs);
+          assert.equal(gs.line.them.reduce(add,0),gs.them);
+          if(o.res.paEnd && gs.outs<3)
+            assert.equal(was.runners.reduce(add,0)+1,gs.runners.reduce(add,0)+o.res.runs+gs.outs-was.outs);
+        }
+        const clinched=gs.inn>=I.INNINGS && gs.us>gs.them;
         assert.equal(!!gs.skippedBottom,clinched);
         assert.equal(gs.over,clinched);
-        assert.equal(gs.line.them.reduce(add,0),gs.them);
         if(clinched) {
           assert.equal(gs.end,"win");
           assert.equal(gs.line.us.length,gs.inn-1);
           skipped++;
           break;
         }
+        assert.equal(gs.half,"mid");
+        gs=I.startOurs(gs);
         if(gs.inn>I.INNINGS) { extras++; assert.deepEqual(gs.runners,[0,1,0]); }
       }
       const ab=rules.nextAB(sc,gs);
@@ -62,6 +75,18 @@ for (let d=0; d<365; d++) {
 }
 assert(skipped && extras);
 console.log({games,pitches,skipped,extras});
+
+// Home Run Derby: every round ends, and the best drive is never shorter than the last.
+for(let d=0; d<60; d++) {
+  const g=Q.derby.setup("test-"+d), rng=S.rng("derby"+d);
+  let gs=Q.derby.newState(), n=0;
+  while(!gs.over) {
+    assert(++n < 400);
+    const was=gs;
+    gs=Q.derby.play(g,gs,Q.derby.nextAB(g,gs),{action:"swing",dt:Math.round((rng()-.5)*200),under:null,side:0,power:true,lift:true,sit:null,touch:false}).gs;
+    assert(gs.score>=was.score && gs.far>=was.far);
+  }
+}
 
 // Exercise runner placement and the final slide without a GPU.
 global.location = {search:"?debug"};

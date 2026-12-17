@@ -1210,6 +1210,7 @@
       const t = i / (g.R - 1), c = path(t), c2 = path(Math.min(1, t + 0.01)), c1 = path(Math.max(0, t - 0.01));
       const T = V.norm(V.sub(c2, c1)); let ref = refAt(t);
       let N = V.sub(ref, V.mul(T, V.dot(ref, T))); const nl = V.len(N); N = nl > 1e-4 ? V.mul(N, 1 / nl) : V.norm(V.cross(T, Math.abs(T[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+      if (!g.cc) g.cc = new Float32Array(g.R * 3); g.cc[i * 3] = c[0]; g.cc[i * 3 + 1] = c[1]; g.cc[i * 3 + 2] = c[2];
       const B = V.cross(T, N), q = sec(t), pw = q[4] || 2, ao = q[5] == null ? 1 : q[5];
       for (let j = 0; j <= g.S; j++) {
         const a = (j / g.S) * TAU, ca = Math.cos(a), sa = Math.sin(a), ci = i * (g.S + 1) + j;
@@ -1251,6 +1252,77 @@
     }
   };
 
+  // Melt parts together: prims are rounded cones [a, b, ra, rb, the grid it shapes]. Every weighted vertex is cast outward from
+  // the middle of its own ring until it meets the one softly blended skin all the prims share, so the seat and thighs read
+  // as a single surface, with nothing poking through and no gaps between them.
+  Surf.prototype.melt = function (prims, K, steps, weight) {
+    const P = this.p, D = this.d, C = this.c, w = this.mw = this.mw || new Float32Array(this.nv), G = this.mg = this.mg || new Float32Array(this.nv * 3);
+    const pr = prims.map(([a, b, ra, rb, own]) => { const d = V.sub(b, a); return [a[0], a[1], a[2], d[0], d[1], d[2], 1 / Math.max(1e-6, V.dot(d, d)), ra, rb - ra, own || 0]; });
+    let gx = 0, gy = 0, gz = 0, share = 0;
+    const at = (x, y, z, gi) => { // distance to the shared skin, its slope, and how much of it belongs to this grid
+      let sum = 0, mine = 0; gx = gy = gz = 0;
+      for (const q of pr) {
+        const px = x - q[0], py = y - q[1], pz = z - q[2], h = Math.min(1, Math.max(0, (px * q[3] + py * q[4] + pz * q[5]) * q[6]));
+        const ex = px - q[3] * h, ey = py - q[4] * h, ez = pz - q[5] * h, l = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1e-6;
+        const e = Math.exp(-(l - q[7] - q[8] * h) / K), el = e / l; sum += e; if (q[9] === gi) mine += e; gx += ex * el; gy += ey * el; gz += ez * el;
+      }
+      const gl = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1e-6; gx /= gl; gy /= gl; gz /= gl; share = mine / sum;
+      return -K * Math.log(sum);
+    };
+    // The hips (grid 0) close underneath as a bowl: below the waist their rays fan down from one point to straight under.
+    const B = this.grids[0], i0 = Math.round(BOWL * (B.R - 1)) * 3, dn = V.norm(V.sub([B.cc[(B.R - 1) * 3], B.cc[(B.R - 1) * 3 + 1], B.cc[(B.R - 1) * 3 + 2]], [B.cc[0], B.cc[1], B.cc[2]]));
+    const cold = !this.len, stopAt = [0.02, 0.15, 0.15], len = this.len = this.len || new Float32Array(this.nv); // how far each ray went last time: the next frame starts there
+    this.grids.forEach((g, gi) => {
+      const stop = stopAt[gi];
+      for (let i = 0; i < g.R; i++) {
+        const t = i / (g.R - 1), wt = weight(gi, t), bowl = !gi && i * 3 > i0, q = bowl ? i0 : i * 3, cx = g.cc[q], cy = g.cc[q + 1], cz = g.cc[q + 2];
+        const ph = bowl ? ((i - i0 / 3) / (g.R - 1 - i0 / 3)) * Math.PI / 2 : 0, co = Math.cos(ph), si = Math.sin(ph);
+        for (let j = 0; j <= g.S; j++) {
+          const v = g.o + i * (g.S + 1) + j, o = v * 3; w[v] = wt; if (!wt) continue;
+          const rx = D[o] * co + dn[0] * si, ry = D[o + 1] * co + dn[1] * si, rz = D[o + 2] * co + dn[2] * si;
+          let r = cold ? 0 : len[v], x, y, z, d = 0;
+          for (let k = 0, n = cold ? 10 : steps; k < n; k++) {
+            x = cx + rx * r; y = cy + ry * r; z = cz + rz * r; d = at(x, y, z, gi);
+            if (Math.abs(d) < 0.003 || (d < 0 && share < stop)) break; // on the skin, or well into a neighbour that covers it from here
+            r = clamp(r - d, 0, 0.8);
+          }
+          len[v] = d < 0 && share < stop ? r * 0.9 : r;
+          if (Math.abs(d) < 0.06) { x -= gx * d; y -= gy * d; z -= gz * d; }
+          P[o] += (x - P[o]) * wt; P[o + 1] += (y - P[o + 1]) * wt; P[o + 2] += (z - P[o + 2]) * wt;
+          G[o] = gx; G[o + 1] = gy; G[o + 2] = gz;
+          C[o] += (1 - C[o]) * wt; C[o + 1] = C[o + 2] = C[o];
+        }
+      }
+    });
+  };
+  const BOWL = 0.5;
+  Surf.prototype.meltNormals = function () {
+    const N = this.n, G = this.mg, w = this.mw;
+    for (let v = 0; v < this.nv; v++) { const t = w[v]; if (!t) continue; const o = v * 3;
+      const x = N[o] + (G[o] - N[o]) * t, y = N[o + 1] + (G[o + 1] - N[o + 1]) * t, z = N[o + 2] + (G[o + 2] - N[o + 2]) * t, l = Math.hypot(x, y, z) || 1; N[o] = x / l; N[o + 1] = y / l; N[o + 2] = z / l; }
+  };
+
+  // Soften the crease where two parts meet: near the other part, a vertex leans toward its slope and lifts a touch,
+  // so both sides of the seam share one direction. near(x,y,z,out) -> distance to the other part, its slope in out.
+  Surf.prototype.seam = function (gi, t0, t1, K, near) {
+    const g = this.grids[gi], P = this.p, N = this.n, q = [0, 0, 0], i0 = Math.floor(t0 * (g.R - 1)), i1 = Math.ceil(t1 * (g.R - 1));
+    for (let i = i0; i <= i1; i++) for (let j = 0; j <= g.S; j++) {
+      const o = (g.o + i * (g.S + 1) + j) * 3, d = near(P[o], P[o + 1], P[o + 2], q); if (d > K * 5) continue;
+      const e = Math.exp(-Math.max(-K * 3, d) / K), x = N[o] + q[0] * e, y = N[o + 1] + q[1] * e, z = N[o + 2] + q[2] * e, l = Math.hypot(x, y, z); if (l < 1e-4) continue;
+      const m = (K * Math.log(1 + Math.min(1, e))) / l;
+      N[o] = x / l; N[o + 1] = y / l; N[o + 2] = z / l; P[o] += x * m; P[o + 1] += y * m; P[o + 2] += z * m;
+    }
+  };
+  const coneDist = (list) => (x, y, z, out) => { // nearest of some rounded cones [a, b, ra, rb]
+    let best = 1e9;
+    for (const [a, b, ra, rb] of list) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2];
+      const h = clamp((px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1), ex = px - dx * h, ey = py - dy * h, ez = pz - dz * h, l = Math.hypot(ex, ey, ez) || 1e-6, d = l - ra - (rb - ra) * h;
+      if (d < best) { best = d; out[0] = ex / l; out[1] = ey / l; out[2] = ez / l; }
+    }
+    return best;
+  };
+
   /* ---------- people ---------- */
   function Person(st, look, o) {
     o = o || {};
@@ -1265,18 +1337,18 @@
     const sock = mat({ col: look.socks, spec: 0.05 });
     const cleat = mat({ col: look.cleats, spec: 0.6, shin: 60 });
     const lid = mat({ mode: look.helmet ? 13 : 14, col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.08, shin: look.lidShin || 90 });
-    const belt = mat({ col: [0.06, 0.06, 0.07], spec: 0.4 });
+    const belt = mat({ col: [0.035, 0.035, 0.042], spec: 0.08, shin: 12 });
     st.gloveTex = st.gloveTex || st.r.texture(gloveTex(), true);
     const glove = mat({ col: [1, 1, 1], tex: st.gloveTex, spec: .085, shin: 15 });
     const add = (k, mesh, mt, s) => { const it = st.add(mesh, mt, null, sh && s !== false); this[k] = it; return it; };
     // sculpted surfaces: hips and pant legs, socks, jersey torso and sleeves, arms
     const lo = this.role === "field" ? 0.6 : 1, R = (n) => Math.max(6, Math.round(n * lo));
     const surf = (k, grids, mt) => { const sf = st.takeSurf(grids.map(([a, b]) => [R(a), R(b)])); const it = st.add(sf.mesh, mt, M.ident(), sh); it.surf = sf; this[k] = it; return it; };
-    surf("pantsS", [[14, 28], [40, 26], [40, 26]], Object.assign({}, pants, { surf: 1 }));
-    surf("sockS", [[22, 20], [22, 20]], Object.assign({}, sock, { surf: 1 }));
-    surf("jerseyS", [[34, 40], [18, 32], [18, 32]], Object.assign({}, jersey, { surf: 1 }));
-    surf("armS", [[38, 20], [38, 20]], Object.assign({}, look.bareArms ? skin : under, { surf: look.bareArms ? 2 : 1 }));
-    add("belt", m.tube, belt);
+    surf("pantsS", [[24, 30], [40, 28], [40, 28]], Object.assign({}, pants, { surf: 1 }));
+    surf("sockS", [[24, 24], [24, 24]], Object.assign({}, sock, { surf: 1 }));
+    surf("jerseyS", [[40, 44], [20, 32], [20, 32]], Object.assign({}, jersey, { surf: 1 }));
+    surf("armS", [[42, 24], [42, 24]], Object.assign({}, look.bareArms ? skin : under, { surf: look.bareArms ? 2 : 1 }));
+    surf("beltS", [[6, 32]], Object.assign({}, belt, { surf: 1 }));
     add("neck", m.neck, skin);
     if (o.face) {
       const fk = JSON.stringify([look.skin, look.hair, look.whiskers, !!look.eyeBlack]);
@@ -1383,7 +1455,6 @@
       const fd = V.rotY([0, 0, 1], fy), fl = V.rotY([1, 0, 0], fy);
       frame(this["foot" + s], V.add(V.add(ank, [0, -0.19, 0]), V.mul(fd, 0.24)), V.mul(fl, 0.2), V.mul(fd, 0.58), [0, 0.17, 0]);
     }
-    frame(this.belt, V.add(spine, V.mul(u, -0.04)), V.mul(V.norm(V.lerp(hl, l, 0.3)), 0.475), V.mul(u, 0.15), V.mul(V.norm(V.lerp(hf, f, 0.3)), 0.335));
     seg(this.neck, V.sub(neck, V.mul(u, 0.12)), V.add(neck, V.mul(u, 0.5)), 0.185);
     // Keep the skull, hairline and ears together as proportions vary across the roster.
     const width = this.look.faceWidth ?? 0.288;
@@ -1452,60 +1523,72 @@
     const sig = [J.pel, J.spine, J.neck, J.u, J.f, J.hf, ...J.legs.flat(), ...J.arms.map((a) => a.slice(0, 3)).flat(), this.pos || [0, 0, 0]].map(q).join("|") + (this.mirror ? "m" : "") + Math.round((this.yaw || 0) * 500);
     if (sig === this.sculptSig) return;
     this.sculptSig = sig;
+    const far = this.role === "field" && this.st.cam && V.len(V.sub(this.pos || [0, 0, 0], this.st.cam.eye)) * (this.st.cam.fov || 40) > 2600; // a few dozen pixels tall: skip the finest blending
     const W = (p) => this.W(p), Wd = (d) => V.norm(this.Wd(d));
     const u = Wd(J.u), f = Wd(J.f), l = Wd(J.l), hf = Wd(J.hf), hl = Wd(J.hl), up = [0, 1, 0];
     const P = this.pantsS.surf, Sk = this.sockS.surf, Je = this.jerseyS.surf, Ar = this.armS.surf;
     // hips and seat: waist down to the crotch, glutes behind, a touch of squareness
-    const top = W(V.add(J.spine, V.mul(J.u, 0.12))), bot = W(V.add(J.pel, [0, -0.36, 0]));
-    P.sweep(0, (t) => V.lerp(top, bot, t), () => hf, (t) => [
-      0.33 + 0.07 * bump(t, 0.6, 0.28) + 0.03 * bump(t, 0.38, 0.14) - 0.1 * sstep(0.75, 1, t), 0.48 + 0.08 * bump(t, 0.5, 0.3) - 0.14 * sstep(0.72, 1, t), -0.06 * bump(t, 0.65, 0.22) + 0.035 * bump(t, 0.38, 0.14), 0, 2.4, 1 - 0.35 * sstep(0.75, 1, t)], null, null, true);
+    const top = W(V.add(J.spine, V.mul(J.u, 0.12))), bot = W(V.add(J.pel, [0, -0.42, 0]));
+    const hips = (t) => [
+      (0.335 + 0.08 * sstep(0.3, 0.6, t)) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, t - 0.6) / 0.4, 2))), (0.47 + 0.1 * sstep(0.3, 0.65, t)) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, t - 0.6) / 0.4, 2))), -0.05 * sstep(0.35, 0.65, t), 0, 2, 1];
+    P.sweep(0, (t) => V.lerp(top, bot, t), () => hf, hips, null, null, true);
+    // the belt is a band of the same waist, a hair proud of it, with its edges turned in: it can't gap or float
+    const Bt = this.beltS.surf, band = (t) => 0.15 + 0.23 * t;
+    Bt.sweep(0, (t) => V.lerp(top, bot, band(t)), () => hf, (t) => { const q = hips(band(t)), e = t > 0.1 && t < 0.9 ? 0.022 : -0.03; return [q[0] + e, q[1] + e, q[2], 0, 2, 1]; }, null, null, true);
     // legs: one bend through the knee. Pants to just below the knee (bloused), then the sock and calf
     J.legs.forEach(([hip, knee, ank], k) => {
       const pts = [W(V.add(V.mul(V.sub(hip, J.pel), 0.8), V.add(J.pel, [0, 0.1, 0]))), W(knee), W(ank)], path = bentPath(pts, 0.32); // the thigh starts up inside the seat
       const mid = V.lerp(pts[0], pts[2], 0.5), kf = V.sub(pts[1], mid), ref = V.len(kf) > 0.05 ? V.norm(kf) : hf; // the knee's front
       const pantEnd = 0.7, sockA = 0.6, bend = clamp(1 - V.dot(V.norm(V.sub(pts[1], pts[0])), V.norm(V.sub(pts[2], pts[1]))), 0, 1) * 1.6;
       P.sweep(1 + k, (t) => path(t * pantEnd), () => ref, (t) => {
-        const x = t * pantEnd, r = (0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.08 * sstep(0.08, 0.45, x) - 0.03 * sstep(0.42, 0.52, x) + 0.04 * bump(x, 0.62, 0.05) - 0.05 * sstep(0.66, 0.7, x)) * 1.015;
+        const x = t * pantEnd, r = (0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.08 * sstep(0.08, 0.45, x) - 0.03 * sstep(0.42, 0.52, x) + 0.04 * bump(x, 0.62, 0.05) - 0.01 * sstep(0.64, 0.68, x)) * 1.05 * (t > 0.99 ? 0.75 : 1); // the last ring turns in under the hem
         return [r * 0.97, r, 0.02 * bump(x, 0.52, 0.04) - 0.03 * bump(x, 0.15, 0.12), 0, 2, 1 - 0.3 * bump(x, 0, 0.06)];
       }, (t, a) => { const x = t * pantEnd;
         return 0.09 * ab(a, 0, 0.7) * bump(x, 0.24, 0.12) + 0.08 * ab(a, Math.PI, 0.8) * bump(x, 0.27, 0.12) + 0.05 * ab(a, Math.PI / 2, 0.5) * bump(x, 0.2, 0.1)
-          + 0.065 * ab(a, 0, 0.32) * bump(x, 0.5, 0.035) + 0.03 * ab(a, 0, 0.07) * sstep(0.08, 0.2, x)
-          + bend * 0.032 * Math.sin(x * 260) * ab(a, Math.PI, 0.9) * bump(x, 0.52, 0.045) + bend * 0.04 * Math.sin(a * 3 + x * 60) * bump(x, 0.45, 0.06)
-          + 0.05 * Math.sin(a * 7 + k) * bump(x, 0.635, 0.035); },
-      (t, a) => { const x = t * pantEnd; return 1 - 0.14 * (ab(a, Math.PI / 2, 0.03) + ab(a, -Math.PI / 2, 0.03)) - 0.35 * ab(a, Math.PI, 0.7) * bump(x, 0.52, 0.04) * (0.4 + bend) - 0.25 * ab(a, Math.PI / 2 * (k ? -1 : 1), 0.7) * bump(x, 0, 0.08); });
+          + 0.07 * ab(a, 0, 0.5) * bump(x, 0.5, 0.05) + 0.015 * ab(a, 0, 0.12) * sstep(0.2, 0.35, x)
+          + bend * 0.025 * Math.sin(x * 200) * ab(a, Math.PI, 0.9) * bump(x, 0.52, 0.045) + bend * 0.015 * Math.sin(a * 3 + x * 60) * bump(x, 0.45, 0.06)
+          + 0.012 * Math.sin(a * 5 + k) * bump(x, 0.635, 0.035); },
+      (t, a) => { const x = t * pantEnd; return 1 - 0.14 * (ab(a, Math.PI / 2, 0.03) + ab(a, -Math.PI / 2, 0.03)) - 0.35 * ab(a, Math.PI, 0.7) * bump(x, 0.52, 0.04) * (0.4 + bend); });
       Sk.sweep(k, (t) => path(sockA + t * (0.985 - sockA)), () => ref, (t) => {
         const x = sockA + t * (0.985 - sockA), r = 0.21 + 0.05 * bump(x, 0.66, 0.08) - 0.08 * sstep(0.78, 0.97, x);
         return [r, r * 0.95, -0.05 * bump(x, 0.66, 0.08), 0, 2, 1];
       }, (t, a) => { const x = sockA + t * (0.985 - sockA);
         return 0.12 * (ab(a, Math.PI - 0.5, 0.45) + ab(a, Math.PI + 0.5, 0.45)) * bump(x, 0.67, 0.06) + 0.04 * ab(a, 0, 0.15) * sstep(0.7, 0.8, x) + 0.1 * (ab(a, Math.PI / 2, 0.35) + ab(a, -Math.PI / 2, 0.35)) * bump(x, 0.955, 0.02); }, null, true);
     });
+    // one skin over the hips, glutes and tops of the thighs
+    const at = (x, y, z) => W(V.add(J.pel, V.add(V.add(V.mul(J.hl, x), V.mul(J.hf, z)), [0, y, 0])));
+    const prims = [[at(-0.17, -0.02, 0.01), at(0.17, -0.02, 0.01), 0.31, 0.31], [at(0.2, -0.17, -0.14), at(0.2, -0.17, -0.14), 0.3, 0.3], [at(-0.2, -0.17, -0.14), at(-0.2, -0.17, -0.14), 0.3, 0.3]];
+    for (const [hip, knee] of J.legs) prims.push([W(V.add(V.lerp(J.pel, hip, 0.66), [0, -0.2, 0])), W(knee), 0.335, 0.3, prims.length - 2]); // low enough that the hip tucks in under the belt
+    P.melt(prims, 0.06, far ? 2 : 4, (g, t) => (g ? 1 - sstep(0.22, 0.46, t) : sstep(0.4, 0.54, t)));
     // torso: waist to neck, twisting from the hips to the chest, broad shoulders and a fuller chest
-    const base = W(V.add(J.spine, V.mul(J.u, -0.06))), nk = W(V.add(J.neck, V.mul(J.u, 0.1)));
-    Je.sweep(0, (t) => V.lerp(base, nk, t), (t) => V.norm(V.lerp(hf, f, sstep(0, 0.75, t))), (t) => {
+    const base = W(V.add(J.spine, V.mul(J.u, -0.02))), nk = W(V.add(J.neck, V.mul(J.u, 0.1)));
+    const torso = (t) => {
       const dep = (0.31 + 0.07 * bump(t, 0.58, 0.22) - 0.097 * sstep(0.86, 1, t)) * 1.14;
-      const wid = (0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.15 * sstep(0.5, 0.8, t) - 0.12 * sstep(0.8, 0.93, t) - 0.3 * sstep(0.9, 1, t)) * 1.21;
-      return [dep, wid, 0.03 * bump(t, 0.6, 0.15) - 0.02 * bump(t, 0.85, 0.1), 0, 2 + 0.45 * bump(t, 0.7, 0.12), 1 - 0.18 * bump(t, 0.78, 0.07)];
-    }, (t, a) => 0.055 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
+      const wid = (0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.15 * sstep(0.5, 0.8, t) - 0.12 * sstep(0.8, 0.93, t) - 0.3 * sstep(0.9, 1, t)) * 1.21, tuck = 1 - 0.07 * Math.pow(1 - sstep(0, 0.1, t), 2); // gathered in at the belt
+      return [dep * (2 - tuck), wid * tuck, 0.03 * bump(t, 0.6, 0.15) - 0.02 * bump(t, 0.85, 0.1), 0, 2 + 0.45 * bump(t, 0.7, 0.12), 1 - 0.18 * bump(t, 0.78, 0.07)];
+    };
+    Je.sweep(0, (t) => V.lerp(base, nk, t), (t) => V.norm(V.lerp(hf, f, sstep(0, 0.75, t))), torso, (t, a) => 0.055 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
       + 0.07 * (ab(a, Math.PI - 0.6, 0.45) + ab(a, Math.PI + 0.6, 0.45)) * bump(t, 0.73, 0.09) - 0.05 * ab(a, Math.PI, 0.14) * sstep(0.15, 0.3, t) * (1 - sstep(0.8, 0.9, t))
       + 0.06 * (ab(a, Math.PI / 2, 0.5) + ab(a, -Math.PI / 2, 0.5)) * bump(t, 0.5, 0.14) + 0.025 * ab(a, 0, 0.05) * (1 - sstep(0.85, 0.95, t))
-      + 0.07 * Math.sin(a * 9) * (1 - sstep(0.02, 0.14, t)) + 0.035 * Math.sin(a * 5 + t * 6) * bump(t, 0.3, 0.12)
-      + 0.022 * Math.sin(a * 6 + t * 16) * bump(t, 0.3, 0.13) * (1 - ab(a, 0, 0.3)),                        // diagonal drag folds above the belt
-    (t, a) => 1 - 0.14 * Math.max(0, -Math.sin(a * 6 + t * 16)) * bump(t, 0.3, 0.13) * (1 - ab(a, 0, 0.3))
+      + 0.012 * Math.sin(a * 9) * bump(t, 0.07, 0.05) + 0.015 * Math.sin(a * 5 + t * 6) * bump(t, 0.3, 0.12)
+      + 0.01 * Math.sin(a * 6 + t * 16) * bump(t, 0.3, 0.13) * (1 - ab(a, 0, 0.3)),                        // diagonal drag folds above the belt
+    (t, a) => 1 - 0.06 * Math.max(0, -Math.sin(a * 6 + t * 16)) * bump(t, 0.3, 0.13) * (1 - ab(a, 0, 0.3))
       - 0.16 * (ab(a, Math.PI / 2, 0.035) + ab(a, -Math.PI / 2, 0.035)) * sstep(0.1, 0.2, t) * (1 - sstep(0.85, 0.95, t)) // side seams
-      - 0.12 * Math.max(0, -Math.sin(a * 9)) * (1 - sstep(0.02, 0.14, t))                                  // blousing over the belt
+      - 0.04 * Math.max(0, -Math.sin(a * 9)) * (1 - sstep(0.02, 0.14, t))                                  // blousing over the belt
       - 0.25 * ab(a, 0, 0.04) * (1 - sstep(0.85, 0.95, t)) - 0.22 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.52, 0.03) - 0.2 * ab(a, Math.PI, 0.12) * bump(t, 0.5, 0.3) - 0.2 * (1 - sstep(0, 0.08, t)), true);
     // arms: from inside the shoulder, through the elbow, to the wrist; sleeves cover the upper arm
+    const sleeves = [];
     J.arms.forEach(([sh, el, hd, side], k) => {
       const dir = V.norm(V.sub(hd, el)), wrist = V.sub(hd, V.mul(dir, 0.14));
-      const pts = [W(V.add(V.add(sh, V.mul(J.l, -0.3 * side)), V.mul(J.u, -0.06))), W(V.add(sh, V.mul(J.u, -0.04))), W(el), W(wrist)], path = bentPath(pts, 0.6);
+      const pts = sleeves[k] = [W(V.add(V.add(sh, V.mul(J.l, -0.3 * side)), V.mul(J.u, -0.06))), W(V.add(sh, V.mul(J.u, -0.04))), W(el), W(wrist)], path = bentPath(pts, 0.6);
       const mid = V.lerp(pts[1], pts[3], 0.5), ef = V.sub(pts[2], mid), ref = V.len(ef) > 0.05 ? V.norm(ef) : V.mul(u, -1);
       Ar.sweep(k, path, () => ref, (t) => {
         const r = 0.105 + 0.095 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.045 * bump(t, 0.7, 0.07) - 0.085 * sstep(0.75, 1, t);
         return [r, r * 0.92, 0.02 * bump(t, 0.3, 0.08), 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
-      }, (t, a) => 0.1 * ab(a, 0, 0.8) * bump(t, 0.34, 0.09) + 0.14 * ab(a, Math.PI, 0.7) * bump(t, 0.37, 0.07) + 0.16 * ab(a, 0, 0.3) * bump(t, 0.575, 0.022)
+      }, (t, a) => 0.1 * ab(a, 0, 0.8) * bump(t, 0.34, 0.09) + 0.14 * ab(a, Math.PI, 0.7) * bump(t, 0.37, 0.07) + 0.08 * ab(a, 0, 0.5) * bump(t, 0.575, 0.035)
         + 0.12 * ab(a, Math.PI * 0.65, 0.6) * bump(t, 0.66, 0.06) + 0.08 * ab(a, -Math.PI * 0.4, 0.6) * bump(t, 0.68, 0.07)
-        + 0.045 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.02 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
-      (t, a) => 1 - 0.3 * ab(a, Math.PI, 0.6) * bump(t, 0.56, 0.03) - 0.25 * ab(a, Math.PI / 2 * side, 0.8) * bump(t, 0.12, 0.06) - 0.22 * Math.max(0, -Math.sin(a * 3 + t * 60)) * bump(t, 0.53, 0.045), true);
+        + 0.018 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.006 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
+      (t, a) => 1 - 0.3 * ab(a, Math.PI, 0.6) * bump(t, 0.56, 0.03) - 0.25 * ab(a, Math.PI / 2 * side, 0.8) * bump(t, 0.12, 0.06) - 0.09 * Math.max(0, -Math.sin(a * 3 + t * 60)) * bump(t, 0.53, 0.045), true);
       // A rounded sleeve cap follows the upper arm alone. A tight bend at the
       // shoulder used to turn adjacent fabric rings inside out.
       const axis = V.norm(V.sub(pts[2],pts[1]));
@@ -1514,9 +1597,26 @@
       Je.sweep(1 + k, (t) => V.lerp(cap,cuff,t), () => ref, (t) => {
         const h = Math.max(0,1-t/.31);
         const r = .276 * Math.sqrt(1-h*h) - .036 * sstep(.32,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
-        (t, a) => 0.036 * Math.sin(a * 4 + t * 7) * t + 0.024 * Math.sin(a * 7) * bump(t, 1, 0.12), (t, a) => 1 - 0.18 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
+        (t, a) => 0.02 * Math.sin(a * 4 + t * 7) * t, (t, a) => 1 - 0.08 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
     });
-    for (const sf of [P, Sk, Je, Ar]) { sf.normals(); this.st.r.updateMesh(sf.mesh, sf.p, sf.n, sf.c); }
+    const ax = V.sub(nk, base), axL = V.len(ax), T = V.mul(ax, 1 / axL);
+    const TN = 24, TB = far ? null : (this.torsoTab = this.torsoTab || new Float32Array((TN + 1) * 11)); // the shirt's frame and size at 25 heights
+    if (TB) for (let i = 0; i <= TN; i++) {
+      const t = i / TN, r = V.lerp(hf, f, sstep(0, 0.75, t)), n = V.norm(V.sub(r, V.mul(T, V.dot(r, T)))), b = V.cross(T, n), q = torso(t), q2 = torso(Math.min(1, t + 0.02)), o = i * 11;
+      TB[o] = n[0]; TB[o + 1] = n[1]; TB[o + 2] = n[2]; TB[o + 3] = b[0]; TB[o + 4] = b[1]; TB[o + 5] = b[2]; TB[o + 6] = q[0]; TB[o + 7] = q[1]; TB[o + 8] = q[2]; TB[o + 9] = (q2[0] - q[0]) / q[0]; TB[o + 10] = (q2[1] - q[1]) / q[1];
+    }
+    const tv = new Array(11), torsoDist = (x, y, z, out) => { // how far a point is from the shirt's body, and the shirt's slope there
+      const px = x - base[0], py = y - base[1], pz = z - base[2], t = clamp((px * T[0] + py * T[1] + pz * T[2]) / axL, 0, 1) * TN, i = Math.min(TN - 1, Math.floor(t)), u = t - i, o = i * 11;
+      for (let k = 0; k < 11; k++) tv[k] = TB[o + k] + (TB[o + 11 + k] - TB[o + k]) * u;
+      const q0 = tv[6], q1 = tv[7], u0 = (px * tv[0] + py * tv[1] + pz * tv[2] - tv[8]) / q0, v0 = (px * tv[3] + py * tv[4] + pz * tv[5]) / q1, rho = Math.sqrt(u0 * u0 + v0 * v0) || 1e-6;
+      if (rho > 2.2) return 9;
+      const ga = u0 / q0 / rho, gc = v0 / q1 / rho, gt = -(u0 * u0 * tv[9] + v0 * v0 * tv[10]) / rho / (0.02 * axL), gl = Math.sqrt(ga * ga + gc * gc + gt * gt) || 1;
+      for (let k = 0; k < 3; k++) out[k] = (tv[k] * ga + tv[3 + k] * gc + T[k] * gt) / gl;
+      return (rho - 1) / gl;
+    };
+    for (const sf of [P, Bt, Sk, Je, Ar]) { sf.normals(); if (sf === P) sf.meltNormals();
+      if (sf === Je && !far) { const arms = coneDist(sleeves.flatMap((p) => [[p[0], p[1], 0.2, 0.265], [p[1], p[2], 0.268, 0.255]]));
+        Je.seam(0, 0.45, 0.97, 0.05, arms); Je.seam(1, 0, 0.9, 0.05, torsoDist); Je.seam(2, 0, 0.9, 0.05, torsoDist); } this.st.r.updateMesh(sf.mesh, sf.p, sf.n, sf.c); }
   };
 
   /* ---------- looks ---------- */
@@ -1559,7 +1659,8 @@
     };
     const back = backDecal(c.name || "", c.number ?? 27, fill, edge);
     const front = team.hw === "" ? null : chestDecal(team.hw || team.name, fill, edge, team.st);
-    const homeShirt = shirt(front, back);
+    // c.top: the top of an inning. The visitors bat, and your club is in the field with your name on the pitcher's back
+    const top = !!c.top, homeShirt = shirt(front, back);
     const runnerShirt = shirt(front);
     const roadShirt = shirt(chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st));
     const homeCap = kitTexture(capDecal(team.cap || "D", "#f4f2ec", team.b, team.st));
@@ -1569,23 +1670,27 @@
     if (this.wallMat) { const wc = hexL(team.wall || "#0d3321"); this.wallMat.col = team.ivy ? [0.06, 0.16, 0.04] : V.mul(wc, 1); this.wallMat.p = team.ivy ? [3, 0, 0, 0] : [1, 0, 0, 0]; }
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
-    this.batter = new Person(this, this.lookFor(team, true, {
+    this.batter = new Person(this, top ? this.lookFor(opp, false, {
+      helmet: true, capTex: oppCap, lid: h(opp.a), lidSpec: HEL.gloss[0], lidShin: HEL.gloss[1], bat: [0.86, 0.7, 0.5], batSpec: 0.5, batGlove: h(opp.b), shirt: roadShirt, skin: 2, whiskers: "stubble", hair: HAIRS[1],
+    }) : this.lookFor(team, true, {
       helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, skin: 4, eyeBlack: true, whiskers: "stubble", hair: HAIRS[0],
     }), { role: "batter", face: true });
-    const oppLook = (k) => this.lookFor(opp, false, {
-      mitt: true, shirt: roadShirt, capTex: oppCap, skin: k % SKINS.length, lid: h(opp.a),
+    const fld = top ? team : opp;
+    const oppLook = (k) => this.lookFor(fld, top, { // whoever is in the field
+      mitt: true, shirt: top ? runnerShirt : roadShirt, capTex: top ? homeCap : oppCap, skin: k % SKINS.length, lid: h(fld.a),
       faceWidth: [0.279, 0.296, 0.286, 0.302][k % 4], faceHeight: [0.455, 0.438, 0.448][k % 3],
       whiskers: [null, "stubble", "horseshoe"][k % 3], hair: HAIRS[k % HAIRS.length],
     });
     this.oppA = h(opp.a);
-    this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0], whiskers: "stubble" }), { role: "pitcher", face: true });
-    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(opp.a), shirt: null, whiskers: null }), { role: "catcher" });
+    this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0], whiskers: "stubble" }, top ? { shirt: homeShirt } : null), { role: "pitcher", face: true });
+    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(fld.a), shirt: null, whiskers: null }), { role: "catcher" });
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump" });
     this.fielders = [];
     for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, oppLook(k + 4), { role: "field", face: true, shadow: k < 4 }));
-    // base runners: your club, batting helmets on, one for each base
-    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(team, true, { helmet: true, capTex: homeCap, lid: h(team.a), shirt: runnerShirt, skin: (k + 1) % SKINS.length, batGlove: h(team.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
+    // base runners: the club at bat, batting helmets on, one for each base
+    const bat = top ? opp : team;
+    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: top ? roadShirt : runnerShirt, skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
     // Reuse the home roster's materials across at-bats, including replays.
     this.lineupFaces = [this.batter, ...this.runners].map((player,i) => ({
       head: player.head.mat, hair: player.hair.mat, skin: player.neck.mat,
@@ -2081,7 +2186,7 @@
           x.fillStyle = css(teams[k][1]); x.fillRect(16, y - 14, 8, 28);
           x.textAlign = "left"; x.font = `900 32px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(teams[k][0], 34, y + 1);
           x.textAlign = "right"; x.font = `900 36px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText(String(sc[k]), 238, y + 1);
-          if (k === 0) { x.fillStyle = "#cfd6e6"; x.beginPath(); x.moveTo(126, y - 7); x.lineTo(138, y); x.lineTo(126, y + 7); x.fill(); }
+          if (k === (b.bat || 0)) { x.fillStyle = "#cfd6e6"; x.beginPath(); x.moveTo(126, y - 7); x.lineTo(138, y); x.lineTo(126, y + 7); x.fill(); }
         });
         // ball, strike and out lights
         const [bb, ss] = b.count.split("-").map(Number);
@@ -2224,13 +2329,15 @@
     { from: 164, to: 208, eye: [-4, 88, 6], fov: 27 },
     { from: 318, to: 360, eye: [5, -17, 5], fov: 27 },
   ];
+  // pitching: the TV camera out past the mound, over your shoulder. Nothing about it moves while you pitch
+  const MOUND = { eye: [-3, 112, 13.4], at: [0.35, 0, 2.1] };
   SP.trotLegs = TROT.map((l) => ({ ms: ((l.to - l.from) / 26) * 1000 }));
   SP.shot = function (name, o) {
     // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
-    if (name === "plate" && !o && this.shotState && this.shotState.name === "plate") return;
+    if ((name === "plate" || name === "pitch") && !o && this.shotState && this.shotState.name === name) return;
     // start from the camera as the shot itself set it, before the screen-shape zoom and plate framing: those are
     // applied again on top every frame, and starting from the adjusted values made the zoom jump at every pitch
-    const free = (n) => n === "track" || n === "home" || n === "celebrate" || n === "locker"; // shots that skip that zoom
+    const free = (n) => n === "track" || n === "home" || n === "celebrate" || n === "locker" || n === "pitch"; // shots that skip that zoom
     const now = { eye: this.cam.eye, at: this.cam.at, fov: this.baseFov || this.cam.fov };
     const raw = this.rawCam && !free(name) && !free(this.shotState ? this.shotState.name : "plate") ? this.rawCam : now;
     if (name === "track") this.trackAt = null;
@@ -2297,6 +2404,11 @@
       at = V.add(b, V.lerp(a0, a1, eio(u)).map((v, i) => (i === 1 ? v + (back - 1) * 0.6 : v))); fov = f0;
       if (t > hold) { const k = eio(clamp((t - hold) / (d - hold), 0, 1)); eye = V.lerp(eye, pl.eye, k); at = V.lerp(at, pl.at, k); fov = lerp(fov, pl.fov, k); }
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
+    } else if (s.name === "pitch") { // a cut, like on TV: the pitcher's back on one side, the plate and the batter past him
+      const sd = this.ab && this.ab.ph === "L" ? -1 : 1, M0 = MOUND;
+      eye = P(M0.eye[0] * sd, M0.eye[1], M0.eye[2]); at = P(M0.at[0] * -sd, M0.at[1], M0.at[2]);
+      const tall = 13.2, wide = 12.6, d = V.len(V.sub(at, eye)); // feet to keep in view at the plate, up and across
+      fov = (2 * Math.atan(Math.max(tall, wide / aspect) / 2 / d)) / D2R;
     } else if (s.name === "plate" || s.name === "punch") {
       const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera), k = st.reducedMotion || st.s != null ? 1 : s.name === "plate" ? sm(t / 0.6) : 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3);
       const from = s.from || target;
@@ -2307,7 +2419,7 @@
       this.trackAt = this.trackAt ? V.lerp(this.trackAt, ball, 1 - Math.exp(-dt * 11)) : ball.slice();
       // Let contact register before the crane rises. Pick up a replay already in flight immediately.
       const ground = st.bb && st.bb.ground;
-      const k = s.delayLift ? sm((t - 0.065) / (ground ? 0.32 : 0.43)) : sm(t / 0.22);
+      const k = s.cut ? 1 : s.delayLift ? sm((t - 0.065) / (ground ? 0.32 : 0.43)) : sm(t / 0.22);
       // Extrapolate a short distance from the smoothed track. Ease off near a catch.
       const lead = st.bb && !ground ? .29 * (1-sm((st.bb.u-.64)/.32)) : 0;
       const goal = V.add(P(0, -48, ground ? 32 : 46), [this.trackAt[0] * 0.15, 0, 0]);
@@ -2382,7 +2494,7 @@
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
     this.rawCam = { eye: eye.slice(), at: at.slice(), fov };
-    if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker" && s.name !== "mug") fov = fovFix(fov); // keep this list in step with free() in SP.shot
+    if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker" && s.name !== "mug" && s.name !== "pitch") fov = fovFix(fov); // keep this list in step with free() in SP.shot
     if (s.name === "plate" || s.name === "punch") {
       // the intro and walk-up hand over to the plate view without a "from": ease the framing in, or it snaps in one frame
       const fit = this.fitPlate(eye, at, fov), k = s.name === "plate" && !s.from ? sm(t / 0.6) : 1;
@@ -2395,7 +2507,7 @@
     this.cam.eye = eye; this.cam.at = at;
     // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
     // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
-    const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? (st.trot ? 0 : 0.8 * (1 - sm((st.since || 0) / 300))) : s.name === "plate" ? 0.45 : 0, pp = this.r.post;
+    const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? (st.trot ? 0 : 0.8 * (1 - sm((st.since || 0) / 300))) : s.name === "plate" ? 0.45 : s.name === "pitch" ? 0.3 : 0, pp = this.r.post;
     const portrait = s.name === "follow" || s.name === "mound";
     pp.dof = lerp(pp.dof || 0, portrait ? .64 : dofGoal, 1 - Math.exp(-dt * 6));
     pp.focus = portrait || s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
@@ -2466,7 +2578,7 @@
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;
         const pz = S.worldTarget(ab).z;
         // a fair ball: the batter finishes his swing, drops the bat and runs it out
-        let fb = st.trot ? { bk: "HR", reach: true } : st.bb && !st.bb.foul && st.bb.bk ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true } : null;
+        let fb = st.trot ? { bk: "HR", reach: true } : st.bb && !st.bb.foul && st.bb.bk && !st.bb.stay ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true } : null;
         if (fb) this.lastFb = fb; else if (st.mode === "result" && this.bRun) fb = this.lastFb; // the card is up: he still runs it out
         if (!fb) this.bRun = null;
         // the replay starts back in the box; everyone on the bases steps out of the picture for it
@@ -2582,7 +2694,7 @@
           else this.dust(p, 12, { kind, a: 0.5, size: 1.8, speed: 4, up: 2.2 }); };
         if (zh.length === 3 && zh[1][0] < zh[0][0] && zh[1][0] <= zh[2][0] && zh[1][0] < 0.8) hitGround(zh[1][1]);
         if (u >= 1 && !this.landDone && !bb.hr && !(bb.out && !bb.ground) && bb.to.z < 1.5) { this.landDone = true; hitGround(ballW); }
-        if (!st.reducedMotion && u >= 1 && bb.hr && !this.fwDone) { this.fwDone = true; this.fireworks(); }
+        if (!st.reducedMotion && u >= 1 && bb.hr && !bb.calm && !this.fwDone) { this.fwDone = true; this.fireworks(); }
       } else if (st.s != null && st.s >= 0) {
         // Sample by distance through the pitch so high-refresh screens get the same read.
         const progress = Math.min(st.s, 1.12);
@@ -2655,7 +2767,8 @@
     if (!this.trailItems) { this.trailMat = { col: [1, 1, 1], unlit: true, spec: 0, shin: 1 }; this.trailItems = []; for (let i = 0; i < 60; i++) { const it = this.add(this.m.tube, this.trailMat, M.ident()); it.hidden = true; this.trailItems.push(it); } }
     if (!ballW || st.bb || st.s == null) for (const it of this.trailItems) it.hidden = true;
     this.ballItem.hidden = !ballW;
-    this.ballItem.mat.col = [1, 1, 1]; // white unless the pitch below marks it low
+    const goldBall = !!(ab && ab.gold); // the derby's gold ball
+    this.ballItem.mat.col = goldBall ? [1, 0.62, 0.08] : [1, 1, 1];
     if (ballW) {
       const spin = (st.s != null && !st.bb ? st.s : this.time * (st.slow || 1)) * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
       // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
@@ -2663,10 +2776,10 @@
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
       // Keep the ball round and preserve seam rotation. The fading trail carries the motion.
       const offPlate = st.outside && !st.bb;
-      n = this.point(n, ballW, offPlate ? [1, 0.3, 0.24] : [1, 1, 1], st.slow ? 0.2 : st.bb ? 0.6 : 0.55, st.bb || st.slow ? 0.5 : 0.9);
+      n = this.point(n, ballW, offPlate ? [1, 0.3, 0.24] : goldBall ? [1, 0.7, 0.15] : [1, 1, 1], st.slow ? 0.2 : st.bb ? 0.6 : 0.55, st.bb || st.slow ? 0.5 : 0.9);
       if (!st.bb && st.s != null && st.s >= 0) {
         // the read: a solid ribbon in the pitch's colour streams behind the ball for the first third, then pulls in
-        const T = S.PITCHES[ab.pitch.t], col = lin(TM.hex(T.trail));
+        const T = S.PITCHES[ab.pitch.t], col = lin(TM.hex(goldBall ? "#ffb000" : T.trail));
         this.trailMat.col = col.map((v) => v * 1.15);
         const tr = this.trail.slice(0, 25), L = tr.length, cut = st.s <= 0.36 ? 0 : clamp((st.s - 0.36) / 0.14, 0, 1);
         let used = 0;
@@ -2695,7 +2808,7 @@
       }
     }
     // A gold core fades into the club colour on home runs.
-    const gold = st.bb?.hr && !st.reducedMotion;
+    const gold = st.bb?.hr && !st.bb.sad && !st.reducedMotion; // sad: they hit it, not you
     const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
     const tk = st.slow ? 9 : 3, tz = st.slow ? 0.35 : 1; // close up in the replay: finer, closer dots
     for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < tk; k++) {

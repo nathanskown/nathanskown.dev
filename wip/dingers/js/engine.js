@@ -521,7 +521,7 @@
       vec2 wv=vU*vec2(900.,700.); float wf=1.-smoothstep(.6,1.6,max(length(fwidth(wv.x)),length(fwidth(wv.y))));
       base*=.94+.06*wf*sin(wv.x)*sin(wv.y)+.04*(vn(vU*vec2(60.,40.))-.5);
       float folds=sin(vU.y*58.+sin(vU.x*18.)*1.8);
-      base*=1.+folds*.048*(1.-smoothstep(.005,.04,fwidth(vU.y)));
+      base*=1.+folds*.01*(1.-smoothstep(.005,.04,fwidth(vU.y)));
       spec*=.35; shin=6.; }
     vec3 H1=normalize(-uL1D+Vd), H2=normalize(-uL2D+Vd);
     float fr=pow(1.-max(dot(N,Vd),0.),5.);

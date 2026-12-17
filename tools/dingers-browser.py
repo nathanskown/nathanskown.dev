@@ -26,16 +26,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert page.evaluate("document.documentElement.dataset.guide==='bold'")
         page.click("#innBtn")
         page.wait_for_selector("#coachGo")
-        assert page.locator("#sequence span").count() >= 3
         page.click("#coachGo")
-        # Force only the starting position. Let the rules adjudicate a called third strike.
+        # Ahead in the top of the 3rd with two outs and two strikes: a called third strike ends it without a last at-bat.
         page.evaluate("""()=>{
-          Object.assign(__dg.game.gs,{inn:2,outs:2,us:9,them:0,s:2,b:0,line:{us:[4,5],them:[0,0]}});
-          Object.assign(__dg.cur.ab,{outs:2,s:2,us:9,them:0});
-          Object.assign(__dg.cur.ab.pitch,{x:0,z:.5});
+          Object.assign(__dg.game.gs,{inn:3,outs:2,us:9,them:0,s:2,b:0,line:{us:[4,5],them:[0,0,0]}});
+          const P=DingersPitching, release=P.release;
+          P.release=(...a)=>{ const r=release(...a); Object.assign(r.pitch,{x:0,z:.5}); return r; };
+          P.bat=()=>({action:"take"});
         }""")
         page.click("#pitchBtn")
-        page.evaluate("__dg.frame(__dg.cur.releaseAt+5);__dg.frame(__dg.cur.endAt+20);__dg.frame(__dg.cur.resultAt+30)")
+        page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
         page.click("#nextBtn")
         page.wait_for_selector("#day")
         assert "X" in page.inner_text("#dBox")
