@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-17T20:18:13+00:00",
+ "updated": "2026-12-17T20:45:29+00:00",
  "items": [
+  {
+   "at": "2026-12-17T20:44:57+00:00",
+   "msg": "Keep three independent Dingers careers with per-player backups and restart"
+  },
+  {
+   "at": "2026-12-17T20:39:39+00:00",
+   "msg": "Round 22: refine Career stories, injuries, crowds, runners and mobile navigation"
+  },
   {
    "at": "2026-12-17T20:17:45+00:00",
    "msg": "Draft 50 Dingers upgrades and stage Career fixes, training and broadcast feedback"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-16T23:35:45+00:00",
    "msg": "Track base arrivals, clarify scoring and improve player motion and field positioning"
-  },
-  {
-   "at": "2026-12-16T22:53:15+00:00",
-   "msg": "Replace painted facial anatomy with sculpted arcade heads and bold expressions"
-  },
-  {
-   "at": "2026-12-16T22:53:15+00:00",
-   "msg": "Refine Dingers player proportions, rotate batting faces and tailor uniform details"
   }
  ]
 }
