@@ -89,8 +89,9 @@ the real save, the Hall and the Daily Challenge are never touched. The sandbox c
   at-bat recovery, corrupted primary save recovery and regression tests for the other modes.
 - The locker camera in camera.js accepts portrait options full, face and back. The look editor and
   storyboard use these options in WebGL. The fallback keeps the story and skip controls.
-- Remaining work includes physical device performance testing and dedicated character animation for
-  off-field scenes. The current scenes combine live park cameras, scoreboards and narrative cards.
+- Physical device performance testing remains outstanding. The player salutes or celebrates in selected
+  scenes. Draft, farewell and induction replays are available from the scrapbook.
+- Career passes the crowd multiplier to the renderer each frame. Other modes default to full attendance.
 
 ## Not built (on purpose or for later)
 

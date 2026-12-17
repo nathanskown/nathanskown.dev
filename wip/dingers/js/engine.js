@@ -163,7 +163,7 @@
   uniform vec3 uHorizon; uniform float uDiss;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform float uWeather, uEco;
-  uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAlphaTest, uWall[5];
+  uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5];
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow; uniform mat4 uLVP;
   out vec4 o;
   ${NOISE}
@@ -342,7 +342,7 @@
     float tier=step(mod(row,14.),1.99)*step(2.,row);                  // a two-row walkway every 14 rows: the bowl reads in decks
     float rm=mod(row,14.);
     float portal=step(mod(sec,2.),.5)*step(5.,sx)*step(sx,11.)*step(10.5,rm)*(1.-tier)*step(14.,row); // tunnels out to the concourse, below every other walkway
-    float occ=mix(.93,.72,rf); // fuller down low, a few gaps up top
+    float occ=min(1.,mix(.93,.72,rf)*uAttendance); // fuller down low, a few gaps up top
     float pocket=smoothstep(.45,.8,vn(u*vec2(.045,.12)+3.)); // home fans bunch together in sections
     float wv=exp(-pow(mod(u.x*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*(.35+uExcite*.65);
     em=0.;
@@ -359,7 +359,7 @@
       // its odds grow with the seats it covers, so a wide shot twinkles as much as a close one (more when the park erupts)
       float cs=exp2(ceil(log2(max(px*3.,1.)))); vec2 cc=floor(u/cs); // a patch about three pixels wide
       // each patch holds many fans: about this share of them is mid-flash at any moment (a few at rest, lots when it erupts)
-      float share=(.00004+uExcite*.0007)*cs*cs*(1.-aisle)*(1.-tier)*(1.-portal);
+      float share=uAttendance*(.00004+uExcite*.0007)*cs*cs*(1.-aisle)*(1.-tier)*(1.-portal);
       vec2 at=(cc+.2+.6*vec2(h21(cc+2.3),h21(cc+8.9)))*cs; // where in the patch it goes off
       float k=popFlash(cc,share,.7)*smoothstep(1.1,.2,length((u-at)/px)); // a round dot a pixel or two across
       if(k>.01) em=7.+k; // 7 and up = a white flash, its strength in the fraction (see uMode 2)
@@ -826,6 +826,7 @@
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]);
     gl.uniform1f(p.u("uWeather"),.5+.5*Math.sin(S.time*.033+L.horizon[0]*17));
     gl.uniform1f(p.u("uEco"),S.eco?1:0);
+    gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);

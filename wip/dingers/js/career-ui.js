@@ -61,10 +61,10 @@
   function lookP(p) { const l = p.look; return { face: { skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet } }; }
   let portrait = "full";
   function portraitShot() { A.shot("locker", { portrait }); }
-  function dress() {
+  function dress(team) {
     if (!A.dress) return;
     const p = car ? car.p : form && form.look ? { look: form.look } : null; if (!p) return A.dress(null);
-    const t = car ? P.lookOf(P.myTeam(car)) : TM.byId.DGR, LK = lookP(p);
+    const t = team || (car ? P.lookOf(P.myTeam(car)) : TM.byId.DGR), LK = lookP(p);
     A.dress({ team: t, opp: TM.byId.DGR, name: car ? lastName(car.p.name) : lastName(form.name || ""), num: car ? car.p.num : form.num || 27, face: LK.face, gear: LK.gear });
     if ($("career").classList.contains("is-look")) portraitShot();
   }
@@ -396,7 +396,7 @@
   const BIG = ["recruit", "draft", "call", "debut", "firstMLBHR", "champ", "retire", "hof"];
   function scenesFor(sc) {
     const p = car.p, nm = p.name, first = nm.split(/\s+/)[0], town = p.town || "your hometown", col = C.COL[car.college], cr = car.crew || {};
-    const club = car.club ? TM.byId[car.club] : null, clubF = club ? `${club.city} ${club.name}`.trim() : "";
+    const club = TM.byId[sc.id === "draft" ? car.draft.club : car.club], clubF = club ? `${club.city} ${club.name}`.trim() : "";
     const t = C.teamFor(car, car.level), say = (x) => `“${x}”`, PP = L.people(car);
     if (sc.id === "recruit") return [
       ["home", "Last spring", `${town}, 6:12 a.m.`, `Your phone buzzes on the nightstand. Unknown number. You almost don't answer.`],
@@ -448,19 +448,34 @@
   }
   function renderScene() {
     const c = scene.cards[scene.i], last = scene.i === scene.cards.length - 1, party = ["champ", "hof"].includes(scene.id) && !A.calm;
+    body().scrollTop = 0;
     const reveal = scene.id === "draft" && scene.i === 2;
-    if (reveal) A.board({ big: car.p.name.toUpperCase(), sub: "PICK " + car.draft.pick });
-    const angle = reveal ? "face" : c[0] === "locker" ? ["full", "face", "back"][scene.i % 3] : null;
-    if (angle) A.shot("locker", { portrait: angle });
-    else A.shot(c[0]); $("career").classList.add("is-scene");
+    const farewell = scene.id === "retire", hall = scene.id === "hof";
+    const victory = scene.id === "champ" || scene.id === "firstMLBHR" || scene.id === "firstProHR";
+    const ceremony = reveal ? "draft" : farewell || hall ? "salute" : victory ? "victory" : "";
+    const team = reveal && TM.byId[car.draft.club];
+    if (reveal) {
+      dress(team);
+      A.board({ big: car.p.name.toUpperCase(), sub: "PICK " + car.draft.pick });
+    }
+    if (farewell) A.board({ big: "THANK YOU", sub: car.p.name.toUpperCase() });
+    if (ceremony) {
+      A.shot("locker", { portrait: farewell && last ? "face" : "full", ceremony, personality: car.p.personality });
+    } else if (c[0] === "locker") {
+      A.shot("locker", { portrait: ["full", "face", "back"][scene.i % 3] });
+    } else A.shot(c[0]);
+    $("career").classList.add("is-scene");
+    const ribbon = reveal ? `<div class="cr-selection" style="--ink-team:${A.fillOf(team.a)};--trim-team:${team.b}">
+      <b>#${esc(car.p.num)}</b><span>Selected by<strong>${esc(P.clubFull(car.draft.club))}</strong></span></div>`
+      : farewell || hall ? `<dl class="cr-legacy">${[["MLB seasons",car.svc],["Hits",car.mlb.h],["Homers",car.mlb.hr],["Titles",car.titles || 0]].map(([label,n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl>` : "";
     body().innerHTML = `<div class="cr-scene${party ? " is-party" : ""}" role="group" aria-roledescription="cutscene" aria-label="${esc(c[2])}">${party ? `<div class="cr-confetti" aria-hidden="true">${"<i></i>".repeat(18)}</div>` : ""}
-      <div class="cr-bug"><b>DN</b> ${scene.id === "draft" ? `Draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
-      <p class="cr-scene-kick">${esc(c[1])}</p><h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
+      <div class="cr-bug"><b>DN</b> ${scene.id === "draft" ? `${car.draft.year} draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
+      ${ribbon}${c[1] ? `<p class="cr-scene-kick">${esc(c[1])}</p>` : ""}<h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;
     const b = body().querySelector(".cr-scene .dg-cta"); if (b) b.focus({ preventScroll: true });
   }
-  function sceneEnd() { const after = scene && scene.after; scene = null; $("career").classList.remove("is-scene"); A.shot("locker"); boardUp(); if (after) return after(); render(); }
+  function sceneEnd() { const after = scene && scene.after; if (scene?.id === "draft") dress(); scene = null; $("career").classList.remove("is-scene"); A.shot("locker"); boardUp(); if (after) return after(); render(); }
 
   /* ---------- draft night ---------- */
   function renderDraft() {
@@ -578,6 +593,9 @@
     if (a === "draftPick") { draftStep = 1; return render(); }
     if (a === "club") { C.drafted(car, v); draftStep = 0; save(); return render(); }
     if (a === "debut") return playScene({ id: "debut", after: () => { C.startDebut(car); const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); } });
+    if (a === "relive" && ["draft","retire","hof"].includes(v) && car.book.some(m => m.id === v)) {
+      return playScene({ id:v, after: () => render() });
+    }
     if (a === "sceneNext") { if (scene.i < scene.cards.length - 1) { scene.i++; return renderScene(); } return sceneEnd(); }
     if (a === "sceneSkip") return sceneEnd();
     if (a === "buyAsk") { ui.buyAsk = v; ui.shopMsg = ""; const y = body().scrollTop; render(); body().scrollTop = y; return; }

@@ -131,6 +131,38 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.click("#careerBtn")
         career("recover")
         assert page.evaluate("DingersCareerUI.car.game.pas.length === 1")
+        # Replaying a saved ceremony must never repeat the corresponding transaction.
+        page.evaluate("""() => {
+          const C=DingersCareer, c=C.newCareer({name:"Alex River",num:24,style:"power",seed:"night"},Date.UTC(2026,11,17));
+          C.autopilot(c, x=>x.stage==="draft");
+          C.drafted(c,"SEA");
+          localStorage.setItem("dingers.career.v1",JSON.stringify(c));
+        }""")
+        page.reload()
+        page.click("#careerBtn")
+        career("sceneNext")
+        career("sceneNext")
+        assert "Seattle" in page.locator(".cr-selection").text_content()
+        career("sceneSkip")
+        page.evaluate("""() => {
+          const c=DingersCareerUI.car;
+          DingersCareer.autopilot(c,x=>x.stage==="retired",{retireAt:35});
+          c.scenes=[];
+          localStorage.setItem("dingers.career.v1",JSON.stringify(c));
+        }""")
+        page.reload()
+        page.click("#careerBtn")
+        page.click('[data-tab="more"]')
+        page.click('[data-sub="case"][data-v="earned"]')
+        assert page.locator('.cr-trophies .is-got').count()
+        page.click('[data-sub="more"][data-v="book"]')
+        before = page.evaluate("JSON.stringify(DingersCareerUI.car)")
+        for reel in ("draft","retire"):
+            page.click(f'[data-a="relive"][data-v="{reel}"]')
+            if reel == "retire":
+                assert page.locator(".cr-legacy dd").count() == 4
+            career("sceneSkip")
+            assert before == page.evaluate("JSON.stringify(DingersCareerUI.car)")
         assert not errors, errors
         browser.close()
         print("Passed settings, innings, daily isolation interrupted pitch recovery, Derby records and Career recovery")

@@ -1851,8 +1851,8 @@
       x.fillStyle = css(A, 0.9); x.fillRect(0, 0, W, H);
       x.fillStyle = css(B); x.fillRect(0, H - 26, W, 26); x.fillRect(0, 0, W, 10);
       x.font = `italic 900 ${b.big.length > 9 ? 68 : 88}px ${DISPLAY}`;
-      x.lineWidth = 8; x.strokeStyle = "#000"; x.strokeText(b.big, W / 2, H / 2 - 6); x.fillStyle = "#fff"; x.fillText(b.big, W / 2, H / 2 - 6);
-      if (b.sub) { x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#000"; x.fillText(b.sub, W / 2, H - 13); }
+      x.lineWidth = 8; x.strokeStyle = "#000"; x.strokeText(b.big, W / 2, H / 2 - 6, W - 30); x.fillStyle = "#fff"; x.fillText(b.big, W / 2, H / 2 - 6, W - 30);
+      if (b.sub) { x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#000"; x.fillText(b.sub, W / 2, H - 13, W - 24); }
     } else {
       x.fillStyle = css(A, 0.85); x.fillRect(0, 0, W, 46);
       x.font = `italic 900 36px ${DISPLAY}`; x.textAlign = "left"; x.fillStyle = "#fff"; x.fillText("DINGERS", 14, 24);
@@ -2001,6 +2001,30 @@
     const offset = V.sub(hand, P(start.x, start.y, start.z));
     return V.add(point, V.mul(offset, 1 - sm(s / 0.22)));
   };
+  // Run only during Career presentation shots. Keep the batting pose and timing independent.
+  function ceremonyPose(shot, time) {
+    const t = time - shot.t0;
+    const hold = sm(t / .8) * (1 - sm((t - 2.6) / 1.1));
+    const salute = shot.ceremony === "salute";
+    const quiet = shot.personality === "quiet";
+    const cheer = shot.ceremony === "victory" && !quiet;
+    const wave = Math.sin(t * 5) * hold;
+    const pose = readyPose(time, 0);
+    pose.pelvis = [.09 * hold, 3.13 + .025 * Math.sin(t * 2), 0];
+    pose.footL = [.6, 0, .12];
+    pose.footR = [-.61, 0, -.15];
+    pose.kneeOut = .22;
+    pose.lean = .06;
+    pose.head = .19 * Math.sin(t * 1.6);
+    pose.nod = .14 * Math.sin(Math.min(1,t / 1.4) * Math.PI);
+    pose.chestYaw = -.12 * hold;
+    pose.gHand = V.lerp([.96, 2.85, .33], cheer ? [1.46, 5.94, .65] : [.52, 4, .91], hold);
+    const hand = salute ? [-.56, 5.45, .86] : quiet ? [-1.1, 3.32, .71] :
+      [-1.23 + .23 * wave, cheer ? 6.17 : 5.74, .72];
+    pose.tHand = V.lerp([-.96, 2.85, .33], hand, hold);
+    return pose;
+  }
+
   SP.frame = function (now, st) {
     const t = now / 1000, dt = this.last ? clamp(t - this.last, 0, 0.05) : 0.016; this.last = t; this.time += dt;
     st = st || {};
@@ -2070,7 +2094,13 @@
         }
         if (st.replay != null) this.bRun = null; // the showcase replay puts him back in the box
         const bdt = st.trot || this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age = fb.walk ? fb.playTime : this.bRun.age+bdt;
-        if(st.retired && !st.reducedMotion){
+        const ceremony = this.shotState?.ceremony && !st.reducedMotion;
+        if (this.inCeremony && !ceremony) this.batter.bat.hidden = false;
+        this.inCeremony = !!ceremony;
+        if (ceremony) {
+          this.batter.bat.hidden = true;
+          this.batter.pose(ceremonyPose(this.shotState, this.time));
+        } else if(st.retired && !st.reducedMotion){
           // On strike three clear the box instead of holding the swing indefinitely.
           const B=this.batter, x=ab.bh==="R"?-3.2:3.2;
           const d=this.departure=Math.min(100,(this.departure||0)+dt*11);
@@ -2362,7 +2392,7 @@
     post.bars = lerp(post.bars, st.bars || 0, 1 - Math.exp(-dt * 5)); post.fade = Math.max(st.fade || 0, post.fade - dt * 2.5);
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
-    return this.r.render({ wall:this.wallProfile, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
+    return this.r.render({ attendance:st.attendance, wall:this.wallProfile, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {

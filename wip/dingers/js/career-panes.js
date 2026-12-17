@@ -195,18 +195,21 @@
   /* ---------- More: trophies, the scrapbook, the paper's archive, the hall of careers, settings ---------- */
   function more(car, ui) {
     const v = ui.sub.more || "trophies";
-    return `${sub("more", [["trophies", "Trophies"], ["book", "Scrapbook"], ["news", "News"], ["hall", "Hall"], ["set", "Settings"]], v)}${v === "book" ? book(car) : v === "news" ? archive(car) : v === "hall" ? hall(car, ui) : v === "set" ? settings(car, ui) : trophies(car)}`;
+    return `${sub("more", [["trophies", "Trophies"], ["book", "Scrapbook"], ["news", "News"], ["hall", "Hall"], ["set", "Settings"]], v)}${v === "book" ? book(car) : v === "news" ? archive(car) : v === "hall" ? hall(car, ui) : v === "set" ? settings(car, ui) : trophies(car, ui)}`;
   }
-  function trophies(car) {
+  function trophies(car, ui) {
     const T = ST.TROPHIES, got = T.filter(([k]) => car.trophies[k]).length;
     return `<h3 class="cr-h3">Trophy case <small>${got} of ${T.length}</small></h3>${meter(got, T.length, "", `${got} of ${T.length} trophies`)}
-      <ul class="cr-trophies">${T.map(([k, n, how]) => { const t = car.trophies[k]; return `<li class="${t ? "is-got" : ""}"><b>${esc(n)}</b><small>${t ? `${t.y}, age ${t.age}` : esc(how)}</small></li>`; }).join("")}</ul>
+      ${sub("case", [["all","All"],["earned","Earned"],["locked","To earn"]], ui.sub.case || "all")}
+      <ul class="cr-trophies">${T.filter(([id]) => ui.sub.case === "earned" ? car.trophies[id] : ui.sub.case === "locked" ? !car.trophies[id] : true).map(([k, n, how]) => { const t = car.trophies[k]; return `<li class="${t ? "is-got" : ""}">${t ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6H3Q3 16 12 16M23 6H29Q29 16 20 16"/><path fill="currentColor" d="M7 3H25Q25 17 18 19V24L24 26V29H8V26L14 24V19Q7 17 7 3"/><path fill="#754714" d="M16 6L17 9L21 9L18 11L19 15L16 13L13 15L14 11L11 9L15 9Z"/></svg>' : ""}<b>${esc(n)}</b><small>${t ? `${t.y}, age ${t.age}` : esc(how)}</small></li>`; }).join("")}</ul>
       ${car.awards.length ? `<h3 class="cr-h3">Awards <small>${car.awards.length}</small></h3><ul class="cr-news">${car.awards.slice().reverse().map((a) => `<li class="is-big"><small>${a.y}</small> ${esc(a.name.replace(/^a /, ""))}</li>`).join("")}</ul>` : ""}`;
   }
   function book(car) {
     const B = (car.book || []).slice().reverse();
     if (!B.length) return `<p class="cr-note">Your scrapbook fills up as you go: the draft, your first hit, every promotion, the call-up, the big nights.</p>`;
-    return `<p class="cr-note">${B.length} memories. Tap one to share it.</p><ul class="cr-book">${B.map((m) => `<li class="${m.gold ? "is-gold" : ""}"><button type="button" data-a="share" data-v="mem" data-id="${esc(m.id)}"><small>${m.y} · age ${m.age}${m.team ? ` · ${esc(m.team)}` : ""}</small><b>${esc(m.title)}</b><span>${esc(m.head)}</span><i>${esc(m.text || "")}</i>${m.stats ? `<em>${esc(m.stats)}</em>` : ""}</button></li>`).join("")}</ul>`;
+    const reels = [["draft","Draft night"],["retire","Farewell"],["hof","Induction"]].filter(([id]) => B.some(m => m.id === id) && (id !== "draft" || TM.byId[car.draft?.club]));
+    return `${reels.length ? `<h3 class="cr-h3">Watch again</h3><div class="cr-reels">${reels.map(([id,label]) => `<button class="dg-btn" type="button" data-a="relive" data-v="${id}">▶ ${label}</button>`).join("")}</div>` : ""}
+      <p class="cr-note">${B.length} memories. Tap one to share it.</p><ul class="cr-book">${B.map((m) => `<li class="${m.gold ? "is-gold" : ""}"><button type="button" data-a="share" data-v="mem" data-id="${esc(m.id)}"><small>${m.y} · age ${m.age}${m.team ? ` · ${esc(m.team)}` : ""}</small><b>${esc(m.title)}</b><span>${esc(m.head)}</span><i>${esc(m.text || "")}</i>${m.stats ? `<em>${esc(m.stats)}</em>` : ""}</button></li>`).join("")}</ul>`;
   }
   function archive(car) {
     return `<ul class="cr-news">${car.news.slice(0, 60).map((n) => `<li class="is-${esc(n.kind || "x")}"><small>${n.y}</small> ${esc(n.t)}${n.by && L.REPORTERS[n.by] ? ` <small class="cr-by">${esc(L.REPORTERS[n.by].name)}</small>` : ""}</li>`).join("")}</ul>`;

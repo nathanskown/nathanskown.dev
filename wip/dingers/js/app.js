@@ -1501,6 +1501,8 @@
         sv = frame.idleView;
       } else frame.idleView = null;
       stage.setView(sv, !frame.started); frame.started = true;
+      // Career attendance belongs to this frame only. Other modes keep the original bowl.
+      if (scr === "play" && isCareer()) st.attendance = game.sc.atmos?.crowd;
       st.cinema = (featured() || (scr === "play" && isCareer())) && !reduceMQ.matches;
       st.camera = store.camera;
       st.replayView = store.replayView;

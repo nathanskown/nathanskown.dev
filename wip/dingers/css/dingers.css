@@ -1271,3 +1271,36 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   .cr-next {gap:6px;padding:9px}
   .cr-tabs button {font-size:12px;letter-spacing:0;padding-inline:2px}
 }
+
+/* Career ceremony graphics */
+.cr-selection {display:flex;align-items:center;gap:14px;border-left:5px solid var(--trim-team);padding:8px 12px;background:linear-gradient(110deg,var(--ink-team),#101c30);color:white}
+.cr-selection b {font:italic 900 30px/1 var(--display)}
+.cr-selection span,.cr-legacy dt {font:700 12px/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.cr-selection strong {display:block;font:italic 900 19px/1.15 var(--display)}
+.cr-legacy {display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:10px 0;border-block:1px solid #f2cc814d;text-align:center}
+.cr-legacy div {display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px}
+.cr-legacy div+div {border-left:1px solid #ffffff26}
+.cr-legacy dd {margin:0;color:#ffdd95;font:italic 900 25px/1 var(--display)}
+.cr-reels {display:flex;flex-wrap:wrap;gap:6px}
+.cr-reels .dg-btn {flex:1 0 auto;min-height:44px}
+.cr-trophies svg {width:28px;height:28px;color:#ffdb81;display:block;margin-bottom:6px}
+.cr-trophies:empty::after {content:"No trophies in this view yet.";grid-column:1/-1;color:var(--dim)}
+.cr-scene-big {overflow-wrap:anywhere}
+.cr-scene-btns {position:sticky;bottom:0;background:#101d30;border-radius:12px}
+@media (prefers-reduced-motion:no-preference) {
+  .cr-selection,.cr-legacy div {animation:cr-reveal .55s ease-out both}
+  .cr-legacy div:nth-child(2){animation-delay:.09s}
+  .cr-legacy div:nth-child(3){animation-delay:.18s}
+  .cr-legacy div:nth-child(4){animation-delay:.27s}
+}
+@keyframes cr-reveal {from {opacity:0;transform:translateY(8px)}}
+.cr-scene-btns:has([data-a="sceneSkip"]) {grid-template-columns:minmax(0,1fr) auto}
+@media (max-height:700px) and (orientation:portrait) {
+  .dg-career.is-scene {padding-bottom:8px}
+  .dg-career.is-scene .cr-card {max-height:66%}
+  .dg-career.is-scene::before,.dg-career.is-scene::after {height:4vh}
+  .cr-scene {gap:6px;padding:10px}
+  .cr-scene-big {font-size:22px}
+  .cr-scene-txt {font-size:14px;line-height:1.35}
+  .cr-scene-dots {display:none}
+}
