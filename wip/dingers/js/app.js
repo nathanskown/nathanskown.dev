@@ -2051,12 +2051,17 @@
       setNo(o.label, o.sc.park && S.parks.byId[o.sc.park] ? S.parks.byId[o.sc.park].name : "");
       $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
       if (field) { field.setDay(o.label.toUpperCase()); field.jersey = String(o.num); }
+      if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(o.sc.atmos ? o.sc.atmos.crowd : 1);
       show("play"); setupPitch({ first: !o.log || !o.log.length, quiet: !!(o.log && o.log.length) });
     },
-    leave() { look = null; castKey = ""; clearTimeout(autoT); cancelAnimationFrame(filmT); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true; $("broadcast").hidden = true; },
+    leave() { if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(1); look = null; castKey = ""; clearTimeout(autoT); cancelAnimationFrame(filmT); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true; $("broadcast").hidden = true; },
     // the clubhouse: your player, in your uniform and your look, under the locker camera; and the cutscenes' camera
     dress(o) { look = o ? { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face } : null; cast(null, today()); if (stage) stage.shot("locker"); },
     shot(n, o) { if (stage && !reduceMQ.matches) stage.shot(n, o); },
+    // Career's big moments: a line on the scoreboard, and (motion allowed) fireworks with a roar
+    board(o) { if (stage) stage.board(o); },
+    celebrate(big) { if (!stage || reduceMQ.matches) return; stage.fireworks(); SND.play("boom"); SND.play("roar", !!big); },
+    get calm() { return reduceMQ.matches; },
     show, goHome, esc, setNo, teams: TM, fillOf, accentOf, ordinal,
   };
   if (/[?&]showcase=homer\b/.test(location.search)) startShowcase();

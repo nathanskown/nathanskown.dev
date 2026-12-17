@@ -1,0 +1,507 @@
+/* Dingers: Career mode's life off the field. The people who remember you, the Dingers Network (a made-up sports
+   network that writes about your career), the social feed, the daily Career goals, the shop and your stuff, sponsors,
+   your agent and contracts, the scrapbook, the trophy room and the Hall of Fame.
+   Pure data and rules, no screens. Everyone and every brand here is made up.
+   Nothing in this file changes how an at-bat is played: the six development ratings it raises (Power, Contact,
+   Discipline, Clutch, Consistency, Leadership) feed your scouting, promotions, contracts and story only.
+   Its randomness is its own ("dingers-life|..."), apart from the daily challenge. */
+(function (root) {
+  "use strict";
+  const S = root.DingersSim || (typeof require !== "undefined" ? require("./sim.js") : null);
+  const ST = root.DingersCareerStory || (typeof require !== "undefined" ? require("./career-story.js") : null);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rng = (k) => S.rng("dingers-life|" + k);
+  const pick = (r, a) => a[Math.floor(r() * a.length)];
+  let K = null; // career.js's api, handed over by bind()
+  function bind(api) { K = api; }
+
+  /* ---------- the six development ratings (20 to 80). Your swing never reads these ---------- */
+  const DEV = [
+    ["pow", "Power", "How far the scouts think it carries"],
+    ["con", "Contact", "Bat-to-ball: what the scouts see in batting practice"],
+    ["dis", "Discipline", "Strike-zone judgment, in the scouts' eyes"],
+    ["clu", "Clutch", "Your reputation when it matters"],
+    ["cons", "Consistency", "Day in, day out: slumps hurt less, streaks last longer"],
+    ["lead", "Leadership", "What the clubhouse thinks of you"],
+  ];
+  const BASE = { pow: "pow", con: "con", dis: "eye", clu: "clu" }; // the scouts' starting read comes from your tools
+  // a rating: your tools plus everything training, coaching, gear and the story have added, minus age
+  function dev(car, k) {
+    const b = BASE[k] ? car.r[BASE[k]] : 0, x = (car.dx && car.dx[k]) || 0, age = Math.max(0, car.age - 31) * (k === "lead" ? -1.2 : k === "cons" ? 0.4 : 1.5);
+    return clamp(Math.round((b + x - age) * 10) / 10, 20, 80);
+  }
+  function devAll(car) { const o = {}; for (const [k] of DEV) o[k] = dev(car, k); return o; }
+  // raise (or lower) a rating by d. Room to grow shrinks as you near 80
+  function grow(car, k, d) {
+    car.dx = car.dx || {}; const now = dev(car, k), room = d > 0 ? clamp((80 - now) / 30, 0.15, 1) : 1;
+    car.dx[k] = Math.round(((car.dx[k] || 0) + d * room) * 100) / 100;
+  }
+  const devOverall = (car) => { const d = devAll(car); return Math.round((d.pow * 1.2 + d.con * 1.3 + d.dis * 1.1 + d.clu * 0.5 + d.cons * 0.6 + d.lead * 0.3) / 5); };
+
+  /* ---------- the six standing ratings, shown 0 to 100 ---------- */
+  const STAND = [["trust", "Manager trust"], ["rep", "Scout reputation"], ["chem", "Clubhouse chemistry"], ["fans", "Fan popularity"], ["mkt", "Marketability"], ["lead", "Leadership"]];
+  function standing(car) {
+    return { trust: Math.round(((car.trust + 3) / 6) * 100), rep: Math.round(car.rep || 0), chem: Math.round(((car.chem + 3) / 6) * 100), fans: Math.round(car.fans), mkt: market(car), lead: Math.round(((dev(car, "lead") - 20) / 60) * 100) };
+  }
+  function market(car) {
+    const pe = { showman: 14, clown: 9, grinder: 3, quiet: 0 }[car.p.personality] || 0, lv = K ? K.LV[car.level].i : 0;
+    // how you're hitting right now counts most: nobody puts a .190 hitter on a cereal box
+    const se = car.season && car.season.stats, ops = se && se.pa >= 40 ? K.slash(se).ops : 0.7, perf = clamp((ops - 0.7) * 120, -25, 20);
+    const recentAw = (car.awards || []).filter((a) => a.y >= car.year - 2).length;
+    return clamp(Math.round(car.fans * 0.4 + perf + (car.p.nick ? 5 : 0) + Math.min(24, recentAw * 3) + pe + lv * 3 + (car.perks && car.perks["tr-media"] ? 8 : 0) + (car.titles || 0) * 6), 0, 100);
+  }
+  const word = (v) => (v >= 80 ? "Elite" : v >= 65 ? "Strong" : v >= 50 ? "Solid" : v >= 35 ? "Shaky" : "Low");
+  const relWord = (v) => (v >= 60 ? "Close" : v >= 25 ? "Friendly" : v > -25 ? "Neutral" : v > -60 ? "Tense" : "Bad blood");
+
+  /* ---------- personality: the same moment, four ways ---------- */
+  const pv = (car, m) => m[car.p.personality] || m.grinder || "";
+  // fans move a bit differently by personality: a showman's swings are bigger, a quiet pro's fans don't leave
+  function fanMove(car, d) { const pe = car.p.personality; return d > 0 ? d * (pe === "showman" ? 1.3 : pe === "clown" ? 1.1 : 1) : d * (pe === "quiet" ? 0.3 : pe === "showman" ? 1.3 : 1); }
+
+  /* ---------- people who remember you ---------- */
+  const PF = ["Rocco", "Tobias", "Jules", "Amos", "Desmond", "Fabian", "Gideon", "Harlan", "Ignatius", "Jasper", "Kofi", "Leon", "Marlon", "Niko", "Osvaldo", "Percy", "Reggie", "Silas", "Teddy", "Vaughn"];
+  const PL = ["Abernethy", "Batista", "Cormier", "Dabrowski", "Escobedo", "Fairbanks", "Gutierrez", "Halvorsen", "Ibarra", "Jankowski", "Kincaid", "Lockhart", "Mendoza", "Nygaard", "Ortega", "Prescott", "Rasmussen", "Strickland", "Toussaint", "Villalobos"];
+  const person = (r) => `${pick(r, PF)} ${pick(r, PL)}`;
+  const ARM_KINDS = ["Power arm", "Curveball specialist", "Cutter-slider arm", "Splitter closer"];
+  const ARM_MIX = { "Power arm": { FF: 56, SL: 30, CH: 14 }, "Curveball specialist": { FF: 46, CU: 38, CH: 16 }, "Cutter-slider arm": { CT: 38, FF: 26, SL: 36 }, "Splitter closer": { FF: 58, SP: 42 } };
+  // everybody gets a stable id, so the story can remember them for the whole career
+  function people(car) {
+    const P = car.people || (car.people = {}), r = rng(`${car.seed}|people`);
+    if (!P.ace) { const kind = pick(r, ARM_KINDS); P.ace = { id: "ace", role: "Rival pitcher", name: person(r), ph: r() < 0.6 ? "R" : "L", kind, velo: 90 + Math.floor(r() * 3), level: "COL", club: null, school: null, rel: -20, h2h: { pa: 0, ab: 0, h: 0, hr: 0, k: 0, bb: 0, rbi: 0 }, last: null, moments: [], notes: [] }; }
+    if (!P.colMate) P.colMate = { id: "colMate", role: "College teammate", name: person(r), pos: pick(r, ["C", "2B", "CF", "3B"]), rel: 45, club: null, level: "COL", notes: [] };
+    if (!P.skeptic) P.skeptic = { id: "skeptic", role: "Skeptical reporter", name: "Marv Kessler", rel: -15, notes: [] };
+    if (!P.agent) P.agent = { id: "agent", role: "Your agent", name: "Sid Marchetti", rel: 20, notes: [] };
+    // the rival from your draft class is car.rival (career.js); here it gets a relationship too
+    if (car.rival && car.rival.rel == null) car.rival.rel = -10;
+    return P;
+  }
+  // your first pro roommate and hitting coach stay with you for good
+  function meetPros(car) {
+    const P = people(car);
+    if (!P.roomie && car.level !== "COL" && car.crew) P.roomie = { id: "roomie", role: "First roommate", name: car.crew.mate, quirk: car.crew.quirk, rel: 35, level: car.level, club: car.club, notes: [] };
+    if (!P.coach && car.level !== "COL" && car.crew && car.crew.coach) P.coach = { id: "coach", role: "Hitting coach", name: car.crew.coach, rel: 30, notes: [] };
+  }
+  function rel(car, id, d, note) {
+    const P = people(car), x = id === "rival" ? car.rival : P[id]; if (!x) return;
+    x.rel = clamp(Math.round((x.rel || 0) + d), -100, 100);
+    if (note) { x.notes = x.notes || []; x.notes.unshift({ y: car.year, t: note }); if (x.notes.length > 6) x.notes.length = 6; }
+  }
+  // the rival pitcher moves up the ladder too, a little behind you or a little ahead
+  function aceStep(car, why) {
+    const a = people(car).ace, r = rng(`${car.seed}|aceStep|${car.n}|${why}`), order = ["COL", "R", "A", "A+", "AA", "AAA", "MLB"];
+    const mine = order.indexOf(car.level), his = order.indexOf(a.level);
+    if (why === "draft") { a.level = car.level === "R" ? "R" : "A"; a.club = pick(r, K.CLUBS.filter((c) => c !== car.club)); a.velo += 1; return; }
+    if (his < mine && r() < 0.55) { a.level = order[his + 1]; a.velo = Math.min(99, a.velo + (r() < 0.5 ? 1 : 0)); if (a.level === car.level) K.news(car, `${a.name}, the ${a.ph === "R" ? "righty" : "lefty"} who's had your number since college, has been promoted to ${K.LV[a.level].name}. Same level as you. Again.`, "rival"); }
+    else if (his >= mine && his < 6 && r() < 0.15) a.level = order[his + 1];
+  }
+  // a matchup with him: the at-bat you played or the sim played
+  function aceAB(car, res, extra) {
+    const a = people(car).ace, h = a.h2h; h.pa++;
+    if (res.kind === "BB") h.bb++; else if (res.label !== "Sacrifice fly") { h.ab++; if (res.kind === "K" || res.kind === "KL") h.k++; if (res.hit) h.h++; if (res.kind === "HR") h.hr++; }
+    h.rbi += res.runs || 0;
+    a.last = { y: car.year, level: car.level, res: res.banner || res.label || res.kind };
+    if (res.kind === "HR") { a.moments.unshift({ y: car.year, t: `Homer off ${a.name}${extra && extra.dist ? `, ${extra.dist} feet` : ""} (${K.LV[car.level].name})` }); trophy(car, "rivalHR"); rel(car, "ace", -8, "You took him deep"); }
+    else if (res.kind === "K" || res.kind === "KL") { if (h.k === 1) a.moments.unshift({ y: car.year, t: `First strikeout against ${a.name} (${K.LV[car.level].name})` }); rel(car, "ace", -2); }
+    if (a.moments.length > 8) a.moments.length = 8;
+    if (h.h >= 10) trophy(car, "rival10");
+  }
+
+  /* ---------- the Dingers Network: made-up reporters, each with a voice ---------- */
+  const REPORTERS = {
+    sunny: { name: "Dale Sunshine", beat: "The Bright Side", note: "Believes in everybody. Especially you." },
+    marv: { name: "Marv Kessler", beat: "Hard Count", note: "Has never once been impressed." },
+    priya: { name: "Priya Datta", beat: "By the Numbers", note: "Thinks in decimals." },
+    lou: { name: "Lou “Scoops” Fennimore", beat: "Notes and Nonsense", note: "Covers the hot dog count with the same energy as the box score." },
+  };
+  // one game, one story. Every line is built from what actually happened
+  const XBH = (L) => L.d + L.t + L.hr;
+  const COVER = [
+    { id: "wo", by: "sunny", kind: "big", when: (c, g) => g.walkoff, t: (c, g) => `WALK-OFF! ${nm(c)} Sends ${g.crowd ? `${g.crowd.toLocaleString("en-US")} Fans` : "Everyone"} Home Happy` },
+    { id: "wo2", by: "lou", kind: "big", when: (c, g) => g.walkoff, t: (c, g) => `${nm(c)} Ends It. The Grounds Crew Had Somewhere To Be Anyway.` },
+    { id: "hr2", by: "priya", kind: "big", when: (c, g) => g.line.hr >= 2, t: (c, g) => `Two Swings, Two Souvenirs: ${nm(c)} Goes Deep Twice ${g.won ? "in a Win Over" : "Despite a Loss to"} ${g.opp}` },
+    { id: "hr3in2", by: "sunny", kind: "big", when: (c, g) => last2(c).hr >= 3 && c.level !== "MLB", t: (c) => `${num(last2(c).hr)} Homers in Two Games. How Much Longer Can ${K.LV[c.level].name} Hold This Bat?` },
+    { id: "nosingles", by: "lou", kind: "fun", when: (c, g) => g.line.h >= 2 && g.line.h === XBH(g.line), t: (c, g) => `Local Prospect Apparently Allergic to Singles: ${g.line.h} Hits, All for Extra Bases` },
+    { id: "elec", by: "marv", kind: "", when: (c, g) => (g.line.hr || g.line.h >= 3) && (c.p.personality === "quiet" || c.p.personality === "clown") && c.level !== "MLB", t: (c) => `Scout Describes ${nm(c)}'s Bat as Electric, Interview Skills as ${c.p.personality === "quiet" ? "Concerning" : "Deeply Concerning"}` },
+    { id: "hr", by: "sunny", kind: "big", when: (c, g) => g.line.hr === 1, t: (c, g) => `${nm(c)} Homers${g.hrDist ? ` (${g.hrDist} Feet)` : ""} as ${tn(c)} ${g.won ? "Top" : "Fall to"} ${g.opp}, ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)}` },
+    { id: "h3", by: "priya", kind: "", when: (c, g) => g.line.h >= 3, t: (c, g) => `${nm(c)}: ${g.line.h} for ${g.line.ab}. Season Average Now ${K.f3(K.slash(c.season.stats).avg)}` },
+    { id: "rbi", by: "sunny", kind: "", when: (c, g) => g.line.rbi >= 3, t: (c, g) => `${nm(c)} Drives In ${g.line.rbi} ${g.won ? "in a Win" : "in a Losing Effort"} Against ${g.opp}` },
+    { id: "gw", by: "priya", kind: "", when: (c, g) => g.gwrbi, t: (c, g) => `The Difference: ${nm(c)}'s Bat Decides a ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)} Game` },
+    { id: "ofer", by: "marv", kind: "", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `0-for-${g.line.ab}, ${g.line.k} Strikeouts. ${nm(c)}'s Swing Has Questions, and I Have More` },
+    { id: "kfun", by: "lou", kind: "fun", when: (c, g) => g.line.k >= 3 && last2(c).hr >= 1 && c.season.games.length >= 2, t: () => `Three Strikeouts One Night, a Bomb the Next. Baseball Makes Absolutely No Sense.` },
+    { id: "walks", by: "priya", kind: "", when: (c, g) => g.line.bb >= 2, t: (c, g) => `${nm(c)} Draws ${g.line.bb} Walks. Pitchers Are Starting to Notice.` },
+    { id: "quiet", by: "marv", kind: "", when: (c, g) => g.line.h === 0 && g.line.k < 2, t: (c, g) => `Quiet Night for ${nm(c)} as ${tn(c)} ${g.won ? "Win Anyway" : "Drop One to " + g.opp}` },
+    { id: "single", by: "sunny", kind: "", when: (c, g) => g.line.h >= 1, t: (c, g) => `${nm(c)} Chips In ${g.line.h === 1 ? "a Hit" : `${g.line.h} Hits`} as ${tn(c)} ${g.won ? "Beat" : "Fall to"} ${g.opp}` },
+  ];
+  const nm = (c) => c.p.name;
+  const tn = (c) => { const t = c.crewInfo || {}; return `the ${t.name || "club"}`; };
+  const num = (n) => ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][n] || String(n);
+  const last2 = (c) => { const g = c.season.games.slice(-2); return { hr: g.reduce((a, x) => a + x.hr, 0), h: g.reduce((a, x) => a + x.h, 0) }; };
+  function cover(car, g) {
+    const seen = car.hlSeen || (car.hlSeen = []);
+    const ok = COVER.filter((x) => x.when(car, g));
+    const c = ok.find((x) => !seen.includes(x.id)) || ok[0];
+    if (!c) return null;
+    seen.unshift(c.id); if (seen.length > 6) seen.length = 6;
+    const t = c.t(car, g); K.news(car, t, c.kind, c.by); return t;
+  }
+  // the network's other beats: promotion talk, the prospect list, the award race, the rival
+  function beats(car, g) {
+    const r = rng(`${car.seed}|beat|${car.n}`), lv = car.level, pr = car.ready;
+    if (pr && pr.pct >= 85 && pr.pct < 100 && !(car.cool.spec > car.n) && lv !== "MLB" && lv !== "COL") { car.cool.spec = car.n + 6; K.news(car, `${pick(r, ["Promotion Watch", "Bus Ticket Alert", "Pack Your Bags?"])}: ${nm(car)} is ${pr.pct}% of the way to ${K.LV[K.nextLevel(lv)].name}, by our math.`, "", "priya"); }
+    if (g.ace && g.aceLine) { const a = people(car).ace, h = a.h2h; K.news(car, `${nm(car)} vs. ${a.name}, round ${h.pa >= 2 ? Math.ceil(h.pa / 2) : 1}: ${g.aceLine}. Career: ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}, ${h.k} K.`, "rival", h.h > h.k ? "sunny" : "marv"); }
+    if (lv === "MLB" && car.season.played === 12 && !car.season.raceNews) { car.season.raceNews = 1; const L = car.season.lead; if (L) K.news(car, `Award Race, Halfway: ${nm(car)} is ${L.hrRank === 1 ? "leading" : `No. ${L.hrRank} in`} the league in homers and ${L.avgRank ? `No. ${L.avgRank}` : "not yet qualified"} in average.`, "", "priya"); }
+  }
+  // a newspaper-style edition: the last few games in one front page
+  function edition(car) {
+    const recent = car.news.filter((n) => n.n >= car.n - 3), lead = recent.find((n) => n.kind === "big") || recent[0] || car.news[0];
+    return { no: car.n + 1, y: car.year, lead, items: recent.filter((n) => n !== lead).slice(0, 7), by: lead && lead.by ? REPORTERS[lead.by] : null };
+  }
+
+  /* ---------- the feed: made-up fans, teammates and rivals reacting to what you did ---------- */
+  const HANDLES = { fan: ["@BleacherBev", "@SeatsInSection9", "@HotDogHal", "@Diamond_Dot", "@TheRealGrandpaJoe", "@foulpole_frank"], troll: ["@ActuallyItWasAStrike", "@BenchHimNow", "@ExpertLevelFan99"], biz: ["@TonyTwoSlice", "@DustyRaysMotors", "@FreshFairMarkets"], analyst: ["@SpinRateSusan", "@WarpTrackWill"] };
+  function post(car, o) {
+    const F = car.feed || (car.feed = []);
+    F.unshift(Object.assign({ id: `${car.n}-${F.length}-${(o.who || "").length}`, n: car.n, y: car.year, likes: 0 }, o));
+    if (F.length > 40) F.length = 40;
+  }
+  function react(car, g) {
+    const r = rng(`${car.seed}|feed|${car.n}`), L = g.line, P = people(car);
+    const h = (k) => pick(r, HANDLES[k]);
+    if (g.walkoff) post(car, { who: h("fan"), kind: "fan", t: `I have lost my voice. I have lost my hat. I regret nothing. ${nm(car)}!!!`, likes: 400 + Math.floor(r() * 900) });
+    else if (L.hr && g.hrDist >= 420) post(car, { who: h("fan"), kind: "fan", t: `Someone check the parking lot. That baseball had somewhere to be. (${g.hrDist} ft)`, likes: 200 + Math.floor(r() * 600) });
+    else if (L.hr) post(car, { who: h("fan"), kind: "fan", t: pick(r, [`${nm(car)} just made a baseball disappear and I need to know where it went.`, `Put that one on a postcard. ${nm(car)} with the souvenir.`]), likes: 90 + Math.floor(r() * 300) });
+    else if (L.h === 0 && L.k >= 2) post(car, { who: h("troll"), kind: "troll", t: pick(r, [`${L.k} strikeouts. My nephew makes more contact and he's six.`, `Send ${nm(car)} down. Send ${nm(car)} somewhere. Anywhere.`]), likes: 30 + Math.floor(r() * 80), act: [["ignore", "Ignore it", "Let it go"], ["reply", "Respond", "Say something back"], ["like", "Like it", "Self-aware king move"]] });
+    else if (L.h >= 2) post(car, { who: h("fan"), kind: "fan", t: pick(r, [`I saw ${nm(car)} play when tickets were $4. I'd like that noted.`, `${nm(car)} hitting everything in sight. Remember when everyone said this pick was a reach?`]), likes: 60 + Math.floor(r() * 200), act: r() < 0.35 ? [["thank", "Thank the fans", "Post a thank-you"], ["like", "Like it", "Quick heart"]] : null });
+    if (g.ace && L.hr) post(car, { who: `@${P.ace.name.replace(/\s+/g, "")}`, kind: "rival", t: "Wind was blowing out. Everybody saw it.", likes: 120, act: [["embrace", "Embrace the rivalry", "Fire back"], ["ignore", "Leave it", "Let the bat talk"]] });
+    if (P.roomie && r() < 0.18 && car.level !== "COL") post(car, { who: `@${P.roomie.name.split(" ")[0]}TheRoomie`, kind: "mate", t: pick(r, [`My roommate ${nm(car)} just ate cereal out of a mixing bowl. Professional athlete.`, `${nm(car)} talks in their sleep. Last night it was about sliders.`]), likes: 40 + Math.floor(r() * 90) });
+    if (r() < 0.08 && car.level !== "COL") post(car, { who: h("biz"), kind: "biz", t: `Anyone who hits a homer tonight eats free. ${nm(car)}, we're looking at you.`, likes: 25 });
+    if (g.slumpTalk) post(car, { who: h("troll"), kind: "troll", t: `${nm(car)} is 0 for the month. Somebody check if the bat has a hole in it.`, likes: 70, act: [["ignore", "Ignore criticism", "Head down, work"], ["defend", "Defend a teammate instead", "Change the subject: a teammate's been great"]] });
+  }
+  function feedAct(car, id, k, H) {
+    const p = (car.feed || []).find((x) => x.id === id); if (!p || p.done || !p.act) return false;
+    p.done = k; p.likes += k === "like" ? 1 : 0;
+    if (k === "thank") { H.fans(3); H.rep(1); }
+    else if (k === "reply") { H.fans(car.p.personality === "showman" ? 4 : -1); H.trust(-0.5); rel(car, "skeptic", -3); }
+    else if (k === "like") { H.fans(2); H.chem(0.3); }
+    else if (k === "ignore") { H.trust(0.5); }
+    else if (k === "defend") { H.chem(1); H.lead(1); }
+    else if (k === "embrace") { H.fans(4); rel(car, "ace", -6, "A public feud"); H.trust(-0.3); }
+    dailyTick(car, "talk", 1);
+    return true;
+  }
+
+  /* ---------- daily Career goals: three a day, one reroll, never a penalty for a missed day ---------- */
+  // separate from the daily challenge in every way: its own key, its own randomness, its own day
+  const GOALS = [
+    { id: "hits", n: (lv) => (lv === "MLB" ? 3 : 4), t: (n) => `Record ${n} hits`, stat: (x) => x.line.h },
+    { id: "xbh", n: () => 1, t: () => "Hit an extra-base hit", stat: (x) => XBH(x.line) },
+    { id: "ob", n: () => 3, t: (n) => `Reach base ${n} times`, stat: (x) => x.line.h + x.line.bb },
+    { id: "rbi", n: () => 2, t: (n) => `Drive in ${n} runs`, stat: (x) => x.line.rbi },
+    { id: "noK", n: () => 1, t: () => "Finish a game without striking out", stat: (x) => (x.line.k === 0 && x.line.ab >= 2 ? 1 : 0) },
+    { id: "win", n: () => 2, t: (n) => `Win ${n} games`, stat: (x) => (x.won ? 1 : 0) },
+    { id: "walk", n: () => 1, t: () => "Draw a walk", stat: (x) => x.line.bb },
+    { id: "talk", n: () => 1, t: () => "Answer a clubhouse moment or a post in the feed", stat: () => 0 },
+    { id: "ace", n: () => 1, t: (n, c) => `Get a hit off ${people(c).ace.name}`, stat: (x) => x.aceH || 0, only: (c) => people(c).ace.level === c.level },
+  ];
+  function dayKey(d) { const x = d || new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; }
+  function daily(car, key) {
+    key = key || dayKey();
+    if (car.daily && car.daily.day === key) return car.daily;
+    const r = rng(`${car.seed}|daily|${key}`), pool = GOALS.filter((g) => !g.only || g.only(car)), list = [];
+    while (list.length < 3) { const g = pick(r, pool); if (!list.some((x) => x.id === g.id)) list.push(goalOf(car, g, r)); }
+    car.daily = { day: key, list, reroll: false, swept: false };
+    return car.daily;
+  }
+  function goalOf(car, g, r) {
+    const lv = car.level, n = g.n(lv), kind = pick(r, ["cash", "fans", "dev", "cash"]);
+    const cash = { COL: 50, R: 300, A: 400, "A+": 500, AA: 700, AAA: 900, MLB: 6000 }[lv] || 400;
+    const rw = kind === "cash" ? { kind, v: cash, t: `${K.money(cash).replace(",000", "K").replace(" million", "M")}` } : kind === "fans" ? { kind, v: 3, t: "+3 fans" } : { kind, v: pick(r, ["pow", "con", "dis", "clu", "cons", "lead"]), t: "" };
+    if (kind === "dev") rw.t = `+1 ${DEV.find((d) => d[0] === rw.v)[1]}`;
+    return { id: g.id, t: g.t(n, car), n, p: 0, done: false, rw };
+  }
+  function reroll(car, i) {
+    const D = daily(car); if (D.reroll || !D.list[i] || D.list[i].done) return false;
+    const r = rng(`${car.seed}|reroll|${D.day}|${i}`), pool = GOALS.filter((g) => (!g.only || g.only(car)) && !D.list.some((x) => x.id === g.id));
+    if (!pool.length) return false;
+    D.list[i] = goalOf(car, pick(r, pool), r); D.reroll = true; return true;
+  }
+  // progress from a finished game (x: the recap) or from a clubhouse moment ("talk")
+  function dailyTick(car, what, x) {
+    const D = car.daily; if (!D || D.day !== dayKey()) return [];
+    const done = [];
+    for (const g of D.list) {
+      if (g.done) continue;
+      const def = GOALS.find((q) => q.id === g.id); if (!def) continue;
+      const add = what === "game" ? def.stat(x) : what === "talk" && g.id === "talk" ? 1 : 0;
+      if (!add) continue;
+      g.p = Math.min(g.n, g.p + add);
+      if (g.p >= g.n) { g.done = true; payGoal(car, g); done.push(g); }
+    }
+    if (done.length) { car.dailyDone = (car.dailyDone || 0) + done.length; if (car.dailyDone >= 10) trophy(car, "daily"); if (!D.swept && D.list.every((g) => g.done)) { D.swept = true; trophy(car, "sweep"); K.news(car, `Clean sweep: ${nm(car)} checked off all three of today's goals.`, "trophy"); } }
+    return done;
+  }
+  function payGoal(car, g) {
+    const w = g.rw;
+    if (w.kind === "cash") { car.cash += w.v; tx(car, `Daily goal: ${g.t}`, w.v); }
+    else if (w.kind === "fans") car.fans = clamp(car.fans + w.v, 0, 100);
+    else grow(car, w.v, 1);
+    K.news(car, `Daily goal done: ${g.t.toLowerCase()} (${w.t}).`, "trophy");
+  }
+
+  /* ---------- money: the bank, the shop, what you own ---------- */
+  function tx(car, t, amt) { const T = car.tx || (car.tx = []); T.unshift({ y: car.year, n: car.n, t, amt: Math.round(amt) }); if (T.length > 40) T.length = 40; }
+  function pay(car, amt, t) { if (!amt) return; car.cash = Math.max(0, Math.round(car.cash + amt)); if (t) tx(car, t, amt); if (car.cash >= 1e6) trophy(car, "million"); }
+  // level: the lowest level it's for sale at (0 college ... 6 big leagues). slot+v: gear it lets you wear
+  const SHOP = [
+    // equipment
+    { id: "eq-goldbat", cat: "equip", name: "Gold-leaf bat finish", cost: 25000, kind: "once", lv: 3, slot: "bat", v: "gold", note: "A bat that looks like a trophy. Wear it from your locker" },
+    { id: "eq-chrome", cat: "equip", name: "Chrome helmet", cost: 8000, kind: "once", lv: 2, slot: "helmet", v: "chrome", note: "You can see your reflection. So can the pitcher" },
+    { id: "eq-goldgl", cat: "equip", name: "Gold batting gloves", cost: 6000, kind: "once", lv: 2, slot: "gloves", v: "gold", note: "Bold. Very bold" },
+    { id: "eq-volt", cat: "equip", name: "Volt cleats", cost: 4500, kind: "once", lv: 2, slot: "cleats", v: "volt", note: "Visible from the upper deck" },
+    { id: "eq-sleeve", cat: "equip", name: "Compression arm sleeve", cost: 300, kind: "once", lv: 1, slot: "sleeve", v: "on", note: "Looks fast. +1 Consistency", dev: { cons: 1 } },
+    { id: "eq-guard", cat: "equip", name: "Elbow and shin guards", cost: 900, kind: "once", lv: 1, slot: "guard", v: "on", note: "Lean over the plate without fear. Fewer injuries", perk: true },
+    { id: "eq-eyeblack", cat: "equip", name: "Eye black stickers with your number", cost: 60, kind: "once", lv: 0, slot: "stickers", v: "on", note: "Just for looks" },
+    { id: "eq-retro", cat: "equip", name: "Retro set: high socks, cherry bat, matte helmet", cost: 2500, kind: "once", lv: 2, set: { bat: "cherry", helmet: "matte", socks: "high" }, note: "Old-school. Old scouts approve: +2 Scout reputation" },
+    { id: "eq-signature", cat: "equip", name: "Signature equipment set", cost: 150000, kind: "once", lv: 6, slot: "signature", v: "on", note: "Your name and number on everything. Marketability up" },
+    // training (the first six were the original shop)
+    { id: "coach", cat: "train", name: "Personal hitting coach", cost: 60000, kind: "season", lv: 1, note: "Training gains up 25% for the rest of the season" },
+    { id: "nutri", cat: "train", name: "Nutritionist", cost: 25000, kind: "season", lv: 1, note: "Fewer injuries this season. Also, kale" },
+    { id: "app", cat: "train", name: "Pitch-recognition app", cost: 4000, kind: "once", lv: 0, note: "+2 Discipline. Your phone now beeps at sliders", dev: { dis: 2 } },
+    { id: "weights", cat: "train", name: "Weighted bat set", cost: 800, kind: "once", lv: 0, note: "+1 Power", dev: { pow: 1 } },
+    { id: "chute", cat: "train", name: "Speed parachute", cost: 600, kind: "once", lv: 0, note: "+1 Speed. You look ridiculous" },
+    { id: "curtains", cat: "train", name: "Blackout curtains and a sleep coach", cost: 3000, kind: "once", lv: 0, note: "+1 Clutch. Well rested", dev: { clu: 1 } },
+    { id: "tr-private", cat: "train", name: "Private hitting session", cost: 400, kind: "repeat", lv: 1, note: "An hour with a pro. A little Contact", dev: { con: 0.4 } },
+    { id: "tr-film", cat: "train", name: "Film study subscription", cost: 1200, kind: "season", lv: 1, note: "+1 Discipline, and pitchers' scouting reports on you fade faster", dev: { dis: 1 } },
+    { id: "tr-cage", cat: "train", name: "Batting cage membership", cost: 2000, kind: "season", lv: 1, note: "+1 Contact, +1 Consistency", dev: { con: 1, cons: 1 } },
+    { id: "tr-lead", cat: "train", name: "Leadership coaching", cost: 15000, kind: "once", lv: 3, note: "+3 Leadership", dev: { lead: 3 } },
+    { id: "tr-media", cat: "train", name: "Media training", cost: 6000, kind: "once", lv: 2, note: "Better interviews. Marketability up, the skeptics soften" },
+    { id: "tr-mental", cat: "train", name: "Mental preparation coach", cost: 10000, kind: "once", lv: 3, note: "+2 Clutch, +2 Consistency", dev: { clu: 2, cons: 2 } },
+    // lifestyle
+    { id: "ls-mattress", cat: "life", name: "A real mattress", cost: 350, kind: "once", lv: 1, note: "Not a folded lawn chair. +1 Consistency", dev: { cons: 1 } },
+    { id: "ls-apartment", cat: "life", name: "A better apartment", cost: 3000, kind: "season", lv: 1, note: "Hot water most days. +1 Consistency this season", dev: { cons: 1 } },
+    { id: "ls-furniture", cat: "life", name: "Furniture that matches", cost: 1800, kind: "once", lv: 1, note: "Your mom will be so proud" },
+    { id: "ls-pickup", cat: "life", name: "A used pickup truck", cost: 9500, kind: "once", lv: 1, note: "212,000 miles. Runs on hope" },
+    { id: "truck", cat: "life", name: "A very shiny truck", cost: 48000, kind: "once", lv: 1, note: "No baseball effect. Huge morale effect" },
+    { id: "ls-sports", cat: "life", name: "A sports car", cost: 180000, kind: "once", lv: 6, note: "Fans love it. The veterans have opinions" },
+    { id: "ls-home", cat: "life", name: "A house", cost: 1200000, kind: "once", lv: 6, note: "Somewhere that's yours. +3 Consistency", dev: { cons: 3 } },
+    { id: "ls-cage", cat: "life", name: "A batting cage in the backyard", cost: 90000, kind: "once", lv: 5, note: "Swing at midnight. Training gains up for good" },
+    { id: "ls-vacation", cat: "life", name: "An offseason vacation", cost: 12000, kind: "season", lv: 2, note: "Recharge: a hot start next time out" },
+    { id: "ls-memo", cat: "life", name: "A memorabilia collection", cost: 25000, kind: "once", lv: 4, note: "Old cards, old gloves, one very old hot dog (sealed)" },
+    { id: "porch", cat: "life", name: "A new porch for your folks", cost: 30000, kind: "once", lv: 1, note: "A good kid. The hometown hears about it" },
+    { id: "spread", cat: "life", name: "Buy the clubhouse a postgame spread", cost: 1500, kind: "repeat", lv: 1, note: "Teammates like you more" },
+    { id: "float", cat: "life", name: "Pool float shaped like a baseball", cost: 40, kind: "once", lv: 0, note: "+0 everything. +100 vibes" },
+    // community
+    { id: "cm-donate", cat: "comm", name: "A donation to the children's hospital", cost: 2000, kind: "repeat", lv: 1, note: "Fans and the front office notice" },
+    { id: "cm-youth", cat: "comm", name: "Youth baseball equipment drive", cost: 8000, kind: "season", lv: 2, note: "Bats and gloves for 200 kids" },
+    { id: "cm-appear", cat: "comm", name: "A community appearance", cost: 0, kind: "season", lv: 1, note: "Free. Costs you a morning. Fans up" },
+    { id: "cm-field", cat: "comm", name: "Renovate your college's field", cost: 250000, kind: "once", lv: 5, note: "New lights, new dugouts, your name on the gate" },
+    { id: "cm-scholar", cat: "comm", name: "A scholarship program", cost: 400000, kind: "once", lv: 6, note: "Ten scholarships a year, for good. The Hall of Fame voters notice" },
+  ];
+  const CATS = [["equip", "Equipment"], ["train", "Training"], ["life", "Lifestyle"], ["comm", "Community"]];
+  const lvIdx = (car) => ["COL", "R", "A", "A+", "AA", "AAA", "MLB"].indexOf(car.level);
+  function canBuy(car, it) {
+    if (!it) return "gone"; if (it.kind !== "repeat" && car.perks[it.id]) return "owned";
+    if (lvIdx(car) < it.lv) return "later"; if (car.level === "COL" && it.cost > 900) return "later";
+    if (car.cash < it.cost) return "cash"; return "ok";
+  }
+  function buy(car, id, H) {
+    const it = SHOP.find((x) => x.id === id); if (canBuy(car, it) !== "ok") return false;
+    pay(car, -it.cost, `Bought: ${it.name}`);
+    if (it.kind !== "repeat") car.perks[id] = it.kind;
+    const inv = car.inv || (car.inv = { own: {}, eq: {} });
+    if (it.slot) { inv.own[`${it.slot}:${it.v}`] = 1; equip(car, it.slot, it.v); }
+    if (it.set) { for (const [k, v] of Object.entries(it.set)) { inv.own[`${k}:${v}`] = 1; equip(car, k, v); } H.rep(2); }
+    if (it.dev) for (const [k, v] of Object.entries(it.dev)) grow(car, k, v);
+    const nm2 = nm(car);
+    if (id === "chute") H.bump("spd", 1);
+    if (id === "spread") { H.chem(1); H.news(`${nm2} bought the clubhouse a postgame spread. Somebody ate nine ribs. Nobody will say who.`, "fun"); }
+    if (id === "truck") { H.fans(3); H.news(`${nm2} bought a very shiny truck. Teammates have asked for rides to places that are very close by.`, "fun"); }
+    if (id === "porch") { H.fans(6); grow(car, "clu", 1); H.news(`${nm2} bought the family a new porch${car.p.town ? ` back in ${car.p.town}` : ""}. The neighbors are already sitting on it.`, "home"); }
+    if (id === "float") { trophy(car, "float"); H.news(`${nm2} has purchased a pool float shaped like a baseball. ${nm2} does not have a pool.`, "fun"); }
+    if (id === "coach") H.news(`${nm2} hired a private hitting coach, who has already filmed 400 swings and said "hmm" about all of them.`, "story");
+    if (id === "nutri") H.news(`${nm2} hired a nutritionist. The clubhouse cereal stash has been confiscated.`, "fun");
+    if (id === "ls-mattress") { trophy(car, "mattress"); H.news(`${nm2} finally bought a real mattress. First full night's sleep since the draft. Teammates report ${nm2} "looks taller."`, "fun"); }
+    if (id === "ls-pickup") H.news(`${nm2} bought a used pickup with 212,000 miles on it. The passenger door opens from the outside only. ${nm2} calls it "character."`, "fun");
+    if (id === "ls-sports") { H.fans(5); H.chem(-1); H.news(`${nm2} pulled into the players' lot in a brand-new sports car. A veteran parked a golf cart directly behind it. Message received.`, "fun"); }
+    if (id === "ls-home") H.news(`${nm2} bought a house. First thing hung on the wall: the scorecard from ${pv(car, { showman: "the first homer", grinder: "the first pro game", clown: "a mascot race", quiet: "the first pro game" })}.`, "home");
+    if (id === "ls-vacation") { H.form(0.25); H.chem(0.5); H.news(`${nm2} took a vacation and came back tan, rested and, according to the hitting coach, "dangerously relaxed."`, "fun"); }
+    if (id === "ls-cage") H.news(`${nm2} built a batting cage in the backyard. The neighbors have asked about the 1 a.m. thwacks.`, "fun");
+    if (id === "ls-memo") H.news(`${nm2} is now the proud owner of a 1950s ballpark hot dog, sealed in glass. "It's an investment."`, "fun");
+    if (id === "ls-furniture") H.news(`${nm2}'s apartment now has furniture that matches. The roommate has been told not to sit on any of it.`, "fun");
+    if (id === "tr-media") { rel(car, "skeptic", 15, "Media training paid off"); H.news(`${nm2} took media training and has learned to say "we just have to keep battling" in eleven different ways.`, "fun"); }
+    if (id === "tr-lead") H.news(`${nm2} is taking leadership classes. First assignment: learn the name of every clubhouse attendant. Done in a day.`, "story");
+    if (id === "cm-donate") { H.fans(2); H.trust(0.3); H.news(`${nm2} made a donation to the children's hospital and stayed two hours signing casts.`, "home"); }
+    if (id === "cm-youth") { H.fans(4); rel(car, "kid", 10); H.news(`${nm2}'s equipment drive put bats and gloves in the hands of 200 kids in ${(car.crewInfo || {}).city || "town"}.`, "home"); }
+    if (id === "cm-appear") { H.fans(3); H.form(-0.03); H.news(`${nm2} spent a morning at a school assembly, answered 41 questions, and was asked twice if they know the mascot personally.`, "home"); }
+    if (id === "cm-field") { trophy(car, "donor"); H.fans(5); car.flags.field = 1; memory(car, "field", { kind: "life", title: "Your name on the gate", head: `${K.COL[car.college].name} unveils ${nm2} Field`, text: "New lights, new dugouts, and a plaque by the gate. The current team wore your old number in warm-ups.", gold: true }); H.news(`${K.COL[car.college].name} unveils its renovated ballpark. The sign over the gate has ${nm2}'s name on it.`, "big"); }
+    if (id === "cm-scholar") { car.flags.scholar = 1; H.fans(5); H.news(`${nm2} has funded ten scholarships a year at ${K.COL[car.college].name}, for good. The first recipients are a catcher and a cellist.`, "big"); }
+    if (id === "eq-signature") { car.flags.signature = 1; H.news(`${nm2}'s signature equipment line drops tomorrow. The batting gloves come in "${K.teamFor(car, car.level).name || "team"} colours" and "extremely gold."`, "story"); }
+    return true;
+  }
+  // gear you're wearing: the 3D player draws bat, gloves, cleats and helmet. Sleeve, guard, socks and stickers are
+  // kept for the next builder to draw (see CAREER_HANDOFF.md)
+  function equip(car, slot, v) { const inv = car.inv || (car.inv = { own: {}, eq: {} }); if (["bat", "gloves", "cleats", "helmet"].includes(slot)) car.p.look[slot] = v; else inv.eq[slot] = v; }
+  function owned(car, slot) { const inv = car.inv || { own: {} }; return Object.keys(inv.own).filter((k) => k.startsWith(slot + ":")).map((k) => k.slice(slot.length + 1)); }
+
+  /* ---------- sponsors ---------- */
+  const BRANDS = [
+    { id: "pizza", name: "Tony Two-Slice's Pizza", kind: "Local restaurant", mkt: 15, lv: 1, pay: 2500, local: true },
+    { id: "seeds", name: "Gramps' Sunflower Seeds", kind: "Snack company", mkt: 25, lv: 2, pay: 6000 },
+    { id: "motors", name: "Dusty Ray's Motors", kind: "Car dealership", mkt: 30, lv: 3, pay: 12000, local: true },
+    { id: "grocer", name: "FreshFair Markets", kind: "Regional grocery stores", mkt: 40, lv: 4, pay: 30000 },
+    { id: "sluggr", name: "Sluggr Bat Co.", kind: "Equipment maker", mkt: 45, lv: 4, pay: 50000, gear: true },
+    { id: "hydro", name: "HydroBolt", kind: "Sports drink", mkt: 55, lv: 6, pay: 400000 },
+    { id: "ironclad", name: "Ironclad Gloves", kind: "Equipment maker", mkt: 60, lv: 6, pay: 600000, gear: true },
+    { id: "stride", name: "Stride Athletics", kind: "National athletic brand", mkt: 75, lv: 6, pay: 2500000 },
+  ];
+  // offers come at the start of a season and after a big moment
+  function sponsorOffer(car, why) {
+    const m = market(car), lv = lvIdx(car), have = (car.spons || []).map((s) => s.id), r = rng(`${car.seed}|spons|${car.n}|${why}`);
+    const ok = BRANDS.filter((b) => m >= b.mkt && lv >= b.lv && !have.includes(b.id) && !(car.cool["sp-" + b.id] > car.n));
+    if (!ok.length || (car.offers && car.offers.length)) return null;
+    const b = ok[ok.length - 1 - Math.floor(r() * Math.min(2, ok.length))];
+    const pe = car.p.personality, mult = pe === "showman" ? 1.25 : pe === "quiet" ? 0.9 : 1;
+    const o = { id: b.id, kind: "spons", brand: b.name, what: b.kind, pay: Math.round((b.pay * mult * (0.8 + m / 250)) / 500) * 500, years: b.lv >= 6 ? 2 : 1, gear: !!b.gear, ask: why };
+    car.cool["sp-" + b.id] = car.n + 25;
+    car.offers = [o];
+    return o;
+  }
+  function sponsorAnswer(car, k, H) {
+    const o = car.offers && car.offers[0]; if (!o || o.kind !== "spons") return null;
+    car.offers = null;
+    if (k === "no") { H.news(`${nm(car)} turned down an endorsement from ${o.brand}. ${pv(car, { quiet: "No comment.", showman: "\"I'm holding out for my own cereal.\"", clown: "\"They wanted me to sing. I don't sing for less than a parade.\"", grinder: "\"I'd rather be in the cage.\"" })}`, "story"); return "no"; }
+    let pay = o.pay;
+    if (k === "haggle") { const r = rng(`${car.seed}|haggle|${car.n}|${o.id}`); if (r() < (car.p.personality === "showman" ? 0.6 : 0.5)) pay = Math.round((pay * 1.25) / 500) * 500; else { H.news(`${o.brand} walked away after ${nm(car)}'s agent asked for more. "We'll circle back," they said. They will not.`, "story"); return "walked"; } }
+    const conflict = o.gear && (car.spons || []).find((s) => s.gear);
+    if (conflict) { car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand}.`, "story"); }
+    (car.spons || (car.spons = [])).push({ id: o.id, brand: o.brand, what: o.what, pay, left: o.years, gear: o.gear, since: car.year });
+    pay2(car, pay, `Sponsor: ${o.brand}`); trophy(car, "sponsor");
+    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${o.id === "pizza" ? "The commercial involves a pizza being thrown like a fastball." : o.id === "motors" ? "The commercial involves pointing at a sedan." : "The photo shoot took nine hours."}`, "story");
+    return "yes";
+  }
+  function pay2(car, v, t) { pay(car, v, t); }
+  // a new season: sponsors pay again, or the deal ends
+  function sponsorSeason(car) {
+    for (const s of car.spons || []) { s.left--; if (s.left > 0) pay(car, s.pay, `Sponsor: ${s.brand}`); }
+    car.spons = (car.spons || []).filter((s) => s.left > 0);
+  }
+
+  /* ---------- your agent and your contracts ---------- */
+  const MIN = 760000;
+  const role = (car) => { const d = devOverall(car); return d >= 60 ? "Everyday starter, middle of the order" : d >= 52 ? "Everyday starter" : d >= 46 ? "Platoon starter" : "Bench bat"; };
+  const compete = (str) => (str >= 0.54 ? "Contender" : str >= 0.48 ? "On the bubble" : "Rebuilding");
+  // what you're worth this winter, from the last season and the scouts' ratings
+  function worth(car) {
+    const last = car.seasons.filter((s) => s.level === "MLB").slice(-2), st = last.reduce((a, s) => K.add(a, s.stats), K.blank()), o = K.slash(st).ops || 0.68;
+    const base = clamp((o - 0.62) * 70e6 + (devOverall(car) - 45) * 0.9e6, 1.2e6, 38e6) * (car.age >= 34 ? 0.6 : car.age >= 31 ? 0.85 : 1);
+    return Math.round(base / 50000) * 50000;
+  }
+  function incentives(car, sal) { return [{ k: "hr", n: 15, pay: Math.round(sal * 0.06 / 5000) * 5000, t: "15 homers" }, { k: "allstar", n: 1, pay: Math.round(sal * 0.05 / 5000) * 5000, t: "All-Star selection" }, { k: "mvp", n: 1, pay: Math.round(sal * 0.1 / 5000) * 5000, t: "MVP" }]; }
+  function contract(o) { return { club: o.club, years: o.years, left: o.years, salary: o.salary, bonus: o.bonus || 0, inc: o.inc || [], role: o.role || "", kind: o.kind, from: o.from }; }
+  // the offseason: arbitration, an extension, or free agency
+  function winter(car, strOf) {
+    const c = car.contract, svc = car.svc || 0;
+    if (c && c.left > 0) return null; // still under contract
+    // once, between your second and fifth seasons, the club tries to lock you up before free agency
+    const lastMLB = car.seasons.filter((s) => s.level === "MLB" || (s.byLevel && s.byLevel.MLB)).slice(-1)[0], lastOps = lastMLB ? K.slash((lastMLB.byLevel && lastMLB.byLevel.MLB) || lastMLB.stats).ops : 0;
+    if (svc >= 2 && svc < 5 && !car.extOffered && devOverall(car) >= 46 && lastOps >= 0.72) { car.extOffered = car.year; const w = worth(car), yrs = 4 + (car.age <= 26 ? 1 : 0); car.offers = [{ kind: "ext", club: car.club, years: yrs, salary: Math.round(w * 0.88 / 50000) * 50000, bonus: Math.round(w * 0.5 / 50000) * 50000, role: role(car), inc: incentives(car, w), comp: compete(strOf(car.club)), rec: yrs >= 5 || car.age >= 28 ? "Take it. Security and real money." : "Wait. You're worth more on the open market." }]; return "ext"; }
+    return renew(car, strOf);
+  }
+  // no extension: the usual path. Near the minimum, then arbitration, then free agency
+  function renew(car, strOf) {
+    const svc = car.svc || 0;
+    if (svc < 3) { car.contract = contract({ club: car.club, years: 1, salary: MIN + svc * 40000, kind: "min" }); K.news(car, `${nm(car)} renews for ${K.money(car.contract.salary)}, near the league minimum. Arbitration is ${3 - svc} season${3 - svc === 1 ? "" : "s"} away.`, "story", "priya"); return null; }
+    if (svc < 5) { const w = worth(car), club = Math.round(w * 0.78 / 50000) * 50000, ask = Math.round(w * 1.05 / 50000) * 50000; car.offers = [{ kind: "arb", club: car.club, years: 1, salary: club, ask, role: role(car), rec: ask - club > 1e6 ? "Go to a hearing. We have the numbers." : "Take the club's number. It's close enough." }]; return "arb"; }
+    // free agency: three or four clubs, your old club among them
+    const r = rng(`${car.seed}|fa|${car.year}`), w = worth(car), pool = K.CLUBS.filter((x) => x !== car.club);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const clubs = [car.club].concat(pool.slice(0, 2 + Math.floor(r() * 2)));
+    const offers = clubs.map((cl, i) => { const st = strOf(cl), yrs = clamp(Math.round((car.age <= 29 ? 5 : car.age <= 32 ? 3 : 1) + (r() - 0.5) * 2), 1, 7), sal = Math.round(w * (0.85 + r() * 0.35 + (i === 0 ? 0.03 : 0)) / 50000) * 50000; return { kind: "fa", club: cl, years: yrs, salary: sal, bonus: Math.round(sal * r() * 0.4 / 50000) * 50000, inc: incentives(car, sal), role: role(car), comp: compete(st), str: st, home: i === 0 }; });
+    const score = (o) => o.salary * o.years + o.bonus + (o.str - 0.5) * 3e7 + (o.home ? 2e6 : 0);
+    const best = offers.slice().sort((a, b) => score(b) - score(a))[0]; best.rec = "Sid's pick: the best mix of money, years and a chance to win.";
+    car.offers = offers; return "fa";
+  }
+  function arbAnswer(car, k, H) {
+    const o = car.offers[0]; car.offers = null;
+    let sal = o.salary;
+    if (k === "hearing") { const won = rng(`${car.seed}|arb|${car.year}`)() < 0.5 + (devOverall(car) - 50) / 100; sal = won ? o.ask : o.salary; H.trust(won ? -0.5 : -0.2); H.news(won ? `${nm(car)} wins in arbitration: ${K.money(sal)} for next season. The front office smiled for the cameras. Mostly.` : `The arbitrator sides with the club: ${nm(car)} gets ${K.money(sal)}. "No hard feelings," says everyone, with hard feelings.`, "story", "priya"); }
+    else { H.trust(0.5); H.news(`${nm(car)} and the club agree on ${K.money(sal)}, no hearing needed.`, "story", "priya"); }
+    car.contract = contract({ club: car.club, years: 1, salary: sal, kind: "arb", inc: incentives(car, sal) });
+  }
+  function extAnswer(car, k, H) {
+    const o = car.offers[0]; car.offers = null;
+    const strOf = () => 0.5;
+    if (k === "no") { H.trust(-0.5); H.news(`${nm(car)} turns down an extension: "Let's see what the market says." Bold.`, "story", "marv"); renew(car, strOf); return; }
+    let sal = o.salary; if (k === "haggle") { const ok = rng(`${car.seed}|ext|${car.year}`)() < 0.5; if (!ok) { H.news(`Extension talks between ${nm(car)} and the club break down over the last few dollars.`, "story", "marv"); H.trust(-0.5); renew(car, strOf); return; } sal = Math.round(sal * 1.1 / 50000) * 50000; }
+    car.contract = contract({ club: car.club, years: o.years, salary: sal, bonus: o.bonus, inc: o.inc, role: o.role, kind: "ext" });
+    pay(car, o.bonus * 0.6, "Extension signing bonus (after taxes)"); trophy(car, "paid"); H.trust(1);
+    H.news(`EXTENSION: ${nm(car)} signs for ${o.years} years and ${K.money(sal * o.years + o.bonus)}. "This is home."`, "big", "sunny");
+  }
+  // pick a free agency offer (index), or stay put with a one-year deal if nothing's chosen
+  function faAnswer(car, i, H, trade) {
+    const o = car.offers[i]; car.offers = null; if (!o) return;
+    car.contract = contract({ club: o.club, years: o.years, salary: o.salary, bonus: o.bonus, inc: o.inc, role: o.role, kind: "fa" });
+    pay(car, o.bonus * 0.6, "Free agent signing bonus (after taxes)"); trophy(car, "fa");
+    const moved = o.club !== car.club;
+    H.news(`FREE AGENCY: ${nm(car)} signs with the ${K.teamFor({ club: o.club }, "MLB").full}: ${o.years} year${o.years > 1 ? "s" : ""}, ${K.money(o.salary * o.years + o.bonus)}.`, "big", "priya");
+    if (moved) trade(car, o.club, "fa");
+  }
+  // performance bonuses, paid at the end of the season
+  function incentivesPaid(car) {
+    const c = car.contract; if (!c || !c.inc) return;
+    for (const x of c.inc) {
+      const hit = x.k === "hr" ? car.season.stats.hr >= x.n : x.k === "allstar" ? car.awards.some((a) => a.y === car.year && /^(AL|NL) All-Star/.test(a.name)) : car.awards.some((a) => a.y === car.year && /^(AL|NL) Most Valuable/.test(a.name));
+      if (hit) { pay(car, x.pay * 0.63, `Bonus: ${x.t} (after taxes)`); K.news(car, `${nm(car)} earns a ${K.money(x.pay)} bonus for ${x.t.toLowerCase()}.`, "story", "priya"); }
+    }
+  }
+
+  /* ---------- the scrapbook: every big moment, as a card you keep ---------- */
+  function memory(car, id, o) {
+    const B = car.book || (car.book = []);
+    if (B.some((x) => x.id === id)) return null;
+    const t = K && car.level ? K.teamFor(car, car.level) : {};
+    const m = Object.assign({ id, y: car.year, age: car.age, n: car.n, level: car.level, team: t.full || "", name: car.p.name, num: car.p.num }, o);
+    B.push(m); if (B.length > 80) B.splice(0, B.length - 80);
+    return m;
+  }
+
+  /* ---------- trophies: the first 22 live in career-story.js; the rest are here ---------- */
+  const MORE_TROPHIES = [
+    ["rookieBall", "Rookie ball", "Play in the complex league"], ["lvA", "Single-A", "Reach Single-A"], ["lvAp", "High-A", "Reach High-A"], ["lvAA", "Double-A", "Reach Double-A"], ["lvAAA", "Triple-A", "Reach Triple-A"],
+    ["skip", "Leapfrog", "Skip a level"], ["bounce", "Bounce back", "Win back a level after a demotion"], ["mlbHit", "First big league hit", "Get a hit in the majors"], ["mlbHR", "First big league homer", "Go deep in the majors"],
+    ["mlbSlam", "Big league slam", "A grand slam in the majors"], ["mlbWalkoff", "Big league walk-off", "End a major league game"], ["allstarMLB", "Midsummer", "Make the big league All-Star team"],
+    ["royMLB", "Rookie of the Year", "Win it in the majors"], ["mvpMLB", "Most Valuable Player", "Win a big league MVP"], ["batTitle", "Batting champion", "Lead your league in average"],
+    ["hrTitle", "Home run king", "Lead your league in homers"], ["rbiTitle", "RBI leader", "Lead your league in RBI"], ["october", "October", "Play in the postseason"], ["postHit", "October hit", "Get a postseason hit"],
+    ["postHR", "October homer", "Homer in the postseason"], ["champ", "Champion", "Win the World Series"], ["psMVP", "Series MVP", "World Series MVP"], ["hits500", "500 hits", "500 pro hits"],
+    ["hits1000", "1,000 hits", "1,000 pro hits"], ["hr100", "100 homers", "100 pro homers"], ["hr200", "200 homers", "200 pro homers"], ["decade", "Ten seasons", "Ten pro seasons"],
+    ["traded", "Traded", "Change organizations in a trade"], ["fa", "Free agent", "Sign as a free agent"], ["paid", "Paid", "Sign a contract extension"], ["sponsor", "Endorsed", "Sign a sponsorship"],
+    ["donor", "Hometown hero", "Renovate your college's field"], ["rivalHR", "Took him deep", "Homer off your rival pitcher"], ["rival10", "Owned the matchup", "Ten hits off your rival pitcher"],
+    ["streak20", "Twenty straight", "Hit in 20 straight featured games"], ["daily", "Daily grind", "Complete 10 daily goals"], ["sweep", "Clean sweep", "All three daily goals in a day"],
+    ["mattress", "Sleep is a skill", "Replace the minor league mattress"], ["kid", "Fan for life", "Make a young fan's day, twice"], ["million", "Millionaire", "Have $1 million in the bank"],
+    ["farewell", "Farewell tour", "Retire"], ["hof", "Hall of Famer", "Get voted into the Hall of Fame"],
+  ];
+  if (ST && !ST.TROPHIES.some((t) => t[0] === MORE_TROPHIES[0][0])) ST.TROPHIES.push(...MORE_TROPHIES);
+  function trophy(car, id) { if (K) K.trophy(car, id); }
+
+  /* ---------- the Hall of Fame: a transparent score ---------- */
+  // built for short seasons: about 93 big league games a year, so the totals are smaller than real life
+  function hof(car) {
+    const m = car.mlb || K.blank(), o = K.slash(m), yrs = car.svc || 0, aw = car.awards || [];
+    const cnt = (re) => aw.filter((a) => re.test(a.name)).length;
+    const parts = [
+      ["Longevity", Math.min(30, yrs * 2), `${yrs} big league season${yrs === 1 ? "" : "s"}`],
+      ["Production", Math.round(clamp(m.h / 75 + m.hr / 16 + (m.pa >= 1500 ? (o.ops - 0.78) * 110 : 0), 0, 50)), `${m.h} hits, ${m.hr} homers, ${K.f3(o.ops)} OPS in the majors`],
+      ["Awards", Math.min(45, cnt(/^(AL|NL) Most Valuable Player/) * 12 + cnt(/^(AL|NL) All-Star/) * 2 + cnt(/^(AL|NL) Rookie of the Year/) * 4 + cnt(/batting champion/i) * 5 + cnt(/home run leader/i) * 4 + cnt(/RBI leader/i) * 3 + cnt(/World Series MVP/) * 5), `${aw.filter((a) => /^(AL|NL) |World Series/.test(a.name)).length} big league awards`],
+      ["Championships", Math.min(12, (car.titles || 0) * 3), `${car.titles || 0} title${car.titles === 1 ? "" : "s"}`],
+      ["Milestones", (m.h >= 2000 ? 8 : m.h >= 1500 ? 4 : 0) + (m.hr >= 350 ? 8 : m.hr >= 250 ? 4 : 0), "2,000 hits and 350 homers count most"],
+      ["Records", Math.min(8, ((car.pr && car.pr.hrSeason >= 35) ? 4 : 0) + (car.trophies.cycle ? 2 : 0) + (car.trophies.streak20 ? 2 : 0)), "Big seasons, the cycle, long streaks"],
+      ["Leadership and reputation", Math.round(clamp((dev(car, "lead") - 40) / 3 + car.chem + (car.flags.scholar ? 3 : 0) + (car.flags.field ? 2 : 0), 0, 12)), "What the clubhouse and the town say"],
+    ];
+    const score = parts.reduce((a, p) => a + p[1], 0);
+    return { score, parts, need: 100, eligible: yrs >= 5, inducted: yrs >= 5 && score >= 100, first: score >= 125 };
+  }
+
+  const api = { bind, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, lvIdx };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.DingersCareerLife = api;
+})(typeof self !== "undefined" ? self : this);

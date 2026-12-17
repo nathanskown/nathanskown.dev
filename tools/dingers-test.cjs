@@ -230,39 +230,70 @@ for(const mirror of [false,true]) {
     } }
   console.log({deepFlies:n,high,liner,moved}); assert(n>100 && high>10 && moved>10); }
 
-// Career mode (career.js): a whole climb, college showcase to the first big league at-bat, ends without errors, and
-// the at-bats it plays use sim.js's own rules (power only adds what the rating says; nothing ends the game early).
-{ const C = require("../wip/dingers/js/career.js");
-  for (const [seed, skill, style] of [["t1", 40, "power"], ["t2", 120, "speed"]]) {
-    const car = C.newCareer({ name: "Test Player", num: 7, bats: "S", pos: "SS", town: "Springfield", style, college: "LKS", seed }, Date.UTC(2026, 11, 17));
-    const r = S.rng("career-test|" + seed); let steps = 0, pas = 0;
+// Career mode (career.js and its helpers): whole careers, college to retirement, for an excellent, an average and a
+// struggling hitter. The at-bats use sim.js's own rules (power only adds what the rating says; nothing ends the game
+// early), the swing nudge reads only the first version's tools, and the same inputs always make the same career.
+{ const C = require("../wip/dingers/js/career.js"), CL = require("../wip/dingers/js/career-life.js");
+  const run = (seed, skill, style, pers) => {
+    const car = C.newCareer({ name: "Test Player", num: 7, bats: "S", pos: "SS", town: "Springfield", style, personality: pers, college: "LKS", seed }, Date.UTC(2026, 11, 17));
+    const r = S.rng("career-test|" + seed); let steps = 0, pas = 0, feat = 0, toMLB = null, maxPct = 0;
     const playPA = (g) => { const sc = C.moment(car, g); let gs = S.newState(sc); const log = []; let k = 0;
+      const rr = car.r; assert.deepEqual(sc.boost, { dt: 1 - (rr.con - 50) / 220 - (sc.inn >= 7 && Math.abs(sc.us - sc.them) <= 1 ? (rr.clu - 50) / 300 : 0), side: 1 - (rr.eye - 50) / 200, ev: (rr.pow - 50) / 9 });
       while (!gs.over && k++ < 40) { const ab = C.rules.nextAB(sc, gs); assert.equal(ab.evAdd, sc.boost.ev);
         const inp = { action: r() < 0.25 && ab.s < 2 ? "take" : "swing", dt: Math.round((r() + r() + r() - 1.5) * skill), under: (r() - 0.45) * 0.6, side: (r() - 0.5) * 0.6, power: true, lift: false, sit: null, touch: true };
         const o = C.rules.play(sc, gs, ab, inp); assert(o.gs.over === !!(o.res.paEnd || o.res.walkoff)); assert.equal(o.gs.them, sc.them); log.push({ ab, inp, res: o.res }); gs = o.gs; }
       assert(gs.over); pas++; C.recordPA(car, sc, gs, log); };
-    const scenes = [], events = new Set();
-    while (steps++ < 4000) { const nx = C.next(car);
-      if (nx.k === "scene") { scenes.push(car.scenes.shift().id || "recruit"); continue; }
-      if (nx.k === "choice") { if (nx.ev.story) { events.add(nx.ev.id); assert(nx.ev.choices.length >= 2 && nx.ev.title && nx.ev.text, nx.ev.id); } C.buy(car, "spread"); C.resolve(car, nx.ev.id, nx.ev.choices[nx.ev.choices.length - 1][0]); continue; }
+    const scenes = [], events = new Set(), kinds = new Set();
+    while (steps++ < 9000) { const nx = C.next(car); kinds.add(nx.k);
+      if (nx.k === "scene") { const s = car.scenes.shift(); scenes.push(typeof s === "string" ? s : s.id); continue; }
+      if (nx.k === "choice") { if (nx.ev.story) { events.add(nx.ev.id); assert(nx.ev.choices.length >= 2 && nx.ev.title && nx.ev.text, nx.ev.id); } C.buy(car, "spread"); C.resolve(car, nx.ev.id, nx.ev.choices[steps % nx.ev.choices.length][0]); continue; }
+      if (nx.k === "offers") { C.answerOffer(car, nx.kind === "fa" ? 0 : nx.kind === "arb" ? "take" : steps % 3 ? "yes" : "no"); continue; }
       if (nx.k === "draft") { C.drafted(car, "SEA"); continue; }
       if (nx.k === "showcaseEnd") { C.endShowcase(car); continue; }
-      if (nx.k === "seasonEnd") { C.endSeason(car); assert(car.age < 32, "never called up"); continue; }
-      if (nx.k === "callup") { playPA(C.startDebut(car)); C.finishDebut(car); continue; }
-      if (nx.k === "done") break;
-      const g = C.startGame(car); while (g.i < C.PAS) (g.i % 2 ? C.simPA(car, g) : playPA(g)); C.finishGame(car); C.train(car, "con"); }
-    const s = C.slash(car.career);
-    assert(car.stage === "done" && car.draft.pick >= 1 && car.draft.pick <= 600 && car.club === "SEA");
-    assert(Number.isFinite(s.ops) && car.career.g > 100 && car.seasons.length >= 3);
+      if (nx.k === "seasonEnd") { C.endSeason(car); continue; }
+      if (nx.k === "postEnd") { C.postEnd(car); continue; }
+      if (nx.k === "winter") { if (car.age >= 36 && C.canRetire(car)) C.retire(car); else if (C.mustRetire(car)) C.retire(car); else assert(C.newYear(car)); continue; }
+      if (nx.k === "retired") break;
+      if (nx.k === "callup") { toMLB = feat; playPA(C.startDebut(car)); C.finishDebut(car); continue; }
+      const g = C.startGame(car); while (g.i < C.PAS) playPA(g); C.finishGame(car); feat++; C.train(car, ["con", "pow", "eye"][feat % 3]);
+      if (car.ready && car.level !== "MLB") { assert(car.ready.pct >= 0 && car.ready.pct <= 150); maxPct = Math.max(maxPct, car.ready.pct); }
+      assert(car.fans >= 0 && car.fans <= 100 && car.cash >= 0 && Math.abs(car.chem) <= 3 && Math.abs(car.trust) <= 3, "standing out of range"); }
+    assert.equal(car.stage, "retired", seed + " never retired");
+    assert(car.draft.pick >= 1 && car.draft.pick <= 600 && toMLB != null && car.svc >= 3);
     for (const k of Object.keys(car.r)) assert(car.r[k] >= 20 && car.r[k] <= 83, k);
-    // the story ran: cutscenes in order, story choices, trophies, a paycheck; and nothing in the news is broken text
-    assert.deepEqual(scenes.slice(0, 3), ["recruit", "draft", "bus"]); assert(events.size >= 8, "few story events");
-    assert(car.trophies.show && car.cash >= 0 && car.fans >= 0 && car.fans <= 100 && Math.abs(car.chem) <= 3);
+    for (const [k] of CL.DEV) { const v = CL.dev(car, k); assert(Number.isFinite(v) && v >= 15 && v <= 95, k + " " + v); }
+    assert.deepEqual(scenes.slice(0, 3), ["recruit", "draft", "bus"]); assert(scenes.includes("retire") && events.size >= 12, "story too thin");
+    for (const k of ["schedule", "offers", "winter"]) assert(kinds.has(k), k);
     for (const n of car.news) assert(!/undefined|NaN|\[object|null/.test(n.t), n.t);
-    assert(C.buy(car, "float") && !C.buy(car, "float") && car.trophies.float);
-    const back = C.migrate(JSON.parse(JSON.stringify(Object.assign({}, car, { fans: undefined, p: { name: "Old Save" } })))); assert(back.fans === 15 && back.p.look.bat === "ash");
-    console.log({ career: seed, events: events.size, trophies: Object.keys(car.trophies).length, pick: car.draft.pick, debutAge: car.age, seasons: car.seasons.length, ops: Math.round(s.ops * 1000) / 1000, played: pas });
-  }
+    for (const m of car.book) assert(m.title && m.head && !/undefined|NaN/.test(m.head + m.text), m.id);
+    assert(car.book.some((m) => m.id === "debut") && car.trophies.show && car.retired && car.retired.hof);
+    return { car, toMLB, pas, events: events.size, maxPct };
+  };
+  const tiers = { great: run("t1", 30, "power", "showman"), avg: run("t2", 140, "balanced", "grinder"), poor: run("t3", 400, "contact", "quiet") };
+  const ops = (k) => C.slash(tiers[k].car.mlb).ops;
+  assert(ops("great") > ops("avg") && ops("avg") > ops("poor"), "skill should show in the stats");
+  assert(tiers.great.toMLB >= 25 && tiers.great.toMLB <= 60, "great: games to the majors " + tiers.great.toMLB);
+  assert(tiers.poor.toMLB > tiers.great.toMLB, "a struggling hitter should take longer");
+  assert(tiers.great.car.retired.hof.inducted && !tiers.poor.car.retired.hof.inducted, "Hall of Fame should go to the great career only");
+  for (const [k, x] of Object.entries(tiers)) console.log({ career: k, pick: x.car.draft.pick, toMLB: x.toMLB, svc: x.car.svc, mlb: `${C.f3(C.slash(x.car.mlb).avg)}/${C.f3(ops(k))}`, hr: x.car.mlb.hr, titles: x.car.titles, hof: x.car.retired.hof.score, events: x.events, book: x.car.book.length, trophies: Object.keys(x.car.trophies).length, played: x.pas });
+  // the same seed and the same swings make the very same career (nothing reads the clock or Math.random mid-career)
+  const again = run("t1", 30, "power", "showman").car, strip = (c) => JSON.stringify(Object.assign({}, c, { daily: null, dailyDone: 0, cash: 0, tx: [] }));
+  assert.equal(strip(again), strip(tiers.great.car), "career not repeatable");
+  // the shop: no double purchases, no spending money you don't have
+  const shop = C.newCareer({ name: "Shop Test", style: "contact", seed: "shop" }, Date.UTC(2026, 11, 17));
+  assert(C.buy(shop, "float") && !C.buy(shop, "float") && shop.trophies.float); shop.cash = 0; assert(!C.buy(shop, "spread") && shop.cash === 0);
+  // daily goals: three a day, one reroll, the same three for the same day
+  const D = CL.daily(shop, "2027-04-01"); assert.equal(D.list.length, 3); assert.equal(new Set(D.list.map((x) => x.id)).size, 3);
+  assert(CL.reroll(shop, 0) && !CL.reroll(shop, 1)); const D2 = CL.daily(C.newCareer({ name: "Shop Test", style: "contact", seed: "shop" }, Date.UTC(2026, 11, 17)), "2027-04-01"); assert.deepEqual(D2.list.slice(1).map((x) => x.id), D.list.slice(1).map((x) => x.id));
+  // first version saves: a finished climb carries on into the big leagues; one mid-climb keeps its place; blanks fill in
+  const v1 = JSON.parse(JSON.stringify(tiers.avg.car)); Object.assign(v1, { v: 1, stage: "done", level: "MLB", dx: undefined, people: undefined, book: undefined, inv: undefined, contract: null, league: null, post: null, svc: undefined, mlb: undefined, fans: undefined, retired: null, p: Object.assign({}, v1.p, { look: undefined }) });
+  const up = C.migrate(v1); assert(up.v === 2 && up.stage === "mlb" && up.level === "MLB" && up.contract && up.league && up.fans === 15 && up.p.look.bat === "ash" && up.book.some((m) => m.id === "debut"));
+  assert(["schedule", "offers"].includes(C.next(up).k));
+  const mid = C.newCareer({ name: "Mid Climb", style: "speed", seed: "mid" }, Date.UTC(2026, 11, 17)); C.autopilot(mid, (c) => c.level === "AA" && c.season.played >= 3);
+  const mv1 = C.migrate(Object.assign(JSON.parse(JSON.stringify(mid)), { v: 1, lvObj: [], league: null })); assert(mv1.level === "AA" && mv1.lvObj.length === 3 && mv1.league && C.readiness(mv1).pct >= 0);
+  assert.equal(C.migrate({ v: 1 }), null);
+  // backup codes: older and newer saves read back; anything else is refused
+  if (typeof btoa === "function") { const code = C.exportCode(up), back = C.importCode(code); assert(back && back.p.name === up.p.name && back.v === 2); assert.equal(C.importCode("DGC1.bm9wZQ=="), null); assert.equal(C.importCode("hello"), null); }
   // every big league club has its four real affiliates, and every short name is unique within a level
   for (const lv of ["A", "A+", "AA", "AAA"]) { const ids = C.CLUBS.map((c) => C.affiliate(c, lv).id); assert.equal(new Set(ids).size, 30, lv); }
 }

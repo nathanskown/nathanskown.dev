@@ -38,7 +38,9 @@
   function crew(r) {
     const mgr = person(r), line = pick(r, MANAGERS); let mate = person(r);
     for (let i = 0; i < 6 && mate.split(" ")[1] === mgr.split(" ")[1]; i++) mate = person(r);
-    return { mgr, line, mate, quirk: pick(r, QUIRKS) };
+    const quirk = pick(r, QUIRKS); let coach = person(r);
+    for (let i = 0; i < 6 && (coach === mgr || coach === mate); i++) coach = person(r);
+    return { mgr, line, mate, quirk, coach };
   }
 
   /* ---------- the little things: customization ---------- */
@@ -197,6 +199,8 @@
       pick: (k, H) => { if (k === "hello") { H.flag("met"); H.news(`${H.nm} introduced themselves to a big league scout at a hotel waffle station. The scout wrote something down. Hopefully about baseball.`); } else H.news(`${H.nm} made a perfect waffle while a big league scout watched. "Good hands," the scout wrote.`); } },
   ];
 
+  // an event whose condition can't be checked (a missing person, an old save) just doesn't happen
+  function safe(e, car, x) { try { return !!e.when(car, x); } catch (err) { return false; } }
   // after a game: maybe one choice, maybe a news item. x: the game's line, plus extras
   function afterGame(car, x, r, H) {
     const t = car.crewInfo, s = car.crew;
@@ -205,14 +209,15 @@
       const ok = pool.map((f, i) => i).filter((i) => !seen.includes((col ? "c" : "p") + i));
       if (ok.length) { const i = pick(r, ok); seen.push((col ? "c" : "p") + i); if (seen.length > (col ? 2 : 9)) seen.shift(); H.news(pool[i](car, t, s), "fun"); }
     }
-    if (car.pending.length || r() > 0.42) return;
-    const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && e.when(car, x));
+    if (car.pending.length || car.offers || r() > 0.38 || car.cool.anyEvent > car.n) return;
+    const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && safe(e, car, x));
     if (!ok.length) return;
-    const e = pick(r, ok), m = e.make(car, r);
+    const fresh = ok.filter((e) => !car.seen[e.id]), e = pick(r, fresh.length && r() < 0.7 ? fresh : ok), m = e.make(car, r);
+    car.cool.anyEvent = car.n + 1; // never two games in a row
     car.seen[e.id] = 1; car.cool[e.id] = car.n + (e.cd || 999);
     car.pending.push({ id: e.id, story: true, title: m.title, text: m.text, choices: m.choices, data: m.data });
   }
-  function resolve(car, ev, k, H) { const e = EVENTS.find((x) => x.id === ev.id); if (e) e.pick(k, H, car, ev); }
+  function resolve(car, ev, k, H, r) { const e = EVENTS.find((x) => x.id === ev.id); if (e) e.pick(k, H, car, ev, r); }
 
   root.DingersCareerStory = { crew, person, PERSONALITY, SONGS, CELEBRATIONS, BUILDS, SKIN_N, HAIR_N, HAIR_NAMES, WHISKERS, GEAR, SHOP, TROPHIES, EVENTS, nicknames, mangle, afterGame, resolve };
   if (typeof module !== "undefined" && module.exports) module.exports = root.DingersCareerStory;
