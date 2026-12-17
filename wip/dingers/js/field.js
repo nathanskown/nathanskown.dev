@@ -403,7 +403,7 @@
     limb(ctx, [[0.35, -3.0], [0.8 + turn * 0.25, -1.6], [0.75 + turn * 0.35, -0.15]], 0.55, white);
     for (const fx of [-0.7, 0.75 + turn * 0.35]) { // stirrups + cleats
       ctx.fillStyle = navy; ctx.fillRect(fx - 0.24, -0.85, 0.48, 0.55);
-      ctx.fillStyle = gear.cleats; ctx.beginPath(); ctx.ellipse(fx + 0.12, -0.12, 0.42, 0.16, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = gear.cleats; ctx.beginPath(); ctx.ellipse(fx + 0.12, -0.16, 0.41, 0.19, 0, 0, 7); ctx.fill();
       ctx.lineWidth = 0.06; ctx.strokeStyle = C.ink; ctx.stroke();
     }
     // torso, back to us, number on it

@@ -1088,7 +1088,7 @@
     const tut = game.mode === "tutorial";
     // the camera, the board and the crowd: the board waits for the ball to land
     if (stage) {
-      if (cur.bb && cur.bb.dur && !cur.bb.foul && (top || Math.hypot(cur.bb.to.x, cur.bb.to.y) > 60 || r.kind === "HR")) stage.shot("track", top ? { cut: true } : undefined); // follow it out to the fielders; a foul keeps the plate view, so the picture holds still between pitches
+      if (cur.bb && cur.bb.dur && !cur.bb.foul && (top || cur.bb.reach || Math.hypot(cur.bb.to.x, cur.bb.to.y) > 60)) stage.shot("track", top ? { cut: true } : undefined); // follow it out to the fielders; a foul keeps the plate view, so the picture holds still between pitches
       else if (!top && !reduceMQ.matches && (r.kind === "KL" || r.kind === "K")) stage.shot("punch");
       const board = { big: call.toUpperCase(), sub: (r.kind === "HR" ? call + " · " + sub : sub).toUpperCase(), dinger: r.kind === "HR" && !top };
       if (STEP) cur.boardAt = now + (cur.bb ? cur.bb.dur * 0.85 : 0), cur.boardPayload = board;
@@ -1189,6 +1189,8 @@
     if (phase === "after" && cur.rep) return replayState(st, now);
     if (phase === "result") {
       st.mode = "result"; st.wind = 1; st.post = 1;
+      // A skipped walk-off replay can leave the hitter back in the box.
+      if (cur.bb?.reach && !cur.bb.stay && !reduceMQ.matches) st.resultHit=cur.bb;
       st.retired = cur.out?.res.kind==="K" || cur.out?.res.kind==="KL";
       if (cur.swingAt != null) st.swing = 1;
       return st;
@@ -1241,6 +1243,14 @@
                 if (r.walkoff || cur.bb.hr) playLater("organ", 510);
               }
             }
+          }
+          // Short replays still show the live arrival on the original clock.
+          if (!cur.feature && stage && !cur.bb.stay && !cur.bb.sad && cur.bb.reach && !reduceMQ.matches && u>=1 && !cur.replay) {
+            if (!cur.sfx.follow) {
+              cur.sfx.follow=true;
+              stage.shot("follow",{base:cur.bb.hr ? 0 : Number(cur.bb.bk[0])});
+            }
+            if (!cur.bb.hr) st.bb.arrival=(now-cur.afterAt-cur.bb.dur)/1000;
           }
           if (cur.feature && u >= 1 && now < cur.resultAt) {
             const r = cur.out.res;
@@ -1565,7 +1575,12 @@
     renderDots();
     countTo($("rPts"), pts, 900);
     film();
-    if (stage && !reduceMQ.matches) stage.shot("orbit", { a0: (pas.length * 1.7) % 6 });
+    if (stage && !reduceMQ.matches) {
+      if (cur.bb?.reach && !cur.bb.stay) {
+        const base = cur.bb.hr ? 0 : Number(cur.bb.bk[0]);
+        if (stage.shotState?.name !== "follow") stage.shot("follow", {base});
+      } else stage.shot("orbit", { a0: (pas.length * 1.7) % 6 });
+    }
     $("result").focus({ preventScroll: true });
     say(`${banner.textContent}. ${isInn() ? "" : `${pts} points. `}${r.label}. ${left}`);
   }
