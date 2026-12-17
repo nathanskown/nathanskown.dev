@@ -79,7 +79,7 @@
   const GEAR_NAME = { bat: "Bats", helmet: "Helmets", gloves: "Batting gloves", cleats: "Cleats" };
   const gearBest = () => (store.founder ? Infinity : store.bestStreak); // a founder has it all
   function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && g.at <= gearBest()) || GEAR[k][0]; }
-  function gear3D() { const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, gloves: gearPick("gloves").rgb || null, cleats: gearPick("cleats").rgb }; }
+  function gear3D() { if (look && look.gear) { const g = (k) => GEAR[k].find((x) => x.id === look.gear[k]) || GEAR[k][0], b = g("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: g("helmet").id, gloves: g("gloves").rgb || null, cleats: g("cleats").rgb }; } const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, gloves: gearPick("gloves").rgb || null, cleats: gearPick("cleats").rgb }; }
   function gear2D() { return { bat: gearPick("bat").color, helmet: myTeam().a, cleats: gearPick("cleats").color, gloves: gearPick("gloves").color || myTeam().b }; }
 
   /* ---------- teams and colours ---------- */
@@ -138,8 +138,8 @@
     oppTeam = look ? look.opp : TM.opponent(myTeam().id, seed || today());
     document.documentElement.style.setProperty("--opp", fillOf(oppTeam.a));
     if (!stage) { if (field) { field.gear = gear2D(); field.team = myTeam(); field.opp = oppTeam; field.homeAB = ab || field.homeAB; } return; }
-    const top = !!(ab && ab.top), key = [myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D()), top].join("|");
-    if (key !== castKey) { castKey = key; stage.setCast({ top, team: myTeam(), opp: oppTeam, gear: gear3D(), name: jerseyName(), number: jerseyNum() }); if (stage.ab) stage.setAB(stage.ab); }
+    const top = !!(ab && ab.top), key = [myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D()), look && look.face ? JSON.stringify(look.face) : "", top].join("|");
+    if (key !== castKey) { castKey = key; stage.setCast({ top, team: myTeam(), opp: oppTeam, gear: gear3D(), face: look && look.face, name: jerseyName(), number: jerseyNum() }); if (stage.ab) stage.setAB(stage.ab); }
     if (ab) stage.setAB(ab);
     stage.ribbon(`${teamName(myTeam()).toUpperCase()}   ·   DINGERS   ·   ${jerseyName() ? jerseyName() + " " : "NUMBER "}${jerseyNum()}   ·   READ IT. TIME IT. WALK IT OFF.`);
   }
@@ -2046,7 +2046,7 @@
   self.DingersApp = {
     careerAB(o) { // o: { sc, gs?, log?, label, team, opp, name, num }
       clearTimeout(autoT); cancelAnimationFrame(filmT);
-      look = { team: o.team, opp: o.opp, name: o.name, num: o.num }; castKey = "";
+      look = { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face }; castKey = "";
       game = { mode: "career", key: o.sc.key, sc: o.sc, gs: o.gs || S.newState(o.sc), log: o.log || [], day: null, label: o.label };
       setNo(o.label, o.sc.park && S.parks.byId[o.sc.park] ? S.parks.byId[o.sc.park].name : "");
       $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
@@ -2054,6 +2054,9 @@
       show("play"); setupPitch({ first: !o.log || !o.log.length, quiet: !!(o.log && o.log.length) });
     },
     leave() { look = null; castKey = ""; clearTimeout(autoT); cancelAnimationFrame(filmT); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true; $("broadcast").hidden = true; },
+    // the clubhouse: your player, in your uniform and your look, under the locker camera; and the cutscenes' camera
+    dress(o) { look = o ? { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face } : null; cast(null, today()); if (stage) stage.shot("locker"); },
+    shot(n, o) { if (stage && !reduceMQ.matches) stage.shot(n, o); },
     show, goHome, esc, setNo, teams: TM, fillOf, accentOf, ordinal,
   };
   if (/[?&]showcase=homer\b/.test(location.search)) startShowcase();
