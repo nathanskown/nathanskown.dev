@@ -216,7 +216,7 @@
     ctx.save(); ctx.translate(base[0], base[1]); ctx.scale(k * (hand === "L" ? -1 : 1), k);
     const lean = after ? ease(Math.min(1, after)) : 0;
     ctx.translate(0, lean * 0.4); ctx.scale(1 + lean * 0.06, 1 + lean * 0.06);
-    const jersey = "#c3c8d0", trim = this.opp.a, pants = "#cfd2d8", skin = "#c58d68", glove = "#6b3e1e"; // the visitors' road greys
+    const home = this.ab2 && this.ab2.top, jersey = home ? "#f1eee5" : "#c3c8d0", trim = (home ? this.team : this.opp).a, pants = home ? "#f1eee5" : "#cfd2d8", skin = "#c58d68", glove = "#6b3e1e"; // the visitors' road greys, or your whites when you pitch
     // legs: right (screen left) is the post leg; left (screen right) kicks then strides
     const kick = p < 0.35 ? 0 : p < 0.62 ? (p - 0.35) / 0.27 : p < 0.85 ? 1 - (p - 0.62) / 0.23 : 0;
     const stride = p < 0.62 ? 0 : Math.min(1, (p - 0.62) / 0.3) + lean * 0.2;
@@ -267,7 +267,7 @@
     const under = (y) => { k = Math.min(k, Math.max(0.5 * f, (base[1] - (y || 0) - 4) / 6.6)); };
     under(this.tags);
     if (this.board && Math.abs(bx - this.W / 2) - 0.8 * k < this.board.half) under(this.board.bottom); // and off the scoreboard's lettering
-    drawBatterAt(ctx, bx, base[1], k, side, swing, Object.assign({ team: this.team }, this.gear), jersey);
+    drawBatterAt(ctx, bx, base[1], k, side, swing, Object.assign({ team: this.team }, this.gear, this.ab2 && this.ab2.top ? { team: this.opp, helmet: this.opp.a, road: true } : null), this.ab2 && this.ab2.top ? "" : jersey);
   };
   // soft light from the upper left: a figure reads as round instead of flat paper
   function shade(ctx, x, y, w, h) {
@@ -388,14 +388,14 @@
     list.sort((a, b) => b.y - a.y).forEach((m) => {
       const q = this.P(m.x, m.y, 0);
       if (q[0] < -40 || q[0] > this.W + 40) return;
-      drawMini(ctx, q, m.run ? "#f1eee5" : "#c3c8d0", m.run ? this.team.a : this.opp.a, m.run, m.stride, m.reach);
+      const ours = !m.run === !!ab.top; drawMini(ctx, q, ours ? "#f1eee5" : "#c3c8d0", (ours ? this.team : this.opp).a, m.run, m.stride, m.reach);
     });
   };
   // the pitcher leaves the mound only when the play needs him
   Field.prototype.pitcherRuns = function (p) { return !!(p && p.f && p.T > 0.3 && (p.f.who === 7 || p.f.cover.includes(7))); };
   function drawBatterAt(ctx, bx, by, k, side, swing, gear, jersey) {
     ctx.save(); ctx.translate(bx, by); ctx.scale(k * (side === "L" ? -1 : 1), k);
-    const white = "#f1eee5", navy = (gear.team && gear.team.a) || "#1c2c4c", skin = "#b98563";
+    const white = gear.road ? "#c3c8d0" : "#f1eee5", navy = (gear.team && gear.team.a) || "#1c2c4c", skin = "#b98563";
     const sw = swing == null ? 0 : ease(Math.min(1, swing));
     const turn = Math.min(1, sw * 1.4);
     // legs (feet apart along the line to the pitcher, so we see both)
@@ -489,7 +489,7 @@
     const ctx = this.ctx; ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.bg, 0, 0);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const ab = st && st.ab;
+    const ab = this.ab2 = st && st.ab;
     const hand = ab ? ab.ph : "R", side = ab ? ab.bh : "R";
     const play = ab ? this.follow(st, ab) : null;
     this.drawPlayers(ctx, ab, play);

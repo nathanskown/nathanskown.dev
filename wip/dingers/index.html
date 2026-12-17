@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=87c70821">
+<link rel="stylesheet" href="css/dingers.css?v=8b09774a">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -58,6 +58,7 @@
     <div class="dg-card dg-menu">
       <button type="button" class="dg-cta" id="playBtn">Play today's challenge</button>
       <button type="button" class="dg-btn dg-yest" id="yestBtn">Play yesterday's challenge</button>
+      <div class="dg-held" id="held" hidden><button type="button" class="dg-btn" id="heldInn" hidden></button><button type="button" class="dg-btn" id="heldDerby" hidden></button></div>
       <div class="dg-menu-2 dg-modes">
         <button type="button" class="dg-btn dg-mode" id="innBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.5v7M9 12h6" /></svg><span>Three innings</span></button>
         <button type="button" class="dg-btn dg-mode" id="derbyBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9"/><path d="m13.2 7.2 3.6 3.6 3.4-3.6a2.5 2.5 0 0 0-3.5-3.5z"/><circle cx="18" cy="17.5" r="2.8"/></svg><span>Derby</span></button>
@@ -166,6 +167,7 @@
       <!-- the derby's scoreboard -->
       <div class="dg-derby" id="derbyBox">
         <p class="dg-d-hr"><b id="dbHr">0</b><span>Homers</span></p>
+        <p class="dg-d-pts"><b id="dbPts">0</b><span>Points</span></p>
         <p class="dg-d-far"><b id="dbFar">0</b><span>Longest, ft</span></p>
         <p class="dg-d-outs"><span class="pips" id="dbOuts" aria-hidden="true"></span><span id="dbOutsT"></span></p>
         <p class="dg-d-note" id="dbNote"></p>
@@ -290,7 +292,7 @@
   <p><b>Legend</b> (rare): win it with a walk-off double, triple or home run with two strikes, or a walk-off home run from two or more runs down. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
   <p>In Stats, a tie counts as half a win in Win %. Share and Copy give your play streak and the day's result, ready to paste to a friend.</p>
   <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Each practice game is played in a random one of the eight ballparks. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
-  <p><b>Three innings</b> is a short whole game: you pitch the top of each inning and bat in the bottom. Extra innings start with a runner on second, and an inning ends after seven runs. It isn't saved and doesn't count toward stats or streaks.</p>
+  <p><b>Three innings</b> is a short whole game: you pitch the top of each inning and bat in the bottom. Extra innings start with a runner on second, and the other team's half ends if they score seven. If you leave, you can pick it up again from the home screen. It isn't saved and doesn't count toward stats or streaks.</p>
   <p><b>Pitching.</b> Pick a pitch, tap a spot, then tap <b>Pitch</b>. Tap again as the ring closes on your target: early sails high, late drops low. Every hitter has a weakness, and the panel tells you what it is. Change speeds, and don't keep throwing the same pitch to the same spot: the whole lineup is watching.</p>
   <p><b>Derby</b> is ten outs of batting practice. Anything that isn't a home run is an out, but letting a pitch go by is free. Every fifth pitch is a <b>gold ball</b> worth two. Your best score is kept on this device.</p>
   <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Stats has a <b>Tap timing</b> setting that measures your device's delay.</p>
@@ -339,17 +341,17 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=87c70821"></script>
-<script src="js/sim.js?v=87c70821"></script>
-<script src="js/pitching.js?v=87c70821"></script>
-<script src="js/innings.js?v=87c70821"></script>
-<script src="js/teams.js?v=87c70821"></script>
-<script src="js/engine.js?v=87c70821"></script>
-<script src="js/world.js?v=87c70821"></script>
-<script src="js/field.js?v=87c70821"></script>
-<script src="js/crack.js?v=87c70821"></script>
-<script src="js/sound.js?v=87c70821"></script>
-<script src="js/presentation.js?v=87c70821"></script>
-<script src="js/app.js?v=87c70821"></script>
+<script src="js/parks.js?v=8b09774a"></script>
+<script src="js/sim.js?v=8b09774a"></script>
+<script src="js/pitching.js?v=8b09774a"></script>
+<script src="js/innings.js?v=8b09774a"></script>
+<script src="js/teams.js?v=8b09774a"></script>
+<script src="js/engine.js?v=8b09774a"></script>
+<script src="js/world.js?v=8b09774a"></script>
+<script src="js/field.js?v=8b09774a"></script>
+<script src="js/crack.js?v=8b09774a"></script>
+<script src="js/sound.js?v=8b09774a"></script>
+<script src="js/presentation.js?v=8b09774a"></script>
+<script src="js/app.js?v=8b09774a"></script>
 </body>
 </html>

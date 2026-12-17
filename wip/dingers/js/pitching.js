@@ -104,14 +104,14 @@
   }
 
   /* ---------- the Home Run Derby ----------
-     Ten outs. Any swing that isn't a home run is one; letting a pitch go by is free. Every fifth pitch is a gold ball, and a
-     homer off it counts twice. Pitches are grooved and slow, in one of the eight parks */
+     Ten outs. Any swing that isn't a home run is one; letting a pitch go by is free. Every fifth swing is at a gold ball, and a
+     homer off it counts twice (by swings, so there's nothing to gain by waiting: a gold ball you let go stays gold). Pitches are grooved and slow, in one of the eight parks */
   const D = { OUTS: 10, GOLD: 5 };
   function derbySetup(key) { const b = S.challenge(key); return { key, title: "Home Run Derby", goal: "Ten outs", inn: 1, us: 0, them: FAR, outs: 0, runners: [0, 0, 0], count: [0, 0], lineup: [b.lineup[0]], startBehind: false, v: b.v, park: b.park, ph: "R", velo: 84, kind: "Batting practice", mix: { FF: 100 } }; }
   const derbyState = () => ({ us: 0, them: FAR, outs: 0, runners: [0, 0, 0], b: 0, s: 0, bi: 0, pa: 0, n: 0, over: false, end: null, h: "", hr: 0, score: 0, far: 0, feet: 0, run: 0, bestRun: 0 });
   function derbyAB(g, gs) {
     const r = S.rng(`dingers-derby|${g.key}|${gs.n}`), two = (v) => Math.round(v * 100) / 100;
-    return { inning: "B1", us: gs.score, them: 0, outs: 0, runners: [0, 0, 0], count: "0-0", b: 0, s: 0, ph: g.ph, bh: g.lineup[0], shift: "none", odds: { FF: 100 }, bi: 0, pa: gs.n, v: g.v, park: g.park, gold: gs.n % D.GOLD === D.GOLD - 1,
+    return { inning: "B1", us: gs.score, them: 0, outs: 0, runners: [0, 0, 0], count: "0-0", b: 0, s: 0, ph: g.ph, bh: g.lineup[0], shift: "none", odds: { FF: 100 }, bi: 0, pa: gs.n, v: g.v, park: g.park, gold: (gs.outs + gs.hr) % D.GOLD === D.GOLD - 1,
       pitch: { t: "FF", mph: 82 + Math.floor(r() * 6), x: two((r() - 0.5) * 0.7), z: two(0.35 + r() * 0.35) } };
   }
   // grooved pitches, so it's all you: on time makes it loud, and a tap a little under the ball gives it the right loft. The

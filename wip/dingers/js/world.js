@@ -170,8 +170,8 @@
   // a leap at the wall: u 0 is the last stride, 1 is full stretch, glove above the padding
   function leapPose(u) {
     const k = clamp(u, 0, 1);
-    return { pelvis: [0, 3.05 + 1.15 * k, 0.15 * k], hipYaw: 0, chestYaw: 0, lean: -0.15 - 0.35 * k, tilt: 0,
-      footL: [0.38, 0.15 + 1.35 * k, 0.25], footR: [-0.36, 0.1 + 0.55 * k, -0.45], fyL: -0.5, fyR: 0.7,
+    return { pelvis: [0, 3.05 + 2.5 * k, 0.15 * k], hipYaw: 0, chestYaw: 0, lean: -0.1 - 0.12 * k, tilt: 0,
+      footL: [0.38, 0.15 + 3.1 * k, 0.2 - 0.5 * k], footR: [-0.36, 0.1 + 2.5 * k, -0.45 - 0.4 * k], fyL: -0.5, fyR: 0.7,
       gHand: [0.28, 6.4 + 4.6 * k, 1.05 + 0.35 * k], tHand: [-0.15, 5.4 + 2.4 * k, 0.7], head: -0.35 * k, kneeOut: 0.25 };
   }
   // fielding the ball: a catch above the head, a scoop low in front, or a throw (u: 0 arm back to 1 follow-through)
@@ -1436,12 +1436,15 @@
       };
       hL = out(hL); hR = out(hR);
     }
+    // an arm is only so long: a glove that would be out of reach stops at full stretch
+    const reach = (sh, hd) => { const d = V.sub(hd, sh), L = V.len(d); return L > 1.98 ? V.add(sh, V.mul(d, 1.98 / L)) : hd; };
     // a shoulder rolls forward and in when its arm reaches across the chest, so the upper arm passes in front of it
     const roll = (sh, hd, side) => {
       const k = clamp(0.25 - (toC(hd)[0] * side) / 0.9, 0, 1);
       return k > 0 ? V.add(sh, V.add(V.mul(f, 0.49 * k), V.add(V.mul(l, -0.12 * k * side), V.mul(u, 0.06 * k)))) : sh;
     };
     shL = roll(shL, hL, 1); shR = roll(shR, hR, -1);
+    if (!bat) { hL = reach(shL, hL); hR = reach(shR, hR); }
     const epL = V.add(shL, V.add(V.mul(l, bat ? 0.2 : 0.7), V.add(V.mul(u, -1.3), V.mul(f, bat ? 0.9 : -0.4))));
     const epR = V.add(shR, V.add(V.mul(l, bat ? -1.4 : -0.7), V.add(V.mul(u, bat ? -0.2 : -1.3), V.mul(f, -0.5))));
     const elL = armIK(shL, hL, Q.epL || epL, spine, u, l, f), elR = armIK(shR, hR, Q.epR || epR, spine, u, l, f);
@@ -1713,11 +1716,18 @@
      pitcher, 8 the catcher. All in rules feet (x across, y toward centre); P() turns them into world points. */
   const RUN = 24, REACT = 0.22;
   const BAG = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
-  const STAND = [null, [61.2, 63.6], [0, 124.9], [-61.2, 63.6], [0, 2.2]]; // beside each bag, on the infield side: the runner gets the bag
+  const STAND = [null, [60.9, 61.9], [0, 124.9], [-61.2, 63.6], [0, 2.2]]; // beside each bag, on the infield side: the runner gets the bag
   const COVER = 42, ARM = 140, PIVOT = 0.4; // ft/s across to a bag, ft/s on a throw (both on the play's quickened clock), s to turn two
   const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   SP.actor = function (i) { return i < 7 ? this.fielders[i] : i === 7 ? this.pitcher : this.catcher; };
   SP.spotOf = function (i) { return i < 7 ? this.fieldHome[i] : i === 7 ? [0, 56.2] : [0, -2.6]; };
+  // show or hide a player with a quick fade instead of a pop
+  SP.crew = function (p, away, dt) {
+    if (!p) return;
+    const was = p.seen == null ? (away ? 0 : 1) : p.seen, now = p.seen = clamp(was + (away ? -dt : dt) / 0.2, 0, 1);
+    if (p.away !== (now === 0)) p.hide(p.away = now === 0);
+    if (p.diss !== 1 - now) { p.diss = 1 - now; for (const it of p.drawables) it.diss = p.diss; }
+  };
   SP.battery = function (ab) { // the pitcher on the rubber and the catcher behind the plate
     this.pitcher.place(P(0, 60.5, 0.83), 0, ab.ph === "L"); this.catcher.place(P(0, -2.6, 0), Math.PI, false);
     this.pitcher.fs = null; this.catcher.fs = null;
@@ -2699,6 +2709,8 @@
         // Sample by distance through the pitch so high-refresh screens get the same read.
         const progress = Math.min(st.s, 1.12);
         ballW = this.pitchPoint(ab, progress);
+        // once it's past the plate and nobody hit it, it's in the mitt
+        if (progress >= 1.05 && !st.hit && this.catcher && !this.catcher.away && this.catcher.handsW) ballW = V.lerp(ballW, this.catcher.handsW.L, clamp((progress - 1.05) / 0.03, 0, 1));
         if (this.trailAB !== ab || progress < this.trailProgress) this.trail.length = 0;
         this.trailAB = ab;
         this.trailProgress = progress;
@@ -2742,7 +2754,10 @@
     const shot = this.shotState;
     const cutaway = shot && (shot.name === "follow" || shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
       (shot.name === "track" && this.time - shot.t0 < 0.28));
-    if (this.ump && this.hidOthers !== cutaway) { this.hidOthers = cutaway; this.ump.hide(cutaway); this.catcher.hide(cutaway); }
+    // From behind the plate the catcher waits in his crouch, fades out as the windup starts so every low pitch can be seen,
+    // and is back for the catch. The umpire is too close to this camera to show
+    const here = shot && shot.name === "plate" && !st.bb && !st.frozen && (!(st.wind > 0) || (st.s != null && st.s >= 1)) && !(st.s != null && st.s < 1);
+    this.crew(this.catcher, cutaway && !here, dt); this.crew(this.ump, cutaway, dt);
     // Cull the entire player from the current shot, never just his uniform from
     // the previous shot. A runner's head and clothes must move on the same frame.
     for (const player of this.people || []) {

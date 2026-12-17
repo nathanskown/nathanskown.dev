@@ -76,6 +76,12 @@ for (let d=0; d<365; d++) {
 assert(skipped && extras);
 console.log({games,pitches,skipped,extras});
 
+// Gold balls come every fifth swing: letting pitches go by never brings one closer, and never loses one.
+{ const g=Q.derby.setup("gold"), take={action:"take"}; let gs=Q.derby.newState();
+  for(let sw=0;sw<9;sw++){ const gold=Q.derby.nextAB(g,gs).gold;
+    if(!!gold!==(sw%5===4)) throw Error("gold ball on the wrong swing "+sw);
+    for(let i=0;i<7;i++){ gs=Q.derby.play(g,gs,Q.derby.nextAB(g,gs),take).gs; if(!!Q.derby.nextAB(g,gs).gold!==!!gold) throw Error("a take changed the gold ball"); }
+    gs=Q.derby.play(g,gs,Q.derby.nextAB(g,gs),{action:"swing",dt:0,under:null,side:0,power:true,lift:true,sit:null,touch:false}).gs; } }
 // Home Run Derby: every round ends, and the best drive is never shorter than the last.
 for(let d=0; d<60; d++) {
   const g=Q.derby.setup("test-"+d), rng=S.rng("derby"+d);

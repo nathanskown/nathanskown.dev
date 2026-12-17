@@ -219,7 +219,7 @@
 
   function show(screen) {
     for (const id of ["home", "play", "day", "club"]) $(id).hidden = id !== screen;
-    app.dataset.screen = screen;
+    app.dataset.screen = screen; app.dataset.game = (screen === "play" || screen === "day") && game ? game.mode : "";
     if (screen !== "play") app.dataset.side = "";
     // leaving the at-bat: drop the two-strike badge, so its text isn't left behind for screen readers
     if (screen !== "play") $("broadcast").hidden = true;
@@ -314,6 +314,7 @@
     $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? "Continue today's game" : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
     $("yestBtn").textContent = yd && yd.done ? `Yesterday's result: ${yd.pts} pts` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
+    renderHeld();
     setNo(`No. ${n}`, `${MON[d.getMonth()]} ${d.getDate()}`);
     applyTeam();
     const gs = S.newState(sc), ab0 = S.nextAB(sc, gs);
@@ -399,6 +400,7 @@
     const sc = S.challenge(k);
     let day = store.days[k];
     if (!day) { day = store.days[k] = { log: [], gs: S.newState(sc), done: false, live: k === today(), rules: S.RULES, title: sc.title, short: sc.short }; save(); }
+    if (store.sitDay !== k) { store.sitDay = k; store.sit = ""; save(); } // a new day starts with no guess picked
     game = { mode: "daily", key: k, sc, day, gs: day.gs, log: day.log };
     const n = dayNo(k), d = fromKey(k);
     setNo(`No. ${n}`, `${MON[d.getMonth()]} ${d.getDate()}`);
@@ -433,6 +435,44 @@
     if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
     show("play"); setupPitch({ first: true });
   }
+  /* ---------- a game you left ---------- */
+  // Three innings and the derby are kept on this device until you finish them or start another, so a tap on the logo (or a
+  // closed tab) doesn't throw one away. A pitch that was in the air is simply thrown again
+  const heldOf = (mode) => { const h = store.held && store.held[mode]; return h && h.key && h.gs && !h.gs.over ? h : null; };
+  function hold() {
+    if (!isInn() && !isDerby()) return;
+    const gs = game.gs, m = game.mode;
+    if (gs.over) return drop(m);
+    if (!(m === "innings" ? gs.tn : gs.n)) return; // nothing has happened yet
+    store.held = Object.assign({}, store.held, { [m]: { key: game.key, gs, log: m === "innings" ? game.log : [], aim: game.aim, h0: game.h0, at: Date.now() } }); save();
+  }
+  function drop(m) { if (store.held && store.held[m]) { delete store.held[m]; save(); } }
+  function heldLine(m) {
+    const h = heldOf(m), gs = h && h.gs; if (!h) return "";
+    if (m === "derby") { const left = PIT.derby.OUTS - gs.outs; return `${gs.score} point${gs.score === 1 ? "" : "s"}, ${left} out${left === 1 ? "" : "s"} left`; }
+    const lead = gs.us - gs.them, up = gs.half === "theirs", inn = gs.half === "done" ? `Top ${ordinal(gs.inn + 1)}` : `${up ? "Top" : "Bottom"} ${ordinal(gs.inn)}`;
+    return `${inn}, ${lead ? `${lead > 0 ? "up" : "down"} ${Math.max(gs.us, gs.them)}-${Math.min(gs.us, gs.them)}` : `tied ${gs.us}-${gs.them}`}`;
+  }
+  function renderHeld() {
+    for (const [m, id, w] of [["innings", "heldInn", "Resume three innings"], ["derby", "heldDerby", "Resume derby"]]) {
+      const t = heldLine(m); $(id).hidden = !t; $(id).innerHTML = t ? `<b>${w}</b><span>${esc(t)}</span>` : "";
+    }
+    $("held").hidden = $("heldInn").hidden && $("heldDerby").hidden;
+  }
+  function pickUp(m) {
+    const h = heldOf(m); if (!h) return renderHome();
+    const derby = m === "derby", sc = derby ? PIT.derby.setup(h.key) : I.setup(h.key);
+    game = { mode: m, key: h.key, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, auto: false, idle: 0 };
+    setNo(derby ? "Derby" : "Three innings", S.parks.byId[sc.park].name); $("dots").innerHTML = "";
+    if (field) { field.setDay(derby ? "DERBY" : "3 INNINGS"); field.jersey = String(jerseyNum()); }
+    cur = null; show("play");
+    if (derby) return setupSwing();
+    const gs = game.gs;
+    if (gs.half === "mid") return ourTurn();
+    if (gs.half === "done") { game.gs = I.nextInning(gs); return setupThrow({ half: true }); }
+    if (gs.half === "theirs") return setupThrow();
+    setupPitch({ quiet: true });
+  }
   /* ---------- three innings ---------- */
   // a short whole game: you pitch the top of each inning, then bat in the bottom, three times over. Nothing is saved
   const inningsRun = { played: 0, won: 0 }; // this visit's record
@@ -440,7 +480,7 @@
     if (!store.team) return openClub("uni", () => startInnings());
     const P = S.parks.PARKS, pin = new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : P[Math.floor(Math.random() * P.length)].id;
     const key = `innings-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`, sc = I.setup(key);
-    game = { mode: "innings", key, sc, gs: I.newState(sc), log: [], day: null };
+    game = { mode: "innings", key, sc, gs: I.newState(sc), log: [], day: null }; drop("innings");
     setNo("Three innings", S.parks.byId[pk].name);
     $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
     if (field) { field.setDay("3 INNINGS"); field.jersey = String(jerseyNum()); }
@@ -448,13 +488,13 @@
   }
   // their half is over: you're up
   function ourTurn() {
-    const gs = game.gs, half = { runs: gs.line.them[gs.inn - 1], hits: gs.tally.h - (game.h0 || 0) };
+    const gs = game.gs, half = { runs: gs.line.them[gs.inn - 1], hits: gs.tally.h - (game.h0 || 0), mercy: !!gs.mercy };
     game.gs = I.startOurs(gs);
     setupPitch({ first: gs.inn === 1, half });
   }
   function inningCard(top) {
     const gs = game.gs, a = I.armFor(game.sc, gs.inn), n = gs.inn, behind = gs.them - gs.us;
-    const did = top.runs ? `They score ${top.runs} on ${top.hits} hit${top.hits === 1 ? "" : "s"}.` : top.hits ? `They get ${top.hits} hit${top.hits === 1 ? "" : "s"} but don't score.` : "No runs, no hits. Nice inning.";
+    const did = top.mercy ? `They score ${top.runs}. Seven runs is the limit, so their half ends there.` : top.runs ? `They score ${top.runs} on ${top.hits} hit${top.hits === 1 ? "" : "s"}.` : top.hits ? `They get ${top.hits} hit${top.hits === 1 ? "" : "s"} but don't score.` : "No runs, no hits. Nice inning.";
     const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : "Their closer is in"}: a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
     const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." : "") : behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : " Score one and it's over.";
     coach(`Bottom ${ordinal(n)}`, did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
@@ -473,6 +513,7 @@
   const LET_GO = 160; // the moment to let go, ms before the ball leaves his hand
   function setupThrow(o) {
     o = o || {}; clearTimeout(autoT);
+    hold();
     const gs = game.gs, ab = PIT.nextAB(game.sc, gs), newBatter = !cur || !cur.top || cur.ab.bi !== ab.bi, half = o.first || o.half;
     if (half) game.h0 = gs.tally.h;
     if (!game.aim) game.aim = { t: game.sc.arm.pitches[0], x: 0, z: 0.5 };
@@ -547,13 +588,14 @@
     if (!store.team) return openClub("uni", () => startDerby());
     const P = S.parks.PARKS, pin = new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : P[Math.floor(Math.random() * P.length)].id;
     const key = `derby-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`;
-    game = { mode: "derby", key, sc: PIT.derby.setup(key), gs: PIT.derby.newState(), log: [], day: null, auto: false, idle: 0 };
+    game = { mode: "derby", key, sc: PIT.derby.setup(key), gs: PIT.derby.newState(), log: [], day: null, auto: false, idle: 0 }; drop("derby");
     setNo("Derby", S.parks.byId[pk].name); $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
     if (field) { field.setDay("DERBY"); field.jersey = String(jerseyNum()); }
     cur = null; show("play"); setupSwing({ first: true });
   }
   function setupSwing(o) {
     o = o || {}; clearTimeout(autoT);
+    hold();
     const gs = game.gs, ab = PIT.derby.nextAB(game.sc, gs), b = derbyBest();
     cur = { ab, derby: true, sit: "", power: true, lift: true, input: null, out: null, sfx: {}, slow: 0.72 };
     app.dataset.side = "derby"; setPhase("idle", !o.first); paused = null;
@@ -563,15 +605,15 @@
     if (o.first) {
       wipe("Derby", S.parks.byId[game.sc.park].name);
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
-      setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach("Home Run Derby", `Ten outs at ${S.parks.byId[game.sc.park].name}. Anything that isn't a home run is an out; letting one go by is free. Every fifth pitch is a gold ball worth two. Swing on time, a touch under the ball.${b.best ? ` Your best is ${b.best}.` : ""}`, () => {}, "Step in"); }, reduceMQ.matches ? 0 : 900);
+      setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach("Home Run Derby", `Ten outs at ${S.parks.byId[game.sc.park].name}. Anything that isn't a home run is an out; letting one go by is free. Every fifth swing is at a gold ball, worth two points. Swing on time, a touch under the ball.${b.best ? ` Your best is ${b.best} point${b.best === 1 ? "" : "s"}.` : ""}`, () => {}, "Step in"); }, reduceMQ.matches ? 0 : 900);
     } else if (game.auto) autoT = setTimeout(() => { if (phase === "idle" && cur && cur.ab === ab && !document.hidden && !document.querySelector("dialog[open]")) throwPitch(); }, 450);
   }
   function renderDerby() {
     const gs = game.gs, left = PIT.derby.OUTS - gs.outs, ab = cur.ab;
-    $("dbHr").textContent = gs.score; $("dbFar").textContent = gs.far || "–"; $("ptsLbl").textContent = "HR"; $("ptsNum").textContent = gs.score;
+    $("dbHr").textContent = gs.hr; $("dbPts").textContent = gs.score; $("dbFar").textContent = gs.far || "–"; $("ptsLbl").textContent = "PTS"; $("ptsNum").textContent = gs.score;
     $("dbOuts").innerHTML = Array.from({ length: PIT.derby.OUTS }, (_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("");
     $("dbOutsT").textContent = `${left} out${left === 1 ? "" : "s"} left`;
-    $("dbNote").innerHTML = ab.gold ? "<b>Gold ball.</b> This one's worth two." : gs.run >= 3 ? `<b>${gs.run} in a row.</b> Stay on it.` : "Tap just under the ball as it crosses the plate.";
+    $("dbNote").innerHTML = ab.gold ? "<b>Gold ball.</b> A homer is worth two points." : gs.run >= 3 ? `<b>${gs.run} in a row.</b> Stay on it.` : "Tap just under the ball as it crosses the plate.";
     $("dbNote").classList.toggle("is-gold", !!ab.gold);
   }
   function derbyFinal() {
@@ -579,7 +621,7 @@
     if (!game.counted) { game.counted = true; game.was = was; game.rec = rec; game.recFar = far; store.derby = { best: Math.max(was.best, gs.score), far: Math.max(was.far, gs.far) }; save(); }
     const hid = (ids, v) => ids.forEach((id) => { $(id).hidden = v; });
     $("dTitle").textContent = "Home Run Derby"; $("dAvg").textContent = `At ${S.parks.byId[game.sc.park].name}.`;
-    const end = $("dEnding"); end.textContent = game.rec ? (game.was.best ? "New personal best" : "First score on the board") : gs.score === game.was.best && gs.score ? "Matched your best" : `Your best: ${game.was.best}`; end.className = game.rec ? "is-hr" : "";
+    const end = $("dEnding"); end.textContent = game.rec ? (game.was.best ? "New personal best" : "First score on the board") : gs.score === game.was.best && gs.score ? "Matched your best" : `Your best: ${game.was.best} points`; end.className = game.rec ? "is-hr" : "";
     hid(["dRank", "dBox", "dEmoji", "dKey", "dStamp", "dRival", "dPro", "recapCoach", "breakdown", "dLadder", "dStatsBtn", "copyBtn", "dRef"], true);
     $("dLine").textContent = `${gs.hr} homer${gs.hr === 1 ? "" : "s"} · longest ${gs.far || 0} ft · ${gs.bestRun} in a row`;
     $("dLike").textContent = gs.score >= 20 ? "They're still finding baseballs in the parking lot." : gs.score >= 12 ? "That's a trophy round." : gs.score >= 6 ? "Good round. The gold balls are where it gets big." : "Warning track power tonight. Wait for the ball to reach the plate.";
@@ -587,8 +629,7 @@
     $("shareBtn").textContent = "Play again"; $("shareBtn").dataset.text = ""; $("shareMsg").textContent = "";
     document.querySelector(".dg-day-btns").classList.remove("has-copy", "is-tut"); document.querySelector(".dg-day-btns").classList.add("is-two");
     show("day"); $("dots").innerHTML = ""; tick();
-    $("dScore").textContent = "0"; countTo($("dScore"), gs.score, 1200); $("dScore").nextElementSibling.textContent = gs.score === 1 ? " homer" : " homers";
-    if (gs.score !== gs.hr) $("dScore").nextElementSibling.textContent = " points";
+    $("dScore").textContent = "0"; countTo($("dScore"), gs.score, 1200); $("dScore").nextElementSibling.textContent = gs.score === 1 ? " point" : " points";
     if (stage) { stage.board({ big: String(gs.score), sub: game.rec ? "NEW BEST" : "HOME RUN DERBY" }); if (game.rec && !reduceMQ.matches) { stage.fireworks(); SND.play("boom"); } SND.play("roar", game.rec); }
     $("day").focus({ preventScroll: true }); say(`Home Run Derby over. Score ${gs.score}. ${end.textContent}.`);
   }
@@ -622,11 +663,11 @@
   /* ---------- one pitch ---------- */
   function setupPitch(o) {
     o = o || {};
-    clearTimeout(autoT);
+    clearTimeout(autoT); hold();
     const tut = game.mode === "tutorial", showc = game.mode === "showcase";
     const ab = tut ? tutAB(game.ti) : showc ? showcaseAB() : rules().nextAB(game.sc, game.gs);
     const newBatter = !cur || cur.top || cur.ab.bi !== ab.bi || o.first;
-    const pk = game.picks || store; // practice keeps its own guess and swing for the whole game; the daily game saves them
+    const pk = game.picks || (game.mode === "daily" ? store : Object.assign({}, store, { sit: "" })); // practice keeps its own guess and swing for the whole game; the daily game saves them
     cur = { ab, sit: tut || showc ? "" : pk.sit || "", power: tut || showc ? true : pk.power !== false, lift: showc || (!tut && pk.power !== false && !!pk.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
     app.dataset.side = ""; $("ptsLbl").textContent = "PTS";
     setPhase("idle"); paused = null; $("broadcast").hidden = true;
@@ -691,7 +732,7 @@
     const nudge = live && game.mode !== "tutorial" && !!want && swingName() !== want;
     if (cur.top) { $("pTypes").querySelectorAll("button").forEach((b) => { b.disabled = !live; }); $("pad").classList.toggle("is-off", !live); }
     else $("sitQ").hidden = !ap;
-    if (ap) $("sitQ").innerHTML = `${esc(ap.q)} <b>+15 if you pick it</b>`;
+    if (ap) $("sitQ").innerHTML = `${esc(ap.q)}${isInn() ? "" : " <b>+15 if you pick it</b>"}`;
     document.querySelectorAll(".dg-swb").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.swing === swingName())); b.disabled = !live;
       const n = nudge && b.dataset.swing === want; b.classList.toggle("is-nudge", n);
@@ -908,7 +949,7 @@
     else if (r.kind === "F") { call = "Foul ball"; color = "#ffb84d"; }
     else if (r.kind === "DP") { call = "Double play"; color = "#ff5f56"; }
     else { call = r.label === "Sacrifice fly" ? "Sac fly" : r.label === "RBI groundout" ? "RBI out" : "Out"; color = "#9aa6c4"; }
-    if (r.walkoff) sub = `${S.HIT[r.kind] || (r.kind === "BB" ? "Walk" : r.banner)}${r.dist && S.HIT[r.kind] ? ` · ${r.dist} ft` : ""} · ${cur.out.gs.us}-${cur.out.gs.them}`;
+    if (r.walkoff) sub = `${S.HIT[r.kind] || walkoffBy(r).replace(/^./, (c) => c.toUpperCase()).replace("Run, on a", "On a")}${r.dist && S.HIT[r.kind] ? ` · ${r.dist} ft` : ""} · ${cur.out.gs.us}-${cur.out.gs.them}`;
     else if (r.dist && r.kind !== "F") sub = `${r.dist} ft${r.ev ? ` · ${Math.round(r.ev)} mph` : ""}${r.la != null ? ` · ${Math.round(r.la)}°` : ""}`; // the launch angle shows what aiming under or over did
     else sub = `${ab.pitch.mph} mph ${S.PITCHES[ab.pitch.t].short}`;
     const top = !!cur.top, derby = !!cur.derby;
@@ -1017,7 +1058,7 @@
       // lesson 3 is about aiming under the ball: it passes only when the tap was under the ball and it went up in the air
       const lifted = cur.input && cur.input.action === "swing" && cur.input.under != null && cur.input.under > 0.05 && r.la != null && r.la >= 10 && r.la <= 30;
       const L = TUT[game.ti], good = game.ti === 1 ? !cur.input || cur.input.action === "take" : game.ti === 2 ? lifted : r.hit || (r.ev && r.ev >= 88) || r.kind === "OUT";
-      const msg = L.after ? (good ? L.after.good : L.after.bad) : r.hit ? `${r.banner}! You read it, timed it and hit it. You're ready.` : `${r.banner}. Changeups take patience: the blue streak means wait a beat longer. You're ready for the real thing.`;
+      const msg = L.after ? (good ? L.after.good : game.ti === 2 && r.hit ? "Nice hit. That one was level, though: tap just under the ball to lift it." : L.after.bad) : r.hit ? `${r.banner}! You read it, timed it and hit it. You're ready.` : `${r.banner}. Changeups take patience: the blue streak means wait a beat longer. You're ready for the real thing.`;
       const last = game.ti === TUT.length - 1;
       coach(r.banner, msg, () => { if (last) { store.tutorialDone = true; save(); showDay(); } else { game.ti++; setupPitch({ first: false }); } }, last ? "Finish" : "Next lesson");
       return;
@@ -1400,12 +1441,14 @@
     if (i.action === "swing" && r.la != null && r.la > 42) return `<b>Tip:</b> under it. Tap closer to the ball (or a touch above it) for a line drive.`;
     return `It was a <b>${last.ab.pitch.mph} mph ${P.name.toLowerCase()}</b>, ${where(last.ab.pitch)}.`;
   }
+  // what won it, in words: a fly ball or a grounder can bring in the winning run too
+  const walkoffBy = (r) => r.kind === "BB" ? "walk" : S.HIT[r.kind] ? S.HIT[r.kind].toLowerCase() : r.kind === "DP" ? "run, on a double play" : r.label === "Sacrifice fly" ? "sac fly" : "groundout";
   function showResult() {
     setPhase("result");
     const pas = paOf(game.log), pa = pas[pas.length - 1], last = pa[pa.length - 1], r = last.res, gs = game.gs;
     const pts = pa.reduce((a, e) => a + e.pts, 0);
     const banner = $("rBanner");
-    banner.textContent = r.walkoff ? `Walk-off ${r.kind === "BB" ? "walk" : (S.HIT[r.kind] || r.banner).toLowerCase()}!` : r.banner;
+    banner.textContent = r.walkoff ? `Walk-off ${walkoffBy(r)}!` : r.banner;
     banner.className = "dg-r-banner" + (r.walkoff || r.kind === "HR" ? " is-tank" : r.hit || r.kind === "BB" ? "" : " is-bad");
     $("rPts").textContent = "0";
     const bits = [r.label];
@@ -1416,8 +1459,8 @@
     if (tieOf(pa)) bits.push(`+${tieOf(pa)} for tying it up`);
     $("rLine").textContent = bits.join(" · ");
     $("rPitches").innerHTML = pa.map(pitchWord).join("");
-    const left = isInn() && (gs.over || gs.half === "done") ? (gs.over ? `Final: ${gs.us}-${gs.them}. ${inningsLine(gs)}.` : `Three outs. ${gs.us === gs.them ? "Tied" : gs.us > gs.them ? "You lead" : "You trail"} ${Math.max(gs.us, gs.them)}-${Math.min(gs.us, gs.them)} after ${gs.inn}.`)
-      : gs.over ? (gs.end === "win" ? `Final: ${gs.us}-${gs.them}. You walked it off.` : gs.end === "tie" ? `Three outs, but you tied it ${gs.us}-${gs.them}. Extra innings.` : gs.us === gs.them ? `Three outs, still tied ${gs.us}-${gs.them}. No walk-off today.` : `Three outs. Final: ${gs.them}-${gs.us}.`)
+    const left = isInn() && (gs.over || gs.half === "done") ? (gs.over ? `Final: ${gs.us}-${gs.them}. ${inningsLine(gs)}.` : `Three outs. ${gs.us === gs.them ? "Tied" : gs.us > gs.them ? "You lead" : "You trail"} ${Math.max(gs.us, gs.them)}-${Math.min(gs.us, gs.them)} after the ${ordinal(gs.inn)}.`)
+      : gs.over ? (gs.end === "win" ? `Final: ${gs.us}-${gs.them}. You walked it off.` : gs.end === "tie" ? `Three outs, but you tied it ${gs.us}-${gs.them}. The bullpen takes it from here.` : gs.us === gs.them ? `Three outs, still tied ${gs.us}-${gs.them}. No walk-off today.` : `Three outs. Final: ${gs.them}-${gs.us}.`)
       : `Now: ${gs.outs} out${gs.outs === 1 ? "" : "s"}, ${gs.runners.some(Boolean) ? ["first", "second", "third"].filter((_, i) => gs.runners[i]).join(" and ").replace(/^/, "runner" + (gs.runners.filter(Boolean).length > 1 ? "s on " : " on ")) : "bases empty"}, ${gs.us === gs.them ? "tied" : gs.us > gs.them ? `up ${gs.us - gs.them}` : `down ${gs.them - gs.us}`}.`;
     $("rNote").innerHTML = `${tipFor(pa)}<br><span class="dg-r-now">${esc(left)}</span>`;
     const i = last.inp;
@@ -1430,7 +1473,7 @@
     film();
     if (stage && !reduceMQ.matches) stage.shot("orbit", { a0: (pas.length * 1.7) % 6 });
     $("result").focus({ preventScroll: true });
-    say(`${banner.textContent}. ${pts} points. ${r.label}. ${left}`);
+    say(`${banner.textContent}. ${isInn() ? "" : `${pts} points. `}${r.label}. ${left}`);
   }
   function film() {
     cancelAnimationFrame(filmT);
@@ -1515,7 +1558,7 @@
   }
   function showDay() {
     const go = () => {
-      setPhase("idle"); cur = null; clearTimeout(autoT); $("aim").style.opacity = $("ring").style.opacity = 0;
+      setPhase("idle"); cur = null; clearTimeout(autoT); hold(); $("aim").style.opacity = $("ring").style.opacity = 0;
       if (isDerby()) return derbyFinal();
       const tut = game.mode === "tutorial";
       const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.day && game.day.done ? endOf(game.day) : game.gs.end);
@@ -1538,6 +1581,7 @@
       const pas = paOf(log);
       $("dEmoji").innerHTML = pas.map((pa, i) => `<span style="animation-delay:${0.5 + i * 0.12}s">${pa.map((e) => S.emoji(e.res)).join("")}</span>`).join(" ");
       $("dEmoji").setAttribute("aria-label", pas.map((pa, i) => `Batter ${i + 1}: ${pa[pa.length - 1].res.banner}`).join(", "));
+      $("breakdown").firstElementChild.textContent = inns ? "Your at-bats" : "At-bats & points";
       $("dEmoji").setAttribute("role", "img");
       $("dKey").hidden = $("dEmoji").hidden = tut || inns; // a whole game's squares fill the card: the line score says it better
       $("dKey").innerHTML = S.EMOJI_KEY.map(([e, w]) => `<span>${e} ${w}</span>`).join(" · "); // each square stays with its word
@@ -1546,7 +1590,7 @@
       $("dStamp").hidden = !stamp; if (stamp) $("dStamp").innerHTML = `New passport stamp: <b>${esc(S.parks.byId[pk].name)}</b>`;
       const PART = [["hits", "Hits"], ["runs", "Runs"], ["hard", "Hard-hit"], ["walk", "Walks"], ["prod", "Productive outs"], ["foul", "Two-strike fouls"], ["read", "Read it"], ["smart", "Smart swings"], ["win", "Win"], ["tie", "Tie"], ["other", "Other"]];
       const parts = {}; for (const e of log) { const p = S.ptsParts(e.res, e.pts); for (const q in p) parts[q] = (parts[q] || 0) + p[q]; }
-      $("dParts").hidden = tut; $("dParts").innerHTML = tut ? "" : '<span class="dg-sr">Where your points came from: </span>' + (PART.filter(([q]) => parts[q]).map(([q, w]) => `<span><b>${parts[q]}</b> ${w}</span>`).join("") || "<span>No points this time</span>");
+      $("dParts").hidden = tut || inns; $("dParts").innerHTML = tut ? "" : '<span class="dg-sr">Where your points came from: </span>' + (PART.filter(([q]) => parts[q]).map(([q, w]) => `<span><b>${parts[q]}</b> ${w}</span>`).join("") || "<span>No points this time</span>");
       const df = isDay ? diffOf(game.key) : null;
       $("dRef").hidden = !df; if (df) $("dRef").textContent = `${df.line}. Simulated hitters average about ${Math.round(df.avg / 10) * 10} today; the top 10% reach ${Math.round(df.top / 10) * 10}.`;
       const vs = isDay && rival && rival.no === no ? rival : null;
@@ -1733,6 +1777,9 @@
   $("freeBtn").addEventListener("click", startPractice);
   $("innBtn").addEventListener("click", startInnings);
   $("derbyBtn").addEventListener("click", startDerby);
+  $("heldInn").addEventListener("click", () => pickUp("innings"));
+  $("heldDerby").addEventListener("click", () => pickUp("derby"));
+  addEventListener("pagehide", () => { if (game && app.dataset.screen === "play") hold(); });
   $("pTypes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pickType(b.dataset.t); });
   { let drag = false; const pad = $("pad");
     pad.addEventListener("pointerdown", (e) => { if (e.button > 0 || phase !== "idle") return; e.preventDefault(); drag = true; try { pad.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } padAt(e); SND.play("click"); });
@@ -1817,6 +1864,7 @@
     if (!isDerby() && (phase === "windup" || phase === "flight" || phase === "after")) return; // finish the pitch first (the derby's pitches never stop coming)
     if (paused) return;
     cancelAnimationFrame(filmT); clearTimeout(autoT);
+    if (app.dataset.screen !== "home") hold();
     dropCrack(); cur = null; setPhase("idle"); $("ptsLbl").textContent = "PTS"; $("aim").style.opacity = $("ring").style.opacity = 0; $("coach").hidden = true; $("result").hidden = true;
     show("home"); renderHome();
     $("playBtn").focus({ preventScroll: true });

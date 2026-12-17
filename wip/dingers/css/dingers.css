@@ -771,7 +771,7 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 @media(max-height:480px) {
   .dg-lower { padding:4px 20px 4px 8px; }
   .dg-lower strong { font-size:18px; }
-  .dg-lower small,.dg-lower span { font-size:9px; }
+  .dg-lower small,.dg-lower span { font-size:12px; line-height:1.15; }
 }
 /* The cutaway carries its own score. Keep the pre-play count out of frame. */
 #play:has(#broadcast:not([hidden])) :is(#sit,#sitHands,#abTag,#pstrip) { visibility:hidden; }
@@ -808,11 +808,11 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-pad .a { fill: none; stroke: var(--pc); stroke-width: 7; stroke-linecap: round; }
 .dg-aim { position: absolute; z-index: 2; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid var(--pc, #fff); box-shadow: 0 0 0 2px rgba(8, 12, 26, .7), inset 0 0 0 2px rgba(8, 12, 26, .7); pointer-events: none; opacity: 0; }
 .dg-aim::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--pc, #fff); }
-.dg-derby { grid-template-columns: 1fr 1fr; gap: 8px; }
+.dg-derby { grid-template-columns: 1fr 1fr 1.25fr; gap: 8px; }
 .dg-derby p { margin: 0; }
-.dg-d-hr, .dg-d-far { display: grid; gap: 3px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid var(--edge); }
+.dg-d-hr, .dg-d-pts, .dg-d-far { display: grid; gap: 3px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid var(--edge); }
 .dg-derby b { font: 800 34px/1 var(--display); font-variant-numeric: tabular-nums; }
-.dg-d-hr b { color: var(--gold); }
+.dg-d-pts b { color: var(--gold); }
 .dg-derby span { font: 700 var(--fs-sm)/1 var(--display); letter-spacing: calc(.06em*var(--ls,1)); text-transform: uppercase; color: var(--dim); }
 .dg-d-outs { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dg-d-outs .pips { display: flex; gap: 6px; }
@@ -837,3 +837,24 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 @media (max-width: 380px) { .dg-pt { padding: 6px 7px; } .dg-pt .nm { font-size: var(--fs-sm); } }
 @media (max-width: 340px) { .dg-pad { width: 104px; } .dg-pt { padding: 6px 5px; } .dg-pt .nm { letter-spacing: 0; } }
 @media (max-width: 480px) { .dg-day-btns:not(.is-two) > * { padding-inline: 8px; } }
+
+/* a game you left, ready to pick up */
+.dg-held { display: grid; gap: 8px; }
+.dg-held[hidden], .dg-held .dg-btn[hidden] { display: none; }
+.dg-held .dg-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 14px; border-color: var(--gold); text-align: left; }
+.dg-held b { font: inherit; color: var(--gold); }
+.dg-held span { font: 600 var(--fs-sm)/1.2 var(--body); letter-spacing: 0; text-transform: none; text-align: right; color: var(--ink); }
+/* three innings is decided by runs, so points stay out of it */
+[data-game="innings"] :is(.dg-pts, .dg-r-pts, .dg-day-abs .p) { display: none; }
+/* pitching cards sit over the controls, so the batter and catcher stay in view */
+[data-side="pitch"] .dg-coach { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); background: rgb(10, 14, 28); }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 521px) {
+  [data-side="pitch"] .dg-coach { left: auto; right: 16px; top: 8px; bottom: auto; width: 392px; }
+}
+@media (max-width: 600px) { .dg-call span { max-width: calc(100vw - 16px); white-space: normal; text-align: center; text-wrap: balance; } }
+@media (max-width: 559px) { [data-screen="play"] .dg-brand-w, [data-screen="day"] .dg-brand-w { display: none; } }
+@media (max-width: 359px) { .dg-menu .dg-modes { gap: 5px; } .dg-menu .dg-modes .dg-mode { font-size: var(--fs-sm); padding: 8px 2px; letter-spacing: 0; } .dg-held .dg-btn { padding: 8px 10px; } }
+/* on an upright phone the hint floats over the field: it waits while a name card is up, so the two never overlap */
+@media (max-aspect-ratio: 1/1) { #play:has(#broadcast:not([hidden])) .dg-sitq { visibility: hidden; } }
+.dg-sequence[hidden] { display: none; }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { [data-side="pitch"] .dg-coach, [data-game="innings"] .dg-coach { top: auto; bottom: 6px; max-height: calc(100% - 10px); background: rgb(10, 14, 28); } }

@@ -160,7 +160,7 @@
   const FS_LIT = `#version 300 es
   precision highp float; precision highp sampler2DShadow;
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
-  uniform vec3 uHorizon;
+  uniform vec3 uHorizon; uniform float uDiss;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAlphaTest, uWall[5];
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow; uniform mat4 uLVP;
@@ -419,6 +419,7 @@
     return c;
   }
   void main(){
+    if(uDiss>0. && fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<uDiss) discard; // a fine-grained fade
     vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; // mirrored models get a clockwise front face, so this holds for them too
     vec3 base=uColor*vC; float spec=uSpec, shin=uShin; vec3 em=uEmis; float alpha=1.;
     if(uUseTex==1 && uMode!=12){ vec4 t=texture(uTex,vU); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
@@ -782,7 +783,7 @@
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);
     gl.uniform1i(p.u("uTex"), 0);
     const order = S.sky ? [S.sky].concat(S.items) : S.items;
-    let lastMat = null;
+    let lastMat = null, diss = 0; gl.uniform1f(p.u("uDiss"), 0);
     for (const it of order) {
       if (it.hidden || it.culled) continue;
       const m = it.mat;
@@ -800,6 +801,7 @@
         lastMat = m;
       }
       gl.uniformMatrix4fv(p.u("uModel"), false, it.model);
+      if (diss !== (it.diss || 0)) gl.uniform1f(p.u("uDiss"), diss = it.diss || 0); // part-way through fading out
       gl.uniformMatrix3fv(p.u("uNM"), false, it.nm || (it.nm = M.normal(it.model)));
       if (it.flip == null || it.flipFor !== it.model) { const m = it.model; it.flipFor = m; it.flip = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]) < 0 ? -1 : 1; }
       gl.frontFace(it.flip < 0 ? gl.CW : gl.CCW);
