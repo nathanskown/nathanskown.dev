@@ -215,7 +215,19 @@
     } else if (s.name === "locker") {
       const b = this.batter ? this.batter.pos : P(-2.9, 0.4, 0), a = drift * 0.35 + 1.2, R = 11;
       eye = V.add(b, [Math.sin(a) * R, 4.2 + Math.sin(drift * 0.4) * 0.6, Math.cos(a) * R]); at = V.add(b, [0, 3.4, 0]); fov = 40;
-      const k = st.reducedMotion ? 1 : clamp(t / 1, 0, 1);
+      // Career portraits follow the posed head, including mirrored batting stances.
+      if (s.portrait && this.batter?.headW) {
+        const h = this.batter.headW, face = this.batter.faceDir || [0, 0, 1];
+        const close = s.portrait === "face", back = s.portrait === "back";
+        const ease = st.reducedMotion ? 1 : eio(clamp(t / 4, 0, 1));
+        const angle = (back ? Math.PI : 0) + (ease - .5) * .48;
+        const dir = V.rotY(V.norm([face[0], 0, face[2]]), angle);
+        const distance = (close ? 6 : 13) + (1 - ease) * 1.6;
+        at = V.add(h, [0, close ? -.56 : -2.15, 0]);
+        eye = V.add(at, V.add(V.mul(dir, distance), [0, close ? .32 : -.4, 0]));
+        fov = (close ? 27 : 34) / Math.min(1, Math.max(.72, aspect));
+      }
+      const k = s.portrait || st.reducedMotion ? 1 : clamp(t / 1, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "mug") { // a close look at one fielder's face, for the showcase pictures
       const p = s.who === "batter" ? this.batter : ((this.fielders || [])[s.who == null ? 5 : s.who] || this.batter);

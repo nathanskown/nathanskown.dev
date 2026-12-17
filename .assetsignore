@@ -37,3 +37,5 @@ data/sports/model/_sched_*
 family-handoff
 family-import-out
 .dev.vars
+# Dingers Career notes for builders
+wip/dingers/CAREER_HANDOFF.md

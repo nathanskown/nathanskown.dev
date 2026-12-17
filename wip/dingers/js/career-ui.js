@@ -1,0 +1,645 @@
+/* Dingers: Career mode screens. The rules are in career.js (and its helpers); the hub's tabs are in career-panes.js.
+   Each at-bat you play runs on the normal at-bat screen (app.js's DingersApp.careerAB) and comes back here when it's
+   over. Saved on this device only, under Career's own keys, never the daily challenge's:
+     dingers.career.v1    the career (the save carries its own version; older saves are upgraded, with a backup first)
+     dingers.career.bak   the save as it was before the last big change (an upgrade, a restore, a new career)
+     dingers.career.hall  short summaries of finished careers on this device
+     dingers.career.prefs cutscene preference
+     dingers.career.dev   the sandbox copy the preview tools use (?careerdev on this computer only) */
+(function () {
+  "use strict";
+  const C = self.DingersCareer, L = self.DingersCareerLife, W = self.DingersCareerWorld, A = self.DingersApp, S = self.DingersSim, ST = self.DingersCareerStory, P = self.DingersCareerPanes;
+  const TM = A.teams, esc = A.esc;
+  const LS = "dingers.career.v1", LSB = "dingers.career.bak", LSH = "dingers.career.hall", LSP = "dingers.career.prefs", LSD = "dingers.career.dev";
+  const $ = (id) => document.getElementById(id);
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  const json = (k, d) => { try { return JSON.parse(get(k)) || d; } catch (e) { return d; } };
+  const DEV = /[?&]careerdev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  let KEY = LS, sandbox = false, loadNote = "";
+
+  // load: an older save is backed up before it's upgraded; a save that can't be read is kept, never thrown away
+  function decode(raw) {
+    try {
+      const c = JSON.parse(raw);
+      if (![1,2].includes(c.v) || !c.season?.stats || !Array.isArray(c.season.games) ||
+          !C.LV[c.level] || typeof c.p?.name !== "string" || !c.r ||
+          (c.game && (!Array.isArray(c.game.pas) || !c.game.arms?.length)) ||
+          (c.live && (!c.game || !c.live.sc || !c.live.gs || !Array.isArray(c.live.log)))) return null;
+      return C.migrate(c);
+    } catch { return null; }
+  }
+  function load() {
+    const raw = get(LS);
+    if (!raw) return null;
+    const up = decode(raw);
+    if (!up) {
+      // Never replace a good backup with an unreadable primary save.
+      loadNote = "This career couldn't be opened. The original is still on this device.";
+      return null;
+    }
+    if (JSON.parse(raw).v < C.VERSION && put(LSB, raw)) put(LS, JSON.stringify(up));
+    return up;
+  }
+  let car = load();
+  const prefs = json(LSP, { scenes: "full" });
+  function save() {
+    if (!car) return;
+    const ok = put(KEY, JSON.stringify(car)); const w = $("crSaveWarn"); if (w) w.hidden = ok;
+  }
+  // keep a career's short story when it ends or is replaced
+  function toHall(c) { if (!c || !c.p) return; const H = json(LSH, []), s = C.summary(c); const i = H.findIndex((x) => x.id === s.id); if (i >= 0) H[i] = s; else H.push(s); if (H.length > 30) H.shift(); put(LSH, JSON.stringify(H)); }
+  const backup = () => { if (sandbox) return; const raw = get(LS); if (raw) put(LSB, raw); };
+
+  let view = null, tab = "home", form = null, offers = null, draftStep = 0, scene = null, dressedFor = "", shareView = null, note = "";
+  const ui = { sub: {}, buyAsk: null, shopMsg: "", prefs, hall: [], dev: DEV, sandbox: false, hasBackup: false };
+  const body = () => $("crBody");
+
+  /* ---------- the 3D player behind the clubhouse: your uniform and your look ---------- */
+  const SKIN_HEX = ["#c79a7c", "#a87a5b", "#7f5638", "#573a25", "#dcb293", "#b88a6a"], HAIR_HEX = ["#3a2a1e", "#1a1512", "#7a4a26", "#4e3220", "#a8916e", "#5a3a22"];
+  const lastName = (n) => String(n).trim().split(/\s+/).pop().slice(0, 12);
+  function lookP(p) { const l = p.look; return { face: { skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet } }; }
+  let portrait = "full";
+  function portraitShot() { A.shot("locker", { portrait }); }
+  function dress() {
+    if (!A.dress) return;
+    const p = car ? car.p : form && form.look ? { look: form.look } : null; if (!p) return A.dress(null);
+    const t = car ? P.lookOf(P.myTeam(car)) : TM.byId.DGR, LK = lookP(p);
+    A.dress({ team: t, opp: TM.byId.DGR, name: car ? lastName(car.p.name) : lastName(form.name || ""), num: car ? car.p.num : form.num || 27, face: LK.face, gear: LK.gear });
+    if ($("career").classList.contains("is-look")) portraitShot();
+  }
+
+  /* ---------- entry ---------- */
+  // the scoreboard over the park: your level and the year (the home screen puts its own back when you leave)
+  let boardKey = "";
+  function boardUp() { if (!A.board) return; boardKey = car ? car.level + car.stage + car.year : ""; A.board(car ? { msg: car.stage === "post" ? "OCTOBER" : C.LV[car.level].short.toUpperCase(), no: String(car.year) } : { msg: "CAREER", no: "NEW" }); }
+  function open() { view = null; A.setNo("Career"); A.show("career"); dress(); boardUp(); render(); }
+  function render() {
+    const b = body(); b.scrollTop = 0; $("career").classList.remove("is-look");
+    if (scene) return renderScene();
+    if (shareView) return renderShare();
+    if (!car) return view === "create" ? renderCreate() : view === "look" ? renderLook() : view === "college" ? renderCollege() : renderIntro();
+    if (boardKey !== car.level + car.stage + car.year) boardUp();
+    // A reload can occur after the final pitch but before Continue.
+    // Consume that saved plate appearance once, before presenting any more actions.
+    if (car.game && car.live?.gs?.over && car.live.log?.length) {
+      const { sc, gs, log } = car.live;
+      C.recordPA(car, sc, gs, log);
+      if (car.game.debut) C.finishDebut(car);
+      save();
+    }
+    const nx = C.next(car);
+    if (view === "look") return renderLook();
+    if (view === "recap" && car.last) return renderRecap();
+    if (nx.k === "scene") { car.scenes.shift(); save(); return playScene(nx.sc); }
+    if (nx.k === "choice") return renderChoice(nx.ev);
+    if (nx.k === "offers") return renderOffers(nx);
+    if (nx.k === "showcaseEnd") { C.endShowcase(car); save(); return render(); }
+    if (nx.k === "draft") return renderDraft();
+    if (nx.k === "callup") return renderCallup();
+    if (nx.k === "retired") return renderRetired();
+    if (nx.k === "winter") return renderWinter();
+    if (nx.k === "postEnd") return renderPostEnd();
+    if (nx.k === "seasonEnd") return renderSeasonEnd();
+    if (nx.k === "game" && view !== "hub") return renderGame();
+    return renderHub();
+  }
+  function head(title, kicker) { return `${sandbox ? `<p class="cr-sandbox">Sandbox copy: nothing here is saved to your real career</p>` : ""}<header class="cr-head"><p class="cr-kick">${esc(kicker || "Career")}</p><h2 id="crH" tabindex="-1">${esc(title)}</h2></header>`; }
+
+  /* ---------- a new career ---------- */
+  function renderIntro() {
+    const H = json(LSH, []);
+    body().innerHTML = `${head("Career", "New")}
+      ${loadNote ? `<p class="cr-warn">${esc(loadNote)}</p>` : ""}
+      ${loadNote && decode(get(LSB)) ? '<button type="button" class="dg-btn" data-a="recover">Restore last backup</button>' : ""}
+      <p class="cr-lead">Three games to impress the scouts. A lifetime to reach the Hall.</p>
+      <ol class="cr-steps"><li><b>Showcase</b> Three college games decide your draft spot.</li><li><b>The minors</b> Rookie ball to Triple-A. Earn each promotion: the farm director tells you exactly where you stand.</li><li><b>The big leagues</b> Full seasons, the playoff race, the postseason, awards and contracts.</li><li><b>The long run</b> Aging, a farewell season, retirement and the Hall.</li></ol>
+      <p class="cr-note">Along the way: a rival pitcher who's had your number since college, a reporter who's never impressed, a roommate with habits, sponsors, a shop, a scrapbook, trophies and cutscenes you can always skip.</p>
+      <p class="cr-note">You play the at-bats that matter. Your swing decides them, exactly like the rest of the game. Saved on this device only (backups in More, Settings). Free, and it stays free.</p>
+      <button type="button" class="dg-cta" data-a="create">Create your player</button>
+      ${H.length ? `<p class="cr-note">${H.length} earlier career${H.length > 1 ? "s" : ""} on this device: you'll find ${H.length > 1 ? "them" : "it"} in More, Hall.</p>` : ""}`;
+  }
+  function renderCreate() {
+    const f = form || (form = newForm());
+    const seg = (k, opts) => `<div class="dg-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${f[k] === v}">${l}</button>`).join("")}</div>`;
+    body().innerHTML = `${head("Create your player", "Career")}
+      <div class="cr-form">
+        <div class="cr-row2"><label>Name <input id="crName" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(f.name)}" placeholder="First Last"></label>
+        <label>Number <input id="crNum" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${esc(f.num)}" placeholder="27"></label></div>
+        <label>Hometown <input id="crTown" maxlength="24" autocomplete="off" value="${esc(f.town)}" placeholder="Your town"></label>
+        <p class="cr-lbl">Bats</p>${seg("bats", [["R", "Right"], ["L", "Left"], ["S", "Switch"]])}
+        <p class="cr-lbl">Throws</p>${seg("throws", [["R", "Right"], ["L", "Left"]])}
+        <p class="cr-lbl">Position</p><div class="cr-grid4" role="group">${C.POS.map((p) => `<button type="button" class="dg-btn" data-f="pos" data-v="${p}" aria-pressed="${f.pos === p}" aria-label="${C.POS_NAME[p]}">${p}</button>`).join("")}</div>
+        <p class="cr-lbl">Style</p><div class="cr-grid2" role="group">${Object.entries(C.STYLES).map(([k, s]) => `<button type="button" class="cr-opt" data-f="style" data-v="${k}" aria-pressed="${f.style === k}"><b>${s.name}</b><small>${s.note}</small></button>`).join("")}</div>
+      </div>
+      <p class="cr-err" id="crErr" role="alert"></p>
+      <button type="button" class="dg-cta" data-a="toLook">Next: look and personality</button>
+      <button type="button" class="dg-btn" data-a="intro">Back</button>`;
+  }
+  function newForm() { return { name: "", num: "", bats: "R", throws: "R", pos: "SS", town: "", style: "balanced", nick: "", height: 73, build: "athletic", personality: "grinder", song: ST.SONGS[0], celebrate: ST.CELEBRATIONS[0], look: { skin: 0, hair: 0, whiskers: null, eyeBlack: true, bat: "ash", gloves: "team", cleats: "black", helmet: "gloss" } }; }
+  // gear you can wear: the basics, plus anything you've bought or a sponsor sent
+  const GEAR_NAME = { gold: "Gold", chrome: "Chrome", volt: "Volt", maple: "Black maple", cherry: "Cherry" };
+  function gearOpts(k) { const base = ST.GEAR[k].slice(), own = car ? L.owned(car, k) : []; for (const v of own) if (!base.some(([x]) => x === v)) base.push([v, GEAR_NAME[v] || v.charAt(0).toUpperCase() + v.slice(1)]); return base; }
+  // look and personality: for a new player (form) or your player (from Player)
+  function renderLook() {
+    const f = car ? car.p : form, LK = f.look, edit = !!car;
+    const seg = (k, opts, o) => `<div class="dg-seg" role="group"${o && o.lbl ? ` aria-label="${o.lbl}"` : ""}>${opts.map(([v, l]) => `<button type="button" data-lk="${k}" data-v="${v}" aria-pressed="${String((k.startsWith("look.") ? LK[k.slice(5)] : f[k])) === String(v)}">${esc(l)}</button>`).join("")}</div>`;
+    const sw = (k, hex, names) => `<div class="cr-sws" role="group">${hex.map((c, i) => `<button type="button" class="cr-swb" data-lk="look.${k}" data-v="${i}" aria-pressed="${LK[k] === i}" aria-label="${names ? names[i] : `Tone ${i + 1}`}" style="--c:${c}"></button>`).join("")}</div>`;
+    $("career").classList.add("is-look");
+    if (A.hasStage) portraitShot();
+    body().innerHTML = `${head("Look and personality", edit ? "Your player" : "Career")}
+      ${A.hasStage ? `<div class="dg-seg cr-angles" role="group" aria-label="Preview angle">${[["full","Uniform"],["face","Face"],["back","Back"]].map(([id,label]) => `<button type="button" data-angle="${id}" aria-pressed="${portrait === id}">${label}</button>`).join("")}</div>` : ""}
+      <div class="cr-form">
+        <p class="cr-lbl">Personality</p><div class="cr-grid2" role="group">${Object.entries(ST.PERSONALITY).map(([k, x]) => `<button type="button" class="cr-opt" data-lk="personality" data-v="${k}" aria-pressed="${f.personality === k}"${edit ? " disabled" : ""}><b>${x.name}</b><small>${x.note}</small></button>`).join("")}</div>
+        ${edit ? `<p class="cr-note">Personality is set for the career.</p>` : ""}
+        <label>Nickname (optional) <input id="crNick" maxlength="18" autocomplete="off" spellcheck="false" value="${esc(f.nick || "")}" placeholder="Leave blank to earn one"></label>
+        <p class="cr-lbl cr-inl">Height: <b id="crHt">${P.feet(f.height)}</b></p>
+        <div class="cr-row2 cr-ht"><button type="button" class="dg-btn" data-lk="height" data-v="-1" aria-label="Shorter">−</button><button type="button" class="dg-btn" data-lk="height" data-v="1" aria-label="Taller">+</button></div>
+        <p class="cr-lbl">Build</p>${seg("build", Object.entries(ST.BUILDS))}
+        ${edit ? "" : `<p class="cr-note">Lean: a step quicker. Stocky: a bit more pop, a step slower.</p>`}
+        <p class="cr-lbl">Skin tone</p>${sw("skin", SKIN_HEX)}
+        <p class="cr-lbl">Hair</p>${sw("hair", HAIR_HEX, ST.HAIR_NAMES)}
+        <p class="cr-lbl">Face</p>${seg("look.whiskers", ST.WHISKERS.map(([v, n]) => [v || "", n]))}
+        ${seg("look.eyeBlack", [["true", "Eye black"], ["false", "No eye black"]])}
+        <p class="cr-lbl">Bat</p>${seg("look.bat", gearOpts("bat"))}
+        <p class="cr-lbl">Batting gloves</p>${seg("look.gloves", gearOpts("gloves"))}
+        <p class="cr-lbl">Cleats</p>${seg("look.cleats", gearOpts("cleats"))}
+        <p class="cr-lbl">Helmet</p>${seg("look.helmet", gearOpts("helmet"))}
+        <label class="cr-lbl" for="crSong">Walk-up song</label><select id="crSong" class="cr-sel">${ST.SONGS.map((x) => `<option${f.song === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
+        <label class="cr-lbl" for="crCele">Home run celebration</label><select id="crCele" class="cr-sel">${ST.CELEBRATIONS.map((x) => `<option${f.celebrate === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
+      </div>
+      <p class="cr-note">Looks are just for looks: only personality and build touch your ratings, and only a little.${edit ? " Gear from the shop shows up here once it's yours." : ""}</p>
+      ${edit ? `<button type="button" class="dg-cta" data-a="lookDone">Done</button>` : `<button type="button" class="dg-cta" data-a="toCollege">Next: pick a college</button><button type="button" class="dg-btn" data-a="create">Back</button>`}`;
+  }
+  function readLook() { const f = car ? car.p : form; if (!$("crNick")) return; f.nick = $("crNick").value.replace(/[<>"]/g, "").trim().slice(0, 18); f.song = $("crSong").value; f.celebrate = $("crCele").value; }
+  function readForm() { if (!$("crName")) return; form.name = $("crName").value.replace(/[^\p{L}\p{M}' .-]/gu, "").trim(); form.num = $("crNum").value.replace(/\D/g, "").slice(0, 2); form.town = $("crTown").value.replace(/[<>]/g, "").trim(); }
+  function renderCollege() {
+    if (!offers) { const r = S.rng("dingers-career-offers|" + Date.now()), by = (p) => C.COLLEGES.filter((c) => c.prestige === p).sort(() => r() - 0.5); offers = [by(3)[0], by(2)[0], by(2)[1], by(1)[0]]; }
+    body().innerHTML = `${head("Pick a college", "Scholarship offers")}
+      <p class="cr-lead">Four programs want you. Bigger programs mean more scouts, and tougher pitching.</p>
+      <div class="cr-list">${offers.map((c) => `<button type="button" class="cr-offer" data-a="college" data-v="${c.id}" style="--a:${A.fillOf(c.a)};--b:${c.b}"><span class="cr-sw" aria-hidden="true"></span><span><b>${esc(c.name)} ${esc(c.nick)}</b><small>${"★".repeat(c.prestige)}<span class="dg-sr">${c.prestige} star${c.prestige > 1 ? "s" : ""}</span> · ${esc(C.PRESTIGE[c.prestige])}</small></span></button>`).join("")}</div>
+      <button type="button" class="dg-btn" data-a="create">Back</button>`;
+  }
+
+  /* ---------- the hub: your season, five tabs ---------- */
+  const TABS = [["home", "Home"], ["player", "Player"], ["stats", "Stats"], ["club", "Clubhouse"], ["more", "More"]];
+  const chemWord = (c) => (c >= 2 ? "loved" : c >= 1 ? "liked" : c <= -2 ? "on thin ice" : c <= -1 ? "so-so" : "fine");
+  const trustWord = (t) => (t >= 2 ? "big fan" : t >= 1 ? "likes you" : t <= -2 ? "frustrated" : t <= -1 ? "unsure" : "neutral");
+  function chips() {
+    const c = [`<li><small>Fans</small><b>${Math.round(car.fans)}</b></li>`, `<li><small>Clubhouse</small><b>${chemWord(car.chem)}</b></li>`, `<li><small>${car.level === "COL" ? "Coach" : car.level === "MLB" ? "Manager" : "Front office"}</small><b>${trustWord(car.trust)}</b></li>`, `<li><small>Bank</small><b>${P.cash(car.cash)}</b></li>`];
+    if (car.rank && car.level !== "MLB") c.push(`<li><small>Prospect</small><b>${car.rank <= 100 ? `No. ${car.rank}` : "unranked"}</b></li>`);
+    return `<ul class="cr-chips">${c.join("")}</ul>`;
+  }
+  function seasonLine() { const st = car.season.stats, s = C.slash(st); return st.pa ? `${P.pct(s.avg)} / ${P.pct(s.obp)} / ${P.pct(s.slg)} · ${st.hr} HR · ${st.rbi} RBI` : "No at-bats yet this season"; }
+  function nextLabel() {
+    const se = car.season, n = se.played + 1;
+    if (car.stage === "post") { const s = W.mine(car.post, car.club); return s ? `${W.roundName(car.post, s)}, game ${s.wa + s.wb + 1}` : "October"; }
+    return car.level === "COL" ? `Showcase game ${n} of ${se.feat}` : `Featured game ${n} of ${se.feat}`;
+  }
+  function renderHub() {
+    if (dressedFor !== car.level + car.club + car.stage) { dressedFor = car.level + car.club + car.stage; dress(); boardUp(); }
+    const t = P.myTeam(car), lv = C.LV[car.level], se = car.season, col = car.level === "COL", post = car.stage === "post";
+    const g = C.preview(car), opp = g ? `${g.home ? "vs." : "at"} ${g.opp.mlb ? P.clubFull(g.opp.club) : g.opp.full}` : "";
+    const arm = g?.arms?.[0];
+    const colors = P.lookOf(t);
+    body().style.setProperty("--club-main", A.fillOf(colors.a));
+    body().style.setProperty("--club-trim", colors.b);
+    ui.hall = json(LSH, []); ui.hasBackup = !sandbox && !!get(LSB); ui.sandbox = sandbox;
+    body().innerHTML = `${head(P.teamName(t), `${car.year} · ${lv.name}${col ? "" : ` · ${se.w}-${se.l}`}`)}
+      <div class="cr-me"><span class="cr-num">#${esc(car.p.num)}</span><span><b>${esc(car.p.name)}</b><small>${car.p.nick ? `"${esc(car.p.nick)}" · ` : ""}${C.POS_NAME[car.p.pos]} · Age ${car.age} · ${L.devOverall(car)} overall</small></span></div>
+      ${note ? `<p class="cr-promo" role="status">${esc(note)}</p>` : ""}
+      ${tab === "home" ? `<p class="cr-season">${esc(seasonLine())}</p>
+      ${chips()}
+      ${car.injury ? `<p class="cr-warn">${car.injury.rest ? `On the injured list (${esc(car.injury.part)}).` : `Playing through a sore ${esc(car.injury.part)}: less pop for about ${car.injury.games} more games.`}</p>` : ""}
+      <section class="cr-next${post ? " is-gold" : ""}" aria-labelledby="crNextH"><h3 id="crNextH">${esc(nextLabel())}</h3>
+        <p class="cr-sub">${esc(opp)}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} expected` : ""}</p>
+        ${arm ? `<div class="cr-arm"><b>${g.ace ? "Rival" : "Starter"} · ${arm.ph}HP</b><strong>${esc(arm.name)}</strong><small>${esc(arm.kind)} · up to ${arm.velo + 1} mph</small></div>` : ""}
+        ${car.game ? `<button type="button" class="dg-cta" data-a="play">${car.game.i >= C.PAS ? "See the final" : "Resume game"}</button>` : `<p class="cr-sub">${col ? "Scouts in the stands. Four at-bats." : post ? "Every pitch matters now. Four at-bats." : "Four at-bats. The games in between are simulated from how you've been hitting."}</p>
+        <button type="button" class="dg-cta" data-a="play">Play the game</button>
+        <div class="cr-row2b"><button type="button" class="dg-btn" data-a="simGame">Sim this game</button>${col || post ? "" : `<button type="button" class="dg-btn" data-a="simAhead">Sim to the next big moment</button>`}</div>`}</section>` : ""}
+      <div class="dg-tabs cr-tabs" role="tablist" aria-label="Career">${TABS.map(([k, l]) => `<button type="button" role="tab" id="crTab-${k}" aria-controls="crPane" data-tab="${k}" aria-selected="${tab === k}"${tab === k ? "" : ' tabindex="-1"'}>${l}</button>`).join("")}</div>
+      <div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-${tab}">${pane()}</div>`;
+    note = "";
+  }
+  function pane() { return tab === "player" ? P.player(car, ui) : tab === "stats" ? P.stats(car, ui) : tab === "club" ? P.club(car, ui) : tab === "more" ? P.more(car, ui) : P.home(car, ui); }
+
+  /* ---------- game day ---------- */
+  function renderGame() {
+    const g = car.game, t = P.myTeam(car), live = car.live;
+    const k = g.i < C.PAS ? g.inns[g.i] : 9, sc = C.scoreAt(g, Math.min(9, k));
+    const rows = g.inns.map((inn, i) => {
+      const p = g.pas[i];
+      if (p) return `<li class="is-done"><span class="cr-pa-n">${i + 1}</span><span><b class="${p.kind === "HR" || p.walkoff ? "is-big" : ["1B", "2B", "3B", "BB"].includes(p.kind) ? "is-good" : ""}">${esc(p.banner)}</b><small>${esc(C.ord(p.inn))} inning${p.runs ? ` · ${p.runs} RBI` : ""}${p.dist ? ` · ${p.dist} ft` : ""}${p.sim ? " · simmed" : ""}</small></span></li>`;
+      if (i === g.i) return `<li class="is-now"><span class="cr-pa-n">${i + 1}</span><span><b>Up next</b><small>${esc(C.ord(inn))} inning</small></span></li>`;
+      return `<li><span class="cr-pa-n">${i + 1}</span><span><b>Later</b><small>${esc(C.ord(inn))} inning</small></span></li>`;
+    }).join("");
+    const done = g.i >= C.PAS, sc2 = done ? null : C.moment(car, g);
+    const kick = g.label || (car.level === "COL" ? `Showcase game ${car.season.played + 1} of ${car.season.feat}` : `${C.LV[car.level].name} · game ${car.season.played + 1} of ${car.season.feat}`);
+    body().innerHTML = `${head(`${g.home ? "vs" : "at"} ${g.opp.mlb ? P.clubFull(g.opp.club) : g.opp.full}`, kick)}
+      <p class="cr-score"><span>${esc(t.id || car.club || "")}</span> <b>${sc.us}</b> <span class="cr-dash">–</span> <b>${sc.them}</b> <span>${esc(g.opp.id)}</span></p>
+      <p class="cr-note cr-crowd">${(g.crowd || 0).toLocaleString("en-US")} in the stands${g.ace ? ` · ${esc(L.people(car).ace.name)} is pitching` : ""}</p>
+      <ol class="cr-pas">${rows}</ol>
+      ${done ? `<button type="button" class="dg-cta" data-a="final">See the final</button>` : live ? `<p class="cr-sit">You left in the middle of this at-bat (count ${live.gs.b}-${live.gs.s}).</p><button type="button" class="dg-cta" data-a="resume">Finish the at-bat</button>` : `
+        <p class="cr-sit"><b>${esc(sc2.title)}</b>${esc(sc2.goal)}. ${esc(sc2.pitcher)} on the mound, a ${sc2.ph === "R" ? "righty" : "lefty"} up to ${sc2.velo + 1} mph.</p>
+        <button type="button" class="dg-cta" data-a="stepIn">Step in</button>
+        <button type="button" class="dg-btn" data-a="simPA">Let the sim bat for you</button>`}
+      <button type="button" class="dg-btn" data-a="hub">Back to the clubhouse</button>`;
+  }
+  function stepIn() { const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); }
+  function play(live) {
+    const g = car.game, t = P.myTeam(car), LK = lookP(car.p);
+    A.careerAB({ sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear });
+  }
+  // the at-bat screen calls these
+  function pitched(game) { if (!car || !car.live || car.live.sc.key !== game.sc.key) return; car.live.gs = game.gs; car.live.log = game.log; save(); }
+  function left(game) {
+    const r = game.log[game.log.length - 1].res, g = car.game;
+    if (g && g.debut) return "Your first big league at-bat is in the books.";
+    if (r.walkoff) return g && g.post ? "You walked it off. In October." : "You walked it off!";
+    const sc = C.scoreAt(g, g.inns[g.i]), us = sc.us + (r.runs || 0);
+    return `${g.i + 1 < C.PAS ? `Back to the dugout. ${C.PAS - g.i - 1} at-bat${C.PAS - g.i - 1 === 1 ? "" : "s"} left.` : "That's your last at-bat of the game."} Score: ${us}-${sc.them}.`;
+  }
+  function paDone(game) {
+    if (!car || !car.game) return A.goHome();
+    C.recordPA(car, game.sc, game.gs, game.log);
+    if (car.game.debut) { C.finishDebut(car); save(); A.leave(); return open(); }
+    save(); A.leave(); dressedFor = ""; open();
+  }
+
+  /* ---------- after the game ---------- */
+  function finish() { const rc = C.finishGame(car); save(); view = "recap"; render(); return rc; }
+  const celeWord = (c) => ({ "Bat flip": "Bat flip: launched. The pitcher is still watching it.", "Slow trot": "The slow trot. You may have stopped to look at the scoreboard.", "Point to the sky": "A point to the sky rounding third.", "Helmet tap": "A helmet tap at the plate: all business.", "Dugout dance": "The dugout dance. Even the bat boy joined in." })[c] || "";
+  function renderRecap() {
+    const g = car.last, Ln = g.line, bt = g.between, bl = bt && bt.line.g ? bt.line : null, ser = g.series;
+    const hl = car.news.find((n) => n.n === car.n && n.by), pr = g.promo;
+    const promo = pr && pr.to ? (pr.to === "MLB" ? (pr.recall ? "Recalled: you're back in the big leagues." : "You're going to the big leagues.") : `${pr.skip ? "Skipping a level! " : ""}Promoted to ${C.LV[pr.to].name}: the ${C.affiliate(car.club, pr.to).full}.`) : null;
+    const down = (pr && pr.down) || (g.option && g.option.down);
+    body().innerHTML = `${head(g.won ? "Win" : "Loss", `${g.label ? g.label + " · " : ""}Final${g.extra ? ` in ${g.extra}` : ""}${g.walkoff ? " · walk-off" : ""}`)}
+      <p class="cr-score"><span>${g.home ? "vs" : "at"} ${esc(g.opp)}</span> <b>${g.us}</b><span class="cr-dash">–</span><b>${g.them}</b></p>
+      ${ser ? `<p class="cr-promo${ser.over && !ser.won ? " is-out" : ""}">${esc(ser.name)}: ${ser.over ? (ser.won ? `you win it, ${ser.wa}-${ser.wb}` : `eliminated, ${ser.wa}-${ser.wb}`) : ser.wa === ser.wb ? `tied ${ser.wa}-${ser.wb}` : ser.wa > ser.wb ? `you lead ${ser.wa}-${ser.wb}` : `you trail ${ser.wa}-${ser.wb}`}</p>` : ""}
+      <p class="cr-season"><b>You:</b> ${esc(P.lineWord(Ln))}</p>
+      ${hl ? `<p class="cr-headline">${esc(hl.t)}<small>${esc(L.REPORTERS[hl.by] ? L.REPORTERS[hl.by].name : "")}</small></p>` : ""}
+      <p class="cr-quote">${esc(g.scouts)}</p>
+      ${Ln.hr ? `<p class="cr-note">${esc(celeWord(car.p.celebrate))}</p>` : ""}
+      ${(g.daily || []).map((d) => `<p class="cr-promo">Daily goal done: ${esc(d.t)} (${esc(d.rw.t)})</p>`).join("")}
+      ${bl ? `<p class="cr-note">Over the next ${bl.g} games (simulated): ${esc(P.lineWord(bl))}. The team went ${bt.w}-${bt.l}.</p>` : ""}
+      ${promo ? `<p class="cr-promo">${esc(promo)}</p>` : ""}
+      ${down ? `<p class="cr-warn">Sent down to ${esc(C.LV[down].name)} to get right. Promotion readiness starts fresh there.</p>` : ""}
+      ${g.deal ? `<p class="cr-warn">Traded to the ${esc(P.clubFull(g.deal.to))}.</p>` : ""}
+      ${pr && pr.stay && car.ready ? `<p class="cr-note">Promotion readiness: ${car.ready.pct}%${car.ready.hist.length > 1 ? ` (${car.ready.pct >= car.ready.hist[car.ready.hist.length - 2] ? "up" : "down"} from ${car.ready.hist[car.ready.hist.length - 2]}%)` : ""}.</p>` : ""}
+      <h3 class="cr-h3">Before the next game: pick a focus</h3>
+      <div class="cr-grid2" role="group">${C.TRAIN.map(([k, n, note]) => `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`;
+    const h = $("crH"); if (h) h.focus({ preventScroll: true });
+  }
+  // sim featured games until something worth stopping for: a choice, an offer, a move, the end of the season
+  function simAhead() {
+    let n = 0; const tot = C.blank(); let w = 0, why = "";
+    while (n < 6) {
+      const nx = C.next(car); if (nx.k !== "schedule" || car.stage === "post") break;
+      const g = C.startGame(car); while (g.i < C.PAS) C.simPA(car, g);
+      const rc = C.finishGame(car); n++; C.add(tot, rc.line); if (rc.won) w++;
+      C.train(car, ["con", "pow", "eye"][car.n % 3]);
+      if (rc.promo && (rc.promo.to || rc.promo.down)) { why = rc.promo.to ? `Promoted to ${C.LV[rc.promo.to].name}.` : `Sent down to ${C.LV[rc.promo.down].name}.`; break; }
+      if (rc.deal) { why = `Traded to the ${P.clubFull(rc.deal.to)}.`; break; }
+      if (rc.option) { why = "Sent down to Triple-A."; break; }
+      if (rc.line.hr >= 2 || rc.walkoff) { why = rc.walkoff ? "A walk-off!" : "A two-homer game."; break; }
+    }
+    note = n ? `Simmed ${n} featured game${n > 1 ? "s" : ""} (${w}-${n - w}): ${P.lineWord(tot)}. ${why}` : "";
+    save(); view = null; render();
+  }
+
+  /* ---------- the story's choices, and offers ---------- */
+  function renderChoice(ev) {
+    body().innerHTML = `${head(ev.title, "Decision")}
+      <p class="cr-lead">${esc(ev.text)}</p>
+      ${ev.story ? chips() : ""}
+      <div class="cr-list">${ev.choices.map(([k, l, nt]) => `<button type="button" class="cr-opt" data-a="choose" data-id="${ev.id}" data-v="${k}"><b>${esc(l)}</b><small>${esc(nt)}</small></button>`).join("")}</div>`;
+  }
+  const yrs = (n) => `${n} year${n === 1 ? "" : "s"}`;
+  function offerCard(o, i) {
+    const tot = o.salary * o.years + (o.bonus || 0);
+    return `<li class="cr-deal${o.rec ? " is-rec" : ""}"><p class="cr-deal-club">${esc(P.clubFull(o.club))}${o.home ? " <small>your club</small>" : ""}</p>
+      <p class="cr-deal-money">${C.money(o.salary)} a year · ${yrs(o.years)}</p>
+      <ul class="cr-list-plain"><li>Total: ${C.money(tot)}${o.bonus ? `, including a ${C.money(o.bonus)} signing bonus` : ""}</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
+      ${o.rec ? `<p class="cr-quote">${esc(L.people(car).agent.name)}: "${esc(o.rec)}"</p>` : ""}
+      ${i != null ? `<button type="button" class="dg-cta" data-a="offer" data-v="${i}">Sign with the ${esc(TM.byId[o.club].name)}</button>` : ""}</li>`;
+  }
+  function renderOffers(nx) {
+    const o = nx.list[0], ag = L.people(car).agent.name;
+    if (nx.kind === "spons") return void (body().innerHTML = `${head(o.brand, "Sponsorship offer")}
+      <p class="cr-lead">${esc(o.brand)} (${esc(o.what.toLowerCase())}) wants you: ${C.money(o.pay)} a season for ${yrs(o.years)}.</p>
+      ${o.gear ? `<p class="cr-note">Their gear comes with the deal: you'd wear it, in place of anything you bought that does the same job.</p>` : ""}
+      <p class="cr-quote">${esc(ag)}: "${o.pay >= 100000 ? "This is real money. Take it." : "Small, but it's a start. Could push for a little more."}"</p>
+      <div class="cr-list"><button type="button" class="cr-opt" data-a="offer" data-v="yes"><b>Sign it</b><small>${C.money(o.pay)} a season</small></button>
+      <button type="button" class="cr-opt" data-a="offer" data-v="haggle"><b>Ask for more</b><small>Maybe 25% more. Maybe they walk</small></button>
+      <button type="button" class="cr-opt" data-a="offer" data-v="no"><b>Turn it down</b><small>Keep your name off it</small></button></div>`);
+    if (nx.kind === "arb") return void (body().innerHTML = `${head("Arbitration", `${car.year} winter · ${car.svc} big league seasons`)}
+      <p class="cr-lead">The club offers ${C.money(o.salary)} for next season. You've asked for ${C.money(o.ask)}. Settle, or let an arbitrator pick one number or the other.</p>
+      <p class="cr-quote">${esc(ag)}: "${esc(o.rec)}"</p>
+      <div class="cr-list"><button type="button" class="cr-opt" data-a="offer" data-v="take"><b>Take the club's number</b><small>${C.money(o.salary)}, no hard feelings</small></button>
+      <button type="button" class="cr-opt" data-a="offer" data-v="hearing"><b>Go to a hearing</b><small>${C.money(o.ask)} or ${C.money(o.salary)}. The front office will remember</small></button></div>`);
+    if (nx.kind === "ext") return void (body().innerHTML = `${head("A contract extension", `${car.year} winter`)}
+      <p class="cr-lead">The ${esc(TM.byId[o.club].name)} want to lock you up before free agency.</p><ul class="cr-deals">${offerCard(o)}</ul>
+      <div class="cr-list"><button type="button" class="cr-opt" data-a="offer" data-v="yes"><b>Sign the extension</b><small>Security, and a bonus now</small></button>
+      <button type="button" class="cr-opt" data-a="offer" data-v="haggle"><b>Push for 10% more</b><small>They might say yes. They might walk away</small></button>
+      <button type="button" class="cr-opt" data-a="offer" data-v="no"><b>Bet on yourself</b><small>Play it out and see what the market says</small></button></div>`);
+    if (nx.kind === "fa") return void (body().innerHTML = `${head("Free agency", `${car.year} winter · ${nx.list.length} offers`)}
+      <p class="cr-lead">You're a free agent. ${esc(ag)} has the offers lined up. Money, years, your role and a chance to win: you choose.</p>
+      <ul class="cr-deals">${nx.list.map((x, i) => offerCard(x, i)).join("")}</ul>`);
+    body().innerHTML = `${head("Offers", "Winter")}<button type="button" class="dg-cta" data-a="hub">Back</button>`;
+  }
+
+  /* ---------- the season's end, October, the winter, retirement ---------- */
+  function renderSeasonEnd() {
+    const se = car.season, s = C.slash(se.stats), mlb = car.level === "MLB";
+    const r = mlb && car.league ? W.race(car.league) : null;
+    body().innerHTML = `${head(mlb ? "The regular season is over" : "Season over", `${se.year} · ${esc(se.team)}`)}
+      <p class="cr-season">${P.pct(s.avg)} / ${P.pct(s.obp)} / ${P.pct(s.slg)} · ${se.stats.hr} HR · ${se.stats.rbi} RBI · ${se.stats.g} games</p>
+      <p class="cr-note">Team record: ${se.w}-${se.l}.${r ? (r.in ? ` You're in: the No. ${r.seed} seed.` : " Not enough to make the playoffs.") : " Over the winter you'll grow a little, most of all while you're young."}</p>
+      <button type="button" class="dg-cta" data-a="nextSeason">${mlb ? (r && r.in ? "On to October" : "On to the winter") : `On to ${se.year + 1}`}</button>`;
+  }
+  function renderPostEnd() {
+    const P0 = car.post, won = P0 && P0.champ === car.club, pl = car.season.postLine || C.blank();
+    body().innerHTML = `${head(won ? "World champions" : "October's over", `${car.year} postseason`)}
+      <p class="cr-lead">${won ? `The ${esc(P.clubFull(car.club))} win the World Series.` : P0 && P0.champ ? `The ${esc(P.clubFull(P0.champ))} won it all this year.` : "The season's done."}</p>
+      <p class="cr-season">You in October: ${esc(P.lineWord(pl))}</p>
+      <button type="button" class="dg-cta" data-a="postEnd">On to the winter</button>`;
+  }
+  function renderWinter() {
+    const last = car.seasons[car.seasons.length - 1] || {}, m = last.byLevel && last.byLevel.MLB ? last.byLevel.MLB : last.stats || C.blank(), s = C.slash(m), c = car.contract;
+    const can = C.canRetire(car), must = C.mustRetire(car);
+    body().innerHTML = `${head("The winter", `${car.year} offseason · age ${car.age}`)}
+      <p class="cr-season">${car.year}: ${P.pct(s.avg)} / ${P.pct(s.obp)} / ${P.pct(s.slg)} · ${m.hr} HR · ${m.rbi} RBI</p>
+      <p class="cr-note">${c ? `Under contract with the ${esc(P.clubFull(c.club))}: ${C.money(c.salary)} a year, ${c.left} year${c.left === 1 ? "" : "s"} left.` : ""} ${car.svc} big league season${car.svc === 1 ? "" : "s"} in the books.</p>
+      ${car.age >= 32 ? `<p class="cr-note">${car.age >= 36 ? "The body takes longer to bounce back now. Every season could be the last." : "Your thirties: the legs go first, the eye stays sharp."}</p>` : ""}
+      ${must ? `<p class="cr-warn">It's time. ${car.age >= 42 ? `No club will offer a contract at ${car.age}.` : `${esc(L.people(car).agent.name)} made the calls. Nobody's offering a contract this winter.`}</p>` : `<button type="button" class="dg-cta" data-a="newYear">Start the ${car.year + 1} season</button>`}
+      ${can || must ? `<button type="button" class="dg-btn" data-a="retireAsk">Retire</button>` : `<p class="cr-note">You can retire after three big league seasons, or at 35.</p>`}
+      ${ui.retireAsk ? `<div class="cr-box is-gold"><p class="cr-lead">Retire now? Your career ends here, and the Hall of Fame vote follows. This can't be undone (your backup keeps the save as it was).</p><button type="button" class="dg-cta" data-a="retire">Yes, retire</button><button type="button" class="dg-btn" data-a="retireNo">Not yet</button></div>` : ""}`;
+  }
+  function renderRetired() {
+    const R = car.retired, h = R.hof, m = car.mlb, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
+    body().innerHTML = `${head(car.p.name, `Retired ${R.year} · age ${R.age}`)}
+      <p class="cr-lead">${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(teams.join(", the "))}.</p>
+      <p class="cr-season">Majors: ${P.pct(s.avg)} / ${P.pct(s.obp)} / ${P.pct(s.slg)} · ${m.h} H · ${m.hr} HR · ${m.rbi} RBI</p>
+      <p class="cr-note">${car.awards.length} awards, ${car.titles || 0} title${car.titles === 1 ? "" : "s"}, ${ST.TROPHIES.filter(([k]) => car.trophies[k]).length} trophies, ${car.book.length} memories.</p>
+      <section class="cr-box${h.inducted ? " is-gold" : ""}"><h3 class="cr-h3">Hall of Fame <small>${h.score} of ${h.need} needed</small></h3>
+        <p class="cr-big">${h.inducted ? (h.first ? "Elected on the first ballot" : "Elected") : h.eligible ? "Not elected" : "Not eligible (five big league seasons)"}</p>
+        <ul class="cr-parts">${h.parts.map(([n, v, why]) => `<li><span>${esc(n)}<small>${esc(why)}</small></span><b>${v}</b></li>`).join("")}</ul></section>
+      <button type="button" class="dg-btn" data-a="share" data-v="retire">Share your career</button>
+      <div class="dg-tabs cr-tabs" role="tablist" aria-label="Career">${TABS.filter(([k]) => k !== "home").map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}"${tab === k ? "" : ' tabindex="-1"'}>${l}</button>`).join("")}</div>
+      <div class="cr-pane" role="tabpanel">${tab === "home" ? P.stats(car, ui) : pane()}</div>
+      <button type="button" class="dg-cta" data-a="newCareer">Start a new career</button>`;
+  }
+
+  /* ---------- cutscenes: letterboxed cards over the ballpark, tap to go on, always skippable ---------- */
+  // each card: [camera shot, small heading, big line, the words]
+  const BIG = ["recruit", "draft", "call", "debut", "firstMLBHR", "champ", "retire", "hof"];
+  function scenesFor(sc) {
+    const p = car.p, nm = p.name, first = nm.split(/\s+/)[0], town = p.town || "your hometown", col = C.COL[car.college], cr = car.crew || {};
+    const club = car.club ? TM.byId[car.club] : null, clubF = club ? `${club.city} ${club.name}`.trim() : "";
+    const t = C.teamFor(car, car.level), say = (x) => `“${x}”`, PP = L.people(car);
+    if (sc.id === "recruit") return [
+      ["home", "Last spring", `${town}, 6:12 a.m.`, `Your phone buzzes on the nightstand. Unknown number. You almost don't answer.`],
+      ["locker", "The call", `${col.name} ${col.nick}`, `${say(`This is Coach ${cr.mgr || "Hollis"}. We've watched you since you were fifteen. We've got a scholarship with your name on it.`)} Your mom is already crying in the kitchen.`],
+      ["locker", "Fall", "Freshman year", `A dorm room the size of a batting cage. A roommate, ${cr.mate || "a kid from two states over"}, who ${cr.quirk || "snores"}. Down the hall: ${PP.colMate.name}, who'll be your best friend by October.`],
+      ["celebrate", "This spring", "The showcase", `Three games. Every big league club will have a scout behind home plate. And ${C.COL[PP.ace.school] ? C.COL[PP.ace.school].name : "a rival school"} is starting ${PP.ace.name}, the arm everyone's talking about.`]];
+    if (sc.id === "draft") { const d = car.draft; return [
+      ["home", `${d.year} draft`, "Draft night", `${p.town ? `A living room in ${p.town}` : "Your folks' living room"}. Twenty-three relatives. One TV. Four kinds of dip. Your uncle has been refreshing his phone for three hours.`],
+      ["celebrate", `Round ${d.round}, pick ${d.pick}`, "The commissioner steps up", `${say(`With the ${A.ordinal(d.pick)} pick in the ${d.year} draft, the ${clubF} select...`)}`],
+      ["celebrate", "", nm.toUpperCase(), `${C.POS_NAME[p.pos]}, ${col.name}. The room explodes. The dog knocks over the dip. Your phone gets 212 texts in four minutes.`],
+      ["locker", "Later that night", "A text", `${car.rival.pick && car.rival.pick < d.pick ? `${car.rival.name} went ${d.pick - car.rival.pick} pick${d.pick - car.rival.pick === 1 ? "" : "s"} earlier. The text just says: ${say("see you up there. I'll save you a seat.")}` : `${car.rival.name} is still waiting to hear a name called. You type ${say("good luck")} and delete it four times.`}`]]; }
+    if (sc.id === "bus") return [
+      ["home", "Your first pro assignment", `${t.full}`, `A bus leaves the team hotel at 5:40 a.m. You're the last one on. The only open seat is next to the bathroom.`],
+      ["locker", "Hour three", "Meet the roommate", `${cr.mate} introduces himself, then explains that he ${cr.quirk}. You nod like this is normal. It is, it turns out.`],
+      ["locker", "The clubhouse", `Manager ${cr.mgr}`, `He looks at you for a long time. Then: ${say(cr.line)} That's the whole meeting. The hitting coach, ${cr.coach || "an old catcher"}, hands you a bucket of balls.`],
+      ["celebrate", `${t.city}`, "Welcome to the minors", `${car.level === "R" ? "A back field at the complex, a crowd of three hundred and a radar gun on every pitch." : "Dollar hot dogs. A mascot nobody can identify. A crowd that knows every player's name."} Yours is on the scoreboard, spelled right this time.`]];
+    if (sc.id === "promo") { const lv = C.LV[sc.to]; if (sc.to === "MLB") return [["locker", "Recalled", "Back to the big leagues", `${say("Pack a bag. They want you back.")} Same locker. Same name over it. Nobody moved your stuff.`]]; return [
+      ["locker", "After the game", "The manager's office", `${say("Close the door.")} Your stomach drops. Then he grins. ${say(`You're going to ${lv.name}. Bus leaves at six. Don't miss it.`)}${sc.skip ? " You're skipping a whole level." : ""}`],
+      ["home", lv.name, `${t.full}`, `New town, new clubhouse, harder pitching. Your new roommate is ${cr.mate}, who ${cr.quirk}. Manager ${cr.mgr}'s first words to you: ${say(cr.line)}`]]; }
+    if (sc.id === "demote") return [["locker", "The manager's office", `Back to ${C.LV[sc.to].name}`, `${say("It's not a punishment. Go get your swing back and you'll be right back here.")} The bus ride is quiet. Your phone buzzes: your old hitting coach, ${PP.coach ? PP.coach.name : "from rookie ball"}. ${say("Call me when you land.")}`]];
+    if (sc.id === "allstar") return [["celebrate", `${car.year} All-Star Game`, sc.mlb ? "A big league All-Star" : "You're an All-Star", sc.mlb ? `A clubhouse full of players you had on posters. Your locker is between two of them. Your folks are in the front row with a sign that says ${say(`${first.toUpperCase()}!!!`)}` : `Your folks drive nine hours to watch one inning. Your dad wears a jersey with your name on it, spelled wrong. He doesn't care. Neither do you.`]];
+    if (sc.id === "firstProHR") return [["celebrate", "Your first pro homer", sc.dist ? `${sc.dist} feet` : "Gone", `Off ${sc.pitcher || "a pitcher you'll never forget"}. Somebody in the bullpen caught it and handed it over with a piece of tape on it: the date, the town, the distance.`]];
+    if (sc.id === "firstMLBHR") return [["celebrate", "Your first big league homer", sc.dist ? `${sc.dist} feet` : "Gone", `Against the ${sc.opp}. The dugout gives you the silent treatment for four whole seconds. Then they mob you. The fan who caught it trades it back for a signed bat and a hug.`]];
+    if (sc.id === "trade") return [["locker", "6:10 a.m.", "You've been traded", `${PP.agent.name} on the phone: ${say(`It's the ${P.clubFull(sc.to)}. Flight's at noon.`)} By lunch your old locker is empty and a new jersey is hanging in a new city.`]];
+    if (sc.id === "fa") return [["celebrate", "Free agency", `Welcome to the ${TM.byId[sc.to] ? TM.byId[sc.to].name : ""}`, `A press conference, a jersey held up for the cameras, and a manager who says your name right the first time.`]];
+    if (sc.id === "champ") return [
+      ["celebrate", "The last out", "World champions", `The ball settles into a glove and the whole dugout comes over the rail at once. Somebody's crying. It might be you.`],
+      ["celebrate", "The parade", sc.mvp ? "And the World Series MVP" : "A parade", `Confetti in your hair for a week. ${p.town ? `A banner over Main Street in ${p.town}.` : "A banner over Main Street back home."} ${PP.kid ? `${PP.kid.name} is on someone's shoulders, holding a sign with your number.` : ""}`]];
+    if (sc.id === "retire") return [
+      ["home", "One last time", "The farewell", `One last walk to home plate. The whole park on its feet. You tip your cap to every section, the way they taught you in rookie ball.`],
+      ["locker", "The press conference", say("Thank you."), `You thank ${PP.coach ? `${PP.coach.name}, who fixed your swing in a back-field cage, ` : ""}${PP.roomie ? `${PP.roomie.name}, your first roommate, ` : ""}your family, and ${PP.skeptic.name}, who never once believed. He's in the back row. He's clapping.`]];
+    if (sc.id === "hof") return [["celebrate", `Class of ${car.retired ? car.retired.hofYear : car.year + 5}`, "The Hall of Fame", `A bronze plaque with your face on it. A speech you rewrote eleven times. A front row full of the people who got you here.`]];
+    if (sc.id === "call") return [
+      ["locker", "11:48 p.m.", "The phone rings", `A hotel room on the road. You're half asleep. It's the manager, and he never calls this late.`],
+      ["locker", `Manager ${cr.mgr}`, "Pack a bag", `${say(`You're going up. The ${club.name} want you in the lineup tomorrow. Go.`)}`],
+      ["home", "Midnight", "Calling home", `You call ${p.town ? `home to ${p.town}` : "home"}. Nobody says actual words for about a minute. Then your mom starts booking flights for eleven people.`],
+      ["celebrate", club.city || club.name, "The big leagues", `A locker with ${nm.toUpperCase()} ${p.num} already over it. A clubhouse that smells like new leather. Somebody hands you a bat with your name burned into it.`]];
+    if (sc.id === "debut") return [
+      ["celebrate", "Tonight's lineup", "Your big league debut", `Your family is in section 112. They have a sign. The sign has glitter on it. You can see it from the dugout.`],
+      ["home", "The PA announcer", `${say(`Now batting... making a major league debut... number ${p.num}...`)}`, `${p.nick ? `${say(`${first} ‘${p.nick}’ ${nm.split(/\s+/).slice(1).join(" ")}!`)}` : say(`${nm}!`)} The walk-up song, “${p.song}”, starts. Forty thousand people hear it for the first time. You hear your heartbeat.`]];
+    return [];
+  }
+  function playScene(sc) {
+    if (prefs.scenes === "short" && !BIG.includes(sc.id)) return sc.after ? sc.after() : render();
+    const cards = scenesFor(sc); if (!cards.length) return sc.after ? sc.after() : render();
+    scene = { cards, i: 0, after: sc.after, id: sc.id };
+    if (["champ", "hof", "firstMLBHR"].includes(sc.id)) { A.board({ big: sc.id === "champ" ? "CHAMPIONS" : sc.id === "hof" ? "HALL OF FAME" : "FIRST HOMER", sub: car.p.name.toUpperCase() }); A.celebrate(sc.id !== "firstMLBHR"); }
+    renderScene();
+  }
+  function renderScene() {
+    const c = scene.cards[scene.i], last = scene.i === scene.cards.length - 1, party = ["champ", "hof"].includes(scene.id) && !A.calm;
+    const reveal = scene.id === "draft" && scene.i === 2;
+    if (reveal) A.board({ big: car.p.name.toUpperCase(), sub: "PICK " + car.draft.pick });
+    const angle = reveal ? "face" : c[0] === "locker" ? ["full", "face", "back"][scene.i % 3] : null;
+    if (angle) A.shot("locker", { portrait: angle });
+    else A.shot(c[0]); $("career").classList.add("is-scene");
+    body().innerHTML = `<div class="cr-scene${party ? " is-party" : ""}" role="group" aria-roledescription="cutscene" aria-label="${esc(c[2])}">${party ? `<div class="cr-confetti" aria-hidden="true">${"<i></i>".repeat(18)}</div>` : ""}
+      <div class="cr-bug"><b>DN</b> ${scene.id === "draft" ? `Draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
+      <p class="cr-scene-kick">${esc(c[1])}</p><h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
+      <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
+      <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;
+    const b = body().querySelector(".cr-scene .dg-cta"); if (b) b.focus({ preventScroll: true });
+  }
+  function sceneEnd() { const after = scene && scene.after; scene = null; $("career").classList.remove("is-scene"); A.shot("locker"); boardUp(); if (after) return after(); render(); }
+
+  /* ---------- draft night ---------- */
+  function renderDraft() {
+    const d = car.draft;
+    if (!draftStep) {
+      const seedN = parseInt(String(car.seed).slice(-3), 36) || 1, from = Math.max(1, d.pick - 7), rows = [], rep = C.scoutingReport(car);
+      for (let p = from; p < d.pick; p++) {
+        const rv = p === car.rival.pick, club = rv && car.rival.club ? car.rival.club : C.clubAt(p), nm = rv ? car.rival.name : C.nameAt(p, seedN);
+        rows.push(`<li${rv ? ' class="is-rival"' : ""} style="animation-delay:${(p - from) * 0.35}s"><span>${p}</span><b>${esc(nm)}</b><small>${esc(TM.byId[club].name)}${rv ? " · your rival" : ""}</small></li>`);
+      }
+      body().innerHTML = `${head("Draft night", `${d.year} draft · ${C.roundWord(d.round)}`)}
+        <details class="cr-more"><summary>The scouts' report on you</summary><ul class="cr-list-plain"><li>Best tool: ${esc(rep.best)}</li><li>Needs work: ${esc(rep.worst)}</li><li>${esc(rep.showcase)}</li><li>Ceiling: ${esc(rep.ceiling)}</li></ul></details>
+        <p class="cr-lead">The commissioner steps to the podium. ${car.rival.pick < d.pick ? `${esc(car.rival.name)} is about to go off the board.` : "Your name could come any minute."}</p>
+        <ol class="cr-draft">${rows.join("")}<li class="is-you" style="animation-delay:${(d.pick - from) * 0.35}s"><span>${d.pick}</span><b>${esc(car.p.name)}</b><small>On the clock</small></li></ol>
+        <button type="button" class="dg-cta" data-a="draftPick">Who takes you?</button>`;
+      return;
+    }
+    body().innerHTML = `${head("Pick your club", `Pick ${d.pick} · ${C.roundWord(d.round)}`)}
+      <p class="cr-lead">Choose the club that drafts you. You'll climb its real minor league teams.</p>
+      <div class="dg-teams cr-clubs" role="group" aria-label="Clubs">${C.CLUBS.map((id) => { const t = TM.byId[id]; return `<button type="button" class="dg-team" data-a="club" data-v="${id}" style="--a:${A.fillOf(t.a)};--b:${t.b}" aria-label="${esc(`${t.city} ${t.name}`.trim())}"><b>${id}</b><small>${esc(t.name)}</small></button>`; }).join("")}</div>`;
+  }
+
+  /* ---------- the call-up ---------- */
+  function renderCallup() {
+    if (!car.seen.callScene) { car.seen.callScene = 1; save(); return playScene({ id: "call" }); }
+    const t = TM.byId[car.club];
+    body().innerHTML = `${head("The call", `${C.LV[car.level].name} · ${C.affiliate(car.club, car.level).full}`)}
+      <p class="cr-lead">One flight, one sleepless night, and a locker with your name over it. Tonight the ${esc(t.name)} have you in the lineup${car.fans >= 60 ? ", and your jersey is already selling in the team store" : ""}.</p>
+      ${car.p.town ? `<p class="cr-note">Your phone is already buzzing: half of ${esc(car.p.town)} is booking flights.</p>` : ""}
+      <button type="button" class="dg-cta" data-a="debut">Step in for your first big league at-bat</button>`;
+  }
+
+  /* ---------- sharing: an image card, with the plain words as a fallback ---------- */
+  function renderShare() {
+    const s = shareView;
+    body().innerHTML = `${head("Share", s.kind === "mem" && s.m ? s.m.title : "Your card")}
+      <img class="cr-share-img" src="${s.url}" alt="${esc(s.text)}" width="540" height="675">
+      <p class="cr-note">${esc(s.text)}</p>
+      ${navigator.share ? `<button type="button" class="dg-cta" data-a="shareGo">Share</button>` : ""}
+      <a class="dg-btn cr-dl" href="${s.url}" download="dingers-career.png">Download the image</a>
+      <button type="button" class="dg-btn" data-a="shareCopy">Copy the words</button><p class="cr-note" id="crShareMsg" role="status"></p>
+      <button type="button" class="dg-btn" data-a="shareDone">Done</button>`;
+  }
+  function share(kind, id) {
+    const m = kind === "mem" ? car.book.find((x) => x.id === id) : null;
+    let url = ""; try { url = P.shareCanvas(car, kind, m).toDataURL("image/png"); } catch (e) { url = ""; }
+    shareView = { kind, m, url, text: P.shareText(car, kind, m) }; render();
+  }
+
+  /* ---------- the preview tools' sandbox ---------- */
+  function devJump(k) {
+    if (!sandbox) { sandbox = true; KEY = LSD; car = car ? JSON.parse(JSON.stringify(car)) : null; }
+    if (k === "exit") { sandbox = false; KEY = LS; car = load(); note = "Back to your real career."; return render(); }
+    if (!car) return;
+    const until = { AA: (c) => C.LV[c.level].i >= 4 && c.stage !== "draft", MLB: (c) => c.stage === "mlb", post: (c) => c.stage === "post", winter: (c) => c.stage === "winter", retire: (c) => c.stage === "retired" }[k];
+    const ok = C.autopilot(car, until, { club: car.club || "SEA", retireAt: k === "retire" ? 0 : 99, max: 9000 });
+    note = ok ? "Jumped ahead (sandbox)." : "Couldn't get there from here (sandbox).";
+    save(); view = null; dressedFor = ""; dress(); render();
+  }
+
+  /* ---------- taps ---------- */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("#career button"); if (!b) return;
+    const a = b.dataset.a, v = b.dataset.v;
+    if (b.dataset.angle) {
+      portrait = b.dataset.angle;
+      for (const btn of b.parentElement.children) btn.setAttribute("aria-pressed", String(btn === b));
+      portraitShot();
+      return;
+    }
+    if (b.dataset.tab) { tab = b.dataset.tab; ui.buyAsk = null; ui.shopMsg = ""; render(); const t = $(`crTab-${tab}`); if (t) t.focus({ preventScroll: true }); return; }
+    if (b.dataset.sub) { const y = body().scrollTop; ui.sub[b.dataset.sub] = v; ui.buyAsk = null; render(); body().scrollTop = y; return; }
+    if (b.dataset.f) { if (form && $("crName")) readForm(); form[b.dataset.f] = v; return renderCreate(); }
+    if (b.dataset.lk) {
+      readLook(); const f = car ? car.p : form, k = b.dataset.lk, y = body().scrollTop;
+      if (k === "height") f.height = Math.max(66, Math.min(79, f.height + Number(v)));
+      else if (k.startsWith("look.")) { const kk = k.slice(5); f.look[kk] = kk === "skin" || kk === "hair" ? Number(v) : kk === "eyeBlack" ? v === "true" : kk === "whiskers" ? v || null : v; }
+      else f[k] = v;
+      renderLook(); body().scrollTop = y; dress(); if (car) save();
+      const again = body().querySelector(`[data-lk="${k}"][data-v="${CSS.escape(v)}"]`); if (again) again.focus({ preventScroll: true });
+      return;
+    }
+    if (a === "recover") {
+      const recovered = decode(get(LSB));
+      if (!recovered || !put(LS + ".unreadable", get(LS)) || !put(LS, JSON.stringify(recovered))) {
+        loadNote = "Could not restore the backup. Your original save is unchanged.";
+        return render();
+      }
+      car = recovered;
+      loadNote = "";
+      return open();
+    }
+    if (a === "create") {
+      if (loadNote && !form && (!confirm("Start over? The unreadable save will be set aside on this device.") || !put(LS + ".unreadable", get(LS)))) return;
+      readLook(); view = "create"; return render(); }
+    if (a === "intro") { view = null; form = null; return render(); }
+    if (a === "toLook") { readForm(); if (form.name.length < 2) { $("crErr").textContent = "Give your player a name."; $("crName").focus(); return; } view = "look"; render(); dress(); return; }
+    if (a === "toCollege") { readLook(); view = "college"; return render(); }
+    if (a === "college") {
+      car = C.newCareer(Object.assign({}, form, { num: form.num === "" ? 27 : Number(form.num), college: v }));
+      save(); view = null; tab = "home"; offers = null; loadNote = ""; note = ""; dress(); return render();
+    }
+    if (!car) return;
+    if (a === "play") { view = null; C.startGame(car); save(); return render(); }
+    if (a === "simGame") { const g = C.startGame(car); while (g.i < C.PAS) C.simPA(car, g); return finish(); }
+    if (a === "simAhead") return simAhead();
+    if (a === "stepIn") return stepIn();
+    if (a === "resume") return play(car.live);
+    if (a === "simPA") { C.simPA(car, car.game); save(); return render(); }
+    if (a === "final") return finish();
+    if (a === "hub") { view = car.game ? "hub" : null; tab = "home"; return render(); }
+    if (a === "train") { C.train(car, v); view = null; save(); return render(); }
+    if (a === "choose") { C.resolve(car, b.dataset.id, v); save(); view = null; return render(); }
+    if (a === "offer") { C.answerOffer(car, v); save(); view = null; return render(); }
+    if (a === "draftPick") { draftStep = 1; return render(); }
+    if (a === "club") { C.drafted(car, v); draftStep = 0; save(); return render(); }
+    if (a === "debut") return playScene({ id: "debut", after: () => { C.startDebut(car); const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); } });
+    if (a === "sceneNext") { if (scene.i < scene.cards.length - 1) { scene.i++; return renderScene(); } return sceneEnd(); }
+    if (a === "sceneSkip") return sceneEnd();
+    if (a === "buyAsk") { ui.buyAsk = v; ui.shopMsg = ""; const y = body().scrollTop; render(); body().scrollTop = y; return; }
+    if (a === "buyNo") { ui.buyAsk = null; const y = body().scrollTop; render(); body().scrollTop = y; return; }
+    if (a === "buy") { const it = L.SHOP.find((x) => x.id === v), ok = ui.buyAsk === v && C.buy(car, v); ui.buyAsk = null; ui.shopMsg = ok ? `Bought: ${it.name}.` : "That didn't go through."; save(); const y = body().scrollTop; render(); body().scrollTop = y; if (ok) dress(); return; }
+    if (a === "reroll") { L.reroll(car, Number(v)); save(); const y = body().scrollTop; render(); body().scrollTop = y; return; }
+    if (a === "feed") { L.feedAct(car, b.dataset.id, v, C.helpers(car)); save(); const y = body().scrollTop; render(); body().scrollTop = y; return; }
+    if (a === "look") { view = "look"; return render(); }
+    if (a === "lookDone") { readLook(); save(); view = null; dress(); return render(); }
+    if (a === "nextSeason") { C.endSeason(car); save(); return render(); }
+    if (a === "postEnd") { C.postEnd(car); save(); return render(); }
+    if (a === "newYear") { ui.retireAsk = false; C.newYear(car); save(); dressedFor = ""; return render(); }
+    if (a === "retireAsk") { ui.retireAsk = true; return render(); }
+    if (a === "retireNo") { ui.retireAsk = false; return render(); }
+    if (a === "retire") { ui.retireAsk = false; backup(); C.retire(car); save(); if (!sandbox) toHall(car); return render(); }
+    if (a === "newCareer") { if (!sandbox) { toHall(car); backup(); } car = null; form = null; tab = "home"; view = null; if (!sandbox) { try { localStorage.removeItem(LS); } catch (err) { /* keep going */ } } dress(); return render(); }
+    if (a === "share") return share(v, b.dataset.id);
+    if (a === "shareDone") { shareView = null; return render(); }
+    if (a === "shareCopy") { const t = shareView.text; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $("crShareMsg").textContent = "Copied."; }, () => { $("crShareMsg").textContent = t; }); return; }
+    if (a === "shareGo") {
+      const s = shareView; fetch(s.url).then((r) => r.blob()).then((bl) => { const f = new File([bl], "dingers-career.png", { type: "image/png" }); return navigator.canShare && navigator.canShare({ files: [f] }) ? navigator.share({ files: [f], text: s.text }) : navigator.share({ text: s.text }); }).catch(() => { const m = $("crShareMsg"); if (m) m.textContent = "Sharing didn't work here. Download the image instead."; });
+      return;
+    }
+    if (a === "pref") { prefs[b.dataset.k] = v; put(LSP, JSON.stringify(prefs)); const y = body().scrollTop; render(); body().scrollTop = y; return; }
+    if (a === "copyCode") { const code = C.exportCode(car); (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => { $("crCodeMsg").textContent = "Copied. Keep it somewhere safe."; }, () => { $("crCodeMsg").textContent = code; }); return; }
+    if (a === "saveFile") { const bl = new Blob([C.exportCode(car)], { type: "text/plain" }), u = URL.createObjectURL(bl), l = document.createElement("a"); l.href = u; l.download = `dingers-career-${lastName(car.p.name).toLowerCase()}.txt`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); $("crCodeMsg").textContent = "Saved as a file."; return; }
+    if (a === "restore") return restore($("crCodeIn").value);
+    if (a === "undoBak" && !sandbox) {
+      const raw = get(LSB), c = decode(raw);
+      if (!c) { $("crCodeMsg").textContent = "The backup couldn't be read."; return; }
+      if (!confirm("Swap in the previous save? The current one becomes the backup.")) return;
+      const cur = get(LS);
+      if (!cur || !put(LSB, cur) || !put(LS, JSON.stringify(c))) {
+        put(LSB, raw);
+        $("crCodeMsg").textContent = "Swap failed. Your current career is unchanged.";
+        return;
+      }
+      car = c; dressedFor = ""; dress(); return render();
+    }
+    if (a === "wipe") { if (!confirm(`Retire ${car.p.name}'s save and start over? The career goes to the Hall on this device, and a backup is kept.`)) return; if (!sandbox) { toHall(car); backup(); try { localStorage.removeItem(LS); } catch (err) { /* keep going */ } } car = null; form = null; view = null; dress(); return render(); }
+    if (a === "dev" && DEV) return devJump(v);
+  });
+  function restore(code) {
+    const imported = C.importCode(code), c = imported && decode(JSON.stringify(imported)); if (!c) { $("crCodeMsg").textContent = "That code didn't work. Check it was copied whole."; return; }
+    if (car && !confirm("Replace the career on this device with this one? The current one is kept as a backup.")) return;
+    if ((!sandbox && car && !put(LSB, get(LS))) || !put(KEY, JSON.stringify(c))) {
+      $("crCodeMsg").textContent = "Could not save the import. Free up space and try again.";
+      return;
+    }
+    car = c; tab = "home"; dressedFor = ""; dress(); render();
+  }
+  document.addEventListener("change", (e) => {
+    if (e.target.id !== "crFileIn" || !e.target.files || !e.target.files[0]) return;
+    const f = e.target.files[0]; if (f.size > 4e6) { $("crCodeMsg").textContent = "That file is too big to be a backup."; return; }
+    f.text().then(restore, () => { $("crCodeMsg").textContent = "That file couldn't be read."; });
+  });
+  // arrow keys move between the hub's tabs
+  document.addEventListener("keydown", (e) => {
+    const t = e.target.closest && e.target.closest("#career [role=tab]"); if (!t || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const all = Array.from(t.parentNode.querySelectorAll("[role=tab]")), i = all.indexOf(t), n = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+    e.preventDefault(); n.click();
+  });
+  $("careerBtn").addEventListener("click", open);
+  self.DingersCareerUI = { open, paDone, left, pitched, get car() { return car; } };
+})();

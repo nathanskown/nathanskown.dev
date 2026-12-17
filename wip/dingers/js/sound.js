@@ -1,7 +1,7 @@
 /* Dingers sound: everything is synthesized with Web Audio (no files). Starts on the first tap; a mute button turns it off. */
 (function (root) {
   "use strict";
-  let ctx = null, master = null, crowd = null, crowdGain = null, on = true, noiseBuf = null;
+  let ctx = null, master = null, crowd = null, crowdGain = null, on = true, noiseBuf = null, size = 1; // size: how big the crowd is (Career only; 1 everywhere else)
   let murmurGain = null, cheerGain = null, groanGain = null, bed = null;
   const LIMIT_TRIM = 0.73;
   // a moment on the page's clock (performance.now) as a moment on the audio clock, less the time sound takes to reach the
@@ -128,8 +128,8 @@
   }
   function swell(level, secs) { // the whole park: the chatter gets louder, a cheer rises over it
     if (!ctx) return;
-    rise(crowdGain, 1 + level * 1.4, 0.25, 0.2, secs, 1);
-    rise(cheerGain, level * 3, 0.35, secs * 0.3, secs);
+    rise(crowdGain, size * (1 + level * 1.4), 0.25, 0.2, secs, size);
+    rise(cheerGain, level * 3 * size, 0.35, secs * 0.3, secs);
   }
   const SFX = {
     crack(o) { // the bat: rendered from the hit itself by crack.js (barrel, jam, off the end, foul, tip); the old synth if it's missing
@@ -147,8 +147,8 @@
       noise(.13/speed, 1450*speed, .95, .18*speed);
     },
     suspense() {
-      rise(crowdGain, 1.55, .7, .16, 1.3, 1);
-      rise(cheerGain, .48, .72, .18, 1.2);
+      rise(crowdGain, 1.55 * size, .7, .16, 1.3, size);
+      rise(cheerGain, .48 * size, .72, .18, 1.2);
     },
     cleat() { noise(.055, 880, .85, .075); tone(127, 60, .075, .035, "triangle"); },
     catchBall() { noise(.08, 680, 1.3, .26); tone(205, 85, .11, .1, "triangle"); },
@@ -160,7 +160,7 @@
       else if (play === "extra") swell(0.42, 2.2);
       else swell(0.29, 1.6);
     },
-    groan() { if (ctx) rise(groanGain, 1, 0.25, 0.3, 1.3); }, // "ohh"
+    groan() { if (ctx) rise(groanGain, size, 0.25, 0.3, 1.3); }, // "ohh"
     organ() { // a little charge riff
       if (!ctx) return; const t = ctx.currentTime;
       [392, 523.25, 659.25, 783.99, 659.25, 783.99].forEach((f, i) => { tone(f, f, i === 5 ? 0.5 : 0.16, 0.12, "square", t + i * 0.16); tone(f / 2, f / 2, i === 5 ? 0.5 : 0.16, 0.08, "sawtooth", t + i * 0.16); });
@@ -177,6 +177,8 @@
     crackAt(o, at) { if (!on || !ctx || ctx.state !== "running" || !root.DingersCrack) return null; try { return SFX.crack(Object.assign({ when: audioTime(at) }, o)) || null; } catch (e) { return null; } },
     get on() { return on; },
     set(v) { on = !!v; if (ctx) { if (on) ctx.resume(); else ctx.suspend(); } else if (on) init(); },
+    // Career's crowds: a few hundred in rookie ball, a packed house in October. Everything else plays at 1
+    crowdSize(v) { size = Math.max(0.3, Math.min(1.4, Number(v) || 1)); if (ctx && crowdGain) { const t = ctx.currentTime; crowdGain.gain.cancelScheduledValues(t); crowdGain.gain.setTargetAtTime(size, t, 0.4); } },
     pause() { if (ctx && ctx.state === "running") ctx.suspend(); },
     resume() { if (ctx && on) ctx.resume(); },
   };

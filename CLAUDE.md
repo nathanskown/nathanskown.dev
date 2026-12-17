@@ -24,7 +24,7 @@ Terminal style everywhere, including one-off pages like About and Career:
 - **Exception: the Dingers game (`/wip/dingers/`)** has its own design on purpose (owner's choice): a 3D night-game
   ballpark drawn with WebGL (`js/engine.js`, `js/world.js`), broadcast-style glass panels, system condensed fonts and
   the real clubs as close to life as possible (owner's choice): real names, colours, home whites and road greys,
-  pinstripes, jersey wordmarks and cap letters in generic lettering, and each home park's wall. Club logo artwork is
+  pinstripes, jersey wordmarks and cap letters in generic lettering, and each home park's wall. Career mode (`js/career.js`) also uses the real minor league affiliates' names (names only, in the parent club's colours); its colleges, players and pitchers are made up. Club logo artwork is
   never drawn or copied (trademarks); only official licensed image files the owner supplies may add logos. No terminal chrome. Its text-size names
   and contrast rules still apply. Don't restyle it to match the site. A day's jam never changes once that day has
   begun: edit the jam list only by adding a new era that starts tomorrow (`JAM_ERAS` in `js/sim.js`).

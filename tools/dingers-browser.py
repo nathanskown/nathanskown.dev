@@ -90,8 +90,49 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
               const r=b.getBoundingClientRect(), x=r.x+r.width/2;
               return r.height>=40 && [6,r.height/2,r.height-6].every(y=>b.contains(document.elementFromPoint(x,r.y+y)));
             })"""), (width,height)
+        # Career must never carry its player, progress or pitch state into Daily.
+        page.goto(f"http://127.0.0.1:{server.server_port}/?flat&debug&step=1")
+        daily = page.evaluate("localStorage.getItem('dingers.v2')")
+        page.click("#careerBtn")
+        def career(action):
+            page.locator(f'#crBody [data-a="{action}"]').first.click()
+        career("create")
+        page.fill("#crName","Alex River")
+        for action in ("toLook","toCollege","college","sceneSkip"):
+            career(action)
+        for width,height in [(320,568),(740,360),(390,844)]:
+            page.set_viewport_size({"width":width,"height":height})
+            for tab in ("player","stats","club","more","home"):
+                page.click("#crTab-"+tab)
+                assert page.eval_on_selector("#crBody","el=>el.scrollWidth<=el.clientWidth+1"), (width,tab)
+        for action in ("play","hub","play","stepIn"):
+            career(action)
+        page.wait_for_function("__dg.game?.mode==='career'")
+        # Simulate leaving on the result screen, before pressing Continue.
+        page.evaluate("""() => {
+          const g=__dg.game, rules=DingersCareer.rules;
+          while(!g.gs.over) {
+            const ab=rules.nextAB(g.sc,g.gs), inp={action:"take"};
+            const o=rules.play(g.sc,g.gs,ab,inp);
+            g.log.push({ab,inp,res:o.res}); g.gs=o.gs;
+          }
+          DingersCareerUI.pitched(g);
+        }""")
+        for attempt in range(2):
+            page.reload()
+            page.click("#careerBtn")
+            assert page.evaluate("DingersCareerUI.car.game.pas.length === 1 && !DingersCareerUI.car.live")
+        assert daily == page.evaluate("localStorage.getItem('dingers.v2')")
+        page.evaluate("""() => {
+          localStorage.setItem("dingers.career.bak", localStorage.getItem("dingers.career.v1"));
+          localStorage.setItem("dingers.career.v1", "{broken");
+        }""")
+        page.reload()
+        page.click("#careerBtn")
+        career("recover")
+        assert page.evaluate("DingersCareerUI.car.game.pas.length === 1")
         assert not errors, errors
         browser.close()
-        print("Passed settings, innings, daily isolation interrupted pitch recovery and Derby records")
+        print("Passed settings, innings, daily isolation interrupted pitch recovery, Derby records and Career recovery")
     finally:
         server.shutdown()
