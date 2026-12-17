@@ -420,11 +420,30 @@
   // practice: a random jam against a random closer, as many as you like. Nothing is saved and nothing counts toward
   // stats or streaks; the daily rules and scoring are otherwise the same
   const practiceRun = { played: 0, won: 0 }; // this visit's practice record: shown on the end card, never saved
+  for (const [id,pitch] of Object.entries(S.PITCHES)) $("trainPitch").add(new Option(pitch.name,id));
+  for (const park of S.parks.PARKS) $("trainPark").add(new Option(park.name,park.id));
+  $("training").addEventListener("close", () => {
+    if ($("training").returnValue === "start") startPractice();
+  });
   function startPractice() {
     if (!store.team) return openClub("uni", () => startPractice());
     // practice plays in a ballpark too: a random one each game, or the one named by ?park= (for trying a park before its day)
-    const P = S.parks.PARKS, pin = new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : P[Math.floor(Math.random() * P.length)].id;
+    const P = S.parks.PARKS, pin = $("trainPark").value || new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : P[Math.floor(Math.random() * P.length)].id;
     const key = `practice-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`, sc = S.challenge(key);
+    const pitch = $("trainPitch").value, hand = $("trainHand").value, sit = $("trainSit").value;
+    if (pitch) sc.mix = { [pitch]: 100 };
+    if (hand) sc.ph = hand;
+    if (sit === "two") sc.count = [0,2];
+    if (sit === "bases" || sit === "tie") {
+      const loaded = sit === "bases";
+      Object.assign(sc, { us: 0, them: loaded ? 3 : 0, runners: loaded ? [1,1,1] : [0,0,0], outs: loaded ? 0 : 2, count:[0,0] });
+    }
+    if (pitch || hand || sit) {
+      sc.title = $("trainSit").selectedOptions[0].text;
+      sc.goal = "Take the lead before the third out.";
+      sc.kind = pitch ? S.PITCHES[pitch].short + " drill" : "practice pitcher";
+      sc.startBehind = sc.them > sc.us;
+    }
     game = { mode: "practice", key, sc, gs: S.newState(sc), log: [], day: null };
     setNo("Practice", S.parks.byId[pk].name);
     $("ptsNum").textContent = "0"; $("dots").innerHTML = ""; // don't flash the last game's points
@@ -503,6 +522,7 @@
     ourTurn();
   }
   function startInnings(park) {
+    if (heldOf("innings") && !confirm("Replace your unfinished Three Innings game? Cancel to keep it.")) return;
     if (!store.team) return openClub("uni", () => startInnings(park));
     const pin = park || new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : nextStop();
     const key = `innings-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`, sc = I.setup(key);
@@ -618,11 +638,12 @@
   const tapeNow = () => (game.tape || []).concat(PIT.derby.tape(game.log.map((e) => e.inp)));
   const pts = (n) => `${n} point${n === 1 ? "" : "s"}`;
   // park: one of the eight, for a round of your own. Without it, today's derby: the same park and pitches for everyone
-  function startDerby(park) {
-    if (!store.team) return openClub("uni", () => startDerby(park));
-    const key = park ? `derby-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${park}` : PIT.derby.daily(today()), pk = parkOf(key).id;
+  function startDerby(park, challenge) {
+    if (heldOf("derby") && !confirm("Replace your unfinished Derby round? Cancel to keep it.")) return;
+    if (!store.team) return openClub("uni", () => startDerby(park, challenge));
+    const key = challenge || (park ? `derby-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${park}` : PIT.derby.daily(today())), pk = parkOf(key).id;
     game = { mode: "derby", key, sc: PIT.derby.setup(key), gs: PIT.derby.newState(), log: [], day: null, auto: false, idle: 0 }; drop("derby");
-    setNo(park ? "Derby" : "Daily derby", S.parks.byId[pk].name); $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
+    setNo(challenge ? "Friend challenge" : park ? "Derby" : "Daily derby", S.parks.byId[pk].name); $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
     if (field) { field.setDay("DERBY"); field.jersey = String(jerseyNum()); }
     cur = null; show("play"); setupSwing({ first: true });
   }
@@ -666,6 +687,11 @@
     const wall=Array.from({length:31},(_,i)=>point(i*3-45,S.parks.simWall(g.sc.park,i*3-45)).join(",")).join(" ");
     const svg=chart.querySelector("svg");
     svg.innerHTML='<polygon points="130,126 '+wall+'" fill="#173d39" stroke="#79af94"/><path d="M130 126l-15-15 15-15 15 15Z" fill="#b37a45"/>';
+    const previous = g.priorMarker;
+    if (previous) {
+      const [x,y] = point(previous.angle,previous.feet);
+      svg.innerHTML += `<circle cx="${x}" cy="${y}" r="6" stroke="white" stroke-dasharray="2 2" fill="none"/>`;
+    }
     for(const d of drives){
       const [x,y]=point(d.angle,d.feet);
       const color=d.hr?(d.gold?"#ffc445":"#6fffc9"):"#acb9d1";
@@ -678,14 +704,15 @@
     if (!game.counted) { game.counted = true; game.was = was; game.rec = rec; game.recFar = far;
       recordRound(date || today(),pk,gs);
       const at = (store.derbyParks || {})[pk] || { best: 0, far: 0 }; game.recPark = gs.score > at.best;
-      store.derbyParks = Object.assign({}, store.derbyParks, { [pk]: { best: Math.max(at.best, gs.score), far: Math.max(at.far, gs.far) } });
-      if (date) { const d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : { key: date, best: 0 }; game.recDay = gs.score > d.best; store.derbyDay = Object.assign({}, d, { best: Math.max(d.best, gs.score) }); game.fullTape = tapeNow(); }
+      game.priorMarker = at.marker;
+      store.derbyParks = Object.assign({}, store.derbyParks, { [pk]: { best: Math.max(at.best, gs.score), far: Math.max(at.far, gs.far), marker: gs.far > at.far ? game.drives?.find(d => d.hr && d.feet === gs.far) : at.marker } });
+      if (date === today()) { const d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : { key: date, best: 0 }; game.recDay = gs.score > d.best; store.derbyDay = Object.assign({}, d, { best: Math.max(d.best, gs.score) }); game.fullTape = tapeNow(); }
       store.derby = { best: Math.max(was.best, gs.score), far: Math.max(was.far, gs.far) }; save(); }
     const hid = (ids, v) => ids.forEach((id) => { $(id).hidden = v; });
-    $("dTitle").textContent = date ? "Today's Home Run Derby" : "Home Run Derby"; $("dAvg").textContent = `At ${S.parks.byId[game.sc.park].name}.`;
+    $("dTitle").textContent = date === today() ? "Today's Home Run Derby" : date ? "Derby · " + date : "Home Run Derby"; $("dAvg").textContent = `At ${S.parks.byId[game.sc.park].name}.`;
     const end = $("dEnding"); end.textContent = game.rec ? (game.was.best ? "New personal best" : "First score on the board") : game.recPark ? `Your best at ${S.parks.byId[pk].name}` : gs.score === game.was.best && gs.score ? "Matched your best" : `Your best: ${game.was.best} points`; end.className = game.rec ? "is-hr" : "";
     hid(["dRank", "dBox", "dEmoji", "dKey", "dStamp", "dRival", "dPro", "recapCoach", "breakdown", "dLadder", "dStatsBtn", "dRef"], true);
-    if (beat != null) { $("dRival").hidden = false; $("dRival").textContent = gs.score > beat ? `You beat ${beat}. Send it back.` : gs.score === beat ? `Dead even at ${beat}.` : `${beat + 1 - gs.score} more to beat ${beat}.`; }
+    if (beat != null && (!matchKey || matchKey === game.key)) { $("dRival").hidden = false; $("dRival").textContent = gs.score > beat ? `You beat ${beat}. Send it back.` : gs.score === beat ? `Dead even at ${beat}.` : `${beat + 1 - gs.score} more to beat ${beat}.`; }
     renderPost();
     $("dLine").textContent = `${gs.hr} homer${gs.hr === 1 ? "" : "s"} · longest ${gs.far || 0} ft · ${gs.bestRun} in a row`;
     $("dLike").textContent = gs.score >= 20 ? "They're still finding baseballs in the parking lot." : gs.score >= 12 ? "That's a trophy round." : gs.score >= 6 ? "Good round. The gold balls are where it gets big." : "Warning track power tonight. Wait for the ball to reach the plate.";
@@ -700,10 +727,12 @@
   }
   /* ---------- the derby's menu, leaderboard and sharing ---------- */
   // a friend's link (?derby=<their score>) opens the menu with the score to beat. Kept for this visit only
-  let beat = null, boardTab = "today", boardData = null;
-  const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}`;
+  let matchKey = null, beat = null, boardTab = "today", boardData = null;
+  const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}&round=${encodeURIComponent(game.key)}&dv=1`;
   function openDerby() {
     const date = today(), d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : null, pk = parkOf(PIT.derby.daily(date)), best = store.derbyParks || {};
+    $("matchDerby").hidden = !matchKey;
+    if (matchKey) $("matchDerby").textContent = "Play the same round · " + parkOf(matchKey).name;
     $("dkBeat").hidden = beat == null; if (beat != null) $("dkBeat").innerHTML = `A friend scored <b>${beat}</b>. Beat it.`;
     $("dkPark").textContent = pk.name; $("dkMine").textContent = d ? `Your best today: ${pts(d.best)}` : "You haven't played today's yet.";
     $("dkParks").innerHTML = parkTiles((p) => ({ got: !!best[p.id], line: best[p.id] ? `Best ${best[p.id].best}` : "Not played" }));
@@ -736,7 +765,7 @@
   const POST_ERR = { bad_round:"The saved swings could not be verified. Play a fresh round.", board_unavailable:"Leaderboard offline. Your local record is saved.", too_big:"That round is too long to post.", bad_name: "Use 2 to 16 letters or numbers.", name_not_allowed: "Please pick another name.", name_taken: "Someone else has that name. Try another.", too_many: "That's a lot of posts for one day. Try again tomorrow.", day_over: "That derby has closed. Play today's to post." };
   // post a finished daily round. The leaderboard replays your swings and works the score out itself
   function renderPost(r) {
-    const gs = game.gs, date = derbyDate(game.key), rookie = usedRookie(), can = !!date && gs.score > 0 && !rookie && !game.posted;
+    const gs = game.gs, date = derbyDate(game.key) === today() ? today() : null, rookie = usedRookie(), can = !!date && gs.score > 0 && !rookie && !game.posted;
     $("lbPost").hidden = !can; $("lbDone").hidden = !r && !(date && gs.score > 0 && rookie);
     if (can && !$("lbName").value) $("lbName").value = store.lbName || "";
     if (r) $("lbDone").innerHTML = `<p><b>${r.rank ? `You're ${ordinal(r.rank)} today` : "Posted"}</b>${r.count ? ` of ${r.count}` : ""}.${r.kept ? ` Your ${r.best} from earlier still stands.` : ""}</p><ol class="dg-lb">${boardRows(r.top || [])}</ol>`;
@@ -1845,11 +1874,27 @@
     $("reelAgain").onclick=run;
     run();
   }
+  function pitchReview(log) {
+    const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
+    const pitches = log.filter(e => e.ab?.pitch && !e.ab.top);
+    $("pitchReview").hidden = !pitches.length;
+    $("pitchReview").open = false;
+    if (!pitches.length) return;
+    const swings = pitches.filter(e => e.inp.action === "swing");
+    const chases = swings.filter(e => !S.isStrike(e.ab.pitch)).length;
+    const dots = pitches.map(({ab,inp,res},i) => {
+      const x = clamp(105+ab.pitch.x*43,8,202), y = clamp(151-ab.pitch.z*108,8,186);
+      const col = res.hit ? "#87f7b5" : inp.action === "take" ? "#accfff" : "#ffc763";
+      return `<circle cx="${x}" cy="${y}" r="5" fill="${col}" stroke="#101827"><title>${i+1} · ${esc(S.PITCHES[ab.pitch.t]?.name || "Pitch")}</title></circle>`;
+    }).join("");
+    $("pitchMap").innerHTML = `<svg viewBox="0 0 210 194" width="210" role="img" aria-label="Pitch locations from the batter’s view"><rect x="62" y="43" width="86" height="108" fill="#ffffff0c" stroke="white"/><path d="M62 79h86M62 115h86M91 43v108M119 43v108" stroke="#ffffff3c"/>${dots}</svg><p>${pitches.length} pitches · ${swings.length} swings · ${chases} outside the zone</p><small>Green hits · Blue takes · Gold other swings</small>`;
+  }
   function showDay() {
     const go = () => {
       $("lbPost").hidden = $("lbDone").hidden = true;
       setPhase("idle"); cur = null; clearTimeout(autoT); hold(); $("aim").style.opacity = $("ring").style.opacity = 0;
       $("reel").hidden=$("stars").hidden=$("spray").hidden=true;
+      pitchReview(isDerby() || game.mode === "tutorial" ? [] : game.log);
       if (isDerby()) return derbyFinal();
       const tut = game.mode === "tutorial";
       const log = tut ? [] : game.log, sum = tut ? null : summary(log, game.day && game.day.done ? endOf(game.day) : game.gs.end);
@@ -2081,12 +2126,13 @@
   $("practiceAgain").onclick = () => startPractice();
   $("timingDrill").onclick = () => { openSettings(); $("drillStart").focus(); };
   $("shortReplay").onchange = e => { store.shortReplay = e.target.checked; save(); };
-  $("freeBtn").addEventListener("click", startPractice);
+  $("freeBtn").addEventListener("click", () => { $("training").returnValue = ""; $("training").showModal(); });
   $("innBtn").addEventListener("click", () => { renderInnDlg(); $("innDlg").showModal(); $("innH").focus({ preventScroll: true }); $("innDlg").scrollTop = 0; });
   $("innPlay").addEventListener("click", (e) => { $("innDlg").close(); startInnings(e.currentTarget.dataset.park); });
   $("innParks").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { $("innDlg").close(); startInnings(b.dataset.park); } });
   for (const b of [$("batBoth"), $("batOnly")]) b.addEventListener("click", () => { store.batOnly = b.id === "batOnly"; save(); renderInnDlg(); });
   $("derbyBtn").addEventListener("click", openDerby);
+  $("matchDerby").onclick = () => { $("derbyDlg").close(); startDerby(null, matchKey); };
   $("dkPlay").addEventListener("click", () => { $("derbyDlg").close(); startDerby(); });
   $("dkParks").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { $("derbyDlg").close(); startDerby(b.dataset.park); } });
   $("lbRetry").addEventListener("click",loadBoard);
@@ -2248,7 +2294,13 @@
   requestAnimationFrame(frame);
   { const q = new URLSearchParams(location.search), v = q.get("derby");
     if (v != null) {
-      if (/^\d{1,3}$/.test(v) && +v > 0) beat = +v;
+      const key = q.get("round") || "";
+      if (q.get("dv") === "1" && /^derby-[a-z0-9-]{1,40}@[a-zA-Z0-9_-]+$/.test(key) && Object.hasOwn(S.parks.byId,key.split("@")[1])) {
+        const day = derbyDate(key);
+        if (!day || (day <= today() && Number.isFinite(Date.parse(day)) && key === PIT.derby.daily(day))) matchKey = key;
+      }
+      q.delete("round"); q.delete("dv");
+      if ((!key || matchKey) && /^\d{1,6}$/.test(v) && +v > 0) beat = +v;
       q.delete("derby"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); openDerby();
     } }
   // Career mode (career-ui.js) plays its at-bats through the same screen as every other mode
@@ -2261,11 +2313,13 @@
       $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
       if (field) { field.setDay(o.label.toUpperCase()); field.jersey = String(o.num); }
       if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(o.sc.atmos ? o.sc.atmos.crowd : 1);
+      if (!game.log.length) SND.play("walkup",o.song);
       show("play"); setupPitch({ first: !o.log || !o.log.length, quiet: !!(o.log && o.log.length) });
     },
     leave() { if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(1); look = null; castKey = ""; clearTimeout(autoT); cancelAnimationFrame(filmT); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true; $("broadcast").hidden = true; },
     // the clubhouse: your player, in your uniform and your look, under the locker camera; and the cutscenes' camera
     dress(o) { look = o ? { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face } : null; cast(null, today()); if (stage) stage.shot("locker"); },
+    get inCareerPlay() { return app.dataset.screen === "play" && isCareer(); },
     get hasStage() { return !!stage; },
     shot(n, o) {
       if (!stage) return;

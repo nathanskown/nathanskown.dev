@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=873f6db9">
+<link rel="stylesheet" href="css/dingers.css?v=309dcff0">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -261,6 +261,7 @@
         <button class="dg-btn" id="timingDrill" hidden>Timing drill</button>
       </section>
       <details class="dg-ladder" id="dLadder" hidden><summary>See the full ladder: 50 big-leaguers</summary><ol id="dLadderList"></ol></details>
+      <details id="pitchReview" hidden><summary>Pitch chart</summary><div id="pitchMap"></div></details>
       <details id="breakdown" hidden>
         <summary>At-bats &amp; points</summary>
         <p class="dg-day-parts" id="dParts"></p>
@@ -287,6 +288,18 @@
 
 <div class="dg-wipe" id="wipe" aria-hidden="true"><div class="dg-wipe-a"></div><div class="dg-wipe-b"></div><p class="dg-wipe-t" id="wipeT"></p></div>
 
+<dialog class="dg-dialog" id="training" aria-labelledby="trainH">
+  <form method="dialog" class="dg-lab">
+    <h2 id="trainH">Training center</h2>
+    <p>Practice a matchup or play a random jam. Your records and streaks stay untouched.</p>
+    <label>Pitch<select id="trainPitch"><option value="">Mixed pitches</option></select></label>
+    <label>Pitcher<select id="trainHand"><option value="">Either arm</option><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label>
+    <label>Situation<select id="trainSit"><option value="">Random jam</option><option value="two">Protect with two strikes</option><option value="bases">Bases loaded · down three</option><option value="tie">Tie game · two outs</option></select></label>
+    <label>Ballpark<select id="trainPark"><option value="">Random park</option></select></label>
+    <button class="dg-cta" value="start">Start practice</button>
+    <button class="dg-btn" value="cancel">Back</button>
+  </form>
+</dialog>
 <dialog class="dg-dialog" id="howDlg" aria-labelledby="howH">
   <h2 id="howH">How to play</h2>
   <ul class="dg-how-sum">
@@ -330,6 +343,7 @@
 <dialog class="dg-dialog dg-menu-dlg" id="derbyDlg" aria-labelledby="derbyH">
   <h2 id="derbyH" tabindex="-1">Home Run Derby</h2>
   <p class="dg-beat" id="dkBeat" hidden></p>
+  <button class="dg-btn" id="matchDerby" hidden>Play the same round</button>
   <section class="dg-today" aria-labelledby="dkTodayH">
     <h3 id="dkTodayH">Today's derby</h3>
     <p><b id="dkPark"></b>. The same pitches for everyone, as many tries as you like.</p>
@@ -411,30 +425,30 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=873f6db9"></script>
-<script src="js/sim.js?v=873f6db9"></script>
-<script src="js/pitching.js?v=873f6db9"></script>
-<script src="js/innings.js?v=873f6db9"></script>
-<script src="js/career-story.js?v=873f6db9"></script>
-<script src="js/career-events.js?v=873f6db9"></script>
-<script src="js/career-world.js?v=873f6db9"></script>
-<script src="js/career-life.js?v=873f6db9"></script>
-<script src="js/career.js?v=873f6db9"></script>
-<script src="js/teams.js?v=873f6db9"></script>
-<script src="js/engine.js?v=873f6db9"></script>
-<script src="js/animation.js?v=873f6db9"></script>
-<script src="js/baserunning.js?v=873f6db9"></script>
-<script src="js/broadcast.js?v=873f6db9"></script>
-<script src="js/fielding.js?v=873f6db9"></script>
-<script src="js/camera.js?v=873f6db9"></script>
-<script src="js/world.js?v=873f6db9"></script>
-<script src="js/field.js?v=873f6db9"></script>
-<script src="js/crack.js?v=873f6db9"></script>
-<script src="js/sound.js?v=873f6db9"></script>
-<script src="js/presentation.js?v=873f6db9"></script>
-<script src="js/storage.js?v=873f6db9"></script>
-<script src="js/app.js?v=873f6db9"></script>
-<script src="js/career-panes.js?v=873f6db9"></script>
-<script src="js/career-ui.js?v=873f6db9"></script>
+<script src="js/parks.js?v=309dcff0"></script>
+<script src="js/sim.js?v=309dcff0"></script>
+<script src="js/pitching.js?v=309dcff0"></script>
+<script src="js/innings.js?v=309dcff0"></script>
+<script src="js/career-story.js?v=309dcff0"></script>
+<script src="js/career-events.js?v=309dcff0"></script>
+<script src="js/career-world.js?v=309dcff0"></script>
+<script src="js/career-life.js?v=309dcff0"></script>
+<script src="js/career.js?v=309dcff0"></script>
+<script src="js/teams.js?v=309dcff0"></script>
+<script src="js/engine.js?v=309dcff0"></script>
+<script src="js/animation.js?v=309dcff0"></script>
+<script src="js/baserunning.js?v=309dcff0"></script>
+<script src="js/broadcast.js?v=309dcff0"></script>
+<script src="js/fielding.js?v=309dcff0"></script>
+<script src="js/camera.js?v=309dcff0"></script>
+<script src="js/world.js?v=309dcff0"></script>
+<script src="js/field.js?v=309dcff0"></script>
+<script src="js/crack.js?v=309dcff0"></script>
+<script src="js/sound.js?v=309dcff0"></script>
+<script src="js/presentation.js?v=309dcff0"></script>
+<script src="js/storage.js?v=309dcff0"></script>
+<script src="js/app.js?v=309dcff0"></script>
+<script src="js/career-panes.js?v=309dcff0"></script>
+<script src="js/career-ui.js?v=309dcff0"></script>
 </body>
 </html>

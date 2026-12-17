@@ -161,6 +161,15 @@
       else swell(0.29, 1.6);
     },
     groan() { if (ctx) rise(groanGain, size, 0.25, 0.3, 1.3); }, // "ohh"
+    walkup(i = 0) {
+      if (!ctx) return;
+      const root = 196 * 2 ** (i / 12), start = ctx.currentTime;
+      const notes = [[0,7,10,12],[12,7,4,7],[0,3,5,7],[7,4,0,12]][i % 4];
+      notes.forEach((step,n) => {
+        const f = root * 2 ** (step/12);
+        tone(f,f,.18,.09,"triangle",start+n*.14);
+      });
+    },
     organ() { // a little charge riff
       if (!ctx) return; const t = ctx.currentTime;
       [392, 523.25, 659.25, 783.99, 659.25, 783.99].forEach((f, i) => { tone(f, f, i === 5 ? 0.5 : 0.16, 0.12, "square", t + i * 0.16); tone(f / 2, f / 2, i === 5 ? 0.5 : 0.16, 0.08, "sawtooth", t + i * 0.16); });

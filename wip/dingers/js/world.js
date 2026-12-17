@@ -1251,9 +1251,11 @@
     const f = V.norm(V.sub(V.mul(f0, Math.cos(Q.lean)), V.mul(up, Math.sin(Q.lean))));
     u = V.norm(V.add(V.mul(u, Math.cos(Q.tilt || 0)), V.mul(l0, Math.sin(Q.tilt || 0))));
     const l = V.norm(V.cross(u, f));
-    const spine = V.add(pel, [0, 0.12, 0]);
-    let shL = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, 0.8), V.mul(f, 0.04)));
-    let shR = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, -0.8), V.mul(f, 0.04)));
+    const lift = Math.max(-7, Math.min(6, (Number(this.look.inches) || 73)-73)) * .016;
+    const shoulder = this.look.build === "lean" ? .755 : this.look.build === "stocky" ? .85 : .8;
+    const spine = V.add(pel, [0, 0.12 + lift, 0]);
+    let shL = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, shoulder), V.mul(f, 0.04)));
+    let shR = V.add(V.add(spine, V.mul(u, 1.66)), V.sub(V.mul(l, -shoulder), V.mul(f, 0.04)));
     const neck = V.add(spine, V.mul(u, 1.88));
     // Keep the gaze level as the shoulders rotate through a delivery or swing.
     const hy = Q.head || 0;
@@ -1534,7 +1536,7 @@
     this.batter = new Person(this, top ? this.lookFor(opp, false, {
       helmet: true, capTex: oppCap, lid: h(opp.a), lidSpec: HEL.gloss[0], lidShin: HEL.gloss[1], bat: [0.86, 0.7, 0.5], batSpec: 0.5, batGlove: h(opp.b), shirt: roadShirt, skin: 2, whiskers: "stubble", hair: HAIRS[1],
     }) : this.lookFor(team, true, {
-      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: HAIRS[c.face ? c.face.hair % HAIRS.length : 0],
+      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, build:c.face?.build, inches:c.face?.height, stance:c.face?.stance, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: HAIRS[c.face ? c.face.hair % HAIRS.length : 0],
     }), { role: "batter", face: true });
     const fld = top ? team : opp;
     const oppLook = (k) => this.lookFor(fld, top, { // whoever is in the field
@@ -2112,12 +2114,19 @@
         } else if (fb && this.bRun && !st.replay && this.bRun.age > 0.32) { this.batterRun(fb, bdt, st.cheer); }
         else {
         this.batter.look.flapSide = 1;
-        let q = batterPose(load, st.swing == null ? null : st.swing, pz,ab?.bi);
+        // Stance fades during loading. Swing and contact targets remain common.
+        const stance = this.batter.look.stance;
+        const ready = () => {
+          const pose = batterPose(load, null, pz,ab?.bi);
+          pose.lean += (stance === "low" ? .12 : stance === "tall" ? -.075 : 0) * (1-load);
+          return pose;
+        };
+        let q = st.swing == null ? ready() : batterPose(load, st.swing, pz,ab?.bi);
         // the swing is timed so the bat meets the ball on the press, so it starts part-way through: blend in over a few
         // frames so the bat whips through the zone instead of jumping there
         if (st.swing == null) this.swingT0 = null;
         else {
-          if (this.swingT0 == null) { this.swingT0 = this.time; this.swingIn = st.swing; this.swingFrom = batterPose(load, null, pz,ab?.bi); }
+          if (this.swingT0 == null) { this.swingT0 = this.time; this.swingIn = st.swing; this.swingFrom = ready(); }
           let b = sm((this.time - this.swingT0) / (0.055 / (st.slow || 1)));
           if (st.hit) b = Math.max(b, st.swing >= CONTACT ? 1 : sm((st.swing - this.swingIn) / (CONTACT - this.swingIn))); // a last-instant tap still gets the bat there with the ball
           if (b < 1) q = lerpPose(this.swingFrom, q, b);

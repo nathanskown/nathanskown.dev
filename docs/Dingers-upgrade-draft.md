@@ -1,0 +1,79 @@
+# Dingers | 50 upgrades for the next release
+
+**Working draft · unpublished**
+**Local** means there is a code change to review. **Partial** describes what the draft build covers and what remains. **Design** describes a proposal for the next build. Existing game features are the starting point.
+
+## The experience
+
+Open Career on a phone and see who you’re facing, what you’re chasing and one big Play button. Hit a double. Follow the ball into the corner, cut to the runner rounding first, hear the crowd rise, then see **DOUBLE · 2 RBI** and the new score. Back in the clubhouse, the hitting coach remembers yesterday’s work. You can stop there and return to that exact spot.
+
+Keep every mode free. Leave swing timing, strike boundaries, pitch difficulty and existing Daily results alone. Use fictional people, schools and parks, real club names and colors without logos, and affiliate names only. Address the player as “you” or use the chosen name. Every movie can be skipped. No penalties for days away.
+
+## 1 · Trust the result
+
+1. **Debut score · Local.** Use the same final score calculation as regular Career games, including extra innings and walk-offs. Count the debut once. Compare the result, record, first memory and MLB games played after reloading.
+2. **Interrupted debut · Local.** Offer Finish the at-bat and Let the sim take this one. Either path closes the single debut appearance. Reopening the game must never grant a second debut or strand the player at a fourth at-bat prompt.
+3. **Injury rest · Local.** Sitting three games advances three team results and zero player appearances. Display the games missed in the next recap. Check the standings before and after rest near season end.
+4. **Baserunning · Partial.** The draft credits later runs from available teammate scoring and estimates steals for played and simulated appearances. Next, record each advance between appearances. Always clear forced runners in order, stop on the winning run except on a homer and record a caught stealing as an out. Reconcile every run with the box score.
+5. **Career protection · Partial.** Three rotating local checkpoints, a fallback for unreadable saves, safeguards before retirement or replacement and checks for another tab’s writes. Next, show player, year, team, game number and time before restoring. Keep a copy of the current save. Offer optional account sync only after local recovery works with storage full and offline.
+6. **Unfinished games · Local.** Confirm before replacing a held Derby or Three Innings game. Cancel must leave the exact game available. Test each mode with the other one held.
+7. **Bank statement · Partial.** Salary now leaves a transaction. Show opening cash, gross pay, deductions, purchases and closing balance by season. Audit signing, debut, promotion and trade boundaries for duplicate deposits. Repeated taps must never buy a one-time item twice.
+8. **Friend Derby · Local.** Share the park, round and target. Give the recipient a dedicated matching-round button. Preserve score-only links. Yesterday’s round must never replace today’s best. If a future rules version cannot reproduce a round, explain that before play.
+9. **Progression · Design.** Add a scout line such as “Two featured games until your next review.” Show the current numbers beside the review criteria. Explain simulation effects. Compare slow, average and exceptional careers without changing thresholds.
+10. **Phone home screen · Partial.** Compact the menu on short phones. Keep Today, Continue Career and Resume visible before secondary links. Check long names, landscape, larger text and 320-pixel screens. Allow scrolling everywhere a button could be clipped.
+
+## 2 · A clubhouse worth returning to
+
+11. **Career home · Partial.** Name, number, AVG, OPS, HR, RBI, next matchup, last five results and Play lead the screen. Add a portrait and one relevant goal. A pending decision or interrupted game takes precedence over a new game.
+12. **Bottom navigation · Local.** Keep tabs within thumb reach. Preserve selection, keyboard focus and screen-reader labels. Check the final line of each panel clears the bar and phone home indicator.
+13. **Interactive portrait · Design.** Tap the player to open the locker. Drag to rotate or use Front, Side and Back. Preview changes, then Save or Cancel. Use a still portrait when 3D is unavailable.
+14. **Collectible cards · Design.** Freeze the player’s look and numbers on draft day, debut, first homer, MVP and retirement. Tap to flip to the game line. Share a clean image with an option to hide name and hometown.
+15. **Stats · Partial.** Label the batting figures on Home. Add Year, Level and Career filters to Stats, with a short definition for each abbreviation. Show a dash for no opportunities and distinguish played games from simulated ones.
+16. **Road to the majors · Partial.** Mark completed and current stops from college through MLB. Tap any stop for the club, dates and stat line. Explain skipped levels and show postseason goals after promotion.
+17. **Supporting cast · Design.** Give the manager, coach, roommate, rival and agent consistent illustrated portraits. Reuse their appearance across seasons and messages. Keep a readable name and role alongside every portrait.
+18. **Relationships · Design.** Expand a person to see the last turning point, current sentiment and next meeting. Write “Backed you after the slump” beside the rating. Avoid exposing future story outcomes.
+19. **Inbox · Partial.** Clubhouse notes now have an Inbox. Next, group by person and show unread counts. One actionable message should lead straight to its decision and disappear from pending after a reply.
+20. **Dingers News · Design.** Lead with the biggest event involving the player, then league headlines and a short ticker. Filter by Team, Rival or League. Attach the relevant box score to game stories. Collapse repeated headlines.
+
+## 3 · Make a hit feel like a broadcast
+
+21. **Faces and proportions · Design.** Build one consistent athlete with varied jaw, brow, hair and facial hair. Keep eyes, ears, helmet and hair on the same head shape. Review front, profile and three-quarter views under stadium lights before adding close-ups.
+22. **Physical customization · Partial.** Height affects upper-body position and build affects shoulder spacing. Next, match jersey fit and leg length across the locker, batter and baserunner. Keep hands on the handle and the playable strike zone fixed at every height.
+23. **Uniforms and gear · Design.** Add piping, fabric folds, stitched numbers, curved cleat toes, raised heels and a glove pocket with a defined web. Keep caps logo-free. Inspect both throwing hands and mirrored batting gear.
+24. **Signature stances · Local.** Classic, Tall and Crouched settle into the common swing. Compare identical pitch and tap recordings from both sides of the plate. Contact time and result must match.
+25. **Celebrations · Design.** Showman points to the crowd, Grinder taps the plate, Clown rehearses a dugout handshake, Quiet tips the helmet. Honor the selected celebration first. Save the longest version for milestones and walk-offs.
+26. **Running and fielding · Design.** Tie stride length to distance covered. Plant each cleat, rotate shoulders opposite hips and slow through the bag. Round first on extra-base hits. After scoring, cross home and peel toward the dugout. Fielders return the ball and reset before the next pitch.
+27. **Camera direction · Design.** Hold the familiar batting view through contact. Track flight until the landing is readable, then cut ahead of the runner approaching the correct base. For an out, show the throw back. Never finish on an idle catcher. Show hit type, RBI and new score together. Offer a steady-camera option.
+28. **Replay · Design.** Save the decisive play, longest drive and personal milestone. Offer Broadcast, Behind the hitter and Base camera with half-speed and skip. Use recorded events so replays cannot award stats, change saves or reroll a result.
+29. **Park progression · Design.** Build twelve visual families around college bleachers, rookie fields, small towns, downtown Double-A, Triple-A plazas, classic and modern big-league parks, waterfronts, mountains, roofs, All-Star lights and championship bunting. Reuse field dimensions to protect established results.
+30. **Night atmosphere · Design.** Fade dusk into floodlights between innings. Add flags, distant traffic, original sponsor boards, dugout reactions and localized crowd movement. Weather is cosmetic. Keep a dark backdrop behind release and never hide the ball with glare.
+
+## 4 · Give the career a history
+
+31. **Draft night · Design.** Offer Open draft, Three preferred clubs and Choose a club. Explain which option guarantees a team. Show the last few picks, phone vibration with visual equivalent, name reveal and offer. Skipping still produces the same pick.
+32. **Promotions · Design.** Start in the manager’s office with one real stat that earned the move. Cut to packing a bag and the new jersey. Save the promotion before the scene, then land on the new club’s dashboard.
+33. **The call · Design.** A midnight phone lights up. The manager says “Pack for the big club.” Cut from a plane window to the tunnel and walk into a swelling crowd. Offer a short version and resume at the debut after interruption.
+34. **Story arcs · Design.** A roommate lends a bat during a slump. Credit the roommate publicly for chemistry, joke about it for fans or quietly replace the bat at a cost. Recall the decision after promotion. Let a rival comment on the next matchup. Personality changes the wording.
+35. **Lifestyle · Design.** Add a first apartment, road car, family home and private training shed. Preview the cost and visible souvenir before purchase. Use each as a setting for later scenes. Keep all batting advantages out of purchases.
+36. **Community legacy · Partial.** A one-time $1.5 million youth academy earns fans, reputation and a headline. Add an opening-day scene, an annual update and a former student at retirement. Record each consequence once.
+37. **Contracts · Design.** Compare offers side by side by years, annual salary, guaranteed total, expected role and team outlook. Show the agent’s advice in one sentence. Confirm the selected offer and log the first payment.
+38. **Retirement · Design.** Offer a final home appearance, then a reel of the first hit, best season, biggest October moment and final swing where available. Skip missing events gracefully. Export the career before creating a successor.
+39. **Hall of Fame · Design.** Reveal eligibility, vote result and a plaque with club colors, number and career totals. Everyone keeps a career retrospective. Archive the result so replaying never changes the vote.
+40. **Sound · Partial.** Selected walk-up songs trigger short original synthesized motifs. Next, layer footsteps, glove pops, bat cracks, crowd anticipation and stadium announcements. Respect mute and let the pitch audio take priority.
+
+## 5 · Finish the other modes
+
+41. **Daily calendar · Design.** Open a past day to see the original score, park and pitch log. Label replay clearly. Check streak, leaderboard and today’s unfinished pitch before and after. Never generate replacement scores for missing history.
+42. **Daily scorecard · Partial.** A postgame pitch map shows takes, hits, swings and chases. Add a shareable result card with inning, score and decisive play. Hide pitch details from the default share to avoid spoilers.
+43. **Three Innings broadcast · Design.** Show a short matchup card with lineup and pitcher tendencies. Flag fatigue and announce bullpen changes. Show the incoming player and outgoing player together. Skip directly to play and recap the turning point at the end.
+44. **Box scores · Design.** Add inning totals, hitter lines, pitcher lines and scoring plays. Mark unplayed halves with an X, show extras and separate simulated portions. Never invent player-level detail absent from the game log.
+45. **Derby personal best · Local.** Draw a dashed marker on the spray chart for the previous longest homer at that park. Capture the old mark before updating the record. Omit it for first visits and older records without a direction.
+46. **Derby trends · Design.** Chart last ten rounds, longest ball, home runs per swing and streaks. Filter by park. Distinguish daily and custom rounds, and use a text summary for players who cannot see the chart.
+47. **Training center · Partial.** Choose pitch, pitcher hand, park and situation, including two strikes and bases loaded. Next, add a ten-pitch take-or-swing drill with immediate zone feedback and a chase summary. Keep drills out of records.
+48. **Performance · Design.** Load only the active park and defer optional scenes. Reuse textures and reduce crowd motion and shadows first. Target 60 frames per second on desktop, 45–60 on midrange phones and 30 on older devices. Measure during a full inning and a replay.
+49. **Regression checks · Partial.** Add interrupted-debut, injury and practice cases to the existing tests. Freeze reference Daily pitch sequences, outcomes and scoring across historical rule versions. Block a release on any unexplained change.
+50. **Device testing · Partial.** Run browser checks at 320×568, 390×844 and 740×360. Before release, test on real iPhone Safari and Android Chrome with rotation, mute, reduced motion, keyboard navigation, backgrounding, offline recovery and low storage. Check desktop mouse and keyboard too.
+
+## Review order
+
+First verify one uninterrupted career against one closed and reopened after every major event. Compare the stats and bank statement. Next record a single, double, homer, caught fly and walk-off from both batter sides. Review in slow motion for grip, foot contact, runner destination, camera framing and readable score. Finally replay archived Daily inputs and check device performance. Hold deployment until those checks and the owner’s review are complete.

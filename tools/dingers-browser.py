@@ -1,23 +1,27 @@
 """Run with Python Playwright and Chromium. Uses an isolated, temporary browser profile."""
 from functools import partial
+import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import which
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
+webgl = "--webgl" in sys.argv
 root = Path(__file__).resolve().parents[1] / "wip" / "dingers"
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root))) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     try:
-        browser = pw.chromium.launch(executable_path=which("chromium"), args=["--disable-webgl"])
+        browser = pw.chromium.launch(executable_path=which("chromium"), args=["--enable-unsafe-swiftshader" if webgl else "--disable-webgl"])
         page = browser.new_page(viewport={"width":390, "height":844}, has_touch=True, reduced_motion="reduce")
         errors = []
-        page.set_default_timeout(15000)
+        page.set_default_timeout(45000 if webgl else 15000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.add_init_script("""if (!localStorage.getItem('dingers.v2'))
           localStorage.setItem('dingers.v2',JSON.stringify({team:'DGR',tutorialDone:true,sound:false}))""")
-        page.goto(f"http://127.0.0.1:{server.server_port}/?flat&debug&step=1")
+        page.goto(f"http://127.0.0.1:{server.server_port}/?{'' if webgl else 'flat&'}debug&step=1")
+        if webgl:
+            assert page.evaluate("!!__dg.stage")
         page.wait_for_function("document.getElementById('homeDiff').textContent.includes('%')")
         page.click("#settingsBtn")
         page.select_option("#guide","bold")
@@ -75,7 +79,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
           __dg.frame(c.endAt+40);
           __dg.frame(c.resultAt+40);
         }""")
-        page.wait_for_selector("#spray", timeout=3000)
+        page.wait_for_selector("#spray", timeout=45000 if webgl else 3000)
         assert "410 ft" in page.inner_text("#spray")
         assert page.evaluate("JSON.parse(localStorage['dingers.v2']).derby.far===410")
         page.reload()
@@ -91,7 +95,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
               return r.height>=40 && [6,r.height/2,r.height-6].every(y=>b.contains(document.elementFromPoint(x,r.y+y)));
             })"""), (width,height)
         # Career must never carry its player, progress or pitch state into Daily.
-        page.goto(f"http://127.0.0.1:{server.server_port}/?flat&debug&step=1")
+        page.goto(f"http://127.0.0.1:{server.server_port}/?{'' if webgl else 'flat&'}debug&step=1")
+        if webgl:
+            assert page.evaluate("!!__dg.stage")
         daily = page.evaluate("localStorage.getItem('dingers.v2')")
         page.click("#careerBtn")
         def career(action):
@@ -163,6 +169,20 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 assert page.locator(".cr-legacy dd").count() == 4
             career("sceneSkip")
             assert before == page.evaluate("JSON.stringify(DingersCareerUI.car)")
+        page.evaluate("""()=>{const C=DingersCareer,c=C.newCareer({name:'Alex River',seed:'audit2',style:'balanced'},Date.UTC(2026,11,17));
+          C.autopilot(c,x=>x.stage==='callup'); c.scenes=[];c.pending=[];c.offers=[];
+          const g=C.startDebut(c),sc=C.moment(c,g);c.live={sc,gs:DingersSim.newState(sc),log:[]};
+          localStorage.setItem('dingers.career.v1',JSON.stringify(c))}""")
+        page.reload()
+        page.click("#careerBtn")
+        career("simLive")
+        assert page.evaluate("DingersCareerUI.car.mlb.g===1 && !DingersCareerUI.car.game")
+        page.reload()
+        page.click("#freeBtn")
+        page.select_option("#trainPitch","SL")
+        page.select_option("#trainSit","bases")
+        page.click("#training [value=start]")
+        page.wait_for_function("__dg.cur?.ab?.pitch?.t==='SL' && __dg.game.gs.runners.every(Boolean)")
         assert not errors, errors
         browser.close()
         print("Passed settings, innings, daily isolation interrupted pitch recovery, Derby records and Career recovery")

@@ -176,7 +176,12 @@
   /* ---------- Clubhouse: the people, the shop, the bank, the sponsors ---------- */
   function club(car, ui) {
     const v = ui.sub.club || "people";
-    return `${sub("club", [["people", "People"], ["shop", "Shop"], ["bank", "Bank"]], v)}${v === "shop" ? shop(car, ui) : v === "bank" ? bank(car) : people(car)}`;
+    return `${sub("club", [["people", "People"], ["inbox", "Inbox"], ["shop", "Shop"], ["bank", "Bank"]], v)}${v === "shop" ? shop(car, ui) : v === "bank" ? bank(car) : v === "inbox" ? inbox(car) : people(car)}`;
+  }
+  function inbox(car) {
+    const messages = Object.values(L.people(car)).flatMap(x => (x?.notes || []).map(m => ({...m,name:x.name})));
+    messages.sort((a,b) => b.y-a.y);
+    return messages.length ? '<ul class="cr-people">' + messages.map(m => `<li><span><b>${esc(m.name)} · ${esc(m.y)}</b><small>${esc(m.t)}</small></span></li>`).join("") + '</ul>' : '<p class="cr-note">Notes from your baseball circle will appear here as your career unfolds.</p>';
   }
   function people(car) {
     const P = L.people(car), cr = car.crew || {}, rows = [];

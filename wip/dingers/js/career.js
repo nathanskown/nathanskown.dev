@@ -159,7 +159,7 @@
     const car = Object.assign(fresh(), {
       v: VERSION, seed, created: now || Date.now(), year: YEAR0(now), age: 20, stage: "college", n: 0,
       p: { name: (o.name || "Rookie").slice(0, 16), num: o.num == null ? 27 : o.num, bats: o.bats || "R", throws: o.throws || "R", pos: o.pos || "SS", town: (o.town || "").slice(0, 24), style: o.style || "balanced",
-        nick: (o.nick || "").slice(0, 18), height: clamp(o.height || 73, 66, 79), build: ST.BUILDS[o.build] ? o.build : "athletic", personality: pe,
+        nick: (o.nick || "").slice(0, 18), height: clamp(o.height || 73, 66, 79), stance: ["low","tall"].includes(o.stance) ? o.stance : "classic", build: ST.BUILDS[o.build] ? o.build : "athletic", personality: pe,
         song: ST.SONGS.includes(o.song) ? o.song : ST.SONGS[0], celebrate: ST.CELEBRATIONS.includes(o.celebrate) ? o.celebrate : ST.CELEBRATIONS[0],
         look: Object.assign({ skin: 0, hair: 0, whiskers: null, eyeBlack: true, bat: "ash", gloves: "team", cleats: "black", helmet: "gloss" }, o.look || {}) },
       r: rat, cap, college: COL[o.college] ? o.college : "LKS", collegeName: (COL[o.college] || COL.LKS).name, level: "COL", scenes: ["recruit"],
@@ -368,6 +368,7 @@
   }
   function recordPA(car, sc, gs, log) {
     const g = car.game, res = log[log.length - 1].res, line = paLine(res);
+    basePath(car, g, sc, res.kind, line, res.walkoff);
     g.pas.push({ kind: res.kind, label: res.label, banner: res.walkoff ? "Walk-off " + res.banner.toLowerCase() : res.banner, runs: res.runs || 0, dist: res.dist || null, ev: res.ev || null, walkoff: !!res.walkoff, line, inn: sc.inn, ace: !!sc.ace });
     g.i++; g.mine += res.runs || 0;
     track(car, log);
@@ -421,6 +422,7 @@
       line.r = line.sb = 0;
     }
     line.rbi = runs;
+    basePath(car, g, sc, o, line, walkoff);
     const res = { kind: o, label: WORD[o], banner: walkoff ? "Walk-off " + WORD[o].toLowerCase() : WORD[o], runs, hit: ["1B", "2B", "3B", "HR"].includes(o), walkoff };
     g.pas.push({ kind: o, label: WORD[o], banner: res.banner, runs, sim: true, line, inn: k, walkoff, ace: !!sc.ace });
     g.i++; if (walkoff) g.walkoff = true;
@@ -501,9 +503,20 @@
   function healed(car) { news(car, `${car.p.name} is back to full strength after the ${car.injury.part} trouble.`, "story"); car.injury = null; }
 
   // the game you played (and the at-bats you let the sim play) are done: the final score, your line, the story
-  function finishGame(car) {
-    const g = car.game, line = blank(); line.g = 1;
-    for (const p of g.pas) add(line, p.line);
+  // Teammate runs are already in the inning totals. Attribute a run to the
+  // hitter only when enough teammates scored to bring them around in order.
+  function basePath(car, g, sc, kind, line, walkoff) {
+    if (!["1B","2B","3B","BB"].includes(kind)) return;
+    line.r = line.sb = 0;
+    if (walkoff) return;
+    const ahead = Math.max(0, sc.runners.filter(Boolean).length - line.rbi);
+    const single = kind === "1B" || kind === "BB";
+    if (single && !ahead && rnd(g.key + "|steal|" + g.i)() < clamp((car.r.spd - 38) / 210, 0, .22)) line.sb = 1;
+    const budget = g.home && sc.inn === 9 ? Math.min(g.line.us[8], sc.them + 1 - sc.us - line.rbi) : g.line.us[sc.inn - 1];
+    if (budget > ahead) line.r = 1;
+  }
+
+  function finalScore(g, line) {
     let us = runsThrough(g.line.us, 9) + g.mine + g.pas.filter((p) => p.sim).reduce((a, p) => a + p.runs, 0), them = runsThrough(g.line.them, 9);
     // No bottom ninth with a lead, and no teammate runs after a walk-off.
     if (g.home) {
@@ -514,6 +527,13 @@
     }
     let extra = 0;
     if (us === them) { const r = rnd(g.key + "|extra"); extra = 10 + Math.floor(r() * 3); if (r() < 0.5 + 0.03 * line.h) us++; else them++; }
+    return { us, them, extra };
+  }
+
+  function finishGame(car) {
+    const g = car.game, line = blank(); line.g = 1;
+    for (const p of g.pas) add(line, p.line);
+    const { us, them, extra } = finalScore(g, line);
     const gwrbi = us > them && line.rbi > 0 && us - them <= line.rbi && !g.walkoff;
     const won = us > them;
     car.season.played++; car.n++;
@@ -579,7 +599,7 @@
   function salary(car) { return car.level === "MLB" && car.contract ? car.contract.salary : SALARY[car.level]; }
   function life(car, g, line, game) {
     const r = rnd(`${car.seed}|life|${car.n}`), lv = car.level, pro = lv !== "COL";
-    if (pro && !g.post) { car.proGames++; const pay = Math.round(salary(car) * 0.72 / (car.season.debut ? DEBUT_FEAT * 2 : car.season.feat)); car.cash += pay; car.earned = (car.earned || 0) + pay; }
+    if (pro && !g.post) { car.proGames++; const pay = Math.round(salary(car) * 0.72 / (car.season.debut ? DEBUT_FEAT * 2 : car.season.feat)); L.pay(car, pay, LV[car.level].name + " salary after taxes"); }
     const df = (line.hr ? 2 : 0) + (line.h >= 3 ? 2 : 0) + (g.walkoff ? 5 : 0) + (g.post && line.h ? 2 : 0) - (line.h === 0 && line.k >= 3 ? 1 : 0);
     car.fans = clamp(car.fans + L.fanMove(car, df), 0, 100);
     car.fans += (15 + 9 * LV[lv].i - car.fans) * 0.04; // between big nights, the buzz settles toward what's normal at this level
@@ -690,7 +710,7 @@
     if (ev.story) { L.dailyTick(car, "talk", 1); return ST.resolve(car, ev, k, helpers(car), rnd(`${car.seed}|ev|${id}|${car.n}`)); }
     if (id === "slump") { if (k === "fix") { bump(car, "con", 3); bump(car, "pow", -2); car.form = 0; news(car, `${nm} reworks the swing with the hitting coach: shorter, quicker, more contact.`, "story"); } else { car.flags.trusted = 1; L.grow(car, "clu", 2); news(car, `${nm} on the slump: "I trust my swing. It'll come."`, "story"); } }
     if (id === "vet") { if (k === "yes") { L.grow(car, "dis", 3); bump(car, "spd", -1); car.trust = clamp(car.trust + 1, -3, 3); news(car, `${nm} has been in the cage at 1 p.m. every day with the club's oldest veteran.`, "story"); } else car.trust = clamp(car.trust - 1, -3, 3); }
-    if (id === "injury") { const inj = car.injury; if (!inj) return; inj.ask = false; if (k === "rest") { inj.rest = true; news(car, `${nm} heads to the injured list with a sore ${inj.part}.`, "story"); const bg = simGames(car, inj.games + 1, "rest"); if (car.league) for (const w of bg.res) W.day(car.league, { won: w }); } else { inj.through = true; news(car, `${nm} is playing through a sore ${inj.part}.`, "story"); } }
+    if (id === "injury") { const inj = car.injury; if (!inj) return; inj.ask = false; if (k === "rest") { inj.rest = true; news(car, `${nm} heads to the injured list with a sore ${inj.part}.`, "story"); const bg = simGames(car, inj.games, "rest"); car.season.w += bg.w; car.season.l += bg.res.length - bg.w; if (car.league) for (const w of bg.res) W.day(car.league, { won: w }); } else { inj.through = true; news(car, `${nm} is playing through a sore ${inj.part}.`, "story"); } }
     if (id === "school") { if (k === "stay") backToSchool(car); else declare(car); }
     if (id === "sign") sign(car, k);
   }
@@ -957,17 +977,24 @@
     const g = makeGame(car); g.inns = [7, 7, 7, 7]; g.debut = true; g.i = 0; car.game = g; return g;
   }
   function finishDebut(car) {
-    const g = car.game, p = g.pas[0];
+    const g = car.game;
+    if (!g?.debut || !g.pas.length) return;
+    const p = g.pas[0];
+    p.line.g = 1;
+    const { us, them, extra } = finalScore(g, p.line);
     add(car.career, p.line); add(car.season.stats, p.line); add(car.mlb, p.line); add(car.season.byLevel.MLB || (car.season.byLevel.MLB = blank()), p.line);
     car.debut = { kind: p.kind, banner: p.banner, dist: p.dist, opp: g.opp.full, year: car.year, age: car.age };
-    const won = rnd(g.key + "|debutW")() < 0.5 + (p.line.h ? 0.1 : 0) + (p.line.rbi ? 0.1 : 0);
+    const won = us > them;
+    Object.assign(car.debut, { us, them, won, extra });
+    L.daily(car);
+    L.dailyTick(car, "game", { mine: p.sim ? null : { line:p.line, won, aceH:0 } });
     car.season.played++; car.season[won ? "w" : "l"]++; car.n++; W.day(car.league, { won, opp: g.opp.id });
-    car.season.games.push({ won, us: 0, them: 0, opp: g.opp.id, h: p.line.h, ab: p.line.ab, d: p.line.d, t: p.line.t, hr: p.line.hr, rbi: p.line.rbi, bb: p.line.bb, k: p.line.k, lv: "MLB", debut: true });
+    car.season.games.push({ won, us, them, extra, opp: g.opp.id, h: p.line.h, ab: p.line.ab, d: p.line.d, t: p.line.t, hr: p.line.hr, rbi: p.line.rbi, bb: p.line.bb, k: p.line.k, lv: "MLB", debut: true });
     car.game = null; car.stage = "mlb"; car.lvGames = 1; car.ready = null; car.goal = null;
     if (p.line.h) trophy(car, "debutHit"); car.fans = clamp(car.fans + 10, 0, 100);
     news(car, `${car.p.name}'s first big league at-bat: ${p.banner.toLowerCase()}${p.dist && p.kind === "HR" ? `, ${p.dist} feet` : ""}.`, "big", "sunny");
     const P = L.people(car);
-    L.memory(car, "debut", { kind: "big", title: "Big league debut", head: `${car.p.name}, number ${car.p.num}, makes a major league debut`, text: `First at-bat: ${p.banner.toLowerCase()}, against the ${g.opp.full}. In the stands: the family, a sign with glitter${P.coach ? `, and ${P.coach.name}, the hitting coach from rookie ball` : ""}${P.kid ? `, and ${P.kid.name} in a homemade jersey` : ""}.`, team: teamFor(car, "MLB").full, opp: g.opp.full, level: "MLB", stats: p.banner, gold: true });
+    L.memory(car, "debut", { kind: "big", title: "Big league debut", head: `${car.p.name}, number ${car.p.num}, makes a major league debut`, text: `First at-bat: ${p.banner.toLowerCase()}, against the ${g.opp.full}. In the stands: the family, a sign with glitter${P.coach ? `, and ${P.coach.name}, the hitting coach from rookie ball` : ""}${P.kid ? `, and ${P.kid.name} in a homemade jersey` : ""}.`, team: teamFor(car, "MLB").full, opp: g.opp.full, level: "MLB", stats: p.banner + " · " + (won ? "W " : "L ") + us + "–" + them, gold: true });
     if (p.line.h && !car.book.some((m) => m.id === "mlbHit")) { L.memory(car, "mlbHit", { kind: "first", title: "First big league hit", head: "In the very first at-bat", text: `A ${p.banner.toLowerCase()} off ${g.arms[1].name}. The ball's in a case already.`, team: teamFor(car, "MLB").full, gold: true }); trophy(car, "mlbHit"); }
     if (p.kind === "HR" && !car.book.some((m) => m.id === "mlbHR")) { L.memory(car, "mlbHR", { kind: "first", title: "First big league home run", head: "First pitch you ever saw in the majors? Gone.", text: "In your debut. Your mom has not sat down since.", team: teamFor(car, "MLB").full, gold: true }); trophy(car, "mlbHR"); car.scenes.push({ id: "firstMLBHR", dist: p.dist, opp: g.opp.full }); }
     car.teams.push({ club: car.club, y: car.year, how: "debut" });
@@ -1248,7 +1275,7 @@
     for (const k of Object.keys(d)) if (car[k] == null) car[k] = d[k];
     for (const k of ["fans", "cash", "chem", "trust", "rep", "form"]) if (!Number.isFinite(car[k])) car[k] = d[k];
     car.cash = Math.max(0, car.cash); car.fans = clamp(car.fans, 0, 100);
-    car.p = Object.assign({ throws: "R", nick: "", height: 73, build: "athletic", personality: "grinder", song: ST.SONGS[0], celebrate: ST.CELEBRATIONS[0] }, car.p);
+    car.p = Object.assign({ throws: "R", nick: "", height: 73, build: "athletic", stance:"classic", personality: "grinder", song: ST.SONGS[0], celebrate: ST.CELEBRATIONS[0] }, car.p);
     car.p.look = Object.assign({ skin: 0, hair: 0, whiskers: null, eyeBlack: true, bat: "ash", gloves: "team", cleats: "black", helmet: "gloss" }, car.p.look || {});
     if (!car.collegeName && COL[car.college]) car.collegeName = COL[car.college].name;
     if (!car.dx || car.dx.cons == null) car.dx = Object.assign({}, PERSONA[car.p.personality] || PERSONA.grinder, car.dx || {});

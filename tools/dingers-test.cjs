@@ -415,6 +415,21 @@ for(const park of S.parks.PARKS) {
     const final=C.finishGame(car);
     if (g.walkoff) assert(final.won);
   }
+  {
+    const c=C.newCareer({name:"Test River",style:"balanced",seed:"audit2"},Date.UTC(2026,11,17));
+    C.autopilot(c,x=>x.stage==="callup");
+    const g=C.startDebut(c);
+    C.simPA(c,g);
+    C.finishDebut(c);
+    assert.equal(c.mlb.g,1);
+    const day=c.league.day, games=c.season.w+c.season.l, pa=c.mlb.pa;
+    c.injury={ask:true,games:3,part:"wrist"};
+    c.pending=[{id:"injury"}];
+    C.resolve(c,"injury","rest");
+    assert.equal(c.league.day,day+3);
+    assert.equal(c.season.w+c.season.l,games+3);
+    assert.equal(c.mlb.pa,pa);
+  }
   // the shop: no double purchases, no spending money you don't have
   const shop = C.newCareer({ name: "Shop Test", style: "contact", seed: "shop" }, Date.UTC(2026, 11, 17));
   assert(C.buy(shop, "float") && !C.buy(shop, "float") && shop.trophies.float); shop.cash = 0; assert(!C.buy(shop, "spread") && shop.cash === 0);

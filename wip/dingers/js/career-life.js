@@ -307,6 +307,7 @@
     { id: "cm-youth", cat: "comm", name: "Youth baseball equipment drive", cost: 8000, kind: "season", lv: 2, note: "Bats and gloves for 200 kids" },
     { id: "cm-appear", cat: "comm", name: "A community appearance", cost: 0, kind: "season", lv: 1, note: "Free. Costs you a morning. Fans up" },
     { id: "cm-field", cat: "comm", name: "Renovate your college's field", cost: 250000, kind: "once", lv: 5, note: "New lights, new dugouts, your name on the gate" },
+    { id: "academy", cat: "comm", name: "Open a free youth academy", cost: 1500000, kind: "once", lv: 6, note: "Free coaching every summer. Fans and reputation rise." },
     { id: "cm-scholar", cat: "comm", name: "A scholarship program", cost: 400000, kind: "once", lv: 6, note: "Ten scholarships a year, for good. The Hall of Fame voters notice" },
     // legacy: what a big league fortune is for. Each one counts toward Leadership and the Hall of Fame
     { id: "lg-youth", cat: "legacy", name: "A youth field in your hometown", cost: 5000000, kind: "once", lv: 6, note: "Lights, a scoreboard, free leagues every summer. +3 Leadership", dev: { lead: 3 } },
@@ -330,6 +331,7 @@
     if (it.set) { for (const [k, v] of Object.entries(it.set)) { inv.own[`${k}:${v}`] = 1; equip(car, k, v); } H.rep(2); }
     if (it.dev) for (const [k, v] of Object.entries(it.dev)) grow(car, k, v);
     const nm2 = nm(car);
+    if (id === "academy") { H.rep(3); H.fans(12); H.news(`${nm2} opened a free academy. First lesson today was how to hit a curve. Second was how to get a ball off the roof.`, "home"); }
     if (id === "chute") H.bump("spd", 1);
     if (id === "spread") { H.chem(1); H.news(`${nm2} bought the clubhouse a postgame spread. Somebody ate nine ribs. Nobody will say who.`, "fun"); }
     if (id === "truck") { H.fans(3); H.news(`${nm2} bought a very shiny truck. Teammates have asked for rides to places that are very close by.`, "fun"); }
