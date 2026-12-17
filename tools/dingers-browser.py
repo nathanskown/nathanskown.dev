@@ -13,18 +13,20 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         browser = pw.chromium.launch(executable_path=which("chromium"), args=["--disable-webgl"])
         page = browser.new_page(viewport={"width":390, "height":844}, has_touch=True, reduced_motion="reduce")
         errors = []
+        page.set_default_timeout(15000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.add_init_script("""if (!localStorage.getItem('dingers.v2'))
           localStorage.setItem('dingers.v2',JSON.stringify({team:'DGR',tutorialDone:true,sound:false}))""")
         page.goto(f"http://127.0.0.1:{server.server_port}/?flat&debug&step=1")
         page.wait_for_function("document.getElementById('homeDiff').textContent.includes('%')")
-        page.click("#statsBtn")
+        page.click("#settingsBtn")
         page.select_option("#guide","bold")
         page.check("#steady")
         page.keyboard.press("Escape")
         page.reload()
         assert page.evaluate("document.documentElement.dataset.guide==='bold'")
         page.click("#innBtn")
+        page.click("#innPlay")
         page.wait_for_selector("#coachGo")
         page.click("#coachGo")
         # Ahead in the top of the 3rd with two outs and two strikes: a called third strike ends it without a last at-bat.
@@ -36,7 +38,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         }""")
         page.click("#pitchBtn")
         page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
-        page.click("#nextBtn")
         page.wait_for_selector("#day")
         assert "X" in page.inner_text("#dBox")
         assert not page.evaluate("Object.keys(JSON.parse(localStorage['dingers.v2']).days).length")
@@ -49,8 +50,32 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.reload()
         page.click("#playBtn")
         assert page.evaluate("__dg.game.log.length===1 && __dg.game.log[0].inp.left")
+        page.set_viewport_size({"width":320,"height":568})
+        page.route("**/api/dingers/**",lambda r:r.fulfill(json=dict(today=[],week=[],month=[],all=[])))
+        page.reload()
+        page.click("#derbyBtn")
+        page.click("#dkPlay")
+        page.wait_for_timeout(450)
+        if page.is_visible("#coachGo"):
+            page.click("#coachGo")
+        page.evaluate("""()=>{const g=__dg.game;
+          Object.assign(g.gs,{outs:9,hr:1,far:410,score:1});
+          g.drives=[{angle:5,feet:410,hr:true}];
+        }""")
+        page.click("#pitchBtn")
+        page.evaluate("""()=>{const c=__dg.cur;
+          __dg.frame(c.releaseAt+1);
+          const key=new KeyboardEvent("keydown",{key:" ",bubbles:true});
+          Object.defineProperty(key,"timeStamp",{value:c.releaseAt+1});
+          document.dispatchEvent(key);
+          __dg.frame(c.endAt+40);
+          __dg.frame(c.resultAt+40);
+        }""")
+        page.wait_for_selector("#spray", timeout=3000)
+        assert "410 ft" in page.inner_text("#spray")
+        assert page.evaluate("JSON.parse(localStorage['dingers.v2']).derby.far===410")
         assert not errors, errors
         browser.close()
-        print("Passed settings, innings, daily isolation and interrupted pitch recovery")
+        print("Passed settings, innings, daily isolation interrupted pitch recovery and Derby records")
     finally:
         server.shutdown()

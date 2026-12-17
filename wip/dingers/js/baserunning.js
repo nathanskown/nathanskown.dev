@@ -1,0 +1,62 @@
+(function(root){
+  "use strict";
+  const {V}=root.DGL, D2R=Math.PI/180, TAU=Math.PI*2;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+  function sm(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+  const {gaitOf,runPose}=root.DingersMotion;
+  const BASES = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
+  const LEAD = [0, 12, 15, 9];
+  const along = (b, d) => { // a point d feet past base b on the way around
+    let i = b; while (d > 90 && i < 4) { d -= 90; i++; }
+    if (i >= 4) return BASES[4].slice();
+    if (d === 90) return BASES[i+1].slice();
+    const a = BASES[i], c = BASES[i + 1]; return [a[0] + ((c[0] - a[0]) * d) / 90, a[1] + ((c[1] - a[1]) * d) / 90];
+  };
+  // Match the incoming and outgoing tangents through each intermediate
+  // bag. The runner widens the approach and still crosses the exact corner.
+  function roundBag(at,d,start,finish) {
+    const i=Math.round(d/90), delta=d-i*90;
+    if(i<=start || i>=finish || Math.abs(delta)>=36) return at;
+    const w=1-Math.abs(delta)/36;
+    return at.map((x,j)=>{
+      const into=(BASES[i][j]-BASES[i-1][j])/90;
+      const away=(BASES[i+1][j]-BASES[i][j])/90;
+      return x+delta*w*w*((into+away)*Math.SQRT1_2-(delta<0?into:away));
+    });
+  }
+  function baseStride(ph,k,d,start,finish) {
+    const i=Math.round(d/90), delta=d-i*90;
+    if(i<=start || i>finish) return runPose(ph,k);
+    const weight=sm(1-Math.abs(delta)/19);
+    // Align mid-stance with the bag without changing the play clock.
+    const target=TAU*(.155+delta/gaitOf(k).cycle);
+    const err=target-ph;
+    return runPose(ph+weight*(err-Math.PI*Math.round(err/Math.PI)),k,
+      i<finish ? .34*k*sm(1-Math.abs(delta)/26) : 0);
+  }
+  const dugout=d=>[d*.95, .0028*d*d-.25*d];
+  const planRuns = function (bb) {
+    const before = [3, 2, 1].filter((b) => bb.rb[b - 1]), dest = [], plan = {}, T = Math.max(0.6, (bb.dur || 1500) / 1000);
+    const out = bb.out && !bb.walk, tag = out && !bb.ground && !bb.over, wait = tag ? T : 0.12;
+    const force = out && bb.ground && !bb.dp && !bb.over && bb.rb.every(Boolean) && bb.ra.every(Boolean); // bases loaded, the out is at home
+    if (out && bb.over) before.forEach(b => {
+      // On a third out no other runner can be shown crossing home.
+      plan[b]={to:b+1,out:!!bb.dp && b===1,stranded:b===3};
+    });
+    else if (bb.dp) before.forEach(b => { plan[b]={to:b+1,out:b===1}; });
+    else if (force) before.forEach((b) => { plan[b] = { to: b + 1, out: b === 3 }; });
+    else if(bb.walkoff && bb.reach && !bb.hr) {
+      // Stop when the winning run crosses. Trailing runners are not outs.
+      const bases=Number(bb.bk[0]);
+      before.forEach((b,i)=>{ plan[b]={to:i<bb.runs?4:Math.min(3,b+bases),out:false}; });
+    } else {
+      for (let k = 0; k < bb.runs; k++) dest.push(4);
+      [3, 2, 1].forEach((b) => { if (bb.ra[b - 1]) dest.push(b); });
+      if (bb.reach || bb.runs > before.length) dest.pop(); // the batter takes the last base reached (or his own run)
+      before.forEach((b, k) => { const to = dest[k]; plan[b] = to != null && to >= b ? { to, out: false } : { to: Math.min(4, b + 1), out: true }; });
+    }
+    return {wait,plan,tag,force,until:out && bb.over && !bb.ground ? T : Infinity,
+      speed:bb.walk?15:bb.hr?20:26};
+  };
+  root.DingersRunning={BASES, LEAD, along, roundBag, baseStride, dugout, planRuns};
+})(self);

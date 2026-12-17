@@ -127,6 +127,10 @@ global.location = {search:"?debug"};
 global.self = { DingersSim:S };
 require("../wip/dingers/js/engine.js");
 require("../wip/dingers/js/teams.js");
+require("../wip/dingers/js/animation.js");
+require("../wip/dingers/js/baserunning.js");
+const broadcast=require("../wip/dingers/js/broadcast.js");
+require("../wip/dingers/js/fielding.js");
 require("../wip/dingers/js/world.js");
 for(const reducedMotion of [true,false]) {
   const stage=Object.create(self.DingersStage.Stage.prototype);
@@ -166,7 +170,10 @@ for (const fps of [24,60,120]) {
   for(const base of [1,2,3]){
     stage.bRun={age:1,d:12,ph:0,vk:1,yaw:null,dropped:true};
     for(let i=0;i<fps*2;i++){
-      stage.batterRun({bk:base+"B",reach:true,arrival:i/fps},1/fps);
+      const bb={bk:base+"B",reach:true,dur:1000};
+      const timeline=broadcast.plan(bb,{end:2,throws:[]},false);
+      bb.playTime=broadcast.frame(timeline,1+i/fps).time;
+      stage.batterRun(bb,1/fps);
       assert(Object.values(hitter.q).flat().every(Number.isFinite));
     }
     assert.equal(stage.bRun.d,90*base);
@@ -182,6 +189,22 @@ for (const fps of [24,60,120]) {
   assert(r.exit>10 && r.at[0]>10);
   for(let i=0;i<fps*6;i++) stage.runPlay({},1/fps);
   assert(r.gone);
+
+  stage.fieldHome=[[60,88],[30,126],[-30,126],[-60,88],[-165,255],[0,305],[165,255]];
+  const fly={out:true,ground:false,runs:1,dur:1654,bk:"OUT",rb:[0,1,1],ra:[0,0,1],to:{x:15,y:316}};
+  stage.runners[1]={place(){},pose(){},hide(){}};
+  stage.placeRunners(fly.rb);
+  stage.play=stage.planPlay(fly);
+  const clock=broadcast.plan(fly,stage.play,false);
+  for(let i=0;i<=fps*clock.duration/1000;i++){
+    stage.time=i/fps;
+    stage.runPlay({bb:{...fly,u:stage.time/clock.land,playTime:broadcast.frame(clock,stage.time).time}},1/fps);
+  }
+  assert(stage.runners[2].rs.exit>0,"tag-up must score before result");
+  const double={...fly,out:false,reach:true,runs:0,sad:true,bk:"2B",rb:[0,0,0],ra:[0,1,0],returnBall:true};
+  const relay=broadcast.plan(double,stage.planPlay(double),false);
+  assert(relay.relay.rel>=relay.arrival);
+  assert.equal(broadcast.frame(relay,relay.relay.rel-relay.cut).shot.name,"relay");
 }
 
 // Sample the actual skeleton against an elliptical torso at multiple heights.
@@ -229,3 +252,19 @@ for(const mirror of [false,true]) {
       if(runners[1]) { assert.equal(o.gs.runners[2],r.dist>=300?1:0); moved+=o.gs.runners[2]; }
     } }
   console.log({deepFlies:n,high,liner,moved}); assert(n>100 && high>10 && moved>10); }
+
+// Both teams use the same broadcast clock. An out must finish before its card.
+{
+  const tag=broadcast.plan({out:true,ground:false,runs:1,dur:1654,bk:"OUT"},{end:5.265,throws:[]},false);
+  assert(tag.duration>5265);
+  assert.equal(broadcast.frame(tag,2).shot.name,"tag");
+  for(const quick of [true,false]) for(const [bk,base] of [["1B",1],["2B",2],["3B",3],["HR",4]]){
+    const bb={bk,dur:1600,hr:base===4,reach:true};
+    const plan=broadcast.plan(bb,{end:2,throws:[]},quick);
+    const frame=broadcast.frame(plan,1.61);
+    assert.equal(frame.shot.name,"follow");
+    assert(frame.time<plan.arrival);
+    assert(broadcast.frame(plan,plan.duration/1000).time>plan.arrival);
+    assert.equal(broadcast.frame(plan,1.59).shot,null);
+  }
+}

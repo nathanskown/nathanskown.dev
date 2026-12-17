@@ -6,6 +6,10 @@ import { register } from "node:module";
 
 // worker/music.js imports "cloudflare:workers"; give it a tiny stand-in so it loads under Node
 register("data:text/javascript," + encodeURIComponent(`
+  export async function load(url,ctx,next) {
+    if(url.endsWith(".json")) return next(url,{...ctx,importAttributes:{type:"json"}});
+    return next(url,ctx);
+  }
   export async function resolve(spec, ctx, next) {
     if (spec === "cloudflare:workers") return { url: "data:text/javascript,export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }", shortCircuit: true };
     return next(spec, ctx);
@@ -319,4 +323,27 @@ test("dingers: best score per name, names belong to whoever claimed them", async
   const b = await core.board(D);
   assert.deepEqual(b.today.map(e => [e.name, e.score]), [["Ann", 12], ["Bob", 11]]);
   assert.equal(b.all.length, 2); assert.ok(!("t" in b.today[0]));
+});
+
+test("dingers: rolling boards include each player once and exclude future rounds", async () => {
+  const scores=new Map(), core=new DingersCore({
+    get:async k=>scores.get(k), list:async()=>scores
+  },{});
+  for(const [date,name,score] of [["01","Amy",15],["02","Alex",13],["23","Bo",11],["25","Sam",7],["31","SAM",9]]){
+    scores.set("d:2026-12-"+date,[{name,score,far:401,t:1}]);
+  }
+  const b=await core.board("2026-12-31");
+  assert.deepEqual(b.week.map(x=>x.score),[9]);
+  assert.deepEqual(b.month.map(x=>x.score),[13,11,9]);
+  assert.deepEqual((await core.board("2026-12-30")).week.map(x=>x.score),[7]);
+});
+
+test("dingers: public and original asset paths serve identical versioned files", async () => {
+  const {default: worker}=await import("../index.js");
+  const env={ASSETS:{fetch:async request=>new Response(request.url)}};
+  const origin="https://nathanskown.dev";
+  for(const path of ["/dingers/", "/wip/dingers/"]) {
+    const response=await worker.fetch(new Request(origin+path+"js/world.js?v=123"),env,{});
+    assert.equal(await response.text(),origin+"/wip/dingers/js/world.js?v=123");
+  }
 });

@@ -257,6 +257,13 @@
     }
     // Windrows and uneven color across the cut, with darker soil at the grass lip.
     grass*=.92+.13*vn(q*vec2(.24,.047));
+    // Rake lines and alternating cleat impressions in the base paths.
+    vec2 lane=vec2(abs(q.x),abs(q.y-63.64));
+    lane=vec2(lane.x+lane.y,lane.x-lane.y)*.707107;
+    float spikeTrack=abs(lane.x-45.+.31*sin(floor(lane.y/5.)*3.14+1.));
+    float printMask=1.-smoothstep(.06,.28,spikeTrack+abs(mod(lane.y,5.)-2.5)*.31);
+    clay*=1.-.16*printMask*(1.-smoothstep(.1,.55,aw));
+    grass*=1.+.036*sin(lane.x*.63)*smoothstep(132.,170.,r);
     // Filter blade grain, rake marks and cleat dimples before they alias.
     float detail=1.-smoothstep(.035,.18,fq);
     if(detail>0.){
@@ -372,7 +379,8 @@
     else if(h>occ){ col=seat*(f.y<.6?1.:.6); }
     else {
       float ex=uExcite;
-      float section=.82+.18*sin(uTime*4.+floor(u.x/12.)+row*.3);
+      float section=.76+.24*sin(uTime*4.+floor(u.x/12.)+row*.3);
+      section+=.10*sin(uTime*7.+h*18.);
       float up=max(ex*section*step(.25,h2), wv*step(.35,h4));
       float bob=sin(uTime*(2.2+h*3.)+h*40.)*(.025+ex*.07)+up*.16;
       float pA=.12+.42*pocket;
@@ -460,6 +468,7 @@
       base=mix(base,uP2.rgb*vC,max(trim,stripe*uP.y*.72));
       if(sleeve){
         base*=1.-.18*line(y-.855,.007);
+        base*=1.-.22*line(y-.873,.004)*step(.36,fract(vU.x*44.))*(1.-smoothstep(.004,.02,fwidth(vU.x)));
       }else{
         float detail=1.-smoothstep(.006,.023,fwidth(vU.x));
         float edge=line(x-.017,.0035)*(1.-smoothstep(.83,.87,y));
@@ -552,6 +561,10 @@
       c+=vec3(.55,.71,.96)*bank*.48+uSky*.18*smoothstep(.05,.8,refl.y);
     }
     if(uMode==8) c+=base*.32;
+    if(uSurf==1 || uSurf==2){
+      float edge=pow(1.-clamp(dot(N,Vd),0.,1.),3.)*max(0.,dot(N,-uL2D));
+      c+=vec3(.076,.103,.14)*edge*(.75+.25*sh);
+    }
     if(uSurf==1) c+=base*uL1C*pow(1.-max(dot(N,Vd),0.),3.)*.22*sh;                       // cloth sheen at the edges
     if(uSurf==2){ float t=smoothstep(-.45,.15,n1)*(1.-smoothstep(.15,.6,n1)); c+=base*vec3(.55,.12,.06)*t*uL1C*.5*sh; // warm light scattering under the skin
       c-=base*amb*.22;                                                                                        // less flat fill, so the form reads

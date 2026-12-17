@@ -1,0 +1,35 @@
+// Common clock for all nine defenders, the ball and every runner. Only
+// shorten time across a camera cut, never during the pitch or the swing.
+(function(root) {
+  "use strict";
+  const bases = {"1B":1, "2B":2, "3B":3, HR:4};
+  function plan(bb, play, short) {
+    const land = bb.dur/1000;
+    const base = bases[bb.bk] || 0;
+    const tag = bb.out && !bb.ground && bb.runs > 0;
+    const score = tag ? land + 90/26 : 0;
+    const speed = bb.hr ? 20 : 25;
+    const arrival = base ? .32 + 90*base/speed : 0;
+    const cut = base ? Math.max(0, arrival - land - (short ? .85 : 1.55)) : 0;
+    const finish = Math.max(play.end, score, arrival + (base && !bb.hr ? .36 : 0));
+    const relay = play.throws.find(t => t.to===5);
+    return {base, land, score, arrival, cut, tag, relay, throws:play.throws,
+      duration: Math.ceil(1000*(finish-cut+(short ? .16 : .46)))};
+  }
+  function frame(plan, elapsed) {
+    const landed = elapsed >= plan.land;
+    const time = elapsed + (landed ? plan.cut : 0);
+    let shot = null;
+    if (plan.relay && time >= plan.relay.rel-.16) shot = {name:"relay"};
+    else if (plan.base && landed) shot = {name:"follow",base:plan.base===4?0:plan.base};
+    else if (plan.tag && elapsed >= plan.land+.22) shot = {name:"tag"};
+    else if (!plan.base) {
+      const play = plan.throws.find(t => time>=t.arr-.54 && time<t.arr+.38);
+      if (play) shot={name:"bag",base:play.to};
+    }
+    return {time, shot};
+  }
+  const api = {plan, frame};
+  if(typeof module!=="undefined") module.exports=api;
+  root.DingersBroadcast=api;
+})(typeof self==="undefined" ? globalThis : self);

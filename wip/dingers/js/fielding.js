@@ -1,0 +1,217 @@
+// Field choreography is derived from a resolved play. It never decides a score.
+(function(root){
+  "use strict";
+  const {V}=root.DGL, S=root.DingersSim;
+  const {lerpPose,PF,slide,catcherPose,leapPose,catchPose,throwPose,RECV,readyPose,advanceGait,runPose,fieldAction}=root.DingersMotion;
+  const SP={}, D2R=Math.PI/180, P=(x,y,z)=>[x,z,-y];
+  const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)), lerp=(a,b,k)=>a+(b-a)*k;
+  function sm(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+  /* ---------- the defence ----------
+     Every ball in play is acted out on one timeline (planPlay): the fielder best placed goes after it, at a real sprint
+     (about 27 ft/s), the others cover the bases, and the ball goes from hand to glove: to first on a groundout, second
+     then first on a double play, home on a force there, ahead of the runners after a hit. The rules have already made the
+     call; a runner who is out gets there just after the throw. Fielders 0-6 are the infield and outfield, 7 the
+     pitcher, 8 the catcher. All in rules feet (x across, y toward centre); P() turns them into world points. */
+  const RUN = 24, REACT = 0.22;
+  const BAG = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
+  const STAND = [null, [60.9, 61.9], [0, 124.9], [-61.2, 63.6], [0, 2.2], [0,60.5]]; // beside each bag, on the infield side: the runner gets the bag
+  const COVER = 42, ARM = 140, PIVOT = 0.4; // ft/s across to a bag, ft/s on a throw (both on the play's quickened clock), s to turn two
+  const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  SP.actor = function (i) { return i < 7 ? this.fielders[i] : i === 7 ? this.pitcher : this.catcher; };
+  SP.spotOf = function (i) { return i < 7 ? this.fieldHome[i] : i === 7 ? [0, 56.2] : [0, -2.6]; };
+  // show or hide a player with a quick fade instead of a pop
+  SP.crew = function (p, away, dt) {
+    if (!p) return;
+    const was = p.seen == null ? (away ? 0 : 1) : p.seen, now = p.seen = clamp(was + (away ? -dt : dt) / 0.2, 0, 1);
+    if (p.away !== (now === 0)) p.hide(p.away = now === 0);
+    if (p.diss !== 1 - now) { p.diss = 1 - now; for (const it of p.drawables) it.diss = p.diss; }
+  };
+  SP.battery = function (ab) { // the pitcher on the rubber and the catcher behind the plate
+    this.pitcher.place(P(0, 60.5, 0.83), 0, ab.ph === "L"); this.catcher.place(P(0, -2.6, 0), Math.PI, false);
+    this.pitcher.fs = null; this.catcher.fs = null;
+  };
+  SP.fieldPlay = function (st, dt, crouch) {
+    const F = this.fielders; if (!F.length || !this.fieldHome) return;
+    const bb = st.bb && !st.bb.foul ? st.bb : null;
+    const key = bb ? `${bb.to.x}|${bb.to.y}|${bb.dur}` : null;
+    if (!bb && this.play && st.mode === "result") this.play.free = true; // the card is up: let the throw finish behind it
+    else if (key !== this.playKey) { this.playKey = key; this.play = bb ? this.planPlay(bb) : null; if (!bb && this.ab) this.battery(this.ab); }
+    const pl = this.play;
+    // the play runs on the ball's clock (the page's real time), not the animation's: on a slow phone the animation clock
+    // falls behind, and the fielder would still be running after the ball had landed
+    let T = 0, mdt = dt;
+    if (pl) {
+      T = pl.free ? pl.T + dt : bb && bb.dur ? (bb.playTime ?? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000)) : this.time - pl.t0;
+      if (bb && bb.dur) { mdt = clamp(T - (pl.lastT ?? 0), 0, 20); pl.lastT = T; }
+      pl.T = T;
+    }
+    this.playDt = mdt; // the batter and runners keep the same time
+    // where the ball is now, in rules feet (on the ground once it has landed)
+    let ball = null;
+    if (bb) { const u = clamp(bb.u, 0, 1); ball = [lerp(0, bb.to.x, u), lerp(0, bb.to.y, u)]; }
+    else if (pl && pl.ballAt) ball = pl.ballAt;
+    for (let i = 0; i < (pl ? 9 : 7); i++) {
+      if (i === 7 && T < 0.25) continue; // he finishes his delivery first
+      const p = this.actor(i), home = this.spotOf(i);
+      const st0 = p.fs || (p.fs = { at: home.slice(), ph: Math.random() * 6, face: null, yaw: i === 7 ? 0 : i === 8 ? Math.PI : null, q: i === 7 ? slide(PF[PF.length-1][1], -4.3) : i === 8 ? catcherPose(null) : null });
+      let goal = home, pose = null, pk = 1, speed = RUN, face = null;
+      const base = pl ? pl.cover.indexOf(i) : -1, to = (b) => { face = [STAND[b][0] - st0.at[0], STAND[b][1] - st0.at[1]]; };
+      if (pl && i === pl.who) {
+        if (T > REACT) { goal = pl.spot; speed = pl.pace; } else goal = st0.at;
+        if (pl.hr && T > (pl.tc || 0) - 0.4) { // a homer: he leaps at the wall and the ball clears the glove
+          const leapT = (pl.tc || 0) - 0.4, up = sm(clamp((T - leapT) / 0.4, 0, 1)), down = sm(clamp((T - (pl.tc || 0) - 0.08) / 0.34, 0, 1));
+          pose = leapPose(clamp(up - down, 0, 1)); face = [-st0.at[0], -st0.at[1]];
+          if (!pl.leapt && up > 0.2) { pl.leapt = true; this.dust(P(st0.at[0], st0.at[1], 0), 8, { a: 0.4, size: 1.4, speed: 3, up: 1.6, life: 0.6 }); }
+        } else if (pl.carry && T > (pl.grab || 0) + 0.2) { goal = STAND[pl.carry]; speed = 30; } // first baseman, ball in hand, steps on the bag himself
+        else if (pl.grab != null && T > pl.grab - 0.3 && T < pl.grab + 0.28) { pose = catchPose(pl.out && pl.air && !pl.low); pk = sm((T - pl.grab + 0.3) / 0.26); }
+      } else if (pl && pl.hr && i >= 4 && i < 7 && T > REACT) {
+        goal = [lerp(home[0],pl.spot[0],.48),lerp(home[1],pl.spot[1],.48)]; speed = RUN; } // the other outfielders turn and chase
+      else if (base > 0) { // covering a bag
+        if (T > REACT + 0.08) { goal = STAND[base]; speed = pl.runs[base]; } else goal = st0.at;
+      } else if (pl && ball && T > REACT + 0.15 && i < 7) { // back up the play a few steps
+        const d = [ball[0] - home[0], ball[1] - home[1]], L = Math.hypot(d[0], d[1]), step = Math.min(L * 0.15, 18);
+        goal = L > 1 ? [home[0] + (d[0] / L) * step, home[1] + (d[1] / L) * step] : home; speed = 12;
+      } else if (pl) goal = i < 7 ? st0.at : home;
+      else speed = 14; // jog back between pitches
+      if (pl) for (const t of pl.throws) {
+        if (t.to === base && T > t.rel - 0.1) { // the throw is coming to him
+          const src = this.actor(t.from).fs; if (src && T < t.arr + 0.25) face = [src.at[0] - st0.at[0], src.at[1] - st0.at[1]];
+          if (T > t.arr - 0.4 && T < t.arr + 0.3) { pose = RECV; pk = sm((T - t.arr + 0.4) / 0.3); }
+        }
+        if (t.from === i && T > t.rel - 0.34 && T < t.rel + 0.4) { to(t.to); pose = throwPose(clamp((T - t.rel + 0.28) / 0.5, 0, 1)); pk = 1; if (i === pl.who) goal = st0.at; }
+      }
+      // Once the throws are complete break coverage and reset the defense.
+      if(pl?.free && T>pl.end+.45){
+        goal=i===7?[0,60.5]:home;
+        speed=14; face=null; pose=null;
+      }
+      // move toward the goal
+      const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy), stepL = Math.min(L, speed * mdt);
+      if (L > 1e-3) { st0.at[0] += (dx / L) * stepL; st0.at[1] += (dy / L) * stepL; }
+      const clock = pl ? (pl.air ? 1.8 : 1.18) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / Math.max(mdt, 1e-3) / (RUN * clock), 0.35, 1) : 0;
+      st0.vk = lerp(st0.vk || 0, vk, 1 - Math.exp(-dt * 10));
+      if (moving && !pose) st0.ph = advanceGait(st0.ph, stepL, Math.min(1, st0.vk * 1.15)); // feet keep pace with the ground (no sliding)
+      // which way he faces: where he runs, else the ball, else the plate
+      if (!face) face = moving ? [dx, dy] : ball ? [ball[0] - st0.at[0], ball[1] - st0.at[1]] : [-st0.at[0], -st0.at[1]];
+      const mound = 0.83 * clamp(1.5 - far(st0.at, [0, 60.5]) / 9, 0, 1), w = P(st0.at[0], st0.at[1], i === 7 ? mound : 0), fw = P(face[0], face[1], 0);
+      const want = Math.atan2(fw[0], fw[2]), cur = st0.yaw == null ? want : st0.yaw;
+      let dyaw = want - cur; while (dyaw > Math.PI) dyaw -= 2 * Math.PI; while (dyaw < -Math.PI) dyaw += 2 * Math.PI;
+      st0.yaw = cur + dyaw * (1 - Math.exp(-dt * (pose ? 16 : 9)));
+      p.place(w, st0.yaw, p.mirror);
+      const stand = readyPose(this.time + i * 1.3, pl ? 0 : crouch);
+      let q = st0.vk > 0.05 ? lerpPose(stand, runPose(st0.ph, Math.min(1, st0.vk * 1.15)), clamp(st0.vk * 3, 0, 1)) : stand;
+      if (pose) q = lerpPose(q, pose, pk);
+      if(pl) fieldAction(q,pl,i,T,base,st0);
+      if (pl && st0.q && mdt<.3) {
+        const target = q;
+        q = lerpPose(st0.q, target, 1 - Math.exp(-dt * 26));
+        if (moving && !pose) {
+          q.footL = target.footL;
+          q.footR = target.footR;
+        }
+      } // no jump from one action to the next
+      st0.q = q; p.pose(q);
+    }
+  };
+  // the streak behind a ball in a fielder's hands: it follows a throw, and fades away while he holds it
+  SP.trace = function (at) {
+    const t = this.tracer, l = t[t.length - 1];
+    if (!l || V.len(V.sub(l, at)) > 0.6) { t.push(at); if (t.length > 40) t.splice(0, 3); } else t.splice(0, 4);
+  };
+  // where the ball is once a fielder has it: in his glove, in his throwing hand, in the air, in the next man's glove
+  SP.heldBall = function (pl) {
+    const T = pl.T; if (pl.grab == null || T < pl.grab) return null;
+    const pocket=i=>this.actor(i).gloveW || this.actor(i).handsW.L;
+    let at = pocket(pl.who);
+    for (const t of pl.throws) {
+      const from = this.actor(t.from).handsW, rec = pocket(pl.cover[t.to]);
+      if (T < t.rel) { if (T > t.rel - .26) at=V.lerp(at,from.R,sm((T-t.rel+.26)/.19)); break; }
+      if (!t.hand) t.hand = from.R.slice(); // it leaves from his hand
+      if (T < t.arr) { const r = (T - t.rel) / (t.arr - t.rel); at = V.add(V.lerp(t.hand, rec, r), [0, 4 * r * (1 - r) * t.lob, 0]); break; }
+      at = rec;
+    }
+    pl.ballAt = [at[0], -at[2]];
+    return at;
+  };
+  // who goes after the ball, who covers each bag, and when every catch and throw happens
+  SP.planPlay = function (bb) {
+    const T = Math.max(0.6, (bb.dur || 1500) / 1000), land = [bb.to.x, bb.to.y], air = !bb.ground, out = !!bb.out && !bb.hr;
+    const Ll = Math.hypot(land[0], land[1]) || 1, along = (d) => [(land[0] / Ll) * d, (land[1] / Ll) * d];
+    // a hit keeps rolling: a grounder goes through to the outfield, a drive off the wall comes back off it
+    const wall = this.park && S.parks ? S.parks.simWall(this.park, Math.atan2(land[0], land[1]) / D2R) : 1e9;
+    let stop = Ll + (air ? 14 : Math.max(8, 200 - Ll)); if (stop > wall - 8) stop = wall - 18; if (bb.hr) stop = Ll * 0.95;
+    const rest = along(stop), rollT = air ? 0.45 : 0.75;
+    let who = 0, best = 1e9, spot = land, tc = T, cu = 1;
+    for (let i = 0; i < 9; i++) {
+      const h = this.spotOf(i);
+      if (i > 6 && (!out || Ll > 75)) continue; // the pitcher and catcher only take the short ones
+      if (!out && !air && i < 4) continue; // it's through the infield
+      let s = out ? land : air ? land : rest, t = T, u = 1;
+      const needAt = (q) => far(q, h) / (RUN * (air ? 1.8 : 1.18)) + REACT;
+      if (out && !air) { // grounders: cut it off where its path passes closest, or sooner if he can get there in time
+        u = clamp((h[0] * land[0] + h[1] * land[1]) / (Ll * Ll), 0.15, 1);
+        for (let v = 0.15; v <= 1.001; v += 0.05) if (needAt([land[0] * v, land[1] * v]) <= T * v - 0.08) { u = Math.max(v, Math.min(u, 1)); break; }
+        s = [land[0] * u, land[1] * u]; t = T * u; // the ball rolls out at an even pace (see the ball below)
+      }
+      const score = needAt(s) - t + far(s, h) * 0.002 + (i === 8 ? 0.15 : 0);
+      if (score < best) { best = score; who = i; spot = s; tc = t; cu = u; }
+    }
+    const h = this.spotOf(who), fast = RUN * (air ? 1.8 : 1.18); // the flight is shown faster than real hang time, so the fielders run on the same quickened clock
+    if (!out) spot = rest;
+    const dist = far(spot, h);
+    // an out is always made: if it's a long run he goes all out (a full sprint) and still gets there first.
+    // On a hit the ball gets there before him: he picks it up once it has rolled out
+    const pace = out ? clamp(dist / Math.max(0.3, tc - REACT - 0.15), 6, fast * 2.5) : clamp(dist / Math.max(0.3, T + rollT - REACT), 4, fast);
+    const grab = bb.hr ? null : out ? tc : Math.max(T + rollT, REACT + dist / pace) + 0.05;
+    const runs = this.planRuns(bb), pl = { t0: this.time, T: 0, who, spot, pace, grab, out, air, low: false, cu: out && !air ? cu : 1, stop: rest, rollT, force: runs.force, cover: [], runs: [], throws: [], carry: 0, beat: 0, key: `${bb.to.x}|${bb.to.y}|${bb.dur}` };
+    if (bb.hr) { // the nearest outfielder sprints to this park's wall and leaps; the ball is timed to clear his glove
+      const ang = Math.atan2(land[0], land[1]), deg = clamp(ang / D2R, -45, 45);
+      const wR = this.park && S.parks ? S.parks.simWall(this.park, deg) : S.wall(deg);
+      const uW = clamp(wR / Ll, 0.55, 0.94), spotW = [Math.sin(ang) * (wR - 7), Math.cos(ang) * (wR - 7)];
+      let whoW = 4, bestW = 1e9;
+      [4, 5, 6].forEach((i) => { const h0 = this.spotOf(i), d = Math.hypot(spotW[0] - h0[0], spotW[1] - h0[1]); if (d < bestW) { bestW = d; whoW = i; } });
+      const h0 = this.spotOf(whoW), distW = Math.hypot(spotW[0] - h0[0], spotW[1] - h0[1]), tc = T * uW;
+      return Object.assign(pl, { who: whoW, spot: spotW, pace: clamp(distW / Math.max(0.28, tc - REACT - 0.35), 10, RUN * 2.6), tc, end: T, hr: true, uW, leapt: false, air: true, out: false, grab: null });
+    }
+    // which bags the ball goes to
+    let bags = [];
+    if (out && !air) bags = runs.force ? [4] : bb.dp ? [2, 1] : [1];
+    else if (out) { const up = Object.keys(runs.plan).filter((b) => runs.tag && runs.plan[b].to > +b).map((b) => runs.plan[b].to); bags = up.length ? [Math.max(...up)] : Ll > 170 && !bb.over ? [2] : []; }
+    else bags = [{ "1B": 2, "2B": 3, "3B": 4 }[bb.bk] || 2];
+    if (out && !air && bags.length === 1 && bags[0] === 1 && far(spot, STAND[1]) < 26) { pl.carry = 1; bags = []; } // close enough: he takes it himself
+    // everyone else in the infield takes a bag: the pairing with the least running (the pitcher only if he's needed)
+    const need = [1, 2, 3].filter((b) => b !== pl.carry), men = [0, 1, 2, 3, 7].filter((i) => i !== who); if (who === 8) need.push(4);
+    let low = 1e9, pick = null;
+    const pair = (k, got, sum) => { if (sum >= low) return; if (k === need.length) { low = sum; pick = got.slice(); return; }
+      men.forEach((i) => { if (!got.includes(i)) { got[k] = i; pair(k + 1, got, sum + far(this.spotOf(i), STAND[need[k]]) + (i === 7 ? 18 : 0)); got.length = k; } }); };
+    pair(0, [], 0);
+    pl.cover = [-1, -1, -1, -1, 8]; if (who === 8) pl.cover[4] = -1;
+    need.forEach((b, k) => { pl.cover[b] = pick[k]; }); if (pl.carry) pl.cover[pl.carry] = who;
+    // the throws, one after the other: never before the next man is at his bag, and after a runner who is safe
+    const there = (b) => REACT + 0.1 + far(this.spotOf(pl.cover[b]), STAND[b]) / COVER;
+    let from = who, at = spot, t = grab + 0.55;
+    const hold = !out ? T + 1.5 : runs.tag && bags.length && Object.keys(runs.plan).some((b) => runs.plan[b].to > +b) ? T + 90 / runs.speed + 0.15 : 0;
+    bags.forEach((b) => {
+      const d = far(at, STAND[b]), fly = clamp(d / ARM, 0.28, 1.7), arr = Math.max(t + fly, there(b) + 0.06, hold);
+      pl.throws.push({ from, to: b, rel: arr - fly, arr, lob: clamp(d * 0.035, 0.4, 9) });
+      from = pl.cover[b]; at = STAND[b]; t = arr + PIVOT;
+    });
+    const last = pl.throws[pl.throws.length - 1];
+    if (out && !air) pl.beat = pl.carry ? grab + 0.2 + far(spot, STAND[1]) / 30 : last.to === 1 ? last.arr : 0;
+    for (let b = 1; b < 5; b++) if (pl.cover[b] >= 0) {
+      const c = pl.throws.find((q) => q.to === b), by = c ? c.arr : T + 1.1;
+      pl.runs[b] = clamp(far(this.spotOf(pl.cover[b]), STAND[b]) / Math.max(0.2, by - 0.1 - REACT - 0.08), 14, COVER * 1.1);
+    }
+    pl.end = Math.max(last ? last.arr : grab, pl.beat);
+    // The last infielder tosses it back only when the pitcher is free.
+    if(bb.returnBall && last && !pl.cover.includes(7) && who!==7){
+      const rel=Math.max(pl.end, .32+90*Number(bb.bk[0])/25+.35)+.48;
+      pl.cover[5]=7; pl.runs[5]=12;
+      pl.throws.push({from:pl.cover[last.to],to:5,rel,arr:rel+.83,lob:4.5});
+      pl.end=rel+.83;
+    }
+    return pl;
+  };
+
+  root.DingersFielding=SP;
+})(self);

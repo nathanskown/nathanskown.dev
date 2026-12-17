@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dingers · a daily baseball game</title>
 <meta name="description" content="A daily baseball game: one late-game jam and one Home Run Derby a day, the same for everyone. Read the closer, time your swing and walk it off.">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="https://nathanskown.dev/wip/dingers/">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://nathanskown.dev/dingers/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="nathanskown.dev">
 <meta property="og:title" content="Dingers · a daily baseball game">
 <meta property="og:description" content="A new late-game jam and a new Home Run Derby every day, the same for everyone. Play free in your browser.">
-<meta property="og:url" content="https://nathanskown.dev/wip/dingers/">
-<meta property="og:image" content="https://nathanskown.dev/wip/dingers/img/og.jpg">
+<meta property="og:url" content="https://nathanskown.dev/dingers/">
+<meta property="og:image" content="https://nathanskown.dev/dingers/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Dingers: a batter watches a long home run leave a ballpark at night.">
-<meta name="twitter:image" content="https://nathanskown.dev/wip/dingers/img/og.jpg">
+<meta name="twitter:image" content="https://nathanskown.dev/dingers/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=1ae2d3c8">
+<link rel="stylesheet" href="css/dingers.css?v=e56395b9">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -36,6 +36,7 @@
   <span class="dg-sp"></span>
   <ol class="dg-dots" id="dots" aria-label="Plate appearances"></ol>
   <span class="dg-pts" id="pts"><b id="ptsNum">0</b><small id="ptsLbl">PTS</small></span>
+  <button type="button" class="dg-icon" id="settingsBtn" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path stroke-width="4" d="M8 3v6m8 0v6m-7 0v6"/></svg></button>
   <button type="button" class="dg-icon" id="soundBtn" aria-pressed="true" aria-label="Sound on">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5"/></svg>
   </button>
@@ -71,7 +72,7 @@
       <div class="dg-menu-3 dg-tools">
         <button type="button" class="dg-btn dg-tool" id="tutBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.6 3 2.2 5 2.2s3.5-.6 5-2.2v-4.5"/></svg><span>Tutorial</span></button>
         <button type="button" class="dg-btn dg-tool" id="howBtn" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.6"/><circle cx="12" cy="17" r=".6" class="fill"/></svg><span>Rules</span></button>
-        <button type="button" class="dg-btn dg-tool" id="statsBtn" aria-label="Stats and settings" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V12M10 19V6M15 19v-9M20 19V9"/></svg><span>Stats ⚙</span></button>
+        <button type="button" class="dg-btn dg-tool" id="statsBtn" aria-label="Stats" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V12M10 19V6M15 19v-9M20 19V9"/></svg><span>Stats</span></button>
         <button type="button" class="dg-btn dg-tool" id="lockerBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 6.5 5.5 10 7 9.3V20h10V9.3l1.5.7L20 6.5 16 4c-.6 1.4-2.2 2.3-4 2.3S8.6 5.4 8 4z"/></svg><span>Locker</span></button>
       </div>
       <button type="button" class="dg-club" id="clubChip"><span class="dg-swatch" id="clubSw" aria-hidden="true"></span><span id="clubTxt">Pick your team</span><span class="dg-club-go" aria-hidden="true">Uniform ›</span></button>
@@ -165,7 +166,8 @@
       <p class="dg-sitq" id="sitQ" hidden></p>
       <!-- pitching: the pitch and the spot -->
       <div class="dg-throw" id="throwBox">
-        <div class="dg-ptypes" id="pTypes" role="group" aria-label="Pick a pitch"></div>
+        <div class="dg-arm"><label for="armGauge" id="armLabel"></label><meter id="armGauge" min="0" max="100" low="25" high="60" optimum="100"></meter>
+        <div class="dg-ptypes" id="pTypes" role="group" aria-label="Pick a pitch"></div></div>
         <svg class="dg-pad" id="pad" viewBox="-158 -262 316 344" role="application" tabindex="0" aria-label="Aim: tap a spot, or use the arrow keys"></svg>
       </div>
       <!-- the derby's scoreboard -->
@@ -237,6 +239,8 @@
 
 
       <p class="dg-day-rival" id="dRival" hidden></p>
+      <figure id="spray" hidden><svg viewBox="0 0 260 134" role="img" aria-label="Derby spray chart, green for homers, gold for bonus homers and grey for outs"></svg><figcaption></figcaption></figure>
+      <p id="stars" hidden></p>
       <p class="dg-day-like" id="dLike"></p>
       <p class="dg-day-pro" id="dPro"></p>
       <section id="recapCoach" hidden>
@@ -321,7 +325,9 @@
     <button type="button" class="dg-cta" id="dkPlay">Play today's derby</button>
   </section>
   <section aria-labelledby="lbH">
-    <div class="dg-lb-head"><h3 id="lbH">Leaderboard</h3><div class="dg-seg"><button type="button" id="lbToday" aria-pressed="true">Today</button><button type="button" id="lbAll" aria-pressed="false">All time</button></div></div>
+    <div class="dg-lb-head"><h3 id="lbH">Leaderboard</h3><div class="dg-seg"><button type="button" id="lbToday" aria-pressed="true">Today</button><button type="button" id="lbWeek" aria-pressed="false">7 days</button><button type="button" id="lbMonth" aria-pressed="false">30 days</button><button type="button" id="lbAll" aria-pressed="false">All time</button></div></div>
+    <p class="dg-fine">Best round per player in each period.</p>
+    <button type="button" class="dg-btn" id="lbRetry" hidden>Retry leaderboard</button>
     <ol class="dg-lb" id="lbList"></ol>
     <p class="dg-sub" id="lbMsg" role="status"></p>
   </section>
@@ -339,6 +345,8 @@
   <div class="dg-seg" role="group" aria-label="What you play"><button type="button" id="batBoth" aria-pressed="true">Pitch and bat</button><button type="button" id="batOnly" aria-pressed="false">Bat only</button></div>
   <button type="button" class="dg-cta" id="innPlay">Play</button>
   <section aria-labelledby="tripH">
+    <b id="tripMedal" hidden></b>
+    <progress id="tripMeter" aria-label="Road trip wins"></progress>
     <h3 id="tripH" class="dg-split">Road trip <span id="tripN"></span></h3>
     <p class="dg-sub" id="tripMsg"></p>
     <ul class="dg-parks" id="innParks"></ul>
@@ -347,7 +355,7 @@
 </dialog>
 
 <dialog class="dg-dialog" id="statsDlg" aria-labelledby="statsH">
-  <h2 id="statsH" tabindex="-1">Stats &amp; settings</h2>
+  <h2 id="statsH" tabindex="-1">Stats</h2>
   <div class="dg-stats" id="statsGrid"></div>
   <p class="dg-fine dg-winnote">Win %: a tie counts as half a win.</p>
   <div class="dg-cal-head">
@@ -362,6 +370,11 @@
     <p>Walk it off in a park's daily challenge to earn its stamp. Some parks give up far more points than others, so each one keeps its own best score.</p>
     <ul id="passport"></ul>
   </section>
+  <section class="dg-pass"><h3>Derby records</h3><p id="history"></p><p id="ranks"></p></section>
+  <form method="dialog"><button class="dg-cta">Close</button></form>
+</dialog>
+<dialog class="dg-dialog" id="settingsDlg" aria-labelledby="settingsH">
+  <h2 id="settingsH" tabindex="-1">Settings</h2>
   <fieldset class="dg-display"><legend>Broadcast settings</legend>
     <label>Batting camera<select id="camera"><option value="low">Low · Plate</option><option value="mid">Raised · Broadcast</option><option value="high">High · Field</option></select></label>
     <label>Replay camera<select id="replayView"><option value="side">Side · Chase</option><option value="high">Elevated</option><option value="reverse">Reverse angle</option></select></label>
@@ -386,17 +399,22 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=1ae2d3c8"></script>
-<script src="js/sim.js?v=1ae2d3c8"></script>
-<script src="js/pitching.js?v=1ae2d3c8"></script>
-<script src="js/innings.js?v=1ae2d3c8"></script>
-<script src="js/teams.js?v=1ae2d3c8"></script>
-<script src="js/engine.js?v=1ae2d3c8"></script>
-<script src="js/world.js?v=1ae2d3c8"></script>
-<script src="js/field.js?v=1ae2d3c8"></script>
-<script src="js/crack.js?v=1ae2d3c8"></script>
-<script src="js/sound.js?v=1ae2d3c8"></script>
-<script src="js/presentation.js?v=1ae2d3c8"></script>
-<script src="js/app.js?v=1ae2d3c8"></script>
+<script src="js/parks.js?v=e56395b9"></script>
+<script src="js/sim.js?v=e56395b9"></script>
+<script src="js/pitching.js?v=e56395b9"></script>
+<script src="js/innings.js?v=e56395b9"></script>
+<script src="js/teams.js?v=e56395b9"></script>
+<script src="js/engine.js?v=e56395b9"></script>
+<script src="js/animation.js?v=e56395b9"></script>
+<script src="js/baserunning.js?v=e56395b9"></script>
+<script src="js/broadcast.js?v=e56395b9"></script>
+<script src="js/fielding.js?v=e56395b9"></script>
+<script src="js/world.js?v=e56395b9"></script>
+<script src="js/field.js?v=e56395b9"></script>
+<script src="js/crack.js?v=e56395b9"></script>
+<script src="js/sound.js?v=e56395b9"></script>
+<script src="js/presentation.js?v=e56395b9"></script>
+<script src="js/storage.js?v=e56395b9"></script>
+<script src="js/app.js?v=e56395b9"></script>
 </body>
 </html>

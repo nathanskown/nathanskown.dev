@@ -32,7 +32,7 @@ export class DingersCore {
   async prune(date) {
     const cut = addDays(date, -KEEP_DAYS);
     for (const prefix of ["sp:", "d:"]) {
-      const old = await this.s.list({ prefix, end: prefix + cut, limit: 500 });
+      const old = await this.s.list({ prefix, end: prefix + (prefix==="d:" ? addDays(date,-31) : cut), limit: 500 });
       if (old.size) await this.s.delete([...old.keys()]);
     }
   }
@@ -51,7 +51,7 @@ export class DingersCore {
     if (n >= MAX_POSTS) return fail(429, "too_many");
     await this.s.put(spent, n + 1);
     await this.s.put("nm:" + who, { h: proof, t: Date.now() });
-    const e = { name, score: r.score, hr: r.hr, far: r.far, t: Date.now() };
+    const e = { name, score: r.score, hr: r.hr, far: r.far, park:r.park, t: Date.now() };
     const day = place((await this.s.get("d:" + date)) || [], e);
     if (!day.kept) await this.s.put("d:" + date, day.list);
     const all = place((await this.s.get("all")) || [], Object.assign({ park: r.park, date }, e));
@@ -64,7 +64,21 @@ export class DingersCore {
 
   async board(date) {
     const day = (await this.s.get("d:" + date)) || [], all = (await this.s.get("all")) || [];
-    return { date, count: day.length, today: day.slice(0, SHOW).map(pub), all: all.slice(0, SHOW).map(pub) };
+    // One best round per name. Retain daily scores for the rolling window,
+    // keeping the shorter original retention period for posting counters.
+    const rows = await this.s.list({start:"d:"+addDays(date,-29),end:"d:"+addDays(date,1)});
+    const leaders = days => {
+      const first="d:"+addDays(date,1-days), best=new Map();
+      for (const [key, scores] of rows) {
+        if(key<first || key>"d:"+date) continue;
+        for (const entry of scores) {
+          const id=entry.name.toLowerCase(), previous=best.get(id);
+          if(!previous || byBest(entry,previous)<0) best.set(id,entry);
+        }
+      }
+      return [...best.values()].sort(byBest).slice(0,SHOW).map(pub);
+    };
+    return { date, week:leaders(7), month:leaders(30), count: day.length, today: day.slice(0, SHOW).map(pub), all: all.slice(0, SHOW).map(pub) };
   }
 }
 const pub = e => (e.park ? { name: e.name, score: e.score, hr: e.hr, far: e.far, park: e.park } : { name: e.name, score: e.score, hr: e.hr, far: e.far });
