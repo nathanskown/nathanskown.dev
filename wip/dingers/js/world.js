@@ -114,6 +114,7 @@
     id = id || null;
     if (id === (this.park || null)) return;
     this.park = id;
+    this.wallProfile=id && S.parks ? S.parks.markers(id).map(([a])=>S.parks.simWall(id,a)) : null;
     // Horizon glow is reflected by cloud bases and distance haze.
     this.light.horizon = ({
       prairie:[.34,.129,.048], harbor:[.09,.18,.28], mill:[.26,.095,.065],
@@ -1230,6 +1231,8 @@
     const pel = Q.pelvis;
     const hipL = V.add(pel, V.add(V.mul(hl, 0.42), [0, -0.14, 0])), hipR = V.add(pel, V.add(V.mul(hl, -0.42), [0, -0.14, 0]));
     const ankL = V.add(Q.footL, [0, 0.3, 0]), ankR = V.add(Q.footR, [0, 0.3, 0]);
+    // Keep cubic interpolation from pulling a planted cleat below the dirt.
+    for(const ankle of [ankL,ankR]) ankle[1]=Math.max(.3,ankle[1]);
     const kpL = V.add(hipL, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyL || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, Q.kneeOut || 0.3)));
     const kpR = V.add(hipR, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyR || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, -(Q.kneeOut || 0.3))));
     const kneeL = ik(hipL, ankL, 1.62, 1.55, kpL), kneeR = ik(hipR, ankR, 1.62, 1.55, kpR);
@@ -1265,7 +1268,7 @@
         const [x,y,z]=toC(hand);
         return y>-.12 && y<1.93 ? Math.max(0,.63*Math.sqrt(Math.max(0,1-(x/.89)**2))-z)*sm((.98-Math.abs(x))/.2) : 0;
       };
-      const move=V.mul(f,Math.max(clearance(hL),clearance(hR)));
+      const move=V.mul(f,Math.max(clearance(hL),clearance(hR),clearance(V.lerp(hL,hR,.5))));
       bat.grip=hL=V.add(hL,move); hR=V.add(hR,move);
     } else { // a hand never sits inside the chest: it rests on the surface, in front
       const out = (p) => {
@@ -1758,6 +1761,10 @@
     if (cheer != null) {
       const lift = sm(cheer/.35), pump = sm((cheer-.36)/.25) - sm((cheer-.61)/.24);
       stride.tHand = V.lerp(stride.tHand, [-1.04,6.32-.95*pump,.52],lift);
+      if(bb.walkoff) {
+        stride.gHand=V.lerp(stride.gHand,[1.1,6.1+.32*pump,.68],lift);
+        stride.chestYaw+=.28*pump;
+      }
       stride.lean *= 1-.75*lift;
       stride.head += .32*lift;
       stride.tilt += .07*lift;
@@ -1902,7 +1909,12 @@
   // dust: soft clouds that hide what's behind them (negative alpha), drifting up and spreading as they fade
   const DUST = { dirt: [0.62, 0.38, 0.22], track: [0.4, 0.29, 0.21], chalk: [1.35, 1.35, 1.3] };
   SP.dust = function (at, n, o) {
+    if(this.eco) n=Math.ceil(n*.55);
     o = o || {}; const col = DUST[o.kind || "dirt"];
+    if(!this.eco && n>=10 && (!o.kind || o.kind==="dirt")) {
+      // Fast grains fall back through the slower dust cloud.
+      this.burst(at,9,{speed:4.4,lift:2.5,cols:[col,[.31,.15,.07]],g:26,drag:1.3,life:.36,size:.075,a:1.1});
+    }
     for (let i = 0; i < n; i++) {
       const th = Math.random() * Math.PI * 2, sp = (o.speed || 4) * (0.3 + Math.random() * 0.7), dir = o.dir || [0, 0, 0];
       const v = [Math.cos(th) * sp + dir[0], (o.up || 1.5) * (0.4 + Math.random()), Math.sin(th) * sp + dir[2]];
@@ -2039,8 +2051,8 @@
       at = P(0,60.5,4.05); fov = 25;
       if (t >= 2.2) this.shot("plate");
     } else if (s.name === "tag") {
-      const runner=this.runners[2]?.pos || P(0,0,0);
-      const left=Math.max(0,runner[2]*-1);
+      const runner=this.runners[(s.base||3)-1]?.pos || P(0,0,0);
+      const left=Math.hypot(runner[0],runner[2]);
       const k=sm(1-left/36);
       at=V.lerp(V.add(runner,[0,2.8,0]),P(0,0,2.1),.1+.9*k);
       eye=V.add(at,[-14,3+3*k,15]); fov=32;
@@ -2075,8 +2087,8 @@
       } else {
       // Low rail camera travels with the runner, easing around the outside shoulder.
       const b = this.batter.pos, u = sm((st.cheer || 0)/1.5);
-      const yaw = this.batter.yaw + lerp(.77,.28,u);
-      const radius = lerp(13.8,11.4,u);
+      const yaw = this.batter.yaw + lerp(.77,st.victory?-.36:.28,u);
+      const radius = lerp(13.8,st.victory?15.2:11.4,u);
       eye = V.add(b,[Math.sin(yaw)*radius,lerp(2.15,3.65,u),Math.cos(yaw)*radius]);
       at = V.add(b,[0,3.45,0]); fov = 34;
       }
@@ -2161,6 +2173,14 @@
         const chase = P(ux * back - uy * 7, uy * back + ux * 7, Math.max(6, ball[1] * 0.8 + 5)), k = sm((air - 320) / 900);
         const look = V.norm(V.sub(ball, low)), early = V.lerp(plate, V.add(low, V.mul(look, 15)), sm((air - 60) / 700) * 0.93);
         eye = V.lerp(low, chase, k); at = V.lerp(early, ball, k); fov = lerp(fov, 40, k);
+        if(st.gantry) {
+          // A stationary cross-field camera keeps the fence in the landing shot.
+          const side=ux>0?-1:1;
+          const anchor=Math.min(L*.52,wall*.57,170);
+          eye=P(ux*anchor+uy*side*76,uy*anchor-ux*side*76,38);
+          at=V.lerp(ball,P(bb.to.x,bb.to.y,bb.to.z||0),.015);
+          fov=aspect<1?25:21;
+        }
       }
     } else if (s.name === "orbit") { // behind the result card: a slow move around the plate
       const a = this.time * 0.12 + (s.a0 || 0), R = 30;
@@ -2238,9 +2258,11 @@
   SP.frame = function (now, st) {
     const t = now / 1000, dt = this.last ? clamp(t - this.last, 0, 0.05) : 0.016; this.last = t; this.time += dt;
     st = st || {};
+    this.eco=st.quality<1;
     this.excite = Math.max(st.excite || 0, this.excite - dt * 0.12);
     for (const [i,bench] of this.benches.entries()) {
-      const rise = st.reducedMotion ? 0 : this.excite * (.19 + .13*Math.sin(this.time*8+i));
+      const roar=st.victory ? 1 : this.excite;
+      const rise = st.reducedMotion ? 0 : roar * (st.victory?.44:.29) * (.5+.5*Math.sin(this.time*9+i*2));
       bench.model = M.trs([0,rise,0],0,1);
     }
     if (this.boardFx) { const ft = this.time - this.boardFx.t0, step = Math.floor(ft * 20); // about 20 redraws a second, for 6 seconds
@@ -2307,12 +2329,12 @@
         } else if (fb && this.bRun && !st.replay && this.bRun.age > 0.32) { this.batterRun(fb, bdt, st.cheer); }
         else {
         this.batter.look.flapSide = 1;
-        let q = batterPose(load, st.swing == null ? null : st.swing, pz);
+        let q = batterPose(load, st.swing == null ? null : st.swing, pz,ab?.bi);
         // the swing is timed so the bat meets the ball on the press, so it starts part-way through: blend in over a few
         // frames so the bat whips through the zone instead of jumping there
         if (st.swing == null) this.swingT0 = null;
         else {
-          if (this.swingT0 == null) { this.swingT0 = this.time; this.swingIn = st.swing; this.swingFrom = batterPose(load, null, pz); }
+          if (this.swingT0 == null) { this.swingT0 = this.time; this.swingIn = st.swing; this.swingFrom = batterPose(load, null, pz,ab?.bi); }
           let b = sm((this.time - this.swingT0) / (0.055 / (st.slow || 1)));
           if (st.hit) b = Math.max(b, st.swing >= CONTACT ? 1 : sm((st.swing - this.swingIn) / (CONTACT - this.swingIn))); // a last-instant tap still gets the bat there with the ball
           if (b < 1) q = lerpPose(this.swingFrom, q, b);
@@ -2431,6 +2453,12 @@
     // camera
     this.direct(dt, st);
     if (st.cheer != null && this.batter && !st.reducedMotion) {
+      if(st.victory && !this.victory) {
+        const b=this.batter.pos;
+        for(const side of [-1,1]) this.burst(V.add(b,[side*5,8,-1]),this.eco?22:56,{
+          speed:8,cols:[this.teamA,this.teamB,[1,.78,.22]],g:8,drag:1.5,life:2.4,size:.19,a:2
+        });
+      }
       if (!this.cheering) {
         const b = this.batter.pos;
         for (const sign of [-1,1]) this.burst(V.add(b,[sign*4,1.7,-2]),28,{
@@ -2440,6 +2468,7 @@
       }
       this.cheering = true;
     } else this.cheering = false;
+    this.victory=!!st.victory;
     // The virtual batting camera looks through the battery to keep low strikes visible.
     const shot = this.shotState;
     const cutaway = shot && (["follow","relay","bag"].includes(shot.name) || shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
@@ -2450,21 +2479,33 @@
     this.crew(this.catcher, cutaway && !here, dt); this.crew(this.ump, cutaway, dt);
     // Cull the entire player from the current shot, never just his uniform from
     // the previous shot. A runner's head and clothes must move on the same frame.
+    const span=Math.hypot(this.cv.clientWidth/Math.max(1,this.cv.clientHeight)
+      *(1+Math.abs(this.cam.shift[0])),1+Math.abs(this.cam.shift[1]));
+    const angle=Math.atan(Math.tan(this.cam.fov*D2R/2)*span);
+    const forward=V.norm(V.sub(this.cam.at,this.cam.eye));
     for (const player of this.people || []) {
       if (!player.joints || player.head.hidden) continue;
       const delta = V.sub(V.add(player.pos, [0,3,0]), this.cam.eye);
       const distance = V.len(delta);
-      const span = Math.hypot(this.cv.clientWidth / Math.max(1,this.cv.clientHeight)
-        * (1+Math.abs(this.cam.shift[0])), 1+Math.abs(this.cam.shift[1]));
-      const angle = Math.atan(Math.tan(this.cam.fov * D2R / 2) * span);
-      const culled = distance > 10 && V.dot(V.norm(delta), V.norm(V.sub(this.cam.at,this.cam.eye)))
+      const culled = distance > 10 && V.dot(V.norm(delta),forward)
         < Math.cos(angle + 8 / distance);
       if (player.culled !== culled) {
         player.culled = culled;
         for (const item of player.drawables) item.culled = culled;
       }
       if (culled) continue;
-      player.head.mesh = distance > 58 ? this.m.distantHead : this.m.head;
+      if(player.head.mat.surf===3) {
+        const face=player.head.mat.p ||= [0,0,0,0];
+        face[0]=player===this.batter && st.cheer!=null ? sm(st.cheer/.26) : 0;
+        face[1]=player===this.pitcher ? 1.73 : player.pos[0]*.19;
+      }
+      if(player.jerseyS?.mat.p) {
+        const wear=player.jerseyS.mat.p;
+        if(player===this.batter && !st.bb && !this.bRun) wear[2]=0;
+        if(player===this.batter && st.bb?.arrival!=null && ["2B","3B"].includes(st.bb.bk)
+           && this.bRun?.d>=(Number(st.bb.bk[0])*90-8)) wear[2]=1;
+      }
+      player.head.mesh = distance > (st.quality<1?35:58) ? this.m.distantHead : this.m.head;
       player.sculpt(player.joints);
     }
     // ball mesh
@@ -2477,7 +2518,7 @@
     if (ballW) {
       const spin = (st.s != null && !st.bb ? st.s : this.time * (st.slow || 1)) * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
       // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
-      const r = st.slow ? 0.14 : st.bb ? 0.18 : 0.26, c = Math.cos(spin), s2 = Math.sin(spin);
+      const r = st.gantry ? .31 : st.slow ? 0.14 : st.bb ? 0.18 : 0.26, c = Math.cos(spin), s2 = Math.sin(spin);
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
       // Keep the ball round and preserve seam rotation. The fading trail carries the motion.
       const offPlate = st.outside && !st.bb;
@@ -2514,8 +2555,9 @@
     }
     // A gold core fades into the club colour on home runs.
     const gold = st.bb?.hr && !st.bb.sad && !st.reducedMotion; // sad: they hit it, not you
+    if(st.gantry && ballW) n=this.point(n,ballW,[1,.86,.52],2.5,1.8);
     const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
-    const tk = st.slow ? 9 : 3, tz = st.slow ? 0.35 : 1; // close up in the replay: finer, closer dots
+    const tk = st.slow ? 9 : 3, tz = st.slow && !st.gantry ? 0.35 : 1; // close up in the replay: finer, closer dots
     for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < tk; k++) {
       const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / tk), age = i / this.tracer.length;
       if (gold) {
@@ -2571,7 +2613,7 @@
     post.bars = lerp(post.bars, st.bars || 0, 1 - Math.exp(-dt * 5)); post.fade = Math.max(st.fade || 0, post.fade - dt * 2.5);
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
-    return this.r.render({ wall: this.park ? S.parks.markers(this.park).map(([a]) => S.parks.simWall(this.park, a)) : null, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
+    return this.r.render({ wall:this.wallProfile, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {

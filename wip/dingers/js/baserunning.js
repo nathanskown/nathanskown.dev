@@ -58,5 +58,17 @@
     return {wait,plan,tag,force,until:out && bb.over && !bb.ground ? T : Infinity,
       speed:bb.walk?15:bb.hr?20:26};
   };
-  root.DingersRunning={BASES, LEAD, along, roundBag, baseStride, dugout, planRuns};
+  // Time when the final credited runner reaches home, including his lead.
+  function lastRun(bb) {
+    if(!bb.runs || !bb.rb || !bb.ra || bb.hr) return null;
+    const {plan,wait,speed}=planRuns(bb);
+    let last=null;
+    for(const [key,dest] of Object.entries(plan)){
+      if(dest.to!==4 || dest.out || dest.stranded) continue;
+      const time=wait+((4-key)*90-LEAD[key])/speed;
+      if(!last || time>last.time) last={time,base:Number(key)};
+    }
+    return last;
+  }
+  root.DingersRunning={lastRun,BASES, LEAD, along, roundBag, baseStride, dugout, planRuns};
 })(self);

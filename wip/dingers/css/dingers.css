@@ -916,3 +916,19 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 @media(max-width:410px){
   .dg-lb-head .dg-seg {display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;flex-basis:100%}
 }
+
+#carryLive {
+  position:absolute; pointer-events:none; z-index:5; color:#ffda80;
+  background:linear-gradient(110deg,#051629f7,#112d46e6);
+  border-left:3px solid #ffbc46; padding:6px 12px; border-radius:2px 8px 8px 2px;
+  font:800 11px/1 system-ui; box-shadow:0 4px 18px #00102444;
+}
+#carryLive span {display:block; color:#deebf4; font:700 9px/1.5 system-ui; text-transform:uppercase; letter-spacing:.15em}
+#carryLive b {font:italic 900 25px/1 var(--display); font-variant-numeric:tabular-nums}
+.dg-wipe.change-side.is-on .dg-wipe-a {animation-name:dg-inning}
+.dg-wipe.change-side.is-on .dg-wipe-b {animation-direction:reverse}
+@keyframes dg-inning {
+  0% {transform:translateY(-110%) skewY(-8deg)}
+  40%,60% {transform:translateY(0) skewY(-8deg)}
+  100% {transform:translateY(110%) skewY(-8deg)}
+}

@@ -162,6 +162,7 @@
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
   uniform vec3 uHorizon; uniform float uDiss;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
+  uniform float uWeather, uEco;
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAlphaTest, uWall[5];
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow; uniform mat4 uLVP;
   out vec4 o;
@@ -267,11 +268,13 @@
     // Filter blade grain, rake marks and cleat dimples before they alias.
     float detail=1.-smoothstep(.035,.18,fq);
     if(detail>0.){
-      float blade=vn(q*vec2(13.,4.)+n2*2.);
+      vec2 grain=q*vec2(13.,4.)+n2*2.;
+      if(uEco<.5) grain.x+=.32*sin(q.y*.49+uTime*1.6+n2*3.);
+      float blade=vn(grain);
       grass*=1.+detail*.23*(blade-.5);
       float furrow=sin(29.*r+1.8*n2)*.045;
       clay*=1.+detail*(furrow*(1.-wear)+.22*(blade-.5));
-      if(r<7.){
+      if(r<7. || length(vec2(abs(q.x)-63.6,q.y-63.6))<5. || length(q-vec2(0.,127.3))<6.){
         vec2 studs=fract(q*vec2(4.,3.))-.5;
         float stamp=1.-smoothstep(.08,.23,length(studs));
         clay*=1.-.28*detail*stamp*smoothstep(.54,.82,n2);
@@ -381,6 +384,7 @@
       float ex=uExcite;
       float section=.76+.24*sin(uTime*4.+floor(u.x/12.)+row*.3);
       section+=.10*sin(uTime*7.+h*18.);
+      section+=ex*.21*max(0.,sin(uTime*8.-row*.47));
       float up=max(ex*section*step(.25,h2), wv*step(.35,h4));
       float bob=sin(uTime*(2.2+h*3.)+h*40.)*(.025+ex*.07)+up*.16;
       float pA=.12+.42*pocket;
@@ -420,17 +424,33 @@
     c+=vec3(.16,.17,.2)*pow(max(mc,0.),2500.)*.6 + vec3(.05,.055,.07)*pow(max(mc,0.),60.)*.5;
     // thin clouds drifting by, lit warm from below near the horizon and cool by the moon higher up
     vec2 cp=d.xz/(d.y+.12)*1.6+vec2(uTime*.006,uTime*.002);
-    float cl=smoothstep(.48,.8,fbm(cp)+.25*fbm(cp*3.1))*smoothstep(.02,.12,e)*(1.-smoothstep(.55,.9,e));
+    float cloud=fbm(cp);
+    if(uEco<.5) cloud+=.25*fbm(cp*3.1);
+    else cloud+=.12;
+    float cl=smoothstep(.48,.8,cloud+.17*uWeather-.09)*smoothstep(.02,.12,e)*(1.-smoothstep(.55,.9,e));
     vec3 lit=mix(vec3(.15,.1,.08),vec3(.05,.055,.08),smoothstep(.05,.35,e))+vec3(.07,.07,.08)*pow(max(mc,0.),12.);
     lit += uHorizon*.72*pow(1.-e,5.);
-    c=mix(c,lit,cl*.75*(1.-disc));
+    c=mix(c,lit,cl*(.58+.34*uWeather)*(1.-disc*.75));
+    c+=vec3(.043,.055,.075)*uWeather*dome;
     return c;
   }
   void main(){
     if(uDiss>0. && fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<uDiss) discard; // a fine-grained fade
     vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; // mirrored models get a clockwise front face, so this holds for them too
     vec3 base=uColor*vC; float spec=uSpec, shin=uShin; vec3 em=uEmis; float alpha=1.;
-    if(uUseTex==1 && uMode!=12){ vec4 t=texture(uTex,vU); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
+    if(uUseTex==1 && uMode!=12){
+      vec2 uv=vU;
+      if(uSurf==3 && uEco<.5){
+        // Face atlas is centred on the nose. Narrow the eyelids briefly,
+        // lift the cheeks and turn up the corners of the mouth on a hit.
+        float x=abs(uv.x-.5);
+        float blink=1.-smoothstep(.012,.083,abs(mod(uTime+uP.y,4.7)-2.35));
+        float lid=(1.-smoothstep(.023,.047,abs(uv.y-.536)))*smoothstep(.02,.06,x)*(1.-smoothstep(.19,.24,x));
+        uv.y+=clamp((uv.y-.536)*3.6,-.046,.046)*blink*lid;
+        float mouth=(1.-smoothstep(.02,.066,abs(uv.y-.393)))*(1.-smoothstep(.1,.15,x));
+        uv.y-=uP.x*mouth*(.024*smoothstep(.014,.105,x)-.005);
+      }
+      vec4 t=texture(uTex,uv); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
     if(uMode==1){ base=field(vec2(vW.x,-vW.z),spec); shin=24.; }
     else if(uMode==2){ float e; base=crowd(vU,e); em+=e>6.5?vec3(1.,.97,.92)*4.5*(e-7.):base*e; spec=.02; }
     else if(uMode==3){ o=vec4(sky(normalize(vW-uCam))*uOut,1.); return; } // alpha: how far away (1 = sky), for the focus blur
@@ -481,6 +501,10 @@
       if(!sleeve && uUseTex==1){
         vec4 ink=texture(uTex,vU);
         base=mix(base,pow(ink.rgb,vec3(2.2))*vC,ink.a);
+      }
+      if(uP.z>.5 && !sleeve){
+        float mud=vn(vU*vec2(26.,14.))*.7+vn(vU*95.)*.3;
+        base=mix(base,vec3(.27,.105,.042),smoothstep(.46,.78,mud)*(1.-smoothstep(.07,.42,y))*.65);
       }
     }
     else if(uMode==13){
@@ -537,6 +561,8 @@
     float fr=pow(1.-max(dot(N,Vd),0.),5.);
     float s1=pow(max(dot(N,H1),0.),shin)*(spec+fr*spec*2.), s2=pow(max(dot(N,H2),0.),shin)*spec;
     vec3 amb=mix(uGnd,uSky,N.y*.5+.5);
+    amb*=mix(vec3(1.06,1.,.96),vec3(.91,.96,1.08),uWeather);
+    amb+=vec3(.035,.03,.023)*uExcite;
     if(uMode==1) amb*=mix(.72,1.,sh); // shadows on the grass and clay read a little deeper and crisper
     vec3 c=base*(amb+uL1C*d1*sh+uL2C*d2)+uL1C*s1*sh+uL2C*s2+em;
     c+=fr*uSky*.35*(1.-step(.5,float(uMode==1)));
@@ -791,6 +817,8 @@
     gl.uniform3fv(p.u("uL1D"), L.dir); gl.uniform3fv(p.u("uL1C"), L.col); gl.uniform3fv(p.u("uL2D"), L.dir2); gl.uniform3fv(p.u("uL2C"), L.col2);
     gl.uniform3fv(p.u("uHorizon"), L.horizon); gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]);
+    gl.uniform1f(p.u("uWeather"),.5+.5*Math.sin(S.time*.033+L.horizon[0]*17));
+    gl.uniform1f(p.u("uEco"),S.eco?1:0);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);

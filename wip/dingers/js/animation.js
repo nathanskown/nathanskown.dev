@@ -72,12 +72,20 @@
   // batter (right-handed, local: +z = facing the plate, +x = toward the pitcher)
   const B_STANCE = { pelvis: [-0.1, 2.95, -0.2], hipYaw: 0, chestYaw: -0.2, lean: 0.34, tilt: -0.05, footL: [1.0, 0, 0.05], footR: [-1.15, 0, -0.05], fyL: 0.35, fyR: 0.1,
     hand: [-1.06, 4.38, 0.62], az: -120, el: 55, head: 1.5, kneeOut: 0.5 };
-  function batterPose(load, sw, pz) {
+  function batterPose(load, sw, pz, slot=0) {
     const L = Object.assign({}, B_STANCE);
     const ld = sm(load), lift = Math.sin(sm((load - 0.15) / 0.7) * Math.PI);
     // hands off the back shoulder, a little in front; the load takes them back. The eyes stay on the pitcher
     L.hand = [-1.06 - 0.21 * ld, 4.38, 0.62 - 0.39 * ld]; L.chestYaw = -0.2 - 0.18 * ld; L.az = -120 - 8 * ld; L.head = 1.5 + 0.18 * ld;
     L.footL = [1.0 - 0.15 * lift + 0.35 * ld, 0.45 * lift, 0.05]; L.pelvis = [-0.1 - 0.1 * lift + 0.05 * ld, 2.95 - 0.05 * ld, -0.2];
+    // Three setups converge on the same loaded pose before contact.
+    const variation=[0,-1,1][slot%3] || 0;
+    const stance=variation*(1-ld)*(sw==null?1:1-sm(sw/.23));
+    L.hand[1]+=.18*stance;
+    L.az+=9*stance;
+    L.lean-=.052*stance;
+    L.pelvis[1]+=.068*stance;
+    L.footL[2]+=.16*stance;
     if (sw == null) return L;
     const u = clamp(sw, 0, 1);
     const hz = 3.75 + (pz - 2.5) * 0.55, el = -6 - (2.5 - pz) * 14;
@@ -193,9 +201,13 @@
     const stretch=ab?.runners?.some(Boolean);
     const style=ab?.ph==="L"?-.07:.055;
     // Zero influence at release, even on the compact stretch delivery.
-    if(lift>0 && !f){
+    if(lift>1e-6 && !f){
       q.footL=q.footL.slice();
       q.footL[1]*=1-(stretch?.51:.04)*lift;
+      const slot=ab?.ph==="L"?-1:((ab?.park?.length||0)%2?1:.35);
+      q.footL[1]+=(stretch?.05:.21)*slot*lift;
+      q.footL[0]+=.14*slot*lift;
+      q.gHand=V.add(q.gHand,[.11*slot*lift,.23*slot*lift,0]);
       q.chestYaw+=lift*(stretch?.28:style);
       q.head-=lift*(stretch?.28:style);
       q.lean+=lift*(stretch?.12:.035);

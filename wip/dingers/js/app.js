@@ -242,6 +242,7 @@
   function wipe(text, sub, mid) {
     if (reduceMQ.matches) { if (mid) mid(); return; }
     const w = $("wipe");
+    w.classList.toggle("change-side",text.startsWith("Top ") || text.startsWith("Bottom "));
     const final = !!mid && featured();
     const won = final && game.gs.end === "win";
     const park = game?.sc?.park && S.parks.byId[game.sc.park]?.name;
@@ -801,6 +802,8 @@
       if (showc || reduceMQ.matches || !newBatter) stage.shot("plate");
       else if (o.first) stage.shot("intro", { dur: 2.6 });
       else stage.shot("walkup", { v: ab.bi % 2, hold: 2 });
+      if (newBatter && !o.first && featured() && !reduceMQ.matches)
+        lowerThird(innLabel(ab)+" · "+myTeam().id,"Batter "+(ab.bi+1),presentation.batterLine(game.log.slice(0,revealed()),ab));
       const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial"), lp = (game.log || [])[revealed() - 1];
       stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: showc ? "SHOWCASE" : tut ? "TUTORIAL" : modeName().toUpperCase().replace("NO.", "No."), score: [ab.us, ab.them],
         teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && !showc && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
@@ -1019,7 +1022,6 @@
   const ROOKIE = 0.75; // Rookie timing: how much of a swing's timing error counts
   const brokeBat = (e) => !!(e && e.inp && e.inp.action === "swing" && e.res.ev != null && e.res.ev < 74 && e.inp.dt > 15 && e.ab.pitch.x < 0.34 && e.res.kind !== "HR");
   /* ---------- the replay: a homer or a walk-off hit once more, slowly, from beside the plate ---------- */
-  const REP_PRE = 230, REP_SLOW = 0.2, REP_LINGER = 600, REP_FAST = 0.9, REP_HOLD = 450; // real ms before contact and its speed, ms on screen spent slow after it, then the speed the ball is followed at
   function startReplay(now) {
     cur.canSkip=false;
     $("broadcast").hidden = true;
@@ -1030,8 +1032,13 @@
   function endReplay() { if (!cur || !cur.rep || phase !== "after") return; $("replay").hidden = true; cur.rep = null; afterPitch(); }
   // slow motion through contact, then after the ball until it lands; a homer ends with cuts of the trip round the bases
   function replayState(st, now) {
-    const t = now - cur.rep.t0, pre = REP_PRE / REP_SLOW, c = cur.afterAt, air = Math.max(0, t - pre); // c: the moment of contact
-    const past = air < REP_LINGER ? air * 0.3 : REP_LINGER * 0.3 + (air - REP_LINGER) * REP_FAST, land = REP_LINGER + (cur.bb.dur - REP_LINGER * 0.3) / REP_FAST + REP_HOLD;
+    const c=cur.afterAt, clock=presentation.replayClock(now-cur.rep.t0,cur.bb.dur);
+    const {air,past,land}=clock;
+    st.gantry=clock.cut && air<land;
+    if(st.gantry && !cur.rep.cut) {
+      cur.rep.cut=true;
+      $("replay").firstElementChild.textContent=cur.rep.homer?"Over the wall":"Winning hit";
+    }
     st.wind = 1; st.post = 1; st.excite = 1;
     if (air >= land) {
       let left = air - land;
@@ -1053,8 +1060,8 @@
       }
       endReplay(); return playState(now);
     }
-    const v = t < pre ? c - REP_PRE + t * REP_SLOW : c + past; // the moment being shown
-    st.slow = t < pre ? REP_SLOW : air < REP_LINGER ? 0.3 : REP_FAST; st.since = air;
+    const v=c+past;
+    st.slow=clock.speed; st.since=air;
     st.post = Math.min(1, (v - cur.releaseAt) / 600);
     if (cur.swingAt != null && v >= cur.swingAt) st.swing = swingPhase(v);
     if (v < c) st.s = Math.min(1, 1 - (c - v) / cur.flight);
@@ -1155,6 +1162,7 @@
       bb.returnBall=bb.reach && !bb.hr && !bb.walkoff && !store.shortReplay;
       cur.timeline=DingersBroadcast.plan(bb,stage.planPlay(bb),store.shortReplay);
       cur.resultAt=now+cur.timeline.duration;
+      if(bb.walkoff && cur.feature) cur.resultAt+=1150;
     }
   }
   function playLater(name, delay) {
@@ -1176,7 +1184,7 @@
     if(!cur?.canSkip || phase!=="after") return;
     cur.canSkip=false;
     if(cur.bb.reach && stage) stage.bRun=null;
-    if(cur.timeline?.tag && !cur.scored) showCall(cur.call,0);
+    if((cur.timeline?.tag && !cur.scored) || (cur.sfx.pendingRun && !cur.sfx.follow)) showCall(cur.call,0);
     afterPitch();
   }
   function afterPitch() {
@@ -1313,7 +1321,12 @@
           }
           if (cur.feature && u >= 1 && now < cur.resultAt) {
             const r = cur.out.res;
-            if (!cur.sfx.follow) {
+            const waiting=cur.timeline?.score>st.bb.playTime;
+            if(waiting && !cur.sfx.pendingRun){
+              cur.sfx.pendingRun=true;
+              showCall({...cur.call,text:r.banner,sub:"Runner heading home"},0);
+            }
+            if (!waiting && !cur.sfx.follow) {
               cur.sfx.follow = true;
               const gold = r.walkoff || cur.bb.hr;
               const base = cur.bb.hr ? 0 : Number(r.kind[0]);
@@ -1330,7 +1343,9 @@
             }
             const elapsed=(now-cur.afterAt-cur.bb.dur)/1000;
             if (!cur.bb.hr) st.bb.arrival=elapsed;
-            if (cur.bb.hr || (elapsed>1.4 && (r.runs || r.kind==="3B"))) st.cheer=cur.bb.hr?elapsed:elapsed-1.4;
+            const atBag=cur.timeline ? st.bb.playTime-Math.max(cur.timeline.score,cur.timeline.arrival) : elapsed;
+            if(atBag>=0 && (cur.bb.hr || r.runs || r.kind==="3B")) st.cheer=atBag;
+            if(r.walkoff && atBag>=0) st.victory=true;
             st.bars = .38;
           }
           st.shake = u < 0.15 && cur.input.power && !reduceMQ.matches ? 0.25 * (1 - u / 0.15) : 0;
@@ -1397,11 +1412,12 @@
       if (stage) stage.setPark(pk); else if (field) { field.setPark(pk); if (homeField) homeField.setPark(todayPark()); }
     }
     const v = viewRect();
+    const mainRect = scr==="play" ? $("main").getBoundingClientRect() : null;
     if (scr === "play") { // the tap target is exactly the open part of the field
-      const m = $("main").getBoundingClientRect(), f = $("field").style;
+      const m = mainRect, f = $("field").style;
       f.left = v.x - m.left + "px"; f.top = v.y - m.top + "px"; f.width = v.w + "px"; f.height = v.h + "px";
       if (stage?.shotState?.name === "mound" && phase === "idle") st.bars = .32;
-      if (!$("broadcast").hidden && !["mound","follow"].includes(stage?.shotState?.name)) $("broadcast").hidden = true;
+      if (!$("broadcast").hidden && !["mound","follow","walkup"].includes(stage?.shotState?.name)) $("broadcast").hidden = true;
       if (!$("broadcast").hidden) {
         const strip = $("broadcast").style;
         strip.left = (v.x - m.left) + "px"; strip.width = v.w + "px";
@@ -1437,6 +1453,15 @@
       st.quality = store.graphics === "eco" ? .85 : store.graphics === "detail" ? 2 : quality;
       st.reducedMotion = reduceMQ.matches;
       const out = stage.frame(now, st);
+      const feet=st.bb?.hr && !reduceMQ.matches ? presentation.flightFeet(st.ballW,cur?.out?.res?.dist,st.bb.u) : null;
+      const badge=$("carryLive");
+      badge.hidden=feet==null || scr!=="play";
+      if (!badge.hidden) {
+        const m=mainRect;
+        badge.lastElementChild.textContent=feet;
+        badge.style.top=(v.y-m.top+v.h*.15)+"px";
+        badge.style.right=(m.right-v.x-v.w+12)+"px";
+      }
       lastOut = out;
       ringAt(st, out); zoneAt(st, out);
       // keep the frame rate up on slower phones

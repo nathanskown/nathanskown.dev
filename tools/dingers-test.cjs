@@ -268,3 +268,37 @@ for(const mirror of [false,true]) {
     assert.equal(broadcast.frame(plan,1.59).shot,null);
   }
 }
+
+// Cross-field replay cuts must not rewind the ball or change contact time.
+for (const duration of [900,1700,2600]) {
+  assert.equal(D.replayClock(1150,duration).past,0);
+  let previous=-Infinity, cuts=0, cut=false;
+  for(let ms=0;ms<5000;ms+=17) {
+    const frame=D.replayClock(ms,duration);
+    assert(frame.past>=previous);
+    if(frame.cut!==cut) cuts++;
+    previous=frame.past; cut=frame.cut;
+  }
+  assert.equal(cuts,1);
+}
+assert.equal(D.flightFeet([30,14,-40],400,.2),50);
+assert.equal(D.flightFeet([0,12,-395],400,1),400);
+assert.equal(D.flightFeet([0,12,-395],400,1.5),null);
+const {deliver}=self.DingersMotion;
+for(const ph of ["L","R"]) {
+  const ab={ph,runners:[1,0,0],park:"ivy"};
+  const wind=mph=>deliver(.48,0,{...ab,pitch:{mph}},0,false);
+  assert.deepEqual(wind(72),wind(99));
+  assert.deepEqual(deliver(1,0,ab,0,false),pitcherPose(1,0));
+}
+for (let slot=0;slot<9;slot++)
+  assert.deepEqual(batterPose(1,.5,2.5,slot),batterPose(1,.5,2.5));
+const winner={bk:"1B",reach:true,walkoff:true,rb:[0,1,0],ra:[1,0,0],runs:1,dur:1250};
+for(const short of [false,true]){
+  const clock=broadcast.plan(winner,{end:2,throws:[]},short);
+  assert(clock.score>clock.arrival);
+  assert.deepEqual(broadcast.frame(clock,clock.score-clock.cut-.2).shot,{name:"tag",base:2});
+  assert(broadcast.frame(clock,clock.duration/1000).time>clock.score);
+}
+assert.equal(self.DingersRunning.lastRun({...ground,over:true,dp:true,runs:0}),null);
+assert.equal(self.DingersRunning.lastRun({...winner,rb:[1,1,1],runs:2}).base,2);

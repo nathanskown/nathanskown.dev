@@ -205,7 +205,7 @@
     pl.end = Math.max(last ? last.arr : grab, pl.beat);
     // The last infielder tosses it back only when the pitcher is free.
     if(bb.returnBall && last && !pl.cover.includes(7) && who!==7){
-      const rel=Math.max(pl.end, .32+90*Number(bb.bk[0])/25+.35)+.48;
+      const rel=Math.max(pl.end, root.DingersRunning.lastRun(bb)?.time||0, .32+90*Number(bb.bk[0])/25+.35)+.48;
       pl.cover[5]=7; pl.runs[5]=12;
       pl.throws.push({from:pl.cover[last.to],to:5,rel,arr:rel+.83,lob:4.5});
       pl.end=rel+.83;

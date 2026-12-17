@@ -35,7 +35,25 @@
       Math.abs(input.dt) + " ms " + (input.dt < 0 ? "early" : "late");
     return row + " · " + col + " · " + timing;
   }
-  const api = { warning, pacing, pitchRead };
+  // Replay positions are sampled from elapsed time, independent of frame rate.
+  function replayClock(t, duration) {
+    const air = Math.max(0,t-1150);
+    const past = t<1150 ? (t-1150)*.2 : air<600 ? air*.3 : 180+(air-600)*.9;
+    return { air, past, land:600+(duration-180)/.9+450,
+      speed:t<1150?.2:air<600?.3:.9, cut:past>=duration*.59 };
+  }
+  function batterLine(log, ab) {
+    const turns=log.filter(e=>e.ab?.bi%9===ab.bi%9 && e.res?.paEnd && !e.ab.inning?.startsWith("T"));
+    const hits=turns.filter(e=>e.res.hit).length;
+    const runs=turns.reduce((n,e)=>n+(e.res.runs||0),0);
+    return [ab.bh+"HB", turns.length ? hits+(hits===1?" hit":" hits")+" in "+turns.length+" PA" : "First appearance",
+      runs+" RBI"].join(" · ");
+  }
+  function flightFeet(ball,dist,u) {
+    if (!ball || !Number.isFinite(dist) || u<.12 || u>1.12) return null;
+    return Math.round(u>=1 ? dist : Math.min(dist,Math.hypot(ball[0],ball[2])));
+  }
+  const api = { replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
   if (typeof module !== "undefined") module.exports = api;
   else root.DingersPresentation = api;
 })(typeof self === "undefined" ? this : self);
