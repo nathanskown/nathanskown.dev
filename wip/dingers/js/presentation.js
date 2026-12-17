@@ -42,10 +42,10 @@
     return { air, past, land:600+(duration-180)/.9+450,
       speed:t<1150?.2:air<600?.3:.9, cut:past>=duration*.59 };
   }
-  function batterLine(log, ab) {
-    const turns=log.filter(e=>e.ab?.bi%9===ab.bi%9 && e.res?.paEnd && !e.ab.inning?.startsWith("T"));
+  function batterLine(log, ab, size=9) {
+    const turns=log.filter(e=>e.ab?.bi%size===ab.bi%size && e.res?.paEnd && !e.ab.inning?.startsWith("T"));
     const hits=turns.filter(e=>e.res.hit).length;
-    const runs=turns.reduce((n,e)=>n+(e.res.runs||0),0);
+    const runs=turns.reduce((n,e)=>n+(e.res.kind==="DP"?0:e.res.runs||0),0);
     return [ab.bh+"HB", turns.length ? hits+(hits===1?" hit":" hits")+" in "+turns.length+" PA" : "First appearance",
       runs+" RBI"].join(" · ");
   }

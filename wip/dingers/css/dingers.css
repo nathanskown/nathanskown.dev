@@ -932,3 +932,22 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   40%,60% {transform:translateY(0) skewY(-8deg)}
   100% {transform:translateY(110%) skewY(-8deg)}
 }
+
+/* Keep all three guesses above the swing controls on short touch screens. */
+@media (orientation:landscape) and (min-width:560px) and (max-height:440px) {
+  [data-side=""] .dg-panel { gap:4px; padding:6px 8px; }
+  [data-side=""] .dg-panel .dg-go { position:static; margin:0; padding:2px 0; }
+  [data-side=""] .dg-panel .dg-lbl { display:none; }
+  [data-side=""] .dg-panel .dg-sitq { padding:4px 7px; font-size:12px; line-height:1.15; }
+  [data-side=""] .dg-panel > .dg-odds { display:grid; grid-template-columns:repeat(auto-fit,minmax(54px,1fr)); flex:none; gap:3px; }
+  [data-side=""] .dg-odds .nm { font-size:10px; }
+  [data-side=""] .dg-odds li { display:flex; flex-direction:column; align-items:stretch; padding:3px; gap:2px; font-size:11px; }
+  [data-side=""] .dg-panel .dg-ap { min-height:44px; padding:3px; }
+  [data-side=""] .dg-panel .dg-pitch { min-height:46px; }
+}
+
+#reel[hidden] {display:none}
+#reel {margin:10px 0}
+#reelFilm {display:block;width:100%;height:148px}
+#reelLabel {min-height:2.6em}
+#reelAgain {min-height:40px}

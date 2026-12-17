@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=c34462c2">
+<link rel="stylesheet" href="css/dingers.css?v=87133df0">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -242,6 +242,11 @@
       <p class="dg-day-rival" id="dRival" hidden></p>
       <figure id="spray" hidden><svg viewBox="0 0 260 134" role="img" aria-label="Derby spray chart, green for homers, gold for bonus homers and grey for outs"></svg><figcaption></figcaption></figure>
       <p id="stars" hidden></p>
+      <section id="reel" class="dg-film" hidden aria-label="Game highlights">
+        <div class="dg-film-h">Game highlights<button id="reelAgain" type="button" class="dg-film-btn">Replay</button></div>
+        <canvas id="reelFilm" aria-label="Pitch location and swing timing"></canvas>
+        <p id="reelLabel" class="dg-film-cap"></p>
+      </section>
       <p class="dg-day-like" id="dLike"></p>
       <p class="dg-day-pro" id="dPro"></p>
       <section id="recapCoach" hidden>
@@ -400,22 +405,23 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=c34462c2"></script>
-<script src="js/sim.js?v=c34462c2"></script>
-<script src="js/pitching.js?v=c34462c2"></script>
-<script src="js/innings.js?v=c34462c2"></script>
-<script src="js/teams.js?v=c34462c2"></script>
-<script src="js/engine.js?v=c34462c2"></script>
-<script src="js/animation.js?v=c34462c2"></script>
-<script src="js/baserunning.js?v=c34462c2"></script>
-<script src="js/broadcast.js?v=c34462c2"></script>
-<script src="js/fielding.js?v=c34462c2"></script>
-<script src="js/world.js?v=c34462c2"></script>
-<script src="js/field.js?v=c34462c2"></script>
-<script src="js/crack.js?v=c34462c2"></script>
-<script src="js/sound.js?v=c34462c2"></script>
-<script src="js/presentation.js?v=c34462c2"></script>
-<script src="js/storage.js?v=c34462c2"></script>
-<script src="js/app.js?v=c34462c2"></script>
+<script src="js/parks.js?v=87133df0"></script>
+<script src="js/sim.js?v=87133df0"></script>
+<script src="js/pitching.js?v=87133df0"></script>
+<script src="js/innings.js?v=87133df0"></script>
+<script src="js/teams.js?v=87133df0"></script>
+<script src="js/engine.js?v=87133df0"></script>
+<script src="js/animation.js?v=87133df0"></script>
+<script src="js/baserunning.js?v=87133df0"></script>
+<script src="js/broadcast.js?v=87133df0"></script>
+<script src="js/fielding.js?v=87133df0"></script>
+<script src="js/camera.js?v=87133df0"></script>
+<script src="js/world.js?v=87133df0"></script>
+<script src="js/field.js?v=87133df0"></script>
+<script src="js/crack.js?v=87133df0"></script>
+<script src="js/sound.js?v=87133df0"></script>
+<script src="js/presentation.js?v=87133df0"></script>
+<script src="js/storage.js?v=87133df0"></script>
+<script src="js/app.js?v=87133df0"></script>
 </body>
 </html>

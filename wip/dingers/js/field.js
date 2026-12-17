@@ -278,7 +278,7 @@
   /* the play itself, from the same plan as the 3D park (planPlay in world.js): who fields it, who covers each bag, when
      every throw leaves and lands, and where the runners go. Here each player is just a spot at time T, in rules feet. */
   const BAGS = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]], LEADS = [0, 12, 15, 9];
-  const STAND = [null, [61.2, 63.6], [0, 124.9], [-61.2, 63.6], [0, 2.2]];
+  const STAND = [null, [61.2, 63.6], [0, 124.9], [-61.2, 63.6], [0, 2.2], [0, 60.5]];
   const toward = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return L < 1e-3 ? b : [lerp(a[0], b[0], Math.min(1, d / L)), lerp(a[1], b[1], Math.min(1, d / L))]; };
   const round = (b, d) => { let i = b; while (d > 90 && i < 4) { d -= 90; i++; } return i >= 4 ? BAGS[4] : toward(BAGS[i], BAGS[i + 1], (d / 90) * Math.hypot(BAGS[i + 1][0] - BAGS[i][0], BAGS[i + 1][1] - BAGS[i][1])); };
   Field.prototype.homes = function (ab) {
@@ -303,7 +303,7 @@
       if (f) for (const b in go.plan) { const g = go.plan[b], t = g.out && f.throws.find((q) => q.to === g.to); if (t) g.speed = Math.max(14, Math.min(29, ((g.to - b) * 90 - LEADS[b]) / (t.arr + 0.15 - go.wait))); }
       this.play = { id: key, f, go, bb: ball, T: 0, t0: now }; this.playAb = ab;
     }
-    this.playAt = now; this.play.T = bb ? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000) : (now - this.play.t0) / 1000;
+    this.playAt = now; this.play.T = bb ? (bb.playTime ?? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000)) : (wk.playTime ?? (now - this.play.t0) / 1000);
     return this.play;
   };
   // where fielder i is at time T
@@ -313,7 +313,8 @@
       const at = T > 0.22 ? toward(home, f.spot, f.pace * (T - 0.22)) : home;
       return f.carry && T > f.grab + 0.2 ? toward(f.spot, STAND[f.carry], 30 * (T - f.grab - 0.2)) : at;
     }
-    if (base > 0 && f.runs[base]) return T > 0.3 ? toward(home, STAND[base], f.runs[base] * (T - 0.3)) : home;
+    if (base > 0 && f.runs[base]) return T > 0.3 ? toward(home, base===6?f.cutoff:STAND[base], f.runs[base] * (T - 0.3)) : home;
+    if(f.backup?.who===i) return toward(home,f.backup.at,24*Math.max(0,T-.22));
     return home;
   }
   function runnerAt(go, b, T) { // null once he's scored or been put out
@@ -351,7 +352,7 @@
     let at = f.carry ? fielderAt(f, f.who, f.spot, T) : f.spot;
     for (const t of f.throws) {
       if (T < t.rel) break;
-      const to = STAND[t.to]; if (T < t.arr) { const r = (T - t.rel) / (t.arr - t.rel); return { x: lerp(at[0], to[0], r), y: lerp(at[1], to[1], r), z: 4.5 + 4 * r * (1 - r) * t.lob }; }
+      const to = t.to===6 ? f.cutoff : STAND[t.to]; if (T < t.arr) { const r = (T - t.rel) / (t.arr - t.rel); return { x: lerp(at[0], to[0], r), y: lerp(at[1], to[1], r), z: 4.5 + 4 * r * (1 - r) * t.lob }; }
       at = to;
     }
     return { x: at[0] + 0.6, y: at[1], z: 4 };
@@ -526,7 +527,7 @@
     if (live) this.drawBall(ctx, live, 1.15);
     else if (st && st.bb) {
       const bb = st.bb, u = Math.min(1, bb.u);
-      let zz = lerp(bb.from.z, play && play.f && play.f.out && !bb.ground ? 5.5 : bb.to.z, u) + 4 * bb.h * u * (1 - u);
+      let zz = bb.hr ? root.DingersBroadcast.homerHeight(bb,u) : lerp(bb.from.z, play && play.f && play.f.out && !bb.ground ? 5.5 : bb.to.z, u) + 4 * bb.h * u * (1 - u);
       if (bb.ground) zz = Math.max(0.2, lerp(bb.from.z, 0.2, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 2.5);
       const w = { x: lerp(bb.from.x, bb.to.x, u), y: lerp(bb.from.y, bb.to.y, u), z: zz };
       this.drawBall(ctx, w, 1.15);

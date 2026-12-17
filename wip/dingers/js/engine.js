@@ -245,7 +245,8 @@
     float wear=0.; vec2 bs[3]; bs[0]=vec2(63.6,63.6); bs[1]=vec2(0.,127.3); bs[2]=vec2(-63.6,63.6);
     for(int k=0;k<3;k++) wear=max(wear,smoothstep(7.,1.5,length(q-bs[k])));
     clay=mix(clay, clay*vec3(.78,.74,.72), wear*.55*(.7+.3*vn(q*3.)));
-    vec3 trk=vec3(.21,.14,.095)*(.85+.25*fbm(q*.4)); // the warning track: dark crushed brick
+    vec3 trk=vec3(.21,.14,.095)*(.85+.25*fbm(q*.4));
+    if(track>.01 && uEco<.5) trk*=1.+.16*(vn(q*4.)-.5)+.07*sin((wallR-r)*4.); // the warning track: dark crushed brick
     // Cleats push damp clay aside, exposing a darker pivot with a dry raised lip.
     if(r<8.){
       vec2 foot=vec2(abs(q.x)-3.12,abs(q.y-.22)-1.31);
@@ -369,8 +370,11 @@
     vec3 col;
     if(portal>.5){
       float lamp=1.-smoothstep(.12,.45,abs(rm-13.45));
+      float door=smoothstep(.05,.9,min(sx-5.,11.-sx));
+      float wash=door*exp(-abs(rm-12.8)*.92);
       col=mix(vec3(.006,.008,.018),vec3(.66,.42,.21),lamp);
-      em=lamp*1.4;
+      col+=wash*vec3(.18,.106,.035)+vec3(.035,.065,.09)*(1.-door);
+      em=lamp*1.4+wash*.22;
     }
     else if(tier>.5){ col=vec3(.085,.085,.095)*(rm<1.?1.:.85);
       if(rm<1. && f.y<.12) col=vec3(.03,.032,.04);                    // the walkway's front edge
@@ -411,6 +415,8 @@
     // deep navy overhead, lifting to a warm glow over the stands where the lights scatter in the haze
     vec3 c=mix(vec3(.045,.05,.1), vec3(.006,.01,.032), pow(e,.38));
     float dome=pow(1.-e,7.);
+    float dusk=smoothstep(.12,.35,uHorizon.r)*(1.-.55*uWeather);
+    c+=dusk*vec3(.21,.073,.037)*exp(-abs(e-.09)*9.)*(.7-.3*d.x);
     c+=uHorizon*dome*.85 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
     // stars, fewer and dimmer near the glow
     vec2 sp=d.xz/(d.y+.25)*90.; float s=h21(floor(sp)); vec2 fs=fract(sp)-.5;
@@ -547,7 +553,7 @@
       base=mix(base, max(mix(vec3(l),base,1.45)*mix(1.,.78,step(.35,l)),0.), farP*.85); }
     float sh=shadowAt(vS);
     if(uMode==1) sh=mix(.14,1.,sh);
-    float wr = uSurf==2 ? .45 : uSurf==1 ? .2 : 0.; // skin and cloth let light wrap around the form
+    float wr = uSurf==3 ? .34 : uSurf==2 ? .45 : uSurf==1 ? .2 : 0.; // skin and cloth let light wrap around the form
     float n1=dot(N,-uL1D), n2=dot(N,-uL2D);
     float d1=max((n1+wr)/(1.+wr),0.), d2=max((n2+wr)/(1.+wr),0.);
     if(uSurf==1){ // woven fabric: a fine weave and soft sheen, no plastic highlight
@@ -555,7 +561,8 @@
       vec2 wv=vU*vec2(900.,700.); float wf=1.-smoothstep(.6,1.6,max(length(fwidth(wv.x)),length(fwidth(wv.y))));
       base*=.94+.06*wf*sin(wv.x)*sin(wv.y)+.04*(vn(vU*vec2(60.,40.))-.5);
       float folds=sin(vU.y*58.+sin(vU.x*18.)*1.8);
-      base*=1.+folds*.01*(1.-smoothstep(.005,.04,fwidth(vU.y)));
+      float crease=.014+.035*exp(-abs(vU.y-.29)*15.)+.029*exp(-abs(vU.y-.7)*22.);
+      base*=1.+folds*crease*(1.-smoothstep(.005,.04,fwidth(vU.y)));
       spec*=.35; shin=6.; }
     vec3 H1=normalize(-uL1D+Vd), H2=normalize(-uL2D+Vd);
     float fr=pow(1.-max(dot(N,Vd),0.),5.);
@@ -584,7 +591,7 @@
     if(uMode==13){
       vec3 refl=reflect(-Vd,N);
       float bank=pow(max(dot(refl,normalize(vec3(.55,.56,-.63))),0.),88.);
-      c+=vec3(.55,.71,.96)*bank*.48+uSky*.18*smoothstep(.05,.8,refl.y);
+      c+=vec3(.55,.71,.96)*bank*.39+uSky*.18*smoothstep(.05,.8,refl.y);
     }
     if(uMode==8) c+=base*.32;
     if(uSurf==1 || uSurf==2){

@@ -55,7 +55,7 @@
       const p = this.actor(i), home = this.spotOf(i);
       const st0 = p.fs || (p.fs = { at: home.slice(), ph: Math.random() * 6, face: null, yaw: i === 7 ? 0 : i === 8 ? Math.PI : null, q: i === 7 ? slide(PF[PF.length-1][1], -4.3) : i === 8 ? catcherPose(null) : null });
       let goal = home, pose = null, pk = 1, speed = RUN, face = null;
-      const base = pl ? pl.cover.indexOf(i) : -1, to = (b) => { face = [STAND[b][0] - st0.at[0], STAND[b][1] - st0.at[1]]; };
+      const base = pl ? pl.cover.indexOf(i) : -1, to = (b) => { const target=b===6?pl.cutoff:STAND[b]; face = [target[0]-st0.at[0],target[1]-st0.at[1]]; };
       if (pl && i === pl.who) {
         if (T > REACT) { goal = pl.spot; speed = pl.pace; } else goal = st0.at;
         if (pl.hr && T > (pl.tc || 0) - 0.4) { // a homer: he leaps at the wall and the ball clears the glove
@@ -67,7 +67,9 @@
       } else if (pl && pl.hr && i >= 4 && i < 7 && T > REACT) {
         goal = [lerp(home[0],pl.spot[0],.48),lerp(home[1],pl.spot[1],.48)]; speed = RUN; } // the other outfielders turn and chase
       else if (base > 0) { // covering a bag
-        if (T > REACT + 0.08) { goal = STAND[base]; speed = pl.runs[base]; } else goal = st0.at;
+        if (T > REACT + 0.08) { goal = base===6 ? pl.cutoff : STAND[base]; speed = pl.runs[base]; } else goal = st0.at;
+      } else if(pl?.backup?.who===i && T>REACT){
+        goal=pl.backup.at;
       } else if (pl && ball && T > REACT + 0.15 && i < 7) { // back up the play a few steps
         const d = [ball[0] - home[0], ball[1] - home[1]], L = Math.hypot(d[0], d[1]), step = Math.min(L * 0.15, 18);
         goal = L > 1 ? [home[0] + (d[0] / L) * step, home[1] + (d[1] / L) * step] : home; speed = 12;
@@ -167,7 +169,7 @@
     if (bb.hr) { // the nearest outfielder sprints to this park's wall and leaps; the ball is timed to clear his glove
       const ang = Math.atan2(land[0], land[1]), deg = clamp(ang / D2R, -45, 45);
       const wR = this.park && S.parks ? S.parks.simWall(this.park, deg) : S.wall(deg);
-      const uW = clamp(wR / Ll, 0.55, 0.94), spotW = [Math.sin(ang) * (wR - 7), Math.cos(ang) * (wR - 7)];
+      const uW = bb.uW ?? clamp(wR / Ll, 0.55, 1), spotW = [Math.sin(ang) * (wR - 7), Math.cos(ang) * (wR - 7)];
       let whoW = 4, bestW = 1e9;
       [4, 5, 6].forEach((i) => { const h0 = this.spotOf(i), d = Math.hypot(spotW[0] - h0[0], spotW[1] - h0[1]); if (d < bestW) { bestW = d; whoW = i; } });
       const h0 = this.spotOf(whoW), distW = Math.hypot(spotW[0] - h0[0], spotW[1] - h0[1]), tc = T * uW;
@@ -188,8 +190,25 @@
     pl.cover = [-1, -1, -1, -1, 8]; if (who === 8) pl.cover[4] = -1;
     need.forEach((b, k) => { pl.cover[b] = pick[k]; }); if (pl.carry) pl.cover[pl.carry] = who;
     // the throws, one after the other: never before the next man is at his bag, and after a runner who is safe
-    const there = (b) => REACT + 0.1 + far(this.spotOf(pl.cover[b]), STAND[b]) / COVER;
     let from = who, at = spot, t = grab + 0.55;
+    // A deep drive goes through the free infielder. Leave the three
+    // covering defenders in place, and send the near outfielder behind him.
+    if(!out && !bb.walkoff && Ll>265 && who>=4 && who<=6){
+      const free=men.find(i=>i<4 && !pl.cover.includes(i));
+      if(free!=null){
+        const target=STAND[bags[0]], start=this.spotOf(free);
+        pl.cutoff=spot.map((x,k)=>lerp(start[k],lerp(x,target[k],.38),.64));
+        pl.cover[6]=free; pl.runs[6]=COVER;
+        const relayDist=far(spot,pl.cutoff);
+        const fly=clamp(relayDist/ARM,.35,1.65);
+        const arr=Math.max(t+fly,.42+far(start,pl.cutoff)/COVER);
+        pl.throws.push({from:who,to:6,rel:arr-fly,arr,lob:relayDist*.026});
+        from=free; at=pl.cutoff; t=arr+PIVOT;
+      }
+      const near=[4,5,6].filter(i=>i!==who).sort((a,b)=>far(this.spotOf(a),spot)-far(this.spotOf(b),spot))[0];
+      pl.backup={who:near,at:spot.map((x,k)=>lerp(x,this.spotOf(near)[k],.2))};
+    }
+    const there = (b) => REACT + 0.1 + far(this.spotOf(pl.cover[b]), STAND[b]) / COVER;
     const hold = !out ? T + 1.5 : runs.tag && bags.length && Object.keys(runs.plan).some((b) => runs.plan[b].to > +b) ? T + 90 / runs.speed + 0.15 : 0;
     bags.forEach((b) => {
       const d = far(at, STAND[b]), fly = clamp(d / ARM, 0.28, 1.7), arr = Math.max(t + fly, there(b) + 0.06, hold);
@@ -203,8 +222,12 @@
       pl.runs[b] = clamp(far(this.spotOf(pl.cover[b]), STAND[b]) / Math.max(0.2, by - 0.1 - REACT - 0.08), 14, COVER * 1.1);
     }
     pl.end = Math.max(last ? last.arr : grab, pl.beat);
+    if(bb.walkoff && !out){
+      pl.throws=[];
+      pl.end=grab;
+    }
     // The last infielder tosses it back only when the pitcher is free.
-    if(bb.returnBall && last && !pl.cover.includes(7) && who!==7){
+    if(bb.returnBall && !bb.walkoff && last && !pl.cover.includes(7) && who!==7){
       const rel=Math.max(pl.end, root.DingersRunning.lastRun(bb)?.time||0, .32+90*Number(bb.bk[0])/25+.35)+.48;
       pl.cover[5]=7; pl.runs[5]=12;
       pl.throws.push({from:pl.cover[last.to],to:5,rel,arr:rel+.83,lob:4.5});

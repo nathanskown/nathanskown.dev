@@ -446,6 +446,8 @@
     const lampMat = mat({ mode: 4, emis: [7.5, 7.1, 6.4], p: [8, 4, 0, 0], unlit: true });
     const towerMat = mat({ col: [0.12, 0.13, 0.17], spec: 0.4 });
     this.towers = [];
+    const braces=[];
+    const brace=(a,b,r)=>braces.push(xform(cyl(1,1,1,6),segment(a,b,r)));
     for (const [a, R, cf, H] of [[-72, 300, 55, 215], [72, 300, 55, 215], [-118, 300, 55, 205], [118, 300, 55, 205], [-30, 520, 0, 190], [30, 520, 0, 190]]) {
       const t = a * D2R, base = P(Math.sin(t) * R, cf + Math.cos(t) * R, 0), top = V.add(base, [0, H, 0]);
       this.add(m.tube, towerMat, segment(base, top, 2.2));
@@ -453,6 +455,12 @@
       this.add(m.cube, lampMat, M.basis(V.add(top, [0, 12, 0]), V.mul(side, 52), V.mul(upv, 26), V.mul(toField, 3)));
       this.add(m.cube, towerMat, M.basis(V.sub(V.add(top, [0, 12, 0]), V.mul(toField, 2.5)), V.mul(side, 54), V.mul(upv, 28), V.mul(toField, 2)));
       this.towers.push(V.add(top, [0, 12, 0]));
+      // Tapered lattice stanchions below the lamp banks, batched across all towers.
+      const joint=(j,sign)=>V.add(base,V.add([0,80+(H-80)*j/6,0],V.mul(side,sign*(9-.65*j))));
+      for(let j=0;j<6;j++) for(const sign of [-1,1]){
+        brace(joint(j,sign),joint(j+1,sign),.56);
+        brace(joint(j,sign),joint(j+1,-sign),.26);
+      }
     }
     // jumbotron above the batter's eye
     this.boardCv = canvas(512, 224); this.boardTex = r.texture(this.boardCv, true); this.boardKey = "";
@@ -460,6 +468,7 @@
     this.add(m.quad, mat({ mode: 6, tex: this.boardTex, emis: [1.7, 0, 0] }), M.basis(P(0, 467.4, 70), [96, 0, 0], [0, 42, 0], [0, 0, 1]));
     for (const s of [-1, 1]) this.add(m.tube, towerMat, segment(P(s * 34, 471, 0), P(s * 34, 471, 46), 1.8));
     // Scoreboard catwalk, lattice and illuminated trim, batched by material.
+    this.add(r.mesh(merge(braces)),towerMat,M.ident());
     const frame = [], lamps = [];
     const girder = (a, b, radius) => frame.push(xform(cyl(1, 1, 1, 6), segment(a, b, radius)));
     for (const level of [45, 96, 100]) girder(P(-54, 467, level), P(54, 467, level), 0.42);
@@ -724,7 +733,7 @@
       const front = sstep(0.05, 0.6, z), ax = Math.abs(x);
       // Broad planes and a compact chin. Match the hair shell above the ears.
       const jaw = sstep(-.17,-.86,y);
-      x *= 1-.155*jaw;
+      x *= 1-.19*jaw;
       z += front*(.16*jaw+.18*(1-z));
       [y,z] = skull(y,z);
       if(y<-.62) y = -.62+(y+.62)*.65;
@@ -732,7 +741,7 @@
       const tip = E(ax,0,.16,y,-.14,.092);
       const cheek = E(ax,.55,.31,y,-.13,.21);
       const chin = E(ax,0,.46,y,-.58,.19);
-      z += front*(.09*bridge+.093*tip+.054*cheek+.07*chin);
+      z += front*(.069*bridge+.077*tip+.043*cheek+.056*chin);
       const shade = 1-.18*sstep(-.49,-.84,y);
       g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z; g.c[o] = g.c[o + 1] = g.c[o + 2] = shade;
     }
@@ -993,7 +1002,7 @@
       return g;
     };
     [[0.077, 0.029, 1], [0.026, 0.030, 1.05], [-0.026, 0.029, 1], [-0.075, 0.026, 0.88]].forEach(([xc, r, L]) => {
-      parts.push(fingerG([[xc, 0.232, -0.022], [xc, 0.24 + 0.05 * L, 0.025], [xc * 0.97, 0.235 + 0.04 * L, 0.08], [xc * 0.94, 0.18, 0.085]], r * 1.08, r * 0.86, [0.96, 0.95, 0.95]));
+      parts.push(fingerG([[xc, 0.232, -0.022], [xc, 0.24 + 0.05 * L, 0.025], [xc * 0.97, 0.235 + 0.04 * L, 0.08], [xc * 0.94, 0.166, 0.079]], r * 1.08, r * 0.86, [0.96, 0.95, 0.95]));
     });
     parts.push(fingerG([[0.09, 0.05, 0.02], [0.12, 0.12, 0.06], [0.085, 0.18, 0.105], [0.035, 0.19, 0.118]], 0.036, 0.029, [1, 1, 1])); // thumb over the fingers
     const g = merge(parts), S = [1 / 0.15, 1 / 0.36, 1 / 0.15];
@@ -1306,7 +1315,7 @@
       frame(this["foot"+s], V.add(V.sub(ank,V.mul(top,.18)),V.mul(fore,.22)),
         V.mul(fl,.205),V.mul(fore,.555),V.mul(top,.215));
     }
-    seg(this.neck, V.sub(neck, V.mul(u, 0.12)), V.add(neck, V.mul(u, 0.5)), 0.185);
+    seg(this.neck, V.sub(neck, V.mul(u, 0.12)), V.add(neck, V.mul(u, 0.5)), 0.199);
     // Keep the skull, hairline and ears together as proportions vary across the roster.
     const width = this.look.faceWidth ?? 0.288;
     const height = this.look.faceHeight ?? 0.45;
@@ -1340,7 +1349,7 @@
         const radial=V.sub(dir,V.mul(X,V.dot(dir,X)));
         const Y=V.norm(V.len(radial)>.001 ? radial : V.cross(X,Math.abs(X[1])<.9?up:[1,0,0]));
         const Z=V.cross(X,Y);
-        frame(this["hand"+s],V.sub(hd,V.add(V.mul(Y,.195),V.mul(Z,.06))),
+        frame(this["hand"+s],V.sub(hd,V.add(V.mul(Y,.199),V.mul(Z,.054))),
           V.mul(X,.155),V.mul(Y,.36),V.mul(Z,.16));
       } else set(this["hand" + s], segment(W(V.sub(hd, V.mul(dir, 0.16))), W(V.add(hd, V.mul(dir, 0.2))), 0.15));
     }
@@ -1448,7 +1457,7 @@
       Je.grids[1 + k].poleNormal = V.mul(axis,-1);
       Je.sweep(1 + k, (t) => V.lerp(cap,cuff,t), () => ref, (t) => {
         const h = Math.max(0,1-t/.31);
-        const r = .276 * Math.sqrt(1-h*h) - .036 * sstep(.32,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
+        const r = .259 * Math.sqrt(1-h*h) - .033 * sstep(.32,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
         (t, a) => 0.02 * Math.sin(a * 4 + t * 7) * t, (t, a) => 1 - 0.08 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
     });
     const ax = V.sub(nk, base), axL = V.len(ax), T = V.mul(ax, 1 / axL);
@@ -1599,7 +1608,7 @@
     }
     const rp = this.runPlan, ballClock = bb && !bb.walk && bb.dur;
     let T = 0, rdt = dt; // runners run on the ball's clock too (see fieldPlay)
-    if (rp) { T = rp.free ? (rp.elapsed+=dt) : ballClock ? (bb.playTime ?? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000)) : this.time - rp.t0;
+    if (rp) { T = rp.free ? (rp.elapsed+=dt) : ballClock ? (bb.playTime ?? Math.max(0, bb.u) * Math.max(0.6, bb.dur / 1000)) : (wk?.playTime ?? this.time - rp.t0);
       if (ballClock) { rdt = clamp(T - (rp.lastT ?? 0), 0, 20); rp.lastT = T; } }
     this.runners.forEach((p, i) => {
       const r = p.rs; if (!r || r.gone) return;
@@ -1981,270 +1990,7 @@
   };
   SP.point = function (n, p, col, a, size) { if (n >= 5990) return n; this.pts.set([p[0], p[1], p[2], col[0], col[1], col[2], a, size], n * 8); return n + 1; };
 
-  /* ---------- camera director ---------- */
-  const CAM = (typeof location !== "undefined" && /[?&]cam=(high|mid)\b/.exec(location.search) || [])[1]; // compare cameras on a real phone
-  const SHOTS = {
-    // the camera sits on the side away from the batter, so his body never hides the far edge of the plate
-    // short: a phone turned sideways. A closer, lower camera makes the near plate (and the zone and ball) grow more than
-    // the far mound, so they stay at least as big as on an upright phone
-    // 8.2 ft up, 18 ft back: the biggest strike zone, and the widest gap between a knee-high strike and a ball just under
-    // it. The catcher and umpire would block the plate from here, so they're hidden until the pitch is over ("cutaway",
-    // below): if that ever changes, the camera has to go back up to about 14 ft.
-    // ?cam=mid (14 ft) and ?cam=high (23 or 28 ft) bring back the earlier cameras to compare on a real phone.
-    plate: (bh, wide, short, camera) => { const s = bh === "L" ? -1 : 1;
-      if (camera === "mid") return short ? { eye: P(s * 1.3, -19, 14), at: P(0, 22, 2.4), fov: 34 } : { eye: P(s * 1.5, -18, 14), at: P(0, 18, 2.2), fov: wide ? 26 : 29 };
-      if (short && camera !== "high") return { eye: P(s * 0.45, -19, 8.6), at: P(0, 18, 2.6), fov: 31 };
-      if (camera === "high") return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 };
-      return { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: wide ? 26 : 29 }; },
-    // the reaction shot: low from the side the batter faces
-    punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
-  };
-  // the home run replay's trip round the bases, in feet run from the plate: rounding first, rounding second, then home
-  const TROT = [
-    { from: 70, to: 114, eye: [34, 66, 6], fov: 27 },
-    { from: 164, to: 208, eye: [-4, 88, 6], fov: 27 },
-    { from: 252, to: 288, eye: [-37, 47, 5], fov: 27 },
-    { from: 318, to: 360, eye: [5, -17, 5], fov: 27 },
-  ];
-  // pitching: the TV camera out past the mound, over your shoulder. Nothing about it moves while you pitch
-  const MOUND = { eye: [-3, 112, 13.4], at: [0.35, 0, 2.1] };
-  SP.trotLegs = TROT.map((l) => ({ ms: ((l.to - l.from) / 26) * 1000 }));
-  SP.shot = function (name, o) {
-    // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
-    if ((name === "plate" || name === "pitch") && !o && this.shotState && this.shotState.name === name) return;
-    // start from the camera as the shot itself set it, before the screen-shape zoom and plate framing: those are
-    // applied again on top every frame, and starting from the adjusted values made the zoom jump at every pitch
-    const free = (n) => n === "track" || n === "home" || n === "celebrate" || n === "locker" || n === "pitch"; // shots that skip that zoom
-    const now = { eye: this.cam.eye, at: this.cam.at, fov: this.baseFov || this.cam.fov };
-    const raw = this.rawCam && !free(name) && !free(this.shotState ? this.shotState.name : "plate") ? this.rawCam : now;
-    if (name === "track") this.trackAt = null;
-    this.shotState = Object.assign({ delayLift: name === "track" && this.shotState?.name === "plate", name, t0: this.time, from: { eye: raw.eye.slice(), at: raw.at.slice(), fov: raw.fov } }, o || {});
-  };
-  SP.direct = function (dt, st) {
-    if (!this.view) this.view = { x: 0, y: 0, w: this.cv.clientWidth || 1, h: this.cv.clientHeight || 1 };
-    if (this.viewGoal) { const g = this.viewGoal, e = st.reducedMotion || st.s != null ? 1 : 1 - Math.exp(-dt * 10); for (const q of ["x", "y", "w", "h"]) this.view[q] = lerp(this.view[q], g[q], e); }
-    const s = this.shotState || { name: "plate", t0: 0 }, t = this.time - s.t0, aspect = this.view.w / Math.max(1, this.view.h);
-    const short = aspect > 0.95 && this.view.h < 430; // a phone on its side: the field is a short box beside the controls
-    // keep a similar width of view on tall phones and wide desktops
-    const fovFix = (f) => aspect > 1 ? f * 1.22 : Math.max(f, (2 * Math.atan(Math.tan((f * 0.86 * D2R) / 2) / Math.max(0.45, aspect)) * 180) / Math.PI);
-    let eye, at, fov;
-    const handheld = (k) => st.reducedMotion ? [0,0,0] : [Math.sin(this.time * 0.7) * 0.06 * k, Math.sin(this.time * 0.9 + 1) * 0.05 * k, 0];
-    const drift = st.reducedMotion ? 0 : this.time;
-    if (s.name === "home") { // a slow drone sweep inside the bowl: always above the seats, never through them
-      const sweep = st.reducedMotion ? 0 : this.time;
-      const a = sweep * 0.05 + 2.6, R = 120;
-      eye = V.add(P(0, 112, 0), [Math.sin(a) * R, 62 + Math.sin(sweep * 0.13) * 10, Math.cos(a) * R * 0.85]);
-      at = V.lerp(P(0, 60, 4), P(0, 260, 30), 0.5 + 0.5 * Math.sin(a + 1.2)); fov = 50;
-      const k = st.reducedMotion ? 1 : clamp(t / 1.6, 0, 1);
-      if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
-    } else if (s.name === "intro") { // crane from high over centre field, over the pitcher, down behind the plate
-      const d = s.dur || 2.2, k = eio(t / d), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera);
-      const p0 = P(40, 260, 120), p1 = P(-30, 120, 60), p2 = P(-10, -30, 26), p3 = pl.eye;
-      const b = (a, b2, c, d2, u) => { const v = 1 - u; return V.add(V.add(V.mul(a, v * v * v), V.mul(b2, 3 * v * v * u)), V.add(V.mul(c, 3 * v * u * u), V.mul(d2, u * u * u))); };
-      eye = b(p0, p1, p2, p3, k); at = V.lerp(P(0, 30, 2), pl.at, sm(t / d)); fov = lerp(38, pl.fov, k);
-      if (t >= d) this.shotState = { name: "plate", t0: this.time };
-    } else if (s.name === "mound") {
-      // Long lens from the first/third-base well. Pitch immediately overrides it.
-      const side = this.ab?.ph === "L" ? -1 : 1;
-      const u = sm(t/2.2);
-      eye = P(side*lerp(9,5,u),lerp(43,45,u),lerp(3,4.1,u));
-      at = P(0,60.5,4.05); fov = 25;
-      if (t >= 2.2) this.shot("plate");
-    } else if (s.name === "tag") {
-      const runner=this.runners[(s.base||3)-1]?.pos || P(0,0,0);
-      const left=Math.hypot(runner[0],runner[2]);
-      const k=sm(1-left/36);
-      at=V.lerp(V.add(runner,[0,2.8,0]),P(0,0,2.1),.1+.9*k);
-      eye=V.add(at,[-14,3+3*k,15]); fov=32;
-    } else if (s.name === "bag") {
-      const [x,y]=BASES[s.base];
-      at=P(x,y,2.6); eye=P(x+(x>0?17:-17),y-19,7); fov=26;
-    } else if (s.name === "relay") {
-      const mound=P(0,60.5,4);
-      at=V.lerp(st.ballW || mound,mound,.18);
-      eye=V.add(at,[19,4,16]); fov=26;
-    } else if (s.name === "follow" && this.batter) {
-      if(s.base && st.mode==="result" && this.bRun?.d>=90*s.base){
-        // Look across the bag from the infield flank so the runner faces
-        // the audience and the covering infielder stays out of the lens.
-        const b=this.batter.pos, inward=V.norm(V.sub(P(0,60.5,0),b));
-        const side=V.cross(inward,[0,1,0]);
-        at=V.add(b,[0,3.18,0]);
-        eye=V.add(at,V.add(V.mul(inward,6),V.mul(side,12)));
-        fov=29;
-      } else if(this.bRun?.exit>58 && st.mode==="result"){
-        // Hold on the mound once the scorer enters the dugout.
-        at=V.add(this.pitcher.pos,[0,3,0]);
-        eye=V.add(at,[14,1,12]); fov=30;
-      } else if(s.base){
-        // Fixed sideline orientation prevents a whip-pan as the runner turns.
-        const [x,y]=BASES[s.base], [px,py]=BASES[s.base-1];
-        const forward=V.norm(P(x-px,y-py,0)), side=V.cross(forward,[0,1,0]);
-        const b=this.batter.pos, u=sm(st.bb?.arrival ?? t);
-        at=V.add(V.lerp(b,P(x,y,0),.075),[0,3,0]);
-        eye=V.add(at,V.add(V.mul(side,lerp(19,13,u)),V.add(V.mul(forward,lerp(7,10,u)),[0,-.65+u,0])));
-        fov=aspect<1?36:30;
-      } else {
-      // Low rail camera travels with the runner, easing around the outside shoulder.
-      const b = this.batter.pos, u = sm((st.cheer || 0)/1.5);
-      const yaw = this.batter.yaw + lerp(.77,st.victory?-.36:.28,u);
-      const radius = lerp(13.8,st.victory?15.2:11.4,u);
-      eye = V.add(b,[Math.sin(yaw)*radius,lerp(2.15,3.65,u),Math.cos(yaw)*radius]);
-      at = V.add(b,[0,3.45,0]); fov = 34;
-      }
-    } else if (s.name === "walkup") { // a new batter: close on his back so the name and number read, then glide to the plate view
-      const b = this.batter ? this.batter.pos : P(-3.2, 0.4, 0), sd = this.ab && this.ab.bh === "L" ? -1 : 1, hold = s.hold || 2, d = hold + 0.9;
-      const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera);
-      let e0, e1, a0, a1, f0;
-      if (st.cinema && this.ab?.bi % 3 === 2) {
-        e0 = [sd*8.6,2.65,-5]; e1 = [sd*7.4,4.15,-4];
-        a0 = [0,4.05,0]; a1 = [0,4.58,0]; f0 = 28;
-      } else if (s.v) { e0 = [-sd * 6.4, 2.2, -2.4]; e1 = [-sd * 6.9, 4.6, -1.2]; a0 = [0, 4.1, 0]; a1 = [0, 4.7, 0]; f0 = 34; } // low, rising past the number to the name
-      else { e0 = [-sd * 7.4, 4.9, 3.2]; e1 = [-sd * 5.6, 4.7, 1.1]; a0 = [0, 4.5, 0.2]; a1 = [0, 4.4, 0]; f0 = 30; } // over the shoulder, pushing in
-      const back = aspect < 1 ? 1.45 : 1; // tall phone screens: step back so the jersey, not the legs, fills the frame
-      eye = V.add(V.add(b, V.lerp(e0, e1, eio(u)).map((v, i) => (i === 1 ? v + (back - 1) * 0.8 : v * back))), handheld(0.4));
-      at = V.add(b, V.lerp(a0, a1, eio(u)).map((v, i) => (i === 1 ? v + (back - 1) * 0.6 : v))); fov = f0;
-      if (t > hold) { const k = eio(clamp((t - hold) / (d - hold), 0, 1)); eye = V.lerp(eye, pl.eye, k); at = V.lerp(at, pl.at, k); fov = lerp(fov, pl.fov, k); }
-      if (t >= d) this.shotState = { name: "plate", t0: this.time };
-    } else if (s.name === "pitch") { // a cut, like on TV: the pitcher's back on one side, the plate and the batter past him
-      const sd = this.ab && this.ab.ph === "L" ? -1 : 1, M0 = MOUND;
-      eye = P(M0.eye[0] * sd, M0.eye[1], M0.eye[2]); at = P(M0.at[0] * -sd, M0.at[1], M0.at[2]);
-      const tall = 13.2, wide = 12.6, d = V.len(V.sub(at, eye)); // feet to keep in view at the plate, up and across
-      fov = (2 * Math.atan(Math.max(tall, wide / aspect) / 2 / d)) / D2R;
-    } else if (s.name === "plate" || s.name === "punch") {
-      const target = SHOTS[s.name](this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera), k = st.reducedMotion || st.s != null ? 1 : s.name === "plate" ? sm(t / 0.6) : 1 - Math.pow(1 - clamp(t / 0.35, 0, 1), 3);
-      const from = s.from || target;
-      eye = V.add(V.lerp(from.eye, target.eye, k), handheld(s.name === "plate" ? 0 : 0.5));
-      at = V.lerp(from.at, target.at, k); fov = lerp(from.fov, target.fov, k);
-    } else if (s.name === "track") { // follow the ball in flight from high behind home
-      const ball = st.ballW || P(0, 60, 10);
-      this.trackAt = this.trackAt ? V.lerp(this.trackAt, ball, 1 - Math.exp(-dt * 11)) : ball.slice();
-      // Let contact register before the crane rises. Pick up a replay already in flight immediately.
-      const ground = st.bb && st.bb.ground;
-      const k = s.cut ? 1 : s.delayLift ? sm((t - 0.065) / (ground ? 0.32 : 0.43)) : sm(t / 0.22);
-      // Extrapolate a short distance from the smoothed track. Ease off near a catch.
-      const lead = st.bb && !ground ? .29 * (1-sm((st.bb.u-.64)/.32)) : 0;
-      const goal = V.add(P(0, -48, ground ? 32 : 46), [this.trackAt[0] * 0.15, 0, 0]);
-      eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, .72 + lead), st.bb && !ground && !st.bb.foul && st.bb.h > 60 ? Math.max(k, sm(t / 0.1)) : k); // a towering fly: look up with it at once, or it leaves the top of the picture
-      const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
-      // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
-      if (st.bb && st.bb.hr && this.play && this.play.hr && this.fielders[this.play.who] && this.fielders[this.play.who].pos) {
-        const uW = this.play.uW || 0.82, near = 1 - sm(Math.abs((st.bb.u || 0) - uW) / 0.22);
-        if (near > 0.02) {
-          const spot = this.fielders[this.play.who].pos;
-          const side = spot[0] >= 0 ? 1 : -1;
-          eye = V.lerp(eye, [spot[0] + side * 11, 10, spot[2] + 16], near);
-          at = V.lerp(at, [spot[0], 11, spot[2]], near);
-          fov = lerp(fov, 38, near);
-        }
-      }
-      if (st.shake && !st.reducedMotion) eye = V.add(eye, [.29*Math.sin(t*47)*st.shake, .34*Math.sin(t*36)*st.shake, 0]);
-    } else if (s.name === "replay" && st.trot && this.bRun && this.bRun.at) { // rounding the bases: three quick cuts from inside the diamond
-      const T = TROT[st.trot.leg], b = this.bRun.at, tall = aspect < 1 ? 1.12 : 1;
-      eye = V.add(P(T.eye[0], T.eye[1], T.eye[2]), handheld(0.5)); at = P(b[0], b[1], 3.1); fov = T.fov * tall;
-      if (st.cinema) {
-        const u = sm(st.trot.progress);
-        if (st.trot.leg === 0) eye = P(lerp(37,44,u),lerp(68,81,u),lerp(2.1,4,u));
-        if (st.trot.leg === 1) eye = P(lerp(20,-17,u),100,lerp(19,9,u));
-        if (st.trot.leg === 2) eye=P(lerp(-42,-47,u),lerp(61,39,u),lerp(4,2.7,u));
-        if (st.trot.leg === 3) {
-          eye = P(lerp(9,4,u),lerp(-19,-14,u),lerp(2.4,4,u));
-          at = P(b[0],b[1],3.6); fov = 33*tall;
-        }
-      }
-    } else if (s.name === "replay") { // slowly at the plate from the batter's open side, then up and after the ball
-      const sd = this.ab && this.ab.bh === "L" ? -1 : 1, far = aspect < 1 ? 1.15 : 1, air = st.since || 0; // air: ms since contact, as shown
-      const low = V.add(P(sd * 15 * far, 5.5 * far, 3.1), V.mul([sd * -1.2, 0.3, 0.6], clamp(t / 3, 0, 1))), plate = P(sd * -0.9, 0.9, 3.3);
-      eye = low; at = plate; fov = 27;
-      if (st.replayView === "high") {
-        // Elevated replay looks down the barrel before the chase.
-        low[1] += 4.5; low[2] += 3;
-        fov = 31;
-      } else if (st.replayView === "reverse") {
-        low[0] *= -.8; low[1] += 2; low[2] -= 7;
-        fov = 33;
-      }
-      if (st.ballW && st.bb) {
-        const bb = st.bb, L = Math.hypot(bb.to.x, bb.to.y) || 1, ux = bb.to.x / L, uy = bb.to.y / L, ball = st.ballW;
-        const gone = Math.max(0, ball[0] * P(ux, uy, 0)[0] + ball[2] * P(ux, uy, 0)[2]);
-        const wall = this.park && S.parks ? S.parks.simWall(this.park, Math.atan2(bb.to.x, bb.to.y) / D2R) : L;
-        // trail the ball, dropping further back as it climbs, and stop short of the wall so it sails on into the seats
-        const back = Math.min(Math.max(-6, gone - lerp(16, 46, sm(gone / 200))), wall - 34);
-        const chase = P(ux * back - uy * 7, uy * back + ux * 7, Math.max(6, ball[1] * 0.8 + 5)), k = sm((air - 320) / 900);
-        const look = V.norm(V.sub(ball, low)), early = V.lerp(plate, V.add(low, V.mul(look, 15)), sm((air - 60) / 700) * 0.93);
-        eye = V.lerp(low, chase, k); at = V.lerp(early, ball, k); fov = lerp(fov, 40, k);
-        if(st.gantry) {
-          // A stationary cross-field camera keeps the fence in the landing shot.
-          const side=ux>0?-1:1;
-          const anchor=Math.min(L*.52,wall*.57,170);
-          eye=P(ux*anchor+uy*side*76,uy*anchor-ux*side*76,38);
-          at=V.lerp(ball,P(bb.to.x,bb.to.y,bb.to.z||0),.015);
-          fov=aspect<1?25:21;
-        }
-      }
-    } else if (s.name === "orbit") { // behind the result card: a slow move around the plate
-      const a = this.time * 0.12 + (s.a0 || 0), R = 30;
-      eye = V.add(P(0, 2, 7.5), [Math.sin(a) * R, Math.sin(this.time * 0.2) * 1.5, Math.cos(a) * R]); at = P(0, 6, 3.5); fov = 34;
-      const k = clamp(t / 0.8, 0, 1);
-      if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
-    } else if (s.name === "locker") {
-      const b = this.batter ? this.batter.pos : P(-2.9, 0.4, 0), a = drift * 0.35 + 1.2, R = 11;
-      eye = V.add(b, [Math.sin(a) * R, 4.2 + Math.sin(drift * 0.4) * 0.6, Math.cos(a) * R]); at = V.add(b, [0, 3.4, 0]); fov = 40;
-      const k = st.reducedMotion ? 1 : clamp(t / 1, 0, 1);
-      if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
-    } else if (s.name === "mug") { // a close look at one fielder's face, for the showcase pictures
-      const p = s.who === "batter" ? this.batter : ((this.fielders || [])[s.who == null ? 5 : s.who] || this.batter);
-      const h = p && p.headW ? p.headW : P(0, 200, 5.4);
-      const face = (p && p.faceDir) || (p ? V.rotY([0, 0, 1], p.yaw || 0) : [0, 0, 1]);
-      eye = V.add(h, V.add(V.mul(face, 6.2), [0, 0.7, 0]));
-      at = V.add(h, [0, -0.55, 0]); fov = 24;
-    } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
-      const a = Math.sin(drift * 0.09);
-      eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52;
-      const k = st.reducedMotion ? 1 : clamp(t / 1.4, 0, 1);
-      if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
-    }
-    this.rawCam = { eye: eye.slice(), at: at.slice(), fov };
-    if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker" && s.name !== "mug" && s.name !== "pitch") fov = fovFix(fov); // keep this list in step with free() in SP.shot
-    if (s.name === "plate" || s.name === "punch") {
-      // the intro and walk-up hand over to the plate view without a "from": ease the framing in, or it snaps in one frame
-      const fit = this.fitPlate(eye, at, fov), k = s.name === "plate" && !s.from ? sm(t / 0.6) : 1;
-      at = V.lerp(at, fit[0], k); fov = lerp(fov, fit[1], k);
-    }
-    this.baseFov = fov;
-    // frame the shot inside the uncovered part of the canvas
-    const vw = this.view, H = Math.max(1, this.cv.clientHeight), W = Math.max(1, this.cv.clientWidth);
-    const k = clamp(H / Math.max(60, vw.h), 1, 4);
-    this.cam.eye = eye; this.cam.at = at;
-    // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
-    // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
-    const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? (st.trot ? 0 : 0.8 * (1 - sm((st.since || 0) / 300))) : s.name === "plate" ? 0.45 : s.name === "pitch" ? 0.3 : 0, pp = this.r.post;
-    const portrait = s.name === "follow" || s.name === "mound";
-    pp.dof = lerp(pp.dof || 0, portrait ? .64 : dofGoal, 1 - Math.exp(-dt * 6));
-    pp.focus = portrait || s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
-    const widen = s.name === "mug" ? 1 : k; // a face close-up stays tight; every other shot fills the open part of the screen
-    this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * widen)) / D2R;
-    this.cam.shift = [((vw.x + vw.w / 2) / W) * 2 - 1, 1 - ((vw.y + vw.h / 2) / H) * 2];
-  };
-  // At the plate, keep the whole pitcher (glove up in his delivery) inside the open part of the screen with a little
-  // room above him, and the batter's feet inside at the bottom: tilt the camera, and only if both can't fit, widen it.
-  // Short or wide views (a phone with its browser bars showing) otherwise put him under the score bug.
-  SP.fitPlate = function (eye, at, fov) {
-    const top = P(0, 60.5, 9.6), bot = P(0, -1.2, 0), A = 0.82, B = 0.9;
-    const d = V.sub(at, eye), dist = V.len(d), hx = d[0], hz = d[2], hl = Math.hypot(hx, hz) || 1;
-    const elev = (pt) => { const q = V.sub(pt, eye); return Math.atan2(q[1], Math.hypot(q[0], q[2])); };
-    const eT = elev(top), eB = elev(bot); let c = Math.atan2(d[1], hl), h = (fov * D2R) / 2;
-    const ndc = (e) => Math.tan(e - c) / Math.tan(h);
-    if (ndc(eT) <= A) return [at, fov];
-    for (let i = 0; i < 24; i++, h *= 1.03) { c = eT - Math.atan(A * Math.tan(h)); if (ndc(eB) >= -B) break; }
-    const dir = [(hx / hl) * Math.cos(c), Math.sin(c), (hz / hl) * Math.cos(c)];
-    return [V.add(eye, V.mul(dir, dist)), (2 * h) / D2R];
-  };
-  // the part of the canvas the UI leaves uncovered (CSS px); eased so panels sliding in reframe the shot smoothly
-  SP.setView = function (r, snap) {
-    if (!this.view || snap) { this.view = Object.assign({}, r); return; }
-    this.viewGoal = r;
-  };
+  root.installDingersCamera(SP,{V,P,S,BASES,D2R,lerp,sm,eio,clamp});
 
   /* ---------- per frame ---------- */
   /* st: { mode: 'home'|'play'|'result'|'day', ab, wind, post, s, swing, bb, catchAt, hit, take } */
@@ -2273,7 +2019,14 @@
     if (this.pitcher) {
       const w = st.wind || 0, f = st.post || 0;
       if (!this.play || !this.pitcher.fs) {
-        this.pitcher.pose(deliver(w,f,ab,this.time,st.reducedMotion));
+        const motion=deliver(w,f,ab,this.time,st.reducedMotion);
+        if(this.shotState?.name==="reaction" && !st.reducedMotion){
+          const beat=sm((this.time-this.shotState.t0)/.58);
+          motion.tHand=V.lerp(motion.tHand,[-.72,4.08,1.18],beat);
+          motion.nod=.18*Math.sin(beat*Math.PI);
+          motion.lean+=.08*beat;
+        }
+        this.pitcher.pose(motion);
       } // once a ball is in play he's a fielder (fieldPlay)
       // fielders get set as the pitcher delivers
       const crouch = sm((w - 0.6) / 0.4) * (1 - sm((f - 0.6) / 0.4));
@@ -2293,7 +2046,7 @@
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;
         const pz = S.worldTarget(ab).z;
         // a fair ball: the batter finishes his swing, drops the bat and runs it out
-        let fb = st.trot ? { bk: "HR", reach: true } : st.bb && !st.bb.foul && st.bb.bk && !st.bb.stay ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true } : null;
+        let fb = st.trot ? { bk: "HR", reach: true } : st.bb && !st.bb.foul && st.bb.bk && !st.bb.stay ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true, playTime:st.walk.playTime } : null;
         if(st.resultHit && !this.bRun && !fb) {
           fb=st.resultHit;
           const d=fb.hr ? 360 : Number(fb.bk[0])*90;
@@ -2312,11 +2065,11 @@
         if (st.swing == null) this.mendBat();
         if (fb && !this.bRun) this.bRun = { age: 0, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
         if (st.trot && (!this.bRun || this.bRun.leg !== st.trot.leg)) { // each cut picks him up already running
-          const d = TROT[st.trot.leg].from, q = d - 0.2;
+          const d = this.trotLegs[st.trot.leg].from, q = d - 0.2;
           this.bRun = { leg: st.trot.leg, age: 1, d, ph: d / 3, vk: 0.6, yaw: null, dropped: st.trot.leg > 0, at: q <= 90 ? [63.6 * q / 90, 63.6 * q / 90] : along(1, q - 90) };
         }
         if (st.replay != null) this.bRun = null; // the showcase replay puts him back in the box
-        const bdt = st.trot || this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age += bdt;
+        const bdt = st.trot || this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age = fb.walk ? fb.playTime : this.bRun.age+bdt;
         if(st.retired && !st.reducedMotion){
           // On strike three clear the box instead of holding the swing indefinitely.
           const B=this.batter, x=ab.bh==="R"?-3.2:3.2;
@@ -2385,14 +2138,7 @@
         const progress = st.replay == null ? bb.u : Math.max(0, st.swing - CONTACT) * 0.13;
         const u = clamp(progress, 0, pl && pl.out && bb.ground ? pl.cu : 1), endZ = bb.out && !bb.ground && !bb.hr ? 4.5 : bb.to.z;
         let z = lerp(bb.from.z, endZ, u) + 4 * bb.h * u * (1 - u);
-        if (bb.hr) {
-          // A continuous arc through the wall crossing. The landing point is in the seats.
-          const wall = pl && pl.uW || bb.uW || 0.82; // a replay keeps the live play's arc
-          const apexAt = wall * 0.52, apex = 48, clearance = 15.5;
-          if (u < apexAt) z = apex - (apex - bb.from.z) * (1 - u / apexAt) ** 2;
-          else if (u < wall) z = apex - (apex - clearance) * ((u - apexAt) / (wall - apexAt)) ** 2;
-          else z = lerp(clearance, 12, (u - wall) / (1 - wall));
-        }
+        if (bb.hr) z=root.DingersBroadcast.homerHeight(bb,u);
         if (bb.ground) z = Math.max(0.25, lerp(bb.from.z, 0.25, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 3);
         ballW = P(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u), z);
         if (pl && !pl.out && bb.u >= 1 && !bb.hr) { const r = 1 - Math.pow(1 - clamp((pl.T - bb.dur / 1000) / pl.rollT, 0, 1), 2); ballW = P(lerp(bb.to.x, pl.stop[0], r), lerp(bb.to.y, pl.stop[1], r), 0.2 + Math.abs(Math.sin(r * 9)) * (1 - r) * 1.2); } // a hit rolls on
@@ -2445,9 +2191,9 @@
     st.ballW = ballW;
     for (const {flag,mast,a} of this.pennants || []) {
       const wave = st.reducedMotion ? 0 : Math.sin(this.time*2.3+a*.15);
-      const yaw = -.2 + .16*wave;
+      const yaw = -.2 + .16*wave + (st.reducedMotion?0:.29*Math.sin(this.time*.43));
       const mid = V.add(mast,V.rotY([5,-2.4,0],yaw));
-      flag.model = M.trs(mid,yaw,[10,4.6,.18]); flag.nm = null;
+      flag.model = M.trs(mid,yaw,[10-.6*wave,4.6+.24*wave,.18]); flag.nm = null;
     }
     this.runTrain(st.reducedMotion ? 0 : dt); this.flyBarrel(dt * (st.slow || 1));
     // camera
@@ -2483,6 +2229,7 @@
       *(1+Math.abs(this.cam.shift[0])),1+Math.abs(this.cam.shift[1]));
     const angle=Math.atan(Math.tan(this.cam.fov*D2R/2)*span);
     const forward=V.norm(V.sub(this.cam.at,this.cam.eye));
+    this.clothFrame=((this.clothFrame||0)+1)%2;
     for (const player of this.people || []) {
       if (!player.joints || player.head.hidden) continue;
       const delta = V.sub(V.add(player.pos, [0,3,0]), this.cam.eye);
@@ -2506,7 +2253,9 @@
            && this.bRun?.d>=(Number(st.bb.bk[0])*90-8)) wear[2]=1;
       }
       player.head.mesh = distance > (st.quality<1?35:58) ? this.m.distantHead : this.m.head;
-      player.sculpt(player.joints);
+      // Keep hands and ball positions current. Only stagger distant cloth updates.
+      if(!this.eco || distance<95 || this.play || player.fs?.vk>.01 || player.role!=="field" || !player.sculptSig ||
+         ((this.clothFrame+this.people.indexOf(player))%2===0)) player.sculpt(player.joints);
     }
     // ball mesh
     if (!this.ballItem) this.ballItem = this.add(this.m.ball, { col: [1, 1, 1], spec: 0.35, shin: 40, mode: 8 }, M.ident(), true);
@@ -2557,7 +2306,7 @@
     const gold = st.bb?.hr && !st.bb.sad && !st.reducedMotion; // sad: they hit it, not you
     if(st.gantry && ballW) n=this.point(n,ballW,[1,.86,.52],2.5,1.8);
     const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
-    const tk = st.slow ? 9 : 3, tz = st.slow && !st.gantry ? 0.35 : 1; // close up in the replay: finer, closer dots
+    const tk = this.eco ? (st.slow?4:2) : st.slow ? 9 : 3, tz = st.slow && !st.gantry ? 0.35 : 1; // close up in the replay: finer, closer dots
     for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < tk; k++) {
       const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / tk), age = i / this.tracer.length;
       if (gold) {

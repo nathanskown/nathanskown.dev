@@ -501,7 +501,10 @@
         if ((ab.v || 1) >= 7 && (r.kind === "2B" || r.kind === "3B") && gs.us + r.runs > gs.them) {
           // the runner carrying the winning run is the one this many places from the front; he needed 1 base from third, 2 from second, 3 from first
           const ahead = [2, 1, 0].filter((b) => gs.runners[b]), need = 3 - ahead[gs.them - gs.us];
-          if (need < (r.kind === "2B" ? 2 : 3)) { r.kind = need + "B"; r.label = r.label.replace(/(double|triple)$/, `walk-off ${need === 1 ? "single" : "double"}`); }
+          if (need < (r.kind === "2B" ? 2 : 3)) {
+            r.kind = need + "B";
+            r.label = r.label.replace(/(double|triple)$/, `walk-off ${need === 1 ? "single" : "double"}`);
+          }
         }
         Object.assign(res, { ev: c.ev, la: c.la, dist: c.dist, spray: c.spray, runs: r.runs, contact: { x: p.x, z: p.z }, kind: r.kind, label: r.label });
         res.hit = !!HIT[r.kind];
@@ -517,6 +520,15 @@
     }
     // a walk-off ends the game the moment the winning run scores: only a home run counts every runner
     if (gs.us + res.runs > gs.them && res.kind !== "HR") { res.runs = gs.them + 1 - gs.us; }
+    if (gs.us + res.runs > gs.them && res.hit && res.kind !== "HR") {
+      // Stop at the winning run. Keep the credited batter and trailing
+      // runners on distinct bags, including a double shortened to a single.
+      const bases=Number(res.kind[0]);
+      const trailing=[2,1,0].filter(i=>gs.runners[i]).slice(res.runs);
+      ns.runners=[0,0,0];
+      ns.runners[bases-1]=1;
+      trailing.forEach((base,i)=>{ ns.runners[Math.min(2-i,base+bases)]=1; });
+    }
     ns.us += res.runs; pts += res.runs * 40;
     // the game ends on a walk-off lead or the third out
     if (ns.us > ns.them) { ns.over = true; ns.end = "win"; pts += 250; res.walkoff = true; }

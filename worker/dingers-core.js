@@ -25,7 +25,7 @@ export function place(list, e) {
 }
 
 export class DingersCore {
-  constructor(storage, util) { this.s = storage; this.u = util; }
+  constructor(storage, util) { this.s = storage; this.u = util; this.boards = new Map(); }
 
   static has(op) { return OPS.includes(op); }
 
@@ -57,12 +57,27 @@ export class DingersCore {
     const all = place((await this.s.get("all")) || [], Object.assign({ park: r.park, date }, e));
     if (!all.kept) await this.s.put("all", all.list);
     if (Math.random() < 0.05) await this.prune(date);
+    this.boards.clear();
     const rank = day.list.findIndex(same(name)) + 1;
     return { status: 200, body: { ok: true, name, score: r.score, rank: rank || null, count: day.list.length,
       kept: !!day.kept && day.kept.score > r.score, best: day.kept ? day.kept.score : r.score, top: day.list.slice(0, TOP).map(pub) } };
   }
 
+  // The instance owns all writes. Cache only public results for the
+  // currently open dates and invalidate after each accepted post.
   async board(date) {
+    if(this.boards.has(date)) return this.boards.get(date);
+    if(this.boards.size>=3) this.boards.delete(this.boards.keys().next().value);
+    const result=this.readBoard(date);
+    this.boards.set(date,result);
+    try { return await result; }
+    catch(error) {
+      if(this.boards.get(date)===result) this.boards.delete(date);
+      throw error;
+    }
+  }
+
+  async readBoard(date) {
     const day = (await this.s.get("d:" + date)) || [], all = (await this.s.get("all")) || [];
     // One best round per name. Retain daily scores for the rolling window,
     // keeping the shorter original retention period for posting counters.

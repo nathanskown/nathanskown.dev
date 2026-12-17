@@ -254,8 +254,9 @@
       }
       if(base===t.to && Math.abs(catchTime)<.3){
         const stretch=sm(1-Math.abs(catchTime)/.3);
-        if(base===1){q.footR[2]-=.47*stretch; q.lean+=.19*stretch;}
-        if(base===4){q.pelvis[1]-=.44*stretch; q.gHand[1]-=.9*stretch;}
+        if(base===1){q.footR[2]-=.47*stretch; q.lean+=.19*stretch;
+          q.footL[2]+=.31*stretch; q.gHand[2]+=.43*stretch; q.pelvis[1]-=.14*stretch;}
+        if(base===4){q.pelvis[1]-=.44*stretch; q.gHand[1]-=.9*stretch; q.gHand[0]+=.46*stretch; q.kneeOut+=.15*stretch;}
       }
     }
   }

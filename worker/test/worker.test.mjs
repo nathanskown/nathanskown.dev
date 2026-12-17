@@ -314,6 +314,9 @@ test("dingers: the score comes from the swings, and only from a finished round",
 test("dingers: best score per name, names belong to whoever claimed them", async () => {
   const m = new Map(), core = new DingersCore({ get: async k => m.get(k), put: async (k, v) => { m.set(k, v); }, list: async () => new Map(), delete: async () => {} }, { cleanName, sha, safeEqual });
   const A = "a".repeat(32), B = "b".repeat(32), R = (score, far = 420) => ({ score, hr: score, far, park: "ivy" }), D = "2026-12-20";
+  const empty=await core.board(D);
+  assert.strictEqual(await core.board(D),empty);
+  assert.equal(empty.today.length,0);
   assert.equal((await core.score(D, { name: "Ann", secret: A }, R(8), "1")).body.rank, 1);
   assert.equal((await core.score(D, { name: "Bob", secret: B }, R(11), "2")).body.rank, 1);
   assert.equal((await core.score(D, { name: "ann", secret: B }, R(40), "2")).status, 409);

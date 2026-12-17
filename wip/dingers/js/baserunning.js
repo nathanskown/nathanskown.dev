@@ -48,7 +48,10 @@
     else if(bb.walkoff && bb.reach && !bb.hr) {
       // Stop when the winning run crosses. Trailing runners are not outs.
       const bases=Number(bb.bk[0]);
-      before.forEach((b,i)=>{ plan[b]={to:i<bb.runs?4:Math.min(3,b+bases),out:false}; });
+      before.forEach((b,i)=>{
+        const lastFree=3-(i-bb.runs);
+        plan[b]={to:i<bb.runs?4:Math.min(lastFree,b+bases),out:false};
+      });
     } else {
       for (let k = 0; k < bb.runs; k++) dest.push(4);
       [3, 2, 1].forEach((b) => { if (bb.ra[b - 1]) dest.push(b); });

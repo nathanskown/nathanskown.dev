@@ -32,6 +32,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         # Ahead in the top of the 3rd with two outs and two strikes: a called third strike ends it without a last at-bat.
         page.evaluate("""()=>{
           Object.assign(__dg.game.gs,{inn:3,outs:2,us:9,them:0,s:2,b:0,line:{us:[4,5],them:[0,0,0]}});
+          const ab={...__dg.cur.ab,inning:"B1",top:false};
+          __dg.game.log.push({ab,inp:{action:"take"},pts:0,res:{kind:"KL",label:"Strike three",paEnd:true,runs:0}});
           const P=DingersPitching, release=P.release;
           P.release=(...a)=>{ const r=release(...a); Object.assign(r.pitch,{x:0,z:.5}); return r; };
           P.bat=()=>({action:"take"});
@@ -40,6 +42,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
         page.wait_for_selector("#day")
         assert "X" in page.inner_text("#dBox")
+        assert "Strike three" in page.inner_text("#reelLabel")
+        page.click("#reelAgain")
         assert not page.evaluate("Object.keys(JSON.parse(localStorage['dingers.v2']).days).length")
         page.reload()
         page.click("#playBtn")
@@ -74,6 +78,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.wait_for_selector("#spray", timeout=3000)
         assert "410 ft" in page.inner_text("#spray")
         assert page.evaluate("JSON.parse(localStorage['dingers.v2']).derby.far===410")
+        page.reload()
+        page.click("#playBtn")
+        page.wait_for_timeout(500)
+        if page.is_visible("#coachGo"):
+            page.click("#coachGo")
+        for width,height in [(667,375),(812,375),(844,390),(932,430),(320,568),(390,844)]:
+            page.set_viewport_size({"width":width,"height":height})
+            page.wait_for_timeout(300)
+            assert page.evaluate("""()=>[...document.querySelectorAll("button[data-sit],#pitchBtn")].every(b=>{
+              const r=b.getBoundingClientRect(), x=r.x+r.width/2;
+              return r.height>=40 && [6,r.height/2,r.height-6].every(y=>b.contains(document.elementFromPoint(x,r.y+y)));
+            })"""), (width,height)
         assert not errors, errors
         browser.close()
         print("Passed settings, innings, daily isolation interrupted pitch recovery and Derby records")

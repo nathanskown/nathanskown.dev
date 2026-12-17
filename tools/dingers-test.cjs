@@ -131,6 +131,7 @@ require("../wip/dingers/js/animation.js");
 require("../wip/dingers/js/baserunning.js");
 const broadcast=require("../wip/dingers/js/broadcast.js");
 require("../wip/dingers/js/fielding.js");
+require("../wip/dingers/js/camera.js");
 require("../wip/dingers/js/world.js");
 for(const reducedMotion of [true,false]) {
   const stage=Object.create(self.DingersStage.Stage.prototype);
@@ -302,3 +303,33 @@ for(const short of [false,true]){
 }
 assert.equal(self.DingersRunning.lastRun({...ground,over:true,dp:true,runs:0}),null);
 assert.equal(self.DingersRunning.lastRun({...winner,rb:[1,1,1],runs:2}).base,2);
+
+// Intersect the ball path with the same one-degree fence panels used by the park mesh.
+for(const park of S.parks.PARKS) {
+  const point=a=>{
+    const t=a*Math.PI/180, d=S.parks.simWall(park.id,a);
+    return [d*Math.sin(t),d*Math.cos(t),S.parks.height(park.id,a)];
+  };
+  for(let degree=-45;degree<45;degree++) {
+    const [x,y,h]=point(degree),[X,Y,H]=point(degree+1);
+    for(const fraction of [.1,.5,.9]) for(const extra of [.1,20,90]) {
+      const a=degree+fraction, theta=a*Math.PI/180;
+      const dist=S.parks.clearDist(park.id,a,28)+extra;
+      const dx=dist*Math.sin(theta),dy=dist*Math.cos(theta)-1.2;
+      const t=(dx*(y-1.2)-dy*x)/((X-x)*dy-(Y-y)*dx);
+      const u=(y-1.2+t*(Y-y))/dy;
+      const bb={from:{z:3},to:{z:Math.max(22,S.parks.height(park.id,a)+9)},h:60,uW:S.parks.simWall(park.id,a)/dist};
+      assert(broadcast.homerHeight(bb,u)>h+t*(H-h),park.id+" at "+a);
+    }
+  }
+}
+{
+  const sc=S.challenge("deep@mill"), gs={...S.newState(sc),runners:[0,0,1],outs:0,us:1,them:1};
+  const ab=S.nextAB(sc,gs); ab.pitch={t:"FF",mph:94,x:0,z:.5};
+  const win=S.play(sc,gs,ab,{action:"swing",dt:-64,under:.22,side:0,power:true,lift:false,sit:null,touch:false});
+  assert.equal(win.res.kind,"1B"); assert(win.res.walkoff);
+  assert.deepEqual(win.gs.runners,[1,0,0]);
+  const log=[{ab:{bi:0,inning:"B9"},res:{paEnd:true,hit:true,runs:1}}];
+  assert.match(D.batterLine(log,{bi:6,bh:"R"},6),/1 hit in 1 PA/);
+  assert.match(D.batterLine(log,{bi:6,bh:"R"},9),/First appearance/);
+}

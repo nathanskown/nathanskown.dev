@@ -33,7 +33,18 @@
     }
     return {time, shot};
   }
-  const api = {plan, frame};
+  // The rules already awarded the homer. Constrain its visual arc to
+  // clear the actual fence, including a near-vertical short porch.
+  function homerHeight(bb,u) {
+    const crossing=bb.uW || 1;
+    const top=Math.max(16,bb.to.z-3);
+    const apex=Math.max(top+14,Math.min(118,bb.h || 48));
+    const peak=.52*crossing;
+    if(u<=peak) return apex-(apex-bb.from.z)*(1-u/peak)**2;
+    if(u<=crossing) return apex-(apex-top)*((u-peak)/(crossing-peak))**2;
+    return top-Math.min(4,(u-crossing)*70);
+  }
+  const api = {plan, frame, homerHeight};
   if(typeof module!=="undefined") module.exports=api;
   root.DingersBroadcast=api;
 })(typeof self==="undefined" ? globalThis : self);
