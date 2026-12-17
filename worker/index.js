@@ -9,6 +9,7 @@ import { runScheduled } from "./cron.js";
 import { handleBreach, BreachBoard } from "./breach.js";
 import { wantsSnapshot, addSnapshot } from "./snapshot.js";
 import { handleRedrawn } from "./redrawn.js";
+import { handleDingers, derbyPreview } from "./dingers.js";
 import { isFamilyPath, handleFamily, familyHeaders } from "./family.js";
 import { checkFamilyLinks } from "./family-links.js";
 
@@ -159,6 +160,7 @@ export default {
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);
     else if (url.pathname.startsWith("/api/breach/")) resp = await handleBreach(request, env);
     else if (url.pathname.startsWith("/api/redrawn/")) resp = await handleRedrawn(request, env);
+    else if (url.pathname.startsWith("/api/dingers/")) resp = await handleDingers(request, env);
     else if (request.method === "GET" && wantsSnapshot(url)) {
       // pages that carry a data snapshot for visitors without JavaScript (worker/snapshot.js): always fetch the whole file
       const plain = new Headers(request.headers);
@@ -176,6 +178,8 @@ export default {
       if (resp.status === 307 && resp.headers.get("location")) {
         resp = new Response(null, { status: 301, headers: { location: resp.headers.get("location"), "cache-control": "public, max-age=3600" } });
       }
+      const derby = url.pathname === "/wip/dingers/" && /^\d{1,3}$/.test(url.searchParams.get("derby") || "") && +url.searchParams.get("derby");
+      if (derby && resp.status === 200) resp = derbyPreview(resp, derby);
     }
     else resp = await withRanges(request, await env.ASSETS.fetch(request)); // falls through to 404.html for unknown paths
     return finish(resp, url);

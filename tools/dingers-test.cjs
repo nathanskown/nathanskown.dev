@@ -94,6 +94,34 @@ for(let d=0; d<60; d++) {
   }
 }
 
+// The daily derby replayed from its swings (what the leaderboard does) always gives the same round.
+for(let d=0; d<60; d++) {
+  const key=Q.derby.daily(new Date(Date.UTC(2026,11,17+d)).toISOString().slice(0,10)), g=Q.derby.setup(key), rng=S.rng("tape"+d), inps=[];
+  assert(S.parks.byId[key.split("@")[1]]);
+  let gs=Q.derby.newState();
+  while(!gs.over) {
+    const inp=rng()<.3?{action:"take"}:{action:"swing",dt:Math.round((rng()-.5)*200),under:rng()<.5?null:rng()-.3,side:rng()<.5?null:rng()-.5};
+    inps.push(inp); gs=Q.derby.play(g,gs,Q.derby.nextAB(g,gs),inp).gs;
+  }
+  const half=inps.length>>1, tape=JSON.parse(JSON.stringify(Q.derby.tape(inps.slice(0,half)).concat(Q.derby.tape(inps.slice(half)))));
+  const r=Q.derby.replay(key,tape);
+  for(const k of ["score","hr","far","outs","n","over"]) assert.equal(r[k],gs[k],k);
+  assert.equal(Q.derby.replay(key,tape.concat([[0,0,0]])),null);
+}
+
+// "Bat only": the other team's half always ends, with the runs on the line score.
+for(let d=0; d<200; d++) {
+  const g=I.setup("bat"+d), gs=I.autoHalf(g,I.newState(g));
+  assert(gs.half!=="theirs" && gs.them===gs.line.them[0] && gs.tn>=3);
+}
+
+// A tired arm loses speed, and no more than 4 mph.
+assert.equal(Q.lostMph({tn:30}),0); assert.equal(Q.lostMph({tn:200}),4);
+
+// Evened-out days: none before the rule began, and each one lands between a quarter and three quarters.
+for(const k in S.EVEN) assert(k>=S.EVEN_FROM);
+for(const k of Object.keys(S.EVEN).slice(0,60)) { const p=S.dayOdds(k).p; assert(p>=.25 && p<=.75,k+" "+p); }
+
 // Exercise runner placement and the final slide without a GPU.
 global.location = {search:"?debug"};
 global.self = { DingersSim:S };

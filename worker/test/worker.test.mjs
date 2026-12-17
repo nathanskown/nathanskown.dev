@@ -285,3 +285,38 @@ test("filings: SEC refusing everything stays under 50 outbound requests", async 
     console.log("filings outbound requests with SEC refusing:", n);
   } finally { globalThis.setTimeout = realSetTimeout; }
 });
+
+/* ---------- Dingers derby leaderboard ---------- */
+const { scoreOf, isOpen } = await import("../dingers.js");
+const { DingersCore } = await import("../dingers-core.js");
+const { cleanName, sha, safeEqual } = await import("../music.js");
+
+test("dingers: a day is open while it's that date somewhere", () => {
+  const now = Date.parse("2026-12-20T12:00:00Z");
+  assert.ok(isOpen("2026-12-20", now) && isOpen("2026-12-21", now) && isOpen("2026-12-19", now));
+  assert.ok(!isOpen("2026-12-18", now) && !isOpen("2026-12-22", now) && !isOpen("2026-13-40", now) && !isOpen("", now));
+});
+test("dingers: the score comes from the swings, and only from a finished round", () => {
+  const late = Array.from({ length: 10 }, () => [900, 0, 0]);
+  assert.equal(scoreOf("2026-12-20", late), null);                              // ten misses: nothing to post
+  assert.equal(scoreOf("2026-12-20", [[0, 0.2, 0]]), null);                     // not finished
+  assert.equal(scoreOf("2026-12-20", [["x", 0, 0]]), null);
+  assert.equal(scoreOf("2026-12-20", { score: 99 }), null);
+  let tape = []; while (tape.length < 400 && !scoreOf("2026-12-20", tape)) tape.push(tape.length % 3 ? [5, 0.2, 0] : [tape.length, 0.2, 0]);
+  const r = scoreOf("2026-12-20", tape);
+  assert.ok(r && r.score >= r.hr && r.far > 300);
+  assert.equal(scoreOf("2026-12-20", tape.concat([[0, 0.2, 0]])), null);         // nothing after the last out
+});
+test("dingers: best score per name, names belong to whoever claimed them", async () => {
+  const m = new Map(), core = new DingersCore({ get: async k => m.get(k), put: async (k, v) => { m.set(k, v); }, list: async () => new Map(), delete: async () => {} }, { cleanName, sha, safeEqual });
+  const A = "a".repeat(32), B = "b".repeat(32), R = (score, far = 420) => ({ score, hr: score, far, park: "ivy" }), D = "2026-12-20";
+  assert.equal((await core.score(D, { name: "Ann", secret: A }, R(8), "1")).body.rank, 1);
+  assert.equal((await core.score(D, { name: "Bob", secret: B }, R(11), "2")).body.rank, 1);
+  assert.equal((await core.score(D, { name: "ann", secret: B }, R(40), "2")).status, 409);
+  const low = (await core.score(D, { name: "Ann", secret: A }, R(3), "1")).body;
+  assert.ok(low.kept && low.best === 8 && low.rank === 2);
+  assert.equal((await core.score(D, { name: "Ann", secret: A }, R(12), "1")).body.rank, 1);
+  const b = await core.board(D);
+  assert.deepEqual(b.today.map(e => [e.name, e.score]), [["Ann", 12], ["Bob", 11]]);
+  assert.equal(b.all.length, 2); assert.ok(!("t" in b.today[0]));
+});

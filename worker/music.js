@@ -29,6 +29,7 @@ import { DurableObject } from "cloudflare:workers";
 import { isTitleMatch, isArtistMatch } from "./match.js";
 import { resolvePreview } from "./deezer.js";
 import { RedrawnCore } from "./redrawn-core.js";
+import { DingersCore } from "./dingers-core.js";
 
 export const chicagoDate = (d = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
@@ -126,6 +127,12 @@ export class MusicBoard extends DurableObject {
     if (!this._rd) this._rd = new RedrawnCore(this.ctx.storage, { cleanName, sha, randomHex, safeEqual });
     if (!RedrawnCore.has(op)) throw new Error("redrawn: unknown op");
     return this._rd[op](...args);
+  }
+  // the same for the Dingers derby leaderboard, in an instance of its own ("dingers"). See worker/dingers.js.
+  async dingers(op, args) {
+    if (!this._dg) this._dg = new DingersCore(this.ctx.storage, { cleanName, sha, safeEqual });
+    if (!DingersCore.has(op)) throw new Error("dingers: unknown op");
+    return this._dg[op](...args);
   }
   async list(key) {
     const v = await this.ctx.storage.get(key);

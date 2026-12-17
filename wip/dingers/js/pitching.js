@@ -37,7 +37,10 @@
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     return { kind: kit.kind, velo: kit.velo, pitches: kit.pitches, ph: r() < 0.7 ? "R" : "L", hitters: order.map((id) => ({ id, bh: r() < 0.62 ? "R" : "L" })) };
   }
-  const mphOf = (arm, t) => arm.velo + S.PITCHES[t].dv;
+  // a tired arm: from your 31st pitch he slowly loses speed (up to 4 mph) and the ball strays more from where you aimed
+  const FRESH = 30, SPENT = 55;
+  const tiredOf = (gs) => clamp((((gs && gs.tn) || 0) - FRESH) / (SPENT - FRESH), 0, 1), lostMph = (gs) => Math.round(4 * tiredOf(gs));
+  const mphOf = (arm, t, gs) => arm.velo + S.PITCHES[t].dv - lostMph(gs);
 
   // the batter up now. The pitch in it is only a stand-in until you let one go (see release)
   function nextAB(g, gs) {
@@ -53,9 +56,11 @@
   const TOUCH = { FF: 0.85, SI: 0.95, CT: 0.95, SL: 1.05, CH: 1, SP: 1.15, CU: 1.15 }; // fastballs are easier to spot
   function release(g, gs, ab, aim, dt) {
     const r = S.rng(`dingers-pitch|${g.key}|${gs.tn}|${aim.t}|${Math.round(dt)}`), a = Math.abs(dt), m = clamp((a - TRUE_MS) / (WILD_MS - TRUE_MS), 0, 1), k = TOUCH[aim.t];
-    const z = aim.z + (dt < 0 ? 1 : -1) * m * 0.85 * k + (r() - 0.5) * 0.14 * k, x = aim.x + (r() - 0.5) * (0.16 + m * 1.1) * k;
+    // nobody paints the corner every time: the nearer the edge you aim, the more even a perfect release strays, and more again when he's tired
+    const edge = clamp(Math.max(Math.abs(aim.x) - 0.5, Math.abs(aim.z - 0.5) * 2 - 0.5) / 0.5, 0, 1), tired = tiredOf(gs);
+    const z = aim.z + (dt < 0 ? 1 : -1) * m * 0.85 * k + (r() - 0.5) * (0.14 + 0.16 * edge + 0.16 * tired) * k, x = aim.x + (r() - 0.5) * (0.16 + m * 1.1 + 0.26 * edge + 0.26 * tired) * k;
     const two = (v) => Math.round(v * 100) / 100;
-    return { pitch: { t: aim.t, mph: mphOf(g.arm, aim.t) + (m === 0 ? 1 : 0) + Math.round(r() * 2 - 1), x: two(clamp(x, -2.4, 2.4) * (ab.bh === "R" ? 1 : -1)), z: two(clamp(z, -0.95, 1.9)) }, true: m === 0,
+    return { pitch: { t: aim.t, mph: mphOf(g.arm, aim.t, gs) + (m === 0 ? 1 : 0) + Math.round(r() * 2 - 1), x: two(clamp(x, -2.4, 2.4) * (ab.bh === "R" ? 1 : -1)), z: two(clamp(z, -0.95, 1.9)) }, true: m === 0,
       word: m === 0 ? "Right on it" : dt < 0 ? (m > 0.5 ? "Way early" : "A touch early") : m > 0.5 ? "Way late" : "A touch late" };
   }
 
@@ -63,7 +68,7 @@
   const SD = 230, SPEED_MS = 8; // how steady a good big-league hitter's timing is, and how far off each mph of surprise puts him
   // the speed he's looking for: mostly the last pitch he saw, and a fastball when he's ahead
   function lookFor(g, gs) {
-    const seen = gs.book || [], last = seen[seen.length - 1], fb = g.arm.velo;
+    const seen = gs.book || [], last = seen[seen.length - 1], fb = g.arm.velo - lostMph(gs);
     if (!last) return fb - 1;
     const fbK = gs.b > gs.s ? 0.6 : 0.35;
     return last.mph * (1 - fbK) + fb * fbK;
@@ -81,7 +86,7 @@
     }
     if (r() > Math.min(go, 0.97)) return { action: "take" };
     const hgt = p.z < 0.38 ? H.lo : p.z > 0.62 ? H.hi : 1;
-    const sd = SD * H.sd * hgt * Math.pow(0.72, Math.min(rep, 3)) * (P.fam === "os" ? 1.12 : 1) * (1 + clamp(p.mph - 93, 0, 6) * 0.02);
+    const sd = SD * H.sd * hgt * Math.pow(0.72, Math.min(rep, 3)) * (P.fam === "os" ? 1.12 : 1) * (1 + clamp(p.mph - 93, 0, 6) * 0.02) * (1 - 0.12 * tiredOf(gs));
     // he swings right through some of them: more on breaking stuff, hard stuff up, the edges and a speed he wasn't looking for
     const edge = clamp(Math.max(Math.abs(p.x) - 0.55, Math.abs(p.z - 0.5) * 2 - 0.55) / 0.45, 0, 1);
     const thru = (0.07 + (P.fam === "os" ? 0.07 : p.z > 0.75 ? 0.06 : 0) + 0.09 * edge + (S.isStrike(p) ? 0 : 0.2) + clamp((Math.abs(off) - 3) * 0.014 * H.slow, 0, 0.18)) * H.sd * hgt * Math.pow(0.5, Math.min(rep, 3));
@@ -127,6 +132,21 @@
     const PK = S.parks, fa = ab.bh === "L" ? -spray : spray, dist = Math.round(S.carry(ev, la, ab.v) * (g.park ? PK.byId[g.park].carry : 1)), gone = la >= 10 && dist >= (g.park ? PK.clearDist(g.park, fa, la) : S.wall(spray));
     return Object.assign(base, { kind: gone ? "HR" : "OUT", banner: gone ? "Home run" : "Out", label: gone ? "Home run" : la < 10 ? "On the ground" : la > 48 ? "Popped up" : "Not enough", hit: gone, ev, la, dist, spray });
   }
+  // the daily derby: one park and one run of pitches a day, the same for everyone (shuffled on its own, so it is rarely the park of the daily jam)
+  const derbyDaily = (date) => { const p = new Date(Date.parse(date + "T00:00:00Z") + 4 * 864e5).toISOString().slice(0, 10); return `derby-${date}@${S.parks.forDay(p)}`; };
+  // a whole round from its swings alone, so the leaderboard can work the score out for itself. tape: a number is that many
+  // pitches let go by, and [how early or late, how far under, how far to the side] is a swing
+  const derbyTape = (inps) => { const t = []; for (const i of inps) { if (i.action === "take") { if (typeof t[t.length - 1] === "number") t[t.length - 1]++; else t.push(1); } else t.push([i.dt, i.under == null ? null : i.under, i.side || 0]); } return t; };
+  function derbyReplay(key, tape) {
+    const g = derbySetup(key); let gs = derbyState();
+    for (const e of tape) {
+      if (gs.over) return null; // nothing can come after the last out
+      if (typeof e === "number") { if (!(Number.isInteger(e) && e > 0 && e < 2000)) return null; gs = Object.assign({}, gs, { n: gs.n + e, pa: gs.pa + e }); continue; }
+      if (!Array.isArray(e) || !Number.isFinite(e[0]) || Math.abs(e[0]) > 2000 || !(e[1] === null || Number.isFinite(e[1])) || !Number.isFinite(e[2])) return null;
+      gs = derbyPlay(g, gs, derbyAB(g, gs), { action: "swing", dt: e[0], under: e[1], side: e[2] }).gs;
+    }
+    return gs;
+  }
   function derbyPlay(g, gs, ab, inp) {
     const n = Object.assign({}, gs, { n: gs.n + 1, pa: gs.pa + 1 });
     if (inp.action === "take") return { res: { kind: "B", banner: "Let it go", label: "Let it go", hit: false, runs: 0, ev: null, la: null, dist: null, spray: null, contact: null, paEnd: false }, pts: 0, gs: n };
@@ -136,7 +156,7 @@
     return { res, pts: 0, gs: n };
   }
 
-  const api = { KITS, HITTERS, TRUE_MS, WILD_MS, setup, mphOf, known, nextAB, release, bat, play, derby: { OUTS: D.OUTS, GOLD: D.GOLD, setup: derbySetup, newState: derbyState, nextAB: derbyAB, play: derbyPlay } };
+  const api = { KITS, HITTERS, TRUE_MS, WILD_MS, setup, mphOf, tiredOf, lostMph, known, nextAB, release, bat, play, derby: { OUTS: D.OUTS, GOLD: D.GOLD, setup: derbySetup, newState: derbyState, nextAB: derbyAB, play: derbyPlay, daily: derbyDaily, tape: derbyTape, replay: derbyReplay } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersPitching = api;
 })(typeof self !== "undefined" ? self : this);

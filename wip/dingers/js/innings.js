@@ -47,6 +47,16 @@
     if (ns.outs >= 3 || ns.mercy) { ns.half = "mid"; if (gs.inn >= INNINGS && ns.us > ns.them) { ns.over = true; ns.end = "win"; ns.half = "done"; ns.skippedBottom = true; } }
     return o;
   }
+  // "bat only": an ordinary pitcher works their half for you, in one go, by the same rules
+  function autoHalf(g, gs) {
+    const r = S.rng(`dingers-auto|${g.key}|${gs.inn}`);
+    for (let i = 0; i < 400 && gs.half === "theirs"; i++) {
+      const ab = PIT.nextAB(g, gs), aim = { t: g.arm.pitches[Math.floor(r() * g.arm.pitches.length)], x: (r() - 0.5) * 1.8, z: r() };
+      ab.pitch = PIT.release(g, gs, ab, aim, Math.round((r() + r() + r() - 1.5) * 130)).pitch;
+      gs = pitched(g, gs, ab, PIT.bat(g, gs, ab)).gs;
+    }
+    return gs;
+  }
   // after their half you come up
   function startOurs(gs) {
     return Object.assign({}, gs, { line: { them: gs.line.them, us: gs.line.us.concat(0) }, half: "ours", mercy: false, outs: 0, b: 0, s: 0, pa: 0, seen: [], runners: openBases(gs.inn) });
@@ -79,7 +89,7 @@
   // three outs, and the game goes on: the next inning's top half is up
   const nextInning = (gs) => Object.assign({}, gs, { inn: gs.inn + 1, half: "theirs", outs: 0, b: 0, s: 0, pa: 0, seen: [], runners: openBases(gs.inn + 1), line: { them: gs.line.them.concat(0), us: gs.line.us } });
 
-  const api = { INNINGS, setup, newState, armFor, pitched, startOurs, nextAB, play, nextInning, walkOffOn };
+  const api = { INNINGS, setup, newState, armFor, pitched, autoHalf, startOurs, nextAB, play, nextInning, walkOffOn };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersInnings = api;
 })(typeof self !== "undefined" ? self : this);

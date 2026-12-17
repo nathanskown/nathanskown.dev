@@ -239,6 +239,12 @@
     if ((ab.s || 0) >= 2) return { want: "contact", tag: "2 strikes", q: "Two strikes: protect the plate. Contact?" };
     return null;
   }
+  // from EVEN_FROM no day is close to a sure thing or close to hopeless: a good hitter wins between about a quarter and three
+  // quarters of the time. The jam stays the one the deck dealt. On the days listed (about one in seven, found by simulating
+  // every day with tools/dingers-even.cjs) a different closer and first pitch are drawn: this many draws along.
+  // Never change an entry once its day has come
+  const EVEN_FROM = "2026-12-20";
+  const EVEN = {"2026-12-25":1,"2026-12-29":1,"2027-01-01":1,"2027-01-04":1,"2027-01-14":1,"2027-01-15":1,"2027-01-31":1,"2027-02-06":3,"2027-02-11":2,"2027-02-13":1,"2027-02-19":1,"2027-02-20":2,"2027-03-03":1,"2027-03-04":1,"2027-03-05":1,"2027-03-06":1,"2027-03-11":1,"2027-03-12":1,"2027-03-21":2,"2027-03-23":2,"2027-04-04":1,"2027-04-07":1,"2027-04-10":2,"2027-04-12":1,"2027-04-16":1,"2027-04-19":1,"2027-04-25":1,"2027-04-26":1,"2027-05-03":1,"2027-05-04":1,"2027-05-08":4,"2027-05-15":1,"2027-05-17":1,"2027-05-18":1,"2027-05-23":3,"2027-05-24":1,"2027-05-30":1,"2027-06-21":1,"2027-06-28":1,"2027-07-08":1,"2027-08-01":6,"2027-08-02":1,"2027-08-05":1,"2027-08-07":1,"2027-08-13":1,"2027-08-21":8,"2027-08-24":1,"2027-08-26":1,"2027-09-03":1,"2027-09-13":1,"2027-09-18":1,"2027-09-22":1,"2027-09-25":1,"2027-09-27":1,"2027-09-29":1,"2027-10-02":1,"2027-10-06":2,"2027-10-16":1,"2027-10-17":2,"2027-10-27":1,"2027-11-03":1,"2027-11-08":2,"2027-11-14":1,"2027-11-21":1,"2027-11-22":2,"2027-11-29":1,"2027-12-08":1,"2027-12-09":1,"2027-12-11":2,"2027-12-20":2,"2027-12-29":1,"2027-12-30":1,"2028-01-05":1,"2028-01-08":5,"2028-01-09":1,"2028-01-11":1,"2028-01-17":1,"2028-02-17":1,"2028-03-15":1,"2028-03-21":1,"2028-03-30":1,"2028-04-01":1,"2028-04-03":1,"2028-04-13":1,"2028-04-24":4,"2028-05-15":1,"2028-05-17":1,"2028-06-18":1,"2028-06-27":3,"2028-06-28":1,"2028-07-15":1,"2028-07-17":3,"2028-07-20":1,"2028-07-27":2,"2028-07-29":1,"2028-08-18":1,"2028-09-06":1,"2028-09-11":2,"2028-09-17":2,"2028-10-08":3,"2028-10-17":4,"2028-10-22":1,"2028-10-25":2,"2028-11-12":1,"2028-11-15":2,"2028-11-16":1,"2028-11-25":1,"2028-12-05":1,"2028-12-19":1,"2028-12-21":1,"2028-12-22":1,"2028-12-25":1,"2029-01-09":1,"2029-01-13":1,"2029-01-16":3,"2029-01-18":3,"2029-02-03":2,"2029-02-09":2,"2029-02-11":1,"2029-02-12":1,"2029-02-25":1,"2029-03-05":1,"2029-03-06":1,"2029-03-10":2,"2029-03-12":1,"2029-03-22":1,"2029-03-25":2,"2029-03-30":2,"2029-04-02":1,"2029-04-03":1,"2029-04-12":1,"2029-04-28":4,"2029-05-02":2,"2029-05-04":1,"2029-05-12":1,"2029-05-14":1,"2029-05-20":3,"2029-05-24":1,"2029-05-30":1,"2029-06-08":2,"2029-06-17":2,"2029-06-24":1,"2029-06-25":2,"2029-06-29":2,"2029-07-02":1,"2029-07-09":1,"2029-07-27":1,"2029-07-30":1,"2029-08-14":2,"2029-08-16":5,"2029-08-24":1,"2029-08-30":2,"2029-09-05":1,"2029-09-08":4,"2029-09-16":1,"2029-09-22":1,"2029-09-28":2,"2029-09-30":1,"2029-10-17":1,"2029-10-18":1,"2029-11-02":6,"2029-11-16":1,"2029-11-25":1,"2029-12-07":2,"2029-12-12":2,"2029-12-16":2};
   const isDate = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
   const dayIdx = (k) => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
   const DECKS = {};
@@ -266,7 +272,7 @@
     return (DECKS["before|" + E.seed] = out);
   }
   function challenge(key) {
-    const r = rng("dingers|" + key), E = jamsFor(key), J = E.l;
+    const redraw = EVEN[key] || 0, r = rng("dingers|" + key + (redraw ? "|" + redraw : "")), E = jamsFor(key), J = E.l;
     let pick = Math.floor(r() * J.length);
     if (E.from >= DECK_FROM && isDate(key)) { const n = dayIdx(key) - dayIdx(E.deck), c = Math.floor(n / J.length); pick = deck(c, J.length, E.seed, E.seed === DECK_SEED ? null : lastJams(E))[n - c * J.length]; }
     const jam = J[pick], cl = CLOSERS[Math.floor(r() * CLOSERS.length)];
@@ -275,7 +281,7 @@
     const them = 2 + Math.floor(r() * 4), us = them - jam.ahead;
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
-    return { key, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
+    return { key, redraw, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
       ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : isDate(key) && key < WALLBALL_FROM ? 4 : isDate(key) && key < INFIELD_FROM ? 5 : isDate(key) && key < WALKOFF_FROM ? 6 : 7,
       park: PK && isDate(key) && key >= SURPRISE_FROM ? PK.forDay(key) : PK && !isDate(key) ? practicePark(key) : null };
   }
@@ -313,7 +319,7 @@
   // the at-bat object the ballpark and the UI need for the next pitch
   function nextAB(sc, gs) {
     // the first pitch is seeded by the day alone; after that, by what has happened in this game
-    const r = rng(`dingers|${sc.key}|${gs.bi}|${gs.pa}` + (gs.h ? `|${gs.h}` : ""));
+    const r = rng(`dingers|${sc.key}${sc.redraw ? "~" + sc.redraw : ""}|${gs.bi}|${gs.pa}` + (gs.h ? `|${gs.h}` : ""));
     const odds = mixFor(sc, gs.b, gs.s);
     const t = pickW(r, Object.entries(odds).map(([id, w]) => ({ id, w }))).id, P = PITCHES[t];
     const inZone = r() < zoneRate(gs.b, gs.s, sc.key);
@@ -586,7 +592,7 @@
     return o;
   }
   const RULES = 7; // bump whenever a change would replay a saved day differently
-  const api = { RULES, approach, READ_FROM, SURPRISE_FROM, famShare, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
+  const api = { EVEN, EVEN_FROM, RULES, approach, READ_FROM, SURPRISE_FROM, famShare, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
     wall, carry, parks: PK, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersSim = api;
