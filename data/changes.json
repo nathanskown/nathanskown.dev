@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-17T15:44:07+00:00",
+ "updated": "2026-12-17T19:32:35+00:00",
  "items": [
+  {
+   "at": "2026-12-17T19:32:09+00:00",
+   "msg": "Dingers: point the WIP card and share links at /wip/dingers/"
+  },
+  {
+   "at": "2026-12-17T19:31:07+00:00",
+   "msg": "Dingers Career: playtest rounds 20 and 21"
+  },
   {
    "at": "2026-12-17T15:34:49+00:00",
    "msg": "Animate Career ceremonies, replay scrapbook milestones and vary stadium attendance"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-16T22:53:15+00:00",
    "msg": "Add broadcast cutaways, runner celebrations and moving replay cameras to Daily and Three Innings"
-  },
-  {
-   "at": "2026-12-16T22:53:15+00:00",
-   "msg": "Refine Dingers broadcast cameras, player motion, park rendering and Three Innings finishes"
-  },
-  {
-   "at": "2026-12-16T22:03:43+00:00",
-   "msg": "Dingers: replays follow the homer and the trot, steadier at-bats, joined helmets"
   }
  ]
 }
