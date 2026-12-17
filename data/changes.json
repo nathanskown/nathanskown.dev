@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-17T13:47:14+00:00",
+ "updated": "2026-12-17T14:21:05+00:00",
  "items": [
+  {
+   "at": "2026-12-17T14:20:45+00:00",
+   "msg": "Keep Dingers on the Work in progress page only"
+  },
   {
    "at": "2026-12-17T13:46:56+00:00",
    "msg": "Fix Dingers graphics recovery, fence clearance, scoring and mobile controls, refine broadcast and defensive play"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-16T19:21:13+00:00",
    "msg": "Protect active pitches and refine Dingers presentation, coaching and challenge links"
-  },
-  {
-   "at": "2026-12-16T19:14:51+00:00",
-   "msg": "Dingers: stabilize pitch trails, refine field and gear, clarify swing timing and simulated odds"
   }
  ]
 }
