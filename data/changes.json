@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-17T14:21:05+00:00",
+ "updated": "2026-12-17T15:44:07+00:00",
  "items": [
+  {
+   "at": "2026-12-17T15:34:49+00:00",
+   "msg": "Animate Career ceremonies, replay scrapbook milestones and vary stadium attendance"
+  },
+  {
+   "at": "2026-12-17T15:25:34+00:00",
+   "msg": "Integrate Dingers Career with current broadcast engine, standard batting, mobile portraits, scoring and save recovery"
+  },
+  {
+   "at": "2026-12-17T15:11:23+00:00",
+   "msg": "Dingers Career: the full climb, big league seasons, retirement and the Hall of Fame"
+  },
   {
    "at": "2026-12-17T14:20:45+00:00",
    "msg": "Keep Dingers on the Work in progress page only"
@@ -8,6 +20,14 @@
   {
    "at": "2026-12-17T13:46:56+00:00",
    "msg": "Fix Dingers graphics recovery, fence clearance, scoring and mobile controls, refine broadcast and defensive play"
+  },
+  {
+   "at": "2026-12-17T05:51:41+00:00",
+   "msg": "Dingers Career: customization, story, cutscenes and extras"
+  },
+  {
+   "at": "2026-12-17T05:32:01+00:00",
+   "msg": "Dingers: Career mode, stage one (college showcase to the first big league at-bat)"
   },
   {
    "at": "2026-12-17T04:20:20+00:00",
@@ -60,26 +80,6 @@
   {
    "at": "2026-12-16T22:03:43+00:00",
    "msg": "Dingers: replays follow the homer and the trot, steadier at-bats, joined helmets"
-  },
-  {
-   "at": "2026-12-16T21:20:01+00:00",
-   "msg": "Dingers: first version of Three Innings (batting only)"
-  },
-  {
-   "at": "2026-12-16T20:51:48+00:00",
-   "msg": "Dingers: playtest round 18"
-  },
-  {
-   "at": "2026-12-16T20:32:08+00:00",
-   "msg": "Dingers: share and copy give the streak and a plain-words result"
-  },
-  {
-   "at": "2026-12-16T19:31:27+00:00",
-   "msg": "Lower the batting camera, flag off-zone pitches and add gold home-run trails"
-  },
-  {
-   "at": "2026-12-16T19:21:13+00:00",
-   "msg": "Protect active pitches and refine Dingers presentation, coaching and challenge links"
   }
  ]
 }
