@@ -214,3 +214,18 @@ for(const mirror of [false,true]) {
     }
   }
 }
+
+// A ball caught deep scores the runner from third, however high or low it was hit (rules v8), and moves one up from second.
+{ let n=0, high=0, liner=0, moved=0;
+  for(const park of ["ivy","mill","harbor","canyon"]) for(const runners of [[0,0,1],[0,1,1],[1,1,1]]) {
+    const sc=S.challenge("deep@"+park), base=S.newState(sc);
+    for(let i=0;i<2500;i++) {
+      const gs=Object.assign({},base,{runners,outs:i%2,us:0,them:0}); const g=Object.assign({},sc,{them:5,us:0}); gs.them=5;
+      const ab=S.nextAB(g,gs); ab.pitch={t:"FF",mph:94,x:0,z:.5};
+      const o=S.play(g,gs,ab,{action:"swing",dt:(i%41)-20,under:((i*7)%90)/100,side:0,power:true,lift:i%3===0,sit:null,touch:false}), r=o.res;
+      if(r.kind!=="OUT" || r.la<10 || !(r.dist>=250)) continue;
+      n++; if(r.la>45) high++; if(r.la<24) liner++;
+      assert.equal(r.label,"Sacrifice fly",r.dist+" ft "+r.la); assert.equal(r.runs,1); assert.equal(o.gs.runners[0],runners[0]);
+      if(runners[1]) { assert.equal(o.gs.runners[2],r.dist>=300?1:0); moved+=o.gs.runners[2]; }
+    } }
+  console.log({deepFlies:n,high,liner,moved}); assert(n>100 && high>10 && moved>10); }

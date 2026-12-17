@@ -2433,7 +2433,7 @@
       // Extrapolate a short distance from the smoothed track. Ease off near a catch.
       const lead = st.bb && !ground ? .29 * (1-sm((st.bb.u-.64)/.32)) : 0;
       const goal = V.add(P(0, -48, ground ? 32 : 46), [this.trackAt[0] * 0.15, 0, 0]);
-      eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, .72 + lead), k);
+      eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, .72 + lead), st.bb && !ground && !st.bb.foul && st.bb.h > 60 ? Math.max(k, sm(t / 0.1)) : k); // a towering fly: look up with it at once, or it leaves the top of the picture
       const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
       // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
       if (st.bb && st.bb.hr && this.play && this.play.hr && this.fielders[this.play.who] && this.fielders[this.play.who].pos) {

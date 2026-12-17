@@ -1116,7 +1116,7 @@
     if (!reduceMQ.matches && game.mode === "showcase" && cur.bb && cur.bb.trot) cur.resultAt = now + cur.bb.dur + 14000; // hold on the trot so each base is touched before the card covers the field
     if (cur.feature) cur.resultAt = now + cur.bb.dur + (cur.bb.hr ? 2450 : 2120);
     // let an out be finished (the throw caught) before the card comes up
-    if (derby) cur.resultAt = now + (r.kind === "HR" ? (cur.bb ? cur.bb.dur : 0) + 500 : r.dist ? Math.min(1300, cur.bb.dur) + 200 : 750);
+    if (derby) cur.resultAt = now + (r.kind === "HR" ? (cur.bb ? cur.bb.dur : 0) + 500 : r.dist ? (cur.bb.ground ? Math.min(1300, cur.bb.dur) + 200 : cur.bb.dur + 350) : 750); // a fly is followed all the way into the glove
     else if (stage && cur.bb && cur.bb.dur && cur.bb.out) cur.resultAt = Math.max(cur.resultAt, Math.min(cur.resultAt + 900, now + stage.planPlay(cur.bb).end * 1000 + 350));
   }
   function playLater(name, delay) {
