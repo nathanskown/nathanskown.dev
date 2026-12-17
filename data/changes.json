@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-17T00:57:17+00:00",
+ "updated": "2026-12-17T02:04:08+00:00",
  "items": [
+  {
+   "at": "2026-12-17T02:03:12+00:00",
+   "msg": "Dingers round one: fair derby gold balls, resume a game, and fixes"
+  },
   {
    "at": "2026-12-17T00:56:31+00:00",
    "msg": "Add pitching to Three Innings, a Home Run Derby mode and smoother players"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-16T01:16:14+00:00",
    "msg": "Dingers: the flat backup view acts out plays too"
-  },
-  {
-   "at": "2026-12-16T01:16:14+00:00",
-   "msg": "Dingers: fielders cover the bases, throws are caught, bats meet the ball, runners run it out"
   }
  ]
 }
