@@ -93,6 +93,42 @@ the real save, the Hall and the Daily Challenge are never touched. The sandbox c
   scenes. Draft, farewell and induction replays are available from the scrapbook.
 - Career passes the crowd multiplier to the renderer each frame. Other modes default to full attendance.
 
+## Playtest rounds 20 and 21 (branch feat/dingers-career-round20-21)
+
+Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be reached).
+- Sim vs. playing: `car.simShare` tracks how much of a career the sim bats. Simulated at-bats lose a little
+  (more strikeouts, fewer hits and homers) as that share grows, and played at-bats count for less after 32.
+  A sim-only career now hits about .530 OPS and stays out of the Hall. A line under the sim buttons says so.
+- Aging: from 33, contact, power and eye drop each winter, injury risk rises, and the walk-up line shows bat
+  speed. None of it touches the swing you take yourself (timing, contact windows, physics are unchanged).
+- Service time counts a season only with 150+ big league plate appearances. The Hall needs 10 seasons;
+  production counts from .820 OPS. After retiring, a ballot runs up to five winters: 75% in, under 5% off.
+  The Player tab has a Hall of Fame watch with what's left.
+- Releases: poor seasons can end in a release. You choose a minor league deal (0 to 2 clubs) or retire.
+  Coming back from one earns the Comeback trophy. Minor league options are counted and shown.
+- Leaders and awards: 17 rival hitters per league, 3 stars, one of them a real batting-title threat. MVP
+  needs No. 1 in OPS (or No. 2 with a contender and a crown). All-Star picks use the full season's ranks.
+- Team scoring: the stronger club now scores more, and your own at-bats replace a share of the lineup's
+  runs instead of adding on top. In October, club strength counts for more.
+- Draft: combine numbers from your showcase swings, and a "Let the draft decide" button (three interested
+  clubs, one takes you). Draft night wording depends on the round.
+- Money and Leadership: Legacy purchases ($5M to $50M) count toward Leadership and the Hall. Free agency
+  offers are tagged Most money, Best chance to win, or Biggest role. Captain after 5 seasons.
+- Stories: each one at most four times a career; bus trouble never in the majors; team dinner once per
+  level; the duplicate "family" and "kid" names fixed (the $300 tickets work now); ten veteran stories
+  (camp, day off, first base, mic'd up, old teammate's team, farewell trip, a rookie's bat, contract
+  year, coaching offer, last season). Rival news twice a season at most; headline and scout lines rotate.
+- Screens: one Leadership number, player card art, no left-throwing infielders, no school offered twice,
+  hand an unfinished at-bat to the sim, a line on what happened between your at-bats, "You're on base"
+  after a walk or hit, "Continue · name, level" on the home button, the hub keeps one height on every tab.
+- Daily game, labels only: the pitch list shows the count before each pitch, the two-strike hint explains
+  the +15 and waits between pitches, the batter tag updates right after an out, the home Continue button
+  shows outs and count, and the park note is reworded. The pitch mix label stays "in this count": the
+  mix does change with the count (sim.js mixFor), just not at even counts.
+- Not done from those rounds: the Jumbotron "Strike three" lingering and BALL showing twice (couldn't
+  reproduce without playing a real day), the Stats calendar states, Locker achievement unlocks, and
+  mentoring as its own system. Balance check: `r20.js`-style runs of 5 careers per skill level.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

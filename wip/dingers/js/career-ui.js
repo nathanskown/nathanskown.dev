@@ -45,7 +45,13 @@
   const prefs = json(LSP, { scenes: "full" });
   function save() {
     if (!car) return;
-    const ok = put(KEY, JSON.stringify(car)); const w = $("crSaveWarn"); if (w) w.hidden = ok;
+    const ok = put(KEY, JSON.stringify(car)); const w = $("crSaveWarn"); if (w) w.hidden = ok; homeBtn();
+  }
+  // the home screen's Career button: "Continue" with your name and level once a career exists
+  function homeBtn() {
+    const s = $("careerBtn") && $("careerBtn").querySelector("small"); if (!s) return;
+    const c = sandbox ? load() : car;
+    s.textContent = c && c.p && c.stage !== "retired" ? `Continue · ${c.p.name}, ${c.level === "COL" ? "college" : C.LV[c.level].name}` : "New · college to the Hall of Fame";
   }
   // keep a career's short story when it ends or is replaced
   function toHall(c) { if (!c || !c.p) return; const H = json(LSH, []), s = C.summary(c); const i = H.findIndex((x) => x.id === s.id); if (i >= 0) H[i] = s; else H.push(s); if (H.length > 30) H.shift(); put(LSH, JSON.stringify(H)); }
@@ -119,6 +125,7 @@
       <button type="button" class="dg-cta" data-a="create">Create your player</button>
       ${H.length ? `<p class="cr-note">${H.length} earlier career${H.length > 1 ? "s" : ""} on this device: you'll find ${H.length > 1 ? "them" : "it"} in More, Hall.</p>` : ""}`;
   }
+  const RH_ONLY = ["C", "2B", "SS", "3B"];
   function renderCreate() {
     const f = form || (form = newForm());
     const seg = (k, opts) => `<div class="dg-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${f[k] === v}">${l}</button>`).join("")}</div>`;
@@ -129,7 +136,8 @@
         <label>Hometown <input id="crTown" maxlength="24" autocomplete="off" value="${esc(f.town)}" placeholder="Your town"></label>
         <p class="cr-lbl">Bats</p>${seg("bats", [["R", "Right"], ["L", "Left"], ["S", "Switch"]])}
         <p class="cr-lbl">Throws</p>${seg("throws", [["R", "Right"], ["L", "Left"]])}
-        <p class="cr-lbl">Position</p><div class="cr-grid4" role="group">${C.POS.map((p) => `<button type="button" class="dg-btn" data-f="pos" data-v="${p}" aria-pressed="${f.pos === p}" aria-label="${C.POS_NAME[p]}">${p}</button>`).join("")}</div>
+        <p class="cr-lbl">Position</p><div class="cr-grid4" role="group">${C.POS.map((p) => { const no = f.throws === "L" && RH_ONLY.includes(p); return `<button type="button" class="dg-btn" data-f="pos" data-v="${p}" aria-pressed="${f.pos === p}" aria-label="${C.POS_NAME[p]}${no ? " (right-handed throwers only)" : ""}"${no ? " disabled" : ""}>${p}</button>`; }).join("")}</div>
+        ${f.throws === "L" ? `<p class="cr-note">Lefties don't play catcher, second, short or third: the throws all go the wrong way.</p>` : ""}
         <p class="cr-lbl">Style</p><div class="cr-grid2" role="group">${Object.entries(C.STYLES).map(([k, s]) => `<button type="button" class="cr-opt" data-f="style" data-v="${k}" aria-pressed="${f.style === k}"><b>${s.name}</b><small>${s.note}</small></button>`).join("")}</div>
       </div>
       <p class="cr-err" id="crErr" role="alert"></p>
@@ -174,7 +182,7 @@
   function readLook() { const f = car ? car.p : form; if (!$("crNick")) return; f.nick = $("crNick").value.replace(/[<>"]/g, "").trim().slice(0, 18); f.song = $("crSong").value; f.celebrate = $("crCele").value; }
   function readForm() { if (!$("crName")) return; form.name = $("crName").value.replace(/[^\p{L}\p{M}' .-]/gu, "").trim(); form.num = $("crNum").value.replace(/\D/g, "").slice(0, 2); form.town = $("crTown").value.replace(/[<>]/g, "").trim(); }
   function renderCollege() {
-    if (!offers) { const r = S.rng("dingers-career-offers|" + Date.now()), by = (p) => C.COLLEGES.filter((c) => c.prestige === p).sort(() => r() - 0.5); offers = [by(3)[0], by(2)[0], by(2)[1], by(1)[0]]; }
+    if (!offers) { const r = S.rng("dingers-career-offers|" + Date.now()), by = (p) => { const a = C.COLLEGES.filter((c) => c.prestige === p); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, two = by(2); offers = [by(3)[0], two[0], two[1], by(1)[0]].filter((c, i, all) => c && all.indexOf(c) === i); } // shuffled once per tier, so no school is offered twice
     body().innerHTML = `${head("Pick a college", "Scholarship offers")}
       <p class="cr-lead">Four programs want you. Bigger programs mean more scouts, and tougher pitching.</p>
       <div class="cr-list">${offers.map((c) => `<button type="button" class="cr-offer" data-a="college" data-v="${c.id}" style="--a:${A.fillOf(c.a)};--b:${c.b}"><span class="cr-sw" aria-hidden="true"></span><span><b>${esc(c.name)} ${esc(c.nick)}</b><small>${"★".repeat(c.prestige)}<span class="dg-sr">${c.prestige} star${c.prestige > 1 ? "s" : ""}</span> · ${esc(C.PRESTIGE[c.prestige])}</small></span></button>`).join("")}</div>
@@ -216,7 +224,8 @@
         ${arm ? `<div class="cr-arm"><b>${g.ace ? "Rival" : "Starter"} · ${arm.ph}HP</b><strong>${esc(arm.name)}</strong><small>${esc(arm.kind)} · up to ${arm.velo + 1} mph</small></div>` : ""}
         ${car.game ? `<button type="button" class="dg-cta" data-a="play">${car.game.i >= C.PAS ? "See the final" : "Resume game"}</button>` : `<p class="cr-sub">${col ? "Scouts in the stands. Four at-bats." : post ? "Every pitch matters now. Four at-bats." : "Four at-bats. The games in between are simulated from how you've been hitting."}</p>
         <button type="button" class="dg-cta" data-a="play">Play the game</button>
-        <div class="cr-row2b"><button type="button" class="dg-btn" data-a="simGame">Sim this game</button>${col || post ? "" : `<button type="button" class="dg-btn" data-a="simAhead">Sim to the next big moment</button>`}</div>`}</section>` : ""}
+        <div class="cr-row2b"><button type="button" class="dg-btn" data-a="simGame">Sim this game</button>${col || post || !car.season.played ? "" : `<button type="button" class="dg-btn" data-a="simAhead">Sim to the next big moment</button>`}</div>
+        <p class="cr-note">The sim plays it safe: simulated at-bats hit a little worse than your own, and every season you mostly sim, the gap grows.</p>`}</section>` : ""}
       <div class="dg-tabs cr-tabs" role="tablist" aria-label="Career">${TABS.map(([k, l]) => `<button type="button" role="tab" id="crTab-${k}" aria-controls="crPane" data-tab="${k}" aria-selected="${tab === k}"${tab === k ? "" : ' tabindex="-1"'}>${l}</button>`).join("")}</div>
       <div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-${tab}">${pane()}</div>`;
     note = "";
@@ -230,7 +239,8 @@
     const rows = g.inns.map((inn, i) => {
       const p = g.pas[i];
       if (p) return `<li class="is-done"><span class="cr-pa-n">${i + 1}</span><span><b class="${p.kind === "HR" || p.walkoff ? "is-big" : ["1B", "2B", "3B", "BB"].includes(p.kind) ? "is-good" : ""}">${esc(p.banner)}</b><small>${esc(C.ord(p.inn))} inning${p.runs ? ` · ${p.runs} RBI` : ""}${p.dist ? ` · ${p.dist} ft` : ""}${p.sim ? " · simmed" : ""}</small></span></li>`;
-      if (i === g.i) return `<li class="is-now"><span class="cr-pa-n">${i + 1}</span><span><b>Up next</b><small>${esc(C.ord(inn))} inning</small></span></li>`;
+      if (i === g.i) { const a = i ? C.scoreAt(g, g.inns[i - 1]) : null, gap = a && (sc.us - a.us || sc.them - a.them) ? ` · since your last at-bat: ${sc.us - a.us ? `your side scored ${sc.us - a.us}` : "your side didn't score"}, ${sc.them - a.them ? `they scored ${sc.them - a.them}` : "they didn't score"}` : a ? " · no runs since your last at-bat" : "";
+        return `<li class="is-now"><span class="cr-pa-n">${i + 1}</span><span><b>Up next</b><small>${esc(C.ord(inn))} inning${gap}</small></span></li>`; }
       return `<li><span class="cr-pa-n">${i + 1}</span><span><b>Later</b><small>${esc(C.ord(inn))} inning</small></span></li>`;
     }).join("");
     const done = g.i >= C.PAS, sc2 = done ? null : C.moment(car, g);
@@ -239,12 +249,14 @@
       <p class="cr-score"><span>${esc(t.id || car.club || "")}</span> <b>${sc.us}</b> <span class="cr-dash">–</span> <b>${sc.them}</b> <span>${esc(g.opp.id)}</span></p>
       <p class="cr-note cr-crowd">${(g.crowd || 0).toLocaleString("en-US")} in the stands${g.ace ? ` · ${esc(L.people(car).ace.name)} is pitching` : ""}</p>
       <ol class="cr-pas">${rows}</ol>
-      ${done ? `<button type="button" class="dg-cta" data-a="final">See the final</button>` : live ? `<p class="cr-sit">You left in the middle of this at-bat (count ${live.gs.b}-${live.gs.s}).</p><button type="button" class="dg-cta" data-a="resume">Finish the at-bat</button>` : `
-        <p class="cr-sit"><b>${esc(sc2.title)}</b>${esc(sc2.goal)}. ${esc(sc2.pitcher)} on the mound, a ${sc2.ph === "R" ? "righty" : "lefty"} up to ${sc2.velo + 1} mph.</p>
+      ${done ? `<button type="button" class="dg-cta" data-a="final">See the final</button>` : live ? `<p class="cr-sit">You left in the middle of this at-bat (count ${live.gs.b}-${live.gs.s}).</p><button type="button" class="dg-cta" data-a="resume">Finish the at-bat</button><button type="button" class="dg-btn" data-a="simLive">Let the sim take this one</button>` : `
+        <p class="cr-sit"><b>${esc(sc2.title)}</b>${esc(sc2.goal)}. ${esc(sc2.pitcher)} on the mound, a ${sc2.ph === "R" ? "righty" : "lefty"} up to ${sc2.velo + 1} mph.${car.age >= 30 ? ` Your bat speed: ${batSpeed(car)} mph${car.age >= 33 ? ", a tick slower than your prime" : ""}.` : ""}</p>
         <button type="button" class="dg-cta" data-a="stepIn">Step in</button>
         <button type="button" class="dg-btn" data-a="simPA">Let the sim bat for you</button>`}
       <button type="button" class="dg-btn" data-a="hub">Back to the clubhouse</button>`;
   }
+  // a scouting number only: age shows here and in the simulated games, never in the swing you take
+  const batSpeed = (c) => Math.round(66 + (c.r.pow - 20) / 60 * 10 + (c.r.con - 20) / 60 * 3);
   function stepIn() { const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); }
   function play(live) {
     const g = car.game, t = P.myTeam(car), LK = lookP(car.p);
@@ -257,7 +269,8 @@
     if (g && g.debut) return "Your first big league at-bat is in the books.";
     if (r.walkoff) return g && g.post ? "You walked it off. In October." : "You walked it off!";
     const sc = C.scoreAt(g, g.inns[g.i]), us = sc.us + (r.runs || 0);
-    return `${g.i + 1 < C.PAS ? `Back to the dugout. ${C.PAS - g.i - 1} at-bat${C.PAS - g.i - 1 === 1 ? "" : "s"} left.` : "That's your last at-bat of the game."} Score: ${us}-${sc.them}.`;
+    const where = r.kind === "HR" ? "Around the bases." : r.kind === "BB" || r.kind === "HBP" || r.hit ? "You're on base." : "Back to the dugout.";
+    return `${g.i + 1 < C.PAS ? `${where} ${C.PAS - g.i - 1} at-bat${C.PAS - g.i - 1 === 1 ? "" : "s"} left.` : "That's your last at-bat of the game."} Score: ${us}-${sc.them}.`;
   }
   function paDone(game) {
     if (!car || !car.game) return A.goHome();
@@ -287,8 +300,8 @@
       ${down ? `<p class="cr-warn">Sent down to ${esc(C.LV[down].name)} to get right. Promotion readiness starts fresh there.</p>` : ""}
       ${g.deal ? `<p class="cr-warn">Traded to the ${esc(P.clubFull(g.deal.to))}.</p>` : ""}
       ${pr && pr.stay && car.ready ? `<p class="cr-note">Promotion readiness: ${car.ready.pct}%${car.ready.hist.length > 1 ? ` (${car.ready.pct >= car.ready.hist[car.ready.hist.length - 2] ? "up" : "down"} from ${car.ready.hist[car.ready.hist.length - 2]}%)` : ""}.</p>` : ""}
-      <h3 class="cr-h3">Before the next game: pick a focus</h3>
-      <div class="cr-grid2" role="group">${C.TRAIN.map(([k, n, note]) => `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`;
+      ${C.next(car).k !== "schedule" ? `<button type="button" class="cr-btn" data-a="go">Continue</button>` : `<h3 class="cr-h3">Before the next game: pick a focus</h3>
+      <div class="cr-grid2" role="group">${C.TRAIN.map(([k, n, note]) => `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`}`;
     const h = $("crH"); if (h) h.focus({ preventScroll: true });
   }
   // sim featured games until something worth stopping for: a choice, an offer, a move, the end of the season
@@ -318,7 +331,7 @@
   const yrs = (n) => `${n} year${n === 1 ? "" : "s"}`;
   function offerCard(o, i) {
     const tot = o.salary * o.years + (o.bonus || 0);
-    return `<li class="cr-deal${o.rec ? " is-rec" : ""}"><p class="cr-deal-club">${esc(P.clubFull(o.club))}${o.home ? " <small>your club</small>" : ""}</p>
+    return `<li class="cr-deal${o.rec ? " is-rec" : ""}"><p class="cr-deal-club">${esc(P.clubFull(o.club))}${o.home ? " <small>your club</small>" : ""}${o.tag ? ` <small class="cr-tag">${esc(o.tag)}</small>` : ""}</p>
       <p class="cr-deal-money">${C.money(o.salary)} a year · ${yrs(o.years)}</p>
       <ul class="cr-list-plain"><li>Total: ${C.money(tot)}${o.bonus ? `, including a ${C.money(o.bonus)} signing bonus` : ""}</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
       ${o.rec ? `<p class="cr-quote">${esc(L.people(car).agent.name)}: "${esc(o.rec)}"</p>` : ""}
@@ -346,6 +359,10 @@
     if (nx.kind === "fa") return void (body().innerHTML = `${head("Free agency", `${car.year} winter · ${nx.list.length} offers`)}
       <p class="cr-lead">You're a free agent. ${esc(ag)} has the offers lined up. Money, years, your role and a chance to win: you choose.</p>
       <ul class="cr-deals">${nx.list.map((x, i) => offerCard(x, i)).join("")}</ul>`);
+    if (nx.kind === "rel") return void (body().innerHTML = `${head("Released", `${car.year} · age ${car.age}`)}
+      <p class="cr-lead">${esc(o.why || "The club needs the roster spot.")} ${o.clubs.length ? `${esc(ag)} has found ${o.clubs.length === 1 ? "one club" : "two clubs"} willing to give you a minor league deal at ${esc(C.LV[o.level].name)}.` : "Nobody's calling."}</p>
+      <div class="cr-list">${o.clubs.map((c, i) => `<button type="button" class="cr-opt" data-a="offer" data-v="${i}"><b>Sign with the ${esc(c.full)}</b><small>A minor league deal with the ${esc(c.team)}. Earn your way back</small></button>`).join("")}
+      <button type="button" class="cr-opt" data-a="offer" data-v="retire"><b>Retire</b><small>Hang them up. Your career goes in the book</small></button></div>`);
     body().innerHTML = `${head("Offers", "Winter")}<button type="button" class="dg-cta" data-a="hub">Back</button>`;
   }
 
@@ -383,7 +400,8 @@
       <p class="cr-season">Majors: ${P.pct(s.avg)} / ${P.pct(s.obp)} / ${P.pct(s.slg)} · ${m.h} H · ${m.hr} HR · ${m.rbi} RBI</p>
       <p class="cr-note">${car.awards.length} awards, ${car.titles || 0} title${car.titles === 1 ? "" : "s"}, ${ST.TROPHIES.filter(([k]) => car.trophies[k]).length} trophies, ${car.book.length} memories.</p>
       <section class="cr-box${h.inducted ? " is-gold" : ""}"><h3 class="cr-h3">Hall of Fame <small>${h.score} of ${h.need} needed</small></h3>
-        <p class="cr-big">${h.inducted ? (h.first ? "Elected on the first ballot" : "Elected") : h.eligible ? "Not elected" : "Not eligible (five big league seasons)"}</p>
+        <p class="cr-big">${h.inducted ? (h.first ? "Elected on the first ballot" : "Elected") : h.eligible ? "Not elected" : "Not eligible (it takes 10 big league seasons)"}</p>
+        ${(h.ballot || []).length ? `<ol class="cr-list-plain cr-ballot">${h.ballot.map((b, i) => `<li>Ballot ${i + 1}${b.y ? `, ${b.y}` : ""}: <b>${b.pct}%</b>${b.pct >= 75 ? " · elected" : i === h.ballot.length - 1 && b.pct < 5 ? " · off the ballot" : ""}</li>`).join("")}</ol><p class="cr-note">75% of the writers' vote gets you in. Under 5% and you drop off. Five tries at most.</p>` : ""}
         <ul class="cr-parts">${h.parts.map(([n, v, why]) => `<li><span>${esc(n)}<small>${esc(why)}</small></span><b>${v}</b></li>`).join("")}</ul></section>
       <button type="button" class="dg-btn" data-a="share" data-v="retire">Share your career</button>
       <div class="dg-tabs cr-tabs" role="tablist" aria-label="Career">${TABS.filter(([k]) => k !== "home").map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}"${tab === k ? "" : ' tabindex="-1"'}>${l}</button>`).join("")}</div>
@@ -404,12 +422,12 @@
       ["locker", "Fall", "Freshman year", `A dorm room the size of a batting cage. A roommate, ${cr.mate || "a kid from two states over"}, who ${cr.quirk || "snores"}. Down the hall: ${PP.colMate.name}, who'll be your best friend by October.`],
       ["celebrate", "This spring", "The showcase", `Three games. Every big league club will have a scout behind home plate. And ${C.COL[PP.ace.school] ? C.COL[PP.ace.school].name : "a rival school"} is starting ${PP.ace.name}, the arm everyone's talking about.`]];
     if (sc.id === "draft") { const d = car.draft; return [
-      ["home", `${d.year} draft`, "Draft night", `${p.town ? `A living room in ${p.town}` : "Your folks' living room"}. Twenty-three relatives. One TV. Four kinds of dip. Your uncle has been refreshing his phone for three hours.`],
+      ["home", `${d.year} draft`, "Draft night", `${p.town ? `A living room in ${p.town}` : "Your folks' living room"}. ${d.round <= 2 ? "Twenty-three relatives. One TV. Four kinds of dip. Your uncle has been refreshing his phone for three hours." : d.round <= 10 ? "Day two isn't on TV, just a voice reading names on a website. Six relatives crowd around one laptop. Your uncle reads every name out loud." : "Day three. No TV, no party. You're mowing the lawn when your phone rings. It's your agent."}`],
       ["celebrate", `Round ${d.round}, pick ${d.pick}`, "The commissioner steps up", `${say(`With the ${A.ordinal(d.pick)} pick in the ${d.year} draft, the ${clubF} select...`)}`],
-      ["celebrate", "", nm.toUpperCase(), `${C.POS_NAME[p.pos]}, ${col.name}. The room explodes. The dog knocks over the dip. Your phone gets 212 texts in four minutes.`],
+      ["celebrate", "", nm.toUpperCase(), `${C.POS_NAME[p.pos]}, ${col.name}. ${d.round <= 2 ? "The room explodes. The dog knocks over the dip. Your phone gets 212 texts in four minutes." : d.round <= 10 ? "The laptop crowd screams. Your phone gets 41 texts in four minutes." : "You finish the lawn first. Then you call your mom, who already knew."}`],
       ["locker", "Later that night", "A text", `${car.rival.pick && car.rival.pick < d.pick ? `${car.rival.name} went ${d.pick - car.rival.pick} pick${d.pick - car.rival.pick === 1 ? "" : "s"} earlier. The text just says: ${say("see you up there. I'll save you a seat.")}` : `${car.rival.name} is still waiting to hear a name called. You type ${say("good luck")} and delete it four times.`}`]]; }
     if (sc.id === "bus") return [
-      ["home", "Your first pro assignment", `${t.full}`, `A bus leaves the team hotel at 5:40 a.m. You're the last one on. The only open seat is next to the bathroom.`],
+      ["home", "Your first pro assignment", `${t.full}`, car.level === "R" ? `The complex league plays at the club's spring training fields, in the morning heat. The van to the dorms leaves at 5:40 a.m. You're the last one on. The only open seat is the one with the broken belt.` : `A bus leaves the team hotel at 5:40 a.m. You're the last one on. The only open seat is next to the bathroom.`],
       ["locker", "Hour three", "Meet the roommate", `${cr.mate} introduces himself, then explains that he ${cr.quirk}. You nod like this is normal. It is, it turns out.`],
       ["locker", "The clubhouse", `Manager ${cr.mgr}`, `He looks at you for a long time. Then: ${say(cr.line)} That's the whole meeting. The hitting coach, ${cr.coach || "an old catcher"}, hands you a bucket of balls.`],
       ["celebrate", `${t.city}`, "Welcome to the minors", `${car.level === "R" ? "A back field at the complex, a crowd of three hundred and a radar gun on every pitch." : "Dollar hot dogs. A mascot nobody can identify. A crowd that knows every player's name."} Yours is on the scoreboard, spelled right this time.`]];
@@ -488,6 +506,7 @@
       }
       body().innerHTML = `${head("Draft night", `${d.year} draft · ${C.roundWord(d.round)}`)}
         <details class="cr-more"><summary>The scouts' report on you</summary><ul class="cr-list-plain"><li>Best tool: ${esc(rep.best)}</li><li>Needs work: ${esc(rep.worst)}</li><li>${esc(rep.showcase)}</li><li>Ceiling: ${esc(rep.ceiling)}</li></ul></details>
+        ${(() => { const cb = C.combineOf(car); return cb.swings ? `<p class="cr-note"><b>Combine numbers</b>, from your showcase swings: hardest hit ${cb.max} mph, top-half average ${cb.ev} mph, swing and miss ${cb.whiff}% of the time.</p>` : ""; })()}
         <p class="cr-lead">The commissioner steps to the podium. ${car.rival.pick < d.pick ? `${esc(car.rival.name)} is about to go off the board.` : "Your name could come any minute."}</p>
         <ol class="cr-draft">${rows.join("")}<li class="is-you" style="animation-delay:${(d.pick - from) * 0.35}s"><span>${d.pick}</span><b>${esc(car.p.name)}</b><small>On the clock</small></li></ol>
         <button type="button" class="dg-cta" data-a="draftPick">Who takes you?</button>`;
@@ -495,6 +514,7 @@
     }
     body().innerHTML = `${head("Pick your club", `Pick ${d.pick} · ${C.roundWord(d.round)}`)}
       <p class="cr-lead">Choose the club that drafts you. You'll climb its real minor league teams.</p>
+      <div class="cr-row"><button type="button" class="cr-btn" data-a="draftLuck">Let the draft decide</button><small class="cr-note">${esc(C.draftClubs(car).map((id) => TM.byId[id] ? TM.byId[id].name : id).join(", "))} have called the most. One of them takes you.</small></div>
       <div class="dg-teams cr-clubs" role="group" aria-label="Clubs">${C.CLUBS.map((id) => { const t = TM.byId[id]; return `<button type="button" class="dg-team" data-a="club" data-v="${id}" style="--a:${A.fillOf(t.a)};--b:${t.b}" aria-label="${esc(`${t.city} ${t.name}`.trim())}"><b>${id}</b><small>${esc(t.name)}</small></button>`; }).join("")}</div>`;
   }
 
@@ -548,7 +568,7 @@
     }
     if (b.dataset.tab) { tab = b.dataset.tab; ui.buyAsk = null; ui.shopMsg = ""; render(); const t = $(`crTab-${tab}`); if (t) t.focus({ preventScroll: true }); return; }
     if (b.dataset.sub) { const y = body().scrollTop; ui.sub[b.dataset.sub] = v; ui.buyAsk = null; render(); body().scrollTop = y; return; }
-    if (b.dataset.f) { if (form && $("crName")) readForm(); form[b.dataset.f] = v; return renderCreate(); }
+    if (b.dataset.f) { if (form && $("crName")) readForm(); form[b.dataset.f] = v; if (form.throws === "L" && RH_ONLY.includes(form.pos)) form.pos = form.pos === "SS" || form.pos === "2B" ? "CF" : "1B"; return renderCreate(); }
     if (b.dataset.lk) {
       readLook(); const f = car ? car.p : form, k = b.dataset.lk, y = body().scrollTop;
       if (k === "height") f.height = Math.max(66, Math.min(79, f.height + Number(v)));
@@ -585,13 +605,16 @@
     if (a === "stepIn") return stepIn();
     if (a === "resume") return play(car.live);
     if (a === "simPA") { C.simPA(car, car.game); save(); return render(); }
+    if (a === "simLive") { car.live = null; C.simPA(car, car.game); save(); return render(); } // a fresh simulated at-bat: the sim plays it safe, so this is never a way around a tough count
     if (a === "final") return finish();
     if (a === "hub") { view = car.game ? "hub" : null; tab = "home"; return render(); }
     if (a === "train") { C.train(car, v); view = null; save(); return render(); }
+    if (a === "go") { view = null; return render(); }
     if (a === "choose") { C.resolve(car, b.dataset.id, v); save(); view = null; return render(); }
     if (a === "offer") { C.answerOffer(car, v); save(); view = null; return render(); }
     if (a === "draftPick") { draftStep = 1; return render(); }
     if (a === "club") { C.drafted(car, v); draftStep = 0; save(); return render(); }
+    if (a === "draftLuck") { C.draftReveal(car); draftStep = 0; save(); return render(); }
     if (a === "debut") return playScene({ id: "debut", after: () => { C.startDebut(car); const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); } });
     if (a === "relive" && ["draft","retire","hof"].includes(v) && car.book.some(m => m.id === v)) {
       return playScene({ id:v, after: () => render() });
@@ -658,6 +681,6 @@
     const all = Array.from(t.parentNode.querySelectorAll("[role=tab]")), i = all.indexOf(t), n = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
     e.preventDefault(); n.click();
   });
-  $("careerBtn").addEventListener("click", open);
+  $("careerBtn").addEventListener("click", open); homeBtn();
   self.DingersCareerUI = { open, paDone, left, pitched, get car() { return car; } };
 })();

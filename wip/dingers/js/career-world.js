@@ -123,11 +123,14 @@
   /* ---------- the made-up hitters you're measured against ---------- */
   const FN = ["Augie", "Brock", "Cruz", "Deshawn", "Emilio", "Finn", "Gage", "Hector", "Ike", "Jonah", "Kenji", "Lane", "Milo", "Nash", "Orlando", "Pierce", "Quinn", "Roman", "Sly", "Tate", "Ulises", "Vic", "Wade", "Xavier", "Yuri", "Zeke"];
   const LN = ["Abernathy", "Bustamante", "Cobb-Ellis", "Dunleavy", "Etxeberria", "Fairweather", "Galloway", "Huxley", "Iwamoto", "Jessup", "Kozlowski", "Ledbetter", "Mabry", "Nakashima", "Ostrander", "Pemberton", "Quaid", "Rourke", "Sauceda", "Thornbury", "Underhill", "Valdivia", "Whitlock", "Yarbrough", "Zamora"];
-  // a league's other good hitters, each with a season's shape fixed for the year, scaled to games played
+  // a league's other good hitters, each with a season's shape fixed for the year, scaled to games played. Like a
+  // real league's top ten: three stars (a batting title is .320 or better, a home run title 40-plus a full season)
+  // and fourteen very good regulars
   function others(seed, year, level, lg) {
     const r = rng(`${seed}|bats|${year}|${level}|${lg}`), out = [];
-    for (let i = 0; i < 14; i++) {
-      const avg = 0.25 + r() * 0.07, hrp = 0.018 + r() * 0.042, iso = 0.12 + hrp * 3.2 + r() * 0.04, obp = avg + 0.06 + r() * 0.05, rbi = 0.1 + hrp * 2.4 + r() * 0.03;
+    for (let i = 0; i < 17; i++) {
+      const star = i < 3;
+      const avg = i === 0 ? 0.34 + r() * 0.045 : star ? 0.315 + r() * 0.04 : 0.255 + r() * 0.06, hrp = star ? 0.045 + r() * 0.035 : 0.018 + r() * 0.04, iso = 0.12 + hrp * 3.2 + r() * 0.04, obp = avg + 0.06 + r() * (star ? 0.06 : 0.05), rbi = 0.1 + hrp * 2.4 + r() * 0.03;
       out.push({ id: `${lg}${i}`, name: `${FN[(i * 5 + year) % FN.length]} ${LN[(i * 7 + year * 3 + lg.length) % LN.length]}`, avg, hrp, slg: avg + iso, obp, rbi, team: null });
     }
     return out;

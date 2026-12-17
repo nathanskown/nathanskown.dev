@@ -365,7 +365,8 @@ for(const park of S.parks.PARKS) {
       if (car.ready && car.level !== "MLB") { assert(car.ready.pct >= 0 && car.ready.pct <= 150); maxPct = Math.max(maxPct, car.ready.pct); }
       assert(car.fans >= 0 && car.fans <= 100 && car.cash >= 0 && Math.abs(car.chem) <= 3 && Math.abs(car.trust) <= 3, "standing out of range"); }
     assert.equal(car.stage, "retired", seed + " never retired");
-    assert(car.draft.pick >= 1 && car.draft.pick <= 600 && toMLB != null && car.svc >= 3);
+    assert(car.draft.pick >= 1 && car.draft.pick <= 600 && toMLB != null, seed + " never reached the majors");
+    assert(car.svc >= 3 || car.relCount, seed + ": a short career should end in a release"); // released players can retire early
     for (const k of Object.keys(car.r)) assert(car.r[k] >= 20 && car.r[k] <= 83, k);
     for (const [k] of CL.DEV) { const v = CL.dev(car, k); assert(Number.isFinite(v) && v >= 15 && v <= 95, k + " " + v); }
     assert.deepEqual(scenes.slice(0, 3), ["recruit", "draft", "bus"]); assert(scenes.includes("retire") && events.size >= 12, "story too thin");
@@ -381,6 +382,17 @@ for(const park of S.parks.PARKS) {
   assert(tiers.great.toMLB >= 25 && tiers.great.toMLB <= 60, "great: games to the majors " + tiers.great.toMLB);
   assert(tiers.poor.toMLB > tiers.great.toMLB, "a struggling hitter should take longer");
   assert(tiers.great.car.retired.hof.inducted && !tiers.poor.car.retired.hof.inducted, "Great career should qualify and struggling career should miss");
+  // a struggling hitter is released, and earns much less big league service time than a great one
+  assert(tiers.poor.car.relCount >= 1, "a poor hitter should be released"); assert(tiers.poor.car.svc + 6 <= tiers.great.car.svc, "a poor hitter should earn less service time");
+  // stories: every name is used once, no story more than four times a career, the bus stays out of the majors
+  { const ST = require("../wip/dingers/js/career-story.js"); const ids = ST.EVENTS.map((e) => e.id); assert.strictEqual(new Set(ids).size, ids.length, "two stories share a name");
+    for (const x of Object.values(tiers)) for (const [id, n] of Object.entries(x.car.evN || {})) { const e = ST.EVENTS.find((q) => q.id === id); assert(n <= ((e && e.max) || 4), id + " told " + n + " times"); }
+    assert(!ST.EVENTS.find((e) => e.id === "bus").when({ level: "MLB" }, {}), "bus trouble in the majors"); }
+  // the Hall's ballot: up to five winters, 75% to get in
+  for (const x of Object.values(tiers)) { const h = x.car.retired.hof; assert(Array.isArray(h.ballot) && h.ballot.length <= 5); if (h.inducted) assert(h.ballot[h.ballot.length - 1].pct >= 75 && h.eligible); }
+  // never swinging: the sim plays it safe, so a career it bats through hits poorly and stays out of the Hall
+  { const sc = C.newCareer({ name: "Sim Only", num: 9, pos: "SS", style: "balanced", seed: "simonly" }, Date.UTC(2026, 11, 17)); C.autopilot(sc, null, { max: 12000 });
+    const so = C.slash(sc.mlb.pa ? sc.mlb : sc.career).ops; assert(sc.stage === "retired" && so < ops("avg") && !sc.retired.hof.inducted, "sim-only career: " + so); assert(sc.simShare > 0.9); }
   for (const [k, x] of Object.entries(tiers)) console.log({ career: k, pick: x.car.draft.pick, toMLB: x.toMLB, svc: x.car.svc, mlb: `${C.f3(C.slash(x.car.mlb).avg)}/${C.f3(ops(k))}`, hr: x.car.mlb.hr, titles: x.car.titles, hof: x.car.retired.hof.score, events: x.events, book: x.car.book.length, trophies: Object.keys(x.car.trophies).length, played: x.pas });
   // the same seed and the same swings make the very same career (nothing reads the clock or Math.random mid-career)
   const again = run("t1", 30, "power", "showman").car, strip = (c) => JSON.stringify(Object.assign({}, c, { daily: null, dailyDone: 0, cash: 0, tx: [] }));

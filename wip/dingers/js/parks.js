@@ -14,7 +14,7 @@
   const ANG = [-45, -22.5, 0, 22.5, 45];
   const PARKS = [
     { id: "prairie", name: "Prairie Field", city: "Middle of the map", dims: [330, 375, 400, 375, 330], hgt: [10, 10, 10, 10, 10], carry: 1,
-      note: "Fair to everyone: 330 down the lines, 400 to center.", wall: "#173a26",
+      note: "A neutral park, no tricks: 330 feet down the lines, 400 to center.", wall: "#173a26",
       scenery: [{ kind: "skyline", towers: 14, height: [60, 160] }, { kind: "grainElevator", at: 30, dist: 620 }] },
     { id: "harbor", name: "Harborview Park", city: "On the water", dims: [331, 374, 404, 382, 314], hgt: [8, 8, 8, 8, 8], carry: 1,
       note: "Short porch in right, 314 feet. Lefties, pull it.", wall: "#12324a",

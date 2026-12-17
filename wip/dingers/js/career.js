@@ -141,12 +141,12 @@
     { kind: "Splitter closer", mix: { FF: 58, SP: 42 }, dv: 2 },
   ];
   function arm(r, level, late) {
-    const Lv = LV[level], a = late ? pick(r, [ARMS[0], ARMS[4], ARMS[5]]) : pick(r, ARMS);
+    const Lv = LV[level], a = late ? pick(r, [ARMS[0], ARMS[4], ARMS[5]]) : pick(r, ARMS.slice(0, 5)); // a closer never starts
     const velo = clamp(Math.round(Lv.velo[0] + r() * (Lv.velo[1] - Lv.velo[0]) + a.dv + (late ? 1 : 0)), 82, 99);
     return { name: nameOf(r), kind: late ? a.kind.replace("starter", "reliever") : a.kind, mix: a.mix, velo, ph: r() < 0.7 ? "R" : "L" };
   }
   // your rival pitcher, at your level: the same arm he's always had, a tick faster each step up
-  function aceArm(car) { const a = L.people(car).ace, Lv = LV[car.level]; return { name: a.name, kind: a.kind, mix: L.ARM_MIX[a.kind] || ARMS[0].mix, velo: clamp(Math.max(a.velo, Lv.velo[0] + 1), 84, 99), ph: a.ph, ace: true }; }
+  function aceArm(car) { const a = L.people(car).ace, Lv = LV[car.level]; return { name: a.name, kind: a.kind === "Splitter closer" ? "Splitter specialist" : a.kind, mix: L.ARM_MIX[a.kind] || ARMS[0].mix, velo: clamp(Math.max(a.velo, Lv.velo[0] + 1), 84, 99), ph: a.ph, ace: true }; }
 
   /* ---------- a new career ---------- */
   const YEAR0 = (d) => new Date(d || Date.now()).getFullYear() + 1;
@@ -242,8 +242,12 @@
     // the better club scores a little more often (strengths from the league table; college games are even)
     const strOf = (id) => { const T = Lg && Lg.teams.find((x) => x.club === id || x.id === id); return T ? T.str : 0.5; };
     const edge = lv === "COL" ? 0 : clamp(strOf(car.club) - strOf(opp.club || opp.parent || opp.id), -0.25, 0.25);
-    const inning = (b) => { const x = r() - b * 0.22; return x < 0.7 ? 0 : x < 0.85 ? 1 : x < 0.93 ? 2 : x < 0.97 ? 3 : 4; };
-    const line = { us: Array.from({ length: 9 }, () => inning(edge)), them: Array.from({ length: 9 }, () => inning(-edge)) };
+    // (a higher roll is more runs, so the edge is added; your own four at-bats come on top of the other eight
+    // batters, so your side's teammates score about a sixth less)
+    // in October the clubs' strength decides more, and one bat decides a little less
+    const tilt = ser ? 0.7 : 0.3, keep = ser ? 0.74 : 0.84; // October: aces on the mound for both sides, so the lineup around you scores less
+    const inning = (b, mine) => { const x = r() + b * tilt; let n = x < 0.7 ? 0 : x < 0.85 ? 1 : x < 0.93 ? 2 : x < 0.97 ? 3 : 4; if (mine) { let k = 0; for (let j = 0; j < n; j++) if (r() < keep) k++; n = k; } return n; };
+    const line = { us: Array.from({ length: 9 }, () => inning(edge, true)), them: Array.from({ length: 9 }, () => inning(-edge, false)) };
     // your at-bats: early, middle, late, and one with the game on the line
     const inns = [1 + Math.floor(r() * 2), 3 + Math.floor(r() * 2), 5 + Math.floor(r() * 2), 7 + Math.floor(r() * 3)];
     const starter = arm(r, lv, false), pen = arm(r, lv, true);
@@ -371,6 +375,8 @@
     // the at-bats you play yourself: the games you don't play lean on these (so how you really hit shows in the box scores)
     const pk = ["1B", "2B", "3B", "HR", "BB"].includes(res.kind) ? res.kind : res.kind === "K" || res.kind === "KL" ? "K" : "OUT";
     (car.pl || (car.pl = [])).push(pk); if (car.pl.length > 80) car.pl.shift();
+    car.simShare = (car.simShare || 0) * 0.97; // you swung: the sim's share of your at-bats shrinks
+    if (car.level === "COL") { const cb = car.combine || (car.combine = { ev: [], sw: 0, miss: 0 }); for (const e of log) { if (e.inp.action === "swing") { cb.sw++; if (e.res.kind === "SW" || e.res.kind === "K") cb.miss++; } } if (res.ev) cb.ev.push(res.ev); }
     car.form = clamp(car.form * 0.85 + (res.hit ? (res.kind === "HR" ? 0.35 : 0.22) : res.kind === "BB" ? 0.08 : -0.1), -1, 1);
     for (const k of ["con", "eye"]) grow(car, k, car.level === "MLB" ? 0.02 : 0.05);
     car.live = null;
@@ -418,6 +424,7 @@
     const res = { kind: o, label: WORD[o], banner: walkoff ? "Walk-off " + WORD[o].toLowerCase() : WORD[o], runs, hit: ["1B", "2B", "3B", "HR"].includes(o), walkoff };
     g.pas.push({ kind: o, label: WORD[o], banner: res.banner, runs, sim: true, line, inn: k, walkoff, ace: !!sc.ace });
     g.i++; if (walkoff) g.walkoff = true;
+    car.simShare = (car.simShare || 0) * 0.97 + 0.03; // the sim played it: its share of your at-bats grows
     car.form = clamp(car.form * 0.9, -1, 1);
     paExtras(car, g, sc, res, line);
   }
@@ -435,12 +442,20 @@
     const T3 = clamp(0.004 + 0.003 * g("spd"), 0, 0.02);
     const D2 = clamp(0.045 + 0.006 * g("pow") + 0.004 * g("con"), 0.02, 0.09);
     const S1 = clamp(0.145 + 0.02 * g("con") + 0.006 * g("spd") + 0.01 * f, 0.08, 0.24);
-    const base = { K, BB, HR, "3B": T3, "2B": D2, "1B": S1 }, pl = car.pl;
-    if (!pl || pl.length < 12) return base;
-    // blend in your own at-bats: up to 53% across the last 80 appearances (a hot or cold stretch shows, ratings steady it)
-    const w = Math.min(0.6, pl.length / 150), n = pl.length, out = {};
-    for (const k of Object.keys(base)) out[k] = base[k] * (1 - w) + (pl.filter((x) => x === k).length / n) * w;
-    return out;
+    const pl = car.pl;
+    let base = { K, BB, HR, "3B": T3, "2B": D2, "1B": S1 };
+    if (pl && pl.length >= 12) {
+      // blend in your own at-bats: up to 60% across the last 80 appearances (a hot or cold stretch shows, ratings
+      // steady it). From 33 on the ratings, which age, count for more
+      const w = Math.min(0.6, pl.length / 150) * clamp(1 - Math.max(0, car.age - 32) * 0.12, 0.25, 1), n = pl.length, out = {};
+      for (const k of Object.keys(base)) out[k] = base[k] * (1 - w) + (pl.filter((x) => x === k).length / n) * w;
+      base = out;
+    }
+    // the sim plays it safe: the more of your at-bats you hand it, the more it strikes out and the less it hits.
+    // Letting the sim bat should never beat playing
+    const s = clamp(car.simShare || 0, 0, 1);
+    if (s > 0) { base.K = clamp(base.K + 0.075 * s, 0, 0.5); base.BB *= 1 - 0.15 * s; base["1B"] *= 1 - 0.25 * s; base["2B"] *= 1 - 0.35 * s; base["3B"] *= 1 - 0.35 * s; base.HR *= 1 - 0.4 * s; }
+    return base;
   }
   function outcome(car, r, level) {
     const p = rates(car, level || car.level); let x = r();
@@ -476,10 +491,11 @@
   }
   function injuryRoll(car, r) {
     if (car.injury || car.flags.injCD > 0) return;
-    if (r() < (80 - car.r.dur) / 3500 * (car.perks && car.perks.nutri ? 0.5 : 1) * (car.perks && car.perks["eq-guard"] ? 0.7 : 1)) {
+    if (r() < (80 - car.r.dur) / 3500 * (1 + Math.max(0, car.age - 32) * 0.15) * (car.perks && car.perks.nutri ? 0.5 : 1) * (car.perks && car.perks["eq-guard"] ? 0.7 : 1)) {
       const parts = ["wrist", "hamstring", "shoulder", "ankle", "oblique"], part = pick(r, parts), games = 6 + Math.floor(r() * 12);
       car.injury = { part, games, ask: true }; car.flags.injCD = 10;
-      car.pending.push({ id: "injury", title: `Sore ${part}`, text: `The trainers say your ${part} needs about ${games} games of rest. You can play through it, but you won't have your full swing.`, choices: [["rest", "Rest it", "Miss the games, come back at full strength"], ["through", "Play through it", "Stay in the lineup, with less pop until it heals"]] });
+      const how = pick(r, [`The trainers say your ${part} needs about ${games} games of rest.`, `You felt it on a swing in the cage: your ${part}. The team doctor's guess is ${games} games.`, `The MRI is clean, but your ${part} is angry. About ${games} games, says the trainer, if you rest it.`, `You tweaked your ${part} running out a grounder. The trainers want ${games} games off.`]);
+      car.pending.push({ id: "injury", title: `Sore ${part}`, text: `${how} You can play through it, but you won't have your full swing.`, choices: [["rest", "Rest it", "Miss the games, come back at full strength"], ["through", "Play through it", "Stay in the lineup, with less pop until it heals"]] });
     }
   }
   function healed(car) { news(car, `${car.p.name} is back to full strength after the ${car.injury.part} trouble.`, "story"); car.injury = null; }
@@ -517,14 +533,16 @@
     if (car.level !== "COL" && car.league && !g.post) W.day(car.league, { won, opp: g.opp.id });
     if (g.town && car.p.town) news(car, `Hometown night: a busload from ${car.p.town} came out to see ${car.p.name}${line.h ? ` and saw ${line.h} hit${line.h > 1 ? "s" : ""}` : ""}.`, "home");
     L.cover(car, recap);
-    if (g.cele && line.hr && !(car.cool.cele > car.n)) { car.cool.cele = car.n + 7; news(car, celeLine(car, g), "fun"); }
+    if (g.cele && line.hr && !(car.cool.cele > car.n)) { car.cool.cele = car.n + 14; news(car, celeLine(car, g), "fun"); }
     rivalTick(car);
     challengeCheck(car, line);
     life(car, recap, line, g);
     story(car, recap);
     L.beats(car, recap);
     L.react(car, recap);
-    L.daily(car); recap.daily = L.dailyTick(car, "game", { line, won, aceH });
+    // daily goals count only the at-bats you played yourself
+    const mine = g.pas.filter((p) => !p.sim), mineLine = blank(); for (const p of mine) add(mineLine, p.line);
+    L.daily(car); recap.daily = L.dailyTick(car, "game", { mine: mine.length ? { line: mineLine, won, aceH: mine.filter((p) => p.ace && ["1B", "2B", "3B", "HR"].includes(p.kind)).length } : null });
     car.game = null;
     if (g.post) { postGame(car, won, recap); car.last = recap; return recap; }
     // between this game and the next: the games you don't play
@@ -549,8 +567,9 @@
     for (const [n, id, t] of [[100, "m100hr", "100 pro homers"], [200, "m200hr", "200 pro homers"]]) if (pro && tot.hr >= n && !car.book.some((m) => m.id === id)) L.memory(car, id, { kind: "mile", title: t, head: `${car.p.name} hits number ${n}`, text: `Against the ${g.opp}. The scoreboard said ${n}. The crowd said more.`, stats: `${tot.hr} HR`, gold: n >= 200 });
   }
   function celeLine(car, g) {
-    const c = car.p.celebrate, nm = car.p.name;
-    return c === "Bat flip" ? `${nm}'s bat flip after the homer traveled an estimated 31 feet. The pitcher watched it the whole way.` :
+    const c = car.p.celebrate, nm = car.p.name, v = (car.celeN = (car.celeN || 0) + 1) % 3;
+    if (c === "Bat flip") return [`${nm}'s bat flip after the homer traveled an estimated 31 feet. The pitcher watched it the whole way.`, `${nm} flipped the bat so high the first-base coach had to wait for it to come down.`, `Bat flip watch: ${nm}'s landed handle-first and stuck. The grounds crew is framing the divot.`][v];
+    return c === "Bat flip" ? "" :
       c === "Slow trot" ? `${nm}'s home run trot took 28.4 seconds. The pitcher's team timed it. Everyone timed it.` :
       c === "Point to the sky" ? `${nm} pointed to the sky rounding third. ${car.p.town ? `Somewhere in ${car.p.town}, a whole family pointed back.` : "Nice touch."}` :
       c === "Helmet tap" ? `${nm} tapped the helmet crossing home: all business. Old-school scouts approve.` : `${nm} led a full dugout dance after the homer. The manager pretended not to see it.`;
@@ -560,7 +579,7 @@
   function salary(car) { return car.level === "MLB" && car.contract ? car.contract.salary : SALARY[car.level]; }
   function life(car, g, line, game) {
     const r = rnd(`${car.seed}|life|${car.n}`), lv = car.level, pro = lv !== "COL";
-    if (pro && !g.post) { car.proGames++; const pay = Math.round(salary(car) * 0.72 / (car.season.debut ? DEBUT_FEAT * 2 : car.season.feat)); car.cash += pay; }
+    if (pro && !g.post) { car.proGames++; const pay = Math.round(salary(car) * 0.72 / (car.season.debut ? DEBUT_FEAT * 2 : car.season.feat)); car.cash += pay; car.earned = (car.earned || 0) + pay; }
     const df = (line.hr ? 2 : 0) + (line.h >= 3 ? 2 : 0) + (g.walkoff ? 5 : 0) + (g.post && line.h ? 2 : 0) - (line.h === 0 && line.k >= 3 ? 1 : 0);
     car.fans = clamp(car.fans + L.fanMove(car, df), 0, 100);
     car.fans += (15 + 9 * LV[lv].i - car.fans) * 0.04; // between big nights, the buzz settles toward what's normal at this level
@@ -577,7 +596,7 @@
     if (["1B", "2B", "3B", "HR"].every((k) => kinds.includes(k))) { trophy(car, "cycle"); news(car, `THE CYCLE. ${car.p.name} hits for the cycle: single, double, triple and homer in one night.`, "big", "sunny"); L.memory(car, `cycle${car.n}`, { kind: "mile", title: "The cycle", head: "Single, double, triple, homer", text: `Against the ${g.opp}. The official scorer double-checked. Then triple-checked.`, gold: true }); }
     // player of the week: a big stretch over the last three featured games
     const l3 = car.season.games.slice(-3), h3 = l3.reduce((a, x) => a + x.h, 0), hr3 = l3.reduce((a, x) => a + x.hr, 0);
-    if (!g.post && l3.length === 3 && (h3 >= 7 || hr3 >= 3) && !(car.cool.potw > car.n)) { car.cool.potw = car.n + 8; award(car, `${LV[lv].name} Player of the Week`, "potw"); }
+    if (!g.post && l3.length === 3 && (h3 >= 7 || hr3 >= 3) && !(car.cool.potw > car.n)) { car.cool.potw = car.n + 16; award(car, `${lv === "MLB" ? W.LG[car.club] : LV[lv].name} Player of the Week`, "potw"); }
     // the All-Star break, halfway through a minor league season
     if (pro && lv !== "MLB" && car.season.played === 10 && !car.season.debut) {
       const s = slash(car.season.byLevel[lv] || blank());
@@ -628,8 +647,9 @@
     if (line.h >= 1 && line.rbi) return `${who}: "Productive night. Drove in runs when it counted."`;
     if (line.bb >= 2) return `${who}: "Good eye. Didn't chase."`;
     if (line.k >= 3) return `${who}: "Swing got long. Too many empty swings tonight."`;
-    if (!line.h) return `${who}: "Quiet night. One game doesn't make a player."`;
-    return `${who}: "Solid. Nothing flashy."`;
+    const quiet = [`${who}: "Quiet night. One game doesn't make a player."`, `${who}: "Nothing fell. The at-bats were fine."`, `${who}: "Off night. Happens to everybody."`], solid = [`${who}: "Solid. Nothing flashy."`, `${who}: "Did the job."`, `${who}: "Steady. I'll take steady."`];
+    const list = !line.h ? quiet : solid, prev = car.lastNote, out = list.find((x) => x.split(": ")[1] !== prev) || list[0];
+    car.lastNote = out.split(": ")[1]; return out;
   }
 
   /* ---------- the background story: it changes with what happens ---------- */
@@ -639,12 +659,12 @@
     if (R.length >= 10 && R.slice(-10).every((v) => v === 0) && !car.flags.slump) {
       car.flags.slump = 6; car.flags.slumpAt = car.level; g.slumpTalk = true;
       if (!car.lvObj.some((o) => o.id === "bounce")) car.lvObj.push({ id: "bounce", t: "Bounce back from the slump: a multi-hit game", done: false });
-      car.pending.push({ id: "slump", title: "In a slump", text: "Nothing's falling. Your hitting coach wants to shorten your swing. It would cost you some pop, but you'd make more contact.", choices: [["fix", "Rebuild the swing", "Contact up, power down a little"], ["trust", "Trust your swing", "Keep everything. It'll turn around"]] });
+      car.pending.push({ id: "slump", title: "In a slump", text: `${pick(r, ["Nothing's falling.", "Ten at-bats, no hits. The bat feels heavy.", "Line drives right at people, then the strikeouts. You know how this goes.", "The box score has a lot of zeros in it lately."])} Your hitting coach wants to shorten your swing. It would cost you some pop, but you'd make more contact.`, choices: [["fix", "Rebuild the swing", "Contact up, power down a little"], ["trust", "Trust your swing", "Keep everything. It'll turn around"]] });
     } else if (car.flags.slump) car.flags.slump--;
     // a hot streak: three straight multi-hit games
     if (last.length === 3 && last.every((x) => x.h >= 2) && !car.flags.hotCD) {
-      car.flags.hotCD = 5; car.trust = clamp(car.trust + 1, -3, 3);
-      news(car, car.level === "COL" ? `${car.p.name} climbs national draft boards after a scorching week.` : car.level === "MLB" ? `${car.p.name} is the hottest bat in the league this week.` : `${car.p.name} jumps onto a top-100 prospect list.`, "big", "sunny");
+      car.flags.hotCD = 12; car.trust = clamp(car.trust + 1, -3, 3); const hv = (car.hotN = (car.hotN || 0) + 1) % 3;
+      if (car.level !== "MLB" || hv !== 2) news(car, car.level === "COL" ? `${car.p.name} climbs national draft boards after a scorching week.` : car.level === "MLB" ? [`${car.p.name} is the hottest bat in the league this week.`, `Three straight multi-hit games for ${car.p.name}. Pitchers are running out of ideas.`][hv] : `${car.p.name} jumps onto a top-100 prospect list.`, "big", "sunny");
     } else if (car.flags.hotCD) car.flags.hotCD--;
     // a veteran offers extra work, once in a while
     if (car.level !== "COL" && car.level !== "MLB" && !car.flags.vet && car.season.played === 6 && r() < 0.7) {
@@ -653,7 +673,7 @@
       car.pending.push({ id: "vet", title: "A veteran's offer", text: `${v}, a 31-year-old who's been up and down a dozen times, offers to take extra early batting practice with you every day.`, choices: [["yes", "Take the extra work", "Your eye gets sharper, but you'll be tired: a little less speed for now"], ["no", "Keep your routine", "Stay fresh. The manager notices you passed"]] });
     }
     // the rival, now and then
-    if (car.n % 4 === 2) rivalNews(car, r);
+    if (car.n % 10 === 2 && (car.season.rivN || 0) < 2) { car.season.rivN = (car.season.rivN || 0) + 1; rivalNews(car, r); } // twice a season at most
   }
   // the manager's challenge from a story choice: judged on the next game
   function challengeCheck(car, line) {
@@ -720,9 +740,16 @@
   /* ---------- the end of a showcase: stay in school or turn pro ---------- */
   function draftScore(car) {
     const sc = car.season.showcase, s = slash(sc), col = COL[car.college];
-    const perf = clamp((s.ops - 0.55) / 0.75, 0, 1), rat = clamp((ovr(car) - 34) / 22, 0, 1);
+    const perf = clamp((s.ops - 0.55) / 0.75, 0, 1), rat = clamp((ovr(car) - 34) / 22, 0, 1), cq = combineOf(car);
     const ageCut = car.age >= 22 ? 0.06 : 0;
-    return clamp(perf * 0.4 + rat * 0.5 + col.prestige * 0.025 + car.trust * 0.01 + (car.rep || 0) / 1500 + (car.flags.met ? 0.01 : 0) + (car.awards.some((a) => a.y === car.year && /All-American/.test(a.name)) ? 0.03 : 0) - ageCut, 0, 1);
+    return clamp(perf * 0.25 + cq.grade * 0.4 + rat * 0.3 + col.prestige * 0.025 + car.trust * 0.01 + (car.rep || 0) / 1500 + (car.flags.met ? 0.01 : 0) + (car.awards.some((a) => a.y === car.year && /All-American/.test(a.name)) ? 0.03 : 0) - ageCut, 0, 1);
+  }
+  // the combine: what the scouts' radar guns and notebooks saw in the showcase. Hard contact and few swings and misses
+  function combineOf(car) {
+    const cb = car.combine || { ev: [], sw: 0, miss: 0 }, ev = cb.ev.slice().sort((a, b) => b - a), top = ev.slice(0, Math.max(1, Math.ceil(ev.length / 2)));
+    const avgEv = ev.length ? top.reduce((a, b) => a + b, 0) / top.length : 0, whiff = cb.sw ? cb.miss / cb.sw : 0.4;
+    const grade = clamp(((avgEv || 80) - 84) / 18 * 0.6 + (0.42 - whiff) / 0.32 * 0.4, 0, 1);
+    return { ev: Math.round(avgEv), max: ev[0] || 0, whiff: Math.round(whiff * 100), swings: cb.sw, grade };
   }
   const pickOf = (score) => 1 + Math.floor(Math.pow(1 - score, 1.7) * 599);
   const roundOf = (pk) => Math.ceil(pk / 30);
@@ -732,7 +759,7 @@
     if (sc.ops >= 1 && !car.awards.some((a) => a.y === car.year && /All-American/.test(a.name))) award(car, "a college All-American", "aa");
     const pr = projection(car), canStay = car.age < 21;
     car.stage = "decide";
-    car.pending.push({ id: "school", title: "Stay or go", text: `The scouts have seen your showcase. Projection: ${roundWord(pr.round)} (somewhere around pick ${pr.lo} to ${pr.hi}).${canStay ? " Go back for your senior year and showcase again with a year of growth, but seniors get smaller signing bonuses." : " This was your last college season: it's time to turn pro."}`, choices: canStay ? [["go", "Enter the draft", `Turn pro now, around round ${pr.round}`], ["stay", "Go back to school", "One more year, one more showcase"]] : [["go", "Enter the draft", `Turn pro now, around round ${pr.round}`]] });
+    car.pending.push({ id: "school", title: "Stay or go", text: `The scouts have seen your showcase. Projection: ${roundWord(pr.round)} (somewhere around pick ${pr.lo} to ${pr.hi}).${canStay ? " Go back for one more college season and showcase again with a year of growth, but older draftees get smaller signing bonuses." : " This was your last college season: it's time to turn pro."}`, choices: canStay ? [["go", "Enter the draft", `Turn pro now, around round ${pr.round}`], ["stay", "Go back to school", "One more year, one more showcase"]] : [["go", "Enter the draft", `Turn pro now, around round ${pr.round}`]] });
     car.proj = pr;
   }
   // the scouts' reports before the draft: what they see, from your showcase and your tools
@@ -758,6 +785,14 @@
   }
   // the bonus for a pick: about the slot value, smaller for a senior
   function slot(pk, senior) { const v = pk <= 315 ? Math.max(150000, 9.8e6 * Math.exp(-(pk - 1) / 26)) : 150000; return Math.round(v * (senior ? 0.55 : 1) / 5000) * 5000; }
+  // the three clubs most interested at your pick (the same three every time you look)
+  function draftClubs(car) {
+    const r = rnd(car.seed + "|interest|" + car.year), pool = CLUBS.slice(), out = [];
+    while (out.length < 3) { const c = pick(r, pool); if (!out.includes(c)) out.push(c); }
+    return out;
+  }
+  // let the draft decide: one of the three takes you, mostly the most interested
+  function draftReveal(car) { const r = rnd(car.seed + "|reveal|" + car.year), cl = draftClubs(car), x = r(); const club = cl[x < 0.5 ? 0 : x < 0.8 ? 1 : 2]; drafted(car, club); car.draft.reveal = true; return club; }
   // you choose the club that takes you, at your pick
   function drafted(car, club) {
     const d = car.draft, r = rnd(car.seed + "|club|" + club);
@@ -766,7 +801,7 @@
     if (car.rival.club === club) car.rival.club = pick(r, CLUBS.filter((c) => c !== club)); // your rival never ends up your teammate (until a trade)
     const P = L.people(car); P.colMate.club = r() < 0.7 ? pick(r, CLUBS.filter((c) => c !== club)) : null; if (P.colMate.club) P.colMate.level = "A";
     car.stage = "sign"; car.scenes.push({ id: "draft" });
-    L.memory(car, "draft", { kind: "start", title: "Draft night", head: `Round ${d.round}, pick ${d.pick}: the ${teamFor({ club }, "MLB").full}`, text: `Twenty-three relatives, one TV, four kinds of dip. The dog knocked over the dip.`, team: teamFor({ club }, "MLB").full, stats: `Pick ${d.pick}` });
+    L.memory(car, "draft", { kind: "start", title: "Draft night", head: `Round ${d.round}, pick ${d.pick}: the ${teamFor({ club }, "MLB").full}`, text: d.round <= 2 ? `Twenty-three relatives, one TV, four kinds of dip. The dog knocked over the dip.` : d.round <= 10 ? `Day two of the draft is a voice reading names on a website. Your whole family refreshed it at once. The wifi gave out at pick ${d.pick - 1}.` : `Day three isn't on TV. Your agent called at 4:12 p.m. You were mowing the lawn. You finished the lawn.`, team: teamFor({ club }, "MLB").full, stats: `Pick ${d.pick}` });
     car.pending.push({ id: "sign", title: "Contract talks", text: `${P.agent.name}, your new agent, has the club's offer: a signing bonus of ${money(d.offer)}. "Sign it, or we hold out for more. Holding out could get us 20%. It could also get us a frosty start." A bigger bonus pays for better coaching.`, choices: [["sign", "Sign it", `Take ${money(d.offer)}`], ["hold", "Hold out", "Maybe 20% more. Maybe less, and a frosty start"]] });
   }
   function sign(car, k) {
@@ -884,8 +919,10 @@
     const se = car.season, me = se.byLevel.MLB || blank(), s = slash(me), recentG = se.games.filter((x) => x.lv === "MLB").slice(-8);
     const cold = recentG.length >= 8 && recentG.reduce((a, x) => a + x.h, 0) / Math.max(1, recentG.reduce((a, x) => a + x.ab, 0)) < 0.17;
     if (se.optioned || car.lvGames < 10 || me.pa < 70 || !(s.ops < 0.56 || (cold && s.ops < 0.62)) || se.played >= se.feat - 2) return null;
-    se.optioned = 1; car.stage = "minors"; move(car, "AAA"); arrive(car, "AAA"); car.flags.bounce = "MLB";
-    news(car, `${car.p.name} is optioned to the ${affiliate(car.club, "AAA").full}. Manager: "Go get your swing back. The locker stays yours."`, "story", "marv");
+    if (car.options == null) car.options = 3;
+    if (car.options <= 0) { if (!se.onNotice) { se.onNotice = 1; news(car, `${car.p.name} is out of minor league options. The club can't send ${car.p.name} down anymore: hit, or face the winter.`, "story", "marv"); } return null; }
+    se.optioned = 1; car.options--; car.stage = "minors"; move(car, "AAA"); arrive(car, "AAA"); car.flags.bounce = "MLB";
+    news(car, `${car.p.name} is optioned to the ${affiliate(car.club, "AAA").full}. Manager: "Go get your swing back. The locker stays yours." Options left: ${car.options}.`, "story", "marv");
     car.scenes.push({ id: "demote", from: "MLB", to: "AAA" });
     return { down: "AAA", from: "MLB" };
   }
@@ -893,6 +930,7 @@
   function recall(car, from) {
     move(car, "MLB"); car.stage = "mlb"; car.lvGames = 0; car.ready = null;
     if (car.flags.bounce) { trophy(car, "bounce"); car.flags.bounce = null; }
+    if (car.mlDeal) { car.mlDeal = 0; trophy(car, "comeback"); news(car, `COMEBACK: released, signed to a minor league deal, and now back in the big leagues. ${car.p.name} made it all the way back.`, "big", "sunny"); L.memory(car, `comeback${car.year}`, { kind: "big", title: "The comeback", head: `${car.p.name} is back in the majors`, text: "Released, a minor league deal, a long spring in Triple-A. And then the call, again. The second one meant more.", gold: true }); }
     news(car, `${car.p.name} is recalled from ${LV[from].name}. Back in the big leagues.`, "big", "sunny");
     car.scenes.push({ id: "promo", from, to: "MLB" });
     return { to: "MLB", from, recall: true };
@@ -947,7 +985,9 @@
     const Lb = leadersFor(car), se = car.season;
     if (se.played === 12 && !se.allStar) {
       se.allStar = 1; const s = slash(se.byLevel.MLB || blank()), lg = W.LG[car.club];
-      if ((s.ops >= 0.83 || (car.fans >= 90 && s.ops >= 0.8) || (se.lead && se.lead.opsRank && se.lead.opsRank <= 3)) && (se.byLevel.MLB || blank()).pa >= 25) {
+      const ld = se.lead || {}, top = (k, n) => ld[k] && ld[k] <= n;
+      // picked on the whole first half (every game, not just the featured ones): a top bat in the league, or the fans' pick
+      if (((top("opsRank", 5) || top("hrRank", 3) || top("avgRank", 3)) || (car.fans >= 92 && s.ops >= 0.86)) && (se.byLevel.MLB || blank()).pa >= 100) {
         award(car, `${lg} All-Star`, "allstarMLB"); car.scenes.push({ id: "allstar", mlb: true });
         if (!car.book.some((m) => m.id === "allstarMLB")) L.memory(car, "allstarMLB", { kind: "award", title: "Big league All-Star", head: `${car.p.name}, ${lg} All-Star`, text: "A locker between two players you had posters of. You tried to play it cool. You did not play it cool.", stats: `${f3(s.avg)} AVG · ${(se.byLevel.MLB || blank()).hr} HR`, gold: true });
       }
@@ -988,7 +1028,8 @@
       if (ld.hrRank === 1 && me.hr > 0) award(car, `${lg} home run leader`, "hrTitle");
       if (ld.rbiRank === 1 && me.rbi > 0) award(car, `${lg} RBI leader`, "rbiTitle");
       const race = W.race(car.league);
-      if ((ld.opsRank === 1 && me.pa >= ld.min) || (ld.opsRank && ld.opsRank <= 2 && ld.hrRank && ld.hrRank <= 2 && race.in)) { award(car, `${lg} Most Valuable Player`, "mvpMLB"); L.memory(car, `mvp${car.year}`, { kind: "award", title: "Most Valuable Player", head: `${car.p.name}, ${car.year} ${lg} MVP`, text: "The phone call came during dinner. You let it ring twice, just to be sure.", stats: `${f3(s.avg)} / ${me.hr} HR / ${me.rbi} RBI`, gold: true }); }
+      // the best bat in the league, on a full season, and the voters like a contender (or a monster year)
+      if (me.pa >= ld.min && ((ld.opsRank === 1 && (race.in || (ld.hrRank === 1 && ld.avgRank && ld.avgRank <= 3))) || (ld.opsRank === 2 && race.in && (ld.hrRank === 1 || ld.avgRank === 1)))) { award(car, `${lg} Most Valuable Player`, "mvpMLB"); L.memory(car, `mvp${car.year}`, { kind: "award", title: "Most Valuable Player", head: `${car.p.name}, ${car.year} ${lg} MVP`, text: "The phone call came during dinner. You let it ring twice, just to be sure.", stats: `${f3(s.avg)} / ${me.hr} HR / ${me.rbi} RBI`, gold: true }); }
       if ((car.svc || 0) === 0 && !car.awards.some((a) => /Rookie of the Year/.test(a.name) && /^(AL|NL)/.test(a.name)) && me.pa >= 120 && s.ops >= 0.78) { award(car, `${lg} Rookie of the Year`, "royMLB"); L.memory(car, `roy${car.year}`, { kind: "award", title: "Rookie of the Year", head: `${car.p.name}, ${lg} Rookie of the Year`, text: "The best first year in the league. The veterans made you carry the trophy onto the bus.", stats: `${f3(s.avg)} / ${me.hr} HR`, gold: true }); }
     }
     if (me.hr >= 15 && (!car.pr.hrSeason || me.hr > car.pr.hrSeason)) car.pr.hrSeason = me.hr;
@@ -1043,12 +1084,17 @@
   // the season's over (no October, or October's done): contracts, sponsors, then a new year
   function winterStart(car) {
     car.stage = "winter";
+    const relWhy = releaseCheck(car);
     car.seasons.push(seasonRow(car));
-    if (car.level === "MLB") car.svc = (car.svc || 0) + 1;
+    // a season counts toward service time only if most of it was in the majors (about 150 plate appearances)
+    const mlbPA = (car.season.byLevel.MLB || blank()).pa;
+    if (car.level === "MLB" && mlbPA >= 150) car.svc = (car.svc || 0) + 1;
+    else if (mlbPA > 0) news(car, `${car.p.name} spent most of ${car.year} in the minors: it doesn't count as a full big league season.`, "story", "priya");
     if (car.contract) car.contract.left = Math.max(0, car.contract.left - 1);
     if ((car.svc || 0) >= 10) trophy(car, "decade");
     if (car.seasons.filter((s) => s.level !== "COL").length >= 10) trophy(car, "decade");
     const strOf = (club) => { const t = car.league && W.byId(car.league, club); return t ? t.str : 0.5; };
+    if (relWhy) { release(car, relWhy); return "winter"; }
     L.winter(car, strOf);
     if (!car.offers) L.sponsorOffer(car, "winter");
     return "winter";
@@ -1059,19 +1105,63 @@
     if (car.contract && car.contract.left <= 0 && car.level === "MLB") car.contract = L.contract({ club: car.club, years: 1, salary: Math.max(L.MIN, Math.round(L.worth(car) * 0.8 / 50000) * 50000), kind: "min" });
     car.year++; car.age++; offseason(car); car.post = null;
     L.sponsorSeason(car);
-    car.stage = "mlb"; car.lvGames = 0; startSeason(car);
+    const inMinors = car.level !== "MLB";
+    car.stage = inMinors ? "minors" : "mlb"; car.lvGames = 0; startSeason(car);
+    if (inMinors) arrive(car, car.level);
+    captainCheck(car);
     if (car.age >= 32) news(car, `${car.p.name} turns ${car.age}. ${L.pv(car, { grinder: "Still first in the cage.", quiet: "Still says nothing. Still hits.", showman: "Still has the bat flip. Slightly lower trajectory.", clown: "Still pranks the rookies. Slower getaway now." })}`, "story");
     news(car, `Spring training: ${car.p.name} opens the ${car.year} season with the ${car.season.team}.`, "story");
     return true;
+  }
+  /* ---------- released: a club lets you go. You choose a minor league deal somewhere else, or retirement ---------- */
+  function releaseCheck(car) {
+    if (!car.debut) return null;
+    const se = car.season, ml = se.byLevel.MLB || blank(), aaa = se.byLevel.AAA || blank(), mo = ml.pa >= 60 ? slash(ml).ops : null, ao = aaa.pa >= 60 ? slash(aaa).ops : null;
+    const opts = car.options == null ? 3 : car.options;
+    if (mo != null && mo < 0.57 && car.age >= 24) return "mlb";
+    if (mo != null && mo < 0.63 && opts <= 0 && car.age >= 26) return "mlb";
+    if (ml.pa < 60 && ao != null && ao < 0.66 && car.age >= 26) return "aaa";
+    if (car.age >= 37 && mo != null && mo < 0.66) return "mlb";
+    return null;
+  }
+  // the clubs that call: fewer as you age, none at all past a point
+  function release(car, why) {
+    const r = rnd(`${car.seed}|release|${car.year}|${car.relCount || 0}`), lv = car.debut ? "AAA" : car.level;
+    const old = car.debut ? car.age >= 36 : car.age >= 28;
+    const n = old || (car.relCount || 0) >= 2 ? 0 : car.age >= 32 || (car.relCount || 0) >= 1 ? 1 : 2, pool = CLUBS.filter((c) => c !== car.club);
+    const clubs = []; while (clubs.length < n) { const c = pick(r, pool); if (!clubs.includes(c)) clubs.push(c); }
+    car.relCount = (car.relCount || 0) + 1; car.contract = null;
+    news(car, `RELEASED: the ${teamFor(car, "MLB").full} release ${car.p.name}. ${clubs.length ? `${L.people(car).agent.name} has ${clubs.length === 1 ? "one club" : "two clubs"} on the phone with minor league deals.` : "The phone isn't ringing."}`, "big", "marv");
+    car.offers = [{ kind: "rel", why, level: lv, clubs: clubs.map((c) => ({ club: c, team: affiliate(c, lv).full, full: teamFor({ club: c }, "MLB").full })) }];
+  }
+  function relAnswer(car, k) {
+    const o = car.offers && car.offers[0]; if (!o || o.kind !== "rel") return null;
+    car.offers = null;
+    const c = o.clubs[Number(k)];
+    if (k === "retire" || !c) { car.flags.relRetire = 1; if (car.stage !== "winter") car.stage = "winter"; return retire(car); }
+    const from = car.club; car.club = c.club; car.teams.push({ club: c.club, y: car.year, how: "minor league deal" });
+    car.level = o.level; car.mlDeal = car.debut ? 1 : 0; car.contract = car.debut ? L.contract({ club: c.club, years: 1, salary: 150000, kind: "minors" }) : null;
+    car.crewKey = null;
+    news(car, `${car.p.name} signs a minor league deal with the ${c.full} and reports to the ${c.team}. ${car.debut ? "One more shot at the big leagues." : "A fresh start in a new organization."}`, "story", "priya");
+    if (car.stage !== "winter") { // released in the minors: the new club's season starts now
+      car.season.team = affiliate(car.club, car.level).full; setCrew(car); car.league = newLeague(car, car.level, 0); arrive(car, car.level);
+    }
+    return { club: c.club, from };
+  }
+  // the captain's C: years of being the one the clubhouse follows
+  function captainCheck(car) {
+    if (car.level !== "MLB" || (car.svc || 0) < 5 || car.chem < 1 || L.dev(car, "lead") < 52) return;
+    const first = !car.captain; car.captain = (car.captain || 0) + 1; L.grow(car, "lead", 1.5);
+    if (first) { trophy(car, "captain"); news(car, `${car.p.name} is named captain of the ${teamFor(car, "MLB").full}. The C goes on the jersey on opening day.`, "big", "sunny"); L.memory(car, "captain", { kind: "award", title: "Team captain", head: `Captain ${car.p.name}`, text: "The manager handed you the jersey with the C already sewn on. Your hands were not steady.", gold: true }); }
   }
   // retirement: eligible after three big league seasons, or at 35
   const canRetire = (car) => car.stage === "winter" && !car.offers && ((car.svc || 0) >= 3 || car.age >= 35);
   // no more offers: 42, or 36 and up coming off a season that nobody wants to pay for
   const lastOps = (car) => { const s = car.seasons[car.seasons.length - 1]; const x = s && (s.byLevel && s.byLevel.MLB || s.stats); return x && x.pa >= 40 ? slash(x).ops : 1; };
-  const mustRetire = (car) => car.stage === "winter" && !car.offers && (car.age >= 42 || (car.age >= 36 && (car.svc || 0) >= 3 && lastOps(car) < 0.62));
+  const mustRetire = (car) => !!car.flags.relRetire || car.stage === "winter" && !car.offers && (car.age >= 42 || (car.age >= 36 && (car.svc || 0) >= 3 && lastOps(car) < 0.62));
   function retire(car) {
     if (!canRetire(car) && !mustRetire(car)) return null;
-    const h = L.hof(car);
+    const h = L.ballot(car, L.hof(car));
     car.stage = "retired"; car.retired = { year: car.year, age: car.age, hof: h, teams: Array.from(new Set(car.teams.map((t) => t.club))) };
     trophy(car, "farewell");
     news(car, `${car.p.name} retires after ${car.svc || 0} big league season${car.svc === 1 ? "" : "s"}: ${car.mlb.h} hits, ${car.mlb.hr} homers in the majors.`, "big", "sunny");
@@ -1079,10 +1169,11 @@
     car.scenes.push({ id: "retire" });
     if (h.inducted) {
       trophy(car, "hof"); car.retired.hofYear = car.year + 5;
-      news(car, `${car.p.name} is elected to the Hall of Fame${h.first ? " on the first ballot" : ""}.`, "big", "sunny");
-      L.memory(car, "hof", { kind: "end", title: "Hall of Fame", head: `${car.p.name}, Hall of Famer, class of ${car.year + 5}`, text: "A bronze plaque, a speech you rewrote eleven times, and a front row full of people who got you here.", stats: `Hall of Fame score ${h.score}`, gold: true });
+      news(car, `${car.p.name} is elected to the Hall of Fame${h.first ? " on the first ballot" : `, in year ${h.ballot.length} on the ballot`} with ${h.ballot[h.ballot.length - 1].pct}% of the vote.`, "big", "sunny");
+      car.retired.hofYear = car.year + 4 + h.ballot.length;
+      L.memory(car, "hof", { kind: "end", title: "Hall of Fame", head: `${car.p.name}, Hall of Famer, class of ${car.retired.hofYear}`, text: "A bronze plaque, a speech you rewrote eleven times, and a front row full of people who got you here.", stats: `Hall of Fame score ${h.score}`, gold: true });
       car.scenes.push({ id: "hof" });
-    }
+    } else if (h.eligible && h.ballot.length) news(car, `The Hall of Fame vote: ${h.ballot.map((b, i) => `year ${i + 1}, ${b.pct}%`).join("; ")}. ${h.ballot[h.ballot.length - 1].pct >= 5 ? "Five years on the ballot ran out." : "Off the ballot."} 75% gets you in.`, "story", "priya");
     return car.retired;
   }
 
@@ -1091,6 +1182,9 @@
   function offseason(car) {
     for (const [k] of RATINGS) if (k !== "dur") { const d = (1.2 + rnd(car.seed + "|off|" + car.year + k)() * 1.6) * ageF(car.age); car.r[k] = clamp(Math.round((car.r[k] + d * clamp((car.cap[k] - car.r[k]) / 10, 0, 1)) * 100) / 100, 20, car.cap[k]); }
     if (car.age >= 32) car.r.spd = clamp(car.r.spd - 1.5, 20, 80); // legs go first (the sim's speed only)
+    // then the bat: from 33 on, Contact, Power and Eye slip a little more each winter (the scouts' tools and the
+    // simulated at-bats; the swing you take yourself is always your own)
+    if (car.age >= 33) for (const k of ["con", "pow", "eye"]) car.r[k] = clamp(Math.round((car.r[k] - (car.age - 32) * 0.45) * 100) / 100, 20, 80);
     car.form = car.perks && car.perks["ls-vacation"] ? 0.2 : 0;
     car.flags = { injCD: 0, gerald: car.flags.gerald, met: car.flags.met, hometown: car.flags.hometown, field: car.flags.field, scholar: car.flags.scholar, ball: car.flags.ball, farewell: car.flags.farewell, demoted: car.flags.demoted, bounce: car.flags.bounce, signature: car.flags.signature, feud: car.flags.feud };
     car.injury = null; car.recent = []; if (car.rival) car.rival.stats = blank();
@@ -1121,6 +1215,9 @@
     L.sponsorSeason(car);
     startSeason(car);
     news(car, `Spring training: ${car.p.name} opens the ${car.year} season with the ${car.season.team}.`, "story");
+    // a prospect who stalls: the organization lets go
+    const lvi = LV[car.level].i;
+    if (car.age >= 31 || (car.age >= 26 && lvi <= LV.AA.i && s.ops < 0.62) || (car.age >= 28 && s.ops < 0.68)) release(car, "minors");
     return "minors";
   }
 
@@ -1157,6 +1254,9 @@
     if (!car.dx || car.dx.cons == null) car.dx = Object.assign({}, PERSONA[car.p.personality] || PERSONA.grinder, car.dx || {});
     if (car.crew && !car.crew.coach) car.crew.coach = ST.person(rnd(`${car.seed}|coach|${car.crewKey}`));
     L.people(car); if (car.rival && car.rival.rel == null) car.rival.rel = -10;
+    // playtest rounds 20-21: the renamed rival pitch, minor league options, and the old ace kind
+    if (car.options == null) car.options = 3;
+    if (car.people.ace && car.people.ace.kind === "Splitter closer") car.people.ace.kind = "Splitter specialist";
     if (car.people.ace && !car.people.ace.school) car.people.ace.school = COLLEGES.find((c) => c.id !== car.college).id;
     if (car.club && car.people.ace.level === "COL") L.aceStep(car, "draft");
     if (!car.crew && car.season) setCrew(car); else L.meetPros(car);
@@ -1201,7 +1301,7 @@
       const nx = next(car);
       if (nx.k === "scene") { car.scenes.shift(); continue; }
       if (nx.k === "choice") { const ch = nx.ev.choices; resolve(car, nx.ev.id, nx.ev.id === "school" ? ch[ch.length - 1][0] : ch[0][0]); continue; }
-      if (nx.k === "offers") { answerOffer(car, nx.kind === "fa" ? 0 : nx.kind === "spons" ? "yes" : nx.kind === "ext" ? "yes" : "take"); continue; }
+      if (nx.k === "offers") { answerOffer(car, nx.kind === "fa" || nx.kind === "rel" ? 0 : nx.kind === "spons" ? "yes" : nx.kind === "ext" ? "yes" : "take"); continue; }
       if (nx.k === "draft") { drafted(car, o.club || "SEA"); continue; }
       if (nx.k === "showcaseEnd") { endShowcase(car); continue; }
       if (nx.k === "seasonEnd") { endSeason(car); continue; }
@@ -1220,13 +1320,14 @@
     if (o.kind === "arb") return L.arbAnswer(car, k, H);
     if (o.kind === "ext") return L.extAnswer(car, k, H);
     if (o.kind === "fa") return L.faAnswer(car, Number(k) || 0, H, tradeTo);
+    if (o.kind === "rel") return relAnswer(car, k);
     return null;
   }
 
   const api = { VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, moment, rules, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
-    startDebut, finishDebut, exportCode, importCode, summary, simGames, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
+    startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
   L.bind(api);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareer = api;

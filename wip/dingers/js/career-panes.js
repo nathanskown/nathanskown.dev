@@ -39,7 +39,7 @@
     return `<section class="cr-box" aria-labelledby="crRdy"><h3 class="cr-h3" id="crRdy">Promotion readiness <small>${esc(nxt)}</small></h3>
       <div class="cr-ready">${meter(Math.min(R.pct, 100), 100, R.pct >= 100 ? "is-go" : "", `${Math.min(R.pct, 100)}% ready for ${nxt}`)}<b>${Math.min(R.pct, 100)}%</b></div>
       <p class="cr-note">${esc(eta)} ${R.games} game${R.games === 1 ? "" : "s"} here. Usually ${R.min} to ${R.max}.</p>
-      <ul class="cr-parts"><li><span>Performance <small>best case: ${esc(R.path)}</small></span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
+      <ul class="cr-parts"><li><span>Performance ${R.games ? `<small>best case: ${esc(R.path)}</small>` : "<small>after your first game here</small>"}</span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
       <h4 class="cr-h4">Objectives</h4><ul class="cr-checks">${R.objs.map((o) => `<li class="${o.done ? "is-done" : ""}"><span aria-hidden="true">${o.done ? "✓" : "○"}</span>${esc(o.t)}<span class="dg-sr">${o.done ? " (done)" : " (to do)"}</span></li>`).join("")}</ul>
       ${R.why.length && R.pct < 100 ? `<h4 class="cr-h4">What's holding you back</h4><ul class="cr-why">${R.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</section>`;
   }
@@ -85,18 +85,29 @@
       <ul class="cr-rates">${L.DEV.map(([k, n, note]) => { const v = Math.round(D[k]); return `<li><span><b>${n}</b><small>${esc(note)}</small></span>${meter(v - 20, 60, "", `${n}: ${v}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
       <p class="cr-note">20 to 80, the scouts' scale. These shape your career: scouting, promotions, contracts, the games you don't play and what the story offers you. They never change the swing you take yourself.</p>
       <h3 class="cr-h3">Where you stand</h3>
-      <ul class="cr-rates">${L.STAND.map(([k, n]) => `<li><span><b>${n}</b><small>${L.word(Sd[k])}</small></span>${meter(Sd[k], 100, "", `${n}: ${Sd[k]} of 100`)}<b class="cr-val">${Sd[k]}</b></li>`).join("")}</ul>
+      <ul class="cr-rates">${L.STAND.filter(([k]) => k !== "lead").map(([k, n]) => `<li><span><b>${n}</b><small>${L.word(Sd[k])}</small></span>${meter(Sd[k], 100, "", `${n}: ${Sd[k]} of 100`)}<b class="cr-val">${Sd[k]}</b></li>`).join("")}</ul>
       ${contract(car)}
+      ${hallTrack(car)}
       <details class="cr-more"><summary>Your tools at the plate</summary><ul class="cr-rates">${C.RATINGS.map(([k, n, note]) => { const v = Math.round(car.r[k]); return `<li><span><b>${n}</b><small>${esc(note)}</small></span>${meter(v - 20, 60, "", `${n}: ${v}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
         <p class="cr-note">Training and experience shape your scouting report. Every swing you take uses standard Dingers timing and power.</p></details>
       ${scout(car)}
       <button type="button" class="dg-btn" data-a="look">Change your look and gear</button>`;
   }
+  // the Hall of Fame tracker: the score so far, and what's left
+  function hallTrack(car) {
+    if (!car.svc && car.level !== "MLB") return "";
+    const h = L.hofPath(car), s = Math.max(0, Math.round(h.score));
+    return `<h3 class="cr-h3">Hall of Fame watch <small>${s} of ${h.need}</small></h3>${meter(Math.min(s, 100), 100, "", `Hall of Fame score: ${s} of ${h.need}`)}
+      <p class="cr-note">${h.eligible ? (s >= 100 ? "On this pace, the writers vote you in. After you retire, the ballot gets up to five winters, and you need 75% of the vote." : "Eligible, but short. Voters want more.") : "The Hall needs 10 big league seasons first."}</p>
+      ${h.tips.length ? `<ul class="cr-list-plain">${h.tips.map((x) => `<li>${esc(x[0].toUpperCase() + x.slice(1))}.</li>`).join("")}</ul>` : ""}`;
+  }
+  // the card's picture: a batter in the club's colours, drawn in plain shapes (no logos)
+  const batter = (b) => `<svg class="cr-bc-art" viewBox="0 0 100 120" aria-hidden="true" focusable="false"><g fill="${b}"><circle cx="52" cy="22" r="11"/><path d="M40 20h24l-2-6H42z"/><path d="M38 36c4-3 22-3 26 0l4 34-8 2-2 40h-9l-2-30-3 30h-9l1-42-6-2z"/><path d="M62 40l10-8 3 4-10 9z"/></g><path d="M71 33L94 6" stroke="${b}" stroke-width="5" stroke-linecap="round"/></svg>`;
   function card(car) {
     const t = lookOf(myTeam(car)), p = car.p, col = A.fillOf(t.a), m = car.mlb && car.mlb.pa ? car.mlb : car.career, cs = C.slash(m);
     const flip = m.pa ? `${pct(cs.avg)} AVG · ${m.hr} HR · ${m.rbi} RBI${car.mlb && car.mlb.pa ? " in the majors" : ""}` : "Rookie card";
     return `<figure class="cr-bcard" style="--a:${col};--b:${t.b}"><div class="cr-bc-top"><span class="cr-bc-pos">${p.pos}</span><span class="cr-bc-team">${esc(t.name || "")}</span></div>
-      <div class="cr-bc-mid"><span class="cr-bc-num">${esc(p.num)}</span></div>
+      <div class="cr-bc-mid">${batter(t.b || "#15171c")}<span class="cr-bc-num">${esc(p.num)}</span></div>
       <figcaption><b>${esc(p.name)}</b>${p.nick ? `<i>"${esc(p.nick)}"</i>` : ""}<small>${flip}</small></figcaption></figure>
       <dl class="cr-bio"><div><dt>Bats / Throws</dt><dd>${p.bats === "S" ? "Switch" : p.bats} / ${p.throws}</dd></div><div><dt>Height</dt><dd>${feet(p.height)}, ${ST.BUILDS[p.build].toLowerCase()}</dd></div>
       <div><dt>Hometown</dt><dd>${esc(p.town || "Somewhere")}</dd></div><div><dt>College</dt><dd>${esc(C.COL[car.college].name)}</dd></div>
@@ -106,11 +117,12 @@
   }
   function contract(car) {
     const c = car.contract;
-    if (!c) return car.level === "COL" ? "" : `<h3 class="cr-h3">Pay</h3><p class="cr-note">Minor league salary: ${cash(C.SALARY[car.level])} a season.${car.draft && car.draft.bonus ? ` Signing bonus: ${C.money(car.draft.bonus)}.` : ""}</p>`;
+    const opt = car.svc < 5 && car.level !== "COL" ? ` Minor league options left: ${car.options == null ? 3 : car.options} (each one lets the club send you down without losing you).` : "";
+    if (!c) return car.level === "COL" ? "" : `<h3 class="cr-h3">Pay</h3><p class="cr-note">${car.mlDeal ? "Minor league deal" : "Minor league salary"}: ${cash(C.SALARY[car.level])} a season.${car.draft && car.draft.bonus && !car.mlDeal ? ` Signing bonus: ${C.money(car.draft.bonus)}.` : ""}${opt}</p>`;
     return `<h3 class="cr-h3">Contract</h3><dl class="cr-bio"><div><dt>Club</dt><dd>${esc(clubFull(c.club))}</dd></div><div><dt>Salary</dt><dd>${C.money(c.salary)} a year</dd></div>
       <div><dt>Years left</dt><dd>${c.left}${c.years > 1 ? ` of ${c.years}` : ""}</dd></div>${c.role ? `<div><dt>Role</dt><dd>${esc(c.role)}</dd></div>` : ""}
       ${(c.inc || []).length ? `<div><dt>Bonuses</dt><dd>${c.inc.map((x) => `${esc(x.t)}: ${C.money(x.pay)}`).join("; ")}</dd></div>` : ""}</dl>
-      <p class="cr-note">${car.svc < 3 ? `Near the league minimum until arbitration, ${3 - car.svc} season${3 - car.svc === 1 ? "" : "s"} away.` : car.svc < 5 ? `Arbitration years. Free agency after ${5 - car.svc} more season${5 - car.svc === 1 ? "" : "s"}.` : "Free agency is open to you whenever a contract runs out."}</p>`;
+      <p class="cr-note">${car.svc < 3 ? `Near the league minimum until arbitration, ${3 - car.svc} season${3 - car.svc === 1 ? "" : "s"} away.` : car.svc < 5 ? `Arbitration years. Free agency after ${5 - car.svc} more season${5 - car.svc === 1 ? "" : "s"}.` : "Free agency is open to you whenever a contract runs out."}${opt}</p>`;
   }
   function scout(car) {
     const rows = Object.entries(car.scout).filter(([, s]) => s.seen >= 3).sort((a, b) => b[1].seen - a[1].seen), w = C.weakness(car);
@@ -133,7 +145,7 @@
     const rec = [pr.hGame && `Most hits in a game: ${pr.hGame.v} (${pr.hGame.y})`, pr.hrGame && `Most homers in a game: ${pr.hrGame.v} (${pr.hrGame.y})`, pr.rbiGame && `Most RBI in a game: ${pr.rbiGame.v} (${pr.rbiGame.y})`, pr.longHR && `Longest homer: ${pr.longHR.d} feet (${pr.longHR.y})`, pr.streak && pr.streak.v >= 3 && `Longest hitting streak: ${pr.streak.v} featured games`, pr.hrSeason && `Most homers in a big league season: ${pr.hrSeason}`].filter(Boolean);
     return `<div class="cr-scroll"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">No games yet</td></tr>`}</tbody>
       <tfoot>${tr("Total", "All", car.career)}${m.pa ? tr("Majors", "MLB", m) : ""}${ps.pa ? tr("October", "Post", ps) : ""}</tfoot></table></div>
-      <p class="cr-note">${car.career.bb} walks, ${car.career.k} strikeouts, ${car.career.sb} steals, ${car.career.d} doubles, ${car.career.t} triples. Featured games and the simulated games between them both count.</p>
+      <p class="cr-note">${[[car.career.bb, "walk"], [car.career.k, "strikeout"], [car.career.sb, "steal"], [car.career.d, "double"], [car.career.t, "triple"]].map(([n, w]) => `${n} ${w}${n === 1 ? "" : "s"}`).join(", ")}. Featured games and the simulated games between them both count.</p>
       ${splits(car)}${rec.length ? `<h3 class="cr-h3">Personal records</h3><ul class="cr-list-plain">${rec.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
   }
   function splits(car) {
@@ -171,7 +183,7 @@
     const row = (x, extra) => `<li><span><b>${esc(x.name)}</b><small>${esc(x.role)}${extra ? ` · ${extra}` : ""}</small>${(x.notes || []).length ? `<small class="cr-memo">${esc(x.notes[0].t)} (${x.notes[0].y})</small>` : ""}</span><span class="cr-rel ${x.rel >= 25 ? "is-good" : x.rel <= -25 ? "is-bad" : ""}">${L.relWord(x.rel || 0)}</span></li>`;
     if (cr.mgr) rows.push(`<li><span><b>${esc(cr.mgr)}</b><small>${car.level === "COL" ? "Head coach" : "Manager"} · ${esc(car.crewTeam || "")}</small></span><span class="cr-rel">${car.trust >= 1 ? "Believes in you" : car.trust <= -1 ? "Unsure" : "Watching"}</span></li>`);
     const a = P.ace, h = a.h2h;
-    rows.push(row(a, `${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()}, ${C.LV[a.level].name} · you're ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}`));
+    rows.push(row(a, `${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()}, ${C.LV[a.level].name} · ${h.pa ? `you're ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}${h.ab ? "" : `, ${h.pa} PA`}` : "you haven't faced him yet"}`));
     if (car.rival) rows.push(row({ name: car.rival.name, role: "Draft-class rival", rel: car.rival.rel, notes: [] }, `${C.POS_NAME[car.rival.pos]} · ${C.LV[car.rival.level].name}${car.rival.club ? `, ${esc(TM.byId[car.rival.club] ? TM.byId[car.rival.club].name : "")}` : ""}`));
     for (const k of ["roomie", "coach", "colMate", "kid", "agent", "skeptic"]) if (P[k]) rows.push(row(P[k], k === "roomie" && P[k].quirk ? `${P[k].quirk}` : k === "colMate" && P[k].club ? `now with the ${esc(TM.byId[P[k].club] ? TM.byId[P[k].club].name : "")}, ${C.LV[P[k].level] ? C.LV[P[k].level].name : ""}` : ""));
     return `<ul class="cr-people">${rows.join("")}</ul><p class="cr-note">People remember. How you treat them changes what they say about you, and what happens next.</p>`;
@@ -179,10 +191,10 @@
   function shop(car, ui) {
     const cat = ui.sub.shop || "equip", items = L.SHOP.filter((x) => x.cat === cat), ask = ui.buyAsk;
     const why = { owned: "Owned", later: "Later", cash: "Can't afford" };
-    return `${sub("shop", L.CATS, cat)}<p class="cr-note">Bank: <b>${cash(car.cash)}</b>. ${car.level === "COL" ? "College players can't be paid: summer-job money buys the small stuff." : "Game money only, earned by playing. Nothing here costs real money."}</p>
+    return `${sub("shop", L.CATS, cat)}<p class="cr-note">Bank: <b>${cash(car.cash)}</b>. ${car.level === "COL" ? "College money is small for now: a summer job and a local NIL deal or two buy the small stuff." : "Game money only, earned by playing. Nothing here costs real money."}</p>
       <ul class="cr-shop">${items.map((it) => { const st = L.canBuy(car, it), sure = ask === it.id;
         return `<li${sure ? ' class="is-ask"' : ""}><span><b>${esc(it.name)}</b><small>${esc(it.note)}${it.kind === "season" ? " · this season" : it.kind === "repeat" ? " · any time" : ""}${st === "later" ? ` · unlocks at ${esc(C.LEVELS[it.lv].name)}` : ""}</small></span>
-        ${sure ? `<span class="cr-ask"><button type="button" class="dg-btn is-go" data-a="buy" data-v="${it.id}">Buy for ${cash(it.cost)}</button><button type="button" class="dg-btn" data-a="buyNo">Cancel</button></span>` : `<button type="button" class="dg-btn" data-a="buyAsk" data-v="${it.id}"${st === "ok" ? "" : " disabled"}>${st === "ok" ? (it.cost ? cash(it.cost) : "Free") : why[st] || "–"}</button>`}</li>`; }).join("")}</ul>
+        ${sure ? `<span class="cr-ask"><button type="button" class="dg-btn is-go" data-a="buy" data-v="${it.id}">Buy for ${cash(it.cost)}</button><button type="button" class="dg-btn" data-a="buyNo">Cancel</button></span>` : `<button type="button" class="dg-btn" data-a="buyAsk" data-v="${it.id}"${st === "ok" ? "" : " disabled"}>${st === "ok" ? (it.cost ? cash(it.cost) : "Free") : `${why[st] || "–"}${it.cost && st !== "owned" ? ` · ${cash(it.cost)}` : ""}`}</button>`}</li>`; }).join("")}</ul>
       <p class="cr-note" id="crShopMsg" role="status">${esc(ui.shopMsg || "")}</p>`;
   }
   function bank(car) {
