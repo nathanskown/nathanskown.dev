@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-17T04:20:37+00:00",
+ "updated": "2026-12-17T13:47:14+00:00",
  "items": [
+  {
+   "at": "2026-12-17T13:46:56+00:00",
+   "msg": "Fix Dingers graphics recovery, fence clearance, scoring and mobile controls, refine broadcast and defensive play"
+  },
   {
    "at": "2026-12-17T04:20:20+00:00",
    "msg": "Add cross-field replays, walk-off reactions, runner-aware scoring graphics and adaptive park detail"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-16T19:14:51+00:00",
    "msg": "Dingers: stabilize pitch trails, refine field and gear, clarify swing timing and simulated odds"
-  },
-  {
-   "at": "2026-12-16T19:04:06+00:00",
-   "msg": "Rebuild Dingers faces, fit printed uniforms to moving players and light the scoreboard"
   }
  ]
 }
