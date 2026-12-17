@@ -92,11 +92,11 @@
   /* ---------- trophies ---------- */
   const TROPHIES = [
     ["firstHit", "First pro hit", "Get a hit in pro ball"], ["firstHR", "First pro homer", "Hit one out in pro ball"],
-    ["threeHit", "Three-hit night", "Three hits in one game"], ["twoHR", "Two out", "Two homers in one game"],
+    ["threeHit", "Three-hit night", "Three hits in one game"], ["twoHR", "Two-homer night", "Two homers in one game"],
     ["walkoff", "Walk-off", "End a game with your bat"], ["slam", "Grand slam", "Clear the bases"],
     ["cycle", "The cycle", "Single, double, triple and homer in one game"], ["potw", "Player of the Week", "Earn a weekly award"],
     ["allstar", "All-Star", "Make a minor league All-Star team"], ["mvp", "League MVP", "Win a league's MVP"],
-    ["roy", "Rookie of the Year", "Win it in your first pro season"], ["aa", "All-American", "Dominate the college showcase"],
+    ["roy", "Minor league Rookie of the Year", "Win it in your first pro season"], ["aa", "All-American", "Dominate the college showcase"],
     ["first", "First-rounder", "Get drafted in the first round"], ["holdout", "Hold-out artist", "Win a contract standoff"],
     ["hr20", "Twenty", "20 homers in a season"], ["avg300", "Three hundred", "Hit .300 over a full season"],
     ["top10", "Top-10 prospect", "Crack the top 10"], ["show", "The Show", "Reach the big leagues"],
@@ -134,7 +134,7 @@
     { id: "dressup", once: true, when: (c) => pro(c) && c.proGames >= 2,
       make: () => ({ title: "Rookie dress-up day", text: "It's a road trip tradition: the rookies wear costumes on the bus and through the airport. The veterans have left three choices in your locker.", choices: [["hotdog", "The giant hot dog", "A classic. Mustard included"], ["sumo", "The inflatable sumo suit", "Will not fit through the bus door"], ["refuse", "Politely refuse", "Bold move, rookie"]] }),
       pick: (k, H) => { if (k === "refuse") { H.chem(-1); H.news(`${H.nm} refused to dress up for rookie day. The veterans have hidden every one of ${H.nm}'s left shoes.`); } else { H.chem(1); H.fans(3); H.news(k === "hotdog" ? `${H.nm} walked through the airport dressed as a giant hot dog. A child asked for an autograph "from the hot dog."` : `${H.nm} got stuck in the bus door in an inflatable sumo suit for eleven minutes. Teammates rate the day "perfect."`); } } },
-    { id: "bus", cd: 12, when: pro,
+    { id: "bus", cd: 12, when: (c) => pro(c) && c.level !== "MLB", // big league clubs fly
       make: (c) => ({ title: "Bus trouble", text: `It's 2:40 a.m. on the highway and the bus just made a noise like a dying trombone. You're stuck for at least three hours. ${c.crew.mate} is already asleep on the floor.`, choices: [["sing", "Lead a sing-along", `Opening number: "${c.p.song}"`], ["sleep", "Sleep in the luggage rack", "Surprisingly comfortable"], ["waffle", "Walk to the waffle place", "It's a mile. It's open all night"]] }),
       pick: (k, H) => { if (k === "sing") { H.chem(1); H.news(`The ${H.team} bus broke down at 2:40 a.m. and ${H.nm} led a 90-minute sing-along. Reviews are mixed.`); } else if (k === "sleep") { H.form(0.1); H.news(`${H.nm} slept through a three-hour bus breakdown in the luggage rack and woke up "never better."`); } else { H.fans(4); H.form(-0.05); H.news(`${H.nm} walked a mile to an all-night waffle place during a bus breakdown and came back with 40 waffles. Legend.`); } } },
     { id: "bobble", once: true, when: (c) => pro(c) && c.fans >= 35,
@@ -204,17 +204,20 @@
   // after a game: maybe one choice, maybe a news item. x: the game's line, plus extras
   function afterGame(car, x, r, H) {
     const t = car.crewInfo, s = car.crew;
-    if (r() < 0.3) {
-      const col = car.level === "COL", pool = col ? COLLEGE_FLAVOR : FLAVOR, seen = car.flavor || (car.flavor = []);
-      const ok = pool.map((f, i) => i).filter((i) => !seen.includes((col ? "c" : "p") + i));
-      if (ok.length) { const i = pick(r, ok); seen.push((col ? "c" : "p") + i); if (seen.length > (col ? 2 : 9)) seen.shift(); H.news(pool[i](car, t, s), "fun"); }
+    // the odd little news item: minor league life (and college), not the big leagues. Each one at most twice a career
+    if (r() < 0.18 && car.level !== "MLB") {
+      const col = car.level === "COL", pool = col ? COLLEGE_FLAVOR : FLAVOR, seen = car.flavor || (car.flavor = []), used = car.flavorN || (car.flavorN = {});
+      const ok = pool.map((f, i) => i).filter((i) => !seen.includes((col ? "c" : "p") + i) && (used[(col ? "c" : "p") + i] || 0) < 2);
+      if (ok.length) { const i = pick(r, ok), id = (col ? "c" : "p") + i; seen.push(id); used[id] = (used[id] || 0) + 1; if (seen.length > (col ? 2 : 9)) seen.shift(); H.news(pool[i](car, t, s), "fun"); }
     }
     if (car.pending.length || car.offers || r() > 0.38 || car.cool.anyEvent > car.n) return;
-    const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && safe(e, car, x));
+    // no story more than four times a career (fewer if it says so), some only once per level
+    const times = car.evN || (car.evN = {}), atLv = car.evLv || (car.evLv = {});
+    const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && (times[e.id] || 0) < (e.max || 4) && !(e.perLevel && atLv[e.id] === car.level) && safe(e, car, x));
     if (!ok.length) return;
     const fresh = ok.filter((e) => !car.seen[e.id]), e = pick(r, fresh.length && r() < 0.7 ? fresh : ok), m = e.make(car, r);
     car.cool.anyEvent = car.n + 1; // never two games in a row
-    car.seen[e.id] = 1; car.cool[e.id] = car.n + (e.cd || 999);
+    car.seen[e.id] = 1; car.cool[e.id] = car.n + (e.cd || 999); times[e.id] = (times[e.id] || 0) + 1; atLv[e.id] = car.level;
     car.pending.push({ id: e.id, story: true, title: m.title, text: m.text, choices: m.choices, data: m.data });
   }
   function resolve(car, ev, k, H, r) { const e = EVENTS.find((x) => x.id === ev.id); if (e) e.pick(k, H, car, ev, r); }

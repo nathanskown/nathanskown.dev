@@ -1304,3 +1304,14 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   .cr-scene-txt {font-size:14px;line-height:1.35}
   .cr-scene-dots {display:none}
 }
+/* Career round 20-21: card art, offer tags */
+.cr-bc-mid { position: relative; overflow: hidden; }
+.cr-bc-art { position: absolute; inset: 8% 10% 0; width: 80%; height: 92%; opacity: .5; }
+.cr-bc-mid .cr-bc-num { position: relative; }
+.cr-tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #ffd34d; color: #15171c; font: 800 var(--fs-xs)/1.4 var(--display); text-transform: uppercase; letter-spacing: calc(.06em*var(--ls,1)); }
+/* the Career hub keeps one height on every tab, so a short tab (the Hall) doesn't drop to the bottom and jump */
+.dg-career:not(.is-scene):not(.is-look) .cr-card:has(.cr-tabs) { height: calc(100% - 12px); }
+@media (min-width:900px) and (min-aspect-ratio:1/1) {
+  .dg-career:not(.is-scene) .cr-card { width: min(56vw, 660px); max-width: none; }
+}
+.cr-deal-club, .cr-head h2, .cr-bc-team { overflow-wrap: anywhere; }

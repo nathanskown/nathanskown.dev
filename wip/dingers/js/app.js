@@ -307,7 +307,7 @@
     $("homeRival").hidden = !rival;
     if (rival) $("homeRival").textContent = rival.no === n ? `A friend scored ${rival.pts} on today's jam. Beat it.` : `A friend scored ${rival.pts} on No. ${rival.no}.`;
     const day = store.days[k];
-    $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? "Continue today's game" : "Play today's challenge";
+    $("playBtn").textContent = day && day.done ? `Today's result: ${day.pts} pts` : day && day.log.length ? `Continue today's game${day.gs && !day.gs.over ? ` · ${day.gs.outs} out${day.gs.outs === 1 ? "" : "s"}, ${S.countStr(day.gs)} count` : ""}` : "Play today's challenge";
     const y = addDays(k, -1), yd = store.days[y];
     $("yestBtn").textContent = yd && yd.done ? `Yesterday's result: ${yd.pts} pts` : yd && yd.log.length ? "Continue yesterday's challenge" : "Play yesterday's challenge";
     renderHeld();
@@ -859,8 +859,8 @@
     const want = ap ? ap.want : cur.ab && cur.ab.s === 2 && cur.power ? "contact" : null;
     const nudge = live && game.mode !== "tutorial" && !!want && swingName() !== want;
     if (cur.top) { $("pTypes").querySelectorAll("button").forEach((b) => { b.disabled = !live; }); $("pad").classList.toggle("is-off", !live); }
-    else $("sitQ").hidden = !ap;
-    if (ap) $("sitQ").innerHTML = `${esc(ap.q)}${isInn() ? "" : " <b>+15 if you pick it</b>"}`;
+    else $("sitQ").hidden = !ap || !live; // the hint waits between pitches, never mid-pitch
+    if (ap) $("sitQ").innerHTML = `${esc(ap.q)}${isInn() ? "" : " <b>Pick it: +15 bonus points if the swing gets the job done.</b>"}`;
     document.querySelectorAll(".dg-swb").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.swing === swingName())); b.disabled = !live;
       const n = nudge && b.dataset.swing === want; b.classList.toggle("is-nudge", n);
@@ -1141,6 +1141,8 @@
       const board = { big: call.toUpperCase(), sub: (r.kind === "HR" ? call + " · " + sub : sub).toUpperCase(), dinger: r.kind === "HR" && !top };
       cur.boardPayload=board;
     }
+    // the batter tag shows the new out count as soon as the at-bat ends, not at the next pitch
+    if (!top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1} · ${cur.out.gs.outs} out${cur.out.gs.outs === 1 ? "" : "s"}`;
     cur.deep = !top && !derby && cur.bb?.dur && !cur.bb.ground && !cur.bb.foul && r.dist >= 235;
     if (top) { // the home crowd is on your side
       if (r.hit || r.kind === "BB") SND.play("groan");
@@ -1675,7 +1677,7 @@
     const what = i.left ? "left mid-pitch: taken" : i.action === "take" ? (r.kind === "B" || r.kind === "BB" ? "taken for a ball" : "taken for a strike") : r.kind === "SW" || r.kind === "K" ? `swung through, ${r.timingWord.toLowerCase()}` : r.kind === "F" ? `fouled off, ${r.timingWord.toLowerCase()}` : `${r.timingWord.toLowerCase()}: ${r.label.toLowerCase()}`;
     const bonus = (r.read ? ` · read it +${r.read}` : "") + (r.smart ? ` · smart swing +${r.smart}` : "");
     const pts = e.pts - tieOf([e]);
-    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what + bonus)}</span><b>${pts ? "+" + pts : "0"}</b></li>`;
+    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.count ? `${e.ab.count} · ` : ""}${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what + bonus)}</span><b>${pts ? "+" + pts : "0"}</b></li>`;
   }
   // one practical tip from the batter's last pitches
   function tipFor(pa) {
