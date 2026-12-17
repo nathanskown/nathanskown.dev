@@ -367,6 +367,7 @@
     const J = ((h % 2001) / 1000) - 1, J2 = (((h >>> 11) % 1001) / 1000);
     let ev = (power ? 58 + 56 * Math.pow(Math.min(1, q), 1.8) : 64 + 40 * Math.pow(Math.min(1, q), 1.5)) - late * 0.12 - 9 * J2 * J2;
     let la = (power ? 17 : 9) + J * (power ? 30 : 27) * (1 - 0.25 * qt * qt) + (lift ? (under + LIFT) * 25 : under * (under > 0 ? 25 : 22)) + (p.z - 0.5) * 5 - early * 0.16 + late * 0.05 - (1 - qt) * 8;
+    if (ab.evAdd) ev += ab.evAdd; // Career mode only: your power rating (nothing else ever sets it)
     if (lift) { ev -= LIFT_EV; la += LIFT_HI * clamp((p.z - 0.45) / 0.4, 0, 1); }
     const read = (ab.v || 1) >= 3 && !!inp.sit && inp.sit === P.fam; // rules v3: the right guess squares it up better
     if (read) ev *= readEV(ab, P.fam);

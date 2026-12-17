@@ -229,3 +229,32 @@ for(const mirror of [false,true]) {
       if(runners[1]) { assert.equal(o.gs.runners[2],r.dist>=300?1:0); moved+=o.gs.runners[2]; }
     } }
   console.log({deepFlies:n,high,liner,moved}); assert(n>100 && high>10 && moved>10); }
+
+// Career mode (career.js): a whole climb, college showcase to the first big league at-bat, ends without errors, and
+// the at-bats it plays use sim.js's own rules (power only adds what the rating says; nothing ends the game early).
+{ const C = require("../wip/dingers/js/career.js");
+  for (const [seed, skill, style] of [["t1", 40, "power"], ["t2", 120, "speed"]]) {
+    const car = C.newCareer({ name: "Test Player", num: 7, bats: "S", pos: "SS", town: "Springfield", style, college: "LKS", seed }, Date.UTC(2026, 11, 17));
+    const r = S.rng("career-test|" + seed); let steps = 0, pas = 0;
+    const playPA = (g) => { const sc = C.moment(car, g); let gs = S.newState(sc); const log = []; let k = 0;
+      while (!gs.over && k++ < 40) { const ab = C.rules.nextAB(sc, gs); assert.equal(ab.evAdd, sc.boost.ev);
+        const inp = { action: r() < 0.25 && ab.s < 2 ? "take" : "swing", dt: Math.round((r() + r() + r() - 1.5) * skill), under: (r() - 0.45) * 0.6, side: (r() - 0.5) * 0.6, power: true, lift: false, sit: null, touch: true };
+        const o = C.rules.play(sc, gs, ab, inp); assert(o.gs.over === !!(o.res.paEnd || o.res.walkoff)); assert.equal(o.gs.them, sc.them); log.push({ ab, inp, res: o.res }); gs = o.gs; }
+      assert(gs.over); pas++; C.recordPA(car, sc, gs, log); };
+    while (steps++ < 4000) { const nx = C.next(car);
+      if (nx.k === "choice") { C.resolve(car, nx.ev.id, nx.ev.choices[nx.ev.choices.length - 1][0]); continue; }
+      if (nx.k === "draft") { C.drafted(car, "SEA"); continue; }
+      if (nx.k === "showcaseEnd") { C.endShowcase(car); continue; }
+      if (nx.k === "seasonEnd") { C.endSeason(car); assert(car.age < 32, "never called up"); continue; }
+      if (nx.k === "callup") { playPA(C.startDebut(car)); C.finishDebut(car); continue; }
+      if (nx.k === "done") break;
+      const g = C.startGame(car); while (g.i < C.PAS) (g.i % 2 ? C.simPA(car, g) : playPA(g)); C.finishGame(car); C.train(car, "con"); }
+    const s = C.slash(car.career);
+    assert(car.stage === "done" && car.draft.pick >= 1 && car.draft.pick <= 600 && car.club === "SEA");
+    assert(Number.isFinite(s.ops) && car.career.g > 100 && car.seasons.length >= 3);
+    for (const k of Object.keys(car.r)) assert(car.r[k] >= 20 && car.r[k] <= 83, k);
+    console.log({ career: seed, pick: car.draft.pick, debutAge: car.age, seasons: car.seasons.length, ops: Math.round(s.ops * 1000) / 1000, played: pas });
+  }
+  // every big league club has its four real affiliates, and every short name is unique within a level
+  for (const lv of ["A", "A+", "AA", "AAA"]) { const ids = C.CLUBS.map((c) => C.affiliate(c, lv).id); assert.equal(new Set(ids).size, 30, lv); }
+}
