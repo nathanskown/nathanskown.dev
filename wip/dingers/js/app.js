@@ -701,7 +701,7 @@
   /* ---------- the derby's menu, leaderboard and sharing ---------- */
   // a friend's link (?derby=<their score>) opens the menu with the score to beat. Kept for this visit only
   let beat = null, boardTab = "today", boardData = null;
-  const derbyUrl = (n) => `https://nathanskown.dev/dingers/?derby=${n}`;
+  const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}`;
   function openDerby() {
     const date = today(), d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : null, pk = parkOf(PIT.derby.daily(date)), best = store.derbyParks || {};
     $("dkBeat").hidden = beat == null; if (beat != null) $("dkBeat").innerHTML = `A friend scored <b>${beat}</b>. Beat it.`;
