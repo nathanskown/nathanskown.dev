@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=941f5b12">
+<link rel="stylesheet" href="css/dingers.css?v=14debc21">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -63,7 +63,10 @@
     <div class="dg-card dg-menu">
       <button type="button" class="dg-cta" id="playBtn">Play today's challenge</button>
       <button type="button" class="dg-btn dg-yest" id="yestBtn">Play yesterday's challenge</button>
-      <button type="button" class="dg-btn dg-career-btn" id="careerBtn">Career <small>New · college to the Hall of Fame</small></button>
+      <div class="dg-career-row">
+        <button type="button" class="dg-btn dg-career-btn" id="careerBtn">Career <small>New · college to the Hall of Fame</small></button>
+        <button type="button" class="dg-btn" id="careerSlotsBtn" aria-haspopup="dialog" aria-controls="careerSlots">My careers</button>
+      </div>
       <div class="dg-held" id="held" hidden><button type="button" class="dg-btn" id="heldInn" hidden></button><button type="button" class="dg-btn" id="heldDerby" hidden></button></div>
       <div class="dg-menu-2 dg-modes">
         <button type="button" class="dg-btn dg-mode" id="innBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.5v7M9 12h6" /></svg><span>Three innings</span></button>
@@ -288,6 +291,12 @@
 
 <div class="dg-wipe" id="wipe" aria-hidden="true"><div class="dg-wipe-a"></div><div class="dg-wipe-b"></div><p class="dg-wipe-t" id="wipeT"></p></div>
 
+<dialog class="dg-dialog" id="careerSlots" aria-labelledby="careerSlotsTitle">
+  <h2 id="careerSlotsTitle">My careers</h2>
+  <p>Keep three players on this device. Pick an empty slot to start fresh or continue a saved career.</p>
+  <div id="careerSlotList"></div>
+  <form method="dialog"><button type="submit" class="dg-btn">Back</button></form>
+</dialog>
 <dialog class="dg-dialog" id="training" aria-labelledby="trainH">
   <form method="dialog" class="dg-lab">
     <h2 id="trainH">Training center</h2>
@@ -425,30 +434,30 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=941f5b12"></script>
-<script src="js/sim.js?v=941f5b12"></script>
-<script src="js/pitching.js?v=941f5b12"></script>
-<script src="js/innings.js?v=941f5b12"></script>
-<script src="js/career-story.js?v=941f5b12"></script>
-<script src="js/career-events.js?v=941f5b12"></script>
-<script src="js/career-world.js?v=941f5b12"></script>
-<script src="js/career-life.js?v=941f5b12"></script>
-<script src="js/career.js?v=941f5b12"></script>
-<script src="js/teams.js?v=941f5b12"></script>
-<script src="js/engine.js?v=941f5b12"></script>
-<script src="js/animation.js?v=941f5b12"></script>
-<script src="js/baserunning.js?v=941f5b12"></script>
-<script src="js/broadcast.js?v=941f5b12"></script>
-<script src="js/fielding.js?v=941f5b12"></script>
-<script src="js/camera.js?v=941f5b12"></script>
-<script src="js/world.js?v=941f5b12"></script>
-<script src="js/field.js?v=941f5b12"></script>
-<script src="js/crack.js?v=941f5b12"></script>
-<script src="js/sound.js?v=941f5b12"></script>
-<script src="js/presentation.js?v=941f5b12"></script>
-<script src="js/storage.js?v=941f5b12"></script>
-<script src="js/app.js?v=941f5b12"></script>
-<script src="js/career-panes.js?v=941f5b12"></script>
-<script src="js/career-ui.js?v=941f5b12"></script>
+<script src="js/parks.js?v=14debc21"></script>
+<script src="js/sim.js?v=14debc21"></script>
+<script src="js/pitching.js?v=14debc21"></script>
+<script src="js/innings.js?v=14debc21"></script>
+<script src="js/career-story.js?v=14debc21"></script>
+<script src="js/career-events.js?v=14debc21"></script>
+<script src="js/career-world.js?v=14debc21"></script>
+<script src="js/career-life.js?v=14debc21"></script>
+<script src="js/career.js?v=14debc21"></script>
+<script src="js/teams.js?v=14debc21"></script>
+<script src="js/engine.js?v=14debc21"></script>
+<script src="js/animation.js?v=14debc21"></script>
+<script src="js/baserunning.js?v=14debc21"></script>
+<script src="js/broadcast.js?v=14debc21"></script>
+<script src="js/fielding.js?v=14debc21"></script>
+<script src="js/camera.js?v=14debc21"></script>
+<script src="js/world.js?v=14debc21"></script>
+<script src="js/field.js?v=14debc21"></script>
+<script src="js/crack.js?v=14debc21"></script>
+<script src="js/sound.js?v=14debc21"></script>
+<script src="js/presentation.js?v=14debc21"></script>
+<script src="js/storage.js?v=14debc21"></script>
+<script src="js/app.js?v=14debc21"></script>
+<script src="js/career-panes.js?v=14debc21"></script>
+<script src="js/career-ui.js?v=14debc21"></script>
 </body>
 </html>

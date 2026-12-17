@@ -10,10 +10,15 @@
   "use strict";
   const C = self.DingersCareer, L = self.DingersCareerLife, W = self.DingersCareerWorld, A = self.DingersApp, S = self.DingersSim, ST = self.DingersCareerStory, P = self.DingersCareerPanes;
   const TM = A.teams, esc = A.esc;
-  const LS = "dingers.career.v1", LSB = "dingers.career.bak", LSH = "dingers.career.hall", LSP = "dingers.career.prefs", LSD = "dingers.career.dev";
+  const ACTIVE = "dingers.career.active", LSH = "dingers.career.hall", LSP = "dingers.career.prefs", LSD = "dingers.career.dev";
   const $ = (id) => document.getElementById(id);
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  let observed = get(LS);
+  // Slot one keeps the original storage keys. Only the Hall and preferences are shared.
+  const slots = ["1","2","3"];
+  const slotKey = (id, key="v1") => "dingers.career." + key + (id === "1" ? "" : "." + id);
+  let active = get(ACTIVE);
+  if (!slots.includes(active)) active = "1";
+  let LS = slotKey(active), LSB = slotKey(active,"bak"), observed = get(LS);
   const put = (k, v) => { try { localStorage.setItem(k, v); if (k === LS) observed = v; return true; } catch (e) { return false; } };
   const json = (k, d) => { try { return JSON.parse(get(k)) || d; } catch (e) { return d; } };
   const DEV = /[?&]careerdev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -106,6 +111,37 @@
   // the scoreboard over the park: your level and the year (the home screen puts its own back when you leave)
   let boardKey = "";
   function boardUp() { if (!A.board) return; boardKey = car ? car.level + car.stage + car.year : ""; A.board(car ? { msg: car.stage === "post" ? "OCTOBER" : C.LV[car.level].short.toUpperCase(), no: String(car.year) } : { msg: "CAREER", no: "NEW" }); }
+  function showSlots() {
+    if (sandbox) return;
+    if (!$("crSaveWarn").hidden) return alert("Save failed. Export your player before switching careers.");
+    $("careerSlotList").innerHTML = slots.map(id => {
+      const raw = get(slotKey(id)), c = decode(raw);
+      const title = c ? esc(c.p.name) : raw ? "Check saved career" : "Start a new career";
+      const detail = c ? [c.year, c.stage === "retired" ? "Retired" : C.LV[c.level].name,
+        c.game ? "Game in progress" : c.n + " featured games"].map(esc).join(" · ") : raw ? "Open recovery options" : "Empty slot";
+      return `<button type="button" class="dg-btn" data-slot="${id}" aria-current="${id === active}">
+        <small>Slot ${id}${id === active ? " · Selected" : ""}</small>
+        <strong>${title}</strong><span>${detail}</span></button>`;
+    }).join("");
+    $("careerSlots").showModal();
+  }
+  $("careerSlotsBtn").onclick = showSlots;
+  $("careerSlotList").onclick = e => {
+    const id = e.target.closest("[data-slot]")?.dataset.slot;
+    if (!slots.includes(id) || sandbox) return;
+    if (!put(ACTIVE,id)) return alert("This browser could not save the selection. Your current career is still open.");
+    $("careerSlots").close();
+    active = id;
+    KEY = LS = slotKey(id);
+    LSB = slotKey(id,"bak");
+    car = load();
+    form = offers = scene = shareView = null;
+    tab = "home"; note = dressedFor = ""; portrait = "full"; draftStep = 0;
+    Object.assign(ui, {sub:{}, buyAsk:null, shopMsg:"", retireAsk:false});
+    $("career").classList.remove("is-scene");
+    homeBtn();
+    open();
+  };
   function open() { view = null; A.setNo("Career"); A.show("career"); dress(); boardUp(); render(); }
   function render() {
     const b = body(); b.scrollTop = 0; $("career").classList.remove("is-look");
@@ -624,6 +660,7 @@
       loadNote = "";
       return open();
     }
+    if (a === "slots") return showSlots();
     if (a === "create") {
       if (loadNote && !form && (!confirm("Start over? The unreadable save will be set aside on this device.") || !put(LS + ".unreadable", get(LS)))) return;
       readLook(); view = "create"; return render(); }
@@ -705,7 +742,7 @@
   });
   function restore(code) {
     const imported = C.importCode(code), c = imported && decode(JSON.stringify(imported)); if (!c) { $("crCodeMsg").textContent = "That code didn't work. Check it was copied whole."; return; }
-    if (car && !confirm("Replace the career on this device with this one? The current one is kept as a backup.")) return;
+    if (car && !confirm("Replace the career in this slot? The current one is kept as a backup.")) return;
     if ((!sandbox && car && !put(LSB, get(LS))) || !put(KEY, JSON.stringify(c))) {
       $("crCodeMsg").textContent = "Could not save the import. Free up space and try again.";
       return;
@@ -715,7 +752,10 @@
   document.addEventListener("change", (e) => {
     if (e.target.id !== "crFileIn" || !e.target.files || !e.target.files[0]) return;
     const f = e.target.files[0]; if (f.size > 4e6) { $("crCodeMsg").textContent = "That file is too big to be a backup."; return; }
-    f.text().then(restore, () => { $("crCodeMsg").textContent = "That file couldn't be read."; });
+    const input = e.target, target = KEY;
+    f.text().then(code => {
+      if (input.isConnected && KEY === target) restore(code);
+    }, () => { if (input.isConnected) $("crCodeMsg").textContent = "That file couldn't be read."; });
   });
   // arrow keys move between the hub's tabs
   document.addEventListener("keydown", (e) => {

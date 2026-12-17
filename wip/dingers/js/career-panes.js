@@ -247,7 +247,8 @@
       <button type="button" class="dg-btn" data-a="restore">Restore this career</button>
       <label class="cr-lbl" for="crFileIn">Restore from a file</label><input id="crFileIn" class="cr-file" type="file" accept=".txt,text/plain">
       ${ui.hasBackup ? `<button type="button" class="dg-btn" data-a="undoBak">Bring back the previous save</button>` : ""}
-      <h3 class="cr-h3">Start over</h3><button type="button" class="dg-btn cr-danger" data-a="wipe">Retire this save and start a new career</button>
+      ${ui.sandbox ? "" : '<button type="button" class="dg-btn" data-a="slots" aria-haspopup="dialog">My careers · Switch or start another</button>'}
+      <h3 class="cr-h3">Start over in this slot</h3><button type="button" class="dg-btn cr-danger" data-a="wipe">Retire this save and start a new career</button>
       ${ui.dev ? devTools(ui) : ""}`;
   }
   // development preview tools (only on a development copy, ?careerdev on this computer): never the real save
