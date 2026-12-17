@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-17T03:35:00+00:00",
+ "updated": "2026-12-17T04:05:31+00:00",
  "items": [
+  {
+   "at": "2026-12-17T04:05:09+00:00",
+   "msg": "Upgrade Dingers broadcast, player animation, Derby records and site integration"
+  },
   {
    "at": "2026-12-17T03:34:20+00:00",
    "msg": "Refine Dingers player motion and cleats, follow runners through hit results"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-16T18:55:16+00:00",
    "msg": "Dingers: refine night lighting, batting sightlines, contact and home run tracking"
-  },
-  {
-   "at": "2026-12-16T17:54:58+00:00",
-   "msg": "Dingers: five display fixes from the play test"
   }
  ]
 }
