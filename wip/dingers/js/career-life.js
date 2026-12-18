@@ -283,7 +283,9 @@
     const F = car.feed || (car.feed = []);
     const key = wording(o.t);
     if (!key || F.some(p=>wording(p.t)===key || (o.template && o.template===p.template))) return false;
-    F.unshift(Object.assign({ id: "post-"+(car.postSerial = (car.postSerial || 0) + 1), n: car.n, y: car.year, likes: 0 }, o));
+    const p = Object.assign({ id: "post-"+(car.postSerial = (car.postSerial || 0) + 1), n: car.n, y: car.year, likes: 0 }, o);
+    p.likes = Math.max(0, Math.round(Number(p.likes) || 0));
+    F.unshift(p);
     if (F.length > 64) F.length = 64;
     return true;
   }

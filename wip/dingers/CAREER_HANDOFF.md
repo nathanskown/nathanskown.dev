@@ -161,6 +161,14 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - Cutscenes with no 3D ballpark behind them (flat mode, no WebGL) show a drawn scene with a slow pan; reduced motion keeps it still. With 3D on, the 3D shot stays the picture.
 - After a mid-season promotion, the home screen's stat line says "At Double-A:" so it isn't mistaken for the whole season.
 
+## Round 24 fixes (repeats and placeholder text)
+- `car.once` holds things that happen once a career. Seasons never reset it (`car.flags` still resets each season); `migrate()` fills it from the current season's flags for older saves. Side-story `scene()` checks it, so the first paycheck, the broadcast booth, Opening Day and Giveaway night show once.
+- Story choices: each of the 10 stories once a career, at most one a season, never in rookie ball, after 4 games, with its own setup line naming the teammate (`setups` in career-journey.js).
+- Local events: 9 small moments, each once a career (`locals` in career-journey.js). Jersey swap once per club; the Double Take nickname once, and never when the player already has a nickname.
+- Slumps: the hitting coach has four ideas (`SLUMP` in career.js), one per sit-down; after four, a slump is a news line.
+- Rival desk: big league hits at 100 and every 500; in the minors "has N hits this season", every 100, at least 45 games apart. Rookie-ball rival games stay inside one complex league.
+- Feed likes are whole numbers. Scouting notes: twice a season at most, never the same opponent twice. The Summer Derby invitation counts your invitations.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

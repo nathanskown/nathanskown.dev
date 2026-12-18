@@ -189,7 +189,7 @@
   }
   // everything a career keeps, at its starting value (also what migrate() fills in for an older save)
   function fresh() {
-    return { form: 0, trust: 0, club: null, lvGames: 0, goal: null, season: null, seasons: [], career: blank(), news: [], pending: [], flags: {}, recent: [], scout: {}, injury: null, training: null,
+    return { form: 0, trust: 0, club: null, lvGames: 0, goal: null, season: null, seasons: [], career: blank(), news: [], pending: [], flags: {}, once: {}, recent: [], scout: {}, injury: null, training: null,
       draft: null, rival: null, live: null, game: null, log: [],
       fans: 15, chem: 0, cash: 900, perks: {}, trophies: {}, awards: [], seen: {}, cool: {}, scenes: [], crew: null, crewInfo: null, proGames: 0, streak: 0, rank: null, bestRank: null,
       // v2
@@ -341,7 +341,7 @@
     if (A.level === lv && !ser) {
       if (lv === "COL") { const c = COL[A.school]; if (n === 1 && c) { aceOn = true; opp = { id: c.id, full: `${c.name} ${c.nick}`, a: c.a, b: c.b, college: true }; } } // he starts the second showcase game
       // a real rotation: at most 3 starts against you a minor league season, 2 in the majors, never two games running
-      else if (A.club && A.club !== car.club && r2() < (car.flags.feud ? 0.3 : 0.2) && aceRoom(car, lv)) { aceOn = true; opp = lv === "MLB" ? { id: A.club, full: teamFor({ club: A.club }, "MLB").full, club: A.club, mlb: true } : Object.assign(affiliate(A.club, lv), { parent: A.club }); }
+      else if (A.club && A.club !== car.club && r2() < (car.flags.feud ? 0.3 : 0.2) && aceRoom(car, lv) && (lv !== "R" || W.complexOf(A.club) === W.complexOf(car.club))) { aceOn = true; opp = lv === "MLB" ? { id: A.club, full: teamFor({ club: A.club }, "MLB").full, club: A.club, mlb: true } : Object.assign(affiliate(A.club, lv), { parent: A.club }); }
     }
     const g = { n, opp, home, line, inns, arms: [aceOn ? aceArm(car) : starter, pen], pas: [], i: 0, mine: 0, town, key: `career-${car.seed}-${car.year}-${lv}-${n}-${car.n}`, ace: !!aceOn };
     if(lv==="MLB"&&!ser) g.session=Lg.day===0?"Opening Day":(Lg.day+1)%6===0?"Day game":"Night game";
@@ -979,9 +979,16 @@
       car.flags.slump = 6; car.season.slumpN++;
       news(car, `${car.p.name} is 0 for ${R.slice().reverse().findIndex((v) => v !== 0) < 0 ? R.length : R.slice().reverse().findIndex((v) => v !== 0)} and working through it.`, "story");
     } else if (R.length >= 10 && R.slice(-10).every((v) => v === 0) && !car.flags.slump) {
-      car.flags.slump = 6; car.flags.slumpAt = car.level; g.slumpTalk = true; car.season.slumpN = 1;
+      car.flags.slump = 6; car.flags.slumpAt = car.level; car.season.slumpN = 1;
       if (!car.lvObj.some((o) => o.id === "bounce")) car.lvObj.push({ id: "bounce", t: "Bounce back from the slump: a multi-hit game", done: false });
-      car.pending.push({ id: "slump", title: "In a slump", text: `${pick(r, ["Nothing's falling.", "Ten at-bats, no hits. The bat feels heavy.", "Line drives right at people, then the strikeouts. You know how this goes.", "The box score has a lot of zeros in it lately."])} Your hitting coach wants to shorten your swing. It would cost you some pop, but you'd make more contact.`, choices: [["fix", "Rebuild the swing", "Contact up, power down a little"], ["trust", "Trust your swing", "Keep everything. It'll turn around"]] });
+      const talks = car.slumpTalks || 0;
+      if (talks >= 4) news(car, `${car.p.name} is 0 for 10 and working through it. ${pick(r, ["Same routine, same cage time.", "No changes, just more swings.", "Seen this before. It passes."])}`, "story");
+      else {
+        // the hitting coach has a different idea each time
+        const coach = car.crew?.coach ? `Hitting coach ${car.crew.coach}` : "Your hitting coach", idea = SLUMP[talks];
+        car.slumpTalks = talks + 1; car.slumpIdea = talks; g.slumpTalk = true;
+        car.pending.push({ id: "slump", idea: talks, title: talks === 0 && car.level !== "COL" ? "Your first pro slump" : "In a slump", text: `${pick(r, ["Nothing's falling.", "Ten at-bats, no hits. The bat feels heavy.", "Line drives right at people, then the strikeouts.", "The box score has a lot of zeros in it lately."])} ${coach} pulls you aside: “${idea[0]}”`, choices: [["fix", idea[1], idea[2]], ["trust", idea[3], idea[4]]] });
+      }
     } else if (car.flags.slump) car.flags.slump--;
     // a hot streak: three straight multi-hit games
     if (last.length === 3 && last.every((x) => x.h >= 2) && !car.flags.hotCD) {
@@ -1020,7 +1027,11 @@
       if (k==="persona") H.trust(mgr.value===car.p.personality ? .15:.05);
       return;
     }
-    if (id === "slump") { if (k === "fix") { bump(car, "con", 3); bump(car, "pow", -2); car.form = 0; news(car, `${nm} reworks the swing with the hitting coach: shorter, quicker, more contact.`, "story"); } else { car.flags.trusted = 1; L.grow(car, "clu", 2); news(car, `${nm} on the slump: "I trust my swing. It'll come."`, "story"); } }
+    if (id === "slump") { const idea = car.slumpIdea || 0; delete car.slumpIdea; if (k === "fix") {
+        if (idea === 1) { bump(car, "eye", 3); bump(car, "con", -1); car.form = 0; news(car, `${nm} is taking more pitches. The coach wants deep counts, and walks count.`, "story"); }
+        else if (idea === 2) { bump(car, "con", 2); bump(car, "pow", -1); car.form = 0; news(car, `${nm} spends a week hitting everything the other way in the cage.`, "story"); }
+        else if (idea === 3) { car.form = Math.max(car.form, 0.05); news(car, `${nm} took a day away from the cage. The coach's orders.`, "story"); }
+        else { bump(car, "con", 3); bump(car, "pow", -2); car.form = 0; news(car, `${nm} reworks the swing with the hitting coach: shorter, quicker, more contact.`, "story"); } } else { car.flags.trusted = 1; L.grow(car, "clu", 2); news(car, `${nm} on the slump: "I trust my swing. It'll come."`, "story"); } }
     if (id === "vet") { if (k === "yes") { L.grow(car, "dis", 3); bump(car, "spd", -1); car.trust = clamp(car.trust + 1, -3, 3); news(car, `${nm} has been in the cage at 1 p.m. every day with the club's oldest veteran.`, "story"); } else car.trust = clamp(car.trust - 1, -3, 3); }
     if (id === "injury" && car.injury?.rehab) {
       const { rehab, games } = car.injury, team = affiliate(car.club,rehab).full;
@@ -1048,6 +1059,13 @@
     if (id === "sign") sign(car, k);
   }
   // the slump fix in the first version reshaped the tools themselves; it still does (it's the swing you chose)
+  // the hitting coach's four ideas for a slump: [what they say, try it, what it does, say no, what that means]
+  const SLUMP = [
+    ["Shorten up. Quicker to the ball, fewer misses. You give back a little pop.", "Shorten the swing", "Contact up, power down a little", "Trust your swing", "Keep everything. It'll turn around"],
+    ["You're swinging at their pitch. Take until you get yours. Walks count.", "Work deeper counts", "Eye up, contact down a little", "Stay aggressive", "Keep swinging at strikes"],
+    ["Everything's going to the pull side and they've noticed. Go the other way.", "Use the whole field", "Contact up, power down a little", "Keep pulling it", "Your power side is your strength"],
+    ["You're grinding yourself down. Take a day away from the cage and clear your head.", "Take the day off", "A fresh start, no swing changes", "Keep working", "Extra cage work instead"],
+  ];
   const bump = (car, k, d) => { car.r[k] = clamp(Math.round((car.r[k] + d) * 10) / 10, 20, car.cap[k] + 3); };
 
   /* ---------- the rival from your draft class ---------- */
@@ -1061,17 +1079,20 @@
       v.change = `${v.name} moves from ${LV[from].name} to ${LV[v.level].name}.`;
     }
     v.q = clamp(v.q + 0.004, 0, 1);
-    const mark = Math.floor(v.stats.h/100);
+    // hit milestones: big league career hits at 100 and every 500; minor league hits this season every 100
+    const big = v.level === "MLB", dh = v.stats.h >= (v.lastH || 0) ? v.stats.h - (v.lastH || 0) : v.stats.h, hits = big ? (v.mlbH = (v.mlbH || 0) + dh) : v.stats.h;
+    v.lastH = v.stats.h;
+    const mark = big ? (hits >= 500 ? 1 + Math.floor(hits / 500) : hits >= 100 ? 1 : 0) : Math.floor(hits / 100);
     const ahead = LV[v.level].i > LV[car.level].i;
     if (!ahead && v.change?.includes("edges ahead")) delete v.change;
     if (!v.change && ahead && v.ahead === false) v.change = `${v.name} edges ahead of ${car.p.name} on the farm ladder.`;
-    if (!v.change && mark > (v.mark || 0)) v.change = `${v.name} clears ${mark*100} hits at ${LV[v.level].name}.`;
-    v.mark = mark; v.ahead = ahead;
+    if (!v.change && mark > (v.markOf === v.level ? v.mark || 0 : 0)) v.change = big ? `${v.name} reaches ${(mark === 1 ? 100 : (mark - 1) * 500).toLocaleString("en-US")} big league hits.` : `${v.name} has ${hits} hits this season in ${LV[v.level].name}.`;
+    v.mark = mark; v.markOf = v.level; v.ahead = ahead;
     if (v.change && car.n >= (v.nextUpdate || 0)) {
       const desk = ["Draft watch","Across the league","Class notes","The other dugout"];
       news(car,desk[(v.updates || 0)%desk.length]+" · "+v.change,"rival","priya");
       v.updates = (v.updates || 0)+1;
-      v.nextUpdate = car.n+30;
+      v.nextUpdate = car.n + 45;
       delete v.change;
     }
   }
@@ -1400,7 +1421,7 @@
         if (!car.book.some((m) => m.id === "allstarMLB")) L.memory(car, "allstarMLB", { kind: "award", title: "Big league All-Star", head: `${car.p.name}, ${lg} All-Star`, text: "A locker between two players you had posters of. You tried to play it cool. You did not play it cool.", stats: `${f3(s.avg)} AVG · ${(se.byLevel.MLB || blank()).hr} HR`, gold: true });
       }
       if((se.byLevel.MLB?.hr||0)>=12 || car.awards.some(a=>a.y===car.year&&/All-Star/.test(a.name)))
-        car.pending.push({id:"summer",title:"Summer Derby invitation",text:"Eight hitters. Three rounds. Five pitches per round, then equal extra chances. Your season stats stay separate.",choices:[["sim","Simulate tournament","Follow the bracket"],["play","Play Derby","Step in for each pitch"],["pass","Decline","Take the break"]]});
+        car.pending.push({id:"summer",title:"Summer Derby invitation",text:((n)=>n===1?"Your first invitation. ":n===2?"Back again. ":`Invitation number ${n}. `)(car.derbyInv=(car.derbyInv||0)+1)+"Eight hitters. Three rounds. Five pitches per round, then equal extra chances. Your season stats stay separate.",choices:[["sim","Simulate tournament","Follow the bracket"],["play","Play Derby","Step in for each pitch"],["pass","Decline","Take the break"]]});
     }
     return Lb;
   }
@@ -1719,6 +1740,8 @@
         (d.live&&(!d.live.sc?.summer||!d.live.gs||!Array.isArray(d.live.log))))return null;
     }
     const d = fresh();
+    if (!car.once) { car.once = {}; for (const [k, v] of Object.entries(car.flags || {})) if (v === true) car.once[k] = true; if (car.flags?.numberSwap && car.club) car.once["jersey" + car.club] = true; if (car.p?.nick) car.once.byline = true; }
+    for (const f of car.feed || []) if (!Number.isInteger(f.likes)) f.likes = Math.max(0, Math.round(Number(f.likes) || 0));
     L.cleanFeed(car);
     for (const k of Object.keys(d)) if (car[k] == null) car[k] = d[k];
     for (const k of ["fans", "cash", "chem", "trust", "rep", "form"]) if (!Number.isFinite(car[k])) car[k] = d[k];

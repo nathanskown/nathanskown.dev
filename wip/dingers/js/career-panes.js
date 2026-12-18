@@ -34,11 +34,11 @@
   }
   function ready(car) {
     const R = C.readiness(car); if (!R) return "";
-    const nxt = C.LV[R.next].name, P = R.parts;
+    const nxt = C.LV[R.next].name, P = R.parts, here = Math.max(R.games, car.season.games.filter((x) => x.lv === car.level && !x.post).length);
     const eta = R.pct >= 100 ? (R.games >= R.min ? "Ready. The call could come after any game." : `Ready, once you've played ${R.min} games here.`) : R.eta != null ? `About ${R.eta} more game${R.eta === 1 ? "" : "s"} at this pace.` : "Pick up the pace to get on the farm director's radar.";
     return `<section class="cr-box" aria-labelledby="crRdy"><h3 class="cr-h3" id="crRdy">Promotion readiness <small>${esc(nxt)}</small></h3>
       <div class="cr-ready">${meter(Math.min(R.pct, 100), 100, R.pct >= 100 ? "is-go" : "", `${Math.min(R.pct, 100)}% ready for ${nxt}`)}<b>${Math.min(R.pct, 100)}%</b></div>
-      <p class="cr-note">${esc(eta)} ${R.games} game${R.games === 1 ? "" : "s"} here. Usually ${R.min} to ${R.max}.</p>
+      <p class="cr-note">${esc(eta)} ${here} featured game${here === 1 ? "" : "s"} here. Most players move up after ${R.min} to ${R.max}.</p>
       <ul class="cr-parts"><li><span>Performance ${R.games ? `<small>Ceiling if you keep hitting: ${esc(R.path)}</small>` : "<small>after your first game here</small>"}</span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
       <h4 class="cr-h4">Objectives</h4><ul class="cr-checks">${R.objs.map((o) => `<li class="${o.done ? "is-done" : ""}"><span aria-hidden="true">${o.done ? "✓" : "○"}</span>${esc(o.t)}<span class="dg-sr">${o.done ? " (done)" : " (to do)"}</span></li>`).join("")}</ul>
       ${R.why.length && R.pct < 100 ? `<h4 class="cr-h4">What's holding you back</h4><ul class="cr-why">${R.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</section>`;

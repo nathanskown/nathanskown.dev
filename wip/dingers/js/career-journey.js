@@ -4,8 +4,9 @@
   let C,L,S,ST,D;
   function bind(api,life,sim,story,pitching){ C=api; L=life; S=sim; ST=story; D=pitching.derby; }
   function scene(c,key,title,a,b){
-    if(c.flags[key]) return;
-    c.flags[key]=true;
+    const once=c.once||(c.once={});
+    if(once[key]) return;
+    once[key]=true;
     c.scenes.push({id:"chapter",title,a,b});
   }
   function start(c){
@@ -75,6 +76,19 @@
     ["The rebuild","Lead the younger group","Ask about a contender","They still use your warmup.","The scouts asked about your plans."],
     ["A hometown reunion","Invite the bus crew","Leave two quiet seats","The bus driver brought a banner.","We watched from the back row."],
     ["A teammate’s anniversary","Organize a tribute","Let the rookie host","The call is playing on local radio.","The rookie wrote every word."]
+  ];
+  // the setup line for each story, naming the teammate in it
+  const setups=[
+    m=>m+" lost a start to a younger bat, found out from the posted lineup card, and is waiting for you by the video room.",
+    m=>"A new prospect keeps missing signs from third. "+m+" asks if you’ll help before the manager notices.",
+    m=>"The manager took heat on the radio for a bullpen call. "+m+" thinks the hitters should say something.",
+    m=>"Your contract numbers leaked overnight. "+m+" slides a phone across the locker: “People are talking.”",
+    m=>"Your name is on a trade-rumor list. "+m+" asks, quietly, whether you’ll be on the bus next week.",
+    m=>"Your swing has felt late all week. "+m+" swears by a tee drill. The hitting coach has tape cued up.",
+    m=>"A rival hitter said on the radio that your numbers are soft. "+m+" heard it on the drive in.",
+    m=>"The front office traded two veterans for prospects. "+m+" counts the empty lockers and looks at you.",
+    m=>"The bus crew from your first pro team is coming to tonight’s game. "+m+" wants to help set something up.",
+    m=>"This week marks ten years in the organization for "+m+". Somebody should make a fuss."
   ];
   function resolve(c,e,k){
     if(e.id==="summer"){
@@ -191,12 +205,26 @@
         L.post(c,{who:"@RosterWire",kind:"analyst",t:b.name+" acquire reliever "+player+" from "+a.name+" for a future pick."});
       }
     }
-    if(c.zones&&!(c.n%13)){
+    const seen=c.scoutSeen||(c.scoutSeen=[]);
+    if(c.zones&&!(c.n%13)&&(s.scoutN||0)<2&&!seen.includes(rc.opp)){
       const z=c.zones;
       const best=["pull","center","opposite"].sort((a,b)=>z[b]-z[a])[0];
+      if(z[best]>=5){ s.scoutN=(s.scoutN||0)+1; seen.push(rc.opp); }
       if(z[best]>=5) C.news(c,rc.opp+" scouting notes · "+z[best]+" measured balls to "+({pull:"the pull side",center:"center",opposite:"the opposite field"})[best]+". The bench is talking about shading that way.","story");
     }
   }
+  // small clubhouse moments, each once a career
+  const locals=[
+    m=>["Clubhouse court",m+" claims the last aisle seat on the bus. The clubhouse court is split.","Give up the seat","Ask for a recount"],
+    m=>["The cracked bat","Your favorite practice bat cracked down the handle in batting practice.","Frame it for the clubhouse","Sign it for a fan"],
+    m=>["Press day","The beat writer has one last question: who saved your week?","Credit the room","Thank the crowd"],
+    m=>["The sunflower seeds","Someone ate "+m+"’s sunflower seeds. There is an investigation.","Restock the whole bench","Toss a bag to the front row"],
+    m=>["The broken dryer","The clubhouse dryer quit. Every uniform is still wet two hours before first pitch.","Hang them up together","Joke about it on the pregame show"],
+    m=>["Kids’ clinic","The club runs a clinic before the gates open. Forty kids, one bucket of balls.","Bring "+m+" along","Stay late signing caps"],
+    m=>["The radio contest","The local station wants a player to name that tune live during the seventh inning.","Send the whole bench","Take the microphone yourself"],
+    m=>["The birthday cake","It’s "+m+"’s birthday, and the clubhouse cake has the wrong name on it.","Eat it anyway, together","Show it on the video board"],
+    m=>["Rain on the infield","A sudden shower soaks the field, and the grounds crew is two people short.","Grab a corner of the tarp","Keep the crowd singing"]
+  ];
   function extras(c,g,rc,mate){
     const s=c.season;
     travel(c,g);calendar(c,g,rc);
@@ -220,8 +248,9 @@
       scene(c,"visit"+job.id,job.title,prospect+" brings back a glove from the first clinic.","Two years later, the glove finally fits. You sign the webbing.");
       L.memory(c,"gift"+job.id,{kind:"life",title:job.title,head:prospect,text:"A return visit two years later."});
     }
-    if(c.former&&!c.flags.numberSwap&&!c.pending.length&&c.cash>=100){
-      c.flags.numberSwap=true;
+    const once=c.once||(c.once={});
+    if(c.former&&!once["jersey"+c.club]&&!c.pending.length&&c.cash>=100){
+      once["jersey"+c.club]=true;
       const num=(Number(c.p.num)+9)%100;
       c.pending.push({id:"jersey",num,title:"Two shirts, one number",text:mate+" wore your number here. The equipment manager has options.",choices:[["keep","Trade signed jerseys","Keep your number"],["new","Wear "+num,"New number on future cards"],["swap","Buy the team lunch","Spend $100 and keep your number"]]});
     }
@@ -232,10 +261,14 @@
     }
     if(!s.local&&s.played>=6&&!c.pending.length){
       s.local=true;
-      const event=(c.year+String(c.seed).length)%3;
-      c.pending.push({id:"local",title:["Clubhouse court","The cracked bat","Press day"][event],text:[mate+" claims the last aisle seat. The jury is split.","A favorite practice bat cracked. Your equipped gear stays yours.","The beat writer has one last question. Who saved your week?"][event],choices:[
-        ["club",["Give up the seat","Frame it for the team","Credit the room"][event],"Chemistry"],
-        ["press",["Request a recount","Sign it for a fan","Thank the crowd"][event],"Fans"]]});
+      const used=once.local||(once.local=[]),order=locals.map((_,i)=>i),r=S.rng(c.seed+"locals");
+      for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+      const event=order.find(i=>!used.includes(i));
+      if(event!=null){
+        used.push(event);
+        const t=locals[event](mate);
+        c.pending.push({id:"local",title:t[0],text:t[1],choices:[["club",t[2],"Closer with the clubhouse"],["press",t[3],"Wins over the fans"]]});
+      }
     }
   }
   function game(c,g,rc,mine){
@@ -270,19 +303,22 @@
         L.post(c,{who:q.mate,t:text}); delete c.callback;
       }
     }
-    if(!g.post&&!c.callback&&!c.pending.length&&(s.arcs||0)<2&&s.played>=2+(s.arcs||0)*9){
-      const index=((c.arcCount||0)+Math.floor(S.rng(c.seed+"arcs")()*10))%10,t=stories[index];
-      c.arcCount=(c.arcCount||0)+1;s.arcs=(s.arcs||0)+1;
-      c.pending.push({id:"chapterChoice",index,mate,title:t[0],text:mate+" waits for your answer. "+C.manager(c).line,choices:[["0",t[1],"Build the bond and team chemistry"],["1",t[2],"Earn manager trust"]]});
+    const once=c.once||(c.once={}),told=once.stories||(once.stories=[]);
+    if(!g.post&&!c.callback&&!c.pending.length&&c.level!=="R"&&!s.arcs&&s.played>=4&&told.length<stories.length){
+      const start=Math.floor(S.rng(c.seed+"arcs")()*stories.length);
+      let index=start; while(told.includes(index)) index=(index+1)%stories.length;
+      const t=stories[index],first=mate.split(" ")[0];
+      told.push(index);c.arcCount=(c.arcCount||0)+1;s.arcs=1;
+      c.pending.push({id:"chapterChoice",index,mate,title:t[0],text:setups[index](mate),choices:[["0",t[1],"Closer with "+first+" and the clubhouse"],["1",t[2],"The manager notices"]]});
     }
-    if(!c.flags.byline&&rc.line.hr>=2&&!c.pending.length){
-      c.flags.byline=true;
+    if(!once.byline&&!c.p.nick&&rc.line.hr>=2&&!c.pending.length){
+      once.byline=true;
       c.pending.push({id:"pressName",nick:"Double Take",title:"Tomorrow’s headline",text:"Two homers in one game. The local desk wants to call you Double Take.",choices:[["no","Keep my name","No change"],["yes","Use Double Take","Change your nickname"]]});
     }
     if(!(c.n%6)) mail(c,rc.opp+" · "+rc.line.h+" hits today. "+(c.callback?"How did “"+c.callback.choice+"” go?":"Can you sign my scorebook?"));
     extras(c,g,rc,mate);
     const check=c.tx?.find(x=>x.n===c.n&&x.t.endsWith("salary after taxes"));
-    if(check) scene(c,"firstDeposit","The first paycheck",C.money(check.amt)+" after taxes.","You call "+(c.support||"a friend")+" from the bus. The first dinner is on you.");
+    if(check) scene(c,"firstDeposit","The first paycheck",C.money(check.amt)+" after taxes.","You call home"+(c.p.town?" to "+c.p.town:"")+" from the bus. The first dinner is on you.");
     if(!ml||g.post) return;
     if(c.league.day===1) scene(c,"opening","Opening Day","The tunnel goes quiet.","The field opens up. Number "+c.p.num+" gets the first introduction of spring.");
     scene(c,"telecast","The broadcast booth","The camera finds "+c.p.name+" in the dugout.",mate+" points out the red light. You wave at the wrong camera.");
