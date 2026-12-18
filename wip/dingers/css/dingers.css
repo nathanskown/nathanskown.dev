@@ -1434,3 +1434,19 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-pennant { flex: none; width: 56px; height: 32px; }
 .cr-campus { font-style: italic; }
 @media (max-height: 480px) { .cr-art { max-height: 28vh; } }
+
+/* Career journal and phone navigation */
+.cr-journal summary {cursor:pointer; min-height:44px; padding:12px 0; color:#ffe098; overflow-wrap:anywhere}
+.cr-journal details {border-top:1px solid #52617a}
+.cr-journal li {margin-bottom:8px}
+.cr-body .cr-tabs {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:0;width:100%}
+.cr-body .cr-tabs button {padding:0;min-width:44px;font-size:12px;letter-spacing:0;text-transform:none}
+.cr-body :is(button,summary,input,select,a) {min-height:44px;min-width:44px}
+.cr-body :is(small,p,li,button,span,summary,td,th) {font-size:max(12px,1em)}
+.cr-body .cr-box {overflow-wrap:anywhere}
+@media(max-height:470px) and (orientation:landscape){
+  .cr-body:has(.cr-next) .cr-me,.cr-body:has(.cr-next)>.cr-season {display:none}
+  .cr-body .cr-next {display:grid;grid-template-columns:minmax(0,1fr) minmax(144px,.7fr);gap:6px}
+  .cr-next .dg-cta {grid-column:2;grid-row:1 / span 2;align-self:start}
+  .cr-next :is(.cr-row2b,.cr-note,.cr-arm) {grid-column:1/-1}
+}

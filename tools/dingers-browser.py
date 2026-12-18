@@ -123,11 +123,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert "?career=1" in page.inner_text("#crBody")
         assert page.eval_on_selector(".cr-share-img","e=>e.naturalWidth===1080")
         career("shareDone")
-        for width,height in [(320,568),(740,360),(390,844)]:
+        for width,height in [(320,568),(375,812),(740,360),(390,844)]:
             page.set_viewport_size({"width":width,"height":height})
-            for tab in ("player","stats","club","more","home"):
+            for tab in ("player","stats","feed","club","more","home"):
                 page.click("#crTab-"+tab)
                 assert page.eval_on_selector("#crBody","el=>el.scrollWidth<=el.clientWidth+1"), (width,tab)
+            assert page.eval_on_selector(".cr-tabs","el=>el.scrollWidth<=el.clientWidth+1 && [...el.children].every(b=>b.offsetWidth>=44 && b.offsetHeight>=44)"),(width,height)
             page.click("#crTab-club")
             page.click('[data-sub="club"][data-v="bank"]')
             assert page.eval_on_selector("#crBody","""el=>{

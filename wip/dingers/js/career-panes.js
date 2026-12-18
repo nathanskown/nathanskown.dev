@@ -25,7 +25,7 @@
 
   /* ---------- Home: what's next, where you stand, today's goals, the paper, the feed ---------- */
   function home(car, ui) {
-    return `${car.level === "COL" ? showcase(car) : car.level === "MLB" ? race(car) : ready(car)}${goals(car)}${paper(car, 4)}${feed(car, ui.feedLimit || 8)}`;
+    return `${car.level === "COL" ? showcase(car) : car.level === "MLB" ? race(car) : ready(car)}${paper(car, 1)}${feed(car, 2)}`;
   }
   function showcase(car) {
     const sc = car.season.showcase; if (!sc || !sc.pa) return `<section class="cr-box"><h3 class="cr-h3">The showcase</h3><p class="cr-note">Three games with every club's scouts behind home plate. Your draft spot comes from these games and your tools.</p></section>`;
@@ -74,17 +74,17 @@
   function feed(car, n) {
     const F = (car.feed || []).slice(0, n); if (!F.length) return "";
     return `<section class="cr-box" aria-labelledby="crFeed"><h3 class="cr-h3" id="crFeed">The feed</h3><ul class="cr-feed">${F.map((p) => `<li class="is-${esc(p.kind || "fan")}"><p><b>${esc(p.who)}</b> ${esc(p.t)}</p><small>${p.y} · ${(p.likes || 0).toLocaleString("en-US")} likes${p.done ? ` · you chose: ${esc((p.act.find((x) => x[0] === p.done) || [, p.done])[1])}` : ""}</small>
-      ${p.act && !p.done ? `<div class="cr-acts">${p.act.map(([k, l, note]) => `<button type="button" class="dg-btn" data-a="feed" data-id="${esc(p.id)}" data-v="${k}" title="${esc(note)}">${esc(l)}</button>`).join("")}</div>` : ""}</li>`).join("")}</ul>${car.feed.length > n ? '<button type="button" class="dg-btn" data-a="moreFeed">Show older posts</button>' : ""}</section>`;
+      ${p.act && !p.done ? `<div class="cr-acts">${p.act.map(([k, l, note]) => `<button type="button" class="dg-btn" data-a="feed" data-id="${esc(p.id)}" data-v="${k}" title="${esc(note)}">${esc(l)}</button>`).join("")}</div>` : ""}</li>`).join("")}</ul>${car.feed.length > n && n>2 ? '<button type="button" class="dg-btn" data-a="moreFeed">Show older posts</button>' : ""}</section>`;
   }
 
   /* ---------- Player: the card, the development ratings, where you stand, your contract ---------- */
   function skills(car) {
     const tree = L.skillTree(car);
     return `<section class="cr-tree" id="skillTree"><h3 class="cr-h3">Skill tree · ${tree.points} available</h3>
-      <p class="cr-note">${tree.next ? `Next point at ${tree.next} featured games. You’ve finished ${car.n}.` : "All six points earned."} Each skill costs one point. Your live swing stays the same.</p>
+      <p class="cr-note">${tree.next ? `Next point at ${tree.next} featured games. You’ve finished ${car.n}.` : "All 18 points earned."} Advanced paths open at 80 games. Spend up to 18 points across 30 skills. Your live swing stays the same.</p>
       ${tree.branches.map(b=>`<h4>${b.title}</h4><div class="cr-grid2">${b.nodes.map(n=>`<button class="cr-opt" data-a="learn" data-v="${n.id}" ${n.available ? "" : "disabled"}>
         <b>${n.name} · ${+n.value.toFixed(1)}</b><small>${n.detail}</small>
-        <strong>${n.done ? "✓ Learned" : !n.gain ? "At ceiling" : n.locked ? "Requires "+b.nodes[0].name : "+" + (+n.gain.toFixed(2)) + " " + n.name}</strong></button>`).join("")}</div>`).join("")}</section>`;
+        <strong>${n.done ? "✓ Learned" : !n.gain ? "At ceiling" : n.locked ? "Requires "+n.requires : "+" + (+n.gain.toFixed(2)) + " " + n.name}</strong></button>`).join("")}</div>`).join("")}</section>`;
   }
   function player(car) {
     const D = L.devAll(car), Sd = L.standing(car);
@@ -152,7 +152,7 @@
   const thead = `<thead><tr><th scope="col">Year</th><th scope="col">Level</th><th scope="col">G</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">RBI</th><th scope="col">AVG</th><th scope="col">OPS</th></tr></thead>`;
   function careerStats(car) {
     const rows = [];
-    for (const se of car.seasons.concat(car.season ? [car.season] : [])) for (const [lv, s] of Object.entries(se.byLevel || {})) if (s.pa) rows.push(tr(se.year, C.LV[lv].short, s));
+    for (const se of car.seasons.concat(car.season && !car.seasons.some(s=>s.year===car.season.year && s.level===car.season.level) ? [car.season] : [])) for (const [lv, s] of Object.entries(se.byLevel || {})) if (s.pa) rows.push(tr(se.year, C.LV[lv].short, s));
     const m = car.mlb || C.blank(), ps = car.postStats || C.blank(), pr = car.pr || {};
     const rec = [pr.hGame && `Most hits in a game: ${pr.hGame.v} (${pr.hGame.y})`, pr.hrGame && `Most homers in a game: ${pr.hrGame.v} (${pr.hrGame.y})`, pr.rbiGame && `Most RBI in a game: ${pr.rbiGame.v} (${pr.rbiGame.y})`, pr.longHR && `Longest homer: ${pr.longHR.d} feet (${pr.longHR.y})`, pr.streak && pr.streak.v >= 3 && `Longest hitting streak: ${pr.streak.v} featured games`, pr.hrSeason && `Most homers in a big league season: ${pr.hrSeason}`].filter(Boolean);
     return `<div class="cr-scroll"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">No games yet</td></tr>`}</tbody>
@@ -174,12 +174,13 @@
   }
   function featHR(se) { const G = se.games.filter((g) => !g.post), hr = G.reduce((a, g) => a + (g.hr || 0), 0); return G.length ? `: ${G.length} game${G.length === 1 ? "" : "s"}, ${hr} of your ${se.stats.hr} homer${se.stats.hr === 1 ? "" : "s"}` : ""; }
   function seasonStats(car) {
-    const se = car.season, st = se.stats, x = C.slash(st), G = se.games.slice(-12).reverse();
+    const se = car.season, st = se.byLevel[car.level] || C.blank(), x = C.slash(st), G = se.games.slice(-12).reverse();
+    const team = car.league ? W.byId(car.league,car.league.us) || se : se;
     return `<p class="cr-season">${st.pa ? `${pct(x.avg)} / ${pct(x.obp)} / ${pct(x.slg)} · ${st.hr} HR · ${st.rbi} RBI · ${st.g} G` : "No games yet this season"}</p>
-      <p class="cr-note">${esc(se.team)}, ${se.year}. Team: ${se.w}-${se.l}. This line is the whole season, every level and every game, simulated ones included.</p>
+      <p class="cr-note">${esc(se.team)}, ${se.year}. Team record ${team.w}–${team.l}. Your ${C.LV[car.level].short} stats include simulated games.</p>
       ${lvRows(se)}
       <h3 class="cr-h3">Game log <small>featured games</small></h3>
-      <p class="cr-note">The games you played yourself${featHR(se)}. The rest of the season was simulated.</p>
+      <p class="cr-note">Featured matchups${featHR(se)}. The rest of the season was simulated.</p>
       <div class="cr-scroll"><table class="cr-table"><thead><tr><th scope="col">Opp</th><th scope="col">Result</th><th scope="col">AB</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">RBI</th><th scope="col">BB</th><th scope="col">K</th></tr></thead>
       <tbody>${G.map((g) => `<tr><th scope="row">${esc(g.opp)}${g.post ? " (P)" : ""}</th><td>${g.won ? "W" : "L"}${g.us || g.them ? ` ${g.us}-${g.them}` : ""}</td><td>${g.ab || 0}</td><td>${g.h || 0}</td><td>${g.hr || 0}</td><td>${g.rbi || 0}</td><td>${g.bb || 0}</td><td>${g.k || 0}</td></tr>`).join("") || `<tr><td colspan="8">No games yet</td></tr>`}</tbody></table></div>`;
   }
@@ -375,5 +376,5 @@
     return cv;
   }
 
-  self.DingersCareerPanes = { home, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
+  self.DingersCareerPanes = { home, goals, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
 })();

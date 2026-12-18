@@ -36,15 +36,26 @@
     ["Extra bases", ["drive","Power","pow","More simulated doubles and homers"], ["legs","Speed","spd","More chances for triples and steals"]],
     ["Clubhouse", ["voice","Leadership","lead","Work toward the captain’s role"], ["steady","Consistency","cons","Soften the effect of a slump in simulations"]]
   ];
+  // Optional advanced paths open over the career. At most 18 of 30 skills.
+  const paths = [
+    ["Power","pow","Extra-base power in simulations",["Gap power","Barrel work","Pull-side lift","Power to all fields"]],
+    ["Contact","con","More simulated hits",["Short path","Two strikes","Inside out","Bat control"]],
+    ["Discipline","dis","More walks in simulations",["Patience","Pitch log","Deep counts","Zone study"]],
+    ["Athleticism","spd","Triples and steals in simulations",["First step","Sharp turns","Quick reads","Acceleration"]],
+    ["Leadership","lead","Captaincy and mentorship",["Rookie guide","Team meetings","Road captain","Club leader"]],
+    ["Consistency","cons","Less variation from form in simulations",["Rest routine","Travel routine","Reset day","Veteran focus"]]
+  ];
+  const advanced = paths.map(([title,key,detail,names])=>[title,...names.map((name,i)=>[key+i,name,key,detail])]);
   function skillTree(car) {
-    const earned = [3,8,16,30,50,80], owned = car.skills || [];
+    const earned = [3,8,16,30,50,80,105,130,155,180,210,240,275,310,350,395,445,500], owned = car.skills || [];
     const points = earned.filter(n => car.n >= n).length - owned.length;
-    const branches = SKILLS.map(([title,...nodes]) => ({title, nodes:nodes.map(([id,name,key,detail],i) => {
+    const branches = (car.n>=80 ? SKILLS.concat(advanced) : SKILLS).map(([title,...nodes]) => ({title, nodes:nodes.map(([id,name,key,detail],i) => {
       const raw = key === "spd", value = raw ? car.r.spd : dev(car,key);
       const cap = raw ? car.cap.spd : 80;
       const done = owned.includes(id);
-      const locked = i > 0 && !owned.includes(nodes[0][0]) && dev(car,nodes[0][2]) < 80;
-      return {id,name,key,detail,value,done,locked, gain:Math.max(0,Math.min(2,cap-value)), available:!done && !locked && value<cap && points>0 && car.stage!=="retired"};
+      const previous = nodes[i-1];
+      const locked = i > 0 && !owned.includes(previous[0]) && (previous[2]==="spd" ? car.r.spd<car.cap.spd : dev(car,previous[2])<80);
+      return {id,name,key,detail,value,done,locked,requires:previous?.[1], gain:Math.max(0,Math.min(2,cap-value)), available:!done && !locked && value<cap && points>0 && car.stage!=="retired"};
     })}));
     return {branches, points, next:earned.find(n=>n>car.n)};
   }
@@ -186,7 +197,7 @@
     { id: "rbi", by: "sunny", kind: "", when: (c, g) => g.line.rbi >= 3, t: (c, g) => `${nm(c)} Drives In ${g.line.rbi} ${g.won ? "in a Win" : "in a Losing Effort"} Against ${g.opp}` },
     { id: "gw", by: "priya", kind: "", when: (c, g) => g.gwrbi && g.line.h > 0, t: (c, g) => `The Difference: ${nm(c)}'s Bat Decides a ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)} Game` },
     // the winning run without a hit: a walk with the bases loaded, a sac fly, a ground ball
-    { id: "gwNoHit", by: "lou", kind: "fun", when: (c, g) => g.gwrbi && g.line.h === 0, t: (c, g) => `No Hits, Still the Hero: ${nm(c)} Drives In the Deciding Run` },
+    { id: "gwNoHit", by: "lou", kind: "fun", when: (c, g) => g.gwrbi && g.line.h === 0, t: (c, g) => `No Hits, Still the Hero: ${nm(c)} Drives In a Run Without a Hit` },
     { id: "ofer2", by: "lou", kind: "fun", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `${nm(c)} Takes ${g.line.k} Trips Back to the Dugout; Bat Reportedly "Fine, Just Tired"` },
     { id: "ofer3", by: "sunny", kind: "", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `Tomorrow's Another Game, Says ${nm(c)} After an 0-for-${g.line.ab} Night` },
     { id: "ofer", by: "marv", kind: "", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `0-for-${g.line.ab}, ${g.line.k} Strikeouts. ${nm(c)}'s Swing Has Questions, and I Have More` },
@@ -205,7 +216,7 @@
     const history = car.coverHistory ||= {};
     const ok = COVER.filter(x => {
       const prev = history[x.id];
-      return (!prev || (car.n - prev.n >= 25 && (prev.year !== car.year || prev.count < 2))) && x.when(car,g);
+      return (!prev || ((prev.uses || 0) < 3 && car.n - prev.n >= 25 && (prev.year !== car.year || prev.count < 2))) && x.when(car,g);
     });
     // a fresh headline if there is one; otherwise the one used longest ago, never the same one twice running
     const c = ok.find((x) => !seen.includes(x.id)) || ok.slice().sort((a, b) => seen.indexOf(b.id) - seen.indexOf(a.id))[0];
@@ -214,9 +225,29 @@
     const prev = history[c.id], uses = (prev?.uses || 0) + 1;
     history[c.id] = { n: car.n, year: car.year, count: prev?.year === car.year ? prev.count + 1 : 1, uses };
     const variants = [c.t(car, g)];
-    if (c.id === "gw") variants.push(`${nm(car)} Drives In the Deciding Run Against ${g.opp}`, `${tn(car)} Lean on ${nm(car)} for a ${g.us}–${g.them} Win`.replace(/^the /,"The "));
+    if (c.id === "gw") variants.push(`${nm(car)} Delivers a Key RBI Against ${g.opp}`, `${tn(car)} Lean on ${nm(car)} for a ${g.us}–${g.them} Win`.replace(/^the /,"The "));
     if (c.id === "h3") variants.push(`${g.line.h} Hits for ${nm(car)} Against ${g.opp}`, `${nm(car)} Finds the Gaps Again and Again in a ${g.line.h}-Hit Game`);
-    const t = variants[(uses - 1) % variants.length]; K.news(car, t, c.kind, c.by); return t;
+    const l = g.line, name = nm(car);
+    const extras = {
+      hr:[`${name} Clears the Fence Against ${g.opp}`,`One Swing, a Long Look Up for ${g.opp}`],
+      hr2:[`${name} Launches ${l.hr} Homers`,`Bullpen Requests a Hard Hat After ${l.hr} Shots`],
+      walks:[`No Chase Today. ${name} Takes ${l.bb} Free Passes`,`${g.opp} Walks ${name} ${l.bb} Times`],
+      nosingles:[`Every Hit Goes for Extra Bases for ${name}`,`${name} Takes the Scenic Route Past First`],
+      single:[`${name} Finds a Way Aboard Against ${g.opp}`,`In the Hit Column Again for ${name}`],
+      rbi:[`${name} Brings Home ${l.rbi}`,`Busy Day at the Plate. ${l.rbi} RBI for ${name}`],
+      quiet:[`${name} Held Hitless by ${g.opp}`,`A Blank in the Hits Column for ${name}`],
+      ofer:[`Tough Matchup Leaves ${name} Searching`,`${g.opp} Fans ${name} ${l.k} Times`]
+    };
+    if (variants.length===1) variants.push(...(extras[c.id] || [
+      `${g.opp} Notebook · ${name} Finishes ${l.h} for ${l.ab}`,
+      `${g.won?"Victory":"Defeat"} for ${tn(car)} · ${name} Records ${l.rbi} RBI`]));
+    const printed = car.coverPrints ||= {};
+    const t = variants.slice(uses-1).concat(variants.slice(0,uses-1)).find(title=>(printed[title]||0)<3);
+    if (!t) { if (prev) history[c.id]=prev; else delete history[c.id]; return null; }
+    printed[t] = (printed[t]||0)+1;
+    history[c.id].printed = t;
+    K.news(car,t,c.kind,c.by);
+    return t;
   }
   // the network's other beats: promotion talk, the prospect list, the award race, the rival
   function beats(car, g) {
@@ -408,6 +439,10 @@
     if (g.ace && L.hr) reaction({ who: `@${P.ace.name.replace(/\s+/g, "")}`, kind: "rival", t: "Wind was blowing out. Everybody saw it.", likes: 120, act: [["embrace", "Embrace the rivalry", "Fire back"], ["ignore", "Leave it", "Let the bat talk"]] }, ["Fine. I watched the replay. Once.", "Already circled our next matchup.", "I’m muting every single one of you until tomorrow."]);
     if (P.roomie && r() < 0.18 && car.level !== "COL") reaction({ who: `@${P.roomie.name.split(" ")[0]}TheRoomie`, kind: "mate", t: pick(r, [`My roommate ${nm(car)} just ate cereal out of a mixing bowl. Professional athlete.`, `${nm(car)} talks in their sleep. Last night it was about sliders.`]), likes: 40 + Math.floor(r() * 90) }, ["We found the missing batting glove. In the freezer. No further questions.", "Lost the remote. We’re watching film on a phone balanced on two cleats.", "The scouting report is color coded. The laundry is all pink.", "Our room has two beds and six bats. Guess who gets the floor."]);
     if (r() < 0.08 && car.level !== "COL") post(car, { who: h("biz"), kind: "biz", t: `Anyone who hits a homer tonight eats free. ${nm(car)}, we're looking at you.`, likes: 25 });
+    if (car.feed[0]?.n===car.n && !(car.feed.slice(0,12).some(x=>x.act && !x.done))) {
+      const msg = car.feed.find(x=>x.n===car.n && x.kind==="fan" && !x.act);
+      if (msg) msg.act = [["like","Like","Send a heart"],["thank","Say thanks","Acknowledge the fans"]];
+    }
     if (g.slumpTalk) post(car, { who: h("troll"), kind: "troll", t: `${nm(car)} is 0 for the month. Somebody check if the bat has a hole in it.`, likes: 70, act: [["ignore", "Ignore criticism", "Head down, work"], ["defend", "Defend a teammate instead", "Change the subject: a teammate's been great"]] });
   }
   function feedAct(car, id, k, H) {
@@ -527,10 +562,10 @@
     { id: "ls-vacation", cat: "life", name: "An offseason vacation", cost: 12000, kind: "season", lv: 2, note: "Recharge: a hot start next time out" },
     { id: "ls-memo", cat: "life", name: "A memorabilia collection", cost: 25000, kind: "once", lv: 4, note: "Old cards, old gloves, one very old hot dog (sealed)" },
     { id: "porch", cat: "life", name: "A new porch for your folks", cost: 30000, kind: "once", lv: 1, note: "A good kid. The hometown hears about it" },
-    { id: "spread", cat: "life", name: "Buy the clubhouse a postgame spread", cost: 1500, kind: "repeat", lv: 1, note: "Teammates like you more" },
+    { id: "spread", cat: "life", name: "Buy the clubhouse a postgame spread", cost: 1500, kind: "season", lv: 1, note: "Teammates like you more" },
     { id: "float", cat: "life", name: "Pool float shaped like a baseball", cost: 40, kind: "once", lv: 0, note: "+0 everything. +100 vibes" },
     // community
-    { id: "cm-donate", cat: "comm", name: "A donation to the children's hospital", cost: 2000, kind: "repeat", lv: 1, note: "Fans and the front office notice" },
+    { id: "cm-donate", cat: "comm", name: "A donation to the children's hospital", cost: 2000, kind: "season", lv: 1, note: "Fans and the front office notice" },
     { id: "cm-youth", cat: "comm", name: "Youth baseball equipment drive", cost: 8000, kind: "season", lv: 2, note: "Bats and gloves for 200 kids" },
     { id: "cm-appear", cat: "comm", name: "A community appearance", cost: 0, kind: "season", lv: 1, note: "Free. Costs you a morning. Fans up" },
     { id: "cm-field", cat: "comm", name: "Renovate your college's field", cost: 250000, kind: "once", lv: 5, note: "New lights, new dugouts, your name on the gate" },
@@ -612,6 +647,25 @@
     ironclad:["Help us fix the seam under the thumb.","You take a bucket of swings in a prototype. A stitcher moves the seam a quarter inch.","Our new thumb pattern came straight from the batting cage."],
     stride:["What would you put on a four-story billboard?","You hand over a photo of your first muddy cleats. The designer cancels the studio shoot.","Look up downtown. Those tiny cleats are forty feet tall tonight."]
   };
+  // Fictional campaigns. Regional partners find the player before national deals.
+  const partners = [
+    ["waffle","Backstop Breakfast",1,"clown","Can you flip a waffle in a mitt?","A syrup bottle steals the close-up.","The catcher’s special comes with a stack of three."],
+    ["press","Nine Pines Print",1,"quiet","Draw us your first diamond.","You mark the spot where the fence used to be.","Your childhood park is our new postcard."],
+    ["fix","Dugout Bicycle Works",1,"speed","Race the delivery bike?","The mascot forgets to release the brake.","The bike lost. The youth club gets a fleet."],
+    ["lumber","Long Porch Lumber",1,"power","Build a bench with us.","Every player signs the underside before installation.","Find our mystery signatures in the park."],
+    ["stitch","Hemline Nine",1,"showman","Pick the color of our next jacket.","You line the sleeves with your number.","The first jacket is going to the loudest fan."],
+    ["mug","First Light Roasters",1,"grinder","Show us the early shift.","You brew coffee for the grounds crew before dawn.","The grounds crew named the new blend."],
+    ["glaze","Clay Corner Studio",1,"contact","Can you paint a strike zone on a cup?","You miss a corner. The artist calls it intentional.","Our mugs are officially hand called."],
+    ["radio","Fencepost Radio",1,"balanced","Call a game on the radio.","Your play-by-play of lunch makes the producer cry laughing.","Catch our new lunch report at noon."],
+    ["atlas","Pinstripe Atlas",6,"speed","Trace your road to the majors.","You draw the bus routes from memory.","The map folds into a pocket schedule."],
+    ["beam","Moonbeam Audio",6,"showman","Build a walk-up mix.","Your old teammates handle percussion with buckets.","Our stadium mix features a very expensive bucket."],
+    ["frame","Doubletake Optics",6,"contact","Show us where you pick up the seams.","A camera rides along the brim of your cap.","See the pitch from inside the box."],
+    ["forge","Summit Arc Fitness",6,"power","Show us the last rep.","A rookie beats your plank record during filming.","The outtakes became the national campaign."]
+  ];
+  for (const [id,name,lv,fit,...story] of partners) {
+    BRANDS.push({id,name,fit,lv,local:lv===1,kind:lv===1?"Local partner":"National partner",mkt:lv===1?10:40,pay:lv===1?3500:350000});
+    CAMPAIGNS[id]=story;
+  }
   const SHOOT = { pizza: "The commercial involves a pizza being thrown like a fastball.", seeds: "The bag has a cartoon of you on it. The cartoon has better hair.",
     motors: "The commercial involves pointing at a sedan.", grocer: "Your face is now on the store's reusable bags. Your mom bought forty.",
     sluggr: "They measured your hands, your swing and, for some reason, your shoe size.", hydro: "The ad was shot in one take, in slow motion, in a fake rainstorm.",
@@ -621,7 +675,14 @@
     const m = market(car), lv = lvIdx(car), have = (car.spons || []).map((s) => s.id), r = rng(`${car.seed}|spons|${car.n}|${why}`);
     const ok = BRANDS.filter((b) => m >= b.mkt && lv >= b.lv && !have.includes(b.id) && !(car.sponsorBlockedUntil?.[b.id] >= car.year) && !(car.cool["sp-" + b.id] > car.n));
     if (!ok.length || (car.offers && car.offers.length)) return null;
-    const b = ok[ok.length - 1 - Math.floor(r() * Math.min(2, ok.length))];
+    const pool = ok.filter(b=>lv===6 ? b.lv===6 : b.lv<6);
+    if (!pool.length) return null;
+    const score = b => {
+      const affinity = [car.p.personality,car.p.style].includes(b.fit);
+      const local = rng([car.p.town || car.collegeName, b.id].join("|"))();
+      return local + r()*1.6 + Number(affinity) + b.lv*.19 - (car.flags["campaign-"+b.id]?5:0);
+    };
+    const b = pool.map(b=>({b,n:score(b)})).sort((a,b)=>b.n-a.n)[0].b;
     const pe = car.p.personality, mult = pe === "showman" ? 1.25 : pe === "quiet" ? 0.9 : 1;
     const o = { id: b.id, kind: "spons", brand: b.name, what: b.kind, pay: Math.round((b.pay * mult * (0.8 + m / 250)) / 500) * 500, years: b.lv >= 6 ? 2 : 1, gear: !!b.gear, ask: why };
     car.cool["sp-" + b.id] = car.n + 25;
@@ -646,7 +707,7 @@
       car.scenes.push({id:"sponsor",brand:o.brand,key:o.id,pay,raised:pay>o.pay});
       (car.campaigns ||= []).push({id:o.id,brand:o.brand,due:car.n+2});
     }
-    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${SHOOT[o.id] || "The photo shoot took nine hours."}`, "story");
+    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${SHOOT[o.id] || CAMPAIGNS[o.id]?.[1] || ""}`, "story");
     return "yes";
   }
   function pay2(car, v, t) { pay(car, v, t); }
@@ -662,7 +723,7 @@
   const compete = (str) => (str >= 0.54 ? "Contender" : str >= 0.48 ? "On the bubble" : "Rebuilding");
   // what you're worth this winter, from the last season and the scouts' ratings
   function worth(car) {
-    const last = car.seasons.filter((s) => s.level === "MLB").slice(-2), st = last.reduce((a, s) => K.add(a, s.stats), K.blank()), o = K.slash(st).ops || 0.68;
+    const last = car.seasons.filter((s) => s.level === "MLB").slice(-2), st = last.reduce((a, s) => K.add(a, s.byLevel?.MLB || (s.byLevel ? K.blank() : s.stats)), K.blank()), o = K.slash(st).ops || 0.68;
     const base = clamp((o - 0.62) * 70e6 + (devOverall(car) - 45) * 0.9e6, 1.2e6, 38e6) * (car.age >= 34 ? 0.6 : car.age >= 31 ? 0.85 : 1);
     return Math.round(base / 50000) * 50000;
   }
@@ -725,7 +786,7 @@
   function incentivesPaid(car) {
     const c = car.contract; if (!c || !c.inc) return;
     for (const x of c.inc) {
-      const hit = x.k === "hr" ? car.season.stats.hr >= x.n : x.k === "allstar" ? car.awards.some((a) => a.y === car.year && /^(AL|NL) All-Star/.test(a.name)) : car.awards.some((a) => a.y === car.year && /^(AL|NL) Most Valuable/.test(a.name));
+      const hit = x.k === "hr" ? (car.season.byLevel.MLB?.hr || 0) >= x.n : x.k === "allstar" ? car.awards.some((a) => a.y === car.year && /^(AL|NL) All-Star/.test(a.name)) : car.awards.some((a) => a.y === car.year && /^(AL|NL) Most Valuable/.test(a.name));
       if (hit) { pay(car, x.pay * 0.63, `Bonus: ${x.t} (after taxes)`); K.news(car, `${nm(car)} earns a ${K.money(x.pay)} bonus for ${x.t.toLowerCase()}.`, "story", "priya"); }
     }
   }

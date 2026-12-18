@@ -204,6 +204,61 @@
       pick: (k, H) => { if (k === "hello") { H.flag("met"); H.news(`${H.nm} introduced themselves to a big league scout at a hotel waffle station. The scout wrote something down. Hopefully about baseball.`); } else H.news(`${H.nm} made a perfect waffle while a big league scout watched. "Good hands," the scout wrote.`); } },
   ];
 
+  // A position changes the work between games. Never modify the live swing.
+  const drills = {
+    C:[
+      ["The crossed signal","A rookie waves off every sign. Only later do you notice the wrist card is upside down.","Rehearse signs together","Print a new card"],
+      ["Bullpen confessions","The closer admits the curve is easier to block than to catch.","Catch a side session","Study the release"],
+      ["Borrowed mask","A backup needs your spare mask for the early game.","Fit it together","Ask the trainer to check it"],
+      ["One knee","The staff wants to try a new setup with runners on.","Try it in the bullpen","Compare throw times"],
+      ["Pitchers’ dinner","Three starters show up carrying three different scouting reports.","Host a roundtable","Build one shared sheet"]],
+    MI:[
+      ["Second base ballet","You and your double-play partner both arrive with the same foot on the bag.","Walk through it together","Mark the footwork in chalk"],
+      ["The short hop","The new grass kicks every practice roller sideways.","Invite the rookies","Chart the bad bounces"],
+      ["Secret handshake","Your partner wants a new sign for who covers the bag.","Design it together","Write out the assignments"],
+      ["Relay station","A throw from center sails past two cutoff targets during warmups.","Run the relay again","Set a deeper target"],
+      ["Sand in the spikes","The grounds crew asks where to water before the crowd arrives.","Ask the other infielders","Test the slide path"]],
+    CF:[
+      ["Two voices","Both corners call for the same fly in practice.","Agree on a call","Set a priority chart"],
+      ["Under the lights","A rookie loses a warmup fly in the lights.","Take turns tracking it","Map the blind spots"],
+      ["Fence lesson","The warning track changes width near the scoreboard.","Walk it with the corners","Count strides to the wall"],
+      ["Wind check","The flags point opposite ways during batting practice.","Start a dugout wind watch","Test the carry in both gaps"],
+      ["No crowd noise","A teammate wants to practice silent fly-ball signals.","Invent a wave","Run a silent drill"]],
+    COR:[
+      ["Foul territory","The ball rolls under the padding by the line during practice.","Show the bench","Flag it for the crew"],
+      ["Spin class","A slicing liner in warmups nearly takes a cap off.","Trade reads with a rookie","Ask for another dozen"],
+      ["At the rail","A fan asks where to stand for a foul ball.","Draw a map together","Show the safest spot"],
+      ["The long throw","Two coaches disagree on the right relay target.","Ask the cutoff crew","Compare stopwatch times"],
+      ["Sun stripe","There’s one bright strip of sun along the line in warmups.","Lend a spare visor","Mark the trouble spot"]],
+    "1B":[
+      ["Dirt collection","A rookie keeps bouncing throws a foot short of first.","Run a scoop drill together","Set a chest-high target"],
+      ["Holding close","The pitcher wants help spotting a runner’s first move.","Share a signal","Study the leadoff tape"],
+      ["The stretch","The trainer spots your heel drifting off the bag in practice.","Pair up for footwork","Film a slow rep"],
+      ["First base radio","Every runner wants a chat. A teammate asks how to stay focused.","Swap stories","Teach a reset routine"],
+      ["Lefty mitt","A kid asks how to break in a huge first-base glove.","Play catch","Demonstrate the pocket"]]
+  };
+  const positionGroup = p => ["SS","2B"].includes(p) ? "MI" : ["3B","LF","RF"].includes(p) ? "COR" : p;
+  for (const [group,pack] of Object.entries(drills)) pack.forEach(([title,text,a,b],i)=>{
+    EVENTS.push({id:"field"+group+i,once:true,when:c=>positionGroup(c.p.pos)===group && c.n >= [2,12,32,65,110][i],
+      make:()=>({title,text,choices:[["club",a,"Build chemistry"],["work",b,"Build manager trust"]]}),
+      pick:(k,H,c)=>{
+        if(k==="club") H.chem(.4); else H.trust(.4);
+        H.news(`${c.p.pos} field notes · ${H.nm} — ${title}. The staff wrote down the plan “${k==="club"?a:b}.”`,"story","priya");
+      }});
+  });
+  const replies = {
+    grinder:["Put in extra work","Earn trust, lose a little rest","stayed after closing time. The last person out left the lights on."],
+    quiet:["Talk privately","Build trust away from the cameras","waited until the microphones left. The manager pulled up a chair."],
+    clown:["Break the tension","Help the room, risk a stern look","got a laugh out of the whole bench. The manager was still trying not to smile."],
+    showman:["Take the microphone","Win fans, risk some trust","took the microphone. The clip reached the team bus before the player did."]
+  };
+  // Keep career-specific arcs and draw a stable subset of standalone stories.
+  function fits(c,e) {
+    if (/^(field|mentee|vet|lastYear|contractYear|coachOffer|deadline|rookie)/.test(e.id)) return true;
+    let h=17;
+    for (const ch of [e.id,c.p.pos,c.p.style,c.p.personality,c.seed].join("|")) h=Math.imul(h^ch.charCodeAt(0),16777619);
+    return (h>>>0)%100 < 73;
+  }
   // an event whose condition can't be checked (a missing person, an old save) just doesn't happen
   function safe(e, car, x) { try { return !!e.when(car, x); } catch (err) { return false; } }
   // after a game: maybe one choice, maybe a news item. x: the game's line, plus extras
@@ -220,14 +275,31 @@
     // a joke lands once: gags with one punchline happen once a career, other stories at most twice (more only if
     // the story says so), some only once per level
     const times = car.evN || (car.evN = {}), atLv = car.evLv || (car.evLv = {});
-    const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && (times[e.id] || 0) < (e.max || (GAG.has(e.id) ? 1 : 2)) && !(e.perLevel && atLv[e.id] === car.level) && safe(e, car, x));
+    const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && (times[e.id] || 0) < (e.max || (GAG.has(e.id) ? 1 : 2)) && !(e.perLevel && atLv[e.id] === car.level) && fits(car,e) && safe(e, car, x));
     if (!ok.length) return;
-    const fresh = ok.filter((e) => !car.seen[e.id]), e = pick(r, fresh.length && r() < 0.7 ? fresh : ok), m = e.make(car, r);
+    const special = ok.filter(e=>e.id.startsWith("field"));
+    const fresh = ok.filter((e) => !car.seen[e.id]), e = pick(r, special.length ? special : fresh.length && r() < 0.7 ? fresh : ok), m = e.make(car, r);
     car.cool.anyEvent = car.n + 1; // never two games in a row
     car.seen[e.id] = 1; car.cool[e.id] = car.n + (e.cd || 999); times[e.id] = (times[e.id] || 0) + 1; atLv[e.id] = car.level;
+    const [label,detail] = replies[car.p.personality] || replies.grinder;
+    m.choices = [...m.choices,["persona",(PERSONALITY[car.p.personality] || PERSONALITY.grinder).name+" · "+label,detail]];
     car.pending.push({ id: e.id, story: true, title: m.title, text: m.text, choices: m.choices, data: m.data });
   }
-  function resolve(car, ev, k, H, r) { const e = EVENTS.find((x) => x.id === ev.id); if (e) e.pick(k, H, car, ev, r); }
+  function resolve(car, ev, k, H, r) {
+    const pick = ev.choices.find(a=>a[0]===k);
+    if (!pick) return;
+    const log = car.season.decisions ||= [];
+    if (log.length < 3) log.push({title:ev.title,choice:pick[1],due:car.n+8+log.length*4});
+    if (k==="persona") {
+      const p = car.p.personality;
+      if (p==="grinder") { H.trust(.5); H.form(-.02); }
+      if (p==="quiet") H.trust(.3);
+      if (p==="showman") { H.fans(3); H.trust(-.2); }
+      if (p==="clown") { H.chem(.5); H.trust(-.1); }
+      H.news(`${ev.title} · ${H.nm} ${replies[p][2]}`,"story","lou");
+      return;
+    }
+    const e = EVENTS.find((x) => x.id === ev.id); if (e) e.pick(k, H, car, ev, r); }
 
   root.DingersCareerStory = { crew, person, PERSONALITY, SONGS, CELEBRATIONS, BUILDS, SKIN_N, HAIR_N, HAIR_NAMES, WHISKERS, GEAR, SHOP, TROPHIES, EVENTS, nicknames, mangle, afterGame, resolve };
   if (typeof module !== "undefined" && module.exports) module.exports = root.DingersCareerStory;

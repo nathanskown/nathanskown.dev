@@ -375,6 +375,25 @@ for(const park of S.parks.PARKS) {
     c.season.stats.hr=2;
     assert.equal(JSON.stringify(c.book[0].card),initial);
   }
+  {
+    const c=C.newCareer({name:"Save Test",seed:"older"});
+    c.v=2; c.skills=["touch"]; c.n=100;
+    const old=JSON.stringify(c);
+    const upgraded=C.migrate(JSON.parse(old));
+    assert.equal(upgraded.v,C.VERSION);
+    assert.equal(CL.skillTree(upgraded).branches.flatMap(b=>b.nodes).length,30);
+    assert.equal(CL.skillTree(upgraded).points,5);
+    assert.deepEqual(C.migrate(JSON.parse(JSON.stringify(upgraded))),JSON.parse(JSON.stringify(upgraded)));
+    assert.equal(C.lineup(c).length,9);
+    assert.equal(C.lineup(c).filter(x=>x.you).length,1);
+    assert.equal(JSON.stringify(c),old);
+    const fresh=C.newCareer({name:"Season",seed:"first-162"});
+    C.autopilot(fresh,x=>x.level==="MLB" && x.stage==="mlb" && x.season.played===0);
+    assert.equal(fresh.season.feat,54);
+    assert(fresh.boxLog.length<=48 && fresh.book.some(m=>m.id.startsWith("year-") && m.card));
+    fresh.cash=200000;
+    for(const id of ["spread","cm-donate"]) assert(C.buy(fresh,id) && !C.buy(fresh,id));
+  }
   const run = (seed, skill, style, pers) => {
     const car = C.newCareer({ name: "Test Player", num: 7, bats: "S", pos: "SS", town: "Springfield", style, personality: pers, college: "LKS", seed }, Date.UTC(2026, 11, 17));
     const r = S.rng("career-test|" + seed); let steps = 0, pas = 0, feat = 0, toMLB = null, maxPct = 0;
@@ -398,10 +417,10 @@ for(const park of S.parks.PARKS) {
       if (nx.k === "draft") { C.drafted(car, "SEA"); continue; }
       if (nx.k === "showcaseEnd") { C.endShowcase(car); continue; }
       if (nx.k === "seasonEnd") {
-        if (car.season.longYear && car.level === "MLB" && !car.season.optioned) {
+        if (car.season.longYear && car.level === "MLB") {
           assert.equal(car.league.total,162);
           assert.equal(car.league.day,162,seed+" "+car.year+" schedule");
-          if (!car.season.mlbFrom) assert.equal(car.season.feat,54);
+          if (!car.season.mlbFrom && !car.season.byLevel.AAA) assert.equal(car.season.feat,54);
         }
         C.endSeason(car); continue;
       }
@@ -544,13 +563,13 @@ for(const park of S.parks.PARKS) {
   assert(CL.reroll(shop, 0) && !CL.reroll(shop, 1)); const D2 = CL.daily(C.newCareer({ name: "Shop Test", style: "contact", seed: "shop" }, Date.UTC(2026, 11, 17)), "2027-04-01"); assert.deepEqual(D2.list.slice(1).map((x) => x.id), D.list.slice(1).map((x) => x.id));
   // first version saves: a finished climb carries on into the big leagues; one mid-climb keeps its place; blanks fill in
   const v1 = JSON.parse(JSON.stringify(tiers.avg.car)); Object.assign(v1, { v: 1, stage: "done", level: "MLB", dx: undefined, people: undefined, book: undefined, inv: undefined, contract: null, league: null, post: null, svc: undefined, mlb: undefined, fans: undefined, retired: null, p: Object.assign({}, v1.p, { look: undefined }) });
-  const up = C.migrate(v1); assert(up.v === 2 && up.stage === "mlb" && up.level === "MLB" && up.contract && up.league && up.fans === 15 && up.p.look.bat === "ash" && up.book.some((m) => m.id === "debut"));
+  const up = C.migrate(v1); assert(up.v === C.VERSION && up.stage === "mlb" && up.level === "MLB" && up.contract && up.league && up.fans === 15 && up.p.look.bat === "ash" && up.book.some((m) => m.id === "debut"));
   assert(["schedule", "offers"].includes(C.next(up).k));
   const mid = C.newCareer({ name: "Mid Climb", style: "speed", seed: "mid" }, Date.UTC(2026, 11, 17)); C.autopilot(mid, (c) => c.level === "AA" && c.season.played >= 3);
   const mv1 = C.migrate(Object.assign(JSON.parse(JSON.stringify(mid)), { v: 1, lvObj: [], league: null })); assert(mv1.level === "AA" && mv1.lvObj.length === 3 && mv1.league && C.readiness(mv1).pct >= 0);
   assert.equal(C.migrate({ v: 1 }), null);
   // backup codes: older and newer saves read back; anything else is refused
-  if (typeof btoa === "function") { const code = C.exportCode(up), back = C.importCode(code); assert(back && back.p.name === up.p.name && back.v === 2); assert.equal(C.importCode("DGC1.bm9wZQ=="), null); assert.equal(C.importCode("hello"), null); }
+  if (typeof btoa === "function") { const code = C.exportCode(up), back = C.importCode(code); assert(back && back.p.name === up.p.name && back.v === C.VERSION); assert.equal(C.importCode("DGC1.bm9wZQ=="), null); assert.equal(C.importCode("hello"), null); }
   // every big league club has its four real affiliates, and every short name is unique within a level
   for (const lv of ["A", "A+", "AA", "AAA"]) { const ids = C.CLUBS.map((c) => C.affiliate(c, lv).id); assert.equal(new Set(ids).size, 30, lv); }
 }
