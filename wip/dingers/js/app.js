@@ -2361,7 +2361,7 @@
       clearTimeout(autoT); cancelAnimationFrame(filmT);
       look = { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face }; castKey = "";
       game = { mode: "career", key: o.sc.key, sc: o.sc, gs: o.gs || S.newState(o.sc), log: o.log || [], day: null, label: o.label };
-      setNo(o.label, o.sc.park && S.parks.byId[o.sc.park] ? S.parks.byId[o.sc.park].name : "");
+      setNo(o.label, o.sc.parkName || (o.sc.park && S.parks.byId[o.sc.park] ? S.parks.byId[o.sc.park].name : "")); // Career can name its own field (a college's park)
       $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
       if (field) { field.setDay(o.label.toUpperCase()); field.jersey = String(o.num); }
       if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(o.sc.atmos ? o.sc.atmos.crowd : 1);

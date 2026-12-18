@@ -110,14 +110,14 @@
     if (!car.svc && car.level !== "MLB") return "";
     const h = L.hofPath(car), s = Math.max(0, Math.round(h.score));
     return `<h3 class="cr-h3">Hall of Fame watch <small>${s} of ${h.need}</small></h3>${meter(Math.min(s, 100), 100, "", `Hall of Fame score: ${s} of ${h.need}`)}
-      <p class="cr-note">${h.eligible ? (s >= 100 ? "On this pace, the writers vote you in. After you retire, the ballot gets up to five winters, and you need 75% of the vote." : "Eligible, but short. Voters want more.") : "The Hall needs 10 big league seasons first."}</p>
+      <p class="cr-note">${h.eligible ? (s >= 125 ? "On this pace, a first-ballot case. You need 75% of the vote." : s >= 100 ? "On this pace, a Hall of Famer, but probably not on the first ballot. You get up to ten winters on the ballot, and you need 75%." : s >= 80 ? "Borderline: the writers would make you wait, and you might run out of years." : "Eligible, but short. Voters want more.") : "The Hall needs 10 big league seasons first."}</p>
       ${h.tips.length ? `<ul class="cr-list-plain">${h.tips.map((x) => `<li>${esc(x[0].toUpperCase() + x.slice(1))}.</li>`).join("")}</ul>` : ""}`;
   }
   // the card's picture: a batter in the club's colours, drawn in plain shapes (no logos)
   const batter = (b) => `<svg class="cr-bc-art" viewBox="0 0 100 120" aria-hidden="true" focusable="false"><g fill="${b}"><circle cx="52" cy="22" r="11"/><path d="M40 20h24l-2-6H42z"/><path d="M38 36c4-3 22-3 26 0l4 34-8 2-2 40h-9l-2-30-3 30h-9l1-42-6-2z"/><path d="M62 40l10-8 3 4-10 9z"/></g><path d="M71 33L94 6" stroke="${b}" stroke-width="5" stroke-linecap="round"/></svg>`;
   function card(car) {
     const t = lookOf(myTeam(car)), p = car.p, col = A.fillOf(t.a), m = car.mlb && car.mlb.pa ? car.mlb : car.career, cs = C.slash(m);
-    const flip = m.pa ? `${pct(cs.avg)} AVG · ${m.hr} HR · ${m.rbi} RBI${car.mlb && car.mlb.pa ? " in the majors" : ""}` : "Rookie card";
+    const flip = m.pa ? `Career${car.mlb && car.mlb.pa ? " in the majors" : ""}: ${pct(cs.avg)} AVG · ${m.hr} HR · ${m.rbi} RBI` : "Rookie card";
     return `<figure class="cr-bcard" style="--a:${col};--b:${t.b}"><div class="cr-bc-top"><span class="cr-bc-pos">${p.pos}</span><span class="cr-bc-team">${esc(t.name || "")}</span></div>
       <div class="cr-bc-mid">${batter(t.b || "#15171c")}<span class="cr-bc-num">${esc(p.num)}</span></div>
       <figcaption><b>${esc(p.name)}</b>${p.nick ? `<i>"${esc(p.nick)}"</i>` : ""}<small>${flip}</small></figcaption></figure>
@@ -166,11 +166,20 @@
     return `<h3 class="cr-h3">Splits <small>featured at-bats</small></h3><div class="cr-scroll"><table class="cr-table"><thead><tr><th scope="col">Split</th><th scope="col">PA</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">AVG</th><th scope="col">OPS</th></tr></thead>
       <tbody>${rows.map(([k, n]) => { const s = sp[k], x = C.slash(s); return `<tr><th scope="row">${n}</th><td>${s.pa}</td><td>${s.h}</td><td>${s.hr}</td><td>${pct(x.avg)}</td><td>${pct(x.ops)}</td></tr>`; }).join("")}</tbody></table></div>`;
   }
+  // one season, one set of numbers: when it was split between levels, show each level and the total
+  function lvRows(se) {
+    const L2 = Object.entries(se.byLevel || {}).filter(([, s]) => s.pa);
+    if (L2.length < 2) return "";
+    return `<div class="cr-scroll"><table class="cr-table">${thead}<tbody>${L2.map(([lv, s]) => tr(se.year, C.LV[lv].short, s)).join("")}</tbody><tfoot>${tr("Total", "All", se.stats)}</tfoot></table></div>`;
+  }
+  function featHR(se) { const G = se.games.filter((g) => !g.post), hr = G.reduce((a, g) => a + (g.hr || 0), 0); return G.length ? `: ${G.length} game${G.length === 1 ? "" : "s"}, ${hr} of your ${se.stats.hr} homer${se.stats.hr === 1 ? "" : "s"}` : ""; }
   function seasonStats(car) {
     const se = car.season, st = se.stats, x = C.slash(st), G = se.games.slice(-12).reverse();
     return `<p class="cr-season">${st.pa ? `${pct(x.avg)} / ${pct(x.obp)} / ${pct(x.slg)} · ${st.hr} HR · ${st.rbi} RBI · ${st.g} G` : "No games yet this season"}</p>
-      <p class="cr-note">${esc(se.team)}, ${se.year}. Team: ${se.w}-${se.l}.</p>
+      <p class="cr-note">${esc(se.team)}, ${se.year}. Team: ${se.w}-${se.l}. This line is the whole season, every level and every game, simulated ones included.</p>
+      ${lvRows(se)}
       <h3 class="cr-h3">Game log <small>featured games</small></h3>
+      <p class="cr-note">The games you played yourself${featHR(se)}. The rest of the season was simulated.</p>
       <div class="cr-scroll"><table class="cr-table"><thead><tr><th scope="col">Opp</th><th scope="col">Result</th><th scope="col">AB</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">RBI</th><th scope="col">BB</th><th scope="col">K</th></tr></thead>
       <tbody>${G.map((g) => `<tr><th scope="row">${esc(g.opp)}${g.post ? " (P)" : ""}</th><td>${g.won ? "W" : "L"}${g.us || g.them ? ` ${g.us}-${g.them}` : ""}</td><td>${g.ab || 0}</td><td>${g.h || 0}</td><td>${g.hr || 0}</td><td>${g.rbi || 0}</td><td>${g.bb || 0}</td><td>${g.k || 0}</td></tr>`).join("") || `<tr><td colspan="8">No games yet</td></tr>`}</tbody></table></div>`;
   }
@@ -188,24 +197,41 @@
   /* ---------- Clubhouse: the people, the shop, the bank, the sponsors ---------- */
   function club(car, ui) {
     const v = ui.sub.club || "people";
-    return `${sub("club", [["people", "People"], ["inbox", "Inbox"], ["shop", "Shop"], ["bank", "Bank"]], v)}${v === "shop" ? shop(car, ui) : v === "bank" ? bank(car) : v === "inbox" ? inbox(car) : people(car)}`;
+    return `${sub("club", [["people", "People"], ["inbox", "Inbox"], ["shop", "Shop"], ["bank", "Bank"]], v)}${v === "shop" ? shop(car, ui) : v === "bank" ? bank(car) : v === "inbox" ? inbox(car) : people(car, ui)}`;
   }
   function inbox(car) {
     const messages = Object.values(L.people(car)).flatMap(x => (x?.notes || []).map(m => ({...m,name:x.name})));
     messages.sort((a,b) => b.y-a.y);
     return messages.length ? '<ul class="cr-people">' + messages.map(m => `<li><span><b>${esc(m.name)} · ${esc(m.y)}</b> <small>${esc(m.t)}</small></span></li>`).join("") + '</ul>' : '<p class="cr-note">Notes from your baseball circle will appear here as your career unfolds.</p>';
   }
-  function people(car) {
-    const P = L.people(car), cr = car.crew || {}, rows = [];
-    const row = (x, extra) => `<li><span><b>${esc(x.name)}</b> <small>${esc(x.role)}${extra ? ` · ${extra}` : ""}</small>${(x.notes || []).length ? `<small class="cr-memo">${esc(x.notes[0].t)} (${x.notes[0].y})</small>` : ""}</span><span class="cr-rel ${x.rel >= 25 ? "is-good" : x.rel <= -25 ? "is-bad" : ""}">${L.relWord(x.rel || 0)}</span></li>`;
-    if (cr.mgr) rows.push(`<li><span><b>${esc(cr.mgr)}</b> <small>${car.level === "COL" ? "Head coach" : "Manager"} · ${esc(car.crewTeam || "")}</small></span><span class="cr-rel">${car.trust >= 1 ? "Believes in you" : car.trust <= -1 ? "Unsure" : "Watching"}</span></li>`);
+  // faces (career-art.js): staff and teammates in your cap, the agent in a suit, the reporter with a press badge
+  const DRESS = { agent: "suit", skeptic: "press", roomie: "cap", coach: "cap", colMate: "cap", mentee: "cap", mgr: "cap" };
+  function faceFor(car, k, name) { const ART = self.DingersCareerArt; if (!ART) return ""; const t = lookOf(myTeam(car)) || {}; return ART.face(name, { dress: DRESS[k] || "plain", a: A.fillOf(t.a || "#1d3f8f"), b: t.b || "#e8b23a" }); }
+  // everyone in your story, keyed, with the one line that says where they are now
+  function cast(car) {
+    const P = L.people(car), cr = car.crew || {}, out = [];
+    if (cr.mgr) out.push({ k: "mgr", x: { name: cr.mgr, role: car.level === "COL" ? "Head coach" : "Manager", notes: [] }, extra: esc(car.crewTeam || ""), relT: car.trust >= 1 ? "Believes in you" : car.trust <= -1 ? "Unsure" : "Watching" });
     const a = P.ace, h = a.h2h;
-    rows.push(row(a, `${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()}, ${C.LV[a.level].name} · ${h.pa ? `you're ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}${h.ab ? "" : `, ${h.pa} PA`}` : "you haven't faced him yet"}`));
-    if (car.rival) rows.push(row({ name: car.rival.name, role: "Draft-class rival", rel: car.rival.rel, notes: [] }, `${C.POS_NAME[car.rival.pos]} · ${C.LV[car.rival.level].name}${car.rival.club ? `, ${esc(TM.byId[car.rival.club] ? TM.byId[car.rival.club].name : "")}` : ""}`));
-    if (P.mentee) { const m = P.mentee; rows.push(row(m, m.done ? `${m.pos} · made the majors in ${m.doneY}` : `${m.pos} · ${C.LV[m.level].name} · ${m.prog >= 30 ? "close to the next level" : m.prog >= 12 ? "making progress" : "early days"}`)); }
-    for (const x of P.mentees || []) rows.push(row({ name: x.name, role: "Mentored", rel: 60, notes: [] }, `${x.pos} · made the majors in ${x.y}`));
-    for (const k of ["roomie", "coach", "colMate", "kid", "agent", "skeptic"]) if (P[k]) rows.push(row(P[k], k === "roomie" && P[k].quirk ? `${P[k].quirk}` : k === "colMate" && P[k].club ? `now with the ${esc(TM.byId[P[k].club] ? TM.byId[P[k].club].name : "")}, ${C.LV[P[k].level] ? C.LV[P[k].level].name : ""}` : ""));
-    return `<ul class="cr-people">${rows.join("")}</ul><p class="cr-note">People remember. How you treat them changes what they say about you, and what happens next.</p>`;
+    out.push({ k: "ace", x: a, extra: `${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()}, ${C.LV[a.level].name} · ${h.pa ? `you're ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}${h.ab ? "" : `, ${h.pa} PA`}` : "you haven't faced him yet"}` });
+    if (car.rival) out.push({ k: "rival", x: { name: car.rival.name, role: "Draft-class rival", rel: car.rival.rel, notes: [] }, extra: `${C.POS_NAME[car.rival.pos]} · ${C.LV[car.rival.level].name}${car.rival.club ? `, ${esc(TM.byId[car.rival.club] ? TM.byId[car.rival.club].name : "")}` : ""}` });
+    if (P.mentee) { const m = P.mentee; out.push({ k: "mentee", x: m, extra: m.done ? `${m.pos} · made the majors in ${m.doneY}` : `${m.pos} · ${C.LV[m.level].name} · ${m.prog >= 30 ? "close to the next level" : m.prog >= 12 ? "making progress" : "early days"}` }); }
+    (P.mentees || []).forEach((x, i) => out.push({ k: "mentees" + i, x: { name: x.name, role: "Mentored", rel: 60, notes: [] }, extra: `${x.pos} · made the majors in ${x.y}` }));
+    for (const k of ["roomie", "coach", "colMate", "kid", "agent", "skeptic"]) if (P[k]) out.push({ k, x: P[k], extra: k === "roomie" && P[k].quirk ? `${P[k].quirk}` : k === "colMate" && P[k].club ? `now with the ${esc(TM.byId[P[k].club] ? TM.byId[P[k].club].name : "")}, ${C.LV[P[k].level] ? C.LV[P[k].level].name : ""}` : "" });
+    return out;
+  }
+  function people(car, ui) {
+    const all = cast(car), open = ui && ui.person && all.find((c) => c.k === ui.person);
+    if (open) return profile(car, open);
+    const row = ({ k, x, extra, relT }) => `<li><button type="button" class="cr-person" data-a="person" data-v="${k}" aria-label="${esc(x.name)}, ${esc(x.role)}: open profile">${faceFor(car, k, x.name)}<span><b>${esc(x.name)}</b> <small>${esc(x.role)}${extra ? ` · ${extra}` : ""}</small>${(x.notes || []).length ? `<small class="cr-memo">${esc(x.notes[0].t)} (${x.notes[0].y})</small>` : ""}</span><span class="cr-rel ${x.rel >= 25 ? "is-good" : x.rel <= -25 ? "is-bad" : ""}">${relT || L.relWord(x.rel || 0)}</span></button></li>`;
+    return `<ul class="cr-people">${all.map(row).join("")}</ul><p class="cr-note">People remember. How you treat them changes what they say about you, and what happens next. Tap anyone to see everything between you.</p>`;
+  }
+  // one person: face, where they are now, and every note between you
+  function profile(car, { k, x, extra, relT }) {
+    const notes = x.notes || [], h = k === "ace" && x.h2h;
+    return `<section class="cr-box cr-profile"><div class="cr-prof-top">${faceFor(car, k, x.name)}<div><h3 class="cr-h3">${esc(x.name)}</h3><p class="cr-note">${esc(x.role)}${extra ? ` · ${extra}` : ""}</p><p class="cr-rel ${x.rel >= 25 ? "is-good" : x.rel <= -25 ? "is-bad" : ""}">${relT || L.relWord(x.rel || 0)}</p></div></div>
+      ${h && h.pa ? `<p class="cr-lead">Head to head: ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} homer${h.hr === 1 ? "" : "s"}` : ""}, ${h.pa} plate appearance${h.pa === 1 ? "" : "s"}${x.meet ? ` over ${x.meet} meeting${x.meet === 1 ? "" : "s"}` : ""}.</p>` : ""}
+      <h4 class="cr-h4">Between you</h4>${notes.length ? `<ul class="cr-list-plain">${notes.map((n) => `<li>${esc(n.t)} <small>(${n.y})</small></li>`).join("")}</ul>` : `<p class="cr-note">Nothing yet. Stories you share with ${esc(x.name.split(" ")[0])} show up here.</p>`}
+      <button type="button" class="dg-btn" data-a="personBack">Back to People</button></section>`;
   }
   function shop(car, ui) {
     const cat = ui.sub.shop || "equip", items = L.SHOP.filter((x) => x.cat === cat), ask = ui.buyAsk;

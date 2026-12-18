@@ -31,8 +31,8 @@
     "The ball doesn't know how much you make.",
     "Swing at strikes. That's the whole speech.",
   ];
-  const FIRST = ["Hank", "Rico", "Dewey", "Manny", "Gus", "Theo", "Ozzie", "Lonnie", "Rusty", "Benny", "Skip", "Cal", "Ignacio", "Walt", "Fitz", "Junior"];
-  const LAST = ["Pickering", "Alvarado", "Thibodeaux", "McCready", "Szabo", "Oyelaran", "Brannigan", "Featherstone", "Lindell", "Pacheco", "Kirkpatrick", "Mulvaney", "Esposito", "Haddix", "Quarles", "Dombrowski"];
+  const FIRST = ["Hank", "Rico", "Dewey", "Manny", "Gus", "Theo", "Ozzie", "Lonnie", "Rusty", "Benny", "Skip", "Cal", "Ignacio", "Walt", "Fitz", "Junior", "Abe", "Benji", "Clyde", "Darnell", "Emilio", "Floyd", "Gil", "Hector", "Isaac", "Jerome", "Kenji", "Lamar", "Milo", "Nate", "Oscar", "Pablo", "Quincy", "Roman", "Sammy", "Tobin"];
+  const LAST = ["Pickering", "Alvarado", "Thibodeaux", "McCready", "Szabo", "Oyelaran", "Brannigan", "Featherstone", "Lindell", "Pacheco", "Kirkpatrick", "Mulvaney", "Esposito", "Haddix", "Quarles", "Dombrowski", "Achterberg", "Bellweather", "Castellanos", "Dunleavy", "Eckhart", "Fitzwater", "Galloway", "Haverford", "Iwasaki", "Jessup", "Kirkland", "Laramie", "Mulcahy", "Nakashima", "Okonkwo", "Pemberton", "Redfield", "Sandoval", "Tolliver", "Underhill", "Vasquez", "Wexler", "Yarbrough", "Zielinski", "Abernathy", "Bramblett", "Cuthbert", "Delacroix", "Ellsworth"];
   const person = (r) => `${pick(r, FIRST)} ${pick(r, LAST)}`;
   // the manager and your roommate at each stop
   function crew(r) {
@@ -122,6 +122,8 @@
     (c, t) => `Thirsty Thursday in ${t.city}. The grounds crew danced on the dugout roof. It went viral in three counties.`,
     (c) => `${c.p.name}'s walk-up song, "${c.p.song}", is now the most requested song at the ballpark's karaoke night.`,
   ];
+  // stories that are one joke told one way: once a career is enough
+  const GAG = new Set(["tacos", "socks", "mascot", "luggage", "podcast", "ump", "rain", "rainout", "viral", "autograph", "walkup", "bunt", "hotel", "snow", "legkick", "charity", "rumor", "batflip"]);
   // the FLAVOR lines that need a ballpark crowd or a promotions department
   const GATE = new Set([0, 2, 3, 7, 8, 10, 12, 13]);
   const COLLEGE_FLAVOR = [
@@ -150,7 +152,7 @@
       make: (c) => ({ title: "Superstition", text: `You've hit safely in ${c.streak} straight games, and you haven't washed your socks in ${c.streak} straight games. ${c.crew.mate} has asked to switch roommates.`, choices: [["keep", "Keep the socks", "You don't mess with a streak"], ["wash", "Wash them", "Hygiene wins"]] }),
       pick: (k, H) => { if (k === "keep") { H.form(0.12); H.chem(-1); H.news(`${H.nm}'s socks have been banned from the team bus. The streak lives.`); } else { H.chem(1); H.news(`${H.nm} washed the lucky socks. The clubhouse attendant cried a little, from relief.`); } } },
     { id: "ad", once: true, when: (c) => pro(c) && c.fans >= 25,
-      make: (c) => ({ title: "A local commercial", text: `A car dealer in ${c.crewTeam} wants you in a TV ad. You'd have to point at a sedan and say "Deals so good, they're outta here!"`, choices: [["do", "Do the commercial", "$5,000, and you'll never live it down"], ["no", "Pass", "Focus on baseball"]] }),
+      make: (c) => ({ title: "A local commercial", text: `A car dealer in ${(c.crewInfo && c.crewInfo.city) || "town"} wants you in a TV ad. You'd have to point at a sedan and say "Deals so good, they're outta here!"`, choices: [["do", "Do the commercial", "$5,000, and you'll never live it down"], ["no", "Pass", "Focus on baseball"]] }),
       pick: (k, H) => { if (k === "do") { H.cash(5000); H.fans(6); H.chem(-1); H.news(`${H.nm}'s car commercial is airing during every local newscast. Teammates now say "outta here" after every pitch.`); } else H.trust(1); } },
     { id: "viral", cd: 30, when: (c, x) => pro(c) && x.hr,
       make: (c) => ({ title: "It's everywhere", text: `A video of your ${c.p.celebrate.toLowerCase()} after that homer has two million views. The pitcher's team is not amused.`, choices: [["lean", "Lean into it", "Post it again. With music"], ["sorry", "Say something classy", "Tip your cap to the pitcher"]] }),
@@ -215,9 +217,10 @@
       if (ok.length) { const i = pick(r, ok), id = (col ? "c" : "p") + i; seen.push(id); used[id] = (used[id] || 0) + 1; if (seen.length > (col ? 2 : 9)) seen.shift(); H.news(pool[i](car, t, s), "fun"); }
     }
     if (car.pending.length || car.offers || r() > 0.38 || car.cool.anyEvent > car.n) return;
-    // no story more than four times a career (fewer if it says so), some only once per level
+    // a joke lands once: gags with one punchline happen once a career, other stories at most twice (more only if
+    // the story says so), some only once per level
     const times = car.evN || (car.evN = {}), atLv = car.evLv || (car.evLv = {});
-    const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && (times[e.id] || 0) < (e.max || 4) && !(e.perLevel && atLv[e.id] === car.level) && safe(e, car, x));
+    const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && (times[e.id] || 0) < (e.max || (GAG.has(e.id) ? 1 : 2)) && !(e.perLevel && atLv[e.id] === car.level) && safe(e, car, x));
     if (!ok.length) return;
     const fresh = ok.filter((e) => !car.seen[e.id]), e = pick(r, fresh.length && r() < 0.7 ? fresh : ok), m = e.make(car, r);
     car.cool.anyEvent = car.n + 1; // never two games in a row

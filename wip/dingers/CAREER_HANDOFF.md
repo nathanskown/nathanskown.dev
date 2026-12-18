@@ -144,6 +144,16 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
   period after a brand, no promo/mascot/crowd lines in rookie ball, no hitting coach sharing a surname with the
   manager or roommate, practice drills keep the jam's own goal, and the Derby park hover is no longer gold.
 
+## Playtest round 23 (branch feat/dingers-round23)
+- Repeats: rival ace starts capped (3 a season in the minors, 2 in the majors, never two in a row); at most 2 injuries a season, 30 games apart; a second slump in a season is a news line, not a card; one-off gags (tacos, rain, mascot and so on) happen once a career (`GAG` in career-story.js).
+- Hall of Fame: ten winters on the ballot (`ballot()` in career-life.js). Only an overwhelming case goes in on the first ballot; the Production score charges for an OPS under .840.
+- Numbers and wording: milestone trophies count big league hits and homers only; fans don't drop after a win or a game with a hit; "No Hits, Still the Hero" headline for a winning RBI without a hit; each sponsor has its own shoot line; rival meetings are counted ("the first meeting", "round 3").
+- Baseball logic: college picks start at Single-A or High-A, never rookie ball; college games are played at the college's own field; story cards from the minors are dropped on a promotion (`move()`); college Leadership training becomes Contact; the 3-hit goal is the same at every level.
+- Names: a new manager, roommate or coach never shares a surname with anyone you already know (`castName()` in career.js). Older saves keep the names they already have.
+- New: a result card after every decision and offer (what happened and what changed: fans, money, clubhouse, trust, confidence, relationships). Simulated at-bats name the out or hit ("Grounder to short", "Double into the gap"); the words use their own dice, so game results are unchanged. A "years in between" card before the college showcase.
+- Pictures: `js/career-art.js` draws everything in code (no image files): 19 scenes in your club's colours with day, dusk, night or storm light, picked the same way every time for the same event; faces made from a name (staff in your cap, the agent in a suit, the reporter with a press badge); college pennants with initials and a one-line campus note. Decisions show "who's in this story". Tapping a person on People opens their profile (head to head for the rival pitcher, and every note between you).
+- Not changed: the full-screen cutscenes keep their 3D ballpark behind them, so they get no drawing. "Score read 0-0 after a 2-0 inning" was not reproduced.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.
