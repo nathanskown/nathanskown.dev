@@ -337,6 +337,24 @@ for(const park of S.parks.PARKS) {
 // struggling hitter. No player ratings can modify a swing.
 { const C = require("../wip/dingers/js/career.js"), CL = require("../wip/dingers/js/career-life.js");
   {
+    const c=C.newCareer({name:"Jo Stone",seed:"feed"});
+    c.feed=[{id:"new",t:"That went 435 feet!",done:"like"},{id:"old",t:"THAT went 410 feet."}];
+    C.migrate(c);
+    assert.deepEqual(c.feed.map(p=>p.id),["new"]);
+    assert.equal(c.feed[0].done,"like");
+    assert(!CL.post(c,{who:"@Other",t:"That went 400 feet"}));
+    c.level="MLB";
+    const repeated={opp:"Visitors",us:0,them:1,won:false,line:{...C.blank(),ab:4,k:3}};
+    for(let i=0;i<150;i++){
+      const before=c.postSerial;
+      c.n++;
+      CL.react(c,repeated);
+      assert(c.postSerial>before);
+      assert.equal(new Set(c.feed.map(p=>p.t.toLowerCase().replace(/[^a-z]+/g," "))).size,c.feed.length);
+    }
+    assert.equal(c.feed.length,64);
+  }
+  {
     const c=C.newCareer({name:"Jo Stone",seed:"tree"},Date.UTC(2026,11,17));
     const initial=JSON.stringify(c.book[0].card);
     assert(!CL.learn(c,"touch"));
@@ -398,6 +416,7 @@ for(const park of S.parks.PARKS) {
       assert(g.crowd <= cap && (!g.post || g.crowd >= Math.round(.98*cap)));
       while (g.i < C.PAS) playPA(g);
       const recap = C.finishGame(car);
+      assert.equal(new Set(car.feed.map(p=>p.t)).size,car.feed.length);
       assert(recap.scouts && !/undefined|NaN/.test(recap.scouts));
       const wording = recap.scouts.split(" · “").pop().replace(/\d+/g,"#");
       const lines = quotes.get(car.year) || [];

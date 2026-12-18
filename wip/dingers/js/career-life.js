@@ -233,10 +233,28 @@
 
   /* ---------- the feed: made-up fans, teammates and rivals reacting to what you did ---------- */
   const HANDLES = { fan: ["@BleacherBev", "@SeatsInSection9", "@HotDogHal", "@Diamond_Dot", "@TheRealGrandpaJoe", "@foulpole_frank"], troll: ["@ActuallyItWasAStrike", "@BenchHimNow", "@ExpertLevelFan99"], biz: ["@TonyTwoSlice", "@DustyRaysMotors", "@FreshFairMarkets"], analyst: ["@SpinRateSusan", "@WarpTrackWill"] };
+  // Match the writing even if the author, score, punctuation or likes change.
+  function wording(t) {
+    return t.toLowerCase().replace(/\d+/g,"#").replace(/[^\p{L}#]+/gu," ").trim();
+  }
+  function cleanFeed(car) {
+    const seen = new Set();
+    car.feed = (Array.isArray(car.feed) ? car.feed : []).filter(p=>{
+      if (typeof p?.t !== "string") return false;
+      // The previous feed appended a new score and opponent to the same report.
+      const key = wording(p.t.split(" across the last ")[0].replace(/^[WL] .*? • (.*?)\. .+$/, "$1"));
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0,64);
+  }
   function post(car, o) {
     const F = car.feed || (car.feed = []);
-    F.unshift(Object.assign({ id: `post-${car.postSerial = (car.postSerial || 0) + 1}`, n: car.n, y: car.year, likes: 0 }, o));
+    const key = wording(o.t);
+    if (!key || F.some(p=>wording(p.t)===key || (o.template && o.template===p.template))) return false;
+    F.unshift(Object.assign({ id: "post-"+(car.postSerial = (car.postSerial || 0) + 1), n: car.n, y: car.year, likes: 0 }, o));
     if (F.length > 64) F.length = 64;
+    return true;
   }
   // Local voices follow the player. Rotate independently of gameplay and story rolls.
   const PRESS = {
@@ -247,29 +265,124 @@
     AA:["@LoftSeats","We watched from the fire escape. Best seats in town.","Someone hung a bedsheet out the loft window that says SEND UP THE KID.","The scouts left early. The radar guns stayed."],
     AAA:["@LastStopRadio","An empty locker here means somebody got the call.","Front office on the phone again. Everybody’s pretending not to look.","The hotel roof has its own cheering section."],
   };
+  const STANDS = [
+    "The kid behind me is calling pitches with a half-eaten pretzel. Currently outguessing me.",
+    "My dad still takes his glove off to clap. Then puts it right back on. We are behind the net.",
+    "Overheard in the aisle. “You can have the aisle seat or you can have my fries.” A trade was made.",
+    "Somebody just asked the ump for an autograph. I have so many questions.",
+    "Found a scorecard from ten years ago in my glove. Same seat. Same mustard stain.",
+    "The grounds crew put down a straighter line than I can draw with a ruler.",
+    "Our entire row tilted left trying to keep a foul ball fair.",
+    "The little league team in front of us has assigned everyone a walk-up song. Mine is a doorbell.",
+    "Whoever brought the tiny broom to clean home plate from the stands, I appreciate the commitment.",
+    "The moon lined up with the foul pole for about eight seconds. I got a picture of my thumb.",
+    "There’s a whole family here in homemade jerseys. Even the baby has eye black.",
+    "A foul ball landed in an empty seat and three people politely offered it to each other.",
+    "My radio is a pitch behind. I keep getting a second chance to be wrong.",
+    "The person next to me scored a dropped hot dog E-9. Harsh but fair.",
+    "A kid traded a signed ticket for a bag of candy. Front office is reviewing the deal.",
+    "Hat fell into the next row. Came back full of peanuts.",
+    "My grandpa brings binoculars to read the catcher’s fingernails. Says it’s research.",
+    "The loudest person in our section is on the phone explaining how quiet it is here.",
+    "Saw a couple on their first date teaching each other how to keep score. Rooting for them.",
+    "Two strangers just spent half an inning comparing the pockets on their gloves.",
+    "Someone has been holding a homemade K backwards since warmups. Imaginary lefty on the mound.",
+    "A moth made three laps around the lights and somehow got a standing ovation.",
+    "The chalk on my kid’s shoes is apparently a souvenir now. Under strict orders to leave it alone.",
+    "Brought a Sharpie for autographs. Lent it to a stranger. Have acquired a pencil.",
+    "I heard a bat crack and instinctively caught my own sunglasses.",
+    "The ball rolled under our row. Six people lifted their feet like a very small wave.",
+    "The guy behind me knows the exact distance to every fence and has no idea where he parked.",
+    "Just saw somebody catch a foul ball in a popcorn bucket. Zero kernels left.",
+    "A toddler yelled PLAY BALL during a mound visit. Speed up the game, commissioner.",
+    "Every time the catcher flips the mask up, my kid does the same thing with a sun hat.",
+    "The crew raking the infield has better footwork than I did at my wedding.",
+    "We’ve been debating hit or error since the third. The scorekeeper has stopped making eye contact.",
+    "I’m here with the friend who taught me baseball. Still getting quizzed between pitches.",
+    "There’s a glove balanced on a railing waiting for a foul ball. Owner is off buying dinner.",
+    "Someone wrote a whole lineup on a paper napkin. That’s going in the scrapbook.",
+    "I can tell who’s batting by the way the parents lean forward.",
+    "A dog outside the fence is convinced every warmup throw is meant for it.",
+    "That first pop of a fastball in the mitt is my favorite sound of summer.",
+    "My sister can identify every pitch except the one I caught on video for her.",
+    "Three generations in matching caps just hustled down the aisle for one loose baseball.",
+    "My seat neighbor brought a different colored pen for every inning. I respect the preparation.",
+    "Two kids are playing rock paper scissors for the right to carry the glove home.",
+    "Handed my phone to a stranger for a picture. Got a surprisingly good scouting video instead.",
+    "One of the coaches just caught a warmup toss without breaking a conversation. I’d be wearing it.",
+    "The kid at the rail has been practicing a two-handed catch for an hour. Somebody toss one over.",
+    "I told my family we’d leave after this inning. That was several innings ago.",
+    "You can spot a former catcher anywhere. Knees bend every time a pitch hits the dirt.",
+    "Started keeping score on the back of a receipt. Just ran out of receipt.",
+    "A fan brought a tiny folding chair for a lucky stuffed bear. The bear has a better view than me.",
+    "Somebody caught a ball and immediately called their mom. Correct order of operations.",
+    "An entire row just offered a different opinion on the strike zone. Nobody asked.",
+    "The first base coach has been tying the same shoelace all game. Starting to suspect a sign.",
+    "Watched a dad teach a kid how to break in a mitt. Now I miss my first one.",
+    "Bought a fresh baseball for signatures. My little brother signed it first.",
+    "The on-deck circle is basically a free hitting lesson if you sit close enough.",
+    "I’ve heard four different explanations of a balk today. Less certain than when I arrived.",
+    "A groundskeeper handed a kid a little bag of infield dirt. Biggest smile in the park.",
+    "Our row decided to count every warmup throw. We lost focus immediately.",
+    "Spent the ride home trying to whistle like the fan by the dugout. Family has voted to ban it.",
+    "A kid drew the entire diamond in a notebook and put a snack stand at second base.",
+    "Best view today was watching the shortstop shade two steps over before every pitch.",
+    "The last fans out are always the ones comparing scorebooks. We’re still here.",
+    "My friend says the ball looks slower in person. We are signing up for a batting cage tomorrow.",
+    "That pink strip of sky above the fence lasted exactly one pitching change.",
+    "Three seats down, a kid is teaching a grandparent the new handshake. They’ve almost got it.",
+    "Found an old ticket stub in my jacket. Guess I know what I wore to opening day."
+  ];
   function pressBox(car,g) {
-    const line = g.line, name = nm(car), score = `${g.us}–${g.them}`, local = PRESS[car.level];
-    const serial = car.n, day = car.league?.day || 0;
-    const stats = [`${name} went ${line.h} for ${line.ab}.`, `${line.h + line.bb} hits and walks combined for ${name}.`,
-      `${name} drove in ${line.rbi} and drew ${line.bb} walk${line.bb===1?"":"s"}.`, `${name} • ${line.h} H, ${line.bb} BB, ${line.k} K.`];
-    const voice = g.walkoff ? "My hands are still shaking. Somebody send me the replay." :
-      g.town ? "You could hear the hometown section from the concourse." :
-      g.extra ? "My last train left in the tenth. What a night." :
-      line.t ? "The third base coach was waving so hard I thought the sleeve would come off." :
-      line.d >= 2 ? "Two trips to second and the shortstop is asking for rent." :
-      line.bb >= 2 ? "Twice they tried to get a chase. Twice the bat stayed on the shoulder." :
-      line.hr >= 2 ? "We’re going to need a bigger souvenir shelf." :
-      g.won && g.us-g.them===1 ? "I watched the last out through my fingers." : "";
-    const label = g.post ? g.label || "Postseason" : day > 135 ? "Stretch run" : day > 108 ? "After the deadline" : day > 81 ? "Second half" : day > 35 ? "Midseason" : "Opening weeks";
-    post(car,{who:local ? local[0] : "@DiamondWire",kind:"fan",likes:12 + car.fans*3 + line.h*13,
-      t:`${g.won?"W":"L"} ${score} • ${stats[serial%4]} ${local ? local[1+serial%3] : label+" against "+g.opp+"."}`});
-    if (voice) post(car,{who:local ? "@RowThree" : "@UpperDeckView",kind:"fan",t:voice,likes:37+car.fans*4});
-    if (!local) {
-      const archive = car.season.games.slice(-5).filter(x=>x.lv==="MLB" && !!x.post===g.post);
-      const total = k=>archive.reduce((s,x)=>s+x[k],0);
-      const notes = [`${total("h")} hits in ${total("ab")} at-bats`,`${total("hr")} homers and ${total("rbi")} RBI`,`${total("d")+total("t")+total("hr")} extra-base hits`,`${total("bb")} walks and ${total("k")} strikeouts`,`${total("h")+total("bb")} hits plus walks`];
-      post(car,{who:g.post?"@OctoberDesk":"@ScorebookClub",kind:"analyst",likes:125+car.fans*6,
-        t:`${name} • ${notes[serial%notes.length]} across the last ${archive.length} featured ${archive.length===1?"game":"games"}. ${g.gwrbi?"Drove in the deciding run today.":g.extra?"Took extras to settle this one.":g.town?"The hometown section stayed for every pitch.":""}`});
+    const l = g.line, name = nm(car), local = PRESS[car.level];
+    const r = rng(car.seed+"|stands|"+car.n);
+    const used = new Set(car.feed.map(p=>wording(p.t)));
+    function send(lines, who, kind="fan", likes=30+car.fans*3) {
+      const fresh = lines.filter(t=>!used.has(wording(t)));
+      if (!fresh.length) return false;
+      const t = pick(r,fresh);
+      used.add(wording(t));
+      const template = kind==="analyst" && notes.indexOf(t)<2 ? "box"+notes.indexOf(t) : null;
+      return post(car,{who,kind,t,likes,template});
+    }
+    const fans = ["@RowThree","@BehindTheNet","@TwoOutRally","@FoulBallDept","@UpperDeckView","@ScorecardSam","@SectionSisters","@GloveKid","@LastSeatLarry"];
+    const voices = [];
+    if (g.walkoff) voices.push("My phone recorded the winning swing and then nine seconds of concrete.","Just hugged a stranger so hard I know the shape of their car keys.","Nobody wants to leave. They’ve played the ending twice already.");
+    if (g.town) voices.push("The hometown bus has a hand-painted banner in every window.","That cheering section knows every verse of the school song.");
+    if (g.extra) voices.push("I’ve run out of columns on the scorecard.","Free baseball cost me the last train home.");
+    if (g.post) voices.push("October baseball should come with a heart monitor.","We’ve been standing so long I forgot what row we’re in.","Somebody bring my lucky hat back before the next playoff pitch.");
+    if (l.hr) voices.push(name+" just turned a baseball into somebody’s family heirloom.","The outfielder turned around once. That was the whole pursuit.","I felt that homer through the radio.","My kid has already recreated that swing in the driveway.","I zoomed in on the swing. Should’ve zoomed out.","That ball cleared the fence before I finished yelling GO.","Lost the ball in the lights. Found it in the replay.");
+    if (l.t) voices.push("The third base coach nearly took flight waving that runner around.","I’m out of breath from watching that triple.");
+    if (l.d) voices.push("That turn around first deserves its own replay.","A double is basically a footrace with a relay throw. I love this sport.","I yelled TWO at the exact moment my dog started barking.");
+    if (l.bb) voices.push("The loudest TAKE in our row came from a six-year-old.","I swung at ball four from my couch.","That walk looked a lot easier on the radio.");
+    if (l.h>=2) voices.push("I’ve written "+name+" in my scorebook so often I’m switching to initials.","Every time I put the snacks down, another hit.","Someone tell the infield to try a different spot.");
+    if (!l.h) voices.push("I’m still wearing the jersey tomorrow.","A blank hit column and a group chat full of volunteer hitting coaches.","Please stop sending slow-motion swings to the family chat.","You can have my lucky bat if you promise to give it back by Tuesday.");
+    if (g.won) voices.push("The winning score is now my lock screen.","My neighbor knows we won. Our walls are thin.","We’re taking the long way home with the windows down.","A win and I found my keys under the seat. Great night.");
+    else voices.push("Tough loss. See you at the next one.","I’m taking the scenic route home to avoid the call-in show.","Some days the best part of baseball is getting another game.","Turned the radio off. Turned it back on for the interviews.");
+    if (Math.abs(g.us-g.them)===1) voices.push("One run between us. My fingernails are gone.","I’m going to replay every baserunning decision until breakfast.");
+
+
+    const notes = [name+" went "+l.h+" for "+l.ab+" against "+g.opp+".",
+      "Final against "+g.opp+" • "+g.us+"–"+g.them+". "+name+" finished with "+l.rbi+" RBI.",
+      "Scorebook for "+name+" • "+l.h+" H, "+l.bb+" BB, "+l.k+" K."];
+    if (l.hr && g.hrDist) notes.push("Tape measure check. "+g.hrDist+" feet for "+name+".");
+    if (l.h && !l.k) notes.push("A hit on the board and zero strikeouts for "+name+".");
+    if (l.rbi && g.gwrbi) notes.push("The margin was "+(g.us-g.them)+". "+name+" drove in "+l.rbi+".");
+    if (l.bb>=2) notes.push("Patience paid off for "+name+". "+l.bb+" trips to first on balls alone.");
+    if (l.h>=2) notes.push(name+" collected "+l.h+" hits. "+(l.d+l.t+l.hr)+" went for extra bases.");
+    if (g.aceH) notes.push(name+" got to the rival ace for "+g.aceH+" hits today.");
+    if (g.post) notes.push(g.label+" • "+name+" finished with "+l.h+" hits in "+l.ab+" at-bats.");
+    const recent = car.season.games.slice(-5).filter(x=>x.lv===car.level && !!x.post===g.post);
+    if (recent.length===5) {
+      const total = k=>recent.reduce((s,x)=>s+x[k],0);
+      notes.push(name+" has "+total("h")+" hits in "+total("ab")+" at-bats over five featured games.",
+        "Five featured games for "+name+" • "+total("bb")+" walks against "+total("k")+" strikeouts.",
+        "Extra bases in the last five featured games for "+name+" • "+total("d")+" doubles, "+total("t")+" triples, "+total("hr")+" homers.");
+    }
+    if (!send(voices,pick(r,fans))) send(STANDS,pick(r,fans));
+    if (!local || !send(local.slice(1),local[0])) {
+      const freshNotes = notes.filter((_,i)=>i>=2 || !car.feed.some(p=>p.template==="box"+i));
+      send(freshNotes,g.post?"@OctoberDesk":pick(r,HANDLES.analyst),"analyst",125+car.fans*6);
     }
     car.campaigns = (car.campaigns || []).filter(c=>{
       if (!car.spons.some(s=>s.id===c.id)) return false;
@@ -282,13 +395,18 @@
     const r = rng(`${car.seed}|feed|${car.n}`), L = g.line, P = people(car);
     const h = (k) => pick(r, HANDLES[k]);
     pressBox(car,g);
+    // Give interactive posts fresh alternatives without rerolling their rewards.
+    function reaction(o, alternatives) {
+      if (post(car,o)) return;
+      for (const t of alternatives) if (post(car,{...o,t})) return;
+    }
     if (g.walkoff) post(car, { who: h("fan"), kind: "fan", t: `I have lost my voice. I have lost my hat. I regret nothing. ${nm(car)}!!!`, likes: 400 + Math.floor(r() * 900) });
     else if (L.hr && g.hrDist >= 420) post(car, { who: h("fan"), kind: "fan", t: `Someone check the parking lot. That baseball had somewhere to be. (${g.hrDist} ft)`, likes: 200 + Math.floor(r() * 600) });
     else if (L.hr) post(car, { who: h("fan"), kind: "fan", t: pick(r, [`${nm(car)} just made a baseball disappear and I need to know where it went.`, `Put that one on a postcard. ${nm(car)} with the souvenir.`]), likes: 90 + Math.floor(r() * 300) });
-    else if (L.h === 0 && L.k >= 2) post(car, { who: h("troll"), kind: "troll", t: pick(r, [`${L.k} strikeouts. My nephew makes more contact and he's six.`, `Send ${nm(car)} down. Send ${nm(car)} somewhere. Anywhere.`]), likes: 30 + Math.floor(r() * 80), act: [["ignore", "Ignore it", "Let it go"], ["reply", "Respond", "Say something back"], ["like", "Like it", "Self-aware king move"]] });
-    else if (L.h >= 2) post(car, { who: h("fan"), kind: "fan", t: pick(r, [`I saw ${nm(car)} play when tickets were $4. I'd like that noted.`, `${nm(car)} hitting everything in sight. Remember when everyone said this pick was a reach?`]), likes: 60 + Math.floor(r() * 200), act: r() < 0.35 ? [["thank", "Thank the fans", "Post a thank-you"], ["like", "Like it", "Quick heart"]] : null });
-    if (g.ace && L.hr) post(car, { who: `@${P.ace.name.replace(/\s+/g, "")}`, kind: "rival", t: "Wind was blowing out. Everybody saw it.", likes: 120, act: [["embrace", "Embrace the rivalry", "Fire back"], ["ignore", "Leave it", "Let the bat talk"]] });
-    if (P.roomie && r() < 0.18 && car.level !== "COL") post(car, { who: `@${P.roomie.name.split(" ")[0]}TheRoomie`, kind: "mate", t: pick(r, [`My roommate ${nm(car)} just ate cereal out of a mixing bowl. Professional athlete.`, `${nm(car)} talks in their sleep. Last night it was about sliders.`]), likes: 40 + Math.floor(r() * 90) });
+    else if (L.h === 0 && L.k >= 2) reaction({ who: h("troll"), kind: "troll", t: pick(r, [`${L.k} strikeouts. My nephew makes more contact and he's six.`, `Send ${nm(car)} down. Send ${nm(car)} somewhere. Anywhere.`]), likes: 30 + Math.floor(r() * 80), act: [["ignore", "Ignore it", "Let it go"], ["reply", "Respond", "Say something back"], ["like", "Like it", "Self-aware king move"]] }, ["Has anybody tried turning the bat off and back on?", "I’ve seen enough strikeouts to knit a sweater out of backwards Ks.", "The walk-up song is getting more airtime than the bat.", "I took the over on contact. I have regrets.", "Requesting a wellness check on the sweet spot.", "Can we get the bat a better introduction to the ball?"]);
+    else if (L.h >= 2) reaction({ who: h("fan"), kind: "fan", t: pick(r, [`I saw ${nm(car)} play when tickets were $4. I'd like that noted.`, `${nm(car)} hitting everything in sight. Remember when everyone said this pick was a reach?`]), likes: 60 + Math.floor(r() * 200), act: r() < 0.35 ? [["thank", "Thank the fans", "Post a thank-you"], ["like", "Like it", "Quick heart"]] : null }, ["My kid wrote " + nm(car) + " on the back of a plain T-shirt after that second hit.", "Every time I think I can sit through an at-bat, another base knock.", "I kept the ticket from that game. One day I want it signed.", "Those hits just settled a very long argument in our group chat.", "I owe somebody an apology about this swing.", "The batting gloves are staying on my wish list after that performance."]);
+    if (g.ace && L.hr) reaction({ who: `@${P.ace.name.replace(/\s+/g, "")}`, kind: "rival", t: "Wind was blowing out. Everybody saw it.", likes: 120, act: [["embrace", "Embrace the rivalry", "Fire back"], ["ignore", "Leave it", "Let the bat talk"]] }, ["Fine. I watched the replay. Once.", "Already circled our next matchup.", "I’m muting every single one of you until tomorrow."]);
+    if (P.roomie && r() < 0.18 && car.level !== "COL") reaction({ who: `@${P.roomie.name.split(" ")[0]}TheRoomie`, kind: "mate", t: pick(r, [`My roommate ${nm(car)} just ate cereal out of a mixing bowl. Professional athlete.`, `${nm(car)} talks in their sleep. Last night it was about sliders.`]), likes: 40 + Math.floor(r() * 90) }, ["We found the missing batting glove. In the freezer. No further questions.", "Lost the remote. We’re watching film on a phone balanced on two cleats.", "The scouting report is color coded. The laundry is all pink.", "Our room has two beds and six bats. Guess who gets the floor."]);
     if (r() < 0.08 && car.level !== "COL") post(car, { who: h("biz"), kind: "biz", t: `Anyone who hits a homer tonight eats free. ${nm(car)}, we're looking at you.`, likes: 25 });
     if (g.slumpTalk) post(car, { who: h("troll"), kind: "troll", t: `${nm(car)} is 0 for the month. Somebody check if the bat has a hole in it.`, likes: 70, act: [["ignore", "Ignore criticism", "Head down, work"], ["defend", "Defend a teammate instead", "Change the subject: a teammate's been great"]] });
   }
@@ -698,7 +816,7 @@
     return { score: h.score, need: 100, parts: h.parts, eligible: h.eligible, tips: tips.slice(0, 4) };
   }
 
-  const api = { bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
+  const api = { bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerLife = api;
 })(typeof self !== "undefined" ? self : this);

@@ -1518,6 +1518,7 @@
   function migrate(car) {
     if (!car || typeof car !== "object" || !car.p || !car.r) return null;
     const d = fresh();
+    L.cleanFeed(car);
     for (const k of Object.keys(d)) if (car[k] == null) car[k] = d[k];
     for (const k of ["fans", "cash", "chem", "trust", "rep", "form"]) if (!Number.isFinite(car[k])) car[k] = d[k];
     car.cash = Math.max(0, car.cash); car.fans = clamp(car.fans, 0, 100);
