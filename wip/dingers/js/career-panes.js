@@ -25,7 +25,7 @@
 
   /* ---------- Home: what's next, where you stand, today's goals, the paper, the feed ---------- */
   function home(car, ui) {
-    return `${car.level === "COL" ? showcase(car) : car.level === "MLB" ? race(car) : ready(car)}${goals(car)}${paper(car, 4)}${feed(car, 3)}`;
+    return `${car.level === "COL" ? showcase(car) : car.level === "MLB" ? race(car) : ready(car)}${goals(car)}${paper(car, 4)}${feed(car, ui.feedLimit || 8)}`;
   }
   function showcase(car) {
     const sc = car.season.showcase; if (!sc || !sc.pa) return `<section class="cr-box"><h3 class="cr-h3">The showcase</h3><p class="cr-note">Three games with every club's scouts behind home plate. Your draft spot comes from these games and your tools.</p></section>`;
@@ -48,7 +48,7 @@
     const r = W.race(car.league), me = W.byId(car.league, car.club), ld = car.season.lead || {};
     const where = `${A.ordinal(r.divPlace)} in the ${esc(r.div)}${r.divGb ? `, ${r.divGb.toFixed(1)} back` : ""}`;
     const po = r.in ? `In the playoffs right now, as the No. ${r.seed} seed.` : `Out of a playoff spot, ${r.wcGb.toFixed(1)} games back of the last wild card.`;
-    const left = W.teamGames("MLB") - car.league.day;
+    const left = car.league.total - car.league.day;
     return `<section class="cr-box"><h3 class="cr-h3">The race <small>${me.w}-${me.l}</small></h3><p class="cr-lead">${where}.</p><p class="cr-note">${po} ${left > 0 ? `${left} games left.` : "The regular season is over."}</p>
       ${ld.hrRank || ld.avgRank ? `<p class="cr-note">Award watch: No. ${ld.hrRank || "–"} in homers, ${ld.avgRank ? `No. ${ld.avgRank}` : "not yet qualified"} in average, No. ${ld.opsRank || "–"} in OPS.</p>` : ""}</section>`;
   }
@@ -73,8 +73,8 @@
   }
   function feed(car, n) {
     const F = (car.feed || []).slice(0, n); if (!F.length) return "";
-    return `<section class="cr-box" aria-labelledby="crFeed"><h3 class="cr-h3" id="crFeed">The feed</h3><ul class="cr-feed">${F.map((p) => `<li class="is-${esc(p.kind || "fan")}"><p><b>${esc(p.who)}</b> ${esc(p.t)}</p><small>${(p.likes || 0).toLocaleString("en-US")} likes${p.done ? ` · you chose: ${esc((p.act.find((x) => x[0] === p.done) || [, p.done])[1])}` : ""}</small>
-      ${p.act && !p.done ? `<div class="cr-acts">${p.act.map(([k, l, note]) => `<button type="button" class="dg-btn" data-a="feed" data-id="${esc(p.id)}" data-v="${k}" title="${esc(note)}">${esc(l)}</button>`).join("")}</div>` : ""}</li>`).join("")}</ul></section>`;
+    return `<section class="cr-box" aria-labelledby="crFeed"><h3 class="cr-h3" id="crFeed">The feed</h3><ul class="cr-feed">${F.map((p) => `<li class="is-${esc(p.kind || "fan")}"><p><b>${esc(p.who)}</b> ${esc(p.t)}</p><small>${p.y} · ${(p.likes || 0).toLocaleString("en-US")} likes${p.done ? ` · you chose: ${esc((p.act.find((x) => x[0] === p.done) || [, p.done])[1])}` : ""}</small>
+      ${p.act && !p.done ? `<div class="cr-acts">${p.act.map(([k, l, note]) => `<button type="button" class="dg-btn" data-a="feed" data-id="${esc(p.id)}" data-v="${k}" title="${esc(note)}">${esc(l)}</button>`).join("")}</div>` : ""}</li>`).join("")}</ul>${car.feed.length > n ? '<button type="button" class="dg-btn" data-a="moreFeed">Show older posts</button>' : ""}</section>`;
   }
 
   /* ---------- Player: the card, the development ratings, where you stand, your contract ---------- */

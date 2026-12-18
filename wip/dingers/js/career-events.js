@@ -62,7 +62,7 @@
         else if (k === "derby") { H.fans(10); H.form(-0.06); H.lead(2); H.news(`${H.nm}'s charity home run derby raised money for new college field lights. Final round featured a 61-year-old coach who hit one out. He's still talking about it.`, "home"); }
         else { H.cash(-1000, "Fundraiser"); H.fans(3); H.news(`${H.nm}'s pancake fundraiser for the old college field: 400 pancakes, a new backstop and one syrup incident.`, "home"); }
         H.memory("hometown", { kind: "life", title: "Hometown hero", head: "Giving back to the old field", text: k === "donate" ? "New lights over the field where it started." : k === "derby" ? "A charity derby. A coach, 61, went deep." : "Four hundred pancakes, one new backstop." }); } },
-    { id: "deadline", cd: 99, when: (c) => (big(c) && c.season.played >= 8 && c.season.played <= 13) || (lvAt(c, "AA", "AAA") && c.season.played >= 8 && c.season.played <= 13),
+    { id: "deadline", cd: 99, when: (c) => (big(c) && (c.season.longYear ? c.league.day >= 82 && c.league.day < 105 : c.season.played >= 8 && c.season.played <= 13)) || (lvAt(c, "AA", "AAA") && c.season.played >= 8 && c.season.played <= 13),
       make: (c) => ({ title: "The trade deadline", text: `Your agent, ${c.people.agent.name}, calls at 7 a.m. "Three clubs have asked about you. Nothing's happening. But I wanted you to hear it from me first." He waits.`, choices: [["commit", "Commit to your team publicly", "\"I want to win here\""], ["explore", "Quietly explore", "\"Keep me posted, Sid\""], ["request", "Ask for a trade", "Time for a fresh start"]] }),
       pick: (k, H, c) => { c.flags.deadline = k; if (k === "commit") { H.trust(1); H.fans(3); H.rel("agent", -3); H.news(`${H.nm} on the trade rumors: "I want to win here. That's it." The front office has stopped answering the other clubs' calls.`, "", "sunny"); }
         else if (k === "explore") { H.rel("agent", 6, "Explored the market quietly"); H.news(`Sources say clubs have called about ${H.nm}. ${H.nm}'s agent says "my client is focused on baseball," which is agent for "keep calling."`, "", "priya"); }
@@ -205,6 +205,23 @@
     { id: "contractYear", cd: 99, max: 2, when: (c) => big(c) && c.age >= 28 && c.contract && c.contract.left === 1 && c.contract.kind !== "min",
       make: () => ({ title: "The contract year", text: "Last year of the deal. Every reporter's first question is about the next one. Your agent says to keep quiet and hit.", choices: [["bet", "Bet on yourself", "No talks until the winter"], ["talk", "Tell the club you'd like to stay", "Say it out loud"]] }),
       pick: (k, H) => { if (k === "bet") { H.bump("clu", 1); H.form(0.05); H.news(`${H.nm} on the contract year: "I'll let the season talk." Agents everywhere nodded.`, "story", "priya"); } else { H.trust(1); H.fans(3); H.news(`${H.nm} wants to stay: "This is home." The front office smiled. The agent did not.`, "story", "marv"); } } },
+    // The same clubhouse looks different from each end of the service clock.
+    ...[
+      ["rookieDinner", c=>c.svc<2, "The rookie dinner", "The veterans hand you a bill the length of a bat. Under it is a second envelope. They already paid.", "Pick up dessert", "Call the prank hotline", "brought out ice cream in miniature batting helmets", "got the whole table on the postgame radio show"],
+      ["firstCard", c=>c.svc<3, "The first printing", "Your first box of big league cards arrives. The photo catches you mid-sneeze. A teammate wants the whole box.", "Sign one for every locker", "Post the photo", "left a signed sneeze in every locker", "started a contest for the worst card photo in baseball"],
+      ["rainCrew", c=>c.league.day<80, "Under the tarp", "A downpour traps both teams inside. The visitors challenge your dugout to a dance battle.", "Teach the rookies a routine", "Take the solo", "had the bullpen dancing in perfect time", "did the worm in spikes and survived"],
+      ["deadlineSeat", c=>c.league.day>=90 && c.league.day<=108, "The empty chair", "A teammate hears a trade rumor during lunch. The cameras follow all the way to the bus.", "Save a seat and listen", "Distract the cameras", "sat with a nervous teammate for the whole ride", "gave a twelve-minute interview about sunflower seeds"],
+      ["raceNight", c=>c.league.day>=135, "The out-of-town board", "The wild card standings flash up during batting practice. The whole cage stops.", "Get the group swinging again", "Lead a scoreboard chant", "turned the scoreboard off and ran extra batting practice", "got the bleachers chanting along with the out-of-town scores"],
+      ["oldKey", c=>c.svc>=5, "A key to the cage", "A new call-up asks how early the batting tunnel opens. You still have a key.", "Meet at dawn", "Host an open clinic", "unlocked the cage at sunrise for a rookie", "opened the batting tunnel to local kids on an off day"],
+      ["longRoad", c=>c.svc>=9, "A familiar bus", "Your first minor league bus rolls into the lot. The driver still has your old luggage tag.", "Ride along to the hotel", "Bring the driver on camera", "took the long way home with the farm kids", "let a bus driver tell the world about the lost luggage incident"]
+    ].map(([id, eligible, title, text, inside, outside, quiet, loud])=>({
+      id, once:true, when:c=>big(c) && c.league && eligible(c),
+      make:()=>({title,text,choices:[["inside",inside,"Build clubhouse chemistry"],["outside",outside,"Win over fans"]]}),
+      pick:(k,H)=>{
+        if (k==="inside") H.chem(1); else H.fans(4);
+        H.post({who:k==="inside"?"@ClubhouseNotes":"@SeatsByTheRail",kind:"fan",t:`${H.nm} ${k==="inside"?quiet:loud}.`,likes:k==="inside"?340:870});
+      }
+    })),
     /* ---- mentoring: the prospect the club paired you with (car.people.mentee, career-life.js mentorCheck) ---- */
     { id: "menteeFilm", cd: 18, max: 6, when: (c) => big(c) && c.people && c.people.mentee && !c.people.mentee.done,
       make: (c) => ({ title: "Film night", text: `${c.people.mentee.name} sends you a clip of his last at-bat with three question marks. It's 11:40 at night. You have a day game tomorrow.`, choices: [["call", "Call him now", "An hour on the phone, frame by frame"], ["text", "Send a voice memo in the morning", "Short and useful"], ["coach", "\"Ask your hitting coach\"", "He has one of those"]] }),

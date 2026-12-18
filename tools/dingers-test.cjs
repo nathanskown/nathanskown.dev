@@ -370,6 +370,7 @@ for(const park of S.parks.PARKS) {
         assert.deepEqual(o.res, expected.res);
         assert(o.gs.over === !!(o.res.paEnd || o.res.walkoff)); assert.equal(o.gs.them, sc.them); log.push({ ab, inp, res: o.res }); gs = o.gs; }
       assert(gs.over); pas++; C.recordPA(car, sc, gs, log); };
+    let majors = 0, farm = 0;
     const scenes = [], events = new Set(), kinds = new Set(), towns = new Set(), covers = new Map();
     while (steps++ < 9000) { const nx = C.next(car); kinds.add(nx.k);
       if (nx.k === "scene") { const s = car.scenes.shift(); scenes.push(typeof s === "string" ? s : s.id); continue; }
@@ -377,12 +378,20 @@ for(const park of S.parks.PARKS) {
       if (nx.k === "offers") { C.answerOffer(car, nx.kind === "fa" ? 0 : nx.kind === "arb" ? "take" : steps % 3 ? "yes" : "no"); continue; }
       if (nx.k === "draft") { C.drafted(car, "SEA"); continue; }
       if (nx.k === "showcaseEnd") { C.endShowcase(car); continue; }
-      if (nx.k === "seasonEnd") { C.endSeason(car); continue; }
+      if (nx.k === "seasonEnd") {
+        if (car.season.longYear && car.level === "MLB" && !car.season.optioned) {
+          assert.equal(car.league.total,162);
+          assert.equal(car.league.day,162,seed+" "+car.year+" schedule");
+          if (!car.season.mlbFrom) assert.equal(car.season.feat,54);
+        }
+        C.endSeason(car); continue;
+      }
       if (nx.k === "postEnd") { C.postEnd(car); continue; }
       if (nx.k === "winter") { if (car.age >= 36 && C.canRetire(car)) C.retire(car); else if (C.mustRetire(car)) C.retire(car); else assert(C.newYear(car)); continue; }
       if (nx.k === "retired") break;
       if (nx.k === "callup") { toMLB = feat; playPA(C.startDebut(car)); C.finishDebut(car); continue; }
       const g = C.startGame(car);
+      if (car.level === "MLB") majors++; else if (car.level !== "COL") farm++;
       if (g.town) { assert(!towns.has(car.level)); towns.add(car.level); }
       const cap = S.parks.byId[C.moment(car,g).park].capacity;
       assert(g.crowd <= cap && (!g.post || g.crowd >= Math.round(.98*cap)));
@@ -396,6 +405,10 @@ for(const park of S.parks.PARKS) {
       feat++; C.train(car, ["con", "pow", "eye"][feat % 3]);
       if (car.ready && car.level !== "MLB") { assert(car.ready.pct >= 0 && car.ready.pct <= 150); maxPct = Math.max(maxPct, car.ready.pct); }
       assert(car.fans >= 0 && car.fans <= 100 && car.cash >= 0 && Math.abs(car.chem) <= 3 && Math.abs(car.trust) <= 3, "standing out of range"); }
+    console.log(seed,{majors,farm});
+    assert(majors > farm);
+    assert.equal(new Set(car.feed.map(p=>p.id)).size,car.feed.length);
+    assert(car.feed.length===64 && car.feed.every(p=>!(/undefined|NaN/.test(p.t))));
     assert.equal(car.stage, "retired", seed + " never retired");
     assert(car.draft.pick >= 1 && car.draft.pick <= 600 && toMLB != null, seed + " never reached the majors");
     assert(car.svc >= 3 || car.relCount, seed + ": a short career should end in a release"); // released players can retire early

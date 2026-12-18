@@ -22,8 +22,8 @@
   const complexOf = (club) => (ACL.includes(club) ? "ACL" : "FCL");
 
   /* ---------- season length: featured games you play, and the games simulated between them ---------- */
-  const PLAN = { COL: { feat: 3, gap: 0 }, R: { feat: 20, gap: 2 }, A: { feat: 20, gap: 6 }, "A+": { feat: 20, gap: 6 }, AA: { feat: 20, gap: 6 }, AAA: { feat: 20, gap: 6 }, MLB: { feat: 24, gap: 3 } };
-  const teamGames = (lv) => PLAN[lv].feat + (PLAN[lv].feat - 1) * PLAN[lv].gap;
+  const PLAN = { COL: { feat: 3, gap: 0 }, R: { feat: 20, gap: 2 }, A: { feat: 20, gap: 6 }, "A+": { feat: 20, gap: 6 }, AA: { feat: 20, gap: 6 }, AAA: { feat: 20, gap: 6 }, MLB: { feat: 54, gap: 2, total: 162 } };
+  const teamGames = (lv) => PLAN[lv].total || PLAN[lv].feat + (PLAN[lv].feat - 1) * PLAN[lv].gap;
 
   /* ---------- a league for one season at one level ---------- */
   // teams: [{ id, club, name, str }] where str is the chance of beating an average team. names(club) gives a team's name

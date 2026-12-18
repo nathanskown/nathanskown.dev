@@ -223,7 +223,7 @@
     const r = rng(`${car.seed}|beat|${car.n}`), lv = car.level, pr = car.ready;
     if (pr && pr.pct >= 85 && pr.pct < 100 && !(car.cool.spec > car.n) && lv !== "MLB" && lv !== "COL") { car.cool.spec = car.n + 6; K.news(car, `${pick(r, ["Promotion Watch", "Bus Ticket Alert", "Pack Your Bags?"])}: ${nm(car)} is ${pr.pct}% of the way to ${K.LV[K.nextLevel(lv)].name}, by our math.`, "", "priya"); }
     if (g.ace && g.aceLine) { const a = people(car).ace, h = a.h2h; a.meet = (a.meet || 0) + 1; K.news(car, `${nm(car)} vs. ${a.name}, ${a.meet === 1 ? "the first meeting" : "round " + a.meet}: ${g.aceLine}. Career: ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}, ${h.k} K.`, "rival", h.h > h.k ? "sunny" : "marv"); }
-    if (lv === "MLB" && car.season.played === 12 && !car.season.raceNews) { car.season.raceNews = 1; const L = car.season.lead; if (L) K.news(car, `Award Race, Halfway: ${nm(car)} is ${L.hrRank === 1 ? "leading" : `No. ${L.hrRank} in`} the league in homers and ${L.avgRank ? `No. ${L.avgRank}` : "not yet qualified"} in average.`, "", "priya"); }
+    if (lv === "MLB" && (car.season.longYear ? car.league.day >= 78 && car.league.day <= 84 : car.season.played === 12) && !car.season.raceNews) { car.season.raceNews = 1; const L = car.season.lead; if (L) K.news(car, `Award Race, Halfway: ${nm(car)} is ${L.hrRank === 1 ? "leading" : `No. ${L.hrRank} in`} the league in homers and ${L.avgRank ? `No. ${L.avgRank}` : "not yet qualified"} in average.`, "", "priya"); }
   }
   // a newspaper-style edition: the last few games in one front page
   function edition(car) {
@@ -235,12 +235,53 @@
   const HANDLES = { fan: ["@BleacherBev", "@SeatsInSection9", "@HotDogHal", "@Diamond_Dot", "@TheRealGrandpaJoe", "@foulpole_frank"], troll: ["@ActuallyItWasAStrike", "@BenchHimNow", "@ExpertLevelFan99"], biz: ["@TonyTwoSlice", "@DustyRaysMotors", "@FreshFairMarkets"], analyst: ["@SpinRateSusan", "@WarpTrackWill"] };
   function post(car, o) {
     const F = car.feed || (car.feed = []);
-    F.unshift(Object.assign({ id: `${car.n}-${F.length}-${(o.who || "").length}`, n: car.n, y: car.year, likes: 0 }, o));
-    if (F.length > 40) F.length = 40;
+    F.unshift(Object.assign({ id: `post-${car.postSerial = (car.postSerial || 0) + 1}`, n: car.n, y: car.year, likes: 0 }, o));
+    if (F.length > 64) F.length = 64;
+  }
+  // Local voices follow the player. Rotate independently of gameplay and story rolls.
+  const PRESS = {
+    COL:["@CampusBleachers","Somebody brought a radar gun to the student section.","Counting clipboards behind home plate. We’re up to nine.","Our entire dorm is watching the draft board."],
+    R:["@BackFieldDad","Paid zero for the seat. Brought the seat.","There’s a scout taking notes on a napkin under my umbrella.","You can hear the coach call out the count from the parking lot."],
+    A:["@TankTownRadio","The water tower made the broadcast again.","A kid in row two has kept score in four different crayons.","The bat dog just got a louder hand than the mayor."],
+    "A+":["@KilnCrew","Bus leaves in ten. Still signing ticket stubs.","Third scout this week asking about the swing.","Found a foul ball in my bike basket after the game."],
+    AA:["@LoftSeats","We watched from the fire escape. Best seats in town.","Someone hung a bedsheet out the loft window that says SEND UP THE KID.","The scouts left early. The radar guns stayed."],
+    AAA:["@LastStopRadio","An empty locker here means somebody got the call.","Front office on the phone again. Everybody’s pretending not to look.","The hotel roof has its own cheering section."],
+  };
+  function pressBox(car,g) {
+    const line = g.line, name = nm(car), score = `${g.us}–${g.them}`, local = PRESS[car.level];
+    const serial = car.n, day = car.league?.day || 0;
+    const stats = [`${name} went ${line.h} for ${line.ab}.`, `${line.h + line.bb} hits and walks combined for ${name}.`,
+      `${name} drove in ${line.rbi} and drew ${line.bb} walk${line.bb===1?"":"s"}.`, `${name} • ${line.h} H, ${line.bb} BB, ${line.k} K.`];
+    const voice = g.walkoff ? "My hands are still shaking. Somebody send me the replay." :
+      g.town ? "You could hear the hometown section from the concourse." :
+      g.extra ? "My last train left in the tenth. What a night." :
+      line.t ? "The third base coach was waving so hard I thought the sleeve would come off." :
+      line.d >= 2 ? "Two trips to second and the shortstop is asking for rent." :
+      line.bb >= 2 ? "Twice they tried to get a chase. Twice the bat stayed on the shoulder." :
+      line.hr >= 2 ? "We’re going to need a bigger souvenir shelf." :
+      g.won && g.us-g.them===1 ? "I watched the last out through my fingers." : "";
+    const label = g.post ? g.label || "Postseason" : day > 135 ? "Stretch run" : day > 108 ? "After the deadline" : day > 81 ? "Second half" : day > 35 ? "Midseason" : "Opening weeks";
+    post(car,{who:local ? local[0] : "@DiamondWire",kind:"fan",likes:12 + car.fans*3 + line.h*13,
+      t:`${g.won?"W":"L"} ${score} • ${stats[serial%4]} ${local ? local[1+serial%3] : label+" against "+g.opp+"."}`});
+    if (voice) post(car,{who:local ? "@RowThree" : "@UpperDeckView",kind:"fan",t:voice,likes:37+car.fans*4});
+    if (!local) {
+      const archive = car.season.games.slice(-5).filter(x=>x.lv==="MLB" && !!x.post===g.post);
+      const total = k=>archive.reduce((s,x)=>s+x[k],0);
+      const notes = [`${total("h")} hits in ${total("ab")} at-bats`,`${total("hr")} homers and ${total("rbi")} RBI`,`${total("d")+total("t")+total("hr")} extra-base hits`,`${total("bb")} walks and ${total("k")} strikeouts`,`${total("h")+total("bb")} hits plus walks`];
+      post(car,{who:g.post?"@OctoberDesk":"@ScorebookClub",kind:"analyst",likes:125+car.fans*6,
+        t:`${name} • ${notes[serial%notes.length]} across the last ${archive.length} featured ${archive.length===1?"game":"games"}. ${g.gwrbi?"Drove in the deciding run today.":g.extra?"Took extras to settle this one.":g.town?"The hometown section stayed for every pitch.":""}`});
+    }
+    car.campaigns = (car.campaigns || []).filter(c=>{
+      if (!car.spons.some(s=>s.id===c.id)) return false;
+      if (c.due>car.n) return true;
+      post(car,{who:"@"+c.brand.replace(/[^a-z0-9]/gi,""),kind:"biz",t:CAMPAIGNS[c.id][2],likes:100+car.fans*9});
+      return false;
+    });
   }
   function react(car, g) {
     const r = rng(`${car.seed}|feed|${car.n}`), L = g.line, P = people(car);
     const h = (k) => pick(r, HANDLES[k]);
+    pressBox(car,g);
     if (g.walkoff) post(car, { who: h("fan"), kind: "fan", t: `I have lost my voice. I have lost my hat. I regret nothing. ${nm(car)}!!!`, likes: 400 + Math.floor(r() * 900) });
     else if (L.hr && g.hrDist >= 420) post(car, { who: h("fan"), kind: "fan", t: `Someone check the parking lot. That baseball had somewhere to be. (${g.hrDist} ft)`, likes: 200 + Math.floor(r() * 600) });
     else if (L.hr) post(car, { who: h("fan"), kind: "fan", t: pick(r, [`${nm(car)} just made a baseball disappear and I need to know where it went.`, `Put that one on a postcard. ${nm(car)} with the souvenir.`]), likes: 90 + Math.floor(r() * 300) });
@@ -443,6 +484,16 @@
     { id: "stride", name: "Stride Athletics", kind: "National athletic brand", mkt: 75, lv: 6, pay: 2500000 },
   ];
   // each sponsor's own first day on the job
+  const CAMPAIGNS = {
+    pizza:["Can you throw a pie like a slider?","The first pie sticks to the lens. The owner insists on using the take.","We auctioned off the sauce-stained camera for the local little league."],
+    seeds:["We saved the front of the bag for you.","An artist sketches you in the dugout. You draw a mustache on the proof.","The mustache edition sold out before first pitch."],
+    motors:["Pick a set of keys. We’ll bring a camera.","You open the trunk. The entire bullpen climbs out in uniform.","Yes, we really fit seven relievers in the ad. Please use seat belts."],
+    grocer:["Will you bag groceries for a shift?","A kid asks you to autograph a melon. A line forms in produce.","We’re down to our last signed cantaloupe."],
+    sluggr:["Come find your signature cut.","The bat maker hands you three blanks. You tap each on the floor and pick the one that rings.","The first signature bat is headed to the school that taught our newest partner to swing."],
+    hydro:["One swing in a rainstorm. Sound good?","The sprinklers start early. You take a slow bow as the crew dives for cover.","The slow-motion bow made the final cut. The director is still drying out."],
+    ironclad:["Help us fix the seam under the thumb.","You take a bucket of swings in a prototype. A stitcher moves the seam a quarter inch.","Our new thumb pattern came straight from the batting cage."],
+    stride:["What would you put on a four-story billboard?","You hand over a photo of your first muddy cleats. The designer cancels the studio shoot.","Look up downtown. Those tiny cleats are forty feet tall tonight."]
+  };
   const SHOOT = { pizza: "The commercial involves a pizza being thrown like a fastball.", seeds: "The bag has a cartoon of you on it. The cartoon has better hair.",
     motors: "The commercial involves pointing at a sedan.", grocer: "Your face is now on the store's reusable bags. Your mom bought forty.",
     sluggr: "They measured your hands, your swing and, for some reason, your shoe size.", hydro: "The ad was shot in one take, in slow motion, in a fake rainstorm.",
@@ -472,6 +523,11 @@
       car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand.replace(/\.$/, "")}.`, "story"); }
     (car.spons || (car.spons = [])).push({ id: o.id, brand: o.brand, what: o.what, pay, left: o.years, gear: o.gear, since: car.year });
     pay2(car, pay, `Sponsor: ${o.brand}`);
+    if (CAMPAIGNS[o.id] && !car.flags["campaign-"+o.id]) {
+      car.flags["campaign-"+o.id] = true;
+      car.scenes.push({id:"sponsor",brand:o.brand,key:o.id,pay,raised:pay>o.pay});
+      (car.campaigns ||= []).push({id:o.id,brand:o.brand,due:car.n+2});
+    }
     H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${SHOOT[o.id] || "The photo shoot took nine hours."}`, "story");
     return "yes";
   }
@@ -593,7 +649,7 @@
   function trophy(car, id) { if (K) K.trophy(car, id); }
 
   /* ---------- the Hall of Fame: a transparent score ---------- */
-  // built for short seasons: about 93 big league games a year, so the totals are smaller than real life
+  // Keep historical and current Hall ballots on the same scoring rules.
   function hof(car) {
     const m = car.mlb || K.blank(), o = K.slash(m), yrs = car.svc || 0, aw = car.awards || [];
     const cnt = (re) => aw.filter((a) => re.test(a.name)).length;
@@ -642,7 +698,7 @@
     return { score: h.score, need: 100, parts: h.parts, eligible: h.eligible, tips: tips.slice(0, 4) };
   }
 
-  const api = { bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
+  const api = { bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerLife = api;
 })(typeof self !== "undefined" ? self : this);

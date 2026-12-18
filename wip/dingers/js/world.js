@@ -110,9 +110,13 @@
     const sf = new Surf(grids); sf.key = key; sf.mesh = this.r.dynMesh(sf.nv, sf.u, sf.idx); return sf;
   };
   // the day's ballpark: an id from parks.js, or null for the plain park (practice, and days before parks)
-  SP.setPark = function (id) {
+  SP.setPark = function (id, level) {
     id = id || null;
-    if (id === (this.park || null)) return;
+    const tier = ({R:1,COL:2,A:3,"A+":4,AA:5,AAA:6})[level] || 0;
+    if (id === (this.park || null) && tier === (this.parkTier || 0)) return;
+    this.parkTier = tier;
+    for (const it of this.proBowl) it.hidden = !!tier;
+    for (const it of this.proBoard) it.hidden = !!tier && tier < 5;
     this.park = id;
     this.wallProfile=id && S.parks ? S.parks.markers(id).map(([a])=>S.parks.simWall(id,a)) : null;
     // Horizon glow is reflected by cloud bases and distance haze.
@@ -309,10 +313,26 @@
       endWall([ua(165, 64), ua(165, 76), ua(305, 160), ua(305, 58), ua(238, 58)], suiteEnd, [[0, 64 / 160], [0, 76 / 160], [1, 1], [1, 58 / 160], [0.52, 58 / 160]]);
     } };
     this.buildOutfield = () => {
-      const n = this.items.length; outWall(); outSeats(); outEnds(); outCorners(); this.scenery(wallAt, hgtAt);
+      const n = this.items.length; outWall();
+      const tier = this.parkTier;
+      if (!tier) { outSeats(); outEnds(); outCorners(); }
+      else {
+        const depth = [0,12,22,32,42,55,74][tier], end = 12 + tier * 5;
+        bowl(0,55,tier === 1 ? 118 : 62,tier === 1 ? 242 : 298,118,depth,5,5+depth*.45,0);
+        if (tier === 6) bowl(0,55,105,255,168,56,42,70,36);
+        if (tier > 1) for (const [a,b] of [[-end,-10],[10,end]])
+          bowl(0,0,a,b,x=>wallAt(x)+12,depth,seatAt,x=>seatAt(x)+depth*.42,0);
+        if (tier < 5) {
+          this.add(m.cube, towerMat, M.trs(P(0,470,58),0,[58,28,4]));
+          this.add(m.quad, mat({mode:6,tex:this.boardTex,emis:[1.7,0,0]}), M.basis(P(0,467.8,58),[54,0,0],[0,24,0],[0,0,1]));
+          for (const x of [-19,19]) this.add(m.tube,towerMat,segment(P(x,470,0),P(x,470,45),1));
+        }
+      }
+      this.scenery(wallAt, hgtAt);
       this.outfield = this.items.slice(n);
     };
     this.buildOutfield();
+    const bowlStart = this.items.length;
     // lower bowl around the infield, upper deck above it
     bowl(0, 55, 62, 298, 118, 120, 5, 58, 0);
     const deckLen = bowl(0, 55, 66, 294, 165, 140, 76, 160, 64);
@@ -363,6 +383,7 @@
     band(0, 55, 62, 298, 117.6, 5, 5.5, mat({ col: [0.55, 0.57, 0.6], spec: 0.8, shin: 60 }));
     band(0, 55, 62, 298, 117.7, 0, 5, mat({ col: [0.02, 0.035, 0.07], spec: 0.25 }));
     band(0, 55, 66, 294, 165.4, 76, 77, mat({ col: [0.55, 0.57, 0.6], spec: 0.8, shin: 60 }));
+    this.proBowl = this.items.slice(bowlStart);
     // dugouts: built into the front of the lower bowl along each baseline, open toward the field.
     // A team-colour roof with a lit front edge, a shadowy inside with a bench and a back wall, a rail across the front.
     const dugArc = (a0, a1, r0, r1, h0, h1, nrm, mt) => { // a curved strip on the lower bowl's circle; nrm null = facing the field
@@ -462,6 +483,7 @@
         brace(joint(j,sign),joint(j+1,-sign),.26);
       }
     }
+    const boardStart = this.items.length;
     // jumbotron above the batter's eye
     this.boardCv = canvas(512, 224); this.boardTex = r.texture(this.boardCv, true); this.boardKey = "";
     this.add(m.cube, mat({ col: [0.03, 0.03, 0.05], spec: 0.5 }), M.trs(P(0, 470, 70), 0, [104, 50, 5]));
@@ -483,6 +505,7 @@
     }
     this.add(r.mesh(merge(frame)), towerMat, M.ident());
     this.add(r.mesh(merge(lamps)), mat({ unlit: true, emis: [2.4, 1.65, .88] }), M.ident());
+    this.proBoard = this.items.slice(boardStart);
     // city skyline beyond the park: two rings of towers (near and far), stepped rooftops, a few spires with
     // blinking red aircraft lights. Windows are a storey tall and a few feet wide; the shader lights only some of them.
     const sky = [], masts = [], beacons = []; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -524,7 +547,7 @@
     const r = this.r, park = this.park && S.parks.byId[this.park], solid = [], lit = [], win = [], lamps = [];
     this.train = null;
     this.pennants = [];
-    const noCity = { canyon: 1, lakeside: 1 }[this.park];
+    const noCity = this.parkTier || { canyon: 1, lakeside: 1 }[this.park];
     for (const it of this.city || []) it.hidden = !!noCity;
     if (!park) { if (this.cityBeacons) this.beacons = this.cityBeacons; return; }
     let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -538,6 +561,51 @@
     const column = (list, a, R, r0, r1, h, col, up) => list.push(tint(xform(cyl(r0, r1, h, 14, true), M.trs(at(a, R, up || 0), 0, 1)), col));
     void pipe;
     const STEEL = [0.16, 0.18, 0.23], BRICK = [0.2, 0.075, 0.05], PALE = [0.5, 0.5, 0.48];
+    const tier = this.parkTier;
+    if (tier) {
+      const gold = [1,.62,.22], teal = [.12,.85,1];
+      for (let a=-54; a<=54; a+=2) {
+        if (Math.abs(a)<9) continue;
+        const R = 508+rnd()*42, h = 23+rnd()*38;
+        column(solid,a,R,1,1,h*.4,BRICK);
+        column(solid,a,R,10,.5,h*.75,[.03,.12+rnd()*.1,.085],h*.25);
+      }
+      if (tier === 1) {
+        for (const a of [-19,19]) {
+          block(solid,a,450,105,19,40,PALE);
+          block(solid,a,450,110,3,46,[.03,.24,.26],19);
+          for (let i=-2;i<=2;i++) block(lit,a+i*2.5,426,12,4,1,gold,13);
+        }
+      } else if (tier === 2) {
+        house(-18,500,124,53,44,BRICK);
+        house(-18,494,26,41,26,BRICK,53);
+        column(solid,-18,494,21,0,33,STEEL,94);
+        block(lit,-18,480,11,12,1,gold,73);
+      } else if (tier === 3) {
+        for (const a of [14,17]) for (const R of [483,506]) column(solid,a,R,1.6,1,70,STEEL);
+        column(solid,15.5,495,25,25,29,PALE,68);
+        column(lit,15.5,495,25.2,25.2,3,teal,84);
+        column(solid,15.5,495,27,0,13,BRICK,97);
+      } else if (tier === 4) {
+        house(-20,530,152,51,56,BRICK);
+        for (const a of [-22,-19,-16]) {
+          column(solid,a,530,9,6,67,BRICK,51);
+          column(lit,a,530,6.4,6.4,2,gold,116);
+        }
+      } else {
+        // Warehouse row in Double-A, tiered hotel terraces in Triple-A.
+        for (const a of [-32,-20,-10,11,21,32]) {
+          const h = (tier===5 ? 57 : 84)+Math.floor(rnd()*4)*10;
+          house(a,552,83,h,62,tier===5 ? BRICK : STEEL);
+          block(solid,a,552,88,4,68,PALE,h);
+          block(lit,a,517,86,2,1,tier===5 ? gold : teal,h);
+          if (tier===6) {
+            house(a,555,58,24,48,PALE,h+4);
+            block(lit,a,555,61,2,50,gold,h+28);
+          }
+        }
+      }
+    } else {
     // Faceted roofs above the corner seats. Leave the batter's eye clear.
     const roofs = {
       prairie: [[0.95,0.58,0.18], [0,4,8,4,0]],
@@ -565,6 +633,7 @@
         rod(solid, at(a,R+10,h-12), at(a,R-13,h), 0.55, PALE);
         block(solid, a, wallAt(a)-0.45, 1.2, hgtAt(a)*0.65, 0.3, trim, 0.3);
       }
+    }
     }
     const span = (o) => [o.from == null ? -45 : o.from, o.to == null ? 45 : o.to];
     const K = {
@@ -631,7 +700,7 @@
         const wag = (c) => merge([tint(xform(box(14, 5, 6), M.trs([0, 4.8, 0], 0, 1)), c), tint(xform(box(15, 1.2, 6.4), M.trs([0, 1.8, 0], 0, 1)), [0.05, 0.05, 0.06])]);
         this.train = { wallAt, hgtAt, cars: [car(eng, paint), car(wag([0.4, 0.2, 0.04]), paint), car(wag([0.05, 0.14, 0.3]), paint), car(wag([0.32, 0.05, 0.05]), paint)] }; },
     };
-    for (const o of park.scenery || []) if (K[o.kind]) K[o.kind](o);
+    if (!tier) for (const o of park.scenery || []) if (K[o.kind]) K[o.kind](o);
     if (solid.length) this.add(r.mesh(merge(solid)), { col: [1, 1, 1], spec: 0.15, shin: 20, emis: [0.012, 0.014, 0.02] }, M.ident());
     if (win.length) this.add(r.mesh(merge(win)), { col: [1, 1, 1], mode: 10, p: [1, 1, 1, 0], spec: 0.1 }, M.ident());
     if (lit.length) this.add(r.mesh(merge(lit)), { col: [1, 1, 1], unlit: true, spec: 0 }, M.ident());

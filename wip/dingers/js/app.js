@@ -1538,8 +1538,9 @@
       st.outside = phase === "flight" && presentation.warning(game.mode, !!store.rookie, st.s, paused, S.isStrike(cur.ab.pitch));
     }
     { // the ballpark on show: the game's own while one is on, today's everywhere else
-      const pk = (scr === "play" || scr === "day") && game ? game.sc.park : todayPark();
-      if (stage) stage.setPark(pk); else if (field) { field.setPark(pk); if (homeField) homeField.setPark(todayPark()); }
+      const venue = scr === "career" || (scr === "play" && isCareer()) ? self.DingersCareerUI : null;
+      const pk = (scr === "play" || scr === "day") && game ? game.sc.park : venue?.venuePark || todayPark();
+      if (stage) stage.setPark(pk, venue?.venueLevel); else if (field) { field.setPark(pk, venue?.venueLevel); if (homeField) homeField.setPark(todayPark()); }
     }
     const v = viewRect();
     const mainRect = scr==="play" ? $("main").getBoundingClientRect() : null;
@@ -2375,7 +2376,7 @@
     get hasStage() { return !!stage; },
     shot(n, o) {
       if (!stage) return;
-      if (reduceMQ.matches && n !== "locker") return;
+      if (reduceMQ.matches && n !== "locker" && !o?.venueReveal) return;
       stage.shot(n, o);
     },
     // Career's big moments: a line on the scoreboard, and (motion allowed) fireworks with a roar

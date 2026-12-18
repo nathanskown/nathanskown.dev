@@ -72,7 +72,7 @@
     this.paintBg(); this.bgOk = true;
   };
   // the day's ballpark (an id from parks.js, or null for the plain park)
-  Field.prototype.setPark = function (id) { if ((id || null) !== (this.park || null)) { this.park = id || null; this.bgOk = false; } };
+  Field.prototype.setPark = function (id, level) { if (level !== this.level || (id || null) !== (this.park || null)) { this.level = level; this.park = id || null; this.bgOk = false; } };
   Field.prototype.setDay = function (no) { if (no !== this.no) { this.no = no; this.bgOk = false; } };
 
   const CAM = { y: -11, z: 4.45 };
@@ -96,7 +96,8 @@
     dusk.addColorStop(1, "#966c70");
     ctx.fillStyle = dusk; ctx.fillRect(0, 0, W, H);
     const wallTop = this.P(0, 405, 9)[1];
-    const lower = wallTop - H * 0.085, deck = lower - H * 0.018, upper = deck - H * 0.085;
+    const size = ({R:.12,COL:.2,A:.28,"A+":.38,AA:.52,AAA:.72})[this.level] || 1;
+    const lower = wallTop - H * 0.085*size, deck = lower - H * 0.018*size, upper = deck - H * 0.085*size;
     // light towers
     for (const side of [-1, 1]) {
       const x = W / 2 + side * W * 0.43, top = Math.max(8, upper - H * 0.17);

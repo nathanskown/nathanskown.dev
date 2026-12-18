@@ -115,6 +115,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         for action in ("toLook","toCollege","college","sceneSkip"):
             career(action)
         assert not page.is_visible("#home")
+        assert page.locator(".cr-feed li").count() >= 2
         career("skills")
         assert page.locator("#skillTree button").count()==6
         career("share")

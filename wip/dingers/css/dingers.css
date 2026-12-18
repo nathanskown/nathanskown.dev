@@ -1175,7 +1175,11 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-feed li { display: grid; gap: 4px; padding: 9px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); }
 .cr-feed li.is-troll { box-shadow: inset 3px 0 var(--bad); }
 .cr-feed li.is-rival { box-shadow: inset 3px 0 #ff9b94; }
-.cr-feed p { margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.cr-feed li.is-analyst { box-shadow: inset 3px 0 #73bfff; }
+.cr-feed li.is-biz { box-shadow: inset 3px 0 #ffc44e; }
+.cr-feed li.is-mate { box-shadow: inset 3px 0 #77e3b4; }
+.cr-feed + button { margin-top: 10px; width: 100%; }
+.cr-feed p { overflow-wrap: anywhere; margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
 .cr-feed small { font-size: var(--fs-xs); color: var(--dim); }
 .cr-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .cr-more { border-radius: 12px; border: 1px solid var(--edge); background: rgba(255, 255, 255, .03); }

@@ -143,6 +143,7 @@
     KEY = LS = slotKey(id);
     LSB = slotKey(id,"bak");
     car = load();
+    ui.feedLimit = 8;
     form = offers = scene = shareView = null;
     tab = "home"; note = dressedFor = ""; portrait = "full"; draftStep = 0;
     Object.assign(ui, {sub:{}, buyAsk:null, shopMsg:"", retireAsk:false});
@@ -497,6 +498,8 @@
     const o = nx.list[0], ag = L.people(car).agent.name;
     if (nx.kind === "spons") return void (body().innerHTML = `${head(o.brand, "Sponsorship offer")}
       <p class="cr-lead">${esc(o.brand)} (${esc(o.what.toLowerCase())}) wants you: ${C.money(o.pay)} a season for ${yrs(o.years)}.</p>
+      <p class="cr-quote">“${esc(L.CAMPAIGNS[o.id]?.[0] || "Let’s work together.")}”</p>
+      ${o.gear && car.spons.some(s=>s.gear) ? `<p class="cr-note">Signing ends your deal with ${esc(car.spons.find(s=>s.gear).brand)}.</p>` : ""}
       ${o.gear ? `<p class="cr-note">Their gear comes with the deal: you'd wear it, in place of anything you bought that does the same job.</p>` : ""}
       <p class="cr-quote">${esc(ag)}: "${o.pay >= 100000 ? "This is real money. Take it." : "Small, but it's a start. Could push for a little more."}"</p>
       <div class="cr-list"><button type="button" class="cr-opt" data-a="offer" data-v="yes"><b>Sign it</b><small>${C.money(o.pay)} a season</small></button>
@@ -587,10 +590,26 @@
       ["home", "Your first pro assignment", `${t.full}`, car.level === "R" ? `The complex league plays at the club's spring training fields, in the morning heat. The van to the dorms leaves at 5:40 a.m. You're the last one on. The only open seat is the one with the broken belt.` : `A bus leaves the team hotel at 5:40 a.m. You're the last one on. The only open seat is next to the bathroom.`],
       ["locker", "Hour three", "Meet the roommate", `${cr.mate} introduces himself, then explains that he ${cr.quirk}. You nod like this is normal. It is, it turns out.`],
       ["locker", "The clubhouse", `Manager ${cr.mgr}`, `He looks at you for a long time. Then: ${say(cr.line)} That's the whole meeting. The hitting coach, ${cr.coach || "an old catcher"}, hands you a bucket of balls.`],
-      ["celebrate", `${t.city}`, "Welcome to the minors", `${car.level === "R" ? "A back field at the complex, a crowd of three hundred and a radar gun on every pitch." : "Dollar hot dogs. A mascot nobody can identify. A crowd that knows every player's name."} Yours is on the scoreboard, spelled right this time.`]];
-    if (sc.id === "promo") { const lv = C.LV[sc.to]; if (sc.to === "MLB") return [["locker", "Recalled", "Back to the big leagues", `${say("Pack a bag. They want you back.")} Same locker. Same name over it. Nobody moved your stuff.`]]; return [
-      ["locker", "After the game", "The manager's office", `${say("Close the door.")} Your stomach drops. Then he grins. ${say(`You're going to ${lv.name}. Bus leaves at six. Don't miss it.`)}${sc.skip ? " You're skipping a whole level." : ""}`],
-      ["home", lv.name, `${t.full}`, `New town, new clubhouse, harder pitching. Your new roommate is ${cr.mate}, who ${cr.quirk}. Manager ${cr.mgr}'s first words to you: ${say(cr.line)}`]]; }
+      ["celebrate", `${t.city}`, "Welcome to the minors", `${car.level === "R" ? "A back field at the complex, a few dozen folding chairs and a radar gun on every pitch." : "Dollar hot dogs. A mascot nobody can identify. A crowd that knows every player's name."} Yours is on the scoreboard, spelled right this time.`]];
+    if (sc.id === "sponsor") return [
+      ["locker", PP.agent.name, sc.raised ? "They met your price" : "Ink on the contract", `${sc.brand} just wired ${C.money(sc.pay)}. ${say(L.pv(car,{grinder:"Fit it in before batting practice.",quiet:"How many people are on this set?",showman:"Do I get my own trailer?",clown:"Tell them I do my own stunts."}))}`],
+      ["celebrate",sc.brand,"Take one",L.CAMPAIGNS[sc.key][1]]];
+    if (sc.id === "promo") {
+      if (sc.to === "MLB") return [
+        ["locker","The return ticket","Back to the big leagues",`${say("You know the way this time.")} The travel secretary slides a boarding pass across the desk.`],
+        ["home",clubF,"A familiar seat","The equipment crew saved your spot. Someone has taped a return address label to the stool."]];
+      const lv = C.LV[sc.to], [gift,view,tip] = {
+        A:["Your name is crossed off the laundry list. A bus ticket is taped over it.","Under the water tower, a kid holds out a program for your autograph.","They’ll test you inside. Give your hands room."],
+        "A+":["The clubhouse attendant drops a new bag at your feet. Your old one split on the last road trip.","Three red stacks rise beyond left. The factory whistle goes off during warmups.","Listen for that whistle after a homer. Don’t go fishing for it."],
+        AA:["The manager opens a scouting binder. Your picture is clipped to the dinner reservation for tonight’s flight.","Fans are leaning over the warehouse railings. Somebody up there already has your number on a jersey.","That breaking ball starts at your belt and ends in the dirt. Make them bring it up."],
+        AAA:["Your roommate sets two alarms for the airport and leaves a coffee by your bag.","A second deck curls around home. You can see people watching batting practice from the hotel roof.","Keep a clean shirt in your locker. When the big club calls, there’s no time to go home."]
+      }[sc.to];
+      return [
+        ["locker",sc.mentor || "The manager","Close the door",`${gift} ${say(`You’re going to ${lv.name}.`)} ${sc.skip?"You’re skipping a whole level.":""}`],
+        ["locker",C.LV[sc.from].name,"One last look",`${sc.hits!=null?sc.hits+" hits here. ":""}The only thing left in your locker is a ball signed by everyone on the team. You tuck it in your glove.`],
+        ["celebrate",C.FARM_PARK[sc.to],t.full,view],
+        ["locker",`Hitting coach ${cr.coach}`,"First cage session",`${say(tip)} Your new roommate, ${cr.mate}, is already warming up.`]];
+    }
     if (sc.id === "demote") return [["locker", "The manager's office", `Back to ${C.LV[sc.to].name}`, `${say("It's not a punishment. Go get your swing back and you'll be right back here.")} The bus ride is quiet. Your phone buzzes: your old hitting coach, ${PP.coach ? PP.coach.name : "from rookie ball"}. ${say("Call me when you land.")}`]];
     if (sc.id === "allstar") return [["celebrate", `${car.year} All-Star Game`, sc.mlb ? "A big league All-Star" : "You're an All-Star", sc.mlb ? `A clubhouse full of players you had on posters. Your locker is between two of them. Your folks are in the front row with a sign that says ${say(`${first.toUpperCase()}!!!`)}` : `Your folks drive nine hours to watch one inning. Your dad wears a jersey with your name on it, spelled wrong. He doesn't care. Neither do you.`]];
     if (sc.id === "firstProHR") return [["celebrate", "Your first pro homer", sc.dist ? `${sc.dist} feet` : "Gone", `Off ${sc.pitcher || "a pitcher you'll never forget"}. Somebody in the bullpen caught it and handed it over with a piece of tape on it: the date, the town, the distance.`]];
@@ -607,11 +626,15 @@
     if (sc.id === "call") return [
       ["locker", "11:48 p.m.", "The phone rings", `A hotel room on the road. You're half asleep. It's the manager, and he never calls this late.`],
       ["locker", `Manager ${cr.mgr}`, "Pack a bag", `${say(`You're going up. The ${club.name} want you in the lineup tomorrow. Go.`)}`],
+      ["locker",cr.mate,"Both beds are empty",`You look up. ${cr.mate} is in the hallway banging on doors. ${say("Everybody up. We’ve got a big leaguer.")}`],
       ["home", "Midnight", "Calling home", `You call ${p.town ? `home to ${p.town}` : "home"}. Nobody says actual words for about a minute. Then your mom starts booking flights for eleven people.`],
+      ["celebrate", "First look",clubF,`The tunnel opens. You trace the seats all the way up to the lights. Back at ${C.FARM_PARK[car.level] || "the old park"}, you could hear one voice from the back row. Here the upper deck has its own echo.`],
       ["celebrate", club.city || club.name, "The big leagues", `A locker with ${nm.toUpperCase()} ${p.num} already over it. A clubhouse that smells like new leather. Somebody hands you a bat with your name burned into it.`]];
     if (sc.id === "debut") return [
-      ["celebrate", "Tonight's lineup", "Your big league debut", `Your family is in section 112. They have a sign. The sign has glitter on it. You can see it from the dugout.`],
-      ["home", "The PA announcer", `${say(`Now batting... making a major league debut... number ${p.num}...`)}`, `${p.nick ? `${say(`${first} ‘${p.nick}’ ${nm.split(/\s+/).slice(1).join(" ")}!`)}` : say(`${nm}!`)} The walk-up song, “${p.song}”, starts. Forty thousand people hear it for the first time. You hear your heartbeat.`]];
+      ["locker",clubF,"The lineup card",`The bench coach circles number ${p.num}. ${say("Grab a helmet. You’re hitting in the seventh.")} For a second you forget which hook you put it on.`],
+      ["celebrate", "Seventh inning", "Your big league debut", `Your family is in section 112. They have a sign. The sign has glitter on it. You can see it from the dugout.`],
+      ["locker","On deck","One more breath",L.pv(car,{showman:"You point toward section 112. The glitter sign starts bouncing.",quiet:"You read the tiny print on the bat until the noise settles.",grinder:"One dry swing. Find the release point. Just like the back field.",clown:"You ask the bat for one favor. A teammate asks if it answered."})],
+      ["home", "The PA announcer", `${say(`Now batting... making a major league debut... number ${p.num}...`)}`, `${p.nick ? `${say(`${first} ‘${p.nick}’ ${nm.split(/\s+/).slice(1).join(" ")}!`)}` : say(`${nm}!`)} The walk-up song, “${p.song}”, starts. It bounces off the upper deck. You hear your heartbeat.`]];
     return [];
   }
   function playScene(sc) {
@@ -629,6 +652,10 @@
     const victory = scene.id === "champ" || scene.id === "firstMLBHR" || scene.id === "firstProHR";
     const ceremony = reveal ? "draft" : farewell || hall ? "salute" : victory ? "victory" : "";
     const team = reveal && TM.byId[car.draft.club];
+    if (scene.id === "debut" || (scene.id === "call" && scene.i >= 4)) {
+      dress(TM.byId[car.club]);
+      A.board({ big:car.p.name.toUpperCase(), sub:scene.id === "call" ? "WELCOME TO THE SHOW" : "MLB DEBUT" });
+    }
     if (reveal) {
       dress(team);
       A.board({ big: car.p.name.toUpperCase(), sub: "PICK " + car.draft.pick });
@@ -638,6 +665,8 @@
       A.shot("locker", { portrait: farewell && last ? "face" : "full", ceremony, personality: car.p.personality });
     } else if (c[0] === "locker") {
       A.shot("locker", { portrait: ["full", "face", "back"][scene.i % 3] });
+    } else if (c[0] === "celebrate" && ["promo","bus","call"].includes(scene.id)) {
+      A.shot("celebrate", { venueReveal:true });
     } else A.shot(c[0]);
     $("career").classList.add("is-scene");
     const ribbon = reveal ? `<div class="cr-selection" style="--ink-team:${A.fillOf(team.a)};--trim-team:${team.b}">
@@ -819,6 +848,7 @@
     if (a === "buyNo") { ui.buyAsk = null; const y = body().scrollTop; render(); body().scrollTop = y; return; }
     if (a === "buy") { const it = L.SHOP.find((x) => x.id === v), ok = ui.buyAsk === v && C.buy(car, v); ui.buyAsk = null; ui.shopMsg = ok ? `Bought: ${it.name}.` : "That didn't go through."; save(); const y = body().scrollTop; render(); body().scrollTop = y; if (ok) dress(); return; }
     if (a === "reroll") { L.reroll(car, Number(v)); save(); const y = body().scrollTop; render(); body().scrollTop = y; return; }
+    if (a === "moreFeed") { const y = body().scrollTop; ui.feedLimit = (ui.feedLimit || 8)+8; render(); body().scrollTop = y; return; }
     if (a === "feed") { L.feedAct(car, b.dataset.id, v, C.helpers(car)); save(); const y = body().scrollTop; render(); body().scrollTop = y; return; }
     if (a === "look") { view = "look"; return render(); }
     if (a === "lookDone") { readLook(); save(); view = null; dress(); return render(); }
@@ -895,5 +925,9 @@
   if (new URLSearchParams(location.search).get("career")==="1" && !document.querySelector("dialog[open]")) {
     if (car || loadNote) showSlots(); else open();
   }
-  self.DingersCareerUI = { open, paDone, left, pitched, get car() { return car; } };
+  self.DingersCareerUI = { open, paDone, left, pitched, get car() { return car; },
+    get venueLevel() {
+      return scene?.id === "debut" || (car?.stage === "callup" && car.seen.callScene && (scene?.id !== "call" || scene.i >= 4)) ? "MLB" : car?.level || "COL";
+    },
+    get venuePark() { return car && C.parkFor(car,{home:true},this.venueLevel); } };
 })();
