@@ -260,7 +260,8 @@
   }
   function trophies(car, ui) {
     const T = ST.TROPHIES, got = T.filter(([k]) => car.trophies[k]).length;
-    return `<h3 class="cr-h3">Trophy case <small>${got} of ${T.length}</small></h3>${meter(got, T.length, "", `${got} of ${T.length} trophies`)}
+    const ART = self.DingersCareerArt, art = ART ? ART.shelf(T.map(([k]) => k), new Set(T.filter(([k]) => car.trophies[k]).map(([k]) => k))) : "";
+    return `<h3 class="cr-h3">Trophy case <small>${got} of ${T.length}</small></h3>${art}${meter(got, T.length, "", `${got} of ${T.length} trophies`)}
       ${sub("case", [["all","All"],["earned","Earned"],["locked","To earn"]], ui.sub.case || "all")}
       <ul class="cr-trophies">${T.filter(([id]) => ui.sub.case === "earned" ? car.trophies[id] : ui.sub.case === "locked" ? !car.trophies[id] : true).map(([k, n, how]) => { const t = car.trophies[k]; return `<li class="${t ? "is-got" : ""}">${t ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6H3Q3 16 12 16M23 6H29Q29 16 20 16"/><path fill="currentColor" d="M7 3H25Q25 17 18 19V24L24 26V29H8V26L14 24V19Q7 17 7 3"/><path fill="#754714" d="M16 6L17 9L21 9L18 11L19 15L16 13L13 15L14 11L11 9L15 9Z"/></svg>' : ""}<b>${esc(n)}</b> <small>${t ? `${t.y}, age ${t.age}` : esc(how)}</small></li>`; }).join("")}</ul>
       ${car.awards.length ? `<h3 class="cr-h3">Awards <small>${car.awards.length}</small></h3><ul class="cr-news">${car.awards.slice().reverse().map((a) => `<li class="is-big"><small>${a.y}</small> ${esc(a.name.replace(/^a /, ""))}</li>`).join("")}</ul>` : ""}`;

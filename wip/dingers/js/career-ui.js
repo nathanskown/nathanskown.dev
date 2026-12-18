@@ -303,7 +303,8 @@
     if (car.rank && car.level !== "MLB") c.push(`<li><small>Prospect</small><b>${car.rank <= 100 ? `No. ${car.rank}` : "unranked"}</b></li>`);
     return `<ul class="cr-chips">${c.join("")}</ul>`;
   }
-  function seasonLine() { const st = car.season.byLevel[car.level] || C.blank(), s = C.slash(st); return st.pa ? `${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${st.hr} HR · ${st.rbi} RBI` : "No at-bats yet this season"; }
+  function seasonLine() { const st = car.season.byLevel[car.level] || C.blank(), s = C.slash(st); const levels = Object.values(car.season.byLevel || {}).filter((x) => x && x.pa).length, tag = levels > 1 ? `At ${C.LV[car.level].name}: ` : ""; // promoted mid-season: say these are this level's numbers, not the whole season's
+    return st.pa ? `${tag}${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${st.hr} HR · ${st.rbi} RBI` : levels ? `No at-bats yet at ${C.LV[car.level].name}` : "No at-bats yet this season"; }
   function nextLabel() {
     const se = car.season, n = se.played + 1;
     if (car.stage === "post") { const s = W.mine(car.post, car.club); return s ? `${W.roundName(car.post, s)}, game ${s.wa + s.wb + 1}` : "October"; }
@@ -372,7 +373,7 @@
       <section class="cr-next${post ? " is-gold" : ""}" aria-labelledby="crNextH"><h3 id="crNextH">${esc(nextLabel())}</h3>
         <p class="cr-sub">${esc(opp)}${g?.session?" · "+esc(g.session):""}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} ${car.level === "R" ? "scouts and family expected" : "expected"}` : ""}</p>
         ${C.spotlight(car,g)?`<p class="cr-promo">${esc(C.spotlight(car,g))}</p>`:""}
-        ${arm ? `<div class="cr-arm"><b>${g.ace ? "Rival" : "Starter"} · ${arm.ph}HP</b><strong>${esc(arm.name)}</strong><small>${esc(arm.kind)} · up to ${arm.velo + 1} mph</small></div>` : ""}
+        ${arm ? (g.ace ? rivalCard(arm) : `<div class="cr-arm"><b>Starter · ${arm.ph}HP</b><strong>${esc(arm.name)}</strong><small>${esc(arm.kind)} · up to ${arm.velo + 1} mph</small></div>`) : ""}
         ${car.game ? `<button type="button" class="dg-cta" data-a="play">${car.game.i >= C.PAS ? "See the final" : "Resume game"}</button>` : `<p class="cr-sub">${col ? "Scouts in the stands. Four at-bats." : post ? "Every pitch matters now. Four at-bats." : "Four at-bats. The games in between are simulated from how you've been hitting."}</p>
         <button type="button" class="dg-cta" data-a="play">Play the game</button>
         <div class="cr-row2b"><button type="button" class="dg-btn" data-a="simGame">Sim this game</button>${col || post || !car.season.played || C.spotlight(car,g) ? "" : `<button type="button" class="dg-btn" data-a="simAhead">Sim to the next big moment</button>`}</div>
@@ -553,8 +554,10 @@
   function colors() { const t = P.lookOf(P.myTeam(car)) || {}; return { a: A.fillOf(t.a || "#1d3f8f"), b: t.b || "#e8b23a", short: (t.id || "").slice(0, 4) }; }
   function paint(id, title) {
     if (!ART) return; const hd = body().querySelector(".cr-head"); if (!hd || body().querySelector(".cr-art")) return;
-    const c = colors(); hd.insertAdjacentHTML("afterend", ART.scene({ id, title, a: c.a, b: c.b, short: c.short, seed: car.seed }));
+    const c = colors(); hd.insertAdjacentHTML("afterend", ART.scene({ id, title, a: c.a, b: c.b, short: c.short, seed: car.seed, size: parkSize() }));
   }
+  // how big the drawn ballpark is: the level you're at, plus a little more for each big league season
+  function parkSize() { const base = { COL: 0.05, R: 0, A: 0.2, "A+": 0.3, AA: 0.45, AAA: 0.6, MLB: 0.8 }[car.level]; return Math.min(1, (base == null ? 0.8 : base) + (car.level === "MLB" ? Math.min(0.2, (car.svc || 0) * 0.025) : 0)); }
   // dress for a face: staff and teammates wear your cap, the agent a suit, the reporter a press badge
   const DRESS = { agent: "suit", skeptic: "press", roomie: "cap", coach: "cap", colMate: "cap", mentee: "cap" };
   function faceOf(k, x) { const c = colors(); return ART ? ART.face(x.name, { dress: DRESS[k] || "plain", a: c.a, b: c.b, gray: k === "me" && car.age >= 35 }) : ""; }
@@ -565,6 +568,20 @@
     if (!out.length) return "";
     return `<ul class="cr-cast" aria-label="Who's in this story">${out.map(([k, x]) => { const a = k === "ace" && x.h2h ? x.h2h : null, last = (x.notes || [])[0];
       return `<li>${faceOf(k, x)}<span><b>${esc(x.name)}</b><small>${esc(x.role)} · ${esc(L.relWord(x.rel || 0))}${a && a.ab ? ` · you're ${a.h} for ${a.ab} against him` : ""}${k === "roomie" && x.quirk ? ` · ${esc(x.quirk)}` : ""}</small>${last ? `<small class="cr-memo">${esc(last.t)} (${last.y})</small>` : ""}</span></li>`; }).join("")}</ul>`;
+  }
+  /* ---------- the rival ace's baseball card: shown before every game he starts ---------- */
+  const PITCH = { FF: "Fastball", SI: "Sinker", CT: "Cutter", SL: "Slider", CU: "Curve", CH: "Changeup", SP: "Splitter" };
+  function rivalCard(arm) {
+    const a = L.people(car).ace, h = a.h2h || {}, mix = Object.entries(arm.mix || {}).sort((x, y) => y[1] - x[1]);
+    const avg = h.ab ? (h.h / h.ab).toFixed(3).replace(/^0/, "") : "";
+    const last = (a.notes || [])[0], cap = colors();
+    const face = ART ? ART.face(a.name, { dress: "cap", a: A.fillOf("#3a3f4c"), b: "#c9ced8" }) : "";
+    return `<article class="cr-rcard" aria-label="Rival card: ${esc(arm.name)}" style="--rc-a:${cap.a};--rc-b:${cap.b}">
+      <header class="cr-rcard-top">${face}<div><p class="cr-rcard-kick">Rival · ${arm.ph}HP · ${esc(arm.kind)}</p><h4 class="cr-rcard-name">${esc(arm.name)}</h4><p class="cr-rcard-sub">Up to ${arm.velo + 1} mph${a.meet ? ` · meeting ${a.meet + 1}` : " · first meeting"}</p></div></header>
+      <ul class="cr-rcard-mix" aria-label="Pitch mix">${mix.map(([k, v]) => `<li><span>${esc(PITCH[k] || k)}</span><b>${v}%</b><i aria-hidden="true" style="width:${v}%"></i></li>`).join("")}</ul>
+      <dl class="cr-rcard-h2h"><div><dt>You vs him</dt><dd>${h.ab ? `${h.h} for ${h.ab}` : h.pa ? `${h.pa} PA, no at-bats` : "Never faced"}</dd></div>${avg ? `<div><dt>Avg</dt><dd>${avg}</dd></div>` : ""}<div><dt>HR</dt><dd>${h.hr || 0}</dd></div><div><dt>K</dt><dd>${h.k || 0}</dd></div><div><dt>BB</dt><dd>${h.bb || 0}</dd></div></dl>
+      ${last ? `<p class="cr-rcard-note">${esc(last.t)} <small>(${last.y})</small></p>` : ""}
+    </article>`;
   }
   /* ---------- what a decision did: one card, right after you choose ---------- */
   function snap(c) {
@@ -808,8 +825,12 @@
       ${ribbon}${c[1] ? `<p class="cr-scene-kick">${esc(c[1])}</p>` : ""}<h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;
+    // no 3D ballpark behind the cutscene (flat mode, or no WebGL): a drawn scene fills the empty screen instead
+    if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind = SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]);
+      if (big) big.insertAdjacentHTML("beforebegin", ART.scene({ kind, id: scene.id + "|" + scene.i, title: c[2], a: c2.a, b: c2.b, short: c2.short, seed: car.seed, size: parkSize(), light: ["retire", "hof"].includes(scene.id) ? "dusk" : undefined }).replace('class="cr-art"', 'class="cr-art is-pan"').replace(/^/, '<div class="cr-pan">').replace(/$/, "</div>")); }
     const b = body().querySelector(".cr-scene .dg-cta"); if (b) b.focus({ preventScroll: true });
   }
+  const SCENE_ART = { recruit: "college", draft: "draft", bus: "bus", promo: "ballpark", call: "phone", debut: "ballpark", firstProHR: "ballpark", firstMLBHR: "ballpark", champ: "fans", retire: "ballpark", hof: "press", chapter: "city" };
   function sceneEnd() { const after = scene && scene.after; if (scene?.id === "draft") dress(); scene = null; $("career").classList.remove("is-scene"); A.shot("locker"); boardUp(); if (after) return after(); render(); }
 
   /* ---------- draft night ---------- */
