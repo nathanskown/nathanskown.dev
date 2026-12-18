@@ -86,7 +86,7 @@
 
   /* ---------- people who remember you ---------- */
   const PF = ["Rocco", "Tobias", "Jules", "Amos", "Desmond", "Fabian", "Gideon", "Harlan", "Ignatius", "Jasper", "Kofi", "Leon", "Marlon", "Niko", "Osvaldo", "Percy", "Reggie", "Silas", "Teddy", "Vaughn"];
-  const PL = ["Abernethy", "Batista", "Cormier", "Dabrowski", "Escobedo", "Fairbanks", "Gutierrez", "Halvorsen", "Ibarra", "Jankowski", "Kincaid", "Lockhart", "Mendoza", "Nygaard", "Ortega", "Prescott", "Rasmussen", "Strickland", "Toussaint", "Villalobos"];
+  const PL = ["Abernethy", "Batista", "Cormier", "Dabrowski", "Escobedo", "Fairbanks", "Gutierrez", "Halvorsen", "Ibarra", "Jankowski", "Kincaid", "Lockhart", "Mendoza", "Nygaard", "Ortega", "Prescott", "Rasmussen", "Strickland", "Toussaint", "Villalobos", "Fitzwater", "Galloway", "Haverford", "Iwasaki", "Jessup", "Kirkland", "Laramie", "Mulcahy", "Nakashima", "Okonkwo", "Pemberton", "Quarles", "Redfield", "Sandoval", "Tolliver", "Underhill", "Vasquez", "Wexler", "Yarbrough", "Zielinski"];
   const person = (r) => `${pick(r, PF)} ${pick(r, PL)}`;
   const ARM_KINDS = ["Power arm", "Curveball specialist", "Cutter-slider arm", "Splitter specialist"];
   const ARM_MIX = { "Power arm": { FF: 56, SL: 30, CH: 14 }, "Curveball specialist": { FF: 46, CU: 38, CH: 16 }, "Cutter-slider arm": { CT: 38, FF: 26, SL: 36 }, "Splitter specialist": { FF: 58, SP: 42 }, "Splitter closer": { FF: 58, SP: 42 } };
@@ -184,7 +184,9 @@
     { id: "h3b", by: "sunny", kind: "", when: (c, g) => g.line.h >= 3, t: (c, g) => `${num(g.line.h)} Hits for ${nm(c)}, and ${tn(c)} ${g.won ? "Win" : "Still Fall"}, ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)}` },
     { id: "h3c", by: "lou", kind: "fun", when: (c, g) => g.line.h >= 3, t: (c, g) => `${nm(c)} Collects ${g.line.h} Hits; Opposing Pitchers Request a Meeting` },
     { id: "rbi", by: "sunny", kind: "", when: (c, g) => g.line.rbi >= 3, t: (c, g) => `${nm(c)} Drives In ${g.line.rbi} ${g.won ? "in a Win" : "in a Losing Effort"} Against ${g.opp}` },
-    { id: "gw", by: "priya", kind: "", when: (c, g) => g.gwrbi, t: (c, g) => `The Difference: ${nm(c)}'s Bat Decides a ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)} Game` },
+    { id: "gw", by: "priya", kind: "", when: (c, g) => g.gwrbi && g.line.h > 0, t: (c, g) => `The Difference: ${nm(c)}'s Bat Decides a ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)} Game` },
+    // the winning run without a hit: a walk with the bases loaded, a sac fly, a ground ball
+    { id: "gwNoHit", by: "lou", kind: "fun", when: (c, g) => g.gwrbi && g.line.h === 0, t: (c, g) => `No Hits, Still the Hero: ${nm(c)} Drives In the Deciding Run` },
     { id: "ofer2", by: "lou", kind: "fun", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `${nm(c)} Takes ${g.line.k} Trips Back to the Dugout; Bat Reportedly "Fine, Just Tired"` },
     { id: "ofer3", by: "sunny", kind: "", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `Tomorrow's Another Game, Says ${nm(c)} After an 0-for-${g.line.ab} Night` },
     { id: "ofer", by: "marv", kind: "", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `0-for-${g.line.ab}, ${g.line.k} Strikeouts. ${nm(c)}'s Swing Has Questions, and I Have More` },
@@ -220,7 +222,7 @@
   function beats(car, g) {
     const r = rng(`${car.seed}|beat|${car.n}`), lv = car.level, pr = car.ready;
     if (pr && pr.pct >= 85 && pr.pct < 100 && !(car.cool.spec > car.n) && lv !== "MLB" && lv !== "COL") { car.cool.spec = car.n + 6; K.news(car, `${pick(r, ["Promotion Watch", "Bus Ticket Alert", "Pack Your Bags?"])}: ${nm(car)} is ${pr.pct}% of the way to ${K.LV[K.nextLevel(lv)].name}, by our math.`, "", "priya"); }
-    if (g.ace && g.aceLine) { const a = people(car).ace, h = a.h2h; K.news(car, `${nm(car)} vs. ${a.name}, round ${h.pa >= 2 ? Math.ceil(h.pa / 2) : 1}: ${g.aceLine}. Career: ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}, ${h.k} K.`, "rival", h.h > h.k ? "sunny" : "marv"); }
+    if (g.ace && g.aceLine) { const a = people(car).ace, h = a.h2h; a.meet = (a.meet || 0) + 1; K.news(car, `${nm(car)} vs. ${a.name}, ${a.meet === 1 ? "the first meeting" : "round " + a.meet}: ${g.aceLine}. Career: ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}, ${h.k} K.`, "rival", h.h > h.k ? "sunny" : "marv"); }
     if (lv === "MLB" && car.season.played === 12 && !car.season.raceNews) { car.season.raceNews = 1; const L = car.season.lead; if (L) K.news(car, `Award Race, Halfway: ${nm(car)} is ${L.hrRank === 1 ? "leading" : `No. ${L.hrRank} in`} the league in homers and ${L.avgRank ? `No. ${L.avgRank}` : "not yet qualified"} in average.`, "", "priya"); }
   }
   // a newspaper-style edition: the last few games in one front page
@@ -265,7 +267,7 @@
   /* ---------- daily Career goals: three a day, one reroll, never a penalty for a missed day ---------- */
   // separate from the daily challenge in every way: its own key, its own randomness, its own day
   const GOALS = [
-    { id: "hits", n: (lv) => (lv === "MLB" ? 3 : 4), t: (n) => `Record ${n} hits`, stat: (x) => x.line.h },
+    { id: "hits", n: () => 3, t: (n) => `Record ${n} hits`, stat: (x) => x.line.h }, // four at-bats a game: three hits is a goal, four would be luck
     { id: "xbh", n: () => 1, t: () => "Hit an extra-base hit", stat: (x) => XBH(x.line) },
     { id: "ob", n: () => 3, t: (n) => `Reach base ${n} times`, stat: (x) => x.line.h + x.line.bb },
     { id: "rbi", n: () => 2, t: (n) => `Drive in ${n} runs`, stat: (x) => x.line.rbi },
@@ -440,6 +442,11 @@
     { id: "ironclad", name: "Ironclad Gloves", kind: "Equipment maker", mkt: 60, lv: 6, pay: 600000, gear: true },
     { id: "stride", name: "Stride Athletics", kind: "National athletic brand", mkt: 75, lv: 6, pay: 2500000 },
   ];
+  // each sponsor's own first day on the job
+  const SHOOT = { pizza: "The commercial involves a pizza being thrown like a fastball.", seeds: "The bag has a cartoon of you on it. The cartoon has better hair.",
+    motors: "The commercial involves pointing at a sedan.", grocer: "Your face is now on the store's reusable bags. Your mom bought forty.",
+    sluggr: "They measured your hands, your swing and, for some reason, your shoe size.", hydro: "The ad was shot in one take, in slow motion, in a fake rainstorm.",
+    ironclad: "The glove fitting took longer than your first contract negotiation.", stride: "The billboard in Times Square is four stories tall. So is your nose." };
   // offers come at the start of a season and after a big moment
   function sponsorOffer(car, why) {
     const m = market(car), lv = lvIdx(car), have = (car.spons || []).map((s) => s.id), r = rng(`${car.seed}|spons|${car.n}|${why}`);
@@ -464,8 +471,8 @@
       (car.sponsorBlockedUntil ||= {})[conflict.id] = car.year + 2;
       car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand.replace(/\.$/, "")}.`, "story"); }
     (car.spons || (car.spons = [])).push({ id: o.id, brand: o.brand, what: o.what, pay, left: o.years, gear: o.gear, since: car.year });
-    pay2(car, pay, `Sponsor: ${o.brand}`); trophy(car, "sponsor");
-    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${o.id === "pizza" ? "The commercial involves a pizza being thrown like a fastball." : o.id === "motors" ? "The commercial involves pointing at a sedan." : "The photo shoot took nine hours."}`, "story");
+    pay2(car, pay, `Sponsor: ${o.brand}`);
+    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${SHOOT[o.id] || "The photo shoot took nine hours."}`, "story");
     return "yes";
   }
   function pay2(car, v, t) { pay(car, v, t); }
@@ -568,14 +575,14 @@
 
   /* ---------- trophies: the first 22 live in career-story.js; the rest are here ---------- */
   const MORE_TROPHIES = [
-    ["rookieBall", "Rookie ball", "Play in the complex league"], ["lvA", "Single-A", "Reach Single-A"], ["lvAp", "High-A", "Reach High-A"], ["lvAA", "Double-A", "Reach Double-A"], ["lvAAA", "Triple-A", "Reach Triple-A"],
+    ["lvA", "Single-A", "Reach Single-A"], ["lvAp", "High-A", "Reach High-A"], ["lvAA", "Double-A", "Reach Double-A"], ["lvAAA", "Triple-A", "Reach Triple-A"],
     ["skip", "Leapfrog", "Skip a level"], ["bounce", "Bounce back", "Win back a level after a demotion"], ["mlbHit", "First big league hit", "Get a hit in the majors"], ["mlbHR", "First big league homer", "Go deep in the majors"],
     ["mlbSlam", "Big league slam", "A grand slam in the majors"], ["mlbWalkoff", "Big league walk-off", "End a major league game"], ["allstarMLB", "Midsummer", "Make the big league All-Star team"],
     ["royMLB", "Big league Rookie of the Year", "Win it in the majors"], ["mvpMLB", "Most Valuable Player", "Win a big league MVP"], ["batTitle", "Batting champion", "Lead your league in average"],
     ["hrTitle", "Home run king", "Lead your league in homers"], ["rbiTitle", "RBI leader", "Lead your league in RBI"], ["october", "October", "Play in the postseason"], ["postHit", "October hit", "Get a postseason hit"],
-    ["postHR", "October homer", "Homer in the postseason"], ["champ", "Champion", "Win the World Series"], ["psMVP", "Series MVP", "World Series MVP"], ["hits500", "500 hits", "500 pro hits"],
-    ["hits1000", "1,000 hits", "1,000 pro hits"], ["hr100", "100 homers", "100 pro homers"], ["hr200", "200 homers", "200 pro homers"], ["decade", "Ten seasons", "Ten pro seasons"],
-    ["traded", "Traded", "Change organizations in a trade"], ["fa", "Free agent", "Sign as a free agent"], ["paid", "Paid", "Sign a contract extension"], ["sponsor", "Endorsed", "Sign a sponsorship"],
+    ["postHR", "October homer", "Homer in the postseason"], ["champ", "Champion", "Win the World Series"], ["psMVP", "Series MVP", "World Series MVP"], ["hits500", "500 hits", "500 big league hits"],
+    ["hits1000", "1,000 hits", "1,000 big league hits"], ["hr100", "100 homers", "100 big league homers"], ["hr200", "200 homers", "200 big league homers"], ["decade", "Ten seasons", "Ten pro seasons"],
+    ["traded", "Traded", "Change organizations in a trade"], ["fa", "Free agent", "Sign as a free agent"], ["paid", "Paid", "Sign a contract extension"],
     ["donor", "Hometown hero", "Renovate your college's field"], ["rivalHR", "Took him deep", "Homer off your rival pitcher"], ["rival10", "Owned the matchup", "Ten hits off your rival pitcher"],
     ["streak20", "Twenty straight", "Hit in 20 straight featured games"], ["daily", "Daily grind", "Complete 10 daily goals"], ["sweep", "Clean sweep", "All three daily goals in a day"],
     ["mattress", "Sleep is a skill", "Replace the minor league mattress"], ["kid", "Fan for life", "Make a young fan's day, twice"], ["million", "Millionaire", "Have $1 million in the bank"],
@@ -592,7 +599,8 @@
     const cnt = (re) => aw.filter((a) => re.test(a.name)).length;
     const parts = [
       ["Longevity", Math.min(30, yrs * 2), `${yrs} big league season${yrs === 1 ? "" : "s"}`],
-      ["Production", Math.round(clamp(m.h / 75 + m.hr / 16 + (m.pa >= 1500 ? (o.ops - 0.82) * 110 : 0), 0, 50)), `${m.h} hits, ${m.hr} homers, ${K.f3(o.ops)} OPS in the majors`],
+      // a long career at a so-so bat no longer walks in: below an .840 OPS, the rate costs points
+      ["Production", Math.round(clamp(m.h / 75 + m.hr / 16 + (m.pa >= 1500 ? (o.ops - 0.84) * 130 : 0), 0, 50)), `${m.h} hits, ${m.hr} homers, ${K.f3(o.ops)} OPS in the majors`],
       ["Awards", Math.min(45, cnt(/^(AL|NL) Most Valuable Player/) * 12 + cnt(/^(AL|NL) All-Star/) * 2 + cnt(/^(AL|NL) Rookie of the Year/) * 4 + cnt(/batting champion/i) * 5 + cnt(/home run leader/i) * 4 + cnt(/RBI leader/i) * 3 + cnt(/World Series MVP/) * 5), `${aw.filter((a) => /^(AL|NL) |World Series/.test(a.name)).length} big league awards`],
       ["Championships", Math.min(12, (car.titles || 0) * 3), `${car.titles || 0} title${car.titles === 1 ? "" : "s"}`],
       ["Milestones", (m.h >= 2000 ? 8 : m.h >= 1500 ? 4 : 0) + (m.hr >= 350 ? 8 : m.hr >= 250 ? 4 : 0), "2,000 hits and 350 homers count most"],
@@ -602,16 +610,18 @@
     const score = parts.reduce((a, p) => a + p[1], 0);
     return { score, parts, need: 100, eligible: yrs >= 10, inducted: yrs >= 10 && score >= 100, first: score >= 125 };
   }
-  // the vote: 75% gets you in. Strong cases go in on the first ballot; near misses wait up to five winters
+  // the vote: 75% gets you in, up to ten winters on the ballot. Only an overwhelming case goes in on the first
+  // ballot; a good one climbs for a few years; a borderline one may run out of time; under 5% drops off
   function ballot(car, h) {
     const b = Object.assign({}, h, { ballot: [] });
     if (!h.eligible) return Object.assign(b, { inducted: false, first: false });
-    const r = rng(`${car.seed}|ballot`);
-    let pct = h.score >= 100 ? 75 + Math.min(24, (h.score - 100) * 0.7) + r() * 3 : h.score >= 70 ? 30 + (h.score - 70) * 1.4 + r() * 6 : Math.max(1, h.score * 0.35 + r() * 4);
-    for (let y = 0; y < 5; y++) {
+    const r = rng(`${car.seed}|ballot`), s = h.score;
+    let pct = s >= 125 ? 80 + Math.min(19, (s - 125) * 0.6) + r() * 2 : s >= 100 ? 48 + (s - 100) * 1.0 + r() * 6 : s >= 80 ? 20 + (s - 80) * 1.4 + r() * 5 : Math.max(1, s * 0.3 + r() * 3);
+    const climb = s >= 100 ? 2 : s >= 80 ? 1 : 0.3;
+    for (let y = 0; y < 10; y++) {
       pct = clamp(Math.round(pct * 10) / 10, 0, 99.6); b.ballot.push({ y: car.year + 5 + y, pct });
       if (pct >= 75 || pct < 5) break;
-      pct += 3 + r() * 7;
+      pct += climb + r() * (climb * 2);
     }
     const last = b.ballot[b.ballot.length - 1].pct;
     b.inducted = last >= 75; b.first = b.inducted && b.ballot.length === 1;

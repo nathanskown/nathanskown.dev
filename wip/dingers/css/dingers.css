@@ -1408,3 +1408,25 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   #home .dg-menu #playBtn {min-height:48px;padding:8px}
   #home .dg-feature h2 {font-size:19px;letter-spacing:-.03em}
 }
+
+/* Career: what a decision changed */
+.cr-moved { list-style: none; margin: 10px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-moved li { padding: 6px 10px; border-radius: 999px; font: 700 var(--fs-sm)/1.2 var(--display); background: rgba(255, 255, 255, .07); color: var(--ink); overflow-wrap: anywhere; }
+.cr-moved li.is-up span { color: #4ade80; } .cr-moved li.is-down span { color: #ff8a80; }
+
+/* Career pictures (career-art.js): a scene under each decision's heading, faces, pennants */
+.cr-art { display: block; width: 100%; height: auto; max-height: 34vh; aspect-ratio: 9 / 4; margin: 4px 0 12px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.cr-face { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.cr-cast { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; }
+.cr-cast li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .06); }
+.cr-cast b { display: block; font: 800 var(--fs)/1.2 var(--display); text-transform: uppercase; }
+.cr-cast small { display: block; font-size: var(--fs-sm); color: var(--dim); line-height: 1.35; }
+.cr-people li { padding: 0; background: none; display: block; }
+.cr-person { all: unset; box-sizing: border-box; width: 100%; min-height: 56px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); cursor: pointer; }
+.cr-person:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .cr-person:hover { background: rgba(255, 255, 255, .1); } }
+.cr-profile .cr-prof-top { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+.cr-profile .cr-face { width: 72px; height: 72px; }
+.cr-pennant { flex: none; width: 56px; height: 32px; }
+.cr-campus { font-style: italic; }
+@media (max-height: 480px) { .cr-art { max-height: 28vh; } }

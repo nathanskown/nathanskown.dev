@@ -429,8 +429,8 @@ for(const park of S.parks.PARKS) {
   { const ST = require("../wip/dingers/js/career-story.js"), S2 = require("../wip/dingers/js/sim.js"); let clash = 0;
     for (let i = 0; i < 400; i++) { const c = ST.crew(S2.rng("crew" + i)), sur = (n) => n.split(" ")[1]; if (sur(c.coach) === sur(c.mgr) || sur(c.coach) === sur(c.mate)) clash++; }
     assert(clash <= 2, "coach surname clashes: " + clash); }
-  // the Hall's ballot: up to five winters, 75% to get in
-  for (const x of Object.values(tiers)) { const h = x.car.retired.hof; assert(Array.isArray(h.ballot) && h.ballot.length <= 5); if (h.inducted) assert(h.ballot[h.ballot.length - 1].pct >= 75 && h.eligible); }
+  // the Hall's ballot: up to ten winters, 75% to get in
+  for (const x of Object.values(tiers)) { const h = x.car.retired.hof; assert(Array.isArray(h.ballot) && h.ballot.length <= 10); if (h.inducted) assert(h.ballot[h.ballot.length - 1].pct >= 75 && h.eligible); }
   // never swinging: the sim plays it safe, so a career it bats through hits poorly and stays out of the Hall
   { const sc = C.newCareer({ name: "Sim Only", num: 9, pos: "SS", style: "balanced", seed: "simonly" }, Date.UTC(2026, 11, 17)); C.autopilot(sc, null, { max: 12000 });
     const so = C.slash(sc.mlb.pa ? sc.mlb : sc.career).ops; assert(sc.stage === "retired" && so < ops("avg") && !sc.retired.hof.inducted, "sim-only career: " + so); assert(sc.simShare > 0.9); }

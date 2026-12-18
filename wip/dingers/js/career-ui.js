@@ -96,6 +96,7 @@
     return decode(get(LSB)) || [0,1,2].map(i => decode(get(LS + ".checkpoint" + i))).filter(Boolean).sort((a,b) => b.n-a.n)[0];
   }
 
+  let result = null; // the last decision's outcome card (renderResult)
   let view = null, tab = "home", form = null, offers = null, draftStep = 0, scene = null, dressedFor = "", shareView = null, note = "";
   const ui = { sub: {}, buyAsk: null, shopMsg: "", prefs, hall: [], dev: DEV, sandbox: false, hasBackup: false };
   const body = () => $("crBody");
@@ -187,9 +188,10 @@
     const nx = C.next(car);
     if (view === "look") return renderLook();
     if (view === "recap" && car.last) return renderRecap();
+    if (result) return renderResult();
     if (nx.k === "scene") { car.scenes.shift(); save(); return playScene(nx.sc); }
     if (nx.k === "choice") return renderChoice(nx.ev);
-    if (nx.k === "offers") return renderOffers(nx);
+    if (nx.k === "offers") { renderOffers(nx); return paint(nx.kind, nx.kind); }
     if (nx.k === "showcaseEnd") { C.endShowcase(car); save(); return render(); }
     if (nx.k === "draft") return renderDraft();
     if (nx.k === "callup") return renderCallup();
@@ -277,7 +279,7 @@
     if (!offers) { const r = S.rng("dingers-career-offers|" + Date.now()), by = (p) => { const a = C.COLLEGES.filter((c) => c.prestige === p); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, two = by(2); offers = [by(3)[0], two[0], two[1], by(1)[0]].filter((c, i, all) => c && all.indexOf(c) === i); } // shuffled once per tier, so no school is offered twice
     body().innerHTML = `${head("Pick a college", "Scholarship offers")}
       <p class="cr-lead">Four programs want you. Bigger programs mean more scouts, and tougher pitching.</p>
-      <div class="cr-list">${offers.map((c) => `<button type="button" class="cr-offer" data-a="college" data-v="${c.id}" style="--a:${A.fillOf(c.a)};--b:${c.b}"><span class="cr-sw" aria-hidden="true"></span><span><b>${esc(c.name)} ${esc(c.nick)}</b><small>${"★".repeat(c.prestige)}<span class="dg-sr">${c.prestige} star${c.prestige > 1 ? "s" : ""}</span> · ${esc(C.PRESTIGE[c.prestige])}</small></span></button>`).join("")}</div>
+      <div class="cr-list">${offers.map((c) => `<button type="button" class="cr-offer" data-a="college" data-v="${c.id}" style="--a:${A.fillOf(c.a)};--b:${c.b}">${ART ? ART.pennant(c) : `<span class="cr-sw" aria-hidden="true"></span>`}<span><b>${esc(c.name)} ${esc(c.nick)}</b><small>${"★".repeat(c.prestige)}<span class="dg-sr">${c.prestige} star${c.prestige > 1 ? "s" : ""}</span> · ${esc(C.PRESTIGE[c.prestige])}</small>${ART ? `<small class="cr-campus">${esc(ART.campus(c))}</small>` : ""}</span></button>`).join("")}</div>
       <button type="button" class="dg-btn" data-a="create">Back</button>`;
   }
 
@@ -402,7 +404,7 @@
       ${g.deal ? `<p class="cr-warn">Traded to the ${esc(P.clubFull(g.deal.to))}.</p>` : ""}
       ${pr && pr.stay && car.ready ? `<p class="cr-note">Promotion readiness: ${car.ready.pct}%${car.ready.hist.length > 1 ? ` (${car.ready.pct >= car.ready.hist[car.ready.hist.length - 2] ? "up" : "down"} from ${car.ready.hist[car.ready.hist.length - 2]}%)` : ""}.</p>` : ""}
       ${C.next(car).k !== "schedule" ? `<button type="button" class="cr-btn" data-a="go">Continue</button>` : `<h3 class="cr-h3">Before the next game: pick a focus</h3>
-      <div class="cr-grid2" role="group">${C.TRAIN.map(([k, n, note]) => `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`}`;
+      <div class="cr-grid2" role="group">${C.TRAIN.filter(([k]) => !(k === "lead" && car.level === "COL")).map(([k, n, note]) => `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`}`;
     const h = $("crH"); if (h) h.focus({ preventScroll: true });
   }
   // sim featured games until something worth stopping for: a choice, an offer, a move, the end of the season
@@ -423,11 +425,64 @@
   }
 
   /* ---------- the story's choices, and offers ---------- */
+  /* ---------- pictures (career-art.js): a scene under the heading, and the people a story names ---------- */
+  const ART = self.DingersCareerArt;
+  function colors() { const t = P.lookOf(P.myTeam(car)) || {}; return { a: A.fillOf(t.a || "#1d3f8f"), b: t.b || "#e8b23a", short: (t.id || "").slice(0, 4) }; }
+  function paint(id, title) {
+    if (!ART) return; const hd = body().querySelector(".cr-head"); if (!hd || body().querySelector(".cr-art")) return;
+    const c = colors(); hd.insertAdjacentHTML("afterend", ART.scene({ id, title, a: c.a, b: c.b, short: c.short, seed: car.seed }));
+  }
+  // dress for a face: staff and teammates wear your cap, the agent a suit, the reporter a press badge
+  const DRESS = { agent: "suit", skeptic: "press", roomie: "cap", coach: "cap", colMate: "cap", mentee: "cap" };
+  function faceOf(k, x) { const c = colors(); return ART ? ART.face(x.name, { dress: DRESS[k] || "plain", a: c.a, b: c.b, gray: k === "me" && car.age >= 35 }) : ""; }
+  function castIn(text) {
+    const Pp = L.people(car), out = [];
+    for (const k of Object.keys(Pp)) { const x = Pp[k]; if (x && x.name && text.includes(x.name)) out.push([k, x]); }
+    if (car.rival && text.includes(car.rival.name)) out.push(["rival", { name: car.rival.name, role: "Draft-class rival", rel: car.rival.rel, notes: [] }]);
+    if (!out.length) return "";
+    return `<ul class="cr-cast" aria-label="Who's in this story">${out.map(([k, x]) => { const a = k === "ace" && x.h2h ? x.h2h : null, last = (x.notes || [])[0];
+      return `<li>${faceOf(k, x)}<span><b>${esc(x.name)}</b><small>${esc(x.role)} · ${esc(L.relWord(x.rel || 0))}${a && a.ab ? ` · you're ${a.h} for ${a.ab} against him` : ""}${k === "roomie" && x.quirk ? ` · ${esc(x.quirk)}` : ""}</small>${last ? `<small class="cr-memo">${esc(last.t)} (${last.y})</small>` : ""}</span></li>`; }).join("")}</ul>`;
+  }
+  /* ---------- what a decision did: one card, right after you choose ---------- */
+  function snap(c) {
+    const P2 = c.people || {}, rel = {};
+    for (const k of Object.keys(P2)) if (P2[k] && P2[k].rel != null) rel[k] = { v: P2[k].rel, name: P2[k].name, role: P2[k].role };
+    if (c.rival && c.rival.rel != null) rel.rival = { v: c.rival.rel, name: c.rival.name, role: "Draft-class rival" };
+    return { fans: c.fans, cash: c.cash, chem: c.chem, trust: c.trust, form: c.form, rep: c.rep || 0, lead: L.dev(c, "lead"), rel, top: c.news[0] || null, mentee: P2.mentee ? P2.mentee.prog : null };
+  }
+  function outcome(was, title, pickT) {
+    const now = snap(car), lines = [];
+    for (const n of car.news) { if (n === was.top) break; lines.push(n.t); if (lines.length >= 3) break; }
+    const moved = [], d = (a, b) => Math.round((a - b) * 10) / 10;
+    const fans = d(now.fans, was.fans); if (Math.abs(fans) >= 1) moved.push([fans > 0, `Fans ${fans > 0 ? "+" : "−"}${Math.abs(Math.round(fans))}`]);
+    const cash = now.cash - was.cash; if (cash) moved.push([cash > 0, `${cash > 0 ? "+" : "−"}${C.money(Math.abs(cash))}`]);
+    if (now.chem !== was.chem) moved.push([now.chem > was.chem, `Clubhouse ${now.chem > was.chem ? "warmer" : "cooler"}`]);
+    if (now.trust !== was.trust) moved.push([now.trust > was.trust, `${car.level === "MLB" ? "Manager" : car.level === "COL" ? "Coach" : "Front office"} trust ${now.trust > was.trust ? "up" : "down"}`]);
+    if (Math.abs(now.form - was.form) >= 0.02) moved.push([now.form > was.form, `Confidence ${now.form > was.form ? "up" : "down"}`]);
+    if (Math.abs(now.rep - was.rep) >= 1) moved.push([now.rep > was.rep, `Scout reputation ${now.rep > was.rep ? "up" : "down"}`]);
+    if (now.lead - was.lead >= 0.5) moved.push([true, "Leadership up"]);
+    for (const k of Object.keys(now.rel)) { const a = now.rel[k], b = was.rel[k]; const dv = a.v - (b ? b.v : 0); if (b && Math.abs(dv) >= 2) moved.push([dv > 0, `${a.name}: ${dv > 0 ? "closer" : "cooler"}`]); else if (!b) moved.push([true, `New: ${a.name}, ${a.role.toLowerCase()}`]); }
+    if (now.mentee != null && was.mentee != null && now.mentee > was.mentee) moved.push([true, "Your prospect: progress"]);
+    if (!lines.length && !moved.length) return null;
+    return { title, pickT, lines, moved, id: was.id };
+  }
+  function renderResult() {
+    const r = result;
+    body().innerHTML = `${head(r.title, "What happened")}
+      ${r.pickT ? `<p class="cr-note">You chose: <b>${esc(r.pickT)}</b></p>` : ""}
+      ${r.lines.map((t, i) => `<p class="${i ? "cr-note" : "cr-lead"}">${esc(t)}</p>`).join("")}
+      ${r.moved.length ? `<ul class="cr-moved" aria-label="What changed">${r.moved.map(([up, t]) => `<li class="${up ? "is-up" : "is-down"}"><span aria-hidden="true">${up ? "▲" : "▼"}</span> ${esc(t)}</li>`).join("")}</ul>` : ""}
+      <button type="button" class="dg-cta" data-a="resultOk">Continue</button>`;
+    paint(r.id || "result", r.title);
+    const h = $("crH"); if (h) h.focus({ preventScroll: true });
+  }
   function renderChoice(ev) {
     body().innerHTML = `${head(ev.title, "Decision")}
       <p class="cr-lead">${esc(ev.text)}</p>
+      ${castIn(ev.text)}
       ${ev.story ? chips() : ""}
       <div class="cr-list">${ev.choices.map(([k, l, nt]) => `<button type="button" class="cr-opt" data-a="choose" data-id="${ev.id}" data-v="${k}"><b>${esc(l)}</b><small>${esc(nt)}</small></button>`).join("")}</div>`;
+    paint(ev.id, ev.title);
   }
   const yrs = (n) => `${n} year${n === 1 ? "" : "s"}`;
   function offerCard(o, i) {
@@ -521,10 +576,11 @@
       ["home", "Last spring", `${town}, 6:12 a.m.`, `Your phone buzzes on the nightstand. Unknown number. You almost don't answer.`],
       ["locker", "The call", `${col.name} ${col.nick}`, `${say(`This is Coach ${cr.mgr || "Hollis"}. We've watched you since you were fifteen. We've got a scholarship with your name on it.`)} Your mom is already crying in the kitchen.`],
       ["locker", "Fall", "Freshman year", `A dorm room the size of a batting cage. A roommate, ${cr.mate || "a kid from two states over"}, who ${cr.quirk || "snores"}. Down the hall: ${PP.colMate.name}, who'll be your best friend by October.`],
-      ["celebrate", "This spring", "The showcase", `Three games. Every big league club will have a scout behind home plate. And ${C.COL[PP.ace.school] ? C.COL[PP.ace.school].name : "a rival school"} is starting ${PP.ace.name}, the arm everyone's talking about.`]];
+      ["home", "The years in between", `${car.age - 18} years later`, `Two college seasons go by in a blur of bus rides, 7 a.m. lifts and a statistics class you passed on the second try. ${PP.colMate.name} is still down the hall. You've added ${Math.round(car.p.height % 3) + 8} pounds and a better two-strike approach. You're ${car.age} now, and it's draft-eligible year.`],
+      ["celebrate", "This spring", "The showcase", `Three games. ${col.prestige >= 3 ? "Every big league club will have a scout behind home plate." : col.prestige === 2 ? "A dozen big league scouts will be in the stands." : "A few scouts will make the drive. Make them glad they did."} And ${C.COL[PP.ace.school] ? C.COL[PP.ace.school].name : "a rival school"} is starting ${PP.ace.name}, the arm everyone's talking about.`]];
     if (sc.id === "draft") { const d = car.draft; return [
-      ["home", `${d.year} draft`, "Draft night", `${p.town ? `A living room in ${p.town}` : "Your folks' living room"}. ${d.round <= 2 ? "Twenty-three relatives. One TV. Four kinds of dip. Your uncle has been refreshing his phone for three hours." : d.round <= 10 ? "Day two isn't on TV, just a voice reading names on a website. Six relatives crowd around one laptop. Your uncle reads every name out loud." : "Day three. No TV, no party. You're mowing the lawn when your phone rings. It's your agent."}`],
-      ["celebrate", `Round ${d.round}, pick ${d.pick}`, "The commissioner steps up", `${say(`With the ${A.ordinal(d.pick)} pick in the ${d.year} draft, the ${clubF} select...`)}`],
+      ["home", `${d.year} draft`, d.round <= 10 ? "Draft night" : "Day three", `${d.round > 10 ? `${p.town ? `Your folks' front yard in ${p.town}` : "Your folks' front yard"}, half mowed` : p.town ? `A living room in ${p.town}` : "Your folks' living room"}. ${d.round <= 2 ? "Twenty-three relatives. One TV. Four kinds of dip. Your uncle has been refreshing his phone for three hours." : d.round <= 10 ? "Day two isn't on TV, just a voice reading names on a website. Six relatives crowd around one laptop. Your uncle reads every name out loud." : "Day three. No TV, no party. You're mowing the lawn when your phone rings. It's your agent."}`],
+      ["celebrate", `Round ${d.round}, pick ${d.pick}`, d.round <= 2 ? "The commissioner steps up" : d.round <= 10 ? "On the conference call" : "The draft tracker refreshes", d.round <= 2 ? `${say(`With the ${A.ordinal(d.pick)} pick in the ${d.year} draft, the ${clubF} select...`)}` : d.round <= 10 ? `A league official reads the names fast, one club after another. Then: ${say(`The ${clubF} select...`)}` : `No podium, no TV. A line of text on a phone: Round ${d.round}, pick ${d.pick}, the ${clubF}...`],
       ["celebrate", "", nm.toUpperCase(), `${C.POS_NAME[p.pos]}, ${col.name}. ${d.round <= 2 ? "The room explodes. The dog knocks over the dip. Your phone gets 212 texts in four minutes." : d.round <= 10 ? "The laptop crowd screams. Your phone gets 41 texts in four minutes." : "You finish the lawn first. Then you call your mom, who already knew."}`],
       ["locker", "Later that night", "A text", `${car.rival.pick && car.rival.pick < d.pick ? `${car.rival.name} went ${d.pick - car.rival.pick} pick${d.pick - car.rival.pick === 1 ? "" : "s"} earlier. The text just says: ${say("see you up there. I'll save you a seat.")}` : `${car.rival.name} is still waiting to hear a name called. You type ${say("good luck")} and delete it four times.`}`]]; }
     if (sc.id === "bus") return [
@@ -608,7 +664,7 @@
       body().innerHTML = `${head("Draft night", `${d.year} draft · ${C.roundWord(d.round)}`)}
         <details class="cr-more"><summary>The scouts' report on you</summary><ul class="cr-list-plain"><li>Best tool: ${esc(rep.best)}</li><li>Needs work: ${esc(rep.worst)}</li><li>${esc(rep.showcase)}</li><li>Ceiling: ${esc(rep.ceiling)}</li></ul></details>
         ${(() => { const cb = C.combineOf(car); return cb.swings ? `<p class="cr-note"><b>Combine numbers</b>, from your showcase swings: hardest hit ${cb.max} mph, top-half average ${cb.ev} mph, swing and miss ${cb.whiff}% of the time.</p>` : ""; })()}
-        <p class="cr-lead">The commissioner steps to the podium. ${car.rival.pick < d.pick ? `${esc(car.rival.name)} is about to go off the board.` : "Your name could come any minute."}</p>
+        <p class="cr-lead">${d.round <= 2 ? "The commissioner steps to the podium." : d.round <= 10 ? "Day two: names read fast on a conference call." : "Day three: no TV, just a draft tracker on a phone."} ${car.rival.pick < d.pick ? `${esc(car.rival.name)} is about to go off the board.` : "Your name could come any minute."}</p>
         <ol class="cr-draft">${rows.join("")}<li class="is-you" style="animation-delay:${(d.pick - from) * 0.35}s"><span>${d.pick}</span><b>${esc(car.p.name)}</b><small>On the clock</small></li></ol>
         <button type="button" class="dg-cta" data-a="draftPick">Who takes you?</button>`;
       return;
@@ -677,8 +733,8 @@
       portraitShot();
       return;
     }
-    if (b.dataset.tab) { tab = b.dataset.tab; ui.buyAsk = null; ui.shopMsg = ""; render(); const t = $(`crTab-${tab}`); if (t) t.focus({ preventScroll: true }); return; }
-    if (b.dataset.sub) { const y = body().scrollTop; ui.sub[b.dataset.sub] = v; ui.buyAsk = null; render(); body().scrollTop = y; return; }
+    if (b.dataset.tab) { tab = b.dataset.tab; ui.buyAsk = null; ui.person = null; ui.shopMsg = ""; render(); const t = $(`crTab-${tab}`); if (t) t.focus({ preventScroll: true }); return; }
+    if (b.dataset.sub) { const y = body().scrollTop; ui.sub[b.dataset.sub] = v; ui.buyAsk = null; ui.person = null; render(); body().scrollTop = y; return; }
     if (b.dataset.f) { if (form && $("crName")) readForm(); form[b.dataset.f] = v; if (form.throws === "L" && RH_ONLY.includes(form.pos)) form.pos = form.pos === "SS" || form.pos === "2B" ? "CF" : "1B"; return renderCreate(); }
     if (b.dataset.lk) {
       readLook(); const f = car ? car.p : form, k = b.dataset.lk, y = body().scrollTop;
@@ -745,8 +801,11 @@
       view = null; save(); return render();
     }
     if (a === "go") { view = null; return render(); }
-    if (a === "choose") { C.resolve(car, b.dataset.id, v); save(); view = null; return render(); }
-    if (a === "offer") { C.answerOffer(car, v); save(); view = null; return render(); }
+    if (a === "choose") { const ev = car.pending.find((e) => e.id === b.dataset.id), was = snap(car), pickT = (ev && (ev.choices.find((c) => c[0] === v) || [])[1]) || ""; C.resolve(car, b.dataset.id, v); was.id = ev ? ev.id : ""; result = outcome(was, ev ? ev.title : "Decision", pickT); save(); view = null; return render(); }
+    if (a === "offer") { const was = snap(car); was.id = (car.offers && car.offers[0] && car.offers[0].kind) || "office"; C.answerOffer(car, v); if (car.stage !== "retired") result = outcome(was, (($("crH") || {}).textContent || "Your decision").trim(), (b.querySelector("b") || {}).textContent || ""); save(); view = null; return render(); }
+    if (a === "resultOk") { result = null; return render(); }
+    if (a === "person") { ui.person = v; render(); const t = body().querySelector(".cr-profile .cr-h3"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } return; }
+    if (a === "personBack") { const was = ui.person; ui.person = null; render(); const t = body().querySelector(`[data-a="person"][data-v="${CSS.escape(was || "")}"]`); if (t) t.focus({ preventScroll: true }); return; }
     if (a === "draftPick") { draftStep = 1; return render(); }
     if (a === "club") { C.drafted(car, v); draftStep = 0; save(); return render(); }
     if (a === "draftLuck") { C.draftReveal(car); draftStep = 0; save(); return render(); }
