@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-17T21:50:16+00:00",
+ "updated": "2026-12-18T02:28:48+00:00",
  "items": [
+  {
+   "at": "2026-12-18T02:28:18+00:00",
+   "msg": "Dingers Career: playtest round 23 fixes, result cards and drawn pictures"
+  },
   {
    "at": "2026-12-17T21:49:39+00:00",
    "msg": "Draft Career-first Dingers home, guide, skill paths and milestone cards"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-17T02:29:27+00:00",
    "msg": "Dingers round two: daily derby with a leaderboard, road trip, bat only, evener days"
-  },
-  {
-   "at": "2026-12-17T02:03:12+00:00",
-   "msg": "Dingers round one: fair derby gold balls, resume a game, and fixes"
   }
  ]
 }
