@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-18T04:58:15+00:00",
+ "updated": "2026-12-18T16:12:52+00:00",
  "items": [
+  {
+   "at": "2026-12-18T16:12:22+00:00",
+   "msg": "Build Career Derby, multi-game stories, player development, travel and legacy screens"
+  },
+  {
+   "at": "2026-12-18T16:12:22+00:00",
+   "msg": "Draft Career progression, story variation, calendar fixes and combined audit"
+  },
+  {
+   "at": "2026-12-18T16:12:22+00:00",
+   "msg": "Expand Career social reactions and prevent duplicate posts across the saved feed"
+  },
   {
    "at": "2026-12-18T04:57:05+00:00",
    "msg": "Vary Career postgame quotes by situation, speaker and personality with recent-line history"
@@ -68,18 +80,6 @@
   {
    "at": "2026-12-17T05:51:41+00:00",
    "msg": "Dingers Career: customization, story, cutscenes and extras"
-  },
-  {
-   "at": "2026-12-17T05:32:01+00:00",
-   "msg": "Dingers: Career mode, stage one (college showcase to the first big league at-bat)"
-  },
-  {
-   "at": "2026-12-17T04:20:20+00:00",
-   "msg": "Add cross-field replays, walk-off reactions, runner-aware scoring graphics and adaptive park detail"
-  },
-  {
-   "at": "2026-12-17T04:05:09+00:00",
-   "msg": "Upgrade Dingers broadcast, player animation, Derby records and site integration"
   }
  ]
 }
