@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-18T02:28:48+00:00",
+ "updated": "2026-12-18T02:40:10+00:00",
  "items": [
+  {
+   "at": "2026-12-18T02:39:44+00:00",
+   "msg": "Dingers: keep the at-bat side panel inside the screen on laptops"
+  },
   {
    "at": "2026-12-18T02:28:18+00:00",
    "msg": "Dingers Career: playtest round 23 fixes, result cards and drawn pictures"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-17T03:27:47+00:00",
    "msg": "Dingers: deep flies score the runner, and stay on screen until they're caught"
-  },
-  {
-   "at": "2026-12-17T02:29:27+00:00",
-   "msg": "Dingers round two: daily derby with a leaderboard, road trip, bat only, evener days"
   }
  ]
 }
