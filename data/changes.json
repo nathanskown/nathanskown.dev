@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-18T20:25:14+00:00",
+ "updated": "2026-12-18T22:01:58+00:00",
  "items": [
+  {
+   "at": "2026-12-18T22:00:02+00:00",
+   "msg": "Redrawn: new six-look art for all 196 albums"
+  },
   {
    "at": "2026-12-18T20:24:50+00:00",
    "msg": "Dingers Career: once-a-career scenes, real story setups, fewer repeats"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-17T15:11:23+00:00",
    "msg": "Dingers Career: the full climb, big league seasons, retirement and the Hall of Fame"
-  },
-  {
-   "at": "2026-12-17T14:20:45+00:00",
-   "msg": "Keep Dingers on the Work in progress page only"
   }
  ]
 }
