@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-18T17:26:53+00:00",
+ "updated": "2026-12-18T20:25:14+00:00",
  "items": [
+  {
+   "at": "2026-12-18T20:24:50+00:00",
+   "msg": "Dingers Career: once-a-career scenes, real story setups, fewer repeats"
+  },
   {
    "at": "2026-12-18T17:26:29+00:00",
    "msg": "Dingers Career: rival card, growing ballparks, drawn trophy case, flat-mode cutscene scenes"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-17T14:20:45+00:00",
    "msg": "Keep Dingers on the Work in progress page only"
-  },
-  {
-   "at": "2026-12-17T13:46:56+00:00",
-   "msg": "Fix Dingers graphics recovery, fence clearance, scoring and mobile controls, refine broadcast and defensive play"
   }
  ]
 }
