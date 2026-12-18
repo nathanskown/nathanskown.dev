@@ -202,7 +202,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 @keyframes dg-pop { from { opacity: 0; transform: translateX(-50%) scale(.85); } }
 
 /* control panel (phone: bottom sheet) */
-.dg-panel { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); padding: 10px; display: grid; gap: 8px; transition: transform .55s var(--ease), opacity .4s; }
+.dg-panel { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; transition: transform .55s var(--ease), opacity .4s; } /* one column, never wider than the panel */
 /* the panel keeps its size and place for the whole at-bat: while a pitch is live its choices only dim */
 .dg-panel > *, .dg-sw { transition: opacity .25s; }
 [data-phase="windup"] .dg-panel > :not(.dg-go), [data-phase="flight"] .dg-panel > :not(.dg-go), [data-phase="after"] .dg-panel > :not(.dg-go), [data-hold="1"] .dg-panel > :not(.dg-go) { opacity: .4; }
@@ -589,7 +589,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-diff[data-d="tough"] { color: #ff8a80; } .dg-diff[data-d="easy"] { color: var(--good); }
 .dg-rival { margin: 2px 0 0; font-weight: 700; color: var(--tb); }
 .dg-sitq { margin: 0; padding: 7px 10px; border-radius: 10px; background: rgba(255, 176, 0, .12); box-shadow: inset 3px 0 0 var(--gold); font-size: var(--fs-sm); line-height: 1.35; }
-.dg-sitq b { color: var(--gold); white-space: nowrap; }
+.dg-sitq b { color: var(--gold); } /* wraps: some tips are a whole sentence */
 /* laptops: the hint sits under the Pitch button, so it never pushes a button down between pitches */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 721px) { .dg-panel > .dg-sitq { order: 1; } .dg-panel > .dg-legend { order: 2; } }
 /* upright phones: the situation's hint floats just above the panel, so the panel never grows or shrinks during an at-bat */
