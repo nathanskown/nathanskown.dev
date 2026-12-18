@@ -1,0 +1,53 @@
+"""Run with Python Playwright and Chromium. Uses an isolated, temporary browser profile."""
+from functools import partial
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+webgl = "--webgl" in sys.argv
+root = Path(__file__).resolve().parents[1] / "wip" / "dingers"
+with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root))) as server, sync_playwright() as pw:
+    Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        browser = pw.chromium.launch(executable_path=which("chromium"), args=["--enable-unsafe-swiftshader" if webgl else "--disable-webgl"])
+        page = browser.new_page(viewport={"width":390, "height":844}, has_touch=True, reduced_motion="reduce")
+        errors = []
+        page.set_default_timeout(45000 if webgl else 15000)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script("""if (!localStorage.getItem('dingers.v2'))
+          localStorage.setItem('dingers.v2',JSON.stringify({team:'DGR',tutorialDone:true,sound:false}))""")
+        page.goto(f"http://127.0.0.1:{server.server_port}/?{'' if webgl else 'flat&'}debug&step=1")
+        if webgl:
+            assert page.evaluate("!!__dg.stage")
+        page.wait_for_function("document.getElementById('homeDiff').textContent.includes('%')")
+        page.evaluate("""()=>{const C=DingersCareer,c=C.newCareer({seed:'auditdec0',style:'power',personality:'quiet'},Date.UTC(2026,11,17));C.autopilot(c,x=>x.level==='MLB'&&C.next(x).k==='schedule'&&x.season.played>=24); localStorage.setItem('dingers.career.v1',JSON.stringify(c))}""")
+        page.reload()
+        page.click("#careerBtn")
+        try:
+            for w,h in [(320,568),(375,812),(390,844),(740,360)]:
+                page.set_viewport_size({"width":w,"height":h})
+                for tab in ["player","club","stats","feed","more","home"]:
+                    page.click("#crTab-"+tab)
+                    assert page.evaluate("crBody.scrollWidth<=crBody.clientWidth+1"),(w,tab)
+            page.evaluate("""()=>{let c=DingersCareerUI.car;DingersCareer.J.start(c);localStorage.setItem('dingers.career.v1',JSON.stringify(c))}""")
+            page.reload()
+            page.click("#careerBtn")
+            page.click('[data-a=summerBat]')
+            page.wait_for_timeout(1100)
+            if page.is_visible("#coachGo"):page.click("#coachGo")
+            page.click("#pitchBtn")
+            page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
+            page.reload()
+            page.click("#careerBtn")
+            assert page.evaluate('DingersCareerUI.car.summer.pitches===1')
+            page.click('[data-a=summerSim]')
+            assert page.evaluate('DingersCareerUI.car.summer.results.length===7')
+            assert not errors,errors
+            print('OK')
+        finally:
+            print(errors)
+    finally:
+        server.shutdown()

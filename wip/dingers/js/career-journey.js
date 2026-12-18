@@ -1,0 +1,304 @@
+// Career-only side stories. No reads or writes to the daily game's storage.
+(function(root){
+  "use strict";
+  let C,L,S,ST,D;
+  function bind(api,life,sim,story,pitching){ C=api; L=life; S=sim; ST=story; D=pitching.derby; }
+  function scene(c,key,title,a,b){
+    if(c.flags[key]) return;
+    c.flags[key]=true;
+    c.scenes.push({id:"chapter",title,a,b});
+  }
+  function start(c){
+    if(c.summer?.year===c.year) return;
+    const key="summer-"+c.seed+"-"+c.year,r=S.rng(key),names=[c.p.name];
+    while(names.length<8){ const name=ST.person(r); if(!names.includes(name)) names.push(name); }
+    c.summer={key,year:c.year,names,round:1,results:[],active:true,pitches:0,hr:0};
+  }
+  function pitch(c){
+    const d=c.summer;
+    if(!d?.active) return;
+    if(!d.live){
+      const sc=D.setup(d.key+"-"+d.round+"-"+d.pitches);
+      Object.assign(sc,{summer:true,lineup:[c.p.bats==="L"?"L":"R"],tag:"Career Derby",intro:"Five pitches. Every homer counts once. Ties go to extra pitches."});
+      d.live={sc,gs:D.newState(),log:[]};
+    }
+    return d.live;
+  }
+  function play(sc,gs,ab,input){
+    const o=D.play(sc,gs,ab,input);
+    o.gs.over=true;
+    return o;
+  }
+  function settle(c,simulate=false){
+    const d=c.summer;
+    if(!d?.active) return;
+    if(d.live?.gs.over){
+      d.hr+=d.live.gs.hr;
+      d.pitches++;
+      delete d.live;
+    } else if(!simulate) return;
+    if(simulate) delete d.live;
+    while(d.active){
+      const you=d.names[0]===c.p.name;
+      if(you && !simulate && d.pitches<5) return;
+      const roll=(i,j)=>Number(S.rng(d.key+"|"+d.round+"|"+i+"|"+j)()<.38);
+      const score=(i,n)=>Array.from({length:n},(_,j)=>roll(i,j)).reduce((a,b)=>a+b,0);
+      const winners=[];
+      for(let i=0;i<d.names.length;i+=2){
+        let n=i===0&&you?Math.max(5,d.pitches):5;
+        let a=i===0&&you?d.hr+score(0,5)-score(0,Math.min(5,d.pitches)):score(i,n),b=score(i+1,n);
+        if(!i&&you&&!simulate&&a===b){ d.tie=b; return; }
+        while(a===b){ a+=roll(i,n); b+=roll(i+1,n++); }
+        winners.push(d.names[i+Number(b>a)]);
+        d.results.push(d.names[i]+" "+a+"–"+b+" "+d.names[i+1]);
+      }
+      d.names=winners; d.round++; d.pitches=d.hr=0; delete d.tie;
+      if(winners.length===1){
+        d.active=false; d.winner=winners[0];
+        const won=d.winner===c.p.name,title=c.year+" Summer Derby",text=d.winner+" wins the final. "+d.results.at(-1);
+        L.memory(c,"summer"+c.year,{kind:"award",title,head:text,text:d.results.join(" · "),gold:won});
+        scene(c,"derbyShow"+c.year,title,text,won?"The finalists lift you onto their shoulders. Chrome helmet unlocked in your locker.":"The finalists trade signed bats under the lights.");
+        if(won) (c.inv||={own:{},eq:{}}).own["helmet:chrome"]=1;
+        if(won) c.awards.push({name:"Summer Derby champion",y:c.year});
+        c.derbyReaction=text;
+      } else if(!simulate&&winners[0]===c.p.name) return;
+    }
+  }
+  const stories=[
+    ["A veteran loses a start","Share your film","Ask for a role review","I brought your reel to the meeting.","See you on the lineup card."],
+    ["The new prospect","Explain the signs","Protect your routine","I still have the wrist card.","I learned by watching you."],
+    ["The manager faces questions","Back the staff","Request a private meeting","That interview kept the room together.","The door stays open."],
+    ["A contract leaks","Set the record straight","Call your agent","The correction made the front page.","The phones finally stopped."],
+    ["Deadline whispers","Ask to stay","Listen to offers","I kept your locker ready.","Your agent called before the papers did."],
+    ["Two fixes for a slump","Try a teammate’s drill","Study tape with the coach","We kept a tally on the cage wall.","The video session has a sequel."],
+    ["A rival calls you out","Accept the challenge","Keep it private","The radio crew kept score.","I kept the scorecard for you."],
+    ["The rebuild","Lead the younger group","Ask about a contender","They still use your warmup.","The scouts asked about your plans."],
+    ["A hometown reunion","Invite the bus crew","Leave two quiet seats","The bus driver brought a banner.","We watched from the back row."],
+    ["A teammate’s anniversary","Organize a tribute","Let the rookie host","The call is playing on local radio.","The rookie wrote every word."]
+  ];
+  function resolve(c,e,k){
+    if(e.id==="summer"){
+      if(k!=="pass"){ start(c); if(k==="sim") settle(c,true); }
+      return true;
+    }
+    if(e.id==="jersey"){
+      if(k==="new")c.p.num=e.num;
+      if(k==="swap")L.pay(c,-100,"Jersey swap");
+      C.news(c,"Uniform desk · "+c.p.name+" will wear number "+c.p.num+".","story");
+      return true;
+    }
+    if(e.id==="local"){
+      const a=e.choices.find(x=>x[0]===k);
+      if(k==="club") C.helpers(c).chem(.2); else C.helpers(c).fans(1);
+      L.post(c,{who:"@PorchSeats",t:e.title+" · "+a[1]+". Reported by "+c.crew.mate+" at "+C.teamFor(c,c.level).full+"."});
+      return true;
+    }
+    if(e.id==="pressName"){ if(k==="yes") c.p.nick=e.nick; return true; }
+    if(e.id!=="chapterChoice") return false;
+    const i=Number(k),s=stories[e.index],h=C.helpers(c);
+    if(c.level==="MLB"&&[4,7].includes(e.index)&&!c.season.dealt&&!c.flags.deadline)c.flags.deadline=i?(e.index===7?"request":"explore"):"commit";
+    if(!i) h.chem(.25); else h.trust(.25);
+    const bond=c.bonds[e.mate];
+    if(bond){bond.points=Math.min(5,bond.points+Number(!i)); bond.note=s[i+1];}
+    c.callback={remaining:5,mate:e.mate,text:s[i+3],choice:s[i+1],hits:0};
+    return true;
+  }
+  function record(c,res){
+    if(["BB","HBP"].includes(res.kind)) return;
+    const k=/^K/.test(res.kind)?"K":!Number.isFinite(res.spray)?"unknown":res.spray< -15?"pull":res.spray>15?"opposite":"center";
+    const z=c.zones||={pull:0,center:0,opposite:0,K:0,unknown:0};
+    z[k]++;
+    if(res.kind==="HR"&&res.dist) c.longShots=[...(c.longShots||[]),res.dist].sort((a,b)=>b-a).slice(0,5);
+  }
+  // Approximate city centers for major league stops. Never bridge missing legs.
+  const cities={ARI:[33.45,-112.07],ATL:[33.75,-84.39],BAL:[39.29,-76.61],BOS:[42.36,-71.06],CHC:[41.88,-87.63],CWS:[41.88,-87.63],CIN:[39.1,-84.51],CLE:[41.5,-81.69],COL:[39.74,-104.99],DET:[42.33,-83.05],HOU:[29.76,-95.37],KC:[39.1,-94.58],LAA:[33.84,-117.91],LAD:[34.05,-118.24],MIA:[25.76,-80.19],MIL:[43.04,-87.91],MIN:[44.98,-93.27],NYM:[40.71,-74],NYY:[40.71,-74],ATH:[38.58,-121.49],PHI:[39.95,-75.17],PIT:[40.44,-80],SD:[32.72,-117.16],SF:[37.77,-122.42],SEA:[47.61,-122.33],STL:[38.63,-90.2],TB:[27.77,-82.64],TEX:[32.74,-97.11],TOR:[43.65,-79.38],WSH:[38.91,-77.04]};
+  function travel(c,g){
+    const host=g.home?c.club:g.opp.club||g.opp.id;
+    const route=c.route||={miles:0,list:[]},key=c.level==="MLB"&&cities[host]?host:null;
+    const name=g.home?C.teamFor(c,c.level).full:g.opp.full;
+    if(name===route.list.at(-1)?.name) return;
+    const a=cities[route.last],b=cities[key],rad=Math.PI/180;
+    if(a&&b){
+      const dot=Math.sin(a[0]*rad)*Math.sin(b[0]*rad)+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.cos((a[1]-b[1])*rad);
+      route.miles+=Math.round(3959*Math.acos(Math.max(-1,Math.min(1,dot))));
+    }
+    const r=S.rng("stop"+name), food=["cherry pie","pepper rolls","corn fritters","malted shakes","smoked tomato soup"],place=["the water tower","the old kilns","the ferry landing","the clock arcade","the depot"];
+    route.list.push({name,key,stop:food[Math.floor(r()*5)]+" at "+place[Math.floor(r()*5)]});
+    if(route.list.length>16)route.list.shift();
+    route.last=key;
+    if(!g.home)c.awayName=name;
+  }
+  function mail(c,detail){
+    const who=ST.person(S.rng(c.seed+"mail"+c.n));
+    L.post(c,{who:"@PorchSeats",kind:"fan",t:who+" writes · "+detail,thread:true,act:[["thank","Thank","Fans"],["like","Like","Chemistry"],["save","Save letter","Scrapbook"],["ignore","Pass","Trust"]]});
+  }
+  // Supporting simulation is downstream of the player's line and the team's result.
+  // A runner needs a hit or walk. Reserve the player's R and RBI first.
+  function box(b,mates,draw){
+    const l=b.line||C.blank();
+    const runs=b.score?Number(b.score.split("–")[0]):Math.max(l.r,l.rbi,b.won?1:0,l.r+Math.floor((draw()+draw())*5));
+    if(!b.score){
+      const margin=1+Math.floor(draw()*draw()*6);
+      b.score=runs+"–"+(b.won?Math.max(0,runs-margin):runs+margin);
+      b.simulated=true;
+    }
+    b.support=mates.map(m=>({name:m.name,h:0,r:0,rbi:0,bb:0,ab:0}));
+    if(!b.support.length)return;
+    const pick=()=>b.support[Math.floor(draw()*b.support.length)];
+    for(let i=l.r;i<runs;i++)pick().r++;
+    for(let i=l.rbi;i<runs;i++)pick().rbi++;
+    for(const m of b.support){
+      const pa=Math.max(m.r,4+Number(draw()<.22));
+      for(let j=0;j<pa;j++){
+        if(draw()<.09)m.bb++;
+        else {m.ab++; if(draw()<.24)m.h++;}
+      }
+      m.h=Math.max(m.h,m.r-m.bb);
+      if(m.rbi>0&&!m.h&&!m.bb)m.h=1;
+    }
+  }
+  function calendar(c,g,rc){
+    if(c.level!=="MLB"||g.post)return;
+    const s=c.season,day=c.league.day;
+    const people=L.people(c),room=people.roomie;
+    if(room&&!room.outcome&&(room.level==="MLB"||c.svc>=3)){
+      const big=room.level==="MLB";
+      room.outcome=big?"Called up":"Coaching youth ball";
+      if(!big){room.club=null;room.role="First roommate · youth coach";}
+      scene(c,"roomLetter",room.name+" writes",big?"I got the call. Bring the old wrist card.":"I turned in my spikes. I coach fifteen kids on Saturdays now.","The old apartment key is taped inside the envelope.");
+      C.news(c,room.name+" · "+room.outcome,"story");
+    }
+    if(people.coach&&c.svc>=2&&!people.coach.manages&&c.draft?.club){
+      const club=C.affiliate(c.draft.club,"A");
+      people.coach.manages=club.full;
+      people.coach.role="Manager · "+club.full;
+      C.news(c,people.coach.name+" takes over as manager at "+club.full+".","big");
+    }
+    if(day>=54&&!s.voteReport&&s.byLevel.MLB){
+      s.voteReport=true;
+      L.post(c,{who:"@VoteWatch",t:C.teamFor(c,"MLB").full+" · "+c.year+" ballot watch. "+s.byLevel.MLB.hr+" homers and "+s.byLevel.MLB.h+" hits through game "+day+".",kind:"analyst"});
+    }
+    if(day>=100&&!s.wire){
+      s.wire=true;
+      const me=c.league.teams.find(x=>x.club===c.club);
+      const clubs=c.league.teams.filter(x=>x.club!==c.club&&x.lg===me?.lg&&x.div===me?.div);
+      if(clubs.length>=2){
+        const r=S.rng(c.seed+"wire"+c.year);
+        const moves=c.moves||=[];
+        const [a,b]=clubs.slice().sort((x,y)=>y.w-x.w);
+        const player=ST.person(r);
+        moves.push({year:c.year,player,from:a.club,to:b.club});
+        L.post(c,{who:"@RosterWire",kind:"analyst",t:b.name+" acquire reliever "+player+" from "+a.name+" for a future pick."});
+      }
+    }
+    if(c.zones&&!(c.n%13)){
+      const z=c.zones;
+      const best=["pull","center","opposite"].sort((a,b)=>z[b]-z[a])[0];
+      if(z[best]>=5) C.news(c,rc.opp+" scouting notes · "+z[best]+" measured balls to "+({pull:"the pull side",center:"center",opposite:"the opposite field"})[best]+". The bench is talking about shading that way.","story");
+    }
+  }
+  function extras(c,g,rc,mate){
+    const s=c.season;
+    travel(c,g);calendar(c,g,rc);
+    c.hotRun=rc.line.h?(c.hotRun||0)+1:0;
+    c.bestRun=Math.max(c.hotRun,c.bestRun||0);
+    if(c.publicRole==="Showman"&&rc.line.hr) scene(c,"spot"+c.year,"Curtain call",c.p.song+" comes back over the speakers.",mate+" shoves you out for one more bow.");
+    if(c.publicRole==="Mentor"&&s.played>=5) scene(c,"tutor"+c.year,"Early work",mate+" brings the rookie to your cage.","You hand over your notes. The rookie starts a fresh page.");
+    if(c.identity==="Complete hitter"&&rc.line.bb&&rc.line.d+rc.line.t+rc.line.hr>0)
+      L.memory(c,"both"+c.year,{kind:"award",title:"Complete hitter",head:"Patience and power",text:"A walk and extra bases against "+rc.opp+"."});
+    if(c.contract?.promise&&c.level==="MLB"&&!g.post){
+      const p=c.contract;
+      if(!p.reviewed){
+        p.reviewed=true;
+        scene(c,"signed"+c.year+p.club,"Signed in ink",C.money(p.years*p.salary+p.bonus)+" guaranteed over "+p.years+" years.",c.crew.mgr+" checks in as promised. Your role is "+(p.role||"on the active roster")+".");
+        C.news(c,"Role review completed with "+c.crew.mgr+".","story");
+      }
+    }
+    for(const job of c.projects||[])if(!job.done&&job.year<=c.year){
+      job.done=true;
+      const prospect=ST.person(S.rng(c.seed+job.id));
+      scene(c,"visit"+job.id,job.title,prospect+" brings back a glove from the first clinic.","Two years later, the glove finally fits. You sign the webbing.");
+      L.memory(c,"gift"+job.id,{kind:"life",title:job.title,head:prospect,text:"A return visit two years later."});
+    }
+    if(c.former&&!c.flags.numberSwap&&!c.pending.length&&c.cash>=100){
+      c.flags.numberSwap=true;
+      const num=(Number(c.p.num)+9)%100;
+      c.pending.push({id:"jersey",num,title:"Two shirts, one number",text:mate+" wore your number here. The equipment manager has options.",choices:[["keep","Trade signed jerseys","Keep your number"],["new","Wear "+num,"New number on future cards"],["swap","Buy the team lunch","Spend $100 and keep your number"]]});
+    }
+    if(!c.writer)c.writer=ST.person(S.rng(c.seed+"hometown"));
+    if(g.town||rc.walkoff){
+      const place=c.p.town||c.collegeName;
+      L.post(c,{who:c.writer,kind:"analyst",t:place+" dispatch · "+(rc.walkoff?"Walk-off against "+rc.opp+".":"The bus crew learned every word of "+c.p.song+".")+" "+c.p.name+" finished "+rc.line.h+" for "+rc.line.ab+"."});
+    }
+    if(!s.local&&s.played>=6&&!c.pending.length){
+      s.local=true;
+      const event=(c.year+String(c.seed).length)%3;
+      c.pending.push({id:"local",title:["Clubhouse court","The cracked bat","Press day"][event],text:[mate+" claims the last aisle seat. The jury is split.","A favorite practice bat cracked. Your equipped gear stays yours.","The beat writer has one last question. Who saved your week?"][event],choices:[
+        ["club",["Give up the seat","Frame it for the team","Credit the room"][event],"Chemistry"],
+        ["press",["Request a recount","Sign it for a fan","Thank the crowd"][event],"Fans"]]});
+    }
+  }
+  function game(c,g,rc,mine){
+    const s=c.season,ml=c.level==="MLB",team=C.lineup(c).filter(x=>!x.you);
+    const mate=team[c.n%team.length].name;
+    c.bonds||={};
+    for(const p of team) c.bonds[p.name]||={points:0,note:p.trait};
+    if(mine.length){
+      const a=c.attendanceDays||=[];
+      if(a.length<7&&!a.includes(c.daily.day)){
+        const ticket=["The usher saves the corner seat.","Someone leaves a pencil on the scorebook.","Your section starts a chant.","A kid in the row behind you learns to keep score.","The usher brings a fresh stack of lineup cards.","Six stubs. The seventh goes in a frame.","The whole section signs the frame."][a.length];
+        C.news(c,"Ticket "+(a.length+1)+" · "+ticket,"story");
+      }
+      if(a.length<7&&!a.includes(c.daily.day)) a.push(c.daily.day);
+      if(a.length===7) L.memory(c,"week",{kind:"first",title:"Seven days at the park",head:"A regular in the stands",text:"Seven ticket stubs, one for every day you stepped in."});
+    }
+    if(c.plan&&!c.injury&&!g.post){
+      const p=c.plan;
+      if(c.perks["tr-private"]) L.grow(c,"cons",.15);
+      C.train(c,p.k);
+      rc.drill=C.TRAIN.find(x=>x[0]===p.k)[1]+" · "+p.before+" → "+c.r[p.k].toFixed(1)+" · "+(--p.left)+" sessions left";
+      if(!p.left) delete c.plan;
+    }
+    if(c.derbyReaction){L.post(c,{who:"@MorningLine",t:c.derbyReaction});delete c.derbyReaction;}
+    if(c.level==="COL") return;
+    if(c.callback){
+      const q=c.callback;
+      q.hits+=rc.line.h;
+      if((q.remaining=(q.remaining??5)-1)<=0){
+        const text=q.mate+" on “"+q.choice+"” — "+q.text+" "+q.hits+" hits over the next five featured games.";
+        C.news(c,text,"story"); c.lastLetter=text;
+        L.post(c,{who:q.mate,t:text}); delete c.callback;
+      }
+    }
+    if(!g.post&&!c.callback&&!c.pending.length&&(s.arcs||0)<2&&s.played>=2+(s.arcs||0)*9){
+      const index=((c.arcCount||0)+Math.floor(S.rng(c.seed+"arcs")()*10))%10,t=stories[index];
+      c.arcCount=(c.arcCount||0)+1;s.arcs=(s.arcs||0)+1;
+      c.pending.push({id:"chapterChoice",index,mate,title:t[0],text:mate+" waits for your answer. "+C.manager(c).line,choices:[["0",t[1],"Build the bond and team chemistry"],["1",t[2],"Earn manager trust"]]});
+    }
+    if(!c.flags.byline&&rc.line.hr>=2&&!c.pending.length){
+      c.flags.byline=true;
+      c.pending.push({id:"pressName",nick:"Double Take",title:"Tomorrow’s headline",text:"Two homers in one game. The local desk wants to call you Double Take.",choices:[["no","Keep my name","No change"],["yes","Use Double Take","Change your nickname"]]});
+    }
+    if(!(c.n%6)) mail(c,rc.opp+" · "+rc.line.h+" hits today. "+(c.callback?"How did “"+c.callback.choice+"” go?":"Can you sign my scorebook?"));
+    extras(c,g,rc,mate);
+    const check=c.tx?.find(x=>x.n===c.n&&x.t.endsWith("salary after taxes"));
+    if(check) scene(c,"firstDeposit","The first paycheck",C.money(check.amt)+" after taxes.","You call "+(c.support||"a friend")+" from the bus. The first dinner is on you.");
+    if(!ml||g.post) return;
+    if(c.league.day===1) scene(c,"opening","Opening Day","The tunnel goes quiet.","The field opens up. Number "+c.p.num+" gets the first introduction of spring.");
+    scene(c,"telecast","The broadcast booth","The camera finds "+c.p.name+" in the dugout.",mate+" points out the red light. You wave at the wrong camera.");
+    if(!g.home&&c.former?.[g.opp.club||g.opp.id]) scene(c,"return"+g.opp.id,"Back on familiar grass","A familiar face waits by the visitors’ dugout.",c.former[g.opp.club||g.opp.id]+" saved your old locker tag.");
+    if(c.svc>=6&&c.chem>=1) scene(c,"miniNight","Giveaway night","A kid lifts a tiny number "+c.p.num+" over the rail.","The entire front row copies your celebration.");
+  }
+  function marks(c,line,sim){
+    if(c.level!=="MLB") return;
+    for(const [k,steps] of [["hr",[100,200,300,400,500,600,700]],["h",[500,1000,1500,2000,2500,3000,3500]]]){
+      for(const n of steps) if(c.mlb[k]>=n&&c.mlb[k]-line[k]<n){
+        const title=n+(k==="hr"?" home runs":" hits"),text="Kit Rowland on the radio · "+(sim?"Simulated game · ":"")+c.p.name+" reaches "+title+".";
+        L.memory(c,k+n+"radio",{kind:"big",title,head:text,text,gold:true});
+        scene(c,"salute"+k+n,title,text,"The crowd stays on its feet. The video board cuts back to "+(Object.keys(c.visits||{})[0]||"your first park")+".");
+      }
+    }
+  }
+  const api={box,cities,mail,bind,start,pitch,play,settle,resolve,record,game,marks,scene};
+  if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.DingersJourney=api;
+})(typeof self!=="undefined"?self:this);

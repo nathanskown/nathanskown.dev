@@ -72,9 +72,9 @@
       <ul class="cr-paper-items">${E.items.slice(0, n).map((x) => `<li>${esc(x.t)}${by(x.by)}</li>`).join("")}</ul></section>`;
   }
   function feed(car, n) {
-    const F = (car.feed || []).slice(0, n); if (!F.length) return "";
+    const F = (car.feed || []).slice(0, n), active=car.feed?.find(x=>x.act&&!x.done); if(n>2&&active&&!F.includes(active)) F.unshift(active); if (!F.length) return "";
     return `<section class="cr-box" aria-labelledby="crFeed"><h3 class="cr-h3" id="crFeed">The feed</h3><ul class="cr-feed">${F.map((p) => `<li class="is-${esc(p.kind || "fan")}"><p><b>${esc(p.who)}</b> ${esc(p.t)}</p><small>${p.y} · ${(p.likes || 0).toLocaleString("en-US")} likes${p.done ? ` · you chose: ${esc((p.act.find((x) => x[0] === p.done) || [, p.done])[1])}` : ""}</small>
-      ${p.act && !p.done ? `<div class="cr-acts">${p.act.map(([k, l, note]) => `<button type="button" class="dg-btn" data-a="feed" data-id="${esc(p.id)}" data-v="${k}" title="${esc(note)}">${esc(l)}</button>`).join("")}</div>` : ""}</li>`).join("")}</ul>${car.feed.length > n && n>2 ? '<button type="button" class="dg-btn" data-a="moreFeed">Show older posts</button>' : ""}</section>`;
+      ${p.answer?`<p>${esc(p.answer)}</p><p>${esc(p.follow)}</p>`:""}${p.act && !p.done ? `<div class="cr-acts">${p.act.map(([k, l, note]) => `<button type="button" class="dg-btn" data-a="feed" data-id="${esc(p.id)}" data-v="${k}" title="${esc(note)}">${esc(l)}</button>`).join("")}</div>` : ""}</li>`).join("")}</ul>${car.feed.length > n && n>2 ? '<button type="button" class="dg-btn" data-a="moreFeed">Show older posts</button>' : ""}</section>`;
   }
 
   /* ---------- Player: the card, the development ratings, where you stand, your contract ---------- */

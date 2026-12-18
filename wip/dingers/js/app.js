@@ -1540,7 +1540,7 @@
     { // the ballpark on show: the game's own while one is on, today's everywhere else
       const venue = scr === "career" || (scr === "play" && isCareer()) ? self.DingersCareerUI : null;
       const pk = (scr === "play" || scr === "day") && game ? game.sc.park : venue?.venuePark || todayPark();
-      if (stage) stage.setPark(pk, venue?.venueLevel); else if (field) { field.setPark(pk, venue?.venueLevel); if (homeField) homeField.setPark(todayPark()); }
+      if (stage) stage.setPark(pk, venue?.venueLevel, venue?.venueStyle); else if (field) { field.setPark(pk, venue?.venueLevel); if (homeField) homeField.setPark(todayPark()); }
     }
     const v = viewRect();
     const mainRect = scr==="play" ? $("main").getBoundingClientRect() : null;

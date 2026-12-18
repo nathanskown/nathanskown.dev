@@ -417,7 +417,10 @@
     }
     car.campaigns = (car.campaigns || []).filter(c=>{
       if (!car.spons.some(s=>s.id===c.id)) return false;
-      if (c.due>car.n) return true;
+      if(c.goal && car.career.h>=c.goal && car.n<=c.due){
+        memory(car,"campaign"+c.id+c.due,{kind:"story",title:c.brand+" launch",head:"Campaign complete",text:"Reached "+c.goal+" career hits by featured game "+c.due+"."});
+      } else if(c.due>car.n) return true;
+      else if(c.goal){ K.news(car,c.brand+" campaign closed short of its target.","story");return false; }
       post(car,{who:"@"+c.brand.replace(/[^a-z0-9]/gi,""),kind:"biz",t:CAMPAIGNS[c.id][2],likes:100+car.fans*9});
       return false;
     });
@@ -448,6 +451,11 @@
   function feedAct(car, id, k, H) {
     const p = (car.feed || []).find((x) => x.id === id); if (!p || p.done || !p.act) return false;
     p.done = k; p.likes += k === "like" ? 1 : 0;
+    if(p.thread){
+      if(k==="save") memory(car,"mail"+id,{kind:"story",title:"From the stands",head:p.who,text:p.t});
+      p.answer={thank:"Thank you for coming.",like:"Liked your letter.",save:"Saved in the scrapbook.",ignore:"No reply."}[k];
+      p.follow=k==="ignore"?"The thread goes quiet.":"@PorchSeats · We’re keeping this scorebook forever.";
+    }
     if (k === "thank") { H.fans(3); H.rep(1); }
     else if (k === "reply") { H.fans(car.p.personality === "showman" ? 4 : -1); H.trust(-0.5); rel(car, "skeptic", -3); }
     else if (k === "like") { H.fans(2); H.chem(0.3); }
@@ -481,7 +489,7 @@
       return D;
     }
     const r = rng(`${car.seed}|daily|${key}`), pool = GOALS.filter((g) => !g.only || g.only(car)), list = [];
-    while (list.length < 3) { const g = pick(r, pool); if (!list.some((x) => x.id === g.id)) list.push(goalOf(car, g, r)); }
+    for(const id of [null,"win","talk"]) list.push(goalOf(car,id?pool.find(x=>x.id===id):pick(r,pool.filter(x=>!["talk","win"].includes(x.id))),r));
     car.daily = { day: key, list, reroll: false, swept: false };
     return car.daily;
   }
@@ -547,6 +555,9 @@
     { id: "tr-private", cat: "train", name: "Private hitting session", cost: 400, kind: "repeat", lv: 1, note: "An hour with a pro. A little Contact", dev: { con: 0.4 } },
     { id: "tr-film", cat: "train", name: "Film study subscription", cost: 1200, kind: "season", lv: 1, note: "+1 Discipline, and pitchers' scouting reports on you fade faster", dev: { dis: 1 } },
     { id: "tr-cage", cat: "train", name: "Batting cage membership", cost: 2000, kind: "season", lv: 1, note: "+1 Contact, +1 Consistency", dev: { con: 1, cons: 1 } },
+    { id:"tr-private",cat:"train",name:"Private hitting coach",cost:65000,kind:"once",lv:5,note:"Every planned session adds 0.15 consistency, up to the cap" },
+    { id:"ls-trip",cat:"life",name:"Team retreat",cost:24000,kind:"season",lv:4,note:"One conversation with your roommate and +0.2 chemistry" },
+    { id:"tr-recovery",cat:"train",name:"Private rehab facility",cost:350000,kind:"once",lv:6,note:"An extra day of recovery each time you choose Rest training" },
     { id: "tr-lead", cat: "train", name: "Leadership coaching", cost: 15000, kind: "once", lv: 3, note: "+3 Leadership", dev: { lead: 3 } },
     { id: "tr-media", cat: "train", name: "Media training", cost: 6000, kind: "once", lv: 2, note: "Better interviews. Marketability up, the skeptics soften" },
     { id: "tr-mental", cat: "train", name: "Mental preparation coach", cost: 10000, kind: "once", lv: 3, note: "+2 Clutch, +2 Consistency", dev: { clu: 2, cons: 2 } },
@@ -593,6 +604,9 @@
     if (it.set) { for (const [k, v] of Object.entries(it.set)) { inv.own[`${k}:${v}`] = 1; equip(car, k, v); } H.rep(2); }
     if (it.dev) for (const [k, v] of Object.entries(it.dev)) grow(car, k, v);
     const nm2 = nm(car);
+    if(id==="ls-trip"){H.chem(.2);H.news(car.crew.mate+" on the retreat: “First morning all year without an alarm.”","story");}
+    if(id==="academy"||id.startsWith("lg-")) (car.projects||=[]).push({id,title:it.name,year:car.year+2});
+    if(it.set||it.slot) memory(car,"gear"+id,{kind:"life",title:it.name,head:"First worn in "+car.year,text:K.teamFor(car,car.level).full+" · "+K.money(it.cost)});
     if (id === "academy") { H.rep(3); H.fans(12); H.news(`${nm2} opened a free academy. First lesson today was how to hit a curve. Second was how to get a ball off the roof.`, "home"); }
     if (id === "chute") H.bump("spd", 1);
     if (id === "spread") { H.chem(1); H.news(`${nm2} bought the clubhouse a postgame spread. Somebody ate nine ribs. Nobody will say who.`, "fun"); }
@@ -699,13 +713,13 @@
     if (conflict) {
       // Include the rest of this year and two full seasons.
       (car.sponsorBlockedUntil ||= {})[conflict.id] = car.year + 2;
-      car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand.replace(/\.$/, "")}.`, "story"); }
+      car.campaigns=car.campaigns?.filter(x=>x.id!==conflict.id); car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand.replace(/\.$/, "")}.`, "story"); }
     (car.spons || (car.spons = [])).push({ id: o.id, brand: o.brand, what: o.what, pay, left: o.years, gear: o.gear, since: car.year });
     pay2(car, pay, `Sponsor: ${o.brand}`);
     if (CAMPAIGNS[o.id] && !car.flags["campaign-"+o.id]) {
       car.flags["campaign-"+o.id] = true;
       car.scenes.push({id:"sponsor",brand:o.brand,key:o.id,pay,raised:pay>o.pay});
-      (car.campaigns ||= []).push({id:o.id,brand:o.brand,due:car.n+2});
+      (car.campaigns ||= []).push({id:o.id,brand:o.brand,due:car.n+5,goal:car.career.h+4});
     }
     H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${SHOOT[o.id] || CAMPAIGNS[o.id]?.[1] || ""}`, "story");
     return "yes";
@@ -715,6 +729,7 @@
   function sponsorSeason(car) {
     for (const s of car.spons || []) { s.left--; if (s.left > 0) pay(car, s.pay, `Sponsor: ${s.brand}`); }
     car.spons = (car.spons || []).filter((s) => s.left > 0);
+    car.campaigns=car.campaigns?.filter(x=>car.spons.some(y=>y.id===x.id));
   }
 
   /* ---------- your agent and your contracts ---------- */
@@ -728,7 +743,7 @@
     return Math.round(base / 50000) * 50000;
   }
   function incentives(car, sal) { return [{ k: "hr", n: 15, pay: Math.round(sal * 0.06 / 5000) * 5000, t: "15 homers" }, { k: "allstar", n: 1, pay: Math.round(sal * 0.05 / 5000) * 5000, t: "All-Star selection" }, { k: "mvp", n: 1, pay: Math.round(sal * 0.1 / 5000) * 5000, t: "MVP" }]; }
-  function contract(o) { return { club: o.club, years: o.years, left: o.years, salary: o.salary, bonus: o.bonus || 0, inc: o.inc || [], role: o.role || "", kind: o.kind, from: o.from }; }
+  function contract(o) { return { promise:["fa","ext"].includes(o.kind), club: o.club, years: o.years, left: o.years, salary: o.salary, bonus: o.bonus || 0, inc: o.inc || [], role: o.role || "", kind: o.kind, from: o.from }; }
   // the offseason: arbitration, an extension, or free agency
   function winter(car, strOf) {
     const c = car.contract, svc = car.svc || 0;
@@ -798,7 +813,7 @@
     const t = K && car.level ? K.teamFor(car, car.level) : {};
     const m = Object.assign({ id, y: car.year, age: car.age, n: car.n, level: car.level, team: t.full || "", name: car.p.name, num: car.p.num }, o);
     // Preserve the line as it stood at the milestone. Older saves keep their original memory text.
-    if (car.career && car.mlb && /^(commit|draft|lv.+|callup|debut|allstarMLB|captain|champ[0-9]+|retire|hof)$/.test(id)) {
+    if (car.career && car.mlb && /^(summer[0-9]+|.+radio|proHR|mlbHR|rafters|both[0-9]+|week|commit|draft|lv.+|callup|debut|allstarMLB|captain|champ[0-9]+|retire|hof)$/.test(id)) {
       const major = car.level === "MLB" && car.mlb.pa > 0;
       const line = major ? car.mlb : car.level === "COL" ? car.season.stats : car.career;
       m.card = { club:car.club, college:car.college, pos:car.p.pos, scope:major ? "MLB" : car.level === "COL" ? "College" : "Career",

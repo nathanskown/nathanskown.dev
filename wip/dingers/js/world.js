@@ -110,10 +110,11 @@
     const sf = new Surf(grids); sf.key = key; sf.mesh = this.r.dynMesh(sf.nv, sf.u, sf.idx); return sf;
   };
   // the day's ballpark: an id from parks.js, or null for the plain park (practice, and days before parks)
-  SP.setPark = function (id, level) {
+  SP.setPark = function (id, level, style="") {
     id = id || null;
     const tier = ({R:1,COL:2,A:3,"A+":4,AA:5,AAA:6})[level] || 0;
-    if (id === (this.park || null) && tier === (this.parkTier || 0)) return;
+    if (id === (this.park || null) && tier === (this.parkTier || 0) && style===(this.venueStyle||"")) return;
+    this.venueStyle=style;
     this.parkTier = tier;
     for (const it of this.proBowl) it.hidden = !!tier;
     for (const it of this.proBoard) it.hidden = !!tier && tier < 5;
@@ -125,6 +126,7 @@
       canyon:[.37,.12,.09], ivy:[.14,.095,.20], bay:[.205,.135,.27],
       railyard:[.27,.16,.059], lakeside:[.065,.19,.23]
     })[id] || [.14,.07,.055];
+    if(style==="day")this.light.horizon=V.lerp(this.light.horizon,[.26,.48,.66],.42);
     this.light.fog = V.add([.026,.034,.073], V.mul(this.light.horizon,.13));
     const old = new Set(this.outfield), gl = this.r.gl, keep = new Set(Object.values(this.m));
     this.items = this.items.filter((it) => !old.has(it));
@@ -563,6 +565,18 @@
     const STEEL = [0.16, 0.18, 0.23], BRICK = [0.2, 0.075, 0.05], PALE = [0.5, 0.5, 0.48];
     const tier = this.parkTier;
     if (tier) {
+      // Two silhouettes per farm tier, clear of the central pitch backdrop.
+      const east=Array.from(this.park||"").reduce((n,x)=>n+x.charCodeAt(0),0)%2;
+      const corner=east?39:-39, height=31+tier*12;
+      if(east){
+        column(solid,corner,501,5,5,height,STEEL);
+        column(solid,corner,501,23,23,16,PALE,height);
+        column(lit,corner,501,24,24,2,[1,.58,.19],height+13);
+      }else{
+        for(const a of [corner-3,corner+3])column(solid,a,504,3,3,height,BRICK);
+        block(solid,corner,504,70,18,5,STEEL,height-9);
+        for(let j=-2;j<=2;j++)block(lit,corner+j*1.4,500,7,10,1,[.22,.85,.92],height-5);
+      }
       const gold = [1,.62,.22], teal = [.12,.85,1];
       for (let a=-54; a<=54; a+=2) {
         if (Math.abs(a)<9) continue;
@@ -606,6 +620,13 @@
         }
       }
     } else {
+    if(this.venueStyle==="october"||this.venueStyle==="final"){
+      const final=this.venueStyle==="final";
+      for(const a of [-41,-34,-27,27,34,41]){
+        column(solid,a,539,1,1,113,STEEL);
+        for(let j=0;j<5;j++)block(lit,a+j*.49,539,5,18-3*j,1,final?[1,.69,.18]:j%2?[.98,.96,.85]:[.84,.1,.07],91+j*1.5);
+      }
+    }
     // Faceted roofs above the corner seats. Leave the batter's eye clear.
     const roofs = {
       prairie: [[0.95,0.58,0.18], [0,4,8,4,0]],
@@ -1605,7 +1626,7 @@
     this.batter = new Person(this, top ? this.lookFor(opp, false, {
       helmet: true, capTex: oppCap, lid: h(opp.a), lidSpec: HEL.gloss[0], lidShin: HEL.gloss[1], bat: [0.86, 0.7, 0.5], batSpec: 0.5, batGlove: h(opp.b), shirt: roadShirt, skin: 2, whiskers: "stubble", hair: HAIRS[1],
     }) : this.lookFor(team, true, {
-      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, build:c.face?.build, inches:c.face?.height, stance:c.face?.stance, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: HAIRS[c.face ? c.face.hair % HAIRS.length : 0],
+      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, build:c.face?.build, inches:c.face?.height, stance:c.face?.stance, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: c.face?.gray ? V.lerp(HAIRS[c.face.hair % HAIRS.length],[.48,.46,.44],.1*c.face.gray) : HAIRS[c.face ? c.face.hair % HAIRS.length : 0],
     }), { role: "batter", face: true });
     const fld = top ? team : opp;
     const oppLook = (k) => this.lookFor(fld, top, { // whoever is in the field

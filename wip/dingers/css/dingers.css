@@ -1450,3 +1450,8 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   .cr-next .dg-cta {grid-column:2;grid-row:1 / span 2;align-self:start}
   .cr-next :is(.cr-row2b,.cr-note,.cr-arm) {grid-column:1/-1}
 }
+.cr-paper-extra {background:#f5ead4;color:#202337;padding:16px;border-block:4px double #66543b;margin:16px 0;font:16px/1.45 Georgia,serif;overflow-wrap:anywhere}
+.cr-paper-extra b {font:700 13px/1.4 system-ui;text-transform:uppercase;letter-spacing:.06em}
+.cr-paper-extra h3 {font:700 25px/1.1 Georgia,serif;margin:12px 0}
+.cr-journal meter {width:100%;height:16px}
+.cr-journal .dg-btn {min-height:44px;white-space:normal;overflow-wrap:anywhere}

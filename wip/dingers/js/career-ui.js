@@ -28,7 +28,7 @@
   function decode(raw) {
     try {
       const c = JSON.parse(raw);
-      if (![1,2,C.VERSION].includes(c.v) || !c.season?.stats || !Array.isArray(c.season.games) ||
+      if (![1,2,3,C.VERSION].includes(c.v) || !c.season?.stats || !Array.isArray(c.season.games) ||
           !C.LV[c.level] || typeof c.p?.name !== "string" || !c.r ||
           (c.game && (!Array.isArray(c.game.pas) || !c.game.arms?.length)) ||
           (c.live && (!c.game || !c.live.sc || !c.live.gs || !Array.isArray(c.live.log)))) return null;
@@ -110,7 +110,7 @@
   /* ---------- the 3D player behind the clubhouse: your uniform and your look ---------- */
   const SKIN_HEX = ["#c79a7c", "#a87a5b", "#7f5638", "#573a25", "#dcb293", "#b88a6a"], HAIR_HEX = ["#3a2a1e", "#1a1512", "#7a4a26", "#4e3220", "#a8916e", "#5a3a22"];
   const lastName = (n) => String(n).trim().split(/\s+/).pop().slice(0, 12);
-  function lookP(p) { const l = p.look; return { face: { height:p.height, build:p.build, stance:p.stance, skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet } }; }
+  function lookP(p) { const l = p.look; return { face: { gray:car?.p===p?Math.min(5,Math.max(0,Math.floor((car.age-30)/2))):0, height:p.height, build:p.build, stance:p.stance, skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet } }; }
   let portrait = "full";
   function portraitShot() { A.shot("locker", { portrait }); }
   function dress(team) {
@@ -191,6 +191,10 @@
       C.recordPA(car, sc, gs, log);
       if (car.game.debut) C.finishDebut(car);
       save();
+    }
+    if(car.summer?.active){
+      if(car.summer.live?.gs.over){C.J.settle(car);save();}
+      if(car.summer.active) return summer();
     }
     const nx = C.next(car);
     if (view === "look") return renderLook();
@@ -310,8 +314,8 @@
     return `<details class="cr-box cr-journal"><summary>Game log · ${rows.length} games</summary>${rows.map(b=>{
       const l=b.line;
       const play = !l ? "Rest day" : l.hr ? `${l.hr} HR` : l.t ? "Triple" : l.d ? "Double" : l.rbi ? `${l.rbi} RBI` : l.h ? `${l.h} hits` : l.bb ? "Walked" : l.k ? `${l.k} K` : "Held hitless";
-      return `<details><summary>${b.won?"W":"L"} ${esc(b.opp)} · ${play}</summary><p>${esc(b.year)} · ${esc(b.level)}${b.day?" · Game "+esc(b.day):""}${b.score?" · "+esc(b.score):""}</p>
-      <p>${l ? esc(P.lineWord(l))+" · "+esc(l.k)+" K" : "Did not bat"}</p>${b.voice?`<p class="cr-quote">${esc(b.voice)}</p>`:""}</details>`;
+      return `<details><summary>${b.won?"W":"L"} ${esc(b.opp)} · ${play}</summary><p>${esc(b.year)} · ${esc(b.level)}${b.day?" · Game "+esc(b.day):""}${b.score?" · "+esc(b.score):""}${b.session?" · "+esc(b.session):""}${b.simulated?" · Simulated":""}</p>
+      <p>${l ? esc(P.lineWord(l))+" · "+esc(l.k)+" K" : "Did not bat"}</p>${b.support?fold("Teammates · simulated",b.support.map(p=>para(p.name+" · "+p.h+"/"+p.ab+" · "+p.r+" R · "+p.rbi+" RBI · "+p.bb+" BB")).join("")):""}${b.voice?`<p class="cr-quote">${esc(b.voice)}</p>`:""}</details>`;
     }).join("")}</details>`;
   }
   function lineupCard() {
@@ -320,15 +324,32 @@
     <p>${esc(car.crew.mgr)} · ${mgr.style}</p><p class="cr-quote">“${mgr.line}”</p>
     <ol>${team.map(x=>`<li><b>${esc(x.name)} · ${esc(x.pos)}</b><br>${esc(x.trait)}</li>`).join("")}</ol></details>`;
   }
+  function routeLog(){
+    const r=car.route;
+    if(!r)return "";
+    const point=k=>{
+      const [lat,lon]=C.J.cities[k];
+      return [(lon+126)*5.2,(51-lat)*4.5];
+    };
+    let last=null,paths="",pins="";
+    for(const x of r.list){
+      const p=x.key&&Object.hasOwn(C.J.cities,x.key)?point(x.key):null;
+      if(p&&last) paths+=`<path d="M${last}L${p}" stroke="#ffc778" stroke-width="1.5"/>`;
+      if(p) pins+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#81e3de"><title>${esc(x.name)}</title></circle>`;
+      last=p;
+    }
+    return fold("Road book · "+r.miles.toLocaleString()+" mi",para("Approximate distance between consecutive recorded MLB cities. Last 16 stops below. Local treats and landmarks are fictional.")+
+      (pins?`<svg viewBox="0 0 310 124" role="img" aria-label="Recent route, west to east" style="width:100%;background:#0a1931">${paths}${pins}</svg>`:"")+r.list.map(x=>para(x.name+" · "+x.stop)).join(""));
+  }
   function parkBook() {
     const rows=Object.entries(car.visits || {}).sort((a,b)=>b[1].h-a[1].h || b[1].hr-a[1].hr);
-    return rows.length ? `<details class="cr-box cr-journal"><summary>Park log · ${rows.length} venues</summary><p>Most featured hits · ${esc(rows[0][0])}</p>${rows.map(([name,b])=>`<p>${esc(name)} · ${esc(b.g)} G · ${esc(b.h)} H · ${esc(b.hr)} HR · ${esc(b.w)} W<br>${esc(b.note||"")}</p>`).join("")}</details>` : "";
+    return rows.length ? `<details class="cr-box cr-journal"><summary>Park log · ${rows.length} venues</summary><p>Most featured hits · ${esc(rows[0][0])}</p>${rows.map(([name,b])=>`<p>${esc(name)} · ${esc(b.g)} G · ${esc(b.h)} H · ${esc(b.hr)} HR · ${esc(b.w)} W<br>${esc(b.note||"")}</p>${action("favorite",name,car.favorite===name?"★ Favorite":"Mark favorite")}`).join("")}</details>` : "";
   }
   function bigLeague() {
     const day=car.league.day, hits=car.mlb.h;
     const chapter=car.titles && hits>=1500?"Champion":car.svc>=10?"Veteran":car.captain?"Captain":car.awards.some(a=>a.id==="allstarMLB" || /^(AL|NL) All-Star/.test(a.name))?"All-Star":car.svc?"Established":"Rookie";
     const next=[10,50,100,250,500,1000,1500,2000,2500,3000].find(n=>n>hits);
-    const period=car.stage==="post"?"October":day<27?"Opening month":day<81?"First half":day<108?"Trade watch":day<135?"Summer stretch":"Pennant race";
+    const period=car.stage==="post"?"October":["April · Opening month","May · Roles and rivals","June · All-Star voting","July · Trade watch","August · Summer stretch","September · Pennant race"][Math.min(5,Math.floor(day/27))];
     return `<p class="cr-season">${chapter} · ${period} · ${day}/${car.league.total} games${next?`<br>${next-hits} hits to ${next.toLocaleString("en-US")}`:""}</p>`;
   }
   function renderHub() {
@@ -349,7 +370,7 @@
       ${note ? `<p class="cr-promo" role="status">${esc(note)}</p>` : ""}
       ${tab === "home" ? `<p class="cr-season">${esc(seasonLine())}</p>
       <section class="cr-next${post ? " is-gold" : ""}" aria-labelledby="crNextH"><h3 id="crNextH">${esc(nextLabel())}</h3>
-        <p class="cr-sub">${esc(opp)}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} ${car.level === "R" ? "scouts and family expected" : "expected"}` : ""}</p>
+        <p class="cr-sub">${esc(opp)}${g?.session?" · "+esc(g.session):""}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} ${car.level === "R" ? "scouts and family expected" : "expected"}` : ""}</p>
         ${C.spotlight(car,g)?`<p class="cr-promo">${esc(C.spotlight(car,g))}</p>`:""}
         ${arm ? `<div class="cr-arm"><b>${g.ace ? "Rival" : "Starter"} · ${arm.ph}HP</b><strong>${esc(arm.name)}</strong><small>${esc(arm.kind)} · up to ${arm.velo + 1} mph</small></div>` : ""}
         ${car.game ? `<button type="button" class="dg-cta" data-a="play">${car.game.i >= C.PAS ? "See the final" : "Resume game"}</button>` : `<p class="cr-sub">${col ? "Scouts in the stands. Four at-bats." : post ? "Every pitch matters now. Four at-bats." : "Four at-bats. The games in between are simulated from how you've been hitting."}</p>
@@ -370,7 +391,55 @@
     body().append(nav);
     note = "";
   }
-  function pane() { return tab === "feed" ? P.feed(car,ui.feedLimit || 12)+P.paper(car,12) : tab === "player" ? P.player(car, ui) : tab === "stats" ? boxes(car.boxLog)+parkBook()+P.stats(car, ui) : tab === "club" ? P.club(car, ui) : tab === "more" ? P.more(car, ui) : P.home(car, ui); }
+  const action=(a,v,label)=>`<button type="button" class="dg-btn" data-a="${a}" data-v="${esc(v)}">${esc(label)}</button>`;
+  const fold=(label,content)=>`<details class="cr-box cr-journal"><summary>${esc(label)}</summary>${content}</details>`;
+  const para=x=>`<p class="cr-note">${esc(x)}</p>`;
+  function summer(){
+    const d=car.summer;
+    body().innerHTML=head("Summer Derby","Round "+d.round+" of 3")+para(d.names[0]+" vs. "+d.names[1])+
+      para(d.hr+" HR · "+d.pitches+" pitches · "+(d.tie!=null?"Tied! One more each.":"Five pitches each. Takes count."))+
+      action("summerBat","","Step in")+action("summerSim","","Simulate the rest")+
+      d.names.map((x,i)=>i%2?"":para(x+" vs. "+d.names[i+1])).join("")+d.results.map(para).join("");
+  }
+  const identities=["Slugger","Technician","Complete hitter"], roles=["Showman","Mentor"];
+  function journey(){
+    const c=car,p=c.plan;
+    if(tab==="player") return fold(p?"Training · "+p.left+" left":"Three-game training plan",
+      para("Replaces manual training for three featured games. Pauses during injury. Ratings affect simulations only.")+
+      (p?para(p.k+" started at "+p.before)+action("plan","","Cancel plan"):C.TRAIN.slice(0,4).map(([k,t])=>action("plan",k,t)).join("")))+
+      (c.n<80?"":fold("Playing identity · "+(c.identity||"Choose"),para("Select a stat to follow and an optional clubhouse role.")+identities.concat(roles).map(x=>action("identity",x,x===c.identity||x===c.publicRole?x+" ✓":x)).join("")))+
+      fold("Who gets the call?",["a friend","family","a mentor"].map(x=>action("support",x,c.support===x?x+" ✓":x)).join(""));
+    if(tab==="club") return fold("Clubhouse bonds",para("Trust "+c.trust.toFixed(1)+" · Chemistry "+c.chem.toFixed(1)+" · −3 to +3, neutral at zero")+
+      C.lineup(c).filter(m=>!m.you).map(m=>{const b=c.bonds?.[m.name];return para(m.name+" · "+(b?.points||0)+"/5 · "+(b?.note||m.trait));}).join("")+para(c.lastLetter||""));
+    if(tab==="stats"){
+      const z=c.zones;
+      return routeLog()+(c.moves?.length?fold("Division trades",c.moves.slice().reverse().map(m=>para(m.year+" · "+m.player+" · "+m.from+" → "+m.to)).join("")):"")+(z?fold("Spray report · played at-bats",para("Approximate direction off the bat. Walks excluded.")+["pull","center","opposite","K","unknown"].map(k=>para(k+" · "+z[k])+`<meter aria-label="${k}" value="${Number(z[k])}" max="${Math.max(1,...Object.values(z))}"></meter>`).join("")):"")+
+        fold("Team splits",Object.entries(c.stints||{}).reverse().map(([k,l])=>para(k+" · "+l.h+"/"+l.ab+" · "+l.hr+" HR")).join("")||para("Starts with your first recorded pro game."))+
+        (c.summer?.winner?fold("Summer Derby · "+c.summer.year,c.summer.results.map(para).join("")):"");
+    }
+    if(tab==="more") return "";
+    if(tab!=="home") return "";
+    const stat=c.identity==="Slugger"?"Longest measured homers · "+((c.longShots||[]).join(", ")||"—")+" ft":c.identity==="Technician"?"Best featured hit streak · "+(c.bestRun||0):c.identity?"Draw a walk and hit for extra bases in one game":"";
+    const style=c.p.style==="speed"?"Steals · "+c.season.stats.sb+" of "+(5+5*Math.floor(c.season.stats.sb/5)):c.p.style==="contact"?"Hit streak · "+(c.hotRun||0)+" featured games":c.p.style==="power"?"Longest measured HR · "+(c.longShots?.[0]?c.longShots[0]+" ft":"—"):"Times on base · "+(c.season.stats.h+c.season.stats.bb);
+    return para(style)+(p?para("Training · "+p.k+" · "+p.left+" left"+(c.injury?" · paused":"")):"")+(stat&&stat!==style?para(stat):"")+
+      (c.campaigns||[]).filter(x=>x.goal).map(x=>para(x.brand+" · "+Math.max(0,x.goal-c.career.h)+" more hits in "+(x.due-c.n)+" featured games")).join("")+
+      fold("Ticket collection · "+(c.attendanceDays?.length||0)+"/7",para("Play a featured at-bat on seven different days to save a clipping. Missed days never reset progress.")+para(c.lastLetter||""));
+  }
+  function legacy(){
+    return fold("Compare careers · this device only",slots.map(i=>{
+      const c=decode(get(slotKey(i))); if(!c)return para("Slot "+i+" · Empty");
+      const m=c.mlb,best=c.seasons.map(x=>x.byLevel?.MLB?.hr||0);
+      return para(i+" · "+c.p.name+" · "+(m.ab>=130?C.f3(C.slash(m).avg):"Under 130 AB")+" · "+m.hr+" HR · "+(c.titles||0)+" titles · "+C.money(c.salaryTotal||0)+" recorded salary · "+Math.max(0,...best)+" best season HR · "+(c.book.find(x=>x.id==="debut")?.n??"—")+" games to debut · Hall "+L.hof(c).score);
+    }).join(""))+fold("Season honors",cAwards())+
+      fold("Share up to five years",para("Choose one snapshot per year. Only the name, year, card title, stats and game link are included.")+
+      car.book.map((m,i)=>m.card?`<label style="display:flex;align-items:center;min-height:44px"><input type="checkbox" name="timeline" value="${i}"> ${esc(m.y+" · "+m.title)}</label>`:"").join("")+action("timeline","","Preview timeline")+`<p role="status" id="timeMsg"></p>`);
+  }
+  function cAwards(){
+    const awards=car.awards.concat(ST.TROPHIES.filter(([id])=>car.trophies[id]).map(([id,name])=>({y:car.trophies[id].y,name})));
+    return Array.from(new Set(awards.map(x=>x.y))).sort().reverse().map(y=>fold(y+" · Trophy shelf",Array.from(new Set(awards.filter(x=>x.y===y).map(x=>x.name))).map(x=>para("★ "+x)).join(""))).join("")||para("Your first award will appear here.");
+  }
+  function pane() { return journey()+mainPane(); }
+  function mainPane(){return tab === "feed" ? P.feed(car,ui.feedLimit || 12)+P.paper(car,12) : tab === "player" ? P.player(car, ui) : tab === "stats" ? boxes(car.boxLog)+parkBook()+P.stats(car, ui) : tab === "club" ? P.club(car, ui) : tab === "more" ? P.more(car, ui)+legacy() : P.home(car, ui); }
 
   /* ---------- game day ---------- */
   function renderGame() {
@@ -400,12 +469,18 @@
   const batSpeed = (c) => Math.round(66 + (c.r.pow - 20) / 60 * 10 + (c.r.con - 20) / 60 * 3);
   function stepIn() { const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); }
   function play(live) {
-    const g = car.game, t = P.myTeam(car), LK = lookP(car.p);
+    const g = live.sc.summer?{label:"Career Derby",opp:P.myTeam(car)}:car.game, t = P.myTeam(car), LK = lookP(car.p);
     A.careerAB({ song: Math.max(0,ST.SONGS.indexOf(car.p.song)), sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear });
   }
   // the at-bat screen calls these
-  function pitched(game) { if (!car || !car.live || car.live.sc.key !== game.sc.key) return; car.live.gs = game.gs; car.live.log = game.log; save(); }
+  function pitched(game) {
+    if(game.sc.summer){
+      const live=car?.summer?.live;
+      if(live?.sc.key===game.sc.key){live.gs=game.gs;live.log=game.log;save();}
+      return;
+    } if (!car || !car.live || car.live.sc.key !== game.sc.key) return; car.live.gs = game.gs; car.live.log = game.log; save(); }
   function left(game) {
+    if(game.sc.summer) return game.gs.hr?"One more homer!":"Pitch recorded.";
     const r = game.log[game.log.length - 1].res, g = car.game;
     if (g && g.debut) return "Your first big league at-bat is in the books.";
     if (r.walkoff) return g && g.post ? "You walked it off. In October." : "You walked it off!";
@@ -414,6 +489,7 @@
     return `${g.i + 1 < C.PAS ? `${where} ${C.PAS - g.i - 1} at-bat${C.PAS - g.i - 1 === 1 ? "" : "s"} left.` : "That's your last at-bat of the game."} Score: ${us}-${sc.them}.`;
   }
   function paDone(game) {
+    if(game.sc.summer){C.J.settle(car);save();A.leave();return open();}
     if (!car || !car.game) return A.goHome();
     C.recordPA(car, game.sc, game.gs, game.log);
     if (car.game.debut) { C.finishDebut(car); save(); A.leave(); return open(); }
@@ -448,7 +524,7 @@
       ${down ? `<p class="cr-warn">Sent down to ${esc(C.LV[down].name)} to get right. Promotion readiness starts fresh there.</p>` : ""}
       ${g.deal ? `<p class="cr-warn">Traded to the ${esc(P.clubFull(g.deal.to))}.</p>` : ""}
       ${pr && pr.stay && car.ready ? `<p class="cr-note">Promotion readiness: ${car.ready.pct}%${car.ready.hist.length > 1 ? ` (${car.ready.pct >= car.ready.hist[car.ready.hist.length - 2] ? "up" : "down"} from ${car.ready.hist[car.ready.hist.length - 2]}%)` : ""}.</p>` : ""}
-      ${C.next(car).k !== "schedule" ? `<button type="button" class="cr-btn" data-a="go">Continue</button>` : `<h3 class="cr-h3">Before the next game: pick a focus</h3>
+      ${g.drill?para(g.drill):""}${g.drill || C.next(car).k !== "schedule" ? `<button type="button" class="cr-btn" data-a="go">Continue</button>` : `<h3 class="cr-h3">Before the next game: pick a focus</h3>
       <div class="cr-grid2" role="group">${C.TRAIN.filter(([k]) => !(k === "lead" && car.level === "COL")).map(([k, n, note]) => `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`}`;
     const h = $("crH"); if (h) h.focus({ preventScroll: true });
   }
@@ -461,7 +537,7 @@
       if (reason) { why = reason; break; }
       const g = C.startGame(car); while (g.i < C.PAS) C.simPA(car, g);
       const rc = C.finishGame(car); n++; C.add(tot, rc.line); if (rc.won) w++;
-      C.train(car, ["con", "pow", "eye"][car.n % 3]);
+      if(!car.last.drill) C.train(car, ["con", "pow", "eye"][car.n % 3]);
       if (rc.promo && (rc.promo.to || rc.promo.down)) { why = rc.promo.to ? `Promoted to ${C.LV[rc.promo.to].name}.` : `Sent down to ${C.LV[rc.promo.down].name}.`; break; }
       if (rc.deal) { why = `Traded to the ${P.clubFull(rc.deal.to)}.`; break; }
       if (rc.option) { why = "Sent down to Triple-A."; break; }
@@ -527,6 +603,7 @@
     body().innerHTML = `${head(ev.title, "Decision")}
       <p class="cr-lead">${esc(ev.text)}</p>
       ${castIn(ev.text)}
+      ${ev.story ? para(car.crew.mgr+" · "+C.manager(car).line):""}
       ${ev.story ? chips() : ""}
       <div class="cr-list">${ev.choices.map(([k, l, nt]) => `<button type="button" class="cr-opt" data-a="choose" data-id="${ev.id}" data-v="${k}"><b>${esc(l)}</b><small>${esc(nt)}</small></button>`).join("")}</div>`;
     paint(ev.id, ev.title);
@@ -536,7 +613,7 @@
     const tot = o.salary * o.years + (o.bonus || 0);
     return `<li class="cr-deal${o.rec ? " is-rec" : ""}"><p class="cr-deal-club">${esc(P.clubFull(o.club))}${o.home ? " <small>your club</small>" : ""}${o.tag ? ` <small class="cr-tag">${esc(o.tag)}</small>` : ""}</p>
       <p class="cr-deal-money">${C.money(o.salary)} a year · ${yrs(o.years)}</p>
-      <ul class="cr-list-plain"><li>Total: ${C.money(tot)}${o.bonus ? `, including a ${C.money(o.bonus)} signing bonus` : ""}</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
+      <ul class="cr-list-plain"><li>Guaranteed · ${C.money(tot)}${o.bonus ? `, including a ${C.money(o.bonus)} signing bonus` : ""}</li><li>Role review at your first featured MLB game under this deal</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
       ${o.rec ? `<p class="cr-quote">${esc(L.people(car).agent.name)}: "${esc(o.rec)}"</p>` : ""}
       ${i != null ? `<button type="button" class="dg-cta" data-a="offer" data-v="${i}">Sign with the ${esc(TM.byId[o.club].name)}</button>` : ""}</li>`;
   }
@@ -545,6 +622,7 @@
     if (nx.kind === "spons") return void (body().innerHTML = `${head(o.brand, "Sponsorship offer")}
       <p class="cr-lead">${esc(o.brand)} (${esc(o.what.toLowerCase())}) wants you: ${C.money(o.pay)} a season for ${yrs(o.years)}.</p>
       <p class="cr-quote">“${esc(L.CAMPAIGNS[o.id]?.[0] || "Let’s work together.")}”</p>
+      ${L.CAMPAIGNS[o.id]&&!car.flags["campaign-"+o.id]?para("Launch challenge · Add four regular-season hits in five featured games before the deal ends. Simulated hits count. Earn a scrapbook feature. Your pay is guaranteed."):""}
       ${o.gear && car.spons.some(s=>s.gear) ? `<p class="cr-note">Signing ends your deal with ${esc(car.spons.find(s=>s.gear).brand)}.</p>` : ""}
       ${o.gear ? `<p class="cr-note">Their gear comes with the deal: you'd wear it, in place of anything you bought that does the same job.</p>` : ""}
       <p class="cr-quote">${esc(ag)}: "${o.pay >= 100000 ? "This is real money. Take it." : "Small, but it's a start. Could push for a little more."}"</p>
@@ -578,6 +656,7 @@
     const r = mlb && car.league ? W.race(car.league) : null;
     body().innerHTML = `${head(mlb ? "The regular season is over" : "Season over", `${se.year} · ${esc(se.team)}`)}
       <p class="cr-season">${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${line.hr} HR · ${line.rbi} RBI · ${line.g} games</p>
+      ${C.review(car)?`<article class="cr-paper-extra"><b>The Diamond Dispatch · ${esc(se.year)}</b><h3>${esc(car.p.name)} in review</h3><p>${esc(C.review(car))}</p></article>`:""}
       <p class="cr-note">Team record: ${record.w}-${record.l}.${r ? (r.in ? ` You're in: the No. ${r.seed} seed.` : " Not enough to make the playoffs.") : " Over the winter you'll grow a little, most of all while you're young."}</p>
       <button type="button" class="dg-cta" data-a="nextSeason">${mlb ? (r && r.in ? "On to October" : "On to the winter") : `On to ${se.year + 1}`}</button>`;
   }
@@ -603,6 +682,8 @@
   function renderRetired() {
     const R = car.retired, h = R.hof, m = car.mlb, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
     body().innerHTML = `${head(car.p.name, `Retired ${R.year} · age ${R.age}`)}
+      ${para("Career odometer · "+car.n+" featured games · "+(car.route?.miles||0).toLocaleString()+" recorded miles · "+Object.keys(car.visits||{}).length+" parks")}
+      ${routeLog()}${legacy()}
       <p class="cr-lead">${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(teams.join(", the "))}.</p>
       <p class="cr-season">Majors: ${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${m.h} H · ${m.hr} HR · ${m.rbi} RBI</p>
       <p class="cr-note">${car.awards.length} awards, ${car.titles || 0} title${car.titles === 1 ? "" : "s"}, ${ST.TROPHIES.filter(([k]) => car.trophies[k]).length} trophies, ${car.book.length} memories.</p>
@@ -621,6 +702,7 @@
   // each card: [camera shot, small heading, big line, the words]
   const BIG = ["recruit", "draft", "call", "debut", "firstMLBHR", "champ", "retire", "hof"];
   function scenesFor(sc) {
+    if(sc.id==="chapter") return [["locker","Career",sc.title,sc.a],["celebrate","Afterward",sc.title,sc.b]];
     const p = car.p, nm = p.name, first = nm.split(/\s+/)[0], town = p.town || "your hometown", col = C.COL[car.college], cr = car.crew || {};
     const club = TM.byId[sc.id === "draft" ? car.draft.club : car.club], clubF = club ? `${club.city} ${club.name}`.trim() : "";
     const t = C.teamFor(car, car.level), say = (x) => `“${x}”`, PP = L.people(car);
@@ -871,6 +953,24 @@
     } // a fresh simulated at-bat: the sim plays it safe, so this is never a way around a tough count
     if (a === "final") return finish();
     if (a === "hub") { view = car.game ? "hub" : null; tab = "home"; return render(); }
+    if(a==="summerBat"){const live=C.J.pitch(car);save();return play(live);}
+    if(a==="summerSim"){C.J.settle(car,true);save();return render();}
+    if(a==="timeline"){
+      const rows=Array.from(body().querySelectorAll('input[name="timeline"]:checked'),el=>car.book[el.value]).sort((x,y)=>x.y-y.y);
+      if(!rows.length||rows.length>5||new Set(rows.map(x=>x.y)).size!==rows.length){$("timeMsg").textContent="Pick one to five cards from different years.";return;}
+      shareView={kind:"timeline",text:car.p.name+" · Dingers\n"+rows.map(m=>m.y+" · "+m.title+" · "+m.card.h+" H · "+m.card.hr+" HR").join("\n")+"\nhttps://nathanskown.dev/wip/dingers/?career=1"};
+      return render();
+    }
+    if(["plan","support","identity","favorite"].includes(a)){
+      if(a==="plan") car.plan=v?{k:v,left:3,before:car.r[v].toFixed(1)}:null;
+      if(a==="support") car.support=v;
+      if(a==="identity") car[roles.includes(v)?"publicRole":"identity"]=v;
+      if(a==="favorite") car.favorite=v;
+      const label=b.closest("details")?.querySelector("summary")?.textContent,top=body().scrollTop;
+      save();render();
+      for(const x of body().querySelectorAll("details")) if(x.querySelector("summary")?.textContent===label||x.querySelector('[data-a="'+a+'"]'))x.open=true;
+      body().scrollTop=top;return;
+    }
     if (a === "train") {
       const value = () => v==="spd" ? car.r.spd : L.dev(car,v==="eye" ? "dis" : v);
       const before = value();
@@ -879,6 +979,7 @@
       view = null; save(); return render();
     }
     if (a === "go") { view = null; return render(); }
+    if (a === "choose" && b.dataset.id==="summer"){C.resolve(car,"summer",v);save();view=null;return render();}
     if (a === "choose") { const ev = car.pending.find((e) => e.id === b.dataset.id), was = snap(car), pickT = (ev && (ev.choices.find((c) => c[0] === v) || [])[1]) || ""; C.resolve(car, b.dataset.id, v); was.id = ev ? ev.id : ""; result = outcome(was, ev ? ev.title : "Decision", pickT); save(); view = null; return render(); }
     if (a === "offer") { const was = snap(car); was.id = (car.offers && car.offers[0] && car.offers[0].kind) || "office"; C.answerOffer(car, v); if (car.stage !== "retired") result = outcome(was, (($("crH") || {}).textContent || "Your decision").trim(), (b.querySelector("b") || {}).textContent || ""); save(); view = null; return render(); }
     if (a === "resultOk") { result = null; return render(); }
@@ -975,6 +1076,11 @@
     if (car || loadNote) showSlots(); else open();
   }
   self.DingersCareerUI = { open, paDone, left, pitched, get car() { return car; },
+    get venueStyle(){
+      if(car?.stage==="post")return car.post?.round===3?"final":"october";
+      if(car?.game?.session==="Day game"||car?.game?.session==="Opening Day")return "day";
+      return "";
+    },
     get venueLevel() {
       return scene?.id === "debut" || (car?.stage === "callup" && car.seen.callScene && (scene?.id !== "call" || scene.i >= 4)) ? "MLB" : car?.level || "COL";
     },
