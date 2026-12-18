@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-18T16:12:52+00:00",
+ "updated": "2026-12-18T17:26:53+00:00",
  "items": [
+  {
+   "at": "2026-12-18T17:26:29+00:00",
+   "msg": "Dingers Career: rival card, growing ballparks, drawn trophy case, flat-mode cutscene scenes"
+  },
   {
    "at": "2026-12-18T16:12:22+00:00",
    "msg": "Build Career Derby, multi-game stories, player development, travel and legacy screens"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-17T13:46:56+00:00",
    "msg": "Fix Dingers graphics recovery, fence clearance, scoring and mobile controls, refine broadcast and defensive play"
-  },
-  {
-   "at": "2026-12-17T05:51:41+00:00",
-   "msg": "Dingers Career: customization, story, cutscenes and extras"
   }
  ]
 }
