@@ -18,7 +18,10 @@
 
   /* ---------- the scenes ---------- */
   const SCENES = {
-    ballpark: (c, L, r) => `${L === "night" ? stars(r) : ""}<path d="M0 70 Q180 40 360 70 V110 H0Z" fill="#2d3548"/>${Array.from({ length: 30 }, (_, i) => `<circle cx="${6 + i * 12}" cy="${78 + (i % 3) * 7}" r="3" fill="${i % 4 ? c.a : c.b}" opacity=".8"/>`).join("")}${lights(40, 24)}${lights(316, 24)}<rect y="104" width="360" height="56" fill="#2f8a3e"/><path d="M180 112 L250 150 H110Z" fill="#b5835a"/><rect x="150" y="50" width="60" height="22" rx="2" fill="#0c1222"/><text x="180" y="65" font-size="10" text-anchor="middle" fill="${c.b}" font-family="sans-serif" font-weight="800">${esc(c.short || "HOME")}</text>`,
+    // the park grows with the career: a bleacher and a little board in rookie ball, two decks, more lights and a video board in the majors (c.size 0..1)
+    ballpark: (c, L, r) => { const z = c.size == null ? 1 : c.size, top = 70 - Math.round(z * 34), rows = 1 + Math.round(z * 4), bw = 40 + Math.round(z * 80), bh = 16 + Math.round(z * 18);
+      const seats = Array.from({ length: rows * 30 }, (_, i) => `<circle cx="${6 + (i % 30) * 12}" cy="${100 - Math.floor(i / 30) * 7 - (i % 3)}" r="3" fill="${i % 4 ? c.a : c.b}" opacity="${(0.55 + 0.35 * z).toFixed(2)}"/>`).join("");
+      return `${L === "night" ? stars(r) : ""}<path d="M0 ${top + 10} Q180 ${top - 18} 360 ${top + 10} V110 H0Z" fill="#2d3548"/>${seats}${z > 0.6 ? `<path d="M20 ${top + 4} Q180 ${top - 26} 340 ${top + 4} v6 Q180 ${top - 20} 20 ${top + 10}z" fill="#3c465e"/>` : ""}${lights(40, Math.max(12, top - 30))}${lights(316, Math.max(12, top - 30))}${z > 0.45 ? lights(88, Math.max(14, top - 26)) + lights(268, Math.max(14, top - 26)) : ""}<rect y="104" width="360" height="56" fill="#2f8a3e"/><path d="M180 112 L250 150 H110Z" fill="#b5835a"/><rect x="${180 - bw / 2}" y="${Math.max(4, top - 14 - bh)}" width="${bw}" height="${bh}" rx="2" fill="#0c1222" stroke="${z > 0.8 ? c.b : "#222a3a"}" stroke-width="${z > 0.8 ? 1.5 : 1}"/><text x="180" y="${Math.max(4, top - 14 - bh) + bh / 2 + 4}" font-size="${9 + Math.round(z * 4)}" text-anchor="middle" fill="${c.b}" font-family="sans-serif" font-weight="800">${esc(c.short || "HOME")}</text>`; },
     college: (c, L, r) => `${L === "night" ? stars(r) : ""}<rect y="96" width="360" height="64" fill="#3a9147"/><path d="M40 96 v-22 h120 v22z" fill="#8a929e"/>${[0, 1, 2].map((k) => `<rect x="${44 + k * 4}" y="${76 + k * 6}" width="${112 - k * 8}" height="3" fill="#c3c9d2"/>`).join("")}<rect x="220" y="40" width="90" height="56" fill="#8b3a2e"/><path d="M215 42 l50 -22 l50 22z" fill="#6c2a21"/><rect x="258" y="66" width="14" height="30" fill="#2a1a14"/><path d="M180 108 L230 150 H130Z" fill="#b5835a"/><path d="M330 20 v30 l16 -8z" fill="${c.a}"/>`,
     clubhouse: (c) => `<rect width="360" height="160" fill="#2a2f3b"/>${Array.from({ length: 7 }, (_, i) => `<g><rect x="${14 + i * 50}" y="30" width="42" height="96" fill="#3b4252" stroke="#151922"/><rect x="${20 + i * 50}" y="44" width="30" height="34" fill="${i === 3 ? c.a : "#f4f1ea"}" opacity=".9"/><rect x="${18 + i * 50}" y="104" width="34" height="6" fill="#151922"/></g>`).join("")}<rect y="126" width="360" height="34" fill="#4a3b2e"/>`,
     bus: (c, L, r) => `${L === "night" ? stars(r) : ""}<rect y="120" width="360" height="40" fill="#3b3f47"/><path d="M0 128 h360" stroke="#e6c34a" stroke-dasharray="18 14" stroke-width="3"/><rect x="70" y="62" width="200" height="56" rx="8" fill="${c.a}"/><rect x="70" y="62" width="200" height="8" rx="4" fill="${c.b}"/>${[0, 1, 2, 3, 4].map((k) => `<rect x="${82 + k * 36}" y="74" width="28" height="18" rx="2" fill="#bcd7ef"/>`).join("")}<circle cx="110" cy="120" r="11" fill="#14161b"/><circle cx="236" cy="120" r="11" fill="#14161b"/>`,
@@ -58,7 +61,7 @@
   function scene(o) {
     const kind = SCENES[o.kind] ? o.kind : kindFor(o.id || "", o.title || ""), r = rng(`${o.id}|${o.title}|${o.seed || ""}`);
     const light = o.light || (kind === "rain" ? "storm" : ["clubhouse", "press", "office", "trainer", "diner", "family", "studio", "draft"].includes(kind) ? "day" : pick(r, ["day", "dusk", "night", "night"]));
-    const c = { a: o.a || "#1d3f8f", b: o.b || "#e8b23a", short: o.short || "" }, sid = "sk" + (hash(kind + light + (o.id || "")) % 100000);
+    const c = { a: o.a || "#1d3f8f", b: o.b || "#e8b23a", short: o.short || "", size: o.size }, sid = "sk" + (hash(kind + light + (o.id || "")) % 100000);
     return `<svg class="cr-art" viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${sky(sid, light)}${SCENES[kind](c, light, r)}</svg>`;
   }
 
@@ -76,6 +79,24 @@
     return `<svg class="cr-face" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#53627e"/>${body}<ellipse cx="24" cy="24" rx="11" ry="12.5" fill="${skin}"/>${beard ? `<path d="M14 26 q10 14 20 0 q-2 8 -10 9 q-8 -1 -10 -9z" fill="${hc}" opacity=".85"/>` : ""}<circle cx="20" cy="23" r="1.4" fill="#1b1b1b"/><circle cx="28" cy="23" r="1.4" fill="#1b1b1b"/><path d="M20 30 q4 3 8 0" stroke="#5a3424" stroke-width="1.4" fill="none"/>${top}</svg>`;
   }
 
+  /* ---------- the trophy case: a wooden cabinet that fills up, one shape per trophy ---------- */
+  // ids: every trophy in order; got: the set of earned ids. Earned ones are drawn in gold or silver, the rest as faint outlines.
+  function shelf(ids, got, o) {
+    o = o || {}; const per = 12, rows = Math.ceil(ids.length / per), W = 360, rowH = 40, H = rows * rowH + 24, gold = "#e8b23a", silver = "#c9ced8";
+    const shapes = [
+      (x, y, f) => `<path d="M${x - 7} ${y - 24} h14 v6 a7 7 0 0 1 -14 0z M${x - 2} ${y - 12} h4 v6 h-4z M${x - 6} ${y - 6} h12 v4 h-12z" fill="${f}"/>`, // cup
+      (x, y, f) => `<rect x="${x - 7}" y="${y - 22}" width="14" height="18" rx="1.5" fill="${f}"/><rect x="${x - 4}" y="${y - 18}" width="8" height="6" fill="#4a2e17" opacity=".5"/><rect x="${x - 8}" y="${y - 4}" width="16" height="3" fill="${f}"/>`, // plaque
+      (x, y, f) => `<circle cx="${x}" cy="${y - 15}" r="6" fill="#f4f1ea"/><path d="M${x - 4} ${y - 19} q4 4 0 8 M${x + 4} ${y - 19} q-4 4 0 8" stroke="#c43a3a" stroke-width="1" fill="none"/><path d="M${x - 5} ${y - 8} h10 l2 6 h-14z" fill="${f}"/>`, // ball on a stand
+      (x, y, f) => `<path d="M${x - 1} ${y - 26} q3 0 3 4 l-1 18 h-4 l-1 -18 q0 -4 3 -4z" fill="#c9915c" transform="rotate(18 ${x} ${y - 14})"/><rect x="${x - 7}" y="${y - 4}" width="14" height="3" fill="${f}"/>`, // a bat on a base
+      (x, y, f) => `<path d="M${x} ${y - 24} l3 6 6 1 -4.5 4.5 1 6.5 -5.5 -3 -5.5 3 1 -6.5 -4.5 -4.5 6 -1z" fill="${f}"/><rect x="${x - 2}" y="${y - 9}" width="4" height="5" fill="${f}"/><rect x="${x - 7}" y="${y - 4}" width="14" height="3" fill="${f}"/>`, // star
+    ];
+    let out = `<svg class="cr-shelf" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><rect width="${W}" height="${H}" rx="8" fill="#4a2e17"/><rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="4" fill="#1c1410"/>`;
+    for (let rI = 0; rI < rows; rI++) { const y = 12 + (rI + 1) * rowH; out += `<rect x="8" y="${y - 2}" width="${W - 16}" height="5" fill="#6b4423"/>`; }
+    ids.forEach((id, i) => { const x = 26 + (i % per) * ((W - 52) / (per - 1)), y = 12 + (Math.floor(i / per) + 1) * rowH - 2, k = hash("trophy|" + id) % shapes.length;
+      out += got.has(id) ? shapes[k](x, y, hash(id) % 3 ? gold : silver) : `<g opacity=".16">${shapes[k](x, y, "#c9ced8")}</g>`; });
+    return out + `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="4" fill="url(#crGlass)" opacity=".18"/><defs><linearGradient id="crGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>`;
+  }
+
   /* ---------- college pennants ---------- */
   function pennant(c) {
     const ini = String(c.name).split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
@@ -87,6 +108,6 @@
     "Pine trees behind the outfield and a pep band that never stops.", "A city campus. You can see the skyline from the on-deck circle.", "Mountains in every direction. The ball carries.", "A lake behind right field. The record is four balls in one game."];
   const campus = (c) => CAMPUS[hash(c.id + c.name) % CAMPUS.length];
 
-  root.DingersCareerArt = { scene, face, pennant, campus, kindFor, KINDS };
+  root.DingersCareerArt = { scene, face, pennant, campus, shelf, kindFor, KINDS };
   if (typeof module !== "undefined" && module.exports) module.exports = root.DingersCareerArt;
 })(typeof self !== "undefined" ? self : globalThis);

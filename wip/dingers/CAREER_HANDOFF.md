@@ -154,6 +154,13 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - Pictures: `js/career-art.js` draws everything in code (no image files): 19 scenes in your club's colours with day, dusk, night or storm light, picked the same way every time for the same event; faces made from a name (staff in your cap, the agent in a suit, the reporter with a press badge); college pennants with initials and a one-line campus note. Decisions show "who's in this story". Tapping a person on People opens their profile (head to head for the rival pitcher, and every note between you).
 - Not changed: the full-screen cutscenes keep their 3D ballpark behind them, so they get no drawing. "Score read 0-0 after a 2-0 inning" was not reproduced.
 
+## Round 23 pictures, part two (branch feat/dingers-round24)
+- Rival card: before a game the rival ace starts, the home screen shows his card (face, hand, pitch mix, top speed, meeting number, your record against him, the last note between you). `rivalCard()` in career-ui.js.
+- Ballpark scenes grow: the drawn ballpark has a bleacher and a small board in rookie ball, then more rows, light towers, an upper deck and a big video board up to the majors, a little bigger each big league season (`parkSize()` in career-ui.js, `c.size` in career-art.js).
+- Trophy case: the Trophies screen opens with a drawn wooden cabinet; earned trophies are gold or silver, the rest faint outlines (`shelf()` in career-art.js).
+- Cutscenes with no 3D ballpark behind them (flat mode, no WebGL) show a drawn scene with a slow pan; reduced motion keeps it still. With 3D on, the 3D shot stays the picture.
+- After a mid-season promotion, the home screen's stat line says "At Double-A:" so it isn't mistaken for the whole season.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.
