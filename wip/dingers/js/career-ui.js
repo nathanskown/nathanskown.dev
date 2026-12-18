@@ -385,7 +385,13 @@
 
   /* ---------- after the game ---------- */
   function finish() { const rc = C.finishGame(car); save(); view = "recap"; render(); return rc; }
-  const celeWord = (c) => ({ "Bat flip": "Bat flip: launched. The pitcher is still watching it.", "Slow trot": "The slow trot. You may have stopped to look at the scoreboard.", "Point to the sky": "A point to the sky rounding third.", "Helmet tap": "A helmet tap at the plate: all business.", "Dugout dance": "The dugout dance. Even the bat boy joined in." })[c] || "";
+  const celeWord = (c,i=0) => ({
+    "Bat flip":["The bat makes a full turn before it hits the dirt.", "A flick of the wrist and a long look toward the seats.", "The bat lands right on the chalk.", "The dugout gives the flip a nine.", "A kid in the front row copies the flip with a foam finger."],
+    "Slow trot":["You take the scenic route around the bases.", "Plenty of time to read the scoreboard on the way home.", "The third base coach checks an imaginary watch.", "You let the noise catch up to you at second.", "The dugout starts timing your trot."],
+    "Point to the sky":["One finger to the sky rounding third.", "You look up just before stepping on the plate.", "A fan points skyward with you.", "You hold that point a little longer today.", "A quiet second with your eyes on the sky."],
+    "Helmet tap":["One tap on the helmet as you cross home.", "The on-deck hitter taps back.", "You tap the brim twice on the way in.", "The whole bench taps along.", "A small tap and a nod toward the stands."],
+    "Dugout dance":["The dugout gets the footwork right for once.", "The bench makes room for the dance.", "The manager tries the first two steps.", "Somebody adds a spin to the routine.", "The back row is a beat behind you."]
+  })[c]?.[i] || "";
   function renderRecap() {
     const g = car.last, Ln = g.line, bt = g.between, bl = bt && bt.line.g ? bt.line : null, ser = g.series;
     const hl = car.news.find((n) => n.n === car.n && n.by), pr = g.promo;
@@ -397,7 +403,7 @@
       <p class="cr-season"><b>You:</b> ${esc(P.lineWord(Ln))}</p>
       ${hl ? `<p class="cr-headline">${esc(hl.t)}<small>${esc(L.REPORTERS[hl.by] ? L.REPORTERS[hl.by].name : "")}</small></p>` : ""}
       <p class="cr-quote">${esc(g.scouts)}</p>
-      ${Ln.hr ? `<p class="cr-note">${esc(celeWord(car.p.celebrate))}</p>` : ""}
+      ${Ln.hr ? `<p class="cr-note">${esc(celeWord(car.p.celebrate,g.celeIndex))}</p>` : ""}
       ${(g.daily || []).map((d) => `<p class="cr-promo">Daily goal done: ${esc(d.t)} (${esc(d.rw.t)})</p>`).join("")}
       ${bl ? `<p class="cr-note">Over the next ${bl.g} games (simulated): ${esc(P.lineWord(bl))}. The team went ${bt.w}-${bt.l}.</p>` : ""}
       ${promo ? `<p class="cr-promo">${esc(promo)}</p>` : ""}

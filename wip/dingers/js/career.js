@@ -619,6 +619,10 @@
     if (!g.post && car.level === "MLB" && car.mlbRunway > 0) car.mlbRunway--;
     records(car, line, recap);
     recap.scouts = scoutNote(car, line, recap);
+    if (line.hr) {
+      recap.celeIndex = car.celeCaption || 0;
+      car.celeCaption = (recap.celeIndex + 1) % 5;
+    }
     if (car.level !== "COL" && car.league && !g.post) W.day(car.league, { won, opp: g.opp.id });
     if (g.town) (car.flags.townLevels ||= {})[car.level] = true;
     if (g.town && car.p.town) news(car, `Hometown night: a busload from ${car.p.town} came out to see ${car.p.name}${line.h ? ` and saw ${line.h} hit${line.h > 1 ? "s" : ""}` : ""}.`, "home");
@@ -735,18 +739,117 @@
     if (level === car.level) add(car.lvStats, line);
     if (level === "MLB") add(car.mlb, line);
   }
+  // Track the line, independent of its speaker and any numbers filled in today.
   function scoutNote(car, line, g) {
-    const r = rnd(`${car.seed}|note|${car.n}`), big = line.hr || line.h >= 3 || g.walkoff;
-    const who = car.level === "COL" ? pick(r, ["A cross-checker", "Three scouts behind the plate", "A scouting director", "An area scout"]) : car.level === "MLB" ? pick(r, ["Your hitting coach", "The manager", "A veteran in the next locker", "The bench coach"]) : pick(r, ["Your hitting coach", "The farm director", "Your manager", "A pro scout"]);
-    if (g.walkoff) return `${who}: "That's the at-bat people remember. Ice in the veins."`;
-    if (line.hr >= 2) return `${who}: "Two out of the park. The power is real."`;
-    if (big) return `${who}: "Barrels all night. ${car.level === "MLB" ? "That's an everyday bat." : "Looked like a player who belongs a level up."}"`;
-    if (line.h >= 1 && line.rbi) return `${who}: "Productive night. Drove in runs when it counted."`;
-    if (line.bb >= 2) return `${who}: "Good eye. Didn't chase."`;
-    if (line.k >= 3) return `${who}: "Swing got long. Too many empty swings tonight."`;
-    const quiet = [`${who}: "Quiet night. One game doesn't make a player."`, `${who}: "Nothing fell. The at-bats were fine."`, `${who}: "Off night. Happens to everybody."`], solid = [`${who}: "Solid. Nothing flashy."`, `${who}: "Did the job."`, `${who}: "Steady. I'll take steady."`];
-    const list = !line.h ? quiet : solid, prev = car.lastNote, out = list.find((x) => x.split(": ")[1] !== prev) || list[0];
-    car.lastNote = out.split(": ")[1]; return out;
+    const r = rnd(car.seed + "|note|" + car.n), pool = [];
+    const coach = car.crew?.coach || "Your hitting coach", boss = car.crew?.mgr || "The manager";
+    const mate = car.level === "MLB" ? "A veteran at the next locker" : car.crew?.mate || "A teammate";
+    const scout = car.level === "COL" ? "An area scout" : car.level === "MLB" ? "The bench coach" : "The farm director";
+    const add = (key, weight, speaker, ...lines) => lines.forEach((text,i)=>pool.push({id:key+i, weight, speaker, text}));
+    const margin = Math.abs(g.us-g.them), gap = line.d+line.t, on = line.h+line.bb;
+    const recent = car.season.games.slice(-5).filter(x=>x.lv===car.level && !!x.post===g.post);
+    const prior = recent.slice(0,-1);
+    if (g.walkoff) {
+      add("walkoff",12,mate,"I lost a shoe getting over the rail. Anybody seen a left cleat?",
+        "I had the water cooler ready. I forgot how heavy those things are.",
+        "Somewhere under that pile I heard somebody ask if the run counted.");
+      add("end",12,boss,"I had my pencil out for the next inning. Best thing I did all night was put it down.",
+        "I watched the runner touch home. Then I let myself jump.");
+    }
+    if (g.post) add("oct",9,boss,"In October you remember every out. I’ll be awake awhile.",
+      "I can still hear that crowd in here with the door shut.", "That’s a whole month of baseball packed into one game.");
+    if (g.town) add("town",10,mate,"I met about twelve people who taught you to hit. Which one do I thank?",
+      "Your section knew the walk-up song better than you did.", "I think the whole bus wanted a picture by the dugout.");
+    if (g.aceH) add("ace",9,coach,"Remember when we used to pause the tape on that release point? You picked it up just fine today.",
+      "Keep that clip. Next time we face that arm, that’s where we start.");
+    if (line.hr>=2) add("pair",10,mate,"I barely sat down after the first one.", "How many baseballs do you think they brought?",
+      "After the second one I started watching the outfielders. Best seats in the house.");
+    if (g.hrDist) add("deep",7,mate, g.hrDist+" feet. I’m sending that clip to the group chat.",
+      "I had the distance wrong by a mile. They put up "+g.hrDist+" and I owed the bullpen lunch.");
+    if (line.hr) {
+      add("power",6,coach,"Listen to the sound right there. That’s the sweet spot.", "Watch how quiet the head stays on that homer.",
+        "That’s the swing I want on film for tomorrow.", "Remember how little effort that took. That’s your power swing.");
+      add("homer",6,mate,"I called it. Ask anybody who wasn’t sitting next to me.", "I turned to grab my glove and missed the whole flight.",
+        "The best part of that homer was the look on the pitcher’s face.", "The bullpen wants a heads-up next time.");
+      if (!g.won) add("soloLoss",8,boss,"Hard to enjoy a homer in a loss. Give it a day. That swing’s worth keeping.");
+    }
+    if (line.t) add("three",8,mate,"When you rounded second, everybody on the bench started running in place.",
+      "How long did it take you to get your breath back at third?");
+    if (gap) add("gap",6,coach,"That’s why we run hard out of the box. Those extra bases add up.",
+      "Replay that turn at first. That’s how you keep your speed.", "I like seeing dirt on the uniform before the throw gets back in.");
+    if (line.h>=3) add("big",8,scout,"I ran out of room on the hit chart.", "That third hit sold me. Pitchers were running out of ideas.",
+      "Every time I looked down to write something, there was another hit.");
+    if (line.h>=2) add("multi",5,mate,"Save a couple for the rest of us.", "You spent more time on the bases than on this bench.",
+      "I’m borrowing that bat tomorrow.", "Next time you get to first, ask if they charge rent.");
+    if (g.gwrbi) add("edge",7,boss,"Take those runs off the board and we’re still out there.", "That’s the bat I want up with runners on.",
+      "Look at the margin. Every one of those runs mattered.");
+    if (line.rbi) add("runs",5,coach,"Getting somebody home changes the whole dugout.", "There’s a happy baserunner who owes you dinner.",
+      "Everyone sees the RBI. I want you to remember the approach.", "Good to put a run on the board with that chance.");
+    if (line.bb) add("pass",5,coach,"I’ll take that walk every time.", "You made them come into the zone. Keep doing it.",
+      "Sometimes the best swing is the one you put the brakes on.", "That walk goes on our tape for the young hitters.");
+    if (line.bb>=2) add("eye",7,scout,"Two walks tell me plenty about the strike zone.", "That’s a tough out even with the bat on the shoulder.");
+    if (line.k>=2) add("miss",5,coach,"Tomorrow we start every round with two strikes.", "Let’s look at the pitches just before those strikeouts.",
+      "I want to see where your front foot lands with two strikes.", "We’ll slow the tape down. Let’s find where the timing went.");
+    if (line.h && prior.length>=2 && prior.slice(-2).every(x=>!x.h)) add("break",9,mate,
+      "There it is. You can stop rearranging the bats now.", "Been a couple games. Good to see you smile at first again.");
+    if (recent.length===5 && recent.every(x=>x.h)) add("roll",7,scout,"Five featured games, a hit in each. That’s a pretty good sample.",
+      "I pulled the last five games we featured. There’s a hit on every card.");
+    if (!line.h) {
+      add("dry",4,coach,"Leave the zero here. We’ve got a fresh bucket in the morning.", "Give me one pitch you’d like back. We’ll start there.",
+        "Don’t rebuild a swing on the ride home.", "I’d rather watch the tape with you before we change anything.",
+        "Start with the feet tomorrow. The hands can wait.", "Pick one spot to attack next time up.");
+      add("cold",4,mate,"You can have my lucky socks. Fair warning, they’re undefeated in the laundry basket.",
+        "I’ve had days like that. Breakfast still tastes good tomorrow.", "I’ll throw to you early if you want some extra swings.",
+        "I’m bringing two coffees to the cage tomorrow.", "Keep the bat. Change the walk-up song if you have to.");
+      if (!on && line.ab) add("zero",4,boss,"We’ve all worn that collar. Hang it up on the way out.",
+        "A day without a hit feels longer than it is.", "Nobody here expects you to carry every inning.");
+    } else {
+      add("hit",4,coach,"Tell me what you saw on the hit while it’s still fresh.", "I’d like to freeze that swing right at contact.",
+        "Let’s start tomorrow’s cage work with the swing that got you aboard.", "Keep the feel of that one in your hands.",
+        "You found a way through. Now tell me which pitch you were looking for.");
+      add("aboard",4,boss,"I like having you on base. Gives me a few more signs to use.", "A hit buys the next hitter a little breathing room.",
+        "Getting on gives the other dugout something to think about.", "That hit got our bench up on the rail.");
+    }
+    if (!line.k && line.ab) add("contact",4,scout,"No strikeouts on my sheet. Made the defense work.", "I put a circle around the zero in the K column.",
+      "Every at-bat ended with a ball in play or over the fence. I like that.");
+    if (margin===1) add("close",4,boss,"One run. I can think of six places that game turned.",
+      "I must’ve checked the scoreboard fifty times.", "That’s a game where one extra ninety feet matters.");
+    if (g.extra) add("extra",6,mate,"I ate my emergency sandwich in the tenth.", "My legs were asking when the bus leaves.");
+    if (g.won) add("win",3,boss,"The music’s a little louder in there tonight.", "Put a W in the book and hand me tomorrow’s lineup sheet.",
+      "I’m giving the game ball to the whole room.", "I like a clubhouse where everybody wants to talk after the last out.",
+      "Wins like that make the early alarm a little easier.", "We’ll take that one and let the other guys watch the replay.");
+    else add("loss",3,boss,"I’ll wear that one. You get some sleep.", "I’ve got a couple decisions to go over myself.",
+      "It’s quiet in there. Give everybody a minute.", "Nobody needs a speech after that one.",
+      "We’ll go through the tough innings together.", "I hate signing the bottom of a card like that.");
+    const stage = {
+      COL:["Draft rooms want to know what happens after a tough pitch. I watched the next swing.", "My phone’s been buzzing since the first inning. Everybody wants the report.", "I came to see the tools. Stayed to watch the routine."],
+      R:["You’re learning how to play every day. Start by getting some sleep.", "There are no secrets on a back field. I can hear you thinking."],
+      A:["First full season’s a grind. Learn how to pack a good bus pillow.", "I want to see what travels when we leave this park."],
+      "A+":["Double-A scouts ask about adjustments. What did you change today?", "The next level will test that plan with two strikes."],
+      AA:["Up here they’ve got a book on you by the second series.", "Triple-A called for the video. I sent every at-bat."],
+      AAA:["The big club gets this tape before we leave the park.", "When the phone rings, they’ll ask how you handle a short turnaround."],
+      MLB:car.svc<2 ? ["You can stop checking the nameplate. That locker’s yours.", "Save the lineup card. You’ll want it someday.", "Everybody looks up at the third deck the first year."] :
+        ["The young guys watch how you handle nights like this.", "A rookie asked for your cage time. Wants to see how you prepare.", "You’ve seen this league change. What are they trying against you now?"]
+    };
+    add(car.level+(car.svc<2?"early":"late"),3,scout,...stage[car.level]);
+    const answers = {
+      grinder:["I wrote down the pitch I wanted back. It’s on the first page for tomorrow.", "I’ve got time for one question. The cage is still open.", "I want to see the side angle before I tell you how it felt."],
+      quiet:["I’ll call home first. They get the long version.", "I heard the bench. Everything else went quiet.", "I remember the seams better than the score."],
+      clown:["I’d like to thank the person who finally fixed the coffee machine.", "I promised a short interview. How am I doing?", "My agent said to mention the team. Great team. Can I eat now?"],
+      showman:["Did you get my good side? Trick question.", "That front row was giving me a hard time. I love that.", "You hear your name over those speakers and you stand a little taller."]
+    };
+    add("answer",4,"You",...(answers[car.p.personality] || answers.grinder));
+    const history = car.quoteHistory ||= [];
+    // Prefer fresh lines, then the least recently used options if a result repeats.
+    const age = q => history.includes(q.id) ? history.length-history.lastIndexOf(q.id) : Infinity;
+    const freshest = Math.max(...pool.map(age));
+    const eligible = pool.filter(q=>age(q)>=Math.min(54,freshest));
+    const best = Math.max(...eligible.map(q=>q.weight));
+    const choices = eligible.filter(q=>q.weight>=best-(best>=7?0:2));
+    const q = pick(r,choices);
+    history.push(q.id);
+    if (history.length>53) history.shift();
+    return q.speaker+' · “'+q.text+'”';
   }
 
   /* ---------- the background story: it changes with what happens ---------- */

@@ -371,6 +371,7 @@ for(const park of S.parks.PARKS) {
         assert(o.gs.over === !!(o.res.paEnd || o.res.walkoff)); assert.equal(o.gs.them, sc.them); log.push({ ab, inp, res: o.res }); gs = o.gs; }
       assert(gs.over); pas++; C.recordPA(car, sc, gs, log); };
     let majors = 0, farm = 0;
+    const quotes = new Map();
     const scenes = [], events = new Set(), kinds = new Set(), towns = new Set(), covers = new Map();
     while (steps++ < 9000) { const nx = C.next(car); kinds.add(nx.k);
       if (nx.k === "scene") { const s = car.scenes.shift(); scenes.push(typeof s === "string" ? s : s.id); continue; }
@@ -396,7 +397,13 @@ for(const park of S.parks.PARKS) {
       const cap = S.parks.byId[C.moment(car,g).park].capacity;
       assert(g.crowd <= cap && (!g.post || g.crowd >= Math.round(.98*cap)));
       while (g.i < C.PAS) playPA(g);
-      C.finishGame(car);
+      const recap = C.finishGame(car);
+      assert(recap.scouts && !/undefined|NaN/.test(recap.scouts));
+      const wording = recap.scouts.split(" · “").pop().replace(/\d+/g,"#");
+      const lines = quotes.get(car.year) || [];
+      assert(!lines.slice(-12).includes(wording),wording);
+      lines.push(wording);
+      quotes.set(car.year,lines);
       for (const [id,h] of Object.entries(car.coverHistory || {})) {
         if (h.n !== car.n) continue;
         assert(h.count <= 2 && h.n - (covers.get(id) ?? -25) >= 25);
@@ -405,7 +412,10 @@ for(const park of S.parks.PARKS) {
       feat++; C.train(car, ["con", "pow", "eye"][feat % 3]);
       if (car.ready && car.level !== "MLB") { assert(car.ready.pct >= 0 && car.ready.pct <= 150); maxPct = Math.max(maxPct, car.ready.pct); }
       assert(car.fans >= 0 && car.fans <= 100 && car.cash >= 0 && Math.abs(car.chem) <= 3 && Math.abs(car.trust) <= 3, "standing out of range"); }
-    console.log(seed,{majors,farm});
+    const seasons = [...quotes.values()].filter(lines=>lines.length>=54);
+    const distinct = seasons.map(lines=>new Set(lines.slice(0,54)).size);
+    console.log(seed,{majors,farm,distinct});
+    assert(distinct.every(n=>n>=48));
     assert(majors > farm);
     assert.equal(new Set(car.feed.map(p=>p.id)).size,car.feed.length);
     assert(car.feed.length===64 && car.feed.every(p=>!(/undefined|NaN/.test(p.t))));
