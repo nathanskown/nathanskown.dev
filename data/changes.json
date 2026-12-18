@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-18T02:40:10+00:00",
+ "updated": "2026-12-18T04:58:15+00:00",
  "items": [
+  {
+   "at": "2026-12-18T04:57:05+00:00",
+   "msg": "Vary Career postgame quotes by situation, speaker and personality with recent-line history"
+  },
+  {
+   "at": "2026-12-18T04:49:59+00:00",
+   "msg": "Expand Dingers Career with evolving ballparks, promotion stories and full MLB seasons"
+  },
   {
    "at": "2026-12-18T02:39:44+00:00",
    "msg": "Dingers: keep the at-bat side panel inside the screen on laptops"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-17T04:05:09+00:00",
    "msg": "Upgrade Dingers broadcast, player animation, Derby records and site integration"
-  },
-  {
-   "at": "2026-12-17T03:34:20+00:00",
-   "msg": "Refine Dingers player motion and cleats, follow runners through hit results"
-  },
-  {
-   "at": "2026-12-17T03:27:47+00:00",
-   "msg": "Dingers: deep flies score the runner, and stay on screen until they're caught"
   }
  ]
 }
