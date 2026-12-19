@@ -14,7 +14,7 @@ import time
 from datetime import datetime, timezone
 
 from . import jobs, nyse, own13f
-from .net import STATUS, attempt, now_iso, read, redact, write
+from .net import CONFIG, STATUS, attempt, now_iso, read, redact, write
 from .redact import redact_obj
 
 # cron line (as written in refresh-finance.yml) -> jobs. The Cloudflare scheduler sends the same job names.
@@ -83,7 +83,9 @@ def _feeds(status, now):
             f["emptyDays"] = max(0, (now.date() - datetime.fromisoformat(ref[:10]).date()).days)
             f["why"] = ("failing: " + redact(v.get("error") or "")[:120]) if not v.get("ok") else "no items"
         feeds[src] = f
-    status["feeds"] = feeds
+    # a feed taken out of config.json stops being tracked, so the status page doesn't call it empty forever
+    listed = {src for group in CONFIG.get("feeds", {}).values() for src in group}
+    status["feeds"] = {k: v for k, v in feeds.items() if k in listed}
 
 
 def _market_clock(status, now):

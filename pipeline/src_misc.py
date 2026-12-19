@@ -135,7 +135,7 @@ def _when(s):
 
 
 def _https(link):
-    """Feed links sometimes come as plain http:// (Business Wire does); every source the site uses serves https."""
+    """Feed links sometimes come as plain http:// (some press-release feeds do); every source the site uses serves https."""
     link = (link or "").strip()
     return "https://" + link[7:] if link.lower().startswith("http://") else link
 
