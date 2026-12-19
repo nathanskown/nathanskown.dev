@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-18T22:01:58+00:00",
+ "updated": "2026-12-19T11:40:46+00:00",
  "items": [
+  {
+   "at": "2026-12-19T11:40:00+00:00",
+   "msg": "Dingers Career: Round 25 fixes (the season pushes back)"
+  },
   {
    "at": "2026-12-18T22:00:02+00:00",
    "msg": "Redrawn: new six-look art for all 196 albums"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-17T15:25:34+00:00",
    "msg": "Integrate Dingers Career with current broadcast engine, standard batting, mobile portraits, scoring and save recovery"
-  },
-  {
-   "at": "2026-12-17T15:11:23+00:00",
-   "msg": "Dingers Career: the full climb, big league seasons, retirement and the Hall of Fame"
   }
  ]
 }
