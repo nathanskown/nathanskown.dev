@@ -83,7 +83,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:50;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.09) 3px,rgba(0,0,0,0) 4px)}
 @keyframes t-pulse{50%{opacity:.3}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes arrive{from{background:#3a2a12}to{background:#0a0704}}
+/* New-headline flash. #3a2a12, plus the amber text glow axe counts as background, put the dim time and source text under 4.5:1 (about 3.6:1 at the start). #120c05 stays above 4.5:1 for the whole fade. */
+@keyframes arrive{from{background:#120c05}to{background:#0a0704}}
 @media (max-width:760px){
 .t-hide-sm{display:none !important}
 .t-fbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-left:8px}
@@ -411,7 +412,7 @@ body.has-tape{padding-bottom:34px}
 .t .fd-topic{font-size:var(--fs-sm);letter-spacing:calc(.1em*var(--ls,1));text-transform:uppercase;color:var(--dim2)}
 
 /* small text gets a light glow (sharper); headlines and big numbers keep the full one */
-/* #A87933 on the headline row (#241a0c) is 4.43:1. One step lighter clears 4.5:1 without a new color. */
+/* #A87933 on a resting headline row is about 4.4:1. One step lighter clears 4.5:1. The new-item flash is darkened separately so this text stays clear while the row is lit. */
 .t [style*="#A87933"]{color:#AA7A33 !important}
 /* links inside a sentence are underlined, so they are not told apart by color alone (WCAG 1.4.1) */
 .t :is(p,li,.s-note,.s-empty) a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
