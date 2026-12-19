@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-19T11:40:46+00:00",
+ "updated": "2026-12-19T11:47:17+00:00",
  "items": [
+  {
+   "at": "2026-12-19T11:46:14+00:00",
+   "msg": "NHL power-play ice time: use the query shape the NHL stats API now requires"
+  },
   {
    "at": "2026-12-19T11:40:00+00:00",
    "msg": "Dingers Career: Round 25 fixes (the season pushes back)"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-17T15:34:49+00:00",
    "msg": "Animate Career ceremonies, replay scrapbook milestones and vary stadium attendance"
-  },
-  {
-   "at": "2026-12-17T15:25:34+00:00",
-   "msg": "Integrate Dingers Career with current broadcast engine, standard batting, mobile portraits, scoring and save recovery"
   }
  ]
 }
