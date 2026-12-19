@@ -620,7 +620,6 @@
     body().innerHTML = `${head(ev.title, "Decision")}
       <p class="cr-lead">${esc(ev.text)}</p>
       ${castIn(ev.text)}
-      ${ev.story ? para(car.crew.mgr+" · "+C.manager(car).line):""}
       ${ev.story ? chips() : ""}
       <div class="cr-list">${ev.choices.map(([k, l, nt]) => `<button type="button" class="cr-opt" data-a="choose" data-id="${ev.id}" data-v="${k}"><b>${esc(l)}</b><small>${esc(nt)}</small></button>`).join("")}</div>`;
     paint(ev.id, ev.title);
@@ -852,7 +851,7 @@
     }
     body().innerHTML = `${head("Pick your club", `Pick ${d.pick} · ${C.roundWord(d.round)}`)}
       <p class="cr-lead">Choose the club that drafts you. You'll climb its real minor league teams.</p>
-      <div class="cr-row"><button type="button" class="cr-btn" data-a="draftLuck">Let the draft decide</button><small class="cr-note">${esc(C.draftClubs(car).map((id) => TM.byId[id] ? TM.byId[id].name : id).join(", "))} have called the most. One of them takes you.</small></div>
+      <div class="cr-row"><button type="button" class="dg-cta" data-a="draftLuck">Let the draft decide</button><small class="cr-note">${esc(C.draftClubs(car).map((id) => TM.byId[id] ? TM.byId[id].name : id).join(", "))} have called the most. One of them takes you.</small></div>
       <div class="dg-teams cr-clubs" role="group" aria-label="Clubs">${C.CLUBS.map((id) => { const t = TM.byId[id]; return `<button type="button" class="dg-team" data-a="club" data-v="${id}" style="--a:${A.fillOf(t.a)};--b:${t.b}" aria-label="${esc(`${t.city} ${t.name}`.trim())}"><b>${id}</b><small>${esc(t.name)}</small></button>`; }).join("")}</div>`;
   }
 

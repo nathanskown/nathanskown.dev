@@ -580,8 +580,12 @@
     return l;
   }
   // simulate whole games you don't play (between featured games). Returns their line and each game's result
+  // games of the current simulated stretch not yet on the league calendar (they're dated after the stretch)
+  let simUndated = 0;
   function simGames(car, n, tag) {
     const tot = blank(); let w = 0; const res = [], boxes = [];
+    const outer = simUndated; simUndated += n;
+    try {
     for (let i = 0; i < n; i++) {
       // Bring the next appearance forward. The schedule spreads deferred dates
       // over later gaps, except in the final series where no spare slot exists.
@@ -590,6 +594,8 @@
         [500,1000,1500,2000,2500,3000,3500].includes(car.mlb.h+tot.h+1)))break;
       const r = rnd(`${car.seed}|bg|${car.year}|${car.level}|${car.season.played}|${car.n}|${tag || ""}|${i}`);
       const str = car.league ? W.byId(car.league, car.league.us).str : 0.5;
+      const benched = tag === "gap" && car.level === "MLB" && car.season.bench && rnd(`${car.seed}|bench|${car.year}|${car.n}|${i}`)() < BENCH_SKIP;
+      if (benched) { const won = r() < str; if (won) w++; res.push(won); boxes.push({won,line:null}); continue; }
       if (car.injury && car.injury.rest) { car.injury.games--; if (car.injury.games <= 0) healed(car); const won = r() < str; if (won) w++; res.push(won); boxes.push({won,line:null}); continue; }
       const g = blank(); g.g = 1;
       const pas = r() < 0.4 ? 5 : 4;
@@ -602,6 +608,7 @@
       if (won) w++; res.push(won); boxes.push({won,line:scratch ? null : g});
       if (car.injury && car.injury.through) { car.injury.games--; if (car.injury.games <= 0) healed(car); }
     }
+    } finally { simUndated = outer; }
     return { line: tot, w, l: res.length - w, res, boxes };
   }
   // Two long series at the one-third marks fill out the 162-game schedule.
@@ -623,7 +630,7 @@
       }
       const remaining = car.season.feat - car.season.played;
       const available = car.season.longYear
-        ? Math.max(0,(car.season.bigLeague || car.league).total - car.league.day - remaining - 3)
+        ? Math.max(0,(car.season.bigLeague || car.league).total - car.league.day - simUndated - remaining - 3)
         : (remaining - 1) * betweenGames(car);
       if (severity > .88 && available >= 15) {
         const days = Math.min(available, 15 + Math.floor(roll()*16));
@@ -808,7 +815,7 @@
     if (["1B", "2B", "3B", "HR"].every((k) => kinds.includes(k))) { trophy(car, "cycle"); news(car, `THE CYCLE. ${car.p.name} hits for the cycle: single, double, triple and homer in one night.`, "big", "sunny"); L.memory(car, `cycle${car.n}`, { kind: "mile", title: "The cycle", head: "Single, double, triple, homer", text: `Against the ${g.opp}. The official scorer double-checked. Then triple-checked.`, gold: true }); }
     // player of the week: a big stretch over the last three featured games
     const l3 = car.season.games.slice(-3), h3 = l3.reduce((a, x) => a + x.h, 0), hr3 = l3.reduce((a, x) => a + x.hr, 0);
-    if (!g.post && l3.length === 3 && (h3 >= 7 || hr3 >= 3) && !(car.cool.potw > car.n)) { car.cool.potw = car.n + 16; award(car, `${lv === "MLB" ? W.LG[car.club] : LV[lv].name} Player of the Week`, "potw"); }
+    if (!g.post && l3.length === 3 && (h3 >= 7 || hr3 >= 3) && !(car.cool.potw > car.n) && !car.season.potw) { car.cool.potw = car.n + 16; car.season.potw = 1; award(car, `${lv === "MLB" ? W.LG[car.club] : LV[lv].name} Player of the Week`, "potw"); }
     // the All-Star break, halfway through a minor league season
     if (pro && lv !== "MLB" && car.season.played === 10 && !car.season.debut) {
       const s = slash(car.season.byLevel[lv] || blank());
@@ -1314,10 +1321,29 @@
 
     if (to === "MLB" && !car.season.longYear && car.season.feat === 24) car.league.total = 93;
   }
+  // The new-player protection keeps the roster spot, not the everyday job: after one full big league season,
+  // a protected hitter under a .580 OPS sits a lot of the games until the bat comes back
+  const BENCH_SKIP = 0.5;
+  function benchCheck(car, me, s) {
+    const se = car.season;
+    if (car.mlbRunway <= 0) { se.bench = 0; return; }
+    // this season once there's a sample, else how last season ended in the big leagues
+    const prev = (car.seasons[car.seasons.length - 1] || {}).byLevel?.MLB;
+    const ops = me.pa >= 100 ? s.ops : prev && prev.pa >= 150 ? slash(prev).ops : null;
+    if (ops == null) return;
+    const before = (car.mlb.pa || 0) - me.pa;
+    if (!se.bench && before >= 450 && ops < 0.58) {
+      se.bench = 1;
+      if (!se.benchNews) { se.benchNews = 1; news(car, `${car.p.name} loses the everyday job. Manager ${car.crew.mgr}: "The locker stays yours. The lineup card has to be earned." Starts come every other day until the bat wakes up.`, "story", "marv"); }
+    } else if (se.bench && me.pa >= 100 && s.ops >= 0.62) {
+      se.bench = 0; news(car, `${car.p.name} is back in the lineup every day.`, "story", "marv");
+    }
+  }
   // a big leaguer who can't buy a hit gets sent to Triple-A to find it (once a season, never in October)
   function optionDown(car) {
     const se = car.season, me = se.byLevel.MLB || blank(), s = slash(me), recentG = se.games.filter((x) => x.lv === "MLB").slice(-8);
     const cold = recentG.length >= 8 && recentG.reduce((a, x) => a + x.h, 0) / Math.max(1, recentG.reduce((a, x) => a + x.ab, 0)) < 0.17;
+    benchCheck(car, me, s);
     if (car.mlbRunway > 0 || se.optioned || car.lvGames < 10 || me.pa < 70 || !(s.ops < 0.56 || (cold && s.ops < 0.62)) || se.played >= se.feat - 2) return null;
     if (car.options == null) car.options = 3;
     if (car.options <= 0) { if (!se.onNotice) { se.onNotice = 1; news(car, `${car.p.name} is out of minor league options. The club can't send ${car.p.name} down anymore: hit, or face the winter.`, "story", "marv"); } return null; }
@@ -1420,7 +1446,9 @@
         award(car, `${lg} All-Star`, "allstarMLB"); car.scenes.push({ id: "allstar", mlb: true });
         if (!car.book.some((m) => m.id === "allstarMLB")) L.memory(car, "allstarMLB", { kind: "award", title: "Big league All-Star", head: `${car.p.name}, ${lg} All-Star`, text: "A locker between two players you had posters of. You tried to play it cool. You did not play it cool.", stats: `${f3(s.avg)} AVG · ${(se.byLevel.MLB || blank()).hr} HR`, gold: true });
       }
-      if((se.byLevel.MLB?.hr||0)>=12 || car.awards.some(a=>a.y===car.year&&/All-Star/.test(a.name)))
+      // eight hitters get the call: the league's top home run hitters at the break (15 or more), or an All-Star with 18
+      const dHR = se.byLevel.MLB?.hr || 0, dStar = car.awards.some(a=>a.y===car.year&&/All-Star/.test(a.name));
+      if((top("hrRank", 8) && dHR >= 15) || (dStar && dHR >= 18))
         car.pending.push({id:"summer",title:"Summer Derby invitation",text:((n)=>n===1?"Your first invitation. ":n===2?"Back again. ":`Invitation number ${n}. `)(car.derbyInv=(car.derbyInv||0)+1)+"Eight hitters. Three rounds. Five pitches per round, then equal extra chances. Your season stats stay separate.",choices:[["sim","Simulate tournament","Follow the bracket"],["play","Play Derby","Step in for each pitch"],["pass","Decline","Take the break"]]});
     }
     return Lb;

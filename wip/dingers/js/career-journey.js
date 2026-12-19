@@ -122,6 +122,9 @@
     const k=/^K/.test(res.kind)?"K":!Number.isFinite(res.spray)?"unknown":res.spray< -15?"pull":res.spray>15?"opposite":"center";
     const z=c.zones||={pull:0,center:0,opposite:0,K:0,unknown:0};
     z[k]++;
+    // this season's count, for scouting notes (the spray report keeps the career total)
+    if(!c.zonesY||c.zonesY.year!==c.year) c.zonesY={year:c.year,pull:0,center:0,opposite:0,K:0,unknown:0};
+    c.zonesY[k]++;
     if(res.kind==="HR"&&res.dist) c.longShots=[...(c.longShots||[]),res.dist].sort((a,b)=>b-a).slice(0,5);
   }
   // Approximate city centers for major league stops. Never bridge missing legs.
@@ -206,8 +209,8 @@
       }
     }
     const seen=c.scoutSeen||(c.scoutSeen=[]);
-    if(c.zones&&!(c.n%13)&&(s.scoutN||0)<2&&!seen.includes(rc.opp)){
-      const z=c.zones;
+    if(c.zonesY&&c.zonesY.year===c.year&&!(c.n%13)&&(s.scoutN||0)<2&&!seen.includes(rc.opp)){
+      const z=c.zonesY;
       const best=["pull","center","opposite"].sort((a,b)=>z[b]-z[a])[0];
       if(z[best]>=5){ s.scoutN=(s.scoutN||0)+1; seen.push(rc.opp); }
       if(z[best]>=5) C.news(c,rc.opp+" scouting notes · "+z[best]+" measured balls to "+({pull:"the pull side",center:"center",opposite:"the opposite field"})[best]+". The bench is talking about shading that way.","story");

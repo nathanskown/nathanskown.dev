@@ -169,6 +169,18 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - Rival desk: big league hits at 100 and every 500; in the minors "has N hits this season", every 100, at least 45 games apart. Rookie-ball rival games stay inside one complex league.
 - Feed likes are whole numbers. Scouting notes: twice a season at most, never the same opponent twice. The Summer Derby invitation counts your invitations.
 
+## Round 25 fixes (the season pushes back)
+- Injured-list stints near the end of a big league season count the simulated games not yet dated, so a
+  season never runs past game 162 (`simUndated` in `simGames`).
+- The new-player protection keeps the roster spot, not the everyday job: after one full big league season
+  (450+ PA before this one), a protected hitter under a .580 OPS sits half the simulated games until the OPS
+  is back to .620 (`benchCheck`, `BENCH_SKIP`). About 500 PA a year instead of about 650.
+- Summer Derby: only the league's top 8 home run hitters at the break with 15+, or an All-Star with 18+.
+- Player of the Week: at most once a season (`car.season.potw`).
+- Scouting notes count this season's balls (`c.zonesY`); the spray report keeps the career total.
+- The manager's catchphrase no longer sits under every story card; practice-field drills drop the
+  personality answer; "Let the draft decide" uses `dg-cta`.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

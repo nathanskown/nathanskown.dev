@@ -282,7 +282,8 @@
     car.cool.anyEvent = car.n + 1; // never two games in a row
     car.seen[e.id] = 1; car.cool[e.id] = car.n + (e.cd || 999); times[e.id] = (times[e.id] || 0) + 1; atLv[e.id] = car.level;
     const [label,detail] = replies[car.p.personality] || replies.grinder;
-    m.choices = [...m.choices,["persona",(PERSONALITY[car.p.personality] || PERSONALITY.grinder).name+" · "+label,detail]];
+    // practice-field drills keep their two answers: a speech at a drill makes no sense
+    if (!e.id.startsWith("field")) m.choices = [...m.choices,["persona",(PERSONALITY[car.p.personality] || PERSONALITY.grinder).name+" · "+label,detail]];
     car.pending.push({ id: e.id, story: true, title: m.title, text: m.text, choices: m.choices, data: m.data });
   }
   function resolve(car, ev, k, H, r) {

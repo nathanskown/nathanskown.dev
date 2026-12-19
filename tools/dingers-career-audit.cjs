@@ -14,7 +14,8 @@ for(const [i,pos] of ["C","2B","LF","CF","1B","SS"].entries()){
     const nx=C.next(car);
     if(nx.k==="choice" && nx.ev.story){
       events.add(nx.ev.id);
-      assert(nx.ev.choices.some(x=>x[0]==="persona"));
+      // practice-field drills keep their two answers; every other story offers the personality answer
+      assert.equal(nx.ev.choices.some(x=>x[0]==="persona"),!/^field/.test(nx.ev.id),nx.ev.id);
       const j=Math.floor(roll()*nx.ev.choices.length);
       // Autopilot resolves the first story choice.
       nx.ev.choices.unshift(...nx.ev.choices.splice(j,1));
