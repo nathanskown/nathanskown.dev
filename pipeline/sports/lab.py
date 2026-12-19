@@ -951,15 +951,24 @@ def job_cfbdportal():
     return out
 
 
+# ---------------------------------------------------------------- NHL stats REST time-on-ice query
+def _toi_query(d0, d1, limit, start):
+    """Query string for the NHL stats time-on-ice report between two dates (inclusive). Since Dec 17 2026 the API only
+    answers the exact shape nhl.com sends: a fact filter, and the date range written upper bound first with a time of
+    day (anything else is a 400 "Unsupported request")."""
+    return {"isAggregate": "false", "isGame": "true", "limit": str(limit), "start": str(start),
+            "sort": '[{"property":"gameId","direction":"ASC"},{"property":"playerId","direction":"ASC"}]',
+            "factCayenneExp": "gamesPlayed>=1",
+            "cayenneExp": f'gameDate<="{d1} 23:59:59" and gameDate>="{d0}" and gameTypeId=2'}
+
+
 # ---------------------------------------------------------------- NHL power-play time probe
 def job_nhlpp():
     """What the NHL API offers for power-play ice time per player per game: the stats REST time-on-ice report for one
     date, and one gamecenter box score's skater keys. Saved under lab/_probe for a look before anything is built."""
     out = {}
     try:
-        d = get("https://api.nhle.com/stats/rest/en/skater/timeonice",
-                {"isAggregate": "false", "isGame": "true", "limit": "5", "start": "0",
-                 "cayenneExp": 'gameDate<="2025-11-15" and gameDate>="2025-11-15" and gameTypeId=2'})
+        d = get("https://api.nhle.com/stats/rest/en/skater/timeonice", _toi_query("2025-11-15", "2025-11-15", 5, 0))
         out["timeonice"] = _trim(d)
     except Exception as e:
         out["timeonice"] = f"error: {e}"[:300]
@@ -997,10 +1006,7 @@ def nhl_pptoi(year, budget_s=None):
             continue
         start = 0
         while True:
-            d = get("https://api.nhle.com/stats/rest/en/skater/timeonice",
-                    {"isAggregate": "false", "isGame": "true", "limit": "100", "start": str(start),
-                     "sort": '[{"property":"gameId","direction":"ASC"},{"property":"playerId","direction":"ASC"}]',
-                     "cayenneExp": f'gameDate>="{d0.isoformat()}" and gameDate<="{d1.isoformat()}" and gameTypeId=2'})
+            d = get("https://api.nhle.com/stats/rest/en/skater/timeonice", _toi_query(d0.isoformat(), d1.isoformat(), 100, start))
             rows = d.get("data") or []
             for r in rows:
                 g = store["g"].setdefault(str(r.get("gameId")), {})
