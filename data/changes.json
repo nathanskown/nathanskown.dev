@@ -1,9 +1,17 @@
 {
- "updated": "2026-12-19T14:41:18+00:00",
+ "updated": "2026-12-19T14:41:39+00:00",
  "items": [
   {
    "at": "2026-12-19T14:35:01+00:00",
    "msg": "Dingers Career: standings, rating caps, October look, cleaner Derby"
+  },
+  {
+   "at": "2026-12-19T14:34:20+00:00",
+   "msg": "Darken the new-headline flash so the time and source stay readable."
+  },
+  {
+   "at": "2026-12-19T14:28:33+00:00",
+   "msg": "Name earnings 8-K links so the visible text is in the accessible name"
   },
   {
    "at": "2026-12-19T14:27:22+00:00",
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-17T21:30:41+00:00",
    "msg": "Dingers: scoreboard call, Stats calendar archive, Locker feats, Career mentoring"
-  },
-  {
-   "at": "2026-12-17T20:44:57+00:00",
-   "msg": "Keep three independent Dingers careers with per-player backups and restart"
-  },
-  {
-   "at": "2026-12-17T20:39:39+00:00",
-   "msg": "Round 22: refine Career stories, injuries, crowds, runners and mobile navigation"
   }
  ]
 }
