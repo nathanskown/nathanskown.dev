@@ -114,7 +114,8 @@ class Component extends DCLogic {
       var today = u.date === todayIso, done = u.status === 'pending' || F.reportPassed(u.date, u.when);
       return { date: F.day(u.date) + (today ? ' · Today' : ''), t: u.sym, href: 'Main.dc.html?sym=' + u.sym, n: u.name, sector: u.sector || '—',
         when: done ? (u.release ? 'Release out · EPS pending' : 'Reported · results pending') : (u.when === 'BMO' || u.when === 'AMC' ? u.when : 'Time not given'),
-        release: done && u.release ? u.release : '', releaseLabel: 'Read ' + u.sym + '’s results release (SEC 8-K)', eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
+        // the name has to include the visible "8-K" outside parentheses: axe drops text in parentheses, so "(SEC 8-K)" did not count
+        release: done && u.release ? u.release : '', releaseLabel: '8-K, read ' + u.sym + '’s results release', eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
         nEst: u.nEst ? String(u.nEst) : '—', mcap: F.money(u.mcap, 0), rowStyle: 'text-align: right;' + (today ? ' background: #261C0C;' : '') };
     });
     var subtitle = st.err ? 'Earnings data is not available yet. The first daily refresh fills it in.' : (E.updated ? (P.reported || 0) + ' of ' + (P.total || 500) + ' S&P 500 companies have reported ' + (season.label || '') + ' results. ' + (S.n ? F.n(S.beatPct, 0) + '% of the ' + S.n + ' with a consensus estimate beat it' + (S.inline ? ', ' + S.inline + ' matched it' : '') + '; the median surprise is ' + F.pct(S.medSurprise, 1) + ' (Nasdaq consensus basis).' : 'The season is just getting started.') : 'Loading the season…');
