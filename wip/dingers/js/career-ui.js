@@ -312,7 +312,7 @@
   }
   function boxes(rows) {
     if (!rows?.length) return "";
-    return `<details class="cr-box cr-journal"><summary>Game log · ${rows.length} games</summary>${rows.map(b=>{
+    return `<details class="cr-box cr-journal"><summary>Game log · ${rows.length} game${rows.length === 1 ? "" : "s"}</summary>${rows.map(b=>{
       const l=b.line;
       const play = !l ? "Rest day" : l.hr ? `${l.hr} HR` : l.t ? "Triple" : l.d ? "Double" : l.rbi ? `${l.rbi} RBI` : l.h ? `${l.h} hits` : l.bb ? "Walked" : l.k ? `${l.k} K` : "Held hitless";
       return `<details><summary>${b.won?"W":"L"} ${esc(b.opp)} · ${play}</summary><p>${esc(b.year)} · ${esc(b.level)}${b.day?" · Game "+esc(b.day):""}${b.score?" · "+esc(b.score):""}${b.session?" · "+esc(b.session):""}${b.simulated?" · Simulated":""}</p>
@@ -397,17 +397,19 @@
   const para=x=>`<p class="cr-note">${esc(x)}</p>`;
   function summer(){
     const d=car.summer;
-    body().innerHTML=head("Summer Derby","Round "+d.round+" of 3")+para(d.names[0]+" vs. "+d.names[1])+
-      para(d.hr+" HR · "+d.pitches+" pitches · "+(d.tie!=null?"Tied! One more each.":"Five pitches each. Takes count."))+
-      action("summerBat","","Step in")+action("summerSim","","Simulate the rest")+
-      d.names.map((x,i)=>i%2?"":para(x+" vs. "+d.names[i+1])).join("")+d.results.map(para).join("");
+    const rd=["Quarterfinal","Semifinal","Final"][d.round-1]||"Round "+d.round, hr=d.hr+" homer"+(d.hr===1?"":"s");
+    const where=d.tie!=null?`Tied at ${hr}. One more pitch each.`:d.pitches?`${hr} after ${d.pitches} of 5 pitches. A pitch you take still counts.`:"Five pitches. A pitch you take still counts.";
+    body().innerHTML=head("Summer Derby",rd+" · round "+d.round+" of 3")+`<p class="cr-lead">You vs. ${esc(d.names[1])}</p>`+para(where)+
+      `<button type="button" class="dg-cta" data-a="summerBat">${d.pitches||d.tie!=null?"Next pitch":"Step in"}</button>`+action("summerSim","","Simulate the rest")+
+      (d.names.length>2?`<h3 class="cr-h3">The other matchups</h3>`+d.names.map((x,i)=>i%2||!i?"":para(x+" vs. "+d.names[i+1])).join(""):"")+
+      (d.results.length?`<h3 class="cr-h3">Results</h3>`+d.results.map(para).join(""):"");
   }
   const identities=["Slugger","Technician","Complete hitter"], roles=["Showman","Mentor"];
   function journey(){
     const c=car,p=c.plan;
     if(tab==="player") return fold(p?"Training · "+p.left+" left":"Three-game training plan",
       para("Replaces manual training for three featured games. Pauses during injury. Ratings affect simulations only.")+
-      (p?para(p.k+" started at "+p.before)+action("plan","","Cancel plan"):C.TRAIN.slice(0,4).map(([k,t])=>action("plan",k,t)).join("")))+
+      (p?para(p.k+" started at "+p.before)+action("plan","","Cancel plan"):C.TRAIN.slice(0,4).map(([k,t])=>C.maxed(c,k)?`<button type="button" class="dg-btn" disabled aria-disabled="true">${esc(t)} · Maxed (${Math.round(c.cap[k])})</button>`:action("plan",k,t)).join("")))+
       (c.n<80?"":fold("Playing identity · "+(c.identity||"Choose"),para("Select a stat to follow and an optional clubhouse role.")+identities.concat(roles).map(x=>action("identity",x,x===c.identity||x===c.publicRole?x+" ✓":x)).join("")))+
       fold("Who gets the call?",["a friend","family","a mentor"].map(x=>action("support",x,c.support===x?x+" ✓":x)).join(""));
     if(tab==="club") return fold("Clubhouse bonds",para("Trust "+c.trust.toFixed(1)+" · Chemistry "+c.chem.toFixed(1)+" · −3 to +3, neutral at zero")+
@@ -513,6 +515,7 @@
     const down = (pr && pr.down) || (g.option && g.option.down);
     body().innerHTML = `${head(g.won ? "Win" : "Loss", `${g.label ? g.label + " · " : ""}Final${g.extra ? ` in ${g.extra}` : ""}${g.walkoff ? " · walk-off" : ""}`)}
       <p class="cr-score"><span>${g.home ? "vs" : "at"} ${esc(g.opp)}</span> <b>${g.us}</b><span class="cr-dash">–</span><b>${g.them}</b></p>
+      ${ser ? (() => { const s = car.post && car.post.series.slice().reverse().find((x) => x.a === car.club || x.b === car.club); return s ? P.octoberArt(car, s, { champ: ser.over && ser.won && s.round === 3, out: ser.over && !ser.won }) : ""; })() : ""}
       ${ser ? `<p class="cr-promo${ser.over && !ser.won ? " is-out" : ""}">${esc(ser.name)}: ${ser.over ? (ser.won ? `you win it, ${ser.wa}-${ser.wb}` : `eliminated, ${ser.wa}-${ser.wb}`) : ser.wa === ser.wb ? `tied ${ser.wa}-${ser.wb}` : ser.wa > ser.wb ? `you lead ${ser.wa}-${ser.wb}` : `you trail ${ser.wa}-${ser.wb}`}</p>` : ""}
       <p class="cr-season"><b>You:</b> ${esc(P.lineWord(Ln))}</p>
       ${hl ? `<p class="cr-headline">${esc(hl.t)}<small>${esc(L.REPORTERS[hl.by] ? L.REPORTERS[hl.by].name : "")}</small></p>` : ""}
@@ -526,7 +529,7 @@
       ${g.deal ? `<p class="cr-warn">Traded to the ${esc(P.clubFull(g.deal.to))}.</p>` : ""}
       ${pr && pr.stay && car.ready ? `<p class="cr-note">Promotion readiness: ${car.ready.pct}%${car.ready.hist.length > 1 ? ` (${car.ready.pct >= car.ready.hist[car.ready.hist.length - 2] ? "up" : "down"} from ${car.ready.hist[car.ready.hist.length - 2]}%)` : ""}.</p>` : ""}
       ${g.drill?para(g.drill):""}${g.drill || C.next(car).k !== "schedule" ? `<button type="button" class="dg-cta" data-a="go">Continue</button>` : `<h3 class="cr-h3">Before the next game: pick a focus</h3>
-      <div class="cr-grid2" role="group">${C.TRAIN.filter(([k]) => !(k === "lead" && car.level === "COL")).map(([k, n, note]) => `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`}`;
+      <div class="cr-grid2" role="group">${C.TRAIN.filter(([k]) => !(k === "lead" && car.level === "COL")).map(([k, n, note]) => C.maxed(car, k) ? `<button type="button" class="cr-opt" disabled aria-disabled="true"><b>${n} · Maxed</b><small>At your ceiling of ${Math.round(car.cap[k])}. Training it adds nothing.</small></button>` : `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`}`;
     const h = $("crH"); if (h) h.focus({ preventScroll: true });
   }
   // sim featured games until something worth stopping for: a choice, an offer, a move, the end of the season
@@ -678,9 +681,12 @@
   }
   function renderPostEnd() {
     const P0 = car.post, won = P0 && P0.champ === car.club, pl = car.season.postLine || C.blank();
+    const last = P0 && P0.series.slice().reverse().find((x) => x.a === car.club || x.b === car.club);
     body().innerHTML = `${head(won ? "World champions" : "October's over", `${car.year} postseason`)}
+      ${P.octoberArt(car, last, { champ: won, out: !won, title: won ? `${car.year} champions` : `${car.year} postseason` })}
       <p class="cr-lead">${won ? `The ${esc(P.clubFull(car.club))} win the World Series.` : P0 && P0.champ ? `The ${esc(P.clubFull(P0.champ))} won it all this year.` : "The season's done."}</p>
       <p class="cr-season">You in October: ${esc(P.lineWord(pl))}</p>
+      ${P.postPath(car)}
       <button type="button" class="dg-cta" data-a="postEnd">On to the winter</button>`;
   }
   function renderWinter() {
@@ -982,7 +988,7 @@
       return render();
     }
     if(["plan","support","identity","favorite"].includes(a)){
-      if(a==="plan") car.plan=v?{k:v,left:3,before:car.r[v].toFixed(1)}:null;
+      if(a==="plan") car.plan=v&&!C.maxed(car,v)?{k:v,left:3,before:car.r[v].toFixed(1)}:null;
       if(a==="support") car.support=v;
       if(a==="identity") car[roles.includes(v)?"publicRole":"identity"]=v;
       if(a==="favorite") car.favorite=v;
@@ -992,10 +998,13 @@
       body().scrollTop=top;return;
     }
     if (a === "train") {
+      if (C.maxed(car, v)) return render();
       const value = () => v==="spd" ? car.r.spd : L.dev(car,v==="eye" ? "dis" : v);
-      const before = value();
+      const before = value(), raw = car.r[v];
       C.train(car, v);
-      note = v==="rest" ? "Rest day · Recovery work complete" : `${C.TRAIN.find(x=>x[0]===v)[1]} training · ${before.toFixed(1)} → ${value().toFixed(1)}`;
+      const nm = C.TRAIN.find(x=>x[0]===v)?.[1];
+      // the scouts' number stops at 80; when it's there, show what the work did to the simulated rating
+      note = v==="rest" ? "Rest day · Recovery work complete" : before >= 80 && value() >= 80 && raw != null ? `${nm} training · 80 on the scouts' scale (the top) · simulated ${nm.toLowerCase()} ${raw.toFixed(1)} → ${car.r[v].toFixed(1)}${C.maxed(car, v) ? " · ceiling reached" : ""}` : `${nm} training · ${before.toFixed(1)} → ${value().toFixed(1)}${C.maxed(car, v) ? " · ceiling reached" : ""}`;
       view = null; save(); return render();
     }
     if (a === "go") { view = null; return render(); }

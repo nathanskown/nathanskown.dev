@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const base = "../wip/dingers/js/";
 const C = require(base+"career.js"), S = require(base+"sim.js"), L = require(base+"career-life.js");
 const runs=[], starts=new Set();
-let years=0,recalls=0,max=0;
+let years=0,recalls=0,max=0,personaN=0,storyN=0;
 for(const [i,pos] of ["C","2B","LF","CF","1B","SS"].entries()){
   const seed="story-check-"+i, roll=S.rng(seed);
   const c=C.newCareer({seed,name:"River Vale",pos,style:["contact","balanced","power","speed"][i%4],
@@ -14,8 +14,9 @@ for(const [i,pos] of ["C","2B","LF","CF","1B","SS"].entries()){
     const nx=C.next(car);
     if(nx.k==="choice" && nx.ev.story){
       events.add(nx.ev.id);
-      // practice-field drills keep their two answers; every other story offers the personality answer
-      assert.equal(nx.ev.choices.some(x=>x[0]==="persona"),!/^field/.test(nx.ev.id),nx.ev.id);
+      // the personality answer shows only where it fits, never at practice-field drills
+      if(/^field/.test(nx.ev.id)) assert(!nx.ev.choices.some(x=>x[0]==="persona"),nx.ev.id);
+      if(nx.ev.choices.some(x=>x[0]==="persona")) personaN++; storyN++;
       const j=Math.floor(roll()*nx.ev.choices.length);
       // Autopilot resolves the first story choice.
       nx.ev.choices.unshift(...nx.ev.choices.splice(j,1));
@@ -50,6 +51,8 @@ for(const [i,pos] of ["C","2B","LF","CF","1B","SS"].entries()){
 }
 const common=[...runs[0]].filter(id=>runs.every(s=>s.has(id))).length;
 const observed=new Set(runs.flatMap(s=>[...s])).size;
-console.log({common,observed,overlap:common/observed,years,recalls,max,starts:starts.size});
+console.log({common,observed,overlap:common/observed,years,recalls,max,starts:starts.size,persona:personaN+"/"+storyN});
+// a personality answer on some stories, not on every one
+assert(personaN>0 && personaN<storyN*0.6);
 assert(common/observed<.4 && starts.size===6);
 assert.equal(L.BRANDS.length,20);

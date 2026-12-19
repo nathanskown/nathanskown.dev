@@ -1479,3 +1479,18 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-art.is-pan { animation: crPan 16s ease-in-out infinite alternate; transform-origin: 50% 60%; }
 @keyframes crPan { from { transform: scale(1.06) translateX(-2%); } to { transform: scale(1.06) translateX(2%); } }
 @media (prefers-reduced-motion: reduce) { .cr-art.is-pan { animation: none; transform: none; } }
+/* Career: October's road to the title */
+.cr-path { margin: 0 0 4px; padding: 0; list-style: none; display: grid; gap: 6px; }
+.cr-path li { display: grid; gap: 2px; padding: 8px 10px 8px 12px; border-radius: 8px; border-left: 3px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .04); font-size: var(--fs-sm); line-height: 1.35; color: var(--dim); }
+.cr-path li b { font: 800 var(--fs-sm)/1.2 var(--display); text-transform: uppercase; letter-spacing: calc(.08em*var(--ls,1)); color: var(--ink); }
+.cr-path li.is-now { border-left-color: var(--gold); background: rgba(255, 210, 87, .1); color: var(--ink); }
+.cr-path li.is-won { border-left-color: var(--good); color: #b9f5cd; }
+.cr-path li.is-lost { border-left-color: var(--bad); color: #ffc2bd; }
+/* Career: a maxed rating's training button */
+.cr-opt:disabled, .cr-journal .dg-btn:disabled { border-style: dashed; background: transparent; color: var(--dim); }
+.cr-opt:disabled b { color: var(--gold); }
+/* Career's Summer Derby: no inning, team scores, outs, count or points. The tag says the round, pitch and homers */
+[data-summer="1"] :is(.dg-bug, .dg-matchup, .dg-pstrip, .dg-pts, .dg-dots) { display: none !important; }
+[data-summer="1"] .dg-panel > :is(.dg-odds, .dg-lbl, .dg-sits, .dg-legend, .dg-sitq), [data-summer="1"] .dg-sw { display: none !important; }
+[data-summer="1"] .dg-go { grid-template-columns: 1fr; }
+[data-summer="1"] .dg-r-pts { display: none !important; }

@@ -181,6 +181,20 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - The manager's catchphrase no longer sits under every story card; practice-field drills drop the
   personality answer; "Let the draft decide" uses `dg-cta`.
 
+## Round 26 (owner requests, Dec 19)
+- Personality answer ("Clubhouse clown · Break the tension" and the others) shows only on stories whose title fits
+  that personality (`FITS` in career-story.js): about 1 in 4 story cards instead of every one.
+- Standings: the Career home screen shows your division (majors) or your farm league plus the big league club's
+  division (`C.parentLeague`, rebuilt from the seed, never saved). The Stats → League pane shows it too.
+- Rating ceilings: `C.maxed` (a rating at its own ceiling, never above 80). Training buttons, the three-game plan and
+  the skill tree show "Maxed" and won't spend on it; the skill tree also refuses points within half a point of 80.
+- October: every postseason game was already played one at a time (with "Sim this game"). New: a drawn October park
+  (`ART.october`: bunting, the round on a banner, series lights per team, confetti and a cup for champions) on the
+  home screen, each postseason result and the end-of-October screen, plus a "Road to the title" list.
+- Career's Summer Derby hides the game scoreboard, count, outs, pitch-guess and swing-type controls and the per-pitch
+  points (`data-summer` in app.js and dingers.css); the tag reads round, pitch and homers. The Derby screen text reads
+  "You vs. …", with the other matchups and results below.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

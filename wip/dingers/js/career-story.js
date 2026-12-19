@@ -252,6 +252,14 @@
     clown:["Break the tension","Help the room, risk a stern look","got a laugh out of the whole bench. The manager was still trying not to smile."],
     showman:["Take the microphone","Win fans, risk some trust","took the microphone. The clip reached the team bus before the player did."]
   };
+  // where each personality's own answer makes sense, by story title
+  const FITS = {
+    clown: /disagreement|challenge|missed sign|trade|0 for|equipment|luggage|bus trouble|rain|group chat|team dinner|called third|Starlite|mattress|dress-up|gopher|superstition|bullpen cart|hotel breakfast|April baseball|cracked/i,
+    showman: /commercial|podcast|interview|mic'd|big screen|radio|bobblehead|mascot|card show|hometown hero|column|bat flip|walk-up|on the record|everywhere|calling you|sign in the stands|charity|Derby/i,
+    quiet: /disagreement|challenge|missed sign|trade|contract year|called third|group chat|0 for|almost call-up|next job|last one|when you're done|roommate|old teammate|thank-you|the ball\b|milestone|full circle|family|grandma/i,
+    grinder: /0 for|film night|off day|day off|first base|almost call-up|contract year|rookie at your locker|mystery scout|disagreement|challenge|another shot|emergency batting|knees|reading day|midterms|has a plan/i
+  };
+  const personaFits = (p, title) => (FITS[p] || FITS.grinder).test(title || "");
   // Keep career-specific arcs and draw a stable subset of standalone stories.
   function fits(c,e) {
     if (/^(field|mentee|vet|lastYear|contractYear|coachOffer|deadline|rookie)/.test(e.id)) return true;
@@ -282,8 +290,8 @@
     car.cool.anyEvent = car.n + 1; // never two games in a row
     car.seen[e.id] = 1; car.cool[e.id] = car.n + (e.cd || 999); times[e.id] = (times[e.id] || 0) + 1; atLv[e.id] = car.level;
     const [label,detail] = replies[car.p.personality] || replies.grinder;
-    // practice-field drills keep their two answers: a speech at a drill makes no sense
-    if (!e.id.startsWith("field")) m.choices = [...m.choices,["persona",(PERSONALITY[car.p.personality] || PERSONALITY.grinder).name+" · "+label,detail]];
+    // the personality answer shows only where it fits the moment (never at practice-field drills)
+    if (!e.id.startsWith("field") && personaFits(car.p.personality, m.title)) m.choices = [...m.choices,["persona",(PERSONALITY[car.p.personality] || PERSONALITY.grinder).name+" · "+label,detail]];
     car.pending.push({ id: e.id, story: true, title: m.title, text: m.text, choices: m.choices, data: m.data });
   }
   function resolve(car, ev, k, H, r) {

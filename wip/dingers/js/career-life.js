@@ -55,7 +55,9 @@
       const done = owned.includes(id);
       const previous = nodes[i-1];
       const locked = i > 0 && !owned.includes(previous[0]) && (previous[2]==="spd" ? car.r.spd<car.cap.spd : dev(car,previous[2])<80);
-      return {id,name,key,detail,value,done,locked,requires:previous?.[1], gain:Math.max(0,Math.min(2,cap-value)), available:!done && !locked && value<cap && points>0 && car.stage!=="retired"};
+      // within half a point of the top, a skill point would buy almost nothing: call it maxed
+      const gain = Math.max(0,Math.min(2,cap-value)), maxed = gain < 0.5;
+      return {id,name,key,detail,value,done,locked,requires:previous?.[1], gain:maxed?0:gain, cap, maxed, available:!done && !locked && !maxed && points>0 && car.stage!=="retired"};
     })}));
     return {branches, points, next:earned.find(n=>n>car.n)};
   }

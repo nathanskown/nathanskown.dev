@@ -235,7 +235,7 @@
   function show(screen) {
     for (const id of ["home", "play", "day", "club", "career"]) $(id).hidden = id !== screen;
     app.dataset.screen = screen; app.dataset.game = (screen === "play" || screen === "day") && game ? game.mode : "";
-    if (screen !== "play") app.dataset.side = "";
+    if (screen !== "play") { app.dataset.side = ""; app.dataset.summer = ""; }
     // leaving the at-bat: drop the two-strike badge, so its text isn't left behind for screen readers
     if (screen !== "play") $("broadcast").hidden = true;
     if (screen !== "play") document.querySelectorAll(".dg-swb.is-nudge").forEach((b) => { b.classList.remove("is-nudge"); b.removeAttribute("aria-description"); });
@@ -866,6 +866,8 @@
     const pk = game.picks || (game.mode === "daily" ? store : Object.assign({}, store, { sit: "" })); // practice keeps its own guess and swing for the whole game; the daily game saves them
     cur = { ab, sit: tut || showc ? "" : pk.sit || "", power: tut || showc ? true : pk.power !== false, lift: showc || (!tut && pk.power !== false && !!pk.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
     app.dataset.side = ""; $("ptsLbl").textContent = "PTS";
+    // Career's Summer Derby: only homers count, so the game scoreboard, outs and points stay off screen
+    app.dataset.summer = isCareer() && game.sc && game.sc.summer ? "1" : "";
     setPhase("idle"); paused = null; $("broadcast").hidden = true;
     $("result").hidden = true; $("pauseBox").hidden = true; clearCall();
     cast(ab, game.key || "tutorial");
@@ -1751,8 +1753,8 @@
     const P = S.PITCHES[e.ab.pitch.t], r = e.res, i = e.inp;
     const what = i.left ? "left mid-pitch: taken" : i.action === "take" ? (r.kind === "B" || r.kind === "BB" ? "taken for a ball" : "taken for a strike") : r.kind === "SW" || r.kind === "K" ? `swung through, ${r.timingWord.toLowerCase()}` : r.kind === "F" ? `fouled off, ${r.timingWord.toLowerCase()}` : `${r.timingWord.toLowerCase()}: ${r.label.toLowerCase()}`;
     const bonus = (r.read ? ` · read it +${r.read}` : "") + (r.smart ? ` · smart swing +${r.smart}` : "");
-    const pts = e.pts - tieOf([e]);
-    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.count ? `${e.ab.count} · ` : ""}${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what + bonus)}</span><b>${pts ? "+" + pts : "0"}</b></li>`;
+    const pts = e.pts - tieOf([e]), summer = app.dataset.summer === "1"; // Career's Summer Derby has no count and no points
+    return `<li style="--pc:${P.trail}"><span class="pn">${e.ab.count && !summer ? `${e.ab.count} · ` : ""}${e.ab.pitch.mph} mph ${P.short}</span><span class="pw">${esc(what + bonus)}</span>${summer ? "" : `<b>${pts ? "+" + pts : "0"}</b>`}</li>`;
   }
   // one practical tip from the batter's last pitches
   function tipFor(pa) {

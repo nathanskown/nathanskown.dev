@@ -25,7 +25,22 @@
 
   /* ---------- Home: what's next, where you stand, today's goals, the paper, the feed ---------- */
   function home(car, ui) {
-    return `${car.level === "COL" ? showcase(car) : car.level === "MLB" ? race(car) : ready(car)}${paper(car, 1)}${feed(car, 2)}`;
+    return `${car.level === "COL" ? showcase(car) : car.level === "MLB" ? race(car) : ready(car)}${division(car)}${paper(car, 1)}${feed(car, 2)}`;
+  }
+  // the standings table: your division in the majors; in the minors your league, then the big league club's division
+  function divTable(d, me, cap) {
+    let rows = d.rows;
+    if (cap && rows.length > cap) { const i = rows.findIndex((x) => x.id === me); rows = i < cap ? rows.slice(0, cap) : rows.slice(0, cap - 1).concat(rows[i]); }
+    return `<div class="cr-scroll"><table class="cr-table"><thead><tr><th scope="col">Team</th><th scope="col">W</th><th scope="col">L</th><th scope="col">GB</th></tr></thead>
+      <tbody>${rows.map((x) => `<tr class="${x.id === me ? "is-me" : ""}"><th scope="row">${esc(x.short || x.name)}${x.id === me ? '<span class="dg-sr"> (your team)</span>' : ""}</th><td>${x.w}</td><td>${x.l}</td><td>${x.gb ? x.gb.toFixed(1) : "–"}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  const myDiv = (L) => W.standings(L).find((d) => d.rows.some((x) => x.id === L.us));
+  function division(car) {
+    if (!car.league || car.level === "COL") return "";
+    if (car.level === "MLB") { const d = myDiv(car.league); return d ? `<section class="cr-box"><h3 class="cr-h3">${esc(d.name)} <small>${car.league.day >= car.league.total ? "Final" : `Day ${car.league.day} of ${car.league.total}`}</small></h3>${divTable(d, car.league.us)}</section>` : ""; }
+    const farm = W.standings(car.league)[0], big = C.parentLeague(car), bd = big && myDiv(big);
+    return `<section class="cr-box"><h3 class="cr-h3">${esc(C.LV[car.level].name)} standings <small>Day ${car.league.day} of ${car.league.total}</small></h3>${divTable(farm, car.league.us, 6)}
+      ${bd ? `<h4 class="cr-h4">${esc(clubFull(car.club))} · ${esc(bd.name)}</h4>${divTable(bd, big.us)}<p class="cr-note">The big league club, about ${big.day} games into its season.</p>` : ""}</section>`;
   }
   function showcase(car) {
     const sc = car.season.showcase; if (!sc || !sc.pa) return `<section class="cr-box"><h3 class="cr-h3">The showcase</h3><p class="cr-note">Three games with every club's scouts behind home plate. Your draft spot comes from these games and your tools.</p></section>`;
@@ -52,10 +67,31 @@
     return `<section class="cr-box"><h3 class="cr-h3">The race <small>${me.w}-${me.l}</small></h3><p class="cr-lead">${where}.</p><p class="cr-note">${po} ${left > 0 ? `${left} games left.` : "The regular season is over."}</p>
       ${ld.hrRank || ld.avgRank ? `<p class="cr-note">Award watch: No. ${ld.hrRank || "–"} in homers, ${ld.avgRank ? `No. ${ld.avgRank}` : "not yet qualified"} in average, No. ${ld.opsRank || "–"} in OPS.</p>` : ""}</section>`;
   }
+  // October: the picture with the series in lights, then your road through the bracket
+  const ROUND_SHORT = ["Wild Card Series", "Division Series", "League Championship Series", "World Series"];
+  function octoberArt(car, s, o) {
+    const ART = self.DingersCareerArt; if (!ART) return "";
+    const t = lookOf(myTeam(car)) || {}, us = s ? s.a === car.club : true, opp = s ? (us ? s.b : s.a) : null, ot = opp ? TM.byId[opp] : null;
+    return ART.october(Object.assign({ seed: car.seed + car.year, round: s ? s.round : 3, title: s ? (s.round === 3 ? "World Series" : ROUND_SHORT[s.round]) : "October",
+      a: A.fillOf(t.a || "#1d3f8f"), b: t.b || "#e8b23a", oa: ot ? A.fillOf(ot.a) : null, wa: s ? (us ? s.wa : s.wb) : null, wb: s ? (us ? s.wb : s.wa) : null, best: s ? s.best : 7, usId: car.club, themId: opp }, o || {}));
+  }
+  // every round: a bye, a series won or lost, the one being played, or one not reached
+  function postPath(car) {
+    const P = car.post; if (!P) return "";
+    const rows = [0, 1, 2, 3].map((rd) => {
+      const s = P.series.find((x) => x.round === rd && (x.a === car.club || x.b === car.club));
+      if (!s) return { rd, txt: rd === 0 && (P.seeds[W.LG[car.club]] || []).indexOf(car.club) <= 1 && P.round > 0 ? "Bye as a top-two seed" : P.out != null && rd > P.out ? "Not reached" : "To come", cls: "" };
+      const us = s.a === car.club, w = us ? s.wa : s.wb, l = us ? s.wb : s.wa, opp = clubFull(us ? s.b : s.a), win = W.winner(s);
+      return { rd, txt: win ? `${win === car.club ? "Won" : "Lost"} ${w}-${l} vs. ${opp}` : `${w === l ? "Tied" : w > l ? "Up" : "Down"} ${w}-${l} vs. ${opp}`, cls: win ? (win === car.club ? "is-won" : "is-lost") : "is-now" };
+    });
+    return `<ol class="cr-path">${rows.map((x) => `<li class="${x.cls}"><b>${ROUND_SHORT[x.rd]}</b><span>${esc(x.txt)}</span></li>`).join("")}</ol>`;
+  }
   function postBox(car) {
     const s = W.mine(car.post, car.club); if (!s) return "";
-    const us = s.a === car.club, w = us ? s.wa : s.wb, l = us ? s.wb : s.wa, opp = us ? s.b : s.a;
-    return `<section class="cr-box is-gold"><h3 class="cr-h3">${esc(W.roundName(car.post, s))}</h3><p class="cr-lead">${w === l ? `Tied ${w}-${l}` : w > l ? `Up ${w}-${l}` : `Down ${w}-${l}`} against the ${esc(clubFull(opp))}. Best of ${s.best}.</p></section>`;
+    const us = s.a === car.club, w = us ? s.wa : s.wb, l = us ? s.wb : s.wa, opp = us ? s.b : s.a, need = Math.ceil(s.best / 2);
+    const left = need - w, edge = left === 1 && need - l === 1 ? "One game for everything." : left === 1 ? "One win from taking the series." : need - l === 1 ? "One loss from the end of the season." : `First to ${need} wins.`;
+    return `<section class="cr-box is-gold">${octoberArt(car, s)}<h3 class="cr-h3">${esc(W.roundName(car.post, s))}</h3><p class="cr-lead">${w === l ? `Tied ${w}-${l}` : w > l ? `Up ${w}-${l}` : `Down ${w}-${l}`} against the ${esc(clubFull(opp))}. Best of ${s.best}. ${edge}</p>
+      <h4 class="cr-h4">Road to the title</h4>${postPath(car)}</section>`;
   }
   function goals(car) {
     const D = L.daily(car);
@@ -81,10 +117,10 @@
   function skills(car) {
     const tree = L.skillTree(car);
     return `<section class="cr-tree" id="skillTree"><h3 class="cr-h3">Skill tree · ${tree.points} available</h3>
-      <p class="cr-note">${tree.next ? `Next point at ${tree.next} featured games. You’ve finished ${car.n}.` : "All 18 points earned."} Advanced paths open at 80 games. Spend up to 18 points across 30 skills. Your live swing stays the same.</p>
+      <p class="cr-note">${tree.next ? `Next point at ${tree.next} featured games. You’ve finished ${car.n}.` : "All 18 points earned."} Advanced paths open at 80 games. Spend up to 18 points across 30 skills. Ratings top out at 80 (Speed at your own ceiling), and a maxed skill can't take a point. Your live swing stays the same.</p>
       ${tree.branches.map(b=>`<h4>${b.title}</h4><div class="cr-grid2">${b.nodes.map(n=>`<button class="cr-opt" data-a="learn" data-v="${n.id}" ${n.available ? "" : "disabled"}>
         <b>${n.name} · ${+n.value.toFixed(1)}</b><small>${n.detail}</small>
-        <strong>${n.done ? "✓ Learned" : !n.gain ? "At ceiling" : n.locked ? "Requires "+n.requires : "+" + (+n.gain.toFixed(2)) + " " + n.name}</strong></button>`).join("")}</div>`).join("")}</section>`;
+        <strong>${n.done ? "✓ Learned" : n.maxed ? `Maxed at ${Math.round(n.cap)}` : n.locked ? "Requires "+n.requires : "+" + (+n.gain.toFixed(2)) + " " + n.name}</strong></button>`).join("")}</div>`).join("")}</section>`;
   }
   function player(car) {
     const D = L.devAll(car), Sd = L.standing(car);
@@ -100,7 +136,7 @@
       <ul class="cr-rates">${L.STAND.filter(([k]) => k !== "lead").map(([k, n]) => `<li><span><b>${n}</b> <small>${L.word(Sd[k])}</small></span>${meter(Sd[k], 100, "", `${n}: ${Sd[k]} of 100`)}<b class="cr-val">${Sd[k]}</b></li>`).join("")}</ul>
       ${contract(car)}
       ${hallTrack(car)}
-      <details class="cr-more"><summary>Your tools at the plate</summary><ul class="cr-rates">${C.RATINGS.map(([k, n, note]) => { const v = Math.round(car.r[k]); return `<li><span><b>${n}</b> <small>${esc(note)}</small></span>${meter(v - 20, 60, "", `${n}: ${v}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
+      <details class="cr-more"><summary>Your tools at the plate</summary><ul class="cr-rates">${C.RATINGS.map(([k, n, note]) => { const v = Math.round(car.r[k]), top = car.r[k] >= car.cap[k] - 0.05; return `<li><span><b>${n}</b> <small>${esc(note)}${top ? " · Maxed: this is your ceiling" : ` · Ceiling ${Math.round(car.cap[k])}`}</small></span>${meter(v - 20, 60, "", `${n}: ${v} of a ceiling of ${Math.round(car.cap[k])}`)}<b class="cr-val">${v}</b></li>`; }).join("")}</ul>
         <p class="cr-note">Training and experience shape your scouting report. Every swing you take uses standard Dingers timing and power.</p></details>
       ${scout(car)}
       <button type="button" class="dg-btn" data-a="look">Change your look and gear</button>`;
@@ -192,7 +228,9 @@
       <tbody>${d.rows.map((x) => `<tr class="${x.id === me ? "is-me" : ""}"><th scope="row">${esc(x.short || x.name)}</th><td>${x.w}</td><td>${x.l}</td><td>${x.gb ? x.gb.toFixed(1) : "–"}</td></tr>`).join("")}</tbody></table></div>`;
     let lead = "";
     if (car.level === "MLB") { const Lb = C.leadersFor(car); if (Lb) lead = `<h3 class="cr-h3">${lgOf} leaders</h3><div class="cr-cols">${[["hr", "Home runs", (x) => x.hr], ["avg", "Average", (x) => pct(x.avg)], ["rbi", "RBI", (x) => x.rbi]].map(([k, n, f]) => `<div><h4 class="cr-h4">${n}</h4><ol class="cr-lead-list">${Lb[k].slice(0, 5).map((x) => `<li class="${x.me ? "is-me" : ""}"><span>${esc(x.name)}</span><b>${f(x)}</b></li>`).join("")}</ol></div>`).join("")}</div>${!Lb.avg.slice(0, 5).some((x) => x.me) ? `<p class="cr-note">Average needs ${Lb.min} plate appearances to qualify.</p>` : ""}`; }
-    return `${show.map(tbl).join("")}${lead}<p class="cr-note">${car.level === "MLB" ? "Division winners and three wild cards a league make the playoffs." : `Day ${car.league.day} of ${car.league.total}.`}</p>`;
+    const big = C.parentLeague(car), bd = big && myDiv(big);
+    const parent = bd ? `<h3 class="cr-h3">${esc(clubFull(car.club))} · ${esc(bd.name)} <small>big leagues</small></h3>${divTable(bd, big.us)}` : "";
+    return `${show.map(tbl).join("")}${parent}${lead}<p class="cr-note">${car.level === "MLB" ? "Division winners and three wild cards a league make the playoffs." : `Day ${car.league.day} of ${car.league.total}.`}</p>`;
   }
 
   /* ---------- Clubhouse: the people, the shop, the bank, the sponsors ---------- */
@@ -377,5 +415,5 @@
     return cv;
   }
 
-  self.DingersCareerPanes = { home, goals, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
+  self.DingersCareerPanes = { home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
 })();

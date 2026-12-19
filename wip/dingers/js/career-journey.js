@@ -20,7 +20,8 @@
     if(!d?.active) return;
     if(!d.live){
       const sc=D.setup(d.key+"-"+d.round+"-"+d.pitches);
-      Object.assign(sc,{summer:true,lineup:[c.p.bats==="L"?"L":"R"],tag:"Career Derby",intro:"Five pitches. Every homer counts once. Ties go to extra pitches."});
+      const tag="Round "+d.round+" · "+(d.pitches<5?"Pitch "+(d.pitches+1)+" of 5":"Extra pitch")+" · "+d.hr+" HR";
+      Object.assign(sc,{summer:true,lineup:[c.p.bats==="L"?"L":"R"],tag,intro:"Five pitches. Every homer counts once. Ties go to extra pitches."});
       d.live={sc,gs:D.newState(),log:[]};
     }
     return d.live;
@@ -291,9 +292,13 @@
     if(c.plan&&!c.injury&&!g.post){
       const p=c.plan;
       if(c.perks["tr-private"]) L.grow(c,"cons",.15);
-      C.train(c,p.k);
-      rc.drill=C.TRAIN.find(x=>x[0]===p.k)[1]+" · "+p.before+" → "+c.r[p.k].toFixed(1)+" · "+(--p.left)+" sessions left";
-      if(!p.left) delete c.plan;
+      const nm=C.TRAIN.find(x=>x[0]===p.k)[1];
+      if(C.maxed(c,p.k)){ rc.drill=nm+" is at your ceiling ("+Math.round(c.cap[p.k])+"). The plan ends early."; delete c.plan; }
+      else {
+        C.train(c,p.k);
+        rc.drill=nm+" · "+p.before+" → "+c.r[p.k].toFixed(1)+(C.maxed(c,p.k)?" · ceiling reached":"")+" · "+(--p.left)+" sessions left";
+        if(!p.left||C.maxed(c,p.k)) delete c.plan;
+      }
     }
     if(c.derbyReaction){L.post(c,{who:"@MorningLine",t:c.derbyReaction});delete c.derbyReaction;}
     if(c.level==="COL") return;

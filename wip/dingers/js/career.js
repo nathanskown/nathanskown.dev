@@ -254,6 +254,17 @@
     if (d > 0) W.catchUp(Lg, d);
     return Lg;
   }
+  // the big league club's season while you're in its minors: the same league you'd join on a call-up, at the
+  // matching point of the year. Kept out of the save (rebuilt from the seed), never touches the farm league
+  const parentCache = new Map();
+  function parentLeague(car) {
+    if (!car.league || car.level === "MLB" || car.level === "COL" || !car.club) return null;
+    if (car.season.bigLeague) return car.season.bigLeague;
+    const d = Math.min(W.teamGames("MLB") - 1, Math.round(car.league.day / Math.max(1, car.league.total) * W.teamGames("MLB")));
+    const key = `${car.seed}|${car.year}|${car.club}|${d}`;
+    if (!parentCache.has(key)) { if (parentCache.size > 8) parentCache.clear(); parentCache.set(key, newLeague(car, "MLB", d)); }
+    return parentCache.get(key);
+  }
   // a game's schedule line: who, where, and the at-bats you'll play
   // A separate stream keeps roster presentation independent of pitches and opponents.
   function manager(car) {
@@ -1113,8 +1124,11 @@
     car.r[k] = clamp(Math.round((car.r[k] + d) * 100) / 100, 20, car.cap[k]);
     return d;
   }
+  // a rating at its ceiling (every player's is set at creation, never above 80): training it does nothing more
+  const maxed = (car, k) => ["con", "pow", "eye", "spd"].includes(k) && car.r[k] >= car.cap[k] - 0.05;
   function train(car, k) {
     if (k === "lead" && car.level === "COL") k = "con"; // nobody names a college kid captain at a scouting event
+    if (maxed(car, k)) return 0;
     car.training = k;
     const lvF = car.level === "MLB" ? 0.3 : car.level === "COL" ? 1.2 : 0.8; // most growing happens in the minors
     if (k === "rest") { car.form = clamp(car.form + 0.15, -1, 1); if (car.injury) { car.injury.games -= car.perks["tr-recovery"]?3:2; if (car.injury.games <= 0) healed(car); } return 0; }
@@ -1858,7 +1872,7 @@
   const api = { review, J, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
-    startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
+    startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
   L.bind(api); J.bind(api,L,S,ST,PIT);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareer = api;

@@ -97,6 +97,25 @@
     return out + `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="4" fill="url(#crGlass)" opacity=".18"/><defs><linearGradient id="crGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>`;
   }
 
+  /* ---------- October: a night park in bunting, the round on the banner, the series in lights ---------- */
+  // o: { round (0-3), title, a, b (your colours), oa, ob (theirs), wa, wb, best, champ, out, seed }
+  function october(o) {
+    o = o || {}; const r = rng("oct|" + (o.seed || "") + "|" + o.round), a = o.a || "#1d3f8f", b = o.b || "#e8b23a", oa = o.oa || "#6b7280", gold = "#ffd257";
+    const need = Math.ceil((o.best || 7) / 2), sid = "oc" + (hash(String(o.seed) + o.round + (o.champ ? "c" : "")) % 100000);
+    // bunting: half-fans in your colours and gold along the upper deck
+    const bunt = Array.from({ length: 9 }, (_, i) => { const x = 20 + i * 40, c1 = i % 2 ? a : gold; return `<path d="M${x - 16} 58 a16 14 0 0 0 32 0z" fill="${c1}"/><path d="M${x - 10} 58 a10 8 0 0 0 20 0z" fill="#f4f1ea"/><path d="M${x - 5} 58 a5 4 0 0 0 10 0z" fill="${i % 2 ? gold : a}"/>`; }).join("");
+    const crowd = Array.from({ length: 90 }, (_, i) => `<circle cx="${4 + (i % 45) * 8}" cy="${84 - Math.floor(i / 45) * 7 - (i % 2)}" r="2.6" fill="${r() < 0.55 ? a : r() < 0.5 ? b : "#f4f1ea"}" opacity=".8"/>`).join("");
+    const pips = (w, col, y) => Array.from({ length: need }, (_, i) => `<circle cx="${180 - (need - 1) * 9 + i * 18}" cy="${y}" r="6" fill="${i < w ? col : "none"}" stroke="${col}" stroke-width="2"/>`).join("");
+    const confetti = o.champ ? Array.from({ length: 70 }, () => `<rect x="${(r() * 360).toFixed(0)}" y="${(r() * 150).toFixed(0)}" width="4" height="7" fill="${pick(r, [gold, a, b, "#f4f1ea"])}" transform="rotate(${Math.round(r() * 90)} ${(r() * 360).toFixed(0)} ${(r() * 150).toFixed(0)})"/>`).join("") : "";
+    const cup = o.champ ? `<g transform="translate(76 -18) scale(1.3)"><path d="M168 98 h24 v8 a12 12 0 0 1 -24 0z M177 118 h6 v8 h-6z M171 126 h18 v5 h-18z" fill="${gold}"/></g>` : "";
+    const lit = o.out ? 0.45 : 1;
+    return `<svg class="cr-art cr-october" viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="${sid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04081a"/><stop offset="1" stop-color="#1b2550"/></linearGradient></defs><rect width="360" height="160" fill="url(#${sid})"/>${stars(r)}
+      <path d="M0 52 Q180 30 360 52 V96 H0Z" fill="#2d3548"/>${crowd}<rect x="0" y="52" width="360" height="6" fill="#3c465e"/>${bunt}${lights(30, 6)}${lights(326, 6)}
+      <rect y="96" width="360" height="64" fill="#2f7a3a" opacity="${lit}"/><path d="M180 160 L110 112 L180 98 L250 112Z" fill="#b9875a" opacity=".55"/>
+      <rect x="96" y="10" width="168" height="22" rx="3" fill="#0b0f1c" stroke="${gold}" stroke-width="1.5"/><text x="180" y="26" font-size="12" text-anchor="middle" fill="${gold}" font-family="sans-serif" font-weight="900" letter-spacing="1.5">${esc(String(o.title || "OCTOBER").toUpperCase())}</text>
+      ${o.wa != null ? `<rect x="${180 - need * 9 - 50}" y="104" width="${need * 18 + 64}" height="40" rx="6" fill="#0b0f1c" opacity=".85"/><text x="${180 - need * 9 - 14}" y="119" font-size="10" text-anchor="end" fill="${gold}" font-family="sans-serif" font-weight="800">${esc(o.usId || "YOU")}</text><text x="${180 - need * 9 - 14}" y="137" font-size="10" text-anchor="end" fill="#c9ced8" font-family="sans-serif" font-weight="800">${esc(o.themId || "OPP")}</text>${pips(o.wa, gold, 115)}${pips(o.wb || 0, "#c9ced8", 133)}` : ""}${cup}${confetti}</svg>`;
+  }
+
   /* ---------- college pennants ---------- */
   function pennant(c) {
     const ini = String(c.name).split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
@@ -108,6 +127,6 @@
     "Pine trees behind the outfield and a pep band that never stops.", "A city campus. You can see the skyline from the on-deck circle.", "Mountains in every direction. The ball carries.", "A lake behind right field. The record is four balls in one game."];
   const campus = (c) => CAMPUS[hash(c.id + c.name) % CAMPUS.length];
 
-  root.DingersCareerArt = { scene, face, pennant, campus, shelf, kindFor, KINDS };
+  root.DingersCareerArt = { scene, face, pennant, campus, shelf, october, kindFor, KINDS };
   if (typeof module !== "undefined" && module.exports) module.exports = root.DingersCareerArt;
 })(typeof self !== "undefined" ? self : globalThis);
