@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-19T11:50:54+00:00",
+ "updated": "2026-12-19T14:36:46+00:00",
  "items": [
+  {
+   "at": "2026-12-19T14:35:01+00:00",
+   "msg": "Dingers Career: standings, rating caps, October look, cleaner Derby"
+  },
+  {
+   "at": "2026-12-19T11:52:21+00:00",
+   "msg": "Take Business Wire out of the headline feed list"
+  },
   {
    "at": "2026-12-19T11:47:51+00:00",
    "msg": "Remove Business Wire from the headline feeds"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-17T20:17:45+00:00",
    "msg": "Draft 50 Dingers upgrades and stage Career fixes, training and broadcast feedback"
-  },
-  {
-   "at": "2026-12-17T19:32:09+00:00",
-   "msg": "Dingers: point the WIP card and share links at /wip/dingers/"
-  },
-  {
-   "at": "2026-12-17T19:31:07+00:00",
-   "msg": "Dingers Career: playtest rounds 20 and 21"
   }
  ]
 }
