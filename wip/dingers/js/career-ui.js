@@ -677,6 +677,7 @@
       <p class="cr-season">${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${line.hr} HR · ${line.rbi} RBI · ${line.g} games</p>
       ${C.review(car)?`<article class="cr-paper-extra"><b>The Diamond Dispatch · ${esc(se.year)}</b><h3>${esc(car.p.name)} in review</h3><p>${esc(C.review(car))}</p></article>`:""}
       <p class="cr-note">Team record: ${record.w}-${record.l}.${r ? (r.in ? ` You're in: the No. ${r.seed} seed.` : " Not enough to make the playoffs.") : " Over the winter you'll grow a little, most of all while you're young."}</p>
+      ${mlb ? "" : winterBox()}
       <button type="button" class="dg-cta" data-a="nextSeason">${mlb ? (r && r.in ? "On to October" : "On to the winter") : `On to ${se.year + 1}`}</button>`;
   }
   function renderPostEnd() {
@@ -689,6 +690,16 @@
       ${P.postPath(car)}
       <button type="button" class="dg-cta" data-a="postEnd">On to the winter</button>`;
   }
+  // the club's winter, as a box: lineup changes (out, then in), the pitching staff, and the outlook
+  function winterBox() {
+    const w = car.winterMoves; if (!w || w.year !== car.year) return "";
+    const mine = w.club === car.club, minors = car.level !== "MLB";
+    return `<section class="cr-box"><h3 class="cr-h3">${mine ? "" : "Your old club, "}the ${esc(w.full)} this winter</h3>
+      ${minors ? `<p class="cr-note">The big league club you're working toward.</p>` : ""}
+      <h4 class="cr-h4">The lineup</h4><ul class="cr-moves">${w.moves.map((m) => `<li><span class="is-out">Out</span>${esc(m.out)}</li><li><span class="is-in">In</span>${esc(m.in)}</li>`).join("")}</ul>
+      <h4 class="cr-h4">The pitching staff</h4><ul class="cr-moves">${w.staff.map((x) => `<li><span class="is-in">Staff</span>${esc(x)}</li>`).join("")}</ul>
+      ${w.outlook ? `<p class="cr-note">${esc(w.outlook)}</p>` : ""}</section>`;
+  }
   function renderWinter() {
     const last = car.seasons[car.seasons.length - 1] || {}, m = last.byLevel && last.byLevel.MLB ? last.byLevel.MLB : last.stats || C.blank(), s = C.slash(m), c = car.contract;
     const can = C.canRetire(car), must = C.mustRetire(car);
@@ -696,6 +707,7 @@
       ${last.review ? `<p class="cr-quote">${esc(last.review)}</p>` : ""}
       <p class="cr-season">${car.year}: ${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${m.hr} HR · ${m.rbi} RBI</p>
       <p class="cr-note">${c ? `Under contract with the ${esc(P.clubFull(c.club))}: ${C.money(c.salary)} a year, ${c.left} year${c.left === 1 ? "" : "s"} left.` : ""} ${car.svc} big league season${car.svc === 1 ? "" : "s"} in the books.</p>
+      ${winterBox()}
       ${car.age >= 32 ? `<p class="cr-note">${car.age >= 36 ? "The body takes longer to bounce back now. Every season could be the last." : "Your thirties: the legs go first, the eye stays sharp."}</p>` : ""}
       ${must ? `<p class="cr-warn">It's time. ${car.age >= 42 ? `No club will offer a contract at ${car.age}.` : `${esc(L.people(car).agent.name)} made the calls. Nobody's offering a contract this winter.`}</p>` : `<button type="button" class="dg-cta" data-a="newYear">Start the ${car.year + 1} season</button>`}
       ${can || must ? `<button type="button" class="dg-btn" data-a="retireAsk">Retire</button>` : `<p class="cr-note">You can retire after three big league seasons, or at 35.</p>`}

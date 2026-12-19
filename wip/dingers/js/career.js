@@ -285,8 +285,49 @@
       used.add(name);
       return {name,pos,trait:traits.splice(Math.floor(r()*traits.length),1)[0]};
     });
+    // winter moves replace players at their positions (see clubWinter)
+    const moved = car.roster && car.roster[car.club + "|" + car.level];
+    if (moved) for (const row of rows) if (moved[row.pos] && !used.has(moved[row.pos])) { row.name = moved[row.pos]; if ((car.winterMoves?.arrived || []).includes(row.name)) row.trait = "new this year"; }
     rows.splice(({speed:0,contact:1,power:3,balanced:2})[car.p.style]??2,0,{pos:car.p.pos,name:car.p.name,trait:"You",you:true});
     return rows;
+  }
+  /* ---------- the club's winter: who leaves, who arrives, and where the front office thinks it's headed ----------
+     Everyone named is made up. The moves change your big league lineup for next season. Once per club per winter */
+  const POS_WORD = { C: "catcher", "1B": "first baseman", "2B": "second baseman", SS: "shortstop", "3B": "third baseman", LF: "left fielder", CF: "center fielder", RF: "right fielder", DH: "designated hitter" };
+  function clubWinter(car) {
+    const club = car.club, year = car.year;
+    if (!club || car.level === "COL") return null;
+    if (car.winterMoves && car.winterMoves.year === year && car.winterMoves.club === club) return car.winterMoves;
+    const r = rnd(`${car.seed}|winter|${year}|${club}`), full = teamFor({ club }, "MLB").full;
+    const other = () => teamFor({ club: pick(r, Object.keys(W.LG).filter((c) => c !== club)) }, "MLB").full;
+    const ros = (car.roster ||= {})[club + "|MLB"] ||= {};
+    const now = lineup(Object.assign({}, car, { level: "MLB" })), taken = new Set(now.map((m) => m.name)), last = (n) => n.split(/\s+/).pop();
+    const surnames = new Set([...taken].map(last));
+    const fresh = () => { let n, k = 0; do { n = ST.person(r); } while ((taken.has(n) || surnames.has(last(n))) && ++k < 40); taken.add(n); surnames.add(last(n)); return n; };
+    // last winter's arrivals get at least a season before they can move again
+    const newbies = new Set((car.winterMoves && car.winterMoves.club === club && car.winterMoves.arrived) || []);
+    const pool = now.filter((m) => !m.you && m.name !== car.crew?.mate && !newbies.has(m.name));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const moves = [], arrived = [];
+    for (const m of pool.slice(0, 1 + Math.floor(r() * 3))) {
+      const roll = r(), nn = fresh(), pos = POS_WORD[m.pos] || "regular", yrs = 1 + Math.floor(r() * 4), from = other();
+      if (roll < 0.4) moves.push({ out: `${m.name}, the ${pos}, leaves in free agency for the ${other()}.`, in: `${nn} signs as a free agent from the ${from}: ${yrs} year${yrs === 1 ? "" : "s"}.` });
+      else if (roll < 0.7) moves.push({ out: `${m.name}, the ${pos}, is traded to the ${from}.`, in: `${nn} comes back in the deal and takes over the job.` });
+      else if (roll < 0.85) moves.push({ out: `${m.name}, the ${pos}, retires after ${8 + Math.floor(r() * 9)} big league seasons.`, in: `${nn}, the club's top prospect at the position, gets the call from Triple-A.` });
+      else moves.push({ out: `${m.name}, the ${pos}, isn't offered a contract.`, in: `${nn} wins the job in a spring training competition.` });
+      ros[m.pos] = nn; arrived.push(nn);
+    }
+    const arm = fresh(), arm2 = fresh(), py = 1 + Math.floor(r() * 4);
+    const staff = [pick(r, [`Signs starting pitcher ${arm}, ${py} year${py === 1 ? "" : "s"}.`, `Trades two prospects for ${arm}, a starter from the ${other()}.`, `Re-signs ${arm}, the staff's top starter.`]),
+      pick(r, [`Adds reliever ${arm2} on a one-year deal.`, `Claims reliever ${arm2} off waivers.`, `Names ${arm2} the new closer.`])];
+    // next year's team, from the same league the season will use
+    const next = W.make({ seed: car.seed, year: year + 1, level: "MLB", club, names: (c) => ({ id: c, full: c, name: c }) }).teams.find((t) => t.club === club);
+    const base = car.league && car.league.level === "MLB" ? car.league : parentLeague(car), mine = base && base.teams.find((t) => t.club === club);
+    const was = mine ? mine.str : null, d = next && was != null ? next.str - was : 0;
+    const outlook = !next ? "" : d > 0.025 ? "The front office went for it. The projections like next year's team better." : d < -0.025 ? "The front office is retooling. The projections have next year's team a step back." : "Mostly a quiet winter. The projections see about the same team.";
+    car.winterMoves = { year, club, full, moves, staff, outlook, arrived };
+    news(car, `${full} winter: ${moves.length} lineup change${moves.length === 1 ? "" : "s"}. ${moves[0].out}`, "story", "priya");
+    return car.winterMoves;
   }
   function spotlight(car,g) {
     if (!g) return "";
@@ -1562,6 +1603,7 @@
   // the season's over (no October, or October's done): contracts, sponsors, then a new year
   function winterStart(car) {
     car.stage = "winter";
+    clubWinter(car);
     if (review(car)) news(car,review(car),"story","priya");
     const relWhy = releaseCheck(car);
     car.seasons.push(seasonRow(car));
@@ -1730,6 +1772,7 @@
       move(car, "MLB"); W.catchUp(car.league, Math.max(0, car.league.total - car.league.day)); car.lvGames = 0;
       return winterStart(car);
     }
+    clubWinter(car); // the big league club's winter, shown on the season-end screen
     // awards: the league's best, the best rookie, and the round numbers
     const lvs = Object.entries(car.season.byLevel).filter(([, x]) => x.pa >= 120).sort((a, b) => b[1].pa - a[1].pa);
     if (lvs.length) { const [lv, x] = lvs[0], o = slash(x);
@@ -1872,7 +1915,7 @@
   const api = { review, J, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
-    startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
+    startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
   L.bind(api); J.bind(api,L,S,ST,PIT);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareer = api;

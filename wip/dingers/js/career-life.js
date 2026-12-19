@@ -678,7 +678,12 @@
     ["atlas","Pinstripe Atlas",6,"speed","Trace your road to the majors.","You draw the bus routes from memory.","The map folds into a pocket schedule."],
     ["beam","Moonbeam Audio",6,"showman","Build a walk-up mix.","Your old teammates handle percussion with buckets.","Our stadium mix features a very expensive bucket."],
     ["frame","Doubletake Optics",6,"contact","Show us where you pick up the seams.","A camera rides along the brim of your cap.","See the pitch from inside the box."],
-    ["forge","Summit Arc Fitness",6,"power","Show us the last rep.","A rookie beats your plank record during filming.","The outtakes became the national campaign."]
+    ["forge","Summit Arc Fitness",6,"power","Show us the last rep.","A rookie beats your plank record during filming.","The outtakes became the national campaign."],
+    ["cereal","Rally Crunch Cereal",6,"clown","Can you hit a cereal box into the upper deck?","The box splits on contact. The crew vacuums for an hour.","Your face is on the box. The prize inside is a tiny bat."],
+    ["tires","Longhaul Tire Co.",6,"grinder","Change a tire faster than the pit crew.","You lose to the pit crew by eleven seconds. They ask for autographs.","The ad ends with you still tightening the last bolt."],
+    ["watch","Northline Watches",6,"quiet","Tell us what you think about in the on-deck circle.","You talk for ten minutes. The director keeps all of it.","The ad is silent except for a ticking watch and one sentence from you."],
+    ["shades","Glarebreak Eyewear",6,"contact","Track a fly ball into the sun for us.","It takes nine tries. The tenth lands in the camera operator's lap.","The slow-motion catch now runs before every game on the network."],
+    ["rides","Fastpass Rentals",6,"showman","Drive the team's mascot to the ballpark.","The mascot insists on the front seat and controls the radio.","Our road-trip ad has more views than the highlight it aired after."]
   ];
   for (const [id,name,lv,fit,...story] of partners) {
     BRANDS.push({id,name,fit,lv,local:lv===1,kind:lv===1?"Local partner":"National partner",mkt:lv===1?10:40,pay:lv===1?3500:350000});
@@ -693,17 +698,19 @@
     const m = market(car), lv = lvIdx(car), have = (car.spons || []).map((s) => s.id), r = rng(`${car.seed}|spons|${car.n}|${why}`);
     const ok = BRANDS.filter((b) => m >= b.mkt && lv >= b.lv && !have.includes(b.id) && !(car.sponsorBlockedUntil?.[b.id] >= car.year) && !(car.cool["sp-" + b.id] > car.n));
     if (!ok.length || (car.offers && car.offers.length)) return null;
-    const pool = ok.filter(b=>lv===6 ? b.lv===6 : b.lv<6);
+    // a brand that pitched you in the last three years waits its turn, so each year brings someone new
+    const asked = car.spAsked || (car.spAsked = {}), recent = (b) => asked[b.id] != null && car.year - asked[b.id] < 3;
+    const all = ok.filter(b=>lv===6 ? b.lv===6 : b.lv<6), fresh = all.filter((b) => !recent(b)), pool = fresh.length ? fresh : all;
     if (!pool.length) return null;
     const score = b => {
       const affinity = [car.p.personality,car.p.style].includes(b.fit);
       const local = rng([car.p.town || car.collegeName, b.id].join("|"))();
-      return local + r()*1.6 + Number(affinity) + b.lv*.19 - (car.flags["campaign-"+b.id]?5:0);
+      return local + r()*1.6 + Number(affinity) + b.lv*.19 - (car.flags["campaign-"+b.id]?5:0) + (asked[b.id] == null ? 1.5 : 0) - (recent(b) ? 4 : 0);
     };
     const b = pool.map(b=>({b,n:score(b)})).sort((a,b)=>b.n-a.n)[0].b;
     const pe = car.p.personality, mult = pe === "showman" ? 1.25 : pe === "quiet" ? 0.9 : 1;
     const o = { id: b.id, kind: "spons", brand: b.name, what: b.kind, pay: Math.round((b.pay * mult * (0.8 + m / 250)) / 500) * 500, years: b.lv >= 6 ? 2 : 1, gear: !!b.gear, ask: why };
-    car.cool["sp-" + b.id] = car.n + 25;
+    car.cool["sp-" + b.id] = car.n + 25; asked[b.id] = car.year;
     car.offers = [o];
     return o;
   }

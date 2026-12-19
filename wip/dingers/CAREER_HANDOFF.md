@@ -195,6 +195,15 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
   points (`data-summer` in app.js and dingers.css); the tag reads round, pitch and homers. The Derby screen text reads
   "You vs. …", with the other matchups and results below.
 
+## Round 27 (owner requests, Dec 19)
+- The club's winter (`clubWinter` in career.js): at each winter (and at the end of a minors season, for the big league
+  club), 1-3 lineup regulars leave (free agency, trade, retirement, non-tender) and made-up replacements arrive, plus
+  two pitching-staff moves and an outlook from next year's projected team strength. Shown on the winter screen and
+  the minors season-end screen. Arrivals replace players in the big league lineup (`car.roster`), are marked "new this
+  year", and stay at least a season. Your roommate never moves.
+- Sponsors rotate: a brand that pitched you in the last three years waits its turn (`car.spAsked`), new brands get a
+  boost, and five more made-up national partners widen the big league pool (25 brands in all).
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

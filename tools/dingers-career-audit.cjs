@@ -55,4 +55,4 @@ console.log({common,observed,overlap:common/observed,years,recalls,max,starts:st
 // a personality answer on some stories, not on every one
 assert(personaN>0 && personaN<storyN*0.6);
 assert(common/observed<.4 && starts.size===6);
-assert.equal(L.BRANDS.length,20);
+assert.equal(L.BRANDS.length,25);
