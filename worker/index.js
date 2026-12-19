@@ -121,7 +121,7 @@ export async function withRanges(request, resp) {
    Local development and the *.workers.dev preview address are left alone. */
 const APEX = "nathanskown.dev";
 // retired addresses: a real 301 instead of the old pages' meta refresh, so links and search engines move over (audit S-M3)
-const MOVED = { "/wip/zombie-apocalypse-story/": "/wip/", "/wip/zombie-survival/": "/wip/zombie-tower/" };
+const MOVED = { "/wip/zombie-apocalypse-story/": "/wip/", "/wip/zombie-survival/": "/wip/zombie-tower/", "/dingers/": "/wip/dingers/" };
 export function canonicalRedirect(url) {
   const host = url.hostname.toLowerCase();
   const old = MOVED[url.pathname.endsWith("/") ? url.pathname : url.pathname + "/"] || MOVED[url.pathname.replace(/index\.html$/, "")];
@@ -153,14 +153,6 @@ export default {
 
     if (url.pathname.startsWith("/api/") && !(await allowRequest(request, env, url))) return finish(tooMany(), url);
 
-    // Serve both paths from the same deployed assets. Old links and
-    // cached redirects to the original URL remain usable.
-    if (url.pathname==="/dingers") return finish(new Response(null,{status:301,headers:{location:"/dingers/"+url.search}}),url);
-    if (url.pathname.startsWith("/dingers/")) {
-      const asset=new URL(url);
-      asset.pathname="/wip"+url.pathname;
-      request=new Request(asset,request);
-    }
     let resp;
     if (url.pathname === "/api/quote") resp = await handleQuote(request, ctx);
     else if (url.pathname.startsWith("/api/espn/")) resp = await handleEspn(request, ctx);
@@ -186,7 +178,7 @@ export default {
       if (resp.status === 307 && resp.headers.get("location")) {
         resp = new Response(null, { status: 301, headers: { location: resp.headers.get("location"), "cache-control": "public, max-age=3600" } });
       }
-      const derby = ["/wip/dingers/","/dingers/"].includes(url.pathname) && /^\d{1,3}$/.test(url.searchParams.get("derby") || "") && +url.searchParams.get("derby");
+      const derby = url.pathname === "/wip/dingers/" && /^\d{1,3}$/.test(url.searchParams.get("derby") || "") && +url.searchParams.get("derby");
       if (derby && resp.status === 200) resp = derbyPreview(resp, derby);
     }
     else resp = await withRanges(request, await env.ASSETS.fetch(request)); // falls through to 404.html for unknown paths

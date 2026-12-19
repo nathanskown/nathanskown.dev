@@ -341,12 +341,36 @@ test("dingers: rolling boards include each player once and exclude future rounds
   assert.deepEqual((await core.board("2026-12-30")).week.map(x=>x.score),[7]);
 });
 
-test("dingers: public and original asset paths serve identical versioned files", async () => {
-  const {default: worker}=await import("../index.js");
-  const env={ASSETS:{fetch:async request=>new Response(request.url)}};
-  const origin="https://nathanskown.dev";
-  for(const path of ["/dingers/", "/wip/dingers/"]) {
-    const response=await worker.fetch(new Request(origin+path+"js/world.js?v=123"),env,{});
-    assert.equal(await response.text(),origin+"/wip/dingers/js/world.js?v=123");
+test("dingers: /dingers redirects to the WIP page and keeps the query", async () => {
+  const { default: worker } = await import("../index.js");
+  const seen = [];
+  const env = { ASSETS: { fetch: async (request) => { seen.push(new URL(request.url).pathname + new URL(request.url).search); return new Response(request.url); } } };
+  const origin = "https://nathanskown.dev";
+  const cases = [
+    ["/dingers/", "/wip/dingers/"],
+    ["/dingers", "/wip/dingers/"],
+    ["/dingers/index.html", "/wip/dingers/"],
+    ["/dingers/?showcase=homer", "/wip/dingers/?showcase=homer"],
+    ["/dingers?showcase=homer", "/wip/dingers/?showcase=homer"],
+    ["/dingers/index.html?derby=12", "/wip/dingers/?derby=12"],
+  ];
+  for (const [path, location] of cases) {
+    const response = await worker.fetch(new Request(origin + path), env, {});
+    assert.equal(response.status, 301, path);
+    assert.equal(response.headers.get("location"), location, path);
+    assert.match(response.headers.get("cache-control") || "", /max-age=3600/, path);
   }
+  assert.equal(seen.length, 0, "a redirect does not fetch the page");
+  const page = await worker.fetch(new Request(origin + "/wip/dingers/?showcase=homer"), env, {});
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get("location"), null);
+  const live = await worker.fetch(new Request(origin + "/wip/dingers/js/world.js?v=123"), env, {});
+  assert.equal(live.status, 200);
+  assert.equal(await live.text(), origin + "/wip/dingers/js/world.js?v=123");
+  // files under /dingers/ were not a second copy of the game before it left WIP
+  const asset = await worker.fetch(new Request(origin + "/dingers/js/world.js?v=123"), env, {});
+  assert.equal(asset.status, 200);
+  assert.equal(await asset.text(), origin + "/dingers/js/world.js?v=123");
+  const api = await worker.fetch(new Request(origin + "/api/dingers/nope"), env, {});
+  assert.notEqual(api.status, 301);
 });
