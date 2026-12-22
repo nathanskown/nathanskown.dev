@@ -76,7 +76,7 @@ def build(lg, now=None):
     stamp = now.replace(microsecond=0).isoformat()
     calls = fresh = 0
     for eid, g in sorted(events.items(), key=lambda kv: kv[1].get("d") or ""):
-        if g.get("done") or g.get("off") or not g.get("d") or g.get("t") not in (2, None):
+        if g.get("done") or g.get("off") or not g.get("d") or g.get("t") not in (2, 3, None):   # regular season and postseason (bowls, playoffs)
             continue
         start = _t(g["d"])
         if not (now < start <= now + ahead):
