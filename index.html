@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NSKN Terminal · Markets, Sports &amp; Music</title>
+<title>NSKN Terminal · Markets, Sports &amp; Games</title>
 <meta name="author" content="Nathan Skown">
-<meta name="description" content="A terminal for markets, sports and music: quotes for any US ticker, scores and odds for every league, and daily music guessing games.">
+<meta name="description" content="A terminal for markets, sports and games: quotes for any US ticker, scores and odds for every league, and a daily music guessing game.">
 <link rel="canonical" href="https://nathanskown.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NSKN Terminal">
-<meta property="og:title" content="NSKN Terminal · Markets, Sports &amp; Music">
-<meta property="og:description" content="A terminal for markets, sports and music: quotes for any US ticker, scores and odds for every league, and daily music guessing games.">
+<meta property="og:title" content="NSKN Terminal · Markets, Sports &amp; Games">
+<meta property="og:description" content="A terminal for markets, sports and games: quotes for any US ticker, scores and odds for every league, and a daily music guessing game.">
 <meta property="og:url" content="https://nathanskown.dev/">
 <meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
 <meta property="og:image:width" content="1200">
@@ -53,7 +53,7 @@
 <a class="nk-nav nk-nav-career" href="/career/"><span class="nk-num">2)</span>Career<span class="nk-cv" aria-hidden="true">RÉSUMÉ</span><span class="nk-nav-sub">Where I’ve worked, and what I bring</span><span class="nk-cv-seats" aria-hidden="true"><i style="--s:#ffa45c"></i><i style="--s:#c6a6ff"></i><i style="--s:#5fe3a1"></i></span></a>
 <a class="nk-nav" href="/finance/"><span class="nk-num">3)</span>Market Analysis</a>
 <a class="nk-nav" href="/sports/"><span class="nk-num">4)</span>Sports</a>
-<a class="nk-nav" href="/music/"><span class="nk-num">5)</span>Music</a>
+<a class="nk-nav" href="/music/"><span class="nk-num">5)</span>Games</a>
 <a class="nk-nav" href="/under-the-hood/"><span class="nk-num">6)</span>Under the Hood</a>
 <a class="nk-nav" href="#digest" data-go="digest"><span class="nk-num">7)</span>Morning Digest</a>
 <button type="button" class="nk-nav" data-go="contact"><span class="nk-num">8)</span>Contact</button>
@@ -69,12 +69,12 @@
 <canvas class="nk-canvas" id="surface" aria-hidden="true"></canvas>
 <div class="nk-hero-in">
 <div class="nk-kicker"><span class="nk-dot"></span>NSKN TERMINAL<span class="nk-sep">//</span><span id="modeName">MARKETS</span></div>
-<h1 class="nk-word" id="word"><span class="nk-sr">NSKN Terminal: markets, sports and music</span><span aria-hidden="true" id="wordA"></span><span class="nk-word-cur" aria-hidden="true">_</span></h1>
+<h1 class="nk-word" id="word"><span class="nk-sr">NSKN Terminal: markets, sports and games</span><span aria-hidden="true" id="wordA"></span><span class="nk-word-cur" aria-hidden="true">_</span></h1>
 <p class="nk-typed"><span class="nk-gt" aria-hidden="true">&gt;</span> <span class="nk-sr" id="typedSr"></span><span id="typed" aria-hidden="true"></span><span class="nk-caret" aria-hidden="true"></span></p>
 <div class="nk-modes" aria-label="Modes">
 <button type="button" class="nk-mode" aria-pressed="false" data-mode="0" style="--mc:#ffbf3a"><span>01 MARKETS</span><i class="nk-mode-bar"></i></button>
 <button type="button" class="nk-mode" aria-pressed="false" data-mode="1" style="--mc:#3df2ff"><span>02 SPORTS</span><i class="nk-mode-bar"></i></button>
-<button type="button" class="nk-mode" aria-pressed="false" data-mode="2" style="--mc:#d58bff"><span>03 MUSIC</span><i class="nk-mode-bar"></i></button>
+<button type="button" class="nk-mode" aria-pressed="false" data-mode="2" style="--mc:#d58bff"><span>03 GAMES</span><i class="nk-mode-bar"></i></button>
 </div>
 
 <div class="nk-secs">
@@ -91,11 +91,11 @@
 <span class="nk-sec-live" id="cardSprt">Loading scores…</span>
 <span class="nk-sec-go"><span>OPEN SPORTS</span><span aria-hidden="true">→</span></span>
 </a>
-<a class="nk-sec" id="secMusic" href="/music/" style="--g:#d58bff;--glow:rgba(213,139,255,.18);--line:#2e1a3d">
-<span class="nk-sec-t">MUSIC</span>
-<span class="nk-sec-d">Two guessing games · name the song from a clip · name the artist from their deep cuts</span>
+<a class="nk-sec" id="secGames" href="/music/" style="--g:#d58bff;--glow:rgba(213,139,255,.18);--line:#2e1a3d">
+<span class="nk-sec-t">GAMES</span>
+<span class="nk-sec-d">Daily music guessing game · name the song from a clip, or the artist from their deep cuts</span>
 <span class="nk-sec-live"><span class="nk-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>NEW DAILY CHALLENGE TODAY</span>
-<span class="nk-sec-go"><span>OPEN MUSIC</span><span aria-hidden="true">→</span></span>
+<span class="nk-sec-go"><span>OPEN GAMES</span><span aria-hidden="true">→</span></span>
 </a>
 <button type="button" class="nk-dg" id="secDgst" data-go="digest">
 <span class="nk-dg-main"><span class="nk-dg-t">DETROIT + MSU MORNING DIGEST</span><span class="nk-dg-d">Free · in your inbox every morning at <span data-ct-time="5:15">5:15 AM CT</span></span></span>
@@ -176,6 +176,6 @@
 </div>
 
 </div>
-<script src="/assets/landing.js?v=8b0140f0" defer></script>
+<script src="/assets/landing.js?v=4b3a8e86" defer></script>
 </body>
 </html>
