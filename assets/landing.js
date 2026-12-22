@@ -446,12 +446,16 @@
     var nyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
     function nyDay(ms) { return nyFmt.format(new Date(ms)); }
     function sessLabel(d) {
-      var s = d.session || {}, date = s.date || (d.asOf ? nyDay(d.asOf * 1000) : '');
-      if (!date) return '';
-      var close = s.closeAt ? Date.parse(s.closeAt) : NaN;
-      var open = date === nyDay(Date.now()) && (isNaN(close) ? Date.now() - d.asOf * 1000 < 20 * 60000 : Date.now() < close);
-      if (!open && (!Number.isFinite(close) || !(d.asOf * 1000 >= close))) return d.asOf ? 'AS OF ' + stamp(d.asOf * 1000) : 'SNAPSHOT';
-      return open ? 'TODAY' : new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase() + ' CLOSE';
+      var stock = (d.tiles || []).find(function (t) { return t.id === 'spx'; });
+      var ms = (stock && stock.time || d.asOf) * 1000, s = d.session || {};
+      if (!ms) return 'SNAPSHOT';
+      var close = Date.parse(s.closeAt), now = Date.now(), day = nyDay(ms);
+      var wd = new Date(ms).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}).toUpperCase();
+      var hm = new Date(ms).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
+      var ny = new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));
+      if (s.date === day && now >= close && ms >= close-60000 && ms < close+360000) return wd + ' CLOSE';
+      if (day === s.date && day === nyDay(now) && ms <= now && now < close && ny.getHours()*60+ny.getMinutes() >= 570) return 'TODAY';
+      return 'AS OF ' + wd + ' ' + hm;
     }
     function closePhrase(sl) {
       return sl && sl.slice(-5) === 'CLOSE' ? sl.charAt(0) + sl.slice(1, 3).toLowerCase() + ' close' : '';

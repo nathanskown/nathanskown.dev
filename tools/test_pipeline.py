@@ -173,7 +173,23 @@ def test_form4_issuer():
         sec.get = keep
 
 
+def test_calendar_shape():
+    from unittest.mock import patch
+    from pipeline import src_misc
+    for reply in ({"data": None}, {"message": "error"}, {"data": {"rows": [None]}},
+                  {"data": {"rows": [{"symbol": 1}]}}, {"data": {"rows": {}}}):
+        with patch.object(src_misc, "get", return_value=reply):
+            try:
+                src_misc.earnings_day("2026-12-24")
+            except ValueError:
+                continue
+            raise AssertionError("invalid reply accepted as an empty day")
+    with patch.object(src_misc, "get", return_value={"data": {"rows": []}}):
+        check(src_misc.earnings_day("2026-12-24") == [], "confirmed empty day")
+
+
 if __name__ == "__main__":
+    test_calendar_shape()
     for t in (test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer):
         t()
     print("all pipeline tests passed")

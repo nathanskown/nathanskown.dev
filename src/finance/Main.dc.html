@@ -529,6 +529,8 @@ class Component extends DCLogic {
         if (!P || !P.quote) { self.setState({ loading: null, notTracked: sym, notFoundWhy: hit ? 'price' : 'unknown' }); return; }
         var q = P.quote, price = q.price, so = Fn && Fn.shares;
         var capShares = res[6].shares;
+        var age = Fn && Fn.sharesAsOf ? (Date.now() - Date.parse(Fn.sharesAsOf)) / 86400000 : Infinity;
+        if (!capShares && so > 0 && age >= 0 && age <= 185 && res[6].kind === 'unknown') capShares = so;
         if (res[6].kind !== "all") so = capShares;
         var mcap = price && capShares ? price * capShares : null;
         var pe = ['adj','ref','u','x','unknown'].includes(res[6].kind) ? null : Fn && Fn.epsTTM > 0 && price ? price / Fn.epsTTM : (Fn && Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null);
@@ -610,7 +612,7 @@ class Component extends DCLogic {
       var iso = F.tradingDay(p.iso) && p.mins >= F.closeMins(p.iso) ? p.iso : F.prevTradingDay(p.iso);
       return F.wday(iso).toUpperCase() + ' CLOSE';
     })();
-    var pickerHead = LV ? 'TODAY · ' + F.time(LV.at) + ' ' + window.TZL : nightHead;
+    var pickerHead = LV ? (F.sess(typeof LV.at === 'number' ? LV.at : Date.parse(LV.at)/1000) || 'TODAY') + ' · ' + F.time(LV.at) + ' ' + window.TZL : nightHead;
     var closeWord = nightHead === 'PRIOR CLOSE' ? 'prior close' : nightHead.replace(/^(\w)(\w+) (\w)(\w+) (\d+) CLOSE$/, function (m0, a, b, c, d, n) { return a + b.toLowerCase() + ' ' + c + d.toLowerCase() + ' ' + n + ' close'; });
     var picker = idx.tickers.map(function (t) {
       var pc = LV ? LV.pct[t.sym] : t.pct;
@@ -683,7 +685,7 @@ class Component extends DCLogic {
     /* market cap and P/E move with the price: say which price they use */
     // "close" only once that session has ended; during the session it is the latest trade time
     var capT = (Q.quote || {}).time;
-    var capWhen = Q.liveOverlay ? ' · latest price' : (capT ? (F.sess(capT) ? ' · ' + F.day(capT) + ' close' : ' · as of ' + F.time(capT) + ' ' + window.TZL) : '');
+    var capWhen = capT ? ' · ' + (F.sess(capT,true) || 'as of ' + F.time(capT) + ' ' + window.TZL) : '';
     var stats = [
       { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM, GAAP)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : (S.epsTTM !== null && S.epsTTM !== undefined && S.epsTTM < 0 ? 'n/m (loss)' : '—') },
       { label: 'EPS (TTM, GAAP diluted)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: (S.divYield ? F.n(S.divYield, 2) + '%' : 'None') + (S.divSpecial ? ' + ' + F.usd(S.divSpecial, 2) + ' special' : '') },
@@ -777,16 +779,12 @@ class Component extends DCLogic {
       return 'Positions as of ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' (' + quarter(p) + ')' +
         (age > 140 ? ' · newer filings not in the SEC data set yet' : '');
     };
-    // honest labels: a live price is "today" (and delayed); a nightly-file price is last night's close unless its date is today
-    var etDay = function (ts) { try { return new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return ''; } };
-    var isLive = !!Q.liveOverlay, sameDay = q.time && etDay(q.time) === etDay(Date.now() / 1000);
-    // once the NYSE session that priced the quote has ended (evenings, weekends, holidays) the price is that session's close
-    var closedDay = q.time && F.sess(q.time) ? F.wday(etDay(q.time)) : '';
-    var sessionWord = closedDay ? closedDay + ' session' : sameDay ? 'today' : 'since the prior close';
+    var isLive = !!Q.liveOverlay;
+    var sessionWord = q.time ? F.sess(q.time,true) || 'today' : 'since the prior close';
     var when = q.time ? F.day(q.time) + ' · ' + F.time(q.time) + ' ' + window.TZL : '';
-    var asOfText = !q.time ? '' : isLive ? (closedDay ? 'Close, ' + closedDay + ' · last trade ' + F.time(q.time) + ' ' + window.TZL : 'Live quote as of ' + when + ' · delayed about 15 minutes')
+    var asOfText = !q.time ? '' : isLive ? sessionWord + ' · last trade ' + when + ' · delayed'
       : Q.liveChecking ? 'Checking for a live quote… showing the nightly file, as of ' + when
-      : Q.liveFailed ? 'Live quote unavailable, showing the nightly file as of ' + when + (sameDay ? '' : ' (the last close)')
+      : Q.liveFailed ? 'Live quote unavailable, showing the nightly file as of ' + when
       : 'As of ' + when + ' · delayed';
     var labels = { '1D': sessionWord, '5D': 'past 5 days', '1M': 'past month', '6M': 'past 6 months', 'YTD': 'year to date', '1Y': 'past year', '5Y': 'past 5 years' };
     return Object.assign(base, {

@@ -440,3 +440,8 @@ html.modern .rd-go:not(:disabled){color:var(--paper)}
   html.modern body .t.ir #ir-report .ir-head h1.ir-long{font:bold 11pt/1.05 Arial,sans-serif!important;overflow-wrap:anywhere}
   html.modern body .t.ir #ir-report .ir-head h1.ir-company{font:bold 15pt/1.1 Arial,sans-serif!important}
 }
+
+html.modern body .dim > a[href$="leaderboard/"]{
+  text-decoration:underline!important;
+  text-underline-offset:.16em;
+}

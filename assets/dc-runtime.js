@@ -153,15 +153,17 @@
   };
   /* a date-only ISO string as 'Fri Nov 27' (long: 'Friday, November 27') */
   F.wday = function (iso, long) { return iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', long ? { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' } : { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(/,(?= [A-Z][a-z]{2} )/, '') : ''; };
-  /* '' while a US stock-session price (trade time, epoch seconds) belongs to the session open right now; otherwise
-     'FRI CLOSE', so an earlier session's move never reads as today's (before the open, after the close, weekends, holidays) */
+  // Allow final trades in the last minute, but only after that exchange session ends.
   F.sess = function (ts, lower) {
-    if (!ts) return '';
-    var d = new Date(ts * 1000), m = F.mkt();
-    var local = F.nyParts(d);
-    if (local.mins < F.closeMins(local.iso) || (m.state === 'open' && local.iso === m.today)) return '';
-    var s = d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' }) + ' close';
-    return lower ? s : s.toUpperCase();
+    if (!ts) return 'Snapshot';
+    var d = new Date(ts * 1000), m = F.mkt(), p = F.nyParts(d), close = F.closeMins(p.iso);
+    var day = F.wday(p.iso).split(" ")[0], trading = F.tradingDay(p.iso);
+    if (trading && p.iso === m.today && m.state === 'open' && p.mins >= 570 && p.mins <= m.mins) return '';
+    var final = trading && (p.iso < m.today || (p.iso === m.today && m.mins >= close)) &&
+      p.mins >= close - 1 && p.mins <= close + 5;
+    var label = final ? day + ' close' : 'As of ' + day + ' ' + d.toLocaleTimeString('en-US',
+      {hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
+    return lower ? label : label.toUpperCase();
   };
   /* true when a price was set outside the 9:30 AM-5:30 PM New York day (VIX trades overnight): it is not a close */
   F.offHours = function (ts) { if (!ts) return false; var m = F.nyParts(new Date(ts * 1000)).mins; return m < 570 || m > 1050; };
@@ -516,7 +518,7 @@
   F.ownership = function (o, b) {
     if (!o || !o.tiles) return o;
     var so = b.shares, old = o.so, trend = o.trend || [];
-    if (b.kind === 'all' || (old && so && b.kind !== 'adj' && b.kind !== 'ref')) return o;
+    if (!so || b.kind === 'all' || (old && so && b.kind !== 'adj' && b.kind !== 'ref')) return o;
     if (old && so && Math.abs(old / so - 1) < .05) return o;
     var ratio = old && so ? old / so : null;
     var pct = function (n, den) { return den && n != null ? n / den * 100 : null; };

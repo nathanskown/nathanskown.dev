@@ -62,11 +62,9 @@
       var html = tiles.map(tile).join('');
       if (b && b.n) html += '<a href="/finance/"><b>S&amp;P 500 BREADTH</b> <span class="u">' + b.adv + ' up</span> <span class="s">·</span> <span class="d">' + b.dec + ' down</span></a>';
       // which session the movers are from (audit F-M5): "today" only while that session is trading
-      var sd = (d.session || {}).date, nyNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-      var nyKey = nyNow.getFullYear() + '-' + ('0' + (nyNow.getMonth() + 1)).slice(-2) + '-' + ('0' + nyNow.getDate()).slice(-2);
-      var mins = nyNow.getHours() * 60 + nyNow.getMinutes();
-      var sess = !sd ? '' : (sd === nyKey && mins >= 570 && mins < 960) ? ' today'
-        : ' · ' + new Date(sd + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) + ' close';
+      var stock = (d.tiles || []).find(function (t) { return t.id === 'spx'; });
+      var time = stock && stock.time || d.asOf;
+      var sess = time && window.F && window.F.sess ? ' · ' + (window.F.sess(time,true) || 'today') : '';
       if ((mv.gainers || []).length) html += '<span class="lbl">Top gainers' + sess + '</span>' + mv.gainers.slice(0, 3).map(mover).join('');
       if ((mv.losers || []).length) html += '<span class="lbl">Top decliners' + sess + '</span>' + mv.losers.slice(0, 3).map(mover).join('');
       if (!html) html = '<a href="/finance/"><span class="s">Market data is not available right now. The dashboard has the latest stored prices.</span></a>';

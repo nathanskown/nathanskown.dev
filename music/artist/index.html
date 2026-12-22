@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="/music/assets/music.css?v=7d2d234b">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=9cb044f4">
+<link rel="stylesheet" href="/assets/interior.css?v=b9b98923">
 <script src="/assets/appearance.js?v=08f806e4"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
 </head>
@@ -361,7 +361,7 @@
     } else finishArtist(false);
   }
 
-  function finishArtist(got, srv) {
+  function finishArtist(got, srv, skipped) {
     const c = cur();
     let a = c.artist, pts = got ? worth(S.stage) : 0;
     if (srv) {                                           // daily: the server's verdict, points and reveal
@@ -373,7 +373,7 @@
     S.done = true;
     S.results.push({ artist: a, got, pts, stage: S.stage, stages: nStages(c) });
     $("guessIn").disabled = true; $("guessBtn").disabled = true; $("skipBtn").disabled = true; $("moreBtn").disabled = true;
-    $("msg").innerHTML = got ? '<span class="ok">✓ Correct! +' + pts + "</span>" : '<span class="bad">✗ Out of clues. +0</span>';
+    $("msg").innerHTML = got ? '<span class="ok">✓ Correct! +' + pts + "</span>" : '<span class="bad">' + (skipped ? 'Skipped' : '✗ Out of clues') + '. +0</span>';
     $("rName").textContent = a.name;
     $("rMeta").textContent = [(a.tags || []).slice(0, 3).join(" · "), a.country, a.debutDecade ? "since the " + a.debutDecade + "s" : ""].filter(Boolean).join(" · ");
     $("rTracks").innerHTML = a.tracks.slice(0, 5).map(t => "<li>" + MX.esc(t.name) + "</li>").join("");
@@ -471,8 +471,8 @@
   };
   $("skipBtn").onclick = () => {
     if (!S || S.done) return;
-    if (S.remote) { remoteStep({ a: "skip" }, j => finishArtist(false, j)); return; }
-    finishArtist(false);
+    if (S.remote) { remoteStep({ a: "skip" }, j => finishArtist(false, j, true)); return; }
+    finishArtist(false, null, true);
   };
   $("nextBtn").onclick = next;
   $("againBtn").onclick = () => { document.body.classList.remove("in-game"); $("summary").classList.add("hidden"); $("setup").classList.remove("hidden"); dailyNote(); DAYBOARD.refresh(); };
