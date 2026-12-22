@@ -29,7 +29,7 @@
       select(previous === 'dark' ? 'dark' : 'light');
     };
     const script = document.createElement('script');
-    script.src = '/assets/landing.js?v=games1';
+    script.src = document.currentScript.dataset.terminal;
     document.body.append(script);
     return;
   }
@@ -59,8 +59,10 @@
   }
   const {sin,cos,exp,PI} = Math;
   function print(canvas, index) {
-    const {ctx:c,w,h} = size(canvas);
-    c.fillStyle = c.strokeStyle = getComputedStyle(canvas).getPropertyValue('--art').trim();
+    const {ctx:c,w,h} = sheets[index];
+    c.clearRect(0,0,w,h);
+    c.save();
+    c.fillStyle = c.strokeStyle = sheets[index].ink;
     c.translate(w/2,h/2);
     if (index === 0) {
       // Isometric sections cut through a rising ridge.
@@ -68,7 +70,7 @@
       c.translate(-8,29);
       for (let i=0;i<33;i++) {
         const x = i*11-193, y = 44-i*2;
-        const height = 21 + 39*(1+sin(i*.39-1))*.5 + i*1.24 + 5*sin(i*1.3);
+        const height = 21 + 39*(1+sin(i*.39-1-time*2))*.5 + i*1.24 + 5*sin(i*1.3+time*3);
         c.beginPath();
         c.moveTo(x,y);
         c.lineTo(x,y-height);
@@ -82,23 +84,28 @@
       }
     } else if (index === 1) {
       const r = Math.min(w,h)*.43;
-      c.rotate(-.45);
+      c.rotate(-.45+time*.65);
       c.lineWidth = 1.6;
       for(let i=0;i<15;i++){
         c.beginPath();
-        c.ellipse(0,0,r,r*(.06+i*.066),i*PI/14,0,2*PI);
+        c.ellipse(0,0,r,r*(.06+i*.066),i*PI/14+.25*sin(i*.42+time*2),0,2*PI);
         c.stroke();
       }
     } else {
       const unit = Math.min(w/14,h/10);
+      // Pixel sprite bobs and walks on a deliberately stepped clock.
+      const step = Math.floor(time*5);
+      c.translate(unit*sin(step*.35), unit*.64*cos(step*.7));
       c.rotate(-.14);
-      ['00100000100','00010001000','00111111100','01101110110','11111111111','10111111101','10100000101','00011011000'].forEach((row,y)=>{
+      const stride = step%4 < 2;
+      ['00100000100','00010001000','00111111100','01101110110','11111111111','10111111101',stride?'10100000101':'00100000100',stride?'00011011000':'01100000110'].forEach((row,y)=>{
         [...row].forEach((v,x)=>{if(v==='1') c.fillRect((x-5.5)*unit,(y-4)*unit,unit*.88,unit*.88);});
       });
     }
+    c.restore();
   }
 
-  let frame, accent, time=0, last=0, animation;
+  let sheets, frame, accent, time=0, last=0, animation;
   const control = document.querySelector('#motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reduced.matches;
@@ -112,7 +119,9 @@
 
   // A projected height field. Draw far rows first, masking hidden lines
   // with the paper color so the folds remain legible on both palettes.
-  function draw(){
+  function draw(force=false){
+    prints.forEach((canvas,i)=>{if(force || onscreen.has(canvas)) print(canvas,i);});
+    if(!force && !onscreen.has(surface)) return;
     const {ctx:c,w,h} = frame;
     c.clearRect(0,0,w,h);
     c.lineWidth = .85;
@@ -157,9 +166,9 @@
     preference.content=style.getPropertyValue('--paper').trim();
     accent=style.getPropertyValue('--accent').trim();
     choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===html.dataset.home)));
-    prints.forEach(print);
+    sheets=prints.map(canvas=>({...size(canvas),ink:getComputedStyle(canvas).getPropertyValue('--art').trim()}));
     frame=size(surface);
-    draw();
+    draw(true);
   }
   function tick(now){
     if(now-last>=1000/30){
@@ -179,7 +188,16 @@
   control.onclick=()=>{paused=!paused;sync();};
   reduced.addEventListener('change',()=>{paused=reduced.matches;sync();});
   document.addEventListener('visibilitychange',sync);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(surface);
+  const onscreen = new Set();
+  const observer = new IntersectionObserver(entries=>{
+    for(const entry of entries) {
+      if(entry.isIntersecting) onscreen.add(entry.target);
+      else onscreen.delete(entry.target);
+    }
+    visible=onscreen.size>0;
+    sync();
+  });
+  [surface,...prints].forEach(canvas=>observer.observe(canvas));
   const resize=new ResizeObserver(paint);
   [surface,...prints].forEach(canvas=>resize.observe(canvas));
   paint();

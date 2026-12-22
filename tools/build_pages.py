@@ -206,7 +206,7 @@ def build_page(path, cfg, props, title, section="", route=""):
     snap = props.get("lg") and props.get("id") and f"team:{props['lg']}:{props['id']}" or section
     pre = (f'<div id="app"><div class="t dc-pre">'
            f'<h1>{html.escape(title)}</h1><p>{html.escape(desc)}</p>'
-           f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Music</a> <a href="/about/">About</a> <a href="/career/">Career</a> <a href="/under-the-hood/">Under the hood</a></p>'
+           f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Games</a> <a href="/about/">About</a> <a href="/career/">Career</a> <a href="/under-the-hood/">Under the hood</a></p>'
            f'<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
            f'<noscript><p class="dim">Turn on JavaScript for live, interactive numbers. This is the latest snapshot.</p></noscript></div></div>')
     return f"""<!doctype html>
@@ -234,8 +234,11 @@ def build_page(path, cfg, props, title, section="", route=""):
 <link rel="stylesheet" href="/{cfg["css"]}">
 <script>document.documentElement.className+=' js'</script>
 <style>{PRE_CSS}</style>
+<link rel="stylesheet" href="/assets/interior.css">
+<script src="/assets/appearance.js"></script>
 </head>
 <body>
+<script src="/assets/interior.js"></script>
 {pre}
 <script>window.DC_ROUTES={routes};window.DC_TREE={tree};</script>
 <script src="/assets/dc-runtime.js"></script>
