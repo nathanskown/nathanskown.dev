@@ -332,7 +332,7 @@ def pretty_manager(raw):
     """Readable manager name: drop SEC state suffixes (/Md/, /Adv), fix the casing title() gets wrong
     (LLP, HRT, UBS, "Bank of America"). Anything with no vowels and four letters or fewer is an acronym."""
     n = re.sub(r"\s*/[A-Za-z]{2,4}/?\s*$", "", str(raw or "").strip())
-    n = re.sub(r"\s+", " ", n).strip(" ,")
+    n = re.sub(r"\s+", " ", n).strip(" ,\\")
     words = []
     for i, w in enumerate(n.title().split(" ")):
         comma = w.endswith(",")

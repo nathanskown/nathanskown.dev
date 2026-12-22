@@ -408,6 +408,14 @@ export function planNote(text) {
 async function form4(cik, f, budget) {
   const doc = f.primaryDocument.replace(/^xsl[^/]+\//, "");
   const x = await getUp(furl(cik, f.accessionNumber, doc), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget });
+  return form4Rows(cik, x, f.filingDate);
+}
+
+// rows of one Form 4. A company's filing list also holds the Form 4s it filed about its own trades in other companies
+// (Berkshire's purchases, say): those name another issuer and are not insider trades in this stock (same rule as pipeline/src_sec.py).
+export function form4Rows(cik, x, filed) {
+  const issuer = (x.match(/<issuerCik>\s*(\d+)\s*<\/issuerCik>/) || [])[1];
+  if (issuer && +issuer !== +cik) return [];
   // a filing can list several reporting owners (a fund and its manager): show them all, two at most by name
   const owners = [...x.matchAll(/<rptOwnerName>([\s\S]*?)<\/rptOwnerName>/g)].map((m) => personName(m[1].trim())).filter(Boolean);
   const owner = (owners.slice(0, 2).join(" & ") || "?") + (owners.length > 2 ? ` +${owners.length - 2}` : "");
@@ -427,7 +435,7 @@ async function form4(cik, f, budget) {
     const refs = [...t.matchAll(/<footnoteId\s+id="([^"]+)"/g)].map((m) => m[1]);
     const plan = box || planNote(refs.length ? refs.map((id) => notes[id] || "").join(" ") : Object.values(notes).join(" "));
     out.push({ name: owner, role, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
-      ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed: f.filingDate });
+      ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed });
   }
   return out;
 }

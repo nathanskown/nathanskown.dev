@@ -17,7 +17,7 @@ register("data:text/javascript," + encodeURIComponent(`
 
 const { dispatchesFor, cronMatches, fieldMatches, SCHEDULES } = await import("../cron.js");
 const { rateKey, bucketFor, allowLocal, errorTtl } = await import("../guard.js");
-const { errorCode, partPrice } = await import("../quote.js");
+const { errorCode, partPrice, form4Rows } = await import("../quote.js");
 const { isWebLink } = await import("../live.js");
 const { cleanParams } = await import("../sports.js");
 const { ipHashInput, readJson, MusicBoard } = await import("../music.js");
@@ -373,4 +373,11 @@ test("dingers: /dingers redirects to the WIP page and keeps the query", async ()
   assert.equal(await asset.text(), origin + "/dingers/js/world.js?v=123");
   const api = await worker.fetch(new Request(origin + "/api/dingers/nope"), env, {});
   assert.notEqual(api.status, 301);
+});
+
+test("a Form 4 counts only for the company it names", () => {
+  const x = "<issuer><issuerCik>0000797468</issuerCik></issuer><rptOwnerName>BERKSHIRE HATHAWAY INC</rptOwnerName><nonDerivativeTransaction><transactionDate><value>2026-12-18</value></transactionDate>" +
+    "<transactionCoding><transactionCode>P</transactionCode></transactionCoding><transactionAmounts><transactionShares><value>100</value></transactionShares><transactionPricePerShare><value>50</value></transactionPricePerShare></transactionAmounts></nonDerivativeTransaction>";
+  assert.deepEqual(form4Rows("1067983", x, "2026-12-21"), []);
+  assert.equal(form4Rows("797468", x, "2026-12-21").length, 1);
 });

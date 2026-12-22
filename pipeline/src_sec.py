@@ -238,6 +238,9 @@ def form4(cik, acc, doc):
     raw = re.sub(r"^xsl[^/]+/", "", doc)
     xml = get(filing_url(cik, acc, raw), kind="bytes")
     root = ET.fromstring(xml)
+    issuer = _t(root, "issuer/issuerCik")
+    if issuer and issuer.isdigit() and int(issuer) != int(cik):
+        return []  # the company's own trade in another company's stock (Berkshire buying Occidental, say), not an insider trade here
     owners = [_t(o, "reportingOwnerId/rptOwnerName") for o in root.findall("reportingOwner")]
     rel = root.find("reportingOwner/reportingOwnerRelationship")
     role = None

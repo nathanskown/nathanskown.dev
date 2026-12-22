@@ -93,7 +93,61 @@ def test_holiday_lists_match():
           "the data bots read the same holiday list")
 
 
+def test_earnings_feed_down():
+    """Nasdaq down: reporters without an EPS stay listed, the file says the source is down, and once it answers again the
+    missed days are asked for."""
+    from datetime import date
+    from pipeline import jobs
+    d0 = date(2026, 12, 22)
+    row = {"sym": "MU", "name": "Micron", "date": "2026-12-17", "when": "AMC", "mcap": 9e11, "est": 38.2, "eps": None, "surprise": None, "nEst": 9, "lastYearEps": 4.8, "fq": "Nov/2026"}
+    files = {"earnings_cache.json": {"days": {"2026-12-17": [dict(row)]}, "movesV": 2, "lastOk": "2026-12-17T15:00:00+00:00"}}
+    asked = []
+
+    def down(day):
+        raise RuntimeError("timed out")
+
+    def up(day):
+        asked.append(day)
+        return [{**row, "eps": 40.0, "surprise": 4.7}] if day == "2026-12-17" else []
+    fakes = {"today": lambda: d0, "read": lambda p, default=None: files.get(p, default), "write": files.__setitem__,
+             "ny_now": lambda: datetime.fromisoformat("2026-12-22T13:00:00-05:00"), "_pending_releases": lambda p: None,
+             "headline_themes": lambda: {}, "_release": lambda *a: None, "_gaap": lambda *a: None}
+    keep = {k: getattr(jobs, k) for k in fakes}
+    keep_day, keep_save, keep_chart = jobs.mi.earnings_day, jobs.sec.save_releases, jobs.mk.chart
+    try:
+        for k, v in fakes.items():
+            setattr(jobs, k, v)
+        jobs.sec.save_releases, jobs.mk.chart = (lambda: None), down
+        jobs.mi.earnings_day = down
+        jobs.earnings({"sp500": ["MU"], "sectors": {}})
+        out = files["earnings.json"]
+        check([x["sym"] for x in out["pending"]] == ["MU"] and out["feed"] == {"ok": False, "lastOk": "2026-12-17T15:00:00+00:00"},
+              "with the earnings source down, a five-day-old reporter stays listed and the last good time is kept")
+        jobs.mi.earnings_day = up
+        jobs.earnings({"sp500": ["MU"], "sectors": {}})
+        out = files["earnings.json"]
+        check("2026-12-17" in asked and out["feed"]["ok"] and not out["pending"] and out["progress"]["reported"] == 1,
+              "once the source answers, the missed day is asked for again and its result is filled in")
+    finally:
+        for k, v in keep.items():
+            setattr(jobs, k, v)
+        jobs.mi.earnings_day, jobs.sec.save_releases, jobs.mk.chart = keep_day, keep_save, keep_chart
+
+
+def test_form4_issuer():
+    """A company's own trades in other companies are not insider trades in its stock."""
+    from pipeline import src_sec as sec
+    xml = """<ownershipDocument><issuer><issuerCik>0000797468</issuerCik></issuer><reportingOwner><reportingOwnerId><rptOwnerName>BERKSHIRE HATHAWAY INC</rptOwnerName></reportingOwnerId></reportingOwner>
+    <nonDerivativeTable><nonDerivativeTransaction><transactionDate><value>2026-12-18</value></transactionDate><transactionCoding><transactionCode>P</transactionCode></transactionCoding>
+    <transactionAmounts><transactionShares><value>100</value></transactionShares><transactionPricePerShare><value>50</value></transactionPricePerShare></transactionAmounts></nonDerivativeTransaction></nonDerivativeTable></ownershipDocument>"""
+    keep, sec.get = sec.get, lambda *a, **k: xml.encode()
+    try:
+        check(sec.form4(1067983, "x", "f.xml") == [] and len(sec.form4(797468, "x", "f.xml")) == 1, "a Form 4 counts only for the company it names")
+    finally:
+        sec.get = keep
+
+
 if __name__ == "__main__":
-    for t in (test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match):
+    for t in (test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer):
         t()
     print("all pipeline tests passed")

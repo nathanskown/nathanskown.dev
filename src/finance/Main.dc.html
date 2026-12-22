@@ -487,6 +487,7 @@ class Component extends DCLogic {
     var self = this;
     var core = (idx || (this.state || {}).index || { tickers: [] }).tickers.some(function (t) { return t.sym === sym; });
     if (core) {  // core watch list: built nightly, loads instantly
+      DC.load('/data/finance/earnings.json').then(function (e) { self.setState({ earnFeedDown: !!(e && e.feed && e.feed.ok === false) }); }, function () {});
       DC.load('/data/finance/quotes/' + encodeURIComponent(sym) + '.json').then(function (q) {
         // show the nightly file at once, then replace its price with a live one (the file is last night's close)
         self.setState({ q: Object.assign({}, q, { liveChecking: true }), notTracked: null });
@@ -524,13 +525,14 @@ class Component extends DCLogic {
         var mcap = price && capShares ? price * capShares : null;
         var pe = Fn && Fn.epsTTM > 0 && price ? price / Fn.epsTTM : (Fn && Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null);
         var up = ((E || {}).upcoming || []).filter(function (x) { return x.sym === sym; })[0] || null;
+        var feedDown = !!(E && E.feed && E.feed.ok === false);
         var own = O && O.tiles ? { period: O.period, inst: O.tiles.inst, instChg: O.tiles.instChg, holders: O.tiles.holders, holdersChg: O.tiles.holdersChg,
           trend: (O.trend || []).map(function (t) { return t.inst; }), buyers: (O.buyers || []).slice(0, 3), sellers: (O.sellers || []).slice(0, 3), buyersActive: O.buyersActive, sellersActive: O.sellersActive,
           read: O.read, passive: O.tiles.passive } : null;
         var inIdx = function (k) { return (M[k] || []).indexOf(sym) >= 0; };
         var maxOf = function (o) { var v = Object.keys(o || {}).map(function (k) { return o[k]; }).filter(Boolean).sort(); return v.length ? v[v.length - 1] : null; };
         self.setState({ loading: null, notTracked: null, q: {
-          sym: sym, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (Fl && Fl.sic) || null,
+          sym: sym, earnFeedDown: feedDown, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (Fl && Fl.sic) || null,
           updated: P.updated, liveOverlay: true, quote: q, charts: P.charts, ytd: P.ytd, y1: P.y1, news: P.news,
           stats: { mcap: mcap, pe: pe, divYield: P.stats.divYield, divSpecial: P.stats.divSpecial, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
             shares: so, sharesAsOf: Fn ? Fn.sharesAsOf : null, epsTTM: Fn ? Fn.epsTTM : null },
@@ -797,7 +799,7 @@ class Component extends DCLogic {
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
       nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Not scheduled yet',
-      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : 'Dates appear about two weeks ahead',
+      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'Nasdaq’s calendar is not responding, so a date may be missing' : 'Dates appear about two weeks ahead'),
       nextEst: N && N.est !== null ? F.usd(N.est, 2) : '—', nextN: N && N.nEst ? String(N.nEst) : '—',
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })

@@ -280,6 +280,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-for list="{{sectorTabs}}" as="st" hint-placeholder-count="8"><button type="button" class="{{st.cls}}" aria-pressed="{{st.pressed}}" onClick="{{st.pick}}">{{st.label}}</button></sc-for>
 </div>
 <sc-if value="{{noUpcoming}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); padding: 8px 0">No scheduled reports match this filter.</div></sc-if>
+<sc-if value="{{feedDown}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); padding: 8px 0">{{feedDownText}}</div></sc-if>
 <div style="overflow-x: auto">
 <table style="width: 100%; min-width: 720px; font-size: var(--fs-md)">
 <thead>
@@ -422,6 +423,8 @@ class Component extends DCLogic {
       p1Open: st.p1 !== false, p2Open: st.p2 !== false, p1Str: st.p1 !== false ? 'true' : 'false', p2Str: st.p2 !== false ? 'true' : 'false',
       p1Btn: st.p1 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾', p2Btn: st.p2 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾',
       toggle1: function () { self.setState({ p1: st.p1 === false }); }, toggle2: function () { self.setState({ p2: st.p2 === false }); },
+      feedDown: !!(E.feed && E.feed.ok === false),
+      feedDownText: 'Nasdaq’s earnings calendar is not responding, so results and new report dates may be missing.' + (E.feed && E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : ''),
       sectorTabs: sectorTabs, noUpcoming: !!E.updated && !upcoming.length, upCount: (upAll.length - pend.length) + ' scheduled' + (pend.length ? ' · ' + pend.length + ' reported, results pending' : '') + ' · largest S&P 500 reporters, next two weeks',
       filterTabs: filterTabs, reports: reports, noReports: !!E.updated && !reports.length, upcoming: upcoming,
       ernWatchOn: ernWatch ? 'true' : 'false', ernWatchCls: 't-tab' + (ernWatch ? ' is-on' : ''),

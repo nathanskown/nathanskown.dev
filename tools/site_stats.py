@@ -79,6 +79,9 @@ def main():
         },
     }
     prev = load(D / "site.json", {}) or {}
+    if not hist:  # the history files live in the private data repo; a job without them keeps the last real count
+        for k in ("historyGames", "historyByLeague"):
+            out["sports"][k] = (prev.get("sports") or {}).get(k)
     if {k: v for k, v in prev.items() if k != "updated"} == out:
         return
     out["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
