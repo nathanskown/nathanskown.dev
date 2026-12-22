@@ -12,15 +12,15 @@
 <meta property="og:title" content="Dingers · a daily baseball game">
 <meta property="og:description" content="A new late-game jam and a new Home Run Derby every day, the same for everyone. Play free in your browser.">
 <meta property="og:url" content="https://nathanskown.dev/wip/dingers/">
-<meta property="og:image" content="https://nathanskown.dev/wip/dingers/img/og.jpg">
+<meta property="og:image" content="https://nathanskown.dev/wip/dingers/img/og.jpg?v=29">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Dingers: a batter watches a long home run leave a ballpark at night.">
-<meta name="twitter:image" content="https://nathanskown.dev/wip/dingers/img/og.jpg">
+<meta name="twitter:image" content="https://nathanskown.dev/wip/dingers/img/og.jpg?v=29">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=504ccaab">
+<link rel="stylesheet" href="css/dingers.css?v=23dcfb17">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -375,9 +375,8 @@
   <section aria-labelledby="lbH">
     <div class="dg-lb-head"><h3 id="lbH">Leaderboard</h3><div class="dg-seg"><button type="button" id="lbToday" aria-pressed="true">Today</button><button type="button" id="lbWeek" aria-pressed="false">7 days</button><button type="button" id="lbMonth" aria-pressed="false">30 days</button><button type="button" id="lbAll" aria-pressed="false">All time</button></div></div>
     <p class="dg-fine">Best round per player in each period.</p>
-    <button type="button" class="dg-btn" id="lbRetry" hidden>Retry leaderboard</button>
     <ol class="dg-lb" id="lbList"></ol>
-    <p class="dg-sub" id="lbMsg" role="status"></p>
+    <div class="dg-lb-foot"><p class="dg-sub" id="lbMsg" role="status"></p><button type="button" class="dg-link" id="lbRetry" hidden>Try again</button></div>
   </section>
   <section aria-labelledby="dkParksH">
     <h3 id="dkParksH">Pick a park</h3>
@@ -404,8 +403,9 @@
 
 <dialog class="dg-dialog" id="statsDlg" aria-labelledby="statsH">
   <h2 id="statsH" tabindex="-1">Stats</h2>
+  <div class="dg-empty" id="statsEmpty" hidden><b>No numbers yet</b><p>Finish a daily challenge and your walk-offs, homers and streaks show up here.</p><button type="button" class="dg-cta" id="statsPlay">Play today</button></div>
   <div class="dg-stats" id="statsGrid"></div>
-  <p class="dg-fine dg-winnote">Win %: a tie counts as half a win.</p>
+  <p class="dg-fine dg-winnote" id="winNote">Win %: a tie counts as half a win.</p>
   <div class="dg-cal-head">
     <button type="button" class="dg-btn dg-btn-sm" id="calPrev" aria-label="Previous month">‹</button>
     <h3 id="calH"></h3>
@@ -424,16 +424,16 @@
 </dialog>
 <dialog class="dg-dialog" id="settingsDlg" aria-labelledby="settingsH">
   <h2 id="settingsH" tabindex="-1">Settings</h2>
-  <fieldset class="dg-display"><legend>Broadcast settings</legend>
+  <fieldset class="dg-display"><legend>Picture</legend>
     <label>Batting camera<select id="camera"><option value="low">Low · Plate</option><option value="mid">Raised · Broadcast</option><option value="high">High · Field</option></select></label>
     <label>Replay camera<select id="replayView"><option value="side">Side · Chase</option><option value="high">Elevated</option><option value="reverse">Reverse angle</option></select></label>
     <label>Graphics<select id="graphics"><option value="auto">Adaptive</option><option value="eco">Battery saver</option><option value="detail">Full detail</option></select></label>
     <label>Strike zone<select id="guide"><option value="box">Outline</option><option value="grid">Nine zones</option><option value="bold">High contrast</option></select></label>
-    <label><input type="checkbox" id="steady"> Reduce camera motion and effects</label>
+    <label class="dg-rookie"><input type="checkbox" id="steady"> <span><b>Calmer picture</b> Less camera movement and fewer effects.</span></label>
+    <label class="dg-rookie"><input type="checkbox" id="shortReplay"> <span><b>Short highlights</b> Skip automatic slow-motion replays. Film stays available.</span></label>
     <p id="graphicsNote">Camera and quality settings apply to 3D play.</p>
   </fieldset>
   <section class="dg-lag" aria-labelledby="lagH">
-    <label class="dg-rookie"><input type="checkbox" id="shortReplay"> <span><b>Short highlights</b> Skip automatic slow-motion replays. Film stays available.</span></label>
     <h3 id="lagH">Tap timing</h3>
     <p>Some phones and screens register a tap a little late. If your swings keep coming out late, measure it here: the delay is taken off every swing from now on.</p>
     <div class="dg-lag-row"><label for="lagIn">Tap delay</label><input type="range" id="lagIn" min="-100" max="100" step="5"><output id="lagOut" for="lagIn"></output></div>
@@ -448,32 +448,24 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=504ccaab"></script>
-<script src="js/sim.js?v=504ccaab"></script>
-<script src="js/pitching.js?v=504ccaab"></script>
-<script src="js/innings.js?v=504ccaab"></script>
-<script src="js/career-story.js?v=504ccaab"></script>
-<script src="js/career-events.js?v=504ccaab"></script>
-<script src="js/career-world.js?v=504ccaab"></script>
-<script src="js/career-life.js?v=504ccaab"></script>
-<script src="js/career-journey.js?v=504ccaab"></script>
-<script src="js/career.js?v=504ccaab"></script>
-<script src="js/teams.js?v=504ccaab"></script>
-<script src="js/engine.js?v=504ccaab"></script>
-<script src="js/animation.js?v=504ccaab"></script>
-<script src="js/baserunning.js?v=504ccaab"></script>
-<script src="js/broadcast.js?v=504ccaab"></script>
-<script src="js/fielding.js?v=504ccaab"></script>
-<script src="js/camera.js?v=504ccaab"></script>
-<script src="js/world.js?v=504ccaab"></script>
-<script src="js/field.js?v=504ccaab"></script>
-<script src="js/crack.js?v=504ccaab"></script>
-<script src="js/sound.js?v=504ccaab"></script>
-<script src="js/presentation.js?v=504ccaab"></script>
-<script src="js/storage.js?v=504ccaab"></script>
-<script src="js/app.js?v=504ccaab"></script>
-<script src="js/career-art.js?v=504ccaab"></script>
-<script src="js/career-panes.js?v=504ccaab"></script>
-<script src="js/career-ui.js?v=504ccaab"></script>
+<script src="js/parks.js?v=23dcfb17"></script>
+<script src="js/sim.js?v=23dcfb17"></script>
+<script src="js/pitching.js?v=23dcfb17"></script>
+<script src="js/innings.js?v=23dcfb17"></script>
+<script src="js/teams.js?v=23dcfb17"></script>
+<script src="js/engine.js?v=23dcfb17"></script>
+<script src="js/animation.js?v=23dcfb17"></script>
+<script src="js/baserunning.js?v=23dcfb17"></script>
+<script src="js/broadcast.js?v=23dcfb17"></script>
+<script src="js/fielding.js?v=23dcfb17"></script>
+<script src="js/camera.js?v=23dcfb17"></script>
+<script src="js/world.js?v=23dcfb17"></script>
+<script src="js/field.js?v=23dcfb17"></script>
+<script src="js/crack.js?v=23dcfb17"></script>
+<script src="js/sound.js?v=23dcfb17"></script>
+<script src="js/presentation.js?v=23dcfb17"></script>
+<script src="js/storage.js?v=23dcfb17"></script>
+<script src="js/app.js?v=23dcfb17"></script>
+<script src="js/career-load.js?v=23dcfb17"></script>
 </body>
 </html>

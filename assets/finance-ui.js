@@ -47,7 +47,7 @@
     var tile = function (t) {
       var px = t.price == null ? '—' : (t.unit === '$' ? '$' : '') + num(t.price, t.unit === '%' ? 2 : t.dec) + (t.unit === '%' ? '%' : '');
       var ch = t.unit === '%'
-        ? (t.chg == null ? '' : arrow(t.chg) + ' ' + (t.chg >= 0 ? '+' : '−') + Math.abs(Math.round(t.chg * 100)) + ' bp')
+        ? (t.chg == null ? '' : Math.round(t.chg * 100) === 0 ? 'unch' : arrow(t.chg) + ' ' + (t.chg >= 0 ? '+' : '−') + Math.abs(Math.round(t.chg * 100)) + ' bp')
         : (t.pct == null ? '' : arrow(t.pct) + ' ' + (t.pct >= 0 ? '+' : '−') + Math.abs(t.pct).toFixed(2) + '%');
       return '<a href="/finance/"><b>' + esc(SHORT[t.id] || t.name) + '</b> <span class="px">' + esc(px) + '</span> <span class="' + dir(t.unit === '%' ? t.chg : t.pct) + '">' + esc(ch) + '</span></a>';
     };

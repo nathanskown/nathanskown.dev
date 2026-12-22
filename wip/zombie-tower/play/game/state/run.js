@@ -5,6 +5,7 @@
 
 import { SAVE_KEY, RESUME_KEY } from '../config.js';
 import { ARMOR, armorDef } from '../data/armor.js';
+import { withSeed } from './rng.js';
 
 export function newRun() {
   return {
@@ -54,6 +55,36 @@ export function newElevatorRun() {
   run.floor = route[0];
   return run;
 }
+
+// Daily Climb: an Elevator Run whose stops, twists, zombies and card offers come from the date, so everyone
+// gets the same one that day. One life, any number of tries; state/meta.js keeps the best score of each day.
+export function dayKey(d = new Date()) {
+  const two = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+export function newDailyRun(date = dayKey()) {
+  return withSeed(`${date}:route`, () => {
+    const run = newElevatorRun();
+    run.daily = date;
+    const pool = ['blackout', 'flooded', 'lockdown'];
+    const a = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    const b = pool[Math.floor(Math.random() * pool.length)];
+    run.twists = { 2: 'elite', 5: a, 7: b }; // stop 3 stays 'elite': its zombie count is tuned around it
+    return run;
+  });
+}
+
+// Seed for one set of rolls in this run; null (real randomness) outside the Daily Climb.
+export const runSeed = (run, what) => (run.daily ? `${run.daily}:${run.step}:${what}` : null);
+
+// 1000 a stop, 10 a kill, 20 per kill in the longest streak, and for a full clear 10 for every
+// second under 15 minutes of fighting.
+export function dailyScore(run) {
+  const speed = run.won ? Math.max(0, 900 - Math.round((run.ms || 0) / 1000)) * 10 : 0;
+  return (run.stopsDone || 0) * 1000 + run.kills * 10 + (run.topStreak || 0) * 20 + speed;
+}
+
 export const isElevator = (run) => run.mode === 'elevator';
 
 export function cloneRun(run) {

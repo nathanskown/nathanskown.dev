@@ -204,6 +204,26 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - Sponsors rotate: a brand that pitched you in the last three years waits its turn (`car.spAsked`), new brands get a
   boost, and five more made-up national partners widen the big league pool (25 brands in all).
 
+## Round 28 (whole-game audit and graphics, Dec 22)
+- Uniforms crease like cloth (`foldH` in engine.js, close-up players only; `uP.w` on a material = how snug it fits).
+  The pitcher and catcher wear numbers. Padded, club-coloured wall with made-up signs behind the plate (`padMat`).
+- Laptops: on a deep fly the control panel slides away (`data-watch`), so the park fills the screen.
+- New menu art without the baked-in logo: `img/tile-career.jpg`, `tile-park.jpg`, `tile-derby.jpg`. `tile.jpg` stays:
+  the site's /wip/ page uses it.
+- Career: college offers never share a description (`ART.campuses`), the October picture tops the playoff game card,
+  and the retirement page opens with the career line and the Hall of Fame verdict.
+
+## Round 29 (the rest of the audit, Dec 22)
+- **Career loads on demand** (`js/career-load.js`, the only Career file in index.html). It fetches the nine Career files in
+  order when someone reaches for the Career card, or quietly on the home screen when a save exists. A new Career file must be
+  added to its `FILES` list. app.js must look up `self.DingersCareer` when it needs it, never at start-up.
+- Creating a player goes straight to colleges; the look screen is optional. Long tabs use `P.fold` (remembers what you
+  opened) and `cut`/`rest` (short lists with a "Show more" button).
+- The big screen in the park shows the last pitch, not the score and count the corner bug already has. On a homer the call
+  sits below DINGER! (`cur.boardUp`), and the fireworks no longer grey the picture.
+- Fielders and runners wear made-up numbers (small jersey textures). Parks are drawn from above in colour (`parkShape`).
+- `og.jpg` and `tile.jpg` are new. Change the `?v=` on the og:image link when the picture changes.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

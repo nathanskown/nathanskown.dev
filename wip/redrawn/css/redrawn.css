@@ -1,5 +1,5 @@
 /* Redrawn: the WIP game page. Colors come from .nk in assets/site.css (green home tokens); no new palette. */
-.rd{--bar-h:168px;--kb:0px;padding-bottom:calc(var(--bar-pad,var(--bar-h)) + 16px + env(safe-area-inset-bottom))}
+.rd{--bar-h:168px;--kb:0px;--top:214px;padding-bottom:calc(var(--bar-pad,var(--bar-h)) + 16px + env(safe-area-inset-bottom))}
 .rd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rd :where(button,input,select){font:inherit;color:inherit}
 .rd a{color:var(--hi)}
@@ -15,6 +15,7 @@
 .rd-brand,.rd-hbtn{flex:0 0 auto}
 @media (max-width:420px){.rd-head{gap:4px;padding:0 8px}.rd-hbtn{padding:0 7px}}
 @media (max-width:420px){.rd-crumb{display:none}} /* too narrow to show it whole; the 1-NSKN brand still links home */
+.rd-arch .rd-crumb{display:block} /* the archive header has no buttons, so its way back to the game always fits */
 @media (max-width:340px){.rd-head{gap:3px;padding:0 6px}.rd-hbtn{padding:0 5px}}
 
 .rd-main{width:100%;max-width:600px;margin:0 auto;padding:10px 12px 20px;box-sizing:border-box;min-width:0;flex:1 0 auto}
@@ -30,7 +31,7 @@ a.rd-btn{display:inline-flex;align-items:center;justify-content:center;text-deco
 
 /* the drawing is the game: square, as wide as the column, never a sliver */
 .rd-art{margin:0}
-.rd-frame{position:relative;width:min(100%,max(160px,calc(100dvh - var(--bar-h) - var(--kb) - 200px)));aspect-ratio:1;margin:0 auto;border:1px solid var(--line);background:#000}
+.rd-frame{position:relative;width:min(100%,max(160px,calc(100dvh - var(--bar-h) - var(--kb) - var(--top))));aspect-ratio:1;margin:0 auto;border:1px solid var(--line);background:#000}
 .rd-frame img{display:block;width:100%;height:100%;object-fit:contain;transition:opacity .18s ease}
 .rd-frame.swap img{opacity:.15}
 .rd-frame.real{border-color:var(--g)}
@@ -127,7 +128,7 @@ body.panel-open #bar{display:none}
   .rd-left{display:none}
   .rd{--bar-h:124px}
 }
-@media (min-width:761px){.rd-title{font-size:56px}}
+@media (min-width:761px){.rd-title{font-size:56px}.rd{--top:244px}} /* --top: room above the picture, so its caption clears the guess bar */
 @media (prefers-reduced-motion:reduce){.rd-frame img{transition:none}.rd-frame.swap img{opacity:1}}
 /* leaderboard: post form under the result, and the board window */
 .rd-post{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed var(--line)}
@@ -141,4 +142,6 @@ body.panel-open #bar{display:none}
 .rd-board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hi)}
 .rd-board li span:nth-child(n+3){color:var(--dim);white-space:nowrap}
 .rd-board li.me{border-color:var(--g)}
+.rd-board li.none{display:block}
+.rd-board li.none span{color:var(--hi)}
 .rd-post [hidden]{display:none}

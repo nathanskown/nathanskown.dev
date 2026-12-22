@@ -664,6 +664,7 @@
     if (mine) li.className = 'me';
     list.appendChild(li);
   }
+  function rowNote(list, text) { row(list, [text]); list.lastChild.className = 'none'; }
   function buildBoard() {
     el.boardToday.innerHTML = el.boardStreak.innerHTML = '';
     el.boardNote.textContent = 'Loading…';
@@ -672,8 +673,8 @@
       var me = (store.lbName || '').toLowerCase();
       (r.today || []).forEach(function (e, i) { row(el.boardToday, [String(i + 1), e.name, e.looks + (e.looks === 1 ? ' look' : ' looks'), fmtSecs(e.secs)], e.name.toLowerCase() === me); });
       (r.streaks || []).forEach(function (e, i) { row(el.boardStreak, [String(i + 1), e.name, '🔥 ' + e.n, 'best ' + e.best], e.name.toLowerCase() === me); });
-      if (!el.boardToday.children.length) row(el.boardToday, ['', 'No one has solved today’s cover yet.', '', '']);
-      if (!el.boardStreak.children.length) row(el.boardStreak, ['', 'No streaks yet.', '', '']);
+      if (!el.boardToday.children.length) rowNote(el.boardToday, 'No one has posted a score today.');
+      if (!el.boardStreak.children.length) rowNote(el.boardStreak, 'No streaks yet.');
       el.boardNote.textContent = niceDate(r.date) + ' · ' + r.solved + ' of ' + r.posted + ' posted players solved it. Ranked by fewest looks, then time. Streaks count days in a row solved and posted.';
     });
   }
@@ -768,6 +769,7 @@
   function openDialog(dlg, opener) {
     dlg._back = opener || document.activeElement;
     if (dlg.showModal && !dlg.open) dlg.showModal();
+    dlg.scrollTop = 0; // focusing CLOSE scrolls a tall window down; start at its top
     syncBar();
     var title = dlg.querySelector('h2');
     if (title) el.sr.textContent = title.textContent;

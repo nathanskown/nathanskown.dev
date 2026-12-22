@@ -218,13 +218,13 @@
   const PIT = self.DingersPitching; // the pitching half of Three Innings, and the Home Run Derby
   const isInn = () => !!game && game.mode === "innings";
   const isDerby = () => !!game && game.mode === "derby";
-  const CR = self.DingersCareer; // Career mode (career.js rules, career-ui.js screens)
+  // Career mode (career.js rules, career-ui.js screens) is fetched by career-load.js, so look it up when it is needed
   const isCareer = () => !!game && game.mode === "career";
-  const rules = () => (isInn() ? I : isDerby() ? PIT.derby : isCareer() ? CR.rules : S);
+  const rules = () => (isInn() ? I : isDerby() ? PIT.derby : isCareer() ? self.DingersCareer.rules : S);
   const modeName = () => (isCareer() ? game.label : { practice: "Practice", innings: "Three innings", derby: "Derby" }[game.mode] || `No. ${dayNo(game.key)}`);
 
   // hold: between pitches of one at-bat the controls stay where they are
-  function setPhase(p, hold) { phase = p; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
+  function setPhase(p, hold) { phase = p; if (p !== "after") app.dataset.watch = ""; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
   const innLabel = (ab) => (ab.inning[0] === "T" ? "TOP " : "BOT ") + ab.inning.slice(1);
   // the score bug's inning: an arrow (up = top, down = bottom) and the number, said in words for screen readers
@@ -376,7 +376,7 @@
   function teamLine(t) { return `Wearing: <b>${esc(teamName(t))}</b>${t.house ? " (house colours)" : ""}${t.pin ? ", home pinstripes" : ""}`; }
   function renderClub() {
     const mine = myTeam();
-    $("teams").innerHTML = TM.TEAMS.map((t) => `<button type="button" class="dg-team" role="radio" data-id="${t.id}" aria-checked="${t.id === mine.id}" tabindex="${t.id === mine.id ? 0 : -1}" aria-label="${esc(teamName(t))}" title="${esc(teamName(t))}" style="--a:${t.a};--b:${t.b}"><b>${t.id}</b><small>${t.name}</small></button>`).join("");
+    $("teams").innerHTML = TM.TEAMS.map((t) => `<button type="button" class="dg-team" role="radio" data-id="${t.id}" aria-checked="${t.id === mine.id}" tabindex="${t.id === mine.id ? 0 : -1}" aria-label="${esc(teamName(t))}" title="${esc(teamName(t))}" style="--a:${t.a};--b:${t.b}"><b>${t.id}</b><small>${t.name === "Diamondbacks" ? "D-backs" : t.name}</small></button>`).join("");
     $("jName").value = store.jname || ""; $("jNum").value = String(jerseyNum());
     $("teamSel").innerHTML = teamLine(mine);
     stats(); achMemo = null; // stats() keeps the best streak current; the feats are checked fresh each visit
@@ -550,7 +550,7 @@
     $("tripMedal").textContent="★  Eight-park champion  × "+r.trips;
     $("tripN").textContent = `${r.trip.length} of ${n}`;
     $("tripMsg").textContent = `Win a game in all eight ballparks, in any order.${r.trips ? ` Trips finished: ${r.trips}.` : ""}`;
-    $("innParks").innerHTML = parkTiles((p) => { const c = r.parks[p.id], got = r.trip.includes(p.id); return { got, line: c ? `${c[0]}-${c[1]}`+(r.highs?.[p.id]!=null?" · Best "+r.highs[p.id]:"") : "Not played", sr: got ? "won on this trip" : "" }; });
+    $("innParks").innerHTML = parkTiles((p) => { const c = r.parks[p.id], got = r.trip.includes(p.id); return { got, line: c ? `${c[0]}-${c[1]}`+(r.highs?.[p.id]!=null?" · Best "+r.highs[p.id]:"") : `${Math.round(S.parks.wall(p.id, 0))} ft to center`, sr: got ? "won on this trip" : "" }; });
     for (const b of [$("batBoth"), $("batOnly")]) b.setAttribute("aria-pressed", String((b.id === "batOnly") === !!store.batOnly));
   }
   // the eight parks as buttons, each with its own outline
@@ -776,7 +776,7 @@
     if (matchKey) $("matchDerby").textContent = "Play the same round · " + parkOf(matchKey).name;
     $("dkBeat").hidden = beat == null; if (beat != null) $("dkBeat").innerHTML = `A friend scored <b>${beat}</b>. Beat it.`;
     $("dkPark").textContent = pk.name; $("dkMine").textContent = d ? `Your best today: ${pts(d.best)}` : "You haven't played today's yet.";
-    $("dkParks").innerHTML = parkTiles((p) => ({ got: !!best[p.id], line: best[p.id] ? `Played · Best ${best[p.id].best}` : "Not played" }));
+    $("dkParks").innerHTML = parkTiles((p) => ({ got: !!best[p.id], line: best[p.id] ? `Played · Best ${best[p.id].best}` : `${Math.round(S.parks.wall(p.id, 0))} ft to center` }));
     if (!$("derbyDlg").open) $("derbyDlg").showModal();
     $("derbyH").focus({ preventScroll: true }); $("derbyDlg").scrollTop = 0; loadBoard();
   }
@@ -800,7 +800,7 @@
     $("lbRetry").hidden=!boardData?.failed;
     $("lbToday").setAttribute("aria-pressed", String(!all)); $("lbAll").setAttribute("aria-pressed", String(boardTab==="all"));
     $("lbList").innerHTML = boardRows(list, all);
-    $("lbMsg").textContent = !boardData ? "Loading the leaderboard…" : boardData.failed ? "The leaderboard can't be reached right now." : !list.length ? (all ? "No scores yet." : "No scores yet today. Yours could be the first.") : "";
+    $("lbMsg").textContent = !boardData ? "Loading the leaderboard…" : boardData.failed ? "Scores aren't loading right now. You can still play." : !list.length ? (all ? "No scores yet." : "No scores yet today. Yours could be the first.") : "";
     $("lbMsg").hidden = !$("lbMsg").textContent;
   }
   const POST_ERR = { bad_round:"The saved swings could not be verified. Play a fresh round.", board_unavailable:"Leaderboard offline. Your local record is saved.", too_big:"That round is too long to post.", bad_name: "Use 2 to 16 letters or numbers.", name_not_allowed: "Please pick another name.", name_taken: "Someone else has that name. Try another.", too_many: "That's a lot of posts for one day. Try again tomorrow.", day_over: "That derby has closed. Play today's to post." };
@@ -1217,6 +1217,7 @@
     // the batter tag shows the new out count as soon as the at-bat ends, not at the next pitch
     if (!top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1} · ${cur.out.gs.outs} out${cur.out.gs.outs === 1 ? "" : "s"}`;
     cur.deep = !top && !derby && cur.bb?.dur && !cur.bb.ground && !cur.bb.foul && r.dist >= 235;
+    if (cur.deep && !reduceMQ.matches) app.dataset.watch = "1"; // on a laptop the controls slide away so the whole screen follows the ball
     if (top) { // the home crowd is on your side
       if (r.hit || r.kind === "BB") SND.play("groan");
       else if (r.kind === "K" || r.kind === "KL" || r.kind === "DP" || (r.paEnd && cur.out.gs.half !== "theirs")) SND.play("roar", cur.out.gs.over ? true : "extra");
@@ -1273,7 +1274,7 @@
       $("sitUs").querySelector("b").textContent=cur.out.gs.us;
       $("sitThem").querySelector("b").textContent=cur.out.gs.them;
     }
-    if(stage && cur.boardPayload) stage.board(cur.boardPayload);
+    if(stage && cur.boardPayload) { stage.board(cur.boardPayload); cur.boardUp=cur.boardPayload.dinger; }
     if(cur.pendingCall) {
       cur.pendingCall=false;
       showCall(cur.call,0);
@@ -1523,7 +1524,7 @@
     else if (scr === "day") el = document.querySelector(".dg-day-card");
     if (!el || el.hidden) return { x: 0, y: top, w: W, h: H - top };
     const r = el.getBoundingClientRect();
-    if (wideMQ.matches) return { x: 0, y: top, w: Math.max(200, r.left - 8), h: H - top };
+    if (wideMQ.matches) return { x: 0, y: top, w: Math.min(W, Math.max(200, r.left - 8)), h: H - top };
     return { x: 0, y: top, w: W, h: Math.max(160, Math.min(H, r.top) - top - 4) };
   }
   const STEP = /[?&]step=1\b/.test(location.search); // render only when __dg.frame is called, so a screenshot pass can walk the clock
@@ -1559,7 +1560,7 @@
       const call = $("call").style;
       const following=stage?.shotState?.name==="follow";
       $("call").classList.toggle("on-base",following);
-      call.top = v.y - m.top + v.h * (following ? .045 : .26) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px";
+      call.top = v.y - m.top + v.h * (following ? .045 : cur?.boardUp ? .58 : .26) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px"; // while DINGER! is up on the big screen, the call sits below it
       if (cur && (cur.rep || cur.canSkip)) {
         const el=$("replay"), compact=!cur.rep;
         el.classList.toggle("is-live",compact);
@@ -1732,8 +1733,9 @@
   const keyless = (t) => (noKeys.matches ? t.replace(/ \(or press Space\)/g, "").replace(/ or press Space/g, "").replace(/\bSpace always swings/g, "The Swing button always swings") : t);
   function coach(h, p, done, btn) {
     p = keyless(p);
+    const nb = (t) => String(t).replace(/(\d)-(\d) (count)/gi, "$1\u2060-\u2060$2\u00a0$3"); // a count never splits across two lines
     $("sequence").hidden = $("coachLine").hidden = true;
-    $("coachH").textContent = h; $("coachP").textContent = p; $("coach").hidden = false;
+    $("coachH").textContent = nb(h); $("coachP").textContent = nb(p); $("coach").hidden = false;
     $("coachGo").firstChild.textContent = (btn || "Got it") + " ";
     coach.done = done;
     $("coachGo").focus({ preventScroll: true });
@@ -2058,9 +2060,13 @@
     return top;
   }
   // the park's own outline
+  let parkN = 0;
   function parkShape(id) {
     let d = "M30 50"; for (let a = -45; a <= 45; a += 5) { const r = 10 + (S.parks.wall(id, a) - 300) * 0.24, t = (a * Math.PI) / 180; d += `L${(30 + Math.sin(t) * r).toFixed(1)} ${(50 - Math.cos(t) * r).toFixed(1)}`; }
-    return `<svg viewBox="0 0 60 56" aria-hidden="true"><path d="${d}Z"/><path class="inf" d="M30 50l6.4-6.4-6.4-6.4-6.4 6.4Z"/></svg>`;
+    // seen from above: the grass in mown stripes, the warning track, the dirt infield, and the wall drawn as tall as it is
+    const wall = []; for (let a = -45; a < 45; a += 5) { const at = (b) => { const r = 10 + (S.parks.wall(id, b) - 300) * 0.24, t = (b * Math.PI) / 180; return `${(30 + Math.sin(t) * r).toFixed(1)} ${(50 - Math.cos(t) * r).toFixed(1)}`; }; wall.push(`<path d="M${at(a)}L${at(a + 5)}" stroke-width="${(1.2 + S.parks.height(id, a + 2.5) * 0.09).toFixed(1)}"/>`); }
+    const wet = (S.parks.byId[id].scenery.find((x) => x.kind === "water") || null), cid = `pk${++parkN}`, xy = (a, r) => { const t = (a * Math.PI) / 180; return `${(30 + Math.sin(t) * r).toFixed(1)} ${(50 - Math.cos(t) * r).toFixed(1)}`; };
+    return `<svg viewBox="4 11 52 42" aria-hidden="true"><clipPath id="${cid}"><path d="${d}Z"/></clipPath>${wet ? `<path class="wet" d="M${xy(wet.from, 34)}L${xy(wet.from, 60)}L${xy((wet.from + wet.to) / 2, 74)}L${xy(wet.to, 60)}L${xy(wet.to, 34)}Z"/>` : ""}<path class="gr" d="${d}Z"/><g clip-path="url(#${cid})"><g class="mow">${[6, 18, 30, 42, 54].map((x) => `<path d="M${x} 0v56"/>`).join("")}</g><path class="trk" d="${d}Z"/><circle class="dirt" cx="30" cy="43" r="9.5"/><path class="inf" d="M30 49l5.6-5.6-5.6-5.6-5.6 5.6Z"/></g><g class="wl">${wall.join("")}</g></svg>`;
   }
   function renderPassport() {
     const PK = S.parks, got = stamps(), top = parkBests(), n = Object.keys(got).length;
@@ -2071,7 +2077,8 @@
     }).join("");
   }
   function openStats() {
-    const s = stats();
+    const s = stats(), none = !s.played;
+    $("statsEmpty").hidden = !none; $("statsGrid").hidden = $("winNote").hidden = none;
     const cells = [["Played", s.played], ["Walk-offs", s.wins], ["Win %", s.winPct + "%"], ["Homers", s.hr], ["Play streak", s.streak], ["Best play streak", s.bestStreak], ["Win streak", s.winStreak], ["Best win streak", s.bestWin]];
     $("statsGrid").innerHTML = cells.map(([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`).join("");
     const t = fromKey(today()); calMonth = calMonth || { y: t.getFullYear(), m: t.getMonth() };
@@ -2190,6 +2197,7 @@
   $("dkPlay").addEventListener("click", () => { $("derbyDlg").close(); startDerby(); });
   $("dkParks").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { $("derbyDlg").close(); startDerby(b.dataset.park); } });
   $("lbRetry").addEventListener("click",loadBoard);
+  $("statsPlay").addEventListener("click", () => { $("statsDlg").close(); startDay(today()); });
   $("lbWeek").onclick=()=>{boardTab="week";renderBoard();};
   $("lbMonth").onclick=()=>{boardTab="month";renderBoard();};
   $("lbToday").addEventListener("click", () => { boardTab = "today"; renderBoard(); });

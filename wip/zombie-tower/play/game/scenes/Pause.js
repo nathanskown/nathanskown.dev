@@ -29,7 +29,7 @@ export class PauseScene extends Phaser.Scene {
       this.scene.stop('Game');
       this.scene.start('Menu');
     }, { w: 300, color: 0x6b6580 });
-    txt(this, W / 2, T ? 372 : 346, run.mode === 'elevator' ? 'QUITTING ENDS THIS ELEVATOR RUN' : 'CONTINUE LATER FROM THE START OF THIS FLOOR', 8, HINT, { ox: 0.5 });
+    txt(this, W / 2, T ? 372 : 346, run.daily ? 'QUITTING ENDS THIS TRY. YOUR SCORE SO FAR COUNTS' : run.mode === 'elevator' ? 'QUITTING ENDS THIS ELEVATOR RUN' : 'CONTINUE LATER FROM THE START OF THIS FLOOR', 8, HINT, { ox: 0.5 });
     const crew = (run.crew || []).map((id) => `${CREW_BY_ID[id].name}: ${CREW_BY_ID[id].perk}`);
     if (crew.length && !T) txt(this, W / 2, 380, 'CREW\n' + crew.join('\n').toUpperCase(), 8, '#ffc27f', { ox: 0.5, align: 'center', lineSpacing: 4 });
     // phones: just the names (the perks are listed in full on a computer)

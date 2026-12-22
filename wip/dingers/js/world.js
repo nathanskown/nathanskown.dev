@@ -383,7 +383,13 @@
     for (let a = 70; a <= 290; a += 22) { const t = a * D2R; this.add(m.tube, steel, segment(P(Math.sin(t) * 300, 55 + Math.cos(t) * 300, 150), P(Math.sin(t) * 300, 55 + Math.cos(t) * 300, 196), 1.4)); }
     // railings: the lower bowl's front wall and the upper deck's facade
     band(0, 55, 62, 298, 117.6, 5, 5.5, mat({ col: [0.55, 0.57, 0.6], spec: 0.8, shin: 60 }));
-    band(0, 55, 62, 298, 117.7, 0, 5, mat({ col: [0.02, 0.035, 0.07], spec: 0.25 }));
+    // the wall behind the plate: padded panels in the home club's colour, with the same made-up ballpark signs as the outfield
+    this.padMat = mat({ mode: 9, col: [0.02, 0.035, 0.07], spec: 0.12, p: [100, 0.75, 0, 0], p2: [0.004, 0.005, 0.01, 0] });
+    band(0, 55, 62, 298, 117.7, 0, 5, this.padMat);
+    [[151, "HOT DOGS · SECTION 104", "#e8702a"], [171, "KIDS RUN THE BASES SUNDAY", "#16a05d"], [189, "KEEP YOUR EYE ON THE BALL", "#2a6fdb"], [209, "ICE COLD LEMONADE", "#f2b705"]].forEach(([deg, text, accent]) => {
+      const t = deg * D2R, sx = Math.sin(t), sf = Math.cos(t);
+      this.add(m.quad, mat({ tex: r.texture(signCanvas(text, accent), true), spec: 0.08, emis: [0.03, 0.03, 0.03] }), M.basis(P(sx * 116.8, 55 + sf * 116.8, 2.6), V.mul([-sf, 0, -sx], -20), [0, 3.8, 0], [-sx, 0, sf]));
+    });
     band(0, 55, 66, 294, 165.4, 76, 77, mat({ col: [0.55, 0.57, 0.6], spec: 0.8, shin: 60 }));
     this.proBowl = this.items.slice(bowlStart);
     // dugouts: built into the front of the lower bowl along each baseline, open toward the field.
@@ -1271,10 +1277,10 @@
     const sh = o.shadow !== false;
     const jersey = mat({ col: look.jersey, mode: 12, tex: look.shirt, p: [22, look.pin ? 0.85 : 0, 0, 0],
       p2: look.under.concat(1), spec: 0.05 });
-    const pants = mat({ col: look.pants, spec: 0.06 });
-    const under = mat({ col: look.under, spec: 0.1 });
+    const pants = mat({ col: look.pants, spec: 0.06, p: [0, 0, 0, 0.5] });
+    const under = mat({ col: look.under, spec: 0.1, p: [0, 0, 0, 0.7] });
     const skin = mat({ col: look.skin, spec: 0.18, shin: 26, surf: 2 });
-    const sock = mat({ col: look.socks, spec: 0.05 });
+    const sock = mat({ col: look.socks, spec: 0.05, p: [0, 0, 0, 0.85] });
     const cleat = mat({ col: look.cleats, spec: 0.6, shin: 60 });
     const lid = mat({ mode: look.helmet ? 13 : 14, col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.08, shin: look.lidShin || 90 });
     const belt = mat({ col: [0.035, 0.035, 0.042], spec: 0.08, shin: 12 });
@@ -1604,8 +1610,9 @@
       this.kitTextures.push(tex);
       return tex;
     };
-    const shirt = (front, back) => {
-      const cv = canvas(1024, 512), ctx = cv.getContext("2d");
+    const shirt = (front, back, small) => { // small: a quarter of the memory, for players who are never close up
+      const cv = small ? canvas(512, 256) : canvas(1024, 512), ctx = cv.getContext("2d");
+      if (small) ctx.scale(0.5, 0.5);
       if (front) for (const seam of [0, 1024]) ctx.drawImage(front, seam - 150, 111, 300, 104);
       if (back) ctx.drawImage(back, 380, 89, 264, 295);
       return kitTexture(cv);
@@ -1615,10 +1622,14 @@
     // c.top: the top of an inning. The visitors bat, and your club is in the field with your name on the pitcher's back
     const top = !!c.top, homeShirt = shirt(front, back);
     const runnerShirt = shirt(front);
-    const roadShirt = shirt(chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st));
+    const roadFront = chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st), roadShirt = shirt(roadFront);
+    // the battery wear numbers: you look at the catcher's back all game, and the pitcher's in the replays. Made up, never a name
+    const digits = [...String(opp.id || opp.name)].reduce((a, ch) => a + ch.charCodeAt(0), 0), numbered = (n, club, word, small) => shirt(word, backDecal("", n, club.house ? fill : club.a, club.house ? edge : club.b), small);
+    const catcherShirt = numbered(6 + digits % 39, top ? team : opp, top ? front : roadFront), pitcherShirt = top ? homeShirt : numbered(46 + digits % 21, opp, roadFront);
     const homeCap = kitTexture(capDecal(team.cap || "D", "#f4f2ec", team.b, team.st));
     const oppCap = opp.cap ? kitTexture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st)) : null;
     // the park is the home club's: its outfield wall colour (Fenway green, Dodger blue, Wrigley's ivy, the Giants' brick)
+    if (this.padMat) this.padMat.col = V.add(V.mul(h(team.a), 0.4), [0.008, 0.01, 0.016]);
     if (this.dugRoof) this.dugRoof.col = V.mul(h(team.a), 0.85); // the dugout roofs in the home club's colour
     if (this.wallMat) { const wc = hexL(team.wall || "#0d3321"); this.wallMat.col = team.ivy ? [0.06, 0.16, 0.04] : V.mul(wc, 1); this.wallMat.p = team.ivy ? [3, 0, 0, 0] : [1, 0, 0, 0]; }
     const hel = HEL[c.gear.helmet] || HEL.gloss;
@@ -1629,21 +1640,25 @@
       helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, build:c.face?.build, inches:c.face?.height, stance:c.face?.stance, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: c.face?.gray ? V.lerp(HAIRS[c.face.hair % HAIRS.length],[.48,.46,.44],.1*c.face.gray) : HAIRS[c.face ? c.face.hair % HAIRS.length : 0],
     }), { role: "batter", face: true });
     const fld = top ? team : opp;
+    // everyone else wears one too: seven fielders and three runners, no two alike on a club
+    const NUMS = [3, 5, 8, 11, 16, 22, 25, 31, 34, 41], catNum = 6 + digits % 39, numOf = (k, off) => { const n = NUMS[(k * 3 + off) % 10] + (off % 4); return n === Number(c.number ?? 27) || n === catNum ? 70 + k : n; };
+    const fieldShirt = (k) => numbered(numOf(k, digits), fld, top ? front : roadFront, true);
+    const runShirt = (k) => numbered(numOf(k + 7, digits + 1), top ? opp : team, top ? roadFront : front, true);
     const oppLook = (k) => this.lookFor(fld, top, { // whoever is in the field
       mitt: true, pantEnd:[.66,.75,.82][k%3], shirt: top ? runnerShirt : roadShirt, capTex: top ? homeCap : oppCap, skin: k % SKINS.length, lid: h(fld.a),
       faceWidth: [0.279, 0.296, 0.286, 0.302][k % 4], faceHeight: [0.455, 0.438, 0.448][k % 3],
       whiskers: [null, "stubble", "horseshoe"][k % 3], hair: HAIRS[k % HAIRS.length],
     });
     this.oppA = h(opp.a);
-    this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0], whiskers: "stubble" }, top ? { shirt: homeShirt } : null), { role: "pitcher", face: true });
-    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(fld.a), shirt: null, whiskers: null }), { role: "catcher" });
+    this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0], whiskers: "stubble", shirt: pitcherShirt }), { role: "pitcher", face: true });
+    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(fld.a), shirt: catcherShirt, whiskers: null }), { role: "catcher" });
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump" });
     this.fielders = [];
-    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, oppLook(k + 4), { role: "field", face: true, shadow: k < 4 }));
+    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }), { role: "field", face: true, shadow: k < 4 }));
     // base runners: the club at bat, batting helmets on, one for each base
     const bat = top ? opp : team;
-    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: top ? roadShirt : runnerShirt, skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
+    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: runShirt(k), skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
     // Reuse the home roster's materials across at-bats, including replays.
     this.lineupFaces = [this.batter, ...this.runners].map((player,i) => ({
       head: player.head.mat, hair: player.hair.mat, skin: player.neck.mat,
@@ -1950,33 +1965,17 @@
       x.font = `italic 900 36px ${DISPLAY}`; x.textAlign = "left"; x.fillStyle = "#fff"; x.fillText("DINGERS", 14, 24);
       x.textAlign = "right"; x.font = `800 22px ${DISPLAY}`; x.fillStyle = css(B); x.fillText(b.no || "", W - 14, 25);
       if (b.count) {
-        // the line: both clubs and their runs, an arrow on whoever is batting
-        const teams = b.teams || [["HOME", A], ["AWAY", this.oppA || [0.5, 0.5, 0.5]]], sc = b.score || [0, 0];
-        x.font = `800 18px ${DISPLAY}`; x.fillStyle = "#8b95ab"; x.textAlign = "right"; x.fillText("R", 238, 60);
-        [0, 1].forEach((k) => {
-          const y = 86 + k * 38;
-          x.fillStyle = css(teams[k][1]); x.fillRect(16, y - 14, 8, 28);
-          x.textAlign = "left"; x.font = `900 32px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(teams[k][0], 34, y + 1);
-          x.textAlign = "right"; x.font = `900 36px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText(String(sc[k]), 238, y + 1);
-          if (k === (b.bat || 0)) { x.fillStyle = "#cfd6e6"; x.beginPath(); x.moveTo(126, y - 7); x.lineTo(138, y); x.lineTo(126, y + 7); x.fill(); }
-        });
-        // ball, strike and out lights
-        const [bb, ss] = b.count.split("-").map(Number);
-        const lights = (label, n, max, x0, col) => {
-          x.textAlign = "left"; x.fillStyle = "#cfd6e6"; x.font = `800 20px ${DISPLAY}`; x.fillText(label, x0, 168);
-          for (let i = 0; i < max; i++) { x.beginPath(); x.arc(x0 + 26 + i * 21, 168, 7.5, 0, 7); x.fillStyle = i < n ? col : "#1a2232"; x.fill(); }
-        };
-        lights("B", bb, 3, 16, "#38e07b"); lights("S", ss, 2, 108, "#ff4b4b"); lights("O", b.outs || 0, 2, 180, "#ffb000");
-        x.fillStyle = "#1a2232"; x.fillRect(256, 56, 2, 128);
-        // the count, big, and the inning
-        x.textAlign = "center"; x.font = `900 84px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.count, 384, 104);
-        x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#cfd6e6"; x.fillText(b.inning || "", 384, 162);
-        // the last pitch: speed and type along the bottom
-        x.fillStyle = "#0b1120"; x.fillRect(0, 190, W, 34);
-        x.textAlign = "left"; x.font = `800 18px ${DISPLAY}`; x.fillStyle = "#8b95ab"; x.fillText("LAST PITCH", 16, 208);
-        x.textAlign = "right";
-        if (b.mph) { x.font = `900 26px ${DISPLAY}`; x.fillStyle = css(B); x.fillText(b.mph, W - 16, 208); }
-        else { x.font = `800 20px ${DISPLAY}`; x.fillStyle = "#8b95ab"; x.fillText("FIRST PITCH COMING", W - 16, 208); }
+        // the score and count are in the corner of the screen already, so the big screen shows the pitch: how hard, and what it was
+        const [mph, kind] = b.mph ? b.mph.split(" MPH ") : [];
+        x.textAlign = "left"; x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#b9c3d8"; x.fillText(mph ? "LAST PITCH" : "NOW PITCHING", 18, 72);
+        x.textAlign = "right"; x.fillStyle = "#fff"; x.fillText(b.inning || "", W - 18, 72);
+        x.textAlign = "center"; x.fillStyle = "#fff";
+        if (mph) {
+          x.font = `900 104px ${DISPLAY}`; const w = x.measureText(mph).width; x.fillText(mph, W / 2 - 38, 134);
+          x.textAlign = "left"; x.font = `900 34px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText("MPH", W / 2 - 38 + w / 2 + 12, 156);
+        } else { x.font = `italic 900 58px ${DISPLAY}`; x.fillText("FIRST PITCH", W / 2, 132, W - 40); }
+        x.fillStyle = css(A, 0.55); x.fillRect(0, 186, W, 38);
+        x.textAlign = "center"; x.font = `900 28px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(kind || "HERE IT COMES", W / 2, 206, W - 30);
       } else if (b.msg) {
         x.textAlign = "center"; x.font = `italic 900 54px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.msg, W / 2, 130);
       }
@@ -2496,7 +2495,7 @@
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {
     this.excite = 1;
-    [0, 380, 760].forEach((t) => setTimeout(() => { this.r.post.flash = 0.3; }, t));
+    [0, 380, 760].forEach((t) => setTimeout(() => { this.r.post.flash = 0.07; }, t)); // a flicker of light, never a grey-out
     const style = (this.home && this.home.hr) || "fireworks";
     if (style === "quiet") return; // Wrigley: no fireworks, just the crowd
     if (style === "fountain") { // water jets along the outfield wall, in three waves

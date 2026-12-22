@@ -1,0 +1,59 @@
+/* Dingers: fetches Career mode only when it's wanted. Career is nearly half the game's code, so a daily player never
+   waits for it. It loads when someone reaches for the Career card (hover, touch or keyboard), and quietly, a moment
+   after the home screen is up, for anyone with a saved career, so their card shows the right name and season. */
+(function () {
+  "use strict";
+  const FILES = ["story", "events", "world", "life", "journey", "", "art", "panes", "ui"].map((n) => `js/career${n && "-" + n}.js`);
+  const $ = (id) => document.getElementById(id), app = $("app"), btn = $("careerBtn");
+  const v = (document.currentScript.src.match(/\?.*$/) || [""])[0]; // the same version stamp as every other file
+  let job = null, at = 0; // at: how many files have run
+  const add = (src) => new Promise((ok, bad) => {
+    const s = document.createElement("script");
+    s.src = src + v; s.onload = ok;
+    s.onerror = () => { s.remove(); bad(new Error(src)); };
+    document.head.appendChild(s);
+  });
+  // downloaded together, run one after the other. If the connection drops, the next try carries on from the file that failed
+  function load() {
+    if (self.DingersCareerUI) return Promise.resolve();
+    if (!job) job = (async () => {
+      for (const src of FILES.slice(at)) { const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = src + v; document.head.appendChild(l); }
+      while (at < FILES.length) { await add(FILES[at]); at++; }
+    })().catch((e) => { job = null; throw e; });
+    return job;
+  }
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const saved = () => ["", ".2", ".3"].some((s) => get("dingers.career.v1" + s));
+  const warm = () => { load().catch(() => {}); };
+
+  // the card's three buttons: load first, then press the same button again for the real screen
+  for (const id of ["careerBtn", "careerSlotsBtn", "careerGuideBtn"]) {
+    const b = $(id);
+    for (const ev of ["pointerenter", "pointerdown", "focus"]) b.addEventListener(ev, warm, { once: true, passive: true });
+    b.addEventListener("click", (e) => {
+      if (self.DingersCareerUI) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const span = btn.querySelector("span"), was = span.textContent;
+      if (b.getAttribute("aria-busy") === "true") return;
+      b.setAttribute("aria-busy", "true"); span.textContent = "Loading…";
+      load().then(() => {
+        b.removeAttribute("aria-busy");
+        if (span.textContent === "Loading…") span.textContent = was;
+        if (app.dataset.screen === "home" && !document.querySelector("dialog[open]")) b.click(); // still here? open it
+      }, () => {
+        b.removeAttribute("aria-busy"); span.textContent = was;
+        $("careerPitch").textContent = "Career couldn't load. Check your connection and tap again.";
+      });
+    }, true);
+  }
+  if (/[?&]career=1\b/.test(location.search)) warm();
+  else if (saved()) {
+    // never in the middle of an at-bat: only while the home screen is up
+    const soon = self.requestIdleCallback || ((f) => setTimeout(f, 300));
+    const go = () => { if (app.dataset.screen === "home") { eye.disconnect(); soon(warm, { timeout: 1500 }); } };
+    const eye = new MutationObserver(go);
+    eye.observe(app, { attributes: true, attributeFilter: ["data-screen"] });
+    if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
+  }
+  self.DingersCareerLoad = load;
+})();

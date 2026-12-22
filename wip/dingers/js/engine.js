@@ -183,6 +183,12 @@
         occ+=w*(1.-a*.5); }
       wsum+=w; }
     return clamp(occ/wsum*2.2,0.,1.); }
+  // creases in a uniform: long soft folds that bunch at the ends of a sleeve or pant leg. The angle is walked round a circle,
+  // so there's no seam where the cloth joins up
+  float foldH(vec2 uv){ float a=uv.x*6.28318; vec2 c=vec2(cos(a),sin(a));
+    float w=vn(c*1.5+vec2(uv.y*3.1,uv.y*6.3))*.65+vn(c*2.3+vec2(9.-uv.y*8.,uv.y*13.))*.35;
+    float bunch=.6+.8*exp(-abs(uv.y-.5)*7.)+.5*smoothstep(.72,.98,uv.y);
+    return (1.-abs(2.*w-1.))*bunch; }
   float line(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
   float soft(float x,float w){ return smoothstep(-w,w,x); } // 1 inside (x>0), with an edge about a pixel wide: no stair-steps
   // the playing surface, from world position: grass, clay, chalk
@@ -481,7 +487,7 @@
       vec2 q=vU*uP.xy; vec2 d=vec2(q.x+q.y,q.x-q.y); vec2 fw=max(fwidth(d),1e-4);
       vec2 g=abs(fract(d)-.5); float wcord=.07;
       vec2 cov=clamp((wcord-(.5-g))/fw+.5,0.,1.); float cord=max(cov.x,cov.y);
-      float veil=.2; float k=smoothstep(.25,.6,max(fw.x,fw.y));
+      float veil=.1; float k=smoothstep(.25,.6,max(fw.x,fw.y));
       alpha=mix(cord*.9,veil,k)*uP.z; base=vec3(.34,.35,.37); spec=.5; shin=30.; }
     else if(uMode==9){ float s=line(fract(vU.x*uP.x)-.5,.05)*(1.-smoothstep(.15,.4,fwidth(vU.x*uP.x))); base=mix(base, uP2.rgb, s*uP.y); }
     else if(uMode==12){
@@ -548,6 +554,15 @@
         o=vec4(mix(sil, vec3(.07,.055,.085), hz*.8)*uOut,dc()); return; } }
     if(uUnlit==1){ o=vec4((base+em)*uOut,uMode==11?alpha:dc()); return; }
     vec3 Vd=normalize(uCam-vW);
+    float foldAO=1.;
+    if(uSurf==1 && uEco<.5){ // folds that catch the light: tilt the surface along the creases (close players only)
+      vec3 px=dFdx(vW), py=dFdy(vW); vec2 ux=dFdx(vU), uy=dFdy(vU);
+      float k=(1.-smoothstep(40.,95.,length(vW-uCam)))*(1.-smoothstep(.035,.1,length(ux)+length(uy)))*(1.-uP.w); // uP.w: how snug it fits (socks and sleeves barely crease)
+      if(k>.01){ float h0=foldH(vU), hx=foldH(vU+ux)-h0, hy=foldH(vU+uy)-h0;
+        vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1);
+        vec3 g=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-7); float gl=length(g); g/=1.+gl*.8; // steep creases level off, so cloth never turns to crumpled foil
+        N=normalize(N-g*.3*k); foldAO=mix(1.,.8+.27*h0,k); } }
+    base*=foldAO;
     if(uSurf>=1){ // far-off players: a touch more contrast and colour, so a grey road uniform doesn't melt into the clay
       float farP=smoothstep(110.,260.,length(vW-uCam)); float l=dot(base,vec3(.299,.587,.114));
       base=mix(base, max(mix(vec3(l),base,1.45)*mix(1.,.78,step(.35,l)),0.), farP*.85); }

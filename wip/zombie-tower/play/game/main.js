@@ -11,6 +11,7 @@ import { PauseScene } from './scenes/Pause.js';
 import { EndScene } from './scenes/End.js';
 import { SetupScene } from './scenes/Setup.js';
 import { LiftScene } from './scenes/Lift.js';
+import { RecordsScene } from './scenes/Records.js';
 
 async function start() {
   // Wait (briefly) for the pixel font so text doesn't render in a fallback font.
@@ -49,7 +50,7 @@ async function start() {
     physics: { default: 'arcade', arcade: { debug: false } },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 3 },
-    scene: [BootScene, MenuScene, SetupScene, GameScene, DraftScene, PauseScene, EndScene, LiftScene],
+    scene: [BootScene, MenuScene, SetupScene, GameScene, DraftScene, PauseScene, EndScene, LiftScene, RecordsScene],
   });
   // Every scene works in 800x480 world units; its camera zooms that up to fill the bigger canvas.
   window.game.events.once('ready', () => {
