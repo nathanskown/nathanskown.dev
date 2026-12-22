@@ -4,9 +4,10 @@ import { W, H, TEAL, TEAL_HEX, MAX_BUILT_FLOOR, TOUCH, HINT, LOCKED, REDUCED, tx
 import { iconKey } from '../art/manifest.js';
 import { fadeIn, fadeOut } from '../game/motion.js';
 import { gearDraft, perkDraft, needsReplaceChoice, applyCard } from '../game/cards.js';
-import { derived, saveCheckpoint, isElevator, ELEVATOR_PERK_AFTER } from '../state/run.js';
+import { derived, saveCheckpoint, isElevator, runSeed, ELEVATOR_PERK_AFTER } from '../state/run.js';
 import { MOD_BY_ID } from '../data/mods.js';
 import { CREW_BY_ID } from '../data/crew.js';
+import { withSeed } from '../state/rng.js';
 import { WEAPONS } from '../data/weapons.js';
 import { themeFor, FLOORS } from '../data/floors.js';
 import { ARMOR } from '../data/armor.js';
@@ -62,7 +63,8 @@ export class DraftScene extends Phaser.Scene {
     txt(this, W / 2, TOUCH ? 38 : 64, sub, 10, TEAL_HEX, { ox: 0.5 });
 
     const nextFloor = elev ? this.run.route[this.run.step + 1] || this.run.floor : this.run.floor + 1;
-    const cards = isPerk ? perkDraft(this.run) : gearDraft(this.run, elev ? Math.max(nextFloor, this.run.step * 2 + 2) : nextFloor);
+    const cards = withSeed(runSeed(this.run, `${this.kind}${this.second ? 2 : 1}`), () => (isPerk ? perkDraft(this.run)
+      : gearDraft(this.run, elev ? Math.max(nextFloor, this.run.step * 2 + 2) : nextFloor)));
     if (!cards.length) { this.proceed(); return; }
 
     if (TOUCH) {

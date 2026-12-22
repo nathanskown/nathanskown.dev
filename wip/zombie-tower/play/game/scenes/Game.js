@@ -13,7 +13,8 @@ import { MAX_LVL, WEAPONS } from '../data/weapons.js';
 import { BURN, CRYO, BOOM, PIERCE, RICOCHET, RICOCHET_DMG, CHAIN } from '../data/mods.js';
 import { crewOnFloor, HOLD_MS, CONTACT_DRAIN } from '../data/crew.js';
 import { setting, buzz } from '../state/settings.js';
-import { recordFloor, recordWin } from '../state/meta.js';
+import { recordFloor, recordWin, recordBests, recordFloorTime, recordDaily, loadMeta, clock } from '../state/meta.js';
+import { withSeed } from '../state/rng.js';
 import { canvasTexture } from '../art/pixel.js';
 import { Zombie } from '../game/Zombie.js';
 import { BOSS_CLASSES } from '../game/Bosses.js';
@@ -24,7 +25,7 @@ import { TouchControls } from '../game/Touch.js';
 import { aimMode, autoTarget, assistTarget, controlsMode } from '../game/aim.js';
 import { decorate } from '../game/decorate.js';
 import { fadeIn, fadeOut } from '../game/motion.js';
-import { clearCheckpoint, saveResume, clearResume, MAX_MERCY, MERCY_STEP, normalizeRun, isElevator, ELEVATOR_EFFECTIVE, derived } from '../state/run.js';
+import { clearCheckpoint, saveResume, clearResume, MAX_MERCY, MERCY_STEP, normalizeRun, isElevator, ELEVATOR_EFFECTIVE, derived, runSeed } from '../state/run.js';
 
 const SOLID = new Set(['#', 'p', 'c', 'd', 'o']);
 
@@ -120,6 +121,8 @@ export class GameScene extends Phaser.Scene {
     this.nextSlowmo = 0;
     this.steadySince = 0;
     this.superWasReady = false;
+    this.floorMs = 0; // fighting time on this floor (pauses don't count)
+    this.streakToBeat = loadMeta().streak;
     this.run.superCharge = this.run.superCharge || 0;
   }
 
@@ -240,7 +243,7 @@ export class GameScene extends Phaser.Scene {
     this.reticle = this.add.graphics().setDepth(947);
     this.input.on('wheel', () => { this.wheelSwap = true; });
     this.events.on('resume', () => this.input.keyboard.resetKeys());
-    this.events.once('shutdown', () => { this.touch.destroy(); this.endSlowmo(); });
+    this.events.once('shutdown', () => { this.touch.destroy(); this.endSlowmo(); this.bankScore(); }); // (quitting counts too)
     if (!this.floorOneTips()) this.oneThumbTips();
 
     // Pause on its own when the player is interrupted: tab hidden, app switched, window loses focus,
@@ -263,7 +266,9 @@ export class GameScene extends Phaser.Scene {
     // waves
     this.queue = [];
     const total = this.twist === 'elite' ? Math.round(this.plan.total * 0.75) : this.plan.total;
-    for (let i = 0; i < total; i++) this.queue.push(this.isBossFloor ? this.plan.minions[0] : this.plan.pick());
+    withSeed(runSeed(this.run, 'zombies'), () => {
+      for (let i = 0; i < total; i++) this.queue.push(this.isBossFloor ? this.plan.minions[0] : this.plan.pick());
+    });
     // From the game's own clock (the one update() gets): the scene clock still holds the time this scene last ran,
     // which made the quiet start before the first zombie zero on every floor.
     this.spawnStart = this.game.loop.time + (this.teaching ? FLOOR1.graceMs : 1500);
@@ -279,7 +284,7 @@ export class GameScene extends Phaser.Scene {
       const tw = TWISTS[this.twist];
       this.hud.banner(tw.name, tw.sub);
     } else if (this.elevator) {
-      this.hud.banner(`STOP ${this.run.step + 1} OF ${this.run.route.length}`, `${this.def.name.toUpperCase()} · FLOOR ${this.floorN}`);
+      this.hud.banner(`${this.run.daily ? 'DAILY' : 'STOP'} ${this.run.step + 1} OF ${this.run.route.length}`, `${this.def.name.toUpperCase()} · FLOOR ${this.floorN}`);
     } else if (this.floorN === zone.from && this.floorN > 1) {
       this.hud.banner(`ZONE ${zone.id}`, `${zone.name.toUpperCase()} · FLOOR ${this.floorN}`);
       const fresh = ZONE_NEW[zone.id];
@@ -490,6 +495,8 @@ export class GameScene extends Phaser.Scene {
       this.spawnZombie(this.queue.pop());
       this.nextSpawn = time + this.plan.spawnMs * (0.6 + Math.random() * 0.8);
     }
+
+    if (!this.cleared && !this.leaving && time > this.spawnStart) { this.floorMs += delta; this.run.ms = (this.run.ms || 0) + delta; }
 
     // floor clear?
     if (!this.cleared && time > this.spawnStart && this.queue.length === 0 && this.aliveCount <= 0 &&
@@ -1039,15 +1046,18 @@ export class GameScene extends Phaser.Scene {
     const now = this.time.now;
     this.combo = now < this.comboUntil ? this.combo + 1 : 1;
     this.comboUntil = now + COMBO_MS;
+    this.run.topStreak = Math.max(this.run.topStreak || 0, this.combo);
+    if (this.combo === this.streakToBeat + 1 && this.streakToBeat >= 5) this.toast(`${this.combo} IN A ROW: YOUR BEST STREAK YET!`, TEAL_HEX);
     if (this.combo >= 3) this.hud.combo(this.combo, this.comboMul());
     if (this.combo === 10 || this.combo === 25 || this.combo === 50 || (this.combo > 50 && this.combo % 25 === 0)) {
-      this.toast(`${this.combo} STREAK!`, '#ffe066');
+      if (this.combo !== this.streakToBeat + 1) this.toast(`${this.combo} STREAK!`, '#ffe066');
       this.addSuper(SUPER_PER_ORB);
     }
   }
 
   endCombo(hit = false) {
     if (this.combo >= 3) this.hud.comboEnd(hit);
+    if (this.combo > this.streakToBeat) { recordBests(this.run); this.streakToBeat = this.combo; }
     this.combo = 0;
     this.comboUntil = 0;
   }
@@ -1428,17 +1438,35 @@ export class GameScene extends Phaser.Scene {
   // ------------------------------------------------------------ floor flow
   unlockStairs() {
     this.cleared = true;
+    this.run.stopsDone = Math.max(this.run.stopsDone || 0, (this.run.step || 0) + 1);
+    this.bankScore();
+    // fastest clears are kept for the climb only, and not for Lockdown (its length is fixed)
+    const timed = !this.elevator && this.twist !== 'lockdown';
+    const prev = timed ? recordFloorTime(this.floorN, this.floorMs) : 0;
     if (this.isFinalFloor) return;
     this.stairs.setTexture('stairs_open');
     this.tweens.add({ targets: this.stairs, scale: 1.15, yoyo: true, repeat: -1, duration: 450 });
-    this.toast(this.isBossFloor ? 'BOSS DOWN! TAKE THE STAIRS' : 'FLOOR CLEAR! TAKE THE STAIRS', TEAL_HEX);
+    const t = clock(this.floorMs);
+    this.toast(!timed ? (this.isBossFloor ? 'BOSS DOWN! TAKE THE STAIRS' : 'FLOOR CLEAR! TAKE THE STAIRS')
+      : !prev ? `CLEAR IN ${t}! TAKE THE STAIRS`
+        : this.floorMs < prev ? `CLEAR IN ${t}: NEW BEST! TAKE THE STAIRS`
+          : `CLEAR IN ${t} (BEST ${clock(prev)}) TAKE THE STAIRS`, TEAL_HEX);
+  }
+
+  // Saves personal bests and the daily score so far, so quitting or closing the tab never loses them.
+  bankScore() {
+    recordBests(this.run);
+    recordDaily(this.run);
   }
 
   victory() {
     this.leaving = true;
     if (this.elevator) this.hud.banner('RUN COMPLETE', 'THE ELEVATOR REACHES THE TOP');
     else this.hud.banner('TOWER CONQUERED', 'THE FOUNDER HAS FALLEN');
+    this.run.won = true;
+    this.run.stopsDone = this.elevator ? this.run.route.length : 0;
     recordWin(this.run);
+    this.bankScore();
     this.time.delayedCall(3000, () => {
       this.player.writeBack();
       if (!this.elevator) { clearCheckpoint(); clearResume(); }
@@ -1470,6 +1498,7 @@ export class GameScene extends Phaser.Scene {
 
   onPlayerDeath() {
     this.over = true;
+    this.bankScore();
     buzz([60, 40, 140]);
     this.physics.pause();
     const p = this.player;

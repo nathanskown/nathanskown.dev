@@ -400,7 +400,7 @@ export const TWISTS = {
 const TWIST_ORDER = ['elite', 'blackout', 'flooded', 'lockdown'];
 export function twistFor(n, run) {
   if (FLOORS[n]?.boss) return null;
-  if (run?.mode === 'elevator') return { 2: 'elite', 5: 'blackout', 7: 'lockdown' }[run.step] || null;
+  if (run?.mode === 'elevator') return (run.twists || { 2: 'elite', 5: 'blackout', 7: 'lockdown' })[run.step] || null;
   if (n % 3 !== 0) return null;
   return TWIST_ORDER[(n / 3 - 1) % TWIST_ORDER.length];
 }
