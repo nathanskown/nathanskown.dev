@@ -112,6 +112,6 @@ html{scroll-padding:12px}
 #digest-info[open]{flex:1 1 340px}
 #digest-info p{color:var(--muted);max-width:52ch}
 @media(max-width:540px){
- #portfolio footer{display:grid;grid-template-columns:1fr 1fr}
- #portfolio footer a:nth-child(even){justify-self:end;margin:0}
+ #portfolio#portfolio footer{display:grid;grid-template-columns:1fr 1fr}
+ #portfolio#portfolio footer a:nth-child(even){justify-self:end;margin:0}
 }

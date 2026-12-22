@@ -105,6 +105,9 @@
       if (/^mc[a-z]{3,}/i.test(core)) return lead + 'Mc' + core.charAt(2).toUpperCase() + core.slice(3).toLowerCase() + tail;
       return lead + core.charAt(0).toUpperCase() + core.slice(1).toLowerCase() + tail;
     }).join('');
+    if (typeof document !== 'undefined' && document.documentElement.classList.contains('modern')) {
+      out = out.replace(/\bh&h\b/gi, 'H&H').replace(/\bet al\b\.?/gi, 'et al.');
+    }
     return out.replace(/\bInc\.\.?/g, 'Inc.').replace(/\bCorp\.\.?/g, 'Corp.').replace(/\bCo\.\.?/g, 'Co.').replace(/\bLtd\.\.?/g, 'Ltd.');
   };
   /* the big index families: treated as passive when sorting buyers and sellers (13F filings do not label funds) */
