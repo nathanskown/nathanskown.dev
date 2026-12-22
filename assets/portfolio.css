@@ -75,3 +75,44 @@ html:not([data-home=classic]) body{background:var(--paper)}
  #root .nk-title{flex-wrap:wrap;padding-block:6px}
  #root .nk-title .nk-live{flex-basis:100%;order:5}
 }
+
+/* Keyboard, touch and text scaling */
+html{scroll-padding:12px}
+#portfolio :focus-visible,#return-home:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+#portfolio .projects a:focus-visible{outline-offset:3px}
+#portfolio .jump:focus{position:fixed;inset:10px auto auto 12px;padding:12px 18px;border-radius:8px}
+#portfolio .jump:not(:focus){clip-path:inset(100%)}
+#portfolio :is(nav,.links,.section-line,header){flex-wrap:wrap}
+#portfolio :is(nav,.links,footer,.digest,.section-line) a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+#portfolio .links a:first-child{padding-block:13px}
+#portfolio .projects h3{line-height:1.16;margin-bottom:9px}
+#portfolio .projects a:first-child{display:flex;flex-direction:column;justify-content:flex-end;padding-top:0;min-height:335px}
+#portfolio .projects a:first-child h3{margin-top:180px}
+#portfolio .projects a:first-child canvas{height:min(45%,165px)}
+#portfolio .projects a:after{content:'↗' / ''}
+#portfolio #motion{min-height:44px;min-width:106px;font-size:14px}
+#appearance summary,#appearance button{min-height:44px;box-sizing:border-box}
+#appearance div{width:min(218px,78vw)}
+#portfolio .digest,#portfolio footer{row-gap:6px}
+#portfolio footer a:first-child{margin-right:0}
+#portfolio footer a:nth-child(2){margin-right:auto}
+@media(max-width:760px){
+ #portfolio header{row-gap:6px;padding:12px 0 5px}
+ #portfolio .portrait{padding:32px 0 194px}
+ #portfolio .portrait canvas{bottom:24px}
+ #portfolio .eyebrow{font-size:12px;letter-spacing:.025em}
+ #portfolio .section-line{font-size:14px;row-gap:0;padding-block:12px}
+ #portfolio .projects a:first-child{min-height:282px}
+ #portfolio .projects a:first-child h3{margin-top:146px}
+ #portfolio .projects a:first-child canvas{height:125px}
+ #portfolio .projects p{width:60%}
+ #portfolio .digest,#portfolio footer{padding-block:18px}
+}
+@media(prefers-reduced-motion:reduce){#portfolio .projects a:hover{transform:none}}
+@media(forced-colors:active){
+ #portfolio .projects a,#portfolio .links a,#appearance summary{border:1px solid ButtonText}
+ #portfolio canvas,#portfolio #motion{display:none}
+ #portfolio .projects a:first-child{min-height:0}
+ #portfolio .projects a:first-child h3{margin-top:30px}
+ #portfolio .portrait{padding-bottom:30px}
+}

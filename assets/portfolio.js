@@ -35,6 +35,7 @@
   }
   document.querySelector('#root').remove();
   choices.forEach(button => button.onclick = () => select(button.dataset.choice));
+  document.addEventListener('focusin',event=>{if(!menu.contains(event.target)) menu.open=false;});
   document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false; });
   document.addEventListener('keydown', event => {
     if (menu.open && event.key === 'Escape') {
@@ -109,6 +110,7 @@
   const control = document.querySelector('#motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reduced.matches;
+  try { paused ||= localStorage.getItem('nskn.pause')==='yes'; } catch {}
   const portrait = surface.parentElement;
   let visible = true;
   let aim=0, tilt=0;
@@ -185,8 +187,12 @@
     if(!paused && visible && !document.hidden) animation=requestAnimationFrame(tick);
   }
   control.hidden=false;
-  control.onclick=()=>{paused=!paused;sync();};
-  reduced.addEventListener('change',()=>{paused=reduced.matches;sync();});
+  control.onclick=()=>{
+    paused=!paused;
+    try { localStorage.setItem('nskn.pause',paused?'yes':'no'); } catch {}
+    sync();
+  };
+  reduced.addEventListener('change',()=>{if(reduced.matches) paused=true;sync();});
   document.addEventListener('visibilitychange',sync);
   const onscreen = new Set();
   const observer = new IntersectionObserver(entries=>{

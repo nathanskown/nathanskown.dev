@@ -14,11 +14,13 @@
   const links=[['about','About'],['career','Career'],['finance','Markets'],['sports','Sports'],['music','Games'],['under-the-hood','Under the hood']];
   const top=document.createElement('div');
   top.id='masthead';
+  top.setAttribute('role','navigation');
+  top.setAttribute('aria-label','Site');
   top.innerHTML=`
     <a href="/" aria-label="Nathan Skown home"><svg viewBox="0 0 36 30" width="32" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="4" stroke-linejoin="bevel"/></svg>NSKN</a>
     <button type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
-    <nav id="site-links" aria-label="Site">${links.map(([path,name])=>`<a href="/${path}/" ${section===path?'aria-current="true"':''}>${name}</a>`).join('')}</nav>
-    <label>◐ <select aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="classic">Classic Terminal</option></select></label>`;
+    <div id="site-links">${links.map(([path,name])=>`<a href="/${path}/" ${section===path?'aria-current="true"':''}>${name}</a>`).join('')}</div>
+    <label><span aria-hidden="true">◐</span> <select aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="classic">Classic Terminal</option></select></label>`;
   const toggle=top.querySelector('button');
   toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
   top.onkeydown=e=>{
@@ -52,6 +54,13 @@
     }
   };
   document.body.prepend(top);
+  document.addEventListener('DOMContentLoaded',()=>{
+    // Preserve existing skip handlers and make them the first stop on every route.
+    const skip=document.querySelector('.skip,.nk-skiplink,.t-skip,.mx-skip');
+    if(skip) top.prepend(skip);
+    const main=document.querySelector('main');
+    if(main) main.tabIndex=-1;
+  });
 })();
 
 // Line studies for the two personal pages. Each figure uses the section palette.

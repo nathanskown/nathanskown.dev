@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=1d14e223">
 <script>document.documentElement.className+=' js'</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"NSKN Terminal","url":"https://nathanskown.dev/"},{"@type":"Person","name":"Nathan Skown","url":"https://nathanskown.dev/about/","sameAs":["https://github.com/nathanskown"]}]}</script>
-<link rel="stylesheet" href="/assets/portfolio.css?v=c39655d8">
+<link rel="stylesheet" href="/assets/portfolio.css?v=9474d7e7">
 <script src="/assets/appearance.js?v=2e110a34"></script>
 </head>
 <body>
@@ -38,13 +38,13 @@
   <a class="jump" href="#profile">Skip to content</a>
   <header>
     <a class="mark" href="/" aria-label="Nathan Skown home"><svg viewBox="0 0 36 30" width="34" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="4" stroke-linejoin="bevel"/></svg>NSKN</a>
-    <nav><a href="/about/">About</a><a href="/career/">Career</a><a href="/under-the-hood/">Under the hood</a></nav>
+    <nav aria-label="Site"><a href="/about/">About</a><a href="/career/">Career</a><a href="/under-the-hood/">Under the hood</a></nav>
     <details id="appearance">
-      <summary>◐　Appearance ﹀</summary>
+      <summary><span aria-hidden="true">◐　</span>Appearance <span aria-hidden="true">﹀</span></summary>
       <div><button data-choice="light">Light</button><button data-choice="dark">Dark</button><button data-choice="classic">Classic Terminal</button></div>
     </details>
   </header>
-  <main id="profile">
+  <main id="profile" tabindex="-1">
     <section class="portrait">
       <canvas aria-hidden="true"></canvas>
       <div class="bio">
@@ -57,9 +57,9 @@
     </section>
     <div class="section-line"><h2>Selected projects</h2><a href="/wip/">Work in progress ↗</a></div>
     <div class="projects">
-      <a href="/finance/"><span>01</span><canvas aria-hidden="true"></canvas><h3>Market Analysis</h3><p>Look up a U.S. stock to see which funds own it, who’s buying and who’s selling.</p></a>
-      <a href="/sports/"><span>02</span><canvas aria-hidden="true"></canvas><h3>Sports</h3><p>Check playoff odds and simulate matchups.</p></a>
-      <a href="/music/"><span>03</span><canvas aria-hidden="true"></canvas><h3>Games</h3><p>Name a song from a clip or an artist from their deep cuts.</p></a>
+      <a href="/finance/"><span aria-hidden="true">01</span><canvas aria-hidden="true"></canvas><h3>Market Analysis</h3><p>Look up a U.S. stock to see which funds own it, who’s buying and who’s selling.</p></a>
+      <a href="/sports/"><span aria-hidden="true">02</span><canvas aria-hidden="true"></canvas><h3>Sports</h3><p>Check playoff odds and simulate matchups.</p></a>
+      <a href="/music/"><span aria-hidden="true">03</span><canvas aria-hidden="true"></canvas><h3>Games</h3><p>Name a song from a clip or an artist from their deep cuts.</p></a>
     </div>
     <section class="digest"><h2>Detroit + MSU Morning Digest</h2><a href="/?theme=classic#digest">What’s included</a><a href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest.">Subscribe ↗</a></section>
   </main>
@@ -211,6 +211,6 @@
 </div>
 
 </div>
-<script data-terminal="/assets/landing.js?v=1a9893f7" src="/assets/portfolio.js?v=c5c64b38"></script>
+<script data-terminal="/assets/landing.js?v=1a9893f7" src="/assets/portfolio.js?v=b850e5c7"></script>
 </body>
 </html>

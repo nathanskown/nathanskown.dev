@@ -28,7 +28,7 @@
   body::before,body::after,.t::after,.t::before,.hero-grid{display:none!important}
   body :focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px}
   ::selection{background:var(--soft);color:var(--ink)}
-  #masthead,#masthead nav,#masthead>a,#masthead label{display:flex;align-items:center;gap:clamp(16px,2.5vw,40px)}
+  #masthead,#masthead #site-links,#masthead>a,#masthead label{display:flex;align-items:center;gap:clamp(16px,2.5vw,40px)}
   #masthead{max-width:1320px;padding:20px 4%;margin:auto;border-bottom:1px solid var(--edge);font:500 15px/1.5 var(--sans)}
   #masthead a{color:var(--ink);text-decoration:none;white-space:nowrap}
   #masthead>a{font-size:22px;font-weight:700;letter-spacing:-1px;margin-right:auto;gap:9px}
@@ -78,7 +78,7 @@
   body .tile .tile-d{font-size:17px}
   @media(max-width:900px){
     #masthead{flex-wrap:wrap;padding:12px 4%;gap:12px}
-    #masthead nav{order:3;width:100%;overflow:auto;padding:6px 0 10px;gap:20px}
+    #masthead #site-links{order:3;width:100%;overflow:auto;padding:6px 0 10px;gap:20px}
     body :is(.mx,.t:has(>header)){padding-inline:0}
     body .t-fbar{flex-wrap:nowrap;overflow:auto;padding-inline:8px}
     body .t .t-fkey{white-space:nowrap;flex-shrink:0}
@@ -198,9 +198,9 @@
   @media(max-width:959px){body .hero .illustration{display:none}}
   @media(max-width:900px){
     #masthead button{display:block;min-height:44px;padding:0 5px;background:none;border:none;color:var(--ink);font-size:15px}
-    #masthead button[aria-expanded=false]+nav{display:none}
-    #masthead nav{display:grid;grid-template-columns:1fr 1fr;gap:0 15px;padding:0}
-    #masthead nav a{display:flex;align-items:center;min-height:44px}
+    #masthead button[aria-expanded=false]+#site-links{display:none}
+    #masthead #site-links{display:grid;grid-template-columns:1fr 1fr;gap:0 15px;padding:0}
+    #masthead #site-links a{display:flex;align-items:center;min-height:44px}
     #masthead label{padding:5px 8px}
     #masthead>a{font-size:19px;gap:5px}
     #masthead svg{width:25px}
@@ -227,4 +227,45 @@
     body .mx .mx-fbar a{white-space:nowrap;font-size:14px;padding-inline:9px}
     body .hero .seat{padding:5px 10px}
   }
+}
+
+/* Keep focused controls clear of the fixed data tapes and the sticky career bar. */
+@scope (html:is([data-home=light],[data-home=dark])) {
+  :scope{scroll-padding-block:70px 64px}
+  body :is(.skip,.nk-skiplink,.mx-skip,.t-skip):not(:focus){clip-path:inset(100%);pointer-events:none}
+  #masthead>a:not([aria-label]):focus{position:fixed;inset:10px auto auto 12px;z-index:500;padding:10px 16px;background:var(--accent);color:var(--paper);font:600 16px var(--sans);letter-spacing:0}
+  #masthead :is(a,button,select):focus-visible,body :is(a,button,input,select,summary,[tabindex="0"]):focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px}
+  body :is(.s-scroll,.t-pb,.wrap,.t-fkey,.s-tab,.t-tab):focus-visible{outline-offset:-3px}
+  #masthead :is(a,label){min-height:44px;box-sizing:border-box}
+  #masthead #site-links a{display:flex;align-items:center}
+  #masthead #site-links a:hover{text-decoration:underline;text-underline-offset:6px}
+  #masthead select{font-size:16px}
+  body .mx :is(p,.hint,.credits) a,body main p a:not([class]){text-decoration:underline;text-underline-offset:3px}
+  body .rung .t small{opacity:1}
+  body .t .s-band .s-btn{color:var(--ink);background:var(--sheet);border-color:var(--accent)}
+  body .t .s-band .s-btn:not(.s-off){background:var(--soft)}
+  body .t .hs-bar span{background:#091215;color:#fff;padding-inline:5px;border-radius:4px}
+  :scope[data-home=light] .t .f-heat{--positive:#0a512c;--negative:#8a201d}
+  body .t :is(.s-scroll,.t-pb,.t-card),body main .wrap{scroll-padding-inline:10px}
+  @media(pointer:coarse){
+    body :is(.t .t-fkey,.t .s-tab,.t .t-tab,.mx-fbar a,.t .t-chipl,.mx button,.t .s-btn){min-height:44px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    :scope{scroll-behavior:auto}
+    body .tile:hover,body .nk-wip-card:hover{transform:none}
+    body :is(.cue i,.hero *,.n,.mx-viz i,.tile-viz i,.t-dot,.mx-dot,.s-pill::before){transition:none!important;animation:none!important}
+  }
+  @media(forced-colors:active){
+    body .illustration{display:none}
+    body :is(button,.tile,.t-fkey,.s-tab){border:1px solid ButtonText}
+    body :is([aria-current],[aria-pressed=true]){text-decoration:underline}
+  }
+}
+@scope (html:is([data-home=light],[data-home=dark])) {
+  body .nk>header:has(>.nk-title:only-child){display:none}
+  body .t .s-wp{background:var(--sheet);border-radius:10px}
+  body .t .s-wp-l{background:var(--sheet);color:var(--ink);padding:2px 4px}
+  body .t .hs-svg text{fill:var(--sub)}
+  body .t .hs-svg line{stroke:var(--edge)}
+  body .t .s-btn.s-off:hover{background:var(--quiet);box-shadow:inset 0 0 0 2px var(--accent)}
 }

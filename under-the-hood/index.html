@@ -90,11 +90,11 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=c5d3603d">
+<link rel="stylesheet" href="/assets/interior.css?v=3e72a6b7">
 <script src="/assets/appearance.js?v=2e110a34"></script>
 </head>
 <body>
-<script src="/assets/interior.js?v=05db4053"></script>
+<script src="/assets/interior.js?v=b46edfe1"></script>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Games</a><a href="/about/">About</a><a href="/career/">Career</a><span style="flex:1"></span><a href="/status/">Live status ›</a></nav>
 <main id="main">
@@ -139,7 +139,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <div class="two">
 <div><svg class="cal" id="cal" viewBox="0 0 560 250" role="img" aria-label="Calibration chart"></svg>
 <p class="note">Calibration: when the model gave a team a given chance, how often that team actually won. A well-calibrated model sits on the diagonal. Small buckets are noisy.</p></div>
-<div class="wrap"><table><caption class="note" style="caption-side:bottom;text-align:left">Settings are fit on past seasons and kept only if they beat the simple version on later seasons the fit never saw. "Held-out games" are the games in those unseen test seasons. "Better than simple" is how much lower the prediction error (log loss) was on them than a plain rating with no tuning. "vs. closing market" compares the same error with sportsbook closing prices over the seasons shown on hover: a positive number means the market was more accurate.<span id="fitSum"></span> The two columns use different games: held-out games include many with no sportsbook line (lopsided and small-school college games, which are easier to call), while the market column uses only games that had a closing line. That is how a league can score well on "Better than simple" and still trail the market.</caption>
+<div class="wrap" tabindex="0"><table><caption class="note" style="caption-side:bottom;text-align:left">Settings are fit on past seasons and kept only if they beat the simple version on later seasons the fit never saw. "Held-out games" are the games in those unseen test seasons. "Better than simple" is how much lower the prediction error (log loss) was on them than a plain rating with no tuning. "vs. closing market" compares the same error with sportsbook closing prices over the seasons shown on hover: a positive number means the market was more accurate.<span id="fitSum"></span> The two columns use different games: held-out games include many with no sportsbook line (lopsided and small-school college games, which are easier to call), while the market column uses only games that had a closing line. That is how a league can score well on "Better than simple" and still trail the market.</caption>
 <thead><tr><th scope="col">League</th><th scope="col" class="r">Fit on</th><th scope="col" class="r">Held-out games</th><th scope="col" class="r">Better than simple</th><th scope="col" class="r">vs. closing market</th></tr></thead><tbody id="fit"></tbody></table></div>
 </div>
 <p class="note"><a href="/sports/track-record/">Full track record</a> · <a href="/sports/methodology/">How the model works</a></p>

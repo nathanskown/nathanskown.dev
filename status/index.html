@@ -52,20 +52,20 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=c5d3603d">
+<link rel="stylesheet" href="/assets/interior.css?v=3e72a6b7">
 <script src="/assets/appearance.js?v=2e110a34"></script>
 </head>
 <body>
-<script src="/assets/interior.js?v=05db4053"></script>
+<script src="/assets/interior.js?v=b46edfe1"></script>
 <a class="skip" href="#main">Skip to content</a>
-<div class="bar"><a href="/">1-NSKN</a><span>System status</span><span style="flex:1"></span><span id="now"></span></div>
+<div class="bar" role="region" aria-label="System clock"><a href="/">1-NSKN</a><span>System status</span><span style="flex:1"></span><span id="now"></span></div>
 <main id="main">
 <h1>SYSTEM STATUS</h1>
 <p class="lead" id="lead">Checking every feed…</p>
 
 <section aria-labelledby="h-live">
 <h2 id="h-live">Live APIs (checked from your browser just now)</h2>
-<div class="wrap"><table><thead><tr><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="live"><tr><td>Market tiles</td><td>…</td><td></td></tr><tr><td>Quote API (AAPL)</td><td>…</td><td></td></tr><tr><td>Quote chart (AAPL)</td><td>…</td><td></td></tr><tr><td>Monthly data note</td><td>…</td><td></td></tr><tr><td>Music daily challenge</td><td>…</td><td></td></tr><tr><td>ESPN scoreboard (NFL)</td><td>…</td><td></td></tr><tr><td>Music leaderboard</td><td>…</td><td></td></tr><tr><td>Deezer preview lookup</td><td>…</td><td></td></tr></tbody></table></div>
+<div class="wrap" tabindex="0"><table><thead><tr><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="live"><tr><td>Market tiles</td><td>…</td><td></td></tr><tr><td>Quote API (AAPL)</td><td>…</td><td></td></tr><tr><td>Quote chart (AAPL)</td><td>…</td><td></td></tr><tr><td>Monthly data note</td><td>…</td><td></td></tr><tr><td>Music daily challenge</td><td>…</td><td></td></tr><tr><td>ESPN scoreboard (NFL)</td><td>…</td><td></td></tr><tr><td>Music leaderboard</td><td>…</td><td></td></tr><tr><td>Deezer preview lookup</td><td>…</td><td></td></tr></tbody></table></div>
 </section>
 
 <section aria-labelledby="h-jobs">
@@ -77,11 +77,11 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <section aria-labelledby="h-gate">
 <h2 id="h-gate">Publishing gate (checks each data file as it is written; expected at least once a day)</h2>
 <p class="dim" style="margin:0 0 10px">Every data file is checked when it is written. A file that fails (an index price outside a sane range, playoff odds that don't add up, a record that doesn't match games played) is held back, and the site keeps showing the last version that passed.</p>
-<div class="wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="gate"></tbody></table></div>
+<div class="wrap" tabindex="0"><table><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="gate"></tbody></table></div>
 </section>
 <section aria-labelledby="h-checks">
 <h2 id="h-checks">Data sanity checks</h2>
-<div class="wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
+<div class="wrap" tabindex="0"><table><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
 </section>
 <p class="dim">Every time shows its zone (yours). This page reads the same files and APIs the site does; nothing is cached for it.</p>
 </main>

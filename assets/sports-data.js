@@ -619,9 +619,19 @@
   };
   /* horizontally scrollable tables must be reachable by keyboard */
   function focusScrollers() {
-    document.querySelectorAll('.s-scroll:not([data-kb])').forEach(function (el) {
-      el.setAttribute('data-kb', '1'); el.tabIndex = 0; el.setAttribute('role', 'region');
-      var t = el.querySelector('caption,th'); el.setAttribute('aria-label', 'Scrollable table' + (t && t.textContent.trim() ? ': ' + t.textContent.trim().slice(0, 40) : ''));
+    // Data refreshes can reuse a table wrapper for a different section or chart.
+    document.querySelectorAll('[data-kb]:not(.s-scroll)').forEach(function (el) {
+      for (var attr of ['data-kb','tabindex','role','aria-label']) el.removeAttribute(attr);
+    });
+    document.querySelectorAll('.s-scroll').forEach(function (el) {
+      el.setAttribute('data-kb', '1'); el.tabIndex = 0; el.setAttribute('role', 'group');
+      var section = el.closest('section') || document;
+      var heading = section.querySelector('h2, h1');
+      var name = section.getAttribute && section.getAttribute('aria-label') || (heading && heading.textContent.trim()) || 'Sports';
+      var tables = Array.from(section.querySelectorAll('.s-scroll'));
+      var suffix = tables.length > 1 ? ' ' + (tables.indexOf(el) + 1) + ' of ' + tables.length : '';
+      var caption = el.querySelector('caption');
+      el.setAttribute('aria-label', name + ' table' + suffix + (caption ? ', ' + caption.textContent.trim() : ''));
     });
   }
   function watchScrollers() {
