@@ -119,7 +119,8 @@ def _quarters(units):
 
 # Companies that moved to a new SEC registrant (holding-company reorganizations): the new CIK only has filings since
 # the move, so earlier quarters come from the old one. Same map as the screener (pipeline/jobs.py PREDECESSOR_CIK).
-PREDECESSOR_CIK = {2115436: 34088}  # ExxonMobil Holdings Corp. <- Exxon Mobil Corp.
+PREDECESSOR_CIK = {2115436: 34088,   # ExxonMobil Holdings Corp. <- Exxon Mobil Corp.
+                   2134688: 96021}   # Sysco Holdings Corp <- Sysco Corp (8-K12B of 2026-12-16)
 
 
 def financials(cik):

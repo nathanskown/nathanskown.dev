@@ -440,9 +440,8 @@
       }
       return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + Math.abs(t.pct || 0).toFixed(2) + '%';
     }
-    /* Which US stock session the index numbers are from, in New York time. While that session is open: 'TODAY'.
-       Once it has closed (evenings, weekends, holidays): 'FRI CLOSE'. Uses the file's session block when present,
-       else the index time with a 4 PM close. */
+    /* Which US stock session the index numbers are from, in New York time: the same rule as F.sess in dc-runtime.js.
+       'TODAY' only while that session is open, 'TUE CLOSE' for a closing trade, else 'AS OF TUE 3:30 PM ET'. */
     var nyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
     function nyDay(ms) { return nyFmt.format(new Date(ms)); }
     function sessLabel(d) {
@@ -451,7 +450,7 @@
       if (!ms) return 'SNAPSHOT';
       var close = Date.parse(s.closeAt), now = Date.now(), day = nyDay(ms);
       var wd = new Date(ms).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}).toUpperCase();
-      var hm = new Date(ms).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
+      var hm = new Date(ms).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}) + ' ET';
       var ny = new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));
       if (s.date === day && now >= close && ms >= close-60000 && ms < close+360000) return wd + ' CLOSE';
       if (day === s.date && day === nyDay(now) && ms <= now && now < close && ny.getHours()*60+ny.getMinutes() >= 570) return 'TODAY';

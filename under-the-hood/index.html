@@ -90,7 +90,7 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=b9b98923">
+<link rel="stylesheet" href="/assets/interior.css?v=016a2990">
 <script src="/assets/appearance.js?v=08f806e4"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
 </head>
@@ -152,13 +152,13 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <div class="pb wrap" tabindex="0" aria-label="Scrolls sideways"><table>
 <thead><tr><th scope="col">Source</th><th scope="col">Used for</th><th scope="col">Refresh</th></tr></thead>
 <tbody id="srcRows">
-<tr><th scope="row">SEC EDGAR</th><td>Quarterly financials (XBRL), insider Form 4s, 8-Ks and the earnings press releases filed with them, 13D/G, quarterly 13F holdings, company fundamentals for the screener</td><td>daily · quarterly</td></tr>
-<tr><th scope="row">Yahoo Finance</th><td>Delayed prices (about 15 minutes), charts and futures; headline feeds</td><td>quote pages on demand · market files hourly, trading hours</td></tr>
+<tr><th scope="row">SEC EDGAR</th><td>Quarterly financials (XBRL), insider Form 4s, 8-Ks and the earnings press releases filed with them, 13D/G, quarterly 13F holdings, company fundamentals for the screener, share counts from filing cover pages</td><td>daily · quarterly</td></tr>
+<tr><th scope="row">Yahoo Finance</th><td>Delayed prices (about 15 minutes), charts and futures; stock split dates; headline feeds</td><td>quote pages on demand · market files hourly, trading hours</td></tr>
 <tr><th scope="row">FRED (St. Louis Fed)</th><td>Inflation, jobs, growth, rates and spreads on the macro page</td><td>daily</td></tr>
 <tr><th scope="row">U.S. Treasury</th><td>Daily par yield curve; note and bond auction calendar (TreasuryDirect)</td><td>curve: each market run · Treasury publishes once a day; auctions: daily</td></tr>
 <tr><th scope="row">Federal Reserve</th><td>FOMC statements and meeting dates; press-release headlines</td><td>after each meeting · hourly</td></tr>
 <tr><th scope="row">CNBC · MarketWatch · PR Newswire</th><td>Headline and press-release RSS feeds (titles and links only)</td><td>hourly, trading hours</td></tr>
-<tr><th scope="row">Nasdaq</th><td>Earnings calendar</td><td>daily</td></tr>
+<tr><th scope="row">Nasdaq</th><td>Earnings calendar; market caps, used to double-check share counts</td><td>daily</td></tr>
 <tr><th scope="row">X (embedded list)</th><td>The Wire page shows a public X list through X's own timeline widget, loaded only on that page. No X API and no data stored here; if it can't load, the page shows the site's headlines instead</td><td>live, in the browser</td></tr>
 <tr><th scope="row">Kalshi</th><td>Prediction-market odds on Fed, inflation and recession outcomes; NFL player-prop prices used only to grade projections</td><td>hourly</td></tr>
 <tr><th scope="row">OpenFIGI</th><td>Matching 13F CUSIPs to tickers</td><td>when new CUSIPs appear</td></tr>

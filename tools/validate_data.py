@@ -84,6 +84,7 @@ def _screen_units():
 
 
 def quote(d, c):
+    count_record(d.get("basis"), c, f"{d.get('sym')} quote")
     sec_links(d.get("eightK"), c, f"{d.get('sym')} 8-K")
     q = d.get("quote") or {}
     c.ok(d.get("sym"), "quote file has no symbol")
@@ -400,7 +401,23 @@ def quotes_index(d, c):
          "quotes index has a ticker with a missing, zero or wild price or move")
 
 
+def count_record(b, c, what):
+    """The settled share count the pages read: a positive count with its date and source, or a stated reason for none."""
+    if b is None:
+        return
+    c.ok(isinstance(b, dict), f"{what} share-count record is not an object")
+    if b.get("shares") is not None:
+        c.ok(finite(b["shares"]) and b["shares"] > 0 and bool(b.get("date")) and bool(b.get("src")), f"{what} share count has no date or source")
+    c.ok(finite(b.get("ratio", 1)) and b.get("ratio", 1) > 0 and finite(b.get("unit", 1)) and b.get("unit", 1) > 0, f"{what} share-count ratio is not a positive number")
+
+
+def share_facts(d, c):
+    c.ok(d.get("v") == 1 and len(d.get("covers") or {}) >= 300, "share-count evidence is missing covers")
+    c.ok(all(finite(k) and k > 0 for v in (d.get("splits") or {}).values() for _, k in v.get("ev") or []), "share-count evidence has a bad split ratio")
+
+
 def ownership_page(d, c):
+    count_record(d.get("now"), c, f"{d.get('sym')} ownership")
     c.ok(bool(d.get("sym")) and bool(d.get("period")), "ownership file has no symbol or period")
     t = d.get("tiles") or {}
     c.ok(all(_num_or_none(v) for v in t.values()), "ownership tiles are not numbers")
@@ -483,6 +500,8 @@ def rule_for(rel):
         return quotes_index
     if rel.startswith("finance/quotes/"):
         return quote
+    if rel == "finance/share_facts.json":
+        return share_facts
     if rel == "finance/screener.json":
         return screener
     if rel == "finance/odds.json":

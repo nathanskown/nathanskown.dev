@@ -186,10 +186,68 @@ def test_calendar_shape():
             raise AssertionError("invalid reply accepted as an empty day")
     with patch.object(src_misc, "get", return_value={"data": {"rows": []}}):
         check(src_misc.earnings_day("2026-12-24") == [], "confirmed empty day")
+    # Nasdaq's normal reply for a day with no reports: rows are null, status 200, and it names the day
+    empty = {"data": {"asOf": "Fri, Dec 25, 2026", "headers": None, "rows": None}, "message": None, "status": {"rCode": 200}}
+    with patch.object(src_misc, "get", return_value=empty):
+        check(src_misc.earnings_day("2026-12-25") == [], "a holiday's null rows are a confirmed empty day")
+        try:
+            src_misc.earnings_day("2026-12-28")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("an empty reply for a different day was accepted")
+    for bad in ({"data": {"rows": None}}, {"data": {"rows": None}, "status": {"rCode": 400}}, {"data": {"asOf": "Fri, Dec 25, 2026"}, "status": {"rCode": 200}}):
+        with patch.object(src_misc, "get", return_value=bad):
+            try:
+                src_misc.earnings_day("2026-12-25")
+            except ValueError:
+                continue
+            raise AssertionError("an unrecognised empty reply was accepted")
+
+
+def test_malformed_day_retries():
+    """The whole earnings job on raw Nasdaq replies: a malformed row costs that day only, keeps the saved report, marks
+    the source incomplete and is asked for again; an empty holiday is not."""
+    from datetime import date
+    from unittest.mock import patch
+    from pipeline import jobs, net, src_misc
+    saved = {"sym": "MU", "name": "Micron", "date": "2026-12-17", "when": "AMC", "mcap": 9e11, "est": 38.2, "eps": None, "surprise": None, "nEst": 9, "lastYearEps": 4.8, "fq": "Nov/2026"}
+    files = {"earnings_cache.json": {"days": {"2026-12-17": [dict(saved)]}, "movesV": 2}}
+    good = {"symbol": "MU", "name": "Micron", "time": "time-after-hours", "marketCap": "$900,000,000,000", "epsForecast": "$38.20", "eps": "$40.00", "surprise": "4.7", "noOfEsts": "9"}
+    asked, broken = [], [True]
+
+    def reply(url, params=None, **kw):
+        if "calendar/earnings" not in url:
+            raise RuntimeError("offline")
+        day = params["date"]
+        asked.append(day)
+        if day == "2026-12-17":
+            return {"data": {"rows": [good, None] if broken[0] else [good]}, "status": {"rCode": 200}}
+        return {"data": {"rows": None}, "status": {"rCode": 200}}
+    fakes = {"today": lambda: date(2026, 12, 22), "read": lambda p, default=None: files.get(p, default), "write": files.__setitem__,
+             "ny_now": lambda: datetime.fromisoformat("2026-12-22T13:00:00-05:00"), "_pending_releases": lambda p: None,
+             "headline_themes": lambda: {}, "_release": lambda *a: None, "_gaap": lambda *a: None}
+
+    def offline(*a, **k):
+        raise RuntimeError("offline")
+    with patch.multiple(jobs, **fakes), patch.object(src_misc, "get", reply), patch.object(jobs.mk, "chart", offline), patch.object(jobs.sec, "save_releases", lambda: None):
+        jobs.earnings({"sp500": ["MU"]})
+        out = files["earnings.json"]
+        check(out["feed"]["failedDates"] == ["2026-12-17"] and out["pending"][0]["sym"] == "MU", "a malformed row marks its day and keeps the saved report")
+        broken[0] = False
+        asked.clear()
+        jobs.earnings({"sp500": ["MU"]})
+        out = files["earnings.json"]
+        check("2026-12-17" in asked and out["feed"]["ok"] and out["progress"]["reported"] == 1, "the day is asked for again and repaired")
+        asked.clear()
+        jobs.earnings({"sp500": ["MU"]})
+        check("2026-12-16" not in asked, "confirmed empty days are not asked for again")
+    net.STATUS.clear()
 
 
 if __name__ == "__main__":
-    test_calendar_shape()
-    for t in (test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer):
+    import test_shares
+    test_shares.main()
+    for t in (test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer):
         t()
     print("all pipeline tests passed")

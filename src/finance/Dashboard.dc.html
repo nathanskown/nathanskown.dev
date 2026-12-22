@@ -574,7 +574,7 @@ class Component extends DCLogic {
       var up = (t.pct || 0) >= 0;
       // US stock-session tiles say which session they show; round-the-clock ones (futures, crypto, FX, overseas) say when they last traded
       var lag = lagging(t);
-      var tag = lag ? 'LAST QUOTE ' + F.time(t.time) + ' · LAGGING' : asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? (t.time ? (F.offHours(t.time) ? F.atTag(t.time) : (F.sess(t.time) || 'TODAY')) : '') : F.ageTag(t.time));
+      var tag = lag ? 'LAST QUOTE ' + F.time(t.time) + ' ' + window.TZL + ' · LAGGING' : asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? (t.time ? (F.offHours(t.time) ? F.atTag(t.time) : (F.sess(t.time) || 'TODAY')) : '') : F.ageTag(t.time));
       return {
         name: t.name, disp: fmt(t.price, t.dec, t.unit), color: flat ? '#ffd89d' : (up ? UP : DN), tag: tag, tagColor: lag ? '#ffb84d' : '#c99442',
         pctText: t.pct === null || t.pct === undefined ? '—' : (t.unit === '%' ? (flat ? '' : F.arrow(t.chg) + ' ') + chgText(t) : F.arrow(t.pct) + ' ' + F.pct(t.pct)),

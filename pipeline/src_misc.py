@@ -18,6 +18,12 @@ def earnings_day(day):
     j = get("https://api.nasdaq.com/api/calendar/earnings", params={"date": day})
     data = j.get("data") if isinstance(j, dict) else None
     rows = data.get("rows") if isinstance(data, dict) else None
+    # a day with no reports (a holiday) comes back as a normal reply for that date whose rows are null: status 200, and
+    # the date it names, if any, is the one asked for. Any other reply without rows is a failure, and is tried again.
+    if isinstance(data, dict) and "rows" in data and rows is None and (j.get("status") or {}).get("rCode") == 200:
+        named = re.search(r"([A-Z][a-z]{2}) (\d{1,2}), (\d{4})", str(data.get("asOf") or ""))
+        if not named or datetime.strptime(" ".join(named.groups()), "%b %d %Y").date().isoformat() == str(day):
+            rows = []
     if not isinstance(rows, list):
         raise ValueError("Invalid earnings calendar response")
     out = []
