@@ -1,6 +1,6 @@
 # nathanskown.dev: rules for this site
 
-NSKN Terminal: markets, sports and music in one retro trading-terminal site. Plain HTML/CSS/JS served by a
+NSKN Terminal: markets, sports and games in one retro trading-terminal site. Plain HTML/CSS/JS served by a
 Cloudflare Worker. **Every push to `main` is live within a minute or two**, and data bots push to `main` every hour.
 The owner is not a programmer: explain changes in plain words, one sentence each.
 
@@ -66,7 +66,7 @@ Terminal style everywhere, including one-off pages like About and Career:
 | Home, About, Career, Under the Hood, Status, 404 | green `#8dff9c` | `assets/site.css` `--g` |
 | Markets (`finance/`) | amber `#ffb84d` | `assets/finance.css` `--a` |
 | Sports (`sports/`) | cyan `#3df2ff` | `assets/sports.css` `--a` (the "v2 look" block; the older `#66e6f2` above it is overridden) |
-| Music (`music/`) | purple `#d58bff` | `music/assets/music.css` `--g` |
+| Games (`music/`, called Music until Dec 2026; the address and code names stay) | purple `#d58bff` | `music/assets/music.css` `--g` |
 
 - Shades (highlight, dim, lines, bands) are always derived from the section color, never picked freely.
 - Up / good = green `#4ade80`. Down / bad = red `#ff5f56`. Warning = `#ffb84d`. Same on every page.
