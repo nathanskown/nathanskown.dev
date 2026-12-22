@@ -224,13 +224,13 @@
   MX.chrome = function (id, page) {
     const el = MX.$(id);
     if (!el) return;
-    const keys = [["/music/", "1) Music", "hub"], ["/music/track/", "2) Track", "track"], ["/music/artist/", "3) Artist", "artist"], ["/music/leaderboard/", "4) Leaderboard", "board"], ["/", "5) Home", ""]];
+    const keys = [["/music/", "1) Games", "hub"], ["/music/track/", "2) Track", "track"], ["/music/artist/", "3) Artist", "artist"], ["/music/leaderboard/", "4) Leaderboard", "board"], ["/", "5) Home", ""]];
     el.innerHTML =
       '<div class="mx-title"><span class="mx-brand">1-NSKN</span>' +
-      '<a class="mx-chip" href="/">Main Menu</a><span class="mx-chip on">MUSIC</span>' +
+      '<a class="mx-chip" href="/">Main Menu</a><span class="mx-chip on">GAMES</span>' +
       (page.label ? '<span class="mx-chip">' + MX.esc(page.label) + "</span>" : "") +
       '<span class="mx-sp"></span><span class="mx-live"><span id="mxClock" class="dim"></span></span></div>' +
-      '<nav class="mx-fbar" aria-label="Music"><span class="t">Music</span>' +
+      '<nav class="mx-fbar" aria-label="Games"><span class="t">Games</span>' +
       keys.map(k => '<a href="' + k[0] + '"' + (k[2] === page.key ? ' class="on" aria-current="page"' : "") + ">" + k[1] + "</a>").join("") +
       '<span class="r">NSKN Terminal</span></nav>';
     // skip link past the header, outside the header so it is the first thing a keyboard reaches

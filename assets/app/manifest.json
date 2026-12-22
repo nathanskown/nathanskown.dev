@@ -1,7 +1,7 @@
 {
   "name": "NSKN Terminal",
   "short_name": "NSKN",
-  "description": "Markets, sports and music terminal by Nathan Skown.",
+  "description": "Markets, sports and games terminal by Nathan Skown.",
   "start_url": "/?src=app",
   "scope": "/",
   "display": "standalone",

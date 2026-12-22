@@ -1,6 +1,6 @@
 # nathanskown.dev
 
-A personal terminal for market analysis, sports and music. Plain HTML, CSS and JavaScript, served by a
+A personal terminal for market analysis, sports and games. Plain HTML, CSS and JavaScript, served by a
 Cloudflare Worker with static assets; every push to `main` deploys automatically.
 
 ## Sections
