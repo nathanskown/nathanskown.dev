@@ -410,6 +410,7 @@ html.modern .map .nd.on{fill:color-mix(in srgb,var(--c) 22%,var(--paper))}
 html.modern .stop::before,html.modern .seat i,html.modern .mx i{box-shadow:none}
 html.modern svg circle[stroke="#3df2ff"]{fill:color-mix(in srgb,var(--accent) 28%,transparent);stroke:var(--accent)}
 html.modern svg:has(circle[stroke="#3df2ff"]) line:not([stroke-dasharray]){stroke:var(--edge)}
+html.modern svg:has(circle[stroke="#3df2ff"]) line[stroke-dasharray]{stroke:var(--accent)}
 html.modern .rd-go:not(:disabled){color:var(--paper)}
 @media(max-width:760px){
   html.modern .t main :is(td,th) a,html.modern .t main a[href*="wikipedia.org"]{display:inline-flex;align-items:center;min-height:44px}
