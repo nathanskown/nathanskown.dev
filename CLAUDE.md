@@ -1,6 +1,6 @@
 # nathanskown.dev: rules for this site
 
-NSKN Terminal: markets, sports and games in one retro trading-terminal site. Plain HTML/CSS/JS served by a
+Nathan Skown’s portfolio: Markets, Sports and Games (still at /music/). Plain HTML/CSS/JS served by a
 Cloudflare Worker. **Every push to `main` is live within a minute or two**, and data bots push to `main` every hour.
 The owner is not a programmer: explain changes in plain words, one sentence each.
 
@@ -15,7 +15,12 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 - Anything that shouldn't be served as a public file goes in `.assetsignore`.
 
 ## Look (every public page)
-Terminal style everywhere, including one-off pages like About and Career:
+- Light and Dark share one layout. Classic Terminal keeps the original page styles, commands, clocks and numbering.
+- `assets/appearance.js` resolves the saved choice before paint, handles Back and supplies shared navigation and Appearance. `assets/navigation.css` styles both.
+- The homepage uses `index.html`, `assets/portfolio.css` and `assets/portfolio.js`. Keep all four animations pausable, reduced-motion aware and idle off-screen.
+- `assets/interior.js` and `assets/interior.css` adapt the other pages. Scope modern rules to html.modern. The generated dashboards also use `assets/dc-runtime.js` for inline palette mapping.
+- Light uses warm paper #faf9f5, ink #1e1e26, violet #5035c7, market green #146244 and sports rust #a83b14. Dark uses #091215, ink #f2f6f4 and mint #89f6cd, with green, peach and lavender project accents. Use semantic success, warning and error colors with text labels.
+- Modern pages use Helvetica Neue or Arial, Georgia italic for selected headings and IBM Plex Mono for small technical labels. Rounded corners are intentional. Check actual surfaces, including gradients, dialogs and practice reveals, in both modes.
 - **Exception: the private family archive (`/family/`, `worker/family-pages.js`)** has its own design on
   purpose (owner's choice): sleek black-and-white editorial look (system serif and sans fonts, hairline rules, small
   uppercase labels), light/dark to match the device, no terminal chrome. Its only colours are the four family-line
@@ -28,13 +33,13 @@ Terminal style everywhere, including one-off pages like About and Career:
   never drawn or copied (trademarks); only official licensed image files the owner supplies may add logos. No terminal chrome. Its text-size names
   and contrast rules still apply. Don't restyle it to match the site. A day's jam never changes once that day has
   begun: edit the jam list only by adding a new era that starts tomorrow (`JAM_ERAS` in `js/sim.js`).
-- Black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
-  No other fonts. Fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. No light mode, no rounded cards, no gradients-as-decoration, no stock photos.
-- Terminal chrome: title bar (`1-NSKN` brand, live dot, clock), command line, colored function-key bar,
+- Classic Terminal only: black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
+  Terminal fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. Keep Classic square-cornered. No stock photos.
+- Classic Terminal chrome: title bar (`1-NSKN` brand, live dot, clock), command line, colored function-key bar,
   section sub-bar, numbered panels with a colored header band. Scanlines as a `body::after` overlay.
 - Reuse the section's stylesheet and classes. Don't invent new chrome:
   Markets and Sports use `assets/finance.css` / `assets/sports.css` (`.t-*` classes), home and story pages use
-  `assets/site.css` (`.nk-*`), Music uses `music/assets/music.css` (`.mx-*`).
+  `assets/site.css` (`.nk-*`), Games uses `music/assets/music.css` (`.mx-*`).
 - Phone: works at 375px wide with no sideways scrolling, tap targets at least 44px, inputs at 16px (stops iOS zoom).
 
 ## Type (text sizes)
@@ -53,20 +58,20 @@ Terminal style everywhere, including one-off pages like About and Career:
 - **Nothing under 12px**, ever. Relative sizes (`.82em`, `<small>`) are written as `max(var(--fs-xs), .82em)`.
 - **Wide letter-spacing** (`.08em` and up, mostly on uppercase labels) is written `calc(.12em*var(--ls,1))` so it
   tightens on phones (`--ls` is .55 there) instead of wrapping.
-- **Glow**: body and table text gets only a faint 3px glow, so small text stays sharp. Headlines (`h1`) and big numbers
+- **Glow** (Classic only): body and table text gets only a faint 3px glow, so small text stays sharp. Headlines (`h1`) and big numbers
   (`.big`) keep the full glow. Scanlines stay light (about 9-10% dark).
 - **Fonts**: buttons and form fields inherit the page font. Markets and Sports set this with
   `:where(.t) :where(button,input,select,textarea){font-family:inherit…}`, so nothing falls back to Arial.
 - Text meant to be read must contrast at least 4.5:1 with its background. Decoration-only shades (`--deco` in Music,
   `--mute` in Home/Markets/Sports) are never used for text people need to read.
 
-## Colors (locked)
+## Classic Terminal colors (locked)
 | Section | Main color | Where |
 |---|---|---|
 | Home, About, Career, Under the Hood, Status, 404 | green `#8dff9c` | `assets/site.css` `--g` |
 | Markets (`finance/`) | amber `#ffb84d` | `assets/finance.css` `--a` |
 | Sports (`sports/`) | cyan `#3df2ff` | `assets/sports.css` `--a` (the "v2 look" block; the older `#66e6f2` above it is overridden) |
-| Games (`music/`, called Music until Dec 2026; the address and code names stay) | purple `#d58bff` | `music/assets/music.css` `--g` |
+| Games (`music/`) | purple `#d58bff` | `music/assets/music.css` `--g` |
 
 - Shades (highlight, dim, lines, bands) are always derived from the section color, never picked freely.
 - Up / good = green `#4ade80`. Down / bad = red `#ff5f56`. Warning = `#ffb84d`. Same on every page.

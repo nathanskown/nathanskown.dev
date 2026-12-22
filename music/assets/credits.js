@@ -84,7 +84,7 @@
     el.className = "mx-status";
     el.innerHTML =
       (live ? "" : "<span>GAMES &middot; MOCK DATA</span>") +
-      '<span><a href="/">&larr; Home</a> &middot; <a href="/music/">Games</a> &middot; <a href="/#contact">Contact</a></span>' +
+      '<span><a href="/">&larr; Home</a> &middot; <a href="/music/">Games</a> &middot; <a href="/career/#contact">Contact</a></span>' +
       "<span>&copy; 2026 NATHAN SKOWN</span>" +
       (dev ? '<label><input type="checkbox" id="devToggle"> show dev tools</label>' : "");
     MX.initDevToggle();

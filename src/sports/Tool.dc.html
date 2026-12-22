@@ -571,8 +571,11 @@ class Component extends DCLogic {
     var heat = function (p) {
       if (p === undefined || p === null) return { v: '—', st: '' };
       var a = Math.max(0, Math.min(1, p));
+      if (document.documentElement.classList.contains('modern')) {
+        return {v:pct(p),st:'background:color-mix(in srgb,var(--soft) '+ Math.round(100*a) +'%,var(--sheet)); color:var(--ink); font-weight:'+(a>=.5?'600':'400')};
+      }
       return { v: pct(p), st: p >= 0.995 ? 'color: #000; background: #ffb84d; font-weight: 600; text-shadow: none' :
-        'background: rgba(61,242,255,' + (0.04 + a * 0.42).toFixed(3) + '); color: ' + (a >= 0.5 ? '#ffffff' : a >= 0.1 ? '#dcfcff' : '#80d4de') + (a >= 0.5 ? '; font-weight: 600' : '') };
+        'background: rgba(61,242,255,' + (0.04 + a * 0.32).toFixed(3) + '); color: ' + (a >= 0.5 ? '#ffffff' : a >= 0.1 ? '#dcfcff' : '#80d4de') + (a >= 0.5 ? '; font-weight: 600' : '') };
     };
     var rate = function (v, dp) { return { v: (v > 0 ? '+' : '') + (v || 0).toFixed(dp), st: v > 0 ? 'color: var(--up)' : v < 0 ? 'color: var(--dn)' : '' }; };
     var plain = function (v) { return { v: v, st: 'color: var(--wh)' }; };
@@ -594,8 +597,14 @@ class Component extends DCLogic {
           sim.has = true; sim.aName = (idx[a] || {}).short || a; sim.hName = (idx[h] || {}).short || h;
           sim.aP = pct(p.pAway); sim.hP = pct(p.pHome);
           var col = function (id) { return '#' + String((idx[id] || {}).color || '3df2ff').replace('#', ''); };
-          sim.bar = 'width: ' + (p.pAway * 100).toFixed(1) + '%; background: ' + col(a) + '; box-shadow: 0 0 14px ' + col(a) + '99';
-          sim.vs = 'background: ' + col(h);
+          // The two teams can share a kit color. Keep the scale and distinguish the sides.
+          var awayPaint = col(a), homePaint = col(h);
+          var distance = [1,3,5].reduce(function(sum,i){
+            return sum + Math.abs(parseInt(awayPaint.slice(i,i+2),16)-parseInt(homePaint.slice(i,i+2),16));
+          },0);
+          if (distance < 180) { awayPaint = '#146b78'; homePaint = '#f1aa68'; }
+          sim.bar = 'width: ' + (p.pAway * 100).toFixed(1) + '%; background: ' + awayPaint;
+          sim.vs = 'background: ' + homePaint;
           sim.margin = ((idx[fav] || {}).abbr || '') + ' ' + Math.abs(p.margin).toFixed(1); sim.mNote = m.unit + (p.hfa ? ' · home edge ' + p.hfa : ' · neutral site');
           var lo = p.margin - z, hi = p.margin + z, f = function (v) { return (v > 0 ? (idx[h] || {}).abbr + ' +' : (idx[a] || {}).abbr + ' +') + Math.abs(v).toFixed(0); };
           sim.range = f(lo) + ' to ' + f(hi);

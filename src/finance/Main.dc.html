@@ -190,7 +190,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 <div class="ir-actions">
 <a class="ir-btn" href="{{irHref}}">IR view: who owns it →</a>
-<a class="ir-btn ir-btn2" href="{{tearHref}}">⎙ One-page tear sheet</a>
+<a class="ir-btn ir-btn2" href="{{tearHref}}"><span class="ir-short">⎙ One-page tear sheet</span><span class="ir-full">⎙ Two-page tear sheet</span></a>
 </div>
 </section>
 
@@ -232,7 +232,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <path d="{{linePath}}" fill="none" stroke="{{rangeColor}}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
 </svg>
 <div style="position: relative; height: 1.5em; color: #A87933; font-size:var(--fs); font-family: 'IBM Plex Mono', monospace; margin-top: 6px">
-<sc-for list="{{xLabels}}" as="x" hint-placeholder-count="5"><span style="{{x.st}}">{{x.t}}</span></sc-for>
+<sc-for list="{{xLabels}}" as="x" hint-placeholder-count="5"><span class="price-month" style="{{x.st}}">{{x.t}}</span></sc-for>
 </div>
 </div>
 <div aria-hidden="true" style="display: flex; flex-direction: column; justify-content: space-between; height: 280px; padding: 8px 0 12px; box-sizing: border-box; color: #A87933; font-size:var(--fs); font-family: 'IBM Plex Mono', monospace; text-align: right; width: 64px">

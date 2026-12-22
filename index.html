@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NSKN Terminal · Markets, Sports &amp; Games</title>
+<title>Nathan Skown · Investor Relations &amp; Projects</title>
 <meta name="author" content="Nathan Skown">
-<meta name="description" content="A terminal for markets, sports and games: quotes for any US ticker, scores and odds for every league, and a daily music guessing game.">
+<meta name="description" content="Nathan Skown’s work in investor relations, corporate finance and investment research, plus projects in markets, sports and games.">
 <link rel="canonical" href="https://nathanskown.dev/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="NSKN Terminal">
-<meta property="og:title" content="NSKN Terminal · Markets, Sports &amp; Games">
-<meta property="og:description" content="A terminal for markets, sports and games: quotes for any US ticker, scores and odds for every league, and a daily music guessing game.">
+<meta property="og:site_name" content="Nathan Skown">
+<meta property="og:title" content="Nathan Skown · Investor Relations &amp; Projects">
+<meta property="og:description" content="Nathan Skown’s work in investor relations, corporate finance and investment research, plus projects in markets, sports and games.">
 <meta property="og:url" content="https://nathanskown.dev/">
 <meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
 <meta property="og:image:width" content="1200">
@@ -29,15 +29,47 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="/assets/site.css?v=24f273c0">
 <script>document.documentElement.className+=' js'</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"NSKN Terminal","url":"https://nathanskown.dev/"},{"@type":"Person","name":"Nathan Skown","url":"https://nathanskown.dev/about/","sameAs":["https://github.com/nathanskown"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Nathan Skown","url":"https://nathanskown.dev/"},{"@type":"Person","name":"Nathan Skown","url":"https://nathanskown.dev/about/","sameAs":["https://github.com/nathanskown"]}]}</script>
+<link rel="stylesheet" href="/assets/portfolio.css?v=ba27f502">
+<script src="/assets/appearance.js?v=c324060d"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
 </head>
-<body class="nk-crt-on">
+<body>
+<div id="portfolio">
+  <a class="jump" href="#profile">Skip to content</a>
+  <header>
+    <a class="mark" href="/" aria-label="Nathan Skown home"><svg viewBox="0 0 36 30" width="34" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="4" stroke-linejoin="bevel"/></svg>NSKN</a>
+    <nav aria-label="Site"><a href="/about/">About</a><a href="/career/">Career</a><a href="/under-the-hood/">Under the hood</a></nav>
+  </header>
+  <main id="profile" tabindex="-1">
+    <section class="portrait">
+      <canvas aria-hidden="true"></canvas>
+      <div class="bio">
+        <div class="eyebrow">Investor relations　 /　 Chicago, IL</div>
+        <h1>Nathan <em>Skown</em></h1>
+        <p>I help public companies understand how investors see them. At Alpha IR Group, I draw on my experience in corporate finance and investment research.</p>
+        <div class="links"><a href="/career/">View my experience　↗</a><a href="/career/#contact">Get in touch　→</a></div>
+      </div>
+      <button id="motion" hidden>Pause motion</button>
+    </section>
+    <div class="section-line"><h2>Selected projects</h2><a href="/wip/">Work in progress ↗</a></div>
+    <div class="projects">
+      <a href="/finance/"><span aria-hidden="true">01</span><canvas aria-hidden="true"></canvas><h3>Market Analysis</h3><p>Look up a U.S. stock to see which funds own it, who’s buying and who’s selling.</p></a>
+      <a href="/sports/"><span aria-hidden="true">02</span><canvas aria-hidden="true"></canvas><h3>Sports</h3><p>Check playoff odds and simulate matchups.</p></a>
+      <a href="/music/"><span aria-hidden="true">03</span><canvas aria-hidden="true"></canvas><h3>Games</h3><p>Name a song from a clip or an artist from their deep cuts.</p></a>
+    </div>
+    <section class="digest"><h2>Detroit + MSU Morning Digest</h2><details id="digest-info"><summary>What’s included</summary><p>Detroit and Michigan State sports news, injury reports, standings and matchups. Free by email every morning at 5:15 AM Central. Reply UNSUBSCRIBE to leave.</p></details><a href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest.">Subscribe ↗</a></section>
+  </main>
+  <footer><a href="/editions/">Site editions</a><a href="/status/">Site status</a><a href="https://github.com/nathanskown">GitHub ↗</a><a href="https://www.linkedin.com/in/nathan-skown">LinkedIn ↗</a></footer>
+</div>
+
 <div class="nk t-green" id="root">
 <a class="nk-skiplink" href="#main">Skip to content</a>
 
 <header>
 <div class="nk-title">
 <span class="nk-brand">1-NSKN</span>
+<button id="return-home" type="button">EXIT TERMINAL ↗</button>
 <span class="nk-spacer"></span>
 <span class="nk-live"><span class="nk-dot"></span>SITE DATA <span id="dataAt">—</span></span>
 <span class="nk-dim nk-jsonly"><span data-bind="zoneLabel">LOCAL</span> <span data-bind="chiTime">--:--:--</span></span>
@@ -176,6 +208,6 @@
 </div>
 
 </div>
-<script src="/assets/landing.js?v=4b3a8e86" defer></script>
+<script data-terminal="/assets/landing.js?v=4b3a8e86" src="/assets/portfolio.js?v=1789e3aa"></script>
 </body>
 </html>

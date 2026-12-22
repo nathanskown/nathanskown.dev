@@ -21,7 +21,7 @@
 <span class="t-live"><span class="t-dot"></span>13F · SEC EDGAR</span>
 </div>
 <div class="t-help">
-<span class="dim t-hide-sm">Type any ticker for its shareholder base · print for a one-page tear sheet</span>
+<span class="dim t-hide-sm">Type any ticker for its shareholder base · print for a <span class="ir-short">one-page</span><span class="ir-full">two-page</span> tear sheet</span>
 </div>
 <div class="t-cmd">
 <label for="irSearch" class="t-prompt">TICKER ›</label>
@@ -90,7 +90,7 @@
 <sc-if value="{{hasFlow}}" hint-placeholder-val="{{ true }}">
 <div class="ir-flow">
 <sc-for list="{{flowRows}}" as="f" hint-placeholder-count="3">
-<div class="ir-flow-r"><span>{{f.k}}</span><span class="ir-bar"><i style="{{f.st}}"></i></span><span style="color: {{f.c}}">{{f.v}}</span></div>
+<div class="ir-flow-r"><span>{{f.k}}</span><span class="ir-bar"><i class="{{f.direction}}" style="{{f.st}}"></i></span><span style="color: {{f.c}}">{{f.v}}</span></div>
 </sc-for>
 </div>
 </sc-if>
@@ -103,14 +103,14 @@
 <div class="t-pb">
 <div class="ir-trend" role="img" aria-label="{{trendAria}}">
 <sc-for list="{{trend}}" as="b" hint-placeholder-count="8">
-<div class="ir-tc"><span class="ir-tv">{{b.v}}</span><span class="ir-tb" style="{{b.st}}"></span><span class="ir-tl">{{b.p}}</span><span class="ir-th">{{b.h}}</span></div>
+<div class="ir-tc"><span class="ir-tv">{{b.v}}</span><span class="ir-tb" style="{{b.st}}"></span><span class="ir-tl">{{b.p}}</span><span class="ir-th ir-short">{{b.h}}</span><span class="ir-th ir-full">{{b.count}}</span></div>
 </sc-for>
 </div>
 </div>
 </section>
 
 <section class="t-panel ir-wide" aria-label="Top holders">
-<div class="t-ph"><h2>Top holders</h2><span class="dim">{{topSub}}</span></div>
+<div class="t-ph"><h2>Top holders</h2><span class="dim ir-screen-only">{{topSub}}</span><span class="dim ir-print-only">Grouped by firm · {{topPrinted}} largest</span></div>
 <div class="t-pb"><div class="s-scroll" tabindex="0"><table class="ir-tbl">
 <thead><tr><th scope="col">#</th><th scope="col">Holder</th><th scope="col">Style</th><th scope="col" class="r">Shares</th><th scope="col" class="r">% out</th><th scope="col" class="r">Value</th><th scope="col" class="r">QoQ</th></tr></thead>
 <tbody><sc-for list="{{top}}" as="h" hint-placeholder-count="10"><tr><td class="dim">{{h.i}}</td><th scope="row">{{h.n}}</th><td class="dim">{{h.style}}</td><td class="r">{{h.sh}}</td><td class="r">{{h.pct}}</td><td class="r">{{h.val}}</td><td class="r" style="color: {{h.c}}">{{h.chg}}</td></tr></sc-for></tbody>
@@ -123,6 +123,7 @@
 </div>
 </section>
 
+<div class="ir-print-only ir-continuation">{{sym}} · {{period}} · Trading and shareholder activity</div>
 <section class="t-panel" aria-label="Biggest buyers and sellers">
 <div class="t-ph"><h2>Biggest buyers and sellers</h2><span class="dim">Managers that filed both quarters</span></div>
 <div class="t-pb ir-two">
@@ -267,7 +268,7 @@ class Component extends DCLogic {
     if (flows) {
       var mx = Math.max(Math.abs(flows.index), Math.abs(flows.active), Math.abs(flows.index + flows.active), 1);
       flowRows = [['Index funds', flows.index], ['Active and other managers', flows.active], ['Net', flows.index + flows.active]].map(function (x) {
-        return { k: x[0], v: sgnBig(x[1]) + ' sh', c: col(x[1]), st: 'width: ' + (Math.abs(x[1]) / mx * 100).toFixed(1) + '%; background: ' + col(x[1]) };
+        return { direction: x[1] < 0 ? 'ir-sell' : 'ir-buy', k: x[0], v: sgnBig(x[1]) + ' sh', c: col(x[1]), st: 'width: ' + (Math.abs(x[1]) / mx * 100).toFixed(1) + '%; background: ' + col(x[1]) };
       });
       var m = new Date(O.period + 'T12:00:00Z').getUTCMonth() + 1, share = flows.index / ((Math.abs(flows.index) + Math.abs(flows.active)) || 1);
       var parts = [];
@@ -281,8 +282,8 @@ class Component extends DCLogic {
     var trend = (O.trend || []).map(function (t) { return t; });
     var tmax = Math.max.apply(null, trend.map(function (t) { return t.inst || 0; }).concat([1]));
     var trendC = trend.map(function (t, i) {
-      return { v: !okNum(t.inst, 0, 100) ? NA : F.n(t.inst, 1) + '%', p: qtr(t.p).replace(' 20', " '"), h: F.big(t.holders),
-        st: 'height: ' + Math.max(3, (okNum(t.inst, 0, 100) ? t.inst : 0) / tmax * 120).toFixed(0) + 'px; background: ' + (i === trend.length - 1 ? '#ffd166' : '#6b4e22') };
+      return { v: !okNum(t.inst, 0, 100) ? NA : F.n(t.inst, 1) + '%', p: qtr(t.p).replace(' 20', " '"), h: F.big(t.holders), count: F.n(t.holders),
+        st: 'height: var(--bar-height); --bar-height: ' + Math.max(3, (okNum(t.inst, 0, 100) ? t.inst : 0) / tmax * 120).toFixed(0) + 'px; background: ' + (i === trend.length - 1 ? '#ffd166' : '#6b4e22') };
     });
     var rows = (O.top25 && O.top25.length ? O.top25 : O.top || []).map(function (h, i) {
       var chg = h.chg === 'New' ? 'New' : (h.chg === null || h.chg === undefined ? '—' : F.pct(h.chg, 1));
@@ -298,7 +299,7 @@ class Component extends DCLogic {
     var P = O.passive || null, pasTrend = [], families = [], pasNote = '', pasSub = 'Index families';
     if (P && P.trend && P.trend.length) {
       var pm = Math.max.apply(null, P.trend.map(function (t) { return t.pct || 0; }).concat([1]));
-      pasTrend = P.trend.map(function (t, i) { return { v: t.pct === null || t.pct === undefined ? '—' : F.n(t.pct, 1) + '%', p: qtr(t.p).replace(' 20', " '"), st: 'height: ' + Math.max(3, (t.pct || 0) / pm * 110).toFixed(0) + 'px; background: ' + (i === P.trend.length - 1 ? '#ffd166' : '#6b4e22') }; });
+      pasTrend = P.trend.map(function (t, i) { return { v: t.pct === null || t.pct === undefined ? '—' : F.n(t.pct, 1) + '%', p: qtr(t.p).replace(' 20', " '"), st: 'height: var(--bar-height); --bar-height: ' + Math.max(3, (t.pct || 0) / pm * 110).toFixed(0) + 'px; background: ' + (i === P.trend.length - 1 ? '#ffd166' : '#6b4e22') }; });
       if ((P.families || []).length) pasSub = (P.families || []).map(function (g) { return F.firm(g.n); }).join(', ');
       families = (P.families || []).map(function (g) { return { n: F.firm(g.n), note: ' · ' + F.n(g.pct, 2) + '% of shares', chg: g.chg === null || g.chg === undefined ? '—' : F.pct(g.chg, 1), c: g.chg === null || g.chg === undefined ? '#9a8a6a' : col(g.chg) }; });
       var net = P.net;
@@ -363,7 +364,7 @@ class Component extends DCLogic {
       tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, 100), readText: String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
       hasFlow: hasFlow, flowRows: flowRows, flowNote: flowNote, flowSub: qtr(O.prior) + ' → ' + qtr(O.period),
       trend: trendC, trendAria: 'Institutional ownership by quarter: ' + trend.map(function (t) { return qtr(t.p) + ' ' + (t.inst === null ? 'n/a' : t.inst + '%'); }).join(', '),
-      top: rows, topSub: 'Grouped by firm · ' + rows.length + ' largest', hasStyleMix: styleMix.length > 0, styleMix: styleMix, styleNote: styleNote, moverNote: moverNote,
+      top: rows, topPrinted: Math.min(10, rows.length), topSub: 'Grouped by firm · ' + rows.length + ' largest', hasStyleMix: styleMix.length > 0, styleMix: styleMix, styleNote: styleNote, moverNote: moverNote,
       buyers: (O.buyers || []).map(mv), sellers: (O.sellers || []).map(mv),
       hasPassive: pasTrend.length > 0 || families.length > 0, pasTrend: pasTrend, hasFamilies: families.length > 0, families: families, pasNote: pasNote, pasSub: pasSub,
       hasTargets: tg.length > 0, targets: tg.map(function (g) { return { n: F.firm(g.n), k: 'owns ' + g.peers + ' of ' + g.of + ' peers' }; }),

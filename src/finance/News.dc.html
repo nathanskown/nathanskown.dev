@@ -332,10 +332,10 @@ class Component extends DCLogic {
     });
     this.timer = setInterval(pull, 60000);
   }
-  componentWillUnmount() { clearInterval(this.timer); clearInterval(this.timerLive); try { document.title = 'Headlines · NSKN Terminal'; } catch (e) {} }
+  componentWillUnmount() { clearInterval(this.timer); clearInterval(this.timerLive); try { document.title = 'Headlines · Nathan Skown'; } catch (e) {} }
   componentDidUpdate() {
     var n = (this.state && this.state.unseen) || 0;
-    try { document.title = (n ? '(' + n + ') ' : '') + 'Headlines · NSKN Terminal'; } catch (e) {}
+    try { document.title = (n ? '(' + n + ') ' : '') + 'Headlines · Nathan Skown'; } catch (e) {}
   }
   renderVals() {
     var self = this;

@@ -28,8 +28,12 @@
 <link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="css/terminal.css?v=23052102">
+<link rel="stylesheet" href="/assets/interior.css?v=1b6d4659">
+<script src="/assets/appearance.js?v=c324060d"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
 </head>
 <body>
+<script src="/assets/interior.js?v=26ece0f8"></script>
   <div class="app" id="app">
 
     <header class="top">
@@ -52,7 +56,7 @@
       <button type="button" id="flashToggle" class="flash-toggle" aria-pressed="false">[ ] BRIGHT FLASHES</button>
     </nav>
 
-    <div class="ticker" aria-hidden="true">
+    <div class="ticker" role="region" aria-label="Story news" aria-hidden="true">
       <span class="tick-label">NEWS · LIVE</span>
       <div class="tick-track"><div class="tick-run" id="tick"></div></div>
     </div>

@@ -193,12 +193,12 @@ def build_page(path, cfg, props, title, section="", route=""):
     if route.startswith("team/") and "lg" in props:  # old short team URLs: the one canonical address is the query-string one
         url = f"{SITE}/sports/team/?lg={props['lg']}&id={props['id']}"
     og = OG_IMAGE.get(section, "/assets/og/home.png")
-    full = f"{title} · NSKN Terminal"
+    full = f"{title} · Nathan Skown"
     # pages that show one ticker, team or game from the query string have no single canonical URL
     dynamic = route in ("quote", "ownership", "team", "game") or route.startswith("game/")
     canon = "" if dynamic and route not in ("quote", "ownership") else f'<link rel="canonical" href="{html.escape(url)}">\n'
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": full, "description": desc, "url": url,
-                     "isPartOf": {"@type": "WebSite", "name": "NSKN Terminal", "url": SITE + "/"},
+                     "isPartOf": {"@type": "WebSite", "name": "Nathan Skown", "url": SITE + "/"},
                      "author": {"@type": "Person", "name": "Nathan Skown", "url": SITE + "/about/"}}, separators=(",", ":")).replace("</", "<\\/")
     # What a visitor without JavaScript (and a crawler or link preview) sees: the title, summary, links and a snapshot
     # of the latest data. The Worker (worker/snapshot.js) fills the data-snap slot as the page is served. With JavaScript
@@ -217,7 +217,7 @@ def build_page(path, cfg, props, title, section="", route=""):
 <title>{html.escape(full)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {canon}<meta property="og:type" content="website">
-<meta property="og:site_name" content="NSKN Terminal">
+<meta property="og:site_name" content="Nathan Skown">
 <meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(url)}">
@@ -234,8 +234,12 @@ def build_page(path, cfg, props, title, section="", route=""):
 <link rel="stylesheet" href="/{cfg["css"]}">
 <script>document.documentElement.className+=' js'</script>
 <style>{PRE_CSS}</style>
+<link rel="stylesheet" href="/assets/interior.css">
+<script src="/assets/appearance.js"></script>
+<link rel="stylesheet" href="/assets/navigation.css">
 </head>
 <body>
+<script src="/assets/interior.js"></script>
 {pre}
 <script>window.DC_ROUTES={routes};window.DC_TREE={tree};</script>
 <script src="/assets/dc-runtime.js"></script>

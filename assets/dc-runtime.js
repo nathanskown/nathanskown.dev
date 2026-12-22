@@ -105,6 +105,9 @@
       if (/^mc[a-z]{3,}/i.test(core)) return lead + 'Mc' + core.charAt(2).toUpperCase() + core.slice(3).toLowerCase() + tail;
       return lead + core.charAt(0).toUpperCase() + core.slice(1).toLowerCase() + tail;
     }).join('');
+    if (typeof document !== 'undefined' && document.documentElement.classList.contains('modern')) {
+      out = out.replace(/\bh&h\b/gi, 'H&H').replace(/\bet al\b\.?/gi, 'et al.');
+    }
     return out.replace(/\bInc\.\.?/g, 'Inc.').replace(/\bCorp\.\.?/g, 'Corp.').replace(/\bCo\.\.?/g, 'Co.').replace(/\bLtd\.\.?/g, 'Ltd.');
   };
   /* the big index families: treated as passive when sorting buyers and sellers (13F filings do not label funds) */
@@ -266,6 +269,13 @@
     }
     if (v.dead && !Object.keys(v.ev).length) v.tag = 'span';
     for (var c = 0; c < node.c.length; c++) build(node.c[c], scope, v.kids, isSvg);
+    if (modern && (tag === 'h1' || /\bt-fkey\b/.test(v.attrs.class || ''))) {
+      v.kids = v.kids.map(function (text) {
+        if (typeof text !== 'string') return text;
+        if (tag !== 'h1') return text.replace(/^\d+\)\s*/, '');
+        return ({'MARKETS TODAY':'Markets today','MARKETS':'Markets','MARKET DATA UNAVAILABLE':'Market data unavailable'})[text] || text;
+      });
+    }
     out.push(v);
   }
 
@@ -280,11 +290,31 @@
     return el;
   }
   function handler(e) { var f = this._ev && this._ev[e.type]; if (f) f(e); }
+  // Some data views supply their own inline colors (including SVG strokes).
+  // Translate just the known terminal palette, preserving team and heatmap colors.
+  const tones = {
+    ink:'ffd89d ffe9c7 fff4e0 ffdca3 c8f7fc eafdff dcfcff fff ffffff',
+    accent:'ffb84d ffd166 ff8f3d 66e6f2 3df2ff',
+    sub:'6b4e22 c99442 a87933 8a6326 664a1f 4fb8c2 3c9aa3 7fb4bc 80d4de 7a8b90',
+    edge:'2a1f0e 382811 3d2c13 241a0b 221909 12363b 18434c 3d2b12',
+    paper:'2a1d08', quiet:'0d2616 2a0f0d 1a1309 261c0c 1c1408 0c2a2e',
+    sheet:'000 000000 050403 0a0704 0e0a05 020607 050c11 03090a',
+    positive:'4ade80 b8f5cc', negative:'ff5f56 ff6b62 ffc2bd'
+  };
+  const palette = new Map();
+  for (const [tone, colors] of Object.entries(tones)) {
+    for(const hex of colors.split(' ')) palette.set('#'+hex,'var(--'+tone+')');
+  }
+  function themedColor(hex) { return palette.get(hex.toLowerCase()) || hex; }
+  const modern = ['light','dark'].includes(document.documentElement.dataset.home);
   function update(el, old, v) {
     var oa = old ? old.attrs : {}, name;
     for (name in oa) if (!(name in v.attrs)) el.removeAttribute(name);
     for (name in v.attrs) {
       var val = v.attrs[name];
+      if (modern && typeof val === 'string' && (name === 'style' || name === 'fill' || name === 'stroke')) {
+        val = val.replace(/#[a-f0-9]{3,8}\b/gi, themedColor);
+      }
       if (name === 'src' && el.tagName === 'IMG' && typeof val === 'string') {
         // ESPN logos are 500px files shown at icon size: ask its image server for a 96px copy and reserve the box
         var lm = /^https?:\/\/a\.espncdn\.com\/i\/teamlogos\/([^?]+?)\/500(?:-dark)?\/([^/?]+\.png)$/.exec(val);

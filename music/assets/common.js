@@ -231,7 +231,7 @@
       (page.label ? '<span class="mx-chip">' + MX.esc(page.label) + "</span>" : "") +
       '<span class="mx-sp"></span><span class="mx-live"><span id="mxClock" class="dim"></span></span></div>' +
       '<nav class="mx-fbar" aria-label="Games"><span class="t">Games</span>' +
-      keys.map(k => '<a href="' + k[0] + '"' + (k[2] === page.key ? ' class="on" aria-current="page"' : "") + ">" + k[1] + "</a>").join("") +
+      keys.map(k => '<a href="' + k[0] + '"' + (k[2] === page.key ? ' class="on" aria-current="page"' : "") + ">" + (document.documentElement.classList.contains('modern') ? k[1].replace(/^\d+\) /,'') : k[1]) + "</a>").join("") +
       '<span class="r">NSKN Terminal</span></nav>';
     // skip link past the header, outside the header so it is the first thing a keyboard reaches
     if (!document.querySelector(".mx-skip")) {
@@ -438,7 +438,8 @@
     const cd = MX.$("mxTapeCd");
     const tick = () => { const c = MX.countdown(); cd.textContent = c; document.querySelectorAll(".mxCd").forEach(x => { x.textContent = c; }); };
     tick(); setInterval(tick, 1000);
-    const GAMES = [["track", "TRCK", "Guess the Track", "/music/track/"], ["artist", "ARTS", "Guess the Artist", "/music/artist/"]];
+    const modern = document.documentElement.classList.contains("modern");
+    const GAMES = [["track", modern ? "Track" : "TRCK", "Guess the Track", "/music/track/"], ["artist", modern ? "Artist" : "ARTS", "Guess the Artist", "/music/artist/"]];
     const mine = g => {
       const t = MX.stats.dailyToday(g[0]);
       return '<a href="' + g[3] + '"><span class="g">' + g[1] + '</span> <span class="s">YOUR DAILY</span> ' +
