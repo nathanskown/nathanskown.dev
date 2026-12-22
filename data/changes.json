@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-22T18:19:44+00:00",
+ "updated": "2026-12-22T20:24:45+00:00",
  "items": [
+  {
+   "at": "2026-12-22T20:24:19+00:00",
+   "msg": "Redrawn: playtest fixes for help text, archive link, captions and windows"
+  },
   {
    "at": "2026-12-22T18:18:04+00:00",
    "msg": "Zombie Tower: Daily Climb and personal bests"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-18T20:24:50+00:00",
    "msg": "Dingers Career: once-a-career scenes, real story setups, fewer repeats"
-  },
-  {
-   "at": "2026-12-18T17:26:29+00:00",
-   "msg": "Dingers Career: rival card, growing ballparks, drawn trophy case, flat-mode cutscene scenes"
   }
  ]
 }
