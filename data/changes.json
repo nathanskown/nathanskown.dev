@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-22T18:01:34+00:00",
+ "updated": "2026-12-22T18:15:04+00:00",
  "items": [
+  {
+   "at": "2026-12-22T18:14:11+00:00",
+   "msg": "Dingers round 29: load Career on demand and finish the audit list"
+  },
+  {
+   "at": "2026-12-22T18:14:11+00:00",
+   "msg": "Dingers: don't repeat the series name on the October game card"
+  },
+  {
+   "at": "2026-12-22T18:14:11+00:00",
+   "msg": "Dingers round 28: whole-game audit fixes and graphics"
+  },
   {
    "at": "2026-12-22T18:01:13+00:00",
    "msg": "Redesign: portfolio homepage with Light, Dark and Classic Terminal modes (#239)"
@@ -68,18 +80,6 @@
   {
    "at": "2026-12-18T16:12:22+00:00",
    "msg": "Build Career Derby, multi-game stories, player development, travel and legacy screens"
-  },
-  {
-   "at": "2026-12-18T16:12:22+00:00",
-   "msg": "Draft Career progression, story variation, calendar fixes and combined audit"
-  },
-  {
-   "at": "2026-12-18T16:12:22+00:00",
-   "msg": "Expand Career social reactions and prevent duplicate posts across the saved feed"
-  },
-  {
-   "at": "2026-12-18T04:57:05+00:00",
-   "msg": "Vary Career postgame quotes by situation, speaker and personality with recent-line history"
   }
  ]
 }
