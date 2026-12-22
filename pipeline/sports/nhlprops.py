@@ -41,19 +41,21 @@ def collect_current(cur, budget=240):
     name = f"history/nhl_skaters_{cur}.json"
     store = read(name) or {"year": cur, "g": {}}
     t0, added, idle = time.time(), 0, 0
-    n = max([int(g[-4:]) for g in store["g"]] + [0]) + 1
-    while time.time() - t0 < budget and idle < 12 and n < 1500:
+    top = max([int(g[-4:]) for g in store["g"]] + [0])
+    # games numbered below the newest saved one can finish later (late starts, postponements): ask for those again first,
+    # or they stay missing for good. Only games past the newest one count toward giving up.
+    gaps = [n for n in range(1, top) if f"{cur - 1}02{n:04d}" not in store["g"]]
+    for n in gaps + list(range(top + 1, 1500)):
+        if time.time() - t0 >= budget or idle >= 12:
+            break
         gid = f"{cur - 1}02{n:04d}"
-        n += 1
-        if gid in store["g"]:
-            continue
         try:
             b = get(f"https://api-web.nhle.com/v1/gamecenter/{gid}/boxscore", timeout=30)
         except Exception:
-            idle += 1
+            idle += n > top
             continue
         if b.get("gameState") not in ("OFF", "FINAL"):
-            idle += 1
+            idle += n > top
             continue
         idle = 0
         pg = b.get("playerByGameStats") or {}

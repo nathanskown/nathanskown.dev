@@ -899,6 +899,15 @@ def _pending_releases(pending):
                 break
 
 
+EPS_WAIT = 21  # days to keep asking for (and listing) a report whose EPS has not arrived
+
+
+def _eps_missing(rows, sp, day, d0):
+    """A saved past date that still has an S&P 500 report without its EPS: ask again (up to EPS_WAIT days back), so
+    reports from days the source was down are filled in once it answers (Nasdaq was down from Dec 17, 2026)."""
+    return d0 - timedelta(days=EPS_WAIT) <= day <= d0 and any(x["sym"] in sp and x.get("eps") is None for x in rows or [])
+
+
 def earnings(mem, live=False):
     """Earnings season. live=True (hourly market job) refetches only today and yesterday so reports land the same day."""
     sp = set(mem.get("sp500", []))
@@ -907,19 +916,25 @@ def earnings(mem, live=False):
     qend, label = _season(d0)
     start, end = qend + timedelta(days=8), qend + timedelta(days=80)
     cache = read("earnings_cache.json", {}) or {}
-    days = {}
+    days, got, failed = {}, 0, 0
     day = start
     while day <= max(end, d0 + timedelta(days=14)):
         if day.weekday() < 5:
             key = ds(day)
-            fresh_needed = day >= d0 - timedelta(days=1) if live else day >= d0 - timedelta(days=3)
+            fresh_needed = day >= d0 - timedelta(days=1) if live else (
+                day >= d0 - timedelta(days=3) or _eps_missing(cache.get("days", {}).get(key), sp, day, d0))
             if key in cache.get("days", {}) and not fresh_needed:
                 days[key] = cache["days"][key]
             else:
                 rows = attempt(f"nasdaq earnings {key}", mi.earnings_day, key, default=None)
+                got, failed = got + (rows is not None), failed + (rows is None)
                 days[key] = rows if rows is not None else cache.get("days", {}).get(key, [])
         day += timedelta(days=1)
-    record("nasdaq earnings calendar", True, n=sum(len(v) for v in days.values()))
+    # the source is down when not one date came back this run: the pages then say so instead of "none scheduled"
+    down = failed > 0 and got == 0
+    last_ok = now_iso() if got else cache.get("lastOk")
+    record("nasdaq earnings calendar", not down, n=sum(len(v) for v in days.values()),
+           error="no date could be read this run; showing the last saved calendar" if down else None)
     # v2: reports with no time given now use the same-session window, so moves cached by the old rule are redone
     moves = cache.get("moves", {}) if cache.get("movesV") == 2 else {}
     # Nasdaq drops the report time, estimate count and year-ago EPS from some rows once results are in. Remember
@@ -1000,7 +1015,8 @@ def earnings(mem, live=False):
     upcoming = sorted([x for x in rows if ds(d0) <= x["date"] <= ds(d0 + timedelta(days=14)) and x["eps"] is None and not report_passed(x, now_ny)],
                       key=lambda x: (x["date"], -(x["mcap"] or 0)))
     pending = sorted([{**x, "sector": sect.get(x["sym"]), "status": "pending"} for x in rows if x["eps"] is None and report_passed(x, now_ny)
-                      and x["date"] >= ds(d0 - timedelta(days=4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:12]
+                      # while the source is down nobody's EPS can arrive, so reporters stay listed instead of vanishing
+                      and x["date"] >= ds(d0 - timedelta(days=EPS_WAIT if down else 4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:24]
     attempt("8-K releases for pending reports", _pending_releases, pending, default=None)
     # trim the upcoming table to the biggest names per day
     per_day = defaultdict(list)
@@ -1009,9 +1025,9 @@ def earnings(mem, live=False):
             per_day[x["date"]].append({**x, "sector": sect.get(x["sym"])})
     themes = headline_themes()
     sec.save_releases()
-    write("earnings_cache.json", {"days": {k: v for k, v in days.items()}, "moves": moves, "movesV": 2, "memo": memo})
+    write("earnings_cache.json", {"days": {k: v for k, v in days.items()}, "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok})
     all_cal = [x for v in days.values() for x in v]
-    out = {"updated": now_iso(), "season": {"label": label, "qend": ds(qend), "start": ds(start)},
+    out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
            # reported / total use the same base (S&P 500 members); scheduled = members with a date on this season's calendar
            "progress": {"reported": len(reported), "total": len(sp), "scheduled": len({x["sym"] for x in rows}), "scored": len(scored)},
            "weeks": [{"week": k, "n": n, "current": k == this_week} for k, n in sorted(weeks.items())],
@@ -1944,6 +1960,11 @@ def _oil_read(wti, secs, movers, pool, past):
     return " ".join(out)
 
 
+def _bp(v):
+    """'+4 bp', or 'unchanged' when the move rounds to zero (never '+0 bp')."""
+    return "unchanged" if round(v) == 0 else f"{v:+.0f} bp"
+
+
 def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items, heads, od, reads, auto_earn, es, tn, clock=None, stale=()):
     import re as _re
     clock = clock or market_clock()
@@ -2019,7 +2040,8 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         elif rut is not None and spx - rut >= 0.7:
             read = "Large caps are beating small caps, a defensive tilt that often shows up when growth or funding worries rise."
         elif dji - ixic >= 0.7:
-            read = "The Dow is beating the Nasdaq: money is rotating out of tech and AI names into cyclical and value stocks."
+            read = ("The Dow is beating the Nasdaq: money is rotating out of tech and AI names into cyclical and value stocks." if dji > 0 else
+                    "Both the Dow and the Nasdaq are lower, but the Nasdaq is falling more: the selling is heaviest in tech and AI names.")
         elif ixic - dji >= 0.7:
             read = "The Nasdaq is beating the Dow: growth and AI names are leading while value lags."
         else:
@@ -2031,7 +2053,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         if dfn and cyc:
             gap = sum(dfn) / len(dfn) - sum(cyc) / len(cyc)
             tilt = (("Defensive and rate-sensitive sectors lead while small caps outperform, which fits easing yields more than a flight to safety." if (None not in (rut, spx) and rut - spx >= 0.7) else
-                     "Defensive sectors (health care, utilities, staples, real estate) are beating cyclicals, a risk-off tilt.") if gap >= 0.6 else
+                     "Defensive sectors (health care, utilities, staples, real estate) are beating cyclicals, on average, a risk-off tilt.") if gap >= 0.6 else
                     "Cyclical sectors are beating defensives, a risk-on tilt." if gap <= -0.6 else "Defensives and cyclicals are moving together, so no clear risk-on or risk-off signal.")
             hi_, lo_ = secs[-1], secs[0]
             hi_w = "leads" if hi_["pct"] > 0 else "falls least"
@@ -2077,7 +2099,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
         bp = tn["chg"] * 100
         if abs(bp) >= 3:
             rate_read = _rate_read(bp, ixic, spx, rut, secs, past)
-        macro_bits.append(f"the 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}% ({bp:+.0f} bp)")
+        macro_bits.append(f"the 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}% ({_bp(bp)})")
     for k, nm, thr in (("dxy", "the dollar", 0.5), ("wti", "WTI crude", 1.5), ("gold", "gold", 1.0), ("btc", "Bitcoin", 3.0)):
         v = pct(k)
         if v is not None and abs(v) >= thr:
@@ -2215,6 +2237,8 @@ def _indicator_reads(latest):
             who, up, down = GROWTH[row["id"]]
             if a < 0:
                 sig, txt = "neg", f"{who[0].upper() + who[1:]} {down} ({row['act']}, after {row['prior']})."
+            elif a == 0:  # rounds to 0.0%: flat, neither still rising nor falling
+                sig, txt = "mix", f"{who[0].upper() + who[1:]} {'was flat' if row['id'] == 'RSAFS' else 'added no jobs'} ({row['act']}, after {row['prior']})."
             elif diff >= 0:
                 sig, txt = "pos", f"{pol[2][0].upper() + pol[2][1:]} ({row['act']}, up from {row['prior']})."
             else:
@@ -2299,7 +2323,7 @@ def digest():
     if sd.get("sym") and sd.get("mcap"):
         big100 = [sym for sym, cap in sorted(zip(sd["sym"], sd["mcap"]), key=lambda x: -(x[1] or 0)) if sym in sp5][:100]
     ext = attempt("extended-hours movers", ext_movers, big100, (members() or {}).get("names") or {}, default=None) if big100 else None
-    # key levels: prior close vs 50- and 200-day averages and the 52-week range
+    # key levels: latest price (the live one during a session, else the close) vs 50- and 200-day averages and the 52-week range
     levels = []
     for sym, name in (("^GSPC", "S&P 500"), ("^IXIC", "Nasdaq Comp."), ("^RUT", "Russell 2000"), ("^DJI", "Dow Jones")):
         ch = attempt(f"levels {sym}", mk.chart, sym, "1y", "1d")
@@ -2415,7 +2439,7 @@ def digest():
     if vx and vx.get("pct") is not None:
         tone_bits.append(f"the VIX {'ended at' if past else 'is'} {vx['price']:.1f} ({vx['pct']:+.1f}%), {vix_read(vx['price'], vx['pct'])}")
     if tn and tn.get("chg") is not None:
-        tone_bits.append(f"the 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}% ({tn['chg'] * 100:+.0f} bp)")
+        tone_bits.append(f"the 10-year yield {'ended' if past else 'is'} {tn['price']:.2f}% ({_bp(tn['chg'] * 100)})")
     br2 = dash.get("breadth")
     if br2 and br2.get("n"):
         tone_bits.append(f"{br2['adv']} of {br2['n']} S&P 500 stocks " + (f"rose on {past_day}" if past_day else "are up"))
@@ -2431,7 +2455,7 @@ def digest():
                           "market": clock["state"], "holiday": clock["holiday"], "earlyClose": clock["earlyClose"],
                           "top": top, "futures": futures, "cash": cash, "ext": ext, "macro": macro_rows, "world": world,
                           "levels": levels, "calToday": cal_today, "calWeek": cal_week[:14], "latest": macro_.get("latest", [])[:8],
-                          "reportingToday": [trim(e) for e in todays[:14]], "reported": [trim(e) for e in rec[:10]], "reportedSince": since,
+                          "reportingToday": [trim(e) for e in todays[:14]], "reported": [trim(e) for e in rec[:10]], "reportedSince": since, "earnFeed": earn.get("feed"),
                           "news": news, "watch": watch, "breadth": dash.get("breadth"), "odds": od.get("groups", []),
                           "staleIndexes": stale_idx})
 
@@ -2554,6 +2578,7 @@ def screener():
     live_caps = attempt("Nasdaq stock screener (market caps)", sc.nasdaq_caps, default={}) or {}
     for s, (cap, px) in live_caps.items():
         refs[s] = (cap, today.isoformat(), px)
+    index_ciks = {int(info[s][cols.index("cik")]) for s in sp["sp500"] | sp["sp400"] | sp["sp600"] if s in info and info[s][cols.index("cik")]}
     # the 30 tracked names: the nightly quote page has the share count (all classes, as converted); reuse it
     quotes_basis, quote_eps = {}, {}
     for s in UNIVERSE:
@@ -2581,6 +2606,8 @@ def screener():
         has_fund = gaap or bs.get("shares") is not None
         if not has_fund and not idx:
             continue  # ETFs, funds and trusts carry no company financials in the SEC data
+        if not idx and not live_caps and "-" not in sym and cik in index_ciks:
+            continue  # Nasdaq's list is down, so an ETN filed under a bank's SEC number (AMJB, JPMorgan) can't be told apart: leave it out
         if not idx and _not_a_company(sym, row[cols.index("name")] or "", row[cols.index("exch")] or "", live_caps):
             continue  # ETNs, ETFs and commodity trusts: some file 10-Ks, and an issuer's ETN shares the issuer's SEC number
         px = pf["px"]

@@ -289,7 +289,7 @@ class Component extends DCLogic {
     }).sort(function (a, b) { return (a.published || '') < (b.published || '') ? 1 : -1; });
     var newestHead = headAll.length ? headAll[0].published : null;
     var headlines = headAll.slice(0, 6).map(function (h) {
-      return { time: F.day(h.published) + ' ' + F.time(h.published), h: h.title, tag: h.type + ' · ' + h.source + (h.tickers && h.tickers.length ? ' · ' + h.tickers.join(' ') : ''), link: h.link };
+      return { time: F.day(h.published) + ' ' + F.time(h.published), h: h.title, tag: (h.type === 'Publication' ? '' : h.type + ' · ') + h.source + (h.tickers && h.tickers.length ? ' · ' + h.tickers.join(' ') : ''), link: h.link };
     });
     // live quote first, then the hourly dashboard file, then the nightly file (prior session: labeled so it never reads as today's)
     var wlist = this.pf('watch', CZ.watch), qi = {}, nightly = {};
@@ -374,7 +374,7 @@ class Component extends DCLogic {
       earnDays: earnDays, headlines: headlines, watch: watch,
       dashErr: !!st.dashboardErr && !D.updated, macroErr: !!st.macroErr && !M.updated,
       earnMsg: (!!st.earningsErr && !E.updated) || (!!E.updated && !earnDays.length),
-      earnMsgText: st.earningsErr && !E.updated ? 'The earnings calendar could not be loaded right now. Refresh the page to try again.' : 'No S&P 500 reports are scheduled in the calendar data yet.'
+      earnMsgText: st.earningsErr && !E.updated ? 'The earnings calendar could not be loaded right now. Refresh the page to try again.' : E.feed && E.feed.ok === false ? 'Nasdaq’s earnings calendar is not responding, so upcoming reports may be missing here.' + (E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : '') : 'No S&P 500 reports are scheduled in the calendar data yet.'
     };
   }
 }

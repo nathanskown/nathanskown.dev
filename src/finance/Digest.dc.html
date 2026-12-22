@@ -346,7 +346,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-for>
 <sc-if value="{{noToday}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">No S&amp;P 500 reports scheduled today.</div></sc-if>
 <div style="font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); color: #c99442; margin: 14px 0 2px">{{doneTitle}}</div>
-<sc-if value="{{noDone}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">No S&amp;P 500 results in that window yet.</div></sc-if>
+<sc-if value="{{noDone}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">{{noDoneText}}</div></sc-if>
 <sc-for list="{{done}}" as="e" hint-placeholder-count="5">
 <div class="t-row" style="padding: 8px 0">
 <div style="display: flex; justify-content: space-between; gap: 10px">
@@ -393,7 +393,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 
 <section class="t-panel" aria-label="Market breadth and levels">
-<div class="t-ph"><h2>Breadth &amp; Key Levels</h2><span class="dim">Prior close vs. 50- and 200-day averages</span></div>
+<div class="t-ph"><h2>Breadth &amp; Key Levels</h2><span class="dim">Latest price vs. 50- and 200-day averages</span></div>
 <div class="t-pb" style="padding-top: 4px">
 <sc-if value="{{breadth}}" hint-placeholder-val="{{ true }}">
 <div style="padding: 6px 0 10px">
@@ -404,7 +404,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <table style="width: 100%; font-size: var(--fs)">
 <thead><tr class="t-th" style="text-align: right">
 <th scope="col" style="text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #382811">Index</th>
-<th scope="col" style="padding: 6px 8px; border-bottom: 1px solid #382811">Close</th>
+<th scope="col" style="padding: 6px 8px; border-bottom: 1px solid #382811">Last</th>
 <th scope="col" style="padding: 6px 8px; border-bottom: 1px solid #382811">vs 50D</th>
 <th scope="col" style="padding: 6px 8px; border-bottom: 1px solid #382811">vs 200D</th>
 <th scope="col" style="padding: 6px 0 6px 8px; border-bottom: 1px solid #382811">Off 52W high</th>
@@ -499,7 +499,7 @@ class Component extends DCLogic {
     if (ED && ED.date) { try { edDateLabel = new Date(ED.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) {} }
     var CT = window.TZ;
     var num = function (v, d) { return v === null || v === undefined || isNaN(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
-    var sgn = function (v, d, suf) { return v === null || v === undefined || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + (suf || ''); };
+    var sgn = function (v, d, suf) { return v === null || v === undefined || isNaN(v) ? '—' : (+Math.abs(v).toFixed(d) === 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + (suf || ''); };
     var col = function (v) { return v === null || v === undefined || isNaN(v) ? FLAT : v > 0 ? UP : v < 0 ? DN : FLAT; };
     var tm = function (iso) { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: CT }); } catch (e) { return ''; } };
     // the edition is dated by its NYSE session (the file's date), not by the visitor's clock
@@ -616,6 +616,7 @@ class Component extends DCLogic {
       }),
       watch: fixWatch(D.watch),
       doneTitle: D.reportedSince ? 'ALREADY REPORTED (SINCE ' + F.wday(D.reportedSince).toUpperCase() + ')' : 'ALREADY REPORTED (RECENT SESSIONS)',
+      noDoneText: D.earnFeed && D.earnFeed.ok === false ? 'Nasdaq’s earnings calendar is not responding, so recent results may be missing here.' : 'No S&P 500 results in that window yet.',
       noDone: !!D.updated && !(D.reported || []).length,
       breadth: br ? br.adv + ' up · ' + br.dec + ' down (of ' + br.n + ')' : '',
       breadthBar: br ? 'height: 6px; background: #4ade80; width: ' + (100 * br.adv / Math.max(1, br.adv + br.dec)).toFixed(1) + '%;' : '',
