@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-19T15:33:26+00:00",
+ "updated": "2026-12-22T15:36:04+00:00",
  "items": [
+  {
+   "at": "2026-12-22T15:35:37+00:00",
+   "msg": "Rename the Music section to Games (#238)"
+  },
   {
    "at": "2026-12-19T15:31:07+00:00",
    "msg": "Dingers Career: the club's winter moves and rotating sponsors"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-18T02:39:44+00:00",
    "msg": "Dingers: keep the at-bat side panel inside the screen on laptops"
-  },
-  {
-   "at": "2026-12-18T02:28:18+00:00",
-   "msg": "Dingers Career: playtest round 23 fixes, result cards and drawn pictures"
   }
  ]
 }
