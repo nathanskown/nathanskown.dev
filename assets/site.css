@@ -273,7 +273,7 @@ body.nk-crt-on::before{display:none;animation:none}
 .nk-now a.nk-mine .nk-lg{color:var(--g)}
 .nk-now a.nk-now-more{border-bottom:0;margin-top:2px;color:var(--dim);font-size:var(--fs);letter-spacing:calc(.08em*var(--ls,1))}
 
-/* ---------- hero modes (MARKETS / SPORTS / MUSIC) ---------- */
+/* ---------- hero modes (MARKETS / SPORTS / GAMES) ---------- */
 @property --hg{syntax:'<color>';inherits:true;initial-value:#ffbf3a}
 .nk-hero{--hg:#ffbf3a;--g:var(--hg);transition:--hg .9s ease;
 --hi:color-mix(in srgb,var(--g) 55%,#ffffff);--dim:color-mix(in srgb,var(--g) 72%,#000000);--mute:color-mix(in srgb,var(--g) 40%,#000000);
@@ -328,7 +328,7 @@ text-shadow:0 0 2px var(--hg),0 0 18px color-mix(in srgb,var(--hg) 45%,transpare
 .nk-tk:hover{background:var(--hover)}
 .nk-keys .nk-k{margin:0 1px}
 @media (prefers-reduced-motion:reduce){.nk-word,.nk-word-cur,.nk-eq i,.nk-tick-track{animation:none}.nk-hero{transition:none}}
-/* --dim at 72% keeps the purple Music card's small text above 4.5:1 on black (66% gave 4.2:1) */
+/* --dim at 72% keeps the purple Games card's small text above 4.5:1 on black (66% gave 4.2:1) */
 .nk-sec,.nk-dg{--hi:color-mix(in srgb,var(--g) 55%,#ffffff);--dim:color-mix(in srgb,var(--g) 72%,#000000);--mute:color-mix(in srgb,var(--g) 40%,#000000)}
 .nk-dg{--g:#8dff9c;--line:color-mix(in srgb,#8dff9c 22%,#000000);--glow:color-mix(in srgb,#8dff9c 38%,transparent)}
 @media (max-width:760px){.nk-word{font-size:19vw}.nk-word-cur{display:none}.nk-modes{gap:6px;flex-wrap:nowrap}.nk-mode{flex:1 1 0;min-width:0;padding:7px 6px 9px;font-size:var(--fs);letter-spacing:calc(.08em*var(--ls,1));white-space:nowrap}.nk-keys{display:none}.nk-hero .nk-kicker{font-size:var(--fs);letter-spacing:calc(.1em*var(--ls,1));white-space:nowrap}.nk-kick-mode{display:none}}

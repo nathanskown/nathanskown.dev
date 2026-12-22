@@ -125,8 +125,8 @@
       line: function (L) { return L.spx ? 'S&P 500 ' + L.spx + '  ·  quotes, filings & 13F ownership for any US ticker' : 'quotes, filings & 13F ownership for any US ticker'; } },
     { k: 'sprt', word: 'SPORTS', rgb: [61, 242, 255], card: 'secSprt', fig: 'FIG.2 · DECORATIVE FIELD · MOVE TO TILT',
       line: function (L) { return (L.live ? L.live + ' games in progress  ·  ' : L.next ? 'next up: ' + L.next + '  ·  ' : '') + 'scores, odds & simulations, every league'; } },
-    { k: 'mus', word: 'GAMES', rgb: [213, 139, 255], card: 'secMusic', fig: 'FIG.3 · DECORATIVE RIPPLE · MOVE TO TILT',
-      line: function () { return 'name the song from a one-second clip  ·  new daily challenge every day'; } }
+    { k: 'mus', word: 'GAMES', rgb: [213, 139, 255], card: 'secGames', fig: 'FIG.3 · DECORATIVE RIPPLE · MOVE TO TILT',
+      line: function () { return 'guess the song from a one-second clip  ·  new daily challenge every day'; } }
   ];
   var LIVE = window.NSKN_LIVE = window.NSKN_LIVE || {};
   var mode = 0, modeAt = 0, held = false, CYCLE = 6500;
@@ -221,7 +221,7 @@
     ['MOUNT  /website', 'OK'],
     ['MOUNT  /website/finance', 'OK'],
     ['MOUNT  /website/sports', 'OK'],
-    ['MOUNT  /website/music', 'OK'],
+    ['MOUNT  /website/games', 'OK'],
     ['HANDSHAKE  nathanskown.dev:443', 'OK'],
     ['SYNC CLOCKS  ' + CLOCKS.map(function (c) { return c[0]; }).join(' · '), 'OK'],
     ['BUILD SURFACES  IV(K,T) · WP(M,T) · FFT(F,T) · 36x22 MESH', 'OK'],
