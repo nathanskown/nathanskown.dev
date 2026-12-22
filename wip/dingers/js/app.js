@@ -224,7 +224,7 @@
   const modeName = () => (isCareer() ? game.label : { practice: "Practice", innings: "Three innings", derby: "Derby" }[game.mode] || `No. ${dayNo(game.key)}`);
 
   // hold: between pitches of one at-bat the controls stay where they are
-  function setPhase(p, hold) { phase = p; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
+  function setPhase(p, hold) { phase = p; if (p !== "after") app.dataset.watch = ""; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
   const innLabel = (ab) => (ab.inning[0] === "T" ? "TOP " : "BOT ") + ab.inning.slice(1);
   // the score bug's inning: an arrow (up = top, down = bottom) and the number, said in words for screen readers
@@ -376,7 +376,7 @@
   function teamLine(t) { return `Wearing: <b>${esc(teamName(t))}</b>${t.house ? " (house colours)" : ""}${t.pin ? ", home pinstripes" : ""}`; }
   function renderClub() {
     const mine = myTeam();
-    $("teams").innerHTML = TM.TEAMS.map((t) => `<button type="button" class="dg-team" role="radio" data-id="${t.id}" aria-checked="${t.id === mine.id}" tabindex="${t.id === mine.id ? 0 : -1}" aria-label="${esc(teamName(t))}" title="${esc(teamName(t))}" style="--a:${t.a};--b:${t.b}"><b>${t.id}</b><small>${t.name}</small></button>`).join("");
+    $("teams").innerHTML = TM.TEAMS.map((t) => `<button type="button" class="dg-team" role="radio" data-id="${t.id}" aria-checked="${t.id === mine.id}" tabindex="${t.id === mine.id ? 0 : -1}" aria-label="${esc(teamName(t))}" title="${esc(teamName(t))}" style="--a:${t.a};--b:${t.b}"><b>${t.id}</b><small>${t.name === "Diamondbacks" ? "D-backs" : t.name}</small></button>`).join("");
     $("jName").value = store.jname || ""; $("jNum").value = String(jerseyNum());
     $("teamSel").innerHTML = teamLine(mine);
     stats(); achMemo = null; // stats() keeps the best streak current; the feats are checked fresh each visit
@@ -1217,6 +1217,7 @@
     // the batter tag shows the new out count as soon as the at-bat ends, not at the next pitch
     if (!top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1} · ${cur.out.gs.outs} out${cur.out.gs.outs === 1 ? "" : "s"}`;
     cur.deep = !top && !derby && cur.bb?.dur && !cur.bb.ground && !cur.bb.foul && r.dist >= 235;
+    if (cur.deep && !reduceMQ.matches) app.dataset.watch = "1"; // on a laptop the controls slide away so the whole screen follows the ball
     if (top) { // the home crowd is on your side
       if (r.hit || r.kind === "BB") SND.play("groan");
       else if (r.kind === "K" || r.kind === "KL" || r.kind === "DP" || (r.paEnd && cur.out.gs.half !== "theirs")) SND.play("roar", cur.out.gs.over ? true : "extra");
@@ -1523,7 +1524,7 @@
     else if (scr === "day") el = document.querySelector(".dg-day-card");
     if (!el || el.hidden) return { x: 0, y: top, w: W, h: H - top };
     const r = el.getBoundingClientRect();
-    if (wideMQ.matches) return { x: 0, y: top, w: Math.max(200, r.left - 8), h: H - top };
+    if (wideMQ.matches) return { x: 0, y: top, w: Math.min(W, Math.max(200, r.left - 8)), h: H - top };
     return { x: 0, y: top, w: W, h: Math.max(160, Math.min(H, r.top) - top - 4) };
   }
   const STEP = /[?&]step=1\b/.test(location.search); // render only when __dg.frame is called, so a screenshot pass can walk the clock

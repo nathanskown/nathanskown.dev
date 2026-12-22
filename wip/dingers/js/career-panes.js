@@ -90,7 +90,7 @@
     const s = W.mine(car.post, car.club); if (!s) return "";
     const us = s.a === car.club, w = us ? s.wa : s.wb, l = us ? s.wb : s.wa, opp = us ? s.b : s.a, need = Math.ceil(s.best / 2);
     const left = need - w, edge = left === 1 && need - l === 1 ? "One game for everything." : left === 1 ? "One win from taking the series." : need - l === 1 ? "One loss from the end of the season." : `First to ${need} wins.`;
-    return `<section class="cr-box is-gold">${octoberArt(car, s)}<h3 class="cr-h3">${esc(W.roundName(car.post, s))}</h3><p class="cr-lead">${w === l ? `Tied ${w}-${l}` : w > l ? `Up ${w}-${l}` : `Down ${w}-${l}`} against the ${esc(clubFull(opp))}. Best of ${s.best}. ${edge}</p>
+    return `<section class="cr-box is-gold"><h3 class="cr-h3">${esc(W.roundName(car.post, s))}</h3><p class="cr-lead">${w === l ? `Tied ${w}-${l}` : w > l ? `Up ${w}-${l}` : `Down ${w}-${l}`} against the ${esc(clubFull(opp))}. Best of ${s.best}. ${edge}</p>
       <h4 class="cr-h4">Road to the title</h4>${postPath(car)}</section>`;
   }
   function goals(car) {

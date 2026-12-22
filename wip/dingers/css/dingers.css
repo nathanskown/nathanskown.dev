@@ -479,7 +479,8 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   .dg-panel { left: auto; right: 16px; top: 8px; bottom: 16px; width: 392px; padding: 14px; align-content: start; overflow: auto; }
   [data-phase] .dg-panel > .dg-odds { display: flex; }
   [data-phase] .dg-panel > .dg-appr, [data-phase] .dg-panel > .dg-legend { display: grid; }
-  [data-phase="result"]:not([data-hold="1"]) .dg-panel { transform: translateX(110%); }
+  [data-phase="result"]:not([data-hold="1"]) .dg-panel, [data-watch="1"] .dg-panel { transform: translateX(110%); }
+  [data-watch="1"] .dg-panel { opacity: 0; pointer-events: none; }
   .dg-odds { flex-direction: column; }
   .dg-odds li { grid-template-columns: 112px 1fr; align-items: center; padding: 7px 10px; }
   .dg-odds .nm { font-size: var(--fs-sm); }
@@ -917,12 +918,12 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-arm {min-width:0}
 .dg-arm label {display:block;color:var(--dim);font:700 var(--fs-sm)/1.1 var(--display)}
 #armGauge {width:100%;height:9px;display:block;margin:1px 0 4px}
-.dg-menu #innBtn {background:linear-gradient(115deg,#102749fa,#0a2038b8),url('../img/tile.jpg') center/cover}
-.dg-menu #derbyBtn {background:linear-gradient(130deg,#532009ee,#482900a8),url('../img/tile.jpg') 72% center/cover}
+.dg-menu #innBtn {background:linear-gradient(115deg,#102749d9,#0a203899),url('../img/tile-park.jpg') center/cover}
+.dg-menu #derbyBtn {background:linear-gradient(130deg,#532009d9,#48290099),url('../img/tile-derby.jpg') center/cover}
 .dg-menu #freeBtn {background:linear-gradient(140deg,#0d4037,#102628)}
 .dg-menu .dg-modes button:hover {filter:brightness(1.23)}
 #lbRetry[hidden],#spray[hidden],#stars[hidden],#tripMedal[hidden] {display:none}
-@media(max-height:520px){.dg-arm label{font-size:11px}#armGauge{margin:0 0 2px}}
+@media(max-height:520px){.dg-arm label{font-size:12px}#armGauge{margin:0 0 2px}}
 .dg-replay.is-live {padding:2px;background:rgba(8,12,26,.64)}
 .dg-replay.is-live span,.dg-replay.is-live kbd {display:none}
 .dg-replay.is-live button {padding:6px 12px;min-width:60px}
@@ -934,9 +935,9 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   position:absolute; pointer-events:none; z-index:5; color:#ffda80;
   background:linear-gradient(110deg,#051629f7,#112d46e6);
   border-left:3px solid #ffbc46; padding:6px 12px; border-radius:2px 8px 8px 2px;
-  font:800 11px/1 system-ui; box-shadow:0 4px 18px #00102444;
+  font:800 12px/1 system-ui; box-shadow:0 4px 18px #00102444;
 }
-#carryLive span {display:block; color:#deebf4; font:700 9px/1.5 system-ui; text-transform:uppercase; letter-spacing:.15em}
+#carryLive span {display:block; color:#deebf4; font:700 12px/1.4 system-ui; text-transform:uppercase; letter-spacing:calc(.1em*var(--ls,1))}
 #carryLive b {font:italic 900 25px/1 var(--display); font-variant-numeric:tabular-nums}
 .dg-wipe.change-side.is-on .dg-wipe-a {animation-name:dg-inning}
 .dg-wipe.change-side.is-on .dg-wipe-b {animation-direction:reverse}
@@ -953,8 +954,8 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   [data-side=""] .dg-panel .dg-lbl { display:none; }
   [data-side=""] .dg-panel .dg-sitq { padding:4px 7px; font-size:12px; line-height:1.15; }
   [data-side=""] .dg-panel > .dg-odds { display:grid; grid-template-columns:repeat(auto-fit,minmax(54px,1fr)); flex:none; gap:3px; }
-  [data-side=""] .dg-odds .nm { font-size:10px; }
-  [data-side=""] .dg-odds li { display:flex; flex-direction:column; align-items:stretch; padding:3px; gap:2px; font-size:11px; }
+  [data-side=""] .dg-odds .nm { font-size:12px; }
+  [data-side=""] .dg-odds li { display:flex; flex-direction:column; align-items:stretch; padding:3px; gap:2px; font-size:12px; }
   [data-side=""] .dg-panel .dg-ap { min-height:44px; padding:3px; }
   [data-side=""] .dg-panel .dg-pitch { min-height:46px; }
 }
@@ -1369,7 +1370,7 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 #home .dg-menu {overflow-y:auto;flex-shrink:0}
 #home .dg-jam {margin:0;max-width:none;gap:5px;padding:10px;background:#081321aa}
 #home .dg-hero {gap:10px}
-.dg-feature {width:min(100%,490px);text-align:left;padding:20px;border-radius:18px;background:linear-gradient(98deg,#061223 12%,#0a2034ed 51%,#0c203892),url('../img/tile.jpg') center/cover;border:1px solid #e8f4ff47;box-shadow:0 14px 38px #0005}
+.dg-feature {width:min(100%,490px);text-align:left;padding:20px;border-radius:18px;background:linear-gradient(0deg,#061223e0,#06122300 42%),linear-gradient(98deg,#061223f5 12%,#0a2034dc 51%,#0c203880 88%),url('../img/tile-career.jpg') right center/cover;border:1px solid #e8f4ff47;box-shadow:0 14px 38px #0005}
 .dg-feature-top {display:flex;justify-content:space-between;color:#ffda85;font:800 13px var(--display);text-transform:uppercase;letter-spacing:.12em}
 .dg-feature-top span {color:#b8cdde}
 .dg-feature h2 {font:italic 900 clamp(38px,4.3vw,64px)/.98 var(--display);text-transform:uppercase;letter-spacing:-.02em;max-width:13ch;margin:14px 0 10px;overflow-wrap:anywhere}
@@ -1393,7 +1394,8 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 @media (orientation:landscape) and (min-width:560px) {
   #home .dg-menu {max-height:100%;align-self:center}
   #home .dg-hero {padding-top:0;max-height:100%;overflow:auto}
-  #home .dg-logo {font-size:min(11vw,16vh)}
+  #home .dg-hero {width:min(54%,490px)}
+  #home .dg-logo {font-size:min(10vw,14vh);padding-right:.14em}
 }
 @media(max-height:530px) {
   .dg-feature {padding:10px}

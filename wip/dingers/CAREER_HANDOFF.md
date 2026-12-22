@@ -204,6 +204,15 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - Sponsors rotate: a brand that pitched you in the last three years waits its turn (`car.spAsked`), new brands get a
   boost, and five more made-up national partners widen the big league pool (25 brands in all).
 
+## Round 28 (whole-game audit and graphics, Dec 22)
+- Uniforms crease like cloth (`foldH` in engine.js, close-up players only; `uP.w` on a material = how snug it fits).
+  The pitcher and catcher wear numbers. Padded, club-coloured wall with made-up signs behind the plate (`padMat`).
+- Laptops: on a deep fly the control panel slides away (`data-watch`), so the park fills the screen.
+- New menu art without the baked-in logo: `img/tile-career.jpg`, `tile-park.jpg`, `tile-derby.jpg`. `tile.jpg` stays:
+  the site's /wip/ page uses it.
+- Career: college offers never share a description (`ART.campuses`), the October picture tops the playoff game card,
+  and the retirement page opens with the career line and the Hall of Fame verdict.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

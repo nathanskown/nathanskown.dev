@@ -113,7 +113,7 @@
       <path d="M0 52 Q180 30 360 52 V96 H0Z" fill="#2d3548"/>${crowd}<rect x="0" y="52" width="360" height="6" fill="#3c465e"/>${bunt}${lights(30, 6)}${lights(326, 6)}
       <rect y="96" width="360" height="64" fill="#2f7a3a" opacity="${lit}"/><path d="M180 160 L110 112 L180 98 L250 112Z" fill="#b9875a" opacity=".55"/>
       <rect x="96" y="10" width="168" height="22" rx="3" fill="#0b0f1c" stroke="${gold}" stroke-width="1.5"/><text x="180" y="26" font-size="12" text-anchor="middle" fill="${gold}" font-family="sans-serif" font-weight="900" letter-spacing="1.5">${esc(String(o.title || "OCTOBER").toUpperCase())}</text>
-      ${o.wa != null ? `<rect x="${180 - need * 9 - 50}" y="104" width="${need * 18 + 64}" height="40" rx="6" fill="#0b0f1c" opacity=".85"/><text x="${180 - need * 9 - 14}" y="119" font-size="10" text-anchor="end" fill="${gold}" font-family="sans-serif" font-weight="800">${esc(o.usId || "YOU")}</text><text x="${180 - need * 9 - 14}" y="137" font-size="10" text-anchor="end" fill="#c9ced8" font-family="sans-serif" font-weight="800">${esc(o.themId || "OPP")}</text>${pips(o.wa, gold, 115)}${pips(o.wb || 0, "#c9ced8", 133)}` : ""}${cup}${confetti}</svg>`;
+      ${o.wa != null ? `<rect x="${180 - need * 9 - 50}" y="104" width="${need * 18 + 64}" height="40" rx="6" fill="#0b0f1c" opacity=".85"/><text x="${180 - need * 9 - 14}" y="119" font-size="12" text-anchor="end" fill="${gold}" font-family="sans-serif" font-weight="800">${esc(o.usId || "YOU")}</text><text x="${180 - need * 9 - 14}" y="137" font-size="12" text-anchor="end" fill="#c9ced8" font-family="sans-serif" font-weight="800">${esc(o.themId || "OPP")}</text>${pips(o.wa, gold, 115)}${pips(o.wb || 0, "#c9ced8", 133)}` : ""}${cup}${confetti}</svg>`;
   }
 
   /* ---------- college pennants ---------- */
@@ -126,7 +126,11 @@
     "A small town that shuts down on game days.", "Turf field, new weight room, and an equipment manager who irons the uniforms.", "The oldest ballpark in the conference. The dugouts flood. Nobody minds.",
     "Pine trees behind the outfield and a pep band that never stops.", "A city campus. You can see the skyline from the on-deck circle.", "Mountains in every direction. The ball carries.", "A lake behind right field. The record is four balls in one game."];
   const campus = (c) => CAMPUS[hash(c.id + c.name) % CAMPUS.length];
+  // the four offers side by side: a line that suits the school's name when there is one, and never the same line twice
+  const SUITS = [[/pine|timber|forest|wood/i, 6], [/mountain|summit|peak|granite|mesa|ridge|canyon/i, 8], [/lake/i, 9], [/coast|sea|harbor|bay|gulf|tide/i, 2], [/city|metro|capital/i, 7], [/plains|prairie|farm|valley/i, 1]];
+  const campuses = (list) => { const used = new Set(), out = list.map((c) => { const m = SUITS.find(([re, k]) => re.test(c.name) && !used.has(k)); if (m) used.add(m[1]); return m ? m[1] : -1; });
+    return out.map((k, i) => { if (k < 0) { k = hash(list[i].id + list[i].name) % CAMPUS.length; while (used.has(k)) k = (k + 1) % CAMPUS.length; used.add(k); } return CAMPUS[k]; }); };
 
-  root.DingersCareerArt = { scene, face, pennant, campus, shelf, october, kindFor, KINDS };
+  root.DingersCareerArt = { scene, face, pennant, campus, campuses, shelf, october, kindFor, KINDS };
   if (typeof module !== "undefined" && module.exports) module.exports = root.DingersCareerArt;
 })(typeof self !== "undefined" ? self : globalThis);

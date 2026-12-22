@@ -339,7 +339,7 @@
       if (car.teams.some(t=>t.club===g.opp.id && t.club!==car.club)) return `A reunion with your old club, ${g.opp.full}.`;
       for (const [stat,marks] of [["hr",[1,10,50,100,200,300,400,500,600,700]],["h",[1,100,500,1000,1500,2000,2500,3000,3500]]]) {
         const m = marks.find(n=>n===car.mlb[stat]+1);
-        if (m && (m>1 || stat==="h")) return `One ${stat==="hr"?"homer":"hit"} from MLB number ${m}.`;
+        if (m && (m>1 || stat==="h")) return `One ${stat==="hr"?"homer":"hit"} from number ${m} in the majors.`;
       }
       if (car.league.day>=150 && Math.abs(W.race(car.league).wcGb)<=2) return "Two games or fewer from the wild card line.";
     }
