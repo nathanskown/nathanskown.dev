@@ -487,6 +487,7 @@ class Component extends DCLogic {
     var self = this;
     var core = (idx || (this.state || {}).index || { tickers: [] }).tickers.some(function (t) { return t.sym === sym; });
     if (core) {  // core watch list: built nightly, loads instantly
+      DC.load('/data/finance/earnings.json').then(function (e) { self.setState({ earnFeedDown: !!(e && e.feed && e.feed.ok === false) }); }, function () {});
       DC.load('/data/finance/quotes/' + encodeURIComponent(sym) + '.json').then(function (q) {
         // show the nightly file at once, then replace its price with a live one (the file is last night's close)
         self.setState({ q: Object.assign({}, q, { liveChecking: true }), notTracked: null });
@@ -798,7 +799,7 @@ class Component extends DCLogic {
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
       nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Not scheduled yet',
-      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown ? 'Nasdaq’s calendar is not responding, so a date may be missing' : 'Dates appear about two weeks ahead'),
+      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'Nasdaq’s calendar is not responding, so a date may be missing' : 'Dates appear about two weeks ahead'),
       nextEst: N && N.est !== null ? F.usd(N.est, 2) : '—', nextN: N && N.nEst ? String(N.nEst) : '—',
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })
