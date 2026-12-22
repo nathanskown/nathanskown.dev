@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-22T18:15:04+00:00",
+ "updated": "2026-12-22T18:19:44+00:00",
  "items": [
+  {
+   "at": "2026-12-22T18:18:04+00:00",
+   "msg": "Zombie Tower: Daily Climb and personal bests"
+  },
   {
    "at": "2026-12-22T18:14:11+00:00",
    "msg": "Dingers round 29: load Career on demand and finish the audit list"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-18T17:26:29+00:00",
    "msg": "Dingers Career: rival card, growing ballparks, drawn trophy case, flat-mode cutscene scenes"
-  },
-  {
-   "at": "2026-12-18T16:12:22+00:00",
-   "msg": "Build Career Derby, multi-game stories, player development, travel and legacy screens"
   }
  ]
 }
