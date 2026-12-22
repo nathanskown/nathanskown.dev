@@ -3,7 +3,7 @@
 import { playIntro, INTRO_MB } from '../game/introVideo.js';
 import { W, H, TEAL_HEX, MAX_BUILT_FLOOR, TOUCH, HINT, REDUCED, txt, button, menuKeys } from '../config.js';
 import { charReady, charSprite } from '../game/rig.js';
-import { loadCheckpoint, loadResume, newElevatorRun } from '../state/run.js';
+import { loadCheckpoint, loadResume, newElevatorRun, newDailyRun, dayKey } from '../state/run.js';
 import { loadMeta } from '../state/meta.js';
 import { aimMode, controlsMode } from '../game/aim.js';
 import { fadeIn, fadeOut } from '../game/motion.js';
@@ -50,30 +50,37 @@ export class MenuScene extends Phaser.Scene {
     this.add.image(W / 2, H / 2, 'vignette');
 
     // phones: buttons are taller, so everything sits a little higher
-    const top = TOUCH ? 44 : 70;
+    const top = TOUCH ? 34 : 60;
     txt(this, W / 2, top, 'ZOMBIE', 40, '#ffffff', { ox: 0.5, stroke: '#000', strokeThickness: 8 });
     txt(this, W / 2, top + 52, 'TOWER', 40, TEAL_HEX, { ox: 0.5, stroke: '#000', strokeThickness: 8 });
     txt(this, W / 2, top + 108, 'FIGHT YOUR WAY UP 50 FLOORS', 10, '#e8e2d4', { ox: 0.5 });
 
     const meta = loadMeta();
-    const stats = [meta.wins ? `* TOWER CONQUERED${meta.wins > 1 ? ' x' + meta.wins : ''} *` : '', meta.best ? `BEST FLOOR ${meta.best}` : ''].filter(Boolean).join('  ·  ');
+    const today = meta.daily[dayKey()];
+    const stats = [meta.wins ? `* TOWER CONQUERED${meta.wins > 1 ? ' x' + meta.wins : ''} *` : '', meta.best && !meta.wins ? `BEST FLOOR ${meta.best}` : '',
+      meta.streak >= 5 ? `STREAK ${meta.streak}` : '', today ? `TODAY ${today.score}` : ''].filter(Boolean).join('  ·  ');
     if (stats) txt(this, W / 2, top + 132, stats, 8, '#ffe066', { ox: 0.5 });
 
     // Continue: the save from the start of your latest floor, else your last checkpoint.
     const res = loadResume();
     const cp = res && res.floor > 1 ? res : loadCheckpoint();
     const step = TOUCH ? 66 : 48;
+    // two buttons to a row, so four choices (five with CONTINUE) fit on a phone
+    const bw = TOUCH ? 250 : 220, bx = bw / 2 + 6;
     let y = TOUCH ? 222 : 232;
     const buttons = [];
     if (cp && cp.floor > 1) {
       const label = `CONTINUE · FLOOR ${Math.min(cp.floor, MAX_BUILT_FLOOR)}${cp.nightShift ? ' (NIGHT)' : ''}`;
-      buttons.push(button(this, W / 2, y, label, () => this.startRun(cp), { w: 320 }));
+      buttons.push(button(this, W / 2, y, label, () => this.startRun(cp), { w: bw * 2 + 12 }));
       y += step;
     }
     // The intro movie (INTRO_MB) plays only from the WATCH INTRO link, so the first load stays small.
-    buttons.push(button(this, W / 2, y, 'NEW CLIMB', () => this.scene.start('Setup'), { w: 320 }));
+    buttons.push(button(this, W / 2 - bx, y, 'NEW CLIMB', () => this.scene.start('Setup'), { w: bw }),
+      button(this, W / 2 + bx, y, 'DAILY CLIMB', () => this.startRun(newDailyRun()), { w: bw, color: 0xffe066 }));
     y += step;
-    buttons.push(button(this, W / 2, y, 'ELEVATOR RUN · 10 FLOORS', () => this.startRun(newElevatorRun()), { w: 320, color: 0xe8a020 }));
+    buttons.push(button(this, W / 2 - bx, y, 'ELEVATOR RUN', () => this.startRun(newElevatorRun()), { w: bw, color: 0xe8a020 }),
+      button(this, W / 2 + bx, y, 'RECORDS', () => this.scene.start('Records'), { w: bw, color: 0x6b6580 }));
+    txt(this, W / 2, y + (TOUCH ? 38 : 30), 'DAILY: 10 FLOORS, THE SAME FOR EVERYONE TODAY', 8, '#ffe066', { ox: 0.5 });
     menuKeys(this, buttons);
 
     // replay the intro: top-right corner, with a thumb-sized tap area

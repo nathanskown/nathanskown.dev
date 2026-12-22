@@ -22,7 +22,7 @@ export class Hud {
 
     // top bar
     this.hpText = txt(scene, 102, TOUCH ? 14 : 10, '', 8, '#ffffff', { ox: 0.5, oy: TOUCH ? 0.5 : 0, stroke: '#000', strokeThickness: TOUCH ? 4 : 0 }).setDepth(D + 1);
-    const where = run.mode === 'elevator' ? `STOP ${run.step + 1}/${run.route.length}` : `FLOOR ${run.floor}`;
+    const where = run.mode === 'elevator' ? `${run.daily ? 'DAILY' : 'STOP'} ${run.step + 1}/${run.route.length}` : `FLOOR ${run.floor}`;
     // phones: the floor's name is in the opening banner; the bar just says where you are
     const name = TOUCH ? '' : ` · ${floorDef.name.toUpperCase()}`;
     this.floorText = txt(scene, TOUCH ? 360 : W / 2, TOUCH ? 12 : 11, `${where}${name}${run.nightShift ? ' · NIGHT' : ''}`, 8, run.nightShift ? '#c77dff' : '#e8e2d4', { ox: 0.5 }).setDepth(D + 1);
