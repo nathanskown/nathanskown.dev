@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-22T17:53:54+00:00",
+ "updated": "2026-12-22T18:01:34+00:00",
  "items": [
+  {
+   "at": "2026-12-22T18:01:13+00:00",
+   "msg": "Redesign: portfolio homepage with Light, Dark and Classic Terminal modes (#239)"
+  },
   {
    "at": "2026-12-22T17:52:42+00:00",
    "msg": "Sports: collect sportsbook lines for postseason games too (bowls, playoffs)"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-18T04:57:05+00:00",
    "msg": "Vary Career postgame quotes by situation, speaker and personality with recent-line history"
-  },
-  {
-   "at": "2026-12-18T04:49:59+00:00",
-   "msg": "Expand Dingers Career with evolving ballparks, promotion stories and full MLB seasons"
   }
  ]
 }
