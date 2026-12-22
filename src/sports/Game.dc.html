@@ -421,7 +421,7 @@ class Component extends DCLogic {
     var g = S.g;
     if (!g) return Object.assign(base, { picker: false, ok: false, statusTag: S.err ? 'FEED UNAVAILABLE' : 'LOADING…', waiting: true, lgPick: 'Game.dc.html?lg=' + lg,
       waitText: S.err ? 'The live feed for this game did not respond. It may be too old or not posted yet; try again in a minute.' : 'Loading the game…' });
-    if (typeof document !== 'undefined') document.title = (g.away ? g.away.abbr : '') + ' at ' + (g.home ? g.home.abbr : '') + ' · NSKN Terminal';
+    if (typeof document !== 'undefined') document.title = (g.away ? g.away.abbr : '') + ' at ' + (g.home ? g.home.abbr : '') + ' · Nathan Skown';
     var A = g.away || {}, H = g.home || {};
     var pre = g.state === 'pre';
     var side = function (t) {

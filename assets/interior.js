@@ -3,61 +3,42 @@
   const root=document.documentElement;
   const section=location.pathname.split('/')[1];
   const theme=root.dataset.home;
-  if(theme==='classic') return;
-  // The full-screen story and daily puzzle already have their own compact navigation.
-  if(location.pathname.startsWith('/wip/nuke-survival-story/')){
-    root.dataset.section='narrative';
+  const compact=location.pathname.startsWith('/wip/redrawn/')||location.pathname.startsWith('/wip/nuke-survival-story/');
+  if(theme==='classic'||compact){
+    if(theme!=='classic') root.dataset.section=location.pathname.includes('nuke-survival-story')?'narrative':section;
+    document.addEventListener('DOMContentLoaded',()=>{
+      const tools=document.createElement('div');
+      tools.id=theme==='classic'?'classic-tools':'compact-tools';
+      tools.setAttribute('role','navigation');
+      tools.setAttribute('aria-label','Appearance settings');
+      document.body.prepend(tools);
+      NSKN.picker(tools);
+    });
     return;
   }
   root.dataset.section=section;
-  if(location.pathname.startsWith('/wip/redrawn/')) return;
-  const links=[['about','About'],['career','Career'],['finance','Markets'],['sports','Sports'],['music','Games'],['under-the-hood','Under the hood']];
   const top=document.createElement('div');
   top.id='masthead';
-  top.setAttribute('role','navigation');
-  top.setAttribute('aria-label','Site');
+  top.setAttribute('role','region');
+  top.setAttribute('aria-label','Site header');
   top.innerHTML=`
     <a href="/" aria-label="Nathan Skown home"><svg viewBox="0 0 36 30" width="32" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="4" stroke-linejoin="bevel"/></svg>NSKN</a>
-    <button type="button" aria-expanded="false" aria-controls="site-links">Menu</button>
-    <div id="site-links">${links.map(([path,name])=>`<a href="/${path}/" ${section===path?'aria-current="true"':''}>${name}</a>`).join('')}</div>
-    <label><span aria-hidden="true">◐</span> <select aria-label="Appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="classic">Classic Terminal</option></select></label>`;
-  const toggle=top.querySelector('button');
-  toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
-  top.onkeydown=e=>{
-    if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){
-      toggle.setAttribute('aria-expanded','false');
-      toggle.focus();
-    }
-  };
-  const select=top.querySelector('select');
-  function apply(mode){
-    select.value=mode;
-    root.dataset.home=mode;
-    const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.content=mode==='dark'?'#091215':'#faf9f5';
-  }
-  apply(theme);
-  select.onchange=()=>{
-    const mode=select.value;
-    const url=new URL(location.href);
-    try {
-      localStorage.setItem('nskn.home',mode);
-      if(mode!=='classic') localStorage.setItem('nskn.modern',mode);
-      url.searchParams.delete('theme');
-    } catch {url.searchParams.set('theme',mode);}
-    if(mode==='classic') {
-      url.searchParams.set('theme',mode);
-      location.assign(url);
-    } else {
-      history.replaceState(history.state,'',url);
-      apply(mode);
-    }
-  };
+  `;
+  NSKN.navigation(top);
+  NSKN.picker(top);
   document.body.prepend(top);
   document.addEventListener('DOMContentLoaded',()=>{
     // Preserve existing skip handlers and make them the first stop on every route.
     const skip=document.querySelector('.skip,.nk-skiplink,.t-skip,.mx-skip');
     if(skip) top.prepend(skip);
+    if(section==='status') document.querySelector('h1').textContent='System status';
+    if(section==='music'){
+      for(const item of document.querySelectorAll('.mx-kicker,.k,#pillTrk,#pillArt')){
+        for(const child of item.childNodes){
+          if(child.nodeType===3) child.nodeValue=child.nodeValue.replace(/TRCK/g,'Track').replace(/ARTS/g,'Artist').replace(' DAILY',' daily');
+        }
+      }
+    }
     const main=document.querySelector('main');
     if(main) main.tabIndex=-1;
   });

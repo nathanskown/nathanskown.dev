@@ -1,52 +1,30 @@
 (() => {
   const html = document.documentElement;
   const home = document.querySelector('#portfolio');
-  const menu = document.querySelector('#appearance');
   const classic = html.dataset.home === 'classic';
-  const choices = menu.querySelectorAll('button');
   const preference = document.querySelector('meta[name=theme-color]');
-  function select(theme) {
-    const url = new URL(location.href);
-    url.searchParams.set('theme', theme);
-    url.hash = '';
-    try {
-      localStorage.setItem('nskn.home', theme);
-      if (theme !== 'classic') localStorage.setItem('nskn.modern', theme);
-    } catch {}
-    if (classic || theme === 'classic') return location.assign(url);
-    history.replaceState(null, '', url);
-    html.dataset.home = theme;
-    menu.open = false;
-    menu.querySelector('summary').focus();
-    paint();
-  }
   if (classic) {
     home.remove();
     document.body.classList.add('nk-crt-on');
-    document.querySelector('#return-home').onclick = () => {
-      let previous;
-      try { previous = localStorage.getItem('nskn.modern'); } catch {}
-      select(previous === 'dark' ? 'dark' : 'light');
-    };
+    document.querySelector('#return-home').onclick=NSKN.exit;
     const script = document.createElement('script');
     script.src = document.currentScript.dataset.terminal;
     document.body.append(script);
     return;
   }
   document.querySelector('#root').remove();
-  choices.forEach(button => button.onclick = () => select(button.dataset.choice));
-  document.addEventListener('focusin',event=>{if(!menu.contains(event.target)) menu.open=false;});
-  document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false; });
-  document.addEventListener('keydown', event => {
-    if (menu.open && event.key === 'Escape') {
-      menu.open = false;
-      menu.querySelector('summary').focus();
-    }
-  });
-  window.addEventListener('hashchange', () => {
-    if (['#contact','#digest'].includes(location.hash)) location.reload();
-  });
-
+  const header=home.querySelector('header');
+  header.querySelector('nav').remove();
+  NSKN.navigation(header);
+  NSKN.picker(header);
+  window.addEventListener('nskn-theme',()=>paint());
+  const digest=document.querySelector('#digest-info');
+  function showPanel(){
+    if(location.hash==='#contact') location.replace('/career/#contact');
+    if(location.hash==='#digest') digest.open=true;
+  }
+  showPanel();
+  window.addEventListener('hashchange',showPanel);
   // Draw in CSS pixels, with a bounded backing resolution for high-DPI displays.
   const [surface, ...prints] = home.querySelectorAll('canvas');
   function size(canvas) {
@@ -167,7 +145,6 @@
     const style=getComputedStyle(html);
     preference.content=style.getPropertyValue('--paper').trim();
     accent=style.getPropertyValue('--accent').trim();
-    choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===html.dataset.home)));
     sheets=prints.map(canvas=>({...size(canvas),ink:getComputedStyle(canvas).getPropertyValue('--art').trim()}));
     frame=size(surface);
     draw(true);

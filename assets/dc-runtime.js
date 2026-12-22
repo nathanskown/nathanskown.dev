@@ -266,6 +266,13 @@
     }
     if (v.dead && !Object.keys(v.ev).length) v.tag = 'span';
     for (var c = 0; c < node.c.length; c++) build(node.c[c], scope, v.kids, isSvg);
+    if (modern && (tag === 'h1' || /\bt-fkey\b/.test(v.attrs.class || ''))) {
+      v.kids = v.kids.map(function (text) {
+        if (typeof text !== 'string') return text;
+        if (tag !== 'h1') return text.replace(/^\d+\)\s*/, '');
+        return ({'MARKETS TODAY':'Markets today','MARKETS':'Markets','MARKET DATA UNAVAILABLE':'Market data unavailable'})[text] || text;
+      });
+    }
     out.push(v);
   }
 
@@ -285,8 +292,8 @@
   const tones = {
     ink:'ffd89d ffe9c7 fff4e0 ffdca3 c8f7fc eafdff dcfcff fff ffffff',
     accent:'ffb84d ffd166 ff8f3d 66e6f2 3df2ff',
-    sub:'c99442 a87933 8a6326 664a1f 4fb8c2 3c9aa3 7fb4bc 80d4de 7a8b90',
-    edge:'382811 3d2c13 241a0b 221909 12363b 18434c 3d2b12',
+    sub:'6b4e22 c99442 a87933 8a6326 664a1f 4fb8c2 3c9aa3 7fb4bc 80d4de 7a8b90',
+    edge:'2a1f0e 382811 3d2c13 241a0b 221909 12363b 18434c 3d2b12',
     paper:'2a1d08', quiet:'0d2616 2a0f0d 1a1309 261c0c 1c1408 0c2a2e',
     sheet:'000 000000 050403 0a0704 0e0a05 020607 050c11 03090a',
     positive:'4ade80 b8f5cc', negative:'ff5f56 ff6b62 ffc2bd'

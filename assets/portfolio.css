@@ -14,13 +14,6 @@ html:not([data-home=classic]) body{background:var(--paper)}
 #portfolio .mark{font-size:22px;letter-spacing:-1px;font-weight:750;gap:10px;margin-right:auto}
 #portfolio .mark svg,#portfolio em{color:var(--accent)}
 #portfolio :is(button,summary){cursor:pointer;font:inherit;color:inherit;background:transparent;border:none}
-#appearance{position:relative;z-index:4}
-#appearance summary{list-style:none;border:1px solid var(--rule);padding:10px 14px;border-radius:30px;font-size:14px}
-#appearance summary::-webkit-details-marker{display:none}
-#appearance div{position:absolute;right:0;top:calc(100% + 8px);width:195px;padding:7px;background:var(--paper);border:1px solid var(--rule);border-radius:14px;box-shadow:0 12px 38px #0002}
-#appearance button{width:100%;padding:11px;text-align:left;border-radius:8px}
-#appearance button:hover{background:var(--rule)}
-#appearance button[aria-pressed=true]:after{content:'✓';float:right;color:var(--accent)}
 #portfolio .portrait{position:relative;isolation:isolate;padding:clamp(55px,7vw,104px) 0}
 #portfolio canvas{pointer-events:none}
 #portfolio .portrait canvas{position:absolute;right:-6%;top:0;width:62%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 30%)}
@@ -91,8 +84,6 @@ html{scroll-padding:12px}
 #portfolio .projects a:first-child canvas{height:min(45%,165px)}
 #portfolio .projects a:after{content:'↗' / ''}
 #portfolio #motion{min-height:44px;min-width:106px;font-size:14px}
-#appearance summary,#appearance button{min-height:44px;box-sizing:border-box}
-#appearance div{width:min(218px,78vw)}
 #portfolio .digest,#portfolio footer{row-gap:6px}
 #portfolio footer a:first-child{margin-right:0}
 #portfolio footer a:nth-child(2){margin-right:auto}
@@ -115,4 +106,12 @@ html{scroll-padding:12px}
  #portfolio .projects a:first-child{min-height:0}
  #portfolio .projects a:first-child h3{margin-top:30px}
  #portfolio .portrait{padding-bottom:30px}
+}
+
+#digest-info summary{cursor:pointer;min-height:44px;line-height:44px}
+#digest-info[open]{flex:1 1 340px}
+#digest-info p{color:var(--muted);max-width:52ch}
+@media(max-width:540px){
+ #portfolio footer{display:grid;grid-template-columns:1fr 1fr}
+ #portfolio footer a:nth-child(even){justify-self:end;margin:0}
 }

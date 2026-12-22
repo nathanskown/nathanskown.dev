@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Career · NSKN Terminal</title>
+<title>Career · Nathan Skown</title>
 <meta name="description" content="Nathan Skown's career in finance: corporate finance, investment research and investor relations, shown as one path.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://nathanskown.dev/career/">
 <meta property="og:type" content="profile">
-<meta property="og:site_name" content="NSKN Terminal">
+<meta property="og:site_name" content="Nathan Skown">
 <meta property="og:title" content="Career · Nathan Skown">
 <meta property="og:description" content="Company side. Investor side. The seat in between.">
 <meta property="og:url" content="https://nathanskown.dev/career/">
@@ -283,11 +283,12 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 }
 </style>
 <noscript><style>.stop>*,.stop::before{opacity:1}.full{display:none}</style></noscript>
-<link rel="stylesheet" href="/assets/interior.css?v=3e72a6b7">
-<script src="/assets/appearance.js?v=2e110a34"></script>
+<link rel="stylesheet" href="/assets/interior.css?v=8f746544">
+<script src="/assets/appearance.js?v=c324060d"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
 </head>
 <body>
-<script src="/assets/interior.js?v=b46edfe1"></script>
+<script src="/assets/interior.js?v=26ece0f8"></script>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="bar" aria-label="Page"><a href="/">← 1-NSKN</a><button type="button" class="lchip" id="lchip" hidden></button><span class="sp"></span><a class="opt" href="#lens">Your lens</a><a href="#path">Path</a><a class="opt" href="#work">Projects</a><a class="opt" href="#toolkit">Toolkit</a><a href="#contact">Contact</a><i class="prog" id="prog" aria-hidden="true"></i></nav>
 
@@ -632,7 +633,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     try { var u = new URL(location.href); if (l) u.searchParams.set('for', id); else u.searchParams.delete('for'); history.replaceState(null, '', u); } catch (e) {}
     if (!l) { panel.hidden = true; chip.hidden = true; return; }
     var n = document.querySelectorAll('.lit').length;
-    panel.innerHTML = '<div class="lp-h"><span class="vt">For ' + l.name.toLowerCase() + '</span><span><a href="#path">' + n + ' matching items below ↓</a> · <a href="#" data-clear>Clear</a></span></div>' +
+    panel.innerHTML = '<div class="lp-h"><span class="vt">For ' + l.name.toLowerCase().replace(/\bir\b/g, 'IR') + '</span><span><a href="#path">' + n + ' matching items below ↓</a> · <a href="#" data-clear>Clear</a></span></div>' +
       '<dl class="lp-g">' + l.rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + ' <span class="w">· ' + r[2] + '</span></dd>'; }).join('') + '</dl><p class="lp-f">' + l.foot + '</p>';
     panel.hidden = false;
     chip.hidden = false; chip.textContent = 'LENS: ' + l.name.toUpperCase() + ' ✕';
