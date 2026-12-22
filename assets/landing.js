@@ -450,6 +450,7 @@
       if (!date) return '';
       var close = s.closeAt ? Date.parse(s.closeAt) : NaN;
       var open = date === nyDay(Date.now()) && (isNaN(close) ? Date.now() - d.asOf * 1000 < 20 * 60000 : Date.now() < close);
+      if (!open && (!Number.isFinite(close) || !(d.asOf * 1000 >= close))) return d.asOf ? 'AS OF ' + stamp(d.asOf * 1000) : 'SNAPSHOT';
       return open ? 'TODAY' : new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase() + ' CLOSE';
     }
     function closePhrase(sl) {

@@ -121,13 +121,20 @@ def test_earnings_feed_down():
         jobs.mi.earnings_day = down
         jobs.earnings({"sp500": ["MU"], "sectors": {}})
         out = files["earnings.json"]
-        check([x["sym"] for x in out["pending"]] == ["MU"] and out["feed"] == {"ok": False, "lastOk": "2026-12-17T15:00:00+00:00"},
+        check([x["sym"] for x in out["pending"]] == ["MU"] and not out["feed"]["ok"] and out["feed"]["lastOk"] == "2026-12-17T15:00:00+00:00",
               "with the earnings source down, a five-day-old reporter stays listed and the last good time is kept")
         jobs.mi.earnings_day = up
         jobs.earnings({"sp500": ["MU"], "sectors": {}})
         out = files["earnings.json"]
         check("2026-12-17" in asked and out["feed"]["ok"] and not out["pending"] and out["progress"]["reported"] == 1,
               "once the source answers, the missed day is asked for again and its result is filled in")
+        files["earnings_cache.json"] = {"days": {"2026-12-17": [dict(row)]}}
+        jobs.mi.earnings_day = lambda day: down(day) if day in ("2026-12-17", "2026-12-24") else []
+        jobs.earnings({"sp500": ["MU"]})
+        result = files["earnings.json"]
+        check(result["feed"]["partial"] and not result["feed"]["ok"] and
+              result["feed"]["failedDates"] == ["2026-12-17", "2026-12-24"] and
+              result["pending"][0]["sym"] == "MU", "partial failure preserves overdue reports and flags missing dates")
         # No previously scheduled row: an empty fallback must survive an hourly
         # refresh as a retry, then become a real result on the next daily run.
         files["earnings_cache.json"] = {"days": {}, "retryDates": []}

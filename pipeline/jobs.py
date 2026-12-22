@@ -730,9 +730,10 @@ def quote_page(sym, info, mem, spx_daily, cal):
     yr = [x for x in ins or [] if (x.get("date") or x["filed"]) >= cutoff]
     buys = [x for x in yr if x["code"] == "P"]
     sells = [x for x in yr if x["code"] == "S"]
+    unverified = any(not x.get("price") for x in buys + sells)
     net = sum((x["shares"] or 0) * (x["price"] or 0) for x in buys) - sum((x["shares"] or 0) * (x["price"] or 0) for x in sells)
     insider = {"rows": [x for x in (ins or []) if x["code"] in ("P", "S", "M", "A", "F")][:12],
-               "net": r(net, 0), "buyers": len({x["name"] for x in buys}), "sellers": len({x["name"] for x in sells}),
+               "unverified": unverified, "net": None if unverified else r(net, 0), "buyers": len({x["name"] for x in buys}), "sellers": len({x["name"] for x in sells}),
                "sales": len(sells), "planSales": sum(1 for x in sells if x["plan"]),
                "since": cutoff, "hasData": bool(ins)}
     holders5 = attempt(f"13D/G {sym}", sec.big_holders, cik, filings, default=[]) if cik else []
@@ -941,11 +942,12 @@ def earnings(mem, live=False):
                     retry.discard(key)
                     days[key] = rows
         day += timedelta(days=1)
-    # the source is down when not one date came back this run: the pages then say so instead of "none scheduled"
-    down = failed > 0 and got == 0
+    # A single missing date can hide reports even if the other dates loaded.
+    missing_dates = sorted(retry.intersection(days))
+    down = bool(missing_dates)
     last_ok = now_iso() if got else cache.get("lastOk")
     record("nasdaq earnings calendar", not down, n=sum(len(v) for v in days.values()),
-           error="no date could be read this run; showing the last saved calendar" if down else None)
+           error="some calendar dates are unavailable; retaining saved reports" if down else None)
     # v2: reports with no time given now use the same-session window, so moves cached by the old rule are redone
     moves = cache.get("moves", {}) if cache.get("movesV") == 2 else {}
     # Nasdaq drops the report time, estimate count and year-ago EPS from some rows once results are in. Remember
@@ -1027,7 +1029,7 @@ def earnings(mem, live=False):
                       key=lambda x: (x["date"], -(x["mcap"] or 0)))
     pending = sorted([{**x, "sector": sect.get(x["sym"]), "status": "pending"} for x in rows if x["eps"] is None and report_passed(x, now_ny)
                       # while the source is down nobody's EPS can arrive, so reporters stay listed instead of vanishing
-                      and x["date"] >= ds(d0 - timedelta(days=EPS_WAIT if down else 4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:24]
+                      and x["date"] >= ds(d0 - timedelta(days=EPS_WAIT if x["date"] in retry else 4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:24]
     attempt("8-K releases for pending reports", _pending_releases, pending, default=None)
     # trim the upcoming table to the biggest names per day
     per_day = defaultdict(list)
@@ -1038,7 +1040,7 @@ def earnings(mem, live=False):
     sec.save_releases()
     write("earnings_cache.json", {"days": days, "retryDates": sorted(retry.intersection(days)), "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok})
     all_cal = [x for v in days.values() for x in v]
-    out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
+    out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok, "failedDates": missing_dates, "partial": down and got > 0}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
            # reported / total use the same base (S&P 500 members); scheduled = members with a date on this season's calendar
            "progress": {"reported": len(reported), "total": len(sp), "scheduled": len({x["sym"] for x in rows}), "scored": len(scored)},
            "weeks": [{"week": k, "n": n, "current": k == this_week} for k, n in sorted(weeks.items())],
@@ -2665,6 +2667,9 @@ def screener():
         fcf = (f.get("ocf") - f.get("capex")) if (f.get("ocf") is not None and f.get("capex") is not None) else None
         tr = ((own or {}).get("trend") or [{}])[-1] if own else {}
         tl = (own or {}).get("tiles") or {}
+        if x["capK"] in ("adj", "ref", "u", "x") or not tr.get("so"):
+            tr = dict(tr, inst=pct(tr.get("shares"), x.get("sh")) if x["capK"] not in ("u", "x") else None)
+            tl = dict(tl, instChg=None)
         out = {k2: x[k2] for k2 in ("sym", "name", "exch", "sector", "idx", "px", "d1", "m1", "m3", "m6", "y1", "ytd", "offHi", "aboveLo", "v50", "v200", "rsi")}
         out.update({
             "sh": r(x["sh"], 0) if x.get("sh") else None, "mcap": r(mcap, 0), "capK": x["capK"], "rev": r(f["rev"] / 1e6, 0) if f.get("rev") is not None else None,
@@ -2699,7 +2704,7 @@ def screener():
     keys = [k for k in rows[0]]
     table = {k: [row.get(k) for row in rows] for k in keys}
     fill = {k: sum(1 for v in table[k] if v not in (None, "")) for k in keys}
-    write("screener.json", {"updated": now_iso(), "asOf": today.isoformat(), "pxDate": px_date, "n": len(rows), "cols": keys, "d": table, "fill": fill,
+    write("screener.json", {"tradedOwnership": True, "updated": now_iso(), "asOf": today.isoformat(), "pxDate": px_date, "n": len(rows), "cols": keys, "d": table, "fill": fill,
                             "fy": today.year - 1, "ql": (fund.get("rev") or {}).get("ql"), "sparkBatchFails": spark_fail,
                             "capBasis": dict(caps), "capCeiling": sc.CAP_CEILING,
                             "failures": failures[:40], "universe": {"owned": len(owned), "sp1500": len(sp["sp500"] | sp["sp400"] | sp["sp600"]), "priced": len(hist)}})

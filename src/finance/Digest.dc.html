@@ -617,7 +617,7 @@ class Component extends DCLogic {
       }),
       watch: fixWatch(D.watch),
       doneTitle: D.reportedSince ? 'ALREADY REPORTED (SINCE ' + F.wday(D.reportedSince).toUpperCase() + ')' : 'ALREADY REPORTED (RECENT SESSIONS)',
-      noDoneText: D.earnFeed && D.earnFeed.ok === false ? 'Nasdaq’s earnings calendar is not responding, so recent results may be missing here.' : 'No S&P 500 results in that window yet.',
+      noDoneText: D.earnFeed && D.earnFeed.ok === false ? 'Some calendar dates are unavailable, so recent results may be missing here.' : 'No S&P 500 results in that window yet.',
       noDone: !!D.updated && !(D.reported || []).length,
       breadth: br ? br.adv + ' up · ' + br.dec + ' down (of ' + br.n + ')' : '',
       breadthBar: br ? 'height: 6px; background: #4ade80; width: ' + (100 * br.adv / Math.max(1, br.adv + br.dec)).toFixed(1) + '%;' : '',

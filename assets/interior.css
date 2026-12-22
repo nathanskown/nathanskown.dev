@@ -240,7 +240,10 @@
   :where(html.modern) body .rung .t small{opacity:1}
   :where(html.modern) body .t .s-band .s-btn{color:var(--ink);background:var(--sheet);border-color:var(--accent)}
   :where(html.modern) body .t .s-band .s-btn:not(.s-off){background:var(--soft)}
-  :where(html.modern) body .t .hs-bar span{background:#091215;color:#fff;padding-inline:5px;border-radius:4px}
+  html.modern .t .hs-bar{background:var(--quiet);border-color:var(--edge)}
+  html.modern .t .hs-bar i{background:var(--accent)}
+  html.modern .mx .dc-desc a{text-decoration:underline!important;text-underline-offset:3px}
+  html.modern .t .hs-bar span{background:var(--sheet);color:var(--ink);padding-inline:5px;border-radius:4px}
   html.modern[data-home=light] .t .f-heat{--positive:#0a512c;--negative:#8a201d}
   :where(html.modern) body .t :is(.s-scroll,.t-pb,.t-card), :where(html.modern) body main .wrap{scroll-padding-inline:10px}
   @media(pointer:coarse){
@@ -353,7 +356,7 @@ html.modern .mx .tile-top .k{letter-spacing:normal}
 html.modern #compact-tools{display:flex;justify-content:flex-end;padding:0 12px;border-bottom:1px solid var(--edge)}
 html[data-section=narrative].modern .app,html[data-home=classic] body:has(#classic-tools) .app{height:calc(var(--app-h,100%) - 48px)}
 @media(max-width:760px){
- .price-month:nth-child(even){display:none}
+ .price-month{font-size:12px!important;letter-spacing:normal!important}
  html.modern .t .s-game:has(.s-res){grid-template-columns:46px minmax(0,1fr) 26px 62px 44px;gap:4px}
  html.modern .s-game .o{white-space:normal;overflow-wrap:anywhere}
 }
@@ -431,4 +434,9 @@ html.modern .rd-go:not(:disabled){color:var(--paper)}
 
 @media(min-width:1100px){
   html.modern .t section[aria-label="Selected index chart"] :is(svg,div[aria-hidden=true]){height:500px!important}
+}
+
+@media print{
+  html.modern body .t.ir #ir-report .ir-head h1.ir-long{font:bold 11pt/1.05 Arial,sans-serif!important;overflow-wrap:anywhere}
+  html.modern body .t.ir #ir-report .ir-head h1.ir-company{font:bold 15pt/1.1 Arial,sans-serif!important}
 }

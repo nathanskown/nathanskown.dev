@@ -18,7 +18,7 @@ register("data:text/javascript," + encodeURIComponent(`
 const { dispatchesFor, cronMatches, fieldMatches, SCHEDULES } = await import("../cron.js");
 const { rateKey, bucketFor, allowLocal, errorTtl } = await import("../guard.js");
 const { errorCode, partPrice, form4Rows } = await import("../quote.js");
-const { isWebLink } = await import("../live.js");
+const { isWebLink, parseFeed } = await import("../live.js");
 const { cleanParams } = await import("../sports.js");
 const { ipHashInput, readJson, MusicBoard } = await import("../music.js");
 
@@ -379,5 +379,12 @@ test("a Form 4 counts only for the company it names", () => {
   const x = "<issuer><issuerCik>0000797468</issuerCik></issuer><rptOwnerName>BERKSHIRE HATHAWAY INC</rptOwnerName><nonDerivativeTransaction><transactionDate><value>2026-12-18</value></transactionDate>" +
     "<transactionCoding><transactionCode>P</transactionCode></transactionCoding><transactionAmounts><transactionShares><value>100</value></transactionShares><transactionPricePerShare><value>50</value></transactionPricePerShare></transactionAmounts></nonDerivativeTransaction>";
   assert.deepEqual(form4Rows("1067983", x, "2026-12-21"), []);
-  assert.equal(form4Rows("797468", x, "2026-12-21").length, 1);
+  assert.equal(form4Rows("797468", x, "2026-12-21")[0].price, 50);
+  const local = x + '<footnote id="F1">Price in Argentine pesos</footnote>';
+  assert.equal(form4Rows("797468", local, "2026-12-21")[0].price, null);
+});
+
+test("RSS quotes decode numeric references without accepting invalid code points", () => {
+  const items = parseFeed("<item><title>&#x2018;A&#8217; &amp; B &#99999999;</title><link>https://example.org/</link></item>");
+  assert.equal(items[0].title, "‘A’ & B &#99999999;");
 });

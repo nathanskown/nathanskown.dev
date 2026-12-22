@@ -22,8 +22,8 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="/music/assets/music.css?v=7d2d234b">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=2793bced">
-<script src="/assets/appearance.js?v=c324060d"></script>
+<link rel="stylesheet" href="/assets/interior.css?v=9cb044f4">
+<script src="/assets/appearance.js?v=08f806e4"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
 </head>
 <body>
@@ -421,7 +421,7 @@
     } else finishSong(false);
   }
 
-  function finishSong(got, srv) {
+  function finishSong(got, srv, skipped) {
     src.stop(); EQ.off(); $("art").classList.remove("playing");
     $("reveal").classList.toggle("win", got); $("reveal").classList.toggle("lose", !got);
     // daily: the server's verdict, points and reveal; practice: worked out here
@@ -432,7 +432,7 @@
     setArt(s, false);
     setControls(false);
     $("playBtn").textContent = "▶ PLAY CLIP";
-    $("msg").innerHTML = got ? '<span class="ok">✓ Correct! +' + pts + "</span>" : '<span class="bad">✗ Out of clips. +0</span>';
+    $("msg").innerHTML = got ? '<span class="ok">✓ Correct! +' + pts + "</span>" : '<span class="bad">' + (skipped ? 'Skipped' : '✗ Out of clips') + '. +0</span>';
     $("rTitle").textContent = s.title;
     $("rMeta").textContent = s.artist + (yearLabel(s) ? " · " + yearLabel(s) : "") + (s.genre ? " · " + s.genre : "");
     $("rLink").setAttribute("href", s.link || "#");
@@ -517,8 +517,8 @@
   };
   $("skipBtn").onclick = () => {
     if (!S || S.done) return;
-    if (S.remote) { remoteStep({ a: "skip" }, j => finishSong(false, j)); return; }
-    finishSong(false);
+    if (S.remote) { remoteStep({ a: "skip" }, j => finishSong(false, j, true)); return; }
+    finishSong(false, null, true);
   };
   $("nextBtn").onclick = next;
   $("againBtn").onclick = () => { document.body.classList.remove("in-game"); $("summary").classList.add("hidden"); $("setup").classList.remove("hidden"); dailyNote(); DAYBOARD.refresh(); };

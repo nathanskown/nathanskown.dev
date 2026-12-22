@@ -212,7 +212,13 @@ class Component extends DCLogic {
      ESPN's current-event board. */
   board(lg, d) {
     var L = SD.LEAGUES[lg];
-    return SD.scores(lg, L.kind ? {} : { dates: SD.etDates(d) });
+    var weekly = this.weekly(lg);
+    return SD.scores(lg, L.kind ? {} : { dates: SD.etDates(d) }).then(function (b) {
+      if (!weekly || b.week) return b;
+      return SD.scores(lg, {}).then(function (w) {
+        return Object.assign({}, b, { week: w.week || (w.events[0] || {}).week, season: w.season });
+      }, function () { return b; });
+    });
   }
   /* NFL and college football play in weeks: those two can also be paged a full week at a time (ESPN's week= board) */
   weekly(lg) { return lg === 'nfl' || lg === 'ncaaf'; }
@@ -334,15 +340,21 @@ class Component extends DCLogic {
     // week pager (NFL, college football): the current week comes from ESPN's board, so it is never typed in
     var wkNav = { show: false, btns: [], aria: 'Week' };
     if (S.lg !== 'all' && this.weekly(S.lg)) {
-      var cb = S.boards[S.lg + ':' + day] || S.boards[S.lg + ':0'], cur = W || (cb && cb.week && cb.season ? { n: cb.week, type: cb.season.type || 2 } : null);
+      var cb = S.boards[S.lg + ':' + day] || S.boards[S.lg + ':0'], cur = W || (cb && cb.week ? { n: Number(cb.week), type: (cb.season || {}).type || 2 } : null);
+      if (!cur) {
+        wkNav = { show: true, aria: 'Select a week', btns: Array.from({length: S.lg === 'nfl' ? 18 : 16}, function (_, i) {
+          return { label: 'W' + (i + 1), aria: 'Week ' + (i + 1), cls: 's-tab', on: 'false', off: false,
+            pick: function () { self.setState({ wk: { n: i + 1, type: 2 } }); setTimeout(function () { self.refresh(); }, 0); } };
+        }) };
+      }
       if (cur) {
         var maxN = cur.type === 3 ? (S.lg === 'nfl' ? 5 : 1) : (S.lg === 'nfl' ? 18 : 16), lab = cur.type === 3 ? 'Playoff wk ' : 'Week ', bowls = S.lg === 'ncaaf' && cur.type === 3;
         var go = function (n) { return function () { if (n < 1 || n > maxN) return; self.setState({ wk: { n: n, type: cur.type } }); setTimeout(function () { self.refresh(); }, 0); }; };
         wkNav = { show: true, aria: SD.LEAGUES[S.lg].short + ' weeks', btns: [
-          { label: cur.n > 1 ? '‹ ' + (cur.n - 1) : '‹', aria: 'Previous week, ' + lab + (cur.n - 1), cls: 's-tab', on: 'false', off: !W || cur.n <= 1, pick: go(cur.n - 1) },
+          { label: cur.n > 1 ? '‹ ' + (cur.n - 1) : '‹', aria: 'Previous week, ' + lab + (cur.n - 1), cls: 's-tab', on: 'false', off: cur.n <= 1, pick: go(cur.n - 1) },
           { label: bowls ? 'Bowls & playoff' : (W ? '' : 'Full ') + lab + cur.n, aria: bowls ? 'Show every bowl and playoff game' : 'Show all of ' + lab + cur.n, cls: 's-tab' + (W ? ' is-on' : ''), on: W ? 'true' : 'false', off: false, pick: go(cur.n) },
-          { label: cur.n < maxN ? (cur.n + 1) + ' ›' : '›', aria: 'Next week, ' + lab + (cur.n + 1), cls: 's-tab', on: 'false', off: !W || cur.n >= maxN, pick: go(cur.n + 1) }] };
-        if (!W || maxN === 1) wkNav.btns = [wkNav.btns[1]];
+          { label: cur.n < maxN ? (cur.n + 1) + ' ›' : '›', aria: 'Next week, ' + lab + (cur.n + 1), cls: 's-tab', on: 'false', off: cur.n >= maxN, pick: go(cur.n + 1) }] };
+        if (maxN === 1) wkNav.btns = [wkNav.btns[1]];
       }
     }
 

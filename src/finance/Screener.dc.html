@@ -281,6 +281,10 @@ class Component extends DCLogic {
     var init = { f: saved.f || {}, uni: saved.uni || 'all', sector: saved.sector || '', exch: saved.exch || '', q: '', sortId: saved.sortId || 'mcap', dir: saved.dir || -1, limit: 100, preset: saved.preset || '' };
     this.setState(init);
     DC.load('/data/finance/screener.json').then(function (j) {
+      // Earlier builds used ordinary shares for the ownership column.
+      if (!j.tradedOwnership) j.d.capK.forEach(function (kind,i) {
+        if (['adj','ref','u','x'].includes(kind)) j.d.inst[i] = j.d.instChg[i] = null;
+      });
       self.setState({ data: j });
       var p = q.get('preset'); if (p) self.applyPreset(p);
     }).catch(function () { self.setState({ err: true }); });

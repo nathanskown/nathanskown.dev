@@ -430,11 +430,13 @@ export function form4Rows(cik, x, filed) {
     const t = m[1];
     const code = xv(t, "transactionCoding/transactionCode"), sh = xv(t, "transactionAmounts/transactionShares");
     if (!code || !sh) continue;
-    const px = xv(t, "transactionAmounts/transactionPricePerShare");
+    let px = xv(t, "transactionAmounts/transactionPricePerShare");
     // only the footnotes this row points to; "not pursuant to a 10b5-1 plan" doesn't count
     const refs = [...t.matchAll(/<footnoteId\s+id="([^"]+)"/g)].map((m) => m[1]);
     const plan = box || planNote(refs.length ? refs.map((id) => notes[id] || "").join(" ") : Object.values(notes).join(" "));
-    out.push({ name: owner, role, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
+    const foreign = /\b(?:pesos?|ARS|BRL|EUR|JPY|TWD|MXN|CNY|reais|euros?|yen|yuan)\b/i.test((refs.length ? refs.map(id => notes[id]) : Object.values(notes)).join(" "));
+    if (foreign) px = null;
+    out.push({ name: owner, role, foreign, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
       ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed });
   }
   return out;
@@ -501,7 +503,7 @@ async function partFilings(cik) {
   }).filter(Boolean);
   return {
     cik, updated: nowIso(), name: sub.name, sic: sub.sicDescription || null, tickers: sub.tickers || [], exchanges: sub.exchanges || [],
-    insider: { rows: ins.filter((x) => ["P", "S", "M", "A", "F"].includes(x.code)).slice(0, 12), net: r(val(buys) - val(sells), 0),
+    insider: { rows: ins.filter((x) => ["P", "S", "M", "A", "F"].includes(x.code)).slice(0, 12), unverified: yr.some(x => x.foreign), net: yr.some(x => x.foreign) ? null : r(val(buys) - val(sells), 0),
       buyers: new Set(buys.map((x) => x.name)).size, sellers: new Set(sells.map((x) => x.name)).size,
       sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: txs.filter(Boolean).length,
       formsInYear: f4All.length, since: cutoff, hasData: ins.length > 0 },

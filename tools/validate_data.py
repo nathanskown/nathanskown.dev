@@ -11,6 +11,7 @@ Exit code is 0 even when files were held back: a bad source should never stop th
 A non-zero exit means this script itself crashed; the workflows then publish nothing from that run (fail closed).
 """
 import json
+from functools import lru_cache
 import math
 import re
 import subprocess
@@ -72,6 +73,16 @@ def sec_links(rows, c, what):
         c.ok(u is None or (isinstance(u, str) and u.startswith(SEC_DOC)), f"{what} press-release link {u!r} is not an SEC filing")
 
 
+@lru_cache(maxsize=1)
+def _screen_units():
+    path = DATA / "finance/screener.json"
+    if not path.exists():
+        return {}
+    table = json.loads(path.read_text()).get("d", {})
+    return {s: cap * 1e6 / px for s, cap, px in zip(table.get("sym", []), table.get("mcap", []),
+            table.get("px", [])) if finite(cap) and finite(px) and px > 0 and cap > 0}
+
+
 def quote(d, c):
     sec_links(d.get("eightK"), c, f"{d.get('sym')} 8-K")
     q = d.get("quote") or {}
@@ -79,6 +90,12 @@ def quote(d, c):
     if q:
         c.ok(finite(q.get("price")) and q["price"] > 0, f"{d.get('sym')} price {q.get('price')}")
     st = d.get("stats") or {}
+    if finite(st.get("mcap")) and finite(q.get("price")) and q["price"] > 0:
+        shares = _screen_units().get(d.get("sym"))
+        if shares:
+            expected = shares * q["price"]
+            c.ok(abs(st["mcap"] - expected) <= max(1e6, expected * .03),
+                 f"{d.get('sym')} market cap disagrees with screener after adjusting for price")
     if finite(st.get("hi52")) and finite(st.get("lo52")):
         c.ok(st["hi52"] >= st["lo52"], f"{d.get('sym')} 52-week high below low")
 
@@ -332,6 +349,13 @@ def screener(d, c):
     etp = [s for s, nm in zip(tab.get("sym") or [], names) if re.search(r"\b(ETFs?|ETNs?|iShares|SPDR|ProShares)\b", nm or "")]
     c.ok(len(etp) <= 3, f"screener lists exchange-traded products as companies: {etp[:5]}")
     caps = [(v, s) for v, s in zip(tab.get("mcap") or [], tab.get("sym") or []) if finite(v)]
+    # Traded units must reproduce the screener cap at the same quote price.
+    # Multiple classes intentionally use a combined market cap.
+    mismatches = [s for s, p, sh, cap, kind in zip(tab.get("sym", []), px, tab.get("sh", []),
+                  tab.get("mcap", []), tab.get("capK", []))
+                  if kind not in ("all", "u", "x") and all(finite(v) for v in (p, sh, cap))
+                  and abs(p * sh - cap * 1e6) > max(1e6, cap * 2e4)]
+    c.ok(not mismatches, f"screener share units disagree with market cap: {mismatches[:5]}")
     wild = sorted(((v, s) for v, s in caps if v >= MAX_MCAP_M or v < 0), reverse=True)
     c.ok(not wild, "screener market caps of $6T or more: " + ", ".join(f"{s} ${v / 1e6:.1f}T" for v, s in wild[:4]))
 

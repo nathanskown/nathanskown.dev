@@ -672,6 +672,8 @@ def build(max_sets=9, force=False):
                 out_g[g] = out_g.get(g, 0.0) + float(v or 0)
             _gsets[key] = out_g
         return _gsets[key]
+    screen = (read("screener.json") or {}).get("d") or {}
+    units = dict(zip(screen.get("sym", []), zip(screen.get("capK", []), screen.get("sh", []))))
     for sym, cu in sorted(best.items()):
         if not held.get(cu):
             continue
@@ -681,6 +683,17 @@ def build(max_sets=9, force=False):
             h = hist.get(sym) or []
             if h and h[-1][0] < stale_before:  # filer stopped using the standard tag: don't trust an old count
                 h = []
+
+            kind, traded = units.get(sym, ("", None))
+            if kind in ("u", "x"):
+                h, class_so = [], None
+            elif traded and kind in ("adj", "ref") and h:
+                so_src[sym] = "screener"
+                scale = traded / h[-1][1] if h[-1][1] else 0
+                h = [(day, count * scale) for day, count in h] if scale else []
+            elif traded and not h and kind != "all":
+                so_src[sym] = "screener"
+                h = [(L, traded)]
 
             def so_at(p):
                 return class_so or _at(h, p)

@@ -7,7 +7,7 @@ window.NSKN = (() => {
   function preferred(){
     const saved=read('nskn.home');
     const request=new URL(location.href).searchParams.get('theme');
-    return modes.includes(saved)?saved:modes.includes(request)?request:'light';
+    return modes.includes(saved)?saved:modes.includes(request)?request:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
   }
   function apply(mode){
     root.dataset.home=mode;

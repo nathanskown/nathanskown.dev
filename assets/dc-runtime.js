@@ -85,7 +85,7 @@
     'bow cat dog cow bee fig jam mad mar nor pea pig rat rib rod rye sew sir tan tub vet wax wig zoo ben bud cab cub dam den dew dye ear elf elm era eve fan fat fee gum gun guy hay hen hip hop hug kit lid lip mat mop mud net nod oat orb pit rim rug sap sip sow spy sub tad tar toe tow urn vow wag war wax yak yam ant ash axe bag ban bay bog bun cab cop cry cup dig dim dip dry dub dud ebb elk fad fig fir fit fur gag gel gig gin gnu gut hem hid hog hut ivy jab jar jaw jay jog joy keg kid lab lap lax led lee leg lie log mob mod mow mug nap net nil nip nun oar oat ore owl pal paw pea pew pup rag rap rid rob rot rub rum sag sew shy sin sip sob sod sue tab tan ten tic tug van vat vow wad wan wed wit woe yap yew zag zap').split(' ').reduce(function (o, w) { o[w] = 1; return o; }, {});
   F.firm = function (name) {
     if (name === null || name === undefined) return name;
-    var raw = String(name).replace(/\s*\/[A-Za-z]{2,4}\/?\s*$/, '');   // SEC state suffix: "HEXCEL CORP /DE/"
+    var raw = F.cleanName(name).replace(/\s*\/[A-Za-z]{2,4}\/?\s*$/, '');   // SEC state suffix: "HEXCEL CORP /DE/"
     if (!/[A-Za-z]/.test(raw)) return raw;
     var allCaps = raw === raw.toUpperCase();
     var out = raw.split(/(\s+)/).map(function (tok, i, all) {
@@ -158,7 +158,8 @@
   F.sess = function (ts, lower) {
     if (!ts) return '';
     var d = new Date(ts * 1000), m = F.mkt();
-    if (m.state === 'open' && F.nyDate(d) === m.today) return '';
+    var local = F.nyParts(d);
+    if (local.mins < F.closeMins(local.iso) || (m.state === 'open' && local.iso === m.today)) return '';
     var s = d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' }) + ' close';
     return lower ? s : s.toUpperCase();
   };
@@ -497,6 +498,70 @@
     }
   });
 
+  // Price and shares must refer to the same traded unit. Share one screener
+  // request between quote, ownership and valuation calculations.
+  var basisRequest;
+  F.basis = function (sym) {
+    if (!basisRequest) basisRequest = window.DC.load('/data/finance/screener.json').then(function (s) { return s.d; }, function () { return null; });
+    return basisRequest.then(function (d) {
+      var i = d ? d.sym.indexOf(sym) : -1;
+      if (i < 0) return { shares:null, kind:'unknown' };
+      var kind = d.capK[i], sh = d.sh[i], px = d.px[i], cap = d.mcap[i] * 1e6;
+      if (kind === 'all' && px > 0) sh = cap / px;
+      if (kind === 'u' || kind === 'x' || !(sh > 0 && px > 0 && cap > 0) ||
+          Math.abs(px * sh - cap) > Math.max(1e6, cap * .02)) sh = null;
+      return {shares:sh, kind:kind};
+    });
+  };
+  F.ownership = function (o, b) {
+    if (!o || !o.tiles) return o;
+    var so = b.shares, old = o.so, trend = o.trend || [];
+    if (b.kind === 'all' || (old && so && b.kind !== 'adj' && b.kind !== 'ref')) return o;
+    if (old && so && Math.abs(old / so - 1) < .05) return o;
+    var ratio = old && so ? old / so : null;
+    var pct = function (n, den) { return den && n != null ? n / den * 100 : null; };
+    var top = o.top25 || o.top || [], pass = o.passive || {}, t = o.tiles;
+    o.so = so;
+    o.soSrc = so ? "screener" : null;
+    o.soNote = so ? 'Based on the latest Screener share count.' : 'Share count unavailable.';
+    o.soAsOf = null;
+    trend.forEach(function (a,i) {
+      a.so = i === trend.length-1 ? so : ratio && a.so ? a.so / ratio : null;
+      a.inst = pct(a.shares,a.so);
+    });
+    var last = trend[trend.length-1], prev = trend[trend.length-2];
+    t.inst = last ? last.inst : null;
+    t.instChg = prev && prev.inst != null && t.inst != null ? t.inst-prev.inst : null;
+    function sum(n) { return pct(top.slice(0,n).reduce(function (v,h) { return v+h.sh; },0),so); }
+    t.top10 = sum(10); t.top25 = top.length > 10 ? sum(25) : null;
+    [o.top,o.top25,pass.families].forEach(function (list) {
+      (list || []).forEach(function (h) { h.pct = pct(h.sh,so); });
+    });
+    (pass.trend || []).forEach(function (a) {
+      var point = trend.find(function (v) { return v.p === a.p; });
+      a.pct = pct(a.sh,point && point.so);
+    });
+    var pt = (pass.trend || []).slice(-1)[0];
+    t.passive = pt ? pt.pct : null;
+    o.mix = {Index:t.passive, 'Active / other':t.inst != null && t.passive != null ? t.inst-t.passive : null};
+    // Old files only store rounded percentages for these fields.
+    o.styleMix = []; o.read = '';
+    return o;
+  };
+  F.cleanName = function (v) { return String(v || '').replace(/&amp;/gi,'&').replace(/\\+\s*$/,'').trim(); };
+  F.safeTrades = function (i, px) {
+    if (!i) return i;
+    var out = Object.assign({},i);
+    out.rows = (i.rows || []).map(function (x) {
+      var z = Object.assign({},x,{name:F.cleanName(x.name),role:F.cleanName(x.role)});
+      if (x.foreign || (['P','S'].includes(x.code) && (!px || !x.price || x.price > px*5 || x.price < px/5))) {
+        z.price = z.value = null; out.net = null; out.unverified = true;
+      }
+      return z;
+    });
+    return out;
+  };
+
   window.DC = {
     tickers: tickers,
     /* fetch one data file; ?v= changes every 5 minutes so browsers don't hold stale copies */
@@ -505,6 +570,10 @@
       return fetch(path + (path.indexOf('?') < 0 ? '?' : '&') + 'v=' + v).then(function (r) {
         if (!r.ok) throw new Error(r.status + ' ' + path);
         return r.json();
+      }).then(function (data) {
+        if (path.indexOf('/ownership/') >= 0 && data.sym && data.tiles)
+          return F.basis(data.sym).then(function (basis) { return F.ownership(data,basis); });
+        return data;
       });
     },
     /* Core-ticker quote files are built once a night, so on their own they show the previous close as if it were

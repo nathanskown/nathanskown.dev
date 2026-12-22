@@ -162,7 +162,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}">
 <section class="t-panel" aria-label="Not tracked"><div class="t-pb" style="padding: 22px">
-<div class="hi" style="font-size: 16px">{{missingText}}</div>
+<h1 class="hi" style="font-size: 16px">{{missingText}}</h1>
 <div class="dim" style="font-size: var(--fs); margin-top: 6px">{{missingNote}}</div>
 </div></section>
 </sc-if>
@@ -487,8 +487,15 @@ class Component extends DCLogic {
     var self = this;
     var core = (idx || (this.state || {}).index || { tickers: [] }).tickers.some(function (t) { return t.sym === sym; });
     if (core) {  // core watch list: built nightly, loads instantly
-      DC.load('/data/finance/earnings.json').then(function (e) { self.setState({ earnFeedDown: !!(e && e.feed && e.feed.ok === false) }); }, function () {});
+      DC.load('/data/finance/earnings.json').then(function (e) { self.setState({ earnFeedDown: !e || !!(e.feed && e.feed.ok === false) }); }, function () { self.setState({ earnFeedDown: true }); });
       DC.load('/data/finance/quotes/' + encodeURIComponent(sym) + '.json').then(function (q) {
+        if (!q.own || q.own.inst != null) return q;
+        return DC.load('/data/finance/ownership/' + encodeURIComponent(sym) + '.json').then(function (o) {
+          q.own = Object.assign({}, q.own, o.tiles, { trend: o.trend.map(function (p) { return p.inst; }), read: o.read });
+          return q;
+        }, function () { return q; });
+      }).then(function (q) {
+        if ((self.state || {}).sym !== sym) return;
         // show the nightly file at once, then replace its price with a live one (the file is last night's close)
         self.setState({ q: Object.assign({}, q, { liveChecking: true }), notTracked: null });
         DC.overlayLive(q).then(function (lq) {
@@ -515,17 +522,18 @@ class Component extends DCLogic {
         cik ? soft(api('part=filings&cik=' + cik)) : null,
         soft(DC.load('/data/finance/ownership/index.json')).then(function (ix) { return ix && ix.all && ix.all.indexOf(sym) < 0 ? null : soft(DC.load('/data/finance/ownership/' + encodeURIComponent(sym) + '.json')); }),
         soft(DC.load('/data/finance/earnings.json')),
-        soft(DC.load('/data/finance/members.json'))
+        soft(DC.load('/data/finance/members.json')), F.basis(sym)
       ]).then(function (res) {
         if ((self.state || {}).sym !== sym) return;
         var P = res[0], Fn = res[1], Fl = res[2], O = res[3], E = res[4], M = res[5] || {};
         if (!P || !P.quote) { self.setState({ loading: null, notTracked: sym, notFoundWhy: hit ? 'price' : 'unknown' }); return; }
-        var q = P.quote, price = q.price, so = Fn && Fn.shares, dil = Fn && Fn.diluted;
-        var capShares = so && dil ? Math.max(so, dil) : (so || dil);  // multi-class filers list one class on the cover
+        var q = P.quote, price = q.price, so = Fn && Fn.shares;
+        var capShares = res[6].shares;
+        if (res[6].kind !== "all") so = capShares;
         var mcap = price && capShares ? price * capShares : null;
-        var pe = Fn && Fn.epsTTM > 0 && price ? price / Fn.epsTTM : (Fn && Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null);
+        var pe = ['adj','ref','u','x','unknown'].includes(res[6].kind) ? null : Fn && Fn.epsTTM > 0 && price ? price / Fn.epsTTM : (Fn && Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null);
         var up = ((E || {}).upcoming || []).filter(function (x) { return x.sym === sym; })[0] || null;
-        var feedDown = !!(E && E.feed && E.feed.ok === false);
+        var feedDown = !E || !!(E.feed && E.feed.ok === false);
         var own = O && O.tiles ? { period: O.period, inst: O.tiles.inst, instChg: O.tiles.instChg, holders: O.tiles.holders, holdersChg: O.tiles.holdersChg,
           trend: (O.trend || []).map(function (t) { return t.inst; }), buyers: (O.buyers || []).slice(0, 3), sellers: (O.sellers || []).slice(0, 3), buyersActive: O.buyersActive, sellersActive: O.sellersActive,
           read: O.read, passive: O.tiles.passive } : null;
@@ -535,7 +543,7 @@ class Component extends DCLogic {
           sym: sym, earnFeedDown: feedDown, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (Fl && Fl.sic) || null,
           updated: P.updated, liveOverlay: true, quote: q, charts: P.charts, ytd: P.ytd, y1: P.y1, news: P.news,
           stats: { mcap: mcap, pe: pe, divYield: P.stats.divYield, divSpecial: P.stats.divSpecial, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
-            shares: so, sharesAsOf: Fn ? Fn.sharesAsOf : null, epsTTM: Fn ? Fn.epsTTM : null },
+            shares: so, sharesAsOf: res[6].kind === "all" && Fn ? Fn.sharesAsOf : null, epsTTM: Fn && !["adj","ref","u","x","unknown"].includes(res[6].kind) ? Fn.epsTTM : null },
           fin: Fn ? Fn.fin : [], insider: Fl ? Fl.insider : { rows: [] }, holders5: Fl ? Fl.holders5 : [], eightK: Fl ? Fl.eightK : [],
           index: [{ name: 'S&P 500', member: inIdx('sp500') }, { name: 'S&P MidCap 400', member: inIdx('sp400') }, { name: 'S&P SmallCap 600', member: inIdx('sp600') }]
             .concat([{ name: 'Russell 1000', member: (M.r1000 || []).length ? inIdx('r1000') : null }, { name: 'Russell 2000', member: (M.r2000 || []).length ? inIdx('r2000') : null }]),
@@ -652,7 +660,13 @@ class Component extends DCLogic {
       for (var bi = 1; bi < ts.length; bi++) { var kd = new Date(ts[bi] * 1000), kk = keyOf(kd); if (kk !== prevKey) { bounds.push(bi); prevKey = kk; } }
       var stepN = Math.max(1, Math.ceil(bounds.length / 5));
       if (cur === '6M' || cur === '1Y' || cur === 'YTD') stepN = [1, 2, 3, 6].filter(function (n) { return bounds.length / n <= 6; })[0] || 6;
-      xLabels = bounds.filter(function (b, n) { return n % stepN === 0; }).map(function (b) {
+      var lastTick = -1, narrowChart = window.innerWidth < 600;
+      xLabels = bounds.filter(function (b, n) {
+        var pos = b / (ts.length - 1);
+        if (n % stepN || pos - lastTick < (narrowChart ? .35 : lastTick < .06 || pos > .94 ? .28 : .19)) return false;
+        lastTick = pos;
+        return true;
+      }).map(function (b) {
         var pct = b / (ts.length - 1) * 100;
         return { t: fmtTick(new Date(ts[b] * 1000)), st: 'position: absolute; top: 0; white-space: nowrap; left: ' + pct.toFixed(2) + '%; transform: translateX(' + (pct < 6 ? '0' : pct > 94 ? '-100%' : '-50%') + ')' };
       });
@@ -707,7 +721,7 @@ class Component extends DCLogic {
       return p.slice(1).concat(p.slice(0, 1), suf).join(' ');
     };
     var dayY = function (iso) { return iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; };
-    var I = Q.insider || { rows: [] };
+    var I = F.safeTrades(Q.insider, Q.quote.price) || { rows: [] };
     var norm = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\b(INC|CORP|CORPORATION|CO|LTD|PLC|HOLDINGS|THE)\b/g, '').replace(/\s+/g, ' ').trim(); };
     // a company's filing list also holds 13D/Gs it filed about stakes in other companies: those are not its holders
     var isIssuer = function (f) { return !!norm(Q.name) && norm(f) === norm(Q.name); };
@@ -722,7 +736,7 @@ class Component extends DCLogic {
     // no Form 4 data at all reads as "—", never as a $0 net or 0 sales
     var insNone = I.hasData === false || (I.hasData === undefined && !(I.rows || []).length && !I.sales && !I.buyers);
     var insTiles = [
-      { k: 'Net open-market, 12 mo', v: insNone ? '—' : (I.net ? F.money(I.net) : '$0'), color: (I.net || 0) > 0 ? UP : ((I.net || 0) < 0 ? DN : '#FFD89D') },
+      { k: 'Net open-market, 12 mo', v: insNone || I.unverified ? '—' : (I.net ? F.money(I.net) : '$0'), color: (I.net || 0) > 0 ? UP : ((I.net || 0) < 0 ? DN : '#FFD89D') },
       { k: 'Buyers / sellers, 12 mo', v: insNone ? '—' : (I.buyers || 0) + ' / ' + (I.sellers || 0), color: '#FFD89D' },
       { k: 'Open-market sales', v: insNone ? '—' : String(I.sales || 0), color: '#FFD89D' },
       { k: 'Sales under 10b5-1 plans', v: insNone ? '—' : (I.planSales || 0) + ' of ' + (I.sales || 0), color: '#FFD89D' }
@@ -798,8 +812,8 @@ class Component extends DCLogic {
       indexes: idxRows, idxNote: idxNote, passiveText: O && O.passive !== undefined ? F.n(O.passive, 1) + '%' : '—',
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
-      nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Not scheduled yet',
-      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'Nasdaq’s calendar is not responding, so a date may be missing' : 'Dates appear about two weeks ahead'),
+      nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : (Q.earnFeedDown || st.earnFeedDown ? 'Calendar unavailable' : 'Not scheduled yet'),
+      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'The calendar is incomplete, so a date may be missing' : 'Dates appear about two weeks ahead'),
       nextEst: N && N.est !== null ? F.usd(N.est, 2) : '—', nextN: N && N.nEst ? String(N.nEst) : '—',
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })
