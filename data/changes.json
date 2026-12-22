@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-22T20:24:45+00:00",
+ "updated": "2026-12-22T20:30:20+00:00",
  "items": [
+  {
+   "at": "2026-12-22T20:29:36+00:00",
+   "msg": "Fix wrong and missing data found in the site review (#241)"
+  },
   {
    "at": "2026-12-22T20:24:19+00:00",
    "msg": "Redrawn: playtest fixes for help text, archive link, captions and windows"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-18T22:00:02+00:00",
    "msg": "Redrawn: new six-look art for all 196 albums"
-  },
-  {
-   "at": "2026-12-18T20:24:50+00:00",
-   "msg": "Dingers Career: once-a-career scenes, real story setups, fewer repeats"
   }
  ]
 }
