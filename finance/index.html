@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/finance.css?v=30be4a08">
 <script>document.documentElement.className+=' js'</script>
 <style>.dc-pre{max-width:980px;margin:0 auto;padding:20px 16px 40px;min-height:0}.dc-pre h1{font-family:'VT323',ui-monospace,monospace;font-size:40px;font-weight:400;color:var(--hi);margin:0 0 6px}.dc-pre h2{font-size:var(--fs-md);color:var(--hi);margin:22px 0 6px;letter-spacing:calc(.08em*var(--ls,1));text-transform:uppercase}.dc-pre p,.dc-pre li{margin:4px 0}.dc-pre ul{padding-left:18px}.dc-nav a{display:inline-block;padding:10px 12px 10px 0}.dc-pre table{width:100%;max-width:560px}.dc-pre td,.dc-pre th{padding:4px 12px 4px 0;text-align:left;font-weight:400}.dc-pre .r{text-align:right}.js .dc-pre{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;min-height:0;padding:0}</style>
-<link rel="stylesheet" href="/assets/interior.css?v=1b6d4659">
+<link rel="stylesheet" href="/assets/interior.css?v=2793bced">
 <script src="/assets/appearance.js?v=c324060d"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
 </head>
@@ -373,7 +373,7 @@ class Component extends DCLogic {
       curveNote: join(C.date ? 'U.S. Treasury official close, ' + F.day(C.date) + ' · can differ from the live 10Y tile · change vs prior Treasury day · dashed = ' + F.day(C.monthAgoDate) : 'U.S. Treasury par curve', secAs('curve') ? 'last good ' + secAs('curve') : ''),
       earnDays: earnDays, headlines: headlines, watch: watch,
       dashErr: !!st.dashboardErr && !D.updated, macroErr: !!st.macroErr && !M.updated,
-      earnMsg: (!!st.earningsErr && !E.updated) || (!!E.updated && !earnDays.length),
+      earnMsg: (!!st.earningsErr && !E.updated) || (!!E.updated && (!earnDays.length || (E.feed && E.feed.ok === false))),
       earnMsgText: st.earningsErr && !E.updated ? 'The earnings calendar could not be loaded right now. Refresh the page to try again.' : E.feed && E.feed.ok === false ? 'Nasdaq’s earnings calendar is not responding, so upcoming reports may be missing here.' + (E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : '') : 'No S&P 500 reports are scheduled in the calendar data yet.'
     };
   }

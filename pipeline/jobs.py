@@ -916,19 +916,30 @@ def earnings(mem, live=False):
     qend, label = _season(d0)
     start, end = qend + timedelta(days=8), qend + timedelta(days=80)
     cache = read("earnings_cache.json", {}) or {}
+    # Missing responses are different from confirmed empty trading days. Older
+    # caches stored both as [], so recheck ambiguous dates once on a daily run.
+    saved = cache.get("days", {})
+    retry = set(cache.get("retryDates", []))
+    if "retryDates" not in cache:
+        retry.update(k for k, rows in saved.items() if not rows)
     days, got, failed = {}, 0, 0
     day = start
     while day <= max(end, d0 + timedelta(days=14)):
         if day.weekday() < 5:
             key = ds(day)
             fresh_needed = day >= d0 - timedelta(days=1) if live else (
-                day >= d0 - timedelta(days=3) or _eps_missing(cache.get("days", {}).get(key), sp, day, d0))
-            if key in cache.get("days", {}) and not fresh_needed:
-                days[key] = cache["days"][key]
+                day >= d0 - timedelta(days=3) or key in retry or _eps_missing(saved.get(key), sp, day, d0))
+            if key in saved and not fresh_needed:
+                days[key] = saved[key]
             else:
                 rows = attempt(f"nasdaq earnings {key}", mi.earnings_day, key, default=None)
                 got, failed = got + (rows is not None), failed + (rows is None)
-                days[key] = rows if rows is not None else cache.get("days", {}).get(key, [])
+                if rows is None:
+                    retry.add(key)
+                    days[key] = saved.get(key, [])
+                else:
+                    retry.discard(key)
+                    days[key] = rows
         day += timedelta(days=1)
     # the source is down when not one date came back this run: the pages then say so instead of "none scheduled"
     down = failed > 0 and got == 0
@@ -1025,7 +1036,7 @@ def earnings(mem, live=False):
             per_day[x["date"]].append({**x, "sector": sect.get(x["sym"])})
     themes = headline_themes()
     sec.save_releases()
-    write("earnings_cache.json", {"days": {k: v for k, v in days.items()}, "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok})
+    write("earnings_cache.json", {"days": days, "retryDates": sorted(retry.intersection(days)), "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok})
     all_cal = [x for v in days.values() for x in v]
     out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
            # reported / total use the same base (S&P 500 members); scheduled = members with a date on this season's calendar

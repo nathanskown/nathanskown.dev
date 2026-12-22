@@ -103,7 +103,7 @@ def test_earnings_feed_down():
     files = {"earnings_cache.json": {"days": {"2026-12-17": [dict(row)]}, "movesV": 2, "lastOk": "2026-12-17T15:00:00+00:00"}}
     asked = []
 
-    def down(day):
+    def down(*args):
         raise RuntimeError("timed out")
 
     def up(day):
@@ -128,6 +128,25 @@ def test_earnings_feed_down():
         out = files["earnings.json"]
         check("2026-12-17" in asked and out["feed"]["ok"] and not out["pending"] and out["progress"]["reported"] == 1,
               "once the source answers, the missed day is asked for again and its result is filled in")
+        # No previously scheduled row: an empty fallback must survive an hourly
+        # refresh as a retry, then become a real result on the next daily run.
+        files["earnings_cache.json"] = {"days": {}, "retryDates": []}
+        jobs.mi.earnings_day = down
+        jobs.earnings({"sp500": ["MU"]})
+        jobs.mi.earnings_day = up
+        jobs.earnings({"sp500": ["MU"]}, live=True)
+        asked.clear()
+        jobs.earnings({"sp500": ["MU"]})
+        check("2026-12-17" in asked and files["earnings.json"]["progress"]["reported"] == 1,
+              "an outage before a first reading is repaired after service returns")
+        asked.clear()
+        jobs.earnings({"sp500": ["MU"]})
+        check("2026-12-16" not in asked and "2026-12-17" not in asked,
+              "confirmed empty and complete dates stop retrying")
+        files["earnings_cache.json"] = {"days": {"2026-12-17": []}}
+        asked.clear()
+        jobs.earnings({"sp500": ["MU"]})
+        check("2026-12-17" in asked, "legacy empty dates get a recovery check")
     finally:
         for k, v in keep.items():
             setattr(jobs, k, v)

@@ -335,6 +335,19 @@ html.modern .t .s-game:has(.s-res){display:grid;grid-template-columns:60px minma
 html.modern .t .s-game .o a,html.modern .t .tick,html.modern .t td a[href*="/finance/ir"]{display:inline-flex;min-width:44px;min-height:44px;align-items:center}
 html.modern [aria-label="Playoff odds"] .s-team,html.modern [aria-label="Playoff odds"] th .dim{vertical-align:middle}
 html.modern .t .dash-main section[aria-label="Selected index chart"]{min-height:0;align-self:flex-start}
+/* Make the illustration part of the title row so taller clues push the description down. */
+@media(min-width:561px){
+  html.modern .mx a.tile{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr auto}
+  html.modern .mx a.tile>*{grid-column:1/-1}
+  html.modern .mx a.tile :is(.tile-cl,.tile-viz){position:static;grid-area:2/2;align-self:center}
+  html.modern .mx a.tile .tile-t{grid-area:2/1;align-self:center;overflow-wrap:anywhere}
+  html.modern .mx a.tile .tile-chips{align-self:start;margin-top:0}
+}
+@supports(grid-template-rows:subgrid){
+  @media(min-width:701px){
+    html.modern .mx .tiles a.tile{grid-row:span 5;grid-template-rows:subgrid}
+  }
+}
 html.modern .mx .tile-top>span:first-child{display:none}
 html.modern .mx .tile-top .k{letter-spacing:normal}
 html.modern #compact-tools{display:flex;justify-content:flex-end;padding:0 12px;border-bottom:1px solid var(--edge)}

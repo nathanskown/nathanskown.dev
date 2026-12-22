@@ -343,6 +343,7 @@ class Component extends DCLogic {
       .filter(function (x) { return !isIssuer(x.filer); })
       .filter(function (x) { var k = fkey(x.filer) || x.url; if (seen5[k]) return false; seen5[k] = 1; return true; })
       .slice(0, 5).map(function (x) { return { n: x.filer ? F.firm(x.filer) : 'Filer not named in the SEC header', d: ' · ' + dayY(x.date), f: x.form.replace('SCHEDULE ', ''), c: x.activist ? '#ff9a56' : HI }; });
+    var calendarDown = !S.E || (S.E.feed && S.E.feed.ok === false);
     var nx = (Q && Q.next) || ((S.E || {}).upcoming || []).filter(function (x) { return x.sym === sym; })[0];
     var st = (Q && Q.stats) || {};
     // last results release: the newest 8-K with item 2.02 (results of operations), from SEC filings
@@ -350,7 +351,7 @@ class Component extends DCLogic {
     var kv = [
       { k: 'Price', v: px ? F.usd(px) + (px ? ' · ' + (Q && Q.quote && Q.quote.price === px && Q.quote.time ? (Q.liveOverlay ? 'latest, ' : 'close ') + F.day(Q.quote.time) : 'close before ' + F.day(O.updated)) : '') : NA }, { k: 'Market cap', v: mcap ? F.money(mcap, 1) : NA },
       { k: 'P/E (TTM)', v: okNum(st.pe, 0.5, 500) ? F.n(st.pe, 1) + 'x' : NA }, { k: '52-week range', v: st.hi52 ? F.n(st.lo52, 2) + '–' + F.n(st.hi52, 2) : (Q && Q.quote && Q.quote.hi52 ? F.n(Q.quote.lo52, 2) + '–' + F.n(Q.quote.hi52, 2) : NA) },
-      { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.when ? ' ' + nx.when : '') + (F.reportPassed(nx.date, nx.when) ? ' · reported, results pending' : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) + ' (Nasdaq consensus)' : '') : lastRep ? 'Not announced yet · last reported ' + dayY(lastRep) : 'Not announced yet' },
+      { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.when ? ' ' + nx.when : '') + (F.reportPassed(nx.date, nx.when) ? ' · reported, results pending' : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) + ' (Nasdaq consensus)' : '') : (calendarDown ? 'Calendar unavailable' : 'Date not listed') + (lastRep ? ' · last reported ' + dayY(lastRep) : '') },
       { k: 'Indexes', v: (idxNames.length ? idxNames.join(', ') : NA) + ((M.r1000 || []).length && (M.r2000 || []).length ? '' : ' (Russell membership unavailable right now)') }
     ];
     var peerRows = ((Q && Q.peerRows) || []).slice(0, 6).map(function (p) {

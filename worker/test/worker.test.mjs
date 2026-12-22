@@ -39,7 +39,7 @@ test("cron -> workflow jobs, same as the workflow files", () => {
   assert.deepEqual(due("2026-11-30T21:07:00Z"), ["refresh-finance.yml:market fed"]);
   assert.deepEqual(due("2026-11-30T22:07:00Z"), []);                       // weekday 22:07: nothing
   assert.deepEqual(due("2026-11-30T11:17:00Z"), ["refresh-finance.yml:daily screener notes fed"]);
-  assert.deepEqual(due("2026-11-30T14:17:00Z"), ["refresh-sports.yml:live"]);
+  assert.deepEqual(due("2026-11-30T14:17:00Z"), ["refresh-finance.yml:macro", "refresh-sports.yml:live"]);
   assert.deepEqual(due("2026-11-30T03:17:00Z"), ["refresh-sports.yml:live"]);
   assert.deepEqual(due("2026-11-30T09:17:00Z"), ["refresh-sports.yml:live"]);
   assert.deepEqual(due("2026-11-30T08:17:00Z"), []);
@@ -127,7 +127,7 @@ test("error answers: short codes, cache times", () => {
   assert.equal(errorCode("HTTP 429 https://data.sec.gov/..."), "rate_limited");
   assert.equal(errorCode("request budget used up"), "rate_limited");
   assert.equal(errorCode("TypeError: something"), "upstream_unavailable");
-  assert.equal(errorTtl(404), 300);
+  assert.equal(errorTtl(404), 60);
   assert.equal(errorTtl(502), 60);
   assert.equal(errorTtl(400), 0);
 });
@@ -259,13 +259,13 @@ test("part=lite: one Yahoo call, small answer", async () => {
   assert.match(res.headers.get("cache-control"), /max-age=120/);
 });
 
-test("unknown symbol: short code, cached 5 min, no upstream address", async () => {
+test("unknown symbol: short code, cached 1 min, no upstream address", async () => {
   globalThis.fetch = async () => new Response("{}", { status: 404 });
   const res = await handleQuote(new Request("https://nathanskown.dev/api/quote?part=lite&sym=ZZZZZ"), ctx);
   const txt = await res.text();
   assert.equal(res.status, 404);
   assert.equal(txt, '{"error":"unknown_symbol"}');
-  assert.match(res.headers.get("cache-control"), /max-age=300/);
+  assert.match(res.headers.get("cache-control"), /max-age=60/);
 });
 
 test("filings: SEC refusing everything stays under 50 outbound requests", async () => {
