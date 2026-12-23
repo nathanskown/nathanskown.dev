@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T16:57:35+00:00",
+ "updated": "2026-12-23T17:11:34+00:00",
  "items": [
+  {
+   "at": "2026-12-23T17:11:01+00:00",
+   "msg": "Add private sync to the study tool"
+  },
   {
    "at": "2026-12-23T16:56:57+00:00",
    "msg": "Add the CFA Level II study tool at /study/"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T06:55:40+00:00",
    "msg": "Show the digest sign-up as one small banner on the Sports landing view"
-  },
-  {
-   "at": "2026-12-23T06:51:30+00:00",
-   "msg": "Add a contact form, move the digest sign-up to Sports, credit Claude, ChatGPT and Grok"
   }
  ]
 }
