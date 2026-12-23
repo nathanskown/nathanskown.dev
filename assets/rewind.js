@@ -98,8 +98,8 @@ function teamSeason(r){
  .strip:focus-within{outline:2px solid var(--accent);outline-offset:4px}
  a{font-weight:650;text-decoration:none;color:var(--ink)}
  @media(prefers-reduced-motion:no-preference){.animate i{animation:grow .44s ease-out both;transform-origin:bottom}.animate .loss{transform-origin:top}@keyframes grow{from{transform:scaleY(0)}}}
- @media(max-width:640px){h3{font-size:18px}.row{font-size:14px}}
- </style><div class="row"><h3>Season margins</h3><a></a></div>
+ @media(max-width:640px){h2{font-size:18px}.row{font-size:14px}}
+ </style><div class="row"><h2>Season margins</h2><a></a></div>
  <div class="strip ${NSKN.motion.paused()?'':'animate'}">${margins.map(v=>`<div class="slot"><i class="${v<0?'loss':''}" style="height:${Math.max(2,Math.abs(v)/peak*46)}%"></i></div>`).join('')}<input type="range" min="0" max="${n-1}" value="${n-1}" aria-label="Explore completed games"></div>
  <div class="row caption"><span></span><span>Wins above · Losses below</span></div>`);
  if(!root)return;

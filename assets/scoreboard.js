@@ -63,7 +63,7 @@ function scoreFlows(c){
   const key=JSON.stringify([id,scores,e.detail,teams.map(t=>t.lines),!!state.models?.[lg]?.teams]);
   if(!host.bound){host.addEventListener('click',ev=>ev.stopPropagation());host.bound=true}
   const root=Extra.root(host,key,`<style>
-  :host{cursor:auto}summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:38px;font-size:14px;font-weight:600;color:var(--accent)}
+  :host{cursor:auto}summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:44px;font-size:14px;font-weight:600;color:var(--accent)}
   summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:20px;margin-left:auto}details[open] summary:after{content:'−'}
   summary span{color:var(--sub);font-weight:450}
   article{padding:12px 16px 16px;background:color-mix(in srgb,var(--ink) 4%,var(--paper));border-radius:12px;margin:2px 0 12px}

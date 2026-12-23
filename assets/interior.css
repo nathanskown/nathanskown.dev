@@ -823,6 +823,7 @@ html.modern body .mx .clues{background:none;border:0;padding:0}
  html.modern body .t .sb{gap:0 12px;grid-template-columns:minmax(0,1fr) 104px;padding:8px 0}
  html.modern body .t .sb>.s-line{grid-template-columns:minmax(0,1fr) 40px;min-height:32px!important}
  html.modern body .t .sb>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) 40px}
+ html.modern body .t .sb:not(.is-live,.is-final)>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) 0}
  html.modern body .t .sb :is(.s-team,.s-line>:last-child){font-size:var(--fs-lg)!important}
  html.modern body .mx .mx-hero{padding:20px 0 16px}
  html.modern body .mx .mx-kicker{margin-bottom:10px}

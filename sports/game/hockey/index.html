@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="/assets/sports.css?v=c0b84e4e">
 <script>document.documentElement.className+=' js'</script>
 <style>.dc-pre{max-width:980px;margin:0 auto;padding:20px 16px 40px;min-height:0}.dc-pre h1{font-family:'VT323',ui-monospace,monospace;font-size:40px;font-weight:400;color:var(--hi);margin:0 0 6px}.dc-pre h2{font-size:var(--fs-md);color:var(--hi);margin:22px 0 6px;letter-spacing:calc(.08em*var(--ls,1));text-transform:uppercase}.dc-pre p,.dc-pre li{margin:4px 0}.dc-pre ul{padding-left:18px}.dc-nav a{display:inline-block;padding:10px 12px 10px 0}.dc-pre table{width:100%;max-width:560px}.dc-pre td,.dc-pre th{padding:4px 12px 4px 0;text-align:left;font-weight:400}.dc-pre .r{text-align:right}.js .dc-pre{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;min-height:0;padding:0}</style>
-<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<link rel="stylesheet" href="/assets/interior.css?v=433cdfa0">
 <script src="/assets/appearance.js?v=a04ada97"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
 </head>
@@ -325,7 +325,7 @@ class Component extends DCLogic {
           }).filter(function (t) { return t.rows.length; }),
           csv: function () { saveCsv('nba-threes-' + gid + '.csv', ['player', 'team', 'minutes', 'expected_3pa', 'expected_3pm', 'p_1plus', 'p_2plus', 'p_3plus', 'p_4plus', 'p_5plus'],
             mineT.map(function (r) { var pm = BP.pmf[r.band]; return [r.player, r.team, r.min.toFixed(1), r.a3.toFixed(2), r.mean.toFixed(2), tailT(pm, 1).toFixed(3), tailT(pm, 2).toFixed(3), tailT(pm, 3).toFixed(3), tailT(pm, 4).toFixed(3), tailT(pm, 5).toFixed(3)]; })); },
-          note: 'Expected makes = projected minutes × his three-point attempts per minute × how many threes this opponent allows × his make rate, each pulled toward the league when his sample is small. Minutes are scaled so the players expected to dress add up to 240, and anyone ruled out or doubtful is left off. The chances (1+ to 5+, or exactly) come from how players with similar projections actually finished in past seasons. No betting lines are used. See the Track record page for how these have held up.' };
+          note: 'Expected makes = projected minutes × his three-point attempts per minute × how many threes this opponent allows × his make rate, each pulled toward the league when his sample is small. Minutes are scaled so the players expected to dress add up to 240, and anyone ruled out or doubtful is left off. The chances (1+ to 5+, or exactly) come from how players with similar projections actually finished in past seasons. See the Track record page for how these have held up.' };
       }
     }
     var sg = { has: false }, NP = lg === 'nhl' ? S.nhlp : null;

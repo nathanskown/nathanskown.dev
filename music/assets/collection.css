@@ -51,7 +51,7 @@ html.modern #collection #badges .won svg{color:var(--prize,#995212);filter:drop-
 #badges button:nth-child(4){--prize:#488129}
 #badges button:nth-child(5){--prize:#365bbe}
 #badges button:nth-child(6){--prize:#b22f69}
-.hub-credits summary{cursor:pointer;font-weight:600}
+.hub-credits summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;box-sizing:border-box}
 .hub-credits{margin-bottom:24px}
 @media(max-width:740px){
  #collection summary{padding:18px 14px;gap:12px}
