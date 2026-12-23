@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T17:39:19+00:00",
+ "updated": "2026-12-23T17:48:02+00:00",
  "items": [
+  {
+   "at": "2026-12-23T17:47:33+00:00",
+   "msg": "Esc closes the search window in one press"
+  },
   {
    "at": "2026-12-23T17:38:49+00:00",
    "msg": "Search, game card, IR case study and the unfinished site ideas"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T07:11:53+00:00",
    "msg": "Zombie Tower: lighten the darkest floors on computers so the characters read"
-  },
-  {
-   "at": "2026-12-23T07:03:17+00:00",
-   "msg": "IR view call list: compare a stock with its own industry; keep investor acronyms in capitals"
   }
  ]
 }
