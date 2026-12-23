@@ -943,6 +943,1125 @@
      ]
     }
    ]
+  },
+  {
+   "id": "equity-09",
+   "topic": "equity",
+   "title": "Kestwick Tea in three stages",
+   "text": [
+    "Kestwick Tea sells bottled tea in Asia and Europe. It listed eight years ago and has paid a dividend every year since. Farah Benning values it for a growth fund whose rules bar the purchase of any stock priced above the fund's own estimate.",
+    "## The forecast",
+    "Benning thinks that a single growth rate would be wrong for Kestwick. Sales are growing quickly as it enters new countries. That should slow down as rivals follow, and in the end the company should grow no faster than the economy. She uses three stages, shown in Exhibit 1. Growth in the middle stage falls in one step, then falls again to the final rate.",
+    "[1]",
+    "Kestwick just paid a dividend of $1.00. Benning's required return is 9%. The shares trade at $36.00, close to their highest price ever.",
+    "## Checking the last stage",
+    "Benning expects Kestwick to earn a return on equity of 10% in the last stage. Its debt ratio should then be steady, and it should issue no new shares. She wants to see which payout ratio fits with growth of 4%.",
+    "A colleague, Osric Payne, suggests a different way to end the forecast. He would apply a P/E ratio to Kestwick's earnings in Year 4, instead of using a growth formula. Payne also thinks that a two-stage model would do the job just as well with fewer inputs. \"Growth is growth,\" Payne says. \"It doesn't matter how it slows down.\""
+   ],
+   "tables": [
+    {
+     "title": "Benning's growth forecast for dividends",
+     "head": [
+      "Stage",
+      "Years",
+      "Growth rate"
+     ],
+     "rows": [
+      [
+       "High growth",
+       "1 and 2",
+       "20%"
+      ],
+      [
+       "Slowing growth",
+       "3 and 4",
+       "10%"
+      ],
+      [
+       "Stable growth",
+       "5 onward",
+       "4%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Three-stage dividend discount model",
+     "note": "EQ-DD14",
+     "q": "The dividend that Benning expects in Year 4 is *closest* to:",
+     "choices": [
+      "$1.58",
+      "$1.74",
+      "$2.07"
+     ],
+     "answer": 1,
+     "why": [
+      "This stops a year early: 1.00 × 1.20^2 × 1.10 = $1.58.",
+      "1.00 × 1.20^2 × 1.10^2 = $1.74.",
+      "This grows at 20% for all four years: 1.00 × 1.20^4 = $2.07."
+     ]
+    },
+    {
+     "c": "Value from three stages",
+     "note": "EQ-DD14",
+     "q": "Benning's estimate of the value of a Kestwick share is *closest* to:",
+     "choices": [
+      "$25.67",
+      "$30.45",
+      "$42.21"
+     ],
+     "answer": 1,
+     "why": [
+      "This counts the terminal value alone: 36.24 ÷ 1.09^4 = $25.67.",
+      "Dividends are $1.200, $1.440, $1.584 and $1.742. The terminal value in Year 4 is 1.7424 × 1.04 ÷ (0.09 − 0.04) = $36.24. The dividends are worth 1.20 ÷ 1.09 + 1.44 ÷ 1.09^2 + 1.584 ÷ 1.09^3 + 1.7424 ÷ 1.09^4 = $4.77 today, and the terminal value is worth 36.24 ÷ 1.09^4 = $25.67. The total is about $30.45.",
+      "This discounts nothing: 1.20 + 1.44 + 1.584 + 1.7424 + 36.24 = $42.21."
+     ]
+    },
+    {
+     "c": "Sustainable growth and payout",
+     "note": "EQ-DD17",
+     "q": "The payout ratio that fits Benning's last stage is *closest* to:",
+     "choices": [
+      "40%",
+      "56%",
+      "60%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the share kept, not the share paid.",
+      "This uses the required return: 1 − 4% ÷ 9% = 56%.",
+      "Growth is the share of earnings kept times return on equity, so the share kept is 4% ÷ 10% = 40%. The rest, 60%, is paid out."
+     ]
+    },
+    {
+     "c": "Ending the forecast",
+     "note": "EQ-DD16",
+     "q": "Payne's suggestion for the end of the forecast is *best* described as:",
+     "choices": [
+      "Acceptable, because a multiple of that year's earnings can give a terminal value",
+      "Not acceptable, because terminal value must come from a growth formula",
+      "Not acceptable, because multiples can't be mixed with dividends"
+     ],
+     "answer": 0,
+     "why": [
+      "Both methods are in common use. The multiple should suit a company in its stable stage.",
+      "A growth formula is one of two usual choices.",
+      "Many forecasts discount dividends and end with a multiple."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-10",
+   "topic": "equity",
+   "title": "Is Dunloe a dividend stock?",
+   "text": [
+    "Dunloe Pharmacies runs 400 shops. Analyst Kwame Ferrier must decide which kind of model to use for it, and then explain to clients what the current price assumes.",
+    "## Facts about the company",
+    "[1]",
+    "Dunloe's dividend has followed its profit closely for 15 years. No single shareholder owns more than 3%. Ferrier's clients would hold small stakes and have no say in how the company is run. The company grows at about the pace of the economy, and its debt ratio has barely moved.",
+    "## What the price assumes",
+    "Ferrier wants to split the price into two parts. The first is the value of the company if it paid out all of its earnings and never grew. The second is the value of its chances to grow. He will show both as multiples of next year's earnings.",
+    "## A nervous client",
+    "One client, Beatriz Solano, has read that dividend models \"can be made to say anything.\" Ferrier decides to show her an example. He first works out the value with growth of 5%, then changes growth by one point and leaves everything else as it was.",
+    "A second client asks about a preferred share that Dunloe has issued. It pays $3.00 a year forever at a fixed rate and can't be called. Investors require 7.5% on it. It trades at $43.00 today."
+   ],
+   "tables": [
+    {
+     "title": "Dunloe Pharmacies, per share",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Price",
+       "$48.00"
+      ],
+      [
+       "Earnings expected next year",
+       "$4.00"
+      ],
+      [
+       "Dividend expected next year",
+       "$2.40"
+      ],
+      [
+       "Free cash flow to equity expected next year",
+       "$2.50"
+      ],
+      [
+       "Required return on equity",
+       "10%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "When a dividend model fits",
+     "note": "EQ-DD1",
+     "q": "The *best* reason to use a dividend model for Dunloe is that:",
+     "choices": [
+      "Its shares trade at a high price for each dollar of dividends",
+      "It would be bought by someone who can change its payout policy",
+      "Its dividends follow its profit, and the clients would hold small stakes"
+     ],
+     "answer": 2,
+     "why": [
+      "The price says nothing about which model fits.",
+      "That is a reason to use free cash flow.",
+      "Those are the conditions in which dividends measure what an owner without control will receive."
+     ]
+    },
+    {
+     "c": "Splitting the leading P/E",
+     "note": "EQ-DD8",
+     "q": "The part of Dunloe's leading P/E that comes from its chances to grow is *closest* to:",
+     "choices": [
+      "2.0",
+      "8.0",
+      "10.0"
+     ],
+     "answer": 0,
+     "why": [
+      "The leading P/E is 48 ÷ 4 = 12.0. With no growth it would be 1 ÷ 0.10 = 10.0. The difference is 2.0.",
+      "This is the value of growth in dollars: 48 − 4 ÷ 0.10 = $8.",
+      "This is the part with no growth."
+     ]
+    },
+    {
+     "c": "Sensitivity to growth",
+     "note": "EQ-DD4",
+     "q": "If growth is raised from 5% to 6%, Ferrier's estimate of value will rise by an amount *closest* to:",
+     "choices": [
+      "1%",
+      "20%",
+      "25%"
+     ],
+     "answer": 2,
+     "why": [
+      "This assumes that value moves one for one with growth. The gap between the two rates is what counts.",
+      "This compares the growth rates: 6 ÷ 5 − 1 = 20%.",
+      "Value goes from 2.40 ÷ (0.10 − 0.05) = $48 to 2.40 ÷ (0.10 − 0.06) = $60. One point adds a quarter."
+     ]
+    },
+    {
+     "c": "Preferred shares",
+     "note": "EQ-DD5",
+     "q": "At today's price, the preferred share looks:",
+     "choices": [
+      "Overvalued by about $3.00",
+      "Undervalued by about $3.00",
+      "Fairly valued"
+     ],
+     "answer": 0,
+     "why": [
+      "It is worth 3.00 ÷ 0.075 = $40.00, and it costs $43.00.",
+      "The size is right, but the price is above the value, not below.",
+      "A gap of 7.5% is large for a payment that is fixed forever."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-11",
+   "topic": "equity",
+   "title": "Buying all of Corrie Glass",
+   "text": [
+    "Halden Capital buys whole companies. Its next target is Corrie Glass, a listed maker of windscreens that has never paid a dividend. Sanne Devries is building the model.",
+    "[1]",
+    "Corrie pays tax at 25%. Its weighted average cost of capital is 9%, and its cost of equity is 12%. Devries expects free cash flow to grow by 4% a year from now on. There are 50 million shares.",
+    "## Questions from the partners",
+    "Halden's partners meet on Monday, and Devries expects three questions.",
+    "- Why not use a dividend model, as the bank's report did? That report guessed at a dividend that Corrie \"might pay\" in 2030.",
+    "- Why not use a multiple of operating profit before depreciation? The bank used that too, and called it \"the company's cash flow.\"",
+    "- How sure is she of the answer? Devries has changed each input in turn to see how far the value moves. She will bring the results to the meeting.",
+    "## One more point",
+    "Corrie's managers forecast capital spending of about $95 million a year, although two of its five furnaces are more than 30 years old. Devries has asked an engineer to look at them before Halden makes an offer. For now, she keeps the managers' figure."
+   ],
+   "tables": [
+    {
+     "title": "Corrie Glass, this year, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Operating income (EBIT)",
+       "180"
+      ],
+      [
+       "Depreciation",
+       "60"
+      ],
+      [
+       "Capital spending",
+       "95"
+      ],
+      [
+       "Increase in working capital",
+       "15"
+      ],
+      [
+       "Market value of debt",
+       "520"
+      ],
+      [
+       "Cash",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "FCFF from EBIT",
+     "note": "EQ-FC6",
+     "q": "Corrie's free cash flow to the firm this year is *closest* to:",
+     "choices": [
+      "$25 million",
+      "$85 million",
+      "$130 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out depreciation: 180 × (1 − 0.25) − 95 − 15 = $25 million.",
+      "180 × (1 − 0.25) + 60 − 95 − 15 = $85 million.",
+      "This leaves out tax: 180 + 60 − 95 − 15 = $130 million."
+     ]
+    },
+    {
+     "c": "From firm value to equity value",
+     "note": "EQ-FC1",
+     "q": "The value of one Corrie share is *closest* to:",
+     "choices": [
+      "$11.70",
+      "$24.96",
+      "$35.36"
+     ],
+     "answer": 1,
+     "why": [
+      "This discounts at the cost of equity and then takes off debt as well: (85 × 1.04 ÷ (0.12 − 0.04) − 520) ÷ 50 = $11.70.",
+      "Firm value is 85 × 1.04 ÷ (0.09 − 0.04) = $1,768 million. Less debt, equity is worth 1,768 − 520 = $1,248 million, and 1,248 ÷ 50 = $24.96.",
+      "This forgets the debt: 1,768 ÷ 50 = $35.36."
+     ]
+    },
+    {
+     "c": "Free cash flow or dividends",
+     "note": "EQ-FC2",
+     "q": "The *best* answer to the first question is that free cash flow:",
+     "choices": [
+      "Suits a company with no dividend and a buyer who will take control",
+      "Is always higher than the dividend, so it gives a fairer value",
+      "Needs no forecast, while dividends do"
+     ],
+     "answer": 0,
+     "why": [
+      "Halden can decide what to do with the cash. A guessed dividend tells it little.",
+      "It can be lower, or even negative.",
+      "Both need forecasts."
+     ]
+    },
+    {
+     "c": "Weak stand-ins for cash flow",
+     "note": "EQ-FC12",
+     "q": "The *best* answer to the second question is that profit before depreciation:",
+     "choices": [
+      "Is too low, because depreciation has been taken off",
+      "Can't be used to compare companies with different debt",
+      "Ignores tax, capital spending and working capital"
+     ],
+     "answer": 2,
+     "why": [
+      "It is measured before depreciation.",
+      "It comes before interest, so debt doesn't distort it. That is one of its strengths.",
+      "Corrie spends heavily on all three, so the figure is far above the cash that owners could take."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-12",
+   "topic": "equity",
+   "title": "Two routes to the value of Anselm Tools",
+   "text": [
+    "Anselm Tools makes drills for hobby users. Lucia Ferrante has covered it for six years and is updating her valuation. She forecasts free cash flow to equity from the company's plans, because Anselm pays out much less than it could.",
+    "## Forecast for next year",
+    "[1]",
+    "Anselm plans to pay for 30% of its new investment with debt, and has kept to that ratio for years. Ferrante's required return is 11%.",
+    "## Growth",
+    "Ferrante expects free cash flow to equity to grow by 12% in the second and third years. After that, it should grow by 5% a year forever. She finds it easier to forecast sales first, and then to tie capital spending to the growth in sales.",
+    "## A puzzle",
+    "Ferrante's dividend model gives a much lower value than her free cash flow model. Her assistant, Jory Blythe, thinks that one of the models must contain a mistake. \"They value the same shares,\" Blythe says. \"They have to agree.\"",
+    "Ferrante also runs a sensitivity table. She moves each input up and down by a tenth of its size. She wants her readers to see which of her assumptions deserves the hardest questions. The shares trade at $68.00 today, and the average estimate of other analysts is $70.00."
+   ],
+   "tables": [
+    {
+     "title": "Anselm Tools, next year, $ per share",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "5.00"
+      ],
+      [
+       "Capital spending",
+       "3.20"
+      ],
+      [
+       "Depreciation",
+       "2.00"
+      ],
+      [
+       "Increase in working capital",
+       "0.50"
+      ],
+      [
+       "Dividend",
+       "1.50"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "FCFE with a target debt ratio",
+     "note": "EQ-FC10",
+     "q": "Free cash flow to equity per share next year is *closest* to:",
+     "choices": [
+      "$3.30",
+      "$3.81",
+      "$4.49"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out debt: 5.00 − (3.20 − 2.00) − 0.50 = $3.30.",
+      "Shareholders pay for 70% of new investment: 5.00 − (1 − 0.30) × (3.20 − 2.00) − (1 − 0.30) × 0.50 = $3.81.",
+      "This charges shareholders with the 30% that debt pays for: 5.00 − 0.30 × (3.20 − 2.00) − 0.30 × 0.50 = $4.49."
+     ]
+    },
+    {
+     "c": "Two-stage free cash flow",
+     "note": "EQ-FC14",
+     "q": "The value of an Anselm share today is *closest* to:",
+     "choices": [
+      "$61.15",
+      "$63.50",
+      "$71.55"
+     ],
+     "answer": 2,
+     "why": [
+      "This counts the terminal value alone: 83.63 ÷ 1.11^3 = $61.15.",
+      "This uses 5% growth from the start: 3.81 ÷ (0.11 − 0.05) = $63.50.",
+      "Cash flows are $3.810, 3.81 × 1.12 = $4.267 and 3.81 × 1.12^2 = $4.779. The terminal value in Year 3 is 4.779 × 1.05 ÷ (0.11 − 0.05) = $83.63. Today's value is 3.81 ÷ 1.11 + 4.267 ÷ 1.11^2 + (4.779 + 83.63) ÷ 1.11^3 = $71.54, or $71.55 without rounding."
+     ]
+    },
+    {
+     "c": "When the models agree",
+     "note": "EQ-FC17",
+     "q": "The *best* reply to Blythe is that the two models:",
+     "choices": [
+      "Differ because Anselm pays out less than its free cash flow to equity",
+      "Must agree, so there is a mistake in one of them",
+      "Differ because dividends are discounted at the cost of capital"
+     ],
+     "answer": 0,
+     "why": [
+      "They agree when all of it is paid out. Here the dividend is far smaller.",
+      "They measure different things: cash paid, and cash that could be paid.",
+      "Both belong to shareholders, so both use the cost of equity."
+     ]
+    },
+    {
+     "c": "Sensitivity analysis",
+     "note": "EQ-FC16",
+     "q": "The table will *most likely* show that value moves *most* with:",
+     "choices": [
+      "The gap between the required return and long-term growth",
+      "The increase in working capital next year",
+      "Depreciation next year"
+     ],
+     "answer": 0,
+     "why": [
+      "Most of the value comes from the terminal value, and that gap is what it is divided by.",
+      "That changes one small part of one year's cash flow.",
+      "It has a small effect, partly offset by capital spending."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-13",
+   "topic": "equity",
+   "title": "A shortlist of clothing chains",
+   "text": [
+    "Priyanka Moss is choosing between three clothing chains for a value fund. Her assistant, Theo Lund, has filled in a table of multiples and has recommended the cheapest one.",
+    "[1]",
+    "Lund writes: \"Alder has the lowest P/E and the highest yield. It wins on both counts.\"",
+    "Moss isn't persuaded. Alder's shares have halved in a year, and she has heard that it is behind on rent for some of its shops.",
+    "## Cleaning up the earnings",
+    "Bramley's reported earnings were $3.10 a share. They include a gain of $0.70 a share from the sale of a warehouse. They also include a cost of $0.20 a share from a fire. Neither is likely to happen again. Ignore tax. Bramley's price is $43.40.",
+    "## Other multiples",
+    "Cotterell was loss-making two years ago, and Lund couldn't work out a P/E ratio for that year. He suggests using price to cash flow for all three companies from now on. He would measure cash flow as net income plus depreciation. Moss knows that all three chains have built up large stocks of unsold clothes this year.",
+    "She also asks Lund to explain how he chose the three companies. \"They all sell clothes,\" he replies. Alder sells work uniforms to companies on long contracts, while the other two sell fashion to young shoppers."
+   ],
+   "tables": [
+    {
+     "title": "Three clothing chains",
+     "head": [
+      "Company",
+      "Trailing P/E",
+      "Expected growth",
+      "Beta",
+      "Dividend yield"
+     ],
+     "rows": [
+      [
+       "Alder & Co",
+       "9.0",
+       "2%",
+       "1.5",
+       "8.5%"
+      ],
+      [
+       "Bramley",
+       "14.0",
+       "7%",
+       "1.0",
+       "2.6%"
+      ],
+      [
+       "Cotterell",
+       "16.5",
+       "8%",
+       "1.0",
+       "2.1%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Comparing multiples",
+     "note": "EQ-MB17",
+     "q": "The *best* reason to doubt Lund's recommendation is that Alder's low P/E:",
+     "choices": [
+      "Is trailing, and trailing ratios can't be compared",
+      "May simply reflect lower growth and higher risk",
+      "Shows that its earnings are higher than those of its peers"
+     ],
+     "answer": 1,
+     "why": [
+      "They can, if all of the companies are measured in the same way.",
+      "A lower multiple isn't cheap if the business behind it is weaker.",
+      "The ratio says nothing about who earns more."
+     ]
+    },
+    {
+     "c": "Underlying earnings",
+     "note": "EQ-MB8",
+     "q": "Bramley's P/E ratio on underlying earnings is *closest* to:",
+     "choices": [
+      "14.0",
+      "16.7",
+      "18.1"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses reported earnings: 43.40 ÷ 3.10 = 14.0.",
+      "Take out both one-off items: 43.40 ÷ (3.10 − 0.70 + 0.20) = 16.7.",
+      "This takes out only the gain: 43.40 ÷ (3.10 − 0.70) = 18.1."
+     ]
+    },
+    {
+     "c": "Dividend yield",
+     "note": "EQ-MB7",
+     "q": "Alder's yield is *best* seen as:",
+     "choices": [
+      "Proof that its shares are the cheapest",
+      "A sign that its total return will be the highest",
+      "A possible sign that the dividend will be cut"
+     ],
+     "answer": 2,
+     "why": [
+      "The yield uses last year's dividend, which may not last.",
+      "Total return also includes changes in price.",
+      "The price has halved, and the company is struggling to pay its rent."
+     ]
+    },
+    {
+     "c": "Measuring cash flow",
+     "note": "EQ-MB6",
+     "q": "The main problem with Lund's measure of cash flow this year is that it:",
+     "choices": [
+      "Leaves out the cash tied up in unsold clothes",
+      "Counts depreciation twice",
+      "Is affected more by depreciation policy than earnings are"
+     ],
+     "answer": 0,
+     "why": [
+      "Net income plus depreciation ignores changes in working capital. Cash flow from operations includes them.",
+      "Depreciation was taken off to reach net income, so it is added back once.",
+      "Adding depreciation back makes it less affected."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-14",
+   "topic": "equity",
+   "title": "Surprises and momentum at Veritt",
+   "text": [
+    "Anton Greve runs a fund that buys shares after good news. He believes that prices are slow to take in the news about earnings. His assistant, Mei-Lin Castro, prepares figures on three companies that reported this week.",
+    "[1]",
+    "Greve ranks the companies by standardized unexpected earnings.",
+    "Castro adds that Veritt's shares have returned 18% over the past year, while the market index has returned 7%.",
+    "## An average for the industry",
+    "Greve also wants an average P/E for the industry. The four companies in it have P/E ratios of 10, 12, 15 and 60. The last one belongs to a company whose earnings collapsed this year.",
+    "## Looking abroad",
+    "Veritt has a rival, Sorrento Lab, that is listed in another country. The two make almost the same products. Inflation is 2% in Veritt's country and 9% in Sorrento's. Sorrento reports under different accounting rules. Its P/E is 9, against 17 for Veritt. Castro writes in her notes that Sorrento \"is about half the price for the same business.\" Greve asks her to think again before the note goes to clients. He reminds her that the fund once lost money on just such a comparison."
+   ],
+   "tables": [
+    {
+     "title": "Earnings news this week",
+     "head": [
+      "Company",
+      "Actual EPS",
+      "Expected EPS",
+      "Standard deviation of past surprises"
+     ],
+     "rows": [
+      [
+       "Veritt",
+       "$2.30",
+       "$2.00",
+       "$0.10"
+      ],
+      [
+       "Osmund",
+       "$1.60",
+       "$1.20",
+       "$0.32"
+      ],
+      [
+       "Pellam",
+       "$0.90",
+       "$1.00",
+       "$0.05"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Standardized unexpected earnings",
+     "note": "EQ-MB21",
+     "q": "On Greve's measure, the company with the *most* positive surprise is:",
+     "choices": [
+      "Osmund",
+      "Pellam",
+      "Veritt"
+     ],
+     "answer": 2,
+     "why": [
+      "It has the largest surprise in dollars, but its surprises are usually large.",
+      "Its earnings were below what was expected.",
+      "Its score is (2.30 − 2.00) ÷ 0.10 = 3.0. Osmund's is (1.60 − 1.20) ÷ 0.32 = 1.25, and Pellam's is negative."
+     ]
+    },
+    {
+     "c": "Drift after earnings news",
+     "note": "EQ-MB21",
+     "q": "If Greve is right about the way prices respond, Pellam's shares will *most likely*:",
+     "choices": [
+      "Rise over the following weeks, as investors overreacted",
+      "Stay level, because the news is already in the price",
+      "Keep falling for some time after the news"
+     ],
+     "answer": 2,
+     "why": [
+      "That is the opposite of drift.",
+      "Then there would be nothing for Greve to buy or sell.",
+      "Prices tend to drift in the direction of the surprise, and this surprise was bad."
+     ]
+    },
+    {
+     "c": "Harmonic mean",
+     "note": "EQ-MB24",
+     "q": "The harmonic mean of the four P/E ratios is *closest* to:",
+     "choices": [
+      "13.5",
+      "15.0",
+      "24.3"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the median: (12 + 15) ÷ 2 = 13.5.",
+      "4 ÷ (1 ÷ 10 + 1 ÷ 12 + 1 ÷ 15 + 1 ÷ 60) = 15.0. The ratio of 60 has little weight.",
+      "This is the simple average: (10 + 12 + 15 + 60) ÷ 4 = 24.3. The ratio of 60 pulls it up."
+     ]
+    },
+    {
+     "c": "Multiples across countries",
+     "note": "EQ-MB20",
+     "q": "The *best* criticism of Castro's note is that Sorrento's lower P/E may reflect:",
+     "choices": [
+      "Higher inflation and different accounting rules",
+      "Lower inflation in its home country",
+      "The use of trailing earnings for one and prices for the other"
+     ],
+     "answer": 0,
+     "why": [
+      "Both change the ratio without making the shares any cheaper.",
+      "Inflation is higher there, and higher inflation tends to lower P/E ratios.",
+      "Every P/E ratio uses both a price and earnings."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-15",
+   "topic": "equity",
+   "title": "Residual income at Glenavon Bank",
+   "text": [
+    "Glenavon Bank has a book value of $20.00 a share. Ruth Abara thinks that residual income suits it well. Most of a bank's assets are carried at close to what they are worth, and its free cash flow is hard to define.",
+    "[1]",
+    "Abara's required return on equity is 10%. She expects Glenavon's shares to trade at $25.00 at the end of Year 3. By then, book value will be $23.52 a share.",
+    "## Why returns will fall",
+    "Glenavon earns 15% on its opening book value next year. Abara's forecast has that return coming down year after year. A colleague, Sven Tolland, asks why. \"They've earned 15% for a decade,\" Tolland says. \"Why not assume that they'll go on earning it?\" Glenavon has no obvious advantage over its rivals. Two new online banks have opened this year, and both offer higher rates to savers.",
+    "## A cross-check",
+    "Tolland has built a dividend model with the same forecasts, the same required return and the same final price. He plans to average his answer with Abara's, \"because two methods are better than one.\"",
+    "Abara is also asked to look at Renwick Biotech. It pays no dividend and spends all of its cash on research. Its book value is tiny, because the research was charged to profit as it was done."
+   ],
+   "tables": [
+    {
+     "title": "Abara's forecast, $ per share",
+     "head": [
+      "Item",
+      "Year 1",
+      "Year 2",
+      "Year 3"
+     ],
+     "rows": [
+      [
+       "Opening book value",
+       "20.00",
+       "21.20",
+       "22.40"
+      ],
+      [
+       "Earnings",
+       "3.00",
+       "3.00",
+       "2.80"
+      ],
+      [
+       "Dividend",
+       "1.80",
+       "1.80",
+       "1.68"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Residual income per share",
+     "note": "EQ-RI1",
+     "q": "Glenavon's residual income in Year 2 is *closest* to:",
+     "choices": [
+      "$0.88",
+      "$1.00",
+      "$1.20"
+     ],
+     "answer": 0,
+     "why": [
+      "3.00 − 0.10 × 21.20 = $0.88.",
+      "This uses the opening book value of Year 1: 3.00 − 0.10 × 20.00 = $1.00.",
+      "This is the profit kept, not residual income: 3.00 − 1.80 = $1.20."
+     ]
+    },
+    {
+     "c": "Value from residual income",
+     "note": "EQ-RI3",
+     "q": "Abara's estimate of value for a Glenavon share is *closest* to:",
+     "choices": [
+      "$22.06",
+      "$23.17",
+      "$23.92"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the premium at the end: 20.00 + 1.00 ÷ 1.10 + 0.88 ÷ 1.10^2 + 0.56 ÷ 1.10^3 = $22.06.",
+      "Residual income is 1.00, 0.88 and 0.56. The premium at the end is 25.00 − 23.52 = 1.48. So 20.00 + 1.00 ÷ 1.10 + 0.88 ÷ 1.10^2 + (0.56 + 1.48) ÷ 1.10^3 = $23.17.",
+      "This doesn't discount anything: 20.00 + 1.00 + 0.88 + 0.56 + 1.48 = $23.92."
+     ]
+    },
+    {
+     "c": "Fading returns",
+     "note": "EQ-RI9",
+     "q": "The *best* answer to Tolland's question is that:",
+     "choices": [
+      "Required returns tend to rise toward the return on equity",
+      "Book value tends to fall as banks grow",
+      "Competition tends to pull returns toward the cost of equity"
+     ],
+     "answer": 2,
+     "why": [
+      "The forecast keeps the required return at 10%.",
+      "Glenavon's book value rises every year in the forecast.",
+      "Glenavon has no lasting advantage, and new rivals have already arrived."
+     ]
+    },
+    {
+     "c": "Agreement between models",
+     "note": "EQ-RI13",
+     "q": "Tolland's dividend model should *most likely* give:",
+     "choices": [
+      "A higher value, because dividends arrive sooner than residual income",
+      "A lower value, because it ignores book value",
+      "The same value, so averaging adds nothing"
+     ],
+     "answer": 2,
+     "why": [
+      "The timing of the parts differs, but the total is the same.",
+      "Book value shows up in the dividends and in the final price.",
+      "With the same forecasts, the two are different ways to add up the same cash."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-16",
+   "topic": "equity",
+   "title": "What did Marlowe really earn?",
+   "text": [
+    "Marlowe Instruments makes lab equipment. Its managers are paid a bonus on economic value added. Ines Calloway sits on the pay committee, and she wants to check the figure that they have reported.",
+    "[1]",
+    "The weighted average cost of capital is 10%. Under the company's accounting rules, all research is charged to profit at once.",
+    "## Calloway's changes",
+    "Calloway believes that Marlowe's research will bring in sales for years. She treats it as an asset. She adds this year's spending back to profit and takes off the yearly write-down. She adds the value of past research to capital. She ignores this year's spending when she measures capital, and she ignores the effect on tax.",
+    "She also finds that profit includes a gain of $11 million from the sale of land. The managers left it in.",
+    "## A second opinion",
+    "Pieter Oakes, another member of the committee, doubts that all of this is needed. \"Profit is profit,\" Oakes says. \"The company made $96 million, so it must have created value.\" Oakes would rather look at how far the market value of the company is above the capital put into it. He notes that the shares rose by 12% this year, in line with the market."
+   ],
+   "tables": [
+    {
+     "title": "Marlowe Instruments, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net operating profit after tax, as reported",
+       "96"
+      ],
+      [
+       "Capital, as reported",
+       "700"
+      ],
+      [
+       "Research spending this year",
+       "40"
+      ],
+      [
+       "Research from past years that still has value",
+       "120"
+      ],
+      [
+       "Write-down of earlier research, for this year",
+       "24"
+      ],
+      [
+       "Market value of debt and equity",
+       "1,150"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Economic value added",
+     "note": "EQ-RI2",
+     "q": "As reported, Marlowe's economic value added is *closest* to:",
+     "choices": [
+      "−$19 million",
+      "$26 million",
+      "$96 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This charges for capital at market value: 96 − 0.10 × 1,150 = −$19 million. Capital means the money put in.",
+      "96 − 0.10 × 700 = $26 million.",
+      "This is profit before any charge for capital."
+     ]
+    },
+    {
+     "c": "Treating research as an asset",
+     "note": "EQ-RI12",
+     "q": "After Calloway's change for research alone, economic value added is *closest* to:",
+     "choices": [
+      "$30 million",
+      "$42 million",
+      "$54 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Profit is 96 + 40 − 24 = 112. Capital is 700 + 120 = 820. So 112 − 0.10 × 820 = $30 million.",
+      "This changes profit but not capital: 112 − 0.10 × 700 = $42 million.",
+      "This forgets the write-down: 96 + 40 − 0.10 × 820 = $54 million."
+     ]
+    },
+    {
+     "c": "One-off items",
+     "note": "EQ-RI12",
+     "q": "The gain on the land should *most likely* be:",
+     "choices": [
+      "Taken out, because it says little about how well the business is run",
+      "Left in, because it was received in cash",
+      "Added to capital, because land is an asset"
+     ],
+     "answer": 0,
+     "why": [
+      "One-off items hide the return on everyday operations.",
+      "Cash or not, it won't happen again.",
+      "The land has been sold."
+     ]
+    },
+    {
+     "c": "Market value added",
+     "note": "EQ-RI2",
+     "q": "The measure that Oakes prefers, applied to capital as reported, is *closest* to:",
+     "choices": [
+      "$330 million",
+      "$450 million",
+      "$1,054 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses Calloway's figure for capital: 1,150 − 820 = $330 million.",
+      "Market value added is 1,150 − 700 = $450 million.",
+      "This takes off a year's profit in place of capital: 1,150 − 96 = $1,054 million."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-17",
+   "topic": "equity",
+   "title": "A family sells its bakery",
+   "text": [
+    "The Pemberton family owns all of Pemberton Bakeries, a private company with 60 staff. One of the three owners, Giles Pemberton, wants to sell his 15% stake. The family hires Wanda Okoro to value it.",
+    "## The company",
+    "Giles's sister runs the company. She pays herself about twice what an outside manager would cost. The company also pays for a family boat. There are no plans to list the shares, and the owners have agreed that shares can be sold only with everyone's consent.",
+    "## Okoro's approach",
+    "Okoro first values the whole company as if a buyer would have full control. She uses the prices paid for five similar bakeries, each bought outright. Her figure is $40 million for all of the equity. She then works out what a small stake would be worth.",
+    "[1]",
+    "## Other evidence",
+    "Giles points out that a cousin sold a 10% stake to him 11 years ago. The price then would put the whole company at $12 million. A family friend suggests that Okoro should look instead at Crumb Holdings, a listed bakery group with 9,000 staff.",
+    "A bank has separately asked for a value, as it may lend to the family. A judge may need one too, because Giles is getting divorced. Okoro warns the family that she may not be able to give everyone the same number."
+   ],
+   "tables": [
+    {
+     "title": "Okoro's inputs",
+     "head": [
+      "Input",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Equity value with full control",
+       "$40 million"
+      ],
+      [
+       "Usual premium paid for control",
+       "25%"
+      ],
+      [
+       "Discount because the shares are hard to sell",
+       "30%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Discount for lack of control",
+     "note": "EQ-PV11",
+     "q": "The discount for lack of control is *closest* to:",
+     "choices": [
+      "20.0%",
+      "25.0%",
+      "33.3%"
+     ],
+     "answer": 0,
+     "why": [
+      "1 − 1 ÷ (1 + 0.25) = 20.0%.",
+      "This is the premium. The discount that undoes it is smaller, as it is measured from the higher value.",
+      "This works from the wrong side: 1 ÷ (1 − 0.25) − 1 = 33.3%."
+     ]
+    },
+    {
+     "c": "Value of a minority stake",
+     "note": "EQ-PV13",
+     "q": "The value of Giles's stake is *closest* to:",
+     "choices": [
+      "$3.00 million",
+      "$3.36 million",
+      "$4.20 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This adds the discounts: 40 × 0.15 × (1 − 0.50) = $3.00 million.",
+      "The discounts apply one after the other: 40 × 0.15 × (1 − 0.20) × (1 − 0.30) = $3.36 million.",
+      "This leaves out the discount for lack of control: 40 × 0.15 × (1 − 0.30) = $4.20 million."
+     ]
+    },
+    {
+     "c": "Market methods",
+     "note": "EQ-PV10",
+     "q": "Okoro's figure of $40 million comes from:",
+     "choices": [
+      "The guideline public company method",
+      "The prior transactions method",
+      "The guideline transactions method"
+     ],
+     "answer": 2,
+     "why": [
+      "That uses multiples of listed companies, such as Crumb Holdings.",
+      "That uses the company's own past share sales, such as the cousin's.",
+      "It uses prices paid for whole companies, so it includes control."
+     ]
+    },
+    {
+     "c": "Purpose and definition of value",
+     "note": "EQ-PV2",
+     "q": "Okoro's warning is *best* explained by the fact that:",
+     "choices": [
+      "Private companies have no true value until they are sold",
+      "Each reader should be told what they want to hear",
+      "The purpose of a valuation sets the definition of value"
+     ],
+     "answer": 2,
+     "why": [
+      "They can be valued. The answer depends on the question.",
+      "That would break her duty to be objective.",
+      "A sale, a loan and a court case may each call for a different one."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-18",
+   "topic": "equity",
+   "title": "How should Thornbury be valued?",
+   "text": [
+    "Thornbury Holdings owns three things: a shipping line, a chain of garden shops and a warehouse full of antique clocks. Its shares are listed. Salma Reddy, an analyst, and her manager, Bertil Lange, discuss how to value it.",
+    "## The first question",
+    "Lange asks what they are trying to find. \"Are we after the price that a rival shipping line would pay, with all of its cost savings?\" he asks. \"Or what the clocks would fetch if we had to sell them on Friday?\" Reddy says that they want to know what the shares are worth to an investor who understands the company fully. They would then compare the answer with the market price.",
+    "## The businesses",
+    "[1]",
+    "## Methods",
+    "Reddy suggests valuing shipping by comparing it with listed shipping lines. Lange reminds her that every shipping stock has tripled in a year, as investors bet on a boom in trade. He wonders whether a comparison would tell them much. He asks for a second method that doesn't depend on what others are paying.",
+    "The garden shops grow quickly and carry little risk. Shipping grows slowly and is very risky. Reddy's first draft used one multiple for the whole group, and it valued the clocks at nothing.",
+    "She has until the end of the month. The founder, who is 81, has said that the company will carry on in its present form for as long as he lives."
+   ],
+   "tables": [
+    {
+     "title": "Thornbury's businesses",
+     "head": [
+      "Business",
+      "Features"
+     ],
+     "rows": [
+      [
+       "Shipping",
+       "Five large rivals, similar ships, and customers who switch for a small saving"
+      ],
+      [
+       "Garden shops",
+       "Steady sales, high growth, loyal customers"
+      ],
+      [
+       "Clocks",
+       "No income; bought as a hobby by the founder"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Definitions of value",
+     "note": "EQ-AP4",
+     "q": "The price that a rival shipping line would pay, with its own cost savings, is *best* described as:",
+     "choices": [
+      "Investment value",
+      "Fair market value",
+      "Liquidation value"
+     ],
+     "answer": 0,
+     "why": [
+      "It is what the business is worth to one particular buyer.",
+      "That assumes a typical buyer, with no special savings.",
+      "That is what the assets would fetch if they were sold off."
+     ]
+    },
+    {
+     "c": "Industry structure",
+     "note": "EQ-AP5",
+     "q": "The facts in Exhibit 1 suggest that profits in shipping will *most likely* be:",
+     "choices": [
+      "Protected by high barriers to new entrants",
+      "Held down by strong rivalry and powerful customers",
+      "Held up by the lack of substitutes"
+     ],
+     "answer": 1,
+     "why": [
+      "The exhibit doesn't mention barriers. It describes strong competition.",
+      "Similar ships and customers who switch easily leave little room to raise prices.",
+      "Nothing in the exhibit points to that, and rivals offer much the same service."
+     ]
+    },
+    {
+     "c": "Absolute and relative models",
+     "note": "EQ-AP6",
+     "q": "Lange's worry about the comparison is that:",
+     "choices": [
+      "Listed peers never have similar businesses",
+      "Relative models need a forecast of dividends",
+      "The whole group may be overpriced, so a fair price against peers could still be too high"
+     ],
+     "answer": 2,
+     "why": [
+      "They run similar ships for similar customers.",
+      "They need a multiple and a figure to apply it to.",
+      "A relative model takes its peers' prices as given."
+     ]
+    },
+    {
+     "c": "Sum of the parts",
+     "note": "EQ-AP7",
+     "q": "The *best* way to improve Reddy's first draft would be to:",
+     "choices": [
+      "Value each business separately with a method that suits it, then add them",
+      "Use the garden shops' multiple for the whole group",
+      "Leave out the clocks and the garden shops, because shipping is the largest"
+     ],
+     "answer": 0,
+     "why": [
+      "Growth and risk differ widely, and the clocks have value but no income.",
+      "That would overvalue shipping, which grows slowly and is risky.",
+      "Every asset belongs to the shareholders."
+     ]
+    }
+   ]
   }
  ]
 }

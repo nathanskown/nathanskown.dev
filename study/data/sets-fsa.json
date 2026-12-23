@@ -998,6 +998,900 @@
      ]
     }
    ]
+  },
+  {
+   "id": "fsa-09",
+   "topic": "fsa",
+   "title": "Two ways to measure goodwill",
+   "text": [
+    "Tessa Ruhl covers packaging companies. She is comparing two groups that made similar deals in the same year. Her clients own shares in both, and they have asked why the ratios look so different. Ostrand Packaging reports under IFRS. Denholm Containers reports under US GAAP.",
+    "## Ostrand",
+    "Ostrand bought 75% of Lisle Films. The figures on the date of the deal are in Exhibit 1. For this deal Ostrand chose to measure the noncontrolling interest at its share of Lisle's identifiable net assets.",
+    "[1]",
+    "Ruhl wants to know how the choice affects Ostrand's reported figures. She plans to restate them so that they can be compared with Denholm's.",
+    "## Three years later",
+    "Both groups have now lost customers to cheaper plastics from abroad, and both have tested goodwill for impairment. Exhibit 2 shows the unit tested by each group. By chance, the figures are the same.",
+    "[2]",
+    "Ostrand's managers think that demand will recover within two years. They have told investors that any loss on goodwill \"can always be reversed when business improves.\" Ruhl doubts this."
+   ],
+   "tables": [
+    {
+     "title": "Ostrand's purchase of Lisle, € millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Price paid for 75% of Lisle",
+       "330"
+      ],
+      [
+       "Fair value of the other 25%",
+       "105"
+      ],
+      [
+       "Book value of identifiable net assets",
+       "310"
+      ],
+      [
+       "Fair value of identifiable net assets",
+       "360"
+      ]
+     ]
+    },
+    {
+     "title": "Units tested for impairment, millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Carrying amount of the unit, including goodwill",
+       "400"
+      ],
+      [
+       "Goodwill in the unit",
+       "60"
+      ],
+      [
+       "Fair value of the unit",
+       "355"
+      ],
+      [
+       "Cost of disposing of the unit",
+       "5"
+      ],
+      [
+       "Value in use of the unit",
+       "370"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Partial goodwill",
+     "note": "FSA-IC11",
+     "q": "The goodwill that Ostrand recorded on the purchase of Lisle is *closest* to:",
+     "choices": [
+      "€60 million",
+      "€75 million",
+      "€98 million"
+     ],
+     "answer": 0,
+     "why": [
+      "At its share of net assets, the noncontrolling interest is 0.25 × 360 = €90 million. Goodwill is 330 + 90 − 360 = €60 million.",
+      "This is full goodwill, with the other owners at fair value: 330 + 105 − 360 = €75 million.",
+      "This uses book value: 330 + 0.25 × 310 − 310 = €98 million."
+     ]
+    },
+    {
+     "c": "Full or partial goodwill",
+     "note": "FSA-IC12",
+     "q": "If Ostrand had measured the noncontrolling interest at fair value instead, its return on assets would *most likely* be:",
+     "choices": [
+      "Higher",
+      "Lower",
+      "The same"
+     ],
+     "answer": 1,
+     "why": [
+      "Assets go up, so the ratio can't rise unless income rises too.",
+      "Goodwill and total assets would be higher by €15 million, with the same net income.",
+      "Net income is the same, but assets are not."
+     ]
+    },
+    {
+     "c": "Goodwill impairment, IFRS",
+     "note": "FSA-IC14",
+     "q": "The impairment loss that Ostrand should report on its unit is *closest* to:",
+     "choices": [
+      "€30 million",
+      "€45 million",
+      "€50 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Recoverable amount is the higher of 355 − 5 = 350 and 370. The loss is 400 − 370 = €30 million.",
+      "This compares with fair value, as US GAAP does: 400 − 355 = €45 million.",
+      "This uses the lower of the two values: 400 − 350 = €50 million."
+     ]
+    },
+    {
+     "c": "Reversing goodwill losses",
+     "note": "FSA-IC14",
+     "q": "Which statement about the managers' claim is *most* accurate?",
+     "choices": [
+      "It is correct for Ostrand, because IFRS allows reversals",
+      "It is correct for both groups, if value recovers within two years",
+      "Goodwill losses can't be reversed under IFRS or US GAAP"
+     ],
+     "answer": 2,
+     "why": [
+      "IFRS allows them for other assets. Goodwill is the exception.",
+      "No recovery, fast or slow, brings written-off goodwill back.",
+      "Both frameworks bar it. IFRS lets losses on other assets be reversed, but not on goodwill."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-10",
+   "topic": "fsa",
+   "title": "Who controls what at Merrow",
+   "text": [
+    "Merrow Energy builds wind farms. Its new finance director, Idris Fallon, is going through four arrangements that the company entered into over the past two years. He wants to be sure that each one is in the accounts correctly.",
+    "## A financing company",
+    "Merrow set up a separate company, Seaway Funding, to own a cable to the coast. Merrow holds only 5% of its voting shares, and a charity holds the rest. A contract lets Merrow decide how the cable is run and maintained. Merrow has also promised to cover any losses, and it receives most of the profit. Merrow reported under US GAAP when Seaway was set up. Seaway's own shareholders could not run it without that support.",
+    "## A shared wind farm",
+    "Since January, Merrow has reported under IFRS. In February it and a partner built a wind farm together. They did not form a separate company. Merrow owns 40% of the turbines, owes 40% of the debts and sells 40% of the power. All important decisions need both partners' consent.",
+    "## Investments",
+    "Exhibit 1 shows two investments that Merrow bought this year. It does not trade either one.",
+    "[1]",
+    "On the day it bought the shares, Merrow made the choice that keeps changes in their value out of profit. Fallon expects to sell them at a gain in about five years."
+   ],
+   "tables": [
+    {
+     "title": "Merrow's investments",
+     "head": [
+      "Investment",
+      "Purpose"
+     ],
+     "rows": [
+      [
+       "Shares in a turbine maker, 2% stake",
+       "Held for a long-term business relationship"
+      ],
+      [
+       "Corporate bonds paying only principal and interest",
+       "Held until they mature to collect the cash"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Variable interest entities",
+     "note": "FSA-IC16",
+     "q": "Under US GAAP, who should *most likely* have consolidated Seaway?",
+     "choices": [
+      "The charity, because it holds 95% of the votes",
+      "Neither, because Merrow holds less than half of the votes",
+      "Merrow, because it runs the cable and takes most of the gains and losses"
+     ],
+     "answer": 2,
+     "why": [
+      "Votes don't decide it when they carry neither power nor risk.",
+      "Someone has to consolidate if one party has both power and exposure. Here Merrow does.",
+      "That makes Merrow the primary beneficiary of a variable interest entity, whatever its share of the votes."
+     ]
+    },
+    {
+     "c": "Joint operations",
+     "note": "FSA-IC18",
+     "q": "Under IFRS, Merrow should *most likely* account for the shared wind farm by:",
+     "choices": [
+      "Using the equity method",
+      "Recording its own share of each asset, debt, sale and cost",
+      "Consolidating it in full and showing the partner as a noncontrolling interest"
+     ],
+     "answer": 1,
+     "why": [
+      "That is for a joint venture, where the partners own a share of the net assets.",
+      "With direct rights to assets and duties for debts, this is a joint operation.",
+      "Merrow doesn't control it alone. Every major decision needs both partners."
+     ]
+    },
+    {
+     "c": "Shares at fair value through OCI",
+     "note": "FSA-IC8",
+     "q": "When Merrow sells the shares in the turbine maker, the gain will *most likely*:",
+     "choices": [
+      "Move from other comprehensive income to profit or loss",
+      "Stay out of profit or loss for good",
+      "Be recorded in profit or loss only if the shares were held for over a year"
+     ],
+     "answer": 1,
+     "why": [
+      "Bonds in this category work that way. Shares don't.",
+      "Under this IFRS choice, gains on shares never move to profit.",
+      "The holding period doesn't matter."
+     ]
+    },
+    {
+     "c": "Classifying bonds under IFRS 9",
+     "note": "FSA-IC7",
+     "q": "Merrow should *most likely* measure the corporate bonds at:",
+     "choices": [
+      "Fair value through other comprehensive income",
+      "Fair value through profit or loss",
+      "Amortized cost"
+     ],
+     "answer": 2,
+     "why": [
+      "That needs a plan both to collect and to sell.",
+      "This is for bonds that fail the cash flow test or fit no other plan.",
+      "The plan is to hold and collect, and the cash flows are only principal and interest."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-11",
+   "topic": "fsa",
+   "title": "Pension choices at Corvane",
+   "text": [
+    "Corvane Steel reports under US GAAP and has a large defined benefit pension plan. Lidia Marques, a credit analyst, is preparing questions for a meeting with its managers. Her bank is one of six that lend to the company, and the loan agreement comes up for renewal in the spring. The pension plan is closed to new staff, but current staff still earn benefits.",
+    "[1]",
+    "The average remaining service life of Corvane's staff is 12 years. The market-related value of plan assets equals their fair value. There were no changes to the terms of the plan this year.",
+    "## Planned changes",
+    "Corvane's managers have told investors that they will change two assumptions next year.",
+    "- The discount rate will rise from 5% to 5.5%, in line with bond yields.",
+    "- The expected return on plan assets will rise from 7% to 7.5%. The mix of assets will stay the same.",
+    "The finance chief says that the second change \"will make our plan healthier.\" Marques thinks that the two changes will have quite different effects. She wants to separate those that affect the plan itself from those that affect only reported profit.",
+    "She also notes that the unrecognized loss has built up over many years. She wants to know how much of it reaches this year's profit."
+   ],
+   "tables": [
+    {
+     "title": "Corvane pension plan, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Opening plan assets",
+       "740"
+      ],
+      [
+       "Actual return on plan assets",
+       "52"
+      ],
+      [
+       "Expected return on plan assets, rate",
+       "7%"
+      ],
+      [
+       "Employer contributions",
+       "35"
+      ],
+      [
+       "Benefits paid",
+       "48"
+      ],
+      [
+       "Opening obligation",
+       "900"
+      ],
+      [
+       "Closing obligation",
+       "915"
+      ],
+      [
+       "Discount rate",
+       "5%"
+      ],
+      [
+       "Service cost",
+       "24"
+      ],
+      [
+       "Net unrecognized loss, opening",
+       "150"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Plan asset roll-forward",
+     "note": "FSA-EC3",
+     "q": "Corvane's closing plan assets are *closest* to:",
+     "choices": [
+      "$727 million",
+      "$779 million",
+      "$875 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the return: 740 + 35 − 48 = $727 million.",
+      "740 + 52 + 35 − 48 = $779 million.",
+      "This adds the benefits paid: 740 + 52 + 35 + 48 = $875 million."
+     ]
+    },
+    {
+     "c": "Corridor method",
+     "note": "FSA-EC7",
+     "q": "The amount of the unrecognized loss that is charged to this year's profit is *closest* to:",
+     "choices": [
+      "$5.0 million",
+      "$6.3 million",
+      "$12.5 million"
+     ],
+     "answer": 0,
+     "why": [
+      "The corridor is 0.10 × 900 = $90 million, based on the larger opening figure. The charge is (150 − 90) ÷ 12 = $5.0 million.",
+      "This bases the corridor on plan assets: (150 − 0.10 × 740) ÷ 12 = $6.3 million.",
+      "This ignores the corridor: 150 ÷ 12 = $12.5 million."
+     ]
+    },
+    {
+     "c": "Pension cost under US GAAP",
+     "note": "FSA-EC6",
+     "q": "Including the charge for the unrecognized loss, the pension cost in this year's net income is *closest* to:",
+     "choices": [
+      "$17.2 million",
+      "$22.0 million",
+      "$22.2 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the charge for past losses: 24 + 0.05 × 900 − 0.07 × 740 = $17.2 million.",
+      "This uses the actual return: 24 + 0.05 × 900 − 52 + 5.0 = $22.0 million. US GAAP uses the expected return.",
+      "24 + 0.05 × 900 − 0.07 × 740 + 5.0 = $22.2 million."
+     ]
+    },
+    {
+     "c": "Changing pension assumptions",
+     "note": "FSA-EC9",
+     "q": "Which statement about the planned changes is *most* accurate?",
+     "choices": [
+      "The new expected return lifts profit but leaves the plan's funded status unchanged",
+      "The new expected return raises the plan's assets",
+      "The new discount rate raises the plan's obligation"
+     ],
+     "answer": 0,
+     "why": [
+      "It lowers the reported expense. The assets and the obligation are what they were.",
+      "Only actual returns do that.",
+      "A higher rate lowers the present value of the pensions."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-12",
+   "topic": "fsa",
+   "title": "Paying staff in shares",
+   "text": [
+    "Quillon Software pays its engineers partly in shares. Good engineers are hard to find, and most of its rivals do the same. Bea Tranter, an equity analyst, thinks that investors pay too little attention to the cost. Quillon reports under US GAAP.",
+    "## Two kinds of award",
+    "Exhibit 1 shows the two awards that Quillon made at the start of this year. Both vest evenly over four years. All of the staff are expected to stay.",
+    "[1]",
+    "Award A gives staff free shares. Award B pays them the value of one share in cash on the vesting date.",
+    "## Options from earlier years",
+    "Quillon also has 3 million options outstanding from earlier years. Their exercise price is $18, and average unrecognized cost is $2 an option. The average share price this year was $25.",
+    "## A question of value",
+    "Quillon's finance chief tells investors to look at free cash flow, which was $90 million this year. That figure adds back $60 million of share-based pay. Net income was $25 million. \"The shares cost us no cash,\" the finance chief says, \"so they cost our owners nothing.\" Tranter forecasts that awards will stay at about the same share of sales for years. She wants to treat them properly when she values the company."
+   ],
+   "tables": [
+    {
+     "title": "Awards made at the start of the year",
+     "head": [
+      "Item",
+      "Award A",
+      "Award B"
+     ],
+     "rows": [
+      [
+       "Settled in",
+       "New shares",
+       "Cash"
+      ],
+      [
+       "Number of awards",
+       "1.2 million",
+       "0.5 million"
+      ],
+      [
+       "Fair value of each award when granted",
+       "$20",
+       "$20"
+      ],
+      [
+       "Fair value of each award at year end",
+       "$32",
+       "$32"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Awards settled in shares",
+     "note": "FSA-EC10",
+     "q": "The expense for Award A this year is *closest* to:",
+     "choices": [
+      "$6.0 million",
+      "$9.6 million",
+      "$24.0 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Fair value at grant is spread over vesting: 1.2 × 20 ÷ 4 = $6.0 million.",
+      "This uses the year-end value: 1.2 × 32 ÷ 4 = $9.6 million. Awards settled in shares aren't remeasured.",
+      "This expenses the whole award at once: 1.2 × 20 = $24.0 million."
+     ]
+    },
+    {
+     "c": "Awards settled in cash",
+     "note": "FSA-EC10",
+     "q": "The expense for Award B this year is *closest* to:",
+     "choices": [
+      "$2.5 million",
+      "$4.0 million",
+      "$16.0 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses the value at grant: 0.5 × 20 ÷ 4 = $2.5 million. Awards settled in cash are remeasured each period.",
+      "A cash award is a liability at today's value, and a quarter has been earned: 0.5 × 32 ÷ 4 = $4.0 million.",
+      "This ignores vesting: 0.5 × 32 = $16.0 million."
+     ]
+    },
+    {
+     "c": "Treasury stock method",
+     "note": "FSA-EC11",
+     "q": "The number of shares that the older options add to diluted shares is *closest* to:",
+     "choices": [
+      "0.60 million",
+      "0.84 million",
+      "3.00 million"
+     ],
+     "answer": 0,
+     "why": [
+      "3 − 3 × (18 + 2) ÷ 25 = 0.60 million.",
+      "This leaves out unrecognized cost: 3 − 3 × 18 ÷ 25 = 0.84 million.",
+      "This assumes that no shares are bought back with the proceeds."
+     ]
+    },
+    {
+     "c": "Share-based pay in valuation",
+     "note": "FSA-EC12",
+     "q": "Tranter should *most likely* respond to the finance chief that:",
+     "choices": [
+      "Free cash flow is right for valuation, because noncash costs never matter",
+      "The awards should be deducted twice, as pay and as dilution",
+      "The awards are a real cost, because they dilute existing owners"
+     ],
+     "answer": 2,
+     "why": [
+      "Depreciation is noncash too, but share awards hand part of the company to someone else.",
+      "That counts one cost two times. She should pick one method and keep to it.",
+      "No cash leaves, but each owner is left with a smaller part of the company. Forecasts should allow for it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-13",
+   "topic": "fsa",
+   "title": "Two currencies, two methods",
+   "text": [
+    "Halberg Tools is based in the United States and reports in dollars under US GAAP. Rowan Achterberg, its treasurer, is preparing a paper on currency risk for the board.",
+    "## The subsidiary in Norland",
+    "Halberg's largest subsidiary is in Norland, where the currency is the nor. It has 900 staff and two factories, and it has made a profit in each of the past eight years. Its balance sheet is in Exhibit 1. During the year the nor fell from $0.50 to $0.40.",
+    "[1]",
+    "The subsidiary makes and sells its products in Norland and sets its own prices, so the nor is its functional currency. Achterberg asks what would change if the functional currency were the dollar instead. To keep things simple, assume that the balance sheet stayed the same all year.",
+    "## A sale in nor",
+    "Halberg itself sold machines to a Norland customer in October for 50 million nor. The customer will pay next March. On the date of the sale, the rate was $0.45 per nor.",
+    "## Taxes",
+    "Halberg pays tax at 26% at home and 14% in Norland. This year it earned 70% of its profit before tax at home. It plans to move the production of drills to Norland, so that next year each country should earn half."
+   ],
+   "tables": [
+    {
+     "title": "Norland subsidiary, millions of nor",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Cash and receivables",
+       "120"
+      ],
+      [
+       "Inventory",
+       "90"
+      ],
+      [
+       "Equipment, net",
+       "310"
+      ],
+      [
+       "Payables and bank loans",
+       "280"
+      ],
+      [
+       "Equity",
+       "240"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Exposure under the current rate method",
+     "note": "FSA-MN5",
+     "q": "With the nor as the functional currency, the translation result for the year is *closest* to:",
+     "choices": [
+      "A gain of $16 million",
+      "A loss of $52 million",
+      "A loss of $24 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the temporal method, with money items only: (280 − 120) × (0.50 − 0.40) = $16 million.",
+      "This applies the fall to total assets: 520 × (0.50 − 0.40) = $52 million.",
+      "Net assets are exposed: 240 × (0.50 − 0.40) = $24 million, and the currency fell."
+     ]
+    },
+    {
+     "c": "Exposure under the temporal method",
+     "note": "FSA-MN5",
+     "q": "If the dollar were the functional currency, the fall of the nor would *most likely* lead to:",
+     "choices": [
+      "A loss in net income",
+      "A gain in net income",
+      "A gain in other comprehensive income"
+     ],
+     "answer": 1,
+     "why": [
+      "That needs more money assets than money debts.",
+      "The subsidiary owes more money than it holds, by 280 − 120 = 160 million nor. That net debt shrinks in dollars.",
+      "The temporal method sends its result to net income."
+     ]
+    },
+    {
+     "c": "Transaction gains and losses",
+     "note": "FSA-MN1",
+     "q": "On the sale to the Norland customer, Halberg should report this year:",
+     "choices": [
+      "A loss of $2.5 million in other comprehensive income",
+      "A loss of $2.5 million in net income",
+      "Nothing until the customer pays"
+     ],
+     "answer": 1,
+     "why": [
+      "Halberg's own receivables go through profit, not through translation.",
+      "It is owed 50 million nor, and each is worth less: 50 × (0.45 − 0.40) = $2.5 million.",
+      "Unrealized changes count too, at the year-end rate."
+     ]
+    },
+    {
+     "c": "Effective tax rate and profit mix",
+     "note": "FSA-MN13",
+     "q": "Halberg's expected effective tax rate next year is *closest* to:",
+     "choices": [
+      "20.0%",
+      "22.4%",
+      "26.0%"
+     ],
+     "answer": 0,
+     "why": [
+      "0.50 × 26% + 0.50 × 14% = 20.0%.",
+      "This is this year's mix: 0.70 × 26% + 0.30 × 14% = 22.4%.",
+      "This assumes that all profit is taxed at home."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-14",
+   "topic": "fsa",
+   "title": "A bank and an insurer under review",
+   "text": [
+    "Kofi Asare analyzes financial companies for a pension fund. He has two reports to finish before the fund's investment committee meets on Friday. The committee may add shares in one of the two companies, and it has asked him to explain any warning signs in plain terms.",
+    "## Tideway Bank",
+    "A supervisor has given Tideway the CAMELS ratings in Exhibit 1. Asare's assistant is pleased with the 4 for asset quality. \"It's the highest number on the page,\" the assistant says. Tideway makes loans to builders and shop owners, and several large loans were not repaid this year.",
+    "[1]",
+    "Asare also looks at how profitable the bank's lending is. Net interest income was $168 million on average earning assets of $4,800 million. Income from fees was $72 million, and noninterest expense was $150 million. The bank has 64 branches and plans to close six of them next year.",
+    "## Harrow Mutual",
+    "Harrow insures cars. It measures its loss ratio against premiums earned and its expense ratio against premiums written.",
+    "[2]",
+    "Harrow's managers say that underwriting made money this year. Asare wants to see whether that is still true once dividends to policyholders are taken into account. They are measured against premiums earned."
+   ],
+   "tables": [
+    {
+     "title": "Tideway Bank, supervisor's ratings",
+     "head": [
+      "Area",
+      "Rating"
+     ],
+     "rows": [
+      [
+       "Capital adequacy",
+       "2"
+      ],
+      [
+       "Asset quality",
+       "4"
+      ],
+      [
+       "Management",
+       "2"
+      ],
+      [
+       "Earnings",
+       "3"
+      ],
+      [
+       "Liquidity",
+       "1"
+      ],
+      [
+       "Sensitivity to market risk",
+       "2"
+      ]
+     ]
+    },
+    {
+     "title": "Harrow Mutual, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net premiums earned",
+       "600"
+      ],
+      [
+       "Net premiums written",
+       "640"
+      ],
+      [
+       "Losses and loss adjustment expense",
+       "408"
+      ],
+      [
+       "Underwriting expense",
+       "176"
+      ],
+      [
+       "Dividends to policyholders",
+       "15"
+      ],
+      [
+       "Investment income",
+       "38"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "CAMELS ratings",
+     "note": "FSA-FI1",
+     "q": "The rating for Tideway's asset quality *most likely* means that:",
+     "choices": [
+      "Its loans are among the safest in the industry",
+      "Its loans make up 4% of its assets",
+      "Its loans are of poor quality"
+     ],
+     "answer": 2,
+     "why": [
+      "That would be a 1. The assistant has the scale upside down.",
+      "The figure is a grade, not a percentage.",
+      "Ratings run from 1, the best, to 5, the worst. A 4 is a warning, and the unpaid loans fit it."
+     ]
+    },
+    {
+     "c": "Bank efficiency ratio",
+     "note": "FSA-FI5",
+     "q": "Tideway's efficiency ratio is *closest* to:",
+     "choices": [
+      "3.5%",
+      "62.5%",
+      "89.3%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the net interest margin: 168 ÷ 4,800 = 3.5%.",
+      "Costs are measured against all income: 150 ÷ (168 + 72) = 62.5%. Lower is better.",
+      "This leaves out fees: 150 ÷ 168 = 89.3%."
+     ]
+    },
+    {
+     "c": "Combined ratio",
+     "note": "FSA-FI6",
+     "q": "Harrow's combined ratio before dividends is *closest* to:",
+     "choices": [
+      "91.3%",
+      "95.5%",
+      "97.3%"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses premiums written for both: (408 + 176) ÷ 640 = 91.3%.",
+      "408 ÷ 600 + 176 ÷ 640 = 95.5%. Below 100% means a profit on underwriting.",
+      "This uses premiums earned for both: (408 + 176) ÷ 600 = 97.3%."
+     ]
+    },
+    {
+     "c": "Combined ratio after dividends",
+     "note": "FSA-FI7",
+     "q": "After dividends to policyholders, Harrow's underwriting result is *best* described as:",
+     "choices": [
+      "A small profit, with a ratio of 98.0%",
+      "A small loss, with a ratio of 102.0%",
+      "A profit, with a ratio of 93.0%"
+     ],
+     "answer": 0,
+     "why": [
+      "95.5% + 15 ÷ 600 = 98.0%.",
+      "Dividends add 2.5 points, which isn't enough to pass 100%.",
+      "This subtracts the dividends: 95.5% − 15 ÷ 600 = 93.0%. They are a cost."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-15",
+   "topic": "fsa",
+   "title": "A closer look at Belmere",
+   "text": [
+    "Belmere Home sells furniture. Its profit has grown for five years, and its share price has tripled. Analyst Nia Castellan has followed the company since it listed. This spring it gave customers longer to pay and opened nine large stores. She wonders how good the profit really is, and she has set aside a day to go through the accounts.",
+    "## Accruals",
+    "Castellan starts with the balance sheet.",
+    "[1]",
+    "She works out net operating assets for both years and the accruals ratio based on the balance sheet. A similar company has a ratio of 4%.",
+    "## A score for manipulation",
+    "Castellan then uses the Beneish model. One of its inputs is total accruals divided by total assets. Its weight in the model is 4.679, by far the largest. Belmere's figure for this input rose from 0.02 to 0.07 this year. No other input changed much.",
+    "## Return on equity",
+    "Belmere's managers are proud of the return on equity. Castellan breaks it into parts, so that she can compare each one with a rival's.",
+    "[2]",
+    "Belmere also owns 30% of a delivery company, and uses the equity method. Its share of that company's profit is included in the operating margin above."
+   ],
+   "tables": [
+    {
+     "title": "Belmere balance sheet, $ millions",
+     "head": [
+      "Item",
+      "This year",
+      "Last year"
+     ],
+     "rows": [
+      [
+       "Total assets",
+       "1,150",
+       "960"
+      ],
+      [
+       "Cash and short-term investments",
+       "90",
+       "110"
+      ],
+      [
+       "Total liabilities",
+       "640",
+       "520"
+      ],
+      [
+       "Total debt",
+       "380",
+       "300"
+      ]
+     ]
+    },
+    {
+     "title": "Belmere ratios, this year",
+     "head": [
+      "Ratio",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Net income ÷ pretax income",
+       "0.75"
+      ],
+      [
+       "Pretax income ÷ operating income",
+       "0.80"
+      ],
+      [
+       "Operating margin",
+       "10.0%"
+      ],
+      [
+       "Sales ÷ average assets",
+       "1.60"
+      ],
+      [
+       "Average assets ÷ average equity",
+       "2.20"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Net operating assets",
+     "note": "FSA-QR1",
+     "q": "Belmere's net operating assets this year are *closest* to:",
+     "choices": [
+      "$420 million",
+      "$800 million",
+      "$890 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This takes off debt as well: 1,150 − 90 − 640 = $420 million. Debt is financing, not an operating liability.",
+      "(1,150 − 90) − (640 − 380) = $800 million.",
+      "This leaves cash in: 1,150 − (640 − 380) = $890 million."
+     ]
+    },
+    {
+     "c": "Balance sheet accruals ratio",
+     "note": "FSA-QR2",
+     "q": "Based on net operating assets, Belmere's accruals ratio this year is *closest* to:",
+     "choices": [
+      "21.3%",
+      "23.8%",
+      "27.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by the closing figure: (800 − 630) ÷ 800 = 21.3%.",
+      "Last year's figure is (960 − 110) − (520 − 300) = 630. The ratio is (800 − 630) ÷ ((800 + 630) ÷ 2) = 23.8%, far above the similar company's 4%.",
+      "This divides by the opening figure: (800 − 630) ÷ 630 = 27.0%."
+     ]
+    },
+    {
+     "c": "Accruals in the M-score",
+     "note": "FSA-QR8",
+     "q": "The change in the accruals input *most likely* moves Belmere's M-score by about:",
+     "choices": [
+      "0.23, toward a lower chance of manipulation",
+      "0.05, toward a higher chance of manipulation",
+      "0.23, toward a higher chance of manipulation"
+     ],
+     "answer": 2,
+     "why": [
+      "The size is right, but a higher M-score points to more risk, not less.",
+      "This leaves out the weight: 0.07 − 0.02 = 0.05.",
+      "4.679 × (0.07 − 0.02) = 0.23. A higher score is a worse sign."
+     ]
+    },
+    {
+     "c": "Removing associates",
+     "note": "FSA-IN3",
+     "q": "To compare Belmere's operating margin with that of a rival that has no associates, Castellan should *first*:",
+     "choices": [
+      "Add 30% of the delivery company's sales to Belmere's debt",
+      "Leave the margin alone, because the stake is below 50%",
+      "Take the share of the delivery company's profit out of operating profit"
+     ],
+     "answer": 2,
+     "why": [
+      "Sales have nothing to do with debt.",
+      "The equity method still puts the profit in the numerator.",
+      "It adds profit with no matching sales, which flatters the margin."
+     ]
+    }
+   ]
   }
  ]
 }

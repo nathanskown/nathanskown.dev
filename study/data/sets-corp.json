@@ -739,6 +739,763 @@
      ]
     }
    ]
+  },
+  {
+   "id": "corp-08",
+   "topic": "corp",
+   "title": "Orsino's board argues about dividends",
+   "text": [
+    "Orsino Foods is a mature snack maker with steady cash flow and few new projects. It has paid out 30% of its profit for years, and its cash pile has reached $400 million. At a board meeting, four directors discuss whether to raise the dividend.",
+    "## The debate",
+    "- Amara Whitlock says that a higher dividend would lift the share price. \"Cash in hand is worth more to investors than a gain that may never come,\" she says. \"They will accept a lower return from us.\"",
+    "- Piers Holloway worries about how managers would spend $400 million. Last year they looked at buying a hotel chain. He thinks that the board should pay the money out before someone wastes it.",
+    "- Yusra Demir points out that most of Orsino's shareholders are wealthy people who pay 35% tax on dividends and 20% on gains. \"They bought our shares because we pay so little,\" she says. \"Many of them would leave.\"",
+    "- Colm Reyes says that the choice makes no difference to the value of the company, as long as taxes and other costs are ignored.",
+    "## A smaller matter",
+    "The finance chief also proposes a 5% stock dividend. The company has 80 million shares, priced at $30. Its equity includes $900 million of retained earnings. Whitlock likes the idea. \"It gives our shareholders something at no cost,\" she says.",
+    "## Looking ahead",
+    "The board will vote in March. If it raises the dividend, it can't be sure that the higher level will last. A new factory in 2029 might need cash, and one director recalls a rival that raised its dividend and then dropped it two years later."
+   ],
+   "questions": [
+    {
+     "c": "Bird in the hand",
+     "note": "CORP-DV4",
+     "q": "Whitlock's argument for a higher dividend is *best* described as:",
+     "choices": [
+      "The bird in the hand view",
+      "The signaling view",
+      "The clientele view"
+     ],
+     "answer": 0,
+     "why": [
+      "She claims that investors see dividends as safer than gains, and so accept a lower return.",
+      "That is about what a dividend says of managers' outlook. She doesn't mention it.",
+      "That is about different investors preferring different payouts. Demir makes that case."
+     ]
+    },
+    {
+     "c": "Agency costs of cash",
+     "note": "CORP-DV8",
+     "q": "Holloway's concern is *most likely* about:",
+     "choices": [
+      "The cost of issuing new shares",
+      "The conflict between managers and shareholders over spare cash",
+      "The conflict between lenders and shareholders"
+     ],
+     "answer": 1,
+     "why": [
+      "Orsino has more cash than it needs, so it isn't issuing any.",
+      "Paying it out keeps it away from poor projects. This matters most in mature companies with few good uses for cash.",
+      "Lenders would rather see the cash stay in the company."
+     ]
+    },
+    {
+     "c": "Stock dividends",
+     "note": "CORP-DV1",
+     "q": "After the stock dividend, which of these will *most likely* be unchanged?",
+     "choices": [
+      "Retained earnings",
+      "The share price",
+      "Total shareholders' equity"
+     ],
+     "answer": 2,
+     "why": [
+      "They fall by the value of the new shares.",
+      "There are 5% more shares for the same company, so each is worth less.",
+      "An amount moves from retained earnings to contributed capital. The total stays the same."
+     ]
+    },
+    {
+     "c": "Dividend signals",
+     "note": "CORP-DV7",
+     "q": "If Orsino raises its dividend and later drops it, investors would *most likely*:",
+     "choices": [
+      "Mark the shares down by more than they had marked them up",
+      "Mark the shares down by less than they had marked them up",
+      "Ignore both moves, because dividends carry no news"
+     ],
+     "answer": 0,
+     "why": [
+      "Raising is good news and dropping is bad news, and the reaction to dropping tends to be larger.",
+      "The evidence points the other way.",
+      "Prices do react to changes in dividends."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-09",
+   "topic": "corp",
+   "title": "Taxing payouts in three countries",
+   "text": [
+    "Lindqvist Partners manages money for families in three countries. Each country taxes company profits and dividends in its own way. Marit Lindqvist wants to know how much of each company's profit reaches a client who pays tax there.",
+    "[1]",
+    "In each case, assume that the company pays out all of its profit.",
+    "## Ferrow's dividend target",
+    "One of the holdings, Ferrow Rail, has a stated policy. It wants to pay out 45% of its earnings. It moves toward that target gradually, over five years, so that the dividend doesn't jump around. Last year Ferrow paid $1.20 a share. Lindqvist expects earnings of $4.00 a share this year, up from $3.10. Ferrow's managers like to say that they have never cut the dividend.",
+    "## A choice between two companies",
+    "Finally, Lindqvist compares two Ardenian companies. The first runs water pipes, has steady earnings and has few new projects. The second develops medicines. Its earnings swing widely from year to year, its loan agreements limit payouts, and it has more good projects than it can pay for. A junior colleague expects the two to have about the same payout ratio, because both are profitable and both are listed on the same exchange. Lindqvist isn't so sure."
+   ],
+   "tables": [
+    {
+     "title": "How dividends are taxed",
+     "head": [
+      "Country",
+      "System",
+      "Company tax rate",
+      "Shareholder's tax rate on dividends"
+     ],
+     "rows": [
+      [
+       "Ardenia",
+       "Double taxation",
+       "25%",
+       "20%"
+      ],
+      [
+       "Bressay",
+       "Split rate",
+       "30% on retained profit, 18% on distributed profit",
+       "25%"
+      ],
+      [
+       "Corland",
+       "Imputation with refundable credits",
+       "30%",
+       "15%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Split-rate tax",
+     "note": "CORP-DV12",
+     "q": "The effective tax rate on Bressay's distributed profit is *closest* to:",
+     "choices": [
+      "38.5%",
+      "43.0%",
+      "47.5%"
+     ],
+     "answer": 0,
+     "why": [
+      "Paid-out profit is taxed at 18%, then again as a dividend: 1 − (1 − 18%) × (1 − 25%) = 38.5%.",
+      "This adds the two rates: 18% + 25% = 43.0%. The second applies only to what is left.",
+      "This uses the rate on retained profit: 1 − (1 − 30%) × (1 − 25%) = 47.5%."
+     ]
+    },
+    {
+     "c": "Dividend imputation",
+     "note": "CORP-DV11",
+     "q": "The effective tax rate on Corland's distributed profit is *closest* to:",
+     "choices": [
+      "15.0%",
+      "30.0%",
+      "40.5%"
+     ],
+     "answer": 0,
+     "why": [
+      "The client gets credit for the company's tax and ends up paying only their own rate. The difference is refunded.",
+      "This would hold only if the credits could not be refunded.",
+      "This taxes the profit twice: 1 − (1 − 30%) × (1 − 15%) = 40.5%."
+     ]
+    },
+    {
+     "c": "Stable dividend with a target payout",
+     "note": "CORP-DV13",
+     "q": "Ferrow's expected dividend this year is *closest* to:",
+     "choices": [
+      "$1.32",
+      "$1.38",
+      "$1.80"
+     ],
+     "answer": 0,
+     "why": [
+      "1.20 + (4.00 × 0.45 − 1.20) × (1 ÷ 5) = $1.32.",
+      "This uses only the change in earnings and skips the target: 1.20 + (4.00 − 3.10) ÷ 5 = $1.38.",
+      "This jumps straight to the target: 4.00 × 0.45 = $1.80."
+     ]
+    },
+    {
+     "c": "What drives payout policy",
+     "note": "CORP-DV9",
+     "q": "Compared with the water company, the medicine company will *most likely* have:",
+     "choices": [
+      "A higher payout ratio, because its investors want a reward for risk",
+      "A lower payout ratio, because it needs its cash and has uneven earnings",
+      "About the same payout ratio, because both are taxed in the same way"
+     ],
+     "answer": 1,
+     "why": [
+      "They can be rewarded through growth. Paying cash out would starve good projects.",
+      "Good projects, volatile earnings and tight loan terms all hold payouts down.",
+      "Tax is only one influence. The others differ sharply here."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-10",
+   "topic": "corp",
+   "title": "Can the dividend survive?",
+   "text": [
+    "Harcastle Energy has raised its dividend every year for two decades. Its shares now yield 9%, while those of its peers yield about 4%. Dov Lachlan manages an income fund that owns the shares, and his clients depend on the cash. He asks his analyst, Suri Banerjee, whether the dividend is safe.",
+    "[1]",
+    "Banerjee also notes that debt is now 3.8 times cash earnings, up from 2.9 times. Earnings follow the price of gas, which fell by a third this year. The company has four large plants under construction, and none can be stopped cheaply.",
+    "## What the company could do",
+    "Harcastle's finance chief describes two ways to return $400 million next year. It could pay the usual dividend, or it could buy back shares at the market price. \"Buying shares would make our owners richer than a dividend of the same size,\" the finance chief says. Assume that both are taxed in the same way.",
+    "## Why companies buy shares",
+    "Lachlan has noticed that more of the companies he follows now prefer buybacks to dividends. He asks Banerjee whether this is part of a wider change, or simply the habit of a few managers. She looks up long-run figures for the United States."
+   ],
+   "tables": [
+    {
+     "title": "Harcastle Energy, $ millions",
+     "head": [
+      "Item",
+      "This year",
+      "Last year"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "420",
+       "610"
+      ],
+      [
+       "Cash flow from operations",
+       "890",
+       "1,040"
+      ],
+      [
+       "Capital spending",
+       "700",
+       "640"
+      ],
+      [
+       "Net borrowing",
+       "120",
+       "40"
+      ],
+      [
+       "Dividends paid",
+       "400",
+       "385"
+      ],
+      [
+       "Share buybacks",
+       "100",
+       "100"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "FCFE coverage",
+     "note": "CORP-DV22",
+     "q": "Harcastle's coverage of dividends and buybacks from free cash flow to equity this year is *closest* to:",
+     "choices": [
+      "0.62",
+      "0.78",
+      "1.05"
+     ],
+     "answer": 0,
+     "why": [
+      "Free cash flow to equity is 890 − 700 + 120 = 310. Coverage is 310 ÷ (400 + 100) = 0.62.",
+      "This leaves out buybacks: 310 ÷ 400 = 0.78.",
+      "This compares net income with dividends: 420 ÷ 400 = 1.05. Income isn't cash that is free to pay out."
+     ]
+    },
+    {
+     "c": "Warning signs for a dividend",
+     "note": "CORP-DV23",
+     "q": "Which conclusion about the dividend is *most* appropriate?",
+     "choices": [
+      "It is safe, because the company has raised it for two decades",
+      "It is safe, because net income is greater than the dividend",
+      "It is at risk, because it is partly funded by debt while leverage is rising"
+     ],
+     "answer": 2,
+     "why": [
+      "A long record doesn't pay the bill. Current cash flow falls short.",
+      "The company also has to pay for its plants. After that, the cash isn't there.",
+      "Coverage is below 1.0, earnings swing with the gas price, and the high yield suggests that investors expect a cut."
+     ]
+    },
+    {
+     "c": "Dividend or buyback",
+     "note": "CORP-DV20",
+     "q": "The finance chief's statement is *best* described as:",
+     "choices": [
+      "Correct, because a buyback raises earnings per share",
+      "Incorrect, because the two leave shareholders with the same wealth",
+      "Correct, because fewer shares means that each owner is worth more"
+     ],
+     "answer": 1,
+     "why": [
+      "Earnings per share may rise, but the company has also paid out cash. Wealth is unchanged.",
+      "At market price and with equal taxes, owners have either the cash or a larger share of the company.",
+      "Each share is a claim on a company that is smaller by $400 million."
+     ]
+    },
+    {
+     "c": "Payout trends",
+     "note": "CORP-DV15",
+     "q": "The long-run figures for the United States would *most likely* show that:",
+     "choices": [
+      "Buybacks shrank as more companies began to pay dividends",
+      "Total payouts stayed level as buybacks replaced dividends",
+      "Buybacks grew to make up much more of total payouts"
+     ],
+     "answer": 2,
+     "why": [
+      "Both parts are the wrong way around.",
+      "Total payouts grew.",
+      "Fewer companies paid dividends after the late 1970s, and total payouts grew mostly through buybacks."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-11",
+   "topic": "corp",
+   "title": "Judging Tamsin Motors on more than profit",
+   "text": [
+    "Tamsin Motors makes delivery vans. Its founder, Ulrich Tamsin, owns 14% of the shares but holds 58% of the votes through a special class of stock. Leila Farouk is looking at the company for a fund that owns both its shares and its bonds.",
+    "## The board",
+    "[1]",
+    "Tamsin says that the special shares let the company plan for the long run without worrying about next quarter. Farouk accepts that this is one side of the story.",
+    "## Two climate questions",
+    "Tamsin's main plant stands beside a river that has flooded twice in ten years. Separately, several large cities have said that they will ban diesel vans from their centers by 2032. Diesel vans bring in two-thirds of Tamsin's sales.",
+    "## Working it into the numbers",
+    "Farouk's model has sales rising by 4% a year. She expects the bans to cut sales of diesel vans and to require $500 million of extra spending on electric models. She wants to show clearly how much each effect takes off her estimate of value. A colleague suggests raising the discount rate by a point instead, \"to cover all of it.\"",
+    "The fund holds two of Tamsin's bonds. One is due in 18 months and the other in 2046. Both have the same rank in a default."
+   ],
+   "tables": [
+    {
+     "title": "Tamsin Motors, board of directors",
+     "head": [
+      "Feature",
+      "Detail"
+     ],
+     "rows": [
+      [
+       "Members",
+       "11, of whom 4 are independent"
+      ],
+      [
+       "Chair",
+       "Ulrich Tamsin, who is also chief executive"
+      ],
+      [
+       "Audit committee",
+       "3 members, including the finance chief"
+      ],
+      [
+       "Executive bonuses",
+       "Based on this year's sales"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Dual-class shares",
+     "note": "CORP-EG3",
+     "q": "The special class of stock *most likely*:",
+     "choices": [
+      "Strengthens outside shareholders, because the founder thinks long term",
+      "Has no effect on outside shareholders, because all of the shares earn the same dividends",
+      "Weakens outside shareholders, who own most of the company but can't outvote the founder"
+     ],
+     "answer": 2,
+     "why": [
+      "Long-term planning may help, but they have less say, not more.",
+      "Votes matter too. They decide who runs the company.",
+      "They have 86% of the shares and 42% of the votes."
+     ]
+    },
+    {
+     "c": "Judging a board",
+     "note": "CORP-EG6",
+     "q": "Which change would do the *most* to improve oversight of Tamsin's managers?",
+     "choices": [
+      "Making the board larger with more senior managers",
+      "Adding independent directors and removing the finance chief from the audit committee",
+      "Basing bonuses on this quarter's sales, not this year's"
+     ],
+     "answer": 1,
+     "why": [
+      "That would make it less independent.",
+      "Four of 11 are independent now, and the finance chief is checking their own work.",
+      "That shortens the view even more. Pay should follow long-term results."
+     ]
+    },
+    {
+     "c": "Physical and transition risk",
+     "note": "CORP-EG8",
+     "q": "The city bans are *best* described as:",
+     "choices": [
+      "A physical risk, because they affect where vans can drive",
+      "A transition risk, because they come from new rules",
+      "A governance risk, because the board must respond"
+     ],
+     "answer": 1,
+     "why": [
+      "Physical risk means damage from weather and long-term changes in climate.",
+      "Changes in rules, technology and demand are transition risks. The floods are the physical risk.",
+      "Every risk needs a response. That doesn't make it a governance risk."
+     ]
+    },
+    {
+     "c": "ESG in a valuation",
+     "note": "CORP-EG9",
+     "q": "To meet her aim, Farouk should *most likely*:",
+     "choices": [
+      "Raise the discount rate by one point, as her colleague suggests",
+      "Leave the model alone and describe the risks in a note",
+      "Change the forecasts for sales and capital spending"
+     ],
+     "answer": 2,
+     "why": [
+      "That blends everything into one number and hides how much each effect matters.",
+      "The effects can be estimated, and they are large.",
+      "Each effect then shows up as its own figure, so its cost can be seen."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-12",
+   "topic": "corp",
+   "title": "What should Bellweather's shareholders expect?",
+   "text": [
+    "Bellweather Hotels has asked its adviser, Noor Vance, for an estimate of its cost of equity. The board will use it to judge plans for new hotels. Vance decides to try several methods and compare the results.",
+    "[1]",
+    "## The market's premium",
+    "For the market as a whole, Vance wants a premium that looks forward. The expected dividend yield on the market index is 1.9%. Long-run growth in market earnings and dividends is expected to be 6.6% a year.",
+    "She considers a premium taken from past returns, too. One data service gives an average over short-term government bills and another over long-term government bonds. Over the period studied, long-term yields were usually above short-term ones. Vance also has the results of a survey of fund managers. It was taken in January, just after shares had risen by 28% in a year.",
+    "## What the board plans",
+    "Bellweather leases most of its hotels at fixed rents, and it now plans to borrow to buy three of them. The board asks what more debt would do to its cost of capital. Bellweather has less debt than its peers today, and the interest would reduce its tax bill. A new lease on a hotel in Lisbon must also be valued. The contract doesn't say what rate it is based on, and Bellweather can't work it out."
+   ],
+   "tables": [
+    {
+     "title": "Inputs for Bellweather",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Share price",
+       "$40.00"
+      ],
+      [
+       "Dividend expected next year",
+       "$1.40"
+      ],
+      [
+       "Expected growth in dividends",
+       "6.0%"
+      ],
+      [
+       "Yield on the company's long-term bonds",
+       "6.2%"
+      ],
+      [
+       "Risk premium over its own bonds",
+       "3.5%"
+      ],
+      [
+       "Yield on long-term government bonds",
+       "4.0%"
+      ],
+      [
+       "Beta",
+       "1.30"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Forward-looking equity risk premium",
+     "note": "CORP-CC9",
+     "q": "Using the Gordon model, the expected premium for the market over long-term government bonds is *closest* to:",
+     "choices": [
+      "2.6%",
+      "4.5%",
+      "8.5%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the dividend yield: 6.6% − 4.0% = 2.6%.",
+      "1.9% + 6.6% − 4.0% = 4.5%.",
+      "This is the expected return on the market, not the premium: 1.9% + 6.6% = 8.5%."
+     ]
+    },
+    {
+     "c": "Cost of equity, three methods",
+     "note": "CORP-CC13",
+     "q": "Which method gives the *highest* cost of equity for Bellweather, using the forward-looking premium?",
+     "choices": [
+      "The dividend discount model",
+      "Bond yield plus a risk premium",
+      "The capital asset pricing model"
+     ],
+     "answer": 2,
+     "why": [
+      "1.40 ÷ 40.00 + 6.0% = 9.5%.",
+      "6.2% + 3.5% = 9.7%.",
+      "4.0% + 1.30 × 4.5% = 9.85%. The other two give 9.5% and 9.7%."
+     ]
+    },
+    {
+     "c": "Historical equity risk premium",
+     "note": "CORP-CC8",
+     "q": "Compared with the average premium over long-term bonds, the average premium over bills is *most likely*:",
+     "choices": [
+      "Lower, because bills are safer than bonds",
+      "Higher, because bills yielded less than bonds",
+      "The same, because the return on shares is the same"
+     ],
+     "answer": 1,
+     "why": [
+      "Being safer means a lower yield, which makes the gap to shares wider.",
+      "The same return on shares less a smaller number gives a larger premium.",
+      "The figure taken away from it isn't."
+     ]
+    },
+    {
+     "c": "Discount rate for a lease",
+     "note": "CORP-CC6",
+     "q": "For the Lisbon lease, Bellweather should *most likely* use:",
+     "choices": [
+      "Its weighted average cost of capital",
+      "The yield on long-term government bonds",
+      "The rate it would pay to borrow for a similar asset, term and security"
+     ],
+     "answer": 2,
+     "why": [
+      "That includes the cost of equity, and a lease is a form of secured debt.",
+      "Bellweather can't borrow as cheaply as a government.",
+      "This is the fallback when the rate built into the lease can't be found."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-13",
+   "topic": "corp",
+   "title": "Building the premium piece by piece",
+   "text": [
+    "Two colleagues at a pension fund, Hana Ostrow and Declan Muir, must agree on an equity risk premium for a developed market. The fund will use it for the next ten years, so they want to understand each part.",
+    "## Ostrow's view",
+    "Ostrow prefers past data. Over 90 years, the arithmetic average premium over long-term bonds was 6.4%. She proposes to use that figure as it is.",
+    "## Muir's view",
+    "Muir would rather build the return on shares from its sources. He splits the past return on shares into the parts in Exhibit 1.",
+    "[1]",
+    "Muir argues that the P/E ratio can't keep rising forever. For simplicity, he adds the parts together. He expects long-term government bonds to yield 4.1%.",
+    "## Two companies",
+    "The fund also owns shares in two companies in this market. Kestrel Cable has high fixed costs and a lot of debt. Its sales rise and fall with the economy. Larkfield Water has mostly variable costs, little debt and stable sales. Ostrow notes that interest rates in the country have climbed by a point since January, while Kestrel's own fixed costs haven't changed.",
+    "## A third opinion",
+    "The fund's chair suggests a survey instead. \"Ask 200 finance professors and take the average,\" the chair says. \"It's quick, and they know what they're talking about.\" The last such survey came at the end of a long rise in share prices."
+   ],
+   "tables": [
+    {
+     "title": "Yearly sources of past share returns",
+     "head": [
+      "Source",
+      "Contribution"
+     ],
+     "rows": [
+      [
+       "Inflation",
+       "3.0%"
+      ],
+      [
+       "Growth in real earnings",
+       "1.9%"
+      ],
+      [
+       "Growth in the P/E ratio",
+       "0.6%"
+      ],
+      [
+       "Dividend income",
+       "3.8%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Supply-side equity premium",
+     "note": "CORP-CC11",
+     "q": "Treating past growth in the P/E ratio as a one-off, Muir's estimate of the premium is *closest* to:",
+     "choices": [
+      "1.6%",
+      "4.6%",
+      "5.2%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out inflation: 1.9% + 3.8% − 4.1% = 1.6%. The bond yield includes it, so the return on shares must too.",
+      "3.0% + 1.9% + 3.8% − 4.1% = 4.6%.",
+      "This keeps growth in the P/E ratio: 3.0% + 1.9% + 0.6% + 3.8% − 4.1% = 5.2%."
+     ]
+    },
+    {
+     "c": "Business and financial risk",
+     "note": "CORP-CC2",
+     "q": "Compared with Larkfield, Kestrel *most likely* has:",
+     "choices": [
+      "A higher beta and a higher cost of equity",
+      "A higher beta and a lower cost of equity",
+      "A lower beta, because debt is cheaper than equity"
+     ],
+     "answer": 0,
+     "why": [
+      "Fixed costs and debt both make its profit swing more with the economy.",
+      "Shareholders ask for more when beta is higher.",
+      "Cheap debt doesn't calm profits. It adds a fixed charge ahead of the shareholders."
+     ]
+    },
+    {
+     "c": "Top-down and bottom-up factors",
+     "note": "CORP-CC1",
+     "q": "In estimating Kestrel's cost of capital, the rise in interest rates is *best* described as:",
+     "choices": [
+      "A bottom-up factor",
+      "Irrelevant, because Kestrel's costs haven't changed",
+      "A top-down factor"
+     ],
+     "answer": 2,
+     "why": [
+      "Those belong to the company itself, such as its fixed costs and its debt.",
+      "Higher rates raise both its cost of debt and its cost of equity.",
+      "It comes from the wider economy and affects every company."
+     ]
+    },
+    {
+     "c": "Survey estimates",
+     "note": "CORP-CC12",
+     "q": "The *best* reason to be careful with the chair's suggestion is that survey answers tend to:",
+     "choices": [
+      "Lean on recent returns",
+      "Be slow and costly to collect",
+      "Match the long-run historical average"
+     ],
+     "answer": 0,
+     "why": [
+      "After a long rise, people often expect more of the same.",
+      "They are quick and cheap. That is their main appeal.",
+      "They vary with recent conditions."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-14",
+   "topic": "corp",
+   "title": "Rowanbrae slims down",
+   "text": [
+    "Rowanbrae Group has three businesses: paper mills, cardboard boxes and a small software unit. Its shares trade well below what the parts seem to be worth. Its new chief executive, Imani Stroud, has presented a plan to the board. Tomasz Brandt, an analyst, is writing about it.",
+    "## The plan",
+    "- Rowanbrae will separate the software unit. The unit doesn't fit with the others, and investors rarely ask about it. Stroud needs $250 million of cash to repay a loan that is due in May.",
+    "- Customer service will move to a specialist company in the same city.",
+    "- Rowanbrae will put its box factories into a new business with a rival, Oakhurst. Each will own half, and both must agree on major decisions.",
+    "## Buying a mill",
+    "Rowanbrae also wants to buy a listed company, Dunmore Mills. The shares traded at $24 before a newspaper reported the talks. They rose to $27 the next day. Rowanbrae then offered $31.20 a share. Brandt values Dunmore in two ways. He applies the average multiple of listed peers, and he applies the average multiple paid in five recent deals.",
+    "[1]",
+    "## A warning from the paper industry",
+    "One of Rowanbrae's rivals, Carrick Paper, could not repay its lenders this winter. They have agreed to swap $600 million of its debt for new shares. Carrick's managers have told existing shareholders that the company \"is now safe.\" Brandt wants his readers to understand what this means for them."
+   ],
+   "tables": [
+    {
+     "title": "Dunmore Mills, value per share",
+     "head": [
+      "Method",
+      "Value per share"
+     ],
+     "rows": [
+      [
+       "Multiple of listed peers",
+       "$25.00"
+      ],
+      [
+       "Multiple paid in recent deals",
+       "$32.00"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Reasons to separate a business",
+     "note": "CORP-CR4",
+     "q": "Given Stroud's needs, the *most* suitable way to separate the software unit is:",
+     "choices": [
+      "A sale to another company",
+      "A spin-off to existing shareholders",
+      "A joint venture with a software company"
+     ],
+     "answer": 0,
+     "why": [
+      "Only a sale brings in cash, and the loan is due in May.",
+      "That would sharpen the focus but bring in no cash.",
+      "Rowanbrae would still be tied to a unit that doesn't fit."
+     ]
+    },
+    {
+     "c": "Outsourcing and offshoring",
+     "note": "CORP-CR8",
+     "q": "The change to customer service is *best* described as:",
+     "choices": [
+      "Offshoring only",
+      "Outsourcing only",
+      "Both outsourcing and offshoring"
+     ],
+     "answer": 1,
+     "why": [
+      "That means moving the work to another country.",
+      "Another company will do the work, but it stays in the same country.",
+      "The two can be combined, but nothing is moving abroad here."
+     ]
+    },
+    {
+     "c": "Comparing market and deal multiples",
+     "note": "CORP-CR10",
+     "q": "The premium in Rowanbrae's offer and the *most likely* reason for the gap between Brandt's two values are:",
+     "choices": [
+      "15.6%, and deal multiples already include a premium for control",
+      "30.0%, and listed peers already include a premium for control",
+      "30.0%, and deal multiples already include a premium for control"
+     ],
+     "answer": 2,
+     "why": [
+      "The reason is right, but this uses the price after the news: 31.20 ÷ 27 − 1 = 15.6%.",
+      "The premium is right. Listed peers trade as small stakes, without control.",
+      "31.20 ÷ 24 − 1 = 30.0%, using the price before the news. Listed peers trade without that premium."
+     ]
+    },
+    {
+     "c": "Swapping debt for shares",
+     "note": "CORP-CR7",
+     "q": "The deal with Carrick's lenders will *most likely*:",
+     "choices": [
+      "Leave existing shareholders with a much smaller part of the company",
+      "Leave existing shareholders with the same part of a safer company",
+      "Give existing shareholders the $600 million that was owed"
+     ],
+     "answer": 0,
+     "why": [
+      "The lenders receive new shares, so everyone else's part shrinks. Sometimes it is wiped out.",
+      "The debt falls because ownership passes to the lenders.",
+      "Nobody receives cash. The lenders give up their claim in return for shares."
+     ]
+    }
+   ]
   }
  ]
 }
