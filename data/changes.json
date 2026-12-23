@@ -1,6 +1,62 @@
 {
- "updated": "2026-12-23T08:02:14+00:00",
+ "updated": "2026-12-23T15:53:11+00:00",
  "items": [
+  {
+   "at": "2026-12-23T15:11:39+00:00",
+   "msg": "Chart end dates, Sports phone layout, phone menus and Career rings"
+  },
+  {
+   "at": "2026-12-23T09:22:31+00:00",
+   "msg": "Keep the line above the Games title on one line on phones"
+  },
+  {
+   "at": "2026-12-23T09:22:30+00:00",
+   "msg": "Let the page checker allow the two games on the Games page"
+  },
+  {
+   "at": "2026-12-23T09:21:11+00:00",
+   "msg": "Keep Dingers and Zombie Tower on the Games page"
+  },
+  {
+   "at": "2026-12-23T08:42:56+00:00",
+   "msg": "Named sizes and spacing, one breadcrumb, 44px tap targets"
+  },
+  {
+   "at": "2026-12-23T08:38:40+00:00",
+   "msg": "Layout shift, fonts and performance"
+  },
+  {
+   "at": "2026-12-23T08:38:38+00:00",
+   "msg": "Canonical, icons, titles and the /404 status"
+  },
+  {
+   "at": "2026-12-23T08:36:14+00:00",
+   "msg": "Document and test the www address"
+  },
+  {
+   "at": "2026-12-23T08:35:27+00:00",
+   "msg": "Mobile data tables: scroll cue and sticky first column"
+  },
+  {
+   "at": "2026-12-23T08:35:25+00:00",
+   "msg": "Landmarks, headings, chart targets and table semantics"
+  },
+  {
+   "at": "2026-12-23T08:35:23+00:00",
+   "msg": "Contrast of hover, focus and highlight states"
+  },
+  {
+   "at": "2026-12-23T08:35:22+00:00",
+   "msg": "Mobile section bar, search landmark and ticker focus"
+  },
+  {
+   "at": "2026-12-23T08:35:21+00:00",
+   "msg": "Remove betting-market content"
+  },
+  {
+   "at": "2026-12-23T08:35:20+00:00",
+   "msg": "Keep WIP projects only under /wip/"
+  },
   {
    "at": "2026-12-23T08:01:29+00:00",
    "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
@@ -24,62 +80,6 @@
   {
    "at": "2026-12-23T06:11:39+00:00",
    "msg": "Load the X list only on request and call the model's output forecasts"
-  },
-  {
-   "at": "2026-12-23T06:11:39+00:00",
-   "msg": "Keep Follow teams in view on phones and tidy small labels"
-  },
-  {
-   "at": "2026-12-23T06:11:39+00:00",
-   "msg": "Rework the IR view, flag pending mergers, and tidy labels, phone layouts and calendars"
-  },
-  {
-   "at": "2026-12-23T06:11:38+00:00",
-   "msg": "Fix movers feed, count turnover once, correct holder styles, back up earnings from SEC"
-  },
-  {
-   "at": "2026-12-23T05:43:52+00:00",
-   "msg": "Bring the animated skyline back to the Markets page"
-  },
-  {
-   "at": "2026-12-23T05:29:45+00:00",
-   "msg": "Feature Dingers and Zombie Tower on Games and animate the Games and Sports headers"
-  },
-  {
-   "at": "2026-12-23T05:09:26+00:00",
-   "msg": "Refine the Light and Dark design across the site and correct index moves measured against an old close"
-  },
-  {
-   "at": "2026-12-23T04:09:17+00:00",
-   "msg": "Bring the portfolio typography, responsive layouts and interactive line drawings to Light and Dark"
-  },
-  {
-   "at": "2026-12-22T23:32:47+00:00",
-   "msg": "Settle share counts, splits and receipt ratios in the nightly build, not the browser"
-  },
-  {
-   "at": "2026-12-22T22:18:39+00:00",
-   "msg": "Date market snapshots, retain filed ownership on lookup failure and reject malformed earnings days"
-  },
-  {
-   "at": "2026-12-22T21:34:16+00:00",
-   "msg": "Align traded share units, flag incomplete filings and calendars, and address launch review usability issues"
-  },
-  {
-   "at": "2026-12-22T20:29:36+00:00",
-   "msg": "Fix wrong and missing data found in the site review"
-  },
-  {
-   "at": "2026-12-22T18:18:04+00:00",
-   "msg": "Zombie Tower: Daily Climb and personal bests"
-  },
-  {
-   "at": "2026-12-22T18:14:11+00:00",
-   "msg": "Dingers: don't repeat the series name on the October game card"
-  },
-  {
-   "at": "2026-12-22T18:01:13+00:00",
-   "msg": "Redesign: portfolio homepage with Light, Dark and Classic Terminal modes"
   }
  ]
 }
