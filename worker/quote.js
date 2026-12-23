@@ -14,7 +14,7 @@ import { settle } from "./session.js";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 11; // bump when the output changes: new cache namespace, and the deploy check waits for it
+const API_VERSION = 12; // bump when the output changes: new cache namespace, and the deploy check waits for it
 const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
 // Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
 // (the cached submissions/concept fetches still count as requests).
@@ -478,6 +478,30 @@ function exhibit99(html) {
   return best ? best[1] : null;
 }
 
+// The company's announced, unfinished merger, from its own filing list, or null. Same rule as pending_deal in
+// pipeline/src_sec.py: an 8-K with item 1.01 alone can be any contract, so it counts only with merger papers behind it
+// (a merger proxy or tender offer in the next 200 days, or soliciting material within 4 days).
+const VOTE = /^(DEFM14A|PREM14A|DEFM14C|PREM14C|SC TO-T|SC 14D9)/;
+export function pendingDeal(filings, now) {
+  const items = (f) => String(f.items || "").split(",").map((x) => x.trim());
+  const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const news = filings.filter((f) => f.form === "8-K" && items(f).includes("1.01")).sort((a, b) => b.filingDate.localeCompare(a.filingDate));
+  for (const f of news) {
+    if (days(f.filingDate, now) > 540) return null;
+    const gap = (x) => days(f.filingDate, x.filingDate);
+    if (!filings.some((x) => (VOTE.test(x.form) && gap(x) >= 0 && gap(x) <= 200) || (x.form === "DEFA14A" && gap(x) >= 0 && gap(x) <= 4))) continue;
+    const over = filings.some((x) => gap(x) > 0 && ((x.form === "8-K" && items(x).some((i) => i === "1.02" || i === "2.01" || i === "5.01")) || /^(15-12|25)/.test(x.form)));
+    return over ? null : f;
+  }
+  return null;
+}
+// the cash price per share a merger release states, or null unless it states exactly one
+export function dealCash(html) {
+  const t = String(html || "").replace(/<[^>]+>/g, " ").replace(/&#160;|&nbsp;|\s+/g, " ");
+  const seen = new Set([...t.matchAll(/\$\s?(\d[\d,]*\.?\d*) (?:in cash )?per share(?: of [\w ]{0,40})?,? in cash/g)].map((m) => +m[1].replace(/,/g, "")));
+  return seen.size === 1 ? [...seen][0] : null;
+}
+
 async function partFilings(cik) {
   const budget = { left: SEC_BUDGET };
   const sub = await getUp(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, "0")}.json`, { sec: true, cacheTtl: 3600, budget });
@@ -504,6 +528,15 @@ async function partFilings(cik) {
       eightK[i].release = exhibit99(html);
     } catch (e) { /* keep the cover-form link */ }
   }));
+  let deal = null;
+  const df = pendingDeal(filings, new Date().toISOString().slice(0, 10));
+  if (df) {
+    deal = { date: df.filingDate, url: furl(cik, df.accessionNumber, df.primaryDocument), cash: null };
+    try {
+      const rel = exhibit99(await getUp(furl(cik, df.accessionNumber, `${df.accessionNumber}-index.htm`), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget }));
+      if (rel) { deal.url = rel; deal.cash = dealCash(await getUp(rel, { kind: "text", sec: true, cacheTtl: 86400 * 30, budget })); }
+    } catch (e) { /* keep the link to the 8-K, without terms */ }
+  }
   const ins = txs.flat().filter(Boolean).sort((a, b) => String(b.date || b.filed).localeCompare(String(a.date || a.filed)));
   const cutoff = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
   const yr = ins.filter((x) => (x.date || x.filed) >= cutoff);
@@ -525,6 +558,7 @@ async function partFilings(cik) {
       formsInYear: f4All.length, since: cutoff, hasData: ins.length > 0 },
     holders5,
     eightK,
+    deal,
   };
 }
 

@@ -365,6 +365,8 @@
   }
 
   /* links */
+  /* a win chance in words: a model is never certain, so it never prints 100% or 0% */
+  function wp(p) { return p > 0.99 ? 'over 99%' : p < 0.01 ? 'under 1%' : Math.round(p * 100) + '%'; }
   function teamHref(lg, id) { return 'Team.dc.html?lg=' + lg + '&id=' + encodeURIComponent(id); }
   function gameHref(lg, id) { return 'Game.dc.html?lg=' + lg + '&id=' + encodeURIComponent(id); }
 
@@ -764,7 +766,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crawl); else setTimeout(crawl, 0);
   }
 
-  window.SD = { injuryRow: injuryRow, seasonLabel: seasonLabel, seasonTag: seasonTag, ratingsAsOf: ratingsAsOf, follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
+  window.SD = { wp: wp, injuryRow: injuryRow, seasonLabel: seasonLabel, seasonTag: seasonTag, ratingsAsOf: ratingsAsOf, follows: follows, setFollows: setFollows, isFollowed: isFollowed, toggleFollow: toggleFollow, favChips: favChips, inSeason: inSeason, LEAGUES: LEAGUES, ORDER: ORDER, api: api, get: get, data: data, scores: scores, schedule: schedule, team: team, summary: summary,
     standingsLive: standingsLive, slimStandings: slimStandings,
     etKey: etKey, etToday: etToday, etDates: etDates, etHour: etHour, gameDay: gameDay, placeholderTime: placeholderTime, startTime: startTime, normEvent: normEvent, teamHref: teamHref, gameHref: gameHref, project: project, liveProb: liveProb, wpSeries: wpSeries, shareCard: shareCard, Phi: Phi, num: num, teamList: teamList, findTeams: findTeams };
 })();

@@ -36,7 +36,7 @@
     const el=document.createElement('div');
     el.id='section-bar';
     el.innerHTML=(label?'<label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label>':'')+
-      '<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages">'+main.map(link).join('')+
+      '<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages"><div class="pages">'+main.map(link).join('')+'</div>'+
       (rest.length?'<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div>':'')+'</nav>';
     after.after(el);
     const more=el.querySelector('button');
@@ -46,7 +46,7 @@
       el.onkeydown=e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){open(false);more.focus();}};
       for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!more.parentNode.contains(e.target))open(false);});
     }
-    const on=el.querySelector('[aria-current]'), nav=el.querySelector('nav');
+    const on=el.querySelector('[aria-current]'), nav=el.querySelector('.pages');
     if(on) nav.scrollLeft=Math.max(0,on.offsetLeft-nav.clientWidth/2);
   }
   const top=document.createElement('div');

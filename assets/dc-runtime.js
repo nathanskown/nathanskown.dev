@@ -71,7 +71,7 @@
 
   /* ---- firm names: SEC data is ALL CAPS and a plain title-case pass gets "Llp", "Hrt" and "Of" wrong ---- */
   var FIRM_FIX = {
-    llp: 'LLP', llc: 'LLC', lllp: 'LLLP', lp: 'LP', pllc: 'PLLC', plc: 'PLC', ltd: 'Ltd.', 'ltd.': 'Ltd.', inc: 'Inc.', 'inc.': 'Inc.', corp: 'Corp.', 'corp.': 'Corp.',
+    llp: 'LLP', 'llp.': 'LLP', llc: 'LLC', 'llc.': 'LLC', 'l.l.c.': 'LLC', 'l.p.': 'LP', 'lp.': 'LP', lllp: 'LLLP', lp: 'LP', pllc: 'PLLC', plc: 'PLC', ltd: 'Ltd.', 'ltd.': 'Ltd.', inc: 'Inc.', 'inc.': 'Inc.', corp: 'Corp.', 'corp.': 'Corp.',
     co: 'Co.', 'co.': 'Co.', na: 'N.A.', 'n.a.': 'N.A.', ag: 'AG', gmbh: 'GmbH', sa: 'SA', nv: 'NV', ab: 'AB', asa: 'ASA', se: 'SE', sarl: 'SARL', bv: 'BV', spa: 'SpA', sas: 'SAS',
     gp: 'GP', ii: 'II', iii: 'III', iv: 'IV', usa: 'USA', us: 'US', uk: 'UK', etf: 'ETF', reit: 'REIT',
     blackrock: 'BlackRock', jpmorgan: 'JPMorgan', alliancebernstein: 'AllianceBernstein', 'j.p.': 'J.P.', 'd.e.': 'D.E.', cloudalpha: 'CloudAlpha',
@@ -111,6 +111,28 @@
       out = out.replace(/\bh&h\b/gi, 'H&H').replace(/\bet al\b\.?/gi, 'et al.');
     }
     return out.replace(/\bInc\.\.?/g, 'Inc.').replace(/\bCorp\.\.?/g, 'Corp.').replace(/\bCo\.\.?/g, 'Co.').replace(/\bLtd\.\.?/g, 'Ltd.');
+  };
+  /* prediction-market odds that stopped updating say so, with the date they are from */
+  F.oddsPaused = function (iso) { return iso && Date.now() - Date.parse(iso) > 26 * 3600000 ? 'Paused: Kalshi is not answering this site’s servers, so these are the last readings it gave. ' : ''; };
+  /* an announced, unfinished merger found in the company's SEC filings (pendingDeal in worker/quote.js) */
+  F.dealText = function (d, price) {
+    if (!d || !d.date) return '';
+    var cash = d.cash > 0 && price > 0 && d.cash / price < 3 && price / d.cash < 3 ? ' for ' + F.usd(d.cash, 2) + ' per share in cash' : '';
+    return 'Pending merger: the company announced a merger agreement' + cash + ', filed with the SEC ' +
+      new Date(d.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + '.';
+  };
+  /* price over the last four quarters' earnings from SEC filings, for tickers without a nightly file. SEC earnings per
+     share are per home-market share, and in old units before a split: then whole-company totals are used */
+  F.peTTM = function (Fn, B, price, mcap) {
+    if (!Fn || !price) return null;
+    var oldest = (Fn.fin || []).length ? Fn.fin.slice(-4)[0].end : null;
+    var fits = B.ratio === 1 && !B.why && (!oldest || F.splitsSince(B, oldest) === 1);
+    return Fn.epsTTM > 0 && fits ? price / Fn.epsTTM : Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null;
+  };
+  /* one company, without downloading the full ticker list; null when the list does not have it */
+  F.lookup = function (sym) {
+    return fetch('/api/ticker?sym=' + encodeURIComponent(sym)).then(function (r) { return r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(r.status)); })
+      .catch(function () { return tickers().then(function (T) { return T.bySym[sym] || null; }); });
   };
   /* the big index families: treated as passive when sorting buyers and sellers (13F filings do not label funds) */
   var PASSIVE_RX = /\b(vanguard|blackrock|state street|geode)\b/i;

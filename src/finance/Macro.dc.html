@@ -447,7 +447,7 @@ class Component extends DCLogic {
     var headline = st.err ? 'Economic data is not available yet. The first daily refresh fills it in.' : noData ? 'FRED did not answer on the last refresh, so there is no economic data to show yet. It fills in on the next daily refresh after the FRED API key is added.' : (M.updated ? [cpi ? 'CPI inflation ' + cpi.value + ' a year' : '', un ? 'unemployment ' + un.value : '', ff ? 'fed funds ' + ff.value : ''].filter(Boolean).join(' · ') + '. ' + bottom : 'Loading…');
     return {
       odds: oddsList, noOdds: !!st.odds && !oddsList.length,
-      oddsNote: ((st.odds && st.odds.groups) || []).map(function (g) { return g.plainNote || ''; }).filter(Boolean).join(' ') + (st.odds && st.odds.updated ? ' Read ' + F.day(st.odds.updated) + ' · ' + F.time(st.odds.updated) + ' ' + window.TZL + '.' : ''),
+      oddsNote: F.oddsPaused((st.odds || {}).updated) + ((st.odds && st.odds.groups) || []).map(function (g) { return g.plainNote || ''; }).filter(Boolean).join(' ') + (st.odds && st.odds.updated ? ' Read ' + F.day(st.odds.updated) + ' · ' + F.time(st.odds.updated) + ' ' + window.TZL + '.' : ''),
       liveTag: F.updated(M.updated) + (M.updated && !M.keyed ? ' · public CSV' : ''), headline: headline, yearTicks: yearTicks,
       chartAlt: obs.length ? 'Line chart of ' + d.name + ' from ' + F.day(obs[0][0]) + ' ' + obs[0][0].slice(0, 4) + ' to ' + F.day(obs[obs.length - 1][0]) + ' ' + obs[obs.length - 1][0].slice(0, 4) + '; latest ' + f(lastV) : 'No data for this series yet',
       tiles: tiles, seriesTabs: seriesTabs, selName: d.name, selId: d.id, selLast: f(lastV), selNote: obs.length ? notes[sel]() : '', selLine: line, recs: recs,

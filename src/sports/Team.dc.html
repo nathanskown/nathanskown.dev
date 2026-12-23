@@ -389,7 +389,7 @@ class Component extends DCLogic {
       var mo2 = model && model.teams ? model.teams[o2.id] : null;
       if (pp && nx.state !== 'in' && enough(mt) && enough(mo2)) {
         var mine = nx.home ? pp.pHome : pp.pAway, mm = nx.home ? pp.margin : -pp.margin;
-        next.prob = 'House model: ' + Math.round(mine * 100) + '% to win · projected margin ' + sign(mm) + ' ' + unit;
+        next.prob = 'House model: ' + SD.wp(mine) + ' to win · projected margin ' + sign(mm) + ' ' + unit;
       }
       next.href = nx.href; next.cta = nx.state === 'in' ? 'Live game page' : 'Game preview';
     } else if (sched && sched.bye) {

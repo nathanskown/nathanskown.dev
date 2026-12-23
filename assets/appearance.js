@@ -2,34 +2,40 @@
 window.NSKN = (() => {
   const root=document.documentElement;
   const modes=['light','dark','classic'];
+  const system=window.matchMedia('(prefers-color-scheme: dark)');
+  // 'system' (the default) follows the device; it is a choice, never a look of its own
+  const picked=()=>{const saved=read('nskn.home');return modes.includes(saved)?saved:'system';};
   const links=[['about','About'],['career','Career'],['finance','Markets'],['sports','Sports'],['music','Games'],['under-the-hood','Under the hood']];
   const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
   function preferred(){
     const saved=read('nskn.home');
     const request=new URL(location.href).searchParams.get('theme');
-    return modes.includes(saved)?saved:modes.includes(request)?request:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    return modes.includes(saved)?saved:modes.includes(request)?request:(system.matches?'dark':'light');
   }
   function apply(mode){
     root.dataset.home=mode;
     root.classList.toggle('modern',mode!=='classic');
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta) meta.content=mode==='dark'?'#091215':mode==='classic'?'#020402':'#faf9f5';
-    document.querySelectorAll('#appearance [data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===mode)));
+    document.querySelectorAll('#appearance [data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===picked())));
     window.dispatchEvent(new Event('nskn-theme'));
   }
   function choose(mode){
-    if(!modes.includes(mode)) return;
+    if(mode!=='system'&&!modes.includes(mode)) return;
     const url=new URL(location.href);
     try{
       localStorage.setItem('nskn.home',mode);
-      if(mode!=='classic') localStorage.setItem('nskn.modern',mode);
+      if(mode==='system') localStorage.removeItem('nskn.modern');
+      else if(mode!=='classic') localStorage.setItem('nskn.modern',mode);
       url.searchParams.delete('theme');
     }catch{url.searchParams.set('theme',mode);}
+    if(mode==='system') mode=system.matches?'dark':'light';
     history.replaceState(history.state,'',url);
     if((root.dataset.home==='classic')!==(mode==='classic')) location.reload();
     else apply(mode);
   }
   apply(preferred());
+  system.addEventListener('change',()=>{if(picked()==='system'&&root.dataset.home!=='classic') apply(preferred());});
   window.addEventListener('pageshow',e=>{
     if(!e.persisted) return;
     const next=preferred();
@@ -71,7 +77,7 @@ window.NSKN = (() => {
     const menu=document.createElement('details');
     menu.id='appearance';
     menu.innerHTML='<summary>'+icon('half',18)+'Appearance</summary><div>'+
-      modes.map((mode,i)=>'<button type="button" data-choice="'+mode+'" aria-pressed="'+(mode===root.dataset.home)+'">'+['Light','Dark','Classic Terminal'][i]+'</button>').join('')+'</div>';
+      ['system',...modes].map((mode,i)=>'<button type="button" data-choice="'+mode+'" aria-pressed="'+(mode===picked())+'">'+['Match my device','Light','Dark','Classic Terminal'][i]+'</button>').join('')+'</div>';
     const summary=menu.querySelector('summary');
     function close(){menu.open=false;summary.focus();}
     menu.onkeydown=e=>{if(e.key==='Escape'&&menu.open){e.stopPropagation();close();}};
@@ -79,6 +85,6 @@ window.NSKN = (() => {
     for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!menu.contains(e.target))menu.open=false;});
     parent.append(menu);
   }
-  const exit=()=>choose(read('nskn.modern')==='dark'?'dark':'light');
+  const exit=()=>choose(read('nskn.modern')||'system');
   return {navigation,picker,footer,icon,exit};
 })();

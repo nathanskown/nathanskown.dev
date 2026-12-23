@@ -19,7 +19,7 @@ html{scroll-padding:12px}
 #portfolio main:focus{outline:none}
 
 #portfolio .portrait{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);align-items:center;min-height:clamp(488px,37vw,640px);padding:48px 0;box-sizing:border-box}
-#portfolio .kicker{font:400 12px/1.5 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+#portfolio .kicker{font:600 13px/1.5 var(--sans);letter-spacing:0;color:var(--accent)}
 #portfolio .kicker:before{content:'';display:inline-block;vertical-align:middle;width:28px;height:1px;background:currentColor;margin-right:12px}
 #portfolio .kicker span{opacity:.7;margin:0 4px}
 #portfolio h1{font-size:clamp(60px,7.42vw,116px);line-height:1;letter-spacing:-.055em;margin:24px 0;font-weight:630;white-space:nowrap}

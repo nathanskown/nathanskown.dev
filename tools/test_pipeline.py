@@ -313,10 +313,23 @@ def test_holder_rules():
     check(sec.sector_of(7372) == "Information Technology" and sec.sector_of(6022) == "Financials" and sec.sector_of(6770) is None, "SIC codes map to sectors; shells get none")
 
 
+def test_pending_deal():
+    """Same cases as worker/test/worker.test.mjs."""
+    from pipeline import src_sec as sec
+    f = lambda form, d, items="": {"form": form, "filingDate": d, "items": items}  # noqa: E731
+    old = [f("8-K", "2026-10-01", "1.01,2.01"), f("425", "2026-09-17")]
+    live = [f("DEFA14A", "2026-12-09"), f("8-K", "2026-12-09", "1.01,5.02,8.01,9.01")] + old
+    check(sec.pending_deal(live, "2026-12-23")["filingDate"] == "2026-12-09", "an announced merger is found")
+    check(sec.pending_deal(old, "2026-12-23") is None, "an ordinary agreement is not a merger")
+    check(sec.pending_deal([f("8-K", "2027-01-05", "1.02")] + live, "2027-01-06") is None, "a merger called off is over")
+    check(sec.deal_cash("for $267.35 per share in cash. About $14.5 billion") == 267.35, "the cash price is read")
+    check(sec.deal_cash("$20.00 per share in cash, raised to $21.00 per share in cash") is None, "two prices: say neither")
+
+
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules):
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_pending_deal):
         t()
     print("all pipeline tests passed")

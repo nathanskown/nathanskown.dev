@@ -351,7 +351,7 @@ class Component extends DCLogic {
       var pNext = '';
       if (next && next.state === 'pre' && md && mt) {
         var pr = next.home ? SD.project(md, next.opp.id, f.id, next.neutral, next.start) : SD.project(md, f.id, next.opp.id, next.neutral, next.start);
-        if (pr) pNext = Math.round((next.home ? pr.pHome : pr.pAway) * 100) + '% to win';
+        if (pr) pNext = SD.wp(next.home ? pr.pHome : pr.pAway) + ' to win';
       }
       return { name: t.name || f.name, logo: t.logo || '', href: SD.teamHref(f.lg, f.id), removeLabel: 'Stop following ' + (t.name || f.name),
         remove: function () { self.saveFollows(S.follows.filter(function (x) { return !(x.lg === f.lg && x.id === f.id); })); },
@@ -446,7 +446,7 @@ class Component extends DCLogic {
           var en = function (t) { return t && (t.gp >= (model.minGp || 0) || t.prior !== undefined); };
           // the projected margin beside the win chance: the site is about who wins and by how much (audit SP-M6)
           var fav = p ? (p.pHome >= 0.5 ? e.home.abbr : e.away.abbr) : '', mg = p && isFinite(p.margin) ? Math.abs(p.margin) : null;
-          var house = p && en(MA) && en(MH) ? 'House: ' + fav + (mg !== null && mg >= 0.05 ? ' by ' + mg.toFixed(1) : '') + ' · ' + Math.round(Math.max(p.pHome, p.pAway) * 100) + '% to win' : '';
+          var house = p && en(MA) && en(MH) ? 'House: ' + fav + (mg !== null && mg >= 0.05 ? ' by ' + mg.toFixed(1) : '') + ' · ' + SD.wp(Math.max(p.pHome, p.pAway)) + ' to win' : '';
           var note = e.note ? e.note + (house ? ' · ' : '') : (house ? ' ' : '');
           if (day === 0 && !W) slate.push({ e: e, lg: lg });
           var row = function (t) {
@@ -467,10 +467,16 @@ class Component extends DCLogic {
       cards.forEach(function (c) { count[c.st] = (count[c.st] || 0) + 1; });
       if (show !== 'all') cards = cards.filter(function (c) { return c.st === show; });
       var nLive = cards.filter(function (c) { return c.live; }).length; liveN += nLive;
-      B.sub = [nLive ? nLive + ' live' : '', cards.length ? cards.length + (L.kind === 'golf' ? (cards.length === 1 ? ' event' : ' events') : (L.kind === 'tennis' ? (cards.length === 1 ? ' match' : ' matches') : (cards.length === 1 ? ' game' : ' games'))) : '', b.week ? 'Week ' + b.week : ''].filter(Boolean).join(' · ');
+      B.sub = [nLive ? nLive + ' live' : '', cards.length ? cards.length + (L.kind === 'golf' ? (cards.length === 1 ? ' event' : ' events') : (L.kind === 'tennis' ? (cards.length === 1 ? ' match' : ' matches') : (cards.length === 1 ? ' game' : ' games'))) : '', b.week ? (lg === 'ncaaf' && (b.season || {}).type === 3 ? 'Bowl season' : 'Week ' + b.week) : ''].filter(Boolean).join(' · ');
       if (!cards.length && nAll) B.msg = 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[show] + ' ' + L.label + ' games right now.';
       else if (!cards.length) B.msg = 'No ' + L.label + ' ' + (L.kind === 'golf' ? 'events' : 'games') + ' ' + (W ? 'that week.' : day === 0 ? 'on the current slate.' : (day < 0 ? 'yesterday.' : 'tomorrow.'));
       B.games = cards;
+      // every league at once: the first few games of each, and one button for the rest
+      var cap = document.documentElement.classList.contains('modern') && all ? 6 : 0;
+      if (cap && cards.length > cap + 1) {
+        B.games = cards.slice(0, Math.max(cap, Math.min(12, nLive)));
+        if (B.games.length < cards.length) { B.more = true; B.moreLabel = 'All ' + cards.length + ' ' + L.label + ' ' + (L.kind === 'golf' ? 'events' : L.kind === 'tennis' ? 'matches' : 'games'); }
+      }
       if (all && !cards.length) return;  // keep the all-sports view short
       boards.push(B);
     });

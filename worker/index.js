@@ -2,6 +2,7 @@
 // (and get the CSP and cache headers below); /assets, /data and other static files skip it and use the _headers file.
 import { handleQuote } from "./quote.js";
 import { handleEspn } from "./sports.js";
+import { handleTicker } from "./ticker.js";
 import { handleLive } from "./live.js";
 import { handleMusic, MusicBoard } from "./music.js";
 import { allowRequest, tooMany } from "./guard.js";
@@ -138,6 +139,16 @@ export function canonicalRedirect(url) {
   return null;
 }
 
+// Ticker pages have one address, ?sym=AAPL. Older links used ?ticker= or ?s=.
+export function tickerAddress(url) {
+  if (!/^\/finance\/(?:ir|quote|ownership)\/$/.test(url.pathname) || url.searchParams.has("sym")) return null;
+  const old = url.searchParams.has("ticker") ? "ticker" : url.searchParams.has("s") ? "s" : null;
+  if (!old) return null;
+  const q = new URLSearchParams();
+  for (const [k, v] of url.searchParams) q.append(k === old ? "sym" : k, v);
+  return new Response(null, { status: 301, headers: { location: url.pathname + "?" + q, "cache-control": "public, max-age=3600" } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -153,8 +164,12 @@ export default {
 
     if (url.pathname.startsWith("/api/") && !(await allowRequest(request, env, url))) return finish(tooMany(), url);
 
+    const one = tickerAddress(url);
+    if (one) return finish(one, url);
+
     let resp;
     if (url.pathname === "/api/quote") resp = await handleQuote(request, ctx);
+    else if (url.pathname === "/api/ticker") resp = await handleTicker(request, env, url);
     else if (url.pathname.startsWith("/api/espn/")) resp = await handleEspn(request, ctx);
     else if (url.pathname === "/api/live") resp = await handleLive(request, env, ctx);
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);

@@ -10,6 +10,7 @@
 // Nothing is typed in: a slot whose data is missing keeps the page's own placeholder. Any failure leaves the page as it was.
 
 import { handleEspn } from "./sports.js";
+import { handleTicker } from "./ticker.js";
 
 const TZ = "America/New_York";
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -201,9 +202,27 @@ async function gameMeta(origin, ctx, lg, id) {
     desc: `${LEAGUES[lg][0]} game center${day ? " for " + day : ""}: ${name}. Score, box score, plays, win probability and the house-model pick.` };
 }
 
+// /finance/ir/, /finance/quote/ and /finance/ownership/ with ?sym=: name the company in the title and link preview
+const STOCK_WHAT = { ir: ["IR view", (n) => `Who owns ${n}, who bought and sold last quarter, and who to call next. Built from SEC filings.`],
+  quote: ["Quote", (n) => `${n}: delayed price, charts, results, valuation, insider trades and SEC filings.`],
+  ownership: ["Ownership", (n) => `Institutional ownership of ${n} from SEC 13F filings: largest holders, buyers, sellers and trend.`] };
+function stockQuery(url) {
+  const m = /^\/finance\/(ir|quote|ownership)\/$/.exec(url.pathname);
+  const sym = (url.searchParams.get("sym") || "").toUpperCase().trim().replace(/[./]/g, "-");
+  return m && /^[A-Z0-9][A-Z0-9-]{0,11}$/.test(sym) ? [m[1], sym] : null;
+}
+async function stockMeta(env, origin, page, sym) {
+  const r = await handleTicker(new Request(origin + "/api/ticker?sym=" + sym), env, new URL(origin + "/api/ticker?sym=" + sym));
+  if (!r.ok) return null;
+  const raw = String((await r.json()).name || sym);
+  const name = (raw === raw.toUpperCase() ? raw.toLowerCase().replace(/(^|[\s&(-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : raw).replace(/\s*\/[A-Za-z]{2,4}\/?$/, "");
+  const [label, desc] = STOCK_WHAT[page];
+  return { name: `${name} (${sym})`, full: `${sym} ${label} · ${name} · NSKN`, desc: desc(`${name} (${sym})`), url: `https://nathanskown.dev/finance/${page}/?sym=${sym}` };
+}
+
 function sectionPage(resp, url, env, ctx) {
-  const origin = url.origin, tq = teamQuery(url), gq = tq ? null : gameQuery(url);
-  const meta = tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : gq ? gameMeta(origin, ctx, gq[0], gq[1]).catch(() => null) : null;
+  const origin = url.origin, tq = teamQuery(url), gq = tq ? null : gameQuery(url), sq = stockQuery(url);
+  const meta = sq ? stockMeta(env, origin, sq[0], sq[1]).catch(() => null) : tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : gq ? gameMeta(origin, ctx, gq[0], gq[1]).catch(() => null) : null;
   const attr = (name, pick) => ({ async element(el) { const m = meta && await meta; if (m && pick(m)) el.setAttribute(name, pick(m)); } });
   let rw = new HTMLRewriter();
   if (meta) {

@@ -389,3 +389,31 @@ test("RSS quotes decode numeric references without accepting invalid code points
   const items = parseFeed("<item><title>&#x2018;A&#8217; &amp; B &#99999999;</title><link>https://example.org/</link></item>");
   assert.equal(items[0].title, "‘A’ & B &#99999999;");
 });
+
+test("a pending merger needs merger papers, and ends when the deal closes or is called off", async () => {
+  const { pendingDeal, dealCash } = await import("../quote.js");
+  const f = (form, filingDate, items = "") => ({ form, filingDate, items, accessionNumber: "x", primaryDocument: "y" });
+  const old = [f("8-K", "2026-10-01", "1.01,2.01"), f("425", "2026-09-17")];
+  const live = [f("DEFA14A", "2026-12-09"), f("8-K", "2026-12-09", "1.01,5.02,8.01,9.01"), ...old];
+  assert.equal(pendingDeal(live, "2026-12-23").filingDate, "2026-12-09");
+  assert.equal(pendingDeal(old, "2026-12-23"), null, "an ordinary agreement is not a merger");
+  assert.equal(pendingDeal([f("8-K", "2027-03-01", "2.01,5.01"), ...live], "2027-03-02"), null, "closed");
+  assert.equal(pendingDeal([f("8-K", "2027-01-05", "1.02"), ...live], "2027-01-06"), null, "called off");
+  assert.equal(dealCash("<p>will acquire it for $267.35 per share in cash, about $14.5&nbsp;billion. Holders receive $267.35 per share in cash</p>"), 267.35);
+  assert.equal(dealCash("$20.00 per share in cash, raised to $21.00 per share in cash"), null, "two prices: say neither");
+});
+
+test("ticker pages have one address and the lookup returns one company", async () => {
+  const { tickerAddress } = await import("../index.js");
+  const { handleTicker } = await import("../ticker.js");
+  const at = (p) => tickerAddress(new URL("https://nathanskown.dev" + p));
+  assert.equal(at("/finance/ir/?ticker=MOD").headers.get("location"), "/finance/ir/?sym=MOD");
+  assert.equal(at("/finance/ownership/?s=BRK.B&x=1").headers.get("location"), "/finance/ownership/?sym=BRK.B&x=1");
+  assert.equal(at("/finance/ir/?sym=MOD"), null);
+  assert.equal(at("/finance/ir/"), null);
+  const env = { ASSETS: { fetch: async () => new Response(JSON.stringify({ t: [["MOD", "MODEXUS SOLUTIONS, INC.", 67347, "NYSE"]] })) } };
+  const ask = (s) => { const u = new URL("https://nathanskown.dev/api/ticker?sym=" + s); return handleTicker(new Request(u), env, u); };
+  assert.equal((await (await ask("mod")).json()).cik, 67347);
+  assert.equal((await ask("NOPE")).status, 404);
+  assert.equal((await ask("<x>")).status, 400);
+});

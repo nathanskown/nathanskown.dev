@@ -327,7 +327,7 @@ class Component extends DCLogic {
     DC.load('/data/finance/ownership/index.json').then(function (j) {
       self.setState({ index: j });
       var s0 = self.state || {};
-      var t = String(s0.ticker || s0.sym || (j.tickers[0] || {}).sym || '').toUpperCase();
+      var t = String(s0.sym || s0.ticker || (j.tickers[0] || {}).sym || '').toUpperCase();
       if (t) self.go(t);
     }).catch(function () { self.setState({ err: true }); });
   }
@@ -338,11 +338,11 @@ class Component extends DCLogic {
     var idx = (this.state || {}).index || { tickers: [] };
     var known = (idx.all || []).indexOf(t) >= 0 || idx.tickers.some(function (x) { return x.sym === t; });
     if (!known) { this.setState({ notFound: t }); return; }
-    try { history.replaceState(null, '', location.pathname + '?ticker=' + encodeURIComponent(t)); } catch (e) { /* ignore */ }
+    try { history.replaceState(null, '', location.pathname + '?sym=' + encodeURIComponent(t)); } catch (e) { /* ignore */ }
     DC.load('/data/finance/ownership/' + encodeURIComponent(t) + '.json').then(function (d) {
       self.setState({ d: d, notFound: null });
       // pages outside the core list have no saved price: fetch one so the value column fills in
-      if (!d.price) fetch('/api/quote?part=lite&sym=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!d.price && !d.pxEnd) fetch('/api/quote?part=lite&sym=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var px = j && j.quote && j.quote.price;
         if (!px || (self.state || {}).ticker !== t) return;
         d.price = px; d.livePrice = true;
@@ -428,8 +428,8 @@ class Component extends DCLogic {
     var nxt = due13f(nextEnd), now = new Date(), pending = now.getTime() > nxt.getTime() + 86400000;
     /* the saved price is the close on the quote file when this page was built; say which day that was */
     var pxWhen = D.livePrice ? 'the latest price' : (D.priceTime ? 'the ' + F.day(D.priceTime) + ' close' : 'the last close before ' + F.day(D.updated));
-    base.d = { name: D.name, soLine: D.so ? F.big(D.so) + (D.soTotal ? ' shares of this class (' + F.big(D.soTotal) + ' across every class)' : ' shares outstanding') + (D.soAsOf ? ', counted ' + dayY(new Date(D.soAsOf + 'T12:00:00Z')) + ' (' + (/estimate|average/.test(D.soSrc || '') ? 'estimate from SEC filings' : 'SEC filing') + ')' : ' at quarter end') : (D.soNote || 'Shares outstanding unavailable') + '; ownership % not shown', px: D.price ? F.usd(D.price, 2) : '—',
-      pxLabel: D.price ? 'Value at ' + pxWhen + ' of ' + F.usd(D.price, 2) + ' (positions as of ' + quarter(D.period) + ')' : 'Value: price unavailable', read: D.read, tiles: tiles, trend: trend, mix: mix, top: top,
+    base.d = { name: D.name, soLine: D.so ? F.big(D.so) + (D.soTotal ? ' shares of this class (' + F.big(D.soTotal) + ' across every class)' : ' shares outstanding') + (D.soAsOf ? ', counted ' + dayY(new Date(D.soAsOf + 'T12:00:00Z')) + ' (' + (/estimate|average/.test(D.soSrc || '') ? 'estimate from SEC filings' : 'SEC filing') + ')' : ' at quarter end') : (D.soNote || 'Shares outstanding unavailable') + '; ownership % not shown', px: D.pxEnd ? F.usd(D.pxEnd, 2) : D.price ? F.usd(D.price, 2) : '—',
+      pxLabel: D.pxEnd ? 'Value at the ' + dayY(period) + ' closing price of ' + F.usd(D.pxEnd, 2) + ', the day these positions were counted' : D.price ? 'Value at ' + pxWhen + ' of ' + F.usd(D.price, 2) + ' (positions as of ' + quarter(D.period) + ')' : 'Value: price unavailable', read: D.read, tiles: tiles, trend: trend, mix: mix, top: top,
       buyers: D.buyers.map(mv), sellers: D.sellers.map(mv) };
     base.liveTag = quarter(D.period) + ' 13F FILINGS · ' + F.updated(D.updated);
     base.periodLabel = 'Holdings as of ' + dayY(period) + ' (' + quarter(D.period) + ')';

@@ -29,7 +29,7 @@ from . import net as netmod
 from . import share_counts
 from . import share_units as su
 from . import src_sec as sec
-from .net import CONFIG, attempt, get, now_iso, post_json, r, read, record, write
+from .net import CONFIG, DATA, attempt, get, now_iso, post_json, r, read, record, write
 
 VERSION = 17          # bump when this logic changes so the next push rebuilds ownership
 MIN_HOLDERS = 30     # a security needs this many 13F holders to get a page
@@ -803,4 +803,10 @@ def build(max_sets=9, force=False):
     index = {"updated": now_iso(), "v": VERSION, "latestSet": newest, "periods": periods,
              "tickers": sorted(done_core, key=lambda x: list(universe).index(x["sym"])), "all": sorted(all_syms)}
     write("ownership/index.json", index)
+    # a security that no longer has a current page keeps no file either: an old quarter must not stay published
+    if len(all_syms) >= 5000:
+        gone = [f for f in (DATA / "ownership").glob("*.json") if f.name != "index.json" and f.stem not in set(all_syms)]
+        for f in gone:
+            f.unlink()
+        record("13F old pages retired", True, n=len(gone), note=", ".join(sorted(f.stem for f in gone)[:15]))
     return index

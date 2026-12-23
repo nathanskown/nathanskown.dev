@@ -720,6 +720,12 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
                 # results 8-Ks: the press release itself (exhibit 99.1), not the mostly empty cover form
                 "release": attempt(f"8-K release {sym}", sec.earnings_release, cik, f, default=None) if sec.is_results(f) else None}
                for f in filings if f["form"] == "8-K"][:6]
+    deal = None
+    f = sec.pending_deal(filings, ds(today()))
+    if f:
+        rel = attempt(f"merger release {sym}", sec.earnings_release, cik, f, default=None)
+        deal = {"date": f["filingDate"], "url": rel or sec.filing_url(cik, f["accessionNumber"], f["primaryDocument"]),
+                "cash": sec.deal_cash(attempt(f"merger terms {sym}", sec.get, rel, kind="text", default="")) if rel else None}
     return {"sym": sym, "name": q["name"] or clean_name(title or sym), "exch": q["exch"], "sector": mem.get("sectors", {}).get(sym) or (sub or {}).get("sicDescription"),
             "updated": now_iso(), "quote": q, "charts": charts,
             "stats": {"pxTime": q.get("time"), "mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
@@ -730,7 +736,7 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
             "ytd": r(ytd, 2), "y1": r(y1, 2), "fin": quarters, "insider": insider, "holders5": holders5, "index": idx,
             "indexAsOf": {"sp": max((mem.get("spAsOf") or {}).values(), default=None), "russell": max((mem.get("russellAsOf") or {}).values(), default=None)},
             "news": [{"title": n["title"], "link": n["link"], "published": n["published"]} for n in news[:6]],
-            "next": nxt, "eightK": eight_k, "peers": info.get("peers", []), "cik": cik}
+            "next": nxt, "eightK": eight_k, "deal": deal, "peers": info.get("peers", []), "cik": cik}
 
 
 def quotes(mem, cal, only=None):

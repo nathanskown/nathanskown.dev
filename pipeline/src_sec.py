@@ -367,6 +367,36 @@ def latest_per_filer(rows):
     return out
 
 
+# ---------------- pending mergers ----------------
+_VOTE = re.compile(r"^(DEFM14A|PREM14A|DEFM14C|PREM14C|SC TO-T|SC 14D9)")
+
+
+def pending_deal(filings, now):
+    """The company's announced, unfinished merger from its own filing list, or None. The same rule as pendingDeal in
+    worker/quote.js. An 8-K with item 1.01 alone can be any contract, so it counts only with merger papers behind it:
+    a merger proxy or tender offer in the next 200 days, or soliciting material (DEFA14A) within 4 days."""
+    day = lambda s: date.fromisoformat(s)  # noqa: E731
+    items = lambda f: [x.strip() for x in (f.get("items") or "").split(",")]  # noqa: E731
+    for f in sorted((x for x in filings if x["form"] == "8-K" and "1.01" in items(x)), key=lambda x: x["filingDate"], reverse=True):
+        at = day(f["filingDate"])
+        if (day(now) - at).days > 540:
+            return None
+        gap = lambda x: (day(x["filingDate"]) - at).days  # noqa: E731
+        papers = any((_VOTE.match(x["form"]) and 0 <= gap(x) <= 200) or (x["form"] == "DEFA14A" and 0 <= gap(x) <= 4) for x in filings)
+        if not papers:
+            continue
+        over = any(gap(x) > 0 and ((x["form"] == "8-K" and {"1.02", "2.01", "5.01"} & set(items(x))) or x["form"].startswith(("15-12", "25"))) for x in filings)
+        return None if over else f
+    return None
+
+
+def deal_cash(text):
+    """The cash price per share a merger release states, or None unless it states exactly one."""
+    t = re.sub(r"&#160;|&nbsp;|\s+", " ", re.sub(r"<[^>]+>", " ", text or ""))
+    seen = {float(m.replace(",", "")) for m in re.findall(r"\$\s?(\d[\d,]*\.?\d*) (?:in cash )?per share(?: of [\w ]{0,40})?,? in cash", t)}
+    return seen.pop() if len(seen) == 1 else None
+
+
 # ---------------- industry codes ----------------
 FACT_SETS = "https://www.sec.gov/dera/data/financial-statement-data-sets"
 

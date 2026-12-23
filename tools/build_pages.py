@@ -257,19 +257,14 @@ DC.mount(Component, {json.dumps(defaults)});
 
 
 def team_sitemap():
-    """List every team page in sitemap.xml (one canonical query-string URL each), from the published team list,
-    between the <!-- teams --> markers. The worker gives each one its own title and description (worker/snapshot.js)."""
-    path, teams = ROOT / "sitemap.xml", ROOT / "data" / "sports" / "teams.json"
-    if not path.is_file() or not teams.is_file():
+    """Keep one-design-for-every-team addresses out of sitemap.xml: 743 of them crowded out the site's own pages.
+    Search engines still reach each team through /sports/teams/, and the Worker titles each one."""
+    path = ROOT / "sitemap.xml"
+    if not path.is_file():
         return
-    lgs = json.loads(teams.read_text()).get("leagues", {})
-    day = __import__("datetime").date.today().isoformat()
-    rows = "".join(f'  <url><loc>{SITE}/sports/team/?lg={lg}&amp;id={t["id"]}</loc><lastmod>{day}</lastmod></url>\n'
-                   for lg in ("nfl", "nba", "nhl", "mlb", "ncaaf", "ncaab", "ncaah") for t in lgs.get(lg, []) if t.get("id"))
     text = path.read_text()
-    new = re.sub(r"(  <!-- teams -->\n)[\s\S]*?(  <!-- /teams -->)", lambda m: m.group(1) + rows + m.group(2), text)
-    old_rows = re.sub(r"<lastmod>[^<]*</lastmod>", "", text)
-    if re.sub(r"<lastmod>[^<]*</lastmod>", "", new) != old_rows:  # rewrite only when the team list itself changed
+    new = re.sub(r"  <!-- teams -->\n[\s\S]*?  <!-- /teams -->\n", "", text)
+    if new != text:
         path.write_text(new)
 
 

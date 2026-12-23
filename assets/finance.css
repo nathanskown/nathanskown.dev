@@ -452,3 +452,6 @@ body.has-tape{padding-bottom:34px}
   .t main button,.t main select,.t main input:not([type=checkbox]):not([type=radio]),.t .q-strip a,.t .t-cmd input,.t main a:not([style*=inline]),.t .q-strip a{min-height:44px !important}
   .t .thbtn{display:inline-flex;align-items:center}
 }
+
+.t .ir-cap{caption-side:bottom;text-align:left;padding-top:8px;color:var(--dim2);font-size:var(--fs)}
+.t .ir-deal{margin-bottom:16px}

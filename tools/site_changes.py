@@ -18,6 +18,8 @@ KEEP = 20
 SKIP = re.compile(r"^(data[:\s]|refresh |daily challenge|sports data|music: daily|merge |stamp |rebuild generated|lab[:\s-]|test[s:\s]|chore|ci[:\s]|wip[:\s])", re.I)
 # private work that never appears in the public "What's new" list (commit subject starts with it, or mentions it)
 PRIVATE = re.compile(r"\bfamily\b", re.I)
+# work on the machinery rather than on something a visitor can see
+INTERNAL = re.compile(r"\b(audit|worker|stamps?|workflow|refactor|playtest|review findings|expectations|regression|pipeline|lint|deploy)\b|\bround \d+", re.I)
 BOT = re.compile(r"\[bot\]|-bot\b|github-actions", re.I)
 
 
@@ -33,8 +35,9 @@ def main():
             continue
         at, name, email, msg = parts
         msg = msg.strip()
-        if not msg or SKIP.search(msg) or PRIVATE.search(msg) or BOT.search(name + " " + email):
+        if not msg or SKIP.search(msg) or PRIVATE.search(msg) or INTERNAL.search(msg) or BOT.search(name + " " + email):
             continue
+        msg = re.sub(r"\s*\(#\d+\)$", "", msg)
         # a long subject is cut at a word, with an ellipsis, never mid-word (audit S-M2)
         if len(msg) > 200:
             msg = msg[:200].rsplit(" ", 1)[0].rstrip(",;:·-") + "…"

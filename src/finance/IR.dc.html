@@ -62,15 +62,20 @@
 <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
 <section class="ir-head" aria-label="Company">
 <div style="min-width: 0">
-<div class="f-kicker"><span class="classic-only">IR VIEW · shareholder base, as of the {{period}} 13F filings</span><span class="modern-only">shareholder base, as of the {{period}} 13F filings</span></div>
+<div class="f-kicker"><span class="classic-only">IR VIEW · shareholder base, as of the {{period}} 13F filings</span><span class="modern-only">IR view</span></div>
 <h1 class="{{nameClass}}" style="margin: 0">{{name}}</h1>
 <div class="ir-sub"><span class="ir-sym">{{sym}}</span> {{subline}}</div>
+<p class="ir-lede modern-only ir-noprint">Who owns a stock, who bought and sold last quarter, and who to call next. Built from SEC filings by Nathan Skown.</p>
 </div>
 <div class="ir-actions ir-noprint">
 <button type="button" class="ir-btn" onClick="{{print}}">⎙ Print tear sheet</button>
 <a class="ir-btn ir-btn2" href="{{quoteHref}}">Full quote page →</a>
 </div>
 </section>
+
+<sc-if value="{{hasDeal}}" hint-placeholder-val="{{ false }}">
+<section class="t-panel ir-deal" aria-label="Pending merger"><div class="t-pb"><b>{{dealText}}</b> {{dealNote}} <a href="{{dealHref}}" rel="noopener">Read the filing</a></div></section>
+</sc-if>
 
 <section class="ir-tiles" aria-label="Key figures">
 <sc-for list="{{tiles}}" as="t" hint-placeholder-count="8">
@@ -79,7 +84,7 @@
 </section>
 
 <sc-if value="{{hasRead}}" hint-placeholder-val="{{ true }}">
-<section class="t-panel ir-read" aria-label="The read"><div class="t-pb"><span class="ir-label">THE READ</span>{{readText}}</div></section>
+<section class="t-panel ir-read"><div class="t-pb"><span class="ir-label classic-only">THE READ</span><span class="ir-label modern-only">The read</span>{{readText}}</div></section>
 </sc-if>
 
 <div class="ir-grid">
@@ -111,10 +116,11 @@
 
 <section class="t-panel ir-wide" aria-label="Top holders">
 <div class="t-ph"><h2>Top holders</h2><span class="dim ir-screen-only">{{topSub}}</span><span class="dim ir-print-only">Grouped by firm · {{topPrinted}} largest</span></div>
-<div class="t-pb"><div class="s-scroll" tabindex="0"><table class="ir-tbl">
+<div class="t-pb"><div class="s-scroll ir-cards" tabindex="0"><table class="ir-tbl">
 <thead><tr><th scope="col">#</th><th scope="col">Holder</th><th scope="col">Style</th><th scope="col" class="r">Shares</th><th scope="col" class="r">% out</th><th scope="col" class="r">Value</th><th scope="col" class="r">QoQ</th></tr></thead>
-<tbody><sc-for list="{{top}}" as="h" hint-placeholder-count="10"><tr><td class="dim">{{h.i}}</td><th scope="row">{{h.n}}</th><td class="dim">{{h.style}}</td><td class="r">{{h.sh}}</td><td class="r">{{h.pct}}</td><td class="r">{{h.val}}</td><td class="r" style="color: {{h.c}}">{{h.chg}}</td></tr></sc-for></tbody>
+<tbody><sc-for list="{{top}}" as="h" hint-placeholder-count="10"><tr><td class="dim">{{h.i}}</td><th scope="row">{{h.n}}</th><td class="dim">{{h.style}}</td><td class="r" data-k="Shares">{{h.sh}}</td><td class="r" data-k="% out">{{h.pct}}</td><td class="r" data-k="Value">{{h.val}}</td><td class="r" data-k="QoQ" style="color: {{h.c}}">{{h.chg}}</td></tr></sc-for></tbody>
 </table></div>
+<sc-if value="{{canExpand}}" hint-placeholder-val="{{ true }}"><div class="ir-more ir-noprint" style="margin-top: 12px"><button type="button" class="ir-btn ir-btn2" aria-expanded="{{expanded}}" onClick="{{toggleTop}}">{{topBtn}}</button></div></sc-if>
 <sc-if value="{{hasStyleMix}}" hint-placeholder-val="{{ true }}">
 <div class="ir-label" style="margin-top: 14px">SHAREHOLDER BASE BY STYLE (% OF SHARES OUTSTANDING)</div>
 <sc-for list="{{styleMix}}" as="m" hint-placeholder-count="6"><div class="ir-mv"><span>{{m.k}}<span class="dim ir-small">{{m.n}}</span></span><span class="hi">{{m.v}}</span></div></sc-for>
@@ -170,6 +176,7 @@
 <sc-for list="{{insRows}}" as="x" hint-placeholder-count="4"><div class="ir-mv"><span>{{x.n}}<span class="dim ir-small">{{x.role}}</span></span><span style="color: {{x.c}}">{{x.v}}</span></div></sc-for>
 <div class="ir-label" style="margin-top: 12px">5%+ HOLDERS (13D = may seek change · 13G = passive)</div>
 <sc-for list="{{fives}}" as="x" hint-placeholder-count="3"><div class="ir-mv"><span>{{x.n}}<span class="dim ir-small">{{x.d}}</span></span><span style="color: {{x.c}}">{{x.f}}</span></div></sc-for>
+<p class="s-note ir-note">{{fivesNote}}</p>
 <sc-if value="{{noFives}}" hint-placeholder-val="{{ false }}"><p class="s-note ir-note">No 13D or 13G filings found.</p></sc-if>
 </div>
 </section>
@@ -180,6 +187,7 @@
 <div class="ir-kv"><sc-for list="{{kv}}" as="k" hint-placeholder-count="6"><div><span class="dim">{{k.k}}</span><b>{{k.v}}</b></div></sc-for></div>
 <sc-if value="{{hasPeers}}" hint-placeholder-val="{{ true }}">
 <div class="s-scroll" tabindex="0" style="margin-top: 10px"><table class="ir-tbl">
+<caption class="ir-cap">{{peerCap}}</caption>
 <thead><tr><th scope="col">Peer</th><th scope="col" class="r">Mkt cap</th><th scope="col" class="r">P/E (TTM)</th><th scope="col" class="r">YTD</th><th scope="col" class="r">1Y</th></tr></thead>
 <tbody><sc-for list="{{peers}}" as="p" hint-placeholder-count="5"><tr style="{{p.st}}"><th scope="row">{{p.sym}}</th><td class="r">{{p.cap}}</td><td class="r">{{p.pe}}</td><td class="r" style="color: {{p.yc}}">{{p.ytd}}</td><td class="r" style="color: {{p.oc}}">{{p.y1}}</td></tr></sc-for></tbody>
 </table></div>
@@ -213,8 +221,8 @@ class Component extends DCLogic {
     var api = function (qs) { return fetch('/api/quote?' + qs).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); }); };
     DC.load('/data/finance/quotes/index.json').then(function (j) { return j; }, function () { return { tickers: [] }; }).then(function (idx) {
       var core = (idx.tickers || []).some(function (t) { return t.sym === sym; });
-      return DC.tickers().then(function (list) {
-        var hit = list.bySym[sym], cik = hit ? hit.cik : null;
+      return F.lookup(sym).then(function (hit) {
+        var cik = hit ? hit.cik : null;
         return Promise.all([
           soft(DC.load('/data/finance/ownership/index.json')).then(function (ix) { return ix && ix.all && ix.all.indexOf(sym) < 0 ? null : soft(DC.load('/data/finance/ownership/' + encodeURIComponent(sym) + '.json')); }),
           core ? soft(DC.load('/data/finance/quotes/' + encodeURIComponent(sym) + '.json')) : soft(api('part=price&sym=' + encodeURIComponent(sym))),
@@ -234,17 +242,31 @@ class Component extends DCLogic {
   renderVals() {
     var S = this.state || {}, sym = S.sym || '', O = S.O, Q = S.Q, self = this;
     var UP = '#4ade80', DN = '#ff5f56', HI = '#ffd89d';
-    var base = { secHead: sym + ' · IR view', liveTag: O && O.period ? 'Q' + (Math.floor(new Date(O.period + 'T12:00:00Z').getUTCMonth() / 3) + 1) + ' ' + O.period.slice(0, 4) + ' 13F FILINGS · ' + F.updated(O.updated) : F.updated(O ? O.updated : null), missing: !!S.loading || !O, ready: !S.loading && !!O,
+    /* 13Fs are due 45 days after the quarter ends, or the next business day */
+    var due13f = function (p) { var d = new Date(p + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 45); var iso = d.toISOString().slice(0, 10); return F.tradingDay(iso) ? iso : F.nextTradingDay(iso); };
+    var base = { secHead: sym + ' · IR view', liveTag: O && O.period ? 'Q' + (Math.floor(new Date(O.period + 'T12:00:00Z').getUTCMonth() / 3) + 1) + ' ' + O.period.slice(0, 4) + (document.documentElement.classList.contains('modern') ? ' holdings, filed by ' + F.day(due13f(O.period)) + ' · ' : ' 13F FILINGS · ') + F.updated(O.updated) : F.updated(O ? O.updated : null), missing: !!S.loading || !O, ready: !S.loading && !!O,
       missingText: S.loading ? 'Loading ' + S.loading + '…' : sym + ' has no 13F ownership data.',
       missingNote: S.loading ? 'Reading the latest 13F filings, insider trades and prices.' : 'The IR view covers US stocks held by at least 30 institutions that file 13Fs (about 6,400 names). Try another ticker in the bar above.' };
     if (!O) return base;
     var B = S.basis || {}, unit = B.unit || 1;   // unit: today's shares per share reported for the quarter, after any split since
     var T = O.tiles || {}, so = O.so, px = (Q && Q.quote && Q.quote.price) || O.price;
+    /* Holdings and flows are valued at the quarter's own closing price, never today's: from the filings themselves
+       (pxEnd), or until that is built from the price chart, which is in today's units after any split. */
+    var pEnd = O.pxEnd > 0 ? O.pxEnd : null, endDay = O.period;
+    if (!pEnd && Q && Q.charts) {
+      ['1Y', '5Y'].some(function (key) {
+        var ch = Q.charts[key], stop = Date.parse(O.period) / 1000 + 86400 * 1.2, best = null;
+        if (ch && ch.t && ch.t.length && ch.t[0] < stop) for (var k = 0; k < ch.t.length && ch.t[k] < stop; k++) if (ch.c[k] && ch.t[k] > stop - 86400 * 5) best = ch.c[k];
+        if (best) pEnd = best * unit;
+        return !!best;
+      });
+    }
     // Tear-sheet integrity: anything implausible or unverifiable prints as N/A rather than a wrong number.
     var okNum = function (v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi; };
     if (!okNum(px, 0.01, 100000)) px = null;
-    var instOver = T.inst !== null && T.inst !== undefined && T.inst > 100;   // 13F double counting or shares on loan: say so, don't hide it
-    if (T.inst !== null && T.inst !== undefined && !okNum(T.inst, 0, 100)) T = Object.assign({}, T, { inst: null, instChg: null, top10: null, top25: null });
+    var MAXI = 120;   // the build holds back anything above this: then the share count is wrong, not the holdings
+    var instOver = okNum(T.inst, 100.0001, MAXI);   // 13F double counting or shares on loan: show the figure and say so
+    if (T.inst !== null && T.inst !== undefined && !okNum(T.inst, 0, MAXI)) T = Object.assign({}, T, { inst: null, instChg: null, top10: null, top25: null });
     if (T.top10 !== null && T.top10 !== undefined && (!okNum(T.top10, 0, 100) || (T.inst !== null && T.inst !== undefined && T.top10 > T.inst + 0.5))) T = Object.assign({}, T, { top10: null, top25: null });
     if (T.passive !== null && T.passive !== undefined && !okNum(T.passive, 0, 60)) T = Object.assign({}, T, { passive: null });
     var NA = 'N/A';
@@ -257,12 +279,12 @@ class Component extends DCLogic {
     var sgnBig = function (v) { return v === null || v === undefined ? '—' : (v >= 0 ? '+' : '−') + F.big(Math.abs(v)); };
     var col = function (v) { return v > 0 ? UP : v < 0 ? DN : HI; };
     var tiles = [
-      { k: 'Institutional ownership', v: instOver ? 'Over 100%' : T.inst !== null && T.inst !== undefined ? F.n(T.inst, 1) + '%' : NA, s: instOver ? 'Reported holdings exceed the share count. Share classes or overlapping filings can affect this figure.' : T.instChg !== null && T.instChg !== undefined ? (T.instChg >= 0 ? '+' : '−') + F.n(Math.abs(T.instChg), 1) + ' pts vs. ' + qtr(O.prior) : '', c: HI },
+      { k: 'Institutional ownership', v: T.inst !== null && T.inst !== undefined ? F.n(T.inst, 1) + '%' : NA, s: instOver ? 'Above 100% because lent shares and overlapping managers are reported twice.' : T.inst === null || T.inst === undefined ? (O.soNote || 'No reliable share count for the quarter.') : T.instChg !== null && T.instChg !== undefined ? (T.instChg >= 0 ? '+' : '−') + F.n(Math.abs(T.instChg), 1) + ' pts vs. ' + qtr(O.prior) : '', c: HI },
       { k: '13F holders', v: (T.holders === null || T.holders === undefined ? NA : F.n(T.holders)), s: (T.holdersChg >= 0 ? '+' : '−') + F.n(Math.abs(T.holdersChg)) + ' · ' + T.new + ' new, ' + T.closed + ' sold out', c: HI },
-      { k: 'Net institutional flow', v: (T.net === null || T.net === undefined ? NA : sgnBig(T.net) + ' sh'), s: px && T.net ? 'about ' + F.money(Math.abs(T.net * unit * px), 1) + (T.net >= 0 ? ' bought' : ' sold') : 'shares, filers of both quarters', c: col(T.net) },
-      { k: 'Index-fund share', v: T.passive !== null && T.passive !== undefined ? F.n(T.passive, 1) + '%' : NA, s: 'of shares outstanding, held by index funds', c: HI },
+      { k: 'Net institutional flow', v: (T.net === null || T.net === undefined ? NA : sgnBig(T.net) + ' sh'), s: pEnd && T.net ? 'about ' + F.money(Math.abs(T.net * pEnd), 1) + (T.net >= 0 ? ' bought' : ' sold') + ' at the ' + F.day(endDay) + ' price' : 'shares, filers of both quarters', c: col(T.net) },
+      { k: 'Index-fund share', v: T.passive !== null && T.passive !== undefined ? F.n(T.passive, 1) + '%' : NA, s: 'of shares, held by the big index-fund families', c: HI },
       { k: 'Top-10 concentration', v: T.top10 !== null && T.top10 !== undefined ? F.n(T.top10, 1) + '%' : NA, s: T.top25 ? 'top 25 hold ' + F.n(T.top25, 1) + '%' : 'of shares outstanding', c: HI },
-      { k: 'Turnover', v: O.flows && O.flows.turnover !== null && O.flows.turnover !== undefined ? F.n(O.flows.turnover, 1) + '%' : NA, s: 'of institutional shares changed hands in ' + qtr(O.period), c: HI }
+      { k: 'Turnover', v: O.flows && O.flows.turnover !== null && O.flows.turnover !== undefined ? F.n(O.flows.oneWay ? O.flows.turnover : O.flows.turnover / 2, 1) + '%' : NA, s: 'of institutional shares changed hands in ' + qtr(O.period) + ', each trade counted once', c: HI }
     ];
     var flows = O.flows, hasFlow = !!flows, flowRows = [], flowNote = '';
     if (flows) {
@@ -282,12 +304,12 @@ class Component extends DCLogic {
     var trend = (O.trend || []).map(function (t) { return t; });
     var tmax = Math.max.apply(null, trend.map(function (t) { return t.inst || 0; }).concat([1]));
     var trendC = trend.map(function (t, i) {
-      return { v: !okNum(t.inst, 0, 100) ? NA : F.n(t.inst, 1) + '%', p: qtr(t.p).replace(' 20', " '"), h: F.big(t.holders), count: F.n(t.holders),
-        st: 'height: var(--bar-height); --bar-height: ' + Math.max(3, (okNum(t.inst, 0, 100) ? t.inst : 0) / tmax * 120).toFixed(0) + 'px; background: ' + (i === trend.length - 1 ? '#ffd166' : '#6b4e22') };
+      return { v: !okNum(t.inst, 0, MAXI) ? NA : F.n(t.inst, 1) + '%', p: qtr(t.p).replace(' 20', " '"), h: F.big(t.holders), count: F.n(t.holders),
+        st: 'height: var(--bar-height); --bar-height: ' + Math.max(3, (okNum(t.inst, 0, MAXI) ? t.inst : 0) / tmax * 120).toFixed(0) + 'px; background: ' + (i === trend.length - 1 ? '#ffd166' : '#6b4e22') };
     });
     var rows = (O.top25 && O.top25.length ? O.top25 : O.top || []).map(function (h, i) {
       var chg = h.chg === 'New' ? 'New' : (h.chg === null || h.chg === undefined ? '—' : F.pct(h.chg, 1));
-      return { i: i + 1, n: F.firm(h.n), style: h.style, sh: F.big(h.sh), pct: h.pct === null || h.pct === undefined ? '—' : F.n(h.pct, 2) + '%', val: h.sh && px ? F.money(h.sh * unit * px, 1) : NA, chg: chg, c: h.chg === 'New' ? UP : col(h.chg || 0) };
+      return { i: i + 1, n: F.firm(h.n), style: h.style, sh: F.big(h.sh), pct: h.pct === null || h.pct === undefined ? '—' : F.n(h.pct, 2) + '%', val: h.sh && pEnd ? F.money(h.sh * pEnd, 1) : NA, chg: chg, c: h.chg === 'New' ? UP : col(h.chg || 0) };
     });
     var mv = function (x) { return { n: F.firm(x.n), note: ' · ' + (x.style ? x.style + ' · ' : '') + x.note, sh: sgnBig(x.sh) }; };
     var hasMoverStyle = (O.buyers || []).concat(O.sellers || []).some(function (x) { return !!x.style; });
@@ -336,21 +358,37 @@ class Component extends DCLogic {
         return { n: person(x.name, x.nameFmt === 'first-last'), role: ' · ' + (x.role || '') + ' · ' + dayY(x.date), v: (x.code === 'P' ? 'Bought ' : 'Sold ') + F.big(x.shares) + (x.price ? ' @ ' + F.usd(x.price) + (x.ordinary ? ' per ordinary share' : '') : ''), c: x.code === 'P' ? UP : DN };
       });
     } else insLine = 'Insider filings could not be loaded right now.';
+    /* A 13D or 13G says what a holder had on the day it was filed. A later 13F that shows the same firm under 5%, or
+       not among the 25 largest, means it is no longer a 5% holder. People and companies that file no 13F stay. */
+    var FAM = /\b(vanguard|blackrock|state street|geode|fmr|fidelity|t\.? rowe price|capital (?:research|world|group)|wellington)\b/i;
+    var famOf = function (n) { var m = FAM.exec(String(n || '')); return m ? m[1].toLowerCase().replace(/[^a-z]/g, '').replace(/^fidelity$/, 'fmr').replace(/^capital.*/, 'capitalgroup') : ''; };
+    var INST = /\b(advis\w+|management|asset|investments?|investors|partners|funds?|capital|financial|bank|vanguard|blackrock|trust co\w*)\b/i;
+    var held = (O.top25 || []), exited = 0;
+    var still = function (x) {
+      if (!held.length || !x.filer || String(x.date || '') > O.period && (Date.parse(x.date) - Date.parse(O.period)) > 45 * 86400000) return true;
+      var k = famOf(x.filer) || fkey(x.filer), h = held.filter(function (h) { return (famOf(h.n) || fkey(h.n)) === k; })[0];
+      var ok = h ? !(h.pct < 5) : !INST.test(x.filer);
+      if (!ok) exited++;
+      return ok;
+    };
     /* 5%+ holders: newest first, one row per filer (amendments collapse to the latest) */
     var fkey = function (n) { return String(n || '').toLowerCase().replace(/\b(llc|inc|corp|co|ltd|lp|plc|the)\b/g, '').replace(/[^a-z0-9]/g, ''); };
     var seen5 = {};
     var fives = ((Fl && Fl.holders5) || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })
       .filter(function (x) { return !isIssuer(x.filer); })
-      .filter(function (x) { var k = fkey(x.filer) || x.url; if (seen5[k]) return false; seen5[k] = 1; return true; })
+      .filter(function (x) { var k = famOf(x.filer) || fkey(x.filer) || x.url; if (seen5[k]) return false; seen5[k] = 1; return true; })
+      .filter(still)
       .slice(0, 5).map(function (x) { return { n: x.filer ? F.firm(x.filer) : 'Filer not named in the SEC header', d: ' · ' + dayY(x.date), f: x.form.replace('SCHEDULE ', ''), c: x.activist ? '#ff9a56' : HI }; });
     var calendarDown = !S.E || (S.E.feed && S.E.feed.ok === false);
     var nx = (Q && Q.next) || ((S.E || {}).upcoming || []).filter(function (x) { return x.sym === sym; })[0];
-    var st = (Q && Q.stats) || {};
+    var st = Object.assign({}, (Q && Q.stats) || {});
+    if (!(st.pe > 0) && S.Fn) st.pe = F.peTTM(S.Fn, B, px, mcap);
     // last results release: the newest 8-K with item 2.02 (results of operations), from SEC filings
     var lastRep = (((Fl && Fl.eightK) || (Q && Q.eightK) || []).filter(function (e) { return /(^|,)\s*2\.02/.test(e.items || ''); })[0] || {}).date || null;
     var kv = [
-      { k: 'Price', v: px ? F.usd(px) + (px ? ' · ' + (Q && Q.quote && Q.quote.price === px && Q.quote.time ? (Q.liveOverlay ? 'latest, ' : 'close ') + F.day(Q.quote.time) : 'close before ' + F.day(O.updated)) : '') : NA }, { k: 'Market cap', v: mcap ? F.money(mcap, 1) : NA },
+      { k: 'Price', v: px ? F.usd(px) + (px ? ' · ' + (Q && Q.quote && Q.quote.price === px && Q.quote.time ? (F.sess(Q.quote.time, true) || 'delayed ~15 min, ' + F.time(Q.quote.time) + ' ' + window.TZL) : 'close before ' + F.day(O.updated)) : '') : NA }, { k: 'Market cap', v: mcap ? F.money(mcap, 1) : NA },
       { k: 'P/E (TTM)', v: okNum(st.pe, 0.5, 500) ? F.n(st.pe, 1) + 'x' : NA }, { k: '52-week range', v: st.hi52 ? F.n(st.lo52, 2) + '–' + F.n(st.hi52, 2) : (Q && Q.quote && Q.quote.hi52 ? F.n(Q.quote.lo52, 2) + '–' + F.n(Q.quote.hi52, 2) : NA) },
+      { k: 'Shares outstanding', v: B.shares ? F.big(B.shares) + (B.date ? ' · counted ' + dayY(B.date) + (B.est ? ' (estimate)' : '') : '') : NA },
       { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.when ? ' ' + nx.when : '') + (F.reportPassed(nx.date, nx.when) ? ' · reported, results pending' : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) + ' (Nasdaq consensus)' : '') : (calendarDown ? 'Calendar unavailable' : 'Date not listed') + (lastRep ? ' · last reported ' + dayY(lastRep) : '') },
       { k: 'Indexes', v: (idxNames.length ? idxNames.join(', ') : NA) + ((M.r1000 || []).length && (M.r2000 || []).length ? '' : ' (Russell membership unavailable right now)') }
     ].filter(function (item) { return item.v !== NA; });
@@ -358,14 +396,24 @@ class Component extends DCLogic {
       return { sym: p.sym, cap: okNum(p.mcap, 1e6, 1e13) ? F.money(p.mcap, 1) : NA, pe: okNum(p.pe, 0.5, 500) ? F.n(p.pe, 1) + 'x' : NA, ytd: okNum(p.ytd, -100, 1000) ? F.pct(p.ytd, 1) : NA, y1: okNum(p.y1, -100, 2000) ? F.pct(p.y1, 1) : NA, yc: col(p.ytd || 0), oc: col(p.y1 || 0), st: p.me ? 'background: rgba(255,184,77,.10)' : '' };
     });
     if (!peerRows.length && O.peers && O.peers.length) peerRows = O.peers.slice(0, 6).map(function (p) { return { sym: p, cap: '', pe: '', ytd: '', y1: '', yc: '', oc: '', st: '' }; });
+    /* SEC titles are in capitals: Yahoo's spelling of the same company reads better, else tidy the SEC one */
+    var secName = O.name || S.hitName || sym, yName = Q && Q.quote && Q.quote.name || '', w1 = function (n) { return String(n).toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ')[0]; };
+    var coLabel = yName && w1(yName) === w1(secName) ? F.cleanName(yName) : F.firm(secName);
+    document.title = sym + ' IR view · ' + coLabel + ' · NSKN';
+    var deal = (S.Fl && S.Fl.deal) || (Q && Q.deal) || null, dealText = F.dealText(deal, px);
+    var allTop = !!S.allTop, shownTop = allTop ? rows : rows.slice(0, 10);
     return Object.assign(base, {
-      sym: sym, nameClass: String(O.name || S.hitName || sym).length > 35 ? "ir-long" : "ir-company", name: O.name || S.hitName || sym, period: qtr(O.period), quoteHref: 'Main.dc.html?sym=' + encodeURIComponent(sym),
+      hasDeal: !!dealText, dealText: dealText, dealNote: deal && deal.date > O.period ? 'Holdings below are from before the announcement.' : '', dealHref: deal ? deal.url : '#',
+      canExpand: rows.length > 10, expanded: String(allTop), topBtn: allTop ? 'Show the 10 largest' : 'Show all ' + rows.length, toggleTop: function () { self.setState({ allTop: !allTop }); },
+      fivesNote: exited ? exited + (exited === 1 ? ' older filing is' : ' older filings are') + ' left out: the ' + qtr(O.period) + ' 13F no longer shows that holder above 5%.' : '',
+      peerCap: !(Q && Q.peerRows && Q.peerRows.length) ? 'The sector stocks the call list above is built from.' : 'Business peers, chosen by hand. The call list above uses ' + (O.peerBasis === 'size' ? 'the sector stocks closest in market cap.' : 'the most widely held stocks in the sector.'),
+      sym: sym, nameClass: coLabel.length > 35 ? "ir-long" : "ir-company", name: coLabel, period: qtr(O.period), quoteHref: 'Main.dc.html?sym=' + encodeURIComponent(sym),
       subline: [sector, idxNames.length ? idxNames[0] : '', mcap ? F.money(mcap, 1) + ' market cap' : ''].filter(Boolean).join(' · '),
       print: function () { window.print(); },
-      tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, 100), readText: String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
+      tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, MAXI), readText: (instOver ? '13F holdings add up past 100% because lent shares and some managers are reported twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
       hasFlow: hasFlow, flowRows: flowRows, flowNote: flowNote, flowSub: qtr(O.prior) + ' → ' + qtr(O.period),
       trend: trendC, trendAria: 'Institutional ownership by quarter: ' + trend.map(function (t) { return qtr(t.p) + ' ' + (t.inst === null ? 'n/a' : t.inst + '%'); }).join(', '),
-      top: rows, topPrinted: Math.min(10, rows.length), topSub: 'Grouped by firm · ' + rows.length + ' largest', hasStyleMix: styleMix.length > 0, styleMix: styleMix, styleNote: styleNote, moverNote: moverNote,
+      top: shownTop, topPrinted: Math.min(10, rows.length), topSub: 'Grouped by firm · ' + shownTop.length + ' largest · valued at the ' + F.day(endDay) + ' price', hasStyleMix: styleMix.length > 0, styleMix: styleMix, styleNote: styleNote, moverNote: moverNote,
       buyers: (O.buyers || []).map(mv), sellers: (O.sellers || []).map(mv),
       hasPassive: pasTrend.length > 0 || families.length > 0, pasTrend: pasTrend, hasFamilies: families.length > 0, families: families, pasNote: pasNote, pasSub: pasSub,
       hasTargets: tg.length > 0, targets: tg.map(function (g) { return { n: F.firm(g.n), k: 'owns ' + g.peers + ' of ' + g.of + ' peers' }; }),
@@ -373,9 +421,9 @@ class Component extends DCLogic {
       tgtNote: tg.length ? (tg.some(function (g) { return !!g.style; }) ?
         'Stock-picking managers with $1M+ positions in many of the ' + (O.peerBasis === 'size' ? (sector || 'sector') + ' stocks closest to ' + sym + ' in market cap' : 'most widely held ' + (sector || 'sector') + ' stocks') + ' but none of ' + sym + ', ranked by how many of those peers they own and how much money they have in them. Index funds, market makers, trading desks, quant books, banks, pensions and wealth platforms are left out. They already like the sector, so they are the natural first calls for an investor-relations program.' :
         'Managers with $1M+ positions in many of the most widely held ' + (sector || 'sector') + ' stocks but none of ' + sym + '; index funds, market makers and broker-dealers left out. A sharper list that leaves out trading desks and wealth platforms arrives with the next 13F rebuild.') :
-        (O.peers ? 'No manager holds enough of the sector peers without owning ' + sym + '.' : 'Peer-based targets are built for S&P 1500 members with a sector; they arrive with the next 13F rebuild.'),
+        (O.peers ? 'No manager holds enough of the sector peers without owning ' + sym + '.' : 'No call list for ' + sym + ' yet. The list compares a stock with at least five others in its sector, and the current build has no peer group for it.'),
       insLine: insLine, insRows: insRows, fives: fives, noFives: !fives.length,
-      kv: kv, peers: peerRows, hasPeers: peerRows.length > 0, valSub: Q && Q.quote && Q.quote.time ? (Q.liveOverlay ? 'Latest price, ' + F.day(Q.quote.time) + ' ' + F.time(Q.quote.time) + ' ' + window.TZL : 'Prices as of the ' + F.day(Q.quote.time) + ' close') : (Q && Q.updated ? 'Prices ' + F.day(Q.updated) : ''),
+      kv: kv, peers: peerRows, hasPeers: peerRows.length > 0, valSub: Q && Q.quote && Q.quote.time ? 'Price: ' + (F.sess(Q.quote.time, true) || 'delayed ~15 min') + ', ' + F.day(Q.quote.time) + ' ' + F.time(Q.quote.time) + ' ' + window.TZL : (Q && Q.updated ? 'Prices ' + F.day(Q.updated) : ''),
       built: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     });
   }
