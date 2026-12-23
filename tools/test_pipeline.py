@@ -410,10 +410,21 @@ def test_pending_deal():
     check(sec.deal_cash("$20.00 per share in cash, raised to $21.00 per share in cash") is None, "two prices: say neither")
 
 
+def test_end_on_quote():
+    """Same cases as worker/test/worker.test.mjs."""
+    from pipeline.jobs import end_on_quote
+    at = lambda s: datetime.fromisoformat(s).timestamp()  # noqa: E731
+    bars, late = [at("2026-12-18T09:30:00-05:00"), at("2026-12-21T09:30:00-05:00")], at("2026-12-22T16:00:00-05:00")
+    same = at("2026-12-21T16:00:00-05:00")
+    check(end_on_quote(bars, [10, 11], {"price": 12, "time": late}) == (bars + [late], [10, 11, 12]), "a late daily bar is filled from the quote")
+    check(end_on_quote(bars, [10, 11], {"price": 11.5, "time": same}) == ([bars[0], same], [10, 11.5]), "the same day's bar takes the quote's price")
+    check(end_on_quote(bars, [10, 11], {"price": None, "time": late}) == (bars, [10, 11]), "no price: the bars stay as they are")
+
+
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
+    for t in (test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
               test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal):
         t()
     print("all pipeline tests passed")
