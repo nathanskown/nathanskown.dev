@@ -53,7 +53,7 @@
 <main id="main" tabindex="-1" class="wire-main">
 <h1 class="sr">Wire</h1>
 <section class="t-panel" aria-label="Wire">
-<div class="t-ph"><h2>WIRE · {{head}}</h2><span class="dim">{{note}}</span></div>
+<div class="t-ph"><h2>{{head}}</h2><span class="dim">{{note}}</span></div>
 <div class="t-pb wire-pb">
 <div id="wireX" class="wire-x" data-dc-own="" hidden="{{xHidden}}"></div>
 <sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}"><div class="dim wire-wait" role="status">Loading posts from X…</div></sc-if>
@@ -136,10 +136,10 @@ class Component extends DCLogic {
     var heads = (D.headlines || []).slice(0, 12).map(function (h) {
       return { time: F.day(h.published) + ' ' + F.time(h.published), h: h.title, tag: h.type + ' · ' + h.source + (h.tickers && h.tickers.length ? ' · ' + h.tickers.join(' ') : ''), link: h.link };
     });
-    var self = this, why = S.why === 'ask' ? 'X can see that you visited once its posts load. Until then, here are the latest headlines.' : S.why === 'none' ? 'No X list is set up yet. Showing headlines.' : 'X feed unavailable. Showing headlines.';
+    var self = this, modern = document.documentElement.classList.contains('modern'), why = S.why === 'ask' ? 'X can see that you visited once its posts load. Until then, here are the latest headlines.' : S.why === 'none' ? 'No X list is set up yet. Showing headlines.' : 'X feed unavailable. Showing headlines.';
     return {
-      liveTag: fb ? 'HEADLINES' : 'LIVE', ask: S.why === 'ask', loadX: function () { self.loadX(); }, tag: S.why === 'ask' ? 'HEADLINES' : fb ? 'FALLBACK' : (S.xOk ? 'X LIST' : 'LOADING…'),
-      head: fb ? 'HEADLINES' : 'X LIST',
+      liveTag: fb ? (modern ? 'X posts not loaded' : 'HEADLINES') : 'LIVE', ask: S.why === 'ask', loadX: function () { self.loadX(); }, tag: modern && fb ? '' : S.why === 'ask' ? 'HEADLINES' : fb ? 'FALLBACK' : (S.xOk ? 'X LIST' : 'LOADING…'),
+      head: modern ? (fb ? 'Wire · headlines' : 'Wire · X list') : 'WIRE · ' + (fb ? 'HEADLINES' : 'X LIST'),
       note: fb ? (D.updated ? 'Headlines updated ' + F.day(D.updated) + ' ' + F.time(D.updated) + ' ' + window.TZL : (S.dErr ? 'Headlines could not be loaded' : 'Loading headlines…')) : 'Live from X · posts are not checked by this site',
       xHidden: fb, waiting: !fb && !S.xOk, fallback: fb, why: why, listUrl: S.why === 'none' ? '' : this.list,
       headlines: fb ? heads : [], noHead: fb && !heads.length && (S.d || S.dErr),

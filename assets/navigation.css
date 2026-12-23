@@ -44,8 +44,12 @@ html.modern #portfolio header{width:100%}
 html.modern :is(#masthead>a[aria-label],#portfolio .mark){display:flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;font:650 18px/1 var(--sans);letter-spacing:-.035em;color:var(--ink);text-decoration:none}
 html.modern :is(#masthead>a[aria-label],#portfolio .mark) svg{width:34px;height:30px;color:var(--accent);flex:none}
 
+[data-more]{scroll-padding-inline:28px}
+[data-more~=left]{--fade-l:24px}
+[data-more~=right]{--fade-r:24px}
 #section-bar{box-sizing:border-box;width:var(--measure);min-height:76px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px 32px;border-bottom:1px solid var(--edge);font:550 14px/1.4 var(--sans);color:var(--ink);position:relative;z-index:60}
-#section-bar .find{display:flex;align-items:center;gap:10px;flex:0 1 370px;min-width:220px;height:44px;box-sizing:border-box;padding:0 16px;background:var(--sheet);border:1px solid var(--edge);border-radius:8px;color:var(--sub);transition:border-color .16s;margin:0;cursor:text}
+#section-bar [role=search]{flex:0 1 370px;min-width:220px}
+#section-bar .find{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;padding:0 16px;background:var(--sheet);border:1px solid var(--edge);border-radius:8px;color:var(--sub);transition:border-color .16s;margin:0;cursor:text}
 #section-bar .find:is(:hover,:focus-within){border-color:var(--ink)}
 #section-bar .find input{all:unset;flex:1;min-width:0;font:400 16px/1.4 var(--sans);color:var(--ink);letter-spacing:0;text-transform:none;text-shadow:none;height:42px;box-shadow:none}
 #section-bar .find input::placeholder{color:var(--sub);opacity:1}
@@ -96,9 +100,10 @@ html.modern #appearance summary:focus-visible{border-radius:999px}
  #section-bar{display:block;padding:12px 0 0}
  #section-bar .find{width:100%}
  #section-bar nav{gap:12px;margin-top:4px}
- #section-bar .pages{display:flex;flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+ #section-bar .pages{display:flex;flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent)}
  #section-bar .pages::-webkit-scrollbar{display:none}
- #section-bar .pages a{padding-right:24px;flex:none}
+ #section-bar .pages a{flex:none}
+ #section-bar .pages{gap:24px}
  #section-bar nav a[aria-current]{box-shadow:none;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
  #section-more{flex:none}
  #section-bar :focus-visible{outline-offset:-3px!important}

@@ -420,6 +420,8 @@
   var scrollArmed = false;
   function armScrollers(root) {
     focusScrollers(root);
+    // rows of filters and tabs: fade an edge while more is hidden past it
+    if (modern) root.querySelectorAll('.s-seg, nav[aria-label=Leagues]').forEach(NSKN.edges);
     if (scrollArmed) return;
     scrollArmed = true;
     [400, 1500].forEach(function (ms) { setTimeout(function () { focusScrollers(document); }, ms); });

@@ -35,7 +35,7 @@
     const link=([path,name])=>'<a href="'+'/'+section+'/'+path+'"'+(path===here?' aria-current="page"':'')+'>'+name+'</a>';
     const el=document.createElement('div');
     el.id='section-bar';
-    el.innerHTML=(label?'<label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label>':'')+
+    el.innerHTML=(label?'<div role="search" aria-label="Search '+{finance:'markets',sports:'sports'}[section]+'"><label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label></div>':'')+
       '<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages"><div class="pages">'+main.map(link).join('')+'</div>'+
       (rest.length?'<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div>':'')+'</nav>';
     after.after(el);
@@ -46,8 +46,18 @@
       el.onkeydown=e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){open(false);more.focus();}};
       for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!more.parentNode.contains(e.target))open(false);});
     }
+    // On a phone the pages scroll sideways: keep the current one in view, and fade an edge only when more is hidden there.
     const on=el.querySelector('[aria-current]'), nav=el.querySelector('.pages');
-    if(on) nav.scrollLeft=Math.max(0,on.offsetLeft-nav.clientWidth/2);
+    const centre=()=>{
+      if(!on) return;
+      const r=on.getBoundingClientRect(), n=nav.getBoundingClientRect();
+      nav.scrollLeft+=r.left-n.left-(n.width-r.width)/2;
+    };
+    centre();
+    document.fonts.ready.then(centre);
+    let width=innerWidth, wait;
+    addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(innerWidth!==width){width=innerWidth;centre();}},120);});
+    NSKN.edges(nav);
   }
   const top=document.createElement('div');
   top.id='masthead';

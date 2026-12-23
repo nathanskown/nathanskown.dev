@@ -702,7 +702,7 @@ html.modern body .t #follow:is(.is-open,.has-teams){display:block}
 html.modern body .t #follow:not(.is-open) :is(.t-pb>div:first-child,button){display:none}
 html.modern body .t #follow .s-card{background:none!important;border:0!important;border-top:1px solid var(--edge)!important;border-radius:0;padding:12px 0}
 html.modern body .t #follow .s-empty{border:0;background:none;padding:0;text-align:left;color:var(--sub)}
-html.modern body .t .s-wrap nav[aria-label=Leagues]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px 24px;margin-top:8px;padding-right:32px;mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+html.modern body .t .s-wrap nav[aria-label=Leagues]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px 24px;margin-top:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent)}
 html.modern body .t .s-wrap nav[aria-label=Leagues] .s-tab{border:0!important;border-radius:0!important;background:none!important;padding:0;color:var(--sub);flex:none}
 html.modern body .t .s-wrap nav[aria-label=Leagues] .s-tab:hover{color:var(--ink)}
 html.modern body .t .s-wrap nav[aria-label=Leagues] .s-tab[aria-pressed=true]{color:var(--accent)!important;box-shadow:inset 0 -2px var(--accent)}
@@ -813,7 +813,7 @@ html.modern body .mx .clues{background:none;border:0;padding:0}
  html.modern .s-seg,html.modern .s-seg>div{gap:4px}
  html.modern .s-follow{flex:none;padding:0 8px}
  html.modern .s-status{padding-top:8px}
- html.modern body .t .s-wrap nav[aria-label=Leagues]{margin-top:0}
+ html.modern body .t .s-wrap nav[aria-label=Leagues]{margin-top:-6px}
  html.modern body .t .s-cols{margin-top:0}
  html.modern body .t .s-cols>div .t-ph{padding:12px 0 8px!important}
  html.modern body .t .sb{gap:0 12px;grid-template-columns:minmax(0,1fr) 104px;padding:8px 0}
@@ -1249,11 +1249,12 @@ html.modern body .t .ir-cards tbody .r{text-align:left}
 html.modern body .t .ir-cards tbody .r:before{content:attr(data-k);display:block;color:var(--sub);font-size:var(--fs-xs)}
 }
 @media screen and (max-width:760px){
-/* sports: the day and status filters scroll in their own line, and Follow teams stays fully visible */
-html.modern .s-tools{overflow:visible;margin-right:0;padding-right:0}
-html.modern .s-seg{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000)}
+/* sports: the day and status filters have a whole line to scroll in; Follow teams sits at the end of the status line below */
+html.modern .s-tools{position:relative;padding:4px 0;overflow:visible;margin-right:0;padding-right:0}
+html.modern body .t .s-tools+.s-status{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 124px 0 0;line-height:1.3}
+html.modern .s-seg{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent)}
 html.modern body .t .s-seg .s-tab{flex:none;white-space:nowrap}
-html.modern .s-follow{padding:0;white-space:nowrap}
+html.modern .s-follow{position:absolute;right:0;top:calc(100% + 4px);padding:0;white-space:nowrap}
 }
 @media screen{html.modern body .t .f-kicker .modern-only{display:inline-block}
 html.modern body .t .f-kicker .modern-only::first-letter{text-transform:uppercase}}
@@ -1271,3 +1272,4 @@ html.modern body .t .s-digest p{margin:0;color:var(--sub);font-size:var(--fs-sm)
 html.modern body .t .s-digest strong{font-weight:600;color:var(--ink)}
 html.modern body .t .s-digest a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){html.modern .s-digest{padding:0 12px;margin:0 0 4px}html.modern main .s-lead{padding:8px 0 8px!important}html.modern .s-digest p span{display:none}}
+html.modern .t-tag:empty{display:none}
