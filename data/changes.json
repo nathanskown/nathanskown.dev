@@ -1,9 +1,25 @@
 {
- "updated": "2026-12-22T22:21:35+00:00",
+ "updated": "2026-12-23T00:19:42+00:00",
  "items": [
+  {
+   "at": "2026-12-22T23:32:47+00:00",
+   "msg": "Settle share counts, splits and receipt ratios in the nightly build, not the browser"
+  },
   {
    "at": "2026-12-22T22:20:36+00:00",
    "msg": "Redrawn: clearer looks 3 and 4 (round 7 art)"
+  },
+  {
+   "at": "2026-12-22T22:18:39+00:00",
+   "msg": "Date market snapshots, retain filed ownership on lookup failure and reject malformed earnings days"
+  },
+  {
+   "at": "2026-12-22T21:34:16+00:00",
+   "msg": "Align traded share units, flag incomplete filings and calendars, and address launch review usability issues"
+  },
+  {
+   "at": "2026-12-22T21:06:12+00:00",
+   "msg": "Retry missing earnings dates, clarify outages, align Games cards and update Worker expectations"
   },
   {
    "at": "2026-12-22T20:29:36+00:00",
@@ -34,52 +50,36 @@
    "msg": "Redesign: portfolio homepage with Light, Dark and Classic Terminal modes (#239)"
   },
   {
+   "at": "2026-12-22T17:59:31+00:00",
+   "msg": "Make the calibration chart readable in Light and Dark"
+  },
+  {
+   "at": "2026-12-22T17:56:27+00:00",
+   "msg": "Finish the IR tear sheet and remaining portfolio fixes"
+  },
+  {
    "at": "2026-12-22T17:52:42+00:00",
    "msg": "Sports: collect sportsbook lines for postseason games too (bowls, playoffs)"
   },
   {
+   "at": "2026-12-22T17:14:35+00:00",
+   "msg": "Repair portfolio contrast, theme navigation, responsive charts and IR printing"
+  },
+  {
+   "at": "2026-12-22T16:04:29+00:00",
+   "msg": "Improve keyboard paths, motion controls, table navigation and responsive contrast across portfolio views"
+  },
+  {
+   "at": "2026-12-22T15:50:29+00:00",
+   "msg": "Animate project illustrations and extend portfolio themes across site pages and generated views"
+  },
+  {
+   "at": "2026-12-22T15:39:24+00:00",
+   "msg": "Lead with career and market projects, add animated light and dark homepage and retain classic terminal"
+  },
+  {
    "at": "2026-12-22T15:35:37+00:00",
    "msg": "Rename the Music section to Games (#238)"
-  },
-  {
-   "at": "2026-12-19T15:31:07+00:00",
-   "msg": "Dingers Career: the club's winter moves and rotating sponsors"
-  },
-  {
-   "at": "2026-12-19T14:36:33+00:00",
-   "msg": "Dingers: match the home button name to the text on screen"
-  },
-  {
-   "at": "2026-12-19T14:35:01+00:00",
-   "msg": "Dingers Career: standings, rating caps, October look, cleaner Derby"
-  },
-  {
-   "at": "2026-12-19T14:34:20+00:00",
-   "msg": "Darken the new-headline flash so the time and source stay readable."
-  },
-  {
-   "at": "2026-12-19T14:28:33+00:00",
-   "msg": "Name earnings 8-K links so the visible text is in the accessible name"
-  },
-  {
-   "at": "2026-12-19T14:27:22+00:00",
-   "msg": "Redirect /dingers/ to /wip/dingers/ and mark the game noindex"
-  },
-  {
-   "at": "2026-12-19T11:52:21+00:00",
-   "msg": "Take Business Wire out of the headline feed list"
-  },
-  {
-   "at": "2026-12-19T11:47:51+00:00",
-   "msg": "Remove Business Wire from the headline feeds"
-  },
-  {
-   "at": "2026-12-19T11:46:14+00:00",
-   "msg": "NHL power-play ice time: use the query shape the NHL stats API now requires"
-  },
-  {
-   "at": "2026-12-19T11:40:00+00:00",
-   "msg": "Dingers Career: Round 25 fixes (the season pushes back)"
   }
  ]
 }
