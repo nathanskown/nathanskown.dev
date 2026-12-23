@@ -1,0 +1,668 @@
+{
+ "topic": "corp",
+ "sets": [
+  {
+   "id": "corp-01",
+   "topic": "corp",
+   "title": "Tessaly borrows to buy back shares",
+   "text": [
+    "Tessaly Tools plans to borrow $240 million and spend all of it on its own shares at the market price of $40. The loan costs 6% before tax, and Tessaly's tax rate is 25%.",
+    "The finance chief tells the board: \"Earnings per share will go up, so the plan creates value.\" A director asks for the numbers behind the claim."
+   ],
+   "tables": [
+    {
+     "title": "Tessaly before the plan",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "$120 million"
+      ],
+      [
+       "Shares outstanding",
+       "60 million"
+      ],
+      [
+       "Book equity",
+       "$1,500 million"
+      ],
+      [
+       "Free cash flow to equity",
+       "$150 million"
+      ],
+      [
+       "Dividends this year",
+       "$60 million"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "EPS after a repurchase",
+     "note": "CORP-DV17",
+     "q": "What is earnings per share after the plan?",
+     "choices": [
+      "$1.96",
+      "$2.02",
+      "$2.22"
+     ],
+     "answer": 1,
+     "why": [
+      "This forgets that interest is tax deductible: (120 − 14.4) ÷ (60 − 6) = $1.96.",
+      "The buyback retires 240 ÷ 40 = 6 million shares. After-tax interest is 240 × 0.06 × 0.75 = $10.8 million, so EPS is (120 − 10.8) ÷ (60 − 6) = $2.02.",
+      "This ignores the interest: 120 ÷ (60 − 6) = $2.22."
+     ]
+    },
+    {
+     "c": "Book value after a repurchase",
+     "note": "CORP-DV19",
+     "q": "What is book value per share after the plan?",
+     "choices": [
+      "$23.33",
+      "$25.00",
+      "$27.78"
+     ],
+     "answer": 0,
+     "why": [
+      "Equity falls by the cash spent: (1,500 − 240) ÷ (60 − 6) = $23.33. Paying above book value lowers it.",
+      "This is book value before the plan: 1,500 ÷ 60 = $25.00.",
+      "This cuts the share count but not equity: 1,500 ÷ (60 − 6) = $27.78."
+     ]
+    },
+    {
+     "c": "Why EPS changes",
+     "note": "CORP-DV18",
+     "q": "Which best explains the change in earnings per share?",
+     "choices": [
+      "The plan creates value for shareholders",
+      "The market price is above book value per share",
+      "The earnings yield is above the after-tax cost of the loan"
+     ],
+     "answer": 2,
+     "why": [
+      "A higher EPS only shows that funding was cheap next to the earnings yield. It doesn't prove that value was created.",
+      "That explains the fall in book value per share. It says nothing about EPS.",
+      "The earnings yield is 2 ÷ 40 = 5.0%, and the loan costs 0.06 × 0.75 = 4.5% after tax, so EPS rises."
+     ]
+    },
+    {
+     "c": "FCFE coverage",
+     "note": "CORP-DV22",
+     "q": "What is this year's FCFE coverage ratio, including the buyback?",
+     "choices": [
+      "0.50",
+      "0.63",
+      "2.50"
+     ],
+     "answer": 0,
+     "why": [
+      "Compare FCFE with everything paid out: 150 ÷ (60 + 240) = 0.50. Borrowing fills the gap.",
+      "This leaves out the dividends: 150 ÷ 240 = 0.63.",
+      "This leaves out the buyback: 150 ÷ 60 = 2.50."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-02",
+   "topic": "corp",
+   "title": "A discount rate for Linden",
+   "text": [
+    "Linden Glass is a private company. Adviser Rosa Klein estimates its cost of equity from a listed peer with a beta of 1.20, a debt-to-equity ratio of 0.50 and a tax rate of 25%. Linden has the same tax rate and a debt-to-equity ratio of 0.80.",
+    "The risk-free rate is 4% and the equity risk premium is 5%. Klein adds 2% for size and 1% for risks specific to Linden.",
+    "A partner prefers a forward-looking premium for the whole market. His forecasts are in the table.",
+    "Linden may also buy a factory in a riskier country. That country's bonds yield 3% more than safe bonds. Its stocks have a volatility of 24% and its bonds 16%."
+   ],
+   "tables": [
+    {
+     "title": "The partner's market forecasts",
+     "head": [
+      "Item",
+      "Yearly rate"
+     ],
+     "rows": [
+      [
+       "Dividend yield",
+       "2.5%"
+      ],
+      [
+       "Change in number of shares",
+       "−0.5%"
+      ],
+      [
+       "Inflation",
+       "2.0%"
+      ],
+      [
+       "Real earnings growth",
+       "2.0%"
+      ],
+      [
+       "Change in P/E",
+       "0.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Beta for a private company",
+     "note": "CORP-CC17",
+     "q": "What beta should Klein use for Linden?",
+     "choices": [
+      "0.87",
+      "1.40",
+      "1.44"
+     ],
+     "answer": 1,
+     "why": [
+      "This stops after removing the peer's debt: 1.20 ÷ (1 + 0.75 × 0.50) = 0.87.",
+      "Take out the peer's debt, then add Linden's: 1.20 ÷ (1 + 0.75 × 0.50) × (1 + 0.75 × 0.80) = 1.40.",
+      "This leaves out tax: 1.20 ÷ (1 + 0.50) × (1 + 0.80) = 1.44."
+     ]
+    },
+    {
+     "c": "Expanded CAPM",
+     "note": "CORP-CC18",
+     "q": "Using a beta of 1.40, what is Linden's cost of equity from the expanded CAPM?",
+     "choices": [
+      "11.0%",
+      "12.0%",
+      "14.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the two extra premiums: 0.04 + 1.40 × 0.05 = 11.0%.",
+      "This is the build-up method, which has no beta: 0.04 + 0.05 + 0.02 + 0.01 = 12.0%.",
+      "0.04 + 1.40 × 0.05 + 0.02 + 0.01 = 14.0%."
+     ]
+    },
+    {
+     "c": "Grinold-Kroner",
+     "note": "CORP-CC10",
+     "q": "What equity risk premium do the partner's forecasts imply?",
+     "choices": [
+      "2.0%",
+      "3.0%",
+      "7.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This treats the fall in shares as a cost: 0.025 − 0.005 + 0.02 + 0.02 − 0.04 = 2.0%.",
+      "Fewer shares add to return: 0.025 + 0.005 + 0.02 + 0.02 − 0.04 = 3.0%.",
+      "This is the expected return, before taking off the risk-free rate: 0.025 + 0.005 + 0.02 + 0.02 = 7.0%."
+     ]
+    },
+    {
+     "c": "Country risk premium",
+     "note": "CORP-CC19",
+     "q": "Scaling the bond spread by relative volatility, what is the country risk premium?",
+     "choices": [
+      "2.0%",
+      "3.0%",
+      "4.5%"
+     ],
+     "answer": 2,
+     "why": [
+      "This flips the volatilities: 0.03 × 16 ÷ 24 = 2.0%.",
+      "This is the bond spread with no scaling for volatility.",
+      "0.03 × 24 ÷ 16 = 4.5%. Stocks are riskier than bonds, so the premium is larger than the spread."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-03",
+   "topic": "corp",
+   "title": "Breaking up Fenwick Group",
+   "text": [
+    "Fenwick Group has two units. Labs grows steadily. Printing is shrinking, and the two share few customers. An activist wants Printing gone.",
+    "One plan is to sell Printing for $300 million in cash and use all of it to repay debt, which costs 7% before tax. The tax rate is 25%. Printing earns $30 million a year after tax.",
+    "Another plan is to give Fenwick's shareholders shares in Printing as a separate company."
+   ],
+   "tables": [
+    {
+     "title": "Fenwick Group, $ millions",
+     "head": [
+      "Item",
+      "Labs",
+      "Printing"
+     ],
+     "rows": [
+      [
+       "EBITDA",
+       "100",
+       "60"
+      ],
+      [
+       "Peer EV/EBITDA",
+       "9.0",
+       "6.0"
+      ]
+     ]
+    },
+    {
+     "title": "Group totals, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net debt",
+       "480"
+      ],
+      [
+       "Market value of equity",
+       "640"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Conglomerate discount",
+     "note": "CORP-CR11",
+     "q": "What is Fenwick's conglomerate discount?",
+     "choices": [
+      "$80 million",
+      "$140 million",
+      "$620 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses one average multiple for both units: 160 × 7.5 − 480 − 640 = $80 million.",
+      "The parts are worth 100 × 9 + 60 × 6 = $1,260 million. Less debt and market value, that leaves 1,260 − 480 − 640 = $140 million.",
+      "This leaves out debt: 1,260 − 640 = $620 million."
+     ]
+    },
+    {
+     "c": "Leverage after a sale",
+     "note": "CORP-CR14",
+     "q": "What is net debt to EBITDA after the sale?",
+     "choices": [
+      "1.1",
+      "1.8",
+      "3.0"
+     ],
+     "answer": 1,
+     "why": [
+      "This keeps Printing's EBITDA: (480 − 300) ÷ 160 = 1.1.",
+      "(480 − 300) ÷ 100 = 1.8. Printing's EBITDA is gone.",
+      "This is the ratio before the sale: 480 ÷ 160 = 3.0."
+     ]
+    },
+    {
+     "c": "Income after selling a unit",
+     "note": "CORP-CR16",
+     "q": "How does the sale change Fenwick's yearly net income?",
+     "choices": [
+      "It falls by $14.25 million",
+      "It falls by $9.00 million",
+      "It falls by $30.00 million"
+     ],
+     "answer": 0,
+     "why": [
+      "The unit's profit is lost but interest is saved: 30 − 300 × 0.07 × 0.75 = $14.25 million.",
+      "This forgets that interest savings are taxed: 30 − 300 × 0.07 = $9.00 million.",
+      "This ignores the interest saved on 300 of debt."
+     ]
+    },
+    {
+     "c": "Spin-off or sale",
+     "note": "CORP-CR2",
+     "q": "What does the second plan offer that the first doesn't?",
+     "choices": [
+      "Fenwick raises cash to repay debt",
+      "Fenwick keeps control of Printing",
+      "Shareholders keep a direct stake in Printing"
+     ],
+     "answer": 2,
+     "why": [
+      "A spin-off brings in no cash. The sale does.",
+      "After a spin-off the two companies are separate. A carve-out usually keeps control.",
+      "A spin-off hands the new company's shares to existing owners in proportion."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-04",
+   "topic": "corp",
+   "title": "Who controls Santoro?",
+   "text": [
+    "The Santoro family owns 51% of Santoro Holding, a company with no other business. Santoro Holding owns 51% of Santoro Cement, which is listed. Outside investors own the rest of each.",
+    "Santoro Cement buys its limestone from a quarry the family owns outright. The annual report mentions the contract but not the price.",
+    "Analyst Kofi Mensah is valuing Santoro Cement. A new carbon tax is likely, and he has cut his cash flow forecasts to include it. His manager suggests also raising the discount rate for the same tax."
+   ],
+   "questions": [
+    {
+     "c": "Pyramid ownership",
+     "note": "CORP-EG2",
+     "q": "What share of Santoro Cement's profit belongs to the family through its holding, and does it control the company?",
+     "choices": [
+      "26%, and it has control",
+      "26%, and it doesn't have control",
+      "51%, and it has control"
+     ],
+     "answer": 0,
+     "why": [
+      "The share of profit is 0.51 × 0.51 = 26%, but a majority at each level gives control.",
+      "The share of profit is right. Control runs through the majority stake at each level.",
+      "The family controls 51% of the votes, but only 0.51 × 0.51 = 26% of the money at risk is its own."
+     ]
+    },
+    {
+     "c": "Ownership and conflict",
+     "note": "CORP-EG1",
+     "q": "What is the main governance conflict at Santoro Cement?",
+     "choices": [
+      "Managers against shareholders",
+      "Shareholders against the board's independent directors",
+      "The family against minority shareholders"
+     ],
+     "answer": 2,
+     "why": [
+      "That is the main conflict when ownership is spread out. Here the family can keep managers in line.",
+      "Independent directors are there to protect shareholders. They aren't the main conflict.",
+      "When one owner controls the company, the danger is that it benefits at the others' expense."
+     ]
+    },
+    {
+     "c": "Related-party deals",
+     "note": "CORP-EG5",
+     "q": "What should Mensah look for first in the limestone contract?",
+     "choices": [
+      "Whether independent directors reviewed the price",
+      "Whether the contract is longer than one year",
+      "Whether the quarry is profitable"
+     ],
+     "answer": 0,
+     "why": [
+      "A deal with the owner can move value to the family. Independent review and full disclosure are the safeguards.",
+      "Length matters less than whether the price is what an outsider would pay.",
+      "A profitable quarry might mean the price is too high. It doesn't show the deal is fair."
+     ]
+    },
+    {
+     "c": "Double counting ESG",
+     "note": "CORP-EG10",
+     "q": "What should Mensah do about his manager's suggestion?",
+     "choices": [
+      "Drop the cash flow change and leave out the tax",
+      "Raise the discount rate, since carbon tax is a real risk",
+      "Leave the discount rate alone"
+     ],
+     "answer": 2,
+     "why": [
+      "A likely cost that affects cash flow is material and belongs in the valuation.",
+      "It is real, and he has already priced it in his forecasts.",
+      "The tax is already in the cash flows. Raising the rate too would count it twice."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-05",
+   "topic": "corp",
+   "title": "How Ravelin returns cash",
+   "text": [
+    "Ravelin Corp. has $900 million of assets, including $200 million of cash. It has $300 million of debt and no other liabilities. The board has $60 million to pay out and is choosing between a cash dividend and a stock dividend.",
+    "Ravelin earns $5.00 a share. Its payout ratio under a constant payout policy would be 30%.",
+    "A director says: \"In a world with no taxes or costs, this choice would matter a great deal to our share price.\"",
+    "If it buys back shares instead, Ravelin will name a price range, collect offers, and pay every seller the lowest price that fills the order."
+   ],
+   "questions": [
+    {
+     "c": "Dividends and leverage",
+     "note": "CORP-DV2",
+     "q": "What is debt to equity after a $60 million cash dividend?",
+     "choices": [
+      "0.45",
+      "0.50",
+      "0.56"
+     ],
+     "answer": 2,
+     "why": [
+      "This adds the dividend to equity: 300 ÷ (600 + 60) = 0.45.",
+      "This is the ratio before the dividend, and also after a stock dividend: 300 ÷ 600 = 0.50.",
+      "Equity falls to 900 − 300 − 60 = $540 million, so the ratio is 300 ÷ 540 = 0.56."
+     ]
+    },
+    {
+     "c": "Constant payout policy",
+     "note": "CORP-DV14",
+     "q": "If earnings fall 40% next year, what is the dividend under a constant payout policy?",
+     "choices": [
+      "$0.60",
+      "$0.90",
+      "$1.50"
+     ],
+     "answer": 1,
+     "why": [
+      "This multiplies by the size of the fall: 5.00 × 0.40 × 0.30 = $0.60.",
+      "5.00 × (1 − 0.40) × 0.30 = $0.90. It falls in step with earnings.",
+      "This is today's dividend: 5.00 × 0.30 = $1.50. A stable policy would try to hold it."
+     ]
+    },
+    {
+     "c": "Dividend irrelevance",
+     "note": "CORP-DV3",
+     "q": "How would Miller and Modigliani answer the director?",
+     "choices": [
+      "The choice wouldn't change value",
+      "A lower dividend would raise value",
+      "A higher dividend would raise value"
+     ],
+     "answer": 0,
+     "why": [
+      "Shareholders who want cash could sell a few shares and make their own dividend.",
+      "That follows when dividends are taxed more heavily. Here there are no taxes.",
+      "That is the bird-in-the-hand view, which they argued against."
+     ]
+    },
+    {
+     "c": "Repurchase methods",
+     "note": "CORP-DV16",
+     "q": "What kind of repurchase is Ravelin planning?",
+     "choices": [
+      "A fixed-price tender offer",
+      "An open market repurchase",
+      "A Dutch auction"
+     ],
+     "answer": 2,
+     "why": [
+      "That names one price, not a range.",
+      "That buys over time at whatever the market price is.",
+      "Sellers offer within a range, and all of them get the clearing price."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-06",
+   "topic": "corp",
+   "title": "What Pemberton pays for money",
+   "text": [
+    "Analyst Yusuf Demir estimates the cost of capital for Pemberton Foods, a listed company. Its bonds rarely trade. Bonds from similar companies, with the same rating and coupon, yield 5.0% at four years and 5.8% at eight years. Pemberton's bond has six years left.",
+    "The tax rate is 25%. Pemberton's target is 30% debt and 70% equity.",
+    "For the cost of equity, Demir uses a three-factor model with the figures in the table. The risk-free rate is 3.5%.",
+    "Demir's manager wants to use the average stock return of the past 50 years, from an index of companies that are still listed today."
+   ],
+   "tables": [
+    {
+     "title": "Fama-French factors",
+     "head": [
+      "Factor",
+      "Beta",
+      "Premium"
+     ],
+     "rows": [
+      [
+       "Market",
+       "0.90",
+       "5.0%"
+      ],
+      [
+       "Size",
+       "0.40",
+       "2.0%"
+      ],
+      [
+       "Value",
+       "0.50",
+       "3.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Matrix pricing",
+     "note": "CORP-CC5",
+     "q": "What yield does matrix pricing give for Pemberton's bond?",
+     "choices": [
+      "5.0%",
+      "5.4%",
+      "5.8%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the yield of the shorter bonds only.",
+      "Six years is halfway between four and eight: 5.0% + (6 − 4) ÷ (8 − 4) × 0.8% = 5.4%.",
+      "This is the yield of the longer bonds only."
+     ]
+    },
+    {
+     "c": "Fama-French cost of equity",
+     "note": "CORP-CC16",
+     "q": "What cost of equity does the model give?",
+     "choices": [
+      "6.8%",
+      "8.0%",
+      "10.3%"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the risk-free rate: 0.90 × 5.0% + 0.40 × 2.0% + 0.50 × 3.0% = 6.8%.",
+      "This uses only the market factor, as in the CAPM: 3.5% + 0.90 × 5.0% = 8.0%.",
+      "3.5% + 0.90 × 5.0% + 0.40 × 2.0% + 0.50 × 3.0% = 10.3%."
+     ]
+    },
+    {
+     "c": "After-tax WACC",
+     "note": "CORP-CC4",
+     "q": "What is Pemberton's weighted average cost of capital?",
+     "choices": [
+      "5.9%",
+      "8.4%",
+      "8.8%"
+     ],
+     "answer": 1,
+     "why": [
+      "This swaps the weights: 0.70 × 5.4% × 0.75 + 0.30 × 10.3% = 5.9%.",
+      "0.30 × 5.4% × 0.75 + 0.70 × 10.3% = 8.4%.",
+      "This leaves out the tax saving on debt: 0.30 × 5.4% + 0.70 × 10.3% = 8.8%."
+     ]
+    },
+    {
+     "c": "Bias in the historical premium",
+     "note": "CORP-CC7",
+     "q": "What is wrong with the manager's index?",
+     "choices": [
+      "It overstates past returns",
+      "It understates past returns",
+      "It uses too short a period"
+     ],
+     "answer": 0,
+     "why": [
+      "It leaves out companies that failed or were delisted, so the average looks too good.",
+      "Dropping the failures pushes the average up, not down.",
+      "Fifty years still leaves plenty of error, but the flaw here is which companies are included."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-07",
+   "topic": "corp",
+   "title": "Pressure on Strathmore",
+   "text": [
+    "Strathmore Holdings runs hotels and a small software unit. It needs cash but wants to keep control of the software unit. It also owns its headquarters and would like to go on using the building.",
+    "A private equity firm is looking at a different company, Dunbar Cable. Dunbar has steady cash flow, little debt and plenty of equipment.",
+    "Strathmore's founder holds a class of shares with ten votes each. All other shares have one vote.",
+    "An adviser says a deal that adds debt always lowers a company's weighted average cost of capital, because debt is cheaper than equity."
+   ],
+   "questions": [
+    {
+     "c": "Equity carve-out",
+     "note": "CORP-CR3",
+     "q": "What suits the software unit best?",
+     "choices": [
+      "An equity carve-out",
+      "A spin-off",
+      "A sale to a competitor"
+     ],
+     "answer": 0,
+     "why": [
+      "Selling part of the unit to the public raises cash, and Strathmore can keep control.",
+      "It brings in no cash, and control passes to shareholders.",
+      "It brings in cash but ends Strathmore's control."
+     ]
+    },
+    {
+     "c": "Sale-leaseback",
+     "note": "CORP-CR6",
+     "q": "How can Strathmore raise cash from its headquarters and stay there?",
+     "choices": [
+      "Sell it and lease it back",
+      "Pay owners a dividend funded by new debt",
+      "Move its staff to a cheaper country"
+     ],
+     "answer": 0,
+     "why": [
+      "It gets cash now and pays rent to go on using the building.",
+      "That is a dividend recapitalization. The cash goes out, not in.",
+      "That is offshoring. It cuts costs but doesn't keep the building in use."
+     ]
+    },
+    {
+     "c": "Leveraged buyout targets",
+     "note": "CORP-CR5",
+     "q": "Why might Dunbar suit a leveraged buyout?",
+     "choices": [
+      "Its shares would become easier to trade",
+      "Its steady cash flow can service a lot of new debt",
+      "The buyer would need almost no debt"
+     ],
+     "answer": 1,
+     "why": [
+      "A buyout usually takes a company off the market.",
+      "Low existing debt and assets to pledge help too.",
+      "Heavy borrowing is what defines this kind of deal."
+     ]
+    },
+    {
+     "c": "WACC after a deal",
+     "note": "CORP-CR15",
+     "q": "What is wrong with the adviser's claim?",
+     "choices": [
+      "Debt costs more than equity after tax",
+      "A deal can't change the cost of capital",
+      "More debt also raises the cost of debt and of equity"
+     ],
+     "answer": 2,
+     "why": [
+      "Debt is normally cheaper. That part of the claim is right.",
+      "It can, through both the weights and the costs.",
+      "Past some point those increases outweigh the cheaper funding."
+     ]
+    }
+   ]
+  }
+ ]
+}

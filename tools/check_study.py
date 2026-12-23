@@ -1,0 +1,101 @@
+"""Checks for the study tool (/study/): every flashcard and question is complete and rests on a confirmed or derived note,
+and every sum shown in an explanation is recomputed.
+
+Run after changing anything in study/data/ or src/study/notes/:  python3 tools/check_study.py
+Add -v to also list number choices that no shown sum produces.
+"""
+import json
+import pathlib
+import re
+import sys
+from datetime import date
+
+from study_math import first_number, sums
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA, NOTES = ROOT / "study/data", ROOT / "src/study/notes"
+bad = []
+
+status = {}
+for f in NOTES.glob("*.md"):
+    for m in re.finditer(r"^\*\*([A-Z]+-[A-Z]+\d+) \[(\w+)\]\*\*", f.read_text(), re.M):
+        if m[1] in status:
+            bad.append(f"{f.name}: note {m[1]} appears twice")
+        if m[2] not in ("confirmed", "derived", "flagged"):
+            bad.append(f"{f.name}: note {m[1]} has unknown status {m[2]}")
+        status[m[1]] = m[2]
+
+plan = json.loads((DATA / "plan.json").read_text())
+for key in ("start", "review", "lastDay"):
+    date.fromisoformat(plan[key])
+seen, used = set(), set()
+for t in plan["topics"]:
+    if date.fromisoformat(t["week"]).weekday():
+        bad.append(f"plan: {t['name']} does not start on a Monday")
+    if "cards" not in t:
+        continue
+    deck = json.loads((DATA / t["cards"]).read_text())
+    if deck["topic"] != t["id"]:
+        bad.append(f"{t['cards']}: topic is {deck['topic']}, plan says {t['id']}")
+    for c in deck["cards"]:
+        where = f"{t['cards']} {c.get('id')}"
+        if c["id"] in seen:
+            bad.append(f"{where}: id used twice")
+        seen.add(c["id"])
+        used.add(c["note"])
+        if not (c.get("q") and c.get("a") and all(c["a"]) and c.get("why") and c.get("module")):
+            bad.append(f"{where}: missing question, answer, reason or module")
+        if status.get(c["note"]) not in ("confirmed", "derived"):
+            bad.append(f"{where}: note {c['note']} is {status.get(c['note'], 'missing')}")
+
+TOPICS = {t["id"] for t in plan["topics"]}
+files = [(t["sets"], t["id"]) for t in plan["topics"] if "sets" in t] + [(m["file"], None) for m in plan.get("mocks", [])]
+nsets = nq = nsums = 0
+look = []
+place = [0, 0, 0]
+for name, topic in files:
+    d = json.loads((DATA / name).read_text())
+    if topic is None and len(d["sets"]) != 22:
+        bad.append(f"{name}: a mock needs 22 sets, has {len(d['sets'])}")
+    for s in d["sets"]:
+        nsets += 1
+        if s["id"] in seen:
+            bad.append(f"{s['id']}: id used twice")
+        seen.add(s["id"])
+        if s["topic"] not in TOPICS or topic not in (None, s["topic"]) or not s["text"] or len(s["questions"]) != 4:
+            bad.append(f"{s['id']}: wrong topic, no story, or not 4 questions")
+        for t in s.get("tables", []):
+            if any(len(r) != len(t["head"]) for r in t["rows"]):
+                bad.append(f"{s['id']}: table {t['title']} has uneven rows")
+        for i, q in enumerate(s["questions"], 1):
+            where = f"{s['id']} question {i}"
+            nq += 1
+            place[q["answer"]] += 1
+            used.add(q["note"])
+            if status.get(q["note"]) not in ("confirmed", "derived"):
+                bad.append(f"{where}: note {q['note']} is {status.get(q['note'], 'missing')}")
+            if len(q["choices"]) != 3 or len(q["why"]) != 3 or not all(q["choices"]) or not all(q["why"]) or not q["c"]:
+                bad.append(f"{where}: needs 3 choices, 3 reasons and a concept")
+            if len(set(q["choices"])) != 3:
+                bad.append(f"{where}: two choices are the same")
+            numeric = all(first_number(c) is not None for c in q["choices"])
+            results = {first_number(r) for w in q["why"] for _, r, _ in sums(w)}
+            for c, why in zip(q["choices"], q["why"]):
+                for left, right, ok in sums(why):
+                    nsums += 1
+                    if ok is not True:
+                        bad.append(f"{where}: {'wrong sum' if ok is False else 'unreadable sum'}: {left} = {right}")
+                if numeric and first_number(c) not in results:
+                    look.append(f"look: {where}: no sum gives the choice {c}")
+
+if "-v" in sys.argv:
+    print("\n".join(look))
+for n, s in sorted(status.items()):
+    if s != "flagged" and n not in used:
+        print(f"note not used yet: {n}")
+print(f"{nsets} sets, {nq} questions, {nsums} sums recomputed, right answers by letter {place}")
+print(f"{len(seen) - nsets} cards, {len(status)} notes ({sum(s == 'flagged' for s in status.values())} flagged)")
+if bad:
+    print("\n".join("FAIL " + b for b in bad))
+    sys.exit(1)
+print("OK")

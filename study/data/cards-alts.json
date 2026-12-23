@@ -1,0 +1,431 @@
+{
+ "topic": "alts",
+ "name": "Alternative Investments",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "alts-cm2-a",
+   "module": "Commodities",
+   "note": "AI-CM2",
+   "q": "How does valuing a commodity differ from valuing a stock?",
+   "a": [
+    "There are no cash flows to discount."
+   ],
+   "why": "Value rests on a forecast of future prices from supply and demand."
+  },
+  {
+   "id": "alts-cm4-a",
+   "module": "Commodities",
+   "note": "AI-CM4",
+   "q": "The futures price is above the spot price. What is that called?",
+   "a": [
+    "Contango."
+   ],
+   "why": "Below the spot price, it is backwardation."
+  },
+  {
+   "id": "alts-cm5-a",
+   "module": "Commodities",
+   "note": "AI-CM5",
+   "q": "Interest and storage cost $3 a barrel and the convenience yield is $5. Is oil in contango or backwardation?",
+   "a": [
+    "Backwardation."
+   ],
+   "why": "Futures less spot is 3 − 5, or −$2."
+  },
+  {
+   "id": "alts-cm6-a",
+   "module": "Commodities",
+   "note": "AI-CM6",
+   "q": "Inventories of a commodity run low. What happens to its convenience yield?",
+   "a": [
+    "It rises."
+   ],
+   "why": "Having the goods on hand is worth more, which pushes the curve toward backwardation."
+  },
+  {
+   "id": "alts-cm7-a",
+   "module": "Commodities",
+   "note": "AI-CM7",
+   "q": "In insurance theory, who pays whom in the futures market?",
+   "a": [
+    "Producers pay the buyers of futures."
+   ],
+   "why": "Producers lock in a price and accept less than the expected spot price for it."
+  },
+  {
+   "id": "alts-cm8-a",
+   "module": "Commodities",
+   "note": "AI-CM8",
+   "q": "How does hedging pressure theory differ from insurance theory?",
+   "a": [
+    "Users of the commodity hedge too, not just producers."
+   ],
+   "why": "The side with more hedging pays the premium."
+  },
+  {
+   "id": "alts-cm9-a",
+   "module": "Commodities",
+   "note": "AI-CM9",
+   "q": "A commodity futures position has a spot return of 5%, a roll return of −4% and a collateral return of 2%. What is the total return?",
+   "a": [
+    "3%",
+    "= 5% − 4% + 2%"
+   ],
+   "why": "Collateral return is the interest earned on the cash backing the contracts."
+  },
+  {
+   "id": "alts-cm10-a",
+   "module": "Commodities",
+   "note": "AI-CM10",
+   "q": "The near contract is $50 and the next is $52. You roll the whole position. What is the roll return?",
+   "a": [
+    "−4%",
+    "= (50 − 52) ÷ 50"
+   ],
+   "why": "In contango you sell low and buy high.",
+   "trap": "In backwardation it is positive."
+  },
+  {
+   "id": "alts-cm11-a",
+   "module": "Commodities",
+   "note": "AI-CM11",
+   "q": "Two commodity indexes had very different returns in the same year. Why might that be?",
+   "a": [
+    "Different weights and different ways of rolling contracts."
+   ],
+   "why": "One may be mostly energy, while another caps each sector."
+  },
+  {
+   "id": "alts-cm12-a",
+   "module": "Commodities",
+   "note": "AI-CM12",
+   "q": "An airline wants to fix its fuel cost. Which side of a commodity swap does it take?",
+   "a": [
+    "Pay fixed, receive floating."
+   ],
+   "why": "Gains on the swap offset higher fuel prices. No fuel changes hands."
+  },
+  {
+   "id": "alts-re2-a",
+   "module": "Real estate",
+   "note": "AI-RE2",
+   "q": "Which of these come out of net operating income: repairs, mortgage interest, depreciation?",
+   "a": [
+    "Only repairs."
+   ],
+   "why": "NOI is before financing costs, income tax and depreciation."
+  },
+  {
+   "id": "alts-re3-a",
+   "module": "Real estate",
+   "note": "AI-RE3",
+   "q": "A building earns NOI of $6 million. Similar buildings sell at a 6% cap rate. What is it worth?",
+   "a": [
+    "$100 million",
+    "= 6 ÷ 0.06"
+   ],
+   "why": "A lower cap rate would mean a higher value."
+  },
+  {
+   "id": "alts-re4-a",
+   "module": "Real estate",
+   "note": "AI-RE4",
+   "q": "The discount rate is 9% and NOI should grow 3% a year. What cap rate does that imply?",
+   "a": [
+    "6%",
+    "= 9% − 3%"
+   ],
+   "why": "It is the same idea as the constant growth model for stocks."
+  },
+  {
+   "id": "alts-re5-a",
+   "module": "Real estate",
+   "note": "AI-RE5",
+   "q": "What are the three ways to value a property?",
+   "a": [
+    "Income, cost and sales comparison."
+   ],
+   "why": "Income suits rented buildings. Cost suits unusual ones. Comparison needs recent sales."
+  },
+  {
+   "id": "alts-re6-a",
+   "module": "Real estate",
+   "note": "AI-RE6",
+   "q": "What drives demand for offices, warehouses and apartments?",
+   "a": [
+    "Jobs, trade and online shopping, and population."
+   ],
+   "why": "Shops depend on consumer spending."
+  },
+  {
+   "id": "alts-re7-a",
+   "module": "Real estate",
+   "note": "AI-RE7",
+   "q": "Which reacts faster to the economy: hotels or offices on long leases?",
+   "a": [
+    "Hotels."
+   ],
+   "why": "Rooms are repriced every night, so income moves at once."
+  },
+  {
+   "id": "alts-re8-a",
+   "module": "Real estate",
+   "note": "AI-RE8",
+   "q": "Why does an appraisal-based property index look less risky than it is?",
+   "a": [
+    "Appraisals lag and smooth price changes."
+   ],
+   "why": "That understates both volatility and correlation with other assets."
+  },
+  {
+   "id": "alts-re9-a",
+   "module": "Real estate",
+   "note": "AI-RE9",
+   "q": "How do repeat-sales and hedonic property indexes differ?",
+   "a": [
+    "Repeat-sales tracks the same property sold twice. Hedonic adjusts for features by regression."
+   ],
+   "why": "Both use actual sales, so they lag less than appraisals."
+  },
+  {
+   "id": "alts-rt1-a",
+   "module": "REITs",
+   "note": "AI-RT1",
+   "q": "How does a mortgage REIT differ from an equity REIT?",
+   "a": [
+    "It holds property loans, not property."
+   ],
+   "why": "An equity REIT earns rent. A mortgage REIT earns interest."
+  },
+  {
+   "id": "alts-rt2-a",
+   "module": "REITs",
+   "note": "AI-RT2",
+   "q": "Why do REITs often issue new shares?",
+   "a": [
+    "They pay out most of their income to avoid company tax."
+   ],
+   "why": "That leaves little cash to buy more property."
+  },
+  {
+   "id": "alts-rt3-a",
+   "module": "REITs",
+   "note": "AI-RT3",
+   "q": "A REIT expects cash NOI of $60 million. The cap rate is 6%, other assets $40 million, debt $440 million, and there are 30 million shares. What is NAV per share?",
+   "a": [
+    "$20",
+    "= (60 ÷ 0.06 + 40 − 440) ÷ 30"
+   ],
+   "why": "Value the property from its income, add other assets, take off debt, then divide by shares."
+  },
+  {
+   "id": "alts-rt4-a",
+   "module": "REITs",
+   "note": "AI-RT4",
+   "q": "Why not use book value per share for a REIT?",
+   "a": [
+    "Property is carried at cost less depreciation."
+   ],
+   "why": "Its market value may be far higher."
+  },
+  {
+   "id": "alts-rt5-a",
+   "module": "REITs",
+   "note": "AI-RT5",
+   "q": "Net income is $50 million, property depreciation $40 million and gains on sales $10 million. What is FFO?",
+   "a": [
+    "$80 million",
+    "= 50 + 40 − 10"
+   ],
+   "why": "Property often holds its value, so depreciation is added back. Gains aren't recurring."
+  },
+  {
+   "id": "alts-rt6-a",
+   "module": "REITs",
+   "note": "AI-RT6",
+   "q": "FFO is $80 million. Recurring capital spending and leasing costs are $12 million and the straight-line rent adjustment is $3 million. What is AFFO?",
+   "a": [
+    "$65 million",
+    "= 80 − 12 − 3"
+   ],
+   "why": "It is closer to the cash that can be paid out.",
+   "trap": "Companies define AFFO differently, so check before comparing."
+  },
+  {
+   "id": "alts-rt7-a",
+   "module": "REITs",
+   "note": "AI-RT7",
+   "q": "AFFO is $65 million on 20 million shares. Peers trade at 16 times AFFO. What is a share worth?",
+   "a": [
+    "$52",
+    "= 65 ÷ 20 × 16"
+   ],
+   "why": "Work out AFFO per share, then apply the peer multiple."
+  },
+  {
+   "id": "alts-rt8-a",
+   "module": "REITs",
+   "note": "AI-RT8",
+   "q": "Name one gain and one drawback of REITs compared with owning property directly.",
+   "a": [
+    "They are easy to sell, but they move with the stock market."
+   ],
+   "why": "You also get professional managers, but little control."
+  },
+  {
+   "id": "alts-rt9-a",
+   "module": "REITs",
+   "note": "AI-RT9",
+   "q": "A REIT trades above its NAV per share. What might that mean?",
+   "a": [
+    "Investors expect growth or value the managers."
+   ],
+   "why": "Private property values may also be out of date."
+  },
+  {
+   "id": "alts-hf2-a",
+   "module": "Hedge funds",
+   "note": "AI-HF2",
+   "q": "Why does an equity market-neutral fund need leverage?",
+   "a": [
+    "Each position earns little."
+   ],
+   "why": "Its beta is near zero, so it gets no help from the market."
+  },
+  {
+   "id": "alts-hf3-a",
+   "module": "Hedge funds",
+   "note": "AI-HF3",
+   "q": "When does a short-bias fund help a portfolio?",
+   "a": [
+    "When stocks fall."
+   ],
+   "why": "It loses in rising markets, so it earns little over the long run."
+  },
+  {
+   "id": "alts-hf4-a",
+   "module": "Hedge funds",
+   "note": "AI-HF4",
+   "q": "A merger pays in the acquirer's stock. What does a merger arbitrage fund do?",
+   "a": [
+    "Buys the target and shorts the acquirer."
+   ],
+   "why": "This locks in the spread. In a cash deal, it only buys the target."
+  },
+  {
+   "id": "alts-hf5-a",
+   "module": "Hedge funds",
+   "note": "AI-HF5",
+   "q": "What do merger arbitrage returns look like?",
+   "a": [
+    "Small steady gains with rare large losses."
+   ],
+   "why": "It is like selling insurance against deals failing. Losses cluster in market crashes."
+  },
+  {
+   "id": "alts-hf6-a",
+   "module": "Hedge funds",
+   "note": "AI-HF6",
+   "q": "A target trades at $40 with a $44 cash offer. It falls to $30 if the deal fails. What chance of success breaks even?",
+   "a": [
+    "71%",
+    "= 10 ÷ (10 + 4)"
+   ],
+   "why": "The $4 gain and $10 loss balance out at that chance.",
+   "trap": "This ignores the time value of money."
+  },
+  {
+   "id": "alts-hf7-a",
+   "module": "Hedge funds",
+   "note": "AI-HF7",
+   "q": "What is the main risk of distressed investing?",
+   "a": [
+    "The bankruptcy takes longer or ends worse than expected."
+   ],
+   "why": "The securities are hard to sell in the meantime."
+  },
+  {
+   "id": "alts-hf8-a",
+   "module": "Hedge funds",
+   "note": "AI-HF8",
+   "q": "What does a convertible arbitrage fund buy and sell?",
+   "a": [
+    "Buys the convertible and shorts the stock."
+   ],
+   "why": "It holds a cheap option and gains from volatility, with little market exposure."
+  },
+  {
+   "id": "alts-hf9-a",
+   "module": "Hedge funds",
+   "note": "AI-HF9",
+   "q": "What makes fixed-income arbitrage dangerous?",
+   "a": [
+    "Heavy leverage on small price gaps."
+   ],
+   "why": "If the gaps widen in a crisis, losses are multiplied."
+  },
+  {
+   "id": "alts-hf11-a",
+   "module": "Hedge funds",
+   "note": "AI-HF11",
+   "q": "When do trend-following managed futures tend to do well, and badly?",
+   "a": [
+    "Well in long trends, including long crises. Badly when trends reverse fast."
+   ],
+   "why": "They can go short as easily as long."
+  },
+  {
+   "id": "alts-hf12-a",
+   "module": "Hedge funds",
+   "note": "AI-HF12",
+   "q": "What is the cost of holding a long volatility strategy?",
+   "a": [
+    "It loses money in calm markets."
+   ],
+   "why": "It acts like insurance: a steady cost, then a gain in a crash."
+  },
+  {
+   "id": "alts-hf13-a",
+   "module": "Hedge funds",
+   "note": "AI-HF13",
+   "q": "What is the main risk in buying life insurance policies?",
+   "a": [
+    "People living longer than expected."
+   ],
+   "why": "You pay premiums for longer and collect later."
+  },
+  {
+   "id": "alts-hf14-a",
+   "module": "Hedge funds",
+   "note": "AI-HF14",
+   "q": "What is the main drawback of a fund of funds?",
+   "a": [
+    "Two layers of fees."
+   ],
+   "why": "In return you get access, manager selection and diversification."
+  },
+  {
+   "id": "alts-hf15-a",
+   "module": "Hedge funds",
+   "note": "AI-HF15",
+   "q": "Fund A gains $10 million and fund B loses $10 million. Each charges a 20% incentive fee. What does a fund of funds pay?",
+   "a": [
+    "$2 million",
+    "= 0.20 × 10"
+   ],
+   "why": "It earned nothing but still owes fund A. This is netting risk.",
+   "trap": "A multi-strategy fund may net the two first."
+  },
+  {
+   "id": "alts-hf16-a",
+   "module": "Hedge funds",
+   "note": "AI-HF16",
+   "q": "A factor model explains nearly all of a hedge fund's return. What does that suggest?",
+   "a": [
+    "You are paying high fees for cheap market exposure."
+   ],
+   "why": "Little is left over that could be skill."
+  }
+ ]
+}

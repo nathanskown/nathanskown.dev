@@ -1,0 +1,23 @@
+{
+ "start": "2027-01-04",
+ "review": "2027-04-12",
+ "lastDay": "2027-05-17",
+ "finalDays": 21,
+ "newPerDay": 10,
+ "topics": [
+  {"id": "fsa", "name": "Financial Statement Analysis", "week": "2027-01-04", "cards": "cards-fsa.json", "sets": "sets-fsa.json"},
+  {"id": "corp", "name": "Corporate Finance", "week": "2027-01-11", "cards": "cards-corp.json", "sets": "sets-corp.json"},
+  {"id": "equity", "name": "Equities", "week": "2027-01-18", "cards": "cards-equity.json", "sets": "sets-equity.json"},
+  {"id": "quant", "name": "Quantitative Methods", "week": "2027-01-25", "cards": "cards-quant.json", "sets": "sets-quant.json"},
+  {"id": "fixed", "name": "Fixed Income", "week": "2027-02-01", "cards": "cards-fixed.json", "sets": "sets-fixed.json"},
+  {"id": "deriv", "name": "Derivatives", "week": "2027-02-08", "cards": "cards-deriv.json", "sets": "sets-deriv.json"},
+  {"id": "econ", "name": "Economics", "week": "2027-02-15", "cards": "cards-econ.json", "sets": "sets-econ.json"},
+  {"id": "port", "name": "Portfolio Construction", "week": "2027-02-22", "cards": "cards-port.json", "sets": "sets-port.json"},
+  {"id": "alts", "name": "Alternative Investments", "week": "2027-03-01", "cards": "cards-alts.json", "sets": "sets-alts.json"},
+  {"id": "ethics", "name": "Ethics", "week": "2027-03-08", "cards": "cards-ethics.json", "sets": "sets-ethics.json"}
+ ],
+ "mocks": [
+  {"id": "mock-1", "file": "mock-1.json"},
+  {"id": "mock-2", "file": "mock-2.json"}
+ ]
+}

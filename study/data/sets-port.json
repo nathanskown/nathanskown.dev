@@ -1,0 +1,488 @@
+{
+ "topic": "port",
+ "sets": [
+  {
+   "id": "port-01",
+   "topic": "port",
+   "title": "Risk report at Ansley Capital",
+   "text": [
+    "Risk officer Teo Marsh reports on an $80 million stock fund. Its daily returns average 0.04% with a standard deviation of 1.20%. He assumes a normal distribution and uses 1.65 standard deviations for the 5% tail.",
+    "For longer periods Marsh treats the mean as zero and days as independent.",
+    "A client asks what happens on the worst days, beyond the figure in the report."
+   ],
+   "questions": [
+    {
+     "c": "Parametric VaR",
+     "note": "PC-VR2",
+     "q": "What is the one-day 5% VaR, using the mean?",
+     "choices": [
+      "$1.55 million",
+      "$1.58 million",
+      "$1.62 million"
+     ],
+     "answer": 0,
+     "why": [
+      "(1.65 × 0.012 − 0.0004) × 80 = $1.55 million.",
+      "This leaves out the mean: 1.65 × 0.012 × 80 = $1.58 million.",
+      "This adds the mean: (1.65 × 0.012 + 0.0004) × 80 = $1.62 million. A positive mean makes losses smaller."
+     ]
+    },
+    {
+     "c": "Scaling VaR over time",
+     "note": "PC-VR6",
+     "q": "What is the 10-day 5% VaR under Marsh's assumptions for longer periods?",
+     "choices": [
+      "$1.58 million",
+      "$5.01 million",
+      "$15.84 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the one-day figure with a zero mean: 1.65 × 0.012 × 80 = $1.58 million.",
+      "Scale by the square root of time: 1.65 × 0.012 × 80 × √(10) = $5.01 million.",
+      "This multiplies by 10 days: 1.65 × 0.012 × 80 × 10 = $15.84 million. Risk grows with the square root of time."
+     ]
+    },
+    {
+     "c": "What VaR means",
+     "note": "PC-VR1",
+     "q": "Which statement about the one-day 5% VaR is correct?",
+     "choices": [
+      "On about 95% of days, the loss should be at least that large",
+      "The fund can't lose more than that in one day",
+      "On about 5% of days, the loss should be at least that large"
+     ],
+     "answer": 2,
+     "why": [
+      "This has it backwards. On 95% of days the result should be better.",
+      "VaR is not a cap. It says nothing about how bad the worst days get.",
+      "VaR is the smallest loss in the worst 5% of days."
+     ]
+    },
+    {
+     "c": "Conditional VaR",
+     "note": "PC-VR8",
+     "q": "Which measure best answers the client's question?",
+     "choices": [
+      "Marginal VaR",
+      "Relative VaR",
+      "Conditional VaR"
+     ],
+     "answer": 2,
+     "why": [
+      "This shows how VaR changes with a tiny change in one position.",
+      "This measures shortfall against a benchmark, not the depth of the worst losses.",
+      "It is the average loss on the days that are worse than VaR."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-02",
+   "topic": "port",
+   "title": "Two factors at Merriton",
+   "text": [
+    "Merriton Funds uses a two-factor model. The risk-free rate is 3%. The premium is 5% for the growth factor and 3% for the inflation factor. Its Dome portfolio has sensitivities of 0.9 and 0.6.",
+    "A second fund beat its benchmark by 2.5% last year. The table shows its sensitivities and last year's factor returns.",
+    "That fund's active factor risk is 3% and its active specific risk is 4%."
+   ],
+   "tables": [
+    {
+     "title": "Second fund",
+     "head": [
+      "Factor",
+      "Fund",
+      "Benchmark",
+      "Factor return"
+     ],
+     "rows": [
+      [
+       "Momentum",
+       "1.4",
+       "1.0",
+       "3%"
+      ],
+      [
+       "Value",
+       "0.2",
+       "0.5",
+       "−2%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Expected return in a factor model",
+     "note": "PC-MF2",
+     "q": "What return should Dome be expected to earn?",
+     "choices": [
+      "6.3%",
+      "9.3%",
+      "11.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the risk-free rate: 0.9 × 5% + 0.6 × 3% = 6.3%.",
+      "3% + 0.9 × 5% + 0.6 × 3% = 9.3%.",
+      "This ignores the sensitivities: 3% + 5% + 3% = 11.0%."
+     ]
+    },
+    {
+     "c": "Return attribution by factor",
+     "note": "PC-MF8",
+     "q": "How much of the second fund's active return came from security selection?",
+     "choices": [
+      "0.7%",
+      "1.8%",
+      "1.9%"
+     ],
+     "answer": 0,
+     "why": [
+      "Factors explain (1.4 − 1.0) × 3% + (0.2 − 0.5) × (−2%) = 1.8%, which leaves 2.5% − 1.8% = 0.7%.",
+      "This is the part from factors: 0.4 × 3% + 0.3 × 2% = 1.8%.",
+      "This counts the value bet as a loss: 2.5% − (0.4 × 3% − 0.3 × 2%) = 1.9%. Holding less of a losing factor helped."
+     ]
+    },
+    {
+     "c": "Active risk",
+     "note": "PC-MF7",
+     "q": "What is the second fund's active risk?",
+     "choices": [
+      "3.5%",
+      "5.0%",
+      "7.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This averages the two: (3% + 4%) ÷ 2 = 3.5%.",
+      "√(3^2 + 4^2) = 5.0. Add the squares, then take the root.",
+      "This adds the two: 3% + 4% = 7.0%. They aren't perfectly related."
+     ]
+    },
+    {
+     "c": "Macroeconomic factor models",
+     "note": "PC-MF4",
+     "q": "In a macroeconomic factor model, what is a factor?",
+     "choices": [
+      "A pattern pulled from past returns by statistics",
+      "A company trait, such as its P/E",
+      "The surprise in something like inflation"
+     ],
+     "answer": 2,
+     "why": [
+      "That belongs to a statistical factor model.",
+      "That belongs to a fundamental factor model.",
+      "It is the actual figure less what was expected. Expected news is already in prices."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-03",
+   "topic": "port",
+   "title": "Judging Kestner's skill",
+   "text": [
+    "Kestner Partners picks stocks. Its forecasts have a correlation of 0.05 with results, and it makes 144 independent decisions a year. Limits on its portfolio give a transfer coefficient of 0.80.",
+    "Kestner targets active risk of 5%.",
+    "Its benchmark has a Sharpe ratio of 0.36 and a standard deviation of 15%. Kestner's active returns are uncorrelated with the benchmark."
+   ],
+   "questions": [
+    {
+     "c": "Fundamental law",
+     "note": "PC-AM4",
+     "q": "What is Kestner's expected information ratio?",
+     "choices": [
+      "0.38",
+      "0.48",
+      "0.60"
+     ],
+     "answer": 1,
+     "why": [
+      "This applies the limits twice: 0.80 × 0.80 × 0.05 × √(144) = 0.38.",
+      "0.80 × 0.05 × √(144) = 0.48.",
+      "This ignores the limits: 0.05 × √(144) = 0.60."
+     ]
+    },
+    {
+     "c": "Expected active return",
+     "note": "PC-AM4",
+     "q": "What active return should Kestner expect?",
+     "choices": [
+      "1.8%",
+      "2.4%",
+      "3.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses the benchmark's Sharpe ratio: 0.36 × 5% = 1.8%.",
+      "0.48 × 5% = 2.4%.",
+      "This uses the ratio without limits: 0.60 × 5% = 3.0%."
+     ]
+    },
+    {
+     "c": "Combining active and passive",
+     "note": "PC-AM6",
+     "q": "What is the highest Sharpe ratio from combining the benchmark with Kestner?",
+     "choices": [
+      "0.48",
+      "0.60",
+      "0.84"
+     ],
+     "answer": 1,
+     "why": [
+      "This is Kestner's information ratio alone: 0.80 × 0.60 = 0.48.",
+      "√(0.36^2 + 0.48^2) = 0.60.",
+      "This adds the two ratios: 0.36 + 0.48 = 0.84."
+     ]
+    },
+    {
+     "c": "Optimal active risk",
+     "note": "PC-AM7",
+     "q": "How much active risk gives that highest Sharpe ratio?",
+     "choices": [
+      "7.2%",
+      "11.3%",
+      "20.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the Sharpe ratio: 0.48 × 15% = 7.2%.",
+      "This flips the ratio: 0.36 ÷ 0.48 × 15% = 11.3%.",
+      "0.48 ÷ 0.36 × 15% = 20.0%."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-04",
+   "topic": "port",
+   "title": "ETFs and a clever backtest",
+   "text": [
+    "Adviser Joan Pryor compares two ways to own small European companies. One is an exchange-traded fund. The other is an exchange-traded note issued by a bank.",
+    "The fund has just traded well above the value of its holdings. Its fee is 0.20% a year. Pryor pays a commission of 0.10% each way, and buying and selling costs one full bid-offer spread of 0.10%.",
+    "Her assistant shows her a trading rule that beat the market by 6% a year. It buys on January 1 using full-year earnings for the year just ended. He tried 200 rules and picked the best."
+   ],
+   "questions": [
+    {
+     "c": "Creation and redemption",
+     "note": "PC-EF2",
+     "q": "What will authorized participants do about the fund's price?",
+     "choices": [
+      "Buy fund shares, redeem them and sell the holdings",
+      "Nothing, because only the fund's manager can create shares",
+      "Buy the holdings, swap them for new fund shares and sell those"
+     ],
+     "answer": 2,
+     "why": [
+      "That is the trade when the fund is below the value of its holdings.",
+      "Creating shares is exactly what authorized participants are for.",
+      "That earns the gap and pushes the fund's price back down."
+     ]
+    },
+    {
+     "c": "Cost of owning an ETF",
+     "note": "PC-EF8",
+     "q": "What is the total cost of holding the fund for three years?",
+     "choices": [
+      "0.60%",
+      "0.90%",
+      "1.50%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is fees alone: 3 × 0.20% = 0.60%.",
+      "Trading costs 2 × 0.10% + 0.10% = 0.30%, and fees are 3 × 0.20% = 0.60%. Together that is 0.30% + 0.60% = 0.90%.",
+      "This charges trading costs every year: 3 × (0.20% + 0.30%) = 1.50%."
+     ]
+    },
+    {
+     "c": "Exchange-traded notes",
+     "note": "PC-EF9",
+     "q": "What extra risk comes with the note?",
+     "choices": [
+      "The bank could fail",
+      "The note could close below the value of its shares",
+      "The note must sell shares to meet withdrawals"
+     ],
+     "answer": 0,
+     "why": [
+      "A note is unsecured debt of its issuer. A fund owns its holdings.",
+      "A note has no shares inside. Funds can also trade below value.",
+      "It holds no shares, so it has none to sell."
+     ]
+    },
+    {
+     "c": "Look-ahead bias and data snooping",
+     "note": "PC-BT4",
+     "q": "What is wrong with the assistant's backtest?",
+     "choices": [
+      "It uses only companies that still exist",
+      "It should have used more past data to find more rules",
+      "It uses earnings before they were known, and the best of many rules may be luck"
+     ],
+     "answer": 2,
+     "why": [
+      "That would be survivorship bias. Nothing here suggests it.",
+      "Trying more rules would make the luck problem worse.",
+      "Year-end results come out weeks later. And out of 200 rules, a few will look good by chance."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-05",
+   "topic": "port",
+   "title": "Risk in a crisis",
+   "text": [
+    "Pension risk officer Tilda Moran reviews her fund. Its value at risk looked modest until a crisis, when nearly all its holdings fell together.",
+    "She replays the 2008 crisis on today's holdings. She also asks a different question: what would have to happen for the fund to be unable to pay pensions?",
+    "The fund has $60 million of stocks with a beta of 1.2 and $40 million of bonds with a duration of 7.",
+    "Moran also runs a Monte Carlo simulation to capture some options that the fund owns."
+   ],
+   "questions": [
+    {
+     "c": "Limits of VaR",
+     "note": "PC-VR7",
+     "q": "Which weakness of value at risk did the crisis expose?",
+     "choices": [
+      "It overstates losses in calm markets",
+      "It relies on correlations that jump in bad times",
+      "It can't be compared across portfolios"
+     ],
+     "answer": 1,
+     "why": [
+      "The problem was the reverse. It understated losses in a crisis.",
+      "Spreading risk helps least just when it is needed most.",
+      "It can. That is one of its strengths."
+     ]
+    },
+    {
+     "c": "Reverse stress tests",
+     "note": "PC-VR13",
+     "q": "What is Moran's second exercise called?",
+     "choices": [
+      "A historical scenario",
+      "A sensitivity measure",
+      "A reverse stress test"
+     ],
+     "answer": 2,
+     "why": [
+      "That is her first exercise, replaying 2008.",
+      "That gives the change for a small move in one factor.",
+      "It starts from the bad outcome and works back to its causes."
+     ]
+    },
+    {
+     "c": "Sensitivity measures",
+     "note": "PC-VR11",
+     "q": "If the stock market falls 10% and bond yields rise 0.50%, about how much does the fund lose?",
+     "choices": [
+      "$5.8 million",
+      "$7.4 million",
+      "$8.6 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This has bonds gaining: 60 × 1.2 × 0.10 − 40 × 7 × 0.005 = $5.8 million. Prices fall when yields rise.",
+      "This leaves out beta: 60 × 0.10 + 40 × 7 × 0.005 = $7.4 million.",
+      "60 × 1.2 × 0.10 + 40 × 7 × 0.005 = $8.6 million."
+     ]
+    },
+    {
+     "c": "Monte Carlo simulation",
+     "note": "PC-VR5",
+     "q": "What is a drawback of Moran's simulation?",
+     "choices": [
+      "It can't handle options",
+      "It is only as good as the distributions she chooses",
+      "It can use only what has happened before"
+     ],
+     "answer": 1,
+     "why": [
+      "Handling them is one of its main strengths.",
+      "The method is flexible, but poor inputs give poor answers.",
+      "That is a limit of historical simulation."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-06",
+   "topic": "port",
+   "title": "Prices, cycles and premiums",
+   "text": [
+    "Strategist Omar Bellamy writes about how markets price risk. He notes that stocks tend to fall when people are losing their jobs.",
+    "He compares two bond issuers with the same rating: a maker of trucks and a maker of toothpaste.",
+    "The central bank has raised rates for two years. The economy is still growing, but the yield curve has just inverted.",
+    "A manager he follows earned 9.0% against 7.5% for its benchmark. The standard deviation of the yearly gap between them is 5.0%."
+   ],
+   "questions": [
+    {
+     "c": "Consumption hedging",
+     "note": "PC-EM9",
+     "q": "Why do stocks need to offer a premium?",
+     "choices": [
+      "They pay off least when money matters most",
+      "Their dividends are fixed by law",
+      "They rise when people are losing their jobs"
+     ],
+     "answer": 0,
+     "why": [
+      "An asset that falls in bad times is a poor hedge, so investors want extra return.",
+      "Dividends vary. That is part of the risk.",
+      "Then they would be a good hedge, and the premium would be small."
+     ]
+    },
+    {
+     "c": "Credit quality and the cycle",
+     "note": "PC-EM8",
+     "q": "Whose spread should widen more in a recession?",
+     "choices": [
+      "The truck maker's",
+      "The toothpaste maker's",
+      "Both by the same amount, because ratings match"
+     ],
+     "answer": 0,
+     "why": [
+      "Buyers can put off a new truck, so its cash flow swings with the economy.",
+      "People go on buying toothpaste in hard times.",
+      "A shared rating doesn't mean equal sensitivity to the cycle."
+     ]
+    },
+    {
+     "c": "Yield curve and the cycle",
+     "note": "PC-EM6",
+     "q": "What does the inverted curve most likely say about the economy?",
+     "choices": [
+      "Inflation is about to speed up",
+      "The expansion may be near its end",
+      "A recovery has just begun"
+     ],
+     "answer": 1,
+     "why": [
+      "That would tend to lift long rates and steepen the curve.",
+      "Short rates are high, and investors expect cuts.",
+      "The curve is usually steep then."
+     ]
+    },
+    {
+     "c": "Information ratio",
+     "note": "PC-AM2",
+     "q": "What was the manager's information ratio?",
+     "choices": [
+      "0.30",
+      "1.80",
+      "3.33"
+     ],
+     "answer": 0,
+     "why": [
+      "(9.0 − 7.5) ÷ 5.0 = 0.30.",
+      "This uses the total return: 9.0 ÷ 5.0 = 1.80.",
+      "This is upside down: 5.0 ÷ (9.0 − 7.5) = 3.33."
+     ]
+    }
+   ]
+  }
+ ]
+}

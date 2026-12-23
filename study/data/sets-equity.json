@@ -1,0 +1,730 @@
+{
+ "topic": "equity",
+ "sets": [
+  {
+   "id": "equity-01",
+   "topic": "equity",
+   "title": "Norvane's fading growth",
+   "text": [
+    "Analyst Priya Doss is valuing Norvane, a maker of dental equipment. Norvane just paid a dividend of $2.00 a share. Doss expects growth of 12% now, falling in a straight line to 4% over eight years and staying there. Her required return is 10%.",
+    "The shares trade at $40.00. Doss expects earnings of $3.20 a share next year.",
+    "Doss also covers Pellworth, a drug maker. Its only product should grow 15% a year until its patent expires in six years. She expects growth to drop to 3% straight after."
+   ],
+   "questions": [
+    {
+     "c": "H-model value",
+     "note": "EQ-DD12",
+     "q": "Using the H-model, what is a Norvane share worth?",
+     "choices": [
+      "$34.67",
+      "$45.33",
+      "$56.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This ignores the high growth: 2.00 × 1.04 ÷ (0.10 − 0.04) = $34.67.",
+      "H is half the decline, or 4 years: (2.00 × 1.04 + 2.00 × 4 × 0.08) ÷ (0.10 − 0.04) = $45.33.",
+      "This uses the full eight years for H: (2.00 × 1.04 + 2.00 × 8 × 0.08) ÷ (0.10 − 0.04) = $56.00."
+     ]
+    },
+    {
+     "c": "H-model return",
+     "note": "EQ-DD13",
+     "q": "At the current price, what return does the H-model imply?",
+     "choices": [
+      "9.2%",
+      "10.8%",
+      "12.4%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the high growth: (2.00 ÷ 40) × 1.04 + 0.04 = 9.2%.",
+      "(2.00 ÷ 40) × (1.04 + 4 × 0.08) + 0.04 = 10.8%. It is above the required 10% because the price is below value.",
+      "This uses eight years for H: (2.00 ÷ 40) × (1.04 + 8 × 0.08) + 0.04 = 12.4%."
+     ]
+    },
+    {
+     "c": "PVGO",
+     "note": "EQ-DD7",
+     "q": "What share of Norvane's price comes from growth opportunities?",
+     "choices": [
+      "20%",
+      "25%",
+      "80%"
+     ],
+     "answer": 0,
+     "why": [
+      "With no growth the share is worth 3.20 ÷ 0.10 = $32.00. The rest is (40 − 32) ÷ 40 = 20% of the price.",
+      "This divides by the no-growth value: (40 − 32) ÷ 32 = 25%. The question asks about the price.",
+      "This is the no-growth part: 32 ÷ 40 = 80%."
+     ]
+    },
+    {
+     "c": "Choosing a dividend model",
+     "note": "EQ-DD15",
+     "q": "Which model fits Pellworth best?",
+     "choices": [
+      "Gordon growth model",
+      "H-model",
+      "Two-stage model"
+     ],
+     "answer": 2,
+     "why": [
+      "This needs one constant rate forever. 15% is also above any sensible required return over the long run.",
+      "The H-model assumes growth fades in a straight line. Pellworth's drops suddenly.",
+      "Growth stays high, then drops at once when the patent ends. That is what a two-stage model assumes."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-02",
+   "topic": "equity",
+   "title": "Free cash flow at Brandywine",
+   "text": [
+    "Brandywine Boats has a stable debt ratio. Analyst Eli Novak expects free cash flow to equity to grow 5% a year forever. The cost of equity is 11% and the tax rate is 25%.",
+    "Brandywine reports interest as part of operating cash flow under US GAAP. It is thinking about doubling its dividend."
+   ],
+   "tables": [
+    {
+     "title": "Brandywine this year, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "200"
+      ],
+      [
+       "Depreciation",
+       "80"
+      ],
+      [
+       "Interest expense",
+       "40"
+      ],
+      [
+       "Investment in fixed assets",
+       "150"
+      ],
+      [
+       "Investment in working capital",
+       "30"
+      ],
+      [
+       "Net borrowing",
+       "50"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "FCFF from net income",
+     "note": "EQ-FC4",
+     "q": "What is free cash flow to the firm?",
+     "choices": [
+      "$100 million",
+      "$130 million",
+      "$140 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out interest: 200 + 80 − 150 − 30 = $100 million.",
+      "200 + 80 + 40 × 0.75 − 150 − 30 = $130 million.",
+      "This adds back all of the interest, before tax: 200 + 80 + 40 − 150 − 30 = $140 million."
+     ]
+    },
+    {
+     "c": "FCFE from FCFF",
+     "note": "EQ-FC8",
+     "q": "What is free cash flow to equity?",
+     "choices": [
+      "$100 million",
+      "$150 million",
+      "$180 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out new borrowing: 130 − 40 × 0.75 = $100 million.",
+      "130 − 40 × 0.75 + 50 = $150 million.",
+      "This doesn't take off interest: 130 + 50 = $180 million."
+     ]
+    },
+    {
+     "c": "Single-stage FCFE value",
+     "note": "EQ-FC13",
+     "q": "What is Brandywine's equity worth?",
+     "choices": [
+      "$1,432 million",
+      "$2,500 million",
+      "$2,625 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This forgets growth in the bottom: 150 × 1.05 ÷ 0.11 = $1,432 million.",
+      "This uses this year's cash flow: 150 ÷ (0.11 − 0.05) = $2,500 million.",
+      "Use next year's cash flow: 150 × 1.05 ÷ (0.11 − 0.05) = $2,625 million."
+     ]
+    },
+    {
+     "c": "Dividends and free cash flow",
+     "note": "EQ-FC11",
+     "q": "How would doubling the dividend change this year's free cash flow to equity?",
+     "choices": [
+      "No change",
+      "It would rise, since more cash reaches shareholders",
+      "It would fall by the extra dividend"
+     ],
+     "answer": 0,
+     "why": [
+      "Free cash flow is what is available to pay out. The dividend is a use of it.",
+      "The amount available is the same. Only the amount paid differs.",
+      "Dividends aren't subtracted in any of the formulas."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-03",
+   "topic": "equity",
+   "title": "Comparing price multiples",
+   "text": [
+    "Lucia Ferrante compares Corvane, a maker of lab gear, with its peers. Corvane earns a return on equity of 15% and should grow 5% a year. Its cost of equity is 10%.",
+    "Three peers trade at price-to-earnings ratios of 10, 20 and 40.",
+    "Corvane just reported earnings of $1.18 a share. Analysts expected $1.06. The standard deviation of its past surprises is $0.05, and the spread of analyst forecasts this quarter was $0.04."
+   ],
+   "tables": [
+    {
+     "title": "Corvane, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Market value of common shares",
+       "900"
+      ],
+      [
+       "Preferred shares",
+       "50"
+      ],
+      [
+       "Debt",
+       "300"
+      ],
+      [
+       "Cash and short-term investments",
+       "100"
+      ],
+      [
+       "EBITDA",
+       "115"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Justified P/B",
+     "note": "EQ-MB12",
+     "q": "What price-to-book ratio do Corvane's fundamentals support?",
+     "choices": [
+      "1.5",
+      "2.0",
+      "3.0"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out growth altogether: 0.15 ÷ 0.10 = 1.5.",
+      "(0.15 − 0.05) ÷ (0.10 − 0.05) = 2.0.",
+      "This leaves growth out of the top: 0.15 ÷ (0.10 − 0.05) = 3.0."
+     ]
+    },
+    {
+     "c": "EV/EBITDA",
+     "note": "EQ-MB18",
+     "q": "What is Corvane's EV/EBITDA?",
+     "choices": [
+      "9.6",
+      "10.0",
+      "10.9"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the preferred shares: (900 + 300 − 100) ÷ 115 = 9.6.",
+      "(900 + 50 + 300 − 100) ÷ 115 = 10.0.",
+      "This doesn't take off cash: (900 + 50 + 300) ÷ 115 = 10.9."
+     ]
+    },
+    {
+     "c": "Harmonic mean P/E",
+     "note": "EQ-MB22",
+     "q": "What is the harmonic mean of the peers' P/E ratios?",
+     "choices": [
+      "17.1",
+      "20.0",
+      "23.3"
+     ],
+     "answer": 0,
+     "why": [
+      "3 ÷ (1 ÷ 10 + 1 ÷ 20 + 1 ÷ 40) = 17.1. The large multiple counts for less.",
+      "This is the median, the middle of the three values.",
+      "This is the plain average, pulled up by the 40: (10 + 20 + 40) ÷ 3 = 23.3."
+     ]
+    },
+    {
+     "c": "Standardized unexpected earnings",
+     "note": "EQ-MB23",
+     "q": "Scaled by the standard deviation of past surprises, what is Corvane's standardized unexpected earnings?",
+     "choices": [
+      "0.12",
+      "2.4",
+      "3.0"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the raw surprise with no scaling: 1.18 − 1.06 = 0.12.",
+      "(1.18 − 1.06) ÷ 0.05 = 2.4.",
+      "This divides by the spread of forecasts: (1.18 − 1.06) ÷ 0.04 = 3.0. That is the other version of the measure."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-04",
+   "topic": "equity",
+   "title": "Residual income at Hallam",
+   "text": [
+    "Hallam Insurance has a book value of $20.00 a share and earns a return on equity of 14%. Its cost of equity is 10%. Analyst Wei Chen first assumes residual income will grow 4% a year forever.",
+    "As a second case, Chen assumes competition wears residual income down, with a persistence factor of 0.60 from next year on.",
+    "The shares trade at $30.00. Chen notes that Hallam records large currency translation losses directly in other comprehensive income."
+   ],
+   "questions": [
+    {
+     "c": "Constant growth residual income",
+     "note": "EQ-RI4",
+     "q": "What is a Hallam share worth in the first case?",
+     "choices": [
+      "$13.33",
+      "$28.00",
+      "$33.33"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out book value: (0.14 − 0.10) × 20 ÷ (0.10 − 0.04) = $13.33.",
+      "This assumes no growth: 20 + (0.14 − 0.10) × 20 ÷ 0.10 = $28.00.",
+      "20 + (0.14 − 0.10) × 20 ÷ (0.10 − 0.04) = $33.33."
+     ]
+    },
+    {
+     "c": "Persistence of residual income",
+     "note": "EQ-RI7",
+     "q": "What is a Hallam share worth in the second case?",
+     "choices": [
+      "$20.73",
+      "$21.60",
+      "$28.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This counts only next year's residual income: 20 + 0.80 ÷ 1.10 = $20.73.",
+      "Residual income next year is 0.04 × 20 = $0.80. The value is 20 + 0.80 ÷ (1 + 0.10 − 0.60) = $21.60.",
+      "This assumes it lasts forever: 20 + 0.80 ÷ 0.10 = $28.00."
+     ]
+    },
+    {
+     "c": "Implied growth",
+     "note": "EQ-RI5",
+     "q": "What growth in residual income does the market price imply?",
+     "choices": [
+      "2.0%",
+      "6.0%",
+      "7.3%"
+     ],
+     "answer": 0,
+     "why": [
+      "0.10 − (0.14 − 0.10) × 20 ÷ (30 − 20) = 2.0%.",
+      "This starts from return on equity: 0.14 − (0.14 − 0.10) × 20 ÷ (30 − 20) = 6.0%.",
+      "This divides by the whole price: 0.10 − (0.14 − 0.10) × 20 ÷ 30 = 7.3%."
+     ]
+    },
+    {
+     "c": "Clean surplus",
+     "note": "EQ-RI10",
+     "q": "Why do the translation losses matter for Chen's model?",
+     "choices": [
+      "They make net income overstate the growth in book value",
+      "They have already been counted in net income",
+      "They change the cost of equity"
+     ],
+     "answer": 0,
+     "why": [
+      "The losses skip net income but still cut equity, so forecasts built on net income alone run too high.",
+      "They go straight to other comprehensive income. That is the problem.",
+      "The model breaks in how book value is forecast, not in the discount rate."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-05",
+   "topic": "equity",
+   "title": "Buying a family bakery supplier",
+   "text": [
+    "Adviser Noor Haddad values Crumb & Co., a private company, for a buyer of a small minority stake. The owner pays himself $1.2 million a year, though a hired manager would cost $0.5 million. The company rents its building from him for $0.3 million, when the market rent is $0.5 million.",
+    "Haddad expects free cash flow to the firm of $3.3 million next year, growing 4% a year. The cost of capital is 15% and debt is $6 million.",
+    "She finds an average control premium of 25% in similar deals and picks a 30% discount for lack of marketability."
+   ],
+   "tables": [
+    {
+     "title": "Crumb & Co., $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Reported operating income",
+       "5.0"
+      ],
+      [
+       "Owner's pay",
+       "1.2"
+      ],
+      [
+       "Rent paid to the owner",
+       "0.3"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Normalized earnings",
+     "note": "EQ-PV3",
+     "q": "What is normalized operating income?",
+     "choices": [
+      "$5.5 million",
+      "$5.7 million",
+      "$5.9 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Add the excess pay and take off the missing rent: 5.0 + (1.2 − 0.5) − (0.5 − 0.3) = $5.5 million.",
+      "This leaves out rent: 5.0 + (1.2 − 0.5) = $5.7 million.",
+      "This adds the rent gap: 5.0 + (1.2 − 0.5) + (0.5 − 0.3) = $5.9 million. Market rent is higher, so costs go up."
+     ]
+    },
+    {
+     "c": "Capitalized cash flow",
+     "note": "EQ-PV8",
+     "q": "What is Crumb's equity worth before any discounts?",
+     "choices": [
+      "$24.0 million",
+      "$25.2 million",
+      "$30.0 million"
+     ],
+     "answer": 0,
+     "why": [
+      "3.3 ÷ (0.15 − 0.04) − 6 = $24.0 million.",
+      "This grows next year's figure again: 3.3 × 1.04 ÷ (0.15 − 0.04) − 6 = $25.2 million.",
+      "This is the whole firm, before debt: 3.3 ÷ (0.15 − 0.04) = $30.0 million."
+     ]
+    },
+    {
+     "c": "Combining discounts",
+     "note": "EQ-PV13",
+     "q": "What is the total discount for the minority stake?",
+     "choices": [
+      "44%",
+      "48%",
+      "50%"
+     ],
+     "answer": 0,
+     "why": [
+      "The control premium gives a discount of 1 − 1 ÷ 1.25 = 20%. Together they are 1 − (1 − 0.20) × (1 − 0.30) = 44%.",
+      "This uses the control premium as the discount: 1 − (1 − 0.25) × (1 − 0.30) = 48%.",
+      "This adds the two: 0.20 + 0.30 = 50%. The second applies only to what is left."
+     ]
+    },
+    {
+     "c": "Matching the discount",
+     "note": "EQ-PV14",
+     "q": "Haddad then checks her result with multiples of listed bakery suppliers. Which discount should she apply to that value?",
+     "choices": [
+      "Only the discount for lack of control",
+      "Both discounts",
+      "Only the discount for lack of marketability"
+     ],
+     "answer": 2,
+     "why": [
+      "Listed prices are for minority stakes, so there is no control value to remove. But Crumb's shares are hard to sell.",
+      "That would take off control value that was never in the starting figure.",
+      "Prices of listed shares already reflect a minority stake."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-06",
+   "topic": "equity",
+   "title": "Holding Verity for three years",
+   "text": [
+    "Analyst Beatriz Lomax expects Verity Paper to pay dividends of $1.50, $1.60 and $1.70 over the next three years. She plans to sell after the third dividend at $32.00. Her required return is 10%.",
+    "Another stock, Ludlow Gas, trades at $25.00. It just paid a dividend of $1.00 and should grow at a constant rate. Investors require 9%.",
+    "Lomax also looks at Fennick, a start-up that pays no dividend, and at Garland Soap, whose growth has settled at the pace of the economy.",
+    "Her estimate for Verity differs from its market price of $25.00."
+   ],
+   "questions": [
+    {
+     "c": "Finite holding period",
+     "note": "EQ-DD2",
+     "q": "What is a Verity share worth to Lomax?",
+     "choices": [
+      "$24.04",
+      "$28.01",
+      "$36.80"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the dividends: 32 ÷ 1.10^3 = $24.04.",
+      "1.50 ÷ 1.10 + 1.60 ÷ 1.10^2 + (1.70 + 32) ÷ 1.10^3 = $28.01.",
+      "This doesn't discount: 1.50 + 1.60 + 1.70 + 32 = $36.80."
+     ]
+    },
+    {
+     "c": "Implied growth",
+     "note": "EQ-DD6",
+     "q": "What constant growth rate does Ludlow's price imply?",
+     "choices": [
+      "4.8%",
+      "5.0%",
+      "13.0%"
+     ],
+     "answer": 0,
+     "why": [
+      "Solve the Gordon growth formula for growth: (25 × 0.09 − 1.00) ÷ (25 + 1.00) = 4.8%. The next dividend grows too.",
+      "This treats the last dividend as the next one: 0.09 − 1.00 ÷ 25 = 5.0%.",
+      "This adds the yield instead of subtracting it: 0.09 + 1.00 ÷ 25 = 13.0%."
+     ]
+    },
+    {
+     "c": "Company life stages",
+     "note": "EQ-DD10",
+     "q": "Which statement fits Garland Soap?",
+     "choices": [
+      "It should pay out little and invest heavily",
+      "Its growth should stay above the economy's",
+      "Its return on equity should be near its cost of equity"
+     ],
+     "answer": 2,
+     "why": [
+      "That describes a company in its growth stage.",
+      "It couldn't do so forever. Its growth has already settled.",
+      "In maturity, competition has worn away most extra profit."
+     ]
+    },
+    {
+     "c": "Sources of mispricing",
+     "note": "EQ-AP2",
+     "q": "What should Lomax keep in mind about the gap between her estimate and the price?",
+     "choices": [
+      "It proves that the market is wrong",
+      "It may come from her own error as well as the market's",
+      "It will close within a year"
+     ],
+     "answer": 1,
+     "why": [
+      "Her inputs could be off. The selling price alone drives most of her value.",
+      "The gap is the market's mistake plus hers, and she can't see the split.",
+      "Nothing sets a date. A gap pays only if the price moves toward value."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-07",
+   "topic": "equity",
+   "title": "Cash flow from two directions",
+   "text": [
+    "Analyst Karim Adler values Westmark Pipes. Its figures for the year are in the table. It reports under US GAAP, and the tax rate is 25%.",
+    "Westmark's debt has swung widely, and free cash flow to equity was negative two years ago.",
+    "Adler's colleague suggests using EBITDA as a stand-in for free cash flow.",
+    "For a rival, Colby Pipes, Adler expects earnings of $6.00 a share in year 5 and a P/E of 14 at that date. The cost of equity is 10%."
+   ],
+   "tables": [
+    {
+     "title": "Westmark, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Cash flow from operations",
+       "310"
+      ],
+      [
+       "Interest paid",
+       "60"
+      ],
+      [
+       "Investment in fixed assets",
+       "180"
+      ],
+      [
+       "Net borrowing",
+       "25"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "FCFF from operating cash flow",
+     "note": "EQ-FC5",
+     "q": "What is Westmark's free cash flow to the firm?",
+     "choices": [
+      "$130 million",
+      "$175 million",
+      "$190 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out interest: 310 − 180 = $130 million.",
+      "310 + 60 × 0.75 − 180 = $175 million.",
+      "This ignores tax on the interest: 310 + 60 − 180 = $190 million."
+     ]
+    },
+    {
+     "c": "FCFE from operating cash flow",
+     "note": "EQ-FC9",
+     "q": "What is its free cash flow to equity?",
+     "choices": [
+      "$105 million",
+      "$110 million",
+      "$155 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This subtracts new borrowing: 310 − 180 − 25 = $105 million.",
+      "This takes off interest twice: 310 − 180 + 25 − 60 × 0.75 = $110 million.",
+      "310 − 180 + 25 = $155 million. Interest is already out of operating cash flow."
+     ]
+    },
+    {
+     "c": "Choosing FCFF or FCFE",
+     "note": "EQ-FC3",
+     "q": "Which cash flow should Adler use to value Westmark?",
+     "choices": [
+      "Free cash flow to the firm",
+      "Free cash flow to equity",
+      "Dividends"
+     ],
+     "answer": 0,
+     "why": [
+      "It copes better with changing debt and with negative cash flow to equity.",
+      "It is simpler, but it works best when debt is stable.",
+      "Nothing here says that Westmark pays any."
+     ]
+    },
+    {
+     "c": "Terminal value from a multiple",
+     "note": "EQ-FC15",
+     "q": "What is Colby's terminal value worth today?",
+     "choices": [
+      "$52.16",
+      "$57.37",
+      "$84.00"
+     ],
+     "answer": 0,
+     "why": [
+      "6.00 × 14 ÷ 1.10^5 = $52.16.",
+      "This discounts for four years: 6.00 × 14 ÷ 1.10^4 = $57.37.",
+      "This is the value in year 5: 6.00 × 14 = $84.00. It still has to be discounted."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-08",
+   "topic": "equity",
+   "title": "Which multiple, and when?",
+   "text": [
+    "Strategist Helen Osgood picks multiples for four companies. Company A is a bank. Company B is a young retailer with growing sales and losses. Company C and its rival use very different amounts of debt and different depreciation methods.",
+    "Company D trades at a P/E of 9 while its peers trade at 14. Its growth is half of theirs and its debt is twice as high.",
+    "Osgood also covers Company E. It just paid a dividend of $2.00, should grow 3% a year, and has a required return of 8%."
+   ],
+   "questions": [
+    {
+     "c": "Price to book",
+     "note": "EQ-MB3",
+     "q": "Which multiple suits Company A best?",
+     "choices": [
+      "EV/EBITDA",
+      "Price to sales",
+      "Price to book"
+     ],
+     "answer": 2,
+     "why": [
+      "Interest is a bank's raw material, so leaving it out makes no sense.",
+      "A bank's sales say little, because interest cost is central to its business.",
+      "A bank's assets are mostly financial, so book value is close to what they are worth."
+     ]
+    },
+    {
+     "c": "Price to sales",
+     "note": "EQ-MB4",
+     "q": "Which multiple can Osgood use for Company B?",
+     "choices": [
+      "Trailing P/E",
+      "PEG ratio",
+      "Price to sales"
+     ],
+     "answer": 2,
+     "why": [
+      "It has no meaning when earnings are negative.",
+      "It is built on the P/E, so it fails too.",
+      "Sales are positive even when earnings aren't."
+     ]
+    },
+    {
+     "c": "Comparing across capital structures",
+     "note": "EQ-MB19",
+     "q": "Which multiple best compares Company C with its rival?",
+     "choices": [
+      "P/E",
+      "EV/EBITDA",
+      "Price to book"
+     ],
+     "answer": 1,
+     "why": [
+      "Interest and depreciation both affect earnings.",
+      "It comes before interest and depreciation, the two things that differ.",
+      "Debt and depreciation both affect book value."
+     ]
+    },
+    {
+     "c": "Justified dividend yield",
+     "note": "EQ-MB14",
+     "q": "What trailing dividend yield do Company E's fundamentals support?",
+     "choices": [
+      "4.9%",
+      "5.0%",
+      "10.7%"
+     ],
+     "answer": 0,
+     "why": [
+      "(0.08 − 0.03) ÷ (1 + 0.03) = 4.9%. Faster growth would lower it.",
+      "This is the leading yield: 0.08 − 0.03 = 5.0%.",
+      "This adds growth: (0.08 + 0.03) ÷ (1 + 0.03) = 10.7%."
+     ]
+    }
+   ]
+  }
+ ]
+}

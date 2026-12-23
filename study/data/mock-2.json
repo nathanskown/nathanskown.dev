@@ -1,0 +1,1987 @@
+{
+ "id": "mock-2",
+ "name": "Mock exam 2",
+ "sets": [
+  {
+   "id": "m2-fsa-01",
+   "topic": "fsa",
+   "title": "Halden's investments",
+   "text": [
+    "Halden Marine reports under IFRS. It owns government bonds that it plans to hold for the interest but may sell. The bonds pay only principal and interest.",
+    "When Halden bought shares in a port operator, it chose to show fair value changes in other comprehensive income. It has now sold them at a gain.",
+    "Halden also owns 30% of Skerry Ferries and uses the equity method. Skerry has lost a key route. The investment is carried at $240 million. Its fair value is $205 million and selling it would cost $3 million. Its value in use is $210 million."
+   ],
+   "questions": [
+    {
+     "c": "Classifying bonds under IFRS 9",
+     "note": "FSA-IC7",
+     "q": "How should Halden classify the bonds?",
+     "choices": [
+      "Fair value through other comprehensive income",
+      "Fair value through profit or loss",
+      "Amortized cost"
+     ],
+     "answer": 0,
+     "why": [
+      "The cash flows are only principal and interest, and the plan is both to collect and to sell.",
+      "This is for whatever fits neither of the other two plans.",
+      "This needs a plan to hold and collect only."
+     ]
+    },
+    {
+     "c": "Shares at fair value through OCI",
+     "note": "FSA-IC8",
+     "q": "How is the gain on the port shares treated on sale?",
+     "choices": [
+      "It never goes to profit or loss",
+      "It moves from other comprehensive income to profit or loss",
+      "It goes to profit or loss only for this year's part"
+     ],
+     "answer": 0,
+     "why": [
+      "Once this choice is made for shares, gains and losses stay in equity for good.",
+      "That happens with bonds in this category, not with shares.",
+      "No part of it reaches profit."
+     ]
+    },
+    {
+     "c": "Impairment of an equity method investment",
+     "note": "FSA-IC5",
+     "q": "What impairment loss does Halden report on Skerry?",
+     "choices": [
+      "$30 million",
+      "$35 million",
+      "$38 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Recoverable amount is the higher of the two values, so the loss is 240 − 210 = $30 million.",
+      "This compares with fair value: 240 − 205 = $35 million. US GAAP works that way.",
+      "This uses the lower of the two values: 240 − (205 − 3) = $38 million."
+     ]
+    },
+    {
+     "c": "Reversing an impairment",
+     "note": "FSA-IC5",
+     "q": "Next year Skerry wins the route back. What may Halden do?",
+     "choices": [
+      "Reverse the loss through other comprehensive income",
+      "Nothing, because no framework allows reversal",
+      "Reverse the loss, because it reports under IFRS"
+     ],
+     "answer": 2,
+     "why": [
+      "A reversal goes back through profit, where the loss was charged.",
+      "US GAAP forbids it, but IFRS doesn't.",
+      "IFRS lets a loss on an equity method investment be reversed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-fsa-03",
+   "topic": "fsa",
+   "title": "An insurer and a retailer",
+   "text": [
+    "Analyst Hugo Lind studies two companies. Bastion Mutual sells home insurance. Lind measures its loss ratio against premiums earned and its expense ratio against premiums written.",
+    "Pomfret Stores is a retailer with a 25% stake in a delivery company. Pomfret's net income includes $15 million from that stake. Lind wants Pomfret's margin from its own stores."
+   ],
+   "tables": [
+    {
+     "title": "Bastion Mutual, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net premiums earned",
+       "1,000"
+      ],
+      [
+       "Net premiums written",
+       "900"
+      ],
+      [
+       "Losses",
+       "620"
+      ],
+      [
+       "Loss adjustment expense",
+       "80"
+      ],
+      [
+       "Underwriting expense",
+       "279"
+      ]
+     ]
+    },
+    {
+     "title": "Pomfret Stores",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Net income ÷ pretax income",
+       "0.80"
+      ],
+      [
+       "Pretax income ÷ operating income",
+       "0.90"
+      ],
+      [
+       "Operating margin",
+       "12.5%"
+      ],
+      [
+       "Sales ÷ average assets",
+       "1.20"
+      ],
+      [
+       "Average assets ÷ average equity",
+       "2.50"
+      ],
+      [
+       "Sales",
+       "$1,000 million"
+      ],
+      [
+       "Net income",
+       "$90 million"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Combined ratio",
+     "note": "FSA-FI6",
+     "q": "What is Bastion's combined ratio?",
+     "choices": [
+      "93.0%",
+      "97.9%",
+      "101.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out loss adjustment expense: 620 ÷ 1,000 + 279 ÷ 900 = 93.0%.",
+      "This uses premiums earned for both: (620 + 80 + 279) ÷ 1,000 = 97.9%.",
+      "(620 + 80) ÷ 1,000 + 279 ÷ 900 = 101.0%. Above 100% means a loss on underwriting."
+     ]
+    },
+    {
+     "c": "Five-part DuPont",
+     "note": "FSA-IN1",
+     "q": "What is Pomfret's return on equity?",
+     "choices": [
+      "10.8%",
+      "27.0%",
+      "30.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out leverage, so it is return on assets: 0.80 × 0.90 × 0.125 × 1.20 = 10.8%.",
+      "0.80 × 0.90 × 0.125 × 1.20 × 2.50 = 27.0%.",
+      "This leaves out the interest burden: 0.80 × 0.125 × 1.20 × 2.50 = 30.0%."
+     ]
+    },
+    {
+     "c": "Debt in DuPont",
+     "note": "FSA-IN2",
+     "q": "If Pomfret borrows more, how do its DuPont ratios change?",
+     "choices": [
+      "Leverage rises and the interest burden ratio falls",
+      "Both leverage and the interest burden ratio rise",
+      "Leverage rises and the tax burden ratio falls"
+     ],
+     "answer": 0,
+     "why": [
+      "More interest leaves less of operating income as pretax income.",
+      "A higher interest burden ratio means less interest. More debt does the opposite.",
+      "The tax ratio depends on the tax rate, not on how much is borrowed."
+     ]
+    },
+    {
+     "c": "Removing associates",
+     "note": "FSA-IN3",
+     "q": "What is Pomfret's net margin without the delivery company?",
+     "choices": [
+      "7.5%",
+      "9.0%",
+      "10.5%"
+     ],
+     "answer": 0,
+     "why": [
+      "(90 − 15) ÷ 1,000 = 7.5%. The stake adds profit but no sales.",
+      "This includes the stake: 90 ÷ 1,000 = 9.0%.",
+      "This adds the income instead of removing it: (90 + 15) ÷ 1,000 = 10.5%."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-equity-02",
+   "topic": "equity",
+   "title": "Economic profit at Oakhurst",
+   "text": [
+    "Oakhurst Group earns operating income of $200 million on capital of $1,200 million. Its tax rate is 25% and its cost of capital is 9%. The market values the whole company at $1,500 million.",
+    "Analyst Zara Malik values the shares over two years. Book value is $15.00 a share, and the cost of equity is 12%. She expects the price to be $3.00 above book value at the end of year 2."
+   ],
+   "tables": [
+    {
+     "title": "Malik's forecasts, per share",
+     "head": [
+      "Item",
+      "Year 1",
+      "Year 2"
+     ],
+     "rows": [
+      [
+       "Earnings",
+       "$2.40",
+       "$2.60"
+      ],
+      [
+       "Dividends",
+       "$1.00",
+       "$1.00"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Economic value added",
+     "note": "EQ-RI2",
+     "q": "What is Oakhurst's economic value added?",
+     "choices": [
+      "$42 million",
+      "$92 million",
+      "$150 million"
+     ],
+     "answer": 0,
+     "why": [
+      "200 × 0.75 − 0.09 × 1,200 = $42 million.",
+      "This forgets tax: 200 − 0.09 × 1,200 = $92 million.",
+      "This has no charge for capital: 200 × 0.75 = $150 million."
+     ]
+    },
+    {
+     "c": "Residual income forecast",
+     "note": "EQ-RI1",
+     "q": "What is residual income per share in year 2?",
+     "choices": [
+      "$0.44",
+      "$0.63",
+      "$0.80"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses closing book value: 2.60 − 0.12 × 18 = $0.44.",
+      "Book value starts the year at 15 + 2.40 − 1.00 = $16.40. Residual income is 2.60 − 0.12 × 16.40 = $0.63.",
+      "This uses today's book value: 2.60 − 0.12 × 15 = $0.80."
+     ]
+    },
+    {
+     "c": "Residual income value",
+     "note": "EQ-RI8",
+     "q": "What is an Oakhurst share worth?",
+     "choices": [
+      "$16.04",
+      "$18.43",
+      "$19.23"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the premium at the end: 15 + 0.60 ÷ 1.12 + 0.632 ÷ 1.12^2 = $16.04.",
+      "Year 1 residual income is 2.40 − 0.12 × 15 = $0.60. The value is 15 + 0.60 ÷ 1.12 + (0.632 + 3.00) ÷ 1.12^2 = $18.43.",
+      "This doesn't discount: 15 + 0.60 + 0.632 + 3.00 = $19.23."
+     ]
+    },
+    {
+     "c": "Why use residual income",
+     "note": "EQ-RI6",
+     "q": "What is a main advantage of this approach for Malik?",
+     "choices": [
+      "It doesn't need a required return",
+      "It works best when book value means little",
+      "Most of the value comes from today's book value"
+     ],
+     "answer": 2,
+     "why": [
+      "The charge for equity is at the center of the method.",
+      "It is weakest then, because it starts from book value.",
+      "That makes the result depend less on a distant terminal value."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-quant-01",
+   "topic": "quant",
+   "title": "Growth trends and cointegration",
+   "text": [
+    "Analyst Pilar Soto fits a log-linear trend to a company's sales. The slope is 0.05 a year. The number e raised to 0.05 is 1.0513.",
+    "In another model, the variance of this month's error depends on last month's: next variance = 0.0004 + 0.40 × last squared error. The last error was 0.05.",
+    "Soto wants to regress oil company shares on the oil price. Tests show that both series have a unit root.",
+    "She has two forecasting models. The table shows their root mean squared errors."
+   ],
+   "tables": [
+    {
+     "title": "Root mean squared error",
+     "head": [
+      "Model",
+      "Data used to fit",
+      "New data"
+     ],
+     "rows": [
+      [
+       "First",
+       "1.8",
+       "3.9"
+      ],
+      [
+       "Second",
+       "2.4",
+       "2.7"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Log-linear growth",
+     "note": "QM-TS2",
+     "q": "What yearly growth rate does the trend imply?",
+     "choices": [
+      "4.88%",
+      "5.00%",
+      "5.13%"
+     ],
+     "answer": 2,
+     "why": [
+      "This divides the wrong way: 1 − 1 ÷ 1.0513 = 4.88%.",
+      "This reads the slope directly. It is the growth rate only with continuous compounding.",
+      "1.0513 − 1 = 5.13%."
+     ]
+    },
+    {
+     "c": "ARCH forecast",
+     "note": "QM-TS14",
+     "q": "What is the forecast variance of the next error?",
+     "choices": [
+      "0.0010",
+      "0.0014",
+      "0.0204"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the constant: 0.40 × 0.05^2 = 0.0010.",
+      "0.0004 + 0.40 × 0.05^2 = 0.0014.",
+      "This doesn't square the error: 0.0004 + 0.40 × 0.05 = 0.0204."
+     ]
+    },
+    {
+     "c": "Cointegration",
+     "note": "QM-TS15",
+     "q": "When can Soto trust the regression of shares on oil?",
+     "choices": [
+      "When the two series are cointegrated",
+      "Never, because both have a unit root",
+      "Whenever R-squared is high"
+     ],
+     "answer": 0,
+     "why": [
+      "They must share a long-run relation. Otherwise the link may be an accident of two drifting series.",
+      "It works if the regression's errors have no unit root.",
+      "Two unrelated drifting series often give a high R-squared."
+     ]
+    },
+    {
+     "c": "Out-of-sample error",
+     "note": "QM-TS8",
+     "q": "Which model should Soto use to forecast?",
+     "choices": [
+      "The first, because its average error is lower",
+      "The first, because it fits the past better",
+      "The second, because it does better on new data"
+     ],
+     "answer": 2,
+     "why": [
+      "It isn't on average: (1.8 + 3.9) ÷ 2 = 2.85 against (2.4 + 2.7) ÷ 2 = 2.55.",
+      "A close fit to the past can come from learning noise.",
+      "2.7 is below 3.9. Forecasts are always about new data."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-fixed-01",
+   "topic": "fixed",
+   "title": "Riding an upward curve",
+   "text": [
+    "Portfolio manager Ellis Grant has a one-year horizon. Spot rates are 2.5% for one year, 3.5% for two years and 4.0% for three years. He buys a three-year zero-coupon bond and expects the curve to stay exactly where it is.",
+    "A colleague thinks today's forward rates will come true instead.",
+    "Five-year swaps have a fixed rate of 4.40%, and five-year government bonds yield 4.10%.",
+    "Grant expects long rates to fall by more than short rates in the coming months."
+   ],
+   "questions": [
+    {
+     "c": "Rolling down the curve",
+     "note": "FI-TS6",
+     "q": "What return does Grant expect over the year?",
+     "choices": [
+      "3.50%",
+      "4.00%",
+      "5.01%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the two-year spot rate, the rate he sells at.",
+      "This is the three-year spot rate. It is the yearly return only if he holds to maturity or the rate stays with the bond.",
+      "He buys at the three-year rate and sells at the two-year rate: 1.04^3 ÷ 1.035^2 − 1 = 5.01%."
+     ]
+    },
+    {
+     "c": "If forwards come true",
+     "note": "FI-TS4",
+     "q": "If the colleague is right, what will the bond return over the year?",
+     "choices": [
+      "2.5%",
+      "4.0%",
+      "5.0%"
+     ],
+     "answer": 0,
+     "why": [
+      "When forwards come true, every bond earns the one-year spot rate.",
+      "The bond's own rate would be earned over three years, not in the first.",
+      "That needs the curve to stay still, which is a different forecast."
+     ]
+    },
+    {
+     "c": "Swap spread",
+     "note": "FI-TS8",
+     "q": "What is the five-year swap spread?",
+     "choices": [
+      "−30 basis points",
+      "30 basis points",
+      "425 basis points"
+     ],
+     "answer": 1,
+     "why": [
+      "4.10% − 4.40% = −0.30% has the order reversed.",
+      "4.40% − 4.10% = 0.30%.",
+      "This is the average of the two rates: (4.40% + 4.10%) ÷ 2 = 4.25%."
+     ]
+    },
+    {
+     "c": "Curve trades",
+     "note": "FI-TS17",
+     "q": "What trade fits Grant's view?",
+     "choices": [
+      "Buy long-dated bonds and sell short-dated ones",
+      "Hold only cash",
+      "Buy short-dated bonds and sell long-dated ones"
+     ],
+     "answer": 0,
+     "why": [
+      "That is a flattener. It gains when long rates fall relative to short ones.",
+      "That gains nothing from falling rates.",
+      "That is a steepener, the opposite view."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-fixed-03",
+   "topic": "fixed",
+   "title": "Selling protection at Lowry",
+   "text": [
+    "Lowry Bank sells protection on a safe food company. The notional is $50 million, the standard coupon is 1.0%, the market spread is 0.6% and the duration is 4.5.",
+    "It also sells protection on an index of 100 equally weighted names. One of them then defaults.",
+    "A year ago Lowry bought protection on a shipping line that has now gone bankrupt. It holds none of the line's bonds. An auction sets their price at 42. The notional is $20 million.",
+    "Lowry's strategist expects long-dated spreads on a carmaker to widen by more than short-dated ones."
+   ],
+   "questions": [
+    {
+     "c": "CDS upfront payment",
+     "note": "FI-CD6",
+     "q": "What is paid upfront on the food company trade?",
+     "choices": [
+      "Lowry receives about $0.9 million",
+      "Lowry pays about $0.2 million",
+      "Lowry pays about $0.9 million"
+     ],
+     "answer": 2,
+     "why": [
+      "That would happen if the spread were above the coupon.",
+      "This leaves out duration: (0.010 − 0.006) × 50 = $0.2 million.",
+      "The coupon is higher than the risk deserves, so the seller hands back the difference: (0.010 − 0.006) × 4.5 × 50 = $0.9 million."
+     ]
+    },
+    {
+     "c": "Index CDS",
+     "note": "FI-CD8",
+     "q": "What happens to the index trade after the default?",
+     "choices": [
+      "Nothing happens until most of the names default",
+      "The whole contract ends and Lowry pays the full notional",
+      "Lowry pays on 1% of the notional and the rest carries on"
+     ],
+     "answer": 2,
+     "why": [
+      "The seller covers each default as it comes.",
+      "That would be true only if every name defaulted with nothing recovered.",
+      "Each name has the same weight, and the defaulted one drops out."
+     ]
+    },
+    {
+     "c": "CDS payout",
+     "note": "FI-CD4",
+     "q": "How much does Lowry receive on the shipping line?",
+     "choices": [
+      "$8.4 million",
+      "$11.6 million",
+      "$20 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the recovery: 20 × 0.42 = $8.4 million.",
+      "20 × (1 − 0.42) = $11.6 million, settled in cash. It doesn't need to own the bonds.",
+      "This ignores what the bonds are still worth."
+     ]
+    },
+    {
+     "c": "Credit curve trades",
+     "note": "FI-CD10",
+     "q": "What trade fits the strategist's view of the carmaker?",
+     "choices": [
+      "Sell short-dated protection and buy long-dated protection",
+      "Buy short-dated protection and sell long-dated protection",
+      "Sell protection at both ends"
+     ],
+     "answer": 0,
+     "why": [
+      "Bought protection gains when its spread widens, and the long end should widen most.",
+      "That gains if short spreads widen relative to long ones.",
+      "That loses when any spread widens."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-econ-02",
+   "topic": "econ",
+   "title": "Forward quotes and parity",
+   "text": [
+    "Dealer Anya Petrova quotes the dollar against the pound. Spot is 1.3500 bid and 1.3504 offered, in dollars per pound. The 90-day forward points are +25 and +29.",
+    "A client needs to buy pounds in 90 days.",
+    "Country A has a nominal interest rate of 6% and expected inflation of 4%. Country B has 3% and 1%.",
+    "Country A runs loose monetary policy and tight fiscal policy. Money moves in and out freely, and its currency floats."
+   ],
+   "questions": [
+    {
+     "c": "Forward points",
+     "note": "EC-FX7",
+     "q": "At what forward rate can the client buy pounds?",
+     "choices": [
+      "1.3525",
+      "1.3533",
+      "1.3794"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the forward bid: 1.3500 + 25 ÷ 10,000 = 1.3525. That is where the client could sell.",
+      "The client pays the offer: 1.3504 + 29 ÷ 10,000 = 1.3533.",
+      "This divides the points by 1,000: 1.3504 + 29 ÷ 1,000 = 1.3794."
+     ]
+    },
+    {
+     "c": "Fisher effect",
+     "note": "EC-PR5",
+     "q": "What do the rates say about real interest rates?",
+     "choices": [
+      "They are about the same in both countries",
+      "They are higher in Country B",
+      "They are higher in Country A"
+     ],
+     "answer": 0,
+     "why": [
+      "6% − 4% = 2% and 3% − 1% = 2%. The gap in nominal rates is all inflation.",
+      "Its inflation is lower, but so is its nominal rate.",
+      "Its nominal rate is higher, but so is its inflation."
+     ]
+    },
+    {
+     "c": "Relative purchasing power parity",
+     "note": "EC-PR3",
+     "q": "If relative purchasing power parity holds, what happens to Country A's currency?",
+     "choices": [
+      "It gains about 3% a year",
+      "It stays put, because real rates are equal",
+      "It loses about 3% a year"
+     ],
+     "answer": 2,
+     "why": [
+      "The size is right and the direction is wrong.",
+      "Equal real rates are consistent with a currency that falls by the inflation gap.",
+      "The gap in inflation is 4% − 1% = 3%, and the high-inflation currency weakens."
+     ]
+    },
+    {
+     "c": "Policy mix",
+     "note": "EC-MV3",
+     "q": "What should Country A's policies do to its currency in the short run?",
+     "choices": [
+      "Strengthen it",
+      "Weaken it",
+      "Have offsetting effects"
+     ],
+     "answer": 1,
+     "why": [
+      "The opposite mix, loose fiscal and tight monetary policy, does that.",
+      "Both push interest rates down, so capital leaves.",
+      "They work in the same direction here: both lower interest rates."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-port-02",
+   "topic": "port",
+   "title": "ETF questions at Whitlow",
+   "text": [
+    "Adviser Greta Whitlow answers client questions about exchange-traded funds. One fund follows an index of Asian shares and trades in New York after Asian markets close. It often shows a gap to its net asset value in the afternoon.",
+    "Another fund lagged its index by 0.35% last year, and its fee is 0.30%. The gap between its daily returns and the index's was very steady.",
+    "A client asks why her fund paid out almost no taxable gains, unlike her mutual fund.",
+    "A bond fund's bid-offer spread widened last month as dealers cut back."
+   ],
+   "questions": [
+    {
+     "c": "Premiums and discounts",
+     "note": "PC-EF7",
+     "q": "What best explains the Asian fund's gap?",
+     "choices": [
+      "Its net asset value uses old prices",
+      "Authorized participants have stopped creating shares",
+      "The fund charges its fee every afternoon"
+     ],
+     "answer": 0,
+     "why": [
+      "The shares inside stopped trading hours ago, while the fund reacts to news at once.",
+      "Nothing suggests that. The gap comes and goes with the time of day.",
+      "Fees build up slowly and wouldn't cause a daily gap."
+     ]
+    },
+    {
+     "c": "Tracking difference and tracking error",
+     "note": "PC-EF4",
+     "q": "How should Whitlow describe the second fund?",
+     "choices": [
+      "It has a high tracking error of 0.35%",
+      "It has a tracking difference of 0.35% and a low tracking error",
+      "It has no tracking difference, because the fee explains it"
+     ],
+     "answer": 1,
+     "why": [
+      "0.35% is the shortfall in return, not how much the gaps vary.",
+      "The first is the gap in return. The second is how much the daily gaps vary, and these were steady.",
+      "The fee explains most of the gap, 0.30 of 0.35. The gap is still there."
+     ]
+    },
+    {
+     "c": "ETF taxes",
+     "note": "PC-EF3",
+     "q": "What is the best answer to the client's tax question?",
+     "choices": [
+      "The fund can hand out shares in kind instead of selling them",
+      "Exchange-traded funds are free of tax",
+      "Exchange-traded funds never sell shares"
+     ],
+     "answer": 0,
+     "why": [
+      "Swapping low-cost shares for its own units avoids a taxable sale.",
+      "Investors still pay tax on dividends and when they sell.",
+      "They do at times. They just need to do it less."
+     ]
+    },
+    {
+     "c": "ETF spreads",
+     "note": "PC-EF6",
+     "q": "What most likely widened the bond fund's spread?",
+     "choices": [
+      "The fund's fee went up",
+      "More investors bought the fund",
+      "The bonds became harder to trade and hedge"
+     ],
+     "answer": 2,
+     "why": [
+      "Fees come out of returns. They don't set the spread.",
+      "More trading usually narrows spreads.",
+      "Dealers pass on the cost and risk of dealing in the holdings."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-alts-02",
+   "topic": "alts",
+   "title": "Strategy notes at Fairweather",
+   "text": [
+    "Fairweather Trust reviews its hedge funds. The first buys the shares of a takeover target in a deal paid with the acquirer's shares, and sells the acquirer's shares short.",
+    "The second buys convertible bonds and sells the same companies' shares short.",
+    "The third buys life insurance policies from people who no longer want them.",
+    "The trust ran a factor model on a fourth fund, which charges 2% plus 20% of gains. Stock and bond index returns explain 96% of its results, and the average return left over is zero."
+   ],
+   "questions": [
+    {
+     "c": "Merger arbitrage in a share deal",
+     "note": "AI-HF4",
+     "q": "Why does the first fund sell the acquirer's shares short?",
+     "choices": [
+      "To raise money for the incentive fee",
+      "Because it expects the acquirer to fail",
+      "To lock in the gap between the two prices"
+     ],
+     "answer": 2,
+     "why": [
+      "Fees come from the fund's gains.",
+      "The trade is about the deal closing. Failure of the deal would hurt.",
+      "The target will turn into acquirer shares, so the short position fixes what they are worth."
+     ]
+    },
+    {
+     "c": "Convertible arbitrage",
+     "note": "AI-HF8",
+     "q": "When does the second fund tend to do best?",
+     "choices": [
+      "When the shares barely move",
+      "When credit markets freeze",
+      "When the shares swing a lot and credit stays sound"
+     ],
+     "answer": 2,
+     "why": [
+      "Then the option it owns loses time value.",
+      "It would hold bonds that are hard to sell and falling.",
+      "It owns a cheap option, which gains from movement. Wider credit spreads would hurt the bonds."
+     ]
+    },
+    {
+     "c": "Life settlements",
+     "note": "AI-HF13",
+     "q": "What is the third fund's main risk?",
+     "choices": [
+      "People live longer than expected",
+      "People die sooner than expected",
+      "The stock market falls"
+     ],
+     "answer": 0,
+     "why": [
+      "It pays premiums for longer and collects later.",
+      "That would bring the payouts forward.",
+      "Payouts depend on lifespans, not on share prices."
+     ]
+    },
+    {
+     "c": "Factor analysis of a hedge fund",
+     "note": "AI-HF16",
+     "q": "What should the trust conclude about the fourth fund?",
+     "choices": [
+      "The fund is market neutral",
+      "It could get similar returns for much less in index funds",
+      "The manager is highly skilled, because the model fits so well"
+     ],
+     "answer": 1,
+     "why": [
+      "Stocks and bonds explain 96% of it. A neutral fund would show almost none.",
+      "Market exposure explains nearly everything, and nothing is left that looks like skill.",
+      "A close fit means the market did the work."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-ethics-01",
+   "topic": "ethics",
+   "title": "Whose trade comes first?",
+   "text": [
+    "Portfolio manager Lucas Hale, CFA, plans a large purchase of Zephyr shares for his clients. An hour before, his wife buys Zephyr in an account they share.",
+    "Hale's parents have a fee-paying account at the firm. To be safe, he always leaves them out of new share issues.",
+    "A new pension client asks to see how another client, a hospital, is invested. Hale shows it the hospital's full statement.",
+    "Hale sits on the board of a software company that his firm covers. He mentions it in small print on the last page of the firm's website."
+   ],
+   "questions": [
+    {
+     "c": "Priority of transactions",
+     "note": "ET-CI3",
+     "q": "Did the purchase in the shared account break a standard?",
+     "choices": [
+      "No, because his wife placed the order",
+      "No, because the clients still got their shares",
+      "Yes, because Hale has a stake in that account"
+     ],
+     "answer": 2,
+     "why": [
+      "Who pressed the button doesn't matter. He owns part of the account.",
+      "They may have paid more, and the order of trades was wrong anyway.",
+      "Clients come before any account he benefits from. This was trading ahead of them."
+     ]
+    },
+    {
+     "c": "Family accounts",
+     "note": "ET-CL8",
+     "q": "Is it right to leave his parents out of new issues?",
+     "choices": [
+      "Yes, because it avoids a conflict of interest",
+      "No, because they are clients like any other",
+      "Yes, because family must always come last"
+     ],
+     "answer": 1,
+     "why": [
+      "It creates a new wrong. Two clients are treated unfairly.",
+      "Fee-paying family should be treated neither better nor worse.",
+      "That applies to accounts in which he has a stake."
+     ]
+    },
+    {
+     "c": "Confidentiality",
+     "note": "ET-CL13",
+     "q": "Was it proper to show the hospital's statement?",
+     "choices": [
+      "No, because the hospital didn't agree to it",
+      "Yes, because both are clients of the same firm",
+      "Yes, because it helped win business"
+     ],
+     "answer": 0,
+     "why": [
+      "Client information stays private without permission or a legal reason.",
+      "Each client's information is private from the others.",
+      "The firm's gain doesn't override the hospital's privacy."
+     ]
+    },
+    {
+     "c": "Disclosing a board seat",
+     "note": "ET-CI1",
+     "q": "Is Hale's disclosure of his board seat good enough?",
+     "choices": [
+      "No, because it isn't prominent",
+      "Yes, because it is on a public website",
+      "Yes, because board seats aren't conflicts"
+     ],
+     "answer": 0,
+     "why": [
+      "Conflicts must be disclosed where clients will see them, in plain words.",
+      "Public isn't the same as prominent. Few would find it.",
+      "He owes a duty to the software company as well as to his clients."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-ethics-03",
+   "topic": "ethics",
+   "title": "Four short cases",
+   "text": [
+    "Gwen Tully, CFA, writes on her website: \"As a CFA charterholder, I achieve better returns than other managers.\"",
+    "Arlo Finch passed Level I two years ago. He isn't enrolled for another exam. His business card says \"CFA Level II candidate.\"",
+    "Manager Petra Sund, CFA, makes a well-researched purchase for a client. Bad weather ruins the company's harvest and the shares fall by half. The client complains to CFA Institute.",
+    "A member is offered a private reprimand after an inquiry. She thinks the finding is wrong."
+   ],
+   "questions": [
+    {
+     "c": "Claims about the charter",
+     "note": "ET-ME4",
+     "q": "What is wrong with Tully's statement?",
+     "choices": [
+      "Nothing, if her returns really are higher",
+      "It ties the charter to better results",
+      "Members may not mention the charter in advertising"
+     ],
+     "answer": 1,
+     "why": [
+      "Even then, the charter can't be given as the cause.",
+      "She may say she earned it, but not that it makes her returns higher.",
+      "They may, if they are accurate."
+     ]
+    },
+    {
+     "c": "Candidate status",
+     "note": "ET-ME3",
+     "q": "Is Finch's card acceptable?",
+     "choices": [
+      "Yes, because he passed Level I",
+      "Yes, if he plans to enroll",
+      "No, because he isn't enrolled"
+     ],
+     "answer": 2,
+     "why": [
+      "Passing doesn't make him a candidate for the next level.",
+      "A plan isn't enrollment.",
+      "He is a candidate only while enrolled for an exam. He may say that he passed Level I."
+     ]
+    },
+    {
+     "c": "Judging a poor result",
+     "note": "ET-PF11",
+     "q": "Did Sund break a standard?",
+     "choices": [
+      "Yes, because she didn't foresee the weather",
+      "No, because her research was sound",
+      "Yes, because the client lost money"
+     ],
+     "answer": 1,
+     "why": [
+      "She is judged on what could reasonably be known at the time.",
+      "A bad result alone doesn't show a lack of skill or care.",
+      "Losses happen in sound decisions too."
+     ]
+    },
+    {
+     "c": "Disciplinary process",
+     "note": "ET-CO4",
+     "q": "What can the member do about the reprimand?",
+     "choices": [
+      "Reject it and have the matter go to a hearing",
+      "Pay a fine to have it removed",
+      "Nothing, because the staff's decision is final"
+     ],
+     "answer": 0,
+     "why": [
+      "A panel of volunteer charterholders would then decide.",
+      "Fines aren't among the sanctions.",
+      "Members can turn down a proposed sanction."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-fsa-02",
+   "topic": "fsa",
+   "title": "Reading Coltrane's growth",
+   "text": [
+    "Coltrane Audio, a US company, has a subsidiary that uses the local currency, the peso, as its functional currency. The table shows the subsidiary's figures.",
+    "The peso rose all year. Coltrane itself has a large payable in pesos to an unrelated supplier.",
+    "Coltrane made no acquisitions. Management told investors that the subsidiary's \"sales in dollars soared.\" Coltrane may sell the subsidiary next year."
+   ],
+   "tables": [
+    {
+     "title": "Subsidiary",
+     "head": [
+      "Item",
+      "This year",
+      "Last year"
+     ],
+     "rows": [
+      [
+       "Sales, millions of pesos",
+       "540",
+       "500"
+      ],
+      [
+       "Net income, millions of pesos",
+       "60",
+       "55"
+      ],
+      [
+       "Dividends paid, millions of pesos",
+       "20",
+       "0"
+      ],
+      [
+       "Closing equity, millions of pesos",
+       "440",
+       "400"
+      ],
+      [
+       "Average rate, $ per peso",
+       "0.54",
+       "0.50"
+      ],
+      [
+       "Closing rate, $ per peso",
+       "0.58",
+       "0.50"
+      ],
+      [
+       "Rate when dividend was declared",
+       "0.55",
+       "—"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Cumulative translation adjustment",
+     "note": "FSA-MN3",
+     "q": "What translation gain arises this year under the current rate method?",
+     "choices": [
+      "$32.0 million",
+      "$33.8 million",
+      "$35.2 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This counts only opening equity: 400 × (0.58 − 0.50) = $32.0 million.",
+      "Equity at the closing rate less its parts at their own rates: 440 × 0.58 − (400 × 0.50 + 60 × 0.54 − 20 × 0.55) = $33.8 million.",
+      "This treats closing equity as if it had been there all year: 440 × (0.58 − 0.50) = $35.2 million."
+     ]
+    },
+    {
+     "c": "Organic growth",
+     "note": "FSA-MN12",
+     "q": "What was the subsidiary's organic sales growth?",
+     "choices": [
+      "8.0%",
+      "8.6%",
+      "16.6%"
+     ],
+     "answer": 0,
+     "why": [
+      "Leave out the currency: 540 ÷ 500 − 1 = 8.0%.",
+      "This is only the currency part: 16.6% − 8.0% = 8.6%.",
+      "This is growth in dollars: 540 × 0.54 ÷ (500 × 0.50) − 1 = 16.6%. About half came from the peso."
+     ]
+    },
+    {
+     "c": "Transaction gains and losses",
+     "note": "FSA-MN1",
+     "q": "How does the peso's rise affect Coltrane's payable to its supplier?",
+     "choices": [
+      "A loss in other comprehensive income",
+      "A gain in net income",
+      "A loss in net income"
+     ],
+     "answer": 2,
+     "why": [
+      "That is where translation of a subsidiary goes. Coltrane's own debts go to profit.",
+      "A receivable would gain. A payable loses.",
+      "It takes more dollars to pay the same pesos, and the change goes to profit even before payment."
+     ]
+    },
+    {
+     "c": "Disposal of a foreign operation",
+     "note": "FSA-MN11",
+     "q": "What happens to the translation adjustment if Coltrane sells the subsidiary?",
+     "choices": [
+      "It is added to goodwill",
+      "It stays in equity for good",
+      "It moves from equity to net income"
+     ],
+     "answer": 2,
+     "why": [
+      "Goodwill leaves with the business. The adjustment goes to income.",
+      "That applies to shares held under IFRS's fair value choice, not to translation.",
+      "The built-up gain is recognized when the operation is sold."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-corp-01",
+   "topic": "corp",
+   "title": "Ingram bids for Tolley",
+   "text": [
+    "Ingram Foods offers $40 a share for Tolley Snacks, paid entirely in new Ingram shares. Tolley traded at $32 before rumors began and at $35 the day before the offer.",
+    "Ingram expects $20 million of yearly cost savings before tax. The tax rate is 25%.",
+    "Ingram's banker values Tolley two ways: with multiples of listed snack companies, and with multiples from past takeovers of snack companies."
+   ],
+   "tables": [
+    {
+     "title": "Before the deal",
+     "head": [
+      "Item",
+      "Ingram",
+      "Tolley"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "$300 million",
+       "$80 million"
+      ],
+      [
+       "Shares outstanding",
+       "100 million",
+       "30 million"
+      ],
+      [
+       "Share price",
+       "$60",
+       "$35"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Takeover premium",
+     "note": "CORP-CR9",
+     "q": "What premium is Ingram offering?",
+     "choices": [
+      "14.3%",
+      "20.0%",
+      "25.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This uses the price after rumors: 40 ÷ 35 − 1 = 14.3%.",
+      "This divides by the offer price: (40 − 32) ÷ 40 = 20.0%.",
+      "40 ÷ 32 − 1 = 25.0%. The price before the rumors is the right base."
+     ]
+    },
+    {
+     "c": "EPS after a deal",
+     "note": "CORP-CR12",
+     "q": "What are Ingram's earnings per share after the deal, with cost savings?",
+     "choices": [
+      "$3.17",
+      "$3.29",
+      "$3.33"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the savings: (300 + 80) ÷ (100 + 20) = $3.17.",
+      "Ingram issues 30 × 40 ÷ 60 = 20 million shares. EPS is (300 + 80 + 20 × 0.75) ÷ (100 + 20) = $3.29.",
+      "This forgets tax on the savings: (300 + 80 + 20) ÷ (100 + 20) = $3.33."
+     ]
+    },
+    {
+     "c": "P/E and all-share deals",
+     "note": "CORP-CR13",
+     "q": "Why would Ingram's EPS rise even without the savings?",
+     "choices": [
+      "Its P/E is above the P/E it pays for Tolley",
+      "The deal creates value for both companies",
+      "Tolley has a higher profit margin"
+     ],
+     "answer": 0,
+     "why": [
+      "Ingram trades at 60 ÷ 3 = 20 times earnings and pays 1,200 ÷ 80 = 15 times.",
+      "The rise is arithmetic. It says nothing about value.",
+      "Margins don't enter into it. The number of shares issued for each dollar of earnings does."
+     ]
+    },
+    {
+     "c": "Control premium in multiples",
+     "note": "CORP-CR10",
+     "q": "To which of the banker's two values should a control premium be added?",
+     "choices": [
+      "Only the one from past takeovers",
+      "Only the one from listed companies",
+      "Both of them"
+     ],
+     "answer": 1,
+     "why": [
+      "Those prices were paid for control, so adding a premium would count it twice.",
+      "Those multiples come from small trades. Takeover multiples already include a premium.",
+      "Takeover multiples already include one."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-equity-01",
+   "topic": "equity",
+   "title": "Odds and ends at a value fund",
+   "text": [
+    "Portfolio manager Leo Abara holds two stocks in a small fund: $60 million of Dray, at a P/E of 12, and $40 million of Quill, at a P/E of 20.",
+    "He is looking at Merrin Media, which has a net margin of 10%, keeps half its earnings and grows 4% a year. Its cost of equity is 9%.",
+    "He also follows a group of young software companies. Several have losses, so their P/E ratios make no sense. One that does make money, Nettle, trades at a P/E of 24 with expected growth of 15% a year."
+   ],
+   "questions": [
+    {
+     "c": "P/E of a portfolio",
+     "note": "EQ-MB22",
+     "q": "What is the fund's P/E, measured as total value over total earnings?",
+     "choices": [
+      "14.3",
+      "15.2",
+      "16.0"
+     ],
+     "answer": 0,
+     "why": [
+      "Earnings are 60 ÷ 12 = $5 million and 40 ÷ 20 = $2 million. So P/E is 100 ÷ (5 + 2) = 14.3.",
+      "This weights the P/E ratios by value: 0.60 × 12 + 0.40 × 20 = 15.2. That overstates the result.",
+      "This is a plain average: (12 + 20) ÷ 2 = 16.0."
+     ]
+    },
+    {
+     "c": "Justified P/S",
+     "note": "EQ-MB13",
+     "q": "What price-to-sales ratio, on last year's sales, do Merrin's fundamentals support?",
+     "choices": [
+      "1.00",
+      "1.04",
+      "2.08"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out next year's growth: 0.10 × 0.50 ÷ (0.09 − 0.04) = 1.00.",
+      "0.10 × 0.50 × 1.04 ÷ (0.09 − 0.04) = 1.04.",
+      "This assumes everything is paid out: 0.10 × 1.04 ÷ (0.09 − 0.04) = 2.08."
+     ]
+    },
+    {
+     "c": "Earnings yield",
+     "note": "EQ-MB11",
+     "q": "How can Abara best rank the software companies on earnings?",
+     "choices": [
+      "Rank them by dividend yield, highest first",
+      "Rank them by P/E, lowest first",
+      "Rank them by earnings yield, highest first"
+     ],
+     "answer": 2,
+     "why": [
+      "Young companies with losses rarely pay one.",
+      "The losers would come out as the cheapest, because their ratios are negative.",
+      "Earnings over price still works when earnings are negative, and high means cheap."
+     ]
+    },
+    {
+     "c": "PEG ratio",
+     "note": "EQ-MB16",
+     "q": "What is Nettle's PEG ratio, and what is a main weakness of the measure?",
+     "choices": [
+      "1.6, and it can't be used when growth is positive",
+      "0.6, and it ignores differences in risk",
+      "1.6, and it ignores differences in risk"
+     ],
+     "answer": 2,
+     "why": [
+      "It works only when growth is positive.",
+      "15 ÷ 24 = 0.6 has the ratio upside down.",
+      "24 ÷ 15 = 1.6. It also assumes a straight-line link between growth and P/E."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-equity-03",
+   "topic": "equity",
+   "title": "Appraising a small print shop",
+   "text": [
+    "Appraiser Jonas Weil values Inkwell Press, a small private company with steady profits, using the excess earnings method. He assumes the excess stays level forever.",
+    "For the cost of equity he uses the build-up method, because no listed company is as small.",
+    "A national chain would like to buy Inkwell and close its back office. Weil is also asked about a shell company that owns three plots of land and has no operations."
+   ],
+   "tables": [
+    {
+     "title": "Inkwell Press",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Normalized earnings",
+       "$1.50 million"
+      ],
+      [
+       "Working capital",
+       "$2.0 million"
+      ],
+      [
+       "Fixed assets",
+       "$5.0 million"
+      ],
+      [
+       "Required return on working capital",
+       "6%"
+      ],
+      [
+       "Required return on fixed assets",
+       "12%"
+      ],
+      [
+       "Required return on intangibles",
+       "20%"
+      ],
+      [
+       "Risk-free rate",
+       "4%"
+      ],
+      [
+       "Equity risk premium",
+       "5%"
+      ],
+      [
+       "Size premium",
+       "4%"
+      ],
+      [
+       "Company-specific premium",
+       "3%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Excess earnings method",
+     "note": "EQ-PV9",
+     "q": "What is Inkwell worth?",
+     "choices": [
+      "$3.9 million",
+      "$10.9 million",
+      "$14.5 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This is only the intangibles: 0.78 ÷ 0.20 = $3.9 million.",
+      "Excess earnings are 1.50 − 0.06 × 2.0 − 0.12 × 5.0 = $0.78 million. The total is 2.0 + 5.0 + 0.78 ÷ 0.20 = $10.9 million.",
+      "This capitalizes all of the earnings: 2.0 + 5.0 + 1.50 ÷ 0.20 = $14.5 million."
+     ]
+    },
+    {
+     "c": "Build-up method",
+     "note": "EQ-PV5",
+     "q": "What cost of equity does Weil get?",
+     "choices": [
+      "9%",
+      "12%",
+      "16%"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the size and company premiums: 0.04 + 0.05 = 9%.",
+      "This leaves out the risk-free rate: 0.05 + 0.04 + 0.03 = 12%.",
+      "0.04 + 0.05 + 0.04 + 0.03 = 16%. The method has no beta."
+     ]
+    },
+    {
+     "c": "Definitions of value",
+     "note": "EQ-AP4",
+     "q": "Which definition fits what Inkwell is worth to the national chain?",
+     "choices": [
+      "Investment value",
+      "Fair market value",
+      "Liquidation value"
+     ],
+     "answer": 0,
+     "why": [
+      "It includes savings that only this buyer would get.",
+      "This assumes a typical buyer, with no special savings.",
+      "The chain would keep Inkwell running, not sell it off in pieces."
+     ]
+    },
+    {
+     "c": "Asset-based approach",
+     "note": "EQ-PV7",
+     "q": "Which approach suits the shell company best?",
+     "choices": [
+      "Asset-based",
+      "Income",
+      "Market, using print companies"
+     ],
+     "answer": 0,
+     "why": [
+      "With no operations, it is worth what its land is worth, less any debts.",
+      "There is no operating income to discount.",
+      "Those companies run a business. This one only holds land."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-fixed-02",
+   "topic": "fixed",
+   "title": "A callable under pressure",
+   "text": [
+    "Analyst Dmitri Rao reviews a callable bond priced at 100.00. With the option-adjusted spread held constant, a 1% fall in rates lifts its price to 102.30 and a 1% rise cuts it to 97.20.",
+    "Rao then raises his volatility assumption. The bond's market price hasn't changed.",
+    "He expects the yield curve, which slopes up, to flatten.",
+    "A straight bond with the same coupon and maturity has an effective duration of 6.8."
+   ],
+   "questions": [
+    {
+     "c": "Effective duration",
+     "note": "FI-EO9",
+     "q": "What is the callable bond's effective duration?",
+     "choices": [
+      "2.55",
+      "2.80",
+      "5.10"
+     ],
+     "answer": 0,
+     "why": [
+      "(102.30 − 97.20) ÷ (2 × 0.01 × 100) = 2.55. The call shortens it well below the straight bond's 6.8.",
+      "This uses only the rise in rates: (100 − 97.20) ÷ (0.01 × 100) = 2.80. That is a one-sided duration.",
+      "This forgets the 2: (102.30 − 97.20) ÷ (0.01 × 100) = 5.10."
+     ]
+    },
+    {
+     "c": "Effective convexity",
+     "note": "FI-EO10",
+     "q": "What is its effective convexity?",
+     "choices": [
+      "−50",
+      "−25",
+      "50"
+     ],
+     "answer": 0,
+     "why": [
+      "(102.30 + 97.20 − 2 × 100) ÷ (0.01^2 × 100) = −50. It gains less than it loses.",
+      "This halves the result: (102.30 + 97.20 − 2 × 100) ÷ (2 × 0.01^2 × 100) = −25.",
+      "This has the sign reversed: (2 × 100 − 102.30 − 97.20) ÷ (0.01^2 × 100) = 50."
+     ]
+    },
+    {
+     "c": "Volatility and OAS",
+     "note": "FI-EO7",
+     "q": "What happens to the option-adjusted spread at the higher volatility?",
+     "choices": [
+      "It stays the same, because the price hasn't changed",
+      "It falls",
+      "It rises"
+     ],
+     "answer": 1,
+     "why": [
+      "The spread is whatever makes the model match that price, and the model has changed.",
+      "The call is worth more, so more of the bond's extra yield is pay for the option.",
+      "That is what happens with a putable bond."
+     ]
+    },
+    {
+     "c": "Yield curve shape and options",
+     "note": "FI-EO4",
+     "q": "If Rao is right about the curve, what happens to the issuer's call?",
+     "choices": [
+      "It doesn't change, because only volatility matters",
+      "It gains value",
+      "It loses value"
+     ],
+     "answer": 1,
+     "why": [
+      "The level and shape of the curve matter too.",
+      "A flatter curve means lower forward rates, so calling becomes more likely.",
+      "That is what happens to a put when the curve flattens."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-deriv-01",
+   "topic": "deriv",
+   "title": "Swaps and options at Kerrigan",
+   "text": [
+    "Kerrigan Asset Management receives the return on a stock index and pays fixed on $50 million. The index was 1,000 at the last reset and is now 1,040. The fixed side is worth 1.012 per dollar of notional.",
+    "It also has a currency swap in which it receives euros and pays dollars. The euro side is worth EUR 20.4 million and the dollar side $21.5 million. The spot rate is 1.08 dollars per euro.",
+    "Kerrigan has a floating rate loan. It buys a cap and sells a floor on the loan's reference rate, both with a strike of 4%.",
+    "Its analyst uses the Black-Scholes-Merton model for a call on a share that pays no dividends."
+   ],
+   "questions": [
+    {
+     "c": "Equity swap value",
+     "note": "DV-SW7",
+     "q": "What is the equity swap worth to Kerrigan?",
+     "choices": [
+      "−$1.4 million",
+      "$1.4 million",
+      "$2.0 million"
+     ],
+     "answer": 1,
+     "why": [
+      "50 × (1.012 − 1.040) = −$1.4 million is the value to the other side.",
+      "50 × (1,040 ÷ 1,000 − 1.012) = $1.4 million.",
+      "This leaves out the fixed side: 50 × (1,040 ÷ 1,000 − 1) = $2.0 million."
+     ]
+    },
+    {
+     "c": "Currency swap value",
+     "note": "DV-SW5",
+     "q": "What is the currency swap worth to Kerrigan, in dollars?",
+     "choices": [
+      "−$2.61 million",
+      "−$1.10 million",
+      "$0.53 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This divides by the exchange rate: 20.4 ÷ 1.08 − 21.5 = −$2.61 million.",
+      "This forgets to convert the euros: 20.4 − 21.5 = −$1.10 million.",
+      "20.4 × 1.08 − 21.5 = $0.53 million."
+     ]
+    },
+    {
+     "c": "Caps, floors and swaps",
+     "note": "DV-BS8",
+     "q": "What do the cap and floor do together?",
+     "choices": [
+      "Turn the loan's fixed rate into a floating one",
+      "Leave Kerrigan free to gain from lower rates",
+      "Fix the borrowing cost, like paying fixed on a swap"
+     ],
+     "answer": 2,
+     "why": [
+      "The loan is already floating. This does the reverse.",
+      "The floor it sold takes that gain away.",
+      "Above 4% the cap pays. Below 4% the floor costs. The loan ends up at 4%."
+     ]
+    },
+    {
+     "c": "Meaning of N(d2)",
+     "note": "DV-BS4",
+     "q": "In the analyst's model, what is N(d2)?",
+     "choices": [
+      "The risk-neutral chance that the call ends in the money",
+      "The real-world chance that the call ends in the money",
+      "The number of shares needed to hedge the call"
+     ],
+     "answer": 0,
+     "why": [
+      "It weights the strike price, which is paid only if the call is used.",
+      "The model uses the risk-free rate in place of the share's expected return, so the odds aren't real ones.",
+      "That is N(d1), the call's delta."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-econ-01",
+   "topic": "econ",
+   "title": "Catching up",
+   "text": [
+    "Economist Ruth Adeyemi compares two countries. Lowland is poor, with a high saving rate and strong courts. Its labor force grows 0.5% a year and output per worker 1.5%. Its companies' earnings have grown 6% a year for a decade.",
+    "Highpoint is rich. Its government wants to give tax breaks for research.",
+    "Lowland has just opened to foreign trade and investment. A local paper argues that this will slow its growth.",
+    "Actual output in Highpoint is well above its potential."
+   ],
+   "questions": [
+    {
+     "c": "Potential GDP growth",
+     "note": "EC-GR2",
+     "q": "How fast can Lowland's economy grow over the long run?",
+     "choices": [
+      "1.5%",
+      "2.0%",
+      "6.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is growth per worker. It leaves out the growing labor force.",
+      "0.5% + 1.5% = 2.0%.",
+      "This is recent earnings growth, not what the economy can sustain."
+     ]
+    },
+    {
+     "c": "Earnings and potential growth",
+     "note": "EC-GR5",
+     "q": "What does that imply for Lowland's company earnings?",
+     "choices": [
+      "They can't keep growing 6% a year forever",
+      "They must fall at once to 2% growth",
+      "They will keep outpacing the economy, because it is poor"
+     ],
+     "answer": 0,
+     "why": [
+      "Otherwise earnings would in time take up the whole economy.",
+      "The limit is about the long run. It doesn't set next year's growth.",
+      "Poor countries can grow quickly for a while. Earnings still can't outgrow the economy for good."
+     ]
+    },
+    {
+     "c": "Research spillovers",
+     "note": "EC-GR14",
+     "q": "What is the best case for Highpoint's tax breaks?",
+     "choices": [
+      "Research has no effect on growth, but it creates jobs",
+      "Companies do too much research and need steering",
+      "Companies do too little research, because others copy the gains"
+     ],
+     "answer": 2,
+     "why": [
+      "It is a main source of long-run growth.",
+      "The theory points to too little.",
+      "The country gains more than the company that pays, so a subsidy can help."
+     ]
+    },
+    {
+     "c": "Output above potential",
+     "note": "EC-GR6",
+     "q": "What does Highpoint's output suggest for its government bonds?",
+     "choices": [
+      "Prices may rise as inflation builds",
+      "Prices may fall as inflation builds",
+      "Nothing, because only stocks depend on the economy"
+     ],
+     "answer": 1,
+     "why": [
+      "Higher inflation hurts bonds with fixed payments.",
+      "An economy running too hot pushes up prices, and yields tend to follow.",
+      "Bond yields reflect expected inflation, which this affects."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-port-01",
+   "topic": "port",
+   "title": "Factors at Halloran",
+   "text": [
+    "Halloran Funds uses the Carhart model. The risk-free rate is 2%. A fund's sensitivities and the factor premiums are in the table.",
+    "Halloran also studies three well-diversified portfolios in a one-factor world. Portfolio A has a sensitivity of 0.5 and an expected return of 5%. B has 1.5 and 11%. C has 1.0 and 7.5%.",
+    "The fund's active risk is 6%, and its active factor risk is 3%.",
+    "Halloran wants a portfolio that gains from inflation surprises and nothing else."
+   ],
+   "tables": [
+    {
+     "title": "Carhart model",
+     "head": [
+      "Factor",
+      "Sensitivity",
+      "Premium"
+     ],
+     "rows": [
+      [
+       "Market",
+       "1.1",
+       "5%"
+      ],
+      [
+       "Size",
+       "0.3",
+       "2%"
+      ],
+      [
+       "Value",
+       "−0.2",
+       "3%"
+      ],
+      [
+       "Momentum",
+       "0.4",
+       "4%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Carhart model",
+     "note": "PC-MF10",
+     "q": "What is the fund's expected return?",
+     "choices": [
+      "7.5%",
+      "9.1%",
+      "10.3%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the three-factor model, without momentum: 2% + 1.1 × 5% + 0.3 × 2% − 0.2 × 3% = 7.5%.",
+      "2% + 1.1 × 5% + 0.3 × 2% − 0.2 × 3% + 0.4 × 4% = 9.1%.",
+      "This treats the value sensitivity as positive: 2% + 1.1 × 5% + 0.3 × 2% + 0.2 × 3% + 0.4 × 4% = 10.3%."
+     ]
+    },
+    {
+     "c": "Factor arbitrage",
+     "note": "PC-MF3",
+     "q": "How can Halloran profit from portfolios A, B and C?",
+     "choices": [
+      "Buy half A and half B, and sell C short",
+      "Buy B and sell A short",
+      "Buy C, and sell half A and half B short"
+     ],
+     "answer": 0,
+     "why": [
+      "The mix has the same sensitivity as C, 0.5 × 0.5 + 0.5 × 1.5 = 1.0, and earns 0.5 × 5% + 0.5 × 11% = 8.0%.",
+      "That leaves a sensitivity of 1.5 − 0.5 = 1.0. It is a bet on the factor.",
+      "C earns 7.5%, less than the mix, so this locks in a loss."
+     ]
+    },
+    {
+     "c": "Active risk",
+     "note": "PC-MF7",
+     "q": "What share of the fund's active risk squared comes from picking securities?",
+     "choices": [
+      "25%",
+      "50%",
+      "75%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the share from factors: 3^2 ÷ 6^2 = 25%.",
+      "This doesn't square the risks: 1 − 3 ÷ 6 = 50%.",
+      "1 − 3^2 ÷ 6^2 = 75%."
+     ]
+    },
+    {
+     "c": "Factor portfolios",
+     "note": "PC-MF9",
+     "q": "What does Halloran want to build?",
+     "choices": [
+      "A tracking portfolio",
+      "A market-neutral portfolio",
+      "A factor portfolio"
+     ],
+     "answer": 2,
+     "why": [
+      "It copies a benchmark's whole set of sensitivities.",
+      "It removes the market factor, but may still carry others.",
+      "It has a sensitivity of 1 to one factor and 0 to the others."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-port-03",
+   "topic": "port",
+   "title": "Testing a strategy at Corrigan",
+   "text": [
+    "Corrigan Research tests a rule that buys cheap shares. Its first test covers only companies that exist today and shows a return of 14% a year.",
+    "The table follows the value of $100 invested in the strategy.",
+    "A second analyst fits the rule on five years of data, trades it for the next year, then moves the window ahead by a year and repeats.",
+    "The strategy's returns have a few very large losses. A third analyst draws random returns from a normal distribution to judge the risk."
+   ],
+   "tables": [
+    {
+     "title": "Value of $100, at the end of each year",
+     "head": [
+      "Year",
+      "Value"
+     ],
+     "rows": [
+      [
+       "1",
+       "125"
+      ],
+      [
+       "2",
+       "95"
+      ],
+      [
+       "3",
+       "115"
+      ],
+      [
+       "4",
+       "140"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Survivorship bias",
+     "note": "PC-BT3",
+     "q": "What is the problem with the first test?",
+     "choices": [
+      "It uses data that wasn't available at the time",
+      "It leaves out companies that failed",
+      "It covers too many companies"
+     ],
+     "answer": 1,
+     "why": [
+      "That is look-ahead bias. The flaw here is which companies are included.",
+      "Cheap shares often belong to weak companies. Dropping those that went under makes the rule look better.",
+      "The trouble is which ones are missing."
+     ]
+    },
+    {
+     "c": "Maximum drawdown",
+     "note": "PC-BT6",
+     "q": "What was the strategy's maximum drawdown?",
+     "choices": [
+      "5%",
+      "24%",
+      "32%"
+     ],
+     "answer": 1,
+     "why": [
+      "This starts from the first $100: (100 − 95) ÷ 100 = 5%.",
+      "(125 − 95) ÷ 125 = 24%, from the peak to the later low.",
+      "This divides by the low: (125 − 95) ÷ 95 = 32%."
+     ]
+    },
+    {
+     "c": "Rolling windows",
+     "note": "PC-BT2",
+     "q": "What is the second analyst's method called, and why is it useful?",
+     "choices": [
+      "Scenario analysis, because it looks at separate conditions",
+      "Data snooping, because it finds the best period",
+      "A rolling window, because it copies how the rule would really be used"
+     ],
+     "answer": 2,
+     "why": [
+      "That would split the data by the state of the economy.",
+      "Snooping means trying many ideas and keeping the winner.",
+      "Each year's trades rest only on what was known before them."
+     ]
+    },
+    {
+     "c": "Fat tails in simulation",
+     "note": "PC-BT7",
+     "q": "What is wrong with the third analyst's approach?",
+     "choices": [
+      "It understates large losses",
+      "It overstates large losses",
+      "Random draws can't be used to judge risk"
+     ],
+     "answer": 0,
+     "why": [
+      "A normal distribution gives extreme days too little weight.",
+      "The strategy's losses are more extreme than a normal distribution allows, not less.",
+      "They can. The choice of distribution is the problem."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-alts-01",
+   "topic": "alts",
+   "title": "Gas, wheat and a swap",
+   "text": [
+    "Commodity analyst Femi Okoye looks at a metal with a spot price of $100. For one year, interest costs $2, storage $3, and the convenience yield is $1.",
+    "His fund rolled 40% of its natural gas position this month from a contract at $4.00 to one at $4.10.",
+    "In the wheat market, farmers sell far more futures than millers and bakers buy.",
+    "A bakery chain wants a steady price for the flour it will need for the next two years. It has nowhere to store any."
+   ],
+   "questions": [
+    {
+     "c": "Futures price and carrying costs",
+     "note": "AI-CM5",
+     "q": "What should the metal's one-year futures price be?",
+     "choices": [
+      "$104",
+      "$105",
+      "$106"
+     ],
+     "answer": 0,
+     "why": [
+      "100 + 2 + 3 − 1 = $104. It is above spot, so the market is in contango.",
+      "This leaves out the convenience yield: 100 + 2 + 3 = $105.",
+      "This adds the convenience yield: 100 + 2 + 3 + 1 = $106. It is a benefit of holding the metal, so it is subtracted."
+     ]
+    },
+    {
+     "c": "Roll return on part of a position",
+     "note": "AI-CM10",
+     "q": "What was the fund's roll return on gas this month?",
+     "choices": [
+      "−2.5%",
+      "−1.0%",
+      "1.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This assumes the whole position was rolled: (4.00 − 4.10) ÷ 4.00 = −2.5%.",
+      "(4.00 − 4.10) ÷ 4.00 × 0.40 = −1.0%.",
+      "This has the sign reversed: (4.10 − 4.00) ÷ 4.00 × 0.40 = 1.0%. Selling low and buying high costs money."
+     ]
+    },
+    {
+     "c": "Hedging pressure",
+     "note": "AI-CM8",
+     "q": "Under hedging pressure theory, who earns a premium in the wheat market?",
+     "choices": [
+      "Farmers who sell futures",
+      "Nobody, because every trade has two sides",
+      "Speculators who buy futures"
+     ],
+     "answer": 2,
+     "why": [
+      "They pay to shed risk. They don't collect.",
+      "The two sides differ in how badly they want to trade.",
+      "Sellers outnumber natural buyers, so buyers have to be paid to take the other side."
+     ]
+    },
+    {
+     "c": "Commodity swaps",
+     "note": "AI-CM12",
+     "q": "What suits the bakery chain best?",
+     "choices": [
+      "A swap in which it pays a fixed price",
+      "Buying two years of flour now",
+      "A swap in which it receives a fixed price"
+     ],
+     "answer": 0,
+     "why": [
+      "It locks in cost for two years with no delivery or storage.",
+      "It has nowhere to store it.",
+      "That suits a producer, such as a farmer."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-ethics-02",
+   "topic": "ethics",
+   "title": "A supervisor's week",
+   "text": [
+    "Compliance head Irene Castle, CFA, supervises 20 advisers. On Monday one admits that he traded in a client's account without permission. He promises to stop. Castle warns him and moves on.",
+    "On Tuesday an adviser says a foreign client has offered him a yearly bonus if the account does well.",
+    "On Wednesday she learns that her firm's newsletter, paid for by a small oil company, calls that company \"a rare find.\" The firm is paid in the company's shares. The newsletter doesn't mention it.",
+    "On Thursday CFA Institute writes to ask about a complaint against one of the advisers. The adviser says that client confidentiality stops him from answering."
+   ],
+   "questions": [
+    {
+     "c": "Responding to a violation",
+     "note": "ET-EM8",
+     "q": "Was Castle's response on Monday enough?",
+     "choices": [
+      "Yes, because she gave him a clear warning",
+      "No, she should have investigated and limited the adviser's work",
+      "Yes, because he admitted it"
+     ],
+     "answer": 1,
+     "why": [
+      "A warning alone doesn't find the damage or prevent more.",
+      "A promise isn't enough. She needs to know how far it went and to stop it from happening again.",
+      "Honesty helps, but it doesn't replace an inquiry."
+     ]
+    },
+    {
+     "c": "Additional compensation",
+     "note": "ET-EM5",
+     "q": "What does the adviser need before he may accept the bonus?",
+     "choices": [
+      "Nothing, because the client is foreign",
+      "The other clients' consent",
+      "Written consent from the firm and the client"
+     ],
+     "answer": 2,
+     "why": [
+      "The Standards apply wherever the client is.",
+      "Consent comes from the parties to the arrangement.",
+      "The bonus could make him favor that account, so everyone involved must agree."
+     ]
+    },
+    {
+     "c": "Paid research",
+     "note": "ET-PF7",
+     "q": "What should the firm have done about the newsletter?",
+     "choices": [
+      "Kept the shares and disclosed them on request",
+      "Refused all work paid for by companies",
+      "Taken a flat cash fee and disclosed it"
+     ],
+     "answer": 2,
+     "why": [
+      "Disclosure must come unasked, and pay should not depend on the price.",
+      "Paid research is allowed when the fee is flat and disclosed.",
+      "Being paid in shares ties the firm's reward to a good story."
+     ]
+    },
+    {
+     "c": "Cooperating with an inquiry",
+     "note": "ET-CL14",
+     "q": "Is the adviser right about CFA Institute's letter?",
+     "choices": [
+      "No, he should cooperate as far as the law allows",
+      "Yes, unless the client is suing him",
+      "Yes, because client information is always private"
+     ],
+     "answer": 0,
+     "why": [
+      "The duty of confidentiality doesn't block a conduct investigation.",
+      "No lawsuit is needed.",
+      "There are exceptions, and this is one of them."
+     ]
+    }
+   ]
+  }
+ ]
+}

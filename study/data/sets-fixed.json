@@ -1,0 +1,697 @@
+{
+ "topic": "fixed",
+ "sets": [
+  {
+   "id": "fixed-01",
+   "topic": "fixed",
+   "title": "A callable bond on a rate tree",
+   "text": [
+    "Lena Farrow values a two-year annual-pay bond with a 4% coupon and par of 100. The issuer can call it at 100 one year from now, right after the coupon is paid.",
+    "Farrow's one-year rate is 3.0% today. In one year it will be either 5.5% or 3.5%, with equal chances.",
+    "For a similar bond from the same issuer, also callable, Farrow notes a Z-spread of 120 basis points and an option-adjusted spread of 95."
+   ],
+   "tables": [
+    {
+     "title": "Farrow's callable bond, option-adjusted spread held constant",
+     "head": [
+      "Yield curve",
+      "Price"
+     ],
+     "rows": [
+      [
+       "Down 1%",
+       "101.10"
+      ],
+      [
+       "No change",
+       "100.28"
+      ],
+      [
+       "Up 1%",
+       "99.35"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Callable value on a tree",
+     "note": "FI-EO2",
+     "q": "What is the value of the callable bond on Farrow's tree?",
+     "choices": [
+      "100.28",
+      "100.52",
+      "101.21"
+     ],
+     "answer": 0,
+     "why": [
+      "In one year the bond is worth 104 ÷ 1.055 = 98.578 or 104 ÷ 1.035 = 100.483. The second is capped at 100. Today that is (0.5 × 102.578 + 0.5 × 104) ÷ 1.03 = 100.28.",
+      "This is the bond with no call: (0.5 × 102.578 + 0.5 × 104.483) ÷ 1.03 = 100.52.",
+      "This lifts the low value to 100, as if the investor could sell at par: (0.5 × 104 + 0.5 × 104.483) ÷ 1.03 = 101.21. That is a putable bond."
+     ]
+    },
+    {
+     "c": "Volatility and embedded options",
+     "note": "FI-EO3",
+     "q": "If Farrow assumes higher rate volatility, what happens?",
+     "choices": [
+      "Both bonds' values fall by the same amount",
+      "The callable bond's value rises and the straight bond's doesn't change",
+      "The callable bond's value falls and the straight bond's doesn't change"
+     ],
+     "answer": 2,
+     "why": [
+      "The tree must still price the straight bond correctly, so its value stays put.",
+      "That is what happens to a putable bond, where the investor owns the option.",
+      "Volatility makes the issuer's call worth more. The callable is the straight bond less that call."
+     ]
+    },
+    {
+     "c": "Effective duration",
+     "note": "FI-EO9",
+     "q": "What is the callable bond's effective duration?",
+     "choices": [
+      "0.44",
+      "0.87",
+      "1.75"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by 2 twice: (101.10 − 99.35) ÷ (4 × 0.01 × 100.28) = 0.44.",
+      "(101.10 − 99.35) ÷ (2 × 0.01 × 100.28) = 0.87.",
+      "This forgets the 2: (101.10 − 99.35) ÷ (0.01 × 100.28) = 1.75."
+     ]
+    },
+    {
+     "c": "Option cost",
+     "note": "FI-EO6",
+     "q": "For the similar bond, what is the cost of the call option?",
+     "choices": [
+      "−25 basis points",
+      "25 basis points",
+      "215 basis points"
+     ],
+     "answer": 1,
+     "why": [
+      "95 − 120 = −25 has the subtraction backwards. Option cost is negative for a putable bond.",
+      "The Z-spread includes pay for the option and the option-adjusted spread doesn't: 120 − 95 = 25 basis points.",
+      "120 + 95 = 215 adds the two spreads, but one already contains the other."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-02",
+   "topic": "fixed",
+   "title": "Protection on Garland Air",
+   "text": [
+    "Sofia Brandt buys $20 million of five-year credit default swap protection on Garland Air. The standard coupon is 5% and the market spread is 7%. The contract's duration is 4.",
+    "A month later the spread has widened to 8%.",
+    "A Garland bond with the same maturity has a credit spread of 8.5% on that day. Brandt can borrow cheaply."
+   ],
+   "questions": [
+    {
+     "c": "CDS upfront payment",
+     "note": "FI-CD6",
+     "q": "What is paid upfront when Brandt buys protection?",
+     "choices": [
+      "Brandt pays about $1.6 million",
+      "Brandt receives about $1.6 million",
+      "Brandt pays about $5.6 million"
+     ],
+     "answer": 0,
+     "why": [
+      "The coupon is too low for the risk, so the buyer makes it up: (0.07 − 0.05) × 4 × 20 = $1.6 million.",
+      "That would happen if the spread were below the coupon.",
+      "This uses the whole spread: 0.07 × 4 × 20 = $5.6 million. The coupon covers part of it."
+     ]
+    },
+    {
+     "c": "Quoting a CDS as a price",
+     "note": "FI-CD12",
+     "q": "How would Brandt's trade be quoted as a price?",
+     "choices": [
+      "92",
+      "98",
+      "108"
+     ],
+     "answer": 0,
+     "why": [
+      "100 − (0.07 − 0.05) × 4 × 100 = 92.",
+      "100 − 0.02 × 100 = 98 leaves out duration.",
+      "100 + 0.02 × 4 × 100 = 108 would mean the seller pays upfront."
+     ]
+    },
+    {
+     "c": "Gain on a CDS",
+     "note": "FI-CD7",
+     "q": "What is Brandt's gain after a month, ignoring the coupon?",
+     "choices": [
+      "About $0.2 million",
+      "About $2.4 million",
+      "About $0.8 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out duration: (0.08 − 0.07) × 20 = $0.2 million.",
+      "This measures from the coupon: (0.08 − 0.05) × 4 × 20 = $2.4 million. Part of that was paid for upfront.",
+      "(0.08 − 0.07) × 4 × 20 = $0.8 million."
+     ]
+    },
+    {
+     "c": "CDS-bond basis",
+     "note": "FI-CD11",
+     "q": "What trade would profit from the gap between the bond and the swap?",
+     "choices": [
+      "Buy the bond and sell protection",
+      "Buy the bond and buy protection",
+      "Sell the bond short and sell protection"
+     ],
+     "answer": 1,
+     "why": [
+      "Both of these take on Garland's credit risk. That is a bet, not an arbitrage.",
+      "The bond pays 8.5% for risk that costs 8% to insure. Buying both keeps the difference.",
+      "That suits a positive basis, where the swap spread is the larger one."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-03",
+   "topic": "fixed",
+   "title": "Altamont's convertible",
+   "text": [
+    "Altamont Robotics has a convertible bond that trades at $1,060. Each bond can be exchanged for 25 shares. The shares trade at $38. A similar bond that can't be converted would be worth $940.",
+    "The bond can't be called. Portfolio manager Ivan Petrov is comparing it with simply buying the shares.",
+    "He also asks what happens if Altamont's shares more than double."
+   ],
+   "questions": [
+    {
+     "c": "Minimum value of a convertible",
+     "note": "FI-EO16",
+     "q": "What is the minimum value of the convertible?",
+     "choices": [
+      "$940",
+      "$950",
+      "$1,060"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the straight value. An owner would do better to convert.",
+      "Take the higher of the conversion value, 25 × 38 = $950, and the straight value of $940.",
+      "This is the market price. It includes the value of waiting."
+     ]
+    },
+    {
+     "c": "Conversion premium",
+     "note": "FI-EO17",
+     "q": "What is the market conversion premium ratio?",
+     "choices": [
+      "10.4%",
+      "11.6%",
+      "12.8%"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by the conversion price: (42.40 − 38) ÷ 42.40 = 10.4%.",
+      "The conversion price is 1,060 ÷ 25 = $42.40. The premium is (42.40 − 38) ÷ 38 = 11.6%.",
+      "This compares price with straight value: 1,060 ÷ 940 − 1 = 12.8%. That is downside risk."
+     ]
+    },
+    {
+     "c": "Downside risk of a convertible",
+     "note": "FI-EO18",
+     "q": "Why might the 12.8% premium over straight value understate the downside?",
+     "choices": [
+      "The bond could be called at par",
+      "The conversion ratio falls with the share price",
+      "The straight value can fall too"
+     ],
+     "answer": 2,
+     "why": [
+      "The bond can't be called.",
+      "The ratio is fixed at 25 shares.",
+      "It drops if rates rise or if Altamont's credit weakens, so the floor isn't fixed."
+     ]
+    },
+    {
+     "c": "Convertible behavior",
+     "note": "FI-EO20",
+     "q": "How will the convertible behave if the shares rise to $80?",
+     "choices": [
+      "Much like the shares",
+      "Its price will stop rising",
+      "Much like a straight bond"
+     ],
+     "answer": 0,
+     "why": [
+      "Conversion is worth 25 × 80 = $2,000, far above the bond's straight value, so the shares drive the price.",
+      "Only a call would cap the gain, and there is none.",
+      "That happens when the share price is far below the conversion price."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-04",
+   "topic": "fixed",
+   "title": "Reading the curve",
+   "text": [
+    "Strategist Aisha Rahman sees a one-year spot rate of 3.1% and a two-year spot rate of 3.9%. She expects the one-year rate a year from now to be 4.2%.",
+    "She holds a bond fund with the key rate durations shown and expects the changes shown.",
+    "A colleague says: \"The curve slopes up, so the market must expect rates to rise.\" Rahman believes in liquidity preference theory."
+   ],
+   "tables": [
+    {
+     "title": "Bond fund",
+     "head": [
+      "Maturity",
+      "Key rate duration",
+      "Expected rate change"
+     ],
+     "rows": [
+      [
+       "2 years",
+       "0.5",
+       "+0.50%"
+      ],
+      [
+       "5 years",
+       "1.5",
+       "+0.20%"
+      ],
+      [
+       "10 years",
+       "4.0",
+       "−0.10%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Forward rate",
+     "note": "FI-TS1",
+     "q": "What one-year rate, one year from now, does the curve imply?",
+     "choices": [
+      "0.8%",
+      "3.5%",
+      "4.7%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is only the gap between them: 3.9% − 3.1% = 0.8%.",
+      "This averages the two spot rates: (3.1% + 3.9%) ÷ 2 = 3.5%.",
+      "1.039^2 ÷ 1.031 − 1 = 4.7%."
+     ]
+    },
+    {
+     "c": "Forward rates and active views",
+     "note": "FI-TS5",
+     "q": "What does Rahman's forecast suggest about the two-year bond?",
+     "choices": [
+      "It is cheap, so she should prefer it to a one-year bond",
+      "It is fairly priced, because the curve slopes up",
+      "It is expensive, so she should prefer a one-year bond"
+     ],
+     "answer": 0,
+     "why": [
+      "She expects a lower rate than the forward built into the price.",
+      "The slope alone says nothing. What matters is her forecast against the forward.",
+      "That would follow if she expected a rate above the forward."
+     ]
+    },
+    {
+     "c": "Key rate durations",
+     "note": "FI-TS16",
+     "q": "How much should the fund's price change?",
+     "choices": [
+      "−1.20%",
+      "−0.95%",
+      "−0.15%"
+     ],
+     "answer": 2,
+     "why": [
+      "This applies the average rise to the whole duration: −6.0 × 0.20% = −1.20%.",
+      "This treats all three changes as rises: −(0.5 × 0.50% + 1.5 × 0.20% + 4.0 × 0.10%) = −0.95%.",
+      "−(0.5 × 0.50% + 1.5 × 0.20% − 4.0 × 0.10%) = −0.15%."
+     ]
+    },
+    {
+     "c": "Liquidity preference",
+     "note": "FI-TS12",
+     "q": "How would Rahman answer her colleague?",
+     "choices": [
+      "Each maturity has its own supply and demand, so slope tells nothing",
+      "The curve could slope up even if rates are expected to stay flat",
+      "The curve shows only what the market expects"
+     ],
+     "answer": 1,
+     "why": [
+      "That is segmented markets theory.",
+      "Lenders want extra pay for longer maturities, which lifts the long end.",
+      "That is pure expectations theory."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-05",
+   "topic": "fixed",
+   "title": "What default risk costs",
+   "text": [
+    "Credit analyst Bram de Wit values a three-year zero-coupon bond with a face value of 100. The risk-free rate is 3% for every maturity. He assumes a hazard rate of 2% a year and a recovery rate of 40%.",
+    "For another bond, with a yield of 5.50% and a modified duration of 5, De Wit adjusts for possible rating changes. There is a 12% chance of a downgrade that widens the spread by 0.50%, and a 4% chance of an upgrade that narrows it by 0.25%.",
+    "De Wit is choosing between a structural and a reduced form model for a private company."
+   ],
+   "tables": [
+    {
+     "title": "Three-year bond",
+     "head": [
+      "Year",
+      "Expected exposure",
+      "Chance of default",
+      "Discount factor"
+     ],
+     "rows": [
+      [
+       "1",
+       "94.26",
+       "2.0000%",
+       "0.9709"
+      ],
+      [
+       "2",
+       "97.09",
+       "1.9600%",
+       "0.9426"
+      ],
+      [
+       "3",
+       "100.00",
+       "?",
+       "0.9151"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Hazard rate",
+     "note": "FI-CR3",
+     "q": "What is the chance of default in year 3, seen from today?",
+     "choices": [
+      "1.92%",
+      "2.00%",
+      "5.88%"
+     ],
+     "answer": 0,
+     "why": [
+      "The company must survive two years first: 0.02 × 0.98^2 = 1.92%.",
+      "This is the hazard rate, which assumes the company has already survived.",
+      "This is the chance of default at any time in three years: 1 − 0.98^3 = 5.88%."
+     ]
+    },
+    {
+     "c": "Credit valuation adjustment",
+     "note": "FI-CR2",
+     "q": "What is the credit valuation adjustment?",
+     "choices": [
+      "2.15",
+      "3.23",
+      "5.38"
+     ],
+     "answer": 1,
+     "why": [
+      "This multiplies by the recovery rate: 0.40 × (94.26 × 0.02 × 0.9709 + 97.09 × 0.0196 × 0.9426 + 100 × 0.019208 × 0.9151) = 2.15.",
+      "0.60 × (94.26 × 0.02 × 0.9709 + 97.09 × 0.0196 × 0.9426 + 100 × 0.019208 × 0.9151) = 3.23.",
+      "This assumes nothing is recovered: 94.26 × 0.02 × 0.9709 + 97.09 × 0.0196 × 0.9426 + 100 × 0.019208 × 0.9151 = 5.38."
+     ]
+    },
+    {
+     "c": "Rating migration",
+     "note": "FI-CR6",
+     "q": "What is the second bond's expected return after allowing for rating changes?",
+     "choices": [
+      "5.15%",
+      "5.25%",
+      "5.75%"
+     ],
+     "answer": 1,
+     "why": [
+      "This treats the upgrade as a loss too: 5.50% − 5 × (0.12 × 0.50% + 0.04 × 0.25%) = 5.15%.",
+      "5.50% − 5 × (0.12 × 0.50% − 0.04 × 0.25%) = 5.25%.",
+      "This adds the adjustment: 5.50% + 5 × (0.12 × 0.50% − 0.04 × 0.25%) = 5.75%."
+     ]
+    },
+    {
+     "c": "Structural and reduced form models",
+     "note": "FI-CR10",
+     "q": "What is a main advantage of the reduced form model?",
+     "choices": [
+      "It treats equity as a call option on the company's assets",
+      "It explains why a company defaults",
+      "It uses data that can be observed"
+     ],
+     "answer": 2,
+     "why": [
+      "That is how a structural model works.",
+      "That is the strength of a structural model.",
+      "Default arrives at a rate tied to things like the economy and company ratios. The value of company assets isn't needed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-06",
+   "topic": "fixed",
+   "title": "Spot rates from par bonds",
+   "text": [
+    "Analyst Greta Olsson works from government par bonds with yearly coupons. The one-year par rate is 2.50% and the two-year par rate is 3.50%.",
+    "She notes that spot rates rise with maturity.",
+    "The three-month interbank rate is 4.60% and the three-month Treasury bill rate is 4.10%. A year ago the gap between them was 0.20%.",
+    "A trainee buys a five-year bond yielding 5% and says that she will earn 5% a year if she sells it after two years."
+   ],
+   "questions": [
+    {
+     "c": "Bootstrapping spot rates",
+     "note": "FI-TS3",
+     "q": "What is the two-year spot rate?",
+     "choices": [
+      "3.50%",
+      "3.52%",
+      "4.55%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the par rate. With an upward-sloping curve, the spot rate is slightly higher.",
+      "The first coupon is worth 3.50 ÷ 1.025 = 3.4146. So the rate is (103.50 ÷ (100 − 3.4146))^0.5 − 1 = 3.52%.",
+      "This is the one-year rate one year from now: 1.0352^2 ÷ 1.025 − 1 = 4.55%. It isn't a two-year rate."
+     ]
+    },
+    {
+     "c": "Forwards and the spot curve",
+     "note": "FI-TS2",
+     "q": "How do forward rates compare with spot rates here?",
+     "choices": [
+      "They are equal",
+      "Forwards are below spots",
+      "Forwards are above spots"
+     ],
+     "answer": 2,
+     "why": [
+      "That happens only when the curve is flat.",
+      "That happens when the curve slopes down.",
+      "Each longer spot rate averages in a higher forward rate, which pulls it up."
+     ]
+    },
+    {
+     "c": "TED spread",
+     "note": "FI-TS10",
+     "q": "What does the change in the interbank spread suggest?",
+     "choices": [
+      "More worry about banks",
+      "Less worry about banks",
+      "Higher expected inflation"
+     ],
+     "answer": 0,
+     "why": [
+      "The TED spread is 4.60% − 4.10% = 0.50%, up from 0.20%.",
+      "The spread would have narrowed.",
+      "Inflation would lift both rates. This is a gap between them."
+     ]
+    },
+    {
+     "c": "Yield and realized return",
+     "note": "FI-TS7",
+     "q": "What is wrong with the trainee's claim?",
+     "choices": [
+      "Her return depends on yields when she sells",
+      "She will earn more than 5%, because the bond gets shorter",
+      "A bond's yield is never earned"
+     ],
+     "answer": 0,
+     "why": [
+      "The yield is earned only by holding to maturity, being paid in full and reinvesting coupons at that yield.",
+      "That depends on what yields do in the next two years.",
+      "It is, when those three conditions hold."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-07",
+   "topic": "fixed",
+   "title": "Merton at the refinery",
+   "text": [
+    "Credit analyst Paolo Reni uses a structural model for Calder Refining. Its assets are worth $500 million. It has one zero-coupon debt of $400 million due in a year. If that debt were free of risk, it would be worth $385 million today. A put on the company's assets with a strike of $400 million is worth $25 million.",
+    "Another issuer has a one-year default probability of 2% and a recovery rate of 40%.",
+    "Reni expects the economy to weaken.",
+    "A third issuer is close to bankruptcy. Its bonds all trade near 30, whatever their maturity."
+   ],
+   "questions": [
+    {
+     "c": "Risky debt in a structural model",
+     "note": "FI-CR8",
+     "q": "What is Calder's debt worth?",
+     "choices": [
+      "$360 million",
+      "$385 million",
+      "$410 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Lenders have in effect sold a put on the assets: 385 − 25 = $360 million.",
+      "This ignores the risk of default.",
+      "This adds the put: 385 + 25 = $410 million. Lenders are short this option, not long."
+     ]
+    },
+    {
+     "c": "Equity as a call option",
+     "note": "FI-CR8",
+     "q": "What is Calder's equity worth?",
+     "choices": [
+      "$100 million",
+      "$115 million",
+      "$140 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This subtracts the face value of the debt: 500 − 400 = $100 million.",
+      "This subtracts the value of risk-free debt: 500 − 385 = $115 million.",
+      "Equity is what is left of the assets: 500 − 360 = $140 million. It behaves like a call on them."
+     ]
+    },
+    {
+     "c": "Approximate credit spread",
+     "note": "FI-CR4",
+     "q": "About what credit spread should the second issuer pay?",
+     "choices": [
+      "0.8%",
+      "1.2%",
+      "2.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses the recovery rate: 0.02 × 0.40 = 0.8%.",
+      "0.02 × (1 − 0.40) = 1.2%.",
+      "This assumes nothing is recovered."
+     ]
+    },
+    {
+     "c": "Spread curves in distress",
+     "note": "FI-CR13",
+     "q": "What does the third issuer's credit spread curve say?",
+     "choices": [
+      "The market expects a quick recovery",
+      "Very little, because prices reflect recovery",
+      "Default risk falls steadily with time"
+     ],
+     "answer": 1,
+     "why": [
+      "Prices near 30 at every maturity say the opposite.",
+      "All the bonds expect the same payout in bankruptcy, so maturity hardly matters.",
+      "The curve may look inverted, but only because equal prices give short bonds huge yields."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-08",
+   "topic": "fixed",
+   "title": "Choosing a rate model",
+   "text": [
+    "Quant developer Sana Iqbal builds a binomial tree of one-year rates for pricing bonds. She sets the rates so that the tree gives back today's government bond prices.",
+    "Her colleague values the same option-free bond by discounting along each path of the tree and averaging.",
+    "For a study of how rates behave over decades, Iqbal wants rates to drift back to an average. She accepts that they may go below zero.",
+    "She also compares three bonds with the same coupon and maturity: straight, callable and putable. Rates have just fallen sharply."
+   ],
+   "questions": [
+    {
+     "c": "Calibration",
+     "note": "FI-AF4",
+     "q": "Why does Iqbal fit the tree to government bond prices?",
+     "choices": [
+      "So that volatility drops to zero",
+      "So that it predicts future rates",
+      "So that it is free of arbitrage against them"
+     ],
+     "answer": 2,
+     "why": [
+      "Volatility is an input that she chooses.",
+      "The tree isn't a forecast. It is built to match today's prices.",
+      "A tree that misprices known bonds can't be trusted for others."
+     ]
+    },
+    {
+     "c": "Pathwise valuation",
+     "note": "FI-AF7",
+     "q": "How should the colleague's answer compare with backward induction?",
+     "choices": [
+      "It should be the same",
+      "It should be lower, because averages smooth out gains",
+      "It should be higher, because it uses more paths"
+     ],
+     "answer": 0,
+     "why": [
+      "Both use the same rates and cash flows, only in a different order.",
+      "The average is just what backward induction works out step by step.",
+      "Backward induction covers the same paths."
+     ]
+    },
+    {
+     "c": "Vasicek model",
+     "note": "FI-AF9",
+     "q": "Which model suits the long-run study?",
+     "choices": [
+      "Ho-Lee",
+      "Vasicek",
+      "Black-Derman-Toy"
+     ],
+     "answer": 1,
+     "why": [
+      "It has no pull toward an average.",
+      "Rates pull back to an average, and constant volatility lets them go negative.",
+      "Its rates can't fall below zero, and it is built to fit today's prices."
+     ]
+    },
+    {
+     "c": "Duration when rates fall",
+     "note": "FI-EO11",
+     "q": "Which bond's duration has shortened the most?",
+     "choices": [
+      "The straight bond's",
+      "The putable bond's",
+      "The callable bond's"
+     ],
+     "answer": 2,
+     "why": [
+      "With no option, falling rates lengthen its duration slightly.",
+      "A putable bond's duration shortens when rates rise.",
+      "A call is now likely, so its price can't rise much further."
+     ]
+    }
+   ]
+  }
+ ]
+}

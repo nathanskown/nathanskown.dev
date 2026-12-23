@@ -1,0 +1,867 @@
+{
+ "topic": "fsa",
+ "sets": [
+  {
+   "id": "fsa-01",
+   "topic": "fsa",
+   "title": "Harlow buys into Brightwell",
+   "text": [
+    "Harlow Foods paid $90 million for 30% of the voting shares of Brightwell Packaging on January 1. Harlow has two of Brightwell's seven board seats and takes part in its planning.",
+    "On that date Brightwell's net assets had a book value of $220 million. Its equipment was worth $40 million more than book value and had 10 years of life left. Both companies use straight-line depreciation and pay no tax.",
+    "During the year Brightwell sold packaging to Harlow at a profit of $4 million. Half of it was still in Harlow's inventory at year end."
+   ],
+   "tables": [
+    {
+     "title": "Brightwell, first year, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "50"
+      ],
+      [
+       "Dividends paid",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Equity method goodwill",
+     "note": "FSA-IC3",
+     "q": "How much goodwill is included in Harlow's investment at purchase?",
+     "choices": [
+      "$12 million",
+      "$24 million",
+      "$36 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Harlow paid 90 − 0.30 × (220 + 40) = $12 million more than its share of net assets at fair value.",
+      "This uses book value alone: 90 − 0.30 × 220 = $24 million. Part of that excess belongs to the equipment.",
+      "This takes the equipment gain off book value: 90 − 0.30 × (220 − 40) = $36 million. The gain should be added."
+     ]
+    },
+    {
+     "c": "Equity income",
+     "note": "FSA-IC3",
+     "q": "Ignoring the packaging sale, how much equity income should Harlow report?",
+     "choices": [
+      "$11.0 million",
+      "$13.8 million",
+      "$15.0 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This charges all of the extra depreciation: 0.30 × 50 − 40 ÷ 10 = $11.0 million. Harlow bears only 30% of it.",
+      "Take the share of profit less extra depreciation on the equipment: 0.30 × 50 − 0.30 × 40 ÷ 10 = $13.8 million.",
+      "This is only the share of profit: 0.30 × 50 = $15.0 million. It leaves out the extra depreciation."
+     ]
+    },
+    {
+     "c": "Equity method carrying amount",
+     "note": "FSA-IC2",
+     "q": "Ignoring the packaging sale, what is the investment's carrying amount at year end?",
+     "choices": [
+      "$97.8 million",
+      "$99.0 million",
+      "$103.8 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Add equity income and subtract dividends received: 90 + 13.8 − 0.30 × 20 = $97.8 million.",
+      "This leaves out the extra depreciation: 90 + 15 − 0.30 × 20 = $99.0 million.",
+      "This leaves out dividends: 90 + 13.8 = $103.8 million. Dividends reduce the investment."
+     ]
+    },
+    {
+     "c": "Profit on trades with an associate",
+     "note": "FSA-IC6",
+     "q": "By how much does the packaging sale reduce Harlow's equity income?",
+     "choices": [
+      "$0.6 million",
+      "$1.2 million",
+      "$2.0 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Remove Harlow's share of the profit on goods still unsold: 0.30 × 4 × 0.50 = $0.6 million.",
+      "This removes the profit on all the goods: 0.30 × 4 = $1.2 million. Half have already been sold on.",
+      "This removes all the unsold profit: 4 × 0.50 = $2.0 million. Only Harlow's 30% share is removed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-02",
+   "topic": "fsa",
+   "title": "Dunmore's pension plan",
+   "text": [
+    "Dunmore Rail reports under IFRS and runs a defined benefit pension plan for its drivers. The discount rate at the start of the year was 5%. Dunmore's actuary expected plan assets to return 7%.",
+    "An analyst wants to know how the plan affected the accounts, and how much of the cost reached profit or loss."
+   ],
+   "tables": [
+    {
+     "title": "Pension plan, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Opening obligation",
+       "800"
+      ],
+      [
+       "Opening plan assets",
+       "720"
+      ],
+      [
+       "Current service cost",
+       "40"
+      ],
+      [
+       "Actuarial loss on the obligation",
+       "25"
+      ],
+      [
+       "Benefits paid",
+       "50"
+      ],
+      [
+       "Actual return on plan assets",
+       "30"
+      ],
+      [
+       "Employer contributions",
+       "60"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Pension obligation roll-forward",
+     "note": "FSA-EC2",
+     "q": "What is the closing pension obligation?",
+     "choices": [
+      "$830 million",
+      "$855 million",
+      "$905 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the actuarial loss: 800 + 40 + 40 − 50 = $830 million.",
+      "Interest is 0.05 × 800 = $40 million. So the obligation is 800 + 40 + 40 + 25 − 50 = $855 million.",
+      "This leaves out benefits paid: 800 + 40 + 40 + 25 = $905 million."
+     ]
+    },
+    {
+     "c": "Funded status",
+     "note": "FSA-EC1",
+     "q": "What is the funded status at year end?",
+     "choices": [
+      "A deficit of $95 million",
+      "A deficit of $80 million",
+      "A deficit of $45 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Closing assets are 720 + 30 + 60 − 50 = $760 million. Less the obligation, that is 760 − 855 = −$95 million.",
+      "This is the opening position: 720 − 800 = −$80 million.",
+      "This forgets that benefits come out of plan assets: 720 + 30 + 60 − 855 = −$45 million."
+     ]
+    },
+    {
+     "c": "Pension cost under IFRS",
+     "note": "FSA-EC5",
+     "q": "How much pension cost goes to profit or loss?",
+     "choices": [
+      "$29.6 million",
+      "$44.0 million",
+      "$80.0 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the US GAAP way, with expected return on assets: 40 + 40 − 0.07 × 720 = $29.6 million.",
+      "Service cost plus net interest on the opening deficit: 40 + 0.05 × (800 − 720) = $44.0 million.",
+      "This gives no credit for the plan assets: 40 + 0.05 × 800 = $80.0 million."
+     ]
+    },
+    {
+     "c": "Total pension cost",
+     "note": "FSA-EC4",
+     "q": "What is the total pension cost for the year, including other comprehensive income?",
+     "choices": [
+      "$45 million",
+      "$75 million",
+      "$105 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This subtracts the change instead of adding it: 60 − 15 = $45 million.",
+      "The deficit grew by 95 − 80 = $15 million even after contributions. Total cost is 60 + 15 = $75 million.",
+      "This leaves out the return on assets: 40 + 40 + 25 = $105 million."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-03",
+   "topic": "fsa",
+   "title": "Orrin's subsidiary abroad",
+   "text": [
+    "Orrin Tools, a US company, owns a subsidiary that keeps its books in crowns. The crown was worth $0.42 at the start of the year and $0.50 at the end. The average rate was $0.46.",
+    "The subsidiary's inventory was bought when the crown was worth $0.45, and its fixed assets when it was worth $0.40.",
+    "Orrin has not decided which method to use. Its controller describes the subsidiary: \"It sets its own prices, sells to local customers and borrows from local banks.\""
+   ],
+   "tables": [
+    {
+     "title": "Subsidiary at year end, millions of crowns",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Cash and receivables",
+       "300"
+      ],
+      [
+       "Inventory, at cost",
+       "200"
+      ],
+      [
+       "Fixed assets, at cost less depreciation",
+       "500"
+      ],
+      [
+       "Payables",
+       "250"
+      ],
+      [
+       "Long-term debt",
+       "350"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Choosing the translation method",
+     "note": "FSA-MN2",
+     "q": "Based on the controller's description, which method should Orrin use?",
+     "choices": [
+      "Current rate method, because the crown is the functional currency",
+      "Temporal method, because Orrin reports in dollars",
+      "Temporal method, because the crown moved a lot during the year"
+     ],
+     "answer": 0,
+     "why": [
+      "Local prices, customers and lenders all point to the crown.",
+      "The parent's currency matters only if it is also the subsidiary's functional currency. Here it isn't.",
+      "A currency's moves don't decide the method. Only very high inflation would."
+     ]
+    },
+    {
+     "c": "Temporal method assets",
+     "note": "FSA-MN4",
+     "q": "What are the subsidiary's total assets in dollars under the temporal method?",
+     "choices": [
+      "$440 million",
+      "$460 million",
+      "$500 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Cash and receivables use today's rate and the rest use their own dates: 300 × 0.50 + 200 × 0.45 + 500 × 0.40 = $440 million.",
+      "This uses the average rate, which is for income: 1,000 × 0.46 = $460 million.",
+      "This is the current rate method: 1,000 × 0.50 = $500 million."
+     ]
+    },
+    {
+     "c": "Translation exposure",
+     "note": "FSA-MN6",
+     "q": "How does the crown's rise affect Orrin's accounts under the temporal method?",
+     "choices": [
+      "A gain in other comprehensive income",
+      "A gain in net income",
+      "A loss in net income"
+     ],
+     "answer": 2,
+     "why": [
+      "That is the current rate method, where exposure is net assets.",
+      "A gain would need more monetary assets than monetary liabilities.",
+      "The subsidiary owes more money than it holds: 300 − 250 − 350 = −300 million crowns. Net liabilities lose when the currency rises."
+     ]
+    },
+    {
+     "c": "Ratios after translation",
+     "note": "FSA-MN7",
+     "q": "Under the current rate method, which ratio keeps its value in crowns?",
+     "choices": [
+      "Total asset turnover",
+      "Return on equity",
+      "Current ratio"
+     ],
+     "answer": 2,
+     "why": [
+      "Sales use the average rate and assets the closing rate, so the ratio changes.",
+      "Income uses the average rate and equity comes from the balance sheet, so the ratio changes.",
+      "Both parts come from the balance sheet and use the same closing rate."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-04",
+   "topic": "fsa",
+   "title": "Checking on Kestrel Bank",
+   "text": [
+    "Analyst Dana Ruiz reviews Kestrel Bank after a year of fast lending. The bank's chief executive says Kestrel is \"as safe as ever.\"",
+    "Ruiz uses allowance divided by nonperforming loans to measure cushion against bad loans."
+   ],
+   "tables": [
+    {
+     "title": "Kestrel Bank, $ millions",
+     "head": [
+      "Item",
+      "This year",
+      "Last year"
+     ],
+     "rows": [
+      [
+       "Interest income",
+       "540",
+       "480"
+      ],
+      [
+       "Interest expense",
+       "220",
+       "170"
+      ],
+      [
+       "Average earning assets",
+       "10,000",
+       "9,000"
+      ],
+      [
+       "Noninterest income",
+       "80",
+       "85"
+      ],
+      [
+       "Noninterest expense",
+       "260",
+       "240"
+      ],
+      [
+       "Allowance for loan losses",
+       "80",
+       "90"
+      ],
+      [
+       "Nonperforming loans",
+       "200",
+       "120"
+      ],
+      [
+       "High-quality liquid assets",
+       "1,500",
+       "1,450"
+      ],
+      [
+       "Net cash outflows in a 30-day stress",
+       "1,250",
+       "1,100"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Net interest margin",
+     "note": "FSA-FI5",
+     "q": "What is this year's net interest margin?",
+     "choices": [
+      "3.2%",
+      "4.0%",
+      "5.4%"
+     ],
+     "answer": 0,
+     "why": [
+      "(540 − 220) ÷ 10,000 = 3.2%.",
+      "This adds noninterest income: (540 − 220 + 80) ÷ 10,000 = 4.0%.",
+      "This leaves out interest expense: 540 ÷ 10,000 = 5.4%."
+     ]
+    },
+    {
+     "c": "Efficiency ratio",
+     "note": "FSA-FI5",
+     "q": "What is this year's efficiency ratio?",
+     "choices": [
+      "41.9%",
+      "65.0%",
+      "81.3%"
+     ],
+     "answer": 1,
+     "why": [
+      "This doesn't take off interest expense: 260 ÷ (540 + 80) = 41.9%.",
+      "260 ÷ (540 − 220 + 80) = 65.0%. Lower would be better.",
+      "This leaves out noninterest income: 260 ÷ (540 − 220) = 81.3%."
+     ]
+    },
+    {
+     "c": "Allowance coverage",
+     "note": "FSA-FI8",
+     "q": "What does Ruiz's measure say about the chief executive's claim?",
+     "choices": [
+      "Coverage is steady, because the allowance hardly changed",
+      "Coverage rose, so there is more cushion",
+      "Coverage fell, so there is less cushion"
+     ],
+     "answer": 2,
+     "why": [
+      "The allowance has to be compared with bad loans, and those rose from 120 to 200.",
+      "This reads the ratio upside down. 200 ÷ 80 = 2.5 is bad loans for each dollar set aside.",
+      "It went from 90 ÷ 120 = 75% to 80 ÷ 200 = 40%. Bad loans grew while the allowance shrank."
+     ]
+    },
+    {
+     "c": "Liquidity coverage ratio",
+     "note": "FSA-FI3",
+     "q": "Does Kestrel meet the Basel III liquidity coverage minimum this year?",
+     "choices": [
+      "Yes, its ratio is above 100%",
+      "No, its ratio is below 100%",
+      "It can't be judged without risk-weighted assets"
+     ],
+     "answer": 0,
+     "why": [
+      "1,500 ÷ 1,250 = 120%, and the minimum is 100%.",
+      "1,250 ÷ 1,500 = 83% has the ratio upside down.",
+      "Those are used for capital ratios. This one compares liquid assets with cash outflows."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-05",
+   "topic": "fsa",
+   "title": "Marlow's rising profit",
+   "text": [
+    "Marlow Fitness reported its best profit ever. Analyst Sam Okoro wants to know how much of it is backed by cash.",
+    "For the cash flow version of the accruals ratio, Okoro subtracts both operating and investing cash flow from net income. Marlow's peers have accruals ratios near 5%.",
+    "Okoro also calculates a Beneish M-score of −1.50 with the eight-variable model. He uses a cutoff of −1.78."
+   ],
+   "tables": [
+    {
+     "title": "Marlow Fitness, $ millions",
+     "head": [
+      "Item",
+      "This year",
+      "Last year"
+     ],
+     "rows": [
+      [
+       "Total assets",
+       "1,100",
+       "900"
+      ],
+      [
+       "Cash and short-term investments",
+       "90",
+       "100"
+      ],
+      [
+       "Total liabilities",
+       "600",
+       "500"
+      ],
+      [
+       "Total debt",
+       "380",
+       "300"
+      ],
+      [
+       "Net income",
+       "95",
+       "70"
+      ],
+      [
+       "Cash flow from operations",
+       "20",
+       "65"
+      ],
+      [
+       "Cash flow from investing",
+       "−130",
+       "−60"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Balance sheet accruals ratio",
+     "note": "FSA-QR2",
+     "q": "What is Marlow's balance sheet accruals ratio?",
+     "choices": [
+      "24.1%",
+      "27.3%",
+      "31.7%"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by the closing figure instead of the average: (790 − 600) ÷ 790 = 24.1%.",
+      "Net operating assets are (1,100 − 90) − (600 − 380) = 790, up from (900 − 100) − (500 − 300) = 600. The average is (790 + 600) ÷ 2 = 695, so the ratio is (790 − 600) ÷ 695 = 27.3%.",
+      "This divides by the opening figure instead of the average: (790 − 600) ÷ 600 = 31.7%."
+     ]
+    },
+    {
+     "c": "Cash flow accruals ratio",
+     "note": "FSA-QR3",
+     "q": "What is Marlow's cash flow accruals ratio?",
+     "choices": [
+      "−7.9%",
+      "10.8%",
+      "29.5%"
+     ],
+     "answer": 2,
+     "why": [
+      "This gets the sign of investing cash flow wrong: (95 − 20 − 130) ÷ 695 = −7.9%.",
+      "This leaves out investing cash flow: (95 − 20) ÷ 695 = 10.8%. Okoro's version includes it.",
+      "(95 − 20 + 130) ÷ 695 = 29.5%. Subtracting negative investing cash flow adds it."
+     ]
+    },
+    {
+     "c": "Accruals and persistence",
+     "note": "FSA-QR4",
+     "q": "What do the accruals ratios suggest?",
+     "choices": [
+      "Marlow's profit is likely to fade faster than its peers'",
+      "Marlow's cash flow is likely to match its profit next year",
+      "Marlow's profit is of higher quality than its peers'"
+     ],
+     "answer": 0,
+     "why": [
+      "Both ratios are far above 5%. Profit built on accruals lasts less than profit backed by cash.",
+      "Nothing here suggests that. Operating cash flow fell while profit rose.",
+      "High accruals point the other way: less of the profit has arrived as cash."
+     ]
+    },
+    {
+     "c": "Beneish M-score",
+     "note": "FSA-QR5",
+     "q": "How should Okoro read the M-score?",
+     "choices": [
+      "Manipulation is less likely, because −1.50 is below the cutoff",
+      "Manipulation is more likely, because −1.50 is above the cutoff",
+      "Manipulation is less likely, because the score is negative"
+     ],
+     "answer": 1,
+     "why": [
+      "−1.50 is above −1.78, not below it.",
+      "A higher, less negative score is worse. It is a warning, not proof.",
+      "Most scores are negative. What matters is which side of the cutoff it falls on."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-06",
+   "topic": "fsa",
+   "title": "Three stakes at Belcourt",
+   "text": [
+    "Belcourt Group reports under IFRS and holds three stakes. It owns 18% of Torrance Mills, has a seat on its board and supplies most of its technology. It shares control of Kinver Port equally with a rival through a separate company, and each side has rights only to the net assets. It owns 80% of Ashby Tools.",
+    "The Torrance stake is carried at $12 million. Torrance has just lost $100 million. Belcourt has made no promise to support it.",
+    "Ashby has sales of $400 million and net income of $30 million. Before counting Ashby, Belcourt has sales of $600 million and net income of $90 million."
+   ],
+   "questions": [
+    {
+     "c": "Choosing the accounting method",
+     "note": "FSA-IC1",
+     "q": "How should Belcourt account for Torrance?",
+     "choices": [
+      "Equity method",
+      "Full consolidation",
+      "As a financial asset at fair value"
+     ],
+     "answer": 0,
+     "why": [
+      "The board seat and the technology give it significant influence, even below 20%.",
+      "That needs control. Belcourt can sway Torrance but not run it.",
+      "That suits a stake with little influence. The 20% line is only a presumption."
+     ]
+    },
+    {
+     "c": "Losses beyond the investment",
+     "note": "FSA-IC4",
+     "q": "How much of Torrance's loss does Belcourt record?",
+     "choices": [
+      "$0",
+      "$12 million",
+      "$18 million"
+     ],
+     "answer": 1,
+     "why": [
+      "Under the equity method, the investor records its share of losses until nothing is left.",
+      "Its share is 0.18 × 100 = $18 million, but losses stop when the investment reaches zero.",
+      "This is the full share, 0.18 × 100 = $18 million. It would apply if Belcourt had promised further support."
+     ]
+    },
+    {
+     "c": "Joint ventures",
+     "note": "FSA-IC1",
+     "q": "How should Belcourt account for Kinver Port?",
+     "choices": [
+      "Its own share of each asset and liability",
+      "Full consolidation",
+      "Equity method"
+     ],
+     "answer": 2,
+     "why": [
+      "That is for a joint operation, where partners have rights to the assets themselves.",
+      "Neither partner controls the port alone.",
+      "The partners have rights to net assets, so it is a joint venture."
+     ]
+    },
+    {
+     "c": "Equity method or consolidation",
+     "note": "FSA-IC17",
+     "q": "What is Belcourt's net margin with Ashby consolidated, using net income to Belcourt's owners?",
+     "choices": [
+      "11.4%",
+      "12.4%",
+      "19.0%"
+     ],
+     "answer": 0,
+     "why": [
+      "(90 + 0.80 × 30) ÷ (600 + 400) = 11.4%. All of Ashby's sales are included.",
+      "This takes only 80% of Ashby's sales: (90 + 24) ÷ (600 + 320) = 12.4%. Consolidation adds all of them.",
+      "This is the margin under the equity method: (90 + 0.80 × 30) ÷ 600 = 19.0%. Net income is the same, but Ashby's sales are left out."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-07",
+   "topic": "fsa",
+   "title": "Distress and disguise at Corbel",
+   "text": [
+    "Analyst Nina Hartog studies Corbel Castings, a listed manufacturer. She uses the original Altman Z-score, with weights of 1.2, 1.4, 3.3, 0.6 and 1.0 for the five ratios in the order shown.",
+    "Corbel reports under US GAAP and puts the whole cost of its pension plan in operating income. That cost is $30 million: $22 million of service cost and $8 million of other parts.",
+    "Hartog also wants to adjust Corbel's enterprise value for its pension plan. The plan has an obligation of $300 million and assets of $240 million. The tax rate is 25%."
+   ],
+   "tables": [
+    {
+     "title": "Altman ratios",
+     "head": [
+      "Ratio",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Working capital ÷ total assets",
+       "0.10"
+      ],
+      [
+       "Retained earnings ÷ total assets",
+       "0.15"
+      ],
+      [
+       "EBIT ÷ total assets",
+       "0.08"
+      ],
+      [
+       "Market equity ÷ total liabilities",
+       "0.50"
+      ],
+      [
+       "Sales ÷ total assets",
+       "0.70"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Altman Z-score",
+     "note": "FSA-QR6",
+     "q": "What is Corbel's Z-score?",
+     "choices": [
+      "0.89",
+      "1.53",
+      "1.59"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out sales: 1.2 × 0.10 + 1.4 × 0.15 + 3.3 × 0.08 + 0.6 × 0.50 = 0.89.",
+      "This adds the ratios with no weights: 0.10 + 0.15 + 0.08 + 0.50 + 0.70 = 1.53.",
+      "1.2 × 0.10 + 1.4 × 0.15 + 3.3 × 0.08 + 0.6 × 0.50 + 1.0 × 0.70 = 1.59."
+     ]
+    },
+    {
+     "c": "Reading a Z-score",
+     "note": "FSA-QR6",
+     "q": "How should Hartog read that score?",
+     "choices": [
+      "Corbel looks safe",
+      "Corbel looks distressed",
+      "Corbel falls in the gray zone"
+     ],
+     "answer": 1,
+     "why": [
+      "That takes a score above 2.99.",
+      "The score is below 1.81. For this measure, higher is safer.",
+      "The gray zone runs from 1.81 to 2.99."
+     ]
+    },
+    {
+     "c": "Presenting pension cost",
+     "note": "FSA-EC8",
+     "q": "What is wrong with where Corbel puts its pension cost?",
+     "choices": [
+      "Only the service cost belongs in operating income",
+      "None of it belongs in operating income",
+      "Nothing, because all of it relates to staff"
+     ],
+     "answer": 0,
+     "why": [
+      "Under US GAAP the other $8 million goes below operating income.",
+      "Service cost does. It is pay for this year's work.",
+      "Interest and asset returns are about financing the plan."
+     ]
+    },
+    {
+     "c": "Pension deficit as debt",
+     "note": "FSA-IN4",
+     "q": "After tax, how much debt should Hartog add for the plan?",
+     "choices": [
+      "$45 million",
+      "$60 million",
+      "$225 million"
+     ],
+     "answer": 0,
+     "why": [
+      "(300 − 240) × (1 − 0.25) = $45 million. Contributions will be tax deductible.",
+      "This is the deficit before tax: 300 − 240 = $60 million.",
+      "This ignores the plan's assets: 300 × (1 − 0.25) = $225 million."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-08",
+   "topic": "fsa",
+   "title": "A bank and an insurer",
+   "text": [
+    "Regulator Elsa Brandvold reviews Tarrant Bank. Its figures are in the table. Assume that Basel III minimums apply with no buffers.",
+    "Tarrant's funding gap worries her more. It has $940 million of available stable funding and needs $1,000 million.",
+    "She then turns to Morrow Insurance, a property insurer. Its combined ratio is 97.0%. It paid $27 million of dividends to policyholders on net premiums earned of $900 million.",
+    "Tarrant also owns bonds that it classifies as available for sale under US GAAP. Their fair value fell this year."
+   ],
+   "tables": [
+    {
+     "title": "Tarrant Bank, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Common equity Tier 1",
+       "50"
+      ],
+      [
+       "Other Tier 1 capital",
+       "5"
+      ],
+      [
+       "Tier 2 capital",
+       "30"
+      ],
+      [
+       "Total assets",
+       "1,600"
+      ],
+      [
+       "Risk-weighted assets",
+       "1,000"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Basel capital ratios",
+     "note": "FSA-FI2",
+     "q": "Which Basel III minimum does Tarrant miss?",
+     "choices": [
+      "Common equity Tier 1",
+      "Total capital",
+      "Tier 1 capital"
+     ],
+     "answer": 2,
+     "why": [
+      "50 ÷ 1,000 = 5.0%, above the 4.5% minimum.",
+      "(50 + 5 + 30) ÷ 1,000 = 8.5%, above the 8% minimum.",
+      "(50 + 5) ÷ 1,000 = 5.5%, below the 6% minimum."
+     ]
+    },
+    {
+     "c": "Net stable funding ratio",
+     "note": "FSA-FI4",
+     "q": "What is Tarrant's net stable funding ratio?",
+     "choices": [
+      "59%, below the minimum",
+      "94%, below the minimum",
+      "106%, above the minimum"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by total assets: 940 ÷ 1,600 = 59%.",
+      "940 ÷ 1,000 = 94%. It needs at least 100%.",
+      "This has the ratio upside down: 1,000 ÷ 940 = 106%."
+     ]
+    },
+    {
+     "c": "Combined ratio after dividends",
+     "note": "FSA-FI7",
+     "q": "What is Morrow's combined ratio after dividends?",
+     "choices": [
+      "94.0%",
+      "97.0%",
+      "100.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This subtracts the dividends: 0.970 − 27 ÷ 900 = 94.0%. They are a cost.",
+      "This leaves the dividends out.",
+      "0.970 + 27 ÷ 900 = 100.0%. Dividends to policyholders use up its underwriting profit."
+     ]
+    },
+    {
+     "c": "Available-for-sale bonds",
+     "note": "FSA-IC9",
+     "q": "Where does the fall in Tarrant's bonds show up?",
+     "choices": [
+      "Nowhere until sale",
+      "Other comprehensive income",
+      "Net income"
+     ],
+     "answer": 1,
+     "why": [
+      "That is close to how held-to-maturity bonds work. These are carried at fair value.",
+      "That is where fair value changes on available-for-sale debt go.",
+      "That is for trading securities."
+     ]
+    }
+   ]
+  }
+ ]
+}

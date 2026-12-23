@@ -1,0 +1,429 @@
+{
+ "topic": "alts",
+ "sets": [
+  {
+   "id": "alts-01",
+   "topic": "alts",
+   "title": "Valuing Calder Office REIT",
+   "text": [
+    "Mei Tanaka values Calder, a REIT that owns office buildings. She expects cash net operating income of $84 million next year and uses a cap rate of 7%.",
+    "Calder trades at $21.25 a share and has 40 million shares.",
+    "A colleague says: \"Just buy buildings directly. The private property index is far less volatile than REIT shares, so direct ownership is safer.\" That index is based on appraisals."
+   ],
+   "tables": [
+    {
+     "title": "Calder, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Other assets",
+       "60"
+      ],
+      [
+       "Debt",
+       "500"
+      ],
+      [
+       "Other liabilities",
+       "40"
+      ],
+      [
+       "Net income",
+       "40"
+      ],
+      [
+       "Property depreciation",
+       "52"
+      ],
+      [
+       "Gains on property sales",
+       "8"
+      ],
+      [
+       "Recurring capital spending and leasing costs",
+       "12"
+      ],
+      [
+       "Straight-line rent adjustment",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "NAV per share",
+     "note": "AI-RT3",
+     "q": "What is Calder's net asset value per share?",
+     "choices": [
+      "$16.50",
+      "$18.00",
+      "$19.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out other assets: (1,200 − 500 − 40) ÷ 40 = $16.50.",
+      "The property is worth 84 ÷ 0.07 = $1,200 million. So NAV is (1,200 + 60 − 500 − 40) ÷ 40 = $18.00.",
+      "This leaves out other liabilities: (1,200 + 60 − 500) ÷ 40 = $19.00."
+     ]
+    },
+    {
+     "c": "AFFO per share",
+     "note": "AI-RT6",
+     "q": "What is Calder's AFFO per share?",
+     "choices": [
+      "$1.70",
+      "$1.90",
+      "$2.10"
+     ],
+     "answer": 0,
+     "why": [
+      "FFO is 40 + 52 − 8 = $84 million. AFFO per share is (84 − 12 − 4) ÷ 40 = $1.70.",
+      "This keeps the gains on sales: (40 + 52 − 12 − 4) ÷ 40 = $1.90.",
+      "This is FFO per share: (40 + 52 − 8) ÷ 40 = $2.10."
+     ]
+    },
+    {
+     "c": "Price to AFFO",
+     "note": "AI-RT7",
+     "q": "At what multiple of AFFO does Calder trade?",
+     "choices": [
+      "10.1",
+      "11.2",
+      "12.5"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the multiple of FFO: 21.25 ÷ 2.10 = 10.1.",
+      "This uses AFFO with gains left in: 21.25 ÷ 1.90 = 11.2.",
+      "21.25 ÷ 1.70 = 12.5."
+     ]
+    },
+    {
+     "c": "Appraisal smoothing",
+     "note": "AI-RE8",
+     "q": "What is the best reply to the colleague?",
+     "choices": [
+      "Appraisals lag and smooth prices, so the index understates risk",
+      "Appraisals overstate risk, so direct ownership is even safer",
+      "The index is right, because private buildings don't trade"
+     ],
+     "answer": 0,
+     "why": [
+      "Appraisers lean on past values. That hides ups and downs that the market would show.",
+      "Smoothing works the other way. It makes risk look lower than it is.",
+      "Not trading hides changes in value. It doesn't stop them."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-02",
+   "topic": "alts",
+   "title": "Oil and the shape of the curve",
+   "text": [
+    "Fund manager Rafa Quintero owns oil futures. The near contract is at $80 and the next one at $76. He rolled his whole position this month. The spot price fell 2% over the period, and the cash backing his contracts earned 3%.",
+    "Stocks of oil in storage are unusually low.",
+    "Quintero compares two commodity indexes. One weights each commodity by how much the world produces. The other caps each commodity and sector."
+   ],
+   "questions": [
+    {
+     "c": "Roll return",
+     "note": "AI-CM10",
+     "q": "What was Quintero's roll return?",
+     "choices": [
+      "−5.0%",
+      "5.0%",
+      "5.3%"
+     ],
+     "answer": 1,
+     "why": [
+      "(76 − 80) ÷ 80 = −5.0% would apply if the later contract cost more.",
+      "(80 − 76) ÷ 80 = 5.0%. He sold high and bought low.",
+      "This divides by the far price: (80 − 76) ÷ 76 = 5.3%."
+     ]
+    },
+    {
+     "c": "Commodity total return",
+     "note": "AI-CM9",
+     "q": "What was his total return?",
+     "choices": [
+      "1.0%",
+      "3.0%",
+      "6.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the roll: −2% + 3% = 1.0%.",
+      "This leaves out the return on cash: −2% + 5% = 3.0%.",
+      "−2% + 5% + 3% = 6.0%."
+     ]
+    },
+    {
+     "c": "Convenience yield",
+     "note": "AI-CM6",
+     "q": "Why might the later contract be cheaper than the near one?",
+     "choices": [
+      "Buyers place a high value on having oil on hand now",
+      "Storage costs are high",
+      "Interest rates are high"
+     ],
+     "answer": 0,
+     "why": [
+      "When stocks are low, running out is costly, so oil today is worth more than oil later.",
+      "High storage costs push later prices up, not down.",
+      "Higher rates also push later prices up."
+     ]
+    },
+    {
+     "c": "Commodity index design",
+     "note": "AI-CM11",
+     "q": "How are the two indexes most likely to differ?",
+     "choices": [
+      "The first leans more on energy",
+      "Both will earn the same return over time",
+      "The second leans more on energy"
+     ],
+     "answer": 0,
+     "why": [
+      "Energy is a large part of world production, and the first has no caps.",
+      "Weights and rolling rules can lead to very different returns.",
+      "Its caps limit any one sector."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-03",
+   "topic": "alts",
+   "title": "A menu of hedge funds",
+   "text": [
+    "Endowment officer Selma Dahl looks at several hedge funds. One buys takeover targets. It holds Nash Corp. at $64, which has a cash offer of $70. If the deal fails, Dahl thinks Nash would fall to $48.",
+    "A fund of funds invests equally in three funds. This year they earned $12 million, −$8 million and $3 million before fees. Each charges an incentive fee of 20% on its gains.",
+    "Dahl's portfolio is mostly stocks. She wants something that has tended to help in long bear markets."
+   ],
+   "questions": [
+    {
+     "c": "Merger arbitrage odds",
+     "note": "AI-HF6",
+     "q": "What chance of success makes the Nash position break even?",
+     "choices": [
+      "27%",
+      "38%",
+      "73%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the chance of failure: 6 ÷ (16 + 6) = 27%.",
+      "This divides the gain by the loss: 6 ÷ 16 = 38%.",
+      "16 ÷ (16 + 6) = 73%. The loss would be $16 and the gain $6."
+     ]
+    },
+    {
+     "c": "Netting risk",
+     "note": "AI-HF15",
+     "q": "What incentive fees does the fund of funds pay the three funds?",
+     "choices": [
+      "$1.4 million",
+      "$3.0 million",
+      "$4.6 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This nets the loss first: 0.20 × (12 − 8 + 3) = $1.4 million. Separate funds don't share losses.",
+      "Each winner is paid on its own: 0.20 × 12 + 0.20 × 3 = $3.0 million.",
+      "This charges a fee on the loss too: 0.20 × (12 + 8 + 3) = $4.6 million."
+     ]
+    },
+    {
+     "c": "Merger arbitrage returns",
+     "note": "AI-HF5",
+     "q": "When would the takeover fund most likely suffer its worst losses?",
+     "choices": [
+      "In a market crash",
+      "When interest rates are steady",
+      "In a calm, rising market"
+     ],
+     "answer": 0,
+     "why": [
+      "Deals tend to fall apart together when markets plunge.",
+      "That is a good setting for deals to close.",
+      "Deals tend to close, and the fund collects small gains."
+     ]
+    },
+    {
+     "c": "Trend following",
+     "note": "AI-HF11",
+     "q": "Which strategy best fits what Dahl wants?",
+     "choices": [
+      "Managed futures that follow trends",
+      "Long/short equity",
+      "Distressed securities"
+     ],
+     "answer": 0,
+     "why": [
+      "They can go short as well as long, and have tended to do well in long declines.",
+      "Most of these funds are still net long, so they tend to fall with stocks.",
+      "These do worse in a weak economy, and they are hard to sell."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-04",
+   "topic": "alts",
+   "title": "Two REITs and a warehouse",
+   "text": [
+    "Investor Petra Lang looks at Holm REIT, which owns apartments, and Kestrel Mortgage REIT. Holm reports net income of $70 million, property depreciation of $45 million and a loss of $5 million on a property sale. It has 60 million shares. They trade at $33.00, and Lang puts net asset value at $30.00 a share.",
+    "She also thinks about buying a warehouse. It would earn $4.5 million a year before financing costs, and similar warehouses sell at a cap rate of 6%.",
+    "Lang wonders which index of property prices she can trust. One tracks buildings that have sold more than once."
+   ],
+   "questions": [
+    {
+     "c": "Funds from operations",
+     "note": "AI-RT5",
+     "q": "What is Holm's FFO per share?",
+     "choices": [
+      "$1.17",
+      "$1.83",
+      "$2.00"
+     ],
+     "answer": 2,
+     "why": [
+      "This is earnings per share: 70 ÷ 60 = $1.17.",
+      "This subtracts the loss: (70 + 45 − 5) ÷ 60 = $1.83. Gains are subtracted and losses are added.",
+      "Add back depreciation and the loss: (70 + 45 + 5) ÷ 60 = $2.00."
+     ]
+    },
+    {
+     "c": "Premium to net asset value",
+     "note": "AI-RT9",
+     "q": "What might explain Holm's share price?",
+     "choices": [
+      "Its shares are hard to trade",
+      "Investors expect its managers to add value",
+      "Investors think its buildings are worth less than Lang does"
+     ],
+     "answer": 1,
+     "why": [
+      "That would lower the price. Listed shares are easy to trade.",
+      "It trades at 33 ÷ 30 − 1 = 10% above net asset value.",
+      "Then the shares would trade below net asset value."
+     ]
+    },
+    {
+     "c": "Capitalization rate",
+     "note": "AI-RE3",
+     "q": "What is the warehouse worth?",
+     "choices": [
+      "$27 million",
+      "$64 million",
+      "$75 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This multiplies by six: 4.5 × 6 = $27 million. The cap rate is a percentage to divide by.",
+      "This uses a cap rate one point higher: 4.5 ÷ 0.07 = $64 million. A higher cap rate means a lower price.",
+      "4.5 ÷ 0.06 = $75 million."
+     ]
+    },
+    {
+     "c": "Property price indexes",
+     "note": "AI-RE9",
+     "q": "What kind of index did Lang describe?",
+     "choices": [
+      "An appraisal-based index",
+      "A hedonic index",
+      "A repeat-sales index"
+     ],
+     "answer": 2,
+     "why": [
+      "That relies on estimates, not on sales.",
+      "That uses a regression to control for features of different buildings.",
+      "It compares sale prices of the same building over time."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-05",
+   "topic": "alts",
+   "title": "Matching funds to needs",
+   "text": [
+    "Trustee Simon Achebe interviews hedge fund managers. The first is long and short in equal amounts and keeps beta near zero. The second buys bonds and loans of companies in bankruptcy. The third buys one government bond and sells a nearly identical one. The fourth is a fund of funds.",
+    "The trust may need its money back at short notice.",
+    "Achebe also asks about commodities. Oil for delivery next month costs $72, and the spot price is $75.",
+    "A wheat producer tells him that it always sells futures before the harvest."
+   ],
+   "questions": [
+    {
+     "c": "Market neutral funds",
+     "note": "AI-HF2",
+     "q": "Why does the first fund probably use leverage?",
+     "choices": [
+      "Its return on each trade is small",
+      "It wants more exposure to the market",
+      "Regulators require it"
+     ],
+     "answer": 0,
+     "why": [
+      "With market risk removed, only small gains from picking stocks are left.",
+      "It keeps that near zero on purpose.",
+      "No rule asks for it."
+     ]
+    },
+    {
+     "c": "Distressed investing",
+     "note": "AI-HF7",
+     "q": "Why might the second fund be wrong for the trust?",
+     "choices": [
+      "It holds only government bonds",
+      "Its holdings are hard to sell and slow to pay off",
+      "Its returns don't depend on how each case ends"
+     ],
+     "answer": 1,
+     "why": [
+      "It holds claims on failing companies.",
+      "Bankruptcy can take years, and the trust may need cash quickly.",
+      "They depend on it heavily."
+     ]
+    },
+    {
+     "c": "Backwardation",
+     "note": "AI-CM4",
+     "q": "What state is the oil market in?",
+     "choices": [
+      "Balance, because the gap is small",
+      "Contango",
+      "Backwardation"
+     ],
+     "answer": 2,
+     "why": [
+      "Any gap has a name, and this one is negative.",
+      "That is when futures cost more than spot.",
+      "The futures price is below spot: 72 − 75 = −3."
+     ]
+    },
+    {
+     "c": "Insurance theory",
+     "note": "AI-CM7",
+     "q": "Under the insurance theory, what does the wheat producer's selling do to futures prices?",
+     "choices": [
+      "It makes them equal to the expected spot price",
+      "It holds them below the expected spot price",
+      "It lifts them above the expected spot price"
+     ],
+     "answer": 1,
+     "why": [
+      "Then buyers would earn nothing for the risk they take.",
+      "Buyers are paid for taking on the producer's risk.",
+      "Then buyers would lose on average for bearing risk."
+     ]
+    }
+   ]
+  }
+ ]
+}

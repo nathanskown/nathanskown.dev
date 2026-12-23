@@ -1,0 +1,412 @@
+{
+ "topic": "deriv",
+ "sets": [
+  {
+   "id": "deriv-01",
+   "topic": "deriv",
+   "title": "One-year options on Cavell",
+   "text": [
+    "Shares of Cavell trade at $50 and pay no dividends. Over the next year the price will either rise by 20% or fall by 15%. The one-year risk-free rate is 4%, compounded annually.",
+    "Trader Ines Moreau looks at European options that expire in one year with a strike price of $52. She uses a one-period binomial model."
+   ],
+   "questions": [
+    {
+     "c": "Binomial call value",
+     "note": "DV-BN2",
+     "q": "What is the call worth?",
+     "choices": [
+      "$3.85",
+      "$4.18",
+      "$4.34"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses even odds: 0.5 × 8 ÷ 1.04 = $3.85. The model needs the risk-neutral probability.",
+      "The risk-neutral probability is (1.04 − 0.85) ÷ (1.20 − 0.85) = 0.5429. The call pays 60 − 52 = $8 or nothing, so it is worth 0.5429 × 8 ÷ 1.04 = $4.18.",
+      "This forgets to discount: 0.5429 × 8 = $4.34."
+     ]
+    },
+    {
+     "c": "Hedge ratio",
+     "note": "DV-BN3",
+     "q": "How many shares does Moreau need for each call she sells to be hedged?",
+     "choices": [
+      "0.46",
+      "0.54",
+      "0.80"
+     ],
+     "answer": 0,
+     "why": [
+      "(8 − 0) ÷ (60 − 42.50) = 0.46.",
+      "This is the risk-neutral probability: (1.04 − 0.85) ÷ (1.20 − 0.85) = 0.54.",
+      "This divides by the rise alone: 8 ÷ (60 − 50) = 0.80."
+     ]
+    },
+    {
+     "c": "Arbitrage with replication",
+     "note": "DV-BN4",
+     "q": "The call trades at $4.60. What should Moreau do?",
+     "choices": [
+      "Sell the call and sell shares short",
+      "Buy the call and sell shares short, lending the proceeds",
+      "Sell the call and buy shares, partly with borrowed money"
+     ],
+     "answer": 2,
+     "why": [
+      "Both positions lose if the price jumps. That is a bet, not an arbitrage.",
+      "This is the trade for a call that is too cheap. This one is too expensive.",
+      "The call costs more than the portfolio that copies it. Sell the expensive one and buy the cheap one."
+     ]
+    },
+    {
+     "c": "Put-call parity",
+     "note": "DV-BN7",
+     "q": "What is the put with the same strike and expiry worth?",
+     "choices": [
+      "$2.18",
+      "$4.18",
+      "$6.18"
+     ],
+     "answer": 1,
+     "why": [
+      "This has the signs reversed: 4.18 + 50 − 52 = $2.18.",
+      "From parity, the put is 4.18 − 50 + 52 ÷ 1.04 = $4.18. The strike's present value happens to equal the share price, so the two match.",
+      "This forgets to discount the strike: 4.18 − 50 + 52 = $6.18."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-02",
+   "topic": "deriv",
+   "title": "Rates desk at Calloway",
+   "text": [
+    "Calloway Bank's desk prices a four-year swap with yearly payments from the discount factors shown.",
+    "One year ago the desk agreed to receive a fixed rate of 3.38% on $100 million. The swap has three payments left, one was just made, and the new three-year swap rate is 4.00%. The three remaining discount factors add up to 2.770.",
+    "The desk is also long a forward rate agreement on $10 million at 4.0%. It covers a 90-day loan. At expiry the market rate is 5.0%. The year has 360 days."
+   ],
+   "tables": [
+    {
+     "title": "Discount factors",
+     "head": [
+      "Year",
+      "Factor"
+     ],
+     "rows": [
+      [
+       "1",
+       "0.970"
+      ],
+      [
+       "2",
+       "0.940"
+      ],
+      [
+       "3",
+       "0.908"
+      ],
+      [
+       "4",
+       "0.875"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Swap fixed rate",
+     "note": "DV-SW1",
+     "q": "What fixed rate gives the four-year swap a value of zero?",
+     "choices": [
+      "3.13%",
+      "3.38%",
+      "3.57%"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by the number of years: (1 − 0.875) ÷ 4 = 3.13%.",
+      "(1 − 0.875) ÷ (0.970 + 0.940 + 0.908 + 0.875) = 3.38%.",
+      "This uses only the last factor: (1 − 0.875) ÷ 0.875 ÷ 4 = 3.57%. Every payment date counts."
+     ]
+    },
+    {
+     "c": "Swap value",
+     "note": "DV-SW3",
+     "q": "What is the older swap worth to the desk?",
+     "choices": [
+      "A loss of $1.72 million",
+      "A loss of $0.62 million",
+      "A gain of $1.72 million"
+     ],
+     "answer": 0,
+     "why": [
+      "It receives less than the market now pays: 100 × (0.0338 − 0.0400) × 2.770 = −$1.72 million.",
+      "This counts one payment instead of three: 100 × (0.0338 − 0.0400) = −$0.62 million.",
+      "That is the value to the side that pays fixed."
+     ]
+    },
+    {
+     "c": "FRA payoff",
+     "note": "DV-FW9",
+     "q": "What does the forward rate agreement pay the desk at expiry?",
+     "choices": [
+      "$24,691",
+      "$24,752",
+      "$25,000"
+     ],
+     "answer": 0,
+     "why": [
+      "10,000,000 × 0.25 × (0.05 − 0.04) ÷ (1 + 0.05 × 0.25) = $24,691.",
+      "This discounts at the agreed rate: 10,000,000 × 0.25 × (0.05 − 0.04) ÷ (1 + 0.04 × 0.25) = $24,752.",
+      "This forgets to discount: 10,000,000 × 0.25 × (0.05 − 0.04) = $25,000."
+     ]
+    },
+    {
+     "c": "Swaptions",
+     "note": "DV-BS9",
+     "q": "The desk's client may borrow at a floating rate next year and fears higher rates. Which option fits?",
+     "choices": [
+      "A floor on the floating rate",
+      "A receiver swaption",
+      "A payer swaption"
+     ],
+     "answer": 2,
+     "why": [
+      "A floor pays when rates fall below its level.",
+      "It gives the right to receive fixed, which gains when rates fall.",
+      "It gives the right to pay fixed, which gains when rates rise."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-03",
+   "topic": "deriv",
+   "title": "Hedging a short call book",
+   "text": [
+    "Trader Maya Osei has sold 1,000 calls on Delphi shares, one share per call, and holds shares as a delta hedge. Each call has a delta of 0.55 and a gamma of 0.04.",
+    "The market price of the calls implies a volatility of 22%. Osei's own forecast for the coming months is 30%.",
+    "Her risk manager asks what would happen if Delphi's price gapped down overnight."
+   ],
+   "questions": [
+    {
+     "c": "Delta hedge",
+     "note": "DV-GK6",
+     "q": "How does Osei hedge the calls she has sold?",
+     "choices": [
+      "Hold 550 shares",
+      "Sell 550 shares short",
+      "Hold 1,818 shares"
+     ],
+     "answer": 0,
+     "why": [
+      "1,000 × 0.55 = 550. She loses on the calls when the price rises, so she needs shares that gain.",
+      "That adds to the loss when the price rises.",
+      "1,000 ÷ 0.55 = 1,818 divides by delta. That is how many calls hedge 1,000 shares."
+     ]
+    },
+    {
+     "c": "Delta and gamma",
+     "note": "DV-GK7",
+     "q": "If Delphi rises by $3, about how much does each call gain?",
+     "choices": [
+      "$1.65",
+      "$1.83",
+      "$2.01"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out gamma: 0.55 × 3 = $1.65.",
+      "0.55 × 3 + 0.5 × 0.04 × 3^2 = $1.83.",
+      "This forgets the half: 0.55 × 3 + 0.04 × 3^2 = $2.01."
+     ]
+    },
+    {
+     "c": "Gamma risk",
+     "note": "DV-GK8",
+     "q": "What should Osei tell her risk manager?",
+     "choices": [
+      "She would make money, because she is short calls",
+      "Nothing would happen, because she is delta hedged",
+      "She would lose money even though she is delta hedged"
+     ],
+     "answer": 2,
+     "why": [
+      "The calls would gain for her, but the shares she holds would lose more.",
+      "The hedge works only for small moves.",
+      "Short options have negative gamma, so a jump in either direction hurts."
+     ]
+    },
+    {
+     "c": "Trading volatility",
+     "note": "DV-GK12",
+     "q": "What trade fits Osei's view of volatility?",
+     "choices": [
+      "Buy options and delta hedge them",
+      "Sell more options and delta hedge them",
+      "Buy shares, because volatility is about to rise"
+     ],
+     "answer": 0,
+     "why": [
+      "If she is right, the options are cheap. Hedging removes the bet on direction.",
+      "That profits when volatility comes in below what is implied.",
+      "Her view is about how much the price moves, not which way."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-04",
+   "topic": "deriv",
+   "title": "Index forwards and rate agreements",
+   "text": [
+    "Trader Lucia Ferro prices a one-year forward on an index at 2,000. The continuous risk-free rate is 5% and the dividend yield is 2%. The number e raised to 0.03 is 1.03045.",
+    "She then quotes a forward rate agreement on a 90-day loan that starts in 90 days. The 90-day rate is 3.6% and the 180-day rate is 4.2%. Both use simple interest and a 360-day year.",
+    "Finally, a client asks why his futures account is adjusted in cash every evening, while his forward isn't."
+   ],
+   "questions": [
+    {
+     "c": "Index forward price",
+     "note": "DV-FW5",
+     "q": "What is the forward price of the index?",
+     "choices": [
+      "1,941",
+      "2,061",
+      "2,103"
+     ],
+     "answer": 1,
+     "why": [
+      "This discounts instead of growing: 2,000 ÷ 1.03045 = 1,941.",
+      "2,000 × 1.03045 = 2,061. Dividends partly offset the cost of carry.",
+      "This ignores the dividends. With only the risk-free rate, the growth factor is 1.05127: 2,000 × 1.05127 = 2,103."
+     ]
+    },
+    {
+     "c": "FRA fixed rate",
+     "note": "DV-FW8",
+     "q": "What fixed rate should Ferro quote?",
+     "choices": [
+      "3.90%",
+      "4.76%",
+      "4.80%"
+     ],
+     "answer": 1,
+     "why": [
+      "This averages the two rates: (3.6% + 4.2%) ÷ 2 = 3.90%.",
+      "((1 + 0.042 × 0.5) ÷ (1 + 0.036 × 0.25) − 1) × 4 = 4.76%.",
+      "This leaves out interest on interest: (0.042 × 0.5 − 0.036 × 0.25) × 4 = 4.80%."
+     ]
+    },
+    {
+     "c": "Marking to market",
+     "note": "DV-FW7",
+     "q": "What is the result of the daily adjustment?",
+     "choices": [
+      "The futures end up with no risk",
+      "The futures price goes back to where it started",
+      "The value of the futures goes back to zero each evening"
+     ],
+     "answer": 2,
+     "why": [
+      "Tomorrow's price can still move against him.",
+      "The price moves with the market. Only the value resets.",
+      "Gains and losses are paid at once, so nothing builds up."
+     ]
+    },
+    {
+     "c": "Price and value",
+     "note": "DV-FW1",
+     "q": "If the index jumps tomorrow, what happens to a forward signed today?",
+     "choices": [
+      "Its value changes, but its price is fixed",
+      "Its price changes, but its value stays at zero",
+      "Neither changes until it expires"
+     ],
+     "answer": 0,
+     "why": [
+      "The price is written into the contract. The buyer now holds something worth more.",
+      "That is closer to a futures contract after its daily adjustment.",
+      "The contract can be valued at any time."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-05",
+   "topic": "deriv",
+   "title": "Inside the option formula",
+   "text": [
+    "Trader Emil Varga values a one-year European call on a share that pays no dividends. The share trades at $60.00 and the strike is $58.00. The present value of the strike is $55.70. His model gives N(d1) of 0.67 and N(d2) of 0.57.",
+    "Another option on the same share, with a lower strike, trades at a higher implied volatility.",
+    "Varga owns at-the-money options close to expiry, which he has delta hedged with shares.",
+    "A bond investor asks him how a callable bond could be built from swaps and options."
+   ],
+   "questions": [
+    {
+     "c": "BSM call value",
+     "note": "DV-BS2",
+     "q": "What is the call worth?",
+     "choices": [
+      "$2.88",
+      "$7.14",
+      "$8.45"
+     ],
+     "answer": 2,
+     "why": [
+      "This uses N(d1) for both parts: 60 × 0.67 − 55.70 × 0.67 = $2.88.",
+      "This doesn't discount the strike: 60 × 0.67 − 58 × 0.57 = $7.14.",
+      "60 × 0.67 − 55.70 × 0.57 = $8.45."
+     ]
+    },
+    {
+     "c": "Volatility skew",
+     "note": "DV-GK11",
+     "q": "What does the gap in implied volatility show?",
+     "choices": [
+      "The market doesn't fully follow the model",
+      "The share has two different volatilities",
+      "One of the options must be mispriced"
+     ],
+     "answer": 0,
+     "why": [
+      "If the model held, every strike would have the same implied volatility.",
+      "The share has one. The model is what fails to fit.",
+      "The pattern is common and lasting. It reflects how the market prices large falls."
+     ]
+    },
+    {
+     "c": "Hedging gamma",
+     "note": "DV-GK9",
+     "q": "How can Varga cut the gamma of his position?",
+     "choices": [
+      "Sell other options on the share",
+      "Rebalance the shares less often",
+      "Sell more shares"
+     ],
+     "answer": 0,
+     "why": [
+      "Only options have gamma, so only they can offset it.",
+      "That leaves gamma as it is and the hedge further off.",
+      "A share's gamma is zero. This changes delta only."
+     ]
+    },
+    {
+     "c": "Callable bonds and swaptions",
+     "note": "DV-BS10",
+     "q": "How should Varga answer the bond investor?",
+     "choices": [
+      "A straight bond plus a receiver swaption",
+      "A straight bond less a receiver swaption",
+      "A straight bond less a payer swaption"
+     ],
+     "answer": 1,
+     "why": [
+      "The investor has sold the option, so it is subtracted.",
+      "Both the issuer's call and a receiver swaption pay off when rates fall.",
+      "A payer swaption gains when rates rise. The issuer's call gains when they fall."
+     ]
+    }
+   ]
+  }
+ ]
+}

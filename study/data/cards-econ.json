@@ -1,0 +1,430 @@
+{
+ "topic": "econ",
+ "name": "Economics",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "econ-fx1-a",
+   "module": "Currency quotes and forwards",
+   "note": "EC-FX1",
+   "q": "A dealer quotes USD/EUR at 1.1000–1.1004. You want to buy euros. What do you pay?",
+   "a": [
+    "$1.1004."
+   ],
+   "why": "The euro is the base currency. The dealer sells it at the offer, which is the higher price."
+  },
+  {
+   "id": "econ-fx2-a",
+   "module": "Currency quotes and forwards",
+   "note": "EC-FX2",
+   "q": "Name three things that widen a currency's bid–offer spread.",
+   "a": [
+    "High volatility, a large trade, and a thinly traded pair."
+   ],
+   "why": "Trading outside the main market hours also widens it."
+  },
+  {
+   "id": "econ-fx4-a",
+   "module": "Currency quotes and forwards",
+   "note": "EC-FX4",
+   "q": "USD/EUR is 1.1000–1.1002 and JPY/USD is 150.00–150.05. What is the implied JPY/EUR offer?",
+   "a": [
+    "165.09",
+    "= 1.1002 × 150.05"
+   ],
+   "why": "Multiply offer by offer. The bid is bid times bid, or 165.00."
+  },
+  {
+   "id": "econ-fx3-a",
+   "module": "Currency quotes and forwards",
+   "note": "EC-FX3",
+   "q": "The implied JPY/EUR quote is 165.00–165.09. A dealer quotes 165.20–165.25. What is the arbitrage?",
+   "a": [
+    "Buy euros through dollars at 165.09 and sell them to the dealer at 165.20."
+   ],
+   "why": "The dealer's bid is above the implied offer. If the quotes overlapped, there would be no profit."
+  },
+  {
+   "id": "econ-fx5-a",
+   "module": "Currency quotes and forwards",
+   "note": "EC-FX5",
+   "q": "USD/GBP spot is 1.2500. The one-year rate is 5% in dollars and 3% in pounds. What is the one-year forward?",
+   "a": [
+    "1.2743",
+    "= 1.2500 × 1.05 ÷ 1.03"
+   ],
+   "why": "The price currency's rate goes on top. Here that is the dollar."
+  },
+  {
+   "id": "econ-fx6-a",
+   "module": "Currency quotes and forwards",
+   "note": "EC-FX6",
+   "q": "Which currency trades at a forward premium: the one with the higher or lower interest rate?",
+   "a": [
+    "The lower one."
+   ],
+   "why": "The premium offsets the interest given up. Otherwise there would be free money."
+  },
+  {
+   "id": "econ-fx7-a",
+   "module": "Currency quotes and forwards",
+   "note": "EC-FX7",
+   "q": "USD/EUR spot is 1.1000 and the forward points are −25. What is the forward rate?",
+   "a": [
+    "1.0975",
+    "= 1.1000 − 25 ÷ 10000"
+   ],
+   "why": "Divide points by 10,000, or by 100 for yen quotes."
+  },
+  {
+   "id": "econ-fx8-a",
+   "module": "Currency quotes and forwards",
+   "note": "EC-FX8",
+   "q": "You are long £1 million forward at $1.2743. The new forward is $1.2900 with 90 days left, and the dollar rate is 5%. What is it worth?",
+   "a": [
+    "$15,506",
+    "= 1,000,000 × (1.2900 − 1.2743) ÷ (1 + 0.05 × 90 ÷ 360)"
+   ],
+   "why": "Compare with the forward for the time left, then discount at the dollar rate.",
+   "trap": "Don't discount at the pound rate."
+  },
+  {
+   "id": "econ-pr1-a",
+   "module": "Parity conditions",
+   "note": "EC-PR1",
+   "q": "The rate is 6% in country A and 2% in country B. What does uncovered interest parity say about A's currency?",
+   "a": [
+    "It should weaken by about 4% a year."
+   ],
+   "why": "The expected loss on the currency cancels the extra interest."
+  },
+  {
+   "id": "econ-pr2-a",
+   "module": "Parity conditions",
+   "note": "EC-PR2",
+   "q": "Do high-rate currencies weaken as much as uncovered parity says?",
+   "a": [
+    "Usually not over short or medium periods."
+   ],
+   "why": "That gap is why carry trades have made money."
+  },
+  {
+   "id": "econ-pr3-a",
+   "module": "Parity conditions",
+   "note": "EC-PR3",
+   "q": "Inflation is 5% in country A and 2% in country B. What does relative purchasing power parity say?",
+   "a": [
+    "A's currency weakens by about 3% a year."
+   ],
+   "why": "The currency loses value to keep prices in line across countries."
+  },
+  {
+   "id": "econ-pr4-a",
+   "module": "Parity conditions",
+   "note": "EC-PR4",
+   "q": "How useful is purchasing power parity for a one-year currency forecast?",
+   "a": [
+    "Not very."
+   ],
+   "why": "It works better over many years."
+  },
+  {
+   "id": "econ-pr5-a",
+   "module": "Parity conditions",
+   "note": "EC-PR5",
+   "q": "What does the international Fisher effect say about a gap in nominal rates between two countries?",
+   "a": [
+    "It equals the gap in expected inflation."
+   ],
+   "why": "This assumes real rates are the same in both."
+  },
+  {
+   "id": "econ-pr6-a",
+   "module": "Parity conditions",
+   "note": "EC-PR6",
+   "q": "When is the forward rate an unbiased forecast of the future spot rate?",
+   "a": [
+    "When covered and uncovered interest parity both hold."
+   ],
+   "why": "Covered parity sets the forward. Uncovered parity ties the expected spot to the same interest gap."
+  },
+  {
+   "id": "econ-pr7-a",
+   "module": "Parity conditions",
+   "note": "EC-PR7",
+   "q": "Uncovered parity and purchasing power parity both hold. What does that say about real interest rates?",
+   "a": [
+    "They are equal everywhere."
+   ],
+   "why": "The nominal rate gap equals the inflation gap, so nothing is left over."
+  },
+  {
+   "id": "econ-pr9-a",
+   "module": "Parity conditions",
+   "note": "EC-PR9",
+   "q": "What is a carry trade?",
+   "a": [
+    "Borrow a low-rate currency and invest in a high-rate one, unhedged."
+   ],
+   "why": "It profits when uncovered parity fails."
+  },
+  {
+   "id": "econ-pr11-a",
+   "module": "Parity conditions",
+   "note": "EC-PR11",
+   "q": "You borrow at 1% and invest at 6% in a currency that falls 2%. What is your return?",
+   "a": [
+    "2.88%",
+    "= 1.06 × 0.98 − 1.01"
+   ],
+   "why": "Take the investment return after the currency move, less the cost of borrowing."
+  },
+  {
+   "id": "econ-pr10-a",
+   "module": "Parity conditions",
+   "note": "EC-PR10",
+   "q": "What is the main risk of a carry trade?",
+   "a": [
+    "A sudden crash when volatility jumps."
+   ],
+   "why": "Many investors exit at once. Returns are steady gains with rare large losses."
+  },
+  {
+   "id": "econ-mv1-a",
+   "module": "What moves exchange rates",
+   "note": "EC-MV1",
+   "q": "A country runs large current account deficits for years. What tends to happen to its currency?",
+   "a": [
+    "It weakens over time."
+   ],
+   "why": "It keeps selling its currency to pay for imports. The change can take years."
+  },
+  {
+   "id": "econ-mv3-a",
+   "module": "What moves exchange rates",
+   "note": "EC-MV3",
+   "q": "Capital moves freely and the central bank eases. What happens to the currency?",
+   "a": [
+    "It weakens."
+   ],
+   "why": "Lower rates send capital abroad."
+  },
+  {
+   "id": "econ-mv3-b",
+   "module": "What moves exchange rates",
+   "note": "EC-MV3",
+   "q": "Capital moves freely and the government runs a bigger deficit. What happens to the currency at first?",
+   "a": [
+    "It strengthens."
+   ],
+   "why": "Rates rise and pull in capital, which outweighs higher imports."
+  },
+  {
+   "id": "econ-mv4-a",
+   "module": "What moves exchange rates",
+   "note": "EC-MV4",
+   "q": "Which policy mix strengthens a currency most when capital moves freely?",
+   "a": [
+    "Loose fiscal and tight monetary policy."
+   ],
+   "why": "Both push interest rates up."
+  },
+  {
+   "id": "econ-mv5-a",
+   "module": "What moves exchange rates",
+   "note": "EC-MV5",
+   "q": "Capital barely moves across borders and the government spends more. What happens to the currency?",
+   "a": [
+    "It weakens."
+   ],
+   "why": "Imports rise, and there is little capital inflow to offset them.",
+   "trap": "With free capital flows, it would strengthen."
+  },
+  {
+   "id": "econ-mv7-a",
+   "module": "What moves exchange rates",
+   "note": "EC-MV7",
+   "q": "What is exchange rate overshooting?",
+   "a": [
+    "After easing, the currency falls below its long-run level, then recovers."
+   ],
+   "why": "Prices adjust slowly, so the currency does all the work at first."
+  },
+  {
+   "id": "econ-mv8-a",
+   "module": "What moves exchange rates",
+   "note": "EC-MV8",
+   "q": "In the portfolio balance view, what do years of budget deficits do to the currency?",
+   "a": [
+    "They tend to weaken it."
+   ],
+   "why": "Investors want a better return or a cheaper currency to hold the extra debt.",
+   "trap": "In the short run, higher rates can strengthen it."
+  },
+  {
+   "id": "econ-mv9-a",
+   "module": "What moves exchange rates",
+   "note": "EC-MV9",
+   "q": "Where does central bank intervention work better: developed or emerging markets?",
+   "a": [
+    "Emerging markets."
+   ],
+   "why": "Reserves are larger compared with daily trading there."
+  },
+  {
+   "id": "econ-mv11-a",
+   "module": "What moves exchange rates",
+   "note": "EC-MV11",
+   "q": "Name three warning signs of a currency crisis.",
+   "a": [
+    "Falling reserves, an overvalued currency, and fast money growth."
+   ],
+   "why": "A fixed exchange rate and banking trouble also raise the risk."
+  },
+  {
+   "id": "econ-gr1-a",
+   "module": "Economic growth",
+   "note": "EC-GR1",
+   "q": "TFP grows 1.2%, capital 4% and labor 1%. Capital's share is 0.3. How fast does GDP grow?",
+   "a": [
+    "3.1%",
+    "= 1.2% + 0.3 × 4% + 0.7 × 1%"
+   ],
+   "why": "Weight capital and labor growth by their shares of income, then add TFP in full."
+  },
+  {
+   "id": "econ-gr2-a",
+   "module": "Economic growth",
+   "note": "EC-GR2",
+   "q": "The labor force grows 0.8% and labor productivity 1.5%. What is potential GDP growth?",
+   "a": [
+    "2.3%",
+    "= 0.8% + 1.5%"
+   ],
+   "why": "More workers, plus more output from each one."
+  },
+  {
+   "id": "econ-gr3-a",
+   "module": "Economic growth",
+   "note": "EC-GR3",
+   "q": "TFP grows 1.0%, capital per worker grows 3% and capital's share is 0.3. How fast does labor productivity grow?",
+   "a": [
+    "1.9%",
+    "= 1.0% + 0.3 × 3%"
+   ],
+   "why": "Productivity comes from technology and from more capital per worker."
+  },
+  {
+   "id": "econ-gr4-a",
+   "module": "Economic growth",
+   "note": "EC-GR4",
+   "q": "How do capital deepening and technology differ on a production curve?",
+   "a": [
+    "Capital deepening moves along the curve. Technology shifts it up."
+   ],
+   "why": "Adding capital has diminishing returns. Technology doesn't."
+  },
+  {
+   "id": "econ-gr5-a",
+   "module": "Economic growth",
+   "note": "EC-GR5",
+   "q": "Why does potential GDP growth matter for stock investors?",
+   "a": [
+    "It caps long-run earnings growth."
+   ],
+   "why": "Earnings can't outgrow the economy forever."
+  },
+  {
+   "id": "econ-gr6-a",
+   "module": "Economic growth",
+   "note": "EC-GR6",
+   "q": "Actual GDP is above potential. What does that mean for bonds?",
+   "a": [
+    "Inflation is likely to rise, which hurts them."
+   ],
+   "why": "The economy is running past what it can produce."
+  },
+  {
+   "id": "econ-gr8-a",
+   "module": "Economic growth",
+   "note": "EC-GR8",
+   "q": "What is Dutch disease?",
+   "a": [
+    "Resource exports push up the currency and hurt other industries."
+   ],
+   "why": "It is one reason resource-rich countries can grow slowly."
+  },
+  {
+   "id": "econ-gr9-a",
+   "module": "Economic growth",
+   "note": "EC-GR9",
+   "q": "In classical growth theory, why do income gains not last?",
+   "a": [
+    "Population grows until income falls back to subsistence."
+   ],
+   "why": "It assumes limited resources, such as land."
+  },
+  {
+   "id": "econ-gr10-a",
+   "module": "Economic growth",
+   "note": "EC-GR10",
+   "q": "In the neoclassical model, saving rises for good. What happens to growth?",
+   "a": [
+    "It rises for a while, then returns to its old rate."
+   ],
+   "why": "Output per person ends up higher. Only technology lifts long-run growth.",
+   "trap": "That is a level effect, not a growth effect."
+  },
+  {
+   "id": "econ-gr11-a",
+   "module": "Economic growth",
+   "note": "EC-GR11",
+   "q": "TFP grows 1.4%, capital's share is 0.3 and the labor force grows 1%. What is steady-state GDP growth?",
+   "a": [
+    "3.0%",
+    "= 1.4% ÷ (1 − 0.3) + 1%"
+   ],
+   "why": "Output per worker grows at TFP growth over labor's share. Then add labor growth."
+  },
+  {
+   "id": "econ-gr12-a",
+   "module": "Economic growth",
+   "note": "EC-GR12",
+   "q": "How does endogenous growth theory differ from the neoclassical model?",
+   "a": [
+    "Technology comes from choices inside the model."
+   ],
+   "why": "More saving and research can raise growth for good, since returns needn't diminish."
+  },
+  {
+   "id": "econ-gr13-a",
+   "module": "Economic growth",
+   "note": "EC-GR13",
+   "q": "What is conditional convergence?",
+   "a": [
+    "Each country moves toward its own steady state."
+   ],
+   "why": "Countries catch up fully only if saving, population growth and technology are alike."
+  },
+  {
+   "id": "econ-gr14-a",
+   "module": "Economic growth",
+   "note": "EC-GR14",
+   "q": "Why might a government subsidize private research?",
+   "a": [
+    "Firms do too little, since others share the gains."
+   ],
+   "why": "The benefit to society is larger than the benefit to the firm."
+  },
+  {
+   "id": "econ-gr15-a",
+   "module": "Economic growth",
+   "note": "EC-GR15",
+   "q": "How does removing trade barriers tend to affect growth?",
+   "a": [
+    "It raises it."
+   ],
+   "why": "Firms get larger markets, more competition, foreign capital and new technology."
+  }
+ ]
+}

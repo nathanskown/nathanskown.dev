@@ -1,0 +1,603 @@
+{
+ "topic": "port",
+ "name": "Portfolio Construction",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "port-em1-a",
+   "module": "Economy and markets",
+   "note": "PC-EM1",
+   "q": "Economic news can move an asset's price in only three ways. What are they?",
+   "a": [
+    "Expected cash flows, the default-free rate, or a risk premium."
+   ],
+   "why": "Price is expected cash flow discounted at a rate plus premiums."
+  },
+  {
+   "id": "port-em2-a",
+   "module": "Economy and markets",
+   "note": "PC-EM2",
+   "q": "The central bank raises rates by exactly what markets expected. What should bond prices do?",
+   "a": [
+    "Very little."
+   ],
+   "why": "The move was already priced in. Only surprises matter."
+  },
+  {
+   "id": "port-em3-a",
+   "module": "Economy and markets",
+   "note": "PC-EM3",
+   "q": "Which economy has higher real short-term rates: fast volatile growth or slow steady growth?",
+   "a": [
+    "Fast volatile growth."
+   ],
+   "why": "People expecting higher income save less. Volatility also pushes the average rate up."
+  },
+  {
+   "id": "port-em4-a",
+   "module": "Economy and markets",
+   "note": "PC-EM4",
+   "q": "The neutral real rate is 1.5%, inflation is 3%, the target is 2% and the output gap is 1%. What policy rate does the Taylor rule give?",
+   "a": [
+    "5.5%",
+    "= 1.5% + 3% + 0.5 × (3% − 2%) + 0.5 × 1%"
+   ],
+   "why": "The bank leans against inflation above target and output above potential."
+  },
+  {
+   "id": "port-em5-a",
+   "module": "Economy and markets",
+   "note": "PC-EM5",
+   "q": "A 10-year Treasury yields 4.2% and the inflation-linked bond yields 1.8%. Is the 2.4% gap a pure inflation forecast?",
+   "a": [
+    "No."
+   ],
+   "why": "It also holds a premium for uncertain inflation."
+  },
+  {
+   "id": "port-em6-a",
+   "module": "Economy and markets",
+   "note": "PC-EM6",
+   "q": "What usually happens to the yield curve in a recession?",
+   "a": [
+    "It steepens."
+   ],
+   "why": "The central bank cuts short rates, while long rates fall less."
+  },
+  {
+   "id": "port-em7-a",
+   "module": "Economy and markets",
+   "note": "PC-EM7",
+   "q": "Which bonds usually do best when an economy comes out of recession?",
+   "a": [
+    "Low-rated corporate bonds."
+   ],
+   "why": "Credit spreads narrow, and they narrow most for the weakest issuers."
+  },
+  {
+   "id": "port-em9-a",
+   "module": "Economy and markets",
+   "note": "PC-EM9",
+   "q": "Why do investors demand a premium for holding stocks?",
+   "a": [
+    "Stocks tend to fall in bad times."
+   ],
+   "why": "That is when money is needed most, so stocks are a poor hedge."
+  },
+  {
+   "id": "port-em10-a",
+   "module": "Economy and markets",
+   "note": "PC-EM10",
+   "q": "Name three things that raise a market's P/E ratio.",
+   "a": [
+    "Lower real rates, a lower risk premium, and higher expected growth."
+   ],
+   "why": "P/E tends to rise in expansions."
+  },
+  {
+   "id": "port-em11-a",
+   "module": "Economy and markets",
+   "note": "PC-EM11",
+   "q": "Why does commercial property need a premium beyond that of a bond?",
+   "a": [
+    "Its value moves with the economy, and it is hard to sell."
+   ],
+   "why": "Rent makes it partly like a bond. The rest behaves more like stock."
+  },
+  {
+   "id": "port-am2-a",
+   "module": "Active management",
+   "note": "PC-AM2",
+   "q": "A portfolio returns 9.4% and the benchmark 7.0%. Active risk is 6%. What is the information ratio?",
+   "a": [
+    "0.40",
+    "= (9.4% − 7.0%) ÷ 6%"
+   ],
+   "why": "It is active return for each unit of active risk.",
+   "trap": "The Sharpe ratio uses the risk-free rate and total risk."
+  },
+  {
+   "id": "port-am3-a",
+   "module": "Active management",
+   "note": "PC-AM3",
+   "q": "A manager adds cash to the portfolio. Which ratio doesn't change: Sharpe or information?",
+   "a": [
+    "Sharpe."
+   ],
+   "why": "Excess return and risk shrink together. The information ratio stays the same only when you add the benchmark."
+  },
+  {
+   "id": "port-am4-a",
+   "module": "Active management",
+   "note": "PC-AM4",
+   "q": "The transfer coefficient is 0.8, the information coefficient 0.05 and breadth 100. What is the information ratio?",
+   "a": [
+    "0.40",
+    "= 0.8 × 0.05 × √(100)"
+   ],
+   "why": "This is the fundamental law. Multiply by active risk for expected active return.",
+   "trap": "Take the square root of breadth."
+  },
+  {
+   "id": "port-am4-b",
+   "module": "Active management",
+   "note": "PC-AM4",
+   "q": "The information ratio is 0.40 and active risk is 5%. What is the expected active return?",
+   "a": [
+    "2.0%",
+    "= 0.40 × 5%"
+   ],
+   "why": "More active risk scales the return but not the ratio."
+  },
+  {
+   "id": "port-am5-a",
+   "module": "Active management",
+   "note": "PC-AM5",
+   "q": "What lowers the transfer coefficient?",
+   "a": [
+    "Constraints, such as a ban on short selling."
+   ],
+   "why": "It measures how closely the active weights follow the forecasts. With no constraints it is 1.0."
+  },
+  {
+   "id": "port-am5-b",
+   "module": "Active management",
+   "note": "PC-AM5",
+   "q": "What does the information coefficient measure?",
+   "a": [
+    "Skill: how closely forecasts match results."
+   ],
+   "why": "It is a correlation, so small values such as 0.05 can still be useful."
+  },
+  {
+   "id": "port-am6-a",
+   "module": "Active management",
+   "note": "PC-AM6",
+   "q": "The benchmark's Sharpe ratio is 0.40 and a manager's information ratio is 0.30. What is the best combined Sharpe ratio?",
+   "a": [
+    "0.50",
+    "= √(0.40^2 + 0.30^2)"
+   ],
+   "why": "This assumes active returns are uncorrelated with the benchmark."
+  },
+  {
+   "id": "port-am7-a",
+   "module": "Active management",
+   "note": "PC-AM7",
+   "q": "The information ratio is 0.30, the benchmark's Sharpe ratio is 0.40 and its risk is 16%. How much active risk is best?",
+   "a": [
+    "12%",
+    "= 0.30 ÷ 0.40 × 16%"
+   ],
+   "why": "Better active skill relative to the benchmark earns more active risk."
+  },
+  {
+   "id": "port-am8-a",
+   "module": "Active management",
+   "note": "PC-AM8",
+   "q": "Two managers have information ratios of 0.35 and 0.50. Who is better for a cautious investor?",
+   "a": [
+    "The one at 0.50."
+   ],
+   "why": "Risk can be scaled down by adding the benchmark. The ratio is what you can't create yourself."
+  },
+  {
+   "id": "port-am9-a",
+   "module": "Active management",
+   "note": "PC-AM9",
+   "q": "A market timer makes 4 calls a year. A stock picker makes 400. Who needs more skill for the same information ratio?",
+   "a": [
+    "The market timer, by about 10 times."
+   ],
+   "why": "Breadth enters as a square root, and 100 times the decisions is worth 10 times the skill."
+  },
+  {
+   "id": "port-am10-a",
+   "module": "Active management",
+   "note": "PC-AM10",
+   "q": "Why does breadth often get overstated?",
+   "a": [
+    "Decisions aren't truly independent."
+   ],
+   "why": "Thirty bank stocks bought for one reason are close to a single bet."
+  },
+  {
+   "id": "port-ef2-a",
+   "module": "Exchange-traded funds",
+   "note": "PC-EF2",
+   "q": "An ETF trades above the value of its holdings. What does an authorized participant do?",
+   "a": [
+    "Buys the basket, creates ETF shares, and sells them."
+   ],
+   "why": "This pushes the price back toward net asset value. Below it, they redeem instead."
+  },
+  {
+   "id": "port-ef3-a",
+   "module": "Exchange-traded funds",
+   "note": "PC-EF3",
+   "q": "Why are ETFs often more tax-efficient than mutual funds?",
+   "a": [
+    "They hand out securities in kind when shares are redeemed."
+   ],
+   "why": "The fund can pass on its lowest-cost shares without selling and realizing gains."
+  },
+  {
+   "id": "port-ef4-a",
+   "module": "Exchange-traded funds",
+   "note": "PC-EF4",
+   "q": "Which is more useful for judging an index ETF's cost: tracking error or tracking difference?",
+   "a": [
+    "Tracking difference."
+   ],
+   "why": "It is the actual gap in return. Tracking error only shows how much the daily gap varies."
+  },
+  {
+   "id": "port-ef5-a",
+   "module": "Exchange-traded funds",
+   "note": "PC-EF5",
+   "q": "Name three reasons an ETF trails its index.",
+   "a": [
+    "Fees, holding only a sample, and changes to the index."
+   ],
+   "why": "Lending securities can earn some of it back."
+  },
+  {
+   "id": "port-ef6-a",
+   "module": "Exchange-traded funds",
+   "note": "PC-EF6",
+   "q": "Why do bond ETFs tend to have wider spreads than large-stock ETFs?",
+   "a": [
+    "Bonds are less liquid and harder to hedge."
+   ],
+   "why": "The dealer passes those costs on through the spread."
+  },
+  {
+   "id": "port-ef7-a",
+   "module": "Exchange-traded funds",
+   "note": "PC-EF7",
+   "q": "A US-listed ETF of Asian stocks trades at a premium during US hours. Is that always mispricing?",
+   "a": [
+    "No."
+   ],
+   "why": "Asian markets are closed, so the net asset value uses old prices."
+  },
+  {
+   "id": "port-ef8-a",
+   "module": "Exchange-traded funds",
+   "note": "PC-EF8",
+   "q": "Which ETF cost matters most for a one-week trade?",
+   "a": [
+    "Trading costs, such as the bid–ask spread."
+   ],
+   "why": "You pay them once. Over many years, the management fee matters more."
+  },
+  {
+   "id": "port-ef9-a",
+   "module": "Exchange-traded funds",
+   "note": "PC-EF9",
+   "q": "What risk does an exchange-traded note have that a typical ETF doesn't?",
+   "a": [
+    "Issuer default."
+   ],
+   "why": "It is unsecured debt of a bank, not a pool of securities."
+  },
+  {
+   "id": "port-mf1-a",
+   "module": "Multifactor models",
+   "note": "PC-MF1",
+   "q": "What are the three assumptions of arbitrage pricing theory?",
+   "a": [
+    "Returns follow a factor model, specific risk can be diversified away, and there is no arbitrage."
+   ],
+   "why": "It is less demanding than the CAPM, but it doesn't name the factors."
+  },
+  {
+   "id": "port-mf2-a",
+   "module": "Multifactor models",
+   "note": "PC-MF2",
+   "q": "The risk-free rate is 3%. Sensitivities are 1.2 and 0.5, with factor premiums of 4% and 2%. What is the expected return?",
+   "a": [
+    "8.8%",
+    "= 3% + 1.2 × 4% + 0.5 × 2%"
+   ],
+   "why": "Add each sensitivity times its premium to the risk-free rate."
+  },
+  {
+   "id": "port-mf3-a",
+   "module": "Multifactor models",
+   "note": "PC-MF3",
+   "q": "A has sensitivity 0.5 and return 6%. B has 1.5 and 12%. C has 1.0 and 8%. What is the arbitrage?",
+   "a": [
+    "Buy half A and half B, and sell C."
+   ],
+   "why": "The mix also has a sensitivity of 1.0 but returns 9%. You earn 1% with no factor risk."
+  },
+  {
+   "id": "port-mf4-a",
+   "module": "Multifactor models",
+   "note": "PC-MF4",
+   "q": "In a macroeconomic factor model, what is the inflation factor?",
+   "a": [
+    "The surprise: actual inflation less the forecast."
+   ],
+   "why": "Expected inflation is already in prices.",
+   "trap": "It isn't the inflation rate itself."
+  },
+  {
+   "id": "port-mf5-a",
+   "module": "Multifactor models",
+   "note": "PC-MF5",
+   "q": "How is a fundamental factor model built differently from a macroeconomic one?",
+   "a": [
+    "Sensitivities come first, and factor returns are estimated."
+   ],
+   "why": "The sensitivities are company traits such as size. In a macro model, the sensitivities are what you estimate."
+  },
+  {
+   "id": "port-mf6-a",
+   "module": "Multifactor models",
+   "note": "PC-MF6",
+   "q": "What is the main weakness of a statistical factor model?",
+   "a": [
+    "The factors are hard to interpret."
+   ],
+   "why": "They come from patterns in past returns, not from anything with a name."
+  },
+  {
+   "id": "port-mf7-a",
+   "module": "Multifactor models",
+   "note": "PC-MF7",
+   "q": "Active risk is 5% and active factor risk is 9 (in %²). What is active specific risk?",
+   "a": [
+    "16",
+    "= 5^2 − 9"
+   ],
+   "why": "Work in squared units. Active risk squared is factor plus specific."
+  },
+  {
+   "id": "port-mf8-a",
+   "module": "Multifactor models",
+   "note": "PC-MF8",
+   "q": "A portfolio's value sensitivity is 0.8 and the benchmark's is 0.3. The value factor returned 4%. How much active return came from it?",
+   "a": [
+    "2.0%",
+    "= (0.8 − 0.3) × 4%"
+   ],
+   "why": "Whatever factors don't explain is security selection."
+  },
+  {
+   "id": "port-mf9-a",
+   "module": "Multifactor models",
+   "note": "PC-MF9",
+   "q": "What is a factor portfolio?",
+   "a": [
+    "One with a sensitivity of 1 to a single factor and 0 to the rest."
+   ],
+   "why": "It lets you bet on or hedge that factor alone."
+  },
+  {
+   "id": "port-vr1-a",
+   "module": "Market risk",
+   "note": "PC-VR1",
+   "q": "A one-day 5% VaR is $1 million. What does it mean?",
+   "a": [
+    "You expect to lose at least $1 million on 5% of days."
+   ],
+   "why": "It is the smallest loss on the bad days.",
+   "trap": "It isn't the most you can lose."
+  },
+  {
+   "id": "port-vr2-a",
+   "module": "Market risk",
+   "note": "PC-VR2",
+   "q": "A $50 million portfolio has a daily mean of 0.04% and standard deviation of 1.0%. What is the one-day 5% VaR?",
+   "a": [
+    "$805,000",
+    "= 50,000,000 × (1.65 × 1.0% − 0.04%)"
+   ],
+   "why": "The 5% point of a normal distribution is 1.65 standard deviations below the mean."
+  },
+  {
+   "id": "port-vr3-a",
+   "module": "Market risk",
+   "note": "PC-VR3",
+   "q": "When does parametric VaR work badly?",
+   "a": [
+    "When returns aren't normal, as with options."
+   ],
+   "why": "It relies on a mean and standard deviation only."
+  },
+  {
+   "id": "port-vr4-a",
+   "module": "Market risk",
+   "note": "PC-VR4",
+   "q": "What is the main assumption behind historical simulation VaR?",
+   "a": [
+    "The future will look like the past."
+   ],
+   "why": "It needs no distribution, but can only include events that happened."
+  },
+  {
+   "id": "port-vr6-a",
+   "module": "Market risk",
+   "note": "PC-VR6",
+   "q": "One-day VaR is $1 million. What is ten-day VaR, roughly?",
+   "a": [
+    "$3.16 million",
+    "= 1 × √(10)"
+   ],
+   "why": "This assumes days are independent and the mean is near zero."
+  },
+  {
+   "id": "port-vr7-a",
+   "module": "Market risk",
+   "note": "PC-VR7",
+   "q": "Name two things VaR doesn't capture.",
+   "a": [
+    "How bad losses beyond the cutoff get, and illiquidity."
+   ],
+   "why": "Correlations also tend to jump in a crisis."
+  },
+  {
+   "id": "port-vr8-a",
+   "module": "Market risk",
+   "note": "PC-VR8",
+   "q": "What is conditional VaR?",
+   "a": [
+    "The average loss when losses go beyond VaR."
+   ],
+   "why": "It shows how bad the tail is, which VaR leaves out."
+  },
+  {
+   "id": "port-vr9-a",
+   "module": "Market risk",
+   "note": "PC-VR9",
+   "q": "What is the difference between incremental and marginal VaR?",
+   "a": [
+    "Incremental is for a whole position. Marginal is for a tiny change in one."
+   ],
+   "why": "Both show what a position does to total risk."
+  },
+  {
+   "id": "port-vr11-a",
+   "module": "Market risk",
+   "note": "PC-VR11",
+   "q": "Two bond portfolios have the same duration. Do they have the same chance of a large loss?",
+   "a": [
+    "Not necessarily."
+   ],
+   "why": "Duration says how much price moves for each change in rates, not how likely that change is."
+  },
+  {
+   "id": "port-vr12-a",
+   "module": "Market risk",
+   "note": "PC-VR12",
+   "q": "What do scenario tests offer that VaR doesn't?",
+   "a": [
+    "They show losses in extreme events without needing probabilities."
+   ],
+   "why": "The weakness is guessing how assets move together."
+  },
+  {
+   "id": "port-vr14-a",
+   "module": "Market risk",
+   "note": "PC-VR14",
+   "q": "A fund must cut a position after it loses 5% in a month. What kind of limit is that?",
+   "a": [
+    "A stop-loss limit."
+   ],
+   "why": "A position limit caps size. A scenario limit caps the loss in a set scenario."
+  },
+  {
+   "id": "port-vr15-a",
+   "module": "Market risk",
+   "note": "PC-VR15",
+   "q": "Which risk measure fits a pension fund best?",
+   "a": [
+    "Surplus at risk."
+   ],
+   "why": "What matters is assets compared with what it owes, not assets alone."
+  },
+  {
+   "id": "port-bt2-a",
+   "module": "Backtesting and simulation",
+   "note": "PC-BT2",
+   "q": "What is rolling-window backtesting?",
+   "a": [
+    "Fit on one stretch of data, test on the next, then roll forward."
+   ],
+   "why": "It copies real investing, where you know only the past."
+  },
+  {
+   "id": "port-bt3-a",
+   "module": "Backtesting and simulation",
+   "note": "PC-BT3",
+   "q": "A backtest uses today's index members going back 20 years. What is wrong?",
+   "a": [
+    "Survivorship bias."
+   ],
+   "why": "Failed companies are missing, so returns look too high."
+  },
+  {
+   "id": "port-bt4-a",
+   "module": "Backtesting and simulation",
+   "note": "PC-BT4",
+   "q": "A backtest trades on December 31 using full-year earnings. What is wrong?",
+   "a": [
+    "Look-ahead bias."
+   ],
+   "why": "Those earnings come out weeks later. Lag the data."
+  },
+  {
+   "id": "port-bt5-a",
+   "module": "Backtesting and simulation",
+   "note": "PC-BT5",
+   "q": "A team tests 200 signals and presents the best one. What should you do?",
+   "a": [
+    "Demand a higher t-statistic and a test on fresh data."
+   ],
+   "why": "With 200 tries, some will look good by luck."
+  },
+  {
+   "id": "port-bt6-a",
+   "module": "Backtesting and simulation",
+   "note": "PC-BT6",
+   "q": "A fund goes from 100 to 120, then 90, then 130. What is its maximum drawdown?",
+   "a": [
+    "25%",
+    "= (120 − 90) ÷ 120"
+   ],
+   "why": "Measure from the peak to the later low, not from the start."
+  },
+  {
+   "id": "port-bt7-a",
+   "module": "Backtesting and simulation",
+   "note": "PC-BT7",
+   "q": "Why can a normal distribution understate strategy risk?",
+   "a": [
+    "Returns tend to have negative skew and fat tails."
+   ],
+   "why": "Large losses happen more often than it says."
+  },
+  {
+   "id": "port-bt8-a",
+   "module": "Backtesting and simulation",
+   "note": "PC-BT8",
+   "q": "How does Monte Carlo differ from historical simulation?",
+   "a": [
+    "It draws from a distribution you choose, not from past data."
+   ],
+   "why": "That makes the choice of distribution the key decision."
+  },
+  {
+   "id": "port-bt10-a",
+   "module": "Backtesting and simulation",
+   "note": "PC-BT10",
+   "q": "When is scenario analysis better than one long backtest?",
+   "a": [
+    "When the data has structural breaks."
+   ],
+   "why": "An average over all periods hides how the strategy does in a recession or a volatile market."
+  }
+ ]
+}

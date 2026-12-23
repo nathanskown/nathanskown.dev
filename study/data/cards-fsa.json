@@ -1,0 +1,740 @@
+{
+ "topic": "fsa",
+ "name": "Financial Statement Analysis",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "fsa-ic1-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC1",
+   "q": "An investor holds 25% of the votes and a board seat. Which accounting method applies?",
+   "a": [
+    "Equity method."
+   ],
+   "why": "20% or more of the votes is presumed to give significant influence, and the board seat supports it.",
+   "trap": "The percentage is a presumption. Facts can override it in either direction."
+  },
+  {
+   "id": "fsa-ic2-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC2",
+   "q": "Equity method: what is the closing carrying amount of the investment?",
+   "a": [
+    "= Cost + share of profit − extra depreciation − dividends received"
+   ],
+   "why": "The investment tracks the investor's share of the investee's net assets.",
+   "trap": "Dividends reduce the asset. They are not income."
+  },
+  {
+   "id": "fsa-ic2-b",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC2",
+   "q": "30% stake. Investee profit is 150, dividends are 50, and extra depreciation is 6. What is equity income?",
+   "a": [
+    "39",
+    "= 30% × 150 − 6 = 45 − 6"
+   ],
+   "why": "Income is the share of profit less extra depreciation on the fair value gap.",
+   "trap": "The 15 of dividends lowers the carrying amount, not income."
+  },
+  {
+   "id": "fsa-ic3-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC3",
+   "q": "You pay more than your share of an associate's book value. Where does the excess go?",
+   "a": [
+    "First to assets worth more than book value, then to goodwill."
+   ],
+   "why": "The part on depreciable assets is depreciated against equity income. Goodwill stays in the investment and is not amortized.",
+   "trap": "Use only your share of the fair value gap, not all of it."
+  },
+  {
+   "id": "fsa-ic4-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC4",
+   "q": "An associate keeps losing money. When does the investor stop booking its share?",
+   "a": [
+    "When the investment reaches zero."
+   ],
+   "why": "The investor can't lose more than it put in, unless it has guaranteed or committed further support."
+  },
+  {
+   "id": "fsa-ic5-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC5",
+   "q": "Can an impairment of an equity-method investment be reversed?",
+   "a": [
+    "IFRS: yes.",
+    "US GAAP: no."
+   ],
+   "why": "IFRS retests against recoverable amount. US GAAP sets a new cost basis after an other-than-temporary decline.",
+   "trap": "Both test the whole investment, never its goodwill alone."
+  },
+  {
+   "id": "fsa-ic6-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC6",
+   "q": "An investor buys goods from its 30% associate and still holds them at year end. How much of the associate's profit on them is removed?",
+   "a": [
+    "The investor's 30% share."
+   ],
+   "why": "That share isn't earned until the goods are sold to outsiders. The rule is the same for upstream and downstream sales."
+  },
+  {
+   "id": "fsa-ic7-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC7",
+   "q": "IFRS 9: when is a bond held at amortized cost?",
+   "a": [
+    "When the aim is to hold it to collect cash flows, and those are only principal and interest."
+   ],
+   "why": "Both tests must pass: the business model and the cash flows.",
+   "trap": "If the aim is to collect and sell, it goes to FVOCI."
+  },
+  {
+   "id": "fsa-ic8-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC8",
+   "q": "IFRS lets you elect OCI for some shares. What happens to those gains when you sell?",
+   "a": [
+    "They never pass through profit or loss."
+   ],
+   "why": "The election is irrevocable, made at purchase, and not open to shares held for trading.",
+   "trap": "US GAAP has no such election: share price changes go through net income."
+  },
+  {
+   "id": "fsa-ic9-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC9",
+   "q": "US GAAP: where do unrealized gains go on available-for-sale debt, and on trading debt?",
+   "a": [
+    "Available for sale: OCI.",
+    "Trading: net income."
+   ],
+   "why": "Both are held at fair value. Held-to-maturity debt stays at amortized cost."
+  },
+  {
+   "id": "fsa-ic10-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC10",
+   "q": "What is the formula for goodwill in an acquisition?",
+   "a": [
+    "= Price paid + NCI + fair value of earlier stake − fair value of identifiable net assets"
+   ],
+   "why": "Goodwill is what's left after every identifiable asset and liability is measured at fair value.",
+   "trap": "If it's negative, recheck the values, then book a gain."
+  },
+  {
+   "id": "fsa-ic11-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC11",
+   "q": "Buy 80% for 800. Identifiable net assets are 900 and the NCI is worth 200. Find full and partial goodwill.",
+   "a": [
+    "Full: 100. Partial: 80.",
+    "= 800 + 200 − 900 = 100",
+    "= 800 − 80% × 900 = 80"
+   ],
+   "why": "Full goodwill measures the NCI at fair value. Partial uses its share of identifiable net assets.",
+   "trap": "IFRS allows either. US GAAP requires full."
+  },
+  {
+   "id": "fsa-ic12-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC12",
+   "q": "Which gives the higher ROE: full or partial goodwill?",
+   "a": [
+    "Partial goodwill."
+   ],
+   "why": "Net income is the same, but full goodwill adds the same amount to assets and to equity, so ROA and ROE fall."
+  },
+  {
+   "id": "fsa-ic13-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC13",
+   "q": "US GAAP: how is a goodwill impairment loss measured?",
+   "a": [
+    "= Reporting unit carrying amount − fair value"
+   ],
+   "why": "It is a single step, and the loss can't exceed the unit's goodwill.",
+   "trap": "Remember the cap at the goodwill balance."
+  },
+  {
+   "id": "fsa-ic14-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC14",
+   "q": "IFRS: how is a goodwill impairment loss measured, and what does it reduce first?",
+   "a": [
+    "= Unit carrying amount − recoverable amount",
+    "Goodwill first, then other assets pro rata."
+   ],
+   "why": "Recoverable amount is the higher of fair value less costs of disposal and value in use.",
+   "trap": "Goodwill losses are never reversed, under IFRS or US GAAP."
+  },
+  {
+   "id": "fsa-ic14-b",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC14",
+   "q": "A unit is carried at 1,000, including goodwill of 100. Fair value is 930 and recoverable amount is 880. What is the loss under each framework?",
+   "a": [
+    "US GAAP: 70. IFRS: 120.",
+    "= 1,000 − 930 = 70",
+    "= 1,000 − 880 = 120"
+   ],
+   "why": "Under IFRS, 100 comes off goodwill and 20 off the unit's other assets.",
+   "trap": "IFRS has no cap at goodwill."
+  },
+  {
+   "id": "fsa-ic15-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC15",
+   "q": "An earn-out is classed as a liability. Where do later changes in its fair value go?",
+   "a": [
+    "Profit or loss."
+   ],
+   "why": "It was measured at fair value in the purchase price. Later changes don't adjust goodwill once measurement is final.",
+   "trap": "If it's classed as equity, it isn't remeasured."
+  },
+  {
+   "id": "fsa-ic16-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC16",
+   "q": "US GAAP: who consolidates a variable interest entity?",
+   "a": [
+    "The primary beneficiary."
+   ],
+   "why": "It has power over the activities that matter most, and it absorbs losses or receives benefits that could be significant.",
+   "trap": "Share of votes doesn't decide it."
+  },
+  {
+   "id": "fsa-ic17-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC17",
+   "q": "Compared with consolidation, how does the equity method affect net margin?",
+   "a": [
+    "Net margin is usually higher."
+   ],
+   "why": "Net income to the parent is the same, but the investee's sales are left out.",
+   "trap": "Parent net income and parent equity don't change."
+  },
+  {
+   "id": "fsa-ic18-a",
+   "module": "Intercorporate investments",
+   "note": "FSA-IC18",
+   "q": "IFRS: how do joint ventures and joint operations differ in the accounts?",
+   "a": [
+    "Joint venture: equity method.",
+    "Joint operation: book your own share of assets, liabilities, revenue and expenses."
+   ],
+   "why": "A joint operator has rights to assets and obligations for liabilities. A venturer has rights to net assets."
+  },
+  {
+   "id": "fsa-ec1-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC1",
+   "q": "How is a pension plan's funded status calculated?",
+   "a": [
+    "= Fair value of plan assets − pension obligation"
+   ],
+   "why": "A negative figure is a deficit, shown as a liability on the balance sheet."
+  },
+  {
+   "id": "fsa-ec2-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC2",
+   "q": "What moves a pension obligation from opening to closing?",
+   "a": [
+    "= Opening + service cost + interest cost + past service cost + actuarial losses − benefits paid"
+   ],
+   "why": "Everything that raises what's owed adds. Paying benefits settles part of it.",
+   "trap": "Employer contributions affect plan assets, not the obligation."
+  },
+  {
+   "id": "fsa-ec3-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC3",
+   "q": "What moves plan assets from opening to closing?",
+   "a": [
+    "= Opening + actual return + employer contributions − benefits paid"
+   ],
+   "why": "The roll-forward uses the actual return.",
+   "trap": "Expected return affects US GAAP expense only."
+  },
+  {
+   "id": "fsa-ec4-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC4",
+   "q": "What is the shortcut for total pension cost, including OCI?",
+   "a": [
+    "= Employer contributions − change in funded status"
+   ],
+   "why": "Benefits paid cancel out, leaving the full economic cost of the period.",
+   "trap": "An improvement in funded status is a positive change."
+  },
+  {
+   "id": "fsa-ec4-b",
+   "module": "Employee compensation",
+   "note": "FSA-EC4",
+   "q": "Contributions are 60. Funded status goes from −100 to −98. What is total pension cost?",
+   "a": [
+    "58",
+    "= 60 − (−98 + 100) = 60 − 2"
+   ],
+   "why": "The company paid in 60 but the plan improved by only 2, so 58 was used up."
+  },
+  {
+   "id": "fsa-ec5-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC5",
+   "q": "IFRS: which pension costs go to profit or loss?",
+   "a": [
+    "Service cost (current and past) and net interest."
+   ],
+   "why": "Remeasurements go to OCI and never move to profit or loss.",
+   "trap": "There is no expected return under IFRS."
+  },
+  {
+   "id": "fsa-ec5-b",
+   "module": "Employee compensation",
+   "note": "FSA-EC5",
+   "q": "IFRS: how is net interest on a pension plan calculated?",
+   "a": [
+    "= Opening discount rate × opening net liability"
+   ],
+   "why": "One rate applies to the net position, so plan assets earn the discount rate in profit or loss.",
+   "trap": "Use opening balances, not closing."
+  },
+  {
+   "id": "fsa-ec6-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC6",
+   "q": "US GAAP: what makes up pension expense in profit or loss?",
+   "a": [
+    "= Service cost + interest cost − expected return + amortized past service cost + amortized actuarial losses"
+   ],
+   "why": "Differences between actual and expected return go to OCI first.",
+   "trap": "It uses the expected return, not the actual one."
+  },
+  {
+   "id": "fsa-ec7-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC7",
+   "q": "US GAAP: what is the pension corridor?",
+   "a": [
+    "= 10% × the greater of opening obligation or plan assets"
+   ],
+   "why": "Only unrecognized gains or losses above it must be amortized, over the average remaining service life.",
+   "trap": "Plan assets here means market-related value."
+  },
+  {
+   "id": "fsa-ec7-b",
+   "module": "Employee compensation",
+   "note": "FSA-EC7",
+   "q": "Opening obligation is 1,000, plan assets are 900, the unrecognized loss is 160 and service life is 12 years. What is the amortization?",
+   "a": [
+    "5",
+    "= (160 − 100) ÷ 12"
+   ],
+   "why": "The corridor is 10% of 1,000. Only the 60 above it is amortized.",
+   "trap": "Don't divide the full 160."
+  },
+  {
+   "id": "fsa-ec8-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC8",
+   "q": "US GAAP: which part of pension cost sits in operating income?",
+   "a": [
+    "Service cost only."
+   ],
+   "why": "Interest cost, expected return and amortization are shown below operating income."
+  },
+  {
+   "id": "fsa-ec9-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC9",
+   "q": "The discount rate rises. What happens to the pension obligation?",
+   "a": [
+    "It falls."
+   ],
+   "why": "Future benefits are discounted at a higher rate, so their present value drops."
+  },
+  {
+   "id": "fsa-ec9-b",
+   "module": "Employee compensation",
+   "note": "FSA-EC9",
+   "q": "US GAAP: management raises the expected return on plan assets. What changes?",
+   "a": [
+    "Pension expense falls. Obligation and funded status don't change."
+   ],
+   "why": "Expected return only affects how cost is split between net income and OCI.",
+   "trap": "A high assumption compared with peers flatters earnings."
+  },
+  {
+   "id": "fsa-ec10-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC10",
+   "q": "How do share-settled and cash-settled awards differ after the grant date?",
+   "a": [
+    "Share-settled: not remeasured.",
+    "Cash-settled: remeasured each period until paid."
+   ],
+   "why": "Share-settled awards fix fair value at grant and credit equity. Cash-settled awards are a liability."
+  },
+  {
+   "id": "fsa-ec11-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC11",
+   "q": "Treasury stock method: how many extra shares do options add?",
+   "a": [
+    "= Shares issued − assumed proceeds ÷ average market price"
+   ],
+   "why": "It assumes the proceeds buy back shares at the average price.",
+   "trap": "Proceeds include average unrecognized compensation cost."
+  },
+  {
+   "id": "fsa-ec11-b",
+   "module": "Employee compensation",
+   "note": "FSA-EC11",
+   "q": "100,000 options have an exercise price of 20 and unrecognized cost of 1 each. The average share price is 25. How many extra shares?",
+   "a": [
+    "16,000",
+    "= 100,000 − (100,000 × 21) ÷ 25"
+   ],
+   "why": "Assumed proceeds are 2,100,000, which buy back 84,000 shares.",
+   "trap": "Leaving out the unrecognized cost gives 20,000."
+  },
+  {
+   "id": "fsa-ec12-a",
+   "module": "Employee compensation",
+   "note": "FSA-EC12",
+   "q": "Why can adding back share-based pay overstate free cash flow for valuation?",
+   "a": [
+    "It is a real cost to owners, paid through dilution."
+   ],
+   "why": "The add-back is correct for cash, but existing owners give up part of the company."
+  },
+  {
+   "id": "fsa-mn1-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN1",
+   "q": "A company owes a supplier in euros and the euro strengthens before it pays. Gain or loss, and where?",
+   "a": [
+    "A loss, in profit or loss."
+   ],
+   "why": "It takes more home currency to settle the debt. Unsettled balances count too.",
+   "trap": "A receivable in euros would show a gain."
+  },
+  {
+   "id": "fsa-mn2-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN2",
+   "q": "What decides between the current rate and temporal methods?",
+   "a": [
+    "The subsidiary's functional currency."
+   ],
+   "why": "Local currency: current rate method. Parent's reporting currency: temporal method."
+  },
+  {
+   "id": "fsa-mn3-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN3",
+   "q": "Current rate method: which rates apply, and where does the gap go?",
+   "a": [
+    "Assets and liabilities: closing rate.",
+    "Revenue and expenses: average rate.",
+    "Share capital: historical rate.",
+    "Gap: OCI, as the CTA."
+   ],
+   "why": "The whole net investment is treated as exposed to the currency."
+  },
+  {
+   "id": "fsa-mn4-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN4",
+   "q": "Temporal method: which rate applies to inventory held at cost?",
+   "a": [
+    "The historical rate."
+   ],
+   "why": "It's nonmonetary and held at cost. Cost of sales then carries that rate too.",
+   "trap": "If inventory is written down to current value, use the rate at that date."
+  },
+  {
+   "id": "fsa-mn4-b",
+   "module": "Multinational operations",
+   "note": "FSA-MN4",
+   "q": "Temporal method: where does the remeasurement gain or loss go?",
+   "a": [
+    "Net income."
+   ],
+   "why": "It makes reported earnings more volatile than the current rate method.",
+   "trap": "Only the current rate method uses OCI."
+  },
+  {
+   "id": "fsa-mn5-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN5",
+   "q": "What is the balance sheet exposure under each translation method?",
+   "a": [
+    "Current rate: net assets.",
+    "Temporal: monetary assets − monetary liabilities."
+   ],
+   "why": "Only items translated at the closing rate create exposure."
+  },
+  {
+   "id": "fsa-mn6-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN6",
+   "q": "A subsidiary has net assets of 250, monetary assets of 100 and monetary liabilities of 350. The local currency goes from 1.00 to 1.20. What is the result under each method?",
+   "a": [
+    "Current rate: +50, in OCI.",
+    "Temporal: −50, in net income.",
+    "= 250 × 0.20",
+    "= (100 − 350) × 0.20"
+   ],
+   "why": "Net asset exposure gains when the currency strengthens. Net liability exposure loses.",
+   "trap": "The same currency move can give opposite signs."
+  },
+  {
+   "id": "fsa-mn7-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN7",
+   "q": "Under the current rate method, which ratios keep their local-currency values?",
+   "a": [
+    "Those built only from the balance sheet, or only from the income statement."
+   ],
+   "why": "Each statement uses a single rate, which cancels. Ratios that mix the two change.",
+   "trap": "Asset turnover and ROA are mixed ratios."
+  },
+  {
+   "id": "fsa-mn8-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN8",
+   "q": "US GAAP: how do you translate a subsidiary in a highly inflationary economy?",
+   "a": [
+    "Remeasure it as if the parent's currency were its functional currency."
+   ],
+   "why": "That is the temporal method, with the result in net income. The trigger is about 100% inflation over three years.",
+   "trap": "US GAAP doesn't restate for inflation."
+  },
+  {
+   "id": "fsa-mn9-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN9",
+   "q": "IFRS: how do you translate a subsidiary in a hyperinflationary economy?",
+   "a": [
+    "1. Restate for the local price index.",
+    "2. Translate everything at the closing rate."
+   ],
+   "why": "The purchasing power gain or loss goes to profit or loss.",
+   "trap": "Monetary items aren't restated, because they're already in current units."
+  },
+  {
+   "id": "fsa-mn10-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN10",
+   "q": "In high inflation, who gains purchasing power: a company with net monetary assets or net monetary liabilities?",
+   "a": [
+    "Net monetary liabilities."
+   ],
+   "why": "The debt is repaid in money that's worth less."
+  },
+  {
+   "id": "fsa-mn11-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN11",
+   "q": "What happens to the CTA when the foreign subsidiary is sold?",
+   "a": [
+    "It moves from equity to profit or loss."
+   ],
+   "why": "It joins the gain or loss on the sale."
+  },
+  {
+   "id": "fsa-mn12-a",
+   "module": "Multinational operations",
+   "note": "FSA-MN12",
+   "q": "What does organic sales growth leave out?",
+   "a": [
+    "Currency effects, and acquisitions or divestitures."
+   ],
+   "why": "What's left is mostly volume and price, which says more about the business.",
+   "trap": "Definitions vary by company, so check the footnote."
+  },
+  {
+   "id": "fsa-fi1-a",
+   "module": "Financial institutions",
+   "note": "FSA-FI1",
+   "q": "What does CAMELS stand for, and is 1 good or bad?",
+   "a": [
+    "Capital, Asset quality, Management, Earnings, Liquidity, Sensitivity.",
+    "1 is best. 5 is worst."
+   ],
+   "why": "Sensitivity means sensitivity to market risk."
+  },
+  {
+   "id": "fsa-fi2-a",
+   "module": "Financial institutions",
+   "note": "FSA-FI2",
+   "q": "What are the Basel III minimum capital ratios?",
+   "a": [
+    "CET1: 4.5%",
+    "Tier 1: 6%",
+    "Total capital: 8%"
+   ],
+   "why": "Each is a share of risk-weighted assets, with buffers on top.",
+   "trap": "The denominator isn't total assets."
+  },
+  {
+   "id": "fsa-fi3-a",
+   "module": "Financial institutions",
+   "note": "FSA-FI3",
+   "q": "What is the liquidity coverage ratio, and its minimum?",
+   "a": [
+    "= High-quality liquid assets ÷ 30-day stressed net cash outflows",
+    "Minimum 100%"
+   ],
+   "why": "It asks whether a bank can survive a month of stress."
+  },
+  {
+   "id": "fsa-fi4-a",
+   "module": "Financial institutions",
+   "note": "FSA-FI4",
+   "q": "What is the net stable funding ratio, and its minimum?",
+   "a": [
+    "= Available stable funding ÷ required stable funding",
+    "Minimum 100%"
+   ],
+   "why": "It checks that long-lived assets are backed by funding likely to stay."
+  },
+  {
+   "id": "fsa-fi5-a",
+   "module": "Financial institutions",
+   "note": "FSA-FI5",
+   "q": "How are net interest margin and the efficiency ratio calculated for a bank?",
+   "a": [
+    "= Net interest income ÷ average earning assets",
+    "= Noninterest expense ÷ (net interest income + noninterest income)"
+   ],
+   "why": "Higher margin is better. A lower efficiency ratio is better."
+  },
+  {
+   "id": "fsa-fi6-a",
+   "module": "Financial institutions",
+   "note": "FSA-FI6",
+   "q": "Trade basis: what are the loss, expense and combined ratios for an insurer?",
+   "a": [
+    "= (Losses + adjustment expense) ÷ premiums earned",
+    "= Underwriting expense ÷ premiums written",
+    "Combined: add the two."
+   ],
+   "why": "Above 100% means an underwriting loss.",
+   "trap": "Losses use earned, expenses use written. Some insurers use earned for both."
+  },
+  {
+   "id": "fsa-fi7-a",
+   "module": "Financial institutions",
+   "note": "FSA-FI7",
+   "q": "Loss ratio is 70% and expense ratio is 28%. Policyholder dividends are 8 and premiums earned are 800. What is the combined ratio after dividends?",
+   "a": [
+    "99%",
+    "= 70% + 28% + 8 ÷ 800"
+   ],
+   "why": "The dividend ratio adds 1%, so underwriting is barely profitable."
+  },
+  {
+   "id": "fsa-qr1-a",
+   "module": "Quality of financial reports",
+   "note": "FSA-QR1",
+   "q": "How are net operating assets calculated?",
+   "a": [
+    "= (Total assets − cash and short-term investments) − (total liabilities − total debt)"
+   ],
+   "why": "It takes out financing items, leaving what the business runs on."
+  },
+  {
+   "id": "fsa-qr2-a",
+   "module": "Quality of financial reports",
+   "note": "FSA-QR2",
+   "q": "What is the balance sheet accruals ratio?",
+   "a": [
+    "= (Closing NOA − opening NOA) ÷ average NOA"
+   ],
+   "why": "Growth in net operating assets is profit that hasn't turned into cash.",
+   "trap": "Lower is better quality."
+  },
+  {
+   "id": "fsa-qr3-a",
+   "module": "Quality of financial reports",
+   "note": "FSA-QR3",
+   "q": "Net income is 90, CFO is 70, CFI is −60 and average NOA is 640. What is the cash flow accruals ratio?",
+   "a": [
+    "12.5%",
+    "= (90 − 70 + 60) ÷ 640"
+   ],
+   "why": "The numerator is net income − CFO − CFI.",
+   "trap": "CFI is usually negative, so subtracting it adds."
+  },
+  {
+   "id": "fsa-qr4-a",
+   "module": "Quality of financial reports",
+   "note": "FSA-QR4",
+   "q": "Two companies report equal earnings. One has far higher accruals. Whose earnings should fade faster?",
+   "a": [
+    "The one with higher accruals."
+   ],
+   "why": "Accruals persist less than cash earnings."
+  },
+  {
+   "id": "fsa-qr5-a",
+   "module": "Quality of financial reports",
+   "note": "FSA-QR5",
+   "q": "Beneish M-score: does a higher score mean more or less risk of manipulation?",
+   "a": [
+    "More risk."
+   ],
+   "why": "With the eight-variable model, a score above −1.78 suggests a likely manipulator.",
+   "trap": "These are negative numbers: −1.5 is higher than −1.78."
+  },
+  {
+   "id": "fsa-qr6-a",
+   "module": "Quality of financial reports",
+   "note": "FSA-QR6",
+   "q": "Altman Z-score: does a higher score mean more or less risk of bankruptcy?",
+   "a": [
+    "Less risk."
+   ],
+   "why": "Below 1.81 signals distress and above 2.99 is safe.",
+   "trap": "It runs the opposite way to the M-score."
+  },
+  {
+   "id": "fsa-in1-a",
+   "module": "Integration",
+   "note": "FSA-IN1",
+   "q": "What are the five parts of DuPont ROE?",
+   "a": [
+    "= NI/EBT × EBT/EBIT × EBIT/sales × sales/assets × assets/equity"
+   ],
+   "why": "Tax burden, interest burden, EBIT margin, asset turnover and leverage."
+  },
+  {
+   "id": "fsa-in2-a",
+   "module": "Integration",
+   "note": "FSA-IN2",
+   "q": "A company's interest burden ratio (EBT ÷ EBIT) falls. Is that good or bad for ROE?",
+   "a": [
+    "Bad."
+   ],
+   "why": "More of its operating profit goes to lenders. More debt lowers this ratio while raising leverage.",
+   "trap": "A higher ratio means a lighter burden, despite the name."
+  },
+  {
+   "id": "fsa-in3-a",
+   "module": "Integration",
+   "note": "FSA-IN3",
+   "q": "Why remove equity income before comparing operating margins?",
+   "a": [
+    "It adds profit with no matching sales."
+   ],
+   "why": "The associate's sales aren't in the company's revenue, so margins look better than the core business.",
+   "trap": "Take the investment out of assets too when comparing turnover or ROA."
+  }
+ ]
+}

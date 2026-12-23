@@ -1,0 +1,613 @@
+{
+ "topic": "quant",
+ "sets": [
+  {
+   "id": "quant-01",
+   "topic": "quant",
+   "title": "A model of store sales",
+   "text": [
+    "Retail analyst Omar Reyes regresses weekly store sales on three variables: advertising, store size and local income. He uses 64 stores.",
+    "Reyes then regresses the squared residuals on the same three variables. That regression has an R-squared of 0.15. The 5% critical value of chi-square with 3 degrees of freedom is 7.81.",
+    "Finally, he regresses store size on advertising and local income and finds an R-squared of 0.88."
+   ],
+   "tables": [
+    {
+     "title": "Regression results",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Total sum of squares",
+       "500"
+      ],
+      [
+       "Sum of squared errors",
+       "300"
+      ],
+      [
+       "Observations",
+       "64"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "F-test of the whole model",
+     "note": "QM-FT4",
+     "q": "What is the F-statistic for the test that all slopes are zero?",
+     "choices": [
+      "0.67",
+      "13.33",
+      "13.56"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides both parts by 3: (200 ÷ 3) ÷ (300 ÷ 3) = 0.67.",
+      "The explained part is 500 − 300 = 200, so F is (200 ÷ 3) ÷ (300 ÷ 60) = 13.33.",
+      "This uses 61 degrees of freedom and forgets the intercept: (200 ÷ 3) ÷ (300 ÷ 61) = 13.56."
+     ]
+    },
+    {
+     "c": "Adjusted R-squared",
+     "note": "QM-FT2",
+     "q": "What is the adjusted R-squared?",
+     "choices": [
+      "0.36",
+      "0.37",
+      "0.40"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses 64 where n − 1 belongs: 1 − (64 ÷ 60) × (300 ÷ 500) = 0.36.",
+      "1 − (63 ÷ 60) × (300 ÷ 500) = 0.37.",
+      "This is plain R-squared: 1 − 300 ÷ 500 = 0.40."
+     ]
+    },
+    {
+     "c": "Breusch-Pagan test",
+     "note": "QM-MS5",
+     "q": "What should Reyes conclude about the squared residuals, and what should he do?",
+     "choices": [
+      "There is serial correlation, so use Newey-West standard errors",
+      "There is no conditional heteroskedasticity, so change nothing",
+      "There is conditional heteroskedasticity, so use robust standard errors"
+     ],
+     "answer": 2,
+     "why": [
+      "This test looks at whether error variance moves with the X variables. It says nothing about errors being correlated over time.",
+      "The statistic is 64 × 0.15 = 9.6. That is above 7.81, so the null of no problem is rejected.",
+      "The statistic is 64 × 0.15 = 9.6, above 7.81. Robust standard errors fix the tests without changing the slopes."
+     ]
+    },
+    {
+     "c": "Variance inflation factor",
+     "note": "QM-MS13",
+     "q": "What is the variance inflation factor for store size, and what does it suggest?",
+     "choices": [
+      "1.1, no sign of multicollinearity",
+      "8.3, a sign that the slopes are biased",
+      "8.3, a sign of possible multicollinearity"
+     ],
+     "answer": 2,
+     "why": [
+      "This divides by the R-squared: 1 ÷ 0.88 = 1.1. The formula uses one minus it.",
+      "The number is right, but multicollinearity swells standard errors. It doesn't bias the slopes.",
+      "1 ÷ (1 − 0.88) = 8.3. Above 5 deserves a closer look."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-02",
+   "topic": "quant",
+   "title": "Forecasting freight volumes",
+   "text": [
+    "Economist Yara Haddix models monthly freight volume with a first-order autoregressive model fitted on 100 months: next value = 2.0 + 0.75 × this value. Volume is now 10.0.",
+    "She checks the residuals. Their autocorrelation at lag 12 is 0.30. All the others are close to zero. She uses 2.0 as the critical t-value.",
+    "For a second series, fuel prices, she runs a Dickey-Fuller test. The statistic is −1.80 and the 5% critical value is −2.89."
+   ],
+   "questions": [
+    {
+     "c": "Mean-reverting level",
+     "note": "QM-TS7",
+     "q": "Toward what level does the freight model pull?",
+     "choices": [
+      "2.7",
+      "8.0",
+      "9.5"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by the slope: 2.0 ÷ 0.75 = 2.7.",
+      "2.0 ÷ (1 − 0.75) = 8.0. Today's value is above it, so forecasts fall.",
+      "This is next month's forecast: 2.0 + 0.75 × 10 = 9.5."
+     ]
+    },
+    {
+     "c": "Two-step forecast",
+     "note": "QM-TS5",
+     "q": "What is the forecast for two months ahead?",
+     "choices": [
+      "7.63",
+      "9.13",
+      "9.50"
+     ],
+     "answer": 1,
+     "why": [
+      "This adds the constant only once: 2.0 + 0.75 × 0.75 × 10 = 7.63.",
+      "Next month is 2.0 + 0.75 × 10 = 9.50. The month after is 2.0 + 0.75 × 9.50 = 9.13.",
+      "This stops one month ahead: 2.0 + 0.75 × 10 = 9.50."
+     ]
+    },
+    {
+     "c": "Seasonality",
+     "note": "QM-TS13",
+     "q": "What should Haddix do about the residuals?",
+     "choices": [
+      "Difference the series once",
+      "Nothing, because one lag out of many proves little",
+      "Add the value from 12 months ago to the model"
+     ],
+     "answer": 2,
+     "why": [
+      "Differencing cures a unit root. This series has a slope of 0.75 and a seasonal pattern.",
+      "The t-statistic of 0.30 × √(100) = 3.0 is significant, and lag 12 is exactly where a yearly pattern would show.",
+      "The t-statistic is 0.30 ÷ (1 ÷ √(100)) = 3.0, above 2.0. A gap at lag 12 in monthly data means a yearly pattern."
+     ]
+    },
+    {
+     "c": "Unit root test",
+     "note": "QM-TS12",
+     "q": "What should she conclude about fuel prices?",
+     "choices": [
+      "She can't rule out a unit root, so she should model the changes",
+      "There is no unit root, so she can model the levels",
+      "The series is mean reverting with a low slope"
+     ],
+     "answer": 0,
+     "why": [
+      "The statistic isn't below the critical value, so the null of a unit root stands.",
+      "That needs a statistic more negative than −2.89.",
+      "Failing to reject a unit root points away from mean reversion."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-03",
+   "topic": "quant",
+   "title": "Catching card fraud",
+   "text": [
+    "Data scientist Piet Vermeer builds a model that flags card payments as fraud. The table shows how it did on 1,000 payments it hadn't seen.",
+    "Missing a fraud costs the bank far more than checking an honest payment.",
+    "An earlier version, a deep decision tree, had an error rate of 2% on the training data and 15% on the validation data."
+   ],
+   "tables": [
+    {
+     "title": "Results on 1,000 payments",
+     "head": [
+      "",
+      "Really fraud",
+      "Really honest"
+     ],
+     "rows": [
+      [
+       "Flagged as fraud",
+       "80",
+       "20"
+      ],
+      [
+       "Not flagged",
+       "40",
+       "860"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Precision",
+     "note": "QM-BD9",
+     "q": "What is the model's precision?",
+     "choices": [
+      "67%",
+      "80%",
+      "94%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is recall: 80 ÷ (80 + 40) = 67%.",
+      "80 ÷ (80 + 20) = 80%. Of the payments flagged, this share was fraud.",
+      "This is accuracy: (80 + 860) ÷ 1,000 = 94%."
+     ]
+    },
+    {
+     "c": "F1 score",
+     "note": "QM-BD10",
+     "q": "What is the F1 score?",
+     "choices": [
+      "0.36",
+      "0.53",
+      "0.73"
+     ],
+     "answer": 2,
+     "why": [
+      "This forgets the 2 in front: 0.80 × 0.6667 ÷ (0.80 + 0.6667) = 0.36.",
+      "This multiplies precision by recall and stops: 0.80 × 0.6667 = 0.53.",
+      "2 × 0.80 × 0.6667 ÷ (0.80 + 0.6667) = 0.73."
+     ]
+    },
+    {
+     "c": "Choosing a metric",
+     "note": "QM-BD9",
+     "q": "Which measure should the bank focus on?",
+     "choices": [
+      "Precision",
+      "Accuracy",
+      "Recall"
+     ],
+     "answer": 2,
+     "why": [
+      "This matters most when false alarms are the costly mistake.",
+      "With so few frauds, a model that flags nothing would score 880 ÷ 1,000 = 88%.",
+      "It shows how many of the frauds were caught, and missed frauds cost the most."
+     ]
+    },
+    {
+     "c": "Overfitting",
+     "note": "QM-BD13",
+     "q": "What was wrong with the earlier version, and what would help?",
+     "choices": [
+      "It overfit, and limiting the tree's depth would help",
+      "It overfit, and a deeper tree would help",
+      "It underfit, and more features would help"
+     ],
+     "answer": 0,
+     "why": [
+      "The error is low on training data and high on new data. A shallower tree learns less noise.",
+      "The diagnosis is right, but more depth would fit even more noise.",
+      "Underfitting shows as high error on both sets of data."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-04",
+   "topic": "quant",
+   "title": "Will the borrower default?",
+   "text": [
+    "Credit analyst Ada Lindqvist uses logistic regression to estimate whether a small company will default within a year. The log odds of default equal −2.0 + 0.8 × the company's debt-to-cash-flow ratio.",
+    "For a company with a ratio of 1.5, the log odds are −0.8, which means odds of 0.4493. The number e raised to 0.8 is 2.2255.",
+    "Lindqvist then adds two more variables. The log likelihood improves from −120 to −114. The 5% critical value of chi-square with 2 degrees of freedom is 5.99.",
+    "Finally, she wants to include which of four regions a company is in."
+   ],
+   "questions": [
+    {
+     "c": "Probability from log odds",
+     "note": "QM-EX8",
+     "q": "What is the probability of default for the company?",
+     "choices": [
+      "31%",
+      "45%",
+      "69%"
+     ],
+     "answer": 0,
+     "why": [
+      "0.4493 ÷ (1 + 0.4493) = 31%.",
+      "This is the odds, not the probability. Odds of 0.4493 mean 0.4493 defaults for each survivor.",
+      "This is the chance of survival: 1 ÷ (1 + 0.4493) = 69%."
+     ]
+    },
+    {
+     "c": "Reading a logistic slope",
+     "note": "QM-EX9",
+     "q": "If the ratio rises by 1, what happens?",
+     "choices": [
+      "The odds of default rise by 0.8",
+      "The probability of default rises by 80 percentage points",
+      "The odds of default are multiplied by about 2.23"
+     ],
+     "answer": 2,
+     "why": [
+      "The slope is added to the log odds. The odds themselves are multiplied.",
+      "The slope of 0.8 works on the log odds, not on the probability.",
+      "Each step multiplies the odds by e raised to the slope."
+     ]
+    },
+    {
+     "c": "Likelihood ratio test",
+     "note": "QM-EX10",
+     "q": "Do the two extra variables improve the model?",
+     "choices": [
+      "No, because the log likelihood is still negative",
+      "Yes, because the test statistic is 12.0",
+      "No, because the test statistic is 6.0 with two variables to pay for"
+     ],
+     "answer": 1,
+     "why": [
+      "Log likelihoods here are always negative. Closer to zero is better.",
+      "−2 × (−120 + 114) = 12.0, well above 5.99.",
+      "The gap in log likelihood is −114 + 120 = 6.0, but the test doubles it."
+     ]
+    },
+    {
+     "c": "Dummy variables",
+     "note": "QM-EX5",
+     "q": "How many region variables should Lindqvist add?",
+     "choices": [
+      "Four",
+      "One, coded from 1 to 4",
+      "Three"
+     ],
+     "answer": 2,
+     "why": [
+      "With an intercept, four would add up to one for every company, a perfect linear relation.",
+      "That would treat the regions as if they were in order and evenly spaced.",
+      "Use one fewer than the number of groups. The one left out is the base for comparison."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-05",
+   "topic": "quant",
+   "title": "Checking a model of rents",
+   "text": [
+    "Researcher Ilse Kaplan models monthly office rent per square foot from building age (in years), distance from a train station (in miles) and number of floors. The estimated equation is: rent = 40 − 0.50 × age − 3.0 × distance + 0.20 × floors. The slope on floors isn't significant.",
+    "A plot of the residuals against predicted rent opens out like a fan.",
+    "A second version adds two more variables. The table compares the two.",
+    "Kaplan also pools data from before and after a law that capped rents."
+   ],
+   "tables": [
+    {
+     "title": "Two versions",
+     "head": [
+      "Measure",
+      "First",
+      "Second"
+     ],
+     "rows": [
+      [
+       "R-squared",
+       "0.61",
+       "0.62"
+      ],
+      [
+       "AIC",
+       "402",
+       "405"
+      ],
+      [
+       "BIC",
+       "411",
+       "420"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Predicted value",
+     "note": "QM-RB4",
+     "q": "What rent does the model predict for a 10-year-old, 20-floor building 2 miles from a station?",
+     "choices": [
+      "$29.00",
+      "$33.00",
+      "$51.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This drops the slope on floors because it isn't significant: 40 − 0.50 × 10 − 3.0 × 2 = $29.00. The others were estimated with it in the model.",
+      "40 − 0.50 × 10 − 3.0 × 2 + 0.20 × 20 = $33.00.",
+      "This has the wrong sign on age and distance, and leaves out floors: 40 + 0.50 × 10 + 3.0 × 2 = $51.00."
+     ]
+    },
+    {
+     "c": "Residual plots",
+     "note": "QM-RB3",
+     "q": "What does the fan shape suggest?",
+     "choices": [
+      "The error variance isn't constant",
+      "The errors aren't normally distributed",
+      "The relation is curved"
+     ],
+     "answer": 0,
+     "why": [
+      "The spread of the errors grows with predicted rent.",
+      "A normal Q-Q plot is the place to look for that.",
+      "That would show as a bend in the plot, not a fan."
+     ]
+    },
+    {
+     "c": "AIC and BIC",
+     "note": "QM-FT3",
+     "q": "Which version should Kaplan prefer?",
+     "choices": [
+      "The second, because its AIC and BIC are higher",
+      "The second, because its R-squared is higher",
+      "The first, because its AIC and BIC are lower"
+     ],
+     "answer": 2,
+     "why": [
+      "For these measures, lower is better.",
+      "R-squared never falls when variables are added.",
+      "The two extra variables don't earn their keep."
+     ]
+    },
+    {
+     "c": "Pooling across regimes",
+     "note": "QM-MS3",
+     "q": "What should worry Kaplan about her sample?",
+     "choices": [
+      "A longer sample always makes estimates less precise",
+      "The law makes the X variables perfectly correlated",
+      "The true slopes may differ before and after the law"
+     ],
+     "answer": 2,
+     "why": [
+      "More data usually helps, if the relation stays the same.",
+      "Nothing suggests that.",
+      "She can check for a break with a Chow test."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-06",
+   "topic": "quant",
+   "title": "Outliers and yes-or-no questions",
+   "text": [
+    "Analyst Bo Lindahl studies 60 companies with four variables. One company, Orbix, has a studentized residual of 3.4. The critical value is 2.0. Its Cook's distance is 1.3.",
+    "He adds two dummy terms for companies based abroad: one on its own, and one multiplied by company size.",
+    "Lindahl then models whether a company will be bought within a year.",
+    "In a time series of monthly orders, he fits a straight-line trend. Its errors are strongly correlated from month to month."
+   ],
+   "questions": [
+    {
+     "c": "Studentized residuals",
+     "note": "QM-EX3",
+     "q": "What does Orbix's studentized residual show?",
+     "choices": [
+      "Its X values are extreme",
+      "Its Y value is an outlier",
+      "The model has a unit root"
+     ],
+     "answer": 1,
+     "why": [
+      "That is leverage, a different measure.",
+      "3.4 is above the critical value, so the model fits this company badly.",
+      "That is a problem in time series, not for one company."
+     ]
+    },
+    {
+     "c": "Cook's distance",
+     "note": "QM-EX4",
+     "q": "What does its Cook's distance suggest?",
+     "choices": [
+      "Leaving Orbix out would change the results a good deal",
+      "Orbix must be deleted",
+      "Orbix has no effect on the results"
+     ],
+     "answer": 0,
+     "why": [
+      "A value above 1 marks a point that is likely to be influential.",
+      "It should be looked into first. It may be real and important.",
+      "That would show as a value near zero."
+     ]
+    },
+    {
+     "c": "Slope dummies",
+     "note": "QM-EX6",
+     "q": "What does the second dummy term let the model do?",
+     "choices": [
+      "Give foreign companies a different intercept only",
+      "Drop foreign companies from the sample",
+      "Give foreign companies a different slope on size"
+     ],
+     "answer": 2,
+     "why": [
+      "The dummy on its own does that.",
+      "A dummy keeps them in and lets them differ.",
+      "Multiplying a dummy by a variable changes how steep the line is."
+     ]
+    },
+    {
+     "c": "Trend models with correlated errors",
+     "note": "QM-TS3",
+     "q": "What should Lindahl do about the orders model?",
+     "choices": [
+      "Try an autoregressive model",
+      "Switch to logistic regression",
+      "Keep the trend, because orders are growing"
+     ],
+     "answer": 0,
+     "why": [
+      "Correlated errors show that the trend alone misses part of the pattern.",
+      "That is for a yes-or-no outcome.",
+      "Growth doesn't cure the correlated errors."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-07",
+   "topic": "quant",
+   "title": "Preparing messy data",
+   "text": [
+    "Data analyst Farah Nasser prepares data on 2,000 loans. Incomes run from $20,000 to $220,000, with a mean of $70,000 and a standard deviation of $25,000. A few incomes are typing errors, and one loan appears twice.",
+    "She wants to scale income so that all values lie between 0 and 1.",
+    "Nasser also has 1,000 notes written by loan officers. The word \"overdue\" makes up 2% of the words in one note and appears in 10 of the notes. She uses base-10 logarithms, and the log of 100 is 2.",
+    "She splits the loans into three samples and tries out several settings for a classification tree."
+   ],
+   "questions": [
+    {
+     "c": "Normalization",
+     "note": "QM-BD4",
+     "q": "What is the scaled value of a $70,000 income?",
+     "choices": [
+      "0.00",
+      "0.25",
+      "0.32"
+     ],
+     "answer": 1,
+     "why": [
+      "This is standardization, (70 − 70) ÷ 25 = 0.00, which isn't held between 0 and 1.",
+      "(70 − 20) ÷ (220 − 20) = 0.25.",
+      "This divides by the maximum: 70 ÷ 220 = 0.32."
+     ]
+    },
+    {
+     "c": "TF-IDF",
+     "note": "QM-BD7",
+     "q": "What is the TF-IDF of \"overdue\" in that note?",
+     "choices": [
+      "0.02",
+      "0.04",
+      "2.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This is only how often the word appears in the note. It ignores how rare it is elsewhere.",
+      "1,000 ÷ 10 = 100, and its log is 2. So the score is 0.02 × 2 = 0.04.",
+      "This multiplies by the number of notes over notes with the word, with no log: 0.02 × 1,000 ÷ 10 = 2.00."
+     ]
+    },
+    {
+     "c": "Handling extreme values",
+     "note": "QM-BD3",
+     "q": "Nasser replaces incomes above the 99th percentile with the 99th percentile value. What is this called?",
+     "choices": [
+      "Winsorizing",
+      "Trimming",
+      "Tokenizing"
+     ],
+     "answer": 0,
+     "why": [
+      "Extreme values are pulled in to a limit, and the loans stay in the data.",
+      "That would remove those loans.",
+      "That splits text into pieces."
+     ]
+    },
+    {
+     "c": "Three samples",
+     "note": "QM-ML3",
+     "q": "Which sample should Nasser use to choose among the tree's settings?",
+     "choices": [
+      "The training sample",
+      "The test sample",
+      "The validation sample"
+     ],
+     "answer": 2,
+     "why": [
+      "The model learns from it, so it would favor settings that overfit.",
+      "It is for one final check. Tuning on it would spoil that.",
+      "Settings are tuned on it, which keeps the final check honest."
+     ]
+    }
+   ]
+  }
+ ]
+}

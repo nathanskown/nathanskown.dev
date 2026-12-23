@@ -1,0 +1,577 @@
+{
+ "topic": "ethics",
+ "name": "Ethics",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "ethics-co2-a",
+   "module": "Code and conduct program",
+   "note": "ET-CO2",
+   "q": "Who investigates conduct complaints, and who sits on hearing panels?",
+   "a": [
+    "Professional Conduct staff investigate. The Disciplinary Review Committee sits on panels."
+   ],
+   "why": "The committee is made up of volunteer charterholders."
+  },
+  {
+   "id": "ethics-co4-a",
+   "module": "Code and conduct program",
+   "note": "ET-CO4",
+   "q": "A member rejects a proposed sanction. What happens next?",
+   "a": [
+    "The case goes to a hearing panel."
+   ],
+   "why": "Staff may also close a case with no action or a cautionary letter."
+  },
+  {
+   "id": "ethics-co5-a",
+   "module": "Code and conduct program",
+   "note": "ET-CO5",
+   "q": "Which of these can't CFA Institute impose: censure, suspension or a fine?",
+   "a": [
+    "A fine."
+   ],
+   "why": "Sanctions run from a private reprimand to losing membership or the designation."
+  },
+  {
+   "id": "ethics-pf1-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF1",
+   "q": "Local law allows something the Standards ban. What do you follow?",
+   "a": [
+    "The Standards."
+   ],
+   "why": "Always follow the strictest rule that applies. If local law were stricter, you would follow that."
+  },
+  {
+   "id": "ethics-pf2-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF2",
+   "q": "Your firm ignores your warning about a misleading report. What must you do?",
+   "a": [
+    "Step away from it."
+   ],
+   "why": "Ask for your name to come off, or for a different assignment. Staying involved can count as taking part."
+  },
+  {
+   "id": "ethics-pf3-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF3",
+   "q": "Do the Standards require you to report a colleague's violation to regulators?",
+   "a": [
+    "No, unless the law does."
+   ],
+   "why": "You must dissociate. Reporting is encouraged in some cases, not required."
+  },
+  {
+   "id": "ethics-pf4-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF4",
+   "q": "A company you cover offers you a weekend at a luxury resort. Can you accept?",
+   "a": [
+    "No."
+   ],
+   "why": "It could reasonably be seen to sway your judgment. A modest lunch is fine."
+  },
+  {
+   "id": "ethics-pf5-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF5",
+   "q": "A happy client offers you concert tickets. What should you do?",
+   "a": [
+    "Tell your employer, before accepting if you can."
+   ],
+   "why": "It is more like extra pay than outside influence, but your employer needs to weigh the effect on other clients."
+  },
+  {
+   "id": "ethics-pf7-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF7",
+   "q": "A company wants to pay you to write research on it. When is that acceptable?",
+   "a": [
+    "A flat fee not tied to your conclusion, with full disclosure."
+   ],
+   "why": "Pay in shares or a bonus for a good rating would threaten your independence."
+  },
+  {
+   "id": "ethics-pf8-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF8",
+   "q": "An adviser says a stock fund is guaranteed to return 8%. Which standard is broken?",
+   "a": [
+    "I(C) Misrepresentation."
+   ],
+   "why": "Returns on risky assets can't be guaranteed."
+  },
+  {
+   "id": "ethics-pf9-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF9",
+   "q": "You quote a study you read about in a newspaper. What must you do?",
+   "a": [
+    "Credit the study and the newspaper."
+   ],
+   "why": "Or read the original and cite that. Citing only the study implies you read it."
+  },
+  {
+   "id": "ethics-pf9-b",
+   "module": "I. Professionalism",
+   "note": "ET-PF9",
+   "q": "Your firm reissues a report by an analyst who has left. Must it name that analyst?",
+   "a": [
+    "No."
+   ],
+   "why": "The work belongs to the firm. But no one else may claim to be its sole author."
+  },
+  {
+   "id": "ethics-pf10-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF10",
+   "q": "An analyst often drinks at lunch and then trades for clients. Which standard is at risk?",
+   "a": [
+    "I(D) Misconduct."
+   ],
+   "why": "It harms the ability to do the job. No law has to be broken."
+  },
+  {
+   "id": "ethics-pf11-a",
+   "module": "I. Professionalism",
+   "note": "ET-PF11",
+   "q": "A manager with sound methods has a terrible year. Is that a breach of I(E) Competence?",
+   "a": [
+    "No."
+   ],
+   "why": "A bad result alone doesn't show a lack of skill or care."
+  },
+  {
+   "id": "ethics-mk1-a",
+   "module": "II. Capital markets",
+   "note": "ET-MK1",
+   "q": "What makes information material?",
+   "a": [
+    "It would likely move the price, or a reasonable investor would want it before deciding."
+   ],
+   "why": "A vague or unreliable source makes it less likely to be material."
+  },
+  {
+   "id": "ethics-mk1-b",
+   "module": "II. Capital markets",
+   "note": "ET-MK1",
+   "q": "A chief executive tells you privately that a merger is coming. Can you warn your clients?",
+   "a": [
+    "No."
+   ],
+   "why": "You can't act on it or cause others to act. Keep it to yourself and tell compliance."
+  },
+  {
+   "id": "ethics-mk2-a",
+   "module": "II. Capital markets",
+   "note": "ET-MK2",
+   "q": "A company shares its earnings early on a call with ten analysts. Is the news public?",
+   "a": [
+    "No."
+   ],
+   "why": "It has to reach the market in general. Wait for the public release before acting."
+  },
+  {
+   "id": "ethics-mk3-a",
+   "module": "II. Capital markets",
+   "note": "ET-MK3",
+   "q": "You combine public filings with minor private details and conclude earnings will miss. Can you act?",
+   "a": [
+    "Yes."
+   ],
+   "why": "This is mosaic theory. It works only if no single private piece is material. Keep your notes."
+  },
+  {
+   "id": "ethics-mk4-a",
+   "module": "II. Capital markets",
+   "note": "ET-MK4",
+   "q": "What stops a bank's deal team from tipping off its traders?",
+   "a": [
+    "An information barrier."
+   ],
+   "why": "Firms add watch lists, restricted lists and trade reviews."
+  },
+  {
+   "id": "ethics-mk5-a",
+   "module": "II. Capital markets",
+   "note": "ET-MK5",
+   "q": "A trader buys and sells between two of the firm's own accounts to create volume. Which standard is broken?",
+   "a": [
+    "II(B) Market manipulation."
+   ],
+   "why": "The trades fake activity to mislead others."
+  },
+  {
+   "id": "ethics-mk5-b",
+   "module": "II. Capital markets",
+   "note": "ET-MK5",
+   "q": "A fund makes large trades to exploit a price gap it found. Is that manipulation?",
+   "a": [
+    "No."
+   ],
+   "why": "There is no intent to mislead. A trade that moves the price isn't enough."
+  },
+  {
+   "id": "ethics-cl2-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL2",
+   "q": "You manage a company's pension plan. Who is your client?",
+   "a": [
+    "The plan's beneficiaries."
+   ],
+   "why": "Not the company, and not the managers who hired you."
+  },
+  {
+   "id": "ethics-cl2-b",
+   "module": "III. Duties to clients",
+   "note": "ET-CL2",
+   "q": "A company asks its pension manager to buy its shares to fight a takeover. What should the manager do?",
+   "a": [
+    "Refuse unless it is right for the beneficiaries."
+   ],
+   "why": "Loyalty is owed to them, not to the company's board."
+  },
+  {
+   "id": "ethics-cl3-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL3",
+   "q": "A manager uses client commissions to pay office rent. Which standard is broken?",
+   "a": [
+    "III(A) Loyalty, prudence and care."
+   ],
+   "why": "Commissions belong to clients. They can buy research that helps clients, not overhead."
+  },
+  {
+   "id": "ethics-cl4-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL4",
+   "q": "A client tells you to use a certain broker. What should you tell them?",
+   "a": [
+    "They may not get the best execution."
+   ],
+   "why": "Directed brokerage is allowed, since the commission is the client's to use."
+  },
+  {
+   "id": "ethics-cl6-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL6",
+   "q": "A firm offers faster service to clients who pay more. Is that allowed?",
+   "a": [
+    "Yes, if it is disclosed, open to all, and hurts no one else."
+   ],
+   "why": "The rule is fair dealing, not equal dealing."
+  },
+  {
+   "id": "ethics-cl7-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL7",
+   "q": "A new share issue is oversubscribed. How should you share it out?",
+   "a": [
+    "Pro rata among suitable clients."
+   ],
+   "why": "Give up shares for yourself and your close family."
+  },
+  {
+   "id": "ethics-cl8-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL8",
+   "q": "Your parents are fee-paying clients. An issue is oversubscribed. Do they get a share?",
+   "a": [
+    "Yes, like any other client."
+   ],
+   "why": "Leaving them out would be unfair to them. Putting them first would be unfair to others."
+  },
+  {
+   "id": "ethics-cl9-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL9",
+   "q": "You recommend a risky stock that fits a client's portfolio as a whole. Is that suitable?",
+   "a": [
+    "It can be."
+   ],
+   "why": "Suitability is judged in the whole portfolio, not one investment at a time."
+  },
+  {
+   "id": "ethics-cl10-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL10",
+   "q": "A client asks for a trade that doesn't fit their policy statement. What do you do first?",
+   "a": [
+    "Talk to them before trading."
+   ],
+   "why": "Explain the mismatch. If it would change the portfolio in a big way, update the statement."
+  },
+  {
+   "id": "ethics-cl11-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL11",
+   "q": "You run a small-company value fund. You buy a large growth stock you love. Which standard is broken?",
+   "a": [
+    "III(C) Suitability."
+   ],
+   "why": "You must keep to the fund's stated mandate."
+  },
+  {
+   "id": "ethics-cl12-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL12",
+   "q": "A firm shows returns only for accounts that still exist. What is wrong?",
+   "a": [
+    "The record isn't fair or complete."
+   ],
+   "why": "III(D) calls for including closed accounts. Leaving them out flatters the results."
+  },
+  {
+   "id": "ethics-cl13-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL13",
+   "q": "When can you share a client's private information?",
+   "a": [
+    "Illegal activity, a legal requirement, or the client's permission."
+   ],
+   "why": "The duty also covers past and possible clients."
+  },
+  {
+   "id": "ethics-cl14-a",
+   "module": "III. Duties to clients",
+   "note": "ET-CL14",
+   "q": "CFA Institute asks for client records in a conduct investigation. Can you cooperate?",
+   "a": [
+    "Yes, where the law allows."
+   ],
+   "why": "Cooperating isn't a breach of confidentiality."
+  },
+  {
+   "id": "ethics-em1-a",
+   "module": "IV. Duties to employers",
+   "note": "ET-EM1",
+   "q": "You want to do paid consulting that competes with your employer. What do you need?",
+   "a": [
+    "The employer's consent to all the terms, before you start."
+   ],
+   "why": "Tell them the services, how long, and the pay."
+  },
+  {
+   "id": "ethics-em2-a",
+   "module": "IV. Duties to employers",
+   "note": "ET-EM2",
+   "q": "You plan to leave and start a rival firm. What can you do before you go?",
+   "a": [
+    "Prepare, such as registering the business in your own time."
+   ],
+   "why": "You can't solicit clients or take records while still employed."
+  },
+  {
+   "id": "ethics-em3-a",
+   "module": "IV. Duties to employers",
+   "note": "ET-EM3",
+   "q": "After leaving, you call old clients whose names you remember. Is that allowed?",
+   "a": [
+    "Yes, unless an agreement forbids it."
+   ],
+   "why": "Taking the client list would be a breach, even if you wrote it."
+  },
+  {
+   "id": "ethics-em4-a",
+   "module": "IV. Duties to employers",
+   "note": "ET-EM4",
+   "q": "When can whistle-blowing outweigh loyalty to your employer?",
+   "a": [
+    "When it protects clients or markets, not yourself."
+   ],
+   "why": "Then even copying records may be justified."
+  },
+  {
+   "id": "ethics-em5-a",
+   "module": "IV. Duties to employers",
+   "note": "ET-EM5",
+   "q": "A client offers you a bonus if their account beats its target. What do you need?",
+   "a": [
+    "Written consent from everyone involved."
+   ],
+   "why": "The deal could make you favor that client. Email counts as written."
+  },
+  {
+   "id": "ethics-em7-a",
+   "module": "IV. Duties to employers",
+   "note": "ET-EM7",
+   "q": "You're asked to supervise a team with no real compliance system. What should you do?",
+   "a": [
+    "Decline until one is in place."
+   ],
+   "why": "You can't meet your duty without it."
+  },
+  {
+   "id": "ethics-em8-a",
+   "module": "IV. Duties to employers",
+   "note": "ET-EM8",
+   "q": "An employee admits a violation and promises it won't happen again. Is that enough?",
+   "a": [
+    "No."
+   ],
+   "why": "Investigate, and limit or watch their work in the meantime."
+  },
+  {
+   "id": "ethics-an1-a",
+   "module": "V. Analysis and recommendations",
+   "note": "ET-AN1",
+   "q": "You recommend a fund based on another firm's research. What must you do first?",
+   "a": [
+    "Check that the research is sound."
+   ],
+   "why": "Look at its assumptions, rigor, date and independence."
+  },
+  {
+   "id": "ethics-an2-a",
+   "module": "V. Analysis and recommendations",
+   "note": "ET-AN2",
+   "q": "You disagree with your team's recommendation, but the research is sound. Must you remove your name?",
+   "a": [
+    "No."
+   ],
+   "why": "A reasonable basis is what matters. Record your view."
+  },
+  {
+   "id": "ethics-an3-a",
+   "module": "V. Analysis and recommendations",
+   "note": "ET-AN3",
+   "q": "A manager starts using a new stock-picking model. What does V(B) require?",
+   "a": [
+    "Tell clients promptly."
+   ],
+   "why": "They must know the process and any change that could matter."
+  },
+  {
+   "id": "ethics-an4-a",
+   "module": "V. Analysis and recommendations",
+   "note": "ET-AN4",
+   "q": "A report says “earnings will rise 20% next year”. What is wrong?",
+   "a": [
+    "It states an opinion as fact."
+   ],
+   "why": "Say that it is an estimate, and explain what it rests on."
+  },
+  {
+   "id": "ethics-an5-a",
+   "module": "V. Analysis and recommendations",
+   "note": "ET-AN5",
+   "q": "There is no law or firm policy on record keeping. How long should you keep research records?",
+   "a": [
+    "At least seven years."
+   ],
+   "why": "This is CFA Institute's recommendation. Local rules come first."
+  },
+  {
+   "id": "ethics-an6-a",
+   "module": "V. Analysis and recommendations",
+   "note": "ET-AN6",
+   "q": "You move firms and want to reuse your old research. What must you do?",
+   "a": [
+    "Rebuild the supporting records at the new firm."
+   ],
+   "why": "The old ones belong to your former employer, unless it gives permission."
+  },
+  {
+   "id": "ethics-ci1-a",
+   "module": "VI. Conflicts of interest",
+   "note": "ET-CI1",
+   "q": "How should a conflict of interest be disclosed?",
+   "a": [
+    "Prominently, in plain language, and in full."
+   ],
+   "why": "Avoid the conflict if you reasonably can. Disclosure is for what is left."
+  },
+  {
+   "id": "ethics-ci2-a",
+   "module": "VI. Conflicts of interest",
+   "note": "ET-CI2",
+   "q": "You own shares in a company you're about to recommend. What should you do?",
+   "a": [
+    "Disclose it to your employer and clients."
+   ],
+   "why": "Selling them ahead of your report would create a new problem."
+  },
+  {
+   "id": "ethics-ci3-a",
+   "module": "VI. Conflicts of interest",
+   "note": "ET-CI3",
+   "q": "In what order should trades be placed: yours, your employer's and your clients'?",
+   "a": [
+    "Clients, then employer, then you."
+   ],
+   "why": "It applies to any account where you have a stake, such as a spouse's."
+  },
+  {
+   "id": "ethics-ci4-a",
+   "module": "VI. Conflicts of interest",
+   "note": "ET-CI4",
+   "q": "What is a blackout period?",
+   "a": [
+    "A time when staff can't trade ahead of client trades."
+   ],
+   "why": "It stops people from profiting from what they know is coming."
+  },
+  {
+   "id": "ethics-ci5-a",
+   "module": "VI. Conflicts of interest",
+   "note": "ET-CI5",
+   "q": "An accountant pays you for sending clients. When must you tell a client?",
+   "a": [
+    "Before they sign up."
+   ],
+   "why": "They can then judge whether your advice is biased and what it costs."
+  },
+  {
+   "id": "ethics-me1-a",
+   "module": "VII. Members and candidates",
+   "note": "ET-ME1",
+   "q": "After the exam, a candidate posts a list of topics that didn't come up. Is that a violation?",
+   "a": [
+    "Yes."
+   ],
+   "why": "Topics that did or didn't appear are confidential, as well as the questions."
+  },
+  {
+   "id": "ethics-me2-a",
+   "module": "VII. Members and candidates",
+   "note": "ET-ME2",
+   "q": "A candidate posts that the exam was too hard and badly run. Is that a violation?",
+   "a": [
+    "No."
+   ],
+   "why": "You can criticize CFA Institute as long as you don't reveal exam content."
+  },
+  {
+   "id": "ethics-me3-a",
+   "module": "VII. Members and candidates",
+   "note": "ET-ME3",
+   "q": "Someone who passed Level I writes “CFA Level I” after their name. Is that allowed?",
+   "a": [
+    "No."
+   ],
+   "why": "There is no partial designation. Saying “passed Level I of the CFA exam” is a fact."
+  },
+  {
+   "id": "ethics-me3-b",
+   "module": "VII. Members and candidates",
+   "note": "ET-ME3",
+   "q": "Someone passed Level I but isn't enrolled for another exam. Can they call themselves a candidate?",
+   "a": [
+    "No."
+   ],
+   "why": "You are a candidate only while enrolled."
+  },
+  {
+   "id": "ethics-me4-a",
+   "module": "VII. Members and candidates",
+   "note": "ET-ME4",
+   "q": "A charterholder's ad says the charter leads to better returns. Is that allowed?",
+   "a": [
+    "No."
+   ],
+   "why": "You can say it shows knowledge and commitment, but not that it promises results."
+  }
+ ]
+}

@@ -1,0 +1,905 @@
+{
+ "topic": "corp",
+ "name": "Corporate Finance",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "corp-dv1-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV1",
+   "q": "What does a 2-for-1 stock split do to share count, price and total value?",
+   "a": [
+    "Shares double, the price halves, and total value stays the same."
+   ],
+   "why": "The company is cut into more pieces. Nothing is added or paid out."
+  },
+  {
+   "id": "corp-dv2-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV2",
+   "q": "Cash dividend or stock dividend: which changes the current ratio and debt to equity?",
+   "a": [
+    "The cash dividend. The current ratio falls and debt to equity rises."
+   ],
+   "why": "Cash and equity both leave the company. A stock dividend only moves amounts within equity.",
+   "trap": "Total equity does not change with a stock dividend or a split."
+  },
+  {
+   "id": "corp-dv3-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV3",
+   "q": "Why does payout policy not matter in Miller and Modigliani's world?",
+   "a": [
+    "Shareholders can sell shares to make their own dividend."
+   ],
+   "why": "With no taxes, no costs and equal information, value comes from investments, not from how profit is paid out.",
+   "trap": "It breaks once taxes, costs or unequal information come in."
+  },
+  {
+   "id": "corp-dv4-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV4",
+   "q": "Bird-in-the-hand theory: how does a higher payout affect the cost of equity and share value?",
+   "a": [
+    "The cost of equity falls and value rises."
+   ],
+   "why": "Investors are assumed to see dividends today as safer than uncertain gains later."
+  },
+  {
+   "id": "corp-dv5-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV5",
+   "q": "Dividends are taxed more than capital gains. Which payout do taxable investors prefer?",
+   "a": [
+    "A low payout."
+   ],
+   "why": "Keeping profit in the company turns heavily taxed dividends into lightly taxed or deferred gains."
+  },
+  {
+   "id": "corp-dv6-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV6",
+   "q": "What is the clientele effect?",
+   "a": [
+    "Investors own companies whose payout suits them."
+   ],
+   "why": "A big policy change pushes some holders to sell and draws in others."
+  },
+  {
+   "id": "corp-dv7-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV7",
+   "q": "What does the market usually read into a new dividend, and into a dropped one?",
+   "a": [
+    "A new one is good news. A dropped one is bad news, with a larger price reaction."
+   ],
+   "why": "Managers know more than investors and avoid promising payouts they may have to cut."
+  },
+  {
+   "id": "corp-dv8-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV8",
+   "q": "How can paying out cash reduce agency costs?",
+   "a": [
+    "It leaves managers less spare cash to waste."
+   ],
+   "why": "Mature companies with few good projects gain the most from this discipline."
+  },
+  {
+   "id": "corp-dv9-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV9",
+   "q": "Name four things that push a company toward a lower payout.",
+   "a": [
+    "Many good projects, volatile earnings, high share issue costs and tight debt covenants."
+   ],
+   "why": "Each one makes internal cash more valuable or a promised dividend riskier."
+  },
+  {
+   "id": "corp-dv10-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV10",
+   "q": "Double taxation: what is the effective tax rate on a dollar of profit paid out?",
+   "a": [
+    "= 1 − (1 − corporate rate) × (1 − dividend rate)"
+   ],
+   "why": "Tax is taken at the company, then again on what is left.",
+   "trap": "Don't add the two rates together."
+  },
+  {
+   "id": "corp-dv10-b",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV10",
+   "q": "Double taxation. Corporate rate 30%, dividend rate 20%. What is the effective rate?",
+   "a": [
+    "44%",
+    "= 1 − 0.70 × 0.80"
+   ],
+   "why": "The shareholder keeps 80% of the 70% left after company tax.",
+   "trap": "Adding the rates gives 50%, which is too high."
+  },
+  {
+   "id": "corp-dv11-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV11",
+   "q": "Under full dividend imputation, what rate is paid on distributed profit?",
+   "a": [
+    "The shareholder's own tax rate."
+   ],
+   "why": "The shareholder gets credit for tax the company already paid, so profit is taxed once.",
+   "trap": "If the shareholder's rate is below the company's, check whether unused credits are refunded."
+  },
+  {
+   "id": "corp-dv12-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV12",
+   "q": "Split-rate system. Retained profit is taxed at 35%, distributed profit at 20%, dividends at 25%. What is the effective rate on dividends?",
+   "a": [
+    "40%",
+    "= 1 − 0.80 × 0.75"
+   ],
+   "why": "Only the rate on distributed profit applies, and then the dividend tax.",
+   "trap": "The 35% rate is there to distract you."
+  },
+  {
+   "id": "corp-dv13-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV13",
+   "q": "Stable dividend policy: what is the expected dividend?",
+   "a": [
+    "= Last dividend + (expected EPS × target payout − last dividend) × adjustment factor",
+    "= Adjustment factor: 1 ÷ years to adjust"
+   ],
+   "why": "The company moves only part of the way to its target each year."
+  },
+  {
+   "id": "corp-dv13-b",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV13",
+   "q": "Last dividend 1.00, expected EPS 4.00, target payout 35%, five-year adjustment. What is the next dividend?",
+   "a": [
+    "1.08",
+    "= 1.00 + (1.40 − 1.00) × 0.20"
+   ],
+   "why": "The target is 1.40, and one fifth of the 0.40 gap closes this year.",
+   "trap": "1.40 is the answer under a constant payout policy."
+  },
+  {
+   "id": "corp-dv14-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV14",
+   "q": "Which policy gives the more volatile dividend: stable or constant payout ratio?",
+   "a": [
+    "Constant payout ratio."
+   ],
+   "why": "The dividend moves one for one with earnings."
+  },
+  {
+   "id": "corp-dv15-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV15",
+   "q": "How has total US payout changed over recent decades?",
+   "a": [
+    "It grew, mostly through share repurchases."
+   ],
+   "why": "A smaller share of companies pays dividends than in the late 1970s. Buybacks are rising in Europe and Japan too."
+  },
+  {
+   "id": "corp-dv16-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV16",
+   "q": "In a Dutch auction buyback, what price do the accepted shareholders get?",
+   "a": [
+    "One price: the lowest that buys the full amount."
+   ],
+   "why": "Holders offer shares within a range. Everyone at or below the clearing price receives it.",
+   "trap": "They don't each get the price they asked for."
+  },
+  {
+   "id": "corp-dv16-b",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV16",
+   "q": "Which repurchase method gives the company the most flexibility?",
+   "a": [
+    "Open market purchases."
+   ],
+   "why": "The company chooses timing and amount, and has no duty to finish. Tender offers are firm commitments."
+  },
+  {
+   "id": "corp-dv17-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV17",
+   "q": "What is EPS after a share repurchase?",
+   "a": [
+    "= (Net income − after-tax cost of funds) ÷ (shares − shares bought)"
+   ],
+   "why": "The cost is interest lost on cash or paid on new debt, after tax.",
+   "trap": "Idle cash that earns nothing has no cost."
+  },
+  {
+   "id": "corp-dv17-b",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV17",
+   "q": "Net income 100m, 50m shares, price 40. The company borrows 200m at 4% after tax to buy back shares. What is the new EPS?",
+   "a": [
+    "2.04",
+    "= (100 − 8) ÷ (50 − 5)"
+   ],
+   "why": "200m buys 5m shares and costs 8m after tax. EPS was 2.00."
+  },
+  {
+   "id": "corp-dv18-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV18",
+   "q": "When does a debt-funded buyback raise EPS?",
+   "a": [
+    "When the earnings yield is above the after-tax cost of debt.",
+    "= EPS ÷ price > after-tax cost of debt"
+   ],
+   "why": "Retiring a share saves its earnings yield and costs the interest.",
+   "trap": "Use the after-tax rate. A higher EPS is not proof of value created."
+  },
+  {
+   "id": "corp-dv19-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV19",
+   "q": "When does a buyback lower book value per share?",
+   "a": [
+    "When the price paid is above book value per share."
+   ],
+   "why": "Each share retired takes out more equity than its own share of book."
+  },
+  {
+   "id": "corp-dv19-b",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV19",
+   "q": "Equity 1,000m, 50m shares, price 40. The company buys back 5m shares. What is the new book value per share?",
+   "a": [
+    "17.78",
+    "= (1,000 − 200) ÷ 45"
+   ],
+   "why": "It was 20.00. Paying 40 for shares with a book value of 20 lowers it."
+  },
+  {
+   "id": "corp-dv20-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV20",
+   "q": "Same amount, same taxes, fair price: is a cash dividend or a buyback better for shareholders?",
+   "a": [
+    "Neither. Wealth is the same."
+   ],
+   "why": "One pays cash and leaves a lower share price. The other leaves fewer shares at the same price.",
+   "trap": "Overpaying for shares moves value from holders who stay to those who sell."
+  },
+  {
+   "id": "corp-dv21-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV21",
+   "q": "Why might a company prefer a buyback to a higher dividend?",
+   "a": [
+    "Flexibility, a signal that shares look cheap, tax advantages, offsetting share awards, or adding leverage."
+   ],
+   "why": "Investors punish a slower buyback less than a dividend cut."
+  },
+  {
+   "id": "corp-dv22-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV22",
+   "q": "What are the two payout coverage ratios?",
+   "a": [
+    "= Net income ÷ dividends",
+    "= FCFE ÷ (dividends + share repurchases)"
+   ],
+   "why": "Below 1.0, the payout is not covered by that measure.",
+   "trap": "Buybacks belong in the FCFE version."
+  },
+  {
+   "id": "corp-dv22-b",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV22",
+   "q": "Net income 100, FCFE 60, dividends 40, buybacks 40. Is the payout sustainable?",
+   "a": [
+    "Not from free cash flow.",
+    "= 100 ÷ 40 = 2.5",
+    "= 60 ÷ 80 = 0.75"
+   ],
+   "why": "Earnings cover the dividend well, but free cash flow doesn't cover the full payout."
+  },
+  {
+   "id": "corp-dv23-a",
+   "module": "Dividends and share repurchases",
+   "note": "CORP-DV23",
+   "q": "What signs suggest a dividend may be cut?",
+   "a": [
+    "Coverage near or below 1.0, FCFE below payout, borrowing to pay it, high debt, volatile earnings."
+   ],
+   "why": "A yield far above peers often means the market already expects a cut."
+  },
+  {
+   "id": "corp-eg1-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG1",
+   "q": "Who conflicts with whom under dispersed ownership, and under a controlling owner?",
+   "a": [
+    "Dispersed: managers and shareholders. Controlling: the controlling owner and minority shareholders."
+   ],
+   "why": "Scattered owners struggle to police managers. A controlling owner can, but may help itself."
+  },
+  {
+   "id": "corp-eg2-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG2",
+   "q": "What do pyramids, cross-shareholdings and extra-vote shares have in common?",
+   "a": [
+    "They give control beyond the money at risk."
+   ],
+   "why": "The wider the gap between votes and cash flow rights, the bigger the possible agency cost."
+  },
+  {
+   "id": "corp-eg3-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG3",
+   "q": "What is the trade-off with dual-class shares?",
+   "a": [
+    "Insiders can protect a long-term plan, but outside shareholders lose influence."
+   ],
+   "why": "Voting power no longer matches economic ownership."
+  },
+  {
+   "id": "corp-eg4-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG4",
+   "q": "Why does minority protection matter in most markets?",
+   "a": [
+    "Concentrated ownership is common worldwide."
+   ],
+   "why": "A few holders often have more than half the shares, so others can be outvoted."
+  },
+  {
+   "id": "corp-eg5-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG5",
+   "q": "A controlled company often trades with firms its main owner also owns. What should you check?",
+   "a": [
+    "Independent review of the deals and full disclosure."
+   ],
+   "why": "Related-party deals are a main way for a controller to take value from others."
+  },
+  {
+   "id": "corp-eg6-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG6",
+   "q": "What makes a board look effective?",
+   "a": [
+    "Independent members, a check on the chief executive, relevant skills, an independent audit committee and pay tied to long-term results."
+   ],
+   "why": "Together these help the board challenge management.",
+   "trap": "No single feature settles it."
+  },
+  {
+   "id": "corp-eg7-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG7",
+   "q": "When is an ESG factor material?",
+   "a": [
+    "When it could reasonably affect cash flow, access to finance or cost of capital."
+   ],
+   "why": "The answer depends on the industry.",
+   "trap": "The same issue can be critical for a miner and minor for a software company."
+  },
+  {
+   "id": "corp-eg8-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG8",
+   "q": "New carbon rules make a plant uneconomic. Physical or transition risk?",
+   "a": [
+    "Transition risk."
+   ],
+   "why": "It comes from rules, technology or demand changing. Physical risk is damage from weather or a changing climate."
+  },
+  {
+   "id": "corp-eg9-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG9",
+   "q": "Where can an ESG risk enter a valuation?",
+   "a": [
+    "In forecasts, the discount rate, the terminal value or scenarios."
+   ],
+   "why": "Adjusting cash flows is usually clearest, because the effect can be seen and checked."
+  },
+  {
+   "id": "corp-eg10-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG10",
+   "q": "You cut cash flows for an ESG risk and also raise the discount rate for it. What went wrong?",
+   "a": [
+    "Double counting."
+   ],
+   "why": "The same risk lowers value twice."
+  },
+  {
+   "id": "corp-eg11-a",
+   "module": "ESG considerations",
+   "note": "CORP-EG11",
+   "q": "How does ESG analysis differ for bonds and shares?",
+   "a": [
+    "Bond analysis focuses on downside risk."
+   ],
+   "why": "A bondholder's gain is capped. Long-dated bonds are more exposed to slow-moving risks than short ones."
+  },
+  {
+   "id": "corp-cc1-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC1",
+   "q": "Name some top-down and some bottom-up drivers of the cost of capital.",
+   "a": [
+    "Top-down: interest rates, credit spreads, inflation, the economy. Bottom-up: earnings volatility, fixed costs, debt, asset quality."
+   ],
+   "why": "Top-down drivers affect every company. Bottom-up drivers are specific to one."
+  },
+  {
+   "id": "corp-cc2-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC2",
+   "q": "How do high fixed costs affect beta?",
+   "a": [
+    "They raise it."
+   ],
+   "why": "Profit swings more when sales change. Debt does the same through fixed interest."
+  },
+  {
+   "id": "corp-cc3-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC3",
+   "q": "What happens to WACC as a company adds debt?",
+   "a": [
+    "It falls at first, then rises."
+   ],
+   "why": "Cheaper funding and the tax saving help until distress costs outweigh them."
+  },
+  {
+   "id": "corp-cc4-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC4",
+   "q": "How do you estimate the cost of debt for an unrated company with no traded bonds?",
+   "a": [
+    "Estimate a rating from ratios such as interest coverage, then add its spread.",
+    "= Risk-free rate + spread for the estimated rating"
+   ],
+   "why": "Rated companies with similar ratios show what lenders would charge.",
+   "trap": "If it has a liquid straight bond, use the yield to maturity instead."
+  },
+  {
+   "id": "corp-cc4-b",
+   "module": "Cost of capital",
+   "note": "CORP-CC4",
+   "q": "Risk-free rate 4.0%, spread 1.6%, tax rate 25%. What is the after-tax cost of debt?",
+   "a": [
+    "4.2%",
+    "= (4.0% + 1.6%) × (1 − 0.25)"
+   ],
+   "why": "Interest is tax deductible, so the company bears 75% of it."
+  },
+  {
+   "id": "corp-cc5-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC5",
+   "q": "How do you estimate the yield on a bond that rarely trades?",
+   "a": [
+    "Matrix pricing."
+   ],
+   "why": "Use the yields of traded bonds with similar maturity, coupon and credit quality."
+  },
+  {
+   "id": "corp-cc6-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC6",
+   "q": "Which rate measures the cost of a lease?",
+   "a": [
+    "The rate implicit in the lease, or the incremental borrowing rate if that can't be found."
+   ],
+   "why": "The second is what the company would pay to borrow for a similar asset, term and security."
+  },
+  {
+   "id": "corp-cc7-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC7",
+   "q": "Which way does survivorship bias push a historical equity risk premium?",
+   "a": [
+    "Up."
+   ],
+   "why": "Failed companies and markets drop out of the data, so past returns look better than they were."
+  },
+  {
+   "id": "corp-cc8-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC8",
+   "q": "Which gives a higher historical premium: arithmetic or geometric mean? Bills or bonds, if the yield curve slopes up?",
+   "a": [
+    "Arithmetic mean, and bills."
+   ],
+   "why": "Volatility pulls the geometric mean down. Bills yield less than bonds, so the gap to stocks is wider.",
+   "trap": "Use the same risk-free rate in the premium and in the model."
+  },
+  {
+   "id": "corp-cc9-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC9",
+   "q": "What is the equity risk premium under the Gordon growth model?",
+   "a": [
+    "= Dividend yield + expected growth − long-term government yield"
+   ],
+   "why": "The first two terms are the expected return on stocks."
+  },
+  {
+   "id": "corp-cc9-b",
+   "module": "Cost of capital",
+   "note": "CORP-CC9",
+   "q": "Dividend yield 2.5%, growth 5.0%, long-term government yield 4.5%. What is the equity risk premium?",
+   "a": [
+    "3.0%",
+    "= 2.5% + 5.0% − 4.5%"
+   ],
+   "why": "Expected stock return of 7.5% less the government yield."
+  },
+  {
+   "id": "corp-cc10-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC10",
+   "q": "Grinold-Kroner: what is the expected return on equities?",
+   "a": [
+    "= Dividend yield − change in share count + inflation + real earnings growth + change in P/E"
+   ],
+   "why": "Income, plus nominal earnings growth, plus repricing.",
+   "trap": "Net buybacks shrink the share count, so they add to return."
+  },
+  {
+   "id": "corp-cc10-b",
+   "module": "Cost of capital",
+   "note": "CORP-CC10",
+   "q": "Dividend yield 2.0%, share count falls 0.5%, inflation 2.2%, real growth 1.8%, P/E falls 0.3%, risk-free rate 4.0%. What is the premium?",
+   "a": [
+    "2.2%",
+    "= 2.0% + 0.5% + 2.2% + 1.8% − 0.3% − 4.0%"
+   ],
+   "why": "The expected return is 6.2%.",
+   "trap": "A falling share count is added, not subtracted."
+  },
+  {
+   "id": "corp-cc11-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC11",
+   "q": "Why is a supply-side premium usually a little below the historical one?",
+   "a": [
+    "It leaves out past P/E growth."
+   ],
+   "why": "Rising P/E ratios lifted past returns, but that can't be counted on to repeat."
+  },
+  {
+   "id": "corp-cc12-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC12",
+   "q": "What is the main weakness of survey estimates of the equity risk premium?",
+   "a": [
+    "They lean on recent returns."
+   ],
+   "why": "People grow optimistic after markets rise and gloomy after they fall."
+  },
+  {
+   "id": "corp-cc13-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC13",
+   "q": "Required return on equity from the dividend discount model?",
+   "a": [
+    "= Next dividend ÷ price + growth"
+   ],
+   "why": "It's the return that makes today's price fair.",
+   "trap": "It suits companies that pay dividends and grow steadily."
+  },
+  {
+   "id": "corp-cc14-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC14",
+   "q": "How does the bond yield plus risk premium method work?",
+   "a": [
+    "Add a judged premium to the company's own long-term bond yield."
+   ],
+   "why": "Equity ranks behind debt, so it must return more. Treat it as a rough check.",
+   "trap": "Start from the company's bond yield, not the government's."
+  },
+  {
+   "id": "corp-cc15-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC15",
+   "q": "What is the required return under the CAPM?",
+   "a": [
+    "= Risk-free rate + beta × equity risk premium"
+   ],
+   "why": "Only market risk is rewarded.",
+   "trap": "The premium is already market return less risk-free rate. Don't subtract it again."
+  },
+  {
+   "id": "corp-cc16-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC16",
+   "q": "What are the five Fama-French factors?",
+   "a": [
+    "Market, size (SMB), value (HML), profitability (RMW) and investment (CMA)."
+   ],
+   "why": "The three-factor model stops after value.",
+   "trap": "CMA is conservative minus aggressive investment."
+  },
+  {
+   "id": "corp-cc16-b",
+   "module": "Cost of capital",
+   "note": "CORP-CC16",
+   "q": "Risk-free 4%. Betas: market 1.1, SMB 0.4, HML −0.2. Premiums: 5%, 2%, 3%. What is the required return?",
+   "a": [
+    "9.7%",
+    "= 4% + 5.5% + 0.8% − 0.6%"
+   ],
+   "why": "The negative HML beta means it behaves like a growth stock, which lowers the return."
+  },
+  {
+   "id": "corp-cc17-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC17",
+   "q": "How do you get a beta for a private company?",
+   "a": [
+    "Unlever a listed peer's beta, then relever at the target's debt level.",
+    "= Levered beta ÷ [1 + (1 − tax) × D/E]",
+    "= Unlevered beta × [1 + (1 − tax) × target D/E]"
+   ],
+   "why": "The peer shows the business risk. The target's own debt sets the financial risk."
+  },
+  {
+   "id": "corp-cc17-b",
+   "module": "Cost of capital",
+   "note": "CORP-CC17",
+   "q": "Peer beta 1.20, peer D/E 0.50, target D/E 0.25, tax 25%. What is the target's beta?",
+   "a": [
+    "1.04",
+    "= 1.20 ÷ 1.375 = 0.873",
+    "= 0.873 × 1.1875"
+   ],
+   "why": "The target has less debt than the peer, so its beta is lower."
+  },
+  {
+   "id": "corp-cc18-a",
+   "module": "Cost of capital",
+   "note": "CORP-CC18",
+   "q": "How does the build-up method differ from the expanded CAPM?",
+   "a": [
+    "The build-up has no beta.",
+    "= Risk-free rate + equity risk premium + size premium + specific premium"
+   ],
+   "why": "It's used when no good listed peers exist to estimate a beta."
+  },
+  {
+   "id": "corp-cc18-b",
+   "module": "Cost of capital",
+   "note": "CORP-CC18",
+   "q": "Risk-free 4%, beta 1.04, equity premium 5%, size premium 3%, specific premium 2%. What is the return under the expanded CAPM?",
+   "a": [
+    "14.2%",
+    "= 4% + 1.04 × 5% + 3% + 2%"
+   ],
+   "why": "It's the CAPM return plus the two private-company premiums."
+  },
+  {
+   "id": "corp-cr1-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR1",
+   "q": "Rank by control: joint venture, equity investment, acquisition.",
+   "a": [
+    "Equity investment, then joint venture, then acquisition."
+   ],
+   "why": "They run from influence, to shared control, to full control."
+  },
+  {
+   "id": "corp-cr2-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR2",
+   "q": "How much cash does a parent receive in a spin-off?",
+   "a": [
+    "None."
+   ],
+   "why": "Its shareholders receive shares in the new company, in proportion to what they own.",
+   "trap": "If the parent needs cash, it needs a sale or a carve-out."
+  },
+  {
+   "id": "corp-cr3-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR3",
+   "q": "How does an equity carve-out differ from a sale of the unit?",
+   "a": [
+    "Part of the unit is sold to the public, and the parent usually keeps control."
+   ],
+   "why": "A sale hands the whole unit to a buyer. Both bring in cash."
+  },
+  {
+   "id": "corp-cr4-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR4",
+   "q": "Why would a company separate a business unit?",
+   "a": [
+    "Focus, poor fit, hidden value, cash, or outside pressure."
+   ],
+   "why": "A unit can be worth more alone or with an owner that suits it better.",
+   "trap": "Cash is a motive for a sale, not for a spin-off."
+  },
+  {
+   "id": "corp-cr5-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR5",
+   "q": "What makes a good leveraged buyout target?",
+   "a": [
+    "Steady cash flow, low existing debt and assets to pledge."
+   ],
+   "why": "The target's own cash flow has to service the debt used to buy it."
+  },
+  {
+   "id": "corp-cr6-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR6",
+   "q": "What does a sale-leaseback do?",
+   "a": [
+    "It turns an owned asset into cash while the company keeps using it."
+   ],
+   "why": "The company sells the asset and rents it back.",
+   "trap": "The lease creates a new liability."
+  },
+  {
+   "id": "corp-cr6-b",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR6",
+   "q": "What does a dividend recapitalization do to leverage?",
+   "a": [
+    "It raises it."
+   ],
+   "why": "The company borrows and pays the money to its owners."
+  },
+  {
+   "id": "corp-cr7-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR7",
+   "q": "What usually happens to existing shareholders in a debt-for-equity swap?",
+   "a": [
+    "They are usually heavily diluted, and sometimes wiped out."
+   ],
+   "why": "Lenders give up claims in return for shares."
+  },
+  {
+   "id": "corp-cr8-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR8",
+   "q": "How does outsourcing differ from offshoring?",
+   "a": [
+    "Outsourcing changes who does the work. Offshoring changes where it is done."
+   ],
+   "why": "A company can do either one or both."
+  },
+  {
+   "id": "corp-cr9-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR9",
+   "q": "How do you calculate a takeover premium?",
+   "a": [
+    "= Offer price ÷ undisturbed price − 1"
+   ],
+   "why": "It measures the extra paid for control.",
+   "trap": "Use the price before rumors or news of the deal."
+  },
+  {
+   "id": "corp-cr9-b",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR9",
+   "q": "Shares rose from 48 to 55 on deal rumors. The offer is 60. What is the premium?",
+   "a": [
+    "25%",
+    "= 60 ÷ 48 − 1"
+   ],
+   "why": "The 48 price is the last one not affected by the deal.",
+   "trap": "Using 55 gives 9%, which is too low."
+  },
+  {
+   "id": "corp-cr10-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR10",
+   "q": "You value a target with past deal multiples. Should you add a control premium?",
+   "a": [
+    "No."
+   ],
+   "why": "Prices paid in past deals already include one. Market multiples of listed companies don't."
+  },
+  {
+   "id": "corp-cr11-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR11",
+   "q": "How does a sum-of-the-parts valuation work?",
+   "a": [
+    "Value each unit with its own peers' multiple, add them up, then subtract net debt."
+   ],
+   "why": "One multiple can't fit businesses with different growth and risk."
+  },
+  {
+   "id": "corp-cr11-b",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR11",
+   "q": "Units: EBITDA 100 at 10x and 60 at 6x. Net debt 400, market value of equity 800. What is the conglomerate discount?",
+   "a": [
+    "160",
+    "= (1,000 + 360 − 400) − 800"
+   ],
+   "why": "The parts are worth 960 to shareholders, but the market pays 800.",
+   "trap": "Subtract net debt before comparing."
+  },
+  {
+   "id": "corp-cr12-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR12",
+   "q": "What is pro forma EPS after an acquisition?",
+   "a": [
+    "= (Both incomes + after-tax synergies − after-tax new interest and amortization) ÷ (buyer shares + new shares)"
+   ],
+   "why": "It combines the two companies and adds the cost of paying for the deal.",
+   "trap": "New shares count only if the deal is paid in shares."
+  },
+  {
+   "id": "corp-cr12-b",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR12",
+   "q": "Buyer income 500, 100 shares. Target income 80, bought for 1,000 of debt at 6%. Tax 25%, after-tax synergies 10. What is the new EPS?",
+   "a": [
+    "5.45",
+    "= (500 + 80 + 10 − 45) ÷ 100"
+   ],
+   "why": "Interest is 60 before tax and 45 after. EPS was 5.00.",
+   "trap": "Using pre-tax interest gives 5.30."
+  },
+  {
+   "id": "corp-cr13-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR13",
+   "q": "All-share deal, no synergies. When does the buyer's EPS rise?",
+   "a": [
+    "When the buyer's P/E is above the P/E it pays for the target."
+   ],
+   "why": "It gives up fewer earnings per dollar of its own shares than it buys.",
+   "trap": "This alone creates no value."
+  },
+  {
+   "id": "corp-cr14-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR14",
+   "q": "Net debt 1,200, EBITDA 800. The company adds 1,000 of debt to buy a target with EBITDA of 150. What is the new leverage?",
+   "a": [
+    "2.3x",
+    "= 2,200 ÷ 950"
+   ],
+   "why": "It was 1.5x. The target adds less EBITDA than the debt needs to hold the ratio.",
+   "trap": "Include any debt the target brings with it."
+  },
+  {
+   "id": "corp-cr15-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR15",
+   "q": "A deal is paid for with cheap debt. Why might WACC still rise?",
+   "a": [
+    "More debt raises the cost of both debt and equity."
+   ],
+   "why": "Higher costs can outweigh the larger share of cheaper debt."
+  },
+  {
+   "id": "corp-cr16-a",
+   "module": "Corporate restructuring",
+   "note": "CORP-CR16",
+   "q": "A unit earning 40 is sold for 600 after tax. The cash repays debt costing 4.5% after tax. How does net income change?",
+   "a": [
+    "It falls by 13.",
+    "= 600 × 4.5% − 40"
+   ],
+   "why": "The company loses 40 of profit and saves 27 of interest."
+  }
+ ]
+}

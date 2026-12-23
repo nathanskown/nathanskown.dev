@@ -1,0 +1,513 @@
+{
+ "topic": "deriv",
+ "name": "Derivatives",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "deriv-fw1-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW1",
+   "q": "What is the difference between a forward's price and its value?",
+   "a": [
+    "The price is fixed in the contract. The value starts at zero and then moves."
+   ],
+   "why": "The price is chosen so that neither side pays anything at the start."
+  },
+  {
+   "id": "deriv-fw2-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW2",
+   "q": "A forward trades above its no-arbitrage price. What is the arbitrage?",
+   "a": [
+    "Borrow, buy the asset, and sell the forward."
+   ],
+   "why": "You lock in the gap with none of your own money and no price risk."
+  },
+  {
+   "id": "deriv-fw3-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW3",
+   "q": "A stock is $50 and pays no dividend. The risk-free rate is 4%. What is the 6-month forward price?",
+   "a": [
+    "$50.99",
+    "= 50 × 1.04^0.5"
+   ],
+   "why": "The forward price is the spot price plus the cost of financing it."
+  },
+  {
+   "id": "deriv-fw4-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW4",
+   "q": "A stock is $80, with a $1 dividend in three months. The rate is 5%. What is the 6-month forward price?",
+   "a": [
+    "$80.96",
+    "= (80 − 1 ÷ 1.05^0.25) × 1.05^0.5"
+   ],
+   "why": "Take off the present value of the dividend, since the forward buyer doesn't get it.",
+   "trap": "Storage or other costs would be added instead."
+  },
+  {
+   "id": "deriv-fw5-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW5",
+   "q": "An index is 4,000. The rate is 5% and the dividend yield is 2%, both continuous. What is the 6-month forward price?",
+   "a": [
+    "4,060",
+    "= 4000 × e^((0.05 − 0.02) × 0.5)"
+   ],
+   "why": "The dividend yield offsets part of the financing cost."
+  },
+  {
+   "id": "deriv-fw6-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW6",
+   "q": "You are long a forward at $50.99. The new forward price is $54 with three months left and a rate of 4%. What is your contract worth?",
+   "a": [
+    "$2.98",
+    "= (54 − 50.99) ÷ 1.04^0.25"
+   ],
+   "why": "The gain arrives at expiration, so discount it."
+  },
+  {
+   "id": "deriv-fw7-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW7",
+   "q": "Why does a futures contract have almost no value at the end of each day?",
+   "a": [
+    "Gains and losses are paid daily."
+   ],
+   "why": "Marking to market resets its value to zero. A forward builds up value until expiration."
+  },
+  {
+   "id": "deriv-fw8-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW8",
+   "q": "The 90-day rate is 4.0% and the 180-day rate is 4.4%. What is the fixed rate on a 90-day FRA starting in 90 days?",
+   "a": [
+    "4.75%",
+    "= ((1 + 0.044 × 180 ÷ 360) ÷ (1 + 0.040 × 90 ÷ 360) − 1) × 360 ÷ 90"
+   ],
+   "why": "It is the forward rate between the two dates, using simple interest."
+  },
+  {
+   "id": "deriv-fw9-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW9",
+   "q": "You are long a $10 million, 90-day FRA at 4.75%. The market rate settles at 5.25%. What do you receive?",
+   "a": [
+    "$12,338",
+    "= 10,000,000 × (0.0525 − 0.0475) × 0.25 ÷ (1 + 0.0525 × 0.25)"
+   ],
+   "why": "The payoff is discounted because it is paid at the start of the loan period."
+  },
+  {
+   "id": "deriv-fw10-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW10",
+   "q": "In a bond futures contract, who chooses the bond to deliver, and which one?",
+   "a": [
+    "The short, who picks the cheapest to deliver."
+   ],
+   "why": "Conversion factors adjust for the different bonds, but not perfectly."
+  },
+  {
+   "id": "deriv-fw11-a",
+   "module": "Forwards and futures",
+   "note": "DV-FW11",
+   "q": "A bond's full price is 112 with no coupon before delivery. The rate is 3%, T is 0.25, accrued interest at delivery is 0.50 and the conversion factor is 0.90. What is the futures price?",
+   "a": [
+    "124.81",
+    "= (112 × 1.03^0.25 − 0.50) ÷ 0.90"
+   ],
+   "why": "Carry the full price forward, take off the accrued interest, and divide by the conversion factor."
+  },
+  {
+   "id": "deriv-sw1-a",
+   "module": "Swaps",
+   "note": "DV-SW1",
+   "q": "Discount factors for three years are 0.970, 0.935 and 0.900. What is the annual swap fixed rate?",
+   "a": [
+    "3.57%",
+    "= (1 − 0.900) ÷ (0.970 + 0.935 + 0.900)"
+   ],
+   "why": "This rate makes the fixed leg worth exactly par, the same as the floating leg."
+  },
+  {
+   "id": "deriv-sw2-a",
+   "module": "Swaps",
+   "note": "DV-SW2",
+   "q": "Receiving fixed in a swap is like owning which two bonds?",
+   "a": [
+    "Long a fixed-rate bond and short a floating-rate bond."
+   ],
+   "why": "So it gains when rates fall."
+  },
+  {
+   "id": "deriv-sw3-a",
+   "module": "Swaps",
+   "note": "DV-SW3",
+   "q": "You receive 4.0% on $10 million. The new swap rate is 3.5% and the remaining discount factors sum to 1.90. What is the swap worth to you?",
+   "a": [
+    "$95,000",
+    "= 10,000,000 × (0.040 − 0.035) × 1.90"
+   ],
+   "why": "You receive more than the market rate on each remaining payment.",
+   "trap": "The fixed payer has the same amount as a loss."
+  },
+  {
+   "id": "deriv-sw4-a",
+   "module": "Swaps",
+   "note": "DV-SW4",
+   "q": "In a currency swap, which yield curve sets each leg's fixed rate?",
+   "a": [
+    "Each currency's own curve."
+   ],
+   "why": "Each leg is a bond in its own currency. Principal is exchanged at the start and the end."
+  },
+  {
+   "id": "deriv-sw5-a",
+   "module": "Swaps",
+   "note": "DV-SW5",
+   "q": "You receive a leg worth $51 million and pay a leg worth €45 million. The spot rate is $1.10 per euro. What is the swap worth to you?",
+   "a": [
+    "$1.5 million",
+    "= 51 − 45 × 1.10"
+   ],
+   "why": "Value each bond in its own currency, then convert one at today's spot rate."
+  },
+  {
+   "id": "deriv-sw7-a",
+   "module": "Swaps",
+   "note": "DV-SW7",
+   "q": "You receive an index return and pay fixed on $20 million. The index is up 3% since the last reset and the fixed bond is worth $20.2 million. What is the swap worth to you?",
+   "a": [
+    "$0.4 million",
+    "= 20 × 1.03 − 20.2"
+   ],
+   "why": "The equity leg is the notional grown by the index return."
+  },
+  {
+   "id": "deriv-sw7-b",
+   "module": "Swaps",
+   "note": "DV-SW7",
+   "q": "You receive the equity return in a swap and the index falls. What happens on that leg?",
+   "a": [
+    "You pay the loss."
+   ],
+   "why": "You may owe on both legs in the same period."
+  },
+  {
+   "id": "deriv-bn1-a",
+   "module": "Binomial options",
+   "note": "DV-BN1",
+   "q": "u is 1.20, d is 0.85 and the rate is 5%. What is the risk-neutral probability of an up move?",
+   "a": [
+    "0.571",
+    "= (1.05 − 0.85) ÷ (1.20 − 0.85)"
+   ],
+   "why": "It is the probability that makes the stock earn the risk-free rate.",
+   "trap": "It isn't the real chance of a rise."
+  },
+  {
+   "id": "deriv-bn2-a",
+   "module": "Binomial options",
+   "note": "DV-BN2",
+   "q": "A call pays 20 or 0 in one year. The up probability is 0.571 and the rate is 5%. What is it worth?",
+   "a": [
+    "10.88",
+    "= 0.5714 × 20 ÷ 1.05"
+   ],
+   "why": "Take the expected payoff, then discount at the risk-free rate."
+  },
+  {
+   "id": "deriv-bn3-a",
+   "module": "Binomial options",
+   "note": "DV-BN3",
+   "q": "A stock goes to 120 or 85. A call pays 20 or 0. What is the hedge ratio?",
+   "a": [
+    "0.571",
+    "= (20 − 0) ÷ (120 − 85)"
+   ],
+   "why": "Hold this many shares for each call you sold."
+  },
+  {
+   "id": "deriv-bn4-a",
+   "module": "Binomial options",
+   "note": "DV-BN4",
+   "q": "A call costs more than its replicating portfolio. What is the arbitrage?",
+   "a": [
+    "Sell the call. Buy the shares, partly with borrowed money."
+   ],
+   "why": "The portfolio pays what the call pays, so you keep the difference today."
+  },
+  {
+   "id": "deriv-bn5-a",
+   "module": "Binomial options",
+   "note": "DV-BN5",
+   "q": "At a node, an American put is worth 15.24 if held. The stock is 80 and the strike is 100. What value do you use?",
+   "a": [
+    "20",
+    "= 100 − 80"
+   ],
+   "why": "Exercise is worth more, so use it.",
+   "trap": "A European put would use 15.24."
+  },
+  {
+   "id": "deriv-bn5-b",
+   "module": "Binomial options",
+   "note": "DV-BN5",
+   "q": "A two-period put is worth 1.43 at the up node and 20 at the down node. The up probability is 0.625 and the rate is 5%. What is it worth today?",
+   "a": [
+    "7.99",
+    "= (0.625 × 1.43 + 0.375 × 20) ÷ 1.05"
+   ],
+   "why": "Step back one period at a time. The 20 comes from exercising early."
+  },
+  {
+   "id": "deriv-bn6-a",
+   "module": "Binomial options",
+   "note": "DV-BN6",
+   "q": "When might you exercise an American call early?",
+   "a": [
+    "Just before a dividend."
+   ],
+   "why": "With no dividends, waiting is always at least as good."
+  },
+  {
+   "id": "deriv-bn6-b",
+   "module": "Binomial options",
+   "note": "DV-BN6",
+   "q": "Which puts are worth exercising early?",
+   "a": [
+    "American puts that are deep in the money."
+   ],
+   "why": "You get the strike now and can earn interest on it."
+  },
+  {
+   "id": "deriv-bn7-a",
+   "module": "Binomial options",
+   "note": "DV-BN7",
+   "q": "A stock is $100, the present value of the strike is $96 and a call costs $10. What is the matching put worth?",
+   "a": [
+    "$6",
+    "= 10 − 100 + 96"
+   ],
+   "why": "Call minus put equals the stock minus the present value of the strike."
+  },
+  {
+   "id": "deriv-bn8-a",
+   "module": "Binomial options",
+   "note": "DV-BN8",
+   "q": "A one-year rate call has a 4% strike and $1 million notional. At expiry the rate is 5% or 3%, each at 50%. Today's rate is 4%. What is it worth?",
+   "a": [
+    "$4,808",
+    "= 0.5 × 1,000,000 × (0.05 − 0.04) ÷ 1.04"
+   ],
+   "why": "Average the payoffs, then discount at the node's own rate. This assumes the payoff is paid at expiry."
+  },
+  {
+   "id": "deriv-bs1-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS1",
+   "q": "Which BSM assumption is most clearly broken by a volatility smile?",
+   "a": [
+    "Constant volatility."
+   ],
+   "why": "The model also assumes lognormal prices with no jumps, a constant rate, no costs, and European exercise."
+  },
+  {
+   "id": "deriv-bs2-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS2",
+   "q": "A stock is $100, N(d1) is 0.60, N(d2) is 0.52 and the present value of the strike is $96. What is the call worth?",
+   "a": [
+    "$10.08",
+    "= 100 × 0.60 − 96 × 0.52"
+   ],
+   "why": "You hold 0.60 shares, partly paid for with $49.92 of borrowing."
+  },
+  {
+   "id": "deriv-bs4-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS4",
+   "q": "In the BSM model, what does N(d2) stand for?",
+   "a": [
+    "The risk-neutral chance that the call ends in the money."
+   ],
+   "why": "N(d1) is the delta, or the shares needed to copy the call."
+  },
+  {
+   "id": "deriv-bs5-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS5",
+   "q": "The dividend yield rises. What happens to calls and puts?",
+   "a": [
+    "Calls fall. Puts rise."
+   ],
+   "why": "Dividends pull down the future stock price. A foreign interest rate does the same in currency options."
+  },
+  {
+   "id": "deriv-bs6-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS6",
+   "q": "How does the Black model differ from BSM?",
+   "a": [
+    "It uses the futures price instead of the spot price, and discounts it."
+   ],
+   "why": "It is used for options on futures, caps, floors and swaptions."
+  },
+  {
+   "id": "deriv-bs7-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS7",
+   "q": "What is an interest rate cap made of?",
+   "a": [
+    "A series of calls on a rate, called caplets."
+   ],
+   "why": "A floor is a series of puts on a rate."
+  },
+  {
+   "id": "deriv-bs8-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS8",
+   "q": "You buy a cap and sell a floor at the same strike. What have you built?",
+   "a": [
+    "A pay-fixed swap."
+   ],
+   "why": "You gain when the rate is above the strike and pay when it is below."
+  },
+  {
+   "id": "deriv-bs9-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS9",
+   "q": "You want to gain if rates fall. Do you buy a payer or a receiver swaption?",
+   "a": [
+    "Receiver."
+   ],
+   "why": "You could then receive a fixed rate above the market. A payer swaption gains when rates rise."
+  },
+  {
+   "id": "deriv-bs10-a",
+   "module": "Black-Scholes and Black models",
+   "note": "DV-BS10",
+   "q": "Which swaption, sold short, turns a straight bond into something like a callable bond?",
+   "a": [
+    "A receiver swaption."
+   ],
+   "why": "Both the call and the receiver swaption pay off when rates fall."
+  },
+  {
+   "id": "deriv-gk1-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK1",
+   "q": "What range can delta take for a long call and a long put?",
+   "a": [
+    "Call 0 to 1. Put −1 to 0."
+   ],
+   "why": "It moves toward the far end as the option goes deeper into the money."
+  },
+  {
+   "id": "deriv-gk2-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK2",
+   "q": "When is gamma largest?",
+   "a": [
+    "At the money, near expiration."
+   ],
+   "why": "A small move then decides whether the option pays, so delta swings quickly."
+  },
+  {
+   "id": "deriv-gk3-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK3",
+   "q": "You own both calls and puts. Volatility rises. What happens?",
+   "a": [
+    "Both gain value."
+   ],
+   "why": "Vega is positive for every long option."
+  },
+  {
+   "id": "deriv-gk4-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK4",
+   "q": "What does theta usually look like for an option you own?",
+   "a": [
+    "Negative."
+   ],
+   "why": "The option loses value as time runs out."
+  },
+  {
+   "id": "deriv-gk5-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK5",
+   "q": "Interest rates rise. What happens to calls and puts?",
+   "a": [
+    "Calls rise. Puts fall."
+   ],
+   "why": "The present value of the strike drops."
+  },
+  {
+   "id": "deriv-gk6-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK6",
+   "q": "You sold 1,000 calls with a delta of 0.60, each on one share. How do you delta hedge?",
+   "a": [
+    "Buy 600 shares",
+    "= 1000 × 0.60"
+   ],
+   "why": "The short calls lose when the stock rises, and the shares make it back."
+  },
+  {
+   "id": "deriv-gk7-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK7",
+   "q": "Delta is 0.60 and gamma is 0.04. The stock rises $2. About how much does the call gain?",
+   "a": [
+    "$1.28",
+    "= 0.60 × 2 + 0.5 × 0.04 × 2^2"
+   ],
+   "why": "Delta gives $1.20. Gamma adds the curve.",
+   "trap": "Delta alone understates the gain."
+  },
+  {
+   "id": "deriv-gk8-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK8",
+   "q": "You are short options and delta hedged. The stock jumps. What happens?",
+   "a": [
+    "You lose, whichever way it jumps."
+   ],
+   "why": "You are short gamma, and there is no time to rebalance."
+  },
+  {
+   "id": "deriv-gk9-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK9",
+   "q": "Can you hedge gamma with shares?",
+   "a": [
+    "No. Use other options."
+   ],
+   "why": "A share's delta is always 1, so its gamma is zero."
+  },
+  {
+   "id": "deriv-gk10-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK10",
+   "q": "What is implied volatility?",
+   "a": [
+    "The volatility that makes the model's price match the market price."
+   ],
+   "why": "It looks ahead. Historical volatility looks back."
+  },
+  {
+   "id": "deriv-gk12-a",
+   "module": "Greeks and volatility",
+   "note": "DV-GK12",
+   "q": "You expect volatility to be higher than implied. What do you trade?",
+   "a": [
+    "Buy options and delta hedge."
+   ],
+   "why": "The options are cheap if you're right, and hedging removes most of the direction."
+  }
+ ]
+}

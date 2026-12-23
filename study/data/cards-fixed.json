@@ -1,0 +1,695 @@
+{
+ "topic": "fixed",
+ "name": "Fixed Income",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "fixed-ts1-a",
+   "module": "Term structure",
+   "note": "FI-TS1",
+   "q": "One-year spot is 3% and two-year spot is 4%. What is the one-year forward rate one year from now?",
+   "a": [
+    "5.01%",
+    "= 1.04^2 ÷ 1.03 − 1"
+   ],
+   "why": "Two years at the two-year spot must equal one year at the spot, then one at the forward."
+  },
+  {
+   "id": "fixed-ts2-a",
+   "module": "Term structure",
+   "note": "FI-TS2",
+   "q": "The spot curve slopes up. Are forward rates above or below spot rates?",
+   "a": [
+    "Above."
+   ],
+   "why": "The forward has to pull the average up. With a downward slope it is below."
+  },
+  {
+   "id": "fixed-ts3-a",
+   "module": "Term structure",
+   "note": "FI-TS3",
+   "q": "Par rates are 3% for one year and 4% for two. What is the two-year spot rate?",
+   "a": [
+    "4.02%",
+    "= (104 ÷ (100 − 4 ÷ 1.03))^0.5 − 1"
+   ],
+   "why": "Discount the first coupon at the one-year spot, then solve for the rate on the final payment."
+  },
+  {
+   "id": "fixed-ts4-a",
+   "module": "Term structure",
+   "note": "FI-TS4",
+   "q": "Today's forward rates all come true. What does a 10-year bond earn over the next year?",
+   "a": [
+    "The one-year spot rate."
+   ],
+   "why": "So does every other default-free bond, whatever its maturity."
+  },
+  {
+   "id": "fixed-ts5-a",
+   "module": "Term structure",
+   "note": "FI-TS5",
+   "q": "You expect future spot rates to be below today's forwards. Is the bond cheap or expensive to you?",
+   "a": [
+    "Cheap."
+   ],
+   "why": "The market is discounting at rates higher than you expect."
+  },
+  {
+   "id": "fixed-ts6-a",
+   "module": "Term structure",
+   "note": "FI-TS6",
+   "q": "How does rolling down the yield curve make money?",
+   "a": [
+    "Buy a bond longer than your horizon. As it ages, its yield falls and its price rises."
+   ],
+   "why": "It needs an upward-sloping curve that stays put.",
+   "trap": "A rise in the curve can wipe out the gain."
+  },
+  {
+   "id": "fixed-ts7-a",
+   "module": "Term structure",
+   "note": "FI-TS7",
+   "q": "When does a bond's realized return equal its yield to maturity?",
+   "a": [
+    "You hold to maturity, are paid in full, and reinvest coupons at that yield."
+   ],
+   "why": "If any one of these fails, the return differs."
+  },
+  {
+   "id": "fixed-ts8-a",
+   "module": "Term structure",
+   "note": "FI-TS8",
+   "q": "A 5-year swap rate is 4.10% and the 5-year Treasury yields 3.75%. What is the swap spread?",
+   "a": [
+    "0.35%",
+    "= 4.10% − 3.75%"
+   ],
+   "why": "It is the swap's fixed rate over the government yield at the same maturity."
+  },
+  {
+   "id": "fixed-ts10-a",
+   "module": "Term structure",
+   "note": "FI-TS10",
+   "q": "The TED spread jumps. What does it signal?",
+   "a": [
+    "Worry about bank credit or liquidity."
+   ],
+   "why": "It is the interbank rate less the T-bill rate."
+  },
+  {
+   "id": "fixed-ts11-a",
+   "module": "Term structure",
+   "note": "FI-TS11",
+   "q": "What does pure expectations theory say about forward rates?",
+   "a": [
+    "They are unbiased forecasts of future spot rates."
+   ],
+   "why": "It assumes investors want no premium for longer maturities."
+  },
+  {
+   "id": "fixed-ts12-a",
+   "module": "Term structure",
+   "note": "FI-TS12",
+   "q": "Investors expect rates to stay flat, yet the curve slopes up. Which theory explains it?",
+   "a": [
+    "Liquidity preference."
+   ],
+   "why": "Lenders want a premium for longer maturities, so forwards overstate expected spot rates."
+  },
+  {
+   "id": "fixed-ts13-a",
+   "module": "Term structure",
+   "note": "FI-TS13",
+   "q": "How does preferred habitat differ from segmented markets?",
+   "a": [
+    "Investors will leave their usual maturity for enough extra yield."
+   ],
+   "why": "Under segmented markets they never move, so each maturity stands alone."
+  },
+  {
+   "id": "fixed-ts14-a",
+   "module": "Term structure",
+   "note": "FI-TS14",
+   "q": "Which three factors explain most yield curve moves?",
+   "a": [
+    "Level, steepness and curvature."
+   ],
+   "why": "Level explains the most."
+  },
+  {
+   "id": "fixed-ts16-a",
+   "module": "Term structure",
+   "note": "FI-TS16",
+   "q": "Key rate durations are 1.0 at 2 years and 3.0 at 10 years. The 2-year rises 0.20% and the 10-year falls 0.10%. What is the price change?",
+   "a": [
+    "+0.10%",
+    "= −(1.0 × 0.20% − 3.0 × 0.10%)"
+   ],
+   "why": "Add up each key rate duration times its own rate change, then flip the sign."
+  },
+  {
+   "id": "fixed-ts17-a",
+   "module": "Term structure",
+   "note": "FI-TS17",
+   "q": "You expect the curve to steepen. What do you trade?",
+   "a": [
+    "Buy short-dated bonds and sell long-dated ones."
+   ],
+   "why": "Long rates should rise relative to short rates, which hurts long bonds more."
+  },
+  {
+   "id": "fixed-ts18-a",
+   "module": "Term structure",
+   "note": "FI-TS18",
+   "q": "What usually happens to the curve in a flight to quality?",
+   "a": [
+    "Bullish flattening."
+   ],
+   "why": "Rates fall, and long rates fall by more than short rates."
+  },
+  {
+   "id": "fixed-af3-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF3",
+   "q": "In a tree with 15% volatility, the lower rate next year is 3.50%. What is the upper rate?",
+   "a": [
+    "4.72%",
+    "= 3.50% × e^(2 × 0.15)"
+   ],
+   "why": "Neighboring rates are e^(2σ) apart.",
+   "trap": "Using e^σ gives 4.07%."
+  },
+  {
+   "id": "fixed-af4-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF4",
+   "q": "What does it mean to calibrate a rate tree?",
+   "a": [
+    "Choose the rates so the tree reprices the benchmark bonds exactly."
+   ],
+   "why": "Only then is the tree arbitrage-free."
+  },
+  {
+   "id": "fixed-af5-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF5",
+   "q": "At a node the rate is 3%. Next year's values are 99.31 and 100.48, plus a coupon of 4. What is the node worth?",
+   "a": [
+    "100.87",
+    "= ((99.31 + 100.48) ÷ 2 + 4) ÷ 1.03"
+   ],
+   "why": "Average the two values, add the coupon, and discount at this node's rate."
+  },
+  {
+   "id": "fixed-af6-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF6",
+   "q": "An option-free bond is valued with a tree and with spot rates. How do the answers compare?",
+   "a": [
+    "They are the same."
+   ],
+   "why": "The tree was built to match the spot curve. Volatility only matters when there is an option."
+  },
+  {
+   "id": "fixed-af7-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF7",
+   "q": "How does pathwise valuation work?",
+   "a": [
+    "Discount the cash flows along every path, then average."
+   ],
+   "why": "It gives the same value as working backward through the tree."
+  },
+  {
+   "id": "fixed-af8-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF8",
+   "q": "When do you need Monte Carlo rather than a tree?",
+   "a": [
+    "When cash flows depend on the path rates took."
+   ],
+   "why": "Mortgage prepayments are the usual example."
+  },
+  {
+   "id": "fixed-af9-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF9",
+   "q": "Which model is mean-reverting but allows negative rates: Vasicek or Cox-Ingersoll-Ross?",
+   "a": [
+    "Vasicek."
+   ],
+   "why": "Its volatility is constant. In CIR, volatility shrinks with the rate, which keeps rates from going negative."
+  },
+  {
+   "id": "fixed-af11-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF11",
+   "q": "Does the Ho-Lee model have mean reversion?",
+   "a": [
+    "No."
+   ],
+   "why": "It fits today's curve, with constant volatility and possible negative rates."
+  },
+  {
+   "id": "fixed-af12-a",
+   "module": "Arbitrage-free valuation",
+   "note": "FI-AF12",
+   "q": "What is the main difference between equilibrium and arbitrage-free rate models?",
+   "a": [
+    "Arbitrage-free models match today's market prices."
+   ],
+   "why": "Equilibrium models such as Vasicek and CIR may not."
+  },
+  {
+   "id": "fixed-eo1-a",
+   "module": "Embedded options",
+   "note": "FI-EO1",
+   "q": "How is a callable bond's value built from its parts?",
+   "a": [
+    "= Straight bond − call option"
+   ],
+   "why": "The issuer owns the call. A putable is the straight bond plus the investor's put."
+  },
+  {
+   "id": "fixed-eo2-a",
+   "module": "Embedded options",
+   "note": "FI-EO2",
+   "q": "A callable bond is worth 100.48 at a node and the call price is 100. What value do you use?",
+   "a": [
+    "100."
+   ],
+   "why": "The issuer will call. At a callable node, take the lower value.",
+   "trap": "Compare before adding the coupon."
+  },
+  {
+   "id": "fixed-eo2-b",
+   "module": "Embedded options",
+   "note": "FI-EO2",
+   "q": "Next year's nodes are worth 99.31 and 100.48. The bond is callable at 100, pays a coupon of 4, and today's rate is 3%. What is it worth?",
+   "a": [
+    "100.64",
+    "= ((99.31 + 100) ÷ 2 + 4) ÷ 1.03"
+   ],
+   "why": "Cap the higher node at 100, then discount as usual. The straight bond is worth 100.87, so the call costs 0.23."
+  },
+  {
+   "id": "fixed-eo2-c",
+   "module": "Embedded options",
+   "note": "FI-EO2",
+   "q": "Next year's nodes are worth 99.31 and 100.48. The bond is putable at 100, pays a coupon of 4, and today's rate is 3%. What is it worth?",
+   "a": [
+    "101.20",
+    "= ((100 + 100.48) ÷ 2 + 4) ÷ 1.03"
+   ],
+   "why": "At a putable node, take the higher of the value and the put price."
+  },
+  {
+   "id": "fixed-eo3-a",
+   "module": "Embedded options",
+   "note": "FI-EO3",
+   "q": "Rate volatility rises. What happens to callable and putable bonds?",
+   "a": [
+    "Callable falls. Putable rises."
+   ],
+   "why": "Both options gain value. The investor is short the call and long the put."
+  },
+  {
+   "id": "fixed-eo4-a",
+   "module": "Embedded options",
+   "note": "FI-EO4",
+   "q": "An upward-sloping curve flattens. What happens to the value of a bond's call option?",
+   "a": [
+    "It rises."
+   ],
+   "why": "Forward rates fall, so the bond is more likely to be worth calling. The put loses value."
+  },
+  {
+   "id": "fixed-eo5-a",
+   "module": "Embedded options",
+   "note": "FI-EO5",
+   "q": "What is the option-adjusted spread?",
+   "a": [
+    "The constant spread added to every rate in the tree that makes the model match the market price."
+   ],
+   "why": "It leaves only pay for credit and liquidity, with the option taken out."
+  },
+  {
+   "id": "fixed-eo6-a",
+   "module": "Embedded options",
+   "note": "FI-EO6",
+   "q": "A callable bond has a Z-spread of 1.80% and an OAS of 1.25%. What does the option cost?",
+   "a": [
+    "0.55%",
+    "= 1.80% − 1.25%"
+   ],
+   "why": "The Z-spread includes pay for the option. The OAS doesn't."
+  },
+  {
+   "id": "fixed-eo7-a",
+   "module": "Embedded options",
+   "note": "FI-EO7",
+   "q": "You raise the volatility assumption. What happens to a callable bond's OAS?",
+   "a": [
+    "It falls."
+   ],
+   "why": "The call takes up more of the spread, so less is left for you."
+  },
+  {
+   "id": "fixed-eo8-a",
+   "module": "Embedded options",
+   "note": "FI-EO8",
+   "q": "Two similar callable bonds have OAS of 0.90% and 1.30%. Which looks cheaper?",
+   "a": [
+    "The one at 1.30%."
+   ],
+   "why": "It pays more for the same risk once the option is removed.",
+   "trap": "A higher Z-spread alone doesn't show this."
+  },
+  {
+   "id": "fixed-eo9-a",
+   "module": "Embedded options",
+   "note": "FI-EO9",
+   "q": "A bond is worth 100. It goes to 102.1 if rates fall 0.50% and 97.5 if they rise 0.50%. What is its effective duration?",
+   "a": [
+    "4.6",
+    "= (102.1 − 97.5) ÷ (2 × 0.005 × 100)"
+   ],
+   "why": "Reprice the bond both ways with the OAS held constant."
+  },
+  {
+   "id": "fixed-eo10-a",
+   "module": "Embedded options",
+   "note": "FI-EO10",
+   "q": "Same bond: 100 now, 102.1 if rates fall 0.50%, 97.5 if they rise 0.50%. What is its effective convexity?",
+   "a": [
+    "−160",
+    "= (102.1 + 97.5 − 2 × 100) ÷ (0.005^2 × 100)"
+   ],
+   "why": "A negative figure is typical of a callable near its call price."
+  },
+  {
+   "id": "fixed-eo11-a",
+   "module": "Embedded options",
+   "note": "FI-EO11",
+   "q": "Rates fall sharply. Which bond's duration shortens: callable or putable?",
+   "a": [
+    "Callable."
+   ],
+   "why": "It is likely to be called soon. The putable's duration shortens when rates rise."
+  },
+  {
+   "id": "fixed-eo12-a",
+   "module": "Embedded options",
+   "note": "FI-EO12",
+   "q": "Which bond can have negative convexity?",
+   "a": [
+    "Callable."
+   ],
+   "why": "Its price gain is capped near the call price. Straight and putable bonds stay positive."
+  },
+  {
+   "id": "fixed-eo13-a",
+   "module": "Embedded options",
+   "note": "FI-EO13",
+   "q": "When are one-sided durations better than effective duration?",
+   "a": [
+    "When the embedded option is near the money."
+   ],
+   "why": "The price reacts differently to a rise than to a fall, and an average hides that."
+  },
+  {
+   "id": "fixed-eo14-a",
+   "module": "Embedded options",
+   "note": "FI-EO14",
+   "q": "How is a capped floater valued?",
+   "a": [
+    "= Straight floater − cap"
+   ],
+   "why": "The cap helps the issuer. A floor helps the investor, so it is added."
+  },
+  {
+   "id": "fixed-eo14-b",
+   "module": "Embedded options",
+   "note": "FI-EO14",
+   "q": "A two-year floater is capped at 4%. Rates are 3% now, then 4.72% or 3.50%. What is it worth per 100?",
+   "a": [
+    "99.67",
+    "= ((104 ÷ 1.0472 + 103.5 ÷ 1.035) ÷ 2 + 3) ÷ 1.03"
+   ],
+   "why": "Only the upper node hits the cap. An uncapped floater is worth 100, so the cap costs 0.33."
+  },
+  {
+   "id": "fixed-eo16-a",
+   "module": "Embedded options",
+   "note": "FI-EO16",
+   "q": "A convertible has a ratio of 25, a share price of $36 and a straight value of $870. What is its minimum value?",
+   "a": [
+    "$900",
+    "= 36 × 25"
+   ],
+   "why": "Take the higher of conversion value and straight value."
+  },
+  {
+   "id": "fixed-eo17-a",
+   "module": "Embedded options",
+   "note": "FI-EO17",
+   "q": "A convertible trades at $1,000 with a ratio of 25. The share price is $36. What is the conversion premium ratio?",
+   "a": [
+    "11.1%",
+    "= (1000 ÷ 25 − 36) ÷ 36"
+   ],
+   "why": "You are paying $40 a share through the bond, or $4 more than the market price."
+  },
+  {
+   "id": "fixed-eo18-a",
+   "module": "Embedded options",
+   "note": "FI-EO18",
+   "q": "A convertible trades at $1,000 and its straight value is $870. What is its downside risk?",
+   "a": [
+    "14.9%",
+    "= 1000 ÷ 870 − 1"
+   ],
+   "why": "It measures how far the price could fall to the bond floor.",
+   "trap": "The floor moves with rates and credit."
+  },
+  {
+   "id": "fixed-eo20-a",
+   "module": "Embedded options",
+   "note": "FI-EO20",
+   "q": "A convertible's share price is far below its conversion price. What does it trade like?",
+   "a": [
+    "A straight bond."
+   ],
+   "why": "The conversion option is worth little. Far above, it trades like the stock."
+  },
+  {
+   "id": "fixed-cr1-a",
+   "module": "Credit models",
+   "note": "FI-CR1",
+   "q": "PD is 2%, recovery is 40% and exposure is 100. What is the expected loss?",
+   "a": [
+    "1.20",
+    "= 0.02 × (1 − 0.40) × 100"
+   ],
+   "why": "Loss given default is one minus the recovery rate."
+  },
+  {
+   "id": "fixed-cr2-a",
+   "module": "Credit models",
+   "note": "FI-CR2",
+   "q": "A one-year zero has a risk-free value of 96. The expected loss is 1.20 and the discount factor is 0.96. What is it worth with credit risk?",
+   "a": [
+    "94.85",
+    "= 96 − 1.20 × 0.96"
+   ],
+   "why": "Subtract the CVA, which is the present value of expected losses."
+  },
+  {
+   "id": "fixed-cr3-a",
+   "module": "Credit models",
+   "note": "FI-CR3",
+   "q": "The hazard rate is 2% a year. What is the probability of default in year 2?",
+   "a": [
+    "1.96%",
+    "= 0.98 × 2%"
+   ],
+   "why": "The issuer has to survive year 1 first."
+  },
+  {
+   "id": "fixed-cr5-a",
+   "module": "Credit models",
+   "note": "FI-CR5",
+   "q": "A borrower scores 800 and another scores 400. Is the first twice as safe?",
+   "a": [
+    "No."
+   ],
+   "why": "Scores only rank borrowers. They don't measure how much safer one is."
+  },
+  {
+   "id": "fixed-cr7-a",
+   "module": "Credit models",
+   "note": "FI-CR7",
+   "q": "Yield is 5%, duration is 6. There is a 10% chance the spread widens 0.60% and a 5% chance it narrows 0.30%. What is the expected return?",
+   "a": [
+    "4.73%",
+    "= 5% − 6 × (0.10 × 0.60% − 0.05 × 0.30%)"
+   ],
+   "why": "Weight each price change by its probability, then add to the yield."
+  },
+  {
+   "id": "fixed-cr8-a",
+   "module": "Credit models",
+   "note": "FI-CR8",
+   "q": "In a structural model, what option do shareholders hold?",
+   "a": [
+    "A call on the firm's assets, with a strike equal to the debt."
+   ],
+   "why": "If assets fall short, they walk away. Lenders have in effect sold a put."
+  },
+  {
+   "id": "fixed-cr9-a",
+   "module": "Credit models",
+   "note": "FI-CR9",
+   "q": "What is a main weakness of structural credit models?",
+   "a": [
+    "The firm's asset value can't be observed."
+   ],
+   "why": "Hidden debt also distorts the result. The strength is that they explain why default happens."
+  },
+  {
+   "id": "fixed-cr10-a",
+   "module": "Credit models",
+   "note": "FI-CR10",
+   "q": "What does a reduced-form model explain about default?",
+   "a": [
+    "When, not why."
+   ],
+   "why": "Default arrives at a rate driven by observable data, such as company and economic measures."
+  },
+  {
+   "id": "fixed-cr11-a",
+   "module": "Credit models",
+   "note": "FI-CR11",
+   "q": "The economy weakens. What happens to credit spreads?",
+   "a": [
+    "They widen."
+   ],
+   "why": "Expected losses rise, and so does the premium investors ask for."
+  },
+  {
+   "id": "fixed-cr12-a",
+   "module": "Credit models",
+   "note": "FI-CR12",
+   "q": "An issuer's credit spread curve is inverted. What does it suggest?",
+   "a": [
+    "Default risk is high in the near term."
+   ],
+   "why": "Most curves slope up. If the issuer survives the next year or two, its risk falls."
+  },
+  {
+   "id": "fixed-cr14-a",
+   "module": "Credit models",
+   "note": "FI-CR14",
+   "q": "How does credit analysis of securitized debt differ from corporate debt?",
+   "a": [
+    "You study the asset pool, the structure and the servicer."
+   ],
+   "why": "Many small similar loans suit statistics. A few large loans need loan-by-loan work."
+  },
+  {
+   "id": "fixed-cd1-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD1",
+   "q": "Is a CDS protection buyer long or short credit?",
+   "a": [
+    "Short."
+   ],
+   "why": "The buyer gains when the reference entity's credit gets worse."
+  },
+  {
+   "id": "fixed-cd2-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD2",
+   "q": "What are the usual CDS credit events?",
+   "a": [
+    "Bankruptcy, failure to pay, and in some markets restructuring."
+   ],
+   "why": "A downgrade alone doesn't trigger a payout."
+  },
+  {
+   "id": "fixed-cd3-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD3",
+   "q": "Which bond matters for a CDS payout?",
+   "a": [
+    "The cheapest one that qualifies for delivery."
+   ],
+   "why": "The protection buyer wants par for the least valuable bond."
+  },
+  {
+   "id": "fixed-cd4-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD4",
+   "q": "CDS notional is $20 million and recovery is 35%. What is the payout?",
+   "a": [
+    "$13 million",
+    "= 20 × (1 − 0.35)"
+   ],
+   "why": "The seller covers the loss, not the full notional."
+  },
+  {
+   "id": "fixed-cd6-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD6",
+   "q": "A CDS spread is 3.2%, the coupon is 1% and duration is 4.5. Who pays upfront, and how much?",
+   "a": [
+    "The buyer pays 9.9%",
+    "= (3.2% − 1%) × 4.5"
+   ],
+   "why": "The coupon is too low for the risk, so the buyer makes up the difference.",
+   "trap": "If the spread were below the coupon, the seller would pay."
+  },
+  {
+   "id": "fixed-cd7-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD7",
+   "q": "You bought protection on $10 million with a duration of 4.5. The spread widens 0.40%. What is your gain?",
+   "a": [
+    "$180,000",
+    "= 10,000,000 × 4.5 × 0.40%"
+   ],
+   "why": "Protection is worth more when credit gets worse."
+  },
+  {
+   "id": "fixed-cd9-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD9",
+   "q": "Expected recovery falls. What happens to the CDS spread?",
+   "a": [
+    "It rises."
+   ],
+   "why": "The seller would lose more in a default. A higher hazard rate has the same effect."
+  },
+  {
+   "id": "fixed-cd10-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD10",
+   "q": "You expect long-dated credit spreads to widen more than short-dated. Which CDS trade fits?",
+   "a": [
+    "Sell short-dated protection and buy long-dated."
+   ],
+   "why": "This is a credit curve steepener. The long leg gains most if you're right."
+  },
+  {
+   "id": "fixed-cd11-a",
+   "module": "Credit default swaps",
+   "note": "FI-CD11",
+   "q": "The CDS spread is below the bond's credit spread. What is the basis trade?",
+   "a": [
+    "Buy the bond and buy protection."
+   ],
+   "why": "The bond pays more than the protection costs, for the same credit risk."
+  }
+ ]
+}

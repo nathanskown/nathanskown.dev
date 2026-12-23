@@ -1,0 +1,137 @@
+/* Study tool (/study/). Classic colors are the site's green; Light and Dark come from interior.css and navigation.css. */
+:root{--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-md:15px;--fs-lg:16px;--ls:1;--g:#8dff9c;--hi:#d6ffdc;--dim:#7fc78a;--line:#163f1e;--bg:#020402;--r:0;--on:#000}
+@media (max-width:760px){:root{--fs-sm:13.5px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}}
+html.modern{--r:8px;--on:var(--paper);--line:var(--edge);--hi:var(--ink);--dim:var(--sub);--g:var(--accent);--bg:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--hi);font:var(--fs-md)/var(--lh-body,1.5) 'IBM Plex Mono',ui-monospace,monospace}
+a{color:var(--g)}
+.skip{position:absolute;left:8px;top:-60px;background:var(--g);color:#000;padding:var(--space-2,8px) 14px;font-weight:600}
+.skip:focus{top:8px}
+.bar{display:flex;align-items:center;gap:var(--space-3,12px);background:var(--g);color:#000;padding:0 14px;font-weight:600}
+.bar a{color:#000;display:inline-flex;align-items:center;min-height:44px}
+[hidden]{display:none!important}
+
+main.study{max-width:1100px;margin:0 auto;padding:var(--space-6,22px) var(--space-4,16px) var(--space-section,60px)}
+.study h1{font:400 var(--fs-h1,56px)/var(--lh-num,1) VT323,monospace;margin:var(--space-2,6px) 0 var(--space-1,4px);color:var(--g);text-shadow:0 0 12px rgba(141,255,156,.45)}
+.study h2{font-size:var(--fs-lg);margin:0 0 var(--space-3,10px);color:var(--g)}
+.study p{margin:0 0 var(--space-2,8px)}
+.study .lead{color:var(--dim);margin:0 0 var(--space-6,20px);max-width:60ch}
+.study section{margin:0 0 var(--space-8,32px)}
+.study .dim,.study .legal{color:var(--dim);font-size:var(--fs)}
+.study .legal{border-top:1px solid var(--line);padding-top:var(--space-4,16px);margin-top:var(--space-section,40px)}
+#problem{color:var(--hi);border-left:3px solid #ff5f56;padding:var(--space-2,8px) var(--space-3,12px);margin:0 0 var(--space-6,20px)}
+
+.st-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--space-6,20px);background:none;color:var(--hi);border:1px solid var(--g);border-radius:var(--r);font-family:inherit;font-size:16px;font-weight:600;line-height:var(--lh-snug,1.3);text-decoration:none;cursor:pointer}
+.st-btn:hover{border-color:var(--hi)}
+.st-btn:disabled{opacity:.5;cursor:default}
+.st-btn.main{background:var(--g);border-color:var(--g);color:var(--on)}
+.st-btn:focus-within,.st-btn:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+
+/* home */
+.today{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3,12px) var(--space-6,24px)}
+.today #due{font-size:var(--fs-h1,56px);line-height:var(--lh-num,1);font-weight:600}
+.today div{flex:1 1 200px}
+.today p{margin:0}
+.study table{width:100%;border-collapse:collapse;font-size:var(--fs)}
+.study :is(th,td){text-align:left;padding:var(--space-3,10px) var(--space-3,12px) var(--space-3,10px) 0;border-bottom:1px solid var(--line);font-weight:400}
+.study thead th{color:var(--dim)}
+.study tbody th{font-weight:500}
+.study :is(td,thead th){white-space:nowrap}
+.study .num{text-align:right;font-variant-numeric:tabular-nums}
+.backup{display:flex;flex-wrap:wrap;gap:var(--space-3,12px);margin:var(--space-3,12px) 0}
+.backup input{position:absolute;opacity:0;width:1px;height:1px}
+
+/* cards */
+.review{max-width:720px;margin-inline:auto!important}
+.review .top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4,16px);min-height:44px;color:var(--dim);font-size:var(--fs);border-bottom:1px solid var(--line);margin-bottom:var(--space-6,24px)}
+.review .top a{display:inline-flex;align-items:center;min-height:44px}
+.review .top button{all:unset;box-sizing:border-box;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--hi)}
+.review .top button:focus-visible{outline:2px solid var(--g)}
+#card{min-height:300px}
+#card :is(.q,.back):focus{outline:none!important}
+#card .where{color:var(--dim);font-size:var(--fs)}
+#card .q{font-size:var(--fs-h2,22px);line-height:var(--lh-snug,1.35);font-weight:600;margin:0 0 var(--space-6,24px);text-wrap:pretty}
+#card .back{border-top:1px solid var(--line);padding-top:var(--space-6,20px)}
+#card .answer{font-size:var(--fs-h3,18px);line-height:var(--lh-body,1.45)}
+#card .formula{font:500 16px/var(--lh-body,1.55) 'IBM Plex Mono',ui-monospace,monospace;overflow-wrap:break-word}
+#card .why{color:var(--dim);font-size:16px;margin-top:var(--space-3,12px)}
+#card .why strong{color:var(--hi);font-weight:600}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-2,8px);margin-top:var(--space-6,24px)}
+.grades .st-btn{flex-direction:column;min-height:60px;padding:var(--space-2,6px) var(--space-1,4px)}
+.study .keys{margin-top:var(--space-6,20px)}
+.grades small{font-size:var(--fs-sm);font-weight:400;color:var(--dim)}
+@media (pointer:coarse){.keys{display:none}}
+
+@media screen{
+html.modern main.study{width:var(--measure);max-width:none;padding:var(--space-section,40px) 0 var(--space-section,48px);font-size:16px}
+html.modern main.study .lead{padding:var(--space-3,12px) 0 0;font-size:var(--fs-lead)}
+html.modern .st-btn{border-color:var(--edge);border-radius:999px}
+html.modern .st-btn.main{border-color:var(--accent)}
+html.modern .grades .st-btn{border-radius:var(--r)}
+html.modern .today #due{font-size:var(--fs-h1);letter-spacing:-.04em}
+html.modern main.study.review{width:min(var(--measure),720px);padding-top:var(--space-4,16px)}
+html.modern .study tbody :is(th,td){border-color:var(--hair)}
+}
+@media (max-width:760px){
+ html.modern main.study{padding-top:var(--space-6,24px)}
+ .study :is(th,td){padding-right:var(--space-2,8px)}
+}
+.study h1.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* item sets, mock exams, mistake log */
+.study select{min-height:44px;font:inherit;font-size:16px;color:var(--hi);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:0 var(--space-3,10px);max-width:100%}
+.study input:is([type=radio],[type=checkbox]){width:20px;height:20px;margin:0;flex:none;accent-color:var(--g)}
+.study .top{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2,8px) var(--space-4,16px);min-height:56px;border-bottom:1px solid var(--line);margin-bottom:var(--space-4,16px);padding-bottom:var(--space-2,8px)}
+.study .top>:first-child{flex:1 1 auto}
+.study .top .st-btn{min-height:44px}
+.study .clock{font:600 var(--fs-h3,20px)/var(--lh-num,1) 'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.study .clock.low::after{content:' left';font-size:var(--fs)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-section,40px);align-items:start}
+.split .story{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding-right:var(--space-2,8px)}
+.story p{line-height:var(--lh-body,1.55)}
+.story .scroll{overflow-x:auto;margin:var(--space-4,16px) 0}
+.story caption{text-align:left;font-weight:600;padding-bottom:var(--space-1,4px);font-size:var(--fs)}
+.tabs{display:none}
+.study .ask{border:0;border-top:1px solid var(--line);padding:var(--space-4,16px) 0 var(--space-2,8px);margin:0 0 var(--space-4,16px);min-width:0}
+.study .ask:first-child,.study .score+.ask{border-top:0;padding-top:0}
+main.taking>:is(.crumb,h1,.lead){display:none!important}
+.ask :is(legend,h3),.ask legend{font-size:var(--fs-lg);font-weight:600;line-height:var(--lh-snug,1.4);margin:0 0 var(--space-2,8px);padding:0}
+.ask legend{float:left;width:100%}
+.ask legend+.pick{clear:both}
+.ask .qn{display:block;font-size:var(--fs);font-weight:500;color:var(--dim)}
+.ask .qn.good{color:var(--ok,#4ade80)}.ask .qn.bad{color:var(--err,#ff5f56)}
+.ask .pick{display:flex;gap:var(--space-3,12px);align-items:flex-start;min-height:44px;padding:var(--space-3,11px) var(--space-3,10px);border:1px solid transparent;border-radius:var(--r);line-height:var(--lh-snug,1.4)}
+.ask label.pick{cursor:pointer}
+.ask label.pick:hover{border-color:var(--line)}
+.ask label.pick:has(:checked){border-color:var(--g)}
+.ask .pick.yes{border-color:var(--ok,#4ade80)}.ask .pick.no{border-color:var(--err,#ff5f56)}
+.ask .c{display:block}
+.ask .tag{display:block;font-size:var(--fs);font-weight:600}
+.ask .why{display:block;color:var(--dim);margin-top:var(--space-1,4px)}
+.study .reason,.study .field{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2,6px) var(--space-3,12px);margin:var(--space-3,12px) 0}
+.study .score{font-size:var(--fs-h3,20px);font-weight:600}
+.study .big{font-size:var(--fs-h1,56px);line-height:var(--lh-num,1);font-weight:600;margin-bottom:var(--space-3,12px)}
+.build .checks{border:0;padding:0;margin:0 0 var(--space-2,8px);display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.build legend{padding:0;font-weight:600}
+.build .checks label{display:flex;align-items:center;gap:var(--space-3,12px);min-height:44px}
+.build .field{justify-content:space-between;max-width:440px}
+.filters{display:flex;flex-wrap:wrap;gap:0 var(--space-6,24px)}
+.study .list{display:grid;gap:var(--space-2,8px);max-width:520px}
+.study .list .st-btn{justify-content:flex-start;text-align:left}
+.misses details{border-bottom:1px solid var(--line)}
+.misses summary{min-height:48px;padding:var(--space-3,12px) 0;cursor:pointer}
+.misses summary b{margin-right:var(--space-3,12px);font-weight:600}
+.misses .st-btn{margin:0 0 var(--space-4,16px)}
+.links{display:grid;gap:0}
+.links a{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1,2px) var(--space-4,16px);min-height:56px;border-bottom:1px solid var(--line);text-decoration:none;padding:var(--space-2,8px) 0}
+.links b{font-weight:600;min-width:140px}
+.links span{color:var(--dim)}
+html.modern .study{--ok:var(--positive);--err:var(--negative)}
+@media (max-width:860px){
+ .split{display:block}
+ .split[data-show="0"] .qs,.split[data-show="1"] .story{display:none}
+ .split .story{position:static;max-height:none;padding:0}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2,8px);margin-bottom:var(--space-6,20px)}
+ .tabs .st-btn{min-height:44px}
+ .tabs [aria-pressed=true]{background:var(--g);color:var(--on)}
+}

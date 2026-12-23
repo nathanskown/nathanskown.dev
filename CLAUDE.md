@@ -98,8 +98,9 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 ## Data sources
 - **Every number on a page is read from a file in `data/` or an `/api/` call when the page loads.** No numbers typed
   into HTML or JS, not even as "fallback" starting values.
-  - Only exception: written editorial (`data/finance/editorial.json`). Hand-typed numbers are allowed there only
-    with a source link beside them and the date it was written shown on the page.
+  - Two exceptions. Written editorial (`data/finance/editorial.json`): hand-typed numbers are allowed there only
+    with a source link beside them and the date it was written shown on the page. The study tool (`/study/`): practice
+    questions use made-up company figures, and every study page says they are fictional (see Study tool).
 - Approved sources: SEC EDGAR, FRED, Yahoo Finance, U.S. Treasury, Nasdaq, Kalshi, iShares, Wikipedia (index lists),
   ESPN public API, MLB Stats API, NHL API (api-web.nhle.com, api.nhle.com), MoneyPuck, nflverse, CollegeFootballData, The Odds API, SportsGameOdds,
   Deezer, Last.fm, MusicBrainz, Federal Reserve, CNBC, MarketWatch, PR Newswire (headlines),
@@ -148,6 +149,24 @@ On the site **or anywhere in the public repo** (including commit messages):
   email, phone or address. Public contact is the form on `/career/` (`worker/contact.js`; where it delivers is the `CONTACT_TO`
   Cloudflare secret, never written here), the GitHub link, the LinkedIn profile and the digest address on the Sports page.
 - **Employer confidential info**: nothing non-public from the owner's investor-relations work.
+
+## Study tool (`/study/`)
+CFA Level II study pages, public but not in the main menu (`noindex` until the owner links them). Site green in Classic.
+- Pages: `study/`, `study/cards/`, `study/sets/` (practice), `study/mocks/`, `study/mistakes/`. Shared code: `assets/study.js` (home and
+  cards), `assets/study-sets.js` (the other three), `assets/study.css`. Review timing: ts-fsrs (MIT), kept in
+  `assets/vendor/`. Cards and the week-by-week calendar: `study/data/` (hand-written, not touched by the data bots).
+- Notes come first: `src/study/notes/` (rules in its README). A card or question may rest only on a note marked confirmed in
+  two independent sources, or derived from ones that are (Ethics has one owner, see its notes). Run `python3 tools/check_study.py` after any
+  change: it also recomputes every sum shown in an explanation.
+- Questions: `study/data/sets-<topic>.json` (practice) and `mock-1.json`, `mock-2.json` (22 sets each, never shown in practice until that mock
+  is taken). Every choice has its own reason, with the math. Never move a question between files or change a set's `id`.
+- Study sources are listed in the notes, not on Under the Hood. No OpenStax: its terms bar AI use.
+- Write everything from scratch. Never copy or closely paraphrase the CFA curriculum, outlines, mocks, prep providers or
+  other people's question sets. Never publish anything about what appeared on an actual exam.
+- Every study page says the site isn't affiliated with or endorsed by CFA Institute. Say the owner "passed the Level I CFA
+  exam", never "Level II candidate", until the owner says they've registered.
+- Never change a card's `id`: saved progress is tied to it. Progress is only in the visitor's browser. The backup file holds cards and sets.
+- Never call a mock score a predicted exam score. The questions haven't been tested on candidates.
 
 ## Betting lines
 **Never show betting lines or anything worked out from them** (owner's rule, Dec 23, 2026): no lines, totals, market-implied

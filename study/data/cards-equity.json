@@ -1,0 +1,796 @@
+{
+ "topic": "equity",
+ "name": "Equities",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "equity-ap2-a",
+   "module": "Applications and processes",
+   "note": "EQ-AP2",
+   "q": "Your estimate is above the market price. What two things could explain the gap?",
+   "a": [
+    "A market error, or an error in your valuation.",
+    "= (true value − price) + (estimate − true value)"
+   ],
+   "why": "Only the first part can earn a return, and only if price moves toward value."
+  },
+  {
+   "id": "equity-ap3-a",
+   "module": "Applications and processes",
+   "note": "EQ-AP3",
+   "q": "How does going concern value differ from liquidation value?",
+   "a": [
+    "Going concern assumes the business continues. Liquidation assumes its assets are sold off."
+   ],
+   "why": "A business that works together is often worth more than its separate assets.",
+   "trap": "A forced sale usually brings less than an orderly one."
+  },
+  {
+   "id": "equity-ap4-a",
+   "module": "Applications and processes",
+   "note": "EQ-AP4",
+   "q": "Fair market value or investment value: which includes a buyer's own synergies?",
+   "a": [
+    "Investment value."
+   ],
+   "why": "It is the worth to one particular buyer. Fair market value assumes a typical willing buyer and seller."
+  },
+  {
+   "id": "equity-ap6-a",
+   "module": "Applications and processes",
+   "note": "EQ-AP6",
+   "q": "A share looks cheap against its peers. Why might it still be overvalued?",
+   "a": [
+    "The whole peer group may be overvalued."
+   ],
+   "why": "A relative model compares prices with prices. An absolute model starts from the company's own cash flows or assets."
+  },
+  {
+   "id": "equity-dd1-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD1",
+   "q": "When does a dividend discount model fit best?",
+   "a": [
+    "The company pays dividends, they follow profit, and the investor has no control."
+   ],
+   "why": "A minority holder receives only what the company chooses to pay."
+  },
+  {
+   "id": "equity-dd3-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD3",
+   "q": "What is the Gordon growth formula?",
+   "a": [
+    "= D1 ÷ (r − g)",
+    "= D0 × (1 + g) ÷ (r − g)"
+   ],
+   "why": "It needs r above g and growth that stays constant forever.",
+   "trap": "Use next year's dividend, not the one just paid."
+  },
+  {
+   "id": "equity-dd3-b",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD3",
+   "q": "D0 is 2.00, g is 5% and r is 9%. What is the share worth?",
+   "a": [
+    "52.50",
+    "= 2.10 ÷ 0.04"
+   ],
+   "why": "The dividend is grown one year before dividing.",
+   "trap": "Using D0 gives 50.00."
+  },
+  {
+   "id": "equity-dd4-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD4",
+   "q": "What is the main weakness of the Gordon growth model?",
+   "a": [
+    "Small changes in r or g move the value a lot."
+   ],
+   "why": "Everything is divided by the narrow gap between them."
+  },
+  {
+   "id": "equity-dd5-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD5",
+   "q": "A perpetual preferred share pays 3.00 a year. The required return is 6%. What is it worth?",
+   "a": [
+    "50.00",
+    "= 3.00 ÷ 0.06"
+   ],
+   "why": "The dividend is fixed, so growth is zero."
+  },
+  {
+   "id": "equity-dd6-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD6",
+   "q": "Price is 60, D1 is 2.10 and r is 9%. What growth does the price imply?",
+   "a": [
+    "5.5%",
+    "= 9% − 2.10 ÷ 60"
+   ],
+   "why": "Growth is the required return less the forward dividend yield."
+  },
+  {
+   "id": "equity-dd7-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD7",
+   "q": "How do you find the present value of growth opportunities?",
+   "a": [
+    "= Price − E1 ÷ r"
+   ],
+   "why": "E1 ÷ r is the value if all earnings were paid out and nothing grew."
+  },
+  {
+   "id": "equity-dd8-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD8",
+   "q": "Price is 60, E1 is 4.00 and r is 10%. How much of the leading P/E comes from growth?",
+   "a": [
+    "5 of the 15.",
+    "= 60 ÷ 4 − 1 ÷ 0.10"
+   ],
+   "why": "The no-growth P/E is 1 ÷ r, or 10. PVGO is 20 per share, which is 5 times earnings."
+  },
+  {
+   "id": "equity-dd9-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD9",
+   "q": "What are the justified leading and trailing P/Es?",
+   "a": [
+    "= Leading: payout ratio ÷ (r − g)",
+    "= Trailing: payout ratio × (1 + g) ÷ (r − g)"
+   ],
+   "why": "Divide Gordon growth by next year's or last year's earnings.",
+   "trap": "The trailing figure is the higher one when g is positive."
+  },
+  {
+   "id": "equity-dd9-b",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD9",
+   "q": "Payout is 40%, r is 10% and g is 6%. What is the justified trailing P/E?",
+   "a": [
+    "10.6",
+    "= 0.40 × 1.06 ÷ 0.04"
+   ],
+   "why": "The leading P/E is 10.0. Trailing is leading times (1 + g)."
+  },
+  {
+   "id": "equity-dd11-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD11",
+   "q": "In a two-stage model, which dividend goes in the terminal value at year n, and how far is it discounted?",
+   "a": [
+    "The dividend in year n + 1, discounted n years.",
+    "= D(n+1) ÷ (r − long-term g)"
+   ],
+   "why": "The formula gives a value one year before its first dividend.",
+   "trap": "Don't discount it n + 1 years."
+  },
+  {
+   "id": "equity-dd11-b",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD11",
+   "q": "D0 is 1.00. Growth is 20% for two years, then 5%. r is 10%. What is the share worth?",
+   "a": [
+    "27.27",
+    "= 1.20 ÷ 1.10 + (1.44 + 30.24) ÷ 1.10²"
+   ],
+   "why": "The terminal value at year 2 is 1.512 ÷ 0.05 = 30.24."
+  },
+  {
+   "id": "equity-dd12-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD12",
+   "q": "What is the H-model formula?",
+   "a": [
+    "= [D0 × (1 + gL) + D0 × H × (gS − gL)] ÷ (r − gL)",
+    "= H: half the years growth takes to decline"
+   ],
+   "why": "The first part values stable growth. The second adds the extra from the fading high growth."
+  },
+  {
+   "id": "equity-dd12-b",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD12",
+   "q": "D0 is 1.00. Growth falls from 12% to 4% over eight years. r is 10%. What is the share worth?",
+   "a": [
+    "22.67",
+    "= (1.04 + 1.00 × 4 × 0.08) ÷ 0.06"
+   ],
+   "why": "H is 4, half of eight.",
+   "trap": "Using H = 8 gives 28.00."
+  },
+  {
+   "id": "equity-dd13-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD13",
+   "q": "Price 34, D0 1.00, growth falling from 12% to 4% over eight years. What return does the H-model imply?",
+   "a": [
+    "8.0%",
+    "= (1.04 + 0.32) ÷ 34 + 4%"
+   ],
+   "why": "It is a forward yield, adjusted for the extra growth, plus long-term growth."
+  },
+  {
+   "id": "equity-dd15-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD15",
+   "q": "Which model fits: growth that ends abruptly, or growth that is already fading?",
+   "a": [
+    "Abrupt end: two-stage. Already fading: H-model."
+   ],
+   "why": "A two-stage model drops growth at once. The H-model lowers it in a straight line."
+  },
+  {
+   "id": "equity-dd17-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD17",
+   "q": "What is the sustainable growth rate?",
+   "a": [
+    "= Retention ratio × ROE"
+   ],
+   "why": "It is how fast equity grows from retained profit alone.",
+   "trap": "Retention is 1 minus payout. It assumes steady debt ratios and no new shares."
+  },
+  {
+   "id": "equity-dd18-a",
+   "module": "Discounted dividend valuation",
+   "note": "EQ-DD18",
+   "q": "Payout 40%, net margin 8%, asset turnover 1.5, equity multiplier 1.25. What is sustainable growth?",
+   "a": [
+    "9%",
+    "= 0.60 × (8% × 1.5 × 1.25)"
+   ],
+   "why": "ROE is 15%, and 60% of profit is kept."
+  },
+  {
+   "id": "equity-fc1-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC1",
+   "q": "Which discount rate goes with FCFF, and which with FCFE?",
+   "a": [
+    "FCFF with WACC. FCFE with the cost of equity."
+   ],
+   "why": "FCFF belongs to all capital providers. FCFE belongs to shareholders.",
+   "trap": "Subtract debt from a FCFF value, not from a FCFE value."
+  },
+  {
+   "id": "equity-fc2-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC2",
+   "q": "When is free cash flow a better input than dividends?",
+   "a": [
+    "No dividends, payout far from what the company could pay, or a buyer getting control."
+   ],
+   "why": "A controlling owner can redirect the cash, whatever the dividend is."
+  },
+  {
+   "id": "equity-fc3-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC3",
+   "q": "A company's debt level will change a lot. FCFF or FCFE?",
+   "a": [
+    "FCFF."
+   ],
+   "why": "It is measured before debt flows, so it is steadier. FCFE swings with borrowing.",
+   "trap": "FCFF is also the choice when FCFE is negative."
+  },
+  {
+   "id": "equity-fc4-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC4",
+   "q": "How do you get FCFF from net income?",
+   "a": [
+    "= Net income + noncash charges + interest × (1 − t) − fixed investment − working capital investment"
+   ],
+   "why": "Interest goes to lenders, who are part of the firm, so it is added back.",
+   "trap": "Add it back after tax."
+  },
+  {
+   "id": "equity-fc4-b",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC4",
+   "q": "Net income 120, depreciation 40, interest 20, tax 25%, capital spending 60, working capital up 10. What is FCFF?",
+   "a": [
+    "105",
+    "= 120 + 40 + 15 − 60 − 10"
+   ],
+   "why": "After-tax interest is 20 × 0.75 = 15.",
+   "trap": "Adding back all 20 gives 110."
+  },
+  {
+   "id": "equity-fc5-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC5",
+   "q": "How do you get FCFF from cash flow from operations?",
+   "a": [
+    "= CFO + interest × (1 − t) − fixed investment"
+   ],
+   "why": "CFO already includes noncash charges and working capital.",
+   "trap": "This assumes interest was subtracted in CFO, as under US GAAP."
+  },
+  {
+   "id": "equity-fc6-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC6",
+   "q": "How do you get FCFF from EBIT?",
+   "a": [
+    "= EBIT × (1 − t) + depreciation − fixed investment − working capital investment"
+   ],
+   "why": "EBIT is before interest, so there is no interest to add back."
+  },
+  {
+   "id": "equity-fc7-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC7",
+   "q": "How do you get FCFF from EBITDA?",
+   "a": [
+    "= EBITDA × (1 − t) + depreciation × t − fixed investment − working capital investment"
+   ],
+   "why": "Depreciation is already in EBITDA. Only its tax saving is missing.",
+   "trap": "Adding all the depreciation counts it twice."
+  },
+  {
+   "id": "equity-fc8-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC8",
+   "q": "How do you get from FCFF to FCFE?",
+   "a": [
+    "= FCFF − interest × (1 − t) + net borrowing"
+   ],
+   "why": "Lenders are paid, and new loans bring cash in."
+  },
+  {
+   "id": "equity-fc9-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC9",
+   "q": "CFO is 150, capital spending 60 and net borrowing 25. What is FCFE?",
+   "a": [
+    "115",
+    "= 150 − 60 + 25"
+   ],
+   "why": "CFO is already after interest.",
+   "trap": "Don't subtract interest again."
+  },
+  {
+   "id": "equity-fc10-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC10",
+   "q": "Net income 120, net capital spending 20, working capital up 10, target debt ratio 40%. What is FCFE?",
+   "a": [
+    "102",
+    "= 120 − 0.60 × (20 + 10)"
+   ],
+   "why": "Debt pays for 40% of new investment. Shareholders fund the rest.",
+   "trap": "Net capital spending is after depreciation."
+  },
+  {
+   "id": "equity-fc11-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC11",
+   "q": "A company raises its dividend. What happens to FCFF and FCFE?",
+   "a": [
+    "Nothing. Neither changes."
+   ],
+   "why": "Dividends and buybacks are uses of free cash flow.",
+   "trap": "New debt does change FCFE: up this year, down later through interest."
+  },
+  {
+   "id": "equity-fc12-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC12",
+   "q": "Why is EBITDA a poor stand-in for free cash flow?",
+   "a": [
+    "It ignores tax, capital spending and working capital."
+   ],
+   "why": "Net income is weak too: it ignores noncash charges and investment."
+  },
+  {
+   "id": "equity-fc13-a",
+   "module": "Free cash flow valuation",
+   "note": "EQ-FC13",
+   "q": "Next year's FCFF is 105, WACC 10%, g 3%, debt 300, 40 shares. What is one share worth?",
+   "a": [
+    "30.00",
+    "= (105 ÷ 0.07 − 300) ÷ 40"
+   ],
+   "why": "Firm value is 1,500 and equity is 1,200."
+  },
+  {
+   "id": "equity-mb4-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB4",
+   "q": "Why can P/S mislead?",
+   "a": [
+    "It ignores costs."
+   ],
+   "why": "Two companies with equal sales can have very different margins. Sales are harder to manipulate, though.",
+   "trap": "P/S also ignores debt that helped fund the sales."
+  },
+  {
+   "id": "equity-mb9-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB9",
+   "q": "What are two ways to normalize EPS for a cyclical company?",
+   "a": [
+    "Average EPS over a full cycle.",
+    "= Average ROE × current book value per share"
+   ],
+   "why": "The ROE method adjusts for how much the company has grown."
+  },
+  {
+   "id": "equity-mb9-b",
+   "module": "Market-based valuation",
+   "note": "EQ-MB9",
+   "q": "Average ROE is 12%, book value 25.00 per share and price 45.00. What is the P/E on normalized earnings?",
+   "a": [
+    "15.0",
+    "= 45 ÷ (0.12 × 25)"
+   ],
+   "why": "Normalized EPS is 3.00.",
+   "trap": "Use current book value, not an average."
+  },
+  {
+   "id": "equity-mb10-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB10",
+   "q": "Why can a cyclical company's P/E look high at the bottom of the cycle?",
+   "a": [
+    "Earnings are temporarily low."
+   ],
+   "why": "Price looks ahead to recovery. This is the Molodovsky effect.",
+   "trap": "At the peak, a low P/E doesn't mean cheap."
+  },
+  {
+   "id": "equity-mb11-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB11",
+   "q": "Why rank companies by E/P instead of P/E?",
+   "a": [
+    "It still works when earnings are negative."
+   ],
+   "why": "A higher earnings yield always means cheaper. P/E flips sign at zero."
+  },
+  {
+   "id": "equity-mb12-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB12",
+   "q": "What is the justified P/B?",
+   "a": [
+    "= (ROE − g) ÷ (r − g)"
+   ],
+   "why": "It is above 1 only when ROE is above the required return."
+  },
+  {
+   "id": "equity-mb13-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB13",
+   "q": "Net margin 8%, payout 50%, g 5%, r 10%. What is the justified P/S?",
+   "a": [
+    "0.84",
+    "= 0.08 × 0.50 × 1.05 ÷ 0.05"
+   ],
+   "why": "Net margin is the main driver.",
+   "trap": "The margin is on current sales, so include (1 + g)."
+  },
+  {
+   "id": "equity-mb14-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB14",
+   "q": "Expected growth rises. What happens to a justified P/E and a justified dividend yield?",
+   "a": [
+    "P/E rises. Dividend yield falls."
+   ],
+   "why": "Yield is price turned upside down, so it moves the other way."
+  },
+  {
+   "id": "equity-mb15-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB15",
+   "q": "Predicted P/E = 6 + 1.2 × growth + 8 × payout − 3 × beta. Growth 10, payout 0.5, beta 1.0, actual P/E 16. Cheap or expensive?",
+   "a": [
+    "Cheap.",
+    "= 6 + 12 + 4 − 3 = 19"
+   ],
+   "why": "The actual P/E is below the 19 the fundamentals predict.",
+   "trap": "The fit holds only for that sample and date."
+  },
+  {
+   "id": "equity-mb16-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB16",
+   "q": "What are the three main limits of the PEG ratio?",
+   "a": [
+    "It assumes a straight-line link with growth, ignores risk, and ignores how long growth lasts."
+   ],
+   "why": "Two companies with the same PEG can deserve different prices."
+  },
+  {
+   "id": "equity-mb18-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB18",
+   "q": "What goes into enterprise value?",
+   "a": [
+    "= Market value of common + preferred + debt + minority interest − cash and short-term investments"
+   ],
+   "why": "It is the cost of buying the whole business and keeping its cash."
+  },
+  {
+   "id": "equity-mb18-b",
+   "module": "Market-based valuation",
+   "note": "EQ-MB18",
+   "q": "Common 900, preferred 50, debt 400, minority interest 30, cash 80, EBITDA 130. What is EV/EBITDA?",
+   "a": [
+    "10.0x",
+    "= (900 + 50 + 400 + 30 − 80) ÷ 130"
+   ],
+   "why": "Enterprise value is 1,300.",
+   "trap": "Cash is subtracted, not added."
+  },
+  {
+   "id": "equity-mb19-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB19",
+   "q": "Why use EV/EBITDA instead of P/E to compare companies?",
+   "a": [
+    "It is less affected by debt levels and depreciation methods."
+   ],
+   "why": "EBITDA is before interest and depreciation.",
+   "trap": "It ignores working capital and capital spending."
+  },
+  {
+   "id": "equity-mb21-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB21",
+   "q": "EPS was 1.10, forecast 1.00. The standard deviation is 0.04. What is standardized unexpected earnings?",
+   "a": [
+    "2.5",
+    "= (1.10 − 1.00) ÷ 0.04"
+   ],
+   "why": "It scales the surprise by how unusual it is.",
+   "trap": "Prices tend to keep drifting in the direction of a surprise."
+  },
+  {
+   "id": "equity-mb22-a",
+   "module": "Market-based valuation",
+   "note": "EQ-MB22",
+   "q": "Which average of P/Es matches a portfolio's total value divided by its total earnings?",
+   "a": [
+    "The weighted harmonic mean."
+   ],
+   "why": "Weights are market values. An arithmetic mean gives large P/Es too much pull."
+  },
+  {
+   "id": "equity-mb22-b",
+   "module": "Market-based valuation",
+   "note": "EQ-MB22",
+   "q": "Two shares have P/Es of 10 and 40. What are the arithmetic and harmonic means?",
+   "a": [
+    "25 and 16",
+    "= 2 ÷ (1 ÷ 10 + 1 ÷ 40) = 16"
+   ],
+   "why": "The harmonic mean gives the large P/E less weight."
+  },
+  {
+   "id": "equity-ri1-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI1",
+   "q": "How do you calculate residual income?",
+   "a": [
+    "= Net income − cost of equity × opening book equity",
+    "= (ROE − r) × opening book equity"
+   ],
+   "why": "It is profit left after paying shareholders for their capital.",
+   "trap": "Use opening book value, not closing."
+  },
+  {
+   "id": "equity-ri2-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI2",
+   "q": "What are EVA and MVA?",
+   "a": [
+    "= EVA: NOPAT − WACC × capital",
+    "= MVA: market value of the company − capital invested"
+   ],
+   "why": "EVA measures one year's value added. MVA shows what the market thinks of all of them.",
+   "trap": "EVA uses all capital and WACC, not equity alone."
+  },
+  {
+   "id": "equity-ri3-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI3",
+   "q": "What is the general residual income value of a share?",
+   "a": [
+    "= Book value today + present value of all future residual income"
+   ],
+   "why": "Book value is what is there now. Residual income is what gets added."
+  },
+  {
+   "id": "equity-ri4-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI4",
+   "q": "Book value 20.00, ROE 14%, r 10%, g 5%. What is the share worth?",
+   "a": [
+    "36.00",
+    "= 20 + 0.04 × 20 ÷ 0.05"
+   ],
+   "why": "That is 1.8 times book, the same as the justified P/B."
+  },
+  {
+   "id": "equity-ri5-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI5",
+   "q": "Price 52.00, book value 20.00, ROE 14%, r 10%. What growth in residual income does the price imply?",
+   "a": [
+    "7.5%",
+    "= 10% − 0.04 × 20 ÷ (52 − 20)"
+   ],
+   "why": "The premium of 32 must equal 0.80 ÷ (r − g)."
+  },
+  {
+   "id": "equity-ri6-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI6",
+   "q": "Why is terminal value less important in a residual income model?",
+   "a": [
+    "Book value is counted at the start."
+   ],
+   "why": "Much of the value is already recognized today. Dividend and cash flow models push it into the future."
+  },
+  {
+   "id": "equity-ri7-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI7",
+   "q": "How do you value continuing residual income that fades with persistence w?",
+   "a": [
+    "= RI in year T ÷ (1 + r − w), a value at year T − 1"
+   ],
+   "why": "w = 1 means residual income stays level forever. w = 0 means it stops after year T.",
+   "trap": "Discount the result T − 1 years, not T."
+  },
+  {
+   "id": "equity-ri7-b",
+   "module": "Residual income valuation",
+   "note": "EQ-RI7",
+   "q": "Residual income in year 3 is 0.66, r is 10% and persistence is 0.6. What is its value at year 2?",
+   "a": [
+    "1.32",
+    "= 0.66 ÷ (1.10 − 0.60)"
+   ],
+   "why": "Residual income shrinks by 40% a year after year 3."
+  },
+  {
+   "id": "equity-ri8-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI8",
+   "q": "How can a forecast share price give you the value of continuing residual income?",
+   "a": [
+    "= (Price in year T − book value in year T) ÷ (1 + r)^T"
+   ],
+   "why": "A premium over book is the value of the residual income still to come."
+  },
+  {
+   "id": "equity-ri10-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI10",
+   "q": "What breaks clean surplus, and how do you fix it?",
+   "a": [
+    "Gains and losses sent straight to other comprehensive income. Use comprehensive income instead."
+   ],
+   "why": "Book value then moves for reasons net income never shows.",
+   "trap": "Currency translation is a common example."
+  },
+  {
+   "id": "equity-ri11-a",
+   "module": "Residual income valuation",
+   "note": "EQ-RI11",
+   "q": "When does a residual income model fit well?",
+   "a": [
+    "No dividends, or free cash flow that is negative for now."
+   ],
+   "why": "It needs only book value and earnings forecasts.",
+   "trap": "It is weaker when book value or ROE is unreliable."
+  },
+  {
+   "id": "equity-pv3-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV3",
+   "q": "Reported EBIT 400. Owner paid 350, market pay 200. Personal costs 50. Rent paid to owner 80, market rent 120. What is normalized EBIT?",
+   "a": [
+    "560",
+    "= 400 + 150 + 50 − 40"
+   ],
+   "why": "Restate each item to what an outside owner would pay.",
+   "trap": "Rent below market makes profit look too high."
+  },
+  {
+   "id": "equity-pv7-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV7",
+   "q": "When does an asset-based approach fit?",
+   "a": [
+    "Holding companies, businesses worth more broken up, and very small or new ones."
+   ],
+   "why": "A healthy operating business is usually worth more than its net assets."
+  },
+  {
+   "id": "equity-pv8-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV8",
+   "q": "Next year's FCFF 60, WACC 14%, g 4%, debt 150. What is equity worth by capitalized cash flow?",
+   "a": [
+    "450",
+    "= 60 ÷ 0.10 − 150"
+   ],
+   "why": "The method assumes steady growth."
+  },
+  {
+   "id": "equity-pv9-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV9",
+   "q": "Excess earnings method. Next year's earnings 300. Working capital 500 at 6%, fixed assets 1,500 at 10%. Intangibles: 15% return, 3% growth. What is the company worth?",
+   "a": [
+    "3,000",
+    "= (300 − 30 − 150) ÷ 0.12 = 1,000",
+    "= 500 + 1,500 + 1,000"
+   ],
+   "why": "Earnings beyond the return on other assets are credited to intangibles."
+  },
+  {
+   "id": "equity-pv10-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV10",
+   "q": "Guideline public companies or guideline transactions: which gives a control value?",
+   "a": [
+    "Guideline transactions."
+   ],
+   "why": "They are sales of whole companies. Listed share prices reflect minority holdings.",
+   "trap": "Don't add a control premium to transaction multiples."
+  },
+  {
+   "id": "equity-pv11-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV11",
+   "q": "The control premium is 25%. What is the discount for lack of control?",
+   "a": [
+    "20%",
+    "= 1 − 1 ÷ 1.25"
+   ],
+   "why": "Going back down from the higher value takes a smaller percentage.",
+   "trap": "It isn't 25%."
+  },
+  {
+   "id": "equity-pv12-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV12",
+   "q": "What makes the discount for lack of marketability larger?",
+   "a": [
+    "Restricted shares, little chance of a listing, and weak cash flow."
+   ],
+   "why": "All of these make it harder to turn the shares into cash."
+  },
+  {
+   "id": "equity-pv13-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV13",
+   "q": "Lack of control discount 20%, lack of marketability discount 15%. What is the total?",
+   "a": [
+    "32%",
+    "= 1 − 0.80 × 0.85"
+   ],
+   "why": "The second discount applies to what is left after the first.",
+   "trap": "Adding them gives 35%."
+  },
+  {
+   "id": "equity-pv14-a",
+   "module": "Private company valuation",
+   "note": "EQ-PV14",
+   "q": "You value a minority stake using listed peers' multiples. Do you apply a lack of control discount?",
+   "a": [
+    "No."
+   ],
+   "why": "Listed prices are already minority values. A marketability discount may still apply."
+  }
+ ]
+}

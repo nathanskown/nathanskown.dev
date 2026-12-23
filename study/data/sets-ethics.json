@@ -1,0 +1,468 @@
+{
+ "topic": "ethics",
+ "sets": [
+  {
+   "id": "ethics-01",
+   "topic": "ethics",
+   "title": "A busy month at Rowan Street",
+   "text": [
+    "Clara Voss, CFA, manages accounts at Rowan Street Advisors. A client offers her a week at a family villa if his account beats its target this year. She thanks him and says nothing to her firm.",
+    "Voss places orders for a new share issue that turns out to be oversubscribed. She fills the whole order for her largest client, who pays the highest fee, and gives the rest to her other clients for whom it is suitable.",
+    "Her colleague Ben Adeyemi, a Level II candidate, reads public filings on a retailer and speaks with several of its suppliers. No supplier tells him anything important. Putting it all together, he concludes that sales will miss forecasts and recommends selling.",
+    "Voss is asked to supervise a new team. The firm has no written compliance procedures for it. She accepts and plans to write some when things slow down."
+   ],
+   "questions": [
+    {
+     "c": "Additional compensation",
+     "note": "ET-EM5",
+     "q": "What should Voss have done about the villa?",
+     "choices": [
+      "Waited to disclose it until the target had been met",
+      "Nothing, because gifts from clients are always allowed",
+      "Obtained written consent from her employer and the client"
+     ],
+     "answer": 2,
+     "why": [
+      "Consent comes first. By year end the reward could already have changed how she ran the account.",
+      "Client gifts carry less risk than gifts from outsiders, but this one depends on future results and competes with her duty to her firm.",
+      "Standard IV(B) asks for written consent from everyone involved, because the reward could lead her to favor that client."
+     ]
+    },
+    {
+     "c": "Oversubscribed issues",
+     "note": "ET-CL7",
+     "q": "Did Voss handle the share issue properly?",
+     "choices": [
+      "No, because the shares should have been split pro rata among suitable clients",
+      "Yes, because clients who pay more may get more shares",
+      "Yes, because every client got some shares"
+     ],
+     "answer": 0,
+     "why": [
+      "Fair dealing means sharing a scarce issue in proportion among all clients it suits.",
+      "Paid premium service is allowed only if it doesn't hurt other clients. Filling one order first does.",
+      "Getting something isn't the same as fair treatment. One client was filled in full before the others."
+     ]
+    },
+    {
+     "c": "Mosaic theory",
+     "note": "ET-MK3",
+     "q": "Did Adeyemi break a standard with his recommendation?",
+     "choices": [
+      "Yes, because his conclusion would move the share price",
+      "Yes, because what the suppliers said wasn't public",
+      "No, because he combined public facts with details that weren't material"
+     ],
+     "answer": 2,
+     "why": [
+      "His conclusion may be valuable, but it is his own work. It isn't inside information.",
+      "Nonpublic information is a problem only if it is material. None of it was.",
+      "This is mosaic theory. He should keep a record of how he got there."
+     ]
+    },
+    {
+     "c": "Supervision",
+     "note": "ET-EM7",
+     "q": "What should Voss have done about supervising the new team?",
+     "choices": [
+      "Accepted, and passed the duty to the team's senior member",
+      "Accepted, since each member of the team is responsible for their own conduct",
+      "Declined until proper procedures were in place"
+     ],
+     "answer": 2,
+     "why": [
+      "Tasks can be delegated, but the responsibility stays with the supervisor.",
+      "That is true, but it doesn't remove the supervisor's own duty.",
+      "A supervisor who can't rely on a compliance system can't meet the duty to prevent and detect violations."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-02",
+   "topic": "ethics",
+   "title": "Trouble at Lanyard Research",
+   "text": [
+    "Analyst Hugo Marsh, CFA, works for Lanyard Research in a country whose law lets analysts trade ahead of their own reports.",
+    "A fish farming company takes Marsh by supply boat to its pens off a remote island that no ferry serves, and gives him a bunk in the staff house for a night. Separately, a hotel chain he covers offers him a free week at its beach resort.",
+    "In his report on the farm, Marsh copies a chart from a consultant's paper and labels it \"Source: Lanyard Research.\"",
+    "His colleague Tess Orr, CFA, tells clients that a new bond fund is \"guaranteed to beat inflation.\" The fund holds low-rated corporate bonds."
+   ],
+   "questions": [
+    {
+     "c": "Knowledge of the law",
+     "note": "ET-PF1",
+     "q": "May Marsh trade ahead of his own reports?",
+     "choices": [
+      "Yes, if he tells his employer",
+      "Yes, because local law allows it",
+      "No, because the Standards are stricter than local law"
+     ],
+     "answer": 2,
+     "why": [
+      "Telling the employer doesn't make it right to trade ahead of clients.",
+      "The law sets a minimum. Members must also meet the Standards.",
+      "He must follow whichever rule is stricter, and the Standards put clients' trades first."
+     ]
+    },
+    {
+     "c": "Gifts and travel",
+     "note": "ET-PF4",
+     "q": "Which offers may Marsh accept?",
+     "choices": [
+      "The island trip but not the resort week",
+      "Neither, because companies may never pay for travel",
+      "Both, if he discloses them"
+     ],
+     "answer": 0,
+     "why": [
+      "The boat was the only practical way there, and the bunk was plain. The resort week could sway his judgment.",
+      "Paying his own way is best practice, but modest travel is acceptable when nothing else is practical.",
+      "Disclosure doesn't cure a gift this large from a company he covers."
+     ]
+    },
+    {
+     "c": "Plagiarism",
+     "note": "ET-PF8",
+     "q": "What is wrong with Marsh's chart?",
+     "choices": [
+      "Charts from other firms can never be used",
+      "It presents someone else's work as Lanyard's",
+      "Nothing, because facts can't be owned"
+     ],
+     "answer": 1,
+     "why": [
+      "They can be, with credit.",
+      "That is plagiarism, which I(C) Misrepresentation forbids. He should name the consultant.",
+      "The chart is the consultant's work, whatever facts it shows."
+     ]
+    },
+    {
+     "c": "Guaranteed returns",
+     "note": "ET-PF8",
+     "q": "Which standard did Orr break?",
+     "choices": [
+      "I(C) Misrepresentation",
+      "I(D) Misconduct",
+      "III(C) Suitability"
+     ],
+     "answer": 0,
+     "why": [
+      "Low-rated bonds can default. No one can guarantee what the fund will earn.",
+      "This covers dishonest personal conduct. False claims about investments fall under Misrepresentation.",
+      "The bonds may or may not suit the clients. The false promise is the problem here."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-03",
+   "topic": "ethics",
+   "title": "Clients first at Orchard Hill",
+   "text": [
+    "Dina Farouk, CFA, manages accounts at Orchard Hill. She runs the pension plan of a steel company. The company's chief executive asks her to vote the plan's shares for a merger that would save the executive's job but hurt the share price.",
+    "Farouk uses client commissions to buy research that helps all her clients. She also uses them to pay for her own exam prep course.",
+    "A client with a cautious policy statement calls and asks to put a tenth of his savings into one biotech share.",
+    "Orchard Hill's brochure shows the returns of its current accounts only. Three accounts that did badly closed last year."
+   ],
+   "questions": [
+    {
+     "c": "Who is the client?",
+     "note": "ET-CL2",
+     "q": "How should Farouk vote the plan's shares?",
+     "choices": [
+      "She should not vote, to stay out of the conflict",
+      "In the way that best serves the plan's members",
+      "As the chief executive asks, because the company hired her"
+     ],
+     "answer": 1,
+     "why": [
+      "Votes have value. Throwing them away could hurt the members too.",
+      "Her duty runs to the people who will draw the pensions, not to the executive who hired her.",
+      "Whoever hires the manager isn't always the client."
+     ]
+    },
+    {
+     "c": "Client commissions",
+     "note": "ET-CL3",
+     "q": "Which use of client commissions is allowed?",
+     "choices": [
+      "Both, because the course makes her a better manager",
+      "Neither, because commissions may pay only for trades",
+      "The research but not the course"
+     ],
+     "answer": 2,
+     "why": [
+      "The benefit goes to her. That is her own or her firm's cost.",
+      "Research that helps clients is allowed.",
+      "Commissions belong to clients, so what they buy must help clients."
+     ]
+    },
+    {
+     "c": "Unsolicited trades",
+     "note": "ET-CL10",
+     "q": "What should Farouk do about the biotech order?",
+     "choices": [
+      "Place it at once, because the client asked",
+      "Refuse and end the relationship",
+      "Discuss how it departs from the policy before trading"
+     ],
+     "answer": 2,
+     "why": [
+      "A request doesn't end her duty to raise the mismatch.",
+      "That skips the conversation the standard asks for.",
+      "She should explain the mismatch. A big change would call for an updated policy statement."
+     ]
+    },
+    {
+     "c": "Performance presentation",
+     "note": "ET-CL12",
+     "q": "What is wrong with the brochure?",
+     "choices": [
+      "Nothing, because clients care about current accounts",
+      "It leaves out closed accounts, so results look too good",
+      "It should show only the best account"
+     ],
+     "answer": 1,
+     "why": [
+      "The gap hides poor results that a new client would want to know about.",
+      "A fair record includes accounts that have ended.",
+      "That would mislead even more."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-04",
+   "topic": "ethics",
+   "title": "Exam week and after",
+   "text": [
+    "Cole Brandt sat the Level II exam on Tuesday. That night he posted: \"Very long day, and the test center was freezing.\" A friend who had sat the same exam replied, naming two topics that hadn't come up.",
+    "Brandt works at Fenn Advisers. He owns shares in Ostro, a company he is about to recommend, and tells no one.",
+    "Fenn changes the model it uses to choose shares. Brandt suggests telling clients in next year's annual letter.",
+    "A tax lawyer pays Fenn a fee for each client it sends her. Fenn tells clients about the fee once they have signed with her."
+   ],
+   "questions": [
+    {
+     "c": "Exam confidentiality",
+     "note": "ET-ME1",
+     "q": "Who broke the rules on exam conduct?",
+     "choices": [
+      "Only the friend",
+      "Only Brandt",
+      "Both of them"
+     ],
+     "answer": 0,
+     "why": [
+      "Saying that a topic didn't appear reveals exam content. Complaining about the room doesn't.",
+      "He said nothing about what was tested.",
+      "Brandt's post was an opinion about the day."
+     ]
+    },
+    {
+     "c": "Disclosing share ownership",
+     "note": "ET-CI2",
+     "q": "What should Brandt do about his Ostro shares?",
+     "choices": [
+      "Sell them the day before the report comes out",
+      "Nothing, if he believes in the recommendation",
+      "Disclose them to Fenn and to clients"
+     ],
+     "answer": 2,
+     "why": [
+      "Trading ahead of his own report would make things worse.",
+      "Sincere belief doesn't remove the conflict.",
+      "Readers need to know about anything that could bias his view."
+     ]
+    },
+    {
+     "c": "Changes in the investment process",
+     "note": "ET-AN3",
+     "q": "What is wrong with Brandt's suggestion about the new model?",
+     "choices": [
+      "Clients don't need to know, since models are private",
+      "Clients should be told promptly",
+      "Clients must approve every new model"
+     ],
+     "answer": 1,
+     "why": [
+      "Details can stay private. The change itself can't.",
+      "A change in how shares are chosen could change whether they want to stay.",
+      "They must be told. Approval isn't required."
+     ]
+    },
+    {
+     "c": "Referral fees",
+     "note": "ET-CI5",
+     "q": "What should Fenn have done about the lawyer's fee?",
+     "choices": [
+      "Told clients before they signed with her",
+      "Turned the fee down, because referral fees are banned",
+      "Kept it private, because the lawyer pays it"
+     ],
+     "answer": 0,
+     "why": [
+      "They could then judge the advice and its full cost.",
+      "They are allowed when disclosed in time.",
+      "Clients may pay for it in the end through higher charges."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-05",
+   "topic": "ethics",
+   "title": "Orders, votes and mandates",
+   "text": [
+    "Manager Ravi Menon, CFA, runs accounts at Lockhart Partners. A client tells him to send all her trades to her brother's brokerage, which is slower and more expensive than others.",
+    "Menon also runs a fund whose rules allow only large US companies. He has found a small Asian company that he thinks would double in value.",
+    "He votes on every proxy for the companies his clients own, except when a review shows that voting would cost clients more than it could bring them.",
+    "Lockhart sells a premium service with longer reports and more calls. It is open to all clients for a fee, but nothing in the firm's documents mentions it."
+   ],
+   "questions": [
+    {
+     "c": "Directed brokerage",
+     "note": "ET-CL4",
+     "q": "What should Menon do about the client's instruction?",
+     "choices": [
+      "Follow it after telling her that it may cost her",
+      "Refuse, because he must always find the best price",
+      "Follow it and say nothing, because she chose it"
+     ],
+     "answer": 0,
+     "why": [
+      "She may direct her own trades. She should know that she may not get the best price.",
+      "The client can give that up, once she knows what it means.",
+      "He should make sure that she understands the cost."
+     ]
+    },
+    {
+     "c": "Managing to a mandate",
+     "note": "ET-CL11",
+     "q": "May he buy the Asian company for the fund?",
+     "choices": [
+      "No, because it falls outside the fund's rules",
+      "Yes, if the position is small",
+      "Yes, because it should make money for investors"
+     ],
+     "answer": 0,
+     "why": [
+      "Investors chose the fund for what it says it will do.",
+      "The rules don't allow it at any size.",
+      "A good idea doesn't change what investors signed up for."
+     ]
+    },
+    {
+     "c": "Proxy voting",
+     "note": "ET-CL5",
+     "q": "Is his approach to voting acceptable?",
+     "choices": [
+      "No, because managers should leave votes to clients",
+      "No, because every proxy must be voted",
+      "Yes, because voting isn't always worth its cost"
+     ],
+     "answer": 2,
+     "why": [
+      "Votes are part of what he manages for them.",
+      "The duty is to act in clients' interests, not to vote every time.",
+      "Clients' interests come first, and a cost-benefit check serves them."
+     ]
+    },
+    {
+     "c": "Premium service",
+     "note": "ET-CL6",
+     "q": "What should Lockhart fix about its premium service?",
+     "choices": [
+      "It should end it, because all clients must be treated equally",
+      "It should disclose it to all clients",
+      "It should offer it only to large clients"
+     ],
+     "answer": 1,
+     "why": [
+      "The standard asks for fair treatment, not equal treatment.",
+      "Different levels are fine if they are open to all, disclosed and hurt no one.",
+      "That would make it less fair."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-06",
+   "topic": "ethics",
+   "title": "Speaking up",
+   "text": [
+    "Junior analyst Kaya Brooks, CFA, finds that a colleague has been changing client returns in reports. She is afraid to make trouble.",
+    "Another colleague, Dov Amsel, CFA, is a good analyst who often drinks at lunch and comes back unable to work.",
+    "In a report, Brooks quotes a figure that she read in a newspaper. The newspaper took it from a government study.",
+    "Later, Brooks moves to a new firm. She would like to reissue a report from her old job. She no longer has her files.",
+    "At a dinner, she says that CFA exams are \"too long and too expensive.\""
+   ],
+   "questions": [
+    {
+     "c": "Others' violations",
+     "note": "ET-PF2",
+     "q": "What should Brooks do first about the changed returns?",
+     "choices": [
+      "Report it to the regulator at once",
+      "Say nothing, since she didn't do it",
+      "Tell her supervisor or compliance"
+     ],
+     "answer": 2,
+     "why": [
+      "The Standards don't require that unless the law does.",
+      "Staying silent and involved can count as taking part.",
+      "If nothing is done, she must step away from the work."
+     ]
+    },
+    {
+     "c": "Misconduct",
+     "note": "ET-PF10",
+     "q": "Which standard has Amsel broken?",
+     "choices": [
+      "I(B) Independence and Objectivity",
+      "I(D) Misconduct",
+      "None, because it is his private life"
+     ],
+     "answer": 1,
+     "why": [
+      "Nobody is trying to sway his views.",
+      "Drinking that leaves him unable to work harms his professional competence.",
+      "It happens during the working day and affects his work."
+     ]
+    },
+    {
+     "c": "Citing sources",
+     "note": "ET-PF9",
+     "q": "How should Brooks credit the figure?",
+     "choices": [
+      "Name both the study and the newspaper",
+      "Give no source, because the figure is public",
+      "Name only the newspaper"
+     ],
+     "answer": 0,
+     "why": [
+      "The study is the original source, and naming it alone would suggest that she had read it.",
+      "Public figures still need a source.",
+      "It passed the figure on. The study produced it."
+     ]
+    },
+    {
+     "c": "Reusing old research",
+     "note": "ET-AN6",
+     "q": "What must Brooks do before reissuing her old report?",
+     "choices": [
+      "Nothing, because she wrote it",
+      "Ask CFA Institute for approval",
+      "Rebuild its support from public sources or get permission"
+     ],
+     "answer": 2,
+     "why": [
+      "The firm owns it, and she needs records to back it up.",
+      "It doesn't approve research.",
+      "The old records belong to her former firm."
+     ]
+    }
+   ]
+  }
+ ]
+}

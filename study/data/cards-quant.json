@@ -1,0 +1,645 @@
+{
+ "topic": "quant",
+ "name": "Quantitative Methods",
+ "checked": "2026-12-23",
+ "cards": [
+  {
+   "id": "quant-rb2-a",
+   "module": "Multiple regression basics",
+   "note": "QM-RB2",
+   "q": "What are the main assumptions about regression errors?",
+   "a": [
+    "Constant variance, no correlation with each other, and a normal distribution."
+   ],
+   "why": "The model must also be linear, with no exact linear relation among the X variables."
+  },
+  {
+   "id": "quant-rb4-a",
+   "module": "Multiple regression basics",
+   "note": "QM-RB4",
+   "q": "Y = 1.2 + 0.8 × X1 − 0.5 × X2, and the X2 slope is not significant. What is Y when X1 is 3 and X2 is 2?",
+   "a": [
+    "2.6",
+    "= 1.2 + 0.8 × 3 − 0.5 × 2"
+   ],
+   "why": "Use every coefficient. They were estimated together.",
+   "trap": "Leaving out X2 gives 3.6."
+  },
+  {
+   "id": "quant-ft2-a",
+   "module": "Regression fit",
+   "note": "QM-FT2",
+   "q": "n is 60, k is 4 and R-squared is 0.60. What is adjusted R-squared?",
+   "a": [
+    "0.571",
+    "= 1 − (59 ÷ 55) × (1 − 0.60)"
+   ],
+   "why": "The formula is 1 − [(n − 1) ÷ (n − k − 1)] × (1 − R²). It charges for each variable."
+  },
+  {
+   "id": "quant-ft3-a",
+   "module": "Regression fit",
+   "note": "QM-FT3",
+   "q": "How do you use AIC and BIC to choose between models?",
+   "a": [
+    "Pick the lower value."
+   ],
+   "why": "Both penalize extra variables. BIC penalizes more, and AIC suits forecasting."
+  },
+  {
+   "id": "quant-ft4-a",
+   "module": "Regression fit",
+   "note": "QM-FT4",
+   "q": "SST 500, SSE 200, n 60, k 4. What is the F-statistic for the whole model?",
+   "a": [
+    "20.6",
+    "= (300 ÷ 4) ÷ (200 ÷ 55)"
+   ],
+   "why": "The null is that every slope is zero.",
+   "trap": "The denominator uses n − k − 1."
+  },
+  {
+   "id": "quant-ft5-a",
+   "module": "Regression fit",
+   "note": "QM-FT5",
+   "q": "How do you test whether several slopes are jointly zero?",
+   "a": [
+    "= [(SSE restricted − SSE full) ÷ q] ÷ [SSE full ÷ (n − k − 1)]"
+   ],
+   "why": "It asks whether dropping q variables raises the unexplained variation by a meaningful amount.",
+   "trap": "k is from the full model."
+  },
+  {
+   "id": "quant-ft5-b",
+   "module": "Regression fit",
+   "note": "QM-FT5",
+   "q": "Full model: SSE 200, n 60, k 4. Dropping two variables raises SSE to 240. What is the joint F-statistic?",
+   "a": [
+    "5.5",
+    "= (40 ÷ 2) ÷ (200 ÷ 55)"
+   ],
+   "why": "Compare it with an F critical value with 2 and 55 degrees of freedom."
+  },
+  {
+   "id": "quant-ms1-a",
+   "module": "Model misspecification",
+   "note": "QM-MS1",
+   "q": "When does leaving out a variable bias the other slopes?",
+   "a": [
+    "When it affects Y and is correlated with an included X."
+   ],
+   "why": "The included variable takes credit for the missing one."
+  },
+  {
+   "id": "quant-ms2-a",
+   "module": "Model misspecification",
+   "note": "QM-MS2",
+   "q": "The true relation is curved but you fit a straight line. What is the damage, and the fix?",
+   "a": [
+    "Slopes are biased. Transform a variable, for example with a log or a squared term."
+   ],
+   "why": "This is a functional form error, so better standard errors won't help."
+  },
+  {
+   "id": "quant-ms4-a",
+   "module": "Model misspecification",
+   "note": "QM-MS4",
+   "q": "What does conditional heteroskedasticity do to slopes and standard errors?",
+   "a": [
+    "Slopes stay consistent. Standard errors are wrong."
+   ],
+   "why": "The error variance moves with the X variables, so t and F tests can't be trusted."
+  },
+  {
+   "id": "quant-ms5-a",
+   "module": "Model misspecification",
+   "note": "QM-MS5",
+   "q": "Breusch-Pagan: 100 observations, 3 X variables. Squared residuals on the X variables give R-squared 0.08. What is the statistic?",
+   "a": [
+    "8.0",
+    "= 100 × 0.08"
+   ],
+   "why": "The 5% chi-square value with 3 degrees of freedom is 7.81, so you reject no heteroskedasticity.",
+   "trap": "Don't use the original model's R-squared."
+  },
+  {
+   "id": "quant-ms6-a",
+   "module": "Model misspecification",
+   "note": "QM-MS6",
+   "q": "How do you correct for heteroskedasticity, and what changes?",
+   "a": [
+    "Use robust (White) standard errors. Only standard errors and t-statistics change."
+   ],
+   "why": "The slopes were already consistent."
+  },
+  {
+   "id": "quant-ms7-a",
+   "module": "Model misspecification",
+   "note": "QM-MS7",
+   "q": "What does positive serial correlation usually do to t-statistics?",
+   "a": [
+    "Makes them too large."
+   ],
+   "why": "Standard errors are too small, so you find significance that isn't there."
+  },
+  {
+   "id": "quant-ms8-a",
+   "module": "Model misspecification",
+   "note": "QM-MS8",
+   "q": "When does serial correlation make slopes inconsistent?",
+   "a": [
+    "When a lagged Y is one of the X variables."
+   ],
+   "why": "The lagged Y is then correlated with the error. Otherwise only standard errors suffer."
+  },
+  {
+   "id": "quant-ms9-a",
+   "module": "Model misspecification",
+   "note": "QM-MS9",
+   "q": "Neighboring residuals have a correlation of 0.3. What is the Durbin-Watson statistic, roughly?",
+   "a": [
+    "1.4",
+    "= 2 × (1 − 0.3)"
+   ],
+   "why": "2 means no serial correlation, and below 2 means positive.",
+   "trap": "It tests one lag only and isn't valid with a lagged Y."
+  },
+  {
+   "id": "quant-ms10-a",
+   "module": "Model misspecification",
+   "note": "QM-MS10",
+   "q": "Which test checks for serial correlation at several lags?",
+   "a": [
+    "Breusch-Godfrey."
+   ],
+   "why": "It also works when the model includes a lagged Y. Durbin-Watson doesn't."
+  },
+  {
+   "id": "quant-ms11-a",
+   "module": "Model misspecification",
+   "note": "QM-MS11",
+   "q": "Errors are both serially correlated and heteroskedastic. What is the fix?",
+   "a": [
+    "Newey-West standard errors."
+   ],
+   "why": "They handle both problems at once. White standard errors handle only heteroskedasticity."
+  },
+  {
+   "id": "quant-ms12-a",
+   "module": "Model misspecification",
+   "note": "QM-MS12",
+   "q": "The F-test is significant but no t-test is. What do you suspect?",
+   "a": [
+    "Multicollinearity."
+   ],
+   "why": "The X variables explain Y together, but overlap too much to separate. Standard errors swell."
+  },
+  {
+   "id": "quant-ms13-a",
+   "module": "Model misspecification",
+   "note": "QM-MS13",
+   "q": "Regressing one X on the others gives R-squared 0.80. What is its variance inflation factor?",
+   "a": [
+    "5.0",
+    "= 1 ÷ (1 − 0.80)"
+   ],
+   "why": "Above 5 deserves a closer look. Above 10 is serious."
+  },
+  {
+   "id": "quant-ms14-a",
+   "module": "Model misspecification",
+   "note": "QM-MS14",
+   "q": "What can you do about multicollinearity?",
+   "a": [
+    "Drop a variable, use a different proxy, or get more data."
+   ],
+   "why": "If you only want a forecast, it may not matter."
+  },
+  {
+   "id": "quant-ex1-a",
+   "module": "Regression extensions",
+   "note": "QM-EX1",
+   "q": "High-leverage point or outlier: which has an extreme X, and which an extreme Y?",
+   "a": [
+    "High leverage: extreme X. Outlier: extreme Y."
+   ],
+   "why": "Either can be influential, meaning that dropping it changes the results. Neither has to be."
+  },
+  {
+   "id": "quant-ex2-a",
+   "module": "Regression extensions",
+   "note": "QM-EX2",
+   "q": "80 observations, 3 X variables. Above what leverage would you flag a point?",
+   "a": [
+    "0.15",
+    "= 3 × (3 + 1) ÷ 80"
+   ],
+   "why": "The flag is three times the average leverage, (k + 1) ÷ n.",
+   "trap": "Count the intercept."
+  },
+  {
+   "id": "quant-ex3-a",
+   "module": "Regression extensions",
+   "note": "QM-EX3",
+   "q": "How do you test whether a studentized residual is an outlier?",
+   "a": [
+    "Compare it with a t-distribution with n − k − 2 degrees of freedom."
+   ],
+   "why": "The model is refitted without that point, which costs one more degree of freedom."
+  },
+  {
+   "id": "quant-ex4-a",
+   "module": "Regression extensions",
+   "note": "QM-EX4",
+   "q": "What does a Cook's distance above 1 suggest?",
+   "a": [
+    "The point is probably influential."
+   ],
+   "why": "It combines the size of the residual with leverage. Above 0.5 deserves a look."
+  },
+  {
+   "id": "quant-ex5-a",
+   "module": "Regression extensions",
+   "note": "QM-EX5",
+   "q": "How many dummy variables do you need for four quarters?",
+   "a": [
+    "Three."
+   ],
+   "why": "The omitted quarter is the baseline. Each slope is the average gap from it.",
+   "trap": "Using four with an intercept creates perfect multicollinearity."
+  },
+  {
+   "id": "quant-ex6-a",
+   "module": "Regression extensions",
+   "note": "QM-EX6",
+   "q": "What does an intercept dummy change, and what does a slope dummy change?",
+   "a": [
+    "Intercept dummy: the level. Slope dummy: the steepness."
+   ],
+   "why": "A slope dummy is the dummy times X."
+  },
+  {
+   "id": "quant-ex8-a",
+   "module": "Regression extensions",
+   "note": "QM-EX8",
+   "q": "A logistic model gives log odds of 1.0. What is the probability?",
+   "a": [
+    "73.1%",
+    "= 1 ÷ (1 + e^−1.0)"
+   ],
+   "why": "Log odds are ln(P ÷ (1 − P)). Solve for P.",
+   "trap": "1.0 is not a probability of 100%."
+  },
+  {
+   "id": "quant-ex9-a",
+   "module": "Regression extensions",
+   "note": "QM-EX9",
+   "q": "A logistic slope is 0.5. What does a one-unit rise in X do?",
+   "a": [
+    "Multiplies the odds by 1.65.",
+    "= e^0.5"
+   ],
+   "why": "The slope acts on the log odds.",
+   "trap": "Probability doesn't rise by 0.5."
+  },
+  {
+   "id": "quant-ex10-a",
+   "module": "Regression extensions",
+   "note": "QM-EX10",
+   "q": "Log likelihood is −60 for the restricted model and −54 for the full one. What is the likelihood ratio statistic?",
+   "a": [
+    "12",
+    "= −2 × (−60 + 54)"
+   ],
+   "why": "Compare it with chi-square, using the number of dropped variables as degrees of freedom.",
+   "trap": "The log likelihood closer to zero is the better fit."
+  },
+  {
+   "id": "quant-ts1-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS1",
+   "q": "When do you use a log-linear trend instead of a linear one?",
+   "a": [
+    "When the series grows at a constant rate."
+   ],
+   "why": "A linear trend suits growth by a constant amount."
+  },
+  {
+   "id": "quant-ts1-b",
+   "module": "Time-series analysis",
+   "note": "QM-TS1",
+   "q": "ln y = 3.0 + 0.05 × t. What is y when t is 10?",
+   "a": [
+    "33.1",
+    "= e^(3.0 + 0.05 × 10)"
+   ],
+   "why": "The model predicts the log, so take the exponential.",
+   "trap": "3.5 is ln y, not y."
+  },
+  {
+   "id": "quant-ts4-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS4",
+   "q": "What must stay constant for a series to be covariance stationary?",
+   "a": [
+    "Its mean, its variance, and its covariance with its own past."
+   ],
+   "why": "Without this, results from an autoregressive model aren't valid."
+  },
+  {
+   "id": "quant-ts5-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS5",
+   "q": "x(t) = 2 + 0.6 × x(t−1), and the last value is 10. What is the forecast two periods ahead?",
+   "a": [
+    "6.8",
+    "= 2 + 0.6 × 8"
+   ],
+   "why": "The one-period forecast is 8, and it feeds the next one."
+  },
+  {
+   "id": "quant-ts6-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS6",
+   "q": "AR model, 100 observations. The residual autocorrelation at lag 2 is 0.25. Is the model adequate?",
+   "a": [
+    "No. Lag 2 is significant.",
+    "= 0.25 ÷ (1 ÷ √100) = 2.5"
+   ],
+   "why": "Leftover correlation means the model needs another lag.",
+   "trap": "Don't use Durbin-Watson on an AR model."
+  },
+  {
+   "id": "quant-ts7-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS7",
+   "q": "x(t) = 2 + 0.6 × x(t−1). What is the mean-reverting level?",
+   "a": [
+    "5.0",
+    "= 2 ÷ (1 − 0.6)"
+   ],
+   "why": "Above 5 the forecast falls. Below 5 it rises."
+  },
+  {
+   "id": "quant-ts8-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS8",
+   "q": "How do you compare two models' forecasting accuracy?",
+   "a": [
+    "By out-of-sample RMSE. Lower is better."
+   ],
+   "why": "In-sample fit flatters complex models."
+  },
+  {
+   "id": "quant-ts10-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS10",
+   "q": "What is the best forecast for a random walk without drift?",
+   "a": [
+    "Today's value."
+   ],
+   "why": "Changes are unpredictable. It has no mean-reverting level, because b1 is 1."
+  },
+  {
+   "id": "quant-ts11-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS11",
+   "q": "How do you fix a series with a unit root before modeling it?",
+   "a": [
+    "Take first differences."
+   ],
+   "why": "Model the change from one period to the next, which is usually stationary."
+  },
+  {
+   "id": "quant-ts12-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS12",
+   "q": "Dickey-Fuller: what is the null, and what does rejecting it mean?",
+   "a": [
+    "The null is a unit root. Rejecting means there isn't one."
+   ],
+   "why": "It tests whether b1 − 1 is zero.",
+   "trap": "It has its own critical values, not the usual t."
+  },
+  {
+   "id": "quant-ts13-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS13",
+   "q": "Quarterly data: residuals are correlated at lag 4. What do you do?",
+   "a": [
+    "Add the fourth lag to the model."
+   ],
+   "why": "That is seasonality: each quarter resembles the same quarter last year. Monthly data would show it at lag 12."
+  },
+  {
+   "id": "quant-ts13-b",
+   "module": "Time-series analysis",
+   "note": "QM-TS13",
+   "q": "x(t) = 0.5 + 0.2 × x(t−1) + 0.7 × x(t−4). Last quarter was 10, and this quarter last year was 12. What is the forecast for this quarter?",
+   "a": [
+    "10.9",
+    "= 0.5 + 0.2 × 10 + 0.7 × 12"
+   ],
+   "why": "Count both lags back from the quarter you are forecasting."
+  },
+  {
+   "id": "quant-ts14-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS14",
+   "q": "How do you test for ARCH?",
+   "a": [
+    "Regress squared residuals on last period's squared residuals. A significant slope means ARCH."
+   ],
+   "why": "Volatility then depends on its recent past.",
+   "trap": "Standard errors from the original model are off."
+  },
+  {
+   "id": "quant-ts14-b",
+   "module": "Time-series analysis",
+   "note": "QM-TS14",
+   "q": "An ARCH model gives variance = 0.4 + 0.3 × last squared error. The last error was 2.0. What is next period's variance?",
+   "a": [
+    "1.6",
+    "= 0.4 + 0.3 × 2.0²"
+   ],
+   "why": "A large error, up or down, raises the next variance.",
+   "trap": "Square the error first."
+  },
+  {
+   "id": "quant-ts15-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS15",
+   "q": "You regress one time series on another. When is it safe if both have unit roots?",
+   "a": [
+    "Only when they are cointegrated."
+   ],
+   "why": "They then share a long-run relation. If only one has a unit root, don't use the regression."
+  },
+  {
+   "id": "quant-ts16-a",
+   "module": "Time-series analysis",
+   "note": "QM-TS16",
+   "q": "How does the Engle-Granger test check for cointegration?",
+   "a": [
+    "Run the regression, then test its residuals for a unit root."
+   ],
+   "why": "Rejecting the unit root means the series are cointegrated."
+  },
+  {
+   "id": "quant-ml2-a",
+   "module": "Machine learning",
+   "note": "QM-ML2",
+   "q": "What do high bias and high variance mean in machine learning?",
+   "a": [
+    "High bias: underfitting. High variance: overfitting."
+   ],
+   "why": "An overfit model learns noise and fails on new data."
+  },
+  {
+   "id": "quant-ml4-a",
+   "module": "Machine learning",
+   "note": "QM-ML4",
+   "q": "What are two main ways to reduce overfitting?",
+   "a": [
+    "Penalize complexity, and cross-validate."
+   ],
+   "why": "In k-fold, each part of the data takes one turn as the validation sample."
+  },
+  {
+   "id": "quant-ml5-a",
+   "module": "Machine learning",
+   "note": "QM-ML5",
+   "q": "What does LASSO do that ordinary regression doesn't?",
+   "a": [
+    "It penalizes coefficient size and sets some coefficients to zero."
+   ],
+   "why": "That drops weak features automatically."
+  },
+  {
+   "id": "quant-ml7-a",
+   "module": "Machine learning",
+   "note": "QM-ML7",
+   "q": "K-nearest neighbor: what goes wrong when k is too small or too large?",
+   "a": [
+    "Too small follows noise. Too large blurs the classes."
+   ],
+   "why": "Each point takes the majority class of its k closest neighbors."
+  },
+  {
+   "id": "quant-ml10-a",
+   "module": "Machine learning",
+   "note": "QM-ML10",
+   "q": "How does a random forest differ from a single decision tree?",
+   "a": [
+    "It combines many trees, each using random samples of data and features."
+   ],
+   "why": "Averaging cuts overfitting.",
+   "trap": "It is harder to explain than one tree."
+  },
+  {
+   "id": "quant-ml11-a",
+   "module": "Machine learning",
+   "note": "QM-ML11",
+   "q": "What does principal components analysis do?",
+   "a": [
+    "Turns many correlated features into a few uncorrelated ones."
+   ],
+   "why": "The first components keep most of the variance. They are hard to interpret."
+  },
+  {
+   "id": "quant-ml13-a",
+   "module": "Machine learning",
+   "note": "QM-ML13",
+   "q": "K-means or hierarchical clustering: which needs the number of groups set first?",
+   "a": [
+    "K-means."
+   ],
+   "why": "Hierarchical clustering builds a tree of groups that you can cut at any level."
+  },
+  {
+   "id": "quant-ml16-a",
+   "module": "Machine learning",
+   "note": "QM-ML16",
+   "q": "You have no labels and want to group similar companies. Which type of method fits?",
+   "a": [
+    "Clustering."
+   ],
+   "why": "With labels you would classify. With too many features you would use principal components analysis."
+  },
+  {
+   "id": "quant-bd3-a",
+   "module": "Big data projects",
+   "note": "QM-BD3",
+   "q": "How does winsorizing differ from trimming?",
+   "a": [
+    "Winsorizing replaces extreme values. Trimming removes them."
+   ],
+   "why": "Winsorizing keeps the number of observations the same."
+  },
+  {
+   "id": "quant-bd4-a",
+   "module": "Big data projects",
+   "note": "QM-BD4",
+   "q": "Values run from 10 to 50. What is 30 after normalization?",
+   "a": [
+    "0.5",
+    "= (30 − 10) ÷ (50 − 10)"
+   ],
+   "why": "Normalization puts values between 0 and 1.",
+   "trap": "Standardization uses the mean and standard deviation, and is less sensitive to outliers."
+  },
+  {
+   "id": "quant-bd5-a",
+   "module": "Big data projects",
+   "note": "QM-BD5",
+   "q": "How does stemming differ from lemmatization?",
+   "a": [
+    "Stemming chops word endings by rule. Lemmatization finds the dictionary form."
+   ],
+   "why": "Both merge versions of a word. Lemmatization is slower and more accurate."
+  },
+  {
+   "id": "quant-bd7-a",
+   "module": "Big data projects",
+   "note": "QM-BD7",
+   "q": "What gives a word a high TF-IDF score?",
+   "a": [
+    "It is common in this document and rare in the others."
+   ],
+   "why": "Words that appear everywhere say little about any one document."
+  },
+  {
+   "id": "quant-bd9-a",
+   "module": "Big data projects",
+   "note": "QM-BD9",
+   "q": "False negatives are the costly mistake. Precision or recall?",
+   "a": [
+    "Recall.",
+    "= True positives ÷ (true positives + false negatives)"
+   ],
+   "why": "Precision divides by all predicted positives, so it suits costly false positives."
+  },
+  {
+   "id": "quant-bd10-a",
+   "module": "Big data projects",
+   "note": "QM-BD10",
+   "q": "Precision is 0.75 and recall is 0.60. What is F1?",
+   "a": [
+    "0.667",
+    "= 2 × 0.75 × 0.60 ÷ (0.75 + 0.60)"
+   ],
+   "why": "F1 balances the two.",
+   "trap": "Accuracy can mislead when one class is rare."
+  },
+  {
+   "id": "quant-bd11-a",
+   "module": "Big data projects",
+   "note": "QM-BD11",
+   "q": "What does an area under the ROC curve of 0.5 mean?",
+   "a": [
+    "The model is no better than guessing."
+   ],
+   "why": "1.0 is perfect."
+  }
+ ]
+}
