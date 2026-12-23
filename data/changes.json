@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-23T18:49:42+00:00",
+ "updated": "2026-12-23T19:13:32+00:00",
  "items": [
+  {
+   "at": "2026-12-23T19:12:48+00:00",
+   "msg": "Keep footer links clear of the ticker on the landing pages"
+  },
+  {
+   "at": "2026-12-23T19:12:48+00:00",
+   "msg": "Give every page its own drawing and open Markets, Sports and Games on landing pages"
+  },
   {
    "at": "2026-12-23T18:49:03+00:00",
    "msg": "Stop browsers from keeping missing or half-updated files for a year"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-23T08:35:25+00:00",
    "msg": "Landmarks, headings, chart targets and table semantics"
-  },
-  {
-   "at": "2026-12-23T08:35:23+00:00",
-   "msg": "Contrast of hover, focus and highlight states"
-  },
-  {
-   "at": "2026-12-23T08:35:22+00:00",
-   "msg": "Mobile section bar, search landmark and ticker focus"
   }
  ]
 }
