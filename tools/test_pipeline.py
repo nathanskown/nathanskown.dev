@@ -313,6 +313,21 @@ def test_holder_rules():
     check(sec.sector_of(7372) == "Information Technology" and sec.sector_of(6022) == "Financials" and sec.sector_of(6770) is None, "SIC codes map to sectors; shells get none")
 
 
+def test_industry_peers():
+    """The call list compares a stock with its own SEC industry first, then its major group, then the broad sector."""
+    from pipeline import own13f as o
+    sic = {"ME": 3585}
+    cap = {"ME": 5e9}
+    for i in range(9):
+        sic[f"M{i}"], cap[f"M{i}"] = 3585, (i + 1) * 1e9        # same 3-digit industry (refrigeration and heating)
+        sic[f"R{i}"], cap[f"R{i}"] = 5812, 5e9                  # restaurants: the same broad sector in some lists
+    peers, basis = o.industry_peers("ME", sic, list(sic), cap, n=5)
+    check(basis == "industry" and set(peers) <= {f"M{i}" for i in range(9)} and peers[0] == "M4", "peers come from the same industry, closest in size")
+    few = {k: v for k, v in sic.items() if not k.startswith("M") or k in ("M0", "M1")}
+    check(o.industry_peers("ME", few, list(few), cap) == (None, None), "too few industry peers: fall back to the sector")
+    check(o.pretty_manager("IEQ CAPITAL, LLC") == "IEQ Capital, LLC" and o.pretty_manager("FIL LTD") == "FIL Ltd.", "investor acronyms keep their capitals")
+
+
 def test_pending_deal():
     """Same cases as worker/test/worker.test.mjs."""
     from pipeline import src_sec as sec
@@ -330,6 +345,6 @@ if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_pending_deal):
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_pending_deal):
         t()
     print("all pipeline tests passed")
