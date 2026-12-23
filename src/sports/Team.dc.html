@@ -61,8 +61,9 @@
 <sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
 <div role="region" aria-label="Team overview" class="s-band" style="{{t.bandStyle}}">
 <div class="s-hero">
+<div class="team-emblem modern-only" aria-hidden="true"><sc-if value="{{t.logo}}"><img src="{{t.logo}}" alt=""></sc-if></div>
 <div style="display: flex; gap: 18px; align-items: center; min-width: 0">
-<sc-if value="{{t.logo}}" hint-placeholder-val="{{true}}"><img class="s-hero-logo" width="200" height="200" src="{{t.logo}}" alt="{{t.logoAlt}}"></sc-if>
+<sc-if value="{{t.logo}}" hint-placeholder-val="{{true}}"><img class="s-hero-logo classic-only" width="200" height="200" src="{{t.logo}}" alt="{{t.logoAlt}}"></sc-if>
 <div style="min-width: 0">
 <nav class="crumbs modern-only" aria-label="Breadcrumb"><ol><li><a href="Main.dc.html">Sports</a></li><li><a href="{{t.lgHref}}">{{t.lgLabel}}</a></li><sc-if value="{{t.group}}" hint-placeholder-val="{{true}}"><li>{{t.group}}</li></sc-if></ol></nav><nav aria-label="Breadcrumb" style="font-size:var(--fs)" class="dim classic-only"><a href="Main.dc.html">Sports</a> › <a href="{{t.lgHref}}">{{t.lgLabel}}</a><sc-if value="{{t.group}}" hint-placeholder-val="{{true}}"> › {{t.group}}</sc-if></nav>
 <h1 style="margin: 4px 0 0">{{t.name}}</h1>
@@ -76,6 +77,7 @@
 </div>
 </div>
 <div class="s-next">
+<sc-if value="{{next.logo}}"><img class="modern-only" width="48" height="48" src="{{next.logo}}" alt=""></sc-if>
 <div class="t-th">{{next.title}}</div>
 <div style="color: var(--wh); font-size: var(--fs-lg); margin-top: 4px">{{next.line}}</div>
 <sc-if value="{{next.sub}}" hint-placeholder-val="{{true}}"><div class="dim" style="font-size:var(--fs)">{{next.sub}}</div></sc-if>
@@ -86,7 +88,7 @@
 </div>
 
 <main class="s-wrap" id="main" tabindex="-1">
-
+<div class="modern-only" data-extra="season"></div>
 <section class="t-panel" aria-label="Profile">
 <div class="t-ph"><h2>Profile</h2><span class="dim">{{profileNote}}</span></div>
 <div class="t-pb">
@@ -96,7 +98,7 @@
 </sc-for>
 </div>
 <sc-if value="{{hasMargins}}" hint-placeholder-val="{{true}}">
-<div style="margin-top: 14px">
+<div class="classic-only" style="margin-top: 14px">
 <div class="t-th" style="display: flex; justify-content: space-between"><span>Margin by game</span><span>oldest → newest</span></div>
 <div role="img" aria-label="{{marginAria}}" style="display: flex; gap: 4px; align-items: stretch; height: 120px; margin-top: 8px">
 <sc-for list="{{margins}}" as="mg" hint-placeholder-count="8">
@@ -338,7 +340,7 @@ class Component extends DCLogic {
       group: me.group || (group ? group.name : ''),
       record: st.record || (row && row.overall) || (S.loading ? '' : '0-0'),
       standing: confStanding() || proStanding() || (function (x) { return /\b(null|undefined|nan)\b/i.test(x) ? '' : x; })(st.standing || (sched && sched.regTeam ? sched.regTeam.standing : '') || ''),
-      bandStyle: 'background: ' + color + '2e; box-shadow: inset 8px 0 0 ' + color + ';',
+      bandStyle: '--club:'+color+'; --trim:#'+String(me.alt||'ffffff').replace('#','')+';background: ' + color + '2e; box-shadow: inset 8px 0 0 ' + color + ';',
       rankLine: mt && enough(mt) ? 'House rating ' + sign(mt.rating) + ' ' + unit + ' vs. an average team · No. ' + mt.rank + ' of ' + teamN : ''
     };
 
@@ -384,6 +386,7 @@ class Component extends DCLogic {
     var next = { title: 'NEXT UP', line: S.loading ? 'Loading schedule…' : 'No games scheduled', sub: '', prob: '', href: '', cta: 'Game preview' };
     if (nx) {
       var nr = gameRow(nx), o2 = nr.o;
+      next.logo = ((S.index && S.index.leagues[lg]) || []).find(function(x){return String(x.id)===String(o2.id)})?.logo || '';
       next.title = nx.state === 'in' ? 'LIVE NOW' : 'NEXT UP';
       next.line = (nx.home || nx.neutral ? 'vs ' : 'at ') + (o2.name || 'TBD') + (nx.neutral ? ' (neutral site)' : '');
       next.sub = nx.state === 'in' ? (nx.score + ' · ' + nx.detail) : [SD.gameDay(nx.start), SD.startTime(nx.start, nx.tbd), nx.tv].filter(Boolean).join(' · ');
@@ -408,6 +411,8 @@ class Component extends DCLogic {
         down: d < 0 ? 'display: block; width: 70%; height: ' + h.toFixed(0) + '%; background: var(--dn)' : (d === 0 ? 'display: block; width: 70%; height: 3px; background: var(--dim)' : 'display: none') };
     });
 
+    this.rewind.games = done.filter(function(g){return g.score && g.me && g.opp && g.me.score!=="" && g.opp.score!=="" && Number.isFinite(+g.me.score) && Number.isFinite(+g.opp.score)});
+    this.rewind.color=color;
     // profile tiles
     var profile = [];
     if (mt) {

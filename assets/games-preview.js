@@ -310,7 +310,7 @@
     const dialog=document.createElement('dialog');
     dialog.className='game-clip';
     dialog.innerHTML='<button type="button">Close</button><strong></strong><video controls muted playsinline></video>';
-    const title=b.textContent+' preview';
+    const title=tile.querySelector('.tile-t').textContent+' preview';
     dialog.setAttribute('aria-label',title);
     dialog.querySelector('strong').textContent=title;
     const movie=dialog.querySelector('video');
@@ -323,7 +323,15 @@
     dialog.showModal();
     movie.play().catch(()=>{});
    };
-   document.querySelector('#clipButtons').append(b);
+   const machine=document.createElement('div');
+   machine.className='machine';
+   tile.before(machine);machine.append(tile,b);
+   b.setAttribute('aria-label','Preview '+b.textContent);
+   b.textContent='▷  Preview';
+   b.className='watch';
+   const position=()=>{b.style.top=(screen.offsetTop+screen.offsetHeight-46)+'px'};
+   new ResizeObserver(position).observe(tile);
+   position();
   });
  }
  if(document.querySelector('.arcade .tile'))wire();else addEventListener('nskn-arcade',wire,{once:true});

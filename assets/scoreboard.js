@@ -1,5 +1,6 @@
 // Game importance (Scores): for each NFL team the visitor follows, mark the game on screen that moves its division chances most.
 window.pageExtra = c => {
+  if(document.documentElement.classList.contains("modern")) scoreFlows(c);
   const S = c.state, hosts = [...document.querySelectorAll('[data-extra=stakes]')];
   for (const h of hosts) if (!h.quiet) { h.quiet = true; h.addEventListener('click', e => e.stopPropagation()); }
   const clubs = (S.follows || []).filter(f => f.lg === 'nfl').map(f => String(f.id)), model = S.models?.nfl;
@@ -39,3 +40,85 @@ window.pageExtra = c => {
     <p class="sub">│ today, ${NFLRace.pct(b.base)}. House win chances, compared across the games shown. <a href="/sports/odds/">Try your own result</a></p></details>`).join(''));
   }
 };
+
+// Keep summaries on demand. Each row uses only the board until opened.
+function scoreFlows(c){
+ const state=c.state, events=new Map();
+ for(const [key,b] of Object.entries(state.boards||{})){
+  for(const e of b?.events||[])events.set(key.split(':')[0]+':'+e.id,e)
+ }
+ for(const host of document.querySelectorAll('[data-extra=flow]')){
+  const card=host.closest('[data-game]'),lg=host.dataset.lg,id=card?.dataset.game;
+  if(!id){Extra.clear(host);continue}
+  const e=events.get(lg+':'+id);
+  if(!e?.home||!e.away||!['post','in'].includes(e.state)){Extra.clear(host);continue}
+  const teams=[e.away,e.home], scores=teams.map(t=>t.score);
+  const running=e.state==='in', was=host.shadowRoot?.querySelector('details')?.open;
+  const gap=Math.abs(+scores[0]- +scores[1]),close=gap<=({nba:5,ncaab:5,nfl:8,ncaaf:8,mlb:1,nhl:1}[lg]??0);
+  const prev=host.last;
+  host.last={id,scores};
+  if(prev?.id===id&&!NSKN.motion.paused()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   card.querySelectorAll('.s-sc').forEach((el,i)=>{if(prev.scores[i]!==scores[i])el.animate([{color:'var(--accent)',transform:'scale(1.25)'},{transform:'scale(1)'}],450)});
+  const same=prev?.id===id;
+  const key=JSON.stringify([id,scores,e.detail,teams.map(t=>t.lines),!!state.models?.[lg]?.teams]);
+  if(!host.bound){host.addEventListener('click',ev=>ev.stopPropagation());host.bound=true}
+  const root=Extra.root(host,key,`<style>
+  :host{cursor:auto}summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:38px;font-size:14px;font-weight:600;color:var(--accent)}
+  summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:20px;margin-left:auto}details[open] summary:after{content:'−'}
+  summary span{color:var(--sub);font-weight:450}
+  article{padding:12px 16px 16px;background:color-mix(in srgb,var(--ink) 4%,var(--paper));border-radius:12px;margin:2px 0 12px}
+  table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}th:first-child{text-align:left}td,th{padding:3px 5px}thead{color:var(--sub)}.scroll{overflow:auto}
+  .edge{display:flex;justify-content:space-between;font-size:13px;font-weight:650;gap:8px}
+  svg{display:block;width:100%;height:110px;margin:5px 0}
+  .plot{margin-top:10px}small{color:var(--sub)}
+  </style><details><summary>Game flow ${close?'<span>'+(gap?(running?'Within ':'Decided by ')+gap+(['mlb','nhl'].includes(lg)?(lg==='mlb'?' run':' goal'):' point')+(gap===1?'':'s'):'Tied')+'</span>':''}</summary><article></article></details>`);
+  if(!root)continue;
+  const d=root.querySelector('details'), box=root.querySelector('article');
+  const esc=Extra.esc;
+  function lines(pair){
+   const n=Math.max(...pair.map(t=>t.lines?.length||0));
+   if(!n)return '';
+   return '<div class="scroll"><table aria-label="Scoring by period"><thead><tr><th>Team</th>'+Array.from({length:n},(_,i)=>'<th>'+(i+1)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+pair.map((t,i)=>'<tr><th>'+esc(t.abbr)+'</th>'+Array.from({length:n},(_,j)=>'<td>'+esc(t.lines[j]||'–')+'</td>').join('')+'<th>'+esc(scores[i])+'</th></tr>').join('')+'</tbody></table></div>'
+  }
+  let loaded=false;
+  d.ontoggle=async()=>{
+   if(!d.open||loaded)return;
+   loaded=true;
+   box.innerHTML=lines(teams)+'<small>Loading game flow…</small>';
+   try{
+    const [g,log]=await Promise.all([SD.summary(lg,id),SD.data('track/pregame_'+lg+'.json').catch(()=>null)]);
+    const model=state.models?.[lg],f=log?.games?.[id];
+    const pair=[g.away,g.home];
+    box.innerHTML=lines(pair)||lines(teams);
+    if(!box.innerHTML)box.textContent='Period scores unavailable.';
+    if(!f||String(f[0])!==String(g.home.id)||String(f[1])!==String(g.away.id)||!model?.teams||!g.scoring?.length)return;
+    const data=SD.wpSeries(model,lg,g,{pHome:f[2],margin:f[3]});
+    if(!data||data.pts.length<3)return;
+    if(!data.marks.length)return;
+    const path=data.pts.map(({f,p},i)=>(i?'L':'M')+(f*600).toFixed(1)+' '+((1-p)*108+1).toFixed(1)).join(' ');
+    const a=Extra.paint(g.away.color),h=Extra.paint(g.home.color);
+    const unit=lg==='mlb'?'run':lg==='nhl'?'goal':'point';
+    const periods=data.periods;
+    const labels=Array.from({length:periods},(_,j)=>(periods===4?'Q':periods===2?'H':periods===3?'P':'')+(j+1));
+    const guides=labels.map((_,i)=>'<path d="M'+(600*i/periods)+' 0v110" stroke="currentColor" opacity=".12"/>').join('');
+    const lead=pair[0].winner?-1:1;
+    const peak=Math.max(...data.pts.map(v=>v.lead*lead));
+    const deficit=-Math.min(...data.pts.map(v=>v.lead*lead));
+    const winner=esc(pair[lead===1?1:0].abbr);
+    const story=g.done&&gap?(deficit>gap?winner+' erased a '+deficit+'-'+unit+' deficit.':peak>gap?winner+' led by as many as '+peak+' and won by '+gap+'.':''):'';
+    const favorite=f[2]>.5?1:0,upset=e.done&&pair[1-favorite].winner&&Math.abs(f[2]-.5)>=.15;
+    if(upset)root.querySelector('summary').insertAdjacentHTML('beforeend','<span>Upset</span>');
+    box.insertAdjacentHTML('beforeend',`<div class="plot"><div class="edge"><span>↑ ${esc(g.home.abbr)}</span>House win probability<span>${esc(g.away.abbr)} ↓</span></div>
+    <svg viewBox="0 0 600 110" preserveAspectRatio="none" role="img" aria-label="Estimated home win probability from ${Math.round(f[2]*100)}% to ${Math.round(data.pts.at(-1).p*100)}%">
+    <defs><linearGradient id="split" x2="0" y2="110" gradientUnits="userSpaceOnUse"><stop offset="50%" stop-color="${h}"/><stop offset="50%" stop-color="${a}"/></linearGradient></defs>
+    ${guides}<path d="${path} L${data.pts.at(-1).f*600} 55H0Z" fill="url(#split)" opacity=".14"/>
+    <path d="M0 55H600" stroke="currentColor" opacity=".35" stroke-dasharray="4 5"/>
+    <path d="${path}" stroke="url(#split)" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/></svg>
+    <div style="display:flex;text-align:center;font-size:12px;margin:5px 0 10px">${labels.map(l=>'<span style="flex:1">'+l+'</span>').join('')}</div>
+    ${story?'<b>'+story+'</b><br>':''}
+    <small>${esc(pair[favorite].abbr)} started at ${Math.round(100*Math.max(f[2],1-f[2]))}% · Estimated from scoring plays</small></div>`)
+   }catch{box.innerHTML=lines(teams)||'Game flow unavailable.';loaded=false}
+  };
+  if(same&&was)d.open=true
+ }
+}

@@ -228,7 +228,7 @@ def build_page(path, cfg, props, title, section="", route=""):
            f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Games</a> <a href="/about/">About</a> <a href="/career/">Career</a> <a href="/under-the-hood/">Under the hood</a></p>'
            f'<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
            f'<noscript><p class="dim">Turn on JavaScript for live, interactive numbers. This is the latest snapshot.</p></noscript></div></div>')
-    head_js = ""
+    head_js = '<link rel="stylesheet" href="/assets/team-identity.css">' if section == "sports" and route.split("/")[0] == "team" else ""
     hook = "if (document.documentElement.classList.contains('modern') && window.enhancePage) enhancePage(Component);" if extra else ""
     mount = f"<script>\n{m.group(2).strip()}\n{hook}DC.mount(Component, {json.dumps(defaults)});\n</script>\n"
     if landing:

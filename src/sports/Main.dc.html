@@ -149,12 +149,13 @@
 <div class="{{g.cls}}" data-game="{{g.eventId}}" onClick="{{g.go}}">
 <sc-if value="{{g.title}}" hint-placeholder-val="{{false}}"><div class="hi" style="font-size: var(--fs); margin-bottom: 4px">{{g.title}}</div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
-<div class="s-line" style="min-height: 32px"><sc-if value="{{r.star}}"><button type="button" class="modern-only link s-star" aria-label="{{r.caption}}" onClick="{{r.follow}}">{{r.star}}</button></sc-if><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
+<div class="s-line" style="min-height: 32px"><sc-if value="{{r.star}}"><button type="button" class="modern-only link s-star" aria-label="{{r.caption}}" onClick="{{r.follow}}">{{r.star}}</button></sc-if><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
 </sc-for>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px">
 <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0"><span class="{{g.pill}}">{{g.status}}</span><sc-if value="{{g.sub}}" hint-placeholder-val="{{false}}"><span class="dim" style="font-size:var(--fs)">{{g.sub}}</span></sc-if></span>
 <sc-if value="{{g.href}}" hint-placeholder-val="{{true}}"><a class="s-go" href="{{g.href}}" aria-label="{{g.aria}}" style="width: auto; padding: 0 10px; height: 32px; font-size:var(--fs)">{{g.cta}} →</a></sc-if>
 </div>
+<div class="modern-only" data-extra="flow" data-lg="{{g.league}}"></div>
 <div class="modern-only" data-extra="stakes"></div>
 <sc-if value="{{g.note}}" hint-placeholder-val="{{false}}"><div class="dim" style="font-size:var(--fs); margin-top: 6px">{{g.note}}<sc-if value="{{g.house}}" hint-placeholder-val="{{false}}"><span class="s-house">{{g.house}}</span></sc-if></div></sc-if>
 </div>
@@ -164,6 +165,7 @@
 </div>
 </section>
 </sc-for>
+<sc-if value="{{idleLabel}}"><details class="s-idle"><summary style="cursor:pointer;padding:12px 0">{{idleLabel}}</summary><sc-for list="{{idle}}" as="off"><p><b>{{off.name}}</b> · {{off.msg}}</p></sc-for></details></sc-if>
 <p class="s-note" style="margin: 0">"House" is this site's own model: a win chance, not a pick. How it has done so far: <a href="/under-the-hood/">Under the Hood</a> · <a href="/sports/track-record/">Track record</a></p>
 </div>
 
@@ -498,6 +500,11 @@ class Component extends DCLogic {
     // leagues with games first (live ones ahead of the rest); empty leagues, which keep their next-game note, move below
     boards.forEach(function (B, i) { B._i = i; B._has = B.games && B.games.length ? 1 : 0; B._live = B.games && B.games.some(function (g) { return g.live; }) ? 1 : 0; });
     boards.sort(function (x, y) { return (y._has - x._has) || (y._live - x._live) || (x._i - y._i); });
+    var idle = [];
+    if(all && document.documentElement.classList.contains('modern')){
+      idle=boards.filter(function(b){return !b._has && /^No games /.test(b.msg)});
+      boards=boards.filter(function(b){return idle.indexOf(b)<0});
+    }
     if(pinned.length) boards.unshift({name:'Your teams',sub:'Following',games:pinned,msg:'',more:false});
     if (all && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
 
@@ -557,7 +564,7 @@ class Component extends DCLogic {
       toggleFollow: function () { self.setState({ fOpen: !S.fOpen }); if (!S.fOpen) setTimeout(function () { var i = document.getElementById('teamAdd'); if (i) i.focus(); }, 60); },
       emptyFollow: document.documentElement.classList.contains('modern') ? 'Search for a team to pin its scores here.' : "You’re not following any teams yet. Search above to add one. Each one gets a daily briefing here: last result, next game with the house's odds, record, form and rating rank. Its games are highlighted below.",
       favs: favs, followHint: this.hint(idx), q: S.q, onQ: function (e) { self.setState({ q: e.target.value }); }, results: results, hasResults: results.length > 0, noMatch: q.length >= 2 && !results.length && !!S.index,
-      strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, wkNav: wkNav, floor: JSON.stringify(S.lg !== 'all' ? S.lg : (order.filter(hasGames)[0] || '')), boards: boards, power: power, browse: browse, mc: mc,
+      strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, wkNav: wkNav, floor: JSON.stringify(S.lg !== 'all' ? S.lg : (order.filter(hasGames)[0] || '')), idle:idle, idleLabel:idle.length ? "No games · "+idle.length+" leagues" : "", boards: boards, power: power, browse: browse, mc: mc,
       dayLine: dl + (W ? ' (US Eastern dates)' : ' (US Eastern game day)') + ' · Times in ' + window.TZL + (liveN ? ' · ' + liveN + ' live now' : ''),
       slateLabel: W ? wl : SD.gameDay(SD.etToday(day)) + ' ET', hasLive: liveN > 0,
       statusCls: S.loaded ? '' : 'is-loading', statusTag: !S.loaded ? 'LOADING…' : (function () {

@@ -19,6 +19,31 @@
  <section><div class="between"><h2>Personal highlights</h2><label><input type="checkbox" id="capture"> Save game clips</label></div>
  <p id="explain">Keep the latest home run or walk-off and the latest boss defeat. Only silent game footage is saved on this device. Turning this off stops new recordings.</p>
  <div id="reels"></div></section>`;
+ const panels=[document.querySelector('.gc'),...root.children];
+ const profile=document.createElement('details');
+ profile.className='player';
+ profile.innerHTML=`<summary>
+ <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" shape-rendering="crispEdges"><path fill="#fa9a32" d="M5 2h14v2h4v6h-2v2h-4v2h-3v4h4v4H6v-4h4v-4H7v-2H3v-2H1V4h4zm0 4H3v4h3zm14 0-1 4h3V6z" fill-rule="evenodd"/><path fill="#ffdc65" d="M5 2h12v8h-2v2H8v-2H5zM6 18h10v2H6z"/><path fill="#fff4bf" d="M6 3h9v1H8v4H6z"/></svg>
+ <span><strong>My arcade</strong><small id="recap"></small></span>
+ <span id="week"></span><span class="toggleProfile"></span></summary>
+ <div class="switcher"></div><div class="panels"></div></details>`;
+ root.replaceChildren(profile);
+ const switches=panels.map((panel,i)=>{
+   $('.panels').append(panel);
+   const b=document.createElement('button');
+   b.textContent=['Scores','Trophies','Calendar','Clips'][i];
+   b.onclick=()=>show(i);
+   $('.switcher').append(b);return b
+ });
+ function show(i){
+   panels.forEach((panel,j)=>{
+    panel.hidden=i!==j;switches[j].setAttribute('aria-pressed',i===j);
+   });
+   if(i!==3)pauseClips()
+ }
+ function pauseClips(){root.querySelectorAll('video').forEach(v=>v.pause())}
+ profile.ontoggle=()=>{if(!profile.open)pauseClips()};
+ show(0);
  const symbols=[
  '<path d="M10 29V13l18-4v16M10 15l18-4"/><ellipse cx="6" cy="29" rx="4" ry="3"/><ellipse cx="24" cy="25" rx="4" ry="3"/>',
  '<rect x="13" y="4" width="10" height="19" rx="5"/><path d="M8 16a10 10 0 0 0 20 0M18 26v6m-6 0h12M13 11h5m-5 5h5"/>',
@@ -54,6 +79,17 @@
    ['Hat trick','Finish a daily challenge three days in a row.',days.some(k=>streak(k)>=3)]
   ];
   $('#total').textContent=awards.filter(a=>a[2]).length+' of '+awards.length+' earned';
+  const today=new Date(),last=key(today);
+  const run=streak(last)||streak(key(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1)));
+  const count=awards.filter(a=>a[2]).length;
+  $('#recap').textContent=days.length||count?(run?run+'-day streak  ·  ':'')+count+' of 6 trophies':'Play a game to start your collection.';
+  $('#week').replaceChildren();
+  if(days.length)for(let i=6;i>=0;i--){
+   const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()-i),el=document.createElement('span');
+   el.textContent=d.toLocaleDateString('en-US',{weekday:'narrow'});
+   el.classList.toggle('lit',!!records[key(d)]);el.title=full(d)+(el.classList.contains('lit')?' · Played':' · No daily');
+   $('#week').append(el)
+  }
   $('#badges').replaceChildren();
   function select(i){
    active=i;
@@ -124,10 +160,10 @@
     item.querySelector('button').onclick=async()=>{if(confirm('Delete this saved highlight?')){await clips.remove(k);reel()}};
     box.append(item)
    }
-   if(!box.children.length)box.textContent='No highlights saved yet.'
+   switches[3].textContent=box.children.length?'Highlights ('+box.children.length+')':'Clips';
   }catch{box.textContent='Saved clips are unavailable in this browser.';check.disabled=true}
  }
- refresh();reel();addEventListener('pagehide',release);
+ refresh();if(!Object.keys(records).length&&!read("nskn.music.v1").track?.plays&&!read("nskn.music.v1").artist?.plays)show(1);reel();addEventListener('pagehide',release);
  addEventListener('pageshow',e=>{if(e.persisted){refresh();reel()}});
  addEventListener('storage',()=>{refresh();check.checked=clips.enabled()})
 })();

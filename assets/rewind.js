@@ -1,5 +1,6 @@
 // Season rewind (NFL team page): replay the division race week by week from the four teams' real results.
 window.pageExtra = c => {
+  teamSeason(c.rewind);
   const r = c.rewind, host = document.querySelector('[data-extra=rewind]');
   if (!host || !r || r.lg !== 'nfl' || !r.index || !r.season || host.asked === r.id) return;
   const g = NFLRace.group(r.index, r.id);
@@ -75,3 +76,45 @@ window.pageExtra = c => {
     new ResizeObserver(graph).observe(svg); draw();
   }
 };
+
+function teamSeason(r){
+ const host=document.querySelector('[data-extra=season]');
+ if(!host||!r)return;
+ if(!r.games?.length){Extra.clear(host);return}
+ const games=r.games, n=games.length;
+ const margins=games.map(g=>Number(g.me.score)-Number(g.opp.score));
+ const peak=Math.max(1,...margins.map(Math.abs));
+ const tone=document.documentElement.dataset.home==='dark'?'color-mix(in srgb,'+Extra.paint(r.color)+' 54%,white)':Extra.paint(r.color);
+ const root=Extra.root(host,JSON.stringify([r.id,r.color,margins,games.at(-1).start]),`<style>
+ :host{--team:${tone};--win:color-mix(in srgb,var(--team) 85%,var(--ink))}
+ .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .caption{font-size:14px;color:var(--sub)}
+ .strip{position:relative;display:flex;align-items:center;height:108px;margin:10px 0;background:linear-gradient(transparent calc(50% - .5px),var(--edge) 50%,transparent calc(50% + .5px))}
+ .slot{position:relative;height:100%;flex:1;min-width:0}
+ i{position:absolute;left:12%;width:76%;background:var(--win);bottom:50%;border-radius:3px 3px 0 0}
+ .loss{top:50%;bottom:auto;background:repeating-linear-gradient(135deg,var(--sub) 0 2px,transparent 2px 4px);border-radius:0 0 3px 3px}
+ .active{background:color-mix(in srgb,var(--ink) 10%,transparent);outline:1px solid var(--edge);border-radius:4px}
+ input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+ .strip:focus-within{outline:2px solid var(--accent);outline-offset:4px}
+ a{font-weight:650;text-decoration:none;color:var(--ink)}
+ @media(prefers-reduced-motion:no-preference){.animate i{animation:grow .44s ease-out both;transform-origin:bottom}.animate .loss{transform-origin:top}@keyframes grow{from{transform:scaleY(0)}}}
+ @media(max-width:640px){h3{font-size:18px}.row{font-size:14px}}
+ </style><div class="row"><h3>Season margins</h3><a></a></div>
+ <div class="strip ${NSKN.motion.paused()?'':'animate'}">${margins.map(v=>`<div class="slot"><i class="${v<0?'loss':''}" style="height:${Math.max(2,Math.abs(v)/peak*46)}%"></i></div>`).join('')}<input type="range" min="0" max="${n-1}" value="${n-1}" aria-label="Explore completed games"></div>
+ <div class="row caption"><span></span><span>Wins above · Losses below</span></div>`);
+ if(!root)return;
+ const slider=root.querySelector('input'), slots=root.querySelectorAll('.slot'), link=root.querySelector('a');
+ let last;
+ function select(i){
+  if(last===i)return;
+  slots[last]?.classList.remove('active');slots[i].classList.add('active');last=i;
+  const g=games[i],v=margins[i];
+  link.textContent=SD.gameDay(g.start)+' · '+(g.neutral?'vs ':g.home?'vs ':'at ')+(g.opp.abbr||g.opp.name)+' · '+(v>0?'W ':v<0?'L ':'T ')+g.me.score+'–'+g.opp.score+(g.href?' ↗':'');
+  if(g.href)link.href=g.href.replace('Game.dc.html?', '/sports/game/?');else link.removeAttribute('href');
+  root.querySelector('.caption span').textContent='Game '+(i+1)+' of '+n+' · '+(v===0?'Even':(v>0?'+':'−')+Math.abs(v));
+  slider.value=i;slider.setAttribute('aria-valuetext',link.textContent)
+ }
+ slider.oninput=()=>select(+slider.value);
+ slider.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)select(Math.min(n-1,Math.max(0,Math.floor(e.offsetX*n/slider.clientWidth))))};
+ select(n-1)
+}
