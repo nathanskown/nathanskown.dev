@@ -274,3 +274,59 @@
   };
   if(document.querySelector('.arcade [data-game]'))plug();else addEventListener('nskn-arcade',plug,{once:true});
 })();
+
+// Only fetch a silent gameplay clip when a visitor requests one.
+(() => {
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let active;
+ function stop(){
+  if(!active)return;
+  active.pause();active.remove();active=null;
+ }
+ function wire(){
+  document.querySelectorAll('.arcade .tile').forEach((tile,i)=>{
+   const screen=tile.querySelector('.crt');
+   const src='/music/assets/plays/'+['track','artist','dingers','tower'][i]+'.webm';
+   function preview(){
+    if(reduce.matches||NSKN.motion.paused())return;
+    if(screen.contains(active))return;
+    stop();
+    const video=active=document.createElement('video');
+    video.muted=true;video.playsInline=true;
+    video.src=src;
+    video.onended=video.onerror=()=>{if(active===video)stop()};
+    screen.append(video);
+    video.play().catch(()=>{if(active===video)stop()});
+   }
+   tile.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')preview()});
+   tile.addEventListener('focus',()=>{if(tile.matches(':focus-visible'))preview()});
+   const leave=()=>{if(screen.contains(active))stop()};
+   tile.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')leave()});
+   tile.addEventListener('blur',leave);
+   const b=document.createElement('button');
+   b.textContent=['Track','Artist','Dingers','Zombie Tower'][i];
+   b.onclick=()=>{
+    stop();
+    const dialog=document.createElement('dialog');
+    dialog.className='game-clip';
+    dialog.innerHTML='<button type="button">Close</button><strong></strong><video controls muted playsinline></video>';
+    const title=b.textContent+' preview';
+    dialog.setAttribute('aria-label',title);
+    dialog.querySelector('strong').textContent=title;
+    const movie=dialog.querySelector('video');
+    movie.muted=true;
+    movie.onerror=()=>{dialog.querySelector('strong').textContent='This browser cannot play the preview.'};
+    movie.src=src;
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.onclose=()=>{movie.pause();dialog.remove()};
+    document.body.append(dialog);
+    dialog.showModal();
+    movie.play().catch(()=>{});
+   };
+   document.querySelector('#clipButtons').append(b);
+  });
+ }
+ if(document.querySelector('.arcade .tile'))wire();else addEventListener('nskn-arcade',wire,{once:true});
+ NSKN.motion.on(stop);addEventListener('pagehide',stop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+})();

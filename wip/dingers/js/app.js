@@ -858,6 +858,7 @@
 
   /* ---------- one pitch ---------- */
   function setupPitch(o) {
+    window.NSKNClips?.stop();
     o = o || {};
     clearTimeout(autoT); hold();
     const tut = game.mode === "tutorial", showc = game.mode === "showcase";
@@ -997,6 +998,8 @@
   function throwPitch() {
     if (phase !== "idle" || paused || !$("coach").hidden) return;
     const now = game && game.mode === "showcase" && clock ? clock : performance.now();
+    if (!cur.top && !cur.derby && !['showcase','tutorial'].includes(game.mode))
+      window.NSKNClips?.start($(stage ? 'stage' : 'cv'), 'dingers');
     cur.t0 = now; cur.releaseAt = now + WINDUP;
     cur.flight = S.flightTime(cur.ab.pitch) * 1000 * cur.slow;
     cur.idealAt = cur.releaseAt + cur.flight;
@@ -1266,6 +1269,9 @@
   function publishResult(now) {
     if(cur.boardAt==null || now<cur.boardAt) return;
     cur.boardAt=null;
+    if (!cur.top && cur.out.res.walkoff) window.NSKNClips?.finish('Dingers · Walk-off');
+    else if (!cur.top && cur.out.res.kind === 'HR') window.NSKNClips?.finish('Dingers · Home run');
+    else window.NSKNClips?.stop();
     if(cur.out.res.walkoff && !cur.top && !cur.derby && (cur.walk || cur.bb?.dur)) {
       SND.play("roar",true);
       if(!reduceMQ.matches) stage?.fireworks();
@@ -2293,6 +2299,7 @@
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button"); if (b && e.detail > 0 && b.id !== "field" && !b.closest(".dg-house")) b.blur(); });
 
   function goHome() {
+    window.NSKNClips?.stop();
     if (!isDerby() && (phase === "windup" || phase === "flight" || phase === "after")) return; // finish the pitch first (the derby's pitches never stop coming)
     if (paused) return;
     cancelAnimationFrame(filmT); clearTimeout(autoT);

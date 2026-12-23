@@ -262,7 +262,12 @@
         const all = sread(), g = all[game] || { plays: 0 };
         g.plays++;
         if (!g.best || score / max > g.best / g.bestMax) { g.best = score; g.bestMax = max; }
-        if (daily) { g.dailyKey = MX.todayKey(); g.dailyScore = score; g.dailyMax = max; }
+        if (daily) {
+          g.history = {...g.history};
+          if(g.dailyKey) g.history[g.dailyKey] = [g.dailyScore,g.dailyMax];
+          g.dailyKey = MX.todayKey(); g.dailyScore = score; g.dailyMax = max;
+          g.history[g.dailyKey] = [score,max];
+        }
         all[game] = g;
         localStorage.setItem(SKEY, JSON.stringify(all));
       } catch (e) { /* storage blocked: nothing to save */ }

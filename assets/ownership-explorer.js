@@ -26,6 +26,12 @@ window.pageExtra = c => {
   if (!root) return;
   const $ = s => root.querySelector(s), view = $('#view');
   let timer = null, watch = null, at = T.length - 1, metric = 'inst';
+  const share=document.createElement('button');
+  share.textContent='Share ownership trend';
+  share.onclick=()=>{
+   const values=T.slice(0,at+1);
+   shareGraphic(share,{title:O.sym+' · '+(metric==='inst'?'Institutional ownership':'Reporting holders'),value:metric==='inst'?T[at].inst.toFixed(1)+'%':n(T[at].holders),caption:'Quarter ended '+T[at].p,source:'SEC Form 13F · NSKN',points:values.map(t=>t[metric]),labels:[q(values[0].p),q(T[at].p)]})
+  };
   const stop = () => { clearInterval(timer); timer = null; const b = $('#play'); if (b) b.textContent = 'Play'; };
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 
@@ -43,6 +49,7 @@ window.pageExtra = c => {
         `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--edge)" stroke-width="2" stroke-dasharray="4 5"/><polyline points="${pts.slice(0, at + 1).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>` +
         v.map((y, i) => `<circle cx="${X(i)}" cy="${Y(y)}" r="${i === at ? 8 : 4}" fill="${i <= at ? 'var(--accent)' : 'var(--edge)'}" stroke="var(--paper)" stroke-width="2"/>`).join('');
     }
+    view.append(share);
     function draw() {
       const t = T[at], b = T[at - 1], d = b ? t[metric] - b[metric] : 0, pas = idx[t.p];
       root.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === metric));

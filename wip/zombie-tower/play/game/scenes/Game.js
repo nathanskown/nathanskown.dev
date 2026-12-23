@@ -244,6 +244,10 @@ export class GameScene extends Phaser.Scene {
     this.input.on('wheel', () => { this.wheelSwap = true; });
     this.events.on('resume', () => this.input.keyboard.resetKeys());
     this.events.once('shutdown', () => { this.touch.destroy(); this.endSlowmo(); this.bankScore(); }); // (quitting counts too)
+    if (this.isBossFloor) {
+      window.NSKNClips?.start(this.game.canvas, 'tower');
+      this.events.once('shutdown', () => window.NSKNClips?.stop());
+    }
     if (!this.floorOneTips()) this.oneThumbTips();
 
     // Pause on its own when the player is interrupted: tab hidden, app switched, window loses focus,
@@ -936,6 +940,7 @@ export class GameScene extends Phaser.Scene {
 
     if (z.isBoss) {
       this.bossDead = true;
+      window.NSKNClips?.finish('Zombie Tower · Floor ' + this.floorN + ' boss defeated');
       this.queue = [];
       this.cameras.main.shake(400, 0.02);
       this.cameras.main.flash(250, 61, 255, 197);

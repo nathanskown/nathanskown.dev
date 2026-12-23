@@ -201,7 +201,7 @@ def build_page(path, cfg, props, title, section="", route=""):
         scripts += '<script src="/assets/sports-orbit.js"></script>\n'
     # Interactive extras, Light and Dark only (assets/page-extra.js runs them after the page draws)
     extra = {
-        ("finance", "overview"): ["desk"], ("finance", "ir"): ["ownership-explorer"], ("finance", "quote"): ["annotations"],
+        ("finance", "overview"): ["desk"], ("finance", "ir"): ["share-graphic", "ownership-explorer"], ("finance", "quote"): ["share-graphic", "annotations"],
         ("sports", "scores"): ["nfl-race", "scoreboard"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
         ("sports", "simulator"): ["matchup"], ("sports", "odds"): ["nfl-race", "scenarios"],
     }.get((section, route.split("/")[0]), [])
@@ -234,7 +234,7 @@ def build_page(path, cfg, props, title, section="", route=""):
     if landing:
         pre, tree, mount = body.strip(), "null", ""
         art = {"finance": "market-skyline", "sports": "sports-orbit"}[section]
-        head_js = f'<script src="/assets/section-gate.js"></script>\n<link rel="stylesheet" href="/assets/section-landing.css">\n'
+        head_js = f'<script src="/assets/section-gate.js"></script>\n<link rel="stylesheet" href="/assets/section-landing.css"><link rel="stylesheet" href="/assets/portals.css">\n'
         scripts += f'<script src="/assets/{art}.js"></script>\n<script src="/assets/section-landing.js"></script>\n'
     return f"""<!doctype html>
 <html lang="en">

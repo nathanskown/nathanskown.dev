@@ -7,6 +7,15 @@ window.pageExtra=c=>{
  <div id="rail"></div><p class="sub">Choose a marker or a point on the price chart. Events within three days may have occurred after the close.</p>
  <div class="row"><button id="before" aria-label="Previous point">←</button><b></b><button id="after" aria-label="Next point">→</button></div><div id="links"></div></details>`);
  if(!root)return;
+ const share=document.createElement('button');
+ share.textContent='Share price chart';share.style.marginTop='12px';
+ root.append(share);
+ share.onclick=()=>{
+  const series=ch.c.map((v,j)=>[v,ch.t[j]]).filter(([v,t])=>Number.isFinite(v)&&Number.isFinite(t));
+  if(!series.length)return;
+  const when=t=>new Date(t*1000).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+  shareGraphic(share,{title:q.sym+' · '+c.eventRange+' price',value:'$'+series.at(-1)[0].toFixed(2),caption:'Last chart price · '+when(series.at(-1)[1])+' ET',source:'Yahoo Finance · Delayed prices (ET)',points:series.map(v=>v[0]),labels:[when(series[0][1]),when(series.at(-1)[1])]});
+ };
  const $=s=>root.querySelector(s),fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'});
  const nice=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
  const days=ch.t.map(t=>fmt.format(t*1000));

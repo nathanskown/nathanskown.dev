@@ -1,0 +1,16 @@
+@view-transition { navigation:auto; }
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off):not([data-home=classic]) #projects a[href="/finance/"],
+ html.modern:not(.motion-off) .land-sky{view-transition-name:market-portal}
+ html:not(.motion-off):not([data-home=classic]) #projects a[href="/sports/"],
+ html.modern:not(.motion-off) .land-field{view-transition-name:sports-portal}
+ html:not(.motion-off):not([data-home=classic]) #projects a[href="/music/"],
+ html.modern:not(.motion-off) .mx .hall{view-transition-name:games-portal}
+ ::view-transition-group(market-portal),::view-transition-group(sports-portal),::view-transition-group(games-portal){
+  animation-duration:.52s;animation-timing-function:cubic-bezier(.2,.76,.24,1)
+ }
+ ::view-transition-image-pair(*){isolation:isolate;overflow:clip}
+ ::view-transition-new(*),::view-transition-old(*){height:100%;object-fit:cover}
+}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+html.motion-off::view-transition-group(*),html.motion-off::view-transition-old(*),html.motion-off::view-transition-new(*){animation:none!important}

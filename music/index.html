@@ -27,8 +27,10 @@
 <link rel="stylesheet" href="/assets/interior.css?v=b7386760">
 <script src="/assets/appearance.js?v=a04ada97"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
-<link rel="stylesheet" href="/assets/games-preview.css?v=34f7ff13">
-<script defer src="/assets/games-preview.js?v=1aecf50d"></script>
+<link rel="stylesheet" href="/assets/games-preview.css?v=1fde9b5e">
+<script defer src="/assets/games-preview.js?v=5dfc2633"></script>
+<link rel="stylesheet" href="/assets/portals.css?v=66807dee">
+<link rel="stylesheet" href="/music/assets/collection.css?v=0a172573">
 </head>
 <body>
 <script src="/assets/interior.js?v=1c747ade"></script>
@@ -119,12 +121,14 @@
       </a>
     </div>
 
+    <div class="modern-only" id="clipButtons">Preview gameplay</div>
     <section class="gc modern-only" aria-labelledby="gcT">
       <div class="gc-top"><h2 id="gcT">Your game card</h2><p id="gcSum"></p></div>
       <ul class="gc-row" id="gcRow"></ul>
       <p class="gc-note">Read from this browser only, and nothing is sent anywhere. Each game keeps its own scoring, so there’s no combined total. Music scores you choose to post go to the <a href="/music/leaderboard/">leaderboard</a>.</p>
     </section>
 
+    <div id="collection" class="modern-only"></div>
     <section class="panel classic-only">
       <h2>YOUR MUSIC SCORES</h2>
       <table aria-label="Your games" class="board">
@@ -143,8 +147,11 @@
 </div>
 
 <script src="/music/assets/config.js?v=d25a9be7"></script>
-<script src="/music/assets/common.js?v=37963cdc"></script>
+<script src="/music/assets/common.js?v=15afe83d"></script>
 <script src="/music/assets/credits.js?v=b7bfbcfc"></script>
+<script src="/assets/share-graphic.js?v=c9f91254"></script>
+<script src="/assets/highlights.js?v=009e3724"></script>
+<script src="/music/assets/collection.js?v=9e90dcfc"></script>
 <script src="/music/assets/game-card.js?v=1621a1a5"></script>
 <script>
   MX.chrome("chrome", { key: "hub", label: "" });
