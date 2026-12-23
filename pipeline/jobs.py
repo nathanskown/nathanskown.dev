@@ -2709,6 +2709,7 @@ def screener():
     owned = {_os.path.basename(f)[:-5] for f in _glob.glob(str(DATA / "ownership" / "*.json")) if not f.endswith("index.json")}
     universe = sorted((owned | sp["sp500"] | sp["sp400"] | sp["sp600"]) & set(info))
     hist, spark_fail = sc.spark_year(universe)
+    no_prior = sc.fill_prior_close(hist, lambda syms: attempt("prior closes missing from daily history (spark)", mk.spark, syms, default={}) or {})
     failures = []
     fund = attempt("sec frames", sc.fundamentals, today, failures, default={}) or {}
     if not fund:
@@ -2763,6 +2764,8 @@ def screener():
         row = info[sym]
         cik = int(row[cols.index("cik")]) if row[cols.index("cik")] else None
         pf = sc.price_features(*hist[sym])
+        if sym in no_prior:
+            pf["d1"] = None
         own = read(f"ownership/{sym}.json", None) if sym in owned else None
         idx = (1 if sym in sp["sp500"] else 0) | (2 if sym in sp["sp400"] else 0) | (4 if sym in sp["sp600"] else 0)
         f = {k: g(k, "a", cik) for k in ("rev", "ni", "eps", "gp", "op", "ocf", "capex", "dps")} if cik else {}

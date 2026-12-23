@@ -48,18 +48,23 @@ def prev_close(days, at, quoted=None, expect=None):
     expect: the New York date that session must have (US indexes). While the bar is still empty, Yahoo's own previous
     close is used only if it is not simply an older session's close. None when it cannot be verified.
     Same rule as worker/session.js. Seen Dec 22, 2026: ^GSPC named Friday's close as Monday's, turning a 0.42% fall
-    into a 0.23% rise."""
+    into a 0.23% rise. Seen Dec 23, 2026: Yahoo's daily bars had no Dec 22 at all, so two-day moves passed for one-day
+    ones; a bar that isn't the expected session counts as an empty one."""
     k = max((i for i, (ts, _) in enumerate(days or []) if ts <= at + 600), default=-1)
     if k < 1:
         return None
     ts, close = days[k - 1]
-    if expect and datetime.fromtimestamp(ts, NY).date() != expect:
-        return None
-    if close is not None:
+    absent = bool(expect) and datetime.fromtimestamp(ts, NY).date() != expect
+    if close is not None and not absent:
         return close
-    if not quoted or any(c and abs(c / quoted - 1) < 1e-4 for _, c in days[:k - 1]):
+    if not quoted or any(c and abs(c / quoted - 1) < 1e-4 for _, c in days[:k if absent else k - 1]):
         return None
     return quoted
+
+
+def prior_session(at):
+    """The New York date of the NYSE session before the one a price stamped `at` belongs to."""
+    return nyse.prev_trading_day(datetime.fromtimestamp(at, NY).date())
 
 
 def settle(ch, days, us_session=False):
@@ -70,7 +75,7 @@ def settle(ch, days, us_session=False):
         price, at = ch["c"][-1], ch["t"][-1]
     if price is None or not at:
         return price, at, None
-    expect = nyse.prev_trading_day(datetime.fromtimestamp(at, NY).date()) if us_session else None
+    expect = prior_session(at) if us_session else None
     return price, at, prev_close(days, at, m.get("chartPreviousClose") or m.get("previousClose"), expect)
 
 
@@ -97,7 +102,7 @@ def spark(symbols, priced_only=False):
     out = {}
     for sym, (closes, times, quoted, live, _) in now.items():
         px, at = live[0] or (closes[-1] if closes else None), live[1] or (times[-1] if times else None)
-        prev = prev_close(week[sym][4], at, quoted) if px and at and sym in week else None
+        prev = prev_close(week[sym][4], at, quoted, prior_session(at)) if px and at and sym in week else None
         if prev or (priced_only and px):
             out[sym] = {"price": r(px, 4), "prev": r(prev, 4), "pct": r((px - prev) / prev * 100, 3) if prev else None}
     if not out:

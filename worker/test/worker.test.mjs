@@ -253,7 +253,7 @@ globalThis.caches = { default: { async match() { return undefined; }, async put(
 
 test("part=lite: one Yahoo call, small answer, measured against the prior day's bar", async () => {
   const calls = [];
-  const day = 86400, now = 1764600000;
+  const day = 86400, now = 1764772800;   // a Wednesday, so the bars before it are trading days
   globalThis.fetch = async (url) => {
     calls.push(String(url));
     return new Response(JSON.stringify({ chart: { result: [{ meta: { regularMarketPrice: 101.5, chartPreviousClose: 90, regularMarketTime: now,

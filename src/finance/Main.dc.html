@@ -437,7 +437,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <details class="q-picker">
 <summary>Recent and tracked companies</summary>
 <sc-if value="{{hasRecent}}" hint-placeholder-val="{{ false }}"><nav aria-label="Recently viewed"><b>Recently viewed</b><sc-for list="{{recent}}" as="rc" hint-placeholder-count="5"><a href="{{rc.href}}">{{rc.t}}</a></sc-for></nav></sc-if>
-<nav aria-label="Tracked tickers"><b title="{{pickerTip}}">{{pickerHead}}</b><sc-for list="{{picker}}" as="pk" hint-placeholder-count="12"><a href="{{pk.href}}">{{pk.t}} <span style="color: {{pk.color}}">{{pk.chg}}</span></a></sc-for></nav>
+<nav aria-label="Tracked tickers"><b title="{{pickerTip}}">{{pickerHead}}</b><sc-for list="{{picker}}" as="pk" hint-placeholder-count="12"><a href="{{pk.href}}" style="min-width: 44px">{{pk.t}} <span style="color: {{pk.color}}">{{pk.chg}}</span></a></sc-for></nav>
 </details>
 </sc-if>
 

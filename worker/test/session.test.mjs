@@ -33,6 +33,15 @@ test("over a weekend or holiday Friday's move stays Friday's; a missing session 
   assert.equal(prevClose([bars[0], [at("2026-12-29T09:30"), 1]], at("2026-12-29T10:00"), 7000, 6), null);
   assert.equal(prevClose([], at("2026-12-22T16:00"), 7301.33), null);
 });
+test("a day missing from the daily bars is not skipped over", () => {
+  // Dec 23, 2026: no Dec 22 bar for any stock, and CDNS +0.3% was shown as -13.6%
+  const b = [[at("2026-12-18T09:30"), 324.33], [at("2026-12-21T09:30"), 322.41], [at("2026-12-23T09:30"), 278.68]];
+  assert.equal(prevClose(b, at("2026-12-23T16:00"), 277.71, 6), 277.71);
+  assert.equal(prevClose(b, at("2026-12-23T16:00"), 322.41, 6), null, "Monday's close is not Tuesday's");
+  assert.equal(prevClose(b, at("2026-12-23T16:00"), null, 6), null);
+  const h = [[at("2026-12-24T09:30"), 10], [at("2026-12-28T09:30"), 11]];
+  assert.equal(prevClose(h, at("2026-12-28T16:00"), null, 6), 10, "over Christmas and a weekend the prior session is Thursday");
+});
 test("futures: today's live bar is not its own comparison", () => {
   const b = [[at("2026-12-21T00:00"), 3635.9], [at("2026-12-22T00:00"), 3607.3], [at("2026-12-22T23:13"), 3608.8]];
   assert.equal(prevClose(b, at("2026-12-22T23:13"), 3607.3), 3607.3);

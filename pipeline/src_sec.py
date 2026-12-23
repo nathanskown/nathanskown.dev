@@ -475,10 +475,20 @@ def sector_of(code):
 # ---------------- results filings of one day ----------------
 def results_filed(day):
     """{cik: accession} of every 8-K with item 2.02 (results of operations) filed on a day, from EDGAR full-text search."""
-    out, start = {}, 0
+    out, start, misses = {}, 0, 0
     while start < 1000:
-        j = get("https://efts.sec.gov/LATEST/search-index",
-                params={"q": '"results of operations"', "forms": "8-K", "startdt": day, "enddt": day, "from": start})
+        # the search fails on some pages at random (HTTP 500, seen Dec 23, 2026); the same filings come back when the
+        # page starts a little earlier, so step back over ground already covered
+        at = max(0, start - 15 * misses)
+        try:
+            j = get("https://efts.sec.gov/LATEST/search-index", tries=1,
+                    params={"q": '"results of operations"', "forms": "8-K", "startdt": day, "enddt": day, "from": at})
+        except Exception:
+            misses += 1
+            if misses > 5:
+                raise
+            continue
+        start, misses = at, 0
         hits = (j.get("hits") or {}).get("hits") or []
         for h in hits:
             src = h.get("_source") or {}

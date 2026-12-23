@@ -145,7 +145,7 @@ Stale numbers shown as current are the most common way this site is wrong. These
 - **When a source fails**, keep the last good value with its real date. Never re-date old data, never guess.
 - **Check it**: run `python3 tools/check_freshness.py` (`/check-data`) after changing finance pages, `pipeline/` or
   a workflow, and before every `/ship`. Anything STALE blocks shipping unless the owner says to go ahead.
-  The NYSE holiday list (`pipeline/nyse.py`, copied in `assets/dc-runtime.js`) covers 2026-2028; extend it each December.
+  The NYSE holiday list (`pipeline/nyse.py`, copied in `assets/dc-runtime.js` and `worker/nyse.js`) covers 2026-2028; extend it each December.
 
 ## Must never appear
 On any page:

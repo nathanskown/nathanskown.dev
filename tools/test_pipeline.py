@@ -90,6 +90,8 @@ def test_holiday_lists_match():
     hol = set(re.findall(r"'(\d{4}-\d{2}-\d{2})'", block[:block.index("early:")]))
     early = set(re.findall(r"'(\d{4}-\d{2}-\d{2})'", block[block.index("early:"):]))
     check(hol == set(nyse.HOLIDAYS) and early == set(nyse.EARLY_CLOSE), "page clock holidays match pipeline/nyse.py")
+    js = (Path(__file__).resolve().parent.parent / "worker" / "nyse.js").read_text()
+    check(set(re.findall(r'"(\d{4}-\d{2}-\d{2})"', js)) == set(nyse.HOLIDAYS), "worker/nyse.js holidays match pipeline/nyse.py")
     check(set(jobs.HOLIDAYS) == set(nyse.HOLIDAYS) and set(jobs.EARLY_CLOSE) == set(nyse.EARLY_CLOSE),
           "the data bots read the same holiday list")
 
@@ -275,6 +277,45 @@ def test_market_sessions():
     check(jobs.keep_newer({**new, "time": at("2026-12-23T09:35")}, old)["price"] == 7315.88, "a new session's price replaces it")
     after = [(at("2026-11-25T09:30"), 10.0), (at("2026-11-27T09:30"), 11.0)]
     check(mk.prev_close(after, at("2026-11-27T13:00"), None, nyse.prev_trading_day(datetime(2026, 11, 27).date())) == 10.0, "after a holiday and on an early close")
+
+
+def test_missing_session():
+    """Dec 23, 2026: Yahoo's daily bars had no Dec 22 for any stock, and two-day moves were shown as one day's."""
+    from pipeline import src_market as mk, src_screen as sc
+    at = lambda s: int(datetime.fromisoformat(s + "-05:00").timestamp())  # noqa: E731
+    days, now = [(at("2026-12-18T09:30"), 324.33), (at("2026-12-21T09:30"), 322.41), (at("2026-12-23T09:30"), 278.68)], at("2026-12-23T16:00")
+    prior = mk.prior_session(now)
+    check(mk.prev_close(days, now, 277.71, prior) == 277.71, "an absent session uses the quoted close")
+    check(mk.prev_close(days, now, 322.41, prior) is None and mk.prev_close(days, now, None, prior) is None, "never the session before it")
+    hist = {s: ([x for _, x in days], [t for t, _ in days]) for s in ("CDNS", "XXX")}
+    hist["OK"] = ([1.0, 2.0], [at("2026-12-22T09:30"), now])
+    asked = []
+    blank = sc.fill_prior_close(hist, lambda syms: asked.extend(syms) or {"CDNS": {"prev": 277.71}})
+    check(asked == ["CDNS", "XXX"] and blank == {"XXX"}, "only stocks with a gap are looked up; one with no answer is left blank")
+    check(sc.price_features(*hist["CDNS"])["d1"] == 0.35 and len(hist["OK"][0]) == 2, "the screener's 1-day change is one day")
+
+
+def test_results_search_retries():
+    """The SEC search fails on some pages at random; the day is still read in full, and a real outage still raises."""
+    from unittest.mock import patch
+    from pipeline import src_sec as sec
+    docs = [{"_source": {"items": ["2.02"], "ciks": [str(i)], "adsh": str(i)}} for i in range(269)]
+
+    def reply(url, params=None, **kw):
+        if params["from"] == 200:
+            raise RuntimeError("HTTP 500")
+        return {"hits": {"total": {"value": 269}, "hits": docs[params["from"]:params["from"] + 100]}}
+
+    def down(*a, **k):
+        raise RuntimeError("HTTP 500")
+    with patch.object(sec, "get", reply):
+        check(len(sec.results_filed("2026-02-24")) == 269, "a failed page is read from a little earlier")
+    with patch.object(sec, "get", down):
+        try:
+            sec.results_filed("2026-02-24")
+            check(False, "an outage raises")
+        except RuntimeError:
+            check(True, "an outage raises")
 
 
 def test_spark_movers():
@@ -556,6 +597,6 @@ if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed):
+              test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed):
         t()
     print("all pipeline tests passed")

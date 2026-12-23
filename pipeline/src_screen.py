@@ -1,7 +1,7 @@
 """Stock screener data: one-year price history (Yahoo spark, 20 symbols per call) and company fundamentals
 from the SEC's XBRL "frames" API, which returns one concept for every filer in a single call
 (about 40 calls cover the whole market instead of thousands of per-company requests)."""
-from datetime import date
+from datetime import date, datetime
 
 from .net import get, r
 from .src_market import YAHOO
@@ -157,6 +157,26 @@ def spark_year(symbols):
     if not out:
         raise RuntimeError("spark returned no one-year history")
     return out, fails
+
+
+def fill_prior_close(hist, moves):
+    """Yahoo's daily history sometimes lacks the session before the latest one (seen Dec 23, 2026: every stock), which
+    turns a two-day move into the 1-day change. Put the close back from moves (symbols -> {sym: {"prev": x}}, the
+    batch quotes); a stock whose close can't be found is returned, so its 1-day change is left blank."""
+    from .src_market import NY, prior_session
+    day = lambda t: datetime.fromtimestamp(t, NY).date()  # noqa: E731
+    gaps = [s for s, (c, t) in hist.items() if len(t) > 1 and t[-1] and t[-2] and day(t[-2]) < prior_session(t[-1])]
+    found = moves(gaps) if gaps else {}
+    blank = set()
+    for s in gaps:
+        c, t = hist[s]
+        prev = (found.get(s) or {}).get("prev")
+        if prev:
+            at = int(datetime.combine(prior_session(t[-1]), datetime.min.time(), NY).timestamp()) + 34200
+            hist[s] = (c[:-1] + [prev, c[-1]], t[:-1] + [at, t[-1]])
+        else:
+            blank.add(s)
+    return blank
 
 
 def price_features(closes, stamps):
