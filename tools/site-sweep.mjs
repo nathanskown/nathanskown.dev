@@ -48,9 +48,11 @@ function inspect({ path, phone, classic }) {
   if (document.documentElement.scrollWidth > innerWidth) out.push(`scrolls sideways: ${document.documentElement.scrollWidth}px wide`);
 
   const wip = path.startsWith("/wip/");
-  const links = document.querySelectorAll('a[href*="/wip"]').length;
+  // The Games section is allowed Dingers and Zombie Tower (owner's exception, see CLAUDE.md).
+  const games = path.startsWith("/music/");
+  const links = document.querySelectorAll('a[href*="/wip"]' + (games ? ':not([href="/wip/dingers/"],[href="/wip/zombie-tower/"])' : "")).length;
   if (path === "/" ? links !== 1 : !wip && links) out.push(`${links} links to unfinished projects`);
-  const project = !wip && text.match(/Dingers|Zombie Tower|Redrawn|Breach\b|Please Hold|walk-off/i);
+  const project = !wip && text.match(games ? /Redrawn|Breach\b|Please Hold/i : /Dingers|Zombie Tower|Redrawn|Breach\b|Please Hold|walk-off/i);
   if (project) out.push(`names an unfinished project: ${project[0]}`);
   const bets = text.match(/market-informed|Draft ?Kings|sportsbook|closing (?:total|line|price)|betting line|Your line|no-vig|Vs\. the close/gi);
   if (bets && !path.startsWith("/finance/")) out.push(`betting words: ${[...new Set(bets)].join(", ")}`);
