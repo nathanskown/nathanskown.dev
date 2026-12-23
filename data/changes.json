@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-23T22:55:12+00:00",
+ "updated": "2026-12-23T23:01:13+00:00",
  "items": [
+  {
+   "at": "2026-12-23T23:00:22+00:00",
+   "msg": "Tidy the new team, scores and arcade features"
+  },
+  {
+   "at": "2026-12-23T22:55:18+00:00",
+   "msg": "Fill short call lists from the wider sector"
+  },
   {
    "at": "2026-12-23T22:54:01+00:00",
    "msg": "Consolidate My Arcade, add inline game flow and personalize team pages"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-23T08:35:21+00:00",
    "msg": "Remove betting-market content"
-  },
-  {
-   "at": "2026-12-23T08:35:20+00:00",
-   "msg": "Keep WIP projects only under /wip/"
-  },
-  {
-   "at": "2026-12-23T08:01:29+00:00",
-   "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
   }
  ]
 }
