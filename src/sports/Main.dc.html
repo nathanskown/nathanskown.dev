@@ -63,6 +63,12 @@
 <p class="meta">{{dateLine}}</p></div>
 <sports-orbit></sports-orbit>
 </section>
+<sc-if value="{{landing}}" hint-placeholder-val="{{ true }}">
+<aside class="s-digest" id="digest" aria-label="Email sign-up">
+<p><strong>Detroit + MSU Morning Digest</strong><span> A free sports email at 5:15 AM Central, every day.</span></p>
+<a href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest." aria-label="Subscribe to the Detroit + MSU Morning Digest by email">Subscribe</a>
+</aside>
+</sc-if>
 <div class="s-tools">
 <div class="s-seg">
 <select aria-label="Day" onChange="{{onDay}}"><sc-for list="{{dayOpts}}" as="d" hint-placeholder-count="3"><option value="{{d.v}}" selected="{{d.sel}}">{{d.t}}</option></sc-for></select>
@@ -161,13 +167,6 @@
 <sc-if value="{{B.more}}" hint-placeholder-val="{{false}}"><button type="button" class="s-tab" style="margin-top: 10px" onClick="{{B.showAll}}">{{B.moreLabel}}</button></sc-if>
 </div>
 </section>
-<sc-if value="{{B.digest}}" hint-placeholder-val="{{ false }}">
-<section class="s-digest" id="digest" aria-labelledby="digest-h">
-<div><h2 id="digest-h">Detroit + MSU Morning Digest</h2>
-<p>News, injuries, standings and matchups in one free email, every morning at 5:15 AM Central. Reply UNSUBSCRIBE to leave.</p></div>
-<a class="s-digest-go" href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest.">Subscribe by email</a>
-</section>
-</sc-if>
 </sc-for>
 <p class="s-note" style="margin: 0">"House" is this site's own model: a win chance, not a sportsbook line or a pick. How it compares with closing sportsbook prices: <a href="/under-the-hood/">Under the Hood</a> · <a href="/sports/track-record/">Track record</a></p>
 </div>
@@ -491,8 +490,6 @@ class Component extends DCLogic {
     boards.forEach(function (B, i) { B._i = i; B._has = B.games && B.games.length ? 1 : 0; B._live = B.games && B.games.some(function (g) { return g.live; }) ? 1 : 0; });
     boards.sort(function (x, y) { return (y._has - x._has) || (y._live - x._live) || (x._i - y._i); });
     if (all && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
-    /* the email sign-up sits after the first league, so the first score stays near the top on a phone */
-    if (boards.length && document.documentElement.classList.contains('modern')) boards[0].digest = true;
 
     // power ratings sidebar
     var plg = S.lg !== 'all' && SD.LEAGUES[S.lg].teams ? S.lg : 'nfl', pm = S.models[plg];
@@ -550,7 +547,7 @@ class Component extends DCLogic {
       toggleFollow: function () { self.setState({ fOpen: !S.fOpen }); if (!S.fOpen) setTimeout(function () { var i = document.getElementById('teamAdd'); if (i) i.focus(); }, 60); },
       emptyFollow: document.documentElement.classList.contains('modern') ? 'Search for a team to pin its scores here.' : "You’re not following any teams yet. Search above to add one. Each one gets a daily briefing here: last result, next game with the house's odds, record, form and rating rank. Its games are highlighted below.",
       favs: favs, followHint: this.hint(idx), q: S.q, onQ: function (e) { self.setState({ q: e.target.value }); }, results: results, hasResults: results.length > 0, noMatch: q.length >= 2 && !results.length && !!S.index,
-      strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, wkNav: wkNav, boards: boards, power: power, browse: browse, mc: mc,
+      strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, wkNav: wkNav, landing: S.lg === 'all', boards: boards, power: power, browse: browse, mc: mc,
       dayLine: dl + (W ? ' (US Eastern dates)' : ' (US Eastern game day)') + ' · Times in ' + window.TZL + (liveN ? ' · ' + liveN + ' live now' : ''),
       slateLabel: W ? wl : SD.gameDay(SD.etToday(day)) + ' ET', hasLive: liveN > 0,
       statusCls: S.loaded ? '' : 'is-loading', statusTag: !S.loaded ? 'LOADING…' : (function () {
