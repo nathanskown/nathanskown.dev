@@ -192,6 +192,14 @@ def build_page(path, cfg, props, title, section="", route=""):
         scripts += '<script src="/assets/market-skyline.js"></script>\n'
     if section == "sports" and not route:
         scripts += '<script src="/assets/sports-orbit.js"></script>\n'
+    # Interactive extras, Light and Dark only (assets/page-extra.js runs them after the page draws)
+    extra = {
+        ("finance", ""): ["desk"], ("finance", "ir"): ["ownership-explorer"], ("finance", "quote"): ["annotations"],
+        ("sports", ""): ["nfl-race", "scoreboard"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
+        ("sports", "simulator"): ["matchup"], ("sports", "odds"): ["nfl-race", "scenarios"],
+    }.get((section, route.split("/")[0]), [])
+    if extra:
+        scripts += "".join(f'<script src="/assets/{name}.js"></script>\n' for name in ["page-extra", *extra])
     desc = PAGE_DESC.get((section, route), cfg.get("desc", ""))
     url = f"{SITE}/{section}/" + (f"{route}/" if route else "")
     if route.startswith("team/") and "lg" in props:  # old short team URLs: the one canonical address is the query-string one
@@ -251,7 +259,7 @@ def build_page(path, cfg, props, title, section="", route=""):
 <script src="/assets/dc-runtime.js"></script>
 {scripts}<script>
 {m.group(2).strip()}
-DC.mount(Component, {json.dumps(defaults)});
+{("if (document.documentElement.classList.contains('modern') && window.enhancePage) enhancePage(Component);" if extra else "")}DC.mount(Component, {json.dumps(defaults)});
 </script>
 </body>
 </html>

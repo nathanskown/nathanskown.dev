@@ -118,6 +118,7 @@
 </div>
 </section>
 
+<div class="modern-only" data-extra="pick"></div>
 <section class="t-panel" aria-label="House projection">
 <div class="t-ph"><h2>House projection</h2><span><button type="button" class="s-share" onClick="{{shareGo}}">⇪ Share card</button> <a class="dim" href="Methodology.dc.html">Method →</a></span></div>
 <sc-if value="{{shareMsg}}" hint-placeholder-val="{{false}}"><p class="s-note" role="status" style="margin: 8px 14px 0">{{shareMsg}}</p></sc-if>
@@ -451,6 +452,7 @@ class Component extends DCLogic {
     if (fz && String(fz[0]) === String(H.id) && String(fz[1]) === String(A.id)) {
       p = { pHome: fz[2], pAway: 1 - fz[2], margin: fz[3], hfa: null, ctx: null, qb: null, frozen: fz[4] || '' };
     } else if (!pre && p) { fz = null; rerun = true; }
+    this.pickData = { g: g, A: A, H: H, p: rerun ? null : p, frozen: !!fz, lg: lg, id: String(this.gid), ok: enough(MA) && enough(MH), paint: window.Extra ? { a: Extra.paint(acolor), h: Extra.paint(color) } : {} };
     var frozenNote = function () { return 'The house’s pre-game forecast, frozen at the start and logged on the track record' + (p.frozen ? ' (last refreshed ' + SD.gameDay(p.frozen) + ' ' + F.time(p.frozen) + ' ' + window.TZL + ')' : '') + '.'; };
     var rerunNote = 'Rerun after the game: this game has no logged pre-game forecast, so these are today’s house ratings, which already include its result. Not the pre-game forecast.';
     var lp = p && g.state === 'in' ? SD.liveProb(m, lg, g, p) : null;

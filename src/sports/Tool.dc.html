@@ -108,7 +108,8 @@
 <label><span class="t-th">Home team</span><select class="s-input" onChange="{{sim.onHome}}"><sc-for list="{{sim.optsH}}" as="o" hint-placeholder-count="4"><option value="{{o.id}}" selected="{{o.sel}}">{{o.name}}</option></sc-for></select></label>
 <label style="display: flex; gap: 8px; align-items: center; min-height: 44px"><input type="checkbox" onChange="{{sim.onNeutral}}" checked="{{sim.neutral}}"> Neutral site</label>
 </div>
-<sc-if value="{{sim.has}}" hint-placeholder-val="{{true}}">
+<div class="modern-only" data-extra="sim"></div>
+<sc-if value="{{sim.shown}}" hint-placeholder-val="{{true}}">
 <div class="s-grid" style="margin-top: 14px">
 <div class="s-stat"><div class="k">{{sim.aName}}</div><div class="v">{{sim.aP}}</div><div class="s">win probability</div></div>
 <div class="s-stat"><div class="k">{{sim.hName}}</div><div class="v">{{sim.hP}}</div><div class="s">win probability</div></div>
@@ -127,6 +128,7 @@
 <section class="t-panel" aria-label="Playoff odds">
 <div class="t-ph"><h2>{{odds.title}}</h2><span class="dim">{{odds.sub}}</span></div>
 <div class="t-pb">
+<div class="modern-only" data-extra="lab"></div>
 <sc-if value="{{odds.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{odds.noneText}}</div></sc-if>
 <sc-if value="{{fold}}" hint-placeholder-val="{{false}}"><div class="s-fold">
 <div class="s-fold-h" aria-hidden="true"><span>Team</span><span>{{odds.fk}}</span></div>
@@ -571,9 +573,14 @@ class Component extends DCLogic {
           sim.foot = 'Ratings: ' + sim.aName + ' ' + A.rating.toFixed(1) + ', ' + sim.hName + ' ' + H.rating.toFixed(1) + ' (' + m.unit + ' vs. average). σ = ' + sEff.toFixed(1) + (Math.abs(sEff - m.sigma) > 0.05 ? ' (league ' + Number(m.sigma).toFixed(1) + ', widened while ratings are uncertain)' : '') + '. ' + m.basis;
         } else sim.foot = 'One of these teams has not played enough games for a fair rating yet (needs ' + m.minGp + ').';
       } else sim.foot = 'Pick two different teams.';
+      // Light and Dark: the reveal card shows the matchup first, and the full figures follow once it has been run
+      var ran = S.simRun === a + '|' + h;
+      this.duel = { ok: sim.has, a: a, h: h, idx: idx, lg: lg, p: p, neutral: !!S.simN, run: ran };
+      sim.shown = sim.has && (ran || !document.documentElement.classList.contains('modern'));
       out.sim = sim;
     }
     if (key === 'Odds') {
+      this.lab = { lg: lg, m: m, index: S.index };
       var o = { acc: false, title: SD.LEAGUES[lg].label + ' playoff odds', sub: m && m.season ? [SD.seasonTag(lg, m), SD.ratingsAsOf(m, (S.status || {}).updated)].filter(Boolean).join(' · ') : '', cols: [], rows: [], none: false, noneText: '', note: '' };
       if (!m) { o.none = true; o.noneText = 'Loading…'; }
       else if (!m.odds) { o.none = true; o.noneText = 'Simulations are not available right now: ' + (m.oddsBasis || 'not run') + '.'; }

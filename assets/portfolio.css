@@ -78,7 +78,7 @@ html{scroll-padding:12px}
 }
 @media(prefers-reduced-motion:no-preference){
  html.modern:not(.motion-off) #portfolio .projects canvas{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
- html.modern:not(.motion-off) #portfolio .projects a:is(:hover,:focus-visible,:active) canvas{transform:scale(1.05)}
+ html.modern:not(.motion-off) #portfolio .projects a.open canvas{transform:scale(1.04)}
 }
 @media(prefers-reduced-motion:reduce){#portfolio *{transition:none!important}}
 @media(forced-colors:active){
@@ -89,3 +89,91 @@ html{scroll-padding:12px}
  #root .nk-title{flex-wrap:wrap;padding-block:6px}
  #root .nk-title .nk-live{flex-basis:100%;order:5}
 }
+#portfolio .wave canvas{cursor:grab;touch-action:pan-y pinch-zoom;pointer-events:auto;user-select:none;-webkit-user-select:none;left:0;width:100%;top:-4%;height:99%}
+#portfolio .wave canvas.held{cursor:grabbing}
+#portfolio .wave .guide{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap;pointer-events:none}
+#portfolio .guide svg{color:var(--accent)}
+@media(max-width:760px){#portfolio .wave{height:clamp(244px,70vw,320px);margin:18px auto 4px}#portfolio .wave canvas{height:92%;top:0}#portfolio .wave .guide{bottom:8px}}
+#portfolio .projects a{transition:box-shadow .2s}
+#portfolio .projects a.open{box-shadow:inset 0 0 0 1.5px var(--art)}
+#portfolio .projects a.open:after{transform:rotate(-45deg)}
+#portfolio .projects a:after{transform-origin:center}
+#portfolio .projects a.open canvas{transform:none}
+html.motion-off #portfolio .projects a,html.motion-off #portfolio .projects a:after{transition:none}
+
+#portfolio .today{
+ display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:clamp(18px,3vw,50px);
+ border-block:1px solid var(--rule);padding:13px 0;scroll-margin-top:20px
+}
+#portfolio .today + .work{border-top:0}
+#portfolio .today h2{font:680 17px/var(--lh-snug) var(--sans);letter-spacing:-.035em}
+#portfolio .today time{display:block;font:500 12px/var(--lh-body) var(--sans);color:var(--muted);margin-top:3px}
+#portfolio .today-list{display:grid;min-width:0;border-left:1px solid var(--rule);padding-left:clamp(16px,3vw,48px)}
+#portfolio .today-list a{
+ grid-area:1/1;display:grid;grid-template-columns:clamp(58px,6.8vw,96px) 1fr auto;align-items:center;
+ gap:clamp(14px,2vw,30px);min-height:48px;visibility:hidden;opacity:0;
+}
+#portfolio .today-list a.current{visibility:visible;opacity:1}
+#portfolio .today-list a:nth-child(1){--tone:#186142}
+#portfolio .today-list a:nth-child(2){--tone:#a33c18}
+#portfolio .today-list a:nth-child(3){--tone:var(--accent)}
+[data-home=dark] #portfolio .today-list a:nth-child(1){--tone:#c1ed98}
+[data-home=dark] #portfolio .today-list a:nth-child(2){--tone:#ffb38d}
+#portfolio .today svg{display:block;width:100%;color:var(--tone)}
+#portfolio .today-copy{font-size:16px;line-height:var(--lh-snug);letter-spacing:-.012em}
+#portfolio .today-copy b{font-weight:670}
+#portfolio .today-link{color:var(--tone);font-size:14px;font-weight:620;white-space:nowrap}
+#portfolio .today-list a:hover .today-link{text-decoration:underline;text-underline-offset:4px}
+#portfolio .today-nav{display:flex;align-items:center;gap:4px}
+#portfolio .today-nav output{color:var(--muted);font:500 13px/var(--lh-body) var(--sans);font-variant-numeric:tabular-nums;margin-right:8px}
+#portfolio .today-nav button{border:0;background:transparent;color:var(--ink);width:44px;height:44px;display:grid;place-items:center;cursor:pointer;padding:0;border-radius:50%}
+#portfolio .today-nav button svg{width:18px}
+#portfolio .today-nav button:hover{background:var(--wash);color:var(--accent)}
+@keyframes highlightIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off) #portfolio .today-list a.current{animation:highlightIn .32s ease-out}
+}
+@media(max-width:1000px){
+ #portfolio .today-list a{grid-template-columns:64px 1fr;gap:4px 18px}
+ #portfolio .today-list svg{grid-row:1/3}
+ #portfolio .today-copy{font-size:15px}
+}
+@media(max-width:760px){
+ #portfolio .today{grid-template-columns:1fr auto;gap:6px 4px;padding:7px 0 14px}
+ #portfolio .today-list{grid-column:1/-1;grid-row:2;border:0;padding:0}
+ #portfolio .today-list a{grid-template-columns:clamp(52px,17vw,76px) 1fr;gap:5px 16px}
+ #portfolio .today-nav{gap:0;margin-right:-8px}
+ #portfolio .today-nav output{font-size:12px;margin-right:3px}
+ #portfolio .today h2{font-size:16px}
+ #portfolio .today + .work{padding-top:22px}
+}
+
+#portfolio #resume{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:25px;
+ width:min(100%,390px);padding:10px 6px 10px 0;border-top:1px solid var(--rule);
+ --tone:var(--accent);--wash-icon:var(--wash)
+}
+#portfolio #resume[hidden]{display:none}
+#portfolio #resume[data-area=sports]{--tone:#8a3110;--wash-icon:#ffdac4}
+#portfolio #resume[data-area=markets]{--tone:#205a32;--wash-icon:#def4be}
+[data-home=dark] #portfolio #resume[data-area=sports]{--tone:#ffb58f;--wash-icon:#47291b}
+[data-home=dark] #portfolio #resume[data-area=markets]{--tone:#caf399;--wash-icon:#183b2a}
+#portfolio #resume a{display:flex;flex:1;align-items:center;gap:12px;line-height:var(--lh-snug);min-height:46px}
+#portfolio #resume a>svg{flex:none;width:44px;height:44px;padding:3px;border-radius:50%;color:var(--tone);background:var(--wash-icon)}
+#portfolio #resume .eyeline{display:block;font:500 13px/var(--lh-body) var(--sans);color:var(--muted)}
+#portfolio #resume strong{font-weight:650;letter-spacing:-.02em}
+#portfolio #resume .forward{display:inline-block;margin-left:6px;color:var(--tone)}
+#portfolio #resume a:hover strong{color:var(--tone);text-decoration:underline;text-underline-offset:3px}
+#portfolio #resume button{width:44px;height:44px;border:none;border-radius:50%;cursor:pointer;color:var(--muted);background:transparent;display:grid;place-items:center}
+#portfolio #resume button:hover{background:var(--wash);color:var(--accent)}
+@media(max-width:760px){
+ #portfolio #resume{margin:18px 0 0;padding:12px 0 0;width:100%}
+ #portfolio #resume a{font-size:15px;gap:10px}
+}
+
+#portfolio .waterfront{width:100vw;margin:clamp(-54px,-3vw,-28px) calc(50% - 50vw) 0;position:relative;z-index:0;pointer-events:none;height:clamp(126px,11.8vw,194px)}
+#portfolio .waterfront canvas{width:100%;height:100%}
+#portfolio .portrait{position:relative;z-index:1}
+#portfolio .today{border-top:0}
+
+@media(max-width:760px){#portfolio .waterfront{height:112px;margin-top:-20px}}

@@ -228,5 +228,22 @@ window.NSKN = (() => {
     box.showModal();
   }
   const exit=()=>choose(read('nskn.modern')||'system');
-  return {navigation,picker,footer,edges,tables,icon,exit,motion,help,pages,page,search,searchButton,searchKey:mac?'⌘K':'Ctrl K'};
+  // "Pick up where you left off" on the homepage: the last Markets, Sports or Games page, kept only in this browser for 7 days.
+  function recent(forget){
+    try{
+      if(forget===true){localStorage.removeItem('nskn.recent');return null;}
+      const v=JSON.parse(localStorage.getItem('nskn.recent')),age=Date.now()-v.at;
+      if(/^\/(finance|sports|music)\//.test(v.url)&&v.title&&age>=0&&age<6048e5) return {url:v.url,title:String(v.title).slice(0,80)};
+    }catch{}
+    return null;
+  }
+  window.addEventListener('pagehide',()=>{
+    if(!/^\/(finance|sports|music)\//.test(location.pathname)) return;
+    const q=new URL(location.href).searchParams,keep=new URLSearchParams();
+    for(const k of ['sym','lg','id']) if(q.get(k)) keep.set(k,q.get(k));
+    const known=pages.find(p=>p[0]===location.pathname),sym=(q.get('sym')||'').toUpperCase();
+    const title=sym&&known?sym+' · '+known[1]:known&&!q.get('id')?known[1]:document.title.split(' · ')[0];
+    try{localStorage.setItem('nskn.recent',JSON.stringify({url:location.pathname+(keep.size?'?'+keep:''),title,at:Date.now()}));}catch{}
+  });
+  return {navigation,picker,footer,recent,edges,tables,icon,exit,motion,help,pages,page,search,searchButton,searchKey:mac?'⌘K':'Ctrl K'};
 })();

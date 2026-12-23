@@ -151,15 +151,16 @@
 <sc-if value="{{B.msg}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{B.msg}}</div></sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{B.games}}" as="g" hint-placeholder-count="6">
-<div class="{{g.cls}}" onClick="{{g.go}}">
+<div class="{{g.cls}}" data-game="{{g.eventId}}" onClick="{{g.go}}">
 <sc-if value="{{g.title}}" hint-placeholder-val="{{false}}"><div class="hi" style="font-size: var(--fs); margin-bottom: 4px">{{g.title}}</div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
-<div class="s-line" style="min-height: 32px"><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
+<div class="s-line" style="min-height: 32px"><sc-if value="{{r.star}}"><button type="button" class="modern-only link s-star" aria-label="{{r.caption}}" onClick="{{r.follow}}">{{r.star}}</button></sc-if><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
 </sc-for>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px">
 <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0"><span class="{{g.pill}}">{{g.status}}</span><sc-if value="{{g.sub}}" hint-placeholder-val="{{false}}"><span class="dim" style="font-size:var(--fs)">{{g.sub}}</span></sc-if></span>
 <sc-if value="{{g.href}}" hint-placeholder-val="{{true}}"><a class="s-go" href="{{g.href}}" aria-label="{{g.aria}}" style="width: auto; padding: 0 10px; height: 32px; font-size:var(--fs)">{{g.cta}} →</a></sc-if>
 </div>
+<div class="modern-only" data-extra="stakes"></div>
 <sc-if value="{{g.note}}" hint-placeholder-val="{{false}}"><div class="dim" style="font-size:var(--fs); margin-top: 6px">{{g.note}}<sc-if value="{{g.house}}" hint-placeholder-val="{{false}}"><span class="s-house">{{g.house}}</span></sc-if></div></sc-if>
 </div>
 </sc-for>
@@ -416,7 +417,7 @@ class Component extends DCLogic {
     var tc = function (t) { return 'background: ' + (t.color || '#18434c') + '; box-shadow: 0 0 0 1px ' + (t.alt || '#dcfcff') + '66, 0 0 10px ' + (t.color || '#18434c') + '88'; };
     var slate = [];
     var rankSt = { 'in': 0, pre: 1, post: 2 };
-    var boards = [], count = {};
+    var boards = [], count = {}, pinned=[];
     this.leaguesShown().forEach(function (lg) {
       var L = SD.LEAGUES[lg], b = S.boards[lg + ':' + slot], model = S.models[lg];
       var B = { name: L.label, sub: '', games: [], msg: '', more: false, moreLabel: '', showAll: function () { self.setState({ lg: lg }); history.replaceState(null, '', '?lg=' + lg); } };
@@ -465,14 +466,19 @@ class Component extends DCLogic {
           var row = function (t) {
             var won = e.done && t.winner, lost = e.done && !t.winner && (e.away.winner || e.home.winner);
             var lg2 = info[lg + ':' + t.id] || {};
-            return { name: (lg.indexOf('ncaa') === 0 ? (t.loc || t.short) : t.short), rank: t.rank || '', rec: pre ? t.record : '', logo: lg2.logo || '', href: t.href || '#',
+            var active=!!followed[lg+':'+t.id];
+            return { star: active?'★':'☆', caption:(active?'Unfollow ':'Follow ')+t.short,
+              follow:function(ev){ev.stopPropagation();var f={lg:lg,id:String(t.id),name:lg2.name||t.name||t.short};
+                self.saveFollows(active?S.follows.filter(function(x){return x.lg!==lg||String(x.id)!==f.id}):S.follows.concat([f]));
+                if(!active)self.loadFollow(f);
+              }, name: (lg.indexOf('ncaa') === 0 ? (t.loc || t.short) : t.short), rank: t.rank || '', rec: pre ? t.record : '', logo: lg2.logo || '', href: t.href || '#',
               style: won ? 'color: var(--wh); font-weight: 600' : lost ? 'color: var(--dim2)' : '', score: pre ? '' : t.score, tc: tc(t),
               scoreStyle: won ? 'color: var(--wh); text-shadow: 0 0 12px rgba(255,255,255,.4)' : lost ? 'color: var(--dim2)' : 'color: var(--hi)' };
           };
           cards.push({ title: '', rows: [row(e.away), row(e.home)],
             status: pre ? SD.startTime(e.start, e.tbd) : e.detail, sub: pre ? [day !== 0 || W ? SD.gameDay(e.start) : '', e.tv].filter(Boolean).join(' · ') : (W ? SD.gameDay(e.start) : ''),
             stStyle: stStyle(e.state), pill: pill(e.state), cls: cardCls(e.state, fol) + (e.href ? ' is-go' : ''), href: e.href, go: function (ev) { if (!e.href || (ev && ev.target && ev.target.closest && ev.target.closest('a, button'))) return; location.href = e.href; }, cta: pre ? 'Preview' : (e.state === 'in' ? 'Live' : 'Box'), aria: (pre ? 'Preview' : (e.state === 'in' ? 'Live' : 'Box')) + ' → ' + e.away.name + ' at ' + e.home.name, note: note, house: house,
-            live: e.state === 'in', st: e.state, start: e.start, fol: fol });
+            eventId:e.id,league:lg,live: e.state === 'in', st: e.state, start: e.start, fol: fol });
         });
       }
       cards.sort(W ? function (a, b) { return a.start < b.start ? -1 : 1; } : function (a, b) { return ((b.fol ? 1 : 0) - (a.fol ? 1 : 0)) || (rankSt[a.st] - rankSt[b.st]) || (a.start < b.start ? -1 : 1); });
@@ -483,6 +489,14 @@ class Component extends DCLogic {
       B.sub = [nLive ? nLive + ' live' : '', cards.length ? cards.length + (L.kind === 'golf' ? (cards.length === 1 ? ' event' : ' events') : (L.kind === 'tennis' ? (cards.length === 1 ? ' match' : ' matches') : (cards.length === 1 ? ' game' : ' games'))) : '', b.week ? (lg === 'ncaaf' && (b.season || {}).type === 3 ? 'Bowl season' : 'Week ' + b.week) : ''].filter(Boolean).join(' · ');
       if (!cards.length && nAll) B.msg = 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[show] + ' ' + L.label + ' games right now.';
       else if (!cards.length) B.msg = 'No ' + L.label + ' ' + (L.kind === 'golf' ? 'events' : 'games') + ' ' + (W ? 'that week.' : day === 0 ? 'on the current slate.' : (day < 0 ? 'yesterday.' : 'tomorrow.'));
+      if(document.documentElement.classList.contains('modern')){
+        cards=cards.filter(function(c){
+          if(!c.fol)return true;
+          c.title=L.short;
+          pinned.push(c);return false;
+        });
+        if(!cards.length&&!B.msg)return;
+      }
       B.games = cards;
       // every league at once: the first few games of each, and one button for the rest
       var cap = document.documentElement.classList.contains('modern') && all ? 6 : 0;
@@ -496,6 +510,7 @@ class Component extends DCLogic {
     // leagues with games first (live ones ahead of the rest); empty leagues, which keep their next-game note, move below
     boards.forEach(function (B, i) { B._i = i; B._has = B.games && B.games.length ? 1 : 0; B._live = B.games && B.games.some(function (g) { return g.live; }) ? 1 : 0; });
     boards.sort(function (x, y) { return (y._has - x._has) || (y._live - x._live) || (x._i - y._i); });
+    if(pinned.length) boards.unshift({name:'Your teams',sub:'Following',games:pinned,msg:'',more:false});
     if (all && boards.length && document.documentElement.classList.contains('modern')) boards[0].digest = true;
     if (all && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
 

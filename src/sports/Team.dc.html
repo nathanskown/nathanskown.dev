@@ -150,6 +150,7 @@
 <section class="t-panel" aria-label="Standings">
 <div class="t-ph"><h2>{{st.title}}</h2><a class="dim" href="{{st.allHref}}">All {{t.lgLabel}} teams →</a></div>
 <div class="t-pb">
+<div class="modern-only" data-extra="rewind"></div>
 <sc-if value="{{st.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{st.noneText}}</div></sc-if>
 <sc-if value="{{st.has}}" hint-placeholder-val="{{true}}">
 <div class="s-scroll" tabindex="0">
@@ -306,6 +307,7 @@ class Component extends DCLogic {
     var group = null, row = null;
     ((S.standings || {}).groups || []).forEach(function (g) { g.teams.forEach(function (r) { if (r.id === id) { group = g; row = r; } }); });
 
+    this.rewind = { lg: lg, id: String(id), index: S.index, season: (S.standings || {}).season || (model || {}).season, order: group ? group.teams.map(function (r) { return String(r.id); }) : [] };
     var sign = function (v, d) { if (v === null || v === undefined || isNaN(v)) return '—'; var dd = d === undefined ? 1 : d, r = Math.abs(v).toFixed(dd); if (+r === 0) return r; return (v > 0 ? '+' : '−') + r; };
     var pct = function (p) { return p === null || p === undefined ? '—' : (p >= 0.995 ? '>99%' : p < 0.005 ? '<1%' : Math.round(p * 100) + '%'); };
     var unit = model ? model.unit : (L.unit || 'pts');

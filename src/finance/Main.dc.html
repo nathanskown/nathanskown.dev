@@ -256,6 +256,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span>{{yMax}}</span><span>{{yMid}}</span><span>{{yMin}}</span>
 </div>
 </div>
+<div class="modern-only" data-extra="events"></div>
 </section>
 
 <section aria-label="Key statistics">
@@ -676,6 +677,7 @@ class Component extends DCLogic {
         'Type any US-listed ticker or company name in the bar above. The quick picks across the top are the core watch list.' };
     if (!Q) return base;
     var ch = (Q.charts || {})[cur] || { t: [], c: [] };
+    this.eventRange=cur;
     var vals = ch.c || [];
     var mn = vals.length ? Math.min.apply(null, vals) : 0, mx = vals.length ? Math.max.apply(null, vals) : 1;
     var pad = (mx - mn) * 0.08 || 1; mn -= pad; mx += pad;
