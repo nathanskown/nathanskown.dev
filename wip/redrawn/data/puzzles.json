@@ -31,16 +31,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/abbey-road/03-watercolour.webp?v=9eefdb29",
-     "alt": "Watercolor: the scene in simple shapes."
-    },
-    {
      "id": "low-poly",
      "label": "Low-poly",
-     "src": "img/puzzles/abbey-road/04-low-poly.webp?v=ed667ca7",
-     "alt": "Low-poly: a rough version of the cover."
+     "src": "img/puzzles/abbey-road/03-low-poly.webp?v=ed667ca7",
+     "alt": "Low-poly: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/abbey-road/04-flat-poster.webp?v=67b65ed8",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -276,16 +276,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/led-zeppelin-iv/03-mosaic.webp?v=7133a08c",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/led-zeppelin-iv/03-flat-poster.webp?v=ce77f4d3",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/led-zeppelin-iv/04-low-poly.webp?v=ebac7ea1",
-     "alt": "Low-poly: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/led-zeppelin-iv/04-rough-painting.webp?v=33e18b2a",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -332,16 +332,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/rumours/03-low-poly.webp?v=d6979358",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/rumours/03-flat-poster.webp?v=2d385a0f",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/rumours/04-pointillism.webp?v=5fa5ab6a",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/rumours/04-rough-painting.webp?v=e2d493d9",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -391,16 +391,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/aladdin-sane/03-low-poly.webp?v=b11fad1a",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/aladdin-sane/03-flat-poster.webp?v=f78614e7",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/aladdin-sane/04-stained-glass.webp?v=a43111e1",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/aladdin-sane/04-rough-painting.webp?v=8728f052",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -504,16 +504,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/breakfast-in-america/03-low-poly.webp?v=797d7a33",
-     "alt": "Low-poly: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/breakfast-in-america/04-watercolour.webp?v=f16fff38",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/breakfast-in-america/03-watercolour.webp?v=f16fff38",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/breakfast-in-america/04-flat-poster.webp?v=20e72de8",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -562,10 +562,10 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/london-calling/03-mosaic.webp?v=5251a03f",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/london-calling/03-flat-poster.webp?v=c1d0662d",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "paper-cutout",
@@ -616,16 +616,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/tapestry/03-pointillism.webp?v=97db2e8d",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/tapestry/04-paper-cutout.webp?v=7a5bc5a0",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/tapestry/03-paper-cutout.webp?v=7a5bc5a0",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/tapestry/04-flat-poster.webp?v=76eea064",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "pastel",
@@ -837,16 +837,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/like-a-virgin/03-stained-glass.webp?v=c230fc65",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/like-a-virgin/03-flat-poster.webp?v=8b43659c",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/like-a-virgin/04-pixel.webp?v=7e87481e",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/like-a-virgin/04-rough-painting.webp?v=bafc6344",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -893,16 +893,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/master-of-puppets/03-watercolour.webp?v=1e79b378",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/master-of-puppets/03-flat-poster.webp?v=9abd9420",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/master-of-puppets/04-mosaic.webp?v=5d1543d5",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/master-of-puppets/04-rough-painting.webp?v=ba855ed8",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -1007,16 +1007,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/illmatic/03-pointillism.webp?v=f498eead",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/illmatic/03-flat-poster.webp?v=afc3e351",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/illmatic/04-stained-glass.webp?v=cba0cda5",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/illmatic/04-rough-painting.webp?v=ce00e2c5",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -1066,16 +1066,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/weezer-blue/03-pointillism.webp?v=ae0feb4f",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/weezer-blue/03-flat-poster.webp?v=91d9a572",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/weezer-blue/04-stained-glass.webp?v=b444a3ba",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/weezer-blue/04-rough-painting.webp?v=ab5745bb",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -1123,16 +1123,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/miseducation/03-watercolour.webp?v=f827720b",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/miseducation/03-flat-poster.webp?v=579e72c9",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/miseducation/04-low-poly.webp?v=2fea6519",
-     "alt": "Low-poly: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/miseducation/04-rough-painting.webp?v=44eff698",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -1179,16 +1179,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/american-idiot/03-stained-glass.webp?v=eb677660",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/american-idiot/03-flat-poster.webp?v=7d038887",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/american-idiot/04-pointillism.webp?v=9acc5c31",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/american-idiot/04-rough-painting.webp?v=f54defa2",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "ink-drawing",
@@ -1290,16 +1290,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/graduation/03-pointillism.webp?v=fb18355e",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/graduation/04-watercolour.webp?v=d96b1818",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/graduation/03-watercolour.webp?v=d96b1818",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/graduation/04-flat-poster.webp?v=364a7182",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "screenprint",
@@ -1349,16 +1349,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/back-to-black/03-paper-cutout.webp?v=a6d2dcdd",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/back-to-black/03-flat-poster.webp?v=83212d91",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/back-to-black/04-mosaic.webp?v=9e97742d",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/back-to-black/04-rough-painting.webp?v=b0e4915d",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "chalk-painting",
@@ -1407,16 +1407,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/to-pimp-a-butterfly/03-pointillism.webp?v=08c60967",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/to-pimp-a-butterfly/04-paper-cutout.webp?v=10a603ba",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/to-pimp-a-butterfly/03-paper-cutout.webp?v=10a603ba",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/to-pimp-a-butterfly/04-flat-poster.webp?v=e5976996",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -1464,16 +1464,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/lemonade/03-stained-glass.webp?v=c1adb49e",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/lemonade/03-flat-poster.webp?v=329451be",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/lemonade/04-pointillism.webp?v=965145f2",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/lemonade/04-rough-painting.webp?v=f5941fec",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "screenprint",
@@ -1521,16 +1521,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/igor/03-mosaic.webp?v=0b313d72",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/igor/03-flat-poster.webp?v=e3c74446",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/igor/04-pointillism.webp?v=e25b2fb9",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/igor/04-rough-painting.webp?v=b095d550",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -1580,16 +1580,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/when-we-all-fall-asleep/03-pointillism.webp?v=b87abf46",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "low-poly",
      "label": "Low-poly",
-     "src": "img/puzzles/when-we-all-fall-asleep/04-low-poly.webp?v=0f6a7955",
-     "alt": "Low-poly: a rough version of the cover."
+     "src": "img/puzzles/when-we-all-fall-asleep/03-low-poly.webp?v=0f6a7955",
+     "alt": "Low-poly: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/when-we-all-fall-asleep/04-flat-poster.webp?v=5ef5be55",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -1639,16 +1639,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/after-hours/03-paper-cutout.webp?v=8f0f97bc",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/after-hours/03-flat-poster.webp?v=669cdfd8",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/after-hours/04-pointillism.webp?v=6be80c0e",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/after-hours/04-rough-painting.webp?v=d6925a3a",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -1697,16 +1697,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/sos/03-pointillism.webp?v=9c83d89e",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/sos/03-flat-poster.webp?v=4803d5e9",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/sos/04-mosaic.webp?v=0fabed26",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/sos/04-rough-painting.webp?v=10ac832e",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -1756,16 +1756,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/wish-you-were-here/03-stained-glass.webp?v=c978f25a",
-     "alt": "Stained glass: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/wish-you-were-here/04-watercolour.webp?v=77d63b8b",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/wish-you-were-here/03-watercolour.webp?v=77d63b8b",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/wish-you-were-here/04-flat-poster.webp?v=814dfe01",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -1817,16 +1817,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/born-in-the-usa/03-stained-glass.webp?v=71f755dc",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/born-in-the-usa/03-flat-poster.webp?v=28262c32",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/born-in-the-usa/04-mosaic.webp?v=01264da7",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/born-in-the-usa/04-rough-painting.webp?v=8b94aa34",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -1873,10 +1873,10 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/kind-of-blue/03-stained-glass.webp?v=61f51129",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/kind-of-blue/03-flat-poster.webp?v=33feccdf",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "watercolour",
@@ -1934,16 +1934,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/freewheelin/03-stained-glass.webp?v=9147348e",
-     "alt": "Stained glass: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/freewheelin/04-watercolour.webp?v=dad36b27",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/freewheelin/03-watercolour.webp?v=dad36b27",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/freewheelin/04-flat-poster.webp?v=8cbc8399",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "screenprint",
@@ -1992,16 +1992,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/ramones/03-pointillism.webp?v=1a9294c9",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/ramones/03-flat-poster.webp?v=d30f02ca",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/ramones/04-mosaic.webp?v=560c9a2f",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/ramones/04-rough-painting.webp?v=2e52339a",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -2051,16 +2051,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/hotel-california/03-pointillism.webp?v=dc84c273",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/hotel-california/04-paper-cutout.webp?v=607b6888",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/hotel-california/03-paper-cutout.webp?v=607b6888",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/hotel-california/04-flat-poster.webp?v=cfb7cee3",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "screenprint",
@@ -2109,16 +2109,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/bat-out-of-hell/03-mosaic.webp?v=a39681b7",
-     "alt": "Mosaic: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/bat-out-of-hell/04-paper-cutout.webp?v=0b927dc4",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/bat-out-of-hell/03-paper-cutout.webp?v=0b927dc4",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/bat-out-of-hell/04-flat-poster.webp?v=804024e9",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "screenprint",
@@ -2165,16 +2165,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/parallel-lines/03-paper-cutout.webp?v=66113683",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/parallel-lines/03-flat-poster.webp?v=1a6ee1dd",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/parallel-lines/04-pointillism.webp?v=94133ab5",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/parallel-lines/04-rough-painting.webp?v=29f2532f",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -2223,16 +2223,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/pet-sounds/03-stained-glass.webp?v=51f95c47",
-     "alt": "Stained glass: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/pet-sounds/04-watercolour.webp?v=71b39210",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/pet-sounds/03-watercolour.webp?v=71b39210",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/pet-sounds/04-flat-poster.webp?v=187e5c83",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -2280,16 +2280,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/crimson-king/03-mosaic.webp?v=2c421022",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/crimson-king/03-flat-poster.webp?v=52f00eb8",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/crimson-king/04-pixel.webp?v=971e9004",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/crimson-king/04-rough-painting.webp?v=56fda6cb",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "screenprint",
@@ -2339,16 +2339,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/physical-graffiti/03-watercolour.webp?v=6766c05f",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/physical-graffiti/03-flat-poster.webp?v=72a090bf",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/physical-graffiti/04-pixel.webp?v=95b1e660",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/physical-graffiti/04-rough-painting.webp?v=d63c90a6",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -2460,16 +2460,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/ziggy-stardust/03-stained-glass.webp?v=abfb7de4",
-     "alt": "Stained glass: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/ziggy-stardust/04-watercolour.webp?v=f2e04462",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/ziggy-stardust/03-watercolour.webp?v=f2e04462",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/ziggy-stardust/04-flat-poster.webp?v=076a6cb2",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -2516,10 +2516,10 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/blue-joni/03-stained-glass.webp?v=068661e7",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/blue-joni/03-flat-poster.webp?v=4483e67b",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "rough-painting",
@@ -2570,16 +2570,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/horses/03-stained-glass.webp?v=517be953",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/horses/03-flat-poster.webp?v=fc79bf74",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/horses/04-pointillism.webp?v=e0389bdd",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/horses/04-rough-painting.webp?v=fd23ff73",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -2687,16 +2687,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/appetite-for-destruction/03-pointillism.webp?v=6c32ddd9",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/appetite-for-destruction/03-flat-poster.webp?v=64b3f705",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/appetite-for-destruction/04-stained-glass.webp?v=93838284",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/appetite-for-destruction/04-rough-painting.webp?v=24442734",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -2745,16 +2745,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/kid-a/03-mosaic.webp?v=54cb44aa",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/kid-a/03-flat-poster.webp?v=933bfd88",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/kid-a/04-stained-glass.webp?v=5ea8b4d3",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/kid-a/04-rough-painting.webp?v=f892261c",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -2804,16 +2804,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/random-access-memories/03-low-poly.webp?v=3f6733e6",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/random-access-memories/03-flat-poster.webp?v=afe6d053",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/random-access-memories/04-mosaic.webp?v=dfe4b110",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/random-access-memories/04-rough-painting.webp?v=fb73ec6a",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -2864,16 +2864,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/1989/03-pointillism.webp?v=401e1782",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/1989/04-watercolour.webp?v=dac4ca88",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/1989/03-watercolour.webp?v=dac4ca88",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/1989/04-flat-poster.webp?v=ec8a845e",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "pastel",
@@ -2924,16 +2924,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "flat-poster",
-     "label": "Flat poster",
-     "src": "img/puzzles/the-blueprint-jay-z/03-flat-poster.webp?v=7b8ccdb0",
-     "alt": "Flat poster: the scene in simple shapes."
-    },
-    {
      "id": "rough-painting",
      "label": "Rough painting",
-     "src": "img/puzzles/the-blueprint-jay-z/04-rough-painting.webp?v=1f44faf1",
-     "alt": "Rough painting: a rough version of the cover."
+     "src": "img/puzzles/the-blueprint-jay-z/03-rough-painting.webp?v=1f44faf1",
+     "alt": "Rough painting: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/the-blueprint-jay-z/04-flat-poster.webp?v=a9da1a1c",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -3103,16 +3103,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/whats-the-story-morning-glory-oasis/03-stained-glass.webp?v=e6035b7e",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/whats-the-story-morning-glory-oasis/03-flat-poster.webp?v=30f63131",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/whats-the-story-morning-glory-oasis/04-pixel.webp?v=9e44cd43",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/whats-the-story-morning-glory-oasis/04-rough-painting.webp?v=a3e59051",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -3163,16 +3163,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/the-slim-shady-lp-eminem/03-pointillism.webp?v=7314060c",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/the-slim-shady-lp-eminem/04-watercolour.webp?v=4351509d",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/the-slim-shady-lp-eminem/03-watercolour.webp?v=4351509d",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/the-slim-shady-lp-eminem/04-flat-poster.webp?v=fc18c213",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -3222,16 +3222,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/the-college-dropout-kanye-west/03-watercolour.webp?v=ba8e7ffe",
-     "alt": "Watercolor: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/the-college-dropout-kanye-west/04-paper-cutout.webp?v=711f5793",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/the-college-dropout-kanye-west/03-paper-cutout.webp?v=711f5793",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/the-college-dropout-kanye-west/04-flat-poster.webp?v=574cae94",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -3284,14 +3284,14 @@
     {
      "id": "flat-poster",
      "label": "Flat poster",
-     "src": "img/puzzles/the-marshall-mathers-lp-eminem/03-flat-poster.webp?v=bb76ea00",
+     "src": "img/puzzles/the-marshall-mathers-lp-eminem/03-flat-poster.webp?v=c707af2a",
      "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/the-marshall-mathers-lp-eminem/04-paper-cutout.webp?v=48f37c01",
-     "alt": "Paper cutout: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/the-marshall-mathers-lp-eminem/04-rough-painting.webp?v=3d7ed97c",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "graphite",
@@ -3456,16 +3456,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/born-this-way-lady-gaga/03-paper-cutout.webp?v=b6642efd",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/born-this-way-lady-gaga/03-flat-poster.webp?v=8a45fc81",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/born-this-way-lady-gaga/04-pointillism.webp?v=25de966c",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/born-this-way-lady-gaga/04-rough-painting.webp?v=d735f62f",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "charcoal",
@@ -3514,16 +3514,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/blonde-frank-ocean/03-paper-cutout.webp?v=82caa3da",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/blonde-frank-ocean/03-flat-poster.webp?v=ad6adabf",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/blonde-frank-ocean/04-stained-glass.webp?v=4bc586a4",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/blonde-frank-ocean/04-rough-painting.webp?v=09497714",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -3573,16 +3573,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/astroworld-travis-scott/03-paper-cutout.webp?v=02523840",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/astroworld-travis-scott/03-flat-poster.webp?v=26f7ebef",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/astroworld-travis-scott/04-pointillism.webp?v=a1c367b5",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/astroworld-travis-scott/04-rough-painting.webp?v=f42963b2",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -3629,10 +3629,10 @@
      "alt": "Color blocks: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/melodrama-lorde/03-pointillism.webp?v=e5dac3a7",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/melodrama-lorde/03-flat-poster.webp?v=bd303b66",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "rough-painting",
@@ -3686,16 +3686,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/future-nostalgia-dua-lipa/03-stained-glass.webp?v=c2a3bf27",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/future-nostalgia-dua-lipa/03-flat-poster.webp?v=f08bdf8c",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/future-nostalgia-dua-lipa/04-mosaic.webp?v=cda03d57",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/future-nostalgia-dua-lipa/04-rough-painting.webp?v=49cb431a",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -3743,16 +3743,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/let-it-bleed-the-rolling-stones/03-mosaic.webp?v=c6ef2b65",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/let-it-bleed-the-rolling-stones/03-flat-poster.webp?v=bd544b1b",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/let-it-bleed-the-rolling-stones/04-stained-glass.webp?v=3f1d6cdd",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/let-it-bleed-the-rolling-stones/04-rough-painting.webp?v=58020e45",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -3803,16 +3803,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/saturday-night-fever-bee-gees/03-pointillism.webp?v=092af289",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/saturday-night-fever-bee-gees/03-flat-poster.webp?v=790a222b",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/saturday-night-fever-bee-gees/04-pixel.webp?v=2a621a3e",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/saturday-night-fever-bee-gees/04-rough-painting.webp?v=b3c12b9c",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -3857,16 +3857,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/boston-boston/03-mosaic.webp?v=3dadbc29",
-     "alt": "Mosaic: the scene in simple shapes."
-    },
-    {
      "id": "low-poly",
      "label": "Low-poly",
-     "src": "img/puzzles/boston-boston/04-low-poly.webp?v=07b9b2c7",
-     "alt": "Low-poly: a rough version of the cover."
+     "src": "img/puzzles/boston-boston/03-low-poly.webp?v=07b9b2c7",
+     "alt": "Low-poly: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/boston-boston/04-flat-poster.webp?v=85ab4a82",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "screenprint",
@@ -3918,16 +3918,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/blood-sugar-sex-magik-red-hot-chili-peppers/03-stained-glass.webp?v=e7181369",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/blood-sugar-sex-magik-red-hot-chili-peppers/03-flat-poster.webp?v=80628f43",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/blood-sugar-sex-magik-red-hot-chili-peppers/04-watercolour.webp?v=4080e94b",
-     "alt": "Watercolor: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/blood-sugar-sex-magik-red-hot-chili-peppers/04-rough-painting.webp?v=c4a52d2d",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -3978,16 +3978,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/mellon-collie-and-the-infinite-sadness-the-smashing-pumpkins/03-paper-cutout.webp?v=015a381c",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/mellon-collie-and-the-infinite-sadness-the-smashing-pumpkins/03-flat-poster.webp?v=01cbbce2",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/mellon-collie-and-the-infinite-sadness-the-smashing-pumpkins/04-stained-glass.webp?v=65bb7750",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/mellon-collie-and-the-infinite-sadness-the-smashing-pumpkins/04-rough-painting.webp?v=961e00a6",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -4092,16 +4092,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/elephant-the-white-stripes/03-watercolour.webp?v=a046eefb",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/elephant-the-white-stripes/03-flat-poster.webp?v=80b24ec0",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/elephant-the-white-stripes/04-pointillism.webp?v=7ae87a99",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/elephant-the-white-stripes/04-rough-painting.webp?v=b2188c11",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -4149,10 +4149,10 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/stankonia-outkast/03-pointillism.webp?v=3b2203a3",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/stankonia-outkast/03-flat-poster.webp?v=292a4a7b",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "rough-painting",
@@ -4210,16 +4210,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/get-rich-or-die-tryin-50-cent/03-pointillism.webp?v=69a1339f",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/get-rich-or-die-tryin-50-cent/03-flat-poster.webp?v=971287bf",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/get-rich-or-die-tryin-50-cent/04-stained-glass.webp?v=c032d72b",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/get-rich-or-die-tryin-50-cent/04-rough-painting.webp?v=f9d876e2",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -4270,16 +4270,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/good-kid-maad-city-kendrick-lamar/03-stained-glass.webp?v=a4b361bf",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/good-kid-maad-city-kendrick-lamar/03-flat-poster.webp?v=663bba43",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/good-kid-maad-city-kendrick-lamar/04-pointillism.webp?v=cdd3a3ec",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/good-kid-maad-city-kendrick-lamar/04-rough-painting.webp?v=c21b8390",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "coloured-pencil",
@@ -4326,16 +4326,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/currents-tame-impala/03-pointillism.webp?v=be230351",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "low-poly",
      "label": "Low-poly",
-     "src": "img/puzzles/currents-tame-impala/04-low-poly.webp?v=2460fedf",
-     "alt": "Low-poly: a rough version of the cover."
+     "src": "img/puzzles/currents-tame-impala/03-low-poly.webp?v=2460fedf",
+     "alt": "Low-poly: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/currents-tame-impala/04-flat-poster.webp?v=0e9b34ea",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -4502,16 +4502,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/whats-going-on-marvin-gaye/03-watercolour.webp?v=5da3c9f5",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/whats-going-on-marvin-gaye/03-flat-poster.webp?v=fedfa356",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/whats-going-on-marvin-gaye/04-mosaic.webp?v=eefe9c3f",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/whats-going-on-marvin-gaye/04-rough-painting.webp?v=1cad802f",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -4675,16 +4675,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/straight-outta-compton-nwa/03-mosaic.webp?v=3ca20430",
-     "alt": "Mosaic: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/straight-outta-compton-nwa/04-paper-cutout.webp?v=b0f2c136",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/straight-outta-compton-nwa/03-paper-cutout.webp?v=b0f2c136",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/straight-outta-compton-nwa/04-flat-poster.webp?v=5c6703cb",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -4850,7 +4850,7 @@
     {
      "id": "flat-poster",
      "label": "Flat poster",
-     "src": "img/puzzles/baby-one-more-time-britney-spears/03-flat-poster.webp?v=401f8db9",
+     "src": "img/puzzles/baby-one-more-time-britney-spears/03-flat-poster.webp?v=733c312e",
      "alt": "Flat poster: the scene in simple shapes."
     },
     {
@@ -4912,10 +4912,10 @@
      "alt": "Paper cutout: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/californication-red-hot-chili-peppers/04-pointillism.webp?v=35be803d",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/californication-red-hot-chili-peppers/04-rough-painting.webp?v=7f44f673",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -4962,16 +4962,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "flat-poster",
-     "label": "Flat poster",
-     "src": "img/puzzles/hybrid-theory-linkin-park/03-flat-poster.webp?v=aea57d4b",
-     "alt": "Flat poster: the scene in simple shapes."
-    },
-    {
      "id": "rough-painting",
      "label": "Rough painting",
-     "src": "img/puzzles/hybrid-theory-linkin-park/04-rough-painting.webp?v=37e44ebc",
-     "alt": "Rough painting: a rough version of the cover."
+     "src": "img/puzzles/hybrid-theory-linkin-park/03-rough-painting.webp?v=37e44ebc",
+     "alt": "Rough painting: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/hybrid-theory-linkin-park/04-flat-poster.webp?v=ebb02ab1",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -5319,16 +5319,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/damn-kendrick-lamar/03-watercolour.webp?v=bd9c8d17",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/damn-kendrick-lamar/03-flat-poster.webp?v=947da213",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/damn-kendrick-lamar/04-pointillism.webp?v=9d6edcb3",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/damn-kendrick-lamar/04-rough-painting.webp?v=90667e80",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -5441,7 +5441,7 @@
     {
      "id": "rough-painting",
      "label": "Rough painting",
-     "src": "img/puzzles/utopia-travis-scott/04-rough-painting.webp?v=b06a4ec9",
+     "src": "img/puzzles/utopia-travis-scott/04-rough-painting.webp?v=f591dec4",
      "alt": "Rough painting: a rough version of the cover."
     },
     {
@@ -5493,10 +5493,10 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/short-n-sweet-sabrina-carpenter/03-stained-glass.webp?v=25678fd2",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/short-n-sweet-sabrina-carpenter/03-flat-poster.webp?v=9adc3b76",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "low-poly",
@@ -5671,16 +5671,16 @@
      "alt": "Color blocks: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/ctrl-sza/03-low-poly.webp?v=fead417c",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/ctrl-sza/03-flat-poster.webp?v=82754cd9",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/ctrl-sza/04-pointillism.webp?v=a44b2e40",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/ctrl-sza/04-rough-painting.webp?v=36dc5d5e",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -5728,16 +5728,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/swimming-mac-miller/03-low-poly.webp?v=2cbc030c",
-     "alt": "Low-poly: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/swimming-mac-miller/04-watercolour.webp?v=6d4590a6",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/swimming-mac-miller/03-watercolour.webp?v=6d4590a6",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/swimming-mac-miller/04-flat-poster.webp?v=45e9ab81",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "watercolour",
@@ -6082,16 +6082,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/sublime-sublime/03-watercolour.webp?v=23e8e830",
-     "alt": "Watercolor: the scene in simple shapes."
-    },
-    {
      "id": "low-poly",
      "label": "Low-poly",
-     "src": "img/puzzles/sublime-sublime/04-low-poly.webp?v=a4d3564c",
-     "alt": "Low-poly: a rough version of the cover."
+     "src": "img/puzzles/sublime-sublime/03-low-poly.webp?v=a4d3564c",
+     "alt": "Low-poly: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/sublime-sublime/04-flat-poster.webp?v=c594b659",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -6144,7 +6144,7 @@
     {
      "id": "flat-poster",
      "label": "Flat poster",
-     "src": "img/puzzles/because-the-internet-childish-gambino/03-flat-poster.webp?v=ec8b4227",
+     "src": "img/puzzles/because-the-internet-childish-gambino/03-flat-poster.webp?v=84205337",
      "alt": "Flat poster: the scene in simple shapes."
     },
     {
@@ -6203,16 +6203,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/man-on-the-moon-the-end-of-day-kid-cudi/03-stained-glass.webp?v=b1327e6d",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/man-on-the-moon-the-end-of-day-kid-cudi/03-flat-poster.webp?v=622dba78",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/man-on-the-moon-the-end-of-day-kid-cudi/04-pointillism.webp?v=3685e23a",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/man-on-the-moon-the-end-of-day-kid-cudi/04-rough-painting.webp?v=43220524",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -6379,16 +6379,16 @@
      "alt": "Color blocks: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "flat-poster",
-     "label": "Flat poster",
-     "src": "img/puzzles/dangerous-the-double-album-morgan-wallen/03-flat-poster.webp?v=849b3fb6",
-     "alt": "Flat poster: the scene in simple shapes."
-    },
-    {
      "id": "rough-painting",
      "label": "Rough painting",
-     "src": "img/puzzles/dangerous-the-double-album-morgan-wallen/04-rough-painting.webp?v=6976a0f6",
-     "alt": "Rough painting: a rough version of the cover."
+     "src": "img/puzzles/dangerous-the-double-album-morgan-wallen/03-rough-painting.webp?v=6976a0f6",
+     "alt": "Rough painting: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/dangerous-the-double-album-morgan-wallen/04-flat-poster.webp?v=e7d2d4c0",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "oil-pastel",
@@ -6619,16 +6619,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/stoney-post-malone/03-watercolour.webp?v=fea6a29e",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/stoney-post-malone/03-flat-poster.webp?v=901da809",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/stoney-post-malone/04-pointillism.webp?v=d800eac2",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/stoney-post-malone/04-rough-painting.webp?v=12246dbb",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -6675,16 +6675,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/definitely-maybe-oasis/03-pointillism.webp?v=fd322f65",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/definitely-maybe-oasis/04-watercolour.webp?v=ce8a41b0",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/definitely-maybe-oasis/03-watercolour.webp?v=ce8a41b0",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/definitely-maybe-oasis/04-flat-poster.webp?v=023def67",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "watercolour",
@@ -6734,16 +6734,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/the-infamous-mobb-deep/03-watercolour.webp?v=1fecca24",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/the-infamous-mobb-deep/03-flat-poster.webp?v=bd519b44",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/the-infamous-mobb-deep/04-pointillism.webp?v=fb344804",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/the-infamous-mobb-deep/04-rough-painting.webp?v=58bb8f76",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "coloured-pencil",
@@ -6792,7 +6792,7 @@
     {
      "id": "flat-poster",
      "label": "Flat poster",
-     "src": "img/puzzles/human-clay-creed/03-flat-poster.webp?v=b5353c77",
+     "src": "img/puzzles/human-clay-creed/03-flat-poster.webp?v=a8510246",
      "alt": "Flat poster: the scene in simple shapes."
     },
     {
@@ -6847,16 +6847,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/american-heartbreak-zach-bryan/03-low-poly.webp?v=54a81142",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/american-heartbreak-zach-bryan/03-flat-poster.webp?v=37e69bf4",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/american-heartbreak-zach-bryan/04-pixel.webp?v=f47942a1",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/american-heartbreak-zach-bryan/04-rough-painting.webp?v=ff49b61f",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -6910,10 +6910,10 @@
      "alt": "Paper cutout: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/faster-than-the-speed-of-night-bonnie-tyler/04-mosaic.webp?v=80cf2d8c",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/faster-than-the-speed-of-night-bonnie-tyler/04-rough-painting.webp?v=6a9a08be",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -6969,10 +6969,10 @@
      "alt": "Paper cutout: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/thats-life-frank-sinatra/04-mosaic.webp?v=37102abf",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/thats-life-frank-sinatra/04-rough-painting.webp?v=c94e692a",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -7028,10 +7028,10 @@
      "alt": "Paper cutout: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/rodeo-travis-scott/04-pixel.webp?v=30e83261",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/rodeo-travis-scott/04-rough-painting.webp?v=4a159b98",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -7083,16 +7083,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/birds-in-the-trap-sing-mcknight-travis-scott/03-pointillism.webp?v=adbf1867",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/birds-in-the-trap-sing-mcknight-travis-scott/03-flat-poster.webp?v=736d85e1",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/birds-in-the-trap-sing-mcknight-travis-scott/04-low-poly.webp?v=d0cd1d61",
-     "alt": "Low-poly: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/birds-in-the-trap-sing-mcknight-travis-scott/04-rough-painting.webp?v=2acc872a",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -7150,10 +7150,10 @@
      "alt": "Paper cutout: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/goodbye-good-riddance-juice-wrld/04-mosaic.webp?v=4b963cbd",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/goodbye-good-riddance-juice-wrld/04-rough-painting.webp?v=a476d3ff",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "coloured-pencil",
@@ -7262,10 +7262,10 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/faces-mac-miller/03-pointillism.webp?v=3a92fb66",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/faces-mac-miller/03-flat-poster.webp?v=360bcae5",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "rough-painting",
@@ -7322,16 +7322,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/onifc-wiz-khalifa/03-pointillism.webp?v=d47240d4",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "watercolour",
      "label": "Watercolor",
-     "src": "img/puzzles/onifc-wiz-khalifa/04-watercolour.webp?v=36313820",
-     "alt": "Watercolor: a rough version of the cover."
+     "src": "img/puzzles/onifc-wiz-khalifa/03-watercolour.webp?v=36313820",
+     "alt": "Watercolor: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/onifc-wiz-khalifa/04-flat-poster.webp?v=836b9521",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -7380,16 +7380,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/take-care-drake/03-mosaic.webp?v=7646734d",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/take-care-drake/03-flat-poster.webp?v=ff7e5492",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/take-care-drake/04-pixel.webp?v=ce9bdf50",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/take-care-drake/04-rough-painting.webp?v=c4e27ab4",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -7620,16 +7620,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/starboy-the-weeknd/03-pointillism.webp?v=98f02d92",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/starboy-the-weeknd/03-flat-poster.webp?v=4184c391",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/starboy-the-weeknd/04-mosaic.webp?v=d9ab0ae9",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/starboy-the-weeknd/04-rough-painting.webp?v=ceb2ac3e",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -7861,16 +7861,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/meteora-linkin-park/03-watercolour.webp?v=eb9832a0",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/meteora-linkin-park/03-flat-poster.webp?v=51c11984",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/meteora-linkin-park/04-pointillism.webp?v=72dc209c",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/meteora-linkin-park/04-rough-painting.webp?v=4e17f001",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "charcoal",
@@ -7925,10 +7925,10 @@
      "alt": "Watercolor: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/recovery-eminem/04-pointillism.webp?v=f1b3a1ac",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/recovery-eminem/04-rough-painting.webp?v=133d3975",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -8037,10 +8037,10 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/piano-man/03-stained-glass.webp?v=fcb12d56",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/piano-man/03-flat-poster.webp?v=796f8ea7",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "rough-painting",
@@ -8217,7 +8217,7 @@
     {
      "id": "flat-poster",
      "label": "Flat poster",
-     "src": "img/puzzles/rebel-yell/03-flat-poster.webp?v=9bc4cc77",
+     "src": "img/puzzles/rebel-yell/03-flat-poster.webp?v=5d8671d6",
      "alt": "Flat poster: the scene in simple shapes."
     },
     {
@@ -8277,16 +8277,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/colour-and-the-shape/03-mosaic.webp?v=23554fd7",
-     "alt": "Mosaic: the scene in simple shapes."
-    },
-    {
      "id": "rough-painting",
      "label": "Rough painting",
-     "src": "img/puzzles/colour-and-the-shape/04-rough-painting.webp?v=8640f3dc",
-     "alt": "Rough painting: a rough version of the cover."
+     "src": "img/puzzles/colour-and-the-shape/03-rough-painting.webp?v=8640f3dc",
+     "alt": "Rough painting: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/colour-and-the-shape/04-flat-poster.webp?v=a5910b0b",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "ink-wash",
@@ -8455,16 +8455,16 @@
      "alt": "Color blocks: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "flat-poster",
-     "label": "Flat poster",
-     "src": "img/puzzles/pearl-jam-ten/03-flat-poster.webp?v=c3d01564",
-     "alt": "Flat poster: the scene in simple shapes."
-    },
-    {
      "id": "rough-painting",
      "label": "Rough painting",
-     "src": "img/puzzles/pearl-jam-ten/04-rough-painting.webp?v=3feccbe8",
-     "alt": "Rough painting: a rough version of the cover."
+     "src": "img/puzzles/pearl-jam-ten/03-rough-painting.webp?v=3feccbe8",
+     "alt": "Rough painting: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/pearl-jam-ten/04-flat-poster.webp?v=5200c92f",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -8516,16 +8516,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/echoes-silence-patience-grace/03-paper-cutout.webp?v=d081f79e",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/echoes-silence-patience-grace/03-flat-poster.webp?v=d20c90e5",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/echoes-silence-patience-grace/04-pointillism.webp?v=3210a87d",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/echoes-silence-patience-grace/04-rough-painting.webp?v=b00ef4d4",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -8576,10 +8576,10 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/riot-paramore/03-low-poly.webp?v=0b033a36",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/riot-paramore/03-flat-poster.webp?v=0c22b7bb",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "watercolour",
@@ -8636,16 +8636,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/discovery-elo/03-mosaic.webp?v=5c99360b",
-     "alt": "Mosaic: the scene in simple shapes."
-    },
-    {
      "id": "pixel",
      "label": "Pixel art",
-     "src": "img/puzzles/discovery-elo/04-pixel.webp?v=13da4b53",
-     "alt": "Pixel art: a rough version of the cover."
+     "src": "img/puzzles/discovery-elo/03-pixel.webp?v=13da4b53",
+     "alt": "Pixel art: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/discovery-elo/04-flat-poster.webp?v=59bf86f4",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "screenprint",
@@ -8762,10 +8762,10 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/the-end-black-eyed-peas/03-mosaic.webp?v=52dacbe2",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/the-end-black-eyed-peas/03-flat-poster.webp?v=b8dbb511",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "watercolour",
@@ -8827,16 +8827,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/man-on-the-moon-ii/03-stained-glass.webp?v=30d81d33",
-     "alt": "Stained glass: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/man-on-the-moon-ii/04-paper-cutout.webp?v=89505126",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/man-on-the-moon-ii/03-paper-cutout.webp?v=89505126",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/man-on-the-moon-ii/04-flat-poster.webp?v=00802319",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -8886,16 +8886,16 @@
      "alt": "Color blocks: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/thank-me-later/03-stained-glass.webp?v=676f12ea",
-     "alt": "Stained glass: the scene in simple shapes."
-    },
-    {
      "id": "low-poly",
      "label": "Low-poly",
-     "src": "img/puzzles/thank-me-later/04-low-poly.webp?v=06ede6a6",
-     "alt": "Low-poly: a rough version of the cover."
+     "src": "img/puzzles/thank-me-later/03-low-poly.webp?v=06ede6a6",
+     "alt": "Low-poly: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/thank-me-later/04-flat-poster.webp?v=0fcc5cd2",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -9006,16 +9006,16 @@
      "alt": "Color blocks: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "flat-poster",
-     "label": "Flat poster",
-     "src": "img/puzzles/macadelic/03-flat-poster.webp?v=0d47b5e5",
-     "alt": "Flat poster: the scene in simple shapes."
-    },
-    {
      "id": "rough-painting",
      "label": "Rough painting",
-     "src": "img/puzzles/macadelic/04-rough-painting.webp?v=8df3f139",
-     "alt": "Rough painting: a rough version of the cover."
+     "src": "img/puzzles/macadelic/03-rough-painting.webp?v=8df3f139",
+     "alt": "Rough painting: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/macadelic/04-flat-poster.webp?v=5b01ece7",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "ink-drawing",
@@ -9066,16 +9066,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/blacc-hollywood/03-watercolour.webp?v=dc75171a",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/blacc-hollywood/03-flat-poster.webp?v=dee6c8ff",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/blacc-hollywood/04-pointillism.webp?v=4abdd781",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/blacc-hollywood/04-rough-painting.webp?v=20f12a3c",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -9130,16 +9130,16 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/tha-carter-iii/03-low-poly.webp?v=5f02624d",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/tha-carter-iii/03-flat-poster.webp?v=0c81ed48",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pixel",
-     "label": "Pixel art",
-     "src": "img/puzzles/tha-carter-iii/04-pixel.webp?v=d2d2138b",
-     "alt": "Pixel art: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/tha-carter-iii/04-rough-painting.webp?v=e14b82a6",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -9494,10 +9494,10 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/all-eyez-on-me/03-paper-cutout.webp?v=88cc492d",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/all-eyez-on-me/03-flat-poster.webp?v=0dad79af",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "rough-painting",
@@ -9556,16 +9556,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/third-eye-blind/03-low-poly.webp?v=df41179a",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/third-eye-blind/03-flat-poster.webp?v=fb0c6c5e",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/third-eye-blind/04-mosaic.webp?v=82dd843b",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/third-eye-blind/04-rough-painting.webp?v=46dcf4b2",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -9615,16 +9615,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/views-drake/03-mosaic.webp?v=4daf112a",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/views-drake/03-flat-poster.webp?v=55f508a2",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/views-drake/04-pointillism.webp?v=f5886b13",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/views-drake/04-rough-painting.webp?v=ed6edb5f",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "linocut",
@@ -9735,16 +9735,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/van-halen-1978/03-low-poly.webp?v=4a33afc6",
-     "alt": "Low-poly: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/van-halen-1978/04-paper-cutout.webp?v=59015c09",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/van-halen-1978/03-paper-cutout.webp?v=59015c09",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/van-halen-1978/04-flat-poster.webp?v=99a44d2f",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "charcoal",
@@ -9852,16 +9852,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/lonerism/03-paper-cutout.webp?v=0277d686",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/lonerism/03-flat-poster.webp?v=02ba998f",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/lonerism/04-stained-glass.webp?v=3dd7c96c",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/lonerism/04-rough-painting.webp?v=807fe1a3",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -9912,10 +9912,10 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/acid-rap/03-pointillism.webp?v=800d406b",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/acid-rap/03-flat-poster.webp?v=10345e4d",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "watercolour",
@@ -9975,16 +9975,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/forest-hills-drive/03-stained-glass.webp?v=317a3a5d",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/forest-hills-drive/03-flat-poster.webp?v=ba1862b8",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/forest-hills-drive/04-pointillism.webp?v=03fcb0e3",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/forest-hills-drive/04-rough-painting.webp?v=d33192dc",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -10034,16 +10034,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/culture-migos/03-pointillism.webp?v=a30fd701",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/culture-migos/03-flat-poster.webp?v=d40d62b1",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/culture-migos/04-stained-glass.webp?v=a79142b9",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/culture-migos/04-rough-painting.webp?v=caa4e6aa",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -10094,10 +10094,10 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/confessions-usher/03-pointillism.webp?v=37c47423",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/confessions-usher/03-flat-poster.webp?v=3dc44202",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "paper-cutout",
@@ -10513,16 +10513,16 @@
      "alt": "Low-poly: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/bad-michael-jackson/03-pointillism.webp?v=7a2ef185",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/bad-michael-jackson/03-flat-poster.webp?v=e5b931dc",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/bad-michael-jackson/04-stained-glass.webp?v=8cc88891",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/bad-michael-jackson/04-rough-painting.webp?v=7c43246b",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -10637,16 +10637,16 @@
      "alt": "Torn paper: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/the-eminem-show/03-pointillism.webp?v=010385f8",
-     "alt": "Pointillism: the scene in simple shapes."
-    },
-    {
      "id": "paper-cutout",
      "label": "Paper cutout",
-     "src": "img/puzzles/the-eminem-show/04-paper-cutout.webp?v=5e49e228",
-     "alt": "Paper cutout: a rough version of the cover."
+     "src": "img/puzzles/the-eminem-show/03-paper-cutout.webp?v=5e49e228",
+     "alt": "Paper cutout: the scene in simple shapes."
+    },
+    {
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/the-eminem-show/04-flat-poster.webp?v=b37981e7",
+     "alt": "Flat poster: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -10701,10 +10701,10 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/speakerboxxx-the-love-below/03-mosaic.webp?v=d90db7f7",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/speakerboxxx-the-love-below/03-flat-poster.webp?v=e25d7e70",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "watercolour",
@@ -10762,10 +10762,10 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/toxicity/03-mosaic.webp?v=98f154b9",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/toxicity/03-flat-poster.webp?v=2c66d573",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "paper-cutout",
@@ -10822,10 +10822,10 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/a-rush-of-blood-to-the-head/03-stained-glass.webp?v=44f34d75",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/a-rush-of-blood-to-the-head/03-flat-poster.webp?v=8cde54d8",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "paper-cutout",
@@ -10881,16 +10881,16 @@
      "alt": "Pixel art: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/sour/03-pointillism.webp?v=4354238c",
-     "alt": "Pointillism: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/sour/03-flat-poster.webp?v=799bcd67",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/sour/04-mosaic.webp?v=a0817a54",
-     "alt": "Mosaic: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/sour/04-rough-painting.webp?v=5ead99d5",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "coloured-pencil",
@@ -11001,16 +11001,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/chief-eric-church/03-low-poly.webp?v=1e30d348",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/chief-eric-church/03-flat-poster.webp?v=5e37947c",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/chief-eric-church/04-pointillism.webp?v=0c264197",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/chief-eric-church/04-rough-painting.webp?v=e83f7bcd",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "gouache",
@@ -11063,16 +11063,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "watercolour",
-     "label": "Watercolor",
-     "src": "img/puzzles/yourself-or-someone-like-you/03-watercolour.webp?v=51c55727",
-     "alt": "Watercolor: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/yourself-or-someone-like-you/03-flat-poster.webp?v=0df3c77e",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/yourself-or-someone-like-you/04-pointillism.webp?v=480db343",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/yourself-or-someone-like-you/04-rough-painting.webp?v=74b315d4",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -11122,10 +11122,10 @@
      "alt": "Paper cutout: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/all-the-right-reasons/03-low-poly.webp?v=94969de0",
-     "alt": "Low-poly: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/all-the-right-reasons/03-flat-poster.webp?v=71552dc8",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "watercolour",
@@ -11184,16 +11184,16 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "paper-cutout",
-     "label": "Paper cutout",
-     "src": "img/puzzles/the-better-life/03-paper-cutout.webp?v=ae75c5f7",
-     "alt": "Paper cutout: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/the-better-life/03-flat-poster.webp?v=5346b6b0",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "pointillism",
-     "label": "Pointillism",
-     "src": "img/puzzles/the-better-life/04-pointillism.webp?v=5bfafa0b",
-     "alt": "Pointillism: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/the-better-life/04-rough-painting.webp?v=f0521653",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "comic",
@@ -11251,10 +11251,10 @@
      "alt": "Paper cutout: the scene in simple shapes."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/only-by-the-night/04-stained-glass.webp?v=e12ba08e",
-     "alt": "Stained glass: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/only-by-the-night/04-rough-painting.webp?v=72f66beb",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "pencil",
@@ -11307,7 +11307,7 @@
     {
      "id": "flat-poster",
      "label": "Flat poster",
-     "src": "img/puzzles/let-go/03-flat-poster.webp?v=2d548c4a",
+     "src": "img/puzzles/let-go/03-flat-poster.webp?v=fda9949e",
      "alt": "Flat poster: the scene in simple shapes."
     },
     {
@@ -11364,16 +11364,16 @@
      "alt": "Stained glass: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "mosaic",
-     "label": "Mosaic",
-     "src": "img/puzzles/night-visions/03-mosaic.webp?v=26135cdb",
-     "alt": "Mosaic: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/night-visions/03-flat-poster.webp?v=e5a5b043",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
-     "id": "low-poly",
-     "label": "Low-poly",
-     "src": "img/puzzles/night-visions/04-low-poly.webp?v=badd3379",
-     "alt": "Low-poly: a rough version of the cover."
+     "id": "rough-painting",
+     "label": "Rough painting",
+     "src": "img/puzzles/night-visions/04-rough-painting.webp?v=577007fd",
+     "alt": "Rough painting: a rough version of the cover."
     },
     {
      "id": "flat-vector",
@@ -11546,10 +11546,10 @@
      "alt": "Mosaic: rough blocks showing where the main shapes sit."
     },
     {
-     "id": "stained-glass",
-     "label": "Stained glass",
-     "src": "img/puzzles/speak-now/03-stained-glass.webp?v=d02029cc",
-     "alt": "Stained glass: the scene in simple shapes."
+     "id": "flat-poster",
+     "label": "Flat poster",
+     "src": "img/puzzles/speak-now/03-flat-poster.webp?v=52611966",
+     "alt": "Flat poster: the scene in simple shapes."
     },
     {
      "id": "watercolour",
