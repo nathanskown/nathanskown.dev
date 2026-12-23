@@ -121,8 +121,9 @@ function ambience(scene, theme, rand) {
 function lights(scene, map, th, rand) {
   const dark = scene.add.renderTexture(0, 0, W, H).setOrigin(0, 0).setDepth(940);
   dark.texture.setFilter(0); // smooth (it's drawn at 2x)
-  // darker rooms are capped (more on small phone screens) so the characters always read
-  dark.fill(th.dark, Math.min(th.darkAlpha, TOUCH ? 0.42 : 0.52));
+  // darker rooms are capped so the characters always read. Computers now share the phone cap: at 0.52 the
+  // garage's grey zombies were hard to pick out against its grey floor.
+  dark.fill(th.dark, Math.min(th.darkAlpha, 0.42));
   const small = scene.make.image({ key: 'lightmask', add: false });
   const lamps = [];
 
