@@ -23,6 +23,8 @@
   }
   window.TZ = TZ;
   window.TZL = zoneLabel(TZ);
+  G.modern = !!document.documentElement.classList?.contains('modern');
+  G.classic = !G.modern;
   G.tzLabel = window.TZL;
   G.todayLabel = new Date().toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).replace(/,/g, '');
 
@@ -58,13 +60,13 @@
       var nyAsUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute), off = nyAsUtc - Math.floor(now.getTime() / 60000) * 60000;
       return F.time(new Date(Date.UTC(+p.year, +p.month - 1, +p.day, h, m) - off).toISOString());
     },
-    day: function (iso) { if (!iso) return ''; var dateOnly = String(iso).length === 10, d = typeof iso === 'number' ? new Date(iso * 1000) : new Date(dateOnly ? iso + 'T12:00:00Z' : iso); return d.toLocaleDateString('en-US', { timeZone: dateOnly ? 'UTC' : TZ, month: 'short', day: 'numeric' }); },
+    day: function (iso) { if (!iso) return ''; var dateOnly = typeof iso === 'string' && iso.length === 10, d = typeof iso === 'number' ? new Date(iso * 1000) : new Date(dateOnly ? iso + 'T12:00:00Z' : iso); return d.toLocaleDateString('en-US', { timeZone: dateOnly ? 'UTC' : TZ, month: 'short', day: 'numeric' }); },
     ago: function (iso) {
       if (!iso) return '';
       var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
       return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : Math.round(m / 1440) + ' d ago';
     },
-    updated: function (iso) { return iso ? 'UPDATED ' + F.day(iso).toUpperCase() + ' ' + F.time(iso) + ' ' + window.TZL : 'LOADING…'; }
+    updated: function (iso) { if (iso && G.modern) return 'Updated ' + F.day(iso) + ', ' + F.time(iso) + ' ' + window.TZL; return iso ? 'UPDATED ' + F.day(iso).toUpperCase() + ' ' + F.time(iso) + ' ' + window.TZL : 'LOADING…'; }
   };
 
   /* ---- firm names: SEC data is ALL CAPS and a plain title-case pass gets "Llp", "Hrt" and "Of" wrong ---- */
@@ -166,7 +168,21 @@
       p.mins >= close - 1 && p.mins <= close + 5;
     var label = final ? day + ' close' : 'As of ' + day + ' ' + d.toLocaleTimeString('en-US',
       {hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}) + ' ET';
-    return lower ? label : label.toUpperCase();
+    return lower || G.modern ? label : label.toUpperCase();
+  };
+  /* Lay live tiles over saved ones. The newer trade wins (the feed has rolled an index back to the day before after the
+     close), and a live price with no verified prior close borrows the saved one from the same session. */
+  F.newerTiles = function (saved, live) {
+    var by = {}, day = function (t) { return F.nyDate(new Date(t.time * 1000)); };
+    (live || []).forEach(function (t) { by[t.id] = t; });
+    return (saved || []).map(function (s) {
+      var l = by[s.id]; delete by[s.id];
+      if (!l) return s;
+      var older = s.time && (!l.time || l.time < s.time), keep = older ? s : l, other = older ? l : s;
+      // one session has one comparison close: the live check's, when it has one
+      var prev = l.time && s.time && day(l) === day(s) ? l.prev || s.prev : keep.prev;
+      return prev && prev !== keep.prev && keep.price !== null && other ? Object.assign({}, keep, { prev: prev, chg: keep.price - prev, pct: (keep.price / prev - 1) * 100 }) : keep;
+    }).concat((live || []).filter(function (t) { return by[t.id]; }));
   };
   /* true when a price was set outside the 9:30 AM-5:30 PM New York day (VIX trades overnight): it is not a close */
   F.offHours = function (ts) { if (!ts) return false; var m = F.nyParts(new Date(ts * 1000)).mins; return m < 570 || m > 1050; };

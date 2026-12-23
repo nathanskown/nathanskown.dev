@@ -53,6 +53,7 @@ function session(d) {
 const TILES = [["spx", "S&P 500"], ["ixic", "Nasdaq"], ["dji", "Dow"], ["rut", "Russell 2000"], ["tnx", "US 10Y"], ["vix", "VIX"]];
 function change(t) {
   const up = (t.pct || 0) >= 0;
+  if (t.pct == null) return [true, "—"];
   if (t.id === "tnx" && t.chg != null) return [up, (up ? "▲ +" : "▼ −") + Math.abs(Math.round(t.chg * 100)) + " bp"];
   return [up, (up ? "▲ +" : "▼ −") + Math.abs(t.pct || 0).toFixed(2) + "%"];
 }

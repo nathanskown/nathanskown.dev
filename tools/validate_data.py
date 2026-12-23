@@ -56,6 +56,10 @@ def dashboard(d, c):
             c.ok(lo <= p <= hi, f"{t['id']} price {p} outside {lo}-{hi}")
             if finite(t.get("pct")):
                 c.ok(abs(t["pct"]) <= mv, f"{t['id']} moved {t['pct']}% in a day")
+                c.ok(finite(t.get("prev")) and abs((p / t["prev"] - 1) * 100 - t["pct"]) < 0.02, f"{t['id']} move does not match its price and prior close")
+        # a quote older than its own chart is a rolled-back price (seen Dec 22, 2026)
+        if finite(p) and t.get("time") and t.get("t"):
+            c.ok(t["t"][-1] <= t["time"] + 1800, f"{t.get('id')} price is older than its own chart")
     b = d.get("breadth") or {}
     if b.get("n"):
         c.ok(b.get("adv", 0) + b.get("dec", 0) <= b["n"], "breadth adds up to more than the index")

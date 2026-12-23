@@ -436,8 +436,10 @@
       if (t.id === 'tnx' && t.chg != null) {
         var bp = Math.abs(t.chg * 100);
         if (bp < 0.05) return 'unch';
-        return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + bp.toFixed(bp < 1 ? 1 : 0) + ' bp';
+        if (t.pct === null || t.pct === undefined) return '—';
+      return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + bp.toFixed(bp < 1 ? 1 : 0) + ' bp';
       }
+      if (t.pct === null || t.pct === undefined) return '—';
       return (up ? '▲' : '▼') + (sign ? (up ? ' +' : ' −') : '') + Math.abs(t.pct || 0).toFixed(2) + '%';
     }
     /* Which US stock session the index numbers are from, in New York time: the same rule as F.sess in dc-runtime.js.
@@ -538,7 +540,11 @@
         if (document.hidden) return;
         j('/api/live?part=tiles').then(function (lv) {
           if (!lv || !lv.tiles || !lv.tiles.length) return;
-          var d2 = Object.assign({}, base, { tiles: lv.tiles, asOf: lv.asOf || base.asOf, sectionAsOf: null });
+          // the newer trade of each pair wins: the feed has rolled an index back a day after the close (same rule as F.newerTiles)
+          var by = {}; lv.tiles.forEach(function (t) { by[t.id] = t; });
+          var tiles = (base.tiles || []).map(function (s) { var l = by[s.id]; delete by[s.id]; return l && l.prev && (!s.time || l.time >= s.time) ? l : s; })
+            .concat(lv.tiles.filter(function (t) { return by[t.id]; }));
+          var d2 = Object.assign({}, base, { tiles: tiles, asOf: Math.max(lv.asOf || 0, base.asOf || 0), sectionAsOf: null });
           if (sessLabel(d2) !== 'TODAY') return;
           paint(d2);
         }, function () { /* keep the snapshot */ });

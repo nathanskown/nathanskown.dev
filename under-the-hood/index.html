@@ -90,18 +90,30 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=df33d513">
-<script src="/assets/appearance.js?v=08f806e4"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
+<link rel="stylesheet" href="/assets/interior.css?v=83a2f8d3">
+<script src="/assets/appearance.js?v=15df609b"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=4fd7f2ac">
 </head>
 <body>
-<script src="/assets/interior.js?v=3020f31c"></script>
+<script src="/assets/interior.js?v=ba64f384"></script>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Games</a><a href="/about/">About</a><a href="/career/">Career</a><span style="flex:1"></span><a href="/status/">Live status ›</a></nav>
 <main id="main">
 <div class="kick">HOOD · how this site works</div>
-<h1>Under the hood</h1>
+<h1><span class="classic-only">Under the hood</span><span class="modern-only">Where the numbers come from.</span></h1>
 <p class="lead">Every number on this site comes from a public source, refreshes on a schedule, and is checked before it goes live. Nothing on this page is typed by hand: each figure below is read from the same files the rest of the site serves, the moment you open it.</p>
+
+<section class="modern-only trace" aria-labelledby="h-trace">
+<div class="trace-h"><h2 id="h-trace">Follow one number</h2><p id="trName">A reported holding, from filing to page</p></div>
+<ol>
+<li><span class="kicker">01 / Source</span><h3>A public filing</h3><p>Large investment managers report what they own to the SEC every quarter on Form 13F, up to 45 days after the quarter ends.</p><b id="tr0">—</b></li>
+<li><span class="kicker">02 / Collection</span><h3>A scheduled job reads it</h3><p>The job checks for a new quarter, matches each holding to its ticker and adds up managers that file under several names.</p><b id="tr1">—</b></li>
+<li><span class="kicker">03 / Validation</span><h3>Checks run before anything is saved</h3><p>A file with missing, broken or impossible values is held back, and the last good version stays up.</p><b id="tr2">—</b></li>
+<li><span class="kicker">04 / Calculation</span><h3>Shares held, divided by shares outstanding</h3><p>The share count comes from the company’s own SEC filings, adjusted for splits.</p><b id="tr3">—</b></li>
+<li><span class="kicker">05 / Display</span><h3>The page shows the result and its date</h3><p>The reporting quarter stays beside the figure. A number that can’t be checked is left blank.</p><b id="tr4">—</b></li>
+</ol>
+<p><a class="solid" id="trLink" href="/finance/ownership/?ticker=AAPL">See the full holders list →</a></p>
+</section>
 
 <section aria-labelledby="h-nums">
 <h2 id="h-nums">By the numbers</h2>
@@ -224,6 +236,20 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     $('flowGate').innerHTML = '<br>' + fmt(v.checks) + ' checks in the last full check' + (v.at ? ' (' + ago(v.at) + ')' : '') + ' · ' + (recent.length ? recent.length + ' hold-back' + (recent.length === 1 ? '' : 's') + ' this week' : 'nothing held back this week');
   }, function () { $('flowGate').innerHTML = '<br>Check results could not be loaded right now.'; });
   $('flowNow').innerHTML = '<br>Your clock: ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+  // the worked example reads the same ownership file the site serves
+  if (document.documentElement.classList.contains('modern')) {
+    get('/data/finance/ownership/AAPL.json').then(function (d) {
+      var t = (d.top || [])[0]; if (!t || !d.so) return;
+      var q = new Date(d.period + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      $('trName').textContent = t.n + '’s position in ' + d.name;
+      $('tr0').textContent = 'Position on ' + q;
+      $('tr1').textContent = fmt(t.sh) + ' shares';
+      $('tr3').textContent = fmt(t.sh) + ' ÷ ' + fmt(d.so);
+      $('tr4').textContent = Number(t.pct).toFixed(2) + '% of the company, as of ' + q;
+    }, function () { $('trName').textContent = 'The example could not be loaded right now.'; });
+    get('/data/validation.json').then(function (v) { $('tr2').textContent = fmt(v.checks) + ' checks in the last full run'; }, function () {});
+  }
 
   // average miss off the final margin, per league: points, goals and runs can't share one number
   var UNIT = { nfl: 'pts', ncaaf: 'pts', nba: 'pts', ncaab: 'pts', nhl: 'goals', ncaah: 'goals', mlb: 'runs' };

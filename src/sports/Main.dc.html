@@ -16,7 +16,7 @@
 <div class="t-title">
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
-<sc-if value="{{hasLive}}" hint-placeholder-val="{{false}}"><span class="t-live"><span class="t-dot"></span>LIVE</span></sc-if>
+<sc-if value="{{hasLive}}" hint-placeholder-val="{{false}}"><span class="t-live"><span class="t-dot"></span><span class="classic-only">LIVE</span><span class="modern-only">Live</span></span></sc-if>
 <span class="dim">ALL TIMES {{tzLabel}}</span>
 </div>
 <div class="t-help">
@@ -56,11 +56,32 @@
 
 <main class="s-wrap" id="main" tabindex="-1">
 
+<sc-if value="{{modern}}" hint-placeholder-val="{{ true }}">
+<section class="lead s-lead" aria-label="Summary">
+<div><div class="kicker">Sports<span aria-hidden="true"> / </span>{{strip.word}}</div>
+<h1>Scores &amp; schedule</h1>
+<p class="meta">{{dateLine}}</p></div>
+<sports-orbit></sports-orbit>
+</section>
+<div class="s-tools">
+<div class="s-seg">
+<select aria-label="Day" onChange="{{onDay}}"><sc-for list="{{dayOpts}}" as="d" hint-placeholder-count="3"><option value="{{d.v}}" selected="{{d.sel}}">{{d.t}}</option></sc-for></select>
+<div role="group" aria-label="Show games"><sc-for list="{{shows}}" as="f" hint-placeholder-count="4"><button type="button" class="s-tab {{f.cls}}" aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for></div>
+</div>
+<button type="button" class="link s-follow" aria-expanded="{{followOpen}}" aria-controls="follow" onClick="{{toggleFollow}}">{{followLabel}}</button>
+</div>
+<p class="s-status {{statusCls}}" role="status" aria-live="polite">{{strip.line}}</p>
+<sc-if value="{{wkNav.show}}" hint-placeholder-val="{{false}}">
+<div class="s-tabs s-weeks" role="group" aria-label="{{wkNav.aria}}">
+<sc-for list="{{wkNav.btns}}" as="w" hint-placeholder-count="3"><button type="button" class="{{w.cls}}" aria-pressed="{{w.on}}" aria-label="{{w.aria}}" disabled="{{w.off}}" onClick="{{w.pick}}">{{w.label}}</button></sc-for>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{classic}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Summary" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div>
 <div class="s-kicker">Scores · every league</div>
 <h1 style="margin: 0">Scores &amp; schedule</h1>
-<svg class="score-art" aria-hidden="true" style="display:none" viewBox="0 0 320 320" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="160" cy="160" rx="140" ry="8" transform="rotate(0 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="14" transform="rotate(8 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="20" transform="rotate(16 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="26" transform="rotate(24 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="32" transform="rotate(32 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="38" transform="rotate(40 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="44" transform="rotate(48 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="50" transform="rotate(56 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="56" transform="rotate(64 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="62" transform="rotate(72 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="68" transform="rotate(80 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="74" transform="rotate(88 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="80" transform="rotate(96 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="86" transform="rotate(104 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="92" transform="rotate(112 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="98" transform="rotate(120 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="104" transform="rotate(128 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="110" transform="rotate(136 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="116" transform="rotate(144 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="122" transform="rotate(152 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="128" transform="rotate(160 160 160)"></ellipse><ellipse cx="160" cy="160" rx="140" ry="134" transform="rotate(168 160 160)"></ellipse></svg>
 <div class="dim" style="margin-top: 6px">{{dayLine}}</div>
 </div>
 <div class="s-strip" role="status" aria-live="polite" aria-label="Slate summary">
@@ -77,8 +98,9 @@
 </div>
 </sc-if>
 </section>
+</sc-if>
 
-<section class="t-panel" id="follow" aria-label="My teams">
+<section class="t-panel {{followCls}}" id="follow" aria-label="My teams">
 <div class="t-ph"><h2>My teams</h2><span class="dim">Saved in this browser</span></div>
 <div class="t-pb">
 <div style="max-width: 520px">
@@ -144,6 +166,14 @@
 </div>
 
 <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{modern}}" hint-placeholder-val="{{ true }}">
+<section class="feature" aria-label="Matchup simulator">
+<div class="kicker">Matchup simulator</div>
+<h2>Head to head</h2>
+<p>Choose two teams and see how this site’s model expects them to match up.</p>
+<a class="solid" href="Simulator.dc.html">Compare teams →</a>
+</section>
+</sc-if>
 <sc-if value="{{mc.has}}" hint-placeholder-val="{{false}}">
 <section class="t-panel" aria-label="Latest model check">
 <div class="t-ph"><h2>Model check · latest finished slate</h2><a class="dim" href="/sports/track-record/">Track record →</a></div>
@@ -186,7 +216,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3000}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { lg: 'all', day: 0, wk: null, q: '', boards: {}, models: {}, follows: [], fsched: {} }; }
+  constructor(props) { super(props); this.state = { lg: 'all', day: 0, wk: null, q: '', boards: {}, models: {}, follows: [], fsched: {}, show: 'all', fOpen: location.hash === '#follow' }; }
 
   componentDidMount() {
     var self = this, lg = String(this.state.lg || 'all').toLowerCase();
@@ -286,6 +316,12 @@ class Component extends DCLogic {
     try { window.localStorage.setItem('skown.sports.follows.v2', JSON.stringify(list)); } catch (e) {}
   }
 
+  /* '' when every feed answered; otherwise how many did not */
+  feedNote(slot) {
+    var self = this, bs = this.leaguesShown().map(function (lg) { return self.state.boards[lg + ':' + slot]; }).filter(Boolean), bad = bs.filter(function (b) { return b.err; }).length;
+    return !bad ? '' : bad === bs.length ? 'Scores are unavailable right now. Retrying automatically.' : bad + (bad > 1 ? ' leagues are' : ' league is') + ' not responding. Retrying automatically.';
+  }
+
   renderVals() {
     var S = this.state, self = this, idx = (S.index || {}).leagues || {}, day = S.day || 0, W = S.wk, slot = this.slot();
     var wl = W ? SD.LEAGUES[S.lg].short + (W.type === 3 ? (S.lg === 'ncaaf' ? ' bowls and playoff' : ' playoff week ' + W.n) : ' week ' + W.n) : '';
@@ -331,7 +367,7 @@ class Component extends DCLogic {
     var order = SD.ORDER.map(function (k, i) { return { k: k, i: i, live: liveIn(S.boards[k + ':' + slot]) ? 1 : 0, has: hasGames(k) ? 1 : 0 }; })
       .sort(function (x, y) { return (y.live - x.live) || (y.has - x.has) || (x.i - y.i); }).map(function (x) { return x.k; });
     var chips = ['all'].concat(order).map(function (k) {
-      return { label: k === 'all' ? 'ALL' : SD.LEAGUES[k].short, on: S.lg === k ? 'true' : 'false', cls: 's-tab' + (S.lg === k ? ' is-on' : ''), live: k !== 'all' && liveIn(S.boards[k + ':' + slot]),
+      return { label: k === 'all' ? (document.documentElement.classList.contains('modern') ? 'All sports' : 'ALL') : SD.LEAGUES[k].short, on: S.lg === k ? 'true' : 'false', cls: 's-tab' + (S.lg === k ? ' is-on' : ''), live: k !== 'all' && liveIn(S.boards[k + ':' + slot]),
         pick: function () { history.replaceState(null, '', k === 'all' ? location.pathname : '?lg=' + k); self.setState({ lg: k, wk: null }); setTimeout(function () { self.refresh(); }, 0); } };
     });
     var days = [[-1, 'Yesterday'], [0, 'Today'], [1, 'Tomorrow']].map(function (d) {
@@ -367,7 +403,7 @@ class Component extends DCLogic {
     var tc = function (t) { return 'background: ' + (t.color || '#18434c') + '; box-shadow: 0 0 0 1px ' + (t.alt || '#dcfcff') + '66, 0 0 10px ' + (t.color || '#18434c') + '88'; };
     var slate = [];
     var rankSt = { 'in': 0, pre: 1, post: 2 };
-    var boards = [];
+    var boards = [], count = {};
     this.leaguesShown().forEach(function (lg) {
       var L = SD.LEAGUES[lg], b = S.boards[lg + ':' + slot], model = S.models[lg];
       var B = { name: L.label, sub: '', games: [], msg: '', more: false, moreLabel: '', showAll: function () { self.setState({ lg: lg }); history.replaceState(null, '', '?lg=' + lg); } };
@@ -427,9 +463,13 @@ class Component extends DCLogic {
         });
       }
       cards.sort(W ? function (a, b) { return a.start < b.start ? -1 : 1; } : function (a, b) { return ((b.fol ? 1 : 0) - (a.fol ? 1 : 0)) || (rankSt[a.st] - rankSt[b.st]) || (a.start < b.start ? -1 : 1); });
+      var show = document.documentElement.classList.contains('modern') ? S.show || 'all' : 'all', nAll = cards.length;
+      cards.forEach(function (c) { count[c.st] = (count[c.st] || 0) + 1; });
+      if (show !== 'all') cards = cards.filter(function (c) { return c.st === show; });
       var nLive = cards.filter(function (c) { return c.live; }).length; liveN += nLive;
       B.sub = [nLive ? nLive + ' live' : '', cards.length ? cards.length + (L.kind === 'golf' ? (cards.length === 1 ? ' event' : ' events') : (L.kind === 'tennis' ? (cards.length === 1 ? ' match' : ' matches') : (cards.length === 1 ? ' game' : ' games'))) : '', b.week ? 'Week ' + b.week : ''].filter(Boolean).join(' · ');
-      if (!cards.length) B.msg = 'No ' + L.label + ' ' + (L.kind === 'golf' ? 'events' : 'games') + ' ' + (W ? 'that week.' : day === 0 ? 'on the current slate.' : (day < 0 ? 'yesterday.' : 'tomorrow.'));
+      if (!cards.length && nAll) B.msg = 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[show] + ' ' + L.label + ' games right now.';
+      else if (!cards.length) B.msg = 'No ' + L.label + ' ' + (L.kind === 'golf' ? 'events' : 'games') + ' ' + (W ? 'that week.' : day === 0 ? 'on the current slate.' : (day < 0 ? 'yesterday.' : 'tomorrow.'));
       B.games = cards;
       if (all && !cards.length) return;  // keep the all-sports view short
       boards.push(B);
@@ -437,7 +477,7 @@ class Component extends DCLogic {
     // leagues with games first (live ones ahead of the rest); empty leagues, which keep their next-game note, move below
     boards.forEach(function (B, i) { B._i = i; B._has = B.games && B.games.length ? 1 : 0; B._live = B.games && B.games.some(function (g) { return g.live; }) ? 1 : 0; });
     boards.sort(function (x, y) { return (y._has - x._has) || (y._live - x._live) || (x._i - y._i); });
-    if (all && S.loaded && !boards.length) boards.push({ name: 'Nothing on', sub: '', games: [], msg: 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
+    if (all && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
 
     // power ratings sidebar
     var plg = S.lg !== 'all' && SD.LEAGUES[S.lg].teams ? S.lg : 'nfl', pm = S.models[plg];
@@ -478,13 +518,27 @@ class Component extends DCLogic {
     mc.has = mc.rows.length > 0;
     var wb = W ? S.boards[S.lg + ':' + slot] : null, wd = wb && !wb.err ? wb.events.map(function (e) { return SD.etKey(e.start); }).filter(Boolean).sort() : [];
     var dl = W ? wl + (wd.length ? ': ' + SD.gameDay(wd[0]) + (wd[wd.length - 1] !== wd[0] ? ' to ' + SD.gameDay(wd[wd.length - 1]) : '') : '') : SD.gameDay(SD.etToday(day), true);
+    var total = (count['in'] || 0) + (count.post || 0) + (count.pre || 0);
+    strip.word = !S.loaded ? 'Loading' : count['in'] ? count['in'] + ' live now' : total ? total + (total === 1 ? ' game' : ' games') : 'No games';
+    strip.line = !S.loaded ? 'Loading scores' : [this.feedNote(slot), day === 0 && !W && nx ? 'Next: ' + strip.next + ', ' + strip.nextWhen : ''].filter(Boolean).join(' · ');
+    var pickDay = function (v) { self.setState({ day: Number(v), wk: null }); setTimeout(function () { self.refresh(); }, 0); };
     return {
+      dateLine: (W ? dl : new Date(SD.etToday(day) + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })) + ' · All times ' + window.TZL,
+      onDay: function (e) { if (e.target.value !== 'wk') pickDay(e.target.value); },
+      dayOpts: (W ? [{ v: 'wk', t: wl.charAt(0).toUpperCase() + wl.slice(1), sel: true }] : []).concat([[-1, 'Yesterday'], [0, 'Today'], [1, 'Tomorrow']].map(function (d) { return { v: String(d[0]), t: d[1], sel: !W && day === d[0] }; })),
+      shows: [['all', 'All'], ['in', 'Live'], ['post', 'Final'], ['pre', 'Scheduled']].map(function (f) {
+        var on = (S.show || 'all') === f[0];
+        return { label: f[1] + (f[0] === 'in' && count['in'] ? ' ' + count['in'] : ''), on: on ? 'true' : 'false', cls: on ? 'is-on' : '', pick: function () { self.setState({ show: f[0] }); } };
+      }),
+      followOpen: S.fOpen ? 'true' : 'false', followLabel: S.fOpen ? 'Done' : mine.length ? 'Edit my teams' : '+ Follow teams',
+      followCls: (S.fOpen ? 'is-open' : '') + (mine.length ? ' has-teams' : ''),
+      toggleFollow: function () { self.setState({ fOpen: !S.fOpen }); if (!S.fOpen) setTimeout(function () { var i = document.getElementById('teamAdd'); if (i) i.focus(); }, 60); },
       emptyFollow: document.documentElement.classList.contains('modern') ? 'Search for a team to pin its scores here.' : "You’re not following any teams yet. Search above to add one. Each one gets a daily briefing here: last result, next game with the house's odds, record, form and rating rank. Its games are highlighted below.",
       favs: favs, followHint: this.hint(idx), q: S.q, onQ: function (e) { self.setState({ q: e.target.value }); }, results: results, hasResults: results.length > 0, noMatch: q.length >= 2 && !results.length && !!S.index,
       strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, wkNav: wkNav, boards: boards, power: power, browse: browse, mc: mc,
       dayLine: dl + (W ? ' (US Eastern dates)' : ' (US Eastern game day)') + ' · Times in ' + window.TZL + (liveN ? ' · ' + liveN + ' live now' : ''),
       slateLabel: W ? wl : SD.gameDay(SD.etToday(day)) + ' ET', hasLive: liveN > 0,
-      statusTag: !S.loaded ? 'LOADING…' : (function () {
+      statusCls: S.loaded ? '' : 'is-loading', statusTag: !S.loaded ? 'LOADING…' : (function () {
         var bs = self.leaguesShown().map(function (lg) { return S.boards[lg + ':' + slot]; }).filter(Boolean), bad = bs.filter(function (b) { return b.err; }).length;
         return bs.length && bad === bs.length ? 'FEED ERROR' : bad ? 'PARTIAL DATA · ' + bad + ' FEED' + (bad > 1 ? 'S' : '') + ' DOWN' : (liveN ? 'LIVE · AUTO-REFRESH' : 'LIVE DATA');
       })()

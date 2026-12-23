@@ -108,7 +108,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-title">
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
-<span class="t-live"><span class="t-dot"></span>DELAYED QUOTES</span>
+<span class="t-live"><span class="t-dot"></span><span class="classic-only">DELAYED QUOTES</span><span class="modern-only">Delayed quotes</span></span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">Enter a ticker below or tap a quick pick</span>
@@ -145,7 +145,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Look up a stock" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px">
 <div style="flex: 1 1 480px; min-width: 0">
-<div class="f-kicker" aria-hidden="true">OWN · SEC 13F filings, quarterly</div>
+<div class="f-kicker" aria-hidden="true"><span class="classic-only">OWN · SEC 13F filings, quarterly</span><span class="modern-only">SEC 13F filings, quarterly</span></div>
 <h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">13F ownership tracker</h1>
 <div style="color: #C99442; font-size: var(--fs-md); margin-top: 6px; max-width: 720px">Who owns a stock, who's buying, and who's leaving, from institutional 13F filings. Enter a ticker to look it up.</div>
 </div>
@@ -155,11 +155,11 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <input id="ownTicker" type="text" value="{{draft}}" onChange="{{onDraft}}" placeholder="Enter a tracked ticker, e.g. AAPL" autocomplete="off" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 48px; padding: 0 16px; border-radius: 0; border: 1px solid #8A6326; background: #0E0A05; color: #FFD89D; font-family: 'IBM Plex Mono', monospace; font-size: 16px; text-transform: uppercase">
 <button type="submit" style="height: 48px; padding: 0 20px; border-radius: 0; border: 1px solid #FFB84D; background: #FFB84D; color: #000000; text-shadow: none; font-family: inherit; font-weight: 600; font-size: var(--fs-md); cursor: pointer">Look up</button>
 </form>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px">
+<div class="own-chips" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px">
 <sc-if value="{{hasRecent}}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--fs); color: #A87933; margin-right: 4px">Recent:</span>
 <sc-for list="{{recentChips}}" as="c" hint-placeholder-count="3"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.chipStyle}}">{{c.t}}</button></sc-for>
 <span style="flex-basis: 100%; height: 0"></span></sc-if>
-<span style="font-size:var(--fs); color: #A87933; margin-right: 4px">Popular:</span>
+<span class="own-pop" style="font-size:var(--fs); color: #A87933; margin-right: 4px">Popular:</span>
 <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
 <button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.chipStyle}}">{{c.t}}</button>
 </sc-for>
@@ -177,7 +177,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-if value="{{found}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
 
-<section aria-label="Company and filing period" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; background: #0A0704; border: 1px solid #382811; border-radius: 0">
+<section class="own-id" aria-label="Company and filing period" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; background: #0A0704; border: 1px solid #382811; border-radius: 0">
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
 <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: var(--fs-md); padding: 3px 10px; border-radius: 0; background: #FFB84D; color: #000000; text-shadow: none">{{ticker}}</span>
 <span style="font-size: 18px; font-weight: 600; color: #FFD89D">{{d.name}}</span>
@@ -201,8 +201,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </section>
 
-<div style="padding: 14px 16px; border-radius: 0; background: #261C0C; border: 1px solid #8A6326; font-size: var(--fs-md)">
-<span style="font-size:var(--fs); font-weight: 600; letter-spacing: 0.06em; color: #FFD89D; margin-right: 10px">THE READ</span>{{d.read}}
+<div class="own-read" style="padding: 14px 16px; border-radius: 0; background: #261C0C; border: 1px solid #8A6326; font-size: var(--fs-md)">
+<span style="font-size:var(--fs); font-weight: 600; letter-spacing: 0.06em; color: #FFD89D; margin-right: 10px"><span class="classic-only">THE READ</span><span class="modern-only">The read</span></span>{{d.read}}
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px">

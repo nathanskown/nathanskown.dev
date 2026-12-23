@@ -242,20 +242,21 @@ const { handleQuote } = await import("../quote.js");
 const ctx = { waitUntil() {} };
 globalThis.caches = { default: { async match() { return undefined; }, async put() {} } };
 
-test("part=lite: one Yahoo call, small answer", async () => {
+test("part=lite: one Yahoo call, small answer, measured against the prior day's bar", async () => {
   const calls = [];
+  const day = 86400, now = 1764600000;
   globalThis.fetch = async (url) => {
     calls.push(String(url));
-    return new Response(JSON.stringify({ chart: { result: [{ meta: { regularMarketPrice: 101.5, chartPreviousClose: 100, regularMarketTime: 1764600000,
-      currency: "USD", longName: "Test Co" }, timestamp: [1764600000], indicators: { quote: [{ close: [101.5], volume: [5] }] } }] } }), { status: 200 });
+    return new Response(JSON.stringify({ chart: { result: [{ meta: { regularMarketPrice: 101.5, chartPreviousClose: 90, regularMarketTime: now,
+      currency: "USD", longName: "Test Co" }, timestamp: [now - 2 * day, now - day, now], indicators: { quote: [{ close: [95, 100, 101.5], volume: [5, 5, 5] }] } }] } }), { status: 200 });
   };
   const res = await handleQuote(new Request("https://nathanskown.dev/api/quote?part=lite&sym=test"), ctx);
   const j = await res.json();
   assert.equal(res.status, 200);
   assert.equal(calls.length, 1);
-  assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=1d&interval=1d/);
-  assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: 1764600000, currency: "USD", name: "Test Co" });
-  assert.equal(j.api, 10);
+  assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=5d&interval=1d/);
+  assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: now, currency: "USD", name: "Test Co" });
+  assert.equal(j.api, 11);
   assert.match(res.headers.get("cache-control"), /max-age=120/);
 });
 

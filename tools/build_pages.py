@@ -188,6 +188,8 @@ def build_page(path, cfg, props, title, section="", route=""):
     tree = json.dumps(tb.root["c"], separators=(",", ":")).replace("</", "<\\/")
     routes = json.dumps(cfg["routes"], separators=(",", ":"))
     scripts = "".join(f'<script src="{src}"></script>\n' for src in cfg.get("scripts", []))
+    if section == "sports" and not route:
+        scripts += '<script src="/assets/sports-orbit.js"></script>\n'
     desc = PAGE_DESC.get((section, route), cfg.get("desc", ""))
     url = f"{SITE}/{section}/" + (f"{route}/" if route else "")
     if route.startswith("team/") and "lg" in props:  # old short team URLs: the one canonical address is the query-string one

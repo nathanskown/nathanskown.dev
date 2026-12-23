@@ -9,11 +9,12 @@
 // status, Fed and ownership pages) use part=lite: one small Yahoo call instead of five.
 
 import { cacheError } from "./guard.js";
+import { settle } from "./session.js";
 
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 10; // bump when the output changes: new cache namespace, and the deploy check waits for it
+const API_VERSION = 11; // bump when the output changes: new cache namespace, and the deploy check waits for it
 const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
 // Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
 // (the cached submissions/concept fetches still count as requests).
@@ -100,15 +101,16 @@ async function chart(sym, range, interval, events, cacheTtl = 0) {
       const res = ((j.chart || {}).result || [])[0];
       if (!res) throw new Error(`no chart result for ${sym}`);
       const qt = ((res.indicators || {}).quote || [{}])[0];
-      const t = [], c = [], v = [];
+      const t = [], c = [], v = [], days = [];
       (res.timestamp || []).forEach((ts, k) => {
         const close = (qt.close || [])[k];
+        days.push([ts, close ?? null]);
         if (close === null || close === undefined) return;
         t.push(ts); c.push(close); v.push((qt.volume || [])[k] || 0);
       });
       const div = {};
       Object.values(((res.events || {}).dividends) || {}).forEach((d) => { div[d.date] = d.amount; });
-      return { meta: res.meta || {}, t, c, v, div, splits: splitList((res.events || {}).splits) };
+      return { meta: res.meta || {}, t, c, v, days, div, splits: splitList((res.events || {}).splits) };
     } catch (e) { last = e; }
   }
   throw last;
@@ -165,7 +167,7 @@ export async function partPrice(sym) {
     getUp(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(sym)}&region=US&lang=en-US`, { kind: "text", cacheTtl: 900 }),
   ]);
   if (d1.status !== "fulfilled") throw new Error(`price unavailable: ${d1.reason && d1.reason.message}`);
-  const quote = quoteOf(d1.value);
+  const quote = quoteOf(d1.value, y5.status === "fulfilled" ? y5.value.days : []);
   const pack = (t, c, step = 1) => ({ t: t.filter((_, k) => k % step === 0), c: c.filter((_, k) => k % step === 0).map((x) => r(x, 3)) });
   const charts = { "1D": pack(d1.value.t, d1.value.c) };
   if (d5.status === "fulfilled") charts["5D"] = pack(d5.value.t, d5.value.c);
@@ -217,23 +219,26 @@ export async function partPrice(sym) {
   return { sym, updated: nowIso(), quote, charts, stats, ytd: r(ytd, 2), y1: r(y1, 2), splits: y5.status === "fulfilled" ? y5.value.splits : null, news: newsItems, errors };
 }
 
-function quoteOf(ch) {
+function quoteOf(ch, days) {
   const m = ch.meta;
-  const price = m.regularMarketPrice ?? ch.c[ch.c.length - 1] ?? null;
-  const prev = m.chartPreviousClose ?? m.previousClose ?? null;
+  const { price, time, prev } = settle(ch, days, 6);
   const chg = price !== null && prev ? price - prev : null;
   return {
     price: r(price, 4), prev: r(prev, 4), chg: r(chg, 4), pct: chg !== null && prev ? r((chg / prev) * 100, 3) : null,
-    time: m.regularMarketTime ?? null, currency: m.currency ?? null, hi52: r(m.fiftyTwoWeekHigh, 4), lo52: r(m.fiftyTwoWeekLow, 4),
+    time, currency: m.currency ?? null, hi52: r(m.fiftyTwoWeekHigh, 4), lo52: r(m.fiftyTwoWeekLow, 4),
     name: m.longName || m.shortName || null, exch: m.fullExchangeName || m.exchangeName || null, type: m.instrumentType || null,
   };
 }
 
-// one price: a single 1-day chart call (one bar a day keeps it small). Same field names as part=price's quote.
+// one price: a single 5-day chart call (one bar a day keeps it small), so the change is measured against a dated close. Same field names as part=price's quote.
 async function partLite(sym) {
-  let ch;
-  try { ch = await chart(sym, "1d", "1d"); } catch (e) { throw new Error(`price unavailable: ${e && e.message}`); }
-  const q = quoteOf(ch);
+  let ch, q;
+  try {
+    ch = await chart(sym, "5d", "1d");
+    // a 5-day call's own "previous close" is the one before the five days, so only the bars count here
+    q = quoteOf({ ...ch, meta: { ...ch.meta, chartPreviousClose: null, previousClose: null } }, ch.days);
+    if (q.prev === null) q = quoteOf(await chart(sym, "1d", "1d"), ch.days);   // yesterday's bar is not filled in yet
+  } catch (e) { throw new Error(`price unavailable: ${e && e.message}`); }
   if (q.price === null) throw new Error("price unavailable: empty");
   return { sym, updated: nowIso(), quote: { price: q.price, prev: q.prev, chg: q.chg, pct: q.pct, time: q.time, currency: q.currency, name: q.name } };
 }

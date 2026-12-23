@@ -168,39 +168,30 @@ def ds(d):
 # MARKET
 # =====================================================================================
 
-# Tiles whose "previous close" from the intraday chart can be a session too old (overseas markets, futures, crypto).
-# For these the baseline is rebuilt from daily bars so every page measures the day against the same close.
-DAILY_BASE = {"wti", "gold", "btc", "ftse", "dax", "sx5e", "n225", "hsi", "tsx", "eurusd", "usdjpy", "gbpusd"}
-
-
-def _daily_prev(sym, meta):
-    """Last completed session's close: the daily bar before the one for the market's current session."""
-    d = mk.chart(sym, "1mo", "1d")
-    ts, cl = d["t"], d["c"]
-    if len(cl) < 2:
-        return None
-    off = (meta or {}).get("gmtoffset") or 0
-    rmt = (meta or {}).get("regularMarketTime")
-    if rmt is None:
-        return None
-    same = (ts[-1] + off) // 86400 == (rmt + off) // 86400
-    return cl[-2] if same else cl[-1]
+US_SESSION = INDEX_IDS + ("vix", "tnx")   # measured against the prior NYSE session's close
 
 
 def _tile(tid, sym, name, unit, dec):
     ch = mk.chart(sym, "1d", "5m")
-    if tid in DAILY_BASE:
-        try:
-            pv = _daily_prev(sym, ch["meta"])
-            if pv:
-                ch["meta"] = {**ch["meta"], "chartPreviousClose": pv, "previousClose": pv}
-        except Exception:
-            pass   # keep the intraday baseline if daily bars are unavailable
-    q = mk.quote_from_chart(ch)
+    q = mk.quote_from_chart(ch, mk.daily(sym), tid in US_SESSION)
     step = max(1, len(ch["c"]) // 80)
     # our label wins over Yahoo's raw name ("CBOE Interest Rate 10 Year T Note", "Crude Oil Jan 27"): spread q first
     return {**q, "id": tid, "sym": sym, "name": name, "unit": unit, "dec": dec,
             "t": ch["t"][::step], "c": [r(x, 4) for x in ch["c"][::step]]}
+
+
+def keep_newer(tile, old):
+    """After the close the feed can go back to an older quote (Dec 22, 2026). The later trade already on file stays,
+    measured against the comparison close just verified for its session."""
+    if not old or not old.get("time") or not tile.get("time") or old.get("price") is None or old["time"] <= tile["time"]:
+        return tile
+    day = lambda x: datetime.fromtimestamp(x["time"], NY).date()  # noqa: E731
+    out = {**tile, "price": old["price"], "time": old["time"]}
+    if (old.get("t") or [0])[-1] > (tile.get("t") or [0])[-1]:
+        out.update(t=old["t"], c=old["c"])
+    prev = tile.get("prev") if day(old) == day(tile) else old.get("prev")
+    chg = old["price"] - prev if prev else None
+    return {**out, "prev": prev, "chg": r(chg, 4), "pct": r(chg / prev * 100, 3) if prev else None}
 
 
 def members():
@@ -586,12 +577,14 @@ def market():
         return fresh
 
     tiles = [x for x in (attempt(f"chart {t[1]}", _tile, *t) for t in TILES) if x]
+    was = {t.get("id"): t for t in prev.get("tiles") or []}
+    tiles = [keep_newer(t, was.get(t["id"])) for t in tiles]
     tiles = carry("tiles", tiles, bool(tiles), "id")
     sectors = []
     for sym, name in SECTORS:
-        ch = attempt(f"sector {sym}", mk.chart, sym, "1d", "1d")
-        if ch:
-            q = mk.quote_from_chart(ch)
+        ch, days = attempt(f"sector {sym}", mk.chart, sym, "1d", "1d"), attempt(f"sector {sym} daily", mk.daily, sym)
+        q = mk.quote_from_chart(ch, days) if ch and days else {"pct": None}
+        if q["pct"] is not None:
             sectors.append({"sym": sym, "name": name, "pct": q["pct"]})
     sectors = carry("sectors", sectors, bool(sectors), "sym")
     mem = members()
@@ -610,9 +603,9 @@ def market():
     curve = carry("curve", curve, bool(curve))
     watch = []
     for s in CONFIG["watchlist"]:
-        ch = attempt(f"watch {s}", mk.chart, s, "1d", "5m")
-        if ch:
-            q = mk.quote_from_chart(ch)
+        ch, days = attempt(f"watch {s}", mk.chart, s, "1d", "5m"), attempt(f"watch {s} daily", mk.daily, s)
+        if ch and days:
+            q = mk.quote_from_chart(ch, days)
             watch.append({"sym": s, "name": q["name"] or s, "price": q["price"], "pct": q["pct"], "time": q["time"], "inUniverse": s in UNIVERSE})
     watch = carry("watch", watch, bool(watch), "sym")
     heads = attempt("headlines", headlines, default=[]) or (read("headlines.json", {}) or {}).get("items", [])
@@ -639,7 +632,7 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
     d1 = mk.chart(sym, "1d", "5m")
     d5 = mk.chart(sym, "5d", "30m")
     y5 = mk.chart(sym, "5y", "1d", events="div")
-    q = mk.quote_from_chart(d1)
+    q = mk.quote_from_chart(d1, y5["days"])
     price = q["price"]
     t, c, v = y5["t"], y5["c"], y5["v"]
     now = time.time()
@@ -1139,7 +1132,7 @@ def ipos():
     priced.sort(key=lambda x: x["date"], reverse=True)
     ytd = [x for x in priced if x["date"] >= f"{d0.year}-01-01"]
     # first-day and since-IPO returns (first day cached forever; latest price refreshed)
-    latest = attempt("ipo latest prices (spark)", mk.spark, [x["sym"] for x in ytd if x["sym"]], default={}) or {}
+    latest = attempt("ipo latest prices (spark)", mk.spark, [x["sym"] for x in ytd if x["sym"]], True, default={}) or {}
     for x in ytd[:60]:
         s = x["sym"]
         if s and s not in first and x["price"]:
@@ -2307,9 +2300,10 @@ def digest():
 
     def quote(sym, name, tag, dec=2):
         ch = attempt(f"digest {sym}", mk.chart, sym, "1d", "5m")
-        if not ch:
+        days = attempt(f"digest {sym} daily", mk.daily, sym)
+        if not ch or not days:
             return None
-        q = mk.quote_from_chart(ch)
+        q = mk.quote_from_chart(ch, days)
         return {"n": name, "tag": tag, "sym": sym, "price": q["price"], "chg": q["chg"], "pct": q["pct"], "dec": dec, "time": q["time"]}
     futures = [x for x in (quote("ES=F", "S&P 500", "FUT"), quote("NQ=F", "Nasdaq 100", "FUT"), quote("YM=F", "Dow Jones", "FUT"),
                            quote("RTY=F", "Russell 2000", "FUT")) if x]

@@ -84,7 +84,7 @@
       Promise.all([file, get('/api/live?part=tiles').catch(function () { return null; }), get('/api/live?part=movers').catch(function () { return null; })])
         .then(function (r) {
           var d = r[0] || {}, live = r[1], mv = r[2];
-          var out = { tiles: (live && live.tiles && live.tiles.length) ? live.tiles : (d.tiles || []),
+          var out = { tiles: window.F && F.newerTiles ? F.newerTiles(d.tiles, live && live.tiles) : (live && live.tiles && live.tiles.length) ? live.tiles : (d.tiles || []),
             movers: (mv && mv.movers) || d.movers, breadth: (mv && mv.breadth) || d.breadth, session: d.session };
           render(out);
         }, function () { render({}); });

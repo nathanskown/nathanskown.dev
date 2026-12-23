@@ -108,7 +108,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-title">
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
-<span class="t-live"><span class="t-dot"></span>DELAYED QUOTES</span>
+<span class="t-live"><span class="t-dot"></span><span class="classic-only">DELAYED QUOTES</span><span class="modern-only">Delayed quotes</span></span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">Checks the feeds every minute while open · filter by source, watchlist or notable</span>
@@ -144,7 +144,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Feed controls" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px">
 <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
-<div class="f-kicker" aria-hidden="true" style="flex: 1 1 100%; margin-bottom: -6px">NEWS · market headlines as they land</div>
+<div class="f-kicker" aria-hidden="true" style="flex: 1 1 100%; margin-bottom: -6px"><span class="classic-only">NEWS · market headlines as they land</span><span class="modern-only">market headlines as they land</span></div>
 <h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; color: #FFD89D">Headlines</h1>
 <span style="{{statusStyle}}"><span aria-hidden="true" style="{{dotStyle}}"></span>{{statusText}}</span>
 <span style="font-size:var(--fs); color: #A87933">{{feedNote}}</span>
@@ -164,7 +164,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 
 <div role="group" aria-label="Sources" style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center">
-<span style="color: #A87933; font-size:var(--fs); letter-spacing: calc(.1em*var(--ls,1)); margin-right: 4px">SOURCES</span>
+<span style="color: #A87933; font-size:var(--fs); letter-spacing: calc(.1em*var(--ls,1)); margin-right: 4px"><span class="classic-only">SOURCES</span><span class="modern-only">Sources</span></span>
 <sc-for list="{{sources}}" as="sr" hint-placeholder-count="8">
 <button type="button" onClick="{{sr.toggle}}" aria-pressed="{{sr.pressed}}" style="{{sr.btnStyle}}">{{sr.label}} <span style="font-size:var(--fs); color: {{sr.nColor}}">{{sr.n}}</span></button>
 </sc-for>

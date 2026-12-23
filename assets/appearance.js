@@ -51,10 +51,26 @@ window.NSKN = (() => {
     };
     document.addEventListener('click',e=>{if(!nav.contains(e.target))toggle.setAttribute('aria-expanded','false');});
   }
+  /* One icon family: 24-unit box, 1.7 line, rounded ends. Arrows in text come from assets/fonts/nskn-icons.ttf. */
+  const icons={
+    search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
+    half:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18V21M15 5v14M18 7v10',
+    more:'M6 9l6 6 6-6'
+  };
+  const icon=(name,size=20)=>'<svg class="icon" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>';
+  function footer(parent){
+    const foot=document.createElement('footer');
+    foot.id='site-footer';
+    foot.innerHTML='<div class="sf-lead"><div><h2>Let’s get in touch.</h2><p><strong>Nathan Skown</strong><span>Investor Relations · Chicago, IL</span></p></div>'+
+      '<div class="sf-actions"><a class="solid" href="/career/#contact">Contact me →</a><a href="https://www.linkedin.com/in/nathan-skown">LinkedIn ↗</a><a href="https://github.com/nathanskown">GitHub ↗</a></div></div>'+
+      '<nav aria-label="Site information"><a href="/status/">Site status</a><a href="/editions/">Site editions</a><a href="/under-the-hood/">Under the hood</a><a href="/wip/">Work in progress</a></nav>';
+    parent.append(foot);
+    return foot;
+  }
   function picker(parent){
     const menu=document.createElement('details');
     menu.id='appearance';
-    menu.innerHTML='<summary><span aria-hidden="true">◐</span> Appearance</summary><div>'+
+    menu.innerHTML='<summary>'+icon('half',18)+'Appearance</summary><div>'+
       modes.map((mode,i)=>'<button type="button" data-choice="'+mode+'" aria-pressed="'+(mode===root.dataset.home)+'">'+['Light','Dark','Classic Terminal'][i]+'</button>').join('')+'</div>';
     const summary=menu.querySelector('summary');
     function close(){menu.open=false;summary.focus();}
@@ -64,5 +80,5 @@ window.NSKN = (() => {
     parent.append(menu);
   }
   const exit=()=>choose(read('nskn.modern')==='dark'?'dark':'light');
-  return {navigation,picker,exit};
+  return {navigation,picker,footer,icon,exit};
 })();

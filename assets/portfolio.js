@@ -17,6 +17,7 @@
   header.querySelector('nav').remove();
   NSKN.navigation(header);
   NSKN.picker(header);
+  NSKN.footer(home);
   window.addEventListener('nskn-theme',()=>paint());
   const digest=document.querySelector('#digest-info');
   function showPanel(){
@@ -36,7 +37,7 @@
     ctx.scale(scale,scale);
     return {ctx,w,h};
   }
-  const {sin,cos,exp,PI} = Math;
+  const {sin,cos,PI} = Math;
   function print(canvas, index) {
     const {ctx:c,w,h} = sheets[index];
     c.clearRect(0,0,w,h);
@@ -89,57 +90,48 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reduced.matches;
   try { paused ||= localStorage.getItem('nskn.pause')==='yes'; } catch {}
-  const portrait = surface.parentElement;
+  const portrait = home.querySelector('.portrait');
   let visible = true;
   let aim=0, tilt=0;
   portrait.addEventListener('pointermove', e=>{
     aim = Math.max(-1,Math.min(1,(e.clientX-portrait.getBoundingClientRect().left)/portrait.offsetWidth*2-1));
   });
-  portrait.addEventListener('pointerleave',()=>{aim=0;});
+  for(const type of ['pointerleave','pointerup','pointercancel']) portrait.addEventListener(type,()=>{aim=0;});
 
-  // A projected height field. Draw far rows first, masking hidden lines
-  // with the paper color so the folds remain legible on both palettes.
   function draw(force=false){
     prints.forEach((canvas,i)=>{if(force || onscreen.has(canvas)) print(canvas,i);});
     if(!force && !onscreen.has(surface)) return;
     const {ctx:c,w,h} = frame;
     c.clearRect(0,0,w,h);
-    c.lineWidth = .85;
+    // Project a trefoil in depth order. Each paper-filled slice hides
+    // the lines behind it, including where the three lobes cross.
+    const scale = Math.min(w/536,h/468);
+    const phase = time * 2*PI / (12*.46);
+    const twist = .55*sin(phase) + .38*tilt;
+    const rings = [];
+    const count = w<400 || h<240 ? 156 : 264;
+    for(let i=0;i<count;i++){
+      const a = i*2*PI/count;
+      const b = 3*a + twist;
+      const radius = 143 + 48*cos(b);
+      rings.push({x:radius*cos(2*a),y:radius*sin(2*a)*.83,
+        z:sin(b),angle:2*a+.45*sin(b)+.18*cos(phase)});
+    }
+    rings.sort((a,b)=>a.z-b.z);
+    c.save();
+    c.translate(w/2,h/2);
+    c.scale(scale,scale);
+    c.rotate(-.32+.18*tilt+.09*sin(phase));
+    c.lineWidth = Math.max(1.4,.85/scale);
     c.strokeStyle = accent;
     c.fillStyle = preference.content;
-    let back;
-    for(let j=0;j<=45;j++){
-      const z=j/45, row=[];
-      for(let i=0;i<=84;i++){
-        const x=i/84, u=x+.18*z;
-        const ridge = exp(-((u-.69-.08*sin(time+z*4))**2)*25);
-        const height = ridge*(.29+.12*cos(5*z+time)) + .062*sin(14*u+z*5-time)*sin(PI*x);
-        const d=.82+.18*z;
-        const px = .50+(x-.5)*d*.83+(z-.5)*(.15+.06*tilt);
-        const py = .48+.33*z-.11*x-height*d+.07*cos(8*x+time+z*2);
-        row.push([px*w,py*h]);
-      }
-      c.globalAlpha=1;
+    for(const ring of rings){
       c.beginPath();
-      row.forEach(([x,y])=>c.lineTo(x,y));
-      c.lineTo(row[84][0],h);
-      c.lineTo(row[0][0],h);
+      c.ellipse(ring.x,ring.y,61+7*ring.z,39,ring.angle,0,2*PI);
       c.fill();
-      c.beginPath();
-      row.forEach(([x,y])=>c.lineTo(x,y));
-      c.globalAlpha=.32+.47*z;
       c.stroke();
-      if(back){
-        c.beginPath();
-        for(let i=0;i<=84;i+=2){
-          c.moveTo(...back[i]);
-          c.lineTo(...row[i]);
-        }
-        c.globalAlpha=.29;
-        c.stroke();
-      }
-      back=row;
     }
+    c.restore();
   }
   function paint(){
     const style=getComputedStyle(html);
@@ -161,7 +153,7 @@
   function sync(){
     cancelAnimationFrame(animation);
     control.setAttribute('aria-label',paused?'Play motion':'Pause motion');
-    control.textContent = '';
+    control.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paused?'M8 5l11 7-11 7Z':'M9 6v12M15 6v12')+'"/></svg>';
     html.classList.toggle('motion-off',paused);
     if(!paused && visible && !document.hidden) animation=requestAnimationFrame(tick);
   }

@@ -108,7 +108,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-title">
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
-<span class="t-live"><span class="t-dot"></span>DELAYED ~15 MIN</span>
+<span class="t-live"><span class="t-dot"></span><span class="classic-only">DELAYED ~15 MIN</span><span class="modern-only">Delayed ~15 min</span></span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">Tap a tile to chart it · tabs switch the movers list</span>
@@ -143,6 +143,15 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <main class="dash-main {{layout}}" style="max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px">
 
+<sc-if value="{{modern}}" hint-placeholder-val="{{ true }}">
+<section class="lead" aria-label="Market summary">
+<div><div class="kicker">US markets<span aria-hidden="true"> / </span>{{mktStatus}}</div>
+<h1>{{h1}}</h1>
+<sc-if value="{{leadNote}}" hint-placeholder-val="{{ false }}"><p class="note">{{leadNote}}</p></sc-if></div>
+<p class="meta"><span>{{leadWhen}}</span><span>Yahoo Finance · Delayed ~15 min</span></p>
+</section>
+</sc-if>
+<sc-if value="{{classic}}" hint-placeholder-val="{{ false }}">
 <section aria-label="Market summary" style="flex: 1 1 100%; order: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div style="min-width: 0; flex: 1 1 100%">
 <div class="f-kicker" aria-hidden="true">{{marketLabel}}</div>
@@ -155,9 +164,10 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <button type="button" class="t-badge" style="cursor: pointer; color: #ffd89d" aria-expanded="{{czOpenAttr}}" onClick="{{czToggle}}">⚙ {{czBtn}}</button>
 </div>
 </section>
+</sc-if>
 
 <sc-if value="{{czOpen}}" hint-placeholder-val="{{ false }}">
-<section class="t-panel" aria-label="Customize this dashboard" style="flex: 1 1 100%; order: 0">
+<section class="t-panel" id="customize" aria-label="Customize this dashboard" style="flex: 1 1 100%; order: {{czOrder}}">
 <div class="t-ph"><h2>Customize</h2><span class="dim">Saved in this browser</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px">
 <div>
@@ -215,15 +225,21 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-if value="{{dashErr}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); padding: 6px 0">Index and asset prices could not be loaded right now. Refresh the page to try again.</div></sc-if>
 </section>
 
+<sc-if value="{{modern}}" hint-placeholder-val="{{ true }}">
+<div class="dash-tools" style="order: {{czOrder}}"><span>{{checkedText}}</span><button type="button" class="link" aria-expanded="{{czOpenAttr}}" aria-controls="customize" onClick="{{czToggle}}">⚙ {{czBtn}}</button></div>
+</sc-if>
+
 <div class="dash-row">
 
 <section class="t-panel" aria-label="Selected index chart" style="{{P.chart}}">
-<div class="t-ph"><h2>{{selName}} · {{selWhen}}</h2><span class="dim">Tap a tile to switch · dashed line = prior close</span></div>
+<sc-if value="{{classic}}" hint-placeholder-val="{{ false }}"><div class="t-ph"><h2>{{selName}} · {{selWhen}}</h2><span class="dim">Tap a tile to switch · dashed line = prior close</span></div></sc-if>
+<sc-if value="{{modern}}" hint-placeholder-val="{{ true }}"><div class="plot-head"><h2>{{selName}}</h2><nav aria-label="Longer ranges"><sc-for list="{{selRanges}}" as="g" hint-placeholder-count="3"><a href="{{g.href}}">{{g.label}}</a></sc-for></nav></div></sc-if>
 <div class="t-pb">
 <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 8px">
 <span class="big" style="font-size: 52px; line-height: .95; color: #ffd89d; text-shadow: 0 0 14px rgba(255,184,77,.35)">{{selDisp}}</span>
 <span style="font-size: var(--fs-lg); color: {{selColor}}">{{selArrow}} {{selChg}} ({{selPct}})</span>
 </div>
+<sc-if value="{{modern}}" hint-placeholder-val="{{ true }}"><p class="plot-note">{{plotNote}}</p></sc-if>
 <div style="display: flex; gap: 10px">
 <div style="flex: 1 1 auto; min-width: 0">
 <svg viewBox="0 0 800 260" preserveAspectRatio="none" role="img" aria-label="Intraday line chart for the selected index" data-series="{{plotValues}}" style="display: block; width: 100%; height: 280px; background: #000; border: 1px solid #241a0b">
@@ -243,6 +259,11 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span>{{yMax}}</span><span>{{yMid}}</span><span>{{yMin}}</span>
 </div>
 </div>
+<sc-if value="{{breadthBar}}" hint-placeholder-val="{{ true }}">
+<div class="breadth"><h2>Market breadth</h2><p>S&amp;P 500 companies{{breadthWhen}}</p>
+<div class="breadth-bar" aria-hidden="true"><i style="flex: {{adv}}"></i><i style="flex: {{dec}}"></i><i style="flex: {{unch}}"></i></div>
+<div class="breadth-key"><span>▲ {{adv}} up</span><span>▼ {{dec}} down</span><span>{{unch}} unchanged</span></div></div>
+</sc-if>
 </div>
 </section>
 
@@ -485,9 +506,10 @@ class Component extends DCLogic {
         if (part === 'tiles') {
           if (!j.tiles || !j.tiles.length) return;
           var nm = {}; (d.watch || []).forEach(function (w) { nm[w.sym] = w.name; });
-          var byId = {}; j.tiles.forEach(function (t) { byId[t.id] = t; });
-          d.tiles = (d.tiles || []).map(function (t) { return byId[t.id] || t; }).concat(j.tiles.filter(function (t) { return !(d.tiles || []).some(function (x) { return x.id === t.id; }); }));
-          d.asOf = j.asOf || d.asOf;
+          var byId = {};
+          d.tiles = F.newerTiles(d.tiles, j.tiles);
+          d.tiles.forEach(function (t) { byId[t.id] = t; });
+          d.asOf = Math.max(j.asOf || 0, d.asOf || 0) || null;
           if (j.sectors && j.sectors.length) d.sectors = j.sectors;
           // the live watch rows carry no trade time: they belong to the same session as the S&P 500 tile
           if (j.watch && j.watch.length) d.watch = j.watch.map(function (w) { w.name = nm[w.sym] || w.name; w.time = w.time || (byId.spx || {}).time; return w; });
@@ -567,6 +589,8 @@ class Component extends DCLogic {
     // turns amber and says when it was quoted, so a 9:25 VIX isn't read as the post-open level (audit 9:45 H2)
     var mkOpen = F.mkt().state === 'open', nowS = Date.now() / 1000;
     var lagging = function (t) { return mkOpen && t.id in IDX && t.time && nowS - t.time > 600; };
+    var modern = document.documentElement.classList.contains('modern');
+    var idxTime = Math.max.apply(null, [0].concat(allTiles.filter(function (t) { return t.id in IDX && t.id !== 'vix' && t.id !== 'tnx'; }).map(function (t) { return t.time || 0; }))) || null;
     var tiles = tilesRaw.map(function (t) {
       var on = t.id === sel;
       if (on) cur = t;
@@ -574,9 +598,9 @@ class Component extends DCLogic {
       var up = (t.pct || 0) >= 0;
       // US stock-session tiles say which session they show; round-the-clock ones (futures, crypto, FX, overseas) say when they last traded
       var lag = lagging(t);
-      var tag = lag ? 'LAST QUOTE ' + F.time(t.time) + ' ' + window.TZL + ' · LAGGING' : asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? (t.time ? (F.offHours(t.time) ? F.atTag(t.time) : (F.sess(t.time) || 'TODAY')) : '') : F.ageTag(t.time));
+      var tag = lag ? (modern ? 'Lagging, last ' + F.time(t.time) + ' ' + window.TZL : '') || 'LAST QUOTE ' + F.time(t.time) + ' ' + window.TZL + ' · LAGGING' : (modern ? asOfTxt(oldAt(t.asOf)) || (t.time && idxTime && F.nyDate(new Date(t.time * 1000)) === F.nyDate(new Date(idxTime * 1000)) ? F.time(t.time) + ' ' + window.TZL : t.time ? F.day(t.time) + ', ' + F.time(t.time) : '') : asOfTxt(oldAt(t.asOf)).toUpperCase()) || (t.id in IDX ? (t.time ? (F.offHours(t.time) ? F.atTag(t.time) : (F.sess(t.time) || 'TODAY')) : '') : F.ageTag(t.time));
       return {
-        name: t.name, disp: fmt(t.price, t.dec, t.unit), color: flat ? '#ffd89d' : (up ? UP : DN), tag: tag, tagColor: lag ? '#ffb84d' : '#c99442',
+        name: modern ? t.name.replace('Dollar Idx', 'dollar index') : t.name, disp: fmt(t.price, t.dec, t.unit), color: flat ? '#ffd89d' : (up ? UP : DN), tag: tag, tagColor: lag ? '#ffb84d' : '#c99442',
         pctText: t.pct === null || t.pct === undefined ? '—' : (t.unit === '%' ? (flat ? '' : F.arrow(t.chg) + ' ') + chgText(t) : F.arrow(t.pct) + ' ' + F.pct(t.pct)),
         spark: path(t.c, 160, 3, 30), pressed: on ? 'true' : 'false',
         pick: function () { self.setState({ sel: t.id }); }, cls: 'tl' + (on ? ' is-on' : '') + (t.pct === null || t.pct === undefined || t.pct === 0 || flat ? '' : (up ? ' is-up' : ' is-dn'))
@@ -601,7 +625,6 @@ class Component extends DCLogic {
     var tile = function (id) { return tilesRaw.filter(function (t) { return t.id === id; })[0]; };
     var spx = tile('spx'), ixic = tile('ixic'), rut = tile('rut');
     // US index moves belong to one NYSE session: say which, from the indexes' own last trade (never Bitcoin's or futures')
-    var idxTime = Math.max.apply(null, [0].concat(allTiles.filter(function (t) { return t.id in IDX && t.id !== 'vix' && t.id !== 'tnx'; }).map(function (t) { return t.time || 0; }))) || null;
     var sessTag = F.sess(idxTime), sessLabel = sessTag;
     var tradeClock = idxTime ? F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL : '';
     var stockAsOf = tradeClock ? 'as of ' + tradeClock : '';
@@ -615,13 +638,13 @@ class Component extends DCLogic {
       if (oldIdx(t) && idxDay(t) && idxDay(spx) && idxDay(t) >= idxDay(spx)) return ' · ' + n + ' not updated yet';
       return ' · ' + n + (oldIdx(t) ? ' (' + F.sess(t.time,true) + ')' : '') + ' ' + F.pct(t.pct);
     };
-    var modern = document.documentElement.classList.contains('modern');
     // Only compare quotes from the same session. The exact time stays beside the figures.
     var headline = !idxTime ? 'Markets' : 'US markets';
     if (spx && ixic && spx.time && ixic.time && idxDay(spx) === idxDay(ixic) &&
         !oldIdx(ixic) && !lagging(spx) && !lagging(ixic) && Number.isFinite(spx.pct) && Number.isFinite(ixic.pct)) {
       var direction = function (n) { return Math.abs(n) < .005 ? 'holds steady' : n > 0 ? 'rises' : 'falls'; };
-      headline = 'S&P 500 ' + direction(spx.pct) + (spx.pct * ixic.pct < 0 ? ' as ' : ', ') + 'Nasdaq ' + direction(ixic.pct);
+      var a = direction(spx.pct), z = direction(ixic.pct);
+      headline = a !== z ? 'S&P 500 ' + a + ' as Nasdaq ' + z : 'S&P 500 and Nasdaq ' + (a === 'holds steady' ? 'hold steady' : a.slice(0, -1));
     }
     var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + idxBit('Nasdaq', ixic) + idxBit('Russell 2000', rut) +
       (idxTime ? (sessTag ? ' · ' + sessTag : ' · ' + stockAsOf) : '') : (st.dashboardErr ? 'Market data could not be loaded right now, so prices, movers, sectors, yields and headlines are not shown. Refresh the page to try again.' : 'Loading market data…');
@@ -662,7 +685,7 @@ class Component extends DCLogic {
       return { t: m.sym, href: 'Main.dc.html?sym=' + m.sym, n: m.name, why: [m.sector || '', vt].filter(Boolean).join(' · '), px: F.usd(m.price, 2), chg: F.arrow(m.pct) + ' ' + F.pct(m.pct, 1), color: m.pct >= 0 ? UP : DN,
                volTip: vt ? 'Volume: shares traded so far vs. the average of the last 20 sessions, scaled to the share of the day gone by (volume runs heavier at the open and close, so early readings run high). Yahoo Finance, delayed.' : '' };
     });
-    var moverTabs = [{ id: 'gainers', label: 'GAINERS' }, { id: 'losers', label: 'LOSERS' }].map(function (t) {
+    var moverTabs = [{ id: 'gainers', label: modern ? 'Gainers' : 'GAINERS' }, { id: 'losers', label: modern ? 'Losers' : 'LOSERS' }].map(function (t) {
       var on = t.id === tab;
       return { label: t.label, pressed: on ? 'true' : 'false', pick: function () { self.setState({ tab: t.id }); }, cls: 't-tab' + (on ? ' is-on' : '') };
     });
@@ -743,8 +766,8 @@ class Component extends DCLogic {
     };
     var fomc = M.fomc ? new Date(M.fomc + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase() : '—';
     return {
-      P: P, czOpen: !!st.czOpen, czOpenAttr: st.czOpen ? 'true' : 'false', czBtn: st.czOpen ? 'DONE' : 'CUSTOMIZE',
-      czToggle: function () { self.setState({ czOpen: !st.czOpen }); }, czEditWatch: function () { self.setState({ czOpen: true }); window.scrollTo(0, 0); },
+      P: P, czOpen: !!st.czOpen, czOpenAttr: st.czOpen ? 'true' : 'false', czBtn: st.czOpen ? (modern ? 'Done' : 'DONE') : modern ? 'Customize dashboard' : 'CUSTOMIZE', czOrder: modern && paired ? 2 : 0,
+      czToggle: function () { self.setState({ czOpen: !st.czOpen }); }, czEditWatch: function () { self.setState({ czOpen: true }); if (modern) setTimeout(function () { var z = document.getElementById('customize'); if (z) z.scrollIntoView({ block: 'center' }); }, 60); else window.scrollTo(0, 0); },
       czTiles: czTiles, czPanels: czPanels, czHome: czHome, czWatch: czWatch, wDraft: st.wDraft || '', wMsg: st.wMsg || '',
       wInput: function (e) { self.setState({ wDraft: e.target.value, wMsg: '' }); }, wAdd: addWatch,
       czReset: function () { ['tiles', 'panels', 'watch', 'home'].forEach(function (k) { try { localStorage.removeItem('nskn.fin.' + k); } catch (e) {} }); self.setState({ pf: {}, wq: {} }); setTimeout(function () { self.loadWatch(); }, 0); },
@@ -760,11 +783,18 @@ class Component extends DCLogic {
       sectorsNote: join('S&P 500 Select Sector SPDR funds', sessTag ? sessLabel : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
       headNote: join(newestHead ? 'newest ' + F.time(newestHead) + ' ' + window.TZL : '', (st.liveNews || []).length ? 'live' : '', secAs('headlines') ? 'last good ' + secAs('headlines') : ''), watchNote: secAs('watch') ? 'last good ' + secAs('watch') : '',
       selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) || 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (!modern && cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
-      mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#ffb84d' : '#a87933'),
+      mktStatus: modern ? mktStatus.charAt(0) + mktStatus.slice(1).toLowerCase().replace(/(\d) (am|pm)/g, function (m, a, z) { return a + ' ' + z.toUpperCase(); }).replace(new RegExp(' ' + window.TZL.toLowerCase() + '\\b', 'g'), ' ' + window.TZL) : mktStatus,
+      leadWhen: idxTime ? F.wday(F.nyDate(new Date(idxTime * 1000)), true).replace(/^(\w{3})\w*/, '$1') + ' · As of ' + F.time(idxTime) + ' ' + window.TZL : st.dashboardErr ? 'Prices unavailable' : 'Loading prices',
+      leadNote: !spx ? (st.dashboardErr || !st.dashboard ? summary : '') : [ixic, rut].some(function (t) { return t && oldIdx(t); }) ? summary.split(' · ' + (sessTag || stockAsOf))[0] : '',
+      checkedText: D.liveAt ? 'Prices last checked ' + F.time(D.liveAt) + ' ' + window.TZL : F.updated(D.updated),
+      plotNote: !series.length ? '' : (cur.time ? F.day(cur.time) + ', ' + F.time(cur.time) + ' ' + window.TZL : '') + (prior ? ' · Dashed line shows the prior close' : ' · Change unavailable: prior close not confirmed'),
+      selRanges: cur.sym ? [['5D', '5 days'], ['1M', '1 month'], ['1Y', '1 year']].map(function (g) { return { label: g[1], href: 'Main.dc.html?sym=' + encodeURIComponent(cur.sym) + '&range=' + g[0] }; }) : [],
+      breadthBar: modern && !!(b && b.n), adv: b ? b.adv : 0, dec: b ? b.dec : 0, unch: b ? Math.max(0, b.n - b.adv - b.dec) : 0,
+      breadthWhen: secAs('breadth') ? ' · ' + secAs('breadth') : sessTag ? ' · ' + sessTag.replace(/^As of/, 'as of') : ' · today', mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#ffb84d' : '#a87933'),
       breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' + (b.n - b.adv - b.dec > 0 ? ' · ' + (b.n - b.adv - b.dec) + ' UNCH' : '') + (!modern && sessTag ? ' · ' + sessTag : '') : '',
-      layout: paired ? 'journal' : '', plotValues: modern ? JSON.stringify([cur.t || [], series, cur.dec, cur.unit]) : '',
+      layout: paired ? 'journal' : '', plotValues: modern ? JSON.stringify([cur.t || [], series, cur.dec, cur.unit, cur.prev]) : '',
       tiles: tiles, selName: cur.name, selDisp: fmt(cur.price, cur.dec, cur.unit), selChg: chgText(cur), selPct: F.pct(cur.pct),
-      selArrow: chgText(cur) === 'unch' ? '' : F.arrow(cur.pct), selColor: chgText(cur) === 'unch' ? '#ffd89d' : (cUp ? UP : DN), selFill: cUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
+      selArrow: chgText(cur) === 'unch' ? '' : F.arrow(cur.pct), selColor: chgText(cur) === 'unch' ? '#ffd89d' : (cUp ? UP : DN), selFill: modern ? 'none' : cUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
       selLine: selLine, selArea: selLine + ' L800,260 L0,260 Z',
       baseY: prior ? (20 + (1 - (prior - mn) / (mx - mn)) * 220).toFixed(1) : '-10',
       yMax: series.length ? fmt(mx, cur.dec, cur.unit) : '', yMid: series.length ? fmt((mx + mn) / 2, cur.dec, cur.unit) : '', yMin: series.length ? fmt(mn, cur.dec, cur.unit) : '', xLabels: xLabels,

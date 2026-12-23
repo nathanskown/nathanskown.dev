@@ -108,7 +108,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-title">
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
-<span class="t-live"><span class="t-dot"></span>DELAYED QUOTES</span>
+<span class="t-live"><span class="t-dot"></span><span class="classic-only">DELAYED QUOTES</span><span class="modern-only">Delayed quotes</span></span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">The latest session and what is ahead, top to bottom</span>
@@ -136,7 +136,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span>Market Digest</span>
 <span class="dim">{{updatedLabel}}</span>
 <span style="flex: 1 1 auto"></span>
-<span class="t-tag">{{liveTag}}</span>
+<span class="t-tag classic-only">{{liveTag}}</span>
 </div>
 </header>
 
@@ -144,14 +144,14 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Digest title" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div style="min-width: 0">
-<div class="f-kicker" aria-hidden="true">BRIEF · {{kicker}}</div>
+<div class="f-kicker" aria-hidden="true"><span class="classic-only">BRIEF · {{kicker}}</span><span class="modern-only">{{kicker}}</span></div>
 <h1 class="big" style="margin: 0">{{dateTitle}} Market Digest</h1>
 <sc-if value="{{edNote}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); margin-top: 4px">{{edNote}}</div></sc-if>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px">{{subtitle}}</div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<a class="t-badge" href="#watch">TODAY'S SCHEDULE ↓</a>
-<a class="t-badge" href="News.dc.html" style="border-color: #ffb84d">HEADLINES <span class="t-k">GO</span></a>
+<a class="t-badge" href="#watch"><span class="classic-only">TODAY'S SCHEDULE ↓</span><span class="modern-only">Today’s schedule ↓</span></a>
+<a class="t-badge" href="News.dc.html" style="border-color: #ffb84d"><span class="classic-only">HEADLINES <span class="t-k">GO</span></span><span class="modern-only">Headlines →</span></a>
 </div>
 </section>
 <div style="{{bodyStyle}}">
@@ -186,7 +186,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section class="t-panel" aria-label="Futures and overnight markets">
 <div class="t-ph"><h2>{{futTitle}}</h2><span class="dim">{{futNote}}</span></div>
-<div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 8px">
+<div class="t-pb dg-glance" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{futures}}" as="f" hint-placeholder-count="12">
 <div style="background: #000; border: 1px solid #382811; padding: 10px 12px">
 <div style="display: flex; justify-content: space-between; gap: 6px"><span style="font-size:var(--fs); color: #c99442; text-transform: uppercase; letter-spacing: .04em">{{f.n}}</span><span style="font-size:var(--fs); color: #a87933">{{f.tag}}</span></div>

@@ -7,17 +7,19 @@
 // page just keeps showing the hourly data.
 
 import { cacheError } from "./guard.js";
+import { prevClose, settle } from "./session.js";
 
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 3; // 2: news items carry `dash` (dashboard-worthy); 3: tighter dash rule
+const API_VERSION = 4; // 4: moves measured against verified closes; 2: news items carry `dash` (dashboard-worthy); 3: tighter dash rule
 const TTL = { tiles: 60, movers: 90, news: 60 };
 
 const TILES = [["spx", "^GSPC", "S&P 500", "", 2], ["ixic", "^IXIC", "Nasdaq Comp.", "", 2], ["dji", "^DJI", "Dow Jones", "", 2],
   ["rut", "^RUT", "Russell 2000", "", 2], ["vix", "^VIX", "VIX", "", 2], ["tnx", "^TNX", "US 10Y yield", "%", 2],
   ["dxy", "DX-Y.NYB", "US Dollar Idx", "", 2], ["wti", "CL=F", "WTI crude", "$", 2], ["gold", "GC=F", "Gold", "$", 2],
   ["btc", "BTC-USD", "Bitcoin", "$", 0]];
+const US_SESSION = new Set(["spx", "ixic", "dji", "rut", "vix", "tnx"]);
 const SECTORS = [["XLK", "Technology"], ["XLE", "Energy"], ["XLC", "Communication"], ["XLF", "Financials"],
   ["XLY", "Cons. Discretionary"], ["XLI", "Industrials"], ["XLB", "Materials"], ["XLV", "Health Care"],
   ["XLRE", "Real Estate"], ["XLP", "Cons. Staples"], ["XLU", "Utilities"]];
@@ -121,31 +123,31 @@ async function chart(sym, rng = "1d", interval = "5m") {
       const res = ((j.chart || {}).result || [])[0];
       if (!res) throw new Error(`no chart result for ${sym}`);
       const qt = ((res.indicators || {}).quote || [{}])[0];
-      const t = [], c = [];
+      const t = [], c = [], days = [];
       (res.timestamp || []).forEach((ts, k) => {
         const close = (qt.close || [])[k];
+        days.push([ts, close ?? null]);
         if (close !== null && close !== undefined) { t.push(ts); c.push(close); }
       });
-      return { meta: res.meta || {}, t, c };
+      return { meta: res.meta || {}, t, c, days };
     } catch (e) { last = e; }
   }
   throw last;
 }
 
-function quoteFromChart(ch) {
+function quoteFromChart(ch, days, maxGap) {
   const m = ch.meta;
-  const price = m.regularMarketPrice || (ch.c.length ? ch.c[ch.c.length - 1] : null);
-  const prev = m.chartPreviousClose || m.previousClose;
+  const { price, time, prev } = settle(ch, days, maxGap);
   const chg = price !== null && prev ? price - prev : null;
   return {
     price: r(price, 4), prev: r(prev, 4), chg: r(chg, 4), pct: chg !== null && prev ? r((chg / prev) * 100, 3) : null,
-    time: m.regularMarketTime || null, currency: m.currency || null, hi52: r(m.fiftyTwoWeekHigh, 4), lo52: r(m.fiftyTwoWeekLow, 4),
+    time, currency: m.currency || null, hi52: r(m.fiftyTwoWeekHigh, 4), lo52: r(m.fiftyTwoWeekLow, 4),
     name: m.longName || m.shortName || null, exch: m.fullExchangeName || m.exchangeName || null,
   };
 }
 
 // Yahoo spark: daily change for up to 20 symbols per call
-async function spark(symbols) {
+async function spark(symbols, range = "1d") {
   const chunks = [];
   for (let i = 0; i < symbols.length; i += 20) chunks.push(symbols.slice(i, i + 20));
   const out = {};
@@ -157,7 +159,7 @@ async function spark(symbols) {
     for (const [n, base] of YAHOO.entries()) {
       if (n > 0 && left-- <= 0) break;
       try {
-        j = await getUp(`${base}/v8/finance/spark?symbols=${encodeURIComponent(chunk.join(","))}&range=1d&interval=1d`);
+        j = await getUp(`${base}/v8/finance/spark?symbols=${encodeURIComponent(chunk.join(","))}&range=${range}&interval=1d`);
         break;
       } catch (e) { j = null; }
     }
@@ -168,20 +170,34 @@ async function spark(symbols) {
         const resp = (res.response || [{}])[0] || {};
         const meta = resp.meta || {};
         const closes = (((resp.indicators || {}).quote || [{}])[0] || {}).close || [];
-        items.push([res.symbol, meta.regularMarketPrice || closes[closes.length - 1], meta.chartPreviousClose || meta.previousClose]);
+        if (range !== "1d") { out[res.symbol] = bars(resp.timestamp, closes); continue; }
+        items.push([res.symbol, meta.regularMarketPrice || closes[closes.length - 1], meta.chartPreviousClose || meta.previousClose, meta.regularMarketTime]);
       }
     } else {
       for (const [sym, d] of Object.entries(j)) {
         if (!d || typeof d !== "object") continue;
+        if (range !== "1d") { out[d.symbol || sym] = bars(d.timestamp, d.close); continue; }
         const closes = (d.close || []).filter((x) => x !== null && x !== undefined);
-        items.push([d.symbol || sym, closes[closes.length - 1], d.chartPreviousClose || d.previousClose]);
+        items.push([d.symbol || sym, closes[closes.length - 1], d.chartPreviousClose || d.previousClose, (d.timestamp || []).slice(-1)[0]]);
       }
     }
-    for (const [sym, px, prev] of items) {
-      if (sym && px && prev) out[sym] = { price: r(px, 4), prev: r(prev, 4), pct: r(((px - prev) / prev) * 100, 3) };
+    for (const [sym, px, prev, time] of items) {
+      if (sym && px && prev) out[sym] = { price: r(px, 4), prev: r(prev, 4), pct: r(((px - prev) / prev) * 100, 3), time };
     }
   }));
   if (!Object.keys(out).length) throw new Error("spark returned no prices");
+  return out;
+}
+
+const bars = (t, c) => (t || []).map((ts, k) => [ts, (c || [])[k] ?? null]);
+
+/* Re-measure batch quotes against their own daily bars; a move that cannot be verified is left out. */
+function verify(px, days) {
+  const out = {};
+  for (const [sym, q] of Object.entries(px)) {
+    const prev = q.time ? prevClose(days[sym], q.time, q.prev, 6) : null;
+    if (prev) out[sym] = { ...q, prev: r(prev, 4), pct: r(((q.price - prev) / prev) * 100, 3) };
+  }
   return out;
 }
 
@@ -189,23 +205,26 @@ async function partTiles(env) {
   const cfg = (await assetJson(env, "/data/finance/config.json")) || {};
   const watchSyms = cfg.watchlist || [];
   const universe = cfg.universe || {};
-  const [tileRes, sp] = await Promise.all([
+  const batch = [...SECTORS.map((s) => s[0]), ...watchSyms];
+  const [tileRes, dayRes, spRaw, spDays] = await Promise.all([
     Promise.allSettled(TILES.map(([, sym]) => chart(sym))),
-    spark([...SECTORS.map((s) => s[0]), ...watchSyms]).catch(() => ({})),
+    Promise.allSettled(TILES.map(([, sym]) => chart(sym, "5d", "1d"))),
+    spark(batch).catch(() => ({})), spark(batch, "5d").catch(() => ({})),
   ]);
+  const sp = verify(spRaw, spDays);
   const tiles = [];
   tileRes.forEach((res, k) => {
     if (res.status !== "fulfilled") return;
     const [id, sym, name, unit, dec] = TILES[k];
     const ch = res.value;
     const step = Math.max(1, Math.floor(ch.c.length / 80));
-    const q = quoteFromChart(ch);
+    const q = quoteFromChart(ch, dayRes[k].status === "fulfilled" ? dayRes[k].value.days : [], US_SESSION.has(id) ? 6 : 0);
     tiles.push({ id, sym, unit, dec, ...q, name,  // our label, never Yahoo's raw name ("Crude Oil Jan 27")
       t: ch.t.filter((_, i) => i % step === 0), c: ch.c.filter((_, i) => i % step === 0).map((x) => r(x, 4)) });
   });
   if (!tiles.length) throw new Error("no tile prices");
   const sectors = SECTORS.filter(([s]) => sp[s]).map(([sym, name]) => ({ sym, name, pct: sp[sym].pct }));
-  const watch = watchSyms.filter((s) => sp[s]).map((s) => ({ sym: s, name: s, price: sp[s].price, pct: sp[s].pct, inUniverse: s in universe }));
+  const watch = watchSyms.filter((s) => sp[s]).map((s) => ({ sym: s, name: s, price: sp[s].price, pct: sp[s].pct, time: sp[s].time, inUniverse: s in universe }));
   // asOf is the last US index trade, so a Friday close stays dated Friday all weekend; liveAsOf is the newest trade of
   // any tile (futures, crypto and FX trade around the clock). Same split as pipeline/jobs.py _as_of.
   const INDEX_IDS = new Set(["spx", "ixic", "dji", "rut"]);
@@ -223,11 +242,15 @@ async function partMovers(env) {
   rows.sort((a, b) => a.pct - b.pct);
   // the quote page's ticker strip: today's move for the tracked names during the session (audit 9:45 M6)
   const cfg = (await assetJson(env, "/data/finance/config.json")) || {};
+  // the names a page will show are checked against their daily bars (three more calls); breadth keeps the batch figures
+  const shown = [...new Set([...rows.slice(0, 12), ...rows.slice(-12)].map((x) => x.sym).concat(Object.keys(cfg.universe || {})))].filter((s) => px[s]);
+  const good = verify(Object.fromEntries(shown.map((s) => [s, px[s]])), await spark(shown, "5d").catch(() => ({})));
   const tracked = {};
-  for (const s of Object.keys(cfg.universe || {})) if (px[s]) tracked[s] = px[s].pct;
+  for (const s of Object.keys(cfg.universe || {})) if (good[s]) tracked[s] = good[s].pct;
+  const top = rows.filter((x) => good[x.sym]).map((x) => ({ ...x, ...good[x.sym] })).sort((a, b) => a.pct - b.pct);
   return {
     updated: nowIso(), tracked,
-    movers: { gainers: rows.slice().reverse().slice(0, 8), losers: rows.slice(0, 8) },
+    movers: { gainers: top.slice().reverse().filter((x) => x.pct > 0).slice(0, 8), losers: top.filter((x) => x.pct < 0).slice(0, 8) },
     breadth: { adv: rows.filter((x) => x.pct > 0).length, dec: rows.filter((x) => x.pct < 0).length, n: rows.length },
   };
 }

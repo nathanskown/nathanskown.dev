@@ -5,7 +5,9 @@ import re
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 
+from . import nyse
 from .net import get, r
+from .nyse import NY
 
 YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]
 
@@ -24,8 +26,9 @@ def chart(symbol, rng="1d", interval="5m", events=None, prepost=False):
                 raise RuntimeError(f"no chart result for {symbol}: {str(j)[:160]}")
             res = res[0]
             q = (res.get("indicators") or {}).get("quote") or [{}]
-            t, c, v = [], [], []
+            t, c, v, days = [], [], [], []
             for ts, close, vol in zip(res.get("timestamp") or [], q[0].get("close") or [], q[0].get("volume") or [None] * 10**6):
+                days.append((ts, close))
                 if close is None:
                     continue
                 t.append(ts)
@@ -34,57 +37,102 @@ def chart(symbol, rng="1d", interval="5m", events=None, prepost=False):
             div = {}
             for d in ((res.get("events") or {}).get("dividends") or {}).values():
                 div[d["date"]] = d["amount"]
-            return {"meta": res.get("meta") or {}, "t": t, "c": c, "v": v, "div": div}
+            return {"meta": res.get("meta") or {}, "t": t, "c": c, "v": v, "div": div, "days": days}
         except Exception as e:  # try the second host before giving up
             last = e
     raise last
 
 
-def quote_from_chart(ch):
+def prev_close(days, at, quoted=None, expect=None):
+    """The close just before the session `at` belongs to. days: [(time, close or None)] daily bars, oldest first.
+    expect: the New York date that session must have (US indexes). While the bar is still empty, Yahoo's own previous
+    close is used only if it is not simply an older session's close. None when it cannot be verified.
+    Same rule as worker/session.js. Seen Dec 22, 2026: ^GSPC named Friday's close as Monday's, turning a 0.42% fall
+    into a 0.23% rise."""
+    k = max((i for i, (ts, _) in enumerate(days or []) if ts <= at + 600), default=-1)
+    if k < 1:
+        return None
+    ts, close = days[k - 1]
+    if expect and datetime.fromtimestamp(ts, NY).date() != expect:
+        return None
+    if close is not None:
+        return close
+    if not quoted or any(c and abs(c / quoted - 1) < 1e-4 for _, c in days[:k - 1]):
+        return None
+    return quoted
+
+
+def settle(ch, days, us_session=False):
+    """(price, time, prev): the newer of the quote and the last chart bar, with a verified comparison close."""
     m = ch["meta"]
-    price = m.get("regularMarketPrice") or (ch["c"][-1] if ch["c"] else None)
-    prev = m.get("chartPreviousClose") or m.get("previousClose")
+    price, at = m.get("regularMarketPrice"), m.get("regularMarketTime")
+    if ch["c"] and (price is None or not at or ch["t"][-1] > at + 900):   # the quote was rolled back behind its own chart
+        price, at = ch["c"][-1], ch["t"][-1]
+    if price is None or not at:
+        return price, at, None
+    expect = nyse.prev_trading_day(datetime.fromtimestamp(at, NY).date()) if us_session else None
+    return price, at, prev_close(days, at, m.get("chartPreviousClose") or m.get("previousClose"), expect)
+
+
+def daily(symbol):
+    """Recent daily bars, empty ones included, for prev_close."""
+    return chart(symbol, "1mo", "1d")["days"]
+
+
+def quote_from_chart(ch, days, us_session=False):
+    m = ch["meta"]
+    price, at, prev = settle(ch, days, us_session)
     chg = (price - prev) if (price is not None and prev) else None
     return {"price": r(price, 4), "prev": r(prev, 4), "chg": r(chg, 4),
             "pct": r(chg / prev * 100, 3) if chg is not None and prev else None,
-            "time": m.get("regularMarketTime"), "currency": m.get("currency"),
+            "time": at, "currency": m.get("currency"),
             "hi52": r(m.get("fiftyTwoWeekHigh"), 4), "lo52": r(m.get("fiftyTwoWeekLow"), 4),
             "name": m.get("longName") or m.get("shortName"), "exch": m.get("fullExchangeName") or m.get("exchangeName")}
 
 
-def spark(symbols):
-    """Batch daily change for many symbols (S&P 500 movers): Yahoo spark endpoint, 20 per call."""
+def spark(symbols, priced_only=False):
+    """Batch daily change for many symbols (S&P 500 movers): Yahoo spark endpoint, 20 per call. Each move is measured
+    against the symbol's own daily bars; one that cannot be verified is left out (kept without a move when priced_only, for a stock's first day)."""
+    now, week = _spark(symbols, "1d"), _spark(symbols, "5d")
+    out = {}
+    for sym, (closes, times, quoted, live) in now.items():
+        px, at = live[0] or (closes[-1] if closes else None), live[1] or (times[-1] if times else None)
+        prev = prev_close(week[sym][4], at, quoted) if px and at and sym in week else None
+        if prev or (priced_only and px):
+            out[sym] = {"price": r(px, 4), "prev": r(prev, 4), "pct": r((px - prev) / prev * 100, 3) if prev else None}
+    if not out:
+        raise RuntimeError("spark returned no prices")
+    return out
+
+
+def _spark(symbols, rng):
+    """{symbol: (closes, times, Yahoo's previous close, (quote price, quote time), daily bars)}"""
     out = {}
     for i in range(0, len(symbols), 20):
         chunk = symbols[i:i + 20]
         j = None
         for base in YAHOO:
             try:
-                j = get(f"{base}/v8/finance/spark", params={"symbols": ",".join(chunk), "range": "1d", "interval": "1d"})
+                j = get(f"{base}/v8/finance/spark", params={"symbols": ",".join(chunk), "range": rng, "interval": "1d"})
                 break
             except Exception:
                 j = None
         if not j:
             continue
-        items = []
         if isinstance(j, dict) and "spark" in j:  # older shape
+            rows = []
             for res in (j["spark"].get("result") or []):
                 resp = (res.get("response") or [{}])[0]
-                meta = resp.get("meta") or {}
-                closes = ((resp.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
-                items.append((res.get("symbol"), meta.get("regularMarketPrice") or (closes[-1] if closes else None),
-                              meta.get("chartPreviousClose") or meta.get("previousClose")))
-        elif isinstance(j, dict):  # newer shape: {SYM: {close: [...], chartPreviousClose: x}}
-            for sym, d in j.items():
-                if not isinstance(d, dict):
-                    continue
-                closes = [x for x in (d.get("close") or []) if x is not None]
-                items.append((d.get("symbol") or sym, closes[-1] if closes else None, d.get("chartPreviousClose") or d.get("previousClose")))
-        for sym, px, prev in items:
-            if sym and px and prev:
-                out[sym] = {"price": r(px, 4), "prev": r(prev, 4), "pct": r((px - prev) / prev * 100, 3)}
-    if not out:
-        raise RuntimeError("spark returned no prices")
+                rows.append((res.get("symbol"), resp.get("meta") or {}, resp.get("timestamp") or [],
+                             ((resp.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []))
+        else:  # newer shape: {SYM: {timestamp: [...], close: [...], chartPreviousClose: x}}
+            rows = [(d.get("symbol") or s, d, d.get("timestamp") or [], d.get("close") or [])
+                    for s, d in (j.items() if isinstance(j, dict) else []) if isinstance(d, dict)]
+        for sym, m, ts, cl in rows:
+            good = [(t, x) for t, x in zip(ts, cl) if x is not None]
+            if sym:
+                out[sym] = ([x for _, x in good], [t for t, _ in good], m.get("chartPreviousClose") or m.get("previousClose"),
+                            (m.get("regularMarketPrice"), m.get("regularMarketTime")), list(zip(ts, cl)))
     return out
 
 

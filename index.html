@@ -30,37 +30,45 @@
 <link rel="stylesheet" href="/assets/site.css?v=24f273c0">
 <script>document.documentElement.className+=' js'</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Nathan Skown","url":"https://nathanskown.dev/"},{"@type":"Person","name":"Nathan Skown","url":"https://nathanskown.dev/about/","sameAs":["https://github.com/nathanskown"]}]}</script>
-<link rel="stylesheet" href="/assets/portfolio.css?v=caa03477">
-<script src="/assets/appearance.js?v=08f806e4"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=e37a0f1e">
+<link rel="stylesheet" href="/assets/portfolio.css?v=6f878a64">
+<script src="/assets/appearance.js?v=15df609b"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=4fd7f2ac">
 </head>
 <body>
 <div id="portfolio">
   <a class="jump" href="#profile">Skip to content</a>
   <header>
-    <a class="mark" href="/" aria-label="Nathan Skown home"><svg viewBox="0 0 36 30" width="34" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="4" stroke-linejoin="bevel"/></svg>NSKN</a>
+    <a class="mark" href="/" aria-label="NSKN, Nathan Skown home"><svg viewBox="0 0 36 30" width="34" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="3" stroke-linejoin="bevel"/></svg>NSKN</a>
     <nav aria-label="Site"><a href="/about/">About</a><a href="/career/">Career</a><a href="/under-the-hood/">Under the hood</a></nav>
   </header>
   <main id="profile" tabindex="-1">
     <section class="portrait">
-      <canvas aria-hidden="true"></canvas>
       <div class="bio">
-        <div class="eyebrow">Investor relations　 /　 Chicago, IL</div>
+        <div class="kicker">Investor relations<span aria-hidden="true"> / </span>Chicago, IL</div>
         <h1>Nathan <em>Skown</em></h1>
         <p>I help public companies understand how investors see them. At Alpha IR Group, I draw on my experience in corporate finance and investment research.</p>
-        <div class="links"><a href="/career/">View my experience　→</a><a href="/career/#contact">Get in touch　→</a></div>
+        <div class="links"><a href="/career/">View my experience →</a><a href="/career/#contact">Get in touch →</a></div>
       </div>
-      <button id="motion" hidden>Pause motion</button>
+      <div class="wave">
+        <canvas aria-hidden="true"></canvas>
+        <button id="motion" type="button" hidden aria-label="Pause motion"></button>
+      </div>
     </section>
-    <div class="section-line"><h2>Selected projects</h2><a href="/wip/">Work in progress →</a></div>
+    <section class="work" aria-labelledby="work-title">
+    <div class="section-line"><h2 id="work-title">Selected projects</h2><a href="/wip/">Work in progress →</a></div>
     <div class="projects">
-      <a href="/finance/"><span aria-hidden="true">01</span><canvas aria-hidden="true"></canvas><h3>Market Analysis</h3><p>Look up a U.S. stock to see which funds own it, who’s buying and who’s selling.</p></a>
-      <a href="/sports/"><span aria-hidden="true">02</span><canvas aria-hidden="true"></canvas><h3>Sports</h3><p>Check playoff odds and simulate matchups.</p></a>
-      <a href="/music/"><span aria-hidden="true">03</span><canvas aria-hidden="true"></canvas><h3>Games</h3><p>Name a song from a clip or an artist from their deep cuts.</p></a>
+      <a href="/finance/"><span class="no" aria-hidden="true">01</span><canvas aria-hidden="true"></canvas><h3>Market Analysis</h3><p>Look up a U.S. stock to see which funds own it, who’s buying and who’s selling.</p></a>
+      <a href="/sports/"><span class="no" aria-hidden="true">02</span><canvas aria-hidden="true"></canvas><h3>Sports</h3><p>Follow scores, check playoff odds and simulate matchups.</p></a>
+      <a href="/music/"><span class="no" aria-hidden="true">03</span><canvas aria-hidden="true"></canvas><h3>Games</h3><p>Name a song from a clip or an artist from their deep cuts.</p></a>
     </div>
-    <section class="digest"><h2>Detroit + MSU Morning Digest</h2><details id="digest-info"><summary>What’s included</summary><p>Detroit and Michigan State sports news, injury reports, standings and matchups. Free by email every morning at 5:15 AM Central. Reply UNSUBSCRIBE to leave.</p></details><a href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest.">Subscribe ↗</a></section>
+    </section>
+    <section class="digest" aria-labelledby="digest-title">
+      <div><h2 id="digest-title">Detroit + MSU Morning Digest</h2>
+      <p>Detroit and Michigan State sports in one free email, every morning at 5:15 AM Central.</p>
+      <details id="digest-info"><summary>What’s included</summary><p>News, injury reports, standings and matchups. Reply UNSUBSCRIBE to leave.</p></details></div>
+      <a class="pill" href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest.">Subscribe ↗</a>
+    </section>
   </main>
-  <footer><a href="/career/#contact">Get in touch →</a><a href="/editions/">Site editions</a><a href="/status/">Site status</a><a href="https://github.com/nathanskown">GitHub ↗</a><a href="https://www.linkedin.com/in/nathan-skown">LinkedIn ↗</a></footer>
 </div>
 
 <div class="nk t-green" id="root">
@@ -208,6 +216,6 @@
 </div>
 
 </div>
-<script data-terminal="/assets/landing.js?v=f6ab3e83" src="/assets/portfolio.js?v=686bf3ef"></script>
+<script data-terminal="/assets/landing.js?v=3fc0ddd0" src="/assets/portfolio.js?v=0218d08e"></script>
 </body>
 </html>

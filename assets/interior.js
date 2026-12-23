@@ -17,16 +17,56 @@
     return;
   }
   root.dataset.section=section;
+  // One bar per section: search on the left, its pages on the right, the less used ones under More.
+  // It sits outside the renderer's tree, so a data refresh never rebuilds it. Search is handled in dc-runtime.js.
+  function bar(after){
+    const pages={
+      finance:['Ticker or company name',[['','Overview'],['quote/','Quotes'],['ir/','IR view'],['earnings/','Earnings'],['macro/','Macro'],['screener/','Screener']],
+        [['digest/','Digest'],['headlines/','Headlines'],['wire/','Wire'],['ownership/','Ownership'],['fed/','Fed'],['index-calendar/','Index dates'],['notes/','Notes']]],
+      sports:['Team or page name',[['','Scores'],['teams/','Teams'],['simulator/','Simulator'],['odds/','Playoff odds'],['injuries/','Injuries'],['schedule-strength/','Schedule']],
+        [['luck-watch/','Luck'],['track-record/','Track record'],['methodology/','Method'],['model-history/','Model history']]],
+      music:['',[['','Overview'],['track/','Guess the track'],['artist/','Guess the artist'],['leaderboard/','Leaderboard']],[]]
+    }[section];
+    if(!pages) return;
+    let [label,main,rest]=pages;
+    const here=location.pathname.split('/').slice(2).join('/').replace(/index\.html$/,'');
+    main=main.concat(rest.filter(p=>p[0]===here));
+    rest=rest.filter(p=>p[0]!==here);
+    const link=([path,name])=>'<a href="/'+section+'/'+path+'"'+(path===here?' aria-current="page"':'')+'>'+name+'</a>';
+    const el=document.createElement('div');
+    el.id='section-bar';
+    el.innerHTML=(label?'<label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label>':'')+
+      '<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages">'+main.map(link).join('')+
+      (rest.length?'<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div>':'')+'</nav>';
+    after.after(el);
+    const more=el.querySelector('button');
+    const open=v=>more.setAttribute('aria-expanded',String(v));
+    if(more){
+      more.onclick=()=>open(more.getAttribute('aria-expanded')!=='true');
+      el.onkeydown=e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){open(false);more.focus();}};
+      for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!more.parentNode.contains(e.target))open(false);});
+    }
+    const on=el.querySelector('[aria-current]'), nav=el.querySelector('nav');
+    if(on) nav.scrollLeft=Math.max(0,on.offsetLeft-nav.clientWidth/2);
+  }
   const top=document.createElement('div');
   top.id='masthead';
   top.setAttribute('role','region');
   top.setAttribute('aria-label','Site header');
   top.innerHTML=`
-    <a href="/" aria-label="Nathan Skown home"><svg viewBox="0 0 36 30" width="32" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="4" stroke-linejoin="bevel"/></svg>NSKN</a>
+    <a href="/" aria-label="NSKN, Nathan Skown home"><svg viewBox="0 0 36 30" width="32" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="3" stroke-linejoin="bevel"/></svg>NSKN</a>
   `;
   NSKN.navigation(top);
   NSKN.picker(top);
   document.body.prepend(top);
+  bar(top);
+  // These pages are rearranged once their markup has arrived, so hold the first paint until that is done.
+  if(['career','about','under-the-hood','music'].includes(section)){
+    root.classList.add('settling');
+    const show=()=>root.classList.remove('settling');
+    document.addEventListener('DOMContentLoaded',()=>setTimeout(show));
+    setTimeout(show,3000);
+  }
   document.addEventListener('DOMContentLoaded',()=>{
     // Preserve existing skip handlers and make them the first stop on every route.
     const skip=document.querySelector('.skip,.nk-skiplink,.t-skip,.mx-skip');
@@ -41,6 +81,7 @@
     }
     const main=document.querySelector('main');
     if(main) main.tabIndex=-1;
+    if(section!=='wip'||location.pathname==='/wip/') NSKN.footer(document.body).classList.toggle('quiet',section==='career');
   });
 })();
 
@@ -121,6 +162,11 @@ if (document.documentElement.classList.contains('modern')) {
       svg.innerHTML=lines;
       return svg;
     };
+    const kick=document.querySelector('main .kick');
+    if(kick){
+      kick.className='kicker';
+      kick.innerHTML={about:'About<span aria-hidden="true"> / </span>Nathan Skown, Chicago',career:'Associate at Alpha IR Group<span aria-hidden="true"> / </span>Chicago','under-the-hood':'Under the hood<span aria-hidden="true"> / </span>Methods'}[section]||kick.innerHTML;
+    }
     if(section==='about'){
       const h=document.querySelector('.hero #h-top');
       if(h){
@@ -130,49 +176,151 @@ if (document.documentElement.classList.contains('modern')) {
         intro.textContent='I wanted to see what AI could really do and make the data I care about easier to trust.';
         h.after(intro);
       }
+      // Story first, then the projects, then a few figures.
+      const main=document.querySelector('main');
+      for(const id of ['why','split','map','numbers','trust','story']) main.append(document.getElementById(id));
     }
     if(section==='career'){
-      const rings=[...document.querySelectorAll('.hero .illustration g')];
-      const seats=[...document.querySelectorAll('.hero .seat')].map((item,i)=>{
+      const hero=document.querySelector('.hero');
+      const art=hero.querySelector('.illustration');
+      const rings=[...art.querySelectorAll('g')];
+      hero.querySelector('.lede').textContent='I’ve worked inside corporate finance teams, recommended investment managers to a research committee, and now advise public companies on how investors see them.';
+      // Chapter links belong between the introduction and the detail.
+      const chapters=document.querySelector('nav.bar');
+      chapters.querySelector('a').remove();
+      hero.after(chapters);
+      // Newest role first. Each panel repeats facts already written in the timeline below, never new ones.
+      const list=document.getElementById('stops');
+      const stops=[...list.children];
+      const line=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;};
+      const panels=document.createElement('div');
+      panels.className='roles';
+      panels.id='roles';
+      panels.setAttribute('aria-live','polite');
+      stops.forEach((stop,i)=>{
+        stop.id='role-'+(i+1);
+        const card=document.createElement('article');
+        const left=document.createElement('div'), right=document.createElement('div');
+        left.append(line('p',stop.querySelector('.yr').textContent,'kicker'),line('h2',stop.querySelector('.org').textContent),line('p',stop.querySelector(':scope>.role').textContent,'role-line'));
+        const points=document.createElement('ul');
+        const subs=[...stop.querySelectorAll('.sub')];
+        if(subs.length) subs.forEach(sub=>points.append(line('li',sub.querySelector('h4').textContent+': '+sub.querySelector('.role').textContent)));
+        else [...stop.querySelectorAll('ul li')].slice(0,3).forEach(li=>points.append(line('li',li.textContent)));
+        const more=line('a','Read the detail ↓','link');
+        more.href='#role-'+(i+1);
+        right.append(points,more);
+        card.append(left,right);
+        panels.append(card);
+      });
+      stops.reverse().forEach(stop=>list.append(stop));
+      const cards=[...panels.children];
+      const choose=active=>{
+        seats.forEach((seat,j)=>{
+          const on=j===active;
+          seat.setAttribute('aria-pressed',String(on));
+          rings[j].classList.toggle('chosen',on);
+          rings[j].classList.toggle('dim-ring',!on);
+          cards[j].classList.toggle('on',on);
+          cards[j].inert=!on;
+        });
+      };
+      const seats=[...hero.querySelectorAll('.seat')].map((item,i)=>{
         const button=document.createElement('button');
         button.type='button';
         button.className=item.className;
         button.append(...item.childNodes);
-        button.setAttribute('aria-pressed','false');
-        button.onclick=()=>{
-          const active=button.getAttribute('aria-pressed')!=='true';
-          seats.forEach((seat,j)=>{
-            seat.setAttribute('aria-pressed',String(active && i===j));
-            rings[j].classList.toggle('chosen',active && i===j);
-            rings[j].classList.toggle('dim-ring',active && i!==j);
-          });
-        };
-        rings[i].style.setProperty('--shift',['0 -24px','24px 12px','-24px 12px'][i]);
+        button.setAttribute('aria-controls','roles');
+        button.onclick=()=>choose(i);
+        rings[i].style.setProperty('--shift',['0 -14px','12px 8px','-12px 8px'][i]);
         item.replaceWith(button);
         return button;
       });
+      const group=hero.querySelector('.seats');
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label','Choose a part of my background');
+      group.before(art);
+      group.after(panels);
+      choose(2);
+      hero.querySelector('.by').remove();
+      hero.querySelector('.cue').remove();
     }
     if(section==='under-the-hood'){
       let layers='';
       for(let i=0;i<24;i++) layers+='<path style="--offset:'+((12-i)*4)+'px" d="M50 '+(102+i*5)+'l196 -89 204 89-204 89Z"/>';
-      document.querySelector('main h1')?.before(graphic('layer-study',layers));
+      const lead=document.querySelector('main .lead');
+      const box=document.createElement('div');
+      box.className='hood-hero';
+      const words=document.createElement('div');
+      lead.before(box);
+      words.append(document.querySelector('main .kicker'),document.querySelector('main h1'),lead);
+      box.append(words,graphic('layer-study',layers));
+      const steps=document.querySelectorAll('.trace li');
+      if('IntersectionObserver' in window && !motion.matches && !stopped){
+        const seen=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');seen.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'});
+        steps.forEach(step=>{step.classList.add('waits');seen.observe(step);});
+      }
+    }
+    // The section pages share their labels with Classic, which prints them in capitals.
+    if(section==='finance'||section==='sports'){
+      const fixed=/\b(?:csv|sec|edgar|fred|us|uk|et|ct|mt|pt|utc|est|edt|cst|cdt|mst|mdt|pst|pdt|am|pm|ir|eps|etf|etfs|nfl|nba|mlb|nhl|ncaa|ncaaf|ncaab|ncaah|epl|ucl|mls|pga|atp|wta|fomc|x)\b/g;
+      const labels='button,.t-badge,.t-tag,.t-live,.t-chipbtn,.t-th,.t-k,.ir-label,.ir-h';
+      const calm=node=>{
+        const t=node.nodeValue,letters=t.replace(/[^A-Za-z]/g,'');
+        // Five letters or fewer in one word may be a ticker or a league, so leave those alone.
+        if(letters.length<5||t!==t.toUpperCase()||(letters.length<6&&!t.trim().includes(' '))||!node.parentNode?.closest(labels)) return;
+        const next=t.toLowerCase().replace(fixed,w=>w.toUpperCase()).replace(/[a-z]/,c=>c.toUpperCase());
+        // Writing the same text back would wake the observer again, forever.
+        if(next!==t) node.nodeValue=next;
+      };
+      const sweep=el=>{const w=document.createTreeWalker(el,4);while(w.nextNode())calm(w.currentNode);};
+      const root=document.querySelector('.t')?.parentNode;
+      if(root){
+        sweep(root);
+        new MutationObserver(list=>list.forEach(m=>{
+          if(m.type==='characterData')calm(m.target);
+          else m.addedNodes.forEach(n=>n.nodeType===3?calm(n):n.nodeType===1&&sweep(n));
+        })).observe(root,{childList:true,subtree:true,characterData:true});
+      }
     }
     if(section==='music'){
       const title=document.querySelector('.mx-hero #pgTitle');
-      if(title && document.querySelector('.tiles .tile')){
+      const hub=document.querySelector('.tiles .tile');
+      const kicker=document.querySelector('.mx-kicker');
+      if(title){
+        // One countdown per page, beside the page name.
+        kicker.innerHTML=(hub?'Daily games':location.pathname.includes('leaderboard')?'Daily scores':'Daily game')+'<span aria-hidden="true"> / </span><span>Next in <b class="mxCd"></b></span>';
+        document.querySelector('.mx-hero-side')?.remove();
+        MX.countdown && (kicker.querySelector('b').textContent=MX.countdown());
+      }
+      if(hub){
         title.textContent='How well do you know music?';
-        title.parentNode.querySelector('.mx-lede').textContent='Two daily challenges. The same songs for everyone.';
-        title.parentNode.querySelector('.mx-kicker').textContent='Daily games · Midnight CT';
-        document.querySelectorAll('.mx-pill b').forEach(item=>{
-          if(item.textContent==='NOT PLAYED')item.textContent='Not played';
-        });
+        title.parentNode.querySelector('.mx-lede').textContent='Two daily challenges, five rounds each. The same for everyone, new at midnight CT.';
+      }
+      // The game scripts write their labels in capitals. Show them in sentence case.
+      const calm=node=>{
+        const t=node.nodeValue;
+        if(t.length<3||t!==t.toUpperCase()||!/[A-Z]{3}/.test(t)||!node.parentNode?.closest('button,th,h2,summary,.stat,.lbhead,.pfx,.badge,.dc-tag,.tab,.k,.labels,.rlab'))return;
+        const next=t.toLowerCase().replace(/[a-z]/,c=>c.toUpperCase()).replace(/\bi\b/g,'I').replace(/\bpts\b/g,'points');
+        if(next!==t)node.nodeValue=next;
+      };
+      const sweep=el=>{const w=document.createTreeWalker(el,4);while(w.nextNode())calm(w.currentNode);};
+      const area=document.querySelector('.mx main');
+      if(area){
+        sweep(area);
+        new MutationObserver(list=>list.forEach(m=>{
+          if(m.type==='characterData')calm(m.target);
+          else m.addedNodes.forEach(n=>n.nodeType===3?calm(n):n.nodeType===1&&sweep(n));
+        })).observe(area,{childList:true,subtree:true,characterData:true});
       }
       document.querySelectorAll('.tiles .tile').forEach((tile,i)=>{
         const name=i?'artist':'track';
         const heading=tile.querySelector('.tile-t');
         if(!heading) return;
         heading.textContent='Guess the '+name;
-        tile.querySelector('.tile-go').textContent='Play '+name+' →';
+        const today=(MX.stats&&MX.stats.dailyToday(name))||null;
+        const go=tile.querySelector('.tile-go');
+        go.innerHTML='<span class="solid"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 4l13 8-13 8Z"/></svg>'+(today?'Practice ':'Play ')+name+'</span><span class="played">'+(today?'Today '+today.dailyScore+' / '+today.dailyMax:'Not played today')+'</span>';
+        tile.querySelector('.tile-top').innerHTML='<span class="kicker">0'+(i+1)+'<span> / </span>'+name+'</span>';
         let drawing='';
         if(i){
           ['00100000100','00010001000','00111111100','01101110110','11111111111','10111111101','10100000101','00011011000'].forEach((row,y)=>{
@@ -182,7 +330,7 @@ if (document.documentElement.classList.contains('modern')) {
           });
         }else{
           for(let k=0;k<55;k++){
-            const z=Math.sin(k/54*Math.PI)*(36+86*Math.pow(Math.sin(k*.18),2));
+            const z=Math.sin(k/54*Math.PI)*(34+100*Math.pow(Math.sin(k*.18),2));
             drawing+='<path style="--delay:'+k*3+'ms" d="M'+(34+8*k)+' '+(160-z)+'v'+2*z+'"/>';
           }
         }
@@ -196,8 +344,12 @@ if (document.documentElement.classList.contains('modern')) {
 if(document.documentElement.classList.contains('modern') && document.documentElement.dataset.section==='finance'){
   const tip=document.createElement('output');
   tip.className='chart-readout';
-  tip.hidden=true;
-  document.body.append(tip);
+  const cross=document.createElement('div');
+  cross.className='chart-cross';
+  cross.innerHTML='<i></i>';
+  tip.hidden=cross.hidden=true;
+  document.body.append(cross,tip);
+  const hide=()=>{tip.hidden=cross.hidden=true;};
   const cache=new WeakMap();
   function bind(svg){
     const source=svg.dataset.series;
@@ -207,11 +359,11 @@ if(document.documentElement.classList.contains('modern') && document.documentEle
       if(previous.interactive) svg.setAttribute('role','slider');
       return;
     }
-    const [times,values,dec,unit]=JSON.parse(source);
+    const [times,values,dec,unit,prior]=JSON.parse(source);
     const max=values.length-1;
     const state={source,index:max};
     cache.set(svg,state);
-    tip.hidden=true;
+    hide();
     svg.onpointermove=svg.onpointerdown=svg.onfocus=svg.onkeydown=null;
     if(max<1 || times.length!==values.length){
       svg.removeAttribute('tabindex');
@@ -220,37 +372,47 @@ if(document.documentElement.classList.contains('modern') && document.documentEle
       return;
     }
     state.interactive=true;
+    svg.classList.add('has-data');   // the line draws itself once, when its first prices arrive
     svg.setAttribute('role','slider');
     svg.setAttribute('tabindex','0');
     svg.setAttribute('aria-valuemin','0');
     svg.setAttribute('aria-valuemax',max);
+    const span=times[max]-times[0];
+    const when=at=>new Date(at*1000).toLocaleString('en-US',span>8*86400?{month:'short',day:'numeric',year:'numeric'}:{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+    // the template scales prices to y 20-240 of a 260 box, with 8% room above and below (prior close included)
+    const known=values.concat(prior?[prior]:[]).filter(Number.isFinite);
+    let lo=Math.min(...known), hi=Math.max(...known);
+    const pad=(hi-lo)*.08||1; lo-=pad; hi+=pad;
     function move(index,show=true){
       state.index=Math.max(0,Math.min(max,index));
       const at=times[state.index], price=values[state.index];
       const value=Number.isFinite(price)?(unit==='$'?'$':'')+price.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(unit==='%'?'%':''):'Unavailable';
-      const label=new Date(at*1000).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+' · '+value;
       svg.setAttribute('aria-valuenow',state.index);
-      svg.setAttribute('aria-valuetext',label);
+      svg.setAttribute('aria-valuetext',when(at)+', '+value);
       if(!show)return;
-      const rect=svg.getBoundingClientRect();
-      tip.textContent=label;
-      tip.hidden=false;
-      tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,rect.left+rect.width*state.index/max-tip.offsetWidth/2))+'px';
-      tip.style.top=Math.max(4,rect.top-tip.offsetHeight)+'px';
+      const rect=svg.getBoundingClientRect(), x=rect.left+rect.width*state.index/max;
+      tip.innerHTML='<b></b><span></span>';
+      tip.firstChild.textContent=value;
+      tip.lastChild.textContent=when(at);
+      tip.hidden=cross.hidden=false;
+      tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,x-tip.offsetWidth/2))+'px';
+      tip.style.top=Math.max(4,rect.top-tip.offsetHeight-4)+'px';
+      cross.style.cssText='left:'+x+'px;top:'+rect.top+'px;height:'+rect.height+'px';
+      cross.firstChild.style.cssText=Number.isFinite(price)?'top:'+(20+(1-(price-lo)/(hi-lo))*220)/260*100+'%':'display:none';
     }
     move(max,false);
-    svg.onfocus=()=>move(state.index);
+    svg.onfocus=()=>{if(svg.matches(':focus-visible'))move(state.index);};
     svg.onpointermove=svg.onpointerdown=e=>{
       const rect=svg.getBoundingClientRect();
       move(Math.round((e.clientX-rect.left)/rect.width*max));
     };
-    svg.onpointerleave=svg.onblur=svg.onpointercancel=()=>{tip.hidden=true;};
+    svg.onpointerleave=svg.onblur=svg.onpointercancel=hide;
     svg.onkeydown=e=>{
-      const next={ArrowLeft:state.index-1,ArrowDown:state.index-1,ArrowRight:state.index+1,ArrowUp:state.index+1,Home:0,End:max};
-      if(e.key==='Escape')tip.hidden=true;
+      const next={ArrowLeft:state.index-1,ArrowDown:state.index-1,ArrowRight:state.index+1,ArrowUp:state.index+1,PageDown:state.index-10,PageUp:state.index+10,Home:0,End:max};
+      if(e.key==='Escape')hide();
       if(Object.hasOwn(next,e.key)){e.preventDefault();move(next[e.key]);}
     };
   }
-  addEventListener('scroll',()=>{tip.hidden=true;},{passive:true});
+  addEventListener('scroll',hide,{passive:true});
   document.addEventListener('nskn-plot',e=>bind(e.target));
 }

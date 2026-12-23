@@ -20,7 +20,12 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 - The homepage uses `index.html`, `assets/portfolio.css` and `assets/portfolio.js`. Keep all four animations pausable, reduced-motion aware and idle off-screen.
 - `assets/interior.js` and `assets/interior.css` adapt the other pages. Scope modern rules to html.modern. The generated dashboards also use `assets/dc-runtime.js` for inline palette mapping.
 - Light uses warm paper #faf9f5, ink #1e1e26, violet #5035c7, market green #146244 and sports rust #a83b14. Dark uses #091215, ink #f2f6f4 and mint #89f6cd, with green, peach and lavender project accents. Use semantic success, warning and error colors with text labels.
-- Modern pages use Helvetica Neue or Arial, Georgia italic for selected headings and IBM Plex Mono for small technical labels. Rounded corners are intentional. Check actual surfaces, including gradients, dialogs and practice reveals, in both modes.
+- Modern pages use DM Sans, and IBM Plex Mono only for the small label above a heading. Source Serif 4 italic appears in exactly two places: "Skown" on the homepage and "The seat in between" on Career. Never in other headings.
+- Structure comes from a heading and a thin rule, not boxes inside boxes. Corners are 8px (controls), 16px (cards) or a full pill. Sentence case, not capitals, in Light and Dark.
+- Shared pieces: `NSKN.footer` and `NSKN.icon` (`assets/appearance.js`), the search and section bar (`assets/interior.js`), arrows from `assets/fonts/nskn-icons.ttf` (made by `tools/make_icon_font.py`). Reuse them.
+- Wording or markup that differs by theme uses `modern-only` / `classic-only`, or `{{modern}}` / `{{classic}}` in the `.dc.html` designs. A page's modern layout never changes Classic.
+- On a phone (375x812) the main thing comes early: Markets and Company charts by 550px, the first Sports game by 500px, the first Games Play button by 600px, the Career rings by 450px.
+- Homepage knot and Sports ball (`assets/sports-orbit.js`) are the owner's chosen graphics.
 - **Exception: the private family archive (`/family/`, `worker/family-pages.js`)** has its own design on
   purpose (owner's choice): sleek black-and-white editorial look (system serif and sans fonts, hairline rules, small
   uppercase labels), light/dark to match the device, no terminal chrome. Its only colours are the four family-line

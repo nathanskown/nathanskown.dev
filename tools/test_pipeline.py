@@ -245,9 +245,34 @@ def test_malformed_day_retries():
     net.STATUS.clear()
 
 
+def test_market_sessions():
+    """Same cases as worker/test/session.test.mjs: price, change and chart must describe one session."""
+    from pipeline import src_market as mk
+    at = lambda s: int(datetime.fromisoformat(s + "-05:00").timestamp())  # noqa: E731
+    days = [(at("2026-12-17T09:30"), 7196.6), (at("2026-12-18T09:30"), 7301.33), (at("2026-12-21T09:30"), 7349.16), (at("2026-12-22T09:30"), None)]
+    ch = {"t": [at("2026-12-22T09:30"), at("2026-12-22T15:55")], "c": [7320, 7315.88]}
+    meta = lambda p, t, prev: {"regularMarketPrice": p, "regularMarketTime": at(t), "chartPreviousClose": prev}  # noqa: E731
+    q = mk.quote_from_chart({**ch, "meta": meta(7318.07, "2026-12-22T16:36", 7301.33)}, days, True)
+    check(q["prev"] == 7349.16 and q["pct"] == -0.423, "a two-session-old previous close is replaced by the prior day's bar")
+    q = mk.quote_from_chart({**ch, "meta": meta(7349.16, "2026-12-21T16:00", 7301.33)}, days, True)
+    check(q["price"] == 7315.88 and q["time"] == at("2026-12-22T15:55"), "a price rolled back behind its chart gives way to the last bar")
+    check(mk.prev_close(days, at("2026-12-22T16:00"), None, nyse.prev_trading_day(datetime(2026, 12, 22).date())) == 7349.16, "the bar must be the prior NYSE session")
+    gap = [days[1], (at("2026-12-22T09:30"), 1.0)]
+    check(mk.quote_from_chart({**ch, "meta": meta(7318.07, "2026-12-22T16:36", 7301.33)}, gap, True)["pct"] is None, "a missing session leaves the change blank")
+    check(mk.prev_close([(1, 40000.0), (2, 44984.32), (3, None), (4, 47018.0)], 5, 44984.32) is None, "an older close is not accepted as yesterday's")
+    from pipeline import jobs
+    old = {"price": 7318.07, "prev": 7301.33, "pct": 0.229, "time": at("2026-12-22T16:36"), "t": [at("2026-12-22T16:00")], "c": [7318.07]}
+    new = {"price": 7315.88, "prev": 7349.16, "pct": -0.453, "time": at("2026-12-22T15:55"), "t": [at("2026-12-22T15:55")], "c": [7315.88]}
+    out = jobs.keep_newer(new, old)
+    check(out["price"] == 7318.07 and out["prev"] == 7349.16 and out["pct"] == -0.423 and out["c"] == [7318.07], "the later close on file stays, with the right comparison")
+    check(jobs.keep_newer({**new, "time": at("2026-12-23T09:35")}, old)["price"] == 7315.88, "a new session's price replaces it")
+    after = [(at("2026-11-25T09:30"), 10.0), (at("2026-11-27T09:30"), 11.0)]
+    check(mk.prev_close(after, at("2026-11-27T13:00"), None, nyse.prev_trading_day(datetime(2026, 11, 27).date())) == 10.0, "after a holiday and on an early close")
+
+
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer):
+    for t in (test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer):
         t()
     print("all pipeline tests passed")
