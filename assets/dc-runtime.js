@@ -685,6 +685,7 @@
         if (q.stats && old > 0) {
           var k = P.quote.price / old;
           out.stats = Object.assign({}, q.stats);
+          if (P.stats && P.stats.dividends) out.stats.dividends = P.stats.dividends;
           ['mcap', 'pe'].forEach(function (f) { if (out.stats[f] > 0) out.stats[f] = out.stats[f] * k; });
         }
         // the stock's own row in the peer table shows the same figures as its key stats (audit F-H4: Costco's market
