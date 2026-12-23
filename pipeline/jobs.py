@@ -759,7 +759,7 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
                 "cash": sec.deal_cash(attempt(f"merger terms {sym}", sec.get, rel, kind="text", default="")) if rel else None}
     return {"sym": sym, "name": q["name"] or clean_name(title or sym), "exch": q["exch"], "sector": mem.get("sectors", {}).get(sym) or (sub or {}).get("sicDescription"),
             "updated": now_iso(), "quote": q, "charts": charts,
-            "stats": {"pxTime": q.get("time"), "mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
+            "stats": {"dividends": y5.get("div") or {}, "pxTime": q.get("time"), "mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
                       "divSpecial": r(div_special, 2) if div_special else 0,
                       "hi52": q["hi52"], "lo52": q["lo52"], "avgVol3m": r(statistics.mean(vols), 0) if vols else None,
                       "beta": r(beta, 2), "shares": round(u["all"]) if u.get("all") else None, "sharesAsOf": u.get("date"), "epsTTM": r(eps_ttm, 2)},

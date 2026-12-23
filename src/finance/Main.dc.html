@@ -260,6 +260,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span>{{yMax}}</span><span>{{yMid}}</span><span>{{yMin}}</span>
 </div>
 </div>
+<div class="modern-only" data-extra="explore"></div>
 <div class="modern-only" data-extra="events"></div>
 </section>
 
@@ -594,7 +595,7 @@ class Component extends DCLogic {
         self.setState({ loading: null, notTracked: null, q: {
           sym: sym, earnFeedDown: feedDown, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (O && O.sector) || (Fl && Fl.sic) || null, top25: (O && (O.top25 || O.top)) || [], ownPeriod: O && O.period,
           updated: P.updated, liveOverlay: true, quote: q, charts: P.charts, ytd: P.ytd, y1: P.y1, news: P.news,
-          stats: { mcap: mcap, pe: pe, divYield: P.stats.divYield, divSpecial: P.stats.divSpecial, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
+          stats: { mcap: mcap, pe: pe, dividends: P.stats.dividends, divYield: P.stats.divYield, divSpecial: P.stats.divSpecial, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
             shares: so, sharesAsOf: so ? B.date : null, epsTTM: Fn && epsFits ? Fn.epsTTM : null },
           basis: B,
           fin: Fn ? Fn.fin : [], insider: Fl ? Fl.insider : { rows: [] }, holders5: Fl ? Fl.holders5 : [], eightK: Fl ? Fl.eightK : [], deal: Fl ? Fl.deal : null,

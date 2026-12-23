@@ -177,3 +177,9 @@ html.motion-off #portfolio .projects a,html.motion-off #portfolio .projects a:af
 #portfolio .today{border-top:0}
 
 @media(max-width:760px){#portfolio .waterfront{height:112px;margin-top:-20px}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html.modern:not(.motion-off) #portfolio .projects a:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--glint-x,50%) var(--glint-y,50%),#ffffff42,transparent 54%);opacity:0;transition:opacity .3s}
+ html.modern:not(.motion-off) #portfolio .projects a.open:before{opacity:1}
+ html.modern[data-home=dark]:not(.motion-off) #portfolio .projects a.open:before{opacity:.28}
+ html.modern:not(.motion-off) #portfolio .projects a.open:after{transform:translate(2px,-2px) rotate(-45deg)}
+}

@@ -37,9 +37,19 @@ function mountKnot(canvas,refresh,isPaused) {
   const hint=document.getElementById('knot-hint');
   const calm=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(v,max)=>Math.min(max,Math.max(-max,v));
+  let pan=0,lift=0,px=0,py=0;
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'||drag||isPaused()||calm.matches)return;
+    px=clamp(2*e.clientX/innerWidth-1,1);
+    py=clamp(2*e.clientY/innerHeight-1,1);
+  },{passive:true});
+  document.documentElement.addEventListener('pointerleave',()=>{px=py=0});
   function draw(c,w,h,color,t){
+    if(!isPaused()&&!calm.matches&&!drag){
+      pan+=(px-pan)*.085;lift+=(py-lift)*.085;
+    }
     const frequency=t*tau/(12*.46);
-    const ax=pitch+.17*sin(frequency),ay=yaw+.21*cos(frequency),az=-.36+.13*sin(frequency);
+    const ax=pitch-.14*lift+.17*sin(frequency),ay=yaw+.18*pan+.21*cos(frequency),az=-.36+.13*sin(frequency);
     const cx=cos(ax),sx=sin(ax),cy=cos(ay),sy=sin(ay),cz=cos(az),sz=sin(az);
     let left=4,right=-4,top=4,bottom=-4;
     depth.fill(-10);
@@ -452,6 +462,7 @@ const portalArt=(()=>{
   function activate(i){
     if(active===i)return;
     active=i;
+    home.dataset.scene=i;
     cards.forEach((a,j)=>a.classList.toggle('open',j===i));
     if(paused||reduced.matches)draw(true);
   }
@@ -473,6 +484,10 @@ const portalArt=(()=>{
       if(e.pointerType==='touch')return;
       const r=a.getBoundingClientRect();
       states[i].aim=2*(e.clientX-r.left)/r.width-1;
+      if(!paused&&!reduced.matches){
+        a.style.setProperty('--glint-x',100*(e.clientX-r.left)/r.width+'%');
+        a.style.setProperty('--glint-y',100*(e.clientY-r.top)/r.height+'%');
+      }
     });
     a.addEventListener('pointerleave',()=>{if(hover===i)hover=-1;states[i].aim=0;choose()});
     a.addEventListener('focus',()=>{if(a.matches(':focus-visible')){focus=i;choose()}});
@@ -560,7 +575,23 @@ const portalArt=(()=>{
     if(!force && !onscreen.has(surface)) return;
     const {ctx:c,w,h} = frame;
     c.clearRect(0,0,w,h);
-    knot.draw(c,w,h,accent,knotTime);
+    let pigment=accent;
+    if(!paused&&!reduced.matches){
+      const amount=states.reduce((sum,s)=>sum+s.mix,0);
+      if(amount>0&&CSS.supports("color","color-mix(in srgb,red,blue)")){
+        const gradient=c.createLinearGradient(0,0,w,h);
+        const palette=html.dataset.home==='dark'?['#8af3ae','#ffac76','#e599ff']:['#00734e','#c24a13','#7d27c9'];
+        for(const stop of [0,.55,1]){
+          let ink=accent;
+          states.forEach((s,i)=>{
+            if(s.mix>0)ink='color-mix(in srgb,'+ink+','+palette[i]+' '+Math.round(s.mix*(stop===0?38:stop===1?64:99))+'%)';
+          });
+          gradient.addColorStop(stop,ink);
+        }
+        pigment=gradient;
+      }
+    }
+    knot.draw(c,w,h,pigment,knotTime);
   }
   function paint(){
     const style=getComputedStyle(html);
@@ -701,8 +732,8 @@ if(document.querySelector("#portfolio")){
  const rgb=h=>h.match(/[a-f0-9]{2}/gi).map(v=>parseInt(v,16));
  const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],clamp(t)))).join(',')+')';
  const root=document.documentElement;
- const url=new URL(location.href);
- let hour=null;
+ const scene=document.querySelector('#portfolio');
+ const colorWeights=[0,0,0];
  const local=()=>{const now=new Date();return now.getHours()+now.getMinutes()/60};
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let width,height,visible=false,elapsed=0,timer,controls;
@@ -710,7 +741,7 @@ if(document.querySelector("#portfolio")){
   if(!width||!height)return;
   let seed=4471;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const hr=hour??local(),dark=root.dataset.home==='dark';
+  const hr=local(),dark=root.dataset.home==='dark';
   const daylight=clamp(min(hr-5,20-hr)/3);
   const twilight=exp(-(((hr-18.75)/1.55)**2))+exp(-(((hr-6.15)/1.35)**2));
   const night=1-daylight;
@@ -742,6 +773,24 @@ if(document.querySelector("#portfolio")){
   const sunX=x(.12+.76*clamp((hr-5)/15));
   const sunY=water-H*(.20+.39*sin(PI*clamp((hr-5)/15)));
   const glowX=hr<12?.22:.78;
+  // A faint bank of wind-swept cloud, independent of the building seed.
+  for(let i=0;i<7;i++){
+    const u=((i*.317*W+elapsed*(1.4+i*.16))%(W+360))-180;
+    const v=H*(.28+.045*(i%4)),r=H*(.36+.14*(i%3));
+    c.save();c.translate(u,v);c.scale(1,.105);
+    c.globalAlpha=.17+.26*daylight;
+    glow(0,0,r*2.6,dark?'#b5b6fe66':'#ffffffed');
+    glow(-r*.62,-r*.4,r,dark?'#9395db66':'#fffdf2de');
+    c.restore();
+  }
+  const quiet=reduce.matches||root.classList.contains('motion-off');
+  colorWeights.forEach((value,i)=>{
+    const power=colorWeights[i]=quiet?0:value+((Number(scene.dataset.scene)===i?1:0)-value)*.35;
+    if(power<.01)return;
+    c.save();c.globalAlpha=power;
+    glow(W*(.21+.29*i),water,H*1.65,['#4ddb968f','#ff8232a6','#986aff9c'][i]);
+    c.restore();
+  });
   c.save();
   c.globalAlpha=.54*twilight;
   const wash=c.createRadialGradient(x(glowX),water,0,x(glowX),water,H*2.05);
@@ -785,7 +834,12 @@ if(document.querySelector("#portfolio")){
         box(u+w*.7,y,w*.3,h,mix(ink,horizon,layer===1?.49:.16));
         for(let j=3;j<h-1;j+=4*unit)for(let k=2;k<w*.69-1;k+=4*unit){
           const p=rnd();
-          if(p<.07+.31*night+.25*twilight)box(u+k,y+j,1.4*unit,1.6*unit,night>.15?light:mix(horizon,ink,.35));
+          const strength=clamp((.06+.39*night+.2*twilight-p)*9+.4*sin(elapsed*.45+p*957+u));
+          if(strength>0){
+            c.globalAlpha=strength;
+            box(u+k,y+j,1.5*unit,1.8*unit,night>.15?light:mix(horizon,ink,.35));
+            c.globalAlpha=1;
+          }
         }
       }
       u+=w+unit*(rnd()*4-1);
@@ -808,9 +862,11 @@ if(document.querySelector("#portfolio")){
     box(u+w*.19,y,w*.31,h,side);
     for(let j=3;j<high*165-1;j+=4){
       for(let k=2;k<wide-1;k+=3.6){
-        const lit=rnd()<.05+night*.33+.21*twilight;
+        const threshold=rnd();
+        const lit=threshold<.05+night*.33+.21*twilight;
+        if(lit)c.globalAlpha=.84+.16*sin(elapsed*.55+threshold*453);
         const color=lit&&night>.18?light:mix(horizon,ink,lit?.3:.61);
-        box(u-w*.5+k*unit,y+j*unit,1.65*unit,2*unit,color);
+        box(u-w*.5+k*unit,y+j*unit,1.65*unit,2*unit,color);c.globalAlpha=1;
       }
     }
   }
@@ -864,6 +920,19 @@ if(document.querySelector("#portfolio")){
   }
   c.restore();
   box(0,water,W,1,near);
+  // The ferry and its wake travel as one silhouette along the waterline.
+  const boatX=(W*.39+elapsed*8*unit)%(W+120)-60;
+  c.save();c.translate(boatX,water+H*.069);c.scale(unit,unit);
+  for(let i=0;i<12;i++){
+    c.globalAlpha=.6*(1-i/12);
+    box(-18-i*4,1+sin(i+elapsed*3)*1.2,3,.9,light);
+  }
+  c.globalAlpha=1;c.fillStyle=near;c.beginPath();c.moveTo(-18,-5);c.lineTo(20,-5);c.lineTo(14,0);c.lineTo(-15,0);c.fill();
+  box(-13,-10,25,5,mix(horizon,ink,.69));box(-7,-14,11,4,near);
+  for(let i=0;i<6;i++)box(-11+4*i,-9,2.5,2.5,night>.2?light:page);
+  box(-2,-18,1,4,near);circle(-1.5,-18,1.1,'#ff7846');
+  c.globalAlpha=.46;box(-13,2,26,1,near);box(-7+sin(elapsed*3),4,14,1,light);
+  c.restore();
   for(let j=0;j<4;j++){
     const px=(W*.38+elapsed*4+16*j)%(W+70)-20,py=H*(.35+.035*j+.02*sin(j*3));
     const f=2+sin(elapsed*2+j)*1.2;

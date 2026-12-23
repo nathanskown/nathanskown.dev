@@ -201,7 +201,7 @@ def build_page(path, cfg, props, title, section="", route=""):
         scripts += '<script src="/assets/sports-orbit.js"></script>\n'
     # Interactive extras, Light and Dark only (assets/page-extra.js runs them after the page draws)
     extra = {
-        ("finance", "overview"): ["desk"], ("finance", "ir"): ["share-graphic", "ownership-explorer"], ("finance", "quote"): ["share-graphic", "annotations"],
+        ("finance", "overview"): ["desk"], ("finance", "ir"): ["share-graphic", "ownership-explorer"], ("finance", "quote"): ["share-graphic", "chart-explorer", "annotations"],
         ("sports", "scores"): ["nfl-race", "scoreboard"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
         ("sports", "simulator"): ["matchup"], ("sports", "odds"): ["nfl-race", "scenarios"],
     }.get((section, route.split("/")[0]), [])

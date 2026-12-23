@@ -1,7 +1,9 @@
 window.pageExtra=c=>{
  const q=c.state.q,ch=q?.charts?.[c.eventRange],svg=document.querySelector('svg[data-series]');
+ const host=document.querySelector('[data-extra=explore]');
+ if(host)window.quoteExplorer?.(host,q,c.eventRange,svg);
  if(!svg||!ch?.t?.length)return;
- const root=extraRoot(document.querySelector('[data-extra=events]'),q.sym+c.eventRange+ch.t.at(-1),`
+ const root=extraRoot(document.querySelector('[data-extra=events]'),q.sym+c.eventRange+ch.t.at(-1)+ch.c.at(-1),`
  <style>:host{margin-top:12px}#rail{position:relative;height:44px;margin:0 12px;background:linear-gradient(var(--edge),var(--edge)) center/100% 1px no-repeat}#rail button{position:absolute;transform:translateX(-50%);padding:0;width:24px;min-height:44px;color:var(--accent);background:none;border:0}#rail button:hover{font-size:20px;background:none}#links a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--hair);text-decoration:none;color:var(--ink);padding:6px 0}#links a:hover{color:var(--accent)}#links{margin-top:8px}.row{flex-wrap:nowrap;margin-top:8px}</style>
  <details><summary>Chart annotations · filings and headlines</summary>
  <div id="rail"></div><p class="sub">Choose a marker or a point on the price chart. Events within three days may have occurred after the close.</p>

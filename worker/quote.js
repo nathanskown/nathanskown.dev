@@ -204,6 +204,7 @@ export async function partPrice(sym) {
     if (px && kb >= 0 && t[0] <= from + 7 * 86400) y1 = (px / c[kb] - 1) * 100;
     // special dividends (Costco's $15 or $30 one-offs) would swamp the yield; split them out (same rule as pipeline/jobs.py)
     const { regular, special } = splitDividends(div, now);
+    stats.dividends = div || {};
     stats.divYield = px && regular ? r((regular / px) * 100, 2) : 0;
     stats.divSpecial = special ? r(special, 2) : 0;
     const vols = v.slice(-63).filter(Boolean);
