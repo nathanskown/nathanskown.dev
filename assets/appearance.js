@@ -64,12 +64,40 @@ window.NSKN = (() => {
     more:'M6 9l6 6 6-6'
   };
   const icon=(name,size=20)=>'<svg class="icon" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>';
+  // Marks which sides of a sideways scroller hide more content (data-more="left right"), so its CSS fades only those.
+  function edges(box){
+    if(box.markEdges) return box.markEdges();
+    const mark=box.markEdges=()=>{
+      const more=(box.scrollLeft>2?'left ':'')+(box.scrollLeft+box.clientWidth<box.scrollWidth-2?'right':'');
+      if(box.dataset.more!==more) box.dataset.more=more;
+    };
+    box.addEventListener('scroll',mark,{passive:true});
+    box.addEventListener('focusin',e=>e.target.scrollIntoView({block:'nearest',inline:'nearest'}));
+    const watch=new ResizeObserver(mark);
+    watch.observe(box);
+    for(const child of box.children) watch.observe(child);
+    document.fonts.ready.then(mark);
+    mark();
+  }
+  // Wide tables: marks the box each one scrolls in, so its CSS can pin the first column and fade the side with more.
+  function tables(root){
+    for(const table of root.querySelectorAll('main table')){
+      let box=table.parentElement;
+      while(box&&box.tagName!=='MAIN'&&!/auto|scroll/.test(getComputedStyle(box).overflowX)) box=box.parentElement;
+      if(!box||box.tagName==='MAIN') continue;
+      box.dataset.table='';
+      if(table.rows[0]?.cells[0]?.textContent.trim()==='#') table.dataset.pin='2';   // a rank column scrolls away; the name after it stays
+      edges(box);
+    }
+  }
   function footer(parent){
     const foot=document.createElement('footer');
     foot.id='site-footer';
     foot.innerHTML='<div class="sf-lead"><div><h2>Let’s get in touch.</h2><p><strong>Nathan Skown</strong><span>Investor Relations · Chicago, IL</span></p></div>'+
       '<div class="sf-actions"><a class="solid" href="/career/#contact">Contact me →</a><a href="https://www.linkedin.com/in/nathan-skown">LinkedIn ↗</a><a href="https://github.com/nathanskown">GitHub ↗</a></div></div>'+
-      '<nav aria-label="Site information"><a href="/status/">Site status</a><a href="/editions/">Site editions</a><a href="/under-the-hood/">Under the hood</a><a href="/wip/">Work in progress</a></nav><p class="sf-credit">Designed by Nathan Skown. Built and maintained with Claude, ChatGPT and Grok.</p>';
+      '<nav aria-label="Site information"><a href="/status/">Site status</a><a href="/editions/">Site editions</a><a href="/under-the-hood/">Under the hood</a>'+
+      // Work in progress stays under /wip/. The homepage holds the only link to it.
+      (location.pathname==='/'?'<a href="/wip/">Work in progress</a>':'')+'</nav><p class="sf-credit">Designed by Nathan Skown. Built and maintained with Claude, ChatGPT and Grok.</p>';
     parent.append(foot);
     return foot;
   }
@@ -86,5 +114,5 @@ window.NSKN = (() => {
     parent.append(menu);
   }
   const exit=()=>choose(read('nskn.modern')||'system');
-  return {navigation,picker,footer,icon,exit};
+  return {navigation,picker,footer,edges,tables,icon,exit};
 })();

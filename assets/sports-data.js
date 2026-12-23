@@ -706,7 +706,7 @@
     box.className = 's-crawl';
     box.setAttribute('aria-label', 'Scores across the major leagues');
     box.innerHTML = '<span class="s-crawl-l"><span aria-hidden="true">●</span> SCORES<span class="x"> · ALL LEAGUES</span></span>' +
-      '<div class="s-crawl-win"><div class="s-crawl-track" id="sCrawl"><div class="s-crawl-run"><a href="/sports/"><span class="st">Loading scores…</span></a></div></div></div>' +
+      '<div class="s-crawl-win"><div class="s-crawl-track" id="sCrawl"><div class="s-crawl-run"><a tabindex="-1" href="/sports/"><span class="st">Loading scores…</span></a></div></div></div>' +
       '<button type="button" aria-pressed="false" aria-label="Pause the score crawl" title="Pause">❚❚</button>';
     document.body.appendChild(box);
     document.body.classList.add('has-crawl');
@@ -756,7 +756,9 @@
           var html = all.length ? all.map(item).join('') : '<a href="/sports/"><span class="st">No games in the next day and a half. Full schedules on the scores page.</span></a>';
           var tr = document.getElementById('sCrawl');
           // second copy makes the loop seamless; hidden from screen readers so each game is announced once
-          tr.innerHTML = '<div class="s-crawl-run">' + html + '</div><div class="s-crawl-run" aria-hidden="true">' + html.replace(/<a /g, '<a tabindex="-1" ') + '</div>';
+          // the links scroll under the bar's label, where a keyboard focus ring can't be seen, so Tab skips them; the same pages are linked above
+          html = html.replace(/<a /g, '<a tabindex="-1" ');
+          tr.innerHTML = '<div class="s-crawl-run">' + html + '</div><div class="s-crawl-run" aria-hidden="true">' + html + '</div>';
           clearTimeout(timer); timer = setTimeout(load, live ? 30000 : 300000);
         });
     }

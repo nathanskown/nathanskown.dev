@@ -27,7 +27,7 @@
     box.className = 'f-tape';
     box.setAttribute('aria-label', 'Market tape: major indices, rates, commodities and the day’s biggest S&P 500 moves, delayed about 15 minutes');
     box.innerHTML = '<span class="f-tape-l"><span aria-hidden="true">▲▼</span> MARKETS<span class="x"> · DELAYED</span></span>' +
-      '<div class="f-tape-win"><div class="f-tape-track" id="fTape"><div class="f-tape-run"><a href="/finance/"><span class="s">Loading markets…</span></a></div></div></div>' +
+      '<div class="f-tape-win"><div class="f-tape-track" id="fTape"><div class="f-tape-run"><a tabindex="-1" href="/finance/"><span class="s">Loading markets…</span></a></div></div></div>' +
       '<button type="button" aria-pressed="false" aria-label="Pause the market tape" title="Pause">❚❚</button>';
     document.body.appendChild(box);
     document.body.classList.add('has-tape');
@@ -70,7 +70,9 @@
       if (!html) html = '<a href="/finance/"><span class="s">Market data is not available right now. The dashboard has the latest stored prices.</span></a>';
       var tr = document.getElementById('fTape');
       // second copy makes the loop seamless; hidden from screen readers and the tab order so each item is read once
-      tr.innerHTML = '<div class="f-tape-run">' + html + '</div><div class="f-tape-run" aria-hidden="true">' + html.replace(/<a (?![^>]*tabindex)/g, '<a tabindex="-1" ') + '</div>';
+      // the links scroll under the bar's label, where a keyboard focus ring can't be seen, so Tab skips them; the same pages are linked above
+      html = html.replace(/<a /g, '<a tabindex="-1" ');
+      tr.innerHTML = '<div class="f-tape-run">' + html + '</div><div class="f-tape-run" aria-hidden="true">' + html + '</div>';
     };
     var get = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
     var timer;

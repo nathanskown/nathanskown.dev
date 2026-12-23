@@ -25,7 +25,7 @@ html{scroll-padding:12px}
 #portfolio h1{font-size:clamp(60px,7.42vw,116px);line-height:1;letter-spacing:-.055em;margin:24px 0;font-weight:630;white-space:nowrap}
 #portfolio em{font:italic 450 1em 'Source Serif 4',Georgia,serif;letter-spacing:-.037em;color:var(--accent)}
 #portfolio .bio{position:relative;z-index:1}
-#portfolio .bio p{max-width:490px;font-size:19px;color:var(--muted);line-height:1.55}
+#portfolio .bio p{max-width:490px;font-size:var(--fs-h3);color:var(--muted);line-height:var(--lh-body)}
 #portfolio .links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:32px;font-weight:600}
 #portfolio .links a{display:inline-flex;align-items:center;min-height:48px;transition:color .16s,background-color .16s}
 #portfolio .links a:hover{color:var(--accent)}
@@ -41,7 +41,7 @@ html{scroll-padding:12px}
 #portfolio .section-line{display:flex;align-items:center;justify-content:space-between;gap:16px}
 #portfolio .section-line a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--muted);transition:color .16s}
 #portfolio .section-line a:hover{color:var(--accent)}
-#portfolio h2{font-size:clamp(24px,2.3vw,32px);line-height:1.1;letter-spacing:-.04em;font-weight:630}
+#portfolio h2{font-size:var(--fs-num);line-height:var(--lh-tight);letter-spacing:-.04em;font-weight:630}
 #portfolio .projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 56px}
 #portfolio .projects a{position:relative;display:block;border-radius:16px;padding:24px;background:var(--tint);color:#1e1e26;overflow:hidden}
 #portfolio .projects a:first-child{--tint:#d6f3aa;--art:#215b36}
@@ -51,11 +51,11 @@ html{scroll-padding:12px}
 [data-home=dark] #portfolio .projects a:first-child{--tint:#15291e;--art:#caf399}
 [data-home=dark] #portfolio .projects a:nth-child(2){--tint:#30201c;--art:#ffb58f}
 [data-home=dark] #portfolio .projects a:last-child{--tint:#201f35;--art:#c9baff}
-#portfolio .projects .no{display:block;font:400 13px/20px 'IBM Plex Mono',monospace;color:var(--art)}
+#portfolio .projects .no{display:block;font:400 13px/1.5 'IBM Plex Mono','IBM Plex Mono Fallback',monospace;color:var(--art)}
 #portfolio .projects a:after{content:'→' / '';position:absolute;right:24px;top:22px;font-size:20px;line-height:24px;color:var(--art);transition:transform .2s cubic-bezier(.2,.7,.2,1)}
 #portfolio .projects a:hover:after{transform:translateX(4px)}
 #portfolio .projects canvas{width:100%;height:clamp(116px,10.3vw,164px);margin:4px 0 16px}
-#portfolio h3{font-size:clamp(26px,2.3vw,32px);line-height:1.15;letter-spacing:-.04em;font-weight:630}
+#portfolio h3{font-size:var(--fs-num);line-height:var(--lh-tight);letter-spacing:-.04em;font-weight:630}
 #portfolio .projects p{margin-top:8px;font-size:16px}
 
 #portfolio #site-footer{margin-top:8px;width:100%}

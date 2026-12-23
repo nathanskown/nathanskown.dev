@@ -94,6 +94,16 @@ export function withNonce(resp, nonce) {
 }
 
 // a page address: ends in "/" or ".html", or has no file extension (/finance, /404 paths)
+// A past day of the Redrawn game: its own title and description, naming only the date.
+function archiveTitle(resp, day) {
+  const d = new Date(day + "T12:00:00Z");
+  if (isNaN(d)) return resp;
+  const when = d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return new HTMLRewriter().on("title", { element(el) { el.setInnerContent(`Redrawn, ${when} · NSKN Terminal`); } })
+    .on('meta[name="description"]', { element(el) { el.setAttribute("content", `The Redrawn puzzle from ${when}: guess the album from a cover redrawn in a new art style.`); } })
+    .transform(resp);
+}
+
 export function isPagePath(pathname) {
   return pathname.endsWith("/") || /\.html$/i.test(pathname) || !/\.[A-Za-z0-9]{1,8}$/.test(pathname);
 }
@@ -187,6 +197,11 @@ export default {
       plain.delete("if-modified-since");
       resp = addSnapshot(await env.ASSETS.fetch(new Request(request, { headers: plain })), url, env, ctx);
     }
+    else if (/^\/404(?:\/|\.html)?$/.test(url.pathname)) {
+      // the Not Found page itself is a real file, so its own address would answer 200
+      const page = await env.ASSETS.fetch(new Request(url.origin + "/404"));
+      resp = new Response(page.body, { status: 404, headers: page.headers });
+    }
     else if (isPagePath(url.pathname)) {
       // pages are always sent whole (no 304): see the nonce note in finish()
       const plain = new Headers(request.headers);
@@ -199,6 +214,8 @@ export default {
       }
       const derby = url.pathname === "/wip/dingers/" && /^\d{1,3}$/.test(url.searchParams.get("derby") || "") && +url.searchParams.get("derby");
       if (derby && resp.status === 200) resp = derbyPreview(resp, derby);
+      const past = url.pathname === "/wip/redrawn/" && /^20\d\d-\d\d-\d\d$/.exec(url.searchParams.get("archive") || "");
+      if (past && resp.status === 200) resp = archiveTitle(resp, past[0]);
     }
     else resp = await withRanges(request, await env.ASSETS.fetch(request)); // falls through to 404.html for unknown paths
     return finish(resp, url);

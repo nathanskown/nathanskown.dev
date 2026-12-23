@@ -10,7 +10,7 @@ body{margin:0;background:#020402}
 --hover:color-mix(in srgb,var(--g) 11%,#000000);
 --glow:color-mix(in srgb,var(--g) 38%,transparent);
 position:relative;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--g);
-font-family:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:var(--fs);line-height:1.45;
+font-family:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:var(--fs);line-height:var(--lh-body,1.45);
 text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .nk.t-matrix{--g:#3dff6e}
 .nk.t-mint{--g:#c4ffcf}
@@ -24,7 +24,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 .nk-dim{color:var(--dim)}
 .nk-hi{color:var(--hi)}
 .nk-num{color:var(--dim);font-size:max(var(--fs-xs),.92em)}
-.nk-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:1.45;letter-spacing:calc(.1em*var(--ls,1))}
+.nk-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:var(--lh-body,1.45);letter-spacing:calc(.1em*var(--ls,1))}
 .up{color:var(--hi)}
 .dn{color:var(--dn)}
 
@@ -34,7 +34,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 .nk-chip{border:1px solid var(--line);background:#000;padding:1px 8px;color:var(--dim)}
 .nk-live{display:inline-flex;align-items:center;gap:6px;color:var(--hi)}
 .nk-dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:nk-pulse 1.6s ease-in-out infinite}
-.nk-help{padding:5px 10px 3px;font-size:var(--fs-md);line-height:1.5}
+.nk-help{padding:5px 10px 3px;font-size:var(--fs-md);line-height:var(--lh-body,1.5)}
 .nk-inv{background:var(--g);color:#000;text-shadow:none;padding:0 3px}
 .nk-help2{display:flex;gap:16px;justify-content:space-between;color:var(--hi)}
 .nk-last{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -59,7 +59,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 
 /* function bar */
 .nk-fbar{display:flex;align-items:center;flex-wrap:wrap;background:var(--g);color:#000;text-shadow:none;min-height:30px;padding-left:10px;font-size:var(--fs-lg);font-weight:500}
-.nk-fbar-title{font-size:17px;margin-right:18px}
+.nk-fbar-title{font-size:var(--fs-lead,17px);margin-right:18px}
 .nk-fkey{min-height:30px;padding:0 14px;border-left:1px solid rgba(0,0,0,.35);color:#000}
 .nk-fkey:hover{background:#000;color:var(--g)}
 .nk-fbar-right{padding:0 12px;font-size:16px}
@@ -78,7 +78,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 .nk-nav.is-on .nk-num{color:#000}
 .nk-ext{margin-left:auto;color:var(--dim);font-size:var(--fs)}
 .nk-sys{display:flex;flex-direction:column}
-.nk-tip{margin:auto 12px 0;padding-top:18px;color:var(--dim);font-size:var(--fs);line-height:1.6}
+.nk-tip{margin:auto 12px 0;padding-top:18px;color:var(--dim);font-size:var(--fs);line-height:var(--lh-body,1.6)}
 
 /* center */
 .nk-center{display:flex;flex-direction:column}
@@ -103,8 +103,8 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 .nk-sec:hover .nk-num,.nk-sec:hover .nk-sec-d,.nk-sec:hover .nk-sec-viz-l,.nk-sec:focus-visible .nk-num,.nk-sec:focus-visible .nk-sec-d,.nk-sec:focus-visible .nk-sec-viz-l{color:#000}
 .nk-sec.is-hl{box-shadow:0 0 0 2px var(--g),0 0 44px var(--glow)}
 .nk-sec-top{display:flex;align-items:center;gap:8px;font-size:var(--fs);letter-spacing:calc(.14em*var(--ls,1))}
-.nk-sec-t{font-family:'VT323',ui-monospace,monospace;font-size:48px;line-height:.84;letter-spacing:.03em}
-.nk-sec-d{color:var(--dim);font-size:var(--fs);line-height:1.5}
+.nk-sec-t{font-family:'VT323',ui-monospace,monospace;font-size:var(--fs-h1,48px);line-height:var(--lh-num,.84);letter-spacing:.03em}
+.nk-sec-d{color:var(--dim);font-size:var(--fs);line-height:var(--lh-body,1.5)}
 .nk-sec-viz{display:flex;align-items:center;gap:10px;margin-top:auto}
 .nk-sec-viz svg{flex:1 1 auto;min-width:0;height:22px;display:block;overflow:visible}
 .nk-sec-viz polyline{fill:none;stroke:currentColor;stroke-width:1.4px;stroke-linejoin:round}
@@ -119,7 +119,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 .nk-dg.is-hl{border-style:solid;box-shadow:0 0 0 2px var(--g),0 0 44px var(--glow)}
 .nk-dg-k{display:flex;align-items:center;gap:8px;font-size:var(--fs);letter-spacing:calc(.14em*var(--ls,1))}
 .nk-dg-main{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:3px}
-.nk-dg-t{font-family:'VT323',ui-monospace,monospace;font-size:31px;line-height:.95;letter-spacing:.03em}
+.nk-dg-t{font-family:'VT323',ui-monospace,monospace;font-size:var(--fs-num,31px);line-height:var(--lh-num,.95);letter-spacing:.03em}
 .nk-dg-d{color:var(--dim);font-size:var(--fs)}
 .nk-dg-go{display:flex;align-items:center;gap:8px;font-size:var(--fs);letter-spacing:calc(.16em*var(--ls,1));white-space:nowrap}
 .nk-dgp{padding:2px 0 6px}
@@ -142,7 +142,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 .nk-rchip{background:var(--dn);color:#000;text-shadow:none;padding:0 6px;font-size:var(--fs);letter-spacing:calc(.08em*var(--ls,1))}
 .nk-clk{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:3px 10px;border-bottom:1px solid color-mix(in srgb,var(--g) 9%,#000)}
 .nk-clk-c{color:var(--dim);font-size:var(--fs);letter-spacing:calc(.1em*var(--ls,1))}
-.nk-clk-t{font-family:'VT323',ui-monospace,monospace;font-size:27px;line-height:1;color:var(--hi)}
+.nk-clk-t{font-family:'VT323',ui-monospace,monospace;font-size:var(--fs-h2,27px);line-height:var(--lh-num,1);color:var(--hi)}
 .nk-clk-d{color:var(--dim);font-size:var(--fs)}
 .nk-mkt{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-size:var(--fs)}
 .nk-badge{border:1px solid currentColor;padding:0 8px;font-size:var(--fs);letter-spacing:calc(.12em*var(--ls,1))}
@@ -162,7 +162,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 /* footer */
 .nk-tape{display:flex;align-items:stretch;height:32px;background:#000;border-bottom:1px solid var(--line);overflow:hidden}
 .nk-upd{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;font-size:var(--fs);letter-spacing:calc(.08em*var(--ls,1))}
-.nk-log{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:5px 10px;font-size:var(--fs);line-height:1.4;border-bottom:1px solid color-mix(in srgb,var(--g) 9%,#000)}
+.nk-log{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:5px 10px;font-size:var(--fs);line-height:var(--lh-body,1.4);border-bottom:1px solid color-mix(in srgb,var(--g) 9%,#000)}
 .nk-log-d{color:var(--dim)}
 .nk-tape-l{display:flex;align-items:center;padding:0 10px;background:var(--g);color:#000;text-shadow:none;font-weight:600;font-size:var(--fs);letter-spacing:calc(.12em*var(--ls,1));white-space:nowrap}
 .nk-tape-win{flex:1 1 auto;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
@@ -180,7 +180,7 @@ text-shadow:0 0 3px color-mix(in srgb,var(--g) 20%,transparent);overflow-x:hidde
 .nk-crt,.nk-vig,.nk-sweep{display:none}
 body.nk-crt-on::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:96;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.10) 3px,rgba(0,0,0,0) 4px),radial-gradient(ellipse at center,rgba(0,0,0,0) 65%,rgba(0,0,0,.14) 100%)}
 body.nk-crt-on::before{content:"";pointer-events:none;position:fixed;left:0;right:0;top:0;height:160px;z-index:97;background:linear-gradient(180deg,transparent,color-mix(in srgb,#8dff9c 5%,transparent) 70%,transparent);transform:translateY(-160px);animation:nk-sweep 8s linear infinite;will-change:transform}
-.nk-boot{position:absolute;inset:0;z-index:90;background:#000;padding:clamp(22px,5vw,64px);font-family:'VT323',ui-monospace,monospace;font-size:clamp(19px,2vw,25px);line-height:1.28;color:var(--g);transition:opacity .2s ease}
+.nk-boot{position:absolute;inset:0;z-index:90;background:#000;padding:clamp(22px,5vw,64px);font-family:'VT323',ui-monospace,monospace;font-size:var(--fs-h2,clamp(19px,2vw,25px));line-height:var(--lh-snug,1.28);color:var(--g);transition:opacity .2s ease}
 .nk-boot.is-out{opacity:0;pointer-events:none}
 .nk-boot-in{max-width:900px}
 .nk-bl{display:flex;align-items:baseline;gap:10px;animation:nk-in .12s steps(2)}
@@ -232,7 +232,7 @@ body.nk-crt-on::before{content:"";pointer-events:none;position:fixed;left:0;righ
 
 .nk-typed{font-size:var(--fs-lg)}
 .nk-sec{flex:1 1 100%;min-height:150px}
-.nk-sec-t{font-size:42px}
+.nk-sec-t{font-size:var(--fs-h1,42px)}
 .nk-fig{left:16px;right:16px;font-size:var(--fs)}
 .nk-kv{grid-template-columns:104px minmax(0,1fr);font-size:var(--fs)}
 .nk-rail{grid-template-columns:minmax(0,1fr)}
@@ -285,7 +285,7 @@ background-image:radial-gradient(color-mix(in srgb,var(--hg) 55%,transparent) 1p
 .nk-hero .nk-kicker{display:flex;align-items:center;gap:8px;color:var(--dim)}
 .nk-hero .nk-kicker .nk-dot{background:var(--hg);box-shadow:0 0 8px var(--hg)}
 .nk-sep{color:var(--mute);margin:0 2px}
-.nk-word{margin:0;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:clamp(84px,8.6vw,150px);line-height:.78;letter-spacing:.02em;color:color-mix(in srgb,var(--hg) 45%,#fff);white-space:nowrap;
+.nk-word{margin:0;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:var(--fs-hero,clamp(84px,8.6vw,150px));line-height:var(--lh-num,.78);letter-spacing:.02em;color:color-mix(in srgb,var(--hg) 45%,#fff);white-space:nowrap;
 text-shadow:0 0 2px var(--hg),0 0 18px color-mix(in srgb,var(--hg) 45%,transparent),0 0 60px color-mix(in srgb,var(--hg) 25%,transparent);animation:nk-glitch 7s steps(1) infinite;min-height:.8em}
 .nk-word-cur{color:var(--hg);animation:nk-blink 1s steps(1) infinite;margin-left:.04em}
 @keyframes nk-glitch{0%,91%,100%{transform:none;text-shadow:0 0 2px var(--hg),0 0 18px color-mix(in srgb,var(--hg) 45%,transparent),0 0 60px color-mix(in srgb,var(--hg) 25%,transparent)}
@@ -369,16 +369,16 @@ a.nk-fkey{display:inline-flex;align-items:center}
 
 /* Market Analysis leads the page: full width, bigger type, with what's inside shown as plain labels */
 .nk-sec-lead{flex:1 1 100%;min-height:236px;gap:11px;padding:18px 20px 16px;border-width:2px}
-.nk-sec-lead .nk-sec-t{font-size:68px;line-height:.82}
-.nk-sec-lead .nk-sec-d{font-size:var(--fs-md);line-height:1.55;max-width:56ch}
+.nk-sec-lead .nk-sec-t{font-size:var(--fs-hero,68px);line-height:var(--lh-num,.82)}
+.nk-sec-lead .nk-sec-d{font-size:var(--fs-md);line-height:var(--lh-body,1.55);max-width:56ch}
 .nk-sec-lead .nk-sec-chips span{font-size:var(--fs);padding:1px 8px}
 .nk-sec-lead .nk-sec-live{font-size:var(--fs)}
 .nk-sec-lead .nk-sec-go{font-size:var(--fs);margin-top:auto}
 .nk-sec-go{font-weight:600}
-@media (max-width:760px){.nk-sec-lead{min-height:210px}.nk-sec-lead .nk-sec-t{font-size:54px}}
+@media (max-width:760px){.nk-sec-lead{min-height:210px}.nk-sec-lead .nk-sec-t{font-size:var(--fs-hero,54px)}}
 
 /* One quiet link at the bottom of the home sidebar. Uses --dim (about 9:1 on the page background). */
-a.nk-wip{margin-top:auto;display:block;padding:10px 12px;border-top:1px solid var(--line);color:var(--dim);font-size:var(--fs-sm);line-height:1.4;font-weight:400;letter-spacing:0;text-shadow:none;text-decoration:none}
+a.nk-wip{margin-top:auto;display:block;padding:10px 12px;border-top:1px solid var(--line);color:var(--dim);font-size:var(--fs-sm);line-height:var(--lh-body,1.4);font-weight:400;letter-spacing:0;text-shadow:none;text-decoration:none}
 a.nk-wip:hover{color:var(--hi)}
 @media (max-width:760px){
 a.nk-wip{margin-top:0;display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:var(--fs)}
@@ -391,13 +391,13 @@ a.nk-wip{margin-top:0;display:flex;align-items:center;min-height:44px;padding:0 
 .nk-top a:focus-visible{outline:2px solid #000;outline-offset:-2px}
 .nk-top-end{margin-left:auto}
 .nk-wip-page{max-width:960px;width:100%;margin:0 auto;padding:28px 16px 64px;min-width:0}
-.nk-wip-page h1{margin:0 0 10px;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:clamp(36px,9vw,68px);line-height:.95;color:var(--hi);overflow-wrap:break-word}
+.nk-wip-page h1{margin:0 0 10px;font-family:'VT323',ui-monospace,monospace;font-weight:400;font-size:var(--fs-hero,clamp(36px,9vw,68px));line-height:var(--lh-num,.95);color:var(--hi);overflow-wrap:break-word}
 .nk-wip-lead{margin:0 0 22px;max-width:62ch;color:var(--dim);font-size:var(--fs-md)}
 .nk-wip-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .nk-wip-cards>li{min-width:0;display:flex}
 .nk-wip-card{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);background:#000;color:var(--hi);text-decoration:none}
 .nk-wip-card:hover{border-color:var(--g)}
-.nk-wip-card h2{margin:0;font-size:16px;font-weight:600;line-height:1.35;color:var(--hi);overflow-wrap:break-word}
+.nk-wip-card h2{margin:0;font-size:16px;font-weight:600;line-height:var(--lh-snug,1.35);color:var(--hi);overflow-wrap:break-word}
 .nk-wip-card p{margin:0;color:var(--dim);font-size:var(--fs)}
 .nk-wip-status{align-self:flex-start;font-size:var(--fs-sm);letter-spacing:.04em;padding:0;color:var(--dim)}  /* plain text, not a box: it was read as a button (audit S-M4) */
 .nk-wip-preview{min-height:120px;border:1px dashed var(--line);background:transparent}
@@ -422,5 +422,5 @@ a.nk-wip{margin-top:0;display:flex;align-items:center;min-height:44px;padding:0 
    and the digest and contact panels are open so the links to them land somewhere. */
 html:not(.js) .nk-jsonly,html:not(.js) .nk-x,html:not(.js) .nk-word-cur,html:not(.js) .nk-tick{display:none}
 html:not(.js) .nk-word{white-space:normal}
-html:not(.js) .nk-word .nk-sr{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:block;font-size:44px;line-height:1}
+html:not(.js) .nk-word .nk-sr{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:block;font-size:var(--fs-h1,44px);line-height:var(--lh-num,1)}
 html:not(.js) .nk #panel,html:not(.js) .nk [data-panel]{display:block !important}

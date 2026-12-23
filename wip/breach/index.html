@@ -15,11 +15,13 @@
 <meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#020402">
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
-<link rel="stylesheet" href="/assets/site.css?v=24f273c0">
+<link rel="stylesheet" href="/assets/site.css?v=6bc5204b">
 <style>
 /* Breach game. Colors come from the site's green tokens on .nk (--g, --hi, --dim, --mute, --line, --band, --glow);
    warning / bad / good are the site-wide shared colors. */
@@ -143,12 +145,12 @@
 .bx-key:disabled{opacity:.45;text-decoration:line-through;cursor:default}
 @media (max-width:480px){.bx-power{margin-left:0;width:100%}.bx-twist .par{margin-left:0}.bx-key{padding:0 9px}}
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=89c557cb">
-<script src="/assets/appearance.js?v=4b3ddf15"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=1bc7651f">
+<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
+<script src="/assets/appearance.js?v=f157d5ab"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
 </head>
 <body class="nk-crt-on">
-<script src="/assets/interior.js?v=48ea5ce2"></script>
+<script src="/assets/interior.js?v=124f1c62"></script>
 <div class="nk">
 <a class="nk-skiplink" href="#main">Skip to content</a>
 <header>
@@ -199,8 +201,8 @@
 <section class="bx-sec">
 <h2>Commands</h2>
 <div class="bx-tbl">
-<table class="bx-cmds">
-<thead><tr><th>Command</th><th>Today</th><th>What it tells you</th><th>Share</th></tr></thead>
+<table aria-label="Commands" class="bx-cmds">
+<thead><tr><th scope="col">Command</th><th scope="col">Today</th><th scope="col">What it tells you</th><th scope="col">Share</th></tr></thead>
 <tbody>
 <tr><td>parity</td><td class="cost" data-cost="parity">—</td><td>Whether each digit is odd or even</td><td class="sq">🟦</td></tr>
 <tr><td>range</td><td class="cost" data-cost="range">—</td><td>Whether each digit is high (5–9) or low (0–4)</td><td class="sq">🟪</td></tr>

@@ -17,7 +17,7 @@
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
 <span class="t-live"><span class="t-dot"></span><span class="classic-only">HOURLY DATA</span><span class="modern-only">Hourly data</span></span>
-<span class="dim">ALL TIMES {{tzLabel}}</span>
+<span class="dim classic-only">ALL TIMES {{tzLabel}}</span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">Every NFL, MLB, NHL and NBA team, all of FBS, D-I men's basketball and men's college hockey</span>
@@ -69,11 +69,11 @@
 <section class="t-panel" aria-label="{{G.name}}">
 <div class="t-ph"><h2>{{G.name}}</h2><span class="dim">{{G.sub}}</span></div>
 <div class="t-pb" style="padding-top: 4px">
-<table class="s-tbl">
+<table class="s-tbl"><caption class="sr">{{G.name}}</caption>
 <thead><tr><th scope="col">Team</th><th scope="col">Record</th><th scope="col">{{G.rCol}}</th></tr></thead>
 <tbody>
 <sc-for list="{{G.teams}}" as="r" hint-placeholder-count="5">
-<tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy"><span>{{r.name}}</span></a> <span class="dim">{{r.tag}}</span></th><td>{{r.rec}}</td><td class="dim">{{r.rating}}</td></tr>
+<tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy"><span>{{r.name}}</span></a> <span class="dim">{{r.tag}}</span></th><td>{{r.rec}}</td><td class="dim">{{r.rating}}</td></tr>
 </sc-for>
 </tbody>
 </table>
@@ -84,12 +84,12 @@
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size:var(--fs)" class="dim">
 <span>Teams and standings: ESPN public API, refreshed hourly · House rating: points (goals, runs) better than an average team · {{updated}}</span>
 <span>Built by <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>
@@ -151,7 +151,7 @@ class Component extends DCLogic {
     var L = SD.LEAGUES[lg];
     return {
       tabs: tabs, q: S.q, groups: groups, onQ: function (e) { self.setState({ q: e.target.value }); },
-      title: q ? 'Team search' : L.label + ' teams', statusTag: S.index ? 'DATA' : (S.err ? 'DATA UNAVAILABLE' : 'LOADING…'),
+      title: q ? 'Team search' : L.label + ' teams', statusTag: S.index ? (document.documentElement.classList.contains('modern') ? '' : 'DATA') : (S.err ? 'DATA UNAVAILABLE' : document.documentElement.classList.contains('modern') ? '' : 'LOADING…'),
       note: q ? '' : (all[lg] ? all[lg].length + ' teams. Grouped by ' + (lg.indexOf('ncaa') === 0 ? 'conference' : 'division') + '. Rating is the house model’s margin against an average team; blank until a team has played enough games.' + (SD.ratingsAsOf(S.models[lg], (S.status || {}).updated) ? ' Ratings are rebuilt as finals come in; ' + SD.ratingsAsOf(S.models[lg], (S.status || {}).updated) + '.' : '') : ''),
       empty: !!S.index && !groups.length, emptyText: q ? 'No team matches “' + S.q + '”.' : 'No teams in this league’s index yet.',
       updated: S.status && S.status.updated ? 'Updated ' + F.day(S.status.updated) + ' ' + F.time(S.status.updated) + ' ' + window.TZL : ''

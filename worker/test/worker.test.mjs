@@ -17,7 +17,7 @@ register("data:text/javascript," + encodeURIComponent(`
 
 const { dispatchesFor, cronMatches, fieldMatches, SCHEDULES } = await import("../cron.js");
 const { rateKey, bucketFor, allowLocal, errorTtl } = await import("../guard.js");
-const { errorCode, partPrice, form4Rows } = await import("../quote.js");
+const { errorCode, partPrice, form4Rows, endOnQuote } = await import("../quote.js");
 const { isWebLink, parseFeed } = await import("../live.js");
 const { cleanParams } = await import("../sports.js");
 const { ipHashInput, readJson, MusicBoard } = await import("../music.js");
@@ -464,4 +464,24 @@ test("earnings relay: only near dates, only calendar columns", async () => {
   assert.deepEqual(out, { status: { rCode: 200 }, data: { asOf: "Mon, Dec 28, 2026", rows: [{ symbol: "NKE", time: "time-after-hours", epsForecast: "$0.80" }] } });
   assert.deepEqual(trimCalendar({ status: { rCode: 200 }, data: { asOf: null, rows: null } }).data.rows, null);
   assert.equal(trimCalendar({ message: "blocked" }), null);
+});
+
+test("one title and one address per league or month view", async () => {
+  const { variantMeta } = await import("../snapshot.js");
+  const at = (p) => variantMeta(new URL("https://nathanskown.dev" + p));
+  assert.equal(at("/sports/teams/?lg=nfl").full, "NFL teams · Nathan Skown");
+  assert.equal(at("/sports/teams/?lg=nfl").url, "https://nathanskown.dev/sports/teams/?lg=nfl");
+  assert.equal(at("/sports/model-history/?lg=ncaab").full, "College basketball model history · Nathan Skown");
+  assert.equal(at("/finance/notes/?m=2026-11").full, "Data notes, November 2026 · Nathan Skown");
+  for (const p of ["/sports/teams/", "/sports/teams/?lg=constructor", "/finance/notes/?m=2026-13", "/finance/notes/?m=\"><b>", "/sports/?lg=nfl"]) assert.equal(at(p), null);
+});
+
+test("daily charts end on the quote, never a day behind it", () => {
+  const at = (s) => Date.parse(s) / 1000, bars = [at("2026-12-18T14:30:00Z"), at("2026-12-21T14:30:00Z")];
+  const quote = { price: 12, time: at("2026-12-22T21:00:00Z") };
+  assert.deepEqual(endOnQuote(bars, [10, 11], quote), [[...bars, quote.time], [10, 11, 12]]);
+  const same = { price: 11.5, time: at("2026-12-21T21:00:00Z") };
+  assert.deepEqual(endOnQuote(bars, [10, 11], same), [[bars[0], same.time], [10, 11.5]]);
+  assert.deepEqual(endOnQuote(bars, [10, 11], { price: null, time: quote.time }), [bars, [10, 11]]);
+  assert.deepEqual(endOnQuote([], [], quote), [[], []]);
 });

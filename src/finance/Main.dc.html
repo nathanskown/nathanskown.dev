@@ -14,7 +14,7 @@
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
-position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:1.5;text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
+position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:var(--lh-body,1.5);text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
 .t *{box-sizing:border-box}
 .t a{color:var(--hi);text-decoration:none}
 .t a:hover{color:#ffffff}
@@ -45,7 +45,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--hi);font:inherit;font-size:16px;padding:0 12px;caret-color:var(--a);text-transform:uppercase;letter-spacing:calc(.08em*var(--ls,1))}
 .t-input::placeholder{color:var(--dim2);opacity:1}
 .t-fbar{display:flex;align-items:stretch;flex-wrap:wrap;background:var(--a);color:#000;text-shadow:none;min-height:32px;padding-left:12px;font-size:var(--fs-md);font-weight:500}
-.t-fbar-title{display:flex;align-items:center;font-size:17px;margin-right:14px}
+.t-fbar-title{display:flex;align-items:center;font-size:var(--fs-lead,17px);margin-right:14px}
 .t .t-fkey{display:flex;align-items:center;padding:0 12px;min-height:32px;border-left:1px solid rgba(0,0,0,.3);color:#000}
 .t .t-fkey:hover{background:#000;color:var(--a)}
 .t .t-fkey.is-on{background:#000;color:var(--hi);text-shadow:0 0 5px rgba(255,184,77,.3)}
@@ -58,7 +58,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-ph h2{margin:0;font-size:var(--fs-md);font-weight:500;color:var(--hi)}
 .t-pn{color:var(--dim2);font-weight:400;margin-right:4px}
 .t-pb{padding:12px 14px 14px}
-.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:1.45;letter-spacing:calc(.1em*var(--ls,1))}
+.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:var(--lh-body,1.45);letter-spacing:calc(.1em*var(--ls,1))}
 .t-badge{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);background:#000;font-size:var(--fs);letter-spacing:.04em}
 
 /* converted panels: first row becomes a numbered header band */
@@ -183,10 +183,10 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: var(--fs-md); padding: 3px 10px; border-radius: 0; background: #FFB84D; color: #000000; text-shadow: none">{{sym}}</span>
 <span style="color: #C99442; font-size: var(--fs)">{{subline}}</span>
 </div>
-<h1 style="margin: 10px 0 6px; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">{{name}}</h1>
+<h1 style="margin: 10px 0 6px; font-size: var(--fs-num,34px); line-height: var(--lh-tight,1.15); font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">{{name}}</h1>
 <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap">
-<span class="f-price" style="font-family: 'IBM Plex Mono', monospace; font-size: 44px; font-weight: 500; letter-spacing: -0.02em; color: #FFD89D">{{priceText}}</span>
-<span style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 500; color: {{trendColor}}">{{trendArrow}} {{chgText}} ({{pctText}})</span>
+<span class="f-price" style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h1,44px); font-weight: 500; letter-spacing: -0.02em; color: #FFD89D">{{priceText}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-lead,18px); font-weight: 500; color: {{trendColor}}">{{trendArrow}} {{chgText}} ({{pctText}})</span>
 <span style="color: #C99442; font-size: var(--fs)">{{rangeLabel}}</span>
 </div>
 <div style="color: #A87933; font-size:var(--fs); margin-top: 4px">{{asOf}}</div>
@@ -212,7 +212,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="font-size:var(--fs); letter-spacing: calc(.14em*var(--ls,1)); color: #000; background: #FFB84D; text-shadow: none; padding: 0 6px">WHAT THEY DO</span>
 <sc-if value="{{aboutKind}}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--fs); color: #FFD89D; text-transform: uppercase; letter-spacing: .06em">{{aboutKind}}</span></sc-if>
 </div>
-<p style="margin: 0; font-size: var(--fs-md); line-height: 1.6; color: #FFE9C7; max-width: 980px">{{aboutText}}</p>
+<p style="margin: 0; font-size: var(--fs-md); line-height: var(--lh-body,1.6); color: #FFE9C7; max-width: 980px">{{aboutText}}</p>
 <div style="margin-top: 6px; font-size:var(--fs); color: #A87933">Summary from Wikipedia · <a href="{{aboutUrl}}" target="_blank" rel="noopener" style="text-decoration: underline; text-underline-offset: 3px">read more ↗</a></div>
 </div>
 </section>
@@ -264,7 +264,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-for list="{{stats}}" as="s" hint-placeholder-count="8">
 <div class="f-stat sm" style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 14px 16px">
 <div style="color: #C99442; font-size:var(--fs)">{{s.label}}</div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 19px; font-weight: 500; margin-top: 2px; color: #FFD89D">{{s.value}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h3,19px); font-weight: 500; margin-top: 2px; color: #FFD89D">{{s.value}}</div>
 </div>
 </sc-for>
 </div>
@@ -286,7 +286,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="color: #A87933; font-size:var(--fs)">USD millions except per share · SEC XBRL filings · quarter ended (tap a quarter to open its filing)</span>
 </div>
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 560px; font-size: var(--fs-md)">
+<table style="width: 100%; min-width: 560px; font-size: var(--fs-md)"><caption class="sr">Quarterly financials</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-left: 0">Metric</th>
@@ -310,7 +310,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section class="t-card" aria-label="Peer comparison" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <h2 style="margin: 0 0 12px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Peer comparison</h2>
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 560px; font-size: var(--fs-md)">
+<table style="width: 100%; min-width: 560px; font-size: var(--fs-md)"><caption class="sr">Peer comparison</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-left: 0">Company</th>
@@ -350,12 +350,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin-bottom: 16px">
 <sc-for list="{{insTiles}}" as="it" hint-placeholder-count="4">
-<div style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 12px 14px"><div style="color: #C99442; font-size:var(--fs)">{{it.k}}</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 19px; color: {{it.color}}">{{it.v}}</div></div>
+<div style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 12px 14px"><div style="color: #C99442; font-size:var(--fs)">{{it.k}}</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h3,19px); color: {{it.color}}">{{it.v}}</div></div>
 </sc-for>
 </div>
 <h3 style="margin: 0 0 6px; font-size: var(--fs); font-weight: 600; color: #FFD89D">Recent insider transactions</h3>
 <div style="overflow-x: auto; margin-bottom: 16px">
-<table style="width: 100%; min-width: 640px; font-size: var(--fs)">
+<table style="width: 100%; min-width: 640px; font-size: var(--fs)"><caption class="sr">Recent insider transactions</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 6px 8px 6px 0; border-bottom: 1px solid #3D2C13">Date</th>
@@ -406,7 +406,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-for>
 <div class="f-stat" style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 14px 16px">
 <div style="color: #C99442; font-size:var(--fs)">Held by index fund managers</div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: #FFD89D">{{passiveText}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,24px); color: #FFD89D">{{passiveText}}</div>
 <div aria-hidden="true" style="height: 6px; border-radius: 0; background: #241A0B; margin: 8px 0 6px"><div style="{{passiveBar}}"></div></div>
 <div style="font-size:var(--fs); color: #A87933">{{passiveNote}}</div>
 </div>
@@ -438,11 +438,11 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Next earnings" style="background: #261C0C; border: 1px solid #8A6326; border-radius: 0; padding: 18px">
 <div style="color: #FFD89D; font-size:var(--fs); font-weight: 600; letter-spacing: 0.06em"><span class="classic-only">NEXT EARNINGS</span><span class="modern-only">Next earnings</span></div>
-<div style="font-size: 22px; font-weight: 600; margin: 4px 0 2px; color: #FFE9C7">{{nextDate}}</div>
-<div style="color: #FFB84D; font-size: var(--fs)">{{nextWhen}}</div>
+<div style="font-size: var(--fs-h2,22px); font-weight: 600; margin: 4px 0 2px; color: #FFE9C7">{{nextDate}}</div>
+<div style="color: {{nextColor}}; font-size: var(--fs)">{{nextWhen}}</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
-<div><div style="color: #C99442; font-size:var(--fs)">EPS est. <span style="font-size: var(--fs-sm)">(Nasdaq consensus)</span></div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextEst}}</div></div>
-<div><div style="color: #C99442; font-size:var(--fs)">Analysts</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextN}}</div></div>
+<div><div style="color: #C99442; font-size:var(--fs)">EPS est. <span style="font-size: var(--fs-sm)">(Nasdaq consensus)</span></div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-lead,18px); color: #FFE9C7">{{nextEst}}</div></div>
+<div><div style="color: #C99442; font-size:var(--fs)">Analysts</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-lead,18px); color: #FFE9C7">{{nextN}}</div></div>
 </div>
 </section>
 
@@ -462,7 +462,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-if value="{{hasOwn}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px">
 <div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; color: #FFE9C7">{{ownInst}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,26px); color: #FFE9C7">{{ownInst}}</div>
 <div style="font-size:var(--fs); color: {{ownChgColor}}">{{ownChg}}</div>
 <div style="font-size:var(--fs); color: #A87933">{{ownHolders}}</div>
 </div>
@@ -484,7 +484,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h2 style="margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Latest news</h2>
 <sc-for list="{{news}}" as="n" hint-placeholder-count="4">
 <a href="{{n.link}}" target="_blank" rel="noopener" style="display: block; padding: 12px 0; border-bottom: 1px solid #221909; color: #FFB84D">
-<div style="font-size: var(--fs-md); font-weight: 500; line-height: 1.4">{{n.h}}</div>
+<div style="font-size: var(--fs-md); font-weight: 500; line-height: var(--lh-body,1.4)">{{n.h}}</div>
 <div style="color: #A87933; font-size:var(--fs); margin-top: 4px">{{n.meta}}</div>
 </a>
 </sc-for>
@@ -495,12 +495,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Prices: Yahoo Finance (delayed) · Financials, insiders, 13D/G, 13F: SEC EDGAR · Earnings dates: Nasdaq · Refreshed daily</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>
@@ -736,7 +736,7 @@ class Component extends DCLogic {
       { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM, GAAP)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : (S.epsTTM !== null && S.epsTTM !== undefined && S.epsTTM < 0 ? 'n/m (loss)' : '—') },
       { label: 'EPS (TTM, GAAP diluted)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: (S.divYield ? F.n(S.divYield, 2) + '%' : 'None') + (S.divSpecial ? ' + ' + F.usd(S.divSpecial, 2) + ' special' : '') },
       { label: '52-week range', value: F.n(S.lo52, 2) + ' – ' + F.n(S.hi52, 2) }, { label: 'Avg. volume (3M)', value: F.big(S.avgVol3m) },
-      { label: 'Beta (5Y, weekly)', value: S.beta !== null && S.beta !== undefined ? F.n(S.beta, 2) : '—' }, { label: 'Shares out.', value: F.big(S.shares) + (S.sharesAsOf && S.shares ? ' (' + (Q.basis && Q.basis.est ? 'est., ' : '') + S.sharesAsOf + ')' : '') }
+      { label: 'Beta (5Y, weekly)', value: S.beta !== null && S.beta !== undefined ? F.n(S.beta, 2) : '—' }, { label: 'Shares out.', value: F.big(S.shares) + (S.sharesAsOf && S.shares ? ' (' + (Q.basis && Q.basis.est ? 'est., ' : '') + F.keep(S.sharesAsOf) + ')' : '') }
     ];
     var fq = Q.fin || [];
     var qlab = function (e) { var d = new Date(e + 'T12:00:00Z'); return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' }); };
@@ -828,23 +828,28 @@ class Component extends DCLogic {
         (age > 140 ? ' · newer filings not in the SEC data set yet' : '');
     };
     var isLive = !!Q.liveOverlay;
+    var isIndex = Q.sym.charAt(0) === '^', money = function (v) { return isIndex ? F.n(v, 2) : F.usd(v, 2); };   // index levels are points, not dollars
     var sessionWord = q.time ? F.sess(q.time,true) || 'today' : 'since the prior close';
+    // a mid-session price names its own time, so keep only the day here and the full time in `when`
+    if (/\d:\d\d/.test(sessionWord)) sessionWord = sessionWord.replace(/ \d+:\d\d.*$/, '');
     var when = q.time ? F.day(q.time) + ' · ' + F.time(q.time) + ' ' + window.TZL : '';
     var asOfText = !q.time ? '' : isLive ? document.documentElement.classList.contains('modern') ? (sessionWord === 'today' ? 'Today' : sessionWord) + ' · ' + when + ' · Delayed ~15 min' : sessionWord + ' · last trade ' + when + ' · delayed'
       : Q.liveChecking ? 'Checking for a live quote… showing the nightly file, as of ' + when
       : Q.liveFailed ? 'Live quote unavailable, showing the nightly file as of ' + when
       : 'As of ' + when + ' · delayed';
+    // the day of the last point drawn, so the line can't be read as ending on another day than it does
+    var endText = document.documentElement.classList.contains('modern') && cur !== '1D' && ts.length ? ' · through ' + new Date(ts[ts.length - 1] * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) : '';
     var labels = { '1D': sessionWord, '5D': 'past 5 days', '1M': 'past month', '6M': 'past 6 months', 'YTD': 'year to date', '1Y': 'past year', '5Y': 'past 5 years' };
     return Object.assign(base, {
-      sym: Q.sym, name: Q.name, irHref: 'IR.dc.html?sym=' + encodeURIComponent(Q.sym), tearHref: 'IR.dc.html?print=1&sym=' + encodeURIComponent(Q.sym), subline: [Q.exch, Q.sector].filter(Boolean).join(' · '),
-      has52: S.lo52 != null && S.hi52 != null && S.hi52 > S.lo52 && q.price != null, lo52: F.usd(S.lo52, 2), hi52: F.usd(S.hi52, 2),
+      sym: Q.sym, name: Q.name, irHref: 'IR.dc.html?sym=' + encodeURIComponent(Q.sym), tearHref: 'IR.dc.html?print=1&sym=' + encodeURIComponent(Q.sym), subline: [isIndex ? 'Index' : Q.exch, Q.sector].filter(Boolean).join(' · '),
+      has52: S.lo52 != null && S.hi52 != null && S.hi52 > S.lo52 && q.price != null, lo52: money(S.lo52), hi52: money(S.hi52),
       pos52Style: 'left: ' + (S.hi52 > S.lo52 ? Math.max(0, Math.min(100, (q.price - S.lo52) / (S.hi52 - S.lo52) * 100)).toFixed(1) : 50) + '%',
       pos52Text: S.hi52 > S.lo52 && q.price != null ? 'Price is ' + Math.round(Math.max(0, Math.min(100, (q.price - S.lo52) / (S.hi52 - S.lo52) * 100))) + '% of the way from the 52-week low to the high' : '',
-      priceText: F.usd(q.price, 2), trendColor: up ? UP : DN, trendFill: up ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
-      trendArrow: dChg === null ? '' : up ? '▲' : '▼', chgText: dChg === null ? '—' : (up ? '+' : '−') + '$' + F.n(Math.abs(dChg), 2), pctText: F.pct(dChg !== null ? dChg / dPrev * 100 : null),
+      priceText: money(q.price), trendColor: up ? UP : DN, trendFill: up ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
+      trendArrow: dChg === null ? '' : up ? '▲' : '▼', chgText: dChg === null ? '—' : (up ? '+' : '−') + (isIndex ? '' : '$') + F.n(Math.abs(dChg), 2), pctText: F.pct(dChg !== null ? dChg / dPrev * 100 : null),
       rangeLabel: sessionWord,
-      rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] : '', rangeColor: rUp ? UP : DN, rangeFill: document.documentElement.classList.contains('modern') ? 'none' : rUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)', asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
-      plotValues: document.documentElement.classList.contains('modern') ? JSON.stringify([ts, vals, 2, '$']) : '',
+      rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] + endText : '', rangeColor: rUp ? UP : DN, rangeFill: document.documentElement.classList.contains('modern') ? 'none' : rUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)', asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
+      plotValues: document.documentElement.classList.contains('modern') ? JSON.stringify([ts, vals, 2, isIndex ? '' : '$']) : '',
       ranges: ranges, linePath: line, areaPath: line + ' L800,260 L0,260 Z', xLabels: xLabels,
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,
       // source and as-of under the stats, like every other data panel (audit F-M5)
@@ -859,8 +864,9 @@ class Component extends DCLogic {
       indexes: idxRows, idxNote: idxNote, passiveText: O && O.passive !== undefined ? F.n(O.passive, 1) + '%' : '—',
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
-      nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : (Q.earnFeedDown || st.earnFeedDown ? 'Calendar unavailable' : 'Not scheduled yet'),
-      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'The calendar is incomplete, so a date may be missing' : 'Dates appear about two weeks ahead'),
+      nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : (Q.earnFeedDown || st.earnFeedDown ? 'Date not yet available' : 'Not scheduled yet'),
+      nextColor: N ? '#FFB84D' : '#C99442',
+      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'The earnings calendar source is temporarily unavailable' : 'Dates appear about two weeks ahead'),
       nextEst: N && N.est !== null ? F.usd(N.est, 2) : '—', nextN: N && N.nEst ? String(N.nEst) : '—',
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })

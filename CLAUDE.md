@@ -47,6 +47,11 @@ The owner is not a programmer: explain changes in plain words, one sentence each
   `assets/site.css` (`.nk-*`), Games uses `music/assets/music.css` (`.mx-*`).
 - Phone: works at 375px wide with no sideways scrolling, tap targets at least 44px, inputs at 16px (stops iOS zoom).
 
+## Work in progress
+- Unfinished projects (everything under `/wip/`) are linked and named only under `/wip/`, with two exceptions:
+  the homepage has a single small "Work in progress" link, and the Games section (`/music/` and its menu) shows Dingers and
+  Zombie Tower (owner's choice, Dec 23, 2026). No other page, footer, menu, card or description mentions them.
+
 ## Type (text sizes)
 - **Use the named sizes, never a raw pixel size under 16px.** They're defined at the top of each section stylesheet
   (and in the `<style>` of the standalone pages: About, Under the Hood, Status, Career, Editions):
@@ -59,7 +64,12 @@ The owner is not a programmer: explain changes in plain words, one sentence each
   | `var(--fs-md)` | 15px | 16px | panel titles, emphasized lines |
   | `var(--fs-lg)` | 16px | 17px | lead sentences |
 
-  16px and up (inputs, headlines, VT323 big numbers) may stay as fixed sizes.
+  16px and up in Classic (inputs, headlines, VT323 big numbers) may stay as fixed sizes.
+- **Light and Dark** take every size above 18px, every line height and every gap from the names at the top of
+  `assets/navigation.css`: `--fs-h3` 20, `--fs-h2` 24, `--fs-num` 32, `--fs-h1` 48, `--fs-hero` 66 (phone 18, 22, 28, 36, 44);
+  `--lh-num` 1, `--lh-tight` 1.1, `--lh-snug` 1.3, `--lh-body` 1.5; `--space-1` to `--space-8`, and `--space-section`
+  (48, phone 40) between sections. Styles shared with Classic write `var(--fs-h2,24px)` so Classic keeps its own number.
+  The homepage name and the scoreboard numerals are the only larger sizes.
 - **Nothing under 12px**, ever. Relative sizes (`.82em`, `<small>`) are written as `max(var(--fs-xs), .82em)`.
 - **Wide letter-spacing** (`.08em` and up, mostly on uppercase labels) is written `calc(.12em*var(--ls,1))` so it
   tightens on phones (`--ls` is .55 there) instead of wrapping.
@@ -140,14 +150,15 @@ On the site **or anywhere in the public repo** (including commit messages):
 - **Employer confidential info**: nothing non-public from the owner's investor-relations work.
 
 ## Betting lines
-Sportsbook lines **may** be shown when they're labeled with the source and the time, never as a tip or "best bet".
-Today closing prices are used only to grade the sports model (track record page). Under the Hood says so ("no lines
-are shown as tips or picks"); keep that sentence true if lines are ever shown on a page.
+**Never show betting lines or anything worked out from them** (owner's rule, Dec 23, 2026): no lines, totals, market-implied
+chances, over/under inputs, closing-price comparisons, units or returns, on any page. Win chances, margins, totals and ranges
+from the house model are fine. The pipeline may still keep closing prices internally; pages must not load or mention them.
 
 ## Shipping
 - Never push, merge or deploy without the owner's explicit "yes" for that specific change. Use `/ship`.
 - Approved changes go straight to `main`: `git pull --rebase origin main` first (bots push hourly), never force-push.
 - Check on a phone size (375×812) and desktop before asking for approval.
+- `node tools/site-sweep.mjs` checks every page in a real browser (accessibility, taps, focus, titles, overflow). How to run it is at the top of the file.
 
 ## Skills
 - `/new-page`: build a page that follows these rules.

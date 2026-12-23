@@ -16,9 +16,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#020402">
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <style>
 :root{--fs-xs:12px;--fs-sm:13px;--fs:14px;--fs-md:15px;--fs-lg:16px;--ls:1}@media (max-width:760px){:root{--fs-sm:13.5px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}}
@@ -36,7 +38,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px;b
 main{max-width:1120px;margin:0 auto;padding:26px 16px 70px}
 .kick{display:flex;align-items:center;gap:8px;font-size:var(--fs-xs);letter-spacing:calc(.18em*var(--ls,1));text-transform:uppercase;color:var(--dim)}
 .kick::before{content:"";width:18px;height:2px;background:var(--g)}
-h1{font-family:VT323,monospace;font-weight:400;font-size:clamp(52px,8vw,96px);line-height:.88;margin:8px 0 10px;letter-spacing:.02em;background:linear-gradient(92deg,#fff,#d6ffdc 35%,#8dff9c 70%,#3df2ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(141,255,156,.35))}
+h1{font-family:VT323,monospace;font-weight:400;font-size:var(--fs-hero,clamp(52px,8vw,96px));line-height:var(--lh-num,.88);margin:8px 0 10px;letter-spacing:.02em;background:linear-gradient(92deg,#fff,#d6ffdc 35%,#8dff9c 70%,#3df2ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(141,255,156,.35))}
 .lead{max-width:74ch;font-size:var(--fs-lg);color:var(--hi);margin:0 0 26px}
 h2{font-size:var(--fs);letter-spacing:calc(.14em*var(--ls,1));text-transform:uppercase;color:var(--wh);margin:0;padding:6px 14px;background:linear-gradient(90deg,rgba(141,255,156,.18),rgba(141,255,156,.03));border-left:3px solid var(--g);border-bottom:1px solid var(--line)}
 section{border:1px solid var(--line);background:linear-gradient(180deg,#061409,#020602);margin:0 0 20px}
@@ -44,7 +46,7 @@ section{border:1px solid var(--line);background:linear-gradient(180deg,#061409,#
 .note{color:var(--dim);font-size:var(--fs-sm);margin:10px 0 0;max-width:90ch}
 .ed{border:1px solid var(--line);background:linear-gradient(180deg,#061409,#020602);margin:0 0 26px}
 .ed-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(141,255,156,.14),transparent)}
-.ed-h .no{font-family:VT323,monospace;font-size:44px;line-height:.9;color:#fff;text-shadow:0 0 14px rgba(141,255,156,.5)}
+.ed-h .no{font-family:VT323,monospace;font-size:var(--fs-h1,44px);line-height:var(--lh-num,.9);color:#fff;text-shadow:0 0 14px rgba(141,255,156,.5)}
 .ed-h h2{all:unset;font-size:var(--fs-lg);letter-spacing:calc(.14em*var(--ls,1));text-transform:uppercase;color:var(--wh);font-weight:600}
 .ed-h .dt{color:var(--dim);font-size:var(--fs-sm)}
 .ed-h .cur{background:var(--g);color:#000;font-size:var(--fs-xs);font-weight:600;letter-spacing:calc(.12em*var(--ls,1));padding:2px 7px}
@@ -70,12 +72,12 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=89c557cb">
-<script src="/assets/appearance.js?v=4b3ddf15"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=1bc7651f">
+<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
+<script src="/assets/appearance.js?v=f157d5ab"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
 </head>
 <body>
-<script src="/assets/interior.js?v=48ea5ce2"></script>
+<script src="/assets/interior.js?v=124f1c62"></script>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Games</a><a href="/about/">About</a><a href="/career/">Career</a><span style="flex:1"></span><a href="/under-the-hood/">Under the hood ›</a></nav>
 <main id="main">
@@ -88,7 +90,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <article class="ed" aria-labelledby="e2"><div class="ed-h"><span class="no">2</span><h2 id="e2">The terminal</h2><span class="dt">Oct 15, 2026</span></div><div class="ed-b"><div><ul><li>Each section gets its own color: amber markets, cyan sports, violet music</li><li>Visitor-first: local time zones everywhere, follow your own teams, a customizable markets page</li><li>Cycling MARKETS / SPORTS / MUSIC hero, a live Right Now panel and a command line that looks anything up</li><li>Sports model refit on 10 to 27 seasons per league, with live win probability</li><li>Music daily challenge with a shared leaderboard; status page and share cards</li></ul><p class="meta"><a href="https://github.com/nathanskown/nathanskown.dev/tree/edition-2">Source at this edition</a> · <a href="https://github.com/nathanskown/nathanskown.dev/commits/edition-2">Commit history</a></p></div><div><div class="tabs" role="group" aria-label="Edition 2 pages"><button type="button" data-e="2" data-p="home" aria-pressed="true">Home</button><button type="button" data-e="2" data-p="markets" aria-pressed="false">Markets</button><button type="button" data-e="2" data-p="quote" aria-pressed="false">Quote page</button><button type="button" data-e="2" data-p="sports" aria-pressed="false">Sports</button><button type="button" data-e="2" data-p="music" aria-pressed="false">Music</button></div><figure class="shot"><img id="img2" src="/assets/editions/v2-home.webp" srcset="/assets/editions/v2-home-720.webp 720w, /assets/editions/v2-home.webp 1200w" sizes="(min-width:1000px) 505px, 92vw" alt="Edition 2, home page" width="1200" height="750" loading="lazy"><figcaption>Desktop, 1440 px wide. Sports scores in screenshots are sample games.</figcaption></figure></div></div></article>
 <article class="ed" aria-labelledby="e1"><div class="ed-h"><span class="no">1</span><h2 id="e1">Launch</h2><span class="dt">Oct 14, 2026</span></div><div class="ed-b"><div><ul><li>Three sections live: finance pages, sports scores and team pages, two music guessing games</li><li>Data pipeline on GitHub Actions: quotes, headlines, earnings, IPOs, macro and 13F ownership</li><li>On-demand quotes for any US ticker through a Cloudflare Worker</li><li>One green terminal look across the whole site</li></ul><p class="meta"><a href="https://github.com/nathanskown/nathanskown.dev/tree/edition-1">Source at this edition</a> · <a href="https://github.com/nathanskown/nathanskown.dev/commits/edition-1">Commit history</a></p></div><div><div class="tabs" role="group" aria-label="Edition 1 pages"><button type="button" data-e="1" data-p="home" aria-pressed="true">Home</button><button type="button" data-e="1" data-p="markets" aria-pressed="false">Markets</button><button type="button" data-e="1" data-p="quote" aria-pressed="false">Quote page</button><button type="button" data-e="1" data-p="sports" aria-pressed="false">Sports</button><button type="button" data-e="1" data-p="music" aria-pressed="false">Music</button></div><figure class="shot"><img id="img1" src="/assets/editions/v1-home.webp" srcset="/assets/editions/v1-home-720.webp 720w, /assets/editions/v1-home.webp 1200w" sizes="(min-width:1000px) 505px, 92vw" alt="Edition 1, home page" width="1200" height="750" loading="lazy"><figcaption>Desktop, 1440 px wide. Sports scores in screenshots are sample games.</figcaption></figure></div></div></article>
 </main>
-<footer><span class="classic-only">Designed by Nathan Skown. Built and maintained with Claude, ChatGPT and Grok.</span> <a href="https://github.com/nathanskown/nathanskown.dev">Source on GitHub</a> · <a href="/under-the-hood/">Under the hood</a> · <a href="/">Home</a></footer>
+<footer role="region" aria-label="About this page"><span class="classic-only">Designed by Nathan Skown. Built and maintained with Claude, ChatGPT and Grok.</span> <a href="https://github.com/nathanskown/nathanskown.dev">Source on GitHub</a> · <a href="/under-the-hood/">Under the hood</a> · <a href="/">Home</a></footer>
 <script>
 (function () {
   var names = {home:'home page',markets:'markets page',quote:'quote page',sports:'sports page',music:'music page'};

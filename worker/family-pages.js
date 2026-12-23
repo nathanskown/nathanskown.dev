@@ -101,6 +101,9 @@ iframe.pdf{width:100%;height:80vh;border:0;background:#fff}
 .login label{font:600 16px var(--sans);color:var(--ink2)}
 .login input[type=password]{min-height:50px;font-size:16px;padding:0 14px;border:1px solid var(--line2);border-radius:2px;background:transparent;color:var(--ink);outline:0;transition:border-color .2s}
 .login input[type=password]:focus{border-color:var(--ink)}
+.login input[type=password]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.login-wrap{flex-direction:column}
+.home-link{display:inline-flex;align-items:center;min-height:44px;width:100%;max-width:400px;font:600 15px var(--sans);color:var(--ink2)}
 .login button{min-height:50px;border:0;border-radius:2px;background:var(--ink);color:var(--bg);font:600 17px var(--sans);cursor:pointer;transition:opacity .2s}
 .login button:hover{opacity:.86}
 .err{color:var(--bad);margin:0;font-size:15px}
@@ -241,7 +244,7 @@ ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ""}
 </form>
 <p class="note">You'll stay signed in on this device for 90 days.</p>`
     : `<p class="muted">Not available yet.</p>`;
-  return shell({ title: "Sign in", signedIn: false, body: `<div class="login-wrap"><section class="card login"><h1>Private</h1><p class="muted" style="margin:0">Enter the password to continue.</p>${inner}</section></div>` });
+  return shell({ title: "Sign in", signedIn: false, body: `<div class="login-wrap"><a class="home-link" href="/">← nathanskown.dev</a><section class="card login"><h1>Private</h1><p class="muted" style="margin:0">Enter the password to continue.</p>${inner}</section></div>` });
 }
 
 export function renderNotFound(msg = "Nothing here. It may have been moved or removed.") {
