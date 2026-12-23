@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T18:45:25+00:00",
+ "updated": "2026-12-23T18:49:42+00:00",
  "items": [
+  {
+   "at": "2026-12-23T18:49:03+00:00",
+   "msg": "Stop browsers from keeping missing or half-updated files for a year"
+  },
   {
    "at": "2026-12-23T18:40:54+00:00",
    "msg": "Study tool: exam-length stories, numbered exhibits and exam-style wording"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T08:35:22+00:00",
    "msg": "Mobile section bar, search landmark and ticker focus"
-  },
-  {
-   "at": "2026-12-23T08:35:21+00:00",
-   "msg": "Remove betting-market content"
   }
  ]
 }
