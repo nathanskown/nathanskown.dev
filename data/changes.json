@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T21:20:01+00:00",
+ "updated": "2026-12-23T22:55:12+00:00",
  "items": [
+  {
+   "at": "2026-12-23T22:54:01+00:00",
+   "msg": "Consolidate My Arcade, add inline game flow and personalize team pages"
+  },
   {
    "at": "2026-12-23T21:19:27+00:00",
    "msg": "Connect landing pages and add game previews, local highlights, trophies, calendar and share graphics"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T08:01:29+00:00",
    "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
-  },
-  {
-   "at": "2026-12-23T07:11:53+00:00",
-   "msg": "Zombie Tower: lighten the darkest floors on computers so the characters read"
   }
  ]
 }
