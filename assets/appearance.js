@@ -79,6 +79,17 @@ window.NSKN = (() => {
     document.fonts.ready.then(mark);
     mark();
   }
+  // Wide tables: marks the box each one scrolls in, so its CSS can pin the first column and fade the side with more.
+  function tables(root){
+    for(const table of root.querySelectorAll('main table')){
+      let box=table.parentElement;
+      while(box&&box.tagName!=='MAIN'&&!/auto|scroll/.test(getComputedStyle(box).overflowX)) box=box.parentElement;
+      if(!box||box.tagName==='MAIN') continue;
+      box.dataset.table='';
+      if(table.rows[0]?.cells[0]?.textContent.trim()==='#') table.dataset.pin='2';   // a rank column scrolls away; the name after it stays
+      edges(box);
+    }
+  }
   function footer(parent){
     const foot=document.createElement('footer');
     foot.id='site-footer';
@@ -103,5 +114,5 @@ window.NSKN = (() => {
     parent.append(menu);
   }
   const exit=()=>choose(read('nskn.modern')||'system');
-  return {navigation,picker,footer,edges,icon,exit};
+  return {navigation,picker,footer,edges,tables,icon,exit};
 })();

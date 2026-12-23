@@ -431,6 +431,7 @@
     window.addEventListener('resize', function () { focusScrollers(document); });
   }
   function focusScrollers(root) {
+    if (modern) NSKN.tables(root || document);
     var nodes = (root || document).querySelectorAll('.t-pb, .t-card, .s-scroll, [style*="overflow-x"], [style*="min-width"]');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];

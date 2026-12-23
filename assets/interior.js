@@ -91,6 +91,7 @@
     }
     const main=document.querySelector('main');
     if(main) main.tabIndex=-1;
+    NSKN.tables(document);
     if(section!=='wip'||location.pathname==='/wip/') NSKN.footer(document.body).classList.toggle('quiet',section==='career');
   });
 })();
