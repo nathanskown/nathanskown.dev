@@ -150,6 +150,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="color: #C99442; font-size: var(--fs-md); margin-top: 6px; max-width: 780px">{{headline}}</div>
 </div>
 </section>
+<sc-if value="{{weather}}" hint-placeholder-val="{{ false }}">
+<section class="modern-only m-map" aria-label="Economic weather map">
+<page-art kind="weather" data-v="{{weather}}" role="img" aria-label="{{weatherAlt}}"></page-art>
+<p class="art-key"><span><i class="k3"></i>Wide rings: signal is calm</span><span><i class="k4"></i>Tight rings and a front: signal is flashing caution</span><span>The map shows each signal’s status, not a forecast. Source: FRED.</span></p>
+</section>
+</sc-if>
 
 <section aria-label="Headline indicators">
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px">
@@ -454,6 +460,7 @@ class Component extends DCLogic {
       tiles: tiles, seriesTabs: seriesTabs, selName: d.name, selId: d.id, selLast: f(lastV), selNote: obs.length ? notes[sel]() : '', selLine: line, recs: recs,
       zeroStroke: (mn < 0 && mx > 0) ? '#A87933' : 'transparent', zeroY: (mn < 0 && mx > 0) ? toY(0).toFixed(1) : '0',
       yMax: obs.length ? f(mx) : '', yMid: obs.length ? f((mx + mn) / 2) : '', yMin: obs.length ? f(mn) : '', noData: !obs.length,
+      weather: sig.length ? JSON.stringify(sig.map(function (s) { return { n: s.n, status: s.status, kind: s.kind }; })) : '', weatherAlt: sig.map(function (s) { return s.n + ': ' + s.status; }).join('. '),
       signals: sig.map(function (s) { return { n: s.n, id: s.id, detail: s.detail, status: s.status, badgeStyle: badge(s.kind) }; }), bottomLine: bottom,
       infl: infl, inflNote: inflNote, labor: L.map(function (x) { return { n: x.n, now: x.now, prev: x.prev, id: x.id, asOf: x.period && x.id === 'CCSA' ? 'Wk ending ' + F.day(x.period) : x.period ? new Date(x.period + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—' }; }), laborNote: laborNote,
       calendar: calendar, calNote: M.keyed ? 'Market-moving releases, Treasury note and bond auctions, and quarterly options expiration, next three weeks · release dates from FRED, auctions from TreasuryDirect, usual times' : 'Connect a FRED API key to show the release calendar'

@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nathanskown.dev/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/finance/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://nathanskown.dev/finance/overview/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/finance/digest/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/finance/headlines/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/finance/quote/</loc><lastmod>2026-12-23</lastmod></url>
@@ -15,6 +16,7 @@
   <url><loc>https://nathanskown.dev/finance/fed/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/finance/wire/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/sports/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://nathanskown.dev/sports/scores/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/sports/teams/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/sports/odds/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://nathanskown.dev/sports/simulator/</loc><lastmod>2026-12-23</lastmod></url>

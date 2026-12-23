@@ -148,6 +148,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h1 class="big" style="margin: 0">Stock Screener</h1>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 48px">{{subtitle}}</div>
 </section>
+<sc-if value="{{sieve}}" hint-placeholder-val="{{ false }}">
+<section class="modern-only sc-sieve" aria-label="Stocks left after each filter">
+<page-art kind="sieve" data-v="{{sieve}}" role="img" aria-label="{{sieveAlt}}"></page-art>
+<p class="art-key">{{sieveNote}}</p>
+</section>
+</sc-if>
 
 <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}">
 <section class="t-panel"><div class="t-pb">{{missingText}}</div></section>
@@ -342,6 +348,19 @@ class Component extends DCLogic {
         if (ok) pass.push(i);
       }
     }
+    // the sieve: how many stocks are left after each filter, in order
+    var layers = [];
+    if (D) {
+      layers.push(['All stocks', n]);
+      if (uniCount < n) layers.push([[st.uni === 'sp500' ? 'S&P 500' : st.uni === 'sp1500' ? 'S&P 1,500' : '', st.sector, st.exch, qq ? '“' + st.q.trim() + '”' : ''].filter(Boolean).join(', '), uniCount]);
+      var alive = [], none = function (x) { return x === null || x === undefined; };
+      for (var i7 = 0; i7 < n; i7++) if (uniOk(i7) && (!st.sector || d.sector[i7] === st.sector) && (!st.exch || d.exch[i7] === st.exch) && !(qq && d.sym[i7].toLowerCase().indexOf(qq) < 0 && (d.name[i7] || '').toLowerCase().indexOf(qq) < 0)) alive.push(i7);
+      active.forEach(function (m) {
+        var lo = flt[m.id][0], hi = flt[m.id][1];
+        alive = alive.filter(function (i) { var v = d[m.id][i]; return !none(v) && (none(lo) || v >= lo) && (none(hi) || v <= hi); });
+        layers.push([m.label + (none(hi) ? ' at least ' + optLabel(m, lo) : none(lo) ? ' at most ' + optLabel(m, hi) : ' ' + optLabel(m, lo) + ' to ' + optLabel(m, hi)), alive.length]);
+      });
+    }
     // sort
     var sm = st.sortId === 'sym' ? { id: 'sym', label: 'ticker', fmt: 'text' } : (byId[st.sortId] || byId.mcap), dir = st.dir || -1;
     var sk = sm.id === 'sym' ? d.sym : d[sm.id];
@@ -435,6 +454,7 @@ class Component extends DCLogic {
       countTag: D ? n.toLocaleString('en-US') + ' STOCKS' : 'LOADING',
       subtitle: D ? 'Fundamentals from the last fiscal year (SEC; P/E is price over trailing 12-month diluted EPS), prices through ' + pxShort(D) + '. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : 'Loading the screener table…',
       missing: !D && !!st.err, missingText: 'The screener table is built each morning. It will appear after the next refresh.',
+      sieve: D ? JSON.stringify(layers) : '', sieveAlt: layers.map(function (l) { return l[0] + ': ' + l[1].toLocaleString('en-US'); }).join('. '), sieveNote: D ? (layers.length > 1 ? 'Every stock is one dot. Each dashed line is a filter, and only the matches fall through.' : 'Every stock is one dot, ' + n.toLocaleString('en-US') + ' in all. Pick a preset or a filter and watch the rest get caught.') : '',
       presets: Component.PRESETS.map(function (p) { return { label: p.label, tip: p.tip + (D ? ' · prices through ' + pxShort(D) : ''), pressed: st.preset === p.id ? 'true' : 'false', pick: function () { self.applyPreset(p.id); } }; }),
       clearAll: function () { setState({ f: {}, preset: '', sector: '', exch: '', q: '', limit: 100 }); },
       universeOpts: [['all', 'All US stocks with company filings'], ['sp1500', 'S&P 1,500 (large, mid, small)'], ['sp500', 'S&P 500']].map(function (o) { return { v: o[0], t: o[1], sel: st.uni === o[0] }; }),

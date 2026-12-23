@@ -83,18 +83,24 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=818f412b">
-<script src="/assets/appearance.js?v=e2833811"></script>
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
 </head>
 <body>
-<script src="/assets/interior.js?v=8830c3f4"></script>
+<script src="/assets/interior.js?v=1c747ade"></script>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Games</a><a href="/about/">About</a><a href="/career/">Career</a><span style="flex:1"></span><a href="/under-the-hood/">Under the hood ›</a></nav>
 <main id="main">
 <div class="kick">EDITIONS · every version, kept</div>
 <h1>Editions</h1>
 <p class="lead">This site changes most weeks. Each major version is frozen here: what it looked like, what was new, and the complete source code exactly as it shipped, so nothing is lost when the next one goes up. <a href="/about/#story">How it came together, day by day →</a></p>
+<section class="time modern-only" aria-labelledby="h-time"><h2 id="h-time">Drag through time</h2>
+<div class="tabs" role="group" aria-label="Page to show"><button type="button" data-t="home" aria-pressed="true">Home</button><button type="button" data-t="markets" aria-pressed="false">Markets</button><button type="button" data-t="quote" aria-pressed="false">Quote page</button><button type="button" data-t="sports" aria-pressed="false">Sports</button><button type="button" data-t="music" aria-pressed="false">Games</button></div>
+<div class="stage" id="stage" aria-hidden="true"></div>
+<input type="range" id="when" min="0" max="300" value="150" aria-label="Edition">
+<ol id="marks"><li>Oct 14, 2026</li><li>Oct 15</li><li>Oct 21</li><li>Dec 23</li></ol>
+</section>
 <article class="ed" aria-labelledby="e4"><div class="ed-h"><span class="no">4</span><h2 id="e4">The portfolio</h2></div><div class="pb"><p>Nathan’s career and projects share a new <a href="/">homepage</a>. Light and Dark carry through to Markets, Sports and Games. Select Classic Terminal under Appearance to return to the original view.</p></div></article>
 <section aria-labelledby="h-cmp"><h2 id="h-cmp">Side by side</h2><div class="pb"><div class="tabs" role="group" aria-label="Page to compare"><button type="button" data-p="home" aria-pressed="true">Home</button><button type="button" data-p="markets" aria-pressed="false">Markets</button><button type="button" data-p="quote" aria-pressed="false">Quote page</button><button type="button" data-p="sports" aria-pressed="false">Sports</button><button type="button" data-p="music" aria-pressed="false">Music</button></div><div class="ba modern-only" id="ba"><div class="ba-pick"><label>Left <select id="baL"><option value="1">Edition 1, Oct 14</option><option value="2">Edition 2, Oct 15</option><option value="3">Edition 3, Oct 21</option></select></label><label>Right <select id="baR"><option value="1">Edition 1, Oct 14</option><option value="2">Edition 2, Oct 15</option><option value="3" selected>Edition 3, Oct 21</option></select></label></div>
 <div class="ba-box" id="baBox"><img id="baImR" width="1200" height="750" alt=""><img id="baImL" width="1200" height="750" alt=""><i aria-hidden="true"></i><input type="range" id="baAt" min="0" max="100" value="50" aria-label="Move the divider between the two editions"></div>
@@ -128,6 +134,31 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
       imgs.forEach(function (im) { var v = e ? 'v' + e : im.getAttribute('data-v'); var f = '/assets/editions/' + v + '-' + p; im.srcset = f + '-720.webp 720w, ' + f + '.webp 1200w'; im.src = f + '.webp'; im.alt = 'Edition ' + v.slice(1) + ', ' + names[p]; });
     });
   });
+})();
+</script>
+<script>
+// The time slider: four pictures of one page, each wiped over the one before it.
+if (document.documentElement.classList.contains('modern')) (() => {
+  const stage = document.getElementById('stage'), when = document.getElementById('when'), marks = [...document.getElementById('marks').children];
+  const names = ['Edition 1, October 14', 'Edition 2, October 15', 'Edition 3, October 21', 'Edition 4, December 23'];
+  const show = () => {
+    const at = when.value / 100, near = Math.round(at), edge = at % 1;
+    [...stage.querySelectorAll('img')].forEach((img, i) => {img.style.clipPath = 'inset(0 ' + (100 - 100 * Math.max(0, Math.min(1, at - i + 1))) + '% 0 0)';});
+    stage.lastChild.style.left = edge * 100 + '%';
+    stage.lastChild.hidden = !edge;
+    marks.forEach((mark, i) => i === near ? mark.setAttribute('aria-current', 'true') : mark.removeAttribute('aria-current'));
+    when.setAttribute('aria-valuetext', names[near]);
+  };
+  const load = page => {
+    stage.innerHTML = [1, 2, 3, 4].map(n => '<img src="/assets/editions/v' + n + '-' + page + '.webp" srcset="/assets/editions/v' + n + '-' + page + '-720.webp 720w, /assets/editions/v' + n + '-' + page + '.webp 1200w" sizes="(max-width:760px) 92vw, 1200px" alt="" width="1200" height="750">').join('') + '<i></i>';
+    show();
+  };
+  when.oninput = show;
+  document.querySelectorAll('[data-t]').forEach(button => button.onclick = () => {
+    document.querySelectorAll('[data-t]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    load(button.dataset.t);
+  });
+  load('home');
 })();
 </script>
 </body>

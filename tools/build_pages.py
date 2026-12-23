@@ -51,9 +51,10 @@ SECTIONS = {
         "desc": "Market dashboard, headlines, quotes for any US ticker, 13F ownership, earnings, macro and a stock screener, refreshed through the trading day.",
         "css": "assets/finance.css",
         "theme": "#070402",
-        "scripts": ["/assets/finance-ui.js", "/assets/glossary.js"],
+        "scripts": ["/assets/finance-ui.js", "/assets/glossary.js", "/assets/page-art.js"],
         "pages": [
-            ("", "Dashboard.dc.html", {}, "Market dashboard"),
+            ("", "Landing.html", {}, "Markets"),
+            ("overview", "Dashboard.dc.html", {}, "Market dashboard"),
             ("digest", "Digest.dc.html", {}, "Market digest"),
             ("headlines", "News.dc.html", {}, "Headlines"),
             ("quote", "Main.dc.html", {}, "Stock quote"),
@@ -68,7 +69,7 @@ SECTIONS = {
             ("wire", "Wire.dc.html", {"list": WIRE_LIST_URL}, "Wire"),
         ],
         "routes": {
-            "Dashboard.dc.html": "/finance/", "Digest.dc.html": "/finance/digest/", "News.dc.html": "/finance/headlines/", "Main.dc.html": "/finance/quote/",
+            "Dashboard.dc.html": "/finance/overview/", "Digest.dc.html": "/finance/digest/", "News.dc.html": "/finance/headlines/", "Main.dc.html": "/finance/quote/",
             "Ownership.dc.html": "/finance/ownership/", "IR.dc.html": "/finance/ir/", "Calendar.dc.html": "/finance/index-calendar/", "Notes.dc.html": "/finance/notes/", "Earnings.dc.html": "/finance/earnings/",
             "Macro.dc.html": "/finance/macro/", "Screener.dc.html": "/finance/screener/", "Fed.dc.html": "/finance/fed/",
             "Wire.dc.html": "/finance/wire/",
@@ -78,8 +79,9 @@ SECTIONS = {
         "desc": "Scores for every major league, game centers, team pages, playoff odds, a matchup simulator and injury reports.",
         "css": "assets/sports.css",
         "theme": "#020607",
-        "scripts": ["/assets/sports-data.js", "/assets/glossary.js"],
-        "pages": [("", "Main.dc.html", {}, "Scores & schedule"),
+        "scripts": ["/assets/sports-data.js", "/assets/glossary.js", "/assets/page-art.js"],
+        "pages": [("", "Landing.html", {}, "Sports"),
+                  ("scores", "Main.dc.html", {}, "Scores & schedule"),
                   ("teams", "Teams.dc.html", {}, "All teams"),
                   ("team", "Team.dc.html", {}, "Team"),
                   ("game", "Game.dc.html", {}, "Game center"),
@@ -87,7 +89,7 @@ SECTIONS = {
         + [(f"team/{slug}", "Team.dc.html", {"lg": lg, "id": tid}, name) for slug, (lg, tid, name) in TEAM_PRESETS.items()]
         + [(f"game/{sport}", "Game.dc.html", {"lg": lg}, f"Game center · {lg.upper()}") for sport, lg in GAME_PRESETS.items()]
         + [(slug, "Tool.dc.html", {"tool": key}, TOOL_TITLES[key]) for key, slug in TOOLS.items()],
-        "routes": {"Main.dc.html": "/sports/", "Teams.dc.html": "/sports/teams/", "Team.dc.html": "/sports/team/",
+        "routes": {"Main.dc.html": "/sports/scores/", "Teams.dc.html": "/sports/teams/", "Team.dc.html": "/sports/team/",
                    "Game.dc.html": "/sports/game/", "History.dc.html": "/sports/model-history/"}
         | {f"{k}.dc.html": f"/sports/{v}/" for k, v in TOOLS.items()},
     },
@@ -95,7 +97,8 @@ SECTIONS = {
 
 # One description per page (search results and link previews), falling back to the section's.
 PAGE_DESC = {
-    ("finance", ""): "US market dashboard: indices, sectors, movers, Treasury yields, economic data, earnings calendar and headlines, refreshed through the trading day.",
+    ("finance", ""): "Choose a Markets page: the market overview, quotes for any US ticker, who owns a stock, earnings season, the economy and a stock screener.",
+    ("finance", "overview"): "US market dashboard: indices, sectors, movers, Treasury yields, economic data, earnings calendar and headlines, refreshed through the trading day.",
     ("finance", "digest"): "The day's market brief: futures, overnight markets, what moved yesterday and what's on today's calendar.",
     ("finance", "headlines"): "Market headlines from publications, press wires and SEC 8-K filings, filterable by watchlist and notable news.",
     ("finance", "quote"): "Quote and company page for any US ticker: price chart, financials, insider and activist filings, index membership and 13F ownership.",
@@ -105,7 +108,8 @@ PAGE_DESC = {
     ("finance", "screener"): "Stock screener for the US market: filter by valuation, growth, margins, momentum and ownership, with every data gap shown.",
     ("finance", "wire"): "Wire: a live feed of market posts from a public X list, with the site's own headlines when X can't load.",
     ("finance", "fed"): "Every FOMC statement marked up against the one before it, a plain-English summary of what changed, and how stocks, Treasury yields and the dollar moved after each release.",
-    ("sports", ""): "Scores and schedules for the NFL, MLB, NBA, NHL, college sports, soccer, golf and tennis, with house win probabilities.",
+    ("sports", ""): "Choose a Sports page: scores, teams, a matchup simulator, playoff odds, injuries and the house model's graded track record.",
+    ("sports", "scores"): "Scores and schedules for the NFL, MLB, NBA, NHL, college sports, soccer, golf and tennis, with house win probabilities.",
     ("sports", "teams"): "Every team in the NFL, MLB, NBA, NHL and college sports, with records and house-model ratings.",
     ("sports", "simulator"): "Pick any two teams and see the house model's projected margin and win probability.",
     ("sports", "odds"): "Playoff, division and title odds from 10,000 simulations of the rest of the season.",
@@ -178,6 +182,9 @@ PRE_CSS = (".dc-pre{max-width:980px;margin:0 auto;padding:20px 16px 40px;min-hei
 
 def build_page(path, cfg, props, title, section="", route=""):
     src = path.read_text()
+    landing = path.name == "Landing.html"
+    if landing:   # a plain page: no renderer tree, its numbers come from assets/section-landing.js
+        src = f"<helmet></helmet>{src}</x-dc><script type=\"text/x-dc\" data-dc-script data-props='{{}}'></script>"
     body = between(src, "</helmet>", "</x-dc>")
     m = re.search(r"<script type=\"text/x-dc\" data-dc-script data-props='([^']*)'>([\s\S]*?)</script>", src)
     defaults = json.loads(html.unescape(m.group(1)))
@@ -188,14 +195,14 @@ def build_page(path, cfg, props, title, section="", route=""):
     tree = json.dumps(tb.root["c"], separators=(",", ":")).replace("</", "<\\/")
     routes = json.dumps(cfg["routes"], separators=(",", ":"))
     scripts = "".join(f'<script src="{src}"></script>\n' for src in cfg.get("scripts", []))
-    if section == "finance" and not route:
+    if section == "finance" and route == "overview":
         scripts += '<script src="/assets/market-skyline.js"></script>\n'
-    if section == "sports" and not route:
+    if section == "sports" and route == "scores":
         scripts += '<script src="/assets/sports-orbit.js"></script>\n'
     # Interactive extras, Light and Dark only (assets/page-extra.js runs them after the page draws)
     extra = {
-        ("finance", ""): ["desk"], ("finance", "ir"): ["ownership-explorer"], ("finance", "quote"): ["annotations"],
-        ("sports", ""): ["nfl-race", "scoreboard"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
+        ("finance", "overview"): ["desk"], ("finance", "ir"): ["ownership-explorer"], ("finance", "quote"): ["annotations"],
+        ("sports", "scores"): ["nfl-race", "scoreboard"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
         ("sports", "simulator"): ["matchup"], ("sports", "odds"): ["nfl-race", "scenarios"],
     }.get((section, route.split("/")[0]), [])
     if extra:
@@ -221,6 +228,14 @@ def build_page(path, cfg, props, title, section="", route=""):
            f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Games</a> <a href="/about/">About</a> <a href="/career/">Career</a> <a href="/under-the-hood/">Under the hood</a></p>'
            f'<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
            f'<noscript><p class="dim">Turn on JavaScript for live, interactive numbers. This is the latest snapshot.</p></noscript></div></div>')
+    head_js = ""
+    hook = "if (document.documentElement.classList.contains('modern') && window.enhancePage) enhancePage(Component);" if extra else ""
+    mount = f"<script>\n{m.group(2).strip()}\n{hook}DC.mount(Component, {json.dumps(defaults)});\n</script>\n"
+    if landing:
+        pre, tree, mount = body.strip(), "null", ""
+        art = {"finance": "market-skyline", "sports": "sports-orbit"}[section]
+        head_js = f'<script src="/assets/section-gate.js"></script>\n<link rel="stylesheet" href="/assets/section-landing.css">\n'
+        scripts += f'<script src="/assets/{art}.js"></script>\n<script src="/assets/section-landing.js"></script>\n'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -250,18 +265,14 @@ def build_page(path, cfg, props, title, section="", route=""):
 <style>{PRE_CSS}</style>
 <link rel="stylesheet" href="/assets/interior.css">
 <script src="/assets/appearance.js"></script>
-<link rel="stylesheet" href="/assets/navigation.css">
+{head_js}<link rel="stylesheet" href="/assets/navigation.css">
 </head>
 <body>
 <script src="/assets/interior.js"></script>
 {pre}
 <script>window.DC_ROUTES={routes};window.DC_TREE={tree};</script>
 <script src="/assets/dc-runtime.js"></script>
-{scripts}<script>
-{m.group(2).strip()}
-{("if (document.documentElement.classList.contains('modern') && window.enhancePage) enhancePage(Component);" if extra else "")}DC.mount(Component, {json.dumps(defaults)});
-</script>
-</body>
+{scripts}{mount}</body>
 </html>
 """
 

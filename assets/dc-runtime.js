@@ -446,9 +446,9 @@
   /* search bar on every inner page: type a ticker or company (Markets) or a team (Sports) and press Enter.
      Sports pages also keep a few league and tool shortcuts. */
   var CMDS = /^\/sports/.test(location.pathname) ? {
-    HOME: '/', SPORTS: '/sports/', SCORES: '/sports/', TEAMS: '/sports/teams/', GAME: '/sports/game/',
-    NFL: '/sports/?lg=nfl', MLB: '/sports/?lg=mlb', NBA: '/sports/?lg=nba', NHL: '/sports/?lg=nhl',
-    NCAAF: '/sports/?lg=ncaaf', CFB: '/sports/?lg=ncaaf', NCAAB: '/sports/?lg=ncaab', CBB: '/sports/?lg=ncaab', NCAAH: '/sports/?lg=ncaah',
+    HOME: '/', SPORTS: '/sports/', SCORES: '/sports/scores/', TEAMS: '/sports/teams/', GAME: '/sports/game/',
+    NFL: '/sports/scores/?lg=nfl', MLB: '/sports/scores/?lg=mlb', NBA: '/sports/scores/?lg=nba', NHL: '/sports/scores/?lg=nhl',
+    NCAAF: '/sports/scores/?lg=ncaaf', CFB: '/sports/scores/?lg=ncaaf', NCAAB: '/sports/scores/?lg=ncaab', CBB: '/sports/scores/?lg=ncaab', NCAAH: '/sports/scores/?lg=ncaah',
     SIM: '/sports/simulator/', ODDS: '/sports/odds/', INJ: '/sports/injuries/', LUCK: '/sports/luck-watch/',
     SOS: '/sports/schedule-strength/', METH: '/sports/methodology/', HIST: '/sports/model-history/'
   } : {};

@@ -77,6 +77,12 @@
 <section class="t-panel ir-deal" aria-label="Pending merger"><div class="t-pb"><b>{{dealText}}</b> {{dealNote}} <a href="{{dealHref}}" rel="noopener">Read the filing</a></div></section>
 </sc-if>
 
+<sc-if value="{{register}}" hint-placeholder-val="{{ false }}">
+<section class="modern-only ir-noprint ir-wall" aria-label="Share register">
+<page-art kind="register" data-v="{{register}}" role="img" aria-label="{{registerAlt}}"></page-art>
+<p class="art-key"><span><i class="k1"></i>Index fund</span><span><i class="k2"></i>Other managers</span><span>{{registerNote}}</span></p>
+</section>
+</sc-if>
 <div class="modern-only ir-noprint" data-extra="ir"></div>
 <section class="ir-tiles" aria-label="Key figures">
 <sc-for list="{{tiles}}" as="t" hint-placeholder-count="8">
@@ -312,6 +318,10 @@ class Component extends DCLogic {
       var chg = h.chg === 'New' ? 'New' : (h.chg === null || h.chg === undefined ? '—' : F.pct(h.chg, 1));
       return { i: i + 1, n: F.firm(h.n), style: h.style, sh: F.big(h.sh), pct: h.pct === null || h.pct === undefined ? '—' : F.n(h.pct, 2) + '%', val: h.sh && pEnd ? F.money(h.sh * pEnd, 1) : NA, chg: chg, c: h.chg === 'New' ? UP : col(h.chg || 0) };
     });
+    // the wall of owners: only where the holdings and the share count agree (no block can stand for more than 100%)
+    var own = (O.top25 && O.top25.length ? O.top25 : O.top || []).filter(function (h) { return h.pct > 0; }), ownSum = own.reduce(function (t, h) { return t + h.pct; }, 0), wall = '';
+    if (own.length > 2 && okNum(T.inst, 0, 100) && ownSum <= T.inst + 0.5) wall = JSON.stringify({ inst: T.inst, more: T.holders > own.length ? F.n(T.holders - own.length) : '',
+      owners: own.map(function (h) { return { n: F.firm(h.n), pct: h.pct, kind: h.style === 'Index' ? 'index' : 'active', chg: h.chg === 'New' ? 'new position' : h.chg ? F.pct(h.chg, 1) : '' }; }) });
     var mv = function (x) { return { n: F.firm(x.n), note: ' · ' + (x.style ? x.style + ' · ' : '') + x.note, sh: sgnBig(x.sh) }; };
     var hasMoverStyle = (O.buyers || []).concat(O.sellers || []).some(function (x) { return !!x.style; });
     var moverNote = hasMoverStyle ? 'Includes every manager, index funds too, with each one\'s style. Trading desks and market makers often show up here because they hedge client trades; that flow is not a view on the company.' :
@@ -411,6 +421,7 @@ class Component extends DCLogic {
       sym: sym, nameClass: coLabel.length > 35 ? "ir-long" : "ir-company", name: coLabel, period: qtr(O.period), quoteHref: 'Main.dc.html?sym=' + encodeURIComponent(sym),
       subline: [sector, idxNames.length ? idxNames[0] : '', mcap ? F.money(mcap, 1) + ' market cap' : ''].filter(Boolean).join(' · '),
       print: function () { window.print(); },
+      register: wall, registerAlt: wall ? 'Wall of blocks sized by ownership. The largest holder is ' + F.firm(own[0].n) + ' with ' + F.n(own[0].pct, 1) + '% of shares. The full list is in the table below.' : '', registerNote: 'Block size is the share of the company held on ' + F.day(O.period + 'T12:00:00Z') + '. Source: 13F filings, SEC.',
       tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, MAXI), readText: (instOver ? '13F holdings add up past 100% because lent shares and some managers are reported twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
       hasFlow: hasFlow, flowRows: flowRows, flowNote: flowNote, flowSub: qtr(O.prior) + ' → ' + qtr(O.period),
       trend: trendC, trendAria: 'Institutional ownership by quarter: ' + trend.map(function (t) { return qtr(t.p) + ' ' + (t.inst === null ? 'n/a' : t.inst + '%'); }).join(', '),

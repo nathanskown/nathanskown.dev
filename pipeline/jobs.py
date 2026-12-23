@@ -1189,6 +1189,8 @@ def earnings(mem, live=False):
     out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok, "failedDates": missing_dates, "partial": down and got > 0, "downSince": down_since}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
            # reported / total use the same base (S&P 500 members); scheduled = members with a date on this season's calendar
            "progress": {"reported": len(reported), "total": len(sp), "scheduled": len({x["sym"] for x in rows}), "scored": len(scored)},
+           # every scored report in the order it came in, for the Earnings page's bars: ticker, surprise %, result, date
+           "bars": [[x["sym"], surprise_pct(x), res[f"{x['sym']}:{x['date']}"], x["date"]] for x in sorted(scored, key=lambda x: (x["date"], -(x["mcap"] or 0)))],
            "weeks": [{"week": k, "n": n, "current": k == this_week} for k, n in sorted(weeks.items())],
            "score": {"n": len(scored), "beatPct": r(len(beats) / len(scored) * 100, 1) if scored else None,
                      "beats": len(beats), "inline": len(inline), "misses": len(misses),

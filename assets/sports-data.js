@@ -679,7 +679,7 @@
   /* chips for the "My teams" bar: the visitor's own follows, or a prompt to follow some */
   function favChips(curLg, curId) {
     var l = follows();
-    if (!l.length) return [{ label: '+ FOLLOW TEAMS', href: '/sports/#follow', cls: 't-chipl' }];
+    if (!l.length) return [{ label: '+ FOLLOW TEAMS', href: '/sports/scores/#follow', cls: 't-chipl' }];
     var order = l.map(function (f, i) { return { f: f, i: i, on: inSeason(f.lg, f.id) }; }).sort(function (a, b) { return (b.on - a.on) || (a.i - b.i); });
     return order.map(function (o) { return o.f; }).map(function (f) {
       var words = String(f.name || f.id).trim().split(/\s+/), nick = words.length > 1 && /^(red|blue|white|golden|maple|blue|trail|black|crimson|fighting|sun|tar)$/i.test(words[words.length - 2]) ? words.slice(-2).join(' ') : words[words.length - 1];
@@ -706,7 +706,7 @@
     box.className = 's-crawl';
     box.setAttribute('aria-label', 'Scores across the major leagues');
     box.innerHTML = '<span class="s-crawl-l"><span aria-hidden="true">●</span> SCORES<span class="x"> · ALL LEAGUES</span></span>' +
-      '<div class="s-crawl-win"><div class="s-crawl-track" id="sCrawl"><div class="s-crawl-run"><a tabindex="-1" href="/sports/"><span class="st">Loading scores…</span></a></div></div></div>' +
+      '<div class="s-crawl-win"><div class="s-crawl-track" id="sCrawl"><div class="s-crawl-run"><a tabindex="-1" href="/sports/scores/"><span class="st">Loading scores…</span></a></div></div></div>' +
       '<button type="button" aria-pressed="false" aria-label="Pause the score crawl" title="Pause">❚❚</button>';
     document.body.appendChild(box);
     document.body.classList.add('has-crawl');
@@ -727,7 +727,7 @@
     NSKN.motion.on(setPaused);
     var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     // game links are written as design-file names (Game.dc.html?...); outside the page renderer, map them to real URLs
-    var R = window.DC_ROUTES || {}, url = function (h) { var q = String(h || '').indexOf('?'), b = q < 0 ? h : h.slice(0, q); return R[b] ? R[b] + (q < 0 ? '' : h.slice(q)) : (h || '/sports/'); };
+    var R = window.DC_ROUTES || {}, url = function (h) { var q = String(h || '').indexOf('?'), b = q < 0 ? h : h.slice(0, q); return R[b] ? R[b] + (q < 0 ? '' : h.slice(q)) : (h || '/sports/scores/'); };
     var tz = window.TZ, tm = function (iso) {
       try { return new Date(iso).toLocaleString('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(':00', ''); } catch (e) { return ''; }
     };
@@ -753,7 +753,7 @@
             var st = e.state === 'in' ? '<span class="lv">' + esc(e.detail) + '</span>' : '<span class="st">' + esc(pre ? (e.tbd ? gameDay(e.start) + ' TBD' : tm(e.start) + ' ' + (window.TZL || '')) : (e.detail || 'Final')) + '</span>';
             return '<a href="' + esc(url(e.href)) + '"><b>' + LEAGUES[e.lg].short + '</b> ' + nm(A) + sc(A) + ' <span class="st">' + (pre ? '@' : '·') + '</span> ' + nm(H) + sc(H) + ' ' + st + '</a>';
           };
-          var html = all.length ? all.map(item).join('') : '<a href="/sports/"><span class="st">No games in the next day and a half. Full schedules on the scores page.</span></a>';
+          var html = all.length ? all.map(item).join('') : '<a href="/sports/scores/"><span class="st">No games in the next day and a half. Full schedules on the scores page.</span></a>';
           var tr = document.getElementById('sCrawl');
           // second copy makes the loop seamless; hidden from screen readers so each game is announced once
           // the links scroll under the bar's label, where a keyboard focus ring can't be seen, so Tab skips them; the same pages are linked above

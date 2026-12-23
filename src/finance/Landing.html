@@ -1,0 +1,41 @@
+<main class="land land-mk" id="main">
+<section class="land-hero land-sky" aria-labelledby="land-title">
+<div class="land-word"><h1 id="land-title">Markets</h1>
+<p>The whole market, one company, or the people who own it.</p>
+<p class="land-now" id="skyNow"></p></div>
+<market-skyline wide></market-skyline>
+</section>
+<nav class="land-doors" aria-label="Choose a Markets page">
+<a href="/finance/overview/"><b>Overview</b><span>Indexes, movers, yields</span></a>
+<a href="/finance/quote/"><b>Quotes</b><span>Any U.S. ticker</span></a>
+<a href="/finance/ir/"><b>IR view</b><span>Who owns a stock</span></a>
+<a href="/finance/earnings/"><b>Earnings</b><span>Beats and misses</span></a>
+<a href="/finance/macro/"><b>Macro</b><span>The U.S. economy</span></a>
+<a href="/finance/screener/"><b>Screener</b><span>Filter every stock</span></a>
+</nav>
+<div class="land-shows">
+<article class="show show-cert" data-show="certificate">
+<div class="show-text"><h2><a id="certLink" href="/finance/quote/">Quotes</a></h2><p>Price, financials, filings and owners for any U.S. company.</p></div>
+<div class="cert"><page-art kind="certificate" aria-hidden="true"></page-art><p id="certName"></p><span id="certNote"></span></div>
+</article>
+<article class="show show-wall" data-show="register">
+<div class="show-text"><h2><a id="wallLink" href="/finance/ir/">IR view</a></h2><p>Every owner of a stock, sized by what they hold.</p><p class="show-src" id="wallNote"></p></div>
+<page-art kind="register" data-size="560" inert></page-art>
+</article>
+<article class="show show-bars" data-show="earnings">
+<div class="show-text"><h2><a href="/finance/earnings/">Earnings</a></h2><p class="show-num" id="barsNum"></p><p class="show-src" id="barsNote"></p></div>
+<page-art kind="barcode" data-size="420" inert></page-art>
+</article>
+<article class="show show-map" data-show="macro">
+<div class="show-text"><h2><a href="/finance/macro/">Macro</a></h2><p>Recession signals as a weather map. Wide rings are calm, tight rings are flashing.</p><p class="show-src" id="mapNote"></p></div>
+<page-art kind="weather" data-size="560" inert></page-art>
+</article>
+<article class="show show-sieve" data-show="screener">
+<div class="show-text"><h2><a href="/finance/screener/?preset=value">Screener</a></h2><p>Every dot is a stock. Only the matches fall through.</p><p class="show-src" id="sieveNote"></p></div>
+<page-art kind="sieve" data-size="560" inert></page-art>
+</article>
+</div>
+<nav class="land-more" aria-label="More Markets pages"><h2>More in Markets</h2>
+<a href="/finance/digest/">Digest</a><a href="/finance/headlines/">Headlines</a><a href="/finance/wire/">Wire</a><a href="/finance/ownership/">Ownership</a><a href="/finance/fed/">Fed Day Redline</a><a href="/finance/index-calendar/">Index dates</a><a href="/finance/notes/">Data notes</a></nav>
+<p class="land-legal">Not investment advice. Market prices are delayed about 15 minutes.</p>
+</main>

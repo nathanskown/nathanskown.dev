@@ -128,8 +128,9 @@
 <section class="t-panel" aria-label="Playoff odds">
 <div class="t-ph"><h2>{{odds.title}}</h2><span class="dim">{{odds.sub}}</span></div>
 <div class="t-pb">
-<div class="modern-only" data-extra="lab"></div>
 <sc-if value="{{odds.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{odds.noneText}}</div></sc-if>
+<sc-if value="{{odds.climb}}" hint-placeholder-val="{{false}}"><div class="modern-only s-climb"><page-art kind="climb" data-v="{{odds.climb}}"></page-art><p class="art-key">Height is the chance of making the playoffs. Tap a team for its page.</p></div></sc-if>
+<div class="modern-only" data-extra="lab"></div>
 <sc-if value="{{fold}}" hint-placeholder-val="{{false}}"><div class="s-fold">
 <div class="s-fold-h" aria-hidden="true"><span>Team</span><span>{{odds.fk}}</span></div>
 <sc-for list="{{odds.folds}}" as="r" hint-placeholder-count="10"><details><summary><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{odds.fk}}: </span>{{r.key}}</b></summary>
@@ -183,6 +184,7 @@
 <div class="t-ph"><h2>{{trk.title}}</h2><span class="dim">{{trk.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{trk.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{trk.noneText}}</div></sc-if>
+<sc-if value="{{trk.quilt}}" hint-placeholder-val="{{false}}"><div class="modern-only s-quilt"><page-art kind="quilt" data-v="{{trk.quilt}}" role="img" aria-label="{{trk.quiltAlt}}"></page-art><p class="art-key"><span><i class="k1"></i>Right</span><span><i class="k5"></i>Wrong</span><span>{{trk.quiltNote}}</span></p></div></sc-if>
 <sc-if value="{{trk.hasSplit}}" hint-placeholder-val="{{true}}">
 <h3 style="margin: 0 0 6px; font-size: var(--fs-md)">By league</h3>
 <div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">By league</caption>
@@ -598,6 +600,7 @@ class Component extends DCLogic {
           o.rows = ids.map(function (id) { var r = m.odds[id], t = m.teams[id] || {}; return { name: (idx[id] || {}).name || id, logo: (idx[id] || {}).logo || '', href: SD.teamHref(lg, id), grp: t.group || '', cells: [plain(recOf(id)), rate(t.rating, 2), plain(r.pts.toFixed(0)), heat(r.playoff), heat(r.div), heat(r.conf), heat(r.title)] }; });
         }
         o.note = 'Each team’s current record counts as banked: only the remaining games are simulated. So a team with a good record and an average rating can still be a strong playoff favorite, and a team with a poor rating but a weak remaining schedule can still project well. ' + m.oddsBasis + ' Ratings: ' + m.basis;
+        o.climb = JSON.stringify({ teams: ids.filter(function (id) { return typeof m.odds[id].playoff === 'number'; }).map(function (id) { var x = idx[id] || {}; return { n: x.name || id, a: x.abbr || '', logo: x.logo || '', p: m.odds[id].playoff, href: SD.teamHref(lg, id) }; }) });
         o.acc = true;
         // phones: record and playoff chance up front, the other columns one tap away
         var at = o.cols.indexOf('Playoffs'), pct = function (r) { return parseFloat(String(r.cells[at].v).replace(/[<>]/g, '')) || 0; };
@@ -702,6 +705,7 @@ class Component extends DCLogic {
         if (n < 20) return { rng: Math.round(lo * 100) + '–' + Math.round(hi * 100) + '%', verdict: 'Too few to judge', st: 'color: var(--dim)' };
         return { rng: Math.round(lo * 100) + '–' + Math.round(hi * 100) + '%', verdict: Math.abs(z) < 2 ? 'Within normal noise' : (z > 0 ? 'Wins more than stated' : 'Wins less than stated') + ' (z ' + (z > 0 ? '+' : '') + z.toFixed(1) + ')', st: Math.abs(z) < 2 ? '' : 'color: #ffb84d' };
       };
+      var lgOrder0 = ['nfl', 'ncaaf', 'mlb', 'nhl', 'nba', 'ncaab', 'ncaah'];
       var tr = { title: lg === 'all' ? 'Live record, all leagues' : SD.LEAGUES[lg].label + ' live record', sub: '', none: false, noneText: '', has: false, cards: [], cardsTitle: '', split: [], hasSplit: false, splitNote: '', cal: [], note: '', recent: [], pend: [], noRecent: false, noPend: false, recentSub: '', pendSub: '', bt: [], btNone: false, btNoneText: '', btSub: '', pp: { has: false }, sg: { has: false, hasGoal: false, hasSave: false }, th: { has: false }, tm: { has: false } };
       // a chance is never shown as a sure thing: anything that rounds to 100% reads >99%
       var pcap = function (v) { return v === null || v === undefined ? '—' : v >= 0.995 ? '>99%' : Math.round(v * 100) + '%'; };
@@ -728,6 +732,17 @@ class Component extends DCLogic {
         tr.recent = recAll.slice(0, 40).map(function (x) { return x.row; }); tr.pend = pen.slice(0, 40).map(function (x) { return x.row; });
         tr.noRecent = !tr.recent.length; tr.noPend = !tr.pend.length;
         tr.sub = 'Updated ' + (T.updated ? F.day(T.updated) + ' ' + F.time(T.updated) + ' ' + window.TZL : '—');
+        // one square per graded pick, oldest first. Files from before the full list was kept show the latest 40 per league.
+        var full = true, marks = lgOrder0.filter(function (k) { return keys.indexOf(k) >= 0 && T.leagues[k]; }).map(function (k) {
+          var e = T.leagues[k], g = e.grid;
+          if (g === undefined) { if ((e.recent || []).length) full = false; g = (e.recent || []).slice().reverse().map(function (r) { return r.hs === r.as || Math.abs(r.p - 0.5) < 0.005 ? '-' : (r.p >= 0.5) === (r.hs > r.as) ? '1' : '0'; }).join(''); }
+          return { n: SD.LEAGUES[k].short, g: g };
+        }).filter(function (x) { return x.g; });
+        if (marks.length) {
+          var ones = marks.reduce(function (t, x) { return t + x.g.split('1').length - 1; }, 0), zeros = marks.reduce(function (t, x) { return t + x.g.split('0').length - 1; }, 0);
+          tr.quilt = JSON.stringify(marks); tr.quiltAlt = ones.toLocaleString('en-US') + ' picks right and ' + zeros.toLocaleString('en-US') + ' wrong';
+          tr.quiltNote = (full ? 'Every graded pick this season, oldest first: ' : 'The latest picks in each league, up to 40, oldest first: ') + tr.quiltAlt + '. A small dot is a tie or a toss-up.';
+        }
         tr.recentSub = tr.recent.length ? 'Newest first, up to 40' : ''; tr.pendSub = pendN + ' logged' + (prog ? ', ' + prog + ' in progress' : '');
         // per-league split first: the pooled numbers are dominated by whichever league plays the most games
         var lgOrder = ['nfl', 'ncaaf', 'mlb', 'nhl', 'nba', 'ncaab', 'ncaah'], totN = (T.all || {}).n || 0, share = '';

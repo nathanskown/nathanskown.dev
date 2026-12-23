@@ -493,9 +493,7 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     var self = this;
-    // start page: visitors who chose another page land there when they arrive from outside Market Analysis
-    var home = PREFS.get('fin.home', 'dashboard'), dest = CZ.home.filter(function (h) { return h[0] === home; })[0];
-    if (dest && dest[2] && !/\/finance\//.test(document.referrer || '') && (window.DC_ROUTES || {})[dest[2]]) { location.replace(window.DC_ROUTES[dest[2]]); return; }
+    // the chosen start page is handled on the Markets landing page (assets/section-gate.js)
     DC.load('/data/finance/quotes/index.json').then(function (j) { self.setState({ qidx: j }); self.loadWatch(); }, function () { self.loadWatch(); });
     DC.load('/data/finance/odds.json').then(function (j) { self.setState({ odds: j }); }).catch(function () { self.setState({ oddsErr: true }); });
     ['dashboard', 'macro', 'earnings'].forEach(function (k) {

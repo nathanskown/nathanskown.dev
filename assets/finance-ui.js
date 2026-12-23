@@ -27,7 +27,7 @@
     box.className = 'f-tape';
     box.setAttribute('aria-label', 'Market tape: major indices, rates, commodities and the day’s biggest S&P 500 moves, delayed about 15 minutes');
     box.innerHTML = '<span class="f-tape-l"><span aria-hidden="true">▲▼</span> MARKETS<span class="x"> · DELAYED</span></span>' +
-      '<div class="f-tape-win"><div class="f-tape-track" id="fTape"><div class="f-tape-run"><a tabindex="-1" href="/finance/"><span class="s">Loading markets…</span></a></div></div></div>' +
+      '<div class="f-tape-win"><div class="f-tape-track" id="fTape"><div class="f-tape-run"><a tabindex="-1" href="/finance/overview/"><span class="s">Loading markets…</span></a></div></div></div>' +
       '<button type="button" aria-pressed="false" aria-label="Pause the market tape" title="Pause">❚❚</button>';
     document.body.appendChild(box);
     document.body.classList.add('has-tape');
@@ -49,7 +49,7 @@
       var ch = t.unit === '%'
         ? (t.chg == null ? '' : Math.round(t.chg * 100) === 0 ? 'unch' : arrow(t.chg) + ' ' + (t.chg >= 0 ? '+' : '−') + Math.abs(Math.round(t.chg * 100)) + ' bp')
         : (t.pct == null ? '' : arrow(t.pct) + ' ' + (t.pct >= 0 ? '+' : '−') + Math.abs(t.pct).toFixed(2) + '%');
-      return '<a href="/finance/"><b>' + esc(SHORT[t.id] || t.name) + '</b> <span class="px">' + esc(px) + '</span> <span class="' + dir(t.unit === '%' ? t.chg : t.pct) + '">' + esc(ch) + '</span></a>';
+      return '<a href="/finance/overview/"><b>' + esc(SHORT[t.id] || t.name) + '</b> <span class="px">' + esc(px) + '</span> <span class="' + dir(t.unit === '%' ? t.chg : t.pct) + '">' + esc(ch) + '</span></a>';
     };
     var mover = function (m) {
       return '<a href="/finance/quote/?sym=' + encodeURIComponent(m.sym) + '"><b>' + esc(m.sym) + '</b> <span class="px">$' + num(m.price, 2) + '</span> <span class="' + dir(m.pct) + '">' + arrow(m.pct) + ' ' + (m.pct >= 0 ? '+' : '−') + Math.abs(m.pct).toFixed(1) + '%</span></a>';
@@ -64,10 +64,10 @@
       var time = stock && stock.time || d.asOf;
       var sess = time && window.F && window.F.sess ? ' · ' + (window.F.sess(time, true) || 'today') : '';
       var html = (sess && tiles.length ? '<span class="lbl">US stocks' + sess + '</span>' : '') + tiles.map(tile).join('');
-      if (b && b.n) html += '<a href="/finance/"><b>S&amp;P 500 BREADTH</b> <span class="u">' + b.adv + ' up</span> <span class="s">·</span> <span class="d">' + b.dec + ' down</span></a>';
+      if (b && b.n) html += '<a href="/finance/overview/"><b>S&amp;P 500 BREADTH</b> <span class="u">' + b.adv + ' up</span> <span class="s">·</span> <span class="d">' + b.dec + ' down</span></a>';
       if ((mv.gainers || []).length) html += '<span class="lbl">Top gainers' + sess + '</span>' + mv.gainers.slice(0, 3).map(mover).join('');
       if ((mv.losers || []).length) html += '<span class="lbl">Top decliners' + sess + '</span>' + mv.losers.slice(0, 3).map(mover).join('');
-      if (!html) html = '<a href="/finance/"><span class="s">Market data is not available right now. The dashboard has the latest stored prices.</span></a>';
+      if (!html) html = '<a href="/finance/overview/"><span class="s">Market data is not available right now. The dashboard has the latest stored prices.</span></a>';
       var tr = document.getElementById('fTape');
       // second copy makes the loop seamless; hidden from screen readers and the tab order so each item is read once
       // the links scroll under the bar's label, where a keyboard focus ring can't be seen, so Tab skips them; the same pages are linked above

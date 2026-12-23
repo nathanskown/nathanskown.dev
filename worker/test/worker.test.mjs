@@ -420,6 +420,8 @@ test("ticker pages have one address and the lookup returns one company", async (
   assert.equal(at("/finance/ownership/?s=BRK.B&x=1").headers.get("location"), "/finance/ownership/?sym=BRK.B&x=1");
   assert.equal(at("/finance/ir/?sym=MOD"), null);
   assert.equal(at("/finance/ir/"), null);
+  assert.equal(at("/sports/?lg=nfl").headers.get("location"), "/sports/scores/?lg=nfl");
+  assert.equal(at("/sports/"), null);
   const env = { ASSETS: { fetch: async () => new Response(JSON.stringify({ t: [["MOD", "MODEXUS SOLUTIONS, INC.", 67347, "NYSE"]] })) } };
   const ask = (s) => { const u = new URL("https://nathanskown.dev/api/ticker?sym=" + s); return handleTicker(new Request(u), env, u); };
   assert.equal((await (await ask("mod")).json()).cik, 67347);

@@ -1201,7 +1201,7 @@ html.modern .mx .credits summary{list-style:none}
 html.modern .mx .credits summary::-webkit-details-marker{display:none}}
 /* Markets: the animated skyline beside the headline, compact on phones so the price chart stays near the top */
 @media screen{
-html.modern .dash-main .lead:has(market-skyline){grid-template-columns:minmax(0,1fr) minmax(0,36%);align-items:center;padding:16px 0}
+html.modern .dash-main .lead:has(market-skyline){grid-template-columns:minmax(0,1fr) minmax(0,36%);gap:0 32px;align-items:center;padding:16px 0}
 html.modern .dash-main .lead:has(market-skyline) .meta{padding:0;margin-top:16px}
 html.modern .dash-main market-skyline{height:clamp(200px,17vw,250px)}
 }
@@ -1279,8 +1279,7 @@ html.modern .s-digest{display:flex;align-items:center;justify-content:space-betw
 html.modern body .t .s-digest p{margin:0;color:var(--sub);font-size:var(--fs-sm);line-height:var(--lh-body)}
 html.modern body .t .s-digest strong{font-weight:600;color:var(--ink)}
 html.modern body .t .s-digest a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px}
-html.modern .s-digest.is-phone{display:none}
-@media(max-width:760px){html.modern .s-digest{padding:0 12px;margin:0}html.modern main .s-lead{padding:8px 0 4px!important}html.modern .s-digest p span{display:none}html.modern #digest{display:none}html.modern .s-digest.is-phone{display:flex}
+@media(max-width:760px){html.modern .s-digest{padding:0 12px;margin:0}html.modern main .s-lead{padding:8px 0 4px!important}html.modern .s-digest p span{display:none}
 html.modern body #main .s-lead h1{font-size:var(--fs-num)!important}html.modern .s-lead .meta{margin-top:4px}html.modern body .t .s-tools{padding:0}html.modern .s-lead sports-orbit{height:120px}}
 html.modern .t-tag:empty{display:none}
 
@@ -1363,6 +1362,7 @@ html.modern .crumbs a{display:inline-flex;align-items:center;min-height:44px;pad
 }
 
 /* Freshness label: sits right beside or above the figures that stopped updating. */
+html.modern body .t .fwarn{color:var(--caution)}
 html.modern body .t .f-late{color:var(--caution)!important;font-size:var(--fs-sm)!important;line-height:var(--lh-snug)!important;font-weight:600;letter-spacing:0!important}
 html.modern body .t p.f-late{margin:4px 0 10px;padding-left:12px;border-left:3px solid var(--caution)}
 html.modern body .t td .f-late{display:block}
@@ -1442,3 +1442,102 @@ html.modern[data-section=career] nav.bar>*{flex-shrink:0}
 html.modern body .t .t-ph>button{min-width:44px}
 html.modern[data-section=editions] :is(.tabs button,.ed-h h2){text-transform:none;letter-spacing:0}
 html.modern[data-section=editions] .ed>.pb{padding:16px 20px}
+
+/* ---- One signature per page (assets/page-art.js draws the ones built from data). Light and Dark only. */
+@media screen{
+html.modern page-art{display:block}
+html.modern .art-key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;font-size:var(--fs);line-height:var(--lh-body);color:var(--sub)}
+html.modern .art-key span{display:inline-flex;align-items:center;gap:7px}
+html.modern .art-key i{flex:none;width:12px;height:12px;border-radius:3px;background:var(--accent)}
+html.modern .art-key i.k2{background:var(--soft)}
+html.modern .art-key i.k3{background:none;border:1.5px solid var(--accent);border-radius:50%}
+html.modern .art-key i.k4{background:none;border:1.5px solid var(--spt);border-radius:50%}
+html.modern .art-key i.k5{background:none;border:1px solid var(--accent)}
+html.modern .art-key i:is(.co,.iv,.br){height:5px;width:18px;background:var(--co)}
+html.modern .art-key i.iv{background:var(--iv)}
+html.modern .art-key i.br{background:var(--br)}
+/* About: a letter with notes in the margin */
+html.modern .why>.letter{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(200px,1fr);gap:0 clamp(28px,5vw,56px);max-width:960px}
+html.modern .why .letter :is(h3,p){border:0;padding:0;grid-column:1}
+html.modern .why .letter h3{font-size:var(--fs-h3);margin:0 0 8px;letter-spacing:-.02em}
+html.modern .why .letter h3 span{display:none}
+html.modern .why .letter p{font-size:var(--fs-lg);line-height:var(--lh-body);color:var(--ink);margin:0 0 36px}
+html.modern .why .letter aside{grid-column:2;grid-row:span 2;border-left:2px solid var(--soft);padding:4px 0 28px 28px;color:var(--accent);max-width:260px}
+html.modern .why .letter h3:nth-of-type(1){grid-row:1}html.modern .why .letter p:nth-of-type(1){grid-row:2}html.modern .why .letter aside:nth-of-type(1){grid-row:1/3}
+html.modern .why .letter h3:nth-of-type(2){grid-row:3}html.modern .why .letter p:nth-of-type(2){grid-row:4}html.modern .why .letter aside:nth-of-type(2){grid-row:3/5}
+html.modern .why .letter h3:nth-of-type(3){grid-row:5}html.modern .why .letter p:nth-of-type(3){grid-row:6}html.modern .why .letter aside:nth-of-type(3){grid-row:5/7}
+html.modern .why .letter aside svg{display:block;transform:rotate(-3deg)}
+html.modern .why .letter aside:nth-of-type(2) svg{transform:rotate(2deg)}
+html.modern .why .letter aside span{display:block;margin-top:10px;font-size:var(--fs-md);line-height:var(--lh-body);color:var(--sub)}
+html.modern .why .letter .signed{grid-row:7;font-size:var(--fs-h3);font-weight:600;margin:0 0 24px}
+/* Career: the train map */
+html.modern .hero .transit{grid-column:1/-1;grid-row:4;padding:36px 0 0!important;margin:0!important;border:0!important;min-width:0}
+html.modern .hero:has(.transit) .seats{grid-row:5}
+html.modern .hero:has(.transit) .roles{grid-row:6}
+/* Under the hood: the site pulled apart */
+html.modern .exploded{display:grid;gap:4px}
+html.modern .exploded>div{padding:0 0 58px}
+html.modern .exploded button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;grid-template-columns:min(56%,260px) minmax(0,1fr);align-items:center;gap:28px;width:100%;height:58px;z-index:calc(9 - var(--i));color:var(--ink);font:600 var(--fs-lg)/var(--lh-snug) var(--sans)}
+html.modern .exploded button svg{pointer-events:none;width:100%;height:auto;overflow:visible;fill:var(--paper);stroke:var(--accent);stroke-width:1.3;transition:transform .3s var(--ease)}
+html.modern .exploded button .grain{opacity:.3}
+html.modern .exploded button>span{border-bottom:1px solid var(--edge);padding:8px 0}
+html.modern .exploded button[aria-pressed=true]{color:var(--accent)}
+html.modern .exploded button[aria-pressed=true] svg{fill:var(--soft);transform:translateX(16px)}
+html.modern .exploded button[aria-pressed=true]>span{border-color:var(--accent)}
+html.modern .exploded button:focus-visible>span{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+html.modern .exploded>p{margin:0;min-height:4.8em;font-size:var(--fs-lg);line-height:var(--lh-body);color:var(--sub)}
+/* Markets: the sky keeps New York trading hours */
+html.modern[data-sky] :is(.dash-main market-skyline,.land-sky){border-radius:16px;background:radial-gradient(circle at var(--sun-x,50%) var(--sun-y,30%),var(--sun) 0 18px,var(--halo) 19px,transparent 110px),linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+html.modern[data-sky=dawn] :is(.dash-main market-skyline,.land-sky){--sky1:#c9dcf2;--sky2:#ffd9b8;--sun:#ffb36b;--halo:#ffcf9f}
+html.modern[data-sky=day] :is(.dash-main market-skyline,.land-sky){--sky1:#bfe0f5;--sky2:#f3fae9;--sun:#ffe08a;--halo:#fff3c4}
+html.modern[data-sky=dusk] :is(.dash-main market-skyline,.land-sky){--sky1:#8c86c9;--sky2:#ffb48c;--sun:#ff8f5a;--halo:#ffab7a}
+html.modern[data-sky=night] :is(.dash-main market-skyline,.land-sky){--sky1:#0f1631;--sky2:#2d3666;--sun:#f1f0dd;--halo:#3f4a80;--ink:#f2f6f4;--sub:#d5dcf0;--edge:#8f9ac4;--paper:#1a2145;--accent:#cdf2a8;--soft:#2f4a52}
+html.modern[data-home=dark][data-sky=dawn] :is(.dash-main market-skyline,.land-sky){--sky1:#1a2540;--sky2:#6a4a4a;--sun:#ffb36b;--halo:#8f6250}
+html.modern[data-home=dark][data-sky=day] :is(.dash-main market-skyline,.land-sky){--sky1:#16384a;--sky2:#2c5a5e;--sun:#ffe08a;--halo:#5b7f6c}
+html.modern[data-home=dark][data-sky=dusk] :is(.dash-main market-skyline,.land-sky){--sky1:#251f45;--sky2:#7a443c;--sun:#ff9b6a;--halo:#96584a}
+/* Company: engraved like a share certificate */
+html.modern .q-main .lead:has([kind=certificate]){position:relative;padding:44px 300px 44px 44px;margin:20px 0 24px}
+html.modern .q-main .lead [kind=certificate]{position:absolute;inset:0;z-index:0;opacity:.8}
+html.modern .q-main .lead>div{position:relative;z-index:1}
+/* Sports: the heading stands on the floor of the league on show */
+html.modern .s-lead{position:relative;isolation:isolate}
+html.modern .s-lead [kind=floor]{position:absolute;z-index:-1;inset:0 calc(50% - 50vw);opacity:.28;overflow:hidden;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+html.modern[data-home=dark] .s-lead [kind=floor]{opacity:.34}
+/* Teams: felt pennants */
+html.modern body .t .s-team.s-pennant{position:relative;isolation:isolate;box-sizing:border-box;width:100%;max-width:300px;min-height:44px;white-space:normal;line-height:var(--lh-tight);padding:4px 18px 4px 12px;color:var(--letter)!important;font-weight:650;text-decoration:none}
+html.modern .s-pennant:before{content:'';position:absolute;z-index:-1;inset:1px 0;background:repeating-linear-gradient(94deg,transparent 0 3px,rgb(255 255 255/.05) 3px 4px),var(--felt);clip-path:polygon(0 0,100% 27%,100% 73%,0 100%)}
+html.modern[data-home=dark] .s-pennant{filter:drop-shadow(0 0 .8px var(--sub))}
+html.modern .s-pennant:after{content:'';position:absolute;z-index:-1;left:4px;top:5px;bottom:5px;border-left:2px dashed var(--letter);opacity:.6}
+html.modern .s-pennant .s-logo{background:#fffefa;border-radius:50%;padding:3px;box-sizing:border-box;width:28px;height:28px}
+@media(hover:hover){html.modern:not(.motion-off) .s-pennant:hover:before{transform:skewY(-1.5deg);transition:transform .25s}}
+html.modern :is(.s-climb,.s-quilt){margin:8px 0 28px}
+/* Work in progress: a pegboard. Dashed outlines mark what is not there yet. */
+html.modern .nk-wip-cards{padding:44px 28px 36px;border-radius:16px;background:radial-gradient(circle,var(--edge) 2px,transparent 2.6px) 0 0/22px 22px,var(--quiet);gap:44px 28px}
+html.modern .nk-wip-cards>li{position:relative}
+html.modern .nk-wip-cards>li:before{content:'';position:absolute;left:50%;top:-22px;width:16px;height:30px;margin-left:-8px;border:4px solid var(--sub);border-bottom-color:transparent;border-radius:10px;box-sizing:border-box;z-index:2}
+html.modern .nk-wip-cards>.early .nk-wip-card{outline:2px dashed var(--accent);outline-offset:8px;border-radius:16px}
+html.modern .nk-wip-cards>.empty{min-height:220px;border:2px dashed var(--sub);border-radius:16px;display:grid;place-content:center;text-align:center;padding:24px;color:var(--sub);font-size:var(--fs-lg);box-sizing:border-box;background:var(--quiet)}
+/* Editions: the time slider */
+html.modern[data-section=editions] h1{text-shadow:none!important}
+html.modern .time{margin:0 0 40px}
+html.modern[data-section=editions] .tabs button{text-transform:none;letter-spacing:0;min-height:44px}
+html.modern .time .stage{position:relative;aspect-ratio:8/5;border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--quiet)}
+html.modern .time .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+html.modern .time .stage i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--accent)}
+html.modern .time input{width:100%;height:44px;margin:8px 0 0;accent-color:var(--accent);cursor:pointer}
+html.modern .time ol{display:flex;justify-content:space-between;gap:8px;list-style:none;margin:0;padding:0;font-size:var(--fs);color:var(--sub)}
+html.modern .time li[aria-current]{color:var(--accent);font-weight:600}
+}
+@media screen and (max-width:760px){
+html.modern .why>.letter{display:block}
+html.modern .why .letter p{font-size:var(--fs-lg);margin-bottom:16px}
+html.modern .why .letter aside{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;max-width:none;padding:4px 0 4px 14px;margin:0 0 32px}
+html.modern .why .letter aside svg{width:76px;height:auto}
+html.modern .why .letter aside span{margin:0}
+html.modern .q-main .lead:has([kind=certificate]){padding:26px 104px 26px 26px;margin:10px 0 16px}
+html.modern .exploded button{height:52px}
+html.modern .nk-wip-cards{padding:40px 16px 24px}
+}
+@media print{html.modern page-art{display:none}}
+
+html.modern #section-bar #section-more button{text-transform:none!important}

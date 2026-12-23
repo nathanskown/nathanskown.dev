@@ -1,12 +1,12 @@
 (() => {
   if (!document.documentElement.classList.contains('modern')) return;
-  const art=document.querySelector('.games-preview');
-  const canvas=art.querySelector('canvas');
-  const button=art.querySelector('button');
-  const c=canvas.getContext('2d');
+  // One screen per arcade machine; assets/interior.js builds the machines from the page's four links.
+  const button=document.querySelector('.games-preview .motion');
+  const tube={paper:'#120c24',track:['#c7bcff','#3a2f6b'],artist:['#89f6cd','#1c4a45'],dingers:['#ffb18b','#5a2f2a'],tower:['#cdf2a8','#33482f']};
+  let screens=[], c;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const {PI,sin,cos}=Math, tau=2*PI;
-  let phase=.6, tilt=0, aim=0, last=0, frame, visible=false, paused=reduced.matches;
+  let phase=.6, tilt=0, last=0, frame, paused=reduced.matches;
   let paper, ink, label;
   paused ||= NSKN.motion.paused();
 
@@ -70,8 +70,6 @@
     c.restore();
   }
 
-  const choices=[...art.querySelectorAll('.previews button')];
-  let selected=-1;
   function path(points,fill){
     c.beginPath();
     for(const [x,y] of points)c.lineTo(x,y);
@@ -197,72 +195,82 @@
       c.restore();
     }
   }
-  const scenes=[music,dingers,tower];
-  function draw(){
-    const w=canvas.width,h=canvas.height;
-    const scale=Math.min(w/492,h/410);
+  function invaders(t){
+    // Ranks march down the glass while the ship below picks them off, one per clue.
+    const bug=['00100000100','00010001000','00111111100','01101110110','11111111111','10111111101','10100000101','00011011000'];
+    const other=bug.with(6,'00100000100').with(7,'01000000010');
+    const step=Math.floor(t*24), hit=Math.floor(t*8), sway=[0,1,2,3,2,1][step%6]*9-14;
+    c.fillStyle=ink;
+    for(let i=0;i<12;i++){
+      if(i<hit)continue;
+      const x=-168+i%4*92+sway, y=-172+Math.floor(i/4)*72+Math.floor(t*3)*8;
+      (step%2?other:bug).forEach((row,j)=>[...row].forEach((v,k)=>{if(v==='1')c.fillRect(x+k*6,y+j*6,5.4,5.4);}));
+    }
+    const target=-168+hit%4*92+33+sway, shot=t*8%1, ship=target;
+    c.fillRect(ship-34,158,68,18);c.fillRect(ship-22,146,44,14);c.fillRect(ship-6,132,12,16);
+    const top=-172+Math.floor(hit/4)*72+48;
+    if(shot<.8)c.fillRect(ship-3,130-(130-top)*shot/.8,6,20);
+    else for(let k=0;k<8;k++){const a=k*tau/8,r=20+90*(shot-.8);c.fillRect(target+cos(a)*r-4,top-24+sin(a)*r-4,8,8);}
+  }
+  const scenes={track:music,artist:invaders,dingers,tower};
+  function draw(s){
+    const {width:w,height:h}=s.canvas;
+    const scale=Math.min(w/440,h/410);
     if(!scale)return;
+    c=s.context;
+    paper=tube.paper;[ink,label]=tube[s.name];
+    tilt=s.tilt;
     c.resetTransform();
-    c.clearRect(0,0,w,h);
+    c.globalAlpha=1;
+    c.fillStyle=paper;
+    c.fillRect(0,0,w,h);
+    c.save();
     c.translate(w/2,h/2);
     c.scale(scale,scale);
     c.strokeStyle=ink;
     c.lineWidth=3;
     c.lineJoin='round';
-    const position=phase*3/tau, index=Math.floor(position)%3;
-    const t=position%1;
-    if(index!==selected){
-      selected=index;
-      choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-    }
-    const edge=Math.min(t,1-t);
-    if(!paused && !reduced.matches && edge<.055){
-      const fade=sin(edge/.055*PI/2);
-      c.globalAlpha=.32+.68*fade;
-      c.translate((t<.5?1:-1)*76*(1-fade),0);
-    }
-    scenes[index](t);
-    c.globalAlpha=1;
-  }
-  function resize(){
-    const css=getComputedStyle(art);
-    [paper,ink,label]=['--paper','--accent','--soft'].map(key=>css.getPropertyValue(key).trim());
-    const ratio=Math.min(devicePixelRatio,2);
-    canvas.width=Math.round(canvas.clientWidth*ratio);
-    canvas.height=Math.round(canvas.clientHeight*ratio);
-    draw();
+    c.textAlign='left';
+    scenes[s.name]((phase/tau+s.shift)%1);
+    c.restore();
   }
   function tick(now){
     if(now-last>=1000/30){
-      phase=(phase+Math.min(now-last,80)*tau/12000)%tau;
-      tilt+=(aim-tilt)*.09;
-      draw();
+      phase=(phase+Math.min(now-last,80)*tau/9000)%(tau*60);
       last=now;
+      for(const s of screens)if(s.visible){s.tilt+=(s.aim-s.tilt)*.09;draw(s);}
     }
     frame=requestAnimationFrame(tick);
   }
   function sync(){
     cancelAnimationFrame(frame);
     button.setAttribute('aria-label',paused?'Play motion':'Pause motion');
-    if(visible && !paused && !document.hidden)frame=requestAnimationFrame(tick);
+    document.documentElement.classList.toggle('motion-off',paused);
+    if(screens.some(s=>s.visible)&&!paused&&!document.hidden)frame=requestAnimationFrame(tick);
   }
-  choices.forEach((choice,i)=>choice.onclick=()=>{
-    phase=(i+.35)*tau/3;
-    paused=true;
-    draw();
-    sync();
-  });
   button.onclick=()=>{
     paused=!paused;
     NSKN.motion.set(paused);
   };
-  NSKN.motion.on(off=>{if(off||!reduced.matches)paused=off;draw();sync()});
-  canvas.onpointermove=e=>{aim=2*e.offsetX/canvas.clientWidth-1};
-  canvas.onpointerleave=()=>{aim=0};
-  reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;draw();sync()});
-  window.addEventListener('nskn-theme',resize);
+  NSKN.motion.on(off=>{if(off||!reduced.matches)paused=off;sync()});
+  reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;sync()});
   document.addEventListener('visibilitychange',sync);
-  new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(art);
-  sync();
+  const size=new ResizeObserver(list=>list.forEach(({target})=>{
+    const s=screens.find(x=>x.canvas===target), ratio=Math.min(devicePixelRatio,2);
+    target.width=Math.round(target.clientWidth*ratio);
+    target.height=Math.round(target.clientHeight*ratio);
+    draw(s);
+  }));
+  const view=new IntersectionObserver(list=>{for(const e of list)screens.find(s=>s.canvas===e.target).visible=e.isIntersecting;sync();});
+  const plug=()=>{
+    screens=[...document.querySelectorAll('.arcade [data-game]')].map((tile,i)=>{
+      const canvas=tile.querySelector('canvas'), s={canvas,context:canvas.getContext('2d'),name:['track','artist','dingers','tower'][i],shift:[0,0,.2,.1][i],tilt:0,aim:0,visible:false};
+      tile.onpointermove=e=>{const b=tile.getBoundingClientRect();s.aim=2*(e.clientX-b.left)/b.width-1;};
+      tile.onpointerleave=()=>{s.aim=0;};
+      return s;
+    });
+    for(const s of screens){size.observe(s.canvas);view.observe(s.canvas);}
+    sync();
+  };
+  if(document.querySelector('.arcade [data-game]'))plug();else addEventListener('nskn-arcade',plug,{once:true});
 })();

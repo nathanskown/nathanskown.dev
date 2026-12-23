@@ -12,7 +12,7 @@ customElements.define('market-skyline', class extends HTMLElement {
       button:before{content:'';border-inline:2px solid;width:6px;height:14px}
       button[aria-label="Play motion"]:before{width:0;height:0;border:7px solid transparent;border-left:12px solid currentColor;border-right:0;margin-left:3px}
       @media(max-width:760px){button{right:-6px;bottom:-10px;border-color:transparent;background:none}}
-    </style><canvas aria-hidden="true"></canvas><button type="button"></button>`;
+    </style><canvas aria-hidden="true"></canvas><button type="button" part="pause"></button>`;
     const canvas = shadow.querySelector('canvas');
     const button = shadow.querySelector('button');
     const c = canvas.getContext('2d');
@@ -29,7 +29,49 @@ customElements.define('market-skyline', class extends HTMLElement {
       c.fill();
       c.stroke();
     }
+    // Landing page: a whole city, edge to edge. The tower nearest the chosen page rises.
+    const wide=this.hasAttribute('wide');
+    let lift=0,raise=0,spot=0;
+    function city(){
+      const scale=canvas.width<1100?canvas.width/620:Math.max(canvas.width/1500,canvas.height/620);
+      const W=canvas.width/scale,H=canvas.height/scale,small=canvas.clientWidth<600;
+      c.resetTransform();
+      c.clearRect(0,0,canvas.width,canvas.height);
+      c.scale(scale,scale);
+      c.strokeStyle=ink;
+      c.lineWidth=Math.max(1.2,1/scale);
+      c.lineJoin='round';
+      const at=spot*W;
+      for(let s=0;s<13;s++){
+        const y=H-118+s*14;
+        for(let d=-1+s%2;d*32<W+40;d+=2){
+          const x=d*32+tilt*(s-6)*1.6,u=x/W;
+          // Low on the left, where the title stands; the downtown is on the right.
+          const town=small?.5+.5*Math.sin(u*Math.PI):.1+.9/(1+Math.exp(-(u-.5)*11));
+          const crest=Math.sin(d*.71+s*.93-phase);
+          const block=.5+.5*Math.sin(d*12.9898+s*78.233);
+          const near=lift*Math.exp(-(((x-at)/72)**2)-((s-7)/3.2)**2);
+          const height=26+town*H*(small?.26:.4)*(.3+.7*block)*(1-.045*Math.abs(s-5))+16*crest*(.4+town)+near*H*.3;
+          const top=y-height;
+          face(paper,[x-28,y],[x,y+12],[x,top+12],[x-28,top]);
+          face(ink,[x,y+12],[x+28,y],[x+28,top],[x,top+12]);
+          face(crest>.62||near>.5?soft:paper,[x-28,top],[x,top-12],[x+28,top],[x,top+12]);
+          c.beginPath();
+          for(let floor=7;floor<height-2;floor+=7){
+            c.moveTo(x-28,y-floor);
+            c.lineTo(x,y+12-floor);
+          }
+          c.stroke();
+        }
+      }
+    }
+    this.point=u=>{   // 0 to 1 across the page, or null to let the tower settle
+      raise=u===null?0:1;
+      if(u!==null)spot=u;
+      if(paused||reduced.matches){lift=raise;tilt=0;draw();}
+    };
     function draw(){
+      if(wide)return city();
       const w=canvas.width,h=canvas.height;
       const scale=Math.min(w/554,h/364);
       if(!scale) return;
@@ -71,6 +113,7 @@ customElements.define('market-skyline', class extends HTMLElement {
       if(now-last>=1000/30){
         phase=(phase+Math.min(now-last,80)*Math.PI/6000)%(2*Math.PI);
         tilt+=(aim-tilt)*.09;
+        lift+=(raise-lift)*.12;
         draw();
         last=now;
       }

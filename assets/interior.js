@@ -29,9 +29,9 @@
   // It sits outside the renderer's tree, so a data refresh never rebuilds it. Its search opens the site search (assets/search.js).
   function bar(after){
     const pages={
-      finance:['Search stocks, teams and pages',[['','Overview'],['quote/','Quotes'],['ir/','IR view'],['earnings/','Earnings'],['macro/','Macro'],['screener/','Screener']],
+      finance:['Search stocks, teams and pages',[['overview/','Overview'],['quote/','Quotes'],['ir/','IR view'],['earnings/','Earnings'],['macro/','Macro'],['screener/','Screener']],
         [['digest/','Digest'],['headlines/','Headlines'],['wire/','Wire'],['ownership/','Ownership'],['fed/','Fed'],['index-calendar/','Index dates'],['notes/','Notes']]],
-      sports:['Search teams, stocks and pages',[['','Scores'],['teams/','Teams'],['simulator/','Simulator'],['odds/','Playoff odds'],['injuries/','Injuries'],['schedule-strength/','Schedule']],
+      sports:['Search teams, stocks and pages',[['scores/','Scores'],['teams/','Teams'],['simulator/','Simulator'],['odds/','Playoff odds'],['injuries/','Injuries'],['schedule-strength/','Schedule']],
         [['luck-watch/','Luck'],['track-record/','Track record'],['methodology/','Method'],['model-history/','Model history']]],
       music:['',[['','Overview'],['track/','Guess the track'],['artist/','Guess the artist'],['/wip/dingers/','Dingers'],['/wip/zombie-tower/','Zombie Tower']],[['leaderboard/','Leaderboard']]]
     }[section];
@@ -205,6 +205,23 @@ if (document.documentElement.classList.contains('modern')) {
       // Story first, then the projects, then a few figures.
       const main=document.querySelector('main');
       for(const id of ['why','split','map','numbers','trust','story']) main.append(document.getElementById(id));
+      // It reads as a letter. Each paragraph gets a small sketch and a short aside in the margin.
+      const letter=document.querySelector('#why .why>div:last-child');
+      const notes=[
+        ['Investor relations by day. Sports the rest of the time.','<path d="M8 74h104M14 66l18-22 15 10 20-31 14 12 22-24"/><path d="M95 8l9 2-2 9"/><circle cx="32" cy="44" r="3"/><circle cx="67" cy="23" r="3"/>'],
+        ['I decide what gets built. Nothing goes live until I have looked at it.','<path d="M22 6l70 1-1 72-70-1zM36 25l5 6 9-12M58 26l22-1M36 45l5 6 9-12M58 46l19-1M36 65l5 6 9-12"/><path d="M58 66l10-1" stroke-dasharray="2 4"/>'],
+        ['The answer comes quickly. Checking it is the job.','<circle cx="50" cy="35" r="26"/><path d="M69 54l27 27M39 33c1-13 23-13 22 0 0 8-10 8-10 15M51 55v1"/>']
+      ];
+      letter.classList.add('letter');
+      letter.querySelectorAll('p').forEach((p,i)=>{
+        const note=document.createElement('aside');
+        note.innerHTML='<svg viewBox="0 0 120 88" width="120" height="88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+notes[i][1]+'</svg><span>'+notes[i][0]+'</span>';
+        p.after(note);
+      });
+      const sign=document.createElement('p');
+      sign.className='signed';
+      sign.textContent='Nathan';
+      letter.append(sign);
     }
     if(section==='career'){
       const hero=document.querySelector('.hero');
@@ -267,23 +284,66 @@ if (document.documentElement.classList.contains('modern')) {
       group.before(art);
       group.after(panels);
       choose(2);
+      // The same path as a train map. Every name and date is read from the timeline further down.
+      const last=text=>text.split('·').pop().trim();
+      const [now,investor,company]=[...list.children];
+      const stations=[...company.querySelectorAll('.sub')].reverse().map(sub=>({line:'co',name:sub.querySelector('h4').textContent.split(',')[0].replace(' Financial Services USA',''),when:last(sub.querySelector('.role').textContent),href:'#'+company.id}));
+      const start=investor.querySelector('.pre').textContent.match(/\w+ – \w+ \d{4}/);
+      if(start) stations.push({line:'iv',name:'Plante Moran, intern',when:start[0],href:'#'+investor.id});
+      stations.push({line:'iv',name:'Plante Moran, analyst',when:last(investor.querySelector(':scope>.role').textContent),href:'#'+investor.id});
+      now.querySelectorAll('.rung .t').forEach((rung,i)=>stations.push({line:'br',name:(i?'':'Alpha IR, ')+(i?rung.firstChild.textContent:rung.firstChild.textContent.toLowerCase()),when:rung.querySelector('small').textContent,href:'#'+now.id}));
+      const map=document.createElement('section');
+      map.className='transit';
+      map.setAttribute('aria-label','My path as a train map');
+      map.innerHTML='<page-art kind="transit"></page-art><p class="art-key"><span><i class="co"></i>Corporate finance</span><span><i class="iv"></i>Investment research</span><span><i class="br"></i>Investor relations</span></p>';
+      map.firstChild.setAttribute('data-v',JSON.stringify(stations));
+      group.before(map);
       hero.querySelector('.by').remove();
       hero.querySelector('.cue').remove();
     }
     if(section==='under-the-hood'){
-      let layers='';
-      for(let i=0;i<24;i++) layers+='<path style="--offset:'+((12-i)*4)+'px" d="M50 '+(102+i*5)+'l196 -89 204 89-204 89Z"/>';
+      // The site pulled apart: one plate per step of the pipeline, in the words of the section below.
+      const stack=document.createElement('div');
+      stack.className='exploded';
+      const plates=document.createElement('div'), told=document.createElement('p');
+      told.setAttribute('aria-live','polite');
+      const parts=[...document.querySelectorAll('.flow>*')].map(step=>({name:step.querySelector('b').textContent.replace(/^\d · /,''),text:step.querySelector('span').textContent.trim()}));
+      parts.forEach((part,i)=>{
+        const plate=document.createElement('button');
+        plate.type='button';
+        plate.style.setProperty('--i',i);
+        plate.innerHTML='<svg viewBox="0 0 260 112" aria-hidden="true"><path d="M4 50L130 4l126 46v10L130 106 4 60Z"/><path d="M4 50l126 46 126-46M130 96v10"/>'+Array.from({length:7},(_,k)=>'<path class="grain" d="M'+(20+k*16)+' '+(56+k*5.8)+'l126-46"/>').join('')+'</svg><span></span>';
+        plate.lastChild.textContent=part.name;
+        plate.onclick=()=>open(i);
+        plates.append(plate);
+      });
+      const open=i=>{
+        [...plates.children].forEach((plate,k)=>plate.setAttribute('aria-pressed',String(k===i)));
+        told.textContent=parts[i].text;
+      };
+      stack.append(plates,told);
+      if(parts.length) open(0);
       const lead=document.querySelector('main .lead');
       const box=document.createElement('div');
       box.className='hood-hero';
       const words=document.createElement('div');
       lead.before(box);
       words.append(document.querySelector('main .kicker'),document.querySelector('main h1'),lead);
-      box.append(words,graphic('layer-study',layers));
+      box.append(words,stack);
       const steps=document.querySelectorAll('.trace li');
       if('IntersectionObserver' in window && !motion.matches && !stopped){
         const seen=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');seen.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'});
         steps.forEach(step=>{step.classList.add('waits');seen.observe(step);});
+      }
+    }
+    if(section==='wip'){
+      const hooks=document.querySelector('.nk-wip-cards');
+      if(hooks){
+        [...hooks.children].forEach(item=>item.classList.toggle('early',/early/i.test(item.querySelector('.nk-wip-status').textContent)));
+        const spare=document.createElement('li');
+        spare.className='empty';
+        spare.textContent='An empty hook for whatever comes next';
+        hooks.append(spare);
       }
     }
     // The section pages share their labels with Classic, which prints them in capitals.
@@ -370,6 +430,28 @@ if (document.documentElement.classList.contains('modern')) {
         }
         heading.before(graphic('game-study '+name,drawing));
       });
+      // The arcade: every game is a machine. assets/games-preview.js plays on its screen.
+      const row=document.querySelector('.tiles');
+      if(row&&hub){
+        const hall=document.createElement('div');
+        hall.className='hall';
+        const hero=document.querySelector('.mx-hero');
+        hero.before(hall);
+        hall.append(hero,row);
+        row.classList.add('arcade');
+        row.querySelectorAll('.tile').forEach((tile,i)=>{
+          const part=(name,html='')=>{const el=document.createElement('span');el.className=name;el.innerHTML=html;return el;};
+          const title=tile.querySelector('.tile-t'), text=tile.querySelector('.tile-d'), go=tile.querySelector('.tile-go');
+          const screen=part('crt','<canvas></canvas>'), deck=part('deck','<i></i><b></b><b></b><b></b>'), front=part('front');
+          for(const el of [screen,deck]) el.setAttribute('aria-hidden','true');
+          tile.dataset.game=i;
+          const coin=go.querySelector('.solid').lastChild;   // the marquee above already names the game
+          coin.nodeValue=/^Practice/.test(coin.nodeValue)?'Practice':'Play';
+          front.append(go,text);
+          tile.replaceChildren(title,screen,deck,front);
+        });
+        dispatchEvent(new Event('nskn-arcade'));
+      }
     }
   });
 }

@@ -243,6 +243,8 @@ def test_malformed_day_retries():
         jobs.earnings({"sp500": ["MU"]})
         out = files["earnings.json"]
         check("2026-12-17" in asked and out["feed"]["ok"] and out["progress"]["reported"] == 1, "the day is asked for again and repaired")
+        bars, sc = out["bars"], out["score"]
+        check(len(bars) == sc["n"] and [b[2] for b in bars].count("beat") == sc["beats"] and all(b[0] == "MU" for b in bars), "one bar per scored report")
         asked.clear()
         jobs.earnings({"sp500": ["MU"]})
         check("2026-12-16" not in asked, "confirmed empty days are not asked for again")
@@ -421,10 +423,35 @@ def test_end_on_quote():
     check(end_on_quote(bars, [10, 11], {"price": None, "time": late}) == (bars, [10, 11]), "no price: the bars stay as they are")
 
 
+def test_pick_grid():
+    """The Track record page draws one square per graded pick: the string must add up to the record beside it."""
+    from pipeline.sports import track
+    import validate_data
+    rows = [{"p": p, "res": r, "err": 0.0} for p, r in ((0.7, 1.0), (0.7, 0.0), (0.3, 0.0), (0.5, 1.0), (0.8, 0.5))]
+    grid, st = "".join(track.mark(r) for r in rows), track.score(rows)
+    check(grid == "101--", "right, wrong, right, toss-up, tie")
+
+    class Log(list):
+        def ok(self, cond, what):
+            if not cond:
+                self.append(what)
+    good, bad = Log(), Log()
+    validate_data.track({"leagues": {"nfl": {"grid": grid, "stats": st}}}, good)
+    validate_data.track({"leagues": {"nfl": {"grid": "111--", "stats": st}}}, bad)
+    check(not good and bad, "a grid that hides a miss is held back")
+    good, bad = Log(), Log()
+    sc = {"n": 2, "beats": 1, "misses": 1}
+    bars = [["AAA", 2.0, "beat", "2026-10-13"], ["BBB", -1.0, "miss", "2026-10-14"]]
+    validate_data.earnings({"score": sc, "bars": bars}, good)
+    validate_data.earnings({"score": sc, "bars": bars[::-1]}, bad)
+    validate_data.earnings({"score": sc, "bars": bars[:1]}, bad)
+    check(not good and len(bad) >= 2, "bars out of order or missing a report are held back")
+
+
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal):
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid):
         t()
     print("all pipeline tests passed")

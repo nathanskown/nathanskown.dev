@@ -73,7 +73,7 @@
 <thead><tr><th scope="col">Team</th><th scope="col">Record</th><th scope="col">{{G.rCol}}</th></tr></thead>
 <tbody>
 <sc-for list="{{G.teams}}" as="r" hint-placeholder-count="5">
-<tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy"><span>{{r.name}}</span></a> <span class="dim">{{r.tag}}</span></th><td>{{r.rec}}</td><td class="dim">{{r.rating}}</td></tr>
+<tr><th scope="row" class="l"><a class="s-team {{r.flag}}" style="{{r.felt}}" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy"><span>{{r.name}}</span></a> <span class="dim">{{r.tag}}</span></th><td>{{r.rec}}</td><td class="dim">{{r.rating}}</td></tr>
 </sc-for>
 </tbody>
 </table>
@@ -125,7 +125,16 @@ class Component extends DCLogic {
     var row = function (k, t) {
       var st = (S.standings[k] || {})[t.id], m = S.models[k], mt = m && m.teams ? m.teams[t.id] : null;
       var ok = mt && (mt.gp >= (m.minGp || 0) || mt.prior !== undefined);
-      return { name: t.short && k.indexOf('ncaa') === 0 ? t.loc || t.short : t.name, href: SD.teamHref(k, t.id), logo: t.logo || '', tag: q ? SD.LEAGUES[k].short : '',
+      // each team flies as a pennant in its own color; the lettering turns dark on a light one
+      var felt = '', hex = String(t.color || '').replace('#', '');
+      if (document.documentElement.classList.contains('modern')) {
+        if (!/^[0-9a-f]{6}$/i.test(hex)) hex = '4a4f57';
+        var lum = [0, 2, 4].map(function (i) { var c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+        var L0 = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2];
+        // written as rgb() because the page renderer swaps some hex colors for theme colors
+        felt = '--felt: rgb(' + [0, 2, 4].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }).join(' ') + '); --letter: ' + (1.05 / (L0 + 0.05) >= 4.6 ? 'rgb(255 254 250)' : 'rgb(17 20 24)');
+      }
+      return { flag: felt ? 's-pennant' : '', felt: felt, name: t.short && k.indexOf('ncaa') === 0 ? t.loc || t.short : t.name, href: SD.teamHref(k, t.id), logo: t.logo || '', tag: q ? SD.LEAGUES[k].short : '',
         rec: st ? (st.overall || [st.w, st.l].join('-')) : '', rating: ok ? (mt.rating > 0 ? '+' : '') + mt.rating.toFixed(1) : '' };
     };
     var groups = [];

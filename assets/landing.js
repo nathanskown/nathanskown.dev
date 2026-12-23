@@ -553,7 +553,7 @@
         };
         var one = tk2.map(function (t) {
           var up = (t.pct || 0) >= 0, dp = t.price < 10 ? 4 : 2;
-          return (t.id === firstOther ? '<span class="nk-tk"><b>LATEST ›</b></span>' : '') + '<a class="nk-tk' + (up ? '' : ' nk-dn') + '" href="/finance/"><b>' + esc(NAMES[t.id] || t.name) + '</b> ' +
+          return (t.id === firstOther ? '<span class="nk-tk"><b>LATEST ›</b></span>' : '') + '<a class="nk-tk' + (up ? '' : ' nk-dn') + '" href="/finance/overview/"><b>' + esc(NAMES[t.id] || t.name) + '</b> ' +
             (t.id === 'tnx' ? t.price.toFixed(2) + '%' : t.price.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })) +
             ' <span>' + chgTxt(t, up, false) + '</span>' + tAt(t) + '</a>';
         }).join('');
@@ -641,7 +641,7 @@
         var right = g.state === 'in' ? '<span class="nk-live">' + esc(g.detail) + '</span>' : g.state === 'pre' ? esc(when(g.at)) : 'FINAL';
         return '<dd class="nk-ln"><a class="' + (g.mine ? 'nk-mine' : '') + '" href="/sports/game/?lg=' + g.L[2] + '&amp;id=' + encodeURIComponent(g.id) + '"><span>' + left + '</span><span>' + right + '</span></a></dd>';
       }).join('') : '<dd class="nk-now-note">' + (failed ? 'Scores are unavailable right now.' : 'No games in the next day and a half.') + '</dd>')
-        + '<dd class="nk-ln"><a class="nk-now-more" href="/sports/"><span>All scores &amp; schedules</span><span>›</span></a></dd>';
+        + '<dd class="nk-ln"><a class="nk-now-more" href="/sports/scores/"><span>All scores &amp; schedules</span><span>›</span></a></dd>';
       render();
     });
   })();

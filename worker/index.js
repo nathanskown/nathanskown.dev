@@ -156,6 +156,9 @@ export function canonicalRedirect(url) {
 
 // Ticker pages have one address, ?sym=AAPL. Older links used ?ticker= or ?s=.
 export function tickerAddress(url) {
+  // the scores page moved from /sports/ to /sports/scores/; links to one league or day keep working
+  if (url.pathname === "/sports/" && url.searchParams.has("lg"))
+    return new Response(null, { status: 301, headers: { location: "/sports/scores/" + url.search, "cache-control": "public, max-age=3600" } });
   if (!/^\/finance\/(?:ir|quote|ownership)\/$/.test(url.pathname) || url.searchParams.has("sym")) return null;
   const old = url.searchParams.has("ticker") ? "ticker" : url.searchParams.has("s") ? "s" : null;
   if (!old) return null;

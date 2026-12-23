@@ -163,6 +163,11 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="font-size:var(--fs); color: #A87933; margin-top: 4px">S&amp;P 500 reports per week{{weeksKey}}</div>
 </div>
 </section>
+<sc-if value="{{bars}}" hint-placeholder-val="{{ false }}">
+<section class="modern-only e-bars" aria-label="Every report this season">
+<page-art kind="barcode" data-v="{{bars}}" data-label="{{barsAlt}}" data-hint="{{barsHint}}"></page-art>
+</section>
+</sc-if>
 
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #3D2C13; padding-bottom: 10px">
 <div><div class="f-kicker">PART 1</div><h2 style="margin: 2px 0 0; font-size: var(--fs-h2,22px); font-weight: 600; color: #FFD89D">Key themes from reported companies</h2><div style="color: #A87933; font-size:var(--fs); margin-top: 2px">Scorecard, beat rates by sector, guidance and the biggest reports so far</div></div>
@@ -422,6 +427,8 @@ class Component extends DCLogic {
       seasonTitle: (season.label ? season.label + ' ' : '') + 'Earnings Season',
       liveTag: F.updated(E.updated), title: (season.label || '') + ' earnings season', subtitle: subtitle,
       progressText: (P.reported || 0) + ' of ' + (P.total || 500) + ' · ' + Math.round(pct) + '%', progressBar: 'width: ' + pct.toFixed(1) + '%; height: 8px; background: #FFB84D;',
+      bars: (E.bars || []).length ? JSON.stringify(E.bars) : '', barsAlt: (E.bars || []).length + ' S&P 500 reports in the order they came in: ' + S.beats + ' beat, ' + (S.inline || 0) + ' in line, ' + (S.misses || 0) + ' missed. Use the arrow keys to step through them.',
+      barsHint: 'One bar per S&P 500 report, in the order they came in. Up beat the estimate, down missed it, and taller means a bigger surprise. Source: Nasdaq.',
       weeks: weeks, weeksAria: weeksAria, weeksKey: weeksKey, score: score, sectorRows: sectorRows, themes: themes, raised: TH.raised === undefined ? '—' : String(TH.raised), hasGuide: !!(TH.raised || TH.lowered), noGuide: TH.raised === 0 && TH.lowered === 0,
       // "small samples" only while fewer than half the reporters are in
       sampleNote: (function () { var n = 0; (E.sectors || []).forEach(function (s) { n += s.n || 0; }); return n < 250 ? ' · small samples early in the season' : ''; })(), lowered: TH.lowered === undefined ? '—' : String(TH.lowered),

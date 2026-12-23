@@ -20,9 +20,9 @@ const phone = width < 760;
 
 const TEAMS = ["lions", "pistons", "red-wings", "tigers", "msu-football", "msu-basketball", "msu-hockey"];
 const LEAGUES = { nfl: "football/nfl", nhl: "hockey/nhl", nba: "basketball/nba", mlb: "baseball/mlb", ncaab: "basketball/mens-college-basketball" };
-const PAGES = ["/", "/finance/", "/finance/digest/", "/finance/headlines/", "/finance/wire/", "/finance/quote/", "/finance/quote/?sym=AAPL",
+const PAGES = ["/", "/finance/", "/finance/overview/", "/finance/digest/", "/finance/headlines/", "/finance/wire/", "/finance/quote/", "/finance/quote/?sym=AAPL",
   "/finance/quote/?sym=%5EGSPC&range=1Y", "/finance/ir/?sym=AAPL", "/finance/ownership/?sym=AAPL", "/finance/index-calendar/", "/finance/notes/",
-  "/finance/earnings/", "/finance/macro/", "/finance/screener/", "/finance/fed/", "/sports/", "/sports/teams/", "/sports/teams/?lg=nfl",
+  "/finance/earnings/", "/finance/macro/", "/finance/screener/", "/finance/fed/", "/sports/", "/sports/scores/", "/sports/teams/", "/sports/teams/?lg=nfl",
   "/sports/odds/", "/sports/simulator/", "/sports/injuries/", "/sports/luck-watch/", "/sports/schedule-strength/", "/sports/track-record/",
   "/sports/methodology/", "/sports/model-history/", ...TEAMS.map((t) => `/sports/team/${t}/`), "/sports/team/?lg=ncaab&id=2011", "/sports/game/",
   "/under-the-hood/", "/music/", "/music/track/", "/music/artist/", "/music/leaderboard/", "/editions/", "/about/", "/career/", "/status/", "/wip/", "/404"];

@@ -138,6 +138,12 @@ def earnings(d, c):
     pr = d.get("progress") or {}
     if finite(pr.get("reported")) and finite(pr.get("total")):
         c.ok(pr["reported"] <= pr["total"], "more S&P 500 reports than companies")
+    bars = d.get("bars")
+    if bars is not None:   # one row per scored report, in date order, that adds up to the scorecard
+        got = [b[2] for b in bars]
+        c.ok(len(bars) == (sc.get("n") or 0) and got.count("beat") == sc.get("beats") and got.count("miss") == sc.get("misses"), "earnings bars do not match the scorecard")
+        c.ok([b[3] for b in bars] == sorted(b[3] for b in bars), "earnings bars are out of date order")
+        c.ok(all(b[1] is None or finite(b[1]) for b in bars), "earnings bar with a bad surprise")
 
 
 def digest(d, c):
@@ -298,6 +304,10 @@ def track(d, c):
     if a.get("n"):
         c.ok(a.get("hits", 0) <= a.get("decided", a["n"]) <= a["n"], "track record counts do not tie")
         c.ok(0 <= a.get("brier", 0) <= 1, f"Brier score {a.get('brier')}")
+    for lg, e in (d.get("leagues") or {}).items():
+        g, st = e.get("grid"), e.get("stats") or {}
+        if g is not None:   # the page draws one square per pick: the squares must be the picks that were counted
+            c.ok(len(g) == st.get("n", 0) and g.count("1") == st.get("hits", 0) and len(g.replace("-", "")) == st.get("decided", 0), f"{lg} pick grid does not match its record")
 
 
 def evolution(d, c):

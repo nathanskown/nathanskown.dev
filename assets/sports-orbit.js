@@ -11,7 +11,7 @@ customElements.define('sports-orbit', class extends HTMLElement {
       button:before{content:'';border-inline:2px solid;width:6px;height:14px}
       button[aria-label="Play motion"]:before{width:0;height:0;border:7px solid transparent;border-left:12px solid currentColor;border-right:0;margin-left:3px}
       @media(max-width:760px){button{right:-6px;bottom:-14px;border-color:transparent;background:none}}
-    </style><canvas aria-hidden="true"></canvas><button type="button"></button>`;
+    </style><canvas aria-hidden="true"></canvas><button type="button" part="pause"></button>`;
     const canvas = shadow.querySelector('canvas');
     const button = shadow.querySelector('button');
     const c = canvas.getContext('2d');
@@ -35,7 +35,8 @@ customElements.define('sports-orbit', class extends HTMLElement {
       return [-1,0,1].map(s=>p.map((v,k)=>v+s*.065*cross[k]+Math.abs(s)*.034*d[k]/len));
     });
     const curve=Array.from({length:433},(_,i)=>seam(tau*i/432));
-    function draw(){
+    let ball=-1;
+    const draw=()=>{
       const w=canvas.width,h=canvas.height,scale=Math.min(w/566,h/356);
       if(!scale)return;
       c.resetTransform();
@@ -204,6 +205,7 @@ customElements.define('sports-orbit', class extends HTMLElement {
       // Flip edge-on at each change while the orbital track keeps moving.
       const turn=phase*3/tau;
       const type=Math.round(turn)%3;
+      if(type!==ball){ball=type;this.dispatchEvent(new CustomEvent('ball',{detail:type}));}
       const distance=Math.abs(turn-Math.round(turn));
       const flip=Math.max(0,(distance-.4)*10);
       c.save();
@@ -219,7 +221,7 @@ customElements.define('sports-orbit', class extends HTMLElement {
       c.strokeStyle=ink;
       tracks(0);
       if(sin(orbit)>=0)satellite();
-    }
+    };
     const resize=()=>{
       const css=getComputedStyle(this);
       [paper,ink]=['--paper','--accent'].map(key=>css.getPropertyValue(key).trim());

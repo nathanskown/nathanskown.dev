@@ -120,6 +120,13 @@ def _result(hs, as_):
     return 1.0 if hs > as_ else (0.0 if hs < as_ else 0.5)
 
 
+def mark(r):
+    """1 right, 0 wrong, - for a tie or a toss-up: the same rule score() counts by."""
+    if r["res"] == 0.5 or abs(r["p"] - 0.5) < FLIP:
+        return "-"
+    return "1" if (r["p"] >= 0.5) == (r["res"] == 1.0) else "0"
+
+
 def score(rows):
     """rows: dicts with p (home win prob), res (1/0/0.5) and err (actual margin minus projected)."""
     n = len(rows)
@@ -302,6 +309,7 @@ def summarize(now=None):
                  "pending": pending[:PENDING],
                  "recent": [{k: r[k] for k in ("id", "d", "h", "a", "hs", "as", "p", "m", "n")} for r in rows[-RECENT:][::-1]],
                  "firstLogged": min((p.get("s") for p in picks.values() if p.get("s")), default=None),
+                 "grid": "".join(mark(r) for r in rows),     # one character per graded pick, oldest first
                  "stats": score(rows)}
         past = []
         for f in sorted(glob.glob(str(DATA / "track" / f"_picks_{lg}_*.json"))):      # archived seasons

@@ -50,7 +50,8 @@ window.NSKN = (() => {
     ['/career/','Career','resume cv experience work jobs'],
     ['/career/#case','IR case study','example ownership shift management questions'],
     ['/career/#contact','Contact','email message get in touch'],
-    ['/finance/','Markets','market dashboard overview stocks indexes futures'],
+    ['/finance/','Markets','market pages'],
+    ['/finance/overview/','Market overview','market dashboard overview stocks indexes futures'],
     ['/finance/quote/','Quotes','stock price chart company'],
     ['/finance/ir/','IR view','investor relations holders who owns tear sheet'],
     ['/finance/ownership/','Ownership','13f holders institutions funds'],
@@ -63,7 +64,8 @@ window.NSKN = (() => {
     ['/finance/fed/','Fed watch','fomc interest rate decision'],
     ['/finance/index-calendar/','Index dates','rebalance russell msci s&p calendar'],
     ['/finance/notes/','Data notes','monthly'],
-    ['/sports/','Scores','sports games today'],
+    ['/sports/','Sports','sports pages'],
+    ['/sports/scores/','Scores','sports games today'],
     ['/sports/teams/','Teams','standings records'],
     ['/sports/simulator/','Matchup simulator','sim win probability'],
     ['/sports/odds/','Playoff odds','playoffs chances title'],
@@ -239,6 +241,7 @@ window.NSKN = (() => {
   }
   window.addEventListener('pagehide',()=>{
     if(!/^\/(finance|sports|music)\//.test(location.pathname)) return;
+    if(/^\/(finance|sports|music)\/$/.test(location.pathname)) return;   // the pages where a visitor picks a page
     const q=new URL(location.href).searchParams,keep=new URLSearchParams();
     for(const k of ['sym','lg','id']) if(q.get(k)) keep.set(k,q.get(k));
     const known=pages.find(p=>p[0]===location.pathname),sym=(q.get('sym')||'').toUpperCase();

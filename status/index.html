@@ -71,17 +71,20 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=818f412b">
-<script src="/assets/appearance.js?v=e2833811"></script>
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
 </head>
 <body>
-<script src="/assets/interior.js?v=8830c3f4"></script>
+<script src="/assets/interior.js?v=1c747ade"></script>
+<script src="/assets/page-art.js?v=8c94c8a7"></script>
 <a class="skip" href="#main">Skip to content</a>
 <div class="bar" role="region" aria-label="System clock"><a href="/">1-NSKN</a><span>System status</span><span style="flex:1"></span><span id="now"></span></div>
 <main id="main">
 <h1>SYSTEM STATUS</h1>
 <p class="lead" id="lead">Checking every feed…</p>
+
+<section class="modern-only" aria-label="Scheduled jobs at a glance"><page-art id="pulse" kind="pulse"></page-art><p class="art-key">Each line is one scheduled job. A healthy job beats; a late or failing one goes flat.</p></section>
 
 <section aria-labelledby="h-live">
 <h2 id="h-live">Live APIs (checked from your browser just now)</h2>
@@ -307,6 +310,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     $('jobs').innerHTML = rows.join('');
     reach(fed);
     done('jobs', kinds);
+    $('pulse').setAttribute('data-v', JSON.stringify([].map.call($('jobs').rows, function (r, i) { return { n: r.cells[0].firstChild.textContent, s: r.cells[1].textContent, kind: kinds[i] === 'bad' || kinds[i] === 'warn' ? 'bad' : 'ok' }; })));
   });
 
   // 2b) publishing gate: it runs after every data refresh, so it should never be more than a day old
