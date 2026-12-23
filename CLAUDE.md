@@ -144,9 +144,9 @@ On the site **or anywhere in the public repo** (including commit messages):
 - **Employer confidential info**: nothing non-public from the owner's investor-relations work.
 
 ## Betting lines
-Sportsbook lines **may** be shown when they're labeled with the source and the time, never as a tip or "best bet".
-Today closing prices are used only to grade the sports model (track record page). Under the Hood says so ("no lines
-are shown as tips or picks"); keep that sentence true if lines are ever shown on a page.
+**Never show betting lines or anything worked out from them** (owner's rule, Dec 23, 2026): no lines, totals, market-implied
+chances, over/under inputs, closing-price comparisons, units or returns, on any page. Win chances, margins, totals and ranges
+from the house model are fine. The pipeline may still keep closing prices internally; pages must not load or mention them.
 
 ## Shipping
 - Never push, merge or deploy without the owner's explicit "yes" for that specific change. Use `/ship`.

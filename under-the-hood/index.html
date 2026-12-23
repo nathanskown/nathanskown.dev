@@ -140,7 +140,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <div class="step"><b>4 · Edge</b><span>Files are served from Cloudflare's network. A small server answers live requests: any US ticker, live scoreboards, the music leaderboard.</span></div>
 <div class="step"><b>5 · Your browser</b><span>Pages draw charts, odds and projections from those files. Times show in your own time zone.</span><span class="live" id="flowNow"></span></div>
 </div>
-<p class="note">No paid data and no scraping of pages whose terms forbid it. Sportsbook prices are used in three places: five seasons of NFL closing lines set the model’s NFL home edge, closing prices are the benchmark the model is graded against on the track record page, and game pages show a separate market-informed chance (the sportsbook line ESPN lists, with its time) next to the house forecast, which never uses it. No lines are shown as tips or picks. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
+<p class="note">No paid data and no scraping of pages whose terms forbid it. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
 </div>
 </section>
 
@@ -152,8 +152,8 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <div class="two">
 <div><svg class="cal" id="cal" viewBox="0 0 560 250" role="img" aria-label="Calibration chart"></svg>
 <p class="note">Calibration: when the model gave a team a given chance, how often that team actually won. A well-calibrated model sits on the diagonal. Small buckets are noisy.</p></div>
-<div class="wrap" tabindex="0"><table><caption class="note" style="caption-side:bottom;text-align:left">Settings are fit on past seasons and kept only if they beat the simple version on later seasons the fit never saw. "Held-out games" are the games in those unseen test seasons. "Better than simple" is how much lower the prediction error (log loss) was on them than a plain rating with no tuning. "vs. closing market" compares the same error with sportsbook closing prices over the seasons shown on hover: a positive number means the market was more accurate.<span id="fitSum"></span> The two columns use different games: held-out games include many with no sportsbook line (lopsided and small-school college games, which are easier to call), while the market column uses only games that had a closing line. That is how a league can score well on "Better than simple" and still trail the market.</caption>
-<thead><tr><th scope="col">League</th><th scope="col" class="r">Fit on</th><th scope="col" class="r">Held-out games</th><th scope="col" class="r">Better than simple</th><th scope="col" class="r">vs. closing market</th></tr></thead><tbody id="fit"></tbody></table></div>
+<div class="wrap" tabindex="0"><table><caption class="note" style="caption-side:bottom;text-align:left">Settings are fit on past seasons and kept only if they beat the simple version on later seasons the fit never saw. "Held-out games" are the games in those unseen test seasons. "Better than simple" is how much lower the prediction error (log loss) was on them than a plain rating with no tuning.</caption>
+<thead><tr><th scope="col">League</th><th scope="col" class="r">Fit on</th><th scope="col" class="r">Held-out games</th><th scope="col" class="r">Better than simple</th></tr></thead><tbody id="fit"></tbody></table></div>
 </div>
 <p class="note"><a href="/sports/track-record/">Full track record</a> · <a href="/sports/methodology/">How the model works</a></p>
 </div>
@@ -175,14 +175,13 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <tr><th scope="row">Kalshi</th><td>Prediction-market odds on Fed, inflation and recession outcomes; NFL player-prop prices used only to grade projections. Marked paused on the page, with the date of the last reading, when Kalshi stops answering</td><td>hourly</td></tr>
 <tr><th scope="row">OpenFIGI</th><td>Matching 13F CUSIPs to tickers</td><td>when new CUSIPs appear</td></tr>
 <tr><th scope="row">iShares, Wikipedia</th><td>Index membership lists (S&amp;P 500/400/600, Russell)</td><td>daily</td></tr>
-<tr><th scope="row">ESPN public API</th><td>Scores, schedules, standings, injuries, box scores; the sportsbook line it lists on each upcoming game, for the market-informed chance on game pages</td><td>live · hourly</td></tr>
+<tr><th scope="row">ESPN public API</th><td>Scores, schedules, standings, injuries, box scores</td><td>live · hourly</td></tr>
 <tr><th scope="row">MLB Stats API</th><td>Probable starting pitchers and pitching lines</td><td>daily in season</td></tr>
 <tr><th scope="row">NHL API</th><td>NHL skater box scores (shots, goals, ice time) and goalie saves for player projections and their record; the remaining NHL schedule for playoff odds</td><td>hourly in season</td></tr>
 <tr><th scope="row">MoneyPuck</th><td>NHL expected goals</td><td>daily in season</td></tr>
 <tr><th scope="row">CollegeFootballData</th><td>College football results, when its key is set (otherwise ESPN)</td><td>hourly in season</td></tr>
-<tr><th scope="row">The Odds API · SportsGameOdds</th><td>Closing sportsbook prices: the benchmark the model is graded against on the track record page; never shown as tips or picks</td><td>daily in season</td></tr>
 <tr><th scope="row">Open-Meteo</th><td>Game-day weather for outdoor NFL games (wind, cold, rain)</td><td>daily in season</td></tr>
-<tr><th scope="row">nflverse</th><td>NFL results back to 1999, play-by-play efficiency (EPA) behind the team and quarterback ratings, and closing lines (used to set the home edge and test the model)</td><td>seasonal</td></tr>
+<tr><th scope="row">nflverse</th><td>NFL results back to 1999, play-by-play efficiency (EPA) behind the team and quarterback ratings</td><td>seasonal</td></tr>
 <tr><th scope="row">Deezer · Last.fm · MusicBrainz</th><td>Song previews, artist catalog and tags, release dates and countries</td><td>on play · weekly</td></tr>
 </tbody></table></div>
 </section>
@@ -276,7 +275,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     var c = [
       ['Graded through', thru, fmt(a.decided) + ' of ' + fmt(a.n) + ' forecasts had a clear favorite and a winner (ties and near-50/50 calls are left out of win %)'],
       ['Picked the winner', pc(a.acc), 'home team won ' + pc(a.homeRate) + mixNote(T.leagues || {}, a.n)],
-      ['Brier score', a.brier.toFixed(3).replace(/^0/, ''), 'coin flip .250' + (typeof a.homeBrier === 'number' ? ' · always-home ' + a.homeBrier.toFixed(3).replace(/^0/, '') : '') + ' · lower is better · closing market: see the table below'],
+      ['Brier score', a.brier.toFixed(3).replace(/^0/, ''), 'coin flip .250' + (typeof a.homeBrier === 'number' ? ' · always-home ' + a.homeBrier.toFixed(3).replace(/^0/, '') : '') + ' · lower is better'],
     ];
     $('trk').innerHTML = c.map(function (x) { return '<div class="n spt"><div class="k">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div><div class="d">' + esc(x[2]) + '</div></div>'; }).join('') + missTile(T.leagues || {}) +
       (ex.length ? '<p class="note" style="grid-column:1/-1;margin:0">Not in these totals: ' + esc(ex.join(', ')) + '. Its projections leave out starting pitchers, which decide most baseball games, so it is not logged until they are added.</p>' : '');
@@ -299,25 +298,15 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   }, function () { $('trk').innerHTML = '<p class="note">The track-record file did not load.</p>'; });
 
   get('/data/sports/model/tuned.json').then(function (t) {
-    var gaps = [];
     var rows = Object.keys(LG).filter(function (k) { return t[k] && t[k].seasons; }).map(function (k) {
       var x = t[k];
       var base = (x.folds || []).map(function (f) { return (f.preset || {}).logloss; }).filter(function (v) { return v > 0; });
       var rel = base.length ? x.gain / (base.reduce(function (a, b) { return a + b; }, 0) / base.length) : null;
-      var mk = x.market || {}, pair = mk.model && mk.market ? mk : mk.winChance, mkt = '—', mtitle = '';
-      if (pair && pair.model && pair.market && pair.market.logloss > 0) {
-        var gap = (pair.model.logloss - pair.market.logloss) / pair.market.logloss * 100;
-        mkt = (gap > 0 ? 'market ' + gap.toFixed(1) + '% better' : 'model ' + Math.abs(gap).toFixed(1) + '% better') + ' · ' + fmt(pair.games || mk.games) + ' games';
-        gaps.push(gap);
-        mtitle = ' title="Log loss ' + pair.model.logloss.toFixed(4) + ' (model) vs ' + pair.market.logloss.toFixed(4) + ' (closing market), ' + fmt(pair.games || mk.games) + ' games, ' + mk.seasons[0] + '–' + mk.seasons[1] + '"';
-      }
-      return '<tr><th scope="row">' + LG[k] + '</th><td class="r">' + x.seasons[0] + '–' + x.seasons[1] + '</td><td class="r">' + fmt(x.games) + '</td><td class="r">' + (x.adopt && rel !== null ? (rel * 100).toFixed(1) + '%' : 'kept simple') + '</td><td class="r"' + mtitle + '>' + mkt + '</td></tr>';
+      return '<tr><th scope="row">' + LG[k] + '</th><td class="r">' + x.seasons[0] + '–' + x.seasons[1] + '</td><td class="r">' + fmt(x.games) + '</td><td class="r">' + (x.adopt && rel !== null ? (rel * 100).toFixed(1) + '%' : 'kept simple') + '</td></tr>';
     });
-    var mb = gaps.filter(function (g) { return g > 0; }).length;
-    $('fitSum').textContent = gaps.length ? ' On the latest fit the market was more accurate in ' + (mb === gaps.length ? 'all ' + gaps.length : mb + ' of ' + gaps.length) + ' leagues with market data.' : '';
-    $('fit').innerHTML = rows.length ? rows.join('') + (t.updated ? '<tr><td colspan="5" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</td></tr>' : '')
-      : '<tr><td colspan="5" class="note">Collecting games: results appear after the first full season is fit.</td></tr>';
-  }, function () { if (!$('fit').children.length) $('fit').innerHTML = '<tr><td colspan="5" class="note">The model fit results could not be loaded right now.</td></tr>'; });
+    $('fit').innerHTML = rows.length ? rows.join('') + (t.updated ? '<tr><td colspan="4" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</td></tr>' : '')
+      : '<tr><td colspan="4" class="note">Collecting games: results appear after the first full season is fit.</td></tr>';
+  }, function () { if (!$('fit').children.length) $('fit').innerHTML = '<tr><td colspan="4" class="note">The model fit results could not be loaded right now.</td></tr>'; });
 
   // the site's own recent changes (bots' data refreshes left out): data/changes.json is written from the commit history on
   // every site change (.github/workflows/stamp-updated.yml); GitHub's API, which limits how often it can be read, is the fallback

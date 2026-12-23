@@ -313,7 +313,7 @@ function hoodPage(resp, url, env, ctx) {
       const mix = top && top[1].n / a.n >= 0.35 ? " · " + pc(top[1].n / a.n) + " of picks are " + (LG_NAME[top[0]] || top[0].toUpperCase()) + " (" + pc(top[1].acc) + " right, home team won " + pc(top[1].homeRate) + "); per-league results on the track record page" : "";
       return [["Graded through", thru, fmt(a.decided) + " of " + fmt(a.n) + " picks had a clear favorite and a winner (ties and near-50/50 calls are left out of win %)"],
         ["Picked the winner", pc(a.acc), "home team won " + pc(a.homeRate) + mix],
-        ["Brier score", a.brier.toFixed(3).replace(/^0/, ""), "coin flip .250" + (typeof a.homeBrier === "number" ? " · always-home " + a.homeBrier.toFixed(3).replace(/^0/, "") : "") + " · lower is better · closing market: see the table below"]]
+        ["Brier score", a.brier.toFixed(3).replace(/^0/, ""), "coin flip .250" + (typeof a.homeBrier === "number" ? " · always-home " + a.homeBrier.toFixed(3).replace(/^0/, "") : "") + " · lower is better"]]
         .map((x) => `<div class="n spt"><div class="k">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="d">${esc(x[2])}</div></div>`).join("");
     }))
     .on("#cal", fill(async () => '<text x="280" y="125" fill="#7fc78a" font-size="14" text-anchor="middle">The chart draws when JavaScript is on.</text>'))
@@ -322,17 +322,11 @@ function hoodPage(resp, url, env, ctx) {
       const rows = Object.keys(LG_NAME).filter((k) => t[k] && t[k].seasons).map((k) => {
         const x = t[k], base = (x.folds || []).map((f) => (f.preset || {}).logloss).filter((v) => v > 0);
         const rel = base.length ? x.gain / (base.reduce((a, b) => a + b, 0) / base.length) : null;
-        // same five columns as the page's own table (under-the-hood/index.html)
-        const mk = x.market || {}, pair = mk.model && mk.market ? mk : mk.winChance;
-        let mkt = "—";
-        if (pair && pair.model && pair.market && pair.market.logloss > 0) {
-          const gap = (pair.model.logloss - pair.market.logloss) / pair.market.logloss * 100;
-          mkt = (gap > 0 ? "market " + gap.toFixed(1) + "% better" : "model " + Math.abs(gap).toFixed(1) + "% better") + " · " + fmt(pair.games || mk.games) + " games";
-        }
-        return `<tr><th scope="row">${LG_NAME[k]}</th><td class="r">${x.seasons[0]}–${x.seasons[1]}</td><td class="r">${fmt(x.games)}</td><td class="r">${x.adopt && rel !== null ? (rel * 100).toFixed(1) + "%" : "kept simple"}</td><td class="r">${mkt}</td></tr>`;
+        // same four columns as the page's own table (under-the-hood/index.html)
+        return `<tr><th scope="row">${LG_NAME[k]}</th><td class="r">${x.seasons[0]}–${x.seasons[1]}</td><td class="r">${fmt(x.games)}</td><td class="r">${x.adopt && rel !== null ? (rel * 100).toFixed(1) + "%" : "kept simple"}</td></tr>`;
       });
-      const when = t.updated ? '<tr><td colspan="5" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })) + "</td></tr>" : "";
-      return rows.length ? rows.join("") + when : '<tr><td colspan="5" class="note">Collecting games: results appear after the first full season is fit.</td></tr>';
+      const when = t.updated ? '<tr><td colspan="4" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })) + "</td></tr>" : "";
+      return rows.length ? rows.join("") + when : '<tr><td colspan="4" class="note">Collecting games: results appear after the first full season is fit.</td></tr>';
     }))
     .on("#log", fill(async () => {
       const c = await cached("changes", 600, ctx, () => data(env, origin, "/data/changes.json")).catch(() => null);
