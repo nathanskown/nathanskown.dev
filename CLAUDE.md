@@ -48,8 +48,9 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 - Phone: works at 375px wide with no sideways scrolling, tap targets at least 44px, inputs at 16px (stops iOS zoom).
 
 ## Work in progress
-- Unfinished projects (everything under `/wip/`) are linked and named only under `/wip/`. The homepage has the one exception:
-  a single small "Work in progress" link. No other page, footer, menu, card or description mentions them.
+- Unfinished projects (everything under `/wip/`) are linked and named only under `/wip/`, with two exceptions:
+  the homepage has a single small "Work in progress" link, and the Games section (`/music/` and its menu) shows Dingers and
+  Zombie Tower (owner's choice, Dec 23, 2026). No other page, footer, menu, card or description mentions them.
 
 ## Type (text sizes)
 - **Use the named sizes, never a raw pixel size under 16px.** They're defined at the top of each section stylesheet
