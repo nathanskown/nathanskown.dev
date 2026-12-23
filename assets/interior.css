@@ -1248,6 +1248,10 @@ html.modern body .t .ir-cards tbody .r:before{content:attr(data-k);display:block
 }
 @media screen and (max-width:760px){
 /* sports: the day and status filters scroll in their own line, and Follow teams stays fully visible */
-html.modern .s-tools{flex-wrap:wrap}
-html.modern .s-seg{flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+html.modern .s-tools{overflow:visible;margin-right:0;padding-right:0}
+html.modern .s-seg{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000)}
+html.modern body .t .s-seg .s-tab{flex:none;white-space:nowrap}
+html.modern .s-follow{padding:0;white-space:nowrap}
 }
+@media screen{html.modern body .t .f-kicker .modern-only{display:inline-block}
+html.modern body .t .f-kicker .modern-only::first-letter{text-transform:uppercase}}

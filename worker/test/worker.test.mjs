@@ -256,7 +256,7 @@ test("part=lite: one Yahoo call, small answer, measured against the prior day's 
   assert.equal(calls.length, 1);
   assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=5d&interval=1d/);
   assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: now, currency: "USD", name: "Test Co" });
-  assert.equal(j.api, 11);
+  assert.equal(j.api, 12);
   assert.match(res.headers.get("cache-control"), /max-age=120/);
 });
 
