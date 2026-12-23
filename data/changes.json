@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T06:57:10+00:00",
+ "updated": "2026-12-23T07:03:35+00:00",
  "items": [
+  {
+   "at": "2026-12-23T07:03:17+00:00",
+   "msg": "IR view call list: compare a stock with its own industry; keep investor acronyms in capitals"
+  },
   {
    "at": "2026-12-23T06:55:40+00:00",
    "msg": "Show the digest sign-up as one small banner on the Sports landing view"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-22T17:56:27+00:00",
    "msg": "Finish the IR tear sheet and remaining portfolio fixes"
-  },
-  {
-   "at": "2026-12-22T17:52:42+00:00",
-   "msg": "Sports: collect sportsbook lines for postseason games too (bowls, playoffs)"
   }
  ]
 }
