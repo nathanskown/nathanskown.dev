@@ -452,3 +452,16 @@ test("contact form: closed until it can deliver, then one clean email per messag
   const codes = []; for (let i = 0; i < 4; i++) codes.push((await same()).status);
   assert.deepEqual(codes, [200, 200, 200, 429]);
 });
+
+test("earnings relay: only near dates, only calendar columns", async () => {
+  const { validDay, trimCalendar } = await import("../earnings.js");
+  const now = Date.parse("2026-12-23T07:00:00Z");
+  assert.equal(validDay("2026-12-28", now), true);
+  assert.equal(validDay("2026-02-30", now), false);
+  assert.equal(validDay("2027-12-28", now), false);
+  assert.equal(validDay("../x", now), false);
+  const out = trimCalendar({ status: { rCode: 200 }, data: { asOf: "Mon, Dec 28, 2026", rows: [{ symbol: "NKE", time: "time-after-hours", epsForecast: "$0.80", extra: "x" }] } });
+  assert.deepEqual(out, { status: { rCode: 200 }, data: { asOf: "Mon, Dec 28, 2026", rows: [{ symbol: "NKE", time: "time-after-hours", epsForecast: "$0.80" }] } });
+  assert.deepEqual(trimCalendar({ status: { rCode: 200 }, data: { asOf: null, rows: null } }).data.rows, null);
+  assert.equal(trimCalendar({ message: "blocked" }), null);
+});

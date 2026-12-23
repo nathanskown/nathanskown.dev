@@ -4,6 +4,7 @@ import { handleQuote } from "./quote.js";
 import { handleEspn } from "./sports.js";
 import { handleContact } from "./contact.js";
 import { handleTicker } from "./ticker.js";
+import { handleEarningsCal } from "./earnings.js";
 import { handleLive } from "./live.js";
 import { handleMusic, MusicBoard } from "./music.js";
 import { allowRequest, tooMany } from "./guard.js";
@@ -172,6 +173,7 @@ export default {
     if (url.pathname === "/api/quote") resp = await handleQuote(request, ctx);
     else if (url.pathname === "/api/ticker") resp = await handleTicker(request, env, url);
     else if (url.pathname === "/api/contact") resp = await handleContact(request, env, url);
+    else if (url.pathname === "/api/earnings-cal") resp = await handleEarningsCal(request, url);
     else if (url.pathname.startsWith("/api/espn/")) resp = await handleEspn(request, ctx);
     else if (url.pathname === "/api/live") resp = await handleLive(request, env, ctx);
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);
