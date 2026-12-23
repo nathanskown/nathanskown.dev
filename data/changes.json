@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-23T06:12:25+00:00",
+ "updated": "2026-12-23T06:57:10+00:00",
  "items": [
+  {
+   "at": "2026-12-23T06:55:40+00:00",
+   "msg": "Show the digest sign-up as one small banner on the Sports landing view"
+  },
+  {
+   "at": "2026-12-23T06:51:30+00:00",
+   "msg": "Add a contact form, move the digest sign-up to Sports, credit Claude, ChatGPT and Grok"
+  },
   {
    "at": "2026-12-23T06:11:39+00:00",
    "msg": "Load the X list only on request and call the model's output forecasts"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-22T17:52:42+00:00",
    "msg": "Sports: collect sportsbook lines for postseason games too (bowls, playoffs)"
-  },
-  {
-   "at": "2026-12-22T17:14:35+00:00",
-   "msg": "Repair portfolio contrast, theme navigation, responsive charts and IR printing"
-  },
-  {
-   "at": "2026-12-22T16:04:29+00:00",
-   "msg": "Improve keyboard paths, motion controls, table navigation and responsive contrast across portfolio views"
   }
  ]
 }
