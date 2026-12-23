@@ -16,6 +16,7 @@ html.modern body .mx .games-preview .motion:hover{color:var(--accent);border-col
   .games-preview canvas{height:150px}
   html.modern body .mx .games-preview .motion{bottom:0}
   html.modern body .mx .games-preview .previews{display:none}
+  html.modern body .mx .mx-hero:has(.games-preview) .mx-kicker{white-space:nowrap}
 }
 html.modern .mx-hero:has(.games-preview) #pgTitle{text-wrap:balance}
 .games-preview .previews{display:flex;justify-content:center;gap:4px}
