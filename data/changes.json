@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T05:30:30+00:00",
+ "updated": "2026-12-23T05:44:29+00:00",
  "items": [
+  {
+   "at": "2026-12-23T05:43:52+00:00",
+   "msg": "Bring the animated skyline back to the Markets page"
+  },
   {
    "at": "2026-12-23T05:29:45+00:00",
    "msg": "Feature Dingers and Zombie Tower on Games and animate the Games and Sports headers"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-22T17:52:42+00:00",
    "msg": "Sports: collect sportsbook lines for postseason games too (bowls, playoffs)"
-  },
-  {
-   "at": "2026-12-22T17:14:35+00:00",
-   "msg": "Repair portfolio contrast, theme navigation, responsive charts and IR printing"
   }
  ]
 }
