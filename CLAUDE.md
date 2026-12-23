@@ -16,7 +16,7 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 
 ## Look (every public page)
 - Light and Dark share one layout. Classic Terminal keeps the original page styles, commands, clocks and numbering.
-- `assets/appearance.js` resolves the saved choice before paint, handles Back and supplies shared navigation and Appearance. `assets/navigation.css` styles both.
+- `assets/appearance.js` resolves the saved choice before paint, handles Back and supplies shared navigation and Appearance ("Match my device" is the default). `assets/navigation.css` styles both and holds the line colors: `--edge` for separators and controls (3:1 against the page), `--hair` for faint table rules.
 - The homepage uses `index.html`, `assets/portfolio.css` and `assets/portfolio.js`. Keep all four animations pausable, reduced-motion aware and idle off-screen.
 - `assets/interior.js` and `assets/interior.css` adapt the other pages. Scope modern rules to html.modern. The generated dashboards also use `assets/dc-runtime.js` for inline palette mapping.
 - Light uses warm paper #faf9f5, ink #1e1e26, violet #5035c7, market green #146244 and sports rust #a83b14. Dark uses #091215, ink #f2f6f4 and mint #89f6cd, with green, peach and lavender project accents. Use semantic success, warning and error colors with text labels.
@@ -93,7 +93,7 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 - Approved sources: SEC EDGAR, FRED, Yahoo Finance, U.S. Treasury, Nasdaq, Kalshi, iShares, Wikipedia (index lists),
   ESPN public API, MLB Stats API, NHL API (api-web.nhle.com, api.nhle.com), MoneyPuck, nflverse, CollegeFootballData, The Odds API, SportsGameOdds,
   Deezer, Last.fm, MusicBrainz, Federal Reserve, CNBC, MarketWatch, PR Newswire (headlines),
-  OpenFIGI, Open-Meteo.
+  OpenFIGI, Open-Meteo. X only as its own embedded list on `/finance/wire/`, loaded after a click.
 - **New source → stop and ask the owner first.** If approved, it must be free and public, its terms must allow
   automated use, and it gets added to the "Sources and what they feed" table on `under-the-hood/index.html` in
   the same change (plus the CSP `connect-src` in `worker/index.js` if the browser calls it directly).
@@ -118,6 +118,7 @@ Stale numbers shown as current are the most common way this site is wrong. These
   first paint only, labeled as the prior close, until live data replaces it. Same for the dashboard watchlist.
 - **After the close**, the homepage and dashboard (both read `data/finance/dashboard.json`) must show the closing
   numbers, not an intraday snapshot.
+- **IR view**: 13F holdings are valued at the quarter-end close, never today's price. Ticker pages use one address, `?sym=`; name lookups use `/api/ticker`, not the full ticker list.
 - **When a source fails**, keep the last good value with its real date. Never re-date old data, never guess.
 - **Check it**: run `python3 tools/check_freshness.py` (`/check-data`) after changing finance pages, `pipeline/` or
   a workflow, and before every `/ship`. Anything STALE blocks shipping unless the owner says to go ahead.

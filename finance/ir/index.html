@@ -71,7 +71,7 @@ class Component extends DCLogic {
     var due13f = function (p) { var d = new Date(p + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 45); var iso = d.toISOString().slice(0, 10); return F.tradingDay(iso) ? iso : F.nextTradingDay(iso); };
     var base = { secHead: sym + ' · IR view', liveTag: O && O.period ? 'Q' + (Math.floor(new Date(O.period + 'T12:00:00Z').getUTCMonth() / 3) + 1) + ' ' + O.period.slice(0, 4) + (document.documentElement.classList.contains('modern') ? ' holdings, filed by ' + F.day(due13f(O.period)) + ' · ' : ' 13F FILINGS · ') + F.updated(O.updated) : F.updated(O ? O.updated : null), missing: !!S.loading || !O, ready: !S.loading && !!O,
       missingText: S.loading ? 'Loading ' + S.loading + '…' : sym + ' has no 13F ownership data.',
-      missingNote: S.loading ? 'Reading the latest 13F filings, insider trades and prices.' : 'The IR view covers US stocks held by at least 30 institutions that file 13Fs (about 6,400 names). Try another ticker in the bar above.' };
+      missingNote: S.loading ? 'Reading the latest 13F filings, insider trades and prices.' : 'The IR view covers US stocks held by at least 30 institutions that file 13Fs. Try another ticker in the bar above.' };
     if (!O) return base;
     var B = S.basis || {}, unit = B.unit || 1;   // unit: today's shares per share reported for the quarter, after any split since
     var T = O.tiles || {}, so = O.so, px = (Q && Q.quote && Q.quote.price) || O.price;

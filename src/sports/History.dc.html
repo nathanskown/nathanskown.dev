@@ -151,11 +151,11 @@
 <div class="t-pb">
 <sc-if value="{{lv.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{lv.noneText}}</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="s-tbl">
-<thead><tr><th scope="col" class="l">League</th><th scope="col">Graded picks</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col">Market Brier, same games</th><th scope="col" class="l">Read</th></tr></thead>
+<thead><tr><th scope="col" class="l">League</th><th scope="col">Graded forecasts</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col">Market Brier, same games</th><th scope="col" class="l">Read</th></tr></thead>
 <tbody><sc-for list="{{lv.rows}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td style="{{r.mst}}">{{r.mkt}}</td><td class="l">{{r.read}}</td></tr></sc-for></tbody>
 </table></div>
 <sc-if value="{{lv.hasMkt}}" hint-placeholder-val="{{false}}"><p class="s-note hi" style="margin: 10px 0 0">{{lv.mktLine}}</p></sc-if>
-<p class="s-note" style="margin: 10px 0 0">This is the only record on the page that nobody could have tuned against: each pick is saved before the game and graded after it. It began on October 14, so for now it says very little. Roughly a few hundred graded games per league are needed before a Brier score means more than luck. <a href="TrackRecord.dc.html">Full track record</a>.</p>
+<p class="s-note" style="margin: 10px 0 0">This is the only record on the page that nobody could have tuned against: each forecast is saved before the game and graded after it. It began on October 14, so for now it says very little. Roughly a few hundred graded games per league are needed before a Brier score means more than luck. <a href="TrackRecord.dc.html">Full track record</a>.</p>
 </div>
 </section>
 
@@ -313,7 +313,7 @@ class Component extends DCLogic {
           mkt: mk ? f3(mk.market.brier) + ' (house ' + f3(mk.house.brier) + ', ' + mk.n + ' games)' : '—', mst: mk ? (mk.market.brier < mk.house.brier ? BAD : GOOD) : '',
           read: st.n < 100 ? 'Too few games to judge' : big ? (st.brier < st.homeBrier ? 'Ahead of always-home' : 'Behind always-home') : (st.brier < st.homeBrier ? 'Ahead of always-home, early' : 'Behind always-home, early') });
       });
-      if (!lv.rows.length) { lv.none = true; lv.noneText = 'No picks have been graded yet.'; }
+      if (!lv.rows.length) { lv.none = true; lv.noneText = 'No forecasts have been graded yet.'; }
       if (mkts.length) {
         var behind = mkts.filter(function (x) { return x.m < x.h; });
         lv.hasMkt = true;

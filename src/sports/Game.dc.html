@@ -452,8 +452,8 @@ class Component extends DCLogic {
     if (fz && String(fz[0]) === String(H.id) && String(fz[1]) === String(A.id)) {
       p = { pHome: fz[2], pAway: 1 - fz[2], margin: fz[3], hfa: null, ctx: null, qb: null, frozen: fz[4] || '' };
     } else if (!pre && p) { fz = null; rerun = true; }
-    var frozenNote = function () { return 'The house’s pre-game pick, frozen at the start and logged on the track record' + (p.frozen ? ' (last refreshed ' + SD.gameDay(p.frozen) + ' ' + F.time(p.frozen) + ' ' + window.TZL + ')' : '') + '.'; };
-    var rerunNote = 'Rerun after the game: this game has no logged pre-game pick, so these are today’s house ratings, which already include its result. Not the pre-game pick.';
+    var frozenNote = function () { return 'The house’s pre-game forecast, frozen at the start and logged on the track record' + (p.frozen ? ' (last refreshed ' + SD.gameDay(p.frozen) + ' ' + F.time(p.frozen) + ' ' + window.TZL + ')' : '') + '.'; };
+    var rerunNote = 'Rerun after the game: this game has no logged pre-game forecast, so these are today’s house ratings, which already include its result. Not the pre-game forecast.';
     var lp = p && g.state === 'in' ? SD.liveProb(m, lg, g, p) : null;
     var wpRaw = p && MA && MH && enough(MA) && enough(MH) ? SD.wpSeries(m, lg, g, p) : null, wp = { has: false };
     if (wpRaw && wpRaw.pts.length > 2) {
@@ -473,7 +473,7 @@ class Component extends DCLogic {
         hasSwing: top3.length > 0, swings: top3.map(function (k) { return nm(k) + ' (' + (k.swing > 0 ? H.abbr : A.abbr) + ' +' + pc(Math.abs(k.swing)) + ')'; }).join(' · '),
         sub: g.done ? 'How the game unfolded' : 'Live · updates with each score',
         aria: 'Win probability chart. ' + (H.abbr || 'Home') + ' started at ' + pc(wpRaw.pts[0].p) + ', peaked at ' + pc(hi) + ' and bottomed at ' + pc(lo) + (g.done ? '; final ' + (last.p === 1 ? (H.abbr || 'home') + ' won' : last.p === 0 ? (A.abbr || 'away') + ' won' : 'tie') : '; now ' + pc(last.p)) + '.',
-        note: 'Rebuilt from the scoring plays with the house model: the score at each moment plus the pre-game edge over the time left. Above the line favors ' + (H.abbr || 'home') + ', below favors ' + (A.abbr || 'away') + '.' + (fz ? ' The starting point is the frozen pre-game pick.' : rerun ? ' The starting point is a rerun with today\'s ratings (no pick was logged), which already include this result.' : '') + (lg === 'mlb' ? ' Baseball is placed by half-inning.' : '') };
+        note: 'Rebuilt from the scoring plays with the house model: the score at each moment plus the pre-game edge over the time left. Above the line favors ' + (H.abbr || 'home') + ', below favors ' + (A.abbr || 'away') + '.' + (fz ? ' The starting point is the frozen pre-game forecast.' : rerun ? ' The starting point is a rerun with today\'s ratings (no pick was logged), which already include this result.' : '') + (lg === 'mlb' ? ' Baseball is placed by half-inning.' : '') };
     }
     if (p && enough(MA) && enough(MH)) {
       var pre0 = p;

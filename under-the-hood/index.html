@@ -123,7 +123,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <div class="n mkt"><div class="k">Index members mapped</div><div class="v" data-k="mem">—</div><div class="d">S&amp;P 500, 400 and 600 constituents with sectors, behind the movers, breadth and screener.</div></div>
 <div class="n spt"><div class="k">Games of history behind the model</div><div class="v" data-k="games">—</div><div class="d" id="gamesD">Regular-season games, replayed week by week to fit and test the house model.</div></div>
 <div class="n spt"><div class="k">Teams with ratings</div><div class="v" data-k="teams">—</div><div class="d">Pro and college. Leagues in season refresh hourly while games are on; leagues in the offseason keep their final ratings.</div></div>
-<div class="n spt"><div class="k">Picks graded live</div><div class="v" data-k="picks">—</div><div class="d">Saved before each game and graded after the final. The scorecard is below.</div></div>
+<div class="n spt"><div class="k">Forecasts graded live</div><div class="v" data-k="picks">—</div><div class="d">Saved before each game and graded after the final. The scorecard is below.</div></div>
 <div class="n mus"><div class="k">Songs in Guess the Track</div><div class="v" data-k="songs">—</div><div class="d">Spread across genres and decades so a round is not five pop hits.</div></div>
 <div class="n mus"><div class="k">Artists in Guess the Artist</div><div class="v" data-k="arts">—</div><div class="d">Each with its lesser-known top tracks, tags, era and home country.</div></div>
 </div>
@@ -147,7 +147,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <section aria-labelledby="h-model">
 <h2 id="h-model">Is the sports model any good?</h2>
 <div class="pb">
-<p class="note" style="margin:0 0 12px;color:var(--hi)">The house model rates every team from game results alone, then projects each game before it starts. Every pick is saved before kickoff and graded after the final; none is back-filled. This is the live record so far.</p>
+<p class="note" style="margin:0 0 12px;color:var(--hi)">The house model rates every team from game results alone, then projects each game before it starts. Every forecast is saved before kickoff and graded after the final; none is back-filled. This is the live record so far.</p>
 <div class="cards" id="trk"></div>
 <div class="two">
 <div><svg class="cal" id="cal" viewBox="0 0 560 250" role="img" aria-label="Calibration chart"></svg>
@@ -171,8 +171,8 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <tr><th scope="row">Federal Reserve</th><td>FOMC statements and meeting dates; press-release headlines</td><td>after each meeting · hourly</td></tr>
 <tr><th scope="row">CNBC · MarketWatch · PR Newswire</th><td>Headline and press-release RSS feeds (titles and links only)</td><td>hourly, trading hours</td></tr>
 <tr><th scope="row">Nasdaq</th><td>Earnings calendar; market caps, used to double-check share counts</td><td>daily</td></tr>
-<tr><th scope="row">X (embedded list)</th><td>The Wire page shows a public X list through X's own timeline widget, loaded only on that page. No X API and no data stored here; if it can't load, the page shows the site's headlines instead</td><td>live, in the browser</td></tr>
-<tr><th scope="row">Kalshi</th><td>Prediction-market odds on Fed, inflation and recession outcomes; NFL player-prop prices used only to grade projections</td><td>hourly</td></tr>
+<tr><th scope="row">X (embedded list)</th><td>The Wire page shows a public X list through X's own timeline widget, loaded only on that page and only after you click. No X API and no data stored here; if it can't load, the page shows the site's headlines instead</td><td>live, in the browser</td></tr>
+<tr><th scope="row">Kalshi</th><td>Prediction-market odds on Fed, inflation and recession outcomes; NFL player-prop prices used only to grade projections. Marked paused on the page, with the date of the last reading, when Kalshi stops answering</td><td>hourly</td></tr>
 <tr><th scope="row">OpenFIGI</th><td>Matching 13F CUSIPs to tickers</td><td>when new CUSIPs appear</td></tr>
 <tr><th scope="row">iShares, Wikipedia</th><td>Index membership lists (S&amp;P 500/400/600, Russell)</td><td>daily</td></tr>
 <tr><th scope="row">ESPN public API</th><td>Scores, schedules, standings, injuries, box scores; the sportsbook line it lists on each upcoming game, for the market-informed chance on game pages</td><td>live · hourly</td></tr>
@@ -262,7 +262,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   }
   get('/data/sports/track/summary.json').then(function (T) {
     var a = T.all || {};
-    if (!a.n) { $('trk').innerHTML = '<p class="note">No picks graded yet.</p>'; return; }
+    if (!a.n) { $('trk').innerHTML = '<p class="note">No forecasts graded yet.</p>'; return; }
     var thru = T.updated ? new Date(T.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + new Date(T.updated).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
     var ex = (T.excluded || []).map(function (k) { return LG[k] || k.toUpperCase(); });
     var pc = function (x) { return Math.round(x * 100) + '%'; };
@@ -271,10 +271,10 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
       var top = Object.keys(L).map(function (k) { return [k, ((L[k] || {}).stats || {})]; }).filter(function (x) { return x[1].n; })
         .sort(function (p, q) { return q[1].n - p[1].n; })[0];
       if (!top || !n || top[1].n / n < 0.35) return '';
-      return ' · ' + pc(top[1].n / n) + ' of picks are ' + (LG[top[0]] || top[0].toUpperCase()) + ' (' + pc(top[1].acc) + ' right, home team won ' + pc(top[1].homeRate) + '); per-league results on the track record page';
+      return ' · ' + pc(top[1].n / n) + ' of forecasts are ' + (LG[top[0]] || top[0].toUpperCase()) + ' (' + pc(top[1].acc) + ' right, home team won ' + pc(top[1].homeRate) + '); per-league results on the track record page';
     };
     var c = [
-      ['Graded through', thru, fmt(a.decided) + ' of ' + fmt(a.n) + ' picks had a clear favorite and a winner (ties and near-50/50 calls are left out of win %)'],
+      ['Graded through', thru, fmt(a.decided) + ' of ' + fmt(a.n) + ' forecasts had a clear favorite and a winner (ties and near-50/50 calls are left out of win %)'],
       ['Picked the winner', pc(a.acc), 'home team won ' + pc(a.homeRate) + mixNote(T.leagues || {}, a.n)],
       ['Brier score', a.brier.toFixed(3).replace(/^0/, ''), 'coin flip .250' + (typeof a.homeBrier === 'number' ? ' · always-home ' + a.homeBrier.toFixed(3).replace(/^0/, '') : '') + ' · lower is better · closing market: see the table below'],
     ];
@@ -293,9 +293,9 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
       var r = Math.max(4, Math.min(14, Math.sqrt(b.n) * 1.6));
       g += '<circle cx="' + x(b.exp) + '" cy="' + y(b.act) + '" r="' + r + '" fill="rgba(61,242,255,.35)" stroke="#3df2ff"><title>Model said ' + Math.round(b.exp * 100) + '%, won ' + Math.round(b.act * 100) + '% (' + b.n + ' games)</title></circle>';
     });
-    g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 2) + '" fill="#7fc78a" font-size="13" text-anchor="middle">Chance the model gave its pick</text>';
+    g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 2) + '" fill="#7fc78a" font-size="13" text-anchor="middle">Chance the model gave its favorite</text>';
     $('cal').innerHTML = g;
-    $('cal').setAttribute('aria-label', 'Calibration: ' + (a.cal || []).map(function (b) { return 'picks given ' + Math.round(b.exp * 100) + '% won ' + Math.round(b.act * 100) + '% of ' + b.n; }).join('; '));
+    $('cal').setAttribute('aria-label', 'Calibration: ' + (a.cal || []).map(function (b) { return 'forecasts given ' + Math.round(b.exp * 100) + '% won ' + Math.round(b.act * 100) + '% of ' + b.n; }).join('; '));
   }, function () { $('trk').innerHTML = '<p class="note">The track-record file did not load.</p>'; });
 
   get('/data/sports/model/tuned.json').then(function (t) {

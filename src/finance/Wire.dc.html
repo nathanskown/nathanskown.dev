@@ -58,6 +58,7 @@
 <div id="wireX" class="wire-x" data-dc-own="" hidden="{{xHidden}}"></div>
 <sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}"><div class="dim wire-wait" role="status">Loading posts from X…</div></sc-if>
 <sc-if value="{{fallback}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ask}}" hint-placeholder-val="{{ true }}"><p style="margin: 0 0 12px"><button type="button" class="t-tab" onClick="{{loadX}}">Load posts from X</button></p></sc-if>
 <p class="dim wire-why">{{why}}<sc-if value="{{listUrl}}" hint-placeholder-val="{{ false }}"> <a href="{{listUrl}}" target="_blank" rel="noopener">Open the list on X →</a></sc-if></p>
 <sc-for list="{{headlines}}" as="h" hint-placeholder-count="8">
 <a class="t-rowlink" href="{{h.link}}" target="_blank" rel="noopener">
@@ -83,7 +84,8 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400},"list":{"default":""}}'>
-/* X's official list widget, loaded only on this page. If it can't show posts (script blocked, not logged in to X,
+/* X's official list widget, loaded only on this page and only after the visitor asks for it: until then nothing is
+   requested from X, so X cannot see the visit. If it can't show posts (script blocked, not logged in to X,
    rate limited), the panel switches to the site's own headlines from data/finance/dashboard.json. */
 var WIRE_WAIT_MS = 6000;
 class Component extends DCLogic {
@@ -91,7 +93,13 @@ class Component extends DCLogic {
     var self = this, url = String(this.props.list || '').trim();
     this.list = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/lists\/[A-Za-z0-9_-]+\/?$/.test(url) ? url.replace('twitter.com', 'x.com') : '';
     DC.load('/data/finance/dashboard.json').then(function (d) { self.setState({ d: d }); }, function () { self.setState({ dErr: true }); });
-    if (!this.list) { this.fail('none'); return; }
+    this.fail(this.list ? 'ask' : 'none');
+  }
+  loadX() {
+    var self = this;
+    if (!this.list || (this.state || {}).why !== 'ask') return;
+    this.state.why = '';
+    this.setState({ why: '' });
     var host = document.getElementById('wireX');
     var a = document.createElement('a');
     a.className = 'twitter-timeline';
@@ -128,9 +136,9 @@ class Component extends DCLogic {
     var heads = (D.headlines || []).slice(0, 12).map(function (h) {
       return { time: F.day(h.published) + ' ' + F.time(h.published), h: h.title, tag: h.type + ' · ' + h.source + (h.tickers && h.tickers.length ? ' · ' + h.tickers.join(' ') : ''), link: h.link };
     });
-    var why = S.why === 'none' ? 'No X list is set up yet. Showing headlines.' : 'X feed unavailable. Showing headlines.';
+    var self = this, why = S.why === 'ask' ? 'X can see that you visited once its posts load. Until then, here are the latest headlines.' : S.why === 'none' ? 'No X list is set up yet. Showing headlines.' : 'X feed unavailable. Showing headlines.';
     return {
-      liveTag: fb ? 'HEADLINES' : 'LIVE', tag: fb ? 'FALLBACK' : (S.xOk ? 'X LIST' : 'LOADING…'),
+      liveTag: fb ? 'HEADLINES' : 'LIVE', ask: S.why === 'ask', loadX: function () { self.loadX(); }, tag: S.why === 'ask' ? 'HEADLINES' : fb ? 'FALLBACK' : (S.xOk ? 'X LIST' : 'LOADING…'),
       head: fb ? 'HEADLINES' : 'X LIST',
       note: fb ? (D.updated ? 'Headlines updated ' + F.day(D.updated) + ' ' + F.time(D.updated) + ' ' + window.TZL : (S.dErr ? 'Headlines could not be loaded' : 'Loading headlines…')) : 'Live from X · posts are not checked by this site',
       xHidden: fb, waiting: !fb && !S.xOk, fallback: fb, why: why, listUrl: S.why === 'none' ? '' : this.list,
