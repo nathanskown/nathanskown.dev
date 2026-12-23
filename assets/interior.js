@@ -288,13 +288,9 @@ if (document.documentElement.classList.contains('modern')) {
       const kicker=document.querySelector('.mx-kicker');
       if(title){
         // One countdown per page, beside the page name.
-        kicker.innerHTML=(hub?'Daily games':location.pathname.includes('leaderboard')?'Daily scores':'Daily game')+'<span aria-hidden="true"> / </span><span>Next in <b class="mxCd"></b></span>';
+        kicker.innerHTML=(hub?'Daily music games':location.pathname.includes('leaderboard')?'Daily scores':'Daily game')+'<span aria-hidden="true"> / </span><span>Next in <b class="mxCd"></b></span>';
         document.querySelector('.mx-hero-side')?.remove();
         MX.countdown && (kicker.querySelector('b').textContent=MX.countdown());
-      }
-      if(hub){
-        title.textContent='How well do you know music?';
-        title.parentNode.querySelector('.mx-lede').textContent='Two daily challenges, five rounds each. The same for everyone, new at midnight CT.';
       }
       // The game scripts write their labels in capitals. Show them in sentence case.
       const calm=node=>{
@@ -312,8 +308,8 @@ if (document.documentElement.classList.contains('modern')) {
           else m.addedNodes.forEach(n=>n.nodeType===3?calm(n):n.nodeType===1&&sweep(n));
         })).observe(area,{childList:true,subtree:true,characterData:true});
       }
-      document.querySelectorAll('.tiles .tile').forEach((tile,i)=>{
-        const name=i?'artist':'track';
+      document.querySelectorAll('.tiles .tile[data-music]').forEach((tile,i)=>{
+        const name=tile.dataset.music;
         const heading=tile.querySelector('.tile-t');
         if(!heading) return;
         heading.textContent='Guess the '+name;

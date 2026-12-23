@@ -78,51 +78,139 @@ customElements.define('sports-orbit', class extends HTMLElement {
       }
       tracks(PI);
       if(sin(orbit)<0)satellite();
-      c.save();
-      c.rotate(-PI/4+.22*sin(phase)+.22*tilt);
-      c.lineWidth=weight;
-      disk(0,0,radius,paper);
-      c.clip();
-      // Project parallel circles around the ball, drawing only their near sides.
-      c.save();
-      c.rotate(PI/4);
-      for(let j=-21;j<=21;j++){
-        const y=j/22, r=sqrt(1-y*y);
-        c.beginPath();
-        c.ellipse(0,y*radius*.98,r*radius,r*radius*.19,0,0,PI);
+      // Wide paper borders keep the channels distinct from the fine contour lines.
+      function channel(width){
+        c.strokeStyle=paper;
+        c.lineWidth=width+7;
+        c.stroke();
+        c.strokeStyle=ink;
+        c.lineWidth=width;
         c.stroke();
       }
-      c.restore();
-      c.beginPath();
-      let pen=false;
-      for(const p of curve){
-        const [x,y,z]=project(p);
-        if(z>0){
-          if(pen)c.lineTo(x,y);else c.moveTo(x,y);
+      function football(){
+        c.rotate(-.14+.1*sin(phase)+.1*tilt);
+        const length=188;
+        const depth=x=>112*Math.pow(Math.max(0,1-(x/length)**2),.76);
+        function panel(start,end,factor,step){
+          for(let x=start;step>0?x<=end:x>=end;x+=step)c.lineTo(x,depth(x)*factor);
         }
-        pen=z>0;
-      }
-      c.strokeStyle=paper;
-      c.lineWidth=26;
-      c.stroke();
-      c.strokeStyle=ink;
-      c.lineWidth=2.6;
-      c.stroke();
-      c.lineWidth=3.2;
-      for(const stitch of stitches){
-        const [a,b,d]=stitch.map(project);
-        if(b[2]<=0)continue;
         c.beginPath();
-        c.moveTo(a[0],a[1]);
-        c.lineTo(b[0],b[1]);
-        c.lineTo(d[0],d[1]);
+        panel(-length,length,-1,2);
+        panel(length,-length,1,-2);
+        c.closePath();
+        c.fillStyle=paper;
+        c.fill();
+        c.lineWidth=weight*1.5;
+        c.stroke();
+        c.clip();
+        for(let j=-17;j<=17;j++){
+          c.beginPath();
+          panel(-length,length,sin(j*PI/36),2);
+          c.lineWidth=weight;
+          c.stroke();
+        }
+        for(const sign of [-1,1]){
+          c.beginPath();
+          c.moveTo(98*sign,-100);
+          c.quadraticCurveTo(143*sign,0,98*sign,100);
+          c.strokeStyle=paper;
+          c.lineWidth=24;
+          c.stroke();
+          c.strokeStyle=ink;
+          c.lineWidth=13;
+          c.stroke();
+        }
+        const seamHeight=-.3+.18*sin(phase)+.1*tilt;
+        c.beginPath();
+        panel(-length,length,seamHeight,2);
+        channel(4);
+        c.beginPath();
+        for(let x=-56;x<=56;x+=16){
+          const y=depth(x)*seamHeight;
+          c.moveTo(x,y-15);
+          c.quadraticCurveTo(x*1.07,y,x,y+15);
+        }
+        channel(6);
+      }
+      function basketball(){
+        c.rotate(.52+.34*cos(phase)+.24*tilt);
+        c.beginPath();
+        for(let j=-50;j<=50;j++){
+          const t=j/50, edge=sqrt(1-t*t);
+          c.lineTo(radius*t,radius*edge*pitch);
+        }
+        c.moveTo(0,-radius);
+        for(let j=-50;j<=50;j++){
+          const t=j/50, edge=sqrt(1-t*t);
+          c.lineTo(radius*edge*yaw,radius*t);
+        }
+        for(const sign of [-1,1]){
+          c.moveTo(sign*110,-110);
+          c.bezierCurveTo(sign*20+yaw*110,-54,sign*20+yaw*110,54,sign*110,110);
+        }
+        channel(6);
+      }
+      function baseball(){
+        c.beginPath();
+        let pen=false;
+        for(const p of curve){
+          const [x,y,z]=project(p);
+          if(z>0){
+            if(pen)c.lineTo(x,y);else c.moveTo(x,y);
+          }
+          pen=z>0;
+        }
+        c.strokeStyle=paper;
+        c.lineWidth=26;
+        c.stroke();
+        c.strokeStyle=ink;
+        c.lineWidth=2.6;
+        c.stroke();
+        c.lineWidth=3.2;
+        for(const stitch of stitches){
+          const [a,b,d]=stitch.map(project);
+          if(b[2]<=0)continue;
+          c.beginPath();
+          c.moveTo(a[0],a[1]);
+          c.lineTo(b[0],b[1]);
+          c.lineTo(d[0],d[1]);
+          c.stroke();
+        }
+      }
+      function sphere(type){
+        c.save();
+        c.rotate(-PI/4+.22*sin(phase)+.22*tilt);
+        c.lineWidth=weight;
+        disk(0,0,radius,paper);
+        c.clip();
+        // Project parallel circles around the ball, drawing only their near sides.
+        c.save();
+        c.rotate(PI/4);
+        for(let j=-21;j<=21;j++){
+          const y=j/22, r=sqrt(1-y*y);
+          c.beginPath();
+          c.ellipse(0,y*radius*.98,r*radius,r*radius*.19,0,0,PI);
+          c.stroke();
+        }
+        c.restore();
+        if(type===0)baseball();
+        else basketball();
+        c.restore();
+        c.lineWidth=weight;
+        c.beginPath();
+        c.arc(0,0,radius,0,tau);
         c.stroke();
       }
+      // Flip edge-on at each change while the orbital track keeps moving.
+      const turn=phase*3/tau;
+      const type=Math.round(turn)%3;
+      const distance=Math.abs(turn-Math.round(turn));
+      const flip=Math.max(0,(distance-.4)*10);
+      c.save();
+      c.scale(Math.max(.002,cos(flip*PI/2)),1);
+      if(type===1)football();
+      else sphere(type);
       c.restore();
-      c.lineWidth=weight;
-      c.beginPath();
-      c.arc(0,0,radius,0,tau);
-      c.stroke();
       c.lineWidth=11;
       c.strokeStyle=paper;
       c.beginPath();

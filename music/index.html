@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Games · Nathan Skown</title>
-<meta name="description" content="Two music guessing games: name the song from a one-second clip, or name the artist from their deep cuts.">
+<meta name="description" content="Play Guess the Track, Guess the Artist, Dingers and Zombie Tower.">
 <link rel="canonical" href="https://nathanskown.dev/music/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nathan Skown">
 <meta property="og:title" content="Games · Nathan Skown">
-<meta property="og:description" content="Two music guessing games: name the song from a one-second clip, or name the artist from their deep cuts.">
+<meta property="og:description" content="Play Guess the Track, Guess the Artist, Dingers and Zombie Tower.">
 <meta property="og:url" content="https://nathanskown.dev/music/">
 <meta property="og:image" content="https://nathanskown.dev/assets/og/music.png">
 <meta property="og:image:width" content="1200">
@@ -25,9 +25,11 @@
 <link rel="stylesheet" href="/assets/interior.css?v=83a2f8d3">
 <script src="/assets/appearance.js?v=15df609b"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=4fd7f2ac">
+<link rel="stylesheet" href="/assets/games-preview.css?v=014c7e78">
+<script defer src="/assets/games-preview.js?v=88e7a9ac"></script>
 </head>
 <body>
-<script src="/assets/interior.js?v=ba64f384"></script>
+<script src="/assets/interior.js?v=68fd63f9"></script>
 <div class="mx">
   <header id="chrome"></header>
   <main class="wrap" id="main">
@@ -35,9 +37,18 @@
 
     <section class="mx-hero" aria-labelledby="pgTitle">
       <div>
-        <div class="mx-kicker">Two music games · a new daily every midnight CT</div>
+        <div class="mx-kicker">Four games · music, baseball and survival</div>
         <h1 class="mx-h1" id="pgTitle">Games</h1>
-        <p class="mx-lede">Name the song from a one-second clip, or name the artist from their deep cuts. Same daily challenge for everyone, worldwide.</p>
+        <p class="mx-lede">Name a song, guess the artist, hit a walk-off or fight your way up 50 floors of zombies.</p>
+      </div>
+      <div class="games-preview">
+        <canvas aria-hidden="true"></canvas>
+        <button type="button" class="motion" aria-label="Pause motion"></button>
+        <div class="previews" role="group" aria-label="Choose a game preview">
+          <button type="button">Music</button>
+          <button type="button">Dingers</button>
+          <button type="button">Zombie Tower</button>
+        </div>
       </div>
       <div class="mx-hero-side">
         <div class="mx-viz" id="heroViz"></div>
@@ -50,7 +61,7 @@
     <div id="modeBanner" class="mock hidden"><b>MOCK MODE.</b> Placeholder songs, artists and stand-in audio. Nothing external is called. See assets/config.js.</div>
 
     <div class="tiles">
-      <a class="tile" href="/music/track/">
+      <a class="tile" data-music="track" href="/music/track/">
         <span class="tile-top"><span>2)</span><span class="k">TRCK</span><span class="mx-sp"></span><span aria-hidden="true">&rarr;</span></span>
         <span class="tile-viz" id="tileViz"></span>
         <span class="tile-t">GUESS THE<br>TRACK</span>
@@ -58,7 +69,7 @@
         <span class="tile-chips"><span>1s</span><span>2s</span><span>4s</span><span>8s</span></span>
         <span class="tile-go"><span>ENTER</span><span class="k">GO</span></span>
       </a>
-      <a class="tile" href="/music/artist/">
+      <a class="tile" data-music="artist" href="/music/artist/">
         <span class="tile-top"><span>3)</span><span class="k">ARTS</span><span class="mx-sp"></span><span aria-hidden="true">&rarr;</span></span>
         <span class="tile-cl" aria-hidden="true"><span>TRACK 1</span><span>TRACK 2</span><span>TRACK 3</span><span>BIG HIT ?</span></span>
         <span class="tile-t">GUESS THE<br>ARTIST</span>
@@ -66,10 +77,54 @@
         <span class="tile-chips"><span>3 TRACKS</span><span>+2</span><span>TAGS &amp; ERA</span><span>BIG HIT</span></span>
         <span class="tile-go"><span>ENTER</span><span class="k">GO</span></span>
       </a>
+      <a class="tile" href="/wip/dingers/">
+        <span class="tile-top"><span class="kicker">03 / Baseball</span></span>
+        <svg class="game-study" viewBox="0 0 500 320" aria-hidden="true">
+          <g transform="rotate(28 250 160)" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round">
+            <circle cx="250" cy="160" r="130"/>
+            <path d="M167 60Q264 160 167 260M333 60Q236 160 333 260"/>
+            <path transform="translate(183.0 78.2) rotate(-35.2)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(195.9 96.4) rotate(-27.4)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(205.5 114.5) rotate(-19.5)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(211.9 132.7) rotate(-11.7)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(215.1 150.9) rotate(-3.9)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(215.1 169.1) rotate(3.9)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(211.9 187.3) rotate(11.7)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(205.5 205.5) rotate(19.5)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(195.9 223.6) rotate(27.4)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(183.0 241.8) rotate(35.2)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(317.0 78.2) rotate(35.2)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(304.1 96.4) rotate(27.4)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(294.5 114.5) rotate(19.5)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(288.1 132.7) rotate(11.7)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(284.9 150.9) rotate(3.9)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(284.9 169.1) rotate(-3.9)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(288.1 187.3) rotate(-11.7)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(294.5 205.5) rotate(-19.5)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(304.1 223.6) rotate(-27.4)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+            <path transform="translate(317.0 241.8) rotate(-35.2)" d="M-13 -4L0 3L13 -4" stroke-width="6"/>
+          </g>
+        </svg>
+        <span class="tile-t">Dingers</span>
+        <span class="tile-d">Bottom of the ninth. Beat today’s closer before you make three outs, or go for the daily Home Run Derby crown.</span>
+        <span class="tile-go"><span class="solid"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 4l13 8-13 8Z"/></svg>Play Dingers</span></span>
+      </a>
+      <a class="tile" href="/wip/zombie-tower/">
+        <span class="tile-top"><span class="kicker">04 / Survival</span></span>
+        <svg class="game-study" viewBox="0 0 500 320" aria-hidden="true">
+          <g fill="currentColor" transform="translate(90 20) scale(20)">
+            <path fill-rule="evenodd" d="M6 0h6v1h1v5h-2v1H9v1h3v1h3v2h-4v-1H9v2h2v2H8v-2H6v2H2v-2h2v-2H1V8h3V7h3V6H5V1h1z M6 2v2h2V2z M10 2v2h2V2z M8 5h2v1H8z"/>
+            <path d="M0 6h1v1H0zM14 2h1v1h-1zM2 3h1v1H2zM13 12h1v1h-1z"/>
+          </g>
+        </svg>
+        <span class="tile-t">Zombie Tower</span>
+        <span class="tile-d">Fight through 50 floors of zombies. Upgrade your weapons and armor, and take down a boss every 10 floors.</span>
+        <span class="tile-go"><span class="solid"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 4l13 8-13 8Z"/></svg>Play Zombie Tower</span></span>
+      </a>
     </div>
 
     <section class="panel">
-      <h2>YOUR BOARD</h2>
+      <h2>YOUR MUSIC SCORES</h2>
       <table class="board">
         <thead><tr><th>CODE</th><th>GAME</th><th class="n">ROUNDS</th><th class="n">BEST</th><th class="n">TODAY'S DAILY</th></tr></thead>
         <tbody>
