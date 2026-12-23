@@ -26,10 +26,12 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 
 from . import net as netmod
+from . import share_counts
+from . import share_units as su
 from . import src_sec as sec
 from .net import CONFIG, attempt, get, now_iso, post_json, r, read, record, write
 
-VERSION = 15          # bump when this logic changes so the next push rebuilds ownership
+VERSION = 16          # bump when this logic changes so the next push rebuilds ownership
 MIN_HOLDERS = 30     # a security needs this many 13F holders to get a page
 FIGI_KEY = os.environ.get("OPENFIGI_KEY", "").strip()
 
@@ -183,128 +185,6 @@ def _figi(cusips):
     write("cusip_map.json", dict(sorted(cache.items())))
     record("openfigi cusip lookup", fails < 3, n=done, note=f"{len(todo)} new CUSIPs, {done} looked up, {len(cache)} cached")
     return cache
-
-
-def _shares_history(cik, skip_cover=False):
-    """[(end, shares)]: the cover-page share count (largest class when several are reported); companies that
-    only report it by share class fall back to balance-sheet or weighted-average share counts."""
-    by_end = {}
-    try:
-        if skip_cover:
-            raise RuntimeError("HTTP 404 (skipped)")
-        j = get(f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/dei/EntityCommonStockSharesOutstanding.json")
-        for f in (j.get("units") or {}).get("shares", []):
-            by_end[f["end"]] = max(by_end.get(f["end"], 0), f["val"])
-    except RuntimeError as e:  # 404: tag not reported without a class dimension; anything else is retried
-        if "HTTP 404" not in str(e):
-            raise
-    # fallbacks, best first: balance-sheet shares outstanding, then quarterly weighted-average shares
-    for tag, quarterly in ((("CommonStockSharesOutstanding", False),) if not skip_cover else ()) + (("WeightedAverageNumberOfDilutedSharesOutstanding", True),
-                           ("WeightedAverageNumberOfSharesOutstandingBasic", True),
-                           ("WeightedAverageNumberOfShareOutstandingBasicAndDiluted", True)):
-        if by_end:
-            break
-        try:
-            j = get(f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/us-gaap/{tag}.json")
-        except RuntimeError as e:
-            if "HTTP 404" in str(e):
-                continue
-            raise
-        for f in (j.get("units") or {}).get("shares", []):
-            if not quarterly:
-                by_end[f["end"]] = f["val"]
-            elif f.get("start") and 80 <= (date.fromisoformat(f["end"]) - date.fromisoformat(f["start"])).days <= 100:
-                by_end[f["end"]] = f["val"]
-    return sorted(by_end.items())
-
-
-
-# Shares outstanding the standard SEC tag misses: fall back to (1) the screener's SEC "frames" share count, then
-# (2) the cover page of the latest 10-Q/10-K, summed over share classes. Funds, ETFs and foreign issuers have none.
-COVER_FILL_MAX = 450     # cover-page lookups per build (each is one filing download, paced to SEC's limit)
-COVER_FILL_MIN_HOLDERS = 60
-
-
-def _screener_shares():
-    j = read("screener.json", None) or {}
-    d = j.get("d") or {}
-    syms = d.get("sym") or []
-    direct = d.get("sh") or []
-    out = {}
-    for k, sym in enumerate(syms):
-        if k < len(direct) and direct[k]:
-            out[sym] = float(direct[k])
-        else:  # older screener file without a share column: market cap ($M) / price
-            mc, px = (d.get("mcap") or [None] * len(syms))[k], (d.get("px") or [None] * len(syms))[k]
-            if mc and px and px > 0:
-                out[sym] = mc * 1e6 / px
-    return out, j.get("asOf")
-
-
-def _cover_counts(cik):
-    """(as-of date, largest class, all classes together) from the latest filing's cover page."""
-    sub = sec.submissions(cik)
-    cov = sec.cover_shares(cik, sec.recent_filings(sub))
-    classes = {k: v for k, v in cov["classes"].items() if v}
-    if not classes:
-        raise RuntimeError("no cover-page share counts found")
-    named = {k: v for k, v in classes.items() if k}  # per-class values; "" is the company-wide total, when given
-    total = classes.get("") or sum(named.values())
-    largest = max(named.values()) if named else classes[""]
-    return cov["asOf"], largest, total
-
-
-def fill_missing_shares(hist, ciks, held_by_sym, in_index, errs):
-    """Adds a one-point share history for companies the standard tag missed. Returns (source, total) maps by symbol."""
-    src, total = {}, {}
-    scr, scr_asof = _screener_shares()
-    for s in ciks:
-        if hist.get(s):
-            continue
-        if s in scr:
-            hist[s] = [(scr_asof or date.today().isoformat(), scr[s])]
-            src[s] = "sec-frames"
-    todo = [s for s in ciks if not hist.get(s) and (s in in_index or held_by_sym.get(s, 0) >= COVER_FILL_MIN_HOLDERS)]
-    todo.sort(key=lambda s: (s not in in_index, -held_by_sym.get(s, 0)))
-    todo = todo[:COVER_FILL_MAX]
-
-    def one(s):
-        try:
-            return s, _cover_counts(ciks[s])
-        except Exception as e:  # noqa: BLE001
-            errs["cover: " + str(e)[:50]] += 1
-            return s, None
-    with ThreadPoolExecutor(4) as ex:
-        results = list(ex.map(one, todo))
-    ok = 0
-    for s, res in results:
-        if not res:
-            continue
-        asof, largest, tot = res
-        hist[s] = [(asof, largest)]
-        src[s] = "cover-page"
-        if tot and abs(tot - largest) > 0.005 * largest:
-            total[s] = tot
-        ok += 1
-    record("13F shares filled from cover page", True, n=ok, note=f"{len(todo)} tried; {sum(1 for v in src.values() if v == 'sec-frames')} filled from SEC frames")
-    return src, total
-
-
-def _at(hist, day):
-    best = None
-    for end, val in hist:
-        if end <= day or best is None:
-            best = val
-    return best
-
-
-def _at_date(hist, day):
-    """The date of the share count _at() picks for that day."""
-    best = None
-    for end, _ in hist:
-        if end <= day or best is None:
-            best = end
-    return best
 
 
 # Managers that file under several legal entities are shown as one name, so an internal transfer between
@@ -535,6 +415,62 @@ def comparable_filers(det, L, P):
     return ok
 
 
+def main_number(sym_of, held, core):
+    """{ticker: CUSIP}. The number in config is preferred, unless holders have moved to another one: a company that
+    changed its number (Exxon Mobil, 2026) is followed to the new one. The same input always gives the same answer."""
+    best = {}
+    for cu in sorted(sym_of, key=lambda c: (-held.get(c, 0) * (10 if c in core else 1), c)):
+        best.setdefault(sym_of[cu], cu)
+    return best
+
+
+def drop_misfiled(cur, prv, so):
+    """Leaves out a filer above 30% of the class when it looks like a typing error. A controlling holder (a founder's
+    fund, a private-equity sponsor) files about the same stake in both quarters, and stays."""
+    def ok(c, v, other):
+        return v <= 0.3 * so or (v <= so and 0.5 <= other.get(c, 0) / v <= 2)
+    return {c: v for c, v in cur.items() if ok(c, v, prv)}, {c: v for c, v in prv.items() if ok(c, v, cur)}
+
+
+def _issuer_key(name):
+    """First real word of an issuer's name, for telling whether two securities belong to one company."""
+    w = [x for x in re.sub(r"[^A-Z0-9 ]", "", str(name or "").upper()).split() if x not in ("THE", "NEW", "A")]
+    return w[0][:5] if w else ""
+
+
+def renumbered(agg, best, issuers, units, periods):
+    """{old CUSIP: new CUSIP} for companies whose security number changed (a reverse split, a new holding company).
+    Managers then report the same shares under a new number, and without the link every holder looks new.
+    Linked only on evidence: same issuer name, the old number empties as the new one fills, and shares (split-adjusted)
+    and holder counts line up across the change. Two possible matches mean no link."""
+    at = {(p, c): (float(s), int(h)) for p, c, s, h in zip(agg["period"], agg["cusip"], agg["shares"], agg["holders"])}
+    names = {}
+    for c in agg["cusip"].unique():
+        names.setdefault(_issuer_key(issuers.get(c)), []).append(c)
+    taken, out = set(best.values()), {}
+    for sym, new in best.items():
+        rows = [at.get((p, new), (0.0, 0)) for p in periods]
+        full = next((i for i, x in enumerate(rows) if x[1] >= MIN_HOLDERS and x[0] >= 0.4 * max(y[0] for y in rows[i:i + 2])), None)
+        if not full:
+            continue
+        k = next((i for i in range(full - 1, -1, -1) if rows[i][1] <= 0.1 * rows[full][1]), None)
+        if k is None or full - k > 2:
+            continue
+        ev = (units.get(sym) or {}).get("splits") or []
+        want, hits = rows[full][0], []
+        for old in names.get(_issuer_key(issuers.get(new)), []) if _issuer_key(issuers.get(new)) else []:
+            if old == new or old in taken:
+                continue
+            a, b = at.get((periods[k], old), (0.0, 0)), at.get((periods[full], old), (0.0, 0))
+            if a[1] < 10 or b[1] > 0.35 * a[1]:
+                continue
+            if 0.6 < a[0] * su.factor(ev, periods[k], periods[full]) / want < 1.67 and 0.4 < a[1] / rows[full][1] < 2.5:
+                hits.append(old)
+        if len(hits) == 1:
+            out[hits[0]] = new
+    return out
+
+
 def build(max_sets=9, force=False):
     links = sec.dataset_links()[:max_sets]
     old = read("ownership/index.json", {}) or {}
@@ -567,53 +503,22 @@ def build(max_sets=9, force=False):
     sym_of = {cu: s for cu, s in sym_of.items() if s}
     # one page per ticker: if two CUSIPs map to one ticker, keep the more widely held
     held = dict(zip(latest["cusip"], latest["holders"]))
-    best = {}
-    for cu, s in sym_of.items():
-        if s not in best or held.get(cu, 0) > held.get(best[s], 0) or cu in core:
-            best[s] = cu
+    best = main_number(sym_of, held, core)
     record("13F tickers", True, n=len(best), note=f"{len(wanted)} CUSIPs with {MIN_HOLDERS}+ holders, {len(best)} matched to tickers")
 
-    # shares outstanding, threaded but paced to SEC's limit by net.get
+    # share counts: one dated, split-aware and class-aware count per ticker (pipeline/share_units.py)
     ciks = {s: tick[s][0] for s in best if s in tick}
-    errs = Counter()
-
-    def fetch(c):
-        try:
-            return _shares_history(c)
-        except Exception as e:  # noqa: BLE001
-            errs[str(e)[:60]] += 1
-            return None
-    with ThreadPoolExecutor(4) as ex:
-        hist = dict(zip(ciks, ex.map(fetch, ciks.values())))
-    retry = [s for s, h in hist.items() if h is None]
-    if retry:  # second, slower pass for anything that errored (rate limits, timeouts)
-        time.sleep(30)
-        netmod._dead.clear()
-        for s in retry:
-            hist[s] = fetch(ciks[s])
-            time.sleep(0.2)
-    # multi-class filers: the cover page may list only the smaller class, making 13F holdings look
-    # like 150%+ of shares. Use the all-class weighted-average count for those instead.
-    tot_latest = dict(zip(latest["cusip"], latest["shares"]))
-    swapped = []
-    for s, h in list(hist.items()):
-        so = _at(h or [], L)
-        if so and tot_latest.get(best[s], 0) > 1.5 * so:
-            h2 = None
-            try:
-                h2 = _shares_history(ciks[s], skip_cover=True)
-            except Exception as e:  # noqa: BLE001
-                errs[str(e)[:60]] += 1
-            if h2 and tot_latest.get(best[s], 0) <= 1.5 * (_at(h2, L) or 0):
-                hist[s] = h2
-                swapped.append(s)
-    record("13F share count swapped to all-class", True, n=len(swapped), note=str(swapped[:20]))
-    members_now = read("members.json", {}) or {}
-    in_index = set(members_now.get("sp500", [])) | set(members_now.get("sp400", [])) | set(members_now.get("sp600", []))
     held_by_sym = {s: held.get(best[s], 0) for s in best}
-    so_src, so_total = fill_missing_shares(hist, ciks, held_by_sym, in_index, errs)
-    record("13F shares outstanding", True, n=sum(1 for h in hist.values() if h),
-           note=f"{len(ciks)} companies queried, {len(retry)} retried; errors: {dict(errs.most_common(4))}")
+    units = share_counts.units_for(ciks, first=sorted(ciks, key=lambda s: -held_by_sym[s]))
+    none = {"points": [], "splits": [], "today": date.today().isoformat(), "why": "No SEC share count: a fund, ETF or foreign issuer."}
+    record("13F shares outstanding", True, n=sum(1 for u in units.values() if u.get("points")), note=f"{len(ciks)} companies")
+
+    link = renumbered(agg, best, issuers, units, periods)
+    record("13F renumbered securities linked", True, n=len(link), note=", ".join(sorted(s for s, c in best.items() if c in set(link.values())))[:600])
+    if link:
+        agg = agg.assign(cusip=agg["cusip"].replace(link)).groupby(["period", "cusip"], as_index=False).agg(holders=("holders", "sum"), shares=("shares", "sum"))
+        det = det.assign(cusip=det["cusip"].replace(link)).groupby(["period", "cusip", "cik"], as_index=False)[["sh", "val"]].sum()
+        held = dict(zip(agg.loc[agg["period"] == L, "cusip"], agg.loc[agg["period"] == L, "holders"]))
 
     agg_ix = agg.set_index(["cusip", "period"])
     comp = comparable_filers(det, L, P)
@@ -623,8 +528,7 @@ def build(max_sets=9, force=False):
     cur_all = det[det["period"] == L].groupby("cusip")
     prv_all = det[det["period"] == P].groupby("cusip")
     empty = pd.DataFrame(columns=["cik", "sh"])
-    diag = {"over150": [], "noShares": [], "bigNew": []}
-    stale_before = (date.fromisoformat(L) - timedelta(days=548)).isoformat()
+    diag = {"tooHigh": [], "noShares": [], "bigNew": []}
     done_core, all_syms, n_ok = [], [], 0
     # sector peers for the IR target list: index members only (they carry a sector), most widely held first
     sectors = (read("members.json", {}) or {}).get("sectors") or {}
@@ -677,13 +581,13 @@ def build(max_sets=9, force=False):
             continue
         try:
             q = read(f"quotes/{sym}.json") or {}
-            class_so = (q.get("stats") or {}).get("shares") if universe.get(sym, {}).get("shareClass") else None
-            h = hist.get(sym) or []
-            if h and h[-1][0] < stale_before:  # filer stopped using the standard tag: don't trust an old count
-                h = []
+            u = units.get(sym) or none
 
             def so_at(p):
-                return class_so or _at(h, p)
+                got = su.quarter_count(u, p)
+                return got[0] if got else None
+            # holdings of the earlier quarter in this quarter's units, so a split is not read as buying or selling
+            carry = su.factor(u["splits"], P, L)
             trend = []
             for p in periods:
                 row = agg_ix.loc[(cu, p)] if (cu, p) in agg_ix.index else None
@@ -692,25 +596,24 @@ def build(max_sets=9, force=False):
                 trend.append({"p": p, "inst": r(tot / so * 100, 1) if so else None, "holders": n, "shares": tot, "so": so})
             # a share count that makes ownership look impossible is the wrong class or unit: don't show that %
             for t in trend:
-                if (t["inst"] or 0) > 150:
-                    diag["over150"].append(f"{sym}:{t['p'][:7]}:{t['so']:.0f}:{t['shares']:.0f}")
+                if (t["inst"] or 0) > su.TOO_HIGH:
+                    diag["tooHigh"].append(f"{sym}:{t['p'][:7]}:{t['so']:.0f}:{t['shares']:.0f}")
                     t["inst"], t["so"] = None, None
-            if not h and not class_so:
+            if not u["points"]:
                 diag["noShares"].append(sym if sym in ciks else f"{sym}(no CIK)")
             so = trend[-1]["so"]
             cur_df = cur_all.get_group(cu) if cu in cur_all.groups else empty
             prv_df = prv_all.get_group(cu) if cu in prv_all.groups else empty
             cur = dict(zip(cur_df["cik"].astype(int), cur_df["sh"]))
-            prv = dict(zip(prv_df["cik"].astype(int), prv_df["sh"]))
-            if so:  # no single 13F filer holds 30% of a widely held stock: a data-entry error
-                cur = {c: v for c, v in cur.items() if v <= 0.3 * so}
-                prv = {c: v for c, v in prv.items() if v <= 0.3 * so}
+            prv = dict(zip(prv_df["cik"].astype(int), prv_df["sh"] * carry))
+            if so:
+                cur, prv = drop_misfiled(cur, prv, so)
             # latest two quarters: use the screened per-manager positions so the trend matches the tables
             for t, pos in ((trend[-1], cur), (trend[-2], prv)):
                 if t["so"] is None:
-                    t["shares"], t["holders"] = float(sum(pos.values())), len(pos)
+                    t["shares"], t["holders"] = float(sum(pos.values())) / (carry if t is trend[-2] else 1), len(pos)
                     continue
-                t["shares"], t["holders"] = float(sum(pos.values())), len(pos)
+                t["shares"], t["holders"] = float(sum(pos.values())) / (carry if t is trend[-2] else 1), len(pos)
                 t["inst"] = r(t["shares"] / t["so"] * 100, 1) if t["so"] else None
             # holders: every manager. New/closed are plain set differences, so holders change = new - closed.
             new = [c for c in cur if c not in prv]
@@ -768,9 +671,7 @@ def build(max_sets=9, force=False):
             out = {"sym": sym, "name": q.get("name") or (tick.get(sym) or (None, issuers.get(cu) or sym))[1], "cusip": cu,
                    "issuer13f": issuers.get(cu), "period": L, "prior": P, "updated": now_iso(), "so": so, "price": px,
                    "priceTime": (q.get("quote") or {}).get("time") if px else None,
-                   "soAsOf": None if (class_so or not so) else _at_date(h, L),
-                   "soSrc": so_src.get(sym), "soTotal": so_total.get(sym),
-                   "soNote": None if so else ("No SEC share count: a fund, ETF or foreign issuer" if sym not in ciks else "Share count not reported in a standard SEC tag"),
+                   "soAsOf": None, "soSrc": None, "soTotal": None, "soNote": None,
                    "tiles": {"inst": inst, "instChg": r(inst - inst0, 1) if inst is not None and inst0 is not None else None,
                              "holders": hold, "holdersChg": hold - hold0, "net": net, "new": len(new), "closed": len(closed),
                              "top10": r(sum(sh for _, sh in top) / so * 100, 1) if so else None,
@@ -820,7 +721,7 @@ def build(max_sets=9, force=False):
                                                   style_of=style_of)
             except Exception as e:  # noqa: BLE001
                 diag.setdefault("irErr", []).append(f"{sym}:{type(e).__name__}:{str(e)[:60]}")
-            write(f"ownership/{sym}.json", out)
+            write(f"ownership/{sym}.json", su.rebase(out, u))   # one place works out every percentage
             all_syms.append(sym)
             n_ok += 1
             if sym in universe:
@@ -833,7 +734,7 @@ def build(max_sets=9, force=False):
     with_cik = [x for x in diag["noShares"] if "(no CIK)" not in x]
     record("13F no share count", True, n=len(diag["noShares"]),
            note=f"{len(with_cik)} with an SEC CIK, e.g. {with_cik[:15]}")
-    record("13F implausible share count", True, n=len(diag["over150"]), note=str(diag["over150"][:15]))
+    record("13F implausible share count", True, n=len(diag["tooHigh"]), note=str(diag["tooHigh"][:15]))
     record("13F implausible new/closed stakes skipped", True, n=len(diag["bigNew"]), note=str(diag["bigNew"][:15]))
     index = {"updated": now_iso(), "v": VERSION, "latestSet": newest, "periods": periods,
              "tickers": sorted(done_core, key=lambda x: list(universe).index(x["sym"])), "all": sorted(all_syms)}

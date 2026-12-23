@@ -234,10 +234,13 @@ async function partMovers(env) {
 
 // ---------------------------------------------------------------- headlines
 const decode = (s) => (s || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ")
-  .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+  .replace(/&amp;/g, "&").replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (raw, n) => {
+    const cp = /^x/i.test(n) ? parseInt(n.slice(1), 16) : Number(n);
+    return cp > 0 && cp <= 0x10ffff && !(cp >= 0xd800 && cp <= 0xdfff) ? String.fromCodePoint(cp) : raw;
+  }).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
   .replace(/\s+/g, " ").trim();
 
-function parseFeed(xml) {
+export function parseFeed(xml) {
   const out = [];
   const tag = (blk, name) => { const x = blk.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`)); return x ? decode(x[1]) : ""; };
   for (const m of xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/g)) {

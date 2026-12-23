@@ -16,10 +16,21 @@ from .net import get, num
 def earnings_day(day):
     """Nasdaq earnings calendar for one date -> list of rows (past dates include actual EPS + surprise)."""
     j = get("https://api.nasdaq.com/api/calendar/earnings", params={"date": day})
-    rows = ((j.get("data") or {}).get("rows")) or []
+    data = j.get("data") if isinstance(j, dict) else None
+    rows = data.get("rows") if isinstance(data, dict) else None
+    # a day with no reports (a holiday) comes back as a normal reply for that date whose rows are null: status 200, and
+    # the date it names, if any, is the one asked for. Any other reply without rows is a failure, and is tried again.
+    if isinstance(data, dict) and "rows" in data and rows is None and (j.get("status") or {}).get("rCode") == 200:
+        named = re.search(r"([A-Z][a-z]{2}) (\d{1,2}), (\d{4})", str(data.get("asOf") or ""))
+        if not named or datetime.strptime(" ".join(named.groups()), "%b %d %Y").date().isoformat() == str(day):
+            rows = []
+    if not isinstance(rows, list):
+        raise ValueError("Invalid earnings calendar response")
     out = []
     for row in rows:
-        sym = (row.get("symbol") or "").upper().replace(".", "-").replace("/", "-")
+        if not isinstance(row, dict) or not isinstance(row.get("symbol"), str) or not row["symbol"].strip() or not isinstance(row.get("time") or "", str):
+            raise ValueError("Malformed earnings calendar row")
+        sym = row["symbol"].strip().upper().replace(".", "-").replace("/", "-")
         if not sym:
             continue
         when = (row.get("time") or "").lower()

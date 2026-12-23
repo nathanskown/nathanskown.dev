@@ -50,7 +50,7 @@
 </div>
 </header>
 
-<main class="ir-main">
+<main id="ir-report" class="ir-main">
 
 <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}">
 <section class="t-panel" aria-label="Status"><div class="t-pb" style="padding: 22px">
@@ -63,7 +63,7 @@
 <section class="ir-head" aria-label="Company">
 <div style="min-width: 0">
 <div class="f-kicker">IR VIEW · shareholder base, as of the {{period}} 13F filings</div>
-<h1 style="margin: 0">{{name}}</h1>
+<h1 class="{{nameClass}}" style="margin: 0">{{name}}</h1>
 <div class="ir-sub"><span class="ir-sym">{{sym}}</span> {{subline}}</div>
 </div>
 <div class="ir-actions ir-noprint">
@@ -223,7 +223,7 @@ class Component extends DCLogic {
           soft(DC.load('/data/finance/earnings.json')),
           soft(DC.load('/data/finance/members.json'))
         ]).then(function (r) {
-          self.setState({ loading: null, O: r[0], Q: r[1], Fl: r[2], Fn: r[3], E: r[4], M: r[5] || {}, core: core, hitName: hit ? hit.name : null });
+          self.setState({ loading: null, basis: F.shareCount(r[0], r[3], r[1]), O: r[0], Q: r[1], Fl: r[2], Fn: r[3], E: r[4], M: r[5] || {}, core: core, hitName: hit ? hit.name : null });
           // nightly file = last night's close: swap in a live price when /api/quote answers
           if (core && r[1]) DC.overlayLive(r[1]).then(function (lq) { if (lq !== r[1] && (self.state || {}).sym === sym) self.setState({ Q: lq }); });
           if (/[?&]print=1/.test(location.search)) setTimeout(function () { window.print(); }, 900);
@@ -238,6 +238,7 @@ class Component extends DCLogic {
       missingText: S.loading ? 'Loading ' + S.loading + '…' : sym + ' has no 13F ownership data.',
       missingNote: S.loading ? 'Reading the latest 13F filings, insider trades and prices.' : 'The IR view covers US stocks held by at least 30 institutions that file 13Fs (about 6,400 names). Try another ticker in the bar above.' };
     if (!O) return base;
+    var B = S.basis || {}, unit = B.unit || 1;   // unit: today's shares per share reported for the quarter, after any split since
     var T = O.tiles || {}, so = O.so, px = (Q && Q.quote && Q.quote.price) || O.price;
     // Tear-sheet integrity: anything implausible or unverifiable prints as N/A rather than a wrong number.
     var okNum = function (v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi; };
@@ -250,16 +251,15 @@ class Component extends DCLogic {
     var M = S.M || {}, inIdx = function (k) { return (M[k] || []).indexOf(sym) >= 0; };
     var idxNames = [['sp500', 'S&P 500'], ['sp400', 'S&P 400'], ['sp600', 'S&P 600'], ['r1000', 'Russell 1000'], ['r2000', 'Russell 2000']].filter(function (x) { return inIdx(x[0]); }).map(function (x) { return x[1]; });
     var sector = O.sector || (M.sectors || {})[sym] || (Q && Q.sector) || '';
-    var mcap = Q && Q.stats && Q.stats.mcap ? Q.stats.mcap : (px && so ? px * so : null);
-    if (mcap && px && so && (mcap / (px * so) > 2.5 || mcap / (px * so) < 0.4)) mcap = null;   // market cap disagrees with price x shares: do not print either
+    var mcap = Q && Q.stats && Q.stats.mcap ? Q.stats.mcap : (px && S.basis && S.basis.shares ? px * S.basis.shares : null);
     if (!okNum(mcap, 1e6, 1e13)) mcap = null;
     var qtr = function (p) { var d = new Date(p + 'T12:00:00Z'); return 'Q' + (Math.floor(d.getUTCMonth() / 3) + 1) + ' ' + d.getUTCFullYear(); };
     var sgnBig = function (v) { return v === null || v === undefined ? '—' : (v >= 0 ? '+' : '−') + F.big(Math.abs(v)); };
     var col = function (v) { return v > 0 ? UP : v < 0 ? DN : HI; };
     var tiles = [
-      { k: 'Institutional ownership', v: instOver ? 'Over 100%' : T.inst !== null && T.inst !== undefined ? F.n(T.inst, 1) + '%' : NA, s: instOver ? '13F filings add up past 100%: lent shares are reported by both sides and some managers are counted twice' : T.instChg !== null && T.instChg !== undefined ? (T.instChg >= 0 ? '+' : '−') + F.n(Math.abs(T.instChg), 1) + ' pts vs. ' + qtr(O.prior) : '', c: HI },
+      { k: 'Institutional ownership', v: instOver ? 'Over 100%' : T.inst !== null && T.inst !== undefined ? F.n(T.inst, 1) + '%' : NA, s: instOver ? 'Reported holdings exceed the share count. Share classes or overlapping filings can affect this figure.' : T.instChg !== null && T.instChg !== undefined ? (T.instChg >= 0 ? '+' : '−') + F.n(Math.abs(T.instChg), 1) + ' pts vs. ' + qtr(O.prior) : '', c: HI },
       { k: '13F holders', v: (T.holders === null || T.holders === undefined ? NA : F.n(T.holders)), s: (T.holdersChg >= 0 ? '+' : '−') + F.n(Math.abs(T.holdersChg)) + ' · ' + T.new + ' new, ' + T.closed + ' sold out', c: HI },
-      { k: 'Net institutional flow', v: (T.net === null || T.net === undefined ? NA : sgnBig(T.net) + ' sh'), s: px && T.net ? 'about ' + F.money(Math.abs(T.net * px), 1) + (T.net >= 0 ? ' bought' : ' sold') : 'shares, filers of both quarters', c: col(T.net) },
+      { k: 'Net institutional flow', v: (T.net === null || T.net === undefined ? NA : sgnBig(T.net) + ' sh'), s: px && T.net ? 'about ' + F.money(Math.abs(T.net * unit * px), 1) + (T.net >= 0 ? ' bought' : ' sold') : 'shares, filers of both quarters', c: col(T.net) },
       { k: 'Index-fund share', v: T.passive !== null && T.passive !== undefined ? F.n(T.passive, 1) + '%' : NA, s: 'of shares outstanding, held by index funds', c: HI },
       { k: 'Top-10 concentration', v: T.top10 !== null && T.top10 !== undefined ? F.n(T.top10, 1) + '%' : NA, s: T.top25 ? 'top 25 hold ' + F.n(T.top25, 1) + '%' : 'of shares outstanding', c: HI },
       { k: 'Turnover', v: O.flows && O.flows.turnover !== null && O.flows.turnover !== undefined ? F.n(O.flows.turnover, 1) + '%' : NA, s: 'of institutional shares changed hands in ' + qtr(O.period), c: HI }
@@ -287,7 +287,7 @@ class Component extends DCLogic {
     });
     var rows = (O.top25 && O.top25.length ? O.top25 : O.top || []).map(function (h, i) {
       var chg = h.chg === 'New' ? 'New' : (h.chg === null || h.chg === undefined ? '—' : F.pct(h.chg, 1));
-      return { i: i + 1, n: F.firm(h.n), style: h.style, sh: F.big(h.sh), pct: h.pct === null || h.pct === undefined ? '—' : F.n(h.pct, 2) + '%', val: h.val && px ? F.money(h.sh * px, 1) : NA, chg: chg, c: h.chg === 'New' ? UP : col(h.chg || 0) };
+      return { i: i + 1, n: F.firm(h.n), style: h.style, sh: F.big(h.sh), pct: h.pct === null || h.pct === undefined ? '—' : F.n(h.pct, 2) + '%', val: h.sh && px ? F.money(h.sh * unit * px, 1) : NA, chg: chg, c: h.chg === 'New' ? UP : col(h.chg || 0) };
     });
     var mv = function (x) { return { n: F.firm(x.n), note: ' · ' + (x.style ? x.style + ' · ' : '') + x.note, sh: sgnBig(x.sh) }; };
     var hasMoverStyle = (O.buyers || []).concat(O.sellers || []).some(function (x) { return !!x.style; });
@@ -301,7 +301,7 @@ class Component extends DCLogic {
       var pm = Math.max.apply(null, P.trend.map(function (t) { return t.pct || 0; }).concat([1]));
       pasTrend = P.trend.map(function (t, i) { return { v: t.pct === null || t.pct === undefined ? '—' : F.n(t.pct, 1) + '%', p: qtr(t.p).replace(' 20', " '"), st: 'height: var(--bar-height); --bar-height: ' + Math.max(3, (t.pct || 0) / pm * 110).toFixed(0) + 'px; background: ' + (i === P.trend.length - 1 ? '#ffd166' : '#6b4e22') }; });
       if ((P.families || []).length) pasSub = (P.families || []).map(function (g) { return F.firm(g.n); }).join(', ');
-      families = (P.families || []).map(function (g) { return { n: F.firm(g.n), note: ' · ' + F.n(g.pct, 2) + '% of shares', chg: g.chg === null || g.chg === undefined ? '—' : F.pct(g.chg, 1), c: g.chg === null || g.chg === undefined ? '#9a8a6a' : col(g.chg) }; });
+      families = (P.families || []).map(function (g) { return { n: F.firm(g.n), note: g.pct == null ? '' : ' · ' + F.n(g.pct, 2) + '% of shares', chg: g.chg === null || g.chg === undefined ? '—' : F.pct(g.chg, 1), c: g.chg === null || g.chg === undefined ? '#9a8a6a' : col(g.chg) }; });
       var net = P.net;
       pasNote = (net === null || net === undefined ? '' : 'Net index-fund flow in ' + qtr(O.period) + ': ' + sgnBig(net) + ' shares. ') + 'Passive holdings move with index weights and fund inflows, not a view on the company.';
     } else {
@@ -328,12 +328,12 @@ class Component extends DCLogic {
     /* a company's filing list also holds 13D/Gs it filed about stakes in other companies: those are not its holders */
     var isIssuer = function (f) { var u = String(f || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\b(INC|CORP|CORPORATION|CO|LTD|PLC|HOLDINGS|THE)\b/g, '').trim(); return !!coName && u === coName; };
     var Fl = S.Fl || (Q && Q.insider ? { insider: Q.insider, holders5: Q.holders5 } : null);
-    var I = (Fl && Fl.insider) || null, insLine = '', insRows = [];
+    var I = F.safeTrades(Fl && Fl.insider, Q, B), insLine = '', insRows = [];
     if (I) {
-      insLine = I.net === null || I.net === undefined ? 'No open-market trades reported.' :
-        'Open-market net ' + (I.net >= 0 ? 'buying ' : 'selling ') + F.money(Math.abs(I.net), 1) + ' · ' + I.buyers + ' buyer' + (I.buyers === 1 ? '' : 's') + ', ' + I.sellers + ' seller' + (I.sellers === 1 ? '' : 's') + (I.sales ? ' · ' + I.planSales + ' of ' + I.sales + ' sales under 10b5-1 plans' : '') + '.';
+      insLine = I.net === null || I.net === undefined ? (I.skipped ? 'Dollar total unavailable: the filed prices could not be checked.' : 'No open-market trades reported.') :
+        (I.partial ? 'Partial total: ' : '') + 'Open-market net ' + (I.net >= 0 ? 'buying ' : 'selling ') + F.money(Math.abs(I.net), 1) + ' · ' + I.buyers + ' buyer' + (I.buyers === 1 ? '' : 's') + ', ' + I.sellers + ' seller' + (I.sellers === 1 ? '' : 's') + (I.sales ? ' · ' + I.planSales + ' of ' + I.sales + ' sales under 10b5-1 plans' : '') + '.';
       insRows = (I.rows || []).filter(function (x) { return x.code === 'P' || x.code === 'S'; }).slice(0, 5).map(function (x) {
-        return { n: person(x.name, x.nameFmt === 'first-last'), role: ' · ' + (x.role || '') + ' · ' + dayY(x.date), v: (x.code === 'P' ? 'Bought ' : 'Sold ') + F.big(x.shares) + (x.price ? ' @ ' + F.usd(x.price) : ''), c: x.code === 'P' ? UP : DN };
+        return { n: person(x.name, x.nameFmt === 'first-last'), role: ' · ' + (x.role || '') + ' · ' + dayY(x.date), v: (x.code === 'P' ? 'Bought ' : 'Sold ') + F.big(x.shares) + (x.price ? ' @ ' + F.usd(x.price) + (x.ordinary ? ' per ordinary share' : '') : ''), c: x.code === 'P' ? UP : DN };
       });
     } else insLine = 'Insider filings could not be loaded right now.';
     /* 5%+ holders: newest first, one row per filer (amendments collapse to the latest) */
@@ -343,6 +343,7 @@ class Component extends DCLogic {
       .filter(function (x) { return !isIssuer(x.filer); })
       .filter(function (x) { var k = fkey(x.filer) || x.url; if (seen5[k]) return false; seen5[k] = 1; return true; })
       .slice(0, 5).map(function (x) { return { n: x.filer ? F.firm(x.filer) : 'Filer not named in the SEC header', d: ' · ' + dayY(x.date), f: x.form.replace('SCHEDULE ', ''), c: x.activist ? '#ff9a56' : HI }; });
+    var calendarDown = !S.E || (S.E.feed && S.E.feed.ok === false);
     var nx = (Q && Q.next) || ((S.E || {}).upcoming || []).filter(function (x) { return x.sym === sym; })[0];
     var st = (Q && Q.stats) || {};
     // last results release: the newest 8-K with item 2.02 (results of operations), from SEC filings
@@ -350,15 +351,15 @@ class Component extends DCLogic {
     var kv = [
       { k: 'Price', v: px ? F.usd(px) + (px ? ' · ' + (Q && Q.quote && Q.quote.price === px && Q.quote.time ? (Q.liveOverlay ? 'latest, ' : 'close ') + F.day(Q.quote.time) : 'close before ' + F.day(O.updated)) : '') : NA }, { k: 'Market cap', v: mcap ? F.money(mcap, 1) : NA },
       { k: 'P/E (TTM)', v: okNum(st.pe, 0.5, 500) ? F.n(st.pe, 1) + 'x' : NA }, { k: '52-week range', v: st.hi52 ? F.n(st.lo52, 2) + '–' + F.n(st.hi52, 2) : (Q && Q.quote && Q.quote.hi52 ? F.n(Q.quote.lo52, 2) + '–' + F.n(Q.quote.hi52, 2) : NA) },
-      { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.when ? ' ' + nx.when : '') + (F.reportPassed(nx.date, nx.when) ? ' · reported, results pending' : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) + ' (Nasdaq consensus)' : '') : lastRep ? 'Not announced yet · last reported ' + dayY(lastRep) : 'Not announced yet' },
+      { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.when ? ' ' + nx.when : '') + (F.reportPassed(nx.date, nx.when) ? ' · reported, results pending' : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) + ' (Nasdaq consensus)' : '') : (calendarDown ? 'Calendar unavailable' : 'Date not listed') + (lastRep ? ' · last reported ' + dayY(lastRep) : '') },
       { k: 'Indexes', v: (idxNames.length ? idxNames.join(', ') : NA) + ((M.r1000 || []).length && (M.r2000 || []).length ? '' : ' (Russell membership unavailable right now)') }
-    ];
+    ].filter(function (item) { return item.v !== NA; });
     var peerRows = ((Q && Q.peerRows) || []).slice(0, 6).map(function (p) {
       return { sym: p.sym, cap: okNum(p.mcap, 1e6, 1e13) ? F.money(p.mcap, 1) : NA, pe: okNum(p.pe, 0.5, 500) ? F.n(p.pe, 1) + 'x' : NA, ytd: okNum(p.ytd, -100, 1000) ? F.pct(p.ytd, 1) : NA, y1: okNum(p.y1, -100, 2000) ? F.pct(p.y1, 1) : NA, yc: col(p.ytd || 0), oc: col(p.y1 || 0), st: p.me ? 'background: rgba(255,184,77,.10)' : '' };
     });
     if (!peerRows.length && O.peers && O.peers.length) peerRows = O.peers.slice(0, 6).map(function (p) { return { sym: p, cap: '', pe: '', ytd: '', y1: '', yc: '', oc: '', st: '' }; });
     return Object.assign(base, {
-      sym: sym, name: O.name || S.hitName || sym, period: qtr(O.period), quoteHref: 'Main.dc.html?sym=' + encodeURIComponent(sym),
+      sym: sym, nameClass: String(O.name || S.hitName || sym).length > 35 ? "ir-long" : "ir-company", name: O.name || S.hitName || sym, period: qtr(O.period), quoteHref: 'Main.dc.html?sym=' + encodeURIComponent(sym),
       subline: [sector, idxNames.length ? idxNames[0] : '', mcap ? F.money(mcap, 1) + ' market cap' : ''].filter(Boolean).join(' · '),
       print: function () { window.print(); },
       tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, 100), readText: String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),

@@ -18,7 +18,7 @@ register("data:text/javascript," + encodeURIComponent(`
 const { dispatchesFor, cronMatches, fieldMatches, SCHEDULES } = await import("../cron.js");
 const { rateKey, bucketFor, allowLocal, errorTtl } = await import("../guard.js");
 const { errorCode, partPrice, form4Rows } = await import("../quote.js");
-const { isWebLink } = await import("../live.js");
+const { isWebLink, parseFeed } = await import("../live.js");
 const { cleanParams } = await import("../sports.js");
 const { ipHashInput, readJson, MusicBoard } = await import("../music.js");
 
@@ -39,7 +39,7 @@ test("cron -> workflow jobs, same as the workflow files", () => {
   assert.deepEqual(due("2026-11-30T21:07:00Z"), ["refresh-finance.yml:market fed"]);
   assert.deepEqual(due("2026-11-30T22:07:00Z"), []);                       // weekday 22:07: nothing
   assert.deepEqual(due("2026-11-30T11:17:00Z"), ["refresh-finance.yml:daily screener notes fed"]);
-  assert.deepEqual(due("2026-11-30T14:17:00Z"), ["refresh-sports.yml:live"]);
+  assert.deepEqual(due("2026-11-30T14:17:00Z"), ["refresh-finance.yml:macro", "refresh-sports.yml:live"]);
   assert.deepEqual(due("2026-11-30T03:17:00Z"), ["refresh-sports.yml:live"]);
   assert.deepEqual(due("2026-11-30T09:17:00Z"), ["refresh-sports.yml:live"]);
   assert.deepEqual(due("2026-11-30T08:17:00Z"), []);
@@ -127,7 +127,7 @@ test("error answers: short codes, cache times", () => {
   assert.equal(errorCode("HTTP 429 https://data.sec.gov/..."), "rate_limited");
   assert.equal(errorCode("request budget used up"), "rate_limited");
   assert.equal(errorCode("TypeError: something"), "upstream_unavailable");
-  assert.equal(errorTtl(404), 300);
+  assert.equal(errorTtl(404), 60);
   assert.equal(errorTtl(502), 60);
   assert.equal(errorTtl(400), 0);
 });
@@ -255,17 +255,17 @@ test("part=lite: one Yahoo call, small answer", async () => {
   assert.equal(calls.length, 1);
   assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=1d&interval=1d/);
   assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: 1764600000, currency: "USD", name: "Test Co" });
-  assert.equal(j.api, 9);
+  assert.equal(j.api, 10);
   assert.match(res.headers.get("cache-control"), /max-age=120/);
 });
 
-test("unknown symbol: short code, cached 5 min, no upstream address", async () => {
+test("unknown symbol: short code, cached 1 min, no upstream address", async () => {
   globalThis.fetch = async () => new Response("{}", { status: 404 });
   const res = await handleQuote(new Request("https://nathanskown.dev/api/quote?part=lite&sym=ZZZZZ"), ctx);
   const txt = await res.text();
   assert.equal(res.status, 404);
   assert.equal(txt, '{"error":"unknown_symbol"}');
-  assert.match(res.headers.get("cache-control"), /max-age=300/);
+  assert.match(res.headers.get("cache-control"), /max-age=60/);
 });
 
 test("filings: SEC refusing everything stays under 50 outbound requests", async () => {
@@ -379,5 +379,12 @@ test("a Form 4 counts only for the company it names", () => {
   const x = "<issuer><issuerCik>0000797468</issuerCik></issuer><rptOwnerName>BERKSHIRE HATHAWAY INC</rptOwnerName><nonDerivativeTransaction><transactionDate><value>2026-12-18</value></transactionDate>" +
     "<transactionCoding><transactionCode>P</transactionCode></transactionCoding><transactionAmounts><transactionShares><value>100</value></transactionShares><transactionPricePerShare><value>50</value></transactionPricePerShare></transactionAmounts></nonDerivativeTransaction>";
   assert.deepEqual(form4Rows("1067983", x, "2026-12-21"), []);
-  assert.equal(form4Rows("797468", x, "2026-12-21").length, 1);
+  assert.equal(form4Rows("797468", x, "2026-12-21")[0].price, 50);
+  const local = x + '<footnote id="F1">Price in Argentine pesos</footnote>';
+  assert.equal(form4Rows("797468", local, "2026-12-21")[0].price, null);
+});
+
+test("RSS quotes decode numeric references without accepting invalid code points", () => {
+  const items = parseFeed("<item><title>&#x2018;A&#8217; &amp; B &#99999999;</title><link>https://example.org/</link></item>");
+  assert.equal(items[0].title, "‘A’ & B &#99999999;");
 });

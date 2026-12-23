@@ -344,7 +344,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="font-size:var(--fs); color: #c99442; flex: none">{{e.when}} · est. {{e.est}}</span>
 </div>
 </sc-for>
-<sc-if value="{{noToday}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">No S&amp;P 500 reports scheduled today.</div></sc-if>
+<sc-if value="{{noToday}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">{{noTodayText}}</div></sc-if>
 <div style="font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); color: #c99442; margin: 14px 0 2px">{{doneTitle}}</div>
 <sc-if value="{{noDone}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">{{noDoneText}}</div></sc-if>
 <sc-for list="{{done}}" as="e" hint-placeholder-count="5">
@@ -604,6 +604,7 @@ class Component extends DCLogic {
         var done = e.status === 'pending' || F.reportPassed(e.date || nyToday, e.when);
         return { t: e.sym, n: e.name, when: done ? 'Reported · results pending' : (e.when === 'BMO' || e.when === 'AMC' ? e.when : 'Time not given'), est: e.est === null || e.est === undefined ? '—' : money(e.est) };
       }),
+      noTodayText: D.earnFeed && D.earnFeed.ok === false ? 'Today’s reporting schedule is unavailable.' : 'No S&P 500 reports scheduled today.',
       noToday: !!D.updated && !(D.reportingToday || []).length,
       done: (D.reported || []).map(function (e) {
         return { t: e.sym, n: e.name, eps: money(e.eps), est: money(e.est), color: col(e.surprisePct),
@@ -616,7 +617,7 @@ class Component extends DCLogic {
       }),
       watch: fixWatch(D.watch),
       doneTitle: D.reportedSince ? 'ALREADY REPORTED (SINCE ' + F.wday(D.reportedSince).toUpperCase() + ')' : 'ALREADY REPORTED (RECENT SESSIONS)',
-      noDoneText: D.earnFeed && D.earnFeed.ok === false ? 'Nasdaq’s earnings calendar is not responding, so recent results may be missing here.' : 'No S&P 500 results in that window yet.',
+      noDoneText: D.earnFeed && D.earnFeed.ok === false ? 'Some calendar dates are unavailable, so recent results may be missing here.' : 'No S&P 500 results in that window yet.',
       noDone: !!D.updated && !(D.reported || []).length,
       breadth: br ? br.adv + ' up · ' + br.dec + ' down (of ' + br.n + ')' : '',
       breadthBar: br ? 'height: 6px; background: #4ade80; width: ' + (100 * br.adv / Math.max(1, br.adv + br.dec)).toFixed(1) + '%;' : '',

@@ -12,7 +12,7 @@
 
   function skip() {
     var a = document.createElement('a');
-    a.className = 't-skip'; a.href = '#main'; (function () { var m = document.querySelector('main'); if (m && !m.id) m.id = 'main'; })(); a.textContent = 'Skip to content';
+    a.className = 't-skip'; a.href = '#main'; (function () { var m = document.querySelector('main'); if (m) { if (!m.id) m.id = 'main'; a.href = '#' + m.id; } })(); a.textContent = 'Skip to content';
     a.addEventListener('click', function (ev) {
       var m = document.querySelector('main') || document.querySelector('h1');
       if (!m) return;
@@ -59,14 +59,12 @@
         var ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
       }).filter(function (t) { return ORDER.indexOf(t.id) >= 0; });
       var mv = d.movers || {}, b = d.breadth;
-      var html = tiles.map(tile).join('');
+      // which session the index prices and movers are from (audit F-M5): "today" only while that session is trading
+      var stock = (d.tiles || []).find(function (t) { return t.id === 'spx'; });
+      var time = stock && stock.time || d.asOf;
+      var sess = time && window.F && window.F.sess ? ' · ' + (window.F.sess(time, true) || 'today') : '';
+      var html = (sess && tiles.length ? '<span class="lbl">US stocks' + sess + '</span>' : '') + tiles.map(tile).join('');
       if (b && b.n) html += '<a href="/finance/"><b>S&amp;P 500 BREADTH</b> <span class="u">' + b.adv + ' up</span> <span class="s">·</span> <span class="d">' + b.dec + ' down</span></a>';
-      // which session the movers are from (audit F-M5): "today" only while that session is trading
-      var sd = (d.session || {}).date, nyNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-      var nyKey = nyNow.getFullYear() + '-' + ('0' + (nyNow.getMonth() + 1)).slice(-2) + '-' + ('0' + nyNow.getDate()).slice(-2);
-      var mins = nyNow.getHours() * 60 + nyNow.getMinutes();
-      var sess = !sd ? '' : (sd === nyKey && mins >= 570 && mins < 960) ? ' today'
-        : ' · ' + new Date(sd + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) + ' close';
       if ((mv.gainers || []).length) html += '<span class="lbl">Top gainers' + sess + '</span>' + mv.gainers.slice(0, 3).map(mover).join('');
       if ((mv.losers || []).length) html += '<span class="lbl">Top decliners' + sess + '</span>' + mv.losers.slice(0, 3).map(mover).join('');
       if (!html) html = '<a href="/finance/"><span class="s">Market data is not available right now. The dashboard has the latest stored prices.</span></a>';

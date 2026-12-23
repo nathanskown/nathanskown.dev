@@ -424,7 +424,7 @@ class Component extends DCLogic {
       p1Btn: st.p1 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾', p2Btn: st.p2 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾',
       toggle1: function () { self.setState({ p1: st.p1 === false }); }, toggle2: function () { self.setState({ p2: st.p2 === false }); },
       feedDown: !!(E.feed && E.feed.ok === false),
-      feedDownText: 'Nasdaq’s earnings calendar is not responding, so results and new report dates may be missing.' + (E.feed && E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : ''),
+      feedDownText: 'Some earnings dates are unavailable. Results and new report dates may be missing.' + (E.feed && E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : ''),
       sectorTabs: sectorTabs, noUpcoming: !!E.updated && !upcoming.length, upCount: (upAll.length - pend.length) + ' scheduled' + (pend.length ? ' · ' + pend.length + ' reported, results pending' : '') + ' · largest S&P 500 reporters, next two weeks',
       filterTabs: filterTabs, reports: reports, noReports: !!E.updated && !reports.length, upcoming: upcoming,
       ernWatchOn: ernWatch ? 'true' : 'false', ernWatchCls: 't-tab' + (ernWatch ? ' is-on' : ''),

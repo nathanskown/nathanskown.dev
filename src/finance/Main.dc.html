@@ -162,7 +162,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}">
 <section class="t-panel" aria-label="Not tracked"><div class="t-pb" style="padding: 22px">
-<div class="hi" style="font-size: 16px">{{missingText}}</div>
+<h1 class="hi" style="font-size: 16px">{{missingText}}</h1>
 <div class="dim" style="font-size: var(--fs); margin-top: 6px">{{missingNote}}</div>
 </div></section>
 </sc-if>
@@ -487,8 +487,15 @@ class Component extends DCLogic {
     var self = this;
     var core = (idx || (this.state || {}).index || { tickers: [] }).tickers.some(function (t) { return t.sym === sym; });
     if (core) {  // core watch list: built nightly, loads instantly
-      DC.load('/data/finance/earnings.json').then(function (e) { self.setState({ earnFeedDown: !!(e && e.feed && e.feed.ok === false) }); }, function () {});
+      DC.load('/data/finance/earnings.json').then(function (e) { self.setState({ earnFeedDown: !e || !!(e.feed && e.feed.ok === false) }); }, function () { self.setState({ earnFeedDown: true }); });
       DC.load('/data/finance/quotes/' + encodeURIComponent(sym) + '.json').then(function (q) {
+        if (!q.own || q.own.inst != null) return q;
+        return DC.load('/data/finance/ownership/' + encodeURIComponent(sym) + '.json').then(function (o) {
+          q.own = Object.assign({}, q.own, o.tiles, { trend: o.trend.map(function (p) { return p.inst; }), read: o.read });
+          return q;
+        }, function () { return q; });
+      }).then(function (q) {
+        if ((self.state || {}).sym !== sym) return;
         // show the nightly file at once, then replace its price with a live one (the file is last night's close)
         self.setState({ q: Object.assign({}, q, { liveChecking: true }), notTracked: null });
         DC.overlayLive(q).then(function (lq) {
@@ -520,12 +527,16 @@ class Component extends DCLogic {
         if ((self.state || {}).sym !== sym) return;
         var P = res[0], Fn = res[1], Fl = res[2], O = res[3], E = res[4], M = res[5] || {};
         if (!P || !P.quote) { self.setState({ loading: null, notTracked: sym, notFoundWhy: hit ? 'price' : 'unknown' }); return; }
-        var q = P.quote, price = q.price, so = Fn && Fn.shares, dil = Fn && Fn.diluted;
-        var capShares = so && dil ? Math.max(so, dil) : (so || dil);  // multi-class filers list one class on the cover
-        var mcap = price && capShares ? price * capShares : null;
-        var pe = Fn && Fn.epsTTM > 0 && price ? price / Fn.epsTTM : (Fn && Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null);
+        var q = P.quote, price = q.price;
+        // the settled count from the nightly build (pipeline/share_units.py): every class, in today's units
+        var B = F.shareCount(O, Fn, P), so = B.shares;
+        var mcap = price && so ? price * so : null;
+        // SEC earnings per share are per home-market share, and in old units before a split: then use company totals
+        var oldest = Fn && (Fn.fin || []).length ? Fn.fin.slice(-4)[0].end : null;
+        var epsFits = B.ratio === 1 && !B.why && (!oldest || F.splitsSince(B, oldest) === 1);
+        var pe = Fn && Fn.epsTTM > 0 && price && epsFits ? price / Fn.epsTTM : (Fn && Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null);
         var up = ((E || {}).upcoming || []).filter(function (x) { return x.sym === sym; })[0] || null;
-        var feedDown = !!(E && E.feed && E.feed.ok === false);
+        var feedDown = !E || !!(E.feed && E.feed.ok === false);
         var own = O && O.tiles ? { period: O.period, inst: O.tiles.inst, instChg: O.tiles.instChg, holders: O.tiles.holders, holdersChg: O.tiles.holdersChg,
           trend: (O.trend || []).map(function (t) { return t.inst; }), buyers: (O.buyers || []).slice(0, 3), sellers: (O.sellers || []).slice(0, 3), buyersActive: O.buyersActive, sellersActive: O.sellersActive,
           read: O.read, passive: O.tiles.passive } : null;
@@ -535,7 +546,8 @@ class Component extends DCLogic {
           sym: sym, earnFeedDown: feedDown, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (Fl && Fl.sic) || null,
           updated: P.updated, liveOverlay: true, quote: q, charts: P.charts, ytd: P.ytd, y1: P.y1, news: P.news,
           stats: { mcap: mcap, pe: pe, divYield: P.stats.divYield, divSpecial: P.stats.divSpecial, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
-            shares: so, sharesAsOf: Fn ? Fn.sharesAsOf : null, epsTTM: Fn ? Fn.epsTTM : null },
+            shares: so, sharesAsOf: so ? B.date : null, epsTTM: Fn && epsFits ? Fn.epsTTM : null },
+          basis: B,
           fin: Fn ? Fn.fin : [], insider: Fl ? Fl.insider : { rows: [] }, holders5: Fl ? Fl.holders5 : [], eightK: Fl ? Fl.eightK : [],
           index: [{ name: 'S&P 500', member: inIdx('sp500') }, { name: 'S&P MidCap 400', member: inIdx('sp400') }, { name: 'S&P SmallCap 600', member: inIdx('sp600') }]
             .concat([{ name: 'Russell 1000', member: (M.r1000 || []).length ? inIdx('r1000') : null }, { name: 'Russell 2000', member: (M.r2000 || []).length ? inIdx('r2000') : null }]),
@@ -602,7 +614,7 @@ class Component extends DCLogic {
       var iso = F.tradingDay(p.iso) && p.mins >= F.closeMins(p.iso) ? p.iso : F.prevTradingDay(p.iso);
       return F.wday(iso).toUpperCase() + ' CLOSE';
     })();
-    var pickerHead = LV ? 'TODAY · ' + F.time(LV.at) + ' ' + window.TZL : nightHead;
+    var pickerHead = LV ? (F.sess(typeof LV.at === 'number' ? LV.at : Date.parse(LV.at)/1000) || 'TODAY') + ' · ' + F.time(LV.at) + ' ' + window.TZL : nightHead;
     var closeWord = nightHead === 'PRIOR CLOSE' ? 'prior close' : nightHead.replace(/^(\w)(\w+) (\w)(\w+) (\d+) CLOSE$/, function (m0, a, b, c, d, n) { return a + b.toLowerCase() + ' ' + c + d.toLowerCase() + ' ' + n + ' close'; });
     var picker = idx.tickers.map(function (t) {
       var pc = LV ? LV.pct[t.sym] : t.pct;
@@ -652,7 +664,13 @@ class Component extends DCLogic {
       for (var bi = 1; bi < ts.length; bi++) { var kd = new Date(ts[bi] * 1000), kk = keyOf(kd); if (kk !== prevKey) { bounds.push(bi); prevKey = kk; } }
       var stepN = Math.max(1, Math.ceil(bounds.length / 5));
       if (cur === '6M' || cur === '1Y' || cur === 'YTD') stepN = [1, 2, 3, 6].filter(function (n) { return bounds.length / n <= 6; })[0] || 6;
-      xLabels = bounds.filter(function (b, n) { return n % stepN === 0; }).map(function (b) {
+      var lastTick = -1, narrowChart = window.innerWidth < 600;
+      xLabels = bounds.filter(function (b, n) {
+        var pos = b / (ts.length - 1);
+        if (n % stepN || pos - lastTick < (narrowChart ? .35 : lastTick < .06 || pos > .94 ? .28 : .19)) return false;
+        lastTick = pos;
+        return true;
+      }).map(function (b) {
         var pct = b / (ts.length - 1) * 100;
         return { t: fmtTick(new Date(ts[b] * 1000)), st: 'position: absolute; top: 0; white-space: nowrap; left: ' + pct.toFixed(2) + '%; transform: translateX(' + (pct < 6 ? '0' : pct > 94 ? '-100%' : '-50%') + ')' };
       });
@@ -669,12 +687,12 @@ class Component extends DCLogic {
     /* market cap and P/E move with the price: say which price they use */
     // "close" only once that session has ended; during the session it is the latest trade time
     var capT = (Q.quote || {}).time;
-    var capWhen = Q.liveOverlay ? ' · latest price' : (capT ? (F.sess(capT) ? ' · ' + F.day(capT) + ' close' : ' · as of ' + F.time(capT) + ' ' + window.TZL) : '');
+    var capWhen = capT ? ' · ' + (F.sess(capT,true) || 'as of ' + F.time(capT) + ' ' + window.TZL) : '';
     var stats = [
       { label: 'Market cap' + capWhen, value: F.money(S.mcap, 2) }, { label: 'P/E (TTM, GAAP)' + capWhen, value: S.pe ? F.n(S.pe, 1) + 'x' : (S.epsTTM !== null && S.epsTTM !== undefined && S.epsTTM < 0 ? 'n/m (loss)' : '—') },
       { label: 'EPS (TTM, GAAP diluted)', value: S.epsTTM !== null && S.epsTTM !== undefined ? F.usd(S.epsTTM, 2) : '—' }, { label: 'Dividend yield', value: (S.divYield ? F.n(S.divYield, 2) + '%' : 'None') + (S.divSpecial ? ' + ' + F.usd(S.divSpecial, 2) + ' special' : '') },
       { label: '52-week range', value: F.n(S.lo52, 2) + ' – ' + F.n(S.hi52, 2) }, { label: 'Avg. volume (3M)', value: F.big(S.avgVol3m) },
-      { label: 'Beta (5Y, weekly)', value: S.beta !== null && S.beta !== undefined ? F.n(S.beta, 2) : '—' }, { label: 'Shares out.', value: F.big(S.shares) + (S.sharesAsOf && S.shares ? ' (' + S.sharesAsOf + ')' : '') }
+      { label: 'Beta (5Y, weekly)', value: S.beta !== null && S.beta !== undefined ? F.n(S.beta, 2) : '—' }, { label: 'Shares out.', value: F.big(S.shares) + (S.sharesAsOf && S.shares ? ' (' + (Q.basis && Q.basis.est ? 'est., ' : '') + S.sharesAsOf + ')' : '') }
     ];
     var fq = Q.fin || [];
     var qlab = function (e) { var d = new Date(e + 'T12:00:00Z'); return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' }); };
@@ -707,7 +725,7 @@ class Component extends DCLogic {
       return p.slice(1).concat(p.slice(0, 1), suf).join(' ');
     };
     var dayY = function (iso) { return iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''; };
-    var I = Q.insider || { rows: [] };
+    var I = F.safeTrades(Q.insider, Q, Q.basis) || { rows: [] };
     var norm = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\b(INC|CORP|CORPORATION|CO|LTD|PLC|HOLDINGS|THE)\b/g, '').replace(/\s+/g, ' ').trim(); };
     // a company's filing list also holds 13D/Gs it filed about stakes in other companies: those are not its holders
     var isIssuer = function (f) { return !!norm(Q.name) && norm(f) === norm(Q.name); };
@@ -716,19 +734,21 @@ class Component extends DCLogic {
       var isEx = x.code === 'M' || x.code === 'X';
       var val = x.value || (x.shares && x.price ? x.shares * x.price : null);
       return { d: F.day(x.date || x.filed), n: person(x.name, x.nameFmt === 'first-last'), role: x.role || '', type: x.type + (x.code === 'S' && x.plan ? ' · 10b5-1' : ''),
-        sh: F.n(x.shares, 0), px: x.price ? F.usd(x.price, 2) + (isEx ? ' exercise' : '') : '—', val: val ? F.money(val) + (isEx ? ' at exercise' : '') : '—',
+        sh: F.n(x.shares, 0), px: x.price ? F.usd(x.price, 2) + (isEx ? ' exercise' : x.ordinary ? ' ordinary share' : '') : '—', val: val ? F.money(val) + (isEx ? ' at exercise' : '') : '—',
         color: x.code === 'P' ? UP : (x.code === 'S' ? DN : '#FFB84D') };
     });
     // no Form 4 data at all reads as "—", never as a $0 net or 0 sales
     var insNone = I.hasData === false || (I.hasData === undefined && !(I.rows || []).length && !I.sales && !I.buyers);
     var insTiles = [
-      { k: 'Net open-market, 12 mo', v: insNone ? '—' : (I.net ? F.money(I.net) : '$0'), color: (I.net || 0) > 0 ? UP : ((I.net || 0) < 0 ? DN : '#FFD89D') },
+      { k: 'Net open-market, 12 mo' + (I.partial && I.net != null ? ' (partial)' : ''), v: insNone || I.net == null ? '—' : (I.net ? F.money(I.net) : '$0'), color: (I.net || 0) > 0 ? UP : ((I.net || 0) < 0 ? DN : '#FFD89D') },
       { k: 'Buyers / sellers, 12 mo', v: insNone ? '—' : (I.buyers || 0) + ' / ' + (I.sellers || 0), color: '#FFD89D' },
       { k: 'Open-market sales', v: insNone ? '—' : String(I.sales || 0), color: '#FFD89D' },
       { k: 'Sales under 10b5-1 plans', v: insNone ? '—' : (I.planSales || 0) + ' of ' + (I.sales || 0), color: '#FFD89D' }
     ];
     var insNote = insNone ? 'No Form 4 data for the past 12 months.'
-      : (I.formsInYear && I.formsRead && I.formsInYear > I.formsRead ? '12-month totals are from the newest ' + I.formsRead + ' of ' + I.formsInYear + ' Form 4s filed this year.' : '');
+      : (I.formsInYear && I.formsRead && I.formsInYear > I.formsRead ? '12-month totals are from the newest ' + I.formsRead + ' of ' + I.formsInYear + ' Form 4s filed this year.' : '')
+        + (I.skipped ? ' ' + I.skipped + (I.skipped === 1 ? ' trade is' : ' trades are') + ' left out of the total because the filed price could not be checked against that day\'s market price.' : '')
+        + (I.ordinary ? ' Prices marked "ordinary share" are for the company\'s home-market shares, not the US receipt (1 receipt = ' + F.n(Q.basis.ratio, Q.basis.ratio % 1 ? 2 : 0) + ' shares).' : '');
     /* 5%+ holders: newest first, one row per filer (amendments collapse to the latest) */
     var fkey = function (n) { return String(n || '').toLowerCase().replace(/\b(llc|inc|corp|co|ltd|lp|plc|the)\b/g, '').replace(/[^a-z0-9]/g, ''); };
     var seen5 = {};
@@ -763,16 +783,12 @@ class Component extends DCLogic {
       return 'Positions as of ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' (' + quarter(p) + ')' +
         (age > 140 ? ' · newer filings not in the SEC data set yet' : '');
     };
-    // honest labels: a live price is "today" (and delayed); a nightly-file price is last night's close unless its date is today
-    var etDay = function (ts) { try { return new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return ''; } };
-    var isLive = !!Q.liveOverlay, sameDay = q.time && etDay(q.time) === etDay(Date.now() / 1000);
-    // once the NYSE session that priced the quote has ended (evenings, weekends, holidays) the price is that session's close
-    var closedDay = q.time && F.sess(q.time) ? F.wday(etDay(q.time)) : '';
-    var sessionWord = closedDay ? closedDay + ' session' : sameDay ? 'today' : 'since the prior close';
+    var isLive = !!Q.liveOverlay;
+    var sessionWord = q.time ? F.sess(q.time,true) || 'today' : 'since the prior close';
     var when = q.time ? F.day(q.time) + ' · ' + F.time(q.time) + ' ' + window.TZL : '';
-    var asOfText = !q.time ? '' : isLive ? (closedDay ? 'Close, ' + closedDay + ' · last trade ' + F.time(q.time) + ' ' + window.TZL : 'Live quote as of ' + when + ' · delayed about 15 minutes')
+    var asOfText = !q.time ? '' : isLive ? sessionWord + ' · last trade ' + when + ' · delayed'
       : Q.liveChecking ? 'Checking for a live quote… showing the nightly file, as of ' + when
-      : Q.liveFailed ? 'Live quote unavailable, showing the nightly file as of ' + when + (sameDay ? '' : ' (the last close)')
+      : Q.liveFailed ? 'Live quote unavailable, showing the nightly file as of ' + when
       : 'As of ' + when + ' · delayed';
     var labels = { '1D': sessionWord, '5D': 'past 5 days', '1M': 'past month', '6M': 'past 6 months', 'YTD': 'year to date', '1Y': 'past year', '5Y': 'past 5 years' };
     return Object.assign(base, {
@@ -787,7 +803,7 @@ class Component extends DCLogic {
       ranges: ranges, linePath: line, areaPath: line + ' L800,260 L0,260 Z', xLabels: xLabels,
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,
       // source and as-of under the stats, like every other data panel (audit F-M5)
-      statsNote: 'Price, market cap, returns, range, volume and beta: Yahoo Finance' + (q.time ? ', as of ' + when : '') + '. EPS and shares: SEC EDGAR filings' + (S.sharesAsOf ? ' (shares as of ' + S.sharesAsOf + ')' : '') + '. Dividends: Yahoo Finance, trailing 12 months.',
+      statsNote: 'Price, market cap, returns, range, volume and beta: Yahoo Finance' + (q.time ? ', as of ' + when : '') + '. EPS and shares: SEC EDGAR filings' + (S.sharesAsOf ? ' (' + F.countNote(Q.basis) + ')' : '') + '. Dividends: Yahoo Finance, trailing 12 months.',
       // each quarter links to the filing its figures come from (audit 9:45 limits #7)
       finHead: fq.map(function (x) {
         var url = x.accn && Q.cik ? 'https://www.sec.gov/Archives/edgar/data/' + Number(Q.cik) + '/' + x.accn.replace(/-/g, '') + '/' + x.accn + '-index.htm' : '';
@@ -798,8 +814,8 @@ class Component extends DCLogic {
       indexes: idxRows, idxNote: idxNote, passiveText: O && O.passive !== undefined ? F.n(O.passive, 1) + '%' : '—',
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
-      nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Not scheduled yet',
-      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'Nasdaq’s calendar is not responding, so a date may be missing' : 'Dates appear about two weeks ahead'),
+      nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : (Q.earnFeedDown || st.earnFeedDown ? 'Calendar unavailable' : 'Not scheduled yet'),
+      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'The calendar is incomplete, so a date may be missing' : 'Dates appear about two weeks ahead'),
       nextEst: N && N.est !== null ? F.usd(N.est, 2) : '—', nextN: N && N.nEst ? String(N.nEst) : '—',
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })

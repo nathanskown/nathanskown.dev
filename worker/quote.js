@@ -13,7 +13,7 @@ import { cacheError } from "./guard.js";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 9; // bump when the output changes: new cache namespace, and the deploy check waits for it
+const API_VERSION = 10; // bump when the output changes: new cache namespace, and the deploy check waits for it
 const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
 // Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
 // (the cached submissions/concept fetches still count as requests).
@@ -108,7 +108,7 @@ async function chart(sym, range, interval, events, cacheTtl = 0) {
       });
       const div = {};
       Object.values(((res.events || {}).dividends) || {}).forEach((d) => { div[d.date] = d.amount; });
-      return { meta: res.meta || {}, t, c, v, div };
+      return { meta: res.meta || {}, t, c, v, div, splits: splitList((res.events || {}).splits) };
     } catch (e) { last = e; }
   }
   throw last;
@@ -135,6 +135,15 @@ function rssItems(xml) {
   return out;
 }
 
+/* Splits of the last 800 days as [day, new shares per old share], oldest first: the page puts an SEC share count dated
+   before a split into today's units with these. */
+export function splitList(ev, now = Date.now()) {
+  const day = (s) => new Date(s * 1000).toISOString().slice(0, 10);
+  return Object.values(ev || {}).filter((x) => x && x.date > 0 && x.numerator > 0 && x.denominator > 0 && x.numerator !== x.denominator
+    && x.date * 1000 <= now && now - x.date * 1000 <= 800 * 86400000)
+    .map((x) => [day(x.date), x.numerator / x.denominator]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
+
 /* Trailing-year dividends per share, split into regular and special. A payment is special when it is more than
    2.5x the median of the (up to) four payments before it, which a one-step raise never is. */
 export function splitDividends(div, now) {
@@ -152,7 +161,7 @@ export function splitDividends(div, now) {
 export async function partPrice(sym) {
   const [d1, d5, y5, spx, news] = await Promise.allSettled([
     // the S&P 500's 5-year series only feeds beta, so one copy a few hours old is fine for every ticker
-    chart(sym, "1d", "5m"), chart(sym, "5d", "30m"), chart(sym, "5y", "1d", "div", 900), chart("^GSPC", "5y", "1d", null, 21600),
+    chart(sym, "1d", "5m"), chart(sym, "5d", "30m"), chart(sym, "5y", "1d", "div,split", 900), chart("^GSPC", "5y", "1d", null, 21600),
     getUp(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(sym)}&region=US&lang=en-US`, { kind: "text", cacheTtl: 900 }),
   ]);
   if (d1.status !== "fulfilled") throw new Error(`price unavailable: ${d1.reason && d1.reason.message}`);
@@ -205,7 +214,7 @@ export async function partPrice(sym) {
   // which optional pieces failed, by name only (the reasons, with upstream addresses, stay in the Worker log)
   const errors = [["5d", d5], ["5y", y5], ["news", news]].filter(([, x]) => x.status === "rejected").map(([k]) => k);
   if (errors.length) console.warn("quote price partial", sym, [d5, y5, news].filter((x) => x.status === "rejected").map((x) => String(x.reason && x.reason.message).slice(0, 140)));
-  return { sym, updated: nowIso(), quote, charts, stats, ytd: r(ytd, 2), y1: r(y1, 2), news: newsItems, errors };
+  return { sym, updated: nowIso(), quote, charts, stats, ytd: r(ytd, 2), y1: r(y1, 2), splits: y5.status === "fulfilled" ? y5.value.splits : null, news: newsItems, errors };
 }
 
 function quoteOf(ch) {
@@ -353,16 +362,16 @@ async function partFin(cik) {
   const eps4 = run ? last4.map((x) => x.eps).filter((x) => x !== null) : [];
   const ni4 = run ? last4.map((x) => x.ni).filter((x) => x !== null) : [];
   // shares: largest cover-page count on the latest date (multi-class filers report one line per class)
-  let so = null, soEnd = null;
+  let so = null, soEnd = null, soForm = null;
   for (const f of Array.isArray(shares && shares.shares) ? shares.shares : []) {
-    if (!soEnd || f.end > soEnd) { soEnd = f.end; so = f.val; } else if (f.end === soEnd) so = Math.max(so, f.val);
+    if (!soEnd || f.end > soEnd) { soEnd = f.end; so = f.val; soForm = f.form; } else if (f.end === soEnd) so = Math.max(so, f.val);
   }
   if (soEnd && soEnd < cutoff) { so = null; soEnd = null; }
   const dq = quarters((dil && dil.shares) || []);
   let dEnd = Object.keys(dq).sort().pop();
   if (dEnd && dEnd < cutoff) dEnd = null;
   return { cik, updated: nowIso(), fin, epsTTM: eps4.length === 4 ? r(eps4.reduce((a, x) => a + x, 0), 3) : null,
-    niTTM: ni4.length === 4 ? ni4.reduce((a, x) => a + x, 0) : null, shares: so, sharesAsOf: soEnd, diluted: dEnd ? dq[dEnd] : null,
+    niTTM: ni4.length === 4 ? ni4.reduce((a, x) => a + x, 0) : null, shares: so, sharesAsOf: soEnd, annual: /^(20|40)-F/.test(soForm || ""), diluted: dEnd ? dq[dEnd] : null,
     staleTags: allEnds.length > 0 && !ends.length && !LIMITED.n, oddShapes: ODD.length, rateLimited: LIMITED.n };
 }
 
@@ -430,11 +439,13 @@ export function form4Rows(cik, x, filed) {
     const t = m[1];
     const code = xv(t, "transactionCoding/transactionCode"), sh = xv(t, "transactionAmounts/transactionShares");
     if (!code || !sh) continue;
-    const px = xv(t, "transactionAmounts/transactionPricePerShare");
+    let px = xv(t, "transactionAmounts/transactionPricePerShare");
     // only the footnotes this row points to; "not pursuant to a 10b5-1 plan" doesn't count
     const refs = [...t.matchAll(/<footnoteId\s+id="([^"]+)"/g)].map((m) => m[1]);
     const plan = box || planNote(refs.length ? refs.map((id) => notes[id] || "").join(" ") : Object.values(notes).join(" "));
-    out.push({ name: owner, role, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
+    const foreign = /\b(?:pesos?|ARS|BRL|EUR|JPY|TWD|MXN|CNY|reais|euros?|yen|yuan)\b/i.test((refs.length ? refs.map(id => notes[id]) : Object.values(notes)).join(" "));
+    if (foreign) px = null;
+    out.push({ name: owner, role, foreign, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
       ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed });
   }
   return out;
@@ -501,7 +512,9 @@ async function partFilings(cik) {
   }).filter(Boolean);
   return {
     cik, updated: nowIso(), name: sub.name, sic: sub.sicDescription || null, tickers: sub.tickers || [], exchanges: sub.exchanges || [],
-    insider: { rows: ins.filter((x) => ["P", "S", "M", "A", "F"].includes(x.code)).slice(0, 12), net: r(val(buys) - val(sells), 0),
+    insider: { rows: ins.filter((x) => ["P", "S", "M", "A", "F"].includes(x.code)).slice(0, 12), net: yr.some((x) => x.foreign) ? null : r(val(buys) - val(sells), 0),
+      // every open-market trade of the year, compact, so the page can check each price before adding it up
+      trades: yr.filter((x) => x.code === "P" || x.code === "S").map((x) => [x.date || x.filed, x.code, x.shares, x.price, x.foreign ? 1 : 0]),
       buyers: new Set(buys.map((x) => x.name)).size, sellers: new Set(sells.map((x) => x.name)).size,
       sales: sells.length, planSales: sells.filter((x) => x.plan).length, formsRead: txs.filter(Boolean).length,
       formsInYear: f4All.length, since: cutoff, hasData: ins.length > 0 },

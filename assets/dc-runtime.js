@@ -85,7 +85,7 @@
     'bow cat dog cow bee fig jam mad mar nor pea pig rat rib rod rye sew sir tan tub vet wax wig zoo ben bud cab cub dam den dew dye ear elf elm era eve fan fat fee gum gun guy hay hen hip hop hug kit lid lip mat mop mud net nod oat orb pit rim rug sap sip sow spy sub tad tar toe tow urn vow wag war wax yak yam ant ash axe bag ban bay bog bun cab cop cry cup dig dim dip dry dub dud ebb elk fad fig fir fit fur gag gel gig gin gnu gut hem hid hog hut ivy jab jar jaw jay jog joy keg kid lab lap lax led lee leg lie log mob mod mow mug nap net nil nip nun oar oat ore owl pal paw pea pew pup rag rap rid rob rot rub rum sag sew shy sin sip sob sod sue tab tan ten tic tug van vat vow wad wan wed wit woe yap yew zag zap').split(' ').reduce(function (o, w) { o[w] = 1; return o; }, {});
   F.firm = function (name) {
     if (name === null || name === undefined) return name;
-    var raw = String(name).replace(/\s*\/[A-Za-z]{2,4}\/?\s*$/, '');   // SEC state suffix: "HEXCEL CORP /DE/"
+    var raw = F.cleanName(name).replace(/\s*\/[A-Za-z]{2,4}\/?\s*$/, '');   // SEC state suffix: "HEXCEL CORP /DE/"
     if (!/[A-Za-z]/.test(raw)) return raw;
     var allCaps = raw === raw.toUpperCase();
     var out = raw.split(/(\s+)/).map(function (tok, i, all) {
@@ -153,14 +153,20 @@
   };
   /* a date-only ISO string as 'Fri Nov 27' (long: 'Friday, November 27') */
   F.wday = function (iso, long) { return iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', long ? { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' } : { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(/,(?= [A-Z][a-z]{2} )/, '') : ''; };
-  /* '' while a US stock-session price (trade time, epoch seconds) belongs to the session open right now; otherwise
-     'FRI CLOSE', so an earlier session's move never reads as today's (before the open, after the close, weekends, holidays) */
+  /* Which session a price is from, always in New York time and marked ET. '' only while that same day's session is
+     open. 'TUE CLOSE' once the session has ended and the trade is a closing one: from one minute before the bell (a thinly
+     traded stock's last trade can be 3:59:40 PM) to five minutes after (late closing prints). Anything earlier is a
+     snapshot, 'AS OF TUE 3:30 PM ET', however long ago the bell rang. Early closes (1 PM) use their own bell. */
   F.sess = function (ts, lower) {
-    if (!ts) return '';
-    var d = new Date(ts * 1000), m = F.mkt();
-    if (m.state === 'open' && F.nyDate(d) === m.today) return '';
-    var s = d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' }) + ' close';
-    return lower ? s : s.toUpperCase();
+    if (!ts) return 'Snapshot';
+    var d = new Date(ts * 1000), m = F.mkt(), p = F.nyParts(d), close = F.closeMins(p.iso);
+    var day = F.wday(p.iso).split(" ")[0], trading = F.tradingDay(p.iso);
+    if (trading && p.iso === m.today && m.state === 'open' && p.mins >= 570 && p.mins <= m.mins) return '';
+    var final = trading && (p.iso < m.today || (p.iso === m.today && m.mins >= close)) &&
+      p.mins >= close - 1 && p.mins <= close + 5;
+    var label = final ? day + ' close' : 'As of ' + day + ' ' + d.toLocaleTimeString('en-US',
+      {hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}) + ' ET';
+    return lower ? label : label.toUpperCase();
   };
   /* true when a price was set outside the 9:30 AM-5:30 PM New York day (VIX trades overnight): it is not a close */
   F.offHours = function (ts) { if (!ts) return false; var m = F.nyParts(new Date(ts * 1000)).mins; return m < 570 || m > 1050; };
@@ -496,6 +502,87 @@
       var i = e.target.querySelector('.t-input'); if (i) runCmd(i);
     }
   });
+
+  /* Share counts are settled in the nightly data build (pipeline/share_units.py) and stored in each ownership and quote
+     file as `now`: {shares, date, src, est, ratio, unit, splits, why}. The page only reads that record. A ticker with
+     no file uses its latest SEC cover count, and only from a filer that reports every quarter: a yearly foreign filer's
+     count may be home-market shares, which do not match the US price. `quote` carries Yahoo's split dates: a split
+     newer than the count, which the nightly build has not seen, is applied here. */
+  F.shareCount = function (file, fin, quote) {
+    var late = function (x) {
+      var seen = x.splits.map(function (s) { return s[0]; });
+      var more = ((quote || {}).splits || []).filter(function (s) { return s[1] > 0 && s[0] > x.date && !seen.some(function (d) { return Math.abs(Date.parse(d) - Date.parse(s[0])) <= 5 * 86400000; }); });
+      if (!more.length) return x;
+      var k = more.reduce(function (a, s) { return a * s[1]; }, 1);
+      return Object.assign({}, x, { shares: x.shares * k, own: x.own ? x.own * k : x.own, unit: (x.unit || 1) * k, splits: x.splits.concat(more) });
+    };
+    var b = file && (file.now || file.basis);
+    var age = function (day) { return (Date.now() - Date.parse(day)) / 86400000; };
+    if (b && b.shares > 0 && age(b.date) <= (b.annual ? 460 : 200)) return late(Object.assign({}, b, { splits: b.splits || [] }));
+    if (b && b.why) return { shares: null, why: b.why, ratio: b.ratio || 1, splits: b.splits || [] };
+    if (fin && fin.shares > 0 && !fin.annual && age(fin.sharesAsOf) >= 0 && age(fin.sharesAsOf) <= 185)
+      return late({ shares: fin.shares, date: fin.sharesAsOf, src: 'SEC filing cover', ratio: 1, splits: [] });
+    return { shares: null, ratio: 1, splits: [] };
+  };
+  /* where a share count comes from, in words */
+  F.countNote = function (b) {
+    if (!b || !b.shares) return b && b.why || 'share count unavailable';
+    var bits = [(b.src === 'Nasdaq' ? 'share count estimated from Nasdaq\'s market cap' : b.src === 'SEC filing cover' ? 'shares from the latest SEC filing cover' : 'shares from the SEC ' + b.src) + ', ' + b.date];
+    if (b.est && b.src !== 'Nasdaq') bits.push('estimate');
+    if (b.ratio && b.ratio !== 1) bits.push('1 US receipt = ' + (b.ratio > 1 ? F.n(b.ratio, b.ratio % 1 ? 2 : 0) + ' home-market shares' : '1/' + F.n(1 / b.ratio, 0) + ' of a home-market share'));
+    var k = F.splitsSince(b, b.date);
+    if (k !== 1) bits.push('adjusted for a ' + (k > 1 ? F.n(k, k % 1 ? 1 : 0) + '-for-1' : '1-for-' + F.n(1 / k, 0)) + ' split since');
+    return bits.join('; ');
+  };
+  /* new units per old unit for splits after a day */
+  F.splitsSince = function (b, day) {
+    return ((b && b.splits) || []).reduce(function (k, s) { return s[0] > day ? k * s[1] : k; }, 1);
+  };
+  F.cleanName = function (v) { return String(v || '').replace(/&amp;/gi,'&').replace(/\\+\s*$/,'').trim(); };
+  /* Insider trades. A price is believed when it is within a third to three times that day's close, in the units the
+     stock traded in that day (the chart is split-adjusted, so later splits are undone). A receipt's insiders often
+     trade the home-market shares: those are kept and labeled. A row that fails is left out of the total, which is then
+     called partial. `trades` is every open-market trade of the year; `rows` is the short list on the page. */
+  F.safeTrades = function (i, quote, basis) {
+    if (!i) return i;
+    var ch = quote && quote.charts && quote.charts['1Y'], now = quote && quote.quote && quote.quote.price;
+    var ratio = basis && basis.ratio || 1;
+    var closeOn = function (day) {
+      var at = Date.parse(day) / 1000 + 86400, best = null;
+      if (ch && ch.t) for (var k = 0; k < ch.t.length && ch.t[k] < at; k++) if (ch.c[k]) best = ch.t[k] >= at - 8 * 86400 ? ch.c[k] : null;
+      return best || now;
+    };
+    var near = function (a, b) { return a > 0 && b > 0 && a / b < 3 && b / a < 3; };
+    var check = function (x) {
+      if (x.foreign || !(x.price > 0)) return 'bad';
+      var day = String(x.date || x.filed || '').slice(0, 10), c = day && closeOn(day);
+      if (!c) return 'bad';
+      var then = c * F.splitsSince(basis, day);
+      if (ratio !== 1 && near(x.price * ratio, then) && Math.abs(Math.log(x.price * ratio / then)) < Math.abs(Math.log(x.price / then))) return 'ordinary';
+      if (near(x.price, then)) return 'ok';
+      // filed after a split that came within weeks of the trade: the form may already use the new units
+      return near(x.price, c) && F.splitsSince(basis, day) !== 1 && F.splitsSince(basis, new Date(Date.parse(day) + 45 * 86400000).toISOString().slice(0, 10)) === 1 ? 'ok' : 'bad';
+    };
+    var out = Object.assign({}, i), open = function (x) { return x.code === 'P' || x.code === 'S'; };
+    out.rows = (i.rows || []).map(function (x) {
+      var z = Object.assign({}, x, { name: F.cleanName(x.name), role: F.cleanName(x.role) });
+      if (x.foreign) { z.price = z.value = null; return z; }
+      if (!open(x)) return z;
+      var c = check(x);
+      if (c === 'bad') { z.price = z.value = null; }
+      if (c === 'ordinary') z.ordinary = true;
+      return z;
+    });
+    // the year's total, from every trade and not only the rows shown
+    var all = i.trades ? i.trades.map(function (t) { return { date: t[0], code: t[1], shares: t[2], price: t[3], foreign: t[4] === 1 }; }) : (i.rows || []).filter(open);
+    var whole = i.trades || all.length === (i.sales || 0) + (i.buys || 0) || all.length < 12;
+    var good = all.filter(function (x) { return check(x) !== 'bad'; });
+    out.skipped = all.length - good.length;
+    if (i.trades || out.skipped) out.net = good.length ? good.reduce(function (v, x) { return v + (x.code === 'P' ? 1 : -1) * (x.shares || 0) * x.price; }, 0) : all.length ? null : i.net;
+    out.partial = out.skipped > 0 || !whole;
+    out.ordinary = ratio !== 1 && all.some(function (x) { return check(x) === 'ordinary'; });
+    return out;
+  };
 
   window.DC = {
     tickers: tickers,

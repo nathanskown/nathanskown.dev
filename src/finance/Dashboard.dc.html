@@ -574,7 +574,7 @@ class Component extends DCLogic {
       var up = (t.pct || 0) >= 0;
       // US stock-session tiles say which session they show; round-the-clock ones (futures, crypto, FX, overseas) say when they last traded
       var lag = lagging(t);
-      var tag = lag ? 'LAST QUOTE ' + F.time(t.time) + ' · LAGGING' : asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? (t.time ? (F.offHours(t.time) ? F.atTag(t.time) : (F.sess(t.time) || 'TODAY')) : '') : F.ageTag(t.time));
+      var tag = lag ? 'LAST QUOTE ' + F.time(t.time) + ' ' + window.TZL + ' · LAGGING' : asOfTxt(oldAt(t.asOf)).toUpperCase() || (t.id in IDX ? (t.time ? (F.offHours(t.time) ? F.atTag(t.time) : (F.sess(t.time) || 'TODAY')) : '') : F.ageTag(t.time));
       return {
         name: t.name, disp: fmt(t.price, t.dec, t.unit), color: flat ? '#ffd89d' : (up ? UP : DN), tag: tag, tagColor: lag ? '#ffb84d' : '#c99442',
         pctText: t.pct === null || t.pct === undefined ? '—' : (t.unit === '%' ? (flat ? '' : F.arrow(t.chg) + ' ') + chgText(t) : F.arrow(t.pct) + ' ' + F.pct(t.pct)),
@@ -602,13 +602,8 @@ class Component extends DCLogic {
     var spx = tile('spx'), ixic = tile('ixic'), rut = tile('rut');
     // US index moves belong to one NYSE session: say which, from the indexes' own last trade (never Bitcoin's or futures')
     var idxTime = Math.max.apply(null, [0].concat(allTiles.filter(function (t) { return t.id in IDX && t.id !== 'vix' && t.id !== 'tnx'; }).map(function (t) { return t.time || 0; }))) || null;
-    var sessTag = F.sess(idxTime), sessDay = idxTime ? F.wday(F.nyDate(new Date(idxTime * 1000))) : '';
-    // compared in New York's date: after Thursday's close, Thursday's close IS today's session (audit F-M13)
-    var sessLabel = !sessTag ? '' : (idxTime && F.nyDate(new Date(idxTime * 1000)) === MK.today ? 'Today\'s close (' + sessDay + ')' : sessDay + ' close · not today\'s session');
-    var idxNY = idxTime ? F.nyParts(new Date(idxTime * 1000)) : null, idxClose = idxNY ? F.closeMins(idxNY.iso) : 0;
-    var tradeClock = !idxTime ? '' : sessTag && idxNY.mins > idxClose
-      ? F.day(idxTime) + ' ' + F.time(new Date(idxTime * 1000 - (idxNY.mins - idxClose) * 60000).toISOString()) + ' ' + window.TZL
-      : F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL;
+    var sessTag = F.sess(idxTime), sessLabel = sessTag;
+    var tradeClock = idxTime ? F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL : '';
     var stockAsOf = tradeClock ? 'as of ' + tradeClock : '';
     // an index whose last trade is from an earlier session than the S&P 500's (Yahoo's ^RUT often lags the open) is
     // labeled with that session's close, so it never reads as today's move (audit 9:45 C1)
@@ -618,10 +613,10 @@ class Component extends DCLogic {
     var idxBit = function (n, t) {
       if (!t) return '';
       if (oldIdx(t) && idxDay(t) && idxDay(spx) && idxDay(t) >= idxDay(spx)) return ' · ' + n + ' not updated yet';
-      return ' · ' + n + (oldIdx(t) ? ' (' + F.wday(idxDay(t)) + ' close)' : '') + ' ' + F.pct(t.pct);
+      return ' · ' + n + (oldIdx(t) ? ' (' + F.sess(t.time,true) + ')' : '') + ' ' + F.pct(t.pct);
     };
     var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + idxBit('Nasdaq', ixic) + idxBit('Russell 2000', rut) +
-      (idxTime ? (sessTag ? ' · ' + sessDay + ' close, ' + tradeClock : ' · ' + stockAsOf) : '') : (st.dashboardErr ? 'Market data could not be loaded right now, so prices, movers, sectors, yields and headlines are not shown. Refresh the page to try again.' : 'Loading market data…');
+      (idxTime ? (sessTag ? ' · ' + sessTag : ' · ' + stockAsOf) : '') : (st.dashboardErr ? 'Market data could not be loaded right now, so prices, movers, sectors, yields and headlines are not shown. Refresh the page to try again.' : 'Loading market data…');
     // releases that came out today (8:30 CPI, jobs…): say so until FRED posts the new figure (audit 9:45 H1)
     var relBy = {};
     (M.releasedToday || []).forEach(function (r) { (r.series || []).forEach(function (sid) { relBy[sid] = r; }); });
@@ -750,11 +745,11 @@ class Component extends DCLogic {
       crt: this.props.crt !== false,
       liveTag: D.liveAt ? 'PRICES CHECKED ' + F.time(D.liveAt) + ' ' + window.TZL : (st.dashboardErr && !D.updated ? 'DATA UNAVAILABLE' : F.updated(D.updated)), summary: summary, sessionLabel: stockAsOf,
       h1: st.dashboardErr && !D.updated ? 'MARKET DATA UNAVAILABLE' : !idxTime ? 'MARKETS' : !sessTag ? 'MARKETS TODAY' : sessTag,
-      tilesNote: st.dashboardErr && !D.updated ? '' : join(sessTag ? 'US stocks: ' + sessDay + ' close · futures, crypto, FX: latest' : 'US stocks: today', stockAsOf, secAs('tiles') ? 'tiles last good ' + secAs('tiles') : ''),
+      tilesNote: st.dashboardErr && !D.updated ? '' : join(sessTag ? 'US stocks: ' + sessTag + ' · futures, crypto, FX: latest' : 'US stocks: today', stockAsOf, secAs('tiles') ? 'tiles last good ' + secAs('tiles') : ''),
       moversNote: join(sessTag ? sessLabel : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('movers') ? 'movers last good ' + secAs('movers') : '', secAs('breadth') ? 'breadth last good ' + secAs('breadth') : ''),
       sectorsNote: join('S&P 500 Select Sector SPDR funds', sessTag ? sessLabel : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
       headNote: join(newestHead ? 'newest ' + F.time(newestHead) + ' ' + window.TZL : '', (st.liveNews || []).length ? 'live' : '', secAs('headlines') ? 'last good ' + secAs('headlines') : ''), watchNote: secAs('watch') ? 'last good ' + secAs('watch') : '',
-      selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) ? F.wday(F.nyDate(new Date(cur.time * 1000))) + ' session' : 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
+      selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) || 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
       mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#ffb84d' : '#a87933'),
       breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' + (b.n - b.adv - b.dec > 0 ? ' · ' + (b.n - b.adv - b.dec) + ' UNCH' : '') + (sessTag ? ' · ' + sessTag : '') : '',
       tiles: tiles, selName: cur.name, selDisp: fmt(cur.price, cur.dec, cur.unit), selChg: chgText(cur), selPct: F.pct(cur.pct),
@@ -774,8 +769,8 @@ class Component extends DCLogic {
       curveNote: join(C.date ? 'U.S. Treasury official close, ' + F.day(C.date) + ' · can differ from the live 10Y tile · change vs prior Treasury day · dashed = ' + F.day(C.monthAgoDate) : 'U.S. Treasury par curve', secAs('curve') ? 'last good ' + secAs('curve') : ''),
       earnDays: earnDays, headlines: headlines, watch: watch,
       dashErr: !!st.dashboardErr && !D.updated, macroErr: !!st.macroErr && !M.updated,
-      earnMsg: (!!st.earningsErr && !E.updated) || (!!E.updated && !earnDays.length),
-      earnMsgText: st.earningsErr && !E.updated ? 'The earnings calendar could not be loaded right now. Refresh the page to try again.' : E.feed && E.feed.ok === false ? 'Nasdaq’s earnings calendar is not responding, so upcoming reports may be missing here.' + (E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : '') : 'No S&P 500 reports are scheduled in the calendar data yet.'
+      earnMsg: (!!st.earningsErr && !E.updated) || (!!E.updated && (!earnDays.length || (E.feed && E.feed.ok === false))),
+      earnMsgText: st.earningsErr && !E.updated ? 'The earnings calendar could not be loaded right now. Refresh the page to try again.' : E.feed && E.feed.ok === false ? 'Some calendar dates are unavailable, so upcoming reports may be missing here.' + (E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : '') : 'No S&P 500 reports are scheduled in the calendar data yet.'
     };
   }
 }

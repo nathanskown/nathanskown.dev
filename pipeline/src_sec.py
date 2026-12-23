@@ -119,7 +119,8 @@ def _quarters(units):
 
 # Companies that moved to a new SEC registrant (holding-company reorganizations): the new CIK only has filings since
 # the move, so earlier quarters come from the old one. Same map as the screener (pipeline/jobs.py PREDECESSOR_CIK).
-PREDECESSOR_CIK = {2115436: 34088}  # ExxonMobil Holdings Corp. <- Exxon Mobil Corp.
+PREDECESSOR_CIK = {2115436: 34088,   # ExxonMobil Holdings Corp. <- Exxon Mobil Corp.
+                   2134688: 96021}   # Sysco Holdings Corp <- Sysco Corp (8-K12B of 2026-12-16)
 
 
 def financials(cik):
@@ -267,6 +268,8 @@ def form4(cik, acc, doc):
         foot = " ".join(notes.get(i, "") for i in refs) if refs else " ".join(notes.values())
         if code in ("M", "X") and not (px and float(px) > 0):
             px = ex_px.get(code) or ex_px.get("M") or ex_px.get("X") or px
+        if re.search(r"\b(?:pesos?|ARS|BRL|EUR|JPY|TWD|MXN|CNY|reais|euros?|yen|yuan)\b", foot, re.I):
+            px = None
         price = r(px, 2) if px else None
         out.append({"name": owner_names(owners), "nameFmt": "first-last", "role": role, "code": code, "type": CODES.get(code, code),
                     "plan": plan or plan_note(foot), "shares": r(sh, 0), "price": price if price else None,

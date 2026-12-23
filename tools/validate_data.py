@@ -11,6 +11,7 @@ Exit code is 0 even when files were held back: a bad source should never stop th
 A non-zero exit means this script itself crashed; the workflows then publish nothing from that run (fail closed).
 """
 import json
+from functools import lru_cache
 import math
 import re
 import subprocess
@@ -72,13 +73,30 @@ def sec_links(rows, c, what):
         c.ok(u is None or (isinstance(u, str) and u.startswith(SEC_DOC)), f"{what} press-release link {u!r} is not an SEC filing")
 
 
+@lru_cache(maxsize=1)
+def _screen_units():
+    path = DATA / "finance/screener.json"
+    if not path.exists():
+        return {}
+    table = json.loads(path.read_text()).get("d", {})
+    return {s: cap * 1e6 / px for s, cap, px in zip(table.get("sym", []), table.get("mcap", []),
+            table.get("px", [])) if finite(cap) and finite(px) and px > 0 and cap > 0}
+
+
 def quote(d, c):
+    count_record(d.get("basis"), c, f"{d.get('sym')} quote")
     sec_links(d.get("eightK"), c, f"{d.get('sym')} 8-K")
     q = d.get("quote") or {}
     c.ok(d.get("sym"), "quote file has no symbol")
     if q:
         c.ok(finite(q.get("price")) and q["price"] > 0, f"{d.get('sym')} price {q.get('price')}")
     st = d.get("stats") or {}
+    if finite(st.get("mcap")) and finite(q.get("price")) and q["price"] > 0:
+        shares = _screen_units().get(d.get("sym"))
+        if shares:
+            expected = shares * q["price"]
+            c.ok(abs(st["mcap"] - expected) <= max(1e6, expected * .03),
+                 f"{d.get('sym')} market cap disagrees with screener after adjusting for price")
     if finite(st.get("hi52")) and finite(st.get("lo52")):
         c.ok(st["hi52"] >= st["lo52"], f"{d.get('sym')} 52-week high below low")
 
@@ -332,6 +350,13 @@ def screener(d, c):
     etp = [s for s, nm in zip(tab.get("sym") or [], names) if re.search(r"\b(ETFs?|ETNs?|iShares|SPDR|ProShares)\b", nm or "")]
     c.ok(len(etp) <= 3, f"screener lists exchange-traded products as companies: {etp[:5]}")
     caps = [(v, s) for v, s in zip(tab.get("mcap") or [], tab.get("sym") or []) if finite(v)]
+    # Traded units must reproduce the screener cap at the same quote price.
+    # Multiple classes intentionally use a combined market cap.
+    mismatches = [s for s, p, sh, cap, kind in zip(tab.get("sym", []), px, tab.get("sh", []),
+                  tab.get("mcap", []), tab.get("capK", []))
+                  if kind not in ("all", "u", "x") and all(finite(v) for v in (p, sh, cap))
+                  and abs(p * sh - cap * 1e6) > max(1e6, cap * 2e4)]
+    c.ok(not mismatches, f"screener share units disagree with market cap: {mismatches[:5]}")
     wild = sorted(((v, s) for v, s in caps if v >= MAX_MCAP_M or v < 0), reverse=True)
     c.ok(not wild, "screener market caps of $6T or more: " + ", ".join(f"{s} ${v / 1e6:.1f}T" for v, s in wild[:4]))
 
@@ -376,7 +401,23 @@ def quotes_index(d, c):
          "quotes index has a ticker with a missing, zero or wild price or move")
 
 
+def count_record(b, c, what):
+    """The settled share count the pages read: a positive count with its date and source, or a stated reason for none."""
+    if b is None:
+        return
+    c.ok(isinstance(b, dict), f"{what} share-count record is not an object")
+    if b.get("shares") is not None:
+        c.ok(finite(b["shares"]) and b["shares"] > 0 and bool(b.get("date")) and bool(b.get("src")), f"{what} share count has no date or source")
+    c.ok(finite(b.get("ratio", 1)) and b.get("ratio", 1) > 0 and finite(b.get("unit", 1)) and b.get("unit", 1) > 0, f"{what} share-count ratio is not a positive number")
+
+
+def share_facts(d, c):
+    c.ok(d.get("v") == 1 and len(d.get("covers") or {}) >= 300, "share-count evidence is missing covers")
+    c.ok(all(finite(k) and k > 0 for v in (d.get("splits") or {}).values() for _, k in v.get("ev") or []), "share-count evidence has a bad split ratio")
+
+
 def ownership_page(d, c):
+    count_record(d.get("now"), c, f"{d.get('sym')} ownership")
     c.ok(bool(d.get("sym")) and bool(d.get("period")), "ownership file has no symbol or period")
     t = d.get("tiles") or {}
     c.ok(all(_num_or_none(v) for v in t.values()), "ownership tiles are not numbers")
@@ -459,6 +500,8 @@ def rule_for(rel):
         return quotes_index
     if rel.startswith("finance/quotes/"):
         return quote
+    if rel == "finance/share_facts.json":
+        return share_facts
     if rel == "finance/screener.json":
         return screener
     if rel == "finance/odds.json":

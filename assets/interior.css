@@ -240,7 +240,10 @@
   :where(html.modern) body .rung .t small{opacity:1}
   :where(html.modern) body .t .s-band .s-btn{color:var(--ink);background:var(--sheet);border-color:var(--accent)}
   :where(html.modern) body .t .s-band .s-btn:not(.s-off){background:var(--soft)}
-  :where(html.modern) body .t .hs-bar span{background:#091215;color:#fff;padding-inline:5px;border-radius:4px}
+  html.modern .t .hs-bar{background:var(--quiet);border-color:var(--edge)}
+  html.modern .t .hs-bar i{background:var(--accent)}
+  html.modern .mx .dc-desc a{text-decoration:underline!important;text-underline-offset:3px}
+  html.modern .t .hs-bar span{background:var(--sheet);color:var(--ink);padding-inline:5px;border-radius:4px}
   html.modern[data-home=light] .t .f-heat{--positive:#0a512c;--negative:#8a201d}
   :where(html.modern) body .t :is(.s-scroll,.t-pb,.t-card), :where(html.modern) body main .wrap{scroll-padding-inline:10px}
   @media(pointer:coarse){
@@ -288,6 +291,7 @@ html.modern .mx .meter .unlock{background:var(--soft)}
 html.modern .mx .meter .head{background:var(--accent);box-shadow:none}
 html.modern .mx .clues li.locked :is(.k,.v){color:var(--sub)}
 html.modern .mx .clues li.new{background:var(--soft)}
+html.modern .mx .clues li.new .k{color:var(--ink)}
 html.modern #glPanel,html.modern #glPanel .gl-h,html.modern body .gl-btn.gl-docked,html.modern .gl-btn{
   font:var(--fs)/1.5 var(--sans);color:var(--ink);background:var(--sheet);border-color:var(--edge);text-shadow:none
 }
@@ -335,12 +339,25 @@ html.modern .t .s-game:has(.s-res){display:grid;grid-template-columns:60px minma
 html.modern .t .s-game .o a,html.modern .t .tick,html.modern .t td a[href*="/finance/ir"]{display:inline-flex;min-width:44px;min-height:44px;align-items:center}
 html.modern [aria-label="Playoff odds"] .s-team,html.modern [aria-label="Playoff odds"] th .dim{vertical-align:middle}
 html.modern .t .dash-main section[aria-label="Selected index chart"]{min-height:0;align-self:flex-start}
+/* Make the illustration part of the title row so taller clues push the description down. */
+@media(min-width:561px){
+  html.modern .mx a.tile{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr auto}
+  html.modern .mx a.tile>*{grid-column:1/-1}
+  html.modern .mx a.tile :is(.tile-cl,.tile-viz){position:static;grid-area:2/2;align-self:center}
+  html.modern .mx a.tile .tile-t{grid-area:2/1;align-self:center;overflow-wrap:anywhere}
+  html.modern .mx a.tile .tile-chips{align-self:start;margin-top:0}
+}
+@supports(grid-template-rows:subgrid){
+  @media(min-width:701px){
+    html.modern .mx .tiles a.tile{grid-row:span 5;grid-template-rows:subgrid}
+  }
+}
 html.modern .mx .tile-top>span:first-child{display:none}
 html.modern .mx .tile-top .k{letter-spacing:normal}
 html.modern #compact-tools{display:flex;justify-content:flex-end;padding:0 12px;border-bottom:1px solid var(--edge)}
 html[data-section=narrative].modern .app,html[data-home=classic] body:has(#classic-tools) .app{height:calc(var(--app-h,100%) - 48px)}
 @media(max-width:760px){
- .price-month:nth-child(even){display:none}
+ .price-month{font-size:12px!important;letter-spacing:normal!important}
  html.modern .t .s-game:has(.s-res){grid-template-columns:46px minmax(0,1fr) 26px 62px 44px;gap:4px}
  html.modern .s-game .o{white-space:normal;overflow-wrap:anywhere}
 }
@@ -348,6 +365,8 @@ html.modern .t .s-live,html.modern .t .s-strip .v.live{color:var(--negative)}
 html.modern .t .t-fkey.t-fref{color:var(--ink)}
 .t .ir-print-only,.t .ir-full,html.modern .t .ir-short{display:none}
 html.modern .t .ir-full{display:inline}
+/* phones: the date tag wraps to two lines once the filing date loads, so keep that room from the start */
+@media screen and (max-width:760px){html.modern .t.ir .t-sub .t-tag{flex:1 1 100%;min-height:45px;display:flex;align-items:center}}
 @media print{
   /* Letter with the existing .4in margins. Keep type at actual print size. */
   html.modern:has(.t.ir),html.modern body:has(.t.ir),html.modern .t.ir{
@@ -357,7 +376,7 @@ html.modern .t .ir-full{display:inline}
   }
   html.modern .t.ir .ir-main{zoom:1;width:99%;margin:auto;padding:0;min-height:0}
   html.modern .t.ir .ir-main *{
-    box-sizing:border-box;min-width:0;font: 8pt/1.19 Arial,Helvetica,sans-serif!important;
+    box-sizing:border-box;min-width:0;font: 8.4pt/1.2 Arial,Helvetica,sans-serif!important;
     letter-spacing:normal!important;color:#111!important
   }
   html.modern .t.ir .ir-main h1:first-of-type{font:bold 15pt/1.1 Arial,sans-serif!important}
@@ -373,7 +392,7 @@ html.modern .t .ir-full{display:inline}
   html.modern .t.ir .ir-grid>[aria-label="Valuation and peers"]{grid-area:2 / 2}
   html.modern .t.ir .ir-main .ir-trend{min-height:0!important;gap:2px!important}
   html.modern .t.ir .ir-tc{gap:2px}
-  html.modern .t.ir .ir-main .ir-tb{background:#555!important;print-color-adjust:exact;height:calc(var(--bar-height) * .62)!important}
+  html.modern .t.ir .ir-main .ir-tb{background:#555!important;print-color-adjust:exact;height:calc(var(--bar-height) * .54)!important}
   html.modern .t.ir .ir-main .ir-tc:last-child .ir-tb{background:#111!important}
   html.modern .t.ir .ir-main .ir-flow-r{grid-template-columns:42% 1fr 22%;padding:6px 0;gap:4px}
   html.modern .t.ir .ir-main .ir-bar i{background:#111!important;print-color-adjust:exact}
@@ -392,14 +411,16 @@ html.modern .t .ir-full{display:inline}
     display:block;grid-column:1/-1;break-before:page;border-bottom:1px solid #111;
     font:bold 11pt/1.5 Arial,sans-serif!important;margin-bottom:4px
   }
-  html.modern .t.ir .ir-main .ir-grid>[aria-label="Valuation and peers"] .ir-tbl :is(th,td){font-size:8pt!important;padding:5px 2px}
-  html.modern .t.ir .ir-main .ir-grid>[aria-label="Valuation and peers"] .ir-kv>div{padding:9px 5px!important}
+  html.modern .t.ir .ir-main .ir-grid>[aria-label="Valuation and peers"] .ir-tbl :is(th,td){font-size:8.5pt!important;padding:7px 2px}
+  html.modern .t.ir .ir-main .ir-grid>[aria-label="Valuation and peers"] .ir-kv>div{padding:12px 6px!important}
   html.modern .t.ir .ir-main .ir-foot{margin-top:10px;line-height:1.3!important}
-  html.modern .t.ir .ir-main .ir-grid .ir-tbl *{font-size:7.25pt!important}
-  html.modern .t.ir .ir-main .ir-grid .ir-tbl :is(th,td){padding:2px}
+  html.modern .t.ir .ir-main .ir-grid .ir-tbl *{font-size:7.75pt!important}
+  html.modern .t.ir .ir-main .ir-grid .ir-tbl :is(th,td){padding:1.75px 2px}
+  html.modern .t.ir .ir-main [aria-label="Top holders"] .ir-tbl td:nth-child(3){white-space:nowrap}
   html.modern .t.ir .ir-main .ir-grid .ir-tbl tr>*:not(.r){overflow-wrap:anywhere}
   html.modern .t.ir .ir-main .ir-kv{grid-template-columns:1fr 1fr}
-  html.modern .t.ir .ir-main .ir-mv{padding:3px 0}
+  html.modern .t.ir .ir-main .ir-mv{padding:3.5px 0}
+  html.modern .t.ir .ir-main [aria-label="Top holders"] .ir-mv{padding:1.5px 0}
   html.modern .t.ir .ir-main .t-ph::before,html.modern .t.ir .ir-main .f-kicker::before{display:none}
   html.modern .t.ir .ir-main .t-ph{border-left:0!important}
 }
@@ -418,4 +439,14 @@ html.modern .rd-go:not(:disabled){color:var(--paper)}
 
 @media(min-width:1100px){
   html.modern .t section[aria-label="Selected index chart"] :is(svg,div[aria-hidden=true]){height:500px!important}
+}
+
+@media print{
+  html.modern body .t.ir #ir-report .ir-head h1.ir-long{font:bold 11pt/1.05 Arial,sans-serif!important;overflow-wrap:anywhere}
+  html.modern body .t.ir #ir-report .ir-head h1.ir-company{font:bold 15pt/1.1 Arial,sans-serif!important}
+}
+
+html.modern body .dim > a[href$="leaderboard/"]{
+  text-decoration:underline!important;
+  text-underline-offset:.16em;
 }

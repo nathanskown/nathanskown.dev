@@ -104,7 +104,7 @@
     }
     btn.addEventListener('click', function () { setOpen(!open); });
     panel.querySelector('.gl-x').addEventListener('click', function () { setOpen(false); });
-    document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (open && (e.key === 'Escape' || (e.key === 'Tab' && panel.contains(e.target)))) { e.preventDefault(); setOpen(false); } });
   }
   var css = document.createElement('style');
   css.textContent =

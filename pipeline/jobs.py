@@ -12,6 +12,9 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from . import nyse as _nyse
+from . import share_counts
+from . import share_facts as facts
+from . import share_units as su
 from . import src_market as mk
 from . import src_misc as mi
 from . import src_sec as sec
@@ -631,20 +634,7 @@ def _slice_since(t, c, since_ts):
     return t[i:], c[i:]
 
 
-_SCR = None
-
-
-def _screener_cap(sym, price):
-    """Market cap from the last screener build (every share class counted), moved to today's price."""
-    global _SCR
-    if _SCR is None:
-        d = (read("screener.json", {}) or {}).get("d") or {}
-        _SCR = {s: (m, p) for s, m, p in zip(d.get("sym") or [], d.get("mcap") or [], d.get("px") or [])}
-    m, p = _SCR.get(sym, (None, None))
-    return m * 1e6 * price / p if m and p else None
-
-
-def quote_page(sym, info, mem, spx_daily, cal):
+def quote_page(sym, info, mem, spx_daily, cal, u):
     cik, title = sec.tickers().get(sym, (None, None))
     d1 = mk.chart(sym, "1d", "5m")
     d5 = mk.chart(sym, "5d", "30m")
@@ -686,27 +676,15 @@ def quote_page(sym, info, mem, spx_daily, cal):
     fin = attempt(f"sec facts {sym}", sec.financials, cik, default=None) if cik else None
     sub = attempt(f"sec filings {sym}", sec.submissions, cik, default=None) if cik else None
     filings = sec.recent_filings(sub) if sub else []
-    shares = fin["shares"][-1][1] if fin and fin["shares"] else None
-    mcap_shares, eps_ttm, class_shares = shares, (fin or {}).get("epsTTM"), None
-    if info.get("shareClass") and filings:
-        # multi-class company: this ticker is one class, so ownership % uses that class's count,
-        # while market cap and P/E use every class on an as-converted basis
-        cov = attempt(f"cover shares {sym}", sec.cover_shares, cik, filings, default=None)
-        if cov:
-            hit = [v for k, v in cov["classes"].items() if info["shareClass"].lower() in k.lower()]
-            class_shares = hit[0] if hit else None
-            record(f"cover shares {sym}", bool(hit), n=len(cov["classes"]),
-                   note=f"as of {cov['asOf']}: " + ", ".join(f"{k or 'total'}={v:,.0f}" for k, v in cov["classes"].items()))
-        ratio = info.get("classRatio", 1)
-        mcap_shares = fin["diluted"] * ratio if fin and fin.get("diluted") else None
-        eps_ttm = eps_ttm / ratio if eps_ttm else None
-        shares = class_shares
-    mcap = price * mcap_shares if price and mcap_shares else None
+    # one settled share count (pipeline/share_units.py): every class for market cap, this ticker's class for ownership
+    shares, eps_ttm = u.get("own") or u.get("all"), (fin or {}).get("epsTTM")
+    if eps_ttm and info.get("classRatio"):
+        eps_ttm = eps_ttm / info["classRatio"]
+    ends = [x["end"] for x in (fin or {}).get("quarters", [])[-4:]]
+    if u["ratio"] != 1 or (ends and su.factor(u["splits"], ends[0], ds(today())) != 1):
+        eps_ttm = None   # reported per home-market share, or partly before a split: use whole-company earnings below
+    mcap = price * u["all"] if price and u.get("all") else None
     nxt = next((x for x in cal if x["sym"] == sym and x["date"] >= ds(today())), None)
-    if mcap is None and nxt and nxt.get("mcap"):
-        mcap = nxt["mcap"]  # Nasdaq's figure, when SEC per-share data only exists by share class
-    if mcap is None and price:
-        mcap = _screener_cap(sym, price)  # e.g. Visa: diluted shares are reported only by class
     pe = price / eps_ttm if eps_ttm and eps_ttm > 0 and price else None
     ni4 = [q["ni"] for q in (fin or {}).get("quarters", [])[-4:] if q.get("ni") is not None]
     if pe is None and mcap and (fin or {}).get("ttmOk") and len(ni4) == 4 and sum(ni4) > 0:
@@ -730,9 +708,12 @@ def quote_page(sym, info, mem, spx_daily, cal):
     yr = [x for x in ins or [] if (x.get("date") or x["filed"]) >= cutoff]
     buys = [x for x in yr if x["code"] == "P"]
     sells = [x for x in yr if x["code"] == "S"]
+    unverified = any(not x.get("price") for x in buys + sells)
     net = sum((x["shares"] or 0) * (x["price"] or 0) for x in buys) - sum((x["shares"] or 0) * (x["price"] or 0) for x in sells)
     insider = {"rows": [x for x in (ins or []) if x["code"] in ("P", "S", "M", "A", "F")][:12],
-               "net": r(net, 0), "buyers": len({x["name"] for x in buys}), "sellers": len({x["name"] for x in sells}),
+               # every open-market trade of the year, compact, so the page can check each price before adding it up
+               "trades": [[x.get("date") or x["filed"], x["code"], x["shares"], x["price"], 0 if x["price"] else 1] for x in buys + sells],
+               "net": None if unverified else r(net, 0), "buyers": len({x["name"] for x in buys}), "sellers": len({x["name"] for x in sells}),
                "sales": len(sells), "planSales": sum(1 for x in sells if x["plan"]),
                "since": cutoff, "hasData": bool(ins)}
     holders5 = attempt(f"13D/G {sym}", sec.big_holders, cik, filings, default=[]) if cik else []
@@ -751,7 +732,8 @@ def quote_page(sym, info, mem, spx_daily, cal):
             "stats": {"pxTime": q.get("time"), "mcap": r(mcap, 0), "pe": r(pe, 1), "divYield": r(div_ttm / price * 100, 2) if price and div_ttm else 0,
                       "divSpecial": r(div_special, 2) if div_special else 0,
                       "hi52": q["hi52"], "lo52": q["lo52"], "avgVol3m": r(statistics.mean(vols), 0) if vols else None,
-                      "beta": r(beta, 2), "shares": shares, "epsTTM": r(eps_ttm, 2)},
+                      "beta": r(beta, 2), "shares": round(u["all"]) if u.get("all") else None, "sharesAsOf": u.get("date"), "epsTTM": r(eps_ttm, 2)},
+            "basis": su.now_block(u, None),
             "ytd": r(ytd, 2), "y1": r(y1, 2), "fin": quarters, "insider": insider, "holders5": holders5, "index": idx,
             "indexAsOf": {"sp": max((mem.get("spAsOf") or {}).values(), default=None), "russell": max((mem.get("russellAsOf") or {}).values(), default=None)},
             "news": [{"title": n["title"], "link": n["link"], "published": n["published"]} for n in news[:6]],
@@ -762,8 +744,16 @@ def quotes(mem, cal):
     spx = attempt("chart ^GSPC 5y", mk.chart, "^GSPC", "5y", "1d")
     spx_daily = list(zip(spx["t"], spx["c"])) if spx else None
     pages = {}
+    ticks = attempt("sec tickers", sec.tickers, default={}) or {}
+    units = attempt("share counts", share_counts.units_for, {s: ticks[s][0] for s in UNIVERSE if s in ticks}, default={}) or {}
+    share_counts.refresh_pages(units)   # the quote page's ownership panel reads these files below
     for sym, info in UNIVERSE.items():
-        p = attempt(f"quote page {sym}", quote_page, sym, info, mem, spx_daily, cal)
+        u = units.get(sym)
+        if not u or not u.get("all"):   # no count tonight: keep the one on file, with its own date
+            old = (read(f"quotes/{sym}.json") or {}).get("basis") or {}
+            u = {"all": old.get("shares"), "own": old.get("own"), "date": old.get("date"), "src": old.get("src"), "est": old.get("est"),
+                 "ratio": old.get("ratio") or 1, "splits": old.get("splits") or [], "annual": old.get("annual"), "today": ds(today())}
+        p = attempt(f"quote page {sym}", quote_page, sym, info, mem, spx_daily, cal, u)
         if p:
             pages[sym] = p
     # peers table needs every page first
@@ -916,25 +906,37 @@ def earnings(mem, live=False):
     qend, label = _season(d0)
     start, end = qend + timedelta(days=8), qend + timedelta(days=80)
     cache = read("earnings_cache.json", {}) or {}
+    # Missing responses are different from confirmed empty trading days. Older
+    # caches stored both as [], so recheck ambiguous dates once on a daily run.
+    saved = cache.get("days", {})
+    retry = set(cache.get("retryDates", []))
+    if "retryDates" not in cache:
+        retry.update(k for k, rows in saved.items() if not rows)
     days, got, failed = {}, 0, 0
     day = start
     while day <= max(end, d0 + timedelta(days=14)):
         if day.weekday() < 5:
             key = ds(day)
             fresh_needed = day >= d0 - timedelta(days=1) if live else (
-                day >= d0 - timedelta(days=3) or _eps_missing(cache.get("days", {}).get(key), sp, day, d0))
-            if key in cache.get("days", {}) and not fresh_needed:
-                days[key] = cache["days"][key]
+                day >= d0 - timedelta(days=3) or key in retry or _eps_missing(saved.get(key), sp, day, d0))
+            if key in saved and not fresh_needed:
+                days[key] = saved[key]
             else:
                 rows = attempt(f"nasdaq earnings {key}", mi.earnings_day, key, default=None)
                 got, failed = got + (rows is not None), failed + (rows is None)
-                days[key] = rows if rows is not None else cache.get("days", {}).get(key, [])
+                if rows is None:
+                    retry.add(key)
+                    days[key] = saved.get(key, [])
+                else:
+                    retry.discard(key)
+                    days[key] = rows
         day += timedelta(days=1)
-    # the source is down when not one date came back this run: the pages then say so instead of "none scheduled"
-    down = failed > 0 and got == 0
+    # A single missing date can hide reports even if the other dates loaded.
+    missing_dates = sorted(retry.intersection(days))
+    down = bool(missing_dates)
     last_ok = now_iso() if got else cache.get("lastOk")
     record("nasdaq earnings calendar", not down, n=sum(len(v) for v in days.values()),
-           error="no date could be read this run; showing the last saved calendar" if down else None)
+           error="some calendar dates are unavailable; retaining saved reports" if down else None)
     # v2: reports with no time given now use the same-session window, so moves cached by the old rule are redone
     moves = cache.get("moves", {}) if cache.get("movesV") == 2 else {}
     # Nasdaq drops the report time, estimate count and year-ago EPS from some rows once results are in. Remember
@@ -1016,7 +1018,7 @@ def earnings(mem, live=False):
                       key=lambda x: (x["date"], -(x["mcap"] or 0)))
     pending = sorted([{**x, "sector": sect.get(x["sym"]), "status": "pending"} for x in rows if x["eps"] is None and report_passed(x, now_ny)
                       # while the source is down nobody's EPS can arrive, so reporters stay listed instead of vanishing
-                      and x["date"] >= ds(d0 - timedelta(days=EPS_WAIT if down else 4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:24]
+                      and x["date"] >= ds(d0 - timedelta(days=EPS_WAIT if x["date"] in retry else 4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:24]
     attempt("8-K releases for pending reports", _pending_releases, pending, default=None)
     # trim the upcoming table to the biggest names per day
     per_day = defaultdict(list)
@@ -1025,9 +1027,9 @@ def earnings(mem, live=False):
             per_day[x["date"]].append({**x, "sector": sect.get(x["sym"])})
     themes = headline_themes()
     sec.save_releases()
-    write("earnings_cache.json", {"days": {k: v for k, v in days.items()}, "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok})
+    write("earnings_cache.json", {"days": days, "retryDates": sorted(retry.intersection(days)), "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok})
     all_cal = [x for v in days.values() for x in v]
-    out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
+    out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok, "failedDates": missing_dates, "partial": down and got > 0}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
            # reported / total use the same base (S&P 500 members); scheduled = members with a date on this season's calendar
            "progress": {"reported": len(reported), "total": len(sp), "scheduled": len({x["sym"] for x in rows}), "scored": len(scored)},
            "weeks": [{"week": k, "n": n, "current": k == this_week} for k, n in sorted(weeks.items())],
@@ -2463,60 +2465,43 @@ def digest():
 SCREENER_MIN_ROWS = 500
 # Companies that moved their listing to a new SEC registrant (holding-company reorganizations). The new CIK has only
 # the filings since the move, so last fiscal year's figures are read from the old one until the new one files a 10-K.
-PREDECESSOR_CIK = {2115436: 34088}  # ExxonMobil Holdings Corp. <- Exxon Mobil Corp.
+PREDECESSOR_CIK = sec.PREDECESSOR_CIK
 
 
-def screener_basis(rows, groups, quotes_basis, refs, has_gaap):
-    """Market-cap basis for every screener row, in place. Sets row["mcap"] ($M), row["sh"] (shares on the same basis
-    as the US price) and row["capK"]: "" plain, "q" same share count as the quote page, "all" every share class of
-    the company, "adj" share count converted to the unit that trades (an ADR bundle, or a split after the last
-    filing), "ref" implied from Nasdaq's market cap, "u" unverified foreign or trust count (left blank),
-    "x" impossible figure (left blank). Returns {sym: factor} that per-share figures (EPS, dividends) are
-    multiplied by to match the US price (None: unknown, leave them blank)."""
-    from .src_screen import CAP_CEILING, nice_ratio
+def screener_basis(rows, groups, units):
+    """Market value for every screener row, in place, from the settled share counts (pipeline/share_units.py). Sets
+    row["sh"] (every share class, in the units the ticker trades in), row["mcap"] ($M) and row["capK"]: "" the SEC count
+    as filed, "adj" converted for a receipt or a later split, "all" several listed classes, "est" an estimate (average
+    shares, or Nasdaq's figure), "u" no trustworthy count (left blank), "x" an impossible figure (left blank).
+    Returns {sym: factor} that reported per-share figures are multiplied by to match the traded price (None: unknown)."""
+    from .src_screen import CAP_CEILING
     factor = {}
     by = {x["sym"]: x for x in rows}
     for x in rows:
-        if x["sym"] in quotes_basis:  # the nightly quote page already worked out the share count: use the same one
-            x["sh"] = quotes_basis[x["sym"]]
-            x["mcap"] = x["px"] * x["sh"] / 1e6 if x["px"] else None
-            x["capK"] = "q"
-    for cik, syms in groups.items():  # several listed classes: every class shows the whole company's value
-        members = [by[s] for s in syms if s in by]
-        cap = next((m["mcap"] for m in members if m["sym"] in quotes_basis and m.get("mcap")), None)
-        if cap is None:
-            got = sorted(refs[m["sym"]][0] / 1e6 for m in members if m["sym"] in refs)
-            cap = got[len(got) // 2] if got else (max([m["mcap"] for m in members if m.get("mcap")] or [0]) or None)
-        for m in members:
-            m["mcap"], m["capK"] = cap, "all"
-    for x in rows:
-        if x.get("capK") or not x.get("mcap") or not x.get("px"):
-            continue
-        ref = refs.get(x["sym"])
-        gaap = has_gaap.get(x["sym"])
-        if not ref:
-            if not gaap:  # only a cover-page share count (foreign filers, trusts) and nothing to check it against
-                x["mcap"], x["sh"], x["capK"] = None, None, "u"
-            continue
-        if x.get("idx"):
-            continue  # S&P 1500 members trade their own shares, never depositary receipts
-        ref_cap, ref_px = ref[0] / 1e6, ref[2]
-        scaled = ref_cap * x["px"] / ref_px if ref_px else ref_cap  # Nasdaq's cap moved to today's price
-        k_now, k_ref = x["mcap"] / scaled, x["mcap"] / ref_cap
-        if k_now <= 1.67 or k_ref <= 1.67:
-            continue  # not too big on either measure; a low figure is left alone (it is usually Nasdaq that is stale)
-        ratio = nice_ratio(k_now)
-        if ratio and ratio >= 2:
-            factor[x["sym"]] = ratio
-            x["sh"] = x["sh"] / ratio if x.get("sh") else None
-            x["mcap"], x["capK"] = x["mcap"] / ratio, "adj"
-        elif not gaap:
+        u = units.get(x["sym"]) or {}
+        x["sh"], x["mcap"], x["capK"] = None, None, "u"
+        if not u.get("all"):
             factor[x["sym"]] = None
-            x["sh"], x["mcap"], x["capK"] = scaled * 1e6 / x["px"], scaled, "ref"
+            continue
+        x["sh"] = u["all"]
+        x["mcap"] = x["px"] * u["all"] / 1e6 if x["px"] else None
+        since = su.factor(u["splits"], u["date"], u["today"])
+        x["capK"] = "est" if u["est"] else "adj" if u["ratio"] != 1 or since != 1 else ""
+        # last year's per-share figures: times the receipt ratio, divided by splits since that year's report (~75 days after it)
+        fy = f"{int(u['today'][:4])}-03-15"
+        factor[x["sym"]] = u["ratio"] / su.factor(u["splits"], fy, u["today"])
+    for cik, syms in groups.items():  # several listed classes: each class at its own price, one value for the company
+        members = [by[s] for s in syms if s in by and by[s].get("mcap")]
+        if len(members) < 2:
+            continue
+        own = {m["sym"]: (units.get(m["sym"]) or {}).get("own") for m in members}
+        lead = max(members, key=lambda m: own[m["sym"]] or 0)
+        cap = lead["mcap"] + sum((m["px"] - lead["px"]) * own[m["sym"]] / 1e6 for m in members if own[m["sym"]] and 0.5 < m["px"] / lead["px"] < 2)
+        for m in members:
+            m["mcap"], m["sh"], m["capK"] = cap, cap * 1e6 / m["px"], "all"
     for x in rows:
         if x.get("mcap") and x["mcap"] * 1e6 > CAP_CEILING:
             x["mcap"], x["capK"] = None, "x"
-        x.setdefault("capK", "")
     return factor
 
 
@@ -2579,15 +2564,20 @@ def screener():
     for s, (cap, px) in live_caps.items():
         refs[s] = (cap, today.isoformat(), px)
     index_ciks = {int(info[s][cols.index("cik")]) for s in sp["sp500"] | sp["sp400"] | sp["sp600"] if s in info and info[s][cols.index("cik")]}
-    # the 30 tracked names: the nightly quote page has the share count (all classes, as converted); reuse it
-    quotes_basis, quote_eps = {}, {}
+    # the tracked names: the quote page's own trailing EPS, so the two pages show the same P/E
+    quote_eps = {}
     for s in UNIVERSE:
         q = read(f"quotes/{s}.json", None) or {}
-        st, qq = q.get("stats") or {}, q.get("quote") or {}
-        if st.get("mcap") and qq.get("price"):
-            quotes_basis[s] = st["mcap"] / qq["price"]
+        st = q.get("stats") or {}
         if st.get("epsTTM") and st["epsTTM"] > 0:
             quote_eps[s] = st["epsTTM"]
+    # the settled share counts, for every ticker with an ownership page or a screener row, then the ownership pages'
+    # percentages on the same counts. Largest index members first, in case the evidence has to be read over several nights.
+    ciks = {s: int(info[s][cols.index("cik")]) for s in universe if info[s][cols.index("cik")]}
+    first = sorted(sp["sp500"]) + sorted(sp["sp400"]) + sorted(sp["sp600"])
+    units = share_counts.units_for(ciks, first=first, hints=facts.split_hints(hist, read("screener.json", None)), refs=refs,
+                                   prices={s: h[0][-1] for s, h in hist.items() if h[0]})
+    share_counts.refresh_pages(units)
     rows, extra = [], {}
     for sym in universe:
         if sym not in hist:
@@ -2601,7 +2591,6 @@ def screener():
         rev0, ni0, eps0 = (g("rev", "a0", cik), g("ni", "a0", cik), g("eps", "a0", cik)) if cik else (None, None, None)
         qr, qr0 = (g("rev", "q", cik), g("rev", "q0", cik)) if cik else (None, None)
         bs = {k: g(k, "v", cik) for k in ("assets", "liab", "equity", "cash", "shares")} if cik else {}
-        so = (own or {}).get("so") or bs.get("shares")
         gaap = any(v is not None for v in list(f.values()) + [bs.get(k) for k in ("assets", "liab", "equity", "cash")])
         has_fund = gaap or bs.get("shares") is not None
         if not has_fund and not idx:
@@ -2610,12 +2599,9 @@ def screener():
             continue  # Nasdaq's list is down, so an ETN filed under a bank's SEC number (AMJB, JPMorgan) can't be told apart: leave it out
         if not idx and _not_a_company(sym, row[cols.index("name")] or "", row[cols.index("exch")] or "", live_caps):
             continue  # ETNs, ETFs and commodity trusts: some file 10-Ks, and an issuer's ETN shares the issuer's SEC number
-        px = pf["px"]
-        so_all = (own or {}).get("soTotal") or so  # market cap counts every share class
         nm = mem.get("names", {}).get(sym) or row[cols.index("name")] or ""
         rows.append({"sym": sym, "cik": cik, "name": sc.clean_name(nm), "exch": row[cols.index("exch")] or "",
-                     "sector": mem.get("sectors", {}).get(sym) or "", "idx": idx, **pf,
-                     "sh": so_all, "mcap": px * so_all / 1e6 if so_all and px else None})
+                     "sector": mem.get("sectors", {}).get(sym) or "", "idx": idx, **pf, "sh": None, "mcap": None})
         extra[sym] = (f, rev0, ni0, eps0, qr, qr0, bs, own, gaap)
     by_cik = defaultdict(list)
     for x in rows:
@@ -2624,7 +2610,7 @@ def screener():
     # listed share classes of one company (GOOG/GOOGL, BRK-A/BRK-B, FOX/FOXA); warrants, units, rights and preferreds are not classes
     other = __import__("re").compile(r"-(P|W|U|R)[A-Z]*$|^[A-Z]{4,}(W|WS|U|R)$")
     groups = {c: v for c, v in ((c, [s for s in v if not other.search(s) or len(v) == 1]) for c, v in by_cik.items()) if len(v) > 1}
-    factor = screener_basis(rows, groups, quotes_basis, refs, {s: e[8] for s, e in extra.items()})
+    factor = screener_basis(rows, groups, units)
     out_rows = []
     pos = lambda x: x if (x is not None and x > 0) else None  # noqa: E731
     pct = lambda a, b: r(a / b * 100, 1) if (a is not None and b not in (None, 0)) else None  # noqa: E731
@@ -2632,7 +2618,7 @@ def screener():
         sym, px, mcap = x["sym"], x["px"], x["mcap"]
         f, rev0, ni0, eps0, qr, qr0, bs, own, _ = extra[sym]
         k = factor.get(sym)
-        if x["capK"] in ("u", "x", "ref"):
+        if x["capK"] in ("u", "x") or k is None:
             eps, dps = None, None  # per-share figures are on an unknown basis
         else:
             eps = f.get("eps") * k if (k and f.get("eps") is not None) else f.get("eps")
@@ -2643,12 +2629,10 @@ def screener():
             eps_t *= k
         if x["sym"] in quote_eps and px:
             pe = px / quote_eps[x["sym"]]  # the quote page's own trailing EPS, so the two pages never disagree
-        elif eps_t and eps_t > 0 and px and x["capK"] not in ("u", "x", "ref"):
+        elif eps_t and eps_t > 0 and px and x["capK"] not in ("u", "x") and k == 1 and su.factor((units.get(sym) or {}).get("splits") or [], f"{today.year - 1}-09-30", today.isoformat()) == 1:
             pe = px / eps_t  # price over trailing diluted EPS: the Street's convention and the quote pages' (audit 9:45 H6)
         elif mcap and ttm and ttm > 0 and x["capK"] not in ("u", "x"):
             pe = mcap / (ttm / 1e6)  # trailing 12 months, whole-company value over whole-company earnings (any share class)
-        elif x["capK"] in ("all", "ref", "q") and mcap and f.get("ni") and f["ni"] > 0:
-            pe = mcap / (f["ni"] / 1e6)
         else:
             pe = px / eps if eps and eps > 0 and px else None
         fcf = (f.get("ocf") - f.get("capex")) if (f.get("ocf") is not None and f.get("capex") is not None) else None

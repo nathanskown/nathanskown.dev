@@ -367,9 +367,9 @@ class Component extends DCLogic {
     });
     var UP = '#4ade80', DN = '#ff5f56';
     /* how each market cap was worked out (capK from the build): marked so a converted or whole-company figure is never silent */
-    var CAPMARK = { all: ' *', adj: ' †', ref: ' †' };
-    var CAPTIP = { all: 'Whole-company value: every listed share class counted, shown on each class', adj: 'Foreign ADR: SEC share count converted to the units that trade in the US',
-      ref: 'Foreign issuer: value taken from Nasdaq\'s listed market cap', q: 'Same share count as the quote page', u: 'Left blank: foreign share count with no check available', x: 'Left blank: over $6 trillion, a share-count error' };
+    var CAPMARK = { all: ' *', adj: ' †', est: ' ~' };
+    var CAPTIP = { all: 'Whole-company value: every listed share class counted, shown on each class', adj: 'SEC share count converted to the units that trade today: a US receipt that bundles home-market shares, or a stock split since the count',
+      est: 'Estimate: average shares from the latest report, or Nasdaq\'s market cap when new shares were issued after the last SEC count', u: 'Left blank: no share count that could be confirmed', x: 'Left blank: over $6 trillion, a share-count error' };
     var rows = shown.map(function (i) {
       return { href: 'Main.dc.html?sym=' + encodeURIComponent(d.sym[i]), sym: d.sym[i], name: F.firm(d.name[i]),
         cells: colIds.map(function (id) {
@@ -426,7 +426,7 @@ class Component extends DCLogic {
       if (D.universe) notes.unshift('Prices were found for ' + D.universe.priced.toLocaleString('en-US') + ' of the ' + D.universe.owned.toLocaleString('en-US') + ' stocks with 13F coverage. Delisted names, foreign ordinaries and ticker mismatches with Yahoo are missing entirely, and only stocks with SEC company financials or an S&P 1,500 listing are kept.');
       notes.unshift('Sector is known for ' + (fills.sector || 0).toLocaleString('en-US') + ' of ' + n.toLocaleString('en-US') + ' stocks (the S&P 1,500); the rest show a dash and are skipped by the Sector filter.');
       var cb = D.capBasis || {};
-      notes.unshift('Market cap is ' + pxShort(D) + ' times the SEC share count. * marks whole-company value for companies with more than one listed share class (' + (cb.all || 0) + ' tickers, e.g. GOOG and GOOGL show the same figure). † marks foreign ADRs whose home-market share count was converted to US trading units (' + ((cb.adj || 0) + (cb.ref || 0)) + '). Caps that could not be checked or came out over $6 trillion are left blank (' + ((cb.u || 0) + (cb.x || 0)) + '). It is missing for ' + (n - (fills.mcap || 0)).toLocaleString('en-US') + ' stocks in all, which every valuation and size dial then skips.');
+      notes.unshift('Market cap is ' + pxShort(D) + ' times the SEC share count. * marks whole-company value for companies with more than one listed share class (' + (cb.all || 0) + ' tickers, e.g. GOOG and GOOGL show the same figure). † marks counts converted to the units that trade today, for a US receipt or a later stock split (' + (cb.adj || 0) + '). ~ marks estimates (' + (cb.est || 0) + '). Caps that could not be checked or came out over $6 trillion are left blank (' + ((cb.u || 0) + (cb.x || 0)) + '). It is missing for ' + (n - (fills.mcap || 0)).toLocaleString('en-US') + ' stocks in all, which every valuation and size dial then skips.');
     }
     var sortOpts = [{ v: 'sym', t: 'Ticker', sel: st.sortId === 'sym' }].concat(Component.METRICS_ALL.map(function (m) { return { v: m.id, t: m.label, sel: m.id === st.sortId }; }));
     return {

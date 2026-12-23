@@ -312,7 +312,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <footer class="t-foot">
 <div style="max-width: 1320px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
-<span>Source: SEC EDGAR Form 13F data sets (quarterly) · shares outstanding from SEC XBRL · price: Yahoo Finance</span>
+<span>Source: SEC EDGAR Form 13F data sets (quarterly) · shares outstanding: this ticker's own class, from SEC filing covers, on the quarter's own units (splits and receipt ratios applied) · price: Yahoo Finance</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
 </footer>
@@ -346,7 +346,7 @@ class Component extends DCLogic {
         var px = j && j.quote && j.quote.price;
         if (!px || (self.state || {}).ticker !== t) return;
         d.price = px; d.livePrice = true;
-        d.top.forEach(function (h) { h.val = h.sh * px; });
+        d.top.forEach(function (h) { h.val = h.sh * ((d.now || {}).unit || 1) * px; });
         self.setState({ d: d });
       }).catch(function () { /* leave values blank */ });
     }).catch(function () { self.setState({ notFound: t }); });
@@ -381,7 +381,7 @@ class Component extends DCLogic {
     var T = D.tiles;
     var sgn = function (v, f) { return v === null || v === undefined ? '—' : (v >= 0 ? '+' : '−') + f(Math.abs(v)); };
     var tiles = [
-      { label: 'Institutional ownership', value: T.inst === null || T.inst === undefined ? '—' : F.n(T.inst, 1) + '%', sub: sgn(T.instChg, function (x) { return x.toFixed(1); }) + ' pts vs. ' + quarter(D.prior), color: '#FFD89D' },
+      { label: 'Institutional ownership', value: T.inst === null || T.inst === undefined ? '—' : F.n(T.inst, 1) + '%', sub: T.inst > 100 ? "Reported holdings exceed the share count. Check share classes and overlapping filings." : sgn(T.instChg, function (x) { return x.toFixed(1); }) + ' pts vs. ' + quarter(D.prior), color: '#FFD89D' },
       { label: '13F holders', value: F.n(T.holders, 0), sub: sgn(T.holdersChg, String) + ' vs. ' + quarter(D.prior), color: '#FFD89D' },
       { label: 'Net institutional flow', value: sgn(T.net, F.big), sub: 'shares, ' + quarter(D.period) + ' vs. ' + quarter(D.prior) + ' · managers filing both', color: T.net >= 0 ? UP : DN },
       { label: 'New / closed positions', value: T.new + ' / ' + T.closed, sub: 'managers opening / exiting (net ' + sgn(T.new - T.closed, String) + ')', color: '#FFD89D' },
@@ -402,7 +402,7 @@ class Component extends DCLogic {
     });
     var top = D.top.map(function (h, k) {
       var isNew = h.chg === 'New';
-      return { rank: k + 1, n: h.n, style: h.style, sh: F.big(h.sh), pct: h.pct === null ? '—' : F.n(h.pct, 2) + '%', val: F.money(h.val),
+      return { rank: k + 1, n: F.cleanName(h.n), style: h.style, sh: F.big(h.sh), pct: h.pct === null ? '—' : F.n(h.pct, 2) + '%', val: F.money(h.val),
         chg: isNew ? 'New position' : (h.chg === null ? '—' : F.pct(h.chg, 1)), color: isNew || (h.chg || 0) >= 0 ? UP : DN };
     });
     var mv = function (x) { return { n: F.firm(x.n), note: x.note, chg: (x.sh >= 0 ? '+' : '−') + F.big(Math.abs(x.sh)) + ' sh' }; };
@@ -428,7 +428,7 @@ class Component extends DCLogic {
     var nxt = due13f(nextEnd), now = new Date(), pending = now.getTime() > nxt.getTime() + 86400000;
     /* the saved price is the close on the quote file when this page was built; say which day that was */
     var pxWhen = D.livePrice ? 'the latest price' : (D.priceTime ? 'the ' + F.day(D.priceTime) + ' close' : 'the last close before ' + F.day(D.updated));
-    base.d = { name: D.name, soLine: D.so ? F.big(D.so) + ' shares outstanding' + (D.soSrc === 'cover-page' ? ' (latest filing cover page)' : (D.soAsOf ? ' as of ' + dayY(new Date(D.soAsOf + 'T12:00:00Z')) + ' (SEC filing)' : ' at quarter end')) : (D.soNote || 'Shares outstanding unavailable') + '; ownership % not shown', px: D.price ? F.usd(D.price, 2) : '—',
+    base.d = { name: D.name, soLine: D.so ? F.big(D.so) + (D.soTotal ? ' shares of this class (' + F.big(D.soTotal) + ' across every class)' : ' shares outstanding') + (D.soAsOf ? ', counted ' + dayY(new Date(D.soAsOf + 'T12:00:00Z')) + ' (' + (/estimate|average/.test(D.soSrc || '') ? 'estimate from SEC filings' : 'SEC filing') + ')' : ' at quarter end') : (D.soNote || 'Shares outstanding unavailable') + '; ownership % not shown', px: D.price ? F.usd(D.price, 2) : '—',
       pxLabel: D.price ? 'Value at ' + pxWhen + ' of ' + F.usd(D.price, 2) + ' (positions as of ' + quarter(D.period) + ')' : 'Value: price unavailable', read: D.read, tiles: tiles, trend: trend, mix: mix, top: top,
       buyers: D.buyers.map(mv), sellers: D.sellers.map(mv) };
     base.liveTag = quarter(D.period) + ' 13F FILINGS · ' + F.updated(D.updated);
