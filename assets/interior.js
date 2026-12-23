@@ -25,14 +25,15 @@
         [['digest/','Digest'],['headlines/','Headlines'],['wire/','Wire'],['ownership/','Ownership'],['fed/','Fed'],['index-calendar/','Index dates'],['notes/','Notes']]],
       sports:['Team or page name',[['','Scores'],['teams/','Teams'],['simulator/','Simulator'],['odds/','Playoff odds'],['injuries/','Injuries'],['schedule-strength/','Schedule']],
         [['luck-watch/','Luck'],['track-record/','Track record'],['methodology/','Method'],['model-history/','Model history']]],
-      music:['',[['','Overview'],['track/','Guess the track'],['artist/','Guess the artist']],[['leaderboard/','Leaderboard']]]
+      music:['',[['','Overview'],['track/','Guess the track'],['artist/','Guess the artist'],['/wip/dingers/','Dingers'],['/wip/zombie-tower/','Zombie Tower']],[['leaderboard/','Leaderboard']]]
     }[section];
     if(!pages) return;
     let [label,main,rest]=pages;
     const here=location.pathname.split('/').slice(2).join('/').replace(/index\.html$/,'');
     main=main.concat(rest.filter(p=>p[0]===here));
     rest=rest.filter(p=>p[0]!==here);
-    const link=([path,name])=>'<a href="'+'/'+section+'/'+path+'"'+(path===here?' aria-current="page"':'')+'>'+name+'</a>';
+    // A path that starts with / is a page outside the section (Dingers and Zombie Tower still live under /wip/).
+    const link=([path,name])=>'<a href="'+(path[0]==='/'?path:'/'+section+'/'+path)+'"'+(path===here?' aria-current="page"':'')+'>'+name+'</a>';
     const el=document.createElement('div');
     el.id='section-bar';
     el.innerHTML=(label?'<label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label>':'')+
