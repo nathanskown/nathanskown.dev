@@ -371,6 +371,10 @@
     DC_TREE.forEach(function (n) { build(n, vals, out, false); });
     patch(c._root, c._v || [], out);
     c._v = out;
+    if (document.documentElement.classList.contains('modern')) {
+      var plot = c._root.querySelector('svg[data-series]');
+      if (plot && plot.dataset.series) plot.dispatchEvent(new Event('nskn-plot', {bubbles:true}));
+    }
     armScrollers(c._root);
   }
   /* A wide table has to be reachable from the keyboard, not only by dragging. The first paint is often

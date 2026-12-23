@@ -194,7 +194,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </section>
 
-<sc-if value="{{hasAbout}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{classicAbout}}" hint-placeholder-val="{{ true }}">
 <section aria-label="About the company" style="display: flex; gap: 0; margin: 0 0 24px; background: #0A0704; border: 1px solid #382811">
 <div aria-hidden="true" style="flex: none; width: 4px; background: #FFB84D; box-shadow: 0 0 10px rgba(255,184,77,.5)"></div>
 <div style="padding: 14px 18px; min-width: 0">
@@ -223,7 +223,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 <div style="display: flex; gap: 10px">
 <div style="flex: 1 1 auto; min-width: 0">
-<svg viewBox="0 0 800 260" preserveAspectRatio="none" role="img" aria-label="Line chart of the share price over the selected range" style="display: block; width: 100%; height: 280px">
+<svg viewBox="0 0 800 260" preserveAspectRatio="none" role="img" data-series="{{plotValues}}" aria-label="Line chart of the share price over the selected range" style="display: block; width: 100%; height: 280px">
 <line x1="0" y1="20" x2="800" y2="20" stroke="#241A0B" stroke-width="1"></line>
 <line x1="0" y1="93" x2="800" y2="93" stroke="#241A0B" stroke-width="1"></line>
 <line x1="0" y1="167" x2="800" y2="167" stroke="#241A0B" stroke-width="1"></line>
@@ -241,6 +241,19 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </section>
 
+<sc-if value="{{modernAbout}}" hint-placeholder-val="{{ true }}">
+<section aria-label="About the company" style="display: flex; gap: 0; margin: 0 0 24px; background: #0A0704; border: 1px solid #382811">
+<div aria-hidden="true" style="flex: none; width: 4px; background: #FFB84D; box-shadow: 0 0 10px rgba(255,184,77,.5)"></div>
+<div style="padding: 14px 18px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 6px">
+<span style="font-size:var(--fs); letter-spacing: calc(.14em*var(--ls,1)); color: #000; background: #FFB84D; text-shadow: none; padding: 0 6px">WHAT THEY DO</span>
+<sc-if value="{{aboutKind}}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--fs); color: #FFD89D; text-transform: uppercase; letter-spacing: .06em">{{aboutKind}}</span></sc-if>
+</div>
+<p style="margin: 0; font-size: var(--fs-md); line-height: 1.6; color: #FFE9C7; max-width: 980px">{{aboutText}}</p>
+<div style="margin-top: 6px; font-size:var(--fs); color: #A87933">Summary from Wikipedia · <a href="{{aboutUrl}}" target="_blank" rel="noopener" style="text-decoration: underline; text-underline-offset: 3px">read more ↗</a></div>
+</div>
+</section>
+</sc-if>
 <section aria-label="Key statistics">
 <h2 style="margin: 0 0 12px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Key statistics</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 10px">
@@ -626,7 +639,7 @@ class Component extends DCLogic {
     if (Q && Q.sym && rec[0] !== Q.sym) rec = PREFS.set('fin.recent', [Q.sym].concat(rec.filter(function (x) { return x !== Q.sym; })).slice(0, 10));
     var recent = rec.map(function (t) { return { t: t, href: 'Main.dc.html?sym=' + encodeURIComponent(t), cls: t === st.sym ? 'hi' : '' }; });
     var A = st.about && st.aboutFor === (Q && Q.sym) ? st.about : null;
-    var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, pickerHead: pickerHead, pickerTip: LV ? 'Moves so far today, rechecked about every 2 minutes (delayed)' : 'Moves from the last full trading session, built nightly', liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !!st.notTracked || !!st.err || !!st.loading, ready: !!Q, hasAbout: !!A, aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
+    var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, pickerHead: pickerHead, pickerTip: LV ? 'Moves so far today, rechecked about every 2 minutes (delayed)' : 'Moves from the last full trading session, built nightly', liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !!st.notTracked || !!st.err || !!st.loading, ready: !!Q, classicAbout: !!A && !document.documentElement.classList.contains('modern'), modernAbout: !!A && document.documentElement.classList.contains('modern'), aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
       missingText: st.loading ? 'Loading ' + st.loading + '…' : (st.err ? 'Quote data is not available yet.' : (st.notTracked ? st.notTracked + (why[st.notFoundWhy] || ' was not found.') : '')),
       missingNote: st.loading ? 'Pulling prices from Yahoo Finance and filings from SEC EDGAR. The first look at a ticker takes a few seconds; repeat visits are cached.' :
         'Type any US-listed ticker or company name in the bar above. The quick picks across the top are the core watch list.' };
@@ -800,6 +813,7 @@ class Component extends DCLogic {
       trendArrow: up ? '▲' : '▼', chgText: dChg === null ? '—' : (up ? '+' : '−') + '$' + F.n(Math.abs(dChg), 2), pctText: F.pct(dChg !== null ? dChg / dPrev * 100 : null),
       rangeLabel: sessionWord,
       rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] : '', rangeColor: rUp ? UP : DN, rangeFill: rUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)', asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
+      plotValues: document.documentElement.classList.contains('modern') ? JSON.stringify([ts, vals, 2, '$']) : '',
       ranges: ranges, linePath: line, areaPath: line + ' L800,260 L0,260 Z', xLabels: xLabels,
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,
       // source and as-of under the stats, like every other data panel (audit F-M5)

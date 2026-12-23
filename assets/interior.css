@@ -4,7 +4,7 @@
     --paper:#faf9f5;--ink:#1e1e26;--sub:#545461;--accent:#5035c7;--soft:#eae5ff;
     --edge:#dbdcd6;--sheet:#fffefa;--quiet:#f2f1ec;--positive:#136843;--negative:#ad3025;
     --mkt:#196a43;--spt:#a73b12;--mus:#5138bd;--fd:#585669;--co:var(--spt);--iv:var(--mus);--br:var(--mkt);
-    --sans:'Helvetica Neue',Arial,sans-serif;
+    --sans:'DM Sans','Helvetica Neue',Arial,sans-serif;
   }
   html.modern[data-section=finance]{--accent:#146244;--soft:#d3f2ae}
   html.modern[data-section=sports]{--accent:#a83b14;--soft:#ffcfb8}
@@ -51,7 +51,7 @@
   :where(html.modern) body :is(.kick,.mx-kicker,.f-kicker){font:500 13px/1.5 'IBM Plex Mono',monospace;color:var(--accent);letter-spacing:.06em}
   :where(html.modern) body :is(.hero,.mx-hero){min-height:0;padding:clamp(36px,6vw,88px) 0;box-shadow:none;background:none;border:none}
   :where(html.modern) #h-top{max-width:19ch}
-  :where(html.modern) #h-top .br{font-family:Georgia,serif;font-style:italic;font-weight:400}
+  :where(html.modern) #h-top .br{font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-weight:400}
   :where(html.modern) #h-top em{display:none}
   :where(html.modern) body :is(.lead,.by,.mx-lede,.nk-wip-lead){color:var(--sub);line-height:1.55;font-size:clamp(17px,1.5vw,21px)}
   :where(html.modern) body :is(.nk-wip-card,.ed,.tile,.mx-panel,.t .t-card,.t .t-panel,.t-card,.t-panel){
@@ -449,4 +449,191 @@ html.modern .rd-go:not(:disabled){color:var(--paper)}
 html.modern body .dim > a[href$="leaderboard/"]{
   text-decoration:underline!important;
   text-underline-offset:.16em;
+}
+
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Source Serif 4';src:url(fonts/source-serif-4.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
+
+/* Shared portfolio grid. Keep print and terminal geometry independent. */
+@media screen {
+ html.modern{--measure:min(86vw,1328px);--ease:cubic-bezier(.2,.7,.2,1);--positive:#006857;--negative:#b52c46}
+ html.modern[data-home=dark]{--positive:#80e9ba;--negative:#ff9aa5}
+ html.modern body{font-variant-numeric:tabular-nums}
+ html.modern :is(#appearance,#section-navigation){font-family:var(--sans)}
+ html.modern body :is(h1,.t h1,#h-top,.mx-h1){letter-spacing:-.043em!important;font-weight:630!important;line-height:1.06!important;text-wrap:balance}
+ html.modern :is(#masthead,.t>header,.t main.dash-main,.t .s-wrap,.mx main){box-sizing:border-box;width:var(--measure);max-width:100%!important;margin-inline:auto;padding-inline:0!important}
+ html.modern #masthead{padding-block:16px}
+ html.modern .t>header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+ html.modern .t>header .t-title{order:3;width:auto;margin-left:auto;padding:0}
+ html.modern .t>header .t-help{order:4;font-size:var(--fs-sm);padding:0}
+ html.modern .t>header:has(#dashSearch,.t-cmd[data-cmd]) .t-help{display:none}
+ html.modern .t>header .t-cmd{flex:1 1 260px;border-radius:8px;margin-block:8px}
+ html.modern .t>header .t-fbar{flex:3 1 560px;min-width:0;overflow:auto;flex-wrap:nowrap;white-space:nowrap;border:0}
+ html.modern .t>header .t-sub{order:2;flex:1 1 65%;min-width:0;padding-inline:0;gap:8px;flex-wrap:wrap}
+ html.modern .t>header .t-fkey{min-height:44px;flex:none}
+ html.modern .t>header .t-input{font-family:var(--sans);font-size:16px;min-height:44px;min-width:0}
+ html.modern .t>header .t-input::placeholder{letter-spacing:0;text-transform:lowercase}
+ html.modern .t :is(.t-ph,.t-pb){min-width:0}
+ html.modern .t :is(.t-ph,.s-tabs,.t-fbar){text-transform:none}
+ html.modern .t :is(.t-ph h2,.t-fkey,.t-tab,.s-tab,.s-btn,.t-chipbtn){text-transform:none;letter-spacing:0}
+ html.modern .t :is(.s-tab,.s-btn,.t-tab,.t-chipbtn){min-height:44px}
+ html.modern .t .dash-main [aria-label="Market summary"]{padding:12px 0 8px}
+ html.modern .t .dash-main [aria-label="Market summary"] h1{font-size:clamp(36px,4.6vw,72px)!important;margin:12px 0!important}
+ html.modern .t .dash-main [aria-label="Market summary"] h1+div{font-size:16px!important;min-height:0!important}
+ html.modern .t .journal :is([aria-label="Indices and assets"],[aria-label="Selected index chart"]){border:none;border-top:1px solid var(--edge);border-radius:0;background:none;box-shadow:none}
+ html.modern .t .journal [aria-label="Selected index chart"]{order:1!important;flex:1 1 57%!important}
+ html.modern .t .journal [aria-label="Indices and assets"]{order:2!important;flex:1 1 38%!important}
+ html.modern .t .journal :is([aria-label="Indices and assets"],[aria-label="Selected index chart"]) :is(.t-ph,.t-pb){padding-inline:0;background:none;border:none}
+ html.modern .t .journal [aria-label="Indices and assets"] .t-pb{grid-template-columns:1fr!important;gap:0!important}
+ html.modern .t .journal .tl{display:grid;grid-template-columns:1fr 26% 28%;grid-template-rows:auto auto;align-items:center;column-gap:8px;padding:8px;border:0;border-bottom:1px solid var(--edge);background:none;border-radius:0}
+ html.modern .t .journal .tl>span:first-child{display:contents!important}
+ html.modern .t .journal .tl>span:first-child span:first-child{font:600 var(--fs)/1.3 var(--sans)!important;text-transform:none!important;color:var(--ink)!important;letter-spacing:0!important}
+ html.modern .t .journal .tl>span:first-child span+span{grid-area:2/3;text-align:right}
+ html.modern .t .journal .tl .big{grid-area:1/3;text-align:right;font-size:18px!important}
+ html.modern .t .journal .tl>span:nth-child(3){grid-area:2/1;letter-spacing:0!important}
+ html.modern .t .journal .tl svg{grid-area:1/2/3;min-width:0}
+ html.modern .t .journal .tl:is(:hover,.is-on){background:var(--quiet);box-shadow:inset 3px 0 var(--accent)}
+ html.modern svg[data-series]{touch-action:pan-y;cursor:crosshair}
+ html.modern .chart-readout{position:fixed;z-index:9999;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 12px;border-radius:8px;font:500 14px/1.4 var(--sans)}
+ html.modern .t .s-wrap [aria-label=Summary]{position:relative;padding-right:19%}
+ html.modern .score-art{position:absolute;display:block!important;right:0;top:0;width:18%;height:100%;color:var(--accent)}
+ html.modern .s-wrap #follow:has(.s-empty){border:none;background:transparent;padding:0;box-shadow:none}
+ html.modern .s-wrap #follow:has(.s-empty) .s-empty{border:none;padding:0;margin-top:4px!important;text-align:left}
+ html.modern .s-wrap #follow:has(.s-empty) :is(.t-pb,.t-ph){padding:4px 0;background:none;border:none}
+ html.modern .s-strip>div{background:none!important;border:none!important;padding:4px!important}
+ html.modern .t .s-wrap{gap:12px}
+ html.modern .mx .mx-hero{padding-block:36px}
+ html.modern .mx .mx-hero-side .mx-pill b{font:500 var(--fs)/1.4 var(--sans)!important;text-transform:none}
+ html.modern .mx .tiles{gap:20px;grid-template-rows:auto}
+ html.modern .mx .tiles a.tile{display:flex;flex-direction:column;grid-row:auto;gap:16px;border-radius:16px;padding:28px}
+ html.modern .mx .tiles a.tile:first-child{background:var(--soft)}
+ html.modern .mx .tiles a.tile .tile-t{font-size:clamp(26px,2.6vw,36px);letter-spacing:-.04em;line-height:1.1;text-transform:none}
+ html.modern .mx .tiles a.tile .tile-go{display:flex;align-self:start;margin-top:auto;border-radius:999px;background:var(--accent);color:var(--paper);min-height:44px;padding:10px 20px;align-items:center;font:600 16px var(--sans)}
+ html.modern .mx .tiles a.tile .tile-go .k,html.modern .mx .tiles a.tile :is(.tile-viz,.tile-cl){display:none}
+ html.modern .game-study{width:100%;height:clamp(104px,13vw,190px);display:block;color:var(--accent)}
+ html.modern .hero .seat{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-family:var(--sans)}
+ html.modern .hero .seat[aria-pressed=true]{outline:2px solid currentColor}
+ html.modern .hero .illustration g{transition:translate .4s var(--ease),opacity .35s}
+ html.modern .hero .illustration g.dim-ring{opacity:.35}
+ html.modern .hero .illustration g.chosen{translate:var(--shift)}
+ html.modern #h-top :is(.co,.iv){color:var(--ink)!important}
+ html.modern #h-top .br{color:var(--accent)!important;letter-spacing:-.037em}
+ html.modern .layer-study{float:right;width:32%;max-height:240px;color:var(--accent)}
+ html.modern .layer-study~section{clear:both}
+ html.modern ::selection{background:var(--accent);color:var(--paper)}
+ @media(max-width:1100px){html.modern{--measure:92vw}}
+ @media(max-width:960px){
+  html.modern .t .journal [aria-label="Selected index chart"]{flex-basis:100%!important}
+  html.modern .t .journal [aria-label="Indices and assets"]{flex-basis:100%!important}
+  html.modern .hero .illustration{display:block;position:static;width:100%;height:180px;margin:20px auto}
+  html.modern .t>header .t-fbar{flex-basis:100%;border-bottom:1px solid var(--edge);padding:0}
+ }
+ @media(max-width:760px){
+  html.modern{--measure:calc(100vw - 40px)}
+  html.modern .t>header .t-sub{flex-basis:100%}
+  html.modern .t>header .t-title{font-size:var(--fs-sm)}
+  html.modern .t .s-wrap [aria-label=Summary]{padding-right:0}
+  html.modern .s-wrap [aria-label=Summary] h1{width:72%;font-size:36px!important}
+  html.modern .score-art{width:28%;height:108px}
+  html.modern .s-strip{width:100%;gap:8px}
+  html.modern .s-strip>div{min-width:0;flex:1}
+  html.modern .t .journal .tl{grid-template-columns:1fr 20% 32%;padding:8px 4px}
+  html.modern .mx .tiles a.tile{padding:20px;gap:12px}
+  html.modern .layer-study{float:none;width:100%;height:144px}
+ }
+}
+html.modern .hero button.seat{background:var(--sheet);color:var(--ink)}
+@media screen {
+ html.modern .t main:has([aria-label="Quote"]){width:var(--measure);max-width:100%!important;padding-inline:0!important}
+ html.modern .t main [aria-label="Price chart"]{padding-inline:0!important;background:transparent!important;border:0!important;border-top:1px solid var(--edge)!important}
+ html.modern .t .chart-readout,html.modern .chart-readout{max-width:95vw}
+ html.modern .t [aria-label="Quote"] h1{font-weight:630!important}
+ html.modern .mx .mx-hero .mx-h1{font-size:clamp(36px,4.3vw,68px)!important}
+}
+@keyframes portfolio-mark{from{stroke-dashoffset:148}}
+@keyframes portfolio-draw{from{stroke-dashoffset:4000}}
+@keyframes portfolio-turn{from{transform:rotate(-32deg)}}
+@keyframes portfolio-layers{from{transform:translateY(var(--offset))}}
+@keyframes portfolio-hop{50%{transform:translateY(-12px) rotate(-5deg)}}
+@keyframes portfolio-audio{50%{transform:scaleY(.42)}}
+@media screen and (prefers-reduced-motion:no-preference){
+ html.modern:not(.motion-off) #masthead>a svg path{stroke-dasharray:148;animation:portfolio-mark .35s var(--ease)}
+ html.modern:not(.motion-off) svg[data-series] path:last-child{stroke-dasharray:4000;animation:portfolio-draw .44s var(--ease) both}
+ html.modern:not(.motion-off) :is(.score-art,.illustration:not(:has(g))){animation:portfolio-turn .42s var(--ease)}
+ html.modern:not(.motion-off) .layer-study path{animation:portfolio-layers .44s var(--ease)}
+ html.modern:not(.motion-off) .tile:is(:hover,:focus-visible) .artist{animation:portfolio-hop .36s var(--ease)}
+ html.modern:not(.motion-off) .tile:is(:hover,:focus-visible) .track path{transform-origin:center;animation:portfolio-audio .4s var(--ease) var(--delay)}
+}
+html.modern.motion-off .hero .illustration g{transition:none}
+@media(prefers-reduced-motion:reduce){html.modern .hero .illustration g{transition:none}}
+@media screen {
+ html.modern .t .journal section[aria-label="Selected index chart"] :is(svg,div[aria-hidden=true]){height:clamp(210px,24vw,352px)!important}
+ html.modern .t .journal section:is([aria-label="Selected index chart"],[aria-label="Indices and assets"]) :is(.t-ph,.t-pb){background:transparent!important;padding:12px 0!important}
+ html.modern .t .journal section:is([aria-label="Selected index chart"],[aria-label="Indices and assets"]){background:transparent!important;border-radius:0!important;border-inline:0!important;border-bottom:none!important}
+ html.modern .t>header .t-tag{background:transparent!important;color:var(--sub)!important}
+ html.modern .t>header .t-fbar{padding-right:20px;mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
+ html.modern .t>header .t-cmd{margin-inline:0;padding-left:0}
+ html.modern .mx .mx-hero:has(+ #modeBanner){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin-bottom:0}
+ html.modern .mx .mx-hero .mx-viz{display:none}
+ html.modern .mx .tiles a.tile{align-items:flex-start;text-align:left}
+ html.modern .mx .tiles a.tile[href="/music/track/"]{background:var(--soft)!important}
+ html.modern .mx .tiles a.tile .tile-go{color:var(--paper)!important;background:var(--accent)!important;letter-spacing:0}
+ html.modern .mx .tiles .tile-top{align-self:stretch}
+ html.modern .hero .illustration{flex-shrink:0}
+ html.modern .hero button.seat:focus-visible{outline-offset:4px}
+ html.modern .hero button.seat[aria-pressed=true]{background:var(--soft)}
+ html.modern .t .s-wrap #follow:has(.s-empty) .t-pb{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+ html.modern .t .s-wrap #follow:has(.s-empty) .t-pb>div:first-child{flex:1 1 200px;min-width:0}
+ @media(max-width:760px){
+  html.modern .mx .mx-hero:has(+ #modeBanner){display:block;padding:24px 0}
+  html.modern .mx .mx-hero-side{flex-direction:row;flex-wrap:wrap;margin-top:12px;gap:4px}
+  html.modern .t>header .t-sub{gap:4px;padding-block:4px}
+  html.modern .t .s-wrap #follow:has(.s-empty):not(:target):not(:focus-within){order:2}
+  html.modern .t .s-wrap #follow{scroll-margin-top:72px}
+  html.modern .t .s-wrap nav[aria-label=Leagues]{overflow:auto;flex-wrap:nowrap}
+  html.modern .t .s-wrap nav[aria-label=Leagues] button{flex:none}
+  html.modern[data-section=career] .bar{overflow-x:auto;flex-wrap:nowrap!important;white-space:nowrap}
+  html.modern[data-section=career] .hero .illustration{order:1}
+  html.modern[data-section=career] .hero .cue{order:2}
+  html.modern .t>header .t-title{margin:0}
+  html.modern .t>header .t-sub:has(.t-tag){flex-basis:60%}
+  html.modern .t .journal [aria-label="Market summary"]{gap:8px!important;padding:0}
+ }
+}
+@media screen {
+ html.modern .mx .tiles a.tile .tile-t{align-self:flex-start;text-align:left}
+ html.modern .mx .tiles a.tile .tile-go{min-height:44px;box-sizing:border-box}
+ html.modern .mx .mx-hero-side .mx-pill{font:500 var(--fs-sm)/1.5 var(--sans);letter-spacing:0}
+ html.modern .mx .mx-hero .mx-hero-side{display:flex;flex-direction:column;gap:4px}
+ html.modern .mx .mx-hero .mx-viz{display:none!important}
+ html.modern .mx .tiles .game-study{height:clamp(100px,11vw,158px)}
+ html.modern .t .s-wrap [aria-label="Summary"] h1{letter-spacing:-.04em!important}
+ @media(max-width:760px){
+  html.modern .mx .mx-hero .mx-hero-side{flex-direction:row}
+  html.modern .mx .mx-hero-side .mx-pill{padding:2px 4px}
+  html.modern .mx .mx-hero .mx-lede{font-size:16px;margin-block:8px}
+  html.modern .mx .tiles a.tile{align-items:start;gap:8px;padding:16px}
+  html.modern .mx .tiles a.tile .tile-d{font-size:16px}
+  html.modern .mx .tiles .game-study{height:88px}
+  html.modern .mx .tiles a.tile .tile-chips{margin:0}
+  html.modern .t>header:has(+main.s-wrap) .t-sub2{padding:0;min-height:44px;gap:4px}
+  html.modern .t>header:has(+main.s-wrap) .t-sub2 .t-sl{display:none}
+  html.modern .t>header:has(+main.s-wrap) .t-sub>span:first-child{display:none}
+  html.modern .t>header:has(+main.s-wrap) .t-sub{flex:1 1 55%;font-size:var(--fs-sm)}
+  html.modern .t .s-wrap .s-strip{display:grid;grid-template-columns:1fr 1fr 1.3fr;min-width:0}
+  html.modern .t .s-wrap .s-strip .k{font-size:var(--fs-xs);letter-spacing:0}
+  html.modern .t .s-wrap .s-strip>div{min-width:0;padding:0!important}
+  html.modern .t .s-wrap .s-strip .s{white-space:normal;overflow-wrap:anywhere}
+  html.modern .t .s-wrap{padding-top:8px;gap:8px}
+ }
+}
+@media screen and (max-width:760px){
+ /* The ticker follows the page on small screens so it cannot cover controls. */
+ html.modern body :is(.f-tape,.s-crawl,.mx-tape){position:relative;inset:auto;width:100%;box-sizing:border-box;margin-bottom:env(safe-area-inset-bottom)}
+ html.modern .t>header:has(#dashSearch) .t-sub>span:first-child{display:none}
+ html.modern .t>header:has(#dashSearch) .t-sub{font-size:var(--fs-sm);gap:0 8px}
+ html.modern .t .journal [aria-label="Market summary"] .t-badge{font-size:var(--fs-sm);letter-spacing:0}
+ html.modern .t .journal [aria-label="Market summary"] button.t-badge{min-height:44px;order:1}
+ html.modern .t .journal [aria-label="Market summary"] span.t-badge:nth-child(2){order:2}
+ html.modern .mx .mx-hero:has(+ #modeBanner) .mx-hero-side{display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:start}
 }

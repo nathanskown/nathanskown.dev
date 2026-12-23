@@ -141,11 +141,11 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </header>
 
-<main class="dash-main" style="max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px">
+<main class="dash-main {{layout}}" style="max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px">
 
 <section aria-label="Market summary" style="flex: 1 1 100%; order: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div style="min-width: 0; flex: 1 1 100%">
-<div class="f-kicker" aria-hidden="true">US markets · delayed ~15 min</div>
+<div class="f-kicker" aria-hidden="true">{{marketLabel}}</div>
 <h1 class="big" style="margin: 0; font-size: 56px; line-height: .9; color: #ffd89d; text-shadow: 0 0 2px #ffb84d, 0 0 18px rgba(255,184,77,.4)">{{h1}}</h1>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 40px">{{summary}}</div>
 </div>
@@ -226,7 +226,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 <div style="display: flex; gap: 10px">
 <div style="flex: 1 1 auto; min-width: 0">
-<svg viewBox="0 0 800 260" preserveAspectRatio="none" role="img" aria-label="Intraday line chart for the selected index" style="display: block; width: 100%; height: 280px; background: #000; border: 1px solid #241a0b">
+<svg viewBox="0 0 800 260" preserveAspectRatio="none" role="img" aria-label="Intraday line chart for the selected index" data-series="{{plotValues}}" style="display: block; width: 100%; height: 280px; background: #000; border: 1px solid #241a0b">
 <line x1="0" y1="20" x2="800" y2="20" stroke="#241a0b" stroke-width="1"></line>
 <line x1="0" y1="93" x2="800" y2="93" stroke="#241a0b" stroke-width="1"></line>
 <line x1="0" y1="167" x2="800" y2="167" stroke="#241a0b" stroke-width="1"></line>
@@ -615,6 +615,14 @@ class Component extends DCLogic {
       if (oldIdx(t) && idxDay(t) && idxDay(spx) && idxDay(t) >= idxDay(spx)) return ' · ' + n + ' not updated yet';
       return ' · ' + n + (oldIdx(t) ? ' (' + F.sess(t.time,true) + ')' : '') + ' ' + F.pct(t.pct);
     };
+    var modern = document.documentElement.classList.contains('modern');
+    // Only compare quotes from the same session. The exact time stays beside the figures.
+    var headline = !idxTime ? 'Markets' : 'US markets';
+    if (spx && ixic && spx.time && ixic.time && idxDay(spx) === idxDay(ixic) &&
+        !oldIdx(ixic) && !lagging(spx) && !lagging(ixic) && Number.isFinite(spx.pct) && Number.isFinite(ixic.pct)) {
+      var direction = function (n) { return Math.abs(n) < .005 ? 'holds steady' : n > 0 ? 'rises' : 'falls'; };
+      headline = 'S&P 500 ' + direction(spx.pct) + (spx.pct * ixic.pct < 0 ? ' as ' : ', ') + 'Nasdaq ' + direction(ixic.pct);
+    }
     var summary = spx ? 'S&P 500 ' + F.pct(spx.pct) + idxBit('Nasdaq', ixic) + idxBit('Russell 2000', rut) +
       (idxTime ? (sessTag ? ' · ' + sessTag : ' · ' + stockAsOf) : '') : (st.dashboardErr ? 'Market data could not be loaded right now, so prices, movers, sectors, yields and headlines are not shown. Refresh the page to try again.' : 'Loading market data…');
     // releases that came out today (8:30 CPI, jobs…): say so until FRED posts the new figure (audit 9:45 H1)
@@ -701,6 +709,7 @@ class Component extends DCLogic {
     var pp = this.pf('panels', null) || {}, order = (pp.order || []).filter(function (id) { return CZ.panels.some(function (x) { return x[0] === id; }); });
     CZ.panels.forEach(function (x) { if (order.indexOf(x[0]) < 0) order.push(x[0]); });
     var hidden = pp.hidden || [];
+    var paired = modern && !pp.order && !hidden.length;
     var P = {};
     order.forEach(function (id, i) { var x = CZ.panels.filter(function (y) { return y[0] === id; })[0]; P[id] = hidden.indexOf(id) >= 0 ? 'display: none' : 'order: ' + (i + 1) + '; flex: ' + x[2] + ';'; });
     var savePanels = function (o, h) { self.savePf('panels', { order: o, hidden: h }); };
@@ -743,15 +752,17 @@ class Component extends DCLogic {
       noOddsMsg: st.oddsErr ? 'Prediction market odds could not be loaded right now. Refresh to try again.' : 'Odds appear after the next market refresh.',
       oddsNote: join('Fed, CPI and recession · Kalshi', (st.odds || {}).updated ? 'as of ' + F.day(st.odds.updated) + ' ' + F.time(st.odds.updated) + ' ' + window.TZL : ''),
       crt: this.props.crt !== false,
-      liveTag: D.liveAt ? 'PRICES CHECKED ' + F.time(D.liveAt) + ' ' + window.TZL : (st.dashboardErr && !D.updated ? 'DATA UNAVAILABLE' : F.updated(D.updated)), summary: summary, sessionLabel: stockAsOf,
-      h1: st.dashboardErr && !D.updated ? 'MARKET DATA UNAVAILABLE' : !idxTime ? 'MARKETS' : !sessTag ? 'MARKETS TODAY' : sessTag,
-      tilesNote: st.dashboardErr && !D.updated ? '' : join(sessTag ? 'US stocks: ' + sessTag + ' · futures, crypto, FX: latest' : 'US stocks: today', stockAsOf, secAs('tiles') ? 'tiles last good ' + secAs('tiles') : ''),
+      liveTag: D.liveAt ? 'PRICES CHECKED ' + F.time(D.liveAt) + ' ' + window.TZL : (st.dashboardErr && !D.updated ? 'DATA UNAVAILABLE' : F.updated(D.updated)), summary: modern && spx ? summary.split(' · ' + (sessTag || stockAsOf))[0] : summary, sessionLabel: stockAsOf,
+      marketLabel: modern ? 'US markets' : 'US markets · delayed ~15 min',
+      h1: st.dashboardErr && !D.updated ? (modern ? 'Market data unavailable' : 'MARKET DATA UNAVAILABLE') : modern ? headline : !idxTime ? 'MARKETS' : !sessTag ? 'MARKETS TODAY' : sessTag,
+      tilesNote: st.dashboardErr && !D.updated ? '' : join(modern ? 'US indices · Futures, crypto and FX show latest quotes' : sessTag ? 'US stocks: ' + sessTag + ' · futures, crypto, FX: latest' : 'US stocks: today', modern ? '' : stockAsOf, secAs('tiles') ? 'tiles last good ' + secAs('tiles') : ''),
       moversNote: join(sessTag ? sessLabel : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('movers') ? 'movers last good ' + secAs('movers') : '', secAs('breadth') ? 'breadth last good ' + secAs('breadth') : ''),
       sectorsNote: join('S&P 500 Select Sector SPDR funds', sessTag ? sessLabel : (idxTime ? 'Today · 1D change' : '1D'), stockAsOf, secAs('sectors') ? 'sectors last good ' + secAs('sectors') : ''),
       headNote: join(newestHead ? 'newest ' + F.time(newestHead) + ' ' + window.TZL : '', (st.liveNews || []).length ? 'live' : '', secAs('headlines') ? 'last good ' + secAs('headlines') : ''), watchNote: secAs('watch') ? 'last good ' + secAs('watch') : '',
-      selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) || 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
+      selWhen: (cur.id in IDX ? (F.offHours(cur.time) ? 'Overnight' : F.sess(cur.time, true) || 'Intraday') : (F.ageTag(cur.time) ? 'Last session' : 'Intraday')) + (!modern && cur.id in IDX && stockAsOf ? ' · ' + stockAsOf : ''),
       mktStatus: mktStatus, mktDot: 'width: 8px; height: 8px; background: ' + (open ? '#ffb84d' : '#a87933'),
-      breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' + (b.n - b.adv - b.dec > 0 ? ' · ' + (b.n - b.adv - b.dec) + ' UNCH' : '') + (sessTag ? ' · ' + sessTag : '') : '',
+      breadthText: b && b.n ? 'S&P 500 · ' + b.adv + ' UP · ' + b.dec + ' DOWN' + (b.n - b.adv - b.dec > 0 ? ' · ' + (b.n - b.adv - b.dec) + ' UNCH' : '') + (!modern && sessTag ? ' · ' + sessTag : '') : '',
+      layout: paired ? 'journal' : '', plotValues: modern ? JSON.stringify([cur.t || [], series, cur.dec, cur.unit]) : '',
       tiles: tiles, selName: cur.name, selDisp: fmt(cur.price, cur.dec, cur.unit), selChg: chgText(cur), selPct: F.pct(cur.pct),
       selArrow: chgText(cur) === 'unch' ? '' : F.arrow(cur.pct), selColor: chgText(cur) === 'unch' ? '#ffd89d' : (cUp ? UP : DN), selFill: cUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
       selLine: selLine, selArea: selLine + ' L800,260 L0,260 Z',

@@ -93,7 +93,7 @@
   let visible = true;
   let aim=0, tilt=0;
   portrait.addEventListener('pointermove', e=>{
-    aim = (e.clientX - innerWidth/2)/innerWidth;
+    aim = Math.max(-1,Math.min(1,(e.clientX-portrait.getBoundingClientRect().left)/portrait.offsetWidth*2-1));
   });
   portrait.addEventListener('pointerleave',()=>{aim=0;});
 
@@ -160,7 +160,9 @@
   }
   function sync(){
     cancelAnimationFrame(animation);
-    control.textContent=paused?'Play motion':'Pause motion';
+    control.setAttribute('aria-label',paused?'Play motion':'Pause motion');
+    control.textContent = '';
+    html.classList.toggle('motion-off',paused);
     if(!paused && visible && !document.hidden) animation=requestAnimationFrame(tick);
   }
   control.hidden=false;

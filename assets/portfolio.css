@@ -3,7 +3,7 @@ html:not([data-home=classic]) #root,[data-home=classic] #portfolio,html:not(.js)
 html:not([data-home=classic]) body{background:var(--paper)}
 :root{--paper:#faf9f5;--text:#1e1e26;--accent:#5035c7;--rule:#dcdad5;--muted:#54535d}
 [data-home=dark]{--paper:#091215;--text:#f2f6f4;--accent:#89f6cd;--rule:#29373a;--muted:#b5c4c5;color-scheme:dark}
-#portfolio{max-width:1200px;margin:auto;padding:0 6%;font:500 15px/1.5 'Helvetica Neue',Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+#portfolio{max-width:1200px;margin:auto;padding:0 6%;font:500 15px/1.5 'DM Sans','Helvetica Neue',Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
 #portfolio :is(h1,h2,h3,p){margin:0}
 #portfolio a{color:inherit;text-decoration:none}
 #portfolio a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -115,3 +115,46 @@ html{scroll-padding:12px}
  #portfolio#portfolio footer{display:grid;grid-template-columns:1fr 1fr}
  #portfolio#portfolio footer a:nth-child(even){justify-self:end;margin:0}
 }
+
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Source Serif 4';src:url(fonts/source-serif-4.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
+
+/* The three projects share the same art and text baselines. */
+html.modern #portfolio{width:min(86%,1328px);padding:0;font-weight:500}
+html.modern #portfolio h1{font-size:clamp(56px,7.42vw,116px);letter-spacing:-.055em;font-weight:630}
+html.modern #portfolio em{font:italic 450 1em 'Source Serif 4',Georgia,serif;letter-spacing:-.037em}
+html.modern #portfolio .portrait canvas{right:0;width:46%;mask-image:none}
+html.modern #portfolio #motion{background:var(--paper);border:1px solid var(--rule);border-radius:50%;min-width:44px;width:44px;height:44px;padding:0}
+#portfolio #motion:before{content:'';display:inline-block;border-inline:2px solid currentColor;width:6px;height:14px;vertical-align:middle}
+#portfolio #motion[aria-label="Play motion"]:before{width:0;height:0;border:7px solid transparent;border-left:12px solid currentColor;border-right:0;margin-left:3px}
+html.modern #portfolio .projects{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:32px}
+html.modern #portfolio .projects a{display:block;grid-row:auto;padding:24px;min-height:0;border-radius:16px}
+html.modern #portfolio .projects a:after{content:'→' / ''}
+html.modern #portfolio .projects a span{position:static;color:var(--art)}
+html.modern #portfolio .projects a canvas{display:block;position:static;margin:4px auto 16px;width:100%;height:clamp(110px,11vw,164px)}
+html.modern #portfolio .projects a h3{font-size:clamp(21px,2.3vw,36px);letter-spacing:-.04em;font-weight:630;margin-top:0}
+html.modern #portfolio .projects a p{width:auto}
+html.modern #portfolio footer a:first-child{color:var(--accent);font-size:20px;font-weight:650}
+html.modern #portfolio .section-line h2{font-size:clamp(21px,2.3vw,32px)}
+html[data-home=dark] #portfolio .projects a:first-child{background:#15291e}
+html[data-home=dark] #portfolio .projects a:nth-child(2){background:#30201c}
+html[data-home=dark] #portfolio .projects a:last-child{background:#201f35}
+@media(max-width:1100px){
+ html.modern #portfolio{width:92%}
+ html.modern #portfolio .projects a{padding:16px}
+}
+@media(max-width:760px){
+ html.modern #portfolio{width:calc(100% - 40px)}
+ html.modern #portfolio .portrait{padding-bottom:168px}
+ html.modern #portfolio .portrait canvas{top:auto;bottom:4px;width:100%;height:160px}
+ html.modern #portfolio h1{font-size:10.7vw}
+ html.modern #portfolio .projects{grid-template-columns:1fr}
+ html.modern #portfolio .projects a{padding:20px}
+ html.modern #portfolio .projects a h3{font-size:26px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html.modern:not(.motion-off) #portfolio .projects canvas{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+ html.modern:not(.motion-off) #portfolio .projects a:is(:hover,:focus-visible) canvas{transform:scale(1.06)}
+}
+html.motion-off #portfolio .projects a{transition:none;transform:none}
+html.modern #portfolio :is(#section-navigation,#appearance){font-family:'DM Sans',Arial,sans-serif}
