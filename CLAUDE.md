@@ -152,7 +152,7 @@ On the site **or anywhere in the public repo** (including commit messages):
 
 ## Study tool (`/study/`)
 CFA Level II study pages, public but not in the main menu (`noindex` until the owner links them). Site green in Classic.
-- Pages: `study/`, `study/cards/`, `study/sets/` (practice), `study/mocks/`, `study/mistakes/`. Shared code: `assets/study.js` (home and
+- Pages: `study/`, `study/cards/`, `study/sets/` (practice), `study/mocks/`, `study/mistakes/`. Shared code: `assets/study-sync.js` (all pages), `assets/study.js` (home and
   cards), `assets/study-sets.js` (the other three), `assets/study.css`. Review timing: ts-fsrs (MIT), kept in
   `assets/vendor/`. Cards and the week-by-week calendar: `study/data/` (hand-written, not touched by the data bots).
 - Notes come first: `src/study/notes/` (rules in its README). A card or question may rest only on a note marked confirmed in
@@ -165,7 +165,10 @@ CFA Level II study pages, public but not in the main menu (`noindex` until the o
   other people's question sets. Never publish anything about what appeared on an actual exam.
 - Every study page says the site isn't affiliated with or endorsed by CFA Institute. Say the owner "passed the Level I CFA
   exam", never "Level II candidate", until the owner says they've registered.
-- Never change a card's `id`: saved progress is tied to it. Progress is only in the visitor's browser. The backup file holds cards and sets.
+- Never change a card's `id`: saved progress is tied to it. Progress is in the visitor's browser. The backup file holds cards and sets.
+- Private sync is optional and off by default: `assets/study-sync.js` (merging, the code, encryption) and `worker/study.js` (`/api/study`,
+  its own Durable Object). The server only ever gets encrypted text: never send it the code, the key or readable progress, and never put
+  the code in an address the server sees. New fields in saved progress need a merge rule there and a test (`node --test worker/test/study.test.mjs`).
 - Never call a mock score a predicted exam score. The questions haven't been tested on candidates.
 
 ## Betting lines

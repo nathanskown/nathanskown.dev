@@ -27,12 +27,13 @@
   // Branch preview builds run `wrangler preview`, which refuses to run without this block. Previews do not get their own
   // Durable Object namespace, so the music leaderboard is not isolated there; production is unaffected.
   "previews": {},
-  // Music leaderboard and Breach (wip game) storage. Each migration creates its SQLite-backed Durable Object on the
+  // Music leaderboard, Breach (wip game) and study sync (encrypted progress, worker/study.js) storage. Each migration creates its SQLite-backed Durable Object on the
   // deploy that first includes it; never edit or remove a migration that has already shipped.
   "durable_objects": {
     "bindings": [
       { "name": "MUSIC_BOARD", "class_name": "MusicBoard" },
-      { "name": "BREACH", "class_name": "BreachBoard" }
+      { "name": "BREACH", "class_name": "BreachBoard" },
+      { "name": "STUDY", "class_name": "StudySync" }
     ]
   },
   // Private family archive at /family/ (worker/family.js). Nothing here is public: the bucket has no public access and
@@ -50,6 +51,7 @@
   ],
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["MusicBoard"] },
-    { "tag": "v2", "new_sqlite_classes": ["BreachBoard"] }
+    { "tag": "v2", "new_sqlite_classes": ["BreachBoard"] },
+    { "tag": "v3", "new_sqlite_classes": ["StudySync"] }
   ]
 }

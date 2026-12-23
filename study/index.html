@@ -20,9 +20,10 @@
 <link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
 <script src="/assets/appearance.js?v=f157d5ab"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
-<link rel="stylesheet" href="/assets/study.css?v=a8955c7c">
+<link rel="stylesheet" href="/assets/study.css?v=eeb3d085">
 <script src="/assets/vendor/ts-fsrs-6.0.1.js?v=7dafe900" defer></script>
-<script src="/assets/study.js?v=972f5d15" defer></script>
+<script src="/assets/study-sync.js?v=63c72056" defer></script>
+<script src="/assets/study.js?v=ab6fc4db" defer></script>
 </head>
 <body>
 <script src="/assets/interior.js?v=124f1c62"></script>
@@ -50,10 +51,14 @@
 
 <section aria-labelledby="h-backup">
 <h2 id="h-backup">Your progress</h2>
-<p class="dim">Progress is saved only in this browser. Save a backup file each week, because some browsers clear saved data after a week without a visit.</p>
+<p class="dim" id="kept">Progress is saved only in this browser. Save a backup file each week, because some browsers clear saved data after a week without a visit.</p>
 <div class="backup"><button type="button" class="st-btn" id="save" disabled>Save a backup</button><label class="st-btn">Restore a backup<input type="file" id="restore" accept="application/json,.json"></label></div>
 <p class="dim" id="backup-note"></p>
 <p class="dim" id="restore-note" role="status"></p>
+</section>
+<section aria-labelledby="h-sync">
+<h2 id="h-sync">Sync between devices</h2>
+<div id="sync"></div>
 </section>
 <p class="legal">This site is not affiliated with or endorsed by CFA Institute. CFA® and Chartered Financial Analyst® are trademarks owned by CFA Institute. Questions and explanations are original, and company figures in the examples are fictional.</p>
 </main>

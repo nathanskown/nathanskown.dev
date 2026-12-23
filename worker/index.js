@@ -10,13 +10,14 @@ import { handleMusic, MusicBoard } from "./music.js";
 import { allowRequest, tooMany } from "./guard.js";
 import { runScheduled } from "./cron.js";
 import { handleBreach, BreachBoard } from "./breach.js";
+import { handleStudy, StudySync } from "./study.js";
 import { wantsSnapshot, addSnapshot } from "./snapshot.js";
 import { handleRedrawn } from "./redrawn.js";
 import { handleDingers, derbyPreview } from "./dingers.js";
 import { isFamilyPath, handleFamily, familyHeaders } from "./family.js";
 import { checkFamilyLinks } from "./family-links.js";
 
-export { MusicBoard, BreachBoard };
+export { MusicBoard, BreachBoard, StudySync };
 
 /* Security headers on every response. Scripts: each page gets a fresh random nonce per request, written onto its own
    <script> tags below (withNonce), so a script injected into a page by anyone else does not run. 'unsafe-inline' stays
@@ -188,6 +189,7 @@ export default {
     else if (url.pathname === "/api/live") resp = await handleLive(request, env, ctx);
     else if (url.pathname.startsWith("/api/music/")) resp = await handleMusic(request, env);
     else if (url.pathname.startsWith("/api/breach/")) resp = await handleBreach(request, env);
+    else if (url.pathname === "/api/study") resp = await handleStudy(request, env);
     else if (url.pathname.startsWith("/api/redrawn/")) resp = await handleRedrawn(request, env);
     else if (url.pathname.startsWith("/api/dingers/")) resp = await handleDingers(request, env);
     else if (request.method === "GET" && wantsSnapshot(url)) {

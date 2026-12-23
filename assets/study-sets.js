@@ -1,7 +1,8 @@
 /* Item sets, mock exams and the mistake log (/study/sets/, /study/mocks/, /study/mistakes/). Questions come from /study/data/.
-   Attempts stay in this browser under their own key; the backup on /study/ includes them. */
+   Attempts stay in this browser under their own key; the backup on /study/ includes them, and so does private sync
+   (study-sync.js). A set or mock under way can be picked up on another device. */
 (() => {
-  const KEY = 'nskn.sets', PER_SET = 12 * 60;
+  const S = window.StudySync, KEY = S.SETS, PER_SET = 12 * 60;
   const $ = id => document.getElementById(id);
   const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };
   const btn = (text, fn, main) => { const b = el('button', 'st-btn' + (main ? ' main' : ''), text); b.type = 'button'; b.onclick = fn; return b; };
@@ -12,9 +13,8 @@
   const REASONS = ["Didn't know it", 'Mixed up two ideas', 'Math slip', 'Misread the question', 'Guessed or ran out of time'];
 
   /* ---------- progress ---------- */
-  let state = { v: 1, tries: [], runs: {} }, broken = false;
-  const valid = s => !!s && s.v === 1 && Array.isArray(s.tries) && !!s.runs && typeof s.runs === 'object'
-    && s.tries.every(t => t && typeof t.set === 'string' && Number.isFinite(t.at) && Array.isArray(t.picks));
+  let state = S.blankSets(), broken = false;
+  const valid = S.validSets;
   function read() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -27,8 +27,14 @@
     let ok = !broken;
     if (ok) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { ok = false; }
     $('problem').hidden = ok;
+    if (ok) S.changed();
     if (navigator.storage && navigator.storage.persist && state.tries.length === 1) navigator.storage.persist().catch(() => {});
   }
+
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* the next answer reports it */ } }; // the clock alone isn't worth a sync
+  // A run is stamped when something is answered or moved, not by the clock, so a tab left open never beats real answers.
+  const touch = run => { run.t = Date.now(); if (here.run === run) here.t = run.t; save(); };
+  const endRun = k => { const r = state.runs[k]; if (r) { (state.ended = state.ended || {})[r.at] = Date.now(); delete state.runs[k]; } };
 
   /* ---------- questions ---------- */
   let plan, sets = [];
@@ -81,7 +87,7 @@
       s.append(new Option('Choose a reason', ''));
       REASONS.forEach((r, i) => s.append(new Option(r, i)));
       s.value = t.why && t.why[qi] != null ? t.why[qi] : '';
-      s.onchange = () => { t.why = t.why || {}; if (s.value === '') delete t.why[qi]; else t.why[qi] = +s.value; save(); };
+      s.onchange = () => { t.why = t.why || {}; if (s.value === '') delete t.why[qi]; else t.why[qi] = +s.value; t.edited = Date.now(); save(); };
       box.append(el('label', 'reason', 'Why did you miss it?', s));
     }
     return box;
@@ -112,22 +118,43 @@
       const id = run.ids[run.i];
       run.spent[id] = (run.spent[id] || 0) + gone;
       if (run.left != null) run.left -= gone;
-      if (++n % 5 === 0) save();
+      if (++n % 5 === 0) keep();
       paint();
-      if (run.left != null && run.left <= 0) { stop(); done(); }
+      if (run.left != null && run.left <= 0) { stop(); expire(run, done); }
     }, 1000);
   }
-  addEventListener('pagehide', () => { if (tick) save(); });
+  addEventListener('pagehide', () => { if (tick) keep(); });
   function record(run, id, mode) {
     const t = { set: id, at: Date.now(), run: run.at, mode, picks: [0, 1, 2, 3].map(i => (run.picks[id] || [])[i] ?? null), secs: Math.round(run.spent[id] || 0), why: {} };
     state.tries.push(t);
     return t;
+  }
+  /* ---------- progress arriving from another device ---------- */
+  let here = {};
+  const at = (key, run, draw) => { here = { key, run, draw, t: run && run.t }; used = false; };
+  function arrived() {
+    if (!drawn) return;
+    const { key, run, draw, t } = here;
+    if (run && state.runs[key] !== run) { // finished, discarded or replaced on the other device
+      stop();
+      ({ sets: setsHome, mocks: mocksHome })[document.querySelector('main').dataset.page]();
+      app.prepend(el('p', 'dim', 'This was finished or changed on another device, so it was closed here.'));
+    } else if (run && run.t !== t) { stop(); draw(); } // same run, answered further elsewhere
+    else if (!run && draw && !used) { const y = scrollY; draw(); scrollTo({ top: y }); } // a list nobody has touched yet
+  }
+  let drawn = false, used = false;
+  for (const e of ['pointerdown', 'keydown']) app.addEventListener(e, () => { used = true; });
+  // Time ran out. If this is an old tab and the run went on elsewhere, take that copy instead of ending it.
+  async function expire(run, done) {
+    if (S.link()) { await S.ready(); if (here.run !== run || tick) return; }
+    done();
   }
   const count = (run, ids) => ids.reduce((n, id) => n + 4 - (run.picks[id] || []).filter(x => x != null).length, 0);
   const top = kids => el('div', 'top', ...kids);
 
   function practice(run) {
     focus(true);
+    at('practice', run, () => practice(run));
     const id = run.ids[run.i], set = byId.get(id), out = el('span', 'clock');
     out.setAttribute('role', 'timer');
     const note = el('p', 'dim', ''), qs = el('div', 'qs');
@@ -137,11 +164,12 @@
       stop();
       const t = record(run, id, 'practice');
       run.i++; run.left = run.timed ? PER_SET : null;
-      if (run.i >= run.ids.length) delete state.runs.practice;
+      run.t = Date.now();
+      if (run.i >= run.ids.length) endRun('practice');
       save();
       review(set, t, run);
     };
-    set.questions.forEach((q, i) => qs.append(choices(set, i, run.picks[id] || [], (qi, c) => { (run.picks[id] = run.picks[id] || [])[qi] = c; warned = false; note.textContent = ''; save(); })));
+    set.questions.forEach((q, i) => qs.append(choices(set, i, run.picks[id] || [], (qi, c) => { (run.picks[id] = run.picks[id] || [])[qi] = c; warned = false; note.textContent = ''; touch(run); })));
     qs.append(btn('Check answers', () => {
       const n = count(run, [id]);
       if (n && !warned) { warned = true; note.textContent = plural(n, 'question') + " not answered. Choose Check answers again if you're done."; return; }
@@ -151,7 +179,7 @@
       run.paused = !run.paused;
       pause.textContent = run.paused ? 'Resume' : 'Pause';
       box.hidden = tabs.hidden = run.paused;
-      save();
+      touch(run);
     });
     const [tabs, box] = split(story(set), qs);
     app.replaceChildren(top([el('span', '', (names[set.topic]) + ' · set ' + (run.i + 1) + ' of ' + run.ids.length), out, pause]), tabs, box);
@@ -161,6 +189,7 @@
   }
   function review(set, t, run) {
     focus(true);
+    at();
     const qs = el('div', 'qs', el('p', 'score', right(set, t.picks) + ' of 4 right in ' + clock(t.secs)));
     set.questions.forEach((q, i) => qs.append(answers(set, t, i)));
     qs.append(run && run.i < run.ids.length ? btn('Next set', () => practice(run), true) : btn('Done', run ? setsHome : ends, true));
@@ -171,11 +200,12 @@
   /* ---------- practice page ---------- */
   function setsHome() {
     focus(false);
+    at(null, null, setsHome);
     stop();
     const box = [], done = latest(), run = state.runs.practice;
     if (run && run.ids.every(id => byId.has(id))) {
       box.push(el('section', 'going', el('h2', '', 'Practice in progress'), el('p', '', 'Set ' + (run.i + 1) + ' of ' + run.ids.length + '.'),
-        el('div', 'backup', btn('Continue', () => practice(run), true), btn('Discard', () => { delete state.runs.practice; save(); setsHome(); }))));
+        el('div', 'backup', btn('Continue', () => practice(run), true), btn('Discard', () => { endRun('practice'); save(); setsHome(); }))));
     }
     const form = el('form', 'build'), on = new Set(plan.topics.map(t => t.id)), topics = el('fieldset', 'checks', el('legend', '', 'Topics'));
     for (const t of plan.topics) {
@@ -222,6 +252,7 @@
   const half = run => { const n = Math.ceil(run.ids.length / 2); return run.part ? [n, run.ids.length] : [0, n]; };
   function mock(m, run) {
     focus(true);
+    at(m.id, run, () => mock(m, run));
     if (run.waiting) return between(m, run);
     const [from, to] = half(run), id = run.ids[run.i], set = byId.get(id), out = el('span', 'clock'), qs = el('div', 'qs'), note = el('p', 'dim', '');
     out.setAttribute('role', 'timer'); note.setAttribute('role', 'status');
@@ -230,17 +261,17 @@
     const label = i => 'Set ' + (i - from + 1) + (count(run, [run.ids[i]]) ? '' : ' (answered)') + (run.flags[run.ids[i]] ? ' (flagged)' : '');
     for (let i = from; i < to; i++) jump.append(new Option(label(i), i));
     jump.value = run.i; jump.setAttribute('aria-label', 'Go to set');
-    const go = i => { run.i = i; save(); mock(m, run); };
+    const go = i => { run.i = i; touch(run); mock(m, run); };
     jump.onchange = () => go(+jump.value);
     const finish = () => {
       stop();
-      if (!run.part) { run.part = 1; run.i = to; run.left = (run.ids.length - to) * PER_SET; run.waiting = true; save(); between(m, run); return; }
+      if (!run.part) { run.part = 1; run.i = to; run.left = (run.ids.length - to) * PER_SET; run.waiting = true; touch(run); between(m, run); return; }
       for (const x of run.ids) record(run, x, m.id);
-      delete state.runs[m.id];
+      endRun(m.id);
       save(); result(m, run.at);
     };
-    set.questions.forEach((q, i) => qs.append(choices(set, i, run.picks[id] || [], (qi, c) => { (run.picks[id] = run.picks[id] || [])[qi] = c; jump.options[run.i - from].text = label(run.i); save(); })));
-    const flag = btn(run.flags[id] ? 'Remove flag' : 'Flag this set', () => { run.flags[id] = !run.flags[id]; flag.textContent = run.flags[id] ? 'Remove flag' : 'Flag this set'; jump.options[run.i - from].text = label(run.i); save(); });
+    set.questions.forEach((q, i) => qs.append(choices(set, i, run.picks[id] || [], (qi, c) => { (run.picks[id] = run.picks[id] || [])[qi] = c; jump.options[run.i - from].text = label(run.i); touch(run); })));
+    const flag = btn(run.flags[id] ? 'Remove flag' : 'Flag this set', () => { run.flags[id] = !run.flags[id]; flag.textContent = run.flags[id] ? 'Remove flag' : 'Flag this set'; jump.options[run.i - from].text = label(run.i); touch(run); });
     qs.append(el('div', 'backup', run.i > from ? btn('Previous set', () => go(run.i - 1)) : null, flag, run.i < to - 1 ? btn('Next set', () => go(run.i + 1), true) : null));
     const end = btn('End session ' + (run.part + 1), () => {
       const n = count(run, run.ids.slice(from, to));
@@ -254,13 +285,14 @@
   }
   function between(m, run) {
     focus(false);
-    app.replaceChildren(el('section', '', el('h2', '', 'Session 1 is finished'), el('p', '', 'Take a break. The clock for session 2 starts when you do.'), btn('Start session 2', () => { run.waiting = false; save(); mock(m, run); }, true)));
+    app.replaceChildren(el('section', '', el('h2', '', 'Session 1 is finished'), el('p', '', 'Take a break. The clock for session 2 starts when you do.'), btn('Start session 2', () => { run.waiting = false; touch(run); mock(m, run); }, true)));
     scrollTo({ top: 0 });
   }
-  function result(m, at) {
+  function result(m, when) {
     focus(false);
-    ends = () => result(m, at);
-    const mine = state.tries.filter(t => t.mode === m.id && t.run === at && byId.has(t.set)), ok = mine.reduce((n, t) => n + right(byId.get(t.set), t.picks), 0);
+    at();
+    ends = () => result(m, when);
+    const mine = state.tries.filter(t => t.mode === m.id && t.run === when && byId.has(t.set)), ok = mine.reduce((n, t) => n + right(byId.get(t.set), t.picks), 0);
     const by = {};
     for (const t of mine) { const s = byId.get(t.set), b = by[s.topic] = by[s.topic] || [0, 0]; b[0] += right(s, t.picks); b[1] += 4; }
     const rows = el('tbody', '');
@@ -269,7 +301,7 @@
     [...head.children].forEach(h => { h.scope = 'col'; });
     const list = el('div', 'list');
     mine.forEach((t, i) => { const s = byId.get(t.set); list.append(btn('Set ' + (i + 1) + ': ' + names[s.topic] + ', ' + right(s, t.picks) + ' of 4', () => review(s, t))); });
-    app.replaceChildren(top([el('span', '', m.name + ' · ' + day(at)), btn('All mocks', mocksHome)]),
+    app.replaceChildren(top([el('span', '', m.name + ' · ' + day(when)), btn('All mocks', mocksHome)]),
       el('section', '', el('p', 'big', pct(ok, mine.length * 4)), el('p', '', ok + ' of ' + mine.length * 4 + ' right.'), el('p', 'dim', "This isn't a predicted exam score. Nobody has tested how hard these questions are.")),
       el('section', '', el('h2', '', 'By topic'), el('table', '', el('thead', '', head), rows)),
       el('section', '', el('h2', '', 'Review each set'), list));
@@ -277,11 +309,12 @@
   }
   function mocksHome() {
     focus(false);
+    at(null, null, mocksHome);
     stop();
     app.replaceChildren(...mocks.map(m => {
       const run = state.runs[m.id], past = [...new Set(state.tries.filter(t => t.mode === m.id).map(t => t.run))].sort((a, b) => b - a);
       const n = m.sets.length, act = el('div', 'backup');
-      if (run) act.append(btn('Continue', () => mock(m, run), true), btn('Discard', e => { if (e.target.dataset.sure) { delete state.runs[m.id]; save(); mocksHome(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Discard all answers?'; } }));
+      if (run) act.append(btn('Continue', () => mock(m, run), true), btn('Discard', e => { if (e.target.dataset.sure) { endRun(m.id); save(); mocksHome(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Discard all answers?'; } }));
       else act.append(btn(past.length ? 'Take it again' : 'Start ' + m.name.toLowerCase(), () => {
         state.runs[m.id] = { at: Date.now(), ids: m.sets.map(s => s.id), part: 0, i: 0, picks: {}, spent: {}, flags: {}, left: Math.ceil(n / 2) * PER_SET };
         save(); mock(m, state.runs[m.id]);
@@ -298,6 +331,7 @@
   /* ---------- mistake log ---------- */
   function mistakes() {
     focus(false);
+    at(null, null, mistakes);
     ends = mistakes;
     const done = latest(), open = [], stat = {};
     for (const t of state.tries) if (byId.has(t.set)) { const s = byId.get(t.set), b = stat[s.topic] = stat[s.topic] || { ok: 0, all: 0, open: 0 }; b.ok += right(s, t.picks); b.all += 4; }
@@ -335,15 +369,23 @@
     const page = document.querySelector('main').dataset.page;
     read();
     if (broken) { $('problem').textContent = "Saved practice in this browser couldn't be read. It hasn't been changed."; $('problem').hidden = false; app.replaceChildren(); return; }
+    S.register('sets', { state: () => { if (broken) throw new Error('local'); return state; }, changed: arrived });
+    const synced = S.link() ? S.ready() : null;
     plan = await get('plan.json');
     plan.topics.forEach(t => { names[t.id] = t.name; });
     if (page !== 'mocks') (await Promise.all(plan.topics.filter(t => t.sets).map(t => get(t.sets)))).forEach(d => add(d.sets));
+    await synced;
     // mock questions stay unloaded on the other pages until that mock has been taken
     const want = plan.mocks.filter(m => page === 'mocks' || state.tries.some(t => t.mode === m.id));
     mocks = await Promise.all(want.map(m => get(m.file)));
     mocks.forEach(m => add(m.sets.map(s => { s.mock = m.id; return s; })));
+    drawn = true;
     ({ sets: setsHome, mocks: mocksHome, mistakes })[page]();
-    addEventListener('storage', e => { if (e.key === KEY && !tick) { read(); } });
+    // another tab saved: combine, so neither tab's answers are lost
+    addEventListener('storage', e => {
+      if (e.key !== KEY || !e.newValue) return;
+      try { const s = JSON.parse(e.newValue); if (valid(s)) { S.mergeSets(state, s); arrived(); } } catch { /* leave this tab as it is */ }
+    });
   }
   document.addEventListener('DOMContentLoaded', () => start().catch(() => {
     app.replaceChildren(el('p', '', "The questions didn't load. Reload the page to try again."));

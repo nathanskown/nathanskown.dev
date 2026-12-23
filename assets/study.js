@@ -1,5 +1,6 @@
 /* Study tool (/study/). Cards and the calendar come from /study/data/. Review timing is ts-fsrs (assets/vendor, MIT).
-   Progress stays in this browser (localStorage) and can be saved to and restored from a file. */
+   Progress stays in this browser (localStorage) and can be saved to and restored from a file. Merging and the optional
+   private sync between devices are in study-sync.js. */
 (() => {
   const KEY = 'nskn.study', DAY = 864e5, F = window.FSRS;
   const $ = id => document.getElementById(id);
@@ -11,10 +12,7 @@
   const shortDate = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   /* ---------- progress ---------- */
-  const blank = () => ({ v: 1, cards: {}, log: [], extra: null, saved: null });
-  const valid = s => !!s && s.v === 1 && !!s.cards && typeof s.cards === 'object' && !Array.isArray(s.cards) && Array.isArray(s.log)
-    && Object.values(s.cards).every(c => c && Number.isFinite(c.stability) && Number.isFinite(c.difficulty) && Number.isFinite(c.state) && !isNaN(new Date(c.due)))
-    && s.log.every(r => Array.isArray(r) && typeof r[0] === 'string' && Number.isFinite(r[1]) && r[2] >= 1 && r[2] <= 4);
+  const S = window.StudySync, blank = S.blankCards, valid = S.validCards;
   let state = blank(), broken = false;
   function read() {
     try {
@@ -30,11 +28,11 @@
   }
 
   // Practice sets and mocks keep their own record (assets/study-sets.js). The backup file carries both.
-  const SETS = 'nskn.sets';
-  function practice() { try { const s = JSON.parse(localStorage.getItem(SETS)); return s && s.v === 1 && Array.isArray(s.tries) ? s : null; } catch { return null; } }
+  const SETS = S.SETS;
+  function practice() { try { const s = JSON.parse(localStorage.getItem(SETS)); return S.validSets(s) ? s : null; } catch { return null; } }
 
   /* ---------- schedule ---------- */
-  let plan, cards = [];
+  let plan, cards = [], drawn = false;
   const byId = new Map();
   /* The next date for each grade. A review that would land after the last study day is pulled back into the final stretch
      (plan.finalDays), on a day picked from the card's id so they spread out evenly instead of piling up at the end. A card
@@ -143,9 +141,9 @@
     box.append(back, row);
     back.focus({ preventScroll: true });
   }
-  function save() { $('problem').hidden = write(); }
+  function save() { $('problem').hidden = write(); S.changed(); }
   function grade(g, card, now) {
-    before = { id: current.id, card: state.cards[current.id] || null };
+    before = { id: current.id, card: state.cards[current.id] || null, at: now };
     state.cards[current.id] = card;
     state.log.push([current.id, now, g]);
     save();
@@ -155,8 +153,11 @@
   }
   function undo() {
     if (!before) return;
-    if (before.card) state.cards[before.id] = before.card; else delete state.cards[before.id];
-    state.log.pop();
+    const { id, card, at } = before, now = state.cards[id];
+    // a later review of the same card on another device stands
+    if (now && +new Date(now.last_review) === at) { if (card) state.cards[id] = card; else delete state.cards[id]; }
+    state.log = state.log.filter(r => r[0] !== id || r[1] !== at);
+    if (S.link()) (state.undone = state.undone || []).push(id + '|' + at); // so sync doesn't bring it back
     before = null;
     save();
     render(true);
@@ -212,23 +213,102 @@
     let s;
     try { s = JSON.parse(await file.text()); } catch { /* handled below */ }
     if (!valid(s)) { note.textContent = "That file isn't a study backup. Nothing was changed."; return; }
-    const at = c => c && c.last_review ? +new Date(c.last_review) : 0;
-    for (const [id, c] of Object.entries(s.cards)) if (at(c) > at(state.cards[id])) state.cards[id] = c;
-    const seen = new Set(state.log.map(r => r[0] + r[1])), added = s.log.filter(r => !seen.has(r[0] + r[1]));
-    state.log = state.log.concat(added).sort((a, b) => a[1] - b[1]);
+    const had = new Set(state.log.map(r => r[0] + '|' + r[1]));
+    S.mergeCards(state, { ...S.blankCards(), ...s });
+    const added = state.log.filter(r => !had.has(r[0] + '|' + r[1]));
     broken = false;
     let tries = 0, kept = true;
-    if (s.sets && s.sets.v === 1 && Array.isArray(s.sets.tries)) {
-      const mine = practice() || { v: 1, tries: [], runs: {} }, have = new Set(mine.tries.map(t => t.set + t.at));
-      const more = s.sets.tries.filter(t => t && typeof t.set === 'string' && Number.isFinite(t.at) && Array.isArray(t.picks) && !have.has(t.set + t.at));
-      tries = more.length;
-      mine.tries = mine.tries.concat(more).sort((a, b) => a.at - b.at);
-      mine.runs = { ...(s.sets.runs || {}), ...mine.runs };
+    if (S.validSets(s.sets)) {
+      const mine = practice() || S.blankSets(), n = mine.tries.length;
+      S.mergeSets(mine, s.sets);
+      tries = mine.tries.length - n;
       try { localStorage.setItem(SETS, JSON.stringify(mine)); } catch { kept = false; }
     }
+    S.changed();
     note.textContent = write() && kept ? 'Restored. ' + plural(added.length, 'review') + ' and ' + plural(tries, 'practice set') + ' added.' : "This browser wouldn't save the restored progress.";
     $('problem').hidden = true;
     home();
+  }
+
+  /* ---------- private sync ---------- */
+  let codeShown = false, pending = null, note = '';
+  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'just now' : m < 60 ? plural(m, 'minute') + ' ago' : m < 1440 ? plural(Math.round(m / 60), 'hour') + ' ago' : plural(Math.round(m / 1440), 'day') + ' ago'; };
+  const PROBLEMS = {
+    offline: "Couldn't reach the synced copy. Your progress is safe here and will sync later.",
+    deleted: 'The synced copy was deleted. Your progress is still in this browser.',
+    many: 'Too many new sync codes from this connection today. Try again tomorrow.',
+    full: 'Sync has no room for new codes right now. Your progress is still in this browser.',
+    big: 'Your progress is too large to sync. Save a backup file instead.',
+    unreadable: "The synced copy couldn't be read. Nothing was changed here.",
+    local: "Saved progress in this browser couldn't be read, so sync is on hold.",
+  };
+  function drawSync(status) {
+    const box = $('sync'), l = S.link(), row = el('div', 'backup');
+    if (!box) return;
+    const button = (text, fn, main) => { const b = el('button', 'st-btn' + (main ? ' main' : ''), text); b.type = 'button'; b.onclick = () => fn(b); row.append(b); return b; };
+    // one press at a time; the box is drawn again when the work is done
+    const work = fn => async b => { b.disabled = true; try { await fn(b); } catch { note = PROBLEMS.offline; } drawSync(S.status()); $('sync-note').focus({ preventScroll: true }); home(); };
+    const say = el('p', 'dim', note);
+    say.id = 'sync-note'; say.tabIndex = -1;
+    say.setAttribute('role', 'status');
+    $('kept').textContent = l && status !== 'deleted' ? 'Progress is saved in this browser and in your private synced copy.' : 'Progress is saved only in this browser. Save a backup file each week, because some browsers clear saved data after a week without a visit.';
+    if (pending) {
+      const code = pending, other = l && l.code !== code;
+      box.replaceChildren(el('p', '', other ? 'This browser already syncs with a different code. Connect it to the new one instead? Progress from here will be added to that copy.' : 'Connect this browser to your synced progress? Progress already here is kept and combined.'), row, say);
+      button('Connect', work(async () => {
+        const why = await S.join(code);
+        pending = null;
+        note = !why ? 'Connected. Your progress is up to date.' : why === 'deleted' ? 'No synced copy uses that code. Check the code and try again.' : PROBLEMS[why] || PROBLEMS.offline;
+      }), true);
+      button('Cancel', () => { pending = null; note = ''; drawSync(); });
+      return;
+    }
+    if (!l) {
+      const form = el('form', 'field'), input = el('input');
+      input.type = 'text'; input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('autocapitalize', 'characters'); input.id = 'sync-code';
+      const label = el('label', '', 'Sync code from another device'), go = el('button', 'st-btn', 'Use this code');
+      label.htmlFor = 'sync-code';
+      go.type = 'submit';
+      form.append(label, input, go);
+      form.onsubmit = e => {
+        e.preventDefault();
+        const code = S.readCode(input.value);
+        if (code) { pending = code; note = ''; drawSync(); box.querySelector('button').focus(); } else { say.textContent = 'A sync code has 28 letters and numbers. Check it and try again.'; input.focus(); }
+      };
+      box.replaceChildren(el('p', '', 'Keep your phone and computer in step. Your progress is locked in this browser before it is sent, so the server only holds text it cannot read. There is no account.'), row, form, say);
+      button('Turn on sync', work(async () => { const why = await S.turnOn(); codeShown = !why; note = why ? PROBLEMS[why] || PROBLEMS.offline : 'Sync is on. Open the link on your other device.'; }), true);
+      return;
+    }
+    const bad = PROBLEMS[status];
+    box.replaceChildren(el('p', '', bad || (status === 'working' ? 'Syncing…' : l.at ? 'Sync is on. Last synced ' + ago(l.at) + '.' : 'Sync is on.')));
+    if (status === 'deleted') {
+      box.append(row, say);
+      button('Turn off here', work(async () => { await S.turnOff(); note = ''; }));
+      return;
+    }
+    if (codeShown) {
+      const url = location.origin + '/study/#sync=' + l.code;
+      box.append(el('p', 'code', S.showCode(l.code)), el('p', 'dim', 'Anyone with this code can see and change your progress, so keep it private. Save it somewhere safe: it cannot be recovered.'));
+      button('Copy link', async b => { try { await navigator.clipboard.writeText(url); note = 'Link copied. Open it on your other device.'; } catch { note = 'Copying was blocked. Type the code on your other device instead.'; } say.textContent = note; }, true);
+    }
+    button(codeShown ? 'Hide code' : 'Add a device', () => { codeShown = !codeShown; note = ''; drawSync(status); });
+    button('Sync now', work(async () => { const ok = await S.sync(); note = ok ? 'Up to date.' : ''; }));
+    button('Turn off here', work(async () => { await S.turnOff(); codeShown = false; note = 'Sync is off in this browser. Your progress is still here.'; }));
+    button('Delete synced copy', b => {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Delete it for every device?'; return; }
+      return work(async () => { await S.remove(); codeShown = false; note = 'The synced copy is deleted. Your progress is still in this browser.'; })(b);
+    });
+    box.append(row, say);
+  }
+  // A link from another device carries the code after the #, which browsers never send to a server. Take it out of the address at once.
+  function fromLink() {
+    const m = /^#sync=(.+)$/.exec(location.hash);
+    if (!m || !$('sync')) return false;
+    history.replaceState(null, '', location.pathname);
+    pending = S.readCode(m[1]);
+    note = pending ? '' : "That sync link isn't complete. Copy it again from your other device.";
+    if (pending && S.link() && S.link().code === pending) { pending = null; note = 'This browser is already connected.'; }
+    return true;
   }
 
   /* ---------- start ---------- */
@@ -240,6 +320,9 @@
       for (const c of deck.cards) { const full = { ...c, topic: t.id, topicName: t.name, week: t.week }; cards.push(full); byId.set(c.id, full); }
     }
     read();
+    S.register('cards', { state: () => { if (broken) throw new Error('local'); return state; }, changed: () => { if (!drawn) return; if (!$('card')) home(); else if (!shown) render(); } });
+    if (S.link() && !broken) await S.ready();
+    drawn = true;
     if (broken) {
       $('problem').textContent = "Saved progress in this browser couldn't be read. It hasn't been changed. Restore a backup from the study page to carry on.";
       $('problem').hidden = false;
@@ -253,6 +336,10 @@
       $('save').onclick = exportFile;
       $('restore').onchange = importFile;
       home();
+      S.watch(s => { if (!pending && !$('sync').contains(document.activeElement)) drawSync(s); });
+      drawSync(S.status());
+      if (linked) $('h-sync').scrollIntoView();
+      addEventListener('hashchange', () => { if (fromLink()) { drawSync(S.status()); $('h-sync').scrollIntoView(); } });
     }
     // another tab changed the progress, or the page was left open overnight
     const refresh = () => { read(); if ($('card')) { if (!shown) render(); } else home(); };
@@ -260,8 +347,9 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     addEventListener('pageshow', e => { if (e.persisted) refresh(); });
   }
-  document.addEventListener('DOMContentLoaded', () => start().catch(() => {
+  let linked = false;
+  document.addEventListener('DOMContentLoaded', () => { linked = fromLink(); start().catch(() => {
     $('problem').textContent = "The cards didn't load. Check your connection and reload the page.";
     $('problem').hidden = false;
-  }));
+  }); });
 })();
