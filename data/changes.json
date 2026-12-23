@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T07:04:09+00:00",
+ "updated": "2026-12-23T07:12:07+00:00",
  "items": [
+  {
+   "at": "2026-12-23T07:11:53+00:00",
+   "msg": "Zombie Tower: lighten the darkest floors on computers so the characters read"
+  },
   {
    "at": "2026-12-23T07:03:17+00:00",
    "msg": "IR view call list: compare a stock with its own industry; keep investor acronyms in capitals"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-22T17:59:31+00:00",
    "msg": "Make the calibration chart readable in Light and Dark"
-  },
-  {
-   "at": "2026-12-22T17:56:27+00:00",
-   "msg": "Finish the IR tear sheet and remaining portfolio fixes"
   }
  ]
 }
