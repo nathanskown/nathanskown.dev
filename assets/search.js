@@ -112,6 +112,7 @@
   }
   input.addEventListener('input',()=>{clearTimeout(wait);seq++;wait=setTimeout(run,input.value.trim()?120:0);});
   input.addEventListener('keydown',async e=>{
+    if(e.key==='Escape'){e.preventDefault();box.close();return;}   // a search field would only clear its text
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();choose(pick+(e.key==='ArrowDown'?1:-1));}
     if(e.key==='Enter'&&!e.isComposing){
       e.preventDefault();

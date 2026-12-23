@@ -9,6 +9,7 @@ run this after any edit under assets/ (python3 tools/build_pages.py does it for 
 workflow runs it on every push to main as a safety net). Files with no change are left untouched.
 """
 import hashlib
+import os
 import pathlib
 import re
 import subprocess
@@ -112,6 +113,12 @@ def stamp_sitemap():
 
 def main():
     changed = sum(stamp_game(f, m) for f, m in GAMES.items())
+    # appearance.js loads search.js itself, so it carries that file's stamp. Done before the pages: it changes its own hash.
+    loader = ROOT / "assets/appearance.js"
+    t = loader.read_text()
+    n = stamp_text(t)
+    if n != t and not os.environ.get("GITHUB_ACTIONS"):   # the workflow only commits pages: a changed script would block its push
+        loader.write_text(n)
     for p in ROOT.rglob("*.html"):
         if SKIP & set(p.relative_to(ROOT).parts):
             continue
