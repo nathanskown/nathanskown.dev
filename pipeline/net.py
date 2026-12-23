@@ -71,6 +71,8 @@ def headers_for(url):
     if host.endswith("ishares.com"):  # the holdings file is served to ordinary browser-like requests; anything odd gets the HTML page
         return {"User-Agent": BROWSER_UA, "Accept": "text/csv,text/plain,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9",
                 "Referer": "https://www.ishares.com/us/products/239707/ishares-russell-1000-etf"}
+    if host.endswith("kalshi.com"):   # a public API for programs: say plainly what is calling
+        return {"User-Agent": "nathanskown.dev data bot (https://nathanskown.dev)", "Accept": "application/json"}
     if host.endswith("wikipedia.org"):
         return {"User-Agent": WIKI_UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9"}
     return {"User-Agent": BROWSER_UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"}

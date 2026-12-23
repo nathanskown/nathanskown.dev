@@ -95,7 +95,7 @@ def spark(symbols, priced_only=False):
     against the symbol's own daily bars; one that cannot be verified is left out (kept without a move when priced_only, for a stock's first day)."""
     now, week = _spark(symbols, "1d"), _spark(symbols, "5d")
     out = {}
-    for sym, (closes, times, quoted, live) in now.items():
+    for sym, (closes, times, quoted, live, _) in now.items():
         px, at = live[0] or (closes[-1] if closes else None), live[1] or (times[-1] if times else None)
         prev = prev_close(week[sym][4], at, quoted) if px and at and sym in week else None
         if prev or (priced_only and px):

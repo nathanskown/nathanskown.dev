@@ -416,6 +416,31 @@ def check_cadence(clock, L, r):
             r.stale("Data files", f"{rel} last updated {fmt(upd)} ({a / 60:.1f} h ago); expected {sched}")
 
 
+def check_feeds(clock, L, e, r):
+    """A page can look fresh while the source behind it has been failing for days: read every job's own result."""
+    s = L.json("data/finance/status.json")
+    if "__error__" in s:
+        r.warn("Feeds", f"status.json could not be read ({s['__error__']})")
+    else:
+        for a in s.get("alerts") or []:
+            r.warn("Feeds", a.get("msg") or a.get("id") or "alert")
+        for name, x in sorted(feed_rows(s).items()):
+            if x.get("ok") is False:
+                r.warn("Feeds", f"{name} is failing: {x.get('error') or x.get('note') or 'no reason given'}"[:240])
+    if "__error__" not in e and not e.get("upcoming"):
+        r.warn("Earnings", "Upcoming is empty: no scheduled reports are listed", "check the earnings calendar source")
+    o = L.json("data/finance/odds.json")
+    upd = parse_ts(o.get("updated")) if "__error__" not in o else None
+    if upd and age_min(clock, upd) > 26 * 60:
+        r.warn("Macro", f"prediction-market odds last updated {fmt(upd)}", "Kalshi may be refusing the build servers")
+
+
+def feed_rows(s):
+    """{"job: source": result} for every source of every job's latest run in status.json."""
+    return {f"{job}: {name}": x for job, run in s.items() if isinstance(run, dict)
+            for name, x in (run.get("sources") or {}).items() if isinstance(x, dict)}
+
+
 # ---------------------------------------------------------------- main
 def check_typed_dates(clock, L, r):
     """The index calendar's FTSE Russell and MSCI dates are typed in (no feed carries them): warn 90 days before they
@@ -447,6 +472,7 @@ def run(clock, live):
     check_digest(clock, g, ed, d if "__error__" not in d else {}, src, r)
     check_earnings(clock, e, g if "__error__" not in g else {}, r)
     check_cadence(clock, L, r)
+    check_feeds(clock, L, e, r)
     check_typed_dates(clock, L, r)
     return r
 

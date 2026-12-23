@@ -897,6 +897,8 @@ def _pending_releases(pending):
             f = {"form": form, "items": sub["items"][k], "accessionNumber": sub["accessionNumber"][k], "filingDate": sub["filingDate"][k]}
             if f["filingDate"] < since:
                 break
+            if f["filingDate"] > ds(date.fromisoformat(x["date"]) + timedelta(days=4)):
+                continue
             if sec.is_results(f):
                 x["release"] = sec.earnings_release(int(cik), f) or sec.filing_url(int(cik), f["accessionNumber"], f"{f['accessionNumber']}-index.htm")
                 x["releaseFiled"] = f["filingDate"]
@@ -910,6 +912,24 @@ def _eps_missing(rows, sp, day, d0):
     """A saved past date that still has an S&P 500 report without its EPS: ask again (up to EPS_WAIT days back), so
     reports from days the source was down are filled in once it answers (Nasdaq was down from Dec 17, 2026)."""
     return d0 - timedelta(days=EPS_WAIT) <= day <= d0 and any(x["sym"] in sp and x.get("eps") is None for x in rows or [])
+
+
+def add_sec_reports(days, dates, sp, names, filed_on, cik_of):
+    """Dates the Nasdaq calendar could not deliver: list the S&P 500 companies whose results release (8-K item 2.02)
+    reached the SEC that day, in place. Their EPS stays blank until a source has it. A company that already reported
+    in the last 70 days is skipped: that filing is a mid-quarter update, not a new quarter."""
+    sym_of = {cik_of[s]: s for s in sp if s in cik_of}
+    for key in dates:
+        filed = attempt(f"SEC results filings {key}", filed_on, key, default=None)
+        for s in sorted({sym_of[c] for c in filed or {} if c in sym_of}):
+            lo = ds(date.fromisoformat(key) - timedelta(days=70))
+            near = ds(date.fromisoformat(key) - timedelta(days=4))
+            if any(x["sym"] == s for d, rows in days.items() if lo <= d < near for x in rows if x.get("eps") is not None):
+                continue
+            if any(x["sym"] == s for d, rows in days.items() if near <= d <= ds(date.fromisoformat(key) + timedelta(days=4)) for x in rows):
+                continue
+            days.setdefault(key, []).append({"sym": s, "name": names.get(s) or s, "date": key, "when": "—", "mcap": None, "est": None, "eps": None,
+                                             "surprise": None, "nEst": None, "lastYearEps": None, "fq": None, "src": "SEC"})
 
 
 def earnings(mem, live=False):
@@ -929,7 +949,10 @@ def earnings(mem, live=False):
     days, got, failed = {}, 0, 0
     day = start
     while day <= max(end, d0 + timedelta(days=14)):
-        if day.weekday() < 5:
+        if day.weekday() < 5 and not trading_day(day):
+            days[ds(day)] = []   # a market holiday: nobody reports, so there is nothing to ask for
+            retry.discard(ds(day))
+        elif day.weekday() < 5:
             key = ds(day)
             fresh_needed = day >= d0 - timedelta(days=1) if live else (
                 day >= d0 - timedelta(days=3) or key in retry or _eps_missing(saved.get(key), sp, day, d0))
@@ -949,6 +972,11 @@ def earnings(mem, live=False):
     missing_dates = sorted(retry.intersection(days))
     down = bool(missing_dates)
     last_ok = now_iso() if got else cache.get("lastOk")
+    down_since = (cache.get("downSince") or min((last_ok or ds(d0))[:10], ds(d0))) if down else None
+    if down:
+        lately = [k for k in missing_dates if ds(d0 - timedelta(days=EPS_WAIT)) <= k <= ds(d0)]
+        ciks = {t[0]: int(t[2]) for t in (read("tickers.json", {}) or {}).get("t", []) if len(t) > 2 and t[2]}
+        add_sec_reports(days, lately, sp, mem.get("names", {}), sec.results_filed, ciks)
     record("nasdaq earnings calendar", not down, n=sum(len(v) for v in days.values()),
            error="some calendar dates are unavailable; retaining saved reports" if down else None)
     # v2: reports with no time given now use the same-session window, so moves cached by the old rule are redone
@@ -1034,6 +1062,8 @@ def earnings(mem, live=False):
                       # while the source is down nobody's EPS can arrive, so reporters stay listed instead of vanishing
                       and x["date"] >= ds(d0 - timedelta(days=EPS_WAIT if x["date"] in retry else 4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:24]
     attempt("8-K releases for pending reports", _pending_releases, pending, default=None)
+    for x in pending:   # the company's own filed EPS, once its 10-Q is in, while the calendar has none
+        _gaap(x, memo.setdefault(f"{x['sym']}:{x['date']}", {}))
     # trim the upcoming table to the biggest names per day
     per_day = defaultdict(list)
     for x in upcoming:
@@ -1041,9 +1071,9 @@ def earnings(mem, live=False):
             per_day[x["date"]].append({**x, "sector": sect.get(x["sym"])})
     themes = headline_themes()
     sec.save_releases()
-    write("earnings_cache.json", {"days": days, "retryDates": sorted(retry.intersection(days)), "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok})
+    write("earnings_cache.json", {"days": days, "retryDates": sorted(retry.intersection(days)), "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok, "downSince": down_since})
     all_cal = [x for v in days.values() for x in v]
-    out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok, "failedDates": missing_dates, "partial": down and got > 0}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
+    out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok, "failedDates": missing_dates, "partial": down and got > 0, "downSince": down_since}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
            # reported / total use the same base (S&P 500 members); scheduled = members with a date on this season's calendar
            "progress": {"reported": len(reported), "total": len(sp), "scheduled": len({x["sym"] for x in rows}), "scored": len(scored)},
            "weeks": [{"week": k, "n": n, "current": k == this_week} for k, n in sorted(weeks.items())],

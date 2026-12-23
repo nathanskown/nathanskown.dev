@@ -367,6 +367,81 @@ def latest_per_filer(rows):
     return out
 
 
+# ---------------- industry codes ----------------
+FACT_SETS = "https://www.sec.gov/dera/data/financial-statement-data-sets"
+
+
+def industry_codes():
+    """{cik: SIC code} for every company that filed financial statements, from the SEC's newest quarterly data set."""
+    import csv
+    import io
+    import tempfile
+    import zipfile
+    page = get(FACT_SETS, kind="text")
+    links = sorted(set(re.findall(r'href="([^"]*?(\d{4}q[1-4])\.zip)"', page, re.I)), key=lambda x: x[1], reverse=True)
+    if not links:
+        raise RuntimeError("no financial statement data set links found")
+    url = links[0][0]
+    url = "https://www.sec.gov" + url if url.startswith("/") else url
+    out = {}
+    with tempfile.TemporaryFile() as fh:
+        for chunk in get(url, stream=True, timeout=300).iter_content(1 << 20):
+            fh.write(chunk)
+        with zipfile.ZipFile(fh) as zf, zf.open("sub.txt") as sub:
+            for row in csv.DictReader(io.TextIOWrapper(sub, encoding="utf-8", errors="replace"), delimiter="\t", quoting=csv.QUOTE_NONE):
+                if (row.get("sic") or "").isdigit() and (row.get("cik") or "").isdigit():
+                    out[int(row["cik"])] = int(row["sic"])
+    if len(out) < 3000:
+        raise RuntimeError(f"only {len(out)} industry codes")
+    return out
+
+
+# SIC ranges -> the sector names the S&P lists use. First match wins; shells, trusts and funds get no sector.
+_SECTORS = [
+    ((6726, 6726), None), ((6770, 6770), None), ((6221, 6221), None), ((6189, 6189), None),
+    ((2833, 2836), "Health Care"), ((3841, 3851), "Health Care"), ((8000, 8099), "Health Care"), ((5122, 5122), "Health Care"),
+    ((5047, 5047), "Health Care"), ((8731, 8731), "Health Care"), ((6324, 6324), "Health Care"), ((5912, 5912), "Consumer Staples"),
+    ((3570, 3579), "Information Technology"), ((3661, 3679), "Information Technology"), ((3820, 3829), "Information Technology"),
+    ((7370, 7379), "Information Technology"), ((5045, 5045), "Information Technology"), ((5065, 5065), "Information Technology"),
+    ((4800, 4899), "Communication Services"), ((2710, 2741), "Communication Services"), ((7810, 7841), "Communication Services"),
+    ((7310, 7319), "Communication Services"),
+    ((1220, 1389), "Energy"), ((2900, 2999), "Energy"), ((5171, 5172), "Energy"), ((4610, 4619), "Energy"), ((4922, 4922), "Energy"),
+    ((4900, 4991), "Utilities"), ((6500, 6599), "Real Estate"), ((6798, 6798), "Real Estate"), ((6000, 6799), "Financials"),
+    ((1000, 1099), "Materials"), ((1400, 1499), "Materials"), ((2600, 2699), "Materials"), ((2800, 2829), "Materials"),
+    ((2840, 2844), "Consumer Staples"), ((2850, 2899), "Materials"), ((3200, 3399), "Materials"),
+    ((100, 999), "Consumer Staples"), ((2000, 2199), "Consumer Staples"), ((5140, 5159), "Consumer Staples"), ((5400, 5499), "Consumer Staples"),
+    ((5180, 5182), "Consumer Staples"), ((2200, 2399), "Consumer Discretionary"), ((2500, 2599), "Consumer Discretionary"),
+    ((3000, 3199), "Consumer Discretionary"), ((3630, 3659), "Consumer Discretionary"), ((3711, 3716), "Consumer Discretionary"),
+    ((3900, 3999), "Consumer Discretionary"), ((5200, 5999), "Consumer Discretionary"), ((7000, 7299), "Consumer Discretionary"),
+    ((7900, 7999), "Consumer Discretionary"), ((8200, 8299), "Consumer Discretionary"), ((1520, 1531), "Consumer Discretionary"),
+    ((1500, 1799), "Industrials"), ((2400, 2499), "Industrials"), ((2750, 2799), "Industrials"), ((3400, 3819), "Industrials"),
+    ((4000, 4799), "Industrials"), ((4950, 4959), "Industrials"), ((5000, 5199), "Industrials"), ((7300, 7699), "Industrials"), ((8700, 8799), "Industrials"),
+]
+
+
+def sector_of(code):
+    return next((name for (lo, hi), name in _SECTORS if lo <= code <= hi), None)
+
+
+# ---------------- results filings of one day ----------------
+def results_filed(day):
+    """{cik: accession} of every 8-K with item 2.02 (results of operations) filed on a day, from EDGAR full-text search."""
+    out, start = {}, 0
+    while start < 1000:
+        j = get("https://efts.sec.gov/LATEST/search-index",
+                params={"q": '"results of operations"', "forms": "8-K", "startdt": day, "enddt": day, "from": start})
+        hits = (j.get("hits") or {}).get("hits") or []
+        for h in hits:
+            src = h.get("_source") or {}
+            if "2.02" in (src.get("items") or []):
+                for c in src.get("ciks") or []:
+                    out.setdefault(int(c), src.get("adsh"))
+        start += len(hits)
+        if not hits or start >= ((j.get("hits") or {}).get("total") or {}).get("value", 0):
+            break
+    return out
+
+
 # ---------------- 13F data sets (quarterly institutional holdings) ----------------
 DATASETS = "https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets"
 

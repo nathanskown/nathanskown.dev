@@ -114,6 +114,8 @@ def test_earnings_feed_down():
              "headline_themes": lambda: {}, "_release": lambda *a: None, "_gaap": lambda *a: None}
     keep = {k: getattr(jobs, k) for k in fakes}
     keep_day, keep_save, keep_chart = jobs.mi.earnings_day, jobs.sec.save_releases, jobs.mk.chart
+    keep_filed = jobs.sec.results_filed
+    jobs.sec.results_filed = lambda day: {}
     try:
         for k, v in fakes.items():
             setattr(jobs, k, v)
@@ -158,6 +160,7 @@ def test_earnings_feed_down():
         for k, v in keep.items():
             setattr(jobs, k, v)
         jobs.mi.earnings_day, jobs.sec.save_releases, jobs.mk.chart = keep_day, keep_save, keep_chart
+        jobs.sec.results_filed = keep_filed
 
 
 def test_form4_issuer():
@@ -230,7 +233,8 @@ def test_malformed_day_retries():
 
     def offline(*a, **k):
         raise RuntimeError("offline")
-    with patch.multiple(jobs, **fakes), patch.object(src_misc, "get", reply), patch.object(jobs.mk, "chart", offline), patch.object(jobs.sec, "save_releases", lambda: None):
+    with patch.multiple(jobs, **fakes), patch.object(src_misc, "get", reply), patch.object(jobs.mk, "chart", offline), patch.object(jobs.sec, "save_releases", lambda: None), \
+            patch.object(jobs.sec, "results_filed", lambda day: {}):
         jobs.earnings({"sp500": ["MU"]})
         out = files["earnings.json"]
         check(out["feed"]["failedDates"] == ["2026-12-17"] and out["pending"][0]["sym"] == "MU", "a malformed row marks its day and keeps the saved report")
@@ -270,9 +274,49 @@ def test_market_sessions():
     check(mk.prev_close(after, at("2026-11-27T13:00"), None, nyse.prev_trading_day(datetime(2026, 11, 27).date())) == 10.0, "after a holiday and on an early close")
 
 
+def test_spark_movers():
+    """The movers and breadth step reads every field _spark returns (a changed shape once failed every run unseen)."""
+    from unittest.mock import patch
+    from pipeline import src_market as mk
+    at = lambda s: int(datetime.fromisoformat(s + "-05:00").timestamp())  # noqa: E731
+    t0, t1 = at("2026-12-21T09:30"), at("2026-12-22T16:00")
+
+    def reply(url, params=None, **kw):
+        ts, cl = ([t1], [110.0]) if params["range"] == "1d" else ([t0, t1], [100.0, 110.0])
+        return {"spark": {"result": [{"symbol": s, "response": [{"meta": {"regularMarketPrice": 110.0, "regularMarketTime": t1, "chartPreviousClose": 100.0},
+                "timestamp": ts, "indicators": {"quote": [{"close": cl}]}}]} for s in params["symbols"].split(",")]}}
+    with patch.object(mk, "get", reply):
+        out = mk.spark(["AAA", "BBB"])
+    check(set(out) == {"AAA", "BBB"} and out["AAA"]["pct"] == 10.0 and out["AAA"]["prev"] == 100.0, "spark returns each symbol's move against its prior close")
+
+
+def test_sec_reports_fill_gaps():
+    """Days the calendar cannot deliver are filled from results filings, once per quarter and never twice."""
+    from pipeline import jobs
+    old = {"sym": "PAYX", "date": "2026-09-25", "eps": 1.2}
+    days = {"2026-09-25": [old], "2026-11-20": [{"sym": "NKE", "date": "2026-11-20", "eps": 0.5}], "2026-12-18": []}
+    jobs.add_sec_reports(days, ["2026-12-18", "2026-12-21"], {"PAYX", "NKE", "CCL"}, {"PAYX": "Paychex"},
+                         lambda day: {1: "a", 2: "b", 9: "c"} if day == "2026-12-18" else {1: "d"}, {"PAYX": 1, "NKE": 2, "CCL": 3})
+    check([x["sym"] for x in days["2026-12-18"]] == ["PAYX"], "a filing lists its company; a mid-quarter update and an unknown filer do not")
+    check(days["2026-12-18"][0]["eps"] is None and days["2026-12-18"][0]["name"] == "Paychex", "the EPS stays blank, never guessed")
+    check(not days.get("2026-12-21"), "the same report is not listed twice")
+
+
+def test_holder_rules():
+    """Turnover counts each trade once; hand-checked styles win; every company gets a sector; names are tidied."""
+    from pipeline import own13f as o, src_sec as sec
+    for name, want in (("Massachusetts Financial Services Co.", o.STYLE_ACTIVE), ("Voloridge Investment Management, LLC", o.STYLE_HEDGE),
+                       ("Moore Capital Management, LP", o.STYLE_HEDGE), ("Tudor Investment Corp", o.STYLE_HEDGE), ("Northern Trust Corp", o.STYLE_INDEX),
+                       ("Principal Securities, Inc.", o.STYLE_WEALTH)):
+        check(o.holder_style(name, [3000, 1e9, 0]) == want, f"{name} is {want}")
+    check(o.pretty_manager("REINHART PARTNERS, LLC.") == "Reinhart Partners, LLC" and o.pretty_manager("ADAGE CAPITAL PARTNERS GP, L.L.C.") == "Adage Capital Partners GP, LLC", "legal suffixes are tidied")
+    check(sec.sector_of(7372) == "Information Technology" and sec.sector_of(6022) == "Financials" and sec.sector_of(6770) is None, "SIC codes map to sectors; shells get none")
+
+
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer):
+    for t in (test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules):
         t()
     print("all pipeline tests passed")

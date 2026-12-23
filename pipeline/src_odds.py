@@ -1,7 +1,19 @@
 """Prediction-market odds from Kalshi's public market-data API (no key needed)."""
 from .net import get, r
 
-BASE = "https://api.elections.kalshi.com/trade-api/v2"
+# Kalshi serves the same public data from both addresses; the second is asked only when the first refuses.
+HOSTS = ("https://external-api.kalshi.com/trade-api/v2", "https://api.elections.kalshi.com/trade-api/v2")
+
+
+def kalshi(path, params):
+    err = None
+    for base in HOSTS:
+        try:
+            return get(base + path, params=params)
+        except RuntimeError as e:
+            err = e
+    raise err
+
 
 # series -> (group id, title, link to the market on kalshi.com)
 SERIES = [
@@ -105,7 +117,7 @@ def cpi_plain(markets):
 
 
 def fetch_group(series, gid, title, link):
-    j = get(f"{BASE}/events", params={"series_ticker": series, "status": "open", "with_nested_markets": "true", "limit": 20})
+    j = kalshi("/events", params={"series_ticker": series, "status": "open", "with_nested_markets": "true", "limit": 20})
     events = [e for e in (j.get("events") or []) if e.get("markets")]
     if not events:
         raise RuntimeError(f"no open events for {series}")

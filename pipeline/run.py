@@ -107,6 +107,22 @@ def _market_clock(status, now):
     status["alerts"] = alerts
 
 
+FEED_DOWN_DAYS = 2   # a source that has failed this long gets an alert, not just a line in the table
+
+
+def _feed_alerts(status, now):
+    """Alerts for the two sources whose silence empties a page: the earnings calendar and the prediction-market odds."""
+    alerts = [a for a in status.get("alerts") or [] if a.get("id") not in ("earnings-down", "odds-down")]
+    since = ((read("earnings.json", {}) or {}).get("feed") or {}).get("downSince")
+    if since and (now.date() - datetime.fromisoformat(since).date()).days >= FEED_DOWN_DAYS:
+        alerts.append({"id": "earnings-down", "level": "warn", "since": since,
+                       "msg": f"The Nasdaq earnings calendar has been unavailable since {since}. Reports are taken from SEC filings; upcoming dates are missing."})
+    read_at = (read("odds.json", {}) or {}).get("updated")
+    if read_at and (now - datetime.fromisoformat(read_at)).days >= FEED_DOWN_DAYS:
+        alerts.append({"id": "odds-down", "level": "warn", "since": read_at, "msg": f"Kalshi odds have not updated since {read_at[:10]}."})
+    status["alerts"] = alerts
+
+
 def main():
     which = sys.argv[1:] or ["auto"]
     if which == ["plan"]:  # the workflow asks which jobs to run, then runs and commits each one
@@ -129,6 +145,7 @@ def main():
             now = datetime.now(timezone.utc)
             _feeds(status, now)
             _market_clock(status, now)
+            _feed_alerts(status, now)
         if job == "notes" and status[job]["failed"]:
             loud.append(job)
     status["updated"] = now_iso()
