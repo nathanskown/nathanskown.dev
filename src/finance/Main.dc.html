@@ -14,7 +14,7 @@
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
-position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:1.5;text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
+position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:var(--lh-body,1.5);text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
 .t *{box-sizing:border-box}
 .t a{color:var(--hi);text-decoration:none}
 .t a:hover{color:#ffffff}
@@ -45,7 +45,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--hi);font:inherit;font-size:16px;padding:0 12px;caret-color:var(--a);text-transform:uppercase;letter-spacing:calc(.08em*var(--ls,1))}
 .t-input::placeholder{color:var(--dim2);opacity:1}
 .t-fbar{display:flex;align-items:stretch;flex-wrap:wrap;background:var(--a);color:#000;text-shadow:none;min-height:32px;padding-left:12px;font-size:var(--fs-md);font-weight:500}
-.t-fbar-title{display:flex;align-items:center;font-size:17px;margin-right:14px}
+.t-fbar-title{display:flex;align-items:center;font-size:var(--fs-lead,17px);margin-right:14px}
 .t .t-fkey{display:flex;align-items:center;padding:0 12px;min-height:32px;border-left:1px solid rgba(0,0,0,.3);color:#000}
 .t .t-fkey:hover{background:#000;color:var(--a)}
 .t .t-fkey.is-on{background:#000;color:var(--hi);text-shadow:0 0 5px rgba(255,184,77,.3)}
@@ -58,7 +58,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-ph h2{margin:0;font-size:var(--fs-md);font-weight:500;color:var(--hi)}
 .t-pn{color:var(--dim2);font-weight:400;margin-right:4px}
 .t-pb{padding:12px 14px 14px}
-.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:1.45;letter-spacing:calc(.1em*var(--ls,1))}
+.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:var(--lh-body,1.45);letter-spacing:calc(.1em*var(--ls,1))}
 .t-badge{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);background:#000;font-size:var(--fs);letter-spacing:.04em}
 
 /* converted panels: first row becomes a numbered header band */
@@ -183,10 +183,10 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: var(--fs-md); padding: 3px 10px; border-radius: 0; background: #FFB84D; color: #000000; text-shadow: none">{{sym}}</span>
 <span style="color: #C99442; font-size: var(--fs)">{{subline}}</span>
 </div>
-<h1 style="margin: 10px 0 6px; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">{{name}}</h1>
+<h1 style="margin: 10px 0 6px; font-size: var(--fs-num,34px); line-height: var(--lh-tight,1.15); font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">{{name}}</h1>
 <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap">
-<span class="f-price" style="font-family: 'IBM Plex Mono', monospace; font-size: 44px; font-weight: 500; letter-spacing: -0.02em; color: #FFD89D">{{priceText}}</span>
-<span style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 500; color: {{trendColor}}">{{trendArrow}} {{chgText}} ({{pctText}})</span>
+<span class="f-price" style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h1,44px); font-weight: 500; letter-spacing: -0.02em; color: #FFD89D">{{priceText}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-lead,18px); font-weight: 500; color: {{trendColor}}">{{trendArrow}} {{chgText}} ({{pctText}})</span>
 <span style="color: #C99442; font-size: var(--fs)">{{rangeLabel}}</span>
 </div>
 <div style="color: #A87933; font-size:var(--fs); margin-top: 4px">{{asOf}}</div>
@@ -212,7 +212,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="font-size:var(--fs); letter-spacing: calc(.14em*var(--ls,1)); color: #000; background: #FFB84D; text-shadow: none; padding: 0 6px">WHAT THEY DO</span>
 <sc-if value="{{aboutKind}}" hint-placeholder-val="{{ true }}"><span style="font-size:var(--fs); color: #FFD89D; text-transform: uppercase; letter-spacing: .06em">{{aboutKind}}</span></sc-if>
 </div>
-<p style="margin: 0; font-size: var(--fs-md); line-height: 1.6; color: #FFE9C7; max-width: 980px">{{aboutText}}</p>
+<p style="margin: 0; font-size: var(--fs-md); line-height: var(--lh-body,1.6); color: #FFE9C7; max-width: 980px">{{aboutText}}</p>
 <div style="margin-top: 6px; font-size:var(--fs); color: #A87933">Summary from Wikipedia · <a href="{{aboutUrl}}" target="_blank" rel="noopener" style="text-decoration: underline; text-underline-offset: 3px">read more ↗</a></div>
 </div>
 </section>
@@ -264,7 +264,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-for list="{{stats}}" as="s" hint-placeholder-count="8">
 <div class="f-stat sm" style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 14px 16px">
 <div style="color: #C99442; font-size:var(--fs)">{{s.label}}</div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 19px; font-weight: 500; margin-top: 2px; color: #FFD89D">{{s.value}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h3,19px); font-weight: 500; margin-top: 2px; color: #FFD89D">{{s.value}}</div>
 </div>
 </sc-for>
 </div>
@@ -350,7 +350,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin-bottom: 16px">
 <sc-for list="{{insTiles}}" as="it" hint-placeholder-count="4">
-<div style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 12px 14px"><div style="color: #C99442; font-size:var(--fs)">{{it.k}}</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 19px; color: {{it.color}}">{{it.v}}</div></div>
+<div style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 12px 14px"><div style="color: #C99442; font-size:var(--fs)">{{it.k}}</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h3,19px); color: {{it.color}}">{{it.v}}</div></div>
 </sc-for>
 </div>
 <h3 style="margin: 0 0 6px; font-size: var(--fs); font-weight: 600; color: #FFD89D">Recent insider transactions</h3>
@@ -406,7 +406,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-for>
 <div class="f-stat" style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 14px 16px">
 <div style="color: #C99442; font-size:var(--fs)">Held by index fund managers</div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: #FFD89D">{{passiveText}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,24px); color: #FFD89D">{{passiveText}}</div>
 <div aria-hidden="true" style="height: 6px; border-radius: 0; background: #241A0B; margin: 8px 0 6px"><div style="{{passiveBar}}"></div></div>
 <div style="font-size:var(--fs); color: #A87933">{{passiveNote}}</div>
 </div>
@@ -438,11 +438,11 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Next earnings" style="background: #261C0C; border: 1px solid #8A6326; border-radius: 0; padding: 18px">
 <div style="color: #FFD89D; font-size:var(--fs); font-weight: 600; letter-spacing: 0.06em"><span class="classic-only">NEXT EARNINGS</span><span class="modern-only">Next earnings</span></div>
-<div style="font-size: 22px; font-weight: 600; margin: 4px 0 2px; color: #FFE9C7">{{nextDate}}</div>
+<div style="font-size: var(--fs-h2,22px); font-weight: 600; margin: 4px 0 2px; color: #FFE9C7">{{nextDate}}</div>
 <div style="color: {{nextColor}}; font-size: var(--fs)">{{nextWhen}}</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
-<div><div style="color: #C99442; font-size:var(--fs)">EPS est. <span style="font-size: var(--fs-sm)">(Nasdaq consensus)</span></div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextEst}}</div></div>
-<div><div style="color: #C99442; font-size:var(--fs)">Analysts</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: #FFE9C7">{{nextN}}</div></div>
+<div><div style="color: #C99442; font-size:var(--fs)">EPS est. <span style="font-size: var(--fs-sm)">(Nasdaq consensus)</span></div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-lead,18px); color: #FFE9C7">{{nextEst}}</div></div>
+<div><div style="color: #C99442; font-size:var(--fs)">Analysts</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-lead,18px); color: #FFE9C7">{{nextN}}</div></div>
 </div>
 </section>
 
@@ -462,7 +462,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-if value="{{hasOwn}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px">
 <div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; color: #FFE9C7">{{ownInst}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,26px); color: #FFE9C7">{{ownInst}}</div>
 <div style="font-size:var(--fs); color: {{ownChgColor}}">{{ownChg}}</div>
 <div style="font-size:var(--fs); color: #A87933">{{ownHolders}}</div>
 </div>
@@ -484,7 +484,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h2 style="margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Latest news</h2>
 <sc-for list="{{news}}" as="n" hint-placeholder-count="4">
 <a href="{{n.link}}" target="_blank" rel="noopener" style="display: block; padding: 12px 0; border-bottom: 1px solid #221909; color: #FFB84D">
-<div style="font-size: var(--fs-md); font-weight: 500; line-height: 1.4">{{n.h}}</div>
+<div style="font-size: var(--fs-md); font-weight: 500; line-height: var(--lh-body,1.4)">{{n.h}}</div>
 <div style="color: #A87933; font-size:var(--fs); margin-top: 4px">{{n.meta}}</div>
 </a>
 </sc-for>

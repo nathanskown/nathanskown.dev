@@ -63,7 +63,12 @@ The owner is not a programmer: explain changes in plain words, one sentence each
   | `var(--fs-md)` | 15px | 16px | panel titles, emphasized lines |
   | `var(--fs-lg)` | 16px | 17px | lead sentences |
 
-  16px and up (inputs, headlines, VT323 big numbers) may stay as fixed sizes.
+  16px and up in Classic (inputs, headlines, VT323 big numbers) may stay as fixed sizes.
+- **Light and Dark** take every size above 18px, every line height and every gap from the names at the top of
+  `assets/navigation.css`: `--fs-h3` 20, `--fs-h2` 24, `--fs-num` 32, `--fs-h1` 48, `--fs-hero` 66 (phone 18, 22, 28, 36, 44);
+  `--lh-num` 1, `--lh-tight` 1.1, `--lh-snug` 1.3, `--lh-body` 1.5; `--space-1` to `--space-8`, and `--space-section`
+  (48, phone 40) between sections. Styles shared with Classic write `var(--fs-h2,24px)` so Classic keeps its own number.
+  The homepage name and the scoreboard numerals are the only larger sizes.
 - **Nothing under 12px**, ever. Relative sizes (`.82em`, `<small>`) are written as `max(var(--fs-xs), .82em)`.
 - **Wide letter-spacing** (`.08em` and up, mostly on uppercase labels) is written `calc(.12em*var(--ls,1))` so it
   tightens on phones (`--ls` is .55 there) instead of wrapping.
@@ -152,6 +157,7 @@ from the house model are fine. The pipeline may still keep closing prices intern
 - Never push, merge or deploy without the owner's explicit "yes" for that specific change. Use `/ship`.
 - Approved changes go straight to `main`: `git pull --rebase origin main` first (bots push hourly), never force-push.
 - Check on a phone size (375×812) and desktop before asking for approval.
+- `node tools/site-sweep.mjs` checks every page in a real browser (accessibility, taps, focus, titles, overflow). How to run it is at the top of the file.
 
 ## Skills
 - `/new-page`: build a page that follows these rules.

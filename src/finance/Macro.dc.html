@@ -14,7 +14,7 @@
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
-position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:1.5;text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
+position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:var(--lh-body,1.5);text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
 .t *{box-sizing:border-box}
 .t a{color:var(--hi);text-decoration:none}
 .t a:hover{color:#ffffff}
@@ -45,7 +45,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--hi);font:inherit;font-size:16px;padding:0 12px;caret-color:var(--a);text-transform:uppercase;letter-spacing:calc(.08em*var(--ls,1))}
 .t-input::placeholder{color:var(--dim2);opacity:1}
 .t-fbar{display:flex;align-items:stretch;flex-wrap:wrap;background:var(--a);color:#000;text-shadow:none;min-height:32px;padding-left:12px;font-size:var(--fs-md);font-weight:500}
-.t-fbar-title{display:flex;align-items:center;font-size:17px;margin-right:14px}
+.t-fbar-title{display:flex;align-items:center;font-size:var(--fs-lead,17px);margin-right:14px}
 .t .t-fkey{display:flex;align-items:center;padding:0 12px;min-height:32px;border-left:1px solid rgba(0,0,0,.3);color:#000}
 .t .t-fkey:hover{background:#000;color:var(--a)}
 .t .t-fkey.is-on{background:#000;color:var(--hi);text-shadow:0 0 5px rgba(255,184,77,.3)}
@@ -58,7 +58,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-ph h2{margin:0;font-size:var(--fs-md);font-weight:500;color:var(--hi)}
 .t-pn{color:var(--dim2);font-weight:400;margin-right:4px}
 .t-pb{padding:12px 14px 14px}
-.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:1.45;letter-spacing:calc(.1em*var(--ls,1))}
+.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:var(--lh-body,1.45);letter-spacing:calc(.1em*var(--ls,1))}
 .t-badge{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);background:#000;font-size:var(--fs);letter-spacing:.04em}
 
 /* converted panels: first row becomes a numbered header band */
@@ -146,7 +146,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section aria-label="Overview" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div style="flex: 1 1 560px; min-width: 0">
 <div class="f-kicker" aria-hidden="true"><span class="classic-only">ECO · FRED economic data</span><span class="modern-only">FRED economic data</span></div>
-<h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">The economy, in numbers</h1>
+<h1 style="margin: 0; font-size: var(--fs-num,32px); line-height: var(--lh-tight,1.15); font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">The economy, in numbers</h1>
 <div style="color: #C99442; font-size: var(--fs-md); margin-top: 6px; max-width: 780px">{{headline}}</div>
 </div>
 </section>
@@ -159,7 +159,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <a href="{{t.src}}" target="_blank" rel="noopener" style="color: #C99442; font-size:var(--fs)" title="{{t.tip}} · open on FRED">{{t.label}} ↗</a>
 <span style="color: {{t.color}}; font-size:var(--fs); white-space: nowrap">{{t.chg}}</span>
 </div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 500; color: #FFD89D; margin-top: 2px">{{t.value}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,22px); font-weight: 500; color: #FFD89D; margin-top: 2px">{{t.value}}</div>
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; font-size:var(--fs)">
 <span style="color: #A87933">{{t.period}}</span>
 <sc-if value="{{t.overdue}}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--fs-xs); font-weight: 600; letter-spacing: calc(.08em*var(--ls,1)); color: #ffb84d; border: 1px solid #8a6326; padding: 0 6px" title="{{t.overdueTip}}">OVERDUE</span></sc-if>
@@ -178,7 +178,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h2 style="margin: 0; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">{{selName}}</h2>
 <div style="color: #A87933; font-size:var(--fs)"><span title="FRED series {{selId}}">FRED</span> · monthly since 2016 · shaded band = recession (NBER)</div>
 </div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; color: #FFD89D">{{selLast}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,26px); color: #FFD89D">{{selLast}}</div>
 </div>
 <div role="group" aria-label="Choose series" style="display: flex; flex-wrap: wrap; gap: 4px; background: #050403; border: 1px solid #382811; border-radius: 0; padding: 3px; margin-bottom: 12px">
 <sc-for list="{{seriesTabs}}" as="s" hint-placeholder-count="6">

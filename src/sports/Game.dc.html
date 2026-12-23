@@ -17,7 +17,7 @@
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
 <sc-if value="{{hasLive}}" hint-placeholder-val="{{false}}"><span class="t-live"><span class="t-dot"></span><span class="classic-only">LIVE</span><span class="modern-only">Live</span></span></sc-if>
-<span class="dim">ALL TIMES {{tzLabel}}</span>
+<span class="dim classic-only">ALL TIMES {{tzLabel}}</span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">Live games refresh every 30 seconds · team names open team pages</span>
@@ -79,20 +79,20 @@
 <sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
 <div class="s-band" role="region" aria-label="Score" style="{{bandStyle}}">
 <div style="max-width: 1280px; margin: 0 auto; padding: 20px 16px">
-<nav aria-label="Breadcrumb" class="dim" style="font-size:var(--fs)"><a href="Main.dc.html">Sports</a> › <a href="{{lgHref}}">{{lgLabel}}</a> › Game</nav>
+<nav class="crumbs modern-only" aria-label="Breadcrumb"><ol><li><a href="Main.dc.html">Sports</a></li><li><a href="{{lgHref}}">{{lgLabel}}</a></li><li aria-current="page">Game</li></ol></nav><nav aria-label="Breadcrumb" class="dim classic-only" style="font-size:var(--fs)"><a href="Main.dc.html">Sports</a> › <a href="{{lgHref}}">{{lgLabel}}</a> › Game</nav>
 <h1 class="sr">{{g.away.name}} at {{g.home.name}}</h1>
 <sc-if value="{{g.note}}" hint-placeholder-val="{{false}}"><div class="t-th" style="margin-top: 6px">{{g.note}}</div></sc-if>
 <div class="s-match" style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px">
 <a class="s-side" href="{{g.away.href}}" style="display: flex; align-items: center; gap: 12px; min-width: 0">
 <img class="s-hero-logo" width="200" height="200" src="{{g.away.logo}}" alt="">
-<span style="min-width: 0"><span class="t-th" style="display: block; color: var(--hi)">AWAY</span><span class="s-side-n" style="display: block; font-size: 22px; color: var(--wh); font-weight: 500">{{g.away.name}}</span><span class="s-side-a">{{g.away.abbr}}</span><span class="dim">{{g.away.sub}}</span></span>
+<span style="min-width: 0"><span class="t-th" style="display: block; color: var(--hi)">AWAY</span><span class="s-side-n" style="display: block; font-size: var(--fs-h2,22px); color: var(--wh); font-weight: 500">{{g.away.name}}</span><span class="s-side-a">{{g.away.abbr}}</span><span class="dim">{{g.away.sub}}</span></span>
 </a>
 <div style="text-align: center">
 <div class="s-bigscore" role="status" aria-live="polite" aria-label="{{g.aria}}">{{g.score}}</div>
 <div style="margin-top: 8px"><span class="{{g.pill}}">{{g.status}}</span></div>
 </div>
 <a class="s-side s-side-h" href="{{g.home.href}}" style="display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; text-align: right">
-<span style="min-width: 0"><span class="t-th" style="display: block; color: var(--hi)">HOME</span><span class="s-side-n" style="display: block; font-size: 22px; color: var(--wh); font-weight: 500">{{g.home.name}}</span><span class="s-side-a">{{g.home.abbr}}</span><span class="dim">{{g.home.sub}}</span></span>
+<span style="min-width: 0"><span class="t-th" style="display: block; color: var(--hi)">HOME</span><span class="s-side-n" style="display: block; font-size: var(--fs-h2,22px); color: var(--wh); font-weight: 500">{{g.home.name}}</span><span class="s-side-a">{{g.home.abbr}}</span><span class="dim">{{g.home.sub}}</span></span>
 <img class="s-hero-logo" width="200" height="200" src="{{g.home.logo}}" alt="">
 </a>
 </div>

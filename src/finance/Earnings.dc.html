@@ -14,7 +14,7 @@
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
-position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:1.5;text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
+position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:var(--lh-body,1.5);text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
 .t *{box-sizing:border-box}
 .t a{color:var(--hi);text-decoration:none}
 .t a:hover{color:#ffffff}
@@ -45,7 +45,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--hi);font:inherit;font-size:16px;padding:0 12px;caret-color:var(--a);text-transform:uppercase;letter-spacing:calc(.08em*var(--ls,1))}
 .t-input::placeholder{color:var(--dim2);opacity:1}
 .t-fbar{display:flex;align-items:stretch;flex-wrap:wrap;background:var(--a);color:#000;text-shadow:none;min-height:32px;padding-left:12px;font-size:var(--fs-md);font-weight:500}
-.t-fbar-title{display:flex;align-items:center;font-size:17px;margin-right:14px}
+.t-fbar-title{display:flex;align-items:center;font-size:var(--fs-lead,17px);margin-right:14px}
 .t .t-fkey{display:flex;align-items:center;padding:0 12px;min-height:32px;border-left:1px solid rgba(0,0,0,.3);color:#000}
 .t .t-fkey:hover{background:#000;color:var(--a)}
 .t .t-fkey.is-on{background:#000;color:var(--hi);text-shadow:0 0 5px rgba(255,184,77,.3)}
@@ -58,7 +58,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-ph h2{margin:0;font-size:var(--fs-md);font-weight:500;color:var(--hi)}
 .t-pn{color:var(--dim2);font-weight:400;margin-right:4px}
 .t-pb{padding:12px 14px 14px}
-.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:1.45;letter-spacing:calc(.1em*var(--ls,1))}
+.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:var(--lh-body,1.45);letter-spacing:calc(.1em*var(--ls,1))}
 .t-badge{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);background:#000;font-size:var(--fs);letter-spacing:.04em}
 
 /* converted panels: first row becomes a numbered header band */
@@ -145,7 +145,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section aria-label="Season overview" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
 <div style="flex: 1 1 520px; min-width: 0">
 <div class="f-kicker" aria-hidden="true">S&amp;P 500 reporting season</div>
-<h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">{{title}}</h1>
+<h1 style="margin: 0; font-size: var(--fs-num,32px); line-height: var(--lh-tight,1.15); font-weight: 600; letter-spacing: -0.01em; color: #FFD89D">{{title}}</h1>
 <div style="color: #C99442; font-size: var(--fs-md); margin-top: 6px; max-width: 760px">{{subtitle}}</div>
 </div>
 <div style="flex: 0 1 360px; min-width: 260px">
@@ -165,7 +165,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #3D2C13; padding-bottom: 10px">
-<div><div class="f-kicker">PART 1</div><h2 style="margin: 2px 0 0; font-size: 22px; font-weight: 600; color: #FFD89D">Key themes from reported companies</h2><div style="color: #A87933; font-size:var(--fs); margin-top: 2px">Scorecard, beat rates by sector, guidance and the biggest reports so far</div></div>
+<div><div class="f-kicker">PART 1</div><h2 style="margin: 2px 0 0; font-size: var(--fs-h2,22px); font-weight: 600; color: #FFD89D">Key themes from reported companies</h2><div style="color: #A87933; font-size:var(--fs); margin-top: 2px">Scorecard, beat rates by sector, guidance and the biggest reports so far</div></div>
 <button type="button" class="t-tab" onClick="{{toggle1}}" aria-expanded="{{p1Str}}">{{p1Btn}}</button>
 </div>
 <sc-if value="{{p1Open}}" hint-placeholder-val="{{ true }}">
@@ -176,7 +176,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-for list="{{score}}" as="sc" hint-placeholder-count="6">
 <div class="f-stat" style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 14px 16px">
 <div style="color: #C99442; font-size:var(--fs)">{{sc.label}}</div>
-<div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 500; color: {{sc.color}}; margin-top: 2px">{{sc.value}}</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,24px); font-weight: 500; color: {{sc.color}}; margin-top: 2px">{{sc.value}}</div>
 <div style="color: #A87933; font-size:var(--fs)">{{sc.sub}}</div>
 </div>
 </sc-for>
@@ -206,8 +206,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 <sc-if value="{{hasGuide}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 16px">
-<div style="background: #0E0A05; border: 1px solid #382811; padding: 10px 12px"><div style="font-size:var(--fs); color: #C99442">Guidance raised</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 22px; color: #4ADE80">{{raised}}</div><div style="font-size:var(--fs); color: #A87933">headlines</div></div>
-<div style="background: #0E0A05; border: 1px solid #382811; padding: 10px 12px"><div style="font-size:var(--fs); color: #C99442">Guidance lowered</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 22px; color: #FF5F56">{{lowered}}</div><div style="font-size:var(--fs); color: #A87933">headlines</div></div>
+<div style="background: #0E0A05; border: 1px solid #382811; padding: 10px 12px"><div style="font-size:var(--fs); color: #C99442">Guidance raised</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,22px); color: #4ADE80">{{raised}}</div><div style="font-size:var(--fs); color: #A87933">headlines</div></div>
+<div style="background: #0E0A05; border: 1px solid #382811; padding: 10px 12px"><div style="font-size:var(--fs); color: #C99442">Guidance lowered</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,22px); color: #FF5F56">{{lowered}}</div><div style="font-size:var(--fs); color: #A87933">headlines</div></div>
 </div>
 </sc-if>
 <sc-if value="{{noGuide}}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 16px; font-size: var(--fs); color: #A87933">No headlines about raised or lowered guidance in this window.</p></sc-if>
@@ -223,7 +223,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section aria-label="Recently reported">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px">
-<div><h2 style="margin: 0; font-size: 18px; font-weight: 600; color: #FFD89D">Recently reported · largest S&amp;P 500 companies</h2>
+<div><h2 style="margin: 0; font-size: var(--fs-lead,18px); font-weight: 600; color: #FFD89D">Recently reported · largest S&amp;P 500 companies</h2>
 <div style="font-size:var(--fs-sm); color: #A87933; margin-top: 4px; max-width: 60ch">EPS, estimate and year-ago: Nasdaq consensus basis (normalized; it can differ from the company's GAAP and adjusted figures). Company GAAP figures come from its 10-Q once filed.</div></div>
 <div role="group" aria-label="Filter reports" style="display: flex; gap: 4px; background: #050403; border: 1px solid #382811; border-radius: 0; padding: 3px">
 <sc-for list="{{filterTabs}}" as="ft" hint-placeholder-count="3">
@@ -268,7 +268,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #3D2C13; padding-bottom: 10px">
-<div><div class="f-kicker">PART 2</div><h2 style="margin: 2px 0 0; font-size: 22px; font-weight: 600; color: #FFD89D">Upcoming reporting calendar</h2><div style="color: #A87933; font-size:var(--fs); margin-top: 2px">Who reports soon · filter by sector · BMO before open, AMC after close</div></div>
+<div><div class="f-kicker">PART 2</div><h2 style="margin: 2px 0 0; font-size: var(--fs-h2,22px); font-weight: 600; color: #FFD89D">Upcoming reporting calendar</h2><div style="color: #A87933; font-size:var(--fs); margin-top: 2px">Who reports soon · filter by sector · BMO before open, AMC after close</div></div>
 <button type="button" class="t-tab" onClick="{{toggle2}}" aria-expanded="{{p2Str}}">{{p2Btn}}</button>
 </div>
 <sc-if value="{{p2Open}}" hint-placeholder-val="{{ true }}">

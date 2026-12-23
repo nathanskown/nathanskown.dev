@@ -17,7 +17,7 @@
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
 <span class="t-live"><span class="t-dot"></span><span class="classic-only">HOURLY DATA</span><span class="modern-only">Hourly data</span></span>
-<span class="dim">ALL TIMES {{tzLabel}}</span>
+<span class="dim classic-only">ALL TIMES {{tzLabel}}</span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">Type any team or page code to jump</span>
@@ -50,7 +50,7 @@
 
 <main class="s-wrap" id="main" tabindex="-1">
 <div>
-<div class="dim" style="letter-spacing: calc(.14em*var(--ls,1)); font-size:var(--fs)">NSKN » SPORTS » {{code}}</div>
+<nav class="crumbs modern-only" aria-label="Breadcrumb"><ol><li><a href="Main.dc.html">Sports</a></li><li aria-current="page">{{title}}</li></ol></nav><div class="dim classic-only" style="letter-spacing: calc(.14em*var(--ls,1)); font-size:var(--fs)">NSKN » SPORTS » {{code}}</div>
 <h1 style="margin: 6px 0 0">{{title}}</h1>
 <p style="margin: 8px 0 0; max-width: 72ch" class="hi">{{blurb}}</p>
 </div>
@@ -506,7 +506,7 @@ class Component extends DCLogic {
     var tabsFor = key === 'TrackRecord' ? ['all', 'nfl', 'ncaaf', 'mlb', 'nhl', 'nba', 'ncaab', 'ncaah'] : key === 'Odds' ? ['nfl', 'nhl'] : key === 'Injuries' ? ['nfl', 'mlb', 'nhl', 'nba'] : ['nfl', 'mlb', 'nhl', 'nba', 'ncaaf', 'ncaab', 'ncaah'];
     var lgTabs = tabsFor.map(function (k) { return { label: k === 'all' ? 'All' : SD.LEAGUES[k].short, on: k === lg ? 'true' : 'false', cls: 's-tab' + (k === lg ? ' is-on' : ''),
       pick: function () { history.replaceState(null, '', '?lg=' + k); self.setState({ lg: k, simA: null, simH: null }); self.loadLeague(k); } }; });
-    var out = { code: TOOLS[key][0], title: TOOLS[key][1], blurb: TOOLS[key][2], fk: fk, tag: 'DATA',
+    var out = { code: TOOLS[key][0], title: TOOLS[key][1], blurb: TOOLS[key][2], fk: fk, tag: document.documentElement.classList.contains('modern') ? '' : 'DATA',
       showLg: !!live[key] && key !== 'Methodology', lgTabs: lgTabs, isSim: key === 'Simulator', isOdds: key === 'Odds', isInj: key === 'Injuries', isMeth: key === 'Methodology', isTrack: key === 'TrackRecord', trkBody: 'display: flex; flex-direction: column; gap: 18px' + (key === 'TrackRecord' && !(S.track) ? '; visibility: hidden; min-height: 100vh' : ''), isLuck: key === 'LuckWatch', isSos: key === 'Schedule' };
     var m = S.models[lg];
     // odds cells: the number plus a cyan heat shade that deepens with the probability; near-locks turn gold
