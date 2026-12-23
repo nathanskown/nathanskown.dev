@@ -396,3 +396,5 @@ body.has-crawl{padding-bottom:34px}
   .t main button,.t main select,.t main input:not([type=checkbox]):not([type=radio]),.t .t-cmd input,.t main a:not([style*=inline]){min-height:44px !important}
   .t .s-go{width:44px;height:44px}
 }
+/* a pair of buttons that act as one switch */
+.s-seg2{display:inline-flex;flex-wrap:wrap;gap:inherit}

@@ -1283,3 +1283,19 @@ html.modern .t [style*="animation: arrive"]{animation-name:arrive-modern!importa
 /* Team logos are drawn for white paper, so Dark gives each one a light plate. */
 html.modern[data-home=dark] :is(.s-logo,.s-hero-logo){background:#f2f6f4;border-radius:50%;padding:2px;box-sizing:border-box;filter:none}
 html.modern[data-home=dark] .s-hero-logo{padding:8px}
+
+/* Data display: earnings weeks, records, times, notes that fold away */
+html.modern .t :is(.wks,.wks .wk){height:92px!important}
+html.modern .wk-bar{background:color-mix(in srgb,var(--accent) 45%,var(--paper));border-radius:3px 3px 0 0}
+html.modern .wk.is-now .wk-bar{background:var(--accent)}
+html.modern .t .wk .wk-n,html.modern .t .wk .wk-d{font:400 var(--fs-xs)/1.3 'IBM Plex Mono',monospace!important;color:var(--sub)!important}
+html.modern .t .wk.is-now :is(.wk-n,.wk-d){font-weight:700!important;color:var(--ink)!important}
+html.modern .s-rec{white-space:nowrap;flex:none}
+html.modern .t .hl-time,html.modern .t .wire-time{width:76px!important}
+html.modern .t-live{white-space:nowrap}
+html.modern .t .s-game .n{white-space:normal;overflow:visible}
+html.modern .s-how summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;color:var(--accent);font:600 var(--fs-sm)/1.4 var(--sans);list-style:none}
+html.modern .s-how summary::-webkit-details-marker{display:none}
+html.modern .s-how summary::after{content:"+"}
+html.modern .s-how[open] summary::after{content:"−"}
+html.modern .s-how .s-note{margin:0 0 8px}

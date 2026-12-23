@@ -51,7 +51,7 @@
       return s + a.toFixed(2);
     },
     big: function (v) { if (v === null || v === undefined) return '—'; var a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e9 ? s + (a / 1e9).toFixed(2) + 'B' : a >= 1e6 ? s + (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? s + (a / 1e3).toFixed(0) + 'K' : s + a.toFixed(0); },
-    time: function (iso) { if (!iso) return ''; var d = typeof iso === 'number' ? new Date(iso * 1000) : new Date(iso); return d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }); },
+    time: function (iso) { if (!iso) return ''; var d = typeof iso === 'number' ? new Date(iso * 1000) : new Date(iso); return F.keep(d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' })); },
     /* a New York wall-clock time today (e.g. the 9:30 open) shown in the visitor's zone */
     nyTime: function (h, m) {
       var now = new Date(), p = {};
@@ -129,8 +129,11 @@
     var fits = B.ratio === 1 && !B.why && (!oldest || F.splitsSince(B, oldest) === 1);
     return Fn.epsTTM > 0 && fits ? price / Fn.epsTTM : Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null;
   };
+  /* a time, date or name that must stay on one line (Light and Dark) */
+  F.keep = function (text) { return document.documentElement.classList.contains('modern') ? String(text).replace(/ /g, '\u00a0').replace(/-/g, '-\u2060') : text; };
   /* one company, without downloading the full ticker list; null when the list does not have it */
   F.lookup = function (sym) {
+    if (sym.charAt(0) === '^') return Promise.resolve(null);   // indexes are never in the SEC company list
     return fetch('/api/ticker?sym=' + encodeURIComponent(sym)).then(function (r) { return r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(r.status)); })
       .catch(function () { return tickers().then(function (T) { return T.bySym[sym] || null; }); });
   };

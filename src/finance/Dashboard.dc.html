@@ -406,7 +406,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-pb" style="padding-top: 2px">
 <sc-for list="{{headlines}}" as="h" hint-placeholder-count="6">
 <a class="t-rowlink" href="{{h.link}}" target="_blank" rel="noopener">
-<span style="font-size:var(--fs); color: #c99442; width: 66px; flex: none; padding-top: 1px">{{h.time}}</span>
+<span class="hl-time" style="font-size:var(--fs); color: #c99442; width: 66px; flex: none; padding-top: 1px">{{h.time}}</span>
 <span style="flex: 1 1 auto; min-width: 0">
 <span style="display: block; font-size: var(--fs); line-height: 1.45; color: #ffd89d">{{h.h}}</span>
 <span style="display: block; font-size:var(--fs); color: #c99442; margin-top: 2px; text-transform: uppercase; letter-spacing: .06em">{{h.tag}}</span>
@@ -787,7 +787,7 @@ class Component extends DCLogic {
       mktStatus: modern ? mktStatus.charAt(0) + mktStatus.slice(1).toLowerCase().replace(/(\d) (am|pm)/g, function (m, a, z) { return a + ' ' + z.toUpperCase(); }).replace(new RegExp(' ' + window.TZL.toLowerCase() + '\\b', 'g'), ' ' + window.TZL) : mktStatus,
       leadWhen: idxTime ? F.wday(F.nyDate(new Date(idxTime * 1000)), true).replace(/^(\w{3})\w*/, '$1') + ' · As of ' + F.time(idxTime) + ' ' + window.TZL : st.dashboardErr ? 'Prices unavailable' : 'Loading prices',
       leadNote: !spx ? (st.dashboardErr || !st.dashboard ? summary : '') : [ixic, rut].some(function (t) { return t && oldIdx(t); }) ? summary.split(' · ' + (sessTag || stockAsOf))[0] : '',
-      checkedText: D.liveAt ? 'Prices last checked ' + F.time(D.liveAt) + ' ' + window.TZL : F.updated(D.updated),
+      checkedText: D.liveAt ? 'Prices last checked ' + F.time(D.liveAt) + F.keep(' ' + window.TZL) : F.updated(D.updated),
       plotNote: !series.length ? '' : [cur.time && !(modern && idxTime && F.nyDate(new Date(cur.time * 1000)) === F.nyDate(new Date(idxTime * 1000))) ? F.day(cur.time) + ', ' + F.time(cur.time) + ' ' + window.TZL : '', prior ? 'Dashed line shows the prior close' : 'Change unavailable: prior close not confirmed'].filter(Boolean).join(' · '),
       selRanges: cur.sym ? [['5D', '5 days'], ['1M', '1 month'], ['1Y', '1 year']].map(function (g) { return { label: g[1], href: 'Main.dc.html?sym=' + encodeURIComponent(cur.sym) + '&range=' + g[0] }; }) : [],
       breadthBar: modern && !!(b && b.n), adv: b ? b.adv : 0, dec: b ? b.dec : 0, unch: b ? Math.max(0, b.n - b.adv - b.dec) : 0,

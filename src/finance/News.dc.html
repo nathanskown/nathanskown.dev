@@ -179,7 +179,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section aria-label="Headline feed" aria-live="polite" style="flex: 999 1 600px; min-width: 0; background: #0A0704; border: 1px solid #382811; border-radius: 0; overflow: hidden">
 <sc-for list="{{items}}" as="it" hint-placeholder-count="12">
 <a href="{{it.link}}" target="_blank" rel="noopener" style="{{it.rowStyle}}">
-<span style="font-family: 'IBM Plex Mono', monospace; font-size:var(--fs); color: #A87933; width: 66px; flex: none; padding-top: 2px">{{it.time}}</span>
+<span class="hl-time" style="font-family: 'IBM Plex Mono', monospace; font-size:var(--fs); color: #A87933; width: 66px; flex: none; padding-top: 2px">{{it.time}}</span>
 <span style="flex: 1 1 auto; min-width: 0">
 <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px">
 <span style="{{it.typeStyle}}">{{it.type}}</span>

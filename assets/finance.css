@@ -455,3 +455,7 @@ body.has-tape{padding-bottom:34px}
 
 .t .ir-cap{caption-side:bottom;text-align:left;padding-top:8px;color:var(--dim2);font-size:var(--fs)}
 .t .ir-deal{margin-bottom:16px}
+/* Earnings: reports per week */
+.wk-bar{flex:none;width:100%;max-width:28px;background:#6b4e22}
+.wk.is-now .wk-bar{background:#ffe9c7}
+.t .wk.is-now .wk-d{color:#ffe9c7!important;font-weight:700}

@@ -132,8 +132,10 @@
 <div class="s-vs" style="{{proj.vs}}; margin-top: 12px" aria-hidden="true"><i style="{{proj.bar}}"></i></div>
 <div style="display: flex; justify-content: space-between; font-size:var(--fs); margin-top: 4px" class="dim" aria-hidden="true"><span>{{proj.aName}}</span><span>{{proj.hName}}</span></div>
 </sc-if>
-<sc-if value="{{proj.steps}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 10px 0 0">{{proj.steps}}</p></sc-if>
-<p class="s-note" style="margin: 10px 0 0">{{proj.note}}</p>
+<sc-if value="{{classic}}" hint-placeholder-val="{{false}}"><sc-if value="{{proj.steps}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 10px 0 0">{{proj.steps}}</p></sc-if>
+<p class="s-note" style="margin: 10px 0 0">{{proj.note}}</p></sc-if>
+<sc-if value="{{modern}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 10px 0 0">{{how.proj.lead}}</p>
+<sc-if value="{{how.proj.more}}" hint-placeholder-val="{{false}}"><details class="s-how"><summary>How this works<span class="sr">: projection</span></summary><p class="s-note">{{how.proj.more}}</p></details></sc-if></sc-if>
 </div>
 </section>
 
@@ -153,7 +155,9 @@
 <tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.player}} <span class="dim">{{r.pos}}</span></th><td style="color: var(--wh); font-weight: 600">{{r.median}}</td><td>{{r.range}}</td><td>{{r.ceil}}</td><td class="dim">{{r.ladder}}</td><td class="dim">{{r.vol}}</td></tr></sc-for></tbody>
 </table></div>
 </sc-for>
-<p class="s-note" style="margin: 10px 0 0">{{pp.note}}</p>
+<sc-if value="{{classic}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 10px 0 0">{{pp.note}}</p></sc-if>
+<sc-if value="{{modern}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 10px 0 0">{{how.pp.lead}}</p>
+<sc-if value="{{how.pp.more}}" hint-placeholder-val="{{false}}"><details class="s-how"><summary>How this works<span class="sr">: player projections</span></summary><p class="s-note">{{how.pp.more}}</p></details></sc-if></sc-if>
 </div>
 </section>
 </sc-if>
@@ -162,7 +166,7 @@
 <div class="t-ph"><h2>Shots on goal</h2><span class="dim">{{sg.sub}}</span><button type="button" class="s-tab" onClick="{{sg.csv}}">Download CSV</button></div>
 <div class="t-pb">
 <div class="s-tabs" role="group" aria-label="Table view" style="margin-bottom: 8px; align-items: center">
-<sc-for list="{{sg.modeTabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
+<div class="s-seg2" role="group" aria-label="Count mode"><sc-for list="{{sg.modeTabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for></div>
 <sc-for list="{{sg.whyTabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
 <sc-for list="{{sg.denseTabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
 <input class="s-input" style="width: 150px; min-height: 36px; font-size: 16px" type="search" placeholder="Filter players" value="{{sg.q}}" onInput="{{sg.onQ}}" aria-label="Filter players by name">
@@ -192,7 +196,9 @@
 <tbody><sc-for list="{{sg.goalies}}" as="g" hint-placeholder-count="2"><tr><th scope="row" class="l">{{g.player}} <span class="dim">{{g.team}}</span></th><td>{{g.shots}}</td><td>{{g.sv}}</td><td style="color: var(--wh); font-weight: 600">{{g.mean}}</td><td>{{g.s20}}</td><td>{{g.s25}}</td><td>{{g.s30}}</td><td>{{g.s35}}</td><td class="dim">{{g.note}}</td></tr></sc-for></tbody>
 </table></div>
 </sc-if>
-<p class="s-note" style="margin: 10px 0 0">{{sg.note}}</p>
+<sc-if value="{{classic}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 10px 0 0">{{sg.note}}</p></sc-if>
+<sc-if value="{{modern}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 10px 0 0">{{how.sg.lead}}</p>
+<sc-if value="{{how.sg.more}}" hint-placeholder-val="{{false}}"><details class="s-how"><summary>How this works<span class="sr">: shots on goal</span></summary><p class="s-note">{{how.sg.more}}</p></details></sc-if></sc-if>
 </div>
 </section>
 </sc-if>
@@ -201,7 +207,7 @@
 <div class="t-ph"><h2>Threes made</h2><span class="dim">{{tm.sub}}</span><button type="button" class="s-tab" onClick="{{tm.csv}}">Download CSV</button></div>
 <div class="t-pb">
 <div class="s-tabs" role="group" aria-label="Table view" style="margin-bottom: 8px">
-<sc-for list="{{tm.modeTabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
+<div class="s-seg2" role="group" aria-label="Count mode"><sc-for list="{{tm.modeTabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for></div>
 </div>
 <sc-if value="{{tm.autoOut}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 0 0 8px">{{tm.autoOut}}</p></sc-if>
 <sc-if value="{{tm.hasOuts}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 0 0 8px">Marked out (your what-if, not news): <sc-for list="{{tm.outs}}" as="o"><button type="button" class="s-tab" style="min-height: 44px" onClick="{{o.pick}}">{{o.player}} ({{o.team}}) · put back</button> </sc-for><br>His minutes are shared by his teammates in proportion to their own (at most +25% each) and their projections scale with the extra time. A quick estimate, not a full rerun.</p></sc-if>
@@ -221,7 +227,9 @@
 <tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><button type="button" class="s-linkbtn" onClick="{{r.showDist}}" aria-label="Show {{r.player}}'s full range">{{r.player}}</button><sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><span class="dim" style="display: block; font-size: var(--fs-sm); font-weight: 400">{{r.flag}}</span></sc-if></th><td class="dim">{{r.min}}</td><td>{{r.a3}}</td><td style="color: var(--wh); font-weight: 600">{{r.mean}}</td><td>{{r.mode}}</td><sc-for list="{{r.cells}}" as="c"><td>{{c.v}}</td></sc-for><sc-if value="{{r.canOut}}" hint-placeholder-val="{{true}}"><td><button type="button" class="s-tab" style="min-height: 44px" onClick="{{r.outPick}}" aria-label="Mark {{r.player}} out">Out</button></td></sc-if></tr></sc-for></tbody>
 </table></div>
 </sc-for>
-<p class="s-note" style="margin: 10px 0 0">{{tm.note}}</p>
+<sc-if value="{{classic}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 10px 0 0">{{tm.note}}</p></sc-if>
+<sc-if value="{{modern}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 10px 0 0">{{how.tm.lead}}</p>
+<sc-if value="{{how.tm.more}}" hint-placeholder-val="{{false}}"><details class="s-how"><summary>How this works<span class="sr">: threes made</span></summary><p class="s-note">{{how.tm.more}}</p></details></sc-if></sc-if>
 </div>
 </section>
 </sc-if>
@@ -243,7 +251,9 @@
 </div>
 <div class="s-wp-x" aria-hidden="true"><sc-for list="{{wp.xl}}" as="x" hint-placeholder-count="4"><span>{{x}}</span></sc-for></div>
 <sc-if value="{{wp.hasSwing}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 10px 0 0"><span class="s-house">●</span> Biggest swings: {{wp.swings}}</p></sc-if>
-<p class="s-note" style="margin: 6px 0 0">{{wp.note}}</p>
+<sc-if value="{{classic}}" hint-placeholder-val="{{false}}"><p class="s-note" style="margin: 6px 0 0">{{wp.note}}</p></sc-if>
+<sc-if value="{{modern}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 10px 0 0">{{how.wp.lead}}</p>
+<sc-if value="{{how.wp.more}}" hint-placeholder-val="{{false}}"><details class="s-how"><summary>How this works<span class="sr">: win probability</span></summary><p class="s-note">{{how.wp.more}}</p></details></sc-if></sc-if>
 </div>
 </section>
 </sc-if>
@@ -577,6 +587,11 @@ class Component extends DCLogic {
     var listedOut = {}; (g.injuries || []).forEach(function (x) { x.list.forEach(function (i) { if (/^out$/i.test(i.status || '')) listedOut[x.abbr + ':' + injKey(i.name)] = 1; }); });
     var isOut = function (r) { return /^out$/i.test(r.status || '') || !!listedOut[r.team + ':' + injKey(r.player)]; };
     var whatIf = pre;   // the "what if he sits" buttons only make sense before the game
+    // a note's first sentence stays in view; the rest folds away under "How this works"
+    var how = function (note, extra) {
+      var m = /^(.*?[.!?])\s+(?=[A-Z])([\s\S]+)$/.exec(note || '');
+      return { lead: m ? m[1] : note || '', more: [extra, m && m[2]].filter(Boolean).join(' ') };
+    };
     var tm = { has: false }, BP = lg === 'nba' ? S.nbap : null;
     if (BP && !BP.err && BP.pmf && BP.edges) {
       var mineT = (BP.props || []).filter(function (r) { return r.espn === gid; });
@@ -661,8 +676,8 @@ class Component extends DCLogic {
         var dRowS = mineS.filter(function (r) { return S.dist === 'nhl:' + r.pid; })[0];
         sg = { dist: dRowS ? distOf('nhl:' + dRowS.pid, dRowS.player, NP.pmf[dRowS.band], 'shot', 7) : { has: false }, outs: outRows.map(function (r) { return { player: r.player, team: r.team, pick: setOut(r.pid, false) }; }), hasOuts: outRows.length > 0, canOut: !!NP.edges && whatIf,
           autoOut: autoRowsS.length ? 'Listed out on the injury report, left off (their ice time goes to teammates): ' + autoRowsS.map(function (r) { return r.player + ' (' + r.team + ')'; }).join(', ') + '.' : '', q: S.sq || '', onQ: function (e) { cmp.setState({ sq: e.target.value }); }, tcls: dense ? 's-tbl is-compact' : 's-tbl', heads: KS.map(function (k) { return { t: exact ? 'Exactly ' + k : k + '+' }; }).concat(why ? [{ t: 'Shots per 60' }, { t: 'Opponent allows' }, { t: 'Power-play time' }] : []),
-          whyTabs: [tabBtn('Inputs hidden', !why, setS('sw', 'off')), tabBtn('Show inputs', why, setS('sw', 'on'))],
-          modeTabs: [tabBtn('At least', !exact, setS('sx', 'atleast')), tabBtn('Exactly', exact, setS('sx', 'exact'))], denseTabs: [tabBtn('Comfortable', !dense, setS('sd', 'comfortable')), tabBtn('Compact', dense, setS('sd', 'compact'))],
+          whyTabs: [tabBtn('Show inputs', why, setS('sw', why ? 'off' : 'on'))],
+          modeTabs: [tabBtn('At least', !exact, setS('sx', 'atleast')), tabBtn('Exactly', exact, setS('sx', 'exact'))], denseTabs: [tabBtn('Compact view', dense, setS('sd', dense ? 'comfortable' : 'compact'))],
           csv: function () { saveCsv('nhl-shots-' + gid + '.csv', ['player', 'team', 'pos', 'expected_shots', 'expected_goals', 'anytime_goal_chance', 'p_1plus', 'p_2plus', 'p_3plus', 'p_4plus', 'p_5plus', 'ice_time_min'],
           mineS.map(function (r) { var pm = NP.pmf[r.band]; return [r.player, r.team, r.pos, r.mean.toFixed(2), r.gx !== undefined ? r.gx.toFixed(2) : '', r.pg !== undefined ? r.pg.toFixed(3) : '', tailP(pm, 1).toFixed(3), tailP(pm, 2).toFixed(3), tailP(pm, 3).toFixed(3), tailP(pm, 4).toFixed(3), tailP(pm, 5).toFixed(3), r.toi.toFixed(1)]; })); }, goalies: gk, hasG: gk.length > 0, has: steams.length > 0, sub: mineS[0].locked ? 'Final pre-game numbers' : 'Updated ' + F.day(NP.updated), teams: steams,
           note: 'Expected shots on goal = the player\u2019s shots per minute times his expected ice time, adjusted for how many shots the opponent allows, with recent games weighted most. Most likely is the single most common count. Spread says how wide the range is for a projection this size (steady, typical or streaky). Flags such as a recent absence or a new team come from the box scores. Show inputs adds the player’s own shots per 60 minutes, how many more or fewer shots than average the opponent allows, and his recent power-play minutes per game (NHL API; shown for context, not a model input); the rest is his expected ice time and a small home-ice adjustment. The 1+ to 5+ columns are how often players with projections this size really took at least that many shots in the last three seasons; Ceiling is the 90th percentile (one night in ten ends above it). Anytime goal is expected shots times his own shooting percentage, turned into a chance the same way. Goalie rows assume the goalie who started the team\u2019s last game (the backup if it is the second game in two nights); starters are not confirmed until close to puck drop. Players listed as out or doubtful are left off. Lineup changes, power-play groups and scratches that happen after the report are not known here.'
@@ -673,6 +688,7 @@ class Component extends DCLogic {
       picker: false, ok: true, pp: pp, sg: sg, tm: tm, tot: tot, statusTag: g.state === 'in' ? 'LIVE · AUTO-REFRESH' : (g.done ? 'FINAL' : 'PREVIEW'), hasLive: g.state === 'in', g: vals,
       bandStyle: 'background: #050c11; box-shadow: inset 8px 0 0 ' + acolor + ', inset -8px 0 0 ' + color + ';',
       heads: heads, lineRows: lineRows, hasLines: heads.length > 0, noLines: !heads.length, noLinesText: pre ? 'Line score fills in once the game starts.' : 'No period scores in the feed.',
+      how: { proj: how(proj.note, proj.steps), pp: how(pp.note), sg: how(sg.note), tm: how(tm.note), wp: how(wp.note) },
       proj: proj, wp: wp, shareMsg: S.shareMsg || '',
       shareGo: function () {
         var hc = '#' + String((idx[H.id] || {}).color || H.color || '3df2ff').replace('#', ''), ac = '#' + String((idx[A.id] || {}).color || A.color || 'ff5f56').replace('#', '');

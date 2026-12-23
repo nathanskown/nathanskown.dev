@@ -208,12 +208,17 @@ async function gameMeta(origin, ctx, lg, id) {
 const STOCK_WHAT = { ir: ["IR view", (n) => `Who owns ${n}, who bought and sold last quarter, and who to call next. Built from SEC filings.`],
   quote: ["Quote", (n) => `${n}: delayed price, charts, results, valuation, insider trades and SEC filings.`],
   ownership: ["Ownership", (n) => `Institutional ownership of ${n} from SEC 13F filings: largest holders, buyers, sellers and trend.`] };
+const INDEXES = { "^GSPC": "S&P 500", "^DJI": "Dow Jones Industrial Average", "^IXIC": "Nasdaq Composite", "^NDX": "Nasdaq 100", "^RUT": "Russell 2000", "^VIX": "VIX" };
 function stockQuery(url) {
   const m = /^\/finance\/(ir|quote|ownership)\/$/.exec(url.pathname);
   const sym = (url.searchParams.get("sym") || "").toUpperCase().trim().replace(/[./]/g, "-");
-  return m && /^[A-Z0-9][A-Z0-9-]{0,11}$/.test(sym) ? [m[1], sym] : null;
+  return m && (INDEXES[sym] || /^[A-Z0-9][A-Z0-9-]{0,11}$/.test(sym)) ? [m[1], sym] : null;
 }
 async function stockMeta(env, origin, page, sym) {
+  if (INDEXES[sym]) {
+    const name = `${INDEXES[sym]} (${sym})`;
+    return { name, full: `${name} ${STOCK_WHAT[page][0]} · NSKN`, desc: page === "quote" ? `${name}: delayed index level, change, 52-week range and chart.` : `${name} is an index, so it has no shareholders of its own. Look up a company instead.`, url: `https://nathanskown.dev/finance/${page}/?sym=${encodeURIComponent(sym)}` };
+  }
   const r = await handleTicker(new Request(origin + "/api/ticker?sym=" + sym), env, new URL(origin + "/api/ticker?sym=" + sym));
   if (!r.ok) return null;
   const raw = String((await r.json()).name || sym);
