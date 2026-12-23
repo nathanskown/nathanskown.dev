@@ -317,6 +317,29 @@ def test_results_search_retries():
         except RuntimeError:
             check(True, "an outage raises")
 
+    # through the real request code: page errors use up one strike per day, not one per retry; a rate limit always counts
+    from pipeline import net
+
+    class Reply:
+        def __init__(self, code, body=None):
+            self.status_code, self.body = code, body
+
+        def json(self):
+            return self.body
+
+    def page(url, params=None, **kw):
+        return Reply(500) if 100 < params["from"] <= 200 and params["from"] > 140 else Reply(200, reply(url, {"from": params["from"]}))
+    for code, strikes in ((500, 1), (429, 3)):
+        with patch.dict(net._dead, clear=True), patch.object(net.time, "sleep", lambda s: None), \
+             patch.object(net.SESSION, "get", lambda *a, **k: Reply(code)):
+            try:
+                sec.results_filed("2026-02-24")
+            except RuntimeError:
+                pass
+            check(net._dead.get("efts.sec.gov") == strikes, f"HTTP {code}: {strikes} strike(s) for a failed day")
+    with patch.dict(net._dead, clear=True), patch.object(net.time, "sleep", lambda s: None), patch.object(net.SESSION, "get", page):
+        check(len(sec.results_filed("2026-02-24")) == 269, "four failed tries in a row do not end the search")
+
 
 def test_spark_movers():
     """The movers and breadth step reads every field _spark returns (a changed shape once failed every run unseen)."""

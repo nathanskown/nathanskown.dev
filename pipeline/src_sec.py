@@ -481,7 +481,7 @@ def results_filed(day):
         # page starts a little earlier, so step back over ground already covered
         at = max(0, start - 15 * misses)
         try:
-            j = get("https://efts.sec.gov/LATEST/search-index", tries=1,
+            j = get("https://efts.sec.gov/LATEST/search-index", tries=1, strike=misses >= 5,
                     params={"q": '"results of operations"', "forms": "8-K", "startdt": day, "enddt": day, "from": at})
         except Exception:
             misses += 1

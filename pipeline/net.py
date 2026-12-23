@@ -78,7 +78,9 @@ def headers_for(url):
     return {"User-Agent": BROWSER_UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"}
 
 
-def get(url, params=None, kind="json", tries=3, timeout=20, stream=False):
+def get(url, params=None, kind="json", tries=3, timeout=20, stream=False, strike=True):
+    """strike=False: a page error (HTTP 5xx, timeout) does not count towards giving up on the host, for a caller that
+    retries by itself. Being blocked or rate limited (401, 403, 429) always counts."""
     host = _host(url)
     if _dead.get(host, 0) >= BREAK:
         raise RuntimeError(f"{host} skipped: {BREAK} straight failures this run")
@@ -92,10 +94,12 @@ def get(url, params=None, kind="json", tries=3, timeout=20, stream=False):
             break
     err = None
     for attempt in range(tries):
+        limited = False
         try:
             r = SESSION.get(url, params=params, headers=headers_for(url), timeout=timeout, stream=stream)
             if r.status_code == 429 or r.status_code >= 500:
                 err = f"HTTP {r.status_code}"
+                limited = r.status_code == 429
                 time.sleep(2 * (attempt + 1) ** 2)
                 continue
             if r.status_code != 200:
@@ -108,7 +112,8 @@ def get(url, params=None, kind="json", tries=3, timeout=20, stream=False):
         except (requests.RequestException, ValueError) as e:
             err = redact(f"{type(e).__name__}: {e}")[:160]
             time.sleep(1.5 * (attempt + 1))
-    _dead[host] = _dead.get(host, 0) + 1
+    if strike or limited:
+        _dead[host] = _dead.get(host, 0) + 1
     raise RuntimeError(redact(err or f"failed {url[:120]}"))
 
 
