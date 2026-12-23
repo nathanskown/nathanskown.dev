@@ -325,6 +325,19 @@ def test_one_class():
         check(o.holder_style(n, [500, 1e9, 0]) == want, f"{n} is {want}")
 
 
+def test_fill_targets():
+    from pipeline import own13f as o
+    style = lambda g: o.STYLE_INDEX if g == "ETF" else o.STYLE_ACTIVE  # noqa: E731
+    sector = [{"A": 5, "B": 9, "Owner": 9, "ETF": 9} for _ in range(6)] + [{"B": 1}]
+    own = [{"n": "A", "peers": 5, "of": 8, "style": o.STYLE_ACTIVE}]
+    out = o.fill_targets(own, {"Owner"}, sector, set(), style_of=style)
+    check([t["n"] for t in out] == ["A", "B"] and out[0] == own[0] and out[1]["wide"] and out[1]["of"] == 7,
+          "sector matches follow the industry ones, marked, with no repeats, owners or index funds")
+    many = [{f"M{i}": 1 for i in range(30)} for _ in range(6)]
+    check(len(o.fill_targets(own, set(), many, set(), style_of=style)) == 10, "a filled list stops at ten names")
+    check(o.fill_targets(own, set(), sector[:3], set(), style_of=style) == own, "too few sector peers adds nothing")
+
+
 def test_no_betting_fields():
     """What pages load holds nothing worked out from betting prices; the private copy keeps it."""
     from unittest.mock import patch
@@ -543,6 +556,6 @@ if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_no_betting_fields, test_releases_landed):
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed):
         t()
     print("all pipeline tests passed")

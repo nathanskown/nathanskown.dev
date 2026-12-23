@@ -31,7 +31,7 @@ from . import share_units as su
 from . import src_sec as sec
 from .net import CONFIG, DATA, attempt, get, now_iso, post_json, r, read, record, write
 
-VERSION = 18          # bump when this logic changes so the next push rebuilds ownership
+VERSION = 19          # bump when this logic changes so the next push rebuilds ownership
 MIN_HOLDERS = 30     # a security needs this many 13F holders to get a page
 FIGI_KEY = os.environ.get("OPENFIGI_KEY", "").strip()
 
@@ -414,6 +414,17 @@ def peer_targets(holders, peer_sets, passive, n=10, style_of=None):
             and not MARKET_MAKER_RE.search(g or "") and (style_of is None or style_of(g) in TARGETABLE)]
     hits.sort(key=lambda x: (-x[1], -val.get(x[0], 0), x[0]))
     return [{"n": g, "peers": k, "of": len(peer_sets), "style": style_of(g) if style_of else None} for g, k in hits[:n]]
+
+
+SHORT_LIST = 5   # a same-industry call list with fewer names than this is filled from the wider sector
+
+
+def fill_targets(targets, holders, sector_sets, passive, n=10, style_of=None):
+    """targets, then managers found the same way among the sector peers closest in size (marked wide), up to n names.
+    A big company's direct rivals share most of their owners, so few managers hold many of them and not the stock."""
+    have = {t["n"] for t in targets}
+    more = [t for t in peer_targets(holders, sector_sets, passive, n + len(have), style_of) if t["n"] not in have]
+    return targets + [{**t, "wide": True} for t in more[:max(0, n - len(targets))]]
 
 
 def size_peers(sym, sector_syms, mcap, n=25):
@@ -825,15 +836,20 @@ def build(max_sets=9, force=False):
                     # one share class per company, and never the stock's own other class
                     pool = one_class([s2 for s2 in best if s2 != sym], ciks, held_by_sym, ciks.get(sym))
                     peers, basis = industry_peers(sym, sic_of, [sym] + pool, mcap)
+                    ok = set(pool)
+                    in_sector = lambda: size_peers(sym, [s2 for _, s2 in by_sector.get(sec_name, []) if s2 in ok], mcap)  # noqa: E731
+                    by_industry = bool(peers)
                     if not peers:
-                        ok = set(pool)
-                        peers = size_peers(sym, [s2 for _, s2 in by_sector.get(sec_name, []) if s2 in ok], mcap)
+                        peers = in_sector()
                         basis = "size" if mcap.get(sym) else "breadth"
                     out["sector"] = sec_name
                     out["peers"] = peers
                     out["peerBasis"] = basis
                     out["targets"] = peer_targets(set(grp_cur), [group_set(best[s2], TARGET_MIN_VALUE) for s2 in peers], passive_all,
                                                   style_of=style_of)
+                    if by_industry and len(out["targets"]) < SHORT_LIST:
+                        out["targets"] = fill_targets(out["targets"], set(grp_cur), [group_set(best[s2], TARGET_MIN_VALUE) for s2 in in_sector()],
+                                                      passive_all, style_of=style_of)
             except Exception as e:  # noqa: BLE001
                 diag.setdefault("irErr", []).append(f"{sym}:{type(e).__name__}:{str(e)[:60]}")
             write(f"ownership/{sym}.json", su.rebase(out, u))   # one place works out every percentage

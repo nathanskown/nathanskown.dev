@@ -172,6 +172,7 @@
 <sc-if value="{{hasTargets}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{targets}}" as="g" hint-placeholder-count="8"><div class="ir-mv"><span>{{g.n}}</span><span class="hi">{{g.k}}</span></div></sc-for>
 </sc-if>
+<sc-if value="{{tgtWide}}" hint-placeholder-val="{{ false }}"><p class="s-note ir-note">{{tgtWideNote}}</p></sc-if>
 <p class="s-note ir-note">{{tgtNote}}</p>
 </div>
 </section>
@@ -347,6 +348,8 @@ class Component extends DCLogic {
     /* market makers and broker-dealers hold a little of everything: not a real IR target (the 13F build drops them too) */
     var MM = /\b(citadel securities|jane street|virtu|two sigma securities|xtx|v-square|susquehanna|hudson river trading|optiver|flow traders|imc (chicago|trading|financial)|jump (trading|financial)|tower research|drw|wolverine|peak6|g1 execution|simplex|cantor fitzgerald|interactive brokers|robinhood|clear street|marex|securities,? (llc|inc|l\.?p\.?|ltd|corp)|broker|brokerage|clearing|market mak\w*|quantitative)\b/i;
     var tg = (O.targets || []).filter(function (g) { return !MM.test(g.n || ''); });
+    /* a short same-industry list is filled from the wider sector; those names are marked wide */
+    var tgWide = tg.some(function (g) { return g.wide; }), tgOwn = tg.filter(function (g) { return !g.wide; }).length;
     /* SEC lists insiders surname first ('LEVINSON ARTHUR D'): show 'Arthur D Levinson'; firms and trusts keep their order */
     var ENT = /\b(llc|inc|corp|corporation|trust|lp|l\.p\.|fund|capital|holdings?|partners|ltd|plc|group|management|company|co|foundation|bank|n\.a\.|ag|sa)\b/i;
     var person = function (raw, done) {
@@ -431,12 +434,13 @@ class Component extends DCLogic {
       top: shownTop, topPrinted: Math.min(10, rows.length), topSub: 'Grouped by firm · ' + shownTop.length + ' largest · valued at the ' + F.day(endDay) + ' price', hasStyleMix: styleMix.length > 0, styleMix: styleMix, styleNote: styleNote, moverNote: moverNote,
       buyers: (O.buyers || []).map(mv), sellers: (O.sellers || []).map(mv),
       hasPassive: pasTrend.length > 0 || families.length > 0, pasTrend: pasTrend, hasFamilies: families.length > 0, families: families, pasNote: pasNote, pasSub: pasSub,
-      hasTargets: !dealText && tg.length > 0, targets: tg.map(function (g) { return { n: F.firm(g.n), k: 'owns ' + g.peers + ' of ' + g.of + ' peers' }; }),
-      tgtSub: dealText ? 'Paused while a merger is pending' : O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'Same-industry peers closest in size' : (sector ? sector + ' peers' : 'Sector peers') + (O.peerBasis === 'size' ? ' closest in size' : ''),
+      hasTargets: !dealText && tg.length > 0, targets: tg.map(function (g) { return { n: F.firm(g.n), k: 'owns ' + g.peers + ' of ' + g.of + (g.wide ? ' sector peers' : tgWide ? ' industry peers' : ' peers') }; }),
+      tgtSub: dealText ? 'Paused while a merger is pending' : tgWide ? (tgOwn ? 'Industry peers first, then ' : 'Peers from ') + (sector || 'the wider sector') : O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'Same-industry peers closest in size' : (sector ? sector + ' peers' : 'Sector peers') + (O.peerBasis === 'size' ? ' closest in size' : ''),
+      tgtWide: !dealText && tgWide, tgtWideNote: (tgOwn ? 'Only ' + tgOwn + (tgOwn === 1 ? ' manager qualifies' : ' managers qualify') : 'No manager qualifies') + ' on ' + sym + '\u2019s own industry peers, so ' + (tgOwn ? 'the rest of the list' : 'this list') + ' uses the ' + (sector || 'sector') + ' stocks closest to it in market cap. Treat those as looser matches.',
       tgtNote: dealText ? 'No call list while a merger is pending. With a deal agreed, most new buyers are trading on whether it closes, so a list of long-term investors to pitch would mislead. The list returns if the deal ends.' : tg.length ? (tg.some(function (g) { return !!g.style; }) ?
-        'Stock-picking managers with $1M+ positions in many of the ' + (O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'stocks in ' + sym + '\u2019s own SEC ' + O.peerBasis + ' closest to it in market cap' : O.peerBasis === 'size' ? (sector || 'sector') + ' stocks closest to ' + sym + ' in market cap' : 'most widely held ' + (sector || 'sector') + ' stocks') + ' but none of ' + sym + ', ranked by how many of those peers they own and how much money they have in them. Index funds, market makers, trading desks, quant books, banks, pensions and wealth platforms are left out. They already like the sector, so they are the natural first calls for an investor-relations program.' :
+        'Stock-picking managers with $1M+ positions in many of the ' + (tgWide ? 'peers' : O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'stocks in ' + sym + '\u2019s own SEC ' + O.peerBasis + ' closest to it in market cap' : O.peerBasis === 'size' ? (sector || 'sector') + ' stocks closest to ' + sym + ' in market cap' : 'most widely held ' + (sector || 'sector') + ' stocks') + ' but none of ' + sym + ', ranked by how many of those peers they own and how much money they have in them. Index funds, market makers, trading desks, quant books, banks, pensions and wealth platforms are left out. They already like the sector, so they are the natural first calls for an investor-relations program.' :
         'Managers with $1M+ positions in many of the most widely held ' + (sector || 'sector') + ' stocks but none of ' + sym + '; index funds, market makers and broker-dealers left out. A sharper list that leaves out trading desks and wealth platforms arrives with the next 13F rebuild.') :
-        (O.peers ? 'No manager holds enough of the sector peers without owning ' + sym + '.' : 'No call list for ' + sym + ' yet. The list compares a stock with at least five others in its sector, and the current build has no peer group for it.'),
+        (O.peers ? 'No manager holds enough of its peers without owning ' + sym + '.' : 'No call list for ' + sym + ' yet. The list compares a stock with at least five others in its sector, and the current build has no peer group for it.'),
       insLine: insLine, insRows: insRows, fives: fives, noFives: !fives.length,
       kv: kv, peers: peerRows, hasPeers: peerRows.length > 0, hasPeerNames: !!peerNames && !dealText, peerNames: peerNames, valSub: Q && Q.quote && Q.quote.time ? 'Price: ' + (F.sess(Q.quote.time, true) || 'delayed ~15 min') + ', ' + F.day(Q.quote.time) + ' ' + F.time(Q.quote.time) + ' ' + window.TZL : (Q && Q.updated ? 'Prices ' + F.day(Q.updated) : ''),
       built: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
