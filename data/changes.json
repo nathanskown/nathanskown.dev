@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T05:10:03+00:00",
+ "updated": "2026-12-23T05:30:30+00:00",
  "items": [
+  {
+   "at": "2026-12-23T05:29:45+00:00",
+   "msg": "Feature Dingers and Zombie Tower on Games and animate the Games and Sports headers"
+  },
   {
    "at": "2026-12-23T05:09:26+00:00",
    "msg": "Refine the Light and Dark design across the site and correct index moves measured against an old close"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-22T17:14:35+00:00",
    "msg": "Repair portfolio contrast, theme navigation, responsive charts and IR printing"
-  },
-  {
-   "at": "2026-12-22T16:04:29+00:00",
-   "msg": "Improve keyboard paths, motion controls, table navigation and responsive contrast across portfolio views"
   }
  ]
 }
