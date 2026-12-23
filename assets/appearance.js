@@ -42,6 +42,88 @@ window.NSKN = (() => {
     if((next==='classic')!==(root.dataset.home==='classic')) location.reload();
     else if(next!==root.dataset.home) apply(next);
   });
+  // Every page the site search and the Classic command line can open: address, name, other words for it.
+  // Unlisted pages stay out, and so does everything under /wip/: those two games are named only inside Games.
+  const pages=[
+    ['/','Home','main menu start'],
+    ['/about/','About','story why built nathan'],
+    ['/career/','Career','resume cv experience work jobs'],
+    ['/career/#case','IR case study','example ownership shift management questions'],
+    ['/career/#contact','Contact','email message get in touch'],
+    ['/finance/','Markets','market dashboard overview stocks indexes futures'],
+    ['/finance/quote/','Quotes','stock price chart company'],
+    ['/finance/ir/','IR view','investor relations holders who owns tear sheet'],
+    ['/finance/ownership/','Ownership','13f holders institutions funds'],
+    ['/finance/earnings/','Earnings','eps results calendar reporting'],
+    ['/finance/macro/','Macro','economy inflation cpi jobs gdp unemployment rates'],
+    ['/finance/screener/','Screener','filter stocks fundamentals'],
+    ['/finance/digest/','Market digest','morning summary futures'],
+    ['/finance/headlines/','Headlines','news'],
+    ['/finance/wire/','Wire','x posts news'],
+    ['/finance/fed/','Fed watch','fomc interest rate decision'],
+    ['/finance/index-calendar/','Index dates','rebalance russell msci s&p calendar'],
+    ['/finance/notes/','Data notes','monthly'],
+    ['/sports/','Scores','sports games today'],
+    ['/sports/teams/','Teams','standings records'],
+    ['/sports/simulator/','Matchup simulator','sim win probability'],
+    ['/sports/odds/','Playoff odds','playoffs chances title'],
+    ['/sports/injuries/','Injuries','injury report'],
+    ['/sports/schedule-strength/','Schedule strength','sos strength of schedule'],
+    ['/sports/luck-watch/','Luck watch','lucky record'],
+    ['/sports/track-record/','Track record','picks accuracy graded'],
+    ['/sports/methodology/','How the model works','method methodology'],
+    ['/sports/model-history/','Model history','hist versions'],
+    ['/music/','Games','play daily'],
+    ['/music/track/','Guess the Track','song music game daily','game'],
+    ['/music/artist/','Guess the Artist','band singer music game daily','game'],
+    ['/music/leaderboard/','Leaderboard','high scores daily'],
+    ['/under-the-hood/','Under the hood','sources data methods how it works'],
+    ['/status/','System status','feeds uptime delays'],
+    ['/editions/','Editions','versions before after history'],
+    ...(location.pathname.startsWith('/music/')?[['/wip/dingers/','Dingers','baseball home run game','game'],['/wip/zombie-tower/','Zombie Tower','zombies survival game','game']]:[])
+  ];
+  // Best page for a typed word: its name, the last part of its address, or one of its other words.
+  function page(text){
+    const q=text.trim().toLowerCase().replace(/^(go|open)\s+|^\//g,'').trim();
+    if(!q) return null;
+    const test=[p=>p[1].toLowerCase()===q,p=>p[0].split('/').slice(-2)[0].replace(/-/g,' ')===q.replace(/-/g,' '),p=>p[2].split(' ').includes(q),p=>q.length>3&&p[1].toLowerCase().startsWith(q)];
+    for(const t of test){const hit=pages.find(t);if(hit)return hit[0];}
+    return null;
+  }
+  // The search window arrives on first use, so it costs a page nothing until then.
+  let searching;
+  function search(from){
+    searching=searching||new Promise((done,fail)=>{
+      const s=document.createElement('script');
+      s.src="/assets/search.js";
+      s.onload=done;
+      s.onerror=()=>{searching=null;s.remove();fail();};
+      document.head.append(s);
+    });
+    return searching.then(()=>NSKN.openSearch(from),()=>{location.href='/finance/quote/';});
+  }
+  const mac=/Mac|iP/.test(navigator.platform);
+  function searchButton(parent){
+    const b=document.createElement('button');
+    b.type='button';
+    b.id='site-search';
+    b.setAttribute('aria-label','Search the site');
+    b.setAttribute('aria-haspopup','dialog');
+    b.title=mac?'Search (⌘K)':'Search (Ctrl K)';
+    b.innerHTML=icon('search',18);
+    b.onclick=()=>search(b);
+    parent.append(b);
+  }
+  // Caught before the page's own handler, which is for the Classic command line.
+  window.addEventListener('keydown',e=>{
+    if(!root.classList.contains('modern')||/^\/wip\/./.test(location.pathname)) return;
+    const k=(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='k';
+    const t=e.target;
+    if(!k&&(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||'')||t.isContentEditable)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    search(document.activeElement);
+  },true);
   function navigation(parent){
     const section=location.pathname.split('/')[1];
     const nav=document.createElement('nav');
@@ -113,6 +195,38 @@ window.NSKN = (() => {
     for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!menu.contains(e.target))menu.open=false;});
     parent.append(menu);
   }
+  // One motion setting for the whole site. Every pause button writes it, and everything that moves listens for it.
+  const motion={
+    paused(old){
+      const v=read('nskn.pause');
+      if(v) return v==='yes';
+      return !!old&&read(old)==='1';   // paused with one of the older per-bar settings
+    },
+    set(off){
+      try{localStorage.setItem('nskn.pause',off?'yes':'no');}catch{}
+      if(root.classList.contains('modern')) root.classList.toggle('motion-off',off);
+      window.dispatchEvent(new CustomEvent('nskn-motion',{detail:off}));
+    },
+    on(fn){
+      window.addEventListener('nskn-motion',e=>fn(e.detail));
+      window.addEventListener('storage',e=>{if(e.key==='nskn.pause')fn(e.newValue==='yes');});
+    }
+  };
+  // Commands in Classic Terminal: a small window that lists what can be typed.
+  function help(from){
+    let box=document.querySelector('#cmd-help');
+    if(!box){
+      box=document.createElement('dialog');
+      box.id='cmd-help';
+      box.setAttribute('aria-labelledby','cmd-help-t');
+      box.innerHTML='<h2 id="cmd-help-t">COMMANDS</h2><p>Type a ticker (MSFT), a company or a team, or one of these pages. If a page name is also a ticker, type GO first: GO IR.</p><ul>'+
+        pages.map(p=>'<li><a href="'+p[0]+'">'+p[1]+'</a></li>').join('')+'</ul><button type="button">CLOSE</button>';
+      box.querySelector('button').onclick=()=>box.close();
+      document.body.append(box);
+    }
+    box.onclose=()=>from&&from.focus();
+    box.showModal();
+  }
   const exit=()=>choose(read('nskn.modern')||'system');
-  return {navigation,picker,footer,edges,tables,icon,exit};
+  return {navigation,picker,footer,edges,tables,icon,exit,motion,help,pages,page,search,searchButton,searchKey:mac?'⌘K':'Ctrl K'};
 })();

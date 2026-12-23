@@ -8,7 +8,7 @@
   const {PI,sin,cos}=Math, tau=2*PI;
   let phase=.6, tilt=0, aim=0, last=0, frame, visible=false, paused=reduced.matches;
   let paper, ink, label;
-  try { paused ||= localStorage.getItem('nskn.pause')==='yes'; } catch {}
+  paused ||= NSKN.motion.paused();
 
   function circle(r,fill){
     c.beginPath();
@@ -254,10 +254,9 @@
   });
   button.onclick=()=>{
     paused=!paused;
-    try{localStorage.setItem('nskn.pause',paused?'yes':'no')}catch{}
-    draw();
-    sync();
+    NSKN.motion.set(paused);
   };
+  NSKN.motion.on(off=>{if(off||!reduced.matches)paused=off;draw();sync()});
   canvas.onpointermove=e=>{aim=2*e.offsetX/canvas.clientWidth-1};
   canvas.onpointerleave=()=>{aim=0};
   reduced.addEventListener('change',()=>{if(reduced.matches)paused=true;draw();sync()});

@@ -716,15 +716,15 @@
     document.body.insertBefore(skip, document.body.firstChild);   // outside the page's rendered tree, which the runtime owns
     var btn = box.querySelector('button');
     var paused = false;
-    try { paused = localStorage.getItem('nskn.crawl.paused') === '1'; } catch (e) {}
+    paused = NSKN.motion.paused('nskn.crawl.paused');
     var setPaused = function (v) {
       paused = v; box.classList.toggle('is-paused', v);
       btn.setAttribute('aria-pressed', String(v)); btn.textContent = v ? '▶' : '❚❚';
       btn.setAttribute('aria-label', v ? 'Play the score crawl' : 'Pause the score crawl'); btn.title = v ? 'Play' : 'Pause';
-      try { localStorage.setItem('nskn.crawl.paused', v ? '1' : '0'); } catch (e) {}
     };
     setPaused(paused);
-    btn.addEventListener('click', function () { setPaused(!paused); });
+    btn.addEventListener('click', function () { NSKN.motion.set(!paused); });
+    NSKN.motion.on(setPaused);
     var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     // game links are written as design-file names (Game.dc.html?...); outside the page renderer, map them to real URLs
     var R = window.DC_ROUTES || {}, url = function (h) { var q = String(h || '').indexOf('?'), b = q < 0 ? h : h.slice(0, q); return R[b] ? R[b] + (q < 0 ? '' : h.slice(q)) : (h || '/sports/'); };

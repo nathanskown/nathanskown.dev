@@ -28,3 +28,27 @@ html.modern body .mx .previews button:is(:hover,[aria-pressed=true]){color:var(-
 html.modern body .mx .tiles a.tile:last-child{background:var(--wash)!important;border-color:transparent!important}
 html:not(.modern) .tiles .game-study{height:88px;max-width:100%;align-self:center}
 html:not(.modern) .tiles .solid svg{display:none}
+
+/* Your game card: four stubs on one ticket. Shared with the daily boards: .lb-quiet, .lb-was. */
+html.modern .gc{margin:0 0 var(--space-section)}
+html.modern .gc-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin-bottom:16px}
+html.modern .gc-top h2{margin:0;font:630 var(--fs-h2)/var(--lh-tight) var(--sans);letter-spacing:-.03em;color:var(--ink);text-transform:none}
+html.modern .gc-top p,html.modern .gc-note{margin:0;color:var(--sub);font-size:var(--fs)}
+html.modern .gc-top b{color:var(--ink)}
+html.modern .gc-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+html.modern .gc-stub+.gc-stub{border-left:2px dashed var(--edge)}
+html.modern .gc-stub a{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:20px;text-decoration:none;color:var(--ink)}
+html.modern .gc-stub a:hover{background:var(--wash)}
+html.modern .gc-h{display:flex;align-items:center;gap:10px;color:var(--accent);margin-bottom:16px}
+html.modern .gc-h b{color:var(--ink);font-weight:600;font-size:var(--fs-lg)}
+html.modern .gc-h svg{flex:none}
+html.modern .gc-k{font-size:var(--fs-sm);color:var(--sub)}
+html.modern .gc-v{font:630 var(--fs-h2)/var(--lh-snug) var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html.modern .gc-0{color:var(--sub);font-weight:400}
+html.modern .gc-m{flex:1;margin:6px 0 16px;font-size:var(--fs-sm);line-height:var(--lh-body);color:var(--sub)}
+html.modern .gc-t{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--sub)}
+html.modern .gc-stub.done .gc-t{color:var(--accent);font-weight:600}
+html.modern .gc-note{margin-top:12px;font-size:var(--fs-sm);line-height:var(--lh-body);max-width:80ch}
+html.modern .gc-note a{color:var(--accent)}
+@media(max-width:980px){html.modern .gc-row{grid-template-columns:1fr 1fr}html.modern .gc-stub:nth-child(3){border-left:0}html.modern .gc-stub:nth-child(n+3){border-top:2px dashed var(--edge)}}
+@media(max-width:760px){html.modern .gc-stub a{padding:14px}html.modern .gc-h{align-items:flex-start;gap:8px;min-height:44px;margin-bottom:8px}}

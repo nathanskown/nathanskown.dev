@@ -164,6 +164,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="color: #A87933">{{t.period}}</span>
 <sc-if value="{{t.overdue}}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--fs-xs); font-weight: 600; letter-spacing: calc(.08em*var(--ls,1)); color: #ffb84d; border: 1px solid #8a6326; padding: 0 6px" title="{{t.overdueTip}}">OVERDUE</span></sc-if>
 </div>
+<sc-if value="{{t.lateText}}" hint-placeholder-val="{{ false }}"><p class="f-late">{{t.lateText}}</p></sc-if>
 <sc-if value="{{t.hasNote}}" hint-placeholder-val="{{ false }}"><div style="font-size:var(--fs-sm); color: #A87933; margin-top: 4px">{{t.note}}</div></sc-if>
 </div>
 </sc-for>
@@ -438,7 +439,7 @@ class Component extends DCLogic {
         color: t.tone === 'good' ? UP : (t.tone === 'bad' ? DN : NEU),
         note: relSid[t.id] && relSid[t.id].landed === false ? 'A new figure came out today at ' + F.time(new Date(relSid[t.id].at).getTime() / 1000) + ' ' + window.TZL + '; FRED hasn\'t posted it yet, so this is the prior release.' : (t.note || ''),
         hasNote: !!(t.note || (relSid[t.id] && relSid[t.id].landed === false)),
-        overdue: !!t.overdue, overdueTip: t.overdue ? 'The next figure after ' + F.day(t.latestObs) + ' is past its usual release date and has not reached FRED yet.' : '' };
+        overdue: !!t.overdue && !document.documentElement.classList.contains('modern'), lateText: t.overdue && document.documentElement.classList.contains('modern') ? 'A newer figure is due but hasn’t arrived. This one covers ' + String(t.period || '').split(' · ')[0] + '.' : '', overdueTip: t.overdue ? 'The next figure after ' + F.day(t.latestObs) + ' is past its usual release date and has not reached FRED yet.' : '' };
     });
     var yearTicks = [];
     if (obs.length > 1) { var y0 = +obs[0][0].slice(0, 4), y1 = +obs[obs.length - 1][0].slice(0, 4), stp = Math.max(1, Math.ceil((y1 - y0) / 5)); for (var yy = y0; yy <= y1; yy += stp) yearTicks.push(String(yy)); if (yearTicks[yearTicks.length - 1] !== String(y1)) yearTicks.push(String(y1)); }

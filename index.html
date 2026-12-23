@@ -31,8 +31,8 @@
 <script>document.documentElement.className+=' js'</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Nathan Skown","url":"https://nathanskown.dev/"},{"@type":"Person","name":"Nathan Skown","url":"https://nathanskown.dev/about/","sameAs":["https://github.com/nathanskown"]}]}</script>
 <link rel="stylesheet" href="/assets/portfolio.css?v=965de1a4">
-<script src="/assets/appearance.js?v=f157d5ab"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
+<script src="/assets/appearance.js?v=904cd10e"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=6b5088a8">
 </head>
 <body>
 <div id="portfolio">
@@ -77,6 +77,13 @@
 <span class="nk-dim nk-jsonly"><span data-bind="zoneLabel">LOCAL</span> <span data-bind="chiTime">--:--:--</span></span>
 </div>
 </header>
+
+<form class="nk-cmd nk-jsonly" id="homeCmd" autocomplete="off">
+<label class="nk-prompt" for="homeCmdIn">NSKN &gt;</label>
+<input class="nk-input" id="homeCmdIn" type="text" placeholder="TICKER, TEAM, PAGE OR HELP" spellcheck="false" autocapitalize="characters" enterkeyhint="go">
+<button class="nk-go" type="submit">GO</button>
+</form>
+<p class="nk-sr" id="homeCmdSay" role="status"></p>
 
 <div class="nk-main">
 
@@ -210,6 +217,6 @@
 </div>
 
 </div>
-<script data-terminal="/assets/landing.js?v=3fc0ddd0" src="/assets/portfolio.js?v=2e151669"></script>
+<script data-terminal="/assets/landing.js?v=c4f19a14" src="/assets/portfolio.js?v=4d90c97b"></script>
 </body>
 </html>

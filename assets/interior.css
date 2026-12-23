@@ -1356,3 +1356,84 @@ html.modern .crumbs a{display:inline-flex;align-items:center;min-height:44px;pad
  html.modern .t :is(.wire-more a,.t-sub a,.s-note>a:only-child),html.modern :is(.ed .meta a,.more>a,.dc-board a,.note>a,.db-head a){display:inline-flex;align-items:center;min-height:44px}
  html.modern .mx td>a,html.modern .t th>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 }
+
+/* Freshness label: sits right beside or above the figures that stopped updating. */
+html.modern body .t .f-late{color:var(--caution)!important;font-size:var(--fs-sm)!important;line-height:var(--lh-snug)!important;font-weight:600;letter-spacing:0!important}
+html.modern body .t p.f-late{margin:4px 0 10px;padding-left:12px;border-left:3px solid var(--caution)}
+html.modern body .t td .f-late{display:block}
+html.modern body .t .tl .f-late.f-late{color:var(--caution)!important}
+@media(max-width:760px){html.modern body .t .f-heat{flex-wrap:wrap;gap:0 8px}html.modern body .t .f-heat>span:first-child{flex:1 0 auto;max-width:100%}html.modern body .t .f-heat>span:last-child{margin-left:auto}}
+
+/* Team tables on phones: one line per team, the rest of its columns behind a tap. */
+html.modern .s-fold-h{display:flex;justify-content:space-between;padding:0 28px 8px 0;font-size:var(--fs-sm);font-weight:600;color:var(--sub);border-bottom:1px solid var(--edge)}
+html.modern .s-fold details{border-bottom:1px solid var(--hair)}
+html.modern .s-fold summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 0;cursor:pointer;list-style:none;color:var(--ink)}
+html.modern .s-fold summary::-webkit-details-marker{display:none}
+html.modern .s-fold summary::after{content:'';flex:none;width:8px;height:8px;margin:-4px 4px 0;border:solid var(--sub);border-width:0 1.7px 1.7px 0;transform:rotate(45deg);transition:transform .2s var(--ease)}
+html.modern .s-fold details[open]>summary::after{transform:translateY(5px) rotate(225deg)}
+html.modern .s-fold .who{flex:1;min-width:0}
+html.modern .s-fold .who :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.modern .s-fold small{color:var(--sub);font-size:var(--fs-sm)}
+html.modern .s-fold b{font-weight:600}
+html.modern .s-fold .key{font-variant-numeric:tabular-nums;white-space:nowrap}
+html.modern .s-fold dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:4px 0 4px 40px}
+html.modern .s-fold dt{font-size:var(--fs-sm);color:var(--sub);text-transform:none;letter-spacing:0}
+html.modern .s-fold dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+html.modern .s-fold details>a{display:inline-flex;align-items:center;min-height:44px;margin:0 0 8px 40px;font-weight:600;color:var(--accent);text-decoration:none}
+html.modern.motion-off .s-fold summary::after{transition:none}
+@media(prefers-reduced-motion:reduce){html.modern .s-fold summary::after{transition:none}}
+
+/* Daily boards before anyone has posted */
+html.modern .mx .lb-quiet{margin:12px 0;color:var(--sub)}
+html.modern .mx .lb-quiet b,html.modern .mx .lb-was b{color:var(--ink)}
+html.modern .mx .lb-was{margin:16px 0 4px;font-size:var(--fs-sm);font-weight:600;color:var(--sub)}
+
+/* Guess the Track challenge, and the way out of a round */
+html.modern .mx .vs-card{background:var(--accent);border-radius:16px;padding:28px;margin:0 0 16px;color:var(--paper)}
+html.modern .mx .vs-card[hidden]{display:none}
+html.modern .mx .vs-card :is(.dc-title,.dc-desc){color:var(--paper)!important}
+html.modern .mx .vs-card .big{background:var(--paper)!important;color:var(--accent)!important;border-color:var(--paper)!important}
+html.modern .mx .vs-end{margin:20px 0;padding:20px;border-radius:16px;background:var(--wash)}
+html.modern .mx .vs-end[hidden]{display:none}
+html.modern .mx .vs-end h3{margin:0 0 12px;font:630 var(--fs-h2)/var(--lh-tight) var(--sans);letter-spacing:-.03em;color:var(--ink)}
+html.modern .mx .vs-end p{margin:12px 0 0;font-size:var(--fs-sm);color:var(--sub)}
+.vs-bars{display:grid;gap:8px}
+.vs-bars>div{display:grid;grid-template-columns:88px minmax(0,1fr) 64px;gap:12px;align-items:center}
+.vs-bars i{height:12px;border-radius:6px;background:var(--hair);overflow:hidden}
+.vs-bars i b{display:block;height:100%;background:var(--sub);border-radius:6px;transform-origin:left;animation:vs-grow .7s cubic-bezier(.2,.7,.2,1) both}
+.vs-bars>div:first-child b{background:var(--accent)}
+.vs-bars strong{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@keyframes vs-grow{from{transform:scaleX(0)}}
+.motion-off .vs-bars b{animation:none}
+@media(prefers-reduced-motion:reduce){.vs-bars b{animation:none}}
+html.modern .mx .mx-leave{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin:20px 0 0;padding-top:8px;border-top:1px solid var(--hair);font-size:var(--fs-sm);color:var(--sub)}
+html.modern .mx .mx-leave a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--accent)}
+html.modern .mx :is(.vs-card .row,#vsShare,#vsNote)[hidden]{display:none!important}
+html.modern .mx .vs-card>:last-child{margin-bottom:0}
+
+/* Under the hood: the figure moving through its five steps */
+html.modern .tr-rail{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 8px}
+html.modern .tr-rail button{position:relative;min-height:56px;padding:28px 4px 0;font:600 var(--fs-sm)/var(--lh-snug) var(--sans);color:var(--sub);background:none;border:0;cursor:pointer}
+html.modern .tr-rail button::before{content:'';position:absolute;top:6px;left:50%;width:14px;height:14px;margin-left:-7px;box-sizing:border-box;border:2px solid var(--edge);border-radius:50%;background:var(--paper);transition:background .3s,transform .3s var(--ease)}
+html.modern .tr-rail button:is(.done,[aria-current])::before{background:var(--accent);border-color:var(--accent)}
+html.modern .tr-rail button[aria-current]{color:var(--ink)}
+html.modern .tr-rail button[aria-current]::before{transform:scale(1.5)}
+html.modern .tr-line{position:absolute;top:12px;left:10%;right:10%;height:2px;background:var(--hair)}
+html.modern .tr-line i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .9s var(--ease)}
+html.modern .tr-now{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;min-height:84px;padding:16px 20px;margin:0 0 28px;border-radius:16px;background:var(--wash)}
+html.modern .tr-now p{margin:0;flex:1 1 280px;color:var(--sub)}
+html.modern .tr-now p :is(span,b){display:block}
+html.modern .tr-now p b{color:var(--ink);font-size:var(--fs-h3);font-variant-numeric:tabular-nums}
+html.modern .trace li.at{background:var(--wash);box-shadow:-12px 0 var(--wash),12px 0 var(--wash)}
+html.modern.motion-off :is(.tr-line i,.tr-rail button::before){transition:none}
+@media(prefers-reduced-motion:reduce){html.modern :is(.tr-line i,.tr-rail button::before){transition:none!important}}
+/* Work in progress cards: when each project last changed */
+.nk-wip-when{white-space:nowrap}
+html.modern[data-section=career] nav.bar,html.modern body .t .own-chips{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent)}
+html.modern body .t .own-chips{padding-right:0}
+html.modern .tr-now .solid{border:0;cursor:pointer}
+@media(max-width:560px){html.modern .tr-rail button:not([aria-current]) span{clip-path:inset(50%)}html.modern .tr-rail button[aria-current]{overflow:visible;white-space:nowrap}}
+html.modern[data-section=career] nav.bar>*{flex-shrink:0}
+html.modern body .t .t-ph>button{min-width:44px}
+html.modern[data-section=editions] :is(.tabs button,.ed-h h2){text-transform:none;letter-spacing:0}
+html.modern[data-section=editions] .ed>.pb{padding:16px 20px}

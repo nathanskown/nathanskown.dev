@@ -32,15 +32,15 @@
     document.body.appendChild(box);
     document.body.classList.add('has-tape');
     var btn = box.querySelector('button'), paused = false;
-    try { paused = localStorage.getItem('nskn.tape.paused') === '1'; } catch (e) {}
+    paused = NSKN.motion.paused('nskn.tape.paused');
     var setPaused = function (v) {
       paused = v; box.classList.toggle('is-paused', v);
       btn.setAttribute('aria-pressed', String(v)); btn.textContent = v ? '▶' : '❚❚';
       btn.setAttribute('aria-label', v ? 'Play the market tape' : 'Pause the market tape'); btn.title = v ? 'Play' : 'Pause';
-      try { localStorage.setItem('nskn.tape.paused', v ? '1' : '0'); } catch (e) {}
     };
     setPaused(paused);
-    btn.addEventListener('click', function () { setPaused(!paused); });
+    btn.addEventListener('click', function () { NSKN.motion.set(!paused); });
+    NSKN.motion.on(setPaused);
 
     var dir = function (v) { return v > 0 ? 'u' : (v < 0 ? 'd' : 's'); };
     var arrow = function (v) { return v > 0 ? '▲' : (v < 0 ? '▼' : '■'); };

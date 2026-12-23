@@ -578,7 +578,7 @@ class Component extends DCLogic {
       liveTag: 'DELAYED QUOTES',
       subtitle: D.updated ? 'Updated ' + tm(D.updated) + ' ' + window.TZL + ' · rebuilt with each market-hours refresh' : st.err ? 'The digest could not be loaded right now' : 'Loading…',
       // one freshness wording site-wide: the snapshot time, and where the minute-by-minute prices are (audit 9:45 M2)
-      dataBand: 'DATA BELOW · SNAPSHOT ' + (D.updated ? F.day(D.updated).toUpperCase() + ' ' + F.time(D.updated) + ' ' + window.TZL : '—') + ' · PRICES DELAYED ~15 MIN · LIVE PRICES ON THE DASHBOARD',
+      dataBand: document.documentElement.classList.contains('modern') ? 'Figures below are from ' + (D.updated ? F.day(D.updated) + ' ' + F.time(D.updated) + ' ' + window.TZL : '—') + ', delayed about 15 minutes. The dashboard has the latest prices.' : 'DATA BELOW · SNAPSHOT ' + (D.updated ? F.day(D.updated).toUpperCase() + ' ' + F.time(D.updated) + ' ' + window.TZL : '—') + ' · PRICES DELAYED ~15 MIN · LIVE PRICES ON THE DASHBOARD',
       missing: !!st.err && !D.updated,
       top5: D.top || [],
       hasExt: extRows.length > 0, extRows: extRows, extTitle: X && X.kind === 'pre' ? 'Pre-Market Movers' : 'After-Hours Movers',
@@ -602,7 +602,7 @@ class Component extends DCLogic {
       lvlReads: (D.auto || {}).levels || [],
       today: (D.reportingToday || []).map(function (e) {
         var done = e.status === 'pending' || F.reportPassed(e.date || nyToday, e.when);
-        return { t: e.sym, n: e.name, when: done ? 'Reported · results pending' : (e.when === 'BMO' || e.when === 'AMC' ? e.when : 'Time not given'), est: e.est === null || e.est === undefined ? '—' : money(e.est) };
+        return { t: e.sym, n: e.name, when: done ? 'Reported · results pending' : (e.when === 'BMO' || e.when === 'AMC' ? (document.documentElement.classList.contains('modern') ? (e.when === 'BMO' ? 'Before the open' : 'After the close') : e.when) : 'Time not given'), est: e.est === null || e.est === undefined ? '—' : money(e.est) };
       }),
       noTodayText: D.earnFeed && D.earnFeed.ok === false ? 'Today’s reporting schedule is unavailable.' : 'No S&P 500 reports scheduled today.',
       noToday: !!D.updated && !(D.reportingToday || []).length,

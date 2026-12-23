@@ -24,12 +24,12 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="/music/assets/music.css?v=a4fc5b87">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
-<script src="/assets/appearance.js?v=f157d5ab"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
+<link rel="stylesheet" href="/assets/interior.css?v=8173877f">
+<script src="/assets/appearance.js?v=904cd10e"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=6b5088a8">
 </head>
 <body>
-<script src="/assets/interior.js?v=124f1c62"></script>
+<script src="/assets/interior.js?v=572c918d"></script>
 <div class="mx">
   <header id="chrome"></header>
   <main class="wrap" id="main">
@@ -64,7 +64,7 @@
 </div>
 
 <script src="/music/assets/config.js?v=8fc0ad13"></script>
-<script src="/music/assets/common.js?v=f2323d45"></script>
+<script src="/music/assets/common.js?v=be64de7e"></script>
 <script src="/music/assets/credits.js?v=48cf5bbc"></script>
 <script>
 (function () {
@@ -83,8 +83,10 @@
     try {
       const j = await MX.lb.board(game, scope);
       if (mine !== seq) return;
-      $("lbMeta").textContent = scope === "today" ? "Daily challenge for " + j.date + " (US Central calendar day). Top " + j.entries.length + "." : "Best single-day scores ever posted.";
-      $("lbBody").innerHTML = MX.lb.table(j.entries, scope === "alltime", MX.lb.savedName());
+      $("lbMeta").textContent = scope === "today" ? "Daily challenge for " + j.date + " (US Central calendar day). " + (j.entries.length ? "Top " + j.entries.length + "." : "") : "Best single-day scores ever posted.";
+      const body = scope === "today" && !j.entries.length ? await MX.lb.quiet(game) : MX.lb.table(j.entries, scope === "alltime", MX.lb.savedName());
+      if (mine !== seq) return;
+      $("lbBody").innerHTML = body;
     } catch (e) {
       if (mine !== seq) return;
       $("lbBody").innerHTML = '<p class="hint"><span class="bad">' + MX.esc(MX.lb.message(e.code)) + "</span></p>";

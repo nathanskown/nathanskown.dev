@@ -10,6 +10,7 @@ The owner is not a programmer: explain changes in plain words, one sentence each
   `finance/**/index.html` or `sports/**/index.html`.
 - Home, About, Career, Under the Hood, Status, Editions and `music/` are hand-written HTML.
 - After changing anything in `assets/` or `music/assets/`, run `python3 tools/stamp_assets.py` (build_pages does it for you).
+- After a change to a project under `/wip/` is committed, run `python3 tools/stamp_wip.py`: it writes each card's "Last changed" date from git. Never type one.
 - `data/` is written by GitHub Actions (`pipeline/`, `.github/workflows/`). Don't hand-edit data files. The one
   exception is `data/finance/editorial.json` (see Sources).
 - Anything that shouldn't be served as a public file goes in `.assetsignore`.
@@ -23,6 +24,12 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 - Modern pages use DM Sans, small labels included (13px, sentence case). IBM Plex Mono is for figures only. Source Serif 4 italic appears in exactly two places: "Skown" on the homepage and "The seat in between" on Career. Never in other headings.
 - Structure comes from a heading and a thin rule, not boxes inside boxes. Corners are 8px (controls), 16px (cards) or a full pill. Sentence case, not capitals, in Light and Dark.
 - Shared pieces: `NSKN.footer` and `NSKN.icon` (`assets/appearance.js`), the search and section bar (`assets/interior.js`), arrows from `assets/fonts/nskn-icons.ttf` (made by `tools/make_icon_font.py`). Reuse them.
+- Search in Light and Dark is one window (`assets/search.js`, opened by `NSKN.search`): stocks, teams, games and pages. Add a new page to `NSKN.pages` in `assets/appearance.js`; Classic's command line and HELP read the same list. In Classic an exact ticker wins over a page name, and `GO` forces the page.
+- Motion has one setting, `NSKN.motion` (`nskn.pause`). Every pause button sets it and everything that moves listens to it. Never add a separate one.
+- When a feed is late, the note goes beside the figure (`.f-late`), with the date of the figures. A new page or job also goes in the `MAP` list in `status/index.html`, which shows the pages each feed supplies.
+- Wide team tables fold into tap-to-open rows on phones (`.s-fold` in `Tool.dc.html`).
+- The game card on `/music/` (`music/assets/game-card.js`) only reads each game's own save. Never write to one from there, and never add scores from different games together.
+- A "Challenge a friend" link holds the songs and the sender's score after the `#`, nothing about the person. Practice rounds only.
 - Wording or markup that differs by theme uses `modern-only` / `classic-only`, or `{{modern}}` / `{{classic}}` in the `.dc.html` designs. A page's modern layout never changes Classic.
 - On a phone (375x812) the main thing comes early: Markets and Company charts by 550px, the first Sports game by 500px (550px on the All sports landing view, which carries the owner's digest sign-up banner; it shows nowhere else in Sports), the first Games Play button by 600px, the Career rings by 450px.
 - Homepage knot, Markets skyline (`assets/market-skyline.js`, decorative and never tied to prices) and Sports ball (`assets/sports-orbit.js`) are the owner's chosen graphics.
@@ -98,9 +105,10 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 ## Data sources
 - **Every number on a page is read from a file in `data/` or an `/api/` call when the page loads.** No numbers typed
   into HTML or JS, not even as "fallback" starting values.
-  - Two exceptions. Written editorial (`data/finance/editorial.json`): hand-typed numbers are allowed there only
+  - Three exceptions. Written editorial (`data/finance/editorial.json`): hand-typed numbers are allowed there only
     with a source link beside them and the date it was written shown on the page. The study tool (`/study/`): practice
-    questions use made-up company figures, and every study page says they are fictional (see Study tool).
+    questions use made-up company figures, and every study page says they are fictional (see Study tool). The ownership
+    example on Career (`#case`): one made-up company, labeled as made up above the figures. Never base it on a client or a real company.
 - Approved sources: SEC EDGAR, FRED, Yahoo Finance, U.S. Treasury, Nasdaq, Kalshi, iShares, Wikipedia (index lists),
   ESPN public API, MLB Stats API, NHL API (api-web.nhle.com, api.nhle.com), MoneyPuck, nflverse, CollegeFootballData, The Odds API, SportsGameOdds,
   Deezer, Last.fm, MusicBrainz, Federal Reserve, CNBC, MarketWatch, PR Newswire (headlines),

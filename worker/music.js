@@ -161,7 +161,9 @@ export class MusicBoard extends DurableObject {
 
   /* ---------- leaderboard reads ---------- */
   async board(game, scope) {
-    const date = chicagoDate();
+    // yesterday: noon UTC of today's date, less a day, so clock changes can't skip or repeat one
+    const today = chicagoDate();
+    const date = scope === "yesterday" ? new Date(Date.parse(today + "T12:00:00Z") - 86400000).toISOString().slice(0, 10) : today;
     const list = await this.list(scope === "alltime" ? "a:" + game : "d:" + game + ":" + date);
     return { date, scope, entries: list.slice(0, SHOW_TOP).map(publicEntry) };
   }
@@ -424,7 +426,8 @@ export async function handleMusic(request, env) {
 
   if (url.pathname === "/api/music/board" && request.method === "GET") {
     const game = url.searchParams.get("game");
-    const scope = url.searchParams.get("scope") === "alltime" ? "alltime" : "today";
+    const asked = url.searchParams.get("scope");
+    const scope = asked === "alltime" || asked === "yesterday" ? asked : "today";
     if (!GAMES.includes(game)) return json({ error: "bad_game" }, 400);
     return json(await stub.board(game, scope), 200, { "cache-control": "public, max-age=15" });
   }

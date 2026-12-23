@@ -338,6 +338,50 @@
     }
   };
 
+  /* Nobody has posted yet today: say so, then show yesterday's real top three (under yesterday's date) and your own best. */
+  MX.lb.quiet = async function (game) {
+    if (!document.documentElement.classList.contains("modern")) return MX.lb.table([], false, "");
+    let y = null;
+    try { y = await MX.lb.board(game, "yesterday"); } catch (e) { /* the note below still stands on its own */ }
+    const g = MX.stats.get(game), name = game === "track" ? "Guess the Track" : "Guess the Artist", t = MX.stats.dailyToday(game);
+    let html = '<p class="lb-quiet"><b>No scores yet today.</b> ' + (t ? "You scored " + t.dailyScore + " / " + t.dailyMax + " on today's daily." : 'Play the daily to put up the first one.') + "</p>";
+    if (y && y.scope === "yesterday" && y.entries && y.entries.length) html += '<p class="lb-was">Yesterday’s top scores, ' + MX.esc(MX.lb.day(y.date)) + "</p>" + MX.lb.table(y.entries.slice(0, 3), false, MX.lb.savedName());
+    if (g && g.bestMax) html += '<p class="lb-was">Your best round of ' + name + " in this browser: <b>" + g.best + " / " + g.bestMax + "</b></p>";
+    return html;
+  };
+
+  /* A picture of a finished round to send or save. Score and marks only: never the songs, so a daily stays unspoiled. */
+  MX.roundCard = async function (c, msgEl) {
+    const W = 1200, H = 630, cv = document.createElement("canvas"), x = cv.getContext("2d");
+    cv.width = W; cv.height = H;
+    const css = getComputedStyle(document.documentElement), v = (n, d) => css.getPropertyValue(n).trim() || d;
+    try { await Promise.all(["630 88px 'DM Sans'", "600 32px 'DM Sans'"].map(f => document.fonts.load(f))); } catch (e) { /* system font instead */ }
+    const font = (w, s) => { x.font = w + " " + s + "px 'DM Sans', system-ui, sans-serif"; };
+    x.fillStyle = v("--paper", "#faf9f5"); x.fillRect(0, 0, W, H);
+    x.fillStyle = v("--accent", "#5035c7"); x.fillRect(0, 0, W, 14);
+    x.fillStyle = v("--sub", "#555"); font(600, 32); x.fillText(c.when, 72, 104);
+    x.fillStyle = v("--ink", "#1e1e26"); font(630, 72); x.fillText(c.name, 72, 188);
+    font(630, 190); x.fillText(String(c.score), 66, 400);
+    const w = x.measureText(String(c.score)).width; x.fillStyle = v("--sub", "#555"); font(600, 56); x.fillText("out of " + c.max, 86 + w, 400);
+    c.marks.forEach((m, i) => {
+      const px = 72 + i * 92;
+      x.fillStyle = m ? v("--accent", "#5035c7") : v("--hair", "#ddd");
+      x.beginPath(); x.roundRect(px, 456, 76, 76, 14); x.fill();
+      x.fillStyle = m ? v("--paper", "#fff") : v("--sub", "#555"); font(630, 36); x.textAlign = "center"; x.fillText(m ? "+" + m : "0", px + 38, 507); x.textAlign = "left";
+    });
+    x.fillStyle = v("--sub", "#555"); font(600, 28); x.textAlign = "right"; x.fillText("nathanskown.dev/music", W - 72, 507);
+    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    if (!blob) { msgEl.textContent = "The picture couldn’t be made. Copy the result instead."; return; }
+    const file = new File([blob], "round.png", { type: "image/png" });
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "round.png"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    msgEl.textContent = "Picture saved. It shows your score, not the answers.";
+  };
+
   /* ---------- little equalizer that dances while a clip plays ---------- */
   MX.eq = function (id) {
     const el = MX.$(id);
@@ -368,7 +412,9 @@
       try {
         const j = await MX.lb.board(game, "today");
         if (mine !== seq) return;
-        el.innerHTML = head(j.date) + MX.lb.table((j.entries || []).slice(0, 10), false, MX.lb.savedName());
+        const rows = (j.entries || []).slice(0, 10), body = rows.length ? MX.lb.table(rows, false, MX.lb.savedName()) : await MX.lb.quiet(game);
+        if (mine !== seq) return;
+        el.innerHTML = head(j.date) + body;
       } catch (e) {
         if (mine !== seq) return;
         el.innerHTML = head() + '<p class="hint" style="margin:8px 0 0"><span class="bad">' + MX.esc(MX.lb.message(e.code)) + "</span></p>";
@@ -426,15 +472,15 @@
     document.body.classList.add("has-tape");
     const btn = box.querySelector("button");
     let paused = false;
-    try { paused = localStorage.getItem("nskn.music.tape.paused") === "1"; } catch (e) {}
+    paused = NSKN.motion.paused("nskn.music.tape.paused");
     const setPaused = v => {
       paused = v; box.classList.toggle("is-paused", v);
       btn.setAttribute("aria-pressed", String(v)); btn.textContent = v ? "▶" : "❚❚";
       btn.setAttribute("aria-label", v ? "Play the scrolling scores" : "Pause the scrolling scores"); btn.title = v ? "Play" : "Pause";
-      try { localStorage.setItem("nskn.music.tape.paused", v ? "1" : "0"); } catch (e) {}
     };
     setPaused(paused);
-    btn.addEventListener("click", () => setPaused(!paused));
+    btn.addEventListener("click", () => NSKN.motion.set(!paused));
+    NSKN.motion.on(setPaused);
     const cd = MX.$("mxTapeCd");
     const tick = () => { const c = MX.countdown(); cd.textContent = c; document.querySelectorAll(".mxCd").forEach(x => { x.textContent = c; }); };
     tick(); setInterval(tick, 1000);

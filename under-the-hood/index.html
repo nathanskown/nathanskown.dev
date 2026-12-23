@@ -92,12 +92,12 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
-<script src="/assets/appearance.js?v=f157d5ab"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
+<link rel="stylesheet" href="/assets/interior.css?v=8173877f">
+<script src="/assets/appearance.js?v=904cd10e"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=6b5088a8">
 </head>
 <body>
-<script src="/assets/interior.js?v=124f1c62"></script>
+<script src="/assets/interior.js?v=572c918d"></script>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Games</a><a href="/about/">About</a><a href="/career/">Career</a><span style="flex:1"></span><a href="/status/">Live status ›</a></nav>
 <main id="main">
@@ -107,6 +107,9 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 
 <section class="modern-only trace" aria-labelledby="h-trace">
 <div class="trace-h"><h2 id="h-trace">Follow one number</h2><p id="trName">A reported holding, from filing to page</p></div>
+<div class="tr-rail" id="trRail" role="group" aria-label="Steps this number goes through"><div class="tr-line" aria-hidden="true"><i></i></div>
+<button type="button"><span>Source</span></button><button type="button"><span>Collection</span></button><button type="button"><span>Validation</span></button><button type="button"><span>Calculation</span></button><button type="button"><span>Display</span></button></div>
+<div class="tr-now"><p id="trSay" role="status"></p><button type="button" class="solid" id="trPlay">Follow the number</button></div>
 <ol>
 <li><span class="kicker">01 / Source</span><h3>A public filing</h3><p>Large investment managers report what they own to the SEC every quarter on Form 13F, up to 45 days after the quarter ends.</p><b id="tr0">—</b></li>
 <li><span class="kicker">02 / Collection</span><h3>A scheduled job reads it</h3><p>The job checks for a new quarter, matches each holding to its ticker and adds up managers that file under several names.</p><b id="tr1">—</b></li>
@@ -251,6 +254,26 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     }, function () { $('trName').textContent = 'The example could not be loaded right now.'; });
     get('/data/validation.json').then(function (v) { $('tr2').textContent = fmt(v.checks) + ' checks in the last full run'; }, function () {});
   }
+
+  // Follow one number: the rail moves the figure through its five steps, on Play or a tap on any step
+  if (document.documentElement.classList.contains('modern')) (function () {
+    var rail = $('trRail'), steps = [].slice.call(rail.querySelectorAll('button')), rows = [].slice.call(document.querySelectorAll('.trace li')), play = $('trPlay'), timer = null, at = -1;
+    var show = function (i) {
+      at = i; rail.style.setProperty('--p', i / (steps.length - 1));
+      steps.forEach(function (b, k) { b.classList.toggle('done', k < i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      rows.forEach(function (r, k) { r.classList.toggle('at', k === i); });
+      var v = $('tr' + i).textContent;
+      $('trSay').innerHTML = '<span>Step ' + (i + 1) + ' of 5. ' + esc(rows[i].querySelector('h3').textContent) + '.</span><b>' + (v === '—' ? 'This figure could not be loaded right now.' : esc(v)) + '</b>';
+    };
+    var stop = function () { clearInterval(timer); timer = null; play.textContent = at === 4 ? 'Follow it again' : 'Follow the number'; };
+    steps.forEach(function (b, i) { b.onclick = function () { stop(); show(i); play.textContent = 'Follow the number'; }; });
+    play.onclick = function () {
+      if (timer) { stop(); return; }
+      show(0); play.textContent = 'Stop';
+      timer = setInterval(function () { show(at + 1); if (at === 4) stop(); }, 1900);
+    };
+    $('trSay').textContent = 'Press the button, or pick a step.';
+  })();
 
   // average miss off the final margin, per league: points, goals and runs can't share one number
   var UNIT = { nfl: 'pts', ncaaf: 'pts', nba: 'pts', ncaab: 'pts', nhl: 'goals', ncaah: 'goals', mlb: 'runs' };

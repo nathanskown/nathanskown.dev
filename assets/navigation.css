@@ -61,18 +61,14 @@ html.modern :is(#masthead>a[aria-label],#portfolio .mark) svg{width:34px;height:
 [data-more~=left]{--fade-l:24px}
 [data-more~=right]{--fade-r:24px}
 #section-bar{box-sizing:border-box;width:var(--measure);min-height:76px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px 32px;border-bottom:1px solid var(--edge);font:550 14px/var(--lh-body) var(--sans);color:var(--ink);position:relative;z-index:60}
-#section-bar [role=search]{flex:0 1 370px;min-width:220px}
-#section-bar .find{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;padding:0 16px;background:var(--sheet);border:1px solid var(--edge);border-radius:8px;color:var(--sub);transition:border-color .16s;margin:0;cursor:text}
-#section-bar .find:is(:hover,:focus-within){border-color:var(--ink)}
-#section-bar .find input{all:unset;flex:1;min-width:0;font:400 16px/var(--lh-body) var(--sans);color:var(--ink);letter-spacing:0;text-transform:none;text-shadow:none;height:42px;box-shadow:none}
-#section-bar .find input::placeholder{color:var(--sub);opacity:1}
-#section-bar .find input::-webkit-search-cancel-button,#section-bar .find input::-webkit-calendar-picker-indicator{display:none!important}
-#section-bar .find:focus-within{outline:3px solid var(--accent);outline-offset:2px}
-#section-bar .find input:focus-visible{outline:none!important}
+#section-bar .find{display:flex;align-items:center;white-space:nowrap;cursor:pointer;transition:border-color .16s;flex:0 1 370px;min-width:220px;gap:10px;height:44px;box-sizing:border-box;padding:0 12px 0 16px;background:var(--sheet);border:1px solid var(--edge);border-radius:8px;color:var(--sub);font-weight:400;font-size:var(--fs-md,15px)}
+#section-bar .find:hover{border-color:var(--ink);color:var(--ink)}
+#section-bar .find span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+#section-bar .find .icon{transform:none}
 #section-bar .pages{display:contents}
 #section-bar nav,#section-more{display:flex;align-items:center;gap:clamp(14px,1.7vw,24px)}
-#section-bar :is(a,button){display:flex;align-items:center;gap:4px;min-height:44px;color:var(--ink);text-decoration:none;white-space:nowrap;font:inherit;background:none;border:0;padding:0;cursor:pointer;transition:color .16s}
-#section-bar :is(a,button):hover{color:var(--accent)}
+#section-bar :is(a,button:not(.find)){display:flex;align-items:center;gap:4px;min-height:44px;color:var(--ink);text-decoration:none;white-space:nowrap;font:inherit;background:none;border:0;padding:0;cursor:pointer;transition:color .16s}
+#section-bar :is(a,button:not(.find)):hover{color:var(--accent)}
 #section-bar a[aria-current]{color:var(--accent);font-weight:700;box-shadow:inset 0 -2px var(--accent)}
 #section-bar button .icon{transition:transform .16s}
 #section-bar button[aria-expanded=true] .icon{transform:rotate(180deg)}
@@ -136,4 +132,48 @@ html.modern #appearance summary:focus-visible{border-radius:999px}
  html.modern :is(#masthead,#portfolio header){height:56px}
  #appearance>div,#section-navigation button[aria-expanded=true]+#site-links{max-height:70vh;overflow:auto}
 }
+html.modern #site-search{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;background:none;border:0;border-radius:999px;color:var(--ink);cursor:pointer;transition:background-color .16s}
+html.modern #site-search:hover{background:var(--wash)}
+html.modern #site-search:focus-visible{outline:3px solid var(--accent)!important;outline-offset:0}
+@media(max-width:430px){#appearance summary{font-size:0;gap:0;padding:0 12px}}
+/* Site search (assets/search.js) */
+#find-box{box-sizing:border-box;width:min(640px,calc(100vw - 24px));max-width:none;max-height:min(620px,76dvh);margin:10dvh auto auto;padding:0;border:1px solid var(--edge);border-radius:16px;background:var(--sheet);color:var(--ink);box-shadow:0 24px 64px #00000033;font:400 var(--fs-md,15px)/var(--lh-body) var(--sans);overflow:hidden;text-shadow:none;letter-spacing:0}
+#find-box[open]{display:flex;flex-direction:column;animation:find-in .18s var(--ease)}
+#find-box::backdrop{background:#0b0f1266}
+@keyframes find-in{from{opacity:0;transform:translateY(-8px)}}
+#find-box .top{display:flex;align-items:center;gap:12px;padding:0 8px 0 20px;border-bottom:1px solid var(--edge);color:var(--sub);flex:none}
+#find-box input{all:unset;flex:1;min-width:0;height:60px;font:400 18px/var(--lh-body) var(--sans);color:var(--ink)}
+html.modern #find-box input{outline:none!important}
+#find-box input::placeholder{color:var(--sub);opacity:1}
+#find-box input::-webkit-search-cancel-button{display:none}
+#find-box .top button{min-width:44px;height:44px;padding:0 12px;background:none;border:0;border-radius:8px;font:550 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--sub);cursor:pointer}
+#find-box .top button:hover{background:var(--wash);color:var(--ink)}
+#find-box .top:focus-within{box-shadow:inset 0 -2px var(--accent)}
+#find-box button:focus-visible{outline:3px solid var(--accent)}
+#find-box .list{overflow:auto;padding:8px;overscroll-behavior:contain}
+#find-box h3{font:600 var(--fs-sm,13px)/var(--lh-body) var(--sans);color:var(--sub);margin:0;padding:10px 12px 4px;letter-spacing:0;text-transform:none}
+#find-box [role=option]{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 12px;box-sizing:border-box;border-radius:8px;color:var(--ink);text-decoration:none;cursor:pointer}
+#find-box [role=option][aria-selected=true]{background:var(--wash);box-shadow:inset 3px 0 var(--accent)}
+#find-box [role=option] b{font-weight:600}
+#find-box [role=option] mark{background:none;color:var(--accent);font-weight:inherit}
+#find-box [role=option] .main{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#find-box [role=option] small{color:var(--sub);font-size:var(--fs-sm,13px);flex:none}
+#find-box [role=option] .sym{flex:0 0 64px;font-weight:600;overflow-wrap:anywhere;line-height:var(--lh-snug)}
+#find-box [role=option] img{width:24px;height:24px;object-fit:contain;flex:none}
+#find-box .say{margin:0;padding:12px;color:var(--sub)}
+#find-box .keys{display:flex;gap:16px;padding:10px 20px;border-top:1px solid var(--hair);color:var(--sub);font-size:var(--fs-sm,13px);flex:none}
+html.modern kbd{font:500 var(--fs-xs,12px)/1.6 var(--sans);color:var(--sub);border:1px solid var(--hair);border-radius:4px;padding:0 6px;background:var(--paper)}
+@media(max-width:760px){#find-box{margin-top:12px;max-height:calc(100dvh - 24px)}#find-box .keys,#section-bar .find kbd{display:none}}
+@media(prefers-reduced-motion:reduce){#find-box[open]{animation:none}}
+.motion-off #find-box[open]{animation:none}
 @media print{#classic-tools,#masthead,#appearance,#section-bar,#site-footer{display:none!important}}
+html.modern #section-more>button{text-transform:none!important;letter-spacing:0!important}
+/* Commands window (Classic only) */
+#cmd-help{max-width:560px;width:calc(100% - 32px);max-height:80vh;overflow:auto;padding:16px;background:#000;color:#cfe;border:1px solid currentColor;font:14px/1.5 'IBM Plex Mono','IBM Plex Mono Fallback',monospace}
+#cmd-help::backdrop{background:#000b}
+#cmd-help h2{margin:0;font-size:16px;letter-spacing:.08em}
+#cmd-help ul{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+#cmd-help a{display:flex;align-items:center;min-height:44px;color:inherit}
+#cmd-help button{min-height:44px;padding:0 16px;font:inherit;color:#000;background:#cfe;border:0;cursor:pointer}
+#cmd-help :focus-visible{outline:2px solid #fff;outline-offset:2px}
+html.modern #section-bar .find kbd{line-height:var(--lh-body)}

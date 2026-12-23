@@ -24,12 +24,12 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="/music/assets/music.css?v=a4fc5b87">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
-<script src="/assets/appearance.js?v=f157d5ab"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
+<link rel="stylesheet" href="/assets/interior.css?v=8173877f">
+<script src="/assets/appearance.js?v=904cd10e"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=6b5088a8">
 </head>
 <body>
-<script src="/assets/interior.js?v=124f1c62"></script>
+<script src="/assets/interior.js?v=572c918d"></script>
 <div class="mx">
   <header id="chrome"></header>
   <main class="wrap" id="main">
@@ -47,6 +47,11 @@
 
   <!-- SETUP -->
   <section id="setup">
+    <div class="vs-card modern-only" id="vsCard" hidden>
+      <h2 class="dc-title" id="vsT">A friend challenged you</h2>
+      <p class="dc-desc" id="vsD"></p>
+      <div class="row"><button class="primary big" id="vsBtn">Play the challenge</button></div>
+    </div>
     <div class="daily-card">
       <div class="dc-top"><span class="dc-tag">DAILY</span><span class="dim">New one every day at midnight Chicago time</span></div>
       <h2 class="dc-title">Daily Challenge</h2>
@@ -122,6 +127,7 @@
       </div>
       <button class="primary" id="nextBtn">NEXT ▶</button>
     </div>
+    <p class="mx-leave modern-only"><a href="/music/">← Back to Games</a><span>Leaving ends this round. Your best finished rounds stay saved in this browser.</span></p>
   </section>
 
   <!-- SUMMARY -->
@@ -137,11 +143,15 @@
       <thead><tr><th scope="col">#</th><th scope="col">TRACK</th><th scope="col">ARTIST</th><th scope="col">YR</th><th scope="col" class="n">PTS</th></tr></thead>
       <tbody id="fRows"></tbody>
     </table>
+    <div class="vs-end modern-only" id="vsEnd" role="status" hidden></div>
     <pre class="share" id="shareTxt"></pre>
     <div class="row" style="margin-top:10px">
       <button class="primary" id="copyBtn">COPY RESULT</button>
+      <button id="picBtn" class="modern-only">Save as a picture</button>
       <button id="againBtn">NEW ROUND</button>
+      <button id="vsShare" class="modern-only" hidden>Challenge a friend</button>
     </div>
+    <p class="hint modern-only" id="vsNote" hidden>The link carries these songs and your score, and nothing about you. Your friend sees your score only after they finish.</p>
     <div class="msg" id="copyMsg"></div>
     <div id="lbBox" class="lbbox hidden">
       <div class="lbhead">POST TO TODAY'S LEADERBOARD</div>
@@ -158,7 +168,7 @@
 </div>
 
 <script src="/music/assets/config.js?v=8fc0ad13"></script>
-<script src="/music/assets/common.js?v=f2323d45"></script>
+<script src="/music/assets/common.js?v=be64de7e"></script>
 <script src="/music/assets/variety.js?v=10a04f25"></script>
 <script src="/music/assets/credits.js?v=48cf5bbc"></script>
 <script src="/music/data/tracks.js"></script>
@@ -211,6 +221,7 @@
     ], () => poolNote());
     FILTER_SHOWN = { f: famShown, d: decShown };
     poolNote();
+    readChallenge();
   }
   let FILTER = null, FILTER_SHOWN = { f: new Set(), d: new Set() };
   function poolNote() {
@@ -250,6 +261,54 @@
           score: 0, results: [], daily: false, remote: false, stage: 0, done: false, cur: null };
     openGame(false);
     nextSong();
+  }
+
+  /* ---------------- challenge a friend (practice rounds only: the server holds the daily's answers) ----------------
+     The link's # part carries the song ids and the sender's score. Browsers don't send that part to the server. */
+  let VS = null;
+  const songId = s => MX.hashStr(songKey(s)).toString(36);   // from the title and artist, so adding songs to the list never changes old links
+  const vsMax = n => n * POINTS[0];
+  function readChallenge() {
+    VS = null; $("vsCard").hidden = true;
+    if (!document.documentElement.classList.contains("modern") || !/^#vs=/.test(location.hash)) return;
+    const m = /^#vs=([a-z0-9_-]{1,24}(?:\.[a-z0-9_-]{1,24}){0,9})~(\d{1,2})$/i.exec(location.hash);
+    const ids = m ? [...new Set(m[1].split("."))] : [], byId = new Map(POOL.map(s => [songId(s), s]));
+    const songs = ids.map(id => byId.get(id)).filter(Boolean), score = m ? +m[2] : -1;
+    $("vsCard").hidden = false;
+    if (!m || score > vsMax(ids.length) || songs.length < ids.length) {
+      $("vsT").textContent = "This challenge can’t be opened";
+      $("vsD").textContent = m && songs.length < ids.length ? "One or more of its songs are no longer in the game. Play a round below and send a new one." : "The link looks incomplete. Ask your friend to send it again, or play a round below.";
+      $("vsBtn").parentNode.hidden = true;
+      return;
+    }
+    $("vsBtn").parentNode.hidden = false;
+    VS = { songs, score };
+    $("vsT").textContent = "A friend challenged you";
+    $("vsD").textContent = "You’ll hear the same " + songs.length + (songs.length === 1 ? " song" : " songs") + " in the same order. Their score stays hidden until you finish.";
+  }
+  function startChallenge() {
+    if (!VS) return;
+    S = { pool: VS.songs.slice(), p: 0, n: 0, total: VS.songs.length, score: 0, results: [], daily: false, remote: false, stage: 0, done: false, cur: null, vs: VS };
+    openGame(false);
+    nextSong();
+  }
+  function endChallenge() {
+    const end = $("vsEnd"), can = !S.remote && document.documentElement.classList.contains("modern");
+    end.hidden = !S.vs; $("vsShare").hidden = $("vsNote").hidden = !can;
+    if (!S.vs) return;
+    const short = S.vs.songs.length - S.results.length, a = S.score, b = S.vs.score;
+    end.innerHTML = "<h3>" + (short ? "Not a full match-up" : a > b ? "You win" : a < b ? "Your friend wins" : "It’s a tie") + "</h3>" +
+      '<div class="vs-bars">' + [["You", a, S.results.length], ["Your friend", b, S.vs.songs.length]].map(x => '<div><span>' + x[0] + "</span><i><b style=\"width:" + (x[1] / vsMax(S.vs.songs.length) * 100) + '%"></b></i><strong>' + x[1] + " / " + vsMax(x[2]) + "</strong></div>").join("") + "</div>" +
+      "<p>" + (short ? "Not every song would load, so you had fewer points to win. " : "") + "Your friend’s score came from their link. It isn’t checked.</p>";
+  }
+  async function sendChallenge() {
+    const url = location.origin + "/music/track/#vs=" + S.results.map(r => songId(r.song)).join(".") + "~" + S.score;
+    const text = "Can you beat me at Guess the Track? Same " + S.results.length + " songs.";
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(text + " " + url); $("copyMsg").textContent = "Challenge link copied. Paste it to a friend."; }
+    catch (e) { $("shareTxt").textContent = text + "\n" + url; $("copyMsg").textContent = "Couldn’t reach the clipboard. Select the link above and copy it."; }
   }
 
   const errText = e => '<span class="bad">' + MX.esc(MX.lb.message(e && e.code)) + "</span>";
@@ -469,6 +528,7 @@
     $("shareTxt").textContent = "GUESS.TRACK " + (S.daily ? MX.todayKey() + " (daily)" : "") + "\n" + grid + "\n" +
       S.score + "/" + (R.length * POINTS[0]) + "  nathanskown.dev";
     $("copyMsg").textContent = "";
+    endChallenge();
     MX.stats.record("track", S.score, R.length * POINTS[0], S.daily);
     setupBoard("track", S.score, R.length * POINTS[0]);
   }
@@ -501,6 +561,9 @@
   /* ---------------- wiring ---------------- */
   const ac = MX.Autocomplete($("guessIn"), $("sugg"), q => src.suggest(q), { onEnter: submitGuess });
   $("startBtn").onclick = () => startRound();
+  $("vsBtn").onclick = startChallenge;
+  $("vsShare").onclick = sendChallenge;
+  addEventListener("hashchange", () => { if (!$("setup").classList.contains("hidden")) readChallenge(); });
   const DAYBOARD = MX.dailyBoard("dayBoard", "track");
   $("dailyBtn").onclick = startDaily;
   $("playBtn").onclick = playClip;
@@ -527,6 +590,7 @@
   $("nextBtn").onclick = next;
   $("againBtn").onclick = () => { document.body.classList.remove("in-game"); $("summary").classList.add("hidden"); $("setup").classList.remove("hidden"); dailyNote(); DAYBOARD.refresh(); };
   $("copyBtn").onclick = () => MX.copyText($("shareTxt").textContent, $("copyMsg"));
+  $("picBtn").onclick = () => MX.roundCard({ name: "Guess the Track", when: S.daily ? "Daily challenge, " + MX.lb.day(MX.todayKey()) : "Practice round", score: S.score, max: S.results.length * POINTS[0], marks: S.results.map(r => r.pts) }, $("copyMsg"));
   $("rLink").addEventListener("click", e => { if ($("rLink").getAttribute("href") === "#") e.preventDefault(); });
 
   init();

@@ -424,7 +424,7 @@
   function armScrollers(root) {
     focusScrollers(root);
     // rows of filters and tabs: fade an edge while more is hidden past it
-    if (modern) root.querySelectorAll('.s-seg, nav[aria-label=Leagues]').forEach(NSKN.edges);
+    if (modern) root.querySelectorAll('.s-seg, .own-chips, nav[aria-label=Leagues]').forEach(NSKN.edges);
     if (scrollArmed) return;
     scrollArmed = true;
     [400, 1500].forEach(function (ms) { setTimeout(function () { focusScrollers(document); }, ms); });
@@ -480,6 +480,9 @@
     var q = input.value.trim().toUpperCase();
     if (!q) return;
     var compact = q.replace(/[\s-]+/g, '');
+    if (/^(HELP|COMMANDS|\?)$/.test(q)) { input.value = ''; NSKN.help(input); return; }
+    var word = NSKN.page(q);
+    if (/^(GO|OPEN) |^\//.test(q)) { if (word) location.href = word; else notFound(); return; }   // "GO IR": a page, even if the word is also a ticker
     if (CMDS[compact]) { location.href = CMDS[compact]; return; }
     var go = function (sym) { location.href = (window.DC_DEFAULT_URL || QUOTE_URL) + encodeURIComponent(sym); };
     var symLike = /^[A-Z0-9^][A-Z0-9.\-=^]{0,11}$/.test(q), sym = q.replace(/\./g, '-');
@@ -487,17 +490,19 @@
     var page = window.DC_LOOKUP ? window.DC_LOOKUP(q) : Promise.resolve(null);
     page.then(function (href) {
       if (href) { location.href = href; return; }
+      if (window.DC_SPORTS && word) { location.href = word; return; }
       if (window.DC_SPORTS && q.length > 5) { notFound(); return; }   // a long word on a sports page is not a ticker
       tickerLookup();
     }, tickerLookup);
     function notFound() { input.value = ''; input.placeholder = '"' + q + '" NOT FOUND · TRY A TEAM, PAGE OR HELP'; }
     function tickerLookup() { tickers().then(function (T) {
       if (T.bySym[sym]) { go(sym); return; }                 // exact US ticker
+      if (word) { location.href = word; return; }            // a page name
       var m = q.length > 2 ? matches(T, q, 1)[0] : null;      // company name
       if (m && (m[0] === sym || m[1].toUpperCase().indexOf(q) >= 0)) { go(m[0]); return; }
       if (symLike) { go(sym); return; }                      // index, ETF or other symbol Yahoo may know
       input.value = '';
-      input.placeholder = '"' + q + '" NOT FOUND · TRY A TICKER OR COMPANY NAME';
+      input.placeholder = '"' + q + '" NOT FOUND · TRY A TICKER, COMPANY, PAGE OR HELP';
     }); }
   }
   /* type-ahead: suggestions from the SEC list in a native datalist */

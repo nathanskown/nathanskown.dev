@@ -66,10 +66,15 @@
 <div class="t-ph"><h2>{{luck.title}}</h2><span class="dim">{{luck.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{luck.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{luck.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{luck.title}}</caption>
+<sc-if value="{{fold}}" hint-placeholder-val="{{false}}"><div class="s-fold">
+<div class="s-fold-h" aria-hidden="true"><span>Team</span><span>{{luck.fk}}</span></div>
+<sc-for list="{{luck.folds}}" as="r" hint-placeholder-count="10"><details><summary><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{luck.fk}}: </span>{{r.key}}</b></summary>
+<dl><sc-for list="{{r.more}}" as="c" hint-placeholder-count="4"><div><dt>{{c.k}}</dt><dd style="{{c.st}}">{{c.v}}</dd></div></sc-for></dl><a href="{{r.href}}">Team page →</a></details></sc-for>
+</div></sc-if>
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{luck.title}}</caption>
 <thead><tr><th scope="col">Team</th><th scope="col">Record</th><th scope="col">Margin / game</th><th scope="col">Wins the margin predicts</th><th scope="col">Luck (wins)</th><th scope="col">Record rank</th><th scope="col">House rank</th></tr></thead>
 <tbody><sc-for list="{{luck.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><td>{{r.rec}}</td><td>{{r.mov}}</td><td>{{r.xw}}</td><td style="{{r.luckSt}}">{{r.luck}}</td><td>{{r.recRank}}</td><td>{{r.rank}}</td></tr></sc-for></tbody>
-</table></div>
+</table></div></sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{luck.note}}</p>
 </div>
 </section>
@@ -80,10 +85,15 @@
 <div class="t-ph"><h2>{{sos.title}}</h2><span class="dim">{{sos.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{sos.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{sos.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{sos.title}}</caption>
+<sc-if value="{{fold}}" hint-placeholder-val="{{false}}"><div class="s-fold">
+<div class="s-fold-h" aria-hidden="true"><span>Team</span><span>{{sos.fk}}</span></div>
+<sc-for list="{{sos.folds}}" as="r" hint-placeholder-count="10"><details><summary><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{sos.fk}}: </span>{{r.key}}</b></summary>
+<dl><sc-for list="{{r.more}}" as="c" hint-placeholder-count="4"><div><dt>{{c.k}}</dt><dd style="{{c.st}}">{{c.v}}</dd></div></sc-for></dl><a href="{{r.href}}">Team page →</a></details></sc-for>
+</div></sc-if>
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{sos.title}}</caption>
 <thead><tr><th scope="col">Team</th><th scope="col">Rating</th><th scope="col">Played: avg opponent</th><th scope="col">Rank</th><sc-if value="{{sos.hasRem}}" hint-placeholder-val="{{true}}"><th scope="col">Remaining: avg opponent</th><th scope="col">Rank</th><th scope="col">Games left (home)</th></sc-if></tr></thead>
 <tbody><sc-for list="{{sos.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><td style="{{r.ratingSt}}">{{r.rating}}</td><td style="{{r.sosSt}}">{{r.sos}}</td><td>{{r.sosRank}}</td><sc-if value="{{sos.hasRem}}" hint-placeholder-val="{{true}}"><td style="{{r.remSt}}">{{r.rem}}</td><td>{{r.remRank}}</td><td>{{r.left}}</td></sc-if></tr></sc-for></tbody>
-</table></div>
+</table></div></sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{sos.note}}</p>
 </div>
 </section>
@@ -118,10 +128,15 @@
 <div class="t-ph"><h2>{{odds.title}}</h2><span class="dim">{{odds.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{odds.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{odds.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{odds.title}}</caption>
+<sc-if value="{{fold}}" hint-placeholder-val="{{false}}"><div class="s-fold">
+<div class="s-fold-h" aria-hidden="true"><span>Team</span><span>{{odds.fk}}</span></div>
+<sc-for list="{{odds.folds}}" as="r" hint-placeholder-count="10"><details><summary><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{odds.fk}}: </span>{{r.key}}</b></summary>
+<dl><sc-for list="{{r.more}}" as="c" hint-placeholder-count="4"><div><dt>{{c.k}}</dt><dd style="{{c.st}}">{{c.v}}</dd></div></sc-for></dl><a href="{{r.href}}">Team page →</a></details></sc-for>
+</div></sc-if>
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{odds.title}}</caption>
 <thead><tr><th scope="col">Team</th><sc-for list="{{odds.cols}}" as="c" hint-placeholder-count="5"><th scope="col">{{c}}</th></sc-for></tr></thead>
 <tbody><sc-for list="{{odds.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a> <span class="dim">{{r.grp}}</span></th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td style="{{c.st}}">{{c.v}}</td></sc-for></tr></sc-for></tbody>
-</table></div>
+</table></div></sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{odds.note}}</p>
 <sc-if value="{{odds.acc}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 8px 0 0">How accurate is the model? Its game-by-game win chances are graded on the <a href="TrackRecord.dc.html">track record page</a>, including a calibration table that checks whether a stated chance comes true that often. The season odds on this page are not graded separately yet.</p></sc-if>
 </div>
@@ -448,6 +463,7 @@
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { models: {}, injuries: {}, iq: '', pm: 'rec_yds', pq: '', lines: {} }; }
   componentDidMount() {
+    var me = this; this.phone = matchMedia('(max-width:760px)'); this.phone.addEventListener('change', function () { me.setState({}); });
     var self = this, key = this.props.tool;
     var ok = key === 'TrackRecord' ? ['all', 'nfl', 'ncaaf', 'mlb', 'nhl', 'nba', 'ncaab', 'ncaah'] : key === 'Odds' ? ['nfl', 'nhl'] : key === 'Injuries' ? ['nfl', 'mlb', 'nhl', 'nba'] : ['nfl', 'mlb', 'nhl', 'nba', 'ncaaf', 'ncaab', 'ncaah'];
     var lg = String(this.state.lg || (key === 'TrackRecord' ? 'all' : 'nfl')).toLowerCase();
@@ -507,6 +523,7 @@ class Component extends DCLogic {
     var lgTabs = tabsFor.map(function (k) { return { label: k === 'all' ? 'All' : SD.LEAGUES[k].short, on: k === lg ? 'true' : 'false', cls: 's-tab' + (k === lg ? ' is-on' : ''),
       pick: function () { history.replaceState(null, '', '?lg=' + k); self.setState({ lg: k, simA: null, simH: null }); self.loadLeague(k); } }; });
     var out = { code: TOOLS[key][0], title: TOOLS[key][1], blurb: TOOLS[key][2], fk: fk, tag: document.documentElement.classList.contains('modern') ? '' : 'DATA',
+      fold: document.documentElement.classList.contains('modern') && matchMedia('(max-width:760px)').matches, wide: !(document.documentElement.classList.contains('modern') && matchMedia('(max-width:760px)').matches),
       showLg: !!live[key] && key !== 'Methodology', lgTabs: lgTabs, isSim: key === 'Simulator', isOdds: key === 'Odds', isInj: key === 'Injuries', isMeth: key === 'Methodology', isTrack: key === 'TrackRecord', trkBody: 'display: flex; flex-direction: column; gap: 18px' + (key === 'TrackRecord' && !(S.track) ? '; visibility: hidden; min-height: 100vh' : ''), isLuck: key === 'LuckWatch', isSos: key === 'Schedule' };
     var m = S.models[lg];
     // odds cells: the number plus a cyan heat shade that deepens with the probability; near-locks turn gold
@@ -575,6 +592,12 @@ class Component extends DCLogic {
         }
         o.note = 'Each team’s current record counts as banked: only the remaining games are simulated. So a team with a good record and an average rating can still be a strong playoff favorite, and a team with a poor rating but a weak remaining schedule can still project well. ' + m.oddsBasis + ' Ratings: ' + m.basis;
         o.acc = true;
+        // phones: record and playoff chance up front, the other columns one tap away
+        var at = o.cols.indexOf('Playoffs'), pct = function (r) { return parseFloat(String(r.cells[at].v).replace(/[<>]/g, '')) || 0; };
+        o.fk = 'Playoffs';
+        o.folds = o.rows.slice().sort(function (x, y) { return pct(y) - pct(x); }).map(function (r) {
+          return { name: r.name, logo: r.logo, href: r.href, sub: [r.cells[0].v, r.grp].filter(Boolean).join(' · '), key: r.cells[at].v, keySt: '', more: o.cols.map(function (c, i) { return { k: c, v: r.cells[i].v, st: '' }; }).filter(function (c, i) { return i && i !== at; }) };
+        });
       }
       out.odds = o;
     }
@@ -597,6 +620,8 @@ class Component extends DCLogic {
         lk.rows = rows.slice(0, 40).map(function (x) { var info = idx[x.id] || {};
           return { name: info.name || x.r.name || x.id, logo: info.logo || x.r.logo || '', href: SD.teamHref(lg, x.id), rec: x.r.overall || (x.r.w + '-' + x.r.l), mov: sgn(x.t.mov, 1),
             xw: x.xw.toFixed(1), luck: sgn(x.luck, 1), luckSt: x.luck >= 0.5 ? 'color: var(--up); font-weight: 600' : x.luck <= -0.5 ? 'color: var(--dn); font-weight: 600' : '', recRank: ord(x.recRank), rank: ord(x.ratRank) }; });
+        lk.fk = 'Luck (wins)';
+        lk.folds = lk.rows.map(function (r) { return { name: r.name, logo: r.logo, href: r.href, sub: r.rec, key: r.luck, keySt: r.luckSt, more: [['Margin per game', r.mov], ['Wins the margin predicts', r.xw], ['Record rank', r.recRank], ['House rank', r.rank]].map(function (c) { return { k: c[0], v: c[1], st: '' }; }) }; });
         lk.none = !lk.rows.length; lk.noneText = 'Not enough games played yet (teams need 3).';
         lk.note = 'Sorted from luckiest to unluckiest. "Wins the margin predicts" treats each game as a draw from the league\'s spread of results (σ ' + Number(sig).toFixed(1) + ' ' + m.unit + '): a team that wins by its average margin every night would win that many. Positive luck means the record is ahead of how the team has played, which usually fades; negative means it should improve. Record and house rank compare where a team sits in the standings with where its rating puts it. A gap is not proof of anything: close games, overtime and garbage time all move it.' + (rows.length > 40 ? ' Showing the 40 biggest gaps.' : '');
       }
@@ -621,6 +646,9 @@ class Component extends DCLogic {
         so.rows = ids2.slice(0, 140).map(function (id) { var t = m.teams[id], info = idx[id] || {};
           return { name: info.name || id, logo: info.logo || '', href: SD.teamHref(lg, id), rating: sgn(t.rating, dp), ratingSt: '', sos: sgn(t.sos, dp) + cue(t.sos), sosSt: col(t.sos), sosRank: rP[id] ? ord(rP[id]) : '—',
             rem: t.sosRem === undefined ? '—' : sgn(t.sosRem, dp) + cue(t.sosRem), remSt: col(t.sosRem || 0), remRank: rR[id] ? ord(rR[id]) : '—', left: t.left === undefined ? '—' : t.left + ' (' + (t.homeLeft || 0) + ')' }; });
+        so.fk = so.hasRem ? 'Games remaining' : 'Games played';
+        so.folds = so.rows.map(function (r) { return { name: r.name, logo: r.logo, href: r.href, sub: 'Rating ' + r.rating, key: so.hasRem ? r.rem : r.sos, keySt: so.hasRem ? r.remSt : r.sosSt,
+          more: (so.hasRem ? [['Rank, remaining', r.remRank], ['Games left (home)', r.left], ['Played: avg opponent', r.sos, r.sosSt]] : []).concat([['Rank, played', r.sosRank]]).map(function (c) { return { k: c[0], v: c[1], st: c[2] || '' }; }) }; });
         so.none = !so.rows.length; so.noneText = 'No games played yet this season.';
         so.note = 'Average house rating of the opponents, in ' + m.unit + ' better (+) or worse (−) than an average team; 1st is the hardest. Red, with the word harder, marks the toughest schedules in this league (more than ' + thr.toFixed(dp) + ' ' + m.unit + ' above average, one typical spread); green, with easier, the softest. ' + (so.hasRem ? 'Remaining games come from the published schedule and are rated with today\'s ratings, so they shift as the season goes on.' : 'Remaining strength of schedule is shown for the NFL and college football, where the whole regular season is published up front.');
       }

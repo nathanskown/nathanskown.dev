@@ -45,6 +45,23 @@ th{color:var(--dim);font-weight:500;font-size:var(--fs)}
 .s.ok{background:var(--ok)}.s.warn{background:var(--warn)}.s.bad{background:var(--bad)}.s.wait{background:#2a4a30;color:var(--hi)}
 .dim{color:var(--dim)}
 .wrap{overflow-x:auto}
+/* Which pages each feed supplies. Pick a feed and its pages light up. */
+.reach{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:0 0 16px}
+.reach h3{margin:0 0 4px;font-size:var(--fs-lg);color:var(--g)}
+.reach p{margin:0 0 12px;color:var(--dim)}
+.feeds,.pages{display:flex;flex-wrap:wrap;gap:8px}
+.feeds button{font:inherit;font-size:var(--fs);min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);color:var(--hi);cursor:pointer}
+.feeds button[aria-pressed=true]{background:var(--g);color:#000}
+html.modern .feeds button{border-radius:8px;text-align:left}html.modern .pages a{border-radius:8px}html.modern .feeds button[aria-pressed=true]{color:var(--paper)}
+.feeds .bad{border-color:var(--warn)}
+.feeds .bad::after{content:" · late";font-weight:600}
+.feeds .bad.part::after{content:" · partly failed"}
+.pages{margin-top:16px;gap:6px 8px}
+.pages h4{flex-basis:100%;margin:8px 0 0;font-size:var(--fs-sm);font-weight:500;color:var(--dim)}
+.pages a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;color:var(--dim);border:1px solid transparent;transition:color .2s,border-color .2s,background-color .2s}
+.pages a.lit{color:var(--hi);border-color:var(--g);font-weight:600}
+.pages a:hover{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.pages a{transition:none}}
 /* Tap targets on phones and touch screens: at least 44px (site rule). Footer links get padding; the small
    "scroll" cue gets an invisible 44px hit area (::after). */
 @media (max-width:760px),(pointer:coarse){
@@ -54,12 +71,12 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
-<script src="/assets/appearance.js?v=f157d5ab"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
+<link rel="stylesheet" href="/assets/interior.css?v=8173877f">
+<script src="/assets/appearance.js?v=904cd10e"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=6b5088a8">
 </head>
 <body>
-<script src="/assets/interior.js?v=124f1c62"></script>
+<script src="/assets/interior.js?v=572c918d"></script>
 <a class="skip" href="#main">Skip to content</a>
 <div class="bar" role="region" aria-label="System clock"><a href="/">1-NSKN</a><span>System status</span><span style="flex:1"></span><span id="now"></span></div>
 <main id="main">
@@ -74,6 +91,12 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <section aria-labelledby="h-jobs">
 <h2 id="h-jobs">Scheduled refreshes</h2>
 <p class="dim" style="margin:0 0 10px">Each job is checked against its own timetable: if it missed its last expected run, it shows as LATE however healthy its last run was.</p>
+<div class="reach" id="reach" hidden>
+<h3 id="reachTitle" aria-live="polite"></h3>
+<p id="reachText"></p>
+<div class="feeds" id="feedBtns" role="group" aria-label="Choose a feed"></div>
+<div class="pages" id="pageMap"></div>
+</div>
 <div class="wrap" tabindex="0" aria-label="Scrolls sideways"><table aria-label="Scheduled refreshes"><thead><tr><th scope="col">Job</th><th scope="col">Status</th><th scope="col">Last finished</th><th scope="col">Last expected run</th><th scope="col">Problems</th></tr></thead><tbody id="jobs"></tbody></table></div>
 </section>
 
@@ -176,6 +199,35 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     }
     return null;
   }
+  // Which pages each job supplies (from the files each page loads). Selecting a feed lights up its pages.
+  var MAP = {
+    'finance:market': ['Markets', 'Market digest', 'Headlines', 'Earnings', 'Macro', 'Wire'],
+    'finance:daily': ['Quotes', 'IR view', 'Earnings', 'Macro', 'Markets', 'Index dates', 'Fed watch'],
+    'finance:screener': ['Screener'], 'finance:notes': ['Data notes'], 'finance:fed': ['Fed watch', 'Macro', 'Markets'],
+    'finance:quarterly': ['Ownership', 'IR view', 'Quotes'],
+    'sports:live': ['Scores', 'Teams', 'Matchup simulator', 'Playoff odds', 'Injuries', 'Schedule strength', 'Luck watch', 'Track record'],
+    'sports:daily': ['Teams', 'Scores']
+  };
+  var PAGES = NSKN.pages.filter(function (p) { return Object.keys(MAP).some(function (k) { return MAP[k].indexOf(p[1]) >= 0; }); });
+  function reach(feeds) {
+    if (!feeds.length) return;
+    $('pageMap').innerHTML = [['finance', 'Markets'], ['sports', 'Sports']].map(function (g) {
+      return '<h4>' + g[1] + '</h4>' + PAGES.filter(function (p) { return p[0].indexOf('/' + g[0] + '/') === 0; }).map(function (p) { return '<a href="' + p[0] + '" data-page="' + esc(p[1]) + '">' + esc(p[1]) + '</a>'; }).join('');
+    }).join('');
+    $('feedBtns').innerHTML = feeds.map(function (f, i) { return '<button type="button" data-i="' + i + '" class="' + (f.late ? 'bad' : f.failed ? 'bad part' : '') + '" aria-pressed="false">' + esc(f.name) + '</button>'; }).join('');
+    var age = function (ms) { var m = Math.round((Date.now() - ms) / 60000); return m < 60 ? m + ' minutes' : m < 2880 ? Math.round(m / 60) + ' hours' : Math.round(m / 1440) + ' days'; };
+    function pick(i) {
+      var f = feeds[i], on = MAP[f.key];
+      $('feedBtns').querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === j)); });
+      $('pageMap').querySelectorAll('a').forEach(function (a) { var lit = on.indexOf(a.dataset.page) >= 0; a.classList.toggle('lit', lit); if (lit) a.setAttribute('aria-label', a.dataset.page + ', uses this feed'); else a.removeAttribute('aria-label'); });
+      $('reachTitle').textContent = f.name + ': ' + (f.late ? 'running late' : f.failed ? 'partly failed' : 'on time');
+      $('reachText').textContent = 'The last good data was saved ' + when(f.at) + ', ' + age(f.at) + ' ago. '
+        + (f.late ? 'These ' + on.length + ' pages show it with its real date until the feed catches up.' : f.failed ? 'Some of its sources failed, so parts of these ' + on.length + ' pages may be older than that.' : 'It supplies ' + (on.length === 1 ? 'this page.' : 'these ' + on.length + ' pages.'));
+    }
+    $('feedBtns').onclick = function (e) { var b = e.target.closest('button'); if (b) pick(+b.dataset.i); };
+    $('reach').hidden = false;
+    pick(Math.max(0, feeds.findIndex(function (f) { return f.late; }), feeds.some(function (f) { return f.late; }) ? 0 : feeds.findIndex(function (f) { return f.failed; })));
+  }
   // The newest finance run that should be live by now (30 minutes to finish and deploy). Nothing runs overnight, so the
   // checks below compare the data with that run, not with the clock: a late-night visit is not a fault.
   var lastDue = function (cron) { return lastExpected(cron, Date.now() - 30 * 60000); };
@@ -194,7 +246,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
       .replace(/\b[\w-]+\.(?:json|py|js|csv)\b/gi, 'a data file').replace(/`[^`]*`/g, '').replace(/\s{2,}/g, ' ').trim().slice(0, 220);
   };
   Promise.all([get('/data/finance/status.json'), get('/data/sports/status.json')]).then(function (rs) {
-    var rows = [], kinds = [], now = Date.now();
+    var rows = [], kinds = [], fed = [], now = Date.now();
     [['finance', rs[0].j], ['sports', rs[1].j]].forEach(function (p) {
       var S = p[1] || {};
       Object.keys(S).forEach(function (job) {
@@ -209,6 +261,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
         var late = !!(J.miss && exp !== null && fin < exp);
         var failed = (x.failed || Object.keys(x.sources || {}).filter(function (k) { return x.sources[k] && x.sources[k].ok === false; })).map(plain);
         var k = failed.length > 3 ? 'bad' : (failed.length || late) ? 'warn' : 'ok'; kinds.push(k);
+        if (MAP[p[0] + ':' + job]) fed.push({ key: p[0] + ':' + job, name: J.name, at: fin, late: late, failed: failed.length });
         var problems = [];
         if (late) problems.push('Missed its last expected run; the data shown is from ' + when(fin) + '.');
         if (failed.length) problems.push(failed.length + ' source' + (failed.length === 1 ? '' : 's') + ' failed: ' + failed.slice(0, 6).join(', ') + (failed.length > 6 ? ' and ' + (failed.length - 6) + ' more' : '') + '.');
@@ -252,6 +305,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     });
     if (!rows.length) { rows.push(row(['Status files', pill('bad', 'MISSING'), '', '', ''])); kinds.push('bad'); }
     $('jobs').innerHTML = rows.join('');
+    reach(fed);
     done('jobs', kinds);
   });
 

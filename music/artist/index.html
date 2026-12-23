@@ -24,12 +24,12 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="/music/assets/music.css?v=a4fc5b87">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
-<script src="/assets/appearance.js?v=f157d5ab"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
+<link rel="stylesheet" href="/assets/interior.css?v=8173877f">
+<script src="/assets/appearance.js?v=904cd10e"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=6b5088a8">
 </head>
 <body>
-<script src="/assets/interior.js?v=124f1c62"></script>
+<script src="/assets/interior.js?v=572c918d"></script>
 <div class="mx">
   <header id="chrome"></header>
   <main class="wrap" id="main">
@@ -104,6 +104,7 @@
       </div>
       <button class="primary" id="nextBtn">NEXT ▶</button>
     </div>
+    <p class="mx-leave modern-only"><a href="/music/">← Back to Games</a><span>Leaving ends this round. Your best finished rounds stay saved in this browser.</span></p>
   </section>
 
   <!-- SUMMARY -->
@@ -122,6 +123,7 @@
     <pre class="share" id="shareTxt"></pre>
     <div class="row" style="margin-top:10px">
       <button class="primary" id="copyBtn">COPY RESULT</button>
+      <button id="picBtn" class="modern-only">Save as a picture</button>
       <button id="againBtn">NEW ROUND</button>
     </div>
     <div class="msg" id="copyMsg"></div>
@@ -140,7 +142,7 @@
 </div>
 
 <script src="/music/assets/config.js?v=8fc0ad13"></script>
-<script src="/music/assets/common.js?v=f2323d45"></script>
+<script src="/music/assets/common.js?v=be64de7e"></script>
 <script src="/music/assets/variety.js?v=10a04f25"></script>
 <script src="/music/assets/credits.js?v=48cf5bbc"></script>
 <script src="/music/data/artists.js"></script>
@@ -481,6 +483,7 @@
   $("nextBtn").onclick = next;
   $("againBtn").onclick = () => { document.body.classList.remove("in-game"); $("summary").classList.add("hidden"); $("setup").classList.remove("hidden"); dailyNote(); DAYBOARD.refresh(); };
   $("copyBtn").onclick = () => MX.copyText($("shareTxt").textContent, $("copyMsg"));
+  $("picBtn").onclick = () => MX.roundCard({ name: "Guess the Artist", when: S.daily ? "Daily challenge, " + MX.lb.day(MX.todayKey()) : "Practice round", score: S.score, max: S.results.length * MAX_POINTS, marks: S.results.map(r => r.pts) }, $("copyMsg"));
   $("rLink").addEventListener("click", e => { if ($("rLink").getAttribute("href") === "#") e.preventDefault(); });
 
   init();

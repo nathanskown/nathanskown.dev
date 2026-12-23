@@ -110,6 +110,43 @@
     if (!TITLES[k] && opener && t.closest('#panel')) { try { opener.focus(); } catch (x) {} opener = null; }
   });
   var opener = null;
+
+  /* ---------- command line: a ticker, a team, a page or HELP ---------- */
+  (function () {
+    var form = $('homeCmd'), input = $('homeCmdIn'), say = $('homeCmdSay');
+    if (!form || !window.NSKN) return;
+    if (matchMedia('(max-width:760px)').matches) input.placeholder = 'TYPE HELP';   // the longer hint doesn't fit a phone
+    var note = function (t) { input.value = ''; input.placeholder = t; say.textContent = t; };
+    var json = function (u) { return fetch(u).then(function (r) { if (r.ok) return r.json(); if (r.status === 404 || r.status === 400) return null; throw new Error(r.status); }); };
+    var go = function (h) { location.href = h; };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = input.value.trim().toUpperCase(), low = q.toLowerCase();
+      if (!q) return;
+      if (/^(HELP|COMMANDS|\?)$/.test(q)) { input.value = ''; NSKN.help(input); return; }
+      if (q === 'CONTACT' || q === 'DIGEST') { input.value = ''; setActive(q === 'DIGEST' ? 'digest' : 'contact', q === 'DIGEST' ? 'DGST' : 'CONTACT'); return; }
+      var page = NSKN.page(q), missing = '"' + q + '" NOT FOUND · TRY HELP';
+      if (/^(GO|OPEN) |^\//.test(q)) { if (page) go(page); else note(missing); return; }
+      say.textContent = 'Looking up ' + q;
+      // an exact ticker first, then a page, then a team, then a company name
+      json('/api/ticker?sym=' + encodeURIComponent(q)).then(function (t) {
+        if (t && t.sym) return go('/finance/quote/?sym=' + encodeURIComponent(t.sym));
+        if (page) return go(page);
+        return json('/data/sports/teams.json').then(function (T) {
+          var hit = null;
+          Object.keys((T || {}).leagues || {}).some(function (lg) { return T.leagues[lg].some(function (x) { return [x.name, x.nick, x.loc].some(function (n) { return n && n.toLowerCase() === low; }) && (hit = '/sports/team/?lg=' + lg + '&id=' + encodeURIComponent(x.id)); }); });
+          if (hit) return go(hit);
+          return json('/api/ticker?q=' + encodeURIComponent(q)).then(function (r) { var m = ((r || {}).matches || [])[0]; if (m) go('/finance/quote/?sym=' + encodeURIComponent(m.sym)); else note(missing); });
+        });
+      }).catch(function () { if (page) go(page); else note('LOOKUP UNAVAILABLE · TRY AGAIN IN A MINUTE'); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (document.documentElement.classList.contains('modern') || document.querySelector('dialog[open]')) return;
+      var k = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k', tag = (e.target && e.target.tagName) || '';
+      if (!k && (e.key !== '/' || /INPUT|TEXTAREA|SELECT/.test(tag))) return;
+      e.preventDefault(); input.focus(); input.select();
+    });
+  })();
   // Escape closes an open panel and hands focus back to the control that opened it
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || $('panel').hidden) return;

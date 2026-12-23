@@ -25,11 +25,13 @@ export class PauseScene extends Phaser.Scene {
         this.scene.restart();
       }, { w: T ? 240 : 184, h: 34, size: 8, color: setting(k) ? TEAL : 0x6b6580 });
     });
-    button(this, W / 2, T ? 336 : 316, 'QUIT TO MENU', () => {
+    button(this, W / 2 - 170, T ? 336 : 316, 'QUIT TO MENU', () => {
       this.scene.stop('Game');
       this.scene.start('Menu');
     }, { w: 300, color: 0x6b6580 });
-    txt(this, W / 2, T ? 372 : 346, run.daily ? 'QUITTING ENDS THIS TRY. YOUR SCORE SO FAR COUNTS' : run.mode === 'elevator' ? 'QUITTING ENDS THIS ELEVATOR RUN' : 'CONTINUE LATER FROM THE START OF THIS FLOOR', 8, HINT, { ox: 0.5 });
+    // the same way out every game on the site has: back to the Games page, with what gets kept spelled out below
+    button(this, W / 2 + 170, T ? 336 : 316, 'BACK TO GAMES', () => { location.href = '/music/'; }, { w: 300, color: 0x6b6580 });
+    txt(this, W / 2, T ? 372 : 346, run.daily ? 'LEAVING ENDS THIS TRY. YOUR SCORE SO FAR COUNTS' : run.mode === 'elevator' ? 'LEAVING ENDS THIS ELEVATOR RUN' : 'SAVED. CONTINUE LATER FROM THE START OF THIS FLOOR', 8, HINT, { ox: 0.5 });
     const crew = (run.crew || []).map((id) => `${CREW_BY_ID[id].name}: ${CREW_BY_ID[id].perk}`);
     if (crew.length && !T) txt(this, W / 2, 380, 'CREW\n' + crew.join('\n').toUpperCase(), 8, '#ffc27f', { ox: 0.5, align: 'center', lineSpacing: 4 });
     // phones: just the names (the perks are listed in full on a computer)

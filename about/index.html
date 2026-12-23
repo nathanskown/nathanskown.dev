@@ -139,12 +139,12 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
-<script src="/assets/appearance.js?v=f157d5ab"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
+<link rel="stylesheet" href="/assets/interior.css?v=8173877f">
+<script src="/assets/appearance.js?v=904cd10e"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=6b5088a8">
 </head>
 <body>
-<script src="/assets/interior.js?v=124f1c62"></script>
+<script src="/assets/interior.js?v=572c918d"></script>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Games</a><a href="/career/">Career</a><span style="flex:1"></span><a href="/under-the-hood/">Under the hood ›</a></nav>
 <main id="main">
@@ -196,9 +196,9 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <path class="wire" d="M450,0 C450,46 750,46 750,92" stroke="#d58bff"></path>
 </svg>
 <div class="cards">
-<a class="card c-mkt" href="/finance/"><span class="go" aria-hidden="true">→</span><div class="t">MARKETS</div><div class="w">Who owns a stock, what’s moving, and what’s reporting.</div><div class="l"><span data-k="own">—</span> ownership pages</div></a>
-<a class="card c-spt" href="/sports/"><span class="go" aria-hidden="true">→</span><div class="t">SPORTS</div><div class="w">A model that grades itself in public.</div><div class="l"><span data-k="picks">—</span> forecasts graded so far</div></a>
-<a class="card c-mus" href="/music/"><span class="go" aria-hidden="true">→</span><div class="t">GAMES</div><div class="w">Two daily music guessing games: name the song, or guess the artist.</div><div class="l"><span data-k="songs">—</span> songs to guess from</div></a>
+<a class="card c-mkt" href="/finance/"><span class="go" aria-hidden="true">→</span><div class="t"><span class="classic-only">MARKETS</span><span class="modern-only">Markets</span></div><div class="w">Who owns a stock, what’s moving, and what’s reporting.</div><div class="l"><span data-k="own">—</span> ownership pages</div></a>
+<a class="card c-spt" href="/sports/"><span class="go" aria-hidden="true">→</span><div class="t"><span class="classic-only">SPORTS</span><span class="modern-only">Sports</span></div><div class="w">A model that grades itself in public.</div><div class="l"><span data-k="picks">—</span> forecasts graded so far</div></a>
+<a class="card c-mus" href="/music/"><span class="go" aria-hidden="true">→</span><div class="t"><span class="classic-only">GAMES</span><span class="modern-only">Games</span></div><div class="w">Two daily music guessing games: name the song, or guess the artist.</div><div class="l"><span data-k="songs">—</span> songs to guess from</div></a>
 </div>
 </div>
 </section>
@@ -217,11 +217,11 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <h2 id="h-story"><span class="sn">5</span>How it came together</h2>
 <ol class="tl" id="tl">
 <li><div class="d">Oct 13</div><h3>Markets launches</h3><p>The first finance pages: a dashboard, headlines, quotes, ownership, earnings and macro.</p></li>
-<li><div class="d">Oct 14</div><h3>Sports, Music and the data pipeline</h3><p>Scores, team pages and a first house model; two music guessing games; hourly data jobs that run on their own.</p><img src="/assets/editions/v1-home.webp" srcset="/assets/editions/v1-home-720.webp 720w, /assets/editions/v1-home.webp 1200w" sizes="(min-width:1000px) 505px, 92vw" alt="The site’s home page on launch day" width="1200" height="750" loading="lazy"></li>
-<li><div class="d">Oct 15</div><h3>The terminal</h3><p>Each section gets its own color. Sports follows whichever teams you pick, and Markets takes a watchlist. A Right Now panel with delayed market numbers and the next games.</p><img src="/assets/editions/v2-home.webp" srcset="/assets/editions/v2-home-720.webp 720w, /assets/editions/v2-home.webp 1200w" sizes="(min-width:1000px) 505px, 92vw" alt="The site’s home page after the terminal redesign" width="1200" height="750" loading="lazy"></li>
+<li><div class="d">Oct 14</div><h3>Sports, Music and the data pipeline</h3><p>Scores, team pages and a first house model; two music guessing games; hourly data jobs that run on their own.</p><img src="/assets/editions/v1-home.webp" srcset="/assets/editions/v1-home-720.webp 720w, /assets/editions/v1-home.webp 1200w" sizes="(min-width:1000px) 505px, 92vw" alt="The site’s home page on launch day" width="1200" height="750" loading="lazy"><div class="more"><a href="/editions/#e1">See edition 1 →</a></div></li>
+<li><div class="d">Oct 15</div><h3>The terminal</h3><p>Each section gets its own color. Sports follows whichever teams you pick, and Markets takes a watchlist. A Right Now panel with delayed market numbers and the next games.</p><img src="/assets/editions/v2-home.webp" srcset="/assets/editions/v2-home-720.webp 720w, /assets/editions/v2-home.webp 1200w" sizes="(min-width:1000px) 505px, 92vw" alt="The site’s home page after the terminal redesign" width="1200" height="750" loading="lazy"><div class="more"><a href="/editions/#e2">See edition 2 →</a></div></li>
 <li><div class="d">Oct 20</div><h3>Checks, and a closer look at the data</h3><p>A stock screener over SEC filings, a gate that holds back bad data, and the Under the Hood page.</p></li>
-<li><div class="d">Oct 21</div><h3>Data you can check</h3><p>An ownership view for any stock, an index event calendar, monthly notes written from the site’s own data, and a history of how the sports model improved.</p><img src="/assets/editions/v3-home.webp" srcset="/assets/editions/v3-home-720.webp 720w, /assets/editions/v3-home.webp 1200w" sizes="(min-width:1000px) 505px, 92vw" alt="The site’s home page on October 21 (Edition 3)" width="1200" height="750" loading="lazy"></li>
-<li><div class="d">Dec 22</div><h3>A new front door</h3><p>A portfolio homepage with Light, Dark and Classic Terminal looks, and a printable shareholder tear sheet for each stock.</p></li>
+<li><div class="d">Oct 21</div><h3>Data you can check</h3><p>An ownership view for any stock, an index event calendar, monthly notes written from the site’s own data, and a history of how the sports model improved.</p><img src="/assets/editions/v3-home.webp" srcset="/assets/editions/v3-home-720.webp 720w, /assets/editions/v3-home.webp 1200w" sizes="(min-width:1000px) 505px, 92vw" alt="The site’s home page on October 21 (Edition 3)" width="1200" height="750" loading="lazy"><div class="more"><a href="/editions/#e3">See edition 3 →</a></div></li>
+<li><div class="d">Dec 22</div><h3>A new front door</h3><p>A portfolio homepage with Light, Dark and Classic Terminal looks, and a printable shareholder tear sheet for each stock.</p><div class="more"><a href="/editions/#e4">See edition 4 →</a></div></li>
 <li><div class="d">Dec 22</div><h3>Music becomes Games</h3><p>Two daily music rounds, now under a Games tab.</p><div class="more"><a href="/editions/">Every version since, side by side →</a></div></li>
 </ol>
 </section>

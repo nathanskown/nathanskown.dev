@@ -237,6 +237,15 @@ test("music: a second run from the same connection can't be posted", async () =>
   assert.equal(r3.body.top[0].score, 25);
 });
 
+test("music: yesterday's board is yesterday's, under its own date", async () => {
+  const storage = fakeStorage(), board = new MusicBoard({ storage }, {});
+  const day = new Date(Date.parse(chicagoToday() + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
+  storage.m.set("d:track:" + day, [{ name: "Ann", score: 20, max: 25, date: day, t: 1 }]);
+  assert.deepEqual((await board.board("track", "today")).entries, []);
+  const y = await board.board("track", "yesterday");
+  assert.equal(y.date, day); assert.equal(y.scope, "yesterday"); assert.equal(y.entries[0].name, "Ann");
+});
+
 // ---------- /api/quote with a fake upstream ----------
 const { handleQuote } = await import("../quote.js");
 const ctx = { waitUntil() {} };
@@ -416,6 +425,8 @@ test("ticker pages have one address and the lookup returns one company", async (
   assert.equal((await (await ask("mod")).json()).cik, 67347);
   assert.equal((await ask("NOPE")).status, 404);
   assert.equal((await ask("<x>")).status, 400);
+  const u = new URL("https://nathanskown.dev/api/ticker?q=modex");
+  assert.deepEqual((await (await handleTicker(new Request(u), env, u)).json()).matches.map((m) => m.sym), ["MOD"]);
 });
 
 test("contact form: closed until it can deliver, then one clean email per message", async () => {

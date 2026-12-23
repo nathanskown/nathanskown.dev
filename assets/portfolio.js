@@ -16,6 +16,7 @@
   const header=home.querySelector('header');
   header.querySelector('nav').remove();
   NSKN.navigation(header);
+  NSKN.searchButton(header);
   NSKN.picker(header);
   NSKN.footer(home);
   window.addEventListener('nskn-theme',()=>paint());
@@ -88,7 +89,7 @@
   const control = document.querySelector('#motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reduced.matches;
-  try { paused ||= localStorage.getItem('nskn.pause')==='yes'; } catch {}
+  paused ||= NSKN.motion.paused();
   const portrait = home.querySelector('.portrait');
   let visible = true;
   let aim=0, tilt=0;
@@ -159,9 +160,9 @@
   control.hidden=false;
   control.onclick=()=>{
     paused=!paused;
-    try { localStorage.setItem('nskn.pause',paused?'yes':'no'); } catch {}
-    sync();
+    NSKN.motion.set(paused);
   };
+  NSKN.motion.on(off=>{if(off||!reduced.matches)paused=off;sync();});
   reduced.addEventListener('change',()=>{if(reduced.matches) paused=true;sync();});
   document.addEventListener('visibilitychange',sync);
   const onscreen = new Set();

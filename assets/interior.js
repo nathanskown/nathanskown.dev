@@ -26,12 +26,12 @@
   }
   root.dataset.section=section;
   // One bar per section: search on the left, its pages on the right, the less used ones under More.
-  // It sits outside the renderer's tree, so a data refresh never rebuilds it. Search is handled in dc-runtime.js.
+  // It sits outside the renderer's tree, so a data refresh never rebuilds it. Its search opens the site search (assets/search.js).
   function bar(after){
     const pages={
-      finance:['Ticker or company name',[['','Overview'],['quote/','Quotes'],['ir/','IR view'],['earnings/','Earnings'],['macro/','Macro'],['screener/','Screener']],
+      finance:['Search stocks, teams and pages',[['','Overview'],['quote/','Quotes'],['ir/','IR view'],['earnings/','Earnings'],['macro/','Macro'],['screener/','Screener']],
         [['digest/','Digest'],['headlines/','Headlines'],['wire/','Wire'],['ownership/','Ownership'],['fed/','Fed'],['index-calendar/','Index dates'],['notes/','Notes']]],
-      sports:['Team or page name',[['','Scores'],['teams/','Teams'],['simulator/','Simulator'],['odds/','Playoff odds'],['injuries/','Injuries'],['schedule-strength/','Schedule']],
+      sports:['Search teams, stocks and pages',[['','Scores'],['teams/','Teams'],['simulator/','Simulator'],['odds/','Playoff odds'],['injuries/','Injuries'],['schedule-strength/','Schedule']],
         [['luck-watch/','Luck'],['track-record/','Track record'],['methodology/','Method'],['model-history/','Model history']]],
       music:['',[['','Overview'],['track/','Guess the track'],['artist/','Guess the artist'],['/wip/dingers/','Dingers'],['/wip/zombie-tower/','Zombie Tower']],[['leaderboard/','Leaderboard']]]
     }[section];
@@ -44,11 +44,13 @@
     const link=([path,name])=>'<a href="'+(path[0]==='/'?path:'/'+section+'/'+path)+'"'+(path===here?' aria-current="page"':'')+'>'+name+'</a>';
     const el=document.createElement('div');
     el.id='section-bar';
-    el.innerHTML=(label?'<div role="search" aria-label="Search '+{finance:'markets',sports:'sports'}[section]+'"><label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label></div>':'')+
+    el.innerHTML=(label?'<button type="button" class="find" aria-haspopup="dialog">'+NSKN.icon('search')+'<span>'+label+'</span><kbd aria-hidden="true">'+NSKN.searchKey+'</kbd></button>':'')+
       '<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages"><div class="pages">'+main.map(link).join('')+'</div>'+
       '<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div></nav>';
     after.after(el);
-    const more=el.querySelector('button');
+    const find=el.querySelector('.find');
+    if(find) find.onclick=()=>NSKN.search(find);
+    const more=el.querySelector('#section-more button');
     const open=v=>more.setAttribute('aria-expanded',String(v));
     more.onclick=()=>open(more.getAttribute('aria-expanded')!=='true');
     el.onkeydown=e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){open(false);more.focus();}};
@@ -80,6 +82,7 @@
     <a href="/" aria-label="NSKN, Nathan Skown home"><svg viewBox="0 0 36 30" width="32" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="3" stroke-linejoin="bevel"/></svg>NSKN</a>
   `;
   NSKN.navigation(top);
+  if(!['finance','sports'].includes(section)) NSKN.searchButton(top);   // those two have the full field below
   NSKN.picker(top);
   document.body.prepend(top);
   bar(top);
@@ -156,8 +159,7 @@ if (document.documentElement.classList.contains('modern')) {
   const root = document.documentElement;
   const section = root.dataset.section;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let stopped = false;
-  try { stopped = localStorage.getItem('nskn.pause') === 'yes'; } catch {}
+  let stopped = NSKN.motion.paused();
   root.classList.toggle('motion-off',stopped);
   document.addEventListener('DOMContentLoaded',()=>{
     const menu = document.querySelector('#appearance div');
@@ -166,15 +168,15 @@ if (document.documentElement.classList.contains('modern')) {
       pause.type='button';
       const sync=()=>{pause.textContent=stopped?'Play motion':'Pause motion';pause.hidden=motion.matches;};
       pause.onclick=()=>{
-        stopped=!stopped;
-        root.classList.toggle('motion-off',stopped);
-        try { localStorage.setItem('nskn.pause',stopped?'yes':'no'); } catch {}
-        sync();
+        NSKN.motion.set(!stopped);
       };
+      NSKN.motion.on(off=>{stopped=off;sync();});
       sync();
       motion.addEventListener('change',sync);
       menu.append(pause);
     }
+    // Chapter links that run off a phone's edge fade there, and scroll into view when reached by keyboard.
+    if(section==='career') NSKN.edges(document.querySelector('nav.bar'));
     const graphic=(name,lines)=>{
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox','0 0 500 320');
@@ -288,7 +290,19 @@ if (document.documentElement.classList.contains('modern')) {
     if(section==='finance'||section==='sports'){
       const fixed=/\b(?:csv|sec|edgar|fred|us|uk|et|ct|mt|pt|utc|est|edt|cst|cdt|mst|mdt|pst|pdt|am|pm|ir|eps|etf|etfs|nfl|nba|mlb|nhl|ncaa|ncaaf|ncaab|ncaah|epl|ucl|mls|pga|atp|wta|fomc|x)\b/g;
       const labels='button,.t-badge,.t-tag,.t-live,.t-chipbtn,.t-th,.t-k,.ir-label,.ir-h';
+      // Labels the rule below can't fix: codes spelled out, and capitals outside the usual label spots.
+      const plain={'YLD':'Yield','FUT':'Futures','IDX':'Index','SPOT':'Spot','UNCH':'No change','EST. DATE':'Estimated date','TIME N/A':'Time not given','NEXT FOMC':'Next Fed meeting','FED FUNDS TARGET':'Fed funds target','PART 1':'Part 1','PART 2':'Part 2',
+        'HIKE':'Hike','HOLD':'Hold','CUT':'Cut','EDIT':'Edit','MIXED':'Mixed','POSITIVE':'Positive','NEGATIVE':'Negative','NO ESTIMATE':'No estimate','IN LINE':'In line'};
+      ['ALL HEADLINES','COMING UP','BOTTOM LINE','TOP BUYERS','TOP SELLERS','LATEST READINGS','FULL CALENDAR','REPORTING TODAY (LARGEST FIRST)','ON THE CALENDAR TODAY','RELEASES','INDEX','MACRO','RATES','MOVER','EUROPE','JAPAN'].forEach(x=>{plain[x]=x[0]+x.slice(1).toLowerCase();});
+      const title=w=>w[0]+w.slice(1).toLowerCase();
       const calm=node=>{
+        const raw=node.nodeValue,key=raw.trim();
+        if(key&&key===key.toUpperCase()&&/[A-Z]{2}/.test(key)){
+          if(key==='GO'&&node.parentNode?.closest('a .t-k,button .t-k')){node.parentNode.style.display='none';return;}
+          const to=plain[key]||(/^(MON|TUE|WED|THU|FRI|SAT|SUN)( [A-Z]{3})? \d+$/.test(key)||/^\d+ (MON|TUE|WED|THU|FRI|SAT|SUN)$/.test(key)?key.replace(/[A-Z]+/g,title):
+            /^NEXT FOMC · /.test(key)?'Next Fed meeting · '+key.slice(12).replace(/[A-Z]+/g,title):/^(BEAT|MISS) [+−-]/.test(key)?title(key):/^ALREADY REPORTED \(/.test(key)?key.replace(/[A-Z]+/g,(w,i)=>i&&!/^(MON|TUE|WED|THU|FRI|SAT|SUN|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)$/.test(w)?w.toLowerCase():title(w)):'');
+          if(to){node.nodeValue=raw.replace(key,to);return;}
+        }
         const t=node.nodeValue,letters=t.replace(/[^A-Za-z]/g,'');
         // Five letters or fewer in one word may be a ticker or a league, so leave those alone.
         if(letters.length<5||t!==t.toUpperCase()||(letters.length<6&&!t.trim().includes(' '))||!node.parentNode?.closest(labels)) return;
@@ -319,7 +333,7 @@ if (document.documentElement.classList.contains('modern')) {
       // The game scripts write their labels in capitals. Show them in sentence case.
       const calm=node=>{
         const t=node.nodeValue;
-        if(t.length<3||t!==t.toUpperCase()||!/[A-Z]{3}/.test(t)||!node.parentNode?.closest('button,th,h2,summary,.stat,.lbhead,.pfx,.badge,.dc-tag,.tab,.k,.labels,.rlab'))return;
+        if(t.length<3||t!==t.toUpperCase()||!/[A-Z]{3}/.test(t)||!node.parentNode?.closest('button,th,h2,summary,.stat,.lbhead,.pfx,.badge,.dc-tag,.tab,.k,.labels,.rlab,.db-t'))return;
         const next=t.toLowerCase().replace(/[a-z]/,c=>c.toUpperCase()).replace(/\bi\b/g,'I').replace(/\bpts\b/g,'points');
         if(next!==t)node.nodeValue=next;
       };

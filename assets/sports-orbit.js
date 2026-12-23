@@ -18,7 +18,7 @@ customElements.define('sports-orbit', class extends HTMLElement {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let paused = reduced.matches, visible = false, phase = 0, last = 0, frame;
     let aim = 0, tilt = 0, paper, ink;
-    try { paused ||= localStorage.getItem('nskn.pause')==='yes'; } catch {}
+    paused ||= NSKN.motion.paused();
 
     const {sin,cos,PI,sqrt} = Math;
     const tau=PI*2;
@@ -247,9 +247,9 @@ customElements.define('sports-orbit', class extends HTMLElement {
     const reduce=()=>{if(reduced.matches){paused=true;sync()}};
     button.onclick=()=>{
       paused=!paused;
-      try{localStorage.setItem('nskn.pause',paused?'yes':'no')}catch{}
-      sync();
+      NSKN.motion.set(paused);
     };
+    NSKN.motion.on(off=>{if(off||!reduced.matches)paused=off;sync()});
     canvas.onpointermove=e=>{aim=2*e.offsetX/canvas.clientWidth-1};
     canvas.onpointerleave=()=>{aim=0};
     this.start=()=>{
