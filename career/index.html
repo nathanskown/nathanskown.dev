@@ -194,6 +194,14 @@ td.cur .cell{outline:1px solid rgba(255,255,255,.25);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;text-decoration:none;font-weight:600;border:1px solid var(--ac)}
 .btn.p{background:var(--ac);color:#000}.btn.p:hover{background:#fff;border-color:#fff}
 .btn.s{color:var(--ac)}.btn.s:hover{background:rgba(141,255,156,.12)}
+.cf{flex:1 1 100%;order:3;display:grid;gap:14px;max-width:720px}.cf[hidden]{display:none}
+.cf-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+.cf label{display:grid;gap:6px;font-size:var(--fs);color:var(--hi)}
+.cf :is(input,textarea){font:inherit;font-size:16px;color:var(--hi);background:#020402;border:1px solid var(--line2);padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
+.cf textarea{resize:vertical;line-height:1.5}.cf [aria-invalid=true]{border-color:#ff5f56}
+.cf .cf-x{position:absolute;left:-9999px}
+.cf-b{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.cf-b button{font:inherit;font-weight:600;cursor:pointer}.cf-b button:disabled{opacity:.6;cursor:default}
+.cf-n{font-size:var(--fs);color:var(--dim)}.me .cf-s{font-size:var(--fs-md);min-height:1.5em}
 footer{max-width:1180px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font-size:var(--fs)}
 footer a{color:var(--dim)}
 
@@ -282,9 +290,9 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 }
 </style>
 <noscript><style>.stop>*,.stop::before{opacity:1}.full{display:none}</style></noscript>
-<link rel="stylesheet" href="/assets/interior.css?v=e37efc62">
-<script src="/assets/appearance.js?v=a963f1c2"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=b15cd20f">
+<link rel="stylesheet" href="/assets/interior.css?v=6e8e3e21">
+<script src="/assets/appearance.js?v=4b3ddf15"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=1bc7651f">
 </head>
 <body>
 <script src="/assets/interior.js?v=288c9a83"></script>
@@ -459,11 +467,21 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <h2 id="h-me"><span class="sn">6</span>Get in touch</h2>
 <div class="me">
 <p>Want to talk markets, the site, or anything on this page? I’d be glad to hear from you. My résumé is available on request: message me on LinkedIn and I’ll send it over.</p>
+<form class="cf" id="cf" hidden novalidate>
+<div class="cf-2">
+<label>Your name<input name="name" autocomplete="name" maxlength="100" required aria-describedby="cf-s"></label>
+<label>Your email<input name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="cf-s"></label>
+</div>
+<label>Message<textarea name="message" rows="5" maxlength="5000" required aria-describedby="cf-s"></textarea></label>
+<label class="cf-x" aria-hidden="true">Leave this empty<input name="site" tabindex="-1" autocomplete="off"></label>
+<div class="cf-b"><button class="btn p" type="submit">Send message</button><span class="cf-n">It goes straight to my inbox. This site keeps no copy.</span></div>
+<p class="cf-s" id="cf-s" role="status" aria-live="polite"></p>
+</form>
 <div class="btns"><a class="btn p" href="https://www.linkedin.com/in/nathan-skown" rel="noopener">Message me on LinkedIn ↗</a><a class="btn s" href="https://github.com/nathanskown" rel="noopener">GitHub ↗</a></div>
 </div>
 </section>
 </main>
-<footer>© 2026 Nathan Skown · <a href="/">Home</a> · <a href="/about/">About</a></footer>
+<footer>© 2026 Nathan Skown · Built and maintained with Claude, ChatGPT and Grok · <a href="/">Home</a> · <a href="/about/">About</a></footer>
 
 <script>
 (function () {
@@ -649,6 +667,30 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     var m = d.markets || {}, v = { tick: m.tickersSearchable, own: m.ownershipFiles };
     document.querySelectorAll('.case [data-k]').forEach(function (el) { var x = v[el.getAttribute('data-k')]; if (typeof x === 'number' && x > 0) el.textContent = x.toLocaleString('en-US'); });
   }).catch(function () {});
+})();
+</script>
+<script>
+/* contact form: shown only when the server says it can deliver (worker/contact.js) */
+(function () {
+  var f = document.getElementById('cf'), out = document.getElementById('cf-s'), t0 = Date.now(), at = f.elements, btn = f.querySelector('button');
+  var SAY = { name: 'Please add your name.', email: 'That email address doesn’t look complete.', message: 'Please write a message of 10 to 5,000 characters.' };
+  fetch('/api/contact').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { if (j.open) { f.hidden = false; if (location.hash === '#contact') document.getElementById('contact').scrollIntoView(); } }).catch(function () {});
+  function bad(k) { out.textContent = SAY[k]; at[k].setAttribute('aria-invalid', 'true'); at[k].focus(); }
+  f.addEventListener('input', function (e) { e.target.removeAttribute('aria-invalid'); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var k = !at.name.value.trim() ? 'name' : !at.email.value.trim() || !at.email.checkValidity() ? 'email' : at.message.value.trim().length < 10 ? 'message' : '';
+    if (k) return bad(k);
+    btn.disabled = true; out.textContent = 'Sending…';
+    fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: at.name.value, email: at.email.value, message: at.message.value, site: at.site.value, ms: Date.now() - t0 }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); }, function () { return {}; })
+      .then(function (j) {
+        btn.disabled = false;
+        if (j.ok) { f.reset(); out.textContent = 'Sent. Thank you, I’ll reply by email.'; }
+        else if (SAY[j.error]) bad(j.error);
+        else out.textContent = j.error === 'rate_limited' ? 'That’s a few in a row. Please wait a minute and try again.' : 'That didn’t send, and your text is still here. Please try again, or message me on LinkedIn.';
+      });
+  });
 })();
 </script>
 </body>

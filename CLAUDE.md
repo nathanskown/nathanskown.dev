@@ -135,7 +135,8 @@ On the site **or anywhere in the public repo** (including commit messages):
 - **Secrets**: API keys, `MUSIC_ADMIN_TOKEN`, passwords. They live only in GitHub and Cloudflare secrets.
 - **Music daily-challenge answers or schedule**: only the Worker knows them.
 - **The owner's private info**: nothing from the private dashboard (calendar, reminders, mail), no personal
-  email, phone or address. Public contact is the GitHub link, the LinkedIn profile and the digest address already on the homepage.
+  email, phone or address. Public contact is the form on `/career/` (`worker/contact.js`; where it delivers is the `CONTACT_TO`
+  Cloudflare secret, never written here), the GitHub link, the LinkedIn profile and the digest address on the Sports page.
 - **Employer confidential info**: nothing non-public from the owner's investor-relations work.
 
 ## Betting lines

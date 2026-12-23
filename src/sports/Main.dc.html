@@ -161,6 +161,13 @@
 <sc-if value="{{B.more}}" hint-placeholder-val="{{false}}"><button type="button" class="s-tab" style="margin-top: 10px" onClick="{{B.showAll}}">{{B.moreLabel}}</button></sc-if>
 </div>
 </section>
+<sc-if value="{{B.digest}}" hint-placeholder-val="{{ false }}">
+<section class="s-digest" id="digest" aria-labelledby="digest-h">
+<div><h2 id="digest-h">Detroit + MSU Morning Digest</h2>
+<p>News, injuries, standings and matchups in one free email, every morning at 5:15 AM Central. Reply UNSUBSCRIBE to leave.</p></div>
+<a class="s-digest-go" href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest.">Subscribe by email</a>
+</section>
+</sc-if>
 </sc-for>
 <p class="s-note" style="margin: 0">"House" is this site's own model: a win chance, not a sportsbook line or a pick. How it compares with closing sportsbook prices: <a href="/under-the-hood/">Under the Hood</a> · <a href="/sports/track-record/">Track record</a></p>
 </div>
@@ -484,6 +491,8 @@ class Component extends DCLogic {
     boards.forEach(function (B, i) { B._i = i; B._has = B.games && B.games.length ? 1 : 0; B._live = B.games && B.games.some(function (g) { return g.live; }) ? 1 : 0; });
     boards.sort(function (x, y) { return (y._has - x._has) || (y._live - x._live) || (x._i - y._i); });
     if (all && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
+    /* the email sign-up sits after the first league, so the first score stays near the top on a phone */
+    if (boards.length && document.documentElement.classList.contains('modern')) boards[0].digest = true;
 
     // power ratings sidebar
     var plg = S.lg !== 'all' && SD.LEAGUES[S.lg].teams ? S.lg : 'nfl', pm = S.models[plg];

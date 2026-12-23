@@ -19,10 +19,9 @@
   NSKN.picker(header);
   NSKN.footer(home);
   window.addEventListener('nskn-theme',()=>paint());
-  const digest=document.querySelector('#digest-info');
   function showPanel(){
     if(location.hash==='#contact') location.replace('/career/#contact');
-    if(location.hash==='#digest') digest.open=true;
+    if(location.hash==='#digest') location.replace('/sports/#digest');
   }
   showPanel();
   window.addEventListener('hashchange',showPanel);

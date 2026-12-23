@@ -1255,3 +1255,18 @@ html.modern .s-follow{padding:0;white-space:nowrap}
 }
 @media screen{html.modern body .t .f-kicker .modern-only{display:inline-block}
 html.modern body .t .f-kicker .modern-only::first-letter{text-transform:uppercase}}
+
+/* contact form (Career) and the digest sign-up (Sports) */
+html.modern .cf label{font:500 var(--fs-sm)/1.4 var(--sans);color:var(--sub)}
+html.modern .cf :is(input,textarea){background:var(--sheet);color:var(--ink);border:1px solid var(--edge);border-radius:8px;font:400 16px/1.5 var(--sans)}
+html.modern .cf [aria-invalid=true]{border-color:var(--dn,#b3261e)}
+html.modern .cf-n{color:var(--sub)}
+html.modern .cf:not([hidden])+.btns{order:4}
+html.modern .cf:not([hidden])+.btns .btn{background:none!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:999px!important}
+html.modern .cf .btn.p{background:var(--accent)!important;color:var(--paper)!important;border-color:var(--accent)!important}
+html.modern .s-digest{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;border-radius:16px;background:var(--wash);padding:18px 20px}
+html.modern .s-digest>div{flex:1 1 300px;min-width:0}
+html.modern body .t .s-digest h2{font:600 18px/1.3 var(--sans)!important;margin:0;color:var(--ink)}
+html.modern body .t .s-digest p{margin:4px 0 0;color:var(--sub);font-size:var(--fs-sm);line-height:1.5}
+html.modern body .t .s-digest-go{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:999px;color:var(--ink);font-weight:600;text-decoration:none}
+html.modern body .t .s-digest-go:hover{border-color:var(--ink)}

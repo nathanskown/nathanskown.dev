@@ -417,3 +417,38 @@ test("ticker pages have one address and the lookup returns one company", async (
   assert.equal((await ask("NOPE")).status, 404);
   assert.equal((await ask("<x>")).status, 400);
 });
+
+test("contact form: closed until it can deliver, then one clean email per message", async () => {
+  const { handleContact, cleanMessage } = await import("../contact.js");
+  const u = new URL("https://nathanskown.dev/api/contact"), sent = [];
+  const ready = { CONTACT_TO: "owner@example.com", EMAIL: { send: async (m) => { sent.push(m); return { messageId: "1" }; } } };
+  const good = { name: "Ann\r\nBcc: x@example.com", email: "ann@example.com", message: "Hello there, a real question.", ms: 9000 };
+  let ip = 0;
+  const post = (body, env = ready, origin = u.origin) => handleContact(new Request(u, { method: "POST", body: JSON.stringify(body),
+    headers: { origin, "content-type": "application/json", "CF-Connecting-IP": "203.0.113." + (++ip) } }), env, u);
+  const open = async (env) => (await (await handleContact(new Request(u), env, u)).json());
+  assert.deepEqual(await open({}), { open: false });
+  assert.deepEqual(await open({ EMAIL: ready.EMAIL }), { open: false }, "no address set");
+  assert.deepEqual(await open(ready), { open: true }, "and the address is never sent to the browser");
+  assert.equal((await post(good, {})).status, 503);
+  assert.equal((await post(good, ready, "https://elsewhere.example")).status, 403);
+  assert.equal((await post({ ...good, site: "http://spam.example" })).status, 400);
+  assert.equal((await post({ ...good, ms: 200 })).status, 400);
+  assert.equal(sent.length, 0);
+  assert.deepEqual(await (await post(good)).json(), { ok: true });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "owner@example.com");
+  assert.equal(sent[0].replyTo.email, "ann@example.com");
+  assert.ok(!/[\r\n]/.test(sent[0].subject + sent[0].replyTo.name), "no line breaks reach a header");
+  const quiet = console.error; console.error = () => {};
+  const failed = await post(good, { ...ready, EMAIL: { send: async () => { throw Object.assign(new Error("x"), { code: "E_RECIPIENT_NOT_ALLOWED" }); } } });
+  console.error = quiet;
+  assert.equal(failed.status, 502, "a message that did not go out is never reported as sent");
+  assert.equal(cleanMessage({ ...good, email: "ann@example" }).error, "email");
+  assert.equal(cleanMessage({ ...good, email: "a@b.co, c@d.co" }).error, "email");
+  assert.equal(cleanMessage({ ...good, message: "hi" }).error, "message");
+  assert.equal(cleanMessage({ ...good, name: " " }).error, "name");
+  const same = () => handleContact(new Request(u, { method: "POST", body: JSON.stringify(good), headers: { origin: u.origin, "CF-Connecting-IP": "198.51.100.7" } }), ready, u);
+  const codes = []; for (let i = 0; i < 4; i++) codes.push((await same()).status);
+  assert.deepEqual(codes, [200, 200, 200, 429]);
+});

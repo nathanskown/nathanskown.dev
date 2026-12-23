@@ -39,6 +39,9 @@
   // no custom domain, and the Worker serves its files only after the login check. Setup steps: tools/family_import/README.md.
   // FAMILY_SESSION_VERSION: change it (2, 3, ...) after changing the family password to log everyone out.
   "vars": { "FAMILY_SESSION_VERSION": "1" },
+  // The contact form (worker/contact.js) sends its email through this. It can only send as contact@nathanskown.dev; where it
+  // goes is the CONTACT_TO secret, and until that is set the form stays hidden.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["contact@nathanskown.dev"] }],
   "d1_databases": [
     { "binding": "FAMILY_DB", "database_name": "family", "database_id": "c600fe47-7677-43c3-bf50-b2aef04658fc", "migrations_dir": "worker/family-migrations" }
   ],

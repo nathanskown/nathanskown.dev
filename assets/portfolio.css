@@ -58,16 +58,6 @@ html{scroll-padding:12px}
 #portfolio h3{font-size:clamp(26px,2.3vw,32px);line-height:1.15;letter-spacing:-.04em;font-weight:630}
 #portfolio .projects p{margin-top:8px;font-size:16px}
 
-#portfolio .digest{border-top:1px solid var(--rule);padding:28px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px 32px}
-#portfolio .digest h2{font-size:24px}
-#portfolio .digest p{color:var(--muted);margin-top:8px;max-width:60ch}
-#portfolio .digest summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;font-size:14px;list-style:none}
-#portfolio .digest summary::-webkit-details-marker{display:none}
-#portfolio .digest summary:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin:-3px 0 0 10px}
-#portfolio .digest details[open] summary:after{transform:rotate(225deg);margin-top:3px}
-#portfolio .digest details p{margin-top:0}
-#portfolio .digest .pill{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:1px solid var(--rule);border-radius:999px;font-weight:600;transition:border-color .16s}
-#portfolio .digest .pill:hover{border-color:var(--text)}
 #portfolio #site-footer{margin-top:8px;width:100%}
 
 @media(max-width:960px){
@@ -85,7 +75,6 @@ html{scroll-padding:12px}
  #portfolio .work{padding-top:12px}
  #portfolio .projects{grid-template-columns:1fr;margin:8px 0 40px}
  #portfolio .projects canvas{height:116px;margin:0 0 12px}
- #portfolio .digest{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:no-preference){
  html.modern:not(.motion-off) #portfolio .projects canvas{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
