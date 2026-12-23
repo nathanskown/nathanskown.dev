@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T15:53:11+00:00",
+ "updated": "2026-12-23T16:57:35+00:00",
  "items": [
+  {
+   "at": "2026-12-23T16:56:57+00:00",
+   "msg": "Add the CFA Level II study tool at /study/"
+  },
   {
    "at": "2026-12-23T15:11:39+00:00",
    "msg": "Chart end dates, Sports phone layout, phone menus and Career rings"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T06:51:30+00:00",
    "msg": "Add a contact form, move the digest sign-up to Sports, credit Claude, ChatGPT and Grok"
-  },
-  {
-   "at": "2026-12-23T06:11:39+00:00",
-   "msg": "Load the X list only on request and call the model's output forecasts"
   }
  ]
 }
