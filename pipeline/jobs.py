@@ -407,6 +407,20 @@ def dash_headlines(heads, n=8, floor=4):
 ITEM_NOTABLE = ("1.01", "1.03", "2.01", "2.02", "2.05", "2.06", "4.02", "5.02")
 
 
+ANNOUNCED = "earnings_dates.json"   # results dates companies announced in press releases: {sym: {date, when, link, seen}}
+_EXCH_TICKER = __import__("re").compile(r"\((?:NYSE|NASDAQ|Nasdaq|NYSE American|Cboe)[^:)]*:\s*([A-Z.]{1,6})\)")
+
+
+def _note_announced(announced, it, d0):
+    """Keep the results date a company's own press release announces ('Acme to Report Results on January 28')."""
+    text = (it.get("title") or "") + ". " + (it.get("summary") or "")
+    got = mi.announced_date(text, d0)
+    ticks = set(_EXCH_TICKER.findall(text))
+    if got and len(ticks) == 1:
+        sym = ticks.pop().replace(".", "-")
+        announced[sym] = {"date": got[0], "when": got[1], "link": it.get("link"), "seen": now_iso()}
+
+
 def headlines():
     import re
     old = read("headlines.json", {}) or {}
@@ -425,9 +439,13 @@ def headlines():
         for a in info.get("aliases", []):
             alias[a.lower()] = t
     fresh = 0
+    announced, d0 = read(ANNOUNCED, {}) or {}, today()
     for kind, feeds in CONFIG["feeds"].items():
         for src, url in feeds.items():
             items = attempt(f"feed: {src}", mi.feed, url, default=[]) or []
+            if kind == "Press release":
+                for it in items:
+                    _note_announced(announced, it, d0)
             if not items:
                 st = STATUS.get(f"feed: {src}")
                 if st is not None and not st.get("ok"):
@@ -460,6 +478,7 @@ def headlines():
                 seen[it["link"]] = h
                 fresh += 1
     items = sorted(seen.values(), key=lambda h: h["published"], reverse=True)[:400]
+    write(ANNOUNCED, {s_: a for s_, a in announced.items() if a["date"] >= ds(d0 - timedelta(days=7))})
     write("headlines.json", {"updated": now_iso(), "fresh": fresh, "items": items})
     return items
 
@@ -920,6 +939,68 @@ def _eps_missing(rows, sp, day, d0):
     return d0 - timedelta(days=EPS_WAIT) <= day <= d0 and any(x["sym"] in sp and x.get("eps") is None for x in rows or [])
 
 
+LAST_YEAR = 364                     # 52 weeks: a year on, same weekday
+UP_DAYS, UP_MAX, UP_MIN_DAYS = 14, 60, 3   # Upcoming covers two weeks, stretched (up to 60 days) to show 3 report days
+
+
+def last_year_filings(ly, d0, filed_on, until, cap=25):
+    """Who filed results (8-K item 2.02) on each weekday a year before today..until, kept in ly {day: [cik]}. Past days
+    never change, so each is asked for once; at most `cap` new days per run."""
+    n, day = 0, d0 - timedelta(days=LAST_YEAR)
+    while day <= until - timedelta(days=LAST_YEAR) and n < cap:
+        key = ds(day)
+        if day.weekday() < 5 and key not in ly:
+            n += 1
+            got = attempt(f"SEC results filings {key}", filed_on, key, default=None)
+            if got is not None:
+                ly[key] = sorted(got)
+        day += timedelta(days=1)
+    for k in [k for k in ly if k < ds(d0 - timedelta(days=LAST_YEAR + 7))]:
+        del ly[k]
+
+
+def estimated_dates(known, ly, sp, names, cik_of, caps, d0, until):
+    """S&P 500 companies with no date from the calendar or a press release: the day they filed results a year earlier,
+    52 weeks on (moved past a market holiday). Marked dateEst, so the pages show them with an asterisk. A company with
+    any known report within 60 days before or 30 after that day is skipped: its real date is already known."""
+    sym_of = {c: s for s, c in cik_of.items() if s in sp}
+    have = defaultdict(list)
+    for x in known:
+        have[x["sym"]].append(x["date"])
+    out = {}
+    for key in sorted(ly):
+        for c in ly[key]:
+            s = sym_of.get(c)
+            if not s:
+                continue
+            est = date.fromisoformat(key) + timedelta(days=LAST_YEAR)
+            while not trading_day(est):
+                est += timedelta(days=1)
+            if not d0 <= est <= until:
+                continue
+            lo, hi = ds(est - timedelta(days=60)), ds(est + timedelta(days=30))
+            if any(lo <= d <= hi for d in have.get(s, [])):
+                continue
+            out[s] = {"sym": s, "name": names.get(s) or s, "date": ds(est), "when": "—", "mcap": caps.get(s), "est": None,
+                      "eps": None, "surprise": None, "nEst": None, "lastYearEps": None, "fq": None, "src": "estimate",
+                      "dateEst": True, "lastYear": key}
+    return list(out.values())
+
+
+def announced_rows(announced, known, sp, names, caps, d0):
+    """Results dates companies set in their own press releases, for S&P 500 members the calendar has no date for."""
+    have = {x["sym"] for x in known if x["date"] >= ds(d0)}
+    return [{"sym": s, "name": names.get(s) or s, "date": a["date"], "when": a.get("when") or "—", "mcap": caps.get(s),
+             "est": None, "eps": None, "surprise": None, "nEst": None, "lastYearEps": None, "fq": None, "src": "press release"}
+            for s, a in sorted(announced.items()) if s in sp and s not in have and a.get("date", "") >= ds(d0)]
+
+
+def screener_caps():
+    """Market caps in dollars from the Screener table (stored in millions)."""
+    t = (read("screener.json", {}) or {}).get("d") or {}
+    return {s: c * 1e6 for s, c in zip(t.get("sym") or [], t.get("mcap") or []) if c}
+
+
 def add_sec_reports(days, dates, sp, names, filed_on, cik_of):
     """Dates the Nasdaq calendar could not deliver: list the S&P 500 companies whose results release (8-K item 2.02)
     reached the SEC that day, in place. Their EPS stays blank until a source has it. A company that already reported
@@ -979,10 +1060,19 @@ def earnings(mem, live=False):
     down = bool(missing_dates)
     last_ok = now_iso() if got else cache.get("lastOk")
     down_since = (cache.get("downSince") or min((last_ok or ds(d0))[:10], ds(d0))) if down else None
+    ciks = {t[0]: int(t[2]) for t in (read("tickers.json", {}) or {}).get("t", []) if len(t) > 2 and t[2]}
     if down:
         lately = [k for k in missing_dates if ds(d0 - timedelta(days=EPS_WAIT)) <= k <= ds(d0)]
-        ciks = {t[0]: int(t[2]) for t in (read("tickers.json", {}) or {}).get("t", []) if len(t) > 2 and t[2]}
         add_sec_reports(days, lately, sp, mem.get("names", {}), sec.results_filed, ciks)
+    # Upcoming shows a date for every company due soon: the calendar's, else one the company announced, else last
+    # year's date 52 weeks on (marked estimated). The daily run fills last year's filings; the hourly run reuses them.
+    ly = dict(cache.get("lastYear") or {})
+    if not live:
+        attempt("SEC results filings a year ago", last_year_filings, ly, d0, sec.results_filed, d0 + timedelta(days=UP_MAX), default=None)
+    caps, names = screener_caps(), mem.get("names", {})
+    cal = [x for v in days.values() for x in v]
+    announced = announced_rows(read(ANNOUNCED, {}) or {}, cal, sp, names, caps, d0)
+    estimates = estimated_dates(cal + announced, ly, sp, names, ciks, caps, d0, d0 + timedelta(days=UP_MAX))
     record("nasdaq earnings calendar", not down, n=sum(len(v) for v in days.values()),
            error="some calendar dates are unavailable; retaining saved reports" if down else None)
     # v2: reports with no time given now use the same-session window, so moves cached by the old rule are redone
@@ -1062,8 +1152,13 @@ def earnings(mem, live=False):
         recent_out[-1]["checkBasis"] = basis_flag(recent_out[-1])
     now_ny = ny_now()
     # a company leaves Upcoming once its report time has passed, even before Nasdaq has its EPS
-    upcoming = sorted([x for x in rows if ds(d0) <= x["date"] <= ds(d0 + timedelta(days=14)) and x["eps"] is None and not report_passed(x, now_ny)],
-                      key=lambda x: (x["date"], -(x["mcap"] or 0)))
+    cand = sorted([x for x in rows + announced + estimates if x["date"] >= ds(d0) and x["eps"] is None and not report_passed(x, now_ny)],
+                  key=lambda x: (x["date"], -(x["mcap"] or 0)))
+    through = ds(d0 + timedelta(days=UP_DAYS))
+    dates_ = sorted({x["date"] for x in cand})
+    if len([d for d in dates_ if d <= through]) < UP_MIN_DAYS and dates_:   # a quiet stretch: show the next few report days
+        through = max(through, dates_[min(UP_MIN_DAYS, len(dates_)) - 1])
+    upcoming = [x for x in cand if x["date"] <= through]
     pending = sorted([{**x, "sector": sect.get(x["sym"]), "status": "pending"} for x in rows if x["eps"] is None and report_passed(x, now_ny)
                       # while the source is down nobody's EPS can arrive, so reporters stay listed instead of vanishing
                       and x["date"] >= ds(d0 - timedelta(days=EPS_WAIT if x["date"] in retry else 4))], key=lambda x: (x["date"], x["mcap"] or 0), reverse=True)[:24]
@@ -1077,7 +1172,7 @@ def earnings(mem, live=False):
             per_day[x["date"]].append({**x, "sector": sect.get(x["sym"])})
     themes = headline_themes()
     sec.save_releases()
-    write("earnings_cache.json", {"days": days, "retryDates": sorted(retry.intersection(days)), "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok, "downSince": down_since})
+    write("earnings_cache.json", {"days": days, "retryDates": sorted(retry.intersection(days)), "moves": moves, "movesV": 2, "memo": memo, "lastOk": last_ok, "downSince": down_since, "lastYear": ly})
     all_cal = [x for v in days.values() for x in v]
     out = {"updated": now_iso(), "feed": {"ok": not down, "lastOk": last_ok, "failedDates": missing_dates, "partial": down and got > 0, "downSince": down_since}, "season": {"label": label, "qend": ds(qend), "start": ds(start)},
            # reported / total use the same base (S&P 500 members); scheduled = members with a date on this season's calendar
@@ -1092,7 +1187,7 @@ def earnings(mem, live=False):
                      "medGrowth": r(statistics.median(growth), 1) if growth else None,
                      "moveBeat": r(statistics.mean(mv_b), 2) if mv_b else None, "moveMiss": r(statistics.mean(mv_m), 2) if mv_m else None},
            "sectors": sorted([{"name": s, "beat": b, "n": n} for s, (b, n) in by_sec.items()], key=lambda z: (-z["n"], z["name"])),
-           "recent": recent_out, "upcoming": [x for v in per_day.values() for x in v], "pending": pending, "themes": themes}
+           "recent": recent_out, "upcoming": [x for v in per_day.values() for x in v], "upcomingThrough": through, "pending": pending, "themes": themes}
     write("earnings.json", out)
     return all_cal
 
@@ -1812,7 +1907,8 @@ def _watch_items(clock, macro_, earn, ups):
         at = datetime(d0.year, d0.month, d0.day, last // 60, last % 60, tzinfo=NY).astimezone(timezone.utc).isoformat()
         out.append({"t": "Today", "e": f"{len(ups)} S&P 500 compan{'y reports' if len(ups) == 1 else 'ies report'}", "at": at, "date": ds(d0),
                     "why": f"Largest by market value: {tops}. Guidance and margins move stocks more than the headline EPS beat."})
-    week = sorted([e for e in earn.get("upcoming", []) if ds(d0) < e.get("date", "") <= ds(horizon) and e.get("eps") is None],
+    # estimated dates (last year's, 52 weeks on) stay on the earnings pages, where they carry an asterisk
+    week = sorted([e for e in earn.get("upcoming", []) if ds(d0) < e.get("date", "") <= ds(horizon) and e.get("eps") is None and not e.get("dateEst")],
                   key=lambda e: -(e.get("mcap") or 0))[:5]
     if week:
         week.sort(key=lambda e: (e["date"], -(e.get("mcap") or 0)))
@@ -2395,7 +2491,7 @@ def digest():
     cal_week = [c for c in cal if nyday < c["date"] <= end]
     # earnings today that haven't reported yet (a company leaves once its report time has passed), plus reports from the
     # last three sessions (so Monday still shows last week's late reporters)
-    todays = [e for e in earn.get("upcoming", []) + earn.get("pending", []) if e.get("date") == nyday and e.get("eps") is None]
+    todays = [e for e in earn.get("upcoming", []) + earn.get("pending", []) if e.get("date") == nyday and e.get("eps") is None and not e.get("dateEst")]
     todays.sort(key=lambda e: -(e.get("mcap") or 0))
     ups = [e for e in todays if not report_passed(e, now_ny)]
     since = ds(prev_trading_day(prev_trading_day(clock["session"])))
@@ -2601,7 +2697,8 @@ def screener():
             for e in rows:
                 nxt.setdefault(e["sym"], d)
     for e in earn.get("upcoming", []):
-        nxt.setdefault(e["sym"], e["date"])
+        if not e.get("dateEst"):
+            nxt.setdefault(e["sym"], e["date"])
     # Nasdaq market caps, used only to catch share counts in the wrong unit (ADRs). Today's screener file when it
     # loads, else the caps saved with the earnings calendar, priced at that day's close.
     refs = {}
