@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T07:12:07+00:00",
+ "updated": "2026-12-23T08:02:14+00:00",
  "items": [
+  {
+   "at": "2026-12-23T08:01:29+00:00",
+   "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
+  },
   {
    "at": "2026-12-23T07:11:53+00:00",
    "msg": "Zombie Tower: lighten the darkest floors on computers so the characters read"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-22T18:01:13+00:00",
    "msg": "Redesign: portfolio homepage with Light, Dark and Classic Terminal modes"
-  },
-  {
-   "at": "2026-12-22T17:59:31+00:00",
-   "msg": "Make the calibration chart readable in Light and Dark"
   }
  ]
 }
