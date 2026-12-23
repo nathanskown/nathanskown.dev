@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixed Income notes · Nathan Skown</title>
+<meta name="description" content="Fixed Income for Level II: concepts, formulas, worked examples and traps.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/study/notes/fixed/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nathan Skown">
+<meta property="og:title" content="Fixed Income notes · Nathan Skown">
+<meta property="og:description" content="Fixed Income for Level II: concepts, formulas, worked examples and traps.">
+<meta property="og:url" content="https://nathanskown.dev/study/notes/fixed/">
+<meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
+<meta name="theme-color" content="#020402">
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
+<link rel="stylesheet" href="/assets/study.css?v=4938c9e5">
+</head>
+<body>
+<script src="/assets/interior.js?v=1c747ade"></script>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar" role="region" aria-label="Site"><a href="/">1-NSKN</a><span>Fixed Income notes</span></div>
+<main id="main" class="study">
+<p class="crumb"><a href="/study/">Study home</a> <a href="/study/notes/">All notes</a></p>
+<h1>Fixed Income</h1>
+<p class="lead">10–15% of the exam.</p>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=fixed">Practice this topic</a></div>
+<div class="reader">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#term-structure">Term structure</a></li><li><a href="#arbitrage-free-valuation">Arbitrage-free valuation</a></li><li><a href="#embedded-options">Embedded options</a></li><li><a href="#credit-models">Credit models</a></li><li><a href="#credit-default-swaps">Credit default swaps</a></li><li><a href="#common-traps">Common traps</a></li><li><a href="#how-level-ii-tests-this-topic">How Level II tests this topic</a></li></ul></nav>
+<div class="text">
+<p class="dim">Each point was checked in at least two independent sources, or worked out from points that were.</p>
+<p>Symbols: z<sub>n</sub> spot rate for n years, f forward rate, DF discount factor, σ rate volatility, PD default probability, LGD loss given default.</p>
+<section aria-labelledby="term-structure">
+<h2 id="term-structure">Term structure</h2>
+<div class="note" id="fi-ts1"><h3>Spot and forward rates</h3><p><span class="m">(1 + z<sub>2</sub>)<sup>2</sup> = (1 + z<sub>1</sub>) × (1 + f)</span>, where f is the one-year rate one year from now. A spot rate is a geometric average of the short rate and the forwards.</p></div>
+<div class="note" id="fi-ts2"><h3>Forwards and the spot curve</h3><p>An upward-sloping spot curve has forwards above spots. Downward, forwards are below. Flat, they are equal.</p></div>
+<div class="note" id="fi-ts3"><h3>Bootstrapping spot rates</h3><p>Solve for spot rates one maturity at a time from par bonds, using the spot rates already found to discount the earlier coupons.</p></div>
+<div class="note" id="fi-ts4"><h3>When forwards come true</h3><p>If today's forward rates come true, every bond earns the one-period spot rate, whatever its maturity.</p></div>
+<div class="note" id="fi-ts5"><h3>Forward rates and active views</h3><p>From <a href="#fi-ts4">When forwards come true</a>: if you expect future spot rates below today's forwards, the bond is cheap to you. Buy. If above, avoid.</p></div>
+<div class="note" id="fi-ts6"><h3>Rolling down the curve</h3><p>With an upward-sloping curve that doesn't move, a bond longer than your horizon gains as it ages into lower yields. The risk is that the curve rises.</p></div>
+<div class="note" id="fi-ts7"><h3>Yield and realized return</h3><p>Yield to maturity equals realized return only if you hold to maturity, get paid in full and reinvest coupons at that yield. From the definition of yield.</p></div>
+<div class="note" id="fi-ts8"><h3>Swap spread</h3><p><span class="m">Swap spread = swap fixed rate − government yield</span> of the same maturity. It reflects credit, liquidity and supply. It can be negative.</p></div>
+<div class="note" id="fi-ts9"><h3>Swap curve as a benchmark</h3><p>The swap curve is an alternative benchmark to government yields. Swap markets are active at many maturities and are not tied to one government's bond supply.</p></div>
+<div class="note" id="fi-ts10"><h3>TED spread</h3><p>TED spread: interbank rate less the T-bill rate. A wider spread signals worry about bank credit or liquidity.</p></div>
+<div class="note" id="fi-ts11"><h3>Pure expectations theory</h3><p>Forwards are unbiased forecasts and there is no term premium.</p></div>
+<div class="note" id="fi-ts12"><h3>Liquidity preference</h3><p>Lenders want a premium for longer maturities, so forwards overstate expected spot rates. A flat rate outlook still gives an upward-sloping curve.</p></div>
+<div class="note" id="fi-ts13"><h3>Segmented markets and preferred habitat</h3><p>Segmented markets: each maturity has its own supply and demand. Preferred habitat: investors will move out of their maturity, but only for extra yield.</p></div>
+<div class="note" id="fi-ts14"><h3>Three factors</h3><p>Three factors explain most curve moves: level, steepness (slope) and curvature. Level matters most.</p></div>
+<div class="note" id="fi-ts15"><h3>Key rate duration</h3><p>Price sensitivity to one point on the curve moving alone. For a parallel shift the key rate durations add up to effective duration.</p></div>
+<div class="note" id="fi-ts16"><h3>Price change from a curve move</h3><p class="formula">Percent price change = −sum(key rate duration × change in that rate)</p><p>From <a href="#fi-ts15">Key rate duration</a>.</p></div>
+<div class="note" id="fi-ts17"><h3>Steepeners and flatteners</h3><p>Steepener: buy short-dated bonds and sell long-dated ones. Flattener: the reverse.</p></div>
+<div class="note" id="fi-ts18"><h3>Flight to quality</h3><p>Bullish means rates fall, bearish means they rise. Flight to quality usually brings a bullish flattening: long rates fall by more than short rates.</p></div>
+<div class="note" id="fi-ts19"><h3>Volatility of yields</h3><p>Short-term yields tend to be more volatile than long-term yields, because rates pull back toward an average. The curve of volatility can have a hump at short maturities.</p></div>
+<h3>Worked example</h3>
+<p>One-year spot 3%, two-year spot 4%. Forward = 1.04<sup>2</sup> ÷ 1.03 − 1 = 5.01%.</p>
+<p>Par rates 3% and 4%: 100 = 4 ÷ 1.03 + 104 ÷ (1 + z<sub>2</sub>)<sup>2</sup>, so z<sub>2</sub> = 4.02%.</p>
+</section>
+<section aria-labelledby="arbitrage-free-valuation">
+<h2 id="arbitrage-free-valuation">Arbitrage-free valuation</h2>
+<div class="note" id="fi-af1"><h3>Valuation with spot rates</h3><p>Value a bond as a package of zero-coupon bonds, each discounted at its own spot rate. Otherwise you could strip or rebuild it for a profit.</p></div>
+<div class="note" id="fi-af2"><h3>Binomial rate tree</h3><p>Each rate can go up or down with probability 50%. Rates are lognormal, so they can't go below zero and moves are larger when rates are high.</p></div>
+<div class="note" id="fi-af3"><h3>Neighboring rates in a tree</h3><p>Neighboring rates in the same period differ by <span class="m">e<sup>2 × σ</sup></span> (one-year steps).</p></div>
+<div class="note" id="fi-af4"><h3>Calibration</h3><p>Choose the rates at each step so that the tree reprices the benchmark bonds exactly.</p></div>
+<div class="note" id="fi-af5"><h3>Backward induction</h3><p class="formula">Node value = [0.5 × (up value + coupon) + 0.5 × (down value + coupon)] ÷ (1 + node rate)</p><p>Start at maturity.</p></div>
+<div class="note" id="fi-af6"><h3>Tree and spot rates</h3><p>An option-free bond has the same value from the tree as from spot rates.</p></div>
+<div class="note" id="fi-af7"><h3>Pathwise valuation</h3><p>Discount along every path, then average. It gives the same value as backward induction.</p></div>
+<div class="note" id="fi-af8"><h3>Monte Carlo valuation</h3><p>Monte Carlo samples many random paths. Use it when cash flows depend on the path taken, as with mortgage-backed securities.</p></div>
+<div class="note" id="fi-af9"><h3>Vasicek model</h3><p>Rates revert to a mean with constant volatility, so negative rates are possible.</p></div>
+<div class="note" id="fi-af10"><h3>Cox-Ingersoll-Ross model</h3><p>Also mean-reverting, but volatility scales with the square root of the rate, so rates stay at or above zero.</p></div>
+<div class="note" id="fi-af11"><h3>Ho-Lee model</h3><p>Calibrated to today's curve, normal rates, constant volatility, no mean reversion. Negative rates are possible.</p></div>
+<div class="note" id="fi-af12"><h3>Equilibrium and arbitrage-free models</h3><p>Equilibrium models (Vasicek, CIR) may not fit today's prices. Arbitrage-free models (Ho-Lee, BDT) start from them.</p></div>
+<h3>Worked example</h3>
+<p>Rate today 3%. Next year 3.50% or 3.50% × e<sup>2 × 0.15</sup> = 4.72%. Two-year 4% annual bond.</p>
+<p>Up node 104 ÷ 1.0472 = 99.31. Down node 104 ÷ 1.035 = 100.48. Today [(99.31 + 100.48) ÷ 2 + 4] ÷ 1.03 = 100.87.</p>
+</section>
+<section aria-labelledby="embedded-options">
+<h2 id="embedded-options">Embedded options</h2>
+<div class="note" id="fi-eo1"><h3>Value of an embedded option</h3><p class="formula">Callable = straight − call</p><p>The issuer owns the call.</p><p class="formula">Putable = straight + put</p><p>The investor owns the put.</p></div>
+<div class="note" id="fi-eo2"><h3>Options in the tree</h3><p>In the tree, a callable node is worth the lower of its value and the call price. A putable node is worth the higher of its value and the put price.</p></div>
+<div class="note" id="fi-eo3"><h3>Volatility and embedded options</h3><p>Higher rate volatility raises both options. The callable falls, the putable rises, the straight bond doesn't change.</p></div>
+<div class="note" id="fi-eo4"><h3>Yield curve shape and options</h3><p>Lower rates raise the call's value and cap the callable's gain. Higher rates raise the put's value and cushion the putable. As an upward curve flattens, forwards fall, so calls gain value and puts lose it. From <a href="#fi-eo1">Value of an embedded option</a> and <a href="#fi-ts2">Forwards and the spot curve</a>.</p></div>
+<div class="note" id="fi-eo5"><h3>Option-adjusted spread (OAS)</h3><p>The constant spread added to every rate in the tree that makes model value equal market price. It strips out the option.</p></div>
+<div class="note" id="fi-eo6"><h3>Option cost</h3><p class="formula">Option cost = Z-spread − OAS</p><p>Positive for a callable, negative for a putable.</p></div>
+<div class="note" id="fi-eo7"><h3>Volatility and OAS</h3><p>Raise assumed volatility and a callable's OAS falls. A putable's rises.</p></div>
+<div class="note" id="fi-eo8"><h3>Comparing OAS</h3><p>For similar risk, a higher OAS means a cheaper bond. From <a href="#fi-eo5">Option-adjusted spread (OAS)</a>.</p></div>
+<div class="note" id="fi-eo9"><h3>Effective duration</h3><p class="formula">Effective duration = (PV if rates fall − PV if rates rise) ÷ (2 × change × PV now)</p><p>Reprice with the OAS held constant.</p></div>
+<div class="note" id="fi-eo10"><h3>Effective convexity</h3><p class="formula">Effective convexity = (PV down + PV up − 2 × PV now) ÷ (change<sup>2</sup> × PV now)</p></div>
+<div class="note" id="fi-eo11"><h3>Duration of callable and putable bonds</h3><p>Callable and putable durations can't exceed the straight bond's. The callable's shortens when rates fall, the putable's when rates rise.</p></div>
+<div class="note" id="fi-eo12"><h3>Convexity and options</h3><p>Callable bonds have negative convexity when the call is near the money. Straight and putable bonds are always positive.</p></div>
+<div class="note" id="fi-eo13"><h3>One-sided duration</h3><p>One-sided durations suit bonds near an exercise price. A callable at the money loses more when rates rise than it gains when they fall.</p></div>
+<div class="note" id="fi-eo14"><h3>Caps and floors in floaters</h3><p class="formula">Capped floater = straight floater − cap</p><p class="formula">Floored floater = straight floater + floor</p><p>The cap helps the issuer, the floor helps the investor.</p></div>
+<div class="note" id="fi-eo15"><h3>Key rates for callable bonds</h3><p>Which key rate matters most follows the likely life of the bond. A low-coupon callable is unlikely to be called, so the maturity rate matters most. A high-coupon callable is likely to be called, so the call-date rate does. For a putable it is reversed: low coupon means the put date, high coupon means maturity. From the exercise rules for embedded options.</p></div>
+<h3>Convertibles</h3>
+<div class="note" id="fi-eo16"><h3>Minimum value of a convertible</h3><p class="formula">Conversion value = share price × conversion ratio</p><p class="formula">Minimum value = higher of conversion value and straight value</p></div>
+<div class="note" id="fi-eo17"><h3>Conversion premium</h3><p class="formula">Market conversion price = bond price ÷ ratio</p><p class="formula">Premium per share = that − share price</p><p>Divide by share price for the premium ratio.</p></div>
+<div class="note" id="fi-eo18"><h3>Downside risk of a convertible</h3><p class="formula">Downside risk = bond price ÷ straight value − 1</p><p>The floor moves, since straight value changes with rates and credit.</p></div>
+<div class="note" id="fi-eo19"><h3>Value of a convertible bond</h3><p class="formula">Convertible = straight + call on the stock</p><p>Subtract an issuer call, add an investor put.</p></div>
+<div class="note" id="fi-eo20"><h3>Convertible behavior</h3><p>Share price far below the conversion price: trades like a bond ("busted"). Far above: trades like the stock. Between: a hybrid.</p></div>
+<h3>Worked example</h3>
+<p>Same tree, callable or putable at 100 in year 1.</p>
+<p>Callable: [(99.31 + 100) ÷ 2 + 4] ÷ 1.03 = 100.64, so the call is worth 0.23. Putable: [(100 + 100.48) ÷ 2 + 4] ÷ 1.03 = 101.20.</p>
+</section>
+<section aria-labelledby="credit-models">
+<h2 id="credit-models">Credit models</h2>
+<div class="note" id="fi-cr1"><h3>Expected loss</h3><p class="formula">Expected loss = PD × LGD × exposure</p><p class="formula">LGD = 1 − recovery rate</p></div>
+<div class="note" id="fi-cr2"><h3>Credit valuation adjustment</h3><p><span class="m">CVA = sum of PV(expected loss)</span> over each period, using risk-neutral probabilities and risk-free rates.</p><p class="formula">Risky value = risk-free value − CVA</p></div>
+<div class="note" id="fi-cr3"><h3>Hazard rate</h3><p>Chance of default this period given none so far.</p><p class="formula">Survival after n periods = (1 − h)<sup>n</sup></p><p class="formula">PD in period n = h × (1 − h)<sup>n − 1</sup></p></div>
+<div class="note" id="fi-cr4"><h3>Credit spread</h3><p>Yield on the risky bond less yield on the risk-free one. Rough check:</p><p class="formula">Spread = PD × LGD</p><p>From <a href="#fi-cr1">Expected loss</a>.</p></div>
+<div class="note" id="fi-cr5"><h3>Credit scores and ratings</h3><p>Credit scores rank people and small firms. Credit ratings grade issuers and bonds. Both are ordinal. A score says one is safer, not by how much.</p></div>
+<div class="note" id="fi-cr6"><h3>Rating migration</h3><p>Use transition probabilities to adjust the yield for spread changes. It usually lowers expected return, since downgrades hurt more than upgrades help.</p></div>
+<div class="note" id="fi-cr7"><h3>Price effect of a downgrade</h3><p class="formula">Price change from a rating change = −modified duration × change in spread</p><p>Weight by probability and add to yield.</p></div>
+<div class="note" id="fi-cr8"><h3>Structural model (Merton)</h3><p>Equity is a call on the firm's assets with strike equal to the debt.</p><p class="formula">Risky debt = risk-free debt − put on assets</p></div>
+<div class="note" id="fi-cr9"><h3>Limits of structural models</h3><p>Explains why default happens, but assets aren't observable and balance sheets can mislead.</p></div>
+<div class="note" id="fi-cr10"><h3>Reduced form models</h3><p>Default arrives randomly at a rate driven by observable data. Says when, not why.</p></div>
+<div class="note" id="fi-cr11"><h3>Spreads and the economy</h3><p>Spreads widen in a weak economy and narrow in a strong one.</p></div>
+<div class="note" id="fi-cr12"><h3>Credit spread curves</h3><p>Spread curves slope up on average. For issuers near default they invert, since the danger is soon.</p></div>
+<div class="note" id="fi-cr13"><h3>Spread curves in distress</h3><p>Very distressed bonds trade near recovery value at every maturity, so their spread curve says little.</p></div>
+<div class="note" id="fi-cr14"><h3>Analyzing securitized debt</h3><p>Analyze the pool, the structure and the servicer, not one company. Many small similar loans suit statistics. A few large ones need loan-by-loan work.</p></div>
+<h3>Worked example</h3>
+<p>One-year zero, face 100, PD 2%, recovery 40%, DF 0.96. CVA = 100 × 0.60 × 0.02 × 0.96 = 1.152. Value = 96 − 1.152 = 94.85.</p>
+</section>
+<section aria-labelledby="credit-default-swaps">
+<h2 id="credit-default-swaps">Credit default swaps</h2>
+<div class="note" id="fi-cd1"><h3>Sides of a credit default swap</h3><p>The protection buyer pays a coupon and is short credit. The seller is long credit.</p></div>
+<div class="note" id="fi-cd2"><h3>Credit events</h3><p>Bankruptcy, failure to pay, and in some markets restructuring.</p></div>
+<div class="note" id="fi-cd3"><h3>Settlement</h3><p>Settlement is physical (deliver the bond, get par) or cash (par less an auction price). The buyer delivers the cheapest bond that qualifies.</p></div>
+<div class="note" id="fi-cd4"><h3>CDS payout</h3><p class="formula">Payout = notional × (1 − recovery)</p></div>
+<div class="note" id="fi-cd5"><h3>Standard coupons</h3><p>Standard coupons are 1% or 5%. The gap to the market spread is settled upfront.</p></div>
+<div class="note" id="fi-cd6"><h3>CDS upfront payment</h3><p><span class="m">Upfront to the seller = (CDS spread − coupon) × duration</span>, about. If the spread is above the coupon, the buyer pays. If below, the seller pays.</p></div>
+<div class="note" id="fi-cd7"><h3>Gain on a CDS</h3><p class="formula">Gain to the buyer = change in spread × duration × notional</p><p>Protection gains when spreads widen. From <a href="#fi-cd6">CDS upfront payment</a>.</p></div>
+<div class="note" id="fi-cd8"><h3>Index CDS</h3><p>One trade covers many names, equally weighted. After a default the index carries on without that name.</p></div>
+<div class="note" id="fi-cd9"><h3>What sets the price of protection</h3><p>Hazard rate, loss given default and time. A higher hazard rate or a lower recovery raises the spread.</p></div>
+<div class="note" id="fi-cd10"><h3>Credit curve trades</h3><p>Credit curve steepener: sell short-dated protection and buy long-dated. It gains if long spreads widen relative to short ones. A flattener is the reverse. From <a href="#fi-cd7">Gain on a CDS</a>.</p></div>
+<div class="note" id="fi-cd11"><h3>CDS-bond basis</h3><p class="formula">CDS-bond basis = CDS spread − bond credit spread</p><p>Negative basis trade: buy the bond and buy protection.</p></div>
+<div class="note" id="fi-cd12"><h3>Quoting a CDS as a price</h3><p>High-yield CDS are quoted as a price: 100 less the upfront percent the protection buyer pays. A price below 100 means the buyer pays upfront.</p></div>
+<h3>Worked example</h3>
+<p>Spread 3.2%, coupon 1%, duration 4.5: the buyer pays (3.2% − 1%) × 4.5 = 9.9% upfront.</p>
+</section>
+<section aria-labelledby="common-traps">
+<h2 id="common-traps">Common traps</h2>
+<ul><li>Adding a coupon to the wrong node, or discounting at next period's rate instead of the node's own.</li><li>Capping the callable node after adding the coupon. Compare the ex-coupon value with the call price.</li><li>Treating higher volatility as bad for every bond. It helps putables.</li><li>Reading a high Z-spread on a callable as cheap. Check the OAS.</li><li>Using today's default rate for later years without the survival probability.</li></ul>
+</section>
+<section aria-labelledby="how-level-ii-tests-this-topic">
+<h2 id="how-level-ii-tests-this-topic">How Level II tests this topic</h2>
+<p>A small tree to work through, a bond with an option to reprice, a CVA table with a gap, and a trade to match to a view on the curve or on credit. This is my own summary of the public outline, not of any exam.</p>
+</section>
+<details class="sources"><summary>Sources</summary><ul><li>Haugh, Columbia University, notes on term structure, lattices, credit models and swaps</li><li>Case Western Reserve University notes on interest rate trees</li><li>Carpenter, New York University, notes on callable bonds</li><li>BUS 411 course notes on embedded options and spreads</li><li>National Taiwan University notes on term structure theories</li><li>Pace University notes on term structure theories</li><li>Office of Financial Research paper 22-02 on the term structure of credit</li><li>Imperial College paper on converting CDS quotes</li><li>New York Fed paper on the CDS-bond basis</li><li>Federal Reserve notes on corporate bond spreads and the yield curve</li><li>CFA Institute public reading summaries (paraphrased, never copied)</li><li>Wikipedia article on the named topic</li></ul></details>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=fixed">Practice this topic</a><a class="st-btn" href="/study/notes/deriv/">Next: Derivatives</a></div>
+</div>
+</div>
+<p class="legal">This site is not affiliated with or endorsed by CFA Institute. CFA® and Chartered Financial Analyst® are trademarks owned by CFA Institute. Questions and explanations are original, and company figures in the examples are fictional.</p>
+</main>
+</body>
+</html>

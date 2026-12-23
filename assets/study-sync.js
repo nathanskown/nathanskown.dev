@@ -188,7 +188,18 @@
   // -> '' when it worked, otherwise what went wrong, with the browser put back the way it was
   const settle = (ok, old) => { if (ok) return ''; const why = status; status = ''; setLink(old); return why; };
 
+  // The note a card or question rests on, in a new tab so a review under way isn't lost.
+  const TOPIC = { FSA: 'fsa', CORP: 'corp', EQ: 'equity', QM: 'quant', FI: 'fixed', DV: 'deriv', EC: 'econ', PC: 'port', AI: 'alts', ET: 'ethics' };
+  function noteLink(note) {
+    const a = document.createElement('a');
+    a.className = 'notelink'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = '/study/notes/' + TOPIC[note.split('-')[0]] + '/#' + note.toLowerCase();
+    a.textContent = 'Read the note (new tab)';
+    return a;
+  }
+
   window.StudySync = {
+    noteLink,
     CARDS, SETS, LINK, validCards, validSets, blankCards, blankSets, mergeCards, mergeSets, same, newCode, readCode, showCode,
     link, sync, changed, status: () => status, register: (part, page) => { pages[part] = page; },
     watch: f => { watchers.push(f); },

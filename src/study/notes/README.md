@@ -1,10 +1,11 @@
 # Level II topic notes
 
 Working notes behind the study tool at `/study/`. One file per topic, written in our own words.
-This folder is not served on the site (`src` is in `.assetsignore`), but the repo is public.
+The pages at `/study/notes/` are made from these files by `python3 tools/build_study_notes.py`. Run it after any change.
 
 **The bar for every formula, rule and concept**
-- Each entry has an id (`FSA-IC2`) and a status.
+- Each entry has an id (`FSA-IC2`), a status and a short bold heading. Sources go in *italics* after it: the site leaves italics and
+  flagged entries out. Another entry's code (`IC2`, or `CORP-CR11` in backticks from another topic) becomes a link.
 - `[confirmed]`: checked in at least two independent sources, named by key in the entry.
 - Ethics is the one exception: its rules have a single owner. See the top of `ethics.md`.
 - `[derived]`: follows by arithmetic or logic from confirmed entries, with the reasoning shown.

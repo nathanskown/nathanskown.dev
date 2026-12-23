@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economics notes · Nathan Skown</title>
+<meta name="description" content="Economics for Level II: concepts, formulas, worked examples and traps.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/study/notes/econ/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nathan Skown">
+<meta property="og:title" content="Economics notes · Nathan Skown">
+<meta property="og:description" content="Economics for Level II: concepts, formulas, worked examples and traps.">
+<meta property="og:url" content="https://nathanskown.dev/study/notes/econ/">
+<meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
+<meta name="theme-color" content="#020402">
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
+<link rel="stylesheet" href="/assets/study.css?v=4938c9e5">
+</head>
+<body>
+<script src="/assets/interior.js?v=1c747ade"></script>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar" role="region" aria-label="Site"><a href="/">1-NSKN</a><span>Economics notes</span></div>
+<main id="main" class="study">
+<p class="crumb"><a href="/study/">Study home</a> <a href="/study/notes/">All notes</a></p>
+<h1>Economics</h1>
+<p class="lead">5–10% of the exam.</p>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=econ">Practice this topic</a></div>
+<div class="reader">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#quotes-and-arbitrage">Quotes and arbitrage</a></li><li><a href="#parity-conditions">Parity conditions</a></li><li><a href="#what-moves-exchange-rates">What moves exchange rates</a></li><li><a href="#growth">Growth</a></li><li><a href="#common-traps">Common traps</a></li><li><a href="#how-level-ii-tests-this-topic">How Level II tests this topic</a></li></ul></nav>
+<div class="text">
+<p class="dim">Each point was checked in at least two independent sources, or worked out from points that were.</p>
+<p>Quotes here are A/B: units of A for one unit of B. B is the base currency. USD/EUR 1.10 means $1.10 buys one euro.</p>
+<section aria-labelledby="quotes-and-arbitrage">
+<h2 id="quotes-and-arbitrage">Quotes and arbitrage</h2>
+<div class="note" id="ec-fx1"><h3>Bid and offer</h3><p>The dealer buys the base currency at the bid and sells it at the offer. The offer is higher. You always get the worse side.</p></div>
+<div class="note" id="ec-fx2"><h3>Width of the spread</h3><p>Spreads widen with volatility, large trades, thinly traded pairs and quiet hours.</p></div>
+<div class="note" id="ec-fx3"><h3>Triangular arbitrage</h3><p>Build the cross rate from two quotes. There is a profit only if the dealer's bid is above the implied offer, or the dealer's offer is below the implied bid.</p></div>
+<div class="note" id="ec-fx4"><h3>Implied cross rate</h3><p class="formula">A/C bid = A/B bid × B/C bid</p><p class="formula">A/C offer = A/B offer × B/C offer</p><p>To flip a quote, <span class="m">B/A bid = 1 ÷ (A/B offer)</span>. From <a href="#ec-fx1">Bid and offer</a>.</p></div>
+<div class="note" id="ec-fx5"><h3>Covered interest parity</h3><p class="formula">Forward A/B = Spot A/B × (1 + i<sub>A</sub> × t) ÷ (1 + i<sub>B</sub> × t)</p><p>Arbitrage enforces it.</p></div>
+<div class="note" id="ec-fx6"><h3>Forward premium</h3><p>The base currency trades at a forward premium when its interest rate is the lower one. From <a href="#ec-fx5">Covered interest parity</a>.</p></div>
+<div class="note" id="ec-fx7"><h3>Forward points</h3><p>Forward points are added to spot after dividing by 10,000 (by 100 for yen quotes).</p></div>
+<div class="note" id="ec-fx8"><h3>Value of a currency forward</h3><p class="formula">Value of a forward long the base currency = N × (new forward − contract forward) ÷ (1 + i<sub>A</sub> × t)</p><p>Use the forward for the time left, and discount at the price currency's rate. From forward pricing and <a href="#ec-fx5">Covered interest parity</a>. Close a long at the bid.</p></div>
+<h3>Worked example</h3>
+<p>USD/EUR 1.1000-1.1002, JPY/USD 150.00-150.05. Implied JPY/EUR 165.00-165.09. A dealer quotes 165.20-165.25.</p>
+<p>Buy euros at 165.085 through dollars, sell to the dealer at 165.20. Profit 0.115 yen per euro.</p>
+</section>
+<section aria-labelledby="parity-conditions">
+<h2 id="parity-conditions">Parity conditions</h2>
+<div class="note" id="ec-pr1"><h3>Uncovered interest parity</h3><p><span class="m">expected change in A/B = i<sub>A</sub> − i<sub>B</sub></span>, about. The high-rate currency should weaken. It isn't enforced by arbitrage.</p></div>
+<div class="note" id="ec-pr2"><h3>Uncovered parity in practice</h3><p>In practice, high-rate currencies tend not to weaken as much as parity says in the short and medium term.</p></div>
+<div class="note" id="ec-pr3"><h3>Relative purchasing power parity</h3><p><span class="m">change in A/B = inflation in A − inflation in B</span>, about. The high-inflation currency weakens.</p></div>
+<div class="note" id="ec-pr4"><h3>Purchasing power parity over time</h3><p>Parity in purchasing power is a poor short-run guide but works better over many years.</p></div>
+<div class="note" id="ec-pr5"><h3>Fisher effect</h3><p class="formula">Nominal rate = real rate + expected inflation</p><p>International version:</p><p class="formula">Rate gap = expected inflation gap</p><p>It assumes equal real rates.</p></div>
+<div class="note" id="ec-pr6"><h3>Forward rate as a forecast</h3><p>If covered and uncovered parity both hold, the forward rate is an unbiased forecast of the future spot rate.</p></div>
+<div class="note" id="ec-pr7"><h3>Equal real rates</h3><p>If uncovered parity and purchasing power parity both hold, real interest rates are equal everywhere.</p></div>
+<div class="note" id="ec-pr8"><h3>Real exchange rate</h3><p class="formula">Real exchange rate A/B = nominal A/B × price level in B ÷ price level in A</p></div>
+<div class="note" id="ec-pr9"><h3>Carry trade</h3><p>Borrow the low-rate currency, invest in the high-rate one, leave it unhedged. It bets against uncovered parity.</p></div>
+<div class="note" id="ec-pr10"><h3>Carry trade risk</h3><p>Carry trades earn steady small gains and sometimes crash, usually when volatility jumps.</p></div>
+<div class="note" id="ec-pr11"><h3>Carry trade return</h3><p class="formula">Carry return = (1 + high rate) × (1 + change in the high-rate currency) − (1 + low rate)</p><p>From <a href="#ec-pr9">Carry trade</a>.</p></div>
+</section>
+<section aria-labelledby="what-moves-exchange-rates">
+<h2 id="what-moves-exchange-rates">What moves exchange rates</h2>
+<div class="note" id="ec-mv1"><h3>Current account deficits</h3><p>Lasting current account deficits tend to weaken a currency over time, and surpluses strengthen it. It can take years.</p></div>
+<div class="note" id="ec-mv2"><h3>Capital inflows</h3><p>Capital inflows strengthen a currency. Large inflows can cause a boom, asset bubbles and overvaluation.</p></div>
+<div class="note" id="ec-mv3"><h3>Mundell-Fleming</h3><p>Mundell-Fleming, high capital mobility, floating rates. Easy money: currency weakens. Loose fiscal policy: rates rise, capital flows in, currency strengthens.</p></div>
+<div class="note" id="ec-mv4"><h3>Policy mix with free capital</h3><p>With high mobility, loose fiscal and tight monetary policy together strengthen the currency most.</p></div>
+<div class="note" id="ec-mv5"><h3>Low capital mobility</h3><p>With low mobility, the trade balance dominates. Loose fiscal and loose monetary policy raise imports, so the currency weakens. From <a href="#ec-mv3">Mundell-Fleming</a>, with the capital flow effect removed.</p></div>
+<div class="note" id="ec-mv6"><h3>Monetary view</h3><p>Faster money growth brings inflation, which weakens the currency through purchasing power parity.</p></div>
+<div class="note" id="ec-mv7"><h3>Overshooting (Dornbusch)</h3><p>Prices are slow to adjust, so after easing the currency falls past its long-run level, then recovers.</p></div>
+<div class="note" id="ec-mv8"><h3>Portfolio balance view</h3><p>Lasting deficits add government debt. Investors want a higher return or a weaker currency to hold it, so over the long run the currency tends to weaken. Evidence on its size is mixed.</p></div>
+<div class="note" id="ec-mv9"><h3>Central bank intervention</h3><p>Central bank intervention has limited effect in deep, developed currency markets. It works better where reserves are large relative to trading.</p></div>
+<div class="note" id="ec-mv10"><h3>Capital controls</h3><p>Capital controls aim to stop inflow surges, overvaluation and bubbles.</p></div>
+<div class="note" id="ec-mv11"><h3>Warning signs of a crisis</h3><p>Falling reserves, a currency well above its usual level, a fixed exchange rate, fast growth in money, a banking crisis, higher inflation and worse terms of trade.</p></div>
+</section>
+<section aria-labelledby="growth">
+<h2 id="growth">Growth</h2>
+<div class="note" id="ec-gr1"><h3>Growth accounting</h3><p><span class="m">GDP growth = TFP growth + α × capital growth + (1 − α) × labor growth</span>. α is capital's share of income.</p></div>
+<div class="note" id="ec-gr2"><h3>Potential growth</h3><p class="formula">Potential GDP growth = labor force growth + labor productivity growth</p></div>
+<div class="note" id="ec-gr3"><h3>Labor productivity growth</h3><p class="formula">Labor productivity growth = TFP growth + α × growth in capital per worker</p><p>Rearranged from <a href="#ec-gr1">Growth accounting</a> and <a href="#ec-gr2">Potential growth</a>.</p></div>
+<div class="note" id="ec-gr4"><h3>Capital deepening</h3><p>More capital per worker. It moves along the production curve and has diminishing returns. Technology shifts the whole curve up.</p></div>
+<div class="note" id="ec-gr5"><h3>Earnings and potential growth</h3><p>Over the long run, earnings can't grow faster than potential GDP. So stock prices are tied to it too.</p></div>
+<div class="note" id="ec-gr6"><h3>Output above potential</h3><p>Actual GDP above potential points to rising inflation. That is bad for bonds.</p></div>
+<div class="note" id="ec-gr7"><h3>Labor supply</h3><p>Labor supply depends on population, participation and immigration.</p></div>
+<div class="note" id="ec-gr8"><h3>Natural resources and Dutch disease</h3><p>Natural resources help but aren't required. What matters is access to them. Heavy exports can push up the currency and hurt other industries (Dutch disease).</p></div>
+<div class="note" id="ec-gr9"><h3>Classical growth theory (Malthus)</h3><p>Gains in income raise population until income falls back to subsistence.</p></div>
+<div class="note" id="ec-gr10"><h3>Neoclassical growth theory (Solow)</h3><p>Diminishing returns to capital. More saving lifts the level of output, but not long-run growth. That comes from technology, set outside the model.</p></div>
+<div class="note" id="ec-gr11"><h3>Steady state growth</h3><p class="formula">Growth in output per worker = TFP growth ÷ (1 − α)</p><p class="formula">Total growth = that + labor force growth</p></div>
+<div class="note" id="ec-gr12"><h3>Endogenous growth theory</h3><p>Technology comes from choices inside the model. Capital in the broad sense needn't have diminishing returns, so more saving can lift growth for good.</p></div>
+<div class="note" id="ec-gr13"><h3>Convergence</h3><p>Absolute: poor countries catch up regardless. Conditional: they catch up to their own steady state. Club: only those with the right institutions catch up.</p></div>
+<div class="note" id="ec-gr14"><h3>Research and spillovers</h3><p>Firms underinvest in research because others copy the gains. That spillover is the case for tax breaks and patents.</p></div>
+<div class="note" id="ec-gr15"><h3>Open economies</h3><p>Open economies tend to grow faster: larger markets, more competition, foreign capital and shared technology.</p></div>
+<div class="note" id="ec-gr16"><h3>What holds growth back</h3><p>Growth is held back by low saving, weak property rights, instability, poor schooling and health, and trade barriers.</p></div>
+<h3>Worked example</h3>
+<p>TFP 1.2%, α 0.3, capital growth 4%, labor growth 1%. GDP growth = 1.2 + 1.2 + 0.7 = 3.1%.</p>
+</section>
+<section aria-labelledby="common-traps">
+<h2 id="common-traps">Common traps</h2>
+<ul><li>Reading the quote backward. Name the base currency first.</li><li>Discounting a currency forward at the base currency's rate. Use the price currency's.</li><li>Saying covered parity predicts the spot rate. It only fixes the forward.</li><li>Treating capital deepening as a source of permanent growth in the neoclassical model.</li><li>Mixing up a level effect and a growth effect.</li></ul>
+</section>
+<section aria-labelledby="how-level-ii-tests-this-topic">
+<h2 id="how-level-ii-tests-this-topic">How Level II tests this topic</h2>
+<p>Bid-offer tables for a profit or a mark-to-market, then which parity condition a statement describes. Growth questions name a theory or ask for potential GDP. This is my own summary of the public outline, not of any exam.</p>
+</section>
+<details class="sources"><summary>Sources</summary><ul><li>Reserve Bank of Australia explainers on exchange rates and economic growth</li><li>Bank for International Settlements papers on carry trades and covered parity</li><li>Federal Reserve working paper on leading indicators of currency crises</li><li>Saylor Academy international finance text (purchasing power parity)</li><li>International Monetary Fund explainer on real exchange rates, a working paper on currency risk premiums and Rogoff's lecture (extract)</li><li>University of Oslo lecture on the sticky-price exchange rate model (extract)</li><li>St. Louis Fed FRED Blog on real exchange rates (extract)</li><li>CFA Institute public reading summaries (paraphrased, never copied)</li><li>Wikipedia article on the named topic</li></ul></details>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=econ">Practice this topic</a><a class="st-btn" href="/study/notes/port/">Next: Portfolio Construction</a></div>
+</div>
+</div>
+<p class="legal">This site is not affiliated with or endorsed by CFA Institute. CFA® and Chartered Financial Analyst® are trademarks owned by CFA Institute. Questions and explanations are original, and company figures in the examples are fictional.</p>
+</main>
+</body>
+</html>

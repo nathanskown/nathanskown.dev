@@ -164,12 +164,15 @@ On the site **or anywhere in the public repo** (including commit messages):
 
 ## Study tool (`/study/`)
 CFA Level II study pages, public but not in the main menu (`noindex` until the owner links them). Site green in Classic.
-- Pages: `study/`, `study/cards/`, `study/sets/` (practice), `study/mocks/`, `study/mistakes/`. Shared code: `assets/study-sync.js` (all pages), `assets/study.js` (home and
+- Pages: `study/`, `study/notes/` (generated, see below), `study/cards/`, `study/sets/` (practice), `study/mocks/`, `study/mistakes/`. Shared code: `assets/study-sync.js` (all pages), `assets/study.js` (home and
   cards), `assets/study-sets.js` (the other three), `assets/study.css`. Review timing: ts-fsrs (MIT), kept in
   `assets/vendor/`. Cards and the week-by-week calendar: `study/data/` (hand-written, not touched by the data bots).
 - Notes come first: `src/study/notes/` (rules in its README). A card or question may rest only on a note marked confirmed in
   two independent sources, or derived from ones that are (Ethics has one owner, see its notes). Run `python3 tools/check_study.py` after any
   change: it also recomputes every sum shown in an explanation.
+- `study/notes/` is **generated** from `src/study/notes/*.md`: run `python3 tools/build_study_notes.py` after changing a note (and after
+  `stamp_assets.py`), never edit those pages by hand. Every unflagged note has a short heading. The page's address for a note is its id
+  (`/study/notes/fsa/#fsa-ic2`), and each question and card links to its own note.
 - Questions: `study/data/sets-<topic>.json` (practice) and `mock-1.json`, `mock-2.json` (22 sets each, never shown in practice until that mock
   is taken). Every choice has its own reason, with the math. Never move a question between files or change a set's `id`,
   or the order of its questions or choices: saved answers are kept by position. Stories are 250 to 400 words with numbered exhibits, and

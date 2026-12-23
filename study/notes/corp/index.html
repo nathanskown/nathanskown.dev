@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate Finance notes · Nathan Skown</title>
+<meta name="description" content="Corporate Finance for Level II: concepts, formulas, worked examples and traps.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/study/notes/corp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nathan Skown">
+<meta property="og:title" content="Corporate Finance notes · Nathan Skown">
+<meta property="og:description" content="Corporate Finance for Level II: concepts, formulas, worked examples and traps.">
+<meta property="og:url" content="https://nathanskown.dev/study/notes/corp/">
+<meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
+<meta name="theme-color" content="#020402">
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
+<link rel="stylesheet" href="/assets/study.css?v=4938c9e5">
+</head>
+<body>
+<script src="/assets/interior.js?v=1c747ade"></script>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar" role="region" aria-label="Site"><a href="/">1-NSKN</a><span>Corporate Finance notes</span></div>
+<main id="main" class="study">
+<p class="crumb"><a href="/study/">Study home</a> <a href="/study/notes/">All notes</a></p>
+<h1>Corporate Finance</h1>
+<p class="lead">5–10% of the exam.</p>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=corp">Practice this topic</a></div>
+<div class="reader">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#dividends-and-share-repurchases">Dividends and share repurchases</a></li><li><a href="#esg-considerations">ESG considerations</a></li><li><a href="#cost-of-capital-advanced-topics">Cost of capital: advanced topics</a></li><li><a href="#corporate-restructuring">Corporate restructuring</a></li><li><a href="#how-level-ii-tests-this-topic">How Level II tests this topic</a></li></ul></nav>
+<div class="text">
+<p class="dim">Each point was checked in at least two independent sources, or worked out from points that were.</p>
+<section aria-labelledby="dividends-and-share-repurchases">
+<h2 id="dividends-and-share-repurchases">Dividends and share repurchases</h2>
+<div class="note" id="corp-dv1"><h3>Splits and stock dividends</h3><p>More shares, lower price per share, same total value and same ownership share. A stock dividend moves an amount from retained earnings to contributed capital, so total equity does not change. A reverse split does the opposite to share count and price.</p></div>
+<div class="note" id="corp-dv2"><h3>How payouts change ratios</h3><p>A cash dividend cuts cash and equity: the current ratio falls and debt to equity rises. Stock dividends and splits change neither, because assets, debt and total equity stay the same. From <a href="#corp-dv1">Splits and stock dividends</a> and the fact that a cash dividend reduces cash and retained earnings.</p></div>
+<div class="note" id="corp-dv3"><h3>Dividend irrelevance (Miller and Modigliani)</h3><p>With no taxes, no costs and equal information, payout policy does not change value. Shareholders can sell shares to make their own dividend.</p></div>
+<div class="note" id="corp-dv4"><h3>Bird in the hand (Gordon, Lintner)</h3><p>Investors see dividends as safer than future gains, so higher payout lowers the required return and raises value.</p></div>
+<div class="note" id="corp-dv5"><h3>Tax and payout</h3><p>If dividends are taxed more heavily than capital gains, or gains can be deferred, taxable investors prefer low payout.</p></div>
+<div class="note" id="corp-dv6"><h3>Clientele effect</h3><p>Different investors prefer different payouts and own companies to match. A big policy change makes some of them sell.</p></div>
+<div class="note" id="corp-dv7"><h3>Dividend signals</h3><p>Starting or raising a dividend is usually good news about management's outlook. Cutting or dropping one is usually bad news, and the price reaction to dropping is larger.</p></div>
+<div class="note" id="corp-dv8"><h3>Agency costs of cash</h3><p>Payouts take spare cash away from managers who might waste it on poor projects. This matters most for mature companies with few good investments.</p></div>
+<div class="note" id="corp-dv9"><h3>What drives payout policy</h3><p>Lower payout: many good projects, volatile earnings, high share issue costs, tight debt covenants. Law can also cap dividends, for example Delaware limits them to surplus or recent profits.</p></div>
+<div class="note" id="corp-dv10"><h3>Double taxation</h3><p>Profit is taxed at the company, then the dividend is taxed again.</p><p class="formula">Effective rate = 1 − (1 − corporate rate) × (1 − dividend rate)</p></div>
+<div class="note" id="corp-dv11"><h3>Dividend imputation</h3><p>The shareholder gets credit for tax the company already paid, so the profit ends up taxed at the shareholder's own rate. Below the company rate, they get the difference back if credits are refundable (as in Australia).</p></div>
+<div class="note" id="corp-dv12"><h3>Split-rate tax</h3><p>Distributed profit is taxed at a different, usually lower, company rate than retained profit. The dividend is then taxed again.</p><p class="formula">Effective rate = 1 − (1 − corporate rate on distributed profit) × (1 − dividend rate)</p></div>
+<div class="note" id="corp-dv13"><h3>Stable dividend, partial adjustment (Lintner)</h3><p class="formula">Expected dividend = last dividend + (expected EPS × target payout − last dividend) × adjustment factor</p><p class="formula">Adjustment factor = 1 ÷ number of years to adjust</p><p>The published model may add a constant. The second line is the usual even-pace reading.</p></div>
+<div class="note" id="corp-dv14"><h3>Constant payout policy</h3><p class="formula">Dividend = EPS × payout ratio</p><p>The dividend swings with earnings, while the stable policy smooths it. From the definition of the payout ratio and <a href="#corp-dv13">Stable dividend, partial adjustment (Lintner)</a>.</p></div>
+<div class="note" id="corp-dv15"><h3>Payout trends</h3><p>Fewer US companies paid dividends after the late 1970s. Total US payout grew mostly through buybacks, which are now rising in Europe and Japan too.</p></div>
+<div class="note" id="corp-dv16"><h3>Repurchase methods</h3><p>Open market: most common and flexible, with no duty to finish. Fixed-price tender: one stated price, prorated if too many shares are offered. Dutch auction: a price range, and all accepted shares get the lowest price that fills the order. Direct negotiation: a deal with one large holder. Greenmail is a negotiated buyback at a premium to end a takeover threat.</p></div>
+<div class="note" id="corp-dv17"><h3>EPS after a repurchase</h3><p class="formula">New EPS = (net income − after-tax cost of funds) ÷ (shares − shares bought)</p><p>The cost is the lost after-tax interest on cash, or the after-tax interest on new debt. Idle cash costs nothing.</p></div>
+<div class="note" id="corp-dv18"><h3>When a repurchase raises EPS</h3><p>EPS rises if the earnings yield (EPS / price) is above the after-tax cost of funds, is unchanged if equal, and falls if below. A rise in EPS is not proof of value created.</p></div>
+<div class="note" id="corp-dv19"><h3>Book value after a repurchase</h3><p class="formula">New BVPS = (equity − cash spent) ÷ remaining shares</p><p>Price paid above BVPS lowers it. Price below BVPS raises it.</p></div>
+<div class="note" id="corp-dv20"><h3>Dividend or buyback</h3><p>Dividend or buyback of the same amount, at market price, same taxes: shareholder wealth is the same. From <a href="#corp-dv3">Dividend irrelevance (Miller and Modigliani)</a>. If the company pays more than the shares are worth, value moves from those who stay to those who sell.</p></div>
+<div class="note" id="corp-dv21"><h3>Why use repurchases</h3><p>Flexibility (stopping is punished less than a dividend cut), a signal that shares look cheap, tax advantages, offsetting employee share awards, and adding leverage.</p></div>
+<div class="note" id="corp-dv22"><h3>Dividend and FCFE coverage</h3><p class="formula">Dividend coverage = net income ÷ dividends</p><p class="formula">FCFE coverage = FCFE ÷ (dividends + share repurchases)</p><p>Below 1.0 the payout is not covered and cash or borrowing fills the gap.</p></div>
+<div class="note" id="corp-dv23"><h3>Warning signs for a dividend</h3><p>Coverage falling or below 1.0, FCFE below payout, debt used to pay it, high leverage, volatile earnings, a yield far above peers. From <a href="#corp-dv9">What drives payout policy</a> and <a href="#corp-dv22">Dividend and FCFE coverage</a>.</p></div>
+<h3>Worked example</h3>
+<ul><li>Double taxation, 30% company, 20% dividend: 1 − 0.70 × 0.80 = <strong>44%</strong>. Split rate, 20% on distributed, 25% dividend: 1 − 0.80 × 0.75 = <strong>40%</strong>. Imputation, shareholder at 40%: <strong>40%</strong>.</li><li>Last dividend 1.00, expected EPS 4.00, target payout 35%, five years: 1.00 + (1.40 − 1.00) × 0.20 = <strong>1.08</strong>. Constant payout: <strong>1.40</strong>.</li><li>Net income 100m, 50m shares, EPS 2.00, price 40, equity 1,000m. Buy 5m shares for 200m.</li><li>Idle cash: 100 ÷ 45 = <strong>2.22</strong>. Debt at 4% after tax: 92 ÷ 45 = <strong>2.04</strong>. Debt at 6% after tax: 88 ÷ 45 = <strong>1.96</strong>.</li><li>Earnings yield is 2 ÷ 40 = 5%, so 4% helps and 6% hurts.</li><li>BVPS 20.00 falls to 800 ÷ 45 = <strong>17.78</strong>, because 40 is above 20.</li><li>Net income 100, dividends 40, buybacks 40, FCFE 60: coverage <strong>2.5</strong>, FCFE coverage 60 ÷ 80 = <strong>0.75</strong>.</li></ul>
+<h3>Traps</h3>
+<ul><li>Using the pre-tax interest rate in the EPS test.</li><li>Using the retained-profit rate in a split-rate system.</li><li>Leaving buybacks out of FCFE coverage.</li><li>Treating the target payout as this year's dividend under a stable policy.</li></ul>
+</section>
+<section aria-labelledby="esg-considerations">
+<h2 id="esg-considerations">ESG considerations</h2>
+<div class="note" id="corp-eg1"><h3>Ownership and conflict</h3><p>Dispersed owners: the main conflict is managers against shareholders. A controlling owner: the main conflict is that owner against minority shareholders.</p></div>
+<div class="note" id="corp-eg2"><h3>Control beyond ownership</h3><p>Pyramids, cross-shareholdings and shares with extra votes let someone control more votes than the money they have at risk. The wider that gap, the larger the possible agency cost.</p></div>
+<div class="note" id="corp-eg3"><h3>Dual-class shares</h3><p>Dual-class shares usually give founders or insiders extra votes per share. This protects a long-term plan but weakens outside shareholders. Evidence on performance is mixed.</p></div>
+<div class="note" id="corp-eg4"><h3>Concentrated ownership</h3><p>Concentrated ownership is common worldwide, so minority protection matters in most markets.</p></div>
+<div class="note" id="corp-eg5"><h3>Related-party deals</h3><p>Related-party deals are a main way controllers take value. Look for independent directors reviewing them, and for full disclosure.</p></div>
+<div class="note" id="corp-eg6"><h3>Judging a board</h3><p>Enough independent members, a split chair and chief executive or a lead independent director, relevant skills, an independent audit committee, and pay tied to long-term results. No single feature decides it: research on staggered boards and an independent chair is mixed.</p></div>
+<div class="note" id="corp-eg7"><h3>Materiality by industry</h3><p>Materiality depends on the industry. A factor counts if it could reasonably affect cash flow, access to finance or cost of capital.</p></div>
+<div class="note" id="corp-eg8"><h3>Physical and transition risk</h3><p>Climate risk comes in two kinds. Physical: damage from weather and long-term change. Transition: new rules, technology and demand.</p></div>
+<div class="note" id="corp-eg9"><h3>ESG in a valuation</h3><p>Adjust forecasts (sales, costs, capital spending), the discount rate, or the terminal value, or run scenarios. Adjusting cash flows is usually clearer.</p></div>
+<div class="note" id="corp-eg10"><h3>Double counting ESG</h3><p>Do not count the same risk twice, for example in both cash flows and the discount rate, or when the market price already includes it.</p></div>
+<div class="note" id="corp-eg11"><h3>ESG for bonds</h3><p>A bondholder's gain is capped, so ESG analysis for debt focuses on downside, and long-dated bonds are more exposed to slow-moving risks than short ones. From how bond payoffs work.</p></div>
+<h3>Traps</h3>
+<ul><li>Calling a company well governed because one box is ticked.</li><li>Treating every ESG issue as material to every industry.</li><li>Raising the discount rate for a risk already in the forecasts.</li></ul>
+</section>
+<section aria-labelledby="cost-of-capital-advanced-topics">
+<h2 id="cost-of-capital-advanced-topics">Cost of capital: advanced topics</h2>
+<div class="note" id="corp-cc1"><h3>Top-down and bottom-up factors</h3><p>Top-down: interest rates, credit spreads, inflation, exchange rates, the state of the economy. Bottom-up: how volatile sales and earnings are, fixed costs, existing debt, asset quality. From <a href="#corp-cc2">Business and financial risk</a>, <a href="#corp-cc4">Cost of debt</a> and the build-up of each rate.</p></div>
+<div class="note" id="corp-cc2"><h3>Business and financial risk</h3><p>More fixed costs or more debt make earnings swing more, which raises beta and the cost of equity.</p></div>
+<div class="note" id="corp-cc3"><h3>Debt level and cost of capital</h3><p>Some debt lowers WACC through cheaper funding and the tax saving. Past a point, distress costs outweigh it. Compare with peers using market-value weights.</p></div>
+<div class="note" id="corp-cc4"><h3>Cost of debt</h3><p>Cost of debt, by what is available. Traded straight bond: yield to maturity. Rated: risk-free rate plus the spread for that rating. Unrated: estimate a rating from ratios such as interest coverage, then add its spread.</p><p class="formula">After-tax cost of debt = pre-tax cost × (1 − tax rate)</p></div>
+<div class="note" id="corp-cc5"><h3>Matrix pricing</h3><p>Thinly traded bonds: matrix pricing. Estimate the yield from traded bonds with similar maturity, coupon and credit quality.</p></div>
+<div class="note" id="corp-cc6"><h3>Discount rate for a lease</h3><p>Use the rate implicit in the lease if it can be found, otherwise the incremental borrowing rate: what the lessee would pay to borrow for a similar asset, term and security.</p></div>
+<div class="note" id="corp-cc7"><h3>Historical equity risk premium</h3><p>Average past stock return less government bond or bill return. Problems: large sampling error, changing conditions, and survivorship bias, which pushes it <strong>up</strong>.</p></div>
+<div class="note" id="corp-cc8"><h3>Choices in the historical premium</h3><p>The arithmetic mean is at least as high as the geometric mean. With an upward-sloping yield curve, a premium over bills is larger than one over long bonds. Match the risk-free rate in the ERP to the one in the model.</p></div>
+<div class="note" id="corp-cc9"><h3>Equity risk premium, Gordon model</h3><p class="formula">ERP = expected dividend yield + expected growth − long-term government yield</p></div>
+<div class="note" id="corp-cc10"><h3>Equity risk premium, Grinold-Kroner</h3><p class="formula">Expected return = dividend yield − change in share count + inflation + real earnings growth + change in P/E</p><p class="formula">ERP = expected return − risk-free rate</p><p>Net buybacks shrink the share count, so they <strong>add</strong> to return.</p></div>
+<div class="note" id="corp-cc11"><h3>Supply-side equity premium (Ibbotson and Chen)</h3><p>Build the return from inflation, real earnings growth, P/E change and income. Past P/E growth is treated as a one-off, so the estimate is a little below the historical one.</p></div>
+<div class="note" id="corp-cc12"><h3>Survey equity premium</h3><p>Easy to collect, but answers lean on recent returns.</p></div>
+<div class="note" id="corp-cc13"><h3>Cost of equity from dividends</h3><p class="formula">Return on equity = next dividend ÷ price + growth</p><p>Needs a dividend-paying company with steady growth.</p></div>
+<div class="note" id="corp-cc14"><h3>Bond yield plus a risk premium</h3><p>Add a judged premium to the company's own long-term bond yield. A rough cross-check.</p></div>
+<div class="note" id="corp-cc15"><h3>Capital asset pricing model</h3><p class="formula">Return = risk-free rate + beta × ERP</p></div>
+<div class="note" id="corp-cc16"><h3>Fama-French models</h3><p>Three factors: market, size (SMB, small minus big), value (HML, high minus low book-to-market). Five factors add profitability (RMW, robust minus weak) and investment (CMA, conservative minus aggressive).</p><p class="formula">Return = risk-free rate + sum of (factor beta × factor premium)</p></div>
+<div class="note" id="corp-cc17"><h3>Beta for a private company</h3><p>Take listed peers' beta, remove their debt, then add back the target's.</p><p class="formula">Unlevered beta = levered beta ÷ [1 + (1 − tax) × D/E]</p><p class="formula">Relevered beta = unlevered beta × [1 + (1 − tax) × target D/E]</p><p>Assumes the debt is close to risk-free. Without tax terms: multiply or divide by 1 + D/E.</p></div>
+<div class="note" id="corp-cc18"><h3>Private company return</h3><p>Expanded CAPM: CAPM plus size and company-specific premiums. Build-up: the same with no beta.</p><p class="formula">Build-up = risk-free rate + ERP + size premium + specific premium</p><p>The size premium is common practice, but Damodaran doubts it.</p></div>
+<div class="note" id="corp-cc19"><h3>Country risk premium (Damodaran's method)</h3><p class="formula">CRP = sovereign yield spread × (equity volatility ÷ bond volatility)</p><p>Add it to the cost of equity for a risky country. The scaling is a modeling choice, and some models add the spread unscaled.</p></div>
+<h3>Worked example</h3>
+<ul><li>Gordon ERP: 2.5% + 5.0% − 4.5% = <strong>3.0%</strong>.</li><li>Grinold-Kroner: 2.0% + 0.5% (share count falls 0.5%) + 2.2% + 1.8% − 0.3% = 6.2%. Less 4.0% = <strong>2.2%</strong>.</li><li>Three factors: 4% + 1.1 × 5% + 0.4 × 2% − 0.2 × 3% = <strong>9.7%</strong>.</li><li>Peer beta 1.20, D/E 0.50, tax 25%: 1.20 ÷ 1.375 = 0.873. Target D/E 0.25: 0.873 × 1.1875 = <strong>1.04</strong>.</li><li>Expanded CAPM: 4% + 1.04 × 5% + 3% + 2% = <strong>14.2%</strong>.</li><li>Unrated company: 4.0% + 1.6% = 5.6% before tax, × 0.75 = <strong>4.2%</strong> after.</li></ul>
+<h3>Traps</h3>
+<ul><li>Adding share count growth instead of subtracting it.</li><li>Using a bill-based ERP with a long bond risk-free rate.</li><li>Forgetting to relever, or using the peers' D/E twice.</li><li>Putting a beta in the build-up method.</li></ul>
+</section>
+<section aria-labelledby="corporate-restructuring">
+<h2 id="corporate-restructuring">Corporate restructuring</h2>
+<div class="note" id="corp-cr1"><h3>Types of investment</h3><p>Equity investment: a stake without control. Joint venture: a business with shared control. Acquisition: control. Accounting follows <a href="/study/notes/fsa/#fsa-ic1">Choosing the accounting method</a>.</p></div>
+<div class="note" id="corp-cr2"><h3>Spin-off</h3><p>Parent's shareholders get shares in the new company pro rata. <strong>No cash</strong> comes in.</p></div>
+<div class="note" id="corp-cr3"><h3>Sale or equity carve-out</h3><p>Sale (divestiture): the unit is sold for cash and control ends. Equity carve-out: part of a unit is sold to the public for cash, and the parent usually keeps control.</p></div>
+<div class="note" id="corp-cr4"><h3>Reasons to separate a business</h3><p>Sharper focus, a unit that does not fit, value hidden inside the group, raising cash (sale only), or pressure from regulators, lenders or activists.</p></div>
+<div class="note" id="corp-cr5"><h3>Leveraged buyout</h3><p>An acquisition paid for mostly with debt, serviced by the target's own cash flow. Good targets have steady cash flow, low existing debt and assets to pledge.</p></div>
+<div class="note" id="corp-cr6"><h3>Sale-leaseback and dividend recapitalization</h3><p>Sale-leaseback: sell an asset, lease it back, get cash and keep using it. Dividend recapitalization: borrow to pay owners, so leverage rises.</p></div>
+<div class="note" id="corp-cr7"><h3>Reorganization in distress</h3><p>Lenders agree to new terms or swap debt for shares, in or out of court. Existing shareholders are usually heavily diluted, sometimes wiped out.</p></div>
+<div class="note" id="corp-cr8"><h3>Outsourcing and offshoring</h3><p>Outsourcing: another company does the work. Offshoring: the work moves to another country, whether or not the company still does it itself. They can be combined. Sources differ on whether offshoring must stay in-house.</p></div>
+<div class="note" id="corp-cr9"><h3>Takeover premium</h3><p class="formula">Premium = offer price ÷ undisturbed price − 1</p><p>Use the price before any deal news.</p></div>
+<div class="note" id="corp-cr10"><h3>Comparing market and deal multiples</h3><p>Market multiples have no control premium. Past deal multiples already include one, so do not add another.</p></div>
+<div class="note" id="corp-cr11"><h3>Sum of the parts</h3><p>Value each unit with its own peers' multiple, add them, subtract net debt.</p><p class="formula">Conglomerate discount = sum-of-parts equity value − market value</p></div>
+<div class="note" id="corp-cr12"><h3>EPS after a deal</h3><p class="formula">Pro forma EPS = (buyer income + target income + after-tax synergies − after-tax new interest − after-tax new amortization) ÷ (buyer shares + new shares)</p></div>
+<div class="note" id="corp-cr13"><h3>P/E and all-share deals</h3><p>With no synergies, EPS rises if the buyer's P/E is above the P/E paid for the target. This alone creates no value.</p></div>
+<div class="note" id="corp-cr14"><h3>Leverage after a deal</h3><p class="formula">Net debt to EBITDA = (debt − cash) ÷ EBITDA</p><p>After a deal, add the target's EBITDA and all new or assumed debt.</p></div>
+<div class="note" id="corp-cr15"><h3>WACC after a deal</h3><p>Rebuild it: new market-value weights, and new costs, since more debt raises both the cost of debt and the cost of equity. More debt does not automatically lower WACC. From <a href="#corp-cc2">Business and financial risk</a> and <a href="#corp-cc3">Debt level and cost of capital</a>.</p></div>
+<div class="note" id="corp-cr16"><h3>Income after selling a unit</h3><p>Income falls by the unit's profit and rises by the after-tax interest saved or earned on the proceeds. A spin-off removes the unit's profit with no proceeds, but shareholders still own it directly. From <a href="#corp-cr2">Spin-off</a>, <a href="#corp-cr3">Sale or equity carve-out</a> and <a href="#corp-dv17">EPS after a repurchase</a>.</p></div>
+<h3>Worked example</h3>
+<p>Buyer: net income 500, 100 shares, EPS 5.00, share price 100. Target: net income 80, price 1,000.</p>
+<ul><li>All debt at 6%, tax 25%, after-tax synergies 10: (500 + 80 + 10 − 45) ÷ 100 = <strong>5.45</strong>, up 9%.</li><li>All shares, no synergies: 580 ÷ 110 = <strong>5.27</strong>. Buyer P/E 20, target 12.5, so EPS rises.</li><li>Net debt 1,200 and EBITDA 800 (1.5x). Add debt 1,000 and EBITDA 150: 2,200 ÷ 950 = <strong>2.3x</strong>.</li><li>WACC: 80% at 9.0% and 20% at 4.5% is 8.1%. After: 70% at 9.8% and 30% at 4.8% is <strong>8.3%</strong>.</li></ul>
+<p>Offer 60, undisturbed price 48: premium <strong>25%</strong>.</p>
+<p>Units with EBITDA 100 at 10x and 60 at 6x: 1,360. Net debt 400: equity 960. Market value 800: discount <strong>160</strong>.</p>
+<p>Sell a unit earning 40 for 600 after tax and repay debt costing 4.5% after tax: 27 saved, so income falls by <strong>13</strong>.</p>
+<h3>Traps</h3>
+<ul><li>Expecting cash from a spin-off.</li><li>Adding a control premium to a transaction multiple.</li><li>Measuring the premium from a price that already moved on rumors.</li><li>Reading a higher EPS as value created.</li><li>Using pre-tax interest in pro forma EPS.</li></ul>
+</section>
+<section aria-labelledby="how-level-ii-tests-this-topic">
+<h2 id="how-level-ii-tests-this-topic">How Level II tests this topic</h2>
+<p>This is judgment based on the published format and the outline, not on any exam.</p>
+<ul><li>A vignette about a payout decision, a private company's cost of equity, or a deal, then four questions.</li><li>Expect calculation (EPS after a buyback, effective tax, ERP, relevered beta, pro forma EPS) beside judgment (is the dividend safe, does the deal create value, how strong is governance).</li><li>The deal module joins up with intercorporate investments in FSA, so review them together.</li></ul>
+</section>
+<details class="sources"><summary>Sources</summary><ul><li>Damodaran, "Equity Risk Premiums" (2022 edition)</li><li>Damodaran course material: cost of debt slides, dividend slides, private company chapter; beta slides (extract)</li><li>CFA Institute Research Foundation, stock buybacks literature review (2022)</li><li>CFA Institute Research Foundation, equity premium review (2007, extract)</li><li>McGraw-Hill online note on the Lintner payout model</li><li>University of Houston lecture notes, chapter 18</li><li>Middle Tennessee State University capital structure notes</li><li>Working papers 4778 (initiations and omissions) and 26958 (payout growth), extracts</li><li>Fama and French, "Disappearing dividends" (extract); French data library factor definitions (extract)</li><li>Ibbotson and Chen, supply-side returns paper (abstract and extract)</li><li>Emerald book chapter on dividend theories (extract)</li><li>UK tax authority manual INTM164080</li><li>Journal article comparing dividend tax systems, library.ien.bg.ac.rs (extract)</li><li>Australian Parliamentary Budget Office, imputation explainer (extract)</li><li>G20/OECD Principles of Corporate Governance (2023, read in full text); Factbook 2025 (extract)</li><li>La Porta, Lopez-de-Silanes and Shleifer, "Corporate Ownership Around the World" (1999, abstract, extract)</li><li>Kirkpatrick paper on company groups, kdi.re.kr (extract)</li><li>IFRS S1 and S2 material at ifrs.org (extract); DEL is Deloitte's summary (extract)</li><li>FTI Consulting, KPMG and CFA Institute articles on ESG in valuation (extracts)</li><li>Janus Henderson global dividend and buyback reports, 2026 (extract)</li><li>McKinsey articles on buybacks and conglomerate discounts (extract)</li><li>Free explainers: Corporate Finance Institute, Wall Street Prep, Financial Edge, Breaking Down Finance (extracts)</li><li>Lumen Learning accounting course (extract)</li><li>Wikipedia article on the named topic</li></ul></details>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=corp">Practice this topic</a><a class="st-btn" href="/study/notes/equity/">Next: Equities</a></div>
+</div>
+</div>
+<p class="legal">This site is not affiliated with or endorsed by CFA Institute. CFA® and Chartered Financial Analyst® are trademarks owned by CFA Institute. Questions and explanations are original, and company figures in the examples are fictional.</p>
+</main>
+</body>
+</html>

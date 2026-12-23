@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivatives notes · Nathan Skown</title>
+<meta name="description" content="Derivatives for Level II: concepts, formulas, worked examples and traps.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/study/notes/deriv/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nathan Skown">
+<meta property="og:title" content="Derivatives notes · Nathan Skown">
+<meta property="og:description" content="Derivatives for Level II: concepts, formulas, worked examples and traps.">
+<meta property="og:url" content="https://nathanskown.dev/study/notes/deriv/">
+<meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
+<meta name="theme-color" content="#020402">
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
+<link rel="stylesheet" href="/assets/study.css?v=4938c9e5">
+</head>
+<body>
+<script src="/assets/interior.js?v=1c747ade"></script>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar" role="region" aria-label="Site"><a href="/">1-NSKN</a><span>Derivatives notes</span></div>
+<main id="main" class="study">
+<p class="crumb"><a href="/study/">Study home</a> <a href="/study/notes/">All notes</a></p>
+<h1>Derivatives</h1>
+<p class="lead">5–10% of the exam.</p>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=deriv">Practice this topic</a></div>
+<div class="reader">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#forwards-and-futures">Forwards and futures</a></li><li><a href="#swaps">Swaps</a></li><li><a href="#binomial-options">Binomial options</a></li><li><a href="#black-scholes-merton-and-black">Black-Scholes-Merton and Black</a></li><li><a href="#greeks-and-volatility">Greeks and volatility</a></li><li><a href="#common-traps">Common traps</a></li><li><a href="#how-level-ii-tests-this-topic">How Level II tests this topic</a></li></ul></nav>
+<div class="text">
+<p class="dim">Each point was checked in at least two independent sources, or worked out from points that were.</p>
+<p>Symbols: S underlying price, F forward price, K strike, r risk-free rate, T years, DF discount factor, π risk-neutral up probability.</p>
+<section aria-labelledby="forwards-and-futures">
+<h2 id="forwards-and-futures">Forwards and futures</h2>
+<div class="note" id="dv-fw1"><h3>Price and value</h3><p>The price is the fixed rate in the contract, set so the value starts at zero. The value changes afterward.</p></div>
+<div class="note" id="dv-fw2"><h3>Forward arbitrage</h3><p>Two positions with the same future cash flows must cost the same today. If a forward is too high, buy the asset with borrowed money and sell the forward. If too low, do the reverse.</p></div>
+<div class="note" id="dv-fw3"><h3>Forward price with no cash flows</h3><p><span class="m">F = S × (1 + r)<sup>T</sup></span> with no cash flows.</p></div>
+<div class="note" id="dv-fw4"><h3>Forward price with benefits and costs</h3><p>Benefits lower the forward price and costs raise it.</p><p class="formula">F = (S − PV of dividends) × (1 + r)<sup>T</sup></p></div>
+<div class="note" id="dv-fw5"><h3>Index forward price</h3><p>Index with a dividend yield, continuous rates:</p><p class="formula">F = S × e<sup>(r − dividend yield) × T</sup></p></div>
+<div class="note" id="dv-fw6"><h3>Value of a forward</h3><p><span class="m">Value of a long forward = PV(new forward price − contract price)</span>, discounted over the time left.</p></div>
+<div class="note" id="dv-fw7"><h3>Marking to market</h3><p>Futures are marked to market daily, so value resets to zero each day. For pricing here, treat them like forwards.</p></div>
+<div class="note" id="dv-fw8"><h3>FRA fixed rate</h3><p>FRA fixed rate = the forward rate implied by the two spot rates around it, simple interest.</p></div>
+<div class="note" id="dv-fw9"><h3>FRA payoff</h3><p><span class="m">FRA payoff at the start of the loan = N × days × (market rate − FRA rate) ÷ (1 + market rate × days)</span>, days as a fraction of the year. The long gains when rates rise.</p></div>
+<div class="note" id="dv-fw10"><h3>Bond futures delivery</h3><p>The short picks which bond to deliver and picks the cheapest. Conversion factors put different bonds on one scale.</p><p class="formula">Invoice = futures price × CF + accrued interest</p></div>
+<div class="note" id="dv-fw11"><h3>Bond futures price</h3><p class="formula">Bond futures price = [(full price − PV of coupons) × (1 + r)<sup>T</sup> − accrued interest at delivery] ÷ CF</p><p>From <a href="#dv-fw4">Forward price with benefits and costs</a> and <a href="#dv-fw10">Bond futures delivery</a>. Full price means the quoted price plus accrued interest.</p></div>
+<h3>Worked example</h3>
+<p>S 80, a dividend of 1 in three months, r 5%, T 0.5. PV of dividend 0.988. F = (80 − 0.988) × 1.05<sup>0.5</sup> = 80.96.</p>
+</section>
+<section aria-labelledby="swaps">
+<h2 id="swaps">Swaps</h2>
+<div class="note" id="dv-sw1"><h3>Swap fixed rate</h3><p><span class="m">Swap fixed rate = (1 − last DF) ÷ sum of DFs</span>, per period. It makes the fixed leg worth par.</p></div>
+<div class="note" id="dv-sw2"><h3>A swap as two bonds</h3><p>A swap is long one bond and short another. Receive-fixed is long a fixed bond and short a floater.</p></div>
+<div class="note" id="dv-sw3"><h3>Swap value</h3><p><span class="m">Value to receive fixed = N × (old rate − new swap rate) × sum of remaining DFs</span>, on a payment date. Pay-fixed is the negative. From <a href="#dv-sw1">Swap fixed rate</a> and <a href="#dv-sw2">A swap as two bonds</a>: the floater is worth par on that date.</p></div>
+<div class="note" id="dv-sw4"><h3>Currency swap</h3><p>Each leg is a bond in its own currency, priced with its own curve. Principal is exchanged at the start and the end.</p></div>
+<div class="note" id="dv-sw5"><h3>Value of a currency swap</h3><p><span class="m">Currency swap value = value of the bond received − value of the bond paid × spot rate</span>, in one currency. From <a href="#dv-sw4">Currency swap</a>.</p></div>
+<div class="note" id="dv-sw6"><h3>Equity swap</h3><p>One side pays the return on a stock or index, the other pays fixed, floating or another equity return.</p></div>
+<div class="note" id="dv-sw7"><h3>Value of an equity swap</h3><p class="formula">Value to receive equity, pay fixed = N × (index now ÷ index at last reset) − value of the fixed bond</p><p>The payment can go negative, so the equity receiver may pay on both legs. From <a href="#dv-sw2">A swap as two bonds</a> and <a href="#dv-sw6">Equity swap</a>.</p></div>
+<h3>Worked example</h3>
+<p>DFs 0.970, 0.935, 0.900. Fixed rate = 0.100 ÷ 2.805 = 3.57%.</p>
+<p>A year later DFs are 0.965 and 0.925. Receive fixed on 50 million at 3.565%: 50m × (0.03565 × 1.890 + 0.925 − 1) = −381,075.</p>
+</section>
+<section aria-labelledby="binomial-options">
+<h2 id="binomial-options">Binomial options</h2>
+<div class="note" id="dv-bn1"><h3>Risk-neutral probability</h3><p class="formula">π = (1 + r − d) ÷ (u − d)</p><p>Risk-neutral, so it isn't the real chance of a rise.</p></div>
+<div class="note" id="dv-bn2"><h3>Binomial option value</h3><p class="formula">Option value = [π × up payoff + (1 − π) × down payoff] ÷ (1 + r)</p></div>
+<div class="note" id="dv-bn3"><h3>Hedge ratio</h3><p class="formula">Hedge ratio = (up payoff − down payoff) ÷ (up price − down price)</p><p>Positive for calls, negative for puts.</p></div>
+<div class="note" id="dv-bn4"><h3>Arbitrage with replication</h3><p>A call is a hedge ratio of shares bought partly with borrowed money. If the option costs more than that portfolio, sell the option and buy the portfolio.</p></div>
+<div class="note" id="dv-bn5"><h3>Two-period trees</h3><p>Value each later node, then step back. For American options, use the higher of the node value and exercise value.</p></div>
+<div class="note" id="dv-bn6"><h3>Early exercise</h3><p>An American call on a stock with no dividends is never worth exercising early. With a dividend it can be, just before the payment. Deep in-the-money puts can be.</p></div>
+<div class="note" id="dv-bn7"><h3>Put-call parity</h3><p><span class="m">Call − put = S − PV(K)</span> for European options with no dividends.</p></div>
+<div class="note" id="dv-bn8"><h3>Interest rate option on a tree</h3><p>Payoff = notional × (rate − strike) for a call, or strike − rate for a put. Work back at each node's own rate with 50% probabilities. From <a href="#dv-bn2">Binomial option value</a> and the rate tree in Fixed Income.</p></div>
+<h3>Worked example</h3>
+<p>S 100, K 100, u 1.2, d 0.8, r 5%, two periods. π = 0.625. Put payoffs 0, 4, 36. Up node 1.43, down node 15.24.</p>
+<p>European put 6.29. American: exercise at the down node for 20, so 7.99.</p>
+</section>
+<section aria-labelledby="black-scholes-merton-and-black">
+<h2 id="black-scholes-merton-and-black">Black-Scholes-Merton and Black</h2>
+<div class="note" id="dv-bs1"><h3>Assumptions of the model</h3><p>Prices are lognormal and move smoothly, constant known volatility and risk-free rate, no costs or taxes, short selling allowed, continuous trading, European exercise.</p></div>
+<div class="note" id="dv-bs2"><h3>Black-Scholes-Merton call</h3><p class="formula">Call = S × N(d1) − PV(K) × N(d2)</p><p>Holding N(d1) shares, partly paid for with borrowing of <span class="m">PV(K) × N(d2)</span>.</p></div>
+<div class="note" id="dv-bs3"><h3>Black-Scholes-Merton put</h3><p class="formula">Put = PV(K) × N(−d2) − S × N(−d1)</p><p>Long bonds, short shares.</p></div>
+<div class="note" id="dv-bs4"><h3>Meaning of N(d1) and N(d2)</h3><p>N(d2) is the risk-neutral chance that a call finishes in the money. N(d1) is the call's delta.</p></div>
+<div class="note" id="dv-bs5"><h3>Dividends and foreign interest</h3><p>Dividends or a foreign interest rate: replace S with <span class="m">S × e<sup>−yield × T</sup></span>. They lower calls and raise puts.</p></div>
+<div class="note" id="dv-bs6"><h3>Black model</h3><p>Options on futures and forwards. Replace S with the futures price and discount both terms.</p></div>
+<div class="note" id="dv-bs7"><h3>Caps and floors</h3><p>A cap is a set of calls on a rate (caplets). A floor is a set of puts (floorlets).</p></div>
+<div class="note" id="dv-bs8"><h3>Long a cap, short a floor</h3><p>Same strike: long cap and short floor equals a pay-fixed swap. From <a href="#dv-bs7">Caps and floors</a>: one pays when rates are above the strike, the other costs when below.</p></div>
+<div class="note" id="dv-bs9"><h3>Swaptions</h3><p>Payer swaption: right to pay fixed. Gains when rates rise. Receiver swaption: right to receive fixed. Gains when rates fall.</p></div>
+<div class="note" id="dv-bs10"><h3>Callable bonds and swaptions</h3><p>A callable bond is a straight bond less a receiver swaption. Both the call and the swaption pay off when rates fall.</p></div>
+</section>
+<section aria-labelledby="greeks-and-volatility">
+<h2 id="greeks-and-volatility">Greeks and volatility</h2>
+<div class="note" id="dv-gk1"><h3>Delta</h3><p>Change in option price per one-unit change in the underlying. Calls 0 to 1, puts −1 to 0.</p></div>
+<div class="note" id="dv-gk2"><h3>Gamma</h3><p>Change in delta. Positive for all long options, and largest at the money near expiration.</p></div>
+<div class="note" id="dv-gk3"><h3>Vega</h3><p>Price change per change in volatility. Positive for all long options.</p></div>
+<div class="note" id="dv-gk4"><h3>Theta</h3><p>Price change as time passes. Usually negative for long options.</p></div>
+<div class="note" id="dv-gk5"><h3>Rho</h3><p>Price change per change in rates. Positive for calls, negative for puts.</p></div>
+<div class="note" id="dv-gk6"><h3>Delta hedge</h3><p class="formula">Shares needed = −option position × delta</p><p>Short calls are hedged by buying shares.</p></div>
+<div class="note" id="dv-gk7"><h3>Delta plus gamma</h3><p class="formula">Option price change = delta × move + 0.5 × gamma × move<sup>2</sup></p><p>Delta alone misses the curve.</p></div>
+<div class="note" id="dv-gk8"><h3>Gamma risk</h3><p>A delta hedge fails if the price jumps. Short options are short gamma and lose on a jump either way.</p></div>
+<div class="note" id="dv-gk9"><h3>Hedging gamma</h3><p>A delta hedge must be rebalanced as delta changes. Stock has a gamma of zero, so gamma is hedged only with options.</p></div>
+<div class="note" id="dv-gk10"><h3>Implied volatility</h3><p>The volatility that makes the model price equal the market price. It looks ahead. Historical volatility looks back.</p></div>
+<div class="note" id="dv-gk11"><h3>Volatility skew</h3><p>If BSM held, implied volatility would be the same at every strike and date. In practice it forms a smile or skew.</p></div>
+<div class="note" id="dv-gk12"><h3>Trading volatility</h3><p>If you expect more volatility than implied, buy options and delta hedge. If less, sell. From <a href="#dv-gk3">Vega</a> and <a href="#dv-gk10">Implied volatility</a>.</p></div>
+</section>
+<section aria-labelledby="common-traps">
+<h2 id="common-traps">Common traps</h2>
+<ul><li>Mixing simple and compound rates. FRAs and swaps use simple day-count interest. Equity and bond forwards compound.</li><li>Forgetting to discount an FRA payoff, since it is paid at the start of the loan period.</li><li>Forgetting the conversion factor or the accrued interest in a bond futures price.</li><li>Not checking for early exercise at the middle node of an American put.</li><li>Using the real-world chance of a rise in place of π.</li></ul>
+</section>
+<section aria-labelledby="how-level-ii-tests-this-topic">
+<h2 id="how-level-ii-tests-this-topic">How Level II tests this topic</h2>
+<p>Small calculations with a table of rates, then a question on who gains or what the arbitrage is. Greeks come as a position to hedge. This is my own summary of the public outline, not of any exam.</p>
+</section>
+<details class="sources"><summary>Sources</summary><ul><li>Haugh, Columbia University, notes on forwards, swaps, futures, options and Black-Scholes</li><li>Damodaran, New York University, option pricing chapter</li><li>Options Industry Council education pages on the Greeks and implied volatility</li><li>CME Group pages on Treasury futures (extract)</li><li>MathWorks documentation on bond futures (extract)</li><li>CFA Institute public reading summaries (paraphrased, never copied)</li><li>Wikipedia article on the named topic</li></ul></details>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=deriv">Practice this topic</a><a class="st-btn" href="/study/notes/econ/">Next: Economics</a></div>
+</div>
+</div>
+<p class="legal">This site is not affiliated with or endorsed by CFA Institute. CFA® and Chartered Financial Analyst® are trademarks owned by CFA Institute. Questions and explanations are original, and company figures in the examples are fictional.</p>
+</main>
+</body>
+</html>

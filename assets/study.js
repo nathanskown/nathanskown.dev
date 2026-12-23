@@ -127,6 +127,7 @@
     lines(back, current.a);
     back.append(el('p', 'why', current.why));
     if (current.trap) { const t = el('p', 'why'); t.append(el('strong', '', 'Watch out: '), current.trap); back.append(t); }
+    back.append(S.noteLink(current.note));
     const choices = options(current, now);
     const row = el('div', 'grades');
     row.setAttribute('role', 'group');

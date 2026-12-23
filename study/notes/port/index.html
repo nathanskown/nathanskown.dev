@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Construction notes · Nathan Skown</title>
+<meta name="description" content="Portfolio Construction for Level II: concepts, formulas, worked examples and traps.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/study/notes/port/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nathan Skown">
+<meta property="og:title" content="Portfolio Construction notes · Nathan Skown">
+<meta property="og:description" content="Portfolio Construction for Level II: concepts, formulas, worked examples and traps.">
+<meta property="og:url" content="https://nathanskown.dev/study/notes/port/">
+<meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
+<meta name="theme-color" content="#020402">
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
+<link rel="stylesheet" href="/assets/study.css?v=4938c9e5">
+</head>
+<body>
+<script src="/assets/interior.js?v=1c747ade"></script>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar" role="region" aria-label="Site"><a href="/">1-NSKN</a><span>Portfolio Construction notes</span></div>
+<main id="main" class="study">
+<p class="crumb"><a href="/study/">Study home</a> <a href="/study/notes/">All notes</a></p>
+<h1>Portfolio Construction</h1>
+<p class="lead">10–15% of the exam.</p>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=port">Practice this topic</a></div>
+<div class="reader">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#economy-and-markets">Economy and markets</a></li><li><a href="#active-management">Active management</a></li><li><a href="#exchange-traded-funds">Exchange-traded funds</a></li><li><a href="#multifactor-models">Multifactor models</a></li><li><a href="#market-risk">Market risk</a></li><li><a href="#backtesting-and-simulation">Backtesting and simulation</a></li><li><a href="#common-traps">Common traps</a></li><li><a href="#how-level-ii-tests-this-topic">How Level II tests this topic</a></li></ul></nav>
+<div class="text">
+<p class="dim">Each point was checked in at least two independent sources, or worked out from points that were.</p>
+<p>Symbols: IR information ratio, SR Sharpe ratio, IC information coefficient, TC transfer coefficient, BR breadth.</p>
+<section aria-labelledby="economy-and-markets">
+<h2 id="economy-and-markets">Economy and markets</h2>
+<div class="note" id="pc-em1"><h3>How news reaches prices</h3><p>News moves a price only through one of three doors: expected cash flows, the default-free rate, or a risk premium.</p></div>
+<div class="note" id="pc-em2"><h3>Surprises and prices</h3><p>Only surprises move prices. What everyone expects is already in them. From <a href="#pc-em1">How news reaches prices</a>.</p></div>
+<div class="note" id="pc-em3"><h3>Real interest rates</h3><p>Average real short rates are higher where growth is faster, and where growth is more volatile.</p></div>
+<div class="note" id="pc-em4"><h3>Taylor rule</h3><p class="formula">Policy rate = neutral real rate + inflation + 0.5 × (inflation − target) + 0.5 × output gap</p></div>
+<div class="note" id="pc-em5"><h3>Breakeven inflation</h3><p class="formula">Breakeven inflation = nominal yield − inflation-linked yield</p><p>It holds expected inflation plus a premium for uncertain inflation, so it isn't a clean forecast.</p></div>
+<div class="note" id="pc-em6"><h3>Yield curve and the cycle</h3><p>Yield curves tend to flatten or invert late in an expansion, and steepen in a recession as policy rates are cut.</p></div>
+<div class="note" id="pc-em7"><h3>Credit spreads and recession</h3><p>Credit spreads widen in recessions and narrow in expansions. Low-rated bonds move most.</p></div>
+<div class="note" id="pc-em8"><h3>Credit quality and the cycle</h3><p>Issuers of goods people can put off buying (cars, machinery) see credit quality swing more with the cycle than makers of staples. From <a href="#pc-em7">Credit spreads and recession</a> and cash flow cyclicality.</p></div>
+<div class="note" id="pc-em9"><h3>Why stocks earn a premium</h3><p>Stocks are a poor consumption hedge: they fall in bad times, when money matters most. So they need a premium.</p></div>
+<div class="note" id="pc-em10"><h3>What moves P/E ratios</h3><p>P/E ratios tend to rise in expansions. Lower real rates, a lower premium or higher expected growth all raise them.</p></div>
+<div class="note" id="pc-em11"><h3>Commercial property</h3><p>Commercial property is part bond (rent) and part stock (residual value). It moves with the cycle and is illiquid, so it needs both an equity-like premium and a liquidity premium.</p></div>
+</section>
+<section aria-labelledby="active-management">
+<h2 id="active-management">Active management</h2>
+<div class="note" id="pc-am1"><h3>Value added</h3><p class="formula">Value added = portfolio return − benchmark return = sum(active weight × asset return)</p><p>Active weights sum to zero.</p></div>
+<div class="note" id="pc-am2"><h3>Information ratio</h3><p class="formula">Information ratio = active return ÷ active risk</p><p>Active risk is the standard deviation of active returns.</p></div>
+<div class="note" id="pc-am3"><h3>Mixing with cash</h3><p>Mixing with cash leaves the Sharpe ratio unchanged but changes the information ratio. Mixing with the benchmark leaves the information ratio unchanged but changes the Sharpe ratio. From the definitions: both parts scale together.</p></div>
+<div class="note" id="pc-am4"><h3>Fundamental law</h3><p class="formula">IR = TC × IC × √(BR)</p><p class="formula">Expected active return = IR × active risk</p></div>
+<div class="note" id="pc-am5"><h3>Skill, breadth and transfer</h3><p>IC: correlation of forecasts with results (skill). BR: independent decisions a year. TC: how well active weights follow the forecasts, and 1.0 with no constraints.</p></div>
+<div class="note" id="pc-am6"><h3>Combining active and passive</h3><p><span class="m">Combined SR<sup>2</sup> = benchmark SR<sup>2</sup> + IR<sup>2</sup></span> when active returns are uncorrelated with the benchmark.</p></div>
+<div class="note" id="pc-am7"><h3>Optimal active risk</h3><p class="formula">Best active risk = (IR ÷ benchmark SR) × benchmark risk</p><p>Maximize <span class="m">(SR × σB + IR × σA) ÷ √(σB<sup>2</sup> + σA<sup>2</sup>)</span> over σA. The answer needs the assumption in <a href="#pc-am6">Combining active and passive</a>.</p></div>
+<div class="note" id="pc-am8"><h3>Choosing a manager</h3><p>Pick the manager with the highest IR. Your own risk tolerance then sets how much to use. From <a href="#pc-am6">Combining active and passive</a>.</p></div>
+<div class="note" id="pc-am9"><h3>Timing and stock picking</h3><p>Market timing makes few decisions a year, so it needs more skill to match a stock picker with many. From <a href="#pc-am4">Fundamental law</a>.</p></div>
+<div class="note" id="pc-am10"><h3>Limits of the fundamental law</h3><p>Skill is hard to estimate in advance, and decisions are rarely fully independent, so breadth is overstated.</p></div>
+<h3>Worked example</h3>
+<p>TC 0.8, IC 0.05, BR 100: IR = 0.40. At 5% active risk, expected active return is 2.0%.</p>
+<p>Benchmark SR 0.40, IR 0.30, benchmark risk 16%: best active risk 12%, combined SR 0.50.</p>
+</section>
+<section aria-labelledby="exchange-traded-funds">
+<h2 id="exchange-traded-funds">Exchange-traded funds</h2>
+<div class="note" id="pc-ef1"><h3>Creating shares</h3><p>Authorized participants swap a basket of securities for new ETF shares, or give shares back for securities. Everyone else trades on the exchange.</p></div>
+<div class="note" id="pc-ef2"><h3>Creation and redemption</h3><p>ETF above its holdings' value: the participant buys the basket, creates shares and sells them. Below: buys shares, redeems and sells the basket.</p></div>
+<div class="note" id="pc-ef3"><h3>ETF taxes</h3><p>Swapping in kind lets the fund hand out low-cost shares, so it realizes fewer taxable gains than a mutual fund.</p></div>
+<div class="note" id="pc-ef4"><h3>Tracking difference and tracking error</h3><p>Tracking error is the standard deviation of daily return gaps. Tracking difference is the actual return gap over a period, and tells you more about cost.</p></div>
+<div class="note" id="pc-ef5"><h3>Sources of tracking gaps</h3><p>Fees, holding a sample, index changes, depositary receipts, taxes. Securities lending income can offset some.</p></div>
+<div class="note" id="pc-ef6"><h3>ETF spreads</h3><p>Spreads are wider when the holdings are illiquid, hedging is hard, or few dealers compete.</p></div>
+<div class="note" id="pc-ef7"><h3>Premium to net asset value</h3><p>Premiums and discounts to net asset value come from stale prices for the holdings, closed foreign markets, or a fast market.</p></div>
+<div class="note" id="pc-ef8"><h3>Cost of owning an ETF</h3><p>Trading costs matter most over short holding periods. Fees matter most over long ones.</p></div>
+<div class="note" id="pc-ef9"><h3>Exchange-traded notes</h3><p>An exchange-traded note is unsecured debt of the issuer. If the bank fails, you can lose everything.</p></div>
+<div class="note" id="pc-ef10"><h3>Uses of exchange-traded funds</h3><p>Core holdings, rebalancing, putting cash to work, filling gaps, and moving between managers.</p></div>
+</section>
+<section aria-labelledby="multifactor-models">
+<h2 id="multifactor-models">Multifactor models</h2>
+<div class="note" id="pc-mf1"><h3>Arbitrage pricing theory</h3><p>Arbitrage pricing theory assumes returns follow a factor model, specific risk can be diversified away, and no arbitrage exists. It doesn't say which factors.</p></div>
+<div class="note" id="pc-mf2"><h3>Expected return in a factor model</h3><p class="formula">Expected return = risk-free rate + sum(sensitivity × factor premium)</p></div>
+<div class="note" id="pc-mf3"><h3>Arbitrage test</h3><p>Build a mix of two portfolios with the same sensitivity as the third. If its return differs, buy the higher and sell the lower. From <a href="#pc-mf1">Arbitrage pricing theory</a> and <a href="#pc-mf2">Expected return in a factor model</a>.</p></div>
+<div class="note" id="pc-mf4"><h3>Macroeconomic factor models</h3><p>Factors are surprises (actual less forecast) in things like growth and inflation. Sensitivities are estimated. The intercept is the expected return.</p></div>
+<div class="note" id="pc-mf5"><h3>Fundamental factor model</h3><p>Sensitivities are company traits such as size or P/E, set first. Factor returns are then estimated.</p></div>
+<div class="note" id="pc-mf6"><h3>Statistical factor model</h3><p>Factors are drawn from past returns. Few assumptions, but hard to interpret.</p></div>
+<div class="note" id="pc-mf7"><h3>Active risk</h3><p class="formula">Active risk<sup>2</sup> = active factor risk + active specific risk</p></div>
+<div class="note" id="pc-mf8"><h3>Return attribution by factor</h3><p class="formula">Active return from factors = sum[(portfolio sensitivity − benchmark sensitivity) × factor return]</p><p>The rest is security selection. From <a href="#pc-mf2">Expected return in a factor model</a> and <a href="#pc-am1">Value added</a>.</p></div>
+<div class="note" id="pc-mf9"><h3>Factor and tracking portfolios</h3><p>A factor portfolio has a sensitivity of 1 to one factor and 0 to the others. A tracking portfolio matches a benchmark's sensitivities.</p></div>
+<div class="note" id="pc-mf10"><h3>Carhart model</h3><p>Market, size, value and momentum. Fama-French three-factor has the first three.</p></div>
+</section>
+<section aria-labelledby="market-risk">
+<h2 id="market-risk">Market risk</h2>
+<div class="note" id="pc-vr1"><h3>What VaR means</h3><p>Value at risk (VaR) is the <strong>minimum</strong> loss expected a set share of the time over a set period. A one-day 5% VaR of $1 million: expect to lose at least that on 5% of days.</p></div>
+<div class="note" id="pc-vr2"><h3>Parametric VaR</h3><p><span class="m">VaR = [z × σ − mean] × value</span>. z is 1.65 at 5% and 2.33 at 1%.</p></div>
+<div class="note" id="pc-vr3"><h3>Limits of the parametric method</h3><p>Parametric is simple but poor with options or fat tails.</p></div>
+<div class="note" id="pc-vr4"><h3>Historical simulation</h3><p>Apply past moves to today's holdings and read off the bad tail. No distribution needed, but it assumes the future is like the past.</p></div>
+<div class="note" id="pc-vr5"><h3>Monte Carlo simulation</h3><p>Draw random returns from a chosen distribution. Flexible, handles options, but slow and only as good as the inputs.</p></div>
+<div class="note" id="pc-vr6"><h3>Scaling VaR over time</h3><p><span class="m">Multi-day VaR = one-day VaR × √(days)</span>, if the mean is near zero and days are independent.</p></div>
+<div class="note" id="pc-vr7"><h3>Strengths and limits of VaR</h3><p>Strengths: one number, comparable across desks, can be checked against results. Weaknesses: ignores losses beyond the cutoff, illiquidity, and correlations that jump in a crisis.</p></div>
+<div class="note" id="pc-vr8"><h3>Conditional VaR (expected shortfall)</h3><p>Average loss beyond the VaR cutoff.</p></div>
+<div class="note" id="pc-vr9"><h3>Incremental and marginal VaR</h3><p>Incremental VaR: change from adding or removing a whole position. Marginal VaR: change from a tiny change in it.</p></div>
+<div class="note" id="pc-vr10"><h3>Relative VaR</h3><p>Relative VaR (ex ante tracking error) measures shortfall against a benchmark.</p></div>
+<div class="note" id="pc-vr11"><h3>Sensitivity measures</h3><p>Beta for stocks, duration and convexity for bonds, delta, gamma and vega for options. They say how much per unit of change, not how likely.</p></div>
+<div class="note" id="pc-vr12"><h3>Scenarios</h3><p>Scenarios: historical (replay 2008) or hypothetical (invent one). They need no probabilities, but can miss how assets move together.</p></div>
+<div class="note" id="pc-vr13"><h3>Reverse stress tests</h3><p>A reverse stress test starts from a bad outcome, such as a loss too large to survive, and works back to what could cause it.</p></div>
+<div class="note" id="pc-vr14"><h3>Risk limits</h3><p>Risk budget: share out total risk. Position limit: cap a holding's size. Scenario limit: cap the loss in a scenario. Stop-loss: cut the position after a set loss.</p></div>
+<div class="note" id="pc-vr15"><h3>Risk measures by type of investor</h3><p>Banks: VaR, leverage, liquidity gaps, capital. Asset managers: volatility and tracking error. Pension funds: surplus at risk. Insurers: asset-liability gaps and capital.</p></div>
+<h3>Worked example</h3>
+<p>$50 million, daily mean 0.04%, daily σ 1.0%. 5% VaR = (1.65 × 1.0% − 0.04%) × 50m = $805,000.</p>
+</section>
+<section aria-labelledby="backtesting-and-simulation">
+<h2 id="backtesting-and-simulation">Backtesting and simulation</h2>
+<div class="note" id="pc-bt1"><h3>Steps of a backtest</h3><p>A backtest applies fixed rules to past data to judge the balance of risk and return. Steps: design, run, analyze.</p></div>
+<div class="note" id="pc-bt2"><h3>Rolling windows</h3><p>Fit on one stretch of data, trade the next, roll forward. It copies how you would really invest.</p></div>
+<div class="note" id="pc-bt3"><h3>Survivorship bias</h3><p>Using only firms that still exist makes results look too good. Use the list as it stood then.</p></div>
+<div class="note" id="pc-bt4"><h3>Look-ahead bias</h3><p>Using data before it was available, such as year-end earnings on December 31. Lag it.</p></div>
+<div class="note" id="pc-bt5"><h3>Data snooping</h3><p>Test enough ideas and one will look good by luck. Demand a higher t-statistic and test on fresh data.</p></div>
+<div class="note" id="pc-bt6"><h3>Maximum drawdown</h3><p>The largest fall from a peak to a later low.</p></div>
+<div class="note" id="pc-bt7"><h3>Shape of returns</h3><p>Returns tend to have negative skew and fat tails. A normal model understates bad losses.</p></div>
+<div class="note" id="pc-bt8"><h3>Historical and Monte Carlo simulation</h3><p>Historical simulation draws from past data, often with replacement (bootstrapping). Monte Carlo draws from a chosen distribution.</p></div>
+<div class="note" id="pc-bt9"><h3>Sensitivity analysis</h3><p>Sensitivity analysis changes one input or the assumed distribution to see how results move.</p></div>
+<div class="note" id="pc-bt10"><h3>Scenario analysis</h3><p>Scenario analysis looks at separate regimes, such as recession or high volatility. Useful when the data has structural breaks.</p></div>
+</section>
+<section aria-labelledby="common-traps">
+<h2 id="common-traps">Common traps</h2>
+<ul><li>Calling VaR the worst case. It is the least you lose on the bad days.</li><li>Counting many trades on the same idea as breadth.</li><li>Comparing information ratios after a manager adds cash.</li><li>Reading a macro factor as the level of inflation, not the surprise.</li><li>Judging an ETF for a long hold by its spread, or a one-day trade by its fee.</li></ul>
+</section>
+<section aria-labelledby="how-level-ii-tests-this-topic">
+<h2 id="how-level-ii-tests-this-topic">How Level II tests this topic</h2>
+<p>Tables of sensitivities, active weights or VaR inputs, then what the number means. Many questions ask which method or limit fits a described user. This is my own summary of the public outline, not of any exam.</p>
+</section>
+<details class="sources"><summary>Sources</summary><ul><li>Haugh, Columbia University, notes on risk measures, value at risk, scenarios and asset allocation</li><li>Technical appendix to the fundamental law, published by CFA Institute</li><li>Corporate Finance Institute page on the fundamental law</li><li>Connor (1995) comparing three types of factor models (extract)</li><li>Harvey and Liu, evaluating trading strategies</li><li>Regulators' investor pages on exchange-traded products</li><li>Schwab and Morningstar pages on ETF costs (extract)</li><li>Federal Reserve note on the excess bond premium</li><li>CFA Institute public reading summaries (paraphrased, never copied)</li><li>Wikipedia article on the named topic</li></ul></details>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=port">Practice this topic</a><a class="st-btn" href="/study/notes/alts/">Next: Alternative Investments</a></div>
+</div>
+</div>
+<p class="legal">This site is not affiliated with or endorsed by CFA Institute. CFA® and Chartered Financial Analyst® are trademarks owned by CFA Institute. Questions and explanations are original, and company figures in the examples are fictional.</p>
+</main>
+</body>
+</html>

@@ -94,6 +94,7 @@
       box.append(el('div', 'pick' + (i === q.answer ? ' yes' : i === pick ? ' no' : ''), el('b', '', 'ABC'[i]),
         el('span', '', el('span', 'c', c), tag ? el('span', 'tag', tag) : null, el('span', 'why', q.why[i]))));
     });
+    box.append(S.noteLink(q.note));
     if (!ok) {
       const s = el('select', '');
       s.append(new Option('Choose a reason', ''));
@@ -230,10 +231,11 @@
       box.push(el('section', 'going', el('h2', '', 'Practice in progress'), el('p', '', 'Set ' + (run.i + 1) + ' of ' + run.ids.length + '.'),
         el('div', 'backup', btn('Continue', () => practice(run), true), btn('Discard', () => { endRun('practice'); save(); setsHome(); }))));
     }
-    const form = el('form', 'build'), on = new Set(plan.topics.map(t => t.id)), topics = el('fieldset', 'checks', el('legend', '', 'Topics'));
+    const form = el('form', 'build'), only = new URLSearchParams(location.search).get('topic'); // a notes page links here for its own topic
+    const on = new Set(plan.topics.map(t => t.id).filter((id, i, all) => !all.includes(only) || id === only)), topics = el('fieldset', 'checks', el('legend', '', 'Topics'));
     for (const t of plan.topics) {
       const c = el('input', '');
-      c.type = 'checkbox'; c.checked = true; c.value = t.id;
+      c.type = 'checkbox'; c.checked = on.has(t.id); c.value = t.id;
       c.onchange = () => { c.checked ? on.add(t.id) : on.delete(t.id); size(); };
       topics.append(el('label', '', c, t.name));
     }

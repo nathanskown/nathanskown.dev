@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equities notes · Nathan Skown</title>
+<meta name="description" content="Equities for Level II: concepts, formulas, worked examples and traps.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/study/notes/equity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nathan Skown">
+<meta property="og:title" content="Equities notes · Nathan Skown">
+<meta property="og:description" content="Equities for Level II: concepts, formulas, worked examples and traps.">
+<meta property="og:url" content="https://nathanskown.dev/study/notes/equity/">
+<meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
+<meta name="theme-color" content="#020402">
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
+<link rel="stylesheet" href="/assets/study.css?v=4938c9e5">
+</head>
+<body>
+<script src="/assets/interior.js?v=1c747ade"></script>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar" role="region" aria-label="Site"><a href="/">1-NSKN</a><span>Equities notes</span></div>
+<main id="main" class="study">
+<p class="crumb"><a href="/study/">Study home</a> <a href="/study/notes/">All notes</a></p>
+<h1>Equities</h1>
+<p class="lead">10–15% of the exam.</p>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=equity">Practice this topic</a></div>
+<div class="reader">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#applications-and-processes">Applications and processes</a></li><li><a href="#discounted-dividend-valuation">Discounted dividend valuation</a></li><li><a href="#free-cash-flow-valuation">Free cash flow valuation</a></li><li><a href="#market-based-valuation-multiples">Market-based valuation: multiples</a></li><li><a href="#residual-income-valuation">Residual income valuation</a></li><li><a href="#private-company-valuation">Private company valuation</a></li><li><a href="#how-level-ii-tests-this-topic">How Level II tests this topic</a></li></ul></nav>
+<div class="text">
+<p class="dim">Each point was checked in at least two independent sources, or worked out from points that were.</p>
+<section aria-labelledby="applications-and-processes">
+<h2 id="applications-and-processes">Applications and processes</h2>
+<div class="note" id="eq-ap1"><h3>Intrinsic value</h3><p>What the asset is worth to someone who fully understands its features. Price can differ from it.</p></div>
+<div class="note" id="eq-ap2"><h3>Sources of mispricing</h3><p>Perceived mispricing has two parts: a real market error and your own valuation error.</p><p class="formula">Estimate − price = (true value − price) + (estimate − true value)</p><p>Arithmetic. A gap pays only if price moves toward value.</p></div>
+<div class="note" id="eq-ap3"><h3>Going concern and liquidation value</h3><p>Going concern value assumes the business continues. Liquidation value assumes the assets are sold off. A forced sale usually brings less than an orderly one.</p></div>
+<div class="note" id="eq-ap4"><h3>Definitions of value</h3><p>Fair market value: willing buyer and seller, informed, not forced. Investment value: worth to one particular buyer, synergies included. Fair value for reporting: an exit price between market participants. For public shares, intrinsic value is the usual target.</p></div>
+<div class="note" id="eq-ap5"><h3>Industry structure</h3><p>Porter's five forces: rivalry, new entrants, substitutes, supplier power, buyer power. Strong forces hold down profitability.</p></div>
+<div class="note" id="eq-ap6"><h3>Absolute and relative models</h3><p>Absolute models find value from the company's own cash flows or assets. Relative models compare its multiple with similar companies. Relative value can be wrong if the whole group is mispriced.</p></div>
+<div class="note" id="eq-ap7"><h3>Sum of the parts</h3><p>Sum of the parts and the conglomerate discount: see <a href="/study/notes/corp/#corp-cr11">Sum of the parts</a>. The method suits companies whose units differ in growth and risk.</p></div>
+<div class="note" id="eq-ap8"><h3>Choosing a model</h3><p>It should fit the company, the data available and the purpose, including whether the buyer gets control.</p></div>
+</section>
+<section aria-labelledby="discounted-dividend-valuation">
+<h2 id="discounted-dividend-valuation">Discounted dividend valuation</h2>
+<div class="note" id="eq-dd1"><h3>When a dividend model fits</h3><p>The company pays them, policy follows profit, and the investor has no control.</p></div>
+<div class="note" id="eq-dd2"><h3>Finite holding period</h3><p>Value is the present value of the dividends received plus the present value of the expected selling price.</p></div>
+<div class="note" id="eq-dd3"><h3>Gordon growth model</h3><p><span class="m">V0 = D1 ÷ (r − g)</span>, with <span class="m">D1 = D0 × (1 + g)</span>. Needs r above g, and constant growth forever.</p></div>
+<div class="note" id="eq-dd4"><h3>Where Gordon growth fits</h3><p>Fits stable, mature payers growing no faster than the economy. Weakness: small changes in r or g move value a lot.</p></div>
+<div class="note" id="eq-dd5"><h3>Preferred shares</h3><p>Fixed-rate perpetual preferred, not callable.</p><p class="formula">V0 = D ÷ r</p></div>
+<div class="note" id="eq-dd6"><h3>Implied growth and required return</h3><p>Rearranging <a href="#eq-dd3">Gordon growth model</a>: <span class="m">g = r − D1/P0</span> and <span class="m">r = D1/P0 + g</span>.</p></div>
+<div class="note" id="eq-dd7"><h3>Growth opportunities (PVGO)</h3><p class="formula">V0 = E1 ÷ r + PVGO</p><p>The first term is the value with no growth and all earnings paid out.</p></div>
+<div class="note" id="eq-dd8"><h3>Splitting the leading P/E</h3><p class="formula">P0 ÷ E1 = 1/r + PVGO/E1</p><p>Divide <a href="#eq-dd7">Growth opportunities (PVGO)</a> by E1.</p></div>
+<div class="note" id="eq-dd9"><h3>Justified P/E</h3><p>Justified P/E from Gordon, with b the share of earnings kept. <span class="m">Leading = (1 − b) ÷ (r − g)</span> and <span class="m">Trailing = (1 − b) × (1 + g) ÷ (r − g)</span> Trailing is always leading times (1 + g).</p></div>
+<div class="note" id="eq-dd10"><h3>Company life stages</h3><p>Growth: high growth, heavy investment, low payout. Transition: growth slows, payout rises. Maturity: growth near the economy's rate and return on equity near the cost of equity.</p></div>
+<div class="note" id="eq-dd11"><h3>Two-stage dividend model</h3><p>Value high-growth dividends one by one, then add a terminal value: <span class="m">TV<sub>n</sub> = D<sub>n+1</sub> ÷ (r − gL)</span>, discounted n years. Growth drops all at once.</p></div>
+<div class="note" id="eq-dd12"><h3>H-model</h3><p>Growth falls in a straight line from gS to gL.</p><p class="formula">V0 = [D0 × (1 + gL) + D0 × H × (gS − gL)] ÷ (r − gL)</p><p>H is <strong>half</strong> the length of the decline. It is an approximation, better when the decline is short and gS is not far above gL.</p></div>
+<div class="note" id="eq-dd13"><h3>Return from the H-model</h3><p class="formula">r = (D0 ÷ P0) × [(1 + gL) + H × (gS − gL)] + gL</p><p>Rearranged <a href="#eq-dd12">H-model</a>.</p></div>
+<div class="note" id="eq-dd14"><h3>Three-stage dividend model</h3><p>High growth, a decline, then stable growth. Most flexible, most inputs.</p></div>
+<div class="note" id="eq-dd15"><h3>Choosing a dividend model</h3><p>Stable: Gordon. High growth that will end sharply, such as a patent expiry: two-stage. Growth already fading: H-model. Young with a long path: three-stage. Uneven dividends: spreadsheet.</p></div>
+<div class="note" id="eq-dd16"><h3>Terminal value</h3><p>Gordon growth, or a multiple times the forecast fundamental in that year.</p></div>
+<div class="note" id="eq-dd17"><h3>Sustainable growth</h3><p class="formula">g = b × ROE</p><p>Holds with steady capital structure and no new shares.</p></div>
+<div class="note" id="eq-dd18"><h3>Sustainable growth with DuPont</h3><p class="formula">g = retention × net margin × asset turnover × equity multiplier</p><p><a href="#eq-dd17">Sustainable growth</a> with ROE split.</p></div>
+<div class="note" id="eq-dd19"><h3>Reading the result</h3><p>Estimate above price: looks undervalued. Below: overvalued. Close: fairly valued, allowing for error in the inputs.</p></div>
+<h3>Worked example</h3>
+<p>Gordon: D0 2.00, g 5%, r 9%. Value 2.10 ÷ 0.04 = 52.50. At a price of 60, implied g = 9% − 2.10/60 = 5.5%.</p>
+<p>Two-stage: D0 1.00, 20% for two years, then 5%, r 10%. D1 1.20, D2 1.44, TV2 = 1.512 ÷ 0.05 = 30.24.</p>
+<p>Value = 1.20/1.10 + 31.68/1.21 = 27.27.</p>
+<p>H-model: D0 1.00, growth from 12% to 4% over eight years, r 10%. (1.04 + 1.00 × 4 × 0.08) ÷ 0.06 = 22.67.</p>
+<h3>Traps</h3>
+<ul><li>D0 or D1? Gordon uses next year's dividend.</li><li>H is half the transition. Eight years of decline means H = 4.</li><li>The terminal value uses the first dividend of the new stage but is discounted from the year before it.</li><li>PVGO uses E1. If a question gives trailing earnings, grow them first.</li></ul>
+</section>
+<section aria-labelledby="free-cash-flow-valuation">
+<h2 id="free-cash-flow-valuation">Free cash flow valuation</h2>
+<div class="note" id="eq-fc1"><h3>FCFF and FCFE</h3><p>FCFF goes to all capital providers: discount at WACC to get firm value, then subtract debt. FCFE goes to shareholders: discount at the cost of equity to get equity value.</p></div>
+<div class="note" id="eq-fc2"><h3>Free cash flow or dividends</h3><p>Prefer free cash flow to dividends when the company pays none, pays far from what it could, or the buyer gets control.</p></div>
+<div class="note" id="eq-fc3"><h3>Choosing FCFF or FCFE</h3><p>FCFF fits high or changing debt, or negative FCFE. FCFE is simpler when debt is stable.</p></div>
+<div class="note" id="eq-fc4"><h3>FCFF from net income</h3><p class="formula">FCFF = NI + noncash charges + interest × (1 − t) − FCInv − WCInv</p></div>
+<div class="note" id="eq-fc5"><h3>FCFF from operating cash flow</h3><p>From cash flow from operations (US GAAP, interest paid in CFO).</p><p class="formula">FCFF = CFO + interest × (1 − t) − FCInv</p><p>CFO already has noncash charges and working capital in it.</p></div>
+<div class="note" id="eq-fc6"><h3>FCFF from EBIT</h3><p class="formula">FCFF = EBIT × (1 − t) + depreciation − FCInv − WCInv</p></div>
+<div class="note" id="eq-fc7"><h3>FCFF from EBITDA</h3><p class="formula">FCFF = EBITDA × (1 − t) + depreciation × t − FCInv − WCInv</p><p>Substitute EBIT = EBITDA − depreciation in <a href="#eq-fc6">FCFF from EBIT</a>. Only the tax saving on depreciation is added.</p></div>
+<div class="note" id="eq-fc8"><h3>FCFE from FCFF</h3><p class="formula">FCFE = FCFF − interest × (1 − t) + net borrowing</p><p>With preferred shares, their dividends also come off FCFE.</p></div>
+<div class="note" id="eq-fc9"><h3>FCFE from operating cash flow</h3><p class="formula">FCFE = CFO − FCInv + net borrowing</p><p><a href="#eq-fc5">FCFF from operating cash flow</a> into <a href="#eq-fc8">FCFE from FCFF</a>: the interest terms cancel.</p></div>
+<div class="note" id="eq-fc10"><h3>FCFE with a target debt ratio</h3><p>Forecasting FCFE with a target debt ratio (DR).</p><p class="formula">FCFE = NI − (1 − DR) × (FCInv − depreciation) − (1 − DR) × WCInv</p><p>Debt pays its share of new investment.</p></div>
+<div class="note" id="eq-fc11"><h3>Dividends and free cash flow</h3><p>Uses of cash do not change free cash flow. Dividends, buybacks and share issues leave FCFF and FCFE alone. New debt raises FCFE this year and lowers it later through interest. FCFF does not change. From <a href="#eq-fc4">FCFF from net income</a> and <a href="#eq-fc8">FCFE from FCFF</a>.</p></div>
+<div class="note" id="eq-fc12"><h3>Weak stand-ins for cash flow</h3><p>EBITDA ignores tax, capital spending and working capital. Net income ignores noncash charges and investment.</p></div>
+<div class="note" id="eq-fc13"><h3>Single-stage value</h3><p><span class="m">Firm value = FCFF1 ÷ (WACC − g)</span> and <span class="m">Equity value = FCFE1 ÷ (r − g)</span></p></div>
+<div class="note" id="eq-fc14"><h3>Multi-stage models</h3><p>Two and three stages work like the dividend versions. Growth may apply to sales or earnings, with investment tied to sales growth, instead of directly to free cash flow.</p></div>
+<div class="note" id="eq-fc15"><h3>Terminal value from a multiple</h3><p>Forecast earnings in year n times the P/E expected then, discounted n years. Same logic as <a href="#eq-dd16">Terminal value</a>.</p></div>
+<div class="note" id="eq-fc16"><h3>Sensitivity analysis</h3><p>Sensitivity analysis shows how value moves with each input. Growth and the discount rate usually matter most, because terminal value depends on their gap (<a href="#eq-fc13">Single-stage value</a>).</p></div>
+<div class="note" id="eq-fc17"><h3>When the models agree</h3><p>FCFE and dividend models agree if all FCFE is paid out. They differ when payout is above or below FCFE.</p></div>
+<h3>Worked example</h3>
+<p>Net income 120, depreciation 40, interest 20, tax 25%, capital spending 60, working capital up 10, net borrowing 25.</p>
+<ul><li>From net income: 120 + 40 + 15 − 60 − 10 = 105.</li><li>EBIT = 120/0.75 + 20 = 180. From EBIT: 135 + 40 − 60 − 10 = 105. EBITDA 220: 165 + 10 − 60 − 10 = 105.</li><li>CFO = 120 + 40 − 10 = 150. From CFO: 150 + 15 − 60 = 105.</li><li>FCFE = 105 − 15 + 25 = 115. From CFO: 150 − 60 + 25 = 115.</li></ul>
+<h3>Traps</h3>
+<ul><li>Add back after-tax interest, not the full amount.</li><li>From EBITDA, add depreciation times the tax rate, not depreciation.</li><li>FCFF with WACC, FCFE with the cost of equity. Never mix them.</li><li>Subtract debt only from an FCFF value.</li></ul>
+</section>
+<section aria-labelledby="market-based-valuation-multiples">
+<h2 id="market-based-valuation-multiples">Market-based valuation: multiples</h2>
+<div class="note" id="eq-mb1"><h3>Comparables and forecast fundamentals</h3><p>Two ways to use a multiple. Comparables: similar assets should sell at similar prices. Forecast fundamentals: work out the multiple a cash flow model supports.</p></div>
+<div class="note" id="eq-mb2"><h3>Price to earnings</h3><p>For: earnings drive value, widely used. Against: meaningless when negative, swings with the cycle, bends with accounting choices. Trailing uses the past four quarters, leading uses the forecast.</p></div>
+<div class="note" id="eq-mb3"><h3>Price to book</h3><p>For: usually positive when earnings are not, steadier, useful for financial companies. Against: misses many intangibles, distorted by accounting and buybacks.</p></div>
+<div class="note" id="eq-mb4"><h3>Price to sales</h3><p>For: sales are always positive, steadier and harder to manipulate. Against: ignores costs, and sets an equity price against sales that debt also helped fund.</p></div>
+<div class="note" id="eq-mb5"><h3>Price to cash flow</h3><p>For: harder to manipulate than earnings, less affected by depreciation choices. Against: definitions differ, and working capital timing moves it.</p></div>
+<div class="note" id="eq-mb6"><h3>Measuring cash flow</h3><p>Earnings plus noncash charges is a rough cash flow figure: it leaves out working capital changes. CFO includes them. FCFE also takes off investment. From <a href="#eq-fc4">FCFF from net income</a> and <a href="#eq-fc9">FCFE from operating cash flow</a>.</p></div>
+<div class="note" id="eq-mb7"><h3>Dividend yield</h3><p>For: part of total return. Against: ignores price gains, and a high yield can warn of a cut.</p></div>
+<div class="note" id="eq-mb8"><h3>Underlying earnings</h3><p>Underlying earnings leave out one-off items, so the figure reflects what can continue.</p></div>
+<div class="note" id="eq-mb9"><h3>Normalized earnings</h3><p>Average EPS: past EPS over a cycle. Average ROE: average ROE times current book value per share. The second allows for growth in the company's size.</p></div>
+<div class="note" id="eq-mb10"><h3>Molodovsky effect</h3><p>P/E looks high at the bottom of a cycle and low at the top.</p></div>
+<div class="note" id="eq-mb11"><h3>Earnings yield</h3><p>Earnings yield, E/P. It can still be ranked when earnings are zero or negative, and a high figure means cheap. P/E breaks down there because it flips sign.</p></div>
+<div class="note" id="eq-mb12"><h3>Justified P/B</h3><p class="formula">P/B = (ROE − g) ÷ (r − g)</p><p>Above 1 only if ROE is above r.</p></div>
+<div class="note" id="eq-mb13"><h3>Justified P/S</h3><p class="formula">P/S = net margin × (1 − b) × (1 + g) ÷ (r − g)</p><p>Margin is the main driver.</p></div>
+<div class="note" id="eq-mb14"><h3>What drives justified multiples</h3><p>Higher expected growth and lower risk raise every justified price multiple. Dividend yield is the reverse: <span class="m">D0/P0 = (r − g) ÷ (1 + g)</span>, so it falls with growth. From <a href="#eq-dd3">Gordon growth model</a>.</p></div>
+<div class="note" id="eq-mb15"><h3>Predicted P/E from a regression</h3><p>Predicted P/E from a cross-sectional regression on growth, payout and risk. Actual P/E below predicted looks cheap. Limits: fits that sample and date, coefficients shift, inputs are correlated, link may not be linear.</p></div>
+<div class="note" id="eq-mb16"><h3>PEG ratio</h3><p class="formula">P/E ÷ growth in percent</p><p>Lower looks cheaper. Limits: assumes a straight-line link, ignores risk and how long growth lasts.</p></div>
+<div class="note" id="eq-mb17"><h3>Choosing comparables</h3><p>Pick peers with similar business, growth, risk and cash flows. A lower multiple is not cheap if fundamentals are weaker.</p></div>
+<div class="note" id="eq-mb18"><h3>Enterprise value</h3><p class="formula">EV = market value of common + preferred + debt + minority interest − cash and short-term investments</p></div>
+<div class="note" id="eq-mb19"><h3>EV/EBITDA</h3><p>For: compares companies with different debt or depreciation methods, usually positive. Against: ignores working capital and capital spending.</p></div>
+<div class="note" id="eq-mb20"><h3>Multiples across countries</h3><p>Across countries, multiples differ through accounting, growth, risk, interest rates and inflation. Higher inflation tends to lower P/E.</p></div>
+<div class="note" id="eq-mb21"><h3>Momentum indicators</h3><p>Earnings surprise: actual less expected EPS. Standardized unexpected earnings (SUE): the surprise over a standard deviation. Relative strength: share performance against an index. Prices tend to drift the way of the surprise.</p></div>
+<div class="note" id="eq-mb22"><h3>Averaging multiples</h3><p>The arithmetic mean is pulled up by large multiples. The harmonic mean gives them less weight. The weighted harmonic mean equals a portfolio's total value over total earnings. The median is little moved by outliers.</p></div>
+<div class="note" id="eq-mb23"><h3>Two versions of SUE</h3><p>SUE has two versions. One divides by the standard deviation of past surprises, the other by the spread of analyst forecasts. A question must say which.</p></div>
+<div class="note" id="eq-mb24"><h3>Harmonic mean and outliers</h3><p>The harmonic mean plays down large outliers but gives extra weight to very small values.</p></div>
+<h3>Worked example</h3>
+<p>Average ROE 12%, book value 25 per share: normalized EPS 3.00. At a price of 45, P/E is 15.</p>
+<p>Two stocks with P/Es of 10 and 40. Arithmetic mean 25, harmonic 2 ÷ (0.10 + 0.025) = 16.</p>
+<p>Weights 75% and 25%: 1 ÷ (0.075 + 0.00625) = 12.3.</p>
+<h3>Traps</h3>
+<ul><li>Peers' trailing P/E goes with trailing EPS. Never cross trailing and leading.</li><li>P/S uses the margin on current sales, so (1 + g) appears.</li><li>EV multiples price the whole company. Subtract debt and preferred, and add cash, to reach equity.</li><li>PEG uses growth as a whole number: 12% is 12.</li></ul>
+</section>
+<section aria-labelledby="residual-income-valuation">
+<h2 id="residual-income-valuation">Residual income valuation</h2>
+<div class="note" id="eq-ri1"><h3>Residual income</h3><p><span class="m">RI = net income − cost of equity × opening book equity</span>, or <span class="m">(ROE − r) × opening book equity</span>. A profitable company can have negative RI.</p></div>
+<div class="note" id="eq-ri2"><h3>EVA and MVA</h3><p class="formula">EVA = NOPAT − WACC × capital</p><p class="formula">MVA = market value of the company − capital invested</p></div>
+<div class="note" id="eq-ri3"><h3>Value from residual income</h3><p class="formula">V0 = B0 + sum of RI<sub>t</sub> ÷ (1 + r)<sup>t</sup></p></div>
+<div class="note" id="eq-ri4"><h3>Constant growth residual income</h3><p class="formula">V0 = B0 + (ROE − r) × B0 ÷ (r − g)</p><p><a href="#eq-ri1">Residual income</a> grown forever. Dividing by B0 gives <a href="#eq-mb12">Justified P/B</a>. If ROE equals r, the share is worth book value.</p></div>
+<div class="note" id="eq-ri5"><h3>Growth implied by residual income</h3><p class="formula">g = r − (ROE − r) × B0 ÷ (P0 − B0)</p><p>Rearranged <a href="#eq-ri4">Constant growth residual income</a> with price as value.</p></div>
+<div class="note" id="eq-ri6"><h3>Why use residual income</h3><p>Value shows up early. Book value counts today, so the terminal value is a smaller part than in dividend or cash flow models.</p></div>
+<div class="note" id="eq-ri7"><h3>Persistence of residual income</h3><p>Continuing residual income with persistence w, from 0 to 1. If RI in year T fades by w each year after:</p><p class="formula">Value at T−1 = RI<sub>T</sub> ÷ (1 + r − w)</p><p>It is the sum of <span class="m">RI<sub>T</sub> ÷ (1 + r)</span>, <span class="m">RI<sub>T</sub> × w ÷ (1 + r)<sup>2</sup></span> and so on. w = 0: gone after year T. w = 1: level forever, <span class="m">RI<sub>T</sub> ÷ r</span>.</p></div>
+<div class="note" id="eq-ri8"><h3>Continuing value from a price</h3><p class="formula">Present value = (P<sub>T</sub> − B<sub>T</sub>) ÷ (1 + r)<sup>T</sup></p><p>The premium over book is the value of later RI, from <a href="#eq-ri3">Value from residual income</a>.</p></div>
+<div class="note" id="eq-ri9"><h3>Fading returns</h3><p>Competition pulls ROE toward the cost of equity, so high RI should shrink unless the company has lasting advantages.</p></div>
+<div class="note" id="eq-ri10"><h3>Clean surplus</h3><p>Book value moves only with earnings and owner transactions. Items sent straight to other comprehensive income break it, such as currency translation. Fix: use comprehensive income or adjust ROE and book.</p></div>
+<div class="note" id="eq-ri11"><h3>When residual income fits</h3><p>No dividends, or free cash flow negative for now, with book value that means something. It is weaker when clean surplus fails badly or ROE is hard to forecast.</p></div>
+<div class="note" id="eq-ri12"><h3>Accounting adjustments</h3><p>Bring leases onto the balance sheet, treat R&amp;D spending as an asset where it is one, remove one-off items.</p></div>
+<div class="note" id="eq-ri13"><h3>Agreement between models</h3><p>With consistent forecasts, residual income, dividend and free cash flow models give the same value. From <a href="#eq-ri3">Value from residual income</a>.</p></div>
+<h3>Worked example</h3>
+<p>Book value 10 per share, ROE 15%, r 10%, no dividends. RI1 = 0.50. Opening book then 11.50, RI2 = 0.575.</p>
+<p>Opening book 13.225, RI3 = 0.66125, fading after with w = 0.6. Value at year 2 = 0.66125 ÷ 0.5 = 1.3225.</p>
+<p>Value = 10 + 0.50/1.10 + (0.575 + 1.3225)/1.21 = 12.02.</p>
+<h3>Traps</h3>
+<ul><li>Charge equity on <strong>opening</strong> book value.</li><li>The fade formula gives value one year before the RI in it.</li><li>RI uses net income and the cost of equity. EVA uses NOPAT and WACC.</li></ul>
+</section>
+<section aria-labelledby="private-company-valuation">
+<h2 id="private-company-valuation">Private company valuation</h2>
+<div class="note" id="eq-pv1"><h3>Private and public companies</h3><p>Private and public differ. Private: often smaller, owner-managed, less disclosure, shares hard to sell, personal and business costs mixed.</p></div>
+<div class="note" id="eq-pv2"><h3>Reasons to value a company</h3><p>Transactions (sale, financing), compliance (tax, financial reporting) and litigation. The purpose sets the definition of value.</p></div>
+<div class="note" id="eq-pv3"><h3>Normalized earnings</h3><p>Restate owner pay to market level, remove personal costs, move related-party rent to market, remove one-offs.</p></div>
+<div class="note" id="eq-pv4"><h3>Discount rate for a private company</h3><p>Size, little access to capital and an undiversified owner can raise it.</p></div>
+<div class="note" id="eq-pv5"><h3>Models for the required return</h3><p>CAPM, expanded CAPM, build-up. See <a href="/study/notes/corp/#corp-cc18">Private company return</a>. Beta from listed peers fits poorly when the company is very small.</p></div>
+<div class="note" id="eq-pv6"><h3>Three approaches</h3><p>Income: present value of future cash. Market: multiples from other companies or deals. Asset-based: assets less liabilities at current value.</p></div>
+<div class="note" id="eq-pv7"><h3>Asset-based approach</h3><p>Asset-based fits holding companies, companies worth more broken up, and very small or new ones. It rarely fits a healthy operating business.</p></div>
+<div class="note" id="eq-pv8"><h3>Capitalized cash flow</h3><p><span class="m">Firm value = FCFF1 ÷ (WACC − g)</span>, then subtract debt. Fits steady growth.</p></div>
+<div class="note" id="eq-pv9"><h3>Excess earnings method</h3><p>Take normalized earnings, subtract a required return on working capital and on fixed assets, and capitalize what is left as intangibles. Add the three values.</p></div>
+<div class="note" id="eq-pv10"><h3>Market methods</h3><p>Guideline public company: listed peers' multiples, minority basis. Guideline transactions: whole-company deals, control basis. Prior transactions: the company's own past share sales, best when recent and at arm's length.</p></div>
+<div class="note" id="eq-pv11"><h3>Discount for lack of control</h3><p class="formula">DLOC = 1 − 1 ÷ (1 + control premium)</p></div>
+<div class="note" id="eq-pv12"><h3>Discount for lack of marketability</h3><p>Bigger when shares are restricted, no listing is likely, or cash flow is weak. Evidence: restricted stock studies, pre-IPO studies, put option models.</p></div>
+<div class="note" id="eq-pv13"><h3>Combining discounts</h3><p>Discounts multiply.</p><p class="formula">Total = 1 − (1 − DLOC) × (1 − DLOM)</p><p>Each one applies to what is left.</p></div>
+<div class="note" id="eq-pv14"><h3>Matching the discount</h3><p>Match the discount to the starting value. A control value going to a minority holder needs DLOC. A value from listed peers is already minority, so it does not. From <a href="#eq-pv10">Market methods</a> and <a href="#eq-pv11">Discount for lack of control</a>.</p></div>
+<h3>Worked example</h3>
+<p>Reported EBIT 400. Owner pay 350, market 200. Personal costs 50. Rent paid to the owner 80, market 120.</p>
+<p>Normalized EBIT = 400 + 150 + 50 − 40 = 560.</p>
+<p>Excess earnings: next year's normalized earnings 300. Working capital 500 at 6%, fixed assets 1,500 at 10%.</p>
+<p>Left over: 300 − 30 − 150 = 120. Capitalized at 15% less 3% growth: 1,000. Company value 3,000.</p>
+<h3>Traps</h3>
+<ul><li>Rent <strong>below</strong> market makes profit look too high. The adjustment cuts it.</li><li>Do not add discounts together.</li><li>Transaction multiples already include control.</li></ul>
+</section>
+<section aria-labelledby="how-level-ii-tests-this-topic">
+<h2 id="how-level-ii-tests-this-topic">How Level II tests this topic</h2>
+<p>Vignettes give several models' inputs at once, so the first job is choosing. Expect: value from a stated model, the return or growth a price implies, a justified multiple, and a verdict against price. Calculation errors usually come from timing (D0 or D1, opening or closing book value) or from pairing the wrong rate with a cash flow. This is my own summary of the public outline, not of any exam.</p>
+</section>
+<details class="sources"><summary>Sources</summary><ul><li>Damodaran, "Investment Valuation" 2nd edition chapters, relevant passages: 13 dividends, 14 FCFE, 15 FCFF, 17 multiples, 18 earnings multiples, 19 book value multiples, 20 revenue multiples, 24 private companies, 32 EVA</li><li>Damodaran lecture notes: PEG, model choice, normalized earnings, regressions, growth (extracts)</li><li>CFA Institute's public reading summaries: dividend, free cash flow and private company valuation (extracts)</li><li>Fuller and Hsia, "A Simplified Common Stock Valuation Model" (1984, extract)</li><li>Free explainers: Corporate Finance Institute, Omni Calculator, Fidelity, Motley Fool, Schwab (extracts)</li><li>Morgan Stanley, "Valuation Multiples" (extract)</li><li>Valuation firms: Mercer Capital, Porte Brown, Marcum (extracts)</li><li>Discounts and premiums: Toptal, FTI Consulting, Forvis Mazars (extracts)</li><li>Virginia Tech open strategy textbook (extract)</li><li>Publisher excerpts from valuation textbooks at oreilly.com (extracts)</li><li>IRS job aid on marketability discounts (extract)</li><li>French and Poterba on Japanese and US share prices (extract)</li><li>Chue (2015) on price-to-book across countries (abstract, extract)</li><li>Journal of Financial Education paper on harmonic means (extract)</li><li>Wikipedia article on the named topic</li></ul></details>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=equity">Practice this topic</a><a class="st-btn" href="/study/notes/quant/">Next: Quantitative Methods</a></div>
+</div>
+</div>
+<p class="legal">This site is not affiliated with or endorsed by CFA Institute. CFA® and Chartered Financial Analyst® are trademarks owned by CFA Institute. Questions and explanations are original, and company figures in the examples are fictional.</p>
+</main>
+</body>
+</html>

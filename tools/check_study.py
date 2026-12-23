@@ -10,6 +10,7 @@ import re
 import sys
 from datetime import date
 
+import build_study_notes
 from study_math import first_number, sums
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -102,6 +103,8 @@ for name, topic in files:
                         bad.append(f"{where}: {'wrong sum' if ok is False else 'unreadable sum'}: {left} = {right}")
                 if numeric and first_number(c) not in results:
                     look.append(f"look: {where}: no sum gives the choice {c}")
+
+bad += [f"{p}: doesn't match the notes, run python3 tools/build_study_notes.py" for p in build_study_notes.stale()]
 
 if "-v" in sys.argv:
     print("\n".join(look))

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantitative Methods notes · Nathan Skown</title>
+<meta name="description" content="Quantitative Methods for Level II: concepts, formulas, worked examples and traps.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nathanskown.dev/study/notes/quant/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nathan Skown">
+<meta property="og:title" content="Quantitative Methods notes · Nathan Skown">
+<meta property="og:description" content="Quantitative Methods for Level II: concepts, formulas, worked examples and traps.">
+<meta property="og:url" content="https://nathanskown.dev/study/notes/quant/">
+<meta property="og:image" content="https://nathanskown.dev/assets/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
+<meta name="theme-color" content="#020402">
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
+<link rel="stylesheet" href="/assets/interior.css?v=b7386760">
+<script src="/assets/appearance.js?v=a04ada97"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
+<link rel="stylesheet" href="/assets/study.css?v=4938c9e5">
+</head>
+<body>
+<script src="/assets/interior.js?v=1c747ade"></script>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar" role="region" aria-label="Site"><a href="/">1-NSKN</a><span>Quantitative Methods notes</span></div>
+<main id="main" class="study">
+<p class="crumb"><a href="/study/">Study home</a> <a href="/study/notes/">All notes</a></p>
+<h1>Quantitative Methods</h1>
+<p class="lead">5–10% of the exam.</p>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=quant">Practice this topic</a></div>
+<div class="reader">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#multiple-regression-basics">Multiple regression basics</a></li><li><a href="#fit-and-joint-tests">Fit and joint tests</a></li><li><a href="#model-misspecification">Model misspecification</a></li><li><a href="#influence-dummies-and-logistic-regression">Influence, dummies and logistic regression</a></li><li><a href="#time-series-analysis">Time-series analysis</a></li><li><a href="#machine-learning">Machine learning</a></li><li><a href="#big-data-projects">Big data projects</a></li><li><a href="#how-level-ii-tests-this-topic">How Level II tests this topic</a></li></ul></nav>
+<div class="text">
+<p class="dim">Each point was checked in at least two independent sources, or worked out from points that were.</p>
+<p>Symbols: n observations, k independent variables, SSE unexplained variation, SST total variation, RSS explained variation.</p>
+<section aria-labelledby="multiple-regression-basics">
+<h2 id="multiple-regression-basics">Multiple regression basics</h2>
+<div class="note" id="qm-rb1"><h3>Uses and slopes</h3><p>Uses: explain a variable, test a theory, or forecast. A slope is the expected change in Y for a one-unit change in that X, <strong>holding the other X variables constant</strong>.</p></div>
+<div class="note" id="qm-rb2"><h3>Regression assumptions</h3><p>Linear relation, errors with constant variance, errors not correlated with each other, errors normally distributed, and no exact linear relation among the X variables.</p></div>
+<div class="note" id="qm-rb3"><h3>Residual plots</h3><p>Residuals against predicted values should show no pattern. A curve suggests the wrong form, a fan shape suggests changing variance. A normal Q-Q plot should be close to a straight line.</p></div>
+<div class="note" id="qm-rb4"><h3>Predicted value</h3><p class="formula">Y = b0 + b1 × X1 + b2 × X2 + ...</p><p>Use every coefficient, significant or not, since the others were estimated with it in the model.</p></div>
+</section>
+<section aria-labelledby="fit-and-joint-tests">
+<h2 id="fit-and-joint-tests">Fit and joint tests</h2>
+<div class="note" id="qm-ft1"><h3>R-squared</h3><p class="formula">R-squared = RSS ÷ SST = 1 − SSE ÷ SST</p><p>It never falls when a variable is added.</p></div>
+<div class="note" id="qm-ft2"><h3>Adjusted R-squared</h3><p class="formula">Adjusted R-squared = 1 − [(n − 1) ÷ (n − k − 1)] × (1 − R-squared)</p><p>It can fall when a weak variable is added, and can be negative.</p></div>
+<div class="note" id="qm-ft3"><h3>AIC and BIC</h3><p>Lower is better. Both penalize extra variables, and BIC penalizes more. AIC suits forecasting.</p></div>
+<div class="note" id="qm-ft4"><h3>F-test of the whole model</h3><p>H0: all slopes are zero.</p><p class="formula">F = (RSS ÷ k) ÷ (SSE ÷ (n − k − 1))</p><p>One-tailed.</p></div>
+<div class="note" id="qm-ft5"><h3>Joint test of coefficients</h3><p>Compare the full model with a restricted one that leaves them out. <span class="m">F = [(SSE restricted − SSE full) ÷ q] ÷ [SSE full ÷ (n − k − 1)]</span> k is from the full model. Models must be nested.</p></div>
+<h3>Worked example</h3>
+<p>n = 60, k = 4, SST = 500, SSE = 200. R-squared 0.60. Adjusted: 1 − (59/55) × 0.40 = 0.571. F = (300/4) ÷ (200/55) = 20.6.</p>
+<p>Drop two variables and SSE becomes 240. Joint F = (40/2) ÷ (200/55) = 5.5.</p>
+</section>
+<section aria-labelledby="model-misspecification">
+<h2 id="model-misspecification">Model misspecification</h2>
+<div class="note" id="qm-ms1"><h3>Omitted variable</h3><p>If it matters for Y <strong>and</strong> is correlated with an included X, slopes are biased and inconsistent.</p></div>
+<div class="note" id="qm-ms2"><h3>Wrong functional form</h3><p>Wrong functional form, such as a straight line through a curve, also biases slopes. A log or squared term may fix it.</p></div>
+<div class="note" id="qm-ms3"><h3>Pooling across regimes</h3><p>Pooling data from periods or groups with different true coefficients gives misleading estimates. Test for a break with a Chow test.</p></div>
+<div class="note" id="qm-ms4"><h3>Heteroskedasticity</h3><p>Error variance is not constant. Slopes stay consistent, standard errors are wrong. The harmful kind is conditional: variance moves with the X variables.</p></div>
+<div class="note" id="qm-ms5"><h3>Breusch-Pagan test</h3><p>Regress squared residuals on the X variables. <span class="m">Statistic = n × R-squared of that regression</span>, chi-square with k degrees of freedom, one-tailed. H0: no conditional heteroskedasticity.</p></div>
+<div class="note" id="qm-ms6"><h3>Robust standard errors</h3><p>Fix: robust (White) standard errors. Slopes do not change.</p></div>
+<div class="note" id="qm-ms7"><h3>Serial correlation</h3><p>Errors correlate over time. If positive, standard errors are usually too small, so t-statistics are too big and false positives rise.</p></div>
+<div class="note" id="qm-ms8"><h3>Serial correlation with a lagged Y</h3><p>Slopes stay consistent, <strong>unless</strong> the model includes a lagged Y. Then they are inconsistent.</p></div>
+<div class="note" id="qm-ms9"><h3>Durbin-Watson statistic</h3><p><span class="m">DW is about 2 × (1 − r)</span>, r the correlation of neighboring residuals. 2 means none, below 2 positive, above 2 negative. First-order only, and not valid with a lagged Y.</p></div>
+<div class="note" id="qm-ms10"><h3>Breusch-Godfrey test</h3><p>Breusch-Godfrey tests several lags and works with a lagged Y.</p></div>
+<div class="note" id="qm-ms11"><h3>Newey-West standard errors</h3><p>Fix: Newey-West standard errors, which handle serial correlation and heteroskedasticity together.</p></div>
+<div class="note" id="qm-ms12"><h3>Multicollinearity</h3><p>X variables are highly correlated. Slopes stay consistent but standard errors swell. Sign: a significant F with insignificant t-statistics.</p></div>
+<div class="note" id="qm-ms13"><h3>Variance inflation factor</h3><p class="formula">VIF = 1 ÷ (1 − R-squared of that X on the others)</p><p>Above 5 (some say 4) look closer. Above 10 is serious.</p></div>
+<div class="note" id="qm-ms14"><h3>Fixing multicollinearity</h3><p>Drop a variable, use a different proxy, or get more data. If the aim is only to forecast, it may not matter.</p></div>
+<div class="note" id="qm-ms15"><h3>Unconditional heteroskedasticity</h3><p>Unconditional heteroskedasticity (error variance changes, but not with the X variables) does little harm. The usual standard error formula goes wrong only when error variance moves with the squared distance of X from its mean. If the two are unrelated, the formula still holds on average in large samples. From the variance of the OLS slope.</p></div>
+<h3>Traps</h3>
+<ul><li>Robust standard errors change t-statistics, not slopes.</li><li>Breusch-Pagan uses R-squared from the regression on squared residuals, not from the original model.</li><li>Multicollinearity inflates standard errors. Positive serial correlation shrinks them.</li></ul>
+</section>
+<section aria-labelledby="influence-dummies-and-logistic-regression">
+<h2 id="influence-dummies-and-logistic-regression">Influence, dummies and logistic regression</h2>
+<div class="note" id="qm-ex1"><h3>Leverage, outliers and influence</h3><p>High leverage: an extreme X value. Outlier: an extreme Y value. Influential: dropping it changes the results.</p></div>
+<div class="note" id="qm-ex2"><h3>Leverage</h3><p>Leverage runs from 0 to 1 and averages (k + 1)/n. A common flag is <span class="m">leverage &gt; 3 × (k + 1) ÷ n</span>. Some use 2.</p></div>
+<div class="note" id="qm-ex3"><h3>Studentized residuals</h3><p>Refit without the point, then scale its residual. Compare with a t-distribution with n − k − 2 degrees of freedom.</p></div>
+<div class="note" id="qm-ex4"><h3>Cook's distance</h3><p>Cook's distance combines residual and leverage. Above 0.5 deserves a look, above 1 is likely influential.</p></div>
+<div class="note" id="qm-ex5"><h3>Dummy variables</h3><p>For a trait with c categories use c − 1 dummies. The slope is the average gap from the omitted category.</p></div>
+<div class="note" id="qm-ex6"><h3>Intercept and slope dummies</h3><p>An intercept dummy shifts the line up or down. A slope dummy (dummy times X) changes its steepness.</p></div>
+<div class="note" id="qm-ex7"><h3>Logistic regression</h3><p>Logistic regression is for a yes-or-no Y.</p><p class="formula">ln(P ÷ (1 − P)) = b0 + b1 × X1 + ...</p><p>Coefficients come from maximum likelihood.</p></div>
+<div class="note" id="qm-ex8"><h3>Probability from log odds</h3><p class="formula">P = 1 ÷ (1 + e<sup>−log odds</sup>)</p><p>Solve <a href="#qm-ex7">Logistic regression</a> for P.</p></div>
+<div class="note" id="qm-ex9"><h3>Reading a logistic slope</h3><p>A one-unit rise in X multiplies the odds by <span class="m">e<sup>b</sup></span>. It is not a change of b in the probability.</p></div>
+<div class="note" id="qm-ex10"><h3>Likelihood ratio test for nested models</h3><p><span class="m">LR = −2 × (log likelihood restricted − log likelihood full)</span>, chi-square with q degrees of freedom. A log likelihood closer to zero is a better fit.</p></div>
+</section>
+<section aria-labelledby="time-series-analysis">
+<h2 id="time-series-analysis">Time-series analysis</h2>
+<div class="note" id="qm-ts1"><h3>Linear and log-linear trends</h3><p>Linear trend: grows by a constant <strong>amount</strong>. Log-linear trend: grows at a constant <strong>rate</strong>. <span class="m">ln y = b0 + b1 × t</span>, so <span class="m">y = e<sup>b0 + b1 × t</sup></span>.</p></div>
+<div class="note" id="qm-ts2"><h3>Growth rate from a log-linear trend</h3><p><span class="m">e<sup>b1</sup> − 1</span> a period. Ratio of two neighboring values.</p></div>
+<div class="note" id="qm-ts3"><h3>Trend models with correlated errors</h3><p>Trend models often leave serially correlated errors. If so, the trend does not capture the series, and an autoregressive model may.</p></div>
+<div class="note" id="qm-ts4"><h3>Covariance stationary series</h3><p>Mean, variance and covariance with its own past stay the same over time. Without it, an autoregressive model's results are not valid.</p></div>
+<div class="note" id="qm-ts5"><h3>Autoregressive models</h3><p>AR(p) uses the last p values. <span class="m">x<sub>t</sub> = b0 + b1 × x<sub>t−1</sub></span> for AR(1). A forecast two steps ahead uses the one-step forecast as its input.</p></div>
+<div class="note" id="qm-ts6"><h3>Checking an autoregressive model</h3><p>Residual autocorrelations should not be significant.</p><p class="formula">t = autocorrelation ÷ (1 ÷ square root of T)</p><p>If one is, add that lag. Durbin-Watson does not work here.</p></div>
+<div class="note" id="qm-ts7"><h3>Mean-reverting level, AR(1)</h3><p class="formula">b0 ÷ (1 − b1)</p><p>Set x<sub>t</sub> equal to x<sub>t−1</sub>. Above it, the forecast falls. Below it, it rises.</p></div>
+<div class="note" id="qm-ts8"><h3>Out-of-sample error</h3><p>Compare models by out-of-sample root mean squared error (RMSE). Lower is better. In-sample fit flatters complex models.</p></div>
+<div class="note" id="qm-ts9"><h3>Choosing the sample period</h3><p>Coefficients can change over time. Longer samples give precision but may mix regimes.</p></div>
+<div class="note" id="qm-ts10"><h3>Random walk</h3><p class="formula">x<sub>t</sub> = x<sub>t−1</sub> + error</p><p>Best forecast is today's value. With drift, add a constant. It has no mean-reverting level and its variance grows, so it is not stationary.</p></div>
+<div class="note" id="qm-ts11"><h3>Unit root</h3><p>Unit root: b1 = 1. Fix by first differencing: model <span class="m">x<sub>t</sub> − x<sub>t−1</sub></span>.</p></div>
+<div class="note" id="qm-ts12"><h3>Dickey-Fuller test</h3><p>Regress the change in x on lagged x. H0: g = b1 − 1 = 0, a unit root. Rejecting means no unit root. Uses its own critical values, not the usual t.</p></div>
+<div class="note" id="qm-ts13"><h3>Seasonality</h3><p>Seasonality shows as a significant residual autocorrelation at the seasonal lag: 4 for quarters, 12 for months. Add that lag to the model.</p></div>
+<div class="note" id="qm-ts14"><h3>ARCH</h3><p>Error variance depends on the last squared error. Regress squared residuals on their own lag. If the slope is significant, ARCH is present and standard errors are off.</p><p class="formula">Next variance = a0 + a1 × last squared error</p></div>
+<div class="note" id="qm-ts15"><h3>Regressing one series on another</h3><p>Neither has a unit root: fine. One has: do not use it. Both have: fine only if cointegrated, meaning they share a long-run relation.</p></div>
+<div class="note" id="qm-ts16"><h3>Engle-Granger test</h3><p>Run the regression, then test its residuals for a unit root. Rejecting means the series are cointegrated.</p></div>
+<h3>Worked example</h3>
+<p>x<sub>t</sub> = 2 + 0.6 × x<sub>t−1</sub>, last value 10. Next: 8.0. Two ahead: 6.8. Mean-reverting level: 2 ÷ 0.4 = 5.0.</p>
+<p>Seasonal: 0.5 + 0.2 × last quarter + 0.7 × same quarter last year, with 10 and 12: 10.9.</p>
+<h3>Traps</h3>
+<ul><li>For a one-step forecast with a seasonal lag, count back from the forecast period, not from today.</li><li>Dickey-Fuller: the null <strong>is</strong> the unit root.</li><li>In a log-linear trend, take the exponential at the end.</li></ul>
+</section>
+<section aria-labelledby="machine-learning">
+<h2 id="machine-learning">Machine learning</h2>
+<div class="note" id="qm-ml1"><h3>Kinds of learning</h3><p>Supervised: learns from labeled data. Continuous target: regression. Category: classification. Unsupervised: no labels, looks for structure.</p></div>
+<div class="note" id="qm-ml2"><h3>Overfitting</h3><p>Learns noise in the training data and does badly on new data. High bias means underfitting. High variance means overfitting.</p></div>
+<div class="note" id="qm-ml3"><h3>Training, validation and test samples</h3><p>Training fits the model, validation tunes it, test gives the final check once.</p></div>
+<div class="note" id="qm-ml4"><h3>Curing overfitting</h3><p>Two cures for overfitting: penalize complexity, and cross-validate. In k-fold, each fold takes one turn as the validation sample.</p></div>
+<div class="note" id="qm-ml5"><h3>LASSO</h3><p>LASSO is a penalized regression. It adds a penalty on the size of coefficients and sets some to zero, so it also selects features.</p></div>
+<div class="note" id="qm-ml6"><h3>Support vector machine</h3><p>Finds the boundary with the widest margin between classes. Soft margins allow some mistakes. Good with many features.</p></div>
+<div class="note" id="qm-ml7"><h3>Nearest neighbor</h3><p>Classify by the majority among the k closest points. Small k follows noise, large k blurs classes.</p></div>
+<div class="note" id="qm-ml8"><h3>Classification and regression trees (CART)</h3><p>Splits data step by step. Easy to explain, easy to overfit. Limit depth or prune.</p></div>
+<div class="note" id="qm-ml9"><h3>Ensembles and bagging</h3><p>Ensemble: combine many models. Bagging trains each on a random sample drawn with replacement. Averaging reduces variance.</p></div>
+<div class="note" id="qm-ml10"><h3>Random forest</h3><p>Bagged trees that also see only a random subset of features at each split. Less overfit than one tree, harder to explain.</p></div>
+<div class="note" id="qm-ml11"><h3>Principal components analysis (PCA)</h3><p>Turns many correlated features into a few uncorrelated ones that keep most of the variance. Hard to interpret, and features should be on one scale first.</p></div>
+<div class="note" id="qm-ml12"><h3>K-means clustering</h3><p>You choose k, and each point joins the nearest center. Results depend on the starting centers.</p></div>
+<div class="note" id="qm-ml13"><h3>Hierarchical clustering</h3><p>No need to set the number first. Agglomerative builds up from single points, divisive splits from the top. Shown as a dendrogram.</p></div>
+<div class="note" id="qm-ml14"><h3>Neural networks</h3><p>Layers of nodes with nonlinear activation functions. Deep learning uses many hidden layers. Good for complex patterns, needs much data.</p></div>
+<div class="note" id="qm-ml15"><h3>Reinforcement learning</h3><p>An agent learns by trial and error to maximize a reward.</p></div>
+<div class="note" id="qm-ml16"><h3>Choosing a method</h3><p>Labels and a number: penalized regression, CART, forest. Labels and a category: SVM, k-NN, CART, forest. No labels, too many features: PCA. No labels, want groups: k-means or hierarchical. From <a href="#qm-ml1">Kinds of learning</a> and <a href="#qm-ml5">LASSO</a> to <a href="#qm-ml13">Hierarchical clustering</a>.</p></div>
+</section>
+<section aria-labelledby="big-data-projects">
+<h2 id="big-data-projects">Big data projects</h2>
+<div class="note" id="qm-bd1"><h3>Steps of a project</h3><p>Define the problem, collect data, prepare it, explore it, train and evaluate. Text needs extra steps to become structured.</p></div>
+<div class="note" id="qm-bd2"><h3>Cleaning data</h3><p>Cleaning looks for missing, invalid, inconsistent and duplicate entries.</p></div>
+<div class="note" id="qm-bd3"><h3>Outliers</h3><p>Trimming removes extreme values. Winsorizing replaces them with the nearest allowed value.</p></div>
+<div class="note" id="qm-bd4"><h3>Scaling</h3><p>Normalization: <span class="m">(X − min) ÷ (max − min)</span>, from 0 to 1, sensitive to outliers. Standardization: <span class="m">(X − mean) ÷ standard deviation</span>, less sensitive.</p></div>
+<div class="note" id="qm-bd5"><h3>Preparing text</h3><p>Strip tags, punctuation and extra spaces, then lowercase, remove stop words, and stem or lemmatize. Stemming chops word endings by rule. Lemmatization finds the dictionary form.</p></div>
+<div class="note" id="qm-bd6"><h3>Tokens and n-grams</h3><p>Tokens are the pieces of text. A bag of words ignores order. N-grams keep short sequences.</p></div>
+<div class="note" id="qm-bd7"><h3>TF-IDF</h3><p class="formula">Term share in the document × log(documents ÷ documents with the term)</p><p>High for words common here and rare elsewhere. The log base varies.</p></div>
+<div class="note" id="qm-bd8"><h3>Feature engineering and selection</h3><p>Feature selection keeps useful features, by frequency, chi-square or mutual information. Feature engineering creates new ones, such as one-hot dummies.</p></div>
+<div class="note" id="qm-bd9"><h3>Precision and recall</h3><p class="formula">Precision = TP ÷ (TP + FP)</p><p>Use when false positives cost most.</p><p class="formula">Recall = TP ÷ (TP + FN)</p><p>Use when false negatives cost most.</p></div>
+<div class="note" id="qm-bd10"><h3>Accuracy and F1</h3><p class="formula">Accuracy = (TP + TN) ÷ all</p><p>Misleading when classes are unbalanced.</p><p class="formula">F1 = 2 × P × R ÷ (P + R)</p></div>
+<div class="note" id="qm-bd11"><h3>ROC curve</h3><p>True positive rate against false positive rate. Area under it (AUC): 1.0 perfect, 0.5 no better than guessing.</p></div>
+<div class="note" id="qm-bd12"><h3>Tuning</h3><p>Parameters are learned from data. Hyperparameters are set before training. Grid search tries combinations.</p></div>
+<div class="note" id="qm-bd13"><h3>Reading training and validation errors</h3><p>High training and validation error: underfit. Low training but high validation error: overfit. From <a href="#qm-ml2">Overfitting</a> and <a href="#qm-ml3">Training, validation and test samples</a>.</p></div>
+<h3>Worked example</h3>
+<p>TP 60, FP 20, FN 40, TN 80. Precision 0.75, recall 0.60, accuracy 0.70, F1 = 0.667.</p>
+</section>
+<section aria-labelledby="how-level-ii-tests-this-topic">
+<h2 id="how-level-ii-tests-this-topic">How Level II tests this topic</h2>
+<p>Output tables with gaps to fill, a named test with its statistic and critical value, and a choice of what to fix. Machine learning is mostly matching a method to a problem. Know the null hypothesis of every test. This is my own summary of the public outline, not of any exam.</p>
+</section>
+<details class="sources"><summary>Sources</summary><ul><li>Penn State STAT 501 lessons 6 to 8 and 10 to 13; STAT 510 lesson 11 (ARCH), lesson 4 on seasonal models (extract)</li><li>Hanck and others, "Introduction to Econometrics with R", chapters 9, 14 to 16</li><li>Hyndman and Athanasopoulos, "Forecasting: Principles and Practice", 3rd edition, chapters 5, 7 and 9</li><li>Virginia Tech AAEC 5126 notes on serial correlation</li><li>Zivot, University of Washington, cointegration chapter</li><li>Hansen, University of Wisconsin, Econ 390 lecture 22</li><li>Nau, Duke University, regression and forecasting notes</li><li>Google machine learning courses</li><li>scikit-learn user guide</li><li>SciPy guide to trimming and winsorizing (extract)</li><li>Articles on text preparation (extract)</li><li>Wikipedia article on the named topic</li></ul></details>
+<div class="backup"><a class="st-btn main" href="/study/sets/?topic=quant">Practice this topic</a><a class="st-btn" href="/study/notes/fixed/">Next: Fixed Income</a></div>
+</div>
+</div>
+<p class="legal">This site is not affiliated with or endorsed by CFA Institute. CFA® and Chartered Financial Analyst® are trademarks owned by CFA Institute. Questions and explanations are original, and company figures in the examples are fictional.</p>
+</main>
+</body>
+</html>

@@ -27,170 +27,170 @@ Exam-prep pages came up in searches. No entry rests on them and nothing was take
 
 ## 1. Code and conduct program
 
-**ET-CO1 [confirmed]** The Code sets broad ideals: integrity, clients first, care and independent judgment, ethical practice, healthy markets and
+**ET-CO1 [confirmed]** **Code and Standards.** The Code sets broad ideals: integrity, clients first, care and independent judgment, ethical practice, healthy markets and
 competence. The seven Standards say what to do. *CODE, HB12.*
 
-**ET-CO2 [confirmed]** Professional Conduct staff investigate. The Disciplinary Review Committee, made up of volunteer charterholders, sits on hearing
+**ET-CO2 [confirmed]** **Who decides on cases.** Professional Conduct staff investigate. The Disciplinary Review Committee, made up of volunteer charterholders, sits on hearing
 panels. *HB12, PC.*
 
-**ET-CO3 [confirmed]** Inquiries start from the yearly statement members sign, written complaints, media or regulators' reports, exam proctors, and
+**ET-CO3 [confirmed]** **How inquiries begin.** Inquiries start from the yearly statement members sign, written complaints, media or regulators' reports, exam proctors, and
 online monitoring. *HB12, PC for the statement.*
 
-**ET-CO4 [confirmed]** Results: no action, a cautionary letter, or a proposed sanction. The person can accept it or go to a hearing. *HB12, PC.*
+**ET-CO4 [confirmed]** **Possible outcomes.** No action, a cautionary letter, or a proposed sanction. The person can accept it or go to a hearing. *HB12, PC.*
 
-**ET-CO5 [confirmed]** Sanctions run from a private reprimand and public censure to suspension or loss of membership, the designation or candidacy. No
-fines. *PC, CODE.* The absence of fines is read from the list.
+**ET-CO5 [confirmed]** **Possible sanctions.** Sanctions run from a private reprimand and public censure to suspension or loss of membership, the designation or candidacy. No
+fines. *PC, CODE.* *The absence of fines is read from the list.*
 
 ---
 
 ## 2. Standard I: Professionalism
 
-**ET-PF1 [confirmed]** I(A) Knowledge of the law. Follow the strictest of local law, other applicable law and the Standards. *CODE, GUIDE.*
+**ET-PF1 [confirmed]** **I(A) Knowledge of the law.** Follow the strictest of local law, other applicable law and the Standards. *CODE, GUIDE.*
 
-**ET-PF2 [confirmed]** I(A) If others break the rules: raise it with a supervisor or compliance, then step away. Staying silent and involved can count
+**ET-PF2 [confirmed]** **I(A) Others' violations.** If others break the rules: raise it with a supervisor or compliance, then step away. Staying silent and involved can count
 as taking part. *CODE, GUIDE.*
 
-**ET-PF3 [confirmed]** I(A) Reporting a violation to regulators isn't required by the Standards unless law requires it. *GUIDE, HB12.*
+**ET-PF3 [confirmed]** **I(A) Reporting to regulators.** Reporting a violation to regulators isn't required by the Standards unless law requires it. *GUIDE, HB12.*
 
-**ET-PF4 [confirmed]** I(B) Independence. Don't offer, ask for or accept gifts that could sway judgment. Modest ones are fine. *CODE, GUIDE.*
+**ET-PF4 [confirmed]** **I(B) Independence, gifts and travel.** Don't offer, ask for or accept gifts that could sway judgment. Modest ones are fine. *CODE, GUIDE.*
 
-**ET-PF5 [confirmed]** I(B) A gift from a client is closer to extra pay than to influence from outside. Tell your employer, before accepting where you
+**ET-PF5 [confirmed]** **I(B) Gifts from clients.** A gift from a client is closer to extra pay than to influence from outside. Tell your employer, before accepting where you
 can. *GUIDE, HB12.*
 
-**ET-PF6 [confirmed]** I(B) Best practice is to pay your own travel to company sites. *GUIDE, HB12.*
+**ET-PF6 [confirmed]** **I(B) Travel to company sites.** Best practice is to pay your own way. *GUIDE, HB12.*
 
-**ET-PF7 [confirmed]** I(B) Paid research from an issuer: take only a flat fee not tied to the conclusion, and disclose it. *GUIDE, HB12.*
+**ET-PF7 [confirmed]** **I(B) Research paid for by a company.** Take only a flat fee not tied to the conclusion, and disclose it. *GUIDE, HB12.*
 
-**ET-PF8 [confirmed]** I(C) Misrepresentation. No false statements, no key omissions, no promised returns on risky assets, no copying without credit.
+**ET-PF8 [confirmed]** **I(C) Misrepresentation.** No false statements, no key omissions, no promised returns on risky assets, no copying without credit.
 *CODE, GUIDE.*
 
-**ET-PF9 [confirmed]** I(C) Name the original source, not only the article that quoted it. You may use your own firm's research without naming the writer,
+**ET-PF9 [confirmed]** **I(C) Citing sources.** Name the original source, not only the article that quoted it. You may use your own firm's research without naming the writer,
 but not claim it as solely yours. *GUIDE, HB12.*
 
-**ET-PF10 [confirmed]** I(D) Misconduct: dishonest acts, and conduct that harms your professional reputation or competence, such as drinking during
+**ET-PF10 [confirmed]** **I(D) Misconduct.** Dishonest acts, and conduct that harms your professional reputation or competence, such as drinking during
 work. *CODE, GUIDE.*
 
-**ET-PF11 [confirmed]** I(E) Competence: have and keep the skills your role needs. A bad result alone doesn't prove a lack of it. *CODE, GUIDE.*
+**ET-PF11 [confirmed]** **I(E) Competence.** Have and keep the skills your role needs. A bad result alone doesn't prove a lack of it. *CODE, GUIDE.*
 
 ---
 
 ## 3. Standard II: Integrity of capital markets
 
-**ET-MK1 [confirmed]** II(A) Material: likely to move the price, or a reasonable investor would want to know. Nonpublic: not yet available to the market in
+**ET-MK1 [confirmed]** **II(A) Material nonpublic information.** Material: likely to move the price, or a reasonable investor would want to know. Nonpublic: not yet available to the market in
 general. Don't act on it or cause others to. *CODE, GUIDE, WIKI (Insider trading).*
 
-**ET-MK2 [confirmed]** II(A) Telling a small group of analysts doesn't make information public. *GUIDE, HB12.*
+**ET-MK2 [confirmed]** **II(A) Selective disclosure.** Telling a small group of analysts doesn't make information public. *GUIDE, HB12.*
 
-**ET-MK3 [confirmed]** II(A) Mosaic theory: public information plus nonmaterial nonpublic pieces may be combined and acted on. Keep records. *GUIDE, HB12.*
+**ET-MK3 [confirmed]** **II(A) Mosaic theory.** Public information plus nonmaterial nonpublic pieces may be combined and acted on. Keep records. *GUIDE, HB12.*
 
-**ET-MK4 [confirmed]** II(A) Firms should use information barriers, watch and restricted lists, and review trades. *GUIDE, HB12, WIKI (Chinese wall).*
+**ET-MK4 [confirmed]** **II(A) Information barriers.** Firms should use information barriers, watch and restricted lists, and review trades. *GUIDE, HB12, WIKI (Chinese wall).*
 
-**ET-MK5 [confirmed]** II(B) Manipulation: spreading false information, or trades that fake price or volume. Intent to mislead is key. Legitimate trading
+**ET-MK5 [confirmed]** **II(B) Market manipulation.** Spreading false information, or trades that fake price or volume. Intent to mislead is key. Legitimate trading
 strategies are fine. *CODE, GUIDE, WIKI (Market manipulation).*
 
 ---
 
 ## 4. Standard III: Duties to clients
 
-**ET-CL1 [confirmed]** III(A) Loyalty, prudence and care. The client comes before the employer and yourself. *CODE, GUIDE.*
+**ET-CL1 [confirmed]** **III(A) Loyalty, prudence and care.** The client comes before the employer and yourself. *CODE, GUIDE.*
 
-**ET-CL2 [confirmed]** III(A) For a pension or trust, the client is the beneficiaries, not whoever hired you. *GUIDE, HB12.*
+**ET-CL2 [confirmed]** **III(A) Who is the client?** For a pension or trust, the client is the beneficiaries, not whoever hired you. *GUIDE, HB12.*
 
-**ET-CL3 [confirmed]** III(A) Client commissions belong to the client. Research bought with them must help the client. Seek best execution. *GUIDE, HB12, WIKI
+**ET-CL3 [confirmed]** **III(A) Client commissions.** Client commissions belong to the client. Research bought with them must help the client. Seek best execution. *GUIDE, HB12, WIKI
 (Soft dollar).*
 
-**ET-CL4 [confirmed]** III(A) Directed brokerage is allowed. Tell the client they may not get best execution. *GUIDE, HB12.*
+**ET-CL4 [confirmed]** **III(A) Directed brokerage.** Directed brokerage is allowed. Tell the client they may not get best execution. *GUIDE, HB12.*
 
-**ET-CL5 [confirmed]** III(A) Vote proxies with care. A cost-benefit check may show that voting all of them isn't needed. *GUIDE, HB12.*
+**ET-CL5 [confirmed]** **III(A) Proxy voting.** Vote proxies with care. A cost-benefit check may show that voting all of them isn't needed. *GUIDE, HB12.*
 
-**ET-CL6 [confirmed]** III(B) Fair dealing: fair, not equal. Paid premium service is fine if it is offered to all, disclosed, and doesn't hurt others.
+**ET-CL6 [confirmed]** **III(B) Fair dealing.** Fair, not equal. Paid premium service is fine if it is offered to all, disclosed, and doesn't hurt others.
 *CODE, GUIDE.*
 
-**ET-CL7 [confirmed]** III(B) Oversubscribed issues: share pro rata among suitable clients. Give up your own and your close family's share. *GUIDE, HB12.*
+**ET-CL7 [confirmed]** **III(B) Oversubscribed issues.** Share pro rata among suitable clients. Give up your own and your close family's share. *GUIDE, HB12.*
 
-**ET-CL8 [confirmed]** III(B) Family accounts that pay fees are client accounts. Treat them the same. *GUIDE for III(B) and VI(B).*
+**ET-CL8 [confirmed]** **III(B) Family accounts that pay fees.** Family accounts that pay fees are client accounts. Treat them the same. *GUIDE for III(B) and VI(B).*
 
-**ET-CL9 [confirmed]** III(C) Suitability: in an advisory role, learn the client's needs, write a policy statement, and judge each investment within the
+**ET-CL9 [confirmed]** **III(C) Suitability.** In an advisory role, learn the client's needs, write a policy statement, and judge each investment within the
 whole portfolio. Review at least yearly. *CODE, GUIDE.*
 
-**ET-CL10 [confirmed]** III(C) Unsolicited unsuitable trade: talk to the client before trading. A small one may go ahead with their approval. For a large
+**ET-CL10 [confirmed]** **III(C) Unsolicited trades.** Talk to the client before trading. A small one may go ahead with their approval. For a large
 one, update the policy statement. *GUIDE, HB12.*
 
-**ET-CL11 [confirmed]** III(C) If you run a fund to a mandate, stick to the mandate. Fit for each investor is not your test. *CODE, GUIDE.*
+**ET-CL11 [confirmed]** **III(C) Managing to a mandate.** If you run a fund to a mandate, stick to the mandate. Fit for each investor is not your test. *CODE, GUIDE.*
 
-**ET-CL12 [confirmed]** III(D) Performance must be fair, accurate and complete. Include closed accounts, use composites, and label simulated results.
+**ET-CL12 [confirmed]** **III(D) Performance presentation.** Performance must be fair, accurate and complete. Include closed accounts, use composites, and label simulated results.
 *CODE, GUIDE.*
 
-**ET-CL13 [confirmed]** III(E) Keep client information private, including past and possible clients. Exceptions: illegal activity, legal requirement or
+**ET-CL13 [confirmed]** **III(E) Confidentiality.** Keep client information private, including past and possible clients. Exceptions: illegal activity, legal requirement or
 client permission. *CODE, GUIDE.*
 
-**ET-CL14 [confirmed]** III(E) Confidentiality doesn't stop you cooperating with a CFA Institute conduct investigation, where law allows. *GUIDE, HB12.*
+**ET-CL14 [confirmed]** **III(E) Confidentiality and an investigation.** Confidentiality doesn't stop you cooperating with a CFA Institute conduct investigation, where law allows. *GUIDE, HB12.*
 
 ---
 
 ## 5. Standard IV: Duties to employers
 
-**ET-EM1 [confirmed]** IV(A) Loyalty. Outside work that competes needs the employer's consent to all terms first. *CODE, GUIDE.*
+**ET-EM1 [confirmed]** **IV(A) Loyalty and outside work.** Outside work that competes needs the employer's consent to all terms first. *CODE, GUIDE.*
 
-**ET-EM2 [confirmed]** IV(A) Leaving: you may prepare to compete, but not solicit clients or take records before you go. *GUIDE, HB12.*
+**ET-EM2 [confirmed]** **IV(A) Preparing to leave.** You may prepare to compete, but not solicit clients or take records before you go. *GUIDE, HB12.*
 
-**ET-EM3 [confirmed]** IV(A) After leaving, skills and memory of client names are yours, unless an agreement says otherwise. Client lists and files are not.
+**ET-EM3 [confirmed]** **IV(A) Client information after leaving.** After leaving, skills and memory of client names are yours, unless an agreement says otherwise. Client lists and files are not.
 *GUIDE, HB12.*
 
-**ET-EM4 [confirmed]** IV(A) Whistle-blowing can come before loyalty if the aim is to protect clients or markets, not personal gain. *GUIDE, HB12.*
+**ET-EM4 [confirmed]** **IV(A) Reporting an employer.** Whistle-blowing can come before loyalty if the aim is to protect clients or markets, not personal gain. *GUIDE, HB12.*
 
-**ET-EM5 [confirmed]** IV(B) Extra pay that could conflict with your employer needs written consent from all parties. Email counts. *CODE, GUIDE.*
+**ET-EM5 [confirmed]** **IV(B) Additional compensation.** Extra pay that could conflict with your employer needs written consent from all parties. Email counts. *CODE, GUIDE.*
 
-**ET-EM6 [confirmed]** IV(C) Supervisors must make reasonable efforts to prevent and detect violations. *CODE, GUIDE.*
+**ET-EM6 [confirmed]** **IV(C) Duty to supervise.** Supervisors must make reasonable efforts to prevent and detect violations. *CODE, GUIDE.*
 
-**ET-EM7 [confirmed]** IV(C) If the compliance system is inadequate, decline the supervisory role until it is fixed. *GUIDE, HB12.*
+**ET-EM7 [confirmed]** **IV(C) Weak compliance systems.** If the compliance system is inadequate, decline the supervisory role until it is fixed. *GUIDE, HB12.*
 
-**ET-EM8 [confirmed]** IV(C) On learning of a violation: investigate promptly and limit or watch the person. Their word isn't enough. *GUIDE, HB12.*
+**ET-EM8 [confirmed]** **IV(C) Responding to a violation.** On learning of a violation: investigate promptly and limit or watch the person. Their word isn't enough. *GUIDE, HB12.*
 
 ---
 
 ## 6. Standard V: Analysis and recommendations
 
-**ET-AN1 [confirmed]** V(A) Have a reasonable basis backed by research. Check outside research and models before relying on them. *CODE, GUIDE.*
+**ET-AN1 [confirmed]** **V(A) Reasonable basis.** Have a reasonable basis backed by research. Check outside research and models before relying on them. *CODE, GUIDE.*
 
-**ET-AN2 [confirmed]** V(A) Group research: you may keep your name on a report you disagree with if its basis is sound. *GUIDE, HB12.*
+**ET-AN2 [confirmed]** **V(A) Group research.** You may keep your name on a report you disagree with if its basis is sound. *GUIDE, HB12.*
 
-**ET-AN3 [confirmed]** V(B) Tell clients the services and costs, the process and changes to it, and main risks and limits. *CODE, GUIDE.*
+**ET-AN3 [confirmed]** **V(B) Explaining services, costs and process.** Tell clients the services and costs, the process and changes to it, and main risks and limits. *CODE, GUIDE.*
 
-**ET-AN4 [confirmed]** V(B) Separate fact from opinion. A forecast is an opinion. *CODE, GUIDE.*
+**ET-AN4 [confirmed]** **V(B) Fact and opinion.** Separate fact from opinion. A forecast is an opinion. *CODE, GUIDE.*
 
-**ET-AN5 [confirmed]** V(C) Keep records that support your work. They belong to the firm. With no rule or policy, keep them at least seven years. *CODE,
+**ET-AN5 [confirmed]** **V(C) Keeping records.** Keep records that support your work. They belong to the firm. With no rule or policy, keep them at least seven years. *CODE,
 GUIDE.*
 
-**ET-AN6 [confirmed]** V(C) To reuse old work at a new firm, rebuild the records from public sources or with the old firm's permission. *GUIDE, HB12.*
+**ET-AN6 [confirmed]** **V(C) Reusing old research.** To reuse old work at a new firm, rebuild the records from public sources or with the old firm's permission. *GUIDE, HB12.*
 
 ---
 
 ## 7. Standard VI: Conflicts of interest
 
-**ET-CI1 [confirmed]** VI(A) Avoid conflicts, or disclose them fully, prominently and in plain language to clients and employer. *CODE, GUIDE.*
+**ET-CI1 [confirmed]** **VI(A) Disclosing conflicts.** Avoid conflicts, or disclose them fully, prominently and in plain language to clients and employer. *CODE, GUIDE.*
 
-**ET-CI2 [confirmed]** VI(A) Typical conflicts: owning the stock you cover, board seats, banking ties, and pay tied to short-term results. *GUIDE, HB12.*
+**ET-CI2 [confirmed]** **VI(A) Typical conflicts.** Owning the stock you cover, board seats, banking ties, and pay tied to short-term results. *GUIDE, HB12.*
 
-**ET-CI3 [confirmed]** VI(B) Clients trade first, then the employer, then you. This covers any account in which you have a stake. *CODE, GUIDE, WIKI (Front
+**ET-CI3 [confirmed]** **VI(B) Priority of transactions.** Clients trade first, then the employer, then you. This covers any account in which you have a stake. *CODE, GUIDE, WIKI (Front
 running).*
 
-**ET-CI4 [confirmed]** VI(B) Firms should limit IPO and private placement buying, set blackout periods and require clearance and reporting. *GUIDE, HB12.*
+**ET-CI4 [confirmed]** **VI(B) Rules for personal trading.** Firms should limit IPO and private placement buying, set blackout periods and require clearance and reporting. *GUIDE, HB12.*
 
-**ET-CI5 [confirmed]** VI(C) Disclose referral fees to employer, clients and prospects before any agreement. Update the employer at least quarterly. *CODE,
+**ET-CI5 [confirmed]** **VI(C) Referral fees.** Disclose referral fees to employer, clients and prospects before any agreement. Update the employer at least quarterly. *CODE,
 GUIDE.*
 
 ---
 
 ## 8. Standard VII: Members and candidates
 
-**ET-ME1 [confirmed]** VII(A) Don't cheat or share exam content. That includes which topics or formulas did or didn't appear. *CODE, GUIDE.*
+**ET-ME1 [confirmed]** **VII(A) Exam confidentiality.** Don't cheat or share exam content. That includes which topics or formulas did or didn't appear. *CODE, GUIDE.*
 
-**ET-ME2 [confirmed]** VII(A) You may criticize CFA Institute and its exams in general terms. *GUIDE, HB12.*
+**ET-ME2 [confirmed]** **VII(A) Talking about the program.** You may criticize CFA Institute and its exams in general terms. *GUIDE, HB12.*
 
-**ET-ME3 [confirmed]** VII(B) No partial designation. You may say which levels you passed. You are a candidate only while enrolled. *CODE, GUIDE.*
+**ET-ME3 [confirmed]** **VII(B) Referring to the program.** No partial designation. You may say which levels you passed. You are a candidate only while enrolled. *CODE, GUIDE.*
 
-**ET-ME4 [confirmed]** VII(B) Don't claim the charter leads to better returns. Stating that you passed each level first time is a fact and is fine.
+**ET-ME4 [confirmed]** **VII(B) Statements about the charter.** Don't claim the charter leads to better returns. Stating that you passed each level first time is a fact and is fine.
 *GUIDE, HB12.*
 
 ---
@@ -205,8 +205,7 @@ GUIDE.*
 
 ## How Level II tests this topic
 
-A story with several people, then whether each one broke a standard, which one, and what they should have done. Own summary of the public outline's
-tasks, not of any exam.
+A story with several people, then whether each one broke a standard, which one, and what they should have done. This is my own summary of the public outline, not of any exam.
 
 ## Open flags
 
