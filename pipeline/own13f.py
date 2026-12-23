@@ -204,7 +204,9 @@ _SMALL = {"Llc.": "LLC", "L.l.c.": "LLC", "L.L.C.": "LLC", "Llp.": "LLP", "Lp.":
           "Blackrock": "BlackRock", "Aqr": "AQR", "Ii": "II", "Iii": "III", "Iv": "IV", "Alliancebernstein": "AllianceBernstein",
           "Cloudalpha": "CloudAlpha", "Kkr": "KKR", "Tpg": "TPG", "Tcw": "TCW", "Mfs": "MFS", "Pnc": "PNC", "Hsbc": "HSBC", "Cibc": "CIBC",
           "Rbc": "RBC", "Bmo": "BMO", "Td": "TD", "Bnp": "BNP", "Abn": "ABN", "Amro": "AMRO", "Dnb": "DNB", "Ing": "ING", "Axa": "AXA",
-          "Aig": "AIG", "Dws": "DWS", "Pimco": "PIMCO", "Lpl": "LPL", "Mml": "MML", "Hrt": "HRT", "Ark": "ARK", "Ssga": "SSGA", "Sei": "SEI"}
+          "Aig": "AIG", "Dws": "DWS", "Pimco": "PIMCO", "Lpl": "LPL", "Mml": "MML", "Hrt": "HRT", "Ark": "ARK", "Ssga": "SSGA", "Sei": "SEI",
+          "Ieq": "IEQ", "Seb": "SEB", "Fil": "FIL", "Lsv": "LSV", "Amg": "AMG", "Usaa": "USAA", "Tiaa": "TIAA", "Apg": "APG",
+          "Psp": "PSP", "Cppib": "CPPIB", "Aew": "AEW", "Ubp": "UBP", "Uob": "UOB", "Ocbc": "OCBC", "Ifm": "IFM"}
 _LOWER_WORDS = {"Of", "And", "The", "For", "In", "De", "Du", "La", "Van", "Von", "Der", "Den", "Y", "E", "Et", "El", "Del", "Da", "Di"}
 
 
@@ -419,6 +421,25 @@ def size_peers(sym, sector_syms, mcap, n=25):
     return sized[:n]
 
 
+PEER_MIN = 8   # an industry group needs at least this many other stocks before it replaces the broad sector
+
+
+def industry_peers(sym, sic_of, candidates, mcap, n=25):
+    """The stocks in sym's own SEC industry (same 3-digit SIC code, else the same 2-digit major group) closest in
+    market cap, so a heat-exchanger maker is compared with machinery makers rather than restaurants and home
+    builders that share its broad sector. Returns (peers, basis), or (None, None) when no group is big enough."""
+    code = sic_of.get(sym)
+    if not code:
+        return None, None
+    for digits, basis in ((3, "industry"), (2, "industry group")):
+        key = code // 10 ** (4 - digits)
+        grp = [s for s in candidates if s != sym and sic_of.get(s) and sic_of[s] // 10 ** (4 - digits) == key]
+        sized = [s for s in grp if (mcap.get(s) or 0) > 0]
+        if len(sized) >= PEER_MIN and mcap.get(sym):
+            return size_peers(sym, sized, mcap, n), basis
+    return None, None
+
+
 def quarter_prices(det, periods):
     """{period: {cusip: price}} at each quarter end, from the filings themselves: every manager reports a position's
     value at that day's close, so the median of value over shares is the closing price."""
@@ -591,6 +612,7 @@ def build(max_sets=9, force=False):
         if s2 not in sectors and code and sec.sector_of(code):
             sectors[s2] = sec.sector_of(code)
     record("13F sectors", True, n=len(sectors), note=f"{index_sectors} from index lists, the rest from SEC industry codes")
+    sic_of = {s2: sic.get(ciks.get(s2)) for s2 in best if sic.get(ciks.get(s2))}
     by_sector = {}
     for s2, cu2 in best.items():
         if sectors.get(s2):
@@ -777,10 +799,13 @@ def build(max_sets=9, force=False):
                                        for k, v in sm.most_common()]
                 sec_name = sectors.get(sym)
                 if sec_name:
-                    peers = size_peers(sym, [s2 for _, s2 in by_sector.get(sec_name, [])], mcap)
+                    peers, basis = industry_peers(sym, sic_of, best, mcap)
+                    if not peers:
+                        peers = size_peers(sym, [s2 for _, s2 in by_sector.get(sec_name, [])], mcap)
+                        basis = "size" if mcap.get(sym) else "breadth"
                     out["sector"] = sec_name
                     out["peers"] = peers
-                    out["peerBasis"] = "size" if mcap.get(sym) else "breadth"
+                    out["peerBasis"] = basis
                     out["targets"] = peer_targets(set(grp_cur), [group_set(best[s2], TARGET_MIN_VALUE) for s2 in peers], passive_all,
                                                   style_of=style_of)
             except Exception as e:  # noqa: BLE001
