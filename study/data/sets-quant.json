@@ -916,7 +916,7 @@
      "note": "QM-MS2",
      "q": "The *best* response to the bend in the first plot is to:",
      "choices": [
-      "Remove the bonds at both ends",
+      "Remove the bonds with very high and very low debt ratios",
       "Use robust standard errors",
       "Add a squared term or take a log of the debt ratio"
      ],
@@ -948,8 +948,8 @@
      "note": "QM-MS4",
      "q": "Tennant's reply about the slopes is *best* described as:",
      "choices": [
-      "Correct, because uneven errors bias every slope",
-      "Incorrect, because the slopes stay consistent and the standard errors are wrong",
+      "Correct, because uneven errors bias every slope in the model",
+      "Incorrect, because only the standard errors are wrong",
       "Incorrect, because neither slopes nor standard errors are affected"
      ],
      "answer": 1,
@@ -1290,7 +1290,7 @@
      "q": "Exhibit 1 suggests that Okafor should *most likely*:",
      "choices": [
       "Add the growth of two quarters ago",
-      "Leave the model as it is",
+      "Leave the model as it is, because growth is steady",
       "Add the growth of the same quarter last year"
      ],
      "answer": 2,
@@ -1854,7 +1854,7 @@
      "choices": [
       "Too small, because the F-statistic is high",
       "Correct, so neither variable matters",
-      "Too large to show the effect of each variable, although the slopes are consistent"
+      "Too large to show the effect of each variable"
      ],
      "answer": 2,
      "why": [
@@ -1934,7 +1934,7 @@
      "note": "QM-ML6",
      "q": "Dam's first method for Card 2 is:",
      "choices": [
-      "A nearest neighbor method",
+      "A nearest neighbor method with a large value of k",
       "A support vector machine with a soft margin",
       "A single decision tree"
      ],
@@ -2071,13 +2071,13 @@
      "choices": [
       "Had too much data",
       "Had no nonlinear activation functions",
-      "Was trained with labels"
+      "Was trained with labels, which make it linear"
      ],
      "answer": 1,
      "why": [
       "More data help a network.",
       "Without them, a network can only add up weighted inputs. They are what let it learn complex patterns.",
-      "Labels are needed for this task."
+      "Labels are needed for this task, and they don't make a model linear."
      ]
     }
    ]

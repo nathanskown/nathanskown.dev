@@ -645,14 +645,14 @@
      "note": "DV-FW6",
      "q": "Three months on, the value of the contract to the client is *closest* to:",
      "choices": [
-      "$5.14 a share",
       "$5.02 a share",
+      "$5.14 a share",
       "$6.00 a share"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "This forgets to discount the gain: 88.12 − 82.98 = $5.14.",
       "The new forward price is 86 × 1.05^0.5 = $88.12. The value is (88.12 − 82.98) ÷ 1.05^0.5 = $5.02.",
+      "This forgets to discount the gain: 88.12 − 82.98 = $5.14.",
       "This compares share prices: 86 − 80 = $6.00."
      ]
     }
@@ -705,14 +705,14 @@
      "q": "Lindqvist would *most likely* deliver:",
      "choices": [
       "Bond Y",
-      "Bond X",
-      "Bond Z"
+      "Bond Z",
+      "Bond X"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "It has the lowest price, but also the lowest factor: 98.00 − 108.50 × 0.885 = 1.98.",
-      "Its gap is 104.00 − 108.50 × 0.950 = 0.93.",
-      "Buying it costs the least beyond what he receives: 110.90 − 108.50 × 1.020 = 0.23. For X the gap is 0.93, and for Y it is 1.98."
+      "Buying it costs the least beyond what he receives: 110.90 − 108.50 × 1.020 = 0.23. For X the gap is 0.93, and for Y it is 1.98.",
+      "Its gap is 104.00 − 108.50 × 0.950 = 0.93."
      ]
     },
     {
@@ -752,15 +752,15 @@
      "note": "DV-SW4",
      "q": "The *best* answer to Uba's manager is that:",
      "choices": [
-      "The euro payments are discounted with euro rates before they are turned into dollars",
       "The dollar payments are discounted with euro rates",
-      "Euro rates don't matter, because the interest is fixed"
+      "Euro rates don't matter, because the interest is fixed",
+      "The euro payments are discounted with euro rates"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "Each side is a bond in its own currency, with its own curve.",
       "Each side uses the rates of its own currency.",
-      "Fixed payments still change in value when rates move."
+      "Fixed payments still change in value when rates move.",
+      "Each side is a bond in its own currency, with its own curve."
      ]
     }
    ]
@@ -944,13 +944,13 @@
      "note": "DV-BN6",
      "q": "The *best* reply to Bello about the call is that, with no dividend, using it early is:",
      "choices": [
-      "Never worthwhile, because selling the call always brings at least as much",
+      "Never worthwhile",
       "Worthwhile when it is well in the money",
       "Worthwhile only in the last year"
      ],
      "answer": 0,
      "why": [
-      "Waiting keeps the protection and delays the payment of $55.",
+      "Selling the call always brings at least as much. Waiting also keeps the protection and delays the payment of $55.",
       "That can be true of a put, but not of this call.",
       "The same argument holds at every date before the end."
      ]
@@ -960,14 +960,14 @@
      "note": "DV-BN1",
      "q": "The *best* reply to the client is that the number in the tree:",
      "choices": [
-      "Is a more careful forecast than the client's",
       "Isn't a forecast, but a weight that rules out arbitrage",
-      "Would rise to 75% if the client were right"
+      "Is a more careful forecast than the client's",
+      "Would rise to 75% if the client's figure were right"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
+      "It makes the stock earn the risk-free rate in the model. The option can be copied with shares and borrowing, whatever the real chances.",
       "It isn't a forecast at all.",
-      "It makes the stock earn the risk-free rate. The option can be copied with shares and borrowing, whatever the real chances.",
       "It depends only on the size of the moves and the interest rate."
      ]
     }
@@ -1041,14 +1041,14 @@
      "q": "The *best* answer to Vale is that 0.5588 is:",
      "choices": [
       "The call's delta, and 0.6406 is the risk-neutral chance that it ends in the money",
-      "The real chance that the stock rises, and 0.6406 is its volatility",
-      "The risk-neutral chance that the call ends in the money, and 0.6406 is its delta"
+      "The risk-neutral chance that the call ends in the money, and 0.6406 is its delta",
+      "The real chance that the stock rises, and 0.6406 is its volatility"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "The two are the wrong way around.",
-      "Neither number is a forecast or a volatility.",
-      "They come from the same model but answer different questions."
+      "They come from the same model but answer different questions.",
+      "Neither number is a forecast or a volatility."
      ]
     },
     {
@@ -1056,15 +1056,15 @@
      "note": "DV-BS1",
      "q": "The model is *least* suited to Laurent's stock because it assumes that prices:",
      "choices": [
-      "Move smoothly, without jumps",
       "Follow a normal distribution, so they can go below zero",
-      "Have a volatility that changes with news"
+      "Have a volatility that changes with news",
+      "Move smoothly, without jumps"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "Sudden moves of 40% break this assumption, so the model misprices the options.",
       "It assumes a lognormal distribution, which can't.",
-      "It assumes that volatility is known and constant."
+      "It assumes that volatility is known and constant.",
+      "Sudden moves of 40% break this assumption, so the model misprices the options."
      ]
     },
     {
@@ -1159,15 +1159,15 @@
      "note": "DV-GK3",
      "q": "The rise in the volatility built into prices has *most likely*:",
      "choices": [
-      "Raised the value of all four positions",
       "Raised the value of the calls and lowered the value of the puts",
-      "Raised the value of the puts and lowered the value of the calls"
+      "Raised the value of the puts and lowered the value of the calls",
+      "Raised the value of all four positions"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "All of them are long options, and every long option has a positive vega.",
       "Vega is positive for long puts too.",
-      "Bigger swings help every buyer of options."
+      "Bigger swings help every buyer of options.",
+      "All of them are long options, and every long option has a positive vega."
      ]
     },
     {
@@ -1175,14 +1175,14 @@
      "note": "DV-GK4",
      "q": "The note on the desk is wrong because long options usually:",
      "choices": [
-      "Gain value as time passes, which must be reported",
       "Lose value as time passes, even if nothing else changes",
+      "Gain value as time passes, which must be reported",
       "Need daily payments to the exchange"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "It's the seller who usually gains.",
       "That is theta. The chance of a large move shrinks each day.",
+      "It's the seller who usually gains.",
       "The buyer pays the price at the start."
      ]
     },
@@ -1192,14 +1192,14 @@
      "q": "If interest rates rise by half a point, Position 2 and Position 4 will *most likely*:",
      "choices": [
       "Lose and gain value, in that order",
-      "Both lose value",
-      "Gain and lose value, in that order"
+      "Gain and lose value, in that order",
+      "Both lose value"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "The signs are the wrong way around.",
-      "That would be true of two bonds, but a call gains.",
-      "Rho is positive for calls and negative for puts."
+      "Rho is positive for calls and negative for puts.",
+      "That would be true of two bonds, but a call gains."
      ]
     }
    ]
@@ -1265,14 +1265,14 @@
      "q": "The product that *best* meets Pires's need for longer protection is:",
      "choices": [
       "A floor, which is a set of puts on the interest rate",
-      "A cap, which is a set of calls on the interest rate",
-      "A swap to receive a fixed rate"
+      "A swap to receive a fixed rate",
+      "A cap, which is a set of calls on the interest rate"
      ],
-     "answer": 1,
+     "answer": 2,
      "why": [
       "That pays when rates fall. It protects lenders.",
-      "Each call covers one year's interest and pays when the rate is above the exercise rate.",
-      "Farrow would then pay a floating rate twice."
+      "Farrow would then pay a floating rate twice.",
+      "Each call covers one year's interest and pays when the rate is above the exercise rate."
      ]
     },
     {
@@ -1281,14 +1281,14 @@
      "q": "Buying a cap and selling a floor with the same exercise rate leaves Farrow with:",
      "choices": [
       "The same position as a swap in which it receives the fixed rate",
-      "Protection against high rates and a gain from low ones",
-      "The same position as a swap in which it pays the fixed rate"
+      "The same position as a swap in which it pays the fixed rate",
+      "Protection against high rates and a gain from low ones"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "That is what selling the cap and buying the floor would give.",
-      "The sale of the floor gives up the gain from low rates.",
-      "One pays it when rates are high, and the other costs it when rates are low."
+      "One pays it when rates are high, and the other costs it when rates are low.",
+      "The sale of the floor gives up the gain from low rates."
      ]
     },
     {
@@ -1366,14 +1366,14 @@
      "q": "The bank's contract is *best* described as:",
      "choices": [
       "A sale of the shares with a promise to buy them back",
-      "An option on the index",
-      "An equity swap in which both sides pay the return on stocks"
+      "An equity swap in which both sides pay the return on stocks",
+      "An option on the index"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "No shares change hands.",
-      "Neither side can walk away, so it isn't an option.",
-      "One side pays the return on a single stock, and the other pays the return on an index."
+      "One side pays the return on a single stock, and the other pays the return on an index.",
+      "Neither side can walk away, so it isn't an option."
      ]
     },
     {
@@ -1398,14 +1398,14 @@
      "q": "The *best* explanation for the two figures for volatility is that investors expect:",
      "choices": [
       "The shares to rise over the next three months",
-      "Larger swings over the next three months than in the past year",
-      "The same swings as in the past year, with a mistake in the price"
+      "The same swings as in the past year, with a mistake in the price",
+      "Larger swings over the next three months than in the past year"
      ],
-     "answer": 1,
+     "answer": 2,
      "why": [
       "Volatility says nothing about direction.",
-      "Volatility taken from prices looks ahead. The results and the talk of a factory may move the shares.",
-      "News is due, so a higher figure makes sense."
+      "News is due, so a higher figure makes sense.",
+      "Volatility taken from prices looks ahead. The results and the talk of a factory may move the shares."
      ]
     },
     {
@@ -1413,14 +1413,14 @@
      "note": "DV-GK1",
      "q": "If the shares rise by €1 tomorrow, a call and a put with these terms should change by about:",
      "choices": [
-      "€0.55 and −€0.55",
       "€0.55 and −€0.45",
+      "€0.55 and −€0.55",
       "€1.00 and −€1.00"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "The two deltas have opposite signs, but not the same size.",
       "The delta of a put is the delta of the call less 1: 0.55 − 1 = −0.45.",
+      "The two deltas have opposite signs, but not the same size.",
       "That's true only for options that are very deep in the money."
      ]
     }

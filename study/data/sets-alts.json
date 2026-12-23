@@ -619,8 +619,8 @@
      "q": "The *best* answer to Brooks is that the value of copper depends on:",
      "choices": [
       "A forecast of its future price, less the cost of storing it",
-      "The cash flows of the mines that produce it",
-      "The interest that it pays while it is held"
+      "The cash flows that its mines will earn over their lives",
+      "The interest that it pays, discounted at a fair rate"
      ],
      "answer": 0,
      "why": [
@@ -634,15 +634,15 @@
      "note": "AI-CM5",
      "q": "The convenience yield on copper for the year is *closest* to:",
      "choices": [
+      "$180 a ton",
       "$330 a ton",
-      "$690 a ton",
-      "$180 a ton"
+      "$690 a ton"
      ],
-     "answer": 1,
+     "answer": 2,
      "why": [
+      "This is only the gap between the two prices: 9,000 − 8,820 = $180.",
       "This has the sign of the price gap wrong: 360 + 150 − 180 = $330.",
-      "Futures less spot equals interest plus storage less convenience yield. So 360 + 150 − (8,820 − 9,000) = $690. It's high because copper is scarce.",
-      "This is only the gap between the two prices: 9,000 − 8,820 = $180."
+      "Futures less spot equals interest plus storage less convenience yield. So 360 + 150 − (8,820 − 9,000) = $690. It's high because copper is scarce."
      ]
     },
     {
@@ -651,14 +651,14 @@
      "q": "Under the hedging pressure theory, in this wheat market:",
      "choices": [
       "Farmers pay the premium, so futures sit below the expected spot price",
-      "Neither pays, because the two sides cancel out",
-      "Users pay the premium, so futures sit above the expected spot price"
+      "Users pay the premium, so futures sit above the expected spot price",
+      "Neither pays, because the two sides cancel out"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "That would hold if farmers were the more eager side.",
-      "They'd have to be equally eager.",
-      "The side that is more eager to hedge pays the other for taking the risk."
+      "The side that is more eager to hedge pays the other for taking the risk.",
+      "They'd have to be equally eager."
      ]
     },
     {
@@ -666,15 +666,15 @@
      "note": "AI-CM12",
      "q": "The contract that *best* suits the airline is:",
      "choices": [
-      "A swap in which it pays a fixed price and receives the floating price",
       "A swap in which it pays the floating price and receives a fixed price",
-      "A purchase of two years' supply today"
+      "A purchase of two years' supply today",
+      "A swap in which it pays a fixed price and receives the floating price"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "It fixes the cost of fuel, with no delivery.",
       "That would double its exposure to a rise in price.",
-      "That means storage and a large payment now."
+      "That means storage and a large payment now.",
+      "It fixes the cost of fuel, with no delivery."
      ]
     }
    ]
@@ -766,14 +766,14 @@
      "note": "AI-RE5",
      "q": "Moreau's second method and its result are:",
      "choices": [
-      "The cost approach, €49 million",
       "The cost approach, €41 million",
+      "The cost approach, €49 million",
       "The sales comparison approach, €41 million"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "This leaves out wear: 9 + 40 = €49 million.",
       "Land plus rebuilding, less wear: 9 + 40 − 8 = €41 million.",
+      "This leaves out wear: 9 + 40 = €49 million.",
       "That adjusts the prices of similar buildings. She has too few of them."
      ]
     },
@@ -782,14 +782,14 @@
      "note": "AI-RE1",
      "q": "Teller's comments are *best* described as:",
      "choices": [
-      "Accurate about how property differs from shares",
       "Inaccurate, because buildings in one city are much the same",
+      "Accurate about how property differs from shares",
       "Inaccurate, because property can be sold on any day"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
-      "Each building is different, slow to sell and in need of managing. Investors want to be paid for that.",
       "Harbour House shows that they aren't.",
+      "Each building is different, slow to sell and in need of managing. Investors want to be paid for that.",
       "Sales take months and cost a good deal."
      ]
     }
@@ -851,14 +851,14 @@
      "note": "AI-RE7",
      "q": "If the economy slows as Renner expects, income will *most likely* fall *first* at:",
      "choices": [
-      "Ellery Tower",
       "Quay Court",
+      "Ellery Tower",
       "Fairlawn"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "Offices suffer when hiring slows, but the leases hold the rent for years.",
       "A hotel sets new prices every night, so it feels a slowdown at once.",
+      "Offices suffer when hiring slows, but the leases hold the rent for years.",
       "Leases last a year, and people need homes in good times and bad."
      ]
     },
@@ -884,14 +884,14 @@
      "q": "The *best* reply to Dahlberg on the checks is that they:",
      "choices": [
       "Are needed only for the insurer's records",
-      "Replace the need to work out a value",
-      "Test the income, the risk and the ownership that the value depends on"
+      "Test the facts that the value depends on",
+      "Replace the need to work out a value"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "Each item could change the price or stop the deal.",
-      "They feed into the valuation.",
-      "A weak tenant, a bad title or a costly cleanup would each change what the building is worth."
+      "A weak tenant, a bad title or a costly cleanup would each change what the building is worth.",
+      "They feed into the valuation."
      ]
     },
     {
@@ -962,15 +962,15 @@
      "note": "AI-RT4",
      "q": "Based on net asset value per share, Calder's shares look:",
      "choices": [
-      "Expensive, because they trade above $12.00",
       "Cheap, because they trade below $19.00",
-      "Expensive, because they trade above $10.00"
+      "Expensive, because they trade above $12.00",
+      "Cheap, because they trade below $30.00"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "That is the balance sheet figure, which can be far from market value.",
       "(90 ÷ 0.060 + 50 − 600) ÷ 50 = $19.00. The balance sheet shows buildings at cost less depreciation, not at what they'd sell for.",
-      "This leaves out much of the value. The buildings alone are worth 90 ÷ 0.060 = $1,500 million."
+      "That is the balance sheet figure, which can be far from market value.",
+      "This counts only the buildings: 90 ÷ 0.060 ÷ 50 = $30.00. The debt has to be taken off first."
      ]
     },
     {
@@ -978,15 +978,15 @@
      "note": "AI-RT2",
      "q": "The *most likely* reason for Calder's share sales is that it:",
      "choices": [
-      "Is running out of cash to pay its debts",
-      "Wants to lower its payout",
-      "Pays out nearly all of its income, so it needs new money to grow"
+      "Is running out of cash and can't pay the interest on its debts",
+      "Pays out nearly all of its income, so it needs new money to grow",
+      "Wants to lower its payout"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "It holds $50 million, and nothing here points to trouble.",
-      "Selling shares doesn't lower the share of income that must be paid out.",
-      "That is the price of avoiding tax at company level."
+      "That is the price of avoiding tax at company level.",
+      "Selling shares doesn't lower the share of income that must be paid out."
      ]
     },
     {
@@ -994,15 +994,15 @@
      "note": "AI-RT1",
      "q": "Compared with Calder, Pinecrest is *best* described as:",
      "choices": [
-      "A mortgage REIT, which earns interest on property loans",
       "An equity REIT, which collects rent",
-      "A mortgage REIT, which must pay tax at company level"
+      "A mortgage REIT, which must pay tax at company level",
+      "A mortgage REIT, which earns interest on property loans"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "It owns loans, not buildings, so it gains little when buildings rise in value.",
       "That is Calder.",
-      "It pays out 92% of its income, so it avoids that tax too."
+      "It pays out 92% of its income, so it avoids that tax too.",
+      "It owns loans, not buildings, so it gains little when buildings rise in value."
      ]
     },
     {
@@ -1010,14 +1010,14 @@
      "note": "AI-RT8",
      "q": "The *best* reason for Keeley to choose a REIT over an apartment is that she would:",
      "choices": [
-      "Be protected from falls in the stock market",
       "Be able to sell quickly and leave the work to managers",
+      "Be protected from falls in the stock market",
       "Have more control over which buildings are bought"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "Listed REITs tend to move with it.",
       "She travels, needs access to her money and has only a small amount.",
+      "Listed REITs tend to move with it.",
       "She'd have almost none."
      ]
     }
@@ -1064,14 +1064,14 @@
      "q": "Hart's second step is *most likely* to:",
      "choices": [
       "Buy 150,000 Vaughan shares",
-      "Sell 100,000 Linden shares short",
-      "Sell 150,000 Vaughan shares short"
+      "Sell 150,000 Vaughan shares short",
+      "Sell 100,000 Linden shares short"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "That would double her exposure to Vaughan.",
-      "That would cancel her first step.",
-      "She will receive 100,000 × 1.5 = 150,000 of them. Selling them now locks in a gain if the deal closes."
+      "She will receive 100,000 × 1.5 = 150,000 of them. Selling them now locks in a gain if the deal closes.",
+      "That would cancel her first step."
      ]
     },
     {
@@ -1079,15 +1079,15 @@
      "note": "AI-HF8",
      "q": "To do what he wants, Stahl should:",
      "choices": [
-      "Sell 15,000 shares short",
       "Sell 25,000 shares short",
-      "Buy 15,000 shares"
+      "Buy 15,000 shares",
+      "Sell 15,000 shares short"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "1,000 × 25 × 0.60 = 15,000. The bonds gain and lose about as much as this number of shares.",
       "This leaves out delta: 1,000 × 25 = 25,000.",
-      "The bonds already gain when the shares rise. He needs the opposite."
+      "The bonds already gain when the shares rise. He needs the opposite.",
+      "1,000 × 25 × 0.60 = 15,000. The bonds gain and lose about as much as this number of shares."
      ]
     },
     {
@@ -1095,14 +1095,14 @@
      "note": "AI-HF3",
      "q": "The *best* answer to Price about the third fund is that it:",
      "choices": [
-      "Will earn more than stocks over the long run",
       "Can lower the risk of a portfolio that holds mostly stocks",
-      "Has no risk, because it gained in both bad years"
+      "Will earn more than stocks over the long run",
+      "Has no risk, because it gained money in both of the bad years"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "It has lost money while stocks rose.",
       "It tends to do well when stocks fall. The cost is a poor return over time.",
+      "It has lost money while stocks rose.",
       "Losses can be large when stocks rise."
      ]
     },
@@ -1111,15 +1111,15 @@
      "note": "AI-HF1",
      "q": "Compared with a mutual fund, a hedge fund *most likely*:",
      "choices": [
-      "Must report its holdings every day",
-      "Charges lower fees because it has fewer investors",
-      "Can use more leverage and can limit when investors take money out"
+      "Must report all of its holdings every day",
+      "Can borrow more and can limit withdrawals",
+      "Charges lower fees because it has fewer investors"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "Hedge funds disclose less than mutual funds.",
-      "Fees are usually much higher.",
-      "It is also regulated more lightly and often charges a share of profits."
+      "It is also regulated more lightly and often charges a share of profits.",
+      "Fees are usually much higher."
      ]
     }
    ]
@@ -1176,15 +1176,15 @@
      "note": "AI-HF9",
      "q": "The loss in October was *mostly* caused by:",
      "choices": [
-      "The large amount of borrowing",
       "A default on one of the bonds",
-      "The low yield on the old bond"
+      "The low yield on the old bond",
+      "The large amount of borrowing"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "The gap moved by less than a fifth of a point. Borrowing turned that into a large loss.",
       "Both were issued by the government, and neither defaulted.",
-      "The old bond's yield was the higher one. That was the point of the trade."
+      "The old bond's yield was the higher one. That was the point of the trade.",
+      "The gap moved by less than a fifth of a point. Borrowing turned that into a large loss."
      ]
     },
     {
@@ -1192,14 +1192,14 @@
      "note": "AI-HF10",
      "q": "The macro manager's strategy is *best* described as:",
      "choices": [
-      "Following trends in prices with a computer model",
       "Betting on interest rates, currencies and whole countries",
+      "Following trends in many markets with a computer model",
       "Buying shares in companies in bankruptcy"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "That is closer to managed futures. This manager took a view before the move.",
       "The trade in August was a view on a country's policy.",
+      "That is closer to managed futures. This manager took a view before the move.",
       "That is distressed investing."
      ]
     },
@@ -1209,14 +1209,14 @@
      "q": "The *best* reply to Quinn is that the volatility fund:",
      "choices": [
       "Will soon make money in calm times too",
-      "Should be judged only on January to September",
-      "Costs a little in calm times and pays off in a crash"
+      "Costs a little in calm times and pays off in a crash",
+      "Should be judged only on January to September"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "Holding options costs money when prices don't move.",
-      "That leaves out the reason for owning it.",
-      "It gained 34% when most of the other holdings were falling."
+      "It gained 34% when most of the other holdings were falling.",
+      "That leaves out the reason for owning it."
      ]
     },
     {
@@ -1224,15 +1224,15 @@
      "note": "AI-HF13",
      "q": "The news about the drug is *most likely*:",
      "choices": [
-      "Bad for the fund, because people may live longer",
       "Good for the fund, because people may live longer",
-      "Unimportant, because policies pay a fixed amount"
+      "Unimportant, because policies pay a fixed amount",
+      "Bad for the fund, because people may live longer"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "The manager would pay more premiums and collect later.",
       "Longer lives delay the payment and add to the cost.",
-      "The amount is fixed, but the date isn't."
+      "The amount is fixed, but the date isn't.",
+      "The manager would pay more premiums and collect later."
      ]
     }
    ]
@@ -1280,14 +1280,14 @@
      "note": "AI-HF14",
      "q": "The main cost of Haskell's fund, compared with buying the 15 hedge funds directly, is:",
      "choices": [
-      "Less variety",
       "A second layer of fees",
+      "Less variety",
       "Unlimited losses"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "Fifteen funds give more variety than one or two.",
       "Investors pay Haskell on top of what each hedge fund charges. In return, they get access and variety.",
+      "Fifteen funds give more variety than one or two.",
       "Investors can lose only what they put in."
      ]
     },
@@ -1297,14 +1297,14 @@
      "q": "On the two funds in Exhibit 1, performance fees for the year are *closest* to:",
      "choices": [
       "$0, because gains and losses cancel out",
-      "$0.8 million, because each fund charges a fee",
-      "$0.4 million, although there was no overall gain"
+      "$0.4 million, although there was no overall gain",
+      "$0.8 million, because each fund charges a fee"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "They'd cancel in a single firm with one fee, such as Bloom's.",
-      "Fund Q had a loss, so it charges no performance fee.",
-      "Fund P charges 0.20 × 2.0 = $0.4 million. Fund Q's loss doesn't reduce that."
+      "Fund P charges 0.20 × 2.0 = $0.4 million. Fund Q's loss doesn't reduce that.",
+      "Fund Q had a loss, so it charges no performance fee."
      ]
     },
     {
@@ -1312,15 +1312,15 @@
      "note": "AI-HF16",
      "q": "Marchetti's findings suggest that investors in Greystoke are *most likely*:",
      "choices": [
-      "Paying high fees for returns that index funds could provide cheaply",
-      "Receiving a high return from the manager's skill",
-      "Protected from falls in the stock market"
+      "Receiving a return from the manager's skill that is worth the fees",
+      "Protected from falls in the stock market by the fund's hedges",
+      "Paying high fees for returns that index funds could provide cheaply"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "Three market indexes explain almost everything, and nothing is left for skill.",
       "What is left after the indexes is close to zero.",
-      "The fund moves with a stock index."
+      "The fund moves with a stock index.",
+      "Three market indexes explain almost everything, and nothing is left for skill."
      ]
     },
     {
@@ -1328,14 +1328,14 @@
      "note": "AI-HF17",
      "q": "Which fund would *most likely* do more to reduce the risk of the foundation's portfolio?",
      "choices": [
-      "Greystoke, because its returns move closely with the portfolio",
       "Bloom's firm, because its returns move little with the portfolio",
+      "Greystoke, because its returns move closely with the portfolio",
       "Neither, because hedge funds are always riskier than stocks"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "It would add more of the same.",
       "A low correlation is what reduces risk.",
+      "It would add more of the same.",
       "Many are less risky, and what counts is how they fit with the rest."
      ]
     }
@@ -1390,14 +1390,14 @@
      "q": "Which statement about the examples is *most* accurate?",
      "choices": [
       "Gold prices are likely to swing more with the weather than corn prices",
-      "Cattle can be stored at no cost until prices rise",
-      "Natural gas prices are likely to swing more with the weather than gold prices"
+      "Natural gas prices are likely to swing more with the weather than gold prices",
+      "Cattle can be stored at no cost until prices rise"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "Weather decides the size of the corn harvest.",
-      "They have to be fed every day.",
-      "Cold raises demand, and gas is costly to store. Gold is cheap to store and is hardly used up."
+      "Cold raises demand, and gas is costly to store. Gold is cheap to store and is hardly used up.",
+      "They have to be fed every day."
      ]
     },
     {
@@ -1405,15 +1405,15 @@
      "note": "AI-CM3",
      "q": "Finley and the trading firm are *best* described as:",
      "choices": [
-      "A speculator and an arbitrageur, in that order",
       "A hedger and a speculator, in that order",
-      "An arbitrageur and a hedger, in that order"
+      "An arbitrageur and a hedger, in that order",
+      "A speculator and an arbitrageur, in that order"
      ],
-     "answer": 0,
+     "answer": 2,
      "why": [
-      "Finley bets on the direction of prices. The firm locks in a gap between two prices.",
       "Finley has no corn to protect, and the firm takes no view on prices.",
-      "Finley's trades carry risk. Marr is the hedger."
+      "Finley's trades carry risk. Marr is the hedger.",
+      "Finley bets on the direction of prices. The firm locks in a gap between two prices."
      ]
     },
     {
@@ -1437,15 +1437,15 @@
      "note": "AI-CM4",
      "q": "The loss from replacing contracts suggests that most of the markets in the index were in:",
      "choices": [
+      "Contango",
       "Backwardation",
-      "Balance, with no gap between contracts",
-      "Contango"
+      "Balance, with no gap between contracts"
      ],
-     "answer": 2,
+     "answer": 0,
      "why": [
+      "Later contracts cost more than those near their end, so each switch buys less.",
       "Later contracts would then be cheaper, and switching would add to the return.",
-      "Switching would then cost nothing.",
-      "Later contracts cost more than those near their end, so each switch buys less."
+      "Switching would then cost nothing."
      ]
     }
    ]

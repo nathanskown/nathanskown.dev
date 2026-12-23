@@ -651,7 +651,7 @@
      "choices": [
       "Wider, because elections always weaken the peso",
       "Narrower, because banks compete for large trades",
-      "Wider, because the trade is large, the hour is quiet and the election adds risk"
+      "Wider, because of its size and timing"
      ],
      "answer": 2,
      "why": [
@@ -848,13 +848,13 @@
      "choices": [
       "Covered and uncovered interest rate parity",
       "Uncovered interest rate parity and relative purchasing power parity",
-      "Covered interest rate parity and the Taylor rule"
+      "Covered interest rate parity and relative purchasing power parity"
      ],
      "answer": 1,
      "why": [
       "Together they make the forward rate an unbiased forecast.",
       "Together they make gaps in interest rates equal to gaps in inflation, so real rates match.",
-      "The Taylor rule is about what a central bank does."
+      "Covered parity sets the forward rate. It says nothing about where the spot rate will go."
      ]
     },
     {
@@ -963,7 +963,7 @@
      "q": "Nasser's approach suggests that over the long run, the valder will *most likely*:",
      "choices": [
       "Strengthen, because more bonds attract more investors",
-      "Weaken, because investors want better terms to hold more of the debt",
+      "Weaken, because investors want better terms",
       "Move only with inflation"
      ],
      "answer": 1,
@@ -1071,8 +1071,8 @@
      "q": "The *best* explanation for Tamria's slow growth in output per worker is:",
      "choices": [
       "Weak institutions, little saving and high barriers to trade",
-      "A young and growing population",
-      "Rich farmland"
+      "A young and growing population that needs schools",
+      "Rich farmland, which keeps people from working in factories"
      ],
      "answer": 0,
      "why": [
@@ -1229,7 +1229,7 @@
      "choices": [
       "Impossible, because arbitrage enforces the theory",
       "Proof that the currency will never fall",
-      "Common, because high-rate currencies often fall by less than the theory says"
+      "Common, because the theory often fails for years"
      ],
      "answer": 2,
      "why": [

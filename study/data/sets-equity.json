@@ -1039,7 +1039,7 @@
      "note": "EQ-DD16",
      "q": "Payne's suggestion for the end of the forecast is *best* described as:",
      "choices": [
-      "Acceptable, because a multiple of that year's earnings can give a terminal value",
+      "Acceptable, because a multiple can give a terminal value",
       "Not acceptable, because terminal value must come from a growth formula",
       "Not acceptable, because multiples can't be mixed with dividends"
      ],
@@ -1106,7 +1106,7 @@
      "choices": [
       "Its shares trade at a high price for each dollar of dividends",
       "It would be bought by someone who can change its payout policy",
-      "Its dividends follow its profit, and the clients would hold small stakes"
+      "Its dividends follow its profit, and its owners lack control"
      ],
      "answer": 2,
      "why": [
@@ -1384,8 +1384,8 @@
      "q": "The table will *most likely* show that value moves *most* with:",
      "choices": [
       "The gap between the required return and long-term growth",
-      "The increase in working capital next year",
-      "Depreciation next year"
+      "The increase in working capital over the next year or two",
+      "Depreciation and capital spending next year"
      ],
      "answer": 0,
      "why": [
@@ -1825,7 +1825,7 @@
      "q": "The gain on the land should *most likely* be:",
      "choices": [
       "Taken out, because it says little about how well the business is run",
-      "Left in, because it was received in cash",
+      "Left in, because it was received in cash and will be taxed as profit",
       "Added to capital, because land is an asset"
      ],
      "answer": 0,
@@ -2036,7 +2036,7 @@
      "choices": [
       "Listed peers never have similar businesses",
       "Relative models need a forecast of dividends",
-      "The whole group may be overpriced, so a fair price against peers could still be too high"
+      "The whole group of peers may be overpriced"
      ],
      "answer": 2,
      "why": [
@@ -2338,7 +2338,7 @@
      "q": "The *best* reply to the daughter is that a higher rate reflects:",
      "choices": [
       "The lower price of the vineyard's wine",
-      "Small size, little access to loans and an owner with everything in one place",
+      "Small size and an undiversified owner",
       "The lack of a dividend"
      ],
      "answer": 1,
@@ -2369,7 +2369,7 @@
      "note": "EQ-PV12",
      "q": "Finch's view on the size of the discount is:",
      "choices": [
-      "Reasonable, because the stake is hard to sell and pays nothing while it's held",
+      "Reasonable, because the stake is hard to sell",
       "Not reasonable, because the studies looked at listed companies",
       "Not reasonable, because 20% is too small a stake for a discount"
      ],

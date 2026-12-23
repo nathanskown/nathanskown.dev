@@ -779,8 +779,8 @@
      "q": "Holloway's concern is *most likely* about:",
      "choices": [
       "The cost of issuing new shares",
-      "The conflict between managers and shareholders over spare cash",
-      "The conflict between lenders and shareholders"
+      "Managers and shareholders wanting different things",
+      "Lenders and shareholders wanting different things"
      ],
      "answer": 1,
      "why": [
@@ -1013,7 +1013,7 @@
      "choices": [
       "It is safe, because the company has raised it for two decades",
       "It is safe, because net income is greater than the dividend",
-      "It is at risk, because it is partly funded by debt while leverage is rising"
+      "It is at risk, because it is partly funded by debt"
      ],
      "answer": 2,
      "why": [
@@ -1120,9 +1120,9 @@
      "note": "CORP-EG6",
      "q": "Which change would do the *most* to improve oversight of Tamsin's managers?",
      "choices": [
-      "Making the board larger with more senior managers",
-      "Adding independent directors and removing the finance chief from the audit committee",
-      "Basing bonuses on this quarter's sales, not this year's"
+      "Making the board larger by adding more of the company's senior managers",
+      "Adding independent directors and taking the finance chief off the audit committee",
+      "Basing bonuses on this quarter's sales, so that managers are judged more often"
      ],
      "answer": 1,
      "why": [
@@ -1271,8 +1271,8 @@
      "note": "CORP-CC6",
      "q": "For the Lisbon lease, Bellweather should *most likely* use:",
      "choices": [
-      "Its weighted average cost of capital",
-      "The yield on long-term government bonds",
+      "Its weighted average cost of capital, because the lease is a long one",
+      "The yield on government bonds with the same term as the lease",
       "The rate it would pay to borrow for a similar asset, term and security"
      ],
      "answer": 2,
@@ -1713,6 +1713,110 @@
       "A small stake gives no say.",
       "Control would be shared, so he'd have to ask.",
       "Only an acquisition gives control over the factories."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-17",
+   "topic": "corp",
+   "title": "The pyramid at Castellan",
+   "text": [
+    "Vesna Horvat looks after the rights of small shareholders at a pension fund. She studies Castellan Ceramics, which makes tiles and is listed in Milan. A family company, Aurelia, stands at the top of a chain that ends with Castellan.",
+    "[1]",
+    "Aurelia has no debt and belongs entirely to one family. The owner of more than half of a company's votes decides how it is run.",
+    "## A useful supplier",
+    "Castellan buys all of its clay from a private company that Aurelia also owns. The price is 15% above the market price. Castellan's yearly report mentions the contract in a note, without the price. The board has nine members, and seven of them work for Aurelia. No one else has looked at the contract.",
+    "## Is this unusual?",
+    "A new member of Horvat's team, Dermot Kiely, grew up in a country where most large companies have thousands of small owners. \"Surely this is rare,\" he says. \"Most listed companies in the world must have no controlling owner.\" He thinks that the main worry should be managers who run the company for themselves, as in the cases that he studied at college.",
+    "Horvat's fund owns 3% of Castellan. She plans to speak at the yearly meeting in May and wants to ask for one change. Castellan's profit fell by 8% last year, while its sales grew by 2%."
+   ],
+   "tables": [
+    {
+     "title": "Ownership and votes",
+     "head": [
+      "Link",
+      "Share of capital and votes"
+     ],
+     "rows": [
+      [
+       "Aurelia in Borgo Holding",
+       "51%"
+      ],
+      [
+       "Borgo Holding in Castellan",
+       "51%"
+      ],
+      [
+       "Pension funds and small investors in Castellan",
+       "49%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Control beyond ownership",
+     "note": "CORP-EG2",
+     "q": "The share of Castellan's profit that belongs to the family, and the share of votes that it controls, are *closest* to:",
+     "choices": [
+      "26% and 26%",
+      "26% and 51%",
+      "51% and 51%"
+     ],
+     "answer": 1,
+     "why": [
+      "The first figure is right. Votes don't shrink along the chain when each link gives control.",
+      "The family's share of the money is 0.51 × 0.51 = 26%, but it decides how Borgo votes its 51%. The wide gap is a warning sign.",
+      "The family owns only part of Borgo, so its share of the money is smaller."
+     ]
+    },
+    {
+     "c": "Concentrated ownership",
+     "note": "CORP-EG4",
+     "q": "Kiely's first comment is *best* described as:",
+     "choices": [
+      "Correct, because most listed companies have thousands of small owners",
+      "Correct, because the law bans control through a chain of companies",
+      "Incorrect, because controlling owners are common around the world"
+     ],
+     "answer": 2,
+     "why": [
+      "That is typical of only a few markets.",
+      "Such chains exist in many markets.",
+      "That is why the protection of small shareholders matters in most markets."
+     ]
+    },
+    {
+     "c": "Main conflict of interest",
+     "note": "CORP-EG1",
+     "q": "At Castellan, the main conflict is *most likely* between:",
+     "choices": [
+      "The family and the other shareholders",
+      "The managers and all of the shareholders",
+      "The lenders and the family"
+     ],
+     "answer": 0,
+     "why": [
+      "With a controlling owner, the danger is that the owner takes value from everyone else.",
+      "That is the main conflict when ownership is spread widely.",
+      "Nothing here points to trouble with lenders."
+     ]
+    },
+    {
+     "c": "Related-party deals",
+     "note": "CORP-EG5",
+     "q": "The *best* change for Horvat to ask for is that:",
+     "choices": [
+      "The clay contract is moved to a longer term so that the price is stable",
+      "Independent directors review the clay contract and its price is published",
+      "The family adds more of its own staff to the board to watch the contract"
+     ],
+     "answer": 1,
+     "why": [
+      "That would lock in a price above the market.",
+      "Deals with an owner's other companies are a main way to take value out.",
+      "They'd be watching a deal that helps the family."
      ]
     }
    ]

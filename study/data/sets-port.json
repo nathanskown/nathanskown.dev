@@ -909,7 +909,7 @@
      "note": "PC-EM11",
      "q": "The *best* reply to the professor is that office buildings:",
      "choices": [
-      "Also carry risks like those of stocks, and are hard to sell",
+      "Also carry risks like those of stocks",
       "Are safer than bonds, because they can't default",
       "Should earn the same return as government bonds"
      ],
@@ -1486,7 +1486,7 @@
      "q": "The *best* answer to the plan's last question is that this kind of test:",
      "choices": [
       "Shows that the chance is 5%",
-      "Shows that such a loss can't happen again",
+      "Shows that such a loss can't happen again, as the holdings have changed",
       "Shows how large a loss could be, but not how likely it is"
      ],
      "answer": 2,
@@ -1579,7 +1579,7 @@
      "choices": [
       "Apply the market moves of 2008 to today's holdings",
       "Work out the loss that is exceeded on 5% of days",
-      "Start from a loss that would close the firm and work back to its causes"
+      "Start from a fatal loss and work back to its causes"
      ],
      "answer": 2,
      "why": [
@@ -1683,7 +1683,7 @@
      "note": "PC-BT5",
      "q": "Given the number of versions tested, a t-statistic of 2.3 is *best* seen as:",
      "choices": [
-      "Weak evidence, because about ten of the 200 could look significant by luck",
+      "Weak evidence, because luck could explain it",
       "Strong evidence, because it is above 2.0",
       "Strong evidence, because so many versions were tested"
      ],

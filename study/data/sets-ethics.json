@@ -523,7 +523,7 @@
      "choices": [
       "Correct, because client information must never be shared",
       "Correct, because the client has made a complaint",
-      "Incorrect, because she may share them with the staff where the law allows"
+      "Incorrect, because the law allows her to share them"
      ],
      "answer": 2,
      "why": [
@@ -539,7 +539,7 @@
      "choices": [
       "Reject the sanction and have the case go to a hearing",
       "Only accept the sanction",
-      "Reject the sanction, which closes the case"
+      "Reject the sanction, which closes the case for good"
      ],
      "answer": 0,
      "why": [
@@ -748,7 +748,7 @@
      "q": "For her work for the sailing club, Eklund should have:",
      "choices": [
       "Done it without a fee, which would need no consent",
-      "Told Norrland about all of the terms and waited for its consent",
+      "Asked Norrland for its consent to all of the terms",
       "Told only the club that she worked at Norrland"
      ],
      "answer": 1,
@@ -814,13 +814,13 @@
      "q": "In her first months, Prescott *most likely*:",
      "choices": [
       "Followed the Standards, because the manual was thorough",
-      "Failed to supervise, because she made no effort to see that the rules were followed",
+      "Failed to supervise, because she never checked",
       "Followed the Standards, because nobody had broken a rule yet"
      ],
      "answer": 1,
      "why": [
       "It has to be taught, checked and enforced.",
-      "A good manual isn't enough. She has to make reasonable efforts to prevent and find violations.",
+      "A good manual isn't enough. She didn't see that anyone knew or followed the rules. She has to make reasonable efforts to prevent and find violations.",
       "The duty is there before anything goes wrong."
      ]
     },
@@ -830,8 +830,8 @@
      "q": "When the client complained in May, Prescott should have *first*:",
      "choices": [
       "Accepted his promise and made a note of it",
-      "Waited to see whether it happened again",
-      "Looked into it at once and limited Tran's trading while she did so"
+      "Waited to see whether it happened again before she acted",
+      "Looked into it and limited Tran's trading"
      ],
      "answer": 2,
      "why": [
@@ -911,7 +911,7 @@
      "note": "ET-CI4",
      "q": "Which of these should Sato *most likely* put in the new rules?",
      "choices": [
-      "A ban on personal trades shortly before client trades, and approval in advance",
+      "A ban on personal trades shortly before client trades",
       "A ban on all personal investing by staff",
       "A report on personal trades only when a client asks"
      ],
@@ -928,7 +928,7 @@
      "q": "Achebe's disclosure about Marlin is:",
      "choices": [
       "Enough, because every report carries it",
-      "Not enough, because it is hidden and doesn't describe the conflict",
+      "Not enough, because it is hidden and vague",
       "Not needed, because clients never asked"
      ],
      "answer": 1,
@@ -1155,7 +1155,7 @@
      "note": "ET-CO2",
      "q": "The *best* answer to Wren is that:",
      "choices": [
-      "Staff investigate, and volunteers who hold the charter sit on hearing panels",
+      "Staff investigate, and volunteers sit on hearing panels",
       "Staff investigate and also sit on hearing panels",
       "Regulators investigate, and staff sit on hearing panels"
      ],
@@ -1171,7 +1171,7 @@
      "note": "ET-PF3",
      "q": "Under the Standards, Falkner:",
      "choices": [
-      "Must report Pell to the regulator at once",
+      "Must report Pell to the regulator, because the firm did nothing",
       "Isn't required to report Pell to the regulator, but may do so",
       "Must not report Pell to the regulator"
      ],
@@ -1188,7 +1188,7 @@
      "q": "The colleague's advice at lunch is *best* described as:",
      "choices": [
       "Right, because she took no money",
-      "Right, because Pell works in another department",
+      "Right, because Pell works in another department and isn't her concern",
       "Wrong, because she must not knowingly be part of the violation"
      ],
      "answer": 2,

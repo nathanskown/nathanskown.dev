@@ -1179,7 +1179,7 @@
      "choices": [
       "The charity, because it holds 95% of the votes",
       "Neither, because Merrow holds less than half of the votes",
-      "Merrow, because it runs the cable and takes most of the gains and losses"
+      "Merrow, because it has the power and the exposure"
      ],
      "answer": 2,
      "why": [
@@ -1358,7 +1358,7 @@
      "note": "FSA-EC9",
      "q": "Which statement about the planned changes is *most* accurate?",
      "choices": [
-      "The new expected return lifts profit but leaves the plan's funded status unchanged",
+      "The new expected return lifts reported profit",
       "The new expected return raises the plan's assets",
       "The new discount rate raises the plan's obligation"
      ],
@@ -1882,7 +1882,7 @@
      "choices": [
       "Add 30% of the delivery company's sales to Belmere's debt",
       "Leave the margin alone, because the stake is below 50%",
-      "Take the share of the delivery company's profit out of operating profit"
+      "Take the delivery company's profit out of the margin"
      ],
      "answer": 2,
      "why": [
