@@ -73,7 +73,12 @@ reaches the Worker once Cloudflare has DNS and a certificate for it. One-time se
    Cloudflare creates the proxied DNS record and issues the certificate (about a minute). This needs `nathanskown.dev` to be a zone in the
    same account and no existing `www` DNS record; if one exists, delete it first.
 2. SSL/TLS > Edge Certificates > turn on "Always Use HTTPS" (belt and braces for plain http).
-3. Check: `curl -sI https://www.nathanskown.dev/about/` shows `301` and `location: https://nathanskown.dev/about/`.
+3. Check: `curl -sI "https://www.nathanskown.dev/finance/?x=1"` shows `301` and `location: https://nathanskown.dev/finance/?x=1`,
+   and `curl -sIL http://www.nathanskown.dev/` ends at `https://nathanskown.dev/`.
+
+As of December 23, 2026 step 1 has not been done: `www.nathanskown.dev` has no DNS record, so browsers cannot reach it. Don't add a
+separate redirect rule (the Worker already redirects), and don't list `www` under `routes` in `wrangler.jsonc`: the main
+domain is managed in the dashboard, and declaring only some domains in the file could detach it on the next deploy.
 
 `run_worker_first` in `wrangler.jsonc` makes page requests run the Worker (needed so the redirect also applies to
 real pages); `/assets`, `/data`, `/music/assets` and the favicon still skip it. Worker invocations are counted against the plan

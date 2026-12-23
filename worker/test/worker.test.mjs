@@ -465,3 +465,17 @@ test("earnings relay: only near dates, only calendar columns", async () => {
   assert.deepEqual(trimCalendar({ status: { rCode: 200 }, data: { asOf: null, rows: null } }).data.rows, null);
   assert.equal(trimCalendar({ message: "blocked" }), null);
 });
+
+test("www and plain http go to the main address, path and query kept", async () => {
+  const { canonicalRedirect } = await import("../index.js");
+  for (const [from, to] of [
+    ["https://www.nathanskown.dev/finance/?x=1", "https://nathanskown.dev/finance/?x=1"],
+    ["http://www.nathanskown.dev/", "https://nathanskown.dev/"],
+    ["http://nathanskown.dev/sports/", "https://nathanskown.dev/sports/"],
+  ]) {
+    const r = canonicalRedirect(new URL(from));
+    assert.equal(r.status, 301);
+    assert.equal(r.headers.get("location"), to);
+  }
+  assert.equal(canonicalRedirect(new URL("https://nathanskown.dev/finance/")), null);
+});
