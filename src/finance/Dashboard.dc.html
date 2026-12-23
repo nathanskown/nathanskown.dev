@@ -147,8 +147,9 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section class="lead" aria-label="Market summary">
 <div><div class="kicker">US markets<span aria-hidden="true"> / </span>{{mktStatus}}</div>
 <h1>{{h1}}</h1>
-<sc-if value="{{leadNote}}" hint-placeholder-val="{{ false }}"><p class="note">{{leadNote}}</p></sc-if></div>
-<p class="meta"><span>{{leadWhen}}</span><span>Yahoo Finance · Delayed ~15 min</span></p>
+<sc-if value="{{leadNote}}" hint-placeholder-val="{{ false }}"><p class="note">{{leadNote}}</p></sc-if>
+<p class="meta"><span>{{leadWhen}}</span><span>Yahoo Finance · Delayed ~15 min</span></p></div>
+<market-skyline></market-skyline>
 </section>
 </sc-if>
 <sc-if value="{{classic}}" hint-placeholder-val="{{ false }}">

@@ -1191,3 +1191,18 @@ html.modern main .s-status.is-loading{display:none}
 html.modern .mx footer:not(#site-footer){display:none}
 html.modern .mx .credits summary{list-style:none}
 html.modern .mx .credits summary::-webkit-details-marker{display:none}}
+/* Markets: the animated skyline beside the headline, compact on phones so the price chart stays near the top */
+@media screen{
+html.modern .dash-main .lead:has(market-skyline){grid-template-columns:minmax(0,1fr) minmax(0,36%);align-items:center;padding:16px 0}
+html.modern .dash-main .lead:has(market-skyline) .meta{padding:0;margin-top:16px}
+html.modern .dash-main market-skyline{height:clamp(200px,17vw,250px)}
+}
+@media screen and (max-width:760px){
+html.modern .dash-main .lead:has(market-skyline){grid-template-columns:minmax(0,1fr) 128px;gap:0 8px;padding:16px 0 10px}
+html.modern .dash-main .lead:has(market-skyline)>div{display:contents}
+html.modern .dash-main .lead:has(market-skyline) :is(.kicker,.meta,.note){grid-column:1/-1}
+html.modern .dash-main .lead:has(market-skyline) .kicker{margin-bottom:4px;font-size:12px;letter-spacing:0}
+html.modern .dash-main .lead:has(market-skyline) h1{font-size:clamp(28px,8vw,34px)}
+html.modern .dash-main .lead:has(market-skyline) .meta{order:3;margin-top:8px}
+html.modern .dash-main market-skyline{height:104px}
+}

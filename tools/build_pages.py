@@ -188,6 +188,8 @@ def build_page(path, cfg, props, title, section="", route=""):
     tree = json.dumps(tb.root["c"], separators=(",", ":")).replace("</", "<\\/")
     routes = json.dumps(cfg["routes"], separators=(",", ":"))
     scripts = "".join(f'<script src="{src}"></script>\n' for src in cfg.get("scripts", []))
+    if section == "finance" and not route:
+        scripts += '<script src="/assets/market-skyline.js"></script>\n'
     if section == "sports" and not route:
         scripts += '<script src="/assets/sports-orbit.js"></script>\n'
     desc = PAGE_DESC.get((section, route), cfg.get("desc", ""))

@@ -25,7 +25,7 @@ The owner is not a programmer: explain changes in plain words, one sentence each
 - Shared pieces: `NSKN.footer` and `NSKN.icon` (`assets/appearance.js`), the search and section bar (`assets/interior.js`), arrows from `assets/fonts/nskn-icons.ttf` (made by `tools/make_icon_font.py`). Reuse them.
 - Wording or markup that differs by theme uses `modern-only` / `classic-only`, or `{{modern}}` / `{{classic}}` in the `.dc.html` designs. A page's modern layout never changes Classic.
 - On a phone (375x812) the main thing comes early: Markets and Company charts by 550px, the first Sports game by 500px, the first Games Play button by 600px, the Career rings by 450px.
-- Homepage knot and Sports ball (`assets/sports-orbit.js`) are the owner's chosen graphics.
+- Homepage knot, Markets skyline (`assets/market-skyline.js`, decorative and never tied to prices) and Sports ball (`assets/sports-orbit.js`) are the owner's chosen graphics.
 - **Exception: the private family archive (`/family/`, `worker/family-pages.js`)** has its own design on
   purpose (owner's choice): sleek black-and-white editorial look (system serif and sans fonts, hairline rules, small
   uppercase labels), light/dark to match the device, no terminal chrome. Its only colours are the four family-line
