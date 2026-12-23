@@ -160,6 +160,16 @@ export function splitDividends(div, now) {
   return { regular, special };
 }
 
+/* Daily bars can lag the quote (Yahoo posts a day's close late, and our copy can be 15 minutes old), so a chart could
+   end a day before the price above it. This ends the bars on the quote itself: same New York day, replace the last
+   bar; later day, add one. */
+export function endOnQuote(t, c, quote) {
+  if (!t.length || !(quote.price > 0) || !(quote.time > t[t.length - 1])) return [t, c];
+  const day = (s) => new Date(s * 1000).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const keep = day(t[t.length - 1]) === day(quote.time) ? -1 : undefined;
+  return [[...t.slice(0, keep), quote.time], [...c.slice(0, keep), quote.price]];
+}
+
 export async function partPrice(sym) {
   const [d1, d5, y5, spx, news] = await Promise.allSettled([
     // the S&P 500's 5-year series only feeds beta, so one copy a few hours old is fine for every ticker
@@ -168,7 +178,8 @@ export async function partPrice(sym) {
   ]);
   if (d1.status !== "fulfilled") throw new Error(`price unavailable: ${d1.reason && d1.reason.message}`);
   const quote = quoteOf(d1.value, y5.status === "fulfilled" ? y5.value.days : []);
-  const pack = (t, c, step = 1) => ({ t: t.filter((_, k) => k % step === 0), c: c.filter((_, k) => k % step === 0).map((x) => r(x, 3)) });
+  // every step-th point, counted back from the newest so the last one is always kept
+  const pack = (t, c, step = 1) => { const on = (_, k) => (t.length - 1 - k) % step === 0; return { t: t.filter(on), c: c.filter(on).map((x) => r(x, 3)) }; };
   const charts = { "1D": pack(d1.value.t, d1.value.c) };
   if (d5.status === "fulfilled") charts["5D"] = pack(d5.value.t, d5.value.c);
   const stats = { hi52: quote.hi52, lo52: quote.lo52, divYield: 0, avgVol3m: null, beta: null };
@@ -177,9 +188,10 @@ export async function partPrice(sym) {
     const { t, c, v, div } = y5.value;
     const now = Date.now() / 1000;
     const yearStart = Date.UTC(new Date().getUTCFullYear(), 0, 1) / 1000;
-    for (const [key, days] of [["1M", 31], ["6M", 183], ["1Y", 366]]) charts[key] = pack(...sliceSince(t, c, now - days * 86400));
-    charts.YTD = pack(...sliceSince(t, c, yearStart));
-    charts["5Y"] = pack(t, c, 5);
+    const [ct, cc] = endOnQuote(t, c, quote);
+    for (const [key, days] of [["1M", 31], ["6M", 183], ["1Y", 366]]) charts[key] = pack(...sliceSince(ct, cc, now - days * 86400));
+    charts.YTD = pack(...sliceSince(ct, cc, yearStart));
+    charts["5Y"] = pack(ct, cc, 5);
     const px = quote.price;
     const k0 = t.findIndex((x) => x >= yearStart);
     const priorClose = k0 > 0 ? c[k0 - 1] : null;

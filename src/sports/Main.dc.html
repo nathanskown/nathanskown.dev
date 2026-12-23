@@ -167,6 +167,13 @@
 <sc-if value="{{B.more}}" hint-placeholder-val="{{false}}"><button type="button" class="s-tab" style="margin-top: 10px" onClick="{{B.showAll}}">{{B.moreLabel}}</button></sc-if>
 </div>
 </section>
+<!-- phones: the digest banner follows the first league, so the first game comes sooner -->
+<sc-if value="{{B.digest}}" hint-placeholder-val="{{false}}">
+<aside class="s-digest is-phone" aria-label="Email sign-up">
+<p><strong>Detroit + MSU Morning Digest</strong><span> A free sports email at 5:15 AM Central, every day.</span></p>
+<a href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest." aria-label="Subscribe to the Detroit + MSU Morning Digest by email">Subscribe</a>
+</aside>
+</sc-if>
 </sc-for>
 <p class="s-note" style="margin: 0">"House" is this site's own model: a win chance, not a pick. How it has done so far: <a href="/under-the-hood/">Under the Hood</a> · <a href="/sports/track-record/">Track record</a></p>
 </div>
@@ -489,6 +496,7 @@ class Component extends DCLogic {
     // leagues with games first (live ones ahead of the rest); empty leagues, which keep their next-game note, move below
     boards.forEach(function (B, i) { B._i = i; B._has = B.games && B.games.length ? 1 : 0; B._live = B.games && B.games.some(function (g) { return g.live; }) ? 1 : 0; });
     boards.sort(function (x, y) { return (y._has - x._has) || (y._live - x._live) || (x._i - y._i); });
+    if (all && boards.length && document.documentElement.classList.contains('modern')) boards[0].digest = true;
     if (all && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
 
     // power ratings sidebar

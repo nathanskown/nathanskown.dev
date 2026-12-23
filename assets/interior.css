@@ -882,6 +882,8 @@ html.modern .hero button.seat[aria-pressed=true]{background:var(--ink);color:var
 html.modern .hero button.seat i{box-shadow:none;width:9px;height:9px}
 html.modern .hero .illustration g{transition:translate .4s var(--ease),opacity .4s var(--ease)}
 html.modern .hero .illustration g.dim-ring{opacity:.38}
+html.modern[data-home=dark] .hero .illustration g.dim-ring{opacity:.7}
+html.modern[data-home=dark] .hero .illustration g.chosen{stroke-width:2.2}
 html.modern .hero .illustration g.chosen{translate:var(--shift);stroke-width:1.5}
 html.modern .roles{grid-column:1/-1!important;grid-row:5;display:grid;background:var(--sheet);border:1px solid var(--edge);border-radius:16px}
 html.modern .roles article{grid-area:1/1;align-content:start;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px 48px;padding:32px;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s}
@@ -1272,7 +1274,9 @@ html.modern .s-digest{display:flex;align-items:center;justify-content:space-betw
 html.modern body .t .s-digest p{margin:0;color:var(--sub);font-size:var(--fs-sm);line-height:var(--lh-body)}
 html.modern body .t .s-digest strong{font-weight:600;color:var(--ink)}
 html.modern body .t .s-digest a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:760px){html.modern .s-digest{padding:0 12px;margin:0 0 4px}html.modern main .s-lead{padding:8px 0 8px!important}html.modern .s-digest p span{display:none}}
+html.modern .s-digest.is-phone{display:none}
+@media(max-width:760px){html.modern .s-digest{padding:0 12px;margin:0}html.modern main .s-lead{padding:8px 0 4px!important}html.modern .s-digest p span{display:none}html.modern #digest{display:none}html.modern .s-digest.is-phone{display:flex}
+html.modern body #main .s-lead h1{font-size:var(--fs-num)!important}html.modern .s-lead .meta{margin-top:4px}html.modern body .t .s-tools{padding:0}html.modern .s-lead sports-orbit{height:120px}}
 html.modern .t-tag:empty{display:none}
 
 /* Hover, focus and highlight states keep 4.5:1. Never black text on a rust fill. */

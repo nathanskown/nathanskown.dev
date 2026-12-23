@@ -837,6 +837,8 @@ class Component extends DCLogic {
       : Q.liveChecking ? 'Checking for a live quote… showing the nightly file, as of ' + when
       : Q.liveFailed ? 'Live quote unavailable, showing the nightly file as of ' + when
       : 'As of ' + when + ' · delayed';
+    // the day of the last point drawn, so the line can't be read as ending on another day than it does
+    var endText = document.documentElement.classList.contains('modern') && cur !== '1D' && ts.length ? ' · through ' + new Date(ts[ts.length - 1] * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) : '';
     var labels = { '1D': sessionWord, '5D': 'past 5 days', '1M': 'past month', '6M': 'past 6 months', 'YTD': 'year to date', '1Y': 'past year', '5Y': 'past 5 years' };
     return Object.assign(base, {
       sym: Q.sym, name: Q.name, irHref: 'IR.dc.html?sym=' + encodeURIComponent(Q.sym), tearHref: 'IR.dc.html?print=1&sym=' + encodeURIComponent(Q.sym), subline: [isIndex ? 'Index' : Q.exch, Q.sector].filter(Boolean).join(' · '),
@@ -846,7 +848,7 @@ class Component extends DCLogic {
       priceText: money(q.price), trendColor: up ? UP : DN, trendFill: up ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)',
       trendArrow: dChg === null ? '' : up ? '▲' : '▼', chgText: dChg === null ? '—' : (up ? '+' : '−') + (isIndex ? '' : '$') + F.n(Math.abs(dChg), 2), pctText: F.pct(dChg !== null ? dChg / dPrev * 100 : null),
       rangeLabel: sessionWord,
-      rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] : '', rangeColor: rUp ? UP : DN, rangeFill: document.documentElement.classList.contains('modern') ? 'none' : rUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)', asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
+      rangeChgText: vals.length > 1 ? (rUp ? '▲ +' : '▼ −') + F.n(Math.abs(chg / first * 100), 2) + '% ' + labels[cur] + endText : '', rangeColor: rUp ? UP : DN, rangeFill: document.documentElement.classList.contains('modern') ? 'none' : rUp ? 'rgba(74,222,128,0.10)' : 'rgba(255,95,86,0.10)', asOf: asOfText + ((Q.partial || []).length ? ' · ' + Q.partial.join(' and ') + ' unavailable right now' : ''),
       plotValues: document.documentElement.classList.contains('modern') ? JSON.stringify([ts, vals, 2, isIndex ? '' : '$']) : '',
       ranges: ranges, linePath: line, areaPath: line + ' L800,260 L0,260 Z', xLabels: xLabels,
       yMax: F.n(mx, 2), yMid: F.n((mx + mn) / 2, 2), yMin: F.n(mn, 2), stats: stats,

@@ -77,7 +77,8 @@ html.modern :is(#masthead>a[aria-label],#portfolio .mark) svg{width:34px;height:
 #section-bar button .icon{transition:transform .16s}
 #section-bar button[aria-expanded=true] .icon{transform:rotate(180deg)}
 #section-more{position:relative}
-#section-more-links{display:none}
+#section-more-links{display:none;max-height:70vh;overflow:auto}
+#section-more[hidden]{display:none}
 #section-more button[aria-expanded=true]+#section-more-links{display:block;position:absolute;right:0;top:calc(100% + 8px);min-width:200px;padding:8px;background:var(--sheet);border:1px solid var(--edge);border-radius:16px;box-shadow:0 12px 32px #0000001a}
 #section-more-links a{padding:0 12px;border-radius:8px}
 #section-more-links a:hover{background:var(--wash)}
@@ -113,7 +114,7 @@ html.modern #appearance summary:focus-visible{border-radius:999px}
  #section-bar{display:block;padding:12px 0 0}
  #section-bar .find{width:100%}
  #section-bar nav{gap:12px;margin-top:4px}
- #section-bar .pages{display:flex;flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent)}
+ #section-bar .pages{display:flex;flex:1;justify-content:flex-start;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
  #section-bar .pages::-webkit-scrollbar{display:none}
  #section-bar .pages a{flex:none}
  #section-bar .pages{gap:24px}

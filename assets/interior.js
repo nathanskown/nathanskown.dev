@@ -46,27 +46,31 @@
     el.id='section-bar';
     el.innerHTML=(label?'<div role="search" aria-label="Search '+{finance:'markets',sports:'sports'}[section]+'"><label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label></div>':'')+
       '<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages"><div class="pages">'+main.map(link).join('')+'</div>'+
-      (rest.length?'<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div>':'')+'</nav>';
+      '<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div></nav>';
     after.after(el);
     const more=el.querySelector('button');
     const open=v=>more.setAttribute('aria-expanded',String(v));
-    if(more){
-      more.onclick=()=>open(more.getAttribute('aria-expanded')!=='true');
-      el.onkeydown=e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){open(false);more.focus();}};
-      for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!more.parentNode.contains(e.target))open(false);});
-    }
-    // On a phone the pages scroll sideways: keep the current one in view, and fade an edge only when more is hidden there.
-    const on=el.querySelector('[aria-current]'), nav=el.querySelector('.pages');
-    const centre=()=>{
-      if(!on) return;
-      const r=on.getBoundingClientRect(), n=nav.getBoundingClientRect();
-      nav.scrollLeft+=r.left-n.left-(n.width-r.width)/2;
+    more.onclick=()=>open(more.getAttribute('aria-expanded')!=='true');
+    el.onkeydown=e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){open(false);more.focus();}};
+    for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!more.parentNode.contains(e.target))open(false);});
+    // On a phone, tabs that don't fit whole move into More. The current page always keeps its tab.
+    const nav=el.querySelector('.pages'), box=el.querySelector('#section-more'), menu=box.lastChild, tabs=[...nav.children];
+    const fit=()=>{
+      nav.append(...tabs);
+      box.hidden=!rest.length;
+      if(getComputedStyle(nav).display==='contents') return;
+      const over=()=>nav.scrollWidth>nav.clientWidth;
+      if(over()) box.hidden=false;
+      while(over()){
+        const last=[...nav.children].reverse().find(a=>!a.hasAttribute('aria-current'));
+        if(!last) break;
+        menu.prepend(last);
+      }
     };
-    centre();
-    document.fonts.ready.then(centre);
+    fit();
+    document.fonts.ready.then(fit);
     let width=innerWidth, wait;
-    addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(innerWidth!==width){width=innerWidth;centre();}},120);});
-    NSKN.edges(nav);
+    addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(innerWidth!==width){width=innerWidth;fit();}},120);});
   }
   const top=document.createElement('div');
   top.id='masthead';
