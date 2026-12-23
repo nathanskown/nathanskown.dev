@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-23T17:48:02+00:00",
+ "updated": "2026-12-23T18:33:13+00:00",
  "items": [
+  {
+   "at": "2026-12-23T18:32:36+00:00",
+   "msg": "Keep heading levels in order in the ownership explorer"
+  },
+  {
+   "at": "2026-12-23T18:32:35+00:00",
+   "msg": "Finish the approved visual features on the homepage, Markets and Sports"
+  },
   {
    "at": "2026-12-23T17:47:33+00:00",
    "msg": "Esc closes the search window in one press"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-23T08:35:20+00:00",
    "msg": "Keep WIP projects only under /wip/"
-  },
-  {
-   "at": "2026-12-23T08:01:29+00:00",
-   "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
-  },
-  {
-   "at": "2026-12-23T07:11:53+00:00",
-   "msg": "Zombie Tower: lighten the darkest floors on computers so the characters read"
   }
  ]
 }
