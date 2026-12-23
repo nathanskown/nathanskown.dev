@@ -465,3 +465,13 @@ test("earnings relay: only near dates, only calendar columns", async () => {
   assert.deepEqual(trimCalendar({ status: { rCode: 200 }, data: { asOf: null, rows: null } }).data.rows, null);
   assert.equal(trimCalendar({ message: "blocked" }), null);
 });
+
+test("one title and one address per league or month view", async () => {
+  const { variantMeta } = await import("../snapshot.js");
+  const at = (p) => variantMeta(new URL("https://nathanskown.dev" + p));
+  assert.equal(at("/sports/teams/?lg=nfl").full, "NFL teams · Nathan Skown");
+  assert.equal(at("/sports/teams/?lg=nfl").url, "https://nathanskown.dev/sports/teams/?lg=nfl");
+  assert.equal(at("/sports/model-history/?lg=ncaab").full, "College basketball model history · Nathan Skown");
+  assert.equal(at("/finance/notes/?m=2026-11").full, "Data notes, November 2026 · Nathan Skown");
+  for (const p of ["/sports/teams/", "/sports/teams/?lg=constructor", "/finance/notes/?m=2026-13", "/finance/notes/?m=\"><b>", "/sports/?lg=nfl"]) assert.equal(at(p), null);
+});

@@ -227,11 +227,30 @@ async function stockMeta(env, origin, page, sym) {
   return { name: `${name} (${sym})`, full: `${sym} ${label} · ${name} · NSKN`, desc: desc(`${name} (${sym})`), url: `https://nathanskown.dev/finance/${page}/?sym=${sym}` };
 }
 
+// Addresses that show one league or one month of a page: each gets its own title, description and canonical URL.
+export function variantMeta(url) {
+  const lg = url.searchParams.get("lg") || "", m = url.searchParams.get("m") || "", base = "https://nathanskown.dev" + url.pathname;
+  const what = Object.hasOwn(TEAM_WHAT, lg) ? TEAM_WHAT[lg] : "", What = what && what[0].toUpperCase() + what.slice(1);
+  if (what && url.pathname === "/sports/teams/") return { name: `${What} teams`, full: `${What} teams · Nathan Skown`, url: base + "?lg=" + lg,
+    desc: `Every ${what} team, with its record and house-model rating.` };
+  if (what && url.pathname === "/sports/model-history/") return { name: `${What} model history`, full: `${What} model history · Nathan Skown`, url: base + "?lg=" + lg,
+    desc: `How the ${what} house model improved: each ingredient added in turn and scored on seasons it never saw.` };
+  if (url.pathname === "/finance/notes/" && /^20\d\d-(0[1-9]|1[0-2])$/.test(m)) {
+    const month = new Date(m + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    return { name: `Data notes, ${month}`, full: `Data notes, ${month} · Nathan Skown`, url: base + "?m=" + m, desc: `The market data note for ${month}: what changed, with the source of every figure.` };
+  }
+  // the game and team pages with nothing chosen: their own address, since the design carries none
+  if (/^\/sports\/(game|team)\/$/.test(url.pathname)) return { url: base };
+  return null;
+}
+
 function sectionPage(resp, url, env, ctx) {
   const origin = url.origin, tq = teamQuery(url), gq = tq ? null : gameQuery(url), sq = stockQuery(url);
-  const meta = sq ? stockMeta(env, origin, sq[0], sq[1]).catch(() => null) : tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : gq ? gameMeta(origin, ctx, gq[0], gq[1]).catch(() => null) : null;
+  const meta = sq ? stockMeta(env, origin, sq[0], sq[1]).catch(() => null) : tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : gq ? gameMeta(origin, ctx, gq[0], gq[1]).catch(() => null) : variantMeta(url);
   const attr = (name, pick) => ({ async element(el) { const m = meta && await meta; if (m && pick(m)) el.setAttribute(name, pick(m)); } });
-  let rw = new HTMLRewriter();
+  let rw = new HTMLRewriter(), hasCanon = false;
+  // the print view of a company page is a copy of the page itself
+  if (url.searchParams.get("print") === "1") rw = rw.on("head", { element(el) { el.append('<meta name="robots" content="noindex">', { html: true }); } });
   if (meta) {
     rw = rw.on("title", { async element(el) { const m = await meta; if (m && m.full) el.setInnerContent(m.full); } })
       .on('meta[name="description"]', attr("content", (m) => m.desc))
@@ -239,7 +258,9 @@ function sectionPage(resp, url, env, ctx) {
       .on('meta[property="og:title"]', attr("content", (m) => m.full))
       .on('meta[property="og:url"]', attr("content", (m) => m.url))
       .on('script[type="application/ld+json"]', { async element(el) { const m = await meta; if (m && m.full) el.remove(); } })
-      .on("head", { async element(el) { const m = await meta; if (m) el.append(`<link rel="canonical" href="${esc(m.url)}">`, { html: true }); } })
+      // one canonical per page: change the page's own, or add one where the design has none (teams and games)
+      .on('link[rel="canonical"]', { async element(el) { const m = await meta; hasCanon = true; if (m) el.setAttribute("href", m.url); } })
+      .on("head", { element(el) { el.onEndTag(async (end) => { const m = await meta; if (m && !hasCanon) end.before(`<link rel="canonical" href="${esc(m.url)}">`, { html: true }); }); } })
       .on(".dc-pre h1", fill(async () => { const m = await meta; return m && m.name ? esc(m.name) : ""; }))
       .on(".dc-pre > p:first-of-type", fill(async () => { const m = await meta; return m && m.desc ? esc(m.desc) : ""; }));
   }
