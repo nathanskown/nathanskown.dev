@@ -13,11 +13,14 @@
   const once = {}, load = path => once[path] ||= get(path);
 
   // The certificate and the wall of owners are for the S&P 500 stock that moved most in the latest session.
-  const mover = () => load('finance/dashboard.json').then(d => {
-    const all = [...(d.movers?.gainers || []), ...(d.movers?.losers || [])].filter(m => m.sym && Number.isFinite(m.pct));
+  // The live list is used when it answers, because each move there is checked against the stock's own daily prices.
+  const checked = () => once.movers ||= fetch('/api/live?part=movers').then(r => r.ok ? r.json() : null).catch(() => null);
+  const mover = () => Promise.all([load('finance/dashboard.json'), checked()]).then(([d, L]) => {
+    const live = L?.movers?.gainers?.length || L?.movers?.losers?.length, from = live ? L.movers : d.movers || {}, at = live ? L.updated : d.updated;
+    const all = [...(from.gainers || []), ...(from.losers || [])].filter(m => m.sym && Number.isFinite(m.pct));
     all.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
     if (!all.length) throw new Error('no movers');
-    return {...all[0], day: d.session?.date, open: Date.parse(d.session?.closeAt) > Date.parse(d.updated) ? d.updated : ''};
+    return {...all[0], day: d.session?.date, open: Date.parse(d.session?.closeAt) > Date.parse(at) ? at : ''};
   });
   const league = async pick => {for (const lg of ['nfl', 'nhl', 'nba', 'mlb']) {const v = await pick(lg).catch(() => null); if (v) return v;} throw new Error('no league');};
   const LG = {nfl: 'NFL', nba: 'NBA', nhl: 'NHL', mlb: 'MLB', ncaaf: 'College football', ncaab: 'College basketball', ncaah: 'College hockey'};
@@ -45,7 +48,7 @@
       $('barsNum').innerHTML = '<b></b><span></span>';
       $('barsNum').firstChild.textContent = n(S.beats);
       $('barsNum').lastChild.textContent = ` of ${n(S.n)} S&P 500 reports beat the estimate in ${E.season.label}`;
-      $('barsNote').textContent = (E.bars?.length ? 'One bar per report: up beat, down missed. ' : '') + `Source: Nasdaq. Updated ${when(E.updated)}.`;
+      $('barsNote').textContent = (E.bars?.length ? 'One bar per report: up beat, down missed. ' : '') + (E.feed?.ok === false ? `Source: Nasdaq. Its feed isn’t answering, so results${E.feed.failedDates?.[0] ? ` from ${when(E.feed.failedDates[0] + 'T12:00:00Z', false)} on` : ''} may be missing.` : `Source: Nasdaq. Updated ${when(E.updated)}.`);
       if (E.bars?.length) paint(show, E.bars); else show.classList.add('no-art');
     },
     async macro(show) {

@@ -118,6 +118,7 @@
 <div class="ir-tc"><span class="ir-tv">{{b.v}}</span><span class="ir-tb" style="{{b.st}}"></span><span class="ir-tl">{{b.p}}</span><span class="ir-th ir-short">{{b.h}}</span><span class="ir-th ir-full">{{b.count}}</span></div>
 </sc-for>
 </div>
+<sc-if value="{{trendOver}}" hint-placeholder-val="{{ false }}"><p class="s-note ir-note">Bars above 100% can happen when lent shares or overlapping managers are counted twice.</p></sc-if>
 </div>
 </section>
 
@@ -192,6 +193,7 @@
 <div class="t-ph"><h2>Valuation and next event</h2><span class="dim">{{valSub}}</span></div>
 <div class="t-pb">
 <div class="ir-kv"><sc-for list="{{kv}}" as="k" hint-placeholder-count="6"><div><span class="dim">{{k.k}}</span><b>{{k.v}}</b></div></sc-for></div>
+<sc-if value="{{hasPeerNames}}" hint-placeholder-val="{{ false }}"><p class="s-note ir-note" style="margin-top: 10px">{{peerCap}} {{peerNames}}</p></sc-if>
 <sc-if value="{{hasPeers}}" hint-placeholder-val="{{ true }}">
 <div class="s-scroll" tabindex="0" style="margin-top: 10px"><table class="ir-tbl">
 <caption class="ir-cap">{{peerCap}}</caption>
@@ -406,7 +408,8 @@ class Component extends DCLogic {
     var peerRows = ((Q && Q.peerRows) || []).slice(0, 6).map(function (p) {
       return { sym: p.sym, cap: okNum(p.mcap, 1e6, 1e13) ? F.money(p.mcap, 1) : NA, pe: okNum(p.pe, 0.5, 500) ? F.n(p.pe, 1) + 'x' : NA, ytd: okNum(p.ytd, -100, 1000) ? F.pct(p.ytd, 1) : NA, y1: okNum(p.y1, -100, 2000) ? F.pct(p.y1, 1) : NA, yc: col(p.ytd || 0), oc: col(p.y1 || 0), st: p.me ? 'background: rgba(255,184,77,.10)' : '' };
     });
-    if (!peerRows.length && O.peers && O.peers.length) peerRows = O.peers.slice(0, 6).map(function (p) { return { sym: p, cap: '', pe: '', ytd: '', y1: '', yc: '', oc: '', st: '' }; });
+    /* no figures for these peers: name them in a line rather than print a table of blanks */
+    var peerNames = !peerRows.length && O.peers && O.peers.length ? O.peers.slice(0, 6).join(', ') + (O.peers.length > 6 ? ' and ' + (O.peers.length - 6) + ' more.' : '.') : '';
     /* SEC titles are in capitals: Yahoo's spelling of the same company reads better, else tidy the SEC one */
     var secName = O.name || S.hitName || sym, yName = Q && Q.quote && Q.quote.name || '', w1 = function (n) { return String(n).toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ')[0]; };
     var coLabel = yName && w1(yName) === w1(secName) ? F.cleanName(yName) : F.firm(secName);
@@ -417,25 +420,25 @@ class Component extends DCLogic {
       hasDeal: !!dealText, dealText: dealText, dealNote: deal && deal.date > O.period ? 'Holdings below are from before the announcement.' : '', dealHref: deal ? deal.url : '#',
       canExpand: rows.length > 10, expanded: String(allTop), topBtn: allTop ? 'Show the 10 largest' : 'Show all ' + rows.length, toggleTop: function () { self.setState({ allTop: !allTop }); },
       fivesNote: exited ? exited + (exited === 1 ? ' older filing is' : ' older filings are') + ' left out: the ' + qtr(O.period) + ' 13F no longer shows that holder above 5%.' : '',
-      peerCap: !(Q && Q.peerRows && Q.peerRows.length) ? 'The sector stocks the call list above is built from.' : 'Business peers, chosen by hand. The call list above uses ' + (O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'the stocks in the same SEC ' + O.peerBasis + ' closest in market cap.' : O.peerBasis === 'size' ? 'the sector stocks closest in market cap.' : 'the most widely held stocks in the sector.'),
+      peerCap: !(Q && Q.peerRows && Q.peerRows.length) ? 'The call list above is built from these stocks:' : 'Business peers, chosen by hand. The call list above uses ' + (O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'the stocks in the same SEC ' + O.peerBasis + ' closest in market cap.' : O.peerBasis === 'size' ? 'the sector stocks closest in market cap.' : 'the most widely held stocks in the sector.'),
       sym: sym, nameClass: coLabel.length > 35 ? "ir-long" : "ir-company", name: coLabel, period: qtr(O.period), quoteHref: 'Main.dc.html?sym=' + encodeURIComponent(sym),
       subline: [sector, idxNames.length ? idxNames[0] : '', mcap ? F.money(mcap, 1) + ' market cap' : ''].filter(Boolean).join(' · '),
       print: function () { window.print(); },
       register: wall, registerAlt: wall ? 'Wall of blocks sized by ownership. The largest holder is ' + F.firm(own[0].n) + ' with ' + F.n(own[0].pct, 1) + '% of shares. The full list is in the table below.' : '', registerNote: 'Block size is the share of the company held on ' + F.day(O.period + 'T12:00:00Z') + '. Source: 13F filings, SEC.',
-      tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, MAXI), readText: (instOver ? '13F holdings add up past 100% because lent shares and some managers are reported twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
+      tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, MAXI), readText: (dealText ? 'A merger agreement is pending. Shares often move from long-term holders to merger-focused funds after a deal is announced; the holdings here ' + (deal.date > O.period ? 'are from before the announcement. ' : 'may already show that. ') : '') + (instOver ? '13F holdings add up past 100%, which can happen when lent shares or overlapping managers are counted twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
       hasFlow: hasFlow, flowRows: flowRows, flowNote: flowNote, flowSub: qtr(O.prior) + ' → ' + qtr(O.period),
-      trend: trendC, trendAria: 'Institutional ownership by quarter: ' + trend.map(function (t) { return qtr(t.p) + ' ' + (t.inst === null ? 'n/a' : t.inst + '%'); }).join(', '),
+      trend: trendC, trendOver: trend.some(function (t) { return t.inst > 100; }), trendAria: 'Institutional ownership by quarter: ' + trend.map(function (t) { return qtr(t.p) + ' ' + (t.inst === null ? 'n/a' : t.inst + '%'); }).join(', '),
       top: shownTop, topPrinted: Math.min(10, rows.length), topSub: 'Grouped by firm · ' + shownTop.length + ' largest · valued at the ' + F.day(endDay) + ' price', hasStyleMix: styleMix.length > 0, styleMix: styleMix, styleNote: styleNote, moverNote: moverNote,
       buyers: (O.buyers || []).map(mv), sellers: (O.sellers || []).map(mv),
       hasPassive: pasTrend.length > 0 || families.length > 0, pasTrend: pasTrend, hasFamilies: families.length > 0, families: families, pasNote: pasNote, pasSub: pasSub,
-      hasTargets: tg.length > 0, targets: tg.map(function (g) { return { n: F.firm(g.n), k: 'owns ' + g.peers + ' of ' + g.of + ' peers' }; }),
-      tgtSub: O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'Same-industry peers closest in size' : (sector ? sector + ' peers' : 'Sector peers') + (O.peerBasis === 'size' ? ' closest in size' : ''),
-      tgtNote: tg.length ? (tg.some(function (g) { return !!g.style; }) ?
+      hasTargets: !dealText && tg.length > 0, targets: tg.map(function (g) { return { n: F.firm(g.n), k: 'owns ' + g.peers + ' of ' + g.of + ' peers' }; }),
+      tgtSub: dealText ? 'Paused while a merger is pending' : O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'Same-industry peers closest in size' : (sector ? sector + ' peers' : 'Sector peers') + (O.peerBasis === 'size' ? ' closest in size' : ''),
+      tgtNote: dealText ? 'No call list while a merger is pending. With a deal agreed, most new buyers are trading on whether it closes, so a list of long-term investors to pitch would mislead. The list returns if the deal ends.' : tg.length ? (tg.some(function (g) { return !!g.style; }) ?
         'Stock-picking managers with $1M+ positions in many of the ' + (O.peerBasis === 'industry' || O.peerBasis === 'industry group' ? 'stocks in ' + sym + '\u2019s own SEC ' + O.peerBasis + ' closest to it in market cap' : O.peerBasis === 'size' ? (sector || 'sector') + ' stocks closest to ' + sym + ' in market cap' : 'most widely held ' + (sector || 'sector') + ' stocks') + ' but none of ' + sym + ', ranked by how many of those peers they own and how much money they have in them. Index funds, market makers, trading desks, quant books, banks, pensions and wealth platforms are left out. They already like the sector, so they are the natural first calls for an investor-relations program.' :
         'Managers with $1M+ positions in many of the most widely held ' + (sector || 'sector') + ' stocks but none of ' + sym + '; index funds, market makers and broker-dealers left out. A sharper list that leaves out trading desks and wealth platforms arrives with the next 13F rebuild.') :
         (O.peers ? 'No manager holds enough of the sector peers without owning ' + sym + '.' : 'No call list for ' + sym + ' yet. The list compares a stock with at least five others in its sector, and the current build has no peer group for it.'),
       insLine: insLine, insRows: insRows, fives: fives, noFives: !fives.length,
-      kv: kv, peers: peerRows, hasPeers: peerRows.length > 0, valSub: Q && Q.quote && Q.quote.time ? 'Price: ' + (F.sess(Q.quote.time, true) || 'delayed ~15 min') + ', ' + F.day(Q.quote.time) + ' ' + F.time(Q.quote.time) + ' ' + window.TZL : (Q && Q.updated ? 'Prices ' + F.day(Q.updated) : ''),
+      kv: kv, peers: peerRows, hasPeers: peerRows.length > 0, hasPeerNames: !!peerNames && !dealText, peerNames: peerNames, valSub: Q && Q.quote && Q.quote.time ? 'Price: ' + (F.sess(Q.quote.time, true) || 'delayed ~15 min') + ', ' + F.day(Q.quote.time) + ' ' + F.time(Q.quote.time) + ' ' + window.TZL : (Q && Q.updated ? 'Prices ' + F.day(Q.updated) : ''),
       built: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     });
   }

@@ -190,6 +190,7 @@ CFA Level II study pages, public but not in the main menu (`noindex` until the o
 **Never show betting lines or anything worked out from them** (owner's rule, Dec 23, 2026): no lines, totals, market-implied
 chances, over/under inputs, closing-price comparisons, units or returns, on any page. Win chances, margins, totals and ranges
 from the house model are fine. The pipeline may still keep closing prices internally; pages must not load or mention them.
+They live in unserved files (`_*` under `data/sports/`, `model/lines_*`; see `.assetsignore`), and `tools/validate_data.py` holds back a public file that has them.
 
 ## Shipping
 - Never push, merge or deploy without the owner's explicit "yes" for that specific change. Use `/ship`.

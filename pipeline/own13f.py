@@ -31,7 +31,7 @@ from . import share_units as su
 from . import src_sec as sec
 from .net import CONFIG, DATA, attempt, get, now_iso, post_json, r, read, record, write
 
-VERSION = 17          # bump when this logic changes so the next push rebuilds ownership
+VERSION = 18          # bump when this logic changes so the next push rebuilds ownership
 MIN_HOLDERS = 30     # a security needs this many 13F holders to get a page
 FIGI_KEY = os.environ.get("OPENFIGI_KEY", "").strip()
 
@@ -247,7 +247,9 @@ def manager_group(raw):
 # "who to call" list. Order matters: the first rule that matches wins.
 # index-heavy families beyond config's four, including the sponsors of rules-based ETFs
 EXTRA_INDEX = ["CHARLES SCHWAB INVESTMENT MANAGEMENT", "LEGAL & GENERAL", "SSGA", "NORTHERN TRUST", "RHUMBLINE",
-               "FIRST TRUST ADVISORS", "VAN ECK ASSOCIATES", "MIRAE ASSET GLOBAL ETFS"]
+               "FIRST TRUST ADVISORS", "VAN ECK ASSOCIATES", "MIRAE ASSET GLOBAL ETFS", "RAFFERTY ASSET", "PROFUND ADVISORS",
+               "TIDAL INVESTMENTS", "NEOS INVESTMENT", "VEST FINANCIAL", "ALPS ADVISORS", "EXCHANGE TRADED CONCEPTS", "VIDENT ADVISORY",
+               "INSPIRE INVESTING", "EMPIRICAL FINANCE"]
 STYLE_INDEX, STYLE_ACTIVE, STYLE_HEDGE = "Index", "Active manager", "Hedge fund / quant"
 STYLE_TRADING, STYLE_BANK, STYLE_WEALTH = "Trading desk", "Bank / broker", "Wealth / advisor"
 STYLE_PENSION, STYLE_INSURER = "Pension / sovereign", "Insurer"
@@ -273,7 +275,7 @@ _HEDGE = ["TWO SIGMA", "RENAISSANCE TECHNOLOGIES", "D. E. SHAW", "D.E. SHAW", "D
           "PERSHING SQUARE", "STARBOARD", "JANA PARTNERS", "TRIAN", "THIRD POINT", "ADAGE CAPITAL", "CITADEL"]
 _ACTIVE = ["FIDELITY", "FMR", "CAPITAL GROUP", "CAPITAL RESEARCH", "CAPITAL WORLD", "CAPITAL INTERNATIONAL", "T. ROWE", "PRICE T ROWE",
            "WELLINGTON", "INVESCO", "FRANKLIN", "NUVEEN", "AMUNDI", "MFS", "JANUS", "PUTNAM", "ALLIANCEBERNSTEIN", "LORD ABBETT",
-           "NEUBERGER", "FEDERATED HERMES", "COLUMBIA", "PGIM", "PRINCIPAL", "VICTORY CAPITAL", "AMERICAN CENTURY", "DIMENSIONAL",
+           "NEUBERGER", "FEDERATED HERMES", "COLUMBIA", "PGIM", "PRINCIPAL", "VICTORY CAPITAL", "AMERICAN CENTURY",
            "BERKSHIRE HATHAWAY", "DODGE & COX", "HARRIS ASSOCIATES", "BAILLIE GIFFORD", "JENNISON", "LOOMIS", "ARTISAN", "BROWN ADVISORY",
            "WILLIAM BLAIR", "MANNING & NAPIER", "GAMCO", "ROYCE", "SCHRODER", "ABERDEEN", "ALLSPRING", "GOLDMAN SACHS ASSET",
            "J.P. MORGAN ASSET", "MORGAN STANLEY INVESTMENT", "BLACKROCK ACTIVE"]
@@ -294,9 +296,15 @@ STYLE_TABLE = {
     STYLE_HEDGE: ["VOLORIDGE", "MOORE CAPITAL MANAGEMENT", "TUDOR INVESTMENT", "CAXTON", "ALYESKA", "TWIN TREE", "CAPITAL FUND MANAGEMENT",
                   "QUADRATURE", "WALLEYE", "WOODLINE", "LMR PARTNERS", "HUDSON BAY CAPITAL", "BOOTHBAY", "SABA CAPITAL", "ALGERT",
                   "POLAR ASSET MANAGEMENT", "CASTLEKNIGHT", "RUBRIC CAPITAL", "NANTAHALA", "GOTHAM ASSET MANAGEMENT", "SCULPTOR",
-                  "GRAHAM CAPITAL MANAGEMENT", "ENGINEERS GATE", "WEISS ASSET", "FARALLON", "DAVIDSON KEMPNER", "MAN GROUP"],
+                  "GRAHAM CAPITAL MANAGEMENT", "ENGINEERS GATE", "WEISS ASSET", "FARALLON", "DAVIDSON KEMPNER", "MAN GROUP",
+                  # rules-based managers and hedge funds that read like stock pickers by name
+                  "DIMENSIONAL", "BRIDGEWAY CAPITAL", "HOLOCENE", "ASSENAGON", "LSV ASSET", "INTECH INVESTMENT", "PANAGORA", "JACOBS LEVY",
+                  "MARTINGALE ASSET", "NEW AGE ALPHA", "CAPSTONE INVESTMENT", "CAPITOLIS", "INTERVAL PARTNERS", "PRANA CAPITAL",
+                  "AVENTAIL CAPITAL", "QUINN OPPORTUNITY", "GRANTHAM MAYO", "GRANTHAM  MAYO"],
+    STYLE_PENSION: ["KLP KAPITALFORVALTNING", "APG ASSET", "MN SERVICES", "ANDRA AP", "AUSTRALIANSUPER", "UNISUPER", "UNITED SUPER",
+                    "KOREA INVESTMENT CORP", "SOUTH DAKOTA INVESTMENT COUNCIL", "BRITISH COLUMBIA INVESTMENT", "ENSIGN PEAK"],
     STYLE_WEALTH: ["PARK AVENUE SECURITIES", "PRINCIPAL SECURITIES", "FOUNDATIONS INVESTMENT ADVISORS", "BESSEMER GROUP",
-                   "NORTHWESTERN MUTUAL WEALTH", "EMPOWERED FUNDS"],
+                   "NORTHWESTERN MUTUAL WEALTH", "EMPOWERED FUNDS", "IEQ CAPITAL", "CHEVY CHASE TRUST", "ADVISORS ASSET MANAGEMENT"],
     STYLE_BANK: ["SCOTIA CAPITAL", "STONEX", "WEDBUSH", "SBI SECURITIES", "CANTOR FITZGERALD", "CLEAR STREET", "MAREX",
                  "FEDERATION DES CAISSES DESJARDINS"],
 }
@@ -419,6 +427,17 @@ def size_peers(sym, sector_syms, mcap, n=25):
     sized = [s for s in others if (mcap.get(s) or 0) > 0]
     sized.sort(key=lambda s: (abs(math.log(mcap[s] / me)), s))
     return sized[:n]
+
+
+def one_class(syms, cik_of, held, own=None):
+    """syms with one ticker per company (the most widely held class), leaving out company `own` altogether."""
+    top = {}
+    for s in syms:
+        c = cik_of.get(s) or s
+        if c != own and (c not in top or (held.get(s, 0), s) > (held.get(top[c], 0), top[c])):
+            top[c] = s
+    keep = set(top.values())
+    return [s for s in syms if s in keep]
 
 
 PEER_MIN = 8   # an industry group needs at least this many other stocks before it replaces the broad sector
@@ -607,6 +626,10 @@ def build(max_sets=9, force=False):
     sectors = dict((read("members.json", {}) or {}).get("sectors") or {})
     index_sectors = len(sectors)
     sic = attempt("SEC industry codes", sec.industry_codes, default={}) or {}
+    # The quarterly set keeps the code a company had when it last reported; its own filing page has today's. That matters
+    # for companies outside the index lists, whose sector and peers both come from the code.
+    now_codes = attempt("SEC current industry codes", sec.current_codes, sorted({ciks[s2] for s2 in best if s2 not in sectors and s2 in ciks}), default={}) or {}
+    sic = {**sic, **now_codes}
     for s2 in best:   # companies outside the S&P 1500: the sector that fits their SEC industry code
         code = sic.get(ciks.get(s2))
         if s2 not in sectors and code and sec.sector_of(code):
@@ -799,9 +822,12 @@ def build(max_sets=9, force=False):
                                        for k, v in sm.most_common()]
                 sec_name = sectors.get(sym)
                 if sec_name:
-                    peers, basis = industry_peers(sym, sic_of, best, mcap)
+                    # one share class per company, and never the stock's own other class
+                    pool = one_class([s2 for s2 in best if s2 != sym], ciks, held_by_sym, ciks.get(sym))
+                    peers, basis = industry_peers(sym, sic_of, [sym] + pool, mcap)
                     if not peers:
-                        peers = size_peers(sym, [s2 for _, s2 in by_sector.get(sec_name, [])], mcap)
+                        ok = set(pool)
+                        peers = size_peers(sym, [s2 for _, s2 in by_sector.get(sec_name, []) if s2 in ok], mcap)
                         basis = "size" if mcap.get(sym) else "breadth"
                     out["sector"] = sec_name
                     out["peers"] = peers

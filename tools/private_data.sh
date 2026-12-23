@@ -14,7 +14,8 @@ DIR="${PRIVATE_DATA_DIR:-$ROOT/../private-data}"
 REPO="nathanskown/nathanskown.dev-data"
 # the same list as .gitignore's private block; keep the two in step
 PATHS=(data/sports/odds data/sports/lab data/sports/history data/sports/status-lab.json
-       "data/sports/track/_*" "data/sports/model/_games_*" "data/sports/model/_sched_*")
+       "data/sports/track/_*" "data/sports/model/_games_*" "data/sports/model/_sched_*"
+       "data/sports/model/_totals_line_*" data/sports/model/_tuned_market.json "data/sports/props/_book_*")
 
 ssh_setup() {
   if [ -n "${DATA_REPO_KEY:-}" ]; then

@@ -316,6 +316,50 @@ def test_holder_rules():
     check(sec.sector_of(7372) == "Information Technology" and sec.sector_of(6022) == "Financials" and sec.sector_of(6770) is None, "SIC codes map to sectors; shells get none")
 
 
+def test_one_class():
+    from pipeline import own13f as o
+    cik, held = {"GOOG": 1, "GOOGL": 1, "BRK-A": 2, "BRK-B": 2, "JPM": 3}, {"GOOG": 5, "GOOGL": 9, "BRK-A": 1, "BRK-B": 8, "JPM": 7}
+    check(o.one_class(list(cik), cik, held, 1) == ["BRK-B", "JPM"], "one share class per company, never the stock's own")
+    for n, want in (("Dimensional", o.STYLE_HEDGE), ("Holocene Advisors, LP", o.STYLE_HEDGE), ("Rafferty Asset Management, LLC", o.STYLE_INDEX),
+                    ("APG Asset Management N.V.", o.STYLE_PENSION), ("Grantham, Mayo, van Otterloo & Co. LLC", o.STYLE_HEDGE), ("Wellington", o.STYLE_ACTIVE), ("Royce & Associates LP", o.STYLE_ACTIVE)):
+        check(o.holder_style(n, [500, 1e9, 0]) == want, f"{n} is {want}")
+
+
+def test_no_betting_fields():
+    """What pages load holds nothing worked out from betting prices; the private copy keeps it."""
+    from unittest.mock import patch
+    import validate_data as v
+    from pipeline.sports import nflprops
+    kept = {}
+    board = {"updated": "x", "book": {"roi": 1}, "kalshiEdges": [1], "kalshiRecord": {}, "backtest": {"totals": {"mae": 10, "lineMae": 9, "ou": [1, 2]}},
+             "props": [{"player": "A", "market": "rec_yds", "espn": "1", "median": 5, "kalshi": {"p": .5}}]}
+    with patch.object(nflprops, "write", lambda n, o: kept.update({n: o})):
+        out = nflprops.public_board(board)
+    c = v.Checks()
+    v.no_betting(out, c, "t")
+    check(not c.fails and out["props"][0]["median"] == 5 and out["backtest"]["totals"] == {"mae": 10}, "the public board has no betting fields")
+    check(kept["props/_book_nfl.json"]["kalshi"][0]["p"] == .5, "the private copy keeps them")
+    c = v.Checks()
+    v.no_betting(board, c, "t")
+    check(bool(c.fails), "a public file with betting fields is held back")
+    root = Path(__file__).resolve().parent.parent
+    keep, sync = (root / ".gitignore").read_text(), (root / "tools/private_data.sh").read_text()
+    for p in ("model/_totals_line_*", "model/_tuned_market.json", "props/_book_*", "track/_*"):
+        check(f"data/sports/{p}" in keep and f"data/sports/{p}" in sync, f"{p} is kept out of the public repo and saved to the private one")
+
+
+def test_releases_landed():
+    from pipeline import jobs
+    cal = [{"name": "GDP", "date": "2026-12-23", "at": "2026-12-23T08:30:00-05:00", "et": "8:30"}]
+    sid = jobs.RELEASE_SERIES["GDP"][0]
+    now = datetime.fromisoformat("2026-12-23T09:00:00-05:00")
+    prev = {"releaseBase": {"2026-12-23|GDP": {s: "2026-07-01|2.1" for s in jobs.RELEASE_SERIES["GDP"]}}}
+    got = lambda v: jobs.releases_today(cal, {s: v for s in jobs.RELEASE_SERIES["GDP"]}, prev, now)[0][0]["landed"]  # noqa: E731
+    check(got("2026-07-01|2.3") and not got("2026-07-01|2.1"), "a revised figure for the same quarter counts as landed")
+    old = {"releaseBase": {"2026-12-23|GDP": {s: "2026-07-01" for s in jobs.RELEASE_SERIES["GDP"]}}}
+    check(not jobs.releases_today(cal, {s: "2026-07-01|2.1" for s in jobs.RELEASE_SERIES["GDP"]}, old, now)[0][0]["landed"], "an older baseline without the figure still works")
+
+
 def test_industry_peers():
     """The call list compares a stock with its own SEC industry first, then its major group, then the broad sector."""
     from pipeline import own13f as o
@@ -373,6 +417,12 @@ def test_estimated_dates():
     check("XOM" not in out, "only S&P 500 members are estimated")
     check(not jobs.estimated_dates([], {"2025-12-01": [1]}, sp, {}, cik_of, {}, date(2026, 12, 23), date(2027, 2, 21)), "an estimate already past is dropped")
 
+    two = {"2026-01-12": [1], "2026-01-13": [2], "2026-02-23": [1]}
+    out = {x["sym"]: x["date"] for x in jobs.estimated_dates([], two, sp, {}, cik_of, {}, date(2026, 12, 23), date(2027, 3, 1))}
+    check(out == {"STZ": "2027-02-22", "JPM": "2027-01-12"}, "a January preview gives way to the full report; a bank's early report stays")
+    one = {x["sym"]: x["date"] for x in jobs.estimated_dates([], two, sp, {}, cik_of, {}, date(2026, 12, 23), date(2027, 1, 31))}
+    check(one == {"JPM": "2027-01-12"}, "a preview date is not shown even when the full report is past the window")
+
     asked = []
     store = {"2025-12-24": [9], "2025-11-01": [8]}
     jobs.last_year_filings(store, date(2026, 12, 23), lambda d: asked.append(d) or {7: "acc"}, date(2027, 1, 2), cap=3)
@@ -409,6 +459,11 @@ def test_pending_deal():
     check(sec.pending_deal(live, "2026-12-23")["filingDate"] == "2026-12-09", "an announced merger is found")
     check(sec.pending_deal(old, "2026-12-23") is None, "an ordinary agreement is not a merger")
     check(sec.pending_deal([f("8-K", "2027-01-05", "1.02")] + live, "2027-01-06") is None, "a merger called off is over")
+    meeting = [f("DEFA14A", "2026-06-05"), f("8-K", "2026-06-05", "1.01,9.01"), dict(f("DEF 14A", "2026-04-24"), reportDate="2026-06-05")]
+    held = live + [dict(f("DEF 14A", "2026-10-13"), reportDate="2026-11-13")]
+    check(sec.pending_deal(held, "2026-12-23")["filingDate"] == "2026-12-09", "a meeting already held doesn't hide a merger")
+    check(sec.pending_deal(meeting, "2026-07-01") is None, "annual-meeting papers beside an ordinary agreement are not a merger")
+    check(sec.pending_deal(live, "2027-08-01") is None, "200 days on with no merger proxy, soliciting papers stop counting")
     check(sec.deal_cash("for $267.35 per share in cash. About $14.5 billion") == 267.35, "the cash price is read")
     check(sec.deal_cash("$20.00 per share in cash, raised to $21.00 per share in cash") is None, "two prices: say neither")
 
@@ -488,6 +543,6 @@ if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear):
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_no_betting_fields, test_releases_landed):
         t()
     print("all pipeline tests passed")

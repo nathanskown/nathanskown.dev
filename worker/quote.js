@@ -492,7 +492,8 @@ function exhibit99(html) {
 
 // The company's announced, unfinished merger, from its own filing list, or null. Same rule as pending_deal in
 // pipeline/src_sec.py: an 8-K with item 1.01 alone can be any contract, so it counts only with merger papers behind it
-// (a merger proxy or tender offer in the next 200 days, or soliciting material within 4 days).
+// (a merger proxy or tender offer in the next 200 days, or soliciting material within 4 days, unless the
+// shareholder meeting of an earlier proxy is still ahead or 200 days have passed with no merger proxy).
 const VOTE = /^(DEFM14A|PREM14A|DEFM14C|PREM14C|SC TO-T|SC 14D9)/;
 export function pendingDeal(filings, now) {
   const items = (f) => String(f.items || "").split(",").map((x) => x.trim());
@@ -501,7 +502,9 @@ export function pendingDeal(filings, now) {
   for (const f of news) {
     if (days(f.filingDate, now) > 540) return null;
     const gap = (x) => days(f.filingDate, x.filingDate);
-    if (!filings.some((x) => (VOTE.test(x.form) && gap(x) >= 0 && gap(x) <= 200) || (x.form === "DEFA14A" && gap(x) >= 0 && gap(x) <= 4))) continue;
+    const early = days(f.filingDate, now) <= 200 && !filings.some((x) => x.form === "DEF 14A" && gap(x) >= -120 && gap(x) <= 4
+      && (x.reportDate ? x.reportDate >= f.filingDate : gap(x) >= -45));   // a proxy's report date is its meeting day
+    if (!filings.some((x) => (VOTE.test(x.form) && gap(x) >= 0 && gap(x) <= 200) || (early && x.form === "DEFA14A" && gap(x) >= 0 && gap(x) <= 4))) continue;
     const over = filings.some((x) => gap(x) > 0 && ((x.form === "8-K" && items(x).some((i) => i === "1.02" || i === "2.01" || i === "5.01")) || /^(15-12|25)/.test(x.form)));
     return over ? null : f;
   }

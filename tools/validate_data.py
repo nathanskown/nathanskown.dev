@@ -299,7 +299,20 @@ def standings(d, c):
                 c.ok(w + l + extra == gp or not gp, f"{t.get('abbr')} {w}-{l} does not add to {gp} games")
 
 
+def no_betting(d, c, what):
+    """Public sports files hold nothing worked out from betting prices (CLAUDE.md, Betting lines)."""
+    bad = {"kalshi", "kalshiEdges", "kalshiRecord", "book", "closeMae", "maeLine", "lineMae", "marketAsOf"}
+
+    def walk(o):
+        if isinstance(o, dict):
+            return bad & o.keys() or next((x for x in map(walk, o.values()) if x), None)
+        return next((x for x in map(walk, o) if x), None) if isinstance(o, list) else None
+    found = walk(d)
+    c.ok(not found, f"{what} holds betting-derived fields: {sorted(found or [])}")
+
+
 def track(d, c):
+    no_betting(d, c, "track record")
     a = d.get("all") or {}
     if a.get("n"):
         c.ok(a.get("hits", 0) <= a.get("decided", a["n"]) <= a["n"], "track record counts do not tie")
@@ -465,6 +478,7 @@ def props_rows(d, c, label, hi):
 
 
 def nfl_props(d, c):
+    no_betting(d, c, "NFL projections")
     props_rows(d, c, "nfl", 700)   # yards, receptions, touchdowns
 
 
@@ -589,6 +603,9 @@ def changed():
 
 
 def main():
+    unknown = [a for a in sys.argv[1:] if a != "--all"]
+    if unknown:   # a mistyped flag must not fall through to the run that rewrites files
+        sys.exit(f"unknown option {unknown[0]}: use --all to check everything, or nothing to check changed files")
     audit = "--all" in sys.argv
     files = [str(p.relative_to(ROOT)) for p in DATA.rglob("*.json")] if audit else changed()
     log = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "checked": 0, "checks": 0, "held": []}

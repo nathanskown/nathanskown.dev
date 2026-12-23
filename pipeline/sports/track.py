@@ -290,11 +290,21 @@ def totals_score(rows):
     return out
 
 
+def hide_tuned_market():
+    """model/tuned.json is loaded by pages; its comparison with betting prices moves to an unserved file."""
+    t = read("model/tuned.json") or {}
+    found = {lg: v["market"] for lg, v in t.items() if isinstance(v, dict) and "market" in v}
+    if found:
+        write("model/_tuned_market.json", {**(read("model/_tuned_market.json") or {}), **found})
+        write("model/tuned.json", {lg: {k: x for k, x in v.items() if k != "market"} if isinstance(v, dict) else v for lg, v in t.items()})
+
+
 def summarize(now=None):
     now = now or datetime.now(timezone.utc)
     out = {"updated": now_iso(), "leagues": {}, "excluded": []}
     stamps = [(read(f"odds/{lg}.json") or {}).get("updated") for lg in LEAGUES]
-    out["marketAsOf"] = max((x for x in stamps if x), default=None)     # when the market lines on file were last refreshed
+    # comparisons with betting prices go to the private data repo (track/_*, never served): pages must not load them (CLAUDE.md)
+    private = {"updated": out["updated"], "marketAsOf": max((x for x in stamps if x), default=None), "leagues": {}}
     every = []
     for lg in LEAGUES:
         store = read(f"track/_picks_{lg}.json") or {}
@@ -328,16 +338,20 @@ def summarize(now=None):
                                                      for e, p in picks.items() if _parse(p["d"]) <= now}})
         both = [r for r in rows if r["mk"] is not None]       # graded games that also have a market number
         if both:
-            entry["watch"] = vs_market(both, "mk", "mp", sg, lg)
+            private["leagues"].setdefault(lg, {})["watch"] = vs_market(both, "mk", "mp", sg, lg)
         closed = [r for r in rows if r["ck"] is not None]     # graded games with ESPN's closing line
         if closed:
-            entry["close"] = vs_market(closed, "ck", "cp", sg, lg)
+            private["leagues"].setdefault(lg, {})["close"] = vs_market(closed, "ck", "cp", sg, lg)
         tl = [r for r in rows if r["t"] is not None]
         if tl:
             entry["totals"] = totals_score(tl)
+            if "close" in entry["totals"]:
+                private["leagues"].setdefault(lg, {})["totalsClose"] = entry["totals"].pop("close")
         out["leagues"][lg] = entry
     out["all"] = score(every)
     write("track/summary.json", out)
+    write("track/_market.json", private)
+    hide_tuned_market()
     return {lg: v["stats"].get("n", 0) for lg, v in out["leagues"].items()}
 
 

@@ -408,6 +408,10 @@ test("a pending merger needs merger papers, and ends when the deal closes or is 
   assert.equal(pendingDeal(old, "2026-12-23"), null, "an ordinary agreement is not a merger");
   assert.equal(pendingDeal([f("8-K", "2027-03-01", "2.01,5.01"), ...live], "2027-03-02"), null, "closed");
   assert.equal(pendingDeal([f("8-K", "2027-01-05", "1.02"), ...live], "2027-01-06"), null, "called off");
+  const meeting = [f("DEFA14A", "2026-06-05"), f("8-K", "2026-06-05", "1.01,9.01"), { ...f("DEF 14A", "2026-04-24"), reportDate: "2026-06-05" }];
+  assert.ok(pendingDeal([...live, { ...f("DEF 14A", "2026-10-13"), reportDate: "2026-11-13" }], "2026-12-23"), "a meeting already held doesn't hide a merger");
+  assert.equal(pendingDeal(meeting, "2026-07-01"), null, "annual-meeting papers beside an ordinary agreement");
+  assert.equal(pendingDeal(live, "2027-08-01"), null, "200 days on with no merger proxy");
   assert.equal(dealCash("<p>will acquire it for $267.35 per share in cash, about $14.5&nbsp;billion. Holders receive $267.35 per share in cash</p>"), 267.35);
   assert.equal(dealCash("$20.00 per share in cash, raised to $21.00 per share in cash"), null, "two prices: say neither");
 });

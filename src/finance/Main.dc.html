@@ -170,6 +170,9 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 
 <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{hasDeal}}" hint-placeholder-val="{{ false }}">
+<section class="t-panel ir-deal" aria-label="Pending merger"><div class="t-pb"><b>{{dealText}}</b> <a href="{{dealHref}}" rel="noopener">Read the filing</a></div></section>
+</sc-if>
 <sc-if value="{{modern}}" hint-placeholder-val="{{ true }}">
 <section class="lead" aria-label="Company">
 <div><div class="kicker">{{sym}}<span aria-hidden="true"> / </span>{{subline}}</div>
@@ -589,7 +592,7 @@ class Component extends DCLogic {
         var inIdx = function (k) { return (M[k] || []).indexOf(sym) >= 0; };
         var maxOf = function (o) { var v = Object.keys(o || {}).map(function (k) { return o[k]; }).filter(Boolean).sort(); return v.length ? v[v.length - 1] : null; };
         self.setState({ loading: null, notTracked: null, q: {
-          sym: sym, earnFeedDown: feedDown, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (Fl && Fl.sic) || null,
+          sym: sym, earnFeedDown: feedDown, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (O && O.sector) || (Fl && Fl.sic) || null, top25: (O && (O.top25 || O.top)) || [], ownPeriod: O && O.period,
           updated: P.updated, liveOverlay: true, quote: q, charts: P.charts, ytd: P.ytd, y1: P.y1, news: P.news,
           stats: { mcap: mcap, pe: pe, divYield: P.stats.divYield, divSpecial: P.stats.divSpecial, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
             shares: so, sharesAsOf: so ? B.date : null, epsTTM: Fn && epsFits ? Fn.epsTTM : null },
@@ -801,7 +804,13 @@ class Component extends DCLogic {
     var seen5 = {};
     var h5 = (Q.holders5 || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })
       .filter(function (h) { return !isIssuer(h.filer); })
-      .filter(function (h) { var k = fkey(h.filer) || h.url; if (seen5[k]) return false; seen5[k] = 1; return true; });
+      /* same idea as the IR view: a later 13F that shows the firm under 5% means the older filing no longer holds */
+      .filter(function (h) {
+        if (!h.filer || !Q.ownPeriod || String(h.date || '') > Q.ownPeriod) return true;
+        var k = fkey(F.firm(h.filer)), m = (Q.top25 || []).filter(function (x) { return fkey(F.firm(x.n)) === k; })[0];
+        return !(m && m.pct < 5);
+      })
+      .filter(function (h) { var k = (h.filer && fkey(F.firm(h.filer))) || h.url; if (seen5[k]) return false; seen5[k] = 1; return true; });
     var bigs = h5.map(function (h) {
       var act = h.activist;
       return { n: h.filer ? F.firm(h.filer) : 'Filer not named in the SEC header', note: act ? 'activist-eligible 13D' : 'passive 13G', form: h.form, d: dayY(h.date), url: h.url,
@@ -844,6 +853,7 @@ class Component extends DCLogic {
     var endText = document.documentElement.classList.contains('modern') && cur !== '1D' && ts.length ? ' · through ' + new Date(ts[ts.length - 1] * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) : '';
     var labels = { '1D': sessionWord, '5D': 'past 5 days', '1M': 'past month', '6M': 'past 6 months', 'YTD': 'year to date', '1Y': 'past year', '5Y': 'past 5 years' };
     return Object.assign(base, {
+      hasDeal: !!F.dealText(Q.deal, q.price), dealText: F.dealText(Q.deal, q.price), dealHref: Q.deal ? Q.deal.url : '#',
       sym: Q.sym, artSym: JSON.stringify(Q.sym), name: Q.name, irHref: 'IR.dc.html?sym=' + encodeURIComponent(Q.sym), tearHref: 'IR.dc.html?print=1&sym=' + encodeURIComponent(Q.sym), subline: [isIndex ? 'Index' : Q.exch, Q.sector].filter(Boolean).join(' · '),
       has52: S.lo52 != null && S.hi52 != null && S.hi52 > S.lo52 && q.price != null, lo52: money(S.lo52), hi52: money(S.hi52),
       pos52Style: 'left: ' + (S.hi52 > S.lo52 ? Math.max(0, Math.min(100, (q.price - S.lo52) / (S.hi52 - S.lo52) * 100)).toFixed(1) : 50) + '%',

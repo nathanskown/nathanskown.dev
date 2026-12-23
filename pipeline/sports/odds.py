@@ -7,7 +7,7 @@ compared with the market. Optional: with no ODDS_API_KEY secret this job does no
 
 When the key is out of credits (HTTP 401 OUT_OF_USAGE_CREDITS) the job raises QuotaExhausted without touching
 the stored files; /status then shows the odds feed as FAILING with the time of the last good refresh, and
-track/summary.json carries `marketAsOf` so nothing downstream treats frozen lines as current.
+track/_market.json (private) carries `marketAsOf` so nothing downstream treats frozen lines as current.
 
 A line is refreshed every run until the game starts, then frozen, so each game keeps the last line
 seen before kickoff. The free plan allows 500 credits a month; one call here costs one credit per

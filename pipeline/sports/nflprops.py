@@ -333,6 +333,21 @@ def _norm(s):
     return re.sub(r"[^a-z]", "", (s or "").lower().replace(" jr", "").replace(" iii", "").replace(" ii", ""))
 
 
+PRIVATE = ("book", "kalshiEdges", "kalshiRecord")
+
+
+def public_board(out):
+    """The board without anything worked out from betting prices. Those parts are kept in props/_book_nfl.json, which is
+    never served (.assetsignore), because pages must not load them (CLAUDE.md, Betting lines)."""
+    rows = [{k: v for k, v in r.items() if k != "kalshi"} for r in out["props"]]
+    write("props/_book_nfl.json", {"updated": out.get("updated"), **{k: out.get(k) for k in PRIVATE},
+                                   "kalshi": [{"player": r.get("player"), "market": r.get("market"), "espn": r.get("espn"), **r["kalshi"]} for r in out["props"] if r.get("kalshi")]})
+    back = dict(out.get("backtest") or {})
+    if back.get("totals"):
+        back["totals"] = {k: v for k, v in back["totals"].items() if k not in ("lineMae", "ou")}
+    return {**{k: v for k, v in out.items() if k not in PRIVATE}, "props": rows, "backtest": back}
+
+
 def _book_grade(cur, keys, tables, games):
     """Walk-forward projections for this season's finished games against SportsGameOdds closing lines
     (track/_sgo_nfl_{season}.json, from sgo.py). Fits how far the board's over/under chances must be pulled toward
@@ -550,8 +565,9 @@ def job_props():
     out = {"season": cur, "week": week, "updated": now_iso(), "calib": {"shrink": (book or {}).get("shrink", 1.0)} if (book or {}).get("shrink") else None, "book": book, "liveRange": liverange, "props": rows, "tables": tables, "totals": totals, "live": live, "kalshiEdges": kedges, "kalshiRecord": krec,
            "backtest": {"props": back, "seasons": [cur - 3, cur - 1], "totals": _totals_backtest(thist, cur - 7, cur - 1)},
            "source": "nflverse (CC-BY 4.0) weekly player stats and schedules; ESPN injury report"}
+    out = public_board(out)
     write("props/nfl.json", out)
     # the track record page needs only these parts: a slim copy instead of the whole file (audit S-M5)
-    write("props/nfl_track.json", {k: out.get(k) for k in ("season", "week", "updated", "book", "liveRange", "backtest", "source")})
+    write("props/nfl_track.json", {k: out.get(k) for k in ("season", "week", "updated", "liveRange", "backtest", "source")})
     return {"week": week, "props": len(rows), "totals": len(totals), "book": book, "kalshiMatched": sum(1 for r in rows if r.get("kalshi")),
             "kalshiEdges": len(kedges), "kalshiRecord": krec, "backtest": back}

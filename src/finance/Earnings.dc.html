@@ -153,7 +153,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div aria-hidden="true" style="height: 8px; border-radius: 0; background: #241A0B; overflow: hidden"><div style="{{progressBar}}"></div></div>
 <div style="display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: 14px" class="wks" aria-label="{{weeksAria}}" role="img">
 <sc-for list="{{weeks}}" as="wk" hint-placeholder-count="6">
-<div class="{{wk.cls}}" style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 64px; justify-content: flex-end">
+<div class="{{wk.cls}}" style="flex: 1 1 0; min-width: 0; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 64px; justify-content: flex-end">
 <span class="modern-only wk-n">{{wk.n}}</span>
 <div class="wk-bar" style="{{wk.barStyle}}"></div>
 <span class="wk-d" style="font-size:var(--fs); color: #A87933; font-family: 'IBM Plex Mono', monospace">{{wk.label}}</span>
@@ -323,7 +323,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
-<span>Earnings dates, estimates and results: Nasdaq · Sectors: S&amp;P 500 list (Wikipedia) · Price moves: Yahoo Finance · Themes: market headline feeds · Refreshed daily</span>
+<span>Earnings dates, estimates and results: Nasdaq · Sectors: S&amp;P 500 list (Wikipedia) · Price moves: Yahoo Finance · Themes: market headline feeds · {{freshNote}}</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
 </div>
@@ -347,15 +347,16 @@ class Component extends DCLogic {
     var tracked = {};
     ((st.qi || {}).tickers || []).forEach(function (t) { tracked[t.sym] = 1; });
     var tabStyle = function (on) { return 'height: 34px; padding: 0 12px; border: none; border-radius: 0; cursor: pointer; font-family: inherit; font-size: var(--fs); font-weight: 500; ' + (on ? 'background: #FFB84D; color: #000000; text-shadow: none;' : 'background: transparent; color: #C99442;'); };
+    var gapFrom = ((E.feed || {}).failedDates || [])[0] || '';   // the oldest day the calendar still owes us
     var P = E.progress || {}, S = E.score || {}, season = E.season || {};
     var pct = P.total ? P.reported / P.total * 100 : 0;
-    var shown = (E.weeks || []).slice(-8);
+    var shown = (E.weeks || []).slice(-12);
     var wmax = Math.max.apply(null, shown.map(function (w) { return w.n; }).concat([1]));
     var weeksAria = 'S&P 500 reports per week. ' + shown.map(function (w) { return 'Week of ' + F.day(w.week) + ': ' + w.n + (w.current ? ' (this week)' : ''); }).join('; ') + '.';
     var weeksKey = shown.some(function (w) { return w.current; }) ? ' · this week in bold' : '';
-    var weeks = shown.map(function (w) {
+    var weeks = shown.map(function (w, i) {
       var wd = new Date(w.week + 'T12:00:00Z');
-      return { label: (wd.getUTCMonth() + 1) + '/' + wd.getUTCDate(), n: String(w.n), cls: 'wk' + (w.current ? ' is-now' : ''), barStyle: 'height: ' + Math.max(2, Math.round(w.n / wmax * 44)) + 'px' };
+      return { label: (shown.length - 1 - i) % 2 && shown.length > 8 ? '\u00a0' : (wd.getUTCMonth() + 1) + '/' + wd.getUTCDate(), n: String(w.n), cls: 'wk' + (w.current ? ' is-now' : ''), barStyle: 'height: ' + Math.max(2, Math.round(w.n / wmax * 44)) + 'px' };
     });
     var score = [
       { label: 'Beat EPS estimates', value: S.beatPct === null || S.beatPct === undefined ? '—' : F.n(S.beatPct, 0) + '%',
@@ -436,8 +437,9 @@ class Component extends DCLogic {
       p1Open: st.p1 !== false, p2Open: st.p2 !== false, p1Str: st.p1 !== false ? 'true' : 'false', p2Str: st.p2 !== false ? 'true' : 'false',
       p1Btn: st.p1 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾', p2Btn: st.p2 !== false ? 'COLLAPSE ▴' : 'EXPAND ▾',
       toggle1: function () { self.setState({ p1: st.p1 === false }); }, toggle2: function () { self.setState({ p2: st.p2 === false }); },
+      freshNote: E.feed && E.feed.ok === false ? 'Nasdaq results may be missing' + (gapFrom ? ' from ' + F.day(gapFrom) + ' on' : '') : 'Refreshed daily',
       feedDown: !!(E.feed && E.feed.ok === false),
-      feedDownText: 'Some earnings dates are unavailable. Results and new report dates may be missing.' + (E.feed && E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : ''),
+      feedDownText: 'Nasdaq\u2019s earnings feed isn\u2019t answering. Results ' + (gapFrom ? 'from ' + F.day(gapFrom) + ' on ' : '') + 'and new report dates may be missing, and the season\u2019s totals don\u2019t include them.' + (E.feed && E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : ''),
       sectorTabs: sectorTabs, noUpcoming: !!E.updated && !upcoming.length, upCount: (upAll.length - pend.length) + ' scheduled' + (pend.length ? ' · ' + pend.length + ' reported, results pending' : '') + ' · largest S&P 500 reporters, ' + (E.upcomingThrough ? 'through ' + F.day(E.upcomingThrough) : 'next two weeks'),
       hasEst: upAll.some(function (u) { return u.dateEst; }),
       filterTabs: filterTabs, reports: reports, noReports: !!E.updated && !reports.length, upcoming: upcoming,

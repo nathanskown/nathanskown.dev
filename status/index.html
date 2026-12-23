@@ -204,7 +204,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   }
   // Which pages each job supplies (from the files each page loads). Selecting a feed lights up its pages.
   var MAP = {
-    'finance:market': ['Markets', 'Market digest', 'Headlines', 'Earnings', 'Macro', 'Wire'],
+    'finance:market': ['Markets', 'Market overview', 'Market digest', 'Headlines', 'Earnings', 'Macro', 'Wire'],
     'finance:daily': ['Quotes', 'IR view', 'Earnings', 'Macro', 'Markets', 'Index dates', 'Fed watch'],
     'finance:screener': ['Screener'], 'finance:notes': ['Data notes'], 'finance:fed': ['Fed watch', 'Macro', 'Markets'],
     'finance:quarterly': ['Ownership', 'IR view', 'Quotes'],
@@ -263,7 +263,9 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
         var exp = J.cron ? lastExpected(J.cron, now) : null;
         var late = !!(J.miss && exp !== null && fin < exp);
         var failed = (x.failed || Object.keys(x.sources || {}).filter(function (k) { return x.sources[k] && x.sources[k].ok === false; })).map(plain);
-        var k = failed.length > 3 ? 'bad' : (failed.length || late) ? 'warn' : 'ok'; kinds.push(k);
+        // one source asked for several dates counts once: a single feed being down is a partial failure, not the whole job
+        var down = {}; failed.forEach(function (n) { down[n.replace(/ \d{4} \d{2} \d{2}$| calendar$/, '')] = 1; });
+        var k = Object.keys(down).length > 3 ? 'bad' : (failed.length || late) ? 'warn' : 'ok'; kinds.push(k);
         if (MAP[p[0] + ':' + job]) fed.push({ key: p[0] + ':' + job, name: J.name, at: fin, late: late, failed: failed.length });
         var problems = [];
         if (late) problems.push('Missed its last expected run; the data shown is from ' + when(fin) + '.');

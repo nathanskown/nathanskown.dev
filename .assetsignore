@@ -19,6 +19,11 @@ data/finance/sec_releases.json
 data/finance/share_facts.json
 data/finance/ipo_cache.json
 data/sports/model/_games_*
+# anything worked out from betting prices: pages must not load it (CLAUDE.md, Betting lines)
+data/sports/model/lines_*
+data/sports/model/_totals_*
+data/sports/model/_tuned_*
+data/sports/props/_*
 data/sports/track/_picks_*
 data/sports/history/*
 data/sports/odds/*

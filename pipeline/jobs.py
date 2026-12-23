@@ -971,6 +971,19 @@ def last_year_filings(ly, d0, filed_on, until, cap=25):
         del ly[k]
 
 
+PREVIEW_DAYS, LATE_DAYS = 20, 75   # results this soon after a quarter ends can be a preview; the full report comes by day 75
+
+
+def is_preview(cik, key, ly):
+    """A results filing within 20 days of a quarter's end by a company that filed results again before day 75: the first
+    was a preview (a few early figures), not the report. Banks that report that early file once, so they stay."""
+    d = date.fromisoformat(key)
+    qend = date(d.year, 3 * ((d.month - 1) // 3) + 1, 1) - timedelta(days=1)
+    if (d - qend).days >= PREVIEW_DAYS:
+        return False
+    return any(key < k <= ds(qend + timedelta(days=LATE_DAYS)) and cik in v for k, v in ly.items())
+
+
 def estimated_dates(known, ly, sp, names, cik_of, caps, d0, until):
     """S&P 500 companies with no date from the calendar or a press release: the day they filed results a year earlier,
     52 weeks on (moved past a market holiday). Marked dateEst, so the pages show them with an asterisk. A company with
@@ -983,7 +996,7 @@ def estimated_dates(known, ly, sp, names, cik_of, caps, d0, until):
     for key in sorted(ly):
         for c in ly[key]:
             s = sym_of.get(c)
-            if not s:
+            if not s or is_preview(c, key, ly):
                 continue
             est = date.fromisoformat(key) + timedelta(days=LAST_YEAR)
             while not trading_day(est):
@@ -1080,7 +1093,7 @@ def earnings(mem, live=False):
     # year's date 52 weeks on (marked estimated). The daily run fills last year's filings; the hourly run reuses them.
     ly = dict(cache.get("lastYear") or {})
     if not live:
-        attempt("SEC results filings a year ago", last_year_filings, ly, d0, sec.results_filed, d0 + timedelta(days=UP_MAX), default=None)
+        attempt("SEC results filings a year ago", last_year_filings, ly, d0, sec.results_filed, d0 + timedelta(days=UP_MAX + 21), default=None)
     caps, names = screener_caps(), mem.get("names", {})
     cal = [x for v in days.values() for x in v]
     announced = announced_rows(read(ANNOUNCED, {}) or {}, cal, sp, names, caps, d0)
@@ -1393,7 +1406,10 @@ def releases_today(cal, raw_last, prev, now=None):
             base[key] = {sid: raw_last.get(sid) for sid in sids}
             continue
         b = base.get(key)
-        landed = None if not b else any(raw_last.get(sid) and raw_last.get(sid) != b.get(sid) for sid in sids)
+        # a revision (GDP's later estimates) keeps the same period, so the figure counts as well as its date; a baseline
+        # saved before this rule holds the date alone
+        new = lambda sid: raw_last.get(sid) and (raw_last[sid] if "|" in str(b.get(sid)) else raw_last[sid].split("|")[0]) != b.get(sid)  # noqa: E731
+        landed = None if not b else any(new(sid) for sid in sids)
         out.append({"name": c["name"], "et": c["et"], "at": c["at"], "series": sids, "landed": landed})
     return out, base
 
@@ -1704,7 +1720,7 @@ def macro():
     cal = curate_calendar(cal, fomc_dates())
     cal = add_market_events(cal, attempt("treasury auctions", mi.treasury_auctions, default=[]) or [])
     fomc = next((d for d in fomc_dates() if d >= ds(today())), None)
-    rel_today, rel_base = releases_today(cal, {sid: o[-1][0] for sid, o in raw.items() if o}, read("macro.json", {}))
+    rel_today, rel_base = releases_today(cal, {sid: f"{o[-1][0]}|{o[-1][1]}" for sid, o in raw.items() if o}, read("macro.json", {}))
     write("macro.json", {"releasedToday": rel_today, "releaseBase": rel_base,"updated": now_iso(), "keyed": bool(mi.FRED_KEY), "tiles": tiles, "history": history,
                          "recessions": recessions, "signals": signals, "infl": infl, "labor": labor, "latest": latest,
                          "calendar": cal[:24], "fomc": fomc,

@@ -134,6 +134,9 @@ def build(lg):
             bt.update({"withLine": len(wl), "maeModel": round(float(np.mean([abs(p[3] - p[4]) for p, _ in wl])), 2),
                        "maeLine": round(float(np.mean([abs(l - p[4]) for p, l in wl])), 2), "ou": [w, len(wl) - w],
                        "lineNote": "NHL totals sit on 5.5/6/6.5 and the price carries the rest, so the line's miss overstates its error" if lg == "nhl" else None})
+    LINE = ("withLine", "maeModel", "maeLine", "ou", "lineNote")   # comparisons with betting totals: kept, never served
+    if any(k in bt for k in LINE):
+        write(f"model/_totals_line_{lg}.json", {k: bt.pop(k) for k in LINE if k in bt})
     write(f"model/totals_{lg}.json", {"lg": lg, "season": cur, "updated": now_iso(), "conf": c, "games": games, "backtest": bt})
     return {"games": len(games), "backtest": bt}
 
