@@ -20,6 +20,8 @@ const etTime = (ms) => new Date(ms).toLocaleTimeString("en-US", { timeZone: TZ, 
 const etStamp = (ms) => new Date(ms).toLocaleDateString("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" }) + ", " + etTime(ms);
 const etMins = (ms) => { const [h, m] = new Date(ms).toLocaleTimeString("en-US", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).split(":"); return +h * 60 + +m; };
 
+// Unfinished projects are named only under /wip/, so the change history skips them (same list in under-the-hood/index.html).
+const WIP = /\/wip\b|\bwip\b|Dingers|Derby|Zombie|Redrawn|Breach|Please Hold|Nuke/i;
 // Pages that get a snapshot. Their HTML is fetched whole (no 304), and the rewritten copy drops the file's ETag.
 export function wantsSnapshot(url) {
   return url.pathname === "/" || url.pathname === "/under-the-hood/" || /^\/(?:finance|sports)\/(?:.*\/)?$/.test(url.pathname);
@@ -334,7 +336,7 @@ function hoodPage(resp, url, env, ctx) {
     }))
     .on("#log", fill(async () => {
       const c = await cached("changes", 600, ctx, () => data(env, origin, "/data/changes.json")).catch(() => null);
-      const items = ((c && c.items) || []).slice(0, 12);
+      const items = ((c && c.items) || []).filter((x) => !WIP.test(x.msg)).slice(0, 12);
       if (!items.length) return '<li class="note">The change history is on <a href="https://github.com/nathanskown/nathanskown.dev/commits/main">GitHub</a>.</li>';
       return items.map((x) => `<li><time datetime="${esc(x.at)}">${esc(new Date(x.at).toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric" }))}</time> ${esc(x.msg)}</li>`).join("");
     }))

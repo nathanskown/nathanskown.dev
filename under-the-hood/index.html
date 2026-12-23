@@ -91,11 +91,11 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 }
 </style>
 <link rel="stylesheet" href="/assets/interior.css?v=89c557cb">
-<script src="/assets/appearance.js?v=4b3ddf15"></script>
+<script src="/assets/appearance.js?v=2d000148"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=1bc7651f">
 </head>
 <body>
-<script src="/assets/interior.js?v=48ea5ce2"></script>
+<script src="/assets/interior.js?v=a2db8c51"></script>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="bar" aria-label="Site"><a href="/">1-NSKN</a><a href="/finance/">Markets</a><a href="/sports/">Sports</a><a href="/music/">Games</a><a href="/about/">About</a><a href="/career/">Career</a><span style="flex:1"></span><a href="/status/">Live status ›</a></nav>
 <main id="main">
@@ -321,18 +321,20 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 
   // the site's own recent changes (bots' data refreshes left out): data/changes.json is written from the commit history on
   // every site change (.github/workflows/stamp-updated.yml); GitHub's API, which limits how often it can be read, is the fallback
+  // unfinished projects are named only under /wip/ (same list in worker/snapshot.js)
+  var WIP = /\/wip\b|\bwip\b|Dingers|Derby|Zombie|Redrawn|Breach|Please Hold|Nuke/i;
   function showLog(items) {
     $('log').innerHTML = items.length ? items.map(function (x) {
       return '<li><time datetime="' + esc(x.at) + '">' + new Date(x.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</time> ' + esc(x.msg) + '</li>';
     }).join('') : '<li class="note">No site changes in the last hundred updates.</li>';
   }
-  get('/data/changes.json').then(function (c) { if (!c || !Array.isArray(c.items)) throw new Error('shape'); showLog(c.items.slice(0, 12)); }).catch(function () {
+  get('/data/changes.json').then(function (c) { if (!c || !Array.isArray(c.items)) throw new Error('shape'); showLog(c.items.filter(function (x) { return !WIP.test(x.msg); }).slice(0, 12)); }).catch(function () {
   fetch('https://api.github.com/repos/nathanskown/nathanskown.dev/commits?sha=main&per_page=100').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (list) {
     // left out: data refreshes, automatic stamps and rebuilds, merges, and internal-only work (lab runs, tests, tooling)
     var DATA = /^(data[:\s]|refresh |daily challenge|sports data|music: daily|merge |stamp |rebuild generated|lab[:\s-]|test[s:\s]|chore|ci[:\s]|wip[:\s])/i;
     var keep = (list || []).filter(function (x) {
       var msg = ((x.commit || {}).message || '').split('\n')[0], who = ((x.author || {}).login || '') + ' ' + (((x.commit || {}).author || {}).name || '');
-      return msg && !DATA.test(msg) && !/\[bot\]|-bot\b|github-actions/i.test(who);
+      return msg && !DATA.test(msg) && !WIP.test(msg) && !/\[bot\]|-bot\b|github-actions/i.test(who);
     }).sort(function (a, b) { return new Date(b.commit.committer.date) - new Date(a.commit.committer.date); }).slice(0, 12);
     $('log').innerHTML = keep.length ? keep.map(function (x) {
       var d = new Date(x.commit.committer.date);

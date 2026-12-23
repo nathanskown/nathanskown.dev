@@ -70,134 +70,10 @@
     c.restore();
   }
 
-  const choices=[...art.querySelectorAll('.previews button')];
-  let selected=-1;
-  function path(points,fill){
-    c.beginPath();
-    for(const [x,y] of points)c.lineTo(x,y);
-    if(fill){c.closePath();c.fillStyle=fill;c.fill()}
-    c.stroke();
-  }
-  function ellipse(x,y,w,h,color){
-    c.beginPath();
-    c.ellipse(x,y,w,h,0,0,tau);
-    if(color){c.fillStyle=color;c.fill()}
-    c.stroke();
-  }
-  function box(x,y,w,h,color){
-    c.fillStyle=color;
-    c.fillRect(x,y,w,h);
-    c.strokeRect(x,y,w,h);
-  }
   function music(){
     c.rotate(-.32+.055*sin(phase)+tilt*.13);
     for(let layer=1;layer>=-1;layer--)record(layer);
   }
-  function dingers(t){
-    c.translate(0,40);
-    c.transform(1,0,tilt*.06,1,0,0);
-    // Twin floodlights, pennants and a three-tier grandstand.
-    for(const side of [-1,1]){
-      c.save();
-      c.scale(side,1);
-      for(let k=0;k<6;k++){
-        const y=-166+k*19;
-        path([[141,y],[159,y+19],[159,y],[141,y+19],[141,y]]);
-      }
-      box(111,-194,78,32,ink);
-      c.fillStyle=paper;
-      for(let i=0;i<14;i++)c.fillRect(116+i%7*10,-189+Math.floor(i/7)*12,7,9);
-      path([[84,-85],[84,-167]]);
-      path([[84,-167],[116,-156+4*sin(t*tau*3)],[84,-145]],ink);
-      c.restore();
-    }
-    box(-58,-150,116,66,ink);
-    c.fillStyle=paper;
-    c.font='bold 24px monospace';
-    c.textAlign='center';
-    c.fillText('▼ 9TH',0,-120);
-    for(let i=0;i<3;i++)c.fillRect(i*15-18,-110,7,7);
-    for(let j=0;j<3;j++){
-      const y=-25+j*25, r=212-j*11;
-      ellipse(0,y+19,r,94,ink);
-      ellipse(0,y,r,94,paper);
-      for(let k=1;k<=4;k++)ellipse(0,y,r-k*5,94-k*3);
-    }
-    ellipse(0,28,174,79,label);
-    c.save();
-    c.clip();
-    c.strokeStyle=paper;
-    c.lineWidth=12;
-    for(let x=-320;x<240;x+=38)path([[x,114],[x+180,-60]]);
-    c.restore();
-    path([[-131,0],[0,93],[131,0]]);
-    path([[0,-14],[76,37],[0,93],[-76,37]],paper);
-    path([[0,-1],[56,37],[0,80],[-56,37]],ink);
-    ellipse(0,38,14,7,paper);
-    for(const [x,y] of [[0,-12],[73,37],[0,91],[-73,37]])
-      path([[x-9,y],[x,y-6],[x+9,y],[x,y+6]],paper);
-    // A batted ball clears the upper deck and descends beyond right field.
-    const flight=u=>[104*u+13*sin(u*PI),90-228*u-586*u*(1-u)];
-    const u=Math.min(1,t*1.14);
-    const trail=Array.from({length:61},(_,i)=>flight(u*i/60));
-    c.strokeStyle=paper;c.lineWidth=10;path(trail);
-    c.strokeStyle=ink;c.lineWidth=4;c.setLineDash([8,7]);path(trail);c.setLineDash([]);
-    c.translate(...flight(u));
-    c.rotate(10*t);
-    ellipse(0,0,19,19,paper);
-    for(const s of [-1,1]){
-      c.beginPath();c.moveTo(12*s,-14);c.quadraticCurveTo(0,0,12*s,14);c.stroke();
-    }
-  }
-
-  function tower(t){
-    // Cutaway floors scroll down one storey as the player clears each wave.
-    const room=2*t, step=Math.floor(room), progress=room-step;
-    const lift=Math.max(0,(progress-.72)/.28);
-    c.translate(tilt*12,0);
-    c.beginPath();c.rect(-218,-190,436,380);c.clip();
-    c.translate(0,116*lift*lift*(3-2*lift));
-    const zombie=['011110','111111','101101','011110','001100','111111','001100'];
-    const hero=['011110','111111','100001','011110','001100','111111','101101'];
-    function sprite(x,y,enemy){
-      c.save();c.translate(x,y);
-      c.fillStyle=enemy?c.strokeStyle:paper;
-      const pixels=enemy?zombie:hero;
-      pixels.forEach((row,j)=>[...row].forEach((v,i)=>{
-        if(v==='1')c.fillRect((i-3)*6,(j-7)*6,6,6);
-      }));
-      const stride=Math.floor(t*22)%2*5;
-      c.fillRect(-12,-1,7,8+stride);c.fillRect(5,-1,7,13-stride);
-      if(!enemy)c.fillRect(14,-15,31,7);
-      c.restore();
-    }
-    for(let i=-2;i<=2;i++){
-      c.save();c.translate(0,i*116);
-      box(-192,-56,384,116,paper);
-      box(-183,-49,366,96,i===0?ink:label);
-      c.strokeStyle=i===0?paper:ink;
-      c.fillStyle=c.strokeStyle;
-      c.font='bold 20px monospace';c.fillText('F'+(48+step-i),-168,-23);
-      for(let j=0;j<6;j++)path([[151,-42+j*14],[174,-42+j*14]]);
-      path([[151,-49],[151,46]]);path([[174,-49],[174,46]]);
-      if(i===0){
-        const x=-125+239*lift;
-        sprite(x,28,false);
-        for(let k=0;k<3;k++){
-          if(progress<.29+k*.18)sprite(26+k*49-progress*112,28,true);
-        }
-        if(progress<.68){
-          c.fillStyle=paper;
-          c.fillRect(x+48+((progress*6)%1)*127,14,16,5);
-          if((progress*6)%1<.32)path([[x+50,5],[x+66,15],[x+50,25]],paper);
-        }
-      }else{
-        for(let k=0;k<3;k++)sprite(-81+k*82+13*sin(t*tau+i+k),28,true);
-      }
-      c.restore();
-    }
-  }
-  const scenes=[music,dingers,tower];
   function draw(){
     const w=canvas.width,h=canvas.height;
     const scale=Math.min(w/492,h/410);
@@ -209,20 +85,7 @@
     c.strokeStyle=ink;
     c.lineWidth=3;
     c.lineJoin='round';
-    const position=phase*3/tau, index=Math.floor(position)%3;
-    const t=position%1;
-    if(index!==selected){
-      selected=index;
-      choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-    }
-    const edge=Math.min(t,1-t);
-    if(!paused && !reduced.matches && edge<.055){
-      const fade=sin(edge/.055*PI/2);
-      c.globalAlpha=.32+.68*fade;
-      c.translate((t<.5?1:-1)*76*(1-fade),0);
-    }
-    scenes[index](t);
-    c.globalAlpha=1;
+    music();
   }
   function resize(){
     const css=getComputedStyle(art);
@@ -246,12 +109,6 @@
     button.setAttribute('aria-label',paused?'Play motion':'Pause motion');
     if(visible && !paused && !document.hidden)frame=requestAnimationFrame(tick);
   }
-  choices.forEach((choice,i)=>choice.onclick=()=>{
-    phase=(i+.35)*tau/3;
-    paused=true;
-    draw();
-    sync();
-  });
   button.onclick=()=>{
     paused=!paused;
     try{localStorage.setItem('nskn.pause',paused?'yes':'no')}catch{}

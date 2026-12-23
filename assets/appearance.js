@@ -69,7 +69,9 @@ window.NSKN = (() => {
     foot.id='site-footer';
     foot.innerHTML='<div class="sf-lead"><div><h2>Let’s get in touch.</h2><p><strong>Nathan Skown</strong><span>Investor Relations · Chicago, IL</span></p></div>'+
       '<div class="sf-actions"><a class="solid" href="/career/#contact">Contact me →</a><a href="https://www.linkedin.com/in/nathan-skown">LinkedIn ↗</a><a href="https://github.com/nathanskown">GitHub ↗</a></div></div>'+
-      '<nav aria-label="Site information"><a href="/status/">Site status</a><a href="/editions/">Site editions</a><a href="/under-the-hood/">Under the hood</a><a href="/wip/">Work in progress</a></nav><p class="sf-credit">Designed by Nathan Skown. Built and maintained with Claude, ChatGPT and Grok.</p>';
+      '<nav aria-label="Site information"><a href="/status/">Site status</a><a href="/editions/">Site editions</a><a href="/under-the-hood/">Under the hood</a>'+
+      // Work in progress stays under /wip/. The homepage holds the only link to it.
+      (location.pathname==='/'?'<a href="/wip/">Work in progress</a>':'')+'</nav><p class="sf-credit">Designed by Nathan Skown. Built and maintained with Claude, ChatGPT and Grok.</p>';
     parent.append(foot);
     return foot;
   }
