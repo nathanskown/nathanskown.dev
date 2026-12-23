@@ -1496,6 +1496,226 @@
      ]
     }
    ]
+  },
+  {
+   "id": "corp-15",
+   "topic": "corp",
+   "title": "Two owners, two views",
+   "text": [
+    "Ashcombe Timber is controlled by the Ashcombe family, which owns 62% of its shares. The rest belong to pension funds and small investors. Rosa Lindgren works for one of the funds. Her fund also owns Ashcombe's bonds, which mature in 2028 and 2055.",
+    "## A new payout policy",
+    "Ashcombe has always paid out most of its profit. Many of its small investors are retired and rely on the dividend. In Ashcombe's country, tax on dividends is 30%. Tax on gains is 15%, and it is due only when shares are sold. The family now wants to stop the dividend and let the company grow.",
+    "## What matters for a timber company?",
+    "Lindgren reads Ashcombe's 90-page report on its social and environmental record. It covers the topics in Exhibit 1. She has time to study only one of them in depth.",
+    "[1]",
+    "Her colleague, Emmett Shaw, thinks that every topic should get the same weight, \"because it's all sustainability.\"",
+    "## The bonds",
+    "Shaw also asks why the fund's bond team cares about fires at all. Scientists expect fires in the region to become much more common after 2040. The 2028 and 2055 bonds are both rated BBB. Ashcombe has 2,300 staff, and its sawmills run on waste wood. The family has said that it won't sell any of its shares."
+   ],
+   "tables": [
+    {
+     "title": "Topics in Ashcombe's report",
+     "head": [
+      "Topic",
+      "Detail"
+     ],
+     "rows": [
+      [
+       "Forest fires",
+       "Burned 6% of its land in three years; insurance costs doubled"
+      ],
+      [
+       "Data privacy",
+       "Holds the addresses of 400 business customers"
+      ],
+      [
+       "Office recycling",
+       "81% of paper is recycled"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Tax and payout",
+     "note": "CORP-DV5",
+     "q": "On tax alone, an investor who pays these rates would *most likely* prefer that Ashcombe:",
+     "choices": [
+      "Pay out its profit, because dividends are taxed only once",
+      "Keep its profit, because gains are taxed less and later",
+      "Pay out its profit, because the tax on gains can be put off"
+     ],
+     "answer": 1,
+     "why": [
+      "The company's profit is taxed first, and then the dividend is.",
+      "The tax on gains is half the tax on dividends, and it can be put off.",
+      "Being able to wait is an advantage of gains, not of dividends."
+     ]
+    },
+    {
+     "c": "Clientele effect",
+     "note": "CORP-DV6",
+     "q": "If the dividend stops, the *most likely* result is that:",
+     "choices": [
+      "Retired investors will buy more shares",
+      "The mix of shareholders will stay the same",
+      "Many retired investors will sell to people who prefer growth"
+     ],
+     "answer": 2,
+     "why": [
+      "They rely on the cash that will no longer come.",
+      "They bought for the dividend, so they have a reason to leave.",
+      "Investors choose companies whose payouts suit them. A big change sends some of them away."
+     ]
+    },
+    {
+     "c": "Materiality by industry",
+     "note": "CORP-EG7",
+     "q": "Lindgren should *most likely* study:",
+     "choices": [
+      "Forest fires",
+      "Data privacy",
+      "All three topics equally, as Shaw suggests"
+     ],
+     "answer": 0,
+     "why": [
+      "They destroy what the company sells and raise its costs, so they can clearly affect cash flow.",
+      "It matters a great deal for a bank or a website, but little for a seller of timber.",
+      "What matters depends on the industry."
+     ]
+    },
+    {
+     "c": "ESG for bonds",
+     "note": "CORP-EG11",
+     "q": "The *best* answer to Shaw about the bonds is that:",
+     "choices": [
+      "Fires could hurt both bonds in the same way, as their ratings match",
+      "Fires could hurt the 2055 bond far more than the 2028 bond",
+      "Bondholders gain from fires, because timber prices rise"
+     ],
+     "answer": 1,
+     "why": [
+      "The 2028 bond will be repaid before most of the risk arrives.",
+      "A bondholder gains nothing extra in good times, so the focus is on what could go wrong. This risk grows slowly and falls after 2040.",
+      "Even if prices rose, a bondholder's payments are fixed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-16",
+   "topic": "corp",
+   "title": "How much debt is right for Fenwick?",
+   "text": [
+    "Fenwick Toys has no debt. Its new finance chief, Aurelio Banks, wants to change that. He has asked an adviser for figures on what would happen at different levels of debt.",
+    "[1]",
+    "## Checking the cost of equity",
+    "Banks checks the first line in two other ways. Government bonds yield 4.0%, Fenwick's beta is 0.90 and the premium for the stock market is 5.5%. A company much like Fenwick has long-term bonds that yield 5.8%. Banks's adviser usually adds 3.0% to such a yield.",
+    "## A deal",
+    "Fenwick is also in talks with Oakmoor Games. Three kinds of deal are possible.",
+    "- Fenwick buys 12% of Oakmoor's shares and has no say in how it is run.",
+    "- Fenwick and Oakmoor set up a new company together, and both must agree on its plans.",
+    "- Fenwick buys 100% of Oakmoor.",
+    "Banks wants to be able to close two of Oakmoor's factories without asking anyone. Toy sales are highest in the last three months of the year, when Fenwick earns about 60% of its profit. The board isn't sure that a company with such uneven earnings should borrow at all. Four of its nine members have run toy companies before."
+   ],
+   "tables": [
+    {
+     "title": "Fenwick at different levels of debt",
+     "head": [
+      "Debt as a share of value",
+      "Cost of debt after tax",
+      "Cost of equity"
+     ],
+     "rows": [
+      [
+       "0%",
+       "–",
+       "9.0%"
+      ],
+      [
+       "20%",
+       "3.5%",
+       "9.8%"
+      ],
+      [
+       "40%",
+       "4.5%",
+       "12.0%"
+      ],
+      [
+       "60%",
+       "8.0%",
+       "18.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Debt level and cost of capital",
+     "note": "CORP-CC3",
+     "q": "Of the levels in Exhibit 1, the one with the *lowest* cost of capital is:",
+     "choices": [
+      "20%",
+      "40%",
+      "60%"
+     ],
+     "answer": 0,
+     "why": [
+      "0.20 × 3.5% + 0.80 × 9.8% = 8.54%. At 40% it is 0.40 × 4.5% + 0.60 × 12.0% = 9.00%, the same as with no debt. At 60% it is 0.60 × 8.0% + 0.40 × 18.0% = 12.00%.",
+      "The rising cost of both debt and equity has used up the benefit by then.",
+      "The chance of distress makes both sources of money very expensive."
+     ]
+    },
+    {
+     "c": "Capital asset pricing model",
+     "note": "CORP-CC15",
+     "q": "Under the capital asset pricing model, Fenwick's cost of equity today is *closest* to:",
+     "choices": [
+      "5.35%",
+      "8.95%",
+      "9.50%"
+     ],
+     "answer": 1,
+     "why": [
+      "This takes the premium to be the return on the market: 4.0% + 0.90 × (5.5% − 4.0%) = 5.35%.",
+      "4.0% + 0.90 × 5.5% = 8.95%.",
+      "This leaves out beta: 4.0% + 5.5% = 9.50%."
+     ]
+    },
+    {
+     "c": "Bond yield plus a risk premium",
+     "note": "CORP-CC14",
+     "q": "The adviser's usual method gives a cost of equity of:",
+     "choices": [
+      "8.8%, which is more exact than a model",
+      "7.0%, which is a rough check",
+      "8.8%, which is a rough check"
+     ],
+     "answer": 2,
+     "why": [
+      "The sum is right, but the premium that is added is only a judgment.",
+      "This starts from the government yield: 4.0% + 3.0% = 7.0%.",
+      "5.8% + 3.0% = 8.8%. The premium is a matter of judgment."
+     ]
+    },
+    {
+     "c": "Types of investment",
+     "note": "CORP-CR1",
+     "q": "The deal that *best* meets Banks's wish is:",
+     "choices": [
+      "The purchase of 12% of Oakmoor's shares",
+      "The new company with Oakmoor",
+      "The purchase of 100% of Oakmoor"
+     ],
+     "answer": 2,
+     "why": [
+      "A small stake gives no say.",
+      "Control would be shared, so he'd have to ask.",
+      "Only an acquisition gives control over the factories."
+     ]
+    }
+   ]
   }
  ]
 }

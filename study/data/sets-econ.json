@@ -1114,6 +1114,131 @@
      ]
     }
    ]
+  },
+  {
+   "id": "econ-11",
+   "topic": "econ",
+   "title": "Catching up",
+   "text": [
+    "Delphine Osei writes about long-run growth for a development bank. She compares three countries that were equally poor in 1990.",
+    "[1]",
+    "Rich countries have about $45,000 of output per person.",
+    "## What Kestria did",
+    "Kestria lowered its taxes on imports in 1994. Foreign car makers built factories there, and local companies learned from them. Local companies then had to compete with the best in the world.",
+    "## Lomond's plan",
+    "Lomond's population has stopped growing, and few people move there. The government asks Osei how it could still raise the number of workers. A minister suggests paying families to have more children. Osei points out that it would take 20 years to show results.",
+    "## A bet on interest rates",
+    "Osei's colleague in the bank's treasury, Raphael Quist, has noticed something else. Lomond's interest rate is 9%, and the dollar rate is 4%. He has borrowed dollars and lent in Lomond's currency for six years, without a hedge. \"Theory says that I should have made nothing,\" he says, \"and yet I've made money in most years.\" The bank has lent $300 million to the three countries, and it will decide on new loans in June."
+   ],
+   "tables": [
+    {
+     "title": "Three countries since 1990",
+     "head": [
+      "Item",
+      "Kestria",
+      "Lomond",
+      "Marisca"
+     ],
+     "rows": [
+      [
+       "Output per person in 1990",
+       "$2,000",
+       "$2,000",
+       "$2,000"
+      ],
+      [
+       "Output per person today",
+       "$19,000",
+       "$4,100",
+       "$2,600"
+      ],
+      [
+       "Trade as a share of GDP",
+       "96%",
+       "38%",
+       "21%"
+      ],
+      [
+       "Working-age women with jobs or looking for one",
+       "68%",
+       "41%",
+       "24%"
+      ],
+      [
+       "Courts and schools",
+       "Strong",
+       "Mixed",
+       "Weak"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Convergence",
+     "note": "EC-GR13",
+     "q": "The history of the three countries *best* supports the idea of:",
+     "choices": [
+      "Absolute convergence",
+      "No convergence at all",
+      "Club convergence"
+     ],
+     "answer": 2,
+     "why": [
+      "All three would then have caught up, wherever they started.",
+      "Kestria has closed a large part of the gap.",
+      "Only the country with strong institutions has been catching up with rich ones."
+     ]
+    },
+    {
+     "c": "Open economies",
+     "note": "EC-GR15",
+     "q": "The *best* explanation of how openness helped Kestria is that it brought:",
+     "choices": [
+      "Foreign capital, new technology and more competition",
+      "Protection for local companies from foreign rivals",
+      "A fixed exchange rate"
+     ],
+     "answer": 0,
+     "why": [
+      "Each of these can raise output per worker.",
+      "Lower import taxes did the opposite.",
+      "Openness to trade doesn't require one, and none is mentioned."
+     ]
+    },
+    {
+     "c": "Labor supply",
+     "note": "EC-GR7",
+     "q": "The *quickest* way for Lomond to raise its number of workers is to:",
+     "choices": [
+      "Pay families to have more children",
+      "Help more women to take jobs",
+      "Raise the amount of capital for each worker"
+     ],
+     "answer": 1,
+     "why": [
+      "The children won't work for about 20 years.",
+      "Only 41% of them work or look for work. Labor supply depends on participation as well as on population.",
+      "That raises output per worker, not the number of workers."
+     ]
+    },
+    {
+     "c": "Uncovered parity in practice",
+     "note": "EC-PR2",
+     "q": "Quist's experience is *best* described as:",
+     "choices": [
+      "Impossible, because arbitrage enforces the theory",
+      "Proof that the currency will never fall",
+      "Common, because high-rate currencies often fall by less than the theory says"
+     ],
+     "answer": 2,
+     "why": [
+      "Arbitrage enforces the covered version. His position has no hedge.",
+      "Past gains don't remove the risk.",
+      "Over short and medium periods, the theory has a poor record. Large losses can still come suddenly."
+     ]
+    }
+   ]
   }
  ]
 }

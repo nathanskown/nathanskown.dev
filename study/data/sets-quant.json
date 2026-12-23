@@ -1754,6 +1754,440 @@
      ]
     }
    ]
+  },
+  {
+   "id": "quant-17",
+   "topic": "quant",
+   "title": "Repairs in the regression workshop",
+   "text": [
+    "Four junior analysts at a fund in Lisbon bring their regressions to Eulalia Prado. She has 20 minutes for each. All of them used samples of at least 200 observations, so large-sample results apply.",
+    "[1]",
+    "## Duarte",
+    "Duarte explains bond spreads. He wants to throw away his model. Prado tells him to keep the slopes and change just one thing.",
+    "## Keiko",
+    "Keiko explains the returns of a gold fund. She has fixed one of her problems already, but the other one is still there. She asks whether a single step could deal with both.",
+    "## Marisol",
+    "Marisol forecasts house prices. She has read that related errors harm only the standard errors. \"So my slopes are fine,\" she says.",
+    "## Niamh",
+    "Niamh explains the profit of 300 restaurants. Neither sales nor staff looks significant by itself, but the F-statistic is very high. She asks what has gone wrong with her standard errors. The fund will use two of the four models next year. Prado writes her advice on a single page and sends it to all four before lunch."
+   ],
+   "tables": [
+    {
+     "title": "Problems found",
+     "head": [
+      "Analyst",
+      "Problem"
+     ],
+     "rows": [
+      [
+       "Duarte",
+       "Errors spread out as one of the X variables gets larger"
+      ],
+      [
+       "Keiko",
+       "Errors in one month are related to errors in the month before, and they also spread out in some periods"
+      ],
+      [
+       "Marisol",
+       "Last month's Y is used as an X variable, and the errors are related from month to month"
+      ],
+      [
+       "Niamh",
+       "Two X variables, sales and number of staff, have a correlation of 0.97"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Robust standard errors",
+     "note": "QM-MS6",
+     "q": "The one thing that Duarte should change is:",
+     "choices": [
+      "The slopes, using a smaller sample",
+      "The X variable, by leaving it out",
+      "The standard errors, using robust ones"
+     ],
+     "answer": 2,
+     "why": [
+      "The slopes are consistent already.",
+      "That could bias the slopes that are left.",
+      "Robust, or White, standard errors allow for an uneven spread. The slopes stay as they are."
+     ]
+    },
+    {
+     "c": "Newey-West standard errors",
+     "note": "QM-MS11",
+     "q": "For Keiko, the *best* single step is to use:",
+     "choices": [
+      "Newey-West standard errors",
+      "White standard errors",
+      "The Breusch-Godfrey test"
+     ],
+     "answer": 0,
+     "why": [
+      "They deal with related errors and with an uneven spread at the same time.",
+      "They deal only with an uneven spread.",
+      "A test finds a problem. It doesn't fix it."
+     ]
+    },
+    {
+     "c": "Serial correlation with a lagged Y",
+     "note": "QM-MS8",
+     "q": "Marisol's comment about her slopes is:",
+     "choices": [
+      "Correct, because related errors never affect slopes",
+      "Incorrect, because last month's Y is one of her X variables",
+      "Correct, because her sample is large"
+     ],
+     "answer": 1,
+     "why": [
+      "That holds only without a lagged Y.",
+      "Related errors then make the slopes inconsistent.",
+      "A larger sample doesn't cure inconsistent slopes."
+     ]
+    },
+    {
+     "c": "Multicollinearity",
+     "note": "QM-MS12",
+     "q": "Niamh's standard errors are *most likely*:",
+     "choices": [
+      "Too small, because the F-statistic is high",
+      "Correct, so neither variable matters",
+      "Too large to show the effect of each variable, although the slopes are consistent"
+     ],
+     "answer": 2,
+     "why": [
+      "Small standard errors would make each t-statistic look significant.",
+      "The high F-statistic shows that together they do.",
+      "Sales and staff move together, so the model can't tell which one does the work."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-18",
+   "topic": "quant",
+   "title": "Picking the right machine",
+   "text": [
+    "Ignatius Rowe runs data science at an insurance group. Four departments have asked him for help. He writes each request on a card.",
+    "[1]",
+    "## The second card",
+    "For Card 2, Rowe's assistant, Pernille Dam, tries a method that looks for the widest gap between honest and false claims. A few claims lie on the wrong side of the gap, and she allows for them.",
+    "She then tries another method. She trains 300 decision trees. Each uses a sample of the claims, drawn at random with replacement. The trees vote on each claim. One tree by itself changes a lot when a few claims are changed. The vote hardly changes at all.",
+    "## Too little data",
+    "There are only 900 claims with labels for Card 2. Dam doesn't want to give up a large part of them for validation. She splits them into ten equal parts. She trains on nine and checks on the tenth, and then repeats this until each part has been used once for checking.",
+    "## The fourth card",
+    "For Card 4, a supplier offers a system with many layers of nodes. It can't explain its answers, but it's very accurate. The group settles 80,000 car claims a year, and each inspection costs about €110."
+   ],
+   "tables": [
+    {
+     "title": "Requests",
+     "head": [
+      "Card",
+      "Request",
+      "Labels in the data?"
+     ],
+     "rows": [
+      [
+       "1",
+       "Forecast the cost of each car claim, in euros",
+       "Yes"
+      ],
+      [
+       "2",
+       "Mark each claim as honest or false",
+       "Yes"
+      ],
+      [
+       "3",
+       "Find natural groups among customers",
+       "No"
+      ],
+      [
+       "4",
+       "Read damage from photos of cars",
+       "Yes, 3 million photos"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Choosing a method",
+     "note": "QM-ML16",
+     "q": "For Card 1, Rowe could *most likely* use:",
+     "choices": [
+      "Penalized regression",
+      "K-means clustering",
+      "Principal components analysis"
+     ],
+     "answer": 0,
+     "why": [
+      "There are labels, and the target is a number.",
+      "That finds groups in data without labels, as on Card 3.",
+      "That reduces the number of features. It doesn't forecast a cost."
+     ]
+    },
+    {
+     "c": "Support vector machine",
+     "note": "QM-ML6",
+     "q": "Dam's first method for Card 2 is:",
+     "choices": [
+      "A nearest neighbor method",
+      "A support vector machine with a soft margin",
+      "A single decision tree"
+     ],
+     "answer": 1,
+     "why": [
+      "That looks at the labels of the closest claims.",
+      "It looks for the widest gap between two classes and allows a few mistakes.",
+      "That splits the data step by step."
+     ]
+    },
+    {
+     "c": "Bagging",
+     "note": "QM-ML9",
+     "q": "The vote of the 300 trees changes little because:",
+     "choices": [
+      "Averaging many models reduces the need for labels",
+      "Each tree sees all of the same claims",
+      "Averaging many models reduces variance"
+     ],
+     "answer": 2,
+     "why": [
+      "Every tree still learns from labeled claims.",
+      "Each one sees a different random sample. That is what makes the vote useful.",
+      "Each tree makes different mistakes, and many of them cancel out. This is called bagging."
+     ]
+    },
+    {
+     "c": "Cross-validation",
+     "note": "QM-ML4",
+     "q": "Splitting the claims into ten parts helps Dam to:",
+     "choices": [
+      "Use every claim for both training and checking",
+      "Raise the number of claims with labels",
+      "Avoid the need for a final test on new data"
+     ],
+     "answer": 0,
+     "why": [
+      "This is k-fold cross-validation, and it guards against overfitting when data are scarce.",
+      "There are still 900.",
+      "A separate final check is still wise."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-19",
+   "topic": "quant",
+   "title": "From raw data to a working model",
+   "text": [
+    "Oriol Castells builds a model to predict which companies will cut their dividends. He works for a fund that owns 300 stocks. His manager, Hedda Nyquist, asks him to write down every step, so that someone else could repeat the work.",
+    "## First thoughts",
+    "Castells has data on 4,000 companies over 12 years. On his first day, he starts to train a model. Nyquist stops him. \"What exactly are you trying to predict, and by when?\" she asks. \"Which mistakes would hurt us most?\"",
+    "## Features",
+    "The data include each company's industry, stored as a word. Castells turns it into a set of columns with 0 or 1 in each. He also has 210 other features. He keeps the 30 that say the most about dividend cuts.",
+    "## Settings",
+    "[1]",
+    "He isn't sure which penalty to use.",
+    "## A deeper model",
+    "Nyquist asks whether a neural network would do better. Castells tried one with a single layer of nodes and no activation functions. It gave the same results as a plain linear model.",
+    "He also models dividends over time for the market as a whole. The average level has risen steadily for 40 years. Nyquist asks whether an autoregressive model on that level can be trusted. The fund's last model was used for six years before anyone checked it again."
+   ],
+   "tables": [
+    {
+     "title": "Items in Castells's model",
+     "head": [
+      "Item",
+      "How it is set"
+     ],
+     "rows": [
+      [
+       "Weights on each feature",
+       "Found by the program during training"
+      ],
+      [
+       "Strength of the penalty on complexity",
+       "Chosen by Castells before training"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Steps of a project",
+     "note": "QM-BD1",
+     "q": "Nyquist's first questions belong to the step of:",
+     "choices": [
+      "Exploring the data",
+      "Defining the problem",
+      "Evaluating the model"
+     ],
+     "answer": 1,
+     "why": [
+      "That comes after the data have been collected and prepared.",
+      "This comes first. It sets the target, the timing and the cost of each kind of mistake.",
+      "That comes at the end, and it depends on what was decided at the start."
+     ]
+    },
+    {
+     "c": "Feature engineering and selection",
+     "note": "QM-BD8",
+     "q": "Turning each industry into columns with 0 or 1, and then keeping 30 features, are examples of:",
+     "choices": [
+      "Feature selection and feature engineering, in that order",
+      "Data cleaning and model tuning, in that order",
+      "Feature engineering and feature selection, in that order"
+     ],
+     "answer": 2,
+     "why": [
+      "The names are the wrong way around.",
+      "Cleaning deals with errors and gaps, and tuning deals with settings.",
+      "The first creates new inputs. The second keeps the most useful ones."
+     ]
+    },
+    {
+     "c": "Hyperparameters",
+     "note": "QM-BD12",
+     "q": "To choose the penalty, Castells should *most likely*:",
+     "choices": [
+      "Try a range of values and compare the results on validation data",
+      "Let the program find it during training, as with the weights",
+      "Pick the value that fits the training data best"
+     ],
+     "answer": 0,
+     "why": [
+      "It's a hyperparameter, so training won't find it for him. This is a grid search.",
+      "Training on its own would favor no penalty at all.",
+      "That leads to overfitting."
+     ]
+    },
+    {
+     "c": "Neural networks",
+     "note": "QM-ML14",
+     "q": "Castells's network *most likely* behaved like a linear model because it:",
+     "choices": [
+      "Had too much data",
+      "Had no nonlinear activation functions",
+      "Was trained with labels"
+     ],
+     "answer": 1,
+     "why": [
+      "More data help a network.",
+      "Without them, a network can only add up weighted inputs. They are what let it learn complex patterns.",
+      "Labels are needed for this task."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-20",
+   "topic": "quant",
+   "title": "When can a time series be trusted?",
+   "text": [
+    "Solène Abara teaches time series at a central bank. Today she gives her students four series, and asks which ones can be used in an autoregressive model as they are.",
+    "[1]",
+    "## The model for Series 4",
+    "Abara gives the class her model for Series 4. The intercept is 0.80, and the slope on last month's value is 0.80. The rate is 5.00% this month. She asks for a forecast two months ahead.",
+    "## Doubts",
+    "A student, Casper Lindholm, has fitted a model to Series 2. It explains 99.9% of the movement. \"It must be right,\" he says. Another student, Ngozi Ferreira, has checked the errors of her own model for Series 1. They show a strong link at a lag of 12 months. She asks whether that is a coincidence.",
+    "Abara reminds the class that a good fit isn't the same as a good model. She has seen both kinds in her work on inflation. The class has 18 students from nine central banks. They'll take a test at the end of the week, and the best three will present their work to the bank's governor."
+   ],
+   "tables": [
+    {
+     "title": "Four monthly series, 25 years",
+     "head": [
+      "Series",
+      "Description"
+     ],
+     "rows": [
+      [
+       "1",
+       "Unemployment rate; moves around 6% with swings of a steady size"
+      ],
+      [
+       "2",
+       "Level of consumer prices; rises almost every month"
+      ],
+      [
+       "3",
+       "Change in an exchange rate; average near zero, but swings doubled after 2015"
+      ],
+      [
+       "4",
+       "Interest rate; moves around 4%, with a slope of 0.80 on its last value"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Covariance stationary series",
+     "note": "QM-TS4",
+     "q": "Which series is *most likely* covariance stationary?",
+     "choices": [
+      "Series 2",
+      "Series 3",
+      "Series 1"
+     ],
+     "answer": 2,
+     "why": [
+      "Its average keeps rising.",
+      "The size of its swings changed after 2015.",
+      "Its average and the size of its swings stay the same over time."
+     ]
+    },
+    {
+     "c": "Trusting a model",
+     "note": "QM-TS4",
+     "q": "The *best* reply to Lindholm is that his model:",
+     "choices": [
+      "Can't be relied on, because the series isn't stationary",
+      "Is right, because it explains 99.9% of the movement",
+      "Can't be relied on, because 25 years is too short"
+     ],
+     "answer": 0,
+     "why": [
+      "The results of an autoregressive model aren't valid then, however good the fit.",
+      "Any series that keeps rising gives a high figure.",
+      "A longer sample would have the same problem."
+     ]
+    },
+    {
+     "c": "Forecast two steps ahead",
+     "note": "QM-TS5",
+     "q": "The forecast of the interest rate in two months is *closest* to:",
+     "choices": [
+      "4.00%",
+      "4.64%",
+      "4.80%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the level that the rate returns to in the long run: 0.80 ÷ (1 − 0.80) = 4.00.",
+      "Next month is 0.80 + 0.80 × 5.00 = 4.80. The month after is 0.80 + 0.80 × 4.80 = 4.64.",
+      "This is the forecast for one month ahead."
+     ]
+    },
+    {
+     "c": "Seasonality",
+     "note": "QM-TS13",
+     "q": "The pattern in Ferreira's errors *most likely* means that she should:",
+     "choices": [
+      "Take the first difference of the series",
+      "Add the value from 12 months earlier to the model",
+      "Ignore it, because only the first lag matters"
+     ],
+     "answer": 1,
+     "why": [
+      "That is for a unit root, and Series 1 moves around a steady level.",
+      "It's a sign of seasonality in monthly data.",
+      "Any significant lag shows that the model has missed something."
+     ]
+    }
+   ]
   }
  ]
 }

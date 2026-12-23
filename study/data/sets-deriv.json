@@ -554,6 +554,877 @@
      ]
     }
    ]
+  },
+  {
+   "id": "deriv-06",
+   "topic": "deriv",
+   "title": "Locking in a price for Aldine shares",
+   "text": [
+    "Greta Sandoval runs the derivatives desk of a small bank. A client wants to buy 100,000 shares of Aldine Software in nine months, at a price fixed today. Sandoval asks a trainee, Winston Oyelaran, to work out the numbers.",
+    "[1]",
+    "Aldine pays no dividend. Oyelaran's first draft assumes that this will go on. Sandoval then hears that Aldine may start to pay one. If it does, dividends with a present value of $1.47 a share would be paid before the delivery date.",
+    "## A rival's quote",
+    "Another bank offers to trade the same forward contract at $84.50 a share, whether a client wants to buy or to sell. Oyelaran wonders whether that is a mistake. Aldine still pays no dividend at this point.",
+    "## Three months on",
+    "The client signs with Sandoval at the price that Oyelaran worked out for a stock with no dividend. Three months later, Aldine's shares trade at $86.00. The interest rate hasn't changed, and no dividend has been announced. The client asks what the contract is worth now. The client has never used a derivative before, and wants an answer that a board of directors can understand. Aldine employs 3,000 people and will report its earnings next week."
+   ],
+   "tables": [
+    {
+     "title": "Market data",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Price of an Aldine share",
+       "$80.00"
+      ],
+      [
+       "Risk-free rate, compounded yearly",
+       "5.0%"
+      ],
+      [
+       "Time to delivery",
+       "9 months"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Forward price with no cash flows",
+     "note": "DV-FW3",
+     "q": "The nine-month forward price for a stock with no dividend is *closest* to:",
+     "choices": [
+      "$77.13",
+      "$82.98",
+      "$84.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This discounts instead of growing the price: 80 ÷ 1.05^0.75 = $77.13.",
+      "80 × 1.05^0.75 = $82.98.",
+      "This uses a full year: 80 × 1.05 = $84.00."
+     ]
+    },
+    {
+     "c": "Forward price with dividends",
+     "note": "DV-FW4",
+     "q": "If Aldine pays the dividends, the forward price is *closest* to:",
+     "choices": [
+      "$81.46",
+      "$82.98",
+      "$84.51"
+     ],
+     "answer": 0,
+     "why": [
+      "The holder of a forward misses the dividends: (80 − 1.47) × 1.05^0.75 = $81.46.",
+      "This ignores the dividends.",
+      "This adds the dividends: (80 + 1.47) × 1.05^0.75 = $84.51."
+     ]
+    },
+    {
+     "c": "Forward arbitrage",
+     "note": "DV-FW2",
+     "q": "To profit from the rival's quote, Oyelaran should:",
+     "choices": [
+      "Sell the shares short, lend the money and buy the forward",
+      "Buy the shares and buy the forward",
+      "Borrow, buy the shares and sell the forward"
+     ],
+     "answer": 2,
+     "why": [
+      "That is right only when the forward is too cheap.",
+      "That is a double bet on the price, not an arbitrage.",
+      "The forward costs more than buying and holding: 84.50 − 82.98 = $1.52 a share, with no risk."
+     ]
+    },
+    {
+     "c": "Value of a forward",
+     "note": "DV-FW6",
+     "q": "Three months on, the value of the contract to the client is *closest* to:",
+     "choices": [
+      "$5.14 a share",
+      "$5.02 a share",
+      "$6.00 a share"
+     ],
+     "answer": 1,
+     "why": [
+      "This forgets to discount the gain: 88.12 − 82.98 = $5.14.",
+      "The new forward price is 86 × 1.05^0.5 = $88.12. The value is (88.12 − 82.98) ÷ 1.05^0.5 = $5.02.",
+      "This compares share prices: 86 − 80 = $6.00."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-07",
+   "topic": "deriv",
+   "title": "Delivering a bond",
+   "text": [
+    "Pascal Lindqvist sells government bond futures to protect a portfolio of bonds. The contract lets the seller choose which bond to deliver from a list. Lindqvist explains to a colleague, Adaeze Uba, how it is priced.",
+    "[1]",
+    "The futures price is 108.50. Accrued interest is the same on all three bonds.",
+    "## Pricing from one bond",
+    "To check the futures price, Lindqvist starts with Bond X. Accrued interest on it is 1.00 today. A coupon of 3.00 will be paid in four months, with a present value of 2.96. The contract ends in six months, and accrued interest on that date will be 1.00. The risk-free rate is 4%, compounded yearly.",
+    "## A loan in another currency",
+    "Uba works on a currency swap. Her firm receives fixed interest in euros and pays fixed interest in dollars. The swap has two years left. On the euro side, the remaining payments are worth €52.0 million. On the dollar side, they are worth $54.0 million. One euro costs $1.10. When the swap began, one euro cost $1.05. Uba's manager asks why euro interest rates matter to a firm that keeps its accounts in dollars. The firm has no other business in Europe, but it sold €50 million of bonds there three years ago."
+   ],
+   "tables": [
+    {
+     "title": "Bonds that can be delivered",
+     "head": [
+      "Bond",
+      "Quoted price",
+      "Conversion factor"
+     ],
+     "rows": [
+      [
+       "X",
+       "104.00",
+       "0.950"
+      ],
+      [
+       "Y",
+       "98.00",
+       "0.885"
+      ],
+      [
+       "Z",
+       "110.90",
+       "1.020"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Cheapest bond to deliver",
+     "note": "DV-FW10",
+     "q": "Lindqvist would *most likely* deliver:",
+     "choices": [
+      "Bond Y",
+      "Bond X",
+      "Bond Z"
+     ],
+     "answer": 2,
+     "why": [
+      "It has the lowest price, but also the lowest factor: 98.00 − 108.50 × 0.885 = 1.98.",
+      "Its gap is 104.00 − 108.50 × 0.950 = 0.93.",
+      "Buying it costs the least beyond what he receives: 110.90 − 108.50 × 1.020 = 0.23. For X the gap is 0.93, and for Y it is 1.98."
+     ]
+    },
+    {
+     "c": "Bond futures price",
+     "note": "DV-FW11",
+     "q": "The futures price implied by Bond X is *closest* to:",
+     "choices": [
+      "103.06",
+      "108.49",
+      "109.54"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the conversion factor: (104.00 + 1.00 − 2.96) × 1.04^0.5 − 1.00 = 103.06.",
+      "((104.00 + 1.00 − 2.96) × 1.04^0.5 − 1.00) ÷ 0.950 = 108.49.",
+      "This leaves out accrued interest at delivery: (104.00 + 1.00 − 2.96) × 1.04^0.5 ÷ 0.950 = 109.54."
+     ]
+    },
+    {
+     "c": "Value of a currency swap",
+     "note": "DV-SW5",
+     "q": "The value of the swap to Uba's firm is *closest* to:",
+     "choices": [
+      "−$2.0 million",
+      "$0.6 million",
+      "$3.2 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This mixes the two currencies: 52.0 − 54.0 = −$2.0 million.",
+      "This uses the old exchange rate: 52.0 × 1.05 − 54.0 = $0.6 million.",
+      "52.0 × 1.10 − 54.0 = $3.2 million."
+     ]
+    },
+    {
+     "c": "Currency swap curves",
+     "note": "DV-SW4",
+     "q": "The *best* answer to Uba's manager is that:",
+     "choices": [
+      "The euro payments are discounted with euro rates before they are turned into dollars",
+      "The dollar payments are discounted with euro rates",
+      "Euro rates don't matter, because the interest is fixed"
+     ],
+     "answer": 0,
+     "why": [
+      "Each side is a bond in its own currency, with its own curve.",
+      "Each side uses the rates of its own currency.",
+      "Fixed payments still change in value when rates move."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-08",
+   "topic": "deriv",
+   "title": "Swapping one return for another",
+   "text": [
+    "Ottoline Fraser manages a pension fund with a large holding in shares. She doesn't want to sell them, because that would lead to a tax bill. But she'd like less risk for a year. Her bank suggests a swap.",
+    "## The equity swap",
+    "Fraser would pay the return on a stock index, and she would receive a fixed rate. Payments are made every three months. The notional is $40 million. The bank's trader, Hamza Rowley, takes the other side.",
+    "[1]",
+    "## An interest rate swap",
+    "Fraser's fund also has an older swap. It receives a fixed rate of 4.0% and pays a floating rate, on $50 million. Payments are made once a year, and one was made this morning. Three years are left. The fixed rate on a new three-year swap is 3.4%, and the discount factors for the three years add up to 2.80.",
+    "## Fraser's questions",
+    "Fraser's trustees ask her to explain the two swaps in simple terms. One trustee thinks that the interest rate swap is a kind of insurance. Another asks what would happen if the index fell. \"Would the bank still owe us only the fixed rate?\" the trustee asks. The trustees meet four times a year, and two of them have worked in banking."
+   ],
+   "tables": [
+    {
+     "title": "The equity swap, two months later",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Index at the last reset",
+       "1,000"
+      ],
+      [
+       "Index today",
+       "1,050"
+      ],
+      [
+       "Value today of the fixed side, per $1 of notional",
+       "0.990"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Value of an equity swap",
+     "note": "DV-SW7",
+     "q": "Two months in, the value of the equity swap to Rowley's bank is *closest* to:",
+     "choices": [
+      "−$2.4 million",
+      "$2.0 million",
+      "$2.4 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the value to Fraser.",
+      "This leaves out the fixed side: 40 × 1,050 ÷ 1,000 − 40 = $2.0 million.",
+      "The bank receives the index and pays fixed: 40 × 1,050 ÷ 1,000 − 40 × 0.990 = $2.4 million."
+     ]
+    },
+    {
+     "c": "When the equity return is negative",
+     "note": "DV-SW7",
+     "q": "If the index falls over a quarter, then at the next payment Fraser's fund will:",
+     "choices": [
+      "Receive both the fixed rate and the size of the fall",
+      "Receive the fixed rate only",
+      "Pay the size of the fall and receive the fixed rate"
+     ],
+     "answer": 0,
+     "why": [
+      "A negative return is owed by the side that receives the index, on top of the fixed rate.",
+      "The fall doesn't vanish. The bank has to pay it.",
+      "Fraser pays the index return, so a fall is a payment to her."
+     ]
+    },
+    {
+     "c": "Value of an interest rate swap",
+     "note": "DV-SW3",
+     "q": "The value of the interest rate swap to Fraser's fund is *closest* to:",
+     "choices": [
+      "−$0.84 million",
+      "$0.84 million",
+      "$0.90 million"
+     ],
+     "answer": 1,
+     "why": [
+      "That is the value to the side that pays fixed.",
+      "50 × (0.040 − 0.034) × 2.80 = $0.84 million.",
+      "This doesn't discount: 50 × (0.040 − 0.034) × 3 = $0.90 million."
+     ]
+    },
+    {
+     "c": "A swap as two bonds",
+     "note": "DV-SW2",
+     "q": "The interest rate swap is *best* described as being:",
+     "choices": [
+      "Long a fixed-rate bond and short a floating-rate bond",
+      "Long a floating-rate bond and short a fixed-rate bond",
+      "Long a set of options on interest rates"
+     ],
+     "answer": 0,
+     "why": [
+      "The fund receives fixed payments and makes floating ones.",
+      "That is the other side of the swap.",
+      "An option gives a choice. Both sides of a swap must pay."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-09",
+   "topic": "deriv",
+   "title": "Should the put be used early?",
+   "text": [
+    "Cassius Wren trades options at a brokerage. He is training Imani Bello with a simple tree. A stock trades at $50. Each year it either rises by 20% or falls by 20%. The risk-free rate is 5% a year. The stock pays no dividend.",
+    "[1]",
+    "## The put",
+    "Bello values a two-year American put with an exercise price of $55. She works back from the last column. At each point, she asks whether it would be better to use the option at once or to hold on to it.",
+    "## The call",
+    "Wren then asks about an American call on the same stock with the same terms. Bello says that she'd use it as soon as it was well in the money. \"Why wait and risk losing the gain?\" she says. Wren asks her what would change if the stock were about to pay a large dividend.",
+    "## Real chances",
+    "A client has told Wren that the stock has a 75% chance of going up each year. The client thinks that the tree must be wrong, because it uses a different number. Wren has heard this objection many times. The client has followed the stock for 11 years and owns 4,000 shares. Bello offers to write a short reply, and Wren wants to read it before it's sent."
+   ],
+   "tables": [
+    {
+     "title": "Tree of stock prices",
+     "head": [
+      "Time",
+      "Prices"
+     ],
+     "rows": [
+      [
+       "Today",
+       "$50"
+      ],
+      [
+       "One year",
+       "$60 or $40"
+      ],
+      [
+       "Two years",
+       "$72, $48 or $32"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Risk-neutral probability",
+     "note": "DV-BN1",
+     "q": "The probability of a rise used in the tree is *closest* to:",
+     "choices": [
+      "50.0%",
+      "62.5%",
+      "75.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "Rises and falls are the same size, but the stock must still earn 5% on average.",
+      "(1 + 0.05 − 0.80) ÷ (1.20 − 0.80) = 62.5%.",
+      "This is the client's view of the real chance, which the tree doesn't need."
+     ]
+    },
+    {
+     "c": "Two-period American put",
+     "note": "DV-BN5",
+     "q": "The value of the American put today is *closest* to:",
+     "choices": [
+      "$5.00",
+      "$5.91",
+      "$6.85"
+     ],
+     "answer": 2,
+     "why": [
+      "This is what the put would pay today: 55 − 50 = $5.00. Waiting is worth more.",
+      "This never uses the put early: (0.625 × 2.50 + 0.375 × 12.38) ÷ 1.05 = $5.91.",
+      "After a fall, using the put gives 55 − 40 = $15, more than the $12.38 from waiting. After a rise it is worth 0.375 × 7 ÷ 1.05 = $2.50. Today it is worth (0.625 × 2.50 + 0.375 × 15) ÷ 1.05 = $6.85."
+     ]
+    },
+    {
+     "c": "Early exercise of a call",
+     "note": "DV-BN6",
+     "q": "The *best* reply to Bello about the call is that, with no dividend, using it early is:",
+     "choices": [
+      "Never worthwhile, because selling the call always brings at least as much",
+      "Worthwhile when it is well in the money",
+      "Worthwhile only in the last year"
+     ],
+     "answer": 0,
+     "why": [
+      "Waiting keeps the protection and delays the payment of $55.",
+      "That can be true of a put, but not of this call.",
+      "The same argument holds at every date before the end."
+     ]
+    },
+    {
+     "c": "Real and risk-neutral chances",
+     "note": "DV-BN1",
+     "q": "The *best* reply to the client is that the number in the tree:",
+     "choices": [
+      "Is a more careful forecast than the client's",
+      "Isn't a forecast, but a weight that rules out arbitrage",
+      "Would rise to 75% if the client were right"
+     ],
+     "answer": 1,
+     "why": [
+      "It isn't a forecast at all.",
+      "It makes the stock earn the risk-free rate. The option can be copied with shares and borrowing, whatever the real chances.",
+      "It depends only on the size of the moves and the interest rate."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-10",
+   "topic": "deriv",
+   "title": "Inside the Black-Scholes model",
+   "text": [
+    "Rosalind Achterberg teaches a course for new traders. Today's topic is the Black-Scholes model. She has set out an example for a stock with no dividend and six months to go.",
+    "[1]",
+    "## Questions from the class",
+    "Dmitri Vale asks what the two numbers at the bottom mean. \"They're both about 0.6,\" he says. \"Aren't they the same thing?\"",
+    "Femi Laurent has worked with a small biotech stock. Its price often jumps by 40% in a day when trial results come out. He asks whether the model can be trusted for that stock.",
+    "Kirsi Holm trades options on foreign currencies. The foreign currency earns interest while it is held. She asks how that should be put into the model.",
+    "## Homework",
+    "Achterberg asks the class to work out the price of a put with the same terms. She tells them to use N(−d1) and N(−d2), which are 1 less each of the numbers in the exhibit. She also asks them to say how they would copy the put with shares and bonds. The homework is due on Monday, and last year's class had an average mark of 71%. Nobody in the class has used the model at work."
+   ],
+   "tables": [
+    {
+     "title": "Achterberg's example",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Stock price",
+       "$60.00"
+      ],
+      [
+       "Exercise price",
+       "$58.00"
+      ],
+      [
+       "Present value of the exercise price",
+       "$56.85"
+      ],
+      [
+       "N(d1)",
+       "0.6406"
+      ],
+      [
+       "N(d2)",
+       "0.5588"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Value of a put",
+     "note": "DV-BS3",
+     "q": "The value of the put is *closest* to:",
+     "choices": [
+      "$3.52",
+      "$4.03",
+      "$6.67"
+     ],
+     "answer": 0,
+     "why": [
+      "56.85 × (1 − 0.5588) − 60.00 × (1 − 0.6406) = $3.52.",
+      "This doesn't discount the exercise price: 58.00 × (1 − 0.5588) − 60.00 × (1 − 0.6406) = $4.03.",
+      "This is the call: 60.00 × 0.6406 − 56.85 × 0.5588 = $6.67."
+     ]
+    },
+    {
+     "c": "Meaning of N(d1) and N(d2)",
+     "note": "DV-BS4",
+     "q": "The *best* answer to Vale is that 0.5588 is:",
+     "choices": [
+      "The call's delta, and 0.6406 is the risk-neutral chance that it ends in the money",
+      "The real chance that the stock rises, and 0.6406 is its volatility",
+      "The risk-neutral chance that the call ends in the money, and 0.6406 is its delta"
+     ],
+     "answer": 2,
+     "why": [
+      "The two are the wrong way around.",
+      "Neither number is a forecast or a volatility.",
+      "They come from the same model but answer different questions."
+     ]
+    },
+    {
+     "c": "Assumptions of the model",
+     "note": "DV-BS1",
+     "q": "The model is *least* suited to Laurent's stock because it assumes that prices:",
+     "choices": [
+      "Move smoothly, without jumps",
+      "Follow a normal distribution, so they can go below zero",
+      "Have a volatility that changes with news"
+     ],
+     "answer": 0,
+     "why": [
+      "Sudden moves of 40% break this assumption, so the model misprices the options.",
+      "It assumes a lognormal distribution, which can't.",
+      "It assumes that volatility is known and constant."
+     ]
+    },
+    {
+     "c": "Options on currencies",
+     "note": "DV-BS5",
+     "q": "To answer Holm, Achterberg should say that the foreign interest rate:",
+     "choices": [
+      "Raises the value of calls and lowers the value of puts",
+      "Lowers the value of calls and raises the value of puts",
+      "Has no effect, because only the domestic rate is used for discounting"
+     ],
+     "answer": 1,
+     "why": [
+      "That is the effect of the domestic interest rate.",
+      "It works as a dividend does. The holder of a call doesn't earn it.",
+      "The spot price has to be reduced by the interest that is missed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-11",
+   "topic": "deriv",
+   "title": "Five Greeks before lunch",
+   "text": [
+    "Magnus Thorvald has inherited a book of options from a trader who left. He goes through it with the risk manager, Noor Castellanos. All of the options are on shares of Pell Mining, which trade at $40.",
+    "[1]",
+    "## The first questions",
+    "Castellanos asks which position will see its delta change fastest if the share price moves. She also asks how Position 4 will respond to a small rise in the share price.",
+    "## News to come",
+    "Pell will soon learn whether it may open a new mine. Nobody knows which way the decision will go. Until then, traders expect larger swings than usual, and the volatility built into option prices has risen from 28% to 45%. Over the past year, the volatility of the shares was 26%.",
+    "## Quiet weeks",
+    "Thorvald's predecessor liked to hold options for months. \"They don't cost anything to keep,\" the note on the desk says. Castellanos circles this in red. She also asks what would happen to Position 2 and Position 4 if the central bank raised its interest rate by half a point tomorrow, with no change in the share price.",
+    "The bank closes the books at 5 p.m. each day. Positions with a loss of more than $200,000 must be reported by phone."
+   ],
+   "tables": [
+    {
+     "title": "Thorvald's positions",
+     "head": [
+      "Position",
+      "Type",
+      "Exercise price",
+      "Time left"
+     ],
+     "rows": [
+      [
+       "1",
+       "Long calls",
+       "$40",
+       "1 week"
+      ],
+      [
+       "2",
+       "Long calls",
+       "$40",
+       "1 year"
+      ],
+      [
+       "3",
+       "Long calls",
+       "$60",
+       "1 week"
+      ],
+      [
+       "4",
+       "Long puts",
+       "$40",
+       "1 year"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Gamma",
+     "note": "DV-GK2",
+     "q": "The position with the *highest* gamma for each option is:",
+     "choices": [
+      "Position 2",
+      "Position 3",
+      "Position 1"
+     ],
+     "answer": 2,
+     "why": [
+      "It is at the money, but it has a year left.",
+      "It is close to its end but far out of the money, so its delta stays near zero.",
+      "Gamma is largest when an option is at the money and close to its end."
+     ]
+    },
+    {
+     "c": "Vega",
+     "note": "DV-GK3",
+     "q": "The rise in the volatility built into prices has *most likely*:",
+     "choices": [
+      "Raised the value of all four positions",
+      "Raised the value of the calls and lowered the value of the puts",
+      "Raised the value of the puts and lowered the value of the calls"
+     ],
+     "answer": 0,
+     "why": [
+      "All of them are long options, and every long option has a positive vega.",
+      "Vega is positive for long puts too.",
+      "Bigger swings help every buyer of options."
+     ]
+    },
+    {
+     "c": "Theta",
+     "note": "DV-GK4",
+     "q": "The note on the desk is wrong because long options usually:",
+     "choices": [
+      "Gain value as time passes, which must be reported",
+      "Lose value as time passes, even if nothing else changes",
+      "Need daily payments to the exchange"
+     ],
+     "answer": 1,
+     "why": [
+      "It's the seller who usually gains.",
+      "That is theta. The chance of a large move shrinks each day.",
+      "The buyer pays the price at the start."
+     ]
+    },
+    {
+     "c": "Rho",
+     "note": "DV-GK5",
+     "q": "If interest rates rise by half a point, Position 2 and Position 4 will *most likely*:",
+     "choices": [
+      "Lose and gain value, in that order",
+      "Both lose value",
+      "Gain and lose value, in that order"
+     ],
+     "answer": 2,
+     "why": [
+      "The signs are the wrong way around.",
+      "That would be true of two bonds, but a call gains.",
+      "Rho is positive for calls and negative for puts."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-12",
+   "topic": "deriv",
+   "title": "Options on interest rates and futures",
+   "text": [
+    "Yolanda Pires is the treasurer of Farrow Shipping. The company has a loan of $10 million with a floating rate. She worries that rates will rise. Her bank's adviser, Julius Behr, shows her several products.",
+    "## A single option",
+    "The first is a call option on the one-year interest rate. It has an exercise rate of 4.0% and ends in two years. Behr values it with the tree in Exhibit 1. Each branch has a probability of 50%. The option pays out at the end of the second year.",
+    "[1]",
+    "The middle rate in the last row can be reached from both rates in the row above.",
+    "## Longer protection",
+    "Farrow's loan has five years to run, with interest set each year. A single option wouldn't be enough. Pires asks for something that limits the rate in every year. She also asks what she'd have if she bought that protection and paid for it by selling a floor with the same exercise rate.",
+    "## Fuel",
+    "Farrow also buys fuel. Behr suggests a call option on a fuel futures contract. The futures price is $80.00 and the exercise price is $78.00. The discount factor to the end of the option is 0.9753. From his model, N(d1) is 0.5916 and N(d2) is 0.5219. Farrow's ships used 9% less fuel this year than last, and two older ships will be sold in June."
+   ],
+   "tables": [
+    {
+     "title": "Tree of one-year interest rates",
+     "head": [
+      "Time",
+      "Rates"
+     ],
+     "rows": [
+      [
+       "Today",
+       "3.0%"
+      ],
+      [
+       "One year",
+       "5.0% or 3.5%"
+      ],
+      [
+       "Two years",
+       "7.0%, 4.9% or 3.4%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Interest rate option on a tree",
+     "note": "DV-BN8",
+     "q": "On $10 million, the value of the call option on the interest rate is *closest* to:",
+     "choices": [
+      "$111,259",
+      "$113,112",
+      "$120,000"
+     ],
+     "answer": 0,
+     "why": [
+      "At the end it pays 3.0%, 0.9% or 0%. A year earlier it is worth 0.5 × (3.0% + 0.9%) ÷ 1.05 = 1.8571% or 0.5 × 0.9% ÷ 1.035 = 0.4348%. Today it is worth 0.5 × (1.8571% + 0.4348%) ÷ 1.03 = 1.1126%.",
+      "This discounts at 3.0% in both years: 0.012 × 10,000,000 ÷ 1.03^2 = $113,112.",
+      "This doesn't discount: (0.25 × 0.030 + 0.50 × 0.009) × 10,000,000 = $120,000."
+     ]
+    },
+    {
+     "c": "Interest rate cap",
+     "note": "DV-BS7",
+     "q": "The product that *best* meets Pires's need for longer protection is:",
+     "choices": [
+      "A floor, which is a set of puts on the interest rate",
+      "A cap, which is a set of calls on the interest rate",
+      "A swap to receive a fixed rate"
+     ],
+     "answer": 1,
+     "why": [
+      "That pays when rates fall. It protects lenders.",
+      "Each call covers one year's interest and pays when the rate is above the exercise rate.",
+      "Farrow would then pay a floating rate twice."
+     ]
+    },
+    {
+     "c": "Long a cap, short a floor",
+     "note": "DV-BS8",
+     "q": "Buying a cap and selling a floor with the same exercise rate leaves Farrow with:",
+     "choices": [
+      "The same position as a swap in which it receives the fixed rate",
+      "Protection against high rates and a gain from low ones",
+      "The same position as a swap in which it pays the fixed rate"
+     ],
+     "answer": 2,
+     "why": [
+      "That is what selling the cap and buying the floor would give.",
+      "The sale of the floor gives up the gain from low rates.",
+      "One pays it when rates are high, and the other costs it when rates are low."
+     ]
+    },
+    {
+     "c": "Black model",
+     "note": "DV-BS6",
+     "q": "The value of the call on the fuel futures is *closest* to:",
+     "choices": [
+      "$6.46",
+      "$6.62",
+      "$7.63"
+     ],
+     "answer": 0,
+     "why": [
+      "Both parts are discounted: 0.9753 × (80.00 × 0.5916 − 78.00 × 0.5219) = $6.46.",
+      "This doesn't discount: 80.00 × 0.5916 − 78.00 × 0.5219 = $6.62.",
+      "This discounts only the exercise price: 80.00 × 0.5916 − 0.9753 × 78.00 × 0.5219 = $7.63."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deriv-13",
+   "topic": "deriv",
+   "title": "What does the market expect?",
+   "text": [
+    "Leopoldine Krauss invests for a family in Vienna. The family founded Brunnhof Chocolate and still owns 500,000 of its shares. They're worth €60 each. The family doesn't want to sell, but it would like to earn a different return for the next two years.",
+    "## A swap",
+    "A bank offers a contract. The family would pay the bank the full return on Brunnhof shares. In exchange, it would receive the return on a broad index of European stocks. No shares would change hands, and the family would keep its votes.",
+    "## Options",
+    "Krauss also looks at options on Brunnhof.",
+    "[1]",
+    "The shares pay no dividend. Brunnhof will announce its results in six weeks, and there is talk of a new factory in Poland.",
+    "## Questions from the family",
+    "A member of the family, Valentin Brunn, asks why the model gives two prices. He also asks how much the call would gain if the shares went up by €1 tomorrow. His sister would rather buy puts, to protect the shares against a fall. She asks what the delta of a put with the same terms would be. The family will meet on Sunday to decide."
+   ],
+   "tables": [
+    {
+     "title": "Three-month options on Brunnhof",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Exercise price",
+       "€60"
+      ],
+      [
+       "Price of a call in the market",
+       "€3.60"
+      ],
+      [
+       "Price of the call from the Black-Scholes model at a volatility of 22%",
+       "€2.90"
+      ],
+      [
+       "Price of the call from the Black-Scholes model at a volatility of 28%",
+       "€3.60"
+      ],
+      [
+       "Volatility of the shares over the past year",
+       "22%"
+      ],
+      [
+       "Delta of the call",
+       "0.55"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Equity swap",
+     "note": "DV-SW6",
+     "q": "The bank's contract is *best* described as:",
+     "choices": [
+      "A sale of the shares with a promise to buy them back",
+      "An option on the index",
+      "An equity swap in which both sides pay the return on stocks"
+     ],
+     "answer": 2,
+     "why": [
+      "No shares change hands.",
+      "Neither side can walk away, so it isn't an option.",
+      "One side pays the return on a single stock, and the other pays the return on an index."
+     ]
+    },
+    {
+     "c": "Implied volatility",
+     "note": "DV-GK10",
+     "q": "The volatility that the market has built into the price of the call is:",
+     "choices": [
+      "22%",
+      "25%",
+      "28%"
+     ],
+     "answer": 2,
+     "why": [
+      "At this figure, the model gives €2.90. It's also what happened in the past.",
+      "This is halfway between the two and matches neither price.",
+      "At this figure, the model gives the market price of €3.60."
+     ]
+    },
+    {
+     "c": "Implied and historical volatility",
+     "note": "DV-GK10",
+     "q": "The *best* explanation for the two figures for volatility is that investors expect:",
+     "choices": [
+      "The shares to rise over the next three months",
+      "Larger swings over the next three months than in the past year",
+      "The same swings as in the past year, with a mistake in the price"
+     ],
+     "answer": 1,
+     "why": [
+      "Volatility says nothing about direction.",
+      "Volatility taken from prices looks ahead. The results and the talk of a factory may move the shares.",
+      "News is due, so a higher figure makes sense."
+     ]
+    },
+    {
+     "c": "Delta of calls and puts",
+     "note": "DV-GK1",
+     "q": "If the shares rise by €1 tomorrow, a call and a put with these terms should change by about:",
+     "choices": [
+      "€0.55 and −€0.55",
+      "€0.55 and −€0.45",
+      "€1.00 and −€1.00"
+     ],
+     "answer": 1,
+     "why": [
+      "The two deltas have opposite signs, but not the same size.",
+      "The delta of a put is the delta of the call less 1: 0.55 − 1 = −0.45.",
+      "That's true only for options that are very deep in the money."
+     ]
+    }
+   ]
   }
  ]
 }

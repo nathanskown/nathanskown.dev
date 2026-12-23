@@ -468,6 +468,737 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ethics-07",
+   "topic": "ethics",
+   "title": "A letter from the conduct staff",
+   "text": [
+    "Rosalie Hendricks, CFA, works at an investment firm in Toronto. In March, she gets a letter from the Professional Conduct staff at CFA Institute. A former client has complained in writing that Hendricks used client money for trades that nobody had approved. The letter asks for her side of the story.",
+    "## In the office",
+    "Hendricks shows the letter to her colleague, Milo Abernathy, CFA. He is surprised. \"I thought that they could act only after a court had found you guilty,\" he says. \"And if they do find something, the fine must be huge.\"",
+    "Hendricks isn't sure how such cases begin. She remembers that she signs a statement about her conduct each year. In February, she wrote on it that a client was suing her. A newspaper had also written about the lawsuit.",
+    "## The reply",
+    "She writes a full reply, but she is worried about one thing. Some of the records that the staff ask for contain facts about the client's finances. Abernathy tells her to refuse. \"Client information is private,\" he says. \"You'd be breaking one rule to answer a question about another.\" The law where they live allows her to share the records with the staff.",
+    "## What comes next",
+    "The staff review her reply and the records. They think that she broke the Standards, and they propose a sanction. Hendricks disagrees with their view. Abernathy says that she has no choice but to accept it, \"because the staff have the last word.\" Hendricks has been a member for 16 years, and nobody has complained about her before. She has told her employer about the letter, and the firm's lawyer has offered to help."
+   ],
+   "questions": [
+    {
+     "c": "How inquiries begin",
+     "note": "ET-CO3",
+     "q": "Abernathy's first comment is *best* described as:",
+     "choices": [
+      "Incorrect, because an inquiry can begin with a written complaint",
+      "Correct, because only a court can find that a rule was broken",
+      "Correct, because clients can't complain to CFA Institute"
+     ],
+     "answer": 0,
+     "why": [
+      "It can also begin with the yearly statement, a news report or a report from a regulator.",
+      "The Standards are separate from the law, and CFA Institute looks into them itself.",
+      "They can, and one did."
+     ]
+    },
+    {
+     "c": "Possible sanctions",
+     "note": "ET-CO5",
+     "q": "If Hendricks is found to have broken the Standards, the sanction can *most likely* include:",
+     "choices": [
+      "A large fine",
+      "Losing her right to use the CFA designation",
+      "A ban on working in finance"
+     ],
+     "answer": 1,
+     "why": [
+      "Fines aren't on the list of sanctions.",
+      "Sanctions run from a private reprimand to the loss of membership and the designation.",
+      "Only a regulator or a court could do that."
+     ]
+    },
+    {
+     "c": "Confidentiality and an investigation",
+     "note": "ET-CL14",
+     "q": "Abernathy's advice about the records is *best* described as:",
+     "choices": [
+      "Correct, because client information must never be shared",
+      "Correct, because the client has made a complaint",
+      "Incorrect, because she may share them with the staff where the law allows"
+     ],
+     "answer": 2,
+     "why": [
+      "There are exceptions, such as illegal activity, a legal duty or the client's consent.",
+      "The complaint doesn't stop her from answering it.",
+      "The duty to keep client information private doesn't block a conduct investigation."
+     ]
+    },
+    {
+     "c": "Responding to a proposed sanction",
+     "note": "ET-CO4",
+     "q": "Hendricks may:",
+     "choices": [
+      "Reject the sanction and have the case go to a hearing",
+      "Only accept the sanction",
+      "Reject the sanction, which closes the case"
+     ],
+     "answer": 0,
+     "why": [
+      "A panel then decides. The staff don't have the last word.",
+      "She can also reject it.",
+      "Rejecting it leads to a hearing."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-08",
+   "topic": "ethics",
+   "title": "A trip to the mine",
+   "text": [
+    "Cornelius Vandermeer, CFA, writes about mining companies for a broker in Sydney. His latest reports on Ironbark Mining told investors to buy its shares.",
+    "## The invitation",
+    "Ironbark invites a dozen analysts to see its new mine. The mine is 900 miles from the nearest city, and there are no regular flights. Ironbark offers to fly the group there and to put them up in a camp for workers. Vandermeer's firm is willing to pay for his trip, and a charter company would sell him a seat. He accepts Ironbark's offer all the same, because \"everyone else is going with them.\" After the visit, Ironbark takes the analysts to an island resort for three days of golf. Vandermeer goes along. No business is discussed there.",
+    "## A gift from a client",
+    "Back in Sydney, a client named Beatrix Aldous is delighted with the returns on her account. Vandermeer helps to manage it. She sends him two tickets to the opera, worth $600. He tells his employer about them by email that day, before he accepts. He doesn't tell her other family members, who have accounts with the firm.",
+    "## Paid research",
+    "In June, a small company called Tarkine Copper asks Vandermeer's firm to write a report about it. No analyst covers its shares. Tarkine offers two ways to pay. The first is a flat fee of $25,000. The second is $10,000 plus options on Tarkine shares. Vandermeer writes the report. His firm will show on the front page that Tarkine paid for it, and how much. His supervisor asks him which form of payment they should take. Tarkine's managers have said that they won't ask to see the report before it is published."
+   ],
+   "questions": [
+    {
+     "c": "Travel to company sites",
+     "note": "ET-PF6",
+     "q": "For the visit to the mine, the *best* course for Vandermeer would have been to:",
+     "choices": [
+      "Accept Ironbark's flight, because the others did",
+      "Let his own firm pay for his seat on the charter",
+      "Refuse to visit the mine"
+     ],
+     "answer": 1,
+     "why": [
+      "What others do doesn't make it right.",
+      "Paying his own way keeps his judgment free from Ironbark's influence, and it was possible here.",
+      "A visit is a good way to research a company. Who pays for it is the question."
+     ]
+    },
+    {
+     "c": "Gifts from companies",
+     "note": "ET-PF4",
+     "q": "By going to the resort, Vandermeer *most likely*:",
+     "choices": [
+      "Followed the Standards, because no business was discussed",
+      "Followed the Standards, because he already recommended the shares",
+      "Broke the Standard on independence and objectivity"
+     ],
+     "answer": 2,
+     "why": [
+      "That makes it worse. The stay had no purpose for his research.",
+      "The gift could keep him from changing his mind.",
+      "Three days of golf paid for by a company that he covers could reasonably be seen as affecting his judgment."
+     ]
+    },
+    {
+     "c": "Gifts from clients",
+     "note": "ET-PF5",
+     "q": "In accepting the opera tickets, Vandermeer *most likely*:",
+     "choices": [
+      "Followed the Standards, because he told his employer first",
+      "Broke the Standards, because gifts from clients are banned",
+      "Broke the Standards, because he didn't tell the client's relatives"
+     ],
+     "answer": 0,
+     "why": [
+      "A gift from a client is closer to extra pay. His employer needs to know so that it can watch for favors.",
+      "They are allowed if they are disclosed to the employer.",
+      "The duty is to tell his employer."
+     ]
+    },
+    {
+     "c": "Research paid for by a company",
+     "note": "ET-PF7",
+     "q": "On the report about Tarkine, his firm should:",
+     "choices": [
+      "Take the cash and the options and disclose them",
+      "Take the flat fee and disclose it",
+      "Take either one, because both would be disclosed"
+     ],
+     "answer": 1,
+     "why": [
+      "Options gain if the shares rise, so the firm would have a reason to write a glowing report.",
+      "The pay then doesn't depend on what the report says or on the share price.",
+      "Disclosure doesn't cure pay that is tied to the result."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-09",
+   "topic": "ethics",
+   "title": "Whose interests come first?",
+   "text": [
+    "Anselm Whitby, CFA, advises families at Corrigan Wealth in Dublin. Corrigan has just created its own fund of European stocks. The head of sales, Sibéal Doran, asks each adviser to move at least 10% of client money into it by the end of the year. \"It pays your salary,\" she says. The fund charges 1.4% a year. A very similar fund from another firm charges 0.3%.",
+    "## The Larkin account",
+    "Whitby has a new client, Eamon Larkin. Larkin is 71, has no pension and lives on the income from his savings. Whitby asks about his income, his health, his experience and how he would feel about a loss. He writes it all down in a policy statement, and Larkin signs it.",
+    "Two weeks later, Larkin calls. He has read about a small drug company, and he wants to put 2% of his savings into its shares. They are very risky. Whitby looks at the whole portfolio, which is mostly in short-term bonds. He explains the risk and says that a purchase of this size wouldn't change the overall risk by much. He records the talk and buys the shares.",
+    "## The Moran account",
+    "The Moran family has been with Whitby for nine years. Their policy statement was written when they joined. Since then, they've sold a business, had twins and moved abroad. Whitby sends them a card every New Year. He hasn't looked at the statement again, because the family \"never mentioned any changes.\"",
+    "## A sister's account",
+    "Whitby also manages an account for his sister. She pays the same fees as everyone else. When the firm gets shares in a popular new issue, he leaves her out, so that nobody can accuse him of favoring his family. Other clients with the same goals each get a share. His sister hasn't complained, because she doesn't know."
+   ],
+   "questions": [
+    {
+     "c": "Duty to clients",
+     "note": "ET-CL1",
+     "q": "If Whitby moves client money into Corrigan's fund only to meet Doran's target, he will *most likely*:",
+     "choices": [
+      "Follow the Standards, because an employee must obey the firm",
+      "Follow the Standards if the fund goes up",
+      "Break his duty of loyalty to clients"
+     ],
+     "answer": 2,
+     "why": [
+      "Loyalty to the employer doesn't go before the duty to clients.",
+      "Results don't excuse a choice made for the wrong reason.",
+      "Clients come before the employer. A cheaper fund would serve them just as well."
+     ]
+    },
+    {
+     "c": "Suitability in the whole portfolio",
+     "note": "ET-CL9",
+     "q": "In buying the drug company's shares for Larkin, Whitby *most likely*:",
+     "choices": [
+      "Followed the Standards",
+      "Broke the Standard on suitability, because the shares are very risky",
+      "Broke the Standard on suitability, because the client chose the shares"
+     ],
+     "answer": 0,
+     "why": [
+      "He judged the purchase as part of the whole portfolio, explained the risk and kept a record.",
+      "A risky holding can suit a careful investor if it's small enough within the whole.",
+      "Clients may ask. The adviser must check the fit, as he did."
+     ]
+    },
+    {
+     "c": "Reviewing client needs",
+     "note": "ET-CL9",
+     "q": "For the Moran family, Whitby:",
+     "choices": [
+      "Followed the Standards, because the family never mentioned any changes",
+      "Broke the Standard on suitability by not reviewing their statement",
+      "Followed the Standards, because he wrote a statement when they joined"
+     ],
+     "answer": 1,
+     "why": [
+      "It's his job to ask.",
+      "It should be reviewed at least once a year and after big changes in a client's life.",
+      "A statement that is nine years old may no longer fit them."
+     ]
+    },
+    {
+     "c": "Family accounts that pay fees",
+     "note": "ET-CL8",
+     "q": "By leaving his sister out of the new issue, Whitby *most likely*:",
+     "choices": [
+      "Followed the Standard on fair dealing, because relatives must come last",
+      "Followed the Standard on fair dealing, because she didn't complain",
+      "Broke the Standard on fair dealing"
+     ],
+     "answer": 2,
+     "why": [
+      "That applies to accounts in which he has a stake of his own.",
+      "She didn't know. Fair treatment doesn't depend on a complaint.",
+      "She pays fees like any other client, so she should be treated like one."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-10",
+   "topic": "ethics",
+   "title": "Leaving to start a firm",
+   "text": [
+    "Dagmar Eklund, CFA, has managed money for small companies at Norrland Advisers in Stockholm for eight years. She is good at her job, and she has decided to start her own firm. She hasn't signed any agreement that limits what she may do after she leaves.",
+    "## While still at Norrland",
+    "In the evenings, Eklund registers a company, rents an office and orders furniture. She does none of this during working hours. In her last month, she has lunch with her largest client, Torsten Berg. She tells him that she's leaving. \"I'd love it if you came with me,\" she says. \"I'll charge you less.\"",
+    "She also has a small side job. For the past year, she has managed the savings of a sailing club for a fee. Norrland offers the same service. Eklund never told Norrland about it, because the account is small.",
+    "## After she leaves",
+    "On her first day at the new firm, Eklund writes down the names of the clients that she remembers. She finds their phone numbers in a public directory and calls them. Her former assistant, Gustav Lind, later joins her. He brings a file with notes on each client's holdings, which he copied before he left Norrland.",
+    "## An old worry",
+    "In her last year at Norrland, Eklund found out that a manager there was changing the prices of bonds to make returns look better. She told the head of compliance, who did nothing. She then told the regulator. Norrland has complained that this was disloyal. Eklund gained nothing from it, and she'd followed the firm's own procedures first. The regulator has since opened a case. Berg, the client, has stayed with Norrland."
+   ],
+   "questions": [
+    {
+     "c": "Preparing to leave",
+     "note": "ET-EM2",
+     "q": "Which of Eklund's actions before she left broke her duty to her employer?",
+     "choices": [
+      "Asking Berg to move his account",
+      "Registering a company in the evening",
+      "Renting an office"
+     ],
+     "answer": 0,
+     "why": [
+      "She may prepare to compete, but she may not go after clients while she is still employed.",
+      "Getting ready in her own time is allowed.",
+      "This too is only preparation."
+     ]
+    },
+    {
+     "c": "Outside work",
+     "note": "ET-EM1",
+     "q": "For her work for the sailing club, Eklund should have:",
+     "choices": [
+      "Done it without a fee, which would need no consent",
+      "Told Norrland about all of the terms and waited for its consent",
+      "Told only the club that she worked at Norrland"
+     ],
+     "answer": 1,
+     "why": [
+      "Norrland could still lose business to her.",
+      "The work competes with her employer's own service, whatever its size.",
+      "The employer is the one who has to agree."
+     ]
+    },
+    {
+     "c": "Client information after leaving",
+     "note": "ET-EM3",
+     "q": "Which action after Eklund left Norrland *most likely* broke the Standards?",
+     "choices": [
+      "Eklund's calls to clients whose names she remembered",
+      "Eklund's use of a public directory",
+      "Lind's copying of the client file"
+     ],
+     "answer": 2,
+     "why": [
+      "Memory and skill are hers, and she'd signed no agreement that said otherwise.",
+      "Public information isn't Norrland's property.",
+      "Records belong to the employer, even when they are only copies."
+     ]
+    },
+    {
+     "c": "Reporting an employer",
+     "note": "ET-EM4",
+     "q": "Norrland's complaint about the regulator is:",
+     "choices": [
+      "Not justified, because she acted to protect clients and the market",
+      "Justified, because an employee may never report an employer",
+      "Justified, because the Standards ban contact with regulators"
+     ],
+     "answer": 0,
+     "why": [
+      "That can come before loyalty to an employer. She gained nothing and had used the firm's own procedures first.",
+      "Loyalty has limits.",
+      "They don't. The law may even require it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-11",
+   "topic": "ethics",
+   "title": "The supervisor who trusted everyone",
+   "text": [
+    "Lavinia Prescott, CFA, was promoted last year to lead a team of 14 traders and analysts at a bank in Singapore. When she took the job, she read the bank's compliance manual. It's clear, up to date and thorough. She signed a form to say that she accepted her duties.",
+    "## The first months",
+    "Prescott likes to let people get on with their work. She doesn't hold training sessions. She doesn't check whether anyone reads the manual. \"They're adults,\" she says. \"We have good rules, so I've done my part.\"",
+    "## The trader",
+    "In May, a client complains that a trader on her team, Hugo Tran, bought a stock for his own account minutes before he placed a large order for the client. Prescott calls Tran into her office. He says that it was a coincidence and that it won't happen again. She believes him. She tells the client that the matter has been dealt with, and she goes on holiday.",
+    "In July, it happens again.",
+    "## The analyst",
+    "An analyst on the team, Yesenia Cole, CFA, works on a group report about a shipping company. She thinks that the group's forecast of freight rates is too high. The others have good data and sound reasons, and Cole says so. She just reads the same data in another way. She leaves her name on the report.",
+    "Cole also throws away her working notes once a report is out, to keep her desk tidy. The bank has no rule about records, and neither does the local regulator. The reports on the shipping company have won two prizes. In August, the bank's managers ask Prescott to explain what happened with Tran."
+   ],
+   "questions": [
+    {
+     "c": "Duty to supervise",
+     "note": "ET-EM6",
+     "q": "In her first months, Prescott *most likely*:",
+     "choices": [
+      "Followed the Standards, because the manual was thorough",
+      "Failed to supervise, because she made no effort to see that the rules were followed",
+      "Followed the Standards, because nobody had broken a rule yet"
+     ],
+     "answer": 1,
+     "why": [
+      "It has to be taught, checked and enforced.",
+      "A good manual isn't enough. She has to make reasonable efforts to prevent and find violations.",
+      "The duty is there before anything goes wrong."
+     ]
+    },
+    {
+     "c": "Responding to a violation",
+     "note": "ET-EM8",
+     "q": "When the client complained in May, Prescott should have *first*:",
+     "choices": [
+      "Accepted his promise and made a note of it",
+      "Waited to see whether it happened again",
+      "Looked into it at once and limited Tran's trading while she did so"
+     ],
+     "answer": 2,
+     "why": [
+      "He did it again in July.",
+      "Waiting leaves clients open to harm.",
+      "His word that it wouldn't happen again isn't enough."
+     ]
+    },
+    {
+     "c": "Group research",
+     "note": "ET-AN2",
+     "q": "By leaving her name on the report, Cole *most likely*:",
+     "choices": [
+      "Followed the Standards, because the report had a sound basis",
+      "Broke the Standards, because she didn't agree with the forecast",
+      "Broke the Standards, because she told the group that its data were good"
+     ],
+     "answer": 0,
+     "why": [
+      "She may disagree with a view and still stand behind the work.",
+      "Agreement isn't required if the basis is reasonable.",
+      "That was honest, and it is why she could leave her name on it."
+     ]
+    },
+    {
+     "c": "Keeping records",
+     "note": "ET-AN5",
+     "q": "Cole's habit with her working notes *most likely*:",
+     "choices": [
+      "Follows the Standards, because no local rule applies",
+      "Breaks the Standard on keeping records",
+      "Follows the Standards, because the notes belong to her"
+     ],
+     "answer": 1,
+     "why": [
+      "The Standards ask for records even then.",
+      "With no rule from the bank or the regulator, records should be kept for at least seven years.",
+      "They belong to the bank."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-12",
+   "topic": "ethics",
+   "title": "New shares for the favored few",
+   "text": [
+    "Ptolemy Investments in London manages pension money and also a small fund for its own partners. Its new head of compliance, Marguerite Sato, CFA, spends her first week reading through last year's trades.",
+    "## Hot shares",
+    "In September, Ptolemy received 40,000 shares in the first sale of a company called Quillfeather. The shares doubled on the first day. The records show that 30,000 of them went to the partners' fund and the rest to pension clients. All of the funds had asked for shares. The manager, Alastair Boyd, CFA, says that the partners' fund \"is a client like any other.\"",
+    "## Personal trades",
+    "Boyd also bought shares of a printer company for himself on October 3. On October 5, he bought the same shares for all of the pension funds, and the price rose by 6%. The firm's rules don't mention personal trading at all. Sato starts to write some.",
+    "## An outside job",
+    "Another manager, Delphine Achebe, CFA, sits on the board of Marlin Freight and owns its shares. She recommends Marlin to clients. Every report carries this line at the end, in small type on page 40: \"The firm or its staff may have relationships with companies mentioned.\" Clients have never asked her about it.",
+    "## A rumor",
+    "In November, a third manager posted a false story online that a supermarket chain was about to be bought. The fund that the manager runs held a large number of its shares. The price jumped, and the fund sold. The manager told Sato that it was \"a normal trading strategy, like any other.\" Ptolemy has 31 staff and has never had a visit from the regulator. Sato must report to the partners within a month."
+   ],
+   "questions": [
+    {
+     "c": "Priority of transactions",
+     "note": "ET-CI3",
+     "q": "On October 3, Boyd *most likely*:",
+     "choices": [
+      "Followed the Standards, because the firm had no rule about it",
+      "Followed the Standards, because the clients made money too",
+      "Broke the Standards by trading for himself ahead of clients"
+     ],
+     "answer": 2,
+     "why": [
+      "The Standards apply with or without a rule at the firm.",
+      "They paid more than they would have if they'd gone first.",
+      "Clients come first, then the employer, then the manager."
+     ]
+    },
+    {
+     "c": "Rules for personal trading",
+     "note": "ET-CI4",
+     "q": "Which of these should Sato *most likely* put in the new rules?",
+     "choices": [
+      "A ban on personal trades shortly before client trades, and approval in advance",
+      "A ban on all personal investing by staff",
+      "A report on personal trades only when a client asks"
+     ],
+     "answer": 0,
+     "why": [
+      "Blackout periods, clearance and reporting are the usual tools, along with limits on new share sales.",
+      "That goes much further than is needed.",
+      "Reports should be regular, so that problems are found early."
+     ]
+    },
+    {
+     "c": "Disclosing conflicts",
+     "note": "ET-CI1",
+     "q": "Achebe's disclosure about Marlin is:",
+     "choices": [
+      "Enough, because every report carries it",
+      "Not enough, because it is hidden and doesn't describe the conflict",
+      "Not needed, because clients never asked"
+     ],
+     "answer": 1,
+     "why": [
+      "A vague line on page 40 tells the reader nothing useful.",
+      "It should be easy to see, in plain language, and say that she's a director and an owner.",
+      "It's her duty to tell them."
+     ]
+    },
+    {
+     "c": "Market manipulation",
+     "note": "ET-MK5",
+     "q": "The manager's defense of the story posted in November is:",
+     "choices": [
+      "Valid, because trading strategies are allowed",
+      "Valid, because the fund's clients made a profit",
+      "Not valid, because the aim was to mislead other investors"
+     ],
+     "answer": 2,
+     "why": [
+      "Real ones are. This one worked only by deceiving people.",
+      "A gain for clients doesn't excuse harm to the market.",
+      "Spreading false information to move a price is manipulation."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-13",
+   "topic": "ethics",
+   "title": "What the driver overheard",
+   "text": [
+    "Three analysts share a taxi to the airport after a conference in Chicago. All three are CFA charterholders. They work for different firms.",
+    "## On the way",
+    "Bettina Rausch takes a call from her brother, who is a lawyer. He tells her that his client, Dunmore Paints, will be bought next week at a price 40% above today's. He asks her to keep it to herself. Rausch says nothing to the others. That evening, she tells a friend at her firm to \"take a look at Dunmore.\" The friend buys 5,000 shares.",
+    "Casimir Boateng spent the morning in a small meeting. The finance chief of Hallam Steel told him and five other analysts that sales this quarter would be far below the company's own forecast. Hallam hasn't said this in public. Boateng plans to cut his forecast and tell his clients to sell. \"Six of us heard it,\" he says, \"so it's public now.\"",
+    "Ottilie Kerr has worked on a report about Larch Paper for two months. She counted trucks at its gates, spoke to its customers and studied its published accounts. Each fact means little by itself. Together, they convince her that profit will be weak. No one has published this view.",
+    "## Back at the office",
+    "Kerr's firm also gives advice on mergers. The bankers and the analysts share one open room, and they often eat lunch together. After a news story about leaks at another firm, her managers ask her what they should change. The firm has 60 staff, and two of its bankers used to be analysts. Kerr has until Thursday to write down her ideas."
+   ],
+   "questions": [
+    {
+     "c": "Material nonpublic information",
+     "note": "ET-MK1",
+     "q": "In speaking to her friend, Rausch *most likely*:",
+     "choices": [
+      "Broke the Standards by causing someone else to trade",
+      "Followed the Standards, because she didn't say why",
+      "Followed the Standards, because she didn't trade"
+     ],
+     "answer": 0,
+     "why": [
+      "She didn't trade herself, but she passed on a hint based on information that was material and not public.",
+      "The hint was enough, and she knew what it was based on.",
+      "The rule covers causing others to act."
+     ]
+    },
+    {
+     "c": "Selective disclosure",
+     "note": "ET-MK2",
+     "q": "Boateng's view of what he heard about Hallam is:",
+     "choices": [
+      "Correct, because more than one firm was present",
+      "Incorrect, because telling six analysts doesn't make news public",
+      "Correct, because it came from the company itself"
+     ],
+     "answer": 1,
+     "why": [
+      "Six people aren't the market.",
+      "He can't act on it until the market as a whole can see it.",
+      "That makes it more reliable, not more public."
+     ]
+    },
+    {
+     "c": "Mosaic theory",
+     "note": "ET-MK3",
+     "q": "If Kerr publishes her report on Larch, she will *most likely*:",
+     "choices": [
+      "Break the Standards, because no one else has published this view",
+      "Break the Standards, because she spoke to customers",
+      "Follow the Standards"
+     ],
+     "answer": 2,
+     "why": [
+      "A conclusion of her own isn't inside information.",
+      "Such talks are fine as long as nothing material and nonpublic is passed on.",
+      "She built her view from public facts and from small facts that don't matter by themselves."
+     ]
+    },
+    {
+     "c": "Information barriers",
+     "note": "ET-MK4",
+     "q": "The *best* change for Kerr to suggest is to:",
+     "choices": [
+      "Separate the bankers from the analysts and watch trades in the shares of clients",
+      "Hold a weekly meeting where bankers and analysts share news",
+      "Ask the bankers to tell the analysts only about completed mergers in private"
+     ],
+     "answer": 0,
+     "why": [
+      "Barriers, restricted lists and reviews of trades keep inside information where it belongs.",
+      "That would spread the information further.",
+      "News should reach analysts through public announcements."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-14",
+   "topic": "ethics",
+   "title": "Telling the world about a charter",
+   "text": [
+    "Peregrine Voss passed the third CFA exam in August and received the charter in October. Voss works at a small investment firm in Edinburgh with two colleagues who are also in the program.",
+    "## The website",
+    "Voss updates the firm's website. The first draft says: \"Peregrine Voss, CFA, passed all three exams at the first try.\" That is true. The second draft adds: \"This is why our clients earn better returns.\"",
+    "A colleague, Isolde Baird, passed the second exam two years ago. She hasn't signed up for the third. Her page says: \"Isolde Baird, CFA (Level II).\"",
+    "Another colleague, Tarquin Osei, is signed up for the second exam in May. His page says: \"Tarquin Osei is a Level II candidate in the CFA Program.\"",
+    "## In the pub",
+    "After work, Voss meets some friends who also took the third exam. Voss says that the exam was too long and that CFA Institute charges too much for it. One friend asks which topics came up in the afternoon. Voss answers in detail. \"The exam's over,\" Voss says. \"It can't hurt anyone.\"",
+    "## A new skill",
+    "Voss's boss asks Voss to take over a fund that invests in ships and ship loans. Voss has never worked with either. Voss accepts, spends two months in training and asks an expert to check the first few decisions. In spring, one of the ships sinks, and the fund loses 6%. A client says that this proves Voss wasn't up to the job. The ship was insured for less than it had cost, as is normal in the industry, and Voss had pointed this out to clients in January. The website goes live on Monday."
+   ],
+   "questions": [
+    {
+     "c": "Statements about the charter",
+     "note": "ET-ME4",
+     "q": "Which part of Voss's own entry breaks the Standards?",
+     "choices": [
+      "The statement about the first try",
+      "The claim about better returns",
+      "The use of the letters after the name"
+     ],
+     "answer": 1,
+     "why": [
+      "It's a fact, so it is allowed.",
+      "Nobody may say or suggest that the charter leads to better results.",
+      "Voss has received the charter."
+     ]
+    },
+    {
+     "c": "Referring to the program",
+     "note": "ET-ME3",
+     "q": "Which statement about the two colleagues is *most* accurate?",
+     "choices": [
+      "Baird's page is fine, but Osei's isn't",
+      "Both pages are fine, because both are accurate about the exams",
+      "Osei's page is fine, but Baird's isn't"
+     ],
+     "answer": 2,
+     "why": [
+      "The letters may be used only by people who hold the charter.",
+      "Baird's page uses the letters as if they came in stages.",
+      "Osei is signed up for an exam, so he's a candidate. There is no partial designation, so Baird can only say that she passed the second exam."
+     ]
+    },
+    {
+     "c": "Talking about the program",
+     "note": "ET-ME2",
+     "q": "Which of Voss's comments in the pub *most likely* broke the Standards?",
+     "choices": [
+      "The one about the topics in the afternoon",
+      "The one about the price of the exam",
+      "The one about the length of the exam"
+     ],
+     "answer": 0,
+     "why": [
+      "What was on the exam must stay confidential, even after it's over.",
+      "Members may criticize CFA Institute.",
+      "General opinions about the exam are allowed."
+     ]
+    },
+    {
+     "c": "Competence",
+     "note": "ET-PF11",
+     "q": "The client's comment about the ship is *best* described as:",
+     "choices": [
+      "Justified, because Voss had never worked with ships before",
+      "Not justified, because a bad result doesn't prove a lack of skill",
+      "Justified, because the fund lost money"
+     ],
+     "answer": 1,
+     "why": [
+      "Voss gained the skills that the role needs before relying on them.",
+      "Voss trained, asked for help and told clients about the risk.",
+      "Losses happen to skilled managers too."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-15",
+   "topic": "ethics",
+   "title": "A first week as a member",
+   "text": [
+    "Theodora Falkner has just received her CFA charter. She works at a small investment firm in Vancouver, and her manager asks her to give a talk about the Code and Standards to the staff.",
+    "## The talk",
+    "A trainee, Bram Oduya, asks what the difference is between the two parts. Falkner reads him two sentences. The first says that members should act with integrity and put clients first. The second says that members must keep records that support their research.",
+    "Another trainee, Lucasta Wren, wants to know who decides on cases. \"Is it the same people who send the letters?\" she asks. \"That wouldn't seem fair.\"",
+    "## A discovery",
+    "After the talk, Oduya tells Falkner something in private. A manager on the floor above, Conrad Pell, has been using clients' money to pay for his holidays. Oduya has seen the bills. Falkner checks and finds that it's true. She tells the firm's head of compliance, who promises to act. She refuses to work on any of Pell's accounts. After two weeks, nothing has changed. She raises it again in writing.",
+    "Falkner wonders whether she must also go to the regulator. She asks a lawyer. The lawyer says that the law in their province doesn't require her to report it, although she's free to do so.",
+    "## At lunch",
+    "A colleague tells Falkner that she should stay out of it. \"It's not your department,\" he says. \"Just keep working with Pell. You didn't take any money.\" The firm has 40 staff, and its founder is a friend of Pell's."
+   ],
+   "questions": [
+    {
+     "c": "Code and Standards",
+     "note": "ET-CO1",
+     "q": "The two sentences that Falkner reads come from:",
+     "choices": [
+      "The Standards and the Code, in that order",
+      "The Standards, both of them",
+      "The Code and the Standards, in that order"
+     ],
+     "answer": 2,
+     "why": [
+      "A detailed duty such as keeping records belongs to the Standards.",
+      "The first is a broad ideal, as found in the Code.",
+      "The Code sets broad ideals. The Standards say what members must do."
+     ]
+    },
+    {
+     "c": "Who decides on cases",
+     "note": "ET-CO2",
+     "q": "The *best* answer to Wren is that:",
+     "choices": [
+      "Staff investigate, and volunteers who hold the charter sit on hearing panels",
+      "Staff investigate and also sit on hearing panels",
+      "Regulators investigate, and staff sit on hearing panels"
+     ],
+     "answer": 0,
+     "why": [
+      "The two roles are separate. The panels come from the Disciplinary Review Committee.",
+      "The panels are made up of volunteers.",
+      "CFA Institute's own staff investigate."
+     ]
+    },
+    {
+     "c": "Reporting to regulators",
+     "note": "ET-PF3",
+     "q": "Under the Standards, Falkner:",
+     "choices": [
+      "Must report Pell to the regulator at once",
+      "Isn't required to report Pell to the regulator, but may do so",
+      "Must not report Pell to the regulator"
+     ],
+     "answer": 1,
+     "why": [
+      "The Standards don't demand that by themselves.",
+      "The Standards call for this only if the law does, and here it doesn't.",
+      "Nothing in the Standards stops her."
+     ]
+    },
+    {
+     "c": "Taking part in a violation",
+     "note": "ET-PF2",
+     "q": "The colleague's advice at lunch is *best* described as:",
+     "choices": [
+      "Right, because she took no money",
+      "Right, because Pell works in another department",
+      "Wrong, because she must not knowingly be part of the violation"
+     ],
+     "answer": 2,
+     "why": [
+      "Helping someone else to break the rules is a violation too.",
+      "That doesn't change what she knows.",
+      "She has to keep her distance from it, as she has done by refusing to work on his accounts."
+     ]
+    }
+   ]
   }
  ]
 }

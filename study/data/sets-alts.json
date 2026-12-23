@@ -564,6 +564,891 @@
      ]
     }
    ]
+  },
+  {
+   "id": "alts-06",
+   "topic": "alts",
+   "title": "Copper, wheat and a warehouse",
+   "text": [
+    "Ludovic Marsh runs a small fund that trades commodities. He is explaining the business to a new investor, Aiyana Brooks, who has owned only stocks and bonds until now.",
+    "## How commodities differ",
+    "Brooks asks how much a ton of copper \"ought\" to be worth. She'd like Marsh to discount its cash flows, as she does for a company. Marsh explains why that won't work.",
+    "## Today's prices",
+    "[1]",
+    "Copper is hard to get this winter. Two large mines have closed because of strikes, and factories are buying whatever they can find.",
+    "## Who trades",
+    "Marsh describes three traders in the wheat market.",
+    "- A bakery buys wheat futures so that it knows its costs for next year.",
+    "- A retired dentist buys wheat futures because the dentist expects a dry summer.",
+    "- A bank buys wheat in one city and sells it in another at the same moment, for a small and certain gain.",
+    "In this market, bakeries and other users are far more eager to hedge than farmers are.",
+    "## A contract for an airline",
+    "Finally, Marsh talks about an airline that wants to fix the price of 2 million gallons of jet fuel a month for two years. It'll go on buying the fuel from its usual supplier, and it doesn't want any delivered under the contract. Marsh's fund earned 6% last year, after a loss of 2% the year before."
+   ],
+   "tables": [
+    {
+     "title": "Copper, dollars a ton",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Spot price",
+       "9,000"
+      ],
+      [
+       "One-year futures price",
+       "8,820"
+      ],
+      [
+       "Interest cost for a year",
+       "360"
+      ],
+      [
+       "Storage cost for a year",
+       "150"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Valuing commodities",
+     "note": "AI-CM2",
+     "q": "The *best* answer to Brooks is that the value of copper depends on:",
+     "choices": [
+      "A forecast of its future price, less the cost of storing it",
+      "The cash flows of the mines that produce it",
+      "The interest that it pays while it is held"
+     ],
+     "answer": 0,
+     "why": [
+      "Copper pays nothing while it is held, so there are no cash flows to discount.",
+      "Those set the value of the mines' shares.",
+      "It pays none. Holding it costs money."
+     ]
+    },
+    {
+     "c": "Convenience yield",
+     "note": "AI-CM5",
+     "q": "The convenience yield on copper for the year is *closest* to:",
+     "choices": [
+      "$330 a ton",
+      "$690 a ton",
+      "$180 a ton"
+     ],
+     "answer": 1,
+     "why": [
+      "This has the sign of the price gap wrong: 360 + 150 − 180 = $330.",
+      "Futures less spot equals interest plus storage less convenience yield. So 360 + 150 − (8,820 − 9,000) = $690. It's high because copper is scarce.",
+      "This is only the gap between the two prices: 9,000 − 8,820 = $180."
+     ]
+    },
+    {
+     "c": "Hedging pressure",
+     "note": "AI-CM8",
+     "q": "Under the hedging pressure theory, in this wheat market:",
+     "choices": [
+      "Farmers pay the premium, so futures sit below the expected spot price",
+      "Neither pays, because the two sides cancel out",
+      "Users pay the premium, so futures sit above the expected spot price"
+     ],
+     "answer": 2,
+     "why": [
+      "That would hold if farmers were the more eager side.",
+      "They'd have to be equally eager.",
+      "The side that is more eager to hedge pays the other for taking the risk."
+     ]
+    },
+    {
+     "c": "Commodity swap",
+     "note": "AI-CM12",
+     "q": "The contract that *best* suits the airline is:",
+     "choices": [
+      "A swap in which it pays a fixed price and receives the floating price",
+      "A swap in which it pays the floating price and receives a fixed price",
+      "A purchase of two years' supply today"
+     ],
+     "answer": 0,
+     "why": [
+      "It fixes the cost of fuel, with no delivery.",
+      "That would double its exposure to a rise in price.",
+      "That means storage and a large payment now."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-07",
+   "topic": "alts",
+   "title": "What is Harbour House worth?",
+   "text": [
+    "Delphine Moreau values buildings for a pension fund. The fund may buy Harbour House, an apartment building in a port city. She has never seen another quite like it. It has a clock tower and an old ferry dock, and it last changed hands in 1987.",
+    "[1]",
+    "Moreau wants a return of 8.5% on a building with this level of risk. She expects its income to grow by 2.5% a year.",
+    "## Another way to look at it",
+    "Moreau checks her answer with a second method. A similar plot of land costs €9 million. Building something like Harbour House today would cost €40 million. She takes off €8 million for wear.",
+    "She'd like to use a third method too, but only two apartment buildings have been sold in the city in the past three years. Both were half the size of Harbour House.",
+    "## A trustee's doubts",
+    "One of the fund's trustees, Gaspard Teller, would rather buy shares. \"With shares, I can sell on any day I like,\" he says. \"I don't have to fix the roof. And one share is the same as the next.\" He asks Moreau what makes property worth the trouble. The fund has €2 billion of assets, of which 4% is in property today."
+   ],
+   "tables": [
+    {
+     "title": "Harbour House, yearly figures, € millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Rent if every apartment is let",
+       "4.00"
+      ],
+      [
+       "Rent lost to empty apartments",
+       "0.32"
+      ],
+      [
+       "Other income",
+       "0.20"
+      ],
+      [
+       "Operating costs",
+       "1.30"
+      ],
+      [
+       "Interest and loan payments",
+       "0.90"
+      ],
+      [
+       "Depreciation",
+       "0.50"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Net operating income",
+     "note": "AI-RE2",
+     "q": "The net operating income of Harbour House is *closest* to:",
+     "choices": [
+      "€1.68 million",
+      "€2.08 million",
+      "€2.58 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This takes off loan payments: 4.00 − 0.32 + 0.20 − 1.30 − 0.90 = €1.68 million. They depend on the owner, not on the building.",
+      "This takes off depreciation: 4.00 − 0.32 + 0.20 − 1.30 − 0.50 = €2.08 million.",
+      "4.00 − 0.32 + 0.20 − 1.30 = €2.58 million."
+     ]
+    },
+    {
+     "c": "Capitalization rate",
+     "note": "AI-RE4",
+     "q": "Using direct capitalization, the value of the building is *closest* to:",
+     "choices": [
+      "€23.5 million",
+      "€30.4 million",
+      "€43.0 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This adds growth to the rate: 2.58 ÷ 0.110 = €23.5 million.",
+      "This ignores growth: 2.58 ÷ 0.085 = €30.4 million.",
+      "The rate is 8.5% − 2.5% = 6.0%, and 2.58 ÷ 0.060 = €43.0 million."
+     ]
+    },
+    {
+     "c": "Three approaches",
+     "note": "AI-RE5",
+     "q": "Moreau's second method and its result are:",
+     "choices": [
+      "The cost approach, €49 million",
+      "The cost approach, €41 million",
+      "The sales comparison approach, €41 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out wear: 9 + 40 = €49 million.",
+      "Land plus rebuilding, less wear: 9 + 40 − 8 = €41 million.",
+      "That adjusts the prices of similar buildings. She has too few of them."
+     ]
+    },
+    {
+     "c": "Features of property",
+     "note": "AI-RE1",
+     "q": "Teller's comments are *best* described as:",
+     "choices": [
+      "Accurate about how property differs from shares",
+      "Inaccurate, because buildings in one city are much the same",
+      "Inaccurate, because property can be sold on any day"
+     ],
+     "answer": 0,
+     "why": [
+      "Each building is different, slow to sell and in need of managing. Investors want to be paid for that.",
+      "Harbour House shows that they aren't.",
+      "Sales take months and cost a good deal."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-08",
+   "topic": "alts",
+   "title": "Four buildings and a checklist",
+   "text": [
+    "Tobias Renner chooses buildings for an insurance company. This quarter he has four to compare. His assistant, Kezia Marlow, has prepared a table.",
+    "[1]",
+    "Renner expects the economy to slow next year. He thinks that companies will hire fewer people, and that households will travel less. He also thinks that online shopping will go on growing.",
+    "## The checks before buying",
+    "Renner likes Ellery Tower the most. Marlow draws up a list of things to look at before they sign.",
+    "- The leases, and when each one ends",
+    "- How sound the tenants' finances are",
+    "- Whether the seller really owns the land under the car park",
+    "- A report on oil that may have leaked from a tank in the 1970s",
+    "Renner's boss, Olof Dahlberg, asks whether so much checking is needed. \"The rent is what it is,\" he says. \"Just divide by the cap rate.\"",
+    "## How risky is property?",
+    "Dahlberg is keen to buy more property. He shows Renner a chart of an index that is based on appraisals. The index has hardly ever fallen, and it moves very little with the stock market. \"Look,\" says Dahlberg. \"It's as steady as a bond, and with twice the return.\" The insurer paid out €60 million in claims after last winter's storms."
+   ],
+   "tables": [
+    {
+     "title": "Buildings under review",
+     "head": [
+      "Building",
+      "Use",
+      "Usual length of lease"
+     ],
+     "rows": [
+      [
+       "Quay Court",
+       "Hotel",
+       "One night"
+      ],
+      [
+       "Ellery Tower",
+       "Offices",
+       "10 years"
+      ],
+      [
+       "Northgate",
+       "Warehouse",
+       "7 years"
+      ],
+      [
+       "Fairlawn",
+       "Apartments",
+       "1 year"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Length of leases",
+     "note": "AI-RE7",
+     "q": "If the economy slows as Renner expects, income will *most likely* fall *first* at:",
+     "choices": [
+      "Ellery Tower",
+      "Quay Court",
+      "Fairlawn"
+     ],
+     "answer": 1,
+     "why": [
+      "Offices suffer when hiring slows, but the leases hold the rent for years.",
+      "A hotel sets new prices every night, so it feels a slowdown at once.",
+      "Leases last a year, and people need homes in good times and bad."
+     ]
+    },
+    {
+     "c": "What drives demand",
+     "note": "AI-RE6",
+     "q": "Renner's view on online shopping is *most* helpful for:",
+     "choices": [
+      "Ellery Tower",
+      "Northgate",
+      "Fairlawn"
+     ],
+     "answer": 1,
+     "why": [
+      "Demand for offices depends mainly on jobs.",
+      "Goods that are bought online have to be stored and shipped.",
+      "Demand for apartments depends mainly on population."
+     ]
+    },
+    {
+     "c": "Due diligence",
+     "note": "AI-RE10",
+     "q": "The *best* reply to Dahlberg on the checks is that they:",
+     "choices": [
+      "Are needed only for the insurer's records",
+      "Replace the need to work out a value",
+      "Test the income, the risk and the ownership that the value depends on"
+     ],
+     "answer": 2,
+     "why": [
+      "Each item could change the price or stop the deal.",
+      "They feed into the valuation.",
+      "A weak tenant, a bad title or a costly cleanup would each change what the building is worth."
+     ]
+    },
+    {
+     "c": "Appraisal-based indexes",
+     "note": "AI-RE8",
+     "q": "The *best* reply to Dahlberg on the chart is that appraisals:",
+     "choices": [
+      "Lag behind the market and make property look too steady",
+      "React too quickly and make property look too risky",
+      "Show the prices of actual sales"
+     ],
+     "answer": 0,
+     "why": [
+      "The true risk, and the true link with other assets, are higher than the index shows.",
+      "They are slow, because they lean on past values.",
+      "That is what indexes based on transactions do."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-09",
+   "topic": "alts",
+   "title": "Property you can buy on the exchange",
+   "text": [
+    "Rosamund Keeley wants to own property but has only $25,000 to invest. A friend tells her about real estate investment trusts (REITs). She looks at two that are listed in the United States.",
+    "[1]",
+    "## Calder in more detail",
+    "Calder expects a net operating income of $90 million in cash over the next year. Similar buildings sell at a cap rate of 6.0%. Calder also has $50 million of cash, and it owes $600 million. There are 50 million shares. Its balance sheet shows equity of $12.00 a share.",
+    "## Keeley's questions",
+    "Keeley writes down four questions.",
+    "- Is Calder cheap? The shares trade well above the equity on its balance sheet.",
+    "- Calder has sold new shares in four of the past six years. Is it in trouble?",
+    "- Will the two REITs react in the same way if home prices rise?",
+    "- Would she be better off buying a small apartment with a loan?",
+    "Her friend owns two apartments and says that nothing beats having \"a key in your hand.\" Keeley travels for work for half of the year. She'd like to be able to take her money out at short notice, and she knows nothing about repairing boilers."
+   ],
+   "tables": [
+    {
+     "title": "Two REITs",
+     "head": [
+      "Item",
+      "Calder Offices",
+      "Pinecrest Finance"
+     ],
+     "rows": [
+      [
+       "What it owns",
+       "140 office buildings",
+       "Loans on homes and shops"
+      ],
+      [
+       "Share of taxable income paid out",
+       "95%",
+       "92%"
+      ],
+      [
+       "Share price",
+       "$17.10",
+       "$11.40"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Net asset value and book value",
+     "note": "AI-RT4",
+     "q": "Based on net asset value per share, Calder's shares look:",
+     "choices": [
+      "Expensive, because they trade above $12.00",
+      "Cheap, because they trade below $19.00",
+      "Expensive, because they trade above $10.00"
+     ],
+     "answer": 1,
+     "why": [
+      "That is the balance sheet figure, which can be far from market value.",
+      "(90 ÷ 0.060 + 50 − 600) ÷ 50 = $19.00. The balance sheet shows buildings at cost less depreciation, not at what they'd sell for.",
+      "This leaves out much of the value. The buildings alone are worth 90 ÷ 0.060 = $1,500 million."
+     ]
+    },
+    {
+     "c": "Paying out income",
+     "note": "AI-RT2",
+     "q": "The *most likely* reason for Calder's share sales is that it:",
+     "choices": [
+      "Is running out of cash to pay its debts",
+      "Wants to lower its payout",
+      "Pays out nearly all of its income, so it needs new money to grow"
+     ],
+     "answer": 2,
+     "why": [
+      "It holds $50 million, and nothing here points to trouble.",
+      "Selling shares doesn't lower the share of income that must be paid out.",
+      "That is the price of avoiding tax at company level."
+     ]
+    },
+    {
+     "c": "Equity and mortgage REITs",
+     "note": "AI-RT1",
+     "q": "Compared with Calder, Pinecrest is *best* described as:",
+     "choices": [
+      "A mortgage REIT, which earns interest on property loans",
+      "An equity REIT, which collects rent",
+      "A mortgage REIT, which must pay tax at company level"
+     ],
+     "answer": 0,
+     "why": [
+      "It owns loans, not buildings, so it gains little when buildings rise in value.",
+      "That is Calder.",
+      "It pays out 92% of its income, so it avoids that tax too."
+     ]
+    },
+    {
+     "c": "REITs or direct ownership",
+     "note": "AI-RT8",
+     "q": "The *best* reason for Keeley to choose a REIT over an apartment is that she would:",
+     "choices": [
+      "Be protected from falls in the stock market",
+      "Be able to sell quickly and leave the work to managers",
+      "Have more control over which buildings are bought"
+     ],
+     "answer": 1,
+     "why": [
+      "Listed REITs tend to move with it.",
+      "She travels, needs access to her money and has only a small amount.",
+      "She'd have almost none."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-10",
+   "topic": "alts",
+   "title": "Three hedge fund managers",
+   "text": [
+    "Florian Beck helps wealthy families to choose hedge funds. This month he meets three managers. He warns one client, Nerys Price, that such funds aren't like the mutual funds that she's used to.",
+    "## The first manager",
+    "Cosima Hart buys shares in companies that are being taken over. She has just bought 100,000 shares of Linden Foods. Its board has agreed to be bought by Vaughan Group. Each Linden share will be exchanged for 1.5 Vaughan shares.",
+    "[1]",
+    "Hart says that she always takes a second step at the same time as the first, so that she doesn't depend on Vaughan's share price.",
+    "## The second manager",
+    "Emeric Stahl buys convertible bonds. He holds 1,000 bonds from a chip maker. Each can be exchanged for 25 shares, and the delta of the right to exchange is 0.60. He wants to remove the effect of small moves in the share price.",
+    "## The third manager",
+    "Zora Whitfield looks for companies with weak accounts and sells their shares short. Her fund has lost 1% a year over the past ten years, while stocks rose by 9% a year. In the two years when stocks fell sharply, her fund gained 24% and 31%. Price asks why anyone would keep money in a fund like that. All three managers hold their own money in their funds, and Beck has known Whitfield since college."
+   ],
+   "tables": [
+    {
+     "title": "Prices before the deal closes",
+     "head": [
+      "Share",
+      "Price"
+     ],
+     "rows": [
+      [
+       "Linden Foods",
+       "$40.00"
+      ],
+      [
+       "Vaughan Group",
+       "$30.00"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Merger arbitrage",
+     "note": "AI-HF4",
+     "q": "Hart's second step is *most likely* to:",
+     "choices": [
+      "Buy 150,000 Vaughan shares",
+      "Sell 100,000 Linden shares short",
+      "Sell 150,000 Vaughan shares short"
+     ],
+     "answer": 2,
+     "why": [
+      "That would double her exposure to Vaughan.",
+      "That would cancel her first step.",
+      "She will receive 100,000 × 1.5 = 150,000 of them. Selling them now locks in a gain if the deal closes."
+     ]
+    },
+    {
+     "c": "Convertible arbitrage",
+     "note": "AI-HF8",
+     "q": "To do what he wants, Stahl should:",
+     "choices": [
+      "Sell 15,000 shares short",
+      "Sell 25,000 shares short",
+      "Buy 15,000 shares"
+     ],
+     "answer": 0,
+     "why": [
+      "1,000 × 25 × 0.60 = 15,000. The bonds gain and lose about as much as this number of shares.",
+      "This leaves out delta: 1,000 × 25 = 25,000.",
+      "The bonds already gain when the shares rise. He needs the opposite."
+     ]
+    },
+    {
+     "c": "Short bias",
+     "note": "AI-HF3",
+     "q": "The *best* answer to Price about the third fund is that it:",
+     "choices": [
+      "Will earn more than stocks over the long run",
+      "Can lower the risk of a portfolio that holds mostly stocks",
+      "Has no risk, because it gained in both bad years"
+     ],
+     "answer": 1,
+     "why": [
+      "It has lost money while stocks rose.",
+      "It tends to do well when stocks fall. The cost is a poor return over time.",
+      "Losses can be large when stocks rise."
+     ]
+    },
+    {
+     "c": "Features of hedge funds",
+     "note": "AI-HF1",
+     "q": "Compared with a mutual fund, a hedge fund *most likely*:",
+     "choices": [
+      "Must report its holdings every day",
+      "Charges lower fees because it has fewer investors",
+      "Can use more leverage and can limit when investors take money out"
+     ],
+     "answer": 2,
+     "why": [
+      "Hedge funds disclose less than mutual funds.",
+      "Fees are usually much higher.",
+      "It is also regulated more lightly and often charges a share of profits."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-11",
+   "topic": "alts",
+   "title": "Quiet markets, sudden storms",
+   "text": [
+    "Ulrike Fenn runs a fund that puts money into several hedge fund strategies. At the end of each year she writes to her investors about what worked. It was a calm year until October, when stocks fell by 22% in five weeks.",
+    "[1]",
+    "## What happened",
+    "The fixed-income manager had bought an old government bond and sold a new one that was almost the same. The gap between their yields was 0.08%. To earn a decent return, the manager had borrowed $20 for each $1 of the investors' money. In October, everyone wanted the new bond, and the gap grew to 0.25%.",
+    "The macro manager had bet in August that one country would cut its interest rate and let its currency fall. It did both.",
+    "The volatility manager buys options and hedges their delta. The manager lost money slowly for nine months.",
+    "## Letters from investors",
+    "One investor, Balthazar Quinn, asks why Fenn doesn't sell the volatility fund, \"which loses money nearly every month.\" Another, Oona Reyes, asks what could go wrong with life settlements. That manager buys life insurance policies from older people, pays the premiums and collects when they die. Reyes has heard that a new drug for heart disease has been approved. Fenn's own fund charges 1% a year, and it has 85 investors."
+   ],
+   "tables": [
+    {
+     "title": "Returns by strategy",
+     "head": [
+      "Strategy",
+      "January to September",
+      "October"
+     ],
+     "rows": [
+      [
+       "Fixed-income arbitrage",
+       "6%",
+       "−19%"
+      ],
+      [
+       "Global macro",
+       "3%",
+       "11%"
+      ],
+      [
+       "Long volatility",
+       "−8%",
+       "34%"
+      ],
+      [
+       "Life settlements",
+       "5%",
+       "0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Fixed-income arbitrage",
+     "note": "AI-HF9",
+     "q": "The loss in October was *mostly* caused by:",
+     "choices": [
+      "The large amount of borrowing",
+      "A default on one of the bonds",
+      "The low yield on the old bond"
+     ],
+     "answer": 0,
+     "why": [
+      "The gap moved by less than a fifth of a point. Borrowing turned that into a large loss.",
+      "Both were issued by the government, and neither defaulted.",
+      "The old bond's yield was the higher one. That was the point of the trade."
+     ]
+    },
+    {
+     "c": "Global macro",
+     "note": "AI-HF10",
+     "q": "The macro manager's strategy is *best* described as:",
+     "choices": [
+      "Following trends in prices with a computer model",
+      "Betting on interest rates, currencies and whole countries",
+      "Buying shares in companies in bankruptcy"
+     ],
+     "answer": 1,
+     "why": [
+      "That is closer to managed futures. This manager took a view before the move.",
+      "The trade in August was a view on a country's policy.",
+      "That is distressed investing."
+     ]
+    },
+    {
+     "c": "Long volatility",
+     "note": "AI-HF12",
+     "q": "The *best* reply to Quinn is that the volatility fund:",
+     "choices": [
+      "Will soon make money in calm times too",
+      "Should be judged only on January to September",
+      "Costs a little in calm times and pays off in a crash"
+     ],
+     "answer": 2,
+     "why": [
+      "Holding options costs money when prices don't move.",
+      "That leaves out the reason for owning it.",
+      "It gained 34% when most of the other holdings were falling."
+     ]
+    },
+    {
+     "c": "Life settlements",
+     "note": "AI-HF13",
+     "q": "The news about the drug is *most likely*:",
+     "choices": [
+      "Bad for the fund, because people may live longer",
+      "Good for the fund, because people may live longer",
+      "Unimportant, because policies pay a fixed amount"
+     ],
+     "answer": 0,
+     "why": [
+      "The manager would pay more premiums and collect later.",
+      "Longer lives delay the payment and add to the cost.",
+      "The amount is fixed, but the date isn't."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-12",
+   "topic": "alts",
+   "title": "Paying twice for hedge funds",
+   "text": [
+    "The Lindgren Foundation has $80 million, all in stocks and bonds. Its new chair, Josephine Adair, wants to add hedge funds. Two advisers present their ideas.",
+    "## A fund of funds",
+    "Rupert Haskell runs a fund that invests in 15 hedge funds. \"You'd never get into some of these by yourselves,\" he says. He charges 1% a year. The hedge funds charge 2% a year plus 20% of any gain. Haskell shows what two of them did last year.",
+    "[1]",
+    "## One firm, many teams",
+    "Sigrid Bloom runs a single firm with 12 teams, and each one follows a different strategy. Investors pay one fee on the result of the whole firm.",
+    "## What are they paying for?",
+    "Adair's analyst, Teo Marchetti, studies the past returns of a third fund, Greystoke. It charges 2% a year plus 20% of gains. Marchetti finds that 94% of the swings in its return come from a stock index, a small-company index and an index of low-rated bonds. After those, the average return left over is close to zero.",
+    "Marchetti also looks at the correlation of each fund with the foundation's current portfolio. For Greystoke it is 0.90. For Bloom's firm it is 0.15. The foundation gives away about $4 million a year, mostly to schools."
+   ],
+   "tables": [
+    {
+     "title": "Two of Haskell's funds, last year",
+     "head": [
+      "Fund",
+      "Amount invested",
+      "Gain before the performance fee"
+     ],
+     "rows": [
+      [
+       "Fund P",
+       "$10 million",
+       "$2.0 million"
+      ],
+      [
+       "Fund Q",
+       "$10 million",
+       "−$2.0 million"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Fund of funds",
+     "note": "AI-HF14",
+     "q": "The main cost of Haskell's fund, compared with buying the 15 hedge funds directly, is:",
+     "choices": [
+      "Less variety",
+      "A second layer of fees",
+      "Unlimited losses"
+     ],
+     "answer": 1,
+     "why": [
+      "Fifteen funds give more variety than one or two.",
+      "Investors pay Haskell on top of what each hedge fund charges. In return, they get access and variety.",
+      "Investors can lose only what they put in."
+     ]
+    },
+    {
+     "c": "Netting risk",
+     "note": "AI-HF15",
+     "q": "On the two funds in Exhibit 1, performance fees for the year are *closest* to:",
+     "choices": [
+      "$0, because gains and losses cancel out",
+      "$0.8 million, because each fund charges a fee",
+      "$0.4 million, although there was no overall gain"
+     ],
+     "answer": 2,
+     "why": [
+      "They'd cancel in a single firm with one fee, such as Bloom's.",
+      "Fund Q had a loss, so it charges no performance fee.",
+      "Fund P charges 0.20 × 2.0 = $0.4 million. Fund Q's loss doesn't reduce that."
+     ]
+    },
+    {
+     "c": "Factor exposure",
+     "note": "AI-HF16",
+     "q": "Marchetti's findings suggest that investors in Greystoke are *most likely*:",
+     "choices": [
+      "Paying high fees for returns that index funds could provide cheaply",
+      "Receiving a high return from the manager's skill",
+      "Protected from falls in the stock market"
+     ],
+     "answer": 0,
+     "why": [
+      "Three market indexes explain almost everything, and nothing is left for skill.",
+      "What is left after the indexes is close to zero.",
+      "The fund moves with a stock index."
+     ]
+    },
+    {
+     "c": "Hedge funds in a portfolio",
+     "note": "AI-HF17",
+     "q": "Which fund would *most likely* do more to reduce the risk of the foundation's portfolio?",
+     "choices": [
+      "Greystoke, because its returns move closely with the portfolio",
+      "Bloom's firm, because its returns move little with the portfolio",
+      "Neither, because hedge funds are always riskier than stocks"
+     ],
+     "answer": 1,
+     "why": [
+      "It would add more of the same.",
+      "A low correlation is what reduces risk.",
+      "Many are less risky, and what counts is how they fit with the rest."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-13",
+   "topic": "alts",
+   "title": "A beginner's guide to the commodity pits",
+   "text": [
+    "Matthias Kruger writes a short guide to commodities for clients of a bank in Frankfurt. His editor, Yara Haddad, checks the draft.",
+    "## Different goods",
+    "The guide sorts commodities by how they are grown, mined and stored.",
+    "[1]",
+    "## Who is in the market?",
+    "Kruger describes three traders in the corn market. Hedy Marr farms 2,000 acres and sells futures each spring. Otis Finley has never seen a farm. He buys futures when he thinks that prices will rise. A trading firm buys corn in one port and sells corn futures at once, when the gap between the two prices is larger than the cost of storing and shipping.",
+    "## An index",
+    "The guide ends with an index of 20 commodity futures. Haddad asks where its return comes from. Kruger shows her last year's figures. The prices of the goods rose by 5.0%. When contracts near their end were replaced with later ones, the later ones cost more. That took off 3.5%. The cash held as security earned 2.5%.",
+    "Haddad thinks that the return should be 5.0%, \"since that's what the goods did.\" The guide has 24 pages and will be sent to 9,000 clients. A second index in the draft holds the same goods, with different weights."
+   ],
+   "tables": [
+    {
+     "title": "Examples in the guide",
+     "head": [
+      "Commodity",
+      "Note"
+     ],
+     "rows": [
+      [
+       "Natural gas",
+       "Costly to store; demand jumps in cold weather"
+      ],
+      [
+       "Corn",
+       "One harvest a year; can be stored for months"
+      ],
+      [
+       "Cattle",
+       "Alive; feeding costs money every day"
+      ],
+      [
+       "Gold",
+       "Cheap to store; hardly ever used up"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Commodity sectors",
+     "note": "AI-CM1",
+     "q": "Which statement about the examples is *most* accurate?",
+     "choices": [
+      "Gold prices are likely to swing more with the weather than corn prices",
+      "Cattle can be stored at no cost until prices rise",
+      "Natural gas prices are likely to swing more with the weather than gold prices"
+     ],
+     "answer": 2,
+     "why": [
+      "Weather decides the size of the corn harvest.",
+      "They have to be fed every day.",
+      "Cold raises demand, and gas is costly to store. Gold is cheap to store and is hardly used up."
+     ]
+    },
+    {
+     "c": "Traders in commodities",
+     "note": "AI-CM3",
+     "q": "Finley and the trading firm are *best* described as:",
+     "choices": [
+      "A speculator and an arbitrageur, in that order",
+      "A hedger and a speculator, in that order",
+      "An arbitrageur and a hedger, in that order"
+     ],
+     "answer": 0,
+     "why": [
+      "Finley bets on the direction of prices. The firm locks in a gap between two prices.",
+      "Finley has no corn to protect, and the firm takes no view on prices.",
+      "Finley's trades carry risk. Marr is the hedger."
+     ]
+    },
+    {
+     "c": "Parts of a futures return",
+     "note": "AI-CM9",
+     "q": "The index's return last year was *closest* to:",
+     "choices": [
+      "1.5%",
+      "4.0%",
+      "11.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the return on the cash: 5.0% − 3.5% = 1.5%.",
+      "5.0% − 3.5% + 2.5% = 4.0%.",
+      "This adds the loss from replacing contracts: 5.0% + 3.5% + 2.5% = 11.0%."
+     ]
+    },
+    {
+     "c": "Contango and backwardation",
+     "note": "AI-CM4",
+     "q": "The loss from replacing contracts suggests that most of the markets in the index were in:",
+     "choices": [
+      "Backwardation",
+      "Balance, with no gap between contracts",
+      "Contango"
+     ],
+     "answer": 2,
+     "why": [
+      "Later contracts would then be cheaper, and switching would add to the return.",
+      "Switching would then cost nothing.",
+      "Later contracts cost more than those near their end, so each switch buys less."
+     ]
+    }
+   ]
   }
  ]
 }

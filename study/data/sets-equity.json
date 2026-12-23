@@ -1518,7 +1518,7 @@
    "topic": "equity",
    "title": "Surprises and momentum at Veritt",
    "text": [
-    "Anton Greve runs a fund that buys shares after good news. He believes that prices are slow to take in the news about earnings. His assistant, Mei-Lin Castro, prepares figures on three companies that reported this week.",
+    "Anton Greve runs a fund that buys shares after good news. He believes that prices are slow to take in the news about earnings. The fund holds about 60 stocks and keeps each one for three months on average. His assistant, Mei-Lin Castro, prepares figures on three companies that reported this week. Greve has room for one new stock.",
     "[1]",
     "Greve ranks the companies by standardized unexpected earnings.",
     "Castro adds that Veritt's shares have returned 18% over the past year, while the market index has returned 7%.",
@@ -2059,6 +2059,325 @@
       "Growth and risk differ widely, and the clocks have value but no income.",
       "That would overvalue shipping, which grows slowly and is risky.",
       "Every asset belongs to the shareholders."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-19",
+   "topic": "equity",
+   "title": "A shop, a fire sale and a fair price",
+   "text": [
+    "Marguerite Solano values Tidewell, a listed chain of kitchen shops. Its sales fell by 12% last year, and newspapers have asked whether it can survive.",
+    "## Three figures",
+    "[1]",
+    "The shares trade at $11.00. Solano has studied the leases, the debts and the plans of the managers. She thinks that Tidewell will carry on. Its banks have just extended its loans by five years.",
+    "## The model",
+    "For the first figure, Solano used a dividend model for the years after the closures. She expects a dividend of $0.90 next year, growing at 3% a year. The required return should have been 9.5%, which gives about $13.85. She rounded it up.",
+    "Her colleague, Hiroshi Mendel, tries another version. He believes that Tidewell can grow by 10% a year forever once the weak shops are gone, and he keeps the return of 9.5%. His spreadsheet gives an odd result.",
+    "## Another buyer",
+    "A private equity firm calls Solano's manager. It may want to buy all of Tidewell, stop the dividend and sell some of the shops. It asks which model Solano would use in its place. The firm bought two other chains last year. It wants an answer within ten days, and it has offered to pay a fee."
+   ],
+   "tables": [
+    {
+     "title": "Solano's figures for Tidewell, $ per share",
+     "head": [
+      "Basis",
+      "Value"
+     ],
+     "rows": [
+      [
+       "The business carries on, after closing some shops",
+       "14.00"
+      ],
+      [
+       "Shops and stock are sold off over a year",
+       "9.50"
+      ],
+      [
+       "Shops and stock are sold off within a month",
+       "?"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Intrinsic value and price",
+     "note": "EQ-AP1",
+     "q": "If Solano is right about Tidewell's future, its shares are:",
+     "choices": [
+      "Overvalued, because the price is above $9.50",
+      "Undervalued, because their intrinsic value is above the price",
+      "Fairly valued, because the market sets the price"
+     ],
+     "answer": 1,
+     "why": [
+      "That figure assumes that the company closes down.",
+      "Someone who understands the company fully would pay about $14.00, and they cost $11.00.",
+      "Price and intrinsic value can differ. That is why analysts look."
+     ]
+    },
+    {
+     "c": "Liquidation value",
+     "note": "EQ-AP3",
+     "q": "The missing figure in Exhibit 1 is *most likely*:",
+     "choices": [
+      "Between $9.50 and $14.00",
+      "Above $14.00",
+      "Below $9.50"
+     ],
+     "answer": 2,
+     "why": [
+      "Selling faster doesn't raise the price.",
+      "The business is worth more alive than in pieces.",
+      "A rushed sale usually brings less than an orderly one."
+     ]
+    },
+    {
+     "c": "Conditions for Gordon growth",
+     "note": "EQ-DD3",
+     "q": "Mendel's result is odd because his:",
+     "choices": [
+      "Growth rate is above the required return",
+      "Required return is too high for a chain of shops",
+      "Dividend can't be forecast for a chain of shops"
+     ],
+     "answer": 0,
+     "why": [
+      "The formula divides by the gap between them, so the value comes out negative. No company can grow that fast forever.",
+      "It's the same one that Solano used.",
+      "Solano forecast it with no trouble."
+     ]
+    },
+    {
+     "c": "Choosing a model",
+     "note": "EQ-AP8",
+     "q": "For the private equity firm, the *most* suitable model is based on:",
+     "choices": [
+      "Dividends",
+      "Free cash flow",
+      "Residual income, because dividends will stop"
+     ],
+     "answer": 1,
+     "why": [
+      "They'll stop as soon as the firm takes over.",
+      "The buyer will have control and can change the dividend, so what counts is the cash that the business makes.",
+      "It could be made to work, but the firm's question is about cash that it can control."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-20",
+   "topic": "equity",
+   "title": "Which multiple for which company?",
+   "text": [
+    "Lars Okonkwo runs a course for new analysts at a bank in Oslo. He gives them four companies and asks which multiple would work best for each one.",
+    "[1]",
+    "## Two ways to use a multiple",
+    "Okonkwo shows the class two ways to judge a P/E ratio of 18.",
+    "- Astrid Moen compares it with the average ratio of six similar companies.",
+    "- Benedict Roy works out what the ratio should be from the company's payout, its growth and its required return.",
+    "## Questions",
+    "Moen asks why analysts use P/E ratios so much when they have so many faults. Roy likes to use price to cash flow. He says that managers find it harder to dress up cash flow than profit. Moen reminds him that two reports on the same company, by two different brokers, gave ratios of 9 and 14.",
+    "## The hard ones",
+    "For the last two companies, the class discusses residual income. One of them suits it, and the other doesn't. Okonkwo asks for reasons, not just answers. The course lasts four days, and those who pass will join the bank's research team in the spring. Last year, 11 of 14 passed."
+   ],
+   "tables": [
+    {
+     "title": "Four companies",
+     "head": [
+      "Company",
+      "Facts"
+     ],
+     "rows": [
+      [
+       "Airline",
+       "Lost money in two of the past five years"
+      ],
+      [
+       "Software maker",
+       "Steady profit, large noncash charges for past purchases"
+      ],
+      [
+       "Bank",
+       "Most assets carried close to market value"
+      ],
+      [
+       "Biotech start-up",
+       "No profit, no dividend, negative free cash flow, almost no book value"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Strengths and weaknesses of P/E",
+     "note": "EQ-MB2",
+     "q": "The P/E ratio is *least* useful for:",
+     "choices": [
+      "The software maker",
+      "The bank",
+      "The airline"
+     ],
+     "answer": 2,
+     "why": [
+      "Its profit is steady, although the noncash charges may need adjusting.",
+      "Its earnings are what investors usually look at, next to book value.",
+      "Its earnings swing widely and are sometimes negative, which makes the ratio meaningless."
+     ]
+    },
+    {
+     "c": "Comparables and forecast fundamentals",
+     "note": "EQ-MB1",
+     "q": "Roy's way of judging the ratio is *best* described as:",
+     "choices": [
+      "The method of forecast fundamentals",
+      "The method of comparables",
+      "The method of prior transactions"
+     ],
+     "answer": 0,
+     "why": [
+      "It links the ratio to a cash flow model of the company itself.",
+      "That is Moen's way, based on similar companies.",
+      "That uses past sales of a company's own shares."
+     ]
+    },
+    {
+     "c": "Price to cash flow",
+     "note": "EQ-MB5",
+     "q": "The *best* explanation for the two brokers' ratios is that they:",
+     "choices": [
+      "Used different depreciation methods for the company",
+      "Defined cash flow in different ways",
+      "Used cash flow, which managers can change at will"
+     ],
+     "answer": 1,
+     "why": [
+      "Depreciation affects this ratio less than it affects P/E.",
+      "There is no single definition. One may add back noncash charges, and the other may use cash from operations.",
+      "It's harder to change than profit."
+     ]
+    },
+    {
+     "c": "When residual income fits",
+     "note": "EQ-RI11",
+     "q": "Residual income fits the bank better than the start-up because the bank's:",
+     "choices": [
+      "Free cash flow is easier to forecast",
+      "Dividend is higher",
+      "Book value means something"
+     ],
+     "answer": 2,
+     "why": [
+      "The model doesn't need free cash flow.",
+      "The model works for companies that pay no dividend.",
+      "The model starts from book value. The start-up has almost none, and its return on equity is hard to forecast."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-21",
+   "topic": "equity",
+   "title": "Valuing a family vineyard",
+   "text": [
+    "Clémence Arnaud owns Domaine Arnaud, a private vineyard with 22 staff. She's 68 and would like to sell 20% of it to her neighbor. She asks Tobias Finch to value the stake. He has spent most of his career on listed companies.",
+    "## Differences",
+    "Finch notices some differences at once. The accounts have never been audited. The vineyard pays for Arnaud's car and for her daughter's flat. All of Arnaud's savings are in the business. The bank won't lend it more than €1 million. Listed wine companies borrow freely, and their shares change hands every day.",
+    "## Three figures",
+    "[1]",
+    "Finch used a required return of 14% in the first method. The listed companies have a cost of capital of about 8%. The daughter thinks that 14% is a mistake. \"Wine is wine,\" she says.",
+    "## The stake",
+    "The neighbor, Hugo Lestrade, could sell his 20% later only with Arnaud's agreement. The vineyard has never paid a dividend and has no plans to list its shares. Finch has read studies of listed companies that sold restricted shares at a lower price than their ordinary ones. He expects a discount for this stake at the high end of what they found. The sale would take place after the harvest, which is expected to be a good one."
+   ],
+   "tables": [
+    {
+     "title": "Finch's estimates for the whole company, € millions",
+     "head": [
+      "Method",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Present value of future cash flow",
+       "8.0"
+      ],
+      [
+       "Multiples of listed wine companies",
+       "9.5"
+      ],
+      [
+       "Land, buildings and stock at today's prices, less debts",
+       "7.2"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Private and public companies",
+     "note": "EQ-PV1",
+     "q": "Before he forecasts cash flow, Finch should *most likely*:",
+     "choices": [
+      "Take the family's personal costs out of the accounts",
+      "Use the accounts as they are, because they are private",
+      "Add the value of Arnaud's savings"
+     ],
+     "answer": 0,
+     "why": [
+      "Owners of private companies often mix the two. The car and the flat aren't costs of making wine.",
+      "Unaudited accounts need more care, not less.",
+      "They're already in the business."
+     ]
+    },
+    {
+     "c": "Discount rate for a private company",
+     "note": "EQ-PV4",
+     "q": "The *best* reply to the daughter is that a higher rate reflects:",
+     "choices": [
+      "The lower price of the vineyard's wine",
+      "Small size, little access to loans and an owner with everything in one place",
+      "The lack of a dividend"
+     ],
+     "answer": 1,
+     "why": [
+      "Prices belong in the forecast of cash flow.",
+      "Each of these adds risk that large listed companies don't have.",
+      "Paying no dividend doesn't by itself raise the required return."
+     ]
+    },
+    {
+     "c": "Three approaches",
+     "note": "EQ-PV6",
+     "q": "The figure of €7.2 million comes from the:",
+     "choices": [
+      "Income approach",
+      "Market approach",
+      "Asset-based approach"
+     ],
+     "answer": 2,
+     "why": [
+      "That gave €8.0 million.",
+      "That gave €9.5 million.",
+      "It adds up what the company owns at today's prices and takes off what it owes."
+     ]
+    },
+    {
+     "c": "Discount for lack of marketability",
+     "note": "EQ-PV12",
+     "q": "Finch's view on the size of the discount is:",
+     "choices": [
+      "Reasonable, because the stake is hard to sell and pays nothing while it's held",
+      "Not reasonable, because the studies looked at listed companies",
+      "Not reasonable, because 20% is too small a stake for a discount"
+     ],
+     "answer": 0,
+     "why": [
+      "Limits on a sale, no listing and no dividend all make the discount larger.",
+      "They are a common source of evidence. A private stake is even harder to sell.",
+      "Small stakes are the ones that need it."
      ]
     }
    ]

@@ -1762,6 +1762,224 @@
      ]
     }
    ]
+  },
+  {
+   "id": "fixed-17",
+   "topic": "fixed",
+   "title": "Swings, shapes and models",
+   "text": [
+    "Hermione Falk sets up a new interest rate model for the treasury of an insurer. The insurer owns bonds of every maturity up to 30 years. Many of them can be called. She works with a consultant, Teodoro Rossi.",
+    "## What to model",
+    "Rossi says that three things explain most of what the yield curve does. He shows Falk what happened in three past months.",
+    "[1]",
+    "## How large are the swings?",
+    "Falk wants to use the same volatility for yields at every maturity. Rossi thinks that this would be a mistake. In his experience, short rates get pulled back toward an average over time.",
+    "## Which model?",
+    "The insurer's traders want a model whose prices match those in the market on the day that they use it. Rossi describes two families of models. In the first, a few economic assumptions produce the whole curve. In the second, today's curve is an input.",
+    "Falk also builds a tree of one-year rates. The rate can go up or down with equal probability, and she assumes that rates follow a lognormal distribution. The insurer has 600,000 customers. It must report the value of its bonds to the regulator every quarter, and the next report is due in seven weeks. The old model was written in 2009 by someone who has since retired, and nobody has changed it."
+   ],
+   "tables": [
+    {
+     "title": "Changes in yields, percentage points",
+     "head": [
+      "Month",
+      "2 years",
+      "10 years",
+      "30 years"
+     ],
+     "rows": [
+      [
+       "March",
+       "0.40",
+       "0.41",
+       "0.39"
+      ],
+      [
+       "June",
+       "0.10",
+       "0.35",
+       "0.55"
+      ],
+      [
+       "September",
+       "0.20",
+       "−0.15",
+       "0.20"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Three factors",
+     "note": "FI-TS14",
+     "q": "The change in September was *mainly* a change in:",
+     "choices": [
+      "Curvature",
+      "Level",
+      "Steepness"
+     ],
+     "answer": 0,
+     "why": [
+      "Short and long yields rose by the same amount, while the middle fell.",
+      "That describes March, when all of the yields rose together.",
+      "That describes June, when long yields rose by more than short ones."
+     ]
+    },
+    {
+     "c": "Volatility of yields",
+     "note": "FI-TS19",
+     "q": "Falk's plan is a mistake because yields on short maturities tend to be:",
+     "choices": [
+      "More volatile than yields on long maturities",
+      "Less volatile than yields on long maturities",
+      "As volatile as yields on long maturities, except in a crisis"
+     ],
+     "answer": 0,
+     "why": [
+      "Pulling back toward an average calms long yields more than short ones.",
+      "Long bond prices move more, but that's because of duration. Their yields move less.",
+      "The gap shows up in ordinary times too."
+     ]
+    },
+    {
+     "c": "Families of models",
+     "note": "FI-AF12",
+     "q": "The traders should *most likely* choose a model from:",
+     "choices": [
+      "The first family",
+      "The second family",
+      "Either family, because both match market prices"
+     ],
+     "answer": 1,
+     "why": [
+      "Equilibrium models may not fit today's prices.",
+      "Arbitrage-free models start from today's curve, so they match market prices.",
+      "Only one is built to do so."
+     ]
+    },
+    {
+     "c": "Lognormal rate tree",
+     "note": "FI-AF2",
+     "q": "One result of Falk's assumption about rates is that:",
+     "choices": [
+      "Moves are the same size at every level of rates",
+      "Rates can go below zero",
+      "Moves are larger when rates are high"
+     ],
+     "answer": 2,
+     "why": [
+      "That is what a normal distribution with constant volatility gives.",
+      "A lognormal rate is always positive.",
+      "Moves are in proportion to the rate. Rates also can't go below zero."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-18",
+   "topic": "fixed",
+   "title": "Protection in a slowing economy",
+   "text": [
+    "Isidora Blanc manages credit risk at a bank in Zurich. The economy is slowing down. She reviews the bank's bonds and the swaps that protect some of them.",
+    "## One bond near its call price",
+    "The bank owns a bond that can be called at 100 from next month. It trades at 99.90. Blanc's assistant, Marek Olsen, gives her one figure for its duration, 3.4. She asks him for two.",
+    "[1]",
+    "## Swaps",
+    "The bank also bought protection on Tessin Air five years ago. The company has now asked a court to protect it from its lenders. Olsen asks whether that is enough for a payment, \"as they haven't missed one yet.\"",
+    "Blanc then compares two swaps on companies with the same chance of default in every year. The first covers debt that is backed by aircraft. Investors expect to recover 60% of it. The second covers debt with no such backing, and they expect to recover 30%.",
+    "## The next few months",
+    "Finally, Blanc writes a forecast for the bank's directors. They own a lot of bonds rated BB, and they've asked what a recession would do to them. Government yields have fallen by half a point since the summer. The bank has 1,900 staff and lends mostly to small companies in the region. Two of its directors joined this year."
+   ],
+   "tables": [
+    {
+     "title": "Olsen's model of the callable bond",
+     "head": [
+      "Change in yields",
+      "Price"
+     ],
+     "rows": [
+      [
+       "Down 0.25%",
+       "100.35"
+      ],
+      [
+       "None",
+       "99.90"
+      ],
+      [
+       "Up 0.25%",
+       "98.90"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "One-sided duration",
+     "note": "FI-EO13",
+     "q": "Blanc asks for two figures because the bond:",
+     "choices": [
+      "Loses more when yields rise than it gains when they fall",
+      "Gains more when yields fall than it loses when they rise",
+      "Has the same sensitivity in both directions"
+     ],
+     "answer": 0,
+     "why": [
+      "The price rises by 0.45 and falls by 1.00. A single duration hides this. It happens when a bond trades close to its call price.",
+      "The table shows the opposite.",
+      "One figure would then be enough."
+     ]
+    },
+    {
+     "c": "Credit events",
+     "note": "FI-CD2",
+     "q": "The *best* answer to Olsen's question is that:",
+     "choices": [
+      "A payment is due only after a missed payment",
+      "Bankruptcy is a credit event, so a payment is due",
+      "A payment is due only if the rating is cut"
+     ],
+     "answer": 1,
+     "why": [
+      "That's one of several events.",
+      "A missed payment is another one, but it isn't needed as well.",
+      "A downgrade isn't a credit event."
+     ]
+    },
+    {
+     "c": "What sets the price of protection",
+     "note": "FI-CD9",
+     "q": "Compared with the first swap, the spread on the second should be:",
+     "choices": [
+      "Lower, because less would be recovered",
+      "The same, because the chance of default is the same",
+      "Higher, because less would be recovered"
+     ],
+     "answer": 2,
+     "why": [
+      "A lower recovery makes protection worth more.",
+      "The size of the loss matters too.",
+      "The chance of default is the same, but the loss is 70% in place of 40%."
+     ]
+    },
+    {
+     "c": "Spreads and the economy",
+     "note": "FI-CR11",
+     "q": "Blanc's forecast should say that in a recession, the bonds rated BB will *most likely*:",
+     "choices": [
+      "Pay a wider spread over government bonds",
+      "Pay a narrower spread over government bonds",
+      "Follow government bonds, as their coupons are fixed"
+     ],
+     "answer": 0,
+     "why": [
+      "Spreads widen when the economy is weak, which hurts prices.",
+      "That happens when the economy is strong.",
+      "Their yields hold a spread that moves with the economy."
+     ]
+    }
+   ]
   }
  ]
 }
