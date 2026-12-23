@@ -6,9 +6,11 @@
    "topic": "alts",
    "title": "Valuing Calder Office REIT",
    "text": [
-    "Mei Tanaka values Calder, a REIT that owns office buildings. She expects cash net operating income of $84 million next year and uses a cap rate of 7%.",
-    "Calder trades at $21.25 a share and has 40 million shares.",
-    "A colleague says: \"Just buy buildings directly. The private property index is far less volatile than REIT shares, so direct ownership is safer.\" That index is based on appraisals."
+    "Mei Tanaka is an analyst at a fund that invests in listed property companies. She is valuing Calder, a REIT that owns 31 office buildings in four cities. Its shares trade at $21.25, and 40 million shares are outstanding.",
+    "Tanaka expects the buildings to earn cash net operating income of $84 million next year. From recent sales of similar offices, she chooses a cap rate of 7%. Other figures are in Exhibit 1. She carries other assets and all liabilities at the amounts shown, because she thinks that they are close to market value.",
+    "[1]",
+    "The straight-line rent adjustment is the amount by which reported rent is above the cash rent received. Tanaka defines AFFO as FFO less this adjustment and less recurring capital spending and leasing costs. She compares Calder with peers that trade at an average of 13 times AFFO.",
+    "A colleague at Tanaka's firm would rather own property directly. The colleague shows her two charts for the past 20 years. One is an index of private property, based on regular appraisals of the buildings in it. The other is an index of REIT shares. \"Look at how smooth the private index is,\" the colleague says. \"Buildings are far less volatile than REIT shares, so owning them directly is safer.\""
    ],
    "tables": [
     {
@@ -19,7 +21,7 @@
      ],
      "rows": [
       [
-       "Other assets",
+       "Other assets, including cash",
        "60"
       ],
       [
@@ -39,7 +41,7 @@
        "52"
       ],
       [
-       "Gains on property sales",
+       "Gains on property sales, included in net income",
        "8"
       ],
       [
@@ -47,7 +49,7 @@
        "12"
       ],
       [
-       "Straight-line rent adjustment",
+       "Straight-line rent adjustment, included in net income",
        "4"
       ]
      ]
@@ -57,7 +59,7 @@
     {
      "c": "NAV per share",
      "note": "AI-RT3",
-     "q": "What is Calder's net asset value per share?",
+     "q": "Calder's net asset value per share is *closest* to:",
      "choices": [
       "$16.50",
       "$18.00",
@@ -73,7 +75,7 @@
     {
      "c": "AFFO per share",
      "note": "AI-RT6",
-     "q": "What is Calder's AFFO per share?",
+     "q": "Calder's AFFO per share is *closest* to:",
      "choices": [
       "$1.70",
       "$1.90",
@@ -89,7 +91,7 @@
     {
      "c": "Price to AFFO",
      "note": "AI-RT7",
-     "q": "At what multiple of AFFO does Calder trade?",
+     "q": "Calder's price-to-AFFO multiple is *closest* to:",
      "choices": [
       "10.1",
       "11.2",
@@ -105,7 +107,7 @@
     {
      "c": "Appraisal smoothing",
      "note": "AI-RE8",
-     "q": "What is the best reply to the colleague?",
+     "q": "The *most* appropriate response to the colleague's comment is that:",
      "choices": [
       "Appraisals lag and smooth prices, so the index understates risk",
       "Appraisals overstate risk, so direct ownership is even safer",
@@ -125,15 +127,19 @@
    "topic": "alts",
    "title": "Oil and the shape of the curve",
    "text": [
-    "Fund manager Rafa Quintero owns oil futures. The near contract is at $80 and the next one at $76. He rolled his whole position this month. The spot price fell 2% over the period, and the cash backing his contracts earned 3%.",
-    "Stocks of oil in storage are unusually low.",
-    "Quintero compares two commodity indexes. One weights each commodity by how much the world produces. The other caps each commodity and sector."
+    "Rafa Quintero manages a commodity fund for a group of pension plans. He gains exposure to oil through futures, which he backs fully with cash invested in Treasury bills. At the end of each month he rolls the position by selling the contract that is close to expiry and buying the next one. This month he rolled the whole position.",
+    "[1]",
+    "A trustee of one of the plans is puzzled by the report. \"Oil went down,\" she says, \"and yet you say that we made money. How?\" Quintero explains that the return on a fully backed futures position has three parts, and he shows her each one. He measures the roll return against the price of the near contract.",
+    "The trustee then asks why oil for later delivery would cost less than oil now. Quintero mentions that stocks of oil in storage are at their lowest level in 12 years and that two refineries have come close to running out. Storage costs and interest rates have not changed much this year.",
+    "Finally, the trustees want a benchmark for the fund. Quintero offers two commodity indexes.",
+    "- Index P weights each commodity by how much of it the world produces, in value. It has no limits on any commodity.",
+    "- Index Q starts from trading volume and production, but no commodity may be more than 15% of the index and no sector more than one third."
    ],
    "questions": [
     {
      "c": "Roll return",
      "note": "AI-CM10",
-     "q": "What was Quintero's roll return?",
+     "q": "The roll return on Quintero's position this month is *closest* to:",
      "choices": [
       "−5.0%",
       "5.0%",
@@ -149,7 +155,7 @@
     {
      "c": "Commodity total return",
      "note": "AI-CM9",
-     "q": "What was his total return?",
+     "q": "The total return on Quintero's position this month is *closest* to:",
      "choices": [
       "1.0%",
       "3.0%",
@@ -165,7 +171,7 @@
     {
      "c": "Convenience yield",
      "note": "AI-CM6",
-     "q": "Why might the later contract be cheaper than the near one?",
+     "q": "The next contract is *most likely* cheaper than the near contract because:",
      "choices": [
       "Buyers place a high value on having oil on hand now",
       "Storage costs are high",
@@ -181,7 +187,7 @@
     {
      "c": "Commodity index design",
      "note": "AI-CM11",
-     "q": "How are the two indexes most likely to differ?",
+     "q": "How are the two indexes *most likely* to differ?",
      "choices": [
       "The first leans more on energy",
       "Both will earn the same return over time",
@@ -194,6 +200,33 @@
       "Its caps limit any one sector."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Oil and cash, this month",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Price of the near contract when rolled",
+       "$80"
+      ],
+      [
+       "Price of the next contract when rolled",
+       "$76"
+      ],
+      [
+       "Change in the spot price over the period",
+       "−2%"
+      ],
+      [
+       "Return on the cash backing the contracts",
+       "3%"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -201,15 +234,21 @@
    "topic": "alts",
    "title": "A menu of hedge funds",
    "text": [
-    "Endowment officer Selma Dahl looks at several hedge funds. One buys takeover targets. It holds Nash Corp. at $64, which has a cash offer of $70. If the deal fails, Dahl thinks Nash would fall to $48.",
-    "A fund of funds invests equally in three funds. This year they earned $12 million, −$8 million and $3 million before fees. Each charges an incentive fee of 20% on its gains.",
-    "Dahl's portfolio is mostly stocks. She wants something that has tended to help in long bear markets."
+    "Selma Dahl helps to manage the endowment of a hospital. About 75% of it is in stocks and the rest is in bonds. The board has agreed to move 10% into hedge funds, and Dahl is meeting managers.",
+    "## A takeover fund",
+    "The first fund buys the shares of companies that have received takeover offers. Its largest holding is Nash Corp., which has accepted a cash offer. The deal needs the approval of regulators in two countries and should close in about four months.",
+    "[1]",
+    "Dahl wants to know what chance of success would make the position just break even. She ignores the time value of money. She also asks the manager when the fund could suffer its worst losses, since its past returns have been small and steady.",
+    "## A fund of funds",
+    "The second is a fund of funds that has invested equally in three hedge funds. This year they made $12 million, −$8 million and $3 million before fees. Each of the three charges an incentive fee of 20% of its own gains. None of them has losses from earlier years to make up.",
+    "## A search for protection",
+    "At the end of her meetings, Dahl returns to the board's main worry. In the last long bear market, the endowment lost a third of its value over 18 months. The board would like at least one of the new funds to follow a strategy that has tended to do well in such periods."
    ],
    "questions": [
     {
      "c": "Merger arbitrage odds",
      "note": "AI-HF6",
-     "q": "What chance of success makes the Nash position break even?",
+     "q": "The chance of success at which the Nash position breaks even is *closest* to:",
      "choices": [
       "27%",
       "38%",
@@ -225,7 +264,7 @@
     {
      "c": "Netting risk",
      "note": "AI-HF15",
-     "q": "What incentive fees does the fund of funds pay the three funds?",
+     "q": "The total incentive fees that the three hedge funds charge this year are *closest* to:",
      "choices": [
       "$1.4 million",
       "$3.0 million",
@@ -241,7 +280,7 @@
     {
      "c": "Merger arbitrage returns",
      "note": "AI-HF5",
-     "q": "When would the takeover fund most likely suffer its worst losses?",
+     "q": "The takeover fund would *most likely* suffer its worst losses:",
      "choices": [
       "In a market crash",
       "When interest rates are steady",
@@ -257,7 +296,7 @@
     {
      "c": "Trend following",
      "note": "AI-HF11",
-     "q": "Which strategy best fits what Dahl wants?",
+     "q": "Which strategy *best* fits what the board wants?",
      "choices": [
       "Managed futures that follow trends",
       "Long/short equity",
@@ -270,6 +309,33 @@
       "These do worse in a weak economy, and they are hard to sell."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Nash Corp.",
+     "head": [
+      "Item",
+      "Price per share"
+     ],
+     "rows": [
+      [
+       "Cash offer",
+       "$70"
+      ],
+      [
+       "Market price now",
+       "$64"
+      ],
+      [
+       "Price that Dahl expects if the deal fails",
+       "$48"
+      ],
+      [
+       "Price before the offer",
+       "$51"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -277,15 +343,21 @@
    "topic": "alts",
    "title": "Two REITs and a warehouse",
    "text": [
-    "Investor Petra Lang looks at Holm REIT, which owns apartments, and Kestrel Mortgage REIT. Holm reports net income of $70 million, property depreciation of $45 million and a loss of $5 million on a property sale. It has 60 million shares. They trade at $33.00, and Lang puts net asset value at $30.00 a share.",
-    "She also thinks about buying a warehouse. It would earn $4.5 million a year before financing costs, and similar warehouses sell at a cap rate of 6%.",
-    "Lang wonders which index of property prices she can trust. One tracks buildings that have sold more than once."
+    "Petra Lang invests in property for a family office. She has three questions to settle this week.",
+    "## Holm REIT",
+    "Holm owns apartment buildings, and its shares trade every day on a large exchange. Lang collects the figures in Exhibit 1. The loss on the property sale has already been deducted in net income.",
+    "[1]",
+    "Holm's managers have a good record. Over ten years, they have bought tired buildings, repaired them and raised their rents. Lang's estimate of net asset value covers only the buildings that Holm owns today.",
+    "## A warehouse",
+    "Lang may also buy a warehouse near an airport. It would earn net operating income of $4.5 million a year, before financing costs. She would borrow half of the price at 5.5%. Similar warehouses have been sold at a cap rate of 6%.",
+    "## Property price indexes",
+    "Lang wants an index to follow the prices of commercial property over time. The first one that she finds uses only buildings that have been sold more than once. It compares the prices of each building at its different sale dates. A friend prefers an index that uses all sales and adjusts for differences in size, age and location with a regression."
    ],
    "questions": [
     {
      "c": "Funds from operations",
      "note": "AI-RT5",
-     "q": "What is Holm's FFO per share?",
+     "q": "Holm's FFO per share is *closest* to:",
      "choices": [
       "$1.17",
       "$1.83",
@@ -301,7 +373,7 @@
     {
      "c": "Premium to net asset value",
      "note": "AI-RT9",
-     "q": "What might explain Holm's share price?",
+     "q": "What *most likely* explains the difference between Holm's share price and Lang's estimate of net asset value per share?",
      "choices": [
       "Its shares are hard to trade",
       "Investors expect its managers to add value",
@@ -317,7 +389,7 @@
     {
      "c": "Capitalization rate",
      "note": "AI-RE3",
-     "q": "What is the warehouse worth?",
+     "q": "Based on the cap rate of similar warehouses, the value of the warehouse is *closest* to:",
      "choices": [
       "$27 million",
       "$64 million",
@@ -333,7 +405,7 @@
     {
      "c": "Property price indexes",
      "note": "AI-RE9",
-     "q": "What kind of index did Lang describe?",
+     "q": "The first index that Lang finds is *best* described as:",
      "choices": [
       "An appraisal-based index",
       "A hedonic index",
@@ -346,6 +418,45 @@
       "It compares sale prices of the same building over time."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Holm REIT",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "$70 million"
+      ],
+      [
+       "Property depreciation",
+       "$45 million"
+      ],
+      [
+       "Loss on a property sale",
+       "$5 million"
+      ],
+      [
+       "Dividends paid",
+       "$96 million"
+      ],
+      [
+       "Shares outstanding",
+       "60 million"
+      ],
+      [
+       "Market price per share",
+       "$33.00"
+      ],
+      [
+       "Lang's estimate of net asset value per share",
+       "$30.00"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -353,16 +464,18 @@
    "topic": "alts",
    "title": "Matching funds to needs",
    "text": [
-    "Trustee Simon Achebe interviews hedge fund managers. The first is long and short in equal amounts and keeps beta near zero. The second buys bonds and loans of companies in bankruptcy. The third buys one government bond and sells a nearly identical one. The fourth is a fund of funds.",
-    "The trust may need its money back at short notice.",
-    "Achebe also asks about commodities. Oil for delivery next month costs $72, and the spot price is $75.",
-    "A wheat producer tells him that it always sells futures before the harvest."
+    "Simon Achebe is a trustee of a charity that pays for emergency housing. The charity may need its money back at short notice after a flood or a fire. Achebe is interviewing hedge fund managers and commodity advisers for a small part of its portfolio.",
+    "[1]",
+    "The manager of Fund 1 explains that the fund borrows about three dollars for each dollar invested. Achebe is surprised, because the manager has just said that the fund avoids market risk.",
+    "The manager of Fund 2 has the best past returns of the four. The fund's cases have taken between 18 months and five years to finish. Investors can ask for their money back once a year, with 90 days' notice.",
+    "Achebe then speaks with an adviser on commodities. Oil for delivery next month costs $72, and the spot price is $75. The adviser says that this has been the pattern for most of the year.",
+    "The adviser also introduces Achebe to a large wheat producer. \"We always sell futures before the harvest,\" the producer says. \"We'd rather know our price than hope for a better one.\" There are few food companies in the market that want to fix the price of their purchases in the same way. The adviser says that the insurance theory explains what this does to futures prices."
    ],
    "questions": [
     {
      "c": "Market neutral funds",
      "note": "AI-HF2",
-     "q": "Why does the first fund probably use leverage?",
+     "q": "Fund 1 *most likely* uses leverage because:",
      "choices": [
       "Its return on each trade is small",
       "It wants more exposure to the market",
@@ -378,7 +491,7 @@
     {
      "c": "Distressed investing",
      "note": "AI-HF7",
-     "q": "Why might the second fund be wrong for the trust?",
+     "q": "Fund 2 is *most likely* unsuitable for the charity because:",
      "choices": [
       "It holds only government bonds",
       "Its holdings are hard to sell and slow to pay off",
@@ -394,7 +507,7 @@
     {
      "c": "Backwardation",
      "note": "AI-CM4",
-     "q": "What state is the oil market in?",
+     "q": "The oil market is *best* described as being in:",
      "choices": [
       "Balance, because the gap is small",
       "Contango",
@@ -410,7 +523,7 @@
     {
      "c": "Insurance theory",
      "note": "AI-CM7",
-     "q": "Under the insurance theory, what does the wheat producer's selling do to futures prices?",
+     "q": "According to the insurance theory, what does the wheat producer's selling *most likely* do to futures prices?",
      "choices": [
       "It makes them equal to the expected spot price",
       "It holds them below the expected spot price",
@@ -421,6 +534,33 @@
       "Then buyers would earn nothing for the risk they take.",
       "Buyers are paid for taking on the producer's risk.",
       "Then buyers would lose on average for bearing risk."
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "title": "Hedge funds under review",
+     "head": [
+      "Fund",
+      "How it invests"
+     ],
+     "rows": [
+      [
+       "1",
+       "Holds equal amounts of long and short stock positions and keeps beta near zero"
+      ],
+      [
+       "2",
+       "Buys the bonds and loans of companies in bankruptcy"
+      ],
+      [
+       "3",
+       "Buys one government bond and sells a nearly identical one"
+      ],
+      [
+       "4",
+       "Divides its money between 14 other hedge funds"
+      ]
      ]
     }
    ]

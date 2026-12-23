@@ -50,22 +50,34 @@
   }
   const missedIn = (set, t) => set.questions.map((q, i) => i).filter(i => t.picks[i] !== set.questions[i].answer);
 
+  // *word* in a question is the exam's own emphasis: *closest*, *most likely*.
+  const rich = text => text.split('*').map((t, i) => i % 2 ? el('em', '', t) : t);
+  function exhibit(t, n) {
+    const head = el('tr', ''), body = el('tbody', ''), title = 'Exhibit ' + n + ': ' + t.title;
+    // figures line up on the right and stay on one line; longer wording wraps on the left
+    const kind = t.head.map((h, i) => i && t.rows.every(r => r[i].length < 25) ? 'num' : 'words');
+    t.head.forEach((h, i) => { const c = el('th', kind[i], h); c.scope = 'col'; head.append(c); });
+    t.rows.forEach(r => { const tr = el('tr', ''); r.forEach((v, i) => { const c = el(i ? 'td' : 'th', kind[i], v); if (!i) c.scope = 'row'; tr.append(c); }); body.append(tr); });
+    const scroll = el('div', 'scroll', el('table', '', el('caption', '', title), el('thead', '', head), body));
+    scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', title);
+    return scroll;
+  }
+  // A line of the story is a paragraph, "## a heading", "- a bullet" or "[1]", the place of exhibit 1.
   function story(set) {
-    const box = el('div', 'story', el('h2', '', set.title));
-    for (const p of set.text) box.append(el('p', '', p));
-    for (const t of set.tables || []) {
-      const head = el('tr', ''), body = el('tbody', '');
-      t.head.forEach((h, i) => { const c = el('th', i ? 'num' : '', h); c.scope = 'col'; head.append(c); });
-      t.rows.forEach(r => { const tr = el('tr', ''); r.forEach((v, i) => { const c = el(i ? 'td' : 'th', i ? 'num' : '', v); if (!i) c.scope = 'row'; tr.append(c); }); body.append(tr); });
-      const scroll = el('div', 'scroll', el('table', '', el('caption', '', t.title), el('thead', '', head), body));
-      scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', t.title);
-      box.append(scroll);
+    const box = el('div', 'story', el('h2', '', set.title)), tables = set.tables || [], put = new Set();
+    let list = null;
+    for (const p of set.text) {
+      const n = /^\[(\d)\]$/.exec(p);
+      if (p.startsWith('- ')) { if (!list) box.append(list = el('ul', '')); list.append(el('li', '', p.slice(2))); continue; }
+      list = null;
+      if (n) { put.add(+n[1]); box.append(exhibit(tables[n[1] - 1], n[1])); }
+      else box.append(p.startsWith('## ') ? el('h3', '', p.slice(3)) : el('p', '', p));
     }
-    for (const p of set.after || []) box.append(el('p', '', p));
+    tables.forEach((t, i) => { if (!put.has(i + 1)) box.append(exhibit(t, i + 1)); });
     return box;
   }
   function choices(set, qi, picks, change) {
-    const q = set.questions[qi], f = el('fieldset', 'ask', el('legend', '', el('span', 'qn', 'Question ' + (qi + 1)), q.q));
+    const q = set.questions[qi], f = el('fieldset', 'ask', el('legend', '', el('span', 'qn', 'Question ' + (qi + 1)), ...rich(q.q)));
     q.choices.forEach((c, i) => {
       const r = el('input', '');
       r.type = 'radio'; r.name = set.id + '-' + qi; r.checked = picks[qi] === i;
@@ -76,7 +88,7 @@
   }
   function answers(set, t, qi) {
     const q = set.questions[qi], pick = t.picks[qi], ok = pick === q.answer;
-    const box = el('div', 'ask done', el('h3', '', el('span', 'qn ' + (ok ? 'good' : 'bad'), 'Question ' + (qi + 1) + ': ' + (ok ? 'right' : pick == null ? 'not answered' : 'wrong')), q.q));
+    const box = el('div', 'ask done', el('h3', '', el('span', 'qn ' + (ok ? 'good' : 'bad'), 'Question ' + (qi + 1) + ': ' + (ok ? 'right' : pick == null ? 'not answered' : 'wrong')), ...rich(q.q)));
     q.choices.forEach((c, i) => {
       const tag = i === q.answer ? 'Right answer' : i === pick ? 'Your answer' : '';
       box.append(el('div', 'pick' + (i === q.answer ? ' yes' : i === pick ? ' no' : ''), el('b', '', 'ABC'[i]),
@@ -92,14 +104,23 @@
     }
     return box;
   }
-  // Story beside the questions; on a phone, two tabs.
+  // Story beside the questions; on a phone, two tabs that each remember how far you had read.
   function split(left, rightSide, start) {
-    const box = el('div', 'split', left, rightSide), tabs = el('div', 'tabs');
+    const box = el('div', 'split', left, rightSide), tabs = el('div', 'tabs'), seen = [0, 0];
+    left.tabIndex = 0; left.setAttribute('role', 'region'); left.setAttribute('aria-label', 'Story');
     const show = n => { box.dataset.show = n; [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
-    ['Story', 'Questions'].forEach((t, i) => tabs.append(btn(t, () => { show(i); scrollTo({ top: 0 }); })));
+    ['Story', 'Questions'].forEach((t, i) => tabs.append(btn(t, () => {
+      const now = +box.dataset.show;
+      if (now === i) { scrollTo({ top: 0 }); return; }
+      seen[now] = scrollY; show(i); scrollTo({ top: seen[i], behavior: 'instant' });
+    })));
+    const onward = btn('Go to questions', () => tabs.lastChild.click(), true);
+    onward.classList.add('onward');
+    left.append(onward);
     show(start || 0);
     return [tabs, box];
   }
+  const tally = (tabs, picks) => { tabs.lastChild.textContent = 'Questions (' + (picks || []).filter(x => x != null).length + ' of 4)'; };
 
   /* ---------- taking sets ---------- */
   const app = $('app');
@@ -150,7 +171,8 @@
     done();
   }
   const count = (run, ids) => ids.reduce((n, id) => n + 4 - (run.picks[id] || []).filter(x => x != null).length, 0);
-  const top = kids => el('div', 'top', ...kids);
+  const top = (kids, tabs) => el('div', 'top', ...kids, tabs);
+  const laid = ([tabs, box], kids) => [top(kids, tabs), box];
 
   function practice(run) {
     focus(true);
@@ -169,7 +191,7 @@
       save();
       review(set, t, run);
     };
-    set.questions.forEach((q, i) => qs.append(choices(set, i, run.picks[id] || [], (qi, c) => { (run.picks[id] = run.picks[id] || [])[qi] = c; warned = false; note.textContent = ''; touch(run); })));
+    set.questions.forEach((q, i) => qs.append(choices(set, i, run.picks[id] || [], (qi, c) => { (run.picks[id] = run.picks[id] || [])[qi] = c; warned = false; note.textContent = ''; tally(tabs, run.picks[id]); touch(run); })));
     qs.append(btn('Check answers', () => {
       const n = count(run, [id]);
       if (n && !warned) { warned = true; note.textContent = plural(n, 'question') + " not answered. Choose Check answers again if you're done."; return; }
@@ -182,7 +204,8 @@
       touch(run);
     });
     const [tabs, box] = split(story(set), qs);
-    app.replaceChildren(top([el('span', '', (names[set.topic]) + ' · set ' + (run.i + 1) + ' of ' + run.ids.length), out, pause]), tabs, box);
+    tally(tabs, run.picks[id]);
+    app.replaceChildren(top([el('span', '', (names[set.topic]) + ' · set ' + (run.i + 1) + ' of ' + run.ids.length), out, pause], tabs), box);
     if (run.paused) { pause.textContent = 'Resume'; box.hidden = tabs.hidden = true; }
     timer(run, out, finish);
     scrollTo({ top: 0 });
@@ -193,7 +216,7 @@
     const qs = el('div', 'qs', el('p', 'score', right(set, t.picks) + ' of 4 right in ' + clock(t.secs)));
     set.questions.forEach((q, i) => qs.append(answers(set, t, i)));
     qs.append(run && run.i < run.ids.length ? btn('Next set', () => practice(run), true) : btn('Done', run ? setsHome : ends, true));
-    app.replaceChildren(top([el('span', '', names[set.topic]), run ? null : btn('Back', ends)].filter(Boolean)), ...split(story(set), qs, 1));
+    app.replaceChildren(...laid(split(story(set), qs, 1), [el('span', '', names[set.topic]), run ? null : btn('Back', ends)].filter(Boolean)));
     scrollTo({ top: 0 });
   }
 
@@ -270,7 +293,7 @@
       endRun(m.id);
       save(); result(m, run.at);
     };
-    set.questions.forEach((q, i) => qs.append(choices(set, i, run.picks[id] || [], (qi, c) => { (run.picks[id] = run.picks[id] || [])[qi] = c; jump.options[run.i - from].text = label(run.i); touch(run); })));
+    set.questions.forEach((q, i) => qs.append(choices(set, i, run.picks[id] || [], (qi, c) => { (run.picks[id] = run.picks[id] || [])[qi] = c; jump.options[run.i - from].text = label(run.i); tally(tabs, run.picks[id]); touch(run); })));
     const flag = btn(run.flags[id] ? 'Remove flag' : 'Flag this set', () => { run.flags[id] = !run.flags[id]; flag.textContent = run.flags[id] ? 'Remove flag' : 'Flag this set'; jump.options[run.i - from].text = label(run.i); touch(run); });
     qs.append(el('div', 'backup', run.i > from ? btn('Previous set', () => go(run.i - 1)) : null, flag, run.i < to - 1 ? btn('Next set', () => go(run.i + 1), true) : null));
     const end = btn('End session ' + (run.part + 1), () => {
@@ -279,7 +302,9 @@
       finish();
     });
     qs.append(end, note);
-    app.replaceChildren(top([el('span', '', m.name + ' · session ' + (run.part + 1) + ' of 2'), out, jump]), ...split(story(set), qs));
+    const [tabs, box] = split(story(set), qs);
+    tally(tabs, run.picks[id]);
+    app.replaceChildren(top([el('span', '', m.name + ' · session ' + (run.part + 1) + ' of 2'), out, jump], tabs), box);
     timer(run, out, finish);
     scrollTo({ top: 0 });
   }
@@ -323,7 +348,7 @@
         const mine = state.tries.filter(t => t.mode === m.id && t.run === at && byId.has(t.set));
         return btn(day(at) + ': ' + pct(mine.reduce((x, t) => x + right(byId.get(t.set), t.picks), 0), mine.length * 4) + ' right', () => result(m, at));
       }));
-      return el('section', '', el('h2', '', m.name), el('p', '', n * 4 + ' questions in ' + n + ' sets. Two sessions of ' + Math.floor(n / 2 * 12 / 60) + ' hours ' + (n / 2 * 12) % 60 + ' minutes.'), act, past.length ? el('p', 'dim', 'Past results') : null, list);
+      return el('section', '', el('h2', '', m.name), el('p', '', n * 4 + ' questions in ' + n + ' sets. Two sessions of ' + Math.floor(n / 2 * 12 / 60) + ' hours ' + (n / 2 * 12) % 60 + ' minutes, like the exam.'), act, past.length ? el('p', 'dim', 'Past results') : null, list);
     }));
     scrollTo({ top: 0 });
   }

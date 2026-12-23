@@ -6,19 +6,20 @@
    "topic": "ethics",
    "title": "A busy month at Rowan Street",
    "text": [
-    "Clara Voss, CFA, manages accounts at Rowan Street Advisors. A client offers her a week at a family villa if his account beats its target this year. She thanks him and says nothing to her firm.",
-    "Voss places orders for a new share issue that turns out to be oversubscribed. She fills the whole order for her largest client, who pays the highest fee, and gives the rest to her other clients for whom it is suitable.",
-    "Her colleague Ben Adeyemi, a Level II candidate, reads public filings on a retailer and speaks with several of its suppliers. No supplier tells him anything important. Putting it all together, he concludes that sales will miss forecasts and recommends selling.",
-    "Voss is asked to supervise a new team. The firm has no written compliance procedures for it. She accepts and plans to write some when things slow down."
+    "Clara Voss, CFA, manages accounts for wealthy families at Rowan Street Advisors, a firm with 40 employees. She has had a busy month.",
+    "At the start of the month a client offers her a week at his family's villa in Portugal if his account beats its target this year. Voss thanks him and says that she looks forward to it. She does not mention the offer to anyone at Rowan Street. The firm's handbook tells employees to report \"anything unusual\" from clients.",
+    "The following week a popular software company sells new shares to the public. Voss places orders for the clients for whom the shares are suitable. The issue turns out to be oversubscribed, and Rowan Street receives only 60% of the shares that it asked for. Voss fills the whole order for her largest client, who pays the highest fee, and divides the rest among the others. Each of them gets some shares.",
+    "Voss's colleague Ben Adeyemi, a Level II candidate, covers retail companies. He reads the public filings of a clothing chain and speaks with six of its suppliers. Each one tells him a little about its own orders and payment dates. None of these details is important on its own, and no supplier asks him to keep anything private. Putting everything together, Adeyemi concludes that the chain's sales will miss forecasts. He writes a report that recommends selling the shares.",
+    "At the end of the month, Voss is asked to supervise a new team of five that will trade options for clients. Rowan Street has no written compliance procedures for options. Voss points this out, is told that the launch cannot wait, and accepts the role. She plans to write some procedures when things slow down."
    ],
    "questions": [
     {
      "c": "Additional compensation",
      "note": "ET-EM5",
-     "q": "What should Voss have done about the villa?",
+     "q": "To comply with the Standards, what should Voss have done about the client's offer of the villa?",
      "choices": [
       "Waited to disclose it until the target had been met",
-      "Nothing, because gifts from clients are always allowed",
+      "Nothing, because gifts from clients are always allowed under the Standards",
       "Obtained written consent from her employer and the client"
      ],
      "answer": 2,
@@ -31,7 +32,7 @@
     {
      "c": "Oversubscribed issues",
      "note": "ET-CL7",
-     "q": "Did Voss handle the share issue properly?",
+     "q": "Did Voss comply with the Standards when she divided the new share issue?",
      "choices": [
       "No, because the shares should have been split pro rata among suitable clients",
       "Yes, because clients who pay more may get more shares",
@@ -47,7 +48,7 @@
     {
      "c": "Mosaic theory",
      "note": "ET-MK3",
-     "q": "Did Adeyemi break a standard with his recommendation?",
+     "q": "By making his recommendation, did Adeyemi violate the Standards?",
      "choices": [
       "Yes, because his conclusion would move the share price",
       "Yes, because what the suppliers said wasn't public",
@@ -63,7 +64,7 @@
     {
      "c": "Supervision",
      "note": "ET-EM7",
-     "q": "What should Voss have done about supervising the new team?",
+     "q": "To comply with the Standards when she was asked to supervise the new team, Voss should *most likely* have:",
      "choices": [
       "Accepted, and passed the duty to the team's senior member",
       "Accepted, since each member of the team is responsible for their own conduct",
@@ -83,16 +84,17 @@
    "topic": "ethics",
    "title": "Trouble at Lanyard Research",
    "text": [
-    "Analyst Hugo Marsh, CFA, works for Lanyard Research in a country whose law lets analysts trade ahead of their own reports.",
-    "A fish farming company takes Marsh by supply boat to its pens off a remote island that no ferry serves, and gives him a bunk in the staff house for a night. Separately, a hotel chain he covers offers him a free week at its beach resort.",
-    "In his report on the farm, Marsh copies a chart from a consultant's paper and labels it \"Source: Lanyard Research.\"",
-    "His colleague Tess Orr, CFA, tells clients that a new bond fund is \"guaranteed to beat inflation.\" The fund holds low-rated corporate bonds."
+    "Hugo Marsh, CFA, is a food and travel analyst at Lanyard Research. He lives and works in a country whose law allows analysts to trade for their own accounts before their reports are published. Many of his local competitors do so. Lanyard has no policy on the matter, and Marsh is thinking about buying shares in a company that he is about to recommend.",
+    "The company is a fish farm whose pens lie off a remote island. No ferry serves the island, and there is no hotel. For his research visit, the company takes Marsh there on its supply boat and gives him a bunk in the staff house for one night. He pays for his own flight to the port.",
+    "In the same month a hotel chain that Marsh covers invites him to spend a free week at its newest beach resort, \"to see the product for yourself.\" The resort is two hours from Marsh's home by train.",
+    "Marsh's report on the fish farm includes a chart of world demand for salmon. He copies it from a paper by a consulting firm that is free to download. He redraws the axes in Lanyard's colors and labels the chart \"Source: Lanyard Research.\"",
+    "Marsh's colleague Tess Orr, CFA, sells Lanyard's funds to private clients. She tells several of them that a new bond fund is \"guaranteed to beat inflation.\" The fund holds low-rated corporate bonds, and its documents say that investors may lose money. Orr has put some of her own savings in the fund and believes what she says. Inflation has been below 3% for five years."
    ],
    "questions": [
     {
      "c": "Knowledge of the law",
      "note": "ET-PF1",
-     "q": "May Marsh trade ahead of his own reports?",
+     "q": "Under the Standards, may Marsh buy the shares before his report is published?",
      "choices": [
       "Yes, if he tells his employer",
       "Yes, because local law allows it",
@@ -108,7 +110,7 @@
     {
      "c": "Gifts and travel",
      "note": "ET-PF4",
-     "q": "Which offers may Marsh accept?",
+     "q": "To comply with the Standards, which offers of travel may Marsh accept?",
      "choices": [
       "The island trip but not the resort week",
       "Neither, because companies may never pay for travel",
@@ -124,11 +126,11 @@
     {
      "c": "Plagiarism",
      "note": "ET-PF8",
-     "q": "What is wrong with Marsh's chart?",
+     "q": "Which statement about the chart in Marsh's report is *most* accurate?",
      "choices": [
       "Charts from other firms can never be used",
       "It presents someone else's work as Lanyard's",
-      "Nothing, because facts can't be owned"
+      "It needs no credit, because facts can't be owned"
      ],
      "answer": 1,
      "why": [
@@ -140,7 +142,7 @@
     {
      "c": "Guaranteed returns",
      "note": "ET-PF8",
-     "q": "Which standard did Orr break?",
+     "q": "Orr's statement about the bond fund *most likely* violates the standard related to:",
      "choices": [
       "I(C) Misrepresentation",
       "I(D) Misconduct",
@@ -160,16 +162,17 @@
    "topic": "ethics",
    "title": "Clients first at Orchard Hill",
    "text": [
-    "Dina Farouk, CFA, manages accounts at Orchard Hill. She runs the pension plan of a steel company. The company's chief executive asks her to vote the plan's shares for a merger that would save the executive's job but hurt the share price.",
-    "Farouk uses client commissions to buy research that helps all her clients. She also uses them to pay for her own exam prep course.",
-    "A client with a cautious policy statement calls and asks to put a tenth of his savings into one biotech share.",
-    "Orchard Hill's brochure shows the returns of its current accounts only. Three accounts that did badly closed last year."
+    "Dina Farouk, CFA, is a senior manager at Orchard Hill, which looks after pension plans and private clients.",
+    "One of her accounts is the pension plan of a steel company. The plan owns shares in the company itself. A rival has offered to merge with the company on terms that analysts expect to hurt the share price. The company's chief executive, who chose Orchard Hill to run the plan, would keep his job under the merger. He asks Farouk to vote the plan's shares in favor. \"We hired you,\" he says, \"and I would hate to have to look for someone else.\"",
+    "Farouk directs many of her clients' trades to one broker. In return, the broker provides credits. She uses some of the credits to buy industry research that she relies on for all of her clients. She uses the rest to pay for her own exam preparation course. She tells her manager that the course makes her better at her job.",
+    "A private client whose written policy statement calls for low risk telephones Farouk. He has read about a small biotech company and wants to put a tenth of his savings into its shares. He has never owned a single stock before. Farouk did not suggest the trade and knows little about the company.",
+    "Orchard Hill has just printed a new brochure. It shows average returns for the past five years for all of the balanced accounts that the firm manages today. Three balanced accounts closed last year after a run of bad results, and they are not in the figures. The brochure does not mention them. The returns that it does show have been calculated correctly."
    ],
    "questions": [
     {
      "c": "Who is the client?",
      "note": "ET-CL2",
-     "q": "How should Farouk vote the plan's shares?",
+     "q": "To comply with the Standards, how should Farouk vote the plan's shares?",
      "choices": [
       "She should not vote, to stay out of the conflict",
       "In the way that best serves the plan's members",
@@ -185,7 +188,7 @@
     {
      "c": "Client commissions",
      "note": "ET-CL3",
-     "q": "Which use of client commissions is allowed?",
+     "q": "Which of Farouk's uses of client commissions is permitted by the Standards?",
      "choices": [
       "Both, because the course makes her a better manager",
       "Neither, because commissions may pay only for trades",
@@ -201,7 +204,7 @@
     {
      "c": "Unsolicited trades",
      "note": "ET-CL10",
-     "q": "What should Farouk do about the biotech order?",
+     "q": "How should Farouk *most likely* respond to the private client's request?",
      "choices": [
       "Place it at once, because the client asked",
       "Refuse and end the relationship",
@@ -217,9 +220,9 @@
     {
      "c": "Performance presentation",
      "note": "ET-CL12",
-     "q": "What is wrong with the brochure?",
+     "q": "Which statement about Orchard Hill's brochure is *most* accurate?",
      "choices": [
-      "Nothing, because clients care about current accounts",
+      "It complies, because clients care about current accounts",
       "It leaves out closed accounts, so results look too good",
       "It should show only the best account"
      ],
@@ -237,16 +240,17 @@
    "topic": "ethics",
    "title": "Exam week and after",
    "text": [
-    "Cole Brandt sat the Level II exam on Tuesday. That night he posted: \"Very long day, and the test center was freezing.\" A friend who had sat the same exam replied, naming two topics that hadn't come up.",
-    "Brandt works at Fenn Advisers. He owns shares in Ostro, a company he is about to recommend, and tells no one.",
-    "Fenn changes the model it uses to choose shares. Brandt suggests telling clients in next year's annual letter.",
-    "A tax lawyer pays Fenn a fee for each client it sends her. Fenn tells clients about the fee once they have signed with her."
+    "Cole Brandt works at Fenn Advisers, a small firm that chooses shares for private clients. He is also working toward the CFA charter, and he sat the Level II exam on Tuesday.",
+    "That night he wrote on a public website: \"Very long day, and the test center was freezing. Glad it's over.\" A friend who had sat the same exam replied under the post and named two topics that had not come up. Brandt did not answer. By morning, about 300 people had read the exchange, and some of them were due to sit the exam later in the week.",
+    "On Thursday, Brandt finishes a report that recommends Ostro, a maker of kitchen tiles. He has owned Ostro's shares for three years, and they are now a large part of his savings. He believes strongly in the recommendation. He mentions the holding to no one, because Fenn's forms ask only about shares bought in the past 12 months.",
+    "On Friday, Fenn changes the model that it uses to choose shares for clients. The old model looked for low prices compared with earnings. The new one looks for companies whose share prices have been rising. Fenn's founder asks how clients should hear about it. Brandt suggests a paragraph in next year's annual letter, since \"nobody reads the details anyway.\"",
+    "Fenn also has an arrangement with a tax lawyer. The lawyer pays Fenn a fee for every client that it sends her. Fenn tells its clients about the fee in a welcome letter, which goes out about a week after they have signed with the lawyer. The lawyer is well regarded, and no client has complained."
    ],
    "questions": [
     {
      "c": "Exam confidentiality",
      "note": "ET-ME1",
-     "q": "Who broke the rules on exam conduct?",
+     "q": "With regard to the online exchange, who violated the standard related to conduct as participants in CFA Institute programs?",
      "choices": [
       "Only the friend",
       "Only Brandt",
@@ -262,7 +266,7 @@
     {
      "c": "Disclosing share ownership",
      "note": "ET-CI2",
-     "q": "What should Brandt do about his Ostro shares?",
+     "q": "To comply with the Standards, what should Brandt do about his Ostro shares?",
      "choices": [
       "Sell them the day before the report comes out",
       "Nothing, if he believes in the recommendation",
@@ -278,7 +282,7 @@
     {
      "c": "Changes in the investment process",
      "note": "ET-AN3",
-     "q": "What is wrong with Brandt's suggestion about the new model?",
+     "q": "Which statement about Brandt's suggestion on the new model is *most* accurate?",
      "choices": [
       "Clients don't need to know, since models are private",
       "Clients should be told promptly",
@@ -294,7 +298,7 @@
     {
      "c": "Referral fees",
      "note": "ET-CI5",
-     "q": "What should Fenn have done about the lawyer's fee?",
+     "q": "To comply with the standard related to referral fees, Fenn should *most likely* have:",
      "choices": [
       "Told clients before they signed with her",
       "Turned the fee down, because referral fees are banned",
@@ -314,16 +318,17 @@
    "topic": "ethics",
    "title": "Orders, votes and mandates",
    "text": [
-    "Manager Ravi Menon, CFA, runs accounts at Lockhart Partners. A client tells him to send all her trades to her brother's brokerage, which is slower and more expensive than others.",
-    "Menon also runs a fund whose rules allow only large US companies. He has found a small Asian company that he thinks would double in value.",
-    "He votes on every proxy for the companies his clients own, except when a review shows that voting would cost clients more than it could bring them.",
-    "Lockhart sells a premium service with longer reports and more calls. It is open to all clients for a fee, but nothing in the firm's documents mentions it."
+    "Ravi Menon, CFA, is a portfolio manager at Lockhart Partners. The firm's new head of compliance, Greta Lindholm, is reviewing his practices.",
+    "One of Menon's private clients has told him, in writing, to send all of her trades to a brokerage that belongs to her brother. Menon has compared it with the firms that he normally uses. It is slower, and its prices are slightly worse. He has not yet replied to her.",
+    "Menon also runs a mutual fund. Its published documents say that it invests only in large US companies. During a trip abroad, he found a small company in Vietnam that he thinks would double in value within two years. The position would be 1% of the fund. His research on the company is thorough, and the fund has cash to invest.",
+    "The companies that Menon's clients own hold hundreds of shareholder votes each year. He votes on nearly all of them. He makes an exception when a review shows that voting would cost clients more than it could bring them, as in some countries where shares cannot be sold for weeks around the vote. The policy is described in the documents that clients receive. A client who found out about one missed vote has complained that Menon \"is paid to vote every time.\"",
+    "Finally, Lindholm looks at a premium service that Lockhart sells for an extra fee. Clients who pay for it get longer reports and more telephone calls. All clients receive new recommendations at the same moment, and anyone may sign up for the service. However, nothing in the firm's documents or on its website mentions it. Clients hear about it only if they ask or if their manager brings it up."
    ],
    "questions": [
     {
      "c": "Directed brokerage",
      "note": "ET-CL4",
-     "q": "What should Menon do about the client's instruction?",
+     "q": "To comply with the Standards, how should Menon respond to the client's instruction about her trades?",
      "choices": [
       "Follow it after telling her that it may cost her",
       "Refuse, because he must always find the best price",
@@ -339,7 +344,7 @@
     {
      "c": "Managing to a mandate",
      "note": "ET-CL11",
-     "q": "May he buy the Asian company for the fund?",
+     "q": "Would buying shares of the Vietnamese company for the mutual fund comply with the Standards?",
      "choices": [
       "No, because it falls outside the fund's rules",
       "Yes, if the position is small",
@@ -355,7 +360,7 @@
     {
      "c": "Proxy voting",
      "note": "ET-CL5",
-     "q": "Is his approach to voting acceptable?",
+     "q": "Does Menon's approach to shareholder votes comply with the Standards?",
      "choices": [
       "No, because managers should leave votes to clients",
       "No, because every proxy must be voted",
@@ -371,7 +376,7 @@
     {
      "c": "Premium service",
      "note": "ET-CL6",
-     "q": "What should Lockhart fix about its premium service?",
+     "q": "To comply with the Standards, what should Lockhart *most likely* do about its premium service?",
      "choices": [
       "It should end it, because all clients must be treated equally",
       "It should disclose it to all clients",
@@ -391,17 +396,17 @@
    "topic": "ethics",
    "title": "Speaking up",
    "text": [
-    "Junior analyst Kaya Brooks, CFA, finds that a colleague has been changing client returns in reports. She is afraid to make trouble.",
-    "Another colleague, Dov Amsel, CFA, is a good analyst who often drinks at lunch and comes back unable to work.",
-    "In a report, Brooks quotes a figure that she read in a newspaper. The newspaper took it from a government study.",
-    "Later, Brooks moves to a new firm. She would like to reissue a report from her old job. She no longer has her files.",
-    "At a dinner, she says that CFA exams are \"too long and too expensive.\""
+    "Kaya Brooks, CFA, is a junior analyst at a firm that manages money for charities. In her second month, she finds that a colleague has been changing client returns in reports to make them look better. The amounts are small. She helps to prepare the same reports. She is afraid of making trouble so soon after joining, and she wonders whether she has to do anything, since she has not changed any figures herself.",
+    "Another colleague, Dov Amsel, CFA, is one of the firm's best analysts. Several times a week he drinks heavily at lunch and comes back unable to work. His reports are usually on time, because others finish them for him.",
+    "Brooks writes a report on housing for older people. In it she uses a figure on the number of new care homes. She read it in a newspaper article, and the article said that it came from a government study. Brooks has not read the study.",
+    "A year later, Brooks moves to a new firm. She would like to publish an updated version of a report on hospital suppliers that she wrote in her old job. When she left, she handed over all of her files, as her contract required. She remembers the main conclusions well and is sure that they still hold.",
+    "At a dinner with former colleagues, someone asks Brooks about the CFA Program. She says that the exams are \"too long and too expensive\" and that she would think twice before doing it all again. She does not talk about any question or topic."
    ],
    "questions": [
     {
      "c": "Others' violations",
      "note": "ET-PF2",
-     "q": "What should Brooks do first about the changed returns?",
+     "q": "To comply with the Standards, the *first* thing that Brooks should do about the changed returns is to:",
      "choices": [
       "Report it to the regulator at once",
       "Say nothing, since she didn't do it",
@@ -417,7 +422,7 @@
     {
      "c": "Misconduct",
      "note": "ET-PF10",
-     "q": "Which standard has Amsel broken?",
+     "q": "Which standard has Amsel *most likely* violated?",
      "choices": [
       "I(B) Independence and Objectivity",
       "I(D) Misconduct",
@@ -433,7 +438,7 @@
     {
      "c": "Citing sources",
      "note": "ET-PF9",
-     "q": "How should Brooks credit the figure?",
+     "q": "To comply with the Standards, how should Brooks give credit for the figure on care homes?",
      "choices": [
       "Name both the study and the newspaper",
       "Give no source, because the figure is public",
@@ -449,7 +454,7 @@
     {
      "c": "Reusing old research",
      "note": "ET-AN6",
-     "q": "What must Brooks do before reissuing her old report?",
+     "q": "What must Brooks *most likely* do before publishing the updated report on hospital suppliers?",
      "choices": [
       "Nothing, because she wrote it",
       "Ask CFA Institute for approval",

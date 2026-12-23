@@ -6,15 +6,21 @@
    "topic": "econ",
    "title": "A dollar and euro desk",
    "text": [
-    "Hana Brandt trades currencies for a US manager. The spot rate is 1.1000 dollars per euro. Yearly interest rates are 5.0% in dollars and 3.0% in euros. All her calculations use a 360-day year and simple interest.",
-    "Some time ago Brandt bought EUR 5 million forward at 1.1108. That contract now has 90 days left, and the 90-day forward rate is 1.1250. Rates are unchanged.",
-    "Brandt expects the US government to cut taxes and raise spending while the central bank holds its policy steady. Money moves freely between the two regions."
+    "Hana Brandt trades currencies for a US asset manager with clients on both sides of the Atlantic. Her morning notes cover the dollar and the euro. The market data are in Exhibit 1. All of her calculations use simple interest and a 360-day year.",
+    "[1]",
+    "## A quote for a client",
+    "A client asks for a 180-day forward rate. Brandt decides to work it out from the spot rate and the two interest rates, so that it leaves no room for arbitrage. She suspects that the 90-day forward rate in the exhibit is out of line, but it is the rate at which she can trade.",
+    "## An open position",
+    "Some time ago, Brandt bought EUR 5 million forward at 1.1108 dollars per euro. That contract now has 90 days left. She wants its value today in dollars, using the 90-day forward rate in the exhibit.",
+    "## The outlook",
+    "A junior trader says that the dollar should rise over the next year, \"because it pays the higher interest rate.\" Brandt answers that uncovered interest parity says something different, even if it often fails over short periods.",
+    "Brandt's own forecast is based on policy. She expects the US government to cut taxes and raise spending, while the central bank holds its policy steady. Money moves freely between the United States and the euro area. She uses the Mundell–Fleming model to judge the first effect on the dollar."
    ],
    "questions": [
     {
      "c": "Covered interest parity",
      "note": "EC-FX5",
-     "q": "What 180-day forward rate, in dollars per euro, rules out arbitrage?",
+     "q": "The 180-day forward rate, in dollars per euro, that rules out arbitrage is *closest* to:",
      "choices": [
       "1.0893",
       "1.1108",
@@ -30,7 +36,7 @@
     {
      "c": "Uncovered interest parity",
      "note": "EC-PR1",
-     "q": "If uncovered interest parity holds, what should happen to the euro over the next year?",
+     "q": "If uncovered interest parity holds, what will *most likely* happen to the euro over the next year?",
      "choices": [
       "It should stay about the same",
       "It should lose about 2% against the dollar",
@@ -46,7 +52,7 @@
     {
      "c": "Value of a currency forward",
      "note": "EC-FX8",
-     "q": "What is Brandt's existing forward worth now, in dollars?",
+     "q": "The value of Brandt's existing forward contract, in dollars, is *closest* to:",
      "choices": [
       "$70,123",
       "$70,471",
@@ -62,7 +68,7 @@
     {
      "c": "Mundell-Fleming",
      "note": "EC-MV3",
-     "q": "If Brandt is right about US policy, what should happen to the dollar at first?",
+     "q": "Based on Brandt's forecast of US policy, what is *most likely* to be the first effect on the dollar?",
      "choices": [
       "It should not change",
       "It should weaken",
@@ -75,6 +81,33 @@
       "Looser fiscal policy pushes up US rates. Capital flows in freely and lifts the dollar."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Dollar and euro market data",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Spot rate, dollars per euro",
+       "1.1000"
+      ],
+      [
+       "90-day forward rate, dollars per euro",
+       "1.1250"
+      ],
+      [
+       "Yearly interest rate, dollars",
+       "5.0%"
+      ],
+      [
+       "Yearly interest rate, euros",
+       "3.0%"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -82,15 +115,21 @@
    "topic": "econ",
    "title": "Growth prospects for Corvania",
    "text": [
-    "Economist Farid Nassar studies Corvania. Productivity growth not explained by labor or capital is 1.0% a year. Capital grows 4.0% a year and the labor force 0.8%. Capital's share of income is 0.35.",
-    "The government plans to push up the national saving rate. Its advisers disagree. One uses the neoclassical model. The other believes in endogenous growth.",
-    "Corvania recently began exporting large amounts of gas. Its furniture makers say they can no longer compete abroad."
+    "Farid Nassar is an economist at a fund that buys the bonds of developing countries. He is writing a report on Corvania, a small open economy that sells furniture, textiles and, since last year, natural gas.",
+    "## Growth potential",
+    "Nassar forecasts growth with the growth accounting relation and the figures in Exhibit 1. He assumes that the shares of labor and capital add up to 1.",
+    "[1]",
+    "He also wants the growth rate of output per worker in the steady state of the neoclassical model. He knows that it differs from the figure that growth accounting gives for the next few years, when capital is growing faster than output.",
+    "## Raising the saving rate",
+    "The government plans to push up the national saving rate by changing the pension system. It has asked two advisers what this would do to growth. The first adviser uses the neoclassical model. The second believes in endogenous growth and expects higher saving to raise growth permanently, because new capital brings new ideas with it.",
+    "## Gas exports",
+    "Corvania began to export large amounts of gas last year, and buyers pay for it in Corvania's currency. Its furniture makers say that they can no longer compete abroad, although their wages and their productivity have hardly changed. No country has raised its tariffs on furniture."
    ],
    "questions": [
     {
      "c": "Growth accounting",
      "note": "EC-GR1",
-     "q": "What is Corvania's expected GDP growth?",
+     "q": "Using growth accounting, Corvania's expected yearly growth in GDP is *closest* to:",
      "choices": [
       "2.92%",
       "3.88%",
@@ -106,7 +145,7 @@
     {
      "c": "Steady state growth",
      "note": "EC-GR11",
-     "q": "In the steady state, how fast does output per worker grow?",
+     "q": "In the steady state, the yearly growth rate of output per worker is *closest* to:",
      "choices": [
       "1.54%",
       "2.34%",
@@ -122,7 +161,7 @@
     {
      "c": "Saving and growth",
      "note": "EC-GR10",
-     "q": "What would the first adviser say about a higher saving rate?",
+     "q": "What would the first adviser *most likely* say about a higher saving rate?",
      "choices": [
       "It has no effect on output at any time",
       "It raises growth for good",
@@ -138,7 +177,7 @@
     {
      "c": "Dutch disease",
      "note": "EC-GR8",
-     "q": "What best explains the furniture makers' complaint?",
+     "q": "The furniture makers' difficulties are *best* explained by the fact that:",
      "choices": [
       "Gas exports drove up foreign tariffs",
       "Gas exports lowered the capital share of income",
@@ -151,6 +190,37 @@
       "Foreign buyers of gas need Corvania's currency. A stronger one makes its other exports expensive."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Corvania, yearly figures",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Growth in total factor productivity",
+       "1.0%"
+      ],
+      [
+       "Growth in capital",
+       "4.0%"
+      ],
+      [
+       "Growth in the labor force",
+       "0.8%"
+      ],
+      [
+       "Capital's share of income",
+       "0.35"
+      ],
+      [
+       "Inflation",
+       "3.1%"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -158,28 +228,39 @@
    "topic": "econ",
    "title": "Three quotes and a carry trade",
    "text": [
-    "Currency trader Nils Berg sees the first two quotes in the table from different banks. A third bank quotes dollars per pound at 1.2780 to 1.2790.",
-    "Berg is also thinking of borrowing for a year in a currency with a 1% rate and investing in one with a 6% rate, without hedging. He expects the high-rate currency to lose 3%.",
-    "A colleague warns him about how such trades tend to end."
+    "Nils Berg trades currencies for a hedge fund. This morning his screen shows the first two quotes in Exhibit 1, which come from different banks. A third bank then calls with its own quote for the pound.",
+    "[1]",
+    "Berg can trade at any of these quotes, and each one is good for up to 5 million pounds. He first works out the bid and the offer for the pound in dollars that are implied by the quotes of Banks 1 and 2. He then compares them with the quote from Bank 3. His assistant glances at the numbers and says that the gap is too small to matter, because \"bid and offer spreads always eat it up.\"",
+    "Berg is also thinking about a longer trade. He would borrow for one year in a currency with an interest rate of 1% and invest in another currency with a rate of 6%. He would not hedge the exchange rate. He expects the high-rate currency to lose 3% against the low-rate currency over the year. Volatility in currency markets has been unusually low for months, and many other funds hold the same position.",
+    "A senior colleague has done such trades for 20 years. The colleague tells Berg, \"You will pick up small coins for a long time. Just remember that there is a steamroller coming down the road.\""
    ],
    "tables": [
     {
      "title": "Quotes",
      "head": [
       "Pair",
+      "Source",
       "Bid",
       "Offer"
      ],
      "rows": [
       [
        "Dollars per euro",
+       "Bank 1",
        "1.1000",
        "1.1004"
       ],
       [
        "Euros per pound",
+       "Bank 2",
        "1.1600",
        "1.1605"
+      ],
+      [
+       "Dollars per pound",
+       "Bank 3",
+       "1.2780",
+       "1.2790"
       ]
      ]
     }
@@ -188,7 +269,7 @@
     {
      "c": "Implied cross rate",
      "note": "EC-FX4",
-     "q": "What is the implied offer for the pound in dollars?",
+     "q": "The offer for the pound in dollars implied by the quotes of Banks 1 and 2 is *closest* to:",
      "choices": [
       "1.2760",
       "1.2765",
@@ -204,7 +285,7 @@
     {
      "c": "Triangular arbitrage",
      "note": "EC-FX3",
-     "q": "How can Berg profit from the third bank's quote?",
+     "q": "How can Berg *most likely* make a riskless profit from Bank 3's quote?",
      "choices": [
       "Buy pounds from the third bank and sell them through euros",
       "Buy pounds through euros and sell them to the third bank",
@@ -220,7 +301,7 @@
     {
      "c": "Carry trade return",
      "note": "EC-PR11",
-     "q": "What return does Berg expect from the carry trade?",
+     "q": "The return that Berg expects on the carry trade is *closest* to:",
      "choices": [
       "1.82%",
       "5.00%",
@@ -236,7 +317,7 @@
     {
      "c": "Carry trade risk",
      "note": "EC-PR10",
-     "q": "What does the colleague most likely mean?",
+     "q": "The senior colleague's remark *most likely* means that:",
      "choices": [
       "Banks will trade away the profit without risk",
       "Small steady gains can be wiped out by a sudden crash",
@@ -256,16 +337,21 @@
    "topic": "econ",
    "title": "Defending the lira of Marenna",
    "text": [
-    "Marenna has run large current account deficits for years, paid for by foreign loans. Money has poured in lately, and house prices have doubled. Its government is thinking about capital controls.",
-    "Its central bank also wants to weaken the currency by selling it. The currency trades $90 billion a day, and the bank has $15 billion of reserves.",
-    "Next door, Osterby has little foreign investment moving in or out. Its government has raised spending while its central bank cut rates.",
-    "An economist notes that the interest rate gap between the two countries equals the expected gap in inflation."
+    "Marenna and Osterby are neighbors with separate currencies. An economist, Priti Solberg, is comparing them for a bank that lends in both. Exhibit 1 shows her main figures.",
+    "[1]",
+    "## Marenna",
+    "Marenna has run large current account deficits for years and has paid for them with foreign loans. Foreign money has poured in lately, much of it into property, and house prices have doubled in four years. The currency has risen as a result. Exporters are complaining, and the government has responded with two ideas.",
+    "- It is thinking about capital controls that would tax short-term foreign deposits.",
+    "- It wants the central bank to weaken the currency by trading in the foreign exchange market. The exchange rate floats freely, and other central banks have declined to help.",
+    "The finance minister says that the current account deficit does not matter for the currency, \"as long as somebody is willing to lend to us.\"",
+    "## Osterby",
+    "Little foreign investment moves into or out of Osterby, because its laws limit foreign ownership and few of its shares and bonds are traded. Its exchange rate floats. This year its government has raised spending to end a recession, and its central bank has cut interest rates at the same time. Imports have started to climb."
    ],
    "questions": [
     {
      "c": "Current account deficits",
      "note": "EC-MV1",
-     "q": "What do Marenna's deficits mean for its currency over many years?",
+     "q": "Over many years, how will Marenna's current account deficits *most likely* affect its currency?",
      "choices": [
       "They have no effect while loans are available",
       "They tend to strengthen it",
@@ -281,7 +367,7 @@
     {
      "c": "Capital controls",
      "note": "EC-MV10",
-     "q": "What is the best reason for the capital controls?",
+     "q": "The *best* reason for Marenna to introduce capital controls is:",
      "choices": [
       "To raise the exchange rate further",
       "To slow a surge that could end in a bust",
@@ -297,7 +383,7 @@
     {
      "c": "Central bank intervention",
      "note": "EC-MV9",
-     "q": "How likely is the central bank's plan to work?",
+     "q": "How likely is the plan for Marenna's central bank to weaken the currency to succeed?",
      "choices": [
       "Unlikely, because its firepower is small next to trading",
       "Likely, because central banks set exchange rates",
@@ -313,7 +399,7 @@
     {
      "c": "Low capital mobility",
      "note": "EC-MV5",
-     "q": "What should happen to Osterby's currency?",
+     "q": "How will this year's policies *most likely* affect Osterby's currency?",
      "choices": [
       "It should stay the same, because the policies offset each other",
       "It should strengthen",
@@ -326,6 +412,38 @@
       "Both policies raise imports, and there is little capital flow to offset that."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Key figures",
+     "head": [
+      "Item",
+      "Marenna",
+      "Osterby"
+     ],
+     "rows": [
+      [
+       "Current account, share of GDP",
+       "−7.5%",
+       "−0.4%"
+      ],
+      [
+       "Yearly inflation",
+       "4.0%",
+       "2.5%"
+      ],
+      [
+       "Foreign exchange reserves, $ billions",
+       "15",
+       "9"
+      ],
+      [
+       "Daily trading in the currency, $ billions",
+       "90",
+       "6"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -333,16 +451,20 @@
    "topic": "econ",
    "title": "Three theories of growth",
    "text": [
-    "Economist Noor Haidar compares three countries. In Arden, the capital share is 0.30, capital per worker grows 3% a year, and technology adds 0.8% a year.",
-    "Breck is poor but has strong institutions, a high saving rate and open markets. Cavan is equally poor. Its property rights are weak, its schools are poor and its borders are mostly closed.",
-    "Haidar reads a 200-year-old essay. It argues that any rise in income only leads to more people, until everyone is as poor as before.",
-    "Arden's labor force is shrinking because its people are aging."
+    "Noor Haidar teaches a course on economic growth to investment staff at an insurance company. She builds this week's class around three countries.",
+    "[1]",
+    "- Arden is rich. Its capital share of income is 0.30. Capital per worker grows 3% a year, and total factor productivity grows 0.8% a year. Its labor force is shrinking, because its people are aging and few immigrants arrive.",
+    "- Breck is poor. It has strong courts, good schools and open markets, and it saves a large part of its income.",
+    "- Cavan is about as poor as Breck. Its property rights are weak, few children finish school, and its borders are mostly closed to trade.",
+    "Haidar asks the class what would happen if Arden kept adding capital per worker but its technology stopped improving. One student expects growth in output per worker to carry on at the same pace.",
+    "She then asks which of the poor countries is likely to catch up with the rich ones. The students cannot agree, and some of them say that all poor countries must catch up in the end.",
+    "For homework, the class reads an essay that is about 200 years old. It argues that any rise in income only leads to more people, until everyone is as poor as before. The essay allows for new inventions, but says that their benefits would be used up in the same way."
    ],
    "questions": [
     {
      "c": "Labor productivity growth",
      "note": "EC-GR3",
-     "q": "How fast does labor productivity grow in Arden?",
+     "q": "The yearly growth rate of labor productivity in Arden is *closest* to:",
      "choices": [
       "1.7%",
       "2.9%",
@@ -358,7 +480,7 @@
     {
      "c": "Capital deepening",
      "note": "EC-GR4",
-     "q": "What happens if Arden adds capital per worker and technology stays the same?",
+     "q": "If Arden adds capital per worker and its technology stays the same, what will *most likely* happen?",
      "choices": [
       "Output per worker grows at a steady rate forever",
       "Each addition raises output by less",
@@ -374,7 +496,7 @@
     {
      "c": "Club convergence",
      "note": "EC-GR13",
-     "q": "Which idea best fits the likely paths of Breck and Cavan?",
+     "q": "Which idea *best* describes the likely paths of Breck and Cavan?",
      "choices": [
       "The classical theory",
       "Absolute convergence",
@@ -390,7 +512,7 @@
     {
      "c": "Classical growth theory",
      "note": "EC-GR9",
-     "q": "What has most clearly gone against the essay's theory?",
+     "q": "Which development has *most* clearly gone against the essay's theory?",
      "choices": [
       "Incomes have risen while population growth slowed",
       "Technology has kept improving",
@@ -401,6 +523,37 @@
       "The theory needs population to grow whenever incomes do.",
       "The essay allows for that. It says that extra people use up the gains.",
       "That fits the theory. It doesn't contradict it."
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "title": "Three countries",
+     "head": [
+      "Item",
+      "Arden",
+      "Breck",
+      "Cavan"
+     ],
+     "rows": [
+      [
+       "Income per person, compared with the United States",
+       "85%",
+       "15%",
+       "14%"
+      ],
+      [
+       "National saving rate",
+       "21%",
+       "33%",
+       "9%"
+      ],
+      [
+       "Trade, share of GDP",
+       "60%",
+       "85%",
+       "12%"
+      ]
      ]
     }
    ]

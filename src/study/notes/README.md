@@ -18,4 +18,14 @@ This folder is not served on the site (`src` is in `.assetsignore`), but the rep
 - Nothing about what appeared on an actual exam, ever.
 
 **Where things stand**: all ten topics have notes, flashcards and item sets (65 practice sets and two mock exams of 22). The nine notes still
-flagged were searched twice without a second source, and are left out for good. Practice stories are shorter than the real exam's.
+flagged were searched twice without a second source, and are left out for good. On December 23, 2026 every question was worked again
+and every story was rewritten at close to exam length. Topics, weights and format follow the 2027 outline (first exam window May 2027).
+
+**Writing an item set the way the exam frames one** (style learned from CFA Institute's free sample, wording never copied)
+- The story runs 250 to 400 words: named people, a reason for the work, short headings, numbered exhibits, and some true detail that no
+  question needs. Extra detail must never change an answer or make a second choice arguable.
+- In `text`, one entry is a paragraph, `## a heading`, `- a bullet`, or `[1]` where exhibit 1 goes. Exhibits live in `tables`.
+- A question about a number ends "is *closest* to:". Others use *most likely*, *best*, *most* appropriate or *first*, in asterisks.
+- Read each question with each choice after it. "Did X violate…?" and "Did X comply…?" need opposite answers.
+- Number choices rise from A to C where possible. The right choice shouldn't be the longest more often than chance.
+- Never change the order of questions or choices, or an id: saved progress points at them by position.

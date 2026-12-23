@@ -7,15 +7,21 @@
    "topic": "fsa",
    "title": "Halden's investments",
    "text": [
-    "Halden Marine reports under IFRS. It owns government bonds that it plans to hold for the interest but may sell. The bonds pay only principal and interest.",
-    "When Halden bought shares in a port operator, it chose to show fair value changes in other comprehensive income. It has now sold them at a gain.",
-    "Halden also owns 30% of Skerry Ferries and uses the equity method. Skerry has lost a key route. The investment is carried at $240 million. Its fair value is $205 million and selling it would cost $3 million. Its value in use is $210 million."
+    "Halden Marine builds and repairs ships and reports under IFRS. Its new chief accountant, Marit Solheim, is reviewing the company's financial investments before the year-end audit.",
+    "## Government bonds",
+    "Halden keeps spare cash in government bonds. The bonds pay only principal and interest. The treasurer's written policy is to earn the interest and to sell bonds whenever the shipyards need cash or prices look attractive. About a quarter of the bonds are sold in a typical year.",
+    "## Shares in a port operator",
+    "Five years ago Halden bought 4% of the shares of a listed port operator. It did not plan to trade them, and on the day of purchase it chose to show changes in their fair value in other comprehensive income. This month it sold all of the shares for more than it had paid. The treasurer would like the gain to lift this year's profit.",
+    "## Skerry Ferries",
+    "Halden also owns 30% of Skerry Ferries and uses the equity method. In June, Skerry lost the right to run its busiest route, and Solheim has decided that the investment must be tested for impairment. Her figures are in Exhibit 1.",
+    "[1]",
+    "The government will offer the route again next year, and Skerry plans to bid. The treasurer asks what would happen to the accounts if Skerry won it back and its value recovered."
    ],
    "questions": [
     {
      "c": "Classifying bonds under IFRS 9",
      "note": "FSA-IC7",
-     "q": "How should Halden classify the bonds?",
+     "q": "Under IFRS, Halden should *most likely* classify the government bonds as measured at:",
      "choices": [
       "Fair value through other comprehensive income",
       "Fair value through profit or loss",
@@ -31,7 +37,7 @@
     {
      "c": "Shares at fair value through OCI",
      "note": "FSA-IC8",
-     "q": "How is the gain on the port shares treated on sale?",
+     "q": "What is the *most likely* treatment of the gain on the port operator's shares when they are sold?",
      "choices": [
       "It never goes to profit or loss",
       "It moves from other comprehensive income to profit or loss",
@@ -47,7 +53,7 @@
     {
      "c": "Impairment of an equity method investment",
      "note": "FSA-IC5",
-     "q": "What impairment loss does Halden report on Skerry?",
+     "q": "The impairment loss that Halden should report on its investment in Skerry is *closest* to:",
      "choices": [
       "$30 million",
       "$35 million",
@@ -63,7 +69,7 @@
     {
      "c": "Reversing an impairment",
      "note": "FSA-IC5",
-     "q": "Next year Skerry wins the route back. What may Halden do?",
+     "q": "If Skerry's value recovers next year, what may Halden *most likely* do?",
      "choices": [
       "Reverse the loss through other comprehensive income",
       "Nothing, because no framework allows reversal",
@@ -76,6 +82,33 @@
       "IFRS lets a loss on an equity method investment be reversed."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Halden's investment in Skerry, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Carrying amount",
+       "240"
+      ],
+      [
+       "Fair value",
+       "205"
+      ],
+      [
+       "Cost of selling the investment",
+       "3"
+      ],
+      [
+       "Value in use",
+       "210"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -83,8 +116,15 @@
    "topic": "fsa",
    "title": "An insurer and a retailer",
    "text": [
-    "Analyst Hugo Lind studies two companies. Bastion Mutual sells home insurance. Lind measures its loss ratio against premiums earned and its expense ratio against premiums written.",
-    "Pomfret Stores is a retailer with a 25% stake in a delivery company. Pomfret's net income includes $15 million from that stake. Lind wants Pomfret's margin from its own stores."
+    "Hugo Lind covers financial and retail companies for an investment newsletter. He is finishing notes on two of them.",
+    "## Bastion Mutual",
+    "Bastion sells home insurance. Lind measures its loss ratio, which includes loss adjustment expense, against premiums earned. He measures its expense ratio against premiums written. Bastion's managers say that the year was a good one, thanks to strong returns on its investments.",
+    "[1]",
+    "## Pomfret Stores",
+    "Pomfret runs a chain of home goods stores. Lind breaks its return on equity into five parts with the figures in Exhibit 2.",
+    "[2]",
+    "Pomfret plans to borrow in order to buy back shares. Lind wonders how this would change the five parts, if operating income and the tax rate stay the same.",
+    "Pomfret also owns 25% of a delivery company and uses the equity method. Its net income includes $15 million from that stake. Lind wants to compare the profit margin of Pomfret's own stores with that of rivals that have no such investments."
    ],
    "tables": [
     {
@@ -113,6 +153,10 @@
       [
        "Underwriting expense",
        "279"
+      ],
+      [
+       "Investment income",
+       "64"
       ]
      ]
     },
@@ -158,7 +202,7 @@
     {
      "c": "Combined ratio",
      "note": "FSA-FI6",
-     "q": "What is Bastion's combined ratio?",
+     "q": "Bastion's combined ratio is *closest* to:",
      "choices": [
       "93.0%",
       "97.9%",
@@ -174,7 +218,7 @@
     {
      "c": "Five-part DuPont",
      "note": "FSA-IN1",
-     "q": "What is Pomfret's return on equity?",
+     "q": "Pomfret's return on equity is *closest* to:",
      "choices": [
       "10.8%",
       "27.0%",
@@ -190,7 +234,7 @@
     {
      "c": "Debt in DuPont",
      "note": "FSA-IN2",
-     "q": "If Pomfret borrows more, how do its DuPont ratios change?",
+     "q": "If Pomfret borrows more, which change in its DuPont ratios is *most likely*?",
      "choices": [
       "Leverage rises and the interest burden ratio falls",
       "Both leverage and the interest burden ratio rise",
@@ -206,7 +250,7 @@
     {
      "c": "Removing associates",
      "note": "FSA-IN3",
-     "q": "What is Pomfret's net margin without the delivery company?",
+     "q": "Without the delivery company, Pomfret's net profit margin is *closest* to:",
      "choices": [
       "7.5%",
       "9.0%",
@@ -226,10 +270,46 @@
    "topic": "equity",
    "title": "Economic profit at Oakhurst",
    "text": [
-    "Oakhurst Group earns operating income of $200 million on capital of $1,200 million. Its tax rate is 25% and its cost of capital is 9%. The market values the whole company at $1,500 million.",
-    "Analyst Zara Malik values the shares over two years. Book value is $15.00 a share, and the cost of equity is 12%. She expects the price to be $3.00 above book value at the end of year 2."
+    "Zara Malik is an analyst at a fund that invests in companies with high returns on capital. She is studying Oakhurst Group, which makes scales and measuring tools for laboratories.",
+    "## Economic profit",
+    "Malik first measures whether Oakhurst earns more than its capital costs. She uses the figures in Exhibit 1.",
+    "[1]",
+    "## Residual income",
+    "Malik then values the shares with a residual income model over two years. Book value today is $15.00 a share, and the cost of equity is 12%. She expects no new shares to be sold or bought back, and nothing to bypass the income statement.",
+    "[2]",
+    "She thinks that Oakhurst will still be earning more than its cost of equity at the end of year 2. She therefore expects the share price to be $3.00 above book value at that time.",
+    "A colleague values Oakhurst with a discounted dividend model instead. In that model, 88% of the value comes from the terminal value. The colleague asks why Malik goes to the trouble of forecasting book value. Oakhurst's assets are mostly buildings, machines and stocks of goods, and Malik thinks that its book value is a fair measure of what they are worth."
    ],
    "tables": [
+    {
+     "title": "Oakhurst Group, latest year",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Operating income",
+       "$200 million"
+      ],
+      [
+       "Capital employed",
+       "$1,200 million"
+      ],
+      [
+       "Market value of the whole company",
+       "$1,500 million"
+      ],
+      [
+       "Tax rate",
+       "25%"
+      ],
+      [
+       "Weighted average cost of capital",
+       "9%"
+      ]
+     ]
+    },
     {
      "title": "Malik's forecasts, per share",
      "head": [
@@ -255,7 +335,7 @@
     {
      "c": "Economic value added",
      "note": "EQ-RI2",
-     "q": "What is Oakhurst's economic value added?",
+     "q": "Oakhurst's economic value added is *closest* to:",
      "choices": [
       "$42 million",
       "$92 million",
@@ -271,7 +351,7 @@
     {
      "c": "Residual income forecast",
      "note": "EQ-RI1",
-     "q": "What is residual income per share in year 2?",
+     "q": "Oakhurst's residual income per share in year 2 is *closest* to:",
      "choices": [
       "$0.44",
       "$0.63",
@@ -287,7 +367,7 @@
     {
      "c": "Residual income value",
      "note": "EQ-RI8",
-     "q": "What is an Oakhurst share worth?",
+     "q": "The value of one Oakhurst share is *closest* to:",
      "choices": [
       "$16.04",
       "$18.43",
@@ -303,7 +383,7 @@
     {
      "c": "Why use residual income",
      "note": "EQ-RI6",
-     "q": "What is a main advantage of this approach for Malik?",
+     "q": "For Malik, a main advantage of the residual income model is *most likely* that:",
      "choices": [
       "It doesn't need a required return",
       "It works best when book value means little",
@@ -323,27 +403,36 @@
    "topic": "quant",
    "title": "Growth trends and cointegration",
    "text": [
-    "Analyst Pilar Soto fits a log-linear trend to a company's sales. The slope is 0.05 a year. The number e raised to 0.05 is 1.0513.",
-    "In another model, the variance of this month's error depends on last month's: next variance = 0.0004 + 0.40 × last squared error. The last error was 0.05.",
-    "Soto wants to regress oil company shares on the oil price. Tests show that both series have a unit root.",
-    "She has two forecasting models. The table shows their root mean squared errors."
+    "Pilar Soto is a quantitative analyst at an energy fund. She has three pieces of work with data that change over time.",
+    "## Sales of a pipeline company",
+    "Soto fits a log-linear trend to the yearly sales of a pipeline company. The slope is 0.05 and is highly significant. She notes that the number e raised to the power 0.05 is 1.0513.",
+    "## Changing volatility",
+    "In a model of monthly gas prices, Soto finds that the variance of the error in one month depends on the size of the error in the month before. She estimates this relation:",
+    "Next month's error variance = 0.0004 + 0.40 × (this month's error)²",
+    "Both coefficients are significant. This month's error was 0.05.",
+    "## Shares and the oil price",
+    "Soto wants to regress the share price of an oil company on the oil price. Tests show that both series have a unit root. A first attempt gives an R-squared of 0.91, which pleases her manager.",
+    "## Two forecasting models",
+    "Finally, Soto has two models for next month's oil price. She fitted both on data from 2005 to 2019 and then tested them on data from 2020 to 2024.",
+    "[1]",
+    "Model 1 has eleven variables and Model 2 has three. The manager prefers Model 1, because it has explained the past so well."
    ],
    "tables": [
     {
-     "title": "Root mean squared error",
+     "title": "Root mean squared error, dollars per barrel",
      "head": [
       "Model",
-      "Data used to fit",
-      "New data"
+      "2005 to 2019",
+      "2020 to 2024"
      ],
      "rows": [
       [
-       "First",
+       "Model 1",
        "1.8",
        "3.9"
       ],
       [
-       "Second",
+       "Model 2",
        "2.4",
        "2.7"
       ]
@@ -354,7 +443,7 @@
     {
      "c": "Log-linear growth",
      "note": "QM-TS2",
-     "q": "What yearly growth rate does the trend imply?",
+     "q": "The yearly growth rate implied by the trend is *closest* to:",
      "choices": [
       "4.88%",
       "5.00%",
@@ -370,7 +459,7 @@
     {
      "c": "ARCH forecast",
      "note": "QM-TS14",
-     "q": "What is the forecast variance of the next error?",
+     "q": "The forecast variance of next month's error is *closest* to:",
      "choices": [
       "0.0010",
       "0.0014",
@@ -386,7 +475,7 @@
     {
      "c": "Cointegration",
      "note": "QM-TS15",
-     "q": "When can Soto trust the regression of shares on oil?",
+     "q": "When may Soto rely on the regression of the share price on the oil price?",
      "choices": [
       "When the two series are cointegrated",
       "Never, because both have a unit root",
@@ -402,7 +491,7 @@
     {
      "c": "Out-of-sample error",
      "note": "QM-TS8",
-     "q": "Which model should Soto use to forecast?",
+     "q": "Which model should Soto *most likely* use to forecast?",
      "choices": [
       "The first, because its average error is lower",
       "The first, because it fits the past better",
@@ -422,16 +511,21 @@
    "topic": "fixed",
    "title": "Riding an upward curve",
    "text": [
-    "Portfolio manager Ellis Grant has a one-year horizon. Spot rates are 2.5% for one year, 3.5% for two years and 4.0% for three years. He buys a three-year zero-coupon bond and expects the curve to stay exactly where it is.",
-    "A colleague thinks today's forward rates will come true instead.",
-    "Five-year swaps have a fixed rate of 4.40%, and five-year government bonds yield 4.10%.",
-    "Grant expects long rates to fall by more than short rates in the coming months."
+    "Ellis Grant manages a fund of government bonds and has a horizon of one year. Spot rates today are shown in Exhibit 1.",
+    "[1]",
+    "## A three-year bond",
+    "Grant buys a zero-coupon government bond with three years to maturity. He plans to sell it in one year. He expects the spot curve to be exactly where it is today when he sells, because growth and inflation have been steady for a long time.",
+    "A colleague, Imani Reyes, does not share this view. She thinks that the forward rates in today's curve are the best forecast, and that they will come true. She asks what Grant's bond would return over the year in that case.",
+    "## Swap rates",
+    "Grant's fund also uses interest rate swaps. The fixed rate on a five-year swap is 4.40%. Government bonds with a maturity of five years yield 4.10%. Grant follows the gap between the two as a sign of credit and liquidity conditions in the market.",
+    "## A view on the curve",
+    "A few weeks later, Grant changes his mind about the coming months. He now expects all rates to fall, and long rates to fall by more than short rates. He wants a trade that would gain from the change in the shape of the curve. He plans to buy bonds at one end of the curve and sell bonds at the other, with the same money duration on each side."
    ],
    "questions": [
     {
      "c": "Rolling down the curve",
      "note": "FI-TS6",
-     "q": "What return does Grant expect over the year?",
+     "q": "The return that Grant expects on the three-year bond over the year is *closest* to:",
      "choices": [
       "3.50%",
       "4.00%",
@@ -447,7 +541,7 @@
     {
      "c": "If forwards come true",
      "note": "FI-TS4",
-     "q": "If the colleague is right, what will the bond return over the year?",
+     "q": "If Reyes is right, the return on the three-year bond over the year will be *closest* to:",
      "choices": [
       "2.5%",
       "4.0%",
@@ -463,7 +557,7 @@
     {
      "c": "Swap spread",
      "note": "FI-TS8",
-     "q": "What is the five-year swap spread?",
+     "q": "The five-year swap spread is *closest* to:",
      "choices": [
       "−30 basis points",
       "30 basis points",
@@ -479,7 +573,7 @@
     {
      "c": "Curve trades",
      "note": "FI-TS17",
-     "q": "What trade fits Grant's view?",
+     "q": "Which trade is *most* consistent with Grant's new view of the curve?",
      "choices": [
       "Buy long-dated bonds and sell short-dated ones",
       "Hold only cash",
@@ -492,6 +586,29 @@
       "That is a steepener, the opposite view."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Government spot rates",
+     "head": [
+      "Maturity",
+      "Rate"
+     ],
+     "rows": [
+      [
+       "1 year",
+       "2.5%"
+      ],
+      [
+       "2 years",
+       "3.5%"
+      ],
+      [
+       "3 years",
+       "4.0%"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -499,16 +616,23 @@
    "topic": "fixed",
    "title": "Selling protection at Lowry",
    "text": [
-    "Lowry Bank sells protection on a safe food company. The notional is $50 million, the standard coupon is 1.0%, the market spread is 0.6% and the duration is 4.5.",
-    "It also sells protection on an index of 100 equally weighted names. One of them then defaults.",
-    "A year ago Lowry bought protection on a shipping line that has now gone bankrupt. It holds none of the line's bonds. An auction sets their price at 42. The notional is $20 million.",
-    "Lowry's strategist expects long-dated spreads on a carmaker to widen by more than short-dated ones."
+    "Lowry Bank trades credit default swaps for clients and for its own account. Celeste Amadi, who runs the desk, is going through its positions with a new trader.",
+    "## A food company",
+    "This morning Lowry sold protection on a food company with a strong credit rating. The terms are in Exhibit 1.",
+    "[1]",
+    "The new trader assumes that the seller of protection always receives money at the start.",
+    "## An index",
+    "Lowry has also sold protection on an index of 100 companies, each with the same weight. Last night one of the companies missed an interest payment, and a committee ruled that this was a default. The contract has three years left.",
+    "## A shipping line",
+    "A year ago Lowry bought protection on a shipping line, with a notional amount of $20 million. The line has now gone bankrupt. Lowry has never owned any of its bonds. The contract is settled in cash, and an auction has set the price of the bonds at 42 for each 100 of face value.",
+    "## A carmaker",
+    "Amadi's strategist has a view on a carmaker that must spend heavily on new factories. The company has plenty of cash for the next two years. The strategist expects spreads on its short-dated swaps to rise slightly and spreads on its long-dated swaps to rise by much more. Amadi wants a trade with a long and a short side."
    ],
    "questions": [
     {
      "c": "CDS upfront payment",
      "note": "FI-CD6",
-     "q": "What is paid upfront on the food company trade?",
+     "q": "Which upfront payment on the food company swap is *most likely*?",
      "choices": [
       "Lowry receives about $0.9 million",
       "Lowry pays about $0.2 million",
@@ -524,7 +648,7 @@
     {
      "c": "Index CDS",
      "note": "FI-CD8",
-     "q": "What happens to the index trade after the default?",
+     "q": "What *most likely* happens to the index trade after the default?",
      "choices": [
       "Nothing happens until most of the names default",
       "The whole contract ends and Lowry pays the full notional",
@@ -540,7 +664,7 @@
     {
      "c": "CDS payout",
      "note": "FI-CD4",
-     "q": "How much does Lowry receive on the shipping line?",
+     "q": "The amount that Lowry receives on the shipping line swap is *closest* to:",
      "choices": [
       "$8.4 million",
       "$11.6 million",
@@ -556,7 +680,7 @@
     {
      "c": "Credit curve trades",
      "note": "FI-CD10",
-     "q": "What trade fits the strategist's view of the carmaker?",
+     "q": "Which trade is *most* consistent with the strategist's view of the carmaker?",
      "choices": [
       "Sell short-dated protection and buy long-dated protection",
       "Buy short-dated protection and sell long-dated protection",
@@ -569,6 +693,33 @@
       "That loses when any spread widens."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Swap on the food company",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Notional amount",
+       "$50 million"
+      ],
+      [
+       "Standard coupon",
+       "1.0%"
+      ],
+      [
+       "Market credit spread",
+       "0.6%"
+      ],
+      [
+       "Duration of the swap",
+       "4.5"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -576,16 +727,22 @@
    "topic": "econ",
    "title": "Forward quotes and parity",
    "text": [
-    "Dealer Anya Petrova quotes the dollar against the pound. Spot is 1.3500 bid and 1.3504 offered, in dollars per pound. The 90-day forward points are +25 and +29.",
-    "A client needs to buy pounds in 90 days.",
-    "Country A has a nominal interest rate of 6% and expected inflation of 4%. Country B has 3% and 1%.",
-    "Country A runs loose monetary policy and tight fiscal policy. Money moves in and out freely, and its currency floats."
+    "Anya Petrova is a currency dealer at a bank in New York. She also writes a monthly note for the bank's clients.",
+    "## A client's order",
+    "One of the clients imports tools from Britain and will need to buy pounds in 90 days. It wants to fix the exchange rate today. Petrova's quotes are in Exhibit 1. The forward points are in units of 0.0001 dollars.",
+    "[1]",
+    "## Two countries",
+    "This month's note compares two countries that trade a great deal with each other. Exhibit 2 shows their one-year interest rates and the inflation that is expected over the same year.",
+    "[2]",
+    "A colleague says that investors should move their money to Country A, because it \"pays twice as much.\" Petrova wants to show what the rates say once inflation is taken into account. She also wants to show what relative purchasing power parity suggests for the exchange rate over the year.",
+    "## A change of policy",
+    "Country A has a new government. It plans to cut spending sharply and to raise taxes, while the central bank will cut its policy rate and buy bonds. Country A's currency floats, and money moves in and out of the country freely. Petrova uses the Mundell–Fleming model for her outlook."
    ],
    "questions": [
     {
      "c": "Forward points",
      "note": "EC-FX7",
-     "q": "At what forward rate can the client buy pounds?",
+     "q": "The forward rate at which the client can buy pounds, in dollars per pound, is *closest* to:",
      "choices": [
       "1.3525",
       "1.3533",
@@ -601,7 +758,7 @@
     {
      "c": "Fisher effect",
      "note": "EC-PR5",
-     "q": "What do the rates say about real interest rates?",
+     "q": "Based on Exhibit 2, which statement about real interest rates is *most* accurate?",
      "choices": [
       "They are about the same in both countries",
       "They are higher in Country B",
@@ -617,7 +774,7 @@
     {
      "c": "Relative purchasing power parity",
      "note": "EC-PR3",
-     "q": "If relative purchasing power parity holds, what happens to Country A's currency?",
+     "q": "If relative purchasing power parity holds, how will Country A's currency *most likely* change over the year?",
      "choices": [
       "It gains about 3% a year",
       "It stays put, because real rates are equal",
@@ -633,17 +790,59 @@
     {
      "c": "Policy mix",
      "note": "EC-MV3",
-     "q": "What should Country A's policies do to its currency in the short run?",
+     "q": "In the short run, what will the new policies *most likely* do to Country A's currency?",
      "choices": [
       "Strengthen it",
       "Weaken it",
-      "Have offsetting effects"
+      "Nothing much, because their effects offset each other"
      ],
      "answer": 1,
      "why": [
       "The opposite mix, loose fiscal and tight monetary policy, does that.",
       "Both push interest rates down, so capital leaves.",
       "They work in the same direction here: both lower interest rates."
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "title": "Dollars per pound",
+     "head": [
+      "Item",
+      "Bid",
+      "Offer"
+     ],
+     "rows": [
+      [
+       "Spot rate",
+       "1.3500",
+       "1.3504"
+      ],
+      [
+       "90-day forward points",
+       "+25",
+       "+29"
+      ]
+     ]
+    },
+    {
+     "title": "Countries A and B",
+     "head": [
+      "Item",
+      "Country A",
+      "Country B"
+     ],
+     "rows": [
+      [
+       "Nominal interest rate",
+       "6%",
+       "3%"
+      ],
+      [
+       "Expected inflation",
+       "4%",
+       "1%"
+      ]
      ]
     }
    ]
@@ -653,16 +852,22 @@
    "topic": "port",
    "title": "ETF questions at Whitlow",
    "text": [
-    "Adviser Greta Whitlow answers client questions about exchange-traded funds. One fund follows an index of Asian shares and trades in New York after Asian markets close. It often shows a gap to its net asset value in the afternoon.",
-    "Another fund lagged its index by 0.35% last year, and its fee is 0.30%. The gap between its daily returns and the index's was very steady.",
-    "A client asks why her fund paid out almost no taxable gains, unlike her mutual fund.",
-    "A bond fund's bid-offer spread widened last month as dealers cut back."
+    "Greta Whitlow advises families on their investments. She keeps a list of questions that clients have asked about exchange-traded funds and answers them in a quarterly letter.",
+    "## Asian shares",
+    "One fund follows an index of Asian shares and trades in New York. The Asian markets close hours before New York opens. On many afternoons, the fund's price is above or below its published net asset value by 0.5% or more. The gaps tend to be largest on days with important news. New shares in the fund are created and redeemed as usual.",
+    "## A fund that lagged",
+    "Another client owns a fund that follows an index of large US companies. The figures for last year are in Exhibit 1. The client asks how she should describe its record.",
+    "[1]",
+    "## Taxes",
+    "A third client owns a mutual fund and an exchange-traded fund that hold almost the same shares. The mutual fund paid out large taxable gains last year after other investors took their money out. The exchange-traded fund had withdrawals too, but it paid out almost none.",
+    "## A bond fund",
+    "The last question is about a fund that holds corporate bonds. Its bid–offer spread was 0.03% for most of the year and rose to 0.11% last month. In the same month, several large dealers cut back their trading in corporate bonds. The fund's fee has not changed."
    ],
    "questions": [
     {
      "c": "Premiums and discounts",
      "note": "PC-EF7",
-     "q": "What best explains the Asian fund's gap?",
+     "q": "What *best* explains the gaps between the Asian fund's price and its net asset value?",
      "choices": [
       "Its net asset value uses old prices",
       "Authorized participants have stopped creating shares",
@@ -678,11 +883,11 @@
     {
      "c": "Tracking difference and tracking error",
      "note": "PC-EF4",
-     "q": "How should Whitlow describe the second fund?",
+     "q": "How should Whitlow *most* accurately describe the US large company fund?",
      "choices": [
       "It has a high tracking error of 0.35%",
       "It has a tracking difference of 0.35% and a low tracking error",
-      "It has no tracking difference, because the fee explains it"
+      "It has no tracking difference, because the fee explains nearly all of the gap"
      ],
      "answer": 1,
      "why": [
@@ -694,11 +899,11 @@
     {
      "c": "ETF taxes",
      "note": "PC-EF3",
-     "q": "What is the best answer to the client's tax question?",
+     "q": "Which is the *best* answer to the third client's question about taxes?",
      "choices": [
       "The fund can hand out shares in kind instead of selling them",
       "Exchange-traded funds are free of tax",
-      "Exchange-traded funds never sell shares"
+      "Exchange-traded funds never sell the shares that they hold"
      ],
      "answer": 0,
      "why": [
@@ -710,10 +915,10 @@
     {
      "c": "ETF spreads",
      "note": "PC-EF6",
-     "q": "What most likely widened the bond fund's spread?",
+     "q": "What *most likely* caused the bond fund's spread to widen?",
      "choices": [
       "The fund's fee went up",
-      "More investors bought the fund",
+      "More investors bought the fund than in other months",
       "The bonds became harder to trade and hedge"
      ],
      "answer": 2,
@@ -723,6 +928,33 @@
       "Dealers pass on the cost and risk of dealing in the holdings."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "US large company fund, last year",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Return of the index",
+       "11.20%"
+      ],
+      [
+       "Return of the fund",
+       "10.85%"
+      ],
+      [
+       "Yearly fee",
+       "0.30%"
+      ],
+      [
+       "Standard deviation of the daily gap in returns",
+       "Very low"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -730,16 +962,18 @@
    "topic": "alts",
    "title": "Strategy notes at Fairweather",
    "text": [
-    "Fairweather Trust reviews its hedge funds. The first buys the shares of a takeover target in a deal paid with the acquirer's shares, and sells the acquirer's shares short.",
-    "The second buys convertible bonds and sells the same companies' shares short.",
-    "The third buys life insurance policies from people who no longer want them.",
-    "The trust ran a factor model on a fourth fund, which charges 2% plus 20% of gains. Stock and bond index returns explain 96% of its results, and the average return left over is zero."
+    "The Fairweather Trust supports music schools. It has had money in hedge funds for ten years. Its new investment officer, Callum Reeve, is writing a short note on each fund for the trustees.",
+    "[1]",
+    "Fund 1's largest position is in a deal that will be paid for with shares. Holders of the target company will receive 0.6 of a share in the acquirer for each share that they own. The fund has bought the target's shares and sold the acquirer's shares short.",
+    "Fund 2 looks for convertible bonds whose option to convert seems cheap. It adjusts the number of shares that it sells short as the share price moves. Reeve wants to tell the trustees which markets suit it best.",
+    "Fund 3 pays the premiums on the policies that it has bought and collects the money when the insured people die. Reeve is asked what could go most wrong with such a fund. The insurance companies all have strong credit ratings.",
+    "Fund 4 charges 2% of assets and 20% of gains. Reeve runs a factor model on ten years of its monthly returns, before fees. The returns of a stock index and a bond index explain 96% of the variation in its results. The average return that they do not explain is zero. The fund's manager says that the close fit \"proves how well we understand markets.\""
    ],
    "questions": [
     {
      "c": "Merger arbitrage in a share deal",
      "note": "AI-HF4",
-     "q": "Why does the first fund sell the acquirer's shares short?",
+     "q": "Why does Fund 1 *most likely* sell the acquirer's shares short?",
      "choices": [
       "To raise money for the incentive fee",
       "Because it expects the acquirer to fail",
@@ -755,10 +989,10 @@
     {
      "c": "Convertible arbitrage",
      "note": "AI-HF8",
-     "q": "When does the second fund tend to do best?",
+     "q": "In which conditions does Fund 2 *most likely* do best?",
      "choices": [
       "When the shares barely move",
-      "When credit markets freeze",
+      "When credit markets freeze and lenders pull back",
       "When the shares swing a lot and credit stays sound"
      ],
      "answer": 2,
@@ -771,7 +1005,7 @@
     {
      "c": "Life settlements",
      "note": "AI-HF13",
-     "q": "What is the third fund's main risk?",
+     "q": "The main risk of Fund 3 is *most likely* that:",
      "choices": [
       "People live longer than expected",
       "People die sooner than expected",
@@ -787,7 +1021,7 @@
     {
      "c": "Factor analysis of a hedge fund",
      "note": "AI-HF16",
-     "q": "What should the trust conclude about the fourth fund?",
+     "q": "What should the trust *most likely* conclude about Fund 4?",
      "choices": [
       "The fund is market neutral",
       "It could get similar returns for much less in index funds",
@@ -800,6 +1034,33 @@
       "A close fit means the market did the work."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Fairweather's hedge funds",
+     "head": [
+      "Fund",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "1",
+       "Trades in the shares of companies involved in takeovers"
+      ],
+      [
+       "2",
+       "Buys convertible bonds and sells the same companies' shares short"
+      ],
+      [
+       "3",
+       "Buys life insurance policies from people who no longer want them"
+      ],
+      [
+       "4",
+       "Describes itself as \"flexible and opportunistic\""
+      ]
+     ]
+    }
    ]
   },
   {
@@ -807,16 +1068,17 @@
    "topic": "ethics",
    "title": "Whose trade comes first?",
    "text": [
-    "Portfolio manager Lucas Hale, CFA, plans a large purchase of Zephyr shares for his clients. An hour before, his wife buys Zephyr in an account they share.",
-    "Hale's parents have a fee-paying account at the firm. To be safe, he always leaves them out of new share issues.",
-    "A new pension client asks to see how another client, a hospital, is invested. Hale shows it the hospital's full statement.",
-    "Hale sits on the board of a software company that his firm covers. He mentions it in small print on the last page of the firm's website."
+    "Lucas Hale, CFA, is a portfolio manager at a firm that serves pension funds and private clients. An outside consultant is checking whether the firm follows the Standards and has asked about four events.",
+    "On Monday, Hale planned to buy a large number of Zephyr shares for his clients. He mentioned at breakfast that he was excited about the company. An hour before he sent the clients' order, his wife bought Zephyr shares in an account that she and Hale own together. She placed the order herself, and Hale learned of it that evening. The clients received all of the shares that they wanted. The price rose by 2% during the morning. Hale told no one about his wife's trade.",
+    "Hale's parents have an account at the firm and pay the same fees as other clients. Hale has no share in the account and does not expect to inherit it. When the firm is given shares in a new issue, he always leaves his parents out, \"to be on the safe side.\" The shares would have suited them on several occasions.",
+    "On Wednesday, a pension fund that was thinking of joining the firm asked how Hale manages money for similar clients. He showed its trustees the full statement of a hospital that is one of his clients. The hospital's name was at the top. He did not ask the hospital first. The pension fund signed a contract the next day.",
+    "Hale also sits on the board of a software company. The firm's analysts cover the company, and several of Hale's clients own its shares. The only mention of his role is in small print on the last page of the firm's website, under \"Other information.\""
    ],
    "questions": [
     {
      "c": "Priority of transactions",
      "note": "ET-CI3",
-     "q": "Did the purchase in the shared account break a standard?",
+     "q": "Did the purchase in the shared account violate the Standards?",
      "choices": [
       "No, because his wife placed the order",
       "No, because the clients still got their shares",
@@ -832,7 +1094,7 @@
     {
      "c": "Family accounts",
      "note": "ET-CL8",
-     "q": "Is it right to leave his parents out of new issues?",
+     "q": "With regard to new issues, does Hale's treatment of his parents' account comply with the Standards?",
      "choices": [
       "Yes, because it avoids a conflict of interest",
       "No, because they are clients like any other",
@@ -848,7 +1110,7 @@
     {
      "c": "Confidentiality",
      "note": "ET-CL13",
-     "q": "Was it proper to show the hospital's statement?",
+     "q": "By showing the hospital's statement to the pension fund, did Hale comply with the Standards?",
      "choices": [
       "No, because the hospital didn't agree to it",
       "Yes, because both are clients of the same firm",
@@ -864,7 +1126,7 @@
     {
      "c": "Disclosing a board seat",
      "note": "ET-CI1",
-     "q": "Is Hale's disclosure of his board seat good enough?",
+     "q": "Is the disclosure of Hale's seat on the board sufficient under the Standards?",
      "choices": [
       "No, because it isn't prominent",
       "Yes, because it is on a public website",
@@ -884,18 +1146,19 @@
    "topic": "ethics",
    "title": "Four short cases",
    "text": [
-    "Gwen Tully, CFA, writes on her website: \"As a CFA charterholder, I achieve better returns than other managers.\"",
-    "Arlo Finch passed Level I two years ago. He isn't enrolled for another exam. His business card says \"CFA Level II candidate.\"",
-    "Manager Petra Sund, CFA, makes a well-researched purchase for a client. Bad weather ruins the company's harvest and the shares fall by half. The client complains to CFA Institute.",
-    "A member is offered a private reprimand after an inquiry. She thinks the finding is wrong."
+    "A local CFA society runs a monthly discussion of ethics cases. The volunteer who leads it has prepared four for this evening. The names have been changed.",
+    "The first case is about Gwen Tully, CFA, who runs a small advisory firm. The front page of her website says: \"As a CFA charterholder, I achieve better returns than other managers.\" Her returns over the past six years have in fact been higher than those of most managers with similar clients, and an outside firm has checked the figures.",
+    "The second case is about Arlo Finch, an analyst at a bank. He passed the Level I exam two years ago. He has not enrolled for another exam, because his work has kept him busy, but he hopes to do so next year. His business card says \"CFA Level II candidate.\"",
+    "The third case is about Petra Sund, CFA, a portfolio manager. She bought shares in a fruit company for a client after three weeks of research. She studied its accounts, visited its farms and spoke with its buyers. The purchase suited the client's goals, and Sund explained the main risks, including the weather. Four months later, a storm worse than any on record destroyed the harvest. The shares fell by half. The client has complained to CFA Institute that Sund was careless.",
+    "The last case is about a member who was the subject of an inquiry by CFA Institute's Professional Conduct staff. The staff found that she had violated the Standards and offered her a private reprimand. She thinks that they misunderstood the facts and does not want to accept it. A friend has told her that she has no choice."
    ],
    "questions": [
     {
      "c": "Claims about the charter",
      "note": "ET-ME4",
-     "q": "What is wrong with Tully's statement?",
+     "q": "With regard to the CFA charter, which statement about Tully's website is *most* accurate?",
      "choices": [
-      "Nothing, if her returns really are higher",
+      "It is acceptable, if her returns really are higher",
       "It ties the charter to better results",
       "Members may not mention the charter in advertising"
      ],
@@ -909,7 +1172,7 @@
     {
      "c": "Candidate status",
      "note": "ET-ME3",
-     "q": "Is Finch's card acceptable?",
+     "q": "Does Finch's business card comply with the Standards?",
      "choices": [
       "Yes, because he passed Level I",
       "Yes, if he plans to enroll",
@@ -925,7 +1188,7 @@
     {
      "c": "Judging a poor result",
      "note": "ET-PF11",
-     "q": "Did Sund break a standard?",
+     "q": "With regard to the purchase for her client, did Sund violate the Standards?",
      "choices": [
       "Yes, because she didn't foresee the weather",
       "No, because her research was sound",
@@ -941,7 +1204,7 @@
     {
      "c": "Disciplinary process",
      "note": "ET-CO4",
-     "q": "What can the member do about the reprimand?",
+     "q": "How may the member in the last case *most likely* respond to the proposed reprimand?",
      "choices": [
       "Reject it and have the matter go to a hearing",
       "Pay a fine to have it removed",
@@ -961,9 +1224,15 @@
    "topic": "fsa",
    "title": "Reading Coltrane's growth",
    "text": [
-    "Coltrane Audio, a US company, has a subsidiary that uses the local currency, the peso, as its functional currency. The table shows the subsidiary's figures.",
-    "The peso rose all year. Coltrane itself has a large payable in pesos to an unrelated supplier.",
-    "Coltrane made no acquisitions. Management told investors that the subsidiary's \"sales in dollars soared.\" Coltrane may sell the subsidiary next year."
+    "Coltrane Audio makes loudspeakers. It is based in the United States and reports in dollars under US GAAP. Selma Ruiz, an analyst, is looking at how much of its growth is real.",
+    "## The subsidiary",
+    "Coltrane's largest subsidiary is abroad. The local currency, the peso, is its functional currency, and Coltrane uses the current rate method to translate it. The peso rose against the dollar throughout the year. The figures are in Exhibit 1. The subsidiary sold no shares and bought none back.",
+    "[1]",
+    "Coltrane made no acquisitions this year. On a call with investors, its chief executive said that the subsidiary's \"sales in dollars soared\" and praised the local sales team. Ruiz wants to know how fast sales grew without the help of the currency.",
+    "## A payable in pesos",
+    "Coltrane itself owes a large sum in pesos to a supplier of wood panels, which is not related to the group. The invoice was sent in March and is due next February. Coltrane has not hedged it.",
+    "## A possible sale",
+    "The chief executive also said that Coltrane may sell the whole subsidiary next year. Ruiz notes that several years of translation gains have built up in equity. She wonders what would happen to them."
    ],
    "tables": [
     {
@@ -1016,7 +1285,7 @@
     {
      "c": "Cumulative translation adjustment",
      "note": "FSA-MN3",
-     "q": "What translation gain arises this year under the current rate method?",
+     "q": "The translation gain that arises this year is *closest* to:",
      "choices": [
       "$32.0 million",
       "$33.8 million",
@@ -1032,7 +1301,7 @@
     {
      "c": "Organic growth",
      "note": "FSA-MN12",
-     "q": "What was the subsidiary's organic sales growth?",
+     "q": "The subsidiary's organic sales growth this year is *closest* to:",
      "choices": [
       "8.0%",
       "8.6%",
@@ -1048,7 +1317,7 @@
     {
      "c": "Transaction gains and losses",
      "note": "FSA-MN1",
-     "q": "How does the peso's rise affect Coltrane's payable to its supplier?",
+     "q": "The rise of the peso *most likely* affects Coltrane's payable to its supplier by causing:",
      "choices": [
       "A loss in other comprehensive income",
       "A gain in net income",
@@ -1064,7 +1333,7 @@
     {
      "c": "Disposal of a foreign operation",
      "note": "FSA-MN11",
-     "q": "What happens to the translation adjustment if Coltrane sells the subsidiary?",
+     "q": "If Coltrane sells the subsidiary, what will *most likely* happen to the cumulative translation adjustment?",
      "choices": [
       "It is added to goodwill",
       "It stays in equity for good",
@@ -1084,9 +1353,15 @@
    "topic": "corp",
    "title": "Ingram bids for Tolley",
    "text": [
-    "Ingram Foods offers $40 a share for Tolley Snacks, paid entirely in new Ingram shares. Tolley traded at $32 before rumors began and at $35 the day before the offer.",
-    "Ingram expects $20 million of yearly cost savings before tax. The tax rate is 25%.",
-    "Ingram's banker values Tolley two ways: with multiples of listed snack companies, and with multiples from past takeovers of snack companies."
+    "Ingram Foods wants to add snacks to its range of products. It has offered to buy all of the shares of Tolley Snacks for $40 each. It will pay entirely with new Ingram shares, valued at today's market price. Nkechi Obi, an analyst at a fund that owns shares in both companies, is studying the offer.",
+    "[1]",
+    "Tolley's shares traded at $32 until about three weeks ago. Then a newspaper reported that a buyer was interested, and the price rose to $35 by the day before the offer. The market as a whole was flat over those weeks.",
+    "Ingram expects to save $20 million a year before tax by closing two of Tolley's warehouses. The tax rate is 25%. Obi assumes that the savings start at once and ignores the costs of the deal.",
+    "Ingram's chief executive has told shareholders that earnings per share would rise \"even if we never save a cent, which shows that this deal creates value.\" Obi agrees with the first part of the statement but not with the second.",
+    "Ingram's banker has valued Tolley in two ways.",
+    "- Method 1 uses the multiples at which the shares of listed snack companies trade on the stock market.",
+    "- Method 2 uses the multiples that buyers have paid in past takeovers of snack companies.",
+    "The banker's report gives a range for each method. Obi wonders whether the report treats the premium for control in the right way."
    ],
    "tables": [
     {
@@ -1119,7 +1394,7 @@
     {
      "c": "Takeover premium",
      "note": "CORP-CR9",
-     "q": "What premium is Ingram offering?",
+     "q": "The takeover premium that Ingram is offering is *closest* to:",
      "choices": [
       "14.3%",
       "20.0%",
@@ -1135,7 +1410,7 @@
     {
      "c": "EPS after a deal",
      "note": "CORP-CR12",
-     "q": "What are Ingram's earnings per share after the deal, with cost savings?",
+     "q": "After the deal, with the cost savings, Ingram's earnings per share are *closest* to:",
      "choices": [
       "$3.17",
       "$3.29",
@@ -1151,7 +1426,7 @@
     {
      "c": "P/E and all-share deals",
      "note": "CORP-CR13",
-     "q": "Why would Ingram's EPS rise even without the savings?",
+     "q": "Without the savings, Ingram's earnings per share would *most likely* rise because:",
      "choices": [
       "Its P/E is above the P/E it pays for Tolley",
       "The deal creates value for both companies",
@@ -1167,7 +1442,7 @@
     {
      "c": "Control premium in multiples",
      "note": "CORP-CR10",
-     "q": "To which of the banker's two values should a control premium be added?",
+     "q": "To which of the banker's values should a premium for control be added?",
      "choices": [
       "Only the one from past takeovers",
       "Only the one from listed companies",
@@ -1187,15 +1462,23 @@
    "topic": "equity",
    "title": "Odds and ends at a value fund",
    "text": [
-    "Portfolio manager Leo Abara holds two stocks in a small fund: $60 million of Dray, at a P/E of 12, and $40 million of Quill, at a P/E of 20.",
-    "He is looking at Merrin Media, which has a net margin of 10%, keeps half its earnings and grows 4% a year. Its cost of equity is 9%.",
-    "He also follows a group of young software companies. Several have losses, so their P/E ratios make no sense. One that does make money, Nettle, trades at a P/E of 24 with expected growth of 15% a year."
+    "Leo Abara manages a small value fund. He uses price multiples to find ideas and to explain the fund to its investors. This week he has four questions to answer.",
+    "## The fund's own multiple",
+    "An investor asks for the P/E of the whole fund. The fund owns two stocks, shown in Exhibit 1. Abara measures the fund's P/E as the total value of its holdings divided by its share of their total earnings.",
+    "[1]",
+    "## Merrin Media",
+    "Abara is thinking about buying Merrin Media, which owns local radio stations. He wants to compare its price-to-sales ratio with the one that its fundamentals support. He bases the ratio on last year's sales and uses a constant growth model.",
+    "[2]",
+    "## Young software companies",
+    "Abara also follows 15 young software companies. Six of them made losses last year, and none pays a dividend. He wants to rank all 15 on how much investors pay for earnings, with the cheapest first.",
+    "## Nettle",
+    "One of the companies that does make money is Nettle. Its shares trade at a P/E of 24, and analysts expect its earnings to grow 15% a year. Abara knows that some investors compare the P/E with growth in a single number. He wants to use it with care."
    ],
    "questions": [
     {
      "c": "P/E of a portfolio",
      "note": "EQ-MB22",
-     "q": "What is the fund's P/E, measured as total value over total earnings?",
+     "q": "The fund's P/E is *closest* to:",
      "choices": [
       "14.3",
       "15.2",
@@ -1211,7 +1494,7 @@
     {
      "c": "Justified P/S",
      "note": "EQ-MB13",
-     "q": "What price-to-sales ratio, on last year's sales, do Merrin's fundamentals support?",
+     "q": "The price-to-sales ratio that Merrin's fundamentals support is *closest* to:",
      "choices": [
       "1.00",
       "1.04",
@@ -1227,7 +1510,7 @@
     {
      "c": "Earnings yield",
      "note": "EQ-MB11",
-     "q": "How can Abara best rank the software companies on earnings?",
+     "q": "Which method is *most* appropriate for ranking the software companies?",
      "choices": [
       "Rank them by dividend yield, highest first",
       "Rank them by P/E, lowest first",
@@ -1243,7 +1526,7 @@
     {
      "c": "PEG ratio",
      "note": "EQ-MB16",
-     "q": "What is Nettle's PEG ratio, and what is a main weakness of the measure?",
+     "q": "Which statement about Nettle's PEG ratio is *most* accurate?",
      "choices": [
       "1.6, and it can't be used when growth is positive",
       "0.6, and it ignores differences in risk",
@@ -1256,6 +1539,53 @@
       "24 ÷ 15 = 1.6. It also assumes a straight-line link between growth and P/E."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "The fund's holdings",
+     "head": [
+      "Stock",
+      "Value of holding",
+      "P/E"
+     ],
+     "rows": [
+      [
+       "Dray",
+       "$60 million",
+       "12"
+      ],
+      [
+       "Quill",
+       "$40 million",
+       "20"
+      ]
+     ]
+    },
+    {
+     "title": "Merrin Media",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Net profit margin",
+       "10%"
+      ],
+      [
+       "Share of earnings paid out",
+       "50%"
+      ],
+      [
+       "Growth in earnings and dividends",
+       "4%"
+      ],
+      [
+       "Cost of equity",
+       "9%"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -1263,13 +1593,17 @@
    "topic": "equity",
    "title": "Appraising a small print shop",
    "text": [
-    "Appraiser Jonas Weil values Inkwell Press, a small private company with steady profits, using the excess earnings method. He assumes the excess stays level forever.",
-    "For the cost of equity he uses the build-up method, because no listed company is as small.",
-    "A national chain would like to buy Inkwell and close its back office. Weil is also asked about a shell company that owns three plots of land and has no operations."
+    "Jonas Weil appraises private companies. His main job this month is Inkwell Press, a print shop with 22 employees that has been owned by one family since 1974. Profits have been steady for years.",
+    "Weil uses the excess earnings method. He charges the earnings for the use of working capital and fixed assets, and he treats what is left as the return on intangible assets, such as customer relationships. He assumes that this excess stays level forever.",
+    "[1]",
+    "As a check, Weil also needs a cost of equity for the whole company. The smallest listed printing company is 60 times the size of Inkwell, so he does not trust any beta that he could find. He uses the build-up method with the inputs in Exhibit 2.",
+    "[2]",
+    "A national chain of print shops would like to buy Inkwell. It would keep the shop open but close its back office and move the work to its own staff. The chain asks Weil what Inkwell would be worth to it, with those savings.",
+    "Weil's other job is a private company that owns three plots of land near a harbor. It has no employees, no operations and no income. Its owners need a value for a tax return."
    ],
    "tables": [
     {
-     "title": "Inkwell Press",
+     "title": "Inkwell Press, assets and earnings",
      "head": [
       "Item",
       "Value"
@@ -1296,9 +1630,18 @@
        "12%"
       ],
       [
-       "Required return on intangibles",
+       "Required return on intangible assets",
        "20%"
-      ],
+      ]
+     ]
+    },
+    {
+     "title": "Inputs for the cost of equity",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
       [
        "Risk-free rate",
        "4%"
@@ -1322,7 +1665,7 @@
     {
      "c": "Excess earnings method",
      "note": "EQ-PV9",
-     "q": "What is Inkwell worth?",
+     "q": "The value of Inkwell is *closest* to:",
      "choices": [
       "$3.9 million",
       "$10.9 million",
@@ -1338,7 +1681,7 @@
     {
      "c": "Build-up method",
      "note": "EQ-PV5",
-     "q": "What cost of equity does Weil get?",
+     "q": "The cost of equity that Weil calculates is *closest* to:",
      "choices": [
       "9%",
       "12%",
@@ -1354,7 +1697,7 @@
     {
      "c": "Definitions of value",
      "note": "EQ-AP4",
-     "q": "Which definition fits what Inkwell is worth to the national chain?",
+     "q": "The value that the national chain asks about is *best* described as:",
      "choices": [
       "Investment value",
       "Fair market value",
@@ -1370,7 +1713,7 @@
     {
      "c": "Asset-based approach",
      "note": "EQ-PV7",
-     "q": "Which approach suits the shell company best?",
+     "q": "Which approach is *most* appropriate for the company that owns the land?",
      "choices": [
       "Asset-based",
       "Income",
@@ -1390,16 +1733,21 @@
    "topic": "fixed",
    "title": "A callable under pressure",
    "text": [
-    "Analyst Dmitri Rao reviews a callable bond priced at 100.00. With the option-adjusted spread held constant, a 1% fall in rates lifts its price to 102.30 and a 1% rise cuts it to 97.20.",
-    "Rao then raises his volatility assumption. The bond's market price hasn't changed.",
-    "He expects the yield curve, which slopes up, to flatten.",
-    "A straight bond with the same coupon and maturity has an effective duration of 6.8."
+    "Dmitri Rao analyzes corporate bonds for a pension fund. The fund owns a callable bond issued by a cable company, and Rao has been asked to explain how it would behave if the market changed.",
+    "## Changes in rates",
+    "Rao shifts the whole benchmark curve up and down by 1% and holds the option-adjusted spread constant. The prices are in Exhibit 1. A straight bond from the same issuer, with the same coupon and maturity, has an effective duration of 6.8.",
+    "[1]",
+    "The fund's manager is surprised. \"It loses more when rates rise than it gains when they fall,\" she says. \"Is that a mistake?\" Rao says that it is not, and he measures the effect.",
+    "## Changes in volatility",
+    "The model that Rao uses assumes that interest rates have a volatility of 12% a year. Recent data suggest that 16% would be a better figure. He runs the model again with the higher number. The market price of the bond is still 100.00, and nothing else has changed.",
+    "## Changes in the shape of the curve",
+    "The yield curve slopes up today. Rao expects long rates to fall over the coming months, while short rates stay about where they are. The issuer can call the bond at 100 on any coupon date from next year. The manager asks what this would mean for the value of the issuer's option to call."
    ],
    "questions": [
     {
      "c": "Effective duration",
      "note": "FI-EO9",
-     "q": "What is the callable bond's effective duration?",
+     "q": "The callable bond's effective duration is *closest* to:",
      "choices": [
       "2.55",
       "2.80",
@@ -1415,7 +1763,7 @@
     {
      "c": "Effective convexity",
      "note": "FI-EO10",
-     "q": "What is its effective convexity?",
+     "q": "The callable bond's effective convexity is *closest* to:",
      "choices": [
       "−50",
       "−25",
@@ -1431,7 +1779,7 @@
     {
      "c": "Volatility and OAS",
      "note": "FI-EO7",
-     "q": "What happens to the option-adjusted spread at the higher volatility?",
+     "q": "At the higher volatility, what *most likely* happens to the bond's option-adjusted spread?",
      "choices": [
       "It stays the same, because the price hasn't changed",
       "It falls",
@@ -1447,7 +1795,7 @@
     {
      "c": "Yield curve shape and options",
      "note": "FI-EO4",
-     "q": "If Rao is right about the curve, what happens to the issuer's call?",
+     "q": "If Rao is right about the yield curve, what will *most likely* happen to the value of the issuer's call option?",
      "choices": [
       "It doesn't change, because only volatility matters",
       "It gains value",
@@ -1460,6 +1808,29 @@
       "That is what happens to a put when the curve flattens."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "The callable bond",
+     "head": [
+      "Change in rates",
+      "Price"
+     ],
+     "rows": [
+      [
+       "Down 1%",
+       "102.30"
+      ],
+      [
+       "No change",
+       "100.00"
+      ],
+      [
+       "Up 1%",
+       "97.20"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -1467,16 +1838,23 @@
    "topic": "deriv",
    "title": "Swaps and options at Kerrigan",
    "text": [
-    "Kerrigan Asset Management receives the return on a stock index and pays fixed on $50 million. The index was 1,000 at the last reset and is now 1,040. The fixed side is worth 1.012 per dollar of notional.",
-    "It also has a currency swap in which it receives euros and pays dollars. The euro side is worth EUR 20.4 million and the dollar side $21.5 million. The spot rate is 1.08 dollars per euro.",
-    "Kerrigan has a floating rate loan. It buys a cap and sells a floor on the loan's reference rate, both with a strike of 4%.",
-    "Its analyst uses the Black-Scholes-Merton model for a call on a share that pays no dividends."
+    "Kerrigan Asset Management uses swaps and options to change its exposure to markets. Elif Sahin, a junior analyst, has been asked to value two swaps and to explain two other positions.",
+    "## An equity swap",
+    "Kerrigan receives the return on a stock index and pays a fixed rate. The details are in Exhibit 1. The value of the fixed side includes the notional amount.",
+    "[1]",
+    "## A currency swap",
+    "In a second swap, Kerrigan receives euros and pays dollars. Sahin has already found the present value of each side in its own currency.",
+    "[2]",
+    "## A floating rate loan",
+    "Kerrigan has borrowed money at a floating rate. It has bought an interest rate cap and sold an interest rate floor. Both are based on the loan's reference rate, both have a strike of 4%, and their dates match those of the loan. Sahin's manager asks what the three positions add up to.",
+    "## An option model",
+    "Finally, Sahin uses the Black–Scholes–Merton model to value a call on a share that pays no dividends. She has entered the inputs and has two numbers in front of her, N(d1) = 0.61 and N(d2) = 0.52. She knows how the first one is used for hedging. She is less sure about the second."
    ],
    "questions": [
     {
      "c": "Equity swap value",
      "note": "DV-SW7",
-     "q": "What is the equity swap worth to Kerrigan?",
+     "q": "The value of the equity swap to Kerrigan is *closest* to:",
      "choices": [
       "−$1.4 million",
       "$1.4 million",
@@ -1492,7 +1870,7 @@
     {
      "c": "Currency swap value",
      "note": "DV-SW5",
-     "q": "What is the currency swap worth to Kerrigan, in dollars?",
+     "q": "The value of the currency swap to Kerrigan, in dollars, is *closest* to:",
      "choices": [
       "−$2.61 million",
       "−$1.10 million",
@@ -1508,10 +1886,10 @@
     {
      "c": "Caps, floors and swaps",
      "note": "DV-BS8",
-     "q": "What do the cap and floor do together?",
+     "q": "The combined effect of the cap and the floor is *most likely* to:",
      "choices": [
       "Turn the loan's fixed rate into a floating one",
-      "Leave Kerrigan free to gain from lower rates",
+      "Leave Kerrigan free to gain from lower rates while limiting its cost",
       "Fix the borrowing cost, like paying fixed on a swap"
      ],
      "answer": 2,
@@ -1524,7 +1902,7 @@
     {
      "c": "Meaning of N(d2)",
      "note": "DV-BS4",
-     "q": "In the analyst's model, what is N(d2)?",
+     "q": "In the model, N(d2) is *best* described as:",
      "choices": [
       "The risk-neutral chance that the call ends in the money",
       "The real-world chance that the call ends in the money",
@@ -1537,6 +1915,54 @@
       "That is N(d1), the call's delta."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Equity swap",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Notional amount",
+       "$50 million"
+      ],
+      [
+       "Index at the last reset",
+       "1,000"
+      ],
+      [
+       "Index now",
+       "1,040"
+      ],
+      [
+       "Value of the fixed side for each dollar of notional",
+       "1.012"
+      ]
+     ]
+    },
+    {
+     "title": "Currency swap",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Present value of the euro side",
+       "EUR 20.4 million"
+      ],
+      [
+       "Present value of the dollar side",
+       "$21.5 million"
+      ],
+      [
+       "Spot rate, dollars per euro",
+       "1.08"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -1544,16 +1970,20 @@
    "topic": "econ",
    "title": "Catching up",
    "text": [
-    "Economist Ruth Adeyemi compares two countries. Lowland is poor, with a high saving rate and strong courts. Its labor force grows 0.5% a year and output per worker 1.5%. Its companies' earnings have grown 6% a year for a decade.",
-    "Highpoint is rich. Its government wants to give tax breaks for research.",
-    "Lowland has just opened to foreign trade and investment. A local paper argues that this will slow its growth.",
-    "Actual output in Highpoint is well above its potential."
+    "Ruth Adeyemi is an economist at a fund that invests around the world. She is writing about long-run growth in two countries, Lowland and Highpoint.",
+    "[1]",
+    "## Lowland",
+    "Lowland is poor, but it saves a large part of its income, and its courts are strong. Its stock market has done well. A broker's report says that earnings \"should go on growing at 6% for as long as anyone can see.\" Adeyemi wants to compare this with what the economy can sustain.",
+    "Lowland has just opened its borders to foreign trade and investment. A local newspaper argues that this will slow the country's growth. Adeyemi disagrees. She expects that new ideas and new capital will arrive along with the foreign companies.",
+    "## Highpoint",
+    "Highpoint is rich, and its growth depends mostly on new technology. Its government wants to give tax breaks to companies that do research. An opposition leader says that companies will do as much research as is worthwhile without any help.",
+    "Highpoint's economy has been running fast. Factories are at full capacity, and employers complain that they cannot find workers. The central bank has not yet reacted. Adeyemi's fund owns a large amount of Highpoint's government bonds, all with fixed coupons."
    ],
    "questions": [
     {
      "c": "Potential GDP growth",
      "note": "EC-GR2",
-     "q": "How fast can Lowland's economy grow over the long run?",
+     "q": "The long-run growth rate of Lowland's economy is *closest* to:",
      "choices": [
       "1.5%",
       "2.0%",
@@ -1569,7 +1999,7 @@
     {
      "c": "Earnings and potential growth",
      "note": "EC-GR5",
-     "q": "What does that imply for Lowland's company earnings?",
+     "q": "What does the answer *most likely* imply for the earnings of Lowland's companies?",
      "choices": [
       "They can't keep growing 6% a year forever",
       "They must fall at once to 2% growth",
@@ -1585,9 +2015,9 @@
     {
      "c": "Research spillovers",
      "note": "EC-GR14",
-     "q": "What is the best case for Highpoint's tax breaks?",
+     "q": "Which is the *best* argument in favor of Highpoint's tax breaks for research?",
      "choices": [
-      "Research has no effect on growth, but it creates jobs",
+      "Research has no effect on long-run growth, but it creates skilled jobs",
       "Companies do too much research and need steering",
       "Companies do too little research, because others copy the gains"
      ],
@@ -1601,7 +2031,7 @@
     {
      "c": "Output above potential",
      "note": "EC-GR6",
-     "q": "What does Highpoint's output suggest for its government bonds?",
+     "q": "What does Highpoint's level of output *most likely* suggest for the prices of its government bonds?",
      "choices": [
       "Prices may rise as inflation builds",
       "Prices may fall as inflation builds",
@@ -1614,6 +2044,43 @@
       "Bond yields reflect expected inflation, which this affects."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Lowland and Highpoint",
+     "head": [
+      "Item",
+      "Lowland",
+      "Highpoint"
+     ],
+     "rows": [
+      [
+       "Income per person",
+       "$6,000",
+       "$58,000"
+      ],
+      [
+       "Yearly growth in the labor force",
+       "0.5%",
+       "0.2%"
+      ],
+      [
+       "Yearly growth in output per worker, long run",
+       "1.5%",
+       "1.1%"
+      ],
+      [
+       "Yearly growth in company earnings, last ten years",
+       "6%",
+       "3%"
+      ],
+      [
+       "Actual output compared with potential",
+       "0.2% below",
+       "2.5% above"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -1621,14 +2088,21 @@
    "topic": "port",
    "title": "Factors at Halloran",
    "text": [
-    "Halloran Funds uses the Carhart model. The risk-free rate is 2%. A fund's sensitivities and the factor premiums are in the table.",
-    "Halloran also studies three well-diversified portfolios in a one-factor world. Portfolio A has a sensitivity of 0.5 and an expected return of 5%. B has 1.5 and 11%. C has 1.0 and 7.5%.",
-    "The fund's active risk is 6%, and its active factor risk is 3%.",
-    "Halloran wants a portfolio that gains from inflation surprises and nothing else."
+    "Halloran Funds builds portfolios with factor models. Its head of research, Mateo Lindqvist, is preparing examples for a training day.",
+    "## A four-factor fund",
+    "The first example is a stock fund that is analyzed with the Carhart model. The risk-free rate is 2%.",
+    "[1]",
+    "## Three portfolios and one factor",
+    "The second example has three well-diversified portfolios in a world with a single factor. They have no risk of their own apart from the factor. Lindqvist asks the class to find a trade that makes money without risk and without any money at the start.",
+    "[2]",
+    "## Active risk",
+    "The third example goes back to the stock fund. Its active risk is 6% a year, and its active factor risk is 3%. Lindqvist asks what share of active risk squared comes from picking securities.",
+    "## A client's request",
+    "In the last example, a client is worried that inflation will turn out to be higher than people expect. The client wants a portfolio that would gain from inflation surprises. It should not be affected by surprises in economic growth, interest rates or any other factor in the model."
    ],
    "tables": [
     {
-     "title": "Carhart model",
+     "title": "Carhart model for the stock fund",
      "head": [
       "Factor",
       "Sensitivity",
@@ -1656,13 +2130,38 @@
        "4%"
       ]
      ]
+    },
+    {
+     "title": "Well-diversified portfolios",
+     "head": [
+      "Portfolio",
+      "Sensitivity",
+      "Expected return"
+     ],
+     "rows": [
+      [
+       "A",
+       "0.5",
+       "5.0%"
+      ],
+      [
+       "B",
+       "1.5",
+       "11.0%"
+      ],
+      [
+       "C",
+       "1.0",
+       "7.5%"
+      ]
+     ]
     }
    ],
    "questions": [
     {
      "c": "Carhart model",
      "note": "PC-MF10",
-     "q": "What is the fund's expected return?",
+     "q": "The expected return of the stock fund is *closest* to:",
      "choices": [
       "7.5%",
       "9.1%",
@@ -1678,7 +2177,7 @@
     {
      "c": "Factor arbitrage",
      "note": "PC-MF3",
-     "q": "How can Halloran profit from portfolios A, B and C?",
+     "q": "To make a riskless profit from the three portfolios, Halloran should *most likely*:",
      "choices": [
       "Buy half A and half B, and sell C short",
       "Buy B and sell A short",
@@ -1694,7 +2193,7 @@
     {
      "c": "Active risk",
      "note": "PC-MF7",
-     "q": "What share of the fund's active risk squared comes from picking securities?",
+     "q": "The share of the stock fund's active risk squared that comes from picking securities is *closest* to:",
      "choices": [
       "25%",
       "50%",
@@ -1710,7 +2209,7 @@
     {
      "c": "Factor portfolios",
      "note": "PC-MF9",
-     "q": "What does Halloran want to build?",
+     "q": "The portfolio that the client wants is *best* described as:",
      "choices": [
       "A tracking portfolio",
       "A market-neutral portfolio",
@@ -1730,34 +2229,44 @@
    "topic": "port",
    "title": "Testing a strategy at Corrigan",
    "text": [
-    "Corrigan Research tests a rule that buys cheap shares. Its first test covers only companies that exist today and shows a return of 14% a year.",
-    "The table follows the value of $100 invested in the strategy.",
-    "A second analyst fits the rule on five years of data, trades it for the next year, then moves the window ahead by a year and repeats.",
-    "The strategy's returns have a few very large losses. A third analyst draws random returns from a normal distribution to judge the risk."
+    "Corrigan Research tests investment ideas for pension funds. Its director, Aoife Brennan, is reviewing a test of a strategy that buys shares with low prices compared with their book value.",
+    "## The first test",
+    "The first analyst built a list of all the companies that are in the market index today and followed them back for 20 years. Every figure was used only after the date on which it had been published. The strategy returned 14% a year.",
+    "## The path of returns",
+    "Exhibit 1 follows $100 invested in the strategy over a shorter period. Brennan wants to know the largest loss from a peak to a later low.",
+    "[1]",
+    "## The second test",
+    "A second analyst takes a different path. She sets the rules with five years of data and trades on them in the year that follows. Then she moves the five-year period ahead by one year and does the same again, until she reaches the present. Brennan likes this method.",
+    "## The simulation",
+    "A third analyst wants to show how risky the strategy could be. He measures the average and the standard deviation of its monthly returns. He then has a computer draw 10,000 random returns from a normal distribution with the same average and standard deviation. In the actual data, four months out of 240 had losses of more than five standard deviations. None of the simulated returns came close to that."
    ],
    "tables": [
     {
-     "title": "Value of $100, at the end of each year",
+     "title": "Value of $100 invested in the strategy",
      "head": [
-      "Year",
+      "End of year",
       "Value"
      ],
      "rows": [
       [
+       "Start",
+       "$100"
+      ],
+      [
        "1",
-       "125"
+       "$125"
       ],
       [
        "2",
-       "95"
+       "$95"
       ],
       [
        "3",
-       "115"
+       "$115"
       ],
       [
        "4",
-       "140"
+       "$140"
       ]
      ]
     }
@@ -1766,7 +2275,7 @@
     {
      "c": "Survivorship bias",
      "note": "PC-BT3",
-     "q": "What is the problem with the first test?",
+     "q": "The *most likely* problem with the first test is that:",
      "choices": [
       "It uses data that wasn't available at the time",
       "It leaves out companies that failed",
@@ -1782,7 +2291,7 @@
     {
      "c": "Maximum drawdown",
      "note": "PC-BT6",
-     "q": "What was the strategy's maximum drawdown?",
+     "q": "The strategy's maximum drawdown over the four years is *closest* to:",
      "choices": [
       "5%",
       "24%",
@@ -1798,9 +2307,9 @@
     {
      "c": "Rolling windows",
      "note": "PC-BT2",
-     "q": "What is the second analyst's method called, and why is it useful?",
+     "q": "The second analyst's method is *best* described as:",
      "choices": [
-      "Scenario analysis, because it looks at separate conditions",
+      "Scenario analysis, because it looks at separate conditions in the economy one by one",
       "Data snooping, because it finds the best period",
       "A rolling window, because it copies how the rule would really be used"
      ],
@@ -1814,7 +2323,7 @@
     {
      "c": "Fat tails in simulation",
      "note": "PC-BT7",
-     "q": "What is wrong with the third analyst's approach?",
+     "q": "With regard to the third analyst's simulation, which statement is *most* accurate?",
      "choices": [
       "It understates large losses",
       "It overstates large losses",
@@ -1834,16 +2343,22 @@
    "topic": "alts",
    "title": "Gas, wheat and a swap",
    "text": [
-    "Commodity analyst Femi Okoye looks at a metal with a spot price of $100. For one year, interest costs $2, storage $3, and the convenience yield is $1.",
-    "His fund rolled 40% of its natural gas position this month from a contract at $4.00 to one at $4.10.",
-    "In the wheat market, farmers sell far more futures than millers and bakers buy.",
-    "A bakery chain wants a steady price for the flour it will need for the next two years. It has nowhere to store any."
+    "Femi Okoye analyzes commodities for a fund that trades futures. His notes for today's meeting cover three markets and one request from a client.",
+    "## A metal",
+    "Okoye wants to compare the price of a one-year metal future with its theoretical value. His inputs are in Exhibit 1. All of the costs and benefits are for one year and are measured at the end of the year.",
+    "[1]",
+    "## Natural gas",
+    "The fund holds a long position in natural gas futures. This month it rolled 40% of the position. It sold the near contract at $4.00 and bought the next one at $4.10. The other 60% is in later contracts, which the fund did not touch. Okoye measures the roll return for the whole position, against the price of the near contract.",
+    "## Wheat",
+    "In the wheat market, farmers sell large amounts of futures before the harvest to protect their income. Millers and bakers buy futures to protect their costs, but in much smaller amounts. Okoye uses the hedging pressure theory to work out who is paid for bearing risk.",
+    "## A client's request",
+    "A chain of bakeries has asked for advice. It will need about the same amount of flour every month for the next two years and wants to know today what it will pay. It has no space to store flour and does not want to take delivery from anyone except its usual supplier."
    ],
    "questions": [
     {
      "c": "Futures price and carrying costs",
      "note": "AI-CM5",
-     "q": "What should the metal's one-year futures price be?",
+     "q": "The theoretical price of the one-year metal future is *closest* to:",
      "choices": [
       "$104",
       "$105",
@@ -1859,7 +2374,7 @@
     {
      "c": "Roll return on part of a position",
      "note": "AI-CM10",
-     "q": "What was the fund's roll return on gas this month?",
+     "q": "The roll return on the fund's natural gas position this month is *closest* to:",
      "choices": [
       "−2.5%",
       "−1.0%",
@@ -1875,7 +2390,7 @@
     {
      "c": "Hedging pressure",
      "note": "AI-CM8",
-     "q": "Under hedging pressure theory, who earns a premium in the wheat market?",
+     "q": "According to the hedging pressure theory, who *most likely* earns a risk premium in the wheat market?",
      "choices": [
       "Farmers who sell futures",
       "Nobody, because every trade has two sides",
@@ -1891,7 +2406,7 @@
     {
      "c": "Commodity swaps",
      "note": "AI-CM12",
-     "q": "What suits the bakery chain best?",
+     "q": "Which of these is *most* appropriate for the chain of bakeries?",
      "choices": [
       "A swap in which it pays a fixed price",
       "Buying two years of flour now",
@@ -1904,6 +2419,33 @@
       "That suits a producer, such as a farmer."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "One unit of the metal",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Spot price",
+       "$100"
+      ],
+      [
+       "Interest cost",
+       "$2"
+      ],
+      [
+       "Storage cost",
+       "$3"
+      ],
+      [
+       "Convenience yield",
+       "$1"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -1911,18 +2453,19 @@
    "topic": "ethics",
    "title": "A supervisor's week",
    "text": [
-    "Compliance head Irene Castle, CFA, supervises 20 advisers. On Monday one admits that he traded in a client's account without permission. He promises to stop. Castle warns him and moves on.",
-    "On Tuesday an adviser says a foreign client has offered him a yearly bonus if the account does well.",
-    "On Wednesday she learns that her firm's newsletter, paid for by a small oil company, calls that company \"a rare find.\" The firm is paid in the company's shares. The newsletter doesn't mention it.",
-    "On Thursday CFA Institute writes to ask about a complaint against one of the advisers. The adviser says that client confidentiality stops him from answering."
+    "Irene Castle, CFA, is head of compliance at a brokerage and supervises 20 advisers. This is a record of her week.",
+    "On Monday, an adviser admitted that he had bought shares in a client's account without the client's permission. He said that it had happened once, that he was under pressure and that he would never do it again. Castle believed him. She warned him that he would lose his job if it happened a second time, made a note of the conversation and turned to other work. He went back to his desk and continued to serve his 45 clients.",
+    "On Tuesday, another adviser told Castle that a client who lives abroad had offered him a bonus each year in which the account beats its benchmark. The client would pay it directly to the adviser, on top of the firm's normal fee. The adviser had not yet replied. Such payments are common in the client's country.",
+    "On Wednesday, Castle read the firm's monthly newsletter. It called a small oil company \"a rare find\" and urged readers to act quickly. Castle discovered that the oil company had paid for the article. It paid with its own shares, which the firm still holds. Nothing in the newsletter says so. The writer told her that he would have been happy to explain it to anyone who asked.",
+    "On Thursday, CFA Institute wrote to one of the advisers, who is a member. A former client had complained about him, and the letter asked for records of the account. No law in the country prevents the adviser from sending them. He told Castle that he would not answer, because he has a duty to keep client information private."
    ],
    "questions": [
     {
      "c": "Responding to a violation",
      "note": "ET-EM8",
-     "q": "Was Castle's response on Monday enough?",
+     "q": "Did Castle's response on Monday comply with the standard related to the responsibilities of supervisors?",
      "choices": [
-      "Yes, because she gave him a clear warning",
+      "Yes, because she gave him a clear warning and made a note of it",
       "No, she should have investigated and limited the adviser's work",
       "Yes, because he admitted it"
      ],
@@ -1936,10 +2479,10 @@
     {
      "c": "Additional compensation",
      "note": "ET-EM5",
-     "q": "What does the adviser need before he may accept the bonus?",
+     "q": "To comply with the Standards, what does the adviser need before he may accept the bonus?",
      "choices": [
       "Nothing, because the client is foreign",
-      "The other clients' consent",
+      "Written consent from all of his other clients",
       "Written consent from the firm and the client"
      ],
      "answer": 2,
@@ -1952,7 +2495,7 @@
     {
      "c": "Paid research",
      "note": "ET-PF7",
-     "q": "What should the firm have done about the newsletter?",
+     "q": "To comply with the Standards, how should the firm *most likely* have handled the article on the oil company?",
      "choices": [
       "Kept the shares and disclosed them on request",
       "Refused all work paid for by companies",
@@ -1968,11 +2511,11 @@
     {
      "c": "Cooperating with an inquiry",
      "note": "ET-CL14",
-     "q": "Is the adviser right about CFA Institute's letter?",
+     "q": "According to the Standards, is the adviser right to refuse CFA Institute's request?",
      "choices": [
       "No, he should cooperate as far as the law allows",
       "Yes, unless the client is suing him",
-      "Yes, because client information is always private"
+      "Yes, because client information is always private, whoever asks"
      ],
      "answer": 0,
      "why": [

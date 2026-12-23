@@ -6,15 +6,19 @@
    "topic": "equity",
    "title": "Norvane's fading growth",
    "text": [
-    "Analyst Priya Doss is valuing Norvane, a maker of dental equipment. Norvane just paid a dividend of $2.00 a share. Doss expects growth of 12% now, falling in a straight line to 4% over eight years and staying there. Her required return is 10%.",
-    "The shares trade at $40.00. Doss expects earnings of $3.20 a share next year.",
-    "Doss also covers Pellworth, a drug maker. Its only product should grow 15% a year until its patent expires in six years. She expects growth to drop to 3% straight after."
+    "Priya Doss is an analyst at a fund that invests in health care companies. The fund is reviewing two holdings, and its investment committee wants a dividend-based value for each.",
+    "## Norvane",
+    "Norvane makes equipment for dental clinics. Its new line of scanners has sold well, and it has raised its dividend quickly. Doss expects that growth to fade as competitors copy the product. She plans to use the H-model with the inputs in Exhibit 1. Growth would fall in a straight line from its present rate to the long-run rate over eight years, and then stay there.",
+    "[1]",
+    "The committee's chair asks Doss for two more figures. The first is the return that an investor would earn by buying Norvane at its market price, if the H-model inputs are right. The second is how much of the market price depends on future growth, compared with a Norvane that pays out all its earnings and never grows.",
+    "## Pellworth",
+    "Pellworth is a drug maker with a single product, protected by a patent that expires in six years. Doss expects dividends to grow 15% a year until then. She expects rivals to launch cheaper copies on the day the patent ends, and growth to drop to 3% straight after and stay there. Pellworth's required return is 11%."
    ],
    "questions": [
     {
      "c": "H-model value",
      "note": "EQ-DD12",
-     "q": "Using the H-model, what is a Norvane share worth?",
+     "q": "Using the H-model, the value of one Norvane share is *closest* to:",
      "choices": [
       "$34.67",
       "$45.33",
@@ -30,7 +34,7 @@
     {
      "c": "H-model return",
      "note": "EQ-DD13",
-     "q": "At the current price, what return does the H-model imply?",
+     "q": "At the market price, the required return implied by the H-model is *closest* to:",
      "choices": [
       "9.2%",
       "10.8%",
@@ -46,7 +50,7 @@
     {
      "c": "PVGO",
      "note": "EQ-DD7",
-     "q": "What share of Norvane's price comes from growth opportunities?",
+     "q": "The share of Norvane's market price that comes from growth opportunities is *closest* to:",
      "choices": [
       "20%",
       "25%",
@@ -62,7 +66,7 @@
     {
      "c": "Choosing a dividend model",
      "note": "EQ-DD15",
-     "q": "Which model fits Pellworth best?",
+     "q": "Which dividend discount model is *most* appropriate for Pellworth?",
      "choices": [
       "Gordon growth model",
       "H-model",
@@ -75,6 +79,49 @@
       "Growth stays high, then drops at once when the patent ends. That is what a two-stage model assumes."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Norvane",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Dividend just paid, per share",
+       "$2.00"
+      ],
+      [
+       "Dividend growth now",
+       "12%"
+      ],
+      [
+       "Long-run dividend growth",
+       "4%"
+      ],
+      [
+       "Years for growth to decline",
+       "8"
+      ],
+      [
+       "Expected earnings per share, next year",
+       "$3.20"
+      ],
+      [
+       "Book value per share",
+       "$14.50"
+      ],
+      [
+       "Market price per share",
+       "$40.00"
+      ],
+      [
+       "Required return on equity",
+       "10%"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -82,17 +129,24 @@
    "topic": "equity",
    "title": "Free cash flow at Brandywine",
    "text": [
-    "Brandywine Boats has a stable debt ratio. Analyst Eli Novak expects free cash flow to equity to grow 5% a year forever. The cost of equity is 11% and the tax rate is 25%.",
-    "Brandywine reports interest as part of operating cash flow under US GAAP. It is thinking about doubling its dividend."
+    "Eli Novak is valuing Brandywine Boats, a listed builder of small fishing boats, for a mutual fund. Brandywine has a loyal customer base, and its share of the market has barely moved in ten years. Its ratio of debt to capital has also been stable.",
+    "Novak expects free cash flow to equity to grow 5% a year forever. He estimates a cost of equity of 11% and a weighted average cost of capital of 9%. The tax rate is 25%. Figures for the year just ended are in Exhibit 1. Brandywine reports under US GAAP and had no other noncash charges. It has no preferred shares.",
+    "[1]",
+    "Novak starts from net income to find free cash flow to the firm, and then works from that figure to free cash flow to equity. He uses a single-stage model for the value of the equity.",
+    "Before he finishes, Brandywine's board says it is thinking about doubling its dividend. A colleague tells Novak, \"You will have to redo your free cash flow figures if they go ahead. An extra $60 million is leaving the company.\" The board has said that it would pay for the higher dividend from cash already on hand, with no change in borrowing or investment."
    ],
    "tables": [
     {
-     "title": "Brandywine this year, $ millions",
+     "title": "Brandywine Boats, year just ended, $ millions",
      "head": [
       "Item",
       "Amount"
      ],
      "rows": [
+      [
+       "Sales",
+       "2,300"
+      ],
       [
        "Net income",
        "200"
@@ -116,6 +170,10 @@
       [
        "Net borrowing",
        "50"
+      ],
+      [
+       "Dividends paid",
+       "60"
       ]
      ]
     }
@@ -124,7 +182,7 @@
     {
      "c": "FCFF from net income",
      "note": "EQ-FC4",
-     "q": "What is free cash flow to the firm?",
+     "q": "Brandywine's free cash flow to the firm for the year just ended is *closest* to:",
      "choices": [
       "$100 million",
       "$130 million",
@@ -140,7 +198,7 @@
     {
      "c": "FCFE from FCFF",
      "note": "EQ-FC8",
-     "q": "What is free cash flow to equity?",
+     "q": "Brandywine's free cash flow to equity for the year just ended is *closest* to:",
      "choices": [
       "$100 million",
       "$150 million",
@@ -156,7 +214,7 @@
     {
      "c": "Single-stage FCFE value",
      "note": "EQ-FC13",
-     "q": "What is Brandywine's equity worth?",
+     "q": "Using the single-stage model, the value of Brandywine's equity is *closest* to:",
      "choices": [
       "$1,432 million",
       "$2,500 million",
@@ -172,7 +230,7 @@
     {
      "c": "Dividends and free cash flow",
      "note": "EQ-FC11",
-     "q": "How would doubling the dividend change this year's free cash flow to equity?",
+     "q": "If this year's dividend had been doubled, this year's free cash flow to equity would *most likely* have:",
      "choices": [
       "No change",
       "It would rise, since more cash reaches shareholders",
@@ -192,9 +250,15 @@
    "topic": "equity",
    "title": "Comparing price multiples",
    "text": [
-    "Lucia Ferrante compares Corvane, a maker of lab gear, with its peers. Corvane earns a return on equity of 15% and should grow 5% a year. Its cost of equity is 10%.",
-    "Three peers trade at price-to-earnings ratios of 10, 20 and 40.",
-    "Corvane just reported earnings of $1.18 a share. Analysts expected $1.06. The standard deviation of its past surprises is $0.05, and the spread of analyst forecasts this quarter was $0.04."
+    "Lucia Ferrante covers makers of scientific equipment. She is preparing a note on Corvane, which sells lab gear to universities, and wants to test its valuation in several ways.",
+    "## Fundamentals",
+    "Ferrante expects Corvane to earn a return on equity of 15% and to grow 5% a year for the long run. Its cost of equity is 10%. The shares trade at 2.4 times book value.",
+    "[1]",
+    "## Peers",
+    "Ferrante chooses three peers of similar size. They trade at price-to-earnings ratios of 10, 20 and 40. The highest belongs to a company that had a weak year. She wants an average that is not pulled up by one large multiple.",
+    "## Earnings momentum",
+    "Corvane reported quarterly earnings this morning. Exhibit 2 shows the details. Ferrante's firm measures a surprise by scaling it with the standard deviation of a company's past surprises. A data vendor she uses scales it by the spread of analyst forecasts instead.",
+    "[2]"
    ],
    "tables": [
     {
@@ -223,6 +287,39 @@
       [
        "EBITDA",
        "115"
+      ],
+      [
+       "Net income",
+       "52"
+      ]
+     ]
+    },
+    {
+     "title": "Corvane's quarterly earnings per share",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Reported",
+       "$1.18"
+      ],
+      [
+       "Average analyst forecast",
+       "$1.06"
+      ],
+      [
+       "Same quarter last year",
+       "$1.01"
+      ],
+      [
+       "Standard deviation of past surprises",
+       "$0.05"
+      ],
+      [
+       "Standard deviation of analyst forecasts this quarter",
+       "$0.04"
       ]
      ]
     }
@@ -231,7 +328,7 @@
     {
      "c": "Justified P/B",
      "note": "EQ-MB12",
-     "q": "What price-to-book ratio do Corvane's fundamentals support?",
+     "q": "The price-to-book ratio justified by Corvane's fundamentals is *closest* to:",
      "choices": [
       "1.5",
       "2.0",
@@ -247,7 +344,7 @@
     {
      "c": "EV/EBITDA",
      "note": "EQ-MB18",
-     "q": "What is Corvane's EV/EBITDA?",
+     "q": "Based on Exhibit 1, Corvane's EV/EBITDA is *closest* to:",
      "choices": [
       "9.6",
       "10.0",
@@ -263,7 +360,7 @@
     {
      "c": "Harmonic mean P/E",
      "note": "EQ-MB22",
-     "q": "What is the harmonic mean of the peers' P/E ratios?",
+     "q": "The harmonic mean of the peers' price-to-earnings ratios is *closest* to:",
      "choices": [
       "17.1",
       "20.0",
@@ -279,7 +376,7 @@
     {
      "c": "Standardized unexpected earnings",
      "note": "EQ-MB23",
-     "q": "Scaled by the standard deviation of past surprises, what is Corvane's standardized unexpected earnings?",
+     "q": "Using the method of Ferrante's firm, Corvane's standardized unexpected earnings is *closest* to:",
      "choices": [
       "0.12",
       "2.4",
@@ -299,15 +396,19 @@
    "topic": "equity",
    "title": "Residual income at Hallam",
    "text": [
-    "Hallam Insurance has a book value of $20.00 a share and earns a return on equity of 14%. Its cost of equity is 10%. Analyst Wei Chen first assumes residual income will grow 4% a year forever.",
-    "As a second case, Chen assumes competition wears residual income down, with a persistence factor of 0.60 from next year on.",
-    "The shares trade at $30.00. Chen notes that Hallam records large currency translation losses directly in other comprehensive income."
+    "Wei Chen covers insurers. Chen is valuing Hallam Insurance with a residual income model, because Hallam's free cash flow is hard to forecast and its book value is a fair guide to the worth of its assets. The inputs are in Exhibit 1.",
+    "[1]",
+    "Chen looks at two cases. Both start from the same residual income next year, which is based on the present book value.",
+    "- Case 1: Hallam keeps its edge, and residual income grows 4% a year forever.",
+    "- Case 2: Competition wears the edge away. Residual income fades from next year on, with a persistence factor of 0.60.",
+    "Chen also wants to know what the market is assuming. For this, Chen keeps the constant growth model from Case 1 and solves for the growth rate that gives the market price.",
+    "Hallam has large operations in two countries whose currencies have been falling for years. It records the translation losses directly in other comprehensive income. Management describes them as \"accounting noise that never touches earnings.\" Chen forecasts book value by adding net income to opening book value and subtracting dividends. A reviewer at Chen's firm says that this shortcut needs a second look for Hallam."
    ],
    "questions": [
     {
      "c": "Constant growth residual income",
      "note": "EQ-RI4",
-     "q": "What is a Hallam share worth in the first case?",
+     "q": "In Case 1, the value of one Hallam share is *closest* to:",
      "choices": [
       "$13.33",
       "$28.00",
@@ -323,7 +424,7 @@
     {
      "c": "Persistence of residual income",
      "note": "EQ-RI7",
-     "q": "What is a Hallam share worth in the second case?",
+     "q": "In Case 2, the value of one Hallam share is *closest* to:",
      "choices": [
       "$20.73",
       "$21.60",
@@ -339,7 +440,7 @@
     {
      "c": "Implied growth",
      "note": "EQ-RI5",
-     "q": "What growth in residual income does the market price imply?",
+     "q": "The growth rate in residual income implied by the market price is *closest* to:",
      "choices": [
       "2.0%",
       "6.0%",
@@ -355,7 +456,7 @@
     {
      "c": "Clean surplus",
      "note": "EQ-RI10",
-     "q": "Why do the translation losses matter for Chen's model?",
+     "q": "The translation losses are *most likely* a problem for Chen's model because they:",
      "choices": [
       "They make net income overstate the growth in book value",
       "They have already been counted in net income",
@@ -368,6 +469,37 @@
       "The model breaks in how book value is forecast, not in the discount rate."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Hallam Insurance",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Book value per share, now",
+       "$20.00"
+      ],
+      [
+       "Expected return on equity, next year",
+       "14%"
+      ],
+      [
+       "Cost of equity",
+       "10%"
+      ],
+      [
+       "Dividend payout ratio",
+       "45%"
+      ],
+      [
+       "Market price per share",
+       "$30.00"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -375,9 +507,15 @@
    "topic": "equity",
    "title": "Buying a family bakery supplier",
    "text": [
-    "Adviser Noor Haddad values Crumb & Co., a private company, for a buyer of a small minority stake. The owner pays himself $1.2 million a year, though a hired manager would cost $0.5 million. The company rents its building from him for $0.3 million, when the market rent is $0.5 million.",
-    "Haddad expects free cash flow to the firm of $3.3 million next year, growing 4% a year. The cost of capital is 15% and debt is $6 million.",
-    "She finds an average control premium of 25% in similar deals and picks a 30% discount for lack of marketability."
+    "Noor Haddad advises buyers of private companies. Her client may buy a 10% stake in Crumb & Co., a family-owned supplier of flour and yeast to bakeries. The founder will keep the other 90%, and there is no plan to list the shares.",
+    "## Earnings",
+    "Haddad finds two items in the accounts that would be different under another owner. The founder pays himself $1.2 million a year, though a hired manager would cost $0.5 million. The company also rents its building from him for $0.3 million a year, when the market rent is $0.5 million. Both amounts have been deducted in the figures in Exhibit 1.",
+    "[1]",
+    "## Value",
+    "Haddad expects free cash flow to the firm of $3.3 million next year, growing 4% a year after that. She uses a weighted average cost of capital of 15%. Her forecasts are based on normalized earnings, so they reflect what a controlling owner could achieve.",
+    "## Discounts",
+    "In deals for similar companies, buyers paid an average control premium of 25%. Haddad picks a discount of 30% for lack of marketability, based on studies of restricted shares.",
+    "As a check, Haddad then values Crumb a second way, with the average price-to-earnings multiple of four listed bakery suppliers. That multiple comes from the everyday market prices of their shares. She asks her assistant which discounts should be applied to this second figure to reach the value of the client's stake."
    ],
    "tables": [
     {
@@ -387,6 +525,10 @@
       "Amount"
      ],
      "rows": [
+      [
+       "Sales",
+       "38.0"
+      ],
       [
        "Reported operating income",
        "5.0"
@@ -398,6 +540,10 @@
       [
        "Rent paid to the owner",
        "0.3"
+      ],
+      [
+       "Debt",
+       "6.0"
       ]
      ]
     }
@@ -406,7 +552,7 @@
     {
      "c": "Normalized earnings",
      "note": "EQ-PV3",
-     "q": "What is normalized operating income?",
+     "q": "Crumb's normalized operating income is *closest* to:",
      "choices": [
       "$5.5 million",
       "$5.7 million",
@@ -422,7 +568,7 @@
     {
      "c": "Capitalized cash flow",
      "note": "EQ-PV8",
-     "q": "What is Crumb's equity worth before any discounts?",
+     "q": "Before any discounts, the value of Crumb's equity is *closest* to:",
      "choices": [
       "$24.0 million",
       "$25.2 million",
@@ -438,7 +584,7 @@
     {
      "c": "Combining discounts",
      "note": "EQ-PV13",
-     "q": "What is the total discount for the minority stake?",
+     "q": "For the first valuation, the total discount that applies to the client's stake is *closest* to:",
      "choices": [
       "44%",
       "48%",
@@ -454,7 +600,7 @@
     {
      "c": "Matching the discount",
      "note": "EQ-PV14",
-     "q": "Haddad then checks her result with multiples of listed bakery suppliers. Which discount should she apply to that value?",
+     "q": "To the value based on listed companies, Haddad should *most likely* apply:",
      "choices": [
       "Only the discount for lack of control",
       "Both discounts",
@@ -474,16 +620,21 @@
    "topic": "equity",
    "title": "Holding Verity for three years",
    "text": [
-    "Analyst Beatriz Lomax expects Verity Paper to pay dividends of $1.50, $1.60 and $1.70 over the next three years. She plans to sell after the third dividend at $32.00. Her required return is 10%.",
-    "Another stock, Ludlow Gas, trades at $25.00. It just paid a dividend of $1.00 and should grow at a constant rate. Investors require 9%.",
-    "Lomax also looks at Fennick, a start-up that pays no dividend, and at Garland Soap, whose growth has settled at the pace of the economy.",
-    "Her estimate for Verity differs from its market price of $25.00."
+    "Beatriz Lomax manages an income fund. She is reviewing four shares with her assistant, who joined the fund last month.",
+    "## Verity Paper",
+    "Lomax expects Verity to pay the dividends in Exhibit 1 at the end of each of the next three years. She plans to sell right after the third dividend and expects a price of $32.00 at that time. Her required return is 10%. Verity trades at $25.00.",
+    "[1]",
+    "Her estimate of value is not the same as the market price. The assistant says, \"So the market has it wrong, and we should buy as much as we can.\" Lomax replies that the fund's rules limit any holding to 5%, and that the assistant should think about where the gap might come from.",
+    "## Ludlow Gas",
+    "Ludlow is a regulated gas supplier. It trades at $25.00 and has just paid a yearly dividend of $1.00. Lomax thinks the dividend will grow at a constant rate and that investors require 9%. She wants to know what growth the market expects.",
+    "## Fennick and Garland Soap",
+    "Fennick is a start-up that has never paid a dividend and is spending heavily on new products. Garland Soap has sold the same brands for 60 years. Its growth has settled at the pace of the economy, and several strong rivals sell similar goods. The assistant asks what to expect from a company at Garland's stage of life."
    ],
    "questions": [
     {
      "c": "Finite holding period",
      "note": "EQ-DD2",
-     "q": "What is a Verity share worth to Lomax?",
+     "q": "Based on Exhibit 1 and Lomax's plan, the value of one Verity share is *closest* to:",
      "choices": [
       "$24.04",
       "$28.01",
@@ -499,7 +650,7 @@
     {
      "c": "Implied growth",
      "note": "EQ-DD6",
-     "q": "What constant growth rate does Ludlow's price imply?",
+     "q": "The constant dividend growth rate implied by Ludlow's price is *closest* to:",
      "choices": [
       "4.8%",
       "5.0%",
@@ -515,7 +666,7 @@
     {
      "c": "Company life stages",
      "note": "EQ-DD10",
-     "q": "Which statement fits Garland Soap?",
+     "q": "Which statement *most likely* describes Garland Soap?",
      "choices": [
       "It should pay out little and invest heavily",
       "Its growth should stay above the economy's",
@@ -531,7 +682,7 @@
     {
      "c": "Sources of mispricing",
      "note": "EQ-AP2",
-     "q": "What should Lomax keep in mind about the gap between her estimate and the price?",
+     "q": "With regard to the gap between her estimate and Verity's price, Lomax should *most likely* keep in mind that:",
      "choices": [
       "It proves that the market is wrong",
       "It may come from her own error as well as the market's",
@@ -544,6 +695,29 @@
       "Nothing sets a date. A gap pays only if the price moves toward value."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Expected dividends from Verity Paper",
+     "head": [
+      "Year",
+      "Dividend per share"
+     ],
+     "rows": [
+      [
+       "1",
+       "$1.50"
+      ],
+      [
+       "2",
+       "$1.60"
+      ],
+      [
+       "3",
+       "$1.70"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -551,19 +725,27 @@
    "topic": "equity",
    "title": "Cash flow from two directions",
    "text": [
-    "Analyst Karim Adler values Westmark Pipes. Its figures for the year are in the table. It reports under US GAAP, and the tax rate is 25%.",
-    "Westmark's debt has swung widely, and free cash flow to equity was negative two years ago.",
-    "Adler's colleague suggests using EBITDA as a stand-in for free cash flow.",
-    "For a rival, Colby Pipes, Adler expects earnings of $6.00 a share in year 5 and a P/E of 14 at that date. The cost of equity is 10%."
+    "Karim Adler values industrial companies for a brokerage. He is working on two makers of steel pipes.",
+    "## Westmark Pipes",
+    "Westmark reports under US GAAP. Its figures for the year are in Exhibit 1. The tax rate is 25%, and there were no large noncash charges other than depreciation.",
+    "[1]",
+    "Westmark's debt has swung widely over the past six years. It borrowed to buy a rival, paid most of that back, and is now borrowing again. Its free cash flow to equity was negative two years ago. Management will not give a target for debt. The company has never paid a dividend.",
+    "A colleague suggests a shortcut: \"Just use EBITDA as a stand-in for free cash flow. Everyone does it.\" Adler points out that EBITDA leaves out taxes and investment, and he keeps to his own method.",
+    "## Colby Pipes",
+    "Colby is a smaller rival with steady debt. Adler forecasts its free cash flow to equity for five years and then needs a terminal value. He expects earnings of $6.00 a share in year 5. He also expects the shares to trade at 14 times that year's earnings at the end of year 5. The cost of equity is 10%, and Colby's shares now trade at 17 times this year's earnings."
    ],
    "tables": [
     {
-     "title": "Westmark, $ millions",
+     "title": "Westmark Pipes, $ millions",
      "head": [
       "Item",
       "Amount"
      ],
      "rows": [
+      [
+       "EBITDA",
+       "420"
+      ],
       [
        "Cash flow from operations",
        "310"
@@ -587,7 +769,7 @@
     {
      "c": "FCFF from operating cash flow",
      "note": "EQ-FC5",
-     "q": "What is Westmark's free cash flow to the firm?",
+     "q": "Westmark's free cash flow to the firm is *closest* to:",
      "choices": [
       "$130 million",
       "$175 million",
@@ -603,7 +785,7 @@
     {
      "c": "FCFE from operating cash flow",
      "note": "EQ-FC9",
-     "q": "What is its free cash flow to equity?",
+     "q": "Westmark's free cash flow to equity is *closest* to:",
      "choices": [
       "$105 million",
       "$110 million",
@@ -619,7 +801,7 @@
     {
      "c": "Choosing FCFF or FCFE",
      "note": "EQ-FC3",
-     "q": "Which cash flow should Adler use to value Westmark?",
+     "q": "To value Westmark, Adler should *most likely* discount:",
      "choices": [
       "Free cash flow to the firm",
       "Free cash flow to equity",
@@ -635,7 +817,7 @@
     {
      "c": "Terminal value from a multiple",
      "note": "EQ-FC15",
-     "q": "What is Colby's terminal value worth today?",
+     "q": "The present value of Colby's terminal value per share is *closest* to:",
      "choices": [
       "$52.16",
       "$57.37",
@@ -655,15 +837,20 @@
    "topic": "equity",
    "title": "Which multiple, and when?",
    "text": [
-    "Strategist Helen Osgood picks multiples for four companies. Company A is a bank. Company B is a young retailer with growing sales and losses. Company C and its rival use very different amounts of debt and different depreciation methods.",
-    "Company D trades at a P/E of 9 while its peers trade at 14. Its growth is half of theirs and its debt is twice as high.",
-    "Osgood also covers Company E. It just paid a dividend of $2.00, should grow 3% a year, and has a required return of 8%."
+    "Helen Osgood trains new analysts at a research firm. For this week's class on price multiples, she has prepared five short cases. She asks the class to choose or calculate a multiple for each.",
+    "[1]",
+    "- Company A earns most of its income from interest, and its assets are mostly financial.",
+    "- Company B expects its first profit in about four years. It has never paid a dividend.",
+    "- Company C will be compared with one rival. The rival has almost no debt and depreciates similar trucks over twice as many years. Both companies are profitable.",
+    "- Company D looks cheap next to its peers. However, its growth is half of theirs and its debt is twice as high.",
+    "- Company E has just paid a dividend of $2.00 a share. Osgood expects dividends to grow 3% a year, and the required return is 8%. Its shares trade at $38.00.",
+    "One student writes that EV/EBITDA is \"the best multiple for almost anything, because it ignores how a company is financed.\" Osgood asks the class to test that claim against Company A. She also reminds everyone that a justified dividend yield can be based on the last dividend or on the next one, and that she wants the trailing version for Company E."
    ],
    "questions": [
     {
      "c": "Price to book",
      "note": "EQ-MB3",
-     "q": "Which multiple suits Company A best?",
+     "q": "Which multiple is *most* appropriate for valuing Company A?",
      "choices": [
       "EV/EBITDA",
       "Price to sales",
@@ -679,7 +866,7 @@
     {
      "c": "Price to sales",
      "note": "EQ-MB4",
-     "q": "Which multiple can Osgood use for Company B?",
+     "q": "Which multiple is *most likely* to be usable for Company B?",
      "choices": [
       "Trailing P/E",
       "PEG ratio",
@@ -695,7 +882,7 @@
     {
      "c": "Comparing across capital structures",
      "note": "EQ-MB19",
-     "q": "Which multiple best compares Company C with its rival?",
+     "q": "Which multiple is *most* appropriate for comparing Company C with its rival?",
      "choices": [
       "P/E",
       "EV/EBITDA",
@@ -711,7 +898,7 @@
     {
      "c": "Justified dividend yield",
      "note": "EQ-MB14",
-     "q": "What trailing dividend yield do Company E's fundamentals support?",
+     "q": "The trailing dividend yield justified by Company E's fundamentals is *closest* to:",
      "choices": [
       "4.9%",
       "5.0%",
@@ -722,6 +909,37 @@
       "(0.08 − 0.03) ÷ (1 + 0.03) = 4.9%. Faster growth would lower it.",
       "This is the leading yield: 0.08 − 0.03 = 5.0%.",
       "This adds growth: (0.08 + 0.03) ÷ (1 + 0.03) = 10.7%."
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "title": "Osgood's cases",
+     "head": [
+      "Company",
+      "Description"
+     ],
+     "rows": [
+      [
+       "A",
+       "A bank with a large loan book and a portfolio of listed bonds"
+      ],
+      [
+       "B",
+       "A young online retailer with growing sales and yearly losses"
+      ],
+      [
+       "C",
+       "A trucking company that borrows heavily and depreciates its fleet quickly"
+      ],
+      [
+       "D",
+       "A toy maker with a P/E of 9, when its peers trade at 14"
+      ],
+      [
+       "E",
+       "A water utility with steady growth in dividends"
+      ]
      ]
     }
    ]

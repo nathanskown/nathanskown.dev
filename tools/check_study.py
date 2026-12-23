@@ -1,5 +1,5 @@
 """Checks for the study tool (/study/): every flashcard and question is complete and rests on a confirmed or derived note,
-and every sum shown in an explanation is recomputed.
+every sum shown in an explanation is recomputed, and every story is close to exam length with its exhibits in place.
 
 Run after changing anything in study/data/ or src/study/notes/:  python3 tools/check_study.py
 Add -v to also list number choices that no shown sum produces.
@@ -67,6 +67,16 @@ for name, topic in files:
         for t in s.get("tables", []):
             if any(len(r) != len(t["head"]) for r in t["rows"]):
                 bad.append(f"{s['id']}: table {t['title']} has uneven rows")
+        # the story's markup: "## heading", "- bullet", "[1]" where exhibit 1 goes
+        words = sum(len(p.split()) for p in s["text"]) + sum(len(" ".join(r).split()) for t in s.get("tables", []) for r in t["rows"])
+        if words < 200:
+            bad.append(f"{s['id']}: the story has {words} words, the exam's are far longer (aim for 250 to 400)")
+        tables = [str(n + 1) for n in range(len(s.get("tables", [])))]
+        if [p[1:-1] for p in s["text"] if re.fullmatch(r"\[\d\]", p)] != tables:
+            bad.append(f"{s['id']}: each exhibit needs its place in the story, in order")
+        for n in re.findall(r"Exhibits? (\d)(?: and (\d))?", " ".join(s["text"] + [q["q"] for q in s["questions"]])):
+            if any(x and x not in tables for x in n):
+                bad.append(f"{s['id']}: mentions an exhibit it doesn't have")
         for i, q in enumerate(s["questions"], 1):
             where = f"{s['id']} question {i}"
             nq += 1
@@ -76,6 +86,11 @@ for name, topic in files:
                 bad.append(f"{where}: note {q['note']} is {status.get(q['note'], 'missing')}")
             if len(q["choices"]) != 3 or len(q["why"]) != 3 or not all(q["choices"]) or not all(q["why"]) or not q["c"]:
                 bad.append(f"{where}: needs 3 choices, 3 reasons and a concept")
+            if q["q"].count("*") % 2 or q["q"][-1] not in ":?" and not q["q"].endswith("that") or "*" in "".join(q["choices"]):
+                bad.append(f"{where}: emphasis isn't closed, or the question doesn't end in : or ?")
+            yes = re.match(r"(Yes|No)\b", q["choices"][q["answer"]])
+            if yes and re.search(r"\bviolat", q["q"]) and re.search(r"\b(should have|must)\b", q["choices"][q["answer"]]) and yes[1] == "No":
+                bad.append(f"{where}: asks about a violation, but the right answer says No and then what went wrong")
             if len(set(q["choices"])) != 3:
                 bad.append(f"{where}: two choices are the same")
             numeric = all(first_number(c) is not None for c in q["choices"])

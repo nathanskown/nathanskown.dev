@@ -6,15 +6,18 @@
    "topic": "port",
    "title": "Risk report at Ansley Capital",
    "text": [
-    "Risk officer Teo Marsh reports on an $80 million stock fund. Its daily returns average 0.04% with a standard deviation of 1.20%. He assumes a normal distribution and uses 1.65 standard deviations for the 5% tail.",
-    "For longer periods Marsh treats the mean as zero and days as independent.",
-    "A client asks what happens on the worst days, beyond the figure in the report."
+    "Teo Marsh is the risk officer at Ansley Capital. He is writing the monthly risk report on a stock fund for its board and its largest clients. Data on the fund are in Exhibit 1.",
+    "[1]",
+    "Marsh uses the parametric method to estimate value at risk (VaR). He assumes that daily returns follow a normal distribution, and he uses 1.65 standard deviations for the 5% tail. For the one-day figure, he includes the average return.",
+    "For periods longer than one day, he treats the average return as zero and assumes that returns on different days are independent. The board has asked for a 10-day figure, because it believes that the fund would need about two weeks to sell its less liquid shares.",
+    "A new board member has read last month's report and says that she takes the one-day 5% VaR to be \"the most that we can lose in a day.\" Marsh plans to add a sentence that explains what the number means.",
+    "A client writes with a different question: \"I understand that some days will be worse than the figure in your report. On those days, how much should we expect to lose on average?\" Marsh wants to answer with a single measure rather than a table of past losses."
    ],
    "questions": [
     {
      "c": "Parametric VaR",
      "note": "PC-VR2",
-     "q": "What is the one-day 5% VaR, using the mean?",
+     "q": "The fund's one-day 5% VaR, including the average return, is *closest* to:",
      "choices": [
       "$1.55 million",
       "$1.58 million",
@@ -30,7 +33,7 @@
     {
      "c": "Scaling VaR over time",
      "note": "PC-VR6",
-     "q": "What is the 10-day 5% VaR under Marsh's assumptions for longer periods?",
+     "q": "Under Marsh's assumptions for longer periods, the fund's 10-day 5% VaR is *closest* to:",
      "choices": [
       "$1.58 million",
       "$5.01 million",
@@ -46,7 +49,7 @@
     {
      "c": "What VaR means",
      "note": "PC-VR1",
-     "q": "Which statement about the one-day 5% VaR is correct?",
+     "q": "Which statement about the one-day 5% VaR is *most* accurate?",
      "choices": [
       "On about 95% of days, the loss should be at least that large",
       "The fund can't lose more than that in one day",
@@ -62,7 +65,7 @@
     {
      "c": "Conditional VaR",
      "note": "PC-VR8",
-     "q": "Which measure best answers the client's question?",
+     "q": "Which measure *best* answers the client's question?",
      "choices": [
       "Marginal VaR",
       "Relative VaR",
@@ -75,6 +78,37 @@
       "It is the average loss on the days that are worse than VaR."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Ansley stock fund",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Market value",
+       "$80 million"
+      ],
+      [
+       "Average daily return",
+       "0.04%"
+      ],
+      [
+       "Standard deviation of daily returns",
+       "1.20%"
+      ],
+      [
+       "Beta to the stock market",
+       "1.05"
+      ],
+      [
+       "Largest single position, share of fund",
+       "6%"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -82,17 +116,45 @@
    "topic": "port",
    "title": "Two factors at Merriton",
    "text": [
-    "Merriton Funds uses a two-factor model. The risk-free rate is 3%. The premium is 5% for the growth factor and 3% for the inflation factor. Its Dome portfolio has sensitivities of 0.9 and 0.6.",
-    "A second fund beat its benchmark by 2.5% last year. The table shows its sensitivities and last year's factor returns.",
-    "That fund's active factor risk is 3% and its active specific risk is 4%."
+    "Merriton Funds uses factor models to choose portfolios and to explain their results. Ife Laurent, a new analyst there, has been given three tasks.",
+    "## Expected return",
+    "The first is to estimate the expected return of the Dome portfolio with a two-factor model based on arbitrage pricing theory. The inputs are in Exhibit 1.",
+    "[1]",
+    "The risk-free rate is 3%, and Dome is well diversified.",
+    "## Return attribution",
+    "The second task concerns another fund, Spire, which beat its benchmark by 2.5% last year. Laurent uses a model with two factors to divide that active return into a part that comes from factor exposures and a part that comes from security selection.",
+    "[2]",
+    "The third task is to report Spire's active risk. Merriton's system gives active factor risk of 3% and active specific risk of 4%, both as standard deviations. The two are uncorrelated.",
+    "## A question from a client",
+    "At a meeting, a client asks how macroeconomic factor models differ from the kind that Merriton uses for attribution. She has read that such models use inflation and economic growth, and asks what exactly the factor is. \"Is it the inflation rate itself?\" Laurent says that it is not."
    ],
    "tables": [
     {
-     "title": "Second fund",
+     "title": "Inputs for the Dome portfolio",
      "head": [
       "Factor",
-      "Fund",
-      "Benchmark",
+      "Sensitivity of Dome",
+      "Factor risk premium"
+     ],
+     "rows": [
+      [
+       "Growth",
+       "0.9",
+       "5%"
+      ],
+      [
+       "Inflation",
+       "0.6",
+       "3%"
+      ]
+     ]
+    },
+    {
+     "title": "Spire and its benchmark, last year",
+     "head": [
+      "Factor",
+      "Spire's sensitivity",
+      "Benchmark's sensitivity",
       "Factor return"
      ],
      "rows": [
@@ -115,7 +177,7 @@
     {
      "c": "Expected return in a factor model",
      "note": "PC-MF2",
-     "q": "What return should Dome be expected to earn?",
+     "q": "The expected return of the Dome portfolio is *closest* to:",
      "choices": [
       "6.3%",
       "9.3%",
@@ -131,7 +193,7 @@
     {
      "c": "Return attribution by factor",
      "note": "PC-MF8",
-     "q": "How much of the second fund's active return came from security selection?",
+     "q": "The part of Spire's active return that comes from security selection is *closest* to:",
      "choices": [
       "0.7%",
       "1.8%",
@@ -147,7 +209,7 @@
     {
      "c": "Active risk",
      "note": "PC-MF7",
-     "q": "What is the second fund's active risk?",
+     "q": "Spire's active risk is *closest* to:",
      "choices": [
       "3.5%",
       "5.0%",
@@ -163,7 +225,7 @@
     {
      "c": "Macroeconomic factor models",
      "note": "PC-MF4",
-     "q": "In a macroeconomic factor model, what is a factor?",
+     "q": "In a macroeconomic factor model, a factor is *best* described as:",
      "choices": [
       "A pattern pulled from past returns by statistics",
       "A company trait, such as its P/E",
@@ -183,15 +245,19 @@
    "topic": "port",
    "title": "Judging Kestner's skill",
    "text": [
-    "Kestner Partners picks stocks. Its forecasts have a correlation of 0.05 with results, and it makes 144 independent decisions a year. Limits on its portfolio give a transfer coefficient of 0.80.",
-    "Kestner targets active risk of 5%.",
-    "Its benchmark has a Sharpe ratio of 0.36 and a standard deviation of 15%. Kestner's active returns are uncorrelated with the benchmark."
+    "The trustees of a university endowment hold most of their stock portfolio in a low-cost index fund. They are thinking about adding an active manager, Kestner Partners, and have asked their consultant, Amara Silva, to assess its skill.",
+    "Silva gathers the information in Exhibits 1 and 2. The information coefficient measures how well Kestner's forecasts match later results. Kestner is not allowed to sell short or to hold more than 3% in one stock. The transfer coefficient captures the effect of those limits.",
+    "[1]",
+    "[2]",
+    "Silva uses the fundamental law of active management. She first estimates the information ratio that Kestner can expect with its limits in place, and then the active return that it can expect at its target level of active risk. She leaves fees aside at this stage.",
+    "Next, she looks at the endowment as a whole. Kestner's active returns are uncorrelated with the benchmark. The trustees can combine the index fund with Kestner in any proportion, which changes the amount of active risk in the total portfolio. Silva wants the combination with the highest Sharpe ratio, given Kestner's limits.",
+    "One trustee asks whether the ratios can simply be added together. Another says that the best amount of active risk must be Kestner's own target of 5%."
    ],
    "questions": [
     {
      "c": "Fundamental law",
      "note": "PC-AM4",
-     "q": "What is Kestner's expected information ratio?",
+     "q": "Kestner's expected information ratio is *closest* to:",
      "choices": [
       "0.38",
       "0.48",
@@ -207,7 +273,7 @@
     {
      "c": "Expected active return",
      "note": "PC-AM4",
-     "q": "What active return should Kestner expect?",
+     "q": "At its target active risk, Kestner's expected active return is *closest* to:",
      "choices": [
       "1.8%",
       "2.4%",
@@ -223,7 +289,7 @@
     {
      "c": "Combining active and passive",
      "note": "PC-AM6",
-     "q": "What is the highest Sharpe ratio from combining the benchmark with Kestner?",
+     "q": "The highest Sharpe ratio that the trustees can expect from combining the index fund with Kestner is *closest* to:",
      "choices": [
       "0.48",
       "0.60",
@@ -239,7 +305,7 @@
     {
      "c": "Optimal active risk",
      "note": "PC-AM7",
-     "q": "How much active risk gives that highest Sharpe ratio?",
+     "q": "The amount of active risk that gives the highest Sharpe ratio is *closest* to:",
      "choices": [
       "7.2%",
       "11.3%",
@@ -252,6 +318,54 @@
       "0.48 ÷ 0.36 × 15% = 20.0%."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Kestner Partners",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Information coefficient",
+       "0.05"
+      ],
+      [
+       "Independent decisions a year",
+       "144"
+      ],
+      [
+       "Transfer coefficient",
+       "0.80"
+      ],
+      [
+       "Target active risk",
+       "5%"
+      ],
+      [
+       "Management fee",
+       "0.60%"
+      ]
+     ]
+    },
+    {
+     "title": "Benchmark index",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Sharpe ratio",
+       "0.36"
+      ],
+      [
+       "Standard deviation of returns",
+       "15%"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -259,15 +373,17 @@
    "topic": "port",
    "title": "ETFs and a clever backtest",
    "text": [
-    "Adviser Joan Pryor compares two ways to own small European companies. One is an exchange-traded fund. The other is an exchange-traded note issued by a bank.",
-    "The fund has just traded well above the value of its holdings. Its fee is 0.20% a year. Pryor pays a commission of 0.10% each way, and buying and selling costs one full bid-offer spread of 0.10%.",
-    "Her assistant shows her a trading rule that beat the market by 6% a year. It buys on January 1 using full-year earnings for the year just ended. He tried 200 rules and picked the best."
+    "Joan Pryor advises families on their investments. A client wants to own a broad group of small European companies for about three years. Pryor finds two products that follow the same index: an exchange-traded fund, and an exchange-traded note issued by a bank.",
+    "[1]",
+    "Pryor works out the total cost of holding the fund for three years. She counts the commission each time she trades and one full bid–offer spread for buying and selling together. She does not discount the fees or allow for growth in the investment.",
+    "This morning the fund traded well above the value of its holdings. European markets were open at the time and all of the shares in the index were trading normally. The client asks whether something is wrong with the fund and whether the gap will last.",
+    "Pryor's assistant, Lars Dietrich, suggests that they skip both products and use a trading rule that he has tested. The rule buys companies on January 1 according to their full-year earnings for the year that ended the day before. In his backtest, it beat the market by 6% a year. The test covers 20 years and includes companies that later failed. Dietrich says that he tried 200 rules and that this one was the best by a wide margin."
    ],
    "questions": [
     {
      "c": "Creation and redemption",
      "note": "PC-EF2",
-     "q": "What will authorized participants do about the fund's price?",
+     "q": "How will authorized participants *most likely* respond to this morning's gap in the fund's price?",
      "choices": [
       "Buy fund shares, redeem them and sell the holdings",
       "Nothing, because only the fund's manager can create shares",
@@ -283,7 +399,7 @@
     {
      "c": "Cost of owning an ETF",
      "note": "PC-EF8",
-     "q": "What is the total cost of holding the fund for three years?",
+     "q": "The total cost of holding the fund for three years is *closest* to:",
      "choices": [
       "0.60%",
       "0.90%",
@@ -299,7 +415,7 @@
     {
      "c": "Exchange-traded notes",
      "note": "PC-EF9",
-     "q": "What extra risk comes with the note?",
+     "q": "Compared with the fund, an extra risk of the note is *most likely* that:",
      "choices": [
       "The bank could fail",
       "The note could close below the value of its shares",
@@ -315,9 +431,9 @@
     {
      "c": "Look-ahead bias and data snooping",
      "note": "PC-BT4",
-     "q": "What is wrong with the assistant's backtest?",
+     "q": "The *most likely* problem with Dietrich's backtest is that:",
      "choices": [
-      "It uses only companies that still exist",
+      "It uses only companies that still exist, so failed ones are missing from the results",
       "It should have used more past data to find more rules",
       "It uses earnings before they were known, and the best of many rules may be luck"
      ],
@@ -328,6 +444,38 @@
       "Year-end results come out weeks later. And out of 200 rules, a few will look good by chance."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "The two products",
+     "head": [
+      "Item",
+      "Fund",
+      "Note"
+     ],
+     "rows": [
+      [
+       "Yearly fee",
+       "0.20%",
+       "0.15%"
+      ],
+      [
+       "Commission on each trade",
+       "0.10%",
+       "0.10%"
+      ],
+      [
+       "Bid–offer spread, as a share of the price",
+       "0.10%",
+       "0.18%"
+      ],
+      [
+       "Legal form",
+       "Fund that owns the shares",
+       "Unsecured debt of the bank"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -335,16 +483,20 @@
    "topic": "port",
    "title": "Risk in a crisis",
    "text": [
-    "Pension risk officer Tilda Moran reviews her fund. Its value at risk looked modest until a crisis, when nearly all its holdings fell together.",
-    "She replays the 2008 crisis on today's holdings. She also asks a different question: what would have to happen for the fund to be unable to pay pensions?",
-    "The fund has $60 million of stocks with a beta of 1.2 and $40 million of bonds with a duration of 7.",
-    "Moran also runs a Monte Carlo simulation to capture some options that the fund owns."
+    "Tilda Moran is the risk officer of a pension fund. Two years ago the fund's value at risk looked modest, and the trustees were content. Then came a crisis in which stocks, corporate bonds and property funds, which had seldom moved together before, all fell at once. The fund lost four times its reported value at risk in a week. The trustees have asked Moran for a better set of tools.",
+    "She prepares three exercises.",
+    "- Exercise 1: Apply the price moves of the 2008 crisis to the assets that the fund owns today.",
+    "- Exercise 2: Start with the outcome that the trustees fear most, which is that the fund cannot pay its pensions. Then work out what would have to happen in the markets to cause it.",
+    "- Exercise 3: Run a Monte Carlo simulation of returns over the next year. Moran wants it to capture a set of put options on stocks that the fund bought last year.",
+    "To help the trustees see where losses could come from, she also breaks the main portfolio into two parts. Exhibit 1 shows a measure of sensitivity for each. She uses these measures to estimate the loss from given moves in stock prices and bond yields, and she ignores convexity.",
+    "[1]",
+    "A trustee who used to work in insurance asks whether Exercise 3 makes the others unnecessary. \"If the computer runs 10,000 cases,\" he says, \"surely it will find everything that can go wrong.\""
    ],
    "questions": [
     {
      "c": "Limits of VaR",
      "note": "PC-VR7",
-     "q": "Which weakness of value at risk did the crisis expose?",
+     "q": "The fund's losses in the crisis *most likely* show which weakness of value at risk?",
      "choices": [
       "It overstates losses in calm markets",
       "It relies on correlations that jump in bad times",
@@ -360,7 +512,7 @@
     {
      "c": "Reverse stress tests",
      "note": "PC-VR13",
-     "q": "What is Moran's second exercise called?",
+     "q": "Exercise 2 is *best* described as:",
      "choices": [
       "A historical scenario",
       "A sensitivity measure",
@@ -376,7 +528,7 @@
     {
      "c": "Sensitivity measures",
      "note": "PC-VR11",
-     "q": "If the stock market falls 10% and bond yields rise 0.50%, about how much does the fund lose?",
+     "q": "If the stock market falls 10% and bond yields rise 0.50%, the loss on the main portfolio is *closest* to:",
      "choices": [
       "$5.8 million",
       "$7.4 million",
@@ -392,7 +544,7 @@
     {
      "c": "Monte Carlo simulation",
      "note": "PC-VR5",
-     "q": "What is a drawback of Moran's simulation?",
+     "q": "Which statement about Exercise 3 is *most* accurate?",
      "choices": [
       "It can't handle options",
       "It is only as good as the distributions she chooses",
@@ -405,6 +557,31 @@
       "That is a limit of historical simulation."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Main portfolio",
+     "head": [
+      "Part",
+      "Market value",
+      "Measure",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Stocks",
+       "$60 million",
+       "Beta",
+       "1.2"
+      ],
+      [
+       "Bonds",
+       "$40 million",
+       "Duration",
+       "7"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -412,16 +589,23 @@
    "topic": "port",
    "title": "Prices, cycles and premiums",
    "text": [
-    "Strategist Omar Bellamy writes about how markets price risk. He notes that stocks tend to fall when people are losing their jobs.",
-    "He compares two bond issuers with the same rating: a maker of trucks and a maker of toothpaste.",
-    "The central bank has raised rates for two years. The economy is still growing, but the yield curve has just inverted.",
-    "A manager he follows earned 9.0% against 7.5% for its benchmark. The standard deviation of the yearly gap between them is 5.0%."
+    "Omar Bellamy is a strategist who writes a monthly letter on how the economy affects the price of risk. This month's draft has four parts.",
+    "## Why stocks earn more than bills",
+    "Bellamy notes that stock prices tend to fall when people are losing their jobs and cutting their spending. He wants to link this to the extra return that investors have earned on stocks over long periods.",
+    "## Two bonds with one rating",
+    "He compares ten-year bonds from two companies, both rated BBB. One makes heavy trucks for haulage firms. The other makes toothpaste and soap. Their bonds trade at almost the same spread today. Bellamy asks what would happen to the two spreads in a recession.",
+    "## The yield curve",
+    "The central bank has raised its policy rate for two years. The economy is still growing, unemployment is low, and inflation has started to ease. This month the ten-year yield fell below the two-year yield for the first time in the cycle.",
+    "## A manager's record",
+    "A reader asked Bellamy to judge a fund manager. He uses the yearly averages in Exhibit 1.",
+    "[1]",
+    "The reader's own calculation divides the fund's average return by the standard deviation of the gap. Bellamy thinks that this gives the manager too much credit."
    ],
    "questions": [
     {
      "c": "Consumption hedging",
      "note": "PC-EM9",
-     "q": "Why do stocks need to offer a premium?",
+     "q": "Stocks *most likely* need to offer investors a premium because:",
      "choices": [
       "They pay off least when money matters most",
       "Their dividends are fixed by law",
@@ -437,7 +621,7 @@
     {
      "c": "Credit quality and the cycle",
      "note": "PC-EM8",
-     "q": "Whose spread should widen more in a recession?",
+     "q": "In a recession, which company's credit spread should *most likely* widen more?",
      "choices": [
       "The truck maker's",
       "The toothpaste maker's",
@@ -453,7 +637,7 @@
     {
      "c": "Yield curve and the cycle",
      "note": "PC-EM6",
-     "q": "What does the inverted curve most likely say about the economy?",
+     "q": "The change in the yield curve this month *most likely* suggests that:",
      "choices": [
       "Inflation is about to speed up",
       "The expansion may be near its end",
@@ -469,7 +653,7 @@
     {
      "c": "Information ratio",
      "note": "PC-AM2",
-     "q": "What was the manager's information ratio?",
+     "q": "The manager's information ratio is *closest* to:",
      "choices": [
       "0.30",
       "1.80",
@@ -480,6 +664,37 @@
       "(9.0 − 7.5) ÷ 5.0 = 0.30.",
       "This uses the total return: 9.0 ÷ 5.0 = 1.80.",
       "This is upside down: 5.0 ÷ (9.0 − 7.5) = 3.33."
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "title": "Fund manager, past ten years",
+     "head": [
+      "Measure",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Average return of the fund",
+       "9.0%"
+      ],
+      [
+       "Average return of the benchmark",
+       "7.5%"
+      ],
+      [
+       "Average risk-free rate",
+       "2.5%"
+      ],
+      [
+       "Standard deviation of the fund's return",
+       "14.0%"
+      ],
+      [
+       "Standard deviation of the yearly gap between the fund and its benchmark",
+       "5.0%"
+      ]
      ]
     }
    ]

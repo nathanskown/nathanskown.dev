@@ -6,18 +6,26 @@
    "topic": "quant",
    "title": "A model of store sales",
    "text": [
-    "Retail analyst Omar Reyes regresses weekly store sales on three variables: advertising, store size and local income. He uses 64 stores.",
-    "Reyes then regresses the squared residuals on the same three variables. That regression has an R-squared of 0.15. The 5% critical value of chi-square with 3 degrees of freedom is 7.81.",
-    "Finally, he regresses store size on advertising and local income and finds an R-squared of 0.88."
+    "Omar Reyes is a retail analyst who studies a chain of furniture stores. He wants to know which features of a store explain its weekly sales. He runs a regression on data from 64 stores, with three independent variables: advertising spending, store size and average local income. The model includes an intercept. Part of the output is in Exhibit 1.",
+    "[1]",
+    "Reyes first tests whether the three variables together explain any of the variation in sales. He also reports a measure of fit that takes account of the number of variables, because his manager likes to add more of them.",
+    "He then checks the assumptions of the model.",
+    "- Check 1: Reyes regresses the squared residuals on the same three variables. This second regression has an R-squared of 0.15. The 5% critical value of the chi-square distribution with 3 degrees of freedom is 7.81.",
+    "- Check 2: Reyes regresses store size on advertising and local income. This regression has an R-squared of 0.88. He notices that the t-statistic on store size in the main model is low, although the model as a whole fits fairly well.",
+    "A trainee who reads the output says that any failed check \"means the slope estimates are biased and the model should be thrown out.\" Reyes tells the trainee that each problem has its own effect and its own remedy."
    ],
    "tables": [
     {
-     "title": "Regression results",
+     "title": "Regression of weekly store sales",
      "head": [
       "Item",
       "Value"
      ],
      "rows": [
+      [
+       "Observations",
+       "64"
+      ],
       [
        "Total sum of squares",
        "500"
@@ -27,8 +35,8 @@
        "300"
       ],
       [
-       "Observations",
-       "64"
+       "Regression standard error",
+       "2.24"
       ]
      ]
     }
@@ -37,7 +45,7 @@
     {
      "c": "F-test of the whole model",
      "note": "QM-FT4",
-     "q": "What is the F-statistic for the test that all slopes are zero?",
+     "q": "The F-statistic for the test that all three slopes are zero is *closest* to:",
      "choices": [
       "0.67",
       "13.33",
@@ -53,7 +61,7 @@
     {
      "c": "Adjusted R-squared",
      "note": "QM-FT2",
-     "q": "What is the adjusted R-squared?",
+     "q": "The adjusted R-squared of the regression is *closest* to:",
      "choices": [
       "0.36",
       "0.37",
@@ -69,7 +77,7 @@
     {
      "c": "Breusch-Pagan test",
      "note": "QM-MS5",
-     "q": "What should Reyes conclude about the squared residuals, and what should he do?",
+     "q": "Based on Check 1, which conclusion and response are *most* appropriate?",
      "choices": [
       "There is serial correlation, so use Newey-West standard errors",
       "There is no conditional heteroskedasticity, so change nothing",
@@ -85,7 +93,7 @@
     {
      "c": "Variance inflation factor",
      "note": "QM-MS13",
-     "q": "What is the variance inflation factor for store size, and what does it suggest?",
+     "q": "Based on Check 2, the variance inflation factor for store size is *closest* to:",
      "choices": [
       "1.1, no sign of multicollinearity",
       "8.3, a sign that the slopes are biased",
@@ -105,15 +113,22 @@
    "topic": "quant",
    "title": "Forecasting freight volumes",
    "text": [
-    "Economist Yara Haddix models monthly freight volume with a first-order autoregressive model fitted on 100 months: next value = 2.0 + 0.75 × this value. Volume is now 10.0.",
-    "She checks the residuals. Their autocorrelation at lag 12 is 0.30. All the others are close to zero. She uses 2.0 as the critical t-value.",
-    "For a second series, fuel prices, she runs a Dickey-Fuller test. The statistic is −1.80 and the 5% critical value is −2.89."
+    "Yara Haddix is an economist at a shipping company. She has been asked to build two simple forecasting models, one for freight volume and one for fuel prices.",
+    "## Freight volume",
+    "Haddix fits a first-order autoregressive model to 100 months of data on freight volume, measured in thousands of containers:",
+    "next value = 2.0 + 0.75 × this value",
+    "The residuals show no sign of changing variance. Volume this month is 10.0. Haddix wants the level that volume tends to return to, and a forecast for two months from now.",
+    "She then checks the autocorrelations of the residuals, some of which are in Exhibit 1. The standard error of each is 1 divided by the square root of the number of observations. She uses 2.0 as the critical t-value.",
+    "[1]",
+    "An assistant looks at the exhibit and says that, with so many lags to check, one large value is probably just chance.",
+    "## Fuel prices",
+    "Monthly fuel prices have wandered up and down for years with no clear average. Before she fits a model, Haddix runs a Dickey-Fuller test. The test statistic is −1.80, and the 5% critical value is −2.89. The assistant suggests that she fit the same kind of autoregressive model to the price levels and use it for forecasts."
    ],
    "questions": [
     {
      "c": "Mean-reverting level",
      "note": "QM-TS7",
-     "q": "Toward what level does the freight model pull?",
+     "q": "The mean-reverting level of freight volume is *closest* to:",
      "choices": [
       "2.7",
       "8.0",
@@ -129,7 +144,7 @@
     {
      "c": "Two-step forecast",
      "note": "QM-TS5",
-     "q": "What is the forecast for two months ahead?",
+     "q": "The model's forecast of freight volume two months from now is *closest* to:",
      "choices": [
       "7.63",
       "9.13",
@@ -145,7 +160,7 @@
     {
      "c": "Seasonality",
      "note": "QM-TS13",
-     "q": "What should Haddix do about the residuals?",
+     "q": "Based on Exhibit 1, what should Haddix *most likely* do?",
      "choices": [
       "Difference the series once",
       "Nothing, because one lag out of many proves little",
@@ -161,10 +176,10 @@
     {
      "c": "Unit root test",
      "note": "QM-TS12",
-     "q": "What should she conclude about fuel prices?",
+     "q": "Based on the Dickey-Fuller test, the *most* appropriate conclusion about fuel prices is that:",
      "choices": [
       "She can't rule out a unit root, so she should model the changes",
-      "There is no unit root, so she can model the levels",
+      "There is no unit root, so she can safely model the levels as they are",
       "The series is mean reverting with a low slope"
      ],
      "answer": 0,
@@ -174,6 +189,37 @@
       "Failing to reject a unit root points away from mean reversion."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Autocorrelations of the residuals, freight model",
+     "head": [
+      "Lag",
+      "Autocorrelation"
+     ],
+     "rows": [
+      [
+       "1",
+       "0.03"
+      ],
+      [
+       "2",
+       "−0.05"
+      ],
+      [
+       "3",
+       "0.02"
+      ],
+      [
+       "6",
+       "0.06"
+      ],
+      [
+       "12",
+       "0.30"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -181,15 +227,21 @@
    "topic": "quant",
    "title": "Catching card fraud",
    "text": [
-    "Data scientist Piet Vermeer builds a model that flags card payments as fraud. The table shows how it did on 1,000 payments it hadn't seen.",
-    "Missing a fraud costs the bank far more than checking an honest payment.",
-    "An earlier version, a deep decision tree, had an error rate of 2% on the training data and 15% on the validation data."
+    "Piet Vermeer is a data scientist at a bank. The bank wants a model that flags card payments as likely fraud, so that staff can call the customer before the payment goes through. Fraud is rare, and most customers dislike being called about an honest payment.",
+    "Vermeer trains a model on past payments and then tests it on 1,000 payments that it has not seen. Exhibit 1 shows the results.",
+    "[1]",
+    "At a meeting about the results, three managers each propose a different way to judge the model.",
+    "- The head of customer service cares about how many of the flagged payments are really fraud.",
+    "- The head of technology wants the share of all payments that the model gets right.",
+    "- The head of risk says that a missed fraud costs the bank an average of $900, while checking an honest payment costs about $4. She wants the measure that fits those costs.",
+    "Vermeer also reports the F1 score, which combines precision and recall in one number. He calculates it with recall rounded to 66.67%.",
+    "The current model replaced an earlier version, a single decision tree that had been allowed to grow very deep. That tree had an error rate of 2% on the training data and 15% on the validation data. The head of technology asks what went wrong with it and whether a small change could have saved it."
    ],
    "tables": [
     {
      "title": "Results on 1,000 payments",
      "head": [
-      "",
+      "Model's decision",
       "Really fraud",
       "Really honest"
      ],
@@ -211,7 +263,7 @@
     {
      "c": "Precision",
      "note": "QM-BD9",
-     "q": "What is the model's precision?",
+     "q": "The model's precision is *closest* to:",
      "choices": [
       "67%",
       "80%",
@@ -227,7 +279,7 @@
     {
      "c": "F1 score",
      "note": "QM-BD10",
-     "q": "What is the F1 score?",
+     "q": "The model's F1 score is *closest* to:",
      "choices": [
       "0.36",
       "0.53",
@@ -243,7 +295,7 @@
     {
      "c": "Choosing a metric",
      "note": "QM-BD9",
-     "q": "Which measure should the bank focus on?",
+     "q": "Given the costs described by the head of risk, which measure should the bank focus on?",
      "choices": [
       "Precision",
       "Accuracy",
@@ -259,7 +311,7 @@
     {
      "c": "Overfitting",
      "note": "QM-BD13",
-     "q": "What was wrong with the earlier version, and what would help?",
+     "q": "Which statement about the earlier version is *most* accurate?",
      "choices": [
       "It overfit, and limiting the tree's depth would help",
       "It overfit, and a deeper tree would help",
@@ -279,16 +331,22 @@
    "topic": "quant",
    "title": "Will the borrower default?",
    "text": [
-    "Credit analyst Ada Lindqvist uses logistic regression to estimate whether a small company will default within a year. The log odds of default equal −2.0 + 0.8 × the company's debt-to-cash-flow ratio.",
-    "For a company with a ratio of 1.5, the log odds are −0.8, which means odds of 0.4493. The number e raised to 0.8 is 2.2255.",
-    "Lindqvist then adds two more variables. The log likelihood improves from −120 to −114. The 5% critical value of chi-square with 2 degrees of freedom is 5.99.",
-    "Finally, she wants to include which of four regions a company is in."
+    "Ada Lindqvist is a credit analyst at a lender to small companies. She uses logistic regression to estimate whether a borrower will default within a year. Her data cover 800 loans, of which 96 defaulted.",
+    "## First model",
+    "The first model has one independent variable, the borrower's ratio of debt to cash flow:",
+    "log odds of default = −2.0 + 0.8 × ratio",
+    "Lindqvist applies the model to Tolland Tiles, which has a ratio of 1.5. The log odds are −0.8. To save her readers time, she adds the values in Exhibit 1 to her report.",
+    "[1]",
+    "## Second model",
+    "Lindqvist then adds two more variables: the borrower's age in years and its profit margin. The log likelihood improves from −120 for the first model to −114 for the second. The 5% critical value of the chi-square distribution with 2 degrees of freedom is 5.99. A colleague doubts that the improvement is real, since \"the number is still negative.\"",
+    "## Next step",
+    "The lender works in four regions: North, South, East and West. Lindqvist thinks that default rates differ between regions for reasons that her variables do not capture. She plans to add the region to the model, which will keep its intercept. The colleague suggests a single variable that takes the values 1, 2, 3 and 4."
    ],
    "questions": [
     {
      "c": "Probability from log odds",
      "note": "QM-EX8",
-     "q": "What is the probability of default for the company?",
+     "q": "The probability that Tolland Tiles defaults within a year is *closest* to:",
      "choices": [
       "31%",
       "45%",
@@ -304,7 +362,7 @@
     {
      "c": "Reading a logistic slope",
      "note": "QM-EX9",
-     "q": "If the ratio rises by 1, what happens?",
+     "q": "If a borrower's ratio of debt to cash flow rises by 1, the model predicts that:",
      "choices": [
       "The odds of default rise by 0.8",
       "The probability of default rises by 80 percentage points",
@@ -320,7 +378,7 @@
     {
      "c": "Likelihood ratio test",
      "note": "QM-EX10",
-     "q": "Do the two extra variables improve the model?",
+     "q": "Do the two extra variables in the second model improve its fit at the 5% level?",
      "choices": [
       "No, because the log likelihood is still negative",
       "Yes, because the test statistic is 12.0",
@@ -336,7 +394,7 @@
     {
      "c": "Dummy variables",
      "note": "QM-EX5",
-     "q": "How many region variables should Lindqvist add?",
+     "q": "To include the region, the number of variables that Lindqvist should add is:",
      "choices": [
       "Four",
       "One, coded from 1 to 4",
@@ -349,6 +407,29 @@
       "Use one fewer than the number of groups. The one left out is the base for comparison."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Values of the exponential function",
+     "head": [
+      "x",
+      "e raised to x"
+     ],
+     "rows": [
+      [
+       "−2.0",
+       "0.1353"
+      ],
+      [
+       "−0.8",
+       "0.4493"
+      ],
+      [
+       "0.8",
+       "2.2255"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -356,18 +437,22 @@
    "topic": "quant",
    "title": "Checking a model of rents",
    "text": [
-    "Researcher Ilse Kaplan models monthly office rent per square foot from building age (in years), distance from a train station (in miles) and number of floors. The estimated equation is: rent = 40 − 0.50 × age − 3.0 × distance + 0.20 × floors. The slope on floors isn't significant.",
-    "A plot of the residuals against predicted rent opens out like a fan.",
-    "A second version adds two more variables. The table compares the two.",
-    "Kaplan also pools data from before and after a law that capped rents."
+    "Ilse Kaplan works for a property fund. She is building a model of monthly office rent, in dollars per square foot, from a sample of 150 buildings in one city.",
+    "Her first version has three independent variables: the building's age in years, its distance from the nearest train station in miles, and its number of floors. The estimated equation is:",
+    "rent = 40 − 0.50 × age − 3.0 × distance + 0.20 × floors",
+    "The slopes on age and distance are significant at the 5% level. The slope on floors is not. Kaplan wants to use the equation to predict the rent of a building that the fund may buy. It is 10 years old, has 20 floors and stands 2 miles from a station.",
+    "Kaplan then plots the residuals against predicted rent. The points are close together at low rents and spread out steadily as predicted rent rises, like an opening fan. The cloud shows no bend.",
+    "Next, she builds a second version, which adds the number of parking spaces and the size of the lobby. Exhibit 1 compares the two.",
+    "[1]",
+    "Finally, a colleague reminds Kaplan where the sample came from. About half of the rents were recorded before the city passed a law that capped yearly rent increases, and the rest were recorded after it. Kaplan had pooled them to get a larger sample."
    ],
    "tables": [
     {
-     "title": "Two versions",
+     "title": "Two versions of the rent model",
      "head": [
       "Measure",
-      "First",
-      "Second"
+      "First version",
+      "Second version"
      ],
      "rows": [
       [
@@ -392,7 +477,7 @@
     {
      "c": "Predicted value",
      "note": "QM-RB4",
-     "q": "What rent does the model predict for a 10-year-old, 20-floor building 2 miles from a station?",
+     "q": "The monthly rent per square foot predicted for the building that the fund may buy is *closest* to:",
      "choices": [
       "$29.00",
       "$33.00",
@@ -408,7 +493,7 @@
     {
      "c": "Residual plots",
      "note": "QM-RB3",
-     "q": "What does the fan shape suggest?",
+     "q": "The pattern in the residual plot *most likely* suggests that:",
      "choices": [
       "The error variance isn't constant",
       "The errors aren't normally distributed",
@@ -424,7 +509,7 @@
     {
      "c": "AIC and BIC",
      "note": "QM-FT3",
-     "q": "Which version should Kaplan prefer?",
+     "q": "Based on Exhibit 1, which version should Kaplan *most likely* prefer?",
      "choices": [
       "The second, because its AIC and BIC are higher",
       "The second, because its R-squared is higher",
@@ -440,7 +525,7 @@
     {
      "c": "Pooling across regimes",
      "note": "QM-MS3",
-     "q": "What should worry Kaplan about her sample?",
+     "q": "The *most likely* concern about Kaplan's pooled sample is that:",
      "choices": [
       "A longer sample always makes estimates less precise",
       "The law makes the X variables perfectly correlated",
@@ -460,16 +545,21 @@
    "topic": "quant",
    "title": "Outliers and yes-or-no questions",
    "text": [
-    "Analyst Bo Lindahl studies 60 companies with four variables. One company, Orbix, has a studentized residual of 3.4. The critical value is 2.0. Its Cook's distance is 1.3.",
-    "He adds two dummy terms for companies based abroad: one on its own, and one multiplied by company size.",
-    "Lindahl then models whether a company will be bought within a year.",
-    "In a time series of monthly orders, he fits a straight-line trend. Its errors are strongly correlated from month to month."
+    "Bo Lindahl studies what drives the value of technology companies. His sample has 60 companies, and his regression has four independent variables, one of which is company size.",
+    "## One unusual company",
+    "Lindahl checks for observations that may distort the results. One company, Orbix, stands out. Its diagnostics are in Exhibit 1. For the studentized residual, he uses a critical value of 2.0. Orbix's figures have been checked against its annual report and are correct.",
+    "[1]",
+    "## Companies based abroad",
+    "Lindahl suspects that investors treat foreign companies differently. He adds two terms to the regression. The first is a dummy variable equal to 1 for companies based abroad and 0 for the others. The second is that dummy multiplied by company size.",
+    "## Two other projects",
+    "A colleague asks Lindahl for help with two separate models. The first should estimate whether a company will be bought within a year, using data on past takeovers.",
+    "The second is a model of monthly orders at a parts supplier. Orders have grown by about the same amount each month, so the colleague fitted a straight-line trend. The fit looks good, but the errors are strongly correlated from one month to the next. The colleague wonders whether this matters when the trend is so clear."
    ],
    "questions": [
     {
      "c": "Studentized residuals",
      "note": "QM-EX3",
-     "q": "What does Orbix's studentized residual show?",
+     "q": "Orbix's studentized residual *most likely* indicates that:",
      "choices": [
       "Its X values are extreme",
       "Its Y value is an outlier",
@@ -485,7 +575,7 @@
     {
      "c": "Cook's distance",
      "note": "QM-EX4",
-     "q": "What does its Cook's distance suggest?",
+     "q": "Based on Orbix's Cook's distance, Lindahl should *most likely* conclude that:",
      "choices": [
       "Leaving Orbix out would change the results a good deal",
       "Orbix must be deleted",
@@ -501,7 +591,7 @@
     {
      "c": "Slope dummies",
      "note": "QM-EX6",
-     "q": "What does the second dummy term let the model do?",
+     "q": "The second term that Lindahl adds allows the model to:",
      "choices": [
       "Give foreign companies a different intercept only",
       "Drop foreign companies from the sample",
@@ -517,7 +607,7 @@
     {
      "c": "Trend models with correlated errors",
      "note": "QM-TS3",
-     "q": "What should Lindahl do about the orders model?",
+     "q": "For the monthly orders, the colleague should *most likely*:",
      "choices": [
       "Try an autoregressive model",
       "Switch to logistic regression",
@@ -530,6 +620,29 @@
       "Growth doesn't cure the correlated errors."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Diagnostics for Orbix",
+     "head": [
+      "Measure",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Leverage",
+       "0.09"
+      ],
+      [
+       "Studentized residual",
+       "3.4"
+      ],
+      [
+       "Cook's distance",
+       "1.3"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -537,16 +650,21 @@
    "topic": "quant",
    "title": "Preparing messy data",
    "text": [
-    "Data analyst Farah Nasser prepares data on 2,000 loans. Incomes run from $20,000 to $220,000, with a mean of $70,000 and a standard deviation of $25,000. A few incomes are typing errors, and one loan appears twice.",
-    "She wants to scale income so that all values lie between 0 and 1.",
-    "Nasser also has 1,000 notes written by loan officers. The word \"overdue\" makes up 2% of the words in one note and appears in 10 of the notes. She uses base-10 logarithms, and the log of 100 is 2.",
-    "She splits the loans into three samples and tries out several settings for a classification tree."
+    "Farah Nasser is preparing data on 2,000 personal loans for a machine learning project. The aim is to predict which loans will be repaid late. The data include figures about each borrower and notes written by loan officers.",
+    "## Borrower income",
+    "Nasser checks the income figures first. One loan appears twice, and she removes the copy. A few incomes turn out to be typing errors, and she corrects them from the original forms. Exhibit 1 describes the cleaned figures.",
+    "[1]",
+    "She then rescales income so that every value lies between 0 and 1. In a separate version of the data, kept for comparison, she leaves the scale alone but replaces every income above the 99th percentile with the income at the 99th percentile.",
+    "## Loan officers' notes",
+    "The data include 1,000 notes. Nasser wants to find words that set one note apart from the others. In the note she uses as a test case, the word \"overdue\" makes up 2% of all the words. It appears in 10 of the 1,000 notes. Her software measures term frequency as a share of the words in the note, and it uses base-10 logarithms for the inverse document frequency. The base-10 logarithm of 100 is 2.",
+    "## Choosing a model",
+    "Nasser splits the loans into training, validation and test samples. She plans to fit a classification tree and needs to choose among several settings for its depth and for the smallest group allowed at a node."
    ],
    "questions": [
     {
      "c": "Normalization",
      "note": "QM-BD4",
-     "q": "What is the scaled value of a $70,000 income?",
+     "q": "After rescaling to between 0 and 1, an income of $70,000 is *closest* to:",
      "choices": [
       "0.00",
       "0.25",
@@ -562,7 +680,7 @@
     {
      "c": "TF-IDF",
      "note": "QM-BD7",
-     "q": "What is the TF-IDF of \"overdue\" in that note?",
+     "q": "The TF-IDF value of \"overdue\" in the test note is *closest* to:",
      "choices": [
       "0.02",
       "0.04",
@@ -578,7 +696,7 @@
     {
      "c": "Handling extreme values",
      "note": "QM-BD3",
-     "q": "Nasser replaces incomes above the 99th percentile with the 99th percentile value. What is this called?",
+     "q": "The change that Nasser makes to incomes above the 99th percentile is *best* described as:",
      "choices": [
       "Winsorizing",
       "Trimming",
@@ -594,7 +712,7 @@
     {
      "c": "Three samples",
      "note": "QM-ML3",
-     "q": "Which sample should Nasser use to choose among the tree's settings?",
+     "q": "To choose among the settings for the tree, Nasser should use:",
      "choices": [
       "The training sample",
       "The test sample",
@@ -605,6 +723,33 @@
       "The model learns from it, so it would favor settings that overfit.",
       "It is for one final check. Tuning on it would spoil that.",
       "Settings are tuned on it, which keeps the final check honest."
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "title": "Yearly income of borrowers",
+     "head": [
+      "Measure",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Lowest",
+       "$20,000"
+      ],
+      [
+       "Mean",
+       "$70,000"
+      ],
+      [
+       "Highest",
+       "$220,000"
+      ],
+      [
+       "Standard deviation",
+       "$25,000"
+      ]
      ]
     }
    ]

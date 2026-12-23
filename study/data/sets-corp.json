@@ -6,8 +6,11 @@
    "topic": "corp",
    "title": "Tessaly borrows to buy back shares",
    "text": [
-    "Tessaly Tools plans to borrow $240 million and spend all of it on its own shares at the market price of $40. The loan costs 6% before tax, and Tessaly's tax rate is 25%.",
-    "The finance chief tells the board: \"Earnings per share will go up, so the plan creates value.\" A director asks for the numbers behind the claim."
+    "Tessaly Tools makes hand tools sold through hardware stores. Sales have grown slowly for five years, and the board has decided that the company has more cash flow than good projects. It has asked the finance chief, Orla Brandt, for a plan to return money to shareholders.",
+    "Brandt proposes to borrow $240 million and spend all of it on Tessaly's own shares at the current market price of $40. The loan would cost 6% a year before tax. Tessaly's tax rate is 25%. The purchase would be made in one step at the start of the year, and Brandt expects net income before the new interest to stay at its present level. The dividend of $1.00 a share, already paid this year, would not change.",
+    "[1]",
+    "Brandt tells the board, \"Earnings per share will go up, so the plan creates value.\" One director, Piet Lasker, asks for the numbers behind the claim. He notes that book value per share will also change, and that some of Tessaly's loan agreements refer to it.",
+    "Lasker also asks whether Tessaly can afford the plan. He measures this with an FCFE coverage ratio, which compares free cash flow to equity with all the cash paid to shareholders in the year, through dividends and buybacks. He uses free cash flow to equity before the new borrowing."
    ],
    "tables": [
     {
@@ -30,11 +33,15 @@
        "$1,500 million"
       ],
       [
+       "Market price per share",
+       "$40"
+      ],
+      [
        "Free cash flow to equity",
        "$150 million"
       ],
       [
-       "Dividends this year",
+       "Dividends paid this year",
        "$60 million"
       ]
      ]
@@ -44,7 +51,7 @@
     {
      "c": "EPS after a repurchase",
      "note": "CORP-DV17",
-     "q": "What is earnings per share after the plan?",
+     "q": "If the plan goes ahead, Tessaly's earnings per share will be *closest* to:",
      "choices": [
       "$1.96",
       "$2.02",
@@ -60,7 +67,7 @@
     {
      "c": "Book value after a repurchase",
      "note": "CORP-DV19",
-     "q": "What is book value per share after the plan?",
+     "q": "If the plan goes ahead, Tessaly's book value per share will be *closest* to:",
      "choices": [
       "$23.33",
       "$25.00",
@@ -76,7 +83,7 @@
     {
      "c": "Why EPS changes",
      "note": "CORP-DV18",
-     "q": "Which best explains the change in earnings per share?",
+     "q": "The change in Tessaly's earnings per share is *best* explained by the fact that:",
      "choices": [
       "The plan creates value for shareholders",
       "The market price is above book value per share",
@@ -92,7 +99,7 @@
     {
      "c": "FCFE coverage",
      "note": "CORP-DV22",
-     "q": "What is this year's FCFE coverage ratio, including the buyback?",
+     "q": "Using Lasker's measure and including the buyback, the FCFE coverage ratio for this year is *closest* to:",
      "choices": [
       "0.50",
       "0.63",
@@ -112,14 +119,19 @@
    "topic": "corp",
    "title": "A discount rate for Linden",
    "text": [
-    "Linden Glass is a private company. Adviser Rosa Klein estimates its cost of equity from a listed peer with a beta of 1.20, a debt-to-equity ratio of 0.50 and a tax rate of 25%. Linden has the same tax rate and a debt-to-equity ratio of 0.80.",
-    "The risk-free rate is 4% and the equity risk premium is 5%. Klein adds 2% for size and 1% for risks specific to Linden.",
-    "A partner prefers a forward-looking premium for the whole market. His forecasts are in the table.",
-    "Linden may also buy a factory in a riskier country. That country's bonds yield 3% more than safe bonds. Its stocks have a volatility of 24% and its bonds 16%."
+    "Rosa Klein advises the owners of Linden Glass, a private maker of specialty bottles. The owners may sell part of the company next year, and Klein needs a cost of equity to value it.",
+    "## Starting from a listed peer",
+    "Klein picks one listed peer with a similar business. Its beta is 1.20, its debt-to-equity ratio is 0.50 and its tax rate is 25%. Linden has the same tax rate and a debt-to-equity ratio of 0.80. Klein assumes that the debt of both companies has a beta of zero, and she adjusts for tax when removing and adding debt.",
+    "The risk-free rate is 4%. Klein uses an equity risk premium of 5%, based on long-run history. Because Linden is small, she adds 2% for size. She adds another 1% for risks specific to Linden, which depends on two customers for most of its sales.",
+    "## A forward-looking view",
+    "Klein's partner, Anton Wirth, thinks that history overstates the premium. He prefers to build an expected return for the whole market from the forecasts in Exhibit 1, and then subtract the risk-free rate.",
+    "[1]",
+    "## A factory abroad",
+    "Linden may also buy a factory in a riskier country. That country's government bonds yield 3% more than bonds of the same maturity from a safe country. Its stock market has a yearly volatility of 24%, and its bond market has a volatility of 16%. Klein plans to scale the bond spread by relative volatility to estimate a country risk premium."
    ],
    "tables": [
     {
-     "title": "The partner's market forecasts",
+     "title": "Wirth's market forecasts",
      "head": [
       "Item",
       "Yearly rate"
@@ -152,7 +164,7 @@
     {
      "c": "Beta for a private company",
      "note": "CORP-CC17",
-     "q": "What beta should Klein use for Linden?",
+     "q": "The beta that Klein should use for Linden is *closest* to:",
      "choices": [
       "0.87",
       "1.40",
@@ -168,7 +180,7 @@
     {
      "c": "Expanded CAPM",
      "note": "CORP-CC18",
-     "q": "Using a beta of 1.40, what is Linden's cost of equity from the expanded CAPM?",
+     "q": "Using a beta of 1.40 and the expanded CAPM, Linden's cost of equity is *closest* to:",
      "choices": [
       "11.0%",
       "12.0%",
@@ -184,7 +196,7 @@
     {
      "c": "Grinold-Kroner",
      "note": "CORP-CC10",
-     "q": "What equity risk premium do the partner's forecasts imply?",
+     "q": "The equity risk premium implied by the forecasts in Exhibit 1 is *closest* to:",
      "choices": [
       "2.0%",
       "3.0%",
@@ -200,7 +212,7 @@
     {
      "c": "Country risk premium",
      "note": "CORP-CC19",
-     "q": "Scaling the bond spread by relative volatility, what is the country risk premium?",
+     "q": "The country risk premium that Klein should estimate for the factory is *closest* to:",
      "choices": [
       "2.0%",
       "3.0%",
@@ -220,19 +232,30 @@
    "topic": "corp",
    "title": "Breaking up Fenwick Group",
    "text": [
-    "Fenwick Group has two units. Labs grows steadily. Printing is shrinking, and the two share few customers. An activist wants Printing gone.",
-    "One plan is to sell Printing for $300 million in cash and use all of it to repay debt, which costs 7% before tax. The tax rate is 25%. Printing earns $30 million a year after tax.",
-    "Another plan is to give Fenwick's shareholders shares in Printing as a separate company."
+    "Fenwick Group has two units. Labs sells testing equipment to hospitals and grows steadily. Printing makes brochures and labels, and its sales have fallen for six years. The two units share few customers and no factories. An activist fund, Ironvale Partners, has bought 4% of Fenwick and wants Printing gone.",
+    "Lucia Ferrand, an analyst at Ironvale, collects the figures in Exhibits 1 and 2. She values each unit with the average multiple of listed companies in the same business. Head office costs are already included in each unit's EBITDA.",
+    "[1]",
+    "[2]",
+    "Ferrand defines the conglomerate discount as the value of Fenwick's equity from the sum of its parts, less the market value of its equity.",
+    "Fenwick's board is considering two plans.",
+    "- Plan 1: Sell Printing to a competitor for $300 million in cash and use all of it to repay debt. The debt costs 7% before tax. The tax rate is 25%. Printing earns $30 million a year after tax, before any group interest, and the sale itself would create no tax.",
+    "- Plan 2: Give Fenwick's shareholders shares in Printing, in proportion to their holdings, so that it becomes a separate listed company.",
+    "Fenwick's chief executive prefers Plan 1. Several long-standing shareholders have told the board they think Printing is worth more than $300 million."
    ],
    "tables": [
     {
-     "title": "Fenwick Group, $ millions",
+     "title": "Fenwick's units, $ millions",
      "head": [
       "Item",
       "Labs",
       "Printing"
      ],
      "rows": [
+      [
+       "Sales",
+       "520",
+       "410"
+      ],
       [
        "EBITDA",
        "100",
@@ -246,7 +269,7 @@
      ]
     },
     {
-     "title": "Group totals, $ millions",
+     "title": "Fenwick Group, $ millions",
      "head": [
       "Item",
       "Amount"
@@ -267,7 +290,7 @@
     {
      "c": "Conglomerate discount",
      "note": "CORP-CR11",
-     "q": "What is Fenwick's conglomerate discount?",
+     "q": "Based on Exhibits 1 and 2, Fenwick's conglomerate discount is *closest* to:",
      "choices": [
       "$80 million",
       "$140 million",
@@ -283,7 +306,7 @@
     {
      "c": "Leverage after a sale",
      "note": "CORP-CR14",
-     "q": "What is net debt to EBITDA after the sale?",
+     "q": "Under Plan 1, Fenwick's ratio of net debt to EBITDA after the sale is *closest* to:",
      "choices": [
       "1.1",
       "1.8",
@@ -299,7 +322,7 @@
     {
      "c": "Income after selling a unit",
      "note": "CORP-CR16",
-     "q": "How does the sale change Fenwick's yearly net income?",
+     "q": "How will Plan 1 *most likely* change Fenwick's yearly net income?",
      "choices": [
       "It falls by $14.25 million",
       "It falls by $9.00 million",
@@ -315,7 +338,7 @@
     {
      "c": "Spin-off or sale",
      "note": "CORP-CR2",
-     "q": "What does the second plan offer that the first doesn't?",
+     "q": "Compared with Plan 1, an advantage of Plan 2 is *most likely* that:",
      "choices": [
       "Fenwick raises cash to repay debt",
       "Fenwick keeps control of Printing",
@@ -335,15 +358,20 @@
    "topic": "corp",
    "title": "Who controls Santoro?",
    "text": [
-    "The Santoro family owns 51% of Santoro Holding, a company with no other business. Santoro Holding owns 51% of Santoro Cement, which is listed. Outside investors own the rest of each.",
-    "Santoro Cement buys its limestone from a quarry the family owns outright. The annual report mentions the contract but not the price.",
-    "Analyst Kofi Mensah is valuing Santoro Cement. A new carbon tax is likely, and he has cut his cash flow forecasts to include it. His manager suggests also raising the discount rate for the same tax."
+    "Kofi Mensah is an equity analyst who has been asked to value Santoro Cement, a listed company in southern Europe.",
+    "## Ownership",
+    "The Santoro family owns 51% of Santoro Holding, a company with no other business. Santoro Holding in turn owns 51% of Santoro Cement. Outside investors own the rest of each company. Every share carries one vote, and decisions need a simple majority. Three of the nine directors of Santoro Cement are family members, and three are independent.",
+    "A consultant's report on the company says, \"The main thing to watch is whether managers are working for themselves instead of the owners.\" Mensah is not sure that this is the right concern for a company with this kind of ownership.",
+    "## The limestone contract",
+    "Santoro Cement buys all its limestone from a quarry that the family owns outright. The contract was renewed last year for five years. The annual report mentions the contract but not the price. The quarry is reported to be very profitable. Two other quarries operate within 40 kilometers of the plant.",
+    "## A carbon tax",
+    "A new tax on carbon emissions is likely to start in two years. Cement production releases large amounts of carbon, and Mensah has cut his cash flow forecasts to include the expected tax. His manager reads the draft and writes, \"Climate policy is a serious risk here. Please also add 1% to the discount rate for the carbon tax.\" The tax is the only climate item that either of them has raised."
    ],
    "questions": [
     {
      "c": "Pyramid ownership",
      "note": "CORP-EG2",
-     "q": "What share of Santoro Cement's profit belongs to the family through its holding, and does it control the company?",
+     "q": "What is the family's economic interest in Santoro Cement, and does the family *most likely* have control?",
      "choices": [
       "26%, and it has control",
       "26%, and it doesn't have control",
@@ -359,11 +387,11 @@
     {
      "c": "Ownership and conflict",
      "note": "CORP-EG1",
-     "q": "What is the main governance conflict at Santoro Cement?",
+     "q": "Given its ownership, the main governance conflict at Santoro Cement is *most likely* between:",
      "choices": [
-      "Managers against shareholders",
-      "Shareholders against the board's independent directors",
-      "The family against minority shareholders"
+      "Managers and shareholders",
+      "Shareholders and the board's independent directors",
+      "The family and minority shareholders"
      ],
      "answer": 2,
      "why": [
@@ -375,7 +403,7 @@
     {
      "c": "Related-party deals",
      "note": "CORP-EG5",
-     "q": "What should Mensah look for first in the limestone contract?",
+     "q": "When assessing the limestone contract, Mensah should *first* find out:",
      "choices": [
       "Whether independent directors reviewed the price",
       "Whether the contract is longer than one year",
@@ -391,7 +419,7 @@
     {
      "c": "Double counting ESG",
      "note": "CORP-EG10",
-     "q": "What should Mensah do about his manager's suggestion?",
+     "q": "The *most* appropriate response to the manager's suggestion is to:",
      "choices": [
       "Drop the cash flow change and leave out the tax",
       "Raise the discount rate, since carbon tax is a real risk",
@@ -411,16 +439,18 @@
    "topic": "corp",
    "title": "How Ravelin returns cash",
    "text": [
-    "Ravelin Corp. has $900 million of assets, including $200 million of cash. It has $300 million of debt and no other liabilities. The board has $60 million to pay out and is choosing between a cash dividend and a stock dividend.",
-    "Ravelin earns $5.00 a share. Its payout ratio under a constant payout policy would be 30%.",
-    "A director says: \"In a world with no taxes or costs, this choice would matter a great deal to our share price.\"",
-    "If it buys back shares instead, Ravelin will name a price range, collect offers, and pay every seller the lowest price that fills the order."
+    "Ravelin Corp. makes parts for elevators. The board has $60 million to return to shareholders this quarter and is meeting to decide how. Adviser Simone Aubry has prepared the figures in Exhibit 1.",
+    "[1]",
+    "The first item is the form of the payout. One group of directors wants a cash dividend of $60 million. Another prefers a stock dividend, to keep the cash for a possible acquisition. Aubry points out that the two have different effects on the balance sheet.",
+    "The second item is policy for future years. Ravelin has never had a formal policy. Aubry suggests a constant payout ratio of 30%. The chief executive warns that Ravelin's customers are builders and that earnings could fall 40% next year.",
+    "During the discussion a director says, \"In a world with no taxes or costs, this choice would matter a great deal to our share price.\" Aubry answers with the argument made by Miller and Modigliani.",
+    "The last item is a share repurchase, in case the board prefers it to a dividend. Under the draft plan, Ravelin would name a price range of $58 to $64 and collect offers from shareholders who want to sell. It would then pay every accepted seller the same price: the lowest one at which it can buy the number of shares it wants. The offer would stay open for four weeks."
    ],
    "questions": [
     {
      "c": "Dividends and leverage",
      "note": "CORP-DV2",
-     "q": "What is debt to equity after a $60 million cash dividend?",
+     "q": "If Ravelin pays the $60 million cash dividend, its debt-to-equity ratio will be *closest* to:",
      "choices": [
       "0.45",
       "0.50",
@@ -436,7 +466,7 @@
     {
      "c": "Constant payout policy",
      "note": "CORP-DV14",
-     "q": "If earnings fall 40% next year, what is the dividend under a constant payout policy?",
+     "q": "Under Aubry's suggested policy, if earnings fall as the chief executive warns, next year's dividend per share will be *closest* to:",
      "choices": [
       "$0.60",
       "$0.90",
@@ -452,7 +482,7 @@
     {
      "c": "Dividend irrelevance",
      "note": "CORP-DV3",
-     "q": "How would Miller and Modigliani answer the director?",
+     "q": "How would Miller and Modigliani *most likely* respond to the director's statement?",
      "choices": [
       "The choice wouldn't change value",
       "A lower dividend would raise value",
@@ -468,7 +498,7 @@
     {
      "c": "Repurchase methods",
      "note": "CORP-DV16",
-     "q": "What kind of repurchase is Ravelin planning?",
+     "q": "The repurchase method described in the draft plan is *best* described as:",
      "choices": [
       "A fixed-price tender offer",
       "An open market repurchase",
@@ -481,6 +511,41 @@
       "Sellers offer within a range, and all of them get the clearing price."
      ]
     }
+   ],
+   "tables": [
+    {
+     "title": "Ravelin before any payout",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Total assets",
+       "$900 million"
+      ],
+      [
+       "Cash, included in total assets",
+       "$200 million"
+      ],
+      [
+       "Debt",
+       "$300 million"
+      ],
+      [
+       "Other liabilities",
+       "None"
+      ],
+      [
+       "Earnings per share",
+       "$5.00"
+      ],
+      [
+       "Shares outstanding",
+       "40 million"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -488,14 +553,20 @@
    "topic": "corp",
    "title": "What Pemberton pays for money",
    "text": [
-    "Analyst Yusuf Demir estimates the cost of capital for Pemberton Foods, a listed company. Its bonds rarely trade. Bonds from similar companies, with the same rating and coupon, yield 5.0% at four years and 5.8% at eight years. Pemberton's bond has six years left.",
-    "The tax rate is 25%. Pemberton's target is 30% debt and 70% equity.",
-    "For the cost of equity, Demir uses a three-factor model with the figures in the table. The risk-free rate is 3.5%.",
-    "Demir's manager wants to use the average stock return of the past 50 years, from an index of companies that are still listed today."
+    "Yusuf Demir is estimating the cost of capital for Pemberton Foods, a listed maker of frozen meals. The estimate will be used to judge a new plant that carries about the same risk as the rest of the company.",
+    "## Cost of debt",
+    "Pemberton has one bond, with six years to maturity. It rarely trades, and the last recorded price is seven months old. Demir therefore looks at bonds from similar companies with the same rating and coupon. They yield 5.0% at four years and 5.8% at eight years. He uses linear interpolation. The bond's coupon rate is 4.6%.",
+    "## Cost of equity",
+    "Demir uses a three-factor model with the figures in Exhibit 1. The risk-free rate is 3.5%.",
+    "[1]",
+    "## Weights and tax",
+    "Pemberton's debt is now 38% of its capital, because it borrowed for a purchase last year. Management plans to return to its target of 30% debt and 70% equity within a year, and Demir uses the target. The tax rate is 25%.",
+    "## The manager's idea",
+    "Demir's manager would rather base the market premium on history. The manager has found an index that gives the average stock return over the past 50 years. It was built last year from companies that are still listed today, and their returns were then traced back. \"Fifty years is long enough to trust,\" the manager says."
    ],
    "tables": [
     {
-     "title": "Fama-French factors",
+     "title": "Fama-French factors for Pemberton",
      "head": [
       "Factor",
       "Beta",
@@ -524,7 +595,7 @@
     {
      "c": "Matrix pricing",
      "note": "CORP-CC5",
-     "q": "What yield does matrix pricing give for Pemberton's bond?",
+     "q": "Using matrix pricing, the yield on Pemberton's bond is *closest* to:",
      "choices": [
       "5.0%",
       "5.4%",
@@ -540,7 +611,7 @@
     {
      "c": "Fama-French cost of equity",
      "note": "CORP-CC16",
-     "q": "What cost of equity does the model give?",
+     "q": "Based on Exhibit 1, Pemberton's cost of equity is *closest* to:",
      "choices": [
       "6.8%",
       "8.0%",
@@ -556,7 +627,7 @@
     {
      "c": "After-tax WACC",
      "note": "CORP-CC4",
-     "q": "What is Pemberton's weighted average cost of capital?",
+     "q": "Pemberton's weighted average cost of capital at its target weights is *closest* to:",
      "choices": [
       "5.9%",
       "8.4%",
@@ -572,7 +643,7 @@
     {
      "c": "Bias in the historical premium",
      "note": "CORP-CC7",
-     "q": "What is wrong with the manager's index?",
+     "q": "The *most likely* problem with the manager's index is that:",
      "choices": [
       "It overstates past returns",
       "It understates past returns",
@@ -592,16 +663,21 @@
    "topic": "corp",
    "title": "Pressure on Strathmore",
    "text": [
-    "Strathmore Holdings runs hotels and a small software unit. It needs cash but wants to keep control of the software unit. It also owns its headquarters and would like to go on using the building.",
-    "A private equity firm is looking at a different company, Dunbar Cable. Dunbar has steady cash flow, little debt and plenty of equipment.",
-    "Strathmore's founder holds a class of shares with ten votes each. All other shares have one vote.",
-    "An adviser says a deal that adds debt always lowers a company's weighted average cost of capital, because debt is cheaper than equity."
+    "Helena Osei runs a corporate advisory team. Two clients are on her list this week.",
+    "## Strathmore Holdings",
+    "Strathmore runs 22 hotels and a small software unit that sells booking tools to other hotels. Bookings have been weak and the company needs cash within six months. The board has set two conditions.",
+    "- It wants to keep control of the software unit, which it sees as the best part of the group.",
+    "- It wants to go on using its headquarters, a building it owns with no mortgage.",
+    "Strathmore's founder holds a class of shares with ten votes each. All other shares have one vote. The founder has said that any plan that ends the group's control of the software unit will be voted down. A rival booking company has asked whether the unit is for sale.",
+    "## Dunbar Cable",
+    "A private equity firm wants to know whether Dunbar Cable, a listed company, would suit a leveraged buyout. Dunbar provides internet service in small towns under long contracts. Its cash flow has been steady for ten years. It has little debt, owns plenty of equipment that could be pledged to lenders, and pays a modest dividend.",
+    "An adviser to the private equity firm tells Osei, \"A deal that adds debt always lowers a company's weighted average cost of capital, because debt is cheaper than equity.\" The plan he has in mind would take Dunbar's debt from one times EBITDA to seven times. Osei agrees with part of the statement, but not with its conclusion."
    ],
    "questions": [
     {
      "c": "Equity carve-out",
      "note": "CORP-CR3",
-     "q": "What suits the software unit best?",
+     "q": "Which action *best* meets the board's needs for the software unit?",
      "choices": [
       "An equity carve-out",
       "A spin-off",
@@ -617,7 +693,7 @@
     {
      "c": "Sale-leaseback",
      "note": "CORP-CR6",
-     "q": "How can Strathmore raise cash from its headquarters and stay there?",
+     "q": "Which action would *most likely* let Strathmore raise cash from its headquarters and go on using the building?",
      "choices": [
       "Sell it and lease it back",
       "Pay owners a dividend funded by new debt",
@@ -633,7 +709,7 @@
     {
      "c": "Leveraged buyout targets",
      "note": "CORP-CR5",
-     "q": "Why might Dunbar suit a leveraged buyout?",
+     "q": "Dunbar is *most likely* a suitable target for a leveraged buyout because:",
      "choices": [
       "Its shares would become easier to trade",
       "Its steady cash flow can service a lot of new debt",
@@ -649,7 +725,7 @@
     {
      "c": "WACC after a deal",
      "note": "CORP-CR15",
-     "q": "What is wrong with the adviser's claim?",
+     "q": "The *most likely* error in the adviser's statement is that it overlooks that:",
      "choices": [
       "Debt costs more than equity after tax",
       "A deal can't change the cost of capital",

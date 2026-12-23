@@ -169,7 +169,10 @@ CFA Level II study pages, public but not in the main menu (`noindex` until the o
   two independent sources, or derived from ones that are (Ethics has one owner, see its notes). Run `python3 tools/check_study.py` after any
   change: it also recomputes every sum shown in an explanation.
 - Questions: `study/data/sets-<topic>.json` (practice) and `mock-1.json`, `mock-2.json` (22 sets each, never shown in practice until that mock
-  is taken). Every choice has its own reason, with the math. Never move a question between files or change a set's `id`.
+  is taken). Every choice has its own reason, with the math. Never move a question between files or change a set's `id`,
+  or the order of its questions or choices: saved answers are kept by position. Stories are 250 to 400 words with numbered exhibits, and
+  questions use the exam's phrasing (*closest*, *most likely*). The markup and writing rules are in the notes README.
+- The bar with the clock (and, up to 860px, the Story and Questions tabs) stays at the top while a set is open. Each tab keeps its place.
 - Study sources are listed in the notes, not on Under the Hood. No OpenStax: its terms bar AI use.
 - Write everything from scratch. Never copy or closely paraphrase the CFA curriculum, outlines, mocks, prep providers or
   other people's question sets. Never publish anything about what appeared on an actual exam.
