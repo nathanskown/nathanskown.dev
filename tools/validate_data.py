@@ -596,6 +596,7 @@ def main():
         prev = json.loads((DATA / "validation.json").read_text())
     except (OSError, ValueError):
         prev = {}
+    seen = set()   # files this run really checked
     for f in sorted(files):
         rel = f[len("data/"):] if f.startswith("data/") else f
         rule = rule_for(rel)
@@ -615,6 +616,7 @@ def main():
                 c.fails.append(f"check crashed: {e}"[:160])
         if obj is None or rule:
             log["checked"] += 1
+            seen.add(rel)
         log["checks"] += c.n
         if c.fails:
             log["held"].append({"file": rel, "why": c.fails[:5]})
@@ -634,9 +636,15 @@ def main():
         hist = ([{"at": log["at"], "held": log["held"]}] + hist)[:10]
     log["recent"] = hist
     log["lastHeld"] = log["at"] if log["held"] else prev.get("lastHeld")
-    # written when something was held back, and otherwise once a day as a heartbeat, so the log alone never
+    # A hold ends when a newer copy of that file passes. Until then it stays listed, whichever job runs next
+    # (each day's first log starts clean).
+    fresh, new_day = bool(log["held"]), str(prev.get("at", ""))[:10] != log["at"][:10]
+    before = [] if new_day else prev.get("held") or []
+    log["held"] += [h for h in before if h.get("file") not in seen]
+    cleared = any(h.get("file") in seen for h in before)
+    # written when something was held back or cleared, and otherwise once a day as a heartbeat, so the log alone never
     # turns an hour with no real data change into a commit and a redeploy
-    if log["checked"] and (log["held"] or str(prev.get("at", ""))[:10] != log["at"][:10]):
+    if log["checked"] and (fresh or cleared or new_day):
         (DATA / "validation.json").write_text(json.dumps(log, separators=(",", ":")))
     print(f"validated {log['checked']} files, {log['checks']} checks, held back {len(log['held'])}")
     return 0

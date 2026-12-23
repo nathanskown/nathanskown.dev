@@ -2,6 +2,7 @@
 
 Covers secret redaction in error text, the NYSE stale-data clock, the status-file merge driver and job picking.
 """
+import json
 import os
 import sys
 from datetime import datetime, timezone
@@ -448,10 +449,45 @@ def test_pick_grid():
     check(not good and len(bad) >= 2, "bars out of order or missing a report are held back")
 
 
+def test_holds_clear():
+    """A held file leaves the log as soon as a newer copy passes, and another job's run does not wipe it early."""
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    import validate_data as v
+    keep = v.ROOT, v.DATA, v.changed, v.rule_for, sys.argv
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "data").mkdir()
+        try:
+            v.ROOT, v.DATA, sys.argv = root, root / "data", ["validate_data.py"]
+            v.rule_for = lambda rel: lambda d, c: c.ok(d["good"], "bad row")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+
+            def run(**files):
+                for name, good in files.items():
+                    (root / f"data/{name}.json").write_text(json.dumps({"good": good}))
+                v.changed = lambda: [f"data/{n}.json" for n in files]
+                v.main()
+                return json.loads((root / "data/validation.json").read_text())
+            check([h["file"] for h in run(a=False, b=True)["held"]] == ["a.json"], "a bad file is held")
+            check(len(run(b=False)["held"]) == 2, "another job's hold is added, not swapped in")
+            log = run(a=True)
+            check([h["file"] for h in log["held"]] == ["b.json"], "a file that passes again leaves the held list")
+            log = run(b=True)
+            check(log["held"] == [] and len(log["recent"]) == 2 and log["lastHeld"], "all clear, with the history kept")
+            path = root / "data/validation.json"
+            old = path.read_text()
+            run(a=True)
+            check(path.read_text() == old, "a clean run writes nothing new")
+        finally:
+            v.ROOT, v.DATA, v.changed, v.rule_for, sys.argv = keep
+
+
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid):
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear):
         t()
     print("all pipeline tests passed")
