@@ -1,6 +1,22 @@
 {
- "updated": "2026-12-23T05:44:29+00:00",
+ "updated": "2026-12-23T06:12:25+00:00",
  "items": [
+  {
+   "at": "2026-12-23T06:11:39+00:00",
+   "msg": "Load the X list only on request and call the model's output forecasts"
+  },
+  {
+   "at": "2026-12-23T06:11:39+00:00",
+   "msg": "Keep Follow teams in view on phones and tidy small labels"
+  },
+  {
+   "at": "2026-12-23T06:11:39+00:00",
+   "msg": "Rework the IR view, flag pending mergers, and tidy labels, phone layouts and calendars"
+  },
+  {
+   "at": "2026-12-23T06:11:38+00:00",
+   "msg": "Fix movers feed, count turnover once, correct holder styles, back up earnings from SEC"
+  },
   {
    "at": "2026-12-23T05:43:52+00:00",
    "msg": "Bring the animated skyline back to the Markets page"
@@ -18,16 +34,8 @@
    "msg": "Bring the portfolio typography, responsive layouts and interactive line drawings to Light and Dark"
   },
   {
-   "at": "2026-12-23T00:51:17+00:00",
-   "msg": "Publish corrected quote files with the Screener, and let the daily stamp push after midnight UTC"
-  },
-  {
    "at": "2026-12-22T23:32:47+00:00",
    "msg": "Settle share counts, splits and receipt ratios in the nightly build, not the browser"
-  },
-  {
-   "at": "2026-12-22T22:20:36+00:00",
-   "msg": "Redrawn: clearer looks 3 and 4 (round 7 art)"
   },
   {
    "at": "2026-12-22T22:18:39+00:00",
@@ -38,16 +46,8 @@
    "msg": "Align traded share units, flag incomplete filings and calendars, and address launch review usability issues"
   },
   {
-   "at": "2026-12-22T21:06:12+00:00",
-   "msg": "Retry missing earnings dates, clarify outages, align Games cards and update Worker expectations"
-  },
-  {
    "at": "2026-12-22T20:29:36+00:00",
-   "msg": "Fix wrong and missing data found in the site review (#241)"
-  },
-  {
-   "at": "2026-12-22T20:24:19+00:00",
-   "msg": "Redrawn: playtest fixes for help text, archive link, captions and windows"
+   "msg": "Fix wrong and missing data found in the site review"
   },
   {
    "at": "2026-12-22T18:18:04+00:00",
@@ -55,19 +55,11 @@
   },
   {
    "at": "2026-12-22T18:14:11+00:00",
-   "msg": "Dingers round 29: load Career on demand and finish the audit list"
-  },
-  {
-   "at": "2026-12-22T18:14:11+00:00",
    "msg": "Dingers: don't repeat the series name on the October game card"
   },
   {
-   "at": "2026-12-22T18:14:11+00:00",
-   "msg": "Dingers round 28: whole-game audit fixes and graphics"
-  },
-  {
    "at": "2026-12-22T18:01:13+00:00",
-   "msg": "Redesign: portfolio homepage with Light, Dark and Classic Terminal modes (#239)"
+   "msg": "Redesign: portfolio homepage with Light, Dark and Classic Terminal modes"
   },
   {
    "at": "2026-12-22T17:59:31+00:00",
@@ -80,6 +72,14 @@
   {
    "at": "2026-12-22T17:52:42+00:00",
    "msg": "Sports: collect sportsbook lines for postseason games too (bowls, playoffs)"
+  },
+  {
+   "at": "2026-12-22T17:14:35+00:00",
+   "msg": "Repair portfolio contrast, theme navigation, responsive charts and IR printing"
+  },
+  {
+   "at": "2026-12-22T16:04:29+00:00",
+   "msg": "Improve keyboard paths, motion controls, table navigation and responsive contrast across portfolio views"
   }
  ]
 }
