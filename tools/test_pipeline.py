@@ -328,6 +328,32 @@ def test_industry_peers():
     check(o.pretty_manager("IEQ CAPITAL, LLC") == "IEQ Capital, LLC" and o.pretty_manager("FIL LTD") == "FIL Ltd.", "investor acronyms keep their capitals")
 
 
+def test_earnings_relay():
+    """When Nasdaq doesn't answer the runner, the same calendar day comes through the site's Worker relay."""
+    from unittest.mock import patch
+    from pipeline import src_misc
+    row = {"symbol": "PAYX", "name": "Paychex", "time": "time-pre-market", "marketCap": "$45,000,000,000", "epsForecast": "$1.22"}
+    asked = []
+
+    def reply(url, params=None, **kw):
+        asked.append(url)
+        if "api.nasdaq.com" in url:
+            raise RuntimeError("ReadTimeout")
+        return {"data": {"asOf": "Tue, Dec 22, 2026", "rows": [row]}, "status": {"rCode": 200}}
+    with patch.object(src_misc, "get", reply):
+        out = src_misc.earnings_day("2026-12-22")
+    check(len(asked) == 2 and asked[1] == src_misc.EARNINGS_RELAY and out[0]["sym"] == "PAYX" and out[0]["when"] == "BMO", "a timed-out day is read through the relay")
+
+    def both_down(url, params=None, **kw):
+        raise RuntimeError("ReadTimeout" if "nasdaq" in url else "relay 503")
+    with patch.object(src_misc, "get", both_down):
+        try:
+            src_misc.earnings_day("2026-12-22")
+            check(False, "both down raises")
+        except RuntimeError as e:
+            check("ReadTimeout" in str(e), "with both down, the error reported is Nasdaq's own")
+
+
 def test_pending_deal():
     """Same cases as worker/test/worker.test.mjs."""
     from pipeline import src_sec as sec
@@ -345,6 +371,6 @@ if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_pending_deal):
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_pending_deal):
         t()
     print("all pipeline tests passed")

@@ -13,9 +13,20 @@ from .net import get, num
 # ---------------- Nasdaq ----------------
 
 
+# Nasdaq stopped answering GitHub's runners (every request times out), so when the direct call fails the job asks the
+# site's own Worker, which fetches the same calendar day from Cloudflare's network (worker/earnings.js).
+EARNINGS_RELAY = "https://nathanskown.dev/api/earnings-cal"
+
+
 def earnings_day(day):
     """Nasdaq earnings calendar for one date -> list of rows (past dates include actual EPS + surprise)."""
-    j = get("https://api.nasdaq.com/api/calendar/earnings", params={"date": day})
+    try:
+        j = get("https://api.nasdaq.com/api/calendar/earnings", params={"date": day})
+    except Exception as direct:  # noqa: BLE001
+        try:
+            j = get(EARNINGS_RELAY, params={"date": day}, tries=2, timeout=30)
+        except Exception:  # noqa: BLE001
+            raise direct from None
     data = j.get("data") if isinstance(j, dict) else None
     rows = data.get("rows") if isinstance(data, dict) else None
     # a day with no reports (a holiday) comes back as a normal reply for that date whose rows are null: status 200, and
