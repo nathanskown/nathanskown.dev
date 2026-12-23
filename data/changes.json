@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T19:15:15+00:00",
+ "updated": "2026-12-23T19:45:10+00:00",
  "items": [
+  {
+   "at": "2026-12-23T19:43:35+00:00",
+   "msg": "Status page: a held data file clears as soon as a newer copy passes"
+  },
   {
    "at": "2026-12-23T19:14:24+00:00",
    "msg": "Study: narrower tables in two new sets"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T09:21:11+00:00",
    "msg": "Keep Dingers and Zombie Tower on the Games page"
-  },
-  {
-   "at": "2026-12-23T08:42:56+00:00",
-   "msg": "Named sizes and spacing, one breadcrumb, 44px tap targets"
   }
  ]
 }
