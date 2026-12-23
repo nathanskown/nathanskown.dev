@@ -1,30 +1,6 @@
 {
- "updated": "2026-12-23T19:45:10+00:00",
+ "updated": "2026-12-23T20:56:22+00:00",
  "items": [
-  {
-   "at": "2026-12-23T19:43:35+00:00",
-   "msg": "Status page: a held data file clears as soon as a newer copy passes"
-  },
-  {
-   "at": "2026-12-23T19:14:24+00:00",
-   "msg": "Study: narrower tables in two new sets"
-  },
-  {
-   "at": "2026-12-23T19:14:24+00:00",
-   "msg": "Study: 95 new practice sets in all, answer lengths evened out"
-  },
-  {
-   "at": "2026-12-23T19:14:24+00:00",
-   "msg": "Study: new derivatives, alternatives, portfolio and ethics sets, and the last untested concepts"
-  },
-  {
-   "at": "2026-12-23T19:14:24+00:00",
-   "msg": "Study: new quant, economics and fixed income sets"
-  },
-  {
-   "at": "2026-12-23T19:14:24+00:00",
-   "msg": "Study: first new practice sets (accounting, corporate, equity)"
-  },
   {
    "at": "2026-12-23T19:12:48+00:00",
    "msg": "Keep footer links clear of the ticker on the landing pages"
@@ -32,18 +8,6 @@
   {
    "at": "2026-12-23T19:12:48+00:00",
    "msg": "Give every page its own drawing and open Markets, Sports and Games on landing pages"
-  },
-  {
-   "at": "2026-12-23T18:49:03+00:00",
-   "msg": "Stop browsers from keeping missing or half-updated files for a year"
-  },
-  {
-   "at": "2026-12-23T18:40:54+00:00",
-   "msg": "Study tool: exam-length stories, numbered exhibits and exam-style wording"
-  },
-  {
-   "at": "2026-12-23T18:32:36+00:00",
-   "msg": "Keep heading levels in order in the ownership explorer"
   },
   {
    "at": "2026-12-23T18:32:35+00:00",
@@ -54,18 +18,6 @@
    "msg": "Esc closes the search window in one press"
   },
   {
-   "at": "2026-12-23T17:38:49+00:00",
-   "msg": "Search, game card, IR case study and the unfinished site ideas"
-  },
-  {
-   "at": "2026-12-23T17:11:01+00:00",
-   "msg": "Add private sync to the study tool"
-  },
-  {
-   "at": "2026-12-23T16:56:57+00:00",
-   "msg": "Add the CFA Level II study tool at /study/"
-  },
-  {
    "at": "2026-12-23T15:11:39+00:00",
    "msg": "Chart end dates, Sports phone layout, phone menus and Career rings"
   },
@@ -74,12 +26,60 @@
    "msg": "Keep the line above the Games title on one line on phones"
   },
   {
-   "at": "2026-12-23T09:22:30+00:00",
-   "msg": "Let the page checker allow the two games on the Games page"
-  },
-  {
    "at": "2026-12-23T09:21:11+00:00",
    "msg": "Keep Dingers and Zombie Tower on the Games page"
+  },
+  {
+   "at": "2026-12-23T08:42:56+00:00",
+   "msg": "Named sizes and spacing, one breadcrumb, 44px tap targets"
+  },
+  {
+   "at": "2026-12-23T08:38:40+00:00",
+   "msg": "Layout shift, fonts and performance"
+  },
+  {
+   "at": "2026-12-23T08:38:38+00:00",
+   "msg": "Canonical, icons, titles and the /404 status"
+  },
+  {
+   "at": "2026-12-23T08:36:14+00:00",
+   "msg": "Document and test the www address"
+  },
+  {
+   "at": "2026-12-23T08:35:27+00:00",
+   "msg": "Mobile data tables: scroll cue and sticky first column"
+  },
+  {
+   "at": "2026-12-23T08:35:25+00:00",
+   "msg": "Landmarks, headings, chart targets and table semantics"
+  },
+  {
+   "at": "2026-12-23T08:35:23+00:00",
+   "msg": "Contrast of hover, focus and highlight states"
+  },
+  {
+   "at": "2026-12-23T08:35:22+00:00",
+   "msg": "Mobile section bar, search landmark and ticker focus"
+  },
+  {
+   "at": "2026-12-23T08:35:21+00:00",
+   "msg": "Remove betting-market content"
+  },
+  {
+   "at": "2026-12-23T08:35:20+00:00",
+   "msg": "Keep WIP projects only under /wip/"
+  },
+  {
+   "at": "2026-12-23T08:01:29+00:00",
+   "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
+  },
+  {
+   "at": "2026-12-23T07:11:53+00:00",
+   "msg": "Zombie Tower: lighten the darkest floors on computers so the characters read"
+  },
+  {
+   "at": "2026-12-23T07:03:17+00:00",
+   "msg": "IR view call list: compare a stock with its own industry; keep investor acronyms in capitals"
   }
  ]
 }
