@@ -830,7 +830,7 @@
    "text": [
     "Lindqvist Partners manages money for families in three countries. Each country taxes company profits and dividends in its own way. Marit Lindqvist wants to know how much of each company's profit reaches a client who pays tax there.",
     "[1]",
-    "In each case, assume that the company pays out all of its profit.",
+    "The first rate is paid by the company, and the second by the shareholder. In each case, assume that the company pays out all of its profit. Ardenia taxes profit twice. Bressay has a split rate. Corland uses imputation: shareholders get a credit for the tax that the company paid, and any credit that they don't use is refunded.",
     "## Ferrow's dividend target",
     "One of the holdings, Ferrow Rail, has a stated policy. It wants to pay out 45% of its earnings. It moves toward that target gradually, over five years, so that the dividend doesn't jump around. Last year Ferrow paid $1.20 a share. Lindqvist expects earnings of $4.00 a share this year, up from $3.10. Ferrow's managers like to say that they have never cut the dividend.",
     "## A choice between two companies",
@@ -841,26 +841,27 @@
      "title": "How dividends are taxed",
      "head": [
       "Country",
-      "System",
-      "Company tax rate",
-      "Shareholder's tax rate on dividends"
+      "Company tax",
+      "Dividend tax"
      ],
      "rows": [
       [
        "Ardenia",
-       "Double taxation",
        "25%",
        "20%"
       ],
       [
-       "Bressay",
-       "Split rate",
-       "30% on retained profit, 18% on distributed profit",
+       "Bressay, profit kept",
+       "30%",
+       "–"
+      ],
+      [
+       "Bressay, profit paid out",
+       "18%",
        "25%"
       ],
       [
        "Corland",
-       "Imputation with refundable credits",
        "30%",
        "15%"
       ]

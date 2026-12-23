@@ -917,7 +917,7 @@
    "topic": "alts",
    "title": "Property you can buy on the exchange",
    "text": [
-    "Rosamund Keeley wants to own property but has only $25,000 to invest. A friend tells her about real estate investment trusts (REITs). She looks at two that are listed in the United States.",
+    "Rosamund Keeley wants to own property but has only $25,000 to invest. A friend tells her about real estate investment trusts (REITs). She looks at two that are listed in the United States. Calder Offices has 140 office buildings. Pinecrest Finance holds loans on homes and shops.",
     "[1]",
     "## Calder in more detail",
     "Calder expects a net operating income of $90 million in cash over the next year. Similar buildings sell at a cap rate of 6.0%. Calder also has $50 million of cash, and it owes $600 million. There are 50 million shares. Its balance sheet shows equity of $12.00 a share.",
@@ -931,20 +931,20 @@
    ],
    "tables": [
     {
-     "title": "Two REITs",
+     "title": "Two REITs, Calder Offices and Pinecrest Finance",
      "head": [
       "Item",
-      "Calder Offices",
-      "Pinecrest Finance"
+      "Calder",
+      "Pinecrest"
      ],
      "rows": [
       [
        "What it owns",
-       "140 office buildings",
-       "Loans on homes and shops"
+       "Offices",
+       "Loans"
       ],
       [
-       "Share of taxable income paid out",
+       "Taxable income paid out",
        "95%",
        "92%"
       ],
