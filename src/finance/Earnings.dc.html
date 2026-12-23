@@ -309,6 +309,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </tbody>
 </table>
 </div>
+<sc-if value="{{hasEst}}" hint-placeholder-val="{{ false }}"><p class="dim" style="font-size: var(--fs); margin: 10px 0 0">* Estimated: the company hasn't announced this date yet. It is the day the company reported in the same quarter last year, 52 weeks on (SEC filings).</p></sc-if>
 </section>
 </sc-if>
 
@@ -400,13 +401,14 @@ class Component extends DCLogic {
       return { label: t.label, pressed: t.id === sec ? 'true' : 'false', cls: 't-tab' + (t.id === sec ? ' is-on' : ''), pick: function () { self.setState({ sec: t.id }); } };
     });
     // a company whose report time has passed in New York is not upcoming any more: it shows as reported, results pending
-    var pend = (E.pending || []).concat((E.upcoming || []).filter(function (u) { return F.reportPassed(u.date, u.when); }));
-    var upAll = pend.concat((E.upcoming || []).filter(function (u) { return !F.reportPassed(u.date, u.when); }))
+    // an estimated date (last year's report day, 52 weeks on) never becomes "reported": it just drops off once past
+    var pend = (E.pending || []).concat((E.upcoming || []).filter(function (u) { return !u.dateEst && F.reportPassed(u.date, u.when); }));
+    var upAll = pend.concat((E.upcoming || []).filter(function (u) { return !F.reportPassed(u.date, u.dateEst ? '' : u.when); }))
       .filter(function (u) { return (!ernWatch || wl.indexOf(u.sym) >= 0) && (sec === 'all' || (u.sector || 'Other') === sec); });
     var upcoming = upAll.map(function (u) {
       var today = u.date === todayIso, done = u.status === 'pending' || F.reportPassed(u.date, u.when);
-      return { date: F.day(u.date) + (today ? ' · Today' : ''), t: u.sym, href: 'Main.dc.html?sym=' + u.sym, n: u.name, sector: u.sector || '—',
-        when: done ? (u.release ? 'Release out · EPS pending' : 'Reported · results pending') : (u.when === 'BMO' || u.when === 'AMC' ? u.when : 'Time not given'),
+      return { date: F.day(u.date) + (u.dateEst ? '*' : '') + (today ? ' · Today' : ''), t: u.sym, href: 'Main.dc.html?sym=' + u.sym, n: u.name, sector: u.sector || '—',
+        when: done ? (u.release ? 'Release out · EPS pending' : 'Reported · results pending') : u.dateEst ? 'Estimated date' : (u.when === 'BMO' || u.when === 'AMC' ? u.when : 'Time not given'),
         // the name has to include the visible "8-K" outside parentheses: axe drops text in parentheses, so "(SEC 8-K)" did not count
         release: done && u.release ? u.release : '', releaseLabel: '8-K, read ' + u.sym + '’s results release', eps: u.est === null || u.est === undefined ? '—' : F.usd(u.est, 2),
         nEst: u.nEst ? String(u.nEst) : '—', mcap: F.money(u.mcap, 0), rowStyle: 'text-align: right;' + (today ? ' background: #261C0C;' : '') };
@@ -425,7 +427,8 @@ class Component extends DCLogic {
       toggle1: function () { self.setState({ p1: st.p1 === false }); }, toggle2: function () { self.setState({ p2: st.p2 === false }); },
       feedDown: !!(E.feed && E.feed.ok === false),
       feedDownText: 'Some earnings dates are unavailable. Results and new report dates may be missing.' + (E.feed && E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : ''),
-      sectorTabs: sectorTabs, noUpcoming: !!E.updated && !upcoming.length, upCount: (upAll.length - pend.length) + ' scheduled' + (pend.length ? ' · ' + pend.length + ' reported, results pending' : '') + ' · largest S&P 500 reporters, next two weeks',
+      sectorTabs: sectorTabs, noUpcoming: !!E.updated && !upcoming.length, upCount: (upAll.length - pend.length) + ' scheduled' + (pend.length ? ' · ' + pend.length + ' reported, results pending' : '') + ' · largest S&P 500 reporters, ' + (E.upcomingThrough ? 'through ' + F.day(E.upcomingThrough) : 'next two weeks'),
+      hasEst: upAll.some(function (u) { return u.dateEst; }),
       filterTabs: filterTabs, reports: reports, noReports: !!E.updated && !reports.length, upcoming: upcoming,
       ernWatchOn: ernWatch ? 'true' : 'false', ernWatchCls: 't-tab' + (ernWatch ? ' is-on' : ''),
       ernWatchToggle: function () { PREFS.set('fin.ernWatch', !ernWatch); self.setState({ ernWatch: !ernWatch }); }

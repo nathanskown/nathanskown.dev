@@ -273,3 +273,33 @@ def publisher(link, source=""):
 def is_promo(title, link=""):
     host_path = (link or "").lower()
     return any(d in host_path for d in PROMO_DOMAINS) or bool(PROMO_RE.search(title or "")) or bool(PROMO_RE.search(host_path))
+
+
+# ---------------- earnings dates announced in press releases ----------------
+_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+# "to report", "will release", "schedules ... conference call", "announces ... release date": a date to come, not results
+_ANNOUNCES = re.compile(r"\b(?:to|will)\s+(?:report|release|announce|issue|publish|host)\b|\brelease\s+date\b|\bschedules?\b|\bsets?\s+date\b", re.I)
+_ABOUT = re.compile(r"\b(?:results|earnings)\b", re.I)
+_DATE = re.compile(rf"\b(?:(?:Mon|Tues|Wednes|Thurs|Fri)day,?\s+)?({_MONTHS})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}}))?", re.I)
+
+
+def announced_date(text, today, ahead=120):
+    """A press release that sets a results date -> (iso date, "BMO" | "AMC" | "—"); None if it doesn't set one.
+    'Acme to Report Fourth Quarter Results on Thursday, January 28, 2027, before the market opens' -> ('2027-01-28', 'BMO').
+    Only dates from today to `ahead` days on count, so a results release that mentions last quarter's date is ignored."""
+    if not text or not _ANNOUNCES.search(text) or not _ABOUT.search(text):
+        return None
+    for m in _DATE.finditer(text):
+        mon = _MONTHS.lower().split("|").index(m.group(1).lower()) + 1
+        years = [int(m.group(3))] if m.group(3) else [today.year, today.year + 1]
+        for y in years:
+            try:
+                d = today.replace(year=y, month=mon, day=int(m.group(2)))
+            except ValueError:
+                continue
+            if 0 <= (d - today).days <= ahead:
+                low = text.lower()
+                when = ("BMO" if re.search(r"before\s+(?:the\s+)?(?:u\.s\.\s+)?(?:stock\s+)?market(?:s)?\s+open", low)
+                        else "AMC" if re.search(r"after\s+(?:the\s+)?(?:u\.s\.\s+)?(?:stock\s+)?market(?:s)?\s+close", low) else "—")
+                return d.isoformat(), when
+    return None

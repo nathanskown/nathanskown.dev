@@ -354,6 +354,49 @@ def test_earnings_relay():
             check("ReadTimeout" in str(e), "with both down, the error reported is Nasdaq's own")
 
 
+def test_estimated_dates():
+    """No calendar date: last year's results-filing day, 52 weeks on, marked estimated; never over a known date."""
+    from datetime import date
+    from pipeline import jobs
+    ly = {"2025-12-30": [1], "2026-01-02": [4], "2026-01-13": [2, 3]}
+    cik_of = {"STZ": 1, "JPM": 2, "XOM": 3, "WBA": 4}
+    sp = {"STZ", "JPM", "WBA"}
+    known = [{"sym": "JPM", "date": "2027-01-12"}]
+    out = {x["sym"]: x for x in jobs.estimated_dates(known, ly, sp, {"STZ": "Constellation Brands"}, cik_of, {"STZ": 4e10}, date(2026, 12, 23), date(2027, 2, 21))}
+    check(out["STZ"]["date"] == "2026-12-29" and out["STZ"]["dateEst"] and out["STZ"]["lastYear"] == "2025-12-30" and out["STZ"]["mcap"] == 4e10,
+          "last year's day, 52 weeks on, is marked estimated")
+    check(out["WBA"]["date"] == "2027-01-04", "an estimate that lands on New Year's Day moves to the next trading day")
+    check("JPM" not in out, "a company with a known date gets no estimate")
+    check("XOM" not in out, "only S&P 500 members are estimated")
+    check(not jobs.estimated_dates([], {"2025-12-01": [1]}, sp, {}, cik_of, {}, date(2026, 12, 23), date(2027, 2, 21)), "an estimate already past is dropped")
+
+    asked = []
+    store = {"2025-12-24": [9], "2025-11-01": [8]}
+    jobs.last_year_filings(store, date(2026, 12, 23), lambda d: asked.append(d) or {7: "acc"}, date(2027, 1, 2), cap=3)
+    check(asked == ["2025-12-25", "2025-12-26", "2025-12-29"], "each past weekday is asked for once, capped per run")
+    check(store["2025-12-25"] == [7] and "2025-11-01" not in store, "answers are kept; days over a year old are dropped")
+
+
+def test_announced_dates():
+    """A company's own press release that sets its results date counts as confirmed; its results release does not."""
+    from datetime import date
+    from pipeline import jobs, src_misc
+    d0 = date(2026, 12, 23)
+    check(src_misc.announced_date("Acme Corp to Report Fourth Quarter Results on Thursday, January 28, 2027, before the market opens", d0) == ("2027-01-28", "BMO"),
+          "a date set in a release title is read, with its time")
+    check(src_misc.announced_date("Acme Announces Fourth Quarter Earnings Release Date. Acme will release results after the market closes on February 4", d0) == ("2027-02-04", "AMC"),
+          "a date with no year is taken as the next one")
+    check(src_misc.announced_date("Acme Reports Third Quarter Results for the quarter ended November 30, 2026", d0) is None, "a results release is not a date announcement")
+    check(src_misc.announced_date("Acme to host investor day on January 12, 2027", d0) is None, "an event that isn't results is ignored")
+    ann = {}
+    jobs._note_announced(ann, {"title": "Acme Corp (NYSE: ACME) to Report Fourth Quarter Results on January 28, 2027", "summary": "", "link": "https://example.com/r"}, d0)
+    check(ann.get("ACME", {}).get("date") == "2027-01-28", "the date is kept under the ticker the release names")
+    rows = jobs.announced_rows({"ACME": {"date": "2027-01-28", "when": "BMO"}, "OLD": {"date": "2026-12-01"}, "CAL": {"date": "2027-01-20"}},
+                               [{"sym": "CAL", "date": "2027-01-21"}], {"ACME", "OLD", "CAL"}, {}, {}, d0)
+    check([x["sym"] for x in rows] == ["ACME"] and rows[0]["src"] == "press release" and not rows[0].get("dateEst"),
+          "announced dates fill in only where the calendar has none, and only ahead")
+
+
 def test_pending_deal():
     """Same cases as worker/test/worker.test.mjs."""
     from pipeline import src_sec as sec
@@ -371,6 +414,6 @@ if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_pending_deal):
+              test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal):
         t()
     print("all pipeline tests passed")

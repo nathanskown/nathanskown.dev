@@ -389,7 +389,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 <sc-for list="{{ed.items}}" as="ei" hint-placeholder-count="3">
 <div style="display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #241a0b; font-size:var(--fs)">
-<span><a href="{{ei.href}}" style="font-weight: 600; color: #ffd89d">{{ei.t}}</a> <span style="color: #c99442">{{ei.when}}</span></span>
+<span><a href="{{ei.href}}" style="font-weight: 600; color: #ffd89d">{{ei.t}}</a>{{ei.est}} <span style="color: #c99442">{{ei.when}}</span></span>
 <span>{{ei.eps}}</span>
 </div>
 </sc-for>
@@ -708,7 +708,7 @@ class Component extends DCLogic {
     (E.upcoming || []).forEach(function (x) { if (!F.reportPassed(x.date, x.when)) (days[x.date] = days[x.date] || []).push(x); });
     var todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
     var earnDays = Object.keys(days).sort().slice(0, 5).map(function (d) {
-      var items = days[d].slice(0, 4).map(function (x) { return { t: x.sym, href: 'Main.dc.html?sym=' + x.sym, when: x.when === 'BMO' || x.when === 'AMC' ? x.when : 'TIME N/A', eps: x.est === null || x.est === undefined ? '—' : F.usd(x.est, 2) }; });
+      var items = days[d].slice(0, 4).map(function (x) { return { t: x.sym, est: x.dateEst ? '*' : '', href: 'Main.dc.html?sym=' + x.sym, when: x.dateEst ? 'EST. DATE' : x.when === 'BMO' || x.when === 'AMC' ? x.when : 'TIME N/A', eps: x.est === null || x.est === undefined ? '—' : F.usd(x.est, 2) }; });
       return { day: new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase(), tag: (d === todayIso ? 'TODAY' : days[d].length + ' reporting') + (days[d].length > 4 ? ' · +' + (days[d].length - 4) + ' more' : ''), items: items, colCls: 't-day' + (d === todayIso ? ' is-today' : '') };
     });
     // live headlines (newer than the hourly file) first, then the file's; one per link, newest first (audit 9:45 H3)
@@ -800,7 +800,7 @@ class Component extends DCLogic {
       baseY: prior ? (20 + (1 - (prior - mn) / (mx - mn)) * 220).toFixed(1) : '-10',
       yMax: series.length ? fmt(mx, cur.dec, cur.unit) : '', yMid: series.length ? fmt((mx + mn) / 2, cur.dec, cur.unit) : '', yMin: series.length ? fmt(mn, cur.dec, cur.unit) : '', xLabels: xLabels,
       econNote: join('Newest releases · FRED', M.updated ? 'updated ' + F.day(M.updated) + ' ' + F.time(M.updated) + ' ' + window.TZL : ''),
-      earnNote: join('Largest reporters · BMO before open · AMC after close · EPS estimate: Nasdaq consensus', E.updated ? 'as of ' + F.day(E.updated) + ' ' + F.time(E.updated) + ' ' + window.TZL : ''),
+      earnNote: join('Largest reporters · BMO before open · AMC after close · EPS estimate: Nasdaq consensus' + ((E.upcoming || []).some(function (x) { return x.dateEst; }) ? ' · * date estimated from last year' : ''), E.updated ? 'as of ' + F.day(E.updated) + ' ' + F.time(E.updated) + ' ' + window.TZL : ''),
       curveAxis: ys.length ? (C.tenors || []) : [],
       curveScale: ys.length ? 'Chart runs ' + F.n(ylo + 0.15, 2) + '% (bottom) to ' + F.n(yhi - 0.15, 2) + '% (top) · maturities evenly spaced, not to scale · solid = latest, dashed = a month earlier' : '',
       macro: macroRows, upcoming: upcoming, noUpcoming: M.updated && !upcoming.length,
