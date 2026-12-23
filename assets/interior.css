@@ -1273,3 +1273,12 @@ html.modern body .t .s-digest strong{font-weight:600;color:var(--ink)}
 html.modern body .t .s-digest a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){html.modern .s-digest{padding:0 12px;margin:0 0 4px}html.modern main .s-lead{padding:8px 0 8px!important}html.modern .s-digest p span{display:none}}
 html.modern .t-tag:empty{display:none}
+
+/* Hover, focus and highlight states keep 4.5:1. Never black text on a rust fill. */
+html.modern body .t .cal-ics:is(:hover,:focus-visible){background:var(--accent)!important;border-color:var(--accent)!important;color:var(--paper)!important}
+html.modern body .t :is(.s-btn,.s-share):hover,html.modern body .t .s-go:not(.sb .s-go):hover{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--paper)!important}
+@keyframes arrive-modern{from{background:var(--soft)}to{background:transparent}}
+html.modern .t [style*="animation: arrive"]{animation-name:arrive-modern!important}
+/* Team logos are drawn for white paper, so Dark gives each one a light plate. */
+html.modern[data-home=dark] :is(.s-logo,.s-hero-logo){background:#f2f6f4;border-radius:50%;padding:2px;box-sizing:border-box;filter:none}
+html.modern[data-home=dark] .s-hero-logo{padding:8px}
