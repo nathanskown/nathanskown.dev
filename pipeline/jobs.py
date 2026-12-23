@@ -740,7 +740,8 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
             "next": nxt, "eightK": eight_k, "peers": info.get("peers", []), "cik": cik}
 
 
-def quotes(mem, cal):
+def quotes(mem, cal, only=None):
+    """Build the tracked companies' quote files. only: rebuild just these tickers and leave the other files alone."""
     spx = attempt("chart ^GSPC 5y", mk.chart, "^GSPC", "5y", "1d")
     spx_daily = list(zip(spx["t"], spx["c"])) if spx else None
     pages = {}
@@ -748,6 +749,8 @@ def quotes(mem, cal):
     units = attempt("share counts", share_counts.units_for, {s: ticks[s][0] for s in UNIVERSE if s in ticks}, default={}) or {}
     share_counts.refresh_pages(units)   # the quote page's ownership panel reads these files below
     for sym, info in UNIVERSE.items():
+        if only is not None and sym not in only:
+            continue
         u = units.get(sym)
         if not u or not u.get("all"):   # no count tonight: keep the one on file, with its own date
             old = (read(f"quotes/{sym}.json") or {}).get("basis") or {}
@@ -760,7 +763,7 @@ def quotes(mem, cal):
     for sym, p in pages.items():
         rows = []
         for s in [sym] + p["peers"]:
-            o = pages.get(s)
+            o = pages.get(s) or (read(f"quotes/{s}.json") if only is not None else None)
             if o:
                 rows.append({"sym": s, "name": o["name"], "mcap": o["stats"]["mcap"], "pe": o["stats"]["pe"],
                              "ytd": o["ytd"], "y1": o["y1"], "me": s == sym})
@@ -775,9 +778,27 @@ def quotes(mem, cal):
                         "read": own["read"], "passive": own["tiles"].get("passive")}
         write(f"quotes/{sym}.json", p)
     sec.save_releases()
-    write("quotes/index.json", {"updated": now_iso(), "tickers": [
-        {"sym": s, "name": p["name"], "price": p["quote"]["price"], "pct": p["quote"]["pct"]} for s, p in sorted(pages.items())]})
+    listed = {s: {"sym": s, "name": p["name"], "price": p["quote"]["price"], "pct": p["quote"]["pct"]} for s, p in pages.items()}
+    if only is not None:
+        listed = {**{x["sym"]: x for x in (read("quotes/index.json", {}) or {}).get("tickers") or []}, **listed}
+    if listed:
+        write("quotes/index.json", {"updated": now_iso(), "tickers": [x for _, x in sorted(listed.items())]})
     return pages
+
+
+def quotes_behind(table):
+    """Tracked tickers whose published market cap no longer matches the Screener table at the same price. The daily job
+    runs before the Screener, so after a real share-count change the publishing check (tools/validate_data.py, same 3%
+    rule) holds the new quote file back against the old table."""
+    out = []
+    for s, cap, px in zip(table.get("sym") or [], table.get("mcap") or [], table.get("px") or []):
+        if s not in UNIVERSE or not cap or not px:
+            continue
+        q = read(f"quotes/{s}.json") or {}
+        have, price = (q.get("stats") or {}).get("mcap"), (q.get("quote") or {}).get("price")
+        if have and price and abs(have - cap * 1e6 / px * price) > max(1e6, cap * 1e6 / px * price * .03):
+            out.append(s)
+    return out
 
 
 # =====================================================================================
@@ -2676,6 +2697,9 @@ def screener():
                             "fy": today.year - 1, "ql": (fund.get("rev") or {}).get("ql"), "sparkBatchFails": spark_fail,
                             "capBasis": dict(caps), "capCeiling": sc.CAP_CEILING,
                             "failures": failures[:40], "universe": {"owned": len(owned), "sp1500": len(sp["sp500"] | sp["sp400"] | sp["sp600"]), "priced": len(hist)}})
+    behind = quotes_behind(table)
+    if behind:  # publish them with the table they now agree with, not a day later
+        attempt("quote pages matched to the screener", quotes, mem, earn.get("upcoming") or [], behind)
     return rows
 
 

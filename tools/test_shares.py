@@ -7,7 +7,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from pipeline import share_counts, share_facts as sf, share_units as su  # noqa: E402
+from pipeline import jobs, share_counts, share_facts as sf, share_units as su  # noqa: E402
 
 TODAY = "2026-12-22"
 QUARTERS = ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"]
@@ -409,6 +409,41 @@ def test_cover_page():
            + head("dei_LegalEntityAxis", "tst_SubsidiaryMember") + row("dei_EntityCommonStockSharesOutstanding", "999") + '</table>')
     c = sf.parse_cover(doc)
     check(c["form"] == "10-Q" and [(x.get("sym"), x["n"], x["date"]) for x in c["rows"]] == [("TST-A", 5888e6, "2026-10-21"), (None, 827e6, "2026-10-21")], f"cover page {c}")
+
+
+def test_quotes_catch_up_with_the_screener():
+    """The daily job runs before the Screener, so a corrected quote file can be held back against the old table. The
+    Screener job then rebuilds those files, and only those."""
+    page = lambda s, cap: {"sym": s, "name": s, "peers": ["BBB", "CCC"], "ytd": 1, "y1": 1, "quote": {"price": 50.0, "pct": 0}, "stats": {"mcap": cap, "pe": 10}}  # noqa: E731
+    files = {"quotes/AAA.json": page("AAA", 5e9), "quotes/BBB.json": page("BBB", 5e9), "quotes/CCC.json": page("CCC", 5.1e9),
+             "quotes/index.json": {"tickers": [{"sym": s, "name": s, "price": 1.0, "pct": 0} for s in ("AAA", "BBB", "CCC")]}}
+    # screener price 40: AAA has 200M shares (10B at 50, the file says 5B); BBB 100M (5B, right); CCC 100M (5B, 2% apart)
+    table = {"sym": ["AAA", "BBB", "CCC", "ZZZ"], "mcap": [8000.0, 4000.0, 4000.0, 9.0], "px": [40.0, 40.0, 40.0, 1.0]}
+    built, names = [], ("UNIVERSE", "read", "write", "attempt", "quote_page")
+    real = {n: getattr(jobs, n) for n in names}
+    refresh, releases = share_counts.refresh_pages, jobs.sec.save_releases
+
+    def attempt(name, fn, *a, default=None, **k):
+        if fn is quote_page:
+            return fn(*a)
+        return {s: (1, s) for s in ("AAA", "BBB", "CCC")} if name == "sec tickers" else default
+
+    def quote_page(sym, *a):
+        built.append(sym)
+        return page(sym, 10e9)
+    jobs.UNIVERSE, jobs.read, jobs.write = {s: {} for s in ("AAA", "BBB", "CCC")}, (lambda n, d=None: files.get(n, d)), files.__setitem__
+    jobs.attempt, jobs.quote_page, share_counts.refresh_pages, jobs.sec.save_releases = attempt, quote_page, (lambda u: None), (lambda: None)
+    try:
+        check(jobs.quotes_behind(table) == ["AAA"], "only the file more than 3% from the table is behind")
+        jobs.quotes({}, [], jobs.quotes_behind(table))
+        check(built == ["AAA"] and files["quotes/BBB.json"]["stats"]["mcap"] == 5e9, "the other files are left alone")
+        check([x["mcap"] for x in files["quotes/AAA.json"]["peerRows"]] == [10e9, 5e9, 5.1e9], "peers come from their published files")
+        check([(x["sym"], x["price"]) for x in files["quotes/index.json"]["tickers"]] == [("AAA", 50.0), ("BBB", 1.0), ("CCC", 1.0)], "the index keeps every ticker")
+        check(jobs.quotes_behind(table) == [], "nothing is behind afterwards")
+    finally:
+        for n, v in real.items():
+            setattr(jobs, n, v)
+        share_counts.refresh_pages, jobs.sec.save_releases = refresh, releases
 
 
 def main():
