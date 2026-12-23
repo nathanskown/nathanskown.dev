@@ -17,7 +17,7 @@
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
 <sc-if value="{{hasLive}}" hint-placeholder-val="{{false}}"><span class="t-live"><span class="t-dot"></span><span class="classic-only">LIVE</span><span class="modern-only">Live</span></span></sc-if>
-<span class="dim">ALL TIMES {{tzLabel}}</span>
+<span class="dim classic-only">ALL TIMES {{tzLabel}}</span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">Follow any team · pick a league · every game and team opens its own page</span>
@@ -125,12 +125,12 @@
 <sc-for list="{{mine}}" as="m" hint-placeholder-count="3">
 <div class="s-card" style="border-color: var(--a)">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
-<a class="s-team" href="{{m.href}}"><img class="s-logo" src="{{m.logo}}" alt="">{{m.name}}</a>
+<a class="s-team" href="{{m.href}}"><img class="s-logo" width="22" height="22" src="{{m.logo}}" alt="">{{m.name}}</a>
 <button type="button" onClick="{{m.remove}}" aria-label="{{m.removeLabel}}" style="flex: none; width: 40px; height: 40px; border: 0; background: transparent; color: var(--dim); cursor: pointer">✕</button>
 </div>
 <div style="font-size:var(--fs)"><span class="dim">Last </span><a href="{{m.lastHref}}" style="{{m.lastStyle}}">{{m.last}}</a></div>
 <div style="font-size:var(--fs)"><span class="dim">Next </span><a href="{{m.nextHref}}">{{m.next}}</a><sc-if value="{{m.hasP}}" hint-placeholder-val="{{false}}"> <span class="s-house">· house {{m.pNext}}</span></sc-if></div>
-<sc-if value="{{m.hasBrief}}" hint-placeholder-val="{{false}}"><div class="dim" style="font-size:var(--fs); margin-top: 4px; line-height: 1.45">{{m.brief}}</div></sc-if>
+<sc-if value="{{m.hasBrief}}" hint-placeholder-val="{{false}}"><div class="dim" style="font-size:var(--fs); margin-top: 4px; line-height: var(--lh-body,1.45)">{{m.brief}}</div></sc-if>
 </div>
 </sc-for>
 </div>
@@ -154,7 +154,7 @@
 <div class="{{g.cls}}" onClick="{{g.go}}">
 <sc-if value="{{g.title}}" hint-placeholder-val="{{false}}"><div class="hi" style="font-size: var(--fs); margin-bottom: 4px">{{g.title}}</div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
-<div class="s-line" style="min-height: 32px"><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span><span class="dim" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
+<div class="s-line" style="min-height: 32px"><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
 </sc-for>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px">
 <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0"><span class="{{g.pill}}">{{g.status}}</span><sc-if value="{{g.sub}}" hint-placeholder-val="{{false}}"><span class="dim" style="font-size:var(--fs)">{{g.sub}}</span></sc-if></span>
@@ -167,8 +167,15 @@
 <sc-if value="{{B.more}}" hint-placeholder-val="{{false}}"><button type="button" class="s-tab" style="margin-top: 10px" onClick="{{B.showAll}}">{{B.moreLabel}}</button></sc-if>
 </div>
 </section>
+<!-- phones: the digest banner follows the first league, so the first game comes sooner -->
+<sc-if value="{{B.digest}}" hint-placeholder-val="{{false}}">
+<aside class="s-digest is-phone" aria-label="Email sign-up">
+<p><strong>Detroit + MSU Morning Digest</strong><span> A free sports email at 5:15 AM Central, every day.</span></p>
+<a href="mailto:skownclaude@agentmail.to?subject=SUBSCRIBE&amp;body=Sign%20me%20up%20for%20the%20Detroit%20%2B%20MSU%20Morning%20Digest." aria-label="Subscribe to the Detroit + MSU Morning Digest by email">Subscribe</a>
+</aside>
+</sc-if>
 </sc-for>
-<p class="s-note" style="margin: 0">"House" is this site's own model: a win chance, not a sportsbook line or a pick. How it compares with closing sportsbook prices: <a href="/under-the-hood/">Under the Hood</a> · <a href="/sports/track-record/">Track record</a></p>
+<p class="s-note" style="margin: 0">"House" is this site's own model: a win chance, not a pick. How it has done so far: <a href="/under-the-hood/">Under the Hood</a> · <a href="/sports/track-record/">Track record</a></p>
 </div>
 
 <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
@@ -185,7 +192,7 @@
 <div class="t-ph"><h2>Model check · latest finished slate</h2><a class="dim" href="/sports/track-record/">Track record →</a></div>
 <div class="t-pb">
 <sc-for list="{{mc.rows}}" as="r" hint-placeholder-count="2"><div class="s-game" style="padding: 6px 0; display: block"><b>{{r.title}}</b><div class="dim" style="font-size: var(--fs-sm)">{{r.line}}</div><div style="font-size: var(--fs-sm)">{{r.best}}</div></div></sc-for>
-<p class="s-note" style="margin: 8px 0 0">Projections logged before each game, graded from box scores. No betting lines are used.</p>
+<p class="s-note" style="margin: 8px 0 0">Projections logged before each game, graded from box scores.</p>
 </div>
 </section>
 </sc-if>
@@ -193,8 +200,8 @@
 <div class="t-ph"><h2>{{power.title}}</h2><a class="dim" href="{{power.allHref}}">All teams →</a></div>
 <div class="t-pb">
 <sc-if value="{{power.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{power.noneText}}</div></sc-if>
-<table class="s-tbl"><thead class="sr"><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Rating</th></tr></thead><tbody>
-<sc-for list="{{power.rows}}" as="r" hint-placeholder-count="10"><tr><td class="s-rank" style="width: 28px">{{r.rank}}</td><td class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></td><td class="hi">{{r.rating}}</td></tr></sc-for>
+<table class="s-tbl"><caption class="sr">{{power.title}}</caption><thead class="sr"><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Rating</th></tr></thead><tbody>
+<sc-for list="{{power.rows}}" as="r" hint-placeholder-count="10"><tr><td class="s-rank" style="width: 28px">{{r.rank}}</td><td class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></td><td class="hi">{{r.rating}}</td></tr></sc-for>
 </tbody></table>
 <p class="s-note" style="margin: 8px 0 0">{{power.note}}</p>
 </div>
@@ -210,12 +217,12 @@
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size:var(--fs)" class="dim">
-<span>Scores and schedules: ESPN public API (cached about 30 seconds) · Win probabilities: house model · Betting lines: never shown as picks (closing lines set the NFL home edge and grade the model) · All times {{tzLabel}}</span>
+<span>Scores and schedules: ESPN public API (cached about 30 seconds) · Win probabilities: house model · All times {{tzLabel}}</span>
 <span>Built by <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>
@@ -435,13 +442,13 @@ class Component extends DCLogic {
       var cards = [];
       if (L.kind === 'golf') {
         b.events.forEach(function (e) {
-          cards.push({ title: e.name, rows: e.players.slice(0, 5).map(function (p) { return { name: p.pos + ' ' + p.name, rec: p.thru, href: '#', style: '', score: p.score, scoreStyle: 'color: var(--hi); font-size: 20px', tc: 'display: none' }; }),
+          cards.push({ title: e.name, rows: e.players.slice(0, 5).map(function (p) { return { name: p.pos + ' ' + p.name, rec: p.thru, href: '#', style: '', score: p.score, scoreStyle: 'color: var(--hi); font-size: var(--fs-h3,20px)', tc: 'display: none' }; }),
             // before it starts ESPN sends a placeholder midnight time in Eastern; show the start date in the visitor's terms
             status: e.state === 'pre' && e.start ? 'Starts ' + new Date(e.start).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }) : e.detail, stStyle: stStyle(e.state), pill: pill(e.state), cls: cardCls(e.state), href: '', note: '', live: e.state === 'in', st: e.state, start: e.start });
         });
       } else if (L.kind === 'tennis') {
         b.events.forEach(function (e) { e.matches.forEach(function (m) {
-          cards.push({ title: '', rows: m.players.map(function (p) { return { name: p.name, rec: '', href: '#', style: p.winner ? 'color: var(--wh)' : '', score: p.sets, scoreStyle: 'color: var(--hi); font-size: 18px', tc: 'display: none' }; }),
+          cards.push({ title: '', rows: m.players.map(function (p) { return { name: p.name, rec: '', href: '#', style: p.winner ? 'color: var(--wh)' : '', score: p.sets, scoreStyle: 'color: var(--hi); font-size: var(--fs-lead,18px)', tc: 'display: none' }; }),
             status: m.state === 'pre' ? SD.startTime(m.start, false) : m.detail, stStyle: stStyle(m.state), pill: pill(m.state), cls: cardCls(m.state), href: '', note: e.name + ' · ' + m.round, live: m.state === 'in', st: m.state, start: m.start });
         }); });
       } else {
@@ -489,6 +496,7 @@ class Component extends DCLogic {
     // leagues with games first (live ones ahead of the rest); empty leagues, which keep their next-game note, move below
     boards.forEach(function (B, i) { B._i = i; B._has = B.games && B.games.length ? 1 : 0; B._live = B.games && B.games.some(function (g) { return g.live; }) ? 1 : 0; });
     boards.sort(function (x, y) { return (y._has - x._has) || (y._live - x._live) || (x._i - y._i); });
+    if (all && boards.length && document.documentElement.classList.contains('modern')) boards[0].digest = true;
     if (all && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
 
     // power ratings sidebar

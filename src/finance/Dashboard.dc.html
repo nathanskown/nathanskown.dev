@@ -14,7 +14,7 @@
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
-position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:1.5;text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
+position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:var(--lh-body,1.5);text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
 .t *{box-sizing:border-box}
 .t a{color:var(--hi);text-decoration:none}
 .t a:hover{color:#ffffff}
@@ -45,7 +45,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--hi);font:inherit;font-size:16px;padding:0 12px;caret-color:var(--a);text-transform:uppercase;letter-spacing:calc(.08em*var(--ls,1))}
 .t-input::placeholder{color:var(--dim2);opacity:1}
 .t-fbar{display:flex;align-items:stretch;flex-wrap:wrap;background:var(--a);color:#000;text-shadow:none;min-height:32px;padding-left:12px;font-size:var(--fs-md);font-weight:500}
-.t-fbar-title{display:flex;align-items:center;font-size:17px;margin-right:14px}
+.t-fbar-title{display:flex;align-items:center;font-size:var(--fs-lead,17px);margin-right:14px}
 .t .t-fkey{display:flex;align-items:center;padding:0 12px;min-height:32px;border-left:1px solid rgba(0,0,0,.3);color:#000}
 .t .t-fkey:hover{background:#000;color:var(--a)}
 .t .t-fkey.is-on{background:#000;color:var(--hi);text-shadow:0 0 5px rgba(255,184,77,.3)}
@@ -58,7 +58,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-ph h2{margin:0;font-size:var(--fs-md);font-weight:500;color:var(--hi)}
 .t-pn{color:var(--dim2);font-weight:400;margin-right:4px}
 .t-pb{padding:12px 14px 14px}
-.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:1.45;letter-spacing:calc(.1em*var(--ls,1))}
+.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:var(--lh-body,1.45);letter-spacing:calc(.1em*var(--ls,1))}
 .t-badge{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);background:#000;font-size:var(--fs);letter-spacing:.04em}
 
 /* converted panels: first row becomes a numbered header band */
@@ -156,7 +156,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section aria-label="Market summary" style="flex: 1 1 100%; order: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
 <div style="min-width: 0; flex: 1 1 100%">
 <div class="f-kicker" aria-hidden="true">{{marketLabel}}</div>
-<h1 class="big" style="margin: 0; font-size: 56px; line-height: .9; color: #ffd89d; text-shadow: 0 0 2px #ffb84d, 0 0 18px rgba(255,184,77,.4)">{{h1}}</h1>
+<h1 class="big" style="margin: 0; font-size: var(--fs-hero,56px); line-height: var(--lh-num,.9); color: #ffd89d; text-shadow: 0 0 2px #ffb84d, 0 0 18px rgba(255,184,77,.4)">{{h1}}</h1>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 40px">{{summary}}</div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
@@ -217,7 +217,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="font-size:var(--fs); color: #c99442; text-transform: uppercase; letter-spacing: .04em">{{t.name}}</span>
 <span style="font-size:var(--fs); color: {{t.color}}; white-space: nowrap">{{t.pctText}}</span>
 </span>
-<span class="big" style="display: block; font-size: 30px; line-height: 1.05; color: #ffd89d; margin-top: 2px">{{t.disp}}</span>
+<span class="big" style="display: block; font-size: var(--fs-num,30px); line-height: var(--lh-tight,1.05); color: #ffd89d; margin-top: 2px">{{t.disp}}</span>
 <span style="display: block; min-height: 16px; line-height: 16px; font-size: var(--fs-xs); color: {{t.tagColor}}; letter-spacing: .04em">{{t.tag}}</span>
 <svg viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true" style="display: block; width: 100%; height: 30px; margin-top: 4px"><path d="{{t.spark}}" fill="none" stroke="{{t.color}}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>
 </button>
@@ -237,7 +237,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-if value="{{modern}}" hint-placeholder-val="{{ true }}"><div class="plot-head"><h2>{{selName}}</h2><nav aria-label="Longer ranges"><sc-for list="{{selRanges}}" as="g" hint-placeholder-count="3"><a href="{{g.href}}">{{g.label}}</a></sc-for></nav></div></sc-if>
 <div class="t-pb">
 <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 8px">
-<span class="big" style="font-size: 52px; line-height: .95; color: #ffd89d; text-shadow: 0 0 14px rgba(255,184,77,.35)">{{selDisp}}</span>
+<span class="big" style="font-size: var(--fs-h1,52px); line-height: var(--lh-num,.95); color: #ffd89d; text-shadow: 0 0 14px rgba(255,184,77,.35)">{{selDisp}}</span>
 <span style="font-size: var(--fs-lg); color: {{selColor}}">{{selArrow}} {{selChg}} ({{selPct}})</span>
 </div>
 <sc-if value="{{modern}}" hint-placeholder-val="{{ true }}"><p class="plot-note">{{plotNote}}</p></sc-if>
@@ -272,7 +272,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-ph"><h2>Latest Economic Data</h2><span class="dim">{{econNote}}</span></div>
 <div class="t-pb">
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 330px; font-size: var(--fs)">
+<table style="width: 100%; min-width: 330px; font-size: var(--fs)"><caption class="sr">Latest Economic Data</caption>
 <thead>
 <tr class="t-th" style="text-align: right">
 <th scope="col" style="text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #382811">Release</th>
@@ -361,7 +361,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </svg>
 <div aria-hidden="true" style="display: flex; justify-content: space-between; color: #c99442; font-size: var(--fs-sm); margin-top: 2px"><sc-for list="{{curveAxis}}" as="ax" hint-placeholder-count="5"><span>{{ax}}</span></sc-for></div>
 <div style="color: #c99442; font-size: var(--fs-sm); margin-top: 4px">{{curveScale}}</div>
-<table style="width: 100%; font-size: var(--fs); margin-top: 6px">
+<table style="width: 100%; font-size: var(--fs); margin-top: 6px"><caption class="sr">Treasury Yields</caption>
 <tbody>
 <sc-for list="{{yields}}" as="y" hint-placeholder-count="5">
 <tr class="t-row">
@@ -406,9 +406,9 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-pb" style="padding-top: 2px">
 <sc-for list="{{headlines}}" as="h" hint-placeholder-count="6">
 <a class="t-rowlink" href="{{h.link}}" target="_blank" rel="noopener">
-<span style="font-size:var(--fs); color: #c99442; width: 66px; flex: none; padding-top: 1px">{{h.time}}</span>
+<span class="hl-time" style="font-size:var(--fs); color: #c99442; width: 66px; flex: none; padding-top: 1px">{{h.time}}</span>
 <span style="flex: 1 1 auto; min-width: 0">
-<span style="display: block; font-size: var(--fs); line-height: 1.45; color: #ffd89d">{{h.h}}</span>
+<span style="display: block; font-size: var(--fs); line-height: var(--lh-body,1.45); color: #ffd89d">{{h.h}}</span>
 <span style="display: block; font-size:var(--fs); color: #c99442; margin-top: 2px; text-transform: uppercase; letter-spacing: .06em">{{h.tag}}</span>
 </span>
 </a>
@@ -448,12 +448,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #c99442; font-size:var(--fs); letter-spacing: .04em">
 <span>Prices: Yahoo Finance · Yields: U.S. Treasury · Economic data: FRED · Earnings: Nasdaq · Prices delayed ~15 min · rechecked about every minute while this page is open</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <sc-if value="{{crt}}" hint-placeholder-val="{{ true }}"><div class="t-crt" aria-hidden="true"></div></sc-if>
 </div>
@@ -787,7 +787,7 @@ class Component extends DCLogic {
       mktStatus: modern ? mktStatus.charAt(0) + mktStatus.slice(1).toLowerCase().replace(/(\d) (am|pm)/g, function (m, a, z) { return a + ' ' + z.toUpperCase(); }).replace(new RegExp(' ' + window.TZL.toLowerCase() + '\\b', 'g'), ' ' + window.TZL) : mktStatus,
       leadWhen: idxTime ? F.wday(F.nyDate(new Date(idxTime * 1000)), true).replace(/^(\w{3})\w*/, '$1') + ' · As of ' + F.time(idxTime) + ' ' + window.TZL : st.dashboardErr ? 'Prices unavailable' : 'Loading prices',
       leadNote: !spx ? (st.dashboardErr || !st.dashboard ? summary : '') : [ixic, rut].some(function (t) { return t && oldIdx(t); }) ? summary.split(' · ' + (sessTag || stockAsOf))[0] : '',
-      checkedText: D.liveAt ? 'Prices last checked ' + F.time(D.liveAt) + ' ' + window.TZL : F.updated(D.updated),
+      checkedText: D.liveAt ? 'Prices last checked ' + F.time(D.liveAt) + F.keep(' ' + window.TZL) : F.updated(D.updated),
       plotNote: !series.length ? '' : [cur.time && !(modern && idxTime && F.nyDate(new Date(cur.time * 1000)) === F.nyDate(new Date(idxTime * 1000))) ? F.day(cur.time) + ', ' + F.time(cur.time) + ' ' + window.TZL : '', prior ? 'Dashed line shows the prior close' : 'Change unavailable: prior close not confirmed'].filter(Boolean).join(' · '),
       selRanges: cur.sym ? [['5D', '5 days'], ['1M', '1 month'], ['1Y', '1 year']].map(function (g) { return { label: g[1], href: 'Main.dc.html?sym=' + encodeURIComponent(cur.sym) + '&range=' + g[0] }; }) : [],
       breadthBar: modern && !!(b && b.n), adv: b ? b.adv : 0, dec: b ? b.dec : 0, unch: b ? Math.max(0, b.n - b.adv - b.dec) : 0,

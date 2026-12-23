@@ -14,7 +14,7 @@
 <style>
 body{margin:0;background:#050403}
 .t{--a:#ffb84d;--hi:#ffd89d;--wh:#ffe9c7;--dim:#c99442;--dim2:#a87933;--mute:#664a1f;--line:#382811;--line2:#241a0b;--band:#261c0c;--panel:#0a0704;--hover:#1c1408;--up:#4ade80;--dn:#ff5f56;
-position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:1.5;text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
+position:relative;min-height:100vh;background:#050403;color:var(--a);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs);line-height:var(--lh-body,1.5);text-shadow:0 0 5px rgba(255,184,77,.22);-webkit-font-smoothing:antialiased}
 .t *{box-sizing:border-box}
 .t a{color:var(--hi);text-decoration:none}
 .t a:hover{color:#ffffff}
@@ -45,7 +45,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--hi);font:inherit;font-size:16px;padding:0 12px;caret-color:var(--a);text-transform:uppercase;letter-spacing:calc(.08em*var(--ls,1))}
 .t-input::placeholder{color:var(--dim2);opacity:1}
 .t-fbar{display:flex;align-items:stretch;flex-wrap:wrap;background:var(--a);color:#000;text-shadow:none;min-height:32px;padding-left:12px;font-size:var(--fs-md);font-weight:500}
-.t-fbar-title{display:flex;align-items:center;font-size:17px;margin-right:14px}
+.t-fbar-title{display:flex;align-items:center;font-size:var(--fs-lead,17px);margin-right:14px}
 .t .t-fkey{display:flex;align-items:center;padding:0 12px;min-height:32px;border-left:1px solid rgba(0,0,0,.3);color:#000}
 .t .t-fkey:hover{background:#000;color:var(--a)}
 .t .t-fkey.is-on{background:#000;color:var(--hi);text-shadow:0 0 5px rgba(255,184,77,.3)}
@@ -58,7 +58,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 .t-ph h2{margin:0;font-size:var(--fs-md);font-weight:500;color:var(--hi)}
 .t-pn{color:var(--dim2);font-weight:400;margin-right:4px}
 .t-pb{padding:12px 14px 14px}
-.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:1.45;letter-spacing:calc(.1em*var(--ls,1))}
+.t-k{display:inline-block;border:1px solid currentColor;padding:0 5px;font-size:max(var(--fs-xs),.82em);line-height:var(--lh-body,1.45);letter-spacing:calc(.1em*var(--ls,1))}
 .t-badge{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);background:#000;font-size:var(--fs);letter-spacing:.04em}
 
 /* converted panels: first row becomes a numbered header band */
@@ -250,7 +250,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 <div>
 <div class="t-th" style="margin-bottom: 8px; color: #ffd89d">Known limits</div>
-<ul style="margin: 0; padding-left: 18px; line-height: 1.55; color: #c99442; font-size: var(--fs)">
+<ul style="margin: 0; padding-left: 18px; line-height: var(--lh-body,1.55); color: #c99442; font-size: var(--fs)">
 <sc-for list="{{gapNotes}}" as="g" hint-placeholder-count="8"><li style="margin-bottom: 6px">{{g}}</li></sc-for>
 </ul>
 <sc-if value="{{hasFails}}" hint-placeholder-val="{{ false }}"><div class="t-th" style="margin: 14px 0 6px; color: #ff9a56">Last refresh problems</div>
@@ -261,12 +261,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #c99442; font-size:var(--fs); letter-spacing: .04em">
 <span>Prices: Yahoo Finance, prior close · Financials: SEC EDGAR XBRL (last fiscal year) · Ownership: SEC 13F · Rebuilt every morning</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <sc-if value="{{crt}}" hint-placeholder-val="{{ true }}"><div class="t-crt" aria-hidden="true"></div></sc-if>
 </div>

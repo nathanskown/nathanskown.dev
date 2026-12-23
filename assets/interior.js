@@ -6,14 +6,22 @@
   const compact=location.pathname.startsWith('/wip/redrawn/')||location.pathname.startsWith('/wip/nuke-survival-story/');
   if(theme==='classic'||compact){
     if(theme!=='classic') root.dataset.section=location.pathname.includes('nuke-survival-story')?'narrative':section;
-    document.addEventListener('DOMContentLoaded',()=>{
+    // The text adventure's screen is laid out by its own scripts: hold its panels until they have run.
+    if(root.dataset.section==='narrative'){
+      root.classList.add('settling');
+      const show=()=>root.classList.remove('settling');
+      document.addEventListener('DOMContentLoaded',()=>setTimeout(show));
+      setTimeout(show,3000);
+    }
+    const add=()=>{
       const tools=document.createElement('div');
       tools.id=theme==='classic'?'classic-tools':'compact-tools';
       tools.setAttribute('role','navigation');
       tools.setAttribute('aria-label','Appearance settings');
       document.body.prepend(tools);
       NSKN.picker(tools);
-    });
+    };
+    if(document.body) add(); else document.addEventListener('DOMContentLoaded',add);
     return;
   }
   root.dataset.section=section;
@@ -36,19 +44,33 @@
     const link=([path,name])=>'<a href="'+(path[0]==='/'?path:'/'+section+'/'+path)+'"'+(path===here?' aria-current="page"':'')+'>'+name+'</a>';
     const el=document.createElement('div');
     el.id='section-bar';
-    el.innerHTML=(label?'<label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label>':'')+
+    el.innerHTML=(label?'<div role="search" aria-label="Search '+{finance:'markets',sports:'sports'}[section]+'"><label class="find">'+NSKN.icon('search')+'<input class="t-input" type="search" aria-label="'+label+'" placeholder="'+label+'" autocomplete="off" enterkeyhint="go"></label></div>':'')+
       '<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages"><div class="pages">'+main.map(link).join('')+'</div>'+
-      (rest.length?'<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div>':'')+'</nav>';
+      '<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div></nav>';
     after.after(el);
     const more=el.querySelector('button');
     const open=v=>more.setAttribute('aria-expanded',String(v));
-    if(more){
-      more.onclick=()=>open(more.getAttribute('aria-expanded')!=='true');
-      el.onkeydown=e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){open(false);more.focus();}};
-      for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!more.parentNode.contains(e.target))open(false);});
-    }
-    const on=el.querySelector('[aria-current]'), nav=el.querySelector('.pages');
-    if(on) nav.scrollLeft=Math.max(0,on.offsetLeft-nav.clientWidth/2);
+    more.onclick=()=>open(more.getAttribute('aria-expanded')!=='true');
+    el.onkeydown=e=>{if(e.key==='Escape'&&more.getAttribute('aria-expanded')==='true'){open(false);more.focus();}};
+    for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!more.parentNode.contains(e.target))open(false);});
+    // On a phone, tabs that don't fit whole move into More. The current page always keeps its tab.
+    const nav=el.querySelector('.pages'), box=el.querySelector('#section-more'), menu=box.lastChild, tabs=[...nav.children];
+    const fit=()=>{
+      nav.append(...tabs);
+      box.hidden=!rest.length;
+      if(getComputedStyle(nav).display==='contents') return;
+      const over=()=>nav.scrollWidth>nav.clientWidth;
+      if(over()) box.hidden=false;
+      while(over()){
+        const last=[...nav.children].reverse().find(a=>!a.hasAttribute('aria-current'));
+        if(!last) break;
+        menu.prepend(last);
+      }
+    };
+    fit();
+    document.fonts.ready.then(fit);
+    let width=innerWidth, wait;
+    addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(innerWidth!==width){width=innerWidth;fit();}},120);});
   }
   const top=document.createElement('div');
   top.id='masthead';
@@ -82,6 +104,7 @@
     }
     const main=document.querySelector('main');
     if(main) main.tabIndex=-1;
+    NSKN.tables(document);
     if(section!=='wip'||location.pathname==='/wip/') NSKN.footer(document.body).classList.toggle('quiet',section==='career');
   });
 })();

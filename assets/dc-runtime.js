@@ -51,7 +51,7 @@
       return s + a.toFixed(2);
     },
     big: function (v) { if (v === null || v === undefined) return '—'; var a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e9 ? s + (a / 1e9).toFixed(2) + 'B' : a >= 1e6 ? s + (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? s + (a / 1e3).toFixed(0) + 'K' : s + a.toFixed(0); },
-    time: function (iso) { if (!iso) return ''; var d = typeof iso === 'number' ? new Date(iso * 1000) : new Date(iso); return d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }); },
+    time: function (iso) { if (!iso) return ''; var d = typeof iso === 'number' ? new Date(iso * 1000) : new Date(iso); return F.keep(d.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' })); },
     /* a New York wall-clock time today (e.g. the 9:30 open) shown in the visitor's zone */
     nyTime: function (h, m) {
       var now = new Date(), p = {};
@@ -129,8 +129,11 @@
     var fits = B.ratio === 1 && !B.why && (!oldest || F.splitsSince(B, oldest) === 1);
     return Fn.epsTTM > 0 && fits ? price / Fn.epsTTM : Fn.niTTM > 0 && mcap ? mcap / Fn.niTTM : null;
   };
+  /* a time, date or name that must stay on one line (Light and Dark) */
+  F.keep = function (text) { return document.documentElement.classList.contains('modern') ? String(text).replace(/ /g, '\u00a0').replace(/-/g, '-\u2060') : text; };
   /* one company, without downloading the full ticker list; null when the list does not have it */
   F.lookup = function (sym) {
+    if (sym.charAt(0) === '^') return Promise.resolve(null);   // indexes are never in the SEC company list
     return fetch('/api/ticker?sym=' + encodeURIComponent(sym)).then(function (r) { return r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(r.status)); })
       .catch(function () { return tickers().then(function (T) { return T.bySym[sym] || null; }); });
   };
@@ -420,12 +423,15 @@
   var scrollArmed = false;
   function armScrollers(root) {
     focusScrollers(root);
+    // rows of filters and tabs: fade an edge while more is hidden past it
+    if (modern) root.querySelectorAll('.s-seg, nav[aria-label=Leagues]').forEach(NSKN.edges);
     if (scrollArmed) return;
     scrollArmed = true;
     [400, 1500].forEach(function (ms) { setTimeout(function () { focusScrollers(document); }, ms); });
     window.addEventListener('resize', function () { focusScrollers(document); });
   }
   function focusScrollers(root) {
+    if (modern) NSKN.tables(root || document);
     var nodes = (root || document).querySelectorAll('.t-pb, .t-card, .s-scroll, [style*="overflow-x"], [style*="min-width"]');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
@@ -626,6 +632,30 @@
     return out;
   };
 
+  /* Light and Dark: hold the page's panels back until its own data files have been read, then show them all at once.
+     Calls to other services are not waited for, and nothing waits longer than 1.5 seconds. */
+  function settle() {
+    // a team's header and record come from the scores service, so its page waits for that too
+    var own = /^\/sports\/team\//.test(location.pathname) ? /^\/(data|api\/espn)\// : /^\/data\//;
+    var root = document.documentElement, busy = 1, plainFetch = window.fetch;
+    root.classList.add('settling');
+    var show = function () { root.classList.remove('settling'); if (window.fetch === track) window.fetch = plainFetch; };
+    var done = function () { if (--busy === 0) setTimeout(function () { if (!busy) requestAnimationFrame(show); }, 40); };
+    var hold = function (p) { busy++; p.then(done, done); return p; };
+    var track = function (what) {
+      var p = plainFetch.apply(window, arguments);
+      if (!own.test(String(what && what.url || what))) return p;
+      return hold(p.then(function (r) {
+        var read = r.json.bind(r);
+        r.json = function () { return hold(read()); };
+        return r;
+      }));
+    };
+    window.fetch = track;
+    setTimeout(show, 1500);
+    return done;   // call once the page itself has started
+  }
+
   window.DC = {
     tickers: tickers,
     /* fetch one data file; ?v= changes every 5 minutes so browsers don't hold stale copies */
@@ -680,8 +710,10 @@
       c._root = document.getElementById('app');
       c._root.innerHTML = '';   // drop the text-only copy that crawlers read before scripts run
       c._mounted = true;
+      var started = modern ? settle() : null;
       render(c);
       if (c.componentDidMount) c.componentDidMount();
+      if (started) started();
       window.addEventListener('pagehide', function () { if (c.componentWillUnmount) c.componentWillUnmount(); });
       return c;
     }

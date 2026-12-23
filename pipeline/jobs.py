@@ -646,6 +646,16 @@ def _slice_since(t, c, since_ts):
     return t[i:], c[i:]
 
 
+def end_on_quote(t, c, q):
+    """End daily bars on the quote itself (same rule as endOnQuote in worker/quote.js): Yahoo can post a day's close late,
+    which left the longer charts a day behind the price above them."""
+    if not t or not q.get("price") or not q.get("time") or q["time"] <= t[-1]:
+        return t, c
+    day = lambda s: datetime.fromtimestamp(s, NY).date()
+    keep = len(t) - (day(t[-1]) == day(q["time"]))
+    return t[:keep] + [q["time"]], c[:keep] + [q["price"]]
+
+
 def quote_page(sym, info, mem, spx_daily, cal, u):
     cik, title = sec.tickers().get(sym, (None, None))
     d1 = mk.chart(sym, "1d", "5m")
@@ -658,14 +668,16 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
     year_start = datetime(today().year, 1, 1, tzinfo=timezone.utc).timestamp()
 
     def pack(tt, cc, step=1):
-        return {"t": tt[::step], "c": [r(x, 3) for x in cc[::step]]}
+        k = (len(tt) - 1) % step if tt else 0   # count back from the newest point, so the last one is always kept
+        return {"t": tt[k::step], "c": [r(x, 3) for x in cc[k::step]]}
     charts = {"1D": pack(d1["t"], d1["c"]), "5D": pack(d5["t"], d5["c"])}
+    ct, cc_ = end_on_quote(t, c, q)
     for key, days in (("1M", 31), ("6M", 183), ("1Y", 366)):
-        tt, cc = _slice_since(t, c, now - days * 86400)
+        tt, cc = _slice_since(ct, cc_, now - days * 86400)
         charts[key] = pack(tt, cc)
-    tt, cc = _slice_since(t, c, year_start)
+    tt, cc = _slice_since(ct, cc_, year_start)
     charts["YTD"] = pack(tt, cc)
-    charts["5Y"] = pack(t, c, 5)
+    charts["5Y"] = pack(ct, cc_, 5)
     # stats
     prior_close = next((c[k - 1] for k in range(len(t)) if t[k] >= year_start and k > 0), None)
     ytd = (price / prior_close - 1) * 100 if price and prior_close else None

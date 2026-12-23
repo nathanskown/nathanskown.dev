@@ -17,7 +17,7 @@
 <a class="t-brand" href="/">1-NSKN</a>
 <span style="flex: 1 1 auto"></span>
 <span class="t-live"><span class="t-dot"></span><span class="classic-only">MEASURED</span><span class="modern-only">Measured</span></span>
-<span class="dim">ALL TIMES {{tzLabel}}</span>
+<span class="dim classic-only">ALL TIMES {{tzLabel}}</span>
 </div>
 <div class="t-help">
 <span class="dim t-hide-sm">Every number here is replayed from stored games</span>
@@ -50,7 +50,7 @@
 
 <main class="s-wrap" id="main" tabindex="-1">
 <div>
-<div class="dim" style="letter-spacing: calc(.14em*var(--ls,1)); font-size:var(--fs)">NSKN » SPORTS » HIST</div>
+<nav class="crumbs modern-only" aria-label="Breadcrumb"><ol><li><a href="Main.dc.html">Sports</a></li><li aria-current="page">Model history</li></ol></nav><div class="dim classic-only" style="letter-spacing: calc(.14em*var(--ls,1)); font-size:var(--fs)">NSKN » SPORTS » HIST</div>
 <h1 style="margin: 6px 0 0">Model history</h1>
 <p style="margin: 8px 0 0; max-width: 78ch" class="hi">The house model went live on October 14 with one season of results and guessed settings. Since then it has been given more history, last season’s ratings, fitted settings, rest days, expected goals and starting pitchers. This page replays the past seasons with each ingredient added in turn, and scores every step on games the settings were never fitted on, so you can see what each one was worth, including the ones that were worth nothing.</p>
 </div>
@@ -59,7 +59,7 @@
 <div class="t-ph"><h2>Then and now, every league</h2><span class="dim">{{ov.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{ov.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{ov.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl">
+<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Then and now, every league</caption>
 <thead><tr><th scope="col" class="l">League</th><th scope="col">Games tested</th><th scope="col">Launch Brier</th><th scope="col">Now</th><th scope="col">Error removed vs. no-model baseline</th><th scope="col">Picked right</th><th scope="col">Better in</th></tr></thead>
 <tbody><sc-for list="{{ov.rows}}" as="r" hint-placeholder-count="7"><tr><th scope="row" class="l"><a href="{{r.href}}" style="color: inherit">{{r.lg}}</a></th><td>{{r.n}}</td><td>{{r.b0}}</td><td style="{{r.st}}">{{r.b1}}</td><td>{{r.skill}}</td><td>{{r.acc}}</td><td>{{r.folds}}</td></tr></sc-for></tbody>
 </table></div>
@@ -107,7 +107,7 @@
 </div>
 <p class="s-note" style="margin: 10px 0 0">Each point is that season’s Brier score (lower is better). Where a point is solid, today’s settings were fitted on the seasons <i>before</i> it and never saw it. Where it is hollow, today’s settings were fitted on seasons that include it, so the cyan line there is flattering by construction and only the solid points prove anything. The launch settings are the same every year, so the launch line is fair everywhere.</p>
 <details class="hs-det"><summary>Show the numbers</summary>
-<div class="s-scroll" tabindex="0"><table class="s-tbl">
+<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{lgName}}: season by season</caption>
 <thead><tr><th scope="col" class="l">Season</th><th scope="col">Games</th><th scope="col">No model</th><th scope="col">Launch</th><th scope="col">Today’s</th><th scope="col">Picked right</th><th scope="col" class="l">Basis</th></tr></thead>
 <tbody><sc-for list="{{ch.rows}}" as="r" hint-placeholder-count="8"><tr><th scope="row" class="l">{{r.y}}</th><td>{{r.n}}</td><td>{{r.base}}</td><td>{{r.launch}}</td><td>{{r.cur}}</td><td>{{r.acc}}</td><td class="l">{{r.basis}}</td></tr></sc-for></tbody>
 </table></div>
@@ -118,12 +118,11 @@
 <section class="t-panel" aria-label="Take one away">
 <div class="t-ph"><h2>{{lgName}}: take one piece away</h2><span class="dim">held-out seasons only</span></div>
 <div class="t-pb">
-<div class="s-scroll" tabindex="0"><table class="s-tbl">
+<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{lgName}}: take one piece away</caption>
 <thead><tr><th scope="col" class="l">Remove from today’s model</th><th scope="col">Brier without it</th><th scope="col">Change</th><th scope="col" class="l">Verdict</th></tr></thead>
 <tbody><sc-for list="{{ld.abl}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.label}}</th><td>{{r.brier}}</td><td style="{{r.st}}">{{r.delta}}</td><td class="l">{{r.verdict}}</td></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 10px 0 0">The finished model is scored with one ingredient put back to its launch value, on the same held-out games. A positive change means the model got worse without it, so the piece was earning its place. Fitted settings are removed as a group (prior weight, home edge and margin limits).</p>
-<sc-if value="{{ld.hasMarket}}" hint-placeholder-val="{{false}}"><p class="s-note hi" style="margin: 10px 0 0">{{ld.market}}</p></sc-if>
 </div>
 </section>
 </sc-if>
@@ -150,11 +149,10 @@
 <div class="t-ph"><h2>The live record so far</h2><span class="dim">{{lv.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{lv.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{lv.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl">
-<thead><tr><th scope="col" class="l">League</th><th scope="col">Graded forecasts</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col">Market Brier, same games</th><th scope="col" class="l">Read</th></tr></thead>
-<tbody><sc-for list="{{lv.rows}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td style="{{r.mst}}">{{r.mkt}}</td><td class="l">{{r.read}}</td></tr></sc-for></tbody>
+<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">The live record so far</caption>
+<thead><tr><th scope="col" class="l">League</th><th scope="col">Graded forecasts</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col" class="l">Read</th></tr></thead>
+<tbody><sc-for list="{{lv.rows}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td class="l">{{r.read}}</td></tr></sc-for></tbody>
 </table></div>
-<sc-if value="{{lv.hasMkt}}" hint-placeholder-val="{{false}}"><p class="s-note hi" style="margin: 10px 0 0">{{lv.mktLine}}</p></sc-if>
 <p class="s-note" style="margin: 10px 0 0">This is the only record on the page that nobody could have tuned against: each forecast is saved before the game and graded after it. It began on October 14, so for now it says very little. Roughly a few hundred graded games per league are needed before a Brier score means more than luck. <a href="TrackRecord.dc.html">Full track record</a>.</p>
 </div>
 </section>
@@ -172,12 +170,12 @@
 </div>
 </section>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #7fb4bc; font-size:var(--fs)">
 <span>Sources: ESPN, nflverse, MoneyPuck, MLB Stats API · built by pipeline/sports/evolution.py</span>
-<span>Not betting or investment advice · © 2026 Nathan Skown</span>
+<span>Not investment advice · © 2026 Nathan Skown</span>
 </div>
-</footer>
+</div>
 <div class="t-crt" aria-hidden="true"></div>
 </div>
 </x-dc>
@@ -191,7 +189,6 @@ class Component extends DCLogic {
     this.setState({ lg: lg });
     SD.data('model/evolution.json').then(function (x) { self.setState({ ev: x }); }, function () { self.setState({ ev: { err: true } }); });
     SD.data('model/milestones.json').then(function (x) { self.setState({ ms: x }); }, function () { self.setState({ ms: { err: true } }); });
-    SD.data('model/tuned.json').then(function (x) { self.setState({ tuned: x }); }, function () {});
     SD.data('track/summary.json').then(function (x) { self.setState({ track: x }); }, function () { self.setState({ track: { err: true } }); });
   }
   renderVals() {
@@ -252,11 +249,6 @@ class Component extends DCLogic {
       ld.head = 'From the launch settings to today’s model, Brier went from ' + f3(L0.pooled.brier) + ' to ' + f3(LN.pooled.brier) + ' and the share of games picked right from ' + pc(L0.pooled.acc) + ' to ' + pc(LN.pooled.acc) + ', measured on ' + L0.pooled.n.toLocaleString() + ' games the fitted settings never saw. The no-model row scores a forecast that gives every game the home team’s usual win rate.';
       var VERD = function (a) { return a.delta >= 0.0005 ? 'Earning its place' : a.delta <= -0.0005 ? 'Slightly hurts on these seasons' : 'No measurable effect'; };
       D.ablation.forEach(function (a) { ld.abl.push({ label: a.label, brier: f3(a.brier), delta: sgn(a.delta, 4), st: a.delta >= 0.0005 ? GOOD : a.delta <= -0.0005 ? BAD : FLAT, verdict: VERD(a) }); });
-      if (lg === 'nfl' && S.tuned && S.tuned.nfl && S.tuned.nfl.market) {
-        var mk = S.tuned.nfl.market;
-        ld.hasMarket = true;
-        ld.market = 'Benchmark, honestly: over ' + mk.games.toLocaleString() + ' NFL games (' + mk.seasons[0] + '–' + mk.seasons[1] + ') the model’s Brier was ' + f3(mk.model.brier) + ' and the betting market’s closing price scored ' + f3(mk.market.brier) + ', picking ' + pc(mk.model.acc) + ' vs ' + pc(mk.market.acc) + ' right. The market is better, as expected from a model that only sees scores and rest. This site never shows betting lines; they are used only to measure the home edge and to run this check.';
-      }
       // chart
       var rows = D.seasons, n = rows.length, x0 = 64, x1 = 776;
       var vals = []; rows.forEach(function (r) { vals.push(r.base, r.launch, r.current); });
@@ -289,7 +281,9 @@ class Component extends DCLogic {
       tl.note = S.ms.note;
       S.ms.items.forEach(function (m) {
         var d = (m.depth || {})[lg], g = (m.gain || null) && m.gain[lg];
-        tl.items.push({ date: F.day(m.date) + ' · ' + F.time(m.date) + ' ' + window.TZL, commit: m.commit, title: m.title, text: m.text,
+        tl.items.push({ date: F.day(m.date) + ' · ' + F.time(m.date) + ' ' + window.TZL, commit: m.commit, title: m.title,
+          // the timeline file has one sentence about closing prices, which pages no longer mention
+          text: m.text.split(/(?<=\.)\s+/).filter(function (x) { return !/closing (line|price)/i.test(x); }).join(' '),
           hasDepth: true, depth: d ? name(lg) + ' data on hand: ' + d.seasons + ' past seasons (' + d.from + '–' + d.to + '), ' + d.games.toLocaleString() + ' games.' : name(lg) + ' data on hand: no past seasons stored yet.',
           hasGain: g !== null && g !== undefined, gain: g !== null && g !== undefined ? 'The tuner’s own scoreboard at this step: +' + g.toFixed(4).replace(/^0/, '') + ' log loss over the launch settings on its held-out games.' : '' });
       });
@@ -297,7 +291,7 @@ class Component extends DCLogic {
     out.tl = tl;
 
     // ---- live record
-    var lv = { none: false, noneText: '', rows: [], sub: '', hasMkt: false, mktLine: '' }, mkts = [];
+    var lv = { none: false, noneText: '', rows: [], sub: '' };
     var T = S.track;
     if (!T) { lv.none = true; lv.noneText = 'Loading…'; }
     else if (T.err) { lv.none = true; lv.noneText = 'The live record did not load.'; }
@@ -306,20 +300,10 @@ class Component extends DCLogic {
       ORDER.forEach(function (k) {
         var st = (T.leagues[k] || {}).stats; if (!st || !st.n) return;
         var big = st.n >= 300;
-        // the betting market's last price before each game (ESPN closing line), scored on the same games: an accuracy check
-        var cl = (T.leagues[k] || {}).close, mk = cl && cl.n >= 20 ? cl : null;
-        if (mk) mkts.push({ lg: name(k), n: mk.n, h: mk.house.brier, m: mk.market.brier });
         lv.rows.push({ lg: name(k), n: st.n, acc: pc(st.acc), brier: f3(st.brier), home: f3(st.homeBrier),
-          mkt: mk ? f3(mk.market.brier) + ' (house ' + f3(mk.house.brier) + ', ' + mk.n + ' games)' : '—', mst: mk ? (mk.market.brier < mk.house.brier ? BAD : GOOD) : '',
           read: st.n < 100 ? 'Too few games to judge' : big ? (st.brier < st.homeBrier ? 'Ahead of always-home' : 'Behind always-home') : (st.brier < st.homeBrier ? 'Ahead of always-home, early' : 'Behind always-home, early') });
       });
       if (!lv.rows.length) { lv.none = true; lv.noneText = 'No forecasts have been graded yet.'; }
-      if (mkts.length) {
-        var behind = mkts.filter(function (x) { return x.m < x.h; });
-        lv.hasMkt = true;
-        lv.mktLine = 'Against the market, plainly: on the same graded games, the betting market’s closing price had a lower (better) Brier score than the house model in ' + behind.length + ' of ' + mkts.length + ' leagues' +
-          (behind.length ? ' (' + behind.map(function (x) { return x.lg + ' ' + f3(x.m) + ' vs ' + f3(x.h); }).join(', ') + ')' : '') + '. The house model sees scores, schedules and who is playing; the market sees all of that and more, so trailing it is expected. Market prices are used here only to grade the model.';
-      }
     }
     out.lv = lv;
     return out;

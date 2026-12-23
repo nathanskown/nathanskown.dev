@@ -572,7 +572,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 .dg-how summary::-webkit-details-marker { display: none; }
 .dg-how summary::after { content: "+"; font-size: 22px; color: var(--tb); }
 .dg-how[open] summary::after { content: "−"; }
-.dg-how h4 { margin: 10px 0 4px; font: 800 var(--fs-md)/1.2 var(--display); color: var(--tb); }
+.dg-how h3 { text-transform: none; letter-spacing: normal; margin: 10px 0 4px; font: 800 var(--fs-md)/1.2 var(--display); color: var(--tb); }
 .dg-how:last-of-type { border-bottom: 1px solid var(--edge); margin-bottom: 8px; }
 .dg-lag { display: grid; gap: 8px; margin: 14px 0 4px; }
 .dg-lag h3 { margin: 0; }

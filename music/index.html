@@ -16,20 +16,22 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#050007">
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
-<link rel="stylesheet" href="/music/assets/music.css?v=7d2d234b">
+<link rel="stylesheet" href="/music/assets/music.css?v=a4fc5b87">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=89c557cb">
-<script src="/assets/appearance.js?v=4b3ddf15"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=1bc7651f">
-<link rel="stylesheet" href="/assets/games-preview.css?v=014c7e78">
+<link rel="stylesheet" href="/assets/interior.css?v=c647bc18">
+<script src="/assets/appearance.js?v=f157d5ab"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=b0fc51ec">
+<link rel="stylesheet" href="/assets/games-preview.css?v=7eaa7c83">
 <script defer src="/assets/games-preview.js?v=88e7a9ac"></script>
 </head>
 <body>
-<script src="/assets/interior.js?v=48ea5ce2"></script>
+<script src="/assets/interior.js?v=124f1c62"></script>
 <div class="mx">
   <header id="chrome"></header>
   <main class="wrap" id="main">
@@ -125,8 +127,8 @@
 
     <section class="panel">
       <h2>YOUR MUSIC SCORES</h2>
-      <table class="board">
-        <thead><tr><th>CODE</th><th>GAME</th><th class="n">ROUNDS</th><th class="n">BEST</th><th class="n">TODAY'S DAILY</th></tr></thead>
+      <table aria-label="Your games" class="board">
+        <thead><tr><th scope="col">CODE</th><th scope="col">GAME</th><th scope="col" class="n">ROUNDS</th><th scope="col" class="n">BEST</th><th scope="col" class="n">TODAY'S DAILY</th></tr></thead>
         <tbody>
           <tr><td><span class="k">TRCK</span></td><td><a href="/music/track/">Guess the Track</a></td><td class="n" id="bTrkP">0</td><td class="n" id="bTrkB">&mdash;</td><td class="n" id="bTrkD">not played</td></tr>
           <tr><td><span class="k">ARTS</span></td><td><a href="/music/artist/">Guess the Artist</a></td><td class="n" id="bArtP">0</td><td class="n" id="bArtB">&mdash;</td><td class="n" id="bArtD">not played</td></tr>
@@ -137,11 +139,11 @@
 
     <section id="credits"></section>
   </main>
-  <footer id="foot"></footer>
+  <footer role="region" aria-label="About this page" id="foot"></footer>
 </div>
 
 <script src="/music/assets/config.js?v=8fc0ad13"></script>
-<script src="/music/assets/common.js?v=f0e3952a"></script>
+<script src="/music/assets/common.js?v=f2323d45"></script>
 <script src="/music/assets/credits.js?v=48cf5bbc"></script>
 <script>
   MX.chrome("chrome", { key: "hub", label: "" });

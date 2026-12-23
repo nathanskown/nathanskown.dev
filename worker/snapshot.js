@@ -20,6 +20,8 @@ const etTime = (ms) => new Date(ms).toLocaleTimeString("en-US", { timeZone: TZ, 
 const etStamp = (ms) => new Date(ms).toLocaleDateString("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" }) + ", " + etTime(ms);
 const etMins = (ms) => { const [h, m] = new Date(ms).toLocaleTimeString("en-US", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).split(":"); return +h * 60 + +m; };
 
+// Unfinished projects are named only under /wip/, so the change history skips them (same list in under-the-hood/index.html).
+const WIP = /\/wip\b|\bwip\b|Dingers|Derby|Zombie|Redrawn|Breach|Please Hold|Nuke/i;
 // Pages that get a snapshot. Their HTML is fetched whole (no 304), and the rewritten copy drops the file's ETag.
 export function wantsSnapshot(url) {
   return url.pathname === "/" || url.pathname === "/under-the-hood/" || /^\/(?:finance|sports)\/(?:.*\/)?$/.test(url.pathname);
@@ -206,12 +208,17 @@ async function gameMeta(origin, ctx, lg, id) {
 const STOCK_WHAT = { ir: ["IR view", (n) => `Who owns ${n}, who bought and sold last quarter, and who to call next. Built from SEC filings.`],
   quote: ["Quote", (n) => `${n}: delayed price, charts, results, valuation, insider trades and SEC filings.`],
   ownership: ["Ownership", (n) => `Institutional ownership of ${n} from SEC 13F filings: largest holders, buyers, sellers and trend.`] };
+const INDEXES = { "^GSPC": "S&P 500", "^DJI": "Dow Jones Industrial Average", "^IXIC": "Nasdaq Composite", "^NDX": "Nasdaq 100", "^RUT": "Russell 2000", "^VIX": "VIX" };
 function stockQuery(url) {
   const m = /^\/finance\/(ir|quote|ownership)\/$/.exec(url.pathname);
   const sym = (url.searchParams.get("sym") || "").toUpperCase().trim().replace(/[./]/g, "-");
-  return m && /^[A-Z0-9][A-Z0-9-]{0,11}$/.test(sym) ? [m[1], sym] : null;
+  return m && (INDEXES[sym] || /^[A-Z0-9][A-Z0-9-]{0,11}$/.test(sym)) ? [m[1], sym] : null;
 }
 async function stockMeta(env, origin, page, sym) {
+  if (INDEXES[sym]) {
+    const name = `${INDEXES[sym]} (${sym})`;
+    return { name, full: `${name} ${STOCK_WHAT[page][0]} · NSKN`, desc: page === "quote" ? `${name}: delayed index level, change, 52-week range and chart.` : `${name} is an index, so it has no shareholders of its own. Look up a company instead.`, url: `https://nathanskown.dev/finance/${page}/?sym=${encodeURIComponent(sym)}` };
+  }
   const r = await handleTicker(new Request(origin + "/api/ticker?sym=" + sym), env, new URL(origin + "/api/ticker?sym=" + sym));
   if (!r.ok) return null;
   const raw = String((await r.json()).name || sym);
@@ -220,11 +227,30 @@ async function stockMeta(env, origin, page, sym) {
   return { name: `${name} (${sym})`, full: `${sym} ${label} · ${name} · NSKN`, desc: desc(`${name} (${sym})`), url: `https://nathanskown.dev/finance/${page}/?sym=${sym}` };
 }
 
+// Addresses that show one league or one month of a page: each gets its own title, description and canonical URL.
+export function variantMeta(url) {
+  const lg = url.searchParams.get("lg") || "", m = url.searchParams.get("m") || "", base = "https://nathanskown.dev" + url.pathname;
+  const what = Object.hasOwn(TEAM_WHAT, lg) ? TEAM_WHAT[lg] : "", What = what && what[0].toUpperCase() + what.slice(1);
+  if (what && url.pathname === "/sports/teams/") return { name: `${What} teams`, full: `${What} teams · Nathan Skown`, url: base + "?lg=" + lg,
+    desc: `Every ${what} team, with its record and house-model rating.` };
+  if (what && url.pathname === "/sports/model-history/") return { name: `${What} model history`, full: `${What} model history · Nathan Skown`, url: base + "?lg=" + lg,
+    desc: `How the ${what} house model improved: each ingredient added in turn and scored on seasons it never saw.` };
+  if (url.pathname === "/finance/notes/" && /^20\d\d-(0[1-9]|1[0-2])$/.test(m)) {
+    const month = new Date(m + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    return { name: `Data notes, ${month}`, full: `Data notes, ${month} · Nathan Skown`, url: base + "?m=" + m, desc: `The market data note for ${month}: what changed, with the source of every figure.` };
+  }
+  // the game and team pages with nothing chosen: their own address, since the design carries none
+  if (/^\/sports\/(game|team)\/$/.test(url.pathname)) return { url: base };
+  return null;
+}
+
 function sectionPage(resp, url, env, ctx) {
   const origin = url.origin, tq = teamQuery(url), gq = tq ? null : gameQuery(url), sq = stockQuery(url);
-  const meta = sq ? stockMeta(env, origin, sq[0], sq[1]).catch(() => null) : tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : gq ? gameMeta(origin, ctx, gq[0], gq[1]).catch(() => null) : null;
+  const meta = sq ? stockMeta(env, origin, sq[0], sq[1]).catch(() => null) : tq ? teamMeta(env, origin, ctx, tq[0], tq[1]).catch(() => null) : gq ? gameMeta(origin, ctx, gq[0], gq[1]).catch(() => null) : variantMeta(url);
   const attr = (name, pick) => ({ async element(el) { const m = meta && await meta; if (m && pick(m)) el.setAttribute(name, pick(m)); } });
-  let rw = new HTMLRewriter();
+  let rw = new HTMLRewriter(), hasCanon = false;
+  // the print view of a company page is a copy of the page itself
+  if (url.searchParams.get("print") === "1") rw = rw.on("head", { element(el) { el.append('<meta name="robots" content="noindex">', { html: true }); } });
   if (meta) {
     rw = rw.on("title", { async element(el) { const m = await meta; if (m && m.full) el.setInnerContent(m.full); } })
       .on('meta[name="description"]', attr("content", (m) => m.desc))
@@ -232,7 +258,9 @@ function sectionPage(resp, url, env, ctx) {
       .on('meta[property="og:title"]', attr("content", (m) => m.full))
       .on('meta[property="og:url"]', attr("content", (m) => m.url))
       .on('script[type="application/ld+json"]', { async element(el) { const m = await meta; if (m && m.full) el.remove(); } })
-      .on("head", { async element(el) { const m = await meta; if (m) el.append(`<link rel="canonical" href="${esc(m.url)}">`, { html: true }); } })
+      // one canonical per page: change the page's own, or add one where the design has none (teams and games)
+      .on('link[rel="canonical"]', { async element(el) { const m = await meta; hasCanon = true; if (m) el.setAttribute("href", m.url); } })
+      .on("head", { element(el) { el.onEndTag(async (end) => { const m = await meta; if (m && !hasCanon) end.before(`<link rel="canonical" href="${esc(m.url)}">`, { html: true }); }); } })
       .on(".dc-pre h1", fill(async () => { const m = await meta; return m && m.name ? esc(m.name) : ""; }))
       .on(".dc-pre > p:first-of-type", fill(async () => { const m = await meta; return m && m.desc ? esc(m.desc) : ""; }));
   }
@@ -311,7 +339,7 @@ function hoodPage(resp, url, env, ctx) {
       const mix = top && top[1].n / a.n >= 0.35 ? " · " + pc(top[1].n / a.n) + " of picks are " + (LG_NAME[top[0]] || top[0].toUpperCase()) + " (" + pc(top[1].acc) + " right, home team won " + pc(top[1].homeRate) + "); per-league results on the track record page" : "";
       return [["Graded through", thru, fmt(a.decided) + " of " + fmt(a.n) + " picks had a clear favorite and a winner (ties and near-50/50 calls are left out of win %)"],
         ["Picked the winner", pc(a.acc), "home team won " + pc(a.homeRate) + mix],
-        ["Brier score", a.brier.toFixed(3).replace(/^0/, ""), "coin flip .250" + (typeof a.homeBrier === "number" ? " · always-home " + a.homeBrier.toFixed(3).replace(/^0/, "") : "") + " · lower is better · closing market: see the table below"]]
+        ["Brier score", a.brier.toFixed(3).replace(/^0/, ""), "coin flip .250" + (typeof a.homeBrier === "number" ? " · always-home " + a.homeBrier.toFixed(3).replace(/^0/, "") : "") + " · lower is better"]]
         .map((x) => `<div class="n spt"><div class="k">${esc(x[0])}</div><div class="v">${esc(x[1])}</div><div class="d">${esc(x[2])}</div></div>`).join("");
     }))
     .on("#cal", fill(async () => '<text x="280" y="125" fill="#7fc78a" font-size="14" text-anchor="middle">The chart draws when JavaScript is on.</text>'))
@@ -320,21 +348,15 @@ function hoodPage(resp, url, env, ctx) {
       const rows = Object.keys(LG_NAME).filter((k) => t[k] && t[k].seasons).map((k) => {
         const x = t[k], base = (x.folds || []).map((f) => (f.preset || {}).logloss).filter((v) => v > 0);
         const rel = base.length ? x.gain / (base.reduce((a, b) => a + b, 0) / base.length) : null;
-        // same five columns as the page's own table (under-the-hood/index.html)
-        const mk = x.market || {}, pair = mk.model && mk.market ? mk : mk.winChance;
-        let mkt = "—";
-        if (pair && pair.model && pair.market && pair.market.logloss > 0) {
-          const gap = (pair.model.logloss - pair.market.logloss) / pair.market.logloss * 100;
-          mkt = (gap > 0 ? "market " + gap.toFixed(1) + "% better" : "model " + Math.abs(gap).toFixed(1) + "% better") + " · " + fmt(pair.games || mk.games) + " games";
-        }
-        return `<tr><th scope="row">${LG_NAME[k]}</th><td class="r">${x.seasons[0]}–${x.seasons[1]}</td><td class="r">${fmt(x.games)}</td><td class="r">${x.adopt && rel !== null ? (rel * 100).toFixed(1) + "%" : "kept simple"}</td><td class="r">${mkt}</td></tr>`;
+        // same four columns as the page's own table (under-the-hood/index.html)
+        return `<tr><th scope="row">${LG_NAME[k]}</th><td class="r">${x.seasons[0]}–${x.seasons[1]}</td><td class="r">${fmt(x.games)}</td><td class="r">${x.adopt && rel !== null ? (rel * 100).toFixed(1) + "%" : "kept simple"}</td></tr>`;
       });
-      const when = t.updated ? '<tr><td colspan="5" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })) + "</td></tr>" : "";
-      return rows.length ? rows.join("") + when : '<tr><td colspan="5" class="note">Collecting games: results appear after the first full season is fit.</td></tr>';
+      const when = t.updated ? '<tr><td colspan="4" class="note">Fit run ' + esc(new Date(t.updated).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" })) + "</td></tr>" : "";
+      return rows.length ? rows.join("") + when : '<tr><td colspan="4" class="note">Collecting games: results appear after the first full season is fit.</td></tr>';
     }))
     .on("#log", fill(async () => {
       const c = await cached("changes", 600, ctx, () => data(env, origin, "/data/changes.json")).catch(() => null);
-      const items = ((c && c.items) || []).slice(0, 12);
+      const items = ((c && c.items) || []).filter((x) => !WIP.test(x.msg)).slice(0, 12);
       if (!items.length) return '<li class="note">The change history is on <a href="https://github.com/nathanskown/nathanskown.dev/commits/main">GitHub</a>.</li>';
       return items.map((x) => `<li><time datetime="${esc(x.at)}">${esc(new Date(x.at).toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric" }))}</time> ${esc(x.msg)}</li>`).join("");
     }))

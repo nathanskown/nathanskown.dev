@@ -332,7 +332,7 @@
     board: (game, scope) => MX.lb.call("/board?game=" + encodeURIComponent(game) + "&scope=" + encodeURIComponent(scope)),
     table(entries, withDate, mine) {
       if (!entries || !entries.length) return '<p class="hint" style="margin:10px 0">No scores yet. Be the first.</p>';
-      return '<table class="lb"><thead><tr><th>#</th><th>NAME</th><th class="n">SCORE</th>' + (withDate ? "<th class=\"n\">DAY</th>" : "") + "</tr></thead><tbody>" +
+      return '<table class="lb" aria-label="Leaderboard"><thead><tr><th scope="col">#</th><th scope="col">NAME</th><th scope="col" class="n">SCORE</th>' + (withDate ? "<th scope=\"col\" class=\"n\">DAY</th>" : "") + "</tr></thead><tbody>" +
         entries.map((e, i) => '<tr' + (mine && e.name.toLowerCase() === mine.toLowerCase() ? ' class="me"' : "") + "><td>" + (i + 1) + "</td><td>" + MX.esc(e.name) + '</td><td class="n">' + e.score + " / " + e.max + "</td>" +
           (withDate ? '<td class="n">' + MX.esc(MX.lb.day(e.date)) + "</td>" : "") + "</tr>").join("") + "</tbody></table>";
     }
@@ -420,7 +420,7 @@
     box.className = "mx-tape";
     box.setAttribute("aria-label", "Today's daily challenge: time until the next one, and the leaderboard");
     box.innerHTML = '<span class="mx-tape-l">DAILY<span class="x"> · NEXT IN</span> <b id="mxTapeCd">--:--:--</b></span>' +
-      '<div class="mx-tape-win"><div class="mx-tape-track" id="mxTape"><div class="mx-tape-run"><a href="/music/leaderboard/"><span class="s">Loading today\'s board…</span></a></div></div></div>' +
+      '<div class="mx-tape-win"><div class="mx-tape-track" id="mxTape"><div class="mx-tape-run"><a tabindex="-1" href="/music/leaderboard/"><span class="s">Loading today\'s board…</span></a></div></div></div>' +
       '<button type="button" aria-pressed="false" aria-label="Pause the scrolling scores" title="Pause">❚❚</button>';
     document.body.appendChild(box);
     document.body.classList.add("has-tape");
@@ -458,7 +458,8 @@
       });
       const tr = MX.$("mxTape");
       // second copy makes the loop seamless; hidden from screen readers and the tab order so each item is read once
-      tr.innerHTML = '<div class="mx-tape-run">' + html + '</div><div class="mx-tape-run" aria-hidden="true">' + html.replace(/<a /g, '<a tabindex="-1" ') + "</div>";
+      html = html.replace(/<a /g, '<a tabindex="-1" ');   // Tab skips the moving links: they pass under the bar's label
+      tr.innerHTML = '<div class="mx-tape-run">' + html + '</div><div class="mx-tape-run" aria-hidden="true">' + html + "</div>";
     };
     const load = () => {
       if (!MX.lb.enabled()) { render([null, null]); return; }
