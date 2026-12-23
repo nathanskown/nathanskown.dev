@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-23T04:10:08+00:00",
+ "updated": "2026-12-23T05:10:03+00:00",
  "items": [
+  {
+   "at": "2026-12-23T05:09:26+00:00",
+   "msg": "Refine the Light and Dark design across the site and correct index moves measured against an old close"
+  },
   {
    "at": "2026-12-23T04:09:17+00:00",
    "msg": "Bring the portfolio typography, responsive layouts and interactive line drawings to Light and Dark"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-22T16:04:29+00:00",
    "msg": "Improve keyboard paths, motion controls, table navigation and responsive contrast across portfolio views"
-  },
-  {
-   "at": "2026-12-22T15:50:29+00:00",
-   "msg": "Animate project illustrations and extend portfolio themes across site pages and generated views"
   }
  ]
 }
