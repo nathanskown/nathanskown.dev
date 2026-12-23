@@ -95,7 +95,7 @@ window.NSKN = (() => {
   function search(from){
     searching=searching||new Promise((done,fail)=>{
       const s=document.createElement('script');
-      s.src="/assets/search.js?v=7e6de033";
+      s.src="/assets/search.js?v=abbe670f";
       s.onload=done;
       s.onerror=()=>{searching=null;s.remove();fail();};
       document.head.append(s);

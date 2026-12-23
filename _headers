@@ -14,20 +14,22 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+# These rules also apply when a file is missing or an update is half way out, so code is kept 10 minutes, never a year:
+# after that the browser asks again and gets a tiny "not changed" answer.
 /assets/*.css
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=600
 
 /assets/*.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=600
 
 /music/assets/*.css
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=600
 
 /music/assets/*.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=600
 
 /assets/fonts/*.woff2
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800
 
 /assets/*.png
   Cache-Control: public, max-age=604800

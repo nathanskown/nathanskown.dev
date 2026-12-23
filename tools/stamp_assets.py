@@ -4,8 +4,8 @@ The WIP games load their own files by relative path, so each gets one hash of it
 script and stylesheet in the game carries the same ?v=, and Zombie Tower's ES module imports get it through
 an import map written into its page.
 
-The Worker serves a versioned URL with a one-year immutable cache, so a changed file must change its URL:
-run this after any edit under assets/ (python3 tools/build_pages.py does it for you; the stamp-updated
+Browsers keep a versioned file without asking again (10 minutes for code, a year for game art), so a changed
+file must change its URL: run this after any edit under assets/ (python3 tools/build_pages.py does it for you; the stamp-updated
 workflow runs it on every push to main as a safety net). Files with no change are left untouched.
 """
 import hashlib
@@ -20,9 +20,14 @@ REF = re.compile(r'''(["'(])(/(?:assets|music/assets)/[A-Za-z0-9_./-]+\.(?:css|j
 SKIP = {".git", "node_modules", "data", "worker"}
 
 
+# Mixed into every hash. Change it to give every file a new address at once (Dec 23, 2026: some browsers had stored
+# missing or old files for a year).
+SALT = b"2"
+
+
 def digest(rel):
     p = ROOT / rel.lstrip("/")
-    return hashlib.sha256(p.read_bytes()).hexdigest()[:8] if p.is_file() else None
+    return hashlib.sha256(SALT + p.read_bytes()).hexdigest()[:8] if p.is_file() else None
 
 
 def stamp_text(text):

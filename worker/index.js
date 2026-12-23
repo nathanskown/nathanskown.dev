@@ -75,9 +75,11 @@ function finish(resp, url) {
     h.delete("last-modified");
   }
   if ((resp.status === 200 || resp.status === 206) && !url.pathname.startsWith("/api/") && /max-age=0/.test(h.get("cache-control") || "")) {
-    // a ?v=<hash> URL changes whenever the file does (tools/stamp_assets.py), so it can be cached for a year
-    const rule = /^[0-9a-f]{8}$/.test(url.searchParams.get("v") || "") && /\.(?:css|js|png|jpe?g|webp|avif|mp4)$/i.test(url.pathname)
-      ? "public, max-age=31536000, immutable" : cacheRule(url.pathname);
+    // Versioned pictures and video keep for a year. Versioned code keeps 10 minutes: for a few minutes after an update a
+    // new address can still answer with the old file, and a long rule would lock that in (see _headers).
+    const versioned = /^[0-9a-f]{8}$/.test(url.searchParams.get("v") || "");
+    const rule = versioned && /\.(?:png|jpe?g|webp|avif|mp4)$/i.test(url.pathname) ? "public, max-age=31536000, immutable"
+      : versioned && /\.(?:css|js)$/i.test(url.pathname) ? "public, max-age=600" : cacheRule(url.pathname);
     if (rule) h.set("cache-control", rule);
   }
   const out = new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
