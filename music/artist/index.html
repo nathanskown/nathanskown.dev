@@ -157,6 +157,8 @@
 
   /* an artist is playable if it has at least 3 lesser-known tracks that don't give away the name */
   const leaks = (title, a) => MX.norm(title).includes(MX.normArtist(a.name));
+  // A featured-artist credit ("(feat. Monty)") names the artist's crew and gives the answer away, so clues drop it.
+  const clueTitle = n => String(n).replace(/\s*[\(\[](?:feat\.?|ft\.?|featuring|with)\s[^\)\]]*[\)\]]/gi, "").replace(/\s+(?:feat\.?|ft\.?|featuring)\s.*$/i, "").trim() || String(n);
   const lesserOf = a => (a.tracks || []).filter((t, i) => i >= LESSER_FROM && !leaks(t.name, a));
   const ARTISTS = DATA.artists.filter(a => lesserOf(a).length >= 3 && a.tracks.length);
 
@@ -167,14 +169,14 @@
     // practice rounds only: the daily's clues are built and handed out one at a time by the server
     const picked = MX.shuffle(lesserOf(a), rnd).slice(0, 5).sort((x, y) => y.rank - x.rank);
     const stages = [];
-    stages.push(picked.slice(0, 3).map((t, i) => ({ k: "TRACK " + (i + 1), v: t.name })));
-    for (let i = 3; i < picked.length; i++) stages.push([{ k: "TRACK " + (i + 1), v: picked[i].name }]);
+    stages.push(picked.slice(0, 3).map((t, i) => ({ k: "TRACK " + (i + 1), v: clueTitle(t.name) })));
+    for (let i = 3; i < picked.length; i++) stages.push([{ k: "TRACK " + (i + 1), v: clueTitle(picked[i].name) }]);
     const meta = [];
     if (a.tags && a.tags.length) meta.push({ k: "GENRE", v: a.tags.slice(0, 3).join(" · ") });
     if (a.debutDecade) meta.push({ k: "STARTED", v: a.debutDecade + "s" });
     if (a.country) meta.push({ k: "FROM", v: a.country });
     if (meta.length) stages.push(meta);
-    stages.push([{ k: "BIGGEST HIT", v: a.tracks[0].name }]);
+    stages.push([{ k: "BIGGEST HIT", v: clueTitle(a.tracks[0].name) }]);
     return stages;
   }
   const worth = stage => Math.max(1, MAX_POINTS - stage);

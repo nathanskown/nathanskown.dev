@@ -1527,3 +1527,6 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-more.cr-fold > summary small { margin-left: auto; font: 600 var(--fs-sm)/1.2 var(--body); text-transform: none; letter-spacing: 0; color: var(--dim); text-align: right; }
 .cr-fold > .cr-in { display: grid; gap: 10px; }
 .dg-feature button[aria-busy="true"] { opacity: .8; }
+
+/* The way back to Games sits on the menus only; during an at-bat the header needs its room for the dots and points. */
+[data-screen="play"] .dg-back, [data-screen="day"] .dg-back { display: none; }

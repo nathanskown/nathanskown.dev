@@ -25,7 +25,9 @@ export class Hud {
     const where = run.mode === 'elevator' ? `${run.daily ? 'DAILY' : 'STOP'} ${run.step + 1}/${run.route.length}` : `FLOOR ${run.floor}`;
     // phones: the floor's name is in the opening banner; the bar just says where you are
     const name = TOUCH ? '' : ` · ${floorDef.name.toUpperCase()}`;
-    this.floorText = txt(scene, TOUCH ? 360 : W / 2, TOUCH ? 12 : 11, `${where}${name}${run.nightShift ? ' · NIGHT' : ''}`, 8, run.nightShift ? '#c77dff' : '#e8e2d4', { ox: 0.5 }).setDepth(D + 1);
+    // On a computer the floor label sits centred in the gap between the SUPER meter (ends at x 308) and the zombie
+    // count (starts about x 660). Centred on the whole bar, a long floor name ran into "SUPER [F]".
+    this.floorText = txt(scene, TOUCH ? 360 : Math.round((216 + 92 + 10 + (W - 140)) / 2), TOUCH ? 12 : 11, `${where}${name}${run.nightShift ? ' · NIGHT' : ''}`, 8, run.nightShift ? '#c77dff' : '#e8e2d4', { ox: 0.5 }).setDepth(D + 1);
     this.leftText = txt(scene, TOUCH ? W - 68 : W - 52, TOUCH ? 12 : 11, '', 8, '#ff8a8a', { ox: 1 }).setDepth(D + 1);
 
     // pause button (works for mouse and touch); on phones the tap area is a 60x60 corner
