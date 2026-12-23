@@ -753,6 +753,1007 @@
      ]
     }
    ]
+  },
+  {
+   "id": "quant-08",
+   "topic": "quant",
+   "title": "What moves store sales?",
+   "text": [
+    "Ingrid Solheim works for a fund that owns shares in Pantry Lane, a chain of grocery shops. She wants to explain the yearly sales of each shop. Her sample has 64 shops, all of them open for at least three years.",
+    "## The model",
+    "Her first model has three X variables: the size of the shop in thousands of square feet, the number of homes within a mile in thousands, and the number of rival shops within a mile. Sales are in millions of dollars. The results are in Exhibit 1.",
+    "[1]",
+    "## A bigger model",
+    "Solheim's manager, Bruno Achebe, suggests adding two more variables: the age of the shop and the number of parking spaces. With all five variables in the model, the sum of squared errors falls to 130. Achebe is pleased. \"The fit is better, so the new variables must belong there,\" he says. The critical value for the test that Solheim wants to run is 3.16.",
+    "## Checking the assumptions",
+    "Solheim draws several charts before she relies on her results. One of them plots the errors against the size of the shop. Another shows whether the errors have the shape of a normal curve. A third plots the X variables against each other. Shop size and parking spaces rise together, although not in an exact line. The fund's shop-level data come from the company itself."
+   ],
+   "tables": [
+    {
+     "title": "Regression of yearly sales, 64 shops",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Intercept",
+       "1.80"
+      ],
+      [
+       "Slope on size",
+       "0.45"
+      ],
+      [
+       "Slope on homes",
+       "0.62"
+      ],
+      [
+       "Slope on rivals",
+       "−0.38"
+      ],
+      [
+       "Total sum of squares",
+       "400"
+      ],
+      [
+       "Sum of squared errors",
+       "150"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Reading a slope",
+     "note": "QM-RB1",
+     "q": "The slope on homes *most likely* means that sales rise by $0.62 million for each extra thousand homes:",
+     "choices": [
+      "When size and rivals stay the same",
+      "When size and rivals change by their averages",
+      "Whatever happens to size and rivals"
+     ],
+     "answer": 0,
+     "why": [
+      "A slope in a multiple regression holds the other X variables constant.",
+      "The point of the other variables is to hold them still.",
+      "If they change as well, sales change by more or less than that."
+     ]
+    },
+    {
+     "c": "R-squared",
+     "note": "QM-FT1",
+     "q": "The R-squared of the first model is *closest* to:",
+     "choices": [
+      "37.5%",
+      "60.6%",
+      "62.5%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the part left unexplained: 150 ÷ 400 = 37.5%.",
+      "This is the adjusted figure: 1 − (63 ÷ 60) × (1 − 0.625) = 60.6%.",
+      "1 − 150 ÷ 400 = 62.5%."
+     ]
+    },
+    {
+     "c": "Joint test of coefficients",
+     "note": "QM-FT5",
+     "q": "The test statistic for the two new variables is *closest* to:",
+     "choices": [
+      "4.46",
+      "4.62",
+      "8.92"
+     ],
+     "answer": 0,
+     "why": [
+      "((150 − 130) ÷ 2) ÷ (130 ÷ (64 − 5 − 1)) = 4.46. It is above 3.16, so together they add something.",
+      "This uses the degrees of freedom of the smaller model: ((150 − 130) ÷ 2) ÷ (130 ÷ 60) = 4.62.",
+      "This forgets to divide by the two variables: (150 − 130) ÷ (130 ÷ 58) = 8.92."
+     ]
+    },
+    {
+     "c": "Regression assumptions",
+     "note": "QM-RB2",
+     "q": "Which finding would *not* break an assumption of multiple regression?",
+     "choices": [
+      "The errors spread out as shops get larger",
+      "Shop size and parking spaces are partly related",
+      "The errors of neighboring shops move together"
+     ],
+     "answer": 1,
+     "why": [
+      "The model assumes that errors have a constant variance.",
+      "Only an exact linear relation is ruled out. A partial one may still blur the results.",
+      "The model assumes that errors aren't related to each other."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-09",
+   "topic": "quant",
+   "title": "The curve in the spread model",
+   "text": [
+    "Rafe Tennant models the yield spreads of 240 corporate bonds. He uses three X variables: the issuer's debt ratio, its interest coverage and the size of the bond issue. He wants to use the results to spot bonds that pay too much for their risk.",
+    "## Three problems",
+    "Tennant's colleague, Oluchi Eze, reviews the work and raises three points.",
+    "- A plot of the errors against the debt ratio shows a clear bend. Errors are positive at both ends and negative in the middle.",
+    "- The errors are small for issuers with high coverage and large for issuers with low coverage.",
+    "- Tennant left out the issuer's industry. It matters for spreads, and it is related to the debt ratio.",
+    "## A test",
+    "Eze regresses the squared errors on the three X variables. The results are in Exhibit 1.",
+    "[1]",
+    "## Tennant's reply",
+    "Tennant accepts the first point. He isn't sure about the others. \"If the errors have an uneven spread, my slopes must be wrong,\" he says, \"so the whole model has to go.\" He also asks whether every kind of uneven spread is a problem. In an older model of his, the size of the errors changed from bond to bond, but in a way that had nothing to do with any of the X variables. Eze says that she has seen both cases, and that the fix for the harmful one takes only a minute. They agree to meet again before the model is used to pick bonds for the fund, which buys mostly in January."
+   ],
+   "tables": [
+    {
+     "title": "Eze's test on the squared errors",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Number of bonds",
+       "240"
+      ],
+      [
+       "R-squared of the test regression",
+       "0.050"
+      ],
+      [
+       "Critical value, 5% level, 3 degrees of freedom",
+       "7.81"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Wrong functional form",
+     "note": "QM-MS2",
+     "q": "The *best* response to the bend in the first plot is to:",
+     "choices": [
+      "Remove the bonds at both ends",
+      "Use robust standard errors",
+      "Add a squared term or take a log of the debt ratio"
+     ],
+     "answer": 2,
+     "why": [
+      "That hides the curve and throws away good data.",
+      "They fix standard errors, not a wrong shape.",
+      "The true relation is curved, and a straight line gives biased slopes."
+     ]
+    },
+    {
+     "c": "Breusch-Pagan test",
+     "note": "QM-MS5",
+     "q": "The result of Eze's test is a statistic of:",
+     "choices": [
+      "12.0, so the errors have a constant variance",
+      "12.0, so the errors have conditional heteroskedasticity",
+      "0.15, so the errors have a constant variance"
+     ],
+     "answer": 1,
+     "why": [
+      "The statistic is right, but it is above the critical value.",
+      "240 × 0.050 = 12.0, which is above 7.81.",
+      "The statistic multiplies R-squared by the number of bonds, not by the three variables."
+     ]
+    },
+    {
+     "c": "Effect of heteroskedasticity",
+     "note": "QM-MS4",
+     "q": "Tennant's reply about the slopes is *best* described as:",
+     "choices": [
+      "Correct, because uneven errors bias every slope",
+      "Incorrect, because the slopes stay consistent and the standard errors are wrong",
+      "Incorrect, because neither slopes nor standard errors are affected"
+     ],
+     "answer": 1,
+     "why": [
+      "They don't. They make the t-statistics unreliable.",
+      "Robust standard errors solve this, and the slopes don't change.",
+      "Standard errors are."
+     ]
+    },
+    {
+     "c": "Unconditional heteroskedasticity",
+     "note": "QM-MS15",
+     "q": "The uneven errors in Tennant's older model *most likely*:",
+     "choices": [
+      "Do more harm than those in the new model",
+      "Make the slopes inconsistent",
+      "Do little harm"
+     ],
+     "answer": 2,
+     "why": [
+      "The harmful kind is the one that moves with the X variables.",
+      "Neither kind does that.",
+      "The size of the errors isn't tied to the X variables, so the usual standard errors hold up well."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-10",
+   "topic": "quant",
+   "title": "Too good to be true",
+   "text": [
+    "Marguerite Dahl studies the monthly returns of a commodity fund over 15 years, a total of 180 months. She regresses them on inflation, the oil price and an index of shipping costs. Her t-statistics are very large, and she is suspicious.",
+    "## The errors over time",
+    "A chart shows that a month with a positive error is usually followed by another. Dahl runs a Durbin-Watson test. The statistic is 1.20.",
+    "She also builds a second model, which adds last month's return on the fund as an X variable. She wants to know whether the errors in that model are related over one, two or three months. Her software offers several tests and corrections, listed in Exhibit 1.",
+    "[1]",
+    "## A model that contradicts itself",
+    "A third model explains returns with five measures of industrial output from five countries. The F-statistic is highly significant and R-squared is 0.71, but none of the five slopes has a t-statistic above 1.3. The five measures rise and fall together. Dahl's manager, Teodor Falk, asks her to find out which country matters most. Later he changes his mind. \"Forget which one matters,\" he says. \"I just want a good forecast of next month's return.\" Falk needs an answer by Thursday, and new data won't be ready until next month."
+   ],
+   "tables": [
+    {
+     "title": "Tools in Dahl's software",
+     "head": [
+      "Tool",
+      "Type"
+     ],
+     "rows": [
+      [
+       "Durbin-Watson",
+       "Test"
+      ],
+      [
+       "Breusch-Godfrey",
+       "Test"
+      ],
+      [
+       "Breusch-Pagan",
+       "Test"
+      ],
+      [
+       "White standard errors",
+       "Correction"
+      ],
+      [
+       "Newey-West standard errors",
+       "Correction"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Durbin-Watson statistic",
+     "note": "QM-MS9",
+     "q": "The correlation between neighboring errors in the first model is *closest* to:",
+     "choices": [
+      "0.40",
+      "0.60",
+      "0.80"
+     ],
+     "answer": 0,
+     "why": [
+      "The statistic is about 2 × (1 − r), so r is 1 − 1.20 ÷ 2 = 0.40.",
+      "This stops halfway: 1.20 ÷ 2 = 0.60.",
+      "This forgets to divide by two: 2 − 1.20 = 0.80."
+     ]
+    },
+    {
+     "c": "Effect of serial correlation",
+     "note": "QM-MS7",
+     "q": "The large t-statistics in the first model are *most likely*:",
+     "choices": [
+      "Too large, because the standard errors are too small",
+      "Too small, because the standard errors are too large",
+      "Correct, because the slopes are consistent"
+     ],
+     "answer": 0,
+     "why": [
+      "Positive serial correlation makes a model look more precise than it is.",
+      "The effect runs the other way when errors are positively related.",
+      "The slopes are fine, but the standard errors aren't."
+     ]
+    },
+    {
+     "c": "Testing with a lagged Y",
+     "note": "QM-MS10",
+     "q": "For the second model, Dahl should *most likely* use:",
+     "choices": [
+      "The Durbin-Watson test",
+      "The Breusch-Godfrey test",
+      "The Breusch-Pagan test"
+     ],
+     "answer": 1,
+     "why": [
+      "It covers one lag only, and it isn't valid when a lagged Y is included.",
+      "It covers several months at once and still works with last month's return in the model.",
+      "That tests for uneven variance, not for errors related over time."
+     ]
+    },
+    {
+     "c": "Living with multicollinearity",
+     "note": "QM-MS14",
+     "q": "Given Falk's final request, the *most* appropriate action for the third model is to:",
+     "choices": [
+      "Discard it, because its slopes are inconsistent",
+      "Correct it with Newey-West standard errors",
+      "Keep it, because a forecast doesn't need separate slopes"
+     ],
+     "answer": 2,
+     "why": [
+      "They are consistent, but not precise.",
+      "Those fix serial correlation and uneven variance, not X variables that move together.",
+      "The five measures share information. Their joint effect is still well measured."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-11",
+   "topic": "quant",
+   "title": "One odd bank",
+   "text": [
+    "Hollis Mbeki regresses the price-to-book ratios of 40 banks on three X variables: return on equity, loan growth and the share of bad loans. One bank, Straumann, looks strange. Its return on equity is 61%, while the others range from 4% to 18%.",
+    "[1]",
+    "Mbeki flags a bank when its leverage is more than three times the average. He looks more closely when Cook's distance is above 0.5.",
+    "He removes Straumann and runs the regression again. The slopes hardly move.",
+    "## Predicting trouble",
+    "Mbeki next wants to predict whether a bank will cut its dividend within a year. The outcome is either yes or no. He uses a sample of 600 banks and fits a logistic regression with the share of bad loans, in percent, as the only X variable.",
+    "[2]",
+    "He uses the model on Calder Bank, where 4% of loans are bad. A colleague, Freya Lindholm, asks why he doesn't use an ordinary regression with a Y of 0 or 1. She also asks how to read the slope. \"Does it mean that one more point of bad loans adds 50 points to the chance of a cut?\" she asks. Calder has raised its dividend in each of the past six years."
+   ],
+   "tables": [
+    {
+     "title": "Straumann in Mbeki's regression",
+     "head": [
+      "Measure",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Leverage",
+       "0.42"
+      ],
+      [
+       "Studentized residual",
+       "0.60"
+      ],
+      [
+       "Cook's distance",
+       "0.07"
+      ]
+     ]
+    },
+    {
+     "title": "Logistic regression for a dividend cut",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Intercept",
+       "−3.00"
+      ],
+      [
+       "Slope on the share of bad loans",
+       "0.50"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Leverage",
+     "note": "QM-EX2",
+     "q": "Under Mbeki's rule, Straumann:",
+     "choices": [
+      "Is flagged, because 0.42 is above 0.30",
+      "Isn't flagged, because 0.42 is below 0.50",
+      "Isn't flagged, because its residual is small"
+     ],
+     "answer": 0,
+     "why": [
+      "The average is (3 + 1) ÷ 40 = 0.10, and three times that is 0.30.",
+      "That is his level for Cook's distance.",
+      "Leverage depends only on the X values."
+     ]
+    },
+    {
+     "c": "Outliers and influence",
+     "note": "QM-EX1",
+     "q": "Straumann is *best* described as:",
+     "choices": [
+      "An outlier that is influential",
+      "A high-leverage point that isn't influential",
+      "An influential point with low leverage"
+     ],
+     "answer": 1,
+     "why": [
+      "An outlier has an unusual Y for its X. Its residual is small.",
+      "Its X value is extreme, but the results barely change without it.",
+      "Its leverage is high, and it has little influence."
+     ]
+    },
+    {
+     "c": "Probability from a logistic model",
+     "note": "QM-EX7",
+     "q": "The chance that Calder cuts its dividend is *closest* to:",
+     "choices": [
+      "26.9%",
+      "36.8%",
+      "73.1%"
+     ],
+     "answer": 0,
+     "why": [
+      "The log odds are −3.00 + 0.50 × 4 = −1.00. The odds are 0.368, and 0.368 ÷ (1 + 0.368) = 26.9%.",
+      "This is the odds, not the probability.",
+      "This is the chance of no cut: 1 ÷ (1 + 0.368) = 73.1%."
+     ]
+    },
+    {
+     "c": "Reading a logistic slope",
+     "note": "QM-EX7",
+     "q": "The *best* answer to Lindholm's last question is that the slope is the change in:",
+     "choices": [
+      "The probability of a cut",
+      "The number of banks that cut",
+      "The log of the odds of a cut"
+     ],
+     "answer": 2,
+     "why": [
+      "That would be true of an ordinary regression, which can give results below 0 or above 1.",
+      "The model is about one bank at a time.",
+      "One more point adds 0.50 to the log odds. The effect on the probability depends on the starting point."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-12",
+   "topic": "quant",
+   "title": "Forecasting sales at Tarn Outdoor",
+   "text": [
+    "Tarn Outdoor sells tents and boots online. Its sales have grown for ten years. Gwen Okafor has 40 quarters of data, and she needs a forecast for the next two years.",
+    "## Trend models",
+    "Sales grew by about $2 million a quarter in the early years and by about $9 million a quarter lately. As a percentage, growth has stayed close to the same. Okafor fits a trend to the log of sales, in millions of dollars. The intercept is 3.00 and the slope is 0.04.",
+    "## An autoregressive model",
+    "Okafor also tries a model of growth in which each quarter's growth depends on the growth of the quarter before. She checks whether the errors are related over time. The results are in Exhibit 1.",
+    "[1]",
+    "She treats a t-statistic above 2.0 as significant.",
+    "## A change in the business",
+    "Tarn opened its first 12 shops four years ago. Before that, it sold only online. Okafor's colleague, Lorcan Reilly, thinks that she should fit the model only to data since then. \"Old data come from a different company,\" he says. Okafor worries that 16 quarters are too few. She decides to run both versions, and she plans to hold back the last four quarters so that she can see how each model does on data that it hasn't seen. Reilly offers to collect the same figures for two of Tarn's rivals."
+   ],
+   "tables": [
+    {
+     "title": "Autocorrelations of the errors, 40 quarters",
+     "head": [
+      "Lag",
+      "Autocorrelation"
+     ],
+     "rows": [
+      [
+       "1",
+       "0.06"
+      ],
+      [
+       "2",
+       "−0.11"
+      ],
+      [
+       "3",
+       "0.09"
+      ],
+      [
+       "4",
+       "0.41"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Linear and log-linear trends",
+     "note": "QM-TS1",
+     "q": "The *best* reason to use the log of sales is that sales have grown:",
+     "choices": [
+      "By a steady amount",
+      "At a steady rate",
+      "Around a steady average"
+     ],
+     "answer": 1,
+     "why": [
+      "That would call for a linear trend.",
+      "A log-linear trend describes a constant percentage. The dollar increases have become larger.",
+      "Sales with a trend have no fixed average."
+     ]
+    },
+    {
+     "c": "Forecast from a log-linear trend",
+     "note": "QM-TS1",
+     "q": "The trend model's forecast for quarter 41, in millions, is *closest* to:",
+     "choices": [
+      "$99.5",
+      "$103.5",
+      "$464.0"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the figure for quarter 40, where the log is 3.00 + 0.04 × 40 = 4.60.",
+      "The log is 3.00 + 0.04 × 41 = 4.64, and e to the power of 4.64 is 103.5.",
+      "This multiplies the log by 100. The log has to be undone with e."
+     ]
+    },
+    {
+     "c": "Checking an autoregressive model",
+     "note": "QM-TS6",
+     "q": "Exhibit 1 suggests that Okafor should *most likely*:",
+     "choices": [
+      "Add the growth of two quarters ago",
+      "Leave the model as it is",
+      "Add the growth of the same quarter last year"
+     ],
+     "answer": 2,
+     "why": [
+      "The statistic at lag 2 is −0.11 ÷ (1 ÷ √(40)) = −0.7, which isn't significant.",
+      "One of the four autocorrelations is significant.",
+      "The t-statistic at lag 4 is 0.41 ÷ (1 ÷ √(40)) = 2.6, a sign of seasonality."
+     ]
+    },
+    {
+     "c": "Choosing the sample period",
+     "note": "QM-TS9",
+     "q": "The main trade-off in Reilly's suggestion is that a shorter sample:",
+     "choices": [
+      "Fits today's business worse but gives more precise estimates",
+      "Removes seasonality but adds a trend",
+      "Fits today's business better but gives less precise estimates"
+     ],
+     "answer": 2,
+     "why": [
+      "Both halves are the wrong way around.",
+      "Neither depends on where the sample starts.",
+      "Coefficients may have changed when the shops opened, but 16 quarters hold little information."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-13",
+   "topic": "quant",
+   "title": "Two prices that travel together",
+   "text": [
+    "Desmond Araya trades natural gas and electricity. He has ten years of weekly prices for each and wants to know whether one can be used to predict the other.",
+    "## Gas on its own",
+    "Araya first models the price of gas on its value a week earlier. The slope is 0.99, and a test can't reject the idea that the true slope is 1. The intercept is close to zero. Gas costs $3.40 today.",
+    "## Gas and electricity",
+    "He finds that the price of electricity has the same feature. When he regresses electricity on gas, the t-statistic is 14. His colleague, Yvette Sorel, warns him that the result may be meaningless. She suggests a test on the errors from that regression. The results are in Exhibit 1.",
+    "[1]",
+    "The test rejects a unit root when the statistic is below the critical value.",
+    "## Quiet and stormy weeks",
+    "Finally, Araya studies weekly changes in the price of gas. Large moves seem to come in groups. He squares the errors from his model of the changes and regresses them on the squared errors of the week before. The intercept is 0.02, the slope is 0.60, and the slope is highly significant. This week's error was 0.50. The winter so far has been mild, and storage tanks are fuller than usual."
+   ],
+   "tables": [
+    {
+     "title": "Unit root tests, 5% level",
+     "head": [
+      "Series",
+      "Test statistic",
+      "Critical value"
+     ],
+     "rows": [
+      [
+       "Gas price",
+       "−1.10",
+       "−2.87"
+      ],
+      [
+       "Electricity price",
+       "−1.45",
+       "−2.87"
+      ],
+      [
+       "Errors from electricity on gas",
+       "−4.90",
+       "−3.34"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Forecasting a random walk",
+     "note": "QM-TS10",
+     "q": "If gas follows a random walk without drift, the *best* forecast of its price in four weeks is:",
+     "choices": [
+      "$3.40",
+      "$3.27",
+      "The ten-year average price"
+     ],
+     "answer": 0,
+     "why": [
+      "The best forecast at any distance is today's price.",
+      "This multiplies by 0.99 four times: 3.40 × 0.99^4 = $3.27. The test couldn't tell 0.99 from 1.",
+      "A random walk has no average that it returns to."
+     ]
+    },
+    {
+     "c": "Fixing a unit root",
+     "note": "QM-TS11",
+     "q": "To model the price of gas on its own, Araya should *first*:",
+     "choices": [
+      "Add more weeks of data",
+      "Take the change in price from week to week",
+      "Take the average of the price over each month"
+     ],
+     "answer": 1,
+     "why": [
+      "A unit root doesn't go away in a longer sample.",
+      "First differencing removes the unit root and gives a series that can be modeled.",
+      "The averages would still wander."
+     ]
+    },
+    {
+     "c": "Testing for cointegration",
+     "note": "QM-TS16",
+     "q": "The results in Exhibit 1 suggest that the regression of electricity on gas is:",
+     "choices": [
+      "Not usable, because both prices have a unit root",
+      "Usable, because neither price has a unit root",
+      "Usable, because the two prices share a long-run relation"
+     ],
+     "answer": 2,
+     "why": [
+      "That is a problem only when the two aren't cointegrated.",
+      "Both tests fail to reject one.",
+      "Both have a unit root, but the errors don't: −4.90 is below −3.34. The two are cointegrated."
+     ]
+    },
+    {
+     "c": "ARCH",
+     "note": "QM-TS14",
+     "q": "The forecast variance of next week's error is *closest* to:",
+     "choices": [
+      "0.15",
+      "0.17",
+      "0.32"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the intercept: 0.60 × 0.50^2 = 0.15.",
+      "0.02 + 0.60 × 0.50^2 = 0.17.",
+      "This forgets to square the error: 0.02 + 0.60 × 0.50 = 0.32."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-14",
+   "topic": "quant",
+   "title": "Teaching a machine to spot defaults",
+   "text": [
+    "Kestrel Lending makes loans to small shops. Its head of risk, Anneke Vos, wants a model that sorts applicants into \"likely to repay\" and \"likely to default.\" She has records of 50,000 past loans, with 80 facts about each shop and a note of whether it repaid.",
+    "## Four candidates",
+    "Her team tests four methods. Exhibit 1 shows how often each one was right, both on the data used to train it and on new data.",
+    "[1]",
+    "The support vector machine was allowed to put a few loans on the wrong side of the line.",
+    "## Rules from the regulator",
+    "The regulator says that Kestrel must be able to tell each rejected applicant why. The reason has to be specific, such as \"sales fell by more than 20%.\" Vos asks which method would make this easiest, if some accuracy had to be given up.",
+    "## Next steps",
+    "A team member, Matteo Rinaldi, proposes to change k in the nearest neighbor method from 1 to 15. Another wants to train many trees, each on a random sample of the loans, and let them vote. Vos has a budget for one more month of work. After that, the winner will be tried out on a small group of real applicants in two cities."
+   ],
+   "tables": [
+    {
+     "title": "Share of loans sorted correctly",
+     "head": [
+      "Method",
+      "Training data",
+      "New data"
+     ],
+     "rows": [
+      [
+       "Single decision tree, no limit on depth",
+       "99%",
+       "71%"
+      ],
+      [
+       "Random forest",
+       "90%",
+       "84%"
+      ],
+      [
+       "Nearest neighbor, k = 1",
+       "100%",
+       "69%"
+      ],
+      [
+       "Support vector machine",
+       "86%",
+       "83%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Kinds of learning",
+     "note": "QM-ML1",
+     "q": "Vos's task is *best* described as:",
+     "choices": [
+      "Supervised learning, with classification",
+      "Supervised learning, with regression",
+      "Unsupervised learning, with clustering"
+     ],
+     "answer": 0,
+     "why": [
+      "Past loans carry labels, and the target is a category.",
+      "That is for a target that is a number, such as the size of a loss.",
+      "That is for data without labels."
+     ]
+    },
+    {
+     "c": "Overfitting",
+     "note": "QM-ML2",
+     "q": "The results for the single decision tree *most likely* show:",
+     "choices": [
+      "High bias, because it is too simple",
+      "Neither, because it is right most of the time",
+      "High variance, because it has learned noise"
+     ],
+     "answer": 2,
+     "why": [
+      "A simple model would do badly on the training data too.",
+      "The gap between 99% and 71% is the warning.",
+      "It is nearly perfect on data it knows and far worse on new data."
+     ]
+    },
+    {
+     "c": "Nearest neighbor",
+     "note": "QM-ML7",
+     "q": "Rinaldi's change would *most likely*:",
+     "choices": [
+      "Make the method follow noise less",
+      "Make the method follow noise more",
+      "Raise its accuracy on training data"
+     ],
+     "answer": 0,
+     "why": [
+      "With 15 neighbors voting, one odd loan no longer decides the answer.",
+      "That happens when k is small.",
+      "With k = 1, each loan is its own nearest neighbor, so it is already at 100%."
+     ]
+    },
+    {
+     "c": "Explaining a model",
+     "note": "QM-ML8",
+     "q": "The method that would *best* meet the regulator's demand is:",
+     "choices": [
+      "A decision tree with limited depth",
+      "A random forest",
+      "A support vector machine"
+     ],
+     "answer": 0,
+     "why": [
+      "Each decision follows a short list of plain questions. Limiting depth also reduces overfitting.",
+      "Hundreds of trees vote, so there is no single reason to give.",
+      "It draws a boundary in 80 dimensions, which is hard to put into words."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-15",
+   "topic": "quant",
+   "title": "Sorting shares without labels",
+   "text": [
+    "Emeka Lund runs research at a fund that owns 900 shares. The usual industry labels don't satisfy him. He thinks that some companies in different industries behave alike, and he wants a machine to find the groups.",
+    "## The data",
+    "Lund has 60 features for each company, such as growth, margins and the swings in its share price. Many of them say almost the same thing. Some are in percent, and others are in billions of dollars. First he wants to turn the 60 features into a handful that aren't related to each other. Then he will form the groups.",
+    "[1]",
+    "Lund wants to keep as few components as he can while explaining at least 75% of the variance.",
+    "## Two ways to form groups",
+    "Lund's colleague, Saoirse Quill, suggests k-means. Lund runs it twice with 12 groups, and the two runs give different answers. He doesn't know why. He also has no strong view on how many groups there should be. Quill mentions another method that produces a tree-like picture and lets him choose the number afterward.",
+    "## A bolder idea",
+    "The fund's chief executive has read about a program that taught itself a board game by playing against itself millions of times. The chief executive asks whether something like it could learn when to buy and sell. It would try out trades in a simulated market and be rewarded for profit. Lund promises to look into it once the grouping is done. He notes that the fund's trading costs have doubled since 2023."
+   ],
+   "tables": [
+    {
+     "title": "Principal components from the 60 features",
+     "head": [
+      "Component",
+      "Share of variance explained"
+     ],
+     "rows": [
+      [
+       "1",
+       "41%"
+      ],
+      [
+       "2",
+       "23%"
+      ],
+      [
+       "3",
+       "14%"
+      ],
+      [
+       "4",
+       "7%"
+      ],
+      [
+       "All others together",
+       "15%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Principal components",
+     "note": "QM-ML11",
+     "q": "Before finding the components, Lund should *most likely*:",
+     "choices": [
+      "Label each company with its industry",
+      "Put all of the features on one scale",
+      "Remove features until none are related"
+     ],
+     "answer": 1,
+     "why": [
+      "The method doesn't use labels.",
+      "Otherwise those measured in billions would dominate the variance.",
+      "Turning related features into unrelated ones is what the method does."
+     ]
+    },
+    {
+     "c": "How many components",
+     "note": "QM-ML11",
+     "q": "The number of components that Lund should keep is:",
+     "choices": [
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 1,
+     "why": [
+      "41% + 23% = 64%, which isn't enough.",
+      "41% + 23% + 14% = 78%, which is above 75%.",
+      "41% + 23% + 14% + 7% = 85%, but three already do the job."
+     ]
+    },
+    {
+     "c": "K-means clustering",
+     "note": "QM-ML12",
+     "q": "The two runs of k-means *most likely* differ because:",
+     "choices": [
+      "They used a different number of groups",
+      "The method needs labels to give a stable answer",
+      "They began from different starting centers"
+     ],
+     "answer": 2,
+     "why": [
+      "Both used 12.",
+      "It works without labels.",
+      "Each point joins its nearest center, so the starting points can shape the result."
+     ]
+    },
+    {
+     "c": "Reinforcement learning",
+     "note": "QM-ML15",
+     "q": "The chief executive's idea is an example of:",
+     "choices": [
+      "Reinforcement learning",
+      "Hierarchical clustering",
+      "Penalized regression"
+     ],
+     "answer": 0,
+     "why": [
+      "A program learns by trial and error to earn the largest reward.",
+      "That builds the tree of groups that Quill mentioned.",
+      "That predicts a number from labeled data and limits the size of the coefficients."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-16",
+   "topic": "quant",
+   "title": "Reading the mood of the news",
+   "text": [
+    "Lattice Capital wants to trade on the tone of company news. Data scientist Zubin Merchant collects 200,000 articles from the web. Each will be marked as good or bad news for the company that it is about.",
+    "## Getting the text ready",
+    "The raw articles contain web page codes and stray symbols. About 6% of them appear more than once, and 2% have no date. Merchant removes the codes and symbols and makes every letter lowercase. He then compares two ways to cut words down to a common form. The first cuts off endings by rule. The second looks each word up in a dictionary. For \"studies,\" the first gives \"studi\" and the second gives \"study.\"",
+    "## Turning text into features",
+    "Merchant first treats each article as a set of single words, without regard to order. He finds that \"not good\" is then read as good news. The full list holds 90,000 different words, and most appear in only one or two articles.",
+    "## Judging the model",
+    "He trains two models. For each, he draws a curve that compares the share of good news caught with the share of bad news wrongly called good. The areas under the curves are in Exhibit 1.",
+    "[1]",
+    "Model B has a setting that limits how complex it can become. Merchant has to choose it before training starts. He tries 20 values and keeps the one that does best on a separate sample. His manager, Coralie Hughes, wants the system to be ready by the time that companies report in April."
+   ],
+   "tables": [
+    {
+     "title": "Area under the curve on test data",
+     "head": [
+      "Model",
+      "Area"
+     ],
+     "rows": [
+      [
+       "Model A",
+       "0.52"
+      ],
+      [
+       "Model B",
+       "0.81"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Cleaning data",
+     "note": "QM-BD2",
+     "q": "Removing the repeated articles is part of:",
+     "choices": [
+      "Exploring the data",
+      "Engineering features",
+      "Cleaning the data"
+     ],
+     "answer": 2,
+     "why": [
+      "That comes later, and looks for patterns in clean data.",
+      "That creates new inputs for the model.",
+      "This step looks for entries that are missing, invalid, inconsistent or repeated."
+     ]
+    },
+    {
+     "c": "Stemming and lemmatization",
+     "note": "QM-BD5",
+     "q": "The second method for cutting words down is:",
+     "choices": [
+      "Stemming",
+      "Removing stop words",
+      "Lemmatization"
+     ],
+     "answer": 2,
+     "why": [
+      "That chops off endings by rule, which gave \"studi.\"",
+      "That drops common words such as \"the.\"",
+      "It finds the dictionary form of a word, such as \"study.\""
+     ]
+    },
+    {
+     "c": "N-grams",
+     "note": "QM-BD6",
+     "q": "The *best* way to deal with \"not good\" is to:",
+     "choices": [
+      "Use short sequences of words as features",
+      "Remove the word \"not\" as a stop word",
+      "Count how often each single word appears"
+     ],
+     "answer": 0,
+     "why": [
+      "Pairs such as \"not good\" then become features of their own.",
+      "That would throw away the clue.",
+      "Counts still ignore word order."
+     ]
+    },
+    {
+     "c": "ROC curve",
+     "note": "QM-BD11",
+     "q": "Exhibit 1 suggests that Model A is:",
+     "choices": [
+      "Right about half as often as Model B",
+      "Barely better than guessing",
+      "Better than Model B, because it makes fewer claims"
+     ],
+     "answer": 1,
+     "why": [
+      "The area isn't a share of correct answers.",
+      "An area of 0.5 is a coin toss, and 1.0 is perfect.",
+      "A larger area is better."
+     ]
+    }
+   ]
   }
  ]
 }

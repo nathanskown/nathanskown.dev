@@ -557,6 +557,563 @@
      ]
     }
    ]
+  },
+  {
+   "id": "econ-06",
+   "topic": "econ",
+   "title": "A dealer's quotes",
+   "text": [
+    "Calloway Pumps, based in the United States, sells machines in the euro area and in Mexico. Its treasurer, Asha Venkat, deals with banks several times a week. She is training a new assistant, Rory McCabe, who joined from the sales team last month.",
+    "## Today's quotes",
+    "[1]",
+    "Calloway has just received 5 million euros from a customer, and it wants dollars.",
+    "Venkat asks McCabe to work out a rate in pesos per euro from the two quotes. She wants to check it against a rate that another bank has offered.",
+    "## Forward quotes",
+    "A machine will be paid for in euros in six months. The bank quotes the six-month forward as points, with the bid at +62 and the offer at +65. Venkat explains what the plus sign means. McCabe wonders what it says about interest rates in the two regions.",
+    "## When to trade",
+    "McCabe wants to change 80 million pesos into dollars at 5 p.m. in New York on the day before a Mexican election. Venkat tells him to wait. \"You'd pay for that,\" she says. A normal trade for Calloway is about 5 million pesos. The company also keeps a small account in Mexico City to pay its 30 staff there."
+   ],
+   "tables": [
+    {
+     "title": "Quotes from one bank",
+     "head": [
+      "Pair",
+      "Bid",
+      "Offer"
+     ],
+     "rows": [
+      [
+       "Dollars per euro, spot",
+       "1.0840",
+       "1.0844"
+      ],
+      [
+       "Pesos per dollar, spot",
+       "18.200",
+       "18.240"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Bid and offer",
+     "note": "EC-FX1",
+     "q": "The amount that Calloway receives for its euros is *closest* to:",
+     "choices": [
+      "$5,420,000",
+      "$5,421,000",
+      "$5,422,000"
+     ],
+     "answer": 0,
+     "why": [
+      "The bank buys euros at its bid: 5,000,000 × 1.0840 = $5,420,000.",
+      "This uses the middle of the two rates: 5,000,000 × 1.0842 = $5,421,000.",
+      "This uses the offer, at which the bank sells euros: 5,000,000 × 1.0844 = $5,422,000."
+     ]
+    },
+    {
+     "c": "Cross rates",
+     "note": "EC-FX3",
+     "q": "The bid for the euro in pesos is *closest* to:",
+     "choices": [
+      "19.729",
+      "19.772",
+      "19.779"
+     ],
+     "answer": 0,
+     "why": [
+      "Sell euros at the bid, then sell dollars at the bid: 1.0840 × 18.200 = 19.729.",
+      "This mixes a bid with an offer: 1.0840 × 18.240 = 19.772.",
+      "This is the offer: 1.0844 × 18.240 = 19.779."
+     ]
+    },
+    {
+     "c": "Forward points",
+     "note": "EC-FX7",
+     "q": "The six-month forward bid, and what it implies about interest rates, are *most likely*:",
+     "choices": [
+      "1.0902, with higher rates in the euro area",
+      "1.0902, with lower rates in the euro area",
+      "1.0778, with lower rates in the euro area"
+     ],
+     "answer": 1,
+     "why": [
+      "The rate is right, but a premium goes with the lower interest rate.",
+      "1.0840 + 62 ÷ 10,000 = 1.0902. A currency trades at a forward premium when its interest rate is the lower one.",
+      "The points are positive, so they are added, not taken away."
+     ]
+    },
+    {
+     "c": "Width of the spread",
+     "note": "EC-FX2",
+     "q": "The *best* reason for Venkat's advice is that the spread would be:",
+     "choices": [
+      "Wider, because elections always weaken the peso",
+      "Narrower, because banks compete for large trades",
+      "Wider, because the trade is large, the hour is quiet and the election adds risk"
+     ],
+     "answer": 2,
+     "why": [
+      "The direction is unknown. It is the uncertainty that dealers charge for.",
+      "Trades far above the usual size tend to cost more.",
+      "Dealers charge more in each of those cases."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "econ-07",
+   "topic": "econ",
+   "title": "Do the parities hold?",
+   "text": [
+    "Solveig Aune advises a pension fund on currencies. The fund's trustees have asked her which theories they can rely on. She writes a note that uses two imaginary countries, Alta and Brevo. Alta's currency is the lira, and Brevo's is the mark. Today one mark costs 5.0000 lira.",
+    "[1]",
+    "## Points in the note",
+    "Aune makes these points.",
+    "- A trader can't make a sure profit by borrowing in one country, lending in the other and fixing the exchange rate in advance.",
+    "- If investors care only about expected return, the exchange rate should move to cancel the gap in interest rates.",
+    "- Over time, the exchange rate should move to cancel the gap in inflation.",
+    "## Questions from the trustees",
+    "One trustee, Lambert Kroes, asks whether the forward rate can be used as a forecast of the spot rate a year from now. Another, Pilar Santos, asks how good these theories are over the next six months, which is when the fund must pay for a building in Alta. Santos has noticed that currencies with high interest rates have often failed to fall as much as the theory says. A third trustee owns a holiday home in Alta, and would like to know whether to sell it. Aune says that this is outside her job."
+   ],
+   "tables": [
+    {
+     "title": "Alta and Brevo",
+     "head": [
+      "Item",
+      "Alta",
+      "Brevo"
+     ],
+     "rows": [
+      [
+       "One-year interest rate",
+       "8.0%",
+       "3.0%"
+      ],
+      [
+       "Expected inflation",
+       "6.0%",
+       "2.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Covered interest rate parity",
+     "note": "EC-FX5",
+     "q": "The one-year forward rate, in lira per mark, is *closest* to:",
+     "choices": [
+      "4.7685",
+      "5.2427",
+      "5.4000"
+     ],
+     "answer": 1,
+     "why": [
+      "This has the two rates the wrong way around: 5.0000 × 1.03 ÷ 1.08 = 4.7685.",
+      "5.0000 × 1.08 ÷ 1.03 = 5.2427.",
+      "This uses only Alta's rate: 5.0000 × 1.08 = 5.4000."
+     ]
+    },
+    {
+     "c": "Relative purchasing power parity",
+     "note": "EC-PR3",
+     "q": "Under relative purchasing power parity, the lira should over the next year:",
+     "choices": [
+      "Strengthen by about 4%",
+      "Weaken by about 5%",
+      "Weaken by about 4%"
+     ],
+     "answer": 2,
+     "why": [
+      "Higher inflation reduces what a currency can buy.",
+      "That is the gap in interest rates: 8.0% − 3.0% = 5.0%.",
+      "The gap in inflation is 6.0% − 2.0% = 4.0%, and the currency with higher inflation falls."
+     ]
+    },
+    {
+     "c": "Forward rate as a forecast",
+     "note": "EC-PR6",
+     "q": "The forward rate is an unbiased forecast of the future spot rate if:",
+     "choices": [
+      "Covered and uncovered interest rate parity both hold",
+      "Only covered interest rate parity holds",
+      "Relative purchasing power parity holds on its own"
+     ],
+     "answer": 0,
+     "why": [
+      "One ties the forward to interest rates, and the other ties the expected spot rate to them.",
+      "That sets the forward but says nothing about the expected spot rate.",
+      "That is about inflation, not about forwards."
+     ]
+    },
+    {
+     "c": "Short run and long run",
+     "note": "EC-PR4",
+     "q": "The *best* answer to Santos is that over six months, purchasing power parity is:",
+     "choices": [
+      "A good guide, although it fails over many years",
+      "A poor guide, although it works better over many years",
+      "A good guide, because trade in goods is quick"
+     ],
+     "answer": 1,
+     "why": [
+      "The evidence points the other way.",
+      "Exchange rates can stay away from it for a long time.",
+      "Goods move slowly, and many things aren't traded at all."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "econ-08",
+   "topic": "econ",
+   "title": "Borrow cheap, lend dear",
+   "text": [
+    "Nikolai Brandvold runs a currency fund. His best-known trade is simple. He borrows in a currency with a low interest rate and invests in one with a high rate. He doesn't hedge. The trade has made money in seven of the past eight years.",
+    "## This year's trade",
+    "Brandvold borrows in Swiss francs and invests in the rand.",
+    "[1]",
+    "## A skeptical investor",
+    "Chiara Montand is thinking about putting money into the fund. She asks Brandvold what he is really betting on. She has also read that the rand loses about 8% of its value in a typical crisis week, while in calm times it hardly moves.",
+    "Montand is an economist by training. She knows that if two well-known parity conditions both held, one after the other, then money would earn the same real return everywhere. In that world, Brandvold's trade would have no reason to exist.",
+    "## A check on value",
+    "Montand looks at the real exchange rate too. Prices in South Africa have risen by 30% since her base year, and prices in Switzerland by 4%. Over the same period, the nominal rate went from 16.80 to 21.00 rand per franc. She wants to know whether the franc has become dearer in real terms. She plans to decide by the end of the week."
+   ],
+   "tables": [
+    {
+     "title": "Brandvold's trade, one year",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Interest rate on francs",
+       "1.0%"
+      ],
+      [
+       "Interest rate on the rand",
+       "8.0%"
+      ],
+      [
+       "Rand per franc at the start",
+       "20.00"
+      ],
+      [
+       "Rand per franc at the end",
+       "21.00"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Carry trade return",
+     "note": "EC-PR9",
+     "q": "The return on Brandvold's trade over the year, in francs, is *closest* to:",
+     "choices": [
+      "1.9%",
+      "7.0%",
+      "12.4%"
+     ],
+     "answer": 0,
+     "why": [
+      "One franc becomes 20.00 × 1.08 ÷ 21.00 = 1.0286 francs. After repaying 1.01, the profit is 1.9%.",
+      "This ignores the fall in the rand: 8.0% − 1.0% = 7.0%.",
+      "This has the rand rising: 1.08 × 21.00 ÷ 20.00 − 1.01 = 12.4%."
+     ]
+    },
+    {
+     "c": "What a carry trade bets on",
+     "note": "EC-PR9",
+     "q": "Brandvold is *best* described as betting that:",
+     "choices": [
+      "Covered interest rate parity won't hold",
+      "Purchasing power parity will hold",
+      "Uncovered interest rate parity won't hold"
+     ],
+     "answer": 2,
+     "why": [
+      "He uses no forward contract, so that condition doesn't enter into his trade.",
+      "With higher inflation in South Africa, that would work against him.",
+      "If it did, the rand would fall by enough to wipe out the extra interest."
+     ]
+    },
+    {
+     "c": "Equal real rates",
+     "note": "EC-PR7",
+     "q": "The two conditions that Montand has in mind are:",
+     "choices": [
+      "Covered and uncovered interest rate parity",
+      "Uncovered interest rate parity and relative purchasing power parity",
+      "Covered interest rate parity and the Taylor rule"
+     ],
+     "answer": 1,
+     "why": [
+      "Together they make the forward rate an unbiased forecast.",
+      "Together they make gaps in interest rates equal to gaps in inflation, so real rates match.",
+      "The Taylor rule is about what a central bank does."
+     ]
+    },
+    {
+     "c": "Real exchange rate",
+     "note": "EC-PR8",
+     "q": "Since the base year, the real price of the franc in rand has changed by an amount *closest* to:",
+     "choices": [
+      "0%",
+      "25%",
+      "56%"
+     ],
+     "answer": 0,
+     "why": [
+      "The nominal rate rose by a factor of 21.00 ÷ 16.80 = 1.25, and 1.25 × 1.04 ÷ 1.30 = 1.00. Inflation explains the whole move.",
+      "This is the nominal change: 21.00 ÷ 16.80 − 1 = 25%.",
+      "This has the prices the wrong way around: 1.25 × 1.30 ÷ 1.04 − 1 = 56%."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "econ-09",
+   "topic": "econ",
+   "title": "Valderra's strong currency",
+   "text": [
+    "Valderra is a small country with open financial markets. Money can move in and out freely. Its currency, the valder, floats. Imre Kovacs writes about it for a bank whose clients own Valderra's bonds.",
+    "## Policy",
+    "A new government has raised spending and cut taxes. The central bank, worried about inflation, has raised its interest rate from 3% to 6%.",
+    "[1]",
+    "House prices in the capital have doubled in two years. A property fund from abroad has just paid a record price for an office tower.",
+    "## Three views of the future",
+    "Kovacs asks three economists where the valder is heading.",
+    "- Dagny Holt looks at the money supply. Growth in money has slowed since the rate rise. She thinks that prices, and then the currency, will follow from that.",
+    "- Farid Nasser looks at the government's debt. He thinks that these budget deficits will go on for years, and that investors will have to be persuaded to hold more and more of the bonds.",
+    "- Petra Weiss thinks that inflows of this size are dangerous in themselves, whatever the reasons for them.",
+    "Kovacs will publish his report next week. It must also say what the government could do to slow the inflows. Valderra last had a currency crisis in 1994."
+   ],
+   "tables": [
+    {
+     "title": "Valderra, share of GDP",
+     "head": [
+      "Item",
+      "Two years ago",
+      "Today"
+     ],
+     "rows": [
+      [
+       "Budget balance",
+       "−1.0%",
+       "−6.5%"
+      ],
+      [
+       "Current account balance",
+       "0.4%",
+       "−4.8%"
+      ],
+      [
+       "Inflows of foreign capital",
+       "1.1%",
+       "9.0%"
+      ],
+      [
+       "Government debt",
+       "38%",
+       "51%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Policy mix with free capital",
+     "note": "EC-MV4",
+     "q": "In the short run, Valderra's mix of policies will *most likely*:",
+     "choices": [
+      "Weaken the valder, because the budget deficit has grown",
+      "Leave the valder unchanged, because the two policies cancel out",
+      "Strengthen the valder, because both policies raise interest rates"
+     ],
+     "answer": 2,
+     "why": [
+      "That can happen when capital moves little. Here it moves freely.",
+      "Both push interest rates up.",
+      "With free movement of capital, higher rates draw money in."
+     ]
+    },
+    {
+     "c": "Monetary view",
+     "note": "EC-MV6",
+     "q": "Under Holt's approach, slower growth in money leads to:",
+     "choices": [
+      "Lower inflation and a weaker valder",
+      "Higher inflation and a weaker valder",
+      "Lower inflation and a stronger valder"
+     ],
+     "answer": 2,
+     "why": [
+      "Lower inflation helps a currency.",
+      "That follows from faster growth in money.",
+      "Less money means slower price rises, and purchasing power parity then supports the currency."
+     ]
+    },
+    {
+     "c": "Portfolio balance view",
+     "note": "EC-MV8",
+     "q": "Nasser's approach suggests that over the long run, the valder will *most likely*:",
+     "choices": [
+      "Strengthen, because more bonds attract more investors",
+      "Weaken, because investors want better terms to hold more of the debt",
+      "Move only with inflation"
+     ],
+     "answer": 1,
+     "why": [
+      "They have to be paid to take on more.",
+      "They ask for a higher return or a cheaper currency.",
+      "That is closer to Holt's view."
+     ]
+    },
+    {
+     "c": "Large capital inflows",
+     "note": "EC-MV2",
+     "q": "Weiss's *most likely* concern is that the inflows will cause:",
+     "choices": [
+      "A shortage of foreign currency at the central bank",
+      "An overvalued currency and a bubble in asset prices",
+      "A fall in lending by local banks"
+     ],
+     "answer": 1,
+     "why": [
+      "Inflows bring foreign currency in.",
+      "The jump in house prices may be an early sign. A sudden stop would then hurt.",
+      "Inflows usually feed a boom in lending."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "econ-10",
+   "topic": "econ",
+   "title": "Why some countries grow",
+   "text": [
+    "Zainab Idowu compares the long-run growth of three countries for a fund that invests for 20 years. She first gathers facts, and then argues with a colleague about what they mean.",
+    "[1]",
+    "Growth in the labor force is the sum of the first two lines.",
+    "## Tamria",
+    "Tamria has rich farmland and a young population. It also has high taxes on imports, and courts that seldom enforce contracts. The government has changed four times in six years. Most families save nothing. Foreign companies stay away.",
+    "## The argument",
+    "Idowu's colleague, Henrik Osei, believes that spending more on machines can lift growth for only a while. After that, each new machine adds less than the one before. Idowu answers that ideas are different. \"One company's discovery helps the next,\" she says. \"A country that saves and invests more in knowledge could grow faster for good.\"",
+    "Norvik spends 3.4% of its GDP on research, and it gives companies a tax break for it. Osei thinks that this is a waste. \"If research pays, companies will do it anyway,\" he says. Idowu's fund already owns shares in two Norvik banks and a shipyard in Sudara."
+   ],
+   "tables": [
+    {
+     "title": "Three countries",
+     "head": [
+      "Item",
+      "Norvik",
+      "Sudara",
+      "Tamria"
+     ],
+     "rows": [
+      [
+       "Growth in the working-age population, yearly",
+       "0.2%",
+       "1.9%",
+       "1.5%"
+      ],
+      [
+       "Share of adults in work or looking, change per year",
+       "0.3%",
+       "0.0%",
+       "0.1%"
+      ],
+      [
+       "Growth in output per worker, yearly",
+       "1.4%",
+       "3.5%",
+       "0.8%"
+      ],
+      [
+       "Trade as a share of GDP",
+       "82%",
+       "95%",
+       "14%"
+      ],
+      [
+       "Years of schooling",
+       "13",
+       "9",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Potential growth",
+     "note": "EC-GR2",
+     "q": "Norvik's potential growth in GDP is *closest* to:",
+     "choices": [
+      "1.4%",
+      "1.6%",
+      "1.9%"
+     ],
+     "answer": 2,
+     "why": [
+      "This counts only output per worker.",
+      "This leaves out the rising share of adults in work: 0.2% + 1.4% = 1.6%.",
+      "The labor force grows by 0.2% + 0.3% = 0.5%, and 0.5% + 1.4% = 1.9%."
+     ]
+    },
+    {
+     "c": "What holds growth back",
+     "note": "EC-GR16",
+     "q": "The *best* explanation for Tamria's slow growth in output per worker is:",
+     "choices": [
+      "Weak institutions, little saving and high barriers to trade",
+      "A young and growing population",
+      "Rich farmland"
+     ],
+     "answer": 0,
+     "why": [
+      "Each of these keeps capital, skills and new methods out.",
+      "That adds workers, which helps total growth.",
+      "Natural resources can help when they are well managed."
+     ]
+    },
+    {
+     "c": "Endogenous growth",
+     "note": "EC-GR12",
+     "q": "Idowu's argument is *most* consistent with:",
+     "choices": [
+      "Endogenous growth theory",
+      "Neoclassical growth theory",
+      "Classical growth theory"
+     ],
+     "answer": 0,
+     "why": [
+      "Knowledge spreads, so returns to capital in the broad sense needn't fall.",
+      "That is Osei's view, in which more saving lifts growth only for a time.",
+      "That says that a rising population pulls incomes back to a bare minimum."
+     ]
+    },
+    {
+     "c": "Research and spillovers",
+     "note": "EC-GR14",
+     "q": "The *best* reply to Osei on research is that companies:",
+     "choices": [
+      "Do too much of it by themselves, because it is taxed lightly",
+      "Do too little of it by themselves, because others copy the gains",
+      "Do the right amount by themselves, because patents exist"
+     ],
+     "answer": 1,
+     "why": [
+      "Without support, the problem is too little.",
+      "The benefit to society is larger than the benefit to the company that pays.",
+      "Patents help, but much of the gain still leaks out."
+     ]
+    }
+   ]
   }
  ]
 }

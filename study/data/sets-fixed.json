@@ -877,6 +877,891 @@
      ]
     }
    ]
+  },
+  {
+   "id": "fixed-09",
+   "topic": "fixed",
+   "title": "Theories of the curve",
+   "text": [
+    "Marlena Quist manages government bonds for an insurance company. Yields rise with maturity today. A two-year bond yields 3.0% and a ten-year bond yields 4.2%. She asks three members of her team why.",
+    "## Three answers",
+    "- Obi Castellane says that the curve shows what investors expect. Short rates will rise, and forward rates are the best guess of where they'll go. In his view, nobody is paid extra for holding long bonds.",
+    "- Tuva Lindgren says that pension funds must own long bonds and banks must own short ones. Neither group would move, whatever the yield. Each part of the curve has its own market.",
+    "- Rashid Anwar agrees that investors have favorite maturities. He thinks, though, that they would leave them if they were paid enough to do so.",
+    "## What moves the curve",
+    "[1]",
+    "Quist's portfolio has the following key rate durations: 0.6 at two years, 1.9 at five years and 3.5 at ten years. The other points on the curve don't affect it. The portfolio is worth €400 million.",
+    "## A scare",
+    "Last month, a large bank failed. Investors sold shares and rushed into long government bonds. Short yields fell a little, because the central bank had already cut its rate close to zero. Quist wants to describe the move properly in her monthly report. It must reach the insurer's board by Friday, along with a list of every trade above €5 million."
+   ],
+   "tables": [
+    {
+     "title": "Share of past yield changes explained",
+     "head": [
+      "Factor",
+      "Share"
+     ],
+     "rows": [
+      [
+       "Level",
+       "81%"
+      ],
+      [
+       "Steepness",
+       "12%"
+      ],
+      [
+       "Curvature",
+       "4%"
+      ],
+      [
+       "Everything else",
+       "3%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Pure expectations theory",
+     "note": "FI-TS11",
+     "q": "Castellane's view is *best* described as:",
+     "choices": [
+      "Pure expectations theory",
+      "Liquidity preference theory",
+      "Preferred habitat theory"
+     ],
+     "answer": 0,
+     "why": [
+      "Forward rates are unbiased forecasts, and there is no premium for long bonds.",
+      "In that view, investors are paid extra for holding long bonds.",
+      "That is Anwar's view."
+     ]
+    },
+    {
+     "c": "Segmented markets and preferred habitat",
+     "note": "FI-TS13",
+     "q": "Lindgren and Anwar *most* clearly disagree about whether investors:",
+     "choices": [
+      "Have a favorite maturity",
+      "Will change maturities for extra yield",
+      "Can forecast short rates"
+     ],
+     "answer": 1,
+     "why": [
+      "Both of them say so.",
+      "Under segmented markets they never move. Under preferred habitat they move if they are paid to.",
+      "Neither of them brings that up."
+     ]
+    },
+    {
+     "c": "Key rate durations",
+     "note": "FI-TS15",
+     "q": "If all yields rise by 0.20%, Quist's portfolio will lose an amount *closest* to:",
+     "choices": [
+      "€1.6 million",
+      "€2.8 million",
+      "€4.8 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This averages the three durations: 400 × 2.0 × 0.0020 = €1.6 million.",
+      "This uses only the ten-year point: 400 × 3.5 × 0.0020 = €2.8 million.",
+      "For a parallel move, the key rate durations add up: 400 × (0.6 + 1.9 + 3.5) × 0.0020 = €4.8 million."
+     ]
+    },
+    {
+     "c": "Flight to quality",
+     "note": "FI-TS18",
+     "q": "Last month's move is *best* described as a:",
+     "choices": [
+      "Bearish flattening",
+      "Bullish steepening",
+      "Bullish flattening"
+     ],
+     "answer": 2,
+     "why": [
+      "Bearish means that yields rise.",
+      "The gap between long and short yields became smaller, not larger.",
+      "Yields fell, and long yields fell by more than short ones."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-10",
+   "topic": "fixed",
+   "title": "Riding down the slope",
+   "text": [
+    "Corwin Hale has €20 million that he must return to his firm in one year. The obvious choice is a one-year government note. His assistant, Pilar Edström, has a different idea. She would buy a three-year zero-coupon bond and sell it after a year.",
+    "[1]",
+    "\"The curve slopes up,\" Edström says. \"If it stays where it is, we'll sell a two-year bond at a two-year yield.\"",
+    "## Swap rates",
+    "Hale also looks at swaps. The fixed rate on a three-year swap is 4.35%, and a three-year government note yields 3.95%. He prefers to compare corporate bonds with swaps. In his country, the government issues few bonds beyond five years, and the prices of those few jump around when a large investor buys.",
+    "## A view on the curve",
+    "Hale expects long-term yields to rise much more than short-term ones over the next year. He asks Edström for a trade that would profit if he is right and that wouldn't depend much on the general level of yields.",
+    "Edström also shows him a chart of how much yields have swung in the past at each maturity. She points out that the swings aren't the same everywhere. Hale's bonus depends on beating the one-year note, but the firm would dismiss him for a large loss. He has beaten the note in four of the past six years."
+   ],
+   "tables": [
+    {
+     "title": "Government spot rates",
+     "head": [
+      "Maturity",
+      "Spot rate"
+     ],
+     "rows": [
+      [
+       "1 year",
+       "2.0%"
+      ],
+      [
+       "2 years",
+       "3.0%"
+      ],
+      [
+       "3 years",
+       "4.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Rolling down the curve",
+     "note": "FI-TS6",
+     "q": "If the curve doesn't change, the one-year return on Edström's bond is *closest* to:",
+     "choices": [
+      "2.0%",
+      "4.0%",
+      "6.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the return on the one-year note.",
+      "This is the yield today. It leaves out the gain from the fall in yield.",
+      "The return is 1.04^3 ÷ 1.03^2 − 1 = 6.0%. The bond gains as it moves to a lower yield."
+     ]
+    },
+    {
+     "c": "When forwards come true",
+     "note": "FI-TS4",
+     "q": "If one-year forward rates turn out to be right, the one-year return on Edström's bond will be *closest* to:",
+     "choices": [
+      "2.0%",
+      "4.0%",
+      "6.0%"
+     ],
+     "answer": 0,
+     "why": [
+      "Every bond then earns the one-year spot rate, whatever its maturity.",
+      "The yield is earned over three years, not in the first.",
+      "That needs the curve to stay still, and the forwards say that it will rise."
+     ]
+    },
+    {
+     "c": "Swap curve as a benchmark",
+     "note": "FI-TS9",
+     "q": "Hale's *best* reason to use the swap curve is that it:",
+     "choices": [
+      "Is free of any credit risk",
+      "Is active at many maturities and doesn't depend on the supply of government bonds",
+      "Is always below the government curve"
+     ],
+     "answer": 1,
+     "why": [
+      "Swap rates can include some credit risk. The spread over government yields is 0.40% here.",
+      "His government issues few long bonds, and their prices jump around.",
+      "It is above it here: 4.35% − 3.95% = 0.40%."
+     ]
+    },
+    {
+     "c": "Curve trades",
+     "note": "FI-TS17",
+     "q": "The trade that *best* fits Hale's view is to:",
+     "choices": [
+      "Buy long-term bonds and sell short-term bonds",
+      "Buy short-term bonds and sell long-term bonds",
+      "Buy both short-term and long-term bonds"
+     ],
+     "answer": 1,
+     "why": [
+      "That is a flattener, and it would lose.",
+      "This is a steepener. It gains when long yields rise by more than short ones.",
+      "Both would lose as yields rise."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-11",
+   "topic": "fixed",
+   "title": "Building a rate tree",
+   "text": [
+    "Noemi Laurent joins the bond desk at Harbeck Bank. Her first task is to value a two-year bond that pays a 5% coupon once a year on a face value of $100. Her manager, Desh Kapoor, asks her to do it in two ways: with spot rates and with a tree of one-year rates.",
+    "[1]",
+    "Each node is reached with a probability of 50%. The bond has no options.",
+    "## A price in the market",
+    "The bond trades at $99.60 today. Laurent wonders whether that's a mistake that the bank could profit from. Small bond dealers can buy each coupon separately as a zero-coupon bond.",
+    "## Choosing a model",
+    "Kapoor shows her several models of interest rates.",
+    "- The first sets its drift so that it fits today's curve exactly. Rates follow a normal distribution, with no pull toward an average.",
+    "- The second pulls rates toward a long-run average, and its swings shrink as rates get close to zero.",
+    "- The third is the lognormal tree that Laurent has just used.",
+    "Laurent asks whether they all give the prices that are seen in the market. She also asks what happens to each if rates fall close to zero, as they did in her home country for most of the past ten years. The bank's own traders like the first model because it's quick."
+   ],
+   "tables": [
+    {
+     "title": "Inputs",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "One-year spot rate",
+       "4.000%"
+      ],
+      [
+       "Two-year spot rate",
+       "5.000%"
+      ],
+      [
+       "One-year rate next year, upper node",
+       "6.612%"
+      ],
+      [
+       "One-year rate next year, lower node",
+       "5.414%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Valuation with spot rates",
+     "note": "FI-AF1",
+     "q": "Using spot rates, the value of the bond is *closest* to:",
+     "choices": [
+      "$100.00",
+      "$100.05",
+      "$101.89"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses 5% for both payments: 5 ÷ 1.05 + 105 ÷ 1.05^2 = $100.00.",
+      "Each payment has its own rate: 5 ÷ 1.04 + 105 ÷ 1.05^2 = $100.05.",
+      "This uses 4% for both payments: 5 ÷ 1.04 + 105 ÷ 1.04^2 = $101.89."
+     ]
+    },
+    {
+     "c": "Tree and spot rates",
+     "note": "FI-AF6",
+     "q": "The value that Laurent finds with the tree should *most likely* be:",
+     "choices": [
+      "The same as the value from spot rates",
+      "Lower than the value from spot rates, because rates can rise",
+      "Higher than the value from spot rates, because it has more steps"
+     ],
+     "answer": 0,
+     "why": [
+      "The tree is set up to fit today's curve, and the bond has no options.",
+      "They can also fall. The tree balances the two.",
+      "More steps don't add value to a bond without options."
+     ]
+    },
+    {
+     "c": "Arbitrage",
+     "note": "FI-AF1",
+     "q": "At $99.60, the bank could *most likely* profit if it:",
+     "choices": [
+      "Bought the bond and sold its payments one by one",
+      "Sold the bond and bought its payments one by one",
+      "Bought the bond and held it to maturity"
+     ],
+     "answer": 0,
+     "why": [
+      "The parts are worth $100.05, more than the whole costs.",
+      "That would lose $0.45 for each $100 of face value.",
+      "That earns the yield, but it isn't an arbitrage."
+     ]
+    },
+    {
+     "c": "Interest rate models",
+     "note": "FI-AF11",
+     "q": "The model that can give negative interest rates is:",
+     "choices": [
+      "The second",
+      "The third",
+      "The first"
+     ],
+     "answer": 2,
+     "why": [
+      "Its swings shrink near zero, so rates stay at or above it.",
+      "A lognormal rate can't go below zero.",
+      "With normal rates and nothing to hold them up, this model, known as Ho-Lee, lets them go below zero."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-12",
+   "topic": "fixed",
+   "title": "A callable bond in a falling market",
+   "text": [
+    "Sunniva Rask manages a bond fund. She holds three bonds from the same issuer, Tolmark Rail. They have the same maturity and the same rank in a default.",
+    "[1]",
+    "A dealer's model values the same bonds without their options: $103.40 for B and $98.20 for C.",
+    "## Yields have fallen",
+    "Yields have dropped by a full point since the bonds were sold, and Bond B now trades close to its call price. Rask models what would happen to it after another move of 0.50% in either direction. It would rise to $101.70 if yields fall, and drop to $99.40 if they rise.",
+    "## Comparing spreads",
+    "Rask uses a tree of interest rates, and she adds the same spread to every rate until the model matches the market price. She gets 48 basis points for B. For a callable bond from Tolmark's closest rival, she gets 71 basis points. The two issuers have the same credit rating, and the two bonds are equally easy to trade. A junior analyst, Kaito Brenner, worries that the second bond \"looks better only because of its call option.\" Tolmark has never called a bond early, although it has had the right to do so twice."
+   ],
+   "tables": [
+    {
+     "title": "Tolmark bonds",
+     "head": [
+      "Bond",
+      "Coupon",
+      "Option",
+      "Price"
+     ],
+     "rows": [
+      [
+       "A",
+       "4.0%",
+       "None",
+       "$100.80"
+      ],
+      [
+       "B",
+       "4.6%",
+       "Can be called at $100 from next year",
+       "$101.10"
+      ],
+      [
+       "C",
+       "3.4%",
+       "Can be sold back at $100 from next year",
+       "$100.90"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Value of an embedded option",
+     "note": "FI-EO1",
+     "q": "On the market price and the dealer's model, the call option in Bond B is worth *closest* to:",
+     "choices": [
+      "$1.10",
+      "$2.30",
+      "$2.70"
+     ],
+     "answer": 1,
+     "why": [
+      "This compares the price with the call price: 101.10 − 100 = $1.10.",
+      "The holder has sold a call to the issuer: 103.40 − 101.10 = $2.30.",
+      "This is the option in Bond C: 100.90 − 98.20 = $2.70."
+     ]
+    },
+    {
+     "c": "Effective convexity",
+     "note": "FI-EO10",
+     "q": "The effective convexity of Bond B is *closest* to:",
+     "choices": [
+      "−435",
+      "−2",
+      "435"
+     ],
+     "answer": 0,
+     "why": [
+      "(101.70 + 99.40 − 2 × 101.10) ÷ (0.005^2 × 101.10) = −435.",
+      "This leaves the change in yield without its square: (101.70 + 99.40 − 2 × 101.10) ÷ (0.005 × 101.10) = −2.",
+      "The size is right, but the bond gains less than it loses, so the sign is negative."
+     ]
+    },
+    {
+     "c": "Convexity and options",
+     "note": "FI-EO12",
+     "q": "Which bonds *most likely* have positive convexity at every level of yields?",
+     "choices": [
+      "A and B",
+      "B and C",
+      "A and C"
+     ],
+     "answer": 2,
+     "why": [
+      "Bond B's figure is negative today.",
+      "Bond B's figure is negative today.",
+      "Bonds without options and bonds that can be sold back always do. A callable bond doesn't when the call is close to the money."
+     ]
+    },
+    {
+     "c": "Option-adjusted spread",
+     "note": "FI-EO5",
+     "q": "The *best* reply to Brenner is that the spread that Rask has calculated:",
+     "choices": [
+      "Has already removed the effect of the option",
+      "Includes the value of the option, so it can't be compared",
+      "Measures only the option, so it says nothing about credit"
+     ],
+     "answer": 0,
+     "why": [
+      "That is why it can be compared across bonds. The rival's bond looks cheaper.",
+      "A plain spread would. This one adjusts each path in the tree for the option.",
+      "It is what is left after the option, which is mostly credit and liquidity."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-13",
+   "topic": "fixed",
+   "title": "Which rate matters most?",
+   "text": [
+    "Everton Shaw hedges a portfolio of bonds with embedded options. He uses key rate durations to see which part of the curve each bond responds to. His new colleague, Mirela Popa, helps him with four bonds. Each has ten years to maturity, and its option can be used once, three years from now, at a price of $100. Market yields are about 5% at all maturities.",
+    "[1]",
+    "## A note with a floor",
+    "Shaw also holds a floating-rate note from a utility. It pays the market rate plus 1%, but never less than 3% in total. A similar note with no minimum is worth $100.20. A floor with the same terms is worth $1.35.",
+    "## A convertible",
+    "Finally, Popa looks at a convertible bond from Aspen Rail. Each bond can be exchanged for 20 shares. The shares trade at $42. A plain bond from Aspen with the same coupon and maturity is worth $910. Aspen can also call the convertible from next year. Popa finds option values of $140 for the right to convert and $25 for Aspen's right to call.",
+    "Shaw must report his hedges to the risk committee by noon. The committee cares most about a sudden rise in long-term yields. It has asked twice this year why the hedges didn't work as planned."
+   ],
+   "tables": [
+    {
+     "title": "Four ten-year bonds",
+     "head": [
+      "Bond",
+      "Coupon",
+      "Option"
+     ],
+     "rows": [
+      [
+       "K",
+       "2%",
+       "Issuer can call"
+      ],
+      [
+       "L",
+       "9%",
+       "Issuer can call"
+      ],
+      [
+       "M",
+       "2%",
+       "Investor can sell back"
+      ],
+      [
+       "N",
+       "9%",
+       "Investor can sell back"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Key rates for callable bonds",
+     "note": "FI-EO15",
+     "q": "The value of Bond L is *most* sensitive to the rate for a maturity of:",
+     "choices": [
+      "Ten years",
+      "Three years",
+      "One year"
+     ],
+     "answer": 1,
+     "why": [
+      "That is true of Bond K, which is unlikely to be called.",
+      "Its coupon is far above the market yield, so it will probably be called at the first chance.",
+      "Nothing important happens to the bond then."
+     ]
+    },
+    {
+     "c": "Key rates for putable bonds",
+     "note": "FI-EO15",
+     "q": "The bond in Exhibit 1 that is *most likely* to behave as a three-year bond, other than Bond L, is:",
+     "choices": [
+      "Bond K",
+      "Bond N",
+      "Bond M"
+     ],
+     "answer": 2,
+     "why": [
+      "The issuer has no reason to call a bond that costs it 2%.",
+      "Investors will want to keep a bond that pays 9%.",
+      "Its low coupon makes it worth less than $100, so investors will sell it back."
+     ]
+    },
+    {
+     "c": "Floating-rate note with a floor",
+     "note": "FI-EO14",
+     "q": "The value of the utility's note is *closest* to:",
+     "choices": [
+      "$98.85",
+      "$100.20",
+      "$101.55"
+     ],
+     "answer": 2,
+     "why": [
+      "This takes the floor away: 100.20 − 1.35 = $98.85. That is how a cap works.",
+      "This ignores the floor.",
+      "The floor belongs to the investor, so it is added: 100.20 + 1.35 = $101.55."
+     ]
+    },
+    {
+     "c": "Value of a convertible bond",
+     "note": "FI-EO19",
+     "q": "The value of the Aspen convertible is *closest* to:",
+     "choices": [
+      "$840",
+      "$1,025",
+      "$1,075"
+     ],
+     "answer": 1,
+     "why": [
+      "This is only the value of the shares today: 20 × 42 = $840.",
+      "Add the right to convert and take off the issuer's call: 910 + 140 − 25 = $1,025.",
+      "This adds both options: 910 + 140 + 25 = $1,075."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-14",
+   "topic": "fixed",
+   "title": "What if Brightwater is downgraded?",
+   "text": [
+    "Leocadia Finch buys corporate bonds for a charity. She is thinking about a bond issued by Brightwater Foods. It is rated BBB, yields 5.40% and has a modified duration that will be 6.0 at the end of next year.",
+    "## Changes in rating",
+    "Finch wants to know what return to expect over a year, once possible changes in rating are allowed for. She assumes that nothing else changes. The chance of a default within the year is too small to matter.",
+    "[1]",
+    "## Two kinds of credit model",
+    "Finch's adviser, Quentin Adeyemi, describes two models.",
+    "- The first treats the shares of a company as a call option on its assets. A default happens when the assets are worth less than the debt.",
+    "- The second makes no attempt to explain a default. It estimates the chance of one from market prices and the state of the economy.",
+    "Finch likes the first, because it tells a story that her trustees can follow. Adeyemi reminds her that nobody can look up the market value of a company's assets.",
+    "## The bigger picture",
+    "The economy has just entered a recession. Finch asks what that will do to spreads. She also looks at another issuer, Lowther Steel, which may run out of cash within months. Lowther's one-year spread is 14%, and its ten-year spread is 7%. Its factory employs 2,000 people, and the government may step in to save it."
+   ],
+   "tables": [
+    {
+     "title": "Brightwater, one-year outlook",
+     "head": [
+      "Rating in a year",
+      "Probability",
+      "Spread"
+     ],
+     "rows": [
+      [
+       "A",
+       "5%",
+       "1.10%"
+      ],
+      [
+       "BBB",
+       "85%",
+       "1.70%"
+      ],
+      [
+       "BB",
+       "10%",
+       "3.20%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Price effect of a downgrade",
+     "note": "FI-CR7",
+     "q": "If Brightwater is cut to BB, the bond's price will change by an amount *closest* to:",
+     "choices": [
+      "−19.2%",
+      "−9.0%",
+      "−1.5%"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses the whole new spread, not the change: −6.0 × 3.20% = −19.2%.",
+      "−6.0 × (3.20% − 1.70%) = −9.0%.",
+      "This is the change in spread alone. It has to be multiplied by duration."
+     ]
+    },
+    {
+     "c": "Expected return with rating changes",
+     "note": "FI-CR7",
+     "q": "Finch's expected return for the year is *closest* to:",
+     "choices": [
+      "4.50%",
+      "4.68%",
+      "5.40%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the chance of an upgrade: 5.40% − 0.10 × 9.00% = 4.50%.",
+      "An upgrade adds −6.0 × (1.10% − 1.70%) = 3.60%. So 5.40% + 0.05 × 3.60% − 0.10 × 9.00% = 4.68%.",
+      "This assumes that the rating can't change."
+     ]
+    },
+    {
+     "c": "Structural models",
+     "note": "FI-CR9",
+     "q": "The main weakness of the first model is that:",
+     "choices": [
+      "The value of a company's assets can't be observed",
+      "It doesn't explain why a default happens",
+      "It can't be used for a company with shares"
+     ],
+     "answer": 0,
+     "why": [
+      "The inputs must be estimated, and balance sheets can mislead.",
+      "Explaining this is its main strength.",
+      "It depends on shares, which it treats as an option."
+     ]
+    },
+    {
+     "c": "Credit spread curves",
+     "note": "FI-CR12",
+     "q": "The shape of Lowther's spread curve is *best* explained by:",
+     "choices": [
+      "The normal rise in risk over time",
+      "The recession, which lowers long-term spreads",
+      "The high chance of a default soon"
+     ],
+     "answer": 2,
+     "why": [
+      "That gives an upward slope, as for most issuers.",
+      "Recessions widen spreads.",
+      "For issuers in trouble, short spreads rise above long ones. If the company survives, the later risk is smaller."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-15",
+   "topic": "fixed",
+   "title": "Buying protection on Ravenhill",
+   "text": [
+    "Ravenhill Stores has $2 billion of bonds. Jasper Whitcombe owns $30 million of them. He is worried, but selling would be costly, so he buys protection through a credit default swap with the same face value.",
+    "[1]",
+    "## What counts as a default",
+    "Whitcombe's lawyer, Annika Sjöberg, goes through the contract. It names the events that would lead to a payment. She also explains the choice between handing over bonds and settling in cash.",
+    "## A year later",
+    "Ravenhill misses an interest payment and doesn't make it up in the days allowed. Its bonds aren't all worth the same. The one that matures soonest trades at $41, and one with a very low coupon trades at $33. Both can be delivered under the contract. An auction sets the final price for cash settlement at $35.",
+    "## Another view",
+    "A hedge fund manager, Bao Tran, had taken the other side of the trade. Tran also trades on the shape of Ravenhill's credit curve. A year ago, Tran thought that spreads at long maturities would widen by more than spreads at short ones. Tran manages $900 million and has traded swaps for 14 years. No other company in the sector has defaulted since 2020."
+   ],
+   "tables": [
+    {
+     "title": "Terms of the swap",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Notional",
+       "$30 million"
+      ],
+      [
+       "Standard coupon",
+       "5.0% a year"
+      ],
+      [
+       "Market spread",
+       "3.8% a year"
+      ],
+      [
+       "Duration of the swap",
+       "4.0"
+      ],
+      [
+       "Maturity",
+       "5 years"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Sides of a credit default swap",
+     "note": "FI-CD1",
+     "q": "When the swap began, Tran was:",
+     "choices": [
+      "Long the credit risk of Ravenhill",
+      "Short the credit risk of Ravenhill",
+      "Neutral, because Tran owned no bonds"
+     ],
+     "answer": 0,
+     "why": [
+      "The seller of protection gains if the company stays healthy, just as a bondholder does.",
+      "That is Whitcombe's side of the swap.",
+      "Selling protection creates the exposure without any bonds."
+     ]
+    },
+    {
+     "c": "Upfront payment",
+     "note": "FI-CD5",
+     "q": "At the start, the upfront payment was *closest* to:",
+     "choices": [
+      "$1.44 million, paid to Whitcombe",
+      "$1.44 million, paid by Whitcombe",
+      "$1.80 million, paid to Whitcombe"
+     ],
+     "answer": 0,
+     "why": [
+      "The coupon is above the market spread: 30 × (0.050 − 0.038) × 4.0 = $1.44 million. The buyer pays too much each year, so is paid at the start.",
+      "That would be right if the coupon were below the market spread.",
+      "This uses five years in place of the duration: 30 × (0.050 − 0.038) × 5 = $1.80 million."
+     ]
+    },
+    {
+     "c": "Settlement",
+     "note": "FI-CD3",
+     "q": "If Whitcombe settles in cash, he will receive an amount *closest* to:",
+     "choices": [
+      "$10.5 million",
+      "$19.5 million",
+      "$20.1 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This is what the bonds are still worth: 30 × 0.35 = $10.5 million.",
+      "30 × (1 − 0.35) = $19.5 million.",
+      "This uses the bond at $33 in place of the auction price: 30 × (1 − 0.33) = $20.1 million."
+     ]
+    },
+    {
+     "c": "Credit curve trades",
+     "note": "FI-CD10",
+     "q": "A year ago, the trade that fitted Tran's view of the curve was to:",
+     "choices": [
+      "Buy short-term protection and sell long-term protection",
+      "Sell protection at both maturities",
+      "Sell short-term protection and buy long-term protection"
+     ],
+     "answer": 2,
+     "why": [
+      "That profits if the curve gets flatter.",
+      "That is a bet that all spreads will narrow.",
+      "Protection at long maturities gains value as those spreads widen by more."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-16",
+   "topic": "fixed",
+   "title": "Many small loans or a few large ones",
+   "text": [
+    "Harlan Osgood invests in debt that is backed by pools of loans. He is choosing between two deals. A new trainee, Blessing Okoye, has been told to analyze both.",
+    "[1]",
+    "Okoye knows how to analyze a company's bonds. She asks where to find the issuer's annual report.",
+    "## One loan pool",
+    "For Deal 1, Osgood expects that 4% of the loans, by value, will default over their life. He expects to recover 45% of what is owed on those. The pool is worth $722 million.",
+    "Okoye notes that the average borrower's score is 715, while a similar deal last year had an average of 650. \"Our borrowers are 10% safer,\" she says.",
+    "## Pools of mortgages",
+    "Osgood also owns a bond that is backed by home loans. When rates fall, people refinance, but fewer do so if rates have already been low for a while. The same rate today can lead to different payments, depending on how it got there. Okoye suggests valuing the bond with a tree of interest rates, as she would do for a callable bond.",
+    "Osgood's firm may hold no more than $50 million of any one deal. Both deals will be sold next Wednesday, and he expects strong demand for the first."
+   ],
+   "tables": [
+    {
+     "title": "Two deals",
+     "head": [
+      "Item",
+      "Deal 1",
+      "Deal 2"
+     ],
+     "rows": [
+      [
+       "Type of loan",
+       "Car loans",
+       "Loans on office buildings"
+      ],
+      [
+       "Number of loans",
+       "38,000",
+       "9"
+      ],
+      [
+       "Average loan",
+       "$19,000",
+       "$62 million"
+      ],
+      [
+       "Average credit score of borrowers",
+       "715",
+       "Not used"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Analyzing securitized debt",
+     "note": "FI-CR14",
+     "q": "The *best* answer to Okoye's question about the annual report is that she should study:",
+     "choices": [
+      "The bank that made the loans, because it will repay investors",
+      "The credit rating alone, because the pool is too large to study",
+      "The pool of loans, the structure of the deal and the servicer"
+     ],
+     "answer": 2,
+     "why": [
+      "The loans were sold to a separate entity.",
+      "Large pools can be studied well with statistics.",
+      "Payments come from the loans. No operating company stands behind them."
+     ]
+    },
+    {
+     "c": "Granular and concentrated pools",
+     "note": "FI-CR14",
+     "q": "For Deal 2, the *most* appropriate method is to:",
+     "choices": [
+      "Study each loan separately",
+      "Use average default rates for large groups",
+      "Use the credit scores of the borrowers"
+     ],
+     "answer": 0,
+     "why": [
+      "With only nine large loans, a single default would matter a lot.",
+      "That suits Deal 1, with its 38,000 small loans.",
+      "Scores are for people and small companies."
+     ]
+    },
+    {
+     "c": "Expected loss",
+     "note": "FI-CR1",
+     "q": "The expected loss on Deal 1's pool is *closest* to:",
+     "choices": [
+      "$13.0 million",
+      "$15.9 million",
+      "$28.9 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses the recovery rate as the loss rate: 722 × 0.04 × 0.45 = $13.0 million.",
+      "722 × 0.04 × (1 − 0.45) = $15.9 million.",
+      "This assumes that nothing is recovered: 722 × 0.04 = $28.9 million."
+     ]
+    },
+    {
+     "c": "Path-dependent cash flows",
+     "note": "FI-AF8",
+     "q": "To value the bond backed by home loans, Okoye should *most likely* use:",
+     "choices": [
+      "A tree of interest rates",
+      "Today's spot rates alone",
+      "A Monte Carlo simulation"
+     ],
+     "answer": 2,
+     "why": [
+      "Working backward through a tree can't see how a node was reached.",
+      "They ignore the fact that payments change with rates.",
+      "The payments depend on the path that rates have taken, and simulated paths can follow it."
+     ]
+    }
+   ]
   }
  ]
 }
