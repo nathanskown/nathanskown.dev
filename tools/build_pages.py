@@ -234,7 +234,7 @@ def build_page(path, cfg, props, title, section="", route=""):
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="{cfg["theme"]}">
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <script type="application/ld+json">{ld}</script>
 <link rel="stylesheet" href="/{cfg["css"]}">

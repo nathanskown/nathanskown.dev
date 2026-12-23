@@ -6,14 +6,22 @@
   const compact=location.pathname.startsWith('/wip/redrawn/')||location.pathname.startsWith('/wip/nuke-survival-story/');
   if(theme==='classic'||compact){
     if(theme!=='classic') root.dataset.section=location.pathname.includes('nuke-survival-story')?'narrative':section;
-    document.addEventListener('DOMContentLoaded',()=>{
+    // The text adventure's screen is laid out by its own scripts: hold its panels until they have run.
+    if(root.dataset.section==='narrative'){
+      root.classList.add('settling');
+      const show=()=>root.classList.remove('settling');
+      document.addEventListener('DOMContentLoaded',()=>setTimeout(show));
+      setTimeout(show,3000);
+    }
+    const add=()=>{
       const tools=document.createElement('div');
       tools.id=theme==='classic'?'classic-tools':'compact-tools';
       tools.setAttribute('role','navigation');
       tools.setAttribute('aria-label','Appearance settings');
       document.body.prepend(tools);
       NSKN.picker(tools);
-    });
+    };
+    if(document.body) add(); else document.addEventListener('DOMContentLoaded',add);
     return;
   }
   root.dataset.section=section;

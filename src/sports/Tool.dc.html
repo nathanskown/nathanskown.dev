@@ -68,7 +68,7 @@
 <sc-if value="{{luck.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{luck.noneText}}</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{luck.title}}</caption>
 <thead><tr><th scope="col">Team</th><th scope="col">Record</th><th scope="col">Margin / game</th><th scope="col">Wins the margin predicts</th><th scope="col">Luck (wins)</th><th scope="col">Record rank</th><th scope="col">House rank</th></tr></thead>
-<tbody><sc-for list="{{luck.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><td>{{r.rec}}</td><td>{{r.mov}}</td><td>{{r.xw}}</td><td style="{{r.luckSt}}">{{r.luck}}</td><td>{{r.recRank}}</td><td>{{r.rank}}</td></tr></sc-for></tbody>
+<tbody><sc-for list="{{luck.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><td>{{r.rec}}</td><td>{{r.mov}}</td><td>{{r.xw}}</td><td style="{{r.luckSt}}">{{r.luck}}</td><td>{{r.recRank}}</td><td>{{r.rank}}</td></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 10px 0 0">{{luck.note}}</p>
 </div>
@@ -82,7 +82,7 @@
 <sc-if value="{{sos.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{sos.noneText}}</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{sos.title}}</caption>
 <thead><tr><th scope="col">Team</th><th scope="col">Rating</th><th scope="col">Played: avg opponent</th><th scope="col">Rank</th><sc-if value="{{sos.hasRem}}" hint-placeholder-val="{{true}}"><th scope="col">Remaining: avg opponent</th><th scope="col">Rank</th><th scope="col">Games left (home)</th></sc-if></tr></thead>
-<tbody><sc-for list="{{sos.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><td style="{{r.ratingSt}}">{{r.rating}}</td><td style="{{r.sosSt}}">{{r.sos}}</td><td>{{r.sosRank}}</td><sc-if value="{{sos.hasRem}}" hint-placeholder-val="{{true}}"><td style="{{r.remSt}}">{{r.rem}}</td><td>{{r.remRank}}</td><td>{{r.left}}</td></sc-if></tr></sc-for></tbody>
+<tbody><sc-for list="{{sos.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><td style="{{r.ratingSt}}">{{r.rating}}</td><td style="{{r.sosSt}}">{{r.sos}}</td><td>{{r.sosRank}}</td><sc-if value="{{sos.hasRem}}" hint-placeholder-val="{{true}}"><td style="{{r.remSt}}">{{r.rem}}</td><td>{{r.remRank}}</td><td>{{r.left}}</td></sc-if></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 10px 0 0">{{sos.note}}</p>
 </div>
@@ -120,7 +120,7 @@
 <sc-if value="{{odds.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{odds.noneText}}</div></sc-if>
 <div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{odds.title}}</caption>
 <thead><tr><th scope="col">Team</th><sc-for list="{{odds.cols}}" as="c" hint-placeholder-count="5"><th scope="col">{{c}}</th></sc-for></tr></thead>
-<tbody><sc-for list="{{odds.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a> <span class="dim">{{r.grp}}</span></th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td style="{{c.st}}">{{c.v}}</td></sc-for></tr></sc-for></tbody>
+<tbody><sc-for list="{{odds.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a> <span class="dim">{{r.grp}}</span></th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td style="{{c.st}}">{{c.v}}</td></sc-for></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 10px 0 0">{{odds.note}}</p>
 <sc-if value="{{odds.acc}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 8px 0 0">How accurate is the model? Its game-by-game win chances are graded on the <a href="TrackRecord.dc.html">track record page</a>, including a calibration table that checks whether a stated chance comes true that often. The season odds on this page are not graded separately yet.</p></sc-if>
@@ -149,7 +149,7 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start">
 <sc-for list="{{inj.teams}}" as="T" hint-placeholder-count="4">
 <details class="s-card s-inj" open="{{T.open}}">
-<summary><img class="s-logo" src="{{T.logo}}" alt="" loading="lazy"><span class="hi">{{T.name}}</span> <span class="dim">{{T.sum}}</span></summary>
+<summary><img class="s-logo" width="22" height="22" src="{{T.logo}}" alt="" loading="lazy"><span class="hi">{{T.name}}</span> <span class="dim">{{T.sum}}</span></summary>
 <sc-for list="{{T.list}}" as="i" hint-placeholder-count="3"><div class="s-game" style="min-height: 36px; padding: 6px 0"><span class="o">{{i.name}} <span class="dim">{{i.pos}} · {{i.part}}</span></span><span class="r" style="{{i.style}}">{{i.status}} <span class="dim">{{i.when}} {{i.retTxt}}</span></span></div></sc-for>
 <a class="s-inj-team" href="{{T.href}}">Team page ›</a>
 </details>

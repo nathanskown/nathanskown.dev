@@ -632,6 +632,30 @@
     return out;
   };
 
+  /* Light and Dark: hold the page's panels back until its own data files have been read, then show them all at once.
+     Calls to other services are not waited for, and nothing waits longer than 1.5 seconds. */
+  function settle() {
+    // a team's header and record come from the scores service, so its page waits for that too
+    var own = /^\/sports\/team\//.test(location.pathname) ? /^\/(data|api\/espn)\// : /^\/data\//;
+    var root = document.documentElement, busy = 1, plainFetch = window.fetch;
+    root.classList.add('settling');
+    var show = function () { root.classList.remove('settling'); if (window.fetch === track) window.fetch = plainFetch; };
+    var done = function () { if (--busy === 0) setTimeout(function () { if (!busy) requestAnimationFrame(show); }, 40); };
+    var hold = function (p) { busy++; p.then(done, done); return p; };
+    var track = function (what) {
+      var p = plainFetch.apply(window, arguments);
+      if (!own.test(String(what && what.url || what))) return p;
+      return hold(p.then(function (r) {
+        var read = r.json.bind(r);
+        r.json = function () { return hold(read()); };
+        return r;
+      }));
+    };
+    window.fetch = track;
+    setTimeout(show, 1500);
+    return done;   // call once the page itself has started
+  }
+
   window.DC = {
     tickers: tickers,
     /* fetch one data file; ?v= changes every 5 minutes so browsers don't hold stale copies */
@@ -686,8 +710,10 @@
       c._root = document.getElementById('app');
       c._root.innerHTML = '';   // drop the text-only copy that crawlers read before scripts run
       c._mounted = true;
+      var started = modern ? settle() : null;
       render(c);
       if (c.componentDidMount) c.componentDidMount();
+      if (started) started();
       window.addEventListener('pagehide', function () { if (c.componentWillUnmount) c.componentWillUnmount(); });
       return c;
     }

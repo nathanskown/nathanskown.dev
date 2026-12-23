@@ -62,7 +62,7 @@
 <div role="region" aria-label="Team overview" class="s-band" style="{{t.bandStyle}}">
 <div class="s-hero">
 <div style="display: flex; gap: 18px; align-items: center; min-width: 0">
-<sc-if value="{{t.logo}}" hint-placeholder-val="{{true}}"><img class="s-hero-logo" src="{{t.logo}}" alt="{{t.logoAlt}}"></sc-if>
+<sc-if value="{{t.logo}}" hint-placeholder-val="{{true}}"><img class="s-hero-logo" width="200" height="200" src="{{t.logo}}" alt="{{t.logoAlt}}"></sc-if>
 <div style="min-width: 0">
 <nav aria-label="Breadcrumb" style="font-size:var(--fs)" class="dim"><a href="Main.dc.html">Sports</a> › <a href="{{t.lgHref}}">{{t.lgLabel}}</a><sc-if value="{{t.group}}" hint-placeholder-val="{{true}}"> › {{t.group}}</sc-if></nav>
 <h1 style="margin: 4px 0 0">{{t.name}}</h1>
@@ -157,7 +157,7 @@
 <thead><tr><th scope="col">Team</th><sc-for list="{{st.cols}}" as="c" hint-placeholder-count="5"><th scope="col">{{c}}</th></sc-for></tr></thead>
 <tbody>
 <sc-for list="{{st.rows}}" as="r" hint-placeholder-count="5">
-<tr class="{{r.cls}}"><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td>{{c}}</td></sc-for></tr>
+<tr class="{{r.cls}}"><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td>{{c}}</td></sc-for></tr>
 </sc-for>
 </tbody>
 </table>

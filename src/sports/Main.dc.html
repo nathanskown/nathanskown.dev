@@ -125,7 +125,7 @@
 <sc-for list="{{mine}}" as="m" hint-placeholder-count="3">
 <div class="s-card" style="border-color: var(--a)">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
-<a class="s-team" href="{{m.href}}"><img class="s-logo" src="{{m.logo}}" alt="">{{m.name}}</a>
+<a class="s-team" href="{{m.href}}"><img class="s-logo" width="22" height="22" src="{{m.logo}}" alt="">{{m.name}}</a>
 <button type="button" onClick="{{m.remove}}" aria-label="{{m.removeLabel}}" style="flex: none; width: 40px; height: 40px; border: 0; background: transparent; color: var(--dim); cursor: pointer">✕</button>
 </div>
 <div style="font-size:var(--fs)"><span class="dim">Last </span><a href="{{m.lastHref}}" style="{{m.lastStyle}}">{{m.last}}</a></div>
@@ -154,7 +154,7 @@
 <div class="{{g.cls}}" onClick="{{g.go}}">
 <sc-if value="{{g.title}}" hint-placeholder-val="{{false}}"><div class="hi" style="font-size: var(--fs); margin-bottom: 4px">{{g.title}}</div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
-<div class="s-line" style="min-height: 32px"><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
+<div class="s-line" style="min-height: 32px"><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
 </sc-for>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px">
 <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0"><span class="{{g.pill}}">{{g.status}}</span><sc-if value="{{g.sub}}" hint-placeholder-val="{{false}}"><span class="dim" style="font-size:var(--fs)">{{g.sub}}</span></sc-if></span>
@@ -194,7 +194,7 @@
 <div class="t-pb">
 <sc-if value="{{power.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{power.noneText}}</div></sc-if>
 <table class="s-tbl"><caption class="sr">{{power.title}}</caption><thead class="sr"><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Rating</th></tr></thead><tbody>
-<sc-for list="{{power.rows}}" as="r" hint-placeholder-count="10"><tr><td class="s-rank" style="width: 28px">{{r.rank}}</td><td class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></td><td class="hi">{{r.rating}}</td></tr></sc-for>
+<sc-for list="{{power.rows}}" as="r" hint-placeholder-count="10"><tr><td class="s-rank" style="width: 28px">{{r.rank}}</td><td class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></td><td class="hi">{{r.rating}}</td></tr></sc-for>
 </tbody></table>
 <p class="s-note" style="margin: 8px 0 0">{{power.note}}</p>
 </div>

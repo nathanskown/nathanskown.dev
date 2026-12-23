@@ -62,7 +62,7 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{pick.games}}" as="g" hint-placeholder-count="6">
 <a class="s-card" href="{{g.href}}">
-<div class="s-line"><span class="s-team"><img class="s-logo" src="{{g.aLogo}}" alt="">{{g.away}}</span><span class="hi">{{g.as}}</span><span class="s-team"><img class="s-logo" src="{{g.hLogo}}" alt="">{{g.home}}</span><span class="hi">{{g.hs}}</span></div>
+<div class="s-line"><span class="s-team"><img class="s-logo" width="22" height="22" src="{{g.aLogo}}" alt="">{{g.away}}</span><span class="hi">{{g.as}}</span><span class="s-team"><img class="s-logo" width="22" height="22" src="{{g.hLogo}}" alt="">{{g.home}}</span><span class="hi">{{g.hs}}</span></div>
 <div style="{{g.stStyle}}; font-size:var(--fs); margin-top: 4px">{{g.status}}</div>
 </a>
 </sc-for>
@@ -84,7 +84,7 @@
 <sc-if value="{{g.note}}" hint-placeholder-val="{{false}}"><div class="t-th" style="margin-top: 6px">{{g.note}}</div></sc-if>
 <div class="s-match" style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px">
 <a class="s-side" href="{{g.away.href}}" style="display: flex; align-items: center; gap: 12px; min-width: 0">
-<img class="s-hero-logo" src="{{g.away.logo}}" alt="">
+<img class="s-hero-logo" width="200" height="200" src="{{g.away.logo}}" alt="">
 <span style="min-width: 0"><span class="t-th" style="display: block; color: var(--hi)">AWAY</span><span class="s-side-n" style="display: block; font-size: 22px; color: var(--wh); font-weight: 500">{{g.away.name}}</span><span class="s-side-a">{{g.away.abbr}}</span><span class="dim">{{g.away.sub}}</span></span>
 </a>
 <div style="text-align: center">
@@ -93,7 +93,7 @@
 </div>
 <a class="s-side s-side-h" href="{{g.home.href}}" style="display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; text-align: right">
 <span style="min-width: 0"><span class="t-th" style="display: block; color: var(--hi)">HOME</span><span class="s-side-n" style="display: block; font-size: 22px; color: var(--wh); font-weight: 500">{{g.home.name}}</span><span class="s-side-a">{{g.home.abbr}}</span><span class="dim">{{g.home.sub}}</span></span>
-<img class="s-hero-logo" src="{{g.home.logo}}" alt="">
+<img class="s-hero-logo" width="200" height="200" src="{{g.home.logo}}" alt="">
 </a>
 </div>
 <div class="dim" style="margin-top: 12px; font-size:var(--fs); text-align: center">{{g.info}}</div>

@@ -73,7 +73,7 @@
 <thead><tr><th scope="col">Team</th><th scope="col">Record</th><th scope="col">{{G.rCol}}</th></tr></thead>
 <tbody>
 <sc-for list="{{G.teams}}" as="r" hint-placeholder-count="5">
-<tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy"><span>{{r.name}}</span></a> <span class="dim">{{r.tag}}</span></th><td>{{r.rec}}</td><td class="dim">{{r.rating}}</td></tr>
+<tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy"><span>{{r.name}}</span></a> <span class="dim">{{r.tag}}</span></th><td>{{r.rec}}</td><td class="dim">{{r.rating}}</td></tr>
 </sc-for>
 </tbody>
 </table>

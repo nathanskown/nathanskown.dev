@@ -51,7 +51,7 @@ html{scroll-padding:12px}
 [data-home=dark] #portfolio .projects a:first-child{--tint:#15291e;--art:#caf399}
 [data-home=dark] #portfolio .projects a:nth-child(2){--tint:#30201c;--art:#ffb58f}
 [data-home=dark] #portfolio .projects a:last-child{--tint:#201f35;--art:#c9baff}
-#portfolio .projects .no{display:block;font:400 13px/20px 'IBM Plex Mono',monospace;color:var(--art)}
+#portfolio .projects .no{display:block;font:400 13px/20px 'IBM Plex Mono','IBM Plex Mono Fallback',monospace;color:var(--art)}
 #portfolio .projects a:after{content:'→' / '';position:absolute;right:24px;top:22px;font-size:20px;line-height:24px;color:var(--art);transition:transform .2s cubic-bezier(.2,.7,.2,1)}
 #portfolio .projects a:hover:after{transform:translateX(4px)}
 #portfolio .projects canvas{width:100%;height:clamp(116px,10.3vw,164px);margin:4px 0 16px}
