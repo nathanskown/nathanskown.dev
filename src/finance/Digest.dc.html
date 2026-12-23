@@ -314,7 +314,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-for list="{{calToday}}" as="c" hint-placeholder-count="3"><div class="t-row" style="padding: 6px 0; font-size: var(--fs)">{{c.name}}</div></sc-for>
 <sc-if value="{{noCalToday}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 6px 0; font-size: var(--fs)">No major releases scheduled.</div></sc-if>
 <div style="font-size:var(--fs); letter-spacing: calc(.12em*var(--ls,1)); color: #c99442; margin: 14px 0 4px">LATEST READINGS</div>
-<table style="width: 100%; font-size: var(--fs)">
+<table style="width: 100%; font-size: var(--fs)"><caption class="sr">Economic Data</caption>
 <thead><tr class="t-th" style="text-align: right">
 <th scope="col" style="text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #382811">Release</th>
 <th scope="col" style="padding: 6px 8px; border-bottom: 1px solid #382811">Latest</th>
@@ -401,7 +401,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div aria-hidden="true" style="height: 6px; background: #ff5f56; margin-top: 5px"><div style="{{breadthBar}}"></div></div>
 </div>
 </sc-if>
-<table style="width: 100%; font-size: var(--fs)">
+<table style="width: 100%; font-size: var(--fs)"><caption class="sr">Breadth &amp; Key Levels</caption>
 <thead><tr class="t-th" style="text-align: right">
 <th scope="col" style="text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #382811">Index</th>
 <th scope="col" style="padding: 6px 8px; border-bottom: 1px solid #382811">Last</th>
@@ -462,12 +462,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #c99442; font-size:var(--fs); letter-spacing: .04em">
 <span>Futures and quotes: Yahoo Finance (delayed) · Odds: Kalshi · Economic data: FRED · Earnings: Nasdaq · Rebuilt with each market-hours refresh</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <sc-if value="{{crt}}" hint-placeholder-val="{{ true }}"><div class="t-crt" aria-hidden="true"></div></sc-if>
 </div>

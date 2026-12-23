@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0d0b12">
   <title>Zombie Tower</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Play Zombie Tower, a 50-floor pixel-art zombie shooter by Nathan Skown. Work in progress.">
+  <link rel="canonical" href="https://nathanskown.dev/wip/zombie-tower/play/">
   <meta name="robots" content="noindex">
   <link rel="preload" href="/assets/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
@@ -70,12 +72,13 @@
     #pad button[data-act="super"].ready { color: #fff; border-color: #3dffc5; background: rgba(61, 255, 197, .45); }
     /* Back to the project page, shown only on the title screen (Menu.js) */
     #back {
-      position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 15;
+      position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 21;   /* above the game and the turn-your-phone screen */
       display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; box-sizing: border-box;
       font: 12px "Press Start 2P", monospace; color: #e8e2d4; background: rgba(20, 17, 28, .85);
       border: 2px solid #6b6580; text-decoration: none;
     }
-    #back:hover, #back:focus-visible { color: #3dffc5; border-color: #3dffc5; outline: none; }
+    #back:hover, #back:focus-visible { color: #3dffc5; border-color: #3dffc5; }
+    #back:focus-visible { outline: 3px solid #3dffc5; outline-offset: 2px; }
   </style>
   <!-- import map: written by tools/stamp_assets.py so every game file loads with the same ?v= -->
   <script type="importmap">

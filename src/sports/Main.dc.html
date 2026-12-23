@@ -193,7 +193,7 @@
 <div class="t-ph"><h2>{{power.title}}</h2><a class="dim" href="{{power.allHref}}">All teams →</a></div>
 <div class="t-pb">
 <sc-if value="{{power.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{power.noneText}}</div></sc-if>
-<table class="s-tbl"><thead class="sr"><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Rating</th></tr></thead><tbody>
+<table class="s-tbl"><caption class="sr">{{power.title}}</caption><thead class="sr"><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Rating</th></tr></thead><tbody>
 <sc-for list="{{power.rows}}" as="r" hint-placeholder-count="10"><tr><td class="s-rank" style="width: 28px">{{r.rank}}</td><td class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></td><td class="hi">{{r.rating}}</td></tr></sc-for>
 </tbody></table>
 <p class="s-note" style="margin: 8px 0 0">{{power.note}}</p>
@@ -210,12 +210,12 @@
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size:var(--fs)" class="dim">
 <span>Scores and schedules: ESPN public API (cached about 30 seconds) · Win probabilities: house model · All times {{tzLabel}}</span>
 <span>Built by <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>

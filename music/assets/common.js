@@ -332,7 +332,7 @@
     board: (game, scope) => MX.lb.call("/board?game=" + encodeURIComponent(game) + "&scope=" + encodeURIComponent(scope)),
     table(entries, withDate, mine) {
       if (!entries || !entries.length) return '<p class="hint" style="margin:10px 0">No scores yet. Be the first.</p>';
-      return '<table class="lb"><thead><tr><th>#</th><th>NAME</th><th class="n">SCORE</th>' + (withDate ? "<th class=\"n\">DAY</th>" : "") + "</tr></thead><tbody>" +
+      return '<table class="lb" aria-label="Leaderboard"><thead><tr><th scope="col">#</th><th scope="col">NAME</th><th scope="col" class="n">SCORE</th>' + (withDate ? "<th scope=\"col\" class=\"n\">DAY</th>" : "") + "</tr></thead><tbody>" +
         entries.map((e, i) => '<tr' + (mine && e.name.toLowerCase() === mine.toLowerCase() ? ' class="me"' : "") + "><td>" + (i + 1) + "</td><td>" + MX.esc(e.name) + '</td><td class="n">' + e.score + " / " + e.max + "</td>" +
           (withDate ? '<td class="n">' + MX.esc(MX.lb.day(e.date)) + "</td>" : "") + "</tr>").join("") + "</tbody></table>";
     }

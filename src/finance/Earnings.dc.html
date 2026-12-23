@@ -282,7 +282,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-if value="{{noUpcoming}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); padding: 8px 0">No scheduled reports match this filter.</div></sc-if>
 <sc-if value="{{feedDown}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); padding: 8px 0">{{feedDownText}}</div></sc-if>
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 720px; font-size: var(--fs-md)">
+<table style="width: 100%; min-width: 720px; font-size: var(--fs-md)"><caption class="sr">Upcoming reporting calendar</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-left: 0">Date</th>
@@ -315,12 +315,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Earnings dates, estimates and results: Nasdaq · Sectors: S&amp;P 500 list (Wikipedia) · Price moves: Yahoo Finance · Themes: market headline feeds · Refreshed daily</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>

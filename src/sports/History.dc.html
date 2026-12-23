@@ -59,7 +59,7 @@
 <div class="t-ph"><h2>Then and now, every league</h2><span class="dim">{{ov.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{ov.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{ov.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl">
+<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Then and now, every league</caption>
 <thead><tr><th scope="col" class="l">League</th><th scope="col">Games tested</th><th scope="col">Launch Brier</th><th scope="col">Now</th><th scope="col">Error removed vs. no-model baseline</th><th scope="col">Picked right</th><th scope="col">Better in</th></tr></thead>
 <tbody><sc-for list="{{ov.rows}}" as="r" hint-placeholder-count="7"><tr><th scope="row" class="l"><a href="{{r.href}}" style="color: inherit">{{r.lg}}</a></th><td>{{r.n}}</td><td>{{r.b0}}</td><td style="{{r.st}}">{{r.b1}}</td><td>{{r.skill}}</td><td>{{r.acc}}</td><td>{{r.folds}}</td></tr></sc-for></tbody>
 </table></div>
@@ -107,7 +107,7 @@
 </div>
 <p class="s-note" style="margin: 10px 0 0">Each point is that season’s Brier score (lower is better). Where a point is solid, today’s settings were fitted on the seasons <i>before</i> it and never saw it. Where it is hollow, today’s settings were fitted on seasons that include it, so the cyan line there is flattering by construction and only the solid points prove anything. The launch settings are the same every year, so the launch line is fair everywhere.</p>
 <details class="hs-det"><summary>Show the numbers</summary>
-<div class="s-scroll" tabindex="0"><table class="s-tbl">
+<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{lgName}}: season by season</caption>
 <thead><tr><th scope="col" class="l">Season</th><th scope="col">Games</th><th scope="col">No model</th><th scope="col">Launch</th><th scope="col">Today’s</th><th scope="col">Picked right</th><th scope="col" class="l">Basis</th></tr></thead>
 <tbody><sc-for list="{{ch.rows}}" as="r" hint-placeholder-count="8"><tr><th scope="row" class="l">{{r.y}}</th><td>{{r.n}}</td><td>{{r.base}}</td><td>{{r.launch}}</td><td>{{r.cur}}</td><td>{{r.acc}}</td><td class="l">{{r.basis}}</td></tr></sc-for></tbody>
 </table></div>
@@ -118,7 +118,7 @@
 <section class="t-panel" aria-label="Take one away">
 <div class="t-ph"><h2>{{lgName}}: take one piece away</h2><span class="dim">held-out seasons only</span></div>
 <div class="t-pb">
-<div class="s-scroll" tabindex="0"><table class="s-tbl">
+<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{lgName}}: take one piece away</caption>
 <thead><tr><th scope="col" class="l">Remove from today’s model</th><th scope="col">Brier without it</th><th scope="col">Change</th><th scope="col" class="l">Verdict</th></tr></thead>
 <tbody><sc-for list="{{ld.abl}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.label}}</th><td>{{r.brier}}</td><td style="{{r.st}}">{{r.delta}}</td><td class="l">{{r.verdict}}</td></tr></sc-for></tbody>
 </table></div>
@@ -149,7 +149,7 @@
 <div class="t-ph"><h2>The live record so far</h2><span class="dim">{{lv.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{lv.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{lv.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl">
+<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">The live record so far</caption>
 <thead><tr><th scope="col" class="l">League</th><th scope="col">Graded forecasts</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col" class="l">Read</th></tr></thead>
 <tbody><sc-for list="{{lv.rows}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td class="l">{{r.read}}</td></tr></sc-for></tbody>
 </table></div>
@@ -170,12 +170,12 @@
 </div>
 </section>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #7fb4bc; font-size:var(--fs)">
 <span>Sources: ESPN, nflverse, MoneyPuck, MLB Stats API · built by pipeline/sports/evolution.py</span>
 <span>Not investment advice · © 2026 Nathan Skown</span>
 </div>
-</footer>
+</div>
 <div class="t-crt" aria-hidden="true"></div>
 </div>
 </x-dc>

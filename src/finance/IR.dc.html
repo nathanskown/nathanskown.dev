@@ -116,7 +116,7 @@
 
 <section class="t-panel ir-wide" aria-label="Top holders">
 <div class="t-ph"><h2>Top holders</h2><span class="dim ir-screen-only">{{topSub}}</span><span class="dim ir-print-only">Grouped by firm · {{topPrinted}} largest</span></div>
-<div class="t-pb"><div class="s-scroll ir-cards" tabindex="0"><table class="ir-tbl">
+<div class="t-pb"><div class="s-scroll ir-cards" tabindex="0"><table class="ir-tbl"><caption class="sr">Top holders</caption>
 <thead><tr><th scope="col">#</th><th scope="col">Holder</th><th scope="col">Style</th><th scope="col" class="r">Shares</th><th scope="col" class="r">% out</th><th scope="col" class="r">Value</th><th scope="col" class="r">QoQ</th></tr></thead>
 <tbody><sc-for list="{{top}}" as="h" hint-placeholder-count="10"><tr><td class="dim">{{h.i}}</td><th scope="row">{{h.n}}</th><td class="dim">{{h.style}}</td><td class="r" data-k="Shares">{{h.sh}}</td><td class="r" data-k="% out">{{h.pct}}</td><td class="r" data-k="Value">{{h.val}}</td><td class="r" data-k="QoQ" style="color: {{h.c}}">{{h.chg}}</td></tr></sc-for></tbody>
 </table></div>
@@ -201,12 +201,12 @@
 </sc-if>
 </main>
 
-<footer class="t-foot ir-noprint">
+<div class="t-foot ir-noprint" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>13F, Form 4, 13D/G: SEC EDGAR · Prices: Yahoo Finance (delayed)</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 <div class="t-crt ir-noprint" aria-hidden="true"></div>
 </div>
 </x-dc>

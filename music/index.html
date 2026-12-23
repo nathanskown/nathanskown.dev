@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="/music/assets/music.css?v=7d2d234b">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=4832beaa">
+<link rel="stylesheet" href="/assets/interior.css?v=d8331869">
 <script src="/assets/appearance.js?v=915a5f80"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=5086a065">
 <link rel="stylesheet" href="/assets/games-preview.css?v=8eedf93e">
@@ -76,8 +76,8 @@
 
     <section class="panel">
       <h2>YOUR MUSIC SCORES</h2>
-      <table class="board">
-        <thead><tr><th>CODE</th><th>GAME</th><th class="n">ROUNDS</th><th class="n">BEST</th><th class="n">TODAY'S DAILY</th></tr></thead>
+      <table aria-label="Your games" class="board">
+        <thead><tr><th scope="col">CODE</th><th scope="col">GAME</th><th scope="col" class="n">ROUNDS</th><th scope="col" class="n">BEST</th><th scope="col" class="n">TODAY'S DAILY</th></tr></thead>
         <tbody>
           <tr><td><span class="k">TRCK</span></td><td><a href="/music/track/">Guess the Track</a></td><td class="n" id="bTrkP">0</td><td class="n" id="bTrkB">&mdash;</td><td class="n" id="bTrkD">not played</td></tr>
           <tr><td><span class="k">ARTS</span></td><td><a href="/music/artist/">Guess the Artist</a></td><td class="n" id="bArtP">0</td><td class="n" id="bArtB">&mdash;</td><td class="n" id="bArtD">not played</td></tr>
@@ -88,11 +88,11 @@
 
     <section id="credits"></section>
   </main>
-  <footer id="foot"></footer>
+  <footer role="region" aria-label="About this page" id="foot"></footer>
 </div>
 
 <script src="/music/assets/config.js?v=8fc0ad13"></script>
-<script src="/music/assets/common.js?v=997ff193"></script>
+<script src="/music/assets/common.js?v=f2323d45"></script>
 <script src="/music/assets/credits.js?v=48cf5bbc"></script>
 <script>
   MX.chrome("chrome", { key: "hub", label: "" });

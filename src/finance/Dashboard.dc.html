@@ -272,7 +272,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-ph"><h2>Latest Economic Data</h2><span class="dim">{{econNote}}</span></div>
 <div class="t-pb">
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 330px; font-size: var(--fs)">
+<table style="width: 100%; min-width: 330px; font-size: var(--fs)"><caption class="sr">Latest Economic Data</caption>
 <thead>
 <tr class="t-th" style="text-align: right">
 <th scope="col" style="text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #382811">Release</th>
@@ -361,7 +361,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </svg>
 <div aria-hidden="true" style="display: flex; justify-content: space-between; color: #c99442; font-size: var(--fs-sm); margin-top: 2px"><sc-for list="{{curveAxis}}" as="ax" hint-placeholder-count="5"><span>{{ax}}</span></sc-for></div>
 <div style="color: #c99442; font-size: var(--fs-sm); margin-top: 4px">{{curveScale}}</div>
-<table style="width: 100%; font-size: var(--fs); margin-top: 6px">
+<table style="width: 100%; font-size: var(--fs); margin-top: 6px"><caption class="sr">Treasury Yields</caption>
 <tbody>
 <sc-for list="{{yields}}" as="y" hint-placeholder-count="5">
 <tr class="t-row">
@@ -448,12 +448,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #c99442; font-size:var(--fs); letter-spacing: .04em">
 <span>Prices: Yahoo Finance · Yields: U.S. Treasury · Economic data: FRED · Earnings: Nasdaq · Prices delayed ~15 min · rechecked about every minute while this page is open</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <sc-if value="{{crt}}" hint-placeholder-val="{{ true }}"><div class="t-crt" aria-hidden="true"></div></sc-if>
 </div>

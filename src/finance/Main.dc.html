@@ -286,7 +286,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="color: #A87933; font-size:var(--fs)">USD millions except per share · SEC XBRL filings · quarter ended (tap a quarter to open its filing)</span>
 </div>
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 560px; font-size: var(--fs-md)">
+<table style="width: 100%; min-width: 560px; font-size: var(--fs-md)"><caption class="sr">Quarterly financials</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-left: 0">Metric</th>
@@ -310,7 +310,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section class="t-card" aria-label="Peer comparison" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <h2 style="margin: 0 0 12px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Peer comparison</h2>
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 560px; font-size: var(--fs-md)">
+<table style="width: 100%; min-width: 560px; font-size: var(--fs-md)"><caption class="sr">Peer comparison</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #3D2C13; padding-left: 0">Company</th>
@@ -355,7 +355,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 <h3 style="margin: 0 0 6px; font-size: var(--fs); font-weight: 600; color: #FFD89D">Recent insider transactions</h3>
 <div style="overflow-x: auto; margin-bottom: 16px">
-<table style="width: 100%; min-width: 640px; font-size: var(--fs)">
+<table style="width: 100%; min-width: 640px; font-size: var(--fs)"><caption class="sr">Recent insider transactions</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 6px 8px 6px 0; border-bottom: 1px solid #3D2C13">Date</th>
@@ -495,12 +495,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Prices: Yahoo Finance (delayed) · Financials, insiders, 13D/G, 13F: SEC EDGAR · Earnings dates: Nasdaq · Refreshed daily</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>

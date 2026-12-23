@@ -994,7 +994,8 @@ html.modern .btn.p:hover{background:var(--ink);border-color:var(--ink)}
 /* About */
 html.modern[data-section=about] #h-top{max-width:12ch}
 html.modern .why{display:block}
-html.modern .why .lab,html.modern #h-why{display:none!important}
+html.modern .why .lab{display:none!important}
+html.modern #h-why{position:absolute!important;width:1px;height:1px;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html.modern .why>div{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:0 24px}
 html.modern .why :is(h3,p){border-top:1px solid var(--edge);margin:0;padding:28px 0}
 html.modern .why h3{font:630 clamp(20px,1.8vw,26px)/1.2 var(--sans);letter-spacing:-.035em;color:var(--ink)!important;display:flex;align-items:baseline}

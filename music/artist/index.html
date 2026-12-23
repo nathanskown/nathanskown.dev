@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=0ad2ecf4">
 <link rel="stylesheet" href="/music/assets/music.css?v=7d2d234b">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=4832beaa">
+<link rel="stylesheet" href="/assets/interior.css?v=d8331869">
 <script src="/assets/appearance.js?v=915a5f80"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=5086a065">
 </head>
@@ -113,8 +113,8 @@
       <div><span>AVG CLUES</span><strong id="fClues"></strong></div>
       <div><span>BEST STREAK</span><strong id="fStreak"></strong></div>
     </div>
-    <table>
-      <thead><tr><th>#</th><th>ARTIST</th><th>CLUES USED</th><th class="n">PTS</th></tr></thead>
+    <table aria-label="Your answers this round">
+      <thead><tr><th scope="col">#</th><th scope="col">ARTIST</th><th scope="col">CLUES USED</th><th scope="col" class="n">PTS</th></tr></thead>
       <tbody id="fRows"></tbody>
     </table>
     <pre class="share" id="shareTxt"></pre>
@@ -134,11 +134,11 @@
 
   <section id="credits"></section>
   </main>
-  <footer id="foot"></footer>
+  <footer role="region" aria-label="About this page" id="foot"></footer>
 </div>
 
 <script src="/music/assets/config.js?v=8fc0ad13"></script>
-<script src="/music/assets/common.js?v=997ff193"></script>
+<script src="/music/assets/common.js?v=f2323d45"></script>
 <script src="/music/assets/variety.js?v=10a04f25"></script>
 <script src="/music/assets/credits.js?v=48cf5bbc"></script>
 <script src="/music/data/artists.js"></script>

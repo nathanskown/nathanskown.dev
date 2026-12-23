@@ -290,7 +290,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 }
 </style>
 <noscript><style>.stop>*,.stop::before{opacity:1}.full{display:none}</style></noscript>
-<link rel="stylesheet" href="/assets/interior.css?v=4832beaa">
+<link rel="stylesheet" href="/assets/interior.css?v=d8331869">
 <script src="/assets/appearance.js?v=915a5f80"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=5086a065">
 </head>
@@ -481,7 +481,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 </div>
 </section>
 </main>
-<footer>© 2026 Nathan Skown · Built and maintained with Claude, ChatGPT and Grok · <a href="/">Home</a> · <a href="/about/">About</a></footer>
+<footer role="region" aria-label="About this page">© 2026 Nathan Skown · Built and maintained with Claude, ChatGPT and Grok · <a href="/">Home</a> · <a href="/about/">About</a></footer>
 
 <script>
 (function () {
@@ -504,8 +504,8 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   var POS = [[70, 100], [350, 100], [210, 100]];
 
   function buildMx(host) {
-    var h = '<table><thead><tr><th>CAPABILITY</th>';
-    COLS.forEach(function (c, j) { h += '<th class="' + c.seat + '" data-c="' + j + '">' + c.k + '</th>'; });
+    var h = '<table aria-label="Capabilities by role"><thead><tr><th scope="col">CAPABILITY</th>';
+    COLS.forEach(function (c, j) { h += '<th scope="col" class="' + c.seat + '" data-c="' + j + '">' + c.k + '</th>'; });
     h += '</tr></thead><tbody>';
     CAPS.forEach(function (r) {
       h += '<tr><td class="cap">' + r[0] + '</td>';

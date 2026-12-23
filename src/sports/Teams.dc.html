@@ -69,7 +69,7 @@
 <section class="t-panel" aria-label="{{G.name}}">
 <div class="t-ph"><h2>{{G.name}}</h2><span class="dim">{{G.sub}}</span></div>
 <div class="t-pb" style="padding-top: 4px">
-<table class="s-tbl">
+<table class="s-tbl"><caption class="sr">{{G.name}}</caption>
 <thead><tr><th scope="col">Team</th><th scope="col">Record</th><th scope="col">{{G.rCol}}</th></tr></thead>
 <tbody>
 <sc-for list="{{G.teams}}" as="r" hint-placeholder-count="5">
@@ -84,12 +84,12 @@
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size:var(--fs)" class="dim">
 <span>Teams and standings: ESPN public API, refreshed hourly · House rating: points (goals, runs) better than an average team · {{updated}}</span>
 <span>Built by <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>

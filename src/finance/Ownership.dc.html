@@ -248,7 +248,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="color: #A87933; font-size:var(--fs)">{{d.pxLabel}}</span>
 </div>
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 760px; font-size: var(--fs-md)">
+<table style="width: 100%; min-width: 760px; font-size: var(--fs-md)"><caption class="sr">Top 10 institutional holders</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 8px 10px 8px 0; border-bottom: 1px solid #3D2C13">#</th>
@@ -310,12 +310,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Source: SEC EDGAR Form 13F data sets (quarterly) · shares outstanding: this ticker's own class, from SEC filing covers, on the quarter's own units (splits and receipt ratios applied) · price: Yahoo Finance</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>

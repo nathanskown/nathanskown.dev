@@ -253,7 +253,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section class="t-card" aria-label="Labor market" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <h2 style="margin: 0 0 12px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Labor market detail</h2>
-<table style="width: 100%; font-size: var(--fs-md)">
+<table style="width: 100%; font-size: var(--fs-md)"><caption class="sr">Labor market detail</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: right">
 <th scope="col" style="text-align: left; font-weight: 500; padding: 6px 8px 6px 0; border-bottom: 1px solid #3D2C13">Measure</th>
@@ -284,7 +284,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <span style="color: #A87933; font-size:var(--fs)">{{calNote}}</span>
 </div>
 <div style="overflow-x: auto">
-<table style="width: 100%; min-width: 640px; font-size: var(--fs-md)">
+<table style="width: 100%; min-width: 640px; font-size: var(--fs-md)"><caption class="sr">Upcoming releases and market events</caption>
 <thead>
 <tr style="color: #C99442; font-size:var(--fs); text-align: left">
 <th scope="col" style="font-weight: 500; padding: 8px 10px 8px 0; border-bottom: 1px solid #3D2C13">Date</th>
@@ -323,12 +323,12 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </main>
 
-<footer class="t-foot">
+<div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Source: FRED, Federal Reserve Bank of St. Louis · Refreshed daily</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
-</footer>
+</div>
 
 <div class="t-crt" aria-hidden="true"></div>
 </div>
