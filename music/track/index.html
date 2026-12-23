@@ -175,7 +175,9 @@
   };
 
   const decadeOf = s => (s.year ? Math.floor(s.year / 10) * 10 : (s.era || null));
-  const yearLabel = s => (s.year ? String(s.year) : (s.era ? s.era + "s" : ""));
+  // Most songs carry only the decade their artist started in, which can be years off for a later hit, so the
+  // reveal and results show a year only when the song's own release year is known.
+  const yearLabel = s => (s.year ? String(s.year) : "");
 
   /* ---------------- setup ---------------- */
   async function init() {
@@ -406,7 +408,7 @@
       remoteStep({ a: "guess", guess: g }, j => {
         if (j.done) { finishSong(j.correct, j); return; }
         S.stage = j.stage; setControls(true);
-        $("msg").innerHTML = '<span class="bad">✗ Not it.</span> Clip extended to ' + CLIPS[S.stage] + "s — worth " + POINTS[S.stage] + " now.";
+        $("msg").innerHTML = '<span class="bad">✗ Not \u201c' + MX.esc(g) + '\u201d.</span> Clip extended to ' + CLIPS[S.stage] + "s, worth " + POINTS[S.stage] + " now.";
         $("guessIn").value = ""; $("guessIn").focus();
         drawMeter(); updateStats();
       });
@@ -415,7 +417,7 @@
     if (MX.isTitleMatch(g, S.cur.title)) finishSong(true);
     else if (S.stage < CLIPS.length - 1) {
       S.stage++;
-      $("msg").innerHTML = '<span class="bad">✗ Not it.</span> Clip extended to ' + CLIPS[S.stage] + "s — worth " + POINTS[S.stage] + " now.";
+      $("msg").innerHTML = '<span class="bad">✗ Not \u201c' + MX.esc(g) + '\u201d.</span> Clip extended to ' + CLIPS[S.stage] + "s, worth " + POINTS[S.stage] + " now.";
       $("guessIn").value = ""; $("guessIn").focus();
       drawMeter(); updateStats();
     } else finishSong(false);

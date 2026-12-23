@@ -843,6 +843,8 @@ html.modern body>footer:not(#site-footer){width:var(--measure);max-width:none;ma
 html.modern body>footer:not(#site-footer) a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 html.modern body>footer:has(a[href="/"]):not(#site-footer){display:none}
 html.modern[data-section=under-the-hood] body>footer:not(#site-footer){display:block}
+/* The WIP list and the Zombie Tower intro keep the Classic status line in a wrapper, so the rule above misses it and it stacked under the shared footer. */
+html.modern[data-section=wip]:has(.nk-wip-back,.nk-wip-preview) footer:has(>.nk-status){display:none}
 html.modern:not([data-section=career]) body>nav.bar{display:none}
 html.modern main>section:not(.hero){margin:0 0 48px;padding:0;border:0!important;background:none!important;border-radius:0!important}
 html.modern main>section>h2,html.modern .trace-h h2,html.modern .full h3{font:630 var(--h2)/1.12 var(--sans)!important;letter-spacing:-.04em;text-transform:none;color:var(--ink);background:none!important;border:0;border-top:1px solid var(--edge)!important;border-radius:0!important;padding:28px 0 0;margin:0 0 20px;display:block}

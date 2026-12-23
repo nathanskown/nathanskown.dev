@@ -93,18 +93,20 @@ const fail = (status, error, extra) => ({ status, body: Object.assign({ error },
 const ok = body => ({ status: 200, body });
 
 /* ---------- clue stages for Guess the Artist (same ladder the page used to build) ---------- */
+// A featured-artist credit ("(feat. Monty)") names the artist's crew and gives the answer away, so clues drop it.
+const clueTitle = n => String(n).replace(/\s*[\(\[](?:feat\.?|ft\.?|featuring|with)\s[^\)\]]*[\)\]]/gi, "").replace(/\s+(?:feat\.?|ft\.?|featuring)\s.*$/i, "").trim() || String(n);
 function artistStages(a) {
   const byName = n => (a.tracks || []).find(t => t.name === n);
   const picked = (a.picked || []).map(byName).filter(Boolean);
   const stages = [];
-  stages.push(picked.slice(0, 3).map((t, i) => ({ k: "TRACK " + (i + 1), v: t.name })));
-  for (let i = 3; i < picked.length; i++) stages.push([{ k: "TRACK " + (i + 1), v: picked[i].name }]);
+  stages.push(picked.slice(0, 3).map((t, i) => ({ k: "TRACK " + (i + 1), v: clueTitle(t.name) })));
+  for (let i = 3; i < picked.length; i++) stages.push([{ k: "TRACK " + (i + 1), v: clueTitle(picked[i].name) }]);
   const meta = [];
   if (a.tags && a.tags.length) meta.push({ k: "GENRE", v: a.tags.slice(0, 3).join(" · ") });
   if (a.debutDecade) meta.push({ k: "STARTED", v: a.debutDecade + "s" });
   if (a.country) meta.push({ k: "FROM", v: a.country });
   if (meta.length) stages.push(meta);
-  stages.push([{ k: "BIGGEST HIT", v: a.tracks[0].name }]);
+  stages.push([{ k: "BIGGEST HIT", v: clueTitle(a.tracks[0].name) }]);
   return stages;
 }
 
