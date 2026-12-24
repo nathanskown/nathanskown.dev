@@ -92,7 +92,7 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=a4142b1f">
+<link rel="stylesheet" href="/assets/interior.css?v=45529e26">
 <script src="/assets/appearance.js?v=0af43991"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=37ae8595">
 </head>
@@ -338,22 +338,25 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   // every site change (.github/workflows/stamp-updated.yml); GitHub's API, which limits how often it can be read, is the fallback
   // unfinished projects are named only under /wip/ (same list in worker/snapshot.js)
   var WIP = /\/wip\b|\bwip\b|Dingers|Derby|Zombie|Redrawn|Breach|Please Hold|Nuke/i;
+  // the log is for visitors: no working labels, and no housekeeping of the private data store
+  var HOUSE = /private (data )?repo/i;
+  function tidy(m) { m = String(m).replace(/^(draft \d+|fix):\s*/i, ''); return m.charAt(0).toUpperCase() + m.slice(1); }
   function showLog(items) {
     $('log').innerHTML = items.length ? items.map(function (x) {
-      return '<li><time datetime="' + esc(x.at) + '">' + new Date(x.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</time> ' + esc(x.msg) + '</li>';
+      return '<li><time datetime="' + esc(x.at) + '">' + new Date(x.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</time> ' + esc(tidy(x.msg)) + '</li>';
     }).join('') : '<li class="note">No site changes in the last hundred updates.</li>';
   }
-  get('/data/changes.json').then(function (c) { if (!c || !Array.isArray(c.items)) throw new Error('shape'); showLog(c.items.filter(function (x) { return !WIP.test(x.msg); }).slice(0, 12)); }).catch(function () {
+  get('/data/changes.json').then(function (c) { if (!c || !Array.isArray(c.items)) throw new Error('shape'); showLog(c.items.filter(function (x) { return !WIP.test(x.msg) && !HOUSE.test(x.msg); }).slice(0, 12)); }).catch(function () {
   fetch('https://api.github.com/repos/nathanskown/nathanskown.dev/commits?sha=main&per_page=100').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (list) {
     // left out: data refreshes, automatic stamps and rebuilds, merges, and internal-only work (lab runs, tests, tooling)
     var DATA = /^(data[:\s]|refresh |daily challenge|sports data|music: daily|merge |stamp |rebuild generated|lab[:\s-]|test[s:\s]|chore|ci[:\s]|wip[:\s])/i;
     var keep = (list || []).filter(function (x) {
       var msg = ((x.commit || {}).message || '').split('\n')[0], who = ((x.author || {}).login || '') + ' ' + (((x.commit || {}).author || {}).name || '');
-      return msg && !DATA.test(msg) && !WIP.test(msg) && !/\[bot\]|-bot\b|github-actions/i.test(who);
+      return msg && !DATA.test(msg) && !WIP.test(msg) && !HOUSE.test(msg) && !/\[bot\]|-bot\b|github-actions/i.test(who);
     }).sort(function (a, b) { return new Date(b.commit.committer.date) - new Date(a.commit.committer.date); }).slice(0, 12);
     $('log').innerHTML = keep.length ? keep.map(function (x) {
       var d = new Date(x.commit.committer.date);
-      return '<li><time datetime="' + esc(x.commit.committer.date) + '">' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</time> ' + esc(x.commit.message.split('\n')[0]) + '</li>';
+      return '<li><time datetime="' + esc(x.commit.committer.date) + '">' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</time> ' + esc(tidy(x.commit.message.split('\n')[0])) + '</li>';
     }).join('') : '<li class="note">No site changes in the last hundred updates.</li>';
   }).catch(function () { $('log').innerHTML = '<li class="note">The change history could not be loaded right now. It is on <a href="https://github.com/nathanskown/nathanskown.dev/commits/main">GitHub</a>.</li>'; });
   });

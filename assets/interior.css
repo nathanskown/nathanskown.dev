@@ -873,6 +873,7 @@ html.modern body .mx .clues{background:none;border:0;padding:0}
 @media screen and (max-width:384px){
  html.modern body .t .sb .fit-1{position:absolute;width:1px;min-width:0!important;height:1px;clip-path:inset(50%);white-space:nowrap!important}
  html.modern body .t .sb .fit-1+.s-ab{display:inline!important}
+ html.modern body .t .sb .s-team:has(.s-rank){gap:5px}
 }
 @media screen and (max-width:345px){
  html.modern body .t .sb{column-gap:6px}
@@ -882,6 +883,7 @@ html.modern body .mx .clues{background:none;border:0;padding:0}
  html.modern body .t .sb .s-team{gap:5px}
  html.modern body .t .sb .s-name{position:absolute;width:1px;min-width:0!important;height:1px;clip-path:inset(50%);white-space:nowrap!important}
  html.modern body .t .sb .s-name+.s-ab{display:inline!important}
+ html.modern body .t .sb .s-ab{letter-spacing:-.03em}
 }
 
 /* Keep the quote timestamp beside the summary on the Markets overview. */
@@ -1188,6 +1190,7 @@ html.modern body .t main [aria-label="Sources"]>button[style][aria-pressed=true]
 html.modern body .t main [aria-label="Headline feed"]{background:none!important;border:0!important;border-top:1px solid var(--edge)!important}
 html.modern body .t main [aria-label="Headline feed"]>a{padding:16px 0!important;border-color:var(--edge)!important}
 html.modern body .t .own-read{background:none!important;border:0!important;border-top:1px solid var(--edge)!important;padding:20px 0 0!important}
+@media(max-width:560px){html.modern body .t .dg-glance{display:block!important}html.modern body .t .dg-glance>div{display:grid;grid-template-columns:minmax(0,1fr) auto 72px;gap:0 12px;align-items:center;min-height:44px;padding:6px 0!important}html.modern body .t .dg-glance>div>div:first-child{display:block!important}html.modern body .t .dg-glance>div>div:first-child span+span{margin-left:8px;color:var(--sub)!important;font-size:var(--fs-sm)!important}html.modern body .t .dg-glance .big{font-size:17px!important;margin:0!important;font-variant-numeric:tabular-nums}html.modern body .t .dg-glance>div>div:last-child{text-align:right;font-variant-numeric:tabular-nums}}
 html.modern body .t .dg-glance>div{background:none!important;border:0!important;border-top:1px solid var(--edge)!important;padding:12px 0!important}
 /* status, editions, work in progress, missing page */
 html.modern[data-section=status] div.bar{display:none}
@@ -1610,3 +1613,24 @@ html.modern .src-fold[open]>summary::after{margin-top:4px;transform:rotate(225de
 html.modern .src-row{display:block!important;position:relative}
 html.modern .new-slot button{position:absolute;top:0;right:0;min-height:44px;padding:0 14px!important;border-radius:999px!important;font-size:var(--fs-sm)!important}
 @media(max-width:350px){html.modern .new-slot button{padding:0 9px!important}}
+/* Longer pages, shorter starts: Screener rows on phones, timeline entries and Methodology chapters that open on request. */
+html.modern #trLink{display:inline-flex;align-items:center;min-height:44px}
+html.modern .scr-list,html.modern .scr-full{display:none!important}
+@media(max-width:700px){
+ html.modern .scr-full{display:inline-flex!important}
+ html.modern .scr-tbl:not(.full) .scr-list{display:block!important;list-style:none;margin:0;padding:0}
+ html.modern .scr-tbl:not(.full) .scr-wide{display:none}
+}
+html.modern .scr-list li{border-top:1px solid var(--hair);padding:2px 0 12px}
+html.modern .scr-list a{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);text-decoration:none}
+html.modern .scr-list a b{font-size:17px;color:var(--accent)}
+html.modern .scr-list a span{color:var(--sub);font-size:var(--fs-sm);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.modern .scr-list dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;margin:0}
+html.modern .scr-list dt{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.modern .scr-list dd{margin:0;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+html.modern .scr-list dd.up{color:var(--up)}html.modern .scr-list dd.dn{color:var(--dn)}
+html.modern .hs-tl .rec-fold>summary{min-height:44px;padding-block:4px}
+html.modern .hs-tl .rec-fold>summary h3{margin:0;font-size:17px}
+html.modern .mth-all{margin:0 0 4px}
+html.modern .mth>.rec-fold{border-top:1px solid var(--edge)}
+html.modern .mth>.rec-fold>summary h3{margin:0;font-size:18px}
