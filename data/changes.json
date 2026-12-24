@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-24T04:07:32+00:00",
+ "updated": "2026-12-24T04:09:56+00:00",
  "items": [
+  {
+   "at": "2026-12-24T04:09:16+00:00",
+   "msg": "Open Zombie Tower with an interactive pixel skyline and local best floor"
+  },
   {
    "at": "2026-12-24T04:07:09+00:00",
    "msg": "Give Markets and Sports one slim header, with search in it"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T09:21:11+00:00",
    "msg": "Keep Dingers and Zombie Tower on the Games page"
-  },
-  {
-   "at": "2026-12-23T08:35:27+00:00",
-   "msg": "Mobile data tables: scroll cue and sticky first column"
   }
  ]
 }
