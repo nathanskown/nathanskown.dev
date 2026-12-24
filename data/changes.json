@@ -1,6 +1,38 @@
 {
- "updated": "2026-12-24T04:36:08+00:00",
+ "updated": "2026-12-24T05:26:36+00:00",
  "items": [
+  {
+   "at": "2026-12-24T05:25:19+00:00",
+   "msg": "Draft 18: Headlines and index changes grouped by day, newest first, the rest one tap away"
+  },
+  {
+   "at": "2026-12-24T05:25:17+00:00",
+   "msg": "Draft 16: one shared bar for the arcade games: back, how to play, records"
+  },
+  {
+   "at": "2026-12-24T05:25:16+00:00",
+   "msg": "Draft 14: track record shows the latest ten picks first, the rest by date"
+  },
+  {
+   "at": "2026-12-24T05:25:15+00:00",
+   "msg": "Draft 12: Game flow as a score timeline you can step through"
+  },
+  {
+   "at": "2026-12-24T05:25:14+00:00",
+   "msg": "Fix: long team names ran into the scores on small phones"
+  },
+  {
+   "at": "2026-12-24T05:25:13+00:00",
+   "msg": "Draft 10: an ownership map you can zoom, step back a quarter and read by type"
+  },
+  {
+   "at": "2026-12-24T05:25:12+00:00",
+   "msg": "Draft 09: price charts with round axes, clear labels, better touch and every event shown"
+  },
+  {
+   "at": "2026-12-24T05:25:10+00:00",
+   "msg": "Draft 07: Today on NSKN shows the index, one game and today's dailies"
+  },
   {
    "at": "2026-12-24T04:35:48+00:00",
    "msg": "Add four Ethics and four FSA practice sets"
@@ -48,38 +80,6 @@
   {
    "at": "2026-12-23T23:11:02+00:00",
    "msg": "Connect homepage interactions and add interactive price chart comparisons and measurement"
-  },
-  {
-   "at": "2026-12-23T23:00:22+00:00",
-   "msg": "Tidy the new team, scores and arcade features"
-  },
-  {
-   "at": "2026-12-23T22:55:18+00:00",
-   "msg": "Fill short call lists from the wider sector"
-  },
-  {
-   "at": "2026-12-23T22:54:01+00:00",
-   "msg": "Consolidate My Arcade, add inline game flow and personalize team pages"
-  },
-  {
-   "at": "2026-12-23T21:19:27+00:00",
-   "msg": "Connect landing pages and add game previews, local highlights, trophies, calendar and share graphics"
-  },
-  {
-   "at": "2026-12-23T19:12:48+00:00",
-   "msg": "Keep footer links clear of the ticker on the landing pages"
-  },
-  {
-   "at": "2026-12-23T19:12:48+00:00",
-   "msg": "Give every page its own drawing and open Markets, Sports and Games on landing pages"
-  },
-  {
-   "at": "2026-12-23T18:32:35+00:00",
-   "msg": "Finish the approved visual features on the homepage, Markets and Sports"
-  },
-  {
-   "at": "2026-12-23T17:47:33+00:00",
-   "msg": "Esc closes the search window in one press"
   }
  ]
 }
