@@ -1,6 +1,30 @@
 {
- "updated": "2026-12-24T05:39:52+00:00",
+ "updated": "2026-12-24T07:43:15+00:00",
  "items": [
+  {
+   "at": "2026-12-24T07:40:00+00:00",
+   "msg": "Drop an unconfirmed birth when the confirmed birth already has the same place."
+  },
+  {
+   "at": "2026-12-24T07:34:29+00:00",
+   "msg": "Keep unconfirmed birthplaces as their own events, and stop certificate notes from becoming residences."
+  },
+  {
+   "at": "2026-12-24T07:30:46+00:00",
+   "msg": "Keep census and household notes from becoming births or marriages."
+  },
+  {
+   "at": "2026-12-24T07:23:57+00:00",
+   "msg": "Stop structured review rows from duplicating timeline events."
+  },
+  {
+   "at": "2026-12-24T07:18:31+00:00",
+   "msg": "Match the timeline import to the reviewed place files."
+  },
+  {
+   "at": "2026-12-24T07:07:57+00:00",
+   "msg": "Keep state and country events on the timeline, and hold out two reviewed places."
+  },
   {
    "at": "2026-12-24T05:25:19+00:00",
    "msg": "Draft 18: Headlines and index changes grouped by day, newest first, the rest one tap away"
@@ -56,30 +80,6 @@
   {
    "at": "2026-12-24T04:02:03+00:00",
    "msg": "Connect homepage project portals, animate the waterfront and add an interactive sector district"
-  },
-  {
-   "at": "2026-12-24T03:24:49+00:00",
-   "msg": "Illustrate About chapters and connect ownership walkthrough to interactive layers"
-  },
-  {
-   "at": "2026-12-24T03:22:39+00:00",
-   "msg": "Keep the homepage Games card to the music rounds"
-  },
-  {
-   "at": "2026-12-24T03:17:03+00:00",
-   "msg": "Add career narrative, sports accuracy review, music game studios and page loading and recovery states"
-  },
-  {
-   "at": "2026-12-24T02:49:15+00:00",
-   "msg": "Keep sportsbook lines files in the private data repo"
-  },
-  {
-   "at": "2026-12-23T23:12:34+00:00",
-   "msg": "Use live dividend dates alongside updated price history"
-  },
-  {
-   "at": "2026-12-23T23:11:02+00:00",
-   "msg": "Connect homepage interactions and add interactive price chart comparisons and measurement"
   }
  ]
 }
