@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-24T02:49:44+00:00",
+ "updated": "2026-12-24T03:17:30+00:00",
  "items": [
+  {
+   "at": "2026-12-24T03:17:03+00:00",
+   "msg": "Add career narrative, sports accuracy review, music game studios and page loading and recovery states"
+  },
   {
    "at": "2026-12-24T02:49:15+00:00",
    "msg": "Keep sportsbook lines files in the private data repo"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T08:35:20+00:00",
    "msg": "Keep WIP projects only under /wip/"
-  },
-  {
-   "at": "2026-12-23T08:01:29+00:00",
-   "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
   }
  ]
 }
