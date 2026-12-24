@@ -444,7 +444,7 @@ test("tree page: whole family, line filter without JavaScript, names escaped in 
   assert.match(home, /<button type="button" id="vhome">Start with Jo<\/button><button type="button" id="vall">Whole tree<\/button>/);
   const az = await (await call(env, "/family/people", { cookie })).text();
   assert.match(az, /Everyone in the archive/);
-  assert.match(az, /Grandparents · \d+[\s\S]*Everyone, A–Z[\s\S]*href="\/family\/p\/stray"/);
+  assert.match(az, /Everyone, A–Z[\s\S]*href="\/family\/p\/stray"[\s\S]*Grandparents · \d+/);
 
   const cedar = await (await call(env, "/family/?line=cedar", { cookie })).text();
   assert.match(cedar, /href="\/family\/\?line=cedar" data-l="cedar" class="on" aria-current="true"/);

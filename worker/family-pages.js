@@ -109,8 +109,28 @@ iframe.pdf{width:100%;height:80vh;border:0;background:#fff}
 .login button{min-height:50px;border:0;border-radius:2px;background:var(--ink);color:var(--bg);font:600 17px var(--sans);cursor:pointer;transition:opacity .2s}
 .login button:hover{opacity:.86}
 .err{color:var(--bad);margin:0;font-size:15px}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--ink2:#222;--ink3:#444;--line:#ccc;--line2:#999;--soft:#f2f2f2;--paper:#fff;--plaque:#fff;--frame:#000;--dots:transparent;--stage:#fff;--l0:#a5473f;--l1:#3e7a55;--l2:#3a6597;--l3:#a8782a;--lm:#8a8a8a}
+body{font-size:11.5pt;line-height:1.5}
+header.top,.skip,.crumb,footer form,.tools,.views,.find,.hint,.menu,.more-notes>summary{display:none!important}
+main,main.wide{max-width:none;padding:0}
+a{text-decoration:none}
+.card{margin-bottom:28px}
+.ev,.fam li,ol.src li,.who,.tile{break-inside:avoid}
+.tv{height:auto;min-height:0;border:0;background:none;overflow:visible}
+.full{box-shadow:none;max-height:none}
+}
 footer{max-width:1240px;margin:0 auto;padding:28px 28px 40px;color:var(--ink3);font:15px/1.6 var(--sans);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;border-top:1px solid var(--line)}
 .sbtn{display:none}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 2px;font:600 16px var(--sans);color:var(--ink2)}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.menu[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.menu-p{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--bg);border:1px solid var(--ink);z-index:50;display:flex;flex-direction:column}
+.menu-p a,.menu-p button{display:flex;align-items:center;min-height:48px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:none;text-decoration:none;font:600 16px var(--sans);color:var(--ink);text-align:left;width:100%;cursor:pointer}
+.menu-p form{margin:0}.menu-p form button{border-bottom:0;text-decoration:none}
+.menu-p a:hover,.menu-p button:hover{background:var(--ink);color:var(--bg)}
 @media (max-width:640px){
 body{font-size:17px}
 header.top{position:static}
@@ -120,7 +140,8 @@ header.top{position:static}
 .sbtn svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2}
 .search{display:none;order:3;flex-basis:100%;max-width:none;margin:0 0 8px}
 .search:target,.search:focus-within,.search:has(input:not(:placeholder-shown)){display:block}
-.lof.lo{display:none}
+.lof.lo,.out.wide-only{display:none}
+.menu{display:block}
 main{padding:28px 18px 64px}
 footer{padding:24px 18px 32px}
 dl.v{grid-template-columns:1fr;gap:2px}dl.v dd{margin-bottom:12px}
@@ -161,7 +182,8 @@ function shell({ title, body, signedIn = true, sub = "", q = "", wide = false, s
     ? `<header class="top${wide ? " wide" : ""}"><div class="top-in"><a class="mark" href="/family/">Family Archive</a>`
       + `<a class="sbtn" href="#sf" aria-label="Search by name">${SEARCH_ICON}</a>`
       + `<form class="search" id="sf" method="get" action="/family/" role="search">${SEARCH_ICON}<input id="q" name="q" type="search" value="${esc(q)}" placeholder="Search by name" aria-label="Search by name" autocomplete="off" enterkeyhint="search"></form>`
-      + `<a class="out" href="/family/people">People A–Z</a><form class="lof lo" method="post" action="/family/logout"><button class="out" type="submit">Log out</button></form></div></header>`
+      + `<a class="out wide-only" href="/family/people">People A–Z</a><form class="lof lo" method="post" action="/family/logout"><button class="out" type="submit">Log out</button></form>`
+      + `<details class="menu"><summary aria-label="Menu">Menu</summary><div class="menu-p"><a href="/family/people">People A–Z</a><a href="/family/">The family tree</a><form class="lof" method="post" action="/family/logout"><button type="submit">Log out</button></form></div></details></div></header>`
     : "";
   return `<!doctype html>
 <html lang="en">
@@ -183,7 +205,7 @@ ${sub}
 ${body}
 </main>
 ${signedIn ? `<footer${wide ? ' class="wide"' : ""}><span>Private. Shared only with family.</span><form class="lof" method="post" action="/family/logout"><button type="submit">Log out</button></form></footer>` : ""}
-${signedIn ? `<script>${SEARCH_JS}</script>` : ""}
+${signedIn ? `<script>${SEARCH_JS}addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach((d)=>{d.open=true}));</script>` : ""}
 ${script}
 </body>
 </html>`;
@@ -612,7 +634,7 @@ export async function renderHome(db, q, line = "", focus = "") {
     const relOf = (p) => { const r = rp && relationTo(g0, r0, p.id); return r && r.text !== "relative" ? `<span class="y">${r.role ? `${esc(r.role)} of ${esc(r.name)}, ` : ""}${esc(nick(rp))}’s ${esc(r.text)}</span>` : ""; };
     results = `<div class="results">` + panel(1, `Results for “${esc(query)}”`, (hits.length
       ? `<ul class="hits">${hits.map((p) => `<li><div class="who">${whoLine(p, relOf(p))}</div></li>`).join("")}</ul>`
-      : `<p class="muted">No one is named “${esc(query)}”.</p>`)
+      : `<p class="muted">No one is named “${esc(query)}”. Try part of the name or another spelling, or browse <a href="/family/people">People A–Z</a>.</p>`)
       + (also.length ? `<h3 class="label">Mentioned in the research notes of</h3><ul class="hits">${also.map((p) => `<li><div class="who">${whoLine(p, relOf(p))}</div></li>`).join("")}</ul>` : ""),
       `${hits.length} found`) + `</div>`;
   }
@@ -1059,6 +1081,8 @@ function evText(e) {
   if (!cut) return `<p>${linkify(t)}</p>${where}`;
   return `<p>${linkify(cut[1])}</p><details class="more-notes"><summary>Read the research notes</summary><p>${linkify(cut[2])}</p></details>${where}`;
 }
+// the shorter entries folded into a Born or Died row, word for word, with their own status when it differs
+const alsoHtml = (e) => (e.also ? `<details class="more-notes"><summary>Also recorded</summary>${e.also.map((x) => `<p>${x.conf && x.conf !== e.conf ? `${badge(x.conf.toLowerCase())} ` : ""}${linkify(splitCites(String(x.text)).main)}</p>`).join("")}</details>` : "");
 // the export's own name for itself is not a source a relative can use: leave it out of family rows (D7)
 const plainSource = (src) => String(src || "").replace(/(?:^|;\s*)[^;]*\(researcher's export\)\s*$/, "").replace(/^No source recorded in the researcher's export$/, "").trim();
 // alt text: the title, then the caption's first sentence when it adds to it (A6)
@@ -1187,7 +1211,16 @@ export async function renderPerson(db, id) {
     const e = m && m[1] && (!e0.conf || e0.conf === m[2]) ? { ...e0, label: m[1], conf: m[2] } : e0;
     const twin = e.label && events.find((x) => x.label && x.text === e.text && x.conf === e.conf);
     if (twin) twin.label += ` and ${e.label.toLowerCase()}`;
-    else events.push({ ...e });
+    else events.push({ ...e, label: /^label$/i.test(e.label) ? "" : e.label });
+  }
+  // the export can hold "Birth" and "Death" entries beside fuller "Born" and "Died" ones: show one row each, with the
+  // shorter entry's words kept under it as "Also recorded" (nothing is dropped)
+  const bornE = events.find((e) => /^born$/i.test(e.label)), diedE = events.find((e) => /^died$/i.test(e.label));
+  for (const e of [...events]) {
+    const into = /^birth$/i.test(e.label) ? bornE : /^death$/i.test(e.label) ? diedE : /^(birth|death) and (birth|death)$/i.test(e.label) ? bornE || diedE : null;
+    if (!into) continue;
+    if (!String(into.text).includes(e.text)) (into.also = into.also || []).push(e);
+    events.splice(events.indexOf(e), 1);
   }
   // D8: a short record reads as "What we know", and the researcher's next leads get their own section
   const thin = !p.is_living && String(p.bio || "").length < 1600;
@@ -1196,10 +1229,10 @@ export async function renderPerson(db, id) {
   if (events.length) {
     const uncNote = events.some((e) => /unconfirmed/i.test(`${e.conf} ${e.text}`)) || p.status !== "confirmed"
       ? `<p class="note unc-note">“Not yet confirmed” and “Unconfirmed” both mean no record has been found for that detail yet. It is not a sign the detail is wrong.</p>` : "";
-    sections.push(panel(n++, thin ? "What we know" : "Life &amp; records", uncNote + events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div>${evText(e)}</div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`));
+    sections.push(panel(n++, thin ? "What we know" : "Life &amp; records", uncNote + events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div><div>${evText(e)}${alsoHtml(e)}</div></div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`));
   }
 
-  if (leads.length) sections.push(panel(n++, "What we are looking for", leads.map((e) => `<div class="ev"><div>${e.conf ? badge(e.conf.toLowerCase()) : ""}</div>${evText(e)}</div>`).join("")));
+  if (leads.length) sections.push(panel(n++, "What we are looking for", leads.map((e) => `<div class="ev"><div>${e.conf ? badge(e.conf.toLowerCase()) : ""}</div><div>${evText(e)}</div></div>`).join("")));
 
   const groups = { parent: [], spouse: [], sibling: [], child: [] };
   for (const r of rels) (groups[r.kind] || []).push(r);
@@ -1226,7 +1259,7 @@ export async function renderPerson(db, id) {
   }
   const srcs = [p.source, ...bio.sources.filter((s) => s !== p.source)].map(plainSource).filter(Boolean);
   if (!p.is_living && srcs.length) {
-    sections.push(panel(n++, "Sources", `<ol class="src">${srcs.map((s) => `<li><span>${linkify(s)}</span></li>`).join("")}</ol>`, `${srcs.length}`));
+    sections.push(panel(n++, "Sources", `<ol class="src">${srcs.map((s) => `<li><span>${/^https?:\/\/\S+$/.test(s) ? `Record on ${linkify(s)}` : linkify(s)}</span></li>`).join("")}</ol>`, `${srcs.length}`));
   }
   const colophon = `<p class="colophon">${p.is_living && plainSource(p.source) ? `Source: ${sourceHtml(plainSource(p.source))} · ` : ""}Site updated ${esc(longDate(day(p.updated_at)))}</p>`;
   const body = `<style>${PERSON_CSS}</style>${hero}${factsHtml}${sections.join("")}${colophon}`;
@@ -1259,8 +1292,9 @@ export async function renderPeople(db) {
     + `<ul class="hits">${ps.sort(byBirth).map((p) => `<li><div class="who">${dots(p.id)}${whoLine(p, relOf(p))}</div></li>`).join("")}</ul>` : "")).join("");
   const body = `<style>.az{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 18px}.az a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);text-decoration:none;font:600 15px var(--sans)}.who .dot{margin-right:6px}</style>`
     + `<h1>Everyone in the archive</h1><p class="lede">${persons.length} people, by surname at birth</p>`
-    + (genHtml ? panel(1, `${rp ? esc(nick(rp)) + "’s" : "Direct"} ancestors by generation`, genHtml) : "")
-    + panel(genHtml ? 2 : 1, "Everyone, A–Z", az);
+    + (genHtml ? `<p class="note"><a href="#gens">Jump to ${rp ? esc(nick(rp)) + "’s" : "direct"} ancestors by generation</a></p>` : "")
+    + panel(1, "Everyone, A–Z", az)
+    + (genHtml ? panel(2, `${rp ? esc(nick(rp)) + "’s" : "Direct"} ancestors by generation`, genHtml, "", "gens") : "");
   return shell({ title: "People A–Z", body, sub: `<a class="crumb" href="/family/">← The family tree</a>` });
 }
 
