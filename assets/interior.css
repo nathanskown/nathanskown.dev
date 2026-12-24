@@ -1601,3 +1601,12 @@ html.modern .rec-fold>summary::after{content:'';position:absolute;right:6px;top:
 html.modern .rec-fold[open]>summary::after{margin-top:-2px;transform:rotate(225deg)}
 html.modern .rec-fold>summary:hover h2{color:var(--accent)}
 @media(max-width:700px){html.modern .rec-fold>summary h2{font-size:18px}html.modern .rec-fold>summary .dim{margin-left:0;width:100%}}
+
+/* Headlines: the source switches open on request. */
+html.modern .src-fold>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;font-size:var(--fs);list-style:none}
+html.modern .src-fold>summary::-webkit-details-marker{display:none}
+html.modern .src-fold>summary::after{content:'';width:7px;height:7px;margin:-4px 4px 0;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+html.modern .src-fold[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+html.modern .src-row{display:block!important;position:relative}
+html.modern .new-slot button{position:absolute;top:0;right:0;min-height:44px;padding:0 14px!important;border-radius:999px!important;font-size:var(--fs-sm)!important}
+@media(max-width:350px){html.modern .new-slot button{padding:0 9px!important}}

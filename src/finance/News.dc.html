@@ -163,20 +163,25 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-for>
 </div>
 
+<div class="src-row" style="display: contents">
+<details class="src-fold" open="{{srcOpen}}"><summary class="modern-only">{{srcNote}}</summary>
 <div role="group" aria-label="Sources" style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center">
 <span style="color: #A87933; font-size:var(--fs); letter-spacing: calc(.1em*var(--ls,1)); margin-right: 4px"><span class="classic-only">SOURCES</span><span class="modern-only">Sources</span></span>
 <sc-for list="{{sources}}" as="sr" hint-placeholder-count="8">
 <button type="button" onClick="{{sr.toggle}}" aria-pressed="{{sr.pressed}}" style="{{sr.btnStyle}}">{{sr.label}} <span style="font-size:var(--fs); color: {{sr.nColor}}">{{sr.n}}</span></button>
 </sc-for>
 </div>
+</details>
 
-<sc-if value="{{hasUnseen}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{markSeen}}" style="align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 0; border: 1px solid #8A6326; background: #261C0C; color: #FFFFFF; font-family: inherit; font-size: var(--fs); cursor: pointer">{{unseenText}} · mark as read</button>
-</sc-if>
+<div class="new-slot" style="display: contents"><sc-if value="{{hasUnseen}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{markSeen}}" style="align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 0; border: 1px solid #8A6326; background: #261C0C; color: #FFFFFF; font-family: inherit; font-size: var(--fs); cursor: pointer"><span class="classic-only">{{unseenText}} · mark as read</span><span class="modern-only">{{unseenShort}} · mark read</span></button>
+</sc-if></div>
+</div>
 
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 
-<section aria-label="Headline feed" aria-live="polite" style="flex: 999 1 600px; min-width: 0; background: #0A0704; border: 1px solid #382811; border-radius: 0; overflow: hidden">
+<div class="modern-only" data-extra="feed" style="flex: 999 1 600px; min-width: 0"></div>
+<section class="classic-only" aria-label="Headline feed" aria-live="polite" style="flex: 999 1 600px; min-width: 0; background: #0A0704; border: 1px solid #382811; border-radius: 0; overflow: hidden">
 <sc-for list="{{items}}" as="it" hint-placeholder-count="12">
 <a href="{{it.link}}" target="_blank" rel="noopener" style="{{it.rowStyle}}">
 <span class="hl-time" style="font-family: 'IBM Plex Mono', monospace; font-size:var(--fs); color: #A87933; width: 66px; flex: none; padding-top: 2px">{{it.time}}</span>
@@ -301,7 +306,7 @@ class Component extends DCLogic {
         var inJ = {}; j.items.forEach(function (h) { inJ[h.link] = 1; });
         /* keep items the Worker added since the last hourly file */
         var keep = (st.items || []).filter(function (h) { return !inJ[h.link] && h.firstSeen && Date.now() - new Date(h.firstSeen).getTime() < 7200000; });
-        var merged = keep.concat(j.items).sort(function (a, b) { return a.published < b.published ? 1 : -1; });
+        var merged = keep.concat(j.items).sort(function (a, b) { return a.published < b.published ? 1 : a.published > b.published ? -1 : 0; });
         self.setState({ data: j, items: merged, known: k2, unseen: unseen });
       }).catch(function () { self.setState({ err: true }); });
     };
@@ -320,7 +325,7 @@ class Component extends DCLogic {
         // the first live check only catches up with the hourly file: those items are not "new since you opened the page"
         var first = !self.liveSeeded; self.liveSeeded = true;
         add.forEach(function (h) { known[h.link] = 1; if (!first) unseen++; });
-        var items = add.concat(st.items).sort(function (a, b) { return a.published < b.published ? 1 : -1; }).slice(0, 500);
+        var items = add.concat(st.items).sort(function (a, b) { return a.published < b.published ? 1 : a.published > b.published ? -1 : 0; }).slice(0, 500);
         self.setState({ items: items, known: known, unseen: unseen });
       }).catch(function () {});
     };
@@ -364,7 +369,7 @@ class Component extends DCLogic {
     var PROMO = /fool\.com|247wallst\.com|investorplace\.com|zacks\.com|insidermonkey\.com|simplywall\.st|gurufocus\.com|marketbeat\.com|tipranks\.com|videonest\.co|stocktwits\.com|\/investingclub\/|\$[\d,.]+[kmb]? investment|could be worth|would be worth|millionaire|we used the weakness|i.m buying|should you (buy|sell)|buy (now|the dip|before)|stocks? to (buy|own|watch)|reasons? to (buy|sell|own)|(top|best) \d* ?(stocks?|etfs?|picks?)|investing club/i;
     all.forEach(function (it) { it.notable = !SPAM.test(it.title || '') && !PROMO.test((it.title || '') + ' ' + (it.link || '')) && !(it.type === 'Press release' && !(it.tickers || []).length) && NOTE.test(it.title || ''); });
     var allPR = !!NP.allPR;
-    var items = all.filter(function (it) {
+    var matched = all.filter(function (it) {
       if (typeMap[tab] && it.type !== typeMap[tab]) return false;
       // press releases that name no listed company (charity events, market-size reports) are hidden unless asked for
       if (!allPR && it.type === 'Press release' && (!(it.tickers || []).length || SPAM.test(it.title || ''))) return false;
@@ -374,7 +379,15 @@ class Component extends DCLogic {
       // small filers' routine 8-Ks were most of "All"; there they show only when notable or on the watchlist (the SEC tab has them all)
       if (tab === 'all' && it.type === 'SEC filing' && !it.notable && !(it.tickers || []).some(function (t) { return watchList.indexOf(t) >= 0; })) return false;
       return true;
-    }).slice(0, 120).map(function (it) {
+    });
+    // Light and Dark: every match, grouped by day (assets/long-lists.js)
+    var today = F.day(new Date().toISOString()), yest = F.day(new Date(now - 86400000).toISOString());
+    this.feed = { tab: tab, wait: st.err ? 'Headlines could not be loaded right now. The page tries again every minute.' : st.items ? '' : 'Loading headlines…', items: matched.map(function (it) {
+      var d = F.day(it.published);
+      return { h: it.title, link: it.link, type: it.type, source: it.publisher || it.source, at: it.published, day: d, label: (d === today ? 'Today, ' : d === yest ? 'Yesterday, ' : '') + d, clock: F.time(it.published), notable: !!it.notable,
+        fresh: !!it.published && now - new Date(it.published).getTime() < 3600000, mine: (it.tickers || []).some(function (t) { return watchList.indexOf(t) >= 0; }), tickers: (it.tickers || []).map(function (t) { return { t: t }; }) };
+    }) };
+    var items = matched.slice(0, 120).map(function (it) {
       var onWatch = (it.tickers || []).some(function (t) { return watchList.indexOf(t) >= 0; });
       // NEW = published in the last hour, not just first seen by the site (hour-old items carried the badge before)
       var fresh = !!it.published && now - new Date(it.published).getTime() < 3600000;
@@ -409,7 +422,9 @@ class Component extends DCLogic {
     var feeds = (st.config || {}).feeds || {};
     Object.keys(feeds).forEach(function (k) { sources = sources.concat(Object.keys(feeds[k])); });
     var D = st.data || {};
+    var onN = srcList.filter(function (x) { return hiddenSrc.indexOf(x) < 0; }).length;
     return {
+      srcOpen: !document.documentElement.classList.contains('modern'), srcNote: 'Sources: ' + (onN === srcList.length ? 'all ' + onN : onN + ' of ' + srcList.length) + ' on',
       liveTag: F.updated(D.updated),
       feedNote: st.err ? 'Headline data is not available yet. The first refresh runs within the hour.' : (D.updated ? 'Archive saved ' + F.ago(D.updated) + ' · ' + (st.liveAt ? 'last live check ' + F.time(new Date(st.liveAt).toISOString()) + ' ' + window.TZL + ', every minute while open' : 'live check starting') : 'Loading headlines…'),
       statusText: paused ? 'Paused' : 'Checking every minute',
@@ -428,7 +443,7 @@ class Component extends DCLogic {
       watchPressed: watchOnly ? 'true' : 'false', notablePressed: notableOnly ? 'true' : 'false',
       watchStyle: toggle(watchOnly), notableStyle: toggle(notableOnly),
       tabs: tabDefs.map(function (t) { return { label: t[1], count: counts[t[0]], countColor: t[0] === tab ? '#2A1D08' : '#C99442', pressed: t[0] === tab ? 'true' : 'false', pick: function () { saveNP({ tab: t[0] }); }, btnStyle: btn(t[0] === tab) }; }),
-      hasUnseen: unseen > 0, unseenText: unseen + ' new since you opened this page', markSeen: function () { self.setState({ unseen: 0 }); },
+      hasUnseen: unseen > 0, unseenShort: unseen + ' new', unseenText: unseen + ' new since you opened this page', markSeen: function () { self.setState({ unseen: 0 }); },
       items: items, empty: !!st.items && items.length === 0, top: top, watch: watch, sched: sched, noSched: !sched.length,
       sourceList: sources.join(', ') || 'press wires, SEC EDGAR and financial publications'
     };

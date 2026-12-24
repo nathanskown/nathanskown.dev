@@ -50,7 +50,7 @@ a{color:var(--accent)}[hidden]{display:none!important}.sub{color:var(--sub);font
     get: name => (history.state?.nsknSpot || {})[name],
     set(name, value) { history.replaceState({ ...history.state, nsknSpot: { ...history.state?.nsknSpot, [name]: value } }, ''); },
     hold(name) { addEventListener('pagehide', () => spot.set(name + 'Y', Math.round(scrollY))); },
-    back(name) { const y = spot.get(name + 'Y'); if (y > 0 && performance.getEntriesByType('navigation')[0]?.type !== 'navigate') requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, y))); }
+    back(name) { const y = spot.get(name + 'Y'); if (y > 0 && performance.getEntriesByType('navigation')[0]?.type !== 'navigate') requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' }))); }
   };
   return { root, clear, esc, paint, apart, calm, spot };
 })();
