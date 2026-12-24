@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-24T03:17:30+00:00",
+ "updated": "2026-12-24T03:24:05+00:00",
  "items": [
+  {
+   "at": "2026-12-24T03:22:39+00:00",
+   "msg": "Keep the homepage Games card to the music rounds"
+  },
   {
    "at": "2026-12-24T03:17:03+00:00",
    "msg": "Add career narrative, sports accuracy review, music game studios and page loading and recovery states"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T08:35:21+00:00",
    "msg": "Remove betting-market content"
-  },
-  {
-   "at": "2026-12-23T08:35:20+00:00",
-   "msg": "Keep WIP projects only under /wip/"
   }
  ]
 }
