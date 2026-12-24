@@ -1,6 +1,7 @@
 // Ownership explorer (IR view): a time machine over the quarters on file, the holders as a constellation, and where the shares moved.
 // Everything comes from the same 13F file as the rest of the page.
 window.pageExtra = c => {
+  try { ownershipMap(c); } catch (error) { console.error(error); }
   const O = c.state.O, host = document.querySelector('[data-extra=ir]');
   if (!host || !O?.trend?.length) return;
   const E = Extra.esc, ok = (v, hi = 120) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= hi;
@@ -51,6 +52,7 @@ window.pageExtra = c => {
     }
     view.append(share);
     function draw() {
+      window.ownershipQuarter?.(T[at].p);
       const t = T[at], b = T[at - 1], d = b ? t[metric] - b[metric] : 0, pas = idx[t.p];
       root.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === metric));
       $('#prev').disabled = !at; $('#next').disabled = at === T.length - 1; slide.value = at; slide.setAttribute('aria-valuetext', q(t.p));
@@ -88,8 +90,8 @@ window.pageExtra = c => {
       $('#hold').value = i; nodes.forEach((g, k) => { g.setAttribute('aria-pressed', k === i); g.setAttribute('tabindex', k === i ? 0 : -1); }); if (focus) nodes[i].focus({ preventScroll: true });
       $('#card').innerHTML = `<div class="sub">${E(h.style || '')}</div><div class="big num">${h.pct.toFixed(2)}%</div><div style="margin-bottom:12px">of ${E(O.sym)} shares outstanding</div><div class="kv"><span>Shares held</span><b class="num">${sh(h.sh)}</b></div><div class="kv"><span>Change in the quarter</span><b class="num ${cls(h.dsh)}">${h.chg === 'New' ? 'New position' : h.dsh == null ? '—' : sg(h.dsh)}</b></div>`;
     };
-    nodes.forEach((g, i) => { g.onclick = () => pick(i); g.onkeydown = e => { const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); pick((i + s + top.length) % top.length, true); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } }; });
-    $('#hold').onchange = e => pick(+e.target.value); pick(0);
+    nodes.forEach((g, i) => { g.onclick = () => { pick(i); window.ownershipPick?.(top[i].n); }; g.onkeydown = e => { const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); pick((i + s + top.length) % top.length, true); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } }; });
+    $('#hold').onchange = e => { pick(+e.target.value); window.ownershipPick?.(top[+e.target.value].n); }; pick(0);
   }
 
   function money() {
@@ -104,3 +106,111 @@ window.pageExtra = c => {
   root.querySelectorAll('[data-v]').forEach(b => b.onclick = () => open(b.dataset.v));
   open('time');
 };
+
+// The map of the company: every block is a holder or a group, sized by its share of the company.
+// The latest quarter names the 25 largest holders. The quarter before is worked back from each one's reported change.
+// Earlier quarters have totals on file, so they show groups only.
+function ownershipMap(c) {
+  const O = c.state.O, host = document.querySelector('[data-extra=map]'), E = Extra.esc;
+  const ok = (v, hi = 100) => typeof v === 'number' && isFinite(v) && v > 0 && v <= hi;
+  const all = (O?.top25 || []).filter(h => ok(h.pct));
+  if (!host || all.length < 3 || !window.tileBoxes) return Extra.clear(host);
+  const T = (O.trend || []).filter(t => ok(t.inst, 120)), L = T.length - 1, last = T[L], prior = T[L - 1];
+  if (!last) return Extra.clear(host);
+  const q = p => 'Q' + Math.ceil(+p.slice(5, 7) / 3) + ' ' + p.slice(0, 4), big = v => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(v);
+  const pc = v => v.toFixed(v < 10 ? 2 : 1) + '%', firm = n => window.F?.firm ? F.firm(n) : n, count = v => v.toLocaleString('en-US');
+  const kind = s => s === 'Index' ? 'index' : s === 'Active manager' || s === 'Hedge fund / quant' ? 'active' : 'other';
+  const named = all.map(h => {
+    const was = typeof h.dsh === 'number' ? Math.max(0, h.sh - h.dsh) : null;
+    return { key: h.n, n: firm(h.n), style: h.style, kind: kind(h.style), pct: h.pct, sh: h.sh, dsh: h.dsh, isNew: h.chg === 'New', was: was === null || !prior?.so ? null : 100 * was / prior.so };
+  });
+  const sum = (l, k) => l.reduce((s, h) => s + (h[k] || 0), 0);
+  // A split or a restated share count breaks the step back; then the earlier quarter is not offered.
+  const back = prior?.so > 0 && last.so > 0 && prior.so / last.so < 1.5 && last.so / prior.so < 1.5 && sum(named, 'was') <= prior.inst + .3;
+  const index = Object.fromEntries((O.passive?.trend || []).map(t => [t.p, t.pct]));
+  const rest = t => t.inst < 99.95 ? [{ key: 'rest', n: 'Not in 13F filings', pct: 100 - t.inst, kind: 'rest' }] : [];
+  const others = (t, held, count) => t.inst > held + .05 ? [{ key: 'more', n: count > 0 ? count.toLocaleString('en-US') + ' other filers' : 'Other filers', pct: t.inst - held, kind: 'more' }] : [];
+  const mix = (O.styleMix || []).map(m => { const mine = named.filter(h => h.style === m.style); return { key: 'type ' + m.style, n: ({ Index: 'Index funds', 'Active manager': 'Active managers', 'Bank / broker': 'Banks and brokers', 'Wealth / advisor': 'Wealth advisors', 'Pension / sovereign': 'Pensions and sovereign funds', 'Hedge fund / quant': 'Hedge funds and quants', Insurer: 'Insurers', 'Trading desk': 'Trading desks' })[m.style] || m.style, pct: m.pct - sum(mine, 'pct'), kind: kind(m.style), firms: m.n - mine.length, group: true }; }).filter(m => m.pct > .02 && m.firms > 0);
+
+  const root = Extra.root(host, O.sym + O.period + O.updated, `<style>
+  .row{margin-bottom:10px}.wall{position:relative;height:320px}
+  .b{--bg:var(--soft);--fg:var(--ink);position:absolute;border:0;border-radius:4px;min-height:0;text-align:left;font-weight:400;line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;transition:left .42s ease,top .42s ease,width .42s ease,height .42s ease,opacity .25s}
+  .b,.b:hover:enabled,.b[aria-pressed=true]{background:var(--bg);color:var(--fg)}.still .b{transition:none}.b.out{opacity:0}.wall .b:hover{filter:brightness(.95)}
+  .b b,.b span{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b span{font-size:13px}.b.tiny b{font-size:12px}
+  .b.index{--bg:var(--accent);--fg:var(--paper)}.b.other{--bg:color-mix(in srgb,var(--ink) 22%,var(--paper))}
+  .b.more{--bg:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--paper)) 0 1px,var(--paper) 1px 9px);box-shadow:inset 0 0 0 1px var(--accent)}
+  .b.rest{--bg:radial-gradient(circle,color-mix(in srgb,var(--sub) 45%,var(--paper)) 1px,transparent 1.4px) 0 0/11px 11px,var(--paper);box-shadow:inset 0 0 0 1px var(--edge)}
+  .b:is(.more,.rest) :is(b,span){width:fit-content;max-width:100%;background:var(--paper);padding:1px 4px;margin-left:-4px;border-radius:4px}
+  .b[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;z-index:2}.b:focus-visible{outline:3px solid var(--accent);outline-offset:2px;z-index:3}
+  #say{min-height:70px;margin-top:12px;display:flex;gap:4px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}#say div{flex:1 1 300px}#say strong{font-size:var(--fs-lg,17px)}
+  .key{display:flex;flex-wrap:wrap;gap:4px 18px}.key span{display:inline-flex;gap:7px;align-items:center}.key i{width:13px;height:13px;border-radius:3px;position:static}
+  @media(max-width:760px){.wall{height:380px}#say{min-height:112px}.row h2{flex-basis:100%}}</style>
+  <div class="row"><h2></h2><div class="set"><button id="zoom"></button>${back ? `<div class="set" role="group" aria-label="Quarter"><button data-p="${E(prior.p)}">${q(prior.p)}</button><button data-p="${E(last.p)}">${q(last.p)}</button></div>` : ''}</div></div>
+  <div class="wall" role="group" aria-label="Ownership map"></div><div id="say" aria-live="polite"></div>
+  <p class="key sub"><span><i class="b index"></i>Index fund</span><span><i class="b active"></i>Active or hedge fund</span><span><i class="b other"></i>Bank, advisor or other</span><span id="src"></span></p>`);
+  if (!root) return;
+  const $ = s => root.querySelector(s), wall = $('.wall'), blocks = new Map();
+  let at = last.p, view = 'all', sel = null, order = [];
+  const quarter = () => T.find(t => t.p === at);
+  function items() {
+    const t = quarter();
+    if (at === last.p) {
+      if (view === 'more') return mix;
+      return view === 'top' ? named : [...named, ...others(t, sum(named, 'pct'), t.holders - named.length), ...rest(t)];
+    }
+    if (back && at === prior.p) {
+      const held = named.filter(h => h.was > 0).map(h => ({ ...h, pct: h.was }));
+      return view === 'top' ? held : [...held, ...others(t, sum(held, 'pct'), t.holders - held.length), ...rest(t)];
+    }
+    const i = index[at];
+    return i > 0 && i <= t.inst ? [{ key: 'index', n: 'Index funds', pct: i, kind: 'index', total: true }, { key: 'more', n: 'Other 13F filers', pct: t.inst - i, kind: 'more', total: true }, ...rest(t)] : [{ key: 'more', n: 'All 13F filers', pct: t.inst, kind: 'more', total: true }, ...rest(t)];
+  }
+  function tell() {
+    const o = order.find(b => b.key === sel), h = named.find(n => n.key === sel), t = quarter();
+    let text = '', act = '';
+    if (h && at !== last.p && !(back && at === prior.p)) text = `<strong>${E(h.n)}</strong><br>Only totals are on file for ${q(at)}, so single holders are not shown.`;
+    else if (h) text = `<strong>${E(h.n)}</strong> · ${E(h.style)}<br>` + (!o ? `No position on file for ${q(at)}` : !h.isNew && back && h.was !== null ? `${pc(h.was)} of shares in ${q(prior.p)} → ${pc(h.pct)} in ${q(last.p)}` : `${pc(o.pct)} of shares in ${q(at)}`) + (at === last.p ? ` · ${big(h.sh)} shares` : '') +
+      (h.isNew ? (at === last.p ? ' · New position in the filings' : '. It first appears the next quarter; an earlier stake may have gone unreported.') : back && h.was !== null ? '' : ' · No comparable filing the quarter before');
+    else if (o?.kind === 'rest') text = `<strong>${pc(o.pct)} is not in 13F filings</strong><br>Company insiders, managers too small to file, some holders abroad and individuals can all be in here. The filings do not say how it splits.`;
+    else if (o?.key === 'more') { text = `<strong>${E(o.n)} hold ${pc(o.pct)}</strong><br>` + (o.total ? 'Totals only: the site keeps named holders for the latest filings.' : `Each holds no more than ${pc(named.at(-1).pct)}.`); if (at === last.p && mix.length > 1) act = '<button id="in">See them by type</button>'; }
+    else if (o) text = `<strong>${E(o.n)} hold ${pc(o.pct)}</strong><br>${o.firms ? count(o.firms) + ' filers, not counting the ' + named.length + ' largest holders' : 'Total for ' + q(at)}.`;
+    else text = `<span class="sub">${view === 'more' ? `The filers outside the ${named.length} largest, grouped by type.` : at === last.p || back && at === prior.p ? 'Choose a block for details. Arrow keys work too.' : 'Only totals are on file for ' + q(at) + '.'}</span>`;
+    $('#say').innerHTML = '<div>' + text + '</div>' + act;
+    if (act) $('#in').onclick = () => { view = 'more'; sel = null; draw(); $('#zoom').focus({ preventScroll: true }); };
+  }
+  function draw(move = true) {
+    const W = wall.clientWidth, H = wall.clientHeight; if (!W) return;
+    if (at !== last.p && (view === 'more' || !back || at !== prior.p)) view = 'all';
+    wall.classList.toggle('still', !move || Extra.calm());
+    order = tileBoxes(items(), W, H);
+    const keep = new Set(order.map(o => o.key));
+    for (const [k, b] of blocks) if (!keep.has(k)) { blocks.delete(k); b.classList.add('out'); b.disabled = true; setTimeout(() => b.remove(), Extra.calm() ? 0 : 260); }
+    if (!order.some(o => o.key === sel) && !named.some(h => h.key === sel)) sel = null;
+    const stop = order.some(o => o.key === sel) ? sel : order[0]?.key;
+    order.forEach((o, i) => {
+      let b = blocks.get(o.key);
+      if (!b) { b = document.createElement('button'); blocks.set(o.key, b); b.onclick = () => { sel = sel === o.key ? null : o.key; draw(false); }; if (move) { b.style.opacity = 0; requestAnimationFrame(() => b.style.opacity = ''); } }
+      wall.append(b);
+      const w = Math.max(2, o.w - 3), h = Math.max(2, o.h - 3), name = w > 54 && h > 26;
+      b.className = 'b ' + o.kind + (w < 92 || h < 40 ? ' tiny' : '');
+      b.style.cssText += `;left:${o.x}px;top:${o.y}px;width:${w}px;height:${h}px;padding:${name ? (h < 36 ? '4px 6px' : '7px 9px') : 0}`;
+      b.innerHTML = name ? `<b>${E(o.n)}</b>${h > 44 ? ` <span class="num">${pc(o.pct)}</span>` : ''}` : '';
+      b.title = o.n + ': ' + pc(o.pct); b.setAttribute('aria-label', o.n + ' ' + pc(o.pct) + ' of shares');
+      b.setAttribute('aria-pressed', o.key === sel); b.tabIndex = o.key === stop ? 0 : -1;
+      b.onkeydown = e => { const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); const n = order[(i + s + order.length) % order.length]; sel = n.key; draw(false); blocks.get(n.key).focus({ preventScroll: true }); } else if (e.key === 'Escape' && (sel || view !== 'all')) { e.preventDefault(); if (sel) sel = null; else view = 'all'; draw(); (blocks.get(order[0].key)).focus({ preventScroll: true }); } };
+    });
+    const single = at === last.p || back && at === prior.p;
+    $('h2').textContent = view === 'more' ? 'The other filers by type, ' + q(at) : view === 'top' ? 'The ' + order.length + ' largest holders, ' + q(at) : 'Who owns ' + O.sym + ', ' + q(at);
+    $('#zoom').textContent = view === 'all' ? 'Largest ' + named.length : '← Full map'; $('#zoom').hidden = !single; $('#zoom').title = view === 'all' ? 'Zoom in on the ' + named.length + ' largest holders' : '';
+    root.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === at));
+    $('#src').textContent = (view === 'all' ? 'Blocks are shares of the company' : 'Blocks compare only the filers shown') + ' on ' + new Date(at + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + '. SEC Form 13F.';
+    tell();
+  }
+  $('#zoom').onclick = () => { view = view === 'all' ? 'top' : 'all'; if (view === 'top' && !named.some(h => h.key === sel)) sel = null; draw(); };
+  root.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { at = b.dataset.p; draw(); });
+  window.ownershipQuarter = p => { if (p !== at && T.some(t => t.p === p)) { at = p; draw(); } };
+  window.ownershipPick = n => { sel = n; draw(false); };
+  let seen = 0;
+  new ResizeObserver(() => { if (wall.clientWidth !== seen) { seen = wall.clientWidth; draw(false); } }).observe(wall);
+  draw(false);
+}

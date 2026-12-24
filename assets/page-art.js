@@ -25,6 +25,24 @@ if (document.documentElement.classList.contains('modern') && !customElements.get
   };
   const surface = {nfl:'football',ncaaf:'football',mlb:'diamond',nhl:'rink',ncaah:'rink',nba:'court',ncaab:'court',epl:'pitch',ucl:'pitch',mls:'pitch',atp:'tennis',wta:'tennis',pga:'green'};
 
+  // squarified treemap: fill the short side with rows whose blocks stay as close to square as they can
+  const tileBoxes = window.tileBoxes = (items, w, H) => {
+      const total = items.reduce((s, o) => s + o.pct, 0), boxes = [];
+      let box = {x: 0, y: 0, w, h: H}, left = items.map(o => ({...o, a: o.pct/total*w*H})).sort((a, b) => b.a - a.a);
+      const worst = (row, side) => {const s = row.reduce((t, o) => t + o.a, 0); return max(...row.map(o => max(side*side*o.a/(s*s), s*s/(side*side*o.a))));};
+      while (left.length) {
+        const side = min(box.w, box.h), row = [left[0]];
+        let n = 1;
+        while (n < left.length && worst([...row, left[n]], side) <= worst(row, side)) row.push(left[n++]);
+        const area = row.reduce((t, o) => t + o.a, 0), deep = area/side;
+        let at = 0;
+        for (const o of row) {const run = o.a/deep; boxes.push(box.w >= box.h ? {...o, x: box.x, y: box.y+at, w: deep, h: run} : {...o, x: box.x+at, y: box.y, w: run, h: deep}); at += run;}
+        box = box.w >= box.h ? {x: box.x+deep, y: box.y, w: box.w-deep, h: box.h} : {x: box.x, y: box.y+deep, w: box.w, h: box.h-deep};
+        left = left.slice(n);
+      }
+      return boxes;
+  };
+
   let big = 0;   // data-size: the height of a landing-page drawing on a wide screen
   const kinds = {
     floor(lg) {
@@ -60,20 +78,7 @@ if (document.documentElement.classList.contains('modern') && !customElements.get
       const named = items.reduce((s, o) => s + o.pct, 0);
       if (v.inst > named + .05) items.push({n: v.more ? v.more + ' other 13F filers' : 'Other 13F filers', pct: v.inst - named, kind: 'more'});
       if (v.inst < 99.95) items.push({n: 'Not in 13F filings', pct: 100 - v.inst, kind: 'rest'});
-      const total = items.reduce((s, o) => s + o.pct, 0), boxes = [];
-      // squarified treemap: fill the short side with rows whose blocks stay as close to square as they can
-      let box = {x: 0, y: 0, w, h: H}, left = items.map(o => ({...o, a: o.pct/total*w*H})).sort((a, b) => b.a - a.a);
-      const worst = (row, side) => {const s = row.reduce((t, o) => t + o.a, 0); return max(...row.map(o => max(side*side*o.a/(s*s), s*s/(side*side*o.a))));};
-      while (left.length) {
-        const side = min(box.w, box.h), row = [left[0]];
-        let n = 1;
-        while (n < left.length && worst([...row, left[n]], side) <= worst(row, side)) row.push(left[n++]);
-        const area = row.reduce((t, o) => t + o.a, 0), deep = area/side;
-        let at = 0;
-        for (const o of row) {const run = o.a/deep; boxes.push(box.w >= box.h ? {...o, x: box.x, y: box.y+at, w: deep, h: run} : {...o, x: box.x+at, y: box.y, w: run, h: deep}); at += run;}
-        box = box.w >= box.h ? {x: box.x+deep, y: box.y, w: box.w-deep, h: box.h} : {x: box.x, y: box.y+deep, w: box.w, h: box.h-deep};
-        left = left.slice(n);
-      }
+      const boxes = tileBoxes(items, w, H);
       return `<div class="wall" style="height:${H}px">${boxes.map(b => {
         const show = b.w > 92 && b.h > 40, tip = `${b.n}: ${b.pct.toFixed(b.pct < 10 ? 2 : 1)}% of shares${b.chg ? ', ' + b.chg + ' in the quarter' : ''}`;
         return `<div class="b ${b.kind}" title="${esc(tip)}" style="left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${max(1,b.w-gap).toFixed(1)}px;height:${max(1,b.h-gap).toFixed(1)}px">${show ? `<b>${esc(b.n)}</b><span>${b.pct.toFixed(b.pct < 10 ? 2 : 1)}%${b.chg && b.h > 62 && b.w > 96 ? ' · ' + esc(b.chg) : ''}</span>` : ''}</div>`;
