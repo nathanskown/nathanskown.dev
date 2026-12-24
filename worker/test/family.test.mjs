@@ -774,7 +774,13 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   assert.match(tlU, /Adelnau \(now Odolanow\)/);
 
   const map = await (await call(env, "/family/map/", { cookie })).text();
-  assert.match(map, /role="img"/);
+  assert.match(map, /role="group"/);
+  assert.match(map, /aria-labelledby="map-title map-desc"/);
+  assert.match(map, /aria-current="true">North America/);
+  assert.match(map, /<summary>Filters<\/summary>/);
+  assert.match(map, /aria-valuetext="/);
+  assert.match(map, /id="decade-read"/);
+  assert.ok(!/class="leg/.test(map), "migration lines stay off until one person is filtered");
   assert.match(map, /Places A–Z/);
   assert.match(map, /Faketown, Illinois, United States/);
   assert.match(map, /See these years on the timeline/);
@@ -804,6 +810,9 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   const brickMap = await (await call(env, "/family/map/?unconfirmed=1&person=brick-one", { cookie })).text();
   assert.ok(!/aria-label="Ukraine/.test(brickMap), "country-level origin is never a pin");
   assert.match(brickMap, /Unconfirmed/);
+  assert.match(brickMap, /class="leg unc"/, "an origin line is dashed and marked Unconfirmed");
+  const sameYear = await (await call(env, "/family/timeline/?person=ada-example&unconfirmed=1", { cookie })).text();
+  assert.ok(sameYear.indexOf("· Born") < sameYear.indexOf("· Died"), "the timeline lists birth before death");
 
   const barb = await (await call(env, "/family/timeline/?person=barbara-gassman", { cookie })).text();
   assert.match(barb, /1964 · Died/);
@@ -816,7 +825,7 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   const b = await (await call(env, `/family/map/?${filters}`, { cookie })).text();
   assert.match(a, /2 March 1901/);
   assert.match(b, /2 March 1901/);
-  assert.ok(!/1899/.test(a) && !/1899/.test(b));
+  assert.ok(!/1899 · Born/.test(a) && !/1899 · Born/.test(b), "Bob Sample's 1899 birth is outside these filters");
 
   const empty = makeEnv();
   const c2 = cookieFrom(await login(empty));

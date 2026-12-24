@@ -14,6 +14,13 @@ const KIND = {
   birth: "Born", marriage: "Married", death: "Died", burial: "Buried",
   immigration: "Immigrated", census: "Census", residence: "Lived",
   naturalization: "Naturalized", military: "Military", origin: "Origin",
+  registration: "Registered for the draft",
+};
+const STAGE = {
+  origin: 0, birth: 1,
+  residence: 2, census: 2, immigration: 2, marriage: 2, military: 2,
+  registration: 2, naturalization: 2,
+  death: 3, burial: 4,
 };
 const SENSITIVE = /funeral|undertaker|mortuar|informant|cause[\s-]*of[\s-]*death|obituar/i;
 const STREET = /\b(?:\d{1,6}\s+)?[A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b\.?/g;
@@ -45,7 +52,7 @@ export function parseFilters(params) {
     from: /^\d{3,4}$/.test(from) ? Number(from) : null,
     to: /^\d{3,4}$/.test(to) ? Number(to) : null,
     unconfirmed: g("unconfirmed") === "1",
-    view: VIEWS[g("view")] ? g("view") : "world",
+    view: VIEWS[g("view")] ? g("view") : "na",
   };
 }
 
@@ -59,7 +66,7 @@ export function filterQuery(f, extra = {}) {
   if (all.from != null) q.set("from", String(all.from));
   if (all.to != null) q.set("to", String(all.to));
   if (all.unconfirmed) q.set("unconfirmed", "1");
-  if (all.view && all.view !== "world") q.set("view", all.view);
+  if (all.view && all.view !== "na") q.set("view", all.view);
   const s = q.toString();
   return s ? `?${s}` : "";
 }
@@ -146,7 +153,9 @@ export function filterEvents(archive, filters) {
       source: scrubShown(e.source),
     });
   }
-  out.sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999) || (a.month ?? 0) - (b.month ?? 0)
+  out.sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)
+    || (STAGE[a.kind] ?? 2) - (STAGE[b.kind] ?? 2)
+    || (a.month ?? 0) - (b.month ?? 0)
     || (a.day ?? 0) - (b.day ?? 0) || a.person_id.localeCompare(b.person_id) || a.kind.localeCompare(b.kind));
   return out;
 }
@@ -171,7 +180,7 @@ function filterForm(archive, filters, action) {
   const deceased = persons.filter((p) => !p.is_living).sort((a, b) => displayName(a).localeCompare(displayName(b)));
   const kinds = Object.keys(KIND);
   const hid = (k, v) => (v ? `<input type="hidden" name="${k}" value="${esc(v)}">` : "");
-  return `<form class="tl-filters" method="get" action="${esc(action)}">
+  return `<details class="tl-filterbox"><summary>Filters</summary><form class="tl-filters" method="get" action="${esc(action)}">
 <label>Family line <select name="line"><option value="">Whole family</option>${lines.map((l) =>
     `<option value="${esc(l.key)}"${filters.line === l.key ? " selected" : ""}>${esc(l.surname)}</option>`).join("")}</select></label>
 <label>Person <select name="person"><option value="">Anyone</option>${deceased.map((p) =>
@@ -182,9 +191,9 @@ function filterForm(archive, filters, action) {
 <label>From year <input name="from" inputmode="numeric" value="${filters.from ?? ""}" maxlength="4"></label>
 <label>To year <input name="to" inputmode="numeric" value="${filters.to ?? ""}" maxlength="4"></label>
 ${filters.unconfirmed ? hid("unconfirmed", "1") : ""}
-${action.endsWith("/map/") && filters.view !== "world" ? hid("view", filters.view) : ""}
+${action.endsWith("/map/") && filters.view !== "na" ? hid("view", filters.view) : ""}
 <button type="submit">Apply filters</button>
-</form>`;
+</form></details>`;
 }
 
 function toggleLink(path, filters) {
@@ -196,6 +205,8 @@ function toggleLink(path, filters) {
 }
 
 const PAGE_CSS = `
+.tl-filterbox{margin:0 0 8px}
+.tl-filterbox>summary{display:none}
 .tl-filters{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:0 0 18px;padding:14px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
 .tl-filters label{display:flex;flex-direction:column;gap:4px;font:600 15px var(--sans);color:var(--ink2)}
 .tl-filters .chk{flex-direction:row;align-items:center;min-height:44px;gap:8px}
@@ -235,7 +246,15 @@ const PAGE_CSS = `
 .place-list>li{border-bottom:1px solid var(--line);padding:12px 0}
 .place-list h3{margin:0 0 6px;font:500 20px var(--serif)}
 .evline{margin:0 0 6px}
-@media (max-width:640px){.tl-filters label{flex:1 1 140px}.map-wrap svg{max-height:58vh}}
+.decade-read{font:600 15px var(--sans);margin:0 0 8px}
+@media (max-width:640px){
+.tl-filterbox>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font:600 15px var(--sans)}
+.tl-filterbox:not([open]) .tl-filters{display:none}
+.tl-filters label{flex:1 1 140px}.map-wrap svg{max-height:58vh}
+}
+@media (min-width:641px){
+.tl-filterbox>.tl-filters,.tl-filterbox>form.tl-filters{display:flex!important}
+}
 `;
 
 function decadesOf(events) {
@@ -285,7 +304,7 @@ export async function renderTimeline(db, params) {
 }
 
 function project(lon, lat, view, w, h) {
-  const v = VIEWS[view] || VIEWS.world;
+  const v = VIEWS[view] || VIEWS.na;
   const x = ((lon - v.lon0) / (v.lon1 - v.lon0)) * w;
   const y = ((v.lat1 - lat) / (v.lat1 - v.lat0)) * h;
   return [x, y];
@@ -321,22 +340,34 @@ function pinnable(e) {
   return e.level === "town" || e.level === "county";
 }
 
-export function migrationLegs(archive, events) {
+function linePoint(e) {
+  if (e.year == null || e.kind === "burial") return false;
+  if (!e.place_id || e.lat == null || e.lon == null) return false;
+  if (e.kind === "origin") return e.level === "country" || e.level === "state" || e.level === "town" || e.level === "county";
+  return e.level === "town" || e.level === "county";
+}
+
+export function migrationLegs(archive, events, filters = {}) {
+  if (!filters.person || filters.ancestors) return [];
   const byPerson = new Map();
   for (const e of events) {
-    if (!e.place_id || e.lat == null || e.lon == null) continue;
+    if (!linePoint(e)) continue;
     if (!byPerson.has(e.person_id)) byPerson.set(e.person_id, []);
     byPerson.get(e.person_id).push(e);
   }
   const legs = [];
   for (const [pid, list] of byPerson) {
-    const placed = list.slice().sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999) || (a.month ?? 0) - (b.month ?? 0));
+    const placed = list.slice().sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)
+      || (STAGE[a.kind] ?? 2) - (STAGE[b.kind] ?? 2)
+      || (a.month ?? 0) - (b.month ?? 0));
     for (let i = 1; i < placed.length; i++) {
       const a = placed[i - 1], b = placed[i];
       if (a.place_id === b.place_id) continue;
+      const originLine = a.kind === "origin" || b.kind === "origin" || a.level === "country" || b.level === "country";
       legs.push({
         person_id: pid, from: a, to: b,
-        unconfirmed: a.status !== "confirmed" || b.status !== "confirmed",
+        unconfirmed: originLine || a.status !== "confirmed" || b.status !== "confirmed",
+        originLine,
         color: lineColor(archive, pid),
       });
     }
@@ -374,11 +405,51 @@ document.documentElement.classList.add("js");
 const svg=document.getElementById("fam-map");if(!svg)return;
 const cam=document.getElementById("fam-cam");
 let k=1,x=0,y=0;
-const apply=()=>cam.setAttribute("transform","translate("+x+" "+y+") scale("+k+")");
+const pinHost=document.getElementById("fam-pins");
+const pinData=JSON.parse((document.getElementById("fam-pin-data")||{}).textContent||"[]");
+const drawPins=()=>{
+  if(!pinHost)return;
+  const px=24/k, used=pinData.map(()=>false), groups=[];
+  for(let i=0;i<pinData.length;i++){
+    if(used[i])continue;
+    const g=[pinData[i]]; used[i]=true;
+    for(let j=i+1;j<pinData.length;j++){
+      if(used[j])continue;
+      const dx=pinData[i].x-pinData[j].x, dy=pinData[i].y-pinData[j].y;
+      if(dx*dx+dy*dy<=px*px){g.push(pinData[j]); used[j]=true;}
+    }
+    groups.push(g);
+  }
+  const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  pinHost.innerHTML=groups.map(g=>{
+    const x=g.reduce((s,p)=>s+p.x,0)/g.length, y=g.reduce((s,p)=>s+p.y,0)/g.length;
+    const n=g.reduce((s,p)=>s+p.n,0), unc=g.some(p=>p.unc);
+    if(g.length===1){
+      const p=g[0], label=safe(p.name)+": "+p.n+" event"+(p.n===1?"":"s");
+      return '<a class="pin'+(unc?" unc":"")+'" href="#place-'+safe(p.id)+'" data-pin tabindex="0" aria-label="'+label+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+Math.min(16,8+p.n)+'"/><text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'">'+p.n+'</text><title>'+label+'</title></a>';
+    }
+    const label=g.length+" places, "+n+" events";
+    return '<a class="cluster pin" href="#place-'+g[0].id+'" data-pin tabindex="0" aria-label="'+label+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="16"/><text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'">'+g.length+'</text><title>'+label+'</title></a>';
+  }).join("");
+};
+const apply=()=>{cam.setAttribute("transform","translate("+x+" "+y+") scale("+k+")"); drawPins();};
 const zoom=(f)=>{k=Math.min(8,Math.max(1,k*f));apply();};
+const decadeForm=document.querySelector(".decade-form");
+if(decadeForm){
+  const show=()=>{
+    const from=decadeForm.querySelector("[name=from]"), to=decadeForm.querySelector("[name=to]");
+    from.setAttribute("aria-valuetext", from.value);
+    to.setAttribute("aria-valuetext", to.value);
+    const read=document.getElementById("decade-read");
+    if(read) read.textContent="Years "+from.value+" to "+to.value;
+  };
+  decadeForm.addEventListener("input", show);
+  show();
+}
 document.getElementById("mz-in")?.addEventListener("click",()=>zoom(1.4));
 document.getElementById("mz-out")?.addEventListener("click",()=>zoom(1/1.4));
 document.getElementById("mz-fit")?.addEventListener("click",()=>{k=1;x=0;y=0;apply();});
+drawPins();
 let drag=null;
 svg.addEventListener("pointerdown",e=>{drag={x:e.clientX-x,y:e.clientY-y};svg.setPointerCapture(e.pointerId);});
 svg.addEventListener("pointermove",e=>{if(!drag)return;x=e.clientX-drag.x;y=e.clientY-drag.y;apply();});
@@ -407,7 +478,7 @@ export async function renderMap(db, params) {
     return { ...p, x, y };
   }).filter((p) => p.x >= -20 && p.x <= W + 20 && p.y >= -20 && p.y <= H + 20);
 
-  const legs = migrationLegs(archive, events).filter((leg) => filters.unconfirmed || !leg.unconfirmed);
+  const legs = migrationLegs(archive, events, filters).filter((leg) => filters.unconfirmed || !leg.unconfirmed);
   let legsSvg = "";
   for (const leg of legs) {
     const [x1, y1] = project(leg.from.lon, leg.from.lat, view, W, H);
@@ -448,8 +519,9 @@ export async function renderMap(db, params) {
   const yearsLink = `/family/timeline/${filterQuery({ ...filters, view: null })}`;
   const decades = decadesOf(events);
   const slider = decades.length
-    ? `<form class="tl-filters" method="get" action="/family/map/"><label>From decade <input type="range" name="from" min="${decades[0]}" max="${decades[decades.length - 1]}" step="10" value="${filters.from ?? decades[0]}"></label>`
-      + `<label>To decade <input type="range" name="to" min="${decades[0]}" max="${decades[decades.length - 1] + 9}" step="10" value="${filters.to ?? (decades[decades.length - 1] + 9)}"></label>`
+    ? `<form class="tl-filters decade-form" method="get" action="/family/map/"><p class="decade-read" id="decade-read">Years ${filters.from ?? decades[0]} to ${filters.to ?? (decades[decades.length - 1] + 9)}</p>`
+      + `<label>From decade <input type="range" name="from" min="${decades[0]}" max="${decades[decades.length - 1]}" step="10" value="${filters.from ?? decades[0]}" aria-valuetext="${filters.from ?? decades[0]}"></label>`
+      + `<label>To decade <input type="range" name="to" min="${decades[0]}" max="${decades[decades.length - 1] + 9}" step="10" value="${filters.to ?? (decades[decades.length - 1] + 9)}" aria-valuetext="${filters.to ?? (decades[decades.length - 1] + 9)}"></label>`
       + (filters.line ? `<input type="hidden" name="line" value="${esc(filters.line)}">` : "")
       + (filters.person ? `<input type="hidden" name="person" value="${esc(filters.person)}">` : "")
       + (filters.ancestors ? `<input type="hidden" name="ancestors" value="1">` : "")
@@ -482,12 +554,16 @@ export async function renderMap(db, params) {
     }
   }
 
+  const pinData = JSON.stringify(pins.map((p) => ({
+    id: p.place_id, name: p.name, x: p.x, y: p.y, n: p.events.length,
+    unc: p.events.some((e) => e.status !== "confirmed"),
+  }))).replace(/</g, "\\u003c");
   const mapBlock = !archive.places.length
     ? `<p class="muted">No places yet.</p>`
-    : `<div class="map-wrap"><svg id="fam-map" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="map-title map-desc">`
+    : `<div class="map-wrap"><svg id="fam-map" viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="map-title map-desc">`
       + `<title id="map-title">Family places</title><desc id="map-desc">Town and county pins from the approved place table. The list below names every place.</desc>`
       + `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>`
-      + `<g id="fam-cam">${landSvg(view, W, H)}${legsSvg}${pinsSvg}</g></svg>`
+      + `<g id="fam-cam">${landSvg(view, W, H)}${legsSvg}<g id="fam-pins">${pinsSvg}</g></g></svg>`
       + `<div class="map-tools"><button type="button" id="mz-in" aria-label="Zoom in">+</button>`
       + `<button type="button" id="mz-out" aria-label="Zoom out">−</button>`
       + `<button type="button" id="mz-fit" aria-label="Show the whole view">⤢</button></div></div>`;
@@ -502,6 +578,8 @@ export async function renderMap(db, params) {
     + mapBlock
     + `<section class="card" aria-labelledby="places-h"><div class="card-h"><h2 id="places-h">Places A–Z</h2></div><div class="card-b">${list}</div></section>`
     + `<p class="note">Map outlines: Natural Earth, public domain.</p>`;
-  const script = archive.places.length ? `<script>${MAP_JS}</script>` : "";
+  const script = archive.places.length
+    ? `<script type="application/json" id="fam-pin-data">${pinData}</script><script>${MAP_JS}</script>`
+    : "";
   return shell({ title: "Map", body, sub: `<a class="crumb" href="/family/">← The family tree</a>`, script });
 }

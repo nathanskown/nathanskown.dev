@@ -190,9 +190,29 @@ Only rows with `review_status` exactly `approved` are used. The place is `correc
 
 The import keeps an exclusion list, matched by person and event type. Barbara Gassman's death and burial places stay off. Emma Hoech's burial place is held out for now.
 
+State and country rows that were rejected only because they cannot be pins can still go on the timeline. Either add a `timeline_status` column to the review CSV and set it to `approved`, or pass a separate `--state-country` CSV with the same columns. The place must be in the places file at `state` or `country`. The timeline shows the name. The map does not pin it and does not draw a line to it. Origin is the exception: an origin line may start at a country point, and that line is dashed, marked Unconfirmed, and hidden until the Unconfirmed toggle is on.
+
+A country name is stored as level `country`, even if the places file said `county`. Obvious country names are normalised when the places file is loaded.
+
+A draft registration is stored as kind `registration` and shown as "Registered for the draft". It is not a residence.
+
+Each event keeps only the source that matches its kind, date or keywords. If nothing matches and the person's list is long, the event says "See the person's record". Funeral, informant and cause-of-death wording is still withheld.
+
+Optional overrides live in `event-overrides.csv` (never committed). The match key is `person_id` + `kind` + `event_key`. `event_key` is the source row id (`structured:<person>:<kind>:<date>:<spouse>` or `bio:<csv line>`), the event id, or the event's `date_text`. Leave `event_key` blank only when that person and kind match exactly one event. Columns:
+
+```
+person_id,kind,event_key,drop,year,date_text,new_kind,place_id,place_name,clear_place,status,note
+```
+
+`drop` removes the event. The other columns set the year or date, change the kind, set a place by id or name, clear the place, set Confirmed or Unconfirmed, or replace the note shown as the source. The dry run lists every override that was applied and every one that matched nothing.
+
+When a Confirmed birth or death has no place, and an Unconfirmed event of the same kind and a compatible year has a place, the import keeps one event: the place stays, and the label is Unconfirmed, so it stays hidden until the toggle is on. The dry run lists each of those merges.
+
+The SQL deletes every `life_events` row and every `bio_place_approvals` row, then inserts the current set. A re-import therefore removes events that were merged, dropped or given a new id. The dry run prints the event count after the import. It does not read the live database, so the count before is known only when the SQL is applied.
+
 ```sh
-python3 tools/family_import/family_timeline_import.py family-handoff --places places.csv --bio-places bio-places-review.csv --dry-run --out family-timeline-out
-# read the summary, then after the 0006 migration is applied:
+python3 tools/family_import/family_timeline_import.py family-handoff --places places.csv --bio-places bio-places-review.csv --overrides event-overrides.csv --state-country state-country.csv --dry-run --out family-timeline-out
+# read the summary, then after migrations 0006 and 0007 are applied:
 npx wrangler d1 execute family --remote --file family-timeline-out/import.sql
 ```
 
@@ -204,9 +224,9 @@ The Worker code can go live before this import. Until the migration and import r
 
 These steps need Cloudflare access to the account that holds D1 `family`: `npx wrangler login`, or a `CLOUDFLARE_API_TOKEN` with **D1 Edit**. The token stays in the terminal, never in the repo or in chat.
 
-1. `npx wrangler d1 migrations apply family --remote`
+1. `npx wrangler d1 migrations apply family --remote` (includes `0007_timeline_followup.sql` if it is not already applied)
 2. `python3 tools/family_import/convert_export.py <export folder> --out <handoff folder>`
-3. `python3 tools/family_import/family_timeline_import.py <handoff folder> --places <places.csv> --bio-places <bio-places-review.csv> --dry-run`
+3. `python3 tools/family_import/family_timeline_import.py <handoff folder> --places <places.csv> --bio-places <bio-places-review.csv> --overrides <event-overrides.csv> --state-country <state-country.csv> --dry-run`
 4. `npx wrangler d1 execute family --remote --file family-timeline-out/import.sql`
 
 ## Tests

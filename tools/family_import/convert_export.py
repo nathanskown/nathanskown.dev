@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from family_dates import iso_death, year_of  # noqa: E402
-from family_privacy import blank, format_source, strip_omitted  # noqa: E402
+from family_privacy import blank, format_source, relevant_source, strip_omitted  # noqa: E402
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 
@@ -64,16 +64,26 @@ def nested(raw, key):
     return v if isinstance(v, dict) else {}
 
 
-def event_source(obj, person):
+def event_source(obj, person, kind="", date_text=""):
     if isinstance(obj, dict):
         for k in ("source", "citation", "record"):
             v = obj.get(k)
-            text = format_source(v)
+            text = relevant_source(v, kind, date_text) if v else ""
             if text:
                 return text
             if v:
                 return "Source withheld"
-    return person_source(person)
+    raw = None
+    for k in ("source", "sources"):
+        if person.get(k):
+            raw = person.get(k)
+            break
+    text = relevant_source(raw, kind, date_text) if raw else ""
+    if text:
+        return text
+    if raw:
+        return "Source withheld"
+    return ""
 
 
 def split_name(full):
@@ -267,17 +277,17 @@ def convert_person(raw, file_id, living_ids, summary):
               date_text=birth.get("date") or raw.get("birth_date"),
               place=birth.get("place") or raw.get("birth_place"),
               label=birth.get("label") or raw.get("birth_label"),
-              source=event_source(birth, raw))
+              source=event_source(birth, raw, "birth", birth.get("date") or raw.get("birth_date")))
     add_event(events, summary, person_id=pid, kind="death",
               date_text=death.get("date") or raw.get("death_date_text") or raw.get("death_date"),
               place=death.get("place") or raw.get("death_place"),
               label=death.get("label") or raw.get("death_label"),
-              source=event_source(death, raw))
+              source=event_source(death, raw, "death", death.get("date") or raw.get("death_date")))
     add_event(events, summary, person_id=pid, kind="burial",
               date_text=burial.get("date"),
               place=burial.get("place") or raw.get("burial_place"),
               label=burial.get("label") or raw.get("burial_label"),
-              source=event_source(burial, raw))
+              source=event_source(burial, raw, "burial", burial.get("date")))
 
     for sp in raw.get("spouses") or []:
         if not isinstance(sp, dict):
@@ -290,7 +300,7 @@ def convert_person(raw, file_id, living_ids, summary):
                   date_text=sp.get("marriage_date") or sp.get("date"),
                   place=sp.get("marriage_place") or sp.get("place"),
                   label=sp.get("label") or sp.get("marriage_label"),
-                  source=event_source(sp, raw),
+                  source=event_source(sp, raw, "marriage", sp.get("marriage_date") or sp.get("date")),
                   spouse_id=sid if sid and ID_RE.match(sid) else None)
     return handoff, events
 

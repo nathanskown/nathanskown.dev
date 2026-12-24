@@ -2,7 +2,9 @@
 """Import timeline and map events into D1. Writes SQL; --dry-run needs no network.
 
     python3 tools/family_import/family_timeline_import.py family-handoff \\
-        --places places.csv --bio-places bio-places-review.csv --dry-run --out family-timeline-out
+        --places places.csv --bio-places bio-places-review.csv \\
+        --overrides event-overrides.csv --state-country state-country.csv \\
+        --dry-run --out family-timeline-out
 
 The places file columns are exactly: place_name,level,lat,lon
 The bio review file uses the researcher's header. Only review_status approved is imported.
@@ -24,13 +26,27 @@ sys.path.insert(0, str(HERE))
 from family_dates import parse_date  # noqa: E402
 from family_privacy import (  # noqa: E402
     blank, flagged_text, format_source, looks_ukrainian, place_excluded,
-    polish_display, refuse_place, scrub_source, strip_omitted,
+    polish_display, refuse_place, relevant_source, scrub_source, strip_omitted,
 )
 
 KINDS = {"birth", "marriage", "death", "burial", "immigration", "census",
-         "residence", "naturalization", "military", "origin"}
+         "residence", "naturalization", "military", "origin", "registration"}
 SINGLE_KINDS = {"birth", "death", "burial"}
-REPEATABLE_KINDS = {"residence", "census", "immigration", "military", "naturalization"}
+REPEATABLE_KINDS = {"residence", "census", "immigration", "military", "naturalization", "registration"}
+MERGE_PLACE_KINDS = {"birth", "death"}
+COUNTRY_NAMES = {
+    "switzerland", "ukraine", "poland", "germany", "russia", "canada", "mexico",
+    "ireland", "england", "scotland", "wales", "france", "italy", "austria",
+    "hungary", "romania", "sweden", "norway", "denmark", "netherlands", "belgium",
+    "spain", "portugal", "greece", "turkey", "china", "japan", "india",
+    "united states", "united states of america", "usa", "u.s.", "u.s.a.",
+    "great britain", "united kingdom", "uk", "czechoslovakia", "yugoslavia",
+    "prussia", "bavaria", "bohemia", "galicia", "western ukraine",
+}
+OVERRIDE_HEADER = [
+    "person_id", "kind", "event_key", "drop", "year", "date_text", "new_kind",
+    "place_id", "place_name", "clear_place", "status", "note",
+]
 LEVELS = {"town", "county", "state", "country"}
 BIO_HEADER = [
     "origin", "person_slug", "person_name", "context", "approx_year", "place_as_found",
@@ -51,6 +67,8 @@ CONTEXT_KIND = {
     "naturalization": "naturalization", "naturalized": "naturalization",
     "military": "military",
     "origin": "origin",
+    "registration": "registration", "draft": "registration",
+    "draft registration": "registration",
 }
 
 
@@ -140,8 +158,13 @@ def own_life_kind(row):
     return None
 
 
+def note_says_draft(row):
+    blob = f"{row.get('context') or ''} {note_text(row)} {row.get('source_snippet') or ''} {row.get('source_field') or ''}".lower()
+    return bool(re.search(r"\bdraft\b|selective service|registered for the draft|draft registration|draft card", blob))
+
+
 def note_says_residence(row):
-    if own_life_kind(row):
+    if own_life_kind(row) or note_says_draft(row):
         return False
     blob = note_text(row)
     return "census" in blob or "residence" in blob or "household" in blob
@@ -234,6 +257,7 @@ def load_places(path: Path):
             continue
         if not name or level not in LEVELS:
             continue
+        level = country_level(name, level)
         try:
             lat, lon = float(row.get("lat")), float(row.get("lon"))
         except (TypeError, ValueError):
@@ -253,16 +277,35 @@ def load_places(path: Path):
     return places, refused
 
 
-def source_or_withheld(raw, report, label):
+def country_level(name, level):
+    """A country name is stored as country, even if the places file said county."""
+    key = re.sub(r"\s+", " ", str(name or "").strip().lower())
+    head = key.split(",")[0].strip()
+    if key in COUNTRY_NAMES or head in COUNTRY_NAMES:
+        return "country"
+    return level
+
+
+def source_or_withheld(raw, report, label, kind="", date_text=""):
     flags = flagged_text(raw or "")
     if flags:
         report["flagged"].append(f"{label}: {', '.join(flags)}")
-    cleaned = format_source(raw) if not isinstance(raw, str) else scrub_source(raw)
+    cleaned = relevant_source(raw, kind, date_text) if kind else (
+        format_source(raw) if not isinstance(raw, str) else scrub_source(raw)
+    )
     if cleaned:
         return cleaned
     if str(raw or "").strip():
         return "Source withheld"
     return ""
+
+
+def source_row_id(rec):
+    if rec.get("source_row_id"):
+        return rec["source_row_id"]
+    if rec.get("origin") == "structured":
+        return f"structured:{rec['person_id']}:{rec['kind']}:{rec.get('date_text') or ''}:{rec.get('spouse_id') or ''}"
+    return rec.get("id") or ""
 
 
 def attach_place(place_text, places, report):
@@ -282,13 +325,16 @@ def attach_place(place_text, places, report):
     return hit["place_id"], hit["display_name"], hit
 
 
-def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
+def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True,
+        overrides_file=None, state_country_file=None):
     report = {
         "by_kind": Counter(), "by_status": Counter(),
         "mapped": 0, "unmatched": [], "living_skipped": [],
         "ignored": [], "flagged": [], "refused": [],
         "no_source": [], "unlabeled": [], "events": 0,
         "merged": 0, "unconfirmed_place_not_merged": 0, "year_conflicts": [], "held_out": [],
+        "place_merges": [], "overrides_applied": [], "overrides_unmatched": [],
+        "events_before": None, "events_after": 0,
     }
     events_path = handoff / "timeline" / "events.json"
     events = json.loads(events_path.read_text(encoding="utf-8")) if events_path.is_file() else []
@@ -322,10 +368,12 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
         kind = ev.get("kind")
         if kind not in KINDS:
             continue
-        source = source_or_withheld(ev.get("source") or "", report, f"{pid} {kind}")
+        source = source_or_withheld(ev.get("source") or "", report, f"{pid} {kind}", kind, ev.get("date_text") or "")
         if not source:
             report["no_source"].append(f"{pid} {kind}")
             continue
+        if kind != "registration" and re.search(r"\bdraft\b|selective service|draft card", str(ev.get("source") or ""), re.I):
+            kind = "registration"
         status = str(ev.get("label") or ev.get("status") or "").strip().lower()
         if status not in ("confirmed", "unconfirmed"):
             status = "unconfirmed"
@@ -338,7 +386,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
         # place only from an approved structured-field review row.
         if raw_place and refuse_place(raw_place):
             report["refused"].append((raw_place, refuse_place(raw_place)))
-        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place)):
+        if kind == "origin":
             status = "unconfirmed"
         keep({
             "id": event_id(pid, kind, date_text, raw_place or "", spouse or "", "structured"),
@@ -346,6 +394,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             "date_text": date_text, "year": parsed["year"], "month": parsed["month"], "day": parsed["day"],
             "precision": parsed["precision"], "place_id": None, "place_label": None,
             "origin": "structured", "status": status, "source": source, "raw_place": raw_place,
+            "source_row_id": f"structured:{pid}:{kind}:{date_text or ''}:{spouse or ''}",
         })
 
     if bio_file:
@@ -375,7 +424,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
                 label = str(row.get("review_label") or "").strip().lower()
                 if label in ("confirmed", "unconfirmed"):
                     target["status"] = label
-                if target["kind"] == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(place_label)):
+                if target["kind"] == "origin":
                     target["status"] = "unconfirmed"
                     if mapped:
                         mapped["level"] = "country"
@@ -395,11 +444,13 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             if person.get("is_living") is True:
                 report["living_skipped"].append(pid)
                 continue
-            kind = own_life_kind(row) or ("residence" if note_says_residence(row) else kind_of(row.get("context")))
+            kind = "registration" if note_says_draft(row) else (
+                own_life_kind(row) or ("residence" if note_says_residence(row) else kind_of(row.get("context")))
+            )
             if kind not in KINDS:
                 report["ignored"].append(f"bio:{i} context={row.get('context')!r}")
                 continue
-            source = source_or_withheld(row.get("source_snippet") or "", report, f"{pid} {kind} bio")
+            source = source_or_withheld(row.get("source_snippet") or "", report, f"{pid} {kind} bio", kind, row.get("approx_year") or "")
             if not source:
                 report["no_source"].append(f"{pid} {kind} bio")
                 continue
@@ -458,7 +509,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             if place_excluded(pid, kind, raw_place, place_label or "", person):
                 place_id, place_label, mapped = None, None, None
             origin = origin_of(row.get("origin"))
-            if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(place_label)):
+            if kind == "origin":
                 status = "unconfirmed"
                 if mapped:
                     mapped["level"] = "country"
@@ -469,10 +520,13 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
                 "precision": parsed["precision"] if parsed["year"] else "unknown",
                 "place_id": place_id, "place_label": place_label,
                 "origin": origin, "status": status, "source": source, "raw_place": raw_place,
+                "source_row_id": f"bio:{i}",
             }
             keep(rec)
             if origin == "bio_reviewed":
                 approvals.append(rec)
+
+    import_state_country(bio_file, state_country_file, people, places, kept, approvals, report, keep)
 
     for item in pending_unconfirmed:
         pid, kind, raw_place = item["pid"], item["kind"], item["raw_place"]
@@ -486,6 +540,19 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             same = (confirmed.get("place_label") or "").strip().lower() == (place_label or raw_place or "").strip().lower()
             if same or (confirmed.get("place_id") and confirmed.get("place_id") == place_id):
                 continue
+        elif kind in MERGE_PLACE_KINDS and place_id:
+            # One event: the Confirmed birth or death had no place, so it keeps
+            # the Unconfirmed place and the Unconfirmed label.
+            if place_excluded(pid, kind, raw_place, place_label or "", person):
+                continue
+            confirmed["place_id"] = place_id
+            confirmed["place_label"] = place_label
+            confirmed["status"] = "unconfirmed"
+            report["place_merges"].append(
+                f"{pid} {kind}: kept {confirmed['place_label']} as Unconfirmed"
+            )
+            report["merged"] += 1
+            continue
         report["unconfirmed_place_not_merged"] += 1
         if not place_id:
             report["held_out"].append(f"{pid} {kind}: {raw_place or 'no place'} not in the places file")
@@ -498,11 +565,26 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             "precision": confirmed.get("precision") or "unknown",
             "place_id": place_id, "place_label": place_label,
             "origin": "bio_reviewed", "status": "unconfirmed", "source": item["source"], "raw_place": raw_place,
+            "source_row_id": f"unconfirmed:{pid}:{kind}:{raw_place or ''}",
         }
         keep(rec)
         approvals.append(rec)
 
-    sql = []
+    for rec in kept:
+        if rec["kind"] == "origin":
+            rec["status"] = "unconfirmed"
+            if rec.get("place_id"):
+                hit = next((p for p in places.values() if p["place_id"] == rec["place_id"]), None)
+                if hit:
+                    hit["level"] = "country"
+
+    apply_overrides(overrides_file, kept, places, report)
+    approvals = [rec for rec in kept if rec.get("origin") == "bio_reviewed"]
+
+    sql = [
+        "DELETE FROM bio_place_approvals;",
+        "DELETE FROM life_events;",
+    ]
     for p in places.values():
         sql.append(
             "INSERT INTO places (place_id, display_name, level, region, country, lat, lon, approved) VALUES "
@@ -540,7 +622,176 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
     report["by_kind"] = Counter(rec["kind"] for rec in kept)
     report["by_status"] = Counter(rec["status"] for rec in kept)
     report["events"] = len(kept)
+    report["events_after"] = len(kept)
+    report["source_rows"] = [
+        f"{rec['person_id']} {rec['kind']} {source_row_id(rec)} id={rec['id']}" for rec in kept
+    ]
     return report
+
+
+def place_is_broad(raw_place, places):
+    hit = places.get(strip_omitted(raw_place or ""))
+    return bool(hit and hit["level"] in ("state", "country"))
+
+
+def import_state_country(bio_file, state_country_file, people, places, kept, approvals, report, keep):
+    """Import approved state- or country-only rows as timeline text, never as pins."""
+    batches = []
+    if bio_file:
+        header, rows = read_csv(bio_file)
+        batches.append(("bio", rows))
+    if state_country_file:
+        header, rows = read_csv(state_country_file)
+        batches.append(("state", rows))
+    for label, rows in batches:
+        for i, row in enumerate(rows, start=2):
+            review = (row.get("review_status") or "").strip().lower()
+            timeline = (row.get("timeline_status") or row.get("state_country") or "").strip().lower()
+            if label == "bio":
+                approved_here = timeline == "approved" and review != "approved"
+            else:
+                approved_here = review != "rejected" or timeline == "approved"
+            if not approved_here:
+                continue
+            # Ordinary approved town rows are already imported by the main loop.
+            if label == "bio" and review == "approved":
+                continue
+            raw_place = reviewed_place(row) or (row.get("place_name") or "").strip()
+            if not place_is_broad(raw_place, places):
+                if label == "state" or timeline == "approved":
+                    report["held_out"].append(f"{row.get('person_slug')} state/country: {raw_place or 'no place'} is not a state or country in the places file")
+                continue
+            pid = (row.get("person_slug") or row.get("person_id") or "").strip()
+            person = people.get(pid) or {}
+            if not pid or person.get("is_living") is True:
+                if person.get("is_living") is True:
+                    report["living_skipped"].append(pid)
+                continue
+            kind = "registration" if note_says_draft(row) else (
+                own_life_kind(row) or ("residence" if note_says_residence(row) else kind_of(row.get("context")))
+            )
+            if kind not in KINDS:
+                continue
+            source = source_or_withheld(row.get("source_snippet") or row.get("source") or "", report, f"{pid} {kind} state", kind, row.get("approx_year") or "")
+            if not source:
+                report["no_source"].append(f"{pid} {kind} state")
+                continue
+            year, year_text = row_year(row)
+            parsed = parse_date(year_text)
+            place_id, place_label, mapped = attach_place(raw_place, places, report)
+            if place_excluded(pid, kind, raw_place, place_label or "", person):
+                place_id, place_label = None, None
+            status = label_of(row.get("review_label") or row.get("status"))
+            if kind == "origin":
+                status = "unconfirmed"
+            # A matching structured event with no place takes this timeline place.
+            target = find_merge_target(kept, pid, kind, year, raw_place)
+            if target is not None and not place_key(target):
+                if target["status"] == "confirmed" and status == "unconfirmed" and kind in MERGE_PLACE_KINDS:
+                    pending_note = f"{pid} {kind}"
+                    target["place_id"] = place_id
+                    target["place_label"] = place_label
+                    target["status"] = "unconfirmed"
+                    report["place_merges"].append(f"{pending_note}: kept {place_label} as Unconfirmed")
+                elif not (target["status"] == "confirmed" and status == "unconfirmed"):
+                    target["place_id"] = place_id
+                    target["place_label"] = place_label
+                    report["merged"] += 1
+                continue
+            if target is not None and place_key(target) == (place_label or ""):
+                continue
+            rec = {
+                "id": event_id(pid, kind, year_text, raw_place or "", "", "bio_reviewed"),
+                "person_id": pid, "spouse_id": None, "kind": kind,
+                "date_text": year_text, "year": parsed["year"], "month": parsed["month"], "day": parsed["day"],
+                "precision": parsed["precision"] if parsed["year"] else "unknown",
+                "place_id": place_id, "place_label": place_label,
+                "origin": "bio_reviewed", "status": status, "source": source, "raw_place": raw_place,
+                "source_row_id": f"{label}:{i}",
+            }
+            keep(rec)
+            approvals.append(rec)
+
+
+def apply_overrides(path, kept, places, report):
+    if not path:
+        return
+    header, rows = read_csv(path)
+    if header and "person_id" not in header:
+        raise SystemExit("overrides CSV needs a person_id column")
+    for i, row in enumerate(rows, start=2):
+        pid = (row.get("person_id") or "").strip()
+        kind = (row.get("kind") or "").strip().lower()
+        key = (row.get("event_key") or "").strip()
+        matches = []
+        for rec in kept:
+            if rec["person_id"] != pid:
+                continue
+            if kind and rec["kind"] != kind:
+                continue
+            if key and key not in (source_row_id(rec), rec["id"], rec.get("date_text") or ""):
+                continue
+            matches.append(rec)
+        if not pid or not matches:
+            report["overrides_unmatched"].append(f"overrides:{i} {pid or '?'} {kind or '?'} {key or '?'}")
+            continue
+        if len(matches) > 1 and not key:
+            report["overrides_unmatched"].append(f"overrides:{i} matched {len(matches)} events; add event_key")
+            continue
+        rec = matches[0]
+        drop = (row.get("drop") or "").strip().lower() in ("1", "yes", "true", "drop")
+        if drop:
+            kept.remove(rec)
+            report["overrides_applied"].append(f"overrides:{i} dropped {pid} {rec['kind']} {source_row_id(rec)}")
+            continue
+        changed = []
+        if (row.get("date_text") or "").strip():
+            rec["date_text"] = row["date_text"].strip()
+            parsed = parse_date(rec["date_text"])
+            rec["year"], rec["month"], rec["day"] = parsed["year"], parsed["month"], parsed["day"]
+            rec["precision"] = parsed["precision"]
+            changed.append("date")
+        if (row.get("year") or "").strip():
+            rec["year"] = int(row["year"])
+            if not rec.get("date_text"):
+                rec["date_text"] = str(rec["year"])
+            changed.append("year")
+        new_kind = (row.get("new_kind") or "").strip().lower()
+        if new_kind:
+            if new_kind not in KINDS:
+                report["overrides_unmatched"].append(f"overrides:{i} unknown kind {new_kind}")
+                continue
+            rec["kind"] = new_kind
+            changed.append("kind")
+        if (row.get("clear_place") or "").strip().lower() in ("1", "yes", "true"):
+            rec["place_id"] = None
+            rec["place_label"] = None
+            changed.append("cleared place")
+        elif (row.get("place_id") or "").strip() or (row.get("place_name") or "").strip():
+            want_id = (row.get("place_id") or "").strip()
+            want_name = (row.get("place_name") or "").strip()
+            hit = None
+            if want_id:
+                hit = next((p for p in places.values() if p["place_id"] == want_id), None)
+            if hit is None and want_name:
+                place_id, place_label, hit = attach_place(want_name, places, report)
+                rec["place_id"], rec["place_label"] = place_id, place_label
+            elif hit:
+                rec["place_id"], rec["place_label"] = hit["place_id"], hit["display_name"]
+            changed.append("place")
+        status = (row.get("status") or "").strip().lower()
+        if status in ("confirmed", "unconfirmed"):
+            rec["status"] = status
+            changed.append("status")
+        if (row.get("note") or "").strip():
+            note = source_or_withheld(row["note"], report, f"overrides:{i}", rec["kind"], rec.get("date_text") or "")
+            rec["source"] = note or "Source withheld"
+            changed.append("note")
+        if rec["kind"] == "origin":
+            rec["status"] = "unconfirmed"
+        report["overrides_applied"].append(
+            f"overrides:{i} {pid} {rec['kind']} {source_row_id(rec)}: {', '.join(changed) or 'no field changed'}"
+        )
 
 
 def brickie_person(person):
@@ -578,6 +829,17 @@ def print_report(r, out=sys.stdout):
     print(f"Held out: {len(r['held_out'])}", file=out)
     for x in r["held_out"]:
         print(f"  - {x}", file=out)
+    print(f"Place merges into one Unconfirmed event: {len(r['place_merges'])}", file=out)
+    for x in r["place_merges"]:
+        print(f"  - {x}", file=out)
+    print(f"Overrides applied: {len(r['overrides_applied'])}", file=out)
+    for x in r["overrides_applied"]:
+        print(f"  - {x}", file=out)
+    print(f"Overrides that matched nothing: {len(r['overrides_unmatched'])}", file=out)
+    for x in r["overrides_unmatched"]:
+        print(f"  - {x}", file=out)
+    print("Life events before: not read on a dry run; the SQL deletes every life_events row first", file=out)
+    print(f"Life events after: {r['events_after']}", file=out)
     print(f"SQL: {r['sql']}", file=out)
 
 
@@ -586,10 +848,13 @@ def main(argv=None):
     ap.add_argument("handoff", type=Path)
     ap.add_argument("--places", type=Path, required=True, help="places CSV: place_name,level,lat,lon (never committed)")
     ap.add_argument("--bio-places", type=Path, help="bio-places-review.csv (approved rows only; never committed)")
+    ap.add_argument("--overrides", type=Path, help="event-overrides.csv (never committed)")
+    ap.add_argument("--state-country", type=Path, help="approved state/country timeline rows (never committed)")
     ap.add_argument("--out", type=Path, default=Path("family-timeline-out"))
     ap.add_argument("--dry-run", action="store_true", help="write SQL and print counts; do not talk to D1")
     a = ap.parse_args(argv)
-    report = run(a.handoff, a.places, a.bio_places, a.out, dry_run=True)
+    report = run(a.handoff, a.places, a.bio_places, a.out, dry_run=True,
+                 overrides_file=a.overrides, state_country_file=a.state_country)
     print_report(report)
     return 0
 

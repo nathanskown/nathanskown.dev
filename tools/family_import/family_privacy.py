@@ -102,6 +102,71 @@ def scrub_source(text):
     return s
 
 
+SOURCE_WORDS = {
+    "birth": ("birth", "born", "baptis", "christen"),
+    "death": ("death", "died", "dying"),
+    "burial": ("burial", "buried", "cemetery", "interment", "grave"),
+    "marriage": ("marriage", "married", "wedding"),
+    "census": ("census",),
+    "residence": ("resid", "lived", "directory", "household"),
+    "immigration": ("immigr", "arriv", "passenger", "naturaliz"),
+    "military": ("military", "enlist", "service", "army", "navy"),
+    "registration": ("draft", "registration", "selective service"),
+    "naturalization": ("natural", "citizen"),
+    "origin": ("origin", "ukrain", "family"),
+}
+
+
+def source_bits(value):
+    """Split a source value into separate citations."""
+    if value is None:
+        return []
+    if isinstance(value, list):
+        bits = []
+        for item in value:
+            bits.extend(source_bits(item))
+        return bits
+    if isinstance(value, dict):
+        text = format_source(value)
+        return [text] if text else []
+    text = str(value)
+    parts = re.split(r"\s*;\s*|\n+", text)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def relevant_source(value, kind, date_text=""):
+    """Keep the citation that matches this event. A long unmatched list becomes a short fallback."""
+    bits = source_bits(value)
+    cleaned = []
+    withheld = False
+    for bit in bits:
+        text = format_source(bit) if not isinstance(bit, str) else scrub_source(bit)
+        if text:
+            cleaned.append(text)
+        elif str(bit).strip():
+            withheld = True
+    if not cleaned:
+        return "Source withheld" if withheld or str(value or "").strip() else ""
+    year = ""
+    m = re.search(r"\b(1[0-9]{3}|20[0-9]{2})\b", str(date_text or ""))
+    if m:
+        year = m.group(1)
+    words = SOURCE_WORDS.get(kind, ())
+    matched = []
+    for text in cleaned:
+        low = text.lower()
+        kind_hit = any(w in low for w in words)
+        year_hit = bool(year) and year in text
+        if kind_hit or (year_hit and kind in ("census", "residence", "registration")):
+            matched.append(text)
+    if matched:
+        return "; ".join(matched)
+    joined = "; ".join(cleaned)
+    if len(cleaned) == 1 and len(joined) <= 180:
+        return joined
+    return "See the person's record"
+
+
 def format_source(value):
     """Turn a source string, list or dict into display text. Uses a dict's title, not str(dict)."""
     if value is None:
