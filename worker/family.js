@@ -13,6 +13,7 @@
 
 import { rateKey } from "./guard.js";
 import { renderLogin, renderHome, renderPerson, renderItem, renderPeople, renderNotFound, renderLogout, namesJson } from "./family-pages.js";
+import { renderTimeline, renderMap } from "./family-timeline.js";
 
 export const COOKIE = "nskn_family";
 export const SESSION_DAYS = 90;
@@ -281,6 +282,10 @@ async function handlePages(request, env, url) {
   if (p === "/family") return new Response(null, { status: 301, headers: { location: "/family/" } });
   if (p === "/family/") return html(await renderHome(db, url.searchParams.get("q") || "", url.searchParams.get("line") || "", url.searchParams.get("focus") || ""));
   if (p === "/family/people" || p === "/family/people/") return html(await renderPeople(db));
+  if (p === "/family/timeline") return new Response(null, { status: 301, headers: { location: "/family/timeline/" + url.search } });
+  if (p === "/family/timeline/") return html(await renderTimeline(db, url.searchParams));
+  if (p === "/family/map") return new Response(null, { status: 301, headers: { location: "/family/map/" + url.search } });
+  if (p === "/family/map/") return html(await renderMap(db, url.searchParams));
   if (p === "/family/names.json") return new Response(await namesJson(db), { headers: { "content-type": "application/json; charset=utf-8" } });
   let m = /^\/family\/p\/([a-z0-9][a-z0-9-]{1,63})\/?$/.exec(p);
   if (m) {

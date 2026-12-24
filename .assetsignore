@@ -42,6 +42,11 @@ data/sports/model/_sched_*
 # private family archive: never served as a file, even from a local deploy
 family-handoff
 family-import-out
+family-timeline-out
+site-export
+bio-places-review.csv
+places.csv
+places-approved.csv
 .dev.vars
 # Dingers Career notes for builders
 wip/dingers/CAREER_HANDOFF.md

@@ -25,6 +25,7 @@ register("data:text/javascript," + encodeURIComponent(`
 globalThis.HTMLRewriter ??= class { on() { return this; } transform(r) { return r; } };
 
 const fam = await import("../family.js");
+const timeline = await import("../family-timeline.js");
 const pages = await import("../family-pages.js");
 const site = (await import("../index.js")).default;
 
@@ -114,6 +115,7 @@ const PROTECTED = [
   "/family/i/ffffffffffffffff", "/family/anything/else", "/family/logoutx", "/family-media", "/family-media/",
   "/family-media/items/0123456789abcdef/original.jpg", "/family-media/items/0123456789abcdef/thumb.webp",
   "/family-media/../family/", "/family/p/ada-example/",
+  "/family/timeline/", "/family/timeline/?unconfirmed=1", "/family/map/", "/family/map/?view=eu",
 ];
 
 function assertFamilyHeaders(resp, path) {
@@ -193,6 +195,7 @@ test("the login page is the only thing served without a session, and it is marke
   assert.match(page, /type="password"/);
   assert.match(page, /noindex/);
   assert.ok(!/Ada|Example branch/.test(page));
+  assert.ok(!/Timeline|\/family\/map/.test(page), "login page has no Timeline or Map link");
 });
 
 test("a wrong password is refused and gives no cookie; the right one logs in", async () => {
@@ -657,3 +660,169 @@ test("research-process sentences fold under the entry word for word; the story k
   assert.deepEqual(r.notes, ["The 1901 register has now been read."]);
   assert.deepEqual(splitNotes("Short. This pass found nothing.").notes, [], "too little would be left, so nothing moves");
 });
+
+/* ---------- timeline and map (fake data only) ---------- */
+
+function seedTimeline(db) {
+  db.raw.exec(`
+    INSERT INTO places VALUES ('faketown', 'Faketown, Illinois, United States', 'town', 'Illinois', 'United States', 40.1, -89.2, 1);
+    INSERT INTO places VALUES ('adel-fake', 'Adelnau (now Odolanow), Greater Poland, Poland', 'town', 'Greater Poland', 'Poland', 51.57, 17.67, 1);
+    INSERT INTO places VALUES ('hidden-town', 'Hidden Town', 'town', NULL, NULL, 10, 10, 0);
+    INSERT INTO places VALUES ('nd-fake', 'North Dakota, United States', 'state', 'North Dakota', 'United States', 47.5, -100.5, 1);
+    INSERT INTO places VALUES ('ua-fake', 'Ukraine', 'country', NULL, 'Ukraine', 49.0, 32.0, 1);
+    INSERT INTO places VALUES ('pin-oak-fake', 'Pin Oak', 'town', NULL, NULL, 38.0, -90.0, 1);
+    INSERT INTO life_events VALUES ('e-ada-birth', 'ada-example', NULL, 'birth', '2 March 1901', 1901, 3, 2, 'day', 'faketown', 'structured', 'confirmed', 'Made-up birth record', NULL);
+    INSERT INTO life_events VALUES ('e-ada-death', 'ada-example', NULL, 'death', 'about 1980', 1980, NULL, NULL, 'about', 'adel-fake', 'structured', 'unconfirmed', 'Made-up death record', NULL);
+    INSERT INTO life_events VALUES ('e-bob-birth', 'bob-sample', NULL, 'birth', '1899', 1899, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up census', NULL);
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at)
+      VALUES ('barbara-gassman', 'Barbara', 'Gassman', NULL, 1900, '1964', 0, 'Gassman', NULL, 'confirmed', 'Made-up test record', 'x');
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at)
+      VALUES ('brick-one', 'Ira', 'Brickie', NULL, 1870, '1940', 0, 'Brickie', NULL, 'confirmed', 'Made-up test record', 'x');
+    INSERT INTO life_events VALUES ('e-brick-origin', 'brick-one', NULL, 'origin', 'about 1870', 1870, NULL, NULL, 'about', 'ua-fake', 'structured', 'unconfirmed', 'Family memory', NULL);
+    INSERT INTO life_events VALUES ('e-brick-death', 'brick-one', NULL, 'death', '1940', 1940, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up death record', NULL);
+    INSERT INTO life_events VALUES ('e-bob-state', 'bob-sample', NULL, 'residence', '1905', 1905, NULL, NULL, 'year', 'nd-fake', 'structured', 'confirmed', 'Made-up state record', NULL);
+    INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at)
+      VALUES ('emma-hoech', 'Emma', 'Hoech', NULL, 1880, '1950', 0, 'Hoech', NULL, 'confirmed', 'Made-up test record', 'x');
+    INSERT INTO life_events VALUES ('e-emma-burial', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up burial record', NULL);
+    INSERT INTO life_events VALUES ('e-barb-birth', 'barbara-gassman', NULL, 'birth', '1900', 1900, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up birth record', NULL);
+    INSERT INTO life_events VALUES ('e-barb-death', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up death record', NULL);
+  `);
+}
+
+test("St. before a capitalized name is Saint, and a real street is still scrubbed", () => {
+  assert.equal(timeline.scrubShown("buried at St. Louis"), "buried at St. Louis");
+  assert.equal(timeline.scrubShown("buried at St. Mary Cemetery"), "buried at St. Mary Cemetery");
+  assert.ok(!/Oak St/.test(timeline.scrubShown("Lived on Oak St. for years")));
+  assert.ok(!/12 Oak Street/.test(timeline.scrubShown("12 Oak Street, Othertown")));
+});
+
+test("timeline and map stay locked, keep family headers, and leak no event data", async () => {
+  const env = makeEnv();
+  seedTimeline(env.FAMILY_DB);
+  for (const path of ["/family/timeline/", "/family/map/", "/family/timeline/?unconfirmed=1"]) {
+    const r = await call(env, path);
+    assert.equal(r.status, 303, path);
+    assert.match(r.headers.get("location"), /^\/family\/login\?next=/);
+    assertFamilyHeaders(r, path);
+    const text = await r.text();
+    assert.ok(!/Faketown|Adelnau|Ada Example|life_events/.test(text), path);
+  }
+  const missing = await call(env, "/family/timeline/nope");
+  assert.equal(missing.status, 303);
+  assertFamilyHeaders(missing);
+  const cookie = cookieFrom(await login(env));
+  const post = await call(env, "/family/timeline/", { method: "POST", cookie });
+  assert.equal(post.status, 405);
+  assertFamilyHeaders(post);
+  const nf = await call(env, "/family/timeline/extra", { cookie });
+  assert.equal(nf.status, 404);
+  assertFamilyHeaders(nf);
+});
+
+test("D1 refuses living people, unapproved places, bio rows without approval, and Barbara Gassman death places", () => {
+  const db = fakeD1().raw;
+  db.exec(`INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at)
+    VALUES ('liv-one', 'Liv', NULL, NULL, 1985, NULL, 1, 'Example', NULL, 'confirmed', 'fake', 'x'),
+           ('old-one', 'Old', NULL, NULL, 1885, '1950', 0, 'Example', NULL, 'confirmed', 'fake', 'x'),
+           ('barbara-gassman', 'Barbara', 'Gassman', NULL, 1900, '1964', 0, 'Gassman', NULL, 'confirmed', 'fake', 'x'),
+           ('emma-hoech', 'Emma', 'Hoech', NULL, 1880, '1950', 0, 'Hoech', NULL, 'confirmed', 'fake', 'x');
+    INSERT INTO places VALUES ('faketown', 'Faketown', 'town', NULL, NULL, 40.1, -89.2, 1);
+    INSERT INTO places VALUES ('pin-oak-fake', 'Pin Oak', 'town', NULL, NULL, 38.0, -90.0, 1);
+    INSERT INTO places VALUES ('adams-fake', 'Adams County', 'county', NULL, NULL, 39.9, -91.4, 1);
+    INSERT INTO places VALUES ('nope', 'Nope', 'town', NULL, NULL, 1, 1, 0);`);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x1', 'liv-one', NULL, 'birth', '1985', 1985, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake', NULL)`), /living/);
+  db.exec(`INSERT INTO life_events VALUES ('x2', 'old-one', NULL, 'birth', '1885', 1885, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'fake', NULL)`);
+  assert.throws(() => db.exec(`UPDATE persons SET is_living = 1, death_date = NULL WHERE id = 'old-one'`), /living/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x3', 'old-one', 'liv-one', 'marriage', '1910', 1910, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake', NULL)`), /living/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x4', 'old-one', NULL, 'death', '1950', 1950, NULL, NULL, 'year', 'nope', 'structured', 'confirmed', 'fake', NULL)`), /not approved/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x5', 'old-one', NULL, 'census', '1910', 1910, NULL, NULL, 'year', 'faketown', 'bio_reviewed', 'confirmed', 'fake', NULL)`), /not approved/);
+  db.exec(`INSERT INTO bio_place_approvals VALUES ('ap1', 'old-one', 'census', '1910', 'Faketown', 'approved', 'fake')`);
+  db.exec(`INSERT INTO life_events VALUES ('x5', 'old-one', NULL, 'census', '1910', 1910, NULL, NULL, 'year', 'faketown', 'bio_reviewed', 'confirmed', 'fake', NULL)`);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x6', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'fake', NULL)`), /barbara-gassman/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x7', 'barbara-gassman', NULL, 'burial', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake', 'Adams County')`), /barbara-gassman/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x8', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', 'adams-fake', 'structured', 'confirmed', 'fake', 'Adams County')`), /emma-hoech/);
+  assert.throws(() => db.exec(`INSERT INTO places VALUES ('bad', 'Bad', 'street', NULL, NULL, 0, 0, 1)`));
+});
+
+test("timeline and map: confirmed by default, unconfirmed marked, same filters, header links, list fallback", async () => {
+  const env = makeEnv();
+  seedTimeline(env.FAMILY_DB);
+  const cookie = cookieFrom(await login(env));
+  const home = await (await call(env, "/family/", { cookie })).text();
+  assert.match(home, /href="\/family\/timeline\/"/);
+  assert.match(home, /href="\/family\/map\/"/);
+  assert.match(home, /<details class="menu">[\s\S]*Timeline[\s\S]*Map/);
+
+  const tl = await (await call(env, "/family/timeline/", { cookie })).text();
+  assert.match(tl, /<h1>Timeline<\/h1>/);
+  assert.match(tl, /Ada Example \(Testperson\)/);
+  assert.match(tl, /Faketown, Illinois, United States/);
+  assert.match(tl, /2 March 1901/);
+  assert.ok(!/about 1980/.test(tl), "unconfirmed death hidden by default");
+  assert.ok(!/Cy Testperson/.test(tl), "living people never appear");
+  assert.ok(!/informant|cause of death|funeral home|mortuary|undertaker/i.test(tl));
+  assert.match(tl, /Show unconfirmed events/);
+  assert.match(tl, /href="\/family\/timeline\/\?unconfirmed=1"/);
+
+  const tlU = await (await call(env, "/family/timeline/?unconfirmed=1&from=1900", { cookie })).text();
+  assert.match(tlU, /about 1980/);
+  assert.match(tlU, /Unconfirmed/);
+  assert.match(tlU, /class="tl-item unc"/);
+  assert.match(tlU, /Hide unconfirmed events/);
+  assert.match(tlU, /href="\/family\/timeline\/\?from=1900"/, "the toggle keeps the other filters");
+  assert.match(tlU, /name="unconfirmed" value="1"/);
+  assert.match(tlU, /Adelnau \(now Odolanow\)/);
+
+  const map = await (await call(env, "/family/map/", { cookie })).text();
+  assert.match(map, /role="img"/);
+  assert.match(map, /Places A–Z/);
+  assert.match(map, /Faketown, Illinois, United States/);
+  assert.match(map, /See these years on the timeline/);
+  assert.ok(!/about 1980/.test(map));
+  assert.ok(!/Hidden Town/.test(map));
+  assert.match(map, /Natural Earth/);
+  assert.ok(!/aria-label="North Dakota/.test(map), "state-level places are not pins");
+  assert.ok(!/aria-label="Ukraine/.test(map), "the Brickie origin is never a pin");
+  const tlState = await (await call(env, "/family/timeline/", { cookie })).text();
+  assert.match(tlState, /North Dakota, United States/, "state-level events stay on the timeline");
+  const emma = await (await call(env, "/family/timeline/?person=emma-hoech", { cookie })).text();
+  assert.match(emma, /1950 · Buried/);
+  assert.ok(!/Pin Oak|Adams County/.test(emma), "Emma Hoech's burial place is held out");
+  const mapFiltered = await (await call(env, "/family/map/?type=birth&ancestors=1&person=ada-example", { cookie })).text();
+  assert.match(mapFiltered, /name="type" value="birth"/);
+  assert.match(mapFiltered, /name="ancestors" value="1"/);
+
+  const mapU = await (await call(env, "/family/map/?unconfirmed=1", { cookie })).text();
+  assert.match(mapU, /Unconfirmed/);
+  assert.match(mapU, /Adelnau \(now Odolanow\)/);
+
+  const brick = await (await call(env, "/family/timeline/", { cookie })).text();
+  assert.ok(!/Family memory/.test(brick), "Brickie origin stays hidden by default");
+  const brickU = await (await call(env, "/family/timeline/?unconfirmed=1&person=brick-one", { cookie })).text();
+  assert.match(brickU, /Origin/);
+  assert.match(brickU, /Unconfirmed/);
+  const brickMap = await (await call(env, "/family/map/?unconfirmed=1&person=brick-one", { cookie })).text();
+  assert.ok(!/aria-label="Ukraine/.test(brickMap), "country-level origin is never a pin");
+  assert.match(brickMap, /Unconfirmed/);
+
+  const barb = await (await call(env, "/family/timeline/?person=barbara-gassman", { cookie })).text();
+  assert.match(barb, /1964 · Died/);
+  assert.ok(!/1964 · Died[\s\S]{0,120}Faketown/.test(barb), "Barbara Gassman's death has no place");
+  const barbMap = await (await call(env, "/family/map/?person=barbara-gassman&unconfirmed=1", { cookie })).text();
+  assert.ok(!/Died · <a href="\/family\/p\/barbara-gassman">/.test(barbMap) || !/Faketown[\s\S]{0,200}Died · <a href="\/family\/p\/barbara-gassman">/.test(barbMap));
+
+  const filters = "line=&person=ada-example&type=birth&from=1900&to=1910";
+  const a = await (await call(env, `/family/timeline/?${filters}`, { cookie })).text();
+  const b = await (await call(env, `/family/map/?${filters}`, { cookie })).text();
+  assert.match(a, /2 March 1901/);
+  assert.match(b, /2 March 1901/);
+  assert.ok(!/1899/.test(a) && !/1899/.test(b));
+
+  const empty = makeEnv();
+  const c2 = cookieFrom(await login(empty));
+  const emptyMap = await (await call(empty, "/family/map/", { cookie: c2 })).text();
+  assert.match(emptyMap, /No places yet/);
+  const emptyTl = await (await call(empty, "/family/timeline/", { cookie: c2 })).text();
+  assert.match(emptyTl, /No timeline events yet/);
+});
+
