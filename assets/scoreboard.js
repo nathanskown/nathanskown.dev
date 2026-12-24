@@ -51,21 +51,28 @@ function scoreFlows(c){
   const card=host.closest('[data-game]'),lg=host.dataset.lg,id=card?.dataset.game;
   if(!id){Extra.clear(host);continue}
   const e=events.get(lg+':'+id);
-  if(!e?.home||!e.away||!['post','in'].includes(e.state)){Extra.clear(host);continue}
+  if(!e?.home||!e.away||e.off||!['post','in'].includes(e.state)){Extra.clear(host);continue}
   const teams=[e.away,e.home], scores=teams.map(t=>t.score);
   const running=e.state==='in', was=host.shadowRoot?.querySelector('details')?.open;
   const gap=Math.abs(+scores[0]- +scores[1]),close=gap<=({nba:5,ncaab:5,nfl:8,ncaaf:8,mlb:1,nhl:1}[lg]??0);
   const prev=host.last;
-  host.last={id,scores};
+  // The highest score seen for each side: a correction, or the same points restored after one, passes quietly.
+  const top=scores.map((s,i)=>Math.max(+s||0,prev?.id===id?prev.top[i]:0));
+  host.last={id,scores,top};
   if(prev?.id===id&&!NSKN.motion.paused()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-   card.querySelectorAll('.s-sc').forEach((el,i)=>{if(prev.scores[i]!==scores[i])el.animate([{color:'var(--accent)',transform:'scale(1.25)'},{transform:'scale(1)'}],450)});
+   card.querySelectorAll('.s-line').forEach((row,i)=>{
+    if(!(top[i]>prev.top[i]))return;
+    row.querySelector('.s-sc')?.animate([{color:'var(--accent)',transform:'translateY(40%)',opacity:.2},{color:'var(--accent)',transform:'none',opacity:1,offset:.25},{color:'var(--accent)',offset:.7},{}],{duration:1400,easing:'ease-out'});
+    row.querySelector('.s-tc')?.animate([{transform:'none'},{transform:'scaleX(2.6)',offset:.25},{transform:'scaleX(2.6)',offset:.7},{transform:'none'}],{duration:1400,easing:'ease-out'});
+   });
   const same=prev?.id===id;
   const key=JSON.stringify([id,scores,e.detail,teams.map(t=>t.lines),!!state.models?.[lg]?.teams]);
   if(!host.bound){host.addEventListener('click',ev=>ev.stopPropagation());host.bound=true}
   const root=Extra.root(host,key,`<style>
   :host{cursor:auto}summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:44px;font-size:14px;font-weight:600;color:var(--accent)}
   summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:20px;margin-left:auto}details[open] summary:after{content:'−'}
-  summary span{color:var(--sub);font-weight:450}
+  summary{position:absolute;right:0;top:52px;width:112px;gap:6px;white-space:nowrap;font-size:var(--fs-sm,13px)}
+  summary span{display:none}
   article{padding:12px 16px 16px;background:color-mix(in srgb,var(--ink) 4%,var(--paper));border-radius:12px;margin:2px 0 12px}
   table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}th:first-child{text-align:left}td,th{padding:3px 5px}thead{color:var(--sub)}.scroll{overflow:auto}
   .edge{display:flex;justify-content:space-between;font-size:13px;font-weight:650;gap:8px}

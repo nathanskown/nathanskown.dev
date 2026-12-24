@@ -163,6 +163,15 @@
     return { state: t.state || 'pre', done: !!t.completed, detail: t.shortDetail || t.detail || t.description || '', name: t.name || '', period: s.period || 0, clock: s.displayClock || '' };
   }
 
+  /* what is happening on the field, only as the feed states it: down and distance and who has the ball (football), outs and
+     runners (baseball, while a half inning is being played). Null when the feed says nothing. */
+  function situation(lg, st, s) {
+    if (!s) return null;
+    if (lg === 'nfl' || lg === 'ncaaf') return s.downDistanceText && st.name === 'STATUS_IN_PROGRESS' ? { text: s.downDistanceText, ball: String(s.possession || '') } : null;
+    if (lg !== 'mlb' || !/^(top|bot)/i.test(st.detail) || typeof s.outs !== 'number' || s.outs > 2) return null;
+    return { text: s.outs + (s.outs === 1 ? ' out' : ' outs'), bases: [!!s.onFirst, !!s.onSecond, !!s.onThird] };
+  }
+
   /* one scoreboard event -> card record (team sports) */
   function normEvent(e, lg) {
     var L = LEAGUES[lg] || {};
@@ -178,6 +187,8 @@
       // ESPN marks games without a set start time (it fills in 11:59 PM Eastern as a placeholder)
       tbd: st.state === 'pre' && (placeholderTime(e.date, c.timeValid) || /\bTBD\b/i.test(st.detail || '')),
       state: st.state, done: st.done, detail: st.detail, period: st.period, clock: st.clock,
+      // no result: the 0-0 ESPN files for a game that was never played is not a score
+      off: /POSTPONED|CANCELED|CANCELLED/.test(st.name), sit: st.state === 'in' ? situation(lg, st, c.situation) : null,
       neutral: !!c.neutralSite, venue: (c.venue || {}).fullName || '', city: ((c.venue || {}).address || {}).city || '',
       tv: tv, note: note || series, away: teams[0] || null, home: teams[1] || null,
       href: L.teams ? gameHref(lg, e.id) : ''

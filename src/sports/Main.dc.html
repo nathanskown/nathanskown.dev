@@ -151,11 +151,11 @@
 <div class="{{g.cls}}" data-game="{{g.eventId}}" onClick="{{g.go}}">
 <sc-if value="{{g.title}}" hint-placeholder-val="{{false}}"><div class="hi" style="font-size: var(--fs); margin-bottom: 4px">{{g.title}}</div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
-<div class="s-line" style="min-height: 32px"><sc-if value="{{r.star}}"><button type="button" class="modern-only link s-star" aria-label="{{r.caption}}" onClick="{{r.follow}}">{{r.star}}</button></sc-if><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: break-word; min-width: min-content">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
+<div class="{{r.cls}}" style="min-height: 32px"><sc-if value="{{r.star}}"><button type="button" class="modern-only link s-star" aria-label="{{r.caption}}" onClick="{{r.follow}}">{{r.star}}</button></sc-if><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: break-word; min-width: min-content">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span><sc-if value="{{r.ball}}" hint-placeholder-val="{{false}}"><span class="s-ball"><span class="sr">has the ball</span></span></sc-if></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
 </sc-for>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px">
-<span style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0"><span class="{{g.pill}}">{{g.status}}</span><sc-if value="{{g.sub}}" hint-placeholder-val="{{false}}"><span class="dim" style="font-size:var(--fs)">{{g.sub}}</span></sc-if></span>
-<sc-if value="{{g.href}}" hint-placeholder-val="{{true}}"><a class="s-go" href="{{g.href}}" aria-label="{{g.aria}}" style="width: auto; padding: 0 10px; height: 32px; font-size:var(--fs)">{{g.cta}} →</a></sc-if>
+<span style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0"><span class="{{g.pill}}">{{g.status}}</span><sc-if value="{{g.sit}}" hint-placeholder-val="{{false}}"><span class="s-sit"><sc-if value="{{g.onBase}}" hint-placeholder-val="{{false}}"><span class="{{g.bases}}" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">{{g.onBase}}</span></sc-if>{{g.sit}}</span></sc-if><sc-if value="{{g.sub}}" hint-placeholder-val="{{false}}"><span class="dim" style="font-size:var(--fs)">{{g.sub}}</span></sc-if></span>
+<sc-if value="{{g.href}}" hint-placeholder-val="{{true}}"><a class="s-go" href="{{g.href}}" aria-label="{{g.aria}}" style="width: auto; padding: 0 10px; height: 32px; font-size:var(--fs)"><span class="s-cta">{{g.cta}} </span>→</a></sc-if>
 </div>
 <div class="modern-only" data-extra="flow" data-lg="{{g.league}}"></div>
 <div class="modern-only" data-extra="stakes"></div>
@@ -239,10 +239,12 @@ class Component extends DCLogic {
         SD.data('props/' + k + '.json').then(put, function () {});
       });
     });
+    this.onTouch = function () { self._touch = Date.now(); };
+    ['scroll', 'pointermove', 'pointerdown', 'keydown'].forEach(function (n) { addEventListener(n, self.onTouch, { passive: true }); });
     this.refresh();
     follows.forEach(function (f) { self.loadFollow(f); });
   }
-  componentWillUnmount() { clearTimeout(this.timer); }
+  componentWillUnmount() { clearTimeout(this.timer); removeEventListener('scroll', this.onTouch); }
 
   leaguesShown() { return this.state.lg === 'all' ? SD.ORDER : [this.state.lg]; }
   /* one league's board for an Eastern day (ESPN files every game under its US Eastern date). Golf and tennis keep
@@ -267,7 +269,7 @@ class Component extends DCLogic {
       var key = list[0] + ':' + this.slot();
       SD.scores(list[0], { week: W.n, seasontype: W.type }).then(function (b) { return b; }, function () { return { err: true, events: [] }; }).then(function (b) {
         if (!self.state.wk || self.state.wk.n !== W.n || self.state.wk.type !== W.type) return;   // the visitor already moved on
-        var o = Object.assign({}, self.state.boards); o[key] = b; self.setState({ boards: o, loaded: true });
+        var o = Object.assign({}, self.state.boards); o[key] = self.fresh(key, b); self.setState({ boards: o, loaded: true });
         var live = b.events.some(function (e) { return e.state === 'in'; });
         clearTimeout(self.timer); self.timer = setTimeout(function () { self.refresh(); }, live ? 30000 : 300000);
       });
@@ -291,7 +293,7 @@ class Component extends DCLogic {
     list.forEach(function (lg) { if (SD.LEAGUES[lg].teams && !self.state.models[lg]) SD.data('model/' + lg + '.json').then(function (m) { var o = Object.assign({}, self.state.models); o[lg] = m; self.setState({ models: o }); }, function () { var o = Object.assign({}, self.state.models); o[lg] = { err: true }; self.setState({ models: o }); }); });
     Promise.all(jobs).then(function (rs) {
       var boards = Object.assign({}, self.state.boards);
-      rs.forEach(function (r) { boards[r[0] + ':' + day] = r[1]; });
+      rs.forEach(function (r) { boards[r[0] + ':' + day] = self.fresh(r[0] + ':' + day, r[1]); });
       self.setState({ boards: boards, loaded: true });
       // nothing left to start today: load tomorrow's slate too, so NEXT UP can look past midnight
       var today = SD.etToday(0);
@@ -322,13 +324,35 @@ class Component extends DCLogic {
     try { window.localStorage.setItem('skown.sports.follows.v2', JSON.stringify(list)); } catch (e) {}
   }
 
+  /* a refresh that fails keeps the last scores it had, marked with the time they arrived (Light and Dark) */
+  fresh(key, b) {
+    var old = this.state.boards[key];
+    if (!b.err) return Object.assign({}, b, { at: Date.now() });
+    return old && !old.err && document.documentElement.classList.contains('modern') ? Object.assign({}, old, { stale: true }) : b;
+  }
+  /* scores update in place. A new order waits until the visitor has stopped scrolling, pointing or reading a Game flow. */
+  hold(name, list, key) {
+    var S = this.state, view = [S.lg, this.slot(), S.show, S.follows.length].join(), h = this._hold;
+    if (!h || h.view !== view || !S.loaded) h = this._hold = { view: S.loaded ? view : null };
+    var was = h[name], busy = Date.now() - (this._touch || 0) < 5000 || [].some.call(document.querySelectorAll('[data-extra=flow]'), function (x) { return x.shadowRoot && x.shadowRoot.querySelector('details[open]'); });
+    if (was && busy) {
+      var at = function (x) { var i = was.indexOf(key(x)); return i < 0 ? was.length : i; };
+      list = list.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return (at(a[0]) - at(b[0])) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
+    } else h[name] = list.map(key);
+    return list;
+  }
+
   /* '' when every feed answered; otherwise how many did not */
   feedNote(slot) {
     var self = this, bs = this.leaguesShown().map(function (lg) { return self.state.boards[lg + ':' + slot]; }).filter(Boolean), bad = bs.filter(function (b) { return b.err; }).length;
+    var old = this.leaguesShown().filter(function (lg) { return (self.state.boards[lg + ':' + slot] || {}).stale; });
+    if (old.length && !bad) return (old.length === 1 ? SD.LEAGUES[old[0]].short + ' scores are' : old.length === bs.length ? 'Scores are' : old.length + ' leagues are') + ' not updating. Last update ' + this.clock(Math.min.apply(null, old.map(function (lg) { return self.state.boards[lg + ':' + slot].at; }))) + '. Retrying automatically.';
     return !bad ? '' : bad === bs.length ? 'Scores are unavailable right now. Retrying automatically.' : bad + (bad > 1 ? ' leagues are' : ' league is') + ' not responding. Retrying automatically.';
   }
 
+  clock(t) { return F.time(new Date(t).toISOString()) + ' ' + window.TZL; }
   renderVals() {
+    var modern = document.documentElement.classList.contains('modern');
     var S = this.state, self = this, idx = (S.index || {}).leagues || {}, day = S.day || 0, W = S.wk, slot = this.slot();
     var wl = W ? SD.LEAGUES[S.lg].short + (W.type === 3 ? (S.lg === 'ncaaf' ? ' bowls and playoff' : ' playoff week ' + W.n) : ' week ' + W.n) : '';
     var info = {}; Object.keys(idx).forEach(function (k) { idx[k].forEach(function (t) { info[k + ':' + t.id] = t; }); });
@@ -372,6 +396,7 @@ class Component extends DCLogic {
     var hasGames = function (k) { var b = S.boards[k + ':' + slot]; return !!b && !b.err && (b.events || []).length > 0; };
     var order = SD.ORDER.map(function (k, i) { return { k: k, i: i, live: liveIn(S.boards[k + ':' + slot]) ? 1 : 0, has: hasGames(k) ? 1 : 0 }; })
       .sort(function (x, y) { return (y.live - x.live) || (y.has - x.has) || (x.i - y.i); }).map(function (x) { return x.k; });
+    if (modern) order = this.hold('leagues', order, String);
     var chips = ['all'].concat(order).map(function (k) {
       return { label: k === 'all' ? (document.documentElement.classList.contains('modern') ? 'All sports' : 'ALL') : SD.LEAGUES[k].short, on: S.lg === k ? 'true' : 'false', cls: 's-tab' + (S.lg === k ? ' is-on' : ''), live: k !== 'all' && liveIn(S.boards[k + ':' + slot]),
         pick: function () { history.replaceState(null, '', k === 'all' ? location.pathname : '?lg=' + k); self.setState({ lg: k, wk: null }); setTimeout(function () { self.refresh(); }, 0); } };
@@ -406,8 +431,12 @@ class Component extends DCLogic {
     var stStyle = function (st) { return st === 'in' ? 'color: var(--live); font-weight: 600; font-size:var(--fs)' : 'color: var(--dim); font-size:var(--fs)'; };
     var pill = function (st) { return 's-pill ' + (st === 'in' ? 'live' : st === 'pre' ? 'pre' : 'final'); };
     var cardCls = function (st, fol) { return 'sb' + (st === 'in' ? ' is-live' : st === 'post' ? ' is-final' : '') + (fol ? ' is-fol' : ''); };
-    var tc = function (t) { return 'background: ' + (t.color || '#18434c') + '; box-shadow: 0 0 0 1px ' + (t.alt || '#dcfcff') + '66, 0 0 10px ' + (t.color || '#18434c') + '88'; };
+    var tc = function (t) { return modern ? 'background: ' + (t.color || 'var(--edge)') : 'background: ' + (t.color || '#18434c') + '; box-shadow: 0 0 0 1px ' + (t.alt || '#dcfcff') + '66, 0 0 10px ' + (t.color || '#18434c') + '88'; };
     var slate = [];
+    // '6:09 - 4th' reads '4th · 6:09'; soccer's HT and FT are spelled out
+    var say = function (d) { var m = /^([\d:.]+) - (.+)$/.exec(d); return m ? m[2] + ' · ' + m[1] : ({ HT: 'Halftime', FT: 'Full time' })[d] || d; };
+    var onBase = function (b) { var on = ['first', 'second', 'third'].filter(function (x, i) { return b[i]; }); return on.length === 3 ? 'Bases loaded, ' : on.length ? 'Runner' + (on.length > 1 ? 's' : '') + ' on ' + on.join(' and ') + ', ' : 'Bases empty, '; };
+    var cta = function (e) { return e.state === 'pre' ? 'Preview' : e.state === 'in' ? 'Live' : !modern ? 'Box' : e.off ? 'Details' : 'Box score'; };
     var rankSt = { 'in': 0, pre: 1, post: 2 };
     var boards = [], count = {}, pinned=[];
     this.leaguesShown().forEach(function (lg) {
@@ -459,21 +488,27 @@ class Component extends DCLogic {
             var won = e.done && t.winner, lost = e.done && !t.winner && (e.away.winner || e.home.winner);
             var lg2 = info[lg + ':' + t.id] || {};
             var active=!!followed[lg+':'+t.id];
-            return { star: active?'★':'☆', caption:(active?'Unfollow ':'Follow ')+t.short,
+            var them = t === e.home ? e.away : e.home, up = e.state === 'in' && +t.score > +them.score;
+            return { cls: 's-line' + (modern ? (won || up ? ' is-up' : lost || (e.state === 'in' && +t.score < +them.score) ? ' is-down' : '') : ''), ball: modern && !!e.sit && e.sit.ball === t.id,
+              star: active?'★':'☆', caption:(active?'Unfollow ':'Follow ')+t.short,
               follow:function(ev){ev.stopPropagation();var f={lg:lg,id:String(t.id),name:lg2.name||t.name||t.short};
                 self.saveFollows(active?S.follows.filter(function(x){return x.lg!==lg||String(x.id)!==f.id}):S.follows.concat([f]));
                 if(!active)self.loadFollow(f);
               }, name: (lg.indexOf('ncaa') === 0 ? (t.loc || t.short) : t.short), rank: t.rank || '', rec: pre ? t.record : '', logo: lg2.logo || '', href: t.href || '#',
-              style: won ? 'color: var(--wh); font-weight: 600' : lost ? 'color: var(--dim2)' : '', score: pre ? '' : t.score, tc: tc(t),
-              scoreStyle: won ? 'color: var(--wh); text-shadow: 0 0 12px rgba(255,255,255,.4)' : lost ? 'color: var(--dim2)' : 'color: var(--hi)' };
+              style: won ? 'color: var(--wh); font-weight: 600' : lost ? 'color: var(--dim2)' : '', score: pre || (modern && e.off) ? '' : t.score, tc: tc(t),
+              scoreStyle: modern ? '' : won ? 'color: var(--wh); text-shadow: 0 0 12px rgba(255,255,255,.4)' : lost ? 'color: var(--dim2)' : 'color: var(--hi)' };
           };
           cards.push({ title: '', rows: [row(e.away), row(e.home)],
-            status: pre ? SD.startTime(e.start, e.tbd) : e.detail, sub: pre ? [day !== 0 || W ? SD.gameDay(e.start) : '', e.tv].filter(Boolean).join(' · ') : (W ? SD.gameDay(e.start) : ''),
-            stStyle: stStyle(e.state), pill: pill(e.state), cls: cardCls(e.state, fol) + (e.href ? ' is-go' : ''), href: e.href, go: function (ev) { if (!e.href || (ev && ev.target && ev.target.closest && ev.target.closest('a, button'))) return; location.href = e.href; }, cta: pre ? 'Preview' : (e.state === 'in' ? 'Live' : 'Box'), aria: (pre ? 'Preview' : (e.state === 'in' ? 'Live' : 'Box')) + ' → ' + e.away.name + ' at ' + e.home.name, note: note, house: house,
+            status: pre ? SD.startTime(e.start, e.tbd) : modern ? say(e.detail) : e.detail, sit: modern && e.sit ? e.sit.text : '',
+            onBase: modern && e.sit && e.sit.bases ? onBase(e.sit.bases) : '', bases: 's-bases' + (e.sit && e.sit.bases ? e.sit.bases.map(function (x, i) { return x ? ' b' + (i + 1) : ''; }).join('') : ''),
+            sub: pre ? [day !== 0 || W ? SD.gameDay(e.start) : '', e.tv].filter(Boolean).join(' · ') : (W ? SD.gameDay(e.start) : ''),
+            stStyle: stStyle(e.state), pill: pill(e.state), cls: cardCls(e.state, fol) + (modern && b.stale ? ' is-stale' : '') + (e.href ? ' is-go' : ''), href: e.href, go: function (ev) { if (!e.href || (ev && ev.target && ev.target.closest && ev.target.closest('a, button'))) return; location.href = e.href; }, cta: cta(e), aria: cta(e) + ' → ' + e.away.name + ' at ' + e.home.name, note: note, house: house,
             eventId:e.id,league:lg,live: e.state === 'in', st: e.state, start: e.start, fol: fol });
         });
       }
       cards.sort(W ? function (a, b) { return a.start < b.start ? -1 : 1; } : function (a, b) { return ((b.fol ? 1 : 0) - (a.fol ? 1 : 0)) || (rankSt[a.st] - rankSt[b.st]) || (a.start < b.start ? -1 : 1); });
+      cards.forEach(function (c) { c.rows.forEach(function (r) { r.cls = r.cls || 's-line'; }); });
+      if (modern && !W) cards = self.hold('games ' + lg, cards, function (c) { return c.eventId || c.title + c.start + c.rows.map(function (r) { return r.name; }); });
       var show = document.documentElement.classList.contains('modern') ? S.show || 'all' : 'all', nAll = cards.length;
       cards.forEach(function (c) { count[c.st] = (count[c.st] || 0) + 1; });
       if (show !== 'all') cards = cards.filter(function (c) { return c.st === show; });
@@ -484,7 +519,7 @@ class Component extends DCLogic {
       if(document.documentElement.classList.contains('modern')){
         cards=cards.filter(function(c){
           if(!c.fol)return true;
-          c.title=L.short;
+          c.sub=[L.short,c.sub].filter(Boolean).join(' · ');
           pinned.push(c);return false;
         });
         if(!cards.length&&!B.msg)return;
@@ -496,12 +531,15 @@ class Component extends DCLogic {
         B.games = cards.slice(0, Math.max(cap, Math.min(12, nLive)));
         if (B.games.length < cards.length) { B.more = true; B.moreLabel = 'All ' + cards.length + ' ' + L.label + ' ' + (L.kind === 'golf' ? 'events' : L.kind === 'tennis' ? 'matches' : 'games'); }
       }
+      if (modern && !W) B.games.forEach(function (c, i) { if (i && B.games[i - 1].st !== c.st) c.cls += ' is-break'; });
+      if (b.stale) B.sub = 'Last update ' + self.clock(b.at);
       if (all && !cards.length) return;  // keep the all-sports view short
       boards.push(B);
     });
     // leagues with games first (live ones ahead of the rest); empty leagues, which keep their next-game note, move below
     boards.forEach(function (B, i) { B._i = i; B._has = B.games && B.games.length ? 1 : 0; B._live = B.games && B.games.some(function (g) { return g.live; }) ? 1 : 0; });
     boards.sort(function (x, y) { return (y._has - x._has) || (y._live - x._live) || (x._i - y._i); });
+    if (modern) boards = this.hold('boards', boards, function (B) { return B.name; });
     var idle = [];
     if(all && document.documentElement.classList.contains('modern')){
       idle=boards.filter(function(b){return !b._has && /^No games /.test(b.msg)});
@@ -554,7 +592,7 @@ class Component extends DCLogic {
     var dl = W ? wl + (wd.length ? ': ' + SD.gameDay(wd[0]) + (wd[wd.length - 1] !== wd[0] ? ' to ' + SD.gameDay(wd[wd.length - 1]) : '') : '') : SD.gameDay(SD.etToday(day), true);
     var total = (count['in'] || 0) + (count.post || 0) + (count.pre || 0);
     strip.word = !S.loaded ? 'Loading' : count['in'] ? count['in'] + ' live now' : total ? total + (total === 1 ? ' game' : ' games') : 'No games';
-    strip.line = !S.loaded ? 'Loading scores' : [this.feedNote(slot), day === 0 && !W && nx ? 'Next: ' + strip.next + ', ' + strip.nextWhen : ''].filter(Boolean).join(' · ');
+    strip.line = !S.loaded ? 'Loading scores' : [this.feedNote(slot), day === 0 && !W && nx && !(modern && this.feedNote(slot)) ? 'Next: ' + strip.next + ', ' + strip.nextWhen : ''].filter(Boolean).join(' · ');
     var pickDay = function (v) { self.setState({ day: Number(v), wk: null }); setTimeout(function () { self.refresh(); }, 0); };
     return {
       dateLine: (W ? (document.documentElement.classList.contains('modern') ? dl.replace(/(: | to )[A-Z][a-z]{2} (?=[A-Z])/g, '$1').replace(' to ', '–') : dl) : new Date(SD.etToday(day) + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })) + ' · All times ' + window.TZL,
@@ -572,7 +610,7 @@ class Component extends DCLogic {
       strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, wkNav: wkNav, floor: JSON.stringify(S.lg !== 'all' ? S.lg : (order.filter(hasGames)[0] || '')), otherGames:chips[0].pick, scoreWait:scoreWait, idle:idle, idleLabel:idle.length ? "No games · "+idle.length+(idle.length === 1 ? " league" : " leagues") : "", boards: boards, power: power, browse: browse, mc: mc,
       dayLine: dl + (W ? ' (US Eastern dates)' : ' (US Eastern game day)') + ' · Times in ' + window.TZL + (liveN ? ' · ' + liveN + ' live now' : ''),
       slateLabel: W ? wl : SD.gameDay(SD.etToday(day)) + ' ET', hasLive: liveN > 0,
-      statusCls: S.loaded ? '' : 'is-loading', statusTag: !S.loaded ? 'LOADING…' : (function () {
+      statusCls: !S.loaded ? 'is-loading' : this.feedNote(slot) ? 'is-warn' : '', statusTag: !S.loaded ? 'LOADING…' : (function () {
         var bs = self.leaguesShown().map(function (lg) { return S.boards[lg + ':' + slot]; }).filter(Boolean), bad = bs.filter(function (b) { return b.err; }).length;
         return bs.length && bad === bs.length ? 'FEED ERROR' : bad ? 'PARTIAL DATA · ' + bad + ' FEED' + (bad > 1 ? 'S' : '') + ' DOWN' : (liveN ? 'LIVE · AUTO-REFRESH' : 'LIVE DATA');
       })()

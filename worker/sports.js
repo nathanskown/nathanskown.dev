@@ -31,10 +31,11 @@ const KEEP = new Set(("events week season byeWeek team id date endDate name shor
   "competitions groupings grouping displayName round status state completed shortDetail detail description period " +
   "displayClock neutralSite venue fullName address city broadcasts names media broadcast notes headline series summary " +
   "competitors homeAway winner score value displayValue records record curatedRank current linescores tiebreak " +
-  "abbreviation shortDisplayName location color alternateColor recordSummary standingSummary athlete position thru order").split(" "));
+  "abbreviation shortDisplayName location color alternateColor recordSummary standingSummary athlete position thru order " +
+  "situation downDistanceText possession outs onFirst onSecond onThird").split(" "));
 const TRIM = [/\/scoreboard$/, /\/teams\/[a-z0-9]+\/schedule$/];
 const TRIM_MAX = 1500000; // bytes: above this, pass through untrimmed (CPU limit)
-const TRIM_VERSION = 3;   // bump when KEEP changes: new edge-cache namespace
+const TRIM_VERSION = 4;   // bump when KEEP changes: new edge-cache namespace
 
 const WHOLE = new Set(["season"]); // passed to the page as-is, so kept whole
 

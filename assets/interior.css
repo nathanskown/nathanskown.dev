@@ -696,6 +696,7 @@ html.modern .s-seg,html.modern .s-seg>div{display:flex;gap:8px;align-items:cente
 html.modern body .t .s-seg select{width:auto;border-radius:999px!important;padding:0 32px 0 16px;font:600 var(--fs-sm)/var(--lh-snug) var(--sans)!important;font-size:16px!important;appearance:none;background:var(--sheet) no-repeat right 14px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808890' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")!important}
 html.modern .s-status{margin:0;padding-top:16px;color:var(--sub);font-size:var(--fs-sm)}
 html.modern .s-status:empty{display:none}
+html.modern .s-status.is-warn{color:var(--ink);font-weight:600}
 html.modern .s-weeks{padding-top:12px}
 html.modern body .t #follow{display:none;margin-top:16px;border:0!important}
 html.modern body .t #follow:is(.is-open,.has-teams){display:block}
@@ -710,31 +711,49 @@ html.modern .t .s-live{font-size:var(--fs-xs);color:var(--negative)}
 html.modern body .t .s-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,34%);gap:32px clamp(24px,4vw,56px);margin-top:12px}
 html.modern body .t .s-cols>div>.t-panel{border-top:0!important}
 html.modern body .t .s-cols>div>.t-panel+.t-panel{margin-top:8px}
+html.modern body .t .s-cols>div>.t-panel+.t-panel:has(.sb){margin-top:0!important}
 html.modern body .t .s-cols>div .t-ph h2{font-size:var(--fs-num)!important}
 html.modern body .t .s-cols .t-pb>div:has(>.sb){display:block!important}
-html.modern body .t .sb{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto);gap:0 24px;background:none!important;border:0!important;border-top:1px solid var(--edge)!important;border-radius:0;padding:12px 0;box-shadow:none!important;opacity:1;transform:none!important;transition:background-color .16s}
+/* A game: teams and scores, then its status, then its links. Two 44px lines, so a screen holds more games. */
+html.modern body .t .sb{display:grid;position:relative;grid-template-columns:minmax(0,1fr) 148px 112px;gap:0 24px;background:none!important;border:0!important;border-top:1px solid var(--edge)!important;border-radius:0;padding:8px 0;box-shadow:none!important;opacity:1;transform:none!important;transition:background-color .16s}
+html.modern body .t .sb.is-break{margin-top:20px;border-top-color:var(--ink)!important}
 html.modern body .t .sb:before{display:none}
 html.modern body .t .sb.is-go:hover{background:var(--wash)!important}
-html.modern body .t .sb.is-fol{box-shadow:none!important;background:var(--wash)!important}
-html.modern body .t .sb>.s-line{grid-column:1;grid-template-columns:minmax(0,1fr) 72px;min-height:36px!important;font-size:var(--fs-lg)}
+html.modern body .t .sb>.s-line{grid-column:1;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;min-height:32px!important}
+html.modern body .t .sb>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) 56px;column-gap:4px;min-height:44px!important}
 html.modern body .t .sb>.hi{grid-column:1/-1;font-weight:600;font-size:16px!important}
-html.modern body .t .sb>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) auto;column-gap:4px;min-height:44px!important}
-html.modern body .t .sb .s-star{width:44px;min-height:44px;padding:0;margin-right:-12px;text-align:left;font-size:20px;line-height:1;text-decoration:none;color:var(--accent);position:relative;z-index:1}
+html.modern body .t .sb .s-star{width:44px;min-height:44px;padding:0;margin-right:-12px;text-align:left;font-size:20px;line-height:1;text-decoration:none;color:var(--sub);position:relative;z-index:1}
+html.modern body .t .sb .s-star[aria-label^=Unfollow]{color:var(--accent)}
 html.modern body .t .sb>[data-extra]{grid-column:1/-1}
-html.modern body .t [data-desk].is-over{outline:2px dashed var(--accent);outline-offset:4px}
-html.modern body .t .sb .s-team{font:550 var(--fs-lg)/var(--lh-snug) var(--sans)!important;gap:10px;color:var(--ink)}
-html.modern body .t .sb .s-tc{display:none}
-html.modern body .t .sb .s-line>:last-child{font:600 var(--fs-lg)/var(--lh-snug) var(--sans)!important;text-align:right;color:var(--ink)!important}
-html.modern body .t .sb.is-final .s-line [style*=dim2],html.modern body .t .sb.is-final .s-line [style*=dim2]~*{color:var(--sub)!important}
-html.modern body .t .sb>div:nth-last-child(1):not(.s-line,.dim),html.modern body .t .sb>div:has(>span>.s-pill){grid-column:2;grid-row:1/span 2;margin:0!important;flex-direction:column;align-items:flex-end!important;justify-content:center!important;gap:0!important;text-align:right}
-html.modern body .t .sb:has(>.hi)>div:has(>span>.s-pill){grid-row:2/span 3}
-html.modern body .t .sb>div>span:has(.s-pill){align-items:flex-end!important}
-html.modern body .t .sb>.dim{grid-column:1/-1;margin:4px 0 0!important;font-size:var(--fs-sm)!important;color:var(--sub)}
+html.modern body .t .sb .s-team{font:500 var(--fs-lg)/var(--lh-snug) var(--sans)!important;gap:10px;color:var(--ink)!important}
+html.modern body .t .sb .s-tc{display:block;width:4px;height:24px;border-radius:2px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 24%,transparent)}
+html.modern[data-home=dark] body .t .sb .s-tc{filter:brightness(1.5);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 45%,transparent)}
+html.modern body .t .sb .s-sc{font:500 var(--fs-num)/1 var(--sans)!important;font-variant-numeric:tabular-nums!important;text-align:right;color:var(--ink);text-shadow:none!important}
+html.modern body .t .sb>.s-line:not(:has(>.s-star)) .s-sc{color:var(--ink)!important;font-size:var(--fs-lg)!important}
+html.modern body .t .sb .is-up :is(.s-team,.s-sc){font-weight:700!important}
+/* no !important on a score's color: it would block the change animation in scoreboard.js */
+html.modern body .t .sb .is-down .s-sc{color:var(--sub)}
+html.modern body .t .sb.is-final .is-down .s-team{color:var(--sub)!important}
+html.modern body .t .sb .s-ball{flex:none;width:12px;height:8px;border-radius:50%;background:var(--accent);transform:rotate(-24deg)}
+html.modern body .t .sb>div:has(>span>.s-pill){display:contents!important}
+html.modern body .t .sb>div>span:has(>.s-pill){grid-column:2;grid-row:1/span 2;align-self:center;gap:4px!important}
+html.modern body .t .sb:has(>.hi)>div>span:has(>.s-pill){grid-row:2/span 2}
+html.modern body .t .sb>div>span .dim{font-size:var(--fs-sm)!important;color:var(--sub)}
+html.modern body .t .sb>.dim{grid-column:1/-1;margin:0 0 4px!important;padding-left:36px;font-size:var(--fs-sm)!important;color:var(--sub)}
 html.modern body .t .s-pill{min-height:0;font-size:var(--fs-sm);border:0!important;background:none!important;box-shadow:none!important;color:var(--sub)}
+html.modern body .t .sb .s-pill{font-weight:600;font-variant-numeric:tabular-nums;gap:0}
 html.modern body .t .s-pill.live{color:var(--negative);font-weight:600}
-html.modern body .t .s-pill.live:before{background:currentColor;width:6px;height:6px;animation:none;margin-right:6px}
+html.modern body .t .s-pill.live:before{background:currentColor;flex:none;width:6px;height:6px;animation:none;margin-right:6px}
+html.modern body .t .sb.is-stale .s-pill.live{color:var(--sub)}
 html.modern body .t .s-pill.pre{color:var(--ink)}
-html.modern body .t .sb .s-go{all:unset;padding:0!important;height:auto!important;font:600 var(--fs-sm)/var(--lh-body) var(--sans);color:var(--accent);cursor:pointer;min-height:28px;display:inline-flex;align-items:center;position:relative}
+html.modern body .t .sb .s-sit{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--ink)}
+html.modern body .t .sb .s-bases{position:relative;flex:none;width:26px;height:18px}
+html.modern body .t .sb .s-bases i{position:absolute;width:8px;height:8px;transform:rotate(45deg);border:1.5px solid var(--sub);border-radius:1px;box-sizing:border-box}
+html.modern body .t .sb .s-bases i:nth-child(1){right:1px;bottom:1px}
+html.modern body .t .sb .s-bases i:nth-child(2){left:9px;top:1px}
+html.modern body .t .sb .s-bases i:nth-child(3){left:1px;bottom:1px}
+html.modern body .t .sb :is(.b1 i:nth-child(1),.b2 i:nth-child(2),.b3 i:nth-child(3)){background:var(--accent);border-color:var(--accent)}
+html.modern body .t .sb .s-go{all:unset;grid-column:3;grid-row:1;justify-self:start;align-self:center;padding:0!important;height:auto!important;font:600 var(--fs-sm)/var(--lh-body) var(--sans);color:var(--accent);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px;position:relative}
 html.modern body .t .s-empty{background:none;border:0;padding:0 0 8px;text-align:left;color:var(--sub)}
 html.modern .t .s-logo{width:22px;height:22px;object-fit:contain}
 
@@ -820,11 +839,18 @@ html.modern body .mx .clues{background:none;border:0;padding:0}
  html.modern body .t .s-wrap nav[aria-label=Leagues]{margin-top:-6px}
  html.modern body .t .s-cols{margin-top:0}
  html.modern body .t .s-cols>div .t-ph{padding:12px 0 8px!important}
- html.modern body .t .sb{gap:0 12px;grid-template-columns:minmax(0,1fr) 104px;padding:8px 0}
- html.modern body .t .sb>.s-line{grid-template-columns:minmax(0,1fr) 40px;min-height:32px!important}
- html.modern body .t .sb>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) 40px}
+ html.modern body .t .sb{gap:0 10px;grid-template-columns:minmax(0,1fr) 112px}
+ html.modern body .t .sb>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) 44px}
  html.modern body .t .sb:not(.is-live,.is-final)>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) 0}
- html.modern body .t .sb :is(.s-team,.s-line>:last-child){font-size:var(--fs-lg)!important}
+ html.modern body .t .sb .s-team{gap:8px}
+ html.modern body .t .sb .s-sc{font-size:22px!important}
+ html.modern body .t .sb>div>span:has(>.s-pill){display:contents!important}
+ html.modern body .t .sb .s-pill{grid-column:2;grid-row:1;align-self:center;padding-right:18px}
+ html.modern body .t .sb:has(>.hi) .s-pill{grid-row:2}
+ html.modern body .t .sb>div>span>:is(.s-sit,.dim){grid-column:1/-1;grid-row:3;padding:0 0 4px 36px}
+ html.modern body .t .sb:not(.is-live,.is-final)>div>span>.dim{grid-column:2;grid-row:2;align-self:center;padding:0}
+ html.modern body .t .sb .s-go{grid-column:2;grid-row:1;justify-self:stretch;justify-content:flex-end}
+ html.modern body .t .sb .s-cta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  html.modern body .mx .mx-hero{padding:20px 0 16px}
  html.modern body .mx .mx-kicker{margin-bottom:10px}
  html.modern body .mx .mx-lede{margin-top:10px}
