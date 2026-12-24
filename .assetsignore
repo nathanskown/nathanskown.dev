@@ -44,6 +44,8 @@ family-handoff
 family-import-out
 family-timeline-out
 site-export
+bio-places-review.csv
+places-approved.csv
 .dev.vars
 # Dingers Career notes for builders
 wip/dingers/CAREER_HANDOFF.md

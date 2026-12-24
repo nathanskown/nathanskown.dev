@@ -135,6 +135,14 @@ class Import(unittest.TestCase):
             "id": "brick-one", "given_name": "Ira", "maiden_name": "Brickie", "is_living": False,
             "branch": "Brickie", "status": "confirmed", "source": "fake",
         })
+        write_json(self.handoff / "people" / "emma-hoech.json", {
+            "id": "emma-hoech", "given_name": "Emma", "maiden_name": "Hoech", "is_living": False,
+            "branch": "Hoech", "status": "confirmed", "source": "fake",
+        })
+        write_json(self.handoff / "people" / "ned-sample.json", {
+            "id": "ned-sample", "given_name": "Ned", "maiden_name": "Sample", "is_living": False,
+            "branch": "Sample", "status": "confirmed", "source": "fake",
+        })
         write_json(self.handoff / "timeline" / "events.json", [
             {"person_id": "ada-example", "kind": "birth", "date_text": "2 March 1901", "place": "Faketown",
              "label": "confirmed", "source": "Made-up birth record", "origin": "structured"},
@@ -152,6 +160,10 @@ class Import(unittest.TestCase):
              "label": "confirmed", "source": "Family memory", "origin": "structured"},
             {"person_id": "ada-example", "kind": "residence", "date_text": "1920", "place": "Faketown",
              "label": "confirmed", "origin": "structured"},
+            {"person_id": "ned-sample", "kind": "birth", "date_text": "1888", "place": "North Dakota",
+             "label": "confirmed", "source": "Made-up state record", "origin": "structured"},
+            {"person_id": "emma-hoech", "kind": "burial", "date_text": "1950", "place": "Pin Oak",
+             "label": "confirmed", "source": "Made-up burial", "origin": "structured"},
         ])
         places = self.handoff / "places-approved.csv"
         with places.open("w", encoding="utf-8", newline="") as f:
@@ -161,9 +173,15 @@ class Import(unittest.TestCase):
             w.writerow({"raw": "Faketown", "place_id": "faketown", "display_name": "Faketown, Illinois, United States",
                         "level": "town", "region": "Illinois", "country": "United States",
                         "lat": "40.1", "lon": "-89.2", "approved": "1", "review_status": "", "origin": "structured"})
-            w.writerow({"raw": "Adelnau", "place_id": "adel", "display_name": "Adelnau (now Odolanow), Greater Poland, Poland",
-                        "level": "town", "region": "Greater Poland", "country": "Poland",
+            w.writerow({"raw": "Adelnau", "place_id": "adel", "display_name": "Odolanów (Adelnau), Posen",
+                        "level": "town", "region": "Posen", "country": "Poland",
                         "lat": "51.57", "lon": "17.67", "approved": "1", "review_status": "", "origin": "structured"})
+            w.writerow({"raw": "North Dakota", "place_id": "nd", "display_name": "North Dakota, United States",
+                        "level": "state", "region": "North Dakota", "country": "United States",
+                        "lat": "47.5", "lon": "-100.5", "approved": "1", "review_status": "", "origin": "structured"})
+            w.writerow({"raw": "Pin Oak", "place_id": "pin-oak", "display_name": "Pin Oak",
+                        "level": "town", "region": "", "country": "United States",
+                        "lat": "38.0", "lon": "-90.0", "approved": "1", "review_status": "", "origin": "structured"})
             w.writerow({"raw": "Western Ukraine", "place_id": "w-ukr", "display_name": "Western Ukraine",
                         "level": "country", "region": "", "country": "Ukraine",
                         "lat": "49.0", "lon": "24.0", "approved": "1", "review_status": "", "origin": "structured"})
@@ -171,17 +189,21 @@ class Import(unittest.TestCase):
                         "level": "town", "region": "", "country": "",
                         "lat": "1", "lon": "1", "approved": "0", "review_status": "rejected", "origin": "bio_reviewed"})
         self.places = places
-        bio = self.handoff / "bio-places-approved.csv"
+        bio = self.handoff / "bio-places-review.csv"
         with bio.open("w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=["raw", "place_id", "display_name", "level", "region", "country",
-                                              "lat", "lon", "approved", "review_status", "origin",
-                                              "person_id", "kind", "date_text", "status", "source"])
+            w = csv.DictWriter(f, fieldnames=["person_id", "kind", "date_text", "place", "corrected_place",
+                                              "review_status", "source", "status", "origin",
+                                              "place_id", "display_name", "level", "region", "country", "lat", "lon"])
             w.writeheader()
-            w.writerow({"raw": "Faketown", "place_id": "faketown", "display_name": "Faketown, Illinois, United States",
-                        "level": "town", "region": "Illinois", "country": "United States",
-                        "lat": "40.1", "lon": "-89.2", "approved": "1", "review_status": "rejected",
-                        "origin": "bio_reviewed", "person_id": "ada-example", "kind": "residence",
-                        "date_text": "1930", "status": "confirmed", "source": "bio"})
+            w.writerow({"person_id": "ada-example", "kind": "residence", "date_text": "1930", "place": "Faketown",
+                        "corrected_place": "", "review_status": "rejected", "source": "bio", "status": "confirmed",
+                        "origin": "bio_reviewed", "place_id": "faketown", "display_name": "Faketown, Illinois, United States",
+                        "level": "town", "region": "Illinois", "country": "United States", "lat": "40.1", "lon": "-89.2"})
+            w.writerow({"person_id": "ada-example", "kind": "census", "date_text": "1920", "place": "Wrongville",
+                        "corrected_place": "Faketown", "review_status": "approved", "source": "Made-up bio census",
+                        "status": "confirmed", "origin": "bio_reviewed", "place_id": "faketown",
+                        "display_name": "Faketown, Illinois, United States", "level": "town",
+                        "region": "Illinois", "country": "United States", "lat": "40.1", "lon": "-89.2"})
         self.bio = bio
 
     def db(self):
@@ -194,6 +216,8 @@ class Import(unittest.TestCase):
         db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('cy-example','Cy',NULL,NULL,1990,NULL,1,'Example',NULL,'confirmed','fake','x')")
         db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('barbara-gassman','Barbara','Gassman',NULL,1900,'1964',0,'Gassman',NULL,'confirmed','fake','x')")
         db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('brick-one','Ira','Brickie',NULL,1870,'1940',0,'Brickie',NULL,'confirmed','fake','x')")
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('emma-hoech','Emma','Hoech',NULL,1880,'1950',0,'Hoech',NULL,'confirmed','fake','x')")
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('ned-sample','Ned','Sample',NULL,1888,NULL,0,'Sample',NULL,'confirmed','fake','x')")
         return db
 
     def test_privacy_mapping_idempotent(self):
@@ -213,20 +237,29 @@ class Import(unittest.TestCase):
         self.assertIsNone(barb["place_id"])
         origin = [r for r in rows if r["kind"] == "origin"][0]
         self.assertEqual(origin["status"], "unconfirmed")
-        census = [r for r in rows if r["kind"] == "census"][0]
+        origin_place = db.execute("SELECT level FROM places WHERE place_id = ?", (origin["place_id"],)).fetchone()
+        self.assertEqual(origin_place["level"], "country")
+        census = [r for r in rows if r["person_id"] == "ada-example" and r["kind"] == "census" and r["origin"] == "structured"][0]
         self.assertEqual(census["status"], "unconfirmed")
+        ned = [r for r in rows if r["person_id"] == "ned-sample"][0]
+        self.assertEqual(ned["place_id"], "nd", "state-level events keep their place")
+        emma = [r for r in rows if r["person_id"] == "emma-hoech" and r["kind"] == "burial"][0]
+        self.assertIsNone(emma["place_id"], "Pin Oak burial place is held out")
         places = list(db.execute("SELECT * FROM places"))
         self.assertTrue(all(p["level"] in ("town", "county", "state", "country") for p in places))
         fake = [p for p in places if p["place_id"] == "faketown"][0]
         self.assertEqual((fake["lat"], fake["lon"]), (40.1, -89.2))
-        self.assertIn("Adelnau (now Odolanow)", [p["display_name"] for p in places][1] + "".join(p["display_name"] for p in places))
+        adel = [p for p in places if p["place_id"] == "adel"][0]
+        self.assertTrue(adel["display_name"].startswith("Adelnau (now Odolanów)"), adel["display_name"])
+        bio_ok = [r for r in rows if r["origin"] == "bio_reviewed"]
+        self.assertEqual(len(bio_ok), 1)
+        self.assertEqual(bio_ok[0]["place_id"], "faketown", "approved bio row uses the corrected place")
         n1 = db.execute("SELECT COUNT(*) FROM life_events").fetchone()[0]
         apply_sql(db, self.out / "import.sql")
         n2 = db.execute("SELECT COUNT(*) FROM life_events").fetchone()[0]
         self.assertEqual(n1, n2)
         self.assertEqual(db.execute("SELECT COUNT(*) FROM places").fetchone()[0], len(places))
-        bio_events = [r for r in rows if r["origin"] == "bio_reviewed"]
-        self.assertEqual(bio_events, [], "rejected bio rows are not imported")
+        self.assertFalse(any(r["date_text"] == "1930" for r in rows), "rejected bio rows are not imported")
         stored = " ".join(str(x) for r in rows for x in r)
         self.assertNotRegex(stored.lower(), r"informant|funeral home|12 oak")
 

@@ -120,6 +120,9 @@ export function filterEvents(archive, filters) {
       if (sp && sp.is_living) continue;
     }
     if (e.person_id === "barbara-gassman" && (e.kind === "death" || e.kind === "burial") && e.place_id) continue;
+    if (e.person_id === "emma-hoech" && e.kind === "burial" && /pin oak/i.test(`${e.place_name || ""} ${e.place_id || ""}`)) {
+      e = { ...e, place_id: null, place_name: null, lat: null, lon: null, level: null };
+    }
     if (!filters.unconfirmed && e.status !== "confirmed") continue;
     if (filters.type && e.kind !== filters.type) continue;
     if (filters.person && !filters.ancestors && e.person_id !== filters.person && e.spouse_id !== filters.person) continue;
@@ -219,6 +222,7 @@ const PAGE_CSS = `
 .pin.unc text{fill:var(--ink)}
 .leg{fill:none;stroke-width:1.6}
 .leg.unc{stroke-dasharray:5 4}
+.unc-leg{fill:var(--ink);font:600 12px var(--sans)}
 .cluster circle{fill:var(--ink)}
 .cluster text{fill:var(--bg);font:600 12px var(--sans);text-anchor:middle}
 .place-list{list-style:none;margin:0;padding:0}
@@ -305,6 +309,12 @@ function lineColor(archive, personId) {
   return i >= 0 ? LINE_COLOR[i % LINE_COLOR.length] : "var(--ink2)";
 }
 
+function pinnable(e) {
+  if (!e.place_id || e.lat == null || e.lon == null || e.approved !== 1) return false;
+  if (e.kind === "origin") return false;
+  return e.level === "town" || e.level === "county";
+}
+
 export function migrationLegs(archive, events) {
   const byPerson = new Map();
   for (const e of events) {
@@ -379,12 +389,13 @@ export async function renderMap(db, params) {
   const events = filterEvents(archive, filters);
   const W = 900, H = 480;
   const view = filters.view;
-  const placed = events.filter((e) => e.place_id && e.lat != null && e.lon != null && e.approved === 1);
+  const placed = events.filter(pinnable);
   const byPlace = new Map();
   for (const e of placed) {
-    if (!byPlace.has(e.place_id)) byPlace.set(e.place_id, { place_id: e.place_id, name: e.place_name, lat: e.lat, lon: e.lon, events: [] });
+    if (!byPlace.has(e.place_id)) byPlace.set(e.place_id, { place_id: e.place_id, name: e.place_name, lat: e.lat, lon: e.lon, level: e.level, events: [] });
     byPlace.get(e.place_id).events.push(e);
   }
+  const broad = events.filter((e) => e.place_id && e.place_name && (e.level === "state" || e.level === "country" || e.kind === "origin"));
   const pins = [...byPlace.values()].map((p) => {
     const [x, y] = project(p.lon, p.lat, view, W, H);
     return { ...p, x, y };
@@ -395,8 +406,9 @@ export async function renderMap(db, params) {
   for (const leg of legs) {
     const [x1, y1] = project(leg.from.lon, leg.from.lat, view, W, H);
     const [x2, y2] = project(leg.to.lon, leg.to.lat, view, W, H);
+    const midX = ((x1 + x2) / 2).toFixed(1), midY = ((y1 + y2) / 2 - 8).toFixed(1);
     legsSvg += `<path class="leg${leg.unconfirmed ? " unc" : ""}" d="${curve(x1, y1, x2, y2)}" stroke="${leg.color}" marker-end="url(#arr)"/>`
-      + (leg.unconfirmed ? `<title>Unconfirmed</title>` : "");
+      + (leg.unconfirmed ? `<title>Unconfirmed</title><text class="unc-leg" x="${midX}" y="${midY}">Unconfirmed</text>` : "");
   }
 
   const clusters = clusterPins(pins);
@@ -439,15 +451,26 @@ export async function renderMap(db, params) {
     : "";
 
   const listPlaces = [...byPlace.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const broadGroups = new Map();
+  for (const e of broad) {
+    if (!broadGroups.has(e.place_id)) broadGroups.set(e.place_id, { name: e.place_name, events: [] });
+    broadGroups.get(e.place_id).events.push(e);
+  }
   let list = "";
   if (!archive.places.length) {
     list = `<p class="muted">No places yet.</p>`;
-  } else if (!listPlaces.length) {
+  } else if (!listPlaces.length && !broadGroups.size) {
     list = `<p class="muted">No places match these filters.</p>`;
   } else {
     list = `<ol class="place-list">${listPlaces.map((p) => `<li id="place-${esc(p.place_id)}"><h3>${esc(p.name)}</h3>`
       + p.events.map((e) => `<p class="evline">${esc(e.date_text || "Date unknown")} · ${esc(KIND[e.kind] || e.kind)} · ${personLink(e.person)} ${statusBadge(e.status)}</p>`).join("")
       + `</li>`).join("")}</ol>`;
+    if (broadGroups.size) {
+      list += `<h3 class="label">Known only by state or country</h3><p class="note">These events stay on the timeline. They are not drawn as pins.</p>`
+        + `<ol class="place-list">${[...broadGroups.values()].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<li><h3>${esc(p.name)}</h3>`
+          + p.events.map((e) => `<p class="evline">${esc(e.date_text || "Date unknown")} · ${esc(KIND[e.kind] || e.kind)} · ${personLink(e.person)} ${statusBadge(e.status)}</p>`).join("")
+          + `</li>`).join("")}</ol>`;
+    }
   }
 
   const mapBlock = !archive.places.length

@@ -9,6 +9,8 @@ family-handoff/
 family-import-out/
 family-timeline-out/
 site-export/
+bio-places-review.csv
+places-approved.csv
 .dev.vars
 
 # Redrawn daily answers: only the locked copy (worker/redrawn-schedule.lock.json) is committed

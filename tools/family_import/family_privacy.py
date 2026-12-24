@@ -21,6 +21,14 @@ SENSITIVE = re.compile(
     re.I,
 )
 BARBARA = "barbara-gassman"
+EMMA_HOECH = "emma-hoech"
+
+# Import exclusion list. A matching event is kept, but its place is left off.
+# Barbara Gassman: death and burial places. Emma Hoech: Pin Oak burial, held out for now.
+PLACE_EXCLUSIONS = (
+    {"person_id": BARBARA, "kinds": ("death", "burial"), "place_contains": None},
+    {"person_id": EMMA_HOECH, "kinds": ("burial",), "place_contains": "pin oak"},
+)
 
 
 def blank(v):
@@ -85,6 +93,48 @@ def is_barbara_hidden(person_id, kind):
     return person_id == BARBARA and kind in ("death", "burial")
 
 
+def is_emma_hoech(person_id, person=None):
+    if person_id == EMMA_HOECH:
+        return True
+    person = person or {}
+    blob = " ".join(str(person.get(k) or "") for k in ("given_name", "maiden_name", "married_name", "display_name", "id"))
+    return "emma" in blob.lower() and "hoech" in blob.lower()
+
+
+def place_excluded(person_id, kind, raw_place="", display_name="", person=None):
+    """True when this event's place must stay off the timeline and the map."""
+    raw = f"{raw_place or ''} {display_name or ''}".lower()
+    for rule in PLACE_EXCLUSIONS:
+        if kind not in rule["kinds"]:
+            continue
+        if rule["person_id"] == EMMA_HOECH:
+            if not is_emma_hoech(person_id, person):
+                continue
+        elif person_id != rule["person_id"]:
+            continue
+        needle = rule["place_contains"]
+        if needle and needle not in raw:
+            continue
+        return True
+    return False
+
+
 def looks_ukrainian(place):
     s = str(place or "").lower()
     return "ukrain" in s or s in {"ukraine", "western ukraine"}
+
+
+def polish_display(display, country="", region=""):
+    """Polish places read historic name first, e.g. 'Adelnau (now Odolanów), Posen'."""
+    s = str(display or "").strip()
+    blob = f"{country} {region} {s}".lower()
+    polish = any(w in blob for w in ("poland", "polska", "posen", "poznan", "greater poland"))
+    if not polish or not s:
+        return s
+    # "Odolanów (Adelnau)" -> "Adelnau (now Odolanów)"
+    m = re.match(r"^([^,(]+?)\s+\(([^)]+)\)(.*)$", s)
+    if m and "now " not in m.group(2).lower():
+        modern, historic, rest = m.group(1).strip(), m.group(2).strip(), m.group(3)
+        if historic and modern and historic.lower() != modern.lower():
+            s = f"{historic} (now {modern}){rest}"
+    return s

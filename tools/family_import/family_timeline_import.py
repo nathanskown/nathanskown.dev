@@ -22,8 +22,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from family_dates import parse_date  # noqa: E402
 from family_privacy import (  # noqa: E402
-    alias_key, blank, flagged_text, is_barbara_hidden, looks_ukrainian,
-    refuse_place, scrub_source, strip_omitted,
+    alias_key, blank, flagged_text, looks_ukrainian, place_excluded,
+    polish_display, refuse_place, scrub_source, strip_omitted,
 )
 
 KINDS = {"birth", "marriage", "death", "burial", "immigration", "census",
@@ -79,16 +79,17 @@ def load_places(paths):
         for i, row in enumerate(read_csv(path), start=2):
             origin = (row.get("origin") or "structured").strip() or "structured"
             review_status = (row.get("review_status") or "").strip()
-            raw = strip_omitted(row.get("raw") or row.get("place") or "")
-            why = refuse_place(row.get("raw") or row.get("place") or "")
+            corrected = strip_omitted(row.get("corrected_place") or "")
+            raw = strip_omitted(corrected or row.get("raw") or row.get("place") or "")
+            why = refuse_place(corrected or row.get("raw") or row.get("place") or "")
             if why:
                 refused.append((raw or f"{path.name}:{i}", why))
                 continue
-            if origin == "bio_reviewed" and review_status != "approved":
+            if (origin == "bio_reviewed" or row.get("person_id")) and review_status != "approved":
                 ignored.append(f"{path.name}:{i} review_status={review_status or 'blank'}")
                 continue
             approved = truthy(row.get("approved")) or review_status == "approved"
-            if origin == "bio_reviewed":
+            if origin == "bio_reviewed" or row.get("person_id"):
                 bio_rows.append(row)
             if not approved:
                 ignored.append(f"{raw or path.name + ':' + str(i)} unapproved")
@@ -96,8 +97,8 @@ def load_places(paths):
                     review.append(raw)
                 continue
             pid = (row.get("place_id") or "").strip()
-            display = (row.get("display_name") or "").strip()
-            level = (row.get("level") or "").strip().lower()
+            display = polish_display((row.get("display_name") or "").strip(), row.get("country") or "", row.get("region") or "")
+            level = (row.get("level") or row.get("precision") or "").strip().lower()
             try:
                 lat, lon = float(row.get("lat")), float(row.get("lon"))
             except (TypeError, ValueError):
@@ -114,6 +115,9 @@ def load_places(paths):
             }
             if raw:
                 aliases[alias_key(raw)] = pid
+            original = strip_omitted(row.get("raw") or row.get("place") or "")
+            if original:
+                aliases[alias_key(original)] = pid
     return places, aliases, review, ignored, refused, bio_rows
 
 
@@ -182,11 +186,14 @@ def run(handoff: Path, place_files, bio_file, out_dir: Path, dry_run=True):
             place_id = aliases.get(alias_key(raw_place))
             if not place_id:
                 report["unmapped"].append(raw_place)
-        if is_barbara_hidden(pid, kind):
+        mapped = places.get(place_id) or {}
+        if place_excluded(pid, kind, raw_place or "", mapped.get("display_name") or "", person):
             place_id = None
-        # Brickie Ukrainian origin stays unconfirmed until Nathan says otherwise
-        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian((places.get(place_id) or {}).get("display_name"))):
+        # Brickie Ukrainian origin is country-level and unconfirmed until Nathan says otherwise
+        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(mapped.get("display_name"))):
             status = "unconfirmed"
+            if place_id and mapped:
+                mapped["level"] = "country"
         rec = {
             "id": event_id(pid, kind, date_text, raw_place or "", spouse or ""),
             "person_id": pid, "spouse_id": spouse if spouse else None, "kind": kind,
@@ -220,14 +227,21 @@ def run(handoff: Path, place_files, bio_file, out_dir: Path, dry_run=True):
             report["no_source"].append(f"{pid} {kind} bio")
             continue
         date_text = None if blank(row.get("date_text")) else str(row.get("date_text")).strip()
-        raw_place = None if blank(row.get("raw") or row.get("place")) else strip_omitted(row.get("raw") or row.get("place"))
+        raw_place = None if blank(row.get("corrected_place") or row.get("raw") or row.get("place")) else strip_omitted(
+            row.get("corrected_place") or row.get("raw") or row.get("place")
+        )
         parsed = parse_date(date_text)
         place_id = aliases.get(alias_key(raw_place)) if raw_place else (row.get("place_id") or None)
-        if is_barbara_hidden(pid, kind):
+        mapped = places.get(place_id) or {}
+        if place_excluded(pid, kind, raw_place or "", mapped.get("display_name") or "", person):
             place_id = None
         status = "unconfirmed" if kind == "origin" and brickie_person(person) else (
             "confirmed" if (row.get("status") or row.get("label") or "").strip().lower() == "confirmed" else "unconfirmed"
         )
+        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place)):
+            status = "unconfirmed"
+            if place_id and mapped:
+                mapped["level"] = "country"
         rec = {
             "id": event_id(pid, kind, date_text, raw_place or "", ""),
             "person_id": pid, "spouse_id": None, "kind": kind,
@@ -310,7 +324,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("handoff", type=Path)
     ap.add_argument("--places", type=Path, required=True, help="approved place table (CSV, kept outside git)")
-    ap.add_argument("--bio-places", type=Path, help="optional bio-places-approved.csv")
+    ap.add_argument("--bio-places", type=Path, help="optional bio-places-review.csv (approved rows only; never committed)")
     ap.add_argument("--out", type=Path, default=Path("family-timeline-out"))
     ap.add_argument("--dry-run", action="store_true", help="write SQL and print counts; do not talk to D1")
     a = ap.parse_args(argv)

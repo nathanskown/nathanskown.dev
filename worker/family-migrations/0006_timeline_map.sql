@@ -95,3 +95,21 @@ CREATE TRIGGER life_events_barbara_ins BEFORE INSERT ON life_events
 CREATE TRIGGER life_events_barbara_upd BEFORE UPDATE ON life_events
   WHEN NEW.person_id = 'barbara-gassman' AND NEW.kind IN ('death', 'burial') AND NEW.place_id IS NOT NULL
   BEGIN SELECT RAISE(ABORT, 'barbara-gassman death and burial places are excluded'); END;
+
+-- Emma Hoech's Pin Oak burial place is held out for now.
+CREATE TRIGGER life_events_emma_pin_oak_ins BEFORE INSERT ON life_events
+  WHEN NEW.person_id = 'emma-hoech' AND NEW.kind = 'burial' AND NEW.place_id IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM places p
+      WHERE p.place_id = NEW.place_id
+        AND (lower(p.display_name) LIKE '%pin oak%' OR lower(p.place_id) LIKE '%pin-oak%' OR lower(p.place_id) LIKE '%pinoak%')
+    )
+  BEGIN SELECT RAISE(ABORT, 'emma-hoech Pin Oak burial place is excluded'); END;
+CREATE TRIGGER life_events_emma_pin_oak_upd BEFORE UPDATE ON life_events
+  WHEN NEW.person_id = 'emma-hoech' AND NEW.kind = 'burial' AND NEW.place_id IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM places p
+      WHERE p.place_id = NEW.place_id
+        AND (lower(p.display_name) LIKE '%pin oak%' OR lower(p.place_id) LIKE '%pin-oak%' OR lower(p.place_id) LIKE '%pinoak%')
+    )
+  BEGIN SELECT RAISE(ABORT, 'emma-hoech Pin Oak burial place is excluded'); END;
