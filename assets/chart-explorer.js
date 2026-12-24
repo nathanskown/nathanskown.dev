@@ -40,7 +40,7 @@ window.quoteExplorer=(host,q,range,svg)=>{
  #read button{font-size:13px;min-height:30px}
  .hint{font-size:13px;color:var(--sub);margin:6px 0 8px}
  #expand{font-size:18px;width:40px;padding:0}
- @media(max-width:700px){#ranges{flex-basis:100%;justify-content:space-between}#ranges button{min-height:44px}.head{margin-bottom:6px}.keys{gap:10px}.tools{margin-left:auto}#plot{height:264px}}
+ @media(max-width:700px){#ranges{flex-basis:100%;justify-content:space-between}#ranges button{min-height:44px}.head{margin-bottom:6px}.keys{gap:10px}.tools{margin-left:auto}.tools select,#expand{min-height:44px}.tools select{font-size:16px}#expand{width:44px}#plot{height:264px}}
  @media(max-height:480px){dialog{padding:10px 16px}dialog .head{margin:0 0 4px}dialog #read{min-height:0;margin:2px 0}dialog .foot{padding:4px 0}}
  </style>
  <div id="inline"></div><dialog aria-label="Expanded price chart"></dialog>

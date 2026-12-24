@@ -118,7 +118,7 @@
  function update(){
   clearInterval(timer);
   const off=NSKN.motion.paused()||reduced.matches;
-  pause.hidden=reduced.matches;pause.textContent=off?'▶':'Ⅱ';
+  pause.hidden=reduced.matches;pause.textContent=off?'▶︎':'Ⅱ';
   pause.setAttribute('aria-label',off?'Play motion':'Pause motion');
   if(!off&&visible&&!document.hidden)timer=setInterval(()=>{phase++;draw()},100);
  }

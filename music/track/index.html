@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
 <link rel="stylesheet" href="/music/assets/music.css?v=aed2eed3">
 <script>document.documentElement.className+=' js'</script>
-<link rel="stylesheet" href="/assets/interior.css?v=45529e26">
+<link rel="stylesheet" href="/assets/interior.css?v=5a35a7ca">
 <script src="/assets/appearance.js?v=0af43991"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=37ae8595">
 <link rel="stylesheet" href="/music/assets/studio.css?v=65de54e6">
@@ -94,7 +94,7 @@
       <div class="art blur" id="art"><i id="artFill"></i><em id="artQ">?</em></div>
       <div>
         <div class="row">
-          <button class="primary" id="playBtn">▶ PLAY CLIP</button>
+          <button class="primary" id="playBtn">▶︎ PLAY CLIP</button>
           <button id="moreBtn" class="ghost">I DON'T KNOW &middot; LONGER CLIP</button>
           <button id="skipBtn">SKIP (0 PTS)</button>
         </div>
@@ -129,7 +129,7 @@
         <a class="badge" id="rLink" href="#" target="_blank" rel="noopener"></a>
         <span id="rCredit"></span>
       </div>
-      <button class="primary" id="nextBtn">NEXT ▶</button>
+      <button class="primary" id="nextBtn">NEXT ▶︎</button>
     </div>
     <p class="mx-leave modern-only"><a href="/music/">← Back to Games</a><span>Leaving ends this round. Your best finished rounds stay saved in this browser.</span></p>
   </section>
@@ -172,7 +172,7 @@
 </div>
 
 <script src="/music/assets/config.js?v=d25a9be7"></script>
-<script src="/music/assets/common.js?v=98b3f529"></script>
+<script src="/music/assets/common.js?v=4c3585b6"></script>
 <script src="/music/assets/variety.js?v=a3c57e39"></script>
 <script src="/music/assets/credits.js?v=b7bfbcfc"></script>
 <script src="/music/data/tracks.js"></script>
@@ -337,7 +337,7 @@
     S.n = j.n; S.total = j.total; S.stage = j.stage; S.score = j.score; S.done = false;
     $("reveal").classList.add("hidden");
     $("guessIn").value = "";
-    $("playBtn").textContent = "▶ PLAY CLIP";
+    $("playBtn").textContent = "▶︎ PLAY CLIP";
     ac.hide();
     renderSong();
   }
@@ -363,7 +363,7 @@
     sess.stage = 0; sess.done = true;           // locked while loading
     $("reveal").classList.add("hidden");
     $("guessIn").value = "";
-    $("playBtn").textContent = "▶ PLAY CLIP";
+    $("playBtn").textContent = "▶︎ PLAY CLIP";
     $("msg").textContent = "Loading next song…";
     setControls(false);
     ac.hide();
@@ -451,7 +451,7 @@
     $("playBtn").textContent = "■ PLAYING…"; EQ.on(); $("art").classList.add("playing");
     src.play(S.cur, secs,
       e => { if (sess === S) $("head").style.width = (e / total * 100) + "%"; },
-      () => { if (sess === S) { $("playBtn").textContent = "▶ REPLAY CLIP"; EQ.off(); $("art").classList.remove("playing"); } },
+      () => { if (sess === S) { $("playBtn").textContent = "▶︎ REPLAY CLIP"; EQ.off(); $("art").classList.remove("playing"); } },
       () => {                                   // clip wouldn't load: swap in another song
         if (sess !== S || sess.done) return;
         $("msg").innerHTML = '<span class="bad">That clip wouldn\'t load.</span> Switching songs…';
@@ -498,12 +498,12 @@
     S.results.push({ song: s, got, pts, stage: S.stage });
     setArt(s, false);
     setControls(false);
-    $("playBtn").textContent = "▶ PLAY CLIP";
+    $("playBtn").textContent = "▶︎ PLAY CLIP";
     $("msg").innerHTML = got ? '<span class="ok">✓ Correct! +' + pts + "</span>" : '<span class="bad">' + (skipped ? 'Skipped' : '✗ Out of clips') + '. +0</span>';
     $("rTitle").textContent = s.title;
     $("rMeta").textContent = s.artist + (yearLabel(s) ? " · " + yearLabel(s) : "") + (s.genre ? " · " + s.genre : "");
     $("rLink").setAttribute("href", s.link || "#");
-    $("nextBtn").textContent = (S.remote ? S.last : S.n >= S.total) ? "SEE RESULTS ▶" : "NEXT ▶";
+    $("nextBtn").textContent = (S.remote ? S.last : S.n >= S.total) ? "SEE RESULTS ▶︎" : "NEXT ▶︎";
     $("reveal").classList.remove("hidden");
     updateStats();
     $("nextBtn").focus();

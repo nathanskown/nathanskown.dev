@@ -35,7 +35,7 @@
     paused = NSKN.motion.paused('nskn.tape.paused');
     var setPaused = function (v) {
       paused = v; box.classList.toggle('is-paused', v);
-      btn.setAttribute('aria-pressed', String(v)); btn.textContent = v ? '▶' : '❚❚';
+      btn.setAttribute('aria-pressed', String(v)); btn.textContent = v ? '▶︎' : '❚❚';
       btn.setAttribute('aria-label', v ? 'Play the market tape' : 'Pause the market tape'); btn.title = v ? 'Play' : 'Pause';
     };
     setPaused(paused);

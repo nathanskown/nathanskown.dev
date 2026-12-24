@@ -481,7 +481,7 @@
     paused = NSKN.motion.paused("nskn.music.tape.paused");
     const setPaused = v => {
       paused = v; box.classList.toggle("is-paused", v);
-      btn.setAttribute("aria-pressed", String(v)); btn.textContent = v ? "▶" : "❚❚";
+      btn.setAttribute("aria-pressed", String(v)); btn.textContent = v ? "▶︎" : "❚❚";
       btn.setAttribute("aria-label", v ? "Play the scrolling scores" : "Pause the scrolling scores"); btn.title = v ? "Play" : "Pause";
     };
     setPaused(paused);

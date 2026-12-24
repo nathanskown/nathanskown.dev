@@ -65,7 +65,7 @@ function sync(){
  const off=NSKN.motion.paused()||media.matches;
  root.classList.toggle('running',visible&&!off&&!document.hidden);
  motion.hidden=media.matches;
- motion.textContent=off?'▶':'Ⅱ';
+ motion.textContent=off?'▶︎':'Ⅱ';
  motion.setAttribute('aria-label',off?'Play motion':'Pause motion');
 }
 motion.onclick=()=>NSKN.motion.set(!NSKN.motion.paused());

@@ -15,6 +15,7 @@ window.Extra = (() => {
 *{box-sizing:border-box}h2,h3,h4,p{margin:0}h2,h3{font-size:20px;line-height:1.25;letter-spacing:-.025em}h4{font-size:var(--fs-md,15px)}
 button,select{min-height:44px;font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--edge)}
 button{cursor:pointer;padding:0 16px;border-radius:999px;font-weight:600}select{border-radius:8px;padding:0 12px;font-size:16px;max-width:100%}
+@supports (-webkit-touch-callout:none){select{-webkit-appearance:none;appearance:none;padding-right:36px!important;background:var(--sheet) no-repeat right 12px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808890' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}}
 button:hover:enabled{color:var(--accent);background:var(--wash)}button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button.go{background:var(--ink);color:var(--paper);border-color:var(--ink)}button.go:hover{background:var(--accent);color:var(--paper)}

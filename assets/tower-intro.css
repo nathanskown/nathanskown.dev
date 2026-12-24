@@ -11,7 +11,7 @@ html.modern #main .ready h1{margin:24px 0 22px!important;line-height:1!important
 html.modern #main .ready .nk-wip-lead{font:450 clamp(16px,1.4vw,19px)/1.5 var(--sans);color:#e0eae5!important;margin:0 0 22px;max-width:34ch}
 html.modern #main .ready .zt-copy p:last-child{margin:0}
 html.modern #main .ready .zt-play{background:#c4f678!important;color:#101d1c!important;font:700 18px var(--sans);border-radius:6px;padding:0 26px;margin:0;min-height:54px;box-shadow:0 5px #528454;text-decoration:none}
-.ready .zt-play:before{content:"▶";margin-right:12px;font-size:14px}
+.ready .zt-play:before{content:"▶︎";margin-right:12px;font-size:14px}
 html.modern #main .ready .zt-play:hover{background:white!important;transform:translateY(-2px)}
 .zt-stops button,.zt-panel button{border:1px solid #94bbaf80;cursor:pointer;background:#06161dee;color:#ffb097;display:grid;place-items:center}
 .zt-stops button{position:absolute;right:4%;width:62px;height:36px;transform:translateY(-50%);border-radius:4px;font-weight:700}

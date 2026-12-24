@@ -748,7 +748,7 @@
     paused = NSKN.motion.paused('nskn.crawl.paused');
     var setPaused = function (v) {
       paused = v; box.classList.toggle('is-paused', v);
-      btn.setAttribute('aria-pressed', String(v)); btn.textContent = v ? '▶' : '❚❚';
+      btn.setAttribute('aria-pressed', String(v)); btn.textContent = v ? '▶︎' : '❚❚';
       btn.setAttribute('aria-label', v ? 'Play the score crawl' : 'Pause the score crawl'); btn.title = v ? 'Play' : 'Pause';
     };
     setPaused(paused);
