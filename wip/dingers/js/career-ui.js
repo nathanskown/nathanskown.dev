@@ -67,6 +67,7 @@
   const prefs = json(LSP, { scenes: "full" });
   function save() {
     if (!car) return;
+    car.savedAt = Date.now();
     const previous = get(KEY);
     if (!sandbox && previous !== observed) { location.reload(); return; }
     const checkpoint = !sandbox && previous && car.n && car.n % 5 === 0 && json(KEY, {})?.n !== car.n;
@@ -76,7 +77,16 @@
       put(slot, previous);
     }
     const w = $("crSaveWarn"); if (w) w.hidden = ok; homeBtn();
+    if (ok && !sandbox) { Sync.changed(); paintSaved(); }
   }
+  // the optional online backup (career-sync.js); its screens are further down
+  const Sync = self.DingersCareerSync.make({
+    key: () => (sandbox ? null : LS), get, put,
+    del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* nothing to remove */ } },
+    ok: (raw) => !!decode(raw), busy: () => !!A.inCareerPlay,
+    took: () => { car = load(); view = null; result = null; dressedFor = ""; homeBtn(); if (!$("career").hidden) { dress(); render(); } },
+    paint: () => { paintSaved(); if (Sync.clash() && !clashLater && !$("career").hidden && !scene) render(); },
+  });
   // the home screen's Career button: "Continue" with your name and level once a career exists
   function homeBtn() {
     if (!$("careerBtn")) return;
@@ -132,7 +142,7 @@
       const raw = get(slotKey(id)), c = decode(raw);
       const title = c ? esc(c.p.name) : raw ? "Check saved career" : "Start a new career";
       const detail = c ? [c.year, c.stage === "retired" ? "Retired" : C.LV[c.level].name,
-        c.game ? "Game in progress" : c.n + " featured games"].map(esc).join(" · ") : raw ? "Open recovery options" : "Empty slot";
+        c.game ? "Game in progress" : c.n + " featured games", Sync.link(slotKey(id)) && "Backed up online"].filter(Boolean).map(esc).join(" · ") : raw ? "Open recovery options" : "Empty slot";
       return `<button type="button" class="dg-btn" data-slot="${id}" aria-current="${id === active}">
         <small>Slot ${id}${id === active ? " · Selected" : ""}</small>
         <strong>${title}</strong><span>${detail}</span></button>`;
@@ -142,9 +152,13 @@
   $("careerSlotsBtn").onclick = showSlots;
   $("careerSlotList").onclick = e => {
     const id = e.target.closest("[data-slot]")?.dataset.slot;
-    if (!slots.includes(id) || sandbox) return;
-    if (!put(ACTIVE,id)) return alert("This browser could not save the selection. Your current career is still open.");
+    if (!slots.includes(id) || sandbox || !pickSlot(id)) return;
     $("careerSlots").close();
+    open();
+    Sync.sync();
+  };
+  function pickSlot(id) {
+    if (!put(ACTIVE,id)) { alert("This browser could not save the selection. Your current career is still open."); return false; }
     active = id;
     KEY = LS = slotKey(id);
     LSB = slotKey(id,"bak");
@@ -154,15 +168,16 @@
     tab = "home"; note = dressedFor = ""; portrait = "full"; draftStep = 0;
     Object.assign(ui, {sub:{}, buyAsk:null, shopMsg:"", retireAsk:false});
     $("career").classList.remove("is-scene");
+    result = invite = null; clashLater = false; Sync.reset();
     homeBtn();
-    open();
-  };
+    return true;
+  }
   const guide = [
     ["Your first three games","Pick a college and play three showcase games. Scouts weigh your results, quality of contact and tools when the draft comes around.","Play the featured at-bats. Your swing timing is always yours."],
     ["Build a hitter","Pick a training focus after games. Contact helps simulated singles, Power helps extra-base hits and Eye helps walks.","After three featured games, visit Player → Skill tree. Spend one point per skill or save it for later."],
     ["Earn the call","Check Home for your promotion report. Performance matters most. Manager trust and scout reputation each contribute up to 15 points.","Complete team objectives and take the manager’s challenges seriously. A hit isn’t the only way to get on base."],
     ["Back your teammates","Defend a teammate in the feed to raise chemistry and leadership. Being liked can complete a clubhouse objective worth five promotion points.","After five seasons of MLB service, positive chemistry and at least 52 Leadership can earn you the captaincy. Chemistry also counts toward your Hall case."],
-    ["Keep the memories","Visit Player → My cards for your latest stats and milestone jerseys. Send a friend the card and a link to start their own career.","Your three saves live in this browser. Export each one in More → Settings before switching devices."]
+    ["Keep the memories","Visit Player → My cards for your latest stats and milestone jerseys. Send a friend the card and a link to start their own career.","Careers save by themselves in this browser. Tap Back up online on Home to keep one safe and open it on another device."]
   ];
   let step = 0;
   function showGuide(i=0) {
@@ -177,11 +192,12 @@
   $("guideBack").onclick=()=>showGuide(step-1);
   $("guideNext").onclick=()=>step===guide.length-1 ? $("careerGuide").close() : showGuide(step+1);
   $("careerGuideBtn").onclick=()=>showGuide();
-  function open() { view = null; A.setNo("Career"); A.show("career"); dress(); boardUp(); render(); }
+  function open() { view = null; A.setNo("Career"); A.show("career"); dress(); boardUp(); render(); if (Sync.status() === "waiting") Sync.sync(); }
   function render() {
     const b = body(); b.scrollTop = 0; $("career").classList.remove("is-look");
     if (scene) return renderScene();
     if (shareView) return renderShare();
+    if (invite) return renderInvite();
     if (!car) return view === "create" ? renderCreate() : view === "look" ? renderLook() : view === "college" ? renderCollege() : renderIntro();
     if (boardKey !== car.level + car.stage + car.year) boardUp();
     // A reload can occur after the final pitch but before Continue.
@@ -192,6 +208,7 @@
       if (car.game.debut) C.finishDebut(car);
       save();
     }
+    if (Sync.clash() && !clashLater) return renderClash();
     if(car.summer?.active){
       if(car.summer.live?.gs.over){C.J.settle(car);save();}
       if(car.summer.active) return summer();
@@ -217,19 +234,21 @@
 
   /* ---------- a new career ---------- */
   function renderIntro() {
-    const H = json(LSH, []);
+    const H = json(LSH, []), d = draft();
     body().innerHTML = `${head("From campus to the majors", "Career mode")}
       ${loadNote ? `<p class="cr-warn">${esc(loadNote)}</p>` : ""}
       ${loadNote && recovery() ? '<button type="button" class="dg-btn" data-a="recover">Restore last backup</button>' : ""}
       <p class="cr-lead">Three college games to impress the scouts. Then climb to the majors, one at-bat at a time.</p>
-      <button type="button" class="dg-cta" data-a="create">Create your player</button>
+      ${appNote()}
+      <button type="button" class="dg-cta" data-a="create">${d && d.name ? `Keep building ${esc(d.name)}` : d ? "Finish your player" : "Create your player"}</button>
       ${P.fold("how", "How it works", "", `<ol class="cr-steps"><li><b>Showcase</b> Three college games decide your draft spot.</li><li><b>The minors</b> Earn each promotion, from rookie ball to Triple-A.</li><li><b>The big leagues</b> Seasons, October, awards and contracts.</li><li><b>The long run</b> Aging, retirement and the Hall.</li></ol><button type="button" class="dg-btn" data-a="guide">Career guide · Five quick tips</button>`)}
-      <p class="cr-note">Free. Saved on this device.</p>
+      <p class="cr-note">Free. Your career saves by itself in this browser. A private window erases it when you close it.</p>
+      ${P.fold("bring", "Bring back a career", "", `<label class="cr-lbl" for="crLinkIn">Private link from your other device</label><input id="crLinkIn" class="cr-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here"><button type="button" class="dg-btn" data-a="openLink">Open this career</button><p class="cr-note" id="crOnMsg" role="status"></p>`)}
       ${H.length ? `<p class="cr-note">${H.length} earlier career${H.length > 1 ? "s" : ""} on this device: you'll find ${H.length > 1 ? "them" : "it"} in More, Hall.</p>` : ""}`;
   }
   const RH_ONLY = ["C", "2B", "SS", "3B"];
   function renderCreate() {
-    const f = form || (form = newForm());
+    const f = form || (form = draft() || newForm());
     const seg = (k, opts) => `<div class="dg-seg" role="group">${opts.map(([v, l]) => `<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${f[k] === v}">${l}</button>`).join("")}</div>`;
     body().innerHTML = `${head("Create your player", "Career")}
       <div class="cr-form">
@@ -249,6 +268,14 @@
       <button type="button" class="dg-btn" data-a="intro">Back</button>`;
   }
   function newForm() { return { name: "", num: "", bats: "R", throws: "R", pos: "SS", town: "", style: "balanced", nick: "", height: 73, build: "athletic", stance:"classic", personality: "grinder", song: ST.SONGS[0], celebrate: ST.CELEBRATIONS[0], look: { skin: 0, hair: 0, whiskers: null, eyeBlack: true, bat: "ash", gloves: "team", cleats: "black", helmet: "gloss" } }; }
+  // a half-made player is kept, so leaving before you pick a college loses nothing
+  const draftKey = () => slotKey(active, "draft");
+  function keepDraft() { if (form && !car && !sandbox) put(draftKey(), JSON.stringify(form)); }
+  function draft() {
+    const d = json(draftKey(), null), n = newForm(); if (!d || typeof d !== "object" || typeof d.name !== "string") return null;
+    const f = Object.assign(n, d, { look: Object.assign(n.look, d.look) });
+    return C.STYLES[f.style] && ST.PERSONALITY[f.personality] && C.POS.includes(f.pos) && Number.isFinite(f.height) ? f : null;
+  }
   // gear you can wear: the basics, plus anything you've bought or a sponsor sent
   const GEAR_NAME = { gold: "Gold", chrome: "Chrome", volt: "Volt", maple: "Black maple", cherry: "Cherry" };
   function gearOpts(k) { const base = ST.GEAR[k].slice(), own = car ? L.owned(car, k) : []; for (const v of own) if (!base.some(([x]) => x === v)) base.push([v, GEAR_NAME[v] || v.charAt(0).toUpperCase() + v.slice(1)]); return base; }
@@ -366,10 +393,11 @@
     const colors = P.lookOf(t);
     body().style.setProperty("--club-main", A.fillOf(colors.a));
     body().style.setProperty("--club-trim", colors.b);
-    ui.hall = json(LSH, []); ui.hasBackup = !sandbox && !!get(LSB); ui.sandbox = sandbox;
+    ui.hall = json(LSH, []); ui.hasBackup = !sandbox && !!get(LSB); ui.sandbox = sandbox; ui.online = onlineBox();
     body().innerHTML = `${head(P.teamName(t), `${car.year} · ${lv.name}${col ? "" : ` · ${record.w}-${record.l}`}`)}
       <div class="cr-me"><span class="cr-num">#${esc(car.p.num)}</span><span><b>${esc(car.p.name)}</b><small>${car.p.nick ? `"${esc(car.p.nick)}" · ` : ""}${C.POS_NAME[car.p.pos]} · Age ${car.age} · ${L.devOverall(car)} overall</small></span></div>
       ${note ? `<p class="cr-promo" role="status">${esc(note)}</p>` : ""}
+      ${Sync.clash() ? `<section class="cr-box is-gold"><p class="cr-note">There are two versions of this career. Online backup is paused until you pick one.</p><button type="button" class="dg-btn" data-a="clashOpen">Compare them</button></section>` : ""}
       ${tab === "home" ? `<p class="cr-season">${esc(seasonLine())}</p>
       <section class="cr-next${post ? " is-gold" : ""}" aria-labelledby="crNextH">${post ? P.octoberArt(car, C.W ? C.W.mine(car.post, car.club) : self.DingersCareerWorld.mine(car.post, car.club)) : ""}<h3 id="crNextH">${esc(nextLabel())}</h3>
         <p class="cr-sub">${esc(opp)}${g?.session?" · "+esc(g.session):""}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} ${car.level === "R" ? "in the stands, mostly scouts and family" : "expected"}` : ""}</p>
@@ -379,6 +407,7 @@
         <button type="button" class="dg-cta" data-a="play">Play the game</button>
         <div class="cr-row2b"><button type="button" class="dg-btn" data-a="simGame">Sim this game</button>${col || post || !car.season.played || C.spotlight(car,g) ? "" : `<button type="button" class="dg-btn" data-a="simAhead">Sim to the next big moment</button>`}</div>
         <p class="cr-note">Simulating often lowers simulated results. Your own swings stay the same.</p>`}</section>
+      ${backupAsk()}${sandbox ? "" : `<div class="cr-saved" id="crSaved">${savedLine()}</div>`}
       ${car.level==="MLB"?bigLeague():`<ol class="cr-route" aria-label="Path to the majors">${path}</ol>`}
       ${recent ? `<div class="cr-recent" aria-label="Recent games">${recent}</div>` : ""}
       <div class="cr-grid2"><button type="button" class="dg-btn" data-a="skills">Skill tree · ${L.skillTree(car).points} pts</button><button type="button" class="dg-btn" data-a="guide">Career guide</button></div>
@@ -501,7 +530,7 @@
   }
 
   /* ---------- after the game ---------- */
-  function finish() { const rc = C.finishGame(car); save(); view = "recap"; render(); return rc; }
+  function finish() { const rc = C.finishGame(car); save(); Sync.changed(true); view = "recap"; render(); return rc; }
   const celeWord = (c,i=0) => ({
     "Bat flip":["The bat makes a full turn before it hits the dirt.", "A flick of the wrist and a long look toward the seats.", "The bat lands right on the chalk.", "The dugout gives the flip a nine.", "A kid in the front row copies the flip with a foam finger."],
     "Slow trot":["You take the scenic route around the bases.", "Plenty of time to read the scoreboard on the way home.", "The third base coach checks an imaginary watch.", "You let the noise catch up to you at second.", "The dugout starts timing your trot."],
@@ -933,13 +962,13 @@
     }
     if (b.dataset.tab) { tab = b.dataset.tab; ui.buyAsk = null; ui.person = null; ui.shopMsg = ""; render(); const t = $(`crTab-${tab}`); if (t) t.focus({ preventScroll: true }); return; }
     if (b.dataset.sub) { const y = body().scrollTop; ui.sub[b.dataset.sub] = v; ui.buyAsk = null; ui.person = null; render(); body().scrollTop = y; return; }
-    if (b.dataset.f) { if (form && $("crName")) readForm(); form[b.dataset.f] = v; if (form.throws === "L" && RH_ONLY.includes(form.pos)) form.pos = form.pos === "SS" || form.pos === "2B" ? "CF" : "1B"; return renderCreate(); }
+    if (b.dataset.f) { if (form && $("crName")) readForm(); form[b.dataset.f] = v; if (form.throws === "L" && RH_ONLY.includes(form.pos)) form.pos = form.pos === "SS" || form.pos === "2B" ? "CF" : "1B"; keepDraft(); return renderCreate(); }
     if (b.dataset.lk) {
       readLook(); const f = car ? car.p : form, k = b.dataset.lk, y = body().scrollTop;
       if (k === "height") f.height = Math.max(66, Math.min(79, f.height + Number(v)));
       else if (k.startsWith("look.")) { const kk = k.slice(5); f.look[kk] = kk === "skin" || kk === "hair" ? Number(v) : kk === "eyeBlack" ? v === "true" : kk === "whiskers" ? v || null : v; }
       else f[k] = v;
-      renderLook(); body().scrollTop = y; dress(); if (car) save();
+      renderLook(); body().scrollTop = y; dress(); if (car) save(); else keepDraft();
       const again = body().querySelector(`[data-lk="${k}"][data-v="${CSS.escape(v)}"]`); if (again) again.focus({ preventScroll: true });
       return;
     }
@@ -954,6 +983,7 @@
       return open();
     }
     if (a === "guide") return showGuide();
+    if (online(a, v, b)) return;
     if (a === "skills") { tab="player"; render(); $("skillTree")?.scrollIntoView({block:"center"}); return; }
     if (a === "learn") {
       const node=L.skillTree(car).branches.flatMap(b=>b.nodes).find(n=>n.id===v);
@@ -968,12 +998,13 @@
     if (a === "create") {
       if (loadNote && !form && (!confirm("Start over? The unreadable save will be set aside on this device.") || !put(LS + ".unreadable", get(LS)))) return;
       readLook(); view = "create"; return render(); }
-    if (a === "intro") { view = null; form = null; return render(); }
-    if (a === "toLook" || a === "toCollegeNow") { readForm(); if (form.name.length < 2) { $("crErr").textContent = "Give your player a name."; $("crName").focus(); return; } view = a === "toLook" ? "look" : "college"; render(); dress(); return; }
-    if (a === "toCollege") { readLook(); view = "college"; return render(); }
+    if (a === "intro") { readForm(); keepDraft(); view = null; form = null; return render(); }
+    if (a === "toLook" || a === "toCollegeNow") { readForm(); if (form.name.length < 2) { $("crErr").textContent = "Give your player a name."; $("crName").focus(); return; } keepDraft(); view = a === "toLook" ? "look" : "college"; render(); dress(); return; }
+    if (a === "toCollege") { readLook(); keepDraft(); view = "college"; return render(); }
     if (a === "college") {
       car = C.newCareer(Object.assign({}, form, { num: form.num === "" ? 27 : Number(form.num), college: v }));
-      save(); view = null; tab = "home"; offers = null; loadNote = ""; note = ""; dress(); return render();
+      Sync.drop(); save(); try { localStorage.removeItem(draftKey()); } catch (err) { /* keep going */ }
+      protect(); view = null; tab = "home"; offers = null; loadNote = ""; note = ""; dress(); return render();
     }
     if (!car) return;
     if (a === "play") { view = null; C.startGame(car); save(); return render(); }
@@ -1050,7 +1081,7 @@
     if (a === "retireAsk") { ui.retireAsk = true; return render(); }
     if (a === "retireNo") { ui.retireAsk = false; return render(); }
     if (a === "retire") { ui.retireAsk = false; if (!backup()) return alert("Could not back up your career."); C.retire(car); save(); if (!sandbox) toHall(car); return render(); }
-    if (a === "newCareer") { if (!sandbox) { if (!archive()) return; } car = null; form = null; tab = "home"; view = null; if (!sandbox) { try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } dress(); return render(); }
+    if (a === "newCareer") { if (!sandbox) { if (!archive()) return; Sync.drop(); } car = null; form = null; tab = "home"; view = null; if (!sandbox) { try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } dress(); return render(); }
     if (a === "share") return share(v==="mem" && car.book.some(x=>x.id===b.dataset.id && x.card) ? "stage" : v, b.dataset.id);
     if (a === "shareDone") { shareView = null; return render(); }
     if (a === "shareCopy") { const t = shareView.text; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $("crShareMsg").textContent = "Copied."; }, () => { $("crShareMsg").textContent = t; }); return; }
@@ -1078,9 +1109,9 @@
         $("crCodeMsg").textContent = "Swap failed. Your current career is unchanged.";
         return;
       }
-      car = c; dressedFor = ""; dress(); return render();
+      car = c; dressedFor = ""; dress(); Sync.changed(true); return render();
     }
-    if (a === "wipe") { if (!confirm(`Retire ${car.p.name}'s save and start over? The career goes to the Hall on this device, and a backup is kept.`)) return; if (!sandbox) { if (!archive()) return; try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } car = null; form = null; view = null; dress(); return render(); }
+    if (a === "wipe") { if (!confirm(`Retire ${car.p.name}'s save and start over? The career goes to the Hall on this device, and a backup is kept.`)) return; if (!sandbox) { if (!archive()) return; Sync.drop(); try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } car = null; form = null; view = null; dress(); return render(); }
     if (a === "dev" && DEV) return devJump(v);
   });
   function restore(code) {
@@ -1090,8 +1121,158 @@
       $("crCodeMsg").textContent = "Could not save the import. Free up space and try again.";
       return;
     }
-    car = c; tab = "home"; dressedFor = ""; dress(); render();
+    car = c; tab = "home"; dressedFor = ""; dress(); Sync.changed(true); render();
   }
+
+  /* ---------- saving: what's saved, the online backup, and a career opened from its private link ---------- */
+  let clashLater = false, invite = null, onMsg = "";
+  // ask the browser not to clear this site's saves when it runs low on space (it may say no)
+  function protect() { try { navigator.storage?.persist?.().catch(() => {}); } catch (e) { /* not offered here */ } }
+  // Links opened inside another app use that app's own browser, which keeps its saves to itself.
+  const inApp = (() => {
+    const u = navigator.userAgent, m = [["Instagram", /Instagram/], ["Facebook", /FBAN|FBAV|FB_IAB/], ["Snapchat", /Snapchat/], ["TikTok", /TikTok|musical_ly|Bytedance/i], ["X", /Twitter/], ["LinkedIn", /LinkedInApp/], ["Pinterest", /Pinterest\//], ["another app", /; wv\)/]].find(([, re]) => re.test(u));
+    return m && m[0];
+  })();
+  const appNote = () => (inApp ? `<section class="cr-box is-gold"><p class="cr-note">You're using ${inApp === "another app" ? "another app's" : `${inApp}'s`} built-in browser. A career saved here won't be in Safari or Chrome. Open the game there first.</p><button type="button" class="dg-btn" data-a="copyGame">Copy the game's address</button><p class="cr-note" id="crAppMsg" role="status"></p></section>` : "");
+  const when = (t) => { const d = new Date(t), time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${time}`; };
+  const linkOf = (code) => `${location.origin}${location.pathname}#c=${code}`;
+  const TROUBLE = {
+    offline: "Couldn't reach the online backup. Your career is saved here, and it'll try again by itself.",
+    many: "Too many new backups from this connection today. Try again tomorrow.",
+    full: "Online backup is full right now. Your career is still saved here.",
+    big: "This career is too big for the online backup. Use a backup file instead.",
+    unreadable: "The online copy couldn't be read. Your career here is unchanged.",
+    newer: "The online copy is from a newer version of the game. Reload this page to open it.",
+    deleted: "The online copy was deleted. Your career is still saved here.",
+    nospace: "This browser is out of space, so nothing was changed.",
+    old: "This browser is too old for the online backup. Use a backup file instead.",
+    waiting: "A newer copy is online. It'll open when this at-bat is over.",
+  };
+  function savedLine() {
+    const l = Sync.link(), s = Sync.status(), t = car && car.savedAt;
+    const online = !l ? (s === "deleted" ? "The online copy was deleted" : "Only in this browser") : s === "clash" ? "Online backup paused" : s === "working" ? "Backing up…" : s && s !== "ok" ? "Online backup waiting" : `Backed up online${l.at ? ` ${when(l.at)}` : ""}`;
+    return `<span><b>${t ? `Saved ${when(t)}` : "Saved"}</b><small>${online}</small></span>${!l && backupAsk() ? "" : `<button type="button" class="dg-btn" data-a="backupOpen">${l ? "Backup" : "Back up online"}</button>`}`;
+  }
+  // refresh the small status texts in place: a backup finishing must never move the page or steal focus
+  function paintSaved() {
+    const span = $("crSaved")?.querySelector("span"); if (span && car) { const t = document.createElement("template"); t.innerHTML = savedLine(); span.replaceWith(t.content.firstChild); }
+    const st = $("crOnState"); if (st) st.textContent = stateLine();
+  }
+  function stateLine() {
+    const l = Sync.link(), s = Sync.status(); if (!l) return TROUBLE[s] || "";
+    return s === "clash" ? "Paused: there are two versions of this career." : s === "working" ? "Backing up…" : TROUBLE[s] || `Backed up${l.at ? ` ${when(l.at)}` : ""}.`;
+  }
+  // offered after a few games, then once more much later
+  function backupAsk() {
+    if (sandbox || Sync.link() || car.stage === "retired" || car.n < 3) return "";
+    const no = car.seen.backupNo; if (no && (no.times > 1 || car.n - no.n < 40)) return "";
+    return `<section class="cr-box is-gold" aria-labelledby="crAskH"><h3 class="cr-h3" id="crAskH">Keep ${esc(car.p.name)} safe</h3><p class="cr-note">Right now this career is only in this browser. Back it up online to keep it if the browser clears, and to play on another device.</p><div class="cr-grid2"><button type="button" class="dg-btn" data-a="backupOpen">Back it up</button><button type="button" class="dg-btn" data-a="backupNo">Not now</button></div></section>`;
+  }
+  // the first part of More, Settings
+  function onlineBox() {
+    if (sandbox) return "";
+    const l = Sync.link(), msg = `<p class="cr-note" id="crOnMsg" role="status">${esc(onMsg)}</p>`; onMsg = "";
+    const top = `<h3 class="cr-h3" id="crOnH" tabindex="-1">Online backup</h3>`;
+    if (!l) return `${top}<p class="cr-note">Free, with no account or password. You get a private link that opens this career on any device, and the game keeps the backup up to date as you play.</p>
+      <button type="button" class="dg-cta" data-a="backupOn">Back up my career</button>${msg}
+      <label class="cr-lbl" for="crLinkIn">Have a private link already?</label><input id="crLinkIn" class="cr-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here"><button type="button" class="dg-btn" data-a="openLink">Open that career</button>`;
+    return `${top}<p class="cr-note" id="crOnState">${esc(stateLine())}</p>
+      <label class="cr-lbl" for="crLinkOut">Your private link</label><input id="crLinkOut" class="cr-link" readonly value="${esc(linkOf(l.code))}">
+      <div class="cr-grid2"><button type="button" class="dg-btn" data-a="linkCopy">Copy link</button>${navigator.share ? `<button type="button" class="dg-btn" data-a="linkSend">Send to myself</button>` : `<button type="button" class="dg-btn" data-a="backupNow">Back up now</button>`}</div>${msg}
+      <p class="cr-note">Save this link somewhere safe, like your notes. It's the only way back if this browser is cleared, and we can't look it up for you. Anyone who has it can open and change this career.</p>
+      <div class="cr-grid2"><button type="button" class="dg-btn" data-a="backupOff">Stop on this device</button><button type="button" class="dg-btn cr-danger" data-a="backupDel">Delete online copy</button></div>`;
+  }
+  const say = (id, t) => { const m = $(id); if (m) m.textContent = t; };
+  const copy = (text, id, done, field) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => say(id, done), () => { if (field) { field.focus(); field.select(); say(id, "Press and hold the link to copy it."); } else say(id, text); });
+  function toOnline() { tab = "more"; ui.sub.more = "set"; view = "hub"; render(); const h = $("crOnH"); if (h) { h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }
+  const storyOf = (raw, t) => {
+    const c = decode(raw); if (!c) return `<p class="cr-note">Can't be read.</p>`;
+    return `<b>${esc(c.p.name)}</b><small>${esc(c.year)} · ${c.stage === "retired" ? "Retired" : esc(C.LV[c.level].name)} · Age ${esc(c.age)}</small><small>${c.n} featured game${c.n === 1 ? "" : "s"} played${c.game ? ", one in progress" : ""}</small>${t ? `<small>Saved ${when(t)}</small>` : ""}`;
+  };
+  // both devices were played without seeing each other
+  function renderClash() {
+    const c = Sync.clash();
+    body().innerHTML = `${head("Which one do you want to keep?", "Two versions of this career")}
+      <p class="cr-lead">This career was played on two devices before they could match up. Pick the one to go on with.</p>
+      <section class="cr-box cr-ver"><h3 class="cr-h3">On this device</h3>${storyOf(get(LS), car.savedAt)}<button type="button" class="dg-btn" data-a="clash" data-v="here">Keep this one</button></section>
+      <section class="cr-box cr-ver"><h3 class="cr-h3">Online copy</h3>${storyOf(c.raw, c.at)}<button type="button" class="dg-btn" data-a="clash" data-v="online">Keep this one</button></section>
+      <p class="cr-note">The other one is kept on this device as the previous save, in More, Settings.</p><p class="cr-note" id="crOnMsg" role="status"></p>
+      <button type="button" class="dg-btn" data-a="clashLater">Decide later</button>`;
+  }
+  // a private link was opened or pasted
+  async function openInvite(text) {
+    const code = self.DingersCareerSync.readCode(text);
+    if (!code) return "That link isn't complete. Copy the whole thing and try again.";
+    if (!Sync.able()) return TROUBLE.old;
+    if (sandbox) return "Leave the sandbox first.";
+    const mine = slots.find((id) => Sync.link(slotKey(id))?.code === code);
+    if (mine) { if (mine !== active && !pickSlot(mine)) return ""; invite = null; open(); Sync.sync(); return ""; }
+    invite = { code }; scene = shareView = null; $("career").classList.remove("is-scene"); open();
+    const now = invite;
+    try { now.copy = await Sync.fetchCopy(code); if (!decode(now.copy.raw)) { now.copy = null; now.err = TROUBLE.newer; } }
+    catch (e) { const s = Sync.why(e); now.err = s === "deleted" ? "There's no career at that link. It may have been deleted, or part of the link is missing." : s === "offline" ? "Couldn't reach the online backup. Check your connection and try again." : TROUBLE[s] || TROUBLE.offline; now.retry = s !== "deleted"; }
+    if (invite === now) render();
+    return "";
+  }
+  function renderInvite() {
+    const v = invite, c = v.copy;
+    if (!c) { body().innerHTML = `${head("Bring back a career", "Online backup")}<p class="cr-lead" role="status">${v.err ? esc(v.err) : "Finding your career…"}</p>${v.retry ? `<button type="button" class="dg-cta" data-a="inviteTry">Try again</button>` : ""}<button type="button" class="dg-btn" data-a="inviteNo">${v.err ? "Back" : "Cancel"}</button>`; return; }
+    const seed = decode(c.raw).seed, same = slots.find((id) => decode(get(slotKey(id)))?.seed === seed), empty = slots.find((id) => !get(slotKey(id)));
+    const pick = same || empty;
+    body().innerHTML = `${head("Bring back a career", "Online backup")}
+      ${appNote()}
+      <section class="cr-box cr-ver"><h3 class="cr-h3">Online copy</h3>${storyOf(c.raw, c.at)}</section>
+      ${pick ? `<button type="button" class="dg-cta" data-a="invitePut" data-v="${pick}">Open it on this device</button><p class="cr-note">${same ? `This career is already in slot ${pick}. If the two differ, you'll choose which to keep.` : `It goes in slot ${pick}. Your other careers aren't touched.`} It stays backed up online as you play.</p>`
+      : `<p class="cr-lead">All three career slots are full. Pick one to replace. It'll be kept as that slot's previous save.</p>${slots.map((id) => { const x = decode(get(slotKey(id))); return `<button type="button" class="dg-btn" data-a="invitePut" data-v="${id}">Replace slot ${id}: ${esc(x ? x.p.name : "unreadable save")}</button>`; }).join("")}`}
+      <p class="cr-note" id="crOnMsg" role="status"></p><button type="button" class="dg-btn" data-a="inviteNo">Not now</button>`;
+  }
+  async function putInvite(id, b) {
+    const v = invite, c = v.copy, k = slotKey(id), old = get(k), was = old && decode(old), same = was && was.seed === decode(c.raw).seed;
+    if (old && !same) {
+      const l = Sync.link(k);
+      if (!confirm(`Replace ${was ? was.p.name : "the save"} in slot ${id}?${l ? " Its online backup stays, but copy its private link first or you won't be able to open it again." : ""}`)) return;
+      if (!put(slotKey(id, "bak"), old)) return say("crOnMsg", TROUBLE.nospace);
+      if (was) toHall(was);
+    }
+    b.disabled = true;
+    if (!(await Sync.join(k, v.code, same ? null : c)) || !pickSlot(id)) { b.disabled = false; return say("crOnMsg", TROUBLE.nospace); }
+    protect(); open(); Sync.sync();
+  }
+  // -> true when the button was one of these
+  function online(a, v, b) {
+    if (a === "copyGame") { copy(location.origin + location.pathname, "crAppMsg", "Copied. Paste it into Safari or Chrome."); return true; }
+    if (a === "openLink") { openInvite($("crLinkIn").value).then((m) => m && say("crOnMsg", m)); return true; }
+    if (a === "inviteNo") { invite = null; render(); return true; }
+    if (a === "inviteTry") { openInvite(invite.code); return true; }
+    if (a === "invitePut") { putInvite(v, b); return true; }
+    if (!car) return false;
+    if (a === "backupOpen") { toOnline(); return true; }
+    if (a === "backupNo") { const no = car.seen.backupNo; car.seen.backupNo = { n: car.n, times: (no ? no.times : 0) + 1 }; save(); const y = body().scrollTop; render(); body().scrollTop = y; return true; }
+    if (a === "backupOn") {
+      b.disabled = true; b.textContent = "Backing up…"; const k = LS;
+      Sync.turnOn().then((s) => { if (s === "ok") protect(); if (LS !== k) return; onMsg = s === "ok" ? "Backed up. Now save your private link." : TROUBLE[s]; if (tab === "more" && !$("career").hidden) toOnline(); });
+      return true;
+    }
+    if (a === "backupNow") { Sync.sync(); return true; }
+    if (a === "linkCopy") { copy($("crLinkOut").value, "crOnMsg", "Copied. Save it somewhere safe.", $("crLinkOut")); return true; }
+    if (a === "linkSend") { navigator.share({ title: "My Dingers career", url: $("crLinkOut").value }).catch((e) => { if (e.name !== "AbortError") say("crOnMsg", "Try copying the link instead."); }); return true; }
+    if (a === "backupOff") { if (confirm("Stop backing up from this device? The online copy stays, but only your private link can open it. Copy the link first.")) Sync.turnOff().then(() => { onMsg = "Stopped. Your career is still saved in this browser."; toOnline(); }); return true; }
+    if (a === "backupDel") { if (confirm("Delete the online copy? The private link will stop working everywhere. Your career stays on this device. This can't be undone.")) Sync.remove().then((s) => { onMsg = s === "ok" ? "Online copy deleted. Your career is still saved in this browser." : TROUBLE[s === "deleted" ? "deleted" : "offline"]; toOnline(); }); return true; }
+    if (a === "clashOpen") { clashLater = false; render(); return true; }
+    if (a === "clashLater") { clashLater = true; render(); return true; }
+    if (a === "clash") {
+      const pick = body().querySelectorAll('[data-a="clash"]'); pick.forEach((x) => { x.disabled = true; });
+      Sync.choose(v, (raw) => put(LSB, raw)).then((s) => { if (s === "nospace") { say("crOnMsg", TROUBLE.nospace); pick.forEach((x) => { x.disabled = false; }); } else { note = s === "ok" ? "Got it. Both places match now." : TROUBLE[s] || ""; render(); } });
+      return true;
+    }
+    return false;
+  }
+  document.addEventListener("input", (e) => { if (!car && form && e.target.closest?.("#career .cr-form")) { readForm(); readLook(); keepDraft(); } });
+  // leaving or switching apps: send what's waiting. Coming back: see whether another device has played on
+  document.addEventListener("visibilitychange", () => { if (document.hidden) Sync.flush(); else Sync.sync(); });
+  addEventListener("pagehide", () => Sync.flush());
+  addEventListener("online", () => Sync.sync());
+
   document.addEventListener("change", (e) => {
     if (e.target.id === "crEdition") {
       if (e.target.value==="retired") return share("retire");
@@ -1117,7 +1298,8 @@
   if (new URLSearchParams(location.search).get("career")==="1" && !document.querySelector("dialog[open]")) {
     if (car || loadNote) showSlots(); else open();
   }
-  self.DingersCareerUI = { open, paDone, left, pitched, get car() { return car; },
+  Sync.sync();
+  self.DingersCareerUI = { open, invited: (code) => { if (!A.inCareerPlay) openInvite(code).then((m) => m && alert(m)); }, paDone, left, pitched, get car() { return car; },
     get venueStyle(){
       if(car?.stage==="post")return car.post?.round===3?"final":"october";
       if(car?.game?.session==="Day game"||car?.game?.session==="Opening Day")return "day";

@@ -224,6 +224,20 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - Fielders and runners wear made-up numbers (small jersey textures). Parks are drawn from above in colour (`parkShape`).
 - `og.jpg` and `tile.jpg` are new. Change the `?v=` on the og:image link when the picture changes.
 
+## Round 30 (saving and online backup, Dec 24)
+- **Online backup** (optional, one tap, no account): `js/career-sync.js` (codes, locking, matching two copies; no screens),
+  the screens in `career-ui.js`, and `worker/dingers-career.js` (`POST /api/dingers/career`), which reuses the study tool's
+  Durable Object class in an instance of its own. The server only ever gets locked data: never send it the code, the key or a
+  readable career. The code sits after the `#` in the private link, and `career-load.js` takes it out of the address at once.
+- Careers are never merged or silently replaced. If both copies moved on, the player picks (`renderClash`) and the other one
+  becomes that slot's previous save. Nothing is replaced during an at-bat. A backup belongs to one career (`seed`), so a new or
+  restored different career in the slot is never sent over it.
+- Each slot has its own link (`dingers.career.link`, `.2`, `.3`). Sent at most every 30 seconds, after each game, and on leaving.
+- Smaller fixes: a half-made player is kept (`dingers.career.draft`), Home shows when the career was last saved
+  (`car.savedAt`), the browser is asked not to clear saves, and people inside Instagram and similar apps are told to open the
+  game in Safari or Chrome first. The backup is offered after three games, then once more 40 games later.
+- Tests: `node --test worker/test/dingers-career.test.mjs`.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

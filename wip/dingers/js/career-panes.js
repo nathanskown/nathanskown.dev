@@ -327,7 +327,7 @@
   function settings(car, ui) {
     return `<h3 class="cr-h3">Cutscenes</h3><div class="dg-seg" role="group" aria-label="Cutscenes">${[["full", "Show them"], ["short", "Big moments only"]].map(([k, l]) => `<button type="button" data-a="pref" data-k="scenes" data-v="${k}" aria-pressed="${(ui.prefs.scenes || "full") === k}">${l}</button>`).join("")}</div>
       <p class="cr-note">Every cutscene can be skipped. Reduced motion (your device setting, or the game's own) keeps the camera still and turns off fireworks and confetti.</p>
-      <h3 class="cr-h3">Backup</h3><p class="cr-note">Your career lives on this device. Before every big change (a restore, a new career, an upgrade) the old save is kept as a backup.</p>
+      ${ui.online || ""}<h3 class="cr-h3">Backup file</h3><p class="cr-note">Before every big change (a restore, a new career, an upgrade) the old save is kept on this device. You can also keep a copy yourself.</p>
       <button type="button" class="dg-btn" data-a="copyCode">Copy backup code</button><button type="button" class="dg-btn" data-a="saveFile">Download backup file</button><p class="cr-note" id="crCodeMsg" role="status"></p>
       <label class="cr-lbl" for="crCodeIn">Restore from a code</label><textarea id="crCodeIn" rows="2" spellcheck="false"></textarea>
       <button type="button" class="dg-btn" data-a="restore">Restore this career</button>

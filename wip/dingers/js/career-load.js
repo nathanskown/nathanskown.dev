@@ -3,7 +3,7 @@
    after the home screen is up, for anyone with a saved career, so their card shows the right name and season. */
 (function () {
   "use strict";
-  const FILES = ["story", "events", "world", "life", "journey", "", "art", "panes", "ui"].map((n) => `js/career${n && "-" + n}.js`);
+  const FILES = ["story", "events", "world", "life", "journey", "", "art", "panes", "sync", "ui"].map((n) => `js/career${n && "-" + n}.js`);
   const $ = (id) => document.getElementById(id), app = $("app"), btn = $("careerBtn");
   const v = (document.currentScript.src.match(/\?.*$/) || [""])[0]; // the same version stamp as every other file
   let job = null, at = 0; // at: how many files have run
@@ -46,7 +46,17 @@
       });
     }, true);
   }
-  if (/[?&]career=1\b/.test(location.search)) warm();
+  // a private backup link (#c=…): take the code out of the address straight away, then open Career with it
+  function invited() {
+    const m = /^#c=([0-9A-Za-z-]{20,60})$/.exec(location.hash); if (!m) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    const go = () => load().then(() => self.DingersCareerUI.invited(m[1]), () => { $("careerPitch").textContent = "Your career link couldn't open. Check your connection, then open the link again."; });
+    if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
+    return true;
+  }
+  addEventListener("hashchange", invited);
+  if (invited()) { /* on its way */ }
+  else if (/[?&]career=1\b/.test(location.search)) warm();
   else if (saved()) {
     // never in the middle of an at-bat: only while the home screen is up
     const soon = self.requestIdleCallback || ((f) => setTimeout(f, 300));

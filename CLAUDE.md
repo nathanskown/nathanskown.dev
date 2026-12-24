@@ -49,6 +49,8 @@ The owner is not a programmer: explain changes in plain words, one sentence each
   never drawn or copied (trademarks); only official licensed image files the owner supplies may add logos. No terminal chrome. Its text-size names
   and contrast rules still apply. Don't restyle it to match the site. A day's jam never changes once that day has
   begun: edit the jam list only by adding a new era that starts tomorrow (`JAM_ERAS` in `js/sim.js`).
+  Career's optional online backup (`js/career-sync.js`, `worker/dingers-career.js`) follows the study sync's rule: the server only
+  gets locked data, never the code, the key or a readable career. It shares `worker/study.js`, so run both tests after changing that.
 - Classic Terminal only: black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.
   Terminal fonts are served from `assets/fonts/` (`fonts.css`), never from Google Fonts. Keep Classic square-cornered. No stock photos.
 - Classic Terminal chrome: title bar (`1-NSKN` brand, live dot, clock), command line, colored function-key bar,

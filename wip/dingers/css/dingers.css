@@ -1530,3 +1530,14 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 
 /* The way back to Games sits on the menus only; during an at-bat the header needs its room for the dots and points. */
 [data-screen="play"] .dg-back, [data-screen="day"] .dg-back { display: none; }
+
+/* Career saving: when it was saved, the online backup and a private link (career-sync.js) */
+.cr-saved { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 6px 6px 6px 12px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 12px; }
+.cr-saved > span { min-width: 0; }
+.cr-saved b { display: block; font: 800 var(--fs)/1.2 var(--display); }
+.cr-saved small, .cr-ver small { display: block; font-size: var(--fs-sm); line-height: 1.35; color: var(--dim); }
+.cr-saved .dg-btn { flex: none; min-height: 44px; }
+.cr-ver b { font: 800 var(--fs-lg)/1.15 var(--display); text-transform: uppercase; }
+.cr-ver { gap: 4px; }
+.cr-ver .dg-btn { margin-top: 6px; }
+.cr-link { box-sizing: border-box; min-height: 46px; width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--edge-2); background: rgba(0, 0, 0, .35); color: var(--ink); font: 500 16px/1.2 ui-monospace, monospace; }
