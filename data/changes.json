@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-24T04:23:02+00:00",
+ "updated": "2026-12-24T04:32:18+00:00",
  "items": [
+  {
+   "at": "2026-12-24T04:29:43+00:00",
+   "msg": "Make the scoreboard quicker to scan, with live game detail"
+  },
   {
    "at": "2026-12-24T04:09:16+00:00",
    "msg": "Open Zombie Tower with an interactive pixel skyline and local best floor"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T09:22:31+00:00",
    "msg": "Keep the line above the Games title on one line on phones"
-  },
-  {
-   "at": "2026-12-23T09:21:11+00:00",
-   "msg": "Keep Dingers and Zombie Tower on the Games page"
   }
  ]
 }
