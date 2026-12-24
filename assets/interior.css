@@ -753,7 +753,7 @@ html.modern body .t .sb .s-bases i:nth-child(1){right:1px;bottom:1px}
 html.modern body .t .sb .s-bases i:nth-child(2){left:9px;top:1px}
 html.modern body .t .sb .s-bases i:nth-child(3){left:1px;bottom:1px}
 html.modern body .t .sb :is(.b1 i:nth-child(1),.b2 i:nth-child(2),.b3 i:nth-child(3)){background:var(--accent);border-color:var(--accent)}
-html.modern body .t .sb .s-go{all:unset;grid-column:3;grid-row:1;justify-self:start;align-self:center;padding:0!important;height:auto!important;font:600 var(--fs-sm)/var(--lh-body) var(--sans);color:var(--accent);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:4px;position:relative}
+html.modern body .t .sb .s-go{all:unset;grid-column:3;grid-row:1;justify-self:start;align-self:center;padding:0!important;height:auto!important;font:600 var(--fs-sm)/var(--lh-body) var(--sans);color:var(--accent);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;position:relative}
 html.modern body .t .s-empty{background:none;border:0;padding:0 0 8px;text-align:left;color:var(--sub)}
 html.modern .t .s-logo{width:22px;height:22px;object-fit:contain}
 
