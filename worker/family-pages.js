@@ -112,7 +112,7 @@ iframe.pdf{width:100%;height:80vh;border:0;background:#fff}
 @media print{
 :root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--ink2:#222;--ink3:#444;--line:#ccc;--line2:#999;--soft:#f2f2f2;--paper:#fff;--plaque:#fff;--frame:#000;--dots:transparent;--stage:#fff;--l0:#a5473f;--l1:#3e7a55;--l2:#3a6597;--l3:#a8782a;--lm:#8a8a8a}
 body{font-size:11.5pt;line-height:1.5}
-header.top,.skip,.crumb,footer form,.tools,.views,.find,.hint,.menu,.more-notes>summary{display:none!important}
+header.top,.skip,.crumb,footer form,.tools,.views,.find,.hint,.menu,.more-notes>summary,.see{display:none!important}
 main,main.wide{max-width:none;padding:0}
 a{text-decoration:none}
 .card{margin-bottom:28px}
@@ -772,6 +772,7 @@ main{max-width:1080px}
 .ev:last-child{border-bottom:0}
 .ev h3{margin:0 0 10px;font:500 19px/1.3 var(--serif)}
 .ev p{margin:0;max-width:66ch;font-size:17px;line-height:1.75;color:var(--ink2);overflow-wrap:anywhere}
+.see{display:flex;flex-wrap:wrap;gap:0 24px;margin:10px 0 0}.see a{display:inline-flex;align-items:center;min-height:44px;font:600 16px var(--sans)}
 :is(.ev,.story) .more-notes summary{cursor:pointer;margin:12px 0 0;font:600 16px/1.4 var(--sans);min-height:44px;display:flex;align-items:center}
 :is(.ev,.story) .more-notes p{margin-top:8px}
 .story .more-notes>.more{margin-top:16px}
@@ -1045,8 +1046,11 @@ export function splitCites(t, conf = "") {
 
 // Sentences about how the research was done ("… have now been read", "… are not given here", "returned HTTP 500")
 // are for the researcher, not the family. They move, word for word, into the same "Where this comes from" fold.
-const PROCESS = /\b(?:not given here|not listed here|not stated on this page|already on this Page|ha(?:s|ve) now been read|returned (?:a bot-check|HTTP \d+|an error)|kitodo|this pass|could not be opened from this environment|remains deferred|research log)\b/i;
+const PROCESS = /\b(?:not given here|not listed here|not stated on this page|already on this Page|ha(?:s|ve) now been read|returned (?:a bot-check|HTTP \d+|an error)|kitodo|this pass|could not be opened from this environment|remains deferred|research log|Sprint \d+|(?:Evidence|question|decision) for Nathan|(?:until|pending) (?:Nathan|he) decides|while Nathan decides|Nathan['’]s (?:merge )?(?:question|decision|go-ahead)|second researcher|HTTP [45]\d\d|bot[- ](?:wall|check))\b|\bmedia\/[a-z-]+\//i;
 const SENT = /(?<=(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Nr|Bros|Capt|Sgt|Lt|Gen|Prof|Jno|Wm|geb|verh|verw|ca|abt|[A-Z]))[.!?][”"’)]?)\s+(?=[A-Z“"(])/;
+// a heading keeps what the entry is, without the researcher's names for their own working rounds
+export const plainLabel = (t) => String(t || "").replace(/^Sprint \d+\s+/i, "Research ").replace(/,?\s*\bSprint \d+\b/gi, "").replace(/\(\s*[;,]?\s*\)/g, "")
+  .replace(/\(\s*[;,]\s*/g, "(").replace(/\bhelper (reading|review)\b/gi, (m, w) => (/second/i.test(t) ? w : `second ${w}`)).replace(/\s{2,}/g, " ").trim();
 export function splitNotes(t) {
   const parts = String(t || "").split(SENT), keep = [], notes = [];
   for (const x of parts) (PROCESS.test(x) ? notes : keep).push(x);
@@ -1184,13 +1188,19 @@ export async function renderPerson(db, id) {
   const cell = (k, v) => (/^(Records|Link to the family)$/.test(k) ? v : v && v.muted ? `<span class="muted">${esc(v.v)}</span>` : v && typeof v === "object" ? `${esc(factText(v.v))}${v.unc ? ` ${badge("unconfirmed")}` : ""}` : esc(factText(v)));
   const factsHtml = `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${cell(k, v)}</dd></div>`).join("")}</dl>`;
 
+  // this person's own events, on the timeline and the map (no link for anyone with none)
+  const hasEvents = p.is_living ? null : await db.prepare("SELECT MAX(place_id IS NOT NULL) AS placed FROM life_events WHERE status = 'confirmed' AND (person_id = ?1 OR spouse_id = ?1) HAVING COUNT(*) > 0")
+    .bind(id).first().catch(() => null);
+  const seeHtml = hasEvents
+    ? `<p class="see"><a href="/family/timeline/?person=${esc(encodeURIComponent(id))}">Timeline of this life</a>${hasEvents.placed ? `<a href="/family/map/?person=${esc(encodeURIComponent(id))}">Map of this life</a>` : ""}</p>` : "";
+
   const pic = portrait && portrait.r2_thumb
     ? `<figure class="portrait"><a class="im" href="/family/i/${esc(portrait.id)}"><img src="/family-media/${esc(portrait.r2_thumb)}" alt="${esc(`Photo of ${displayName(p)}`)}" decoding="async"></a>`
       + `<figcaption>${esc(portrait.title)}${portrait.date ? ` · ${esc(portrait.date)}` : ""}</figcaption></figure>`
     : "";
   const hero = `<header class="hero${pic ? " pic" : ""}"><div><p class="eyebrow">${dots ? `<span style="display:inline-flex;gap:5px">${dots}</span>` : ""}<span>${esc(lineTag || "Family archive")}</span></p>`
     + `<h1 class="name">${esc(name.replace(/"([^"]+)"/g, "“$1”"))}</h1>${aka ? `<p class="aka">${esc(aka)}</p>` : ""}${/^[?\s—–-]*$/.test(span) ? "" : `<p class="span">${esc(span)}</p>`}`
-    + (relHtml ? `<p class="rel">${relHtml}</p>` : "") + `</div>${pic}</header>`;
+    + (relHtml ? `<p class="rel">${relHtml}</p>` : "") + seeHtml + `</div>${pic}</header>`;
 
   let n = 1;
   const sections = [];
@@ -1212,7 +1222,7 @@ export async function renderPerson(db, id) {
     const e = m && m[1] && (!e0.conf || e0.conf === m[2]) ? { ...e0, label: m[1], conf: m[2] } : e0;
     const twin = e.label && events.find((x) => x.label && x.text === e.text && x.conf === e.conf);
     if (twin) twin.label += ` and ${e.label.toLowerCase()}`;
-    else events.push({ ...e, label: /^label$/i.test(e.label) ? "" : e.label });
+    else events.push({ ...e, label: /^label$/i.test(e.label) ? "" : plainLabel(e.label) });
   }
   // the export can hold "Birth" and "Death" entries beside fuller "Born" and "Died" ones: show one row each, with the
   // shorter entry's words kept under it as "Also recorded" (nothing is dropped)

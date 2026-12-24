@@ -787,12 +787,11 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   assert.match(map, /aria-labelledby="map-title map-desc"/);
   assert.match(map, /aria-current="true">North America/);
   assert.match(map, /<summary>Filters<\/summary>/);
-  assert.match(map, /aria-valuetext="/);
-  assert.match(map, /id="decade-read"/);
+  assert.match(map, /<option value="1909">1900s<\/option>/, "a decade runs to its last year");
   assert.ok(!/class="leg/.test(map), "migration lines stay off until one person is filtered");
   assert.match(map, /Places A–Z/);
   assert.match(map, /Faketown, Illinois, United States/);
-  assert.match(map, /See these years on the timeline/);
+  assert.match(map, /See these events on the timeline/);
   assert.ok(!/about 1980/.test(map));
   assert.ok(!/Hidden Town/.test(map));
   assert.match(map, /Natural Earth/);
@@ -804,8 +803,10 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   assert.match(emma, /1950 · Buried/);
   assert.match(emma, /Pin Oak/, "Emma Hoech's burial place is shown");
   const mapFiltered = await (await call(env, "/family/map/?type=birth&ancestors=1&person=ada-example", { cookie })).text();
-  assert.match(mapFiltered, /name="type" value="birth"/);
-  assert.match(mapFiltered, /name="ancestors" value="1"/);
+  assert.match(mapFiltered, /<option value="birth" selected>/);
+  assert.match(mapFiltered, /name="ancestors" value="1" checked/);
+  assert.match(mapFiltered, /Showing <b>Ada Example \(Testperson\) and their ancestors · Born<\/b>/, "the page says whose map it is");
+  assert.match(mapFiltered, /Clear filters/);
 
   const mapU = await (await call(env, "/family/map/?unconfirmed=1", { cookie })).text();
   assert.match(mapU, /Unconfirmed/);
@@ -861,3 +862,62 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   assert.match(emptyTl, /No timeline events yet/);
 });
 
+
+test("a wedding recorded under both spouses shows once, with both names and the fuller date", () => {
+  const person = (id) => ({ id, given_name: id, is_living: 0 });
+  const wed = (id, who, x) => ({ id, person_id: who, kind: "marriage", year: 1930, month: null, day: null, status: "confirmed", source: "x", place_name: null, ...x });
+  const archive = {
+    persons: [person("ann"), person("bo"), person("cy")], stored: null,
+    rels: [{ person_a: "ann", person_b: "bo", type: "spouse", status: "confirmed" }],
+    events: [wed("w1", "ann", { place_name: "Faketown" }), wed("w2", "bo", { month: 5, day: 3, date_text: "3 May 1930" }), wed("w3", "cy", {})],
+  };
+  const got = timeline.filterEvents(archive, {});
+  assert.equal(got.length, 2, "the couple's wedding is one entry and the stranger's is kept");
+  const one = got.find((e) => e.spouse);
+  assert.equal(one.date_text, "3 May 1930");
+  assert.equal(one.place_name, "Faketown");
+  assert.equal(timeline.filterEvents(archive, { person: "ann" }).length, 1);
+  assert.equal(timeline.filterEvents(archive, { person: "bo" }).length, 1);
+  archive.events[1].status = "unconfirmed";
+  assert.equal(timeline.filterEvents(archive, { unconfirmed: true }).length, 3, "records that disagree stay apart");
+});
+
+test("events in one year run by month, and undated ones stay inside the person's life", () => {
+  const e = (id, kind, month, who = "ann") => ({ id, person_id: who, kind, year: 1900, month, day: null, status: "confirmed", source: "x" });
+  const archive = {
+    persons: [{ id: "ann", is_living: 0 }, { id: "bo", is_living: 0 }], rels: [], stored: null,
+    events: [e("died", "death", 3), e("lived", "residence", null), e("bo-born", "birth", 5, "bo"), e("bo-moved", "residence", 9, "bo"), e("bo-wed", "marriage", 7, "bo")],
+  };
+  assert.deepEqual(timeline.filterEvents(archive, {}).map((x) => x.id), ["lived", "died", "bo-born", "bo-wed", "bo-moved"]);
+});
+
+test("map: pins sit outside the zoomed group, and a failed read never looks like an empty archive", async () => {
+  const env = makeEnv();
+  seedTimeline(env.FAMILY_DB);
+  const cookie = cookieFrom(await login(env));
+  const map = await (await call(env, "/family/map/", { cookie })).text();
+  assert.match(map, /<\/g><g id="fam-pins">/);
+  const script = /<script>(\(\(\)=>\{[\s\S]*?)<\/script>/.exec(map)[1];
+  assert.doesNotThrow(() => new Function(script), "the map script parses");
+  const one = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(one, /href="\/family\/timeline\/\?person=ada-example"/);
+  assert.match(one, /href="\/family\/map\/\?person=ada-example"/);
+  const living = await (await call(env, "/family/p/cy-example", { cookie })).text();
+  assert.ok(!/timeline\/\?person=/.test(living), "a living person has no timeline link");
+  env.FAMILY_DB.raw.exec("DROP TABLE life_events");
+  const broken = await (await call(env, "/family/timeline/", { cookie })).text();
+  assert.match(broken, /could not be loaded just now/);
+  assert.equal((await call(env, "/family/p/ada-example", { cookie })).status, 200, "profiles still open without the timeline tables");
+});
+
+test("headings drop the researcher's round names, and their process notes fold away", async () => {
+  const { plainLabel, splitNotes } = await import("../family-pages.js");
+  assert.equal(plainLabel("1900 census (image read, Sprint 3)"), "1900 census (image read)");
+  assert.equal(plainLabel("1880 census image read (Sprint 2)"), "1880 census image read");
+  assert.equal(plainLabel("Sprint 3 routes (24 December 2026)"), "Research routes (24 December 2026)");
+  assert.equal(plainLabel("Second helper review (24 December 2026)"), "Second review (24 December 2026)");
+  assert.equal(plainLabel("Marriage"), "Marriage");
+  const cut = splitNotes("He was born in Faketown in 1901. Which Ada she is remains Nathan's merge question.");
+  assert.equal(cut.main, "He was born in Faketown in 1901.");
+  assert.equal(cut.notes.length, 1);
+});
