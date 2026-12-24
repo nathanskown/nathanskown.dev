@@ -128,7 +128,21 @@ def note_text(row):
     return f"{row.get('reviewer_note') or ''} {row.get('review_note') or ''}".lower()
 
 
+def own_life_kind(row):
+    """Birth, death or burial when the note says the place is that event, even if it also mentions a census."""
+    blob = note_text(row)
+    if re.search(r"birth\s*place|birth certificate|birth record", blob):
+        return "birth"
+    if re.search(r"death\s*place|death certificate|death record", blob):
+        return "death"
+    if re.search(r"burial\s*place|burial certificate|burial record", blob):
+        return "burial"
+    return None
+
+
 def note_says_residence(row):
+    if own_life_kind(row):
+        return False
     blob = note_text(row)
     return "census" in blob or "residence" in blob or "household" in blob
 
@@ -136,7 +150,8 @@ def note_says_residence(row):
 def note_says_own_event(row, kind):
     if note_says_residence(row):
         return False
-    return f"own {kind}" in note_text(row)
+    blob = note_text(row)
+    return f"own {kind}" in blob or own_life_kind(row) == kind
 
 
 def row_year(row):
@@ -273,7 +288,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
         "mapped": 0, "unmatched": [], "living_skipped": [],
         "ignored": [], "flagged": [], "refused": [],
         "no_source": [], "unlabeled": [], "events": 0,
-        "merged": 0, "unconfirmed_place_not_merged": 0, "year_conflicts": [],
+        "merged": 0, "unconfirmed_place_not_merged": 0, "year_conflicts": [], "held_out": [],
     }
     events_path = handoff / "timeline" / "events.json"
     events = json.loads(events_path.read_text(encoding="utf-8")) if events_path.is_file() else []
@@ -379,7 +394,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             if person.get("is_living") is True:
                 report["living_skipped"].append(pid)
                 continue
-            kind = "residence" if note_says_residence(row) else kind_of(row.get("context"))
+            kind = own_life_kind(row) or ("residence" if note_says_residence(row) else kind_of(row.get("context")))
             if kind not in KINDS:
                 report["ignored"].append(f"bio:{i} context={row.get('context')!r}")
                 continue
@@ -388,6 +403,11 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
                 report["no_source"].append(f"{pid} {kind} bio")
                 continue
             year, year_text = row_year(row)
+            if own_life_kind(row):
+                own_event = next((rec for rec in kept if rec["person_id"] == pid and rec["kind"] == kind and rec.get("origin") == "structured"), None)
+                if own_event and own_event.get("year") is not None:
+                    year = own_event["year"]
+                    year_text = own_event.get("date_text") or year_text
             parsed = parse_date(year_text)
             raw_place = reviewed_place(row)
             status = label_of(row.get("review_label"))
@@ -403,6 +423,23 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             if target is not None:
                 if target["status"] == "confirmed" and status == "unconfirmed" and not place_key(target):
                     report["unconfirmed_place_not_merged"] += 1
+                    if kind in SINGLE_KINDS and not place_excluded(pid, kind, raw_place, raw_place, person):
+                        place_id, place_label, mapped = attach_place(raw_place, places, report)
+                        if not place_id:
+                            report["held_out"].append(f"{pid} {kind}: {raw_place or 'no place'} not in the places file")
+                            continue
+                        parsed_own = parse_date(target.get("date_text"))
+                        rec = {
+                            "id": event_id(pid, kind, target.get("date_text"), raw_place or "", "", "bio_reviewed"),
+                            "person_id": pid, "spouse_id": None, "kind": kind,
+                            "date_text": target.get("date_text"), "year": target.get("year"),
+                            "month": target.get("month"), "day": target.get("day"),
+                            "precision": target.get("precision") or parsed_own["precision"],
+                            "place_id": place_id, "place_label": place_label,
+                            "origin": "bio_reviewed", "status": "unconfirmed", "source": source, "raw_place": raw_place,
+                        }
+                        keep(rec)
+                        approvals.append(rec)
                     continue
                 report["merged"] += 1
                 if not place_key(target) and raw_place:
@@ -517,6 +554,9 @@ def print_report(r, out=sys.stdout):
     print(f"Unconfirmed place not merged: {r['unconfirmed_place_not_merged']}", file=out)
     print(f"Year conflict, held: {len(r['year_conflicts'])}", file=out)
     for x in r["year_conflicts"]:
+        print(f"  - {x}", file=out)
+    print(f"Held out: {len(r['held_out'])}", file=out)
+    for x in r["held_out"]:
         print(f"  - {x}", file=out)
     print(f"SQL: {r['sql']}", file=out)
 
