@@ -134,10 +134,12 @@
 <sc-for list="{{tl.items}}" as="m" hint-placeholder-count="8">
 <li>
 <div class="hs-dt">{{m.date}} <span class="dim">· {{m.commit}}</span></div>
-<h3>{{m.title}}</h3>
+<h3 class="classic-only">{{m.title}}</h3>
+<details class="rec-fold" open="{{tl.open}}"><summary class="modern-only"><h3>{{m.title}}</h3></summary>
 <p>{{m.text}}</p>
 <sc-if value="{{m.hasDepth}}" hint-placeholder-val="{{true}}"><p class="hs-meta">{{m.depth}}</p></sc-if>
 <sc-if value="{{m.hasGain}}" hint-placeholder-val="{{false}}"><p class="hs-meta">{{m.gain}}</p></sc-if>
+</details>
 </li>
 </sc-for>
 </ol>
@@ -276,7 +278,7 @@ class Component extends DCLogic {
     out.ld = ld; out.ch = ch;
 
     // ---- timeline
-    var tl = { items: [], sub: out.has ? 'data on hand shown for ' + name(lg) : '', note: '' };
+    var tl = { open: !document.documentElement.classList.contains('modern'), items: [], sub: out.has ? 'data on hand shown for ' + name(lg) : '', note: '' };
     if (S.ms && !S.ms.err) {
       tl.note = S.ms.note;
       S.ms.items.forEach(function (m) {
