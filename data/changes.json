@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-24T21:04:58+00:00",
+ "updated": "2026-12-24T21:15:29+00:00",
  "items": [
+  {
+   "at": "2026-12-24T21:13:46+00:00",
+   "msg": "Dingers Career: optional online backup and safer saving"
+  },
   {
    "at": "2026-12-24T21:00:12+00:00",
    "msg": "iPhone Safari: full-height dropdowns, larger chart controls, and a play arrow that stays an arrow"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-24T05:25:14+00:00",
    "msg": "Fix: long team names ran into the scores on small phones"
-  },
-  {
-   "at": "2026-12-24T05:25:13+00:00",
-   "msg": "Draft 10: an ownership map you can zoom, step back a quarter and read by type"
   }
  ]
 }
