@@ -630,11 +630,21 @@ if(document.querySelector("#portfolio")){
    timer=setTimeout(()=>show(index+1),7500);
  }
  function show(i,manual=false){
+   const from=stories[index],way=i<index?-1:1;
    index=(i+stories.length)%stories.length;
+   const to=stories[index];
    stories.forEach((story,n)=>{
      story.classList.toggle('current',n===index);
      story.inert=n!==index;
    });
+   // One card leaves as the next arrives, in the direction of travel.
+   if(from!==to){
+     to.dispatchEvent(new Event('show'));
+     if(!reduce.matches&&!document.documentElement.classList.contains('motion-off')){
+       from.animate([{visibility:'visible',opacity:1,transform:'none'},{visibility:'visible',opacity:0,transform:`translateX(${-28*way}px)`}],{duration:180,easing:'ease-in'});
+       to.animate([{opacity:0,transform:`translateX(${28*way}px)`},{opacity:1,transform:'none'}],{duration:300,delay:110,fill:'backwards',easing:'cubic-bezier(.2,.7,.3,1)'});
+     }
+   }
    counter.textContent=(index+1)+' / '+stories.length;
    if(manual)panel.querySelector('.announcement').textContent=stories[index].innerText;
    schedule();
@@ -845,19 +855,76 @@ if(document.querySelector("#portfolio")){
  setInterval(()=>{if(visible&&!document.hidden)render()},60000);resize();
 })();
 }
-if(document.querySelector('#today')){
+if(document.querySelector('#today'))(()=>{
  const time=document.querySelector('#today time');
  time.textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
- const stories=document.querySelectorAll('.today-copy');
- fetch('/data/finance/dashboard.json').then(r=>r.json()).then(d=>{
+ const cards=[...document.querySelectorAll('.today-list a')],copies=cards.map(c=>c.querySelector('.today-copy'));
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const read=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:{}}catch{return {}}};
+ const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+ const et=(ms,o)=>new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York',...o});
+ const clock={hour:'numeric',minute:'2-digit'};
+
+ // Markets: the index's last session against its prior close, and what the time on the price means.
+ json('/data/finance/dashboard.json').then(d=>{
    const t=d.tiles.find(x=>x.id==='spx');
-   // the line is the index itself: the last stretch of closes on file
-   const v=(t?.c||[]).filter(Number.isFinite),lo=Math.min(...v),hi=Math.max(...v);
-   if(v.length>5&&hi>lo)document.querySelector('.today-list svg').innerHTML='<polyline stroke-width="2.2" points="'+v.map((y,i)=>(2+94*i/(v.length-1)).toFixed(1)+','+(43-38*(y-lo)/(hi-lo)).toFixed(1)).join(' ')+'"/>';
-   if(Number.isFinite(t?.pct)&&t.time)stories[0].textContent='S&P 500 · '+(t.pct>0?'+':'')+t.pct.toFixed(2)+'% as of '+new Date(t.time*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+   if(!Number.isFinite(t?.pct)||!Number.isFinite(t.price)||!t.time)return;
+   const v=(t.c||[]).filter(Number.isFinite),lo=Math.min(...v,t.prev),hi=Math.max(...v,t.prev),y=p=>(43-38*(p-lo)/(hi-lo)).toFixed(1);
+   if(v.length>5&&hi>lo)cards[0].querySelector('svg').innerHTML='<path opacity=".55" stroke-dasharray="3 4" d="M2 '+y(t.prev)+'H96"/><polyline stroke-width="2.2" points="'+v.map((p,i)=>(2+94*i/(v.length-1)).toFixed(1)+','+y(p)).join(' ')+'"/>';
+   const at=t.time*1000,bell=Date.parse(d.session?.closeAt),day=et(at,{weekday:'short'});
+   // an index stops with the bell, so a print stamped after it is that day's close
+   const when=at>=bell-60000&&at<bell+43200000?'Closed · '+day+' close':Date.now()-at<2700000&&Date.now()<bell?'Open · '+et(at,clock)+' ET, delayed':'As of '+day+' '+et(at,clock)+' ET';
+   const way=t.pct<0?'down':t.pct>0?'up':'';
+   copies[0].innerHTML='<b>S&amp;P 500 <span class="n">'+t.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></b> <b class="n move '+way+'">'+(way==='up'?'▲ +':way?'▼ −':'')+Math.abs(t.pct).toFixed(2)+'%</b><small>'+when+'</small>';
  }).catch(()=>{});
- fetch('/data/sports/track/summary.json').then(r=>r.json()).then(d=>{
-   const next=Object.entries(d.leagues).flatMap(([key,l])=>(l.pending||[]).map(g=>({...g,key,at:Date.parse(g.d+'Z')}))).filter(g=>g.at>Date.now()&&g.at<Date.now()+86400000).sort((a,b)=>a.at-b.at)[0];
-   if(next)stories[1].textContent=next.key.toUpperCase()+' · Next scheduled start '+new Date(next.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
- }).catch(()=>{});
-}
+
+ // Sports: one game at a time. A followed team comes first, then a live game, one about to start, and the latest final.
+ const LG={nfl:['football/nfl','NFL'],nba:['basketball/nba','NBA'],nhl:['hockey/nhl','NHL'],mlb:['baseball/mlb','MLB'],ncaaf:['football/college-football','NCAAF','&groups=80'],ncaab:['basketball/mens-college-basketball','NCAAB','&groups=50'],ncaah:['hockey/mens-college-hockey','NCAAH']};
+ let asked=0,leagues,coming;
+ const follows=()=>{const l=read('skown.sports.follows.v2');return Array.isArray(l)?l:[]};
+ async function scores(){
+   if(Date.now()-asked<60000)return;
+   asked=Date.now();
+   const mine=follows(),now=Date.now(),near=g=>Math.abs(Date.parse(g.d+'Z')-now)<64800000;
+   leagues||=await json('/data/sports/track/summary.json').then(d=>{
+     coming=Object.keys(LG).flatMap(k=>(d.leagues[k]?.pending||[]).map(g=>[k,Date.parse(g.d+'Z')])).filter(g=>g[1]>now).sort((a,b)=>a[1]-b[1])[0];
+     return Object.keys(LG).filter(k=>[...(d.leagues[k]?.pending||[]),...(d.leagues[k]?.recent||[])].some(near))});
+   // a night's games belong to that evening's date until 4 AM Eastern
+   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(now-14400000).replace(/-/g,'');
+   const wanted=[...new Set([...leagues.filter(k=>mine.some(f=>f.lg===k)),...leagues])].slice(0,4);
+   const boards=await Promise.all(wanted.map(k=>json('/api/espn/site/v2/sports/'+LG[k][0]+'/scoreboard?dates='+day+(LG[k][2]||'')+'&limit=300').then(b=>(b.events||[]).map(e=>[k,e])).catch(()=>[])));
+   const games=boards.flat().map(([k,e])=>{
+     const c=e.competitions?.[0]||{},st=c.status?.type||e.status?.type||{},side=h=>{const x=(c.competitors||[]).find(x=>x.homeAway===h)||{};return {id:String(x.team?.id),name:x.team?.shortDisplayName||x.team?.abbreviation,score:typeof x.score==='object'?x.score?.displayValue:x.score,won:x.winner}};
+     const a=side('away'),h=side('home');
+     return {k,at:Date.parse(e.date),state:st.state,off:/POSTPONED|CANCELED/.test(st.name),detail:st.shortDetail||'',sides:[a,h],mine:mine.some(f=>f.lg===k&&(String(f.id)===a.id||String(f.id)===h.id))};
+   }).filter(g=>!g.off&&g.sides.every(s=>s.name));
+   const soon=g=>g.at-now<10800000,rank=g=>(g.mine?0:10)+(g.state==='in'?0:g.state==='pre'&&soon(g)?1:g.state==='post'?2:3);
+   const g=games.sort((a,b)=>rank(a)-rank(b)||(a.state==='post'?b.at-a.at:a.at-b.at))[0];
+   if(!g){if(coming)copies[1].innerHTML='<b>Next game: '+LG[coming[0]][1]+'</b><small>'+et(coming[1],{weekday:'short',...clock})+' ET</small>';return}
+   const art={football:'<rect x="5" y="3" width="86" height="42" rx="2"/><path d="M15 3v42M81 3v42M26 3v42M37 3v42M48 3v42M59 3v42M70 3v42"/>',hockey:'<rect x="5" y="3" width="86" height="42" rx="14"/><path d="M48 3v42M35 3v42M61 3v42M14 6v36M82 6v36"/><circle cx="48" cy="24" r="7"/>',baseball:'<path d="M48 45 20 20Q48-8 76 20ZM48 45 36 33 48 22 60 33Z"/>'}[LG[g.k][0].split('/')[0]];
+   if(art)cards[1].querySelector('svg').innerHTML='<g stroke-width="1.65">'+art+'</g>';
+   const live=g.state==='in',pre=g.state==='pre',s=g.sides.map(x=>+x.score);
+   const status=live?g.detail.replace(/^(.+) - (\w+)$/,'$2 · $1'):pre?et(g.at,clock)+' ET':/OT|SO|\/\d/.test(g.detail)?g.detail:'Final';
+   copies[1].className='today-copy board';
+   copies[1].innerHTML=g.sides.map((x,i)=>'<span class="team'+(!pre&&s[i]<s[1-i]?' behind':'')+'"><b>'+esc(x.name)+'</b>'+(pre?'':' <b class="n">'+esc(x.score)+'</b>')+'</span>').join('<i> '+(pre?'at':'')+' </i>')+'<span class="when'+(live?' live':'')+'"> '+esc(status)+'<small> '+LG[g.k][1]+(g.mine?' · Following':'')+'</small></span>';
+ }
+ const refresh=()=>scores().catch(()=>{});
+ refresh();
+ cards[1].addEventListener('show',refresh);
+
+ // Games: today's four dailies, read from each game's own save and never written. Scores stay in their own games.
+ function dailies(){
+   const now=new Date(),two=n=>String(n).padStart(2,'0'),local=now.getFullYear()+'-'+two(now.getMonth()+1)+'-'+two(now.getDate());
+   const part=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value]));
+   const central=part.year+'-'+part.month+'-'+part.day,m=read('nskn.music.v1');
+   const list=[['Guess the Track','/music/track/',m.track?.dailyKey===central,1],['Guess the Artist','/music/artist/',m.artist?.dailyKey===central,1],['Dingers','/wip/dingers/',!!read('dingers.v2').days?.[local]?.done],['Zombie Tower','/wip/zombie-tower/',!!read('zombieTower.meta.v1').daily?.[local]?.score]];
+   const left=list.filter(g=>!g[2]),next=left[0],done=4-left.length;
+   const mins=(!next||next[3]?1440-(+part.hour*60+ +part.minute):1440-(now.getHours()*60+now.getMinutes())),reset=mins>=60?Math.floor(mins/60)+'h '+mins%60+'m':mins+'m';
+   copies[2].innerHTML='<b>'+(next?(done?'Next: ':'')+next[0]:'All four dailies played')+'</b><span class="pips" role="img" aria-label="'+done+' of 4 daily games played today">'+list.map(g=>'<i'+(g[2]?' class="on"':'')+'></i>').join('')+'</span><small>'+(next?(done?done+' of 4 dailies played':next[3]?'Five songs, one second each':'Today’s daily')+'<span class="reset"> · resets in '+reset+'</span>':'New songs in '+reset)+'</small>';
+   cards[2].href=next?next[1]:'/music/';
+   cards[2].querySelector('.today-link').textContent=next?'Play now →':'Your results →';
+ }
+ dailies();
+ cards[2].addEventListener('show',dailies);
+ window.addEventListener('pageshow',e=>{if(e.persisted){dailies();refresh()}});
+})();

@@ -129,14 +129,31 @@ html.motion-off #portfolio .projects a,html.motion-off #portfolio .projects a:af
 #portfolio .today-nav button{border:0;background:transparent;color:var(--ink);width:44px;height:44px;display:grid;place-items:center;cursor:pointer;padding:0;border-radius:50%}
 #portfolio .today-nav button svg{width:18px}
 #portfolio .today-nav button:hover{background:var(--wash);color:var(--accent)}
-@keyframes highlightIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:no-preference){
- html:not(.motion-off) #portfolio .today-list a.current{animation:highlightIn .32s ease-out}
-}
+#portfolio .today-copy small{display:block;font:500 13px/var(--lh-body) var(--sans);color:var(--muted);letter-spacing:0}
+#portfolio .today .n{font-variant-numeric:tabular-nums}
+#portfolio .today .move{white-space:nowrap}
+#portfolio .today .move.up{color:#186142}
+#portfolio .today .move.down{color:#a8322c}
+[data-home=dark] #portfolio .today .move.up{color:#c1ed98}
+[data-home=dark] #portfolio .today .move.down{color:#ff9d94}
+#portfolio .board{display:grid;grid-template-columns:minmax(0,max-content) auto;gap:1px 26px;align-items:center}
+#portfolio .board>i{display:none}
+#portfolio .board .team{grid-column:1;display:flex;justify-content:space-between;gap:20px;min-width:min(100%,170px)}
+#portfolio .board .team b:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#portfolio .board .behind b{font-weight:480;color:var(--muted)}
+#portfolio .board .when{grid-area:1/2/3;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#portfolio .board .live{color:#a8274a}
+[data-home=dark] #portfolio .board .live{color:#ff9fb0}
+#portfolio .board .live:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+#portfolio .pips{display:inline-flex;gap:4px;margin-left:12px;vertical-align:1px}
+#portfolio .pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--tone)}
+#portfolio .pips i.on{background:var(--tone)}
 @media(max-width:1000px){
  #portfolio .today-list a{grid-template-columns:64px 1fr;gap:4px 18px}
  #portfolio .today-list svg{grid-row:1/3}
  #portfolio .today-copy{font-size:15px}
+ #portfolio .board{column-gap:18px}
+ #portfolio .board .team{min-width:0}
 }
 @media(max-width:760px){
  #portfolio .today{grid-template-columns:1fr auto;gap:6px 4px;padding:7px 0 14px}
@@ -146,6 +163,10 @@ html.motion-off #portfolio .projects a,html.motion-off #portfolio .projects a:af
  #portfolio .today-nav output{font-size:12px;margin-right:3px}
  #portfolio .today h2{font-size:16px}
  #portfolio .today + .work{padding-top:22px}
+ #portfolio .today .reset{display:none}
+ #portfolio .board{column-gap:12px}
+ #portfolio .board .team{gap:10px}
+ #portfolio .board .when{font-size:13px}
 }
 
 #portfolio #resume{
