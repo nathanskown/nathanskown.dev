@@ -170,21 +170,33 @@ This writes `family-handoff/people/<id>.json` (the existing importer accepts the
 
 ## Timeline and map import
 
-Places come only from a reviewed file kept outside git, for example `family-handoff/places-approved.csv`. Columns: `raw`, `place_id`, `display_name`, `level` (`town` / `county` / `state` / `country`), `region`, `country`, `lat`, `lon`, `approved`. Centroids come from public-domain Natural Earth or from GeoNames (CC BY 4.0, which needs attribution). Never geocode, and never take coordinates from a person file.
+Coordinates come from a places file kept outside git. It is never committed. Its columns are exactly:
 
-State and country places stay on the timeline. Only town and county places get a map pin. Polish places read the historic name first, e.g. `Adelnau (now Odolanów), Posen`.
+```
+place_name,level,lat,lon
+```
 
-Bio-extracted places wait until a person marks them approved. The review file is `bio-places-review.csv` (never committed). `review_status` is `approved` or `rejected`. Only `approved` rows are imported. When a row has `corrected_place`, that corrected place is used. Until that approval exists, the site shows structured places only. Re-run the same import later; no code change is needed.
+`place_name` matches the normalized or corrected place string exactly. `level` is `town`, `county`, `state` or `country`. Town and county get pins. State and country never get pins, but they can be migration-line endpoints and they show the place name on the timeline. An approved row with no match in the places file still imports to the timeline with its place name and no pin. The dry-run summary counts those as unmatched. Centroids come from public-domain Natural Earth or from GeoNames (CC BY 4.0, which needs attribution). Never geocode, and never take coordinates from a person file.
 
-The import keeps an exclusion list. Barbara Gassman's death and burial places stay off. Emma Hoech's Pin Oak burial place is held out for now.
+Polish places read the historic name first, e.g. `Adelnau (now Odolanów), Posen`.
+
+Bio-extracted places wait until a person marks them approved. The review file is `bio-places-review.csv` (never committed). Its header is:
+
+```
+origin,person_slug,person_name,context,approx_year,place_as_found,proposed_normalized_place,confidence,ambiguous,mentions,source_field,source_snippet,review_status,reviewer_note,corrected_place,review_label,review_note
+```
+
+Only rows with `review_status` exactly `approved` are imported. The place is `corrected_place` when that is non-empty, otherwise `proposed_normalized_place`. The label is `review_label` (`Confirmed` or `Unconfirmed`). `origin` says whether the row is structured or from the prose. `person_slug` is the person, `context` is the event kind, and `approx_year` is the date. `source_snippet` may be shown only after scrubbing. Until that approval exists, the site shows structured places only. Re-run the same import later; no code change is needed.
+
+The import keeps an exclusion list, matched by person and event type. Barbara Gassman's death and burial places stay off. Emma Hoech's burial place is held out for now.
 
 ```sh
-python3 tools/family_import/family_timeline_import.py family-handoff --places family-handoff/places-approved.csv --dry-run --out family-timeline-out
+python3 tools/family_import/family_timeline_import.py family-handoff --places places.csv --bio-places bio-places-review.csv --dry-run --out family-timeline-out
 # read the summary, then after the 0006 migration is applied:
 npx wrangler d1 execute family --remote --file family-timeline-out/import.sql
 ```
 
-`--dry-run` prints events by kind and status, mapped and unmapped places, skipped living people, ignored unapproved rows, and flagged text. A raw place with no approved mapping is stored as an event without a place. House numbers, street addresses and lat/lon pairs are refused. Barbara Gassman's death and burial places are left off. Emma Hoech's Pin Oak burial place is left off. A Brickie-line Ukrainian origin is stored as country-level and unconfirmed, and it is never a pin. Running the import again updates rows in place.
+`--dry-run` prints events by kind and status, mapped places, unmatched places, skipped living people, ignored unapproved rows, and flagged text. A place with no match in the places file is stored with its place name and no pin. House numbers, street addresses and lat/lon pairs are refused. Barbara Gassman's death and burial places are left off. Emma Hoech's burial place is left off. A Brickie-line Ukrainian origin is stored as country-level and unconfirmed, and it is never a pin. Running the import again updates rows in place.
 
 The Worker code can go live before this import. Until the migration and import run, `/family/timeline/` and `/family/map/` show an empty timeline and "No places yet".
 
@@ -194,7 +206,7 @@ These steps need Cloudflare access to the account that holds D1 `family`: `npx w
 
 1. `npx wrangler d1 migrations apply family --remote`
 2. `python3 tools/family_import/convert_export.py <export folder> --out <handoff folder>`
-3. `python3 tools/family_import/family_timeline_import.py <handoff folder> --places <approved places file> --dry-run`
+3. `python3 tools/family_import/family_timeline_import.py <handoff folder> --places <places.csv> --bio-places <bio-places-review.csv> --dry-run`
 4. `npx wrangler d1 execute family --remote --file family-timeline-out/import.sql`
 
 ## Tests

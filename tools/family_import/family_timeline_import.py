@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Import timeline and map events into D1. Writes SQL; does not need the network for --dry-run.
+"""Import timeline and map events into D1. Writes SQL; --dry-run needs no network.
 
     python3 tools/family_import/family_timeline_import.py family-handoff \\
-        --places family-handoff/places-approved.csv --dry-run --out family-timeline-out
+        --places places.csv --bio-places bio-places-review.csv --dry-run --out family-timeline-out
 
-Places come only from the reviewed approved file. Unmapped raw places leave the
-event without a place and are listed for review. Bio-extracted rows are imported
-only when review_status is exactly "approved".
+The places file columns are exactly: place_name,level,lat,lon
+The bio review file uses the researcher's header. Only review_status approved is imported.
+Neither file is committed.
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -22,13 +23,33 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from family_dates import parse_date  # noqa: E402
 from family_privacy import (  # noqa: E402
-    alias_key, blank, flagged_text, looks_ukrainian, place_excluded,
+    blank, flagged_text, format_source, looks_ukrainian, place_excluded,
     polish_display, refuse_place, scrub_source, strip_omitted,
 )
 
 KINDS = {"birth", "marriage", "death", "burial", "immigration", "census",
          "residence", "naturalization", "military", "origin"}
 LEVELS = {"town", "county", "state", "country"}
+BIO_HEADER = [
+    "origin", "person_slug", "person_name", "context", "approx_year", "place_as_found",
+    "proposed_normalized_place", "confidence", "ambiguous", "mentions", "source_field",
+    "source_snippet", "review_status", "reviewer_note", "corrected_place", "review_label",
+    "review_note",
+]
+PLACE_HEADER = ["place_name", "level", "lat", "lon"]
+
+CONTEXT_KIND = {
+    "birth": "birth", "born": "birth", "birthplace": "birth",
+    "marriage": "marriage", "married": "marriage",
+    "death": "death", "died": "death",
+    "burial": "burial", "buried": "burial",
+    "immigration": "immigration", "immigrated": "immigration", "arrival": "immigration",
+    "census": "census",
+    "residence": "residence", "lived": "residence", "residence place": "residence",
+    "naturalization": "naturalization", "naturalized": "naturalization",
+    "military": "military",
+    "origin": "origin",
+}
 
 
 def q(v):
@@ -44,6 +65,10 @@ def q(v):
 def event_id(person_id, kind, date_text, place, spouse_id=""):
     raw = "|".join([person_id or "", kind or "", date_text or "", place or "", spouse_id or ""])
     return hashlib.sha256(raw.encode()).hexdigest()[:20]
+
+
+def place_id_for(name):
+    return hashlib.sha256(name.encode()).hexdigest()[:16]
 
 
 def load_people(handoff: Path):
@@ -62,90 +87,125 @@ def load_people(handoff: Path):
 
 
 def read_csv(path: Path):
-    if not path or not path.is_file():
-        return []
-    with path.open(encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+    if not path or not Path(path).is_file():
+        return [], []
+    with Path(path).open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        return list(reader.fieldnames or []), list(reader)
 
 
-def truthy(v):
-    return str(v or "").strip().lower() in {"1", "true", "yes", "approved"}
+def kind_of(context):
+    s = str(context or "").strip().lower()
+    if s in CONTEXT_KIND:
+        return CONTEXT_KIND[s]
+    for word, kind in CONTEXT_KIND.items():
+        if re.search(rf"\b{re.escape(word)}\b", s):
+            return kind
+    return s if s in KINDS else None
 
 
-def load_places(paths):
-    places, aliases, review, ignored, refused = {}, {}, [], [], []
-    bio_rows = []
-    for path in paths:
-        for i, row in enumerate(read_csv(path), start=2):
-            origin = (row.get("origin") or "structured").strip() or "structured"
-            review_status = (row.get("review_status") or "").strip()
-            corrected = strip_omitted(row.get("corrected_place") or "")
-            raw = strip_omitted(corrected or row.get("raw") or row.get("place") or "")
-            why = refuse_place(corrected or row.get("raw") or row.get("place") or "")
-            if why:
-                refused.append((raw or f"{path.name}:{i}", why))
-                continue
-            if (origin == "bio_reviewed" or row.get("person_id")) and review_status != "approved":
-                ignored.append(f"{path.name}:{i} review_status={review_status or 'blank'}")
-                continue
-            approved = truthy(row.get("approved")) or review_status == "approved"
-            if origin == "bio_reviewed" or row.get("person_id"):
-                bio_rows.append(row)
-            if not approved:
-                ignored.append(f"{raw or path.name + ':' + str(i)} unapproved")
-                if raw:
-                    review.append(raw)
-                continue
-            pid = (row.get("place_id") or "").strip()
-            display = polish_display((row.get("display_name") or "").strip(), row.get("country") or "", row.get("region") or "")
-            level = (row.get("level") or row.get("precision") or "").strip().lower()
-            try:
-                lat, lon = float(row.get("lat")), float(row.get("lon"))
-            except (TypeError, ValueError):
-                review.append(raw or f"{path.name}:{i}")
-                continue
-            if not pid or not display or level not in LEVELS:
-                review.append(raw or f"{path.name}:{i}")
-                continue
-            places[pid] = {
-                "place_id": pid, "display_name": display, "level": level,
-                "region": (row.get("region") or "").strip() or None,
-                "country": (row.get("country") or "").strip() or None,
-                "lat": lat, "lon": lon, "approved": 1,
-            }
-            if raw:
-                aliases[alias_key(raw)] = pid
-            original = strip_omitted(row.get("raw") or row.get("place") or "")
-            if original:
-                aliases[alias_key(original)] = pid
-    return places, aliases, review, ignored, refused, bio_rows
+def origin_of(value):
+    s = str(value or "").strip().lower()
+    if s in ("structured",):
+        return "structured"
+    return "bio_reviewed"
 
 
-def brickie_person(person):
-    blob = " ".join(str(person.get(k) or "") for k in ("branch", "maiden_name", "married_name", "display_name", "id"))
-    return "brickie" in blob.lower()
+def label_of(value):
+    s = str(value or "").strip().lower()
+    if s == "confirmed":
+        return "confirmed"
+    return "unconfirmed"
 
 
-def run(handoff: Path, place_files, bio_file, out_dir: Path, dry_run=True):
+def load_places(path: Path):
+    places, refused = {}, []
+    header, rows = read_csv(path)
+    if header and header != PLACE_HEADER:
+        # still read by column name if the required columns are present
+        missing = [c for c in PLACE_HEADER if c not in header]
+        if missing:
+            raise SystemExit(f"{path} must have columns {', '.join(PLACE_HEADER)}")
+    for i, row in enumerate(rows, start=2):
+        name = strip_omitted(row.get("place_name") or "")
+        level = (row.get("level") or "").strip().lower()
+        why = refuse_place(row.get("place_name") or "")
+        if why:
+            refused.append((name or f"places:{i}", why))
+            continue
+        if not name or level not in LEVELS:
+            continue
+        try:
+            lat, lon = float(row.get("lat")), float(row.get("lon"))
+        except (TypeError, ValueError):
+            continue
+        display = polish_display(name)
+        places[name] = {
+            "place_id": place_id_for(name),
+            "display_name": display,
+            "level": level,
+            "region": None,
+            "country": None,
+            "lat": lat,
+            "lon": lon,
+            "approved": 1,
+            "place_name": name,
+        }
+    return places, refused
+
+
+def source_or_withheld(raw, report, label):
+    flags = flagged_text(raw or "")
+    if flags:
+        report["flagged"].append(f"{label}: {', '.join(flags)}")
+    cleaned = format_source(raw) if not isinstance(raw, str) else scrub_source(raw)
+    if cleaned:
+        return cleaned
+    if str(raw or "").strip():
+        return "Source withheld"
+    return ""
+
+
+def attach_place(place_text, places, report):
+    """-> (place_id, place_label, mapped_row or None). Unmatched places keep their name and no pin."""
+    if blank(place_text):
+        return None, None, None
+    why = refuse_place(place_text)
+    name = strip_omitted(place_text)
+    if why:
+        report["refused"].append((name or place_text, why))
+        return None, None, None
+    hit = places.get(name) or places.get(place_text)
+    if not hit:
+        # exact match only, as specified
+        report["unmatched"].append(name)
+        return None, polish_display(name), None
+    return hit["place_id"], hit["display_name"], hit
+
+
+def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
     report = {
         "by_kind": Counter(), "by_status": Counter(),
-        "mapped": 0, "unmapped": [], "living_skipped": [],
+        "mapped": 0, "unmatched": [], "living_skipped": [],
         "ignored": [], "flagged": [], "refused": [],
         "no_source": [], "unlabeled": [], "events": 0,
     }
     events_path = handoff / "timeline" / "events.json"
     events = json.loads(events_path.read_text(encoding="utf-8")) if events_path.is_file() else []
     people = load_people(handoff)
-    files = [p for p in place_files if p]
-    if bio_file:
-        files.append(bio_file)
-    places, aliases, review, ignored, refused, bio_rows = load_places(files)
-    report["ignored"] = ignored
+    places, refused = load_places(places_file) if places_file else ({}, [])
     report["refused"] = refused
-    report["unmapped"] = list(review)
 
-    kept = []
-    approvals = []
+    kept, approvals = [], []
+
+    def keep(rec):
+        kept.append(rec)
+        report["by_kind"][rec["kind"]] += 1
+        report["by_status"][rec["status"]] += 1
+        if rec["place_id"]:
+            report["mapped"] += 1
+        report["events"] += 1
+
     for ev in events:
         if not isinstance(ev, dict):
             continue
@@ -161,101 +221,83 @@ def run(handoff: Path, place_files, bio_file, out_dir: Path, dry_run=True):
         kind = ev.get("kind")
         if kind not in KINDS:
             continue
-        source = scrub_source(ev.get("source") or "")
-        flags = flagged_text(ev.get("source") or "")
-        if flags:
-            report["flagged"].append(f"{pid} {kind}: {', '.join(flags)}")
+        source = source_or_withheld(ev.get("source") or "", report, f"{pid} {kind}")
         if not source:
             report["no_source"].append(f"{pid} {kind}")
             continue
-        status = ev.get("label") or ev.get("status") or ""
-        status = str(status).strip().lower()
+        status = str(ev.get("label") or ev.get("status") or "").strip().lower()
         if status not in ("confirmed", "unconfirmed"):
             status = "unconfirmed"
             report["unlabeled"].append(f"{pid} {kind}")
         origin = ev.get("origin") if ev.get("origin") in ("structured", "bio_reviewed") else "structured"
         date_text = None if blank(ev.get("date_text")) else str(ev.get("date_text")).strip()
         parsed = parse_date(date_text)
-        raw_place = None if blank(ev.get("place")) else strip_omitted(ev.get("place"))
-        why = refuse_place(ev.get("place") or "")
-        place_id = None
-        if why:
-            report["refused"].append((raw_place or ev.get("place"), why))
-            raw_place = None
-        elif raw_place:
-            place_id = aliases.get(alias_key(raw_place))
-            if not place_id:
-                report["unmapped"].append(raw_place)
-        mapped = places.get(place_id) or {}
-        if place_excluded(pid, kind, raw_place or "", mapped.get("display_name") or "", person):
-            place_id = None
-        # Brickie Ukrainian origin is country-level and unconfirmed until Nathan says otherwise
-        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(mapped.get("display_name"))):
+        raw_place = None if blank(ev.get("place")) else str(ev.get("place")).strip()
+        place_id, place_label, mapped = attach_place(raw_place, places, report)
+        if place_excluded(pid, kind, raw_place or "", place_label or "", person):
+            place_id, place_label, mapped = None, None, None
+        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(place_label)):
             status = "unconfirmed"
-            if place_id and mapped:
+            if mapped:
                 mapped["level"] = "country"
-        rec = {
+        keep({
             "id": event_id(pid, kind, date_text, raw_place or "", spouse or ""),
             "person_id": pid, "spouse_id": spouse if spouse else None, "kind": kind,
             "date_text": date_text, "year": parsed["year"], "month": parsed["month"], "day": parsed["day"],
-            "precision": parsed["precision"], "place_id": place_id, "origin": origin,
-            "status": status, "source": source, "raw_place": raw_place,
-        }
-        if origin == "bio_reviewed":
-            approvals.append(rec)
-        kept.append(rec)
-        report["by_kind"][kind] += 1
-        report["by_status"][status] += 1
-        if place_id:
-            report["mapped"] += 1
-        report["events"] += 1
+            "precision": parsed["precision"], "place_id": place_id, "place_label": place_label,
+            "origin": origin, "status": status, "source": source,
+        })
 
-    # bio-reviewed rows from the approved file, only when review_status is approved
-    for row in bio_rows:
-        if (row.get("review_status") or "").strip() != "approved":
-            continue
-        pid = (row.get("person_id") or "").strip()
-        person = people.get(pid) or {}
-        if person.get("is_living") is True:
-            report["living_skipped"].append(pid)
-            continue
-        kind = (row.get("kind") or "").strip()
-        if kind not in KINDS:
-            continue
-        source = scrub_source(row.get("source") or "")
-        if not source:
-            report["no_source"].append(f"{pid} {kind} bio")
-            continue
-        date_text = None if blank(row.get("date_text")) else str(row.get("date_text")).strip()
-        raw_place = None if blank(row.get("corrected_place") or row.get("raw") or row.get("place")) else strip_omitted(
-            row.get("corrected_place") or row.get("raw") or row.get("place")
-        )
-        parsed = parse_date(date_text)
-        place_id = aliases.get(alias_key(raw_place)) if raw_place else (row.get("place_id") or None)
-        mapped = places.get(place_id) or {}
-        if place_excluded(pid, kind, raw_place or "", mapped.get("display_name") or "", person):
-            place_id = None
-        status = "unconfirmed" if kind == "origin" and brickie_person(person) else (
-            "confirmed" if (row.get("status") or row.get("label") or "").strip().lower() == "confirmed" else "unconfirmed"
-        )
-        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place)):
-            status = "unconfirmed"
-            if place_id and mapped:
-                mapped["level"] = "country"
-        rec = {
-            "id": event_id(pid, kind, date_text, raw_place or "", ""),
-            "person_id": pid, "spouse_id": None, "kind": kind,
-            "date_text": date_text, "year": parsed["year"], "month": parsed["month"], "day": parsed["day"],
-            "precision": parsed["precision"], "place_id": place_id, "origin": "bio_reviewed",
-            "status": status, "source": source, "raw_place": raw_place,
-        }
-        kept.append(rec)
-        approvals.append(rec)
-        report["by_kind"][kind] += 1
-        report["by_status"][status] += 1
-        if place_id:
-            report["mapped"] += 1
-        report["events"] += 1
+    if bio_file:
+        header, rows = read_csv(bio_file)
+        if header and any(col not in header for col in ("review_status", "person_slug", "context")):
+            raise SystemExit("bio review CSV is missing required columns")
+        for i, row in enumerate(rows, start=2):
+            status_review = (row.get("review_status") or "").strip()
+            if status_review != "approved":
+                report["ignored"].append(f"bio:{i} review_status={status_review or 'blank'}")
+                continue
+            pid = (row.get("person_slug") or "").strip()
+            person = people.get(pid) or {}
+            if not pid:
+                report["ignored"].append(f"bio:{i} missing person_slug")
+                continue
+            if person.get("is_living") is True:
+                report["living_skipped"].append(pid)
+                continue
+            kind = kind_of(row.get("context"))
+            if kind not in KINDS:
+                report["ignored"].append(f"bio:{i} context={row.get('context')!r}")
+                continue
+            source = source_or_withheld(row.get("source_snippet") or "", report, f"{pid} {kind} bio")
+            if not source:
+                report["no_source"].append(f"{pid} {kind} bio")
+                continue
+            year_text = None if blank(row.get("approx_year")) else str(row.get("approx_year")).strip()
+            parsed = parse_date(year_text)
+            corrected = (row.get("corrected_place") or "").strip()
+            proposed = (row.get("proposed_normalized_place") or "").strip()
+            raw_place = corrected or proposed
+            place_id, place_label, mapped = attach_place(raw_place, places, report)
+            if place_excluded(pid, kind, raw_place, place_label or "", person):
+                place_id, place_label, mapped = None, None, None
+            status = label_of(row.get("review_label"))
+            origin = origin_of(row.get("origin"))
+            if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(place_label)):
+                status = "unconfirmed"
+                if mapped:
+                    mapped["level"] = "country"
+            rec = {
+                "id": event_id(pid, kind, year_text, raw_place or "", ""),
+                "person_id": pid, "spouse_id": None, "kind": kind,
+                "date_text": year_text, "year": parsed["year"], "month": parsed["month"], "day": parsed["day"],
+                "precision": parsed["precision"] if parsed["year"] else "unknown",
+                "place_id": place_id, "place_label": place_label,
+                "origin": origin, "status": status, "source": source,
+            }
+            keep(rec)
+            if origin == "bio_reviewed":
+                approvals.append(rec)
 
     sql = []
     for p in places.values():
@@ -263,24 +305,22 @@ def run(handoff: Path, place_files, bio_file, out_dir: Path, dry_run=True):
             "INSERT INTO places (place_id, display_name, level, region, country, lat, lon, approved) VALUES "
             f"({q(p['place_id'])}, {q(p['display_name'])}, {q(p['level'])}, {q(p['region'])}, {q(p['country'])}, "
             f"{p['lat']}, {p['lon']}, 1) ON CONFLICT (place_id) DO UPDATE SET display_name=excluded.display_name, "
-            "level=excluded.level, region=excluded.region, country=excluded.country, lat=excluded.lat, "
-            "lon=excluded.lon, approved=excluded.approved;"
+            "level=excluded.level, lat=excluded.lat, lon=excluded.lon, approved=excluded.approved;"
         )
-    for raw, pid in aliases.items():
         sql.append(
             "INSERT INTO place_aliases (raw, place_id, approved) VALUES "
-            f"({q(raw)}, {q(pid)}, 1) ON CONFLICT (raw) DO UPDATE SET place_id=excluded.place_id, approved=excluded.approved;"
+            f"({q(p['place_name'].lower())}, {q(p['place_id'])}, 1) ON CONFLICT (raw) DO UPDATE SET "
+            "place_id=excluded.place_id, approved=excluded.approved;"
         )
     for rec in approvals:
-        aid = rec["id"]
         sql.append(
             "INSERT INTO bio_place_approvals (approval_id, person_id, kind, date_text, place_raw, review_status, source) VALUES "
-            f"({q(aid)}, {q(rec['person_id'])}, {q(rec['kind'])}, {q(rec['date_text'])}, {q(rec['raw_place'])}, "
+            f"({q(rec['id'])}, {q(rec['person_id'])}, {q(rec['kind'])}, {q(rec['date_text'])}, {q(rec['place_label'])}, "
             f"'approved', {q(rec['source'])}) ON CONFLICT (approval_id) DO UPDATE SET review_status='approved', source=excluded.source;"
         )
     for rec in kept:
         cols = ["id", "person_id", "spouse_id", "kind", "date_text", "year", "month", "day",
-                "precision", "place_id", "origin", "status", "source"]
+                "precision", "place_id", "place_label", "origin", "status", "source"]
         vals = ", ".join(q(rec[c]) for c in cols)
         upd = ", ".join(f"{c}=excluded.{c}" for c in cols[1:])
         sql.append(
@@ -291,8 +331,14 @@ def run(handoff: Path, place_files, bio_file, out_dir: Path, dry_run=True):
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "import.sql").write_text("\n".join(sql) + "\n", encoding="utf-8")
     report["sql"] = str(out_dir / "import.sql")
-    report["unmapped"] = sorted(set(report["unmapped"]))
+    report["unmatched"] = sorted(set(report["unmatched"]))
+    report["unmatched_count"] = len(report["unmatched"])
     return report
+
+
+def brickie_person(person):
+    blob = " ".join(str(person.get(k) or "") for k in ("branch", "maiden_name", "married_name", "display_name", "id"))
+    return "brickie" in blob.lower()
 
 
 def print_report(r, out=sys.stdout):
@@ -301,8 +347,8 @@ def print_report(r, out=sys.stdout):
     print("By kind: " + ", ".join(f"{k} {v}" for k, v in sorted(r["by_kind"].items())), file=out)
     print("By status: " + ", ".join(f"{k} {v}" for k, v in sorted(r["by_status"].items())), file=out)
     print(f"Mapped places: {r['mapped']}", file=out)
-    print(f"Places to review: {len(r['unmapped'])}", file=out)
-    for x in r["unmapped"]:
+    print(f"Unmatched places: {r['unmatched_count']}", file=out)
+    for x in r["unmatched"]:
         print(f"  - {x}", file=out)
     print(f"Skipped living people: {len(r['living_skipped'])}", file=out)
     for x in r["living_skipped"]:
@@ -323,12 +369,12 @@ def print_report(r, out=sys.stdout):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("handoff", type=Path)
-    ap.add_argument("--places", type=Path, required=True, help="approved place table (CSV, kept outside git)")
-    ap.add_argument("--bio-places", type=Path, help="optional bio-places-review.csv (approved rows only; never committed)")
+    ap.add_argument("--places", type=Path, required=True, help="places CSV: place_name,level,lat,lon (never committed)")
+    ap.add_argument("--bio-places", type=Path, help="bio-places-review.csv (approved rows only; never committed)")
     ap.add_argument("--out", type=Path, default=Path("family-timeline-out"))
     ap.add_argument("--dry-run", action="store_true", help="write SQL and print counts; do not talk to D1")
     a = ap.parse_args(argv)
-    report = run(a.handoff, [a.places], a.bio_places, a.out, dry_run=True)
+    report = run(a.handoff, a.places, a.bio_places, a.out, dry_run=True)
     print_report(report)
     return 0
 

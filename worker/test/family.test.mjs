@@ -670,21 +670,21 @@ function seedTimeline(db) {
     INSERT INTO places VALUES ('nd-fake', 'North Dakota, United States', 'state', 'North Dakota', 'United States', 47.5, -100.5, 1);
     INSERT INTO places VALUES ('ua-fake', 'Ukraine', 'country', NULL, 'Ukraine', 49.0, 32.0, 1);
     INSERT INTO places VALUES ('pin-oak-fake', 'Pin Oak', 'town', NULL, NULL, 38.0, -90.0, 1);
-    INSERT INTO life_events VALUES ('e-ada-birth', 'ada-example', NULL, 'birth', '2 March 1901', 1901, 3, 2, 'day', 'faketown', 'structured', 'confirmed', 'Made-up birth record');
-    INSERT INTO life_events VALUES ('e-ada-death', 'ada-example', NULL, 'death', 'about 1980', 1980, NULL, NULL, 'about', 'adel-fake', 'structured', 'unconfirmed', 'Made-up death record');
-    INSERT INTO life_events VALUES ('e-bob-birth', 'bob-sample', NULL, 'birth', '1899', 1899, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up census');
+    INSERT INTO life_events VALUES ('e-ada-birth', 'ada-example', NULL, 'birth', '2 March 1901', 1901, 3, 2, 'day', 'faketown', 'structured', 'confirmed', 'Made-up birth record', NULL);
+    INSERT INTO life_events VALUES ('e-ada-death', 'ada-example', NULL, 'death', 'about 1980', 1980, NULL, NULL, 'about', 'adel-fake', 'structured', 'unconfirmed', 'Made-up death record', NULL);
+    INSERT INTO life_events VALUES ('e-bob-birth', 'bob-sample', NULL, 'birth', '1899', 1899, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up census', NULL);
     INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at)
       VALUES ('barbara-gassman', 'Barbara', 'Gassman', NULL, 1900, '1964', 0, 'Gassman', NULL, 'confirmed', 'Made-up test record', 'x');
     INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at)
       VALUES ('brick-one', 'Ira', 'Brickie', NULL, 1870, '1940', 0, 'Brickie', NULL, 'confirmed', 'Made-up test record', 'x');
-    INSERT INTO life_events VALUES ('e-brick-origin', 'brick-one', NULL, 'origin', 'about 1870', 1870, NULL, NULL, 'about', 'ua-fake', 'structured', 'unconfirmed', 'Family memory');
-    INSERT INTO life_events VALUES ('e-brick-death', 'brick-one', NULL, 'death', '1940', 1940, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up death record');
-    INSERT INTO life_events VALUES ('e-bob-state', 'bob-sample', NULL, 'residence', '1905', 1905, NULL, NULL, 'year', 'nd-fake', 'structured', 'confirmed', 'Made-up state record');
+    INSERT INTO life_events VALUES ('e-brick-origin', 'brick-one', NULL, 'origin', 'about 1870', 1870, NULL, NULL, 'about', 'ua-fake', 'structured', 'unconfirmed', 'Family memory', NULL);
+    INSERT INTO life_events VALUES ('e-brick-death', 'brick-one', NULL, 'death', '1940', 1940, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up death record', NULL);
+    INSERT INTO life_events VALUES ('e-bob-state', 'bob-sample', NULL, 'residence', '1905', 1905, NULL, NULL, 'year', 'nd-fake', 'structured', 'confirmed', 'Made-up state record', NULL);
     INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at)
       VALUES ('emma-hoech', 'Emma', 'Hoech', NULL, 1880, '1950', 0, 'Hoech', NULL, 'confirmed', 'Made-up test record', 'x');
-    INSERT INTO life_events VALUES ('e-emma-burial', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up burial record');
-    INSERT INTO life_events VALUES ('e-barb-birth', 'barbara-gassman', NULL, 'birth', '1900', 1900, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up birth record');
-    INSERT INTO life_events VALUES ('e-barb-death', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up death record');
+    INSERT INTO life_events VALUES ('e-emma-burial', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up burial record', NULL);
+    INSERT INTO life_events VALUES ('e-barb-birth', 'barbara-gassman', NULL, 'birth', '1900', 1900, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up birth record', NULL);
+    INSERT INTO life_events VALUES ('e-barb-death', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up death record', NULL);
   `);
 }
 
@@ -720,18 +720,19 @@ test("D1 refuses living people, unapproved places, bio rows without approval, an
            ('emma-hoech', 'Emma', 'Hoech', NULL, 1880, '1950', 0, 'Hoech', NULL, 'confirmed', 'fake', 'x');
     INSERT INTO places VALUES ('faketown', 'Faketown', 'town', NULL, NULL, 40.1, -89.2, 1);
     INSERT INTO places VALUES ('pin-oak-fake', 'Pin Oak', 'town', NULL, NULL, 38.0, -90.0, 1);
+    INSERT INTO places VALUES ('adams-fake', 'Adams County', 'county', NULL, NULL, 39.9, -91.4, 1);
     INSERT INTO places VALUES ('nope', 'Nope', 'town', NULL, NULL, 1, 1, 0);`);
-  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x1', 'liv-one', NULL, 'birth', '1985', 1985, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake')`), /living/);
-  db.exec(`INSERT INTO life_events VALUES ('x2', 'old-one', NULL, 'birth', '1885', 1885, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'fake')`);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x1', 'liv-one', NULL, 'birth', '1985', 1985, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake', NULL)`), /living/);
+  db.exec(`INSERT INTO life_events VALUES ('x2', 'old-one', NULL, 'birth', '1885', 1885, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'fake', NULL)`);
   assert.throws(() => db.exec(`UPDATE persons SET is_living = 1, death_date = NULL WHERE id = 'old-one'`), /living/);
-  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x3', 'old-one', 'liv-one', 'marriage', '1910', 1910, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake')`), /living/);
-  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x4', 'old-one', NULL, 'death', '1950', 1950, NULL, NULL, 'year', 'nope', 'structured', 'confirmed', 'fake')`), /not approved/);
-  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x5', 'old-one', NULL, 'census', '1910', 1910, NULL, NULL, 'year', 'faketown', 'bio_reviewed', 'confirmed', 'fake')`), /not approved/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x3', 'old-one', 'liv-one', 'marriage', '1910', 1910, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake', NULL)`), /living/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x4', 'old-one', NULL, 'death', '1950', 1950, NULL, NULL, 'year', 'nope', 'structured', 'confirmed', 'fake', NULL)`), /not approved/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x5', 'old-one', NULL, 'census', '1910', 1910, NULL, NULL, 'year', 'faketown', 'bio_reviewed', 'confirmed', 'fake', NULL)`), /not approved/);
   db.exec(`INSERT INTO bio_place_approvals VALUES ('ap1', 'old-one', 'census', '1910', 'Faketown', 'approved', 'fake')`);
-  db.exec(`INSERT INTO life_events VALUES ('x5', 'old-one', NULL, 'census', '1910', 1910, NULL, NULL, 'year', 'faketown', 'bio_reviewed', 'confirmed', 'fake')`);
-  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x6', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'fake')`), /barbara-gassman/);
-  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x7', 'barbara-gassman', NULL, 'burial', '1964', 1964, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'fake')`), /barbara-gassman/);
-  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x8', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', 'pin-oak-fake', 'structured', 'confirmed', 'fake')`), /emma-hoech/);
+  db.exec(`INSERT INTO life_events VALUES ('x5', 'old-one', NULL, 'census', '1910', 1910, NULL, NULL, 'year', 'faketown', 'bio_reviewed', 'confirmed', 'fake', NULL)`);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x6', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'fake', NULL)`), /barbara-gassman/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x7', 'barbara-gassman', NULL, 'burial', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake', 'Adams County')`), /barbara-gassman/);
+  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x8', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', 'adams-fake', 'structured', 'confirmed', 'fake', 'Adams County')`), /emma-hoech/);
   assert.throws(() => db.exec(`INSERT INTO places VALUES ('bad', 'Bad', 'street', NULL, NULL, 0, 0, 1)`));
 });
 
@@ -778,7 +779,10 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   assert.match(tlState, /North Dakota, United States/, "state-level events stay on the timeline");
   const emma = await (await call(env, "/family/timeline/?person=emma-hoech", { cookie })).text();
   assert.match(emma, /1950 · Buried/);
-  assert.ok(!/Pin Oak/.test(emma), "Emma Hoech's Pin Oak burial place is held out");
+  assert.ok(!/Pin Oak|Adams County/.test(emma), "Emma Hoech's burial place is held out");
+  const mapFiltered = await (await call(env, "/family/map/?type=birth&ancestors=1&person=ada-example", { cookie })).text();
+  assert.match(mapFiltered, /name="type" value="birth"/);
+  assert.match(mapFiltered, /name="ancestors" value="1"/);
 
   const mapU = await (await call(env, "/family/map/?unconfirmed=1", { cookie })).text();
   assert.match(mapU, /Unconfirmed/);

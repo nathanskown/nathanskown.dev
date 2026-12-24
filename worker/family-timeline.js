@@ -15,7 +15,7 @@ const KIND = {
   immigration: "Immigrated", census: "Census", residence: "Lived",
   naturalization: "Naturalized", military: "Military", origin: "Origin",
 };
-const SENSITIVE = /\b(?:informants?|cause of death|funeral homes?|mortuar(?:y|ies)|undertakers?)\b/gi;
+const SENSITIVE = /funeral|undertaker|mortuar|informant|cause[\s-]*of[\s-]*death|obituar/i;
 const STREET = /\b(?:\d{1,6}\s+)?[A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b/g;
 const LINE_COLOR = ["var(--l0)", "var(--l1)", "var(--l2)", "var(--l3)"];
 
@@ -26,8 +26,9 @@ const VIEWS = {
 };
 
 export function scrubShown(text) {
-  return String(text || "").replace(SENSITIVE, "").replace(STREET, "").replace(/\[street address omitted\]/gi, "")
-    .replace(/\s+/g, " ").trim();
+  const s = String(text || "");
+  if (SENSITIVE.test(s)) return "Source withheld";
+  return s.replace(STREET, "").replace(/\[street address omitted\]/gi, "").replace(/\s+/g, " ").trim();
 }
 
 export function parseFilters(params) {
@@ -85,7 +86,7 @@ export async function loadArchive(db) {
   const [persons, rels, events, places, stored] = await Promise.all([
     safeAll(db, "SELECT * FROM persons"),
     safeAll(db, "SELECT person_a, person_b, type, status FROM relationships"),
-    safeAll(db, `SELECT e.*, p.display_name AS place_name, p.level, p.lat, p.lon, p.approved
+    safeAll(db, `SELECT e.*, COALESCE(p.display_name, e.place_label) AS place_name, p.level, p.lat, p.lon, p.approved
                  FROM life_events e LEFT JOIN places p ON p.place_id = e.place_id`),
     safeAll(db, "SELECT * FROM places WHERE approved = 1"),
     rootSetting(db),
@@ -119,9 +120,11 @@ export function filterEvents(archive, filters) {
       const sp = byId.get(e.spouse_id);
       if (sp && sp.is_living) continue;
     }
-    if (e.person_id === "barbara-gassman" && (e.kind === "death" || e.kind === "burial") && e.place_id) continue;
-    if (e.person_id === "emma-hoech" && e.kind === "burial" && /pin oak/i.test(`${e.place_name || ""} ${e.place_id || ""}`)) {
-      e = { ...e, place_id: null, place_name: null, lat: null, lon: null, level: null };
+    if (e.person_id === "barbara-gassman" && (e.kind === "death" || e.kind === "burial")) {
+      e = { ...e, place_id: null, place_name: null, place_label: null, lat: null, lon: null, level: null };
+    }
+    if (e.person_id === "emma-hoech" && e.kind === "burial") {
+      e = { ...e, place_id: null, place_name: null, place_label: null, lat: null, lon: null, level: null };
     }
     if (!filters.unconfirmed && e.status !== "confirmed") continue;
     if (filters.type && e.kind !== filters.type) continue;
@@ -395,7 +398,7 @@ export async function renderMap(db, params) {
     if (!byPlace.has(e.place_id)) byPlace.set(e.place_id, { place_id: e.place_id, name: e.place_name, lat: e.lat, lon: e.lon, level: e.level, events: [] });
     byPlace.get(e.place_id).events.push(e);
   }
-  const broad = events.filter((e) => e.place_id && e.place_name && (e.level === "state" || e.level === "country" || e.kind === "origin"));
+  const broad = events.filter((e) => e.place_name && (!e.place_id || e.level === "state" || e.level === "country" || e.kind === "origin"));
   const pins = [...byPlace.values()].map((p) => {
     const [x, y] = project(p.lon, p.lat, view, W, H);
     return { ...p, x, y };
@@ -446,6 +449,8 @@ export async function renderMap(db, params) {
       + `<label>To decade <input type="range" name="to" min="${decades[0]}" max="${decades[decades.length - 1] + 9}" step="10" value="${filters.to ?? (decades[decades.length - 1] + 9)}"></label>`
       + (filters.line ? `<input type="hidden" name="line" value="${esc(filters.line)}">` : "")
       + (filters.person ? `<input type="hidden" name="person" value="${esc(filters.person)}">` : "")
+      + (filters.ancestors ? `<input type="hidden" name="ancestors" value="1">` : "")
+      + (filters.type ? `<input type="hidden" name="type" value="${esc(filters.type)}">` : "")
       + (filters.unconfirmed ? `<input type="hidden" name="unconfirmed" value="1">` : "")
       + `<button type="submit">Show these years</button></form>`
     : "";
@@ -453,8 +458,9 @@ export async function renderMap(db, params) {
   const listPlaces = [...byPlace.values()].sort((a, b) => a.name.localeCompare(b.name));
   const broadGroups = new Map();
   for (const e of broad) {
-    if (!broadGroups.has(e.place_id)) broadGroups.set(e.place_id, { name: e.place_name, events: [] });
-    broadGroups.get(e.place_id).events.push(e);
+    const key = e.place_id || e.place_name;
+    if (!broadGroups.has(key)) broadGroups.set(key, { name: e.place_name, events: [] });
+    broadGroups.get(key).events.push(e);
   }
   let list = "";
   if (!archive.places.length) {

@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from family_dates import iso_death, year_of  # noqa: E402
-from family_privacy import blank, strip_omitted  # noqa: E402
+from family_privacy import blank, format_source, strip_omitted  # noqa: E402
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 
@@ -51,12 +51,11 @@ def person_status(raw):
 def person_source(raw):
     for k in ("source", "sources"):
         v = raw.get(k)
-        if isinstance(v, str) and v.strip():
-            return v.strip()
-        if isinstance(v, list):
-            bits = [str(x).strip() for x in v if str(x).strip()]
-            if bits:
-                return "; ".join(bits)
+        text = format_source(v)
+        if text:
+            return text
+        if v:
+            return "Source withheld"
     return ""
 
 
@@ -69,8 +68,11 @@ def event_source(obj, person):
     if isinstance(obj, dict):
         for k in ("source", "citation", "record"):
             v = obj.get(k)
-            if isinstance(v, str) and v.strip():
-                return v.strip()
+            text = format_source(v)
+            if text:
+                return text
+            if v:
+                return "Source withheld"
     return person_source(person)
 
 

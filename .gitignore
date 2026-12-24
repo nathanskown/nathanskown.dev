@@ -10,6 +10,7 @@ family-import-out/
 family-timeline-out/
 site-export/
 bio-places-review.csv
+places.csv
 places-approved.csv
 .dev.vars
 
