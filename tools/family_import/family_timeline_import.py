@@ -124,6 +124,21 @@ def reviewed_place(row):
     return corrected or proposed
 
 
+def note_text(row):
+    return f"{row.get('reviewer_note') or ''} {row.get('review_note') or ''}".lower()
+
+
+def note_says_residence(row):
+    blob = note_text(row)
+    return "census" in blob or "residence" in blob or "household" in blob
+
+
+def note_says_own_event(row, kind):
+    if note_says_residence(row):
+        return False
+    return f"own {kind}" in note_text(row)
+
+
 def row_year(row):
     text = None if blank(row.get("approx_year")) else str(row.get("approx_year")).strip()
     return parse_date(text)["year"], text
@@ -258,7 +273,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
         "mapped": 0, "unmatched": [], "living_skipped": [],
         "ignored": [], "flagged": [], "refused": [],
         "no_source": [], "unlabeled": [], "events": 0,
-        "merged": 0, "unconfirmed_place_not_merged": 0,
+        "merged": 0, "unconfirmed_place_not_merged": 0, "year_conflicts": [],
     }
     events_path = handoff / "timeline" / "events.json"
     events = json.loads(events_path.read_text(encoding="utf-8")) if events_path.is_file() else []
@@ -327,6 +342,9 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
                 if status_review != "approved":
                     report["ignored"].append(f"bio:{i} review_status={status_review or 'blank'}")
                     continue
+                if note_says_residence(row):
+                    row = dict(row)
+                    row["context"] = "residence"
                 target = match_structured(kept, row)
                 if target is None:
                     report["ignored"].append(f"bio:{i} structured field matched no event")
@@ -350,7 +368,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
                 report["ignored"].append(f"bio:{i} review_status={status_review or 'blank'}")
                 continue
             context = str(row.get("context") or "").strip().lower()
-            if context == "other mention" or context.startswith("other mention"):
+            if not note_says_residence(row) and (context == "other mention" or context.startswith("other mention")):
                 report["ignored"].append(f"bio:{i} context={row.get('context')!r}")
                 continue
             pid = (row.get("person_slug") or "").strip()
@@ -361,7 +379,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             if person.get("is_living") is True:
                 report["living_skipped"].append(pid)
                 continue
-            kind = kind_of(row.get("context"))
+            kind = "residence" if note_says_residence(row) else kind_of(row.get("context"))
             if kind not in KINDS:
                 report["ignored"].append(f"bio:{i} context={row.get('context')!r}")
                 continue
@@ -374,6 +392,14 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             raw_place = reviewed_place(row)
             status = label_of(row.get("review_label"))
             target = find_merge_target(kept, pid, kind, year, raw_place)
+            if (target is not None and kind in SINGLE_KINDS and target.get("origin") == "structured"
+                    and target.get("year") is not None and year is not None
+                    and abs(target["year"] - year) > 1
+                    and not note_says_own_event(row, kind)):
+                report["year_conflicts"].append(
+                    f"{pid} {kind}: structured {target['year']}, prose {year}"
+                )
+                continue
             if target is not None:
                 if target["status"] == "confirmed" and status == "unconfirmed" and not place_key(target):
                     report["unconfirmed_place_not_merged"] += 1
@@ -489,6 +515,9 @@ def print_report(r, out=sys.stdout):
     print(f"Skipped, no source: {len(r['no_source'])}", file=out)
     print(f"Merged rows: {r['merged']}", file=out)
     print(f"Unconfirmed place not merged: {r['unconfirmed_place_not_merged']}", file=out)
+    print(f"Year conflict, held: {len(r['year_conflicts'])}", file=out)
+    for x in r["year_conflicts"]:
+        print(f"  - {x}", file=out)
     print(f"SQL: {r['sql']}", file=out)
 
 

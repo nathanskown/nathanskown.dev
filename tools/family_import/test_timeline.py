@@ -363,6 +363,8 @@ class ProseMerge(unittest.TestCase):
              "label": "confirmed", "source": "Made-up census", "origin": "structured"},
             {"person_id": "ned-sample", "kind": "birth", "date_text": "1888", "place": "Raw birth",
              "label": "confirmed", "source": "Made-up birth", "origin": "structured"},
+            {"person_id": "bea-example", "kind": "birth", "date_text": "1882", "place": "Raw birth",
+             "label": "unconfirmed", "source": "Made-up birth", "origin": "structured"},
         ])
         places = self.handoff / "places.csv"
         with places.open("w", encoding="utf-8", newline="") as f:
@@ -375,12 +377,31 @@ class ProseMerge(unittest.TestCase):
         with bio.open("w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, fieldnames=BIO_HEADER)
             w.writeheader()
-            # Unconfirmed birth with no place takes a confirmed prose place, whatever the year.
+            # Unconfirmed birth with no place takes a confirmed prose place when the year is within 1.
             w.writerow(bio_row(person_slug="ada-example", context="birth", approx_year="1902",
                                place_as_found="Faketown", review_label="Confirmed"))
-            # A second prose birth collapses into the same event.
-            w.writerow(bio_row(person_slug="ada-example", context="birth", approx_year="1899",
+            # A second prose birth collapses into the same event when the year is within 1.
+            w.writerow(bio_row(person_slug="ada-example", context="birth", approx_year="1900",
                                place_as_found="Othertown", review_label="Unconfirmed"))
+            # A birth year more than 1 away is held, and does not become the birthplace.
+            w.writerow(bio_row(person_slug="ada-example", context="birth", approx_year="1910",
+                               place_as_found="Othertown", review_label="Confirmed"))
+            # A birth context whose note says census residence is a residence, not a birthplace.
+            w.writerow(bio_row(person_slug="ned-sample", context="birth", approx_year="1910",
+                               place_as_found="Othertown", review_label="Confirmed",
+                               reviewer_note="1910 census residence"))
+            # A marriage context whose note says census household is a residence, not a marriage.
+            w.writerow(bio_row(person_slug="ada-example", context="marriage", approx_year="1900",
+                               place_as_found="Othertown", review_label="Confirmed",
+                               review_note="1900 census household"))
+            # "Own birth" merges even when the year differs by more than 1.
+            w.writerow(bio_row(person_slug="bea-example", context="birth", approx_year="1870",
+                               place_as_found="Faketown", review_label="Confirmed",
+                               review_note="Own birth"))
+            # A census note still wins over "Own birth".
+            w.writerow(bio_row(person_slug="bea-example", context="birth", approx_year="1880",
+                               place_as_found="Othertown", review_label="Confirmed",
+                               reviewer_note="Own birth, census residence"))
             # Confirmed death does not take an unconfirmed prose place.
             w.writerow(bio_row(person_slug="ada-example", context="death", approx_year="1980",
                                place_as_found="Othertown", review_label="Unconfirmed"))
@@ -416,6 +437,7 @@ class ProseMerge(unittest.TestCase):
         self.assertGreaterEqual(report["merged"], 4)
         self.assertEqual(report["unconfirmed_place_not_merged"], 2)
         self.assertTrue(any("other mention" in x for x in report["ignored"]))
+        self.assertTrue(any("ada-example birth" in x and "1901" in x and "1910" in x for x in report["year_conflicts"]))
         db = sqlite3.connect(":memory:")
         db.row_factory = sqlite3.Row
         for f in sorted(MIGRATIONS.glob("*.sql")):
@@ -431,11 +453,24 @@ class ProseMerge(unittest.TestCase):
         self.assertEqual(len(births), 1)
         self.assertEqual(births[0]["place_label"], "Faketown")
         self.assertEqual(births[0]["origin"], "structured")
+        self.assertNotEqual(births[0]["place_label"], "Othertown")
+        ned_residence = [r for r in rows if r["person_id"] == "ned-sample" and r["kind"] == "residence"]
+        self.assertEqual(len(ned_residence), 1)
+        self.assertEqual(ned_residence[0]["place_label"], "Othertown")
+        self.assertEqual(ned_residence[0]["year"], 1910)
         deaths = [r for r in rows if r["person_id"] == "ada-example" and r["kind"] == "death"]
         self.assertEqual(len(deaths), 1)
         self.assertFalse(deaths[0]["place_label"])
         marriages = [r for r in rows if r["kind"] == "marriage"]
         self.assertEqual(len(marriages), 2)
+        household = [r for r in rows if r["person_id"] == "ada-example" and r["kind"] == "residence" and r["year"] == 1900]
+        self.assertEqual(len(household), 1)
+        self.assertEqual(household[0]["place_label"], "Othertown")
+        bea_birth = [r for r in rows if r["person_id"] == "bea-example" and r["kind"] == "birth"]
+        self.assertEqual(len(bea_birth), 1)
+        self.assertEqual(bea_birth[0]["place_label"], "Faketown", "Own birth merges whatever the year")
+        bea_residence = [r for r in rows if r["person_id"] == "bea-example" and r["kind"] == "residence"]
+        self.assertEqual(len(bea_residence), 1, "a census note wins over Own birth")
         same_year = [r for r in marriages if r["date_text"] == "1925"][0]
         self.assertEqual(same_year["place_label"], "Faketown")
         self.assertEqual(same_year["origin"], "structured")
@@ -447,7 +482,7 @@ class ProseMerge(unittest.TestCase):
         self.assertEqual(burials[0]["place_label"], "Faketown")
         ned = [r for r in rows if r["person_id"] == "ned-sample" and r["kind"] == "birth"]
         self.assertEqual(len(ned), 1)
-        self.assertFalse(ned[0]["place_label"])
+        self.assertFalse(ned[0]["place_label"], "a census-residence note does not become a birthplace")
         self.assertFalse(any(r["date_text"] == "1905" for r in rows))
 
 
