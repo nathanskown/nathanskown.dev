@@ -297,6 +297,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
     report["refused"] = refused
 
     kept, approvals = [], []
+    pending_unconfirmed = []
 
     def keep(rec):
         kept.append(rec)
@@ -421,26 +422,17 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
                 )
                 continue
             if target is not None:
-                if target["status"] == "confirmed" and status == "unconfirmed" and not place_key(target):
-                    report["unconfirmed_place_not_merged"] += 1
-                    if kind in SINGLE_KINDS and not place_excluded(pid, kind, raw_place, raw_place, person):
-                        place_id, place_label, mapped = attach_place(raw_place, places, report)
-                        if not place_id:
-                            report["held_out"].append(f"{pid} {kind}: {raw_place or 'no place'} not in the places file")
-                            continue
-                        parsed_own = parse_date(target.get("date_text"))
-                        rec = {
-                            "id": event_id(pid, kind, target.get("date_text"), raw_place or "", "", "bio_reviewed"),
-                            "person_id": pid, "spouse_id": None, "kind": kind,
-                            "date_text": target.get("date_text"), "year": target.get("year"),
-                            "month": target.get("month"), "day": target.get("day"),
-                            "precision": target.get("precision") or parsed_own["precision"],
-                            "place_id": place_id, "place_label": place_label,
-                            "origin": "bio_reviewed", "status": "unconfirmed", "source": source, "raw_place": raw_place,
-                        }
-                        keep(rec)
-                        approvals.append(rec)
-                    continue
+                if target["status"] == "confirmed" and status == "unconfirmed":
+                    if kind in SINGLE_KINDS:
+                        # Decide after every merge into the Confirmed event, so a later
+                        # Confirmed place can make this row a duplicate.
+                        pending_unconfirmed.append({
+                            "pid": pid, "kind": kind, "raw_place": raw_place, "source": source, "person": person,
+                        })
+                        continue
+                    if not place_key(target):
+                        report["unconfirmed_place_not_merged"] += 1
+                        continue
                 report["merged"] += 1
                 if not place_key(target) and raw_place:
                     place_id, place_label, mapped = attach_place(raw_place, places, report)
@@ -481,6 +473,34 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             keep(rec)
             if origin == "bio_reviewed":
                 approvals.append(rec)
+
+    for item in pending_unconfirmed:
+        pid, kind, raw_place = item["pid"], item["kind"], item["raw_place"]
+        person = item["person"]
+        confirmed = next((rec for rec in kept if rec["person_id"] == pid and rec["kind"] == kind
+                          and rec.get("origin") == "structured" and rec["status"] == "confirmed"), None)
+        if confirmed is None or place_excluded(pid, kind, raw_place, raw_place, person):
+            continue
+        place_id, place_label, mapped = attach_place(raw_place, places, report)
+        if place_key(confirmed):
+            same = (confirmed.get("place_label") or "").strip().lower() == (place_label or raw_place or "").strip().lower()
+            if same or (confirmed.get("place_id") and confirmed.get("place_id") == place_id):
+                continue
+        report["unconfirmed_place_not_merged"] += 1
+        if not place_id:
+            report["held_out"].append(f"{pid} {kind}: {raw_place or 'no place'} not in the places file")
+            continue
+        rec = {
+            "id": event_id(pid, kind, confirmed.get("date_text"), raw_place or "", "", "bio_reviewed"),
+            "person_id": pid, "spouse_id": None, "kind": kind,
+            "date_text": confirmed.get("date_text"), "year": confirmed.get("year"),
+            "month": confirmed.get("month"), "day": confirmed.get("day"),
+            "precision": confirmed.get("precision") or "unknown",
+            "place_id": place_id, "place_label": place_label,
+            "origin": "bio_reviewed", "status": "unconfirmed", "source": item["source"], "raw_place": raw_place,
+        }
+        keep(rec)
+        approvals.append(rec)
 
     sql = []
     for p in places.values():

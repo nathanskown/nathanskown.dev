@@ -505,6 +505,66 @@ class ProseMerge(unittest.TestCase):
         self.assertFalse(any(r["date_text"] == "1905" for r in rows))
 
 
+class DuplicateBirth(unittest.TestCase):
+    def test_unconfirmed_birth_is_dropped_when_confirmed_birth_gets_the_same_place(self):
+        handoff = Path(tempfile.mkdtemp())
+        out = Path(tempfile.mkdtemp())
+        write_json(handoff / "people" / "geo-example.json", {
+            "id": "geo-example", "given_name": "Geo", "is_living": False, "branch": "Example",
+            "status": "confirmed", "source": "fake",
+        })
+        write_json(handoff / "people" / "barb-example.json", {
+            "id": "barb-example", "given_name": "Barb", "is_living": False, "branch": "Example",
+            "status": "confirmed", "source": "fake",
+        })
+        write_json(handoff / "timeline" / "events.json", [
+            {"person_id": "geo-example", "kind": "birth", "date_text": "1918", "place": "Raw birth",
+             "label": "confirmed", "source": "Made-up birth", "origin": "structured"},
+            {"person_id": "barb-example", "kind": "birth", "date_text": "1877", "place": "Raw birth",
+             "label": "confirmed", "source": "Made-up birth", "origin": "structured"},
+        ])
+        places = handoff / "places.csv"
+        with places.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["place_name", "level", "lat", "lon"])
+            w.writeheader()
+            w.writerow({"place_name": "Faketown", "level": "town", "lat": "40.1", "lon": "-89.2"})
+            w.writerow({"place_name": "Othertown", "level": "town", "lat": "41.0", "lon": "-90.0"})
+        bio = handoff / "bio-places-review.csv"
+        with bio.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=BIO_HEADER)
+            w.writeheader()
+            # Unconfirmed own birth arrives before the confirmed place is filled.
+            w.writerow(bio_row(person_slug="geo-example", context="birth", approx_year="1918",
+                               place_as_found="Faketown", review_label="Unconfirmed",
+                               review_note="Own birth"))
+            w.writerow(bio_row(origin="structured field", person_slug="geo-example", context="birth",
+                               approx_year="1918", place_as_found="Raw birth",
+                               proposed_normalized_place="Faketown", review_label="Confirmed",
+                               source_snippet="Made-up draft card"))
+            # Confirmed birth stays without a place, so the unconfirmed birthplace stays its own event.
+            w.writerow(bio_row(person_slug="barb-example", context="birth", approx_year="1877",
+                               place_as_found="Othertown", review_label="Unconfirmed",
+                               review_note="Own birthplace"))
+        tl.run(handoff, places, bio, out)
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        for mig in sorted(MIGRATIONS.glob("*.sql")):
+            db.executescript(mig.read_text())
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('geo-example','Geo',NULL,NULL,1918,NULL,0,'Example',NULL,'confirmed','fake','x')")
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('barb-example','Barb',NULL,NULL,1877,NULL,0,'Example',NULL,'confirmed','fake','x')")
+        apply_sql(db, out / "import.sql")
+        geo = list(db.execute("SELECT * FROM life_events WHERE person_id = 'geo-example' AND kind = 'birth'"))
+        self.assertEqual(len(geo), 1, "the unconfirmed birth is a duplicate once the confirmed birth has the same place")
+        self.assertEqual(geo[0]["place_label"], "Faketown")
+        self.assertEqual(geo[0]["status"], "confirmed")
+        barb = list(db.execute("SELECT * FROM life_events WHERE person_id = 'barb-example' AND kind = 'birth'"))
+        self.assertEqual(len(barb), 2)
+        confirmed = [r for r in barb if r["origin"] == "structured"][0]
+        extra = [r for r in barb if r["status"] == "unconfirmed"][0]
+        self.assertFalse(confirmed["place_label"])
+        self.assertEqual(extra["place_label"], "Othertown")
+
+
 class Sources(unittest.TestCase):
     def test_hyphen_and_url_sources_are_dropped(self):
         self.assertEqual(privacy.scrub_source("A funeral-home notice"), "")
