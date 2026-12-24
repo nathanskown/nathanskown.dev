@@ -1,10 +1,6 @@
 {
- "updated": "2026-12-24T01:13:13+00:00",
+ "updated": "2026-12-24T02:26:50+00:00",
  "items": [
-  {
-   "at": "2026-12-24T01:12:48+00:00",
-   "msg": "Keep the SEC results search going through page errors"
-  },
   {
    "at": "2026-12-23T23:12:34+00:00",
    "msg": "Use live dividend dates alongside updated price history"
@@ -58,28 +54,32 @@
    "msg": "Keep Dingers and Zombie Tower on the Games page"
   },
   {
-   "at": "2026-12-23T08:42:56+00:00",
-   "msg": "Named sizes and spacing, one breadcrumb, 44px tap targets"
-  },
-  {
-   "at": "2026-12-23T08:38:40+00:00",
-   "msg": "Layout shift, fonts and performance"
-  },
-  {
-   "at": "2026-12-23T08:38:38+00:00",
-   "msg": "Canonical, icons, titles and the /404 status"
-  },
-  {
-   "at": "2026-12-23T08:36:14+00:00",
-   "msg": "Document and test the www address"
-  },
-  {
    "at": "2026-12-23T08:35:27+00:00",
    "msg": "Mobile data tables: scroll cue and sticky first column"
   },
   {
-   "at": "2026-12-23T08:35:25+00:00",
-   "msg": "Landmarks, headings, chart targets and table semantics"
+   "at": "2026-12-23T08:35:23+00:00",
+   "msg": "Contrast of hover, focus and highlight states"
+  },
+  {
+   "at": "2026-12-23T08:35:22+00:00",
+   "msg": "Mobile section bar, search landmark and ticker focus"
+  },
+  {
+   "at": "2026-12-23T08:35:21+00:00",
+   "msg": "Remove betting-market content"
+  },
+  {
+   "at": "2026-12-23T08:35:20+00:00",
+   "msg": "Keep WIP projects only under /wip/"
+  },
+  {
+   "at": "2026-12-23T08:01:29+00:00",
+   "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
+  },
+  {
+   "at": "2026-12-23T07:11:53+00:00",
+   "msg": "Zombie Tower: lighten the darkest floors on computers so the characters read"
   }
  ]
 }
