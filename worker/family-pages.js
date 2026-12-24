@@ -74,8 +74,10 @@ dl.v{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);
 dl.v dt{color:var(--ink2);font:600 15px/1.9 var(--sans)}dl.v dd{margin:0;overflow-wrap:anywhere}
 dl.v dd a{display:inline-flex;align-items:center;min-height:44px}
 .bio{margin:0;max-width:66ch;white-space:pre-line;font-size:18px;line-height:1.7}
-.who{padding:12px 0;line-height:1.5;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
-.who a{text-decoration:none;font:500 19px var(--serif);padding:10px 0}
+.who{padding:10px 0;line-height:1.5;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+.who a{text-decoration:none;font:500 19px var(--serif);padding:8px 0}
+.who .w2{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:-4px 0 4px}
+.who .w2 .y{white-space:normal}
 .who a:hover{text-decoration:underline}
 .y{color:var(--ink3);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr));gap:28px 20px}
@@ -261,11 +263,11 @@ const TREE_CSS = `
 main.wide{max-width:none;padding:36px 28px 40px}
 footer.wide{max-width:none}
 header.wide .top-in{max-width:none}
-.tree-head{max-width:1600px;margin:0 auto 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.tree-head h1{font-size:clamp(40px,6.4vw,84px);margin:8px 0 0;line-height:.98}
+.tree-head{max-width:1600px;margin:0 auto 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+.tree-head h1{font-size:clamp(36px,5vw,64px);margin:6px 0 0;line-height:1}
 .tree-head .lede{margin:0 0 6px;text-align:right;font-size:15px;color:var(--ink2);max-width:36ch}
 .lines{display:flex;gap:0;flex-wrap:wrap;margin:0 auto;max-width:1600px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
-.lines a{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:68px;padding:10px 22px 10px 0;margin-right:22px;text-decoration:none;color:var(--ink2);transition:color .3s var(--ease)}
+.lines a{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:10px 22px 10px 0;margin-right:22px;text-decoration:none;color:var(--ink2);transition:color .3s var(--ease)}
 .lines a .s{font:500 21px/1.15 var(--serif);color:var(--ink);display:flex;align-items:center;gap:9px}
 .lines a small{font:500 15px var(--sans);color:var(--ink2)}
 .lines a .n{font:400 13px var(--sans);color:var(--ink3);font-variant-numeric:tabular-nums}
@@ -276,7 +278,8 @@ header.wide .top-in{max-width:none}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .d0{background:var(--l0)}.d1{background:var(--l1)}.d2{background:var(--l2)}.d3{background:var(--l3)}
 .dall{background:conic-gradient(var(--l0) 0 25%,var(--l1) 0 50%,var(--l2) 0 75%,var(--l3) 0)}
-.tv{position:relative;margin:18px auto 0;max-width:1600px;height:calc(100svh - 330px);min-height:480px;overflow:auto;border:1px solid var(--line);
+.tree-wrap{position:relative;max-width:1600px;margin:0 auto}
+.tv{position:relative;margin:0 auto;max-width:1600px;height:calc(100svh - 410px);min-height:440px;overflow:auto;border:1px solid var(--line);
 background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,transparent 1.2px);background-size:22px 22px}
 .js .tv{overflow:hidden;touch-action:none;cursor:grab}
 .js .tv.drag{cursor:grabbing}
@@ -326,18 +329,18 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 @keyframes rise{from{opacity:0}}
 .intro .edges.on path:not(.u){stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s ease-out forwards .3s}
 @keyframes draw{to{stroke-dashoffset:0}}
-.tools,.hint,.views button{display:none}
-.views{display:flex;flex-wrap:wrap;gap:10px;max-width:1600px;margin:0 auto 14px}
-.js .views button{display:inline-block}
-.views button{min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer}
+.tools,.hint,.views{display:none}
+/* the two starting views sit on the tree itself, top left, so they cost no space above it */
+.js .views{display:flex;flex-wrap:wrap;gap:8px;position:absolute;left:14px;top:14px;z-index:3;max-width:calc(100% - 90px)}
+.views button{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer;box-shadow:0 1px 0 var(--bg)}
 .views button:hover{background:var(--ink);color:var(--bg)}
-.js .tools{display:flex;position:absolute;right:18px;bottom:18px;flex-direction:column;z-index:2;border:1px solid var(--ink);background:var(--bg)}
+.js .tools{display:flex;position:absolute;right:14px;top:14px;flex-direction:column;z-index:2;border:1px solid var(--ink);background:var(--bg)}
 .tools button{width:46px;height:46px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
 .tools button:last-child{border-bottom:0}
 .tools button:hover{background:var(--ink);color:var(--bg)}
 .tools svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
 .find{display:none}
-.js .find{display:block;position:relative;max-width:1600px;margin:0 auto 14px;z-index:4}
+.js .find{display:block;position:relative;max-width:1600px;margin:14px auto 14px;z-index:4}
 .js .find input{max-width:480px}
 .find ul{position:absolute;left:0;width:min(480px,100%)}
 .find input{width:100%;min-height:46px;font-size:16px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}
@@ -349,18 +352,18 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .find button span{color:var(--ink2);font:15px var(--sans);white-space:nowrap}
 .find button:hover,.find button.sel{background:var(--ink);color:var(--bg)}
 .find button:hover span,.find button.sel span{color:inherit;opacity:.7}
-.js .hint{display:block;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;padding:8px 14px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);font:500 15px var(--sans);white-space:nowrap;pointer-events:none;transition:opacity 1s}
+.js .hint{display:block;position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;padding:8px 14px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);font:500 15px var(--sans);white-space:nowrap;pointer-events:none;transition:opacity 1s}
 .hint.off{opacity:0}
+@media (max-width:1100px){.js .hint{display:none}}
 .tch{display:none}
 @media (hover:none){.hov{display:none!important}.tch{display:inline}.key .tch{display:inline-flex}}
-.views a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font:600 15px/1 var(--sans)}
-@media (max-width:640px){.views{gap:8px}.views button,.views a{padding:0 12px}}
-.views a:hover{background:var(--ink);color:var(--bg)}
+@media (max-width:640px){.js .views{left:10px;top:10px;gap:6px}.views button{padding:0 12px;font-size:14px}}
 .key{max-width:1600px;margin:14px auto 0;display:flex;gap:10px 26px;flex-wrap:wrap;color:var(--ink2);font-size:16px}
 .key span{display:inline-flex;align-items:center;gap:8px}
 .key i{display:inline-block;width:24px;height:13px;border:1px solid var(--ink);background:var(--plaque)}
 .key i.u{border-style:dashed}.key i.r{background:var(--ink)}
-.results{max-width:1600px;margin:24px auto 8px}
+.results{max-width:1600px;margin:0 auto 40px}
+.results .card{margin-bottom:0}
 .ctx{max-width:1600px;margin:56px auto 0;border-top:1px solid var(--ink);padding-top:14px}
 .ctx h2{margin:0 0 4px;color:var(--ink)}
 .ctx details,.ctx .cl{border-bottom:1px solid var(--line);padding:4px 0}
@@ -371,13 +374,18 @@ background-color:var(--paper);background-image:radial-gradient(var(--dots) 1px,t
 .ctx .cl a{font:500 18px var(--serif)}
 .ctx .note{margin:4px 0 10px}
 @media (max-width:640px){
-main.wide{padding:24px 14px 30px}
-.tree-head{margin-bottom:14px}
-.tree-head .lede{text-align:left}
+main.wide{padding:20px 14px 30px}
+.tree-head{margin-bottom:12px}
+.tree-head .eyebrow{display:none}
+.tree-head h1{margin-top:0}
+.tree-head .lede{text-align:left;font-size:15px}
 .lines{display:grid;grid-template-columns:1fr 1fr}
-.lines a{min-height:62px;margin-right:12px;padding-right:0}
+.lines a{min-height:52px;margin-right:12px;padding:6px 0}
+.lines a .s{font-size:19px}
 .lines a::after{right:0}
-.tv{height:calc(100svh - 260px);min-height:440px}
+.js .find{margin:12px auto}
+.tv{height:calc(100svh - 280px);min-height:420px}
+.js .tools{right:10px;top:10px}
 .js .hint{display:none}
 .big{display:none}
 }
@@ -486,14 +494,16 @@ let far=null;
 const apply=()=>{cam.setAttribute("transform","translate("+v.x.toFixed(2)+","+v.y.toFixed(2)+") scale("+v.k.toFixed(4)+")");
 svg.style.setProperty("--k",v.k.toFixed(4));const f=v.k<.34;if(f!==far){far=f;svg.classList.toggle("far",f)}};
 const box=()=>svg.getBoundingClientRect();
+const vw=document.querySelector(".views"),top=()=>vw&&vw.offsetHeight?vw.offsetTop+vw.offsetHeight:0;
 const stop=()=>{cancelAnimationFrame(anim);cancelAnimationFrame(glideRaf);cancelAnimationFrame(inertia);anim=glideRaf=inertia=0;tgt=null};
 function near(l){const L=D.lay[l],ps=(D.home||[]).map(id=>L.p[id]).filter(Boolean);if(ps.length<2)return fit(l);
-const b=box(),pad=b.width<640?20:60,x0=Math.min(...ps.map(p=>p[0])),y0=Math.min(...ps.map(p=>p[1])),x1=Math.max(...ps.map(p=>p[0]))+D.box[0],y1=Math.max(...ps.map(p=>p[1]))+D.box[1];
-let k=clampK(Math.min((b.width-pad*2)/(x1-x0),(b.height-pad*2)/(y1-y0),1));
+const b=box(),pad=b.width<640?20:60,T=top(),x0=Math.min(...ps.map(p=>p[0])),y0=Math.min(...ps.map(p=>p[1])),x1=Math.max(...ps.map(p=>p[0]))+D.box[0],y1=Math.max(...ps.map(p=>p[1]))+D.box[1];
+let k=clampK(Math.min((b.width-pad*2)/(x1-x0),(b.height-T-pad*2)/(y1-y0),1));
 const me=L.p[D.home[0]],READ=b.width<640?.85:1;  // names open at full reading size (19px names, 15px years)
-if(k<READ&&me){k=READ;return{k,x:b.width/2-(me[0]+D.box[0]/2)*k,y:b.height*.66-(me[1]+D.box[1]/2)*k}}
-return{k,x:b.width/2-(x0+x1)/2*k,y:b.height/2-(y0+y1)/2*k}}
-const fit=(l,pad)=>{const L=D.lay[l],b=box();pad=pad==null?(b.width<640?16:44):pad;const k=clampK(Math.min((b.width-pad*2)/L.w,(b.height-pad*2)/L.h,1.1));return{k,x:(b.width-L.w*k)/2,y:(b.height-L.h*k)/2}};
+if(k<READ&&me){k=READ;const x=b.width/2-(me[0]+D.box[0]/2)*k,y=T+12-y0*k;  // the oldest row of the group just under the buttons
+return (me[1]+D.box[1])*k+y<=b.height-12?{k,x,y}:{k,x,y:T+(b.height-T)*.62-(me[1]+D.box[1]/2)*k}}
+return{k,x:b.width/2-(x0+x1)/2*k,y:T+(b.height-T)/2-(y0+y1)/2*k}}
+const fit=(l,pad)=>{const L=D.lay[l],b=box(),T=top();pad=pad==null?(b.width<640?16:44):pad;const k=clampK(Math.min((b.width-pad*2)/L.w,(b.height-T-pad*2)/L.h,1.1));return{k,x:(b.width-L.w*k)/2,y:T+(b.height-T-L.h*k)/2}};
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function to(t,ms){stop();if(reduce||!ms){v={...t};apply();return}
 const f={...v},b=box(),cx=b.width/2,cy=b.height/2,t0=performance.now();
@@ -600,7 +610,7 @@ export async function renderHome(db, q, line = "", focus = "") {
     const also = searchMentions(persons, query, new Set(hits.map((p) => p.id))).slice(0, 30);
     const g0 = familyGraph(persons, rels), r0 = chooseRoot(g0, stored), rp = r0 ? g0.byId.get(r0) : null;
     const relOf = (p) => { const r = rp && relationTo(g0, r0, p.id); return r && r.text !== "relative" ? `<span class="y">${r.role ? `${esc(r.role)} of ${esc(r.name)}, ` : ""}${esc(nick(rp))}’s ${esc(r.text)}</span>` : ""; };
-    results = `<div class="results">` + panel(1, `Search: ${esc(query)}`, (hits.length
+    results = `<div class="results">` + panel(1, `Results for “${esc(query)}”`, (hits.length
       ? `<ul class="hits">${hits.map((p) => `<li><div class="who">${whoLine(p, relOf(p))}</div></li>`).join("")}</ul>`
       : `<p class="muted">No one is named “${esc(query)}”.</p>`)
       + (also.length ? `<h3 class="label">Mentioned in the research notes of</h3><ul class="hits">${also.map((p) => `<li><div class="who">${whoLine(p, relOf(p))}</div></li>`).join("")}</ul>` : ""),
@@ -650,26 +660,26 @@ export async function renderHome(db, q, line = "", focus = "") {
     nm: Object.fromEntries(persons.filter((p) => !apart.includes(p)).map((p) => [p.id, [displayName(p), years(p), otherNames(p)]])),
   };
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+  const rootP = view.root ? view.g.byId.get(view.root) : null;
+  const views = rootP ? `<div class="views"><button type="button" id="vhome">Start with ${esc(nick(rootP))}</button><button type="button" id="vall">Whole tree</button></div>` : "";
   const finder = `<div class="find"><input id="find-q" type="search" placeholder="Find someone on the tree" aria-label="Find someone on the tree" autocomplete="off" enterkeyhint="go"><ul id="find-l"></ul></div>`;
-  const tree = finder + `<section class="tv" id="tv" tabindex="0" aria-label="Family tree. Drag to move, pinch or scroll to zoom, press a name to open it. With a keyboard, tab to a name, then use the arrow keys to move to parents, children and the same generation.">`
+  const tree = finder + `<div class="tree-wrap">${views}<section class="tv" id="tv" tabindex="0" aria-label="Family tree. Drag to move, pinch or scroll to zoom, press a name to open it. With a keyboard, tab to a name, then use the arrow keys to move to parents, children and the same generation.">`
     + `<svg id="tree" xmlns="http://www.w3.org/2000/svg" width="${L.width}" height="${L.height}" viewBox="0 0 ${L.width} ${L.height}" role="group" aria-label="Family tree">`
     + `<g id="cam">${edges}${plaques}</g></svg>`
     + `<div class="tools"><button type="button" id="zin" aria-label="Zoom in">${ZOOM_ICONS.in}</button><button type="button" id="zout" aria-label="Zoom out">${ZOOM_ICONS.out}</button><button type="button" id="zfit" aria-label="Show the whole tree">${ZOOM_ICONS.fit}</button></div>`
-    + `<p class="hint" id="hint"><span class="hov">Drag to move · scroll to zoom · click a name to open it</span><span class="tch">Tap a name to open it · use + and − to zoom</span></p></section>`
-    + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Not yet confirmed: no record found yet</span><span><i class="r"></i>${esc(byId.get(view.root) ? byId.get(view.root).given_name : "")}</span><span class="hov">Point at a name to see their direct line</span><span class="tch">Tap a name to open their page · drag with one finger to move</span><span>Zoomed out, colours show the four family lines</span></div>`;
-  const general = context.length ? `<section class="ctx" aria-labelledby="ctx-h"><h2 id="ctx-h" class="label">Also in the archive</h2>`
-    + `<p class="note">Research notes and links that are not tied to one person.</p>`
+    + `<p class="hint" id="hint"><span class="hov">Drag to move · scroll to zoom · click a name to open it</span><span class="tch">Tap a name to open it · use + and − to zoom</span></p></section></div>`
+    + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Not yet confirmed: no record found yet</span>${byId.get(view.root) ? `<span><i class="r"></i>${esc(nick(byId.get(view.root)))}</span>` : ""}<span class="hov">Point at a name to see their direct line</span><span class="tch">Tap a name to open their page · drag with one finger to move</span><span>Zoomed out, colours show the four family lines</span></div>`;
+  const general = context.length ? `<section class="ctx" aria-labelledby="ctx-h"><h2 id="ctx-h" class="label">Research notes and links</h2>`
+    + `<p class="note">Not tied to one person.</p>`
     + context.map((c) => c.kind === "note"
       ? `<details><summary><span>${esc(c.title)}</span>${badge(c.status)}</summary><p class="cb">${linkify(c.body)}</p>`
         + (c.date || plainSource(c.source) ? `<p class="note">${c.date ? `${esc(c.date)}${plainSource(c.source) ? " · " : ""}` : ""}${plainSource(c.source) ? `Source: ${linkify(plainSource(c.source))}` : ""}</p>` : "") + `</details>`
       : `<div class="cl"><a href="${esc(c.url)}" rel="noopener noreferrer nofollow" target="_blank">${esc(c.title)}</a> ${badge(c.status)}`
         + `<p class="note">${c.date ? `${esc(c.date)} · ` : ""}${esc(c.source)}</p></div>`).join("") + `</section>`
     : "";
-  const apartHtml = apart.length ? `<section class="ctx" aria-labelledby="apart-h"><h2 id="apart-h" class="label">Also in the archive, not connected to the tree</h2>`
-    + `<p class="note">No family link is recorded for these people yet.</p><ul class="hits">${apart.map((p) => `<li><div class="who">${whoLine(p)}</div></li>`).join("")}</ul></section>` : "";
-  const rootP = view.root ? view.g.byId.get(view.root) : null;
-  const views = rootP ? `<div class="views"><button type="button" id="vhome">Start with ${esc(nick(rootP))}</button><button type="button" id="vall">Show the whole tree</button><a href="/family/people">List view: everyone A–Z</a></div>` : `<div class="views"><a href="/family/people">List view: everyone A–Z</a></div>`;
-  const body = `<style>${TREE_CSS}</style>` + head + chips + results + views + tree + apartHtml + general;
+  const apartHtml = apart.length ? `<section class="ctx" aria-labelledby="apart-h"><h2 id="apart-h" class="label">Not yet connected to the tree</h2>`
+    + `<p class="note">These people are in the archive, but no family link is recorded for them yet.</p><ul class="hits">${apart.map((p) => `<li><div class="who">${whoLine(p)}</div></li>`).join("")}</ul></section>` : "";
+  const body = `<style>${TREE_CSS}</style>` + results + head + chips + tree + apartHtml + general;
   const script = `<script type="application/json" id="tree-data">${json}</script><script>${TREE_JS}</script>`;
   return shell({ title: query ? `Search: ${query}` : "Family tree", body, q: query, wide: true, script });
 }
@@ -677,7 +687,9 @@ export async function renderHome(db, q, line = "", focus = "") {
 // a person's name and years, with an Unconfirmed badge when their record is unconfirmed
 function whoLine(p, extra = "", withBadge = true) {
   const y = years(p);
-  return `<a href="/family/p/${esc(p.id)}">${esc(displayName(p))}</a>${y ? `<span class="y">${esc(y)}</span>` : ""}${withBadge && p.status !== "confirmed" ? ` ${badge(p.status)}` : ""}${extra}`;
+  // name and years first; how they're related and the record's status on a line of their own, always in that order
+  const sub = `${extra}${withBadge && p.status !== "confirmed" ? badge(p.status) : ""}`;
+  return `<a href="/family/p/${esc(p.id)}">${esc(displayName(p))}</a>${y ? `<span class="y">${esc(y)}</span>` : ""}${sub ? `<span class="w2">${sub}</span>` : ""}`;
 }
 
 // spelling variants fold together: accents dropped, doubled letters single ("Mosses" finds "Moses")
@@ -1011,7 +1023,7 @@ export function splitCites(t, conf = "") {
 // Sentences about how the research was done ("… have now been read", "… are not given here", "returned HTTP 500")
 // are for the researcher, not the family. They move, word for word, into the same "Where this comes from" fold.
 const PROCESS = /\b(?:not given here|not listed here|not stated on this page|already on this Page|ha(?:s|ve) now been read|returned (?:a bot-check|HTTP \d+|an error)|kitodo|this pass|could not be opened from this environment|remains deferred|research log)\b/i;
-const SENT = /(?<=(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Nr|Bros|Capt|Sgt|Lt|Gen|Prof|Jno|Wm|[A-Z]))[.!?][”"’)]?)\s+(?=[A-Z“"(])/;
+const SENT = /(?<=(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Nr|Bros|Capt|Sgt|Lt|Gen|Prof|Jno|Wm|geb|verh|verw|ca|abt|[A-Z]))[.!?][”"’)]?)\s+(?=[A-Z“"(])/;
 export function splitNotes(t) {
   const parts = String(t || "").split(SENT), keep = [], notes = [];
   for (const x of parts) (PROCESS.test(x) ? notes : keep).push(x);
@@ -1138,14 +1150,13 @@ export async function renderPerson(db, id) {
     facts.push(["Religion", faith ? withMark(clip(rl1.replace(/,?\s*(?:an?\s+)?Unconfirmed$/i, ""), 140), rc === "Unconfirmed" || /Unconfirmed$/i.test(rl1) ? "Unconfirmed" : rc)
       : rl1 && !NONE.test(rl1) ? { v: "Not yet confirmed", muted: true } : { v: "Not stated in the records read", muted: true }]);
   }
-  if (mine.length) facts.push(["Family line", lineTag]);
   // B1: the record can be Confirmed while its only links to the family are not
   const linkSt = rels.map((r) => r.status).filter(Boolean);
-  facts.push(["Record found", badge(p.status)]);
+  facts.push(["Records", badge(p.status)]);
   if (linkSt.length && linkSt.every((x) => x !== "confirmed")) facts.push(["Link to the family", badge("unconfirmed")]);
   // a headline fact keeps its words but not its web addresses: the full entry, with its sources, is in Life & records
   const factText = (t) => splitCites(String(t)).main.replace(/\s*\([^()]*https?:\/\/[^()]*\)/g, "").replace(/\s*https?:\/\/\S+/g, "").replace(/\s+([.,;:])/g, "$1").trim();
-  const cell = (k, v) => (/^(Record found|Link to the family)$/.test(k) ? v : v && v.muted ? `<span class="muted">${esc(v.v)}</span>` : v && typeof v === "object" ? `${esc(factText(v.v))}${v.unc ? ` ${badge("unconfirmed")}` : ""}` : esc(factText(v)));
+  const cell = (k, v) => (/^(Records|Link to the family)$/.test(k) ? v : v && v.muted ? `<span class="muted">${esc(v.v)}</span>` : v && typeof v === "object" ? `${esc(factText(v.v))}${v.unc ? ` ${badge("unconfirmed")}` : ""}` : esc(factText(v)));
   const factsHtml = `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${cell(k, v)}</dd></div>`).join("")}</dl>`;
 
   const pic = portrait && portrait.r2_thumb
@@ -1165,12 +1176,19 @@ export async function renderPerson(db, id) {
   } else if (bio.lede) {
     // the opening sentence is the standfirst; the rest of the story follows at reading size
     const st = storyText(bio.lede);
-    const m = /^([\s\S]{40,320}?(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Bros|Capt|Sgt|Lt|Gen|[A-Z]))[.!?])\s+(?=[A-Z“"(])([\s\S]+)$/.exec(st.text);
+    const m = /^([\s\S]{40,320}?(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Nr|Bros|Capt|Sgt|Lt|Gen|Prof|Jno|Wm|geb|verh|verw|ca|abt|[A-Z]))[.!?])\s+(?=[A-Z“"(])([\s\S]+)$/.exec(st.text);
     const [first, rest] = m ? [m[1], m[2]] : [st.text, ""];
     sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(first)}</p>${rest ? moreText(rest) : ""}${whereFold(st.cites, st.notes)}</section>`);
   }
   if (p.is_living) sections.push(`<p class="living">Only names and family connections are shown for people who are living.</p>`);
-  const events = [...bio.events, ...bio.other.map((t) => ({ label: "", conf: "", text: t }))];
+  const events = [];
+  for (const e0 of [...bio.events, ...bio.other.map((t) => ({ label: "", conf: "", text: t }))]) {
+    const m = /^(.*?),\s+(Confirmed|Unconfirmed)$/.exec(e0.label);
+    const e = m && m[1] && (!e0.conf || e0.conf === m[2]) ? { ...e0, label: m[1], conf: m[2] } : e0;
+    const twin = e.label && events.find((x) => x.label && x.text === e.text && x.conf === e.conf);
+    if (twin) twin.label += ` and ${e.label.toLowerCase()}`;
+    else events.push({ ...e });
+  }
   // D8: a short record reads as "What we know", and the researcher's next leads get their own section
   const thin = !p.is_living && String(p.bio || "").length < 1600;
   const leads = events.filter((e) => /^next leads?$/i.test(e.label));
@@ -1262,11 +1280,12 @@ export async function renderItem(db, id) {
     ? `<div class="stage"><iframe class="pdf" src="${src}" title="${esc(it.title)}"></iframe></div><div class="stage-f"><a href="${src}">Open the PDF full screen</a></div>`
     : `<div class="stage"><a href="${src}"><img class="full" src="${it.r2_view ? `/family-media/${esc(it.r2_view)}` : src}" alt="${esc(altText(it))}" decoding="async"></a></div>`
       + `<div class="stage-f"><a href="${src}" download>Download original</a></div>`;
-  const info = `<dl class="v"><dt>Type</dt><dd>${esc(it.type)}</dd><dt>Date</dt><dd>${esc(dateWords(it.date) || "Undated")}</dd>`
+  const kind = String(it.type || "").replace(/^./, (c) => c.toUpperCase());
+  const info = `<dl class="v"><dt>Type</dt><dd>${esc(kind)}</dd><dt>Date</dt><dd>${esc(dateWords(it.date) || "Undated")}</dd>`
     + `<dt>Record</dt><dd>${badge(it.status)}</dd>${plainSource(it.source) ? `<dt>Source</dt><dd>${linkify(plainSource(it.source))}</dd>` : ""}`
     + `<dt>People</dt><dd>${people.length ? people.map((p) => `<a href="/family/p/${esc(p.id)}">${esc(displayName(p))}</a>`).join(", ") : "—"}</dd></dl>`
-    + (it.caption ? `<p class="bio">${linkify(it.caption)}</p>` : "");
-  const body = `<h1>${esc(it.title)}</h1><p class="lede">${esc(dateWords(it.date) || "Undated")} · ${esc(it.type)}</p>`
+    + (it.caption && it.caption.trim() !== String(it.title).trim() ? `<p class="bio">${linkify(it.caption)}</p>` : "");
+  const body = `<h1>${esc(it.title)}</h1><p class="lede">${esc(dateWords(it.date) || "Undated")} · ${esc(kind)}</p>`
     + `<section class="card">${view}</section>` + panel(2, "About this item", info, `Site updated ${esc(longDate(day(it.updated_at)))}`);
   const back = people[0] ? `<a class="crumb" href="/family/p/${esc(people[0].id)}">← ${esc(displayName(people[0]))}</a>` : `<a class="crumb" href="/family/">← Family tree</a>`;
   return shell({ title: it.title, body, sub: back });

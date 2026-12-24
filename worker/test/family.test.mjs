@@ -440,8 +440,8 @@ test("tree page: whole family, line filter without JavaScript, names escaped in 
   const data = JSON.parse(/<script type="application\/json" id="tree-data">([^<]*)<\/script>/.exec(home)[1]);
   assert.equal(data.sel, "all");
   assert.equal(data.lay.all.n, FAM.length, "everyone with a recorded link is drawn");
-  assert.match(home, /Also in the archive, not connected to the tree[\s\S]*href="\/family\/p\/stray"/, "someone with no link is listed under the tree");
-  assert.match(home, /<button type="button" id="vhome">Start with Jo<\/button><button type="button" id="vall">Show the whole tree<\/button>/);
+  assert.match(home, /Not yet connected to the tree[\s\S]*href="\/family\/p\/stray"/, "someone with no link is listed under the tree");
+  assert.match(home, /<button type="button" id="vhome">Start with Jo<\/button><button type="button" id="vall">Whole tree<\/button>/);
   const az = await (await call(env, "/family/people", { cookie })).text();
   assert.match(az, /Everyone in the archive/);
   assert.match(az, /Grandparents · \d+[\s\S]*Everyone, A–Z[\s\S]*href="\/family\/p\/stray"/);
@@ -549,7 +549,7 @@ test("names, sibling links and labels: export names everywhere, dashed unconfirm
   assert.equal(data.nm["ada-example"][0], "Ada (Adeline) Example (Testperson)", "the embedded data uses the same name");
   assert.match(home, /<path class="s u" d="[^"]+" data-p="(bob-sample mary-a|mary-a bob-sample)"/, "an unconfirmed sibling link is drawn dashed");
   assert.ok(!/\(unconfirmed\)|, unconfirmed|· unconfirmed/.test(home), "no lowercase labels");
-  assert.match(home, /Also in the archive[\s\S]*A made-up lead[\s\S]*href="https:\/\/example\.com\/lead"[\s\S]*href="https:\/\/example\.com\/card"/);
+  assert.match(home, /Research notes and links[\s\S]*A made-up lead[\s\S]*href="https:\/\/example\.com\/lead"[\s\S]*href="https:\/\/example\.com\/card"/);
   const search = await (await call(env, "/family/?q=adeline", { cookie })).text();
   assert.match(search, /1 found/);
   const mary = await (await call(env, "/family/p/mary-a", { cookie })).text();
