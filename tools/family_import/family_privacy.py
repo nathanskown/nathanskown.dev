@@ -9,13 +9,15 @@ STREET_WORD = (
 )
 HOUSE_NUMBER = re.compile(rf"\b\d{{1,6}}\s+{STREET_WORD}\b", re.I)
 DIGIT_STREET = re.compile(rf"\b\d+\s+\w*\s*{STREET_WORD}\b", re.I)
+# "St." followed by a capitalized name is Saint, not the street word "St".
+SAINT_ST = re.compile(r"\bSt\.\s+[A-Z]")
 LATLON = re.compile(
     r"[-+]?\d{1,3}\.\d+\s*[,/ ]\s*[-+]?\d{1,3}\.\d+"
     r"|\b\d{1,3}(?:\.\d+)?\s*[°]?\s*[NS]\b.+\b\d{1,3}(?:\.\d+)?\s*[°]?\s*[EW]\b",
     re.I,
 )
 OMITTED = re.compile(r"\[street address omitted\]", re.I)
-STREET_NAME = re.compile(rf"\b[A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+)*\s+{STREET_WORD}\b")
+STREET_NAME = re.compile(rf"\b[A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+)*\s+{STREET_WORD}\b\.?", re.I)
 SENSITIVE = re.compile(
     r"funeral|undertaker|mortuar|informant|cause[\s-]*of[\s-]*death|obituar",
     re.I,
@@ -46,6 +48,24 @@ def alias_key(raw):
     return normalize_place(raw).lower()
 
 
+def _saint_st(text, match):
+    """True when this match ends at St. and the next word is a capitalized name."""
+    token = match.group(0)
+    if not re.search(r"\bSt\.?$", token, re.I):
+        return False
+    rest = text[match.end():]
+    if token.endswith("."):
+        return bool(re.match(r"\s+[A-Z]", rest))
+    return bool(re.match(r"\.\s+[A-Z]", rest))
+
+
+def _street_hit(pattern, text):
+    for match in pattern.finditer(text):
+        if not _saint_st(text, match):
+            return match
+    return None
+
+
 def refuse_place(raw):
     """Reason a raw place string is refused, or None if it may be looked up."""
     s = str(raw or "")
@@ -53,10 +73,14 @@ def refuse_place(raw):
         return None
     if LATLON.search(s):
         return "lat/lon pair"
-    if HOUSE_NUMBER.search(s) or DIGIT_STREET.search(s):
+    if _street_hit(HOUSE_NUMBER, s) or _street_hit(DIGIT_STREET, s):
         return "house number or street address"
-    if re.search(r"\b\d{1,6}\s+[A-Za-z]", s) and re.search(STREET_WORD, s, re.I):
-        return "house number or street address"
+    if re.search(r"\b\d{1,6}\s+[A-Za-z]", s) and _street_hit(re.compile(STREET_WORD, re.I), s):
+        # A house number plus a real street word. "12 St. Louis" is a Saint name, not a street.
+        if not (re.search(r"\b\d{1,6}\s+St\.\s+[A-Z]", s) and not _street_hit(re.compile(
+            r"\b(?:street|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct)\b", re.I
+        ), s)):
+            return "house number or street address"
     return None
 
 
@@ -72,8 +96,7 @@ def scrub_source(text):
     if SENSITIVE.search(s) or FUNERAL_HOST.search(s):
         return ""
     s = OMITTED.sub(" ", s)
-    s = STREET_NAME.sub(" ", s)
-    s = HOUSE_NUMBER.sub(" ", s)
+    s = _scrub_streets(s)
     s = LATLON.sub(" ", s)
     s = re.sub(r"\s+", " ", s).strip(" ,;:-")
     return s
@@ -97,12 +120,21 @@ def format_source(value):
     return scrub_source(str(value))
 
 
+def _scrub_streets(text):
+    def drop_from(pattern, s):
+        def drop(match):
+            return match.group(0) if _saint_st(s, match) else " "
+        return pattern.sub(drop, s)
+    s = drop_from(STREET_NAME, text)
+    return drop_from(HOUSE_NUMBER, s)
+
+
 def flagged_text(text):
     s = str(text or "")
     hits = []
     if SENSITIVE.search(s):
         hits.append("sensitive wording")
-    if STREET_NAME.search(s) or HOUSE_NUMBER.search(s):
+    if _street_hit(STREET_NAME, s) or _street_hit(HOUSE_NUMBER, s):
         hits.append("street name")
     if LATLON.search(s):
         hits.append("lat/lon")

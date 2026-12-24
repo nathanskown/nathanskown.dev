@@ -25,6 +25,7 @@ register("data:text/javascript," + encodeURIComponent(`
 globalThis.HTMLRewriter ??= class { on() { return this; } transform(r) { return r; } };
 
 const fam = await import("../family.js");
+const timeline = await import("../family-timeline.js");
 const pages = await import("../family-pages.js");
 const site = (await import("../index.js")).default;
 
@@ -687,6 +688,13 @@ function seedTimeline(db) {
     INSERT INTO life_events VALUES ('e-barb-death', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up death record', NULL);
   `);
 }
+
+test("St. before a capitalized name is Saint, and a real street is still scrubbed", () => {
+  assert.equal(timeline.scrubShown("buried at St. Louis"), "buried at St. Louis");
+  assert.equal(timeline.scrubShown("buried at St. Mary Cemetery"), "buried at St. Mary Cemetery");
+  assert.ok(!/Oak St/.test(timeline.scrubShown("Lived on Oak St. for years")));
+  assert.ok(!/12 Oak Street/.test(timeline.scrubShown("12 Oak Street, Othertown")));
+});
 
 test("timeline and map stay locked, keep family headers, and leak no event data", async () => {
   const env = makeEnv();

@@ -111,6 +111,41 @@ def origin_of(value):
     return "bio_reviewed"
 
 
+def is_structured_field(value):
+    s = str(value or "").strip().lower()
+    return s in {"structured field", "structured"}
+
+
+def reviewed_place(row):
+    corrected = (row.get("corrected_place") or "").strip()
+    proposed = (row.get("proposed_normalized_place") or "").strip()
+    return corrected or proposed
+
+
+def match_structured(kept, row):
+    """Structured event for a structured-field review row, or None."""
+    pid = (row.get("person_slug") or "").strip()
+    kind = kind_of(row.get("context"))
+    year = parse_date(None if blank(row.get("approx_year")) else str(row.get("approx_year")).strip())["year"]
+    raw = strip_omitted(row.get("place_as_found") or "")
+    best, best_score = None, 0
+    for rec in kept:
+        if rec.get("origin") != "structured" or rec["person_id"] != pid:
+            continue
+        if kind and rec["kind"] != kind:
+            continue
+        if not kind and (row.get("context") or "").strip().lower() != rec["kind"]:
+            continue
+        year_hit = year is not None and rec.get("year") == year
+        place_hit = bool(raw) and strip_omitted(rec.get("raw_place") or "") == raw
+        if not year_hit and not place_hit:
+            continue
+        score = (2 if year_hit else 0) + (1 if place_hit else 0)
+        if score > best_score:
+            best, best_score = rec, score
+    return best
+
+
 def label_of(value):
     s = str(value or "").strip().lower()
     if s == "confirmed":
@@ -233,19 +268,18 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
         date_text = None if blank(ev.get("date_text")) else str(ev.get("date_text")).strip()
         parsed = parse_date(date_text)
         raw_place = None if blank(ev.get("place")) else str(ev.get("place")).strip()
-        place_id, place_label, mapped = attach_place(raw_place, places, report)
-        if place_excluded(pid, kind, raw_place or "", place_label or "", person):
-            place_id, place_label, mapped = None, None, None
-        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(place_label)):
+        # Raw export place text is only a matching key. A structured event gets a
+        # place only from an approved structured-field review row.
+        if raw_place and refuse_place(raw_place):
+            report["refused"].append((raw_place, refuse_place(raw_place)))
+        if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place)):
             status = "unconfirmed"
-            if mapped:
-                mapped["level"] = "country"
         keep({
             "id": event_id(pid, kind, date_text, raw_place or "", spouse or ""),
             "person_id": pid, "spouse_id": spouse if spouse else None, "kind": kind,
             "date_text": date_text, "year": parsed["year"], "month": parsed["month"], "day": parsed["day"],
-            "precision": parsed["precision"], "place_id": place_id, "place_label": place_label,
-            "origin": origin, "status": status, "source": source,
+            "precision": parsed["precision"], "place_id": None, "place_label": None,
+            "origin": "structured", "status": status, "source": source, "raw_place": raw_place,
         })
 
     if bio_file:
@@ -254,6 +288,29 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             raise SystemExit("bio review CSV is missing required columns")
         for i, row in enumerate(rows, start=2):
             status_review = (row.get("review_status") or "").strip()
+            if is_structured_field(row.get("origin")):
+                if status_review != "approved":
+                    report["ignored"].append(f"bio:{i} review_status={status_review or 'blank'}")
+                    continue
+                target = match_structured(kept, row)
+                if target is None:
+                    report["ignored"].append(f"bio:{i} structured field matched no event")
+                    continue
+                person = people.get(target["person_id"]) or {}
+                raw_place = reviewed_place(row)
+                place_id, place_label, mapped = attach_place(raw_place, places, report)
+                if place_excluded(target["person_id"], target["kind"], raw_place, place_label or "", person):
+                    place_id, place_label, mapped = None, None, None
+                target["place_id"] = place_id
+                target["place_label"] = place_label
+                label = str(row.get("review_label") or "").strip().lower()
+                if label in ("confirmed", "unconfirmed"):
+                    target["status"] = label
+                if target["kind"] == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(place_label)):
+                    target["status"] = "unconfirmed"
+                    if mapped:
+                        mapped["level"] = "country"
+                continue
             if status_review != "approved":
                 report["ignored"].append(f"bio:{i} review_status={status_review or 'blank'}")
                 continue
@@ -275,9 +332,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
                 continue
             year_text = None if blank(row.get("approx_year")) else str(row.get("approx_year")).strip()
             parsed = parse_date(year_text)
-            corrected = (row.get("corrected_place") or "").strip()
-            proposed = (row.get("proposed_normalized_place") or "").strip()
-            raw_place = corrected or proposed
+            raw_place = reviewed_place(row)
             place_id, place_label, mapped = attach_place(raw_place, places, report)
             if place_excluded(pid, kind, raw_place, place_label or "", person):
                 place_id, place_label, mapped = None, None, None
@@ -333,6 +388,10 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
     report["sql"] = str(out_dir / "import.sql")
     report["unmatched"] = sorted(set(report["unmatched"]))
     report["unmatched_count"] = len(report["unmatched"])
+    report["mapped"] = sum(1 for rec in kept if rec["place_id"])
+    report["by_kind"] = Counter(rec["kind"] for rec in kept)
+    report["by_status"] = Counter(rec["status"] for rec in kept)
+    report["events"] = len(kept)
     return report
 
 

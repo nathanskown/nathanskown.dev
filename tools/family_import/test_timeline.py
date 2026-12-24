@@ -152,7 +152,8 @@ class Import(unittest.TestCase):
              "label": "confirmed", "source": "Made-up birth record", "origin": "structured"},
             {"person_id": "ada-example", "kind": "death", "date_text": "about 1980", "place": "12 Oak Street, Othertown",
              "label": "confirmed", "source": "informant named on a funeral home record", "origin": "structured"},
-            {"person_id": "ada-example", "kind": "burial", "date_text": "1980", "place": "Unknownville",
+            {"person_id": "ada-example", "kind": "burial", "date_text": "1980",
+             "place": "Pin Oak Cemetery, Warren County, Missouri",
              "label": "confirmed", "source": "Made-up burial", "origin": "structured"},
             {"person_id": "ada-example", "kind": "census", "date_text": "1910", "place": "Faketown",
              "source": "Made-up census", "origin": "structured"},
@@ -179,6 +180,7 @@ class Import(unittest.TestCase):
             w.writerow({"place_name": "Pin Oak", "level": "town", "lat": "38.0", "lon": "-90.0"})
             w.writerow({"place_name": "Western Ukraine", "level": "country", "lat": "49.0", "lon": "24.0"})
             w.writerow({"place_name": "Adams County", "level": "county", "lat": "39.9", "lon": "-91.4"})
+            w.writerow({"place_name": "Warren County", "level": "county", "lat": "38.7", "lon": "-91.1"})
         self.places = places
         bio = self.handoff / "bio-places-review.csv"
         header = ["origin", "person_slug", "person_name", "context", "approx_year", "place_as_found",
@@ -213,6 +215,38 @@ class Import(unittest.TestCase):
                         "mentions": "1", "source_field": "bio", "source_snippet": "Made-up burial note",
                         "review_status": "approved", "reviewer_note": "", "corrected_place": "",
                         "review_label": "Confirmed", "review_note": ""})
+            # Structured-field rows update the matching export event. They never create a second event.
+            w.writerow({"origin": "structured field", "person_slug": "ada-example", "person_name": "Ada Example",
+                        "context": "birth", "approx_year": "1901", "place_as_found": "Faketown",
+                        "proposed_normalized_place": "Faketown", "confidence": "high", "ambiguous": "",
+                        "mentions": "1", "source_field": "birth", "source_snippet": "Made-up birth record",
+                        "review_status": "approved", "reviewer_note": "", "corrected_place": "",
+                        "review_label": "Confirmed", "review_note": ""})
+            w.writerow({"origin": "structured field", "person_slug": "ned-sample", "person_name": "Ned Sample",
+                        "context": "birth", "approx_year": "1888", "place_as_found": "North Dakota",
+                        "proposed_normalized_place": "North Dakota", "confidence": "high", "ambiguous": "",
+                        "mentions": "1", "source_field": "birth", "source_snippet": "Made-up state record",
+                        "review_status": "approved", "reviewer_note": "", "corrected_place": "",
+                        "review_label": "Unconfirmed", "review_note": ""})
+            w.writerow({"origin": "structured field", "person_slug": "brick-one", "person_name": "Ira Brickie",
+                        "context": "origin", "approx_year": "1870", "place_as_found": "Western Ukraine",
+                        "proposed_normalized_place": "Western Ukraine", "confidence": "low", "ambiguous": "",
+                        "mentions": "1", "source_field": "origin", "source_snippet": "Family memory",
+                        "review_status": "approved", "reviewer_note": "", "corrected_place": "",
+                        "review_label": "Confirmed", "review_note": ""})
+            w.writerow({"origin": "structured field", "person_slug": "ada-example", "person_name": "Ada Example",
+                        "context": "burial", "approx_year": "1980", "place_as_found": "Unknownville",
+                        "proposed_normalized_place": "Unknownville", "confidence": "low", "ambiguous": "",
+                        "mentions": "1", "source_field": "burial", "source_snippet": "Made-up burial",
+                        "review_status": "rejected", "reviewer_note": "", "corrected_place": "",
+                        "review_label": "Confirmed", "review_note": ""})
+            w.writerow({"origin": "structured field", "person_slug": "ada-example", "person_name": "Ada Example",
+                        "context": "burial", "approx_year": "1980",
+                        "place_as_found": "Pin Oak Cemetery, Warren County, Missouri",
+                        "proposed_normalized_place": "Warren County", "confidence": "high", "ambiguous": "",
+                        "mentions": "1", "source_field": "burial", "source_snippet": "Made-up burial",
+                        "review_status": "approved", "reviewer_note": "", "corrected_place": "",
+                        "review_label": "Unconfirmed", "review_note": ""})
         self.bio = bio
 
     def db(self):
@@ -232,8 +266,7 @@ class Import(unittest.TestCase):
     def test_privacy_mapping_idempotent(self):
         report = tl.run(self.handoff, self.places, self.bio, self.out)
         self.assertTrue(any("cy-example" in x for x in report["living_skipped"]))
-        self.assertTrue(any("Unknownville" in x for x in report["unmatched"]))
-        self.assertGreaterEqual(report["unmatched_count"], 1)
+        self.assertFalse(any("Pin Oak Cemetery" in x for x in report["unmatched"]))
         self.assertTrue(any("street" in str(x).lower() or "house" in str(x).lower() for x in report["refused"]))
         self.assertTrue(any("rejected" in x for x in report["ignored"]))
         db = self.db()
@@ -256,6 +289,15 @@ class Import(unittest.TestCase):
         ned = [r for r in rows if r["person_id"] == "ned-sample" and r["kind"] == "birth"][0]
         self.assertEqual(ned["place_label"], "North Dakota", "state-level events keep their place")
         self.assertIsNotNone(ned["place_id"])
+        self.assertEqual(ned["status"], "unconfirmed", "the reviewed label wins over the export label")
+        burial = [r for r in rows if r["person_id"] == "ada-example" and r["kind"] == "burial"]
+        self.assertEqual(len(burial), 1, "a structured-field review row does not create a second event")
+        self.assertEqual(burial[0]["place_label"], "Warren County")
+        self.assertEqual(burial[0]["status"], "unconfirmed")
+        self.assertNotIn("Pin Oak Cemetery", " ".join(str(r["place_label"] or "") for r in rows))
+        census_raw = [r for r in rows if r["person_id"] == "ada-example" and r["kind"] == "census" and r["date_text"] == "1910"][0]
+        self.assertIsNone(census_raw["place_id"])
+        self.assertFalse(census_raw["place_label"], "a structured event with no approved review keeps no place")
         unmatched = [r for r in rows if r["person_id"] == "ned-sample" and r["date_text"] == "1912"][0]
         self.assertIsNone(unmatched["place_id"])
         self.assertEqual(unmatched["place_label"], "Nowhere County")
@@ -292,6 +334,14 @@ class Sources(unittest.TestCase):
         self.assertEqual(privacy.format_source({"title": "Made-up index", "url": "https://example.com/a"}),
                          "Made-up index https://example.com/a")
         self.assertNotIn("{", privacy.format_source({"title": "Made-up index", "url": "https://example.com/a"}))
+
+    def test_saint_is_not_a_street(self):
+        self.assertEqual(privacy.scrub_source("buried at St. Louis"), "buried at St. Louis")
+        self.assertEqual(privacy.scrub_source("buried at St. Mary Cemetery"), "buried at St. Mary Cemetery")
+        self.assertNotIn("Oak St", privacy.scrub_source("Lived on Oak St. for years"))
+        self.assertEqual(privacy.refuse_place("12 Oak Street, Othertown"), "house number or street address")
+        self.assertEqual(privacy.refuse_place("12 Oak St."), "house number or street address")
+        self.assertIsNone(privacy.refuse_place("St. Louis"))
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ const KIND = {
   naturalization: "Naturalized", military: "Military", origin: "Origin",
 };
 const SENSITIVE = /funeral|undertaker|mortuar|informant|cause[\s-]*of[\s-]*death|obituar/i;
-const STREET = /\b(?:\d{1,6}\s+)?[A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b/g;
+const STREET = /\b(?:\d{1,6}\s+)?[A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b\.?/g;
 const LINE_COLOR = ["var(--l0)", "var(--l1)", "var(--l2)", "var(--l3)"];
 
 const VIEWS = {
@@ -28,7 +28,10 @@ const VIEWS = {
 export function scrubShown(text) {
   const s = String(text || "");
   if (SENSITIVE.test(s)) return "Source withheld";
-  return s.replace(STREET, "").replace(/\[street address omitted\]/gi, "").replace(/\s+/g, " ").trim();
+  return s.replace(STREET, (match, offset, whole) => {
+    const saint = /\bSt\.?$/.test(match) && (match.endsWith(".") ? /^\s+[A-Z]/.test(whole.slice(offset + match.length)) : /^\.\s+[A-Z]/.test(whole.slice(offset + match.length)));
+    return saint ? match : "";
+  }).replace(/\[street address omitted\]/gi, "").replace(/\s+/g, " ").trim();
 }
 
 export function parseFilters(params) {
