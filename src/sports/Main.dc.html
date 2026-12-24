@@ -151,7 +151,7 @@
 <div class="{{g.cls}}" data-game="{{g.eventId}}" onClick="{{g.go}}">
 <sc-if value="{{g.title}}" hint-placeholder-val="{{false}}"><div class="hi" style="font-size: var(--fs); margin-bottom: 4px">{{g.title}}</div></sc-if>
 <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
-<div class="{{r.cls}}" style="min-height: 32px"><sc-if value="{{r.star}}"><button type="button" class="modern-only link s-star" aria-label="{{r.caption}}" onClick="{{r.follow}}">{{r.star}}</button></sc-if><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span style="overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: break-word; min-width: min-content">{{r.name}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span><sc-if value="{{r.ball}}" hint-placeholder-val="{{false}}"><span class="s-ball"><span class="sr">has the ball</span></span></sc-if></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
+<div class="{{r.cls}}" style="min-height: 32px"><sc-if value="{{r.star}}"><button type="button" class="modern-only link s-star" aria-label="{{r.caption}}" onClick="{{r.follow}}">{{r.star}}</button></sc-if><a class="s-team" href="{{r.href}}" style="{{r.style}}"><span class="s-tc" style="{{r.tc}}" aria-hidden="true"></span><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt=""></sc-if><sc-if value="{{r.rank}}" hint-placeholder-val="{{false}}"><span class="s-rank">{{r.rank}}</span></sc-if><span class="s-name {{r.fit}}" style="overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: break-word; min-width: min-content">{{r.name}}</span><span class="s-ab modern-only" aria-hidden="true">{{r.abbr}}</span><span class="dim s-rec" style="font-size:var(--fs)">{{r.rec}}</span><sc-if value="{{r.ball}}" hint-placeholder-val="{{false}}"><span class="s-ball"><span class="sr">has the ball</span></span></sc-if></a><span class="s-sc" style="{{r.scoreStyle}}">{{r.score}}</span></div>
 </sc-for>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px">
 <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0"><span class="{{g.pill}}">{{g.status}}</span><sc-if value="{{g.sit}}" hint-placeholder-val="{{false}}"><span class="s-sit"><sc-if value="{{g.onBase}}" hint-placeholder-val="{{false}}"><span class="{{g.bases}}" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">{{g.onBase}}</span></sc-if>{{g.sit}}</span></sc-if><sc-if value="{{g.sub}}" hint-placeholder-val="{{false}}"><span class="dim" style="font-size:var(--fs)">{{g.sub}}</span></sc-if></span>
@@ -489,12 +489,15 @@ class Component extends DCLogic {
             var lg2 = info[lg + ':' + t.id] || {};
             var active=!!followed[lg+':'+t.id];
             var them = t === e.home ? e.away : e.home, up = e.state === 'in' && +t.score > +them.score;
-            return { cls: 's-line' + (modern ? (won || up ? ' is-up' : lost || (e.state === 'in' && +t.score < +them.score) ? ' is-down' : '') : ''), ball: modern && !!e.sit && e.sit.ball === t.id,
+            var label = lg.indexOf('ncaa') === 0 ? (t.loc || t.short) : t.short, ballHere = modern && !!e.sit && e.sit.ball === t.id;
+            // how much room the longest word needs beside the score on a phone: 1 = abbreviate on small ones, 2 = on most
+            var room = Math.max.apply(null, String(label || '').split(/[ -]/).map(function (w) { return w.length; })) + (t.rank ? 3 : 0) + (ballHere ? 2 : 0);
+            return { fit: room >= 12 ? 'fit-1 fit-2' : room >= 9 ? 'fit-1' : '', abbr: t.abbr || label, cls: 's-line' + (modern ? (won || up ? ' is-up' : lost || (e.state === 'in' && +t.score < +them.score) ? ' is-down' : '') : ''), ball: ballHere,
               star: active?'★':'☆', caption:(active?'Unfollow ':'Follow ')+t.short,
               follow:function(ev){ev.stopPropagation();var f={lg:lg,id:String(t.id),name:lg2.name||t.name||t.short};
                 self.saveFollows(active?S.follows.filter(function(x){return x.lg!==lg||String(x.id)!==f.id}):S.follows.concat([f]));
                 if(!active)self.loadFollow(f);
-              }, name: (lg.indexOf('ncaa') === 0 ? (t.loc || t.short) : t.short), rank: t.rank || '', rec: pre ? t.record : '', logo: lg2.logo || '', href: t.href || '#',
+              }, name: label, rank: t.rank || '', rec: pre ? t.record : '', logo: lg2.logo || '', href: t.href || '#',
               style: won ? 'color: var(--wh); font-weight: 600' : lost ? 'color: var(--dim2)' : '', score: pre || (modern && e.off) ? '' : t.score, tc: tc(t),
               scoreStyle: modern ? '' : won ? 'color: var(--wh); text-shadow: 0 0 12px rgba(255,255,255,.4)' : lost ? 'color: var(--dim2)' : 'color: var(--hi)' };
           };

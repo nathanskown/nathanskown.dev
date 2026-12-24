@@ -734,6 +734,7 @@ html.modern body .t .sb .is-up :is(.s-team,.s-sc){font-weight:700!important}
 /* no !important on a score's color: it would block the change animation in scoreboard.js */
 html.modern body .t .sb .is-down .s-sc{color:var(--sub)}
 html.modern body .t .sb.is-final .is-down .s-team{color:var(--sub)!important}
+html.modern body .t .sb .s-ab{display:none!important}
 html.modern body .t .sb .s-ball{flex:none;width:12px;height:8px;border-radius:50%;background:var(--accent);transform:rotate(-24deg)}
 html.modern body .t .sb>div:has(>span>.s-pill){display:contents!important}
 html.modern body .t .sb>div>span:has(>.s-pill){grid-column:2;grid-row:1/span 2;align-self:center;gap:4px!important}
@@ -861,6 +862,26 @@ html.modern body .mx .clues{background:none;border:0;padding:0}
  html.modern body .mx .daily-card{padding:20px!important}
  html.modern body .mx .stat{gap:8px 24px}
 }
+}
+
+/* Small phones: a name too long to sit beside its score shows as the team's abbreviation (still read out in full). */
+@media screen and (max-width:440px){
+ html.modern body .t .sb .s-team{font-size:var(--fs-md)!important;gap:7px}
+ html.modern body .t .sb .fit-2{position:absolute;width:1px;min-width:0!important;height:1px;clip-path:inset(50%);white-space:nowrap!important}
+ html.modern body .t .sb .fit-2+.s-ab{display:inline!important}
+}
+@media screen and (max-width:384px){
+ html.modern body .t .sb .fit-1{position:absolute;width:1px;min-width:0!important;height:1px;clip-path:inset(50%);white-space:nowrap!important}
+ html.modern body .t .sb .fit-1+.s-ab{display:inline!important}
+}
+@media screen and (max-width:345px){
+ html.modern body .t .sb{column-gap:6px}
+ html.modern body .t .sb>.s-line:has(>.s-star){grid-template-columns:28px minmax(0,1fr) 42px;column-gap:3px}
+ html.modern body .t .sb .s-star{margin-left:-4px}
+ html.modern body .t .sb .s-rank{display:none}
+ html.modern body .t .sb .s-team{gap:5px}
+ html.modern body .t .sb .s-name{position:absolute;width:1px;min-width:0!important;height:1px;clip-path:inset(50%);white-space:nowrap!important}
+ html.modern body .t .sb .s-name+.s-ab{display:inline!important}
 }
 
 /* Keep the quote timestamp beside the summary on the Markets overview. */
