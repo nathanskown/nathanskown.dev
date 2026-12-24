@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-24T02:26:50+00:00",
+ "updated": "2026-12-24T02:49:44+00:00",
  "items": [
+  {
+   "at": "2026-12-24T02:49:15+00:00",
+   "msg": "Keep sportsbook lines files in the private data repo"
+  },
   {
    "at": "2026-12-23T23:12:34+00:00",
    "msg": "Use live dividend dates alongside updated price history"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-23T08:01:29+00:00",
    "msg": "Upcoming earnings: always show a date, with estimated ones marked *"
-  },
-  {
-   "at": "2026-12-23T07:11:53+00:00",
-   "msg": "Zombie Tower: lighten the darkest floors on computers so the characters read"
   }
  ]
 }
