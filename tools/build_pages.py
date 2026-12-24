@@ -202,7 +202,7 @@ def build_page(path, cfg, props, title, section="", route=""):
     # Interactive extras, Light and Dark only (assets/page-extra.js runs them after the page draws)
     extra = {
         ("finance", "overview"): ["desk"], ("finance", "ir"): ["share-graphic", "ownership-explorer"], ("finance", "quote"): ["share-graphic", "chart-explorer", "annotations"],
-        ("sports", "scores"): ["nfl-race", "scoreboard"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
+        ("sports", "track-record"): ["accuracy"], ("sports", "scores"): ["nfl-race", "scoreboard"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
         ("sports", "simulator"): ["matchup"], ("sports", "odds"): ["nfl-race", "scenarios"],
     }.get((section, route.split("/")[0]), [])
     if extra:
@@ -229,6 +229,8 @@ def build_page(path, cfg, props, title, section="", route=""):
            f'<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
            f'<noscript><p class="dim">Turn on JavaScript for live, interactive numbers. This is the latest snapshot.</p></noscript></div></div>')
     head_js = '<link rel="stylesheet" href="/assets/team-identity.css">' if section == "sports" and route.split("/")[0] == "team" else ""
+    if (section, route) in {("finance", "overview"), ("finance", "quote"), ("finance", "ir"), ("sports", "scores"), ("sports", "track-record")}:
+        head_js += '<link rel="stylesheet" href="/assets/page-states.css">'
     hook = "if (document.documentElement.classList.contains('modern') && window.enhancePage) enhancePage(Component);" if extra else ""
     mount = f"<script>\n{m.group(2).strip()}\n{hook}DC.mount(Component, {json.dumps(defaults)});\n</script>\n"
     if landing:

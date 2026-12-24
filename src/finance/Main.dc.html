@@ -163,10 +163,16 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 
 <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}">
-<section class="t-panel" aria-label="Not tracked"><div class="t-pb" style="padding: 22px">
+<section class="t-panel classic-only" aria-label="Not tracked"><div class="t-pb" style="padding: 22px">
 <h1 class="hi" style="font-size: 16px">{{missingText}}</h1>
 <div class="dim" style="font-size: var(--fs); margin-top: 6px">{{missingNote}}</div>
 </div></section>
+<div class="modern-only" role="status">
+<sc-if value="{{waiting}}"><div class="waitbox quote"><b>{{waitTitle}}</b><small>{{waitNote}}</small><div class="sheets" aria-hidden="true"><i></i><i></i></div></div></sc-if>
+<sc-if value="{{stopped}}"><div class="restbox"><svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="20" cy="20" r="14"/><path d="m30 30 12 12M13 21h14"/></svg><div><b>{{missingText}}</b><small>{{missingNote}}</small></div>
+<sc-if value="{{retryable}}"><button type="button" class="state-go" onClick="{{retryState}}">Try again</button></sc-if>
+<sc-if value="{{browse}}"><a class="state-go" href="/finance/overview/">Markets overview →</a></sc-if>
+</div></sc-if></div>
 </sc-if>
 
 <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
@@ -676,10 +682,14 @@ class Component extends DCLogic {
     if (Q && Q.sym && rec[0] !== Q.sym) rec = PREFS.set('fin.recent', [Q.sym].concat(rec.filter(function (x) { return x !== Q.sym; })).slice(0, 10));
     var recent = rec.map(function (t) { return { t: t, href: 'Main.dc.html?sym=' + encodeURIComponent(t), cls: t === st.sym ? 'hi' : '' }; });
     var A = st.about && st.aboutFor === (Q && Q.sym) ? st.about : null;
-    var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, pickerHead: pickerHead, pickerTip: LV ? 'Moves so far today, rechecked about every 2 minutes (delayed)' : 'Moves from the last full trading session, built nightly', liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !!st.notTracked || !!st.err || !!st.loading, ready: !!Q, classicAbout: !!A && !document.documentElement.classList.contains('modern'), modernAbout: !!A && document.documentElement.classList.contains('modern'), aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
+    var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, pickerHead: pickerHead, pickerTip: LV ? 'Moves so far today, rechecked about every 2 minutes (delayed)' : 'Moves from the last full trading session, built nightly', liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !Q || !!st.notTracked || !!st.err || !!st.loading,
+      waiting: !Q && !st.err && !st.notTracked, stopped: !!(st.notTracked||st.err),
+      waitTitle: 'Loading '+(st.sym||'market')+' prices', waitNote:'Checking price history and company filings.',
+      retryable: !!st.err||!!st.notTracked&&st.notFoundWhy!=='unknown', browse: !st.err&&st.notFoundWhy==='unknown',
+      retryState: function(){location.reload();}, ready: !!Q, classicAbout: !!A && !document.documentElement.classList.contains('modern'), modernAbout: !!A && document.documentElement.classList.contains('modern'), aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
       missingText: st.loading ? 'Loading ' + st.loading + '…' : (st.err ? 'Quote data is not available yet.' : (st.notTracked ? st.notTracked + (why[st.notFoundWhy] || ' was not found.') : '')),
       missingNote: st.loading ? 'Pulling prices from Yahoo Finance and filings from SEC EDGAR. The first look at a ticker takes a few seconds; repeat visits are cached.' :
-        'Type any US-listed ticker or company name in the bar above. The quick picks across the top are the core watch list.' };
+        st.notFoundWhy==='unknown'?'Check the ticker or search by company name above.':'Try again in a moment or search for another company.' };
     if (!Q) return base;
     var ch = (Q.charts || {})[cur] || { t: [], c: [] };
     this.eventRange=cur;

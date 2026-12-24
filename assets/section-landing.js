@@ -139,7 +139,12 @@
   const near = new IntersectionObserver(list => list.forEach(e => {
     if (!e.isIntersecting) return;
     near.unobserve(e.target);
-    shows[e.target.dataset.show](e.target).catch(() => e.target.classList.add('no-art'));
+    const item=e.target;
+    item.classList.add('preparing');
+    shows[item.dataset.show](item).catch(()=>item.classList.add('no-art')).finally(()=>{
+      item.classList.remove('preparing');
+      item.classList.add('prepared');
+    });
   }), {rootMargin: '500px 0px'});
   document.querySelectorAll('[data-show]').forEach(el => near.observe(el));
 

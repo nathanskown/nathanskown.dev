@@ -375,6 +375,7 @@
       x.fillStyle = m ? v("--paper", "#fff") : v("--sub", "#555"); font(630, 36); x.textAlign = "center"; x.fillText(m ? "+" + m : "0", px + 38, 507); x.textAlign = "left";
     });
     x.fillStyle = v("--sub", "#555"); font(600, 28); x.textAlign = "right"; x.fillText("nathanskown.dev/music", W - 72, 507);
+    if (MX.studioCard) { try { await MX.studioCard(x,c); } catch { /* retain the standard score graphic */ } }
     const blob = await new Promise(r => cv.toBlob(r, "image/png"));
     if (!blob) { msgEl.textContent = "The picture couldn’t be made. Copy the result instead."; return; }
     const file = new File([blob], "round.png", { type: "image/png" });

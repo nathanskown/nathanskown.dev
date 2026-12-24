@@ -144,6 +144,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <main class="dash-main {{layout}}" style="max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px">
 
 <sc-if value="{{modern}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{marketWait}}"><div class="waitbox" role="status"><b>Loading the market overview</b><small>Checking index prices, sectors and the latest headlines.</small><div class="sheets" aria-hidden="true"><i></i><i></i></div></div></sc-if>
 <section class="lead" aria-label="Market summary">
 <div><div class="kicker">US markets<span aria-hidden="true"> / </span>{{mktStatus}}</div>
 <h1>{{h1}}</h1>
@@ -818,7 +819,7 @@ class Component extends DCLogic {
       // the curve is the Treasury's official end-of-day figure; the 10Y tile is a live Cboe quote, so they can differ (audit 9:45 H2)
       curveNote: join(C.date ? 'U.S. Treasury official close, ' + F.day(C.date) + ' · can differ from the live 10Y tile · change vs prior Treasury day · dashed = ' + F.day(C.monthAgoDate) : 'U.S. Treasury par curve', secAs('curve') ? 'last good ' + secAs('curve') : ''),
       earnDays: earnDays, headlines: headlines, watch: watch,
-      dashErr: !!st.dashboardErr && !D.updated, macroErr: !!st.macroErr && !M.updated,
+      marketWait: !st.dashboard && !st.dashboardErr, dashErr: !!st.dashboardErr && !D.updated, macroErr: !!st.macroErr && !M.updated,
       earnMsg: (!!st.earningsErr && !E.updated) || (!!E.updated && (!earnDays.length || (E.feed && E.feed.ok === false))),
       earnMsgText: st.earningsErr && !E.updated ? 'The earnings calendar could not be loaded right now. Refresh the page to try again.' : E.feed && E.feed.ok === false ? 'Some calendar dates are unavailable, so upcoming reports may be missing here.' + (E.feed.lastOk ? ' Last read ' + F.day(E.feed.lastOk) + ' ' + F.time(E.feed.lastOk) + ' ' + window.TZL + '.' : '') : 'No S&P 500 reports are scheduled in the calendar data yet.'
     };

@@ -108,7 +108,17 @@
   const n=streak(selected);
   $('#streak').textContent=n?n+' day'+(n===1?'':'s')+' in a row':'No daily saved';
   $('#results').replaceChildren();
-  games.forEach((g,i)=>{
+  if(!n){
+   const today=key(new Date());
+   $('#streak').textContent=selected>today?'Upcoming':selected===today?'Today':'History';
+   const text=document.createElement('p');
+   text.textContent=selected>today?'Check back on this date for a new challenge.':selected===today?'Play a daily challenge to start a streak.':'No results saved on this device for this date.';
+   $('#results').append(text);
+   if(selected===today){
+    const play=document.createElement('button');play.textContent='Choose a game ↑';
+    play.onclick=()=>{const game=document.querySelector('.arcade .tile');game?.focus();game?.scrollIntoView({block:'center'})};$('#results').append(play)
+   }
+  }else games.forEach((g,i)=>{
    const row=document.createElement('div'),v=records[selected]?.[i],s=document.createElement('span');
    row.className='between';s.textContent=g;row.append(s);
    if(v){

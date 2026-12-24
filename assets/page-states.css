@@ -1,0 +1,40 @@
+html.modern .waitbox,html.modern .restbox{--wash-state:color-mix(in srgb,var(--accent) 7%,var(--paper));position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 24px;margin:12px 0 20px;background:var(--wash-state);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--paper));border-radius:16px;color:var(--ink);font:500 16px/1.45 var(--sans);text-align:left;overflow:hidden}
+html.modern .restbox>div,html.modern .waitbox>div{flex:1;min-width:min(200px,100%)}
+html.modern .restbox b,html.modern .waitbox b{display:block;font-size:19px;letter-spacing:-.03em;font-weight:650}
+html.modern :is(.restbox,.waitbox) small{display:block;color:var(--sub);font:450 15px/1.45 var(--sans);margin-top:3px}
+html.modern body :is(.mx,.t) :is(.restbox,.waitbox) .state-go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--accent);border-radius:24px;text-decoration:none;font:600 14px var(--sans);color:var(--accent);cursor:pointer;background:var(--paper)}
+html.modern .restbox svg{width:48px;height:48px;flex:none;color:var(--accent)}
+html.modern .waitbox{display:block}
+html.modern .waitbox b:before{content:"";display:inline-block;width:12px;height:12px;vertical-align:1px;margin-right:12px;border:2px solid var(--edge);border-top-color:var(--accent);border-radius:50%}
+html.modern .waitbox .sheets{width:100%;display:grid;grid-template-columns:2.3fr 1fr;gap:20px;margin-top:20px}
+html.modern .sheets i{height:172px;border-radius:8px;background:repeating-linear-gradient(to bottom,var(--hair) 0 1px,transparent 1px 42px),linear-gradient(100deg,var(--paper),transparent)}
+html.modern .sheets i:last-child,html.modern .waitbox .slots{background:repeating-linear-gradient(0deg,transparent 0 17px,var(--edge) 17px 28px,transparent 28px 42px);mask:linear-gradient(to right,#000 0 60%,transparent 60% 78%,#000 78%)}
+html.modern .waitbox .slots{height:94px;display:block;margin-top:12px}
+html.modern .holdings .sheets i:first-child{background:linear-gradient(90deg,transparent 46%,var(--paper) 46% 47%,transparent 47% 79%,var(--paper) 79% 80%,transparent 80%),linear-gradient(0deg,var(--edge) 35%,var(--paper) 35% 37%,var(--hair) 37%)}
+@media(prefers-reduced-motion:no-preference){
+ html.modern:not(.motion-off) .waitbox b:before{animation:swait 1.1s linear infinite}
+ html.modern:not(.motion-off) .waitbox :is(.sheets,.slots){animation:sfade 1.4s ease-in-out alternate infinite}
+ html.modern:not(.motion-off) .waitbox{animation:sappear .2s ease-out .14s backwards}
+ html.modern:not(.motion-off) :is(.restbox,.state-ready){animation:sappear .25s ease-out}
+}
+@keyframes swait{to{transform:rotate(360deg)}}
+@keyframes sfade{from{opacity:.42}to{opacity:.9}}
+@keyframes sappear{from{opacity:0}to{opacity:1}}
+html.modern .t main:has(.s-status.is-loading) .s-cols>:first-child>.t-panel{min-height:0}
+@media(max-width:650px){
+ html.modern .waitbox,html.modern .restbox{padding:16px;gap:12px}
+ html.modern .waitbox .sheets{grid-template-columns:1fr}
+ html.modern .sheets i:last-child{display:none}
+ html.modern .restbox svg{width:34px;height:34px}
+}
+html.modern.settling .t main .waitbox{visibility:visible}
+html.modern .t main.q-main:has(.restbox,.waitbox){min-height:0!important}
+html.modern .t main:has(.waitbox) .s-tabs{visibility:visible}
+html.modern .t main:has(.waitbox) .s-tabs + .waitbox{margin-top:0}
+html.modern .t .restbox{margin-top:8px}
+html.modern .t main .restbox svg{height:48px!important}
+@media(prefers-reduced-motion:no-preference){
+ html.modern:not(.motion-off,.settling) main :is(.q-col,.ir-trend,[data-extra=accuracy],.sb){animation:sappear .24s ease-out}
+}
+html.modern body .t .dash-main:has(>.waitbox)>:not(.waitbox){display:none!important}
+html.modern body .t .dash-main>.waitbox{grid-column:1/-1;width:100%;box-sizing:border-box}

@@ -1,0 +1,90 @@
+html.modern .studio{--glow:#c6afff;--dark:#18112f;--light:#e4dbff;--spot:#6842ac}
+html.modern .studio.artist{--glow:#77f5c8;--dark:#082328;--light:#cbffef;--spot:#08776b;--accent:#077161}
+html.modern[data-home=dark] .studio.artist{--accent:#83f5cc}
+html.modern body .mx.studio:not(.round-live) .mx-hero,html.modern body .mx.studio :is(.stage,.clue-board){
+ display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);align-items:center;
+ position:relative;isolation:isolate;background:radial-gradient(ellipse 44% 110% at 80% 46%,var(--spot),transparent),var(--dark)!important;
+ padding:clamp(24px,4vw,56px);border-radius:22px;margin:24px 0 10px;color:white
+}
+.studio .instrument{min-width:0;pointer-events:none}
+.studio .instrument svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 14px 18px #0004)}
+.studio .instrument[hidden],.studio [hidden]{display:none!important}
+html.modern body .mx.studio:not(.round-live) .mx-hero :is(.mx-kicker,.mx-kicker b,.hint,.practice){color:var(--glow)!important}
+html.modern body .mx.studio:not(.round-live) .mx-hero #pgTitle{color:white!important;font-size:clamp(42px,5.1vw,78px)!important;letter-spacing:-.055em!important;line-height:1.05!important;margin:18px 0!important}
+html.modern body .mx.studio:not(.round-live) .mx-hero .mx-lede{color:var(--light)!important;max-width:38ch;font-size:18px;line-height:1.45}
+.studio .mx-hero .row{margin:26px 0 12px;gap:20px}
+.studio .practice{font:600 16px var(--sans);text-decoration:none}
+html.modern body .mx.studio :is(#dailyBtn,#playBtn){background:var(--glow)!important;color:var(--dark)!important;border:none!important;min-height:48px;box-shadow:none}
+html.modern body .mx.studio :is(#dailyBtn,#playBtn):hover{background:#fff!important}
+html.modern body .mx.studio .daily-card{background:none!important;padding:12px 0!important}
+html.modern body .mx.studio.round-live .mx-hero{padding:20px 0 8px}
+html.modern body .mx.studio.round-live .mx-hero :is(.mx-kicker,.mx-lede,.instrument,.row,#dailyNote){display:none!important}
+html.modern body .mx.studio.round-live #pgTitle{font-size:clamp(26px,3vw,40px)!important}
+html.modern body .mx.studio :is(.stage,.clue-board){grid-template-columns:minmax(0,31fr) minmax(0,69fr);gap:22px;background:radial-gradient(ellipse 40% 150% at 12% 50%,var(--spot),transparent),var(--dark)!important;padding:22px 30px;margin:12px 0 18px}
+.studio .art.blur,.studio #eq{display:none}
+html.modern body .mx.studio .stage .meter{background:none;border-radius:0;height:60px;overflow:visible}
+.studio .wave-bars{display:flex;align-items:center;gap:2px;height:100%;background:none}
+.studio .wave-bars i{flex:1;background:transparent;border-radius:3px}
+
+.studio .wave-bars i{background:#ffffff40}
+html.modern body .mx.studio .stage .meter :is(.unlock,.head){border:0;box-shadow:none;opacity:.22;background:var(--glow)!important}
+html.modern body .mx.studio .stage .meter .head{background:white!important;opacity:.6}
+.studio .stage .meter .tick{border-color:#fff6}
+html.modern body .mx.studio .stage :is(.labels,.hint,.credit,.labels span){color:var(--light)!important}
+html.modern body .mx.studio .stage button:not(.primary){border-color:#ffffff60;color:white!important}
+html.modern body .mx.studio .stage button:not(.primary):hover{background:#ffffff24}
+html.modern body .mx.studio .clues{margin:0;min-width:0;list-style:none}
+html.modern body .mx.studio .clues li{padding:11px 0;display:grid;grid-template-columns:minmax(74px,24%) 1fr;gap:10px;border-bottom:1px solid #fff3;background:none}
+html.modern body .mx.studio .clues .k{color:var(--glow)!important;font:600 13px/1.4 var(--sans);letter-spacing:0}
+html.modern body .mx.studio .clues .v{color:white!important;font:600 19px/1.25 var(--sans);overflow-wrap:anywhere}
+html.modern body .mx.studio .clues .locked .v{font-size:15px;color:var(--light)!important}
+.studio .levels rect{transform-origin:center;transform-box:fill-box}
+.studio .levels{opacity:var(--power,1)}
+.studio .arm{transform-origin:400px 68px}
+.studio .result-art{float:right;width:clamp(100px,18%,170px);padding:8px;border-radius:14px;background:var(--dark)}
+.studio #summary .stat{min-height:120px;align-items:center}
+.studio #practice{scroll-margin-top:100px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .studio :is(.mx-hero,.spinning,.result-art) .disc{animation:platter 5s linear infinite}
+ html:not(.motion-off) .studio .spinning .arm{transform:rotate(7deg);transition:transform .3s}
+ html:not(.motion-off) .studio .levels rect{animation:levels 1.25s ease-in-out infinite alternate;animation-delay:var(--delay)}
+ html:not(.motion-off) .studio .clues li.new{animation:clue-in .36s ease-out}
+}
+@keyframes platter{to{transform:rotate(360deg)}}
+@keyframes levels{0%{transform:scaleY(.4)}45%{transform:scaleY(1.35)}100%{transform:scaleY(.8)}}
+@keyframes clue-in{from{opacity:.1;transform:translateY(6px)}}
+@media(max-width:760px){
+ html.modern body .mx.studio:not(.round-live) .mx-hero,html.modern body .mx.studio :is(.stage,.clue-board){grid-template-columns:minmax(0,1fr);gap:10px;padding:20px;background:radial-gradient(ellipse 95% 55% at 50% 12%,var(--spot),transparent),var(--dark)}
+ .studio .mx-hero .instrument{grid-row:1;width:100%;max-width:265px;margin:auto}
+ html.modern body .mx.studio:not(.round-live) .mx-hero #pgTitle{font-size:clamp(32px,9.4vw,46px)!important;margin:10px 0!important}
+ html.modern body .mx.studio:not(.round-live) .mx-hero .mx-lede{font-size:16px}
+ .studio .mx-hero .row{margin:14px 0 8px;gap:12px}
+ .studio .stage .instrument,.studio .clue-board .instrument{width:142px;margin:auto}
+ html.modern body .mx.studio .clues .v{font-size:16px}
+ html.modern body .mx.studio .clues li{padding:7px 0}
+ html.modern body .mx.studio .stat{gap:8px 18px}
+ .studio .stage .art{margin:auto}
+}
+html.modern body .mx.studio .stage .credit .badge{background:var(--light)!important;color:var(--dark)!important;padding:5px 10px;border-radius:8px}
+html.modern body .mx.studio #game .stat{border-left:none!important}
+html.modern body .mx.studio .mx-hero{overflow:hidden}
+html.modern body .mx.studio .stage .row{gap:8px}
+@media(max-width:760px){
+ html.modern body .mx.studio .stage .row{display:grid;grid-template-columns:1fr auto}
+ html.modern body .mx.studio .stage #moreBtn{grid-column:1/-1;grid-row:2}
+ html.modern body .mx.studio .stage .row button{font-size:14px!important;padding:6px 10px}
+ html.modern body .mx.studio .stage .meter{height:40px}
+ .studio .wave-bars{gap:1px}
+ html.modern body .mx.studio .stage .credit{font-size:12px}
+ html.modern body .mx.studio .stage .instrument{width:120px}
+}
+html.modern body .mx.studio:not(.round-live) .mx-hero{border-radius:22px!important}
+html.modern body .mx.studio .stat>div:first-child{border-left:none!important;box-shadow:none!important}
+html.modern body .mx.studio .custom-card .dc-tag{border:0!important}
+html.modern body .mx.studio .stage .art:not(.blur){justify-self:center}
+html.modern body .mx.studio .mx-hero .row{flex-wrap:wrap}
+@media(max-width:480px){
+ html.modern body .mx.studio .mx-hero .row{gap:9px}
+ html.modern body .mx.studio #dailyBtn{font-size:14px!important;padding:7px 12px}
+ html.modern body .mx.studio .practice{font-size:14px}
+}

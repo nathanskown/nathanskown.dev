@@ -179,12 +179,15 @@
 </sc-if>
 
 <sc-if value="{{isTrack}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{trackLoading}}"><div class="waitbox modern-only" role="status"><b>Loading the model’s record</b><small>Checking graded picks across leagues.</small><i class="slots" aria-hidden="true"></i></div></sc-if>
 <div style="{{trkBody}}">
 <section class="t-panel" aria-label="Live record">
 <div class="t-ph"><h2>{{trk.title}}</h2><span class="dim">{{trk.sub}}</span></div>
 <div class="t-pb">
-<sc-if value="{{trk.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{trk.noneText}}</div></sc-if>
-<sc-if value="{{trk.quilt}}" hint-placeholder-val="{{false}}"><div class="modern-only s-quilt"><page-art kind="quilt" data-v="{{trk.quilt}}" role="img" aria-label="{{trk.quiltAlt}}"></page-art><p class="art-key"><span><i class="k1"></i>Right</span><span><i class="k5"></i>Wrong</span><span>{{trk.quiltNote}}</span></p></div></sc-if>
+<sc-if value="{{trk.none}}" hint-placeholder-val="{{false}}"><div class="restbox"><div><b>{{trk.noneText}}</b></div><sc-if value="{{trk.failed}}"><button class="modern-only state-go" onClick="{{trk.retry}}">Try again</button></sc-if><sc-if value="{{trk.other}}"><button class="modern-only state-go" onClick="{{trk.all}}">All leagues →</button></sc-if></div></sc-if>
+<div class="modern-only" data-extra="accuracy"></div>
+<sc-if value="{{trk.has}}" hint-placeholder-val="{{true}}">
+<details class="grade-detail"><summary style="cursor:pointer; padding:12px 0; font-weight:600">Grading details and calibration</summary>
 <sc-if value="{{trk.hasSplit}}" hint-placeholder-val="{{true}}">
 <h3 style="margin: 0 0 6px; font-size: var(--fs-md)">By league</h3>
 <div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">By league</caption>
@@ -193,7 +196,6 @@
 </table></div>
 <p class="s-note" style="margin: 6px 0 14px">{{trk.splitNote}}</p>
 </sc-if>
-<sc-if value="{{trk.has}}" hint-placeholder-val="{{true}}">
 <h3 style="margin: 0 0 6px; font-size: var(--fs-md)">{{trk.cardsTitle}}</h3>
 <div class="s-grid">
 <sc-for list="{{trk.cards}}" as="c" hint-placeholder-count="4"><div class="s-stat"><div class="k">{{c.k}}</div><div class="v">{{c.v}}</div><div class="s">{{c.s}}</div></div></sc-for>
@@ -203,11 +205,12 @@
 <thead><tr><th scope="col" class="l">Model’s favorite had</th><th scope="col">Games</th><th scope="col">Expected to win</th><th scope="col">Actually won</th><th scope="col">Normal range (95%)</th><th scope="col">Verdict</th></tr></thead>
 <tbody><sc-for list="{{trk.cal}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.band}}</th><td>{{r.n}}</td><td>{{r.exp}}</td><td>{{r.act}}</td><td class="dim">{{r.rng}}</td><td style="{{r.vst}}">{{r.verdict}}</td></tr></sc-for></tbody>
 </table></div>
-</sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{trk.note}}</p>
+</details>
+</sc-if>
 </div>
 </section>
-<section class="t-panel" aria-label="Graded picks">
+<sc-if value="{{trk.recentVisible}}"><section class="t-panel" aria-label="Graded picks">
 <div class="t-ph"><h2>Latest graded picks</h2><span class="dim">{{trk.recentSub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{trk.noRecent}}" hint-placeholder-val="{{false}}"><div class="s-empty">Nothing graded yet. Picks are graded after the final.</div></sc-if>
@@ -216,8 +219,8 @@
 <tbody><sc-for list="{{trk.recent}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}">{{r.game}}</a> <span class="dim">{{r.lg}}</span></th><td>{{r.date}}</td><td>{{r.pick}}</td><td>{{r.prob}}</td><td>{{r.final}}</td><td style="{{r.style}}">{{r.res}}</td></tr></sc-for></tbody>
 </table></div>
 </div>
-</section>
-<section class="t-panel" aria-label="Pending picks">
+</section></sc-if>
+<sc-if value="{{trk.pendVisible}}"><section class="t-panel" aria-label="Pending picks">
 <div class="t-ph"><h2>Logged, not yet played</h2><span class="dim">{{trk.pendSub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{trk.noPend}}" hint-placeholder-val="{{false}}"><div class="s-empty">No upcoming games logged right now.</div></sc-if>
@@ -227,7 +230,7 @@
 </table></div>
 <p class="s-note" style="margin: 10px 0 0">A pick is refreshed twice an hour (at :17 and :47) until the game starts, so most get a last update 11–15 minutes before the start; then it is frozen. What gets graded is the last projection made before the start.</p>
 </div>
-</section>
+</section></sc-if>
 <sc-if value="{{trk.pp.has}}" hint-placeholder-val="{{false}}">
 <section class="t-panel" aria-label="Player stat projections">
 <div class="t-ph"><h2>NFL player stat projections</h2><span class="dim">{{trk.pp.sub}}</span></div>
@@ -516,7 +519,7 @@ class Component extends DCLogic {
       Injuries: ['INJ', 'Injuries', 'League-wide injury reports for the four pro leagues, refreshed hourly.'],
       LuckWatch: ['LUCK', 'Luck watch', 'Teams whose record has outrun, or lagged, what their scoring margin says they should have won.'],
       Schedule: ['SOS', 'Schedule strength', 'How good the opponents each team has faced were, and, where the full schedule is published, how good the ones still to come are.'],
-      TrackRecord: ['TRAK', 'Track record', 'Every house-model pick, saved before the game starts and graded after the final. The record begins empty at launch and fills one game at a time; nothing is back-filled.'],
+      TrackRecord: ['TRAK', 'Track record', 'The model saves each pick before the game starts and grades it after the final.'],
       Methodology: ['METH', 'Methodology', 'How every rating, projection and probability in the Sports section is built, and where the data comes from.']
     };
     var S = this.state, self = this, key = TOOLS[this.props.tool] ? this.props.tool : 'Simulator', lg = S.lg || 'nfl';
@@ -528,7 +531,7 @@ class Component extends DCLogic {
       pick: function () { history.replaceState(null, '', '?lg=' + k); self.setState({ lg: k, simA: null, simH: null }); self.loadLeague(k); } }; });
     var out = { code: TOOLS[key][0], title: TOOLS[key][1], blurb: TOOLS[key][2], fk: fk, tag: document.documentElement.classList.contains('modern') ? '' : 'DATA',
       fold: document.documentElement.classList.contains('modern') && matchMedia('(max-width:760px)').matches, wide: !(document.documentElement.classList.contains('modern') && matchMedia('(max-width:760px)').matches),
-      showLg: !!live[key] && key !== 'Methodology', lgTabs: lgTabs, isSim: key === 'Simulator', isOdds: key === 'Odds', isInj: key === 'Injuries', isMeth: key === 'Methodology', isTrack: key === 'TrackRecord', trkBody: 'display: flex; flex-direction: column; gap: 18px' + (key === 'TrackRecord' && !(S.track) ? '; visibility: hidden; min-height: 100vh' : ''), isLuck: key === 'LuckWatch', isSos: key === 'Schedule' };
+      showLg: !!live[key] && key !== 'Methodology', lgTabs: lgTabs, isSim: key === 'Simulator', isOdds: key === 'Odds', isInj: key === 'Injuries', isMeth: key === 'Methodology', isTrack: key === 'TrackRecord', trackLoading:!S.track, trkBody: 'display: flex; flex-direction: column; gap: 18px' + (key === 'TrackRecord' && !(S.track) ? '; display: none' : ''), isLuck: key === 'LuckWatch', isSos: key === 'Schedule' };
     var m = S.models[lg];
     // odds cells: the number plus a cyan heat shade that deepens with the probability; near-locks turn gold
     var heat = function (p) {
@@ -720,8 +723,9 @@ class Component extends DCLogic {
         } else row.date = F.day(r.d + ':00Z') + ' · ' + F.time(r.d + ':00Z') + ' ' + window.TZL;   // the log stores UTC; show the visitor's clock
         return row;
       };
+      this.accuracy=null;
       if (!T) { tr.none = true; tr.noneText = 'Loading…'; }
-      else if (T.err) { tr.none = true; tr.noneText = 'The track-record file did not load. It is written by the hourly job after the first run.'; }
+      else if (T.err) { tr.none = true; tr.noneText = 'The model record could not be loaded.'; tr.failed=true; tr.retry=function(){location.reload()}; }
       else {
         var keys = lg === 'all' ? Object.keys(T.leagues) : [lg], st = lg === 'all' ? T.all : (T.leagues[lg] || {}).stats;
         var pen = [], pendN = 0, prog = 0;
@@ -730,19 +734,12 @@ class Component extends DCLogic {
         var recAll = []; keys.forEach(function (k) { (T.leagues[k] ? T.leagues[k].recent : []).forEach(function (r) { recAll.push({ d: r.d, row: pickRow(k, r, true) }); }); });
         recAll.sort(function (x, y) { return x.d < y.d ? 1 : -1; }); pen.sort(function (x, y) { return x.d < y.d ? -1 : 1; });
         tr.recent = recAll.slice(0, 40).map(function (x) { return x.row; }); tr.pend = pen.slice(0, 40).map(function (x) { return x.row; });
-        tr.noRecent = !tr.recent.length; tr.noPend = !tr.pend.length;
+        tr.recentVisible=!!tr.recent.length;tr.pendVisible=!!tr.pend.length;tr.noRecent = !tr.recent.length; tr.noPend = !tr.pend.length;
         tr.sub = 'Updated ' + (T.updated ? F.day(T.updated) + ' ' + F.time(T.updated) + ' ' + window.TZL : '—');
-        // one square per graded pick, oldest first. Files from before the full list was kept show the latest 40 per league.
-        var full = true, marks = lgOrder0.filter(function (k) { return keys.indexOf(k) >= 0 && T.leagues[k]; }).map(function (k) {
-          var e = T.leagues[k], g = e.grid;
-          if (g === undefined) { if ((e.recent || []).length) full = false; g = (e.recent || []).slice().reverse().map(function (r) { return r.hs === r.as || Math.abs(r.p - 0.5) < 0.005 ? '-' : (r.p >= 0.5) === (r.hs > r.as) ? '1' : '0'; }).join(''); }
-          return { n: SD.LEAGUES[k].short, g: g };
-        }).filter(function (x) { return x.g; });
-        if (marks.length) {
-          var ones = marks.reduce(function (t, x) { return t + x.g.split('1').length - 1; }, 0), zeros = marks.reduce(function (t, x) { return t + x.g.split('0').length - 1; }, 0);
-          tr.quilt = JSON.stringify(marks); tr.quiltAlt = ones.toLocaleString('en-US') + ' picks right and ' + zeros.toLocaleString('en-US') + ' wrong';
-          tr.quiltNote = (full ? 'Every graded pick this season, oldest first: ' : 'The latest picks in each league, up to 40, oldest first: ') + tr.quiltAlt + '. A small dot is a tie or a toss-up.';
-        }
+        this.accuracy = {lg:lg, updated:T.updated, stats:st, choose:lgTabs, leagues:lgOrder0.filter(function(k){return keys.includes(k) && T.leagues[k];}).map(function(k){
+          var e=T.leagues[k];
+          return {key:k,label:SD.LEAGUES[k].short,stats:e.stats,grid:e.grid||'',recent:(e.recent||[]).map(function(r){return pickRow(k,r,true);})};
+        })};
         tr.recentSub = tr.recent.length ? 'Newest first, up to 40' : ''; tr.pendSub = pendN + ' logged' + (prog ? ', ' + prog + ' in progress' : '');
         // per-league split first: the pooled numbers are dominated by whichever league plays the most games
         var lgOrder = ['nfl', 'ncaaf', 'mlb', 'nhl', 'nba', 'ncaab', 'ncaah'], totN = (T.all || {}).n || 0, share = '';
@@ -756,7 +753,8 @@ class Component extends DCLogic {
         tr.splitNote = 'Brier is the average squared error of the win chance; lower is better. ' + (past.length ? 'Earlier seasons, kept on file: ' + past.join(' · ') + '.' : '');
         if (!st || !st.n) {
           tr.none = true;
-          tr.noneText = 'Nothing graded yet. The log started when this page launched: ' + pendN + ' upcoming game' + (pendN === 1 ? ' is' : 's are') + ' saved so far, and each is graded after its final. There is no back-filled history here; the backtest below is the only past evidence.';
+          tr.noneText = pendN ? pendN+' upcoming '+(pendN===1?'pick is':'picks are')+' logged. Results appear after the final.' : 'No graded picks yet. Accuracy will appear after games finish.';
+          tr.other = lg!=='all';tr.all=lgTabs[0].pick;
         } else {
           var small = st.n < 30;
           tr.has = true;

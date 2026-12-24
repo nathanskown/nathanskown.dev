@@ -125,3 +125,11 @@ html.modern .land-legal{max-width:1320px;margin:auto!important;padding:12px 4% 0
   html.modern .flags img{width:38px;height:38px}
 }
 html.modern body:has(.land) #site-footer a{scroll-margin-block:80px 90px}
+html.modern .show.no-art{min-height:0;padding-block:36px}
+html.modern .show.no-art .show-text{margin-bottom:0}
+html.modern .show.no-art h2 a:before{content:"↗";float:right;font-size:.5em}
+html.modern .show.preparing>:is(page-art,.bill,.cert,.flags){background:repeating-linear-gradient(0deg,transparent 0 48px,currentColor 48px 49px);opacity:.09}
+@media(prefers-reduced-motion:no-preference){
+ html.modern:not(.motion-off) .show.prepared>:is(page-art,.bill,.cert,.flags){animation:art-ready .32s ease-out}
+ @keyframes art-ready{from{opacity:0}to{opacity:1}}
+}

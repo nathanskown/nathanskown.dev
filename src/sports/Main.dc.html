@@ -139,11 +139,13 @@
 
 <div class="s-cols">
 <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{scoreWait}}"><div class="modern-only waitbox" role="status"><b>Loading the schedule</b><small>Checking start times, live scores and finals.</small><i class="slots" aria-hidden="true"></i></div></sc-if>
 <sc-for list="{{boards}}" as="B" hint-placeholder-count="4">
 <section class="t-panel" aria-label="{{B.name}}">
 <div class="t-ph"><h2>{{B.name}}</h2><span class="dim">{{B.sub}}</span></div>
 <div class="t-pb">
-<sc-if value="{{B.msg}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{B.msg}}</div></sc-if>
+<sc-if value="{{B.msg}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{B.msg}}</div>
+<sc-if value="{{B.other}}"><button type="button" class="modern-only s-tab" onClick="{{otherGames}}">See all sports →</button></sc-if></sc-if>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{B.games}}" as="g" hint-placeholder-count="6">
 <div class="{{g.cls}}" data-game="{{g.eventId}}" onClick="{{g.go}}">
@@ -426,7 +428,7 @@ class Component extends DCLogic {
           var tb = day === 0 && S.boards[lg + ':1'] && !L.kind ? S.boards[lg + ':1'].events || [] : [];
           var nx = flat.concat(tb).filter(function (e) { return e.state === 'pre' && dk(e.start) > target; }).sort(function (x, y) { return x.start > y.start ? 1 : -1; })[0];
           B.msg = 'No games ' + (day === 0 ? 'today' : day < 0 ? 'yesterday' : 'tomorrow') + (nx ? '. Next: ' + SD.gameDay(nx.start) + ' · ' + SD.startTime(nx.start, nx.tbd) : '.');
-          boards.push(B); return;
+          B.other=!all; boards.push(B); return;
         }
         b = Object.assign({}, b, { events: kept });
       }
@@ -505,8 +507,11 @@ class Component extends DCLogic {
       idle=boards.filter(function(b){return !b._has && /^No games /.test(b.msg)});
       boards=boards.filter(function(b){return idle.indexOf(b)<0});
     }
+    var waitingBoards = boards.filter(function(b){return b.msg==='Loading…'});
+    var scoreWait=waitingBoards.length>0 && document.documentElement.classList.contains('modern');
+    if(scoreWait) boards=boards.filter(function(b){return b.msg!=='Loading…'});
     if(pinned.length) boards.unshift({name:'Your teams',sub:'Following',games:pinned,msg:'',more:false});
-    if (all && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
+    if (all && !scoreWait && S.loaded && !boards.length) boards.push({ name: S.show && S.show !== 'all' ? 'Nothing to show' : 'Nothing on', sub: '', games: [], msg: S.show && S.show !== 'all' ? 'No ' + ({ 'in': 'live', post: 'finished', pre: 'upcoming' })[S.show] + ' games in any league. Choose All to see the full schedule.' : 'No games in any league ' + (day === 0 ? 'right now.' : 'on that day.') });
 
     // power ratings sidebar
     var plg = S.lg !== 'all' && SD.LEAGUES[S.lg].teams ? S.lg : 'nfl', pm = S.models[plg];
@@ -564,7 +569,7 @@ class Component extends DCLogic {
       toggleFollow: function () { self.setState({ fOpen: !S.fOpen }); if (!S.fOpen) setTimeout(function () { var i = document.getElementById('teamAdd'); if (i) i.focus(); }, 60); },
       emptyFollow: document.documentElement.classList.contains('modern') ? 'Search for a team to pin its scores here.' : "You’re not following any teams yet. Search above to add one. Each one gets a daily briefing here: last result, next game with the house's odds, record, form and rating rank. Its games are highlighted below.",
       favs: favs, followHint: this.hint(idx), q: S.q, onQ: function (e) { self.setState({ q: e.target.value }); }, results: results, hasResults: results.length > 0, noMatch: q.length >= 2 && !results.length && !!S.index,
-      strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, wkNav: wkNav, floor: JSON.stringify(S.lg !== 'all' ? S.lg : (order.filter(hasGames)[0] || '')), idle:idle, idleLabel:idle.length ? "No games · "+idle.length+(idle.length === 1 ? " league" : " leagues") : "", boards: boards, power: power, browse: browse, mc: mc,
+      strip: strip, mine: mine, hasFollows: mine.length > 0, noFollows: !mine.length, chips: chips, days: days, wkNav: wkNav, floor: JSON.stringify(S.lg !== 'all' ? S.lg : (order.filter(hasGames)[0] || '')), otherGames:chips[0].pick, scoreWait:scoreWait, idle:idle, idleLabel:idle.length ? "No games · "+idle.length+(idle.length === 1 ? " league" : " leagues") : "", boards: boards, power: power, browse: browse, mc: mc,
       dayLine: dl + (W ? ' (US Eastern dates)' : ' (US Eastern game day)') + ' · Times in ' + window.TZL + (liveN ? ' · ' + liveN + ' live now' : ''),
       slateLabel: W ? wl : SD.gameDay(SD.etToday(day)) + ' ET', hasLive: liveN > 0,
       statusCls: S.loaded ? '' : 'is-loading', statusTag: !S.loaded ? 'LOADING…' : (function () {
