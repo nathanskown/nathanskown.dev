@@ -29,6 +29,8 @@ from family_privacy import (  # noqa: E402
 
 KINDS = {"birth", "marriage", "death", "burial", "immigration", "census",
          "residence", "naturalization", "military", "origin"}
+SINGLE_KINDS = {"birth", "death", "burial"}
+REPEATABLE_KINDS = {"residence", "census", "immigration", "military", "naturalization"}
 LEVELS = {"town", "county", "state", "country"}
 BIO_HEADER = [
     "origin", "person_slug", "person_name", "context", "approx_year", "place_as_found",
@@ -62,8 +64,8 @@ def q(v):
     return "'" + str(v).replace("'", "''") + "'"
 
 
-def event_id(person_id, kind, date_text, place, spouse_id=""):
-    raw = "|".join([person_id or "", kind or "", date_text or "", place or "", spouse_id or ""])
+def event_id(person_id, kind, date_text, place, spouse_id="", origin=""):
+    raw = "|".join([person_id or "", kind or "", date_text or "", place or "", spouse_id or "", origin or ""])
     return hashlib.sha256(raw.encode()).hexdigest()[:20]
 
 
@@ -120,6 +122,38 @@ def reviewed_place(row):
     corrected = (row.get("corrected_place") or "").strip()
     proposed = (row.get("proposed_normalized_place") or "").strip()
     return corrected or proposed
+
+
+def row_year(row):
+    text = None if blank(row.get("approx_year")) else str(row.get("approx_year")).strip()
+    return parse_date(text)["year"], text
+
+
+def years_merge(a, b):
+    return a is None or b is None or a == b
+
+
+def place_key(rec):
+    return (rec.get("place_label") or "").strip()
+
+
+def find_merge_target(kept, pid, kind, year, place):
+    """Event a prose row should merge into, or None."""
+    same = [rec for rec in kept if rec["person_id"] == pid and rec["kind"] == kind]
+    if kind in SINGLE_KINDS:
+        structured = [rec for rec in same if rec.get("origin") == "structured"]
+        return (structured or same or [None])[0]
+    if kind == "marriage":
+        for rec in same:
+            if years_merge(rec.get("year"), year):
+                return rec
+        return None
+    if kind in REPEATABLE_KINDS:
+        for rec in same:
+            if rec.get("year") == year and place_key(rec) == (place or "").strip():
+                return rec
+        return None
+    return None
 
 
 def match_structured(kept, row):
@@ -224,6 +258,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
         "mapped": 0, "unmatched": [], "living_skipped": [],
         "ignored": [], "flagged": [], "refused": [],
         "no_source": [], "unlabeled": [], "events": 0,
+        "merged": 0, "unconfirmed_place_not_merged": 0,
     }
     events_path = handoff / "timeline" / "events.json"
     events = json.loads(events_path.read_text(encoding="utf-8")) if events_path.is_file() else []
@@ -275,7 +310,7 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
         if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place)):
             status = "unconfirmed"
         keep({
-            "id": event_id(pid, kind, date_text, raw_place or "", spouse or ""),
+            "id": event_id(pid, kind, date_text, raw_place or "", spouse or "", "structured"),
             "person_id": pid, "spouse_id": spouse if spouse else None, "kind": kind,
             "date_text": date_text, "year": parsed["year"], "month": parsed["month"], "day": parsed["day"],
             "precision": parsed["precision"], "place_id": None, "place_label": None,
@@ -314,6 +349,10 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             if status_review != "approved":
                 report["ignored"].append(f"bio:{i} review_status={status_review or 'blank'}")
                 continue
+            context = str(row.get("context") or "").strip().lower()
+            if context == "other mention" or context.startswith("other mention"):
+                report["ignored"].append(f"bio:{i} context={row.get('context')!r}")
+                continue
             pid = (row.get("person_slug") or "").strip()
             person = people.get(pid) or {}
             if not pid:
@@ -330,25 +369,51 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True):
             if not source:
                 report["no_source"].append(f"{pid} {kind} bio")
                 continue
-            year_text = None if blank(row.get("approx_year")) else str(row.get("approx_year")).strip()
+            year, year_text = row_year(row)
             parsed = parse_date(year_text)
             raw_place = reviewed_place(row)
+            status = label_of(row.get("review_label"))
+            target = find_merge_target(kept, pid, kind, year, raw_place)
+            if target is not None:
+                if target["status"] == "confirmed" and status == "unconfirmed" and not place_key(target):
+                    report["unconfirmed_place_not_merged"] += 1
+                    continue
+                report["merged"] += 1
+                if not place_key(target) and raw_place:
+                    place_id, place_label, mapped = attach_place(raw_place, places, report)
+                    if place_excluded(pid, kind, raw_place, place_label or "", person):
+                        place_id, place_label, mapped = None, None, None
+                    target["place_id"] = place_id
+                    target["place_label"] = place_label
+                    if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(place_label)):
+                        target["status"] = "unconfirmed"
+                        if mapped:
+                            mapped["level"] = "country"
+                if target.get("origin") != "structured" and status == "confirmed" and target["status"] != "confirmed":
+                    target["status"] = "confirmed"
+                    if raw_place:
+                        place_id, place_label, mapped = attach_place(raw_place, places, report)
+                        if place_excluded(pid, kind, raw_place, place_label or "", person):
+                            place_id, place_label, mapped = None, None, None
+                        target["place_id"] = place_id
+                        target["place_label"] = place_label
+                        target["source"] = source
+                continue
             place_id, place_label, mapped = attach_place(raw_place, places, report)
             if place_excluded(pid, kind, raw_place, place_label or "", person):
                 place_id, place_label, mapped = None, None, None
-            status = label_of(row.get("review_label"))
             origin = origin_of(row.get("origin"))
             if kind == "origin" and (brickie_person(person) or looks_ukrainian(raw_place) or looks_ukrainian(place_label)):
                 status = "unconfirmed"
                 if mapped:
                     mapped["level"] = "country"
             rec = {
-                "id": event_id(pid, kind, year_text, raw_place or "", ""),
+                "id": event_id(pid, kind, year_text, raw_place or "", "", origin),
                 "person_id": pid, "spouse_id": None, "kind": kind,
                 "date_text": year_text, "year": parsed["year"], "month": parsed["month"], "day": parsed["day"],
                 "precision": parsed["precision"] if parsed["year"] else "unknown",
                 "place_id": place_id, "place_label": place_label,
-                "origin": origin, "status": status, "source": source,
+                "origin": origin, "status": status, "source": source, "raw_place": raw_place,
             }
             keep(rec)
             if origin == "bio_reviewed":
@@ -422,6 +487,8 @@ def print_report(r, out=sys.stdout):
     for x in r["flagged"]:
         print(f"  - {x}", file=out)
     print(f"Skipped, no source: {len(r['no_source'])}", file=out)
+    print(f"Merged rows: {r['merged']}", file=out)
+    print(f"Unconfirmed place not merged: {r['unconfirmed_place_not_merged']}", file=out)
     print(f"SQL: {r['sql']}", file=out)
 
 

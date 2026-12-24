@@ -303,6 +303,7 @@ class Import(unittest.TestCase):
         self.assertEqual(unmatched["place_label"], "Nowhere County")
         self.assertEqual(unmatched["source"], "Source withheld")
         emma_rows = [r for r in rows if r["person_id"] == "emma-hoech" and r["kind"] == "burial"]
+        self.assertEqual(len(emma_rows), 1, "a prose burial merges into the structured burial")
         self.assertTrue(emma_rows)
         self.assertTrue(all(r["place_id"] is None and not r["place_label"] for r in emma_rows),
                         "Emma Hoech burial places are held out even when rolled up to a county")
@@ -324,6 +325,130 @@ class Import(unittest.TestCase):
         self.assertFalse(any(r["date_text"] == "1930" for r in rows), "rejected bio rows are not imported")
         stored = " ".join(str(x) for r in rows for x in r)
         self.assertNotRegex(stored.lower(), r"informant|funeral home|funeral-home|12 oak")
+
+
+BIO_HEADER = ["origin", "person_slug", "person_name", "context", "approx_year", "place_as_found",
+              "proposed_normalized_place", "confidence", "ambiguous", "mentions", "source_field",
+              "source_snippet", "review_status", "reviewer_note", "corrected_place", "review_label",
+              "review_note"]
+
+
+def bio_row(**kwargs):
+    row = {k: "" for k in BIO_HEADER}
+    row.update({"origin": "prose", "review_status": "approved", "source_snippet": "Made-up note",
+                "review_label": "Confirmed", "confidence": "high", "mentions": "1"})
+    row.update(kwargs)
+    if not row["proposed_normalized_place"]:
+        row["proposed_normalized_place"] = row.get("place_as_found") or ""
+    return row
+
+
+class ProseMerge(unittest.TestCase):
+    def setUp(self):
+        self.handoff = Path(tempfile.mkdtemp())
+        self.out = Path(tempfile.mkdtemp())
+        for pid, name in (("ada-example", "Ada"), ("ned-sample", "Ned"), ("bea-example", "Bea")):
+            write_json(self.handoff / "people" / f"{pid}.json", {
+                "id": pid, "given_name": name, "is_living": False, "branch": "Example",
+                "status": "confirmed", "source": "fake",
+            })
+        write_json(self.handoff / "timeline" / "events.json", [
+            {"person_id": "ada-example", "kind": "birth", "date_text": "1901", "place": "Raw birth",
+             "label": "unconfirmed", "source": "Made-up birth", "origin": "structured"},
+            {"person_id": "ada-example", "kind": "death", "date_text": "1980", "place": "Raw death",
+             "label": "confirmed", "source": "Made-up death", "origin": "structured"},
+            {"person_id": "ada-example", "kind": "marriage", "date_text": "1925", "place": "Raw marriage",
+             "label": "confirmed", "source": "Made-up marriage", "origin": "structured"},
+            {"person_id": "ada-example", "kind": "census", "date_text": "1910", "place": "Faketown",
+             "label": "confirmed", "source": "Made-up census", "origin": "structured"},
+            {"person_id": "ned-sample", "kind": "birth", "date_text": "1888", "place": "Raw birth",
+             "label": "confirmed", "source": "Made-up birth", "origin": "structured"},
+        ])
+        places = self.handoff / "places.csv"
+        with places.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["place_name", "level", "lat", "lon"])
+            w.writeheader()
+            w.writerow({"place_name": "Faketown", "level": "town", "lat": "40.1", "lon": "-89.2"})
+            w.writerow({"place_name": "Othertown", "level": "town", "lat": "41.0", "lon": "-90.0"})
+        self.places = places
+        bio = self.handoff / "bio-places-review.csv"
+        with bio.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=BIO_HEADER)
+            w.writeheader()
+            # Unconfirmed birth with no place takes a confirmed prose place, whatever the year.
+            w.writerow(bio_row(person_slug="ada-example", context="birth", approx_year="1902",
+                               place_as_found="Faketown", review_label="Confirmed"))
+            # A second prose birth collapses into the same event.
+            w.writerow(bio_row(person_slug="ada-example", context="birth", approx_year="1899",
+                               place_as_found="Othertown", review_label="Unconfirmed"))
+            # Confirmed death does not take an unconfirmed prose place.
+            w.writerow(bio_row(person_slug="ada-example", context="death", approx_year="1980",
+                               place_as_found="Othertown", review_label="Unconfirmed"))
+            # Marriage merges when the year matches.
+            w.writerow(bio_row(person_slug="ada-example", context="marriage", approx_year="1925",
+                               place_as_found="Faketown", review_label="Confirmed"))
+            # Marriage with a missing year merges into the existing marriage.
+            w.writerow(bio_row(person_slug="ada-example", context="marriage", approx_year="",
+                               place_as_found="Othertown", review_label="Confirmed"))
+            # Marriage with a different year stays separate.
+            w.writerow(bio_row(person_slug="ada-example", context="marriage", approx_year="1931",
+                               place_as_found="Othertown", review_label="Confirmed"))
+            # Census merges only when year and place both match. This structured census has no place yet.
+            w.writerow(bio_row(person_slug="ada-example", context="census", approx_year="1910",
+                               place_as_found="Faketown", review_label="Confirmed"))
+            # Same census year and place collapses.
+            w.writerow(bio_row(person_slug="ada-example", context="census", approx_year="1910",
+                               place_as_found="Faketown", review_label="Confirmed"))
+            # No structured burial: two prose rows become one event, confirmed wins and supplies the place.
+            w.writerow(bio_row(person_slug="bea-example", context="burial", approx_year="1940",
+                               place_as_found="Othertown", review_label="Unconfirmed"))
+            w.writerow(bio_row(person_slug="bea-example", context="burial", approx_year="1941",
+                               place_as_found="Faketown", review_label="Confirmed"))
+            # Confirmed birth with no place refuses an unconfirmed prose place.
+            w.writerow(bio_row(person_slug="ned-sample", context="birth", approx_year="1888",
+                               place_as_found="Faketown", review_label="Unconfirmed"))
+            w.writerow(bio_row(person_slug="ada-example", context="other mention", approx_year="1905",
+                               place_as_found="Faketown", review_label="Confirmed"))
+        self.bio = bio
+
+    def test_merge_rules(self):
+        report = tl.run(self.handoff, self.places, self.bio, self.out)
+        self.assertGreaterEqual(report["merged"], 4)
+        self.assertEqual(report["unconfirmed_place_not_merged"], 2)
+        self.assertTrue(any("other mention" in x for x in report["ignored"]))
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        for f in sorted(MIGRATIONS.glob("*.sql")):
+            db.executescript(f.read_text())
+        for pid, name in (("ada-example", "Ada"), ("ned-sample", "Ned"), ("bea-example", "Bea")):
+            db.execute(
+                "INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES (?,?,NULL,NULL,1900,NULL,0,'Example',NULL,'confirmed','fake','x')",
+                (pid, name),
+            )
+        apply_sql(db, self.out / "import.sql")
+        rows = list(db.execute("SELECT * FROM life_events"))
+        births = [r for r in rows if r["person_id"] == "ada-example" and r["kind"] == "birth"]
+        self.assertEqual(len(births), 1)
+        self.assertEqual(births[0]["place_label"], "Faketown")
+        self.assertEqual(births[0]["origin"], "structured")
+        deaths = [r for r in rows if r["person_id"] == "ada-example" and r["kind"] == "death"]
+        self.assertEqual(len(deaths), 1)
+        self.assertFalse(deaths[0]["place_label"])
+        marriages = [r for r in rows if r["kind"] == "marriage"]
+        self.assertEqual(len(marriages), 2)
+        same_year = [r for r in marriages if r["date_text"] == "1925"][0]
+        self.assertEqual(same_year["place_label"], "Faketown")
+        self.assertEqual(same_year["origin"], "structured")
+        censuses = [r for r in rows if r["kind"] == "census"]
+        self.assertEqual(len(censuses), 2, "a census with no place is not an exact duplicate of a placed census")
+        burials = [r for r in rows if r["person_id"] == "bea-example" and r["kind"] == "burial"]
+        self.assertEqual(len(burials), 1)
+        self.assertEqual(burials[0]["status"], "confirmed")
+        self.assertEqual(burials[0]["place_label"], "Faketown")
+        ned = [r for r in rows if r["person_id"] == "ned-sample" and r["kind"] == "birth"]
+        self.assertEqual(len(ned), 1)
+        self.assertFalse(ned[0]["place_label"])
+        self.assertFalse(any(r["date_text"] == "1905" for r in rows))
 
 
 class Sources(unittest.TestCase):
