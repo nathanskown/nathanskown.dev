@@ -1,6 +1,30 @@
 {
- "updated": "2026-12-24T20:44:40+00:00",
+ "updated": "2026-12-24T21:04:58+00:00",
  "items": [
+  {
+   "at": "2026-12-24T21:00:12+00:00",
+   "msg": "iPhone Safari: full-height dropdowns, larger chart controls, and a play arrow that stays an arrow"
+  },
+  {
+   "at": "2026-12-24T21:00:12+00:00",
+   "msg": "Rebuild pages"
+  },
+  {
+   "at": "2026-12-24T21:00:12+00:00",
+   "msg": "Model history: timeline entries that open on request"
+  },
+  {
+   "at": "2026-12-24T21:00:12+00:00",
+   "msg": "Methodology: chapters that open on request"
+  },
+  {
+   "at": "2026-12-24T21:00:12+00:00",
+   "msg": "Screener: 25 rows first, readable rows on phones, data notes one tap away"
+  },
+  {
+   "at": "2026-12-24T21:00:12+00:00",
+   "msg": "Under the hood: a cleaner change log and a full-size holders link; Laurentian and Omaha clear of the score on small phones"
+  },
   {
    "at": "2026-12-24T20:05:22+00:00",
    "msg": "Fix draft-card, country, date, and source-note bugs from the dry run."
@@ -56,30 +80,6 @@
   {
    "at": "2026-12-24T05:25:13+00:00",
    "msg": "Draft 10: an ownership map you can zoom, step back a quarter and read by type"
-  },
-  {
-   "at": "2026-12-24T05:25:12+00:00",
-   "msg": "Draft 09: price charts with round axes, clear labels, better touch and every event shown"
-  },
-  {
-   "at": "2026-12-24T05:25:10+00:00",
-   "msg": "Draft 07: Today on NSKN shows the index, one game and today's dailies"
-  },
-  {
-   "at": "2026-12-24T04:35:48+00:00",
-   "msg": "Add four Ethics and four FSA practice sets"
-  },
-  {
-   "at": "2026-12-24T04:34:47+00:00",
-   "msg": "Put back the space before the arrow on Classic scoreboard links"
-  },
-  {
-   "at": "2026-12-24T04:29:43+00:00",
-   "msg": "Make the scoreboard quicker to scan, with live game detail"
-  },
-  {
-   "at": "2026-12-24T04:09:16+00:00",
-   "msg": "Open Zombie Tower with an interactive pixel skyline and local best floor"
   }
  ]
 }
