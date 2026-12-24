@@ -45,6 +45,13 @@ a{color:var(--accent)}[hidden]{display:none!important}.sub{color:var(--sub);font
   }
   const apart = (a, b) => rgb(a.slice(1)).reduce((s, v, i) => s + Math.abs(v - rgb(b.slice(1))[i]), 0);
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!window.NSKN?.motion?.paused();
-  return { root, clear, esc, paint, apart, calm };
+  // Remember how a long list was left (what was open, where the page was), so Back returns to the same place.
+  const spot = {
+    get: name => (history.state?.nsknSpot || {})[name],
+    set(name, value) { history.replaceState({ ...history.state, nsknSpot: { ...history.state?.nsknSpot, [name]: value } }, ''); },
+    hold(name) { addEventListener('pagehide', () => spot.set(name + 'Y', Math.round(scrollY))); },
+    back(name) { const y = spot.get(name + 'Y'); if (y > 0 && performance.getEntriesByType('navigation')[0]?.type !== 'navigate') requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, y))); }
+  };
+  return { root, clear, esc, paint, apart, calm, spot };
 })();
 window.extraRoot = window.Extra.root;

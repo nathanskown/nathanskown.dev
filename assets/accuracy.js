@@ -1,5 +1,6 @@
 // Compare season accuracy across leagues, then inspect overlapping windows within a league.
 window.pageExtra=c=>{
+ pickList(c);
  const data=c.accuracy,host=document.querySelector('[data-extra=accuracy]');
  if(!host)return;
  if(!data?.stats?.decided){Extra.clear(host);return}
@@ -150,3 +151,65 @@ window.pageExtra=c=>{
   $('.history').lastChild.click()
  }
 };
+
+// The picks themselves: the newest ten first, then every result on file by date, with upcoming picks kept apart.
+function pickList(c){
+ const d=c.picks,host=document.querySelector('[data-extra=picks]');
+ if(!host)return;
+ if(!d||!(d.graded.length||d.pend.length)){Extra.clear(host);return}
+ const esc=Extra.esc,spot=Extra.spot;
+ const root=Extra.root(host,d.key+[...d.graded.slice(0,3),...d.pend.slice(0,3)].map(r=>r.home),`<style>
+ :host{margin:8px 0 32px}section+section{margin-top:40px}.head{border-top:1px solid var(--edge);padding:16px 0 12px}
+ .tools{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.tools button{padding:0 14px}.tools label{margin-left:auto;display:flex;align-items:center;gap:8px}
+ details{border-top:1px solid var(--hair)}details:last-of-type{border-bottom:1px solid var(--hair)}summary{padding:4px 0;gap:10px}summary .sub{font-weight:450}
+ ol{list-style:none;margin:0;padding:0 0 8px}li{border-top:1px solid var(--hair)}
+ .r{display:grid;grid-template-columns:86px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 20px;align-items:center;gap:4px 18px;min-height:64px;padding:8px 4px;color:inherit;text-decoration:none;font-variant-numeric:tabular-nums}
+ .r:hover,.r:focus-visible{background:var(--wash)}.r>i{color:var(--accent);font-style:normal;text-align:right}
+ .m{display:inline-flex;align-items:center;gap:7px;font-weight:650}.m b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.6px solid currentColor;font-size:13px;line-height:1}
+ .ok{color:var(--up)}.no{color:var(--dn)}.ok b{background:var(--up);border-color:var(--up);color:var(--paper)}.na{color:var(--sub)}
+ .g{display:grid;grid-template-columns:minmax(0,1fr) 40px;max-width:330px}.g span{overflow-wrap:anywhere}.g em{font-style:normal;text-align:right}.g .w{font-weight:700}
+ .k small{display:block;font-size:12px;color:var(--sub)}.t{font-weight:600}
+ .more{margin-top:14px;width:100%}.none{padding:18px 0;color:var(--sub)}p{margin-top:12px}
+ @media(max-width:700px){.r{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);gap:4px 10px;padding:10px 0}.r>i{display:none}.g{grid-column:2/-1;grid-row:1;max-width:none}.m{grid-row:1/3;align-self:start}.m span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.k{grid-row:2}.p .m{grid-row:auto;grid-column:1/-1}.p{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.p .m span{position:static;width:auto;height:auto;clip-path:none}.p .g{grid-column:1/-1;grid-row:auto}.p .k{grid-row:auto}.tools label{margin-left:0;width:100%}.tools select{flex:1}}
+ </style><section id="done" aria-label="Graded picks"></section><section id="next" aria-label="Upcoming picks"></section>`);
+ if(!root)return;
+ const saved=(host.lg===d.lg&&host.list)||spot.get('picks'+d.lg)||{},S=host.list={all:!!saved.all,next:!!saved.next,show:saved.show||'all',open:saved.open||null};
+ host.lg=d.lg;
+ const keep=()=>spot.set('picks'+d.lg,S);
+ const kind=r=>r.res==='Right'?'ok':r.res==='Wrong'?'no':'na';
+ const by=rows=>{const m=new Map();for(const r of rows)m.set(r.day,[...(m.get(r.day)||[]),r]);return [...m]};
+ const count=n=>n.toLocaleString('en-US');
+ const teams=(r,done)=>{const w=done&&r.hs!==r.as?(r.hs>r.as?1:0):-1;return `<div class="g"><span class="${w===0?'w':''}">${esc(r.away)}</span><em class="${w===0?'w':''}">${done?r.as:''}</em><span class="${w===1?'w':''}">${r.neutral||done?'':'at '}${esc(r.home)}</span><em class="${w===1?'w':''}">${done?r.hs:''}</em></div>`};
+ const row=r=>{const won=r.hs===r.as?'Tied':(r.hs>r.as?r.ha:r.aa)+' by '+Math.abs(r.hs-r.as);
+  return `<li><a class="r" href="${esc(r.href.replace('Game.dc.html?','/sports/game/?'))}"><span class="m ${kind(r)}"><b aria-hidden="true">${{ok:'✓',no:'×',na:'–'}[kind(r)]}</b><span>${kind(r)==='na'?(r.res==='Tie'?'Tie':'Toss-up'):r.res}</span></span>${teams(r,true)}<div class="k"><small>Model said</small><span class="t">${esc(r.pick)}</span> · ${esc(r.prob)}</div><div class="k"><small>${esc(r.lg)}${r.neutral?' · neutral':''} · Result</small><span class="t">${esc(won)}</span></div><i aria-hidden="true">›</i></a></li>`};
+ const soon=r=>`<li><a class="r p" href="${esc(r.href.replace('Game.dc.html?','/sports/game/?'))}"><span class="m na"><span>${esc(r.time.replace(/ [A-Z]+$/,''))}</span></span>${teams(r,false)}<div class="k"><small>Model says</small><span class="t">${esc(r.pick)}</span></div><div class="k"><small>${esc(r.lg)}${r.neutral?' · neutral':''} · Win chance</small><span class="t">${esc(r.prob)}</span></div><i aria-hidden="true">›</i></a></li>`;
+ const days=(rows,draw,all,note)=>by(rows).map(([day,list],i)=>`<details data-day="${esc(day)}" ${!all||(S.open?S.open.includes(day):i<2)?'open':''}><summary><span>${esc(day)}</span><span class="sub">${note(day,list)}</span></summary><ol>${list.map(draw).join('')}</ol></details>`).join('');
+ const watch=box=>{for(const x of box.querySelectorAll('details'))x.addEventListener('toggle',()=>{if(S.all){S.open=[...root.querySelectorAll('#done details[open]')].map(q=>q.dataset.day);keep()}})};
+ const tally=k=>d.graded.filter(r=>k==='all'||kind(r)===k).length;
+ function done(){
+  const box=root.querySelector('#done');box.hidden=!d.graded.length;if(!d.graded.length)return;
+  const rows=d.graded.filter(r=>S.show==='all'||kind(r)===S.show),shown=S.all?rows:rows.slice(0,10),names={all:'All',ok:'Right',no:'Wrong'};
+  const all=by(rows);
+  box.innerHTML=`<div class="row head"><h2>Graded picks</h2><span class="sub">${S.all?count(rows.length)+' listed':'Latest '+shown.length+' of '+count(rows.length)}, newest first · dates in ET</span></div>
+  <div class="tools"><div class="set" role="group" aria-label="Result">${Object.keys(names).map(k=>`<button data-show="${k}" aria-pressed="${S.show===k}">${names[k]} ${count(tally(k))}</button>`).join('')}</div>
+  <label><span class="sub">Go to date</span><select><option value="">Latest</option>${all.map(([day,l])=>`<option value="${esc(day)}">${esc(day)} (${l.length})</option>`).join('')}</select></label></div>
+  ${shown.length?days(shown,row,S.all,(day,list)=>{const have=rows.filter(r=>r.day===day),n=k=>have.filter(r=>kind(r)===k).length;return S.show!=='all'?have.length+' listed':[n('ok')+' right',n('no')+' wrong',n('na')?n('na')+' not scored':''].filter(Boolean).join(', ')+(list.length<have.length?' · '+list.length+' shown':'')}):'<div class="none">None on file.</div>'}
+  ${rows.length>10?`<button class="more" id="all" aria-expanded="${S.all}">${S.all?'Show the latest 10 only':'Show all '+count(rows.length)+' results by date'}</button>`:''}
+  ${d.n>d.graded.length?`<p class="sub">Every graded pick counts in the accuracy above: ${count(d.n)} this season, right and wrong. Game by game, this page keeps the latest 40 per league, so an older day can be missing some games.</p>`:''}`;
+  box.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{S.show=b.dataset.show;S.open=null;keep();done();box.querySelector(`[data-show=${S.show}]`).focus({preventScroll:true})});
+  const more=box.querySelector('#all');if(more)more.onclick=()=>{S.all=!S.all;S.open=null;keep();done();const b=box.querySelector('#all');if(S.all){box.querySelectorAll('.r')[10]?.focus({preventScroll:true})}else{b.focus({preventScroll:true});box.scrollIntoView({block:'start'})}};
+  box.querySelector('select').onchange=e=>{const day=e.target.value;if(!day)return box.scrollIntoView({block:'start'});if(!S.all||!S.open?.includes(day)){S.all=true;S.open=[...(S.open||by(rows).slice(0,2).map(x=>x[0])),day];keep();done()}const at=[...box.querySelectorAll('details')].find(x=>x.dataset.day===day);at.open=true;box.querySelector('select').value=day;at.querySelector('summary').focus({preventScroll:true});at.scrollIntoView({block:'start',behavior:Extra.calm()?'auto':'smooth'})};
+  watch(box)
+ }
+ function next(){
+  const box=root.querySelector('#next');box.hidden=!d.pend.length;if(!d.pend.length)return;
+  const shown=S.next?d.pend:d.pend.slice(0,6),have=day=>d.pend.filter(r=>r.day===day).length;
+  box.innerHTML=`<div class="row head"><h2>Logged, not yet played</h2><span class="sub">${S.next?count(d.pend.length)+' listed':'Next '+shown.length+' of '+count(d.pend.length)}${d.pendN>d.pend.length?' · '+count(d.pendN)+' logged':''}${d.prog?' · '+d.prog+' in progress':''}</span></div>
+  ${by(shown).map(([day,list])=>`<details open data-day="${esc(day)}"><summary><span>${esc(day)}</span><span class="sub">${have(day)} ${have(day)===1?'game':'games'}${list.length<have(day)?' · '+list.length+' shown':''}</span></summary><ol>${list.map(soon).join('')}</ol></details>`).join('')}
+  ${d.pend.length>6?`<button class="more" id="later" aria-expanded="${S.next}">${S.next?'Show the next 6 only':'Show all '+count(d.pend.length)+' upcoming picks'}</button>`:''}
+  <p class="sub">Not part of the record until the game is final. A pick is refreshed twice an hour until the start, then frozen. The last projection made before the start is the one graded.</p>`;
+  const b=box.querySelector('#later');if(b)b.onclick=()=>{S.next=!S.next;keep();next();if(S.next)box.querySelectorAll('.r')[6]?.focus({preventScroll:true});else{box.querySelector('#later').focus({preventScroll:true});box.scrollIntoView({block:'start'})}}
+ }
+ done();next();
+ if(!pickList.held){pickList.held=true;spot.hold('picks');spot.back('picks')}
+}
