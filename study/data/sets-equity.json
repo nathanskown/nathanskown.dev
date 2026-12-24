@@ -232,9 +232,9 @@
      "note": "EQ-FC11",
      "q": "If this year's dividend had been doubled, this year's free cash flow to equity would *most likely* have:",
      "choices": [
-      "No change",
-      "It would rise, since more cash reaches shareholders",
-      "It would fall by the extra dividend"
+      "Stayed the same",
+      "Risen, since more cash reaches shareholders",
+      "Fallen by the extra dividend"
      ],
      "answer": 0,
      "why": [
@@ -458,9 +458,9 @@
      "note": "EQ-RI10",
      "q": "The translation losses are *most likely* a problem for Chen's model because they:",
      "choices": [
-      "They make net income overstate the growth in book value",
-      "They have already been counted in net income",
-      "They change the cost of equity"
+      "Make net income overstate the growth in book value",
+      "Have already been counted in net income",
+      "Change the cost of equity"
      ],
      "answer": 0,
      "why": [

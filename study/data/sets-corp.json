@@ -1597,7 +1597,7 @@
      "answer": 1,
      "why": [
       "The 2028 bond will be repaid before most of the risk arrives.",
-      "A bondholder gains nothing extra in good times, so the focus is on what could go wrong. This risk grows slowly and falls after 2040.",
+      "A bondholder gains nothing extra in good times, so the focus is on what could go wrong. This risk grows slowly, and most of it arrives after 2040, long after the 2028 bond is repaid.",
       "Even if prices rose, a bondholder's payments are fixed."
      ]
     }
@@ -1725,32 +1725,38 @@
    "text": [
     "Vesna Horvat looks after the rights of small shareholders at a pension fund. She studies Castellan Ceramics, which makes tiles and is listed in Milan. A family company, Aurelia, stands at the top of a chain that ends with Castellan.",
     "[1]",
-    "Aurelia has no debt and belongs entirely to one family. The owner of more than half of a company's votes decides how it is run.",
+    "Borgo's shares in Castellan carry two votes each, and all other shares carry one. Aurelia has no debt and belongs entirely to one family. The owner of more than half of a company's votes decides how it is run.",
     "## A useful supplier",
-    "Castellan buys all of its clay from a private company that Aurelia also owns. The price is 15% above the market price. Castellan's yearly report mentions the contract in a note, without the price. The board has nine members, and seven of them work for Aurelia. No one else has looked at the contract.",
+    "Castellan buys all of its clay from a private company that Aurelia also owns. Last year it paid €23 million, which was 15% above the market price. Castellan's yearly report mentions the contract in a note, without the price. Horvat ignores tax when she works out who gains from it.",
+    "## The chief executive's pay",
+    "Castellan's chief executive isn't a member of the family. Two-thirds of the pay is a yearly bonus, which depends only on that year's sales. Last year sales grew by 2%, profit fell by 8%, and the bonus was paid in full.",
     "## Is this unusual?",
     "A new member of Horvat's team, Dermot Kiely, grew up in a country where most large companies have thousands of small owners. \"Surely this is rare,\" he says. \"Most listed companies in the world must have no controlling owner.\" He thinks that the main worry should be managers who run the company for themselves, as in the cases that he studied at college.",
-    "Horvat's fund owns 3% of Castellan. She plans to speak at the yearly meeting in May and wants to ask for one change. Castellan's profit fell by 8% last year, while its sales grew by 2%."
+    "Horvat's fund owns 3% of Castellan. She plans to speak at the yearly meeting in May and wants to ask for one change. The meeting will be held in Milan, and shareholders can also vote by mail."
    ],
    "tables": [
     {
      "title": "Ownership and votes",
      "head": [
       "Link",
-      "Share of capital and votes"
+      "Share of capital",
+      "Share of votes"
      ],
      "rows": [
       [
        "Aurelia in Borgo Holding",
-       "51%"
+       "60%",
+       "60%"
       ],
       [
        "Borgo Holding in Castellan",
-       "51%"
+       "45%",
+       "62%"
       ],
       [
        "Pension funds and small investors in Castellan",
-       "49%"
+       "55%",
+       "38%"
       ]
      ]
     }
@@ -1761,15 +1767,15 @@
      "note": "CORP-EG2",
      "q": "The share of Castellan's profit that belongs to the family, and the share of votes that it controls, are *closest* to:",
      "choices": [
-      "26% and 26%",
-      "26% and 51%",
-      "51% and 51%"
+      "27% and 37%",
+      "27% and 62%",
+      "45% and 62%"
      ],
      "answer": 1,
      "why": [
-      "The first figure is right. Votes don't shrink along the chain when each link gives control.",
-      "The family's share of the money is 0.51 × 0.51 = 26%, but it decides how Borgo votes its 51%. The wide gap is a warning sign.",
-      "The family owns only part of Borgo, so its share of the money is smaller."
+      "The first figure is right. The second shrinks the votes along the chain, 0.60 × 0.62 = 37%, but the family decides how Borgo votes all of its shares.",
+      "The family's share of the money is 0.60 × 0.45 = 27%, but it directs all of Borgo's votes. The wide gap is a warning sign.",
+      "Borgo owns 45%, but the family owns only part of Borgo."
      ]
     },
     {
@@ -1789,35 +1795,35 @@
      ]
     },
     {
-     "c": "Main conflict of interest",
-     "note": "CORP-EG1",
-     "q": "At Castellan, the main conflict is *most likely* between:",
+     "c": "Pay and results",
+     "note": "CORP-EG6",
+     "q": "Which change to the chief executive's pay would *best* serve Castellan's shareholders?",
      "choices": [
-      "The family and the other shareholders",
-      "The managers and all of the shareholders",
-      "The lenders and the family"
+      "Tying the bonus to return on capital over several years",
+      "Tying the bonus to sales in each quarter",
+      "Paying the bonus whether sales rise or fall"
      ],
      "answer": 0,
      "why": [
-      "With a controlling owner, the danger is that the owner takes value from everyone else.",
-      "That is the main conflict when ownership is spread widely.",
-      "Nothing here points to trouble with lenders."
+      "Pay should follow long-term results. Last year the bonus was paid in full while profit fell.",
+      "That shortens the view even more, and sales can grow while value is lost.",
+      "That would break the last link between pay and results."
      ]
     },
     {
      "c": "Related-party deals",
      "note": "CORP-EG5",
-     "q": "The *best* change for Horvat to ask for is that:",
+     "q": "Last year, the family's net gain from the price of the clay was *closest* to:",
      "choices": [
-      "The clay contract is moved to a longer term so that the price is stable",
-      "Independent directors review the clay contract and its price is published",
-      "The family adds more of its own staff to the board to watch the contract"
+      "€0.81 million",
+      "€2.19 million",
+      "€3.00 million"
      ],
      "answer": 1,
      "why": [
-      "That would lock in a price above the market.",
-      "Deals with an owner's other companies are a main way to take value out.",
-      "They'd be watching a deal that helps the family."
+      "This is the part of the extra cost that the family bore itself: 0.27 × 3.0 = €0.81 million.",
+      "The market price was 23 ÷ 1.15 = €20 million, so Castellan overpaid by €3 million. The family received all of it and bore 27% of the cost: 3.0 × (1 − 0.27) = €2.19 million. The other shareholders paid for that.",
+      "This is the whole overpayment, 23 − 20 = €3.0 million. It forgets that the family owns part of Castellan too."
      ]
     }
    ]

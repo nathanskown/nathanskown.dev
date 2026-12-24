@@ -377,7 +377,7 @@
     "[1]",
     "Pryor works out the total cost of holding the fund for three years. She counts the commission each time she trades and one full bid–offer spread for buying and selling together. She does not discount the fees or allow for growth in the investment.",
     "This morning the fund traded well above the value of its holdings. European markets were open at the time and all of the shares in the index were trading normally. The client asks whether something is wrong with the fund and whether the gap will last.",
-    "Pryor's assistant, Lars Dietrich, suggests that they skip both products and use a trading rule that he has tested. The rule buys companies on January 1 according to their full-year earnings for the year that ended the day before. In his backtest, it beat the market by 6% a year. The test covers 20 years and includes companies that later failed. Dietrich says that he tried 200 rules and that this one was the best by a wide margin."
+    "Pryor's assistant, Lars Dietrich, suggests that they skip both products and use a trading rule that he has tested. At the start of each month, the rule sells everything that it holds and buys a new group of small companies. It uses only figures that had already been published on that day. In his backtest, it beat the market by 6% a year, measured from closing prices. The test covers 20 years and includes companies that later failed, and it was the only rule that he tried. Pryor asks a dealer what it costs to trade shares of this kind. The dealer says about 0.30% of the value of each sale and 0.30% of the value of each purchase."
    ],
    "questions": [
     {
@@ -429,19 +429,19 @@
      ]
     },
     {
-     "c": "Look-ahead bias and data snooping",
-     "note": "PC-BT4",
-     "q": "The *most likely* problem with Dietrich's backtest is that:",
+     "c": "Trading costs in a backtest",
+     "note": "PC-BT11",
+     "q": "The yearly trading cost that Dietrich's backtest leaves out is *closest* to:",
      "choices": [
-      "It uses only companies that still exist, so failed ones are missing from the results",
-      "It should have used more past data to find more rules",
-      "It uses earnings before they were known, and the best of many rules may be luck"
+      "0.60%",
+      "3.60%",
+      "7.20%"
      ],
      "answer": 2,
      "why": [
-      "That would be survivorship bias. Nothing here suggests it.",
-      "Trying more rules would make the luck problem worse.",
-      "Year-end results come out weeks later. And out of 200 rules, a few will look good by chance."
+      "This is the cost for one month: 0.30% + 0.30% = 0.60%.",
+      "This counts only the purchases: 12 × 0.30% = 3.60%. He has to sell the old shares too.",
+      "He sells and buys everything 12 times a year: 12 × (0.30% + 0.30%) = 7.20%. That is more than the 6% by which the rule beat the market."
      ]
     }
    ],
