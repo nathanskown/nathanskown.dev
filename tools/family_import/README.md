@@ -192,19 +192,19 @@ The import keeps an exclusion list, matched by person and event type. Barbara Ga
 
 State and country rows that were rejected only because they cannot be pins can still go on the timeline. Either add a `timeline_status` column to the review CSV and set it to `approved`, or pass a separate `--state-country` CSV with the same columns. The place must be in the places file at `state` or `country`. The timeline shows the name. The map does not pin it and does not draw a line to it. Origin is the exception: an origin line may start at a country point, and that line is dashed, marked Unconfirmed, and hidden until the Unconfirmed toggle is on.
 
-A country name is stored as level `country`, even if the places file said `county`. Obvious country names are normalised when the places file is loaded.
+A place is stored as level `country` only when the places file says `country`, or the whole place name is a country or a known alias. A town whose name merely starts with a country word stays at the level in the places file.
 
-A draft registration is stored as kind `registration` and shown as "Registered for the draft". It is not a residence.
+A draft registration is stored as kind `registration` and shown as "Registered for the draft". It is not a residence. Only a row whose own event is a draft registration becomes that kind. A birth, death, marriage, burial or enlistment stays that kind even when the citation is a draft card. A structured event is never reclassified from its source text.
 
 Each event keeps only the source that matches its kind, date or keywords. If nothing matches and the person's list is long, the event says "See the person's record". Funeral, informant and cause-of-death wording is still withheld.
 
 Optional overrides live in `event-overrides.csv` (never committed). The match key is `person_id` + `kind` + `event_key`. `event_key` is the source row id (`structured:<person>:<kind>:<date>:<spouse>` or `bio:<csv line>`), the event id, or the event's `date_text`. Leave `event_key` blank only when that person and kind match exactly one event. Columns:
 
 ```
-person_id,kind,event_key,drop,year,date_text,new_kind,place_id,place_name,clear_place,status,note
+person_id,kind,event_key,drop,year,date_text,new_kind,place_id,place_name,clear_place,clear_date,status,note
 ```
 
-`drop` removes the event. The other columns set the year or date, change the kind, set a place by id or name, clear the place, set Confirmed or Unconfirmed, or replace the note shown as the source. A replacement note is scrubbed before it is stored: a real street is removed, and a phrase such as "no street address given" is kept. The dry run lists every override that was applied and every one that matched nothing.
+`drop` removes the event. The other columns set the year or date, change the kind, set a place by id or name, clear the place, clear the date, set Confirmed or Unconfirmed, or replace the note shown as the source. Set `clear_date` to `1`, or set `year` or `date_text` to `undated`, to store no date. The page then shows "Date unknown". A replacement note is scrubbed before it is stored: a real street is removed, and a phrase such as "no street address given" is kept. The dry run lists every override that was applied and every one that matched nothing.
 
 When a Confirmed birth or death has no place, and an Unconfirmed event of the same kind and a compatible year has a place, the import keeps one event: the place stays, and the label is Unconfirmed, so it stays hidden until the toggle is on. The dry run lists each of those merges.
 

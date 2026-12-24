@@ -18,9 +18,10 @@ const KIND = {
 };
 const STAGE = {
   origin: 0, birth: 1,
-  residence: 2, census: 2, immigration: 2, marriage: 2, military: 2,
-  registration: 2, naturalization: 2,
-  death: 3, burial: 4,
+  immigration: 2,
+  residence: 3, census: 3, marriage: 3, military: 3,
+  registration: 3, naturalization: 3,
+  death: 4, burial: 5,
 };
 const SENSITIVE = /funeral|undertaker|mortuar|informant|cause[\s-]*of[\s-]*death|obituar/i;
 const STREET = /\b(?:\d{1,6}\s+)?[A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b\.?/g;
@@ -34,7 +35,7 @@ const VIEWS = {
 
 export function scrubShown(text) {
   const s = String(text || "");
-  if (SENSITIVE.test(s)) return "Source withheld";
+  if (SENSITIVE.test(s) || /\[snippet withheld:/i.test(s)) return "Source withheld";
   const held = [];
   const protectedText = s.replace(/\bno(?:\s+street)?\s+address(?:\s+given)?\b/gi, (phrase) => {
     held.push(phrase);
@@ -45,7 +46,15 @@ export function scrubShown(text) {
     return saint ? match : "";
   }).replace(/\[street address omitted\]/gi, "").replace(/\s+/g, " ").trim();
   held.forEach((phrase, i) => { out = out.replace(`\u0000${i}\u0000`, phrase); });
+  out = out.replace(/\(\s*0\s+sources?\b[^)]*\)?/gi, " ").replace(/\(\s*$/g, " ").replace(/\s+/g, " ").trim();
+  if ((out.match(/\(/g) || []).length > (out.match(/\)/g) || []).length) out = out.slice(0, out.lastIndexOf("(")).trim();
   return out;
+}
+
+function shownDate(text) {
+  const s = String(text || "").trim();
+  if (!s || /^undated$/i.test(s)) return "Date unknown";
+  return s;
 }
 
 export function parseFilters(params) {
@@ -291,7 +300,7 @@ export async function renderTimeline(db, params) {
       body += `<section class="tl-dec" id="${id}"><h2>${title}</h2>` + list.map((e) => {
         const unc = e.status !== "confirmed";
         return `<article class="tl-item${unc ? " unc" : ""}"><span class="mk" aria-hidden="true"></span><div>`
-          + `<div class="when">${esc(e.date_text || "Date unknown")} · ${esc(KIND[e.kind] || e.kind)}</div>`
+          + `<div class="when">${esc(shownDate(e.date_text))} · ${esc(KIND[e.kind] || e.kind)}</div>`
           + `<div class="what">${personLink(e.person)}${e.place_name ? ` · ${esc(e.place_name)}` : ""}</div>`
           + `${statusBadge(e.status)}`
           + (e.source ? `<details class="src"><summary>Source</summary><p>${esc(e.source)}</p></details>` : "")
@@ -567,12 +576,12 @@ export async function renderMap(db, params) {
     list = `<p class="muted">No places match these filters.</p>`;
   } else {
     list = `<ol class="place-list">${listPlaces.map((p) => `<li id="place-${esc(p.place_id)}"><h3>${esc(p.name)}</h3>`
-      + p.events.map((e) => `<p class="evline">${esc(e.date_text || "Date unknown")} · ${esc(KIND[e.kind] || e.kind)} · ${personLink(e.person)} ${statusBadge(e.status)}</p>`).join("")
+      + p.events.map((e) => `<p class="evline">${esc(shownDate(e.date_text))} · ${esc(KIND[e.kind] || e.kind)} · ${personLink(e.person)} ${statusBadge(e.status)}</p>`).join("")
       + `</li>`).join("")}</ol>`;
     if (broadGroups.size) {
       list += `<h3 class="label">Known only by state or country</h3><p class="note">These events stay on the timeline. They are not drawn as pins.</p>`
         + `<ol class="place-list">${[...broadGroups.values()].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<li><h3>${esc(p.name)}</h3>`
-          + p.events.map((e) => `<p class="evline">${esc(e.date_text || "Date unknown")} · ${esc(KIND[e.kind] || e.kind)} · ${personLink(e.person)} ${statusBadge(e.status)}</p>`).join("")
+          + p.events.map((e) => `<p class="evline">${esc(shownDate(e.date_text))} · ${esc(KIND[e.kind] || e.kind)} · ${personLink(e.person)} ${statusBadge(e.status)}</p>`).join("")
           + `</li>`).join("")}</ol>`;
     }
   }

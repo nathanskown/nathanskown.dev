@@ -94,10 +94,19 @@ def scrub_source(text):
         return ""
     if SENSITIVE.search(s) or FUNERAL_HOST.search(s):
         return ""
+    if re.search(r"\[snippet withheld:[^\]]*\]", s, re.I):
+        s = re.sub(r"\[snippet withheld:[^\]]*\]", " ", s, flags=re.I)
+        if not s.strip():
+            return ""
     s = OMITTED.sub(" ", s)
     s = _scrub_streets(s)
     s = LATLON.sub(" ", s)
-    s = re.sub(r"\s+", " ", s).strip(" ,;:-")
+    s = re.sub(r"\(\s*0\s+sources?\b[^)]*\)?", " ", s, flags=re.I)
+    s = re.sub(r"\(\s*0\s+sources?\b.*$", " ", s, flags=re.I)
+    s = re.sub(r"\(\s*$", " ", s)
+    s = re.sub(r"\s+", " ", s).strip(" ,;:-(")
+    if s.count("(") > s.count(")"):
+        s = s[:s.rfind("(")].strip(" ,;:-")
     return s
 
 

@@ -45,7 +45,7 @@ COUNTRY_NAMES = {
 }
 OVERRIDE_HEADER = [
     "person_id", "kind", "event_key", "drop", "year", "date_text", "new_kind",
-    "place_id", "place_name", "clear_place", "status", "note",
+    "place_id", "place_name", "clear_place", "clear_date", "status", "note",
 ]
 LEVELS = {"town", "county", "state", "country"}
 BIO_HEADER = [
@@ -159,8 +159,16 @@ def own_life_kind(row):
 
 
 def note_says_draft(row):
-    blob = f"{row.get('context') or ''} {note_text(row)} {row.get('source_snippet') or ''} {row.get('source_field') or ''}".lower()
-    return bool(re.search(r"\bdraft\b|selective service|registered for the draft|draft registration|draft card", blob))
+    """True only when this row's own event is a draft registration, not merely cited to a draft card."""
+    context = str(row.get("context") or "").strip().lower()
+    if context in {"registration", "draft", "draft registration"}:
+        return True
+    if context in {"birth", "death", "burial", "marriage", "military", "enlistment"}:
+        return False
+    blob = f"{context} {note_text(row)}"
+    if re.search(r"draft card", blob) and not re.search(r"registered for the draft|draft registration", blob):
+        return False
+    return bool(re.search(r"registered for the draft|draft registration", blob))
 
 
 def note_says_residence(row):
@@ -278,10 +286,11 @@ def load_places(path: Path):
 
 
 def country_level(name, level):
-    """A country name is stored as country, even if the places file said county."""
+    """A place is a country only when the places file says so, or the whole name is a country."""
+    if level == "country":
+        return "country"
     key = re.sub(r"\s+", " ", str(name or "").strip().lower())
-    head = key.split(",")[0].strip()
-    if key in COUNTRY_NAMES or head in COUNTRY_NAMES:
+    if key in COUNTRY_NAMES:
         return "country"
     return level
 
@@ -372,8 +381,6 @@ def run(handoff: Path, places_file, bio_file, out_dir: Path, dry_run=True,
         if not source:
             report["no_source"].append(f"{pid} {kind}")
             continue
-        if kind != "registration" and re.search(r"\bdraft\b|selective service|draft card", str(ev.get("source") or ""), re.I):
-            kind = "registration"
         status = str(ev.get("label") or ev.get("status") or "").strip().lower()
         if status not in ("confirmed", "unconfirmed"):
             status = "unconfirmed"
@@ -745,17 +752,28 @@ def apply_overrides(path, kept, places, report):
             report["overrides_applied"].append(f"overrides:{i} dropped {pid} {rec['kind']} {source_row_id(rec)}")
             continue
         changed = []
-        if (row.get("date_text") or "").strip():
-            rec["date_text"] = row["date_text"].strip()
-            parsed = parse_date(rec["date_text"])
-            rec["year"], rec["month"], rec["day"] = parsed["year"], parsed["month"], parsed["day"]
-            rec["precision"] = parsed["precision"]
-            changed.append("date")
-        if (row.get("year") or "").strip():
-            rec["year"] = int(row["year"])
-            if not rec.get("date_text"):
-                rec["date_text"] = str(rec["year"])
-            changed.append("year")
+        clear_date = (row.get("clear_date") or "").strip().lower() in ("1", "yes", "true")
+        year_text = (row.get("year") or "").strip().lower()
+        date_text = (row.get("date_text") or "").strip()
+        if clear_date or year_text == "undated" or date_text.lower() == "undated":
+            rec["date_text"] = None
+            rec["year"] = None
+            rec["month"] = None
+            rec["day"] = None
+            rec["precision"] = "unknown"
+            changed.append("cleared date")
+        else:
+            if date_text:
+                rec["date_text"] = date_text
+                parsed = parse_date(rec["date_text"])
+                rec["year"], rec["month"], rec["day"] = parsed["year"], parsed["month"], parsed["day"]
+                rec["precision"] = parsed["precision"]
+                changed.append("date")
+            if year_text:
+                rec["year"] = int(row["year"])
+                if not rec.get("date_text"):
+                    rec["date_text"] = str(rec["year"])
+                changed.append("year")
         new_kind = (row.get("new_kind") or "").strip().lower()
         if new_kind:
             if new_kind not in KINDS:

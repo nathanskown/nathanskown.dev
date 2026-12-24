@@ -663,6 +663,102 @@ class Followup(unittest.TestCase):
         self.assertEqual(privacy.relevant_source("funeral home notice", "death", "1980"), "Source withheld")
 
 
+class DryRunFixes(unittest.TestCase):
+    def test_draft_card_citation_does_not_reclassify_a_birth(self):
+        handoff = Path(tempfile.mkdtemp())
+        out = Path(tempfile.mkdtemp())
+        write_json(handoff / "people" / "ada-example.json", {
+            "id": "ada-example", "given_name": "Ada", "is_living": False, "branch": "Example",
+            "status": "confirmed", "source": "fake",
+        })
+        write_json(handoff / "timeline" / "events.json", [
+            {"person_id": "ada-example", "kind": "birth", "date_text": "1901", "place": "Faketown",
+             "label": "confirmed", "source": "Made-up draft card", "origin": "structured"},
+        ])
+        places = handoff / "places.csv"
+        with places.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["place_name", "level", "lat", "lon"])
+            w.writeheader()
+            w.writerow({"place_name": "Faketown", "level": "town", "lat": "40.1", "lon": "-89.2"})
+        bio = handoff / "bio-places-review.csv"
+        with bio.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=BIO_HEADER)
+            w.writeheader()
+            w.writerow(bio_row(origin="structured field", person_slug="ada-example", context="birth",
+                               approx_year="1901", place_as_found="Faketown",
+                               proposed_normalized_place="Faketown", review_label="Confirmed",
+                               source_snippet="Made-up draft card"))
+            w.writerow(bio_row(person_slug="ada-example", context="birth", approx_year="1901",
+                               place_as_found="Faketown", review_label="Confirmed",
+                               source_snippet="Birthplace on a draft card",
+                               reviewer_note="Own birth, draft card"))
+            w.writerow(bio_row(person_slug="ada-example", context="military", approx_year="1918",
+                               place_as_found="Faketown", review_label="Confirmed",
+                               source_snippet="Made-up draft card",
+                               reviewer_note="Enlistment"))
+            w.writerow(bio_row(person_slug="ada-example", context="residence", approx_year="1917",
+                               place_as_found="Faketown", review_label="Confirmed",
+                               reviewer_note="Registered for the draft"))
+        before = tl.event_id("ada-example", "birth", "1901", "Faketown", "", "structured")
+        tl.run(handoff, places, bio, out)
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        for mig in sorted(MIGRATIONS.glob("*.sql")):
+            db.executescript(mig.read_text())
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('ada-example','Ada',NULL,NULL,1901,NULL,0,'Example',NULL,'confirmed','fake','x')")
+        apply_sql(db, out / "import.sql")
+        rows = list(db.execute("SELECT * FROM life_events"))
+        births = [r for r in rows if r["kind"] == "birth"]
+        self.assertEqual(len(births), 1)
+        self.assertEqual(births[0]["id"], before)
+        self.assertEqual(births[0]["place_label"], "Faketown")
+        self.assertEqual([r["kind"] for r in rows if r["year"] == 1918], ["military"])
+        self.assertEqual(len([r for r in rows if r["kind"] == "registration"]), 1)
+
+    def test_country_name_must_be_the_whole_place(self):
+        self.assertEqual(tl.country_level("Mexico, Audrain County, Missouri", "county"), "county")
+        self.assertEqual(tl.country_level("Mexico", "county"), "country")
+        self.assertEqual(tl.country_level("Sampletown", "country"), "country")
+
+    def test_override_can_clear_a_date(self):
+        handoff = Path(tempfile.mkdtemp())
+        out = Path(tempfile.mkdtemp())
+        write_json(handoff / "people" / "ada-example.json", {
+            "id": "ada-example", "given_name": "Ada", "is_living": False, "branch": "Example",
+            "status": "confirmed", "source": "fake",
+        })
+        write_json(handoff / "timeline" / "events.json", [
+            {"person_id": "ada-example", "kind": "birth", "date_text": "1901", "place": "Faketown",
+             "label": "confirmed", "source": "Made-up birth", "origin": "structured"},
+        ])
+        places = handoff / "places.csv"
+        with places.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["place_name", "level", "lat", "lon"])
+            w.writeheader()
+        overrides = handoff / "event-overrides.csv"
+        with overrides.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=tl.OVERRIDE_HEADER)
+            w.writeheader()
+            w.writerow({"person_id": "ada-example", "kind": "birth", "event_key": "1901", "year": "undated"})
+        tl.run(handoff, places, None, out, overrides_file=overrides)
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        for mig in sorted(MIGRATIONS.glob("*.sql")):
+            db.executescript(mig.read_text())
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('ada-example','Ada',NULL,NULL,1901,NULL,0,'Example',NULL,'confirmed','fake','x')")
+        apply_sql(db, out / "import.sql")
+        birth = db.execute("SELECT * FROM life_events WHERE kind = 'birth'").fetchone()
+        self.assertIsNone(birth["date_text"])
+        self.assertIsNone(birth["year"])
+
+    def test_source_notes_drop_withheld_markers_and_fragments(self):
+        self.assertEqual(privacy.scrub_source("[snippet withheld: sensitive wording]"), "")
+        self.assertEqual(privacy.relevant_source("[snippet withheld: sensitive wording]", "birth", "1901"), "Source withheld")
+        self.assertNotIn("(0 sources", privacy.scrub_source("County record (0 sources"))
+        self.assertFalse(privacy.scrub_source("County record (").endswith("("))
+        self.assertNotIn("[snippet withheld", privacy.scrub_source("County record [snippet withheld: sensitive wording]"))
+
+
 class Sources(unittest.TestCase):
     def test_hyphen_and_url_sources_are_dropped(self):
         self.assertEqual(privacy.scrub_source("A funeral-home notice"), "")

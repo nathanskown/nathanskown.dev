@@ -686,6 +686,9 @@ function seedTimeline(db) {
     INSERT INTO life_events VALUES ('e-emma-burial', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', 'pin-oak-fake', 'structured', 'confirmed', 'Made-up burial record', 'Pin Oak');
     INSERT INTO life_events VALUES ('e-barb-birth', 'barbara-gassman', NULL, 'birth', '1900', 1900, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up birth record', NULL);
     INSERT INTO life_events VALUES ('e-barb-death', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up death record', NULL);
+    INSERT INTO life_events VALUES ('e-ada-arrive', 'ada-example', NULL, 'immigration', '1901', 1901, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up arrival', NULL);
+    INSERT INTO life_events VALUES ('e-ada-live', 'ada-example', NULL, 'residence', '1901', 1901, NULL, NULL, 'year', 'adel-fake', 'structured', 'confirmed', 'Made-up residence', NULL);
+    INSERT INTO life_events VALUES ('e-ada-undated', 'ada-example', NULL, 'census', 'undated', NULL, NULL, NULL, 'unknown', NULL, 'structured', 'confirmed', 'Made-up undated census', NULL);
   `);
 }
 
@@ -693,6 +696,9 @@ test("St. before a capitalized name is Saint, and a real street is still scrubbe
   assert.equal(timeline.scrubShown("buried at St. Louis"), "buried at St. Louis");
   assert.equal(timeline.scrubShown("Burial note (no street address given)"), "Burial note (no street address given)");
   assert.equal(timeline.scrubShown("Residence, no address given"), "Residence, no address given");
+  assert.equal(timeline.scrubShown("[snippet withheld: sensitive wording]"), "Source withheld");
+  assert.ok(!/\(0 sources/.test(timeline.scrubShown("County record (0 sources")));
+  assert.ok(!/\($/.test(timeline.scrubShown("County record (")));
   assert.ok(!/Oak Street/.test(timeline.scrubShown("Lived on Oak Street, no street address given")));
   assert.equal(timeline.scrubShown("buried at St. Mary Cemetery"), "buried at St. Mary Cemetery");
   assert.ok(!/Oak St/.test(timeline.scrubShown("Lived on Oak St. for years")));
@@ -830,6 +836,9 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   assert.ok(legs.find((leg) => leg.originLine).unconfirmed);
   const sameYear = await (await call(env, "/family/timeline/?person=ada-example&unconfirmed=1", { cookie })).text();
   assert.ok(sameYear.indexOf("· Born") < sameYear.indexOf("· Died"), "the timeline lists birth before death");
+  assert.ok(sameYear.indexOf("· Immigrated") < sameYear.indexOf("· Lived"), "arrival comes before residence in the same year");
+  assert.match(sameYear, /Date unknown · Census/);
+  assert.ok(!/>undated</.test(sameYear) && !/undated ·/.test(sameYear), "the page does not show the word undated");
 
   const barb = await (await call(env, "/family/timeline/?person=barbara-gassman", { cookie })).text();
   assert.match(barb, /1964 · Died/);
