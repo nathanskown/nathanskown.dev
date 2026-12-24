@@ -312,6 +312,22 @@
       var scoring = sp.map(function (p) {
         var tid = String((p.team || {}).id || ''); return { period: (p.period || {}).displayValue || (p.period || {}).number || '', clock: (p.clock || {}).displayValue || '', team: tid, abbr: (p.team || {}).abbreviation || abbrOf[tid] || '', text: p.text || '', away: p.awayScore, home: p.homeScore };
       });
+      // Hockey play clocks count up from the start of a period; every other sport's count down. The plays say which:
+      // later goals in one period have larger times. Without two goals to compare, hockey counts up.
+      var way = 0;
+      scoring.forEach(function (p, i) { var q = scoring[i - 1]; if (q && q.period === p.period) way += Math.sign((clockSecs(p.clock) || 0) - (clockSecs(q.clock) || 0)); });
+      var up = way ? way > 0 : (LEAGUES[lg] || {}).sport === 'hockey';
+      scoring.forEach(function (p, i) { p.up = up; p.per = +((sp[i].period || {}).number) || 0; });
+      // Soccer goals are listed as key events with no running score: count them, and use them only if they add up to the result
+      var goals = null;
+      if ((LEAGUES[lg] || {}).sport === 'soccer' && teams[0] && teams[1]) {
+        var tally = [0, 0];
+        goals = (j.keyEvents || []).filter(function (p) { return p.scoringPlay && !p.shootout; }).map(function (p) {
+          var tid = String((p.team || {}).id || ''); if (tid === String(teams[0].id)) tally[0]++; else if (tid === String(teams[1].id)) tally[1]++;
+          return { per: +((p.period || {}).number) || 1, clock: (p.clock || {}).displayValue || '', secs: +((p.clock || {}).value) || 0, team: tid, text: p.shortText || p.text || '', away: tally[0], home: tally[1] };
+        });
+        if (tally[0] !== +teams[0].score || tally[1] !== +teams[1].score) goals = null;
+      }
       var injuries = (j.injuries || []).map(function (t) {
         return { team: String((t.team || {}).id || ''), abbr: (t.team || {}).abbreviation || '', list: (t.injuries || []).map(function (x) {
           var a = x.athlete || {}; return { name: a.displayName || '', pos: ((a.position || {}).abbreviation) || '', status: x.status || ((x.type || {}).description) || '', detail: (x.details && x.details.type) || '' };
@@ -338,7 +354,7 @@
         attendance: gi.attendance || null, weather: gi.weather ? [gi.weather.displayValue, gi.weather.temperature ? gi.weather.temperature + '°' : ''].filter(Boolean).join(' · ') : '',
         officials: (gi.officials || []).map(function (o) { return o.displayName + (o.position && o.position.displayName ? ' (' + o.position.displayName + ')' : ''); }),
         tv: (j.broadcasts || []).map(function (b) { return (b.media || {}).shortName || ''; }).filter(Boolean).join(', '),
-        stats: statRows, leaders: leaders, scoring: scoring, injuries: injuries, last5: last5, series: series, standings: standings,
+        stats: statRows, leaders: leaders, scoring: scoring, goals: goals, injuries: injuries, last5: last5, series: series, standings: standings,
         linescoreHeads: (teams[0] && teams[0].lines.length ? teams[0].lines.map(function (_, i) { return periodLabel(lg, i); }) : [])
       };
     });
@@ -481,6 +497,7 @@
       // the last minute of a basketball period reads '45.2' (no colon): parsing only m:ss put those plays mid-period,
       // out of order, so a late basket could be credited with a swing toward the other team
       var cs = clockSecs(sp.clock), left = cs === null ? P[1] / 2 : Math.min(cs, P[1]);
+      if (sp.up && cs !== null) left = P[1] - left;
       if (per > P[0]) return Math.min(0.995, 0.97 + 0.01 * (per - P[0]));
       return Math.min(0.99, ((per - 1) * P[1] + (P[1] - left)) / (P[0] * P[1]));
     };
