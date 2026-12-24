@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Tests for convert_export.py and family_timeline_import.py. Fake data only."""
+import csv
+import json
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import convert_export as conv  # noqa: E402
+import family_dates as dates  # noqa: E402
+import family_import as fi  # noqa: E402
+import family_timeline_import as tl  # noqa: E402
+
+MIGRATIONS = HERE.parent.parent / "worker" / "family-migrations"
+
+
+def write_json(path: Path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2), encoding="utf-8")
+
+
+def apply_sql(db, sql_path):
+    db.executescript(Path(sql_path).read_text(encoding="utf-8"))
+
+
+class Dates(unittest.TestCase):
+    def test_every_listed_format(self):
+        cases = [
+            ("19 March 1891", 1891, 3, 19, "day"),
+            ("March 19, 1891", 1891, 3, 19, "day"),
+            ("March 1891", 1891, 3, None, "month"),
+            ("1891", 1891, None, None, "year"),
+            ("About 1846", 1846, None, None, "about"),
+            ("before 19 March 1891", 1891, 3, 19, "before"),
+            ("3 August 1922 or 1923", 1922, None, None, "range"),
+            ("18 [month unclear] 1877", 1877, None, 18, "year"),
+        ]
+        for text, y, m, d, p in cases:
+            got = dates.parse_date(text)
+            self.assertEqual((got["year"], got["month"], got["day"], got["precision"]), (y, m, d, p), text)
+
+
+class Conversion(unittest.TestCase):
+    def setUp(self):
+        self.export = Path(tempfile.mkdtemp())
+        self.out = Path(tempfile.mkdtemp())
+        write_json(self.export / "people" / "ada-example.json", {
+            "id": "ada-example", "full_name": "Ada Example (Testperson)", "is_living": False,
+            "sex": "female", "branch": "Example", "status": "confirmed", "source": "Made-up test record",
+            "birth": {"date": "2 March 1901", "place": "Faketown", "label": "Confirmed", "source": "Made-up birth record"},
+            "death": {"date": "about 1980", "place": "Othertown", "label": None, "source": "Made-up death record"},
+            "burial": {"date": None, "place": None, "label": None},
+            "spouses": [{"person": "bob-sample", "marriage_date": "June 1925", "marriage_place": "Faketown",
+                         "label": "Confirmed", "source": "Made-up marriage record"}],
+            "events": [{"text": "Prose that must not become a timeline event.", "label": "Confirmed"}],
+            "bio": "A made-up life story.",
+        })
+        write_json(self.export / "people" / "bob-sample.json", {
+            "id": "bob-sample", "full_name": "Bob Sample", "is_living": False, "branch": "Example",
+            "status": "unconfirmed", "source": "https://example.com/fake",
+            "birth": {"date": "1899", "place": "Faketown", "label": "Confirmed", "source": "Made-up census"},
+            "spouses": [{"person": "ada-example", "marriage_date": "June 1925", "marriage_place": "Faketown",
+                         "label": "Confirmed", "source": "Made-up marriage record"}],
+        })
+        write_json(self.export / "people" / "cy-example.json", {
+            "id": "cy-example", "full_name": "Cy Testperson", "is_living": True, "birth_year": 1990,
+            "branch": "Example", "status": "confirmed", "source": "Made-up test record",
+            "birth": {"date": "1990", "place": "ShouldNotAppear", "label": "Confirmed"},
+            "parents": ["ada-example"],
+        })
+        write_json(self.export / "people" / "liv-placed.json", {
+            "id": "liv-placed", "full_name": "Liv Placed", "is_living": True, "branch": "Example",
+            "status": "confirmed", "source": "fake",
+            "birth": {"date": "1988", "place": "Faketown", "label": "Confirmed", "source": "fake"},
+        })
+
+    def test_handoff_and_events(self):
+        summary = conv.convert(self.export, self.out)
+        ada = json.loads((self.out / "people" / "ada-example.json").read_text())
+        self.assertEqual(ada["given_name"], "Ada")
+        self.assertEqual(ada["birth_place"], "Faketown")
+        self.assertNotIn("events", ada)
+        cy = json.loads((self.out / "people" / "cy-example.json").read_text())
+        self.assertTrue(cy["is_living"])
+        self.assertNotIn("birth_place", cy)
+        self.assertNotIn("birth_year", cy)
+        events = json.loads((self.out / "timeline" / "events.json").read_text())
+        self.assertTrue(all(e["person_id"] != "cy-example" for e in events))
+        self.assertTrue(all("Prose" not in json.dumps(e) for e in events))
+        marriages = [e for e in events if e["kind"] == "marriage"]
+        self.assertEqual(len(marriages), 1, "each marriage counted once per couple")
+        unlabeled = [e for e in events if e["person_id"] == "ada-example" and e["kind"] == "death"]
+        self.assertEqual(unlabeled[0]["label"], "unconfirmed")
+        self.assertTrue(any("ada-example death" in x for x in summary["unlabeled"]))
+        self.assertIn("cy-example", summary["living_skipped"])
+        # existing importer accepts the handoff unchanged
+        report = fi.Report()
+        persons, rels, items = fi.load_handoff(self.out, report)
+        self.assertIn("ada-example", persons)
+        self.assertFalse(any("unknown" in why for _, why in report.skipped), report.skipped)
+
+    def test_living_export_edited_to_add_places_still_skipped(self):
+        raw = json.loads((self.export / "people" / "cy-example.json").read_text())
+        raw["birth"]["place"] = "Faketown"
+        raw["birth_place"] = "Faketown"
+        write_json(self.export / "people" / "cy-example.json", raw)
+        conv.convert(self.export, self.out)
+        events = json.loads((self.out / "timeline" / "events.json").read_text())
+        self.assertEqual([e for e in events if e["person_id"] == "cy-example"], [])
+        cy = json.loads((self.out / "people" / "cy-example.json").read_text())
+        self.assertNotIn("birth_place", cy)
+
+
+class Import(unittest.TestCase):
+    def setUp(self):
+        self.handoff = Path(tempfile.mkdtemp())
+        self.out = Path(tempfile.mkdtemp())
+        write_json(self.handoff / "people" / "ada-example.json", {
+            "id": "ada-example", "given_name": "Ada", "maiden_name": "Example", "is_living": False,
+            "branch": "Example", "status": "confirmed", "source": "fake",
+        })
+        write_json(self.handoff / "people" / "cy-example.json", {
+            "id": "cy-example", "given_name": "Cy", "is_living": True, "branch": "Example",
+            "status": "confirmed", "source": "fake",
+        })
+        write_json(self.handoff / "people" / "barbara-gassman.json", {
+            "id": "barbara-gassman", "given_name": "Barbara", "maiden_name": "Gassman", "is_living": False,
+            "branch": "Gassman", "status": "confirmed", "source": "fake",
+        })
+        write_json(self.handoff / "people" / "brick-one.json", {
+            "id": "brick-one", "given_name": "Ira", "maiden_name": "Brickie", "is_living": False,
+            "branch": "Brickie", "status": "confirmed", "source": "fake",
+        })
+        write_json(self.handoff / "timeline" / "events.json", [
+            {"person_id": "ada-example", "kind": "birth", "date_text": "2 March 1901", "place": "Faketown",
+             "label": "confirmed", "source": "Made-up birth record", "origin": "structured"},
+            {"person_id": "ada-example", "kind": "death", "date_text": "about 1980", "place": "12 Oak Street, Othertown",
+             "label": "confirmed", "source": "informant named on a funeral home record", "origin": "structured"},
+            {"person_id": "ada-example", "kind": "burial", "date_text": "1980", "place": "Unknownville",
+             "label": "confirmed", "source": "Made-up burial", "origin": "structured"},
+            {"person_id": "ada-example", "kind": "census", "date_text": "1910", "place": "Faketown",
+             "source": "Made-up census", "origin": "structured"},
+            {"person_id": "cy-example", "kind": "birth", "date_text": "1990", "place": "Faketown",
+             "label": "confirmed", "source": "fake", "origin": "structured"},
+            {"person_id": "barbara-gassman", "kind": "death", "date_text": "1964", "place": "Faketown",
+             "label": "confirmed", "source": "Made-up death", "origin": "structured"},
+            {"person_id": "brick-one", "kind": "origin", "date_text": "about 1870", "place": "Western Ukraine",
+             "label": "confirmed", "source": "Family memory", "origin": "structured"},
+            {"person_id": "ada-example", "kind": "residence", "date_text": "1920", "place": "Faketown",
+             "label": "confirmed", "origin": "structured"},
+        ])
+        places = self.handoff / "places-approved.csv"
+        with places.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["raw", "place_id", "display_name", "level", "region", "country",
+                                              "lat", "lon", "approved", "review_status", "origin"])
+            w.writeheader()
+            w.writerow({"raw": "Faketown", "place_id": "faketown", "display_name": "Faketown, Illinois, United States",
+                        "level": "town", "region": "Illinois", "country": "United States",
+                        "lat": "40.1", "lon": "-89.2", "approved": "1", "review_status": "", "origin": "structured"})
+            w.writerow({"raw": "Adelnau", "place_id": "adel", "display_name": "Adelnau (now Odolanow), Greater Poland, Poland",
+                        "level": "town", "region": "Greater Poland", "country": "Poland",
+                        "lat": "51.57", "lon": "17.67", "approved": "1", "review_status": "", "origin": "structured"})
+            w.writerow({"raw": "Western Ukraine", "place_id": "w-ukr", "display_name": "Western Ukraine",
+                        "level": "country", "region": "", "country": "Ukraine",
+                        "lat": "49.0", "lon": "24.0", "approved": "1", "review_status": "", "origin": "structured"})
+            w.writerow({"raw": "Rejectedville", "place_id": "rej", "display_name": "Rejectedville",
+                        "level": "town", "region": "", "country": "",
+                        "lat": "1", "lon": "1", "approved": "0", "review_status": "rejected", "origin": "bio_reviewed"})
+        self.places = places
+        bio = self.handoff / "bio-places-approved.csv"
+        with bio.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["raw", "place_id", "display_name", "level", "region", "country",
+                                              "lat", "lon", "approved", "review_status", "origin",
+                                              "person_id", "kind", "date_text", "status", "source"])
+            w.writeheader()
+            w.writerow({"raw": "Faketown", "place_id": "faketown", "display_name": "Faketown, Illinois, United States",
+                        "level": "town", "region": "Illinois", "country": "United States",
+                        "lat": "40.1", "lon": "-89.2", "approved": "1", "review_status": "rejected",
+                        "origin": "bio_reviewed", "person_id": "ada-example", "kind": "residence",
+                        "date_text": "1930", "status": "confirmed", "source": "bio"})
+        self.bio = bio
+
+    def db(self):
+        db = sqlite3.connect(":memory:")
+        db.execute("PRAGMA foreign_keys = ON")
+        db.row_factory = sqlite3.Row
+        for f in sorted(MIGRATIONS.glob("*.sql")):
+            db.executescript(f.read_text())
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('ada-example','Ada','Example',NULL,1901,'1980',0,'Example',NULL,'confirmed','fake','x')")
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('cy-example','Cy',NULL,NULL,1990,NULL,1,'Example',NULL,'confirmed','fake','x')")
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('barbara-gassman','Barbara','Gassman',NULL,1900,'1964',0,'Gassman',NULL,'confirmed','fake','x')")
+        db.execute("INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at) VALUES ('brick-one','Ira','Brickie',NULL,1870,'1940',0,'Brickie',NULL,'confirmed','fake','x')")
+        return db
+
+    def test_privacy_mapping_idempotent(self):
+        report = tl.run(self.handoff, [self.places], self.bio, self.out)
+        self.assertTrue(any("cy-example" in x for x in report["living_skipped"]))
+        self.assertTrue(any("Unknownville" in x for x in report["unmapped"]))
+        self.assertTrue(any("street" in str(x).lower() or "house" in str(x).lower() for x in report["refused"]))
+        self.assertTrue(any("rejected" in x for x in report["ignored"]))
+        db = self.db()
+        apply_sql(db, self.out / "import.sql")
+        rows = list(db.execute("SELECT * FROM life_events"))
+        self.assertFalse(any(r["person_id"] == "cy-example" for r in rows))
+        death = [r for r in rows if r["person_id"] == "ada-example" and r["kind"] == "death"][0]
+        self.assertIsNone(death["place_id"])
+        self.assertNotRegex(death["source"].lower(), r"informant|funeral home")
+        barb = [r for r in rows if r["person_id"] == "barbara-gassman" and r["kind"] == "death"][0]
+        self.assertIsNone(barb["place_id"])
+        origin = [r for r in rows if r["kind"] == "origin"][0]
+        self.assertEqual(origin["status"], "unconfirmed")
+        census = [r for r in rows if r["kind"] == "census"][0]
+        self.assertEqual(census["status"], "unconfirmed")
+        places = list(db.execute("SELECT * FROM places"))
+        self.assertTrue(all(p["level"] in ("town", "county", "state", "country") for p in places))
+        fake = [p for p in places if p["place_id"] == "faketown"][0]
+        self.assertEqual((fake["lat"], fake["lon"]), (40.1, -89.2))
+        self.assertIn("Adelnau (now Odolanow)", [p["display_name"] for p in places][1] + "".join(p["display_name"] for p in places))
+        n1 = db.execute("SELECT COUNT(*) FROM life_events").fetchone()[0]
+        apply_sql(db, self.out / "import.sql")
+        n2 = db.execute("SELECT COUNT(*) FROM life_events").fetchone()[0]
+        self.assertEqual(n1, n2)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM places").fetchone()[0], len(places))
+        bio_events = [r for r in rows if r["origin"] == "bio_reviewed"]
+        self.assertEqual(bio_events, [], "rejected bio rows are not imported")
+        stored = " ".join(str(x) for r in rows for x in r)
+        self.assertNotRegex(stored.lower(), r"informant|funeral home|12 oak")
+
+
+if __name__ == "__main__":
+    unittest.main()

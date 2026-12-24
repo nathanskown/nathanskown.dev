@@ -158,11 +158,47 @@ The summary at the end lists what was added, what was updated, and everything sk
   selectable afterwards.
 - File names in storage are `items/<16-character id>/original.<ext>` and `items/<id>/thumb.webp`: no names, no dates.
 
+## Researcher export → handoff (`convert_export.py`)
+
+Family Tree Bot's export (`site-export/people/<slug>.json`) uses the researcher format (`full_name`, `is_living`, nested `birth` / `death` / `burial`, `spouses[]`, prose `events[]`, `bio`). The importer reads the handoff format. Convert first:
+
+```sh
+python3 tools/family_import/convert_export.py site-export --out family-handoff
+```
+
+This writes `family-handoff/people/<id>.json` (the existing importer accepts these unchanged) and `family-handoff/timeline/events.json` (structured birth, death, burial and marriage events for people who have died). Living people keep names and relationships only. Prose is never copied into timeline events. An event with no label is stored as unconfirmed and listed. An event with no usable source is skipped and listed. Each marriage is counted once per couple. `site-export/` and the output folder stay git-ignored.
+
+## Timeline and map import
+
+Places come only from a reviewed file kept outside git, for example `family-handoff/places-approved.csv`. Columns: `raw`, `place_id`, `display_name`, `level` (`town` / `county` / `state` / `country`), `region`, `country`, `lat`, `lon`, `approved`. Centroids come from public-domain Natural Earth or from GeoNames (CC BY 4.0, which needs attribution). Never geocode, and never take coordinates from a person file.
+
+Bio-extracted places wait until a person marks them approved. Put those rows in the same file, or in `bio-places-approved.csv`, with `origin` = `bio_reviewed` and `review_status` exactly `approved`. Any other `review_status` is ignored. Until that approval exists, the site shows structured places only. Re-run the same import later; no code change is needed.
+
+```sh
+python3 tools/family_import/family_timeline_import.py family-handoff --places family-handoff/places-approved.csv --dry-run --out family-timeline-out
+# read the summary, then after the 0006 migration is applied:
+npx wrangler d1 execute family --remote --file family-timeline-out/import.sql
+```
+
+`--dry-run` prints events by kind and status, mapped and unmapped places, skipped living people, ignored unapproved rows, and flagged text. A raw place with no approved mapping is stored as an event without a place. House numbers, street addresses and lat/lon pairs are refused. Barbara Gassman's death and burial places are left off. A Brickie-line origin is stored as unconfirmed. Running the import again updates rows in place.
+
+The Worker code can go live before this import. Until the migration and import run, `/family/timeline/` and `/family/map/` show an empty timeline and "No places yet".
+
+## After merge (not part of the pull request)
+
+These steps need Cloudflare access to the account that holds D1 `family`: `npx wrangler login`, or a `CLOUDFLARE_API_TOKEN` with **D1 Edit**. The token stays in the terminal, never in the repo or in chat.
+
+1. `npx wrangler d1 migrations apply family --remote`
+2. `python3 tools/family_import/convert_export.py <export folder> --out <handoff folder>`
+3. `python3 tools/family_import/family_timeline_import.py <handoff folder> --places <approved places file> --dry-run`
+4. `npx wrangler d1 execute family --remote --file family-timeline-out/import.sql`
+
 ## Tests
 
 ```sh
 python3 -m unittest tools/family_import/test_family_import.py   # import rules and cleaning, fake files only
-node --test worker/test/family.test.mjs                         # login, throttle, headers, pages
+python3 -m unittest tools/family_import/test_timeline.py        # conversion, dates, timeline import, fake files only
+node --test worker/test/family.test.mjs                         # login, throttle, headers, pages, timeline and map
 ```
 
 ## General notes and links (`general.json`, optional)

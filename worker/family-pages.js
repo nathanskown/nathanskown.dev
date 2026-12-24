@@ -7,7 +7,7 @@
 import { deadLinks } from "./family-links.js";
 import { BOX, familyGraph, chooseRoot, familyLines, layoutTree, treePaths, ancestorsOf } from "./family-tree.js";
 
-const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const CSS = `
 :root{color-scheme:light dark;
@@ -177,13 +177,14 @@ export function renderLogout() {
   return shell({ title: "Log out", signedIn: false, body: `<h1>Log out?</h1><p class="lede">You will need the password to come back in on this device.</p><form class="lof" method="post" action="/family/logout"><button type="submit" class="big">Log out</button></form><p><a href="/family/">Back to the family tree</a></p>` });
 }
 
-function shell({ title, body, signedIn = true, sub = "", q = "", wide = false, script = "" }) {
+export function shell({ title, body, signedIn = true, sub = "", q = "", wide = false, script = "" }) {
   const top = signedIn
     ? `<header class="top${wide ? " wide" : ""}"><div class="top-in"><a class="mark" href="/family/">Family Archive</a>`
       + `<a class="sbtn" href="#sf" aria-label="Search by name">${SEARCH_ICON}</a>`
       + `<form class="search" id="sf" method="get" action="/family/" role="search">${SEARCH_ICON}<input id="q" name="q" type="search" value="${esc(q)}" placeholder="Search by name" aria-label="Search by name" autocomplete="off" enterkeyhint="search"></form>`
+      + `<a class="out wide-only" href="/family/timeline/">Timeline</a><a class="out wide-only" href="/family/map/">Map</a>`
       + `<a class="out wide-only" href="/family/people">People A–Z</a><form class="lof lo" method="post" action="/family/logout"><button class="out" type="submit">Log out</button></form>`
-      + `<details class="menu"><summary aria-label="Menu">Menu</summary><div class="menu-p"><a href="/family/people">People A–Z</a><a href="/family/">The family tree</a><form class="lof" method="post" action="/family/logout"><button type="submit">Log out</button></form></div></details></div></header>`
+      + `<details class="menu"><summary aria-label="Menu">Menu</summary><div class="menu-p"><a href="/family/timeline/">Timeline</a><a href="/family/map/">Map</a><a href="/family/people">People A–Z</a><a href="/family/">The family tree</a><form class="lof" method="post" action="/family/logout"><button type="submit">Log out</button></form></div></details></div></header>`
     : "";
   return `<!doctype html>
 <html lang="en">
