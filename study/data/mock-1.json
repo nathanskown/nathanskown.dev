@@ -483,7 +483,7 @@
   {
    "id": "m1-fixed-01",
    "topic": "fixed",
-   "title": "Building a rate tree",
+   "title": "The fund's first model",
    "text": [
     "Leila Haas is a quantitative analyst at a bond fund. She is building the fund's first model for bonds with options and has asked a senior colleague to check her work.",
     "## The tree",
@@ -1021,76 +1021,81 @@
   {
    "id": "m1-ethics-01",
    "topic": "ethics",
-   "title": "The quiet phone call",
+   "title": "News from the harbor",
    "text": [
-    "Mara Lindgren, CFA, covers drug makers at a bank that also advises companies on deals. Over dinner, a cousin who works at Vantis Pharma tells her that a key drug trial has failed. The cousin is upset and does not say whether the news is public. Lindgren checks the next morning and finds that Vantis has announced nothing. She does not trade Vantis shares for herself or for anyone else. She does not change her report. However, she tells her largest client to \"be careful with Vantis.\" The client sells its shares that afternoon.",
-    "A week before the dinner, the finance chief of Vantis held a private call for 15 analysts from eight firms. He told them that profits this quarter would be well above forecasts. Vantis did not publish a statement, and Lindgren was not on the call. Several of the analysts have asked their compliance departments whether they may act on what they heard.",
-    "Lindgren's colleague Owen Pratt owns shares in a small mining company. Using false names, he posts messages on three websites that say a larger rival is about to buy it. He has made up the story. The share price rises 18% in two days, and Pratt sells.",
-    "The bank's deal team has been advising Vantis for a month on the sale of one of its divisions. The team works on a separate floor, and its files are locked. When Lindgren's head of research learns of this from the newspapers after the sale is announced, she is annoyed. \"We cover this company,\" she says. \"Somebody should have told us.\""
+    "Tessa Marlowe, CFA, analyzes the bonds of shipping companies at Orrin Bank in Rotterdam. The bank trades bonds for clients and also makes loans. Its compliance chief is looking back over the past month.",
+    "## At the trade fair",
+    "Marlowe had spent six weeks on a report about Kestrel Ferries. She used its published accounts, timetables and port records, and decided that its bonds were cheap. At a trade fair, a supplier told her that Kestrel would soon change the color of its staff uniforms. Kestrel hadn't announced this. Marlowe published the report the next day and advised clients to buy the bonds.",
+    "## A private lunch",
+    "On May 8, Kestrel's finance chief had lunch with 40 of its lenders. He told them that the company would close its most profitable route. Joris Bakker, a bond trader at another firm, was there. Kestrel planned to publish the news on May 10. Bakker's firm owns many of the bonds.",
+    "## A large sale",
+    "Beau Lindqvist, CFA, runs a bond fund at Orrin. Investors asked for a fifth of their money back, and he had to raise cash within a week. He sold a large block of bonds issued by a small shipyard. Few people trade them, and he told the dealers that he was selling to meet withdrawals. The price fell by 4% that day. It has since recovered half of the fall.",
+    "## A loan in secret",
+    "On May 20, the bank's loan team began secret talks with a cargo company, Halden Lines, which may soon be unable to pay its debts. The bond traders work two floors below, and they trade Halden's bonds every day. They don't know about the talks. The loan team has asked the compliance chief what should happen next."
    ],
    "questions": [
     {
-     "c": "Acting on inside information",
+     "c": "What counts as material",
      "note": "ET-MK1",
-     "q": "By speaking to her client, did Lindgren violate the standard related to material nonpublic information?",
+     "q": "By advising clients to buy Kestrel's bonds, did Marlowe violate the standard related to material nonpublic information?",
      "choices": [
-      "Yes, because she led someone else to act",
-      "No, because she learned it by accident at a family dinner",
-      "No, because she didn't trade herself"
+      "No, because the news about uniforms wouldn't matter to investors",
+      "Yes, because she knew something that Kestrel hadn't announced",
+      "Yes, because she published just after hearing it"
      ],
      "answer": 0,
      "why": [
-      "The standard covers causing others to act as well as trading.",
-      "How she heard it doesn't matter. It was material and not public.",
-      "Passing it on is enough."
+      "It was nonpublic but not material. Her advice rested on six weeks of work with public records.",
+      "Information has to be material as well as nonpublic.",
+      "The timing changes nothing, since the news wouldn't move the price."
      ]
     },
     {
      "c": "What counts as public",
      "note": "ET-MK2",
-     "q": "Under the Standards, may the 15 analysts act on what the finance chief told them?",
+     "q": "Under the Standards, Bakker may act on the news about the route:",
      "choices": [
-      "Yes, because the company itself released it",
-      "No, because a small group isn't the public",
-      "Yes, because several firms heard it"
+      "Straight after the lunch, because 40 lenders heard it",
+      "Once Kestrel has published it",
+      "At any time, because the company itself told him"
      ],
      "answer": 1,
      "why": [
-      "It released it to a chosen few.",
-      "The news has to reach the market as a whole first.",
-      "Fifteen analysts are still only a sliver of the market."
+      "Forty lenders are still a small part of the market.",
+      "Until then, the market as a whole can't see it.",
+      "Being told by the company makes news reliable. It doesn't make it public."
      ]
     },
     {
      "c": "Market manipulation",
      "note": "ET-MK5",
-     "q": "Which standard did Pratt *most likely* violate?",
+     "q": "Did Lindqvist violate the standard related to market manipulation?",
      "choices": [
-      "V(A) Diligence and Reasonable Basis",
-      "II(A) Material Nonpublic Information",
-      "II(B) Market Manipulation"
+      "Yes, because his orders moved the price",
+      "Yes, because he knew that few people trade the bonds",
+      "No, because he had a real reason to sell and misled nobody"
      ],
      "answer": 2,
      "why": [
-      "Weak research isn't the issue. He meant to deceive.",
-      "His news was made up, so there was no inside information.",
-      "He spread false news to move the price."
+      "Large orders often move prices. That alone isn't manipulation.",
+      "Selling something that is hard to sell isn't dishonest.",
+      "Manipulation needs an intent to mislead. He needed the cash and said so."
      ]
     },
     {
      "c": "Information barriers",
      "note": "ET-MK4",
-     "q": "What does the head of research's complaint *most likely* show?",
+     "q": "What should the compliance chief *most likely* do about Halden Lines?",
      "choices": [
-      "The firm failed to share useful information with research",
-      "Research must stop covering every company",
-      "The firm's information barrier is working"
+      "Tell the traders about the talks so that they can avoid losses",
+      "Wait until the talks end, because the traders know nothing",
+      "Keep the talks from the traders and review the bank's trades in Halden's bonds"
      ],
      "answer": 2,
      "why": [
-      "Sharing it would put the whole firm at risk.",
-      "At most, coverage or trading of Vantis might be restricted.",
-      "Research shouldn't learn what the bank side knows."
+      "They would then hold inside information, and any trade could break the rules.",
+      "The bank should be able to show that nothing leaked, so trades need watching now.",
+      "A barrier keeps the news where it belongs, and reviewing trades shows whether it holds."
      ]
     }
    ]
@@ -1322,86 +1327,86 @@
   {
    "id": "m1-corp-01",
    "topic": "corp",
-   "title": "Dividend policy at Aldous Mills",
+   "title": "What Tormund Lifts pays out",
    "text": [
-    "Aldous Mills makes flour and pasta. It has paid a dividend every year since it was listed. Its finance chief, Beatrix Okafor, is preparing a paper for the board on how the company should pay its shareholders.",
-    "## The dividend",
-    "Okafor wants dividends to follow earnings, but not in sudden steps. She suggests a target payout ratio and an even pace of adjustment over five years. The figures are in Exhibit 1.",
+    "Tormund Lifts makes and repairs elevators in Norway. Most of its income comes from long repair contracts. Sunniva Aas, its finance chief, is answering questions from the board before the yearly meeting.",
+    "## A weaker year",
+    "Tormund earned $6.00 a share last year. It expects less this year, because steel costs more. One director assumes that the dividend must therefore fall. Aas points to the company's written policy. It sets a target payout ratio, and each year the dividend closes an equal part of the gap over the adjustment period in Exhibit 1.",
     "[1]",
-    "## Taxes",
-    "In Aldous's home country, profit is taxed once when the company earns it and again when shareholders receive it as a dividend. Lawmakers are debating a change to an imputation system. Shareholders would get full credit for the tax that the company has paid, and any excess credit would be refunded. One of the largest shareholders would then have a personal tax rate of 30%.",
-    "## Repurchases",
-    "Aldous's profits depend on the price of wheat, and Okafor worries about a bad year. When a competitor cut its dividend last year, its share price fell 17% in a day. She asks whether it would help to pay out part of the money through share repurchases. The shares trade well above book value per share, and Okafor thinks that the market price is about right."
+    "## Two ways of taxing dividends",
+    "Tormund's profit is taxed once in the company. Shareholders then pay tax again on the dividends that they receive. A foreign shareholder, the Osterberg family, asks how this compares with its own country. There, shareholders get full credit for the tax that the company has paid, and they owe only the difference between their own rate and the company's. The family's own rate is 40%. For the comparison, Aas assumes the same company tax rate in both countries.",
+    "## Money from a building",
+    "In April, Tormund sold its old head office for far more than it had expected. It has no projects that need the cash. The board wants to give the money to shareholders. One director is worried. \"If we raise the dividend, everyone will expect the same next year,\" he says, \"and we have only one old head office to sell.\" The shares trade at about what Aas thinks they are worth. Tormund has 4,100 staff and repairs elevators in nine countries."
    ],
    "questions": [
     {
      "c": "Stable dividend policy",
      "note": "CORP-DV13",
-     "q": "Under Okafor's plan, this year's dividend per share is *closest* to:",
+     "q": "Under Tormund's policy, this year's dividend per share is *closest* to:",
      "choices": [
-      "$1.12",
-      "$1.32",
-      "$1.60"
+      "$1.70",
+      "$2.08",
+      "$2.30"
      ],
      "answer": 0,
      "why": [
-      "The gap to target closes by a fifth: 1.00 + (4.00 × 0.40 − 1.00) × 1 ÷ 5 = $1.12.",
-      "This adds a fifth of the target, not of the gap: 1.00 + 4.00 × 0.40 × 1 ÷ 5 = $1.32.",
-      "This jumps straight to the target: 4.00 × 0.40 = $1.60."
+      "A quarter of the gap to the target closes: 1.50 + (5.00 × 0.46 − 1.50) × 1 ÷ 4 = $1.70. The dividend rises although earnings fall, because it is still below the target.",
+      "This adds a quarter of the target, not of the gap: 1.50 + 5.00 × 0.46 × 1 ÷ 4 = $2.08.",
+      "This jumps straight to the target: 5.00 × 0.46 = $2.30."
      ]
     },
     {
      "c": "Double taxation",
      "note": "CORP-DV10",
-     "q": "Under the current system, the effective tax rate on a dollar of profit paid as a dividend is *closest* to:",
+     "q": "In Norway, the effective tax rate on a dollar of Tormund's profit paid as a dividend is *closest* to:",
      "choices": [
-      "20%",
-      "40%",
-      "45%"
+      "25%",
+      "46%",
+      "53%"
      ],
      "answer": 1,
      "why": [
-      "This leaves out the tax the company already paid: 1 − (1 − 0.20) = 20%.",
-      "1 − (1 − 0.25) × (1 − 0.20) = 40%.",
-      "This adds the rates: 0.25 + 0.20 = 45%. The second tax applies only to what is left."
+      "This leaves out the tax that the company has already paid.",
+      "1 − (1 − 0.28) × (1 − 0.25) = 46%.",
+      "This adds the rates: 0.28 + 0.25 = 53%. The second tax applies only to what is left."
      ]
     },
     {
      "c": "Imputation",
      "note": "CORP-DV11",
-     "q": "Under the proposed system, the total tax rate on profit paid as a dividend to the large shareholder is *closest* to:",
+     "q": "Under the system in the Osterbergs' country, the amount that the family keeps from each $100 of company profit paid as a dividend is *closest* to:",
      "choices": [
-      "25%",
-      "30%",
-      "48%"
+      "$43",
+      "$60",
+      "$72"
      ],
      "answer": 1,
      "why": [
-      "That is the company's rate. This shareholder still owes the difference.",
-      "The credit for tax the company paid leaves the profit taxed once, at the shareholder's rate.",
-      "This taxes profit twice, 1 − (1 − 0.25) × (1 − 0.30) = 48%, which imputation is meant to stop."
+      "This taxes the profit twice: 100 × (1 − 0.28) × (1 − 0.40) = $43.20.",
+      "With full credit, profit is taxed once, at the family's own rate: 100 × (1 − 0.40) = $60.",
+      "This stops at the company's tax: 100 × (1 − 0.28) = $72. The family still owes the difference between 40% and 28%."
      ]
     },
     {
      "c": "Why use repurchases",
      "note": "CORP-DV21",
-     "q": "Which reason for using repurchases *best* addresses Okafor's worry?",
+     "q": "The *best* reason to pay out the money from the building through a share repurchase is that:",
      "choices": [
-      "A repurchase leaves shareholders richer than an equal dividend",
-      "A repurchase always raises book value per share",
-      "Stopping a repurchase is punished less than cutting a dividend"
+      "Shareholders end up richer than with an equal dividend",
+      "It always raises book value per share",
+      "Investors won't expect it to be repeated every year"
      ],
      "answer": 2,
      "why": [
       "At a fair price and with the same taxes, wealth is the same either way.",
       "It does so only if the price paid is below book value per share.",
-      "Investors see dividends as a promise and repurchases as flexible."
+      "Investors see dividends as a promise and repurchases as flexible, which suits cash that comes only once."
      ]
     }
    ],
    "tables": [
     {
-     "title": "Aldous Mills",
+     "title": "Tormund Lifts",
      "head": [
       "Item",
       "Value"
@@ -1409,27 +1414,27 @@
      "rows": [
       [
        "Dividend per share last year",
-       "$1.00"
+       "$1.50"
       ],
       [
        "Earnings per share expected this year",
-       "$4.00"
+       "$5.00"
       ],
       [
        "Target payout ratio",
-       "40%"
+       "46%"
       ],
       [
-       "Years to reach the target",
-       "5"
+       "Adjustment period",
+       "4 years"
       ],
       [
-       "Corporate tax rate",
+       "Company tax rate",
+       "28%"
+      ],
+      [
+       "Shareholders' tax rate on dividends in Norway",
        "25%"
-      ],
-      [
-       "Shareholders' tax rate on dividends",
-       "20%"
       ]
      ]
     }
@@ -2174,62 +2179,68 @@
   {
    "id": "m1-port-03",
    "topic": "port",
-   "title": "Choosing between two managers",
+   "title": "Bond managers for a hospital",
    "text": [
-    "Nina Castell oversees the active managers of a pension fund. She is preparing a paper for the fund's trustees.",
-    "## Alder and Birch",
-    "The trustees want to hire one of two stock managers. Castell collects their records in Exhibit 1. The active returns of both are uncorrelated with the benchmark, and she expects their records to be a fair guide to the future. The fund can combine either manager with an index fund in any proportion.",
+    "Yusuf Demirel looks after the endowment of a hospital in Toronto. The endowment pays for research, and its board meets four times a year.",
+    "## Two bond managers",
+    "The board wants to hire one active bond manager. Demirel has the records in Exhibit 1 and expects them to be a fair guide to the future. Active returns are uncorrelated with the benchmark. The endowment can make any manager's active positions larger or smaller, and active return and active risk then change in proportion. The board has decided on an active risk of 2.0%.",
     "[1]",
-    "One trustee prefers Alder, \"because 2.0% is more than 1.5%.\"",
-    "## The fund's own mix",
-    "Last year the pension fund held more stocks than its benchmark. Castell wants to know how much the difference in weights added to its return. Within each asset class, the fund earned the same return as the benchmark.",
+    "One board member prefers Dray, \"because it has the higher return.\"",
+    "## A cautious year",
+    "Last year the endowment held fewer stocks than its benchmark. Within each asset class, it earned the same return as the benchmark. Demirel has to tell the board what the difference in weights did to the result.",
     "[2]",
-    "## A market timer",
-    "A third manager moves money between stocks and cash. It makes four independent decisions a year and has no limits on its positions. It says that its information ratio is 0.50. Castell uses the fundamental law of active management to judge how likely this is.",
-    "## Lower risk",
-    "If Alder is hired, one trustee would like to put 80% of the money in Alder's fund and 20% in cash, to lower the risk. Castell considers what this would do to the usual measures of performance."
+    "## Skill and the number of decisions",
+    "A stock manager who already works for the endowment makes 36 independent decisions a year. The correlation between the manager's forecasts and the results is 0.05. A currency manager would like to replace the stock manager, but makes only four independent decisions a year. Neither has any limits on positions. Demirel compares them with the fundamental law of active management.",
+    "## Half and half",
+    "Finally, a board member suggests putting half of the bond money with the chosen manager and half in a fund that copies the benchmark exactly. The hospital opened a new wing last spring."
    ],
    "tables": [
     {
-     "title": "Managers",
+     "title": "Bond managers",
      "head": [
       "Item",
-      "Alder",
-      "Birch"
+      "Corrigan",
+      "Dray"
      ],
      "rows": [
       [
        "Active return",
-       "2.0%",
-       "1.5%"
+       "0.9%",
+       "1.6%"
       ],
       [
        "Active risk",
-       "5.0%",
-       "3.0%"
+       "1.5%",
+       "4.0%"
       ]
      ]
     },
     {
-     "title": "Pension fund, last year",
+     "title": "Endowment, last year",
      "head": [
       "Asset class",
-      "Fund weight",
+      "Endowment weight",
       "Benchmark weight",
       "Return"
      ],
      "rows": [
       [
        "Stocks",
-       "70%",
-       "60%",
-       "8%"
+       "45%",
+       "50%",
+       "9%"
       ],
       [
        "Bonds",
-       "30%",
+       "45%",
        "40%",
-       "3%"
+       "2%"
+      ],
+      [
+       "Property",
+       "10%",
+       "10%",
+       "5%"
       ]
      ]
     }
@@ -2238,65 +2249,65 @@
     {
      "c": "Choosing on information ratio",
      "note": "PC-AM8",
-     "q": "Which manager should Castell *most likely* recommend?",
+     "q": "At the board's level of active risk, the highest active return that Demirel can expect is *closest* to:",
      "choices": [
-      "Alder, whose active return is higher",
-      "Either, since both beat the benchmark",
-      "Birch, whose information ratio is higher"
+      "0.8%",
+      "0.9%",
+      "1.2%"
      ],
      "answer": 2,
      "why": [
-      "It takes far more risk to get there. More of Birch would do better.",
-      "Return for each unit of risk differs, and that sets how much they can add.",
-      "Birch earns 1.5 ÷ 3.0 = 0.50 for each unit of active risk, and Alder 2.0 ÷ 5.0 = 0.40. She can then use more or less of it."
+      "This uses Dray: 1.6 ÷ 4.0 × 2.0% = 0.8%. Its higher return comes from taking far more risk.",
+      "This is Corrigan's return at its present active risk of 1.5%. The board allows more.",
+      "Corrigan earns 0.9 ÷ 1.5 = 0.60 for each unit of active risk, against 1.6 ÷ 4.0 = 0.40 for Dray. At the board's level that is 0.60 × 2.0% = 1.2%."
      ]
     },
     {
      "c": "Value added from asset weights",
      "note": "PC-AM1",
-     "q": "The amount that the difference in weights added to the pension fund's return is *closest* to:",
+     "q": "The effect of the difference in weights on the endowment's return was *closest* to:",
      "choices": [
-      "0.5%",
-      "0.8%",
-      "6.5%"
+      "−0.35%",
+      "0.35%",
+      "5.45%"
      ],
      "answer": 0,
      "why": [
-      "0.10 × 8% − 0.10 × 3% = 0.5%.",
-      "This leaves out the lower bond weight: 0.10 × 8% = 0.8%.",
-      "This is the fund's total return: 0.70 × 8% + 0.30 × 3% = 6.5%."
+      "−0.05 × 9% + 0.05 × 2% = −0.35%. It held less of the asset that did best.",
+      "This has the signs the wrong way round: 0.05 × 9% − 0.05 × 2% = 0.35%.",
+      "This is the endowment's total return: 0.45 × 9% + 0.45 × 2% + 0.10 × 5% = 5.45%."
      ]
     },
     {
      "c": "Breadth and skill",
      "note": "PC-AM9",
-     "q": "To earn its claimed information ratio, the market timer needs an information coefficient *closest* to:",
+     "q": "To match the stock manager's information ratio, the currency manager needs an information coefficient *closest* to:",
      "choices": [
-      "0.13",
-      "0.25",
-      "1.00"
+      "0.05",
+      "0.15",
+      "0.45"
      ],
      "answer": 1,
      "why": [
-      "This divides by the number of decisions: 0.50 ÷ 4 = 0.13. The law uses the square root.",
-      "0.50 ÷ √(4) = 0.25. That is very high. Few decisions call for far more skill.",
-      "This multiplies: 0.50 × √(4) = 1.00."
+      "This is the stock manager's own figure. With fewer decisions, the currency manager needs more skill.",
+      "The stock manager's ratio is 0.05 × √(36) = 0.30, and the currency manager needs 0.30 ÷ √(4) = 0.15.",
+      "This leaves out the square roots: 0.05 × 36 ÷ 4 = 0.45."
      ]
     },
     {
-     "c": "Cash and performance ratios",
+     "c": "Mixing with the benchmark",
      "note": "PC-AM3",
-     "q": "Compared with Alder's fund alone, putting 20% of the money in cash would *most likely*:",
+     "q": "Compared with the chosen manager alone, the half-and-half plan would *most likely*:",
      "choices": [
-      "Raise its Sharpe ratio, because risk falls",
-      "Leave its information ratio unchanged",
-      "Leave its Sharpe ratio unchanged"
+      "Halve the information ratio",
+      "Leave the Sharpe ratio unchanged",
+      "Leave the information ratio unchanged"
      ],
      "answer": 2,
      "why": [
-      "Return above cash falls by the same share.",
-      "Mixing with the benchmark would do that. Cash moves the fund away from its benchmark.",
-      "Excess return and risk both shrink by a fifth."
+      "Active return is halved, but so is active risk.",
+      "Mixing with cash would do that. Mixing with the benchmark changes it.",
+      "Active return and active risk both shrink by half."
      ]
     }
    ]
@@ -2417,77 +2428,81 @@
   {
    "id": "m1-ethics-02",
    "topic": "ethics",
-   "title": "Leaving Brightwater",
+   "title": "Changing sides",
    "text": [
-    "Nadia Volkov, CFA, has worked at Brightwater Capital for nine years. She is a portfolio manager and looks after about 30 clients. Over the past year she has become unhappy with the firm.",
-    "It began when she found that Brightwater was charging some clients fees for services that they had never received. She told her supervisor and then the firm's managing director, in writing. Both ignored her. Volkov copied the records that proved the false charges and took them to the regulator. She did not copy anything else, and she gained nothing by it. The regulator has opened an investigation.",
-    "Volkov then decided to start her own firm. In the evenings and at weekends, she rented a small office and registered the business. She did not use Brightwater's equipment. While she was still employed, she also telephoned three of her clients. She told them that she would \"love to stay in touch,\" and she asked them to move their accounts to her new firm as soon as it opened.",
-    "On her last day at Brightwater, Volkov sent the client list and her research files to her personal email address. She had written most of the research herself. She did not tell anyone.",
-    "Volkov had never signed a noncompete agreement or any other agreement about clients. Four months after leaving, she thinks of a former client whose name and employer she remembers well. She has not opened the client list since she left. She finds the client's telephone number in a public directory and wonders whether she may call."
+    "Omar Haddad, CFA, leads the insurance analysts at Pellworth Asset Management in Leeds. In March, a larger rival, Stanmore, offered him a job. Pellworth's compliance team is now reviewing how he left.",
+    "## His last weeks",
+    "Haddad accepted the offer and gave three months' notice. During those months he did his work as usual. On two Sundays, at home and on his own computer, he took a course in the software that Stanmore uses. On a Tuesday, he asked a pension client to sign a form that would move its account to Stanmore in July. The week after, he saved a copy of Pellworth's price database on a memory stick, \"in case it's useful.\" He handed the stick back, unopened, before he left.",
+    "## The model",
+    "At Pellworth, Haddad had built a spreadsheet that estimates the losses of insurers after a storm. He took no copy of it. In his first month at Stanmore, he built a new one from memory. He filled it with figures from insurers' published accounts.",
+    "## A promise",
+    "When he joined Pellworth nine years ago, Haddad signed an agreement. It says that he won't contact its clients for 12 months after leaving. In his fifth month at Stanmore, he thinks of a charity that he used to look after. He knows the name of its treasurer by heart, and the telephone number is on the charity's website.",
+    "## A colleague's choice",
+    "Ines Calloway, who worked for Haddad, found out that Pellworth had been slow to correct wrong prices for two bonds. She didn't raise it with anyone at the firm or with the regulator. She sold the records to a trader who was betting against Pellworth's shares, and she was paid £15,000. \"I was only blowing the whistle,\" she says. Pellworth has since corrected the prices and repaid the clients."
    ],
    "questions": [
     {
      "c": "Preparing to leave",
      "note": "ET-EM2",
-     "q": "Which of Volkov's acts before she left *most likely* violated the standard related to loyalty to her employer?",
+     "q": "Which of Haddad's acts during his notice period *most likely* complied with the standard related to loyalty to his employer?",
      "choices": [
-      "Renting an office",
-      "Asking clients to move their accounts",
-      "Registering the business"
+      "Asking the pension client to sign a form",
+      "Taking the software course",
+      "Copying the price database"
      ],
      "answer": 1,
      "why": [
-      "Getting ready to compete is allowed, in her own time.",
-      "She was still employed, so she owed Brightwater her loyalty.",
-      "This too is only preparation."
+      "He was still employed, so he couldn't ask clients to move.",
+      "He may get ready for a new job in his own time and with his own equipment.",
+      "The database belongs to Pellworth. Giving it back later doesn't undo the copying."
      ]
     },
     {
-     "c": "Taking records",
+     "c": "Skills and records",
      "note": "ET-EM3",
-     "q": "Did Volkov comply with the Standards when she emailed herself the client list and the research files?",
+     "q": "Did Haddad comply with the Standards when he built the storm model at Stanmore?",
      "choices": [
-      "No, because they belong to Brightwater",
-      "Yes, because she was still employed that day",
-      "Yes, because she wrote the research"
+      "Yes, because he used his own skill and public figures",
+      "No, because the first version belongs to Pellworth",
+      "No, because he needed Pellworth's consent"
      ],
      "answer": 0,
      "why": [
-      "Client lists and research are the firm's property, even if she wrote them.",
-      "That makes it a clearer breach, not a smaller one.",
-      "Work done for an employer belongs to the employer."
+      "Knowledge and experience are his. Only the file was Pellworth's, and he left it behind.",
+      "The spreadsheet does, but not what he learned by building it.",
+      "Consent would matter if he had wanted to take the file."
      ]
     },
     {
      "c": "Contacting former clients",
      "note": "ET-EM3",
-     "q": "According to the Standards, may Volkov call the former client whose name she remembers?",
+     "q": "According to the Standards, may Haddad call the charity's treasurer now?",
      "choices": [
-      "No, because former clients can never be contacted",
-      "Only with Brightwater's written consent",
-      "Yes, if no agreement forbids it"
+      "Yes, because he remembers the name without any records",
+      "Yes, because the telephone number is public",
+      "No, because he agreed not to"
      ],
      "answer": 2,
      "why": [
-      "Only an agreement, such as a noncompete, could bar it.",
-      "No consent is needed once the job has ended, unless she signed it away.",
-      "What she knows from experience is hers once she has left."
+      "That would be enough if he had signed nothing.",
+      "Where the number comes from doesn't change what he promised.",
+      "His agreement runs for 12 months, and only five have passed."
      ]
     },
     {
      "c": "Whistle-blowing",
      "note": "ET-EM4",
-     "q": "Under the Standards, which statement about Volkov's report to the regulator is *most* accurate?",
+     "q": "Calloway's description of what she did is *best* described as:",
      "choices": [
-      "It can be justified, because it protected clients",
-      "It was required of her by the Standards",
-      "It broke her duty of loyalty, because records are private"
+      "Wrong, because she acted for her own gain",
+      "Right, because the records were true",
+      "Right, because clients had lost money"
      ],
      "answer": 0,
      "why": [
-      "Client and market interests can outweigh loyalty to an employer.",
-      "The Standards ask her to step away from the wrongdoing. They don't always require a report.",
-      "That duty gives way when the aim is to protect clients."
+      "Reporting an employer can be justified when the aim is to protect clients or the market. She sold the records to someone who wanted to profit.",
+      "True records still belong to the employer, and she passed them on for money.",
+      "She did nothing to help them. She told neither the firm nor the regulator."
      ]
     }
    ]

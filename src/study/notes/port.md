@@ -20,6 +20,8 @@ were downloaded and the relevant passages read.
 | SEC, FINRA | Regulators' investor pages on exchange-traded products |
 | SCHW, MSTAR | Schwab and Morningstar pages on ETF costs (extract) |
 | FED | Federal Reserve note on the excess bond premium |
+| NMV | Novy-Marx and Velikov, study of anomalies and their trading costs, NBER working paper 20721 (extract) |
+| LSZ | Lesmond, Schill and Zhou (2004) on momentum profits and trading costs (extract) |
 | CFAI-R | CFA Institute public reading summaries (paraphrased, never copied) |
 | WIKI | Wikipedia article on the named topic (only ever a second source) |
 
@@ -236,6 +238,8 @@ CFAI-R.*
 
 **PC-BT10 [confirmed]** **Scenario analysis.** Scenario analysis looks at separate regimes, such as recession or high volatility. Useful when the data has structural
 breaks. *CFAI-R, HAU.*
+
+**PC-BT11 [confirmed]** **Trading costs in a backtest.** A backtest on closing prices leaves out the cost of trading, so it flatters rules that trade often. `Yearly cost = trades a year x (cost of selling + cost of buying)` when everything is replaced each time. *NMV, LSZ.*
 
 ---
 

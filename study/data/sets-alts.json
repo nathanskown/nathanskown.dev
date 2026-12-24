@@ -466,26 +466,26 @@
    "text": [
     "Simon Achebe is a trustee of a charity that pays for emergency housing. The charity may need its money back at short notice after a flood or a fire. Achebe is interviewing hedge fund managers and commodity advisers for a small part of its portfolio.",
     "[1]",
-    "The manager of Fund 1 explains that the fund borrows about three dollars for each dollar invested. Achebe is surprised, because the manager has just said that the fund avoids market risk.",
+    "The manager of Fund 1 explains that the fund borrows about three dollars for each dollar invested. Its positions, long and short together, earn 2.5% a year on the money invested in them. The borrowed money costs 2.0% a year. Achebe is surprised by the borrowing, because the manager has just said that the fund avoids market risk.",
     "The manager of Fund 2 has the best past returns of the four. The fund's cases have taken between 18 months and five years to finish. Investors can ask for their money back once a year, with 90 days' notice.",
-    "Achebe then speaks with an adviser on commodities. Oil for delivery next month costs $72, and the spot price is $75. The adviser says that this has been the pattern for most of the year.",
-    "The adviser also introduces Achebe to a large wheat producer. \"We always sell futures before the harvest,\" the producer says. \"We'd rather know our price than hope for a better one.\" There are few food companies in the market that want to fix the price of their purchases in the same way. The adviser says that the insurance theory explains what this does to futures prices."
+    "The 14 funds inside Fund 4 all charge the same: 2% of the money invested at the start of the year, plus 20% of the gain that is left after that charge. Last year each of them gained 12% before fees. Fund 4 itself charges 1% of the money invested at the start of the year, and nothing on gains.",
+    "Achebe then speaks with an adviser on commodities, who makes an introduction to a large wheat producer. \"We always sell futures before the harvest,\" the producer says. \"We'd rather know our price than hope for a better one.\" There are few food companies in the market that want to fix the price of their purchases in the same way. The adviser says that the insurance theory explains what this does to futures prices."
    ],
    "questions": [
     {
      "c": "Market neutral funds",
      "note": "AI-HF2",
-     "q": "Fund 1 *most likely* uses leverage because:",
+     "q": "Before fees, Fund 1's yearly return on its investors' money is *closest* to:",
      "choices": [
-      "Its return on each trade is small",
-      "It wants more exposure to the market",
-      "Regulators require it"
+      "4.0%",
+      "8.0%",
+      "10.0%"
      ],
      "answer": 0,
      "why": [
-      "With market risk removed, only small gains from picking stocks are left.",
-      "It keeps that near zero on purpose.",
-      "No rule asks for it."
+      "Each dollar invested supports four dollars of positions, three of them borrowed: 4 × 2.5% − 3 × 2.0% = 4.0%. With market risk removed, each trade earns little, so the fund borrows to raise its return.",
+      "This charges interest on only one of the three borrowed dollars: 4 × 2.5% − 2.0% = 8.0%.",
+      "This leaves out the cost of borrowing: 4 × 2.5% = 10.0%."
      ]
     },
     {
@@ -505,19 +505,19 @@
      ]
     },
     {
-     "c": "Backwardation",
-     "note": "AI-CM4",
-     "q": "The oil market is *best* described as being in:",
+     "c": "Fund of funds fees",
+     "note": "AI-HF14",
+     "q": "Last year, the total fees paid by an investor in Fund 4, as a share of the money invested at the start, were *closest* to:",
      "choices": [
-      "Balance, because the gap is small",
-      "Contango",
-      "Backwardation"
+      "3.0%",
+      "4.0%",
+      "5.0%"
      ],
      "answer": 2,
      "why": [
-      "Any gap has a name, and this one is negative.",
-      "That is when futures cost more than spot.",
-      "The futures price is below spot: 72 − 75 = −3."
+      "This leaves out the charge on gains: 2% + 1% = 3.0%.",
+      "This leaves out Fund 4's own charge: 2% + 0.20 × (12% − 2%) = 4.0%.",
+      "The 14 funds take 2% + 0.20 × (12% − 2%) = 4.0%, and Fund 4 adds its own 1%: 4.0% + 1.0% = 5.0%. The second layer is the price of access and variety."
      ]
     },
     {
@@ -618,13 +618,13 @@
      "note": "AI-CM2",
      "q": "The *best* answer to Brooks is that the value of copper depends on:",
      "choices": [
-      "A forecast of its future price, less the cost of storing it",
+      "A forecast of its future price from supply and demand, allowing for storage",
       "The cash flows that its mines will earn over their lives",
       "The interest that it pays, discounted at a fair rate"
      ],
      "answer": 0,
      "why": [
-      "Copper pays nothing while it is held, so there are no cash flows to discount.",
+      "Copper pays nothing while it is held, so there are no cash flows to discount. Its worth rests on what buyers are expected to pay later, which depends on supply and demand, less the cost of storing it until then.",
       "Those set the value of the mines' shares.",
       "It pays none. Holding it costs money."
      ]
@@ -695,7 +695,7 @@
    ],
    "tables": [
     {
-     "title": "Harbour House, yearly figures, € millions",
+     "title": "Harbour House, expected for next year, € millions",
      "head": [
       "Item",
       "Amount"
@@ -804,12 +804,13 @@
     "[1]",
     "Renner expects the economy to slow next year. He thinks that companies will hire fewer people, and that households will travel less. He also thinks that online shopping will go on growing.",
     "## The checks before buying",
-    "Renner likes Ellery Tower the most. Marlow draws up a list of things to look at before they sign.",
+    "Renner likes Ellery Tower the most. He values it with a cap rate of 6.0%. Marlow draws up a list of things to look at before they sign.",
     "- The leases, and when each one ends",
     "- How sound the tenants' finances are",
     "- Whether the seller really owns the land under the car park",
     "- A report on oil that may have leaked from a tank in the 1970s",
-    "Renner's boss, Olof Dahlberg, asks whether so much checking is needed. \"The rent is what it is,\" he says. \"Just divide by the cap rate.\"",
+    "The checks turn up two problems. The seller has left €0.6 million a year of repairs out of the operating costs. Cleaning up the oil will cost €4 million, paid once, when the building is bought.",
+    "Renner's boss, Olof Dahlberg, still wonders whether so much checking was needed. \"The rent is what it is,\" he says. \"Just divide by the cap rate.\"",
     "## How risky is property?",
     "Dahlberg is keen to buy more property. He shows Renner a chart of an index that is based on appraisals. The index has hardly ever fallen, and it moves very little with the stock market. \"Look,\" says Dahlberg. \"It's as steady as a bond, and with twice the return.\" The insurer paid out €60 million in claims after last winter's storms."
    ],
@@ -819,28 +820,33 @@
      "head": [
       "Building",
       "Use",
-      "Usual length of lease"
+      "Usual length of lease",
+      "Net operating income next year"
      ],
      "rows": [
       [
        "Quay Court",
        "Hotel",
-       "One night"
+       "One night",
+       "€3.1 million"
       ],
       [
        "Ellery Tower",
        "Offices",
-       "10 years"
+       "10 years",
+       "€6.6 million"
       ],
       [
        "Northgate",
        "Warehouse",
-       "7 years"
+       "7 years",
+       "€4.4 million"
       ],
       [
        "Fairlawn",
        "Apartments",
-       "1 year"
+       "1 year",
+       "€2.8 million"
       ]
      ]
     }
@@ -881,17 +887,17 @@
     {
      "c": "Due diligence",
      "note": "AI-RE10",
-     "q": "The *best* reply to Dahlberg on the checks is that they:",
+     "q": "The two problems lower the value of Ellery Tower by an amount *closest* to:",
      "choices": [
-      "Are needed only for the insurer's records",
-      "Test the facts that the value depends on",
-      "Replace the need to work out a value"
+      "€4.6 million",
+      "€14.0 million",
+      "€76.7 million"
      ],
      "answer": 1,
      "why": [
-      "Each item could change the price or stop the deal.",
-      "A weak tenant, a bad title or a costly cleanup would each change what the building is worth.",
-      "They feed into the valuation."
+      "This counts a single year of repairs: 0.6 + 4 = €4.6 million. The repairs come back every year.",
+      "The yearly cost lowers net operating income for good, and the cleanup is paid once: 0.6 ÷ 0.060 + 4 = €14.0 million. Checks like these test the facts that the value rests on.",
+      "This treats the cleanup as a yearly cost too: (0.6 + 4) ÷ 0.060 = €76.7 million."
      ]
     },
     {
@@ -924,7 +930,7 @@
     "## Keeley's questions",
     "Keeley writes down four questions.",
     "- Is Calder cheap? The shares trade well above the equity on its balance sheet.",
-    "- Calder has sold new shares in four of the past six years. Is it in trouble?",
+    "- Calder has sold new shares in four of the past six years. Why doesn't it use its own profit to buy buildings?",
     "- Will the two REITs react in the same way if home prices rise?",
     "- Would she be better off buying a small apartment with a loan?",
     "Her friend owns two apartments and says that nothing beats having \"a key in your hand.\" Keeley travels for work for half of the year. She'd like to be able to take her money out at short notice, and she knows nothing about repairing boilers."
@@ -942,6 +948,11 @@
        "What it owns",
        "Offices",
        "Loans"
+      ],
+      [
+       "Taxable income",
+       "$40 million",
+       "$25 million"
       ],
       [
        "Taxable income paid out",
@@ -976,17 +987,17 @@
     {
      "c": "Paying out income",
      "note": "AI-RT2",
-     "q": "The *most likely* reason for Calder's share sales is that it:",
+     "q": "If Calder paid out only as much as a US REIT must, the taxable income that it could keep in a year is *closest* to:",
      "choices": [
-      "Is running out of cash and can't pay the interest on its debts",
-      "Pays out nearly all of its income, so it needs new money to grow",
-      "Wants to lower its payout"
+      "$2 million",
+      "$4 million",
+      "$36 million"
      ],
      "answer": 1,
      "why": [
-      "It holds $50 million, and nothing here points to trouble.",
-      "That is the price of avoiding tax at company level.",
-      "Selling shares doesn't lower the share of income that must be paid out."
+      "This is what it keeps at today's payout: 40 × (1 − 0.95) = $2 million.",
+      "A US REIT must pay out at least 90%: 40 × (1 − 0.90) = $4 million. That buys very little, so REITs often sell shares to grow.",
+      "This is the part that it must pay out: 40 × 0.90 = $36 million."
      ]
     },
     {

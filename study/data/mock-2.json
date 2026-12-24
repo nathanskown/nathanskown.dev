@@ -625,8 +625,8 @@
     "Lowry has also sold protection on an index of 100 companies, each with the same weight. Last night one of the companies missed an interest payment, and a committee ruled that this was a default. The contract has three years left.",
     "## A shipping line",
     "A year ago Lowry bought protection on a shipping line, with a notional amount of $20 million. The line has now gone bankrupt. Lowry has never owned any of its bonds. The contract is settled in cash, and an auction has set the price of the bonds at 42 for each 100 of face value.",
-    "## A carmaker",
-    "Amadi's strategist has a view on a carmaker that must spend heavily on new factories. The company has plenty of cash for the next two years. The strategist expects spreads on its short-dated swaps to rise slightly and spreads on its long-dated swaps to rise by much more. Amadi wants a trade with a long and a short side."
+    "## An airline",
+    "Amadi's strategist has a view on an airline that must repay a large loan next spring. If it finds the money, its later debts look manageable. The strategist expects spreads on its short-dated swaps to rise sharply over the winter and spreads on its long-dated swaps to rise only a little. Amadi wants a trade with a long and a short side."
    ],
    "questions": [
     {
@@ -680,16 +680,16 @@
     {
      "c": "Credit curve trades",
      "note": "FI-CD10",
-     "q": "Which trade is *most* consistent with the strategist's view of the carmaker?",
+     "q": "Which trade is *most* consistent with the strategist's view of the airline?",
      "choices": [
-      "Sell short-dated protection and buy long-dated protection",
       "Buy short-dated protection and sell long-dated protection",
+      "Sell short-dated protection and buy long-dated protection",
       "Sell protection at both ends"
      ],
      "answer": 0,
      "why": [
-      "Bought protection gains when its spread widens, and the long end should widen most.",
-      "That gains if short spreads widen relative to long ones.",
+      "Bought protection gains when its spread widens, and here the short end should widen most. The curve gets flatter.",
+      "That gains if long spreads widen relative to short ones.",
       "That loses when any spread widens."
      ]
     }
@@ -850,88 +850,89 @@
   {
    "id": "m2-port-02",
    "topic": "port",
-   "title": "ETF questions at Whitlow",
+   "title": "Four funds on a stormy day",
    "text": [
-    "Greta Whitlow advises families on their investments. She keeps a list of questions that clients have asked about exchange-traded funds and answers them in a quarterly letter.",
-    "## Asian shares",
-    "One fund follows an index of Asian shares and trades in New York. The Asian markets close hours before New York opens. On many afternoons, the fund's price is above or below its published net asset value by 0.5% or more. The gaps tend to be largest on days with important news. New shares in the fund are created and redeemed as usual.",
-    "## A fund that lagged",
-    "Another client owns a fund that follows an index of large US companies. The figures for last year are in Exhibit 1. The client asks how she should describe its record.",
+    "Ambrose Kettering buys exchange-traded funds for a chain of dental clinics that invests its spare cash. He is writing a guide for the clinics' owners and uses four cases from the past year.",
+    "## A discount on a bad day",
+    "On March 12, news about several banks sent bond markets down sharply. A fund of corporate bonds fell by 3.1% in two hours, while its published net asset value fell by only 1.9%. Most of the bonds in the fund hadn't traded since the day before. By the next evening, the gap had closed.",
+    "## A small index fund",
+    "A second fund follows an index of 2,000 small companies but holds only 300 of them. Its record is in Exhibit 1. One of the owners says that it \"follows the index almost perfectly.\"",
     "[1]",
-    "## Taxes",
-    "A third client owns a mutual fund and an exchange-traded fund that hold almost the same shares. The mutual fund paid out large taxable gains last year after other investors took their money out. The exchange-traded fund had withdrawals too, but it paid out almost none.",
-    "## A bond fund",
-    "The last question is about a fund that holds corporate bonds. Its bid–offer spread was 0.03% for most of the year and rose to 0.11% last month. In the same month, several large dealers cut back their trading in corporate bonds. The fund's fee has not changed."
+    "## Who pays the tax?",
+    "Two more funds, a mutual fund and an exchange-traded fund, hold the same large US stocks, and both bought them long ago at low prices. In June, investors took a tenth of the money out of each fund. Kettering explains to the owners what this could mean for the investors who stayed.",
+    "## The price of dealing",
+    "Finally, Kettering compares the cost of trading three funds. He has the details in Exhibit 2, but he hasn't yet looked up the spreads. The chain has 41 clinics, and its cash balance is highest in January.",
+    "[2]"
    ],
    "questions": [
     {
      "c": "Premiums and discounts",
      "note": "PC-EF7",
-     "q": "What *best* explains the gaps between the Asian fund's price and its net asset value?",
+     "q": "What *best* explains the gap between the bond fund's price and its net asset value on March 12?",
      "choices": [
-      "Its net asset value uses old prices",
-      "Authorized participants have stopped creating shares",
-      "The fund charges its fee every afternoon"
+      "The net asset value relied on old bond prices",
+      "The fund's managers had set its price too low",
+      "The fund's yearly fee was taken out that morning"
      ],
      "answer": 0,
      "why": [
-      "The shares inside stopped trading hours ago, while the fund reacts to news at once.",
-      "Nothing suggests that. The gap comes and goes with the time of day.",
-      "Fees build up slowly and wouldn't cause a daily gap."
+      "Most of the bonds hadn't traded, so their last prices missed the news. The fund's own price reflected it at once.",
+      "Investors set the price by trading. The managers don't choose it.",
+      "Fees build up a little each day and couldn't cause a gap of this size."
      ]
     },
     {
      "c": "Tracking difference and tracking error",
      "note": "PC-EF4",
-     "q": "How should Whitlow *most* accurately describe the US large company fund?",
+     "q": "How should Kettering *most* accurately describe the small company fund's record?",
      "choices": [
-      "It has a high tracking error of 0.35%",
-      "It has a tracking difference of 0.35% and a low tracking error",
-      "It has no tracking difference, because the fee explains nearly all of the gap"
+      "Its tracking error was low, because it ended the year close to the index",
+      "Its tracking difference was small, but its tracking error was high",
+      "Its tracking difference was high, because it holds only 300 companies"
      ],
      "answer": 1,
      "why": [
-      "0.35% is the shortfall in return, not how much the gaps vary.",
-      "The first is the gap in return. The second is how much the daily gaps vary, and these were steady.",
-      "The fee explains most of the gap, 0.30 of 0.35. The gap is still there."
+      "Tracking error measures how much the daily gaps vary, and 1.90% is a lot.",
+      "It ended only 6.40% − 6.35% = 0.05% behind, but its daily returns strayed far from the index. Holding a sample does that.",
+      "The difference was only 0.05%. Holding a sample shows up in the tracking error."
      ]
     },
     {
      "c": "ETF taxes",
      "note": "PC-EF3",
-     "q": "Which is the *best* answer to the third client's question about taxes?",
+     "q": "After June's withdrawals, which fund is *more likely* to hand its remaining investors a taxable gain?",
      "choices": [
-      "The fund can hand out shares in kind instead of selling them",
-      "Exchange-traded funds are free of tax",
-      "Exchange-traded funds never sell the shares that they hold"
+      "The mutual fund, because it must sell stocks to raise cash",
+      "The exchange-traded fund, because its shares trade all day",
+      "Both equally, because they hold the same stocks"
      ],
      "answer": 0,
      "why": [
-      "Swapping low-cost shares for its own units avoids a taxable sale.",
-      "Investors still pay tax on dividends and when they sell.",
-      "They do at times. They just need to do it less."
+      "Selling stocks that were bought at low prices realizes gains. The exchange-traded fund can hand out stocks in kind instead.",
+      "Trades between investors on the exchange don't make the fund sell anything.",
+      "The holdings are the same, but the way that investors leave isn't."
      ]
     },
     {
      "c": "ETF spreads",
      "note": "PC-EF6",
-     "q": "What *most likely* caused the bond fund's spread to widen?",
+     "q": "Which fund *most likely* has the widest bid–offer spread?",
      "choices": [
-      "The fund's fee went up",
-      "More investors bought the fund than in other months",
-      "The bonds became harder to trade and hedge"
+      "Fund X",
+      "Fund Y",
+      "Fund Z"
      ],
      "answer": 2,
      "why": [
-      "Fees come out of returns. They don't set the spread.",
-      "More trading usually narrows spreads.",
-      "Dealers pass on the cost and risk of dealing in the holdings."
+      "Large US stocks are easy to trade and hedge, and many dealers compete.",
+      "Government bonds trade in huge amounts, and 12 dealers compete.",
+      "Its holdings are hard to trade and hedge, and only two dealers compete."
      ]
     }
    ],
    "tables": [
     {
-     "title": "US large company fund, last year",
+     "title": "Small company fund, last year",
      "head": [
       "Item",
       "Value"
@@ -939,19 +940,44 @@
      "rows": [
       [
        "Return of the index",
-       "11.20%"
+       "6.40%"
       ],
       [
        "Return of the fund",
-       "10.85%"
+       "6.35%"
       ],
       [
        "Yearly fee",
-       "0.30%"
+       "0.20%"
       ],
       [
-       "Standard deviation of the daily gap in returns",
-       "Very low"
+       "Standard deviation of the daily gap in returns, yearly",
+       "1.90%"
+      ]
+     ]
+    },
+    {
+     "title": "Three funds",
+     "head": [
+      "Fund",
+      "Holdings",
+      "Dealers who compete to quote prices"
+     ],
+     "rows": [
+      [
+       "Fund X",
+       "Large US stocks",
+       "14"
+      ],
+      [
+       "Fund Y",
+       "US government bonds",
+       "12"
+      ],
+      [
+       "Fund Z",
+       "Small stocks in frontier markets",
+       "2"
       ]
      ]
     }
@@ -1069,7 +1095,7 @@
    "title": "Whose trade comes first?",
    "text": [
     "Lucas Hale, CFA, is a portfolio manager at a firm that serves pension funds and private clients. An outside consultant is checking whether the firm follows the Standards and has asked about four events.",
-    "On Monday, Hale planned to buy a large number of Zephyr shares for his clients. He mentioned at breakfast that he was excited about the company. An hour before he sent the clients' order, his wife bought Zephyr shares in an account that she and Hale own together. She placed the order herself, and Hale learned of it that evening. The clients received all of the shares that they wanted. The price rose by 2% during the morning. Hale told no one about his wife's trade.",
+    "On Monday, Hale planned to buy a large number of Zephyr shares for his clients. He mentioned the plan at breakfast. Hale knew that his wife often trades on his remarks. An hour before he sent the clients' order, his wife bought Zephyr shares in an account that she and Hale own together. She placed the order herself, and Hale learned of it that evening. The clients received all of the shares that they wanted. The price rose by 2% during the morning. Hale told no one about his wife's trade.",
     "Hale's parents have an account at the firm and pay the same fees as other clients. Hale has no share in the account and does not expect to inherit it. When the firm is given shares in a new issue, he always leaves his parents out, \"to be on the safe side.\" The shares would have suited them on several occasions.",
     "On Wednesday, a pension fund that was thinking of joining the firm asked how Hale manages money for similar clients. He showed its trustees the full statement of a hospital that is one of his clients. The hospital's name was at the top. He did not ask the hospital first. The pension fund signed a contract the next day.",
     "Hale also sits on the board of a software company. The firm's analysts cover the company, and several of Hale's clients own its shares. The only mention of his role is in small print on the last page of the firm's website, under \"Other information.\""
@@ -1086,9 +1112,9 @@
      ],
      "answer": 2,
      "why": [
-      "Who pressed the button doesn't matter. He owns part of the account.",
+      "He still benefits from the account, and he had told her about a purchase that he was planning.",
       "They may have paid more, and the order of trades was wrong anyway.",
-      "Clients come before any account he benefits from. This was trading ahead of them."
+      "Hale part-owns the account, and his remark at breakfast passed on his plan to buy. Trades in that account must wait for clients' orders, and he should have reported this one."
      ]
     },
     {
@@ -1144,77 +1170,81 @@
   {
    "id": "m2-ethics-03",
    "topic": "ethics",
-   "title": "Four short cases",
+   "title": "Questions for the hotline",
    "text": [
-    "A local CFA society runs a monthly discussion of ethics cases. The volunteer who leads it has prepared four for this evening. The names have been changed.",
-    "The first case is about Gwen Tully, CFA, who runs a small advisory firm. The front page of her website says: \"As a CFA charterholder, I achieve better returns than other managers.\" Her returns over the past six years have in fact been higher than those of most managers with similar clients, and an outside firm has checked the figures.",
-    "The second case is about Arlo Finch, an analyst at a bank. He passed the Level I exam two years ago. He has not enrolled for another exam, because his work has kept him busy, but he hopes to do so next year. His business card says \"CFA Level II candidate.\"",
-    "The third case is about Petra Sund, CFA, a portfolio manager. She bought shares in a fruit company for a client after three weeks of research. She studied its accounts, visited its farms and spoke with its buyers. The purchase suited the client's goals, and Sund explained the main risks, including the weather. Four months later, a storm worse than any on record destroyed the harvest. The shares fell by half. The client has complained to CFA Institute that Sund was careless.",
-    "The last case is about a member who was the subject of an inquiry by CFA Institute's Professional Conduct staff. The staff found that she had violated the Standards and offered her a private reprimand. She thinks that they misunderstood the facts and does not want to accept it. A friend has told her that she has no choice."
+    "A large asset manager runs a telephone line where staff can ask about the Standards. Farida Noor, CFA, answers the calls. Four came in on Monday.",
+    "## A brochure",
+    "The first caller works in marketing. A new brochure says: \"Four of our six managers hold the CFA charter. All four passed each exam at the first attempt.\" Both statements are true. The brochure says nothing about how the firm's returns compare with those of others. The caller's boss wants the second sentence taken out, because it \"sounds like boasting.\"",
+    "## An online profile",
+    "The second caller is Samir Toure, an analyst. He passed the Level II exam last year and is enrolled for the Level III exam in August. His online profile reads: \"Samir Toure, CFA (expected).\" He says that he has passed every exam so far and is studying hard.",
+    "## A new fund",
+    "The third call is about Lotte Brandt, CFA. A year ago, she agreed to run a fund that trades options. She had never worked with options, and she told nobody. She took no training and asked no one to check her work. Brandt couldn't explain to Noor how the fund's largest position made its money. The fund gained 14% in the year, more than any similar fund, and no client has complained.",
+    "## A letter",
+    "The last caller is a member who was the subject of an inquiry by CFA Institute. The conduct staff looked into a complaint about her and read her reply. This week she received a cautionary letter from them. No sanction was proposed. She is worried and wants to know where she stands. She has been a member for six years, and her employer knows about the inquiry."
    ],
    "questions": [
     {
      "c": "Claims about the charter",
      "note": "ET-ME4",
-     "q": "With regard to the CFA charter, which statement about Tully's website is *most* accurate?",
+     "q": "Do the brochure's statements about the charter comply with the Standards?",
      "choices": [
-      "It is acceptable, if her returns really are higher",
-      "It ties the charter to better results",
-      "Members may not mention the charter in advertising"
+      "No, because members may not say that they passed at the first attempt",
+      "Yes, because they are facts and promise nothing",
+      "Yes, because a firm may say anything about the charter in its marketing"
      ],
      "answer": 1,
      "why": [
-      "Even then, the charter can't be given as the cause.",
-      "She may say she earned it, but not that it makes her returns higher.",
-      "They may, if they are accurate."
+      "They may, if it is true.",
+      "They would break the Standards if they said or suggested that the charter leads to better returns.",
+      "Claims have to be accurate, and the charter can't be tied to better results."
      ]
     },
     {
-     "c": "Candidate status",
+     "c": "Using the designation",
      "note": "ET-ME3",
-     "q": "Does Finch's business card comply with the Standards?",
+     "q": "Does Toure's online profile comply with the Standards?",
      "choices": [
-      "Yes, because he passed Level I",
-      "Yes, if he plans to enroll",
-      "No, because he isn't enrolled"
+      "Yes, because he is enrolled for an exam",
+      "Yes, because it is clear that he doesn't hold the charter yet",
+      "No, because the letters belong only to people who hold the charter"
      ],
      "answer": 2,
      "why": [
-      "Passing doesn't make him a candidate for the next level.",
-      "A plan isn't enrollment.",
-      "He is a candidate only while enrolled for an exam. He may say that he passed Level I."
+      "That makes him a candidate. It doesn't let him use the letters.",
+      "There is no \"expected\" version of the designation, however clear the wording.",
+      "He may say that he passed Level II and that he is a Level III candidate."
      ]
     },
     {
-     "c": "Judging a poor result",
+     "c": "Judging competence",
      "note": "ET-PF11",
-     "q": "With regard to the purchase for her client, did Sund violate the Standards?",
+     "q": "In running the options fund, did Brandt comply with the standard related to competence?",
      "choices": [
-      "Yes, because she didn't foresee the weather",
-      "No, because her research was sound",
-      "Yes, because the client lost money"
+      "Yes, because the fund did better than similar funds",
+      "No, because she lacked the skills that the role needs",
+      "Yes, because no client has complained"
      ],
      "answer": 1,
      "why": [
-      "She is judged on what could reasonably be known at the time.",
-      "A bad result alone doesn't show a lack of skill or care.",
-      "Losses happen in sound decisions too."
+      "A good result doesn't show skill, just as a bad one doesn't show a lack of it.",
+      "She had no experience with options and did nothing to gain it.",
+      "Clients may not know. The duty is hers either way."
      ]
     },
     {
      "c": "Disciplinary process",
      "note": "ET-CO4",
-     "q": "How may the member in the last case *most likely* respond to the proposed reprimand?",
+     "q": "What does the cautionary letter *most likely* mean for the last caller?",
      "choices": [
-      "Reject it and have the matter go to a hearing",
-      "Pay a fine to have it removed",
-      "Nothing, because the staff's decision is final"
+      "The inquiry ended without a proposed sanction",
+      "She may not use the CFA designation until she replies",
+      "A hearing panel has found that she broke the Standards"
      ],
      "answer": 0,
      "why": [
-      "A panel of volunteer charterholders would then decide.",
-      "Fines aren't among the sanctions.",
-      "Members can turn down a proposed sanction."
+      "An inquiry can end with no action, with a cautionary letter or with a proposed sanction.",
+      "Losing the designation is a sanction, and none was proposed.",
+      "Cases reach a panel only after a sanction is proposed and turned down."
      ]
     }
    ]
@@ -1359,9 +1389,9 @@
     "Ingram expects to save $20 million a year before tax by closing two of Tolley's warehouses. The tax rate is 25%. Obi assumes that the savings start at once and ignores the costs of the deal.",
     "Ingram's chief executive has told shareholders that earnings per share would rise \"even if we never save a cent, which shows that this deal creates value.\" Obi agrees with the first part of the statement but not with the second.",
     "Ingram's banker has valued Tolley in two ways.",
-    "- Method 1 uses the multiples at which the shares of listed snack companies trade on the stock market.",
-    "- Method 2 uses the multiples that buyers have paid in past takeovers of snack companies.",
-    "The banker's report gives a range for each method. Obi wonders whether the report treats the premium for control in the right way."
+    "- Method 1 uses the multiples at which the shares of listed snack companies trade on the stock market. It gives $31 a share.",
+    "- Method 2 uses the multiples that buyers have paid in past takeovers of snack companies. It gives $41 a share.",
+    "Obi wants both values to be for the whole company, with control, so that she can compare them with the offer. She thinks that a fair premium for control in this industry is 30%."
    ],
    "tables": [
     {
@@ -1442,17 +1472,17 @@
     {
      "c": "Control premium in multiples",
      "note": "CORP-CR10",
-     "q": "To which of the banker's values should a premium for control be added?",
+     "q": "The two values per share that Obi should compare with the offer, Method 1 first, are *closest* to:",
      "choices": [
-      "Only the one from past takeovers",
-      "Only the one from listed companies",
-      "Both of them"
+      "$31.00 and $41.00",
+      "$40.30 and $41.00",
+      "$40.30 and $53.30"
      ],
      "answer": 1,
      "why": [
-      "Those prices were paid for control, so adding a premium would count it twice.",
-      "Those multiples come from small trades. Takeover multiples already include a premium.",
-      "Takeover multiples already include one."
+      "The first value comes from small trades, so it has no premium for control yet.",
+      "Only the first needs the premium: 31 × 1.30 = $40.30. The prices in past takeovers already include one.",
+      "This also adds a premium to the second, 41 × 1.30 = $53.30, and counts control twice."
      ]
     }
    ]
@@ -1968,7 +1998,7 @@
   {
    "id": "m2-econ-01",
    "topic": "econ",
-   "title": "Catching up",
+   "title": "Lowland and Highpoint",
    "text": [
     "Ruth Adeyemi is an economist at a fund that invests around the world. She is writing about long-run growth in two countries, Lowland and Highpoint.",
     "[1]",
