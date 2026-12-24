@@ -235,8 +235,9 @@ def build_page(path, cfg, props, title, section="", route=""):
     mount = f"<script>\n{m.group(2).strip()}\n{hook}DC.mount(Component, {json.dumps(defaults)});\n</script>\n"
     if landing:
         pre, tree, mount = body.strip(), "null", ""
-        art = {"finance": "market-skyline", "sports": "sports-orbit"}[section]
+        art = {"finance": "district", "sports": "sports-orbit"}[section]
         head_js = f'<script src="/assets/section-gate.js"></script>\n<link rel="stylesheet" href="/assets/section-landing.css"><link rel="stylesheet" href="/assets/portals.css">\n'
+        if section == "finance": head_js += '<link rel="stylesheet" href="/assets/district.css">'
         scripts += f'<script src="/assets/{art}.js"></script>\n<script src="/assets/section-landing.js"></script>\n'
     return f"""<!doctype html>
 <html lang="en">
