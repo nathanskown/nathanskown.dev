@@ -24,14 +24,13 @@ SENSITIVE = re.compile(
 )
 FUNERAL_HOST = re.compile(r"funeral|obituar|\bobits?\b|findagrave|legacy\.com|tributearchive", re.I)
 BARBARA = "barbara-gassman"
-EMMA_HOECH = "emma-hoech"
 
 # Import exclusion list. A matching event is kept, but its place is left off.
 # Matched by person and event type, not by a place-name substring.
 PLACE_EXCLUSIONS = (
     {"person_id": BARBARA, "kinds": ("death", "burial")},
-    {"person_id": EMMA_HOECH, "kinds": ("burial",)},
 )
+NO_ADDRESS_PHRASE = re.compile(r"\bno(?:\s+street)?\s+address(?:\s+given)?\b", re.I)
 
 
 def blank(v):
@@ -95,11 +94,85 @@ def scrub_source(text):
         return ""
     if SENSITIVE.search(s) or FUNERAL_HOST.search(s):
         return ""
+    if re.search(r"\[snippet withheld:[^\]]*\]", s, re.I):
+        s = re.sub(r"\[snippet withheld:[^\]]*\]", " ", s, flags=re.I)
+        if not s.strip():
+            return ""
     s = OMITTED.sub(" ", s)
     s = _scrub_streets(s)
     s = LATLON.sub(" ", s)
-    s = re.sub(r"\s+", " ", s).strip(" ,;:-")
+    s = re.sub(r"\(\s*0\s+sources?\b[^)]*\)?", " ", s, flags=re.I)
+    s = re.sub(r"\(\s*0\s+sources?\b.*$", " ", s, flags=re.I)
+    s = re.sub(r"\(\s*$", " ", s)
+    s = re.sub(r"\s+", " ", s).strip(" ,;:-(")
+    if s.count("(") > s.count(")"):
+        s = s[:s.rfind("(")].strip(" ,;:-")
     return s
+
+
+SOURCE_WORDS = {
+    "birth": ("birth", "born", "baptis", "christen"),
+    "death": ("death", "died", "dying"),
+    "burial": ("burial", "buried", "cemetery", "interment", "grave"),
+    "marriage": ("marriage", "married", "wedding"),
+    "census": ("census",),
+    "residence": ("resid", "lived", "directory", "household"),
+    "immigration": ("immigr", "arriv", "passenger", "naturaliz"),
+    "military": ("military", "enlist", "service", "army", "navy"),
+    "registration": ("draft", "registration", "selective service"),
+    "naturalization": ("natural", "citizen"),
+    "origin": ("origin", "ukrain", "family"),
+}
+
+
+def source_bits(value):
+    """Split a source value into separate citations."""
+    if value is None:
+        return []
+    if isinstance(value, list):
+        bits = []
+        for item in value:
+            bits.extend(source_bits(item))
+        return bits
+    if isinstance(value, dict):
+        text = format_source(value)
+        return [text] if text else []
+    text = str(value)
+    parts = re.split(r"\s*;\s*|\n+", text)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def relevant_source(value, kind, date_text=""):
+    """Keep the citation that matches this event. A long unmatched list becomes a short fallback."""
+    bits = source_bits(value)
+    cleaned = []
+    withheld = False
+    for bit in bits:
+        text = format_source(bit) if not isinstance(bit, str) else scrub_source(bit)
+        if text:
+            cleaned.append(text)
+        elif str(bit).strip():
+            withheld = True
+    if not cleaned:
+        return "Source withheld" if withheld or str(value or "").strip() else ""
+    year = ""
+    m = re.search(r"\b(1[0-9]{3}|20[0-9]{2})\b", str(date_text or ""))
+    if m:
+        year = m.group(1)
+    words = SOURCE_WORDS.get(kind, ())
+    matched = []
+    for text in cleaned:
+        low = text.lower()
+        kind_hit = any(w in low for w in words)
+        year_hit = bool(year) and year in text
+        if kind_hit or (year_hit and kind in ("census", "residence", "registration")):
+            matched.append(text)
+    if matched:
+        return "; ".join(matched)
+    joined = "; ".join(cleaned)
+    if len(cleaned) == 1 and len(joined) <= 180:
+        return joined
+    return "See the person's record"
 
 
 def format_source(value):
@@ -121,12 +194,23 @@ def format_source(value):
 
 
 def _scrub_streets(text):
+    held = []
+
+    def keep(match):
+        held.append(match.group(0))
+        return f"\x00{len(held) - 1}\x00"
+
+    protected = NO_ADDRESS_PHRASE.sub(keep, text)
+
     def drop_from(pattern, s):
         def drop(match):
             return match.group(0) if _saint_st(s, match) else " "
         return pattern.sub(drop, s)
-    s = drop_from(STREET_NAME, text)
-    return drop_from(HOUSE_NUMBER, s)
+    s = drop_from(STREET_NAME, protected)
+    s = drop_from(HOUSE_NUMBER, s)
+    for i, phrase in enumerate(held):
+        s = s.replace(f"\x00{i}\x00", phrase)
+    return s
 
 
 def flagged_text(text):
@@ -134,7 +218,8 @@ def flagged_text(text):
     hits = []
     if SENSITIVE.search(s):
         hits.append("sensitive wording")
-    if _street_hit(STREET_NAME, s) or _street_hit(HOUSE_NUMBER, s):
+    street_text = NO_ADDRESS_PHRASE.sub(" ", s)
+    if _street_hit(STREET_NAME, street_text) or _street_hit(HOUSE_NUMBER, street_text):
         hits.append("street name")
     if LATLON.search(s):
         hits.append("lat/lon")
@@ -147,23 +232,10 @@ def is_barbara_hidden(person_id, kind):
     return person_id == BARBARA and kind in ("death", "burial")
 
 
-def is_emma_hoech(person_id, person=None):
-    if person_id == EMMA_HOECH:
-        return True
-    person = person or {}
-    blob = " ".join(str(person.get(k) or "") for k in ("given_name", "maiden_name", "married_name", "display_name", "id"))
-    return "emma" in blob.lower() and "hoech" in blob.lower()
-
-
 def place_excluded(person_id, kind, raw_place="", display_name="", person=None):
     """True when this event's place must stay off the timeline and the map."""
     for rule in PLACE_EXCLUSIONS:
-        if kind not in rule["kinds"]:
-            continue
-        if rule["person_id"] == EMMA_HOECH:
-            if is_emma_hoech(person_id, person):
-                return True
-        elif person_id == rule["person_id"]:
+        if kind in rule["kinds"] and person_id == rule["person_id"]:
             return True
     return False
 
