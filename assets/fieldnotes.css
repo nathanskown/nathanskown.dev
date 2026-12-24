@@ -1,0 +1,42 @@
+html.modern .hero.notebook{grid-template-rows:auto auto 1fr auto;min-height:530px}
+html.modern main :is(.notebook,.pipeline) h1{font-size:clamp(42px,5.5vw,80px)!important;max-width:14ch!important}
+html.modern .notebook .prints{grid-area:1/2/5/3;align-self:center;position:relative;width:88%;aspect-ratio:400/340;margin:auto;isolation:isolate}
+.prints svg{position:absolute;inset:0;width:100%;height:100%;border:7px solid var(--paper);box-sizing:border-box;box-shadow:0 6px 24px #10182624;overflow:hidden}
+.prints [data-depth="0"]{z-index:3;transform:rotate(-4deg) translateX(-3%)}
+.prints [data-depth="1"]{z-index:2;transform:rotate(4deg) translateX(2%)}
+.prints [data-depth="2"]{transform:rotate(10deg) translateX(4%)}
+.read-nav{display:flex;gap:20px;align-items:center;margin-top:24px;align-self:end;font:14px monospace}
+html.modern .read-nav button{border:1px solid var(--edge);background:none;color:var(--ink);width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:24px}
+html.modern .read-nav button:hover{background:var(--ink);color:var(--paper)}
+html.modern .pipeline{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:530px}
+.pipeline #trName{color:var(--sub);margin:20px 0}
+.reading{border-left:3px solid var(--accent);padding-left:18px;margin:24px 0;min-height:156px}
+html.modern .reading strong{font:620 21px/1.2 var(--sans);color:var(--ink)}
+html.modern .reading p{margin:8px 0;color:var(--sub);line-height:1.45}
+.reading b{color:var(--accent);font-variant-numeric:tabular-nums}
+html.modern .pipeline .detail-link{display:inline-block;margin:12px 0 0 14px;font-size:14px}
+.plates{padding:12% 0;position:relative}
+.plates .tr-line{display:none}
+html.modern .plates button{display:flex;align-items:center;width:100%;position:relative;aspect-ratio:6;min-height:48px;padding:0 0 0 63%;gap:8px;border:none;background:none;font:550 clamp(14px,1.3vw,19px) var(--sans);color:var(--sub);cursor:pointer}
+.plates em{font:12px monospace}
+html.modern .plates svg{width:57%;position:absolute;left:3%;pointer-events:none;overflow:visible;stroke:var(--accent);stroke-width:1.25;color:var(--accent)}
+.plates .face{fill:color-mix(in srgb,var(--accent) 8%,var(--paper))}
+.plates .rim{fill:color-mix(in srgb,var(--accent) 36%,var(--paper))}
+html.modern .plates button:is(:hover,[aria-current]){color:var(--accent)}
+html.modern .plates button:is(:hover,[aria-current]) svg{transform:translateX(-13%);color:var(--paper)}
+.plates button:is(:hover,[aria-current]) .face{fill:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+html:not(.motion-off) :is(.plates,.prints) svg{transition:transform .48s cubic-bezier(.2,.75,.25,1)}
+html:not(.motion-off) .prints [data-depth="0"]{animation:turnprint .55s ease-out}
+@keyframes turnprint{from{transform:translateX(16%) rotate(15deg);opacity:.3}}
+}
+@media(max-width:800px){
+html.modern main :is(.hero.notebook,.hood-hero.pipeline){display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:24px 0;gap:0}
+html.modern .notebook .prints{order:0;width:min(68%,300px);margin:26px auto 12px}
+html.modern .notebook .lede{order:2;margin-top:16px}
+.read-nav{order:1;align-self:center}
+.plates{width:min(100%,400px);margin:auto;padding:36px 0}
+html.modern .plates button{font-size:14px;gap:4px;padding-left:61%}
+.reading{min-height:0}
+html.modern .pipeline .detail-link{display:block;margin:16px 0 0}
+}
