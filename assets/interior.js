@@ -25,18 +25,21 @@
     return;
   }
   root.dataset.section=section;
-  // One bar per section: search on the left, its pages on the right, the less used ones under More.
-  // It sits outside the renderer's tree, so a data refresh never rebuilds it. Its search opens the site search (assets/search.js).
+  // Markets and Sports: search sits in the header, and their landing pages list the section's pages under the main graphic.
+  const data=['finance','sports'].includes(section), landing=data&&/^\/[a-z]+\/(index\.html)?$/.test(location.pathname);
+  if(data) root.classList.add('slim-nav');
+  // One row per section: its pages, with the less used ones under More.
+  // It sits outside the renderer's tree, so a data refresh never rebuilds it.
   function bar(after){
     const pages={
-      finance:['Search stocks, teams and pages',[['overview/','Overview'],['quote/','Quotes'],['ir/','IR view'],['earnings/','Earnings'],['macro/','Macro'],['screener/','Screener']],
+      finance:[[['overview/','Overview'],['quote/','Quotes'],['ir/','IR view'],['earnings/','Earnings'],['macro/','Macro'],['screener/','Screener']],
         [['digest/','Digest'],['headlines/','Headlines'],['wire/','Wire'],['ownership/','Ownership'],['fed/','Fed'],['index-calendar/','Index dates'],['notes/','Notes']]],
-      sports:['Search teams, stocks and pages',[['scores/','Scores'],['teams/','Teams'],['simulator/','Simulator'],['odds/','Playoff odds'],['injuries/','Injuries'],['schedule-strength/','Schedule']],
+      sports:[[['scores/','Scores'],['teams/','Teams'],['simulator/','Simulator'],['odds/','Playoff odds'],['injuries/','Injuries'],['schedule-strength/','Schedule']],
         [['luck-watch/','Luck'],['track-record/','Track record'],['methodology/','Method'],['model-history/','Model history']]],
-      music:['',[['','Overview'],['track/','Guess the track'],['artist/','Guess the artist'],['/wip/dingers/','Dingers'],['/wip/zombie-tower/','Zombie Tower']],[['leaderboard/','Leaderboard']]]
+      music:[[['','Overview'],['track/','Guess the track'],['artist/','Guess the artist'],['/wip/dingers/','Dingers'],['/wip/zombie-tower/','Zombie Tower']],[['leaderboard/','Leaderboard']]]
     }[section];
     if(!pages) return;
-    let [label,main,rest]=pages;
+    let [main,rest]=pages;
     const here=location.pathname.split('/').slice(2).join('/').replace(/index\.html$/,'');
     main=main.concat(rest.filter(p=>p[0]===here));
     rest=rest.filter(p=>p[0]!==here);
@@ -44,12 +47,9 @@
     const link=([path,name])=>'<a href="'+(path[0]==='/'?path:'/'+section+'/'+path)+'"'+(path===here?' aria-current="page"':'')+'>'+name+'</a>';
     const el=document.createElement('div');
     el.id='section-bar';
-    el.innerHTML=(label?'<button type="button" class="find" aria-haspopup="dialog">'+NSKN.icon('search')+'<span>'+label+'</span><kbd aria-hidden="true">'+NSKN.searchKey+'</kbd></button>':'')+
-      '<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages"><div class="pages">'+main.map(link).join('')+'</div>'+
+    el.innerHTML='<nav aria-label="'+{finance:'Markets',sports:'Sports',music:'Games'}[section]+' pages"><div class="pages">'+main.map(link).join('')+'</div>'+
       '<div id="section-more"><button type="button" aria-expanded="false" aria-controls="section-more-links">More'+NSKN.icon('more',16)+'</button><div id="section-more-links">'+rest.map(link).join('')+'</div></div></nav>';
     after.after(el);
-    const find=el.querySelector('.find');
-    if(find) find.onclick=()=>NSKN.search(find);
     const more=el.querySelector('#section-more button');
     const open=v=>more.setAttribute('aria-expanded',String(v));
     more.onclick=()=>open(more.getAttribute('aria-expanded')!=='true');
@@ -82,10 +82,29 @@
     <a href="/" aria-label="NSKN, Nathan Skown home"><svg viewBox="0 0 36 30" width="32" aria-hidden="true"><path d="M2 27V3l17 24V3M17 3l17 24V3" stroke="currentColor" fill="none" stroke-width="3" stroke-linejoin="bevel"/></svg>NSKN</a>
   `;
   NSKN.navigation(top);
-  if(!['finance','sports'].includes(section)) NSKN.searchButton(top);   // those two have the full field below
+  NSKN.searchButton(top,data);
   NSKN.picker(top);
   document.body.prepend(top);
-  bar(top);
+  if(!landing) bar(top);
+  if(data) tuck();
+  // The header stays within reach: it slides away on a deliberate scroll down and comes back on a scroll up.
+  // It never leaves while something in it is open or being used with the keyboard. Its space on the page never changes.
+  function tuck(){
+    const parts=[top,document.getElementById('section-bar')].filter(Boolean);
+    const busy=()=>parts.some(p=>p.querySelector('[aria-expanded=true],details[open],:focus-visible'))||document.querySelector('#find-box[open]');
+    const set=away=>root.classList.toggle('nav-away',away);
+    let last=scrollY, run=0;
+    addEventListener('scroll',()=>{
+      const y=Math.max(0,Math.min(scrollY,root.scrollHeight-innerHeight)), step=y-last;   // ignore the bounce past either end
+      last=y;
+      if(!step) return;
+      if(y<120||busy()){run=0;set(false);return;}
+      run=Math.sign(run)===Math.sign(step)?run+step:step;
+      if(run>40) set(true); else if(run<-24) set(false);
+    },{passive:true});
+    addEventListener('resize',()=>{last=scrollY;run=0;});
+    for(const p of parts) p.addEventListener('focusin',()=>{if(busy())set(false);});
+  }
   // These pages are rearranged once their markup has arrived, so hold the first paint until that is done.
   if(['career','about','under-the-hood','music'].includes(section)){
     root.classList.add('settling');

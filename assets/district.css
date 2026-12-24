@@ -1,6 +1,6 @@
 html.modern body .land section.land-sky{
  --text:#073e39;--mist:#e9f4e9;--sea:#9bd7ca;--line:#20786d;--orb:#ffac52;
- background:linear-gradient(108deg,var(--mist) 25%,var(--sea))!important;color:var(--text);height:clamp(480px,calc(100svh - 318px),760px)}
+ background:linear-gradient(108deg,var(--mist) 25%,var(--sea))!important;color:var(--text);height:clamp(480px,calc(100svh - 232px),760px)}
 html[data-sky=dusk] body .land section.land-sky{--mist:#fff0d8;--sea:#f3ab83;--orb:#fff6bd}
 html:is([data-sky=night],[data-home=dark]) body .land section.land-sky{--mist:#071c24;--sea:#145454;--text:#f5f4dc;--line:#85dac0;--orb:#fff2bb}
 html.modern .land-sky .land-word{position:absolute;left:5%;top:50%;transform:translateY(-50%);padding:0;width:39%}

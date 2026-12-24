@@ -148,13 +148,19 @@
   }), {rootMargin: '500px 0px'});
   document.querySelectorAll('[data-show]').forEach(el => near.observe(el));
 
-  const doors = document.querySelectorAll('.land-doors a');
+  const doors = document.querySelectorAll('.land-doors>a');
   const city = document.querySelector('market-skyline[wide]');
   if (city) doors.forEach(a => {
     const rise = () => {const b = a.getBoundingClientRect(); city.point((b.left + b.width / 2) / innerWidth);};
     a.onpointerenter = a.onfocus = rise;
     a.onpointerleave = a.onblur = () => city.point(null);
   });
+  const more = document.querySelector('.land-doors>button'), rest = $('land-rest');
+  if (more) {
+    const open = v => {more.setAttribute('aria-expanded', String(v)); rest.hidden = !v; if (v) rest.scrollIntoView({block: 'nearest'});};
+    more.onclick = () => open(rest.hidden);
+    more.parentNode.addEventListener('keydown', e => {if (e.key === 'Escape' && !rest.hidden) {open(false); more.focus();}});
+  }
   const now = $('skyNow');
   if (now) {
     const tell = () => {now.textContent = {night: 'Night over New York. The market is closed.', dawn: 'Morning in New York. The market opens at 9:30 AM ET.', day: 'New York is open for trading.', dusk: 'Evening in New York. The market has closed.'}[document.documentElement.dataset.sky] || '';};

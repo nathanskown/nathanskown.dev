@@ -2,7 +2,7 @@
 html.modern body .land{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:0 0 40px;overflow:clip}
 html.modern body .land :is(h1,h2,p){margin:0}
 html.modern .land a{scroll-margin-block:80px 90px;color:inherit;text-decoration:none}
-html.modern body .land section.land-hero{margin:0;position:relative;isolation:isolate;overflow:hidden;height:clamp(440px,calc(100svh - 318px),820px);color:var(--ink)}
+html.modern body .land section.land-hero{margin:0;position:relative;isolation:isolate;overflow:hidden;height:clamp(440px,calc(100svh - 232px),820px);color:var(--ink)}
 html.modern .land-word{position:relative;z-index:1;box-sizing:border-box;max-width:1320px;margin:auto;padding:clamp(24px,5vh,56px) 4% 0;pointer-events:none}
 html.modern body .land #land-title{font:640 clamp(84px,16.5vw,262px)/var(--lh-num) var(--sans)!important;letter-spacing:-.075em!important;max-width:none;margin:0 0 0 -.05em!important;color:inherit!important;white-space:nowrap}
 html.modern .land-word p{font-size:var(--fs-h3);line-height:var(--lh-snug);max-width:26ch;margin-top:clamp(28px,5vh,58px)!important}
@@ -23,15 +23,21 @@ html.modern .land-field sports-orbit{--paper:var(--field);--accent:var(--chalk);
 html.modern .land-field sports-orbit::part(pause){right:max(5vw,24px);bottom:10px}
 
 /* the doors: one row, straight under the picture */
-html.modern .land-doors{display:grid;grid-template-columns:repeat(6,1fr);background:var(--ink);color:var(--paper)}
+html.modern .land-doors{display:grid;grid-template-columns:repeat(6,1fr) .8fr;background:var(--ink);color:var(--paper)}
 html.modern[data-home=dark] .land-doors{background:var(--accent)}
-html.modern .land-doors a{display:block;padding:20px clamp(12px,1.6vw,26px) 22px;border-left:1px solid color-mix(in srgb,var(--paper) 24%,transparent);transition:background .15s,color .15s}
+html.modern .land-doors>:is(a,button){display:block;padding:20px clamp(12px,1.4vw,26px) 22px;border:0;border-radius:0;margin:0;background:none;color:inherit;text-align:left;font:inherit;letter-spacing:0;text-transform:none;cursor:pointer;border-left:1px solid color-mix(in srgb,var(--paper) 24%,transparent);transition:background .15s,color .15s}
 html.modern .land-doors a:first-child{border-left:0}
-html.modern .land-doors b{display:block;font:630 clamp(19px,1.75vw,27px)/var(--lh-tight) var(--sans);letter-spacing:-.035em}
+html.modern .land-doors b{display:block;font:630 clamp(18px,1.6vw,27px)/var(--lh-tight) var(--sans);letter-spacing:-.035em}
 html.modern .land-doors b:after{content:' →';font-weight:400}
+html.modern .land-doors button b:after{content:'↓';display:inline-block;margin-left:.25em;transition:transform .16s}
+html.modern .land-doors button[aria-expanded=true] b:after{transform:rotate(180deg)}
+html.modern #land-rest{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 28px;padding:8px clamp(12px,1.4vw,26px);border-top:1px solid color-mix(in srgb,var(--paper) 24%,transparent)}
+html.modern #land-rest[hidden]{display:none}
+html.modern #land-rest a{display:flex;align-items:center;min-height:44px;font-size:var(--fs-md);font-weight:550}
+html.modern #land-rest a:hover{text-decoration:underline;text-underline-offset:5px}
 html.modern .land-doors span{display:block;margin-top:6px;font-size:var(--fs);line-height:var(--lh-snug)}
-html.modern .land-doors a:is(:hover,:focus-visible){background:var(--soft);color:var(--ink)}
-html.modern .land-doors a:focus-visible{outline-offset:-4px}
+html.modern .land-doors>:is(a,button):is(:hover,:focus-visible){background:var(--soft);color:var(--ink)}
+html.modern .land-doors :is(a,button):focus-visible{outline-offset:-4px}
 html.modern .land .s-digest{max-width:1320px;box-sizing:border-box;margin:20px auto 0;padding-inline:max(16px,4%);width:92%}
 html.modern .land .s-digest p{color:var(--sub);font-size:var(--fs)}
 html.modern .land .s-digest strong{color:var(--ink)}
@@ -95,7 +101,7 @@ html.modern .land-more a{min-width:44px;display:inline-flex;align-items:center;m
 html.modern .land-more a:hover{color:var(--accent);text-decoration-color:currentColor}
 html.modern .land-legal{max-width:1320px;margin:auto!important;padding:12px 4% 0;font-size:var(--fs);color:var(--sub)}
 
-@media(max-width:1000px){html.modern .land-doors{grid-template-columns:repeat(3,1fr)}html.modern .land-doors a:nth-child(4){border-left:0}html.modern .land-doors a:nth-child(n+4){border-top:1px solid color-mix(in srgb,var(--paper) 24%,transparent)}html.modern body .land section.land-hero{height:clamp(440px,calc(100svh - 420px),640px)}}
+@media(max-width:1000px){html.modern .land-doors{grid-template-columns:repeat(3,1fr)}html.modern .land-doors>button{grid-column:1/-1;border-left:0}html.modern .land-doors>a:nth-child(4){border-left:0}html.modern .land-doors>:is(a,button):nth-child(n+4){border-top:1px solid color-mix(in srgb,var(--paper) 24%,transparent)}html.modern body .land section.land-hero{height:clamp(440px,calc(100svh - 372px),640px)}}
 @media(max-width:760px){
   html.modern body .land section.land-hero{height:370px}
   html.modern .land-word{padding:22px 20px 0}
@@ -108,9 +114,10 @@ html.modern .land-legal{max-width:1320px;margin:auto!important;padding:12px 4% 0
   html.modern .land-field .land-word p{max-width:none;margin-top:12px!important}
   html.modern .land-sky market-skyline::part(pause){right:12px;bottom:12px}
   html.modern .land-doors{grid-template-columns:1fr 1fr}
-  html.modern .land-doors a{padding:14px 16px;border-left:0;border-top:1px solid color-mix(in srgb,var(--paper) 24%,transparent)}
-  html.modern .land-doors a:nth-child(even){border-left:1px solid color-mix(in srgb,var(--paper) 24%,transparent)}
-  html.modern .land-doors a:nth-child(-n+2){border-top:0}
+  html.modern .land-doors>:is(a,button){padding:14px 16px;border-left:0;border-top:1px solid color-mix(in srgb,var(--paper) 24%,transparent)}
+  html.modern .land-doors>a:nth-child(even){border-left:1px solid color-mix(in srgb,var(--paper) 24%,transparent)}
+  html.modern #land-rest{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:4px 16px 8px}
+  html.modern .land-doors>a:nth-child(-n+2){border-top:0}
   html.modern .land .s-digest{width:auto;margin:14px 20px 0;padding:0 12px}html.modern .land .s-digest p span{display:none}
   html.modern .show{padding:52px 20px}
   html.modern .show-text{grid-template-columns:1fr;gap:12px}

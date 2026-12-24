@@ -105,14 +105,17 @@ window.NSKN = (() => {
     return searching.then(()=>NSKN.openSearch(from),()=>{location.href='/finance/quote/';});
   }
   const mac=/Mac|iP/.test(navigator.platform);
-  function searchButton(parent){
+  // named: the button says Search and shows its shortcut where there is room (Markets and Sports).
+  function searchButton(parent,named){
     const b=document.createElement('button');
     b.type='button';
     b.id='site-search';
-    b.setAttribute('aria-label','Search the site');
+    b.setAttribute('aria-label',named?'Search stocks, teams and pages':'Search the site');
     b.setAttribute('aria-haspopup','dialog');
     b.title=mac?'Search (⌘K)':'Search (Ctrl K)';
-    b.innerHTML=icon('search',18);
+    b.innerHTML=icon('search',18)+(named?'<span>Search</span>':'');
+    b.dataset.key=mac?'⌘K':'Ctrl K';
+    b.classList.toggle('named',!!named);
     b.onclick=()=>search(b);
     parent.append(b);
   }

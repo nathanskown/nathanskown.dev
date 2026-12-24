@@ -61,14 +61,10 @@ html.modern :is(#masthead>a[aria-label],#portfolio .mark) svg{width:34px;height:
 [data-more~=left]{--fade-l:24px}
 [data-more~=right]{--fade-r:24px}
 #section-bar{box-sizing:border-box;width:var(--measure);min-height:76px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px 32px;border-bottom:1px solid var(--edge);font:550 14px/var(--lh-body) var(--sans);color:var(--ink);position:relative;z-index:60}
-#section-bar .find{display:flex;align-items:center;white-space:nowrap;cursor:pointer;transition:border-color .16s;flex:0 1 370px;min-width:220px;gap:10px;height:44px;box-sizing:border-box;padding:0 12px 0 16px;background:var(--sheet);border:1px solid var(--edge);border-radius:8px;color:var(--sub);font-weight:400;font-size:var(--fs-md,15px)}
-#section-bar .find:hover{border-color:var(--ink);color:var(--ink)}
-#section-bar .find span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
-#section-bar .find .icon{transform:none}
 #section-bar .pages{display:contents}
 #section-bar nav,#section-more{display:flex;align-items:center;gap:clamp(14px,1.7vw,24px)}
-#section-bar :is(a,button:not(.find)){display:flex;align-items:center;gap:4px;min-height:44px;color:var(--ink);text-decoration:none;white-space:nowrap;font:inherit;background:none;border:0;padding:0;cursor:pointer;transition:color .16s}
-#section-bar :is(a,button:not(.find)):hover{color:var(--accent)}
+#section-bar :is(a,button){display:flex;align-items:center;gap:4px;min-height:44px;color:var(--ink);text-decoration:none;white-space:nowrap;font:inherit;background:none;border:0;padding:0;cursor:pointer;transition:color .16s}
+#section-bar :is(a,button):hover{color:var(--accent)}
 #section-bar a[aria-current]{color:var(--accent);font-weight:700;box-shadow:inset 0 -2px var(--accent)}
 #section-bar button .icon{transition:transform .16s}
 #section-bar button[aria-expanded=true] .icon{transform:rotate(180deg)}
@@ -108,7 +104,6 @@ html.modern #appearance summary:focus-visible{border-radius:999px}
 }
 @media screen and (max-width:960px){
  #section-bar{display:block;padding:12px 0 0}
- #section-bar .find{width:100%}
  #section-bar nav{gap:12px;margin-top:4px}
  #section-bar .pages{display:flex;flex:1;justify-content:flex-start;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
  #section-bar .pages::-webkit-scrollbar{display:none}
@@ -163,7 +158,7 @@ html.modern #find-box input{outline:none!important}
 #find-box .say{margin:0;padding:12px;color:var(--sub)}
 #find-box .keys{display:flex;gap:16px;padding:10px 20px;border-top:1px solid var(--hair);color:var(--sub);font-size:var(--fs-sm,13px);flex:none}
 html.modern kbd{font:500 var(--fs-xs,12px)/1.6 var(--sans);color:var(--sub);border:1px solid var(--hair);border-radius:4px;padding:0 6px;background:var(--paper)}
-@media(max-width:760px){#find-box{margin-top:12px;max-height:calc(100dvh - 24px)}#find-box .keys,#section-bar .find kbd{display:none}}
+@media(max-width:760px){#find-box{margin-top:12px;max-height:calc(100dvh - 24px)}#find-box .keys{display:none}}
 @media(prefers-reduced-motion:reduce){#find-box[open]{animation:none}}
 .motion-off #find-box[open]{animation:none}
 @media print{#classic-tools,#masthead,#appearance,#section-bar,#site-footer{display:none!important}}
@@ -176,6 +171,28 @@ html.modern #section-more>button{text-transform:none!important;letter-spacing:0!
 #cmd-help a{display:flex;align-items:center;min-height:44px;color:inherit}
 #cmd-help button{min-height:44px;padding:0 16px;font:inherit;color:#000;background:#cfe;border:0;cursor:pointer}
 #cmd-help :focus-visible{outline:2px solid #fff;outline-offset:2px}
-html.modern #section-bar .find kbd{line-height:var(--lh-body)}
 /* Full-width bands are sized to the window, which includes a permanent scrollbar where there is one: trim the overhang. */
 html.modern{overflow-x:clip}
+/* Markets and Sports: a lower header with search in it, one slim row of pages, and both slide away while reading. */
+@media screen{
+html.modern.slim-nav{--head-1:64px;--head-2:48px}
+html.modern.slim-nav #masthead{height:var(--head-1);position:sticky;top:0;z-index:80;transition:transform .22s var(--ease,ease)}
+html.modern.slim-nav #section-bar{display:block;min-height:0;height:var(--head-2);padding:0;position:sticky;top:var(--head-1);z-index:70;transition:transform .22s var(--ease,ease)}
+html.modern.slim-nav :is(#masthead,#section-bar):before{content:'';position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:var(--paper)}
+html.modern.slim-nav #section-bar nav{height:100%;margin:0;gap:clamp(16px,2.2vw,32px)}
+html.modern.slim-nav #section-more{margin-left:auto}
+html.modern.slim-nav.nav-away :is(#masthead,#section-bar){transform:translateY(calc(-1*(var(--head-1) + var(--head-2) + 2px)))}
+html.modern.slim-nav{scroll-padding-top:calc(var(--head-1) + var(--head-2) + 12px)}
+html.modern #site-search.named{display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px/var(--lh-body) var(--sans);letter-spacing:0;text-transform:none}
+html.modern #site-search.named span{display:none}
+}
+@media screen and (min-width:1120px),screen and (min-width:560px) and (max-width:970px){
+ html.modern #site-search.named{width:auto;padding:0 16px;border:1px solid var(--edge)}
+ html.modern #site-search.named span{display:inline}
+}
+@media screen and (min-width:1200px){html.modern #site-search.named:after{content:attr(data-key);margin-left:4px;font-weight:500;font-size:var(--fs-xs,12px);color:var(--sub);border:1px solid var(--hair);border-radius:4px;padding:0 6px}}
+@media screen and (max-width:960px){html.modern.slim-nav #section-bar nav{gap:12px}}
+@media screen and (max-width:760px){html.modern.slim-nav{--head-1:60px;--head-2:44px}}
+@media screen and (max-height:500px) and (orientation:landscape){html.modern.slim-nav{--head-1:52px;--head-2:44px}}
+@media(prefers-reduced-motion:reduce){html.modern.slim-nav :is(#masthead,#section-bar){transition:none}}
+html.motion-off.slim-nav :is(#masthead,#section-bar),html.slim-nav:has(:is(#masthead,#section-bar) :focus-visible) :is(#masthead,#section-bar){transition:none}
