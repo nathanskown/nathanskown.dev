@@ -24,14 +24,13 @@ SENSITIVE = re.compile(
 )
 FUNERAL_HOST = re.compile(r"funeral|obituar|\bobits?\b|findagrave|legacy\.com|tributearchive", re.I)
 BARBARA = "barbara-gassman"
-EMMA_HOECH = "emma-hoech"
 
 # Import exclusion list. A matching event is kept, but its place is left off.
 # Matched by person and event type, not by a place-name substring.
 PLACE_EXCLUSIONS = (
     {"person_id": BARBARA, "kinds": ("death", "burial")},
-    {"person_id": EMMA_HOECH, "kinds": ("burial",)},
 )
+NO_ADDRESS_PHRASE = re.compile(r"\bno(?:\s+street)?\s+address(?:\s+given)?\b", re.I)
 
 
 def blank(v):
@@ -186,12 +185,23 @@ def format_source(value):
 
 
 def _scrub_streets(text):
+    held = []
+
+    def keep(match):
+        held.append(match.group(0))
+        return f"\x00{len(held) - 1}\x00"
+
+    protected = NO_ADDRESS_PHRASE.sub(keep, text)
+
     def drop_from(pattern, s):
         def drop(match):
             return match.group(0) if _saint_st(s, match) else " "
         return pattern.sub(drop, s)
-    s = drop_from(STREET_NAME, text)
-    return drop_from(HOUSE_NUMBER, s)
+    s = drop_from(STREET_NAME, protected)
+    s = drop_from(HOUSE_NUMBER, s)
+    for i, phrase in enumerate(held):
+        s = s.replace(f"\x00{i}\x00", phrase)
+    return s
 
 
 def flagged_text(text):
@@ -199,7 +209,8 @@ def flagged_text(text):
     hits = []
     if SENSITIVE.search(s):
         hits.append("sensitive wording")
-    if _street_hit(STREET_NAME, s) or _street_hit(HOUSE_NUMBER, s):
+    street_text = NO_ADDRESS_PHRASE.sub(" ", s)
+    if _street_hit(STREET_NAME, street_text) or _street_hit(HOUSE_NUMBER, street_text):
         hits.append("street name")
     if LATLON.search(s):
         hits.append("lat/lon")
@@ -212,23 +223,10 @@ def is_barbara_hidden(person_id, kind):
     return person_id == BARBARA and kind in ("death", "burial")
 
 
-def is_emma_hoech(person_id, person=None):
-    if person_id == EMMA_HOECH:
-        return True
-    person = person or {}
-    blob = " ".join(str(person.get(k) or "") for k in ("given_name", "maiden_name", "married_name", "display_name", "id"))
-    return "emma" in blob.lower() and "hoech" in blob.lower()
-
-
 def place_excluded(person_id, kind, raw_place="", display_name="", person=None):
     """True when this event's place must stay off the timeline and the map."""
     for rule in PLACE_EXCLUSIONS:
-        if kind not in rule["kinds"]:
-            continue
-        if rule["person_id"] == EMMA_HOECH:
-            if is_emma_hoech(person_id, person):
-                return True
-        elif person_id == rule["person_id"]:
+        if kind in rule["kinds"] and person_id == rule["person_id"]:
             return True
     return False
 

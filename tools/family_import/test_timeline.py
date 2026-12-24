@@ -304,9 +304,8 @@ class Import(unittest.TestCase):
         self.assertEqual(unmatched["source"], "Source withheld")
         emma_rows = [r for r in rows if r["person_id"] == "emma-hoech" and r["kind"] == "burial"]
         self.assertEqual(len(emma_rows), 1, "a prose burial merges into the structured burial")
-        self.assertTrue(emma_rows)
-        self.assertTrue(all(r["place_id"] is None and not r["place_label"] for r in emma_rows),
-                        "Emma Hoech burial places are held out even when rolled up to a county")
+        self.assertEqual(emma_rows[0]["place_label"], "Adams County")
+        self.assertIsNotNone(emma_rows[0]["place_id"])
         places = list(db.execute("SELECT * FROM places"))
         self.assertTrue(all(p["level"] in ("town", "county", "state", "country") for p in places))
         fake = [p for p in places if p["display_name"] == "Faketown"][0]
@@ -619,7 +618,7 @@ class Followup(unittest.TestCase):
             w.writerow({"person_id": "ada-example", "kind": "death", "event_key": "1980",
                         "drop": "", "year": "1979", "date_text": "1979", "new_kind": "",
                         "place_id": "", "place_name": "", "clear_place": "1", "status": "unconfirmed",
-                        "note": "Corrected death note"})
+                        "note": "Corrected death note (no street address given); lived on Oak Street"})
             w.writerow({"person_id": "ada-example", "kind": "burial", "event_key": "missing",
                         "drop": "1", "year": "", "date_text": "", "new_kind": "",
                         "place_id": "", "place_name": "", "clear_place": "", "status": "", "note": ""})
@@ -648,7 +647,9 @@ class Followup(unittest.TestCase):
         self.assertEqual(death["year"], 1979)
         self.assertIsNone(death["place_id"])
         self.assertEqual(death["status"], "unconfirmed")
-        self.assertEqual(death["source"], "Corrected death note")
+        self.assertIn("no street address given", death["source"])
+        self.assertNotIn("Oak Street", death["source"])
+        self.assertNotIn("( address", death["source"])
         state = db.execute("SELECT level FROM places WHERE display_name = 'Sampleland'").fetchone()
         self.assertEqual(state["level"], "state")
 
@@ -670,6 +671,16 @@ class Sources(unittest.TestCase):
         self.assertEqual(privacy.format_source({"title": "Made-up index", "url": "https://example.com/a"}),
                          "Made-up index https://example.com/a")
         self.assertNotIn("{", privacy.format_source({"title": "Made-up index", "url": "https://example.com/a"}))
+
+    def test_no_address_phrase_is_kept(self):
+        self.assertEqual(
+            privacy.scrub_source("Burial note (no street address given)"),
+            "Burial note (no street address given)",
+        )
+        self.assertEqual(privacy.scrub_source("Residence, no address given"), "Residence, no address given")
+        self.assertNotIn("Oak Street", privacy.scrub_source("Lived on Oak Street, no street address given"))
+        self.assertEqual(privacy.refuse_place("12 Oak Street, Othertown"), "house number or street address")
+        self.assertNotIn("street name", privacy.flagged_text("no street address given"))
 
     def test_saint_is_not_a_street(self):
         self.assertEqual(privacy.scrub_source("buried at St. Louis"), "buried at St. Louis")

@@ -683,7 +683,7 @@ function seedTimeline(db) {
     INSERT INTO life_events VALUES ('e-bob-state', 'bob-sample', NULL, 'residence', '1905', 1905, NULL, NULL, 'year', 'nd-fake', 'structured', 'confirmed', 'Made-up state record', NULL);
     INSERT INTO persons (id, given_name, maiden_name, married_name, birth_year, death_date, is_living, branch, bio, status, source, updated_at)
       VALUES ('emma-hoech', 'Emma', 'Hoech', NULL, 1880, '1950', 0, 'Hoech', NULL, 'confirmed', 'Made-up test record', 'x');
-    INSERT INTO life_events VALUES ('e-emma-burial', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up burial record', NULL);
+    INSERT INTO life_events VALUES ('e-emma-burial', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', 'pin-oak-fake', 'structured', 'confirmed', 'Made-up burial record', 'Pin Oak');
     INSERT INTO life_events VALUES ('e-barb-birth', 'barbara-gassman', NULL, 'birth', '1900', 1900, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'Made-up birth record', NULL);
     INSERT INTO life_events VALUES ('e-barb-death', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'Made-up death record', NULL);
   `);
@@ -691,6 +691,9 @@ function seedTimeline(db) {
 
 test("St. before a capitalized name is Saint, and a real street is still scrubbed", () => {
   assert.equal(timeline.scrubShown("buried at St. Louis"), "buried at St. Louis");
+  assert.equal(timeline.scrubShown("Burial note (no street address given)"), "Burial note (no street address given)");
+  assert.equal(timeline.scrubShown("Residence, no address given"), "Residence, no address given");
+  assert.ok(!/Oak Street/.test(timeline.scrubShown("Lived on Oak Street, no street address given")));
   assert.equal(timeline.scrubShown("buried at St. Mary Cemetery"), "buried at St. Mary Cemetery");
   assert.ok(!/Oak St/.test(timeline.scrubShown("Lived on Oak St. for years")));
   assert.ok(!/12 Oak Street/.test(timeline.scrubShown("12 Oak Street, Othertown")));
@@ -740,7 +743,7 @@ test("D1 refuses living people, unapproved places, bio rows without approval, an
   db.exec(`INSERT INTO life_events VALUES ('x5', 'old-one', NULL, 'census', '1910', 1910, NULL, NULL, 'year', 'faketown', 'bio_reviewed', 'confirmed', 'fake', NULL)`);
   assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x6', 'barbara-gassman', NULL, 'death', '1964', 1964, NULL, NULL, 'year', 'faketown', 'structured', 'confirmed', 'fake', NULL)`), /barbara-gassman/);
   assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x7', 'barbara-gassman', NULL, 'burial', '1964', 1964, NULL, NULL, 'year', NULL, 'structured', 'confirmed', 'fake', 'Adams County')`), /barbara-gassman/);
-  assert.throws(() => db.exec(`INSERT INTO life_events VALUES ('x8', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', 'adams-fake', 'structured', 'confirmed', 'fake', 'Adams County')`), /emma-hoech/);
+  db.exec(`INSERT INTO life_events VALUES ('x8', 'emma-hoech', NULL, 'burial', '1950', 1950, NULL, NULL, 'year', 'adams-fake', 'structured', 'confirmed', 'fake', 'Adams County')`);
   assert.throws(() => db.exec(`INSERT INTO places VALUES ('bad', 'Bad', 'street', NULL, NULL, 0, 0, 1)`));
 });
 
@@ -793,7 +796,7 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   assert.match(tlState, /North Dakota, United States/, "state-level events stay on the timeline");
   const emma = await (await call(env, "/family/timeline/?person=emma-hoech", { cookie })).text();
   assert.match(emma, /1950 · Buried/);
-  assert.ok(!/Pin Oak|Adams County/.test(emma), "Emma Hoech's burial place is held out");
+  assert.match(emma, /Pin Oak/, "Emma Hoech's burial place is shown");
   const mapFiltered = await (await call(env, "/family/map/?type=birth&ancestors=1&person=ada-example", { cookie })).text();
   assert.match(mapFiltered, /name="type" value="birth"/);
   assert.match(mapFiltered, /name="ancestors" value="1"/);
@@ -811,6 +814,20 @@ test("timeline and map: confirmed by default, unconfirmed marked, same filters, 
   assert.ok(!/aria-label="Ukraine/.test(brickMap), "country-level origin is never a pin");
   assert.match(brickMap, /Unconfirmed/);
   assert.match(brickMap, /class="leg unc"/, "an origin line is dashed and marked Unconfirmed");
+  const brickHidden = await (await call(env, "/family/map/?person=brick-one", { cookie })).text();
+  assert.ok(!/class="leg/.test(brickHidden), "the origin line stays hidden until unconfirmed events are shown");
+  const legs = timeline.migrationLegs(
+    { persons: [], rels: [], stored: null },
+    [
+      { person_id: "brick-one", kind: "origin", year: 1870, place_id: "ua", lat: 49, lon: 32, level: "country", status: "unconfirmed" },
+      { person_id: "brick-one", kind: "birth", year: 1870, place_id: "home", lat: 40, lon: -89, level: "town", status: "confirmed" },
+      { person_id: "brick-one", kind: "death", year: 1940, place_id: "away", lat: 41, lon: -90, level: "town", status: "confirmed" },
+    ],
+    { person: "brick-one" },
+  );
+  assert.equal(legs.filter((leg) => leg.originLine).length, 1);
+  assert.ok(legs.filter((leg) => !leg.originLine).every((leg) => leg.from.kind !== "origin" && leg.to.kind !== "origin"));
+  assert.ok(legs.find((leg) => leg.originLine).unconfirmed);
   const sameYear = await (await call(env, "/family/timeline/?person=ada-example&unconfirmed=1", { cookie })).text();
   assert.ok(sameYear.indexOf("· Born") < sameYear.indexOf("· Died"), "the timeline lists birth before death");
 

@@ -1,5 +1,6 @@
 -- Follow-up for the family timeline and map. Adds the registration kind
--- ("Registered for the draft"). Inserts no family data.
+-- ("Registered for the draft") and lifts the hold on Emma Hoech's burial place.
+-- Barbara Gassman's death and burial places stay excluded. Inserts no family data.
 
 DROP TRIGGER IF EXISTS life_events_no_living_ins;
 DROP TRIGGER IF EXISTS life_events_no_living_upd;
@@ -95,12 +96,3 @@ CREATE TRIGGER life_events_barbara_upd BEFORE UPDATE ON life_events
   WHEN NEW.person_id = 'barbara-gassman' AND NEW.kind IN ('death', 'burial')
     AND (NEW.place_id IS NOT NULL OR length(trim(IFNULL(NEW.place_label, ''))) > 0)
   BEGIN SELECT RAISE(ABORT, 'barbara-gassman death and burial places are excluded'); END;
-
-CREATE TRIGGER life_events_emma_burial_ins BEFORE INSERT ON life_events
-  WHEN NEW.person_id = 'emma-hoech' AND NEW.kind = 'burial'
-    AND (NEW.place_id IS NOT NULL OR length(trim(IFNULL(NEW.place_label, ''))) > 0)
-  BEGIN SELECT RAISE(ABORT, 'emma-hoech burial place is excluded'); END;
-CREATE TRIGGER life_events_emma_burial_upd BEFORE UPDATE ON life_events
-  WHEN NEW.person_id = 'emma-hoech' AND NEW.kind = 'burial'
-    AND (NEW.place_id IS NOT NULL OR length(trim(IFNULL(NEW.place_label, ''))) > 0)
-  BEGIN SELECT RAISE(ABORT, 'emma-hoech burial place is excluded'); END;

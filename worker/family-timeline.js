@@ -35,10 +35,17 @@ const VIEWS = {
 export function scrubShown(text) {
   const s = String(text || "");
   if (SENSITIVE.test(s)) return "Source withheld";
-  return s.replace(STREET, (match, offset, whole) => {
+  const held = [];
+  const protectedText = s.replace(/\bno(?:\s+street)?\s+address(?:\s+given)?\b/gi, (phrase) => {
+    held.push(phrase);
+    return `\u0000${held.length - 1}\u0000`;
+  });
+  let out = protectedText.replace(STREET, (match, offset, whole) => {
     const saint = /\bSt\.?$/.test(match) && (match.endsWith(".") ? /^\s+[A-Z]/.test(whole.slice(offset + match.length)) : /^\.\s+[A-Z]/.test(whole.slice(offset + match.length)));
     return saint ? match : "";
   }).replace(/\[street address omitted\]/gi, "").replace(/\s+/g, " ").trim();
+  held.forEach((phrase, i) => { out = out.replace(`\u0000${i}\u0000`, phrase); });
+  return out;
 }
 
 export function parseFilters(params) {
@@ -131,9 +138,6 @@ export function filterEvents(archive, filters) {
       if (sp && sp.is_living) continue;
     }
     if (e.person_id === "barbara-gassman" && (e.kind === "death" || e.kind === "burial")) {
-      e = { ...e, place_id: null, place_name: null, place_label: null, lat: null, lon: null, level: null };
-    }
-    if (e.person_id === "emma-hoech" && e.kind === "burial") {
       e = { ...e, place_id: null, place_name: null, place_label: null, lat: null, lon: null, level: null };
     }
     if (!filters.unconfirmed && e.status !== "confirmed") continue;
@@ -341,36 +345,55 @@ function pinnable(e) {
 }
 
 function linePoint(e) {
-  if (e.year == null || e.kind === "burial") return false;
+  if (e.year == null || e.kind === "burial" || e.kind === "origin") return false;
   if (!e.place_id || e.lat == null || e.lon == null) return false;
-  if (e.kind === "origin") return e.level === "country" || e.level === "state" || e.level === "town" || e.level === "county";
   return e.level === "town" || e.level === "county";
+}
+
+function originPoint(e) {
+  if (e.kind !== "origin" || e.year == null) return false;
+  return Boolean(e.place_id && e.lat != null && e.lon != null);
 }
 
 export function migrationLegs(archive, events, filters = {}) {
   if (!filters.person || filters.ancestors) return [];
   const byPerson = new Map();
+  const origins = new Map();
   for (const e of events) {
+    if (originPoint(e)) {
+      if (!origins.has(e.person_id)) origins.set(e.person_id, e);
+      continue;
+    }
     if (!linePoint(e)) continue;
     if (!byPerson.has(e.person_id)) byPerson.set(e.person_id, []);
     byPerson.get(e.person_id).push(e);
   }
   const legs = [];
+  const order = (a, b) => (a.year ?? 9999) - (b.year ?? 9999)
+    || (STAGE[a.kind] ?? 2) - (STAGE[b.kind] ?? 2)
+    || (a.month ?? 0) - (b.month ?? 0);
   for (const [pid, list] of byPerson) {
-    const placed = list.slice().sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)
-      || (STAGE[a.kind] ?? 2) - (STAGE[b.kind] ?? 2)
-      || (a.month ?? 0) - (b.month ?? 0));
+    const placed = list.slice().sort(order);
     for (let i = 1; i < placed.length; i++) {
       const a = placed[i - 1], b = placed[i];
       if (a.place_id === b.place_id) continue;
-      const originLine = a.kind === "origin" || b.kind === "origin" || a.level === "country" || b.level === "country";
       legs.push({
         person_id: pid, from: a, to: b,
-        unconfirmed: originLine || a.status !== "confirmed" || b.status !== "confirmed",
-        originLine,
+        unconfirmed: a.status !== "confirmed" || b.status !== "confirmed",
+        originLine: false,
         color: lineColor(archive, pid),
       });
     }
+  }
+  for (const [pid, origin] of origins) {
+    const next = (byPerson.get(pid) || []).slice().sort(order)[0];
+    if (!next || next.place_id === origin.place_id) continue;
+    legs.push({
+      person_id: pid, from: origin, to: next,
+      unconfirmed: true,
+      originLine: true,
+      color: lineColor(archive, pid),
+    });
   }
   return legs;
 }
