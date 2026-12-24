@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-24T04:32:18+00:00",
+ "updated": "2026-12-24T04:36:08+00:00",
  "items": [
+  {
+   "at": "2026-12-24T04:35:48+00:00",
+   "msg": "Add four Ethics and four FSA practice sets"
+  },
+  {
+   "at": "2026-12-24T04:34:47+00:00",
+   "msg": "Put back the space before the arrow on Classic scoreboard links"
+  },
   {
    "at": "2026-12-24T04:29:43+00:00",
    "msg": "Make the scoreboard quicker to scan, with live game detail"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-23T17:47:33+00:00",
    "msg": "Esc closes the search window in one press"
-  },
-  {
-   "at": "2026-12-23T15:11:39+00:00",
-   "msg": "Chart end dates, Sports phone layout, phone menus and Career rings"
-  },
-  {
-   "at": "2026-12-23T09:22:31+00:00",
-   "msg": "Keep the line above the Games title on one line on phones"
   }
  ]
 }
