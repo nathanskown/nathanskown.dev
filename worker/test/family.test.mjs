@@ -427,6 +427,9 @@ test("tree page: whole family, line filter without JavaScript, names escaped in 
   db.exec("INSERT INTO settings VALUES ('root_person', 'me')");
   const cookie = cookieFrom(await login(env));
 
+  const people = await (await call(env, "/family/people", { cookie })).text();
+  assert.match(people, /Spouse of Gil Alder, [^<]*’s aunt or uncle/, "an in-law is named as a spouse, not given the partner's own label");
+
   const home = await (await call(env, "/family/", { cookie })).text();
   assert.match(home, /The Family Tree/);
   assert.match(home, /aria-current="true"[^>]*>[\s\S]*?Whole family/);

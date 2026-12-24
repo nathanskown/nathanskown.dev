@@ -119,6 +119,7 @@
   function ratingsAsOf(m, checked) {
     var out = [];
     if (m && m.through) out.push('latest final included: ' + gameDay(m.through + 'Z') + ' game, ' + startTime(m.through + 'Z') + ' start');
+    if (m && m.seasonType === 3 && (m.lg === 'ncaaf' || m.lg === 'nfl')) out.push('regular-season games only: ' + (m.lg === 'ncaaf' ? 'bowl and playoff' : 'playoff') + ' results do not change the ratings');
     if (checked && window.F) out.push('data checked ' + window.F.day(checked) + ' ' + window.F.time(checked) + ' ' + (window.TZL || ''));
     return out.join(' · ');
   }

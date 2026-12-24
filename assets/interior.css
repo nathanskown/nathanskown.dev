@@ -1542,3 +1542,5 @@ html.modern .nk-wip-cards{padding:40px 16px 24px}
 @media print{html.modern page-art{display:none}}
 
 html.modern #section-bar #section-more button{text-transform:none!important}
+/* Career: "The seat in between" stays on one line and inside the page on narrow phones. */
+@media(max-width:430px){html.modern[data-section=career] #h-top .br{font-size:min(1em,calc((100vw - 56px)/8.2))!important}}

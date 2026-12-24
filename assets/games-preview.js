@@ -195,16 +195,17 @@
       c.restore();
     }
   }
-  function invaders(t){
+  function stage(t){
     // Ranks march down the glass while the ship below picks them off, one per clue.
-    const bug=['00100000100','00010001000','00111111100','01101110110','11111111111','10111111101','10100000101','00011011000'];
-    const other=bug.with(6,'00100000100').with(7,'01000000010');
+    const cans=['00111111100','01100000110','11000000011','11000000011','11100000111','11100000111','11100000111','01000000010'];
+    const mic=['00001110000','00011111000','00011111000','01011111010','01001110010','00111111100','00000100000','00011111000'];
+    const note=['00011111110','00011111110','00010000010','00010000010','00010000010','01110001110','11110011110','01100001100'];
     const step=Math.floor(t*24), hit=Math.floor(t*8), sway=[0,1,2,3,2,1][step%6]*9-14;
     c.fillStyle=ink;
     for(let i=0;i<12;i++){
       if(i<hit)continue;
-      const x=-168+i%4*92+sway, y=-172+Math.floor(i/4)*72+Math.floor(t*3)*8;
-      (step%2?other:bug).forEach((row,j)=>[...row].forEach((v,k)=>{if(v==='1')c.fillRect(x+k*6,y+j*6,5.4,5.4);}));
+      const x=-168+i%4*92+sway, y=-172+Math.floor(i/4)*72+Math.floor(t*3)*8+(step+i)%2*4;
+      [cans,mic,note][Math.floor(i/4)].forEach((row,j)=>[...row].forEach((v,k)=>{if(v==='1')c.fillRect(x+k*6,y+j*6,5.4,5.4);}));
     }
     const target=-168+hit%4*92+33+sway, shot=t*8%1, ship=target;
     c.fillRect(ship-34,158,68,18);c.fillRect(ship-22,146,44,14);c.fillRect(ship-6,132,12,16);
@@ -212,7 +213,7 @@
     if(shot<.8)c.fillRect(ship-3,130-(130-top)*shot/.8,6,20);
     else for(let k=0;k<8;k++){const a=k*tau/8,r=20+90*(shot-.8);c.fillRect(target+cos(a)*r-4,top-24+sin(a)*r-4,8,8);}
   }
-  const scenes={track:music,artist:invaders,dingers,tower};
+  const scenes={track:music,artist:stage,dingers,tower};
   function draw(s){
     const {width:w,height:h}=s.canvas;
     const scale=Math.min(w/440,h/410);

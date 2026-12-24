@@ -14,7 +14,7 @@ import { settle } from "./session.js";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 12; // bump when the output changes: new cache namespace, and the deploy check waits for it
+const API_VERSION = 13; // bump when the output changes: new cache namespace, and the deploy check waits for it
 const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
 // Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
 // (the cached submissions/concept fetches still count as requests).
@@ -463,7 +463,7 @@ export function form4Rows(cik, x, filed) {
     const plan = box || planNote(refs.length ? refs.map((id) => notes[id] || "").join(" ") : Object.values(notes).join(" "));
     const foreign = /\b(?:pesos?|ARS|BRL|EUR|JPY|TWD|MXN|CNY|reais|euros?|yen|yuan)\b/i.test((refs.length ? refs.map(id => notes[id]) : Object.values(notes)).join(" "));
     if (foreign) px = null;
-    out.push({ name: owner, role, foreign, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
+    out.push({ name: owner, nameFmt: "first-last", role, foreign, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
       ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed });
   }
   return out;

@@ -1,6 +1,6 @@
 # Response headers for files served straight from the static assets (pages, scripts, data). Responses built by the
 # Worker (/api/*) get their own headers in worker/index.js.
-# Stylesheets and scripts under /assets and /music/assets are cached for a year: every page loads them with a ?v=
+# Stylesheets and scripts under /assets and /music/assets are kept 10 minutes: every page loads them with a ?v=
 # stamp (tools/stamp_assets.py, run by build_pages), so a changed file gets a new address and is fetched fresh.
 # This file cannot match query strings, so the rule is per file type; never link one of these without its ?v=.
 # Images change rarely and are linked without a stamp, so they get a week. Rules that overlap add their headers

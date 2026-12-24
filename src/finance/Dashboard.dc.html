@@ -210,7 +210,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-if>
 
 <section class="t-panel" aria-label="Indices and assets" data-desk="tiles" style="{{P.tiles}}">
-<div class="t-ph"><h2>Indices &amp; Assets</h2><span class="dim">{{tilesNote}}</span></div>
+<div class="t-ph"><h2>Indices &amp; assets</h2><span class="dim">{{tilesNote}}</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{tiles}}" as="t" hint-placeholder-count="10">
 <button type="button" class="{{t.cls}}" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}">
@@ -271,7 +271,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <section class="t-panel" aria-label="Today's economic data" data-desk="econ" style="{{P.econ}}">
-<div class="t-ph"><h2>Latest Economic Data</h2><span class="dim">{{econNote}}</span></div>
+<div class="t-ph"><h2>Latest economic data</h2><span class="dim">{{econNote}}</span></div>
 <div class="t-pb">
 <div style="overflow-x: auto">
 <table style="width: 100%; min-width: 330px; font-size: var(--fs)"><caption class="sr">Latest Economic Data</caption>
@@ -311,7 +311,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="dash-row">
 
 <section class="t-panel" aria-label="Top movers" data-desk="movers" style="{{P.movers}}">
-<div class="t-ph"><h2>S&amp;P 500 Movers</h2>
+<div class="t-ph"><h2>S&amp;P 500 movers</h2>
 <div class="t-tabs" role="group" aria-label="Mover list">
 <sc-for list="{{moverTabs}}" as="mt" hint-placeholder-count="3">
 <button type="button" class="{{mt.cls}}" onClick="{{mt.pick}}" aria-pressed="{{mt.pressed}}">{{mt.label}}</button>
@@ -356,7 +356,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </section>
 
 <section class="t-panel" aria-label="Treasury yields" data-desk="yields" style="{{P.yields}}">
-<div class="t-ph"><h2>Treasury Yields</h2><span class="dim">{{curveNote}}</span></div>
+<div class="t-ph"><h2>Treasury yields</h2><span class="dim">{{curveNote}}</span></div>
 <div class="t-pb">
 <svg viewBox="0 0 300 110" role="img" aria-label="Treasury yield curve, today and one month ago" style="display: block; width: 100%; height: 120px; background: #000; border: 1px solid #241a0b">
 <line x1="0" y1="100" x2="300" y2="100" stroke="#382811" stroke-width="1"></line>
@@ -384,7 +384,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 
 <section class="t-panel" aria-label="Earnings calendar" data-desk="earnings" style="{{P.earnings}}">
-<div class="t-ph"><h2>Upcoming Earnings · S&amp;P 500</h2><span class="dim">{{earnNote}}</span></div>
+<div class="t-ph"><h2>Upcoming earnings · S&amp;P 500</h2><span class="dim">{{earnNote}}</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{earnDays}}" as="ed" hint-placeholder-count="5">
 <div class="{{ed.colCls}}">
@@ -437,7 +437,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 </div>
 <section class="t-panel" aria-label="Prediction market odds" data-desk="odds" style="{{P.odds}}">
-<div class="t-ph"><h2>Prediction Market Odds</h2><span class="dim">{{oddsNote}}</span></div>
+<div class="t-ph"><h2>Prediction market odds</h2><span class="dim">{{oddsNote}}</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 4px 28px; padding-top: 4px">
 <sc-for list="{{odds}}" as="od" hint-placeholder-count="6">
 <div class="t-row" style="padding: 9px 0">

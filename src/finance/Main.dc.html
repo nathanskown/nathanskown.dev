@@ -802,14 +802,18 @@ class Component extends DCLogic {
         + (I.ordinary ? ' Prices marked "ordinary share" are for the company\'s home-market shares, not the US receipt (1 receipt = ' + F.n(Q.basis.ratio, Q.basis.ratio % 1 ? 2 : 0) + ' shares).' : '');
     /* 5%+ holders: newest first, one row per filer (amendments collapse to the latest) */
     var fkey = function (n) { return String(n || '').toLowerCase().replace(/\b(llc|inc|corp|co|ltd|lp|plc|the)\b/g, '').replace(/[^a-z0-9]/g, ''); };
+    var FAM = /\b(vanguard|blackrock|state street|geode|fmr|fidelity|t\.? rowe price|capital (?:research|world|group)|wellington)\b/i;
+    var famOf = function (n) { var m = FAM.exec(String(n || '')); return m ? m[1].toLowerCase().replace(/[^a-z]/g, '').replace(/^fidelity$/, 'fmr').replace(/^capital.*/, 'capitalgroup') : ''; };
+    var INST = /\b(advis\w+|management|asset|investments?|investors|partners|funds?|capital|financial|bank|vanguard|blackrock|trust co\w*)\b/i;
     var seen5 = {};
     var h5 = (Q.holders5 || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })
       .filter(function (h) { return !isIssuer(h.filer); })
-      /* same idea as the IR view: a later 13F that shows the firm under 5% means the older filing no longer holds */
+      /* same idea as the IR view: a later 13F that shows the firm under 5%, or not among the 25 largest, means the older filing no longer holds */
       .filter(function (h) {
         if (!h.filer || !Q.ownPeriod || String(h.date || '') > Q.ownPeriod) return true;
-        var k = fkey(F.firm(h.filer)), m = (Q.top25 || []).filter(function (x) { return fkey(F.firm(x.n)) === k; })[0];
-        return !(m && m.pct < 5);
+        if (!(Q.top25 || []).length) return true;
+        var k = famOf(h.filer) || fkey(F.firm(h.filer)), m = Q.top25.filter(function (x) { return (famOf(x.n) || fkey(F.firm(x.n))) === k; })[0];
+        return m ? !(m.pct < 5) : !INST.test(h.filer);
       })
       .filter(function (h) { var k = (h.filer && fkey(F.firm(h.filer))) || h.url; if (seen5[k]) return false; seen5[k] = 1; return true; });
     var bigs = h5.map(function (h) {

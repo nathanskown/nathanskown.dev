@@ -71,20 +71,20 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=433cdfa0">
+<link rel="stylesheet" href="/assets/interior.css?v=8d24912f">
 <script src="/assets/appearance.js?v=a04ada97"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=a6c3bbf1">
+<link rel="stylesheet" href="/assets/navigation.css?v=9968afa3">
 </head>
 <body>
-<script src="/assets/interior.js?v=1c747ade"></script>
-<script src="/assets/page-art.js?v=8c94c8a7"></script>
+<script src="/assets/interior.js?v=99e8e96c"></script>
+<script src="/assets/page-art.js?v=732ad46b"></script>
 <a class="skip" href="#main">Skip to content</a>
 <div class="bar" role="region" aria-label="System clock"><a href="/">1-NSKN</a><span>System status</span><span style="flex:1"></span><span id="now"></span></div>
 <main id="main">
 <h1>SYSTEM STATUS</h1>
 <p class="lead" id="lead">Checking every feed…</p>
 
-<section class="modern-only" aria-label="Scheduled jobs at a glance"><page-art id="pulse" kind="pulse"></page-art><p class="art-key">Each line is one scheduled job. A healthy job beats; a late or failing one goes flat.</p></section>
+<section class="modern-only" aria-label="Scheduled jobs at a glance"><page-art id="pulse" kind="pulse"></page-art><p class="art-key">Each line is one scheduled job. A healthy job beats; a dashed one ran with some sources missing; a late or failing one goes flat.</p></section>
 
 <section aria-labelledby="h-live">
 <h2 id="h-live">Live APIs (checked from your browser just now)</h2>
@@ -218,7 +218,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
       return '<h4>' + g[1] + '</h4>' + PAGES.filter(function (p) { return p[0].indexOf('/' + g[0] + '/') === 0; }).map(function (p) { return '<a href="' + p[0] + '" data-page="' + esc(p[1]) + '">' + esc(p[1]) + '</a>'; }).join('');
     }).join('');
     $('feedBtns').innerHTML = feeds.map(function (f, i) { return '<button type="button" data-i="' + i + '" class="' + (f.late ? 'bad' : f.failed ? 'bad part' : '') + '" aria-pressed="false">' + esc(f.name) + '</button>'; }).join('');
-    var age = function (ms) { var m = Math.round((Date.now() - ms) / 60000); return m < 60 ? m + ' minutes' : m < 2880 ? Math.round(m / 60) + ' hours' : Math.round(m / 1440) + ' days'; };
+    var age = function (ms) { var m = Math.round((Date.now() - ms) / 60000); var n = m < 60 ? m : m < 2880 ? Math.round(m / 60) : Math.round(m / 1440); return n + (m < 60 ? ' minute' : m < 2880 ? ' hour' : ' day') + (n === 1 ? '' : 's'); };
     function pick(i) {
       var f = feeds[i], on = MAP[f.key];
       $('feedBtns').querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === j)); });
@@ -312,7 +312,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     $('jobs').innerHTML = rows.join('');
     reach(fed);
     done('jobs', kinds);
-    $('pulse').setAttribute('data-v', JSON.stringify([].map.call($('jobs').rows, function (r, i) { return { n: r.cells[0].firstChild.textContent, s: r.cells[1].textContent, kind: kinds[i] === 'bad' || kinds[i] === 'warn' ? 'bad' : 'ok' }; })));
+    $('pulse').setAttribute('data-v', JSON.stringify([].map.call($('jobs').rows, function (r, i) { return { n: r.cells[0].firstChild.textContent, s: r.cells[1].textContent, kind: /PARTIAL/.test(r.cells[1].textContent) ? 'part' : kinds[i] === 'bad' || kinds[i] === 'warn' ? 'bad' : 'ok' }; })));
   });
 
   // 2b) publishing gate: it runs after every data refresh, so it should never be more than a day old

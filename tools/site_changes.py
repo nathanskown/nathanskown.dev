@@ -19,7 +19,7 @@ SKIP = re.compile(r"^(data[:\s]|refresh |daily challenge|sports data|music: dail
 # private work that never appears in the public "What's new" list (commit subject starts with it, or mentions it)
 PRIVATE = re.compile(r"\bfamily\b|\bstudy\b|\bunfinished\b", re.I)
 # work on the machinery rather than on something a visitor can see
-INTERNAL = re.compile(r"\b(audit|worker|stamps?|workflow|refactor|playtest|review findings|expectations|regression|held|heading levels?|browsers?|page checker|pipeline|lint|deploy)\b|\bround \d+", re.I)
+INTERNAL = re.compile(r"\b(audit|worker|stamps?|workflow|refactor|playtest|review findings|expectations|regression|held|heading levels?|browsers?|page checker|pipeline|lint|deploy|canonical|favicons?|landmarks|semantics|sitemap|www address|named sizes|layout shift|retr(?:y|ies)|page errors)\b|\bround \d+", re.I)
 BOT = re.compile(r"\[bot\]|-bot\b|github-actions", re.I)
 
 

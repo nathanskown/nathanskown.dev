@@ -177,3 +177,5 @@ html.modern #section-more>button{text-transform:none!important;letter-spacing:0!
 #cmd-help button{min-height:44px;padding:0 16px;font:inherit;color:#000;background:#cfe;border:0;cursor:pointer}
 #cmd-help :focus-visible{outline:2px solid #fff;outline-offset:2px}
 html.modern #section-bar .find kbd{line-height:var(--lh-body)}
+/* Full-width bands are sized to the window, which includes a permanent scrollbar where there is one: trim the overhang. */
+html.modern{overflow-x:clip}

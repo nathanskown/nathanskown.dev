@@ -32,7 +32,7 @@ window.quoteExplorer=(host,q,range,svg)=>{
  #ranges button{border:none;background:none;padding:0;min-width:0;flex:1;max-width:52px;border-radius:8px;color:var(--sub)}
  #ranges button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
  button,select{min-height:38px;font-size:14px;padding:0 12px}
- .flags button{position:absolute;transform:translateX(-50%);padding:0;font-size:11px;font-weight:700;min-height:22px;width:22px;bottom:26px;color:var(--accent);background:var(--paper);border-color:var(--mid)}
+ .flags button{position:absolute;transform:translateX(-50%);padding:0;font-size:12px;font-weight:700;min-height:24px;width:24px;bottom:26px;color:var(--accent);background:var(--paper);border-color:var(--mid)}
  #read{font-size:14px;min-height:26px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
  #read button{font-size:13px;min-height:30px}
  .hint{font-size:13px;color:var(--sub);margin:6px 0 8px}

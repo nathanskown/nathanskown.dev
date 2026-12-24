@@ -599,7 +599,7 @@ export async function renderHome(db, q, line = "", focus = "") {
     const hits = searchPeople(persons, query);
     const also = searchMentions(persons, query, new Set(hits.map((p) => p.id))).slice(0, 30);
     const g0 = familyGraph(persons, rels), r0 = chooseRoot(g0, stored), rp = r0 ? g0.byId.get(r0) : null;
-    const relOf = (p) => { const r = rp && relationTo(g0, r0, p.id); return r && r.text !== "relative" ? `<span class="y">${esc(nick(rp))}’s ${esc(r.text)}</span>` : ""; };
+    const relOf = (p) => { const r = rp && relationTo(g0, r0, p.id); return r && r.text !== "relative" ? `<span class="y">${r.role ? `${esc(r.role)} of ${esc(r.name)}, ` : ""}${esc(nick(rp))}’s ${esc(r.text)}</span>` : ""; };
     results = `<div class="results">` + panel(1, `Search: ${esc(query)}`, (hits.length
       ? `<ul class="hits">${hits.map((p) => `<li><div class="who">${whoLine(p, relOf(p))}</div></li>`).join("")}</ul>`
       : `<p class="muted">No one is named “${esc(query)}”.</p>`)
@@ -1226,7 +1226,7 @@ export async function renderPeople(db) {
   const g = familyGraph(persons, rels), root = chooseRoot(g, stored), rp = root ? g.byId.get(root) : null;
   const lines = familyLines(g, root);
   const dots = (id) => lines.map((l, i) => (l.members.has(id) ? `<i class="dot d${i}" aria-hidden="true"></i>` : "")).join("");
-  const relOf = (p) => { const r = rp && relationTo(g, root, p.id); return r && r.text !== "relative" ? `<span class="y">${esc(nick(rp))}’s ${esc(r.text)}</span>` : ""; };
+  const relOf = (p) => { const r = rp && relationTo(g, root, p.id); return r && r.text !== "relative" ? `<span class="y">${r.role ? `${esc(r.role)} of ${esc(r.name)}, ` : ""}${esc(nick(rp))}’s ${esc(r.text)}</span>` : ""; };
   const surname = (p) => fold(p.maiden_name || p.married_name || p.given_name);
   const sorted = [...persons].sort((a, b) => surname(a).localeCompare(surname(b)) || byBirth(a, b));
   const groups = new Map();

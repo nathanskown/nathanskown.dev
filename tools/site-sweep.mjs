@@ -45,7 +45,7 @@ function inspect({ path, phone, classic }) {
   const seen = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.opacity !== "0"; };
   const count = (sel) => [...document.querySelectorAll(sel)].filter(seen).length;
   const name = (e) => `${e.tagName.toLowerCase()} "${(e.textContent || e.getAttribute("aria-label") || "").trim().slice(0, 24)}"`;
-  if (document.documentElement.scrollWidth > innerWidth) out.push(`scrolls sideways: ${document.documentElement.scrollWidth}px wide`);
+  if (document.documentElement.scrollWidth > document.documentElement.clientWidth) out.push(`scrolls sideways: ${document.documentElement.scrollWidth}px wide`);
 
   const wip = path.startsWith("/wip/");
   // The Games section is allowed Dingers and Zombie Tower (owner's exception, see CLAUDE.md).
@@ -125,7 +125,9 @@ async function focusWalk(page) {
 }
 
 const list = arg("pages") ? arg("pages").split(",") : [...PAGES, ...(await games())];
-const browser = await chromium.launch({ channel: "chrome" }).catch(() => chromium.launch());
+// show permanent scrollbars, as a mouse user sees them: hidden ones let an 8px sideways scroll pass (Dec 23, 2026)
+const BARS = { ignoreDefaultArgs: ["--hide-scrollbars"] };
+const browser = await chromium.launch({ channel: "chrome", ...BARS }).catch(() => chromium.launch(BARS));
 const titles = new Map(), abouts = new Map(), queue = [...list];
 let problems = 0, limited = 0;
 await Promise.all(Array.from({ length: 4 }, async () => {

@@ -1542,7 +1542,8 @@ def macro():
         return o[-k] if len(o) >= k else (None, None)
 
     def tile(label, sid, value, period, chg, tone):
-        return {"label": label, "id": sid, "value": value, "period": period, "chg": chg, "tone": tone}
+        minus = lambda s: re.sub(r"(?<![\w.])-(?=\d)", "\u2212", s) if isinstance(s, str) else s   # noqa: E731  the site's one minus sign
+        return {"label": label, "id": sid, "value": minus(value), "period": minus(period), "chg": minus(chg), "tone": tone}
     tiles = []
 
     def mon(dstr):

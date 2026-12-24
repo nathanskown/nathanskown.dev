@@ -265,7 +265,7 @@ test("part=lite: one Yahoo call, small answer, measured against the prior day's 
   assert.equal(calls.length, 1);
   assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=5d&interval=1d/);
   assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: now, currency: "USD", name: "Test Co" });
-  assert.equal(j.api, 12);
+  assert.equal(j.api, 13);
   assert.match(res.headers.get("cache-control"), /max-age=120/);
 });
 
@@ -390,6 +390,7 @@ test("a Form 4 counts only for the company it names", () => {
     "<transactionCoding><transactionCode>P</transactionCode></transactionCoding><transactionAmounts><transactionShares><value>100</value></transactionShares><transactionPricePerShare><value>50</value></transactionPricePerShare></transactionAmounts></nonDerivativeTransaction>";
   assert.deepEqual(form4Rows("1067983", x, "2026-12-21"), []);
   assert.equal(form4Rows("797468", x, "2026-12-21")[0].price, 50);
+  assert.equal(form4Rows("797468", x, "2026-12-21")[0].nameFmt, "first-last", "the page must not turn the name round a second time");
   const local = x + '<footnote id="F1">Price in Argentine pesos</footnote>';
   assert.equal(form4Rows("797468", local, "2026-12-21")[0].price, null);
 });

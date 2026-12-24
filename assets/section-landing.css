@@ -11,6 +11,8 @@ html.modern .land-word .land-now{font-size:var(--fs-md);max-width:44ch;margin-to
 /* Markets: a whole city under the New York sky */
 html.modern body .land section.land-sky{background:radial-gradient(circle at calc(58% + var(--sun-x,70%)*.36) var(--sun-y,30%),var(--sun,#ffe08a) 0 34px,var(--halo,#fff3c4) 36px,transparent 230px),linear-gradient(var(--sky1,#bfe0f5),var(--sky2,#f3fae9))!important;border-radius:0!important}
 html.modern .land-sky market-skyline{position:absolute;inset:0;background:none}
+html.modern .land-sky .land-word p{box-sizing:border-box;width:fit-content;margin-left:-12px;padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--sky1,#bfe0f5) 90%,transparent)}
+html.modern .land-sky .land-word .land-now{margin-top:4px!important}
 html.modern .land-sky market-skyline::part(pause){right:24px;bottom:24px}
 
 /* Sports: the ball stands on its own field */

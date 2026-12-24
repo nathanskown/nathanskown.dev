@@ -147,10 +147,10 @@ if (document.documentElement.classList.contains('modern') && !customElements.get
     pulse(v, w) {
       const name = w < 620 ? 128 : 220, run = w - name - 26, H = 38;
       return `<ul>${v.map((j, i) => {
-        const ok = j.kind === 'ok', beat = 118, d = ['M' + -beat + ' 19'];
+        const ok = j.kind !== 'bad', beat = 118, d = ['M' + -beat + ' 19'];
         if (ok) for (let x = -beat; x < run + beat; x += beat) d.push(`h52l6-5 6 5h7l5 4 6-19 7 25 5-10h9l5-5 5 5h${beat-113}`);
         else d.push(`H${run}`);
-        return `<li class="${ok ? 'ok' : 'off'}"><span>${esc(j.n)}</span><i>${svg(run, H, `<path d="${d.join('')}" stroke-width="1.7" style="--d:${-i*.37}s"/>`)}</i><b aria-hidden="true"></b><em>${esc(j.s)}</em></li>`;
+        return `<li class="${j.kind === 'part' ? 'ok part' : ok ? 'ok' : 'off'}"><span>${esc(j.n)}</span><i>${svg(run, H, `<path d="${d.join('')}" stroke-width="1.7" style="--d:${-i*.37}s"/>`)}</i><b aria-hidden="true"></b><em>${esc(j.s)}</em></li>`;
       }).join('')}</ul>`;
     }
   };
@@ -240,7 +240,7 @@ if (document.documentElement.classList.contains('modern') && !customElements.get
     li{display:grid;grid-template-columns:var(--name,220px) minmax(0,1fr) 10px;align-items:center;gap:0 8px;border-top:1px solid var(--hair);color:var(--positive)}
     li span{color:var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} li i{overflow:hidden;display:block} li b{width:8px;height:8px;border-radius:50%;background:currentColor}
     li.off{color:var(--negative)} li em{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-    .go li.ok path{animation:beat 2.6s linear var(--d) infinite} @keyframes beat{to{transform:translateX(118px)}}
+    li.part{color:var(--spt)} li.part path{stroke-dasharray:7 5} .go li.ok path{animation:beat 2.6s linear var(--d) infinite} @keyframes beat{to{transform:translateX(118px)}}
     path.co,circle.co{stroke:var(--co)} path.iv,circle.iv{stroke:var(--iv)} path.br,circle.br{stroke:var(--br)} .stop{fill:var(--paper);stroke-width:3.5} .stop.now{fill:var(--br)}
     .map a{transform:none;text-align:center;line-height:1.3;font-size:14px;min-height:44px} .map a b{display:block;font-weight:600} .map a span{position:static;transform:none;font-size:13px;color:var(--sub)} .map a:hover b{color:var(--accent)}
     .map a em{display:table;margin:4px auto 0;padding:2px 10px;border-radius:99px;background:var(--br);color:var(--paper);font-style:normal;font-size:13px;font-weight:600} .tall a,.map .hub{text-align:left} .tall a em{position:absolute;right:0;top:4px;margin:0}

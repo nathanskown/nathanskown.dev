@@ -296,6 +296,7 @@ if (document.documentElement.classList.contains('modern')) {
       map.className='transit';
       map.setAttribute('aria-label','My path as a train map');
       map.innerHTML='<page-art kind="transit"></page-art><p class="art-key"><span><i class="co"></i>Corporate finance</span><span><i class="iv"></i>Investment research</span><span><i class="br"></i>Investor relations</span></p>';
+      for(const s of stations)if(/^Michigan State/.test(s.n||s.name||''))s[s.n?'n':'name']='Michigan State, research role';   // these dates are the job's; the degree is 2021
       map.firstChild.setAttribute('data-v',JSON.stringify(stations));
       group.before(map);
       hero.querySelector('.by').remove();
@@ -386,7 +387,7 @@ if (document.documentElement.classList.contains('modern')) {
       const kicker=document.querySelector('.mx-kicker');
       if(title){
         // One countdown per page, beside the page name.
-        kicker.innerHTML=(hub?'Daily music games':location.pathname.includes('leaderboard')?'Daily scores':'Daily game')+'<span aria-hidden="true"> / </span><span>Next in <b class="mxCd"></b></span>';
+        kicker.innerHTML=(hub?'Games':location.pathname.includes('leaderboard')?'Daily scores':'Daily game')+'<span aria-hidden="true"> / </span><span>Next in <b class="mxCd"></b></span>';
         document.querySelector('.mx-hero-side')?.remove();
         MX.countdown && (kicker.querySelector('b').textContent=MX.countdown());
       }
