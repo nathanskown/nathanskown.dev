@@ -72,7 +72,7 @@
       background: linear-gradient(to top, rgba(61, 255, 197, .35) var(--fill, 0%), rgba(20, 17, 28, .85) var(--fill, 0%));
     }
     #pad button[data-act="super"].ready { color: #fff; border-color: #3dffc5; background: rgba(61, 255, 197, .45); }
-    /* Back to the project page, shown only on the title screen (Menu.js) */
+    /* Back to the Games page, shown only on the title screen (Menu.js) */
     #back {
       position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 21;   /* above the game and the turn-your-phone screen */
       display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; box-sizing: border-box;
@@ -144,7 +144,7 @@
 <body>
   <main id="game">
     <h1 class="sr">Zombie Tower</h1>
-    <a id="back" href="/wip/zombie-tower/" hidden>&larr; BACK</a>
+    <a id="back" href="/music/" hidden>&larr; BACK TO GAMES</a>
   </main>
   <div id="turn" role="dialog" aria-modal="true" aria-labelledby="turnMsg wideMsg">
     <svg viewBox="0 0 24 24" fill="none" stroke="#3dffc5" stroke-width="1.5" aria-hidden="true">
@@ -154,7 +154,7 @@
     <p id="turnMsg">Turn your phone sideways to play Zombie Tower</p>
     <p id="wideMsg">Make this window wider to play Zombie Tower</p>
     <button type="button" id="fullscreen" hidden>Play full screen</button>
-    <a href="/wip/zombie-tower/">Back to Zombie Tower</a>
+    <a href="/music/">Back to Games</a>
   </div>
   <div id="pad" hidden>
     <button type="button" data-act="swap">SWAP</button>

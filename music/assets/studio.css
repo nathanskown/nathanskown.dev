@@ -13,7 +13,7 @@ html.modern body .mx.studio:not(.round-live) .mx-hero :is(.mx-kicker,.mx-kicker 
 html.modern body .mx.studio:not(.round-live) .mx-hero #pgTitle{color:white!important;font-size:clamp(42px,5.1vw,78px)!important;letter-spacing:-.055em!important;line-height:1.05!important;margin:18px 0!important}
 html.modern body .mx.studio:not(.round-live) .mx-hero .mx-lede{color:var(--light)!important;max-width:38ch;font-size:18px;line-height:1.45}
 .studio .mx-hero .row{margin:26px 0 12px;gap:20px}
-.studio .practice{font:600 16px var(--sans);text-decoration:none}
+.studio .practice{font:600 16px var(--sans);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 html.modern body .mx.studio :is(#dailyBtn,#playBtn){background:var(--glow)!important;color:var(--dark)!important;border:none!important;min-height:48px;box-shadow:none}
 html.modern body .mx.studio :is(#dailyBtn,#playBtn):hover{background:#fff!important}
 html.modern body .mx.studio .daily-card{background:none!important;padding:12px 0!important}

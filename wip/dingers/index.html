@@ -85,8 +85,8 @@
       </div>
       <div class="dg-menu-3 dg-tools">
         <button type="button" class="dg-btn dg-tool" id="tutBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.6 3 2.2 5 2.2s3.5-.6 5-2.2v-4.5"/></svg><span>Tutorial</span></button>
-        <button type="button" class="dg-btn dg-tool" id="howBtn" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.6"/><circle cx="12" cy="17" r=".6" class="fill"/></svg><span>Rules</span></button>
-        <button type="button" class="dg-btn dg-tool" id="statsBtn" aria-label="Stats" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V12M10 19V6M15 19v-9M20 19V9"/></svg><span>Stats</span></button>
+        <button type="button" class="dg-btn dg-tool" id="howBtn" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.6"/><circle cx="12" cy="17" r=".6" class="fill"/></svg><span>How to play</span></button>
+        <button type="button" class="dg-btn dg-tool" id="statsBtn" aria-label="Records" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V12M10 19V6M15 19v-9M20 19V9"/></svg><span>Records</span></button>
         <button type="button" class="dg-btn dg-tool" id="lockerBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 6.5 5.5 10 7 9.3V20h10V9.3l1.5.7L20 6.5 16 4c-.6 1.4-2.2 2.3-4 2.3S8.6 5.4 8 4z"/></svg><span>Locker</span></button>
       </div>
       <button type="button" class="dg-club" id="clubChip"><span class="dg-swatch" id="clubSw" aria-hidden="true"></span><span id="clubTxt">Pick your team</span><span class="dg-club-go" aria-hidden="true">Uniform ›</span></button>
@@ -291,7 +291,7 @@
       <div class="dg-day-btns">
         <button type="button" class="dg-cta" id="shareBtn">Share</button>
         <button type="button" class="dg-btn" id="copyBtn" hidden>Copy</button>
-        <button type="button" class="dg-btn" id="dStatsBtn" aria-haspopup="dialog">Stats</button>
+        <button type="button" class="dg-btn" id="dStatsBtn" aria-haspopup="dialog">Records</button>
         <button type="button" class="dg-btn" id="dHomeBtn">Home</button>
       </div>
       <p class="dg-share-msg" id="shareMsg" role="status"></p>
@@ -355,12 +355,12 @@
   </details>
   <details class="dg-how"><summary>Ranks</summary>
   <p><b>Legend</b> (rare): win it with a walk-off double, triple or home run with two strikes, or a walk-off home run from two or more runs down. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
-  <p>In Stats, a tie counts as half a win in Win %. Share and Copy give your play streak and the day's result, ready to paste to a friend.</p>
+  <p>In Records, a tie counts as half a win in Win %. Share and Copy give your play streak and the day's result, ready to paste to a friend.</p>
   <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Each practice game is played in a random one of the eight ballparks. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
   <p><b>Three innings</b> is a short whole game: you pitch the top of each inning and bat in the bottom. Extra innings start with a runner on second, and the other team's half ends if they score seven. Pick <b>Bat only</b> and their half is played for you. The <b>road trip</b> is a win in all eight parks, in any order. If you leave, you can pick the game up again from the home screen. Your record is kept on this device and doesn't count toward the daily stats or streaks.</p>
   <p><b>Pitching.</b> Pick a pitch, tap a spot, then tap <b>Pitch</b>. Tap again as the ring closes on your target: early sails high, late drops low. Every hitter has a weakness, and the panel tells you what it is. Change speeds, and don't keep throwing the same pitch to the same spot: the whole lineup is watching. The corners are harder to hit exactly, and after about 30 pitches your arm starts to tire.</p>
   <p><b>Derby</b> is ten outs of batting practice. Anything that isn't a home run is an out, but letting a pitch go by is free. Every fifth swing is at a <b>gold ball</b> worth two. <b>Today's derby</b> is the same park and pitches for everyone, with a leaderboard: your best round of the day counts. Or pick any park for a round of your own; each keeps its own best on this device.</p>
-  <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Stats has a <b>Tap timing</b> setting that measures your device's delay.</p>
+  <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Records has a <b>Tap timing</b> setting that measures your device's delay.</p>
   </details>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
   <form method="dialog"><button class="dg-cta" type="submit">Play ball</button></form>
@@ -406,7 +406,7 @@
 </dialog>
 
 <dialog class="dg-dialog" id="statsDlg" aria-labelledby="statsH">
-  <h2 id="statsH" tabindex="-1">Stats</h2>
+  <h2 id="statsH" tabindex="-1">Records</h2>
   <div class="dg-empty" id="statsEmpty" hidden><b>No numbers yet</b><p>Finish a daily challenge and your walk-offs, homers and streaks show up here.</p><button type="button" class="dg-cta" id="statsPlay">Play today</button></div>
   <div class="dg-stats" id="statsGrid"></div>
   <p class="dg-fine dg-winnote" id="winNote">Win %: a tie counts as half a win.</p>
