@@ -220,7 +220,11 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="font-size: var(--fs-md); color: #ffd89d">{{resultLine}}</div>
 <sc-if value="{{hasExcluded}}" hint-placeholder-val="{{ true }}"><div class="fwarn" style="margin-top: 4px">{{excludedLine}}</div></sc-if>
 <sc-if value="{{noMatches}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 18px 0">No stock passes every dial. Loosen one of the filters above; the coverage notes show which metrics exclude the most names.</div></sc-if>
-<div style="overflow-x: auto; margin-top: 8px">
+<button type="button" class="link scr-full modern-only" aria-pressed="{{fullStr}}" onClick="{{toggleFull}}">{{fullLbl}}</button>
+<div class="{{tblCls}}"><ol class="scr-list modern-only" aria-label="Stocks matching the screen">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10"><li><a href="{{r.href}}"><b>{{r.sym}}</b><span>{{r.name}}</span></a><dl><sc-for list="{{r.facts}}" as="f" hint-placeholder-count="4"><div><dt>{{f.k}}</dt><dd class="{{f.cls}}">{{f.v}}</dd></div></sc-for></dl></li></sc-for>
+</ol>
+<div class="scr-wide" style="overflow-x: auto; margin-top: 8px">
 <table style="width: 100%; min-width: 980px; font-size: var(--fs)">
 <caption class="sr">Stocks matching the screen</caption>
 <thead><tr>
@@ -241,12 +245,14 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </tbody>
 </table>
 </div>
+</div>
 <sc-if value="{{hasMore}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 12px"><button type="button" class="t-chipbtn" onClick="{{showMore}}">{{moreLabel}}</button></div></sc-if>
 </div>
 </section>
 
 <section class="t-panel" aria-label="Data gaps" id="gaps">
-<div class="t-ph"><h2>Data gaps</h2><span class="dim">What this screener cannot see, and how much of the universe each metric covers</span></div>
+<div class="t-ph classic-only"><h2>Data gaps</h2><span class="dim">What this screener cannot see, and how much of the universe each metric covers</span></div>
+<details class="rec-fold" open="{{gapsOpen}}"><summary class="modern-only"><h2>Data gaps</h2><span class="dim">What this screener cannot see, and how much of the universe each metric covers</span></summary>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 22px">
 <div>
 <div class="t-th" style="margin-bottom: 8px; color: #ffd89d">Coverage in the current universe</div>
@@ -263,6 +269,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <ul style="margin: 0; padding-left: 18px; color: #ff9a56; font-size:var(--fs)"><sc-for list="{{fails}}" as="g" hint-placeholder-count="2"><li>{{g}}</li></sc-for></ul></sc-if>
 </div>
 </div>
+</details>
 </section>
 
 </main>
@@ -280,17 +287,26 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <script type="text/x-dc" data-dc-script data-props='{"crt":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1440,"height":3000}}'>
 class Component extends DCLogic {
   componentDidMount() {
+    var me = this, y = this.kept('nsknRowsY'); addEventListener('pagehide', function () { me.keep('nsknRowsY', Math.round(scrollY)); });
+    this.backTo = y > 0 ? y : 0;
     var self = this;
     var saved = {};
     try { saved = (window.PREFS && PREFS.get('fin.screen', {})) || {}; } catch (e) { saved = {}; }
     var q = new URLSearchParams(location.search);
-    var init = { f: saved.f || {}, uni: saved.uni || 'all', sector: saved.sector || '', exch: saved.exch || '', q: '', sortId: saved.sortId || 'mcap', dir: saved.dir || -1, limit: 100, preset: saved.preset || '' };
+    var L0 = this.first();
+    var init = { f: saved.f || {}, uni: saved.uni || 'all', sector: saved.sector || '', exch: saved.exch || '', q: '', sortId: saved.sortId || 'mcap', dir: saved.dir || -1, limit: this.kept('nsknRows') || L0, preset: saved.preset || '' };
     this.setState(init);
     DC.load('/data/finance/screener.json').then(function (j) {
       self.setState({ data: j });
-      var p = q.get('preset'); if (p) self.applyPreset(p);
+      var p = q.get('preset'); if (p && !self.kept('nsknRows')) self.applyPreset(p);
+      if (self.backTo) setTimeout(function () { scrollTo({ top: self.backTo, behavior: 'instant' }); }, 80);
     }).catch(function () { self.setState({ err: true }); });
   }
+  // Light and Dark start with 25 rows; Classic keeps its 100
+  first() { return document.documentElement.classList.contains('modern') ? 25 : 100; }
+  // how many rows were open, and where the page was, are kept with this history entry so Back returns to the same place
+  kept(k) { return (history.state || {})[k]; }
+  keep(k, v) { try { history.replaceState(Object.assign({}, history.state, { [k]: v }), ''); } catch (e) {} }
   save() {
     var s = this.state || {};
     try { if (window.PREFS) PREFS.set('fin.screen', { f: s.f, uni: s.uni, sector: s.sector, exch: s.exch, sortId: s.sortId, dir: s.dir, preset: s.preset }); } catch (e) {}
@@ -298,7 +314,8 @@ class Component extends DCLogic {
   applyPreset(id) {
     var P = Component.PRESETS.filter(function (p) { return p.id === id; })[0];
     if (!P) return;
-    this.setState({ f: JSON.parse(JSON.stringify(P.f)), uni: P.uni || 'all', sortId: P.sort, dir: P.dir, preset: id, limit: 100 });
+    var L0 = this.first();
+    this.setState({ f: JSON.parse(JSON.stringify(P.f)), uni: P.uni || 'all', sortId: P.sort, dir: P.dir, preset: id, limit: L0 });
     var self = this; setTimeout(function () { self.save(); }, 0);
   }
   renderVals() {
@@ -311,7 +328,8 @@ class Component extends DCLogic {
     var D = st.data || null;
     var M = Component.METRICS, G = Component.GROUPS, byId = Component.BY_ID;
     var flt = st.f || {};
-    var setState = function (o) { self.setState(o); setTimeout(function () { self.save(); }, 0); };
+    var L0 = this.first(), step = L0 === 25 ? 75 : 200;
+    var setState = function (o) { if (o.limit) self.keep('nsknRows', o.limit); self.setState(o); setTimeout(function () { self.save(); }, 0); };
     var fmt = function (m, v) {
       if (v === null || v === undefined || v === '') return '—';
       var k = m.fmt;
@@ -370,7 +388,7 @@ class Component extends DCLogic {
       if (an && bn) return 0; if (an) return 1; if (bn) return -1;
       return a < b ? -dir : a > b ? dir : 0;
     });
-    var limit = st.limit || 100;
+    var limit = st.limit || L0;
     var shown = pass.slice(0, limit);
     // table columns
     var colIds = ['sector', 'mcap', 'px', 'd1', 'm3', 'y1', 'pe', 'ps', 'revG', 'nm', 'roe', 'divY', 'inst'];
@@ -389,8 +407,12 @@ class Component extends DCLogic {
     var CAPMARK = { all: ' *', adj: ' †', est: ' ~' };
     var CAPTIP = { all: 'Whole-company value: every listed share class counted, shown on each class', adj: 'SEC share count converted to the units that trade today: a US receipt that bundles home-market shares, or a stock split since the count',
       est: 'Estimate: average shares from the latest report, or Nasdaq\'s market cap when new shares were issued after the last SEC count', u: 'Left blank: no share count that could be confirmed', x: 'Left blank: over $6 trillion, a share-count error' };
+    // phones: price, day move and size on every row, plus whatever the list is sorted by
+    var factIds = ['px', 'd1', 'mcap', 'pe']; if (sm.id !== 'sym' && factIds.indexOf(sm.id) < 0) factIds[3] = sm.id;
+    var facts = function (i) { return factIds.map(function (id) { var m = byId[id], v = d[id][i], no = v === null || v === undefined || v === '';
+      return { k: (m.short || m.label) + (id === 'd1' && d1Day ? ' (' + d1Day + ')' : ''), v: (id === 'sector' ? (v || '—') : fmt(m, v)) + (id === 'mcap' && d.capK && CAPMARK[d.capK[i]] ? CAPMARK[d.capK[i]] : ''), cls: !no && m.fmt === 'chg' ? (v >= 0 ? 'up' : 'dn') : '' }; }); };
     var rows = shown.map(function (i) {
-      return { href: 'Main.dc.html?sym=' + encodeURIComponent(d.sym[i]), sym: d.sym[i], name: F.firm(d.name[i]),
+      return { facts: facts(i), href: 'Main.dc.html?sym=' + encodeURIComponent(d.sym[i]), sym: d.sym[i], name: F.firm(d.name[i]),
         cells: colIds.map(function (id) {
           var m = byId[id], v = d[id][i];
           var color = (m.fmt === 'chg' && v !== null && v !== undefined) ? (v >= 0 ? UP : DN) : '#ffd89d';
@@ -414,7 +436,7 @@ class Component extends DCLogic {
           var raw = e && e.target ? e.target.value : ''; var val = raw === '' ? null : Number(raw);
           var cur = Object.assign({}, st.f || {}); var pair = (cur[m.id] || [null, null]).slice(); pair[idx] = val;
           if (pair[0] === null && pair[1] === null) delete cur[m.id]; else cur[m.id] = pair;
-          setState({ f: cur, preset: '', limit: 100 });
+          setState({ f: cur, preset: '', limit: L0 });
         }; };
         var bad = r[0] !== null && r[0] !== undefined && r[1] !== null && r[1] !== undefined && r[0] > r[1];
         var blank = uniAll - covN;
@@ -456,14 +478,14 @@ class Component extends DCLogic {
       missing: !D && !!st.err, missingText: 'The screener table is built each morning. It will appear after the next refresh.',
       sieve: D ? JSON.stringify(layers) : '', sieveAlt: layers.map(function (l) { return l[0] + ': ' + l[1].toLocaleString('en-US'); }).join('. '), sieveNote: D ? (layers.length > 1 ? 'Every stock is one dot. Each dashed line is a filter, and only the matches fall through.' : 'Every stock is one dot, ' + n.toLocaleString('en-US') + ' in all. Pick a preset or a filter and watch the rest get caught.') : '',
       presets: Component.PRESETS.map(function (p) { return { label: p.label, tip: p.tip + (D ? ' · prices through ' + pxShort(D) : ''), pressed: st.preset === p.id ? 'true' : 'false', pick: function () { self.applyPreset(p.id); } }; }),
-      clearAll: function () { setState({ f: {}, preset: '', sector: '', exch: '', q: '', limit: 100 }); },
+      clearAll: function () { setState({ f: {}, preset: '', sector: '', exch: '', q: '', limit: L0 }); },
       universeOpts: [['all', 'All US stocks with company filings'], ['sp1500', 'S&P 1,500 (large, mid, small)'], ['sp500', 'S&P 500']].map(function (o) { return { v: o[0], t: o[1], sel: st.uni === o[0] }; }),
-      onUniverse: function (e) { setState({ uni: e.target.value, limit: 100 }); },
+      onUniverse: function (e) { setState({ uni: e.target.value, limit: L0 }); },
       sectorOpts: sectors.map(function (s) { return { v: s, t: s || 'Any sector', sel: st.sector === s }; }),
-      onSector: function (e) { setState({ sector: e.target.value, limit: 100 }); },
+      onSector: function (e) { setState({ sector: e.target.value, limit: L0 }); },
       exchOpts: exchs.map(function (s) { return { v: s, t: s || 'Any exchange', sel: st.exch === s }; }),
-      onExch: function (e) { setState({ exch: e.target.value, limit: 100 }); },
-      textQ: st.q || '', onText: function (e) { setState({ q: e.target.value, limit: 100 }); },
+      onExch: function (e) { setState({ exch: e.target.value, limit: L0 }); },
+      textQ: st.q || '', onText: function (e) { setState({ q: e.target.value, limit: L0 }); },
       groups: groups, dialsOpen: !!st.dialsOpen, dialsOpenStr: st.dialsOpen ? 'true' : 'false', dialsBtn: st.dialsOpen ? 'HIDE DIALS ▴' : 'SHOW DIALS ▾',
       dialsSub: (nAct ? nAct + ' metric' + (nAct === 1 ? '' : 's') + ' filtered · ' : '') + 'Min and max for each metric; open to adjust',
       toggleDials: function () { self.setState({ dialsOpen: !st.dialsOpen }); }, metricQ: st.metricQ || '', onMetricQ: function (e) { self.setState({ metricQ: e.target.value }); },
@@ -474,9 +496,9 @@ class Component extends DCLogic {
       hasExcluded: !!missIds.length,
       excludedLine: missIds.length ? 'Left out for missing data: ' + missIds.map(function (k) { return byId[k].label + ' (' + missing[k].toLocaleString('en-US') + ')'; }).join(', ') + '. These stocks might pass if the data existed.' : '',
       noMatches: !!D && pass.length === 0,
-      cols: cols, rows: rows,
-      hasMore: pass.length > shown.length, moreLabel: 'SHOW ' + Math.min(200, pass.length - shown.length).toLocaleString('en-US') + ' MORE',
-      showMore: function () { setState({ limit: limit + 200 }); },
+      cols: cols, rows: rows, tblCls: st.fullTable ? 'scr-tbl full' : 'scr-tbl', fullStr: st.fullTable ? 'true' : 'false', fullLbl: st.fullTable ? 'Short list' : 'All columns', toggleFull: function () { self.setState({ fullTable: !st.fullTable }); }, gapsOpen: L0 !== 25,
+      hasMore: pass.length > shown.length, moreLabel: 'SHOW ' + Math.min(limit === 25 ? 75 : 200, pass.length - shown.length).toLocaleString('en-US') + ' MORE',
+      showMore: function () { setState({ limit: limit + (limit === 25 ? 75 : 200) }); },
       exportCsv: function () {
         if (!D) return;
         var ids = ['sym', 'name', 'sector', 'exch'].concat(M.filter(function (m) { return m.id !== 'sector'; }).map(function (m) { return m.id; }));
