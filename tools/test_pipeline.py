@@ -421,7 +421,7 @@ def test_no_betting_fields():
     check(bool(c.fails), "a public file with betting fields is held back")
     root = Path(__file__).resolve().parent.parent
     keep, sync = (root / ".gitignore").read_text(), (root / "tools/private_data.sh").read_text()
-    for p in ("model/_totals_line_*", "model/_tuned_market.json", "props/_book_*", "track/_*"):
+    for p in ("model/lines_*", "model/_totals_line_*", "model/_tuned_market.json", "props/_book_*", "track/_*"):
         check(f"data/sports/{p}" in keep and f"data/sports/{p}" in sync, f"{p} is kept out of the public repo and saved to the private one")
 
 

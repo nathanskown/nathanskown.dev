@@ -599,7 +599,9 @@ def rule_for(rel):
 
 def changed():
     out = subprocess.run(["git", "status", "--porcelain", "--", "data"], cwd=ROOT, capture_output=True, text=True).stdout
-    return [line[3:].strip() for line in out.splitlines() if line[3:].strip().endswith(".json")]
+    files = [line[3:].strip() for line in out.splitlines() if line[3:].strip().endswith(".json")]
+    # the lines files are git-ignored (they live in the private data repo), so git never lists them: check them anyway
+    return files + [p for p in (str(x.relative_to(ROOT)) for x in DATA.glob("sports/model/lines_*.json")) if p not in files]
 
 
 def main():

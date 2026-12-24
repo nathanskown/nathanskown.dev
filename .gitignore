@@ -22,5 +22,6 @@ data/sports/track/_*
 data/sports/model/_games_*
 data/sports/model/_sched_*
 data/sports/model/_totals_line_*
+data/sports/model/lines_*
 data/sports/model/_tuned_market.json
 data/sports/props/_book_*
