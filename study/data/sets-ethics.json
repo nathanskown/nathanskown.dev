@@ -1199,6 +1199,362 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ethics-16",
+   "topic": "ethics",
+   "title": "Two countries, one rulebook",
+   "text": [
+    "Annika Forsberg, CFA, lives in Lunden and writes about retail companies for Dahl Research. Dahl has just opened an office in Marquesa, and she now works there for one week of each month. She is subject to the laws of both countries.",
+    "## Trading rules",
+    "Dahl lets its analysts trade shares that they cover once clients have had a report for two full days. Lunden has no law on the subject. In Marquesa, the law makes analysts wait 10 days after a report is published there. Forsberg owns shares in Tindle Stores and wants to sell them. On Monday, she published a report on Tindle from the Marquesa office. A colleague tells her that she can sell on Thursday, \"because the Standards say nothing about 10 days.\"",
+    "## A model from outside",
+    "For a report on supermarkets, Forsberg used a model that forecasts food prices. Dahl had bought it from a software company in January. The seller told her that it was \"tested and very accurate.\" She didn't ask how it had been tested, and nobody at Dahl had looked into it. She recommended two shares on the strength of its results. Both have since risen.",
+    "## A colleague's work",
+    "The same report has a section on wages in shops. It comes from a study written last year by Emil Rask, who worked at Dahl until June. The report says, \"This section draws on earlier Dahl research.\" It doesn't mention Rask, who has complained.",
+    "## The last page",
+    "The report ends with this sentence: \"Tindle will open 40 stores next year, and its profit will rise by 15%.\" Tindle has announced the 40 stores. The 15% is Forsberg's own estimate, and the report doesn't say so. Dahl has 90 clients, and most of them are pension funds."
+   ],
+   "questions": [
+    {
+     "c": "Knowledge of the law",
+     "note": "ET-PF1",
+     "q": "To comply with the Standards, when may Forsberg sell her shares in Tindle?",
+     "choices": [
+      "On Thursday, because Dahl's rule allows it",
+      "After 10 days, because the stricter law applies to her",
+      "On Thursday, because she lives in Lunden"
+     ],
+     "answer": 1,
+     "why": [
+      "A firm's rule can't replace a stricter law that covers her.",
+      "She must follow the strictest of the rules that apply to her. She works in Marquesa and published there.",
+      "She is subject to the laws of both countries, wherever she lives."
+     ]
+    },
+    {
+     "c": "Checking outside models",
+     "note": "ET-AN1",
+     "q": "In relying on the model of food prices, did Forsberg comply with the Standards?",
+     "choices": [
+      "Yes, because both of the shares have risen",
+      "Yes, because the seller said that the model had been tested",
+      "No, because nobody at Dahl had checked it"
+     ],
+     "answer": 2,
+     "why": [
+      "A good result doesn't show that the advice had a sound basis.",
+      "The seller wants to sell. Its word isn't enough.",
+      "She needs a reasonable basis for her advice, so a model from outside has to be examined before it is used."
+     ]
+    },
+    {
+     "c": "Using a colleague's research",
+     "note": "ET-PF9",
+     "q": "By leaving out Rask's name, did Forsberg violate the standard related to misrepresentation?",
+     "choices": [
+      "No, because she credited the research to Dahl",
+      "Yes, because the writer must always be named",
+      "Yes, because Rask has left the firm"
+     ],
+     "answer": 0,
+     "why": [
+      "Research written for a firm may be used without naming the writer, as long as she doesn't claim it as her own.",
+      "That holds for work from outside the firm. This study was Dahl's.",
+      "The study still belongs to Dahl after he leaves."
+     ]
+    },
+    {
+     "c": "Fact and opinion",
+     "note": "ET-AN4",
+     "q": "What is the *main* problem with the last sentence of the report?",
+     "choices": [
+      "It mentions the new stores, which are already public",
+      "It presents an estimate as if it were a fact",
+      "It gives a forecast, which reports may not contain"
+     ],
+     "answer": 1,
+     "why": [
+      "Repeating public facts is fine.",
+      "The 40 stores are a fact, but the 15% is her opinion. Readers can't tell them apart.",
+      "Forecasts are allowed if they are clearly shown to be opinions."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-17",
+   "topic": "ethics",
+   "title": "A fair share for everyone",
+   "text": [
+    "Castor Bellweather, CFA, runs the client side of a small investment firm in Cape Town. An outside reviewer, Ngozi Lund, is spending a week with the firm. She has picked out four events to discuss with him.",
+    "## Votes",
+    "The firm holds shares in about 200 companies for its clients. Bellweather has told staff to vote with each company's management every time. \"Managers know best,\" he says. No one reads the proposals. Last month one company asked shareholders to approve a plan that would let its founder buy the company's best business at a low price. The firm voted in favor.",
+    "## A popular new issue",
+    "The firm asked for 60,000 shares in a new issue and was given 12,000. The issue suited both of the clients that wanted it. Exhibit 1 shows who had asked for what. The third account belongs to Bellweather himself.",
+    "[1]",
+    "## A change of mind",
+    "On Tuesday afternoon, the firm changed its advice on a shipping company from \"buy\" to \"sell.\" Bellweather telephoned the firm's five largest clients at once. The other 85 clients received the news by email on Wednesday evening. By then the price had fallen by 7%. Nothing in the firm's documents says that some clients hear news first.",
+    "## A favorite share",
+    "Thabo Sithole, a private client, is 58 and has a written policy that calls for low risk. On Friday he asked the firm to buy shares in a young games company, \"just for fun.\" The purchase would be 1% of his portfolio. The shares don't fit his policy. Sithole has been a client for 11 years, and he reads every report that the firm sends him."
+   ],
+   "tables": [
+    {
+     "title": "Requests for the new issue",
+     "head": [
+      "Account",
+      "Shares requested"
+     ],
+     "rows": [
+      [
+       "Harbor pension fund",
+       "30,000"
+      ],
+      [
+       "Teachers' trust",
+       "20,000"
+      ],
+      [
+       "C. Bellweather, personal account",
+       "10,000"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Proxy voting",
+     "note": "ET-CL5",
+     "q": "Does the firm's approach to voting comply with the Standards?",
+     "choices": [
+      "Yes, because the firm votes on every proposal",
+      "Yes, because managers know their companies best",
+      "No, because no one considers what is good for clients"
+     ],
+     "answer": 2,
+     "why": [
+      "Voting blindly isn't voting with care.",
+      "Managers' interests can differ from shareholders', as the founder's plan shows.",
+      "Votes belong to clients and must be used for their benefit. The firm could skip votes that aren't worth the cost, but it can't ignore what it votes for."
+     ]
+    },
+    {
+     "c": "Oversubscribed issues",
+     "note": "ET-CL7",
+     "q": "To comply with the Standards, the number of shares that the Harbor pension fund should have received is *closest* to:",
+     "choices": [
+      "6,000",
+      "7,200",
+      "12,000"
+     ],
+     "answer": 1,
+     "why": [
+      "This gives Bellweather a share too: 12,000 × 30,000 ÷ 60,000 = 6,000.",
+      "Staff step aside when an issue is short, so the two clients divide it in proportion: 12,000 × 30,000 ÷ 50,000 = 7,200.",
+      "This fills the largest request first and leaves the trust with nothing."
+     ]
+    },
+    {
+     "c": "Telling clients about new advice",
+     "note": "ET-CL6",
+     "q": "How did the firm's handling of the change in advice *most likely* break the Standards?",
+     "choices": [
+      "It let some clients act a day before the others",
+      "It used the telephone for some clients and email for others",
+      "It changed its advice without asking clients first"
+     ],
+     "answer": 0,
+     "why": [
+      "Clients needn't be treated equally, but they must be treated fairly. The other 85 could trade only after the price had fallen.",
+      "Different methods are fine if every client gets a fair chance to act.",
+      "Clients have to be told about new advice. They don't have to approve it."
+     ]
+    },
+    {
+     "c": "A small request from a client",
+     "note": "ET-CL10",
+     "q": "To comply with the Standards, the firm should *most likely*:",
+     "choices": [
+      "Refuse, because the shares don't fit Sithole's policy",
+      "Buy the shares at once, because he asked for them",
+      "Explain how the shares depart from his policy and buy them if he still agrees"
+     ],
+     "answer": 2,
+     "why": [
+      "At 1%, the purchase hardly changes the risk of the whole portfolio.",
+      "He needs to hear first that the shares don't fit his policy.",
+      "A small request may go ahead with his approval after that talk. A large one would call for a new policy statement."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-18",
+   "topic": "ethics",
+   "title": "The audit at Quillan Partners",
+   "text": [
+    "Quillan Partners manages money for families in Montreal. Its new compliance officer, Oriane Baptiste, is a CFA charterholder. In her first month she looks into four matters.",
+    "## Weekend work",
+    "Matthias Krol, CFA, an analyst, gives paid swimming lessons on Sunday mornings. He doesn't use Quillan's time, name or equipment. He has never told anyone at the firm, because nobody asked. Quillan has no policy on outside work.",
+    "## A hidden loss",
+    "Helene Sorensen, CFA, heads the trading team. She gives new traders training, reviews a sample of trades each week and reads every exception report. In April, a trader hid a loss by sending false confirmations from an address that looked like a bank's. The firm's systems hadn't picked up such a trick before. Sorensen found it in her weekly review 10 days later. She suspended the trader that afternoon and began an investigation.",
+    "## An introduction",
+    "Philippa Osterman, CFA, advises clients on investments. A tax lawyer pays her $500 for each client that she sends to him. Before she introduces anyone, she tells the client in writing about the payment and its amount. She hasn't mentioned the arrangement to Quillan. \"It's between me, the lawyer and the client,\" she says. Three clients have used the lawyer, and all of them are happy with his work.",
+    "## How people are paid",
+    "Quillan's owners want to change how portfolio managers are paid. Baptiste has been given three ideas to compare.",
+    "- Plan 1 pays a bonus on each quarter's return.",
+    "- Plan 2 pays a fixed salary.",
+    "- Plan 3 pays a bonus on returns over five years, measured against each client's own goals.",
+    "Quillan has 34 staff and looks after 410 families. The owners would like an answer before the summer."
+   ],
+   "questions": [
+    {
+     "c": "Outside work",
+     "note": "ET-EM1",
+     "q": "By giving swimming lessons, did Krol violate the standard related to loyalty to his employer?",
+     "choices": [
+      "No, because the work doesn't compete with Quillan",
+      "Yes, because all paid work needs an employer's consent",
+      "Yes, because he didn't report the payments"
+     ],
+     "answer": 0,
+     "why": [
+      "The lessons take nothing from Quillan: no clients, no working time and no use of its name.",
+      "Consent is needed for work that could compete or conflict with the employer's business.",
+      "The payments create no conflict with his duties, and Quillan has no rule that asks for a report."
+     ]
+    },
+    {
+     "c": "Duty to supervise",
+     "note": "ET-EM6",
+     "q": "With regard to the hidden loss, did Sorensen comply with the standard related to the duties of supervisors?",
+     "choices": [
+      "No, because a violation happened in her team",
+      "Yes, because her efforts to prevent and find violations were reasonable",
+      "No, because she took 10 days to find it"
+     ],
+     "answer": 1,
+     "why": [
+      "Supervisors aren't expected to prevent every violation.",
+      "She trained staff, checked trades and acted on the day that she found the problem.",
+      "The trick was new, and her own weekly check uncovered it."
+     ]
+    },
+    {
+     "c": "Referral fees",
+     "note": "ET-CI5",
+     "q": "Does Osterman's arrangement with the lawyer comply with the Standards?",
+     "choices": [
+      "Yes, because clients know about the payment and its amount",
+      "Yes, because the clients are happy with the lawyer",
+      "No, because Quillan doesn't know about it"
+     ],
+     "answer": 2,
+     "why": [
+      "That is only part of the duty.",
+      "A good result doesn't replace disclosure.",
+      "Referral fees must be disclosed to the employer as well as to clients and prospects."
+     ]
+    },
+    {
+     "c": "Pay and conflicts",
+     "note": "ET-CI2",
+     "q": "Which plan is *most likely* to create a conflict between managers and clients?",
+     "choices": [
+      "Plan 1",
+      "Plan 2",
+      "Plan 3"
+     ],
+     "answer": 0,
+     "why": [
+      "It rewards a good quarter, even if the risks taken to get it don't suit clients.",
+      "A fixed salary gives no reason to take risks that clients don't want.",
+      "It ties the reward to what clients need over a long period."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-19",
+   "topic": "ethics",
+   "title": "Four letters on a desk",
+   "text": [
+    "Desmond Achterop, CFA, is a partner at Wexcombe Advisers in Wellington. Last week he came back from two weeks of leave and found four letters on his desk.",
+    "## A new brochure",
+    "The first is from the printer. It holds a proof of a brochure for Wexcombe's stock strategy. A chart shows an average return of 11% a year over eight years. The strategy has been run with real money for three years. For the first five years, the chart uses results from a computer test on old prices. The brochure doesn't mention this. All of the figures were worked out correctly, and the real results were better than the tested ones.",
+    "## A court order",
+    "The second letter is from a court. It orders Wexcombe to hand over the account records of Leona Pike within 14 days. Pike left Wexcombe two years ago and is being sued by a former business partner. The firm's lawyer has confirmed that the order is valid and that the law requires Wexcombe to obey it.",
+    "## A trustee's request",
+    "Achterop manages a trust that pays for the schooling of three children. Their uncle, Barnaby Frost, is the trustee. He chose Wexcombe, and he signs its contract each year. Frost writes that his brother's hotel needs money. He asks Achterop to put a third of the trust into a loan to the hotel. The loan would pay less interest than safer bonds do.",
+    "## A thank-you",
+    "The last envelope came from a client whose portfolio did well last year. It holds two tickets to a rugby final, worth about $1,800, and a note: \"There's more where this came from!\" Achterop went to the match on Saturday with his son. It is now Thursday. He has been in the office since Monday and hasn't told his partners. Wexcombe was founded in 1998 and has offices in two cities."
+   ],
+   "questions": [
+    {
+     "c": "Simulated results",
+     "note": "ET-CL12",
+     "q": "Does the chart in the brochure comply with the Standards?",
+     "choices": [
+      "Yes, because all of the figures were worked out correctly",
+      "Yes, because the real results were better than the tested ones",
+      "No, because the simulated years aren't labeled"
+     ],
+     "answer": 2,
+     "why": [
+      "Correct sums can still mislead. Readers will think that clients earned these returns.",
+      "Readers still need to know which years are real.",
+      "Simulated results may be shown only if they are clearly labeled."
+     ]
+    },
+    {
+     "c": "Confidentiality and the law",
+     "note": "ET-CL13",
+     "q": "To comply with the Standards, how should Wexcombe respond to the court order?",
+     "choices": [
+      "It should hand over the records, because the law requires it",
+      "It should refuse unless Pike agrees",
+      "It may ignore the order, because Pike is no longer a client"
+     ],
+     "answer": 0,
+     "why": [
+      "Client information stays private unless the law requires its release, the client agrees or it concerns illegal activity.",
+      "Her consent would be another exception. It isn't needed when the law requires the records.",
+      "The duty to former clients is to protect their information. It gives no reason to disobey a court."
+     ]
+    },
+    {
+     "c": "Who is the client?",
+     "note": "ET-CL2",
+     "q": "With regard to Frost's request, Achterop should:",
+     "choices": [
+      "Make the loan, because Frost signs the contract",
+      "Decline, because he owes his duty to the children",
+      "Make a smaller loan as a compromise"
+     ],
+     "answer": 1,
+     "why": [
+      "Hiring the manager doesn't make Frost the client.",
+      "The trust exists for its beneficiaries. The loan would pay them less for more risk and help the trustee's family.",
+      "A smaller loan would still put someone else ahead of the children."
+     ]
+    },
+    {
+     "c": "Gifts from clients",
+     "note": "ET-PF5",
+     "q": "In accepting the tickets, did Achterop comply with the Standards?",
+     "choices": [
+      "Yes, because the gift rewarded last year's work",
+      "Yes, because gifts from clients can't affect his judgment",
+      "No, because he hasn't told his firm about them"
+     ],
+     "answer": 2,
+     "why": [
+      "The note hints at more to come, which could lead him to favor this client.",
+      "They can. He might give this client better treatment than others.",
+      "A gift from a client is like extra pay. He should have told his partners before the match, or at least straight after it."
+     ]
+    }
+   ]
   }
  ]
 }

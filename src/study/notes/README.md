@@ -18,7 +18,7 @@ The pages at `/study/notes/` are made from these files by `python3 tools/build_s
 - OpenStax is not used: its terms bar feeding the book to AI tools without permission.
 - Nothing about what appeared on an actual exam, ever.
 
-**Where things stand**: all ten topics have notes, flashcards and item sets (160 practice sets and two mock exams of 22). Every confirmed or
+**Where things stand**: all ten topics have notes, flashcards and item sets (168 practice sets and two mock exams of 22). Every confirmed or
 derived note now has at least one question. The nine notes still
 flagged were searched twice without a second source, and are left out for good. On December 23, 2026 every question was worked again
 and every story was rewritten at close to exam length. Topics, weights and format follow the 2027 outline (first exam window May 2027).

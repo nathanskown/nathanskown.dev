@@ -1892,6 +1892,501 @@
      ]
     }
    ]
+  },
+  {
+   "id": "fsa-16",
+   "topic": "fsa",
+   "title": "Vantry takes control of Osmund",
+   "text": [
+    "Vantry Group makes kitchen appliances and reports under US GAAP. Piers Aldana, an equity analyst, is checking how it has accounted for Osmund Motors, a private company that supplies its electric motors.",
+    "## The first stake",
+    "On January 1 of last year, Vantry bought 25% of Osmund's voting shares for $84 million and gained significant influence. On that date, Osmund's factory was worth $80 million more than its book value and had 10 years of life left. All other book values were fair. Last year Osmund earned $48 million and paid dividends of $16 million. The two companies didn't trade with each other last year, because the first motors were delivered this spring.",
+    "## Taking control",
+    "On January 1 of this year, Vantry bought another 55% of the shares. Exhibit 1 shows the figures on that date.",
+    "[1]",
+    "The extra payment is a promise. Vantry will pay Osmund's former owners more if sales reach a target within three years. It is recorded as a liability. By the end of this year, Osmund's sales were ahead of plan, and the fair value of the promise had risen to $32 million.",
+    "## Two years on",
+    "Aldana also wants to test a gloomy case. In it, demand for appliances falls sharply in two years' time. Osmund is a reporting unit of its own. Its carrying amount, including goodwill, would be $610 million, and its fair value would be $450 million. No goodwill would have been written off before then. Osmund has 1,300 staff and two factories, and Vantry's shares have risen by 9% since the deal."
+   ],
+   "tables": [
+    {
+     "title": "Osmund on the date of control, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Cash paid for the 55%",
+       "340"
+      ],
+      [
+       "Fair value of the extra payment",
+       "20"
+      ],
+      [
+       "Fair value of the first 25% stake",
+       "120"
+      ],
+      [
+       "Fair value of the noncontrolling interest",
+       "110"
+      ],
+      [
+       "Fair value of identifiable net assets",
+       "450"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Equity method carrying amount",
+     "note": "FSA-IC2",
+     "q": "At the end of last year, the carrying amount of Vantry's 25% stake was *closest* to:",
+     "choices": [
+      "$90 million",
+      "$92 million",
+      "$94 million"
+     ],
+     "answer": 0,
+     "why": [
+      "Extra depreciation is 0.25 × 80 ÷ 10 = $2 million. The carrying amount is 84 + 0.25 × 48 − 2 − 0.25 × 16 = $90 million.",
+      "This leaves out the extra depreciation on the factory: 84 + 0.25 × 48 − 0.25 × 16 = $92 million.",
+      "This forgets that dividends reduce the investment: 84 + 0.25 × 48 − 2 = $94 million."
+     ]
+    },
+    {
+     "c": "Goodwill at acquisition",
+     "note": "FSA-IC10",
+     "q": "The goodwill that Vantry should record on taking control is *closest* to:",
+     "choices": [
+      "$20 million",
+      "$120 million",
+      "$140 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the first stake: 340 + 20 + 110 − 450 = $20 million.",
+      "This leaves out the promised payment: 340 + 120 + 110 − 450 = $120 million. It is part of the price.",
+      "340 + 20 + 120 + 110 − 450 = $140 million. The first stake counts at fair value, not at its carrying amount."
+     ]
+    },
+    {
+     "c": "Contingent consideration",
+     "note": "FSA-IC15",
+     "q": "This year's change in the value of the promised payment should *most likely*:",
+     "choices": [
+      "Raise the goodwill on the deal by $12 million",
+      "Have no effect until the payment is made",
+      "Reduce this year's profit by $12 million"
+     ],
+     "answer": 2,
+     "why": [
+      "Goodwill is set on the date of the deal. A later rise in sales doesn't change it.",
+      "A liability of this kind is brought up to fair value each period.",
+      "The liability rises by 32 − 20 = $12 million, and later changes in it go through profit or loss."
+     ]
+    },
+    {
+     "c": "Goodwill impairment, US GAAP",
+     "note": "FSA-IC13",
+     "q": "In Aldana's gloomy case, the goodwill impairment loss would be *closest* to:",
+     "choices": [
+      "$112 million",
+      "$140 million",
+      "$160 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This counts only Vantry's 80% of the goodwill: 0.80 × 140 = $112 million. The whole amount is on the balance sheet.",
+      "Fair value falls short by 610 − 450 = $160 million, but the loss can't be more than the unit's goodwill of $140 million.",
+      "This is the full shortfall: 610 − 450 = $160 million. US GAAP limits the loss to the goodwill."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-17",
+   "topic": "fsa",
+   "title": "Farewell to Averna",
+   "text": [
+    "Lockridge Foods is based in Chicago and reports in dollars. For six years it has owned all of Averna, a snack maker in a country whose currency is the lira. Averna borrows, buys and sells in lira, and its managers set its prices. The lira is its functional currency.",
+    "Marisol Chen, an analyst, wants to understand this year's report. It was a year in which the lira rose strongly against the dollar.",
+    "## Averna's year",
+    "[1]",
+    "At the start of the year, Lockridge's equity included a cumulative translation loss of $15 million from Averna. Averna's results are translated at the average rate, and its dividend at the rate on the day it was declared.",
+    "## The sale",
+    "On the last day of the year, Lockridge sold Averna to a rival for $280 million in cash. Chen wants to work out the gain for herself, before tax and before the fees of the bank that arranged the sale.",
+    "## A question about ratios",
+    "Chen's assistant, Dov Lindahl, has worked out several of Averna's ratios twice: from the lira accounts, and from the same accounts translated into dollars. Most of them match. He asks which of them shouldn't.",
+    "## The rest of the group",
+    "The chief executive's letter says that sales of the other businesses \"grew by an excellent 12.5%.\" Those sales were $800 million last year and $900 million this year. The notes add two facts. A bakery bought in March contributed $40 million this year, and changes in exchange rates added $28 million. Lockridge has 6,200 staff and has raised its dividend every year since 2011."
+   ],
+   "tables": [
+    {
+     "title": "Averna's net assets and exchange rates",
+     "head": [
+      "Item",
+      "Lira, millions",
+      "Dollars per lira"
+     ],
+     "rows": [
+      [
+       "Net assets at the start of the year",
+       "400",
+       "0.50"
+      ],
+      [
+       "Profit for the year",
+       "60",
+       "0.54"
+      ],
+      [
+       "Dividend declared",
+       "20",
+       "0.55"
+      ],
+      [
+       "Net assets at the end of the year",
+       "440",
+       "0.60"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Current rate method",
+     "note": "FSA-MN3",
+     "q": "The translation gain on Averna for this year alone is *closest* to:",
+     "choices": [
+      "$40.0 million",
+      "$42.6 million",
+      "$44.0 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This applies the change in the rate only to opening net assets: 400 × (0.60 − 0.50) = $40.0 million.",
+      "Closing net assets are 440 × 0.60 = $264.0 million. Translated piece by piece, they'd be 400 × 0.50 + 60 × 0.54 − 20 × 0.55 = $221.4 million. The gap is 264.0 − 221.4 = $42.6 million.",
+      "This applies the whole change to closing net assets: 440 × (0.60 − 0.50) = $44.0 million. Part of them was earned during the year, at higher rates."
+     ]
+    },
+    {
+     "c": "Disposal of a foreign operation",
+     "note": "FSA-MN11",
+     "q": "Including the translation gains and losses held in equity, the gain that Lockridge should report in profit on the sale is *closest* to:",
+     "choices": [
+      "$1.0 million",
+      "$16.0 million",
+      "$43.6 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This uses only the translation loss from the start of the year: 280 − 264 − 15 = $1.0 million.",
+      "This leaves the translation result in equity: 280 − 264 = $16.0 million.",
+      "The sale brings 280 − 264 = $16.0 million more than net assets. The translation balance, −15 + 42.6 = $27.6 million, moves from equity to profit too: 16.0 + 27.6 = $43.6 million."
+     ]
+    },
+    {
+     "c": "Ratios after translation",
+     "note": "FSA-MN7",
+     "q": "Which of Averna's ratios will *most likely* be lower in dollars than in lira?",
+     "choices": [
+      "Sales divided by closing total assets",
+      "Net profit margin",
+      "Debt divided by equity"
+     ],
+     "answer": 0,
+     "why": [
+      "Sales use the average rate and assets use the closing rate. The lira rose, so assets are translated at the higher rate and the ratio falls.",
+      "Profit and sales both use the average rate, so the ratio doesn't change.",
+      "Debt and total equity both reflect the closing rate, so the ratio doesn't change."
+     ]
+    },
+    {
+     "c": "Organic growth",
+     "note": "FSA-MN12",
+     "q": "Organic growth in the sales of the other businesses was *closest* to:",
+     "choices": [
+      "4.0%",
+      "9.0%",
+      "12.5%"
+     ],
+     "answer": 0,
+     "why": [
+      "(900 − 40 − 28) ÷ 800 − 1 = 4.0%. Most of the growth came from the bakery and from exchange rates.",
+      "This takes out exchange rates but not the bakery: (900 − 28) ÷ 800 − 1 = 9.0%.",
+      "This is the growth in the letter: 900 ÷ 800 − 1 = 12.5%."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-18",
+   "topic": "fsa",
+   "title": "Restating Aldermoor's pension",
+   "text": [
+    "Aldermoor Paper reports under US GAAP. It wants to borrow from a German bank whose other borrowers in the industry report under IFRS. Jutta Reinholt, a credit analyst at the bank, is restating Aldermoor's pension figures so that she can compare them fairly.",
+    "## The plan",
+    "Exhibit 1 shows the plan's year. The discount rate is 5.0%, and it applies to opening balances. The expected return on assets is 6.0%. There was no past service cost, and there is no amortization of earlier gains or losses.",
+    "[1]",
+    "## The draft accounts",
+    "Reinholt has a draft of Aldermoor's income statement, which hasn't been audited yet. It shows operating profit of $210 million. A note says that the whole of the year's pension cost in net income, $34 million, was charged to operating expenses. Reinholt thinks that this breaks the US GAAP rules on where pension cost is shown.",
+    "## A new assumption",
+    "Aldermoor's finance chief mentions that yields on good corporate bonds have risen. Next year the company will raise its discount rate to 5.5%. The expected return on assets will stay at 6.0%. He tells Reinholt that this is \"only a change of assumption, so it can't change how well the plan is funded.\"",
+    "Aldermoor runs three mills, and the oldest dates from 1921. The plan pays pensions to 2,700 former workers. New staff have joined a different plan since 2016, and its cost isn't part of these figures. The bank's credit committee will decide on the loan in March."
+   ],
+   "tables": [
+    {
+     "title": "Aldermoor pension plan, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Obligation at the start of the year",
+       "800"
+      ],
+      [
+       "Plan assets at the start of the year",
+       "700"
+      ],
+      [
+       "Service cost",
+       "36"
+      ],
+      [
+       "Actuarial loss on the obligation",
+       "20"
+      ],
+      [
+       "Actual return on assets",
+       "28"
+      ],
+      [
+       "Contributions",
+       "45"
+      ],
+      [
+       "Benefits paid",
+       "50"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Remeasurements under IFRS",
+     "note": "FSA-EC5",
+     "q": "Under IFRS, the loss that would go to other comprehensive income for the year is *closest* to:",
+     "choices": [
+      "$13 million",
+      "$20 million",
+      "$27 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This has the sign of the return wrong: 20 − (0.05 × 700 − 28) = $13 million. The assets earned less than the discount rate, which adds to the loss.",
+      "This leaves out the return on assets. It fell short of the 5.0% already counted in net interest.",
+      "The assets earned 28 − 0.05 × 700 = −$7 million against the discount rate. Added to the actuarial loss, that is 20 + 7 = $27 million."
+     ]
+    },
+    {
+     "c": "Comparing US GAAP and IFRS",
+     "note": "FSA-EC6",
+     "q": "Compared with IFRS, the pension cost in Aldermoor's net income under US GAAP is:",
+     "choices": [
+      "$7 million lower, because the expected return is above the discount rate",
+      "$7 million higher, because US GAAP counts interest on the whole obligation",
+      "The same, because the total cost of the plan is the same"
+     ],
+     "answer": 0,
+     "why": [
+      "US GAAP: 36 + 0.05 × 800 − 0.06 × 700 = $34 million. IFRS: 36 + 0.05 × (800 − 700) = $41 million. US GAAP takes credit for a 6.0% return, IFRS for only 5.0%.",
+      "It does, but it also takes off an expected return on all of the assets.",
+      "The total is the same, but the split between net income and other comprehensive income isn't."
+     ]
+    },
+    {
+     "c": "A higher discount rate",
+     "note": "FSA-EC9",
+     "q": "The change in the discount rate will *most likely*:",
+     "choices": [
+      "Raise the plan's deficit, because interest cost will be higher",
+      "Leave the plan's deficit unchanged, as the finance chief says",
+      "Reduce the plan's deficit, because the obligation will be smaller"
+     ],
+     "answer": 2,
+     "why": [
+      "A higher rate shrinks the obligation at once. Interest is charged on a smaller amount.",
+      "That would be true of a change in the expected return. The discount rate sets the size of the obligation.",
+      "Future payments are worth less today at a higher rate, and the plan's assets don't change with it."
+     ]
+    },
+    {
+     "c": "Presenting pension cost",
+     "note": "FSA-EC8",
+     "q": "If Reinholt is right about the draft, the corrected operating profit under US GAAP is *closest* to:",
+     "choices": [
+      "$174 million",
+      "$208 million",
+      "$244 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This takes off service cost a second time: 210 − 36 = $174 million. The $34 million is already in expenses.",
+      "Only service cost belongs in operating profit: 210 + 34 − 36 = $208 million. Interest and the expected return go below it.",
+      "This takes out the whole pension cost: 210 + 34 = $244 million. Service cost has to stay in."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-19",
+   "topic": "fsa",
+   "title": "What lifted Thornbury's return?",
+   "text": [
+    "Thornbury Tools makes drills and saws. Its return on equity rose from 19.4% last year to 24.0% this year, and the chief executive calls this \"proof that the business is getting better.\" Ingrid Solberg, who runs a small fund, isn't convinced.",
+    "## Taking the return apart",
+    "[1]",
+    "Solberg notices that three of the five ratios haven't moved. During the year, Thornbury borrowed money and used it to buy back some of its own shares.",
+    "## The pension plan",
+    "Thornbury's operating profit this year was $150 million, on sales of $1,500 million. The company charges its whole pension cost to operating expenses. That cost has three parts: service cost of $9 million, interest cost of $12 million, and a return on plan assets that reduces the cost by $8 million. Solberg wants an operating margin that she can compare with companies that have no such plan. She treats the plan's interest and the return on its assets as financing.",
+    "## Is the profit backed by cash?",
+    "Finally, Solberg looks at the cash flow statement.",
+    "[2]",
+    "She uses the cash flow accruals ratio that includes investing cash flow. The average for the industry is 6%. Thornbury's sales team was given a new bonus plan in the spring, and customers now have 90 days to pay instead of 45. The company has also built a second warehouse, which opened in October. Solberg's fund owns shares in 26 companies and has never owned Thornbury's."
+   ],
+   "tables": [
+    {
+     "title": "Thornbury's five ratios",
+     "head": [
+      "Ratio",
+      "Last year",
+      "This year"
+     ],
+     "rows": [
+      [
+       "Net income ÷ profit before tax",
+       "0.80",
+       "0.80"
+      ],
+      [
+       "Profit before tax ÷ operating profit",
+       "0.90",
+       "0.80"
+      ],
+      [
+       "Operating margin",
+       "10.0%",
+       "10.0%"
+      ],
+      [
+       "Sales ÷ average assets",
+       "1.5",
+       "1.5"
+      ],
+      [
+       "Average assets ÷ average equity",
+       "1.8",
+       "2.5"
+      ]
+     ]
+    },
+    {
+     "title": "Thornbury, this year, $ millions",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "96"
+      ],
+      [
+       "Cash flow from operations",
+       "60"
+      ],
+      [
+       "Cash flow from investing",
+       "−110"
+      ],
+      [
+       "Average net operating assets",
+       "730"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Five-part DuPont",
+     "note": "FSA-IN1",
+     "q": "If leverage had stayed at last year's level and the other four ratios were as reported this year, this year's return on equity would have been *closest* to:",
+     "choices": [
+      "17.3%",
+      "19.4%",
+      "24.0%"
+     ],
+     "answer": 0,
+     "why": [
+      "0.80 × 0.80 × 0.10 × 1.5 × 1.8 = 17.3%. Without the extra leverage, the return would have fallen.",
+      "This is last year's return: 0.80 × 0.90 × 0.10 × 1.5 × 1.8 = 19.4%. It misses the change in the interest burden.",
+      "This is the reported return: 0.80 × 0.80 × 0.10 × 1.5 × 2.5 = 24.0%."
+     ]
+    },
+    {
+     "c": "Reading DuPont",
+     "note": "FSA-IN2",
+     "q": "The change in the second ratio in Exhibit 1 *most likely* shows that:",
+     "choices": [
+      "Thornbury pays a higher rate of tax than last year",
+      "Interest takes a larger share of operating profit",
+      "Thornbury sells its tools at lower prices"
+     ],
+     "answer": 1,
+     "why": [
+      "Tax is in the first ratio, which hasn't changed.",
+      "It keeps 80% of its operating profit after interest, down from 90%. That is the cost of the extra borrowing.",
+      "Lower prices would show up in the operating margin, which hasn't changed."
+     ]
+    },
+    {
+     "c": "Pension adjustments",
+     "note": "FSA-IN4",
+     "q": "Solberg's adjusted operating margin for this year is *closest* to:",
+     "choices": [
+      "10.0%",
+      "10.3%",
+      "10.9%"
+     ],
+     "answer": 1,
+     "why": [
+      "This makes no adjustment: 150 ÷ 1,500 = 10.0%.",
+      "Service cost stays in, while interest and the return on assets come out: (150 + 12 − 8) ÷ 1,500 = 10.3%.",
+      "This takes out service cost too: (150 + 9 + 12 − 8) ÷ 1,500 = 10.9%. Staff earn that as they work, so it is an operating cost."
+     ]
+    },
+    {
+     "c": "Cash flow accruals ratio",
+     "note": "FSA-QR3",
+     "q": "Thornbury's accruals ratio, and what it suggests about its profit, are *closest* to:",
+     "choices": [
+      "−10.1%, so profit is well backed by cash",
+      "4.9%, so profit is of about average quality",
+      "20.0%, so profit is less likely to last"
+     ],
+     "answer": 2,
+     "why": [
+      "This has the sign of investing cash flow wrong: (96 − 60 − 110) ÷ 730 = −10.1%.",
+      "This leaves out investing cash flow: (96 − 60) ÷ 730 = 4.9%. Solberg's ratio includes it.",
+      "(96 − 60 + 110) ÷ 730 = 20.0%, far above the industry's 6%. Profits that rest on accruals tend to fade faster."
+     ]
+    }
+   ]
   }
  ]
 }
