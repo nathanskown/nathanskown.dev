@@ -1,5 +1,5 @@
-/* Dingers: the places a career happens away from the diamond. Nine small film sets, built in code the first time a scene
-   asks for one: a bedroom, a living room on draft night, the draft stage, a night bus, the manager's office, a clubhouse,
+/* Dingers: the places a career happens away from the diamond. Ten small film sets, built in code the first time a scene
+   asks for one: a bedroom, a living room on draft night, the front yard on day three, the draft stage, a night bus, the manager's office, a clubhouse,
    the tunnel up to the field, a press room and the Hall. Pictures only: nothing here touches a pitch, a result or a save.
    While a set is up the ballpark isn't drawn at all, so these scenes cost less than the field does.
    A set is asked for with stage.shot("set", { set, cam, act, ... }) and stands around your player, who is at [0,0,0]
@@ -92,7 +92,7 @@
     },
     living(S, o) { // draft night at home: everybody watching one screen
       room(S, 22, 9.5, -6, 15, [0.24, 0.19, 0.13], [0.1, 0.06, 0.035], [0.3, 0.27, 0.22]);
-      S.box("matte", 0, 0.03, 3, 12, 0.06, 8, shade(S.A, 0.32)); S.box("matte", 0, 0.05, 3, 10.8, 0.06, 6.8, [0.32, 0.27, 0.2]); // rug
+      S.box("matte", 0, 0.0, 3, 12, 0.08, 8, shade(S.A, 0.32)); S.box("matte", 0, 0.06, 3, 10.8, 0.12, 6.8, [0.32, 0.27, 0.2]); // rug
       S.box("matte", 0, 0.95, -0.7, 9.4, 1.1, 2.9, [0.1, 0.13, 0.17]); S.box("matte", 0, 2.25, -1.95, 9.4, 2.4, 0.8, [0.12, 0.155, 0.2]); for (const s of [-1, 1]) { S.box("matte", s * 4.6, 1.45, -0.7, 0.8, 1.9, 2.9, [0.12, 0.155, 0.2]); S.box("matte", s * 2.6, 1.62, -0.6, 3.3, 0.35, 2.4, [0.14, 0.18, 0.23]); S.box("matte", s * 3.4, 2.4, -1.35, 1.4, 1.4, 0.4, s > 0 ? S.B : S.A, s * 0.2); }
       S.box("gloss", 0, 1.5, 4.7, 5.6, 0.18, 2.2, OAK); for (const x of [-2.5, 2.5]) for (const z of [3.9, 5.5]) S.box("matte", x, 0.7, z, 0.2, 1.5, 0.2, OAK);
       for (const [x, z, c] of [[-1.6, 4.6, [0.5, 0.36, 0.13]], [-0.4, 5, [0.3, 0.42, 0.12]], [0.8, 4.4, [0.5, 0.1, 0.06]], [1.9, 4.9, [0.55, 0.5, 0.4]]]) { S.turned("gloss", x, 1.6, z, [[0.18, 0], [0.42, 0.26], [0.4, 0.27]], WHITE, 18); S.ball("matte", x, 1.82, z, 0.36, c, [1, 0.25, 1]); } // four kinds of dip
@@ -101,6 +101,27 @@
       S.sign(0, 7.7, -5.85, 7, 1.15, 512, (g, W, H) => { g.fillStyle = css(S.A); g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W - 24, H / 2); g.lineTo(W, H); g.lineTo(0, H); g.lineTo(24, H / 2); g.fill(); words(g, `GO ${String(o.first || "").toUpperCase()}!`, W / 2, H / 2 + 4, 64, "#fff", W * 0.8); }, { cut: true });
       S.lamps.push([[7.2, 5.6, -3.6], [1, 0.7, 0.4], 0.14, 7]);
       return { col: [1.5, 1.1, 0.68], dir: [-0.6, -0.68, 0.2], col2: [0.75, 0.95, 1.5], dir2: [0.05, -0.12, -1], sky: [0.22, 0.2, 0.2], gnd: [0.12, 0.08, 0.05] };
+    },
+    yard(S, o) { // day three of the draft: no party, a lawn to finish and a phone in your pocket
+      S.sign(-40, 26, -58, 380, 66, 512, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#6fa6d8"); q.addColorStop(0.6, "#bcd6e6"); q.addColorStop(1, "#f3dfbd"); g.fillStyle = q; g.fillRect(0, 0, W, H);
+        for (const [x, y, w] of [[90, 34, 60], [250, 22, 90], [410, 44, 70]]) for (let k = 0; k < 7; k++) { g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.ellipse(x + (k - 3) * w * 0.16, y + Math.sin(k * 2.1) * 3, w * 0.2, 7 - Math.abs(k - 3), 0, 0, 7); g.fill(); } }, { glow: 0.85 });
+      const rnd = ((n) => () => ((n = (n * 16807) % 2147483647) / 2147483647))(77), CUT = [0.05, 0.105, 0.022], LONG = [0.034, 0.074, 0.016];
+      S.box("soft", 0, -0.1, -8, 120, 0.2, 80, LONG);
+      for (let k = 0; k < 7; k++) S.box("soft", 10.6 - k * 1.6, 0.01, 0, 1.6, 0.06, 34, shade(CUT, k % 2 ? 1.18 : 0.94)); // the half that's done, in stripes
+      for (let i = 0; i < 520; i++) { const x = -0.75 - rnd() * 13, z = -9 + rnd() * 17, h = 0.16 + rnd() * 0.26; if (Math.hypot(x, z) > 0.9) S.post("soft", x, 0, z, 0.05 + rnd() * 0.05, 0.004, h, shade(LONG, 0.8 + rnd() * 0.75), 4); } // and the half that isn't
+      S.box("matte", 3.4, 0.03, -4.5, 3.6, 0.1, 26, [0.27, 0.26, 0.24]); // the front walk
+      const SIDING = [0.3, 0.36, 0.4], TRIM = [0.6, 0.6, 0.57]; S.box("matte", 1, 5.4, -20, 30, 10.8, 5, SIDING); for (let k = 0; k < 11; k++) S.box("matte", 1, 0.9 + k * 0.92, -17.48, 30, 0.05, 0.05, shade(SIDING, 0.62));
+      for (let k = 0; k < 12; k++) S.box("matte", 1, 10.9 + k * 0.5, -20, 32 - k * 0.12, 0.54, 7.6 - k * 0.62, shade([0.06, 0.055, 0.065], k % 2 ? 1.25 : 1)); // shingles, course on course
+      S.box("matte", 3.4, 0.4, -15.6, 11, 0.8, 4, [0.3, 0.29, 0.27]); S.box("matte", 3.4, 8, -15.4, 11.8, 0.4, 4.6, TRIM); for (const x of [-1.8, 1.4, 5.4, 8.6]) S.box("matte", x, 4.4, -13.7, 0.42, 7.2, 0.42, TRIM); // porch
+      S.box("gloss", 3.4, 4, -17.4, 2.6, 6.4, 0.14, S.A); S.ball("gloss", 4.4, 3.8, -17.25, 0.12, BRASS);
+      for (const x of [-9.5, -4.8, 11.6]) { S.box("matte", x, 5.2, -17.45, 3.3, 4.1, 0.16, TRIM); S.sign(x, 5.2, -17.33, 2.8, 3.6, 128, (g, W, H) => { const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, "#7f9fb8"); q.addColorStop(0.5, "#33485c"); q.addColorStop(1, "#22303e"); g.fillStyle = q; g.fillRect(0, 0, W, H); g.fillStyle = "#dcdcd4"; g.fillRect(W / 2 - 3, 0, 6, H); g.fillRect(0, H / 2 - 3, W, 6); }); }
+      for (let i = 0; i < 9; i++) S.ball("matte", -12 + i * 1.35, 0.8, -16.4, 1.05, shade([0.045, 0.12, 0.035], 0.8 + rnd() * 0.5), [1, 0.9, 0.8]); // hedge
+      for (let i = 0; i < 34; i++) { const x = -26 + i * 0.72; if (x < -1) { S.box("matte", x, 1.45, -9.6, 0.42, 2.7, 0.09, TRIM); S.box("matte", x, 2.88, -9.6, 0.24, 0.22, 0.09, TRIM); } } for (const y of [0.9, 2.1]) S.box("matte", -14, y, -9.68, 25, 0.2, 0.09, shade(TRIM, 0.85));
+      S.post("matte", -11, 0, -13, 0.75, 0.5, 9, [0.14, 0.09, 0.055]); for (const [x, y, z, r] of [[-11, 11, -13, 3.6], [-13.4, 9.4, -12.4, 2.6], [-8.6, 9.8, -13.4, 2.7], [-11.6, 13.4, -13.6, 2.6]]) S.ball("matte", x, y, z, r, shade([0.05, 0.135, 0.03], 0.8 + rnd() * 0.5), [1, 0.82, 1]);
+      for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 2.2 + (i % 5) * 0.55; S.ball("matte", -11.2 + Math.cos(a) * r, 10.4 + ((i * 37) % 40) / 10, -13 + Math.sin(a) * r * 0.8, 1 + (i % 3) * 0.25, shade([0.04, 0.105, 0.026], 0.7 + rnd() * 0.7), [1, 0.8, 1]); }
+      S.box("gloss", -2.5, 0.72, 0.9, 1.75, 0.42, 2.1, S.B); S.box("gloss", -2.5, 1.12, 0.9, 0.85, 0.42, 0.9, DARK); S.post("gloss", -2.5, 1.33, 0.9, 0.3, 0.26, 0.14, STEEL); for (const x of [-3.45, -1.55]) for (const z of [0.1, 1.75]) S.ball("matte", x, 0.4, z, 0.4, DARK, [0.32, 1, 1]); // the mower, left where it stopped
+      for (const s of [-1, 1]) for (let k = 0; k < 72; k++) S.ball("gloss", -2.5 + s * 0.7, 0.95 + k * 0.0317, -0.2 - k * 0.0232, 0.062, STEEL); S.box("matte", -2.5, 3.2, -1.85, 1.6, 0.13, 0.13, DARK);
+      return { col: [2.35, 1.9, 1.3], dir: [-0.52, -0.62, -0.42], col2: [0.42, 0.52, 0.72], dir2: [0.6, -0.4, 0.5], sky: [0.3, 0.36, 0.46], gnd: [0.09, 0.11, 0.05], fog: [0.34, 0.4, 0.46], fogD: 0.0004 };
     },
     draft(S, o) { // the draft stage: your name on the wall
       S.box("gloss", 0, -0.35, 0, 44, 0.7, 17, [0.018, 0.02, 0.03]); S.box("soft", 0, -1.6, 20, 80, 0.2, 40, [0.008, 0.009, 0.014]); S.box("glow", 0, -0.12, 8.55, 44, 0.09, 0.05, shade(S.B, 1.6));
@@ -225,6 +246,8 @@
   const POSES = {
     stand, sit: (t, k = 0) => sit(t, 1.72, k),
     phone: (t) => ({ ...sit(t, 1.72), lean: 0.12, tHand: [-0.6, 4.0, 0.5], head: 0.12 + 0.05 * Math.sin(t * 0.8), nod: 0.05 + 0.04 * Math.sin(t * 1.3), smile: 0.18 + 0.12 * sm((t - 1.5) / 1.5), brow: 0.35 }), // the phone at the ear
+    ring: (t) => ({ ...stand(t), tHand: [-0.56, 5.28, 0.42], gHand: [0.98, 2.9, 0.25], head: 0.12 + 0.05 * Math.sin(t * 0.8), nod: 0.04 * Math.sin(t * 1.3), smile: 0.18 + 0.12 * sm((t - 1.5) / 1.5), brow: 0.35 }), // on his feet, the phone at his ear
+    text: (t) => ({ ...stand(t), gHand: [0.13, 3.85, 1.2], tHand: [-0.19, 3.85, 1.2], nod: 0.36, smile: 0.35 * sm((t - 1.2) / 0.8), brow: 0.2 }),
     read: (t) => ({ ...sit(t, 1.72), lean: 0.3, gHand: [0.12, 2.95, 1.35], tHand: [-0.2, 2.95, 1.35], nod: 0.42, smile: 0.3 }),
     watch: (t) => ({ ...sit(t, 1.72), lean: 0.42, gHand: [0.16, 2.75, 1.65], tHand: [-0.16, 2.75, 1.65], nod: -0.06, brow: 0.6, smile: 0 }), // hands clasped, leaning in
     window: (t) => ({ ...sit(t, 1.72), lean: 0.06, head: 0.5 + 0.06 * Math.sin(t * 0.3), nod: -0.02, smile: 0.12 }),
@@ -241,6 +264,7 @@
   const CAMS = {
     bedroom: { wide: [[7.2, 5.4, 10], [5.8, 4.7, 8.2], [-0.4, 3.4, -1.4], 40], face: [[2.6, 4.9, 6.2], [2.1, 4.75, 5.2], [0, 4.25, 0.1], 30], window: [[4.6, 5.4, 8], [3.6, 5.1, 7.4], [-2, 4.2, -2.4], 40] },
     living: { wide: [[-7.4, 6, 11], [-5.4, 5.2, 9.4], [0, 3.2, -0.4], 42], face: [[-2.6, 4.8, 6.2], [-2, 4.7, 5.4], [0, 4.2, 0.2], 32] },
+    yard: { wide: [[6.6, 5, 11.4], [5.2, 4.8, 9.8], [-0.7, 3.6, -1], 42], face: [[2.5, 5, 6.6], [2, 4.9, 5.8], [0, 4.65, 0.1], 34] },
     draft: { wide: [[-9, 3, 23], [-4, 4, 19.5], [0, 5.6, -3], 42], face: [[-3.4, 5.2, 8.4], [-2.4, 5.1, 7.4], [0, 4.9, 0], 32] },
     bus: { wide: [[3.6, 5.2, 7.6], [3.1, 4.9, 6.6], [0.5, 3.5, -1.8], 46], face: [[3, 4.9, 4.7], [2.6, 4.75, 4.3], [0.1, 4.15, 0.1], 32] },
     office: { wide: [[-6.6, 5.6, 7], [-5.4, 5.2, 5.6], [0.4, 3.6, -2.8], 42], face: [[-1.6, 4.9, -6.4], [-1.1, 4.8, -5.6], [0.1, 3.95, 0], 34], boss: [[-2.4, 5, 3.6], [-1.9, 4.8, 2.8], [0, 3.95, -5.2], 32] },
@@ -288,9 +312,9 @@
       const shop = Shop(this, { name: s.name1, num: s.num, club: s.club, kick: s.kick, first: s.first, dawn: s.dawn, clock: s.clock, mlb: s.mlb, champ: s.champ, bare: s.bare, stand: s.stand || (s.act && !["sit", "listen", "watch"].includes(s.act)), lines: s.lines });
       const mood = SETS[s.set](shop, shop.o); shop.finish();
       const extras = (EXTRAS[s.extra || (s.set === "office" && s.cam === "face" ? "" : NEXT[s.set])] || []).slice(0, (this.runners || []).length), cast = [this.batter, ...extras.map((e, i) => this.runners[i])];
-      let cell = null; if (s.act === "phone" || s.act === "read") { cell = { mesh: this.m.cube, mat: { col: s.act === "read" ? [0.9, 1.05, 1.3] : [0.02, 0.02, 0.025], unlit: s.act === "read", spec: 0.7, shin: 60 }, model: M.ident(), nm: null, shadow: false }; shop.items.push(cell); }
+      let cell = null; if (["phone", "ring", "read", "text"].includes(s.act)) { const lit = s.act === "read" || s.act === "text"; cell = { mesh: this.m.cube, mat: { col: lit ? [0.9, 1.05, 1.3] : [0.02, 0.02, 0.025], unlit: lit, spec: 0.7, shin: 60 }, model: M.ident(), nm: null, shadow: false }; shop.items.push(cell); }
       const light = { horizon: [0.05, 0.05, 0.06], fog: mood.fog || [0.02, 0.022, 0.03], fogD: mood.fogD || 0.0001, air: [0, 0, 0], shadowBox: { center: [0, 3, 0], ext: 13 }, ...mood, dir: V.norm(mood.dir), dir2: V.norm(mood.dir2) };
-      cast.forEach((p, i) => wear(this, p, i ? (extras[i - 1].coat ? "coat" : ["bedroom", "bus", "living"].includes(s.set) ? "plain" : "") : s.wear === "plain" ? "plain" : ""));
+      cast.forEach((p, i) => wear(this, p, i ? (extras[i - 1].coat ? "coat" : ["bedroom", "bus", "living", "yard"].includes(s.set) ? "plain" : "") : s.wear === "plain" ? "plain" : ""));
       this.setNow = { key, shop, light, cell, extras, cast, batter: this.batter };
     }
     const N = this.setNow, calm = !!st.reducedMotion, t = calm ? 2.2 : this.time - s.t0, b = this.batter;
@@ -301,7 +325,7 @@
       const ph = D.advanceGait(0, go, 0.1), k = calm ? 0 : 1 - sm((t - 6.4) / 0.6); b.hide(false); b.bat.hidden = true; if (b.flap) b.flap.hidden = true;
       const q = D.lerpPose({ smile: 0, brow: 0, squint: 0, ...stand(t) }, { ...D.strollPose(ph), gHand: [0.92, 2.92, 0.12 + 0.42 * Math.sin(ph)] }, k); b.pose(q); b.setFace = { smile: 0.4 };
     } else { const face = s.yaw ?? (s.set === "office" ? Math.PI - 0.35 : 0); b.place([0, 0, s.up && s.set !== "clubhouse" ? 1.9 : 0], face, false); pose(b, s.act || "stand", t, 0); }
-    if (N.cell) { const h = b.W(s.act === "read" ? [-0.03, 3.02, 1.42] : [-0.47, 4.02, 0.42]); N.cell.model = M.trs(h, b.yaw + (s.act === "read" ? 0 : 0.35), s.act === "read" ? [0.27, 0.05, 0.5] : [0.05, 0.52, 0.26]); N.cell.nm = null; }
+    if (N.cell) { const flat = N.cell.mat.unlit, h = b.W(s.act === "read" ? [-0.03, 3.02, 1.42] : flat ? [-0.03, 3.92, 1.27] : s.act === "ring" ? [-0.43, 5.3, 0.34] : [-0.47, 4.02, 0.42]); N.cell.model = M.trs(h, b.yaw + (flat ? 0 : 0.35), flat ? [0.27, 0.05, 0.5] : [0.05, 0.52, 0.26]); N.cell.nm = null; }
     if (s.hide) { b.hide(true); b.culled = true; } // the empty stage, before the name is called
     N.extras.forEach((e, i) => { const p = N.cast[i + 1]; p.place(e.at, e.yaw, false); pose(p, e.act, this.time, e.k || i * 2); });
     for (const p of this.people) if (!N.cast.includes(p)) p.culled = true;
@@ -324,7 +348,7 @@
     if (N.shop.flashes && !st.reducedMotion) { const f = Math.floor(this.time * 2.3), r = Math.abs(Math.sin(f * 91.7)); if (r > 0.45 && (this.time * 2.3) % 1 < 0.16) pt([-9 + r * 18, 3.6 + r, 13.5], [0.9, 0.95, 1], 0.7, 1.8); } // one soft camera flash at a time, never the whole screen
     const total = n + this.stepParts(0, n), flick = N.light.flick && !st.reducedMotion ? 1 + N.light.flick * Math.max(0, Math.sin(this.time * 2.1)) ** 8 : 1;
     N.light.shadowBox.center = [N.batter.pos[0], 3, N.batter.pos[2]];
-    return Object.assign(S, { items, sky: null, fans: null, towers: [], show: 0, fx: [0, 0, 0], nPts: total, wall: [0, 0, 0, 0, 0], foul: [0, 0, 0], still: true, light: flick === 1 ? N.light : { ...N.light, col2: shade(N.light.col2, flick) } });
+    return Object.assign(S, { items, sky: null, fans: null, towers: [], show: 0, fx: [0, 0, 0], nPts: total, wall: [0, 0, 0, 0, 0], foul: [0, 0, 0], still: true, taps: S.eco ? 20 : 40, light: flick === 1 ? N.light : { ...N.light, col2: shade(N.light.col2, flick) } });
   };
   root.DingersSets = { SETS, POSES, CAMS, EXTRAS, Shop }; // for the tests
 })(self);

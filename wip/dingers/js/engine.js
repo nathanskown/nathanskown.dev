@@ -166,7 +166,7 @@
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform float uWeather, uEco, uMow; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
-  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow, uShadowN; uniform mat4 uLVP, uLVN; uniform float uNear;
+  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow, uShadowN; uniform mat4 uLVP, uLVN; uniform float uNear; uniform int uTaps;
   out vec4 o;
   ${NOISE}
   #ifdef SHADOW_BY_HAND
@@ -192,9 +192,10 @@
     if(in_<=0.) return farShadow(s);
     float ft=.5/uNear, z=1./890., high=0.; // one foot, across the picture and in depth
     for(int i=0;i<4;i++){ float a=float(i)*1.5708+.6; high+=1.-scn(vec3(p.xy+vec2(cos(a),sin(a))*ft*.28,p.z-2.2*z)); }
+    if(uTaps>12) high=1.1; // indoors one even softness: on a plain floor every change of blur would show
     float rad=mix(.055,.34,smoothstep(0.,3.,high))*ft, r=0.;
-    for(int i=0;i<12;i++){ float a=float(i)*2.39996, k=sqrt((float(i)+.5)/12.); r+=scn(vec3(p.xy+vec2(cos(a),sin(a))*k*rad,p.z-.2*z)); }
-    r/=12.; return in_>=1.?r:mix(farShadow(s),r,in_); }
+    for(int i=0;i<uTaps;i++){ float a=float(i)*2.39996, k=sqrt((float(i)+.5)/float(uTaps)); r+=scn(vec3(p.xy+vec2(cos(a),sin(a))*k*rad,p.z-.2*z)); }
+    r/=float(uTaps); return in_>=1.?r:mix(farShadow(s),r,in_); }
   // under the lights each player throws several faint shadows, one per light tower. The other towers' shadows come
   // from the one shadow map: step from the ground toward that tower and ask whether a body is in the way
   float dc(){ float d=length(vW-uCam); return d/(d+60.); } // distance, squeezed into 0..1 (fine steps near the camera)
@@ -1181,7 +1182,7 @@
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shadowTexN); gl.uniform1i(p.u("uShadowN"), 2); gl.uniformMatrix4fv(p.u("uLVN"), false, lvn); gl.uniform1f(p.u("uNear"), near);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shadowTexN); gl.uniform1i(p.u("uShadowN"), 2); gl.uniformMatrix4fv(p.u("uLVN"), false, lvn); gl.uniform1f(p.u("uNear"), near); gl.uniform1i(p.u("uTaps"), S.taps || 12);
     gl.uniform1i(p.u("uTex"), 0);
     const order = S.sky ? [S.sky].concat(S.items) : S.items;
     let lastMat = null, diss = 0; gl.uniform1f(p.u("uDiss"), 0);

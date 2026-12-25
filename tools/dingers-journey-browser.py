@@ -23,8 +23,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         if webgl:
             assert page.evaluate("!!__dg.stage")
         page.wait_for_function("document.getElementById('homeDiff').textContent.includes('%')")
+        page.evaluate("()=>DingersCareerLoad()") # Career is fetched on demand
         page.evaluate("""()=>{const C=DingersCareer,c=C.newCareer({seed:'auditdec0',style:'power',personality:'quiet'},Date.UTC(2026,11,17));C.autopilot(c,x=>x.level==='MLB'&&C.next(x).k==='schedule'&&x.season.played>=24); localStorage.setItem('dingers.career.v1',JSON.stringify(c))}""")
         page.reload()
+        page.evaluate("()=>DingersCareerLoad()")
         page.click("#careerBtn")
         try:
             for w,h in [(320,568),(375,812),(390,844),(740,360)]:
@@ -34,6 +36,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                     assert page.evaluate("crBody.scrollWidth<=crBody.clientWidth+1"),(w,tab)
             page.evaluate("""()=>{let c=DingersCareerUI.car;DingersCareer.J.start(c);localStorage.setItem('dingers.career.v1',JSON.stringify(c))}""")
             page.reload()
+            page.evaluate("()=>DingersCareerLoad()")
             page.click("#careerBtn")
             page.click('[data-a=summerBat]')
             page.wait_for_timeout(1100)
@@ -41,6 +44,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.click("#pitchBtn")
             page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
             page.reload()
+            page.evaluate("()=>DingersCareerLoad()")
             page.click("#careerBtn")
             assert page.evaluate('DingersCareerUI.car.summer.pitches===1')
             page.click('[data-a=summerSim]')

@@ -1397,7 +1397,7 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   #home .dg-menu {max-height:100%;align-self:center}
   #home .dg-hero {padding-top:0;max-height:100%;overflow:auto}
   #home .dg-hero {width:min(54%,490px)}
-  #home .dg-logo {font-size:min(10vw,14vh);padding-right:.14em}
+  #home .dg-logo {font-size:min(10vw,14vh,122px);padding-right:.14em}
 }
 @media(max-height:530px) {
   .dg-feature {padding:10px}

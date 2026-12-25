@@ -844,7 +844,7 @@
     recruit: [["bedroom", "wide", "phone", { clock: "6:12", dawn: 1, wear: "plain" }], ["bedroom", "face", "phone", { clock: "6:12", dawn: 1, wear: "plain" }], ["bedroom", "wide", "look", { clock: "9:40", wear: "plain", up: 1, extra: "mate" }], ["bus", "wide", "window", { wear: "plain" }]],
     draft: [["living", "wide", "watch", { wear: "plain" }], ["draft", "wide", "stand", { hide: 1 }], ["draft", "face", "wave", { named: 1 }], ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]],
     draft2: [["living", "wide", "watch", { wear: "plain" }], ["living", "face", "watch", { wear: "plain" }], ["living", "wide", "party", { wear: "plain", up: 1 }], ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]], // rounds 3 to 10: a conference call, no stage
-    draft3: [null, ["living", "face", "read", { wear: "plain" }], null, ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]],
+    draft3: [["yard", "wide", "ring", { wear: "plain" }], ["yard", "face", "text", { wear: "plain" }], null, ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]],
     bus: [["bus", "wide", "window", { wear: "plain" }], ["bus", "face", "listen", { wear: "plain" }], ["office", "wide", "listen"]],
     promo: [["office", "wide", "listen"], ["clubhouse", "back", "look", { yaw: Math.PI, bare: 1 }], null, ["clubhouse", "wide", "look"]],
     back: [["office", "wide", "listen"], ["clubhouse", "wide", "look", { mlb: 1 }]],
