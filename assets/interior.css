@@ -1352,6 +1352,7 @@ html.modern .t .wk.is-now :is(.wk-n,.wk-d){font-weight:700!important;color:var(-
 html.modern .s-rec{white-space:nowrap;flex:none}
 html.modern .t .hl-time,html.modern .t .wire-time{width:76px!important}
 html.modern .t-live{white-space:nowrap}
+@media screen and (max-width:760px){html.modern .t.ir>header{flex-wrap:wrap}html.modern .t.ir>header :is(.t-sub,.t-title){flex:1 1 100%!important}html.modern .t.ir>header .t-live{margin-right:auto}html.modern #trLink{margin-left:14px}}
 html.modern .t .s-game .n{white-space:normal;overflow:visible}
 html.modern .s-how summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;color:var(--accent);font:600 var(--fs-sm)/var(--lh-body) var(--sans);list-style:none}
 html.modern .s-how summary::-webkit-details-marker{display:none}
@@ -1585,7 +1586,7 @@ html.modern .why .letter p{font-size:var(--fs-lg);margin-bottom:16px}
 html.modern .why .letter aside{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;max-width:none;padding:4px 0 4px 14px;margin:0 0 32px}
 html.modern .why .letter aside svg{width:76px;height:auto}
 html.modern .why .letter aside span{margin:0}
-html.modern .q-main .lead:has([kind=certificate]){padding:18px 92px 18px 22px;margin:10px 0 12px}
+html.modern .q-main .lead:has([kind=certificate]){padding:18px 92px 24px 22px;margin:10px 0 12px}
 html.modern .exploded button{height:52px}
 html.modern .nk-wip-cards{padding:40px 16px 24px}
 }

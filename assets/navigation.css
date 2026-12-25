@@ -213,7 +213,7 @@ html.modern .tk-list{position:absolute;z-index:60;top:calc(100% + 6px);left:0;bo
 html.modern .tk-list[hidden]{display:none}
 html.modern .tk-list a{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 12px;border-radius:6px;color:var(--ink)!important;text-decoration:none!important}
 html.modern .tk-list a[aria-selected=true]{background:var(--wash);box-shadow:inset 3px 0 var(--accent)}
-html.modern .tk-list b{flex:0 0 64px;font-weight:600;overflow-wrap:anywhere}
+html.modern .tk-list b{flex:0 0 72px;font-weight:600;white-space:nowrap}
 html.modern .tk-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.modern .tk-list small{flex:none;color:var(--sub);font-size:var(--fs-sm,13px)}
 html.modern .tk-say{margin:8px 0 0;font-size:var(--fs);color:var(--sub);max-width:520px}

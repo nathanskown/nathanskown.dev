@@ -562,7 +562,7 @@ class Component extends DCLogic {
   var BY = {}; M.forEach(function (m) { BY[m.id] = m; }); Component.BY_ID = BY;
   Component.METRICS_ALL = M;
   Component.PRESETS = [
-    { id: 'value', label: 'VALUE', tip: 'Cheap on earnings, book and cash flow', f: { pe: [5, 15], pb: [null, 2], fcfY: [4, null], mcap: [2000, null] }, sort: 'fcfY', dir: -1 },
+    { id: 'value', label: 'Value', tip: 'Cheap on earnings, book and cash flow', f: { pe: [5, 15], pb: [null, 2], fcfY: [4, null], mcap: [2000, null] }, sort: 'fcfY', dir: -1 },
     { id: 'growth', label: 'GROWTH', tip: 'Fast revenue growth with high gross margins', f: { revG: [15, null], qRevG: [15, null], gm: [40, null], mcap: [2000, null] }, sort: 'revG', dir: -1 },
     { id: 'quality', label: 'QUALITY', tip: 'High returns, solid margins, modest leverage', f: { roe: [15, null], om: [15, null], nm: [10, null], debtEq: [null, 2], mcap: [10000, null] }, sort: 'roe', dir: -1 },
     { id: 'dividend', label: 'DIVIDEND', tip: 'Real yield from profitable companies', f: { divY: [3, null], nm: [5, null], debtEq: [null, 3], mcap: [2000, null] }, sort: 'divY', dir: -1 },

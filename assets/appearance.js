@@ -98,7 +98,7 @@ window.NSKN = (() => {
   function search(from){
     searching=searching||new Promise((done,fail)=>{
       const s=document.createElement('script');
-      s.src="/assets/search.js?v=abbe670f";
+      s.src="/assets/search.js?v=5deb45cd";
       s.onload=done;
       s.onerror=()=>{searching=null;s.remove();fail();};
       document.head.append(s);
@@ -154,6 +154,7 @@ window.NSKN = (() => {
   const icon=(name,size=20)=>'<svg class="icon" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>';
   // Marks which sides of a sideways scroller hide more content (data-more="left right"), so its CSS fades only those.
   function edges(box){
+    if(!box) return;
     if(box.markEdges) return box.markEdges();
     const mark=box.markEdges=()=>{
       const more=(box.scrollLeft>2?'left ':'')+(box.scrollLeft+box.clientWidth<box.scrollWidth-2?'right':'');

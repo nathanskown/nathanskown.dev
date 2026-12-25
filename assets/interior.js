@@ -87,7 +87,7 @@
   document.body.prepend(top);
   if(!landing) bar(top);
   // Looking up a company is the main job on these pages, so the box is always in sight (assets/ticker-box.js adds the matches).
-  const look=section==='finance'&&(location.pathname.match(/^\/finance\/(overview|quote|ir|ownership)\//)||[])[1];
+  const look=section==='finance'&&(location.pathname.match(/^\/finance\/(overview|quote|ir)\//)||[])[1];
   if(look){
     const form=document.createElement('form');
     form.className='tkbox slim';
@@ -95,8 +95,8 @@
     form.setAttribute('action',new URL(form.action).pathname);
     form.setAttribute('role','search');
     form.setAttribute('aria-label','Look up a company');
-    if(look==='ir'||look==='ownership') form.dataset.companies='';
-    form.innerHTML='<label for="tk">'+(look==='quote'?'Look up another company':form.hasAttribute('data-companies')?'See who owns a company':'Look up a company')+'</label><div class="tk-row"><input id="tk" name="sym" type="search" placeholder="Ticker or company name" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" maxlength="40"><button>Look up</button></div>';
+    if(look==='ir') form.dataset.companies='';
+    form.innerHTML='<label for="tk">'+(look==='quote'?'Look up another company':form.hasAttribute('data-companies')?'See who owns a company':'Look up a company')+'</label><div class="tk-row"><input id="tk" name="sym" type="search" placeholder="Ticker or company name" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><button>Look up</button></div>';
     document.getElementById('section-bar').after(form);
   }
   if(data) tuck();

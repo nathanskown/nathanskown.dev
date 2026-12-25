@@ -12,7 +12,7 @@
   box.id='find-box';
   box.setAttribute('aria-label','Search the site');
   box.innerHTML='<div class="top">'+NSKN.icon('search')+
-    '<input type="search" role="combobox" aria-expanded="true" aria-controls="find-list" aria-autocomplete="list" aria-label="Search stocks, teams, games and pages" placeholder="Stock, team, game or page" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">'+
+    '<input type="search" role="combobox" aria-expanded="true" aria-controls="find-list" aria-autocomplete="list" aria-label="Search stocks, teams, games and pages" placeholder="Stock, team, game or page" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">'+
     '<button type="button">Close</button></div><div class="list" id="find-list" role="listbox" aria-label="Results"></div><p class="say" role="status"></p>'+
     '<div class="keys" aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div>';
   document.body.append(box);

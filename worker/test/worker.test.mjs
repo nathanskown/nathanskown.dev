@@ -436,6 +436,14 @@ test("ticker pages have one address and the lookup returns one company", async (
   assert.deepEqual((await (await handleTicker(new Request(u), env, u)).json()).matches.map((m) => m.sym), ["MOD"]);
 });
 
+test("company search puts index members first within each kind of match", async () => {
+  const { matchTickers } = await import("../ticker.js");
+  const rows = [["HOLO", "MicroCloud Hologram Inc."], ["MBOT", "Microbot Medical Inc."], ["MSFT", "MICROSOFT CORP"], ["MICRO", "Exact Symbol Co"]];
+  assert.deepEqual(matchTickers(rows, "micro", 6, new Set(["MSFT"])).map((m) => m.sym), ["MICRO", "MSFT", "HOLO", "MBOT"]);
+  assert.deepEqual(matchTickers(rows, "micros").map((m) => m.sym), ["MSFT"], "works without the member list");
+  assert.deepEqual(matchTickers([["GOOGL", "Alphabet Inc."]], "google").map((m) => m.sym), ["GOOGL"], "a brand finds its company");
+});
+
 test("contact form: closed until it can deliver, then one clean email per message", async () => {
   const { handleContact, cleanMessage } = await import("../contact.js");
   const u = new URL("https://nathanskown.dev/api/contact"), sent = [];

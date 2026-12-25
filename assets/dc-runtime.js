@@ -103,6 +103,7 @@
       if (/^[a-z]$/i.test(core) && /\.$/.test(tail)) return lead + core.toUpperCase() + tail;   // initials
       if (/^[a-z]{1,4}$/i.test(core) && !/[aeiouy]/i.test(core)) return lead + core.toUpperCase() + tail; // HRT, TCW, WT, XN, PTT
       if (allCaps && /^[a-z]{2,3}$/i.test(core) && !FIRM_WORD[low]) return lead + core.toUpperCase() + tail; // AMC, IBM, CVS, ADT
+      if (/^[a-z]&[a-z]$/i.test(core)) return lead + core.toUpperCase() + tail; // S&P
       if (/-/.test(core)) return lead + core.split('-').map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w; }).join('-') + tail;
       if (/^mc[a-z]{3,}/i.test(core)) return lead + 'Mc' + core.charAt(2).toUpperCase() + core.slice(3).toLowerCase() + tail;
       return lead + core.charAt(0).toUpperCase() + core.slice(1).toLowerCase() + tail;
