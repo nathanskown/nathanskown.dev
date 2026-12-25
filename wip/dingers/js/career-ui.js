@@ -416,7 +416,7 @@
       ${chips()}
       ${car.injury ? `<p class="cr-warn">${car.injury.rest ? `On the injured list (${esc(car.injury.part)}).` : `Playing through a sore ${esc(car.injury.part)}: reduced simulated power for about ${car.injury.games} more games.`}</p>` : ""}
 ` : ""}
-      <div class="dg-tabs cr-tabs" role="tablist" aria-label="Career">${TABS.map(([k, l]) => `<button type="button" role="tab" id="crTab-${k}" aria-controls="crPane" data-tab="${k}" aria-selected="${tab === k}"${tab === k ? "" : ' tabindex="-1"'}>${l}</button>`).join("")}</div>
+      ${tabBar()}
       <div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-${tab}">${pane()}</div>`;
     const nav = body().querySelector(".cr-tabs");
     body().append(nav);
@@ -437,7 +437,7 @@
   const identities=["Slugger","Technician","Complete hitter"], roles=["Showman","Mentor"];
   function journey(){
     const c=car,p=c.plan;
-    if(tab==="player") return fold(p?"Training · "+p.left+" left":"Three-game training plan",
+    if(tab==="player") return c.retired?"":fold(p?"Training · "+p.left+" left":"Three-game training plan",
       para("Replaces manual training for three featured games. Pauses during injury. Ratings affect simulations only.")+
       (p?para(p.k+" started at "+p.before)+action("plan","","Cancel plan"):C.TRAIN.slice(0,4).map(([k,t])=>C.maxed(c,k)?`<button type="button" class="dg-btn" disabled aria-disabled="true">${esc(t)} · Maxed (${Math.round(c.cap[k])})</button>`:action("plan",k,t)).join("")))+
       (c.n<80?"":fold("Playing identity · "+(c.identity||"Choose"),para("Select a stat to follow and an optional clubhouse role.")+identities.concat(roles).map(x=>action("identity",x,x===c.identity||x===c.publicRole?x+" ✓":x)).join("")))+
@@ -743,10 +743,11 @@
       ${can || must ? `<button type="button" class="dg-btn" data-a="retireAsk">Retire</button>` : `<p class="cr-note">You can retire after three big league seasons, or at 35.</p>`}
       ${ui.retireAsk ? `<div class="cr-box is-gold"><p class="cr-lead">Retire now? Your career ends here, and the Hall of Fame vote follows. This can't be undone (your backup keeps the save as it was).</p><button type="button" class="dg-cta" data-a="retire">Yes, retire</button><button type="button" class="dg-btn" data-a="retireNo">Not yet</button></div>` : ""}`;
   }
+  const tabBar = () => `<div class="dg-tabs cr-tabs" role="tablist" aria-label="Career">${TABS.map(([k, l]) => `<button type="button" role="tab" id="crTab-${k}" aria-controls="crPane" data-tab="${k}" aria-selected="${tab === k}"${tab === k ? "" : ' tabindex="-1"'}>${l}</button>`).join("")}</div>`;
   function renderRetired() {
     const R = car.retired, h = R.hof, m = car.mlb, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
     body().innerHTML = `${head(car.p.name, `Retired ${R.year} · age ${R.age}`)}
-      <p class="cr-lead">${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(teams.join(", the "))}.</p>
+      ${tab === "home" ? `<p class="cr-lead">${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(teams.join(", the "))}.</p>
       <p class="cr-season">Majors: ${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${m.h} H · ${m.hr} HR · ${m.rbi} RBI</p>
       <p class="cr-note">${car.awards.length} award${car.awards.length === 1 ? "" : "s"}, ${car.titles || 0} title${car.titles === 1 ? "" : "s"}, ${ST.TROPHIES.filter(([k]) => car.trophies[k]).length} trophies, ${car.book.length} memories.</p>
       <section class="cr-box${h.inducted ? " is-gold" : ""}"><h3 class="cr-h3">Hall of Fame <small>${h.score} of ${h.need} needed</small></h3>
@@ -756,9 +757,11 @@
       <button type="button" class="dg-btn" data-a="share" data-v="retire">Share your career</button>
       ${para("Career odometer · "+car.n+" featured games · "+(car.route?.miles||0).toLocaleString()+" recorded miles · "+Object.keys(car.visits||{}).length+" parks · "+(car.dailyDone||0)+" daily goals")}
       ${routeLog()}${legacy()}
-      <div class="dg-tabs cr-tabs" role="tablist" aria-label="Career">${TABS.filter(([k]) => k !== "home").map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}"${tab === k ? "" : ' tabindex="-1"'}>${l}</button>`).join("")}</div>
-      <div class="cr-pane" role="tabpanel">${tab === "home" ? P.stats(car, ui) : pane()}</div>
-      <button type="button" class="dg-cta" data-a="newCareer">Start a new career</button>`;
+      <div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-home">${P.stats(car, ui)}</div>
+      <button type="button" class="dg-cta" data-a="newCareer">Start a new career</button>` : ""}
+      ${tabBar()}
+      ${tab === "home" ? "" : `<div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-${tab}">${pane()}</div>`}`;
+    body().append(body().querySelector(".cr-tabs")); // the tabs sit at the bottom, the same as in a career still being played
   }
 
   /* ---------- cutscenes: letterboxed cards over the ballpark, tap to go on, always skippable ---------- */
@@ -991,7 +994,7 @@
       portraitShot();
       return;
     }
-    if (b.dataset.tab) { tab = b.dataset.tab; ui.buyAsk = null; ui.person = null; ui.shopMsg = ""; render(); const t = $(`crTab-${tab}`); if (t) t.focus({ preventScroll: true }); return; }
+    if (b.dataset.tab) { tab = b.dataset.tab; ui.buyAsk = null; ui.person = null; ui.shopMsg = ""; render(); body().scrollTop = 0; const t = $(`crTab-${tab}`); if (t) t.focus({ preventScroll: true }); return; }
     if (b.dataset.sub) { const y = body().scrollTop; ui.sub[b.dataset.sub] = v; ui.buyAsk = null; ui.person = null; render(); body().scrollTop = y; return; }
     if (b.dataset.f) { if (form && $("crName")) readForm(); form[b.dataset.f] = v; if (form.throws === "L" && RH_ONLY.includes(form.pos)) form.pos = form.pos === "SS" || form.pos === "2B" ? "CF" : "1B"; keepDraft(); return renderCreate(); }
     if (b.dataset.lk) {
@@ -1111,7 +1114,7 @@
     if (a === "newYear") { ui.retireAsk = false; C.newYear(car); save(); dressedFor = ""; return render(); }
     if (a === "retireAsk") { ui.retireAsk = true; return render(); }
     if (a === "retireNo") { ui.retireAsk = false; return render(); }
-    if (a === "retire") { ui.retireAsk = false; if (!backup()) return alert("Could not back up your career."); C.retire(car); save(); if (!sandbox) toHall(car); return render(); }
+    if (a === "retire") { ui.retireAsk = false; if (!backup()) return alert("Could not back up your career."); C.retire(car); tab = "home"; save(); if (!sandbox) toHall(car); return render(); }
     if (a === "newCareer") { if (!sandbox) { if (!archive()) return; Sync.drop(); } car = null; form = null; tab = "home"; view = null; if (!sandbox) { try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } dress(); return render(); }
     if (a === "share") return share(v==="mem" && car.book.some(x=>x.id===b.dataset.id && x.card) ? "stage" : v, b.dataset.id);
     if (a === "shareDone") { shareView = null; return render(); }

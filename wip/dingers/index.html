@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=24f06fd3">
+<link rel="stylesheet" href="css/dingers.css?v=ea4b79fd">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -313,14 +313,14 @@
   <form method="dialog"><button class="dg-btn">Close guide</button></form>
 </dialog>
 <dialog class="dg-dialog" id="careerSlots" aria-labelledby="careerSlotsTitle">
-  <h2 id="careerSlotsTitle">My careers</h2>
+  <div class="dg-dlg-top"><h2 id="careerSlotsTitle">My careers</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
   <p>Keep three players on this device. Pick an empty slot to start fresh or continue a saved career.</p>
   <div id="careerSlotList"></div>
   <form method="dialog"><button type="submit" class="dg-btn">Back</button></form>
 </dialog>
 <dialog class="dg-dialog" id="training" aria-labelledby="trainH">
   <form method="dialog" class="dg-lab">
-    <h2 id="trainH">Training center</h2>
+    <div class="dg-dlg-top"><h2 id="trainH">Training center</h2><button class="dg-x" value="cancel" aria-label="Close"></button></div>
     <p>Practice a matchup or play a random jam. Your records and streaks stay untouched.</p>
     <label>Pitch<select id="trainPitch"><option value="">Mixed pitches</option></select></label>
     <label>Pitcher<select id="trainHand"><option value="">Either arm</option><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label>
@@ -331,7 +331,7 @@
   </form>
 </dialog>
 <dialog class="dg-dialog" id="howDlg" aria-labelledby="howH">
-  <h2 id="howH">How to play</h2>
+  <div class="dg-dlg-top"><h2 id="howH">How to play</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
   <ul class="dg-how-sum">
     <li><b>One jam a day</b>, the same for everyone: win it with a walk-off or make three outs.</li>
     <li><b>Read</b> his pitch mix and guess fastball or off-speed if you like.</li>
@@ -371,7 +371,7 @@
 </dialog>
 
 <dialog class="dg-dialog dg-menu-dlg" id="derbyDlg" aria-labelledby="derbyH">
-  <h2 id="derbyH" tabindex="-1">Home Run Derby</h2>
+  <div class="dg-dlg-top"><h2 id="derbyH" tabindex="-1">Home Run Derby</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
   <p class="dg-beat" id="dkBeat" hidden></p>
   <button class="dg-btn" id="matchDerby" hidden>Play the same round</button>
   <section class="dg-today" aria-labelledby="dkTodayH">
@@ -395,7 +395,7 @@
 </dialog>
 
 <dialog class="dg-dialog dg-menu-dlg" id="innDlg" aria-labelledby="innH">
-  <h2 id="innH" tabindex="-1">Three innings</h2>
+  <div class="dg-dlg-top"><h2 id="innH" tabindex="-1">Three innings</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
   <p id="innRec"></p>
   <div class="dg-seg" role="group" aria-label="What you play"><button type="button" id="batBoth" aria-pressed="true">Pitch and bat</button><button type="button" id="batOnly" aria-pressed="false">Bat only</button></div>
   <button type="button" class="dg-cta" id="innPlay">Play</button>
@@ -410,7 +410,7 @@
 </dialog>
 
 <dialog class="dg-dialog" id="statsDlg" aria-labelledby="statsH">
-  <h2 id="statsH" tabindex="-1">Records</h2>
+  <div class="dg-dlg-top"><h2 id="statsH" tabindex="-1">Records</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
   <div class="dg-empty" id="statsEmpty" hidden><b>No numbers yet</b><p>Finish a daily challenge and your walk-offs, homers and streaks show up here.</p><button type="button" class="dg-cta" id="statsPlay">Play today</button></div>
   <div class="dg-stats" id="statsGrid"></div>
   <p class="dg-fine dg-winnote" id="winNote">Win %: a tie counts as half a win.</p>
@@ -431,7 +431,7 @@
   <form method="dialog"><button class="dg-cta">Close</button></form>
 </dialog>
 <dialog class="dg-dialog" id="settingsDlg" aria-labelledby="settingsH">
-  <h2 id="settingsH" tabindex="-1">Settings</h2>
+  <div class="dg-dlg-top"><h2 id="settingsH" tabindex="-1">Settings</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
   <fieldset class="dg-display"><legend>Picture</legend>
     <label>Batting camera<select id="camera"><option value="low">Low · Plate</option><option value="mid">Raised · Broadcast</option><option value="high">High · Field</option></select></label>
     <label>Replay camera<select id="replayView"><option value="side">Side · Chase</option><option value="high">Elevated</option><option value="reverse">Reverse angle</option></select></label>
@@ -463,28 +463,28 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=24f06fd3"></script>
-<script src="js/sim.js?v=24f06fd3"></script>
-<script src="js/pitching.js?v=24f06fd3"></script>
-<script src="js/innings.js?v=24f06fd3"></script>
-<script src="js/teams.js?v=24f06fd3"></script>
-<script src="js/engine.js?v=24f06fd3"></script>
-<script src="js/crowd.js?v=24f06fd3"></script>
-<script src="js/heads.js?v=24f06fd3"></script>
-<script src="js/animation.js?v=24f06fd3"></script>
-<script src="js/baserunning.js?v=24f06fd3"></script>
-<script src="js/broadcast.js?v=24f06fd3"></script>
-<script src="js/fielding.js?v=24f06fd3"></script>
-<script src="js/camera.js?v=24f06fd3"></script>
-<script src="js/world.js?v=24f06fd3"></script>
-<script src="js/sets.js?v=24f06fd3"></script>
-<script src="js/field.js?v=24f06fd3"></script>
-<script src="js/crack.js?v=24f06fd3"></script>
-<script src="js/sound.js?v=24f06fd3"></script>
-<script src="js/presentation.js?v=24f06fd3"></script>
-<script src="js/storage.js?v=24f06fd3"></script>
+<script src="js/parks.js?v=ea4b79fd"></script>
+<script src="js/sim.js?v=ea4b79fd"></script>
+<script src="js/pitching.js?v=ea4b79fd"></script>
+<script src="js/innings.js?v=ea4b79fd"></script>
+<script src="js/teams.js?v=ea4b79fd"></script>
+<script src="js/engine.js?v=ea4b79fd"></script>
+<script src="js/crowd.js?v=ea4b79fd"></script>
+<script src="js/heads.js?v=ea4b79fd"></script>
+<script src="js/animation.js?v=ea4b79fd"></script>
+<script src="js/baserunning.js?v=ea4b79fd"></script>
+<script src="js/broadcast.js?v=ea4b79fd"></script>
+<script src="js/fielding.js?v=ea4b79fd"></script>
+<script src="js/camera.js?v=ea4b79fd"></script>
+<script src="js/world.js?v=ea4b79fd"></script>
+<script src="js/sets.js?v=ea4b79fd"></script>
+<script src="js/field.js?v=ea4b79fd"></script>
+<script src="js/crack.js?v=ea4b79fd"></script>
+<script src="js/sound.js?v=ea4b79fd"></script>
+<script src="js/presentation.js?v=ea4b79fd"></script>
+<script src="js/storage.js?v=ea4b79fd"></script>
 <script src="/assets/highlights.js?v=009e3724"></script>
-<script src="js/app.js?v=24f06fd3"></script>
-<script src="js/career-load.js?v=24f06fd3"></script>
+<script src="js/app.js?v=ea4b79fd"></script>
+<script src="js/career-load.js?v=ea4b79fd"></script>
 </body>
 </html>

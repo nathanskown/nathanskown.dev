@@ -162,7 +162,7 @@
   const FS_LIT = `#version 300 es
   precision highp float; precision highp sampler2DShadow;
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
-  uniform vec3 uHorizon; uniform float uDiss;
+  uniform vec3 uHorizon;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform float uWeather, uEco, uMow; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
@@ -524,7 +524,6 @@
     return c;
   }
   void main(){
-    if(uDiss>0. && fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<uDiss) discard; // a fine-grained fade
     vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; // mirrored models get a clockwise front face, so this holds for them too
     vec3 base=uColor*vC; float spec=uSpec, shin=uShin; vec3 em=uEmis; float alpha=1.;
     if(uUseTex==1 && uMode!=12){
@@ -1185,9 +1184,8 @@
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shadowTexN); gl.uniform1i(p.u("uShadowN"), 2); gl.uniformMatrix4fv(p.u("uLVN"), false, lvn); gl.uniform1f(p.u("uNear"), near); gl.uniform1i(p.u("uTaps"), S.taps || 12);
     gl.uniform1i(p.u("uTex"), 0);
     const order = S.sky ? [S.sky].concat(S.items) : S.items;
-    let lastMat = null, diss = 0; gl.uniform1f(p.u("uDiss"), 0);
-    for (const it of order) {
-      if (it.hidden || it.culled) continue;
+    let lastMat = null, ghost = false; const fading = [];
+    const draw = (it) => {
       const m = it.mat;
       if (m !== lastMat) {
         gl.uniform3fv(p.u("uColor"), m.col || [1, 1, 1]); gl.uniform3fv(p.u("uEmis"), m.emis || [0, 0, 0]);
@@ -1199,16 +1197,30 @@
         else gl.uniform1i(p.u("uUseTex"), 0);
         if (m.cull) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
         if (m.noDepth || m.blend) gl.depthMask(false); else gl.depthMask(true);
-        if (m.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); } else gl.disable(gl.BLEND); // alpha keeps the distance behind // see-through (the backstop net)
+        if (m.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); } else if (ghost) gl.enable(gl.BLEND); else gl.disable(gl.BLEND); // alpha keeps the distance behind // see-through (the backstop net)
         lastMat = m;
       }
       gl.uniformMatrix4fv(p.u("uModel"), false, it.model);
-      if (diss !== (it.diss || 0)) gl.uniform1f(p.u("uDiss"), diss = it.diss || 0); // part-way through fading out
       gl.uniformMatrix3fv(p.u("uNM"), false, it.nm || (it.nm = M.normal(it.model)));
       if (it.flip == null || it.flipFor !== it.model) { const m = it.model; it.flipFor = m; it.flip = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]) < 0 ? -1 : 1; }
       gl.frontFace(it.flip < 0 ? gl.CW : gl.CCW);
       gl.bindVertexArray(it.mesh.vao); gl.drawElements(gl.TRIANGLES, it.mesh.n, it.mesh.type, 0);
+    };
+    // a player part-way through a fade: his nearest surface is found first, then laid over the finished picture as one
+    // see-through figure, so nothing inside him shows
+    const drawFading = () => {
+      if (!fading.length) return;
+      gl.colorMask(false, false, false, false); for (const it of fading) draw(it);
+      gl.colorMask(true, true, true, true); ghost = true; lastMat = null;
+      for (const it of fading) { const k = 1 - it.diss; gl.blendColor(0, 0, 0, k); gl.blendFuncSeparate(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA, k > 0.5 ? gl.ONE : gl.ZERO, k > 0.5 ? gl.ZERO : gl.ONE); draw(it); } // alpha is a distance: it's taken whole from whichever shows more
+      gl.disable(gl.BLEND); ghost = false; fading.length = 0; lastMat = null;
+    };
+    for (const it of order) {
+      if (it.hidden || it.culled) continue;
+      if (it.mat.blend) drawFading(); // the net hangs in front of everyone
+      if (it.diss > 0) fading.push(it); else draw(it);
     }
+    drawFading();
     gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.frontFace(gl.CCW);
     // 3. additive sprites
     if (S.nPts) {
