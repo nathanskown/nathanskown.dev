@@ -1432,6 +1432,7 @@
     if (phase === "idle") return st;
     if (cur.out && cur.input) st.broke = brokeBat({ ab: cur.ab, inp: cur.input, res: cur.out.res });
     if (phase === "after" && cur.rep) return replayState(st, now);
+    if (cur.out && (phase === "after" || phase === "result")) st.call = cur.out.res.kind; // what the umpire has to signal: always the call already made
     if (phase === "result") {
       st.mode = "result"; st.wind = 1; st.post = 1;
       // A skipped walk-off replay can leave the hitter back in the box.

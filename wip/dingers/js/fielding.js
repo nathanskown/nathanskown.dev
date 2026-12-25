@@ -2,7 +2,7 @@
 (function(root){
   "use strict";
   const {V}=root.DGL, S=root.DingersSim;
-  const {lerpPose,PF,slide,catcherPose,leapPose,catchPose,throwPose,RECV,readyPose,advanceGait,runPose,fieldAction}=root.DingersMotion;
+  const {lerpPose,PF,slide,catcherPose,leapPose,catchPose,throwPose,RECV,STRETCH,GATHER,readyPose,advanceGait,runPose,fieldAction}=root.DingersMotion;
   const SP={}, D2R=Math.PI/180, P=(x,y,z)=>[x,z,-y];
   const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)), lerp=(a,b,k)=>a+(b-a)*k;
   function sm(t){t=clamp(t,0,1);return t*t*(3-2*t);}
@@ -63,7 +63,7 @@
           pose = leapPose(clamp(up - down, 0, 1)); pk = sm((T - leapT) / 0.16); face = [-st0.at[0], -st0.at[1]];
           if (!pl.leapt && up > 0.2) { pl.leapt = true; this.dust(P(st0.at[0], st0.at[1], 0), 8, { a: 0.4, size: 1.4, speed: 3, up: 1.6, life: 0.6 }); }
         } else if (pl.carry && T > (pl.grab || 0) + 0.2) { goal = STAND[pl.carry]; speed = 30; } // first baseman, ball in hand, steps on the bag himself
-        else if (pl.grab != null && T > pl.grab - 0.3 && T < pl.grab + 0.28) { pose = catchPose(pl.out && pl.air && !pl.low); pk = sm((T - pl.grab + 0.3) / 0.26); }
+        else if (pl.grab != null && T > pl.grab - 0.3 && T < pl.grab + 0.28) { pose = catchPose(pl.out && pl.air && !pl.low, (T - pl.grab) / 0.26); pk = sm((T - pl.grab + 0.3) / 0.26); } // then it gives, in to the body
       } else if (pl && pl.hr && i >= 4 && i < 7 && T > REACT) {
         goal = [lerp(home[0],pl.spot[0],.48),lerp(home[1],pl.spot[1],.48)]; speed = RUN; } // the other outfielders turn and chase
       else if (base > 0) { // covering a bag
@@ -78,9 +78,12 @@
       if (pl) for (const t of pl.throws) {
         if (t.to === base && T > t.rel - 0.1) { // the throw is coming to him
           const src = this.actor(t.from).fs; if (src && T < t.arr + 0.25) face = [src.at[0] - st0.at[0], src.at[1] - st0.at[1]];
-          if (T > t.arr - 0.4 && T < t.arr + 0.3) { pose = RECV; pk = sm((T - t.arr + 0.4) / 0.3); }
+          const near = far(goal, st0.at) < 1.2; // he gets to the bag first, then stretches: no gliding along in a split
+          if (T > t.arr - 0.42 && T < t.arr + 0.3 && near) { pose = t.to === 1 && pl.out ? STRETCH : RECV; pk = sm((T - t.arr + 0.42) / 0.28); }
         }
-        if (t.from === i && T > t.rel - 0.34 && T < t.rel + 0.4) { to(t.to); pose = throwPose(clamp((T - t.rel + 0.28) / 0.5, 0, 1)); pk = 1; if (i === pl.who && far(st0.at, pl.spot) < 2) goal = st0.at; }
+        // ball in hand: both hands together at the chest while the feet turn toward the target
+        if (t.from === i && !pose && T > t.rel - 0.75 && T <= t.rel - 0.34 && T > (i === pl.who ? pl.grab + 0.2 : 0) && !(base > 0 && pl.throws.some((q) => q.to === base && T < q.arr + 0.1))) { to(t.to); pose = GATHER; pk = sm((T - t.rel + 0.75) / 0.2); }
+        if (t.from === i && T > t.rel - 0.34 && T < t.rel + 0.4) { to(t.to); pose = throwPose(clamp((T - t.rel + 0.28) / 0.5, 0, 1), i >= 4 && i <= 6 ? "outfield" : base === 2 && t.to === 1 ? "double" : "infield"); pk = 1; if (i === pl.who && far(st0.at, pl.spot) < 2) goal = st0.at; }
       }
       // Once the throws are complete break coverage and reset the defense.
       if(pl?.free && T>pl.end+.45){
@@ -110,7 +113,7 @@
       st0.yaw = cur + clamp(dyaw * (1 - Math.exp(-dt * (pose ? 16 : 9))), -11 * dt, 11 * dt); // a body can only spin so fast
       p.place(w, st0.yaw, p.mirror);
       const stand = readyPose(this.time + i * 1.3, pl ? 0 : crouch);
-      let q = st0.vk > 0.05 ? lerpPose(stand, runPose(st0.ph, Math.min(1, st0.vk * 1.15)), clamp(st0.vk * 3, 0, 1)) : stand;
+      let q = st0.vk > 0.05 ? lerpPose(stand, runPose(st0.ph, Math.min(1, st0.vk * 1.15), 0, pl ? 0.8 * (1 - sm(st0.go / 0.55)) : 0), clamp(st0.vk * 3, 0, 1)) : stand;
       if (pose) q = lerpPose(q, pose, pk);
       if(pl) fieldAction(q,pl,i,T,base,st0);
       if (pl && st0.q && mdt<.3) {
@@ -139,7 +142,7 @@
     let at = pocket(pl.who);
     for (const t of pl.throws) {
       const from = this.actor(t.from).handsW, rec = pocket(pl.cover[t.to]);
-      if (T < t.rel) { if (T > t.rel - .26) at=V.lerp(at,from.R,sm((T-t.rel+.26)/.19)); break; }
+      if (T < t.rel) { if (T > t.rel - .44) at=V.lerp(at,from.R,sm((T-t.rel+.44)/.12)); break; }
       if (!t.hand) t.hand = from.R.slice(); // it leaves from his hand
       if (T < t.arr) { const r = (T - t.rel) / (t.arr - t.rel); at = V.add(V.lerp(t.hand, rec, r), [0, 4 * r * (1 - r) * t.lob, 0]); break; }
       at = rec;
@@ -232,7 +235,7 @@
     if (out && !air) pl.beat = pl.carry ? grab + 0.2 + far(spot, STAND[1]) / 30 : last.to === 1 ? last.arr : 0;
     for (let b = 1; b < 5; b++) if (pl.cover[b] >= 0) {
       const c = pl.throws.find((q) => q.to === b), by = c ? c.arr : T + 1.1;
-      pl.runs[b] = clamp(far(this.spotOf(pl.cover[b]), STAND[b]) / Math.max(0.2, by - 0.1 - REACT - 0.08), 14, COVER * 1.1);
+      pl.runs[b] = clamp(far(this.spotOf(pl.cover[b]), STAND[b]) / Math.max(0.2, by - 0.32 - REACT - 0.08), 14, COVER * 1.1);
     }
     pl.end = Math.max(last ? last.arr : grab, pl.beat);
     if(bb.walkoff && !out){

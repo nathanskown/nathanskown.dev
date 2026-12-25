@@ -24,15 +24,15 @@
       return x+delta*w*w*((into+away)*Math.SQRT1_2-(delta<0?into:away));
     });
   }
-  function baseStride(ph,k,d,start,finish) {
+  function baseStride(ph,k,d,start,finish,push=0) {
     const i=Math.round(d/90), delta=d-i*90;
-    if(i<=start || i>finish) return runPose(ph,k);
+    if(i<=start || i>finish) return runPose(ph,k,0,push);
     const weight=sm(1-Math.abs(delta)/19);
     // Align mid-stance with the bag without changing the play clock.
     const target=TAU*(.155+delta/gaitOf(k).cycle);
     const err=target-ph;
     return runPose(ph+weight*(err-Math.PI*Math.round(err/Math.PI)),k,
-      i<finish ? .34*k*sm(1-Math.abs(delta)/26) : 0);
+      i<finish ? .34*k*sm(1-Math.abs(delta)/26) : 0,push);
   }
   const dugout=d=>[d*.95, .0028*d*d-.25*d];
   const planRuns = function (bb) {

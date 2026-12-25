@@ -18,7 +18,8 @@
       if (camera === "high") return wide ? { eye: P(s * 1.6, -31, 23), at: P(0, 9, 2.6), fov: 26 } : { eye: P(s * 1.6, -29, 28), at: P(0, 18, 1.6), fov: 29 };
       return { eye: P(s * 0.5, -18, 8.2), at: P(0, 18, 2.55), fov: wide ? 26 : 29 }; },
     // the reaction shot: low from the side the batter faces
-    punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 15, 11, 5.2), at: P(s * 2.6, 0.2, 4.2), fov: 24 }; },
+    // strike three: from out by the mound, so the umpire's call, the catcher and the batter are all in it
+    punch: (bh) => { const s = bh === "L" ? 1 : -1; return { eye: P(s * 8.5, 21, 5.4), at: P(s * 0.25, -2.4, 3.6), fov: 22 }; },
   };
   // the home run replay's trip round the bases, in feet run from the plate: rounding first, rounding second, then home
   const TROT = [
