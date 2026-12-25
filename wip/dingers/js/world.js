@@ -20,11 +20,25 @@
   if (/[?&]debug\b/.test(location.search)) setTimeout(() => { self.__decals = { chestDecal, capDecal }; });
   /* ---------- canvases for decals, the jumbotron and the ribbon board ---------- */
   function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+  // sewn-on lettering: a soft shadow where the cloth stands off the shirt, the border, the letter, and a row of stitches
+  // holding its edge down. w: how wide the border is
+  function sewn(x, t, px, py, fill, edge, w) {
+    x.save(); x.translate(1.5, 2.5); x.lineWidth = w + 2; x.strokeStyle = "rgba(8,10,20,.3)"; x.strokeText(t, px, py); x.restore();
+    x.lineWidth = w; x.strokeStyle = edge; x.strokeText(t, px, py);
+    x.fillStyle = fill; x.fillText(t, px, py);
+    x.save(); x.lineCap = "butt"; x.setLineDash([2.5, 2.5]); x.lineWidth = 1.4; x.strokeStyle = "rgba(255,255,255,.34)"; x.strokeText(t, px, py); x.restore();
+  }
   function backDecal(name, num, fill, edge) {
-    const c = canvas(256, 256), x = c.getContext("2d");
+    const c = canvas(256, 256), x = c.getContext("2d"), n = String(name || "").toUpperCase().slice(0, 12);
     x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
-    x.font = `700 40px ${DISPLAY}`; x.fillStyle = fill; x.fillText(String(name || "").toUpperCase().slice(0, 12), 128, 36);
-    x.font = `800 150px ${DISPLAY}`; x.lineWidth = 12; x.strokeStyle = edge; x.strokeText(String(num), 128, 150); x.fillStyle = fill; x.fillText(String(num), 128, 150);
+    if (n) { // the name is sewn to its own strip of cloth
+      x.font = `700 40px ${DISPLAY}`;
+      const w = Math.min(248, x.measureText(n).width + 20), l = 128 - w / 2;
+      x.fillStyle = "rgba(10,14,30,.055)"; x.fillRect(l, 12, w, 46);
+      x.save(); x.setLineDash([3, 3]); x.lineWidth = 1.2; x.strokeStyle = "rgba(10,14,30,.3)"; x.strokeRect(l + 2, 14, w - 4, 42); x.restore();
+      x.fillStyle = fill; x.fillText(n, 128, 36, 236);
+    }
+    x.font = `800 150px ${DISPLAY}`; sewn(x, String(num), 128, 150, fill, edge, 12);
     return c;
   }
   // the word across the jersey, in the club's style: a flowing script with an underline tail, or arched block capitals.
@@ -1151,10 +1165,10 @@
     this.d = new Float32Array(nv * 3); // outward radial direction, to orient normals
     this.u = new Float32Array(nv * 2); this.idx = [];
     // Secondary grids occupy the next UV tile so the shirt shader can distinguish sleeves.
-    for (const g of this.grids) {
-      for (let i = 0; i < g.R; i++) for (let j = 0; j <= g.S; j++) { const k = g.o + i * (g.S + 1) + j; this.u[k * 2] = j / g.S + (g.o ? 2 : 0); this.u[k * 2 + 1] = i / (g.R - 1); }
+    this.grids.forEach((g, tile) => {
+      for (let i = 0; i < g.R; i++) for (let j = 0; j <= g.S; j++) { const k = g.o + i * (g.S + 1) + j; this.u[k * 2] = j / g.S + tile * 2; this.u[k * 2 + 1] = i / (g.R - 1); }
       for (let i = 0; i < g.R - 1; i++) for (let j = 0; j < g.S; j++) { const a = g.o + i * (g.S + 1) + j, b = a + g.S + 1; this.idx.push(a, a + 1, b, a + 1, b + 1, b); }
-    }
+    });
   }
   // path through points with each inner corner rounded (k: fraction of the shorter side used for the bend)
   function bentPath(pts, k) {
@@ -1310,7 +1324,7 @@
     const m = st.m, mat = (x) => Object.assign({ col: [1, 1, 1], spec: 0.12, shin: 20 }, x);
     const sh = o.shadow !== false;
     const jersey = mat({ col: look.jersey, mode: 12, tex: look.shirt, p: [22, look.pin ? 0.85 : 0, 0, 0],
-      p2: look.under.concat(1), spec: 0.05 });
+      p2: look.under.concat(-1), spec: 0.05 }); // the last number: where round the sleeve the patch sits (see sculpt), -1 for none
     const pants = mat({ col: look.pants, spec: 0.06, p: [0, 0, 0, 0.5] });
     const under = mat({ col: look.under, spec: 0.1, p: [0, 0, 0, 0.7] });
     const skin = mat({ col: look.skin, spec: 0.18, shin: 26, surf: 2 });
@@ -1653,6 +1667,11 @@
         const h = Math.max(0,1-t/.31);
         const r = .236 * Math.sqrt(1-h*h) - .012 * sstep(.3,.75,t) + .012 * sstep(.82,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
         (t, a) => 0.02 * Math.sin(a * 4 + t * 7) * t, (t, a) => 1 - 0.08 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
+      if (k === 0 && this.look.shirt && !far) { // the sleeve patch stays on the outside of the arm however the elbow turns
+        const ax = V.norm(V.sub(cuff, cap)), out = V.add(V.mul(l, side * (this.mirror ? -1 : 1)), V.mul(u, 0.35));
+        const N = V.norm(V.sub(ref, V.mul(ax, V.dot(ref, ax)))), B = V.cross(ax, N);
+        this.jerseyS.mat.p2[3] = ((Math.atan2(V.dot(out, B), V.dot(out, N)) / TAU) + 1) % 1;
+      }
     });
     const ax = V.sub(nk, base), axL = V.len(ax), T = V.mul(ax, 1 / axL);
     const TN = 24, TB = far ? null : (this.torsoTab = this.torsoTab || new Float32Array((TN + 1) * 11)); // the shirt's frame and size at 25 heights
@@ -1706,21 +1725,23 @@
       this.kitTextures.push(tex);
       return tex;
     };
-    const shirt = (front, back, small) => { // small: a quarter of the memory, for players who are never close up
+    // num, ink, rim: the small number under the word on the wearer's left
+    const shirt = (front, back, small, num, ink, rim) => { // small: a quarter of the memory, for players who are never close up
       const cv = small ? canvas(512, 256) : canvas(1024, 512), ctx = cv.getContext("2d");
       if (small) ctx.scale(0.5, 0.5);
       if (front) for (const seam of [0, 1024]) ctx.drawImage(front, seam - 150, 111, 300, 104);
+      if (num != null) { ctx.font = `800 50px ${DISPLAY}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; sewn(ctx, String(num), 84, 244, ink, rim, 6); }
       if (back) ctx.drawImage(back, 380, 89, 264, 295);
       return kitTexture(cv);
     };
     const back = backDecal(c.name || "", c.number ?? 27, fill, edge);
     const front = team.hw === "" ? null : chestDecal(team.hw || team.name, fill, edge, team.st);
     // c.top: the top of an inning. The visitors bat, and your club is in the field with your name on the pitcher's back
-    const top = !!c.top, homeShirt = shirt(front, back);
+    const top = !!c.top, homeShirt = shirt(front, back, false, c.number ?? 27, fill, edge);
     const runnerShirt = shirt(front);
     const roadFront = chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st), roadShirt = shirt(roadFront);
     // the battery wear numbers: you look at the catcher's back all game, and the pitcher's in the replays. Made up, never a name
-    const digits = [...String(opp.id || opp.name)].reduce((a, ch) => a + ch.charCodeAt(0), 0), numbered = (n, club, word, small) => shirt(word, backDecal("", n, club.house ? fill : club.a, club.house ? edge : club.b), small);
+    const digits = [...String(opp.id || opp.name)].reduce((a, ch) => a + ch.charCodeAt(0), 0), numbered = (n, club, word, small) => { const ink = club.house ? fill : club.a, rim = club.house ? edge : club.b; return shirt(word, backDecal("", n, ink, rim), small, n, ink, rim); };
     const catcherShirt = numbered(6 + digits % 39, top ? team : opp, top ? front : roadFront), pitcherShirt = top ? homeShirt : numbered(46 + digits % 21, opp, roadFront);
     const homeCap = kitTexture(capDecal(team.cap || "D", "#f4f2ec", team.b, team.st));
     const oppCap = opp.cap ? kitTexture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st)) : null;

@@ -595,3 +595,26 @@ for(const park of S.parks.PARKS) {
   // every big league club has its four real affiliates, and every short name is unique within a level
   for (const lv of ["A", "A+", "AA", "AAA"]) { const ids = C.CLUBS.map((c) => C.affiliate(c, lv).id); assert.equal(new Set(ids).size, 30, lv); }
 }
+
+// the save file: a damaged one opens anyway, and two tabs keep each other's games
+{
+  const vm=require("node:vm"), fs=require("node:fs"), path=require("node:path");
+  const code=fs.readFileSync(path.join(__dirname,"../wip/dingers/js/storage.js"),"utf8");
+  const disk={}, localStorage={getItem:k=>k in disk?disk[k]:null,setItem:(k,v)=>{disk[k]=String(v);}};
+  const tab=()=>{ const self={}; vm.runInNewContext(code,{self,localStorage,document:{getElementById:()=>({})}}); return self.DingersStorage; };
+  for(const bad of ["{","5","[]",'{"team":9,"jname":5,"jnum":{"a":1},"bestStreak":"x","lag":"q","derby":3,"days":[1],"held":{"derby":1}}']) {
+    disk["dingers.v2"]=bad; delete disk["dingers.v2.unread"];
+    const {store}=tab();
+    assert.equal(store.team,null); assert.equal(store.jname,""); assert.equal(store.jnum,27); assert.equal(store.bestStreak,0); assert.equal(store.lag,0);
+    if(!bad.startsWith('{"'))assert.equal(disk["dingers.v2.unread"],bad,"an unreadable save is put aside");
+  }
+  delete disk["dingers.v2"];
+  const pitch={ab:{},res:{},inp:{}}, a=tab(), b=tab();
+  a.store.days["2026-12-01"]={log:[pitch],done:true}; a.store.bestStreak=4; a.store.derbyParks.p1={best:9}; a.recordRound("2026-12-01","p1",{score:9,hr:8,far:400}); a.save();
+  b.store.days["2026-12-01"]={log:[pitch]}; b.store.days["2026-12-02"]={log:[pitch],done:true}; b.store.derbyParks.p1={best:5}; b.store.jname="NEW"; b.save();
+  a.save();
+  const end=JSON.parse(disk["dingers.v2"]);
+  assert(end.days["2026-12-01"].done && end.days["2026-12-02"].done); assert.equal(end.bestStreak,4); assert.equal(end.derbyParks.p1.best,9); assert.equal(end.rounds.length,1);
+  assert.equal(a.sync(),false,"a tab's own save is not news to it");
+  console.log("Saves: damaged files open, two tabs keep both sets of games");
+}

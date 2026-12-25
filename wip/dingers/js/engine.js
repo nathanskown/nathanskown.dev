@@ -533,6 +533,17 @@
       if(sleeve){
         base*=1.-.18*line(y-.855,.007);
         base*=1.-.22*line(y-.873,.004)*step(.36,fract(vU.x*44.))*(1.-smoothstep(.004,.02,fwidth(vU.x)));
+        if(vU.x<3.5 && uP2.w>=0.){ // a round patch on one sleeve: the club's colour, a cream ring and a plain stitched baseball
+          vec2 q=vec2((fract(vU.x-uP2.w+.5)-.5)*1.48,(y-.56)*.92)/.17; float r=length(q), aa=max(fwidth(r),.01);
+          float on=1.-smoothstep(1.-aa,1.+aa,r);
+          vec3 pc=mix(vec3(.74,.71,.64),uP2.rgb,smoothstep(.66-aa,.66+aa,r));
+          pc=mix(pc,vec3(.74,.71,.64),line(r-.9,.035));
+          float sm=abs(length(vec2(abs(q.x)-.86,q.y))-.56);
+          pc=mix(pc,vec3(.55,.05,.045),line(sm,.045)*step(r,.64));
+          pc*=1.-.3*line(r-.985,.03)*step(.4,fract(atan(q.y,q.x)*9.5));
+          base*=1.-.3*(smoothstep(.96,1.02,r)-smoothstep(1.02,1.16,r)); // it stands a little proud of the cloth
+          base=mix(base,pc*vC,on);
+        }
       }else{
         float detail=1.-smoothstep(.006,.023,fwidth(vU.x));
         float edge=line(x-.017,.0035)*(1.-smoothstep(.83,.87,y));
@@ -541,6 +552,19 @@
         float button=(1.-smoothstep(.010,.015,d))*detail*step(y,.84);
         base*=1.-.35*line(d-.014,.005)*detail*step(y,.84);
         base=mix(base,vec3(.78,.76,.71)*vC,button);
+        // stitching: a row down each side of the button strip and one under the collar
+        float dash=step(.4,fract(y*150.));
+        base*=1.-.2*line(x-.027,.0016)*dash*detail*step(y,.86);
+        base*=1.-.2*line(y-collar+.012,.0025)*step(.4,fract(vU.x*150.))*detail;
+        float hx=min(x,.5-x); // front and back alike
+        if(uP.y<.01){ // plain shirts get a line of piping from the collar over the shoulder; pinstripes don't need it
+          vec2 a=vec2(.088,.95), b=vec2(.215,.70)-a, w=vec2(hx,y)-a; float k=clamp(dot(w,b)/dot(b,b),0.,1.);
+          float pd=length((w-b*k)*vec2(1.,.55)); base=mix(base,uP2.rgb*vC,line(pd,.0042)*.9);
+        }
+        // breathable panels under the arms: rows of tiny holes, seen only up close
+        float side=smoothstep(.205,.215,hx)*smoothstep(.2,.26,y)*(1.-smoothstep(.6,.66,y));
+        vec2 mq=vec2(vU.x*230.,y*130.); float mw=max(fwidth(mq.x),fwidth(mq.y));
+        base*=1.-side*(.05+.3*(1.-smoothstep(.2,.34,length(fract(mq)-.5)))*(1.-smoothstep(.3,.7,mw)));
       }
       if(!sleeve && uUseTex==1){
         vec4 ink=texture(uTex,vU);

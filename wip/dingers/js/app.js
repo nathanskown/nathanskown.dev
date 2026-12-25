@@ -17,7 +17,7 @@
   const EPOCH = "2026-12-12"; // Dingers No. 1
 
   /* ---------- storage (v2: the daily challenge; v1 kept only the uniform and gear) ---------- */
-  const {store,save,recordRound,recordRank}=self.DingersStorage;
+  const {store,save,sync,recordRound,recordRank}=self.DingersStorage;
   // a friend's challenge link (?vs=<day no>-<points>, from a share card): their score shows on the home screen and on
   // that day's final screen. Kept for this visit only; the link is tidied out of the address bar
   let rival = null;
@@ -126,8 +126,8 @@
   try { if (!/[?&]flat\b/.test(location.search)) stage = new self.DingersStage.Stage($("stage")); } catch (e) { if (location.search.includes("debug")) console.warn(e.stack); stage = null; } // ?flat: test the no-3D view
   if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
   if (/[?&]debug\b/.test(location.search) || /[?&]showcase=/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
-  $("stage").addEventListener("webglcontextlost", (e) => {
-    e.preventDefault();
+  $("stage").addEventListener("webglcontextlost", (e) => { e.preventDefault(); goFlat(); });
+  function goFlat() { // the 3D park is gone: carry on over the flat field
     if (!stage) return;
     pause("hidden");
     lostBoard = stage.boardB;
@@ -144,7 +144,7 @@
     $("broadcast").hidden = true;
     if (cur?.rep) endReplay();
     say("Graphics interrupted. Switched to the 2D field.");
-  });
+  }
   // phones take the graphics away from a page that sat in the background, then offer them back. Take them: rebuild the ballpark
   // where the game stands, instead of leaving the flat field up until the page is reloaded
   let lostBoard = null;
@@ -1608,7 +1608,14 @@
       st.replayView = store.replayView;
       st.quality = store.graphics === "eco" ? .85 : store.graphics === "detail" ? 2 : quality;
       st.reducedMotion = reduceMQ.matches;
-      const out = stage.frame(now, st);
+      let out;
+      try { out = stage.frame(now, st); frame.bad = 0; }
+      catch (e) { // one bad frame is skipped; if they keep coming, the flat field takes over so the game never freezes
+        if (!frame.bad) console.error(e);
+        frame.bad = (frame.bad || 0) + 1;
+        if (frame.bad >= 20) { frame.bad = 0; goFlat(); }
+        return;
+      }
       const feet=st.bb?.hr && !reduceMQ.matches ? presentation.flightFeet(st.ballW,cur?.out?.res?.dist,st.bb.u) : null;
       const badge=$("carryLive");
       badge.hidden=feet==null || scr!=="play" || stage.shotState?.name==="replay"; // no distance while the ball is still on the bat
@@ -2368,6 +2375,23 @@
   }
 
   addEventListener("resize", () => { if (phase === "result") film(); });
+
+  /* ---------- when something goes wrong ---------- */
+  // After an error, look again a few seconds later. If the pitch it hit never finished, offer a reload instead of a dead screen
+  let watching = 0;
+  function trouble() {
+    if (watching) return;
+    const was = cur, ph = phase;
+    watching = setTimeout(() => {
+      watching = 0;
+      if (cur === was && phase === ph && !paused && !document.hidden && app.dataset.screen === "play" && ["windup", "flight", "after"].includes(ph)) $("crash").hidden = false;
+    }, 9000);
+  }
+  addEventListener("error", (e) => { if (e.message) trouble(); });
+  addEventListener("unhandledrejection", trouble);
+  $("crashGo").onclick = () => location.reload();
+  // another tab finished a game: show it here too
+  addEventListener("storage", (e) => { if (e.key === "dingers.v2" && sync() && app.dataset.screen === "home") { stats(); renderHome(); } });
 
   /* ---------- boot ---------- */
   SND.set(store.sound);

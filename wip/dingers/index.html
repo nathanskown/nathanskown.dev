@@ -22,15 +22,19 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=226e5c39">
+<link rel="stylesheet" href="css/dingers.css?v=f1167409">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
+<div role="alert" id="crash" class="dg-crash" hidden><span>Something went wrong. Reload to carry on from your last save.</span><button type="button" class="dg-btn" id="crashGo">Reload</button></div>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
 <div class="dg-vignette" aria-hidden="true"></div>
 
 <div class="dg" id="app" data-screen="boot" data-phase="idle">
 <a class="dg-skip" href="#main">Skip to content</a>
+<!-- Seen only if the game never starts: the stylesheet reveals it after eight seconds on the blank first screen. -->
+<p class="dg-boot">Dingers hasn't finished loading. Check your connection, then <a href="./">try again</a>.</p>
+<noscript><p class="dg-boot dg-boot-now">Dingers needs JavaScript. Turn it on in your browser's settings, then reload this page.</p></noscript>
 
 <header class="dg-top">
   <!-- The way back to the rest of the site: Dingers has its own look and no site header, so without this a player can leave only with the browser's Back button. -->
@@ -446,6 +450,11 @@
     <label class="dg-rookie"><input type="checkbox" id="rookieIn"> <span><b>Rookie timing</b> The tutorial's orange ring lights up on every pitch at the moment to swing, each swing counts a quarter closer to perfect, and pitches that will miss the zone are flagged on the way in.</span></label>
     <div class="dg-lag-test" id="lagTest" hidden><div class="dg-lag-track" aria-hidden="true"><i id="lagDot"></i><b></b></div><p id="lagMsg" role="status">Tap anywhere in this box the moment the ball reaches the line.</p></div>
   </section>
+  <details class="dg-how"><summary>Privacy and credits</summary>
+  <p>There's no account. Your games, records and career are kept in this browser, on this device. Clearing this site's data erases them.</p>
+  <p>Two things are sent, and only if you ask for them. Posting a Derby score sends the name you type and your swings, and that name and score are public. A scrambled form of your internet address limits how often one connection can post. Backing up a career sends a locked copy that only your private link can open.</p>
+  <p>Dingers is an independent fan project. It isn't affiliated with or endorsed by Major League Baseball or any club. Pitchers, players and situations are made up.</p>
+  </details>
   <a class="dg-btn dg-exit" href="/music/">Back to Games</a>
   <p class="dg-fine">Daily, Derby and three-inning games are saved as you play. A practice game isn’t.</p>
   <p class="dg-fine">Settings are saved on this device only.</p>
@@ -454,25 +463,25 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=226e5c39"></script>
-<script src="js/sim.js?v=226e5c39"></script>
-<script src="js/pitching.js?v=226e5c39"></script>
-<script src="js/innings.js?v=226e5c39"></script>
-<script src="js/teams.js?v=226e5c39"></script>
-<script src="js/engine.js?v=226e5c39"></script>
-<script src="js/animation.js?v=226e5c39"></script>
-<script src="js/baserunning.js?v=226e5c39"></script>
-<script src="js/broadcast.js?v=226e5c39"></script>
-<script src="js/fielding.js?v=226e5c39"></script>
-<script src="js/camera.js?v=226e5c39"></script>
-<script src="js/world.js?v=226e5c39"></script>
-<script src="js/field.js?v=226e5c39"></script>
-<script src="js/crack.js?v=226e5c39"></script>
-<script src="js/sound.js?v=226e5c39"></script>
-<script src="js/presentation.js?v=226e5c39"></script>
-<script src="js/storage.js?v=226e5c39"></script>
+<script src="js/parks.js?v=f1167409"></script>
+<script src="js/sim.js?v=f1167409"></script>
+<script src="js/pitching.js?v=f1167409"></script>
+<script src="js/innings.js?v=f1167409"></script>
+<script src="js/teams.js?v=f1167409"></script>
+<script src="js/engine.js?v=f1167409"></script>
+<script src="js/animation.js?v=f1167409"></script>
+<script src="js/baserunning.js?v=f1167409"></script>
+<script src="js/broadcast.js?v=f1167409"></script>
+<script src="js/fielding.js?v=f1167409"></script>
+<script src="js/camera.js?v=f1167409"></script>
+<script src="js/world.js?v=f1167409"></script>
+<script src="js/field.js?v=f1167409"></script>
+<script src="js/crack.js?v=f1167409"></script>
+<script src="js/sound.js?v=f1167409"></script>
+<script src="js/presentation.js?v=f1167409"></script>
+<script src="js/storage.js?v=f1167409"></script>
 <script src="/assets/highlights.js?v=009e3724"></script>
-<script src="js/app.js?v=226e5c39"></script>
-<script src="js/career-load.js?v=226e5c39"></script>
+<script src="js/app.js?v=f1167409"></script>
+<script src="js/career-load.js?v=f1167409"></script>
 </body>
 </html>

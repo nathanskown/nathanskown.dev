@@ -450,7 +450,8 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
 @media (max-width: 359px) { /* the smallest phones: the swings take only the room their words need, so Pitch fits whole */
   .dg-go { grid-template-columns: auto minmax(84px, 1fr); }
   .dg-sw { grid-template-columns: repeat(3, auto); gap: 2px; }
-  .dg-sw .dg-swb { padding: 6px 8px; font-size: 13px; letter-spacing: .02em; }
+  .dg-sw .dg-swb { min-width: 44px; padding: 6px 8px; font-size: 13px; letter-spacing: .02em; }
+  .dg-house-head { flex-wrap: wrap; }
 }
 @media (max-width: 479px) {
   .dg-no-d { display: none; }
@@ -557,7 +558,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 5px
   .dg-panel .dg-go { position: sticky; bottom: -10px; margin: 0 -10px -10px; padding: 8px 10px 10px; background: rgba(10, 14, 28, .96); box-shadow: 0 -10px 18px rgba(10, 14, 28, .9); z-index: 1; }
   .dg-go { grid-template-columns: 1fr; gap: 6px; }
   .dg-coach-p, .dg-pause p { font-size: var(--fs-sm); line-height: 1.4; }
-  .dg-coach .dg-cta, .dg-pause .dg-cta { min-height: 44px; font-size: 18px; }
+  .dg-coach .dg-cta, .dg-pause .dg-cta { min-height: 46px; font-size: 18px; }
   .dg-day, .dg-house { padding: 6px max(10px, env(safe-area-inset-right)) 6px 10px; }
   .dg-day-card { width: min(460px, 62vw); max-height: 100%; overflow-y: auto; }
   .dg-house-card { width: min(440px, 60vw); overflow-y: auto; }
@@ -1541,3 +1542,15 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-ver { gap: 4px; }
 .cr-ver .dg-btn { margin-top: 6px; }
 .cr-link { box-sizing: border-box; min-height: 46px; width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--edge-2); background: rgba(0, 0, 0, .35); color: var(--ink); font: 500 16px/1.2 ui-monospace, monospace; }
+
+/* when something goes wrong: a game that never starts, and a pitch that never finishes */
+.dg-stage[hidden] { display: none; }
+.dg-exit { color: var(--ink); text-decoration: none; display: flex; align-items: center; justify-content: center; min-height: 46px; }
+.dg-boot { display: none; }
+[data-screen="boot"] .dg-boot { position: fixed; z-index: 5; inset: 40% 24px auto; display: block; margin: 0; padding: 16px; border-radius: var(--r-sm); background: #0a0e1c; color: var(--ink); font-size: var(--fs-md); line-height: 1.5; text-align: center; visibility: hidden; animation: dg-late 0s 8s forwards; }
+[data-screen="boot"] .dg-boot-now { visibility: visible; animation: none; z-index: 6; }
+.dg-boot a { color: var(--gold); }
+@keyframes dg-late { to { visibility: visible; } }
+.dg-crash { position: fixed; z-index: 100; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(92vw, 420px); display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: #0a0e1c; border: 1px solid var(--gold); color: var(--ink); font-size: var(--fs-md); line-height: 1.4; }
+.dg-crash[hidden] { display: none; }
+.dg-crash .dg-btn { flex: none; color: inherit; }
