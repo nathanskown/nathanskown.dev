@@ -1641,3 +1641,19 @@ html.modern .mth>.rec-fold>summary h3{margin:0;font-size:18px}
 }
 
 @media screen{html.modern .hero-go{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 4px}html.modern .hero-go .btn{margin:0}}
+
+@media screen{html.modern .more-of{margin:0 0 16px}
+html.modern .more-of>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font:600 16px/var(--lh-snug) var(--sans);color:var(--accent);cursor:pointer;list-style:none;border-block:1px solid var(--edge)}
+html.modern .more-of>summary::-webkit-details-marker{display:none}
+html.modern .more-of>summary:after{content:'+';font-size:22px;font-weight:400}
+html.modern .more-of[open]>summary:after{content:'\2212'}
+html.modern .more-of[open]>summary{margin-bottom:16px}
+}
+/* Late in a season most results are in: the calendar of what is next leads (Earnings). */
+html.modern .e-late{reading-flow:flex-visual}
+html.modern .e-late>*{order:4}
+html.modern .e-late>.e-top{order:0}
+html.modern .e-late>.e-next{order:1}
+html.modern .e-late>.e-bars{order:2}
+/* The same facts sit one tap away under What each role added. */
+@media screen and (max-width:760px){html.modern .stop .kept{display:none}}

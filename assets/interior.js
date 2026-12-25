@@ -333,6 +333,39 @@ if (document.documentElement.classList.contains('modern')) {
       group.before(map);
       hero.querySelector('.by').remove();
       hero.querySelector('.cue').remove();
+      // The ownership example is the clearest proof of the work, so it follows the jobs directly.
+      document.getElementById('path').after(document.getElementById('case'));
+      const link=to=>chapters.querySelector('a[href="#'+to+'"]');
+      if(link('path')&&link('case')) link('path').after(link('case'));
+      // On a phone each job shows its first points; the rest opens on a tap, for a hiring lens, and on paper.
+      if(matchMedia('(max-width:760px)').matches){
+        const fold=(items,label,wrap)=>{
+          if(!items.length) return;
+          const box=document.createElement('details'), top=document.createElement('summary');
+          box.className='more-of';
+          top.textContent=label;
+          items[0].before(box);
+          const inside=wrap?document.createElement(wrap):box;
+          box.append(top);
+          if(wrap) box.append(inside);
+          inside.append(...items);
+          return box;
+        };
+        for(const stop of list.children){
+          const subs=[...stop.querySelectorAll(':scope>.sub')];
+          if(subs.length) fold(subs.slice(1),subs.slice(1).map(sub=>sub.querySelector('h4').textContent.split(',')[0].replace(' Financial Services USA','')).join(' and '));
+          else{
+            const points=stop.querySelector(':scope>ul'), rest=[...points.children].slice(3);
+            if(rest.length) points.after(fold(rest,rest.length+' more responsibilities','ul'));
+          }
+        }
+        const added=document.querySelector('#path .full');
+        added.querySelector('h3').remove();
+        fold([added],'What each role added');
+        let shut=[];
+        addEventListener('beforeprint',()=>{shut=[...document.querySelectorAll('.more-of:not([open])')];shut.forEach(box=>box.open=true);});
+        addEventListener('afterprint',()=>shut.forEach(box=>box.open=false));
+      }
     }
     if(section==='under-the-hood'){
       // The site pulled apart: one plate per step of the pipeline, in the words of the section below.

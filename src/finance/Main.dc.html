@@ -544,7 +544,7 @@ class Component extends DCLogic {
     var self = this;
     var core = (idx || (this.state || {}).index || { tickers: [] }).tickers.some(function (t) { return t.sym === sym; });
     if (core) {  // core watch list: built nightly, loads instantly
-      DC.load('/data/finance/earnings.json').then(function (e) { self.setState({ earnFeedDown: !e || !!(e.feed && e.feed.ok === false) }); }, function () { self.setState({ earnFeedDown: true }); });
+      DC.load('/data/finance/earnings.json').then(function (e) { self.setState({ earnFeedDown: !e || !!(e.feed && e.feed.ok === false), earn: e }); }, function () { self.setState({ earnFeedDown: true, earn: null }); });
       DC.load('/data/finance/quotes/' + encodeURIComponent(sym) + '.json').then(function (q) {
         if (!q.own || q.own.inst != null) return q;
         return DC.load('/data/finance/ownership/' + encodeURIComponent(sym) + '.json').then(function (o) {
@@ -599,7 +599,7 @@ class Component extends DCLogic {
         var inIdx = function (k) { return (M[k] || []).indexOf(sym) >= 0; };
         var maxOf = function (o) { var v = Object.keys(o || {}).map(function (k) { return o[k]; }).filter(Boolean).sort(); return v.length ? v[v.length - 1] : null; };
         self.setState({ loading: null, notTracked: null, q: {
-          sym: sym, earnFeedDown: feedDown, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (O && O.sector) || (Fl && Fl.sic) || null, top25: (O && (O.top25 || O.top)) || [], ownPeriod: O && O.period,
+          sym: sym, earnFeedDown: feedDown, earnDownSince: E && E.feed && E.feed.downSince, name: q.name || (hit && hit.name) || sym, exch: q.exch || (hit && hit.exch), sector: (M.sectors || {})[sym] || (O && O.sector) || (Fl && Fl.sic) || null, top25: (O && (O.top25 || O.top)) || [], ownPeriod: O && O.period,
           updated: P.updated, liveOverlay: true, quote: q, charts: P.charts, ytd: P.ytd, y1: P.y1, news: P.news,
           stats: { mcap: mcap, pe: pe, dividends: P.stats.dividends, divYield: P.stats.divYield, divSpecial: P.stats.divSpecial, hi52: q.hi52, lo52: q.lo52, avgVol3m: P.stats.avgVol3m, beta: P.stats.beta,
             shares: so, sharesAsOf: so ? B.date : null, epsTTM: Fn && epsFits ? Fn.epsTTM : null },
@@ -841,7 +841,12 @@ class Component extends DCLogic {
         statusStyle: 'font-size: var(--fs-sm); font-weight: 600; padding: 2px 10px; border-radius: 0; white-space: nowrap; ' + (ix.member ? 'background: #FFB84D; color: #000; text-shadow: none;' : 'background: #1A1309; border: 1px solid #4A3517; color: #C99442;') };
     });
     var O = Q.own;
-    var N = Q.next;
+    // the nightly file has no date while the calendar source is down; the Earnings page's estimate is better than none
+    var earn = st.earn, N = Q.next || ((earn && earn.upcoming) || []).filter(function (x) { return x.sym === Q.sym; })[0] || null;
+    var downSince = Q.earnDownSince || (earn && earn.feed && earn.feed.downSince);
+    // last results release: the newest 8-K with item 2.02, from SEC filings
+    var lastRep = ((Q.eightK || []).filter(function (e) { return /(^|,)\s*2\.02/.test(e.items || ''); })[0] || {}).date;
+    var lastSaid = lastRep ? ' Last reported ' + new Date(lastRep + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' (SEC filing).' : '';
     var trend = O ? O.trend || [] : [];
     var tmin = trend.length ? Math.min.apply(null, trend.filter(function (v) { return v !== null; })) - 3 : 0, tmax = trend.length ? Math.max.apply(null, trend.filter(function (v) { return v !== null; })) : 1;
     var ownBars = trend.map(function (v, k) { return 'flex: 1; height: ' + (v === null ? 2 : Math.max(4, Math.round((v - tmin) / ((tmax - tmin) || 1) * 38))) + 'px; background: ' + (k === trend.length - 1 ? '#FFE9C7' : '#6B4E22') + ';'; });
@@ -894,7 +899,7 @@ class Component extends DCLogic {
       passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
       nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : (Q.earnFeedDown || st.earnFeedDown ? 'Date not yet available' : 'Not scheduled yet'),
       nextColor: N ? '#FFB84D' : '#C99442',
-      nextWhen: N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'The earnings calendar source is temporarily unavailable' : 'Dates appear about two weeks ahead'),
+      nextWhen: N && N.dateEst ? 'Estimated from last year’s date. The company hasn’t announced it yet.' : N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'Our calendar source has been down' + (downSince ? ' since ' + F.day(downSince) : '') + '.' + lastSaid : 'Dates appear about two weeks ahead.' + lastSaid),
       nextEst: N && N.est !== null ? F.usd(N.est, 2) : '—', nextN: N && N.nEst ? String(N.nEst) : '—',
       eightK: (Q.eightK || []).map(function (e) {
         var names = String(e.items || '').split(/[,\s]+/).filter(Boolean).filter(function (i) { return i !== '9.01'; })

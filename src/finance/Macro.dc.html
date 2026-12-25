@@ -150,13 +150,6 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="color: #C99442; font-size: var(--fs-md); margin-top: 6px; max-width: 780px">{{headline}}</div>
 </div>
 </section>
-<sc-if value="{{weather}}" hint-placeholder-val="{{ false }}">
-<section class="modern-only m-map" aria-label="Economic weather map">
-<page-art kind="weather" data-v="{{weather}}" role="img" aria-label="{{weatherAlt}}"></page-art>
-<p class="art-key"><span><i class="k3"></i>Wide rings: signal is calm</span><span><i class="k4"></i>Tight rings and a front: signal is flashing caution</span><span>The map shows each signal’s status, not a forecast. Source: FRED.</span></p>
-</section>
-</sc-if>
-
 <section aria-label="Headline indicators">
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px">
 <sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
@@ -176,6 +169,13 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </sc-for>
 </div>
 </section>
+
+<sc-if value="{{weather}}" hint-placeholder-val="{{ false }}">
+<section class="modern-only m-map" aria-label="Economic weather map">
+<page-art kind="weather" data-v="{{weather}}" role="img" aria-label="{{weatherAlt}}"></page-art>
+<p class="art-key"><span><i class="k3"></i>Wide rings: signal is calm</span><span><i class="k4"></i>Tight rings and a front: signal is flashing caution</span><span>The map shows each signal’s status, not a forecast. Source: FRED.</span></p>
+</section>
+</sc-if>
 
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
 
