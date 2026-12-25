@@ -208,7 +208,9 @@
     // home plate (pentagon)
     const hp = { p: [], n: [], u: [], c: [], i: [] }, pts = [[-0.71, 1.42], [0.71, 1.42], [0.71, 0.71], [0, 0], [-0.71, 0.71]];
     pts.forEach(([x, f]) => { hp.p.push(...P(x, f, 0.04)); hp.n.push(0, 1, 0); hp.u.push(0, 0); hp.c.push(1, 1, 1); });
-    hp.i.push(0, 1, 2, 0, 2, 3, 0, 3, 4);
+    hp.i.push(0, 2, 1, 0, 3, 2, 0, 4, 3); // face up, toward the lights
+    const lip = Object.assign({}, hp, { p: hp.p.map((v, k) => (k % 3 === 1 ? 0.025 : k % 3 === 0 ? v * 1.09 : -(0.78 + (-v - 0.78) * 1.09))) }); // the plate's black bevelled edge
+    this.add(r.mesh(lip), mat({ col: [0.02, 0.02, 0.022], spec: 0.25, shin: 30 }), M.ident());
     this.add(r.mesh(hp), white, M.ident());
     // A canvas rosin bag on the back slope of the mound.
     this.add(m.sphere, white, M.trs(P(-1.6, 62.2, 0.83), 0.42, [0.26, 0.095, 0.16]), true);
@@ -418,9 +420,9 @@
     band(0, 55, 66, 294, 305, 160, 190, mat({ mode: 10, p: [110, 3, 0, 0], spec: 0.1 }));
     // the concourse between the decks: a lit back wall behind the last row, under the slab of the deck above
     band(0, 55, 66, 294, 238.3, 57.5, 73, mat({ mode: 10, p: [80, 1, 0, 0], spec: 0.1 }));
-    ring(0, 55, 66, 294, 164.6, 239, 64, 73, mat({ col: [0.03, 0.034, 0.045], spec: 0.05, emis: [0.012, 0.009, 0.006] }));
+    ring(0, 55, 66, 294, 164.6, 239, 64, 73, mat({ mode: 20, p: [46, 7, 0, 0], col: [0.022, 0.025, 0.034], spec: 0.05, emis: [0.004, 0.0035, 0.003] }));
     // a roof canopy over the upper deck, with a strip of lights along its front edge
-    ring(0, 55, 66, 294, 238, 318, 196, 190, steel);
+    ring(0, 55, 66, 294, 238, 318, 196, 190, mat({ mode: 20, p: [40, 6, 0, 0], col: [0.03, 0.034, 0.046], spec: 0.05 }));
     band(0, 55, 66, 294, 238, 192.5, 196, steel);
     band(0, 55, 66, 294, 239, 191, 192.6, mat({ mode: 4, emis: [5.5, 5.2, 4.6], p: [300, 1, 0, 0], unlit: true }));
     for (let a = 70; a <= 290; a += 22) { const t = a * D2R; this.add(m.tube, steel, segment(P(Math.sin(t) * 300, 55 + Math.cos(t) * 300, 150), P(Math.sin(t) * 300, 55 + Math.cos(t) * 300, 196), 1.4)); }
@@ -859,9 +861,9 @@
     soft(0,-262,74,46,glow,.4); soft(0,-372,210,72,deep,.7);        // chin, and the shade beneath it
     const brow = "rgb("+hair+")", tilt = o.eyeBlack ? 8 : o.whiskers ? 4 : -3;
     if (o.whiskers) {
-      fill("M-317 40 Q-260 -142 -145 -160 L-101 -207 Q0 -227 101 -207 L145 -160 Q260 -142 317 40 L320 -450 H-320Z",
-        "rgba("+hair+","+(o.whiskers==="horseshoe" ? .84 : .2)+")");
-      if(o.whiskers!=="horseshoe") for(const k of [1,2,3]) { x.save(); x.translate(0,k*9); fill("M-317 40 Q-260 -142 -145 -160 L-101 -207 Q0 -227 101 -207 L145 -160 Q260 -142 317 40 L320 -450 H-320Z","rgba("+hair+",.035)"); x.restore(); }
+      const full = o.whiskers === "horseshoe", hs = hair.join(",");
+      if (full) fill("M-317 40 Q-260 -142 -145 -160 L-101 -207 Q0 -227 101 -207 L145 -160 Q260 -142 317 40 L320 -450 H-320Z", "rgba(" + hs + ",.84)");
+      else { for (const s of [-1, 1]) { soft(s * 262, -130, 110, 190, hs, .34); soft(s * 175, -255, 150, 140, hs, .34); soft(s * 62, -122, 82, 30, hs, .26); } soft(0, -318, 210, 130, hs, .38); } // a shadow of beard that fades into the cheek
     }
     for (const side of [-1,1]) {
       x.save(); x.scale(side,1);
@@ -1748,7 +1750,7 @@
     P.sweep(0, (t) => V.lerp(top, bot, t), () => hf, hips, null, null, true);
     // the belt is a band of the same waist, a hair proud of it, with its edges turned in: it can't gap or float
     const Bt = this.beltS.surf, band = (t) => 0.15 + 0.23 * t;
-    Bt.sweep(0, (t) => V.lerp(top, bot, band(t)), () => hf, (t) => { const q = hips(band(t)), e = t > 0.1 && t < 0.9 ? 0.022 : -0.03; return [q[0] + e, q[1] + e, q[2], 0, 2, 1]; }, null, null, true);
+    Bt.sweep(0, (t) => V.lerp(top, bot, band(t)), () => hf, (t) => { const q = hips(band(t)), e = t > 0.1 && t < 0.9 ? 0.034 : -0.03; return [q[0] + e, q[1] + e, q[2], 0, 2, 1]; }, null, null, true);
     // legs: one bend through the knee. Pants to just below the knee (bloused), then the sock and calf
     J.legs.forEach(([hip, knee, ank], k) => {
       const pts = [W(V.add(V.mul(V.sub(hip, J.pel), 0.8), V.add(J.pel, [0, 0.1, 0]))), W(knee), W(ank)], path = bentPath(pts, 0.32); // the thigh starts up inside the seat
@@ -1797,7 +1799,8 @@
       const mid = V.lerp(pts[1], pts[3], 0.5), ef = V.sub(pts[2], mid), ref = V.len(ef) > 0.05 ? V.norm(ef) : V.mul(u, -1);
       Ar.sweep(k, path, () => ref, (t) => {
         const r = 0.108 + 0.084 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.036 * bump(t, 0.68, 0.09) - 0.085 * sstep(0.75, 1, t);
-        return [r, r * 0.92, 0.02 * bump(t, 0.3, 0.08), 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
+        const q = lerp(0.045, r, sstep(0.24, 0.38, t)); // slim where the sleeve hides it, so it can't poke through at the shoulder
+        return [q, q * 0.92, 0.02 * bump(t, 0.3, 0.08), 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
       }, (t, a) => 0.1 * ab(a, 0, 0.8) * bump(t, 0.34, 0.09) + 0.14 * ab(a, Math.PI, 0.7) * bump(t, 0.37, 0.07) + 0.08 * ab(a, 0, 0.5) * bump(t, 0.575, 0.035)
         + 0.12 * ab(a, Math.PI * 0.65, 0.6) * bump(t, 0.66, 0.06) + 0.08 * ab(a, -Math.PI * 0.4, 0.6) * bump(t, 0.68, 0.07)
         + 0.018 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.006 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
@@ -1806,14 +1809,14 @@
       // shoulder used to turn adjacent fabric rings inside out.
       const axis = V.norm(V.sub(pts[2],pts[1]));
       const hang = Math.max(0, -V.dot(axis, u)); // with the arm down, the sleeve slopes off the shoulder instead of standing up like a ball
-      const cap = V.add(V.sub(pts[1],V.mul(axis,.165-.075*hang)),V.mul(l,-(.035+.1*hang)*side*(this.mirror?-1:1))), cuff = V.lerp(pts[1],pts[2],.71);
+      const cap = V.add(V.sub(pts[1],V.mul(axis,.165-.075*hang)),V.mul(l,-(.035+.16*hang)*side)), cuff = V.lerp(pts[1],pts[2],.71);
       Je.grids[1 + k].poleNormal = V.mul(axis,-1);
       Je.sweep(1 + k, (t) => V.lerp(cap,cuff,t), () => ref, (t) => {
-        const h = Math.max(0,1-t/(.31+.1*hang));
+        const h = Math.max(0,1-t/(.31+.34*hang)); // a hanging arm's sleeve widens gradually from the neck, not in a puff
         const r = .236 * Math.sqrt(1-h*h) - .012 * sstep(.3,.75,t) + .012 * sstep(.82,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
         (t, a) => 0.02 * Math.sin(a * 4 + t * 7) * t, (t, a) => 1 - 0.08 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
       if (k === 0 && this.look.shirt && !far) { // the sleeve patch stays on the outside of the arm however the elbow turns
-        const ax = V.norm(V.sub(cuff, cap)), out = V.add(V.mul(l, side * (this.mirror ? -1 : 1)), V.mul(u, 0.35));
+        const ax = V.norm(V.sub(cuff, cap)), out = V.add(V.mul(l, side), V.mul(u, 0.35));
         const N = V.norm(V.sub(ref, V.mul(ax, V.dot(ref, ax)))), B = V.cross(ax, N);
         this.jerseyS.mat.p2[3] = ((Math.atan2(V.dot(out, B), V.dot(out, N)) / TAU) + 1) % 1;
       }
@@ -1930,6 +1933,7 @@
     this.people = [this.batter, this.pitcher, this.catcher, this.ump, ...this.fielders, ...this.runners];
     for (const player of this.people) {
       player.drawables = Object.values(player).filter(item => item?.mesh?.vao);
+      for (const item of player.drawables) item.who = player;
     }
     this.cast = this.items.slice(before);
     this.gear = c.gear;
@@ -2868,7 +2872,8 @@
     post.bars = lerp(post.bars, st.bars || 0, 1 - Math.exp(-dt * 5)); post.fade = Math.max(st.fade || 0, post.fade - dt * 2.5);
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
-    return this.r.render({ towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
+    let nearest = null; for (const p of this.people) if (!p.culled && p.pos && !p.head?.hidden) nearest = Math.min(nearest ?? 1e9, V.len(V.sub([p.pos[0], 3, p.pos[2]], this.cam.eye)));
+    return this.r.render({ still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {

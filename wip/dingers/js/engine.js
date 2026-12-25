@@ -150,6 +150,8 @@
   float h31(vec3 p){p=fract(p*0.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+  float vs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.); // a smoother blend, for shapes that catch the light
+    return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
   `;
   const VS_LIT = `#version 300 es
@@ -164,21 +166,35 @@
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform float uWeather, uEco;
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
-  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow; uniform mat4 uLVP;
+  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow, uShadowN; uniform mat4 uLVP, uLVN; uniform float uNear;
   out vec4 o;
   ${NOISE}
   #ifdef SHADOW_BY_HAND
+  float scn(vec3 p){ ivec2 z=textureSize(uShadowN,0); return step(p.z,texelFetch(uShadowN,clamp(ivec2(p.xy*vec2(z)),ivec2(0),z-1),0).r); }
   float sc(vec3 p){ // the same soft comparison, worked out here for phones whose built-in one gives wrong answers
     vec2 z=vec2(textureSize(uShadow,0)), q=p.xy*z-.5, f=fract(q); ivec2 i=ivec2(floor(q)), m=ivec2(z)-1;
     #define TX(X,Y) step(p.z,texelFetch(uShadow,clamp(i+ivec2(X,Y),ivec2(0),m),0).r)
     return mix(mix(TX(0,0),TX(1,0),f.x),mix(TX(0,1),TX(1,1),f.x),f.y); }
   #else
   float sc(vec3 p){ return texture(uShadow,p); }
+  float scn(vec3 p){ return texture(uShadowN,p); }
   #endif
-  float shadowAt(vec4 s){ vec3 p=s.xyz/s.w*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
+  float farShadow(vec4 s){ vec3 p=s.xyz/s.w*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
     vec2 t=1./vec2(textureSize(uShadow,0)); float r=0.;
     for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) r+=sc(vec3(p.xy+vec2(x,y)*t*1.85,p.z-.0012));
     return r/9.; }
+  // Around the action a second, much finer shadow picture takes over. A shadow is crisp where the foot meets the ground and
+  // softens the farther it falls from whatever casts it, so first ask how high the caster is, then blur by that much.
+  // uNear is the half-width of that picture in feet (0 = not in use)
+  float shadowAt(vec4 s){
+    if(uNear<=0.) return farShadow(s);
+    vec3 p=(uLVN*vec4(vW+normalize(vN)*(.05+.13*(1.-max(dot(normalize(vN),-uL1D),0.))),1.)).xyz*.5+.5; vec2 e=abs(p.xy-.5); float in_=1.-smoothstep(.43,.49,max(e.x,e.y));
+    if(in_<=0.) return farShadow(s);
+    float ft=.5/uNear, z=1./890., high=0.; // one foot, across the picture and in depth
+    for(int i=0;i<4;i++){ float a=float(i)*1.5708+.6; high+=1.-scn(vec3(p.xy+vec2(cos(a),sin(a))*ft*.28,p.z-2.2*z)); }
+    float rad=mix(.055,.34,smoothstep(0.,3.,high))*ft, r=0.;
+    for(int i=0;i<12;i++){ float a=float(i)*2.39996, k=sqrt((float(i)+.5)/12.); r+=scn(vec3(p.xy+vec2(cos(a),sin(a))*k*rad,p.z-.2*z)); }
+    r/=12.; return in_>=1.?r:mix(farShadow(s),r,in_); }
   // under the lights each player throws several faint shadows, one per light tower. The other towers' shadows come
   // from the one shadow map: step from the ground toward that tower and ask whether a body is in the way
   float dc(){ float d=length(vW-uCam); return d/(d+60.); } // distance, squeezed into 0..1 (fine steps near the camera)
@@ -195,13 +211,13 @@
   // so there's no seam where the cloth joins up
   float foldH(vec2 uv){ // broad, calm folds
     float a=uv.x*6.28318; vec2 c=vec2(cos(a),sin(a));
-    float w=vn(c*1.5+vec2(uv.y*3.1,uv.y*6.3))*.65+vn(c*2.3+vec2(9.-uv.y*8.,uv.y*13.))*.35;
-    float bunch=.6+.8*exp(-abs(uv.y-.5)*7.)+.5*smoothstep(.72,.98,uv.y);
-    return (1.-abs(2.*w-1.))*bunch; }
+    float w=vs(c*1.5+vec2(uv.y*3.1,uv.y*6.3))*.68+vs(c*2.1+vec2(9.-uv.y*6.,uv.y*9.))*.32;
+    float bunch=.6+.8*exp(-(uv.y-.5)*(uv.y-.5)*22.)+.5*smoothstep(.72,.98,uv.y);
+    float v=2.*w-1.; return (1.-sqrt(v*v+.03))*1.1*bunch; }
   float line(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
   float soft(float x,float w){ return smoothstep(-w,w,x); } // 1 inside (x>0), with an edge about a pixel wide: no stair-steps
   uniform vec4 uFx; // the colour of whatever is bursting in the sky, thrown across the park
-  float gDirt, gFlip; // left behind by field(): how much dirt is here, and which way the grass lies
+  float gDirt, gFlip, gBlade, gChalk; // left behind by field(): how much dirt is here, and which way the grass lies
   // the playing surface, from world position: grass, clay, chalk
   vec3 field(vec2 q, out float spec){
     float r=length(q); float ang=degrees(atan(q.x,q.y));
@@ -215,34 +231,37 @@
     float st=.5-.5*clamp(sin(3.14159*q.y/14.)*ke*.45,-1.,1.);
     float ck=.5-.5*clamp(sin(3.14159*(q.x+q.y)/20.)*sin(3.14159*(q.y-q.x)/20.)*ke*.8,-1.,1.);
     float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
-    vec3 g1=vec3(.017,.066,.016), g2=vec3(.041,.128,.029); // a deep, well-watered green under the lights; the stripes a gentler contrast
+    vec3 g1=vec3(.0215,.056,.0125), g2=vec3(.043,.098,.021); // real turf under lights is a deep, slightly yellow green, never neon
     // mowed stripes flip light and dark with the viewing direction, like real turf
     vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.))); gFlip=mix(1.-m,m,flip);
     vec3 grass=mix(mix(g2,g1,m),mix(g1,g2,m),.35+.65*flip);
     float fq=length(fwidth(q)); float n=fbm(q*.35), n2=mix(vn(q*4.3),.5,smoothstep(.1,.25,fq)), n3=mix(vn(q*19.),.5,smoothstep(.02,.06,fq));
     float n4=mix(vn(q*vec2(1.6,2.4)+7.),.5,smoothstep(.3,.8,fq)); // clumps a foot or so across: the grain you see from a few strides away
-    grass*= .8+.32*n+.17*n2+.13*n3+.14*(n4-.5);
-    { // blades up close: tips catching the light and short dark gaps, leaning with the mowing, gone before they'd shimmer
-      vec2 bq=q*11.; float px=max(length(fwidth(bq)),1e-4), wb=1.-smoothstep(.3,.9,px);
-      if(wb>0.){ vec2 cell=floor(bq), f=fract(bq)-.5; float h=h21(cell), h2=h21(cell+17.3);
-        vec2 o=vec2(h-.5,h2-.5)*.5; float tip=smoothstep(.3,.0,length((f-o)*vec2(1.,.45+.4*flip)));
-        float streak=vn(q*vec2(3.,11.)+flip*3.)-.5;
-        grass*=1.+wb*(.32*tip*(h>.35?1.:-.7)+.22*streak); }
-      // a finer layer right at the camera's feet, so low shots stay crisp instead of going soft
-      vec2 fq2=q*31.; float p2=max(length(fwidth(fq2)),1e-4), w2=1.-smoothstep(.35,.9,p2);
-      if(w2>0.){ vec2 c2=floor(fq2), f2=fract(fq2)-.5; float g=h21(c2+41.);
-        float bl=smoothstep(.22,.0,abs(f2.x-(g-.5)*.4))*smoothstep(.5,-.1,f2.y*(.7+.3*flip));
-        grass*=1.+w2*(.38*bl*(g>.3?1.:-.8)-.06); } }
+    float n5=mix(vn(q*vec2(.55,.8)+31.),.5,smoothstep(1.,2.6,fq)); // yard-wide mottling that still shows from the plate
+    grass*= .8+.32*n+.2*n2+.15*n3+.34*(n4-.5)+.3*(n5-.5);
+    grass=mix(grass,grass*vec3(1.2,1.03,.72),smoothstep(.52,.85,n5*.6+n4*.4)*.4); // drier, yellower tufts among the green
+    gBlade=0.;
+    if(uEco<.5){ // blades up close, with real depth: walk down the line of sight through the top inch and a half of the turf, layer by
+      // layer, and stop at the first blade in the way. Roots sit in shade, tips catch the light, all leaning the way they were mown
+      const float F=13.; float px=max(length(fwidth(q*F)),1e-4), wb=1.-smoothstep(.45,1.5,px);
+      if(wb>0.){ vec3 v=normalize(vW-uCam); vec2 dir=vec2(v.x,-v.z)/max(-v.y,.16), lean=vec2(.1,.5)*(flip-.5)+.05*vec2(sin(q.y*.5+uTime*1.3),cos(q.x*.4+uTime));
+        float hit=0., tone=.5;
+        for(int i=0;i<7;i++){ float h=1.-float(i)/7.; vec2 p=(q+dir*(1.-h)*.13-lean*h*h*.1)*F+float(i-i/2*2)*.5; vec2 c=floor(p), f=fract(p)-.5;
+          float a=h21(c), b=h21(c+17.3); vec2 k=f-(vec2(a,b)-.5)*.62; float tall=.45+.55*h21(c+5.1);
+          if(length(k*vec2(1.25,.85))<.46*sqrt(max(1.-h/tall,0.))+.02){ hit=h; tone=b; break; } }
+        gBlade=wb; float lit=mix(.34,1.5,hit*hit*.55+hit*.45)*(.82+.36*tone);
+        grass=mix(grass,grass*lit*mix(vec3(.9,1.,.85),vec3(1.12,1.05,.95),hit*tone),wb*.85); } }
     grass=mix(grass, grass*vec3(1.08,.95,.7), smoothstep(.55,.9,fbm(q*.08+5.))*.35); // worn patches
     // where fielders stand all game the grass is trampled thin
     for(int k=0;k<3;k++){ vec2 fp=k==0?vec2(-70.,150.):k==1?vec2(70.,150.):vec2(0.,215.); grass=mix(grass,grass*vec3(1.1,.98,.75),smoothstep(14.,2.,length(q-fp))*.35); }
     vec2 mc=vec2(0.,60.5);
     float dm=length(q-mc);
     float aw=fq*.6+.03, awd=aw/max(r,1.)*57.3; // edge softness in feet, and in degrees for the angled edges
-    float skin = soft(95.-dm,aw)*soft(48.-abs(ang),awd)*soft(q.y+3.,aw);
-    float inner = soft(57.-(abs(q.x)+abs(q.y-62.)),aw*1.4);
-    float dirt = max(skin*(1.-inner), soft(13.-r,aw));
-    dirt=max(dirt, soft(9.-dm,aw));
+    float jag=((n2-.5)*.24+(vn(q*9.)-.5)*.2)*(1.-smoothstep(.05,.3,fq)); // grass creeps over the edge in little tufts
+    float skin = soft(95.-dm+jag,aw)*soft(48.-abs(ang),awd)*soft(q.y+3.,aw);
+    float inner = soft(57.-(abs(q.x)+abs(q.y-62.))+jag,aw*1.4);
+    float dirt = max(skin*(1.-inner), soft(13.-r+jag,aw));
+    dirt=max(dirt, soft(9.-dm+jag,aw));
     float od=min(length(q-vec2(-34.,-4.)),length(q-vec2(34.,-4.))); // on-deck circles
     dirt=max(dirt, soft(2.6-od,aw));
     dirt=max(dirt, soft(12.-length(q-vec2(63.6,63.6)),aw)*soft(50.-abs(ang),awd));
@@ -257,7 +276,7 @@
       float line_=dot(p-uFoul.xy,vec2(-t.y,t.x)); gap=mix(117.7-length(q-vec2(0.,55.)),line_,smoothstep(uFoul.y-12.,uFoul.y+12.,q.y));
       if(abs(ang)<50.) gap=min(gap,wallR-r+(abs(ang)>47.?14.:0.)); }
     float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : uFoul.x>0. ? soft(15.-gap,aw) : 0.;
-    vec3 clay=vec3(.225,.079,.038)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
+    vec3 clay=vec3(.192,.078,.040)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
     clay=mix(clay, clay*.72, smoothstep(9.,4.,length(q))*.6); // watered around the plate
     clay=mix(clay, clay*.8, smoothstep(9.,6.,dm)*.4);
@@ -278,8 +297,16 @@
       float lip=1.-smoothstep(.03,.25,abs(groove-.62));
       float grain=vn(q*vec2(11.,31.)+4.*n2);
       clay*=1.-pivot*(.54-.33*grain)+lip*.28;
-      clay+=vec3(.083,.046,.023)*smoothstep(.69,.94,n3);
     }
+    // loose granules and small clods lying on the packed clay, each lit on one side and shaded on the other
+    if(uEco<.5){ float px=length(fwidth(q));
+      for(int k=0;k<2;k++){ float F=k==0?9.:23., w=1.-smoothstep(.25,.8,px*F); if(w<=0.) continue;
+        vec2 p=q*F+float(k)*13.7, c=floor(p), f=fract(p)-.5; float a=h21(c), b=h21(c+3.3); vec2 d=f-(vec2(a,b)-.5)*.6;
+        float R=.09+.2*h21(c+7.7)*(k==0?.8:1.), on=step(k==0?.82:.6,h21(c+11.1)), l=length(d*vec2(1.,.85+.4*a));
+        float peb=on*smoothstep(R,R*.55,l), sh=on*smoothstep(R*1.7,R*.6,length(d-vec2(.05,-.07)))*(1.-peb);
+        clay*=1.+w*(peb*(.1+.55*clamp(dot(d/R,vec2(-.7,.7))+.2,-.6,1.))-sh*.38); }
+      clay*=1.+.2*(vn(q*2.3+4.)-.5)+.16*(vn(q*vec2(.7,.5)+9.)-.5); // damp and dry patches
+      clay=mix(clay,vec3(dot(clay,vec3(.4,.4,.2)))*vec3(1.35,1.,.78),.22*vn(q*.6+2.)); }
     // Windrows and uneven color across the cut, with darker soil at the grass lip.
     grass*=.92+.13*vn(q*vec2(.24,.047));
     // Rake lines and alternating cleat impressions in the base paths.
@@ -295,7 +322,7 @@
       vec2 grain=q*vec2(13.,4.)+n2*2.;
       if(uEco<.5) grain.x+=.32*sin(q.y*.49+uTime*1.6+n2*3.);
       float blade=vn(grain);
-      grass*=1.+detail*.23*(blade-.5);
+      grass*=1.+detail*.23*(blade-.5)*(1.-gBlade);
       float furrow=sin(29.*r+1.8*n2)*.045;
       clay*=1.+detail*(furrow*(1.-wear)+.22*(blade-.5));
       if(r<7. || length(vec2(abs(q.x)-63.6,q.y-63.6))<5. || length(q-vec2(0.,127.3))<6.){
@@ -314,7 +341,7 @@
     // edge softening: a lip where grass meets clay
     spec = mix(mix(.018,.009,dirt),.015,track); // the track is matte: no sheen washing it out at low angles
     // chalk: foul lines, batter's boxes, catcher's box, coach boxes
-    float ch=0.;
+    float ch=0.; float cw=(1.-smoothstep(.02,.09,fq))*step(uEco,.5); q+=(vec2(vn(q*7.),vn(q*7.+31.))-.5)*.05*cw+(vec2(vn(q*23.),vn(q*23.+9.))-.5)*.035*cw; // the edge crumbles
     if(q.y>3. && r<wallR+1.) ch=max(ch, line((abs(q.x)-q.y)*.7071,.22));
     float bx=abs(q.x);
     float box = max(line(bx-1.2,.12)*step(abs(q.y),3.), line(bx-5.2,.12)*step(abs(q.y),3.));
@@ -328,7 +355,8 @@
     ch=max(ch,line(bx-1.8,.11)*step(abs(q.y+5.5),2.5));
     ch=max(ch,line(offL-3.,.13)*step(45.,onL)*step(onL,90.));
     ch*= mix(.58+.42*n3,1.,smoothstep(4.,14.,r));
-    c=mix(c, vec3(.92,.9,.84), ch);
+    ch*=1.-cw*.55*smoothstep(.52,.8,vn(q*15.)*.6+vn(q*41.)*.4); // thin spots where the dirt shows through
+    c=mix(c, vec3(.80,.785,.74)*(.9+.2*mix(.5,vn(q*37.),cw)), ch); gChalk=ch;
     // the lights: brightest over the infield, falling off toward the wall and the foul corners,
     // with soft pools where the six towers aim
     float lightF=mix(1.12,.5,smoothstep(70.,wallR+10.,r))*mix(1.,.8,smoothstep(38.,60.,abs(ang)));
@@ -504,7 +532,7 @@
       if(k>.01 && uEco<.5){ vec2 q=vW.xz; float e=.05, fr=mix(5.,2.6,gDirt), fine=1.-smoothstep(20.,60.,fd);
         #define BUMP(P) (vn((P)*fr)*.6+vn((P)*fr*3.7+9.)*.38*fine)
         float h0=BUMP(q); vec2 g=vec2(BUMP(q+vec2(e,0.))-h0,BUMP(q+vec2(0.,e))-h0)/e; g/=1.+.35*length(g);
-        N=normalize(N-vec3(g.x,0.,g.y)*k*mix(.10,.17,gDirt)); base*=mix(1.,.72+.56*h0,k*.8); } }
+        N=normalize(N-vec3(g.x,0.,g.y)*k*mix(.10,.2,gDirt)*(1.-.5*gChalk)); base*=mix(1.,.72+.56*h0,k*.8*(1.-.7*gChalk)); } }
     else if(uMode==2){ float e; base=crowd(vU,e); em+=e>6.5?vec3(1.,.97,.92)*4.5*(e-7.):base*e; spec=.02; }
     else if(uMode==3){ o=vec4(sky(normalize(vW-uCam))*uOut,1.); return; } // alpha: how far away (1 = sky), for the focus blur
     else if(uMode==4){ vec2 g=fract(vU*uP.xy); float on=step(.12,g.x)*step(g.x,.88)*step(.12,g.y)*step(g.y,.88);
@@ -542,8 +570,8 @@
       vec2 q=vU*uP.xy; vec2 d=vec2(q.x+q.y,q.x-q.y); vec2 fw=max(fwidth(d),1e-4);
       vec2 g=abs(fract(d)-.5); float wcord=.07;
       vec2 cov=clamp((wcord-(.5-g))/fw+.5,0.,1.); float cord=max(cov.x,cov.y);
-      float veil=.1; float k=smoothstep(.25,.6,max(fw.x,fw.y));
-      alpha=mix(cord*.9,veil,k)*uP.z; base=vec3(.34,.35,.37); spec=.5; shin=30.; }
+      float veil=.12; float k=smoothstep(.25,.6,max(fw.x,fw.y));
+      alpha=mix(cord*.9,veil,k)*uP.z; base=vec3(.035,.037,.042); spec=.12; shin=30.; }
     else if(uMode==9){ float s=line(fract(vU.x*uP.x)-.5,.05)*(1.-smoothstep(.15,.4,fwidth(vU.x*uP.x))); base=mix(base, uP2.rgb, s*uP.y); }
     else if(uMode==12){
       bool sleeve=vU.x>1.5;
@@ -609,6 +637,9 @@
       if(uEco<.5){ float hz=refl.y; vec3 env=mix(vec3(.03,.07,.015),vec3(.02,.025,.06),smoothstep(-.05,.02,hz)); // turf below, stands around, sky above
         float bowl=smoothstep(0.,.04,hz)*(1.-smoothstep(.2,.3,hz)); env+=bowl*uTA*.12*(.5+vn(vec2(atan(refl.x,refl.z)*22.,hz*60.)));
         env+=uHorizon*.4*exp(-abs(hz-.3)*9.); em+=env*(.35+1.4*pow(1.-max(dot(N,normalize(uCam-vW)),0.),4.)); }
+      { float a=atan(vL.x,-vL.z), aa=fwidth(vL.y)+.004; // air vents round the back and crown, and the rolled edge of the shell
+        for(int k=0;k<3;k++){ float c=float(k)*.52+.26, w=(abs(a)-c)*length(vL.xz); vec2 q=vec2(w,vL.y-(.235-.02*float(k))); q.y-=clamp(q.y,-.045,.045); float d=length(q);
+          float hole=1.-smoothstep(.022,.022+aa,d), rim_=line(d-.03,.011+aa); base*=1.-.93*hole; spec*=1.-hole; em*=1.-hole; em+=uColor*rim_*step(vL.y,.2)*.25; } }
     }
     else if(uMode==17){ // the belt: loops in the trouser cloth and a dull metal buckle in front
       float a=fract(vU.x+.5)-.5, near=1.-smoothstep(.01,.04,fwidth(vU.x));
@@ -665,6 +696,12 @@
     else if(uMode==19){ // the front of a stand: painted panels, a pale rail on top, the club's stripe under it, grime at the foot
       float px=vU.x*2., pf=fwidth(px); base*=(.88+.2*h21(vec2(floor(px),2.)))*(1.-.55*line(fract(px)-.5,.012+pf*.7)*(1.-smoothstep(.2,.5,pf)));
       base*=mix(.5,1.,smoothstep(0.,.45,vU.y)); base=mix(base,uTA*.55+.01,step(.74,vU.y)*step(vU.y,.88)*.85); if(vU.y>.95) base=vec3(.34,.36,.4); }
+    else if(uMode==20){ // the underside of the upper deck: raking steel beams every few seats, cross members, pipes and a double row of lamps
+      vec2 q=vec2(vU.x*uP.x,vU.y*uP.y); float fx=fwidth(q.x), fy=fwidth(q.y), kx=1.-smoothstep(.3,.8,fx), ky=1.-smoothstep(.3,.8,fy);
+      float bx=abs(fract(q.x)-.5), by=abs(fract(q.y)-.5), beam=smoothstep(.40-fx,.43+fx,bx)*kx, side_=smoothstep(.34,.41,bx)*(1.-beam)*kx, joist=smoothstep(.455-fy,.47+fy,by)*ky;
+      base=uColor*(.75+.4*vn(q*vec2(1.7,2.3)))*(1.-.55*side_); base=mix(base,uColor*1.9,max(beam,joist*.7));
+      vec2 lp=vec2((fract(q.x*2.)-.5),(fract(q.y*.5)-.5)*2.6); float d=length(lp*vec2(1.4,1.)), on=step(.12,h21(floor(vec2(q.x*2.,q.y*.5))));
+      em+=vec3(1.,.84,.6)*on*(smoothstep(.13+fx,.07,d)*3.2*kx+exp(-d*d*9.)*.11+.012)*(1.-.5*beam); spec=.05; }
     if(uUnlit==1){ o=vec4((base+em)*uOut,uMode==11?alpha:dc()); return; }
     vec3 Vd=normalize(uCam-vW);
     float foldAO=1.;
@@ -696,11 +733,16 @@
     float fr=pow(1.-max(dot(N,Vd),0.),5.);
     float s1=pow(max(dot(N,H1),0.),shin)*(spec+fr*spec*2.), s2=pow(max(dot(N,H2),0.),shin)*spec;
     vec3 amb=mix(uGnd,uSky,N.y*.5+.5);
+    if(uEco<.5 && uMode!=1 && vW.y<14.){ // light bouncing up off whatever is underfoot: green over grass, warm over dirt, fading with height
+      vec2 g=vec2(vW.x,-vW.z); float rr=length(g), mm=length(g-vec2(0.,60.5));
+      float dirt=max(max(smoothstep(15.,11.,rr),smoothstep(11.,7.,mm)),smoothstep(98.,92.,mm)*smoothstep(55.,59.,abs(g.x)+abs(g.y-62.))*step(0.,g.y));
+      vec3 b=mix(vec3(.052,.112,.026),vec3(.22,.105,.055),dirt); amb=mix(amb,mix(amb*.86,b*1.25,.6),max(-N.y*.75+.25,0.)*exp(-vW.y*.16));
+      if(uSurf>=1) amb*=mix(.62,1.,smoothstep(-.75,.45,N.y))*.92; } // and less light reaches the undersides
     amb*=mix(vec3(1.06,1.,.96),vec3(.91,.96,1.08),uWeather);
     amb+=vec3(.035,.03,.023)*uExcite;
     if(uMode==1) amb*=mix(.72,1.,sh); // shadows on the grass and clay read a little deeper and crisper
     vec3 c=base*(amb+uL1C*d1*sh+uL2C*d2)+uL1C*s1*sh+uL2C*s2+em;
-    c+=fr*uSky*.35*(1.-step(.5,float(uMode==1)));
+    if(uMode!=1 && uMode!=2 && uMode!=20) c+=fr*uSky*.35*min(1.,spec*3.+.15)*smoothstep(-.1,.5,reflect(-Vd,N).y); // sky glancing off a surface: only where it could see the sky
     // High blue-white backlight picks out the shoulders and cap against the stands.
     if(uSurf==2){
       float edge=pow(1.-clamp(dot(N,Vd),0.,1.),2.5);
@@ -726,6 +768,8 @@
       c+=vec3(.55,.71,.96)*bank*.39+uSky*.18*smoothstep(.05,.8,refl.y);
     }
     if(uMode==8) c+=base*.32;
+    if(uSurf==4){ vec3 T=normalize(vec3(0.,-1.,0.)+N*N.y); T=normalize(T+vec3(.25,0.,.25)*(vn(vU*vec2(260.,9.))-.5)); float th=dot(T,H1), tb=dot(T,H2); // each strand shines across its length, not at a point
+      c+=(uL1C*pow(max(1.-th*th,0.),38.)*.05*sh+uL2C*pow(max(1.-tb*tb,0.),20.)*.05)*(.4+base*4.)*(.5+.9*vn(vU*vec2(340.,6.))); }
     if(uSurf==1 || uSurf==2){
       float edge=pow(1.-clamp(dot(N,Vd),0.,1.),3.)*max(0.,dot(N,-uL2D));
       c+=vec3(.076,.103,.14)*edge*(.75+.25*sh);
@@ -802,7 +846,7 @@
         vec3 q=uEye-uTow[i]; float b=dot(rd,q), s=1./sqrt(max(dot(q,q)-b*b,90.)), g=s*(atan((far+b)*s)-atan(b*s));
         vec3 np=q-rd*b; float down=clamp(-np.y*s,0.,1.); // where the ray passes the lamp: beams fall toward the field, not up into the sky
         float an=atan(dot(np,uRt),-dot(np,uUpv)); float ray=n1(an*9.+float(i)*7.+uTime*.05)*.6+n1(an*23.-uTime*.08)*.4;
-        air+=uAirC*g*(s/(s+.014))*(.3+down*(.2+1.5*ray*ray));
+        air+=uAirC*g*(s/(s+.014))*(.3+down*(.2+1.5*ray*ray))*mix(.3,1.,smoothstep(130.,420.,far));
       }
       if(uShow>.01) for(int i=0;i<7;i++){ // a home run: searchlights in the club's colours swing up from behind the outfield
         float f=float(i)-3., t=uTime*.9+float(i)*1.7; vec3 w=uEye-vec3(f*95.,70.,-560.+abs(f)*34.), bd=normalize(vec3(-f*.10+.42*sin(t),1.,.12*sin(t*.7)));
@@ -825,19 +869,25 @@
   void main(){ vec4 s=texture(uT,vU+uD*vec2(-.9,.45))+texture(uT,vU+uD*vec2(.45,.9))+texture(uT,vU+uD*vec2(.9,-.45))+texture(uT,vU+uD*vec2(-.45,-.9)); o=s*.25; }`;
   const FS_COMP = `#version 300 es
   precision highp float; in vec2 vU; uniform sampler2D uT, uB1, uAO; uniform float uIn, uExp, uFlash, uBars, uTime, uSat, uFade, uDof, uFocus, uAir, uShow, uGrain; uniform vec2 uRes; out vec4 o;
-  uniform vec3 uEye, uRt, uUpv, uFw, uTow[6], uAirC, uTA, uTB; uniform vec4 uRay; uniform int uNT;
+  uniform vec3 uEye, uRt, uUpv, uFw, uTow[6], uAirC, uTA, uTB; uniform vec4 uRay; uniform int uNT; uniform mat4 uPVP; uniform vec2 uMB;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  // when the camera swings to follow a play, what lies beyond the players streaks a little, as it does through a real shutter.
+  // The players stay sharp. uMB.x: how much (0 = off); uMB.y: how far off the nearest player is
+  vec2 streak(float a){ if(uMB.x<=0.) return vec2(0.); float d=60.*min(a,.9985)/(1.-min(a,.9985));
+    vec3 rd=normalize(uFw+uRt*(vU.x*2.-1.+uRay.z)*uRay.x+uUpv*(vU.y*2.-1.+uRay.w)*uRay.y); vec4 p=uPVP*vec4(uEye+rd*d,1.); if(p.w<1.) return vec2(0.);
+    vec2 v=(vU-(p.xy/p.w*.5+.5))*uMB.x*smoothstep(uMB.y*1.3,uMB.y*2.1,d); float l=length(v); return l>.02?v*(.02/l):v; }
   // a filmic curve that keeps strong colours strong: bright reds and blues roll off without turning to white paste
   vec3 film(vec3 x){ vec3 a=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
     float l=max(x.r,max(x.g,x.b)), m=clamp((l*(2.51*l+.03))/(l*(2.43*l+.59)+.14),0.,1.); return mix(a,x/max(l,1e-4)*m,.35*(1.-smoothstep(1.2,5.,l))); }
   void main(){
-    vec4 s0=texture(uT,vU), near_=texture(uAO,vU); vec3 c=s0.rgb*uIn;
+    vec4 s0=texture(uT,vU), near_=texture(uAO,vU); vec3 c=s0.rgb*uIn; vec2 mv=streak(s0.a);
     if(uDof>.01){ // focus blur: only what lies behind the focus distance softens, and sharp things in front never smear onto it
       float coc=uDof*clamp((s0.a-uFocus)/.22,0.,1.);
       if(coc>.02){ float r=coc*7.*uRes.y/900.; vec3 acc=c; float wsum=1.; float rot=h(vU*uRes)*6.283;
-        for(int i=0;i<10;i++){ float fi=float(i), a=fi*2.39996+rot, rr=r*sqrt((fi+.5)/10.); vec2 uv=vU+vec2(cos(a),sin(a))*rr/uRes;
+        for(int i=0;i<10;i++){ float fi=float(i), a=fi*2.39996+rot, rr=r*sqrt((fi+.5)/10.); vec2 uv=vU+vec2(cos(a),sin(a))*rr/uRes+mv*(fi*.1-.45);
           vec4 t=texture(uT,uv); float w=step(uFocus,t.a); acc+=t.rgb*uIn*w; wsum+=w; }
         c=acc/wsum; } }
+    else if(length(mv*uRes)>1.2){ vec3 acc=c; float ws=1., j=h(vU*uRes)-.5; for(int i=0;i<9;i++){ vec4 t=texture(uT,vU+mv*((float(i)+.5+j)/9.-.5)); float w=step(s0.a*.9,t.a); acc+=t.rgb*uIn*w; ws+=w; } c=acc/ws; }
     else { vec2 k=1./uRes; vec3 q=(texture(uT,vU+vec2(k.x,0.)).rgb+texture(uT,vU-vec2(k.x,0.)).rgb+texture(uT,vU+vec2(0.,k.y)).rgb+texture(uT,vU-vec2(0.,k.y)).rgb)*.25*uIn;
       vec3 e=(c-q)*.45; c=max(c+clamp(e,-.12*c-.004,.12*c+.004),0.); } // a light crispening, capped so edges never ring
     float lum=dot(c,vec3(.2126,.7152,.0722));
@@ -932,11 +982,12 @@
     this.fsVao = gl.createVertexArray();
     this.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0);
     this.shadowSize = 2048;
-    this.makeShadow();
+    const nearMap = this.makeShadow(); this.shadowTexN = nearMap.t; this.shadowFbN = nearMap.fb;
+    const farMap = this.makeShadow(); this.shadowTex = farMap.t; this.shadowFb = farMap.fb;
     this.shadowByHand = /[?&]handshadow\b/.test(location.search) || !shadowsWork(gl, this.shadowTex, this.shadowFb);
     if (this.shadowByHand) {
-      gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.NONE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      for (const x of [this.shadowTex, this.shadowTexN]) { gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.NONE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); }
     }
     this.lit = compile(gl, VS_LIT, FS_LIT.replace("#version 300 es\n", "#version 300 es\n" + (this.shadowByHand ? "#define SHADOW_BY_HAND\n#define SHADOW_T highp sampler2D\n" : "#define SHADOW_T highp sampler2DShadow\n")));
     for (const q of [this.depth, this.pts, this.bright, this.down, this.up, this.aoP, this.soft, this.comp, this.fxaa, this.lit]) q.ready();
@@ -1004,7 +1055,7 @@
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
     gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    this.shadowTex = t; this.shadowFb = fb;
+    return { t, fb };
   };
   function colorTarget(gl, w, h, fmt) {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -1054,17 +1105,30 @@
     const lview = M.lookAt(leye, c, Math.abs(L.dir[1]) > 0.95 ? [0, 0, 1] : [0, 1, 0]);
     const lvp = M.mul(M.ortho(-e, e, -e, e, 10, 900), lview);
 
+    // the fine shadow picture: a small square of ground in front of the camera, starting at the nearest player. It moves in whole
+    // dots and changes size in steps, so shadow edges never crawl
+    let near = 0, lvn = lvp, nc = null;
+    if (!S.eco && S.nearest != null && S.nearest < 90) {
+      near = 17 * Math.pow(2, Math.max(0, Math.ceil(Math.log2(Math.max(1, (S.nearest * 0.62) / 17)) * 2)) / 2);
+      const f = V.sub(S.cam.at, S.cam.eye), fl = Math.hypot(f[0], f[2]) || 1, d = Math.min(S.nearest, 90) * Math.min(1, fl / V.len(f)) + near * 0.42;
+      nc = [S.cam.eye[0] + (f[0] / fl) * d, 2, S.cam.eye[2] + (f[2] / fl) * d];
+      const z = V.norm(V.mul(L.dir, -1)), sx = V.norm(V.cross([0, 1, 0], z)), sy = V.cross(z, sx), dot = (2 * near) / this.shadowSize, snap = (a) => Math.round(V.dot(nc, a) / dot) * dot - V.dot(nc, a);
+      nc = V.add(nc, V.add(V.mul(sx, snap(sx)), V.mul(sy, snap(sy))));
+      const ne = V.sub(nc, V.mul(L.dir, 400)); lvn = M.mul(M.ortho(-near, near, -near, near, 10, 900), M.lookAt(ne, nc, [0, 1, 0]));
+    }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
-    // 1. shadow map
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFb); gl.viewport(0, 0, this.shadowSize, this.shadowSize);
-    gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(this.depth); gl.disable(gl.CULL_FACE);
-    gl.uniformMatrix4fv(this.depth.u("uLVP"), false, lvp);
-    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
-    for (const it of S.items) {
-      if (it.hidden || it.culled || !it.shadow) continue;
-      const mesh = it.mesh.lo || it.mesh; // a shadow never needs the fine detail
-      gl.uniformMatrix4fv(this.depth.u("uModel"), false, it.model);
-      gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, mesh.type, 0);
+    // 1. shadow maps
+    gl.useProgram(this.depth); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.viewport(0, 0, this.shadowSize, this.shadowSize);
+    for (const fine of near ? [false, true] : [false]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fine ? this.shadowFbN : this.shadowFb); gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(this.depth.u("uLVP"), false, fine ? lvn : lvp); gl.polygonOffset(fine ? 2.5 : 2, 4);
+      for (const it of S.items) {
+        if (it.hidden || it.culled || !it.shadow) continue;
+        if (fine && it.who && Math.hypot(it.who.pos[0] - nc[0], it.who.pos[2] - nc[2]) > near * 1.5 + 9) continue; // too far off to throw anything into this square
+        const mesh = fine ? it.mesh : it.mesh.lo || it.mesh; // the wide one never needs the fine detail
+        gl.uniformMatrix4fv(this.depth.u("uModel"), false, it.model);
+        gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, mesh.type, 0);
+      }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
@@ -1083,6 +1147,7 @@
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shadowTexN); gl.uniform1i(p.u("uShadowN"), 2); gl.uniformMatrix4fv(p.u("uLVN"), false, lvn); gl.uniform1f(p.u("uNear"), near);
     gl.uniform1i(p.u("uTex"), 0);
     const order = S.sky ? [S.sky].concat(S.items) : S.items;
     let lastMat = null, diss = 0; gl.uniform1f(p.u("uDiss"), 0);
@@ -1154,6 +1219,9 @@
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.ao2.t); gl.uniform1i(q.u("uAO"), 3);
       lamps(q); gl.uniform1f(q.u("uAir"), deep ? 1 : 0);
       gl.uniform1f(q.u("uIn"), inv); gl.uniform1f(q.u("uExp"), P.exp); gl.uniform1f(q.u("uFlash"), P.flash); gl.uniform1f(q.u("uBars"), P.bars);
+      const cut = !this.prevVP || V.len(V.sub(S.cam.eye, this.prevEye)) > 7 || V.dot(fw, this.prevFw) < 0.97; // a new shot, not a move
+      gl.uniformMatrix4fv(q.u("uPVP"), false, cut ? vp : this.prevVP); gl.uniform2f(q.u("uMB"), S.eco || S.still || cut ? 0 : 0.6, S.nearest == null ? 40 : S.nearest);
+      this.prevVP = vp; this.prevEye = S.cam.eye.slice(); this.prevFw = fw;
       gl.uniform1f(q.u("uDof"), P.dof || 0); gl.uniform1f(q.u("uFocus"), (P.focus || 400) / ((P.focus || 400) + 60));
       gl.uniform1f(q.u("uTime"), S.time); gl.uniform1f(q.u("uSat"), P.sat); gl.uniform1f(q.u("uFade"), P.fade); gl.uniform2f(q.u("uRes"), W, H);
     });
