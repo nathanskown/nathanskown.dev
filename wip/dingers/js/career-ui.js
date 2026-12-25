@@ -812,6 +812,7 @@
     if (sc.id === "fa") return [["celebrate", "Free agency", `Welcome to the ${TM.byId[sc.to] ? TM.byId[sc.to].name : ""}`, `A press conference, a jersey held up for the cameras, and a manager who says your name right the first time.`]];
     if (sc.id === "champ") return [
       ["celebrate", "The last out", "World champions", `The ball settles into a glove and the whole dugout comes over the rail at once. Somebody's crying. It might be you.`],
+      ["celebrate", "An hour later", "The clubhouse", `Plastic over every locker. ${cr.mate ? "Everybody is soaked and nobody can hear a thing." : "Everybody is soaked."} The trophy goes around the room twice before it gets to you. It's heavier than it looks.`],
       ["celebrate", "The parade", sc.mvp ? "And the World Series MVP" : "A parade", `Confetti in your hair for a week. ${p.town ? `A banner over Main Street in ${p.town}.` : "A banner over Main Street back home."} ${PP.kid ? `${PP.kid.name} is on someone's shoulders, holding a sign with your number.` : ""}`]];
     if (sc.id === "retire") return [
       ["home", "One last time", "The farewell", `One last walk to home plate. The whole park on its feet. You tip your cap to every section, the way they taught you in rookie ball.`],
@@ -838,6 +839,29 @@
     if (["champ", "hof", "firstMLBHR"].includes(sc.id)) { A.board({ big: sc.id === "champ" ? "CHAMPIONS" : sc.id === "hof" ? "HALL OF FAME" : "FIRST HOMER", sub: car.p.name.toUpperCase() }); A.celebrate(sc.id !== "firstMLBHR"); }
     renderScene();
   }
+  // where each card of a scene takes place: [set, view, what your player does, extras]. Anything not listed stays at the park
+  const PLACE = {
+    recruit: [["bedroom", "wide", "phone", { clock: "6:12", dawn: 1, wear: "plain" }], ["bedroom", "face", "phone", { clock: "6:12", dawn: 1, wear: "plain" }], ["bedroom", "wide", "look", { clock: "9:40", wear: "plain", up: 1, extra: "mate" }], ["bus", "wide", "window", { wear: "plain" }]],
+    draft: [["living", "wide", "watch", { wear: "plain" }], ["draft", "wide", "stand", { hide: 1 }], ["draft", "face", "wave", { named: 1 }], ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]],
+    draft2: [["living", "wide", "watch", { wear: "plain" }], ["living", "face", "watch", { wear: "plain" }], ["living", "wide", "party", { wear: "plain", up: 1 }], ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]], // rounds 3 to 10: a conference call, no stage
+    draft3: [null, ["living", "face", "read", { wear: "plain" }], null, ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]],
+    bus: [["bus", "wide", "window", { wear: "plain" }], ["bus", "face", "listen", { wear: "plain" }], ["office", "wide", "listen"]],
+    promo: [["office", "wide", "listen"], ["clubhouse", "back", "look", { yaw: Math.PI, bare: 1 }], null, ["clubhouse", "wide", "look"]],
+    back: [["office", "wide", "listen"], ["clubhouse", "wide", "look", { mlb: 1 }]],
+    demote: [["office", "face", "listen"]], sponsor: [["office", "wide", "listen"], ["press", "photo", "wave"]], trade: [["clubhouse", "back", "look", { yaw: Math.PI }]],
+    fa: [["press", "wide", "talk"]], allstar: [["clubhouse", "wide", "sit"]], champ: [null, ["clubhouse", "wide", "party", { champ: 1, extra: "party", up: 1 }], null],
+    retire: [null, ["press", "wide", "talk"]], hof: [["hall", "wide", "wave"], ["hall", "face", "cap"]], chapter: [["clubhouse", "face", "sit"]],
+    call: [["bedroom", "wide", "phone", { clock: "11:48", wear: "plain" }], ["bedroom", "face", "phone", { clock: "11:49", wear: "plain" }], ["bedroom", "wide", "party", { clock: "11:51", wear: "plain", extra: "mate", up: 1 }], ["bedroom", "window", "window", { clock: "12:04", wear: "plain" }], ["tunnel", "wide", "walk"], ["clubhouse", "back", "look", { yaw: Math.PI, mlb: 1 }]],
+    debut: [["clubhouse", "wide", "sit", { mlb: 1 }], null, ["clubhouse", "face", "look", { mlb: 1 }]],
+  };
+  function placeFor(id, i) {
+    const p = (PLACE[id === "promo" && scene.cards.length === 2 ? "back" : id === "draft" && car.draft.round > 2 ? (car.draft.round > 10 ? "draft3" : "draft2") : id] || [])[i]; if (!p) return null;
+    const x = Object.assign({}, p[3]), nm = car.p.name.split(/\s+/), club = TM.byId[id === "draft" ? car.draft.club : car.club], pro = car.level !== "COL";
+    const m = car.mlb, lines = id === "hof" ? [`${car.svc} seasons in the majors`, `${m.h} hits · ${m.hr} home runs`, `${car.titles || 0} World Series title${car.titles === 1 ? "" : "s"}`] : null;
+    if (!("mlb" in x)) x.mlb = car.level === "MLB" ? 1 : 0;
+    return Object.assign(x, { set: p[0], cam: p[1], act: p[2], first: nm[0], name1: id === "draft" && !x.named && p[0] === "draft" ? "" : p[0] === "draft" || p[0] === "hall" ? car.p.name.toUpperCase() : nm[nm.length - 1].toUpperCase(), num: String(car.p.num),
+      club: pro || id === "draft" ? (club ? (p[0] === "draft" ? P.clubFull(club.id) : x.mlb ? club.name : C.teamFor(car, car.level).full) : "") : C.COL[car.college].name, kick: id === "draft" ? `ROUND ${car.draft.round} · PICK ${car.draft.pick}` : "", lines });
+  }
   function renderScene() {
     const c = scene.cards[scene.i], last = scene.i === scene.cards.length - 1, party = ["champ", "hof"].includes(scene.id) && !A.calm;
     body().scrollTop = 0;
@@ -855,7 +879,9 @@
       A.board({ big: car.p.name.toUpperCase(), sub: "PICK " + car.draft.pick });
     }
     if (farewell) A.board({ big: "THANK YOU", sub: car.p.name.toUpperCase() });
-    if (ceremony) {
+    const place = A.hasStage ? placeFor(scene.id, scene.i) : null;
+    if (place) A.shot("set", place);
+    else if (ceremony) {
       A.shot("locker", { portrait: farewell && last ? "face" : "full", ceremony, personality: car.p.personality });
     } else if (c[0] === "locker") {
       A.shot("locker", { portrait: ["full", "face", "back"][scene.i % 3] });
@@ -944,6 +970,11 @@
     if (!sandbox) { sandbox = true; KEY = LSD; car = car ? JSON.parse(JSON.stringify(car)) : null; }
     if (k === "exit") { sandbox = false; KEY = LS; car = load(); note = "Back to your real career."; return render(); }
     if (!car) return;
+    if (k.startsWith("scene:")) { // look at one cutscene, without playing up to it
+      const id = k.slice(6); if (id === "draft" && !car.draft) return; const back = () => { car = load(); dress(); render(); };
+      car = JSON.parse(JSON.stringify(car)); if (!car.club) car.club = "MIN"; if (["call", "debut", "champ", "hof", "retire", "fa", "trade", "firstMLBHR", "back"].includes(id)) car.level = "MLB"; else if (car.level === "COL" && !["recruit", "draft"].includes(id)) car.level = "AA";
+      dress(); return playScene(Object.assign({ id: id === "back" ? "promo" : id, to: id === "back" ? "MLB" : id === "promo" ? "AA" : id === "trade" || id === "fa" ? "MIN" : "A", from: "A", dist: 431, opp: "Mariners", hits: 88, pay: 2e5, brand: "Lumen", key: Object.keys(L.CAMPAIGNS)[0], title: "A quiet morning", a: "The cage is empty at eight.", b: "It rarely stays that way.", mvp: true, mlb: true }, { after: back }));
+    }
     const until = { AA: (c) => C.LV[c.level].i >= 4 && c.stage !== "draft", MLB: (c) => c.stage === "mlb", post: (c) => c.stage === "post", winter: (c) => c.stage === "winter", retire: (c) => c.stage === "retired" }[k];
     const ok = C.autopilot(car, until, { club: car.club || "SEA", retireAt: k === "retire" ? 0 : 99, max: 9000 });
     note = ok ? "Jumped ahead (sandbox)." : "Couldn't get there from here (sandbox).";

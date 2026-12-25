@@ -2507,7 +2507,7 @@
     get hasStage() { return !!stage; },
     shot(n, o) {
       if (!stage) return;
-      if (reduceMQ.matches && n !== "locker" && !o?.venueReveal) return;
+      if (reduceMQ.matches && n !== "locker" && n !== "set" && !o?.venueReveal) return;
       stage.shot(n, o);
     },
     // Career's big moments: a line on the scoreboard, and (motion allowed) fireworks with a roar

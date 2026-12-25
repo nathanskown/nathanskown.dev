@@ -888,9 +888,10 @@
   void main(){
     float a0=textureLod(uT,vU,0.).a; vec3 air=airAt(a0); if(a0>.77){ o=vec4(air,1.); return; } // beyond about 200 ft (where distances are too coarse and drew faint rings on flat walls) corners have nothing to gain
     vec2 px=1./uRes; vec3 p=at(vU); float d=length(p);
-    vec3 r=at(vU+vec2(px.x,0.))-p, l=p-at(vU-vec2(px.x,0.)), u=at(vU+vec2(0.,px.y))-p, b=p-at(vU-vec2(0.,px.y));
+    vec2 sp=px*3.; // distances come in small steps, so a slope read from the very next pixel drew faint rings on floors and dirt: read it three pixels out
+    vec3 r=at(vU+vec2(sp.x,0.))-p, l=p-at(vU-vec2(sp.x,0.)), u=at(vU+vec2(0.,sp.y))-p, b=p-at(vU-vec2(0.,sp.y));
     vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l, abs(u.z)<abs(b.z)?u:b));
-    float R=clamp(d*.045,.55,7.), bias=.02+d*d*.000022, sr=R/(d*uRay.y*2.); // how big that is on screen
+    float R=clamp(d*.045,.55,7.), bias=.03+d*d*.000022, sr=R/(d*uRay.y*2.); // how big that is on screen
     float rot=6.28318*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))), occ=0.;
     for(int i=0;i<9;i++){ float f=(float(i)+.5)/9., t=float(i)*2.39996+rot; vec2 k=vec2(cos(t),sin(t))*sqrt(f)*sr; k.x*=uRes.y/uRes.x;
       vec3 v=at(vU+k)-p; float vv=dot(v,v); occ+=max(dot(v,n)-bias,0.)/(vv+.12*R*R)*smoothstep(R*R*2.6,R*R*.5,vv); }

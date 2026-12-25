@@ -2444,10 +2444,12 @@
         }
         if (st.replay != null) this.bRun = null; // the showcase replay puts him back in the box
         const bdt = st.trot || this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age = fb.walk ? fb.playTime : this.bRun.age+bdt;
+        const away = this.playSet ? this.playSet(st) : false; // a career scene somewhere other than the park (sets.js)
         const ceremony = this.shotState?.ceremony && !st.reducedMotion;
         if (this.inCeremony && !ceremony) this.batter.bat.hidden = false;
         this.inCeremony = !!ceremony;
-        if (ceremony) {
+        if (away) { /* posed by the set */ }
+        else if (ceremony) {
           this.batter.bat.hidden = true;
           this.batter.pose(ceremonyPose(this.shotState, this.time));
         } else if(st.retired && !st.reducedMotion){
@@ -2634,6 +2636,7 @@
     this.clothFrame=((this.clothFrame||0)+1)%2;
     for (const player of this.people || []) {
       if (!player.joints || player.head.hidden) continue;
+      if (this.setNow && !this.setNow.cast.includes(player)) continue;
       const delta = V.sub(V.add(player.pos, [0,3,0]), this.cam.eye);
       const distance = V.len(delta);
       const culled = distance > 10 && V.dot(V.norm(delta),forward)
@@ -2651,6 +2654,7 @@
         const e=show ? show.act==="stroll" ? strollPose(0) : actPose(show.who,show.act,show.t) : null, k=e ? sm(show.w) : 0;
         if(e) face[0]=Math.max(face[0],0)+e.smile*k;
         face[2]=e ? e.brow*k : 0; face[3]=e ? e.squint*k : 0;
+        if(this.setNow && player.setFace) { const q=player.setFace; face[0]=q.smile||0; face[2]=q.brow||0; face[3]=q.squint||0; }
       }
       if(player.jerseyS?.mat.p) {
         const wear=player.jerseyS.mat.p;
@@ -2775,7 +2779,8 @@
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
     let nearest = null; for (const p of this.people) if (!p.culled && p.pos && !p.head?.hidden) nearest = Math.min(nearest ?? 1e9, V.len(V.sub([p.pos[0], 3, p.pos[2]], this.cam.eye)));
-    return this.r.render({ mow: this.mow || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
+    const scene = { mow: this.mow || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB };
+    return this.r.render(this.setNow ? this.setScene(scene, st) : scene);
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {

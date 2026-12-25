@@ -56,7 +56,7 @@
     if ((name === "plate" || name === "pitch") && !o && this.shotState && this.shotState.name === name) return;
     // start from the camera as the shot itself set it, before the screen-shape zoom and plate framing: those are
     // applied again on top every frame, and starting from the adjusted values made the zoom jump at every pitch
-    const free = (n) => n === "track" || n === "home" || n === "celebrate" || n === "locker" || n === "pitch"; // shots that skip that zoom
+    const free = (n) => n === "set" || n === "track" || n === "home" || n === "celebrate" || n === "locker" || n === "pitch"; // shots that skip that zoom
     if (name === "plate" && this.shotState && (this.shotState.name === "opener" || (this.shotState.name === "walkup" && this.shotState.v === 2))) { this.cutHome(); return; } // out of a face-on shot it's a clean cut
     const now = { eye: this.cam.eye, at: this.cam.at, fov: this.baseFov || this.cam.fov };
     const raw = this.rawCam && !free(name) && !free(this.shotState ? this.shotState.name : "plate") ? this.rawCam : now;
@@ -282,6 +282,8 @@
       eye = V.add(P(0, 2, 7.5), [Math.sin(a) * R, Math.sin(this.time * 0.2) * 1.5, Math.cos(a) * R]); at = P(0, 6, 3.5); fov = 34;
       const k = clamp(t / 0.8, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
+    } else if (s.name === "set") { // a room away from the park (sets.js)
+      ({ eye, at, fov } = this.setCam(s, t, aspect, st));
     } else if (s.name === "locker") {
       const b = this.batter ? this.batter.pos : P(-2.9, 0.4, 0), a = drift * 0.35 + 1.2, R = 11;
       eye = V.add(b, [Math.sin(a) * R, 4.2 + Math.sin(drift * 0.4) * 0.6, Math.cos(a) * R]); at = V.add(b, [0, 3.4, 0]); fov = 40;
@@ -313,7 +315,7 @@
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
     this.rawCam = { eye: eye.slice(), at: at.slice(), fov };
-    if (s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker" && s.name !== "mug" && s.name !== "pitch") fov = fovFix(fov); // keep this list in step with free() in SP.shot
+    if (s.name !== "set" && s.name !== "track" && s.name !== "home" && s.name !== "celebrate" && s.name !== "locker" && s.name !== "mug" && s.name !== "pitch") fov = fovFix(fov); // keep this list in step with free() in SP.shot
     if (s.name === "plate" || s.name === "punch") {
       // the intro and walk-up hand over to the plate view without a "from": ease the framing in, or it snaps in one frame
       const fit = this.fitPlate(eye, at, fov), k = s.name === "plate" && !s.from ? sm(t / 0.6) : 1;
