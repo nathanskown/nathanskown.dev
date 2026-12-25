@@ -7,7 +7,9 @@
   function lerpPose(a, b, t) {
     if (typeof a === "number") return lerp(a, b, t);
     if (Array.isArray(a)) return a.map((v, i) => lerp(v, b[i], t));
-    const o = {}; for (const k in a) o[k] = k in b ? lerpPose(a[k], b[k], t) : a[k]; return o;
+    const o = {}; for (const k in a) o[k] = k in b ? lerpPose(a[k], b[k], t) : a[k];
+    if (a.stride || b.stride) o.stride = lerp(a.stride || 0, b.stride || 0, t); // only a run has one
+    return o;
   }
   // Monotone Hermite curves keep velocity through intermediate keys without
   // overshooting the planted foot, release point or contact position.
@@ -157,10 +159,10 @@
   function runPose(ph,k,bank=0) {
     const fL=footGait(ph,k), fR=footGait(ph+Math.PI,k);
     const drive=Math.cos(ph+.6)*k, rise=Math.sin(ph-.94)**2;
-    const hand=(side,d)=>[side*(.97-.24*d),3.57+.57*d+.46*d*d,.61+1.18*d];
+    const hand=(side,d)=>[side*(.9-.2*d),3.42+.58*d+.24*d*d,.52+.9*d];
     return {pelvis:[.07*Math.sin(ph)*k+.32*bank,2.83+.19*rise*k,0], hipYaw:-.19*drive, chestYaw:.26*drive,
       lean:.11+.17*k,tilt:.045*drive+bank,footL:[.32,fL.y,fL.z],footR:[-.32,fR.y,fR.z],
-      fyL:.05,fyR:-.05,gHand:hand(1,-drive),tHand:hand(-1,drive),head:-.22*drive+.54*bank,kneeOut:.12};
+      fyL:.05,fyR:-.05,gHand:hand(1,-drive),tHand:hand(-1,drive),head:-.22*drive+.54*bank,kneeOut:.12,stride:clamp(k*2,0,1)};
   }
   // a leap at the wall: u 0 is the last stride, 1 is full stretch, glove above the padding
   function leapPose(u) {
@@ -174,13 +176,14 @@
     return high ? { pelvis: [0, 3.0, 0], hipYaw: 0, chestYaw: 0, lean: -0.05, tilt: 0, footL: [0.55, 0, 0.35], footR: [-0.55, 0, -0.3], fyL: 0.1, fyR: -0.2, gHand: [0.35, 6.55, 0.85], tHand: [-0.05, 6.0, 0.9], head: 0, kneeOut: 0.3 }
       : { pelvis: [0, 1.95, -0.25], hipYaw: 0, chestYaw: 0, lean: 1.0, tilt: 0, footL: [1.05, 0, 0.35], footR: [-1.05, 0, -0.1], fyL: 0.4, fyR: -0.4, gHand: [0.3, 0.55, 1.75], tHand: [-0.15, 0.8, 1.6], head: -0.1, kneeOut: 0.9 };
   }
-  function throwPose(u) {
-    return keyed([
+  const THROW = [
       [0, { pelvis: [0, 2.9, 0], hipYaw: -1.2, chestYaw: -1.35, lean: 0.05, tilt: 0.05, footL: [0.4, 0, 1.4], footR: [-0.45, 0, -0.4], fyL: -0.3, fyR: -1.3, gHand: [0.9, 4.9, 1.5], tHand: [-1.6, 5.1, -0.9], head: 1.3, kneeOut: 0.4 }],
-      [0.55, { pelvis: [0, 2.8, 0.5], hipYaw: -0.2, chestYaw: -0.1, lean: 0.35, tilt: -0.1, footL: [0.4, 0, 1.6], footR: [-0.45, 0.3, 0.1], fyL: -0.1, fyR: -0.8, gHand: [0.7, 3.9, 1.0], tHand: [-0.5, 5.6, 1.9], head: 0.2, kneeOut: 0.4 }],
+      [0.55, { pelvis: [0, 2.8, 0.5], hipYaw: -0.2, chestYaw: -0.1, lean: 0.35, tilt: -0.1, footL: [0.4, 0, 1.6], footR: [-0.45, 0.3, 0.1], fyL: -0.1, fyR: -0.8, gHand: [0.7, 3.9, 1.0], tHand: [-1.0, 5.75, 1.7], head: 0.2, kneeOut: 0.4 }],
       [1, { pelvis: [0, 2.7, 0.8], hipYaw: 0.3, chestYaw: 0.5, lean: 0.7, tilt: -0.1, footL: [0.4, 0, 1.6], footR: [-0.5, 0.6, 0.9], fyL: 0, fyR: -0.4, gHand: [0.5, 3.4, 0.9], tHand: [0.6, 2.9, 1.9], head: 0, kneeOut: 0.4 }],
-    ], u);
-  }
+  ];
+  // the arm comes round outside the ear, never through the cap
+  THROW.splice(1, 0, [0.3, { ...lerpPose(THROW[0][1], THROW[1][1], 0.5), tHand: [-1.5, 5.6, 0.1] }]);
+  const throwPose = (u) => keyed(THROW, u);
   // taking a throw at the bag: a stretch toward it, glove out in front
   const RECV = { pelvis: [0, 2.75, 0.3], hipYaw: 0, chestYaw: 0, lean: 0.35, tilt: 0, footL: [0.45, 0, 1.5], footR: [-0.35, 0, -0.5], fyL: 0.1, fyR: -0.4, gHand: [0.3, 4.3, 2.15], tHand: [-0.35, 3.8, 1.3], head: 0, kneeOut: 0.4 };
   // the same pose moved along the way he faces (the pitcher ends his delivery in front of the rubber)

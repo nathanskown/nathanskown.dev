@@ -587,6 +587,21 @@
         float bowl=smoothstep(0.,.04,hz)*(1.-smoothstep(.2,.3,hz)); env+=bowl*uTA*.12*(.5+vn(vec2(atan(refl.x,refl.z)*22.,hz*60.)));
         env+=uHorizon*.4*exp(-abs(hz-.3)*9.); em+=env*(.35+1.4*pow(1.-max(dot(N,normalize(uCam-vW)),0.),4.)); }
     }
+    else if(uMode==17){ // the belt: loops in the trouser cloth and a dull metal buckle in front
+      float a=fract(vU.x+.5)-.5, near=1.-smoothstep(.01,.04,fwidth(vU.x));
+      float lp=line(abs(abs(a)-.27)-.17,.0065)*step(.07,abs(a));
+      base=mix(base,uP2.rgb*vC*.92,lp);
+      float bx=abs(a), by=abs(vU.y-.5); float bk=step(bx,.034)*step(by,.4);
+      base=mix(base,vec3(.42,.4,.36)*vC,bk*near); spec=mix(spec,.7,bk*near); shin=mix(shin,40.,bk);
+      base*=1.-.8*bk*near*step(bx,.02)*step(by,.2);
+      base*=1.+.5*(1.-bk)*(1.-lp)*near*line(by-.36,.03)*step(.4,fract(vU.x*70.));
+    }
+    else if(uMode==18){ // trousers: pinstripes like the shirt, or a line of piping down the outside of each leg
+      float leg=floor(vU.x*.5+.01), n=leg<.5?20.:12., a=fract(vU.x);
+      float st=line(fract(a*n)-.5,.045)*(1.-smoothstep(.15,.4,fwidth(vU.x*n)));
+      float sd=leg<.5?9.:leg<1.5?abs(a-.75):abs(a-.25);
+      base=mix(base,uP2.rgb*vC,max(st*uP.x,line(sd,.011)*uP.y));
+    }
     else if(uMode==14){
       float panel=abs(fract(vU.x*6.)-.5);
       base*=1.-.28*(1.-smoothstep(.008,.035,panel))*(1.-smoothstep(.01,.08,fwidth(vU.x)));
@@ -1010,8 +1025,9 @@
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
     for (const it of S.items) {
       if (it.hidden || it.culled || !it.shadow) continue;
+      const mesh = it.mesh.lo || it.mesh; // a shadow never needs the fine detail
       gl.uniformMatrix4fv(this.depth.u("uModel"), false, it.model);
-      gl.bindVertexArray(it.mesh.vao); gl.drawElements(gl.TRIANGLES, it.mesh.n, it.mesh.type, 0);
+      gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, mesh.type, 0);
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
