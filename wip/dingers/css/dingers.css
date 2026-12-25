@@ -1372,7 +1372,7 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 #home .dg-menu {overflow-y:auto;flex-shrink:0}
 #home .dg-jam {margin:0;max-width:none;gap:5px;padding:10px;background:#081321aa}
 #home .dg-hero {gap:10px}
-.dg-feature {width:min(100%,490px);text-align:left;padding:20px;border-radius:4px;background:linear-gradient(0deg,#061223e0,#06122300 42%),linear-gradient(98deg,#061223f5 12%,#0a2034dc 51%,#0c203880 88%),url('../img/tile-career.jpg') right center/cover;border:1px solid #e8f4ff47;box-shadow:0 14px 38px #0005}
+.dg-feature {width:min(100%,490px);text-align:left;padding:20px;border-radius:4px;background:linear-gradient(0deg,#061223e0,#06122300 42%),linear-gradient(98deg,#061223f5 12%,#0a2034dc 51%,#0c203880 88%),url('../img/tile-career.jpg?v=30') right center/cover;border:1px solid #e8f4ff47;box-shadow:0 14px 38px #0005}
 .dg-feature-top {display:flex;justify-content:space-between;color:#ffda85;font:800 13px var(--display);text-transform:uppercase;letter-spacing:.12em}
 .dg-feature-top span {color:#b8cdde}
 .dg-feature h2 {font:italic 900 clamp(38px,4.3vw,64px)/.98 var(--display);text-transform:uppercase;letter-spacing:-.02em;max-width:13ch;margin:14px 0 10px;overflow-wrap:anywhere}
