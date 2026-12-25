@@ -126,6 +126,7 @@ for(const k of Object.keys(S.EVEN).slice(0,60)) { const p=S.dayOdds(k).p; assert
 global.location = {search:"?debug"};
 global.self = { DingersSim:S };
 require("../wip/dingers/js/engine.js");
+require("../wip/dingers/js/heads.js");
 require("../wip/dingers/js/teams.js");
 require("../wip/dingers/js/animation.js");
 require("../wip/dingers/js/baserunning.js");

@@ -59,8 +59,8 @@
       if(vendor&&part==4){ p.z+=sin(uTime*5.+(p.x>0.?0.:3.1416))*.4*(1.6-p.y)*step(p.y,1.6); } }
     // colours
     vec3 col=vec3(.03);
-    float pA=.24+.42*pocket;
-    vec3 shirt=h2<pA?uTA*1.55+vec3(.02):h2<pA+.06?uTB:h2<pA+.14?vec3(.74,.73,.7):h2<pA+.5?mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3):mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.62,.6);
+    float pA=.32+.38*pocket;
+    vec3 shirt=h2<pA?uTA*1.55+vec3(.02):h2<pA+.09?uTB:h2<pA+.18?vec3(.74,.73,.7):h2<pA+.44?mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3):mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.55,.3);
     shirt*=.75+.4*h3; if(vendor) shirt=vec3(.86,.62,.05); vec3 club=home?uTA:uOpp; if(mate) shirt=home?vec3(.66,.65,.62):vec3(.34,.35,.37);
     vec3 skin=mix(vec3(.22,.1,.05),vec3(.75,.48,.34),h21(c+11.))*.85, hair=h4<.45?uTA*.8:h4<.7?vec3(.035,.025,.02):h4<.85?vec3(.2,.11,.05):uTB*.7;
     bool cap=h3>.62||extra; if(mate) hair=club*1.1+.01; if(!cap) hair=h4<.5?vec3(.03,.022,.018):h4<.75?vec3(.12,.06,.03):h4<.9?vec3(.36,.22,.09):vec3(.3,.29,.28);

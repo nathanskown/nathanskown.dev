@@ -4,6 +4,7 @@
 (function (root) {
   "use strict";
   const { V, M, segment, G, box, lathe, sphere, cyl, quad, plane, xform, merge, tint, Renderer } = root.DGL;
+  const {headGeo, hairGeo, hairMask, earGeo, neckGeo, capGeo, helmetGeo, billGeo, capMark, helmetMark, paintFace} = root.DingersHeads; // heads.js
   const S = root.DingersSim, TM = root.DingersTeams;
   const P = (x, f, u) => [x, u, -f];
   const lin = (c) => c.map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
@@ -133,6 +134,7 @@
     for (const it of this.proBowl) it.hidden = !!tier;
     for (const it of this.proBoard) it.hidden = !!tier && tier < 5;
     this.park = id;
+    this.mow = tier ? [0, 5, 1, 5, 4, 3, 2][tier] : ({ prairie: 1, harbor: 2, mill: 4, canyon: 6, ivy: 0, bay: 3, railyard: 7, lakeside: 5 })[id] || 0; // which pattern the outfield is mown in (engine.js)
     this.wallProfile=id && S.parks ? S.parks.markers(id).map(([a])=>S.parks.simWall(id,a)) : null;
     // Horizon glow is reflected by cloud bases and distance haze.
     this.light.horizon = ({
@@ -177,8 +179,7 @@
       tube: r.mesh(cyl(1, 1, 1, 14)), tubeCap: r.mesh(cyl(1, 1, 1, 16, true)),
       cube: r.mesh(box(1, 1, 1)), quad: r.mesh(quad(1, 1)),
       torso: r.mesh(lathe([[0.001, -0.02], [0.4, 0.0], [0.42, 0.35], [0.47, 0.9], [0.53, 1.35], [0.56, 1.6], [0.46, 1.8], [0.2, 1.92], [0.001, 1.95]], 22, { sz: 0.66 })),
-      helmet: r.mesh(lathe([[0.49, -0.12], [0.5, 0.05], [0.47, 0.25], [0.36, 0.42], [0.2, 0.5], [0.001, 0.52]], 22)),
-      cap: r.mesh(lathe([[0.4, -0.02], [0.41, 0.12], [0.36, 0.3], [0.2, 0.4], [0.001, 0.42]], 18)),
+      helmet: r.mesh(helmetGeo()), cap: r.mesh(capGeo()), capMark: r.mesh(capMark()), helmetMark: r.mesh(helmetMark()),
       bat: r.mesh(lathe([[0.001, 0], [0.085, 0], [0.09, 0.04], [0.05, 0.09], [0.045, 0.9], [0.06, 1.45], [0.105, 2.15], [0.112, 2.7], [0.1, 2.8], [0.001, 2.81]], 16)),
       // a broken bat: the handle he keeps, and the barrel (centred on its own middle) that spins away
       batHandle: r.mesh(lathe([[0.001, 0], [0.085, 0], [0.09, 0.04], [0.05, 0.09], [0.045, 0.82], [0.03, 0.95], [0.012, 1.12], [0.001, 1.18]], 12)),
@@ -186,7 +187,7 @@
       ball: r.mesh(sphere(1, 24, 14)),
       head: r.mesh(headGeo()), distantHead: r.mesh(headGeo(32,24)),
       flap: r.mesh(flapGeo()), ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
-      neck: r.mesh(lathe([[0.001, -0.05], [1.35, -0.02], [1.15, 0.15], [1.0, 0.4], [0.96, 0.75], [1.04, 1.0], [0.001, 1.02]], 18)),
+      neck: r.mesh(neckGeo()),
       ...(() => { const two = (g, x, y, z) => { const m = r.mesh(g); m.lo = r.mesh(coarse(g, [x, y || x, z || x])); return m; }, glove = mittGeo(); // each with its light copy (see coarse)
         return { hand: two(handGeo(), 0.24, 0.18, 0.24), handB: two(handGeo(true), 0.24, 0.18, 0.24), shoe: two(shoeGeo(), 0.27, 0.2, 0.27), shin: two(shinGeo(), 0.09), mitt: two(glove, 0.085), mittM: two(mirrorG(glove), 0.085), cmitt: two(catcherMittGeo(), 0.12), maskG: two(maskGeo(), 0.05), chestG: two(chestGeo(), 0.1) }; })(), bill: r.mesh(billGeo()),
     };
@@ -832,144 +833,6 @@
       let x = s[0] / l, y = s[1] / l, z = s[2] / l; if (!faces && x * d[0] + y * d[1] + z * d[2] < 0) { x = -x; y = -y; z = -z; } g.n[o] = x; g.n[o + 1] = y; g.n[o + 2] = z; }
     return g;
   }
-  // a head sculpted from a sphere: cranium, brow ridge, eye sockets, cheekbones, a nose, narrowing jaw and chin
-
-  // ---- a painted face ----------------------------------------------------------------------------------------
-  // Painted front-on in real head units (feet across the face), then wrapped into the head's texture layout.
-  const FACE_TH = 1.6; // the texture covers the head out to this angle from straight ahead; beyond it is plain skin
-  const srgb = (c) => Math.round(255 * Math.pow(clamp(c, 0, 1), 1 / 2.2));
-  function paintFace(o) {
-    const S = 1400, W = Math.round(0.7 * S), H = Math.round(0.94 * S), cv = canvas(W, H), x = cv.getContext("2d", { willReadFrequently: true }); // read back below: keep it off the GPU, or reading it stalls the GPU
-    // Graphic shapes stay legible when the head is only a few pixels across.
-    const sk = o.skin.map(srgb), ink = "#201824";
-    const hair = (o.hair || [.03,.02,.015]).map(c => srgb(c*.48));
-    const fill = (path, color) => { x.fillStyle = color; x.fill(new Path2D(path)); };
-    const oval = (a,b,w,h,color) => {
-      x.beginPath(); x.ellipse(a,b,w,h,0,0,TAU); x.fillStyle=color; x.fill();
-    };
-    x.setTransform(S/1000,0,0,-S/1000,W/2,H/2);
-    x.fillStyle = "rgb("+sk+")"; x.fillRect(-350,-470,700,940);
-    // soft modelling under the features: painted light, the way a portrait is blocked in before the detail
-    const soft = (a,b,w,h,rgb,al) => { x.save(); x.translate(a,b); x.scale(w,h); const g=x.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,"rgba("+rgb+","+al+")"); g.addColorStop(.55,"rgba("+rgb+","+al*.45+")"); g.addColorStop(1,"rgba("+rgb+",0)"); x.fillStyle=g; x.beginPath(); x.arc(0,0,1,0,TAU); x.fill(); x.restore(); };
-    const deep = sk.map((v,i)=>Math.round(v*[.62,.47,.43][i])), warm = [Math.min(255,sk[0]*1.02|0),sk[1]*.7|0,sk[2]*.62|0], glow = sk.map(v=>Math.min(255,Math.round(v*1.16+10)));
-    soft(0,300,330,150,deep,.42);                                   // the shade of the brim across the forehead
-    for (const side of [-1,1]) {
-      soft(side*112,58,112,72,deep,.62);                             // eye sockets
-      soft(side*46,-22,30,92,deep,.42);                              // the sides of the nose
-      soft(side*178,-62,104,70,warm,.44);                            // blood in the cheeks
-      soft(side*176,-8,74,34,glow,.6);                               // light along the cheekbone
-      soft(side*268,-170,120,200,deep,.6);                           // the jaw turning away
-      soft(side*118,-128,26,46,deep,.26);                            // the crease from nose to mouth
-    }
-    soft(0,-14,24,98,glow,.75); soft(0,-52,34,24,glow,.6);          // bridge and tip of the nose
-    soft(0,-108,30,18,deep,.32); soft(0,-196,92,24,deep,.5);        // under the nose, under the lip
-    soft(0,-262,74,46,glow,.4); soft(0,-372,210,72,deep,.7);        // chin, and the shade beneath it
-    const brow = "rgb("+hair+")", tilt = o.eyeBlack ? 8 : o.whiskers ? 4 : -3;
-    if (o.whiskers) {
-      const full = o.whiskers === "horseshoe", hs = hair.join(",");
-      if (full) fill("M-317 40 Q-260 -142 -145 -160 L-101 -207 Q0 -227 101 -207 L145 -160 Q260 -142 317 40 L320 -450 H-320Z", "rgba(" + hs + ",.84)");
-      else { for (const s of [-1, 1]) { soft(s * 262, -130, 110, 190, hs, .34); soft(s * 175, -255, 150, 140, hs, .34); soft(s * 62, -122, 82, 30, hs, .26); } soft(0, -318, 210, 130, hs, .38); } // a shadow of beard that fades into the cheek
-    }
-    for (const side of [-1,1]) {
-      x.save(); x.scale(side,1);
-      
-      const eye = new Path2D("M49 42 Q102 86 185 73 Q171 4 92 13 Q62 17 49 42Z");
-      x.fillStyle="#efe6da"; x.fill(eye);
-      x.save(); x.clip(eye);
-      oval(110,48,36,42,ink);
-      oval(110,41,27,31,"#814330");
-      oval(110,52,24,31,"#151421");
-      for(let k=0;k<22;k++){ const t=k/22*TAU; x.strokeStyle=k%2?"rgba(214,140,84,.5)":"rgba(60,26,16,.45)"; x.lineWidth=2; x.beginPath(); x.moveTo(110+13*Math.cos(t),44+15*Math.sin(t)); x.lineTo(110+25*Math.cos(t),42+28*Math.sin(t)); x.stroke(); }
-      oval(110,46,13,16,"#0b0a12");
-      { const g=x.createLinearGradient(0,90,0,40); g.addColorStop(0,"rgba(30,16,24,.72)"); g.addColorStop(1,"rgba(30,16,24,0)"); x.fillStyle=g; x.fillRect(30,0,180,96); } // the lid's shadow on the eye
-      oval(99,60,8,9,"#ffffff"); oval(121,32,5,5,"rgba(255,255,255,.45)");
-      oval(53,40,8,8,"rgba(196,98,84,.7)");
-      x.restore();
-      x.strokeStyle="rgba("+deep+",.8)"; x.lineWidth=5; x.lineCap="round"; x.beginPath(); x.moveTo(52,68); x.quadraticCurveTo(104,112,186,92); x.stroke(); // the fold of the lid
-      x.strokeStyle="rgba("+deep+",.55)"; x.lineWidth=4; x.beginPath(); x.moveTo(62,22); x.quadraticCurveTo(104,-8,168,14); x.stroke();
-      fill("M45 38 Q84 88 196 83 L182 62 Q113 80 45 38",ink);
-      fill("M34 "+(103-tilt)+" L143 139 Q181 146 208 112 L159 113 L46 "+(75-tilt)+"Z",brow);
-      x.strokeStyle=brow; x.lineCap="round"; for(let k=0;k<20;k++){ const t=k/25, bx=40+t*158, by=(t<.7?90-tilt+t/.7*38:128-(t-.7)*50), l=14-t*9; x.lineWidth=5-t*2; x.beginPath(); x.moveTo(bx,by-6); x.lineTo(bx+10+t*8,by+l); x.stroke(); } // hairs, so the brow has an edge that breaks up
-      if(o.eyeBlack) fill("M73 -12 L197 -1 L190 -29 L82 -39Z","#232130");
-      x.restore();
-    }
-    for (const side of [-1,1]) { soft(side*17,-82,15,10,[40,14,12],.85); soft(side*36,-66,13,26,deep,.7); }
-    // lips: the upper one in shade, the lower one catching the light
-    soft(0,-138,88,17,[Math.min(255,deep[0]*1.12|0),deep[1]*.86|0,deep[2]*.92|0],.9); soft(0,-168,70,19,[Math.min(255,sk[0]*1.0|0),sk[1]*.68|0,sk[2]*.68|0],.85); soft(-10,-164,30,7,[255,214,200],.35);
-    if(o.whiskers) for(let k=0;k<900;k++){ const a=Math.sin(k*12.99)*43758.5, b=Math.sin(k*78.2)*12543.1, X=((a-Math.floor(a))*2-1)*300, Y=-150-(b-Math.floor(b))*250; if(Math.abs(X)<90&&Y>-200) continue; x.strokeStyle="rgba("+hair+",.35)"; x.lineWidth=2; x.beginPath(); x.moveTo(X,Y); x.lineTo(X+X*.012,Y-6); x.stroke(); }
-    fill(o.eyeBlack ? "M-93 -145 Q3 -162 95 -122 Q59 -180 -93 -145" :
-      "M-83 -157 Q-21 -133 81 -148 Q-5 -152 -83 -157",ink);
-    if(o.whiskers==="horseshoe") fill("M-119 -174 Q-91 -98 0 -109 Q90 -98 119 -174 L74 -138 L0 -128 L-74 -138Z",brow);
-    // wrap into the head's texture: straight ahead in the middle, out to FACE_TH at the edge; linear colour
-    const src = x.getImageData(0, 0, W, H).data, T = 720, out = canvas(T, T), ox = out.getContext("2d"), img = ox.createImageData(T, T), d = img.data;
-    const lin = new Float32Array(256); for (let i = 0; i < 256; i++) lin[i] = Math.pow(i / 255, 2.2) * 255;
-    for (let py = 0; py < T; py++) for (let px = 0; px < T; px++) {
-      const dx = ((px + 0.5) / T - 0.5) * 2, dy = (1 - (py + 0.5) / T - 0.5) * 2, r = Math.hypot(dx, dy), th = Math.min(r, 1) * FACE_TH;
-      const s0 = Math.sin(th) / (r || 1), fx = dx * s0 * 0.32, fy = dy * s0 * 0.44;
-      const cx = Math.round(W / 2 + fx * S), cy = Math.round(H / 2 - fy * S), w = 1 - sstep(1.2, 1.5, th);
-      let R = sk[0], G = sk[1], B = sk[2];
-      if (cx >= 0 && cy >= 0 && cx < W && cy < H && w > 0) { const si = (cy * W + cx) * 4; R += (src[si] - R) * w; G += (src[si + 1] - G) * w; B += (src[si + 2] - B) * w; }
-
-      const o4 = (py * T + px) * 4;
-      d[o4] = Math.min(255, lin[R | 0]); d[o4 + 1] = Math.min(255, lin[G | 0]); d[o4 + 2] = Math.min(255, lin[B | 0]); d[o4 + 3] = 255;
-    }
-    ox.putImageData(img, 0, 0); return out;
-  }
-  const skull = (y, z) => [y > 0.2 ? 0.2 + (y - 0.2) * 0.9 : y, z < 0 ? z * 0.9 : z];
-  function headGeo(rows = 120, columns = 100) {
-    const g = sphere(1, rows, columns);
-    const E = (x, x0, sx, y, y0, sy) => Math.exp(-((x - x0) * (x - x0)) / (sx * sx) - ((y - y0) * (y - y0)) / (sy * sy));
-    for (let o = 0; o < g.p.length; o += 3) {
-      let x = g.p[o], y = g.p[o + 1], z = g.p[o + 2];
-      { const th = Math.acos(clamp(z, -1, 1)), d = Math.hypot(x, y), r = Math.min(th / FACE_TH, 1), vi = (o / 3) * 2;
-        g.u[vi] = 0.5 + (d > 1e-6 ? x / d : 0) * r * 0.5; g.u[vi + 1] = 0.5 + (d > 1e-6 ? y / d : -1) * r * 0.5; }
-      const front = sstep(0.05, 0.6, z), ax = Math.abs(x);
-      // Broad planes and a compact chin. Match the hair shell above the ears.
-      const jaw = sstep(-.17,-.86,y);
-      x *= 1-.19*jaw;
-      z += front*(.16*jaw+.18*(1-z));
-      [y,z] = skull(y,z);
-      if(y<-.62) y = -.62+(y+.62)*.65;
-      const bridge = E(ax,0,.122,y,-.04,.205);
-      const tip = E(ax,0,.16,y,-.14,.092);
-      const cheek = E(ax,.55,.31,y,-.13,.21);
-      const chin = E(ax,0,.46,y,-.58,.19);
-      z += front*(.069*bridge+.077*tip+.043*cheek+.056*chin);
-      const shade = 1-.18*sstep(-.49,-.84,y);
-      g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z; g.c[o] = g.c[o + 1] = g.c[o + 2] = shade;
-    }
-    return smoothNormals(g);
-  }
-  // hair: a thin shell over the skull; a painted mask gives a smooth hairline and fine strands
-  const hairLine = (z) => 0.4 + 0.24 * sstep(0.25, 0.6, z) - 0.85 * sstep(-0.25, -0.75, z); // forehead, above the ears, down to the nape
-  function hairGeo() {
-    const g = sphere(1, 48, 36);
-    for (let o = 0; o < g.p.length; o += 3) {
-      let x = g.p[o] * 1.035, y = g.p[o + 1] * 1.035, z = g.p[o + 2] * 1.035;
-      [y, z] = skull(y, z);
-      x -= 0.045 * Math.exp(-((y - 0.28) ** 2) / 0.03 - ((z - 0.45) ** 2) / 0.04) * Math.sign(x);
-      g.p[o] = x; g.p[o + 1] = y; g.p[o + 2] = z;
-    }
-    return smoothNormals(g);
-  }
-  function hairMask() {
-    const W = 512, H = 256, c = canvas(W, H), x = c.getContext("2d"), img = x.createImageData(W, H);
-    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-      const u = (px + 0.5) / W, v = 1 - (py + 0.5) / H, t = -Math.PI / 2 + Math.PI * v, r = Math.cos(t);
-      const X = r * Math.cos(u * TAU), Y = Math.sin(t), Z = r * Math.sin(u * TAU);
-      const strand = Math.sin(u * 900 + Math.sin(v * 40) * 3) * 0.5 + 0.5, fuzz = (Math.sin(u * 2311 + v * 517) * Math.sin(v * 1871 - u * 313)) * 0.012;
-      const sb = Math.abs(X) > 0.7 ? 0.38 * sstep(0.08, 0.16, Z) * (1 - sstep(0.36, 0.44, Z)) : 0; // sideburns in front of the ears
-      const edge = Y - (hairLine(Z) - sb) + fuzz;                       // a soft, slightly ragged hairline
-      const a = clamp(edge / 0.03 + 0.5, 0, 1), o = (py * W + px) * 4, sh = 150 + 105 * (0.65 + 0.35 * strand) * (0.8 + 0.2 * sstep(-0.2, 0.9, Y));
-      img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.min(255, sh); img.data[o + 3] = Math.round(a * 255);
-    }
-    x.putImageData(img, 0, 0); return c;
-  }
-  function shellOf(g, d) {
-    const o = { p: g.p.slice(), n: g.n.slice(), u: g.u.slice(), c: g.c.map(() => 1), i: g.i.slice() };
-    for (let k = 0; k < o.p.length; k++) o.p[k] += o.n[k] * d;
-    return o;
-  }
   // the helmet's ear flap: the shell itself carried down over the ear. It starts on the helmet's own rim (same radius, same
   // frame), so there is no seam or gap, and has an inner face and a rounded lower edge
   function flapGeo() {
@@ -985,15 +848,6 @@
       const q = face * n + v * row + u; if (face) i.push(q, q + 1, q + row, q + 1, q + row + 1, q + row); else i.push(q, q + row, q + 1, q + 1, q + row, q + row + 1);
     }
     return smoothNormals({ p, c, i, u: uv, n: new Array(p.length).fill(0) }, true);
-  }
-  function earGeo() {
-    const g = sphere(1, 18, 14);
-    for (let o = 0; o < g.p.length; o += 3) {
-      let x = g.p[o], y = g.p[o + 1], z = g.p[o + 2]; const r = Math.hypot(y, z);
-      x *= 0.35; if (x > 0) x -= 0.16 * Math.exp(-(r * r) / 0.22) - 0.1 * sstep(0.7, 1, r); // a shallow bowl, not a hole
-      g.p[o] = x; g.c[o] = 1 - 0.14 * Math.exp(-(r * r) / 0.2); g.c[o + 1] = g.c[o + 2] = 1 - 0.2 * Math.exp(-(r * r) / 0.2); // warmer in the bowl
-    }
-    return smoothNormals(g);
   }
   // a skin over a row of cross-sections: at(i, k) gives a point, i along (0..1), k around (0..1). Closed at both ends
   function loft(rows, around, at, col, u) {
@@ -1149,15 +1003,6 @@
     for (let i = 0; i < 4; i++) parts.push(tubeG([[0.16 + i * 0.03, 0.2 + i * 0.06, -0.07], [0.28 + i * 0.02, 0.18 + i * 0.06, -0.07]], 0.007, LACE, 5));
     return cup(merge(parts), 0.55, 0.3);
   }
-  // a cap bill in the old brim box's unit space: back edge at z=-0.5 under the crown, rounded front, sides curved down
-  function billGeo() {
-    const g = sphere(1, 28, 10);
-    for (let k = 0; k < g.p.length; k += 3) {
-      const x = g.p[k], y = g.p[k + 1], z = g.p[k + 2];
-      g.p[k] = x * 0.5; g.p[k + 2] = Math.max(z, -0.2) * 0.9 - 0.32; g.p[k + 1] = y * 0.5 - 6 * (x * 0.5) ** 2;
-    }
-    return smoothNormals(g);
-  }
   // the same shape for the other hand: x flipped, triangles reversed so lighting stays right
   function mirrorG(g) {
     const o = { p: g.p.slice(), n: g.n.slice(), u: g.u.slice(), c: g.c.slice(), i: g.i.slice() };
@@ -1214,13 +1059,15 @@
   function handGeo(gloved) {
     // a fist built from parts, in feet: y from the wrist to the knuckles, x across (thumb at +x), palm side +z.
     // Then squeezed into the hand segment's own units (0.15 ft across, 0.36 ft along) so it lands round in the world.
-    const parts = [], palm = sphere(1, 24, 16);
-    for (let k = 0; k < palm.p.length; k += 3) {
-      const x = palm.p[k], y = palm.p[k + 1], z = palm.p[k + 2];
-      const sq = (v) => Math.sign(v) * Math.abs(v) ** 0.75; // squarer than a ball
-      palm.p[k] = sq(x) * 0.11; palm.p[k + 1] = 0.14 + sq(y) * 0.12; palm.p[k + 2] = z * (z > 0 ? 0.055 : 0.048);
-    }
-    parts.push(smoothNormals(palm));
+    // the hand itself: narrow at the wrist, widest across the knuckles, a ridge to each finger over the back, the heel of the thumb in the palm
+    const FX = [0.075, 0.0255, -0.0245, -0.071], parts = [loft(20, 32, (v, k) => {
+      const a = k * TAU, ca = Math.cos(a), sa = Math.sin(a), y = 0.045 + 0.205 * v, end = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (v - 0.84) / 0.16), 2))) * Math.sqrt(Math.min(1, v / 0.06 + 0.3));
+      const w = (0.056 + 0.046 * sstep(0.05, 0.75, v)) * (0.25 + 0.75 * end), th = (0.042 + 0.006 * bump(v, 0.3, 0.3)) * (0.2 + 0.8 * end), e = 2 / 2.7;
+      const x = Math.sign(ca) * Math.pow(Math.abs(ca), e) * w + 0.004 * v, back = sa < 0; let z = Math.sign(sa) * Math.pow(Math.abs(sa), e) * th;
+      if (back) { let r = 0; for (const fx of FX) r += bump(x, fx * (0.55 + 0.45 * v), 0.013); z -= 0.006 * r * sstep(0.25, 0.9, v) * -sa + 0.007 * bump(v, 0.88, 0.09) * r * -sa; }
+      else z += 0.02 * bump(x, 0.055, 0.035) * bump(v, 0.3, 0.28) * sa + 0.01 * bump(x, -0.05, 0.03) * bump(v, 0.35, 0.3) * sa;
+      return [x, y, z];
+    }, [1, 0.985, 0.975])];
     // fingers: smooth curves through the knuckles (not straight pieces), thinning toward rounded tips
     const fingerG = (cp, r0, r1, col) => {
       const pts = [], N = cp.length - 1, cr = (a, b, c, d, t) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
@@ -1230,34 +1077,35 @@
       const g = G(), SEG = 14, n = pts.length;
       const T = pts.map((q, i) => V.norm(V.sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)])));
       let U = V.norm(V.cross(T[0], Math.abs(T[0][0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
-      const ringAt = (q, t, u, r, y0) => { const w = V.cross(t, u), base = g.p.length / 3;
+      let tone = 1; const ringAt = (q, t, u, r, y0) => { const w = V.cross(t, u), base = g.p.length / 3;
         for (let k = 0; k <= SEG; k++) { const a = (k / SEG) * Math.PI * 2, d = V.add(V.mul(u, Math.cos(a)), V.mul(w, Math.sin(a)));
-          const pp = V.add(q, V.mul(d, r)), nn = V.norm(V.add(V.mul(d, Math.sqrt(Math.max(0, 1 - y0 * y0))), V.mul(t, y0)));
-          g.p.push(pp[0], pp[1], pp[2]); g.n.push(nn[0], nn[1], nn[2]); g.u.push(k / SEG, 0); g.c.push(col[0], col[1], col[2]); }
+          const pp = V.add(q, V.mul(d, r * (Math.abs(d[0]) > 0.7 ? 0.97 : 1))), nn = V.norm(V.add(V.mul(d, Math.sqrt(Math.max(0, 1 - y0 * y0))), V.mul(t, y0)));
+          g.p.push(pp[0], pp[1], pp[2]); g.n.push(nn[0], nn[1], nn[2]); g.u.push(k / SEG, 0); const sh = tone * (1 - 0.5 * Math.pow(Math.abs(nn[0]), 3)); g.c.push(col[0] * sh, col[1] * sh, col[2] * sh); }
         return base; };
       const rings = [];
-      const rad = (i) => r0 + (r1 - r0) * (i / (n - 1));
+      const bend = (i) => bump(i / (n - 1), 0.36, 0.1) + bump(i / (n - 1), 0.72, 0.09), rad = (i) => (r0 + (r1 - r0) * (i / (n - 1))) * (1 + 0.09 * bend(i)); // it swells a little at each joint
       // start cap
       for (let c = 4; c >= 1; c--) { const th = (c / 4) * (Math.PI / 2), r = rad(0); rings.push(ringAt(V.sub(pts[0], V.mul(T[0], Math.sin(th) * r)), T[0], U, Math.cos(th) * r + 1e-4, -Math.sin(th))); }
       for (let i = 0; i < n; i++) {
         if (i) { U = V.norm(V.sub(U, V.mul(T[i], V.dot(U, T[i])))); } // carry the frame along without twisting
-        rings.push(ringAt(pts[i], T[i], U, rad(i), 0));
+        tone = 1 - 0.16 * bump(i / (n - 1), 0.36, 0.035) - 0.16 * bump(i / (n - 1), 0.72, 0.035); rings.push(ringAt(pts[i], T[i], U, rad(i), 0)); tone = 1;
       }
       for (let c = 1; c <= 4; c++) { const th = (c / 4) * (Math.PI / 2), r = rad(n - 1); rings.push(ringAt(V.add(pts[n - 1], V.mul(T[n - 1], Math.sin(th) * r)), T[n - 1], U, Math.cos(th) * r + 1e-4, Math.sin(th))); }
       for (let rr = 0; rr + 1 < rings.length; rr++) for (let k = 0; k < SEG; k++) { const a = rings[rr] + k, b = rings[rr + 1] + k; g.i.push(a, a + 1, b, a + 1, b + 1, b); }
       return g;
     };
     // the wrist: narrows into the sleeve, so there is no gap or open end where the arm stops
-    parts.push(tint(xform(sphere(1, 16, 12), M.basis([0, 0.03, 0.002], [0.066, 0, 0], [0, 0.085, 0], [0, 0, 0.05])), [0.97, 0.96, 0.95]));
+    parts.push(tint(xform(sphere(1, 18, 14), M.basis([0.001, 0.035, 0], [0.057, 0, 0], [0, 0.1, 0], [0, 0, 0.044])), [0.99, 0.975, 0.965]));
     if (gloved) { // a batting glove: a strap round the wrist with its tab, and padded panels over the knuckles
-      parts.push(tint(xform(cyl(1, 1, 1, 18), M.basis([0, 0.012, 0.002], [0.076, 0, 0], [0, 0.062, 0], [0, 0, 0.06])), [0.42, 0.42, 0.44]));
+      parts.push(tint(xform(cyl(1, 1, 1, 18), M.basis([0, 0.018, 0.0], [0.068, 0, 0], [0, 0.056, 0], [0, 0, 0.055])), [0.42, 0.42, 0.44]));
       parts.push(tint(xform(box(1, 1, 1), M.basis([-0.012, 0.042, -0.058], [0.06, 0, 0], [0, 0.04, 0], [0, 0, 0.012])), [0.75, 0.75, 0.76]));
-      for (const x of [-0.066, -0.022, 0.022, 0.066]) parts.push(tint(xform(sphere(1, 10, 8), M.basis([x, 0.17, -0.041], [0.018, 0, 0], [0, 0.05, 0], [0, 0, 0.014])), [0.72, 0.72, 0.74]));
+      for (const x of [-0.066, -0.022, 0.022, 0.066]) parts.push(tint(xform(sphere(1, 10, 8), M.basis([x, 0.165, -0.047], [0.017, 0, 0], [0, 0.043, 0], [0, 0, 0.012])), [0.72, 0.72, 0.74]));
     }
-    [[0.077, 0.029, 1], [0.026, 0.030, 1.05], [-0.026, 0.029, 1], [-0.075, 0.026, 0.88]].forEach(([xc, r, L]) => {
-      parts.push(fingerG([[xc, 0.232, -0.022], [xc, 0.24 + 0.05 * L, 0.025], [xc * 0.97, 0.235 + 0.04 * L, 0.08], [xc * 0.94, 0.166, 0.079]], r * 1.08, r * 0.86, [0.96, 0.95, 0.95]));
+    [[0.075, 0.0262, 1], [0.0255, 0.0272, 1.08], [-0.0245, 0.0262, 1], [-0.0705, 0.0228, 0.84]].forEach(([xc, r, L]) => {
+      parts.push(fingerG([[xc * 0.98, 0.205, -0.02], [xc, 0.247 + 0.012 * L, -0.012], [xc, 0.262 + 0.03 * L, 0.036], [xc * 0.97, 0.226 + 0.03 * L, 0.086], [xc * 0.93, 0.17, 0.077]], r * 1.06, r * 0.82, [1, 0.975, 0.965]));
+      if (!gloved) parts.push(tint(xform(sphere(1, 10, 8), M.basis([xc * 0.935, 0.183, 0.077 + r * 0.72], [r * 0.52, 0, 0], [0, 0.0125, 0], [0, 0, 0.005])), [1.12, 1.06, 1.04])); // nails
     });
-    parts.push(fingerG([[0.09, 0.05, 0.02], [0.12, 0.12, 0.06], [0.085, 0.18, 0.105], [0.035, 0.19, 0.118]], 0.036, 0.029, [1, 1, 1])); // thumb over the fingers
+    parts.push(fingerG([[0.052, 0.07, 0.022], [0.098, 0.115, 0.05], [0.1, 0.165, 0.088], [0.048, 0.192, 0.112]], 0.036, 0.0265, [1, 0.98, 0.97])); // thumb over the fingers
     const g = merge(parts), S = [1 / 0.15, 1 / 0.36, 1 / 0.15];
     for (let k = 0; k < g.p.length; k += 3) {
       for (let j = 0; j < 3; j++) { g.p[k + j] *= S[j]; g.n[k + j] /= S[j]; }
@@ -1463,23 +1311,24 @@
     surf("jerseyS", [[40, 44], [20, 32], [20, 32]], Object.assign({}, jersey, { surf: 1 }));
     surf("armS", [[42, 24], [42, 24]], Object.assign({}, look.bareArms ? skin : under, { surf: look.bareArms ? 2 : 1 }));
     surf("beltS", [[6, 32]], Object.assign({}, belt, { surf: 1 }));
-    add("neck", m.neck, skin);
+    const flesh = Object.assign({}, skin, { surf: 3, spec: 0.035 }); // lit like the face, so there is no line where they meet
+    add("neck", m.neck, flesh);
     if (o.face) {
-      const fk = JSON.stringify([look.skin, look.hair, look.whiskers, !!look.eyeBlack]);
+      const v = look.face ?? Math.round((look.faceWidth ?? 0.288) * 1000) % 7, fk = JSON.stringify([look.skin, look.hair, look.whiskers, !!look.eyeBlack, v]);
       st.faceTex = st.faceTex || {};
-      st.faceTex[fk] = st.faceTex[fk] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, whiskers: look.whiskers, eyeBlack: look.eyeBlack }), true);
-      add("head", m.head, mat({ tex: st.faceTex[fk], surf: 3, spec: 0.035, shin: 24 }));
+      st.faceTex[fk] = st.faceTex[fk] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, whiskers: look.whiskers, eyeBlack: look.eyeBlack, v }), true);
+      add("head", m.head, mat({ tex: st.faceTex[fk], surf: 3, spec: 0.035, shin: 24, p2: [0, 0, look.skin[0] < 0.3 ? 0 : v % 4, 0] }));
     } else add("head", m.head, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.04, 0.02, 0.015] }));
     add("lid", look.helmet ? m.helmet : m.cap, lid); add("brim", m.bill, lid);
     if (look.helmet && this.role !== "catcher") add("flap", m.flap, lid);
     for (const s of ["L", "R"]) {
-      add("foot" + s, m.shoe, cleat); add("hand" + s, look.batGlove ? m.handB : m.hand, look.batGlove ? mat({ col: look.batGlove, spec: 0.3, surf: 1 }) : skin);
+      add("foot" + s, m.shoe, cleat); add("hand" + s, look.batGlove ? m.handB : m.hand, look.batGlove ? mat({ col: look.batGlove, spec: 0.13, shin: 18, surf: 1, p: [0, 0, 0, 1] }) : skin);
     }
     if (o.face) {
       st.hairTex = st.hairTex || st.r.texture(hairMask(), true);
       add("hair", m.hair, mat({ col: look.hair || [0.03, 0.02, 0.015], tex: st.hairTex, alphaTest: 0.5, spec: 0.05, shin: 12, surf: 4 }), false); // no shadow: the clear part of the shell must not darken the face
       for (const sd of ["L", "R"]) {
-        add("ear" + sd, m.ear, skin, false); // eyes, brows, lips and eye black are painted onto the head
+        add("ear" + sd, m.ear, flesh, false);
       }
     }
     if (look.mitt) { add("mitt", this.role === "pitcher" ? m.mittM : this.role === "catcher" ? m.cmitt : m.mitt, glove); this.handL.hidden = true; } // the glove hand is inside the glove
@@ -1487,7 +1336,7 @@
     if (look.mask) add("mask", m.maskG, mat({ col: [1, 1, 1], spec: 0.6, shin: 50 }));
     if (look.chest) add("chestPad", m.chestG, mat({ col: look.chest, spec: 0.12, shin: 16 }));
     if (look.bat) add("bat", m.bat, mat({ mode: 15, col: look.bat, spec: look.batSpec || 0.7, shin: 70 }));
-    if (look.capTex && this.role !== "catcher") add("capMark", m.quad, mat({ tex: look.capTex, alphaTest: 0.35, spec: 0.1 }), false);
+    if (look.capTex && this.role !== "catcher") add("capMark", look.helmet ? m.helmetMark : m.capMark, mat({ tex: look.capTex, alphaTest: 0.35, spec: 0.1 }), false);
     this.look = look;
   }
   const PP = Person.prototype;
@@ -1583,7 +1432,7 @@
     const gaze = V.add(V.mul(f, Math.cos(hy)), V.mul(l, Math.sin(hy)));
     const headUp = Q.nod ? V.norm(V.add(upright, V.mul(gaze, Q.nod))) : upright;
     const hl2 = V.norm(V.cross(headUp, gaze)), hfwd = V.cross(hl2, headUp);
-    const head = V.add(V.add(neck, V.mul(u, 0.51)), V.mul(hfwd, 0.04));
+    const head = V.add(V.add(neck, V.mul(u, 0.47)), V.mul(hfwd, 0.05));
     const hipL = V.add(pel, V.add(V.mul(hl, 0.42), [0, -0.14, 0])), hipR = V.add(pel, V.add(V.mul(hl, -0.42), [0, -0.14, 0]));
     const ankL = V.add(Q.footL, [0, 0.3, 0]), ankR = V.add(Q.footR, [0, 0.3, 0]);
     // Keep cubic interpolation from pulling a planted cleat below the dirt.
@@ -1596,7 +1445,7 @@
       kpR = V.lerp(kpR, to, Q.kneel);
     }
     const kneeL = this.settle("kL", hipL, ankL, ik(hipL, ankL, 1.62, 1.55, kpL)), kneeR = this.settle("kR", hipR, ankR, ik(hipR, ankR, 1.62, 1.55, kpR));
-    const HS = 1.10, hl2s = V.mul(hl2, HS), us = V.mul(headUp, HS), hfs = V.mul(hfwd, HS);
+    const HS = 1.0, hl2s = V.mul(hl2, HS), us = V.mul(headUp, HS), hfs = V.mul(hfwd, HS);
     // hands
     let hL, hR;
     if (bat) { // both hands on the handle
@@ -1657,28 +1506,29 @@
       frame(this["foot"+s], V.add(V.sub(ank,V.mul(top,.18)),V.mul(fore,.22)),
         V.mul(fl,.205),V.mul(fore,.555),V.mul(top,.215));
     }
-    seg(this.neck, V.sub(neck, V.mul(u, 0.12)), V.add(neck, V.mul(u, 0.5)), 0.199);
+    { const a = V.sub(neck, V.mul(u, 0.1)), b = V.add(V.add(head, V.mul(us, -0.2)), V.mul(hfs, -0.07)), Y = V.sub(b, a), d = V.norm(Y), z0 = V.norm(V.add(f, hfwd)), X = V.norm(V.cross(d, z0)), Z = V.cross(X, d);
+      frame(this.neck, a, V.mul(X, 0.196), Y, V.mul(Z, 0.2)); } // it turns half as far as the head does
     // Keep the skull, hairline and ears together as proportions vary across the roster.
     const width = this.look.faceWidth ?? 0.288;
     const height = this.look.faceHeight ?? 0.45;
     frame(this.head, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
     if (this.hair) frame(this.hair, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
-    frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.75 : Math.max(0.79, width * 2.55)), V.mul(us, this.look.helmet ? 0.92 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
+    frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.75 : Math.max(0.79, width * 2.55)), V.mul(us, this.look.helmet ? 0.86 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
     if (this.capMark) { // the letters on the cap's front panel, tipped back with the crown
-      const cf = V.norm(V.add(hfs, V.mul(us, this.look.helmet ? 0.14 : 0.32)));
-      frame(this.capMark, V.add(V.add(head, V.mul(us, 0.323)), V.mul(hfs, this.look.helmet ? 0.48 : 0.427)), V.mul(hl2s, 0.34 * (this.mirror ? -1 : 1)), V.mul(V.norm(V.cross(cf, hl2s)), 0.3), V.mul(cf, 1));
+      const h = this.look.helmet; // sewn to the crown: the same frame as the cap itself
+      frame(this.capMark, V.add(V.add(head, V.mul(us, h ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, (h ? 0.75 : Math.max(0.79, width * 2.55)) * (this.mirror ? -1 : 1)), V.mul(us, h ? 0.86 : 0.88), V.mul(hfs, h ? 0.95 : 1.06));
     }
     const brimFwd = this.look.helmet ? 0.45 : 0.435;
     const turned = this.role === "catcher" ? -1 : 1; // a catcher wears his helmet back to front, under the mask
     frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd * turned)), V.mul(us, 0.215)), V.mul(hl2s, 0.55 * turned), V.mul(us, 0.03), V.mul(hfs, 0.27 * turned));
     if (this.flap) { // ear flap on the side facing the pitcher (the batter's front side)
       const side = this.look.flapSide || 1;
-      frame(this.flap, V.add(V.add(head, V.mul(us, 0.275)), V.mul(hfs, -0.01)), V.mul(hl2s, 0.75 * side), V.mul(us, 0.92), V.mul(hfs, 0.95)); // the helmet's own frame, so it grows out of the rim
+      frame(this.flap, V.add(V.add(head, V.mul(us, 0.275)), V.mul(hfs, -0.01)), V.mul(hl2s, 0.75 * side), V.mul(us, 0.86), V.mul(hfs, 0.95)); // the helmet's own frame, so it grows out of the rim
     }
     if (this.earL) { // ears (the rest of the face is painted on)
       const at = (fx, fy, fz) => V.add(V.add(V.add(head, V.mul(hl2s, fx)), V.mul(us, fy)), V.mul(hfs, fz));
       for (const [sd, k] of [["L", 1], ["R", -1]]) {
-        frame(this["ear" + sd], at((width + .003) * k, -.016, .005), V.mul(hl2s, .13 * k), V.mul(us, .091), V.mul(hfs, .053));
+        frame(this["ear" + sd], at(width * .955 * k, -.03, -.02), V.mul(hl2s, .062 * k), V.mul(us, .108), V.mul(hfs, .07));
       }
     }
     if (this.mask) frame(this.mask, V.add(V.add(head, V.mul(hfs, 0.38)), V.mul(us, -0.03)), V.mul(hl2s, 1.05), V.mul(us, 1.0), V.mul(hfs, 1.05));
@@ -1785,7 +1635,8 @@
     P.melt(prims, 0.06, far ? 2 : 4, (g, t) => (g ? 1 - sstep(0.22, 0.46, t) : sstep(0.4, 0.54, t)));
     // torso: waist to neck, twisting from the hips to the chest, broad shoulders and a fuller chest
     const base = W(V.add(J.spine, V.mul(J.u, -0.02))), nk = W(V.add(J.neck, V.mul(J.u, 0.1)));
-    const torso = torsoShape;
+    // the drawn collar closes in round the neck (the last inch only; what keeps the arms clear of the shirt is unchanged)
+    const torso = (t) => { const q = torsoShape(t), k = sstep(0.84, 1, t); if (k) { q[0] = lerp(q[0], 0.226, k); q[1] = lerp(q[1], 0.232, k); } return q; };
     const twist=V.dot(J.hl,J.f);
     Je.sweep(0, (t) => V.lerp(base, nk, t), (t) => V.norm(V.lerp(hf, f, sstep(0, 0.75, t))), torso, (t, a) => 0.055 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
       + 0.07 * (ab(a, Math.PI - 0.6, 0.45) + ab(a, Math.PI + 0.6, 0.45)) * bump(t, 0.73, 0.09) - 0.05 * ab(a, Math.PI, 0.14) * sstep(0.15, 0.3, t) * (1 - sstep(0.8, 0.9, t))
@@ -1803,12 +1654,12 @@
       const pts = sleeves[k] = [W(V.add(V.add(sh, V.mul(J.l, -0.3 * side)), V.mul(J.u, -0.06))), W(V.add(sh, V.mul(J.u, -0.04))), W(el), W(wrist)], path = bentPath(pts, 0.6);
       const mid = V.lerp(pts[1], pts[3], 0.5), ef = V.sub(pts[2], mid), ref = V.len(ef) > 0.05 ? V.norm(ef) : V.mul(u, -1);
       Ar.sweep(k, path, () => ref, (t) => {
-        const r = 0.108 + 0.084 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.036 * bump(t, 0.68, 0.09) - 0.085 * sstep(0.75, 1, t);
+        const r = 0.108 + 0.084 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.036 * bump(t, 0.68, 0.09) - (this.look.bareArms ? 0.077 : 0.06) * sstep(0.75, 0.97, t) - 0.02 * sstep(0.985, 1, t); // a long sleeve ends in a cuff over the wrist
         const q = lerp(0.045, r, sstep(0.24, 0.38, t)); // slim where the sleeve hides it, so it can't poke through at the shoulder
         return [q, q * 0.92, 0.02 * bump(t, 0.3, 0.08), 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
       }, (t, a) => 0.1 * ab(a, 0, 0.8) * bump(t, 0.34, 0.09) + 0.14 * ab(a, Math.PI, 0.7) * bump(t, 0.37, 0.07) + 0.08 * ab(a, 0, 0.5) * bump(t, 0.575, 0.035)
         + 0.12 * ab(a, Math.PI * 0.65, 0.6) * bump(t, 0.66, 0.06) + 0.08 * ab(a, -Math.PI * 0.4, 0.6) * bump(t, 0.68, 0.07)
-        + 0.018 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.006 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
+        + 0.05 * bump(t, 0.955, 0.012) * (this.look.bareArms ? 0 : 1) + 0.018 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.006 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
       (t, a) => 1 - 0.3 * ab(a, Math.PI, 0.6) * bump(t, 0.56, 0.03) - 0.25 * ab(a, Math.PI / 2 * side, 0.8) * bump(t, 0.12, 0.06) - 0.09 * Math.max(0, -Math.sin(a * 3 + t * 60)) * bump(t, 0.53, 0.045), true);
       // A rounded sleeve cap follows the upper arm alone. A tight bend at the
       // shoulder used to turn adjacent fabric rings inside out.
@@ -1950,6 +1801,11 @@
      leans in with each pitch; on a ball in play everyone runs to where the rules put them (a fly ball out holds them
      until the catch). A runner who is put out goes to the next base and then leaves the field. */
   const {BASES, LEAD, along, roundBag, baseStride, dugout, planRuns}=root.DingersRunning;
+  // the same head, smiling a little or shouting for joy: eight steps between the two, each made the first time it is needed
+  SP.joyHead = function (k) {
+    const n = Math.round(clamp(k, 0, 1) * 8); if (!n) return this.m.head;
+    const all = this.m.joy || (this.m.joy = []), v = n / 8; return all[n] || (all[n] = this.r.mesh(headGeo(132, 104, { smile: v, open: sm((v - 0.3) / 0.7) })));
+  };
   SP.placeRunners = function (on) {
     this.runPlan = null; this.runKey = null;
     (this.runners || []).forEach((p, i) => {
@@ -2803,7 +2659,7 @@
       }
       const near = distance * Math.tan(this.cam.fov * D2R / 2) < (st.quality < 1 ? 9 : 16); // how big he is on screen
       if (player.near !== near) { player.near = near; for (const it of player.drawables) { const m = it.fine || it.mesh; if (m.lo) { it.fine = m; it.mesh = near ? m : m.lo; } } }
-      player.head.mesh = distance > (st.quality<1?35:58) ? this.m.distantHead : this.m.head;
+      player.head.mesh = distance > (st.quality<1?35:58) ? this.m.distantHead : this.joyHead(distance < 34 ? player.head.mat.p?.[0] || 0 : 0);
       // Keep hands and ball positions current. Only stagger distant cloth updates.
       if(distance<(this.eco?95:170) || this.play || player.fs?.vk>.01 || player.role!=="field" || !player.sculptSig ||
          ((this.clothFrame+this.people.indexOf(player))%2===0)) player.sculpt(player.joints);
@@ -2918,7 +2774,7 @@
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
     let nearest = null; for (const p of this.people) if (!p.culled && p.pos && !p.head?.hidden) nearest = Math.min(nearest ?? 1e9, V.len(V.sub([p.pos[0], 3, p.pos[2]], this.cam.eye)));
-    return this.r.render({ fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
+    return this.r.render({ mow: this.mow || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {

@@ -164,7 +164,7 @@
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
   uniform vec3 uHorizon; uniform float uDiss;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
-  uniform float uWeather, uEco; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
+  uniform float uWeather, uEco, uMow; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow, uShadowN; uniform mat4 uLVP, uLVN; uniform float uNear;
   out vec4 o;
@@ -229,7 +229,16 @@
     // mowing pattern with soft edges (a mower leaves a blurred seam, not a ruled line), softer still far away
     float fq0=length(fwidth(q)), ke=clamp(3.5/max(fq0,1e-3),1.,9.);
     float st=.5-.5*clamp(sin(3.14159*q.y/14.)*ke*.45,-1.,1.);
-    float ck=.5-.5*clamp(sin(3.14159*(q.x+q.y)/20.)*sin(3.14159*(q.y-q.x)/20.)*ke*.8,-1.,1.);
+    float wvv; // each park's grounds crew has its own pattern for the outfield. The infield stays in plain stripes, so what is behind a pitch never changes
+    if(uMow<.5) wvv=sin(3.14159*(q.x+q.y)/20.)*sin(3.14159*(q.y-q.x)/20.)*1.8;                                        // diamonds
+    else if(uMow<1.5) wvv=sin(3.14159*q.x/15.);                                                                        // long lanes toward centre
+    else if(uMow<2.5) wvv=sin(3.14159*(r-132.)/15.);                                                                   // arcs round the infield
+    else if(uMow<3.5) wvv=sin(3.14159*(q.y+abs(q.x))/17.);                                                             // a chevron
+    else if(uMow<4.5) wvv=sin(3.14159*q.x/19.)*sin(3.14159*(q.y-6.)/19.)*1.8;                                          // a square check
+    else if(uMow<5.5) wvv=sin(3.14159*(q.x*.8+q.y*.6)/16.);                                                            // one slant
+    else if(uMow<6.5) wvv=sin(3.14159*ang/7.5);                                                                        // a sunburst from the plate
+    else wvv=sin(3.14159*(q.x*.94+q.y*.34)/22.)*sin(3.14159*(q.y*.94-q.x*.34)/11.)*1.8;                                // long bricks
+    float ck=.5-.5*clamp(wvv*ke*.45,-1.,1.);
     float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
     vec3 g1=vec3(.0215,.056,.0125), g2=vec3(.043,.098,.021); // real turf under lights is a deep, slightly yellow green, never neon
     // mowed stripes flip light and dark with the viewing direction, like real turf
@@ -243,10 +252,10 @@
     gBlade=0.;
     if(uEco<.5){ // blades up close, with real depth: walk down the line of sight through the top inch and a half of the turf, layer by
       // layer, and stop at the first blade in the way. Roots sit in shade, tips catch the light, all leaning the way they were mown
-      const float F=13.; float px=max(length(fwidth(q*F)),1e-4), wb=1.-smoothstep(.45,1.5,px);
+      const float F=13.; float px=max(length(fwidth(q*F)),1e-4), wb=1.-smoothstep(.3,1.05,px);
       if(wb>0.){ vec3 v=normalize(vW-uCam); vec2 dir=vec2(v.x,-v.z)/max(-v.y,.16), lean=vec2(.1,.5)*(flip-.5)+.05*vec2(sin(q.y*.5+uTime*1.3),cos(q.x*.4+uTime));
         float hit=0., tone=.5;
-        for(int i=0;i<7;i++){ float h=1.-float(i)/7.; vec2 p=(q+dir*(1.-h)*.13-lean*h*h*.1)*F+float(i-i/2*2)*.5; vec2 c=floor(p), f=fract(p)-.5;
+        for(int i=0;i<7;i++){ float h=1.-float(i)/7.; vec2 p=(q+dir*(1.-h)*.13-lean*h*h*.1)*F; float tw_=float(i)*1.13+.4; p=mat2(cos(tw_),sin(tw_),-sin(tw_),cos(tw_))*p+vec2(n2*1.3,n4*1.7)+float(i)*3.7; /* every layer turned its own way, so no rows show */ vec2 c=floor(p), f=fract(p)-.5;
           float a=h21(c), b=h21(c+17.3); vec2 k=f-(vec2(a,b)-.5)*.62; float tall=.45+.55*h21(c+5.1);
           if(length(k*vec2(1.25,.85))<.46*sqrt(max(1.-h/tall,0.))+.02){ hit=h; tone=b; break; } }
         gBlade=wb; float lit=mix(.34,1.5,hit*hit*.55+hit*.45)*(.82+.36*tone);
@@ -453,8 +462,8 @@
       section+=ex*.21*max(0.,sin(uTime*8.-row*.47));
       float up=max(ex*section*step(.25,h2), wv*step(.35,h4));
       float bob=sin(uTime*(2.2+h*3.)+h*40.)*(.025+ex*.07)+up*.16;
-      float pA=.24+.42*pocket;
-      vec3 shirt = h2<pA ? uTA*1.55+vec3(.02) : h2<pA+.06 ? uTB : h2<pA+.14 ? vec3(.74,.73,.7) : h2<pA+.5 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.62,.6);
+      float pA=.32+.38*pocket;
+      vec3 shirt = h2<pA ? uTA*1.55+vec3(.02) : h2<pA+.09 ? uTB : h2<pA+.18 ? vec3(.74,.73,.7) : h2<pA+.44 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.55,.3);
       shirt*=.75+.4*h3;
       vec3 skin=mix(vec3(.22,.1,.05),vec3(.75,.48,.34),h21(c+11.));
       float sy=f.y-bob;
@@ -490,7 +499,7 @@
     c+=uHorizon*dome*.85 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
     // stars, fewer and dimmer near the glow
     vec2 sp=d.xz/(d.y+.25)*90.; float s=h21(floor(sp)); vec2 fs=fract(sp)-.5;
-    c+=step(.994,s)*smoothstep(.12,0.,length(fs))*vec3(.9,.92,1.)*smoothstep(.08,.5,e)*(.5+.9*h21(floor(sp)+7.));
+    { float mag=h21(floor(sp)+7.), sz=.05+.1*mag*mag*mag; c+=step(.989,s)*smoothstep(sz,0.,length(fs+(vec2(mag,h21(floor(sp)+2.))-.5)*.6))*mix(vec3(1.,.86,.7),vec3(.75,.86,1.),h21(floor(sp)+3.))*smoothstep(.06,.45,e)*(.35+1.7*mag*mag)*(.85+.15*sin(uTime*(1.+3.*mag)+s*900.)); } // a few bright ones, many faint
     // a soft moon low over left-centre field, with a faint halo
     vec3 md=normalize(vec3(-.42,.36,-.83)); float mc=dot(d,md);
     float disc=smoothstep(.99976,.99985,mc);
@@ -507,7 +516,7 @@
     float under=uEco<.5?clamp((cloud-fbm(cp+vec2(.10,.16))-.25*.5)*2.6+.5,0.,1.):.5; // the side of each cloud facing the last light
     vec3 lit=mix(vec3(.15,.1,.08),vec3(.05,.055,.08),smoothstep(.05,.35,e))+vec3(.07,.07,.08)*pow(max(mc,0.),12.);
     lit += uHorizon*.72*pow(1.-e,5.);
-    lit*=.45+1.1*under; lit+=dusk*vec3(.52,.16,.07)*under*under*pow(1.-e,3.5)*(.8-.5*d.x);
+    lit*=(.45+1.1*under)*mix(.46,1.,smoothstep(0.,.5,dusk)); // on a clear night the clouds are only just there lit+=dusk*vec3(.52,.16,.07)*under*under*pow(1.-e,3.5)*(.8-.5*d.x);
     c=mix(c,lit,cl*(.58+.34*uWeather)*(1.-disc*.75));
     c+=vec3(.043,.055,.075)*uWeather*dome;
     return c;
@@ -518,20 +527,35 @@
     vec3 base=uColor*vC; float spec=uSpec, shin=uShin; vec3 em=uEmis; float alpha=1.;
     if(uUseTex==1 && uMode!=12){
       vec2 uv=vU;
-      if(uSurf==3 && uEco<.5){
-        // Face atlas is centred on the nose. Narrow the eyelids briefly,
-        // lift the cheeks and turn up the corners of the mouth on a hit.
-        float x=abs(uv.x-.5);
-        float blink=1.-smoothstep(.012,.083,abs(mod(uTime+uP.y,4.7)-2.35));
-        float lid=(1.-smoothstep(.023,.047,abs(uv.y-.536)))*smoothstep(.02,.06,x)*(1.-smoothstep(.19,.24,x));
-        // expression: uP.z draws the brows down and in (below 0 lifts them), uP.w narrows the eyes, uP.x below 0 sets the mouth
-        float browy=(1.-smoothstep(.014,.05,abs(uv.y-.582)))*smoothstep(.0,.03,x)*(1.-smoothstep(.15,.21,x));
-        uv.y+=uP.z*browy*(.007+.016*(1.-smoothstep(.02,.15,x)));
-        uv.y+=clamp((uv.y-.536)*3.6,-.046,.046)*max(blink,uP.w)*lid;
-        float mouth=(1.-smoothstep(.02,.066,abs(uv.y-.393)))*(1.-smoothstep(.1,.15,x));
-        uv.y-=uP.x*mouth*(.024*smoothstep(.014,.105,x)-.005);
+      vec2 fd=vec2(9.); // which way this spot of the face looks out from the middle of the head: (0,0) is the nose
+      if(uSurf==3){
+        vec2 d=(uv-.5)*2.; float r=length(d); fd=r>1e-4?d/r*sin(min(r,1.)*1.6):d;
+        // expression: uP.z draws the brows down and in (below 0 lifts them), uP.x below 0 turns the mouth down
+        float x=abs(fd.x);
+        fd.y+=uP.z*(1.-smoothstep(.02,.15,abs(fd.y-.2)))*smoothstep(.0,.06,x)*(1.-smoothstep(.5,.75,x))*(.022+.05*(1.-smoothstep(.05,.4,x)));
+        fd.y-=min(uP.x,0.)*(1.-smoothstep(.04,.17,abs(fd.y+.43)))*(1.-smoothstep(.2,.4,x))*(.09*smoothstep(.04,.26,x)-.015);
+        float q=length(fd); uv=q>1e-4?.5+fd/q*asin(min(q,1.))/1.6*.5*(r>.98?r/.98:1.):uv; if(r>.95) uv=vU;
       }
-      vec4 t=texture(uTex,uv); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
+      vec4 t=texture(uTex,uv); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard;
+      if(uSurf==3 && fd.x<2. && vL.z>0.){ // the eyes: lids that blink and narrow, a wet ball behind them, an iris that looks where uP2.xy points
+        float sd=fd.x<0.?-1.:1.; vec2 e=vec2((fd.x*sd-.37)/.162,fd.y-.058); float ax=abs(e.x);
+        float aa=max(fwidth(e.y),.0015);
+        float blink=1.-smoothstep(.03,.085,abs(mod(uTime+uP.y,4.7)-2.35)), narrow=clamp(uP.w,0.,1.)*.45;
+        float arch=max(0.,1.-pow(ax,2.3)), tilt=.010*e.x;
+        float up=tilt+.050*arch*(1.-blink*1.2)*(1.-narrow)-.012*blink, lo=tilt-.037*arch*(1.-narrow*.7)-.004*blink;
+        float open=smoothstep(-aa,aa,up-e.y)*smoothstep(-aa,aa,e.y-lo)*step(ax,1.);
+        vec2 g=vec2(uP2.x*sd*.30,uP2.y*.022), i=vec2((e.x-g.x+.04)/.50,(e.y-g.y-.010)/.0515); float ir=length(i), ia=fwidth(ir)+.02;
+        vec3 ic=uP2.z<.5?vec3(.075,.032,.014):uP2.z<1.5?vec3(.10,.17,.24):uP2.z<2.5?vec3(.13,.085,.03):vec3(.07,.12,.06);
+        vec3 ball=vec3(.60,.575,.55)*(1.-.35*ax*ax); ball=mix(ball,vec3(.42,.2,.17),smoothstep(.75,1.,-e.x)*.7);
+        float an=atan(i.y,i.x); vec3 iris=ic*(.7+.9*smoothstep(1.,.35,ir))*(.8+.4*vn(vec2(an*7.,ir*3.))); iris+=ic*1.1*smoothstep(.3,-.9,i.y)*smoothstep(.35,.7,ir);
+        iris*=1.-.75*smoothstep(.78,1.,ir); iris=mix(iris,vec3(.006),1.-smoothstep(.40-ia,.40+ia,ir));
+        ball=mix(ball,iris,1.-smoothstep(1.-ia,1.+ia,ir));
+        ball*=mix(.42,1.,smoothstep(0.,.045,up-e.y)); // the lid's own shadow
+        ball+=vec3(1.5)*(1.-smoothstep(.10,.24,length(i-vec2(-.30*sd,.36))))*(1.-blink)+vec3(.25)*(1.-smoothstep(.06,.18,length(i-vec2(.34*sd,-.34))));
+        float lash=(1.-smoothstep(.007,.015+aa,abs(e.y-up-.004)))*(1.-smoothstep(1.,1.08,ax)), low=(1.-smoothstep(.002,.008+aa,abs(e.y-lo)))*(1.-smoothstep(.95,1.05,ax));
+        float fold=(1.-smoothstep(.003,.012+aa,abs(e.y-tilt-.075*pow(max(0.,1.-ax*ax*.8),.5)+.01)))*(1.-smoothstep(.9,1.1,ax));
+        base*=1.-.36*fold*(1.-blink); base=mix(base,ball,open); base=mix(base,vec3(.02,.013,.011),lash*.9); base*=1.-.4*low; }
+    }
     if(uMode==1){ base=field(vec2(vW.x,-vW.z),spec); shin=24.;
       float fd=length(vW-uCam), k=(1.-smoothstep(40.,95.,fd));
       if(k>.01 && uEco<.5){ vec2 q=vW.xz; float e=.05, fr=mix(5.,2.6,gDirt), fine=1.-smoothstep(20.,60.,fd);
@@ -584,8 +608,10 @@
       // Front is split at the UV seam. Keep the placket symmetric through a twist.
       float x=min(vU.x,1.-vU.x), y=vU.y;
       float collar=.963-.069*max(0.,1.-x/.085);
-      float trim=sleeve ? line(y-.915,.032)+line(y-.972,.012) : smoothstep(collar,collar+.009,y);
+      float trim=sleeve ? line(y-.915,.032)+line(y-.972,.012) : smoothstep(collar,collar+.005,y);
       base=mix(base,uP2.rgb*vC,max(trim,stripe*uP.y*.72));
+      if(!sleeve){ float v=collar+.026, deep=smoothstep(v,v+.004,y)*(1.-smoothstep(.066,.076,x)); // inside the open neck: the undershirt, in the collar's shade
+        base=mix(base,uP2.rgb*vC*(.2+.1*line(y-v-.03,.004)),deep); base*=1.-.35*line(y-v,.0035)*(1.-smoothstep(.07,.08,x))-.3*line(y-collar,.0025); }
       if(sleeve){
         base*=1.-.18*line(y-.855,.007);
         base*=1.-.22*line(y-.873,.004)*step(.36,fract(vU.x*44.))*(1.-smoothstep(.004,.02,fwidth(vU.x)));
@@ -1149,7 +1175,7 @@
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]); gl.uniform3fv(p.u("uFoul"), S.foul || [0, 0, 0]);
     gl.uniform1f(p.u("uWeather"),.5+.5*Math.sin(S.time*.033+L.horizon[0]*17));
     gl.uniform1f(p.u("uEco"),S.eco?1:0); if (S.fans && S.fans.on) gl.uniform2f(p.u("uFan"), S.fans.size, S.fans.from); else gl.uniform2f(p.u("uFan"), 0, 1e9); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
-    gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
+    gl.uniform1f(p.u("uMow"), S.mow || 0); gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);
