@@ -2440,7 +2440,7 @@
   SP.seatFans = function (st, ball) {
     const C = root.DingersCrowd, name = this.shotState?.name, F = this.fans ||= { keys: ["", "", ""], tense: 0, sad: 0 };
     F.on = !!C && !!name && name !== "plate" && name !== "pitch" && !st.noFans; if (!F.on) return F;
-    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : 15, budget: this.eco ? 9e4 : 4.2e5, last: F.key });
+    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : 15, budget: this.eco ? 2e5 : 4.2e5, fine: this.eco ? 0.5 : 1, last: F.key });
     F.size = pick.size;
     const cut = !F.shot || F.shot !== this.shotState; F.shot = this.shotState; F.from = cut || !(F.from < 1e5) ? pick.from : Math.max(pick.from, lerp(F.from, pick.from, 0.12)); // when room runs out mid-move, sit them down gently
     if (F.key !== pick.key) { F.key = pick.key; F.lists = pick.lists; F.keys = [0, 1, 2].map((i) => pick.key + ":" + i); }

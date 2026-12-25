@@ -119,7 +119,7 @@
   /* ---------- college pennants ---------- */
   function pennant(c) {
     const ini = String(c.name).split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
-    return `<svg class="cr-pennant" viewBox="0 0 64 36" aria-hidden="true" focusable="false"><rect x="0" y="2" width="4" height="34" fill="#8a6a44"/><path d="M4 4 L62 18 L4 32z" fill="${c.a}"/><path d="M4 4 L62 18 L4 32" fill="none" stroke="${c.b}" stroke-width="2"/><text x="22" y="22" font-size="11" font-family="sans-serif" font-weight="900" fill="${c.b}" text-anchor="middle">${esc(ini)}</text></svg>`;
+    return `<svg class="cr-pennant" viewBox="0 0 64 36" aria-hidden="true" focusable="false"><rect x="0" y="2" width="4" height="34" fill="#8a6a44"/><path d="M4 4 L62 18 L4 32z" fill="${c.a}"/><path d="M4 4 L62 18 L4 32" fill="none" stroke="${c.b}" stroke-width="2"/><text x="22" y="22.5" font-size="12" font-family="sans-serif" font-weight="900" fill="${c.b}" text-anchor="middle">${esc(ini)}</text></svg>`;
   }
   // a line about each campus, the same every time
   const CAMPUS = ["Brick dorms, a bell tower and a cage that's open all night.", "A cow pasture past the left field fence. The cows have seen a lot of homers.", "Sea air, a wooden press box and a coach who has won everywhere.",

@@ -298,8 +298,8 @@
     } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
       const a = Math.sin(drift * 0.09);
       if (this.parkTier) { eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52; } // small parks have no bowl to stand in
-      else { eye = seat(196 + a * 1.6, 17, 6.9); at = P(a * 14, 330, -28); fov = 60; }
-      const k = st.reducedMotion ? 1 : clamp(t / 1.4, 0, 1);
+      else { eye = seat(AISLE[1] + 0.4 + a * 0.3, lerp(18.5, 17, st.reducedMotion ? 1 : 1 - Math.exp(-t / 5)), 6.9); at = P(a * 14, 330, -28); fov = 60; } // on the stairs, so nobody stands up in front of you
+      const k = st.reducedMotion || !this.parkTier ? 1 : clamp(t / 1.4, 0, 1); // in the big parks it is a cut: a move would fly through the crowd
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
     this.rawCam = { eye: eye.slice(), at: at.slice(), fov };

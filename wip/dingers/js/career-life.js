@@ -243,6 +243,7 @@
     if (variants.length===1) variants.push(...(extras[c.id] || [
       `${g.opp} Notebook · ${name} Finishes ${l.h} for ${l.ab}`,
       `${g.won?"Victory":"Defeat"} for ${tn(car)} · ${name} Records ${l.rbi} RBI`]));
+    for (let i = 0; i < variants.length; i++) variants[i] = K.tidy(variants[i]);
     const printed = car.coverPrints ||= {};
     const t = variants.slice(uses-1).concat(variants.slice(0,uses-1)).find(title=>(printed[title]||0)<3);
     if (!t) { if (prev) history[c.id]=prev; else delete history[c.id]; return null; }
@@ -283,6 +284,7 @@
   }
   function post(car, o) {
     const F = car.feed || (car.feed = []);
+    if (K) o = Object.assign({}, o, { t: K.tidy(o.t) });
     const key = wording(o.t);
     if (!key || F.some(p=>wording(p.t)===key || (o.template && o.template===p.template))) return false;
     const p = Object.assign({ id: "post-"+(car.postSerial = (car.postSerial || 0) + 1), n: car.n, y: car.year, likes: 0 }, o);
@@ -635,7 +637,7 @@
     if (id === "cm-field") { trophy(car, "donor"); H.fans(5); car.flags.field = 1; memory(car, "field", { kind: "life", title: "Your name on the gate", head: `${K.COL[car.college].name} unveils ${nm2} Field`, text: "New lights, new dugouts, and a plaque by the gate. The current team wore your old number in warm-ups.", gold: true }); H.news(`${K.COL[car.college].name} unveils its renovated ballpark. The sign over the gate has ${nm2}'s name on it.`, "big"); }
     if (id === "cm-scholar") { car.flags.scholar = 1; H.fans(5); H.news(`${nm2} has funded ten scholarships a year at ${K.COL[car.college].name}, for good. The first recipients are a catcher and a cellist.`, "big"); }
     if (id.startsWith("lg-")) { const it2 = SHOP.find((x) => x.id === id), L2 = car.legacy || (car.legacy = []); L2.push(id); H.fans(4); trophy(car, "legacy"); memory(car, id, { kind: "life", title: it2.name.replace(/^An? /, "").replace(/^./, (c) => c.toUpperCase()), head: { "lg-youth": `${nm2} Field opens${car.p.town ? ` in ${car.p.town}` : ""}`, "lg-college": `The ${nm2} Scholars at ${K.COL[car.college].name}`, "lg-complex": `The ${nm2} Training Complex`, "lg-found": `The ${nm2} Foundation` }[id], text: { "lg-youth": "Opening day: four hundred kids, one ceremonial first pitch, and a very proud mother in the front row.", "lg-college": "The first class wrote you letters. You kept every one.", "lg-complex": "A cage named after your first hitting coach. A weight room named after nobody, because the strength coach insisted.", "lg-found": "A board, a mission, and a promise that it outlasts the career by a long way." }[id], gold: true }); H.news(`${nm2} announces ${it2.name.toLowerCase().replace(/^an? /, "a ")}: ${K.money(it2.cost)}.`, "big", "sunny"); }
-    if (id === "eq-signature") { car.flags.signature = 1; H.news(`${nm2}'s signature equipment line drops tomorrow. The batting gloves come in "${K.teamFor(car, car.level).name || "team"} colours" and "extremely gold."`, "story"); }
+    if (id === "eq-signature") { car.flags.signature = 1; H.news(`${nm2}'s signature equipment line drops tomorrow. The batting gloves come in "${K.teamFor(car, car.level).name || "team"} colors" and "extremely gold."`, "story"); }
     return true;
   }
   // gear you're wearing: the 3D player draws bat, gloves, cleats and helmet. Sleeve, guard, socks and stickers are

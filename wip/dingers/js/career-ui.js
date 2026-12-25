@@ -379,7 +379,7 @@
     const chapter=car.titles && hits>=1500?"Champion":car.svc>=10?"Veteran":car.captain?"Captain":car.awards.some(a=>a.id==="allstarMLB" || /^(AL|NL) All-Star/.test(a.name))?"All-Star":car.svc?"Established":"Rookie";
     const next=[10,50,100,250,500,1000,1500,2000,2500,3000].find(n=>n>hits);
     const period=car.stage==="post"?"October":["April · Opening month","May · Roles and rivals","June · All-Star voting","July · Trade watch","August · Summer stretch","September · Pennant race"][Math.min(5,Math.floor(day/27))];
-    return `<p class="cr-season">${chapter} · ${period} · ${day}/${car.league.total} games${next?`<br>${next-hits} hits to ${next.toLocaleString("en-US")}`:""}</p>`;
+    return `<p class="cr-season">${chapter} · ${period} · ${day}/${car.league.total} games${next?`<br>${next-hits} ${next-hits===1?"hit":"hits"} to ${next.toLocaleString("en-US")}`:""}</p>`;
   }
   function renderHub() {
     if (dressedFor !== car.level + car.club + car.stage) { dressedFor = car.level + car.club + car.stage; dress(); boardUp(); }
@@ -662,7 +662,7 @@
     const tot = o.salary * o.years + (o.bonus || 0);
     return `<li class="cr-deal${o.rec ? " is-rec" : ""}"><p class="cr-deal-club">${esc(P.clubFull(o.club))}${o.home ? " <small>your club</small>" : ""}${o.tag ? ` <small class="cr-tag">${esc(o.tag)}</small>` : ""}</p>
       <p class="cr-deal-money">${C.money(o.salary)} a year · ${yrs(o.years)}</p>
-      <ul class="cr-list-plain"><li>Guaranteed · ${C.money(tot)}${o.bonus ? `, including a ${C.money(o.bonus)} signing bonus` : ""}</li><li>Role review at your first featured MLB game under this deal</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
+      <ul class="cr-list-plain"><li>Guaranteed · ${C.money(tot)}${o.bonus ? `, including a signing bonus of ${C.money(o.bonus)}` : ""}</li><li>Role review at your first featured MLB game under this deal</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
       ${o.rec ? `<p class="cr-quote">${esc(L.people(car).agent.name)}: "${esc(o.rec)}"</p>` : ""}
       ${i != null ? `<button type="button" class="dg-cta" data-a="offer" data-v="${i}">Sign with the ${esc(TM.byId[o.club].name)}</button>` : ""}</li>`;
   }
@@ -704,7 +704,7 @@
     const record = car.league ? W.byId(car.league,car.league.us) || se : se;
     const r = mlb && car.league ? W.race(car.league) : null;
     body().innerHTML = `${head(mlb ? "The regular season is over" : "Season over", `${se.year} · ${esc(se.team)}`)}
-      <p class="cr-season">${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${line.hr} HR · ${line.rbi} RBI · ${line.g} games</p>
+      <p class="cr-season">${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${line.hr} HR · ${line.rbi} RBI · ${line.g} ${line.g === 1 ? "game" : "games"}</p>
       ${C.review(car)?`<article class="cr-paper-extra"><b>The Diamond Dispatch · ${esc(se.year)}</b><h3>${esc(car.p.name)} in review</h3><p>${esc(C.review(car))}</p></article>`:""}
       <p class="cr-note">Team record: ${record.w}-${record.l}.${r ? (r.in ? ` You're in: the No. ${r.seed} seed.` : " Not enough to make the playoffs.") : " Over the winter you'll grow a little, most of all while you're young."}</p>
       ${mlb ? "" : winterBox()}

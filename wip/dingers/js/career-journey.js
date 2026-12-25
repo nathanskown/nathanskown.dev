@@ -7,7 +7,7 @@
     const once=c.once||(c.once={});
     if(once[key]) return;
     once[key]=true;
-    c.scenes.push({id:"chapter",title,a,b});
+    c.scenes.push({id:"chapter",title,a:C.tidy(a),b:C.tidy(b)});
   }
   function start(c){
     if(c.summer?.year===c.year) return;
@@ -306,7 +306,7 @@
       const q=c.callback;
       q.hits+=rc.line.h;
       if((q.remaining=(q.remaining??5)-1)<=0){
-        const text=q.mate+" on “"+q.choice+"” — "+q.text+" "+q.hits+" hits over the next five featured games.";
+        const text=q.mate+" on “"+q.choice+"” — "+q.text+" "+C.tidy(q.hits+" hits")+" over the next five featured games.";
         C.news(c,text,"story"); c.lastLetter=text;
         L.post(c,{who:q.mate,t:text}); delete c.callback;
       }

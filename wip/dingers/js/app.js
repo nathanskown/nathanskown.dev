@@ -62,7 +62,7 @@
     bat: [{ id: "ash", name: "Ash", color: "#d9b98a", rgb: [0.86, 0.7, 0.5], spec: 0.5, at: 0 }, { id: "maple", name: "Black maple", color: "#2b2623", rgb: [0.07, 0.065, 0.06], spec: 1.1, at: 7 },
       { id: "cherry", name: "Cherry", color: "#8b2f24", rgb: [0.42, 0.1, 0.07], spec: 0.9, at: 60 }, { id: "gold", name: "Gold bat", color: "#e8b730", rgb: [1, 0.72, 0.2], spec: 2.2, at: 365 }],
     helmet: [{ id: "gloss", name: "Gloss", color: "#4a6ed8", at: 0 }, { id: "matte", name: "Matte", color: "#2d3550", at: 3 }, { id: "chrome", name: "Chrome", color: "#c9d1dc", at: 30 }],
-    gloves: [{ id: "team", name: "Team colour", color: null, at: 0 }, { id: "black", name: "Black", color: "#1a1b20", rgb: [0.06, 0.06, 0.07], at: 5 },
+    gloves: [{ id: "team", name: "Team color", color: null, at: 0 }, { id: "black", name: "Black", color: "#1a1b20", rgb: [0.06, 0.06, 0.07], at: 5 },
       { id: "white", name: "White", color: "#eeece6", rgb: [0.9, 0.89, 0.86], at: 21 }, { id: "red", name: "Red", color: "#c22a2a", rgb: [0.62, 0.08, 0.08], at: 45 },
       { id: "gold", name: "Gold", color: "#e2b23a", rgb: [0.95, 0.68, 0.2], at: 200 }],
     cleats: [{ id: "black", name: "Black", color: "#15171c", rgb: [0.05, 0.05, 0.06], at: 0 }, { id: "white", name: "White", color: "#f1efe8", rgb: [0.92, 0.91, 0.88], at: 14 }, { id: "volt", name: "Volt", color: "#c8ff3d", rgb: [0.72, 1, 0.15], at: 100 }],
@@ -257,7 +257,7 @@
     if (stage) {
       if (screen === "home") stage.shot("home");
       if (screen === "club" || screen === "career") stage.shot("locker");
-      if (screen === "day") stage.shot("celebrate");
+      if (screen === "day") stage.shot("celebrate", { sad: game?.gs?.end === "lose" ? 1 : 0 });
     }
   }
   // a broadcast wipe; the callback runs while the screen is covered
@@ -440,7 +440,7 @@
     const sel = $("teams").querySelector('[aria-checked="true"]');
     (tab === "gear" ? $("tabGear") : sel || $("jName")).focus({ preventScroll: true });
   }
-  function teamLine(t) { return `Wearing: <b>${esc(teamName(t))}</b>${t.house ? " (house colours)" : ""}${t.pin ? ", home pinstripes" : ""}`; }
+  function teamLine(t) { return `Wearing: <b>${esc(teamName(t))}</b>${t.house ? " (house colors)" : ""}${t.pin ? ", home pinstripes" : ""}`; }
   function renderClub() {
     const mine = myTeam();
     $("teams").innerHTML = TM.TEAMS.map((t) => `<button type="button" class="dg-team" role="radio" data-id="${t.id}" aria-checked="${t.id === mine.id}" tabindex="${t.id === mine.id ? 0 : -1}" aria-label="${esc(teamName(t))}" title="${esc(teamName(t))}" style="--a:${t.a};--b:${t.b}"><b>${t.id}</b><small>${t.name === "Diamondbacks" ? "D-backs" : t.name}</small></button>`).join("");
@@ -710,7 +710,7 @@
     $("sitQ").hidden = false; $("sitQ").innerHTML = seenIt ? `<b>They've seen that one.</b> Change the pitch or the spot.` : `<b>${H.name}.</b> ${H.tip}${lost ? ` <b>Tired arm:</b> ${lost} mph down.` : ""}`;
     const side = Math.abs(a.x) < 0.34 ? "middle" : (a.x * sd > 0 ? "away" : "inside"), hgt = a.z > 1 ? "above the zone" : a.z < 0 ? "below the zone" : a.z > 0.67 ? "high" : a.z < 0.34 ? "low" : "belt-high";
     $("armGauge").value=100-Math.round(100*PIT.tiredOf(game.gs));
-    $("armLabel").textContent="Arm "+$("armGauge").value+"% · "+game.gs.tn+" pitches";
+    $("armLabel").textContent="Arm "+$("armGauge").value+"% · "+game.gs.tn+(game.gs.tn===1?" pitch":" pitches");
     $("pad").setAttribute("aria-label", `Aim: ${hgt}, ${side}${Math.abs(a.x) > 1 ? ", off the plate" : ""}. Tap a spot, or use the arrow keys`);
   }
   function pickType(t) { if (phase !== "idle" || !cur || !cur.top || !t) return; game.aim.t = t; renderTypes(); SND.play("click"); say(S.PITCHES[t].name); }
@@ -2063,7 +2063,7 @@
       else { const d = fromKey(game.key); $("dTitle").textContent = `Dingers No. ${no} · ${WD[d.getDay()].slice(0, 3)} ${MON[d.getMonth()]} ${d.getDate()}`; }
       const isDay0 = !tut && !prac;
       $("dScore").textContent = "0";
-      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : inns ? (game.gs.skippedBottom ? "Ahead after the top half. No need to bat." : `At ${S.parks.byId[game.sc.park].name}.`) : `${jamOf(game.day, game.sc).title}.${isDay0 ? ` A good score ${game.key === today() ? "today" : "that day"} is ${Math.round(diffOf(game.key).avg / 10) * 10}.` : ""}`;
+      $("dAvg").textContent = tut ? "You're ready for the daily challenge." : inns ? (game.gs.skippedBottom ? "Ahead after the top half. No need to bat." : `At ${S.parks.byId[game.sc.park].name}.`) : `${jamOf(game.day, game.sc).title.replace(/(\d)-(\d)/g, "$1\u2060-\u2060$2")}.${isDay0 ? ` A good score ${game.key === today() ? "today" : "that day"} is ${Math.round(diffOf(game.key).avg / 10) * 10}.` : ""}`;
       const end = $("dEnding"); end.textContent = tut ? "Graduated" : inns ? inningsLine(game.gs) : resultLine(sum); end.className = tut || sum.end === "win" ? "is-hr" : sum.end === "tie" ? "is-2b" : "";
       $("dRank").textContent = tut ? "Rookie" : sum.rank; $("dRank").hidden = inns;
       $("dBox").hidden = true; if (inns) lineScore($("dBox"), game.gs);
@@ -2080,7 +2080,7 @@
       if(inns){
         const gs=game.gs, best=game.log.reduce((a,e)=>e.pts>(a?.pts??-1)?e:a,null);
         const star=best?.res?.hit ? "Batting highlight · "+best.res.label+" · "+best.res.dist+" ft" : "Pitching · "+gs.tally.k+" strikeouts";
-        $("stars").textContent=star+"\n"+gs.tn+" pitches · "+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
+        $("stars").textContent=star+"\n"+gs.tn+(gs.tn===1?" pitch · ":" pitches · ")+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
       }
       $("stars").hidden=!inns;
       if (inns && game.stop) { $("dStamp").hidden = false; $("dStamp").innerHTML = game.stop >= S.parks.PARKS.length ? "<b>Road trip complete.</b> You've won in all eight parks." : `Road trip: <b>${game.stop} of ${S.parks.PARKS.length}</b> parks won`; }
@@ -2093,7 +2093,7 @@
       $("dRival").hidden = !vs; if (vs) $("dRival").textContent = sum.pts > vs.pts ? `You beat your friend: ${sum.pts} to ${vs.pts}.` : sum.pts === vs.pts ? `Dead even with your friend: ${vs.pts} each.` : `Your friend wins this one: ${vs.pts} to your ${sum.pts}.`;
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
       if (inns) { const y = game.gs.tally; $("dLine").textContent = `At bat: ${sum.hits} hit${sum.hits === 1 ? "" : "s"}, ${sum.hr} homer${sum.hr === 1 ? "" : "s"}`; if (!game.bat) $("dLine").textContent += ` · Pitching: ${y.k} strikeout${y.k === 1 ? "" : "s"}, ${y.h} hit${y.h === 1 ? "" : "s"}, ${y.bb} walk${y.bb === 1 ? "" : "s"}`; }
-      $("dLike").textContent = tut ? "Trail colours, timing and aim: that's the whole game. Now try today's jam." : inns ? (sum.end === "win" ? "That one goes in the win column. Nice game." : "Not this time. Run it back.") : like(sum);
+      $("dLike").textContent = tut ? "Trail colors, timing and aim: that's the whole game. Now try today's jam." : inns ? (sum.end === "win" ? "That one goes in the win column. Nice game." : "Not this time. Run it back.") : like(sum);
       $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut || inns;
       $("breakdown").open = false;
       $("recapCoach").hidden = $("breakdown").hidden = tut;

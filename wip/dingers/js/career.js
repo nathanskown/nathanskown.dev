@@ -184,7 +184,7 @@
     news(car, `And on the mound for ${COL[P.ace.school].name}: ${P.ace.name}, a ${P.ace.ph === "R" ? "right" : "left"}-handed ${P.ace.kind.toLowerCase()} the scouts can't stop talking about.`, "rival");
     L.post(car,{who:"@CampusBleachers",kind:"fan",t:`${COL[car.college].name} just picked up ${car.p.name}. Anybody know where I can get a number ${car.p.num} jersey?`,likes:18});
     L.post(car,{who:"@DraftDesk",kind:"analyst",t:`Three games to make a case. Watch ${car.p.name} in the showcase. I want to see how that bat handles ${P.ace.name}.`,likes:52});
-    L.memory(car, "commit", { kind: "start", title: "College commitment", head: `${car.p.name} signs with ${COL[car.college].name}`, text: `A scholarship, a dorm room the size of a batting cage, and a ${COL[car.college].nick} cap that doesn't quite fit yet.` });
+    L.memory(car, "commit", { kind: "start", title: "College commitment", head: `${car.p.name} signs with ${COL[car.college].name}`, text: `A scholarship, a dorm room the size of a batting cage, and ${/^[AEIOU]/.test(COL[car.college].nick) ? "an" : "a"} ${COL[car.college].nick} cap that doesn't quite fit yet.` });
     return car;
   }
   // everything a career keeps, at its starting value (also what migrate() fills in for an older save)
@@ -201,7 +201,12 @@
   const slash = (s) => { const avg = s.ab ? s.h / s.ab : 0, obp = s.pa ? (s.h + s.bb) / s.pa : 0, slg = s.ab ? (s.h + s.d + 2 * s.t + 3 * s.hr) / s.ab : 0; return { avg, obp, slg, ops: obp + slg }; };
   const f3 = (v) => (v >= 1 ? v.toFixed(3) : v.toFixed(3).replace(/^0/, ""));
 
-  function news(car, t, kind, by) { car.news.unshift({ t, kind: kind || "", y: car.year, n: car.n, by: by || undefined }); if (car.news.length > 80) car.news.length = 80; }
+  // The last look at every sentence built around a number: "1 hits" becomes "1 hit", "a 8-3 win" becomes "an 8-3 win"
+  const ONE = { hits: "hit", homers: "homer", runs: "run", walks: "walk", doubles: "double", triples: "triple", strikeouts: "strikeout", games: "game", seasons: "season", years: "year", days: "day", wins: "win", fans: "fan" };
+  const tidy = (t) => (typeof t !== "string" ? t : t
+    .replace(/(^|[^\d.,–\/-])1 (hits|homers|runs|walks|doubles|triples|strikeouts|games|seasons|years|days|wins|fans)\b/gi, (m, pre, w, at, all) => { if (/No\. $/.test(all.slice(0, at + pre.length))) return m; const one = ONE[w.toLowerCase()]; return `${pre}1 ${w[0] === w[0].toLowerCase() ? one : one[0].toUpperCase() + one.slice(1)}`; })
+    .replace(/\b([Aa]) (?=\$?(?:8\d{0,2}|11|18)(?!\d))/g, "$1n "));
+  function news(car, t, kind, by) { t = tidy(t); car.news.unshift({ t, kind: kind || "", y: car.year, n: car.n, by: by || undefined }); if (car.news.length > 80) car.news.length = 80; }
 
   /* ---------- seasons ---------- */
   function teamFor(car, level) {
@@ -1273,7 +1278,7 @@
     L.post(car,{who:"@DraftDesk",kind:"analyst",t:`Pick ${car.draft.pick} • ${car.p.name} reports to ${teamFor(car,car.level).full}. First stop, ${FARM_PARK[car.level]}.`,likes:60+car.fans});
     news(car, `${car.p.name} reports to the ${affiliate(car.club, start).full} (${LV[start].name}) to begin a pro career.`, "big", "sunny");
   }
-  const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 1 : 2).replace(/\.?0+$/, "")} million` : v >= 1000 ? `$${Math.round(v / 1000)},000` : `$${Math.round(v)}`);
+  const money = (v) => (v >= 999500 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 1 : 2).replace(/\.?0+$/, "")} million` : v >= 1000 ? `$${Math.round(v / 1000)},000` : `$${Math.round(v)}`);
 
   /* ---------- promotion readiness ---------- */
   // each level: the fewest featured games before a promotion, about how many it usually takes, and the OPS the farm
@@ -1705,7 +1710,7 @@
     if (!car.flags.relRetire) trophy(car, "farewell"); // a farewell tour is for going out on your own terms, not after a release
     news(car, `${car.p.name} retires after ${car.svc || 0} big league season${car.svc === 1 ? "" : "s"}: ${car.mlb.h} hits, ${car.mlb.hr} homers in the majors.`, "big", "sunny");
     L.memory(car, "retire", { kind: "end", title: "Retirement", head: `${car.p.name} says goodbye`, text: "One last walk to home plate. The whole park on its feet. You tipped your cap to every section.", stats: `${car.mlb.h} H · ${car.mlb.hr} HR · ${f3(slash(car.mlb).avg)} in the majors`, gold: true });
-    if(car.awayName) J.scene(car,"lastTrip","The last road trip",car.awayName+" was your last featured away stop.","Your final featured line · "+(car.last?.line?.h||0)+" hits. You pack your cleats for good.");
+    if(car.awayName) J.scene(car,"lastTrip","The last road trip","Your last featured road trip was against the "+car.awayName+".","Your final featured line · "+(car.last?.line?.h||0)+" hits. You pack your cleats for good.");
     const loyal=car.seasons.filter(x=>x.byLevel?.MLB?.g&&x.team===teamFor(car,"MLB").full).length;
     if(loyal>=8&&(h.inducted||car.titles>=2)){
       J.scene(car,"rafters","Number "+car.p.num+" goes up",loyal+" seasons with "+teamFor(car,"MLB").full+".","The last uniform is framed behind home plate.");
@@ -1729,7 +1734,7 @@
   function review(car) {
     const s = car.season, b = s.best;
     if (!b) return "";
-    return `${s.year} in review · Best featured game against ${b.opp}, ${b.line.h} for ${b.line.ab} with ${b.line.rbi} RBI. Longest hitless stretch in featured games was ${s.longestDry}. ${b.quote}`;
+    return `Season in review · Best featured game against ${b.opp}, ${b.line.h} for ${b.line.ab} with ${b.line.rbi} RBI. Longest hitless stretch in featured games was ${s.longestDry}. ${b.quote}`;
   }
   function spring(car) {
     const p = car.p, last = car.seasons.at(-1), s = last?.byLevel?.MLB || last?.stats;
@@ -1746,7 +1751,7 @@
     if (line.pa && s.year===car.year) {
       const scope = s.byLevel.MLB ? "MLB" : s.level==="COL"?"College":"Minors";
       L.memory(car,"year-"+car.year+"-"+scope,{kind:"season",title:`${car.year} · ${scope} season`,head:s.team,
-        text:review(car)||`${line.h} hits and ${line.hr} homers.`,
+        text:review(car)||tidy(`${line.h} hits and ${line.hr} homers.`),
         card:{club:car.club,college:car.college,pos:car.p.pos,scope,h:line.h,ab:line.ab,hr:line.hr,rbi:line.rbi}});
     }
     return { decisions:s.decisions, review:review(car), year: car.year, age: car.age, level: car.season.level, team: car.season.team, w: team?.w ?? s.w, l: team?.l ?? s.l, stats: car.season.stats, byLevel: car.season.byLevel, post: car.season.postLine || undefined, champ: car.post && car.post.champ === car.club || undefined }; }
@@ -1912,7 +1917,7 @@
     return null;
   }
 
-  const api = { review, J, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
+  const api = { tidy, review, J, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };

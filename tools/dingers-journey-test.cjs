@@ -49,4 +49,7 @@ const again=structuredClone(d);
 C.J.settle(d,true);C.J.settle(again,true);
 assert.deepEqual(d.summer,again.summer);
 assert.equal(d.summer.results.length,7);
+// the news reads properly around a single number, and leaves scores and decimals alone
+for (const [raw,want] of [["1 hits today","1 hit today"],["21 hits","21 hits"],["No. 1 hits","No. 1 hits"],["0-1 games","0-1 games"],["a 8-3 win","an 8-3 win"],["a 18-year-old","an 18-year-old"],["a 1,800 day","a 1,800 day"]]) assert.equal(C.tidy(raw),want);
+assert.equal(C.money(999700),"$1 million");
 console.log("Passed Career Derby, reload, migration, simulated boxes and Daily isolation",played);

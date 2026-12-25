@@ -47,7 +47,7 @@
     if (car.level === "MLB") { const d = myDiv(car.league); return d ? `<section class="cr-box"><h3 class="cr-h3">${esc(d.name)} <small>${car.league.day >= car.league.total ? "Final" : `Day ${car.league.day} of ${car.league.total}`}</small></h3>${divTable(d, car.league.us)}</section>` : ""; }
     const farm = W.standings(car.league)[0], big = C.parentLeague(car), bd = big && myDiv(big);
     return `<section class="cr-box"><h3 class="cr-h3">${esc(C.LV[car.level].name)} standings <small>Day ${car.league.day} of ${car.league.total}</small></h3>${divTable(farm, car.league.us, 6)}
-      ${bd ? `<h4 class="cr-h4">${esc(clubFull(car.club))} · ${esc(bd.name)}</h4>${divTable(bd, big.us)}<p class="cr-note">The big league club, about ${big.day} games into its season.</p>` : ""}</section>`;
+      ${bd ? `<h4 class="cr-h4">${esc(clubFull(car.club))} · ${esc(bd.name)}</h4>${divTable(bd, big.us)}<p class="cr-note">The big league club, about ${big.day} ${big.day === 1 ? "game" : "games"} into its season.</p>` : ""}</section>`;
   }
   function showcase(car) {
     const sc = car.season.showcase; if (!sc || !sc.pa) return `<section class="cr-box"><h3 class="cr-h3">The showcase</h3><p class="cr-note">Three games with every club's scouts behind home plate. Your draft spot comes from these games and your tools.</p></section>`;
@@ -71,7 +71,7 @@
     const where = `${A.ordinal(r.divPlace)} in the ${esc(r.div)}${r.divGb ? `, ${r.divGb.toFixed(1)} back` : ""}`;
     const po = r.in ? `In the playoffs right now, as the No. ${r.seed} seed.` : `Out of a playoff spot, ${r.wcGb.toFixed(1)} games back of the last wild card.`;
     const left = car.league.total - car.league.day;
-    return `<section class="cr-box"><h3 class="cr-h3">The race <small>${me.w}-${me.l}</small></h3><p class="cr-lead">${where}.</p><p class="cr-note">${po} ${left > 0 ? `${left} games left.` : "The regular season is over."}</p>
+    return `<section class="cr-box"><h3 class="cr-h3">The race <small>${me.w}-${me.l}</small></h3><p class="cr-lead">${where}.</p><p class="cr-note">${po} ${left > 0 ? `${left} ${left === 1 ? "game" : "games"} left.` : "The regular season is over."}</p>
       ${ld.hrRank || ld.avgRank ? `<p class="cr-note">Award watch: No. ${ld.hrRank || "–"} in homers, ${ld.avgRank ? `No. ${ld.avgRank}` : "not yet qualified"} in average, No. ${ld.opsRank || "–"} in OPS.</p>` : ""}</section>`;
   }
   // October: the picture with the series in lights, then your road through the bracket
@@ -354,7 +354,7 @@
     }
     const nm = car.p.name, t = myTeam(car), cs = C.slash(car.mlb && car.mlb.pa ? car.mlb : car.career), src = car.mlb && car.mlb.pa ? car.mlb : car.career;
     if (kind === "mem" && m) return `${m.title}: ${m.head}. ${m.y}${m.team ? `, ${m.team}` : ""}. Dingers Career mode`;
-    if (kind === "retire") return `${nm} retires: ${car.svc} big league seasons, ${car.mlb.h} hits, ${car.mlb.hr} homers${car.retired && car.retired.hof && car.retired.hof.inducted ? ", Hall of Famer" : ""}. Dingers Career mode`;
+    if (kind === "retire") return C.tidy(`${nm} retires: ${car.svc} big league seasons, ${car.mlb.h} hits, ${car.mlb.hr} homers`) + `${car.retired && car.retired.hof && car.retired.hof.inducted ? ", Hall of Famer" : ""}. Dingers Career mode`;
     return `${nm}, number ${car.p.num}, ${teamName(t)}: ${pct(cs.avg)} with ${src.hr} homers${car.mlb && car.mlb.pa ? " in the majors" : ""}. Dingers Career mode`;
   }
   // draws the card at 1080 by 1350 in the team's colours. Returns a canvas

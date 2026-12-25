@@ -24,7 +24,7 @@
     vec3 f=vec3(iD.x,0.,iD.y), r=vec3(f.z,0.,-f.x); // facing the field, and his left
     bool here=extra||h<=occ, home=iS.x<100.;
     if(k<=.01||(part>0&&!here)||(part==0&&extra)){ gl_Position=vec4(2.,2.,2.,1.); vW=iP; vN=f; vC=vec3(0.); return; }
-    float ex=mate&&!home?0.:uExcite, wv=extra?0.:exp(-pow(mod((c.x+.5)*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*step(h4,.65);
+    float ex=mate&&!home?0.:uExcite, wv=extra?0.:exp(-pow(mod((c.x+.5)*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*step(h4,.65)*(1.-uSad);
     float keen=smoothstep(h2*.55,h2*.55+.25,ex), tense=uTense*step(h2,.72)*(1.-uSad);
     float near=uReach.y>-900.?smoothstep(15.,5.,length(iP-uReach)):0.;
     float stand=extra?1.:clamp(max(max(keen,wv),max(tense*smoothstep(h5*.6,h5*.6+.4,uTense),near)),0.,1.); stand=stand*stand*(3.-2.*stand);
@@ -132,7 +132,7 @@
     if (hi) for (const s of [-1, 1]) { limb([s * 0.28, 1.42, -0.2], [s * 0.36, 1.5, 0.95], 0.25, 0.2, [s * 0.27, 2.5, -0.04], [s * 0.3, 1.35, 0.1], seg); limb([s * 0.36, 1.55, 0.92], [s * 0.36, 0.05, 0.85], 0.2, 0.13, [s * 0.3, 1.4, 0.1], [s * 0.32, 0.05, 0.02], seg); }
     // arms: rings along their length; the shader bends them
     for (const s of [-1, 1]) {
-      const prof = hi === 2 ? [[0.02, -0.12], [0.17, -0.05], [0.18, 0.2], [0.155, 0.6], [0.14, 0.94], [0.125, 1.2], [0.1, 1.62], [0.12, 1.74], [0.135, 1.86], [0.12, 1.99], [0.02, 2.07]] : hi ? [[0.02, -0.1], [0.18, 0.05], [0.15, 0.9], [0.105, 1.62], [0.15, 1.8], [0.135, 1.97], [0.02, 2.06]] : [[0.16, 0], [0.13, 1], [0.12, 1.95]];
+      const prof = hi === 2 ? [[0.02, -0.12], [0.17, -0.05], [0.18, 0.2], [0.155, 0.6], [0.14, 0.94], [0.125, 1.2], [0.1, 1.62], [0.12, 1.74], [0.135, 1.86], [0.12, 1.99], [0.02, 2.07]] : hi ? [[0.02, -0.1], [0.18, 0.05], [0.15, 0.9], [0.105, 1.62], [0.15, 1.8], [0.135, 1.97], [0.02, 2.06]] : [[0.16, 0], [0.12, 1], [0.105, 1.62], [0.15, 1.85], [0.001, 2.06]];
       const g = lathe(prof, [4, 5, 8][hi]), b = o.p.length / 3; put(g, 5, null, (v) => v[1], s); for (let j = b; j < o.p.length / 3; j++) { o.q[j * 3] = o.p[j * 3]; }
     }
     if (hi) put(at(box(1, 1, 1), [0, 0.42, 0.02], [0.46, 0.8, 0.07]), 7, null, 1.95, -1);
@@ -203,7 +203,7 @@
     see.sort((a, b) => b.px - a.px);
     const pick = [[], [], []], cost = [130, 560, 1500]; let left = o.budget, from = o.from, key = 0;
     for (const s of see) {
-      let hi = s.px > 150 ? 2 : s.px > 62 ? 1 : 0; const n = s.b.data.length / 8;
+      const q = s.px * (o.fine || 1); let hi = q > 150 ? 2 : q > 62 ? 1 : 0; const n = s.b.data.length / 8;
       while (hi && n * cost[hi] > left * (hi === 2 ? 0.45 : 0.6)) hi--;
       if (n * cost[hi] > left) { from = Math.max(from, s.px * 0.98); break; } // out of room: from here back they stay painted
       left -= n * cost[hi]; pick[hi].push(s.b); s.b.id ||= ++serial; key = (key * 31 + s.b.id * 3 + hi) % 1e9;
