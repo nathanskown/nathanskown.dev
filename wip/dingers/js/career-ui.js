@@ -503,7 +503,7 @@
   function stepIn() { const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); }
   function play(live) {
     const g = live.sc.summer?{label:"Career Derby",opp:P.myTeam(car)}:car.game, t = P.myTeam(car), LK = lookP(car.p);
-    A.careerAB({ song: Math.max(0,ST.SONGS.indexOf(car.p.song)), sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear });
+    A.careerAB({ song: Math.max(0,ST.SONGS.indexOf(car.p.song)), sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear, mood: car.p.personality });
   }
   // the at-bat screen calls these
   function pitched(game) {

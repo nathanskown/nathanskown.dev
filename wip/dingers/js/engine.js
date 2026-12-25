@@ -163,7 +163,7 @@
   uniform vec3 uHorizon; uniform float uDiss;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform float uWeather, uEco;
-  uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5];
+  uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow; uniform mat4 uLVP;
   out vec4 o;
   ${NOISE}
@@ -250,7 +250,13 @@
     // running lane down the first-base line
     float onL = dot(q, normalize(vec2(1.,1.))); float offL = dot(q, normalize(vec2(1.,-1.)));
     dirt=max(dirt, soft(1.6-abs(offL-1.5),aw)*soft(onL-45.,aw)*soft(90.-onL,aw));
-    float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : 0.;
+    // foul ground: how far it is to the stands or the side fence (behind the plate a circle, then a straight run to the pole)
+    float gap=wallR-r;
+    if(!fair && uFoul.x>0.){
+      float Rw=uWall[0]>0.?(q.x<0.?uWall[0]:uWall[4]):330.; vec2 p=vec2(abs(q.x),q.y), b=uFoul.z>.5?vec2(.766,.643)*(Rw+14.):vec2(.731,.682)*Rw, t=normalize(b-uFoul.xy);
+      float line_=dot(p-uFoul.xy,vec2(-t.y,t.x)); gap=mix(117.7-length(q-vec2(0.,55.)),line_,smoothstep(uFoul.y-12.,uFoul.y+12.,q.y));
+      if(abs(ang)<50.) gap=min(gap,wallR-r+(abs(ang)>47.?14.:0.)); }
+    float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : uFoul.x>0. ? soft(15.-gap,aw) : 0.;
     vec3 clay=vec3(.225,.079,.038)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
     clay=mix(clay, clay*.72, smoothstep(9.,4.,length(q))*.6); // watered around the plate
@@ -263,7 +269,7 @@
     for(int k=0;k<3;k++) wear=max(wear,smoothstep(7.,1.5,length(q-bs[k])));
     clay=mix(clay, clay*vec3(.78,.74,.72), wear*.55*(.7+.3*vn(q*3.)));
     vec3 trk=vec3(.21,.14,.095)*(.85+.25*fbm(q*.4));
-    if(track>.01 && uEco<.5) trk*=1.+.16*(vn(q*4.)-.5)+.07*sin((wallR-r)*4.); // the warning track: dark crushed brick
+    if(track>.01 && uEco<.5) trk*=1.+.16*(vn(q*4.)-.5)+.07*sin(gap*4.); // the warning track: dark crushed brick
     // Cleats push damp clay aside, exposing a darker pivot with a dry raised lip.
     if(r<8.){
       vec2 foot=vec2(abs(q.x)-3.12,abs(q.y-.22)-1.31);
@@ -298,12 +304,13 @@
         clay*=1.-.28*detail*stamp*smoothstep(.54,.82,n2);
       }
     }
-    gDirt=max(dirt,track);
     vec3 c=mix(grass, clay, dirt)*(1.-.46*dirt*(1.-dirt));
     c=mix(c, trk, track);
     // outside the park (beyond the outfield wall, and behind the stands): a concourse of dark concrete, never grass
     float outP = fair ? soft(r-(wallR+1.5),aw) : max(soft(length(q-vec2(0.,55.))-240.,aw)*soft(110.-q.y,aw), soft(r-470.,aw)); // foul ground down the lines stays grass
-    c=mix(c, vec3(.06,.062,.07)*(.85+.3*fbm(q*.2)), outP);
+    if(!fair && uFoul.x>0.) outP=max(outP,soft(-gap-1.,aw));
+    gDirt=max(max(dirt,track),outP); // no mowing stripes or turf shine outside the fence
+    c=mix(c, (uFoul.x>0.&&uFoul.z<.5?vec3(.021,.042,.022):vec3(.06,.062,.07))*(.85+.3*fbm(q*.2)), outP); // a small-town park stands in rough grass
     // edge softening: a lip where grass meets clay
     spec = mix(mix(.018,.009,dirt),.015,track); // the track is matte: no sheen washing it out at low angles
     // chalk: foul lines, batter's boxes, catcher's box, coach boxes
@@ -484,7 +491,10 @@
         float x=abs(uv.x-.5);
         float blink=1.-smoothstep(.012,.083,abs(mod(uTime+uP.y,4.7)-2.35));
         float lid=(1.-smoothstep(.023,.047,abs(uv.y-.536)))*smoothstep(.02,.06,x)*(1.-smoothstep(.19,.24,x));
-        uv.y+=clamp((uv.y-.536)*3.6,-.046,.046)*blink*lid;
+        // expression: uP.z draws the brows down and in (below 0 lifts them), uP.w narrows the eyes, uP.x below 0 sets the mouth
+        float browy=(1.-smoothstep(.014,.05,abs(uv.y-.582)))*smoothstep(.0,.03,x)*(1.-smoothstep(.15,.21,x));
+        uv.y+=uP.z*browy*(.007+.016*(1.-smoothstep(.02,.15,x)));
+        uv.y+=clamp((uv.y-.536)*3.6,-.046,.046)*max(blink,uP.w)*lid;
         float mouth=(1.-smoothstep(.02,.066,abs(uv.y-.393)))*(1.-smoothstep(.1,.15,x));
         uv.y-=uP.x*mouth*(.024*smoothstep(.014,.105,x)-.005);
       }
@@ -502,11 +512,24 @@
     else if(uMode==5){ // outfield wall pads: each panel cushioned (lit in the middle, shadowed at the seams), a yellow line on top
       float px=fract(vU.x*uP.x), fw=fwidth(vU.x*uP.x), near=1.-smoothstep(.12,.45,fw);
       float seam=line(px-.5,.018+fw)*mix(.35,.85,near), pillow=mix(1.,.78+.36*sin(3.14159*fract(px+.5)),near); // the seams carry further out now
+      float y=vW.y, H=y/max(vU.y,.02); // feet up the wall, and how tall it is here
       float bolt=line(vU.y-.12,.012)*near*.35; base=uColor*(1.-bolt);
       base=base*(1.-seam*.6)*pillow*(.88+.14*vn(vU*vec2(400.,8.)))*(.94+.12*h21(vec2(floor(vU.x*uP.x),3.))); // each pad weathered a little differently
       base*=mix(.45,1.,smoothstep(0.,.35,vU.y))*mix(.85,1.25,smoothstep(.3,.86,vU.y)); // dirt and shade near the track, brighter toward the lights
       em+=vec3(.012,.03,.008)*smoothstep(.45,0.,vU.y); // green light bouncing off the turf
-      if(vU.y>.885) base=vec3(.95,.72,.08); else if(vU.y>.86) base*=.45; }
+      if(H>13.){ float up=smoothstep(9.9,10.1,y); // above the padding a tall wall is painted steel sheet, in tall ribs
+        float rib=vU.x*10./1.5, rn=1.-smoothstep(.15,.5,fwidth(rib)), fl=vU.x*10./24.;
+        vec3 sheet=(uColor*3.2+.022)*(.82+.3*rn*(abs(fract(rib)-.5)*2.-.5))*(.9+.2*vn(vec2(vU.x*5.,y*.12)))*(1.-.35*line(fract(fl)-.5,.006+fwidth(fl)));
+        base=mix(base,sheet,up); base*=1.-.6*line(y-10.,.16); }
+      if(uP.y>.5){ // ivy over old brick: leaves thick in patches, thinning out to bare brick near the top
+        vec2 w=vec2(vU.x*10.,y); float pw=max(fwidth(w.x),fwidth(w.y)), fine=1.-smoothstep(.12,.45,pw), mid=1.-smoothstep(.5,1.6,pw);
+        vec2 bk=vec2(w.x/.72+.5*mod(floor(w.y/.27),2.),w.y/.27), bf=fract(bk);
+        float mortar=max(step(bf.x,.06),step(bf.y,.14))*fine; vec3 brick=vec3(.115,.05,.036)*(.8+.4*mix(.5,h21(floor(bk)),fine)); brick=mix(brick,vec3(.2,.17,.14),mortar);
+        float a=vn(w*2.1), b=vn(w*5.3+9.), big=vn(w*vec2(.22,.3)+4.);
+        float cover=smoothstep(.34,.46,big*.55+.62+mix(0.,(a-.5)*.5+(b-.5)*.3,mid)-smoothstep(H*.55,H*.98,y)*.75);
+        vec3 leaf=mix(vec3(.012,.045,.01),vec3(.07,.17,.03),mix(.42,a*.55+b*.45,mid))*(.75+.5*big);
+        leaf*=1.-fine*.45*smoothstep(.45,.2,vn(w*11.)); base=mix(brick,leaf,cover)*mix(.5,1.,smoothstep(0.,2.5,y)); spec=.04; }
+      if(y>H-1.05) base=vec3(.95,.72,.08); else if(y>H-1.3) base*=.45; }
     else if(uMode==6){ o=vec4(texture(uTex,vU+vec2(uP.x,0.)).rgb*uEmis.x*uOut,dc()); return; }
     else if(uMode==8){ vec3 p=normalize(vL); float th=atan(p.z,p.x); float sm=p.y-.62*cos(2.*th)*sqrt(max(0.,1.-p.y*p.y))*.95;
       float seam=line(sm,.034);
@@ -614,8 +637,12 @@
       if(abs(vL.y-.91)<.028) base=vec3(.86,.68,.36);
     }
     else if(uMode==10){ vec2 g=floor(vU*vec2(uP.x,uP.y)); vec2 f=fract(vU*vec2(uP.x,uP.y));
-      if(uP.z<.5){ float lit=step(.55,h21(g+floor(uTime*.05+h21(g)*3.)));
-        float w=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.75); base=vec3(.03,.035,.05); em=vec3(1.,.82,.55)*lit*w*1.6; }
+      if(uP.z<.5){ // suites and concourses: floor-to-ceiling glass in slim frames, warm rooms lit from the ceiling
+        vec2 fw=fwidth(vU*uP.xy); float k=1.-smoothstep(.12,.4,max(fw.x,fw.y)), id=h21(g), lit=mix(.12,.6+.5*h21(g+5.),step(.24,id));
+        float w=step(.05,f.x)*step(f.x,.95)*step(.2,f.y)*step(f.y,.86), mull=max(line(fract(f.x*3.33+.17)-.5,.05),line(f.y-.36,.012));
+        vec3 room=mix(vec3(1.,.68,.36),vec3(.95,.86,.7),h21(g+2.))*(.18+.95*smoothstep(.2,.86,f.y)*smoothstep(.2,.86,f.y));
+        room*=1.-.75*step(f.y,.2+.24*vn(vec2(vU.x*uP.x*7.,g.y*3.))); // people at the glass
+        base=vec3(.045,.05,.065); em=mix(vec3(.26,.18,.1),room*lit*w*(1.-.85*mull),k)*.62; }
       else { // the city at night: mostly dark offices, a few lit windows and the odd whole floor, warm and cool, sinking into haze
         float fl=h21(vec2(g.y,floor(vW.x*.02)+floor(vW.z*.02)*7.)), id=h21(g+floor(uTime*.03+h21(g)*5.));
         float cl=vn(g*vec2(.16,.11)+floor(vW.x*.013)*3.7+floor(vW.z*.013)*5.3); // offices still working come in patches
@@ -627,7 +654,17 @@
         // drawn as silhouettes: dark shapes against the glow on the horizon, the far ring fading into the haze
         float dd=length(vW-uCam), hz=smoothstep(1300.,3900.,dd);
         vec3 sil=base*(.9+.5*max(dot(N,-uL2D),0.))+em*mix(1.,.45,hz);
+        float close=1.-smoothstep(800.,1500.,dd);
+        if(close>0.){ // across the street: brick or stone you can make out, with sills, and roof edges catching the park's lights
+          vec3 wall=vC/max(max(vC.r,vC.g),max(vC.b,.01))*vec3(.085,.08,.085)*(.75+.5*vn(vec2(vW.x+vW.z,vW.y)*.11));
+          float cr=vW.y/1.2; wall*=1.-.18*step(fract(cr),.2)*(1.-smoothstep(.2,.6,fwidth(cr)));
+          float fr=step(.09,f.x)*step(f.x,.91)*step(.15,f.y)*step(f.y,.77); wall=mix(wall,wall*1.75,fr*(1.-w));
+          wall=mix(wall*(.55+.6*max(dot(N,normalize(vec3(0.,.35,1.))),0.)+.25*max(N.y,0.)), vec3(.012,.016,.028)+em*.8, w);
+          sil=mix(sil,wall,close); }
         o=vec4(mix(sil, vec3(.07,.055,.085), hz*.8)*uOut,dc()); return; } }
+    else if(uMode==19){ // the front of a stand: painted panels, a pale rail on top, the club's stripe under it, grime at the foot
+      float px=vU.x*2., pf=fwidth(px); base*=(.88+.2*h21(vec2(floor(px),2.)))*(1.-.55*line(fract(px)-.5,.012+pf*.7)*(1.-smoothstep(.2,.5,pf)));
+      base*=mix(.5,1.,smoothstep(0.,.45,vU.y)); base=mix(base,uTA*.55+.01,step(.74,vU.y)*step(vU.y,.88)*.85); if(vU.y>.95) base=vec3(.34,.36,.4); }
     if(uUnlit==1){ o=vec4((base+em)*uOut,uMode==11?alpha:dc()); return; }
     vec3 Vd=normalize(uCam-vW);
     float foldAO=1.;
@@ -774,7 +811,7 @@
           air+=mix(uTA,uTB,mod(float(i),2.))*uShow*(exp(-e*e)*.34+exp(-e*e*9.)*.3)/(1.+tb*.0032); } }
     return air; }
   void main(){
-    float a0=textureLod(uT,vU,0.).a; vec3 air=airAt(a0); if(a0>.86){ o=vec4(air,1.); return; } // beyond about 370 ft corners have nothing to gain
+    float a0=textureLod(uT,vU,0.).a; vec3 air=airAt(a0); if(a0>.77){ o=vec4(air,1.); return; } // beyond about 200 ft (where distances are too coarse and drew faint rings on flat walls) corners have nothing to gain
     vec2 px=1./uRes; vec3 p=at(vU); float d=length(p);
     vec3 r=at(vU+vec2(px.x,0.))-p, l=p-at(vU-vec2(px.x,0.)), u=at(vU+vec2(0.,px.y))-p, b=p-at(vU-vec2(0.,px.y));
     vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l, abs(u.z)<abs(b.z)?u:b));
@@ -782,7 +819,7 @@
     float rot=6.28318*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))), occ=0.;
     for(int i=0;i<9;i++){ float f=(float(i)+.5)/9., t=float(i)*2.39996+rot; vec2 k=vec2(cos(t),sin(t))*sqrt(f)*sr; k.x*=uRes.y/uRes.x;
       vec3 v=at(vU+k)-p; float vv=dot(v,v); occ+=max(dot(v,n)-bias,0.)/(vv+.12*R*R)*smoothstep(R*R*2.6,R*R*.5,vv); }
-    o=vec4(air,mix(clamp(1.-occ*R*.17,0.,1.),1.,smoothstep(.72,.86,a0))); }`;
+    o=vec4(air,mix(clamp(1.-occ*R*.17,0.,1.),1.,smoothstep(.62,.77,a0))); }`;
   const FS_SOFT = `#version 300 es
   precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uD; out vec4 o;
   void main(){ vec4 s=texture(uT,vU+uD*vec2(-.9,.45))+texture(uT,vU+uD*vec2(.45,.9))+texture(uT,vU+uD*vec2(.9,-.45))+texture(uT,vU+uD*vec2(-.45,-.9)); o=s*.25; }`;
@@ -1039,7 +1076,7 @@
     gl.uniform3fv(p.u("uCam"), S.cam.eye);
     gl.uniform3fv(p.u("uL1D"), L.dir); gl.uniform3fv(p.u("uL1C"), L.col); gl.uniform3fv(p.u("uL2D"), L.dir2); gl.uniform3fv(p.u("uL2C"), L.col2);
     gl.uniform3fv(p.u("uHorizon"), L.horizon); gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
-    gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]);
+    gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]); gl.uniform3fv(p.u("uFoul"), S.foul || [0, 0, 0]);
     gl.uniform1f(p.u("uWeather"),.5+.5*Math.sin(S.time*.033+L.horizon[0]*17));
     gl.uniform1f(p.u("uEco"),S.eco?1:0); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
     gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);

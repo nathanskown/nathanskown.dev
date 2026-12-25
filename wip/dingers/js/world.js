@@ -15,7 +15,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const DISPLAY = "'Bahnschrift','DIN Alternate','Avenir Next Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif";
 
-  const {lerpPose, ik, armIK, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, catcherPose, umpPose, deliver, styleSwing}=root.DingersMotion;
+  const {actPose, strollPose, lerpPose, ik, armIK, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, catcherPose, umpPose, deliver, styleSwing}=root.DingersMotion;
   if (/[?&]debug\b/.test(location.search)) self.__poses = { Person, runPose, batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
   if (/[?&]debug\b/.test(location.search)) setTimeout(() => { self.__decals = { chestDecal, capDecal }; });
   /* ---------- canvases for decals, the jumbotron and the ribbon board ---------- */
@@ -152,7 +152,13 @@
         textures.add(it.mat.tex); gl.deleteTexture(it.mat.tex);
       }
     }
-    this.buildOutfield();
+    this.buildOutfield(); this.paintWall();
+  };
+  // the outfield wall: a club with its own colour keeps it, otherwise it wears the ballpark's. Ivy Corner is always ivy
+  SP.paintWall = function () {
+    const t = this.homeWall || {}, pk = this.park && !this.parkTier && S.parks ? S.parks.byId[this.park] : null, ivy = pk ? pk.ivy : t.ivy;
+    if (!this.wallMat) return;
+    this.wallMat.col = hexL(t.wall || (pk && pk.wall) || "#0d3321"); this.wallMat.p = [1, ivy ? 1 : 0, 0, 0];
   };
   SP.add = function (mesh, mat, model, shadow) { const it = { mesh, mat, model: model || M.ident(), nm: null, shadow: !!shadow }; this.items.push(it); return it; };
   SP.meshes = function () {
@@ -207,6 +213,7 @@
     // A canvas rosin bag on the back slope of the mound.
     this.add(m.sphere, white, M.trs(P(-1.6, 62.2, 0.83), 0.42, [0.26, 0.095, 0.16]), true);
     this.wallMat = this.wallMat || mat({ mode: 5, col: [0.05, 0.2, 0.13], p: [1, 0, 0, 0], spec: 0.1 });
+    this.fenceMat = mat({ mode: 9, col: [0.02, 0.035, 0.07], spec: 0.12, p: [1, 0.75, 0, 0], p2: [0.004, 0.005, 0.01, 0] });
     // the outfield follows the day's ballpark (parks.js). setPark throws these pieces away and builds them again
     const wallAt = (a) => { a = clamp(a, -45, 45); return this.park ? S.parks.simWall(this.park, a) : S.wall(a); };
     const hgtAt = (a) => (this.park ? S.parks.height(this.park, clamp(a, -45, 45)) : 10);
@@ -214,6 +221,7 @@
     // on the waterfront (and up in the mountains) the outfield seats drop low, so the view beyond them shows
     const DIP = { harbor: [12, 43], bay: [12, 43], lakeside: [-43, 43], canyon: [-43, 43] };
     const dipAt = (a) => { const d = DIP[this.park]; if (!d || a < d[0] || a > d[1] || Math.abs(a) < 10) return 0; const b = Math.abs(a); return sm((b - 10) / 6) * sm((43 - b) / 6); };
+    this.dipAt = dipAt;
     const outWall = () => {
     const wallG = { p: [], n: [], u: [], c: [], i: [] }; let arc = 0, prev = null;
     for (let a = -47; a <= 47; a += 1) {
@@ -245,7 +253,24 @@
     }
     // foul poles
     const yellow = mat({ col: [1, 0.78, 0.1], emis: [0.5, 0.36, 0.02], spec: 0.5 });
-    for (const s of [-1, 1]) { const R = wallAt(45 * s) + 1, x = s * R * Math.SQRT1_2, f = R * Math.SQRT1_2; this.add(m.tube, yellow, segment(P(x, f, 0), P(x, f, 80), 0.6)); }
+    for (const s of [-1, 1]) { const R = wallAt(45 * s) + 1, x = s * R * Math.SQRT1_2, f = R * Math.SQRT1_2; this.add(m.tube, yellow, segment(P(x, f, 0), P(x, f, 80), 0.6));
+      // the pole's screen: a narrow wing of yellow mesh on the fair side, from the top of the wall up
+      const g = [], X = V.norm(P(-s * Math.SQRT1_2, Math.SQRT1_2, 0)), y0 = hgtAt(45 * s) + 3, bar = (a, b, q) => g.push(xform(cyl(1, 1, 1, 5), segment(a, b, q))), o = (d, h) => V.add(P(x, f, h), V.mul(X, d));
+      bar(o(3.4, y0), o(3.4, 78), 0.16); for (let h = y0; h <= 78.1; h += (78 - y0) / 15) bar(o(0, h), o(3.4, h), 0.12);
+      this.add(r.mesh(merge(g)), yellow, M.ident()); }
+    // the side fence: padding along the front of the stands from the infield seats out to the pole, then across to the end of
+    // the outfield wall. Small parks have no seats there, so it is a fence on its own
+    const tier = this.parkTier, bA = (tier === 1 ? 118 : 62) * D2R, S0 = [Math.sin(bA) * 117.7, 55 + Math.cos(bA) * 117.7];
+    this.foul = [S0[0], S0[1], tier ? 0 : 1];
+    for (const s of [-1, 1]) {
+      const pt = (a, add) => { const R = wallAt(45 * s) + add; return [s * Math.sin(a * D2R) * R, Math.cos(a * D2R) * R]; }, top = Math.min(9, hgtAt(45 * s)), W = pt(47, 0);
+      const E = tier ? W : pt(50, 14), run = [[s * S0[0], S0[1], 5], [E[0], E[1], tier ? hgtAt(45 * s) > 12 ? 9 : top : top]], g = { p: [], n: [], u: [], c: [], i: [] }; let len = 0;
+      const strip = (A, B, n) => { const L = Math.hypot(B[0] - A[0], B[1] - A[1]), nn = V.norm(P((B[1] - A[1]) * -s, (B[0] - A[0]) * s, 0));
+        for (let j = 0; j <= n; j++) { const k = j / n, b = g.p.length / 3, q = V.add(P(lerp(A[0], B[0], k), lerp(A[1], B[1], k), 0), V.mul(nn, 0.45)), h = lerp(A[2], B[2], k); g.p.push(...q, q[0], h, q[2]); g.n.push(...nn, ...nn); const uu = (len + L * k) / 5; g.u.push(uu, 0, uu, 1); g.c.push(1, 1, 1, 1, 1, 1); if (j) g.i.push(b - 2, b, b - 1, b - 1, b, b + 1, b - 2, b - 1, b, b - 1, b + 1, b); } len += L; };
+      strip(run[0], run[1], 12); if (!tier) strip([E[0], E[1], seatAt(45 * s)], [W[0], W[1], hgtAt(45 * s)], 2);
+      this.add(r.mesh(g), this.fenceMat, M.ident());
+      this.add(m.tube, mat({ col: [0.6, 0.62, 0.66], spec: 0.8, shin: 60 }), segment(P(run[0][0], run[0][1], 5.1), P(E[0], E[1], run[1][2] + 0.1), 0.14));
+    }
     };
     // batter's eye
     // a dark, matte backdrop (so the hitter can see the pitch) in tall panels, a steel cap, and a bed of shrubs at its foot
@@ -257,7 +282,7 @@
       this.add(r.mesh(merge(shrubs)), mat({ col: [0.035, 0.11, 0.04], spec: 0.05 }), M.ident()); }
     // stands
     const crowd = mat({ mode: 2, spec: 0.02 });
-    const fascia = mat({ col: [0.06, 0.08, 0.16], spec: 0.25, shin: 40 });
+    const fascia = mat({ mode: 19, col: [0.035, 0.042, 0.07], spec: 0.12, shin: 30 });
     const bowl = (cx, cf, a0, a1, rIn, rOut, h0, h1, front) => {
       const g = { p: [], n: [], u: [], c: [], i: [] }, fr = { p: [], n: [], u: [], c: [], i: [] };
       const step = 1.5, nA = Math.ceil((a1 - a0) / step); let arcLen = 0;
@@ -295,7 +320,7 @@
       return this.add(r.mesh(g), mt, M.ident());
     };
     const standEnd = mat({ col: [0.012, 0.015, 0.026], spec: 0.08, shin: 20 }); // in shadow, so it reads as structure, not a pale sheet
-    const suiteEnd = mat({ mode: 10, p: [12, 14, 0, 0], spec: 0.08 }); // windows about 11 feet apart
+    const suiteEnd = mat({ mode: 10, p: [11, 13, 0, 0], spec: 0.08 }); // windows about 11 feet apart
     const outEnds = () => { for (const sgn of [-1, 1]) { // the bleachers' ends beside the batter's eye
       const t = 8.4 * D2R * sgn, ri = wallAt(8.4 * sgn) + 14, ro = ri + 120, at = (rr, h) => [Math.sin(t) * rr, Math.cos(t) * rr, h];
       endWall([at(ri, 0), at(ri, seatAt(8.4 * sgn)), at(ro, 78), at(ro, 0)], standEnd);
@@ -390,7 +415,10 @@
     };
     const steel = mat({ col: [0.035, 0.04, 0.055], spec: 0.35, shin: 30 });
     // the upper deck's back wall: a lit concourse of suites and windows
-    band(0, 55, 66, 294, 305, 160, 190, mat({ mode: 10, p: [260, 3, 0, 0], spec: 0.1 }));
+    band(0, 55, 66, 294, 305, 160, 190, mat({ mode: 10, p: [110, 3, 0, 0], spec: 0.1 }));
+    // the concourse between the decks: a lit back wall behind the last row, under the slab of the deck above
+    band(0, 55, 66, 294, 238.3, 57.5, 73, mat({ mode: 10, p: [80, 1, 0, 0], spec: 0.1 }));
+    ring(0, 55, 66, 294, 164.6, 239, 64, 73, mat({ col: [0.03, 0.034, 0.045], spec: 0.05, emis: [0.012, 0.009, 0.006] }));
     // a roof canopy over the upper deck, with a strip of lights along its front edge
     ring(0, 55, 66, 294, 238, 318, 196, 190, steel);
     band(0, 55, 66, 294, 238, 192.5, 196, steel);
@@ -419,7 +447,7 @@
       }
       return this.add(r.mesh(g), mt, M.ident());
     };
-    this.dugRoof = mat({ col: [0.1, 0.16, 0.32], spec: 0.35, shin: 40 });
+    this.dugRoof = mat({ mode: 9, col: [0.1, 0.16, 0.32], spec: 0.2, shin: 30, p: [9, 0.6, 0, 0], p2: [0.006, 0.008, 0.014, 0] });
     const dugDark = mat({ col: [0.012, 0.014, 0.02], spec: 0 }), dugBench = mat({ col: [0.05, 0.05, 0.06], spec: 0.1 });
     const trim = mat({ col: [0.75, 0.76, 0.78], emis: [0.18, 0.18, 0.2], spec: 0.6, shin: 50 });
     const rail = mat({ col: [0.6, 0.62, 0.66], spec: 0.8, shin: 60 });
@@ -558,6 +586,11 @@
         beacons.push(V.add(base, [0, mh + 2, 0]));
       }
     }
+    // the land the city stands on, running out to the horizon and sinking into the same haze, with street lights scattered over it
+    { const g = { p: [], n: [], u: [], c: [], i: [] }, lamps = [], rings = [[780, -0.6, [0.02, 0.023, 0.03]], [1500, -1, [0.026, 0.027, 0.038]], [2600, -2, [0.055, 0.047, 0.07]], [4300, -4, [0.1, 0.076, 0.112]]], n = 60;
+      rings.forEach(([R, y, c], q) => { for (let j = 0; j <= n; j++) { const a = (-125 + (250 * j) / n) * D2R, b = g.p.length / 3; g.p.push(...P(Math.sin(a) * R, 120 + Math.cos(a) * R, y)); g.n.push(0, 1, 0); g.u.push(0, 0); g.c.push(...c); if (q && j) g.i.push(b - 1, b, b - n - 2, b - n - 2, b, b - n - 1); } });
+      for (let i = 0; i < 260; i++) { const a = (-100 + rnd() * 200) * D2R, R = 950 + Math.pow(rnd(), 0.8) * 2300, w = 3 + R * 0.0022, warm = rnd() < 0.75; lamps.push(tint(xform(quad(w, w * 0.6), M.trs(P(Math.sin(a) * R, 120 + Math.cos(a) * R, 6 + rnd() * 14), -a, 1)), warm ? [0.85, 0.5, 0.2] : [0.45, 0.6, 0.85])); }
+      this.land = [this.add(r.mesh(g), mat({ unlit: true, spec: 0 }), M.ident()), this.add(r.mesh(merge(lamps)), mat({ unlit: true, spec: 0 }), M.ident())]; }
     this.city = [this.add(r.mesh(merge(sky)), mat({ mode: 10, p: [1, 1, 1, 0], spec: 0.1 }), M.ident())];
     if (masts.length) this.city.push(this.add(r.mesh(merge(masts)), mat({ col: [0.03, 0.035, 0.05], spec: 0.2 }), M.ident()));
     this.cityBeacons = beacons; this.beacons = beacons;
@@ -572,6 +605,7 @@
     this.pennants = [];
     const noCity = this.parkTier || { canyon: 1, lakeside: 1 }[this.park];
     for (const it of this.city || []) it.hidden = !!noCity;
+    if (this.land) { this.land[0].hidden = this.park === "lakeside" && !this.parkTier; this.land[1].hidden = !!noCity; }
     if (!park) { if (this.cityBeacons) this.beacons = this.cityBeacons; return; }
     let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const at = (a, R, h) => P(Math.sin(a * D2R) * R, Math.cos(a * D2R) * R, h || 0);
@@ -603,7 +637,7 @@
         if (Math.abs(a)<9) continue;
         const R = 508+rnd()*42, h = 23+rnd()*38;
         column(solid,a,R,1,1,h*.4,BRICK);
-        column(solid,a,R,10,.5,h*.75,[.03,.12+rnd()*.1,.085],h*.25);
+        const c=.75+rnd()*.5; for(let q=0;q<3;q++)column(solid,a,R,9.5-q*2.4,.4,h*.42,[.017*c,.05*c,.024*c],h*(.2+q*.2));
       }
       if (tier === 1) {
         for (const a of [-19,19]) {
@@ -663,6 +697,7 @@
     for (const side of [-1,1]) {
       for (let j = 0; j < roof.length; j++) {
         const a = side * (31 + j * 3), R = wallAt(a) + 75, h = 69 + roof[j];
+        if (this.dipAt && this.dipAt(a) > 0.2) continue; // no roof where the seats drop away for the view
         if (j % 2 === 0) {
           const mast = at(a,R,h+21);
           rod(solid,at(a,R,h),mast,.26,PALE);
@@ -673,7 +708,6 @@
         block(lit, a, R - 15.2, 22, 1.1, 0.5, trim, h);
         rod(solid, at(a,R+10), at(a,R+10,h), 1, STEEL);
         rod(solid, at(a,R+10,h-12), at(a,R-13,h), 0.55, PALE);
-        block(solid, a, wallAt(a)-0.45, 1.2, hgtAt(a)*0.65, 0.3, trim, 0.3);
       }
     }
     }
@@ -682,7 +716,7 @@
       water: (o) => { // a dark sheet from behind the seats to the horizon
         const [a0, a1] = span(o), g = { p: [], n: [], u: [], c: [], i: [] }, R0 = 470, R1 = 4200, n = 40;
         for (let j = 0; j <= n; j++) { const a = a0 + ((a1 - a0) * j) / n, b = g.p.length / 3; g.p.push(...at(a, R0, 1.5), ...at(a, R1, 1.5)); g.n.push(0, 1, 0, 0, 1, 0); g.u.push(0, 0, 0, 1); g.c.push(1, 1, 1, 1, 1, 1); if (j) g.i.push(b - 2, b, b - 1, b - 1, b, b + 1); }
-        this.add(r.mesh(g), { col: [0.012, 0.035, 0.06], spec: 0.9, shin: 60, mode: 0 }, M.ident());
+        this.add(r.mesh(g), { col: [0.012, 0.035, 0.06], spec: 0.3, shin: 24, mode: 0 }, M.ident());
         for (let k = 0; k < 46; k++) { const a = lerp(a0, a1, rnd()), R = 640 + rnd() * 1500; block(lit, a, R, 16 + rnd() * 46, 0.5, 1.6, [0.2, 0.24, 0.3], 1.8); } // lights lying on the water
       },
       boats: (o) => { const [a0, a1] = span(o), n = o.count || 4;
@@ -1533,6 +1567,7 @@
     let hL, hR;
     if (bat) { // both hands on the handle
       const g = bat.grip; hL = g; hR = V.add(g, V.mul(bat.dir, 0.243)); // the lead hand at the knob, the back hand above it
+      if (bat.free) hR = V.lerp(hR, Q.tHand, bat.free); // the top hand comes off the handle in an intro
     } else { hL = Q.gHand; hR = Q.tHand; }
     // in chest coordinates (x across, y up the spine, z forward)
     const toC = (p) => { const r = V.sub(p, spine); return [V.dot(r, l), V.dot(r, u), V.dot(r, f)]; };
@@ -1543,8 +1578,8 @@
         const [x,y,z]=toC(hand);
         return y>-.12 && y<1.93 ? Math.max(0,.63*Math.sqrt(Math.max(0,1-(x/.89)**2))-z)*sm((.98-Math.abs(x))/.2) : 0;
       };
-      const move=V.mul(f,Math.max(clearance(hL),clearance(hR),clearance(V.lerp(hL,hR,.5))));
-      bat.grip=hL=V.add(hL,move); hR=V.add(hR,move);
+      const move=V.mul(f,bat.free ? clearance(hL) : Math.max(clearance(hL),clearance(hR),clearance(V.lerp(hL,hR,.5))));
+      bat.grip=hL=V.add(hL,move); hR=V.add(hR,bat.free ? V.mul(f,clearance(hR)) : move);
     } else { // a hand never sits inside the chest: it rests on the surface, in front
       const out = (p) => {
         const c = toC(p); if (c[1] < -0.2 || c[1] > 2.1) return p;
@@ -1578,6 +1613,7 @@
     };
     shL = roll(shL, hL, 1); shR = roll(shR, hR, -1);
     if (!bat) { hL = reach(shL, hL); hR = reach(shR, hR); }
+    else if (bat.free) hR = reach(shR, hR);
     const epL = V.add(shL, V.add(V.mul(l, bat ? 0.2 : 0.7), V.add(V.mul(u, -1.3), V.mul(f, bat ? 0.9 : -0.4))));
     const epR = V.add(shR, V.add(V.mul(l, bat ? -1.4+.56*(Q.tuck||0) : -0.7), V.add(V.mul(u, bat ? -.2-.84*(Q.tuck||0) : -1.3), V.mul(f, -0.5))));
     // does this elbow keep the whole arm outside the body?
@@ -1634,7 +1670,7 @@
     // arms
     for (const [s, sh, el, hd] of [["L", shL, elL, hL], ["R", shR, elR, hR]]) {
       const dir = V.norm(V.sub(hd, el));
-      if(bat){
+      if(bat && !(s==="R" && bat.free>.4)){
         // The finger row runs along the bat. Curl the palm in from the wrist.
         const X=V.mul(bat.dir,s==="L"?1:-1);
         const radial=V.sub(dir,V.mul(X,V.dot(dir,X)));
@@ -1846,9 +1882,9 @@
     const homeCap = kitTexture(capDecal(team.cap || "D", "#f4f2ec", team.b, team.st));
     const oppCap = opp.cap ? kitTexture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st)) : null;
     // the park is the home club's: its outfield wall colour (Fenway green, Dodger blue, Wrigley's ivy, the Giants' brick)
-    if (this.padMat) this.padMat.col = V.add(V.mul(h(team.a), 0.4), [0.008, 0.01, 0.016]);
-    if (this.dugRoof) this.dugRoof.col = V.mul(h(team.a), 0.85); // the dugout roofs in the home club's colour
-    if (this.wallMat) { const wc = hexL(team.wall || "#0d3321"); this.wallMat.col = team.ivy ? [0.06, 0.16, 0.04] : V.mul(wc, 1); this.wallMat.p = team.ivy ? [3, 0, 0, 0] : [1, 0, 0, 0]; }
+    if (this.padMat) this.fenceMat.col = this.padMat.col = V.add(V.mul(h(team.a), 0.4), [0.008, 0.01, 0.016]);
+    if (this.dugRoof) this.dugRoof.col = V.add(V.mul(h(team.a), 0.42), [0.006, 0.008, 0.012]); // the dugout roofs in the home club's colour
+    this.homeWall = { wall: team.wall, ivy: team.ivy }; this.paintWall();
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
     this.batter = new Person(this, top ? this.lookFor(opp, false, {
@@ -2373,6 +2409,22 @@
     return pose;
   }
 
+  // The performance the current shot calls for, and how much of it shows: full while its shot is up, gone before a pitch
+  // can be thrown at him. 0 the moment a ball is on its way, so a swing or a delivery is never touched.
+  SP.perform = function (dt, st) {
+    const s = this.shotState, live = s && !st.reducedMotion && !st.bb && st.s == null && !st.trot && st.mode === "play";
+    let b = null;
+    if (live && s.name === "opener") { const i = this.beat(); b = s.beats[i.i]; if (b) b = { who: b.who, act: b.act, t: i.t, w: 1 }; }
+    else if (live && s.name === "walkup" && s.act) { const t = this.time - s.t0; b = { who: "bat", act: s.act, t, w: 1 - sm((t - (s.hold || 2) + 0.15) / 0.6) }; }
+    if (b && b.act && b.w > 0) this.act = b;
+    else if (this.act) { this.act.t += dt; this.act.w = st.s != null || this.act.act === "stroll" || this.shotState?.cut ? 0 : this.act.w - dt / 0.28; if (this.act.w <= 0) this.act = null; }
+    const on = this.act && this.act.act === "stroll";
+    if (this.strolling && !on && this.ab) this.toBox();
+    this.strolling = !!on;
+    return this.act;
+  };
+  SP.toBox = function () { const R = this.ab.bh !== "L"; this.batter.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); };
+
   SP.frame = function (now, st) {
     const t = now / 1000, dt = this.last ? clamp(t - this.last, 0, 0.05) : 0.016; this.last = t; this.time += dt;
     st = st || {};
@@ -2387,13 +2439,14 @@
     }
     if (this.boardFx) { const ft = this.time - this.boardFx.t0, step = Math.floor(ft * 20); // about 20 redraws a second, for 6 seconds
       if (ft > 6) this.boardFx = null; else if (step !== this.boardFx.last) { this.boardFx.last = step; this.drawBoard(this.boardB, ft); } }
-    const ab = this.ab;
+    const ab = this.ab, act = this.perform(dt, st);
     let n = 0;
     // the pitcher
     if (this.pitcher) {
       const w = st.wind || 0, f = st.post || 0;
       if (!this.play || !this.pitcher.fs) {
-        const motion=deliver(w,f,ab,this.time,st.reducedMotion);
+        let motion=deliver(w,f,ab,this.time,st.reducedMotion);
+        if(act?.who==="arm" && !w && !f) motion=lerpPose({nod:0,...motion},actPose("arm",act.act,act.t),sm(act.w));
         if(this.shotState?.name==="reaction" && !st.reducedMotion){
           const beat=sm((this.time-this.shotState.t0)/.58);
           motion.tHand=V.lerp(motion.tHand,[-.72,4.08,1.18],beat);
@@ -2490,6 +2543,16 @@
         // idle waggle
         if (st.swing == null && !(st.s > 0)) q.az += Math.sin(this.time * 2.2) * 9, (q.el += Math.sin(this.time * 1.7) * 4);
         styleSwing(q,ab,st,load);
+        let free = 0;
+        if (act?.who === "bat" && st.swing == null) {
+          const k = sm(act.w); let a;
+          if (act.act === "stroll") { // in from the on-deck circle, a step at a time
+            const d = 5 * act.t, R = ab.bh !== "L" ? 1 : -1, go = 0.42;
+            a = strollPose(advanceGait(0.6, d, 0.1));
+            this.batter.place(P(R * (-14.5 + d * Math.cos(go)), -6.4 + d * Math.sin(go), 0), R * (Math.PI / 2 + go), R < 0);
+          } else a = actPose("bat", act.act, act.t);
+          q = lerpPose({ nod: 0, free: 0, tHand: V.add(q.hand, V.mul(batDir(q.az, q.el), 0.243)), ...q }, a, k); free = q.free;
+        }
         const dir = batDir(q.az, q.el); let grip = q.hand;
         // when he hits it, the barrel goes through the ball: reach for it as the bat comes round, and ease off after
         if (st.hit && st.swing != null) {
@@ -2500,7 +2563,7 @@
           q = Object.assign({}, q, { pelvis: V.add(q.pelvis, [off[0] * 0.5, off[1] * 0.15, off[2] * 0.5]) }); // the body goes with the hands, so the arms still reach
           this.batter.pose(q, { grip, dir: d2 });
           if (k > 0.98) this.hitGap = V.len(V.sub(V.add(this.batter.batEnds[0], V.mul(V.norm(V.sub(this.batter.batEnds[1], this.batter.batEnds[0])), SWEET + 0.12)), P(c.x, c.y, c.z)));
-        } else this.batter.pose(q, { grip, dir });
+        } else this.batter.pose(q, { grip, dir, free });
         if (st.swing != null && st.swing >= CONTACT - 0.03 && (st.slow ? !!st.bb : st.swing < 0.75) && !this.contactFx && st.hit) {
           this.contactFx = true; if (st.broke) this.breakBat();
           const impact = S.pitchPos(ab, 1);
@@ -2636,6 +2699,10 @@
         const face=player.head.mat.p ||= [0,0,0,0];
         face[0]=player===this.batter && st.cheer!=null ? sm(st.cheer/.26) : 0;
         face[1]=player===this.pitcher ? 1.73 : player.pos[0]*.19;
+        const show=act && player===(act.who==="arm" ? this.pitcher : this.batter) ? act : null;
+        const e=show ? show.act==="stroll" ? strollPose(0) : actPose(show.who,show.act,show.t) : null, k=e ? sm(show.w) : 0;
+        if(e) face[0]=Math.max(face[0],0)+e.smile*k;
+        face[2]=e ? e.brow*k : 0; face[3]=e ? e.squint*k : 0;
       }
       if(player.jerseyS?.mat.p) {
         const wear=player.jerseyS.mat.p;
@@ -2759,7 +2826,7 @@
     post.bars = lerp(post.bars, st.bars || 0, 1 - Math.exp(-dt * 5)); post.fade = Math.max(st.fade || 0, post.fade - dt * 2.5);
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
-    return this.r.render({ towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
+    return this.r.render({ towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {

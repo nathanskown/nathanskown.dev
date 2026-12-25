@@ -263,5 +263,71 @@
       }
     }
   }
-  root.DingersMotion={lerpPose, ik, armIK, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, advanceGait, runPose, leapPose, catchPose, throwPose, RECV, slide, catcherPose, umpPose, deliver, styleSwing, fieldAction};
+
+  /* ---------- between-pitch performances: what a batter or pitcher does in the intro shots ----------
+     Each one is a list of keys over its own clock. They only ever play while no pitch is on its way, and they are
+     blended back into the ordinary stance (world.js), so a swing or a delivery always starts from the same place. */
+  const STAND = { pelvis:[0,3.1,-.1], hipYaw:.12, chestYaw:.12, lean:.09, tilt:0, footL:[.62,0,.04], footR:[-.64,0,-.06], fyL:.42, fyR:-.12,
+    hand:[-.1,3.35,1], az:-50, el:62, head:.95, nod:0, kneeOut:.3, free:0, tHand:[-.9,2.9,.42], smile:0, brow:0, squint:0 };
+  const B = (o) => ({ ...STAND, ...o });
+  const BAT_ACTS = {
+    // leans over and raps the plate twice with the end of the bat
+    tap: [[0,B({head:.5})],[.42,B({pelvis:[0,2.86,-.3],lean:.52,hand:[.2,2.86,1.42],az:6,el:-44,head:.1,nod:.22,brow:.5})],
+      [.6,B({pelvis:[0,2.8,-.32],lean:.58,hand:[.2,2.5,1.5],az:4,el:-64,head:.08,nod:.26,brow:.5})],
+      [.84,B({pelvis:[0,2.86,-.3],lean:.52,hand:[.24,2.92,1.42],az:8,el:-42,head:.12,nod:.22,brow:.6})],
+      [1.02,B({pelvis:[0,2.8,-.32],lean:.58,hand:[.26,2.5,1.5],az:6,el:-64,head:.1,nod:.26,brow:.6})],
+      [1.5,B({hand:[.1,3.6,1.12],az:-20,el:40,head:1.1,brow:.8,squint:.2})],[2.1,B({hand:[-.7,4.1,.7],az:-100,el:58,head:1.45,brow:.9,squint:.25})]],
+    // settles the helmet with the top hand, the bat hanging from the other
+    helmet: [[0,B({free:.6,hand:[.62,3,.72],az:35,el:-50,tHand:[-.8,3.3,.7]})],
+      [.5,B({free:1,hand:[.66,2.92,.66],az:38,el:-58,tHand:[.12,5.62,.72],head:.5,nod:.12})],
+      [.78,B({free:1,hand:[.66,2.92,.66],az:38,el:-58,tHand:[.15,5.5,.74],head:.56,nod:.24})],
+      [1.05,B({free:1,hand:[.66,2.94,.66],az:38,el:-56,tHand:[.12,5.6,.72],head:.6,nod:.06,smile:.25})],
+      [1.6,B({free:.7,hand:[.5,3.3,.8],az:10,el:0,tHand:[-.4,4,.95],head:1.2,smile:.35})],[2.1,B({hand:[-.7,4.1,.7],az:-100,el:58,head:1.45,smile:.2})]],
+    // the bat held straight up at arm's length, the other hand tugging the sleeve
+    sleeve: [[0,B({free:.4,hand:[.5,3.6,1],az:60,el:40})],[.5,B({free:1,hand:[1.66,4.3,.2],az:80,el:80,tHand:[.62,4.5,.62],head:1.05,lean:.03})],
+      [.8,B({free:1,hand:[1.68,4.34,.2],az:80,el:84,tHand:[.5,4.62,.66],head:1.15,lean:.03,brow:.3})],
+      [1.1,B({free:1,hand:[1.66,4.3,.2],az:80,el:78,tHand:[.64,4.5,.62],head:1.2,lean:.03,brow:.4})],
+      [1.7,B({free:.4,hand:[.9,4.3,.7],az:60,el:70,head:1.4,brow:.6,squint:.2})],[2.1,B({hand:[-.7,4.1,.7],az:-100,el:58,head:1.45,brow:.6})]],
+    // points the barrel out over the fence
+    call: [[0,B({free:.6,hand:[.6,3.4,.9],az:60,el:0})],[.55,B({free:1,hand:[1.42,4.5,.82],az:86,el:17,tHand:[-.92,3.15,.34],head:1.32,nod:-.1,lean:-.03,smile:.5})],
+      [1.35,B({free:1,hand:[1.46,4.56,.8],az:88,el:21,tHand:[-.92,3.15,.34],head:1.36,nod:-.14,lean:-.05,smile:1})],
+      [2.1,B({hand:[-.7,4.1,.7],az:-60,el:58,head:1.45,smile:.6})]],
+    // studies the barrel, then looks up
+    barrel: [[0,B({head:.3})],[.5,B({hand:[.16,4.1,1.32],az:-6,el:84,head:.12,nod:-.06,lean:.05,brow:.4})],
+      [1.2,B({hand:[.16,4.2,1.3],az:-6,el:86,head:.1,nod:-.13,lean:.03,brow:.5,squint:.3})],
+      [1.6,B({hand:[.1,4.1,1.24],az:-14,el:80,head:1.3,brow:1,squint:.35})],[2.1,B({hand:[-.7,4.1,.7],az:-100,el:58,head:1.45,brow:1,squint:.3})]],
+    // bat on the shoulder, eyes shut, one long breath
+    breath: [[0,B({hand:[-.5,4.02,.78],az:-150,el:38,head:.8})],[.7,B({pelvis:[0,3.18,-.12],lean:-.02,hand:[-.5,4.2,.76],az:-150,el:42,head:.75,nod:-.2,squint:1,brow:-.6})],
+      [1.45,B({pelvis:[0,3.04,-.1],lean:.15,hand:[-.5,3.96,.8],az:-150,el:36,head:.9,nod:.16,squint:.9,brow:0,smile:-.2})],
+      [1.75,B({hand:[-.55,4,.78],az:-145,el:40,head:1.35,brow:.8,squint:.2,smile:-.4})],[2.1,B({hand:[-.7,4.1,.7],az:-120,el:52,head:1.45,brow:.9,squint:.2,smile:-.4})]],
+    // bat on the shoulder, staring the pitcher down
+    glare: [[0,B({hand:[-.5,4.02,.78],az:-150,el:38,head:.6,nod:.2})],[.55,B({hand:[-.5,4.04,.78],az:-150,el:38,head:1.05,nod:.1,brow:.7,smile:-.5})],
+      [1.3,B({hand:[-.5,4.04,.78],az:-152,el:39,head:1.3,nod:.06,tilt:-.05,brow:1.2,squint:.45,smile:-.9})],
+      [2.1,B({hand:[-.7,4.1,.7],az:-125,el:52,head:1.45,nod:0,brow:1.2,squint:.45,smile:-.9})]],
+  };
+  const ARM_STAND = { pelvis:[0,3.15,0], hipYaw:0, chestYaw:0, lean:.08, tilt:0, footL:[.45,0,-.1], footR:[-.45,0,0], fyL:0, fyR:0, gHand:[.32,4.1,.82], tHand:[-.05,4.15,.8], head:0, nod:0, kneeOut:.3, smile:0, brow:0, squint:0 };
+  const A = (o) => ({ ...ARM_STAND, ...o });
+  const ARM_ACTS = {
+    // bends in for the sign, ball hidden behind the back, and nods
+    sign: [[0,A({lean:.3,gHand:[.72,3.5,.92],tHand:[-.72,3.3,-.3]})],[.5,A({pelvis:[0,2.96,-.2],lean:.66,gHand:[.74,3.02,1.08],tHand:[-.5,3.12,-.72],nod:-.3,brow:.8,squint:.35})],
+      [1.05,A({pelvis:[0,2.95,-.2],lean:.67,gHand:[.74,3.02,1.08],tHand:[-.5,3.1,-.72],nod:-.3,brow:1.1,squint:.5,smile:-.6})],
+      [1.25,A({pelvis:[0,2.95,-.2],lean:.67,gHand:[.74,3.02,1.08],tHand:[-.5,3.1,-.72],nod:-.02,brow:1.1,squint:.5,smile:-.6})],
+      [1.45,A({pelvis:[0,2.95,-.2],lean:.66,gHand:[.74,3.02,1.08],tHand:[-.5,3.1,-.72],nod:-.3,brow:1.1,squint:.4,smile:-.4})],
+      [2.2,A({lean:.12,brow:1,squint:.3,smile:-.4})]],
+    // works the ball in both hands, looking down, then up from under the cap
+    rub: [[0,A({nod:.34,gHand:[.36,3.72,1],tHand:[.02,3.86,1.06]})],[.3,A({nod:.38,gHand:[.42,3.7,1],tHand:[-.1,3.98,1.08],tilt:.03})],[.6,A({nod:.38,gHand:[.32,3.76,1],tHand:[.08,3.82,1.06],tilt:-.03})],
+      [.9,A({nod:.36,gHand:[.42,3.7,1],tHand:[-.1,3.98,1.08],tilt:.03,brow:.5})],[1.35,A({nod:.05,brow:1.1,squint:.4,smile:-.5})],[2.2,A({nod:0,brow:1.2,squint:.45,smile:-.7})]],
+    // tugs the bill of the cap down
+    cap: [[0,A({tHand:[-.6,3.9,.7]})],[.5,A({tHand:[-.2,5.74,.74],nod:.05})],[.8,A({tHand:[-.2,5.58,.78],nod:.2,brow:.6})],[1.05,A({tHand:[-.22,5.5,.78],nod:.16,brow:.9,squint:.3})],
+      [1.6,A({brow:1.1,squint:.4,smile:.3})],[2.2,A({brow:1.1,squint:.4,smile:.35})]],
+  };
+  // the walk in from the on-deck circle: bat on the lead shoulder, the free arm swinging
+  function strollPose(ph) {
+    const q=runPose(ph,.1), sway=Math.sin(ph);
+    const low=(f)=>[f[0],f[1]*.42,f[2]];
+    return { ...q, footL:low(q.footL), footR:low(q.footR), pelvis:[q.pelvis[0]+.05*sway,3.06+.03*Math.cos(2*ph),0], lean:.03, tilt:.03*sway, hand:[.72,3.98+.03*Math.cos(2*ph),.86], az:176, el:34, free:1,
+      tHand:[-.92,2.92,.12-.42*Math.sin(ph)], head:.22, nod:-.02, smile:.35, brow:.35, squint:.12, stride:0 };
+  }
+  const actPose=(who,name,t)=>keyed((who==="arm" ? ARM_ACTS : BAT_ACTS)[name],t);
+  root.DingersMotion={BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, advanceGait, runPose, leapPose, catchPose, throwPose, RECV, slide, catcherPose, umpPose, deliver, styleSwing, fieldAction};
 })(self);

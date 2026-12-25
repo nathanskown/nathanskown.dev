@@ -36,12 +36,22 @@
     // start from the camera as the shot itself set it, before the screen-shape zoom and plate framing: those are
     // applied again on top every frame, and starting from the adjusted values made the zoom jump at every pitch
     const free = (n) => n === "track" || n === "home" || n === "celebrate" || n === "locker" || n === "pitch"; // shots that skip that zoom
+    if (name === "plate" && this.shotState && (this.shotState.name === "opener" || (this.shotState.name === "walkup" && this.shotState.v === 2))) { this.cutHome(); return; } // out of a face-on shot it's a clean cut
     const now = { eye: this.cam.eye, at: this.cam.at, fov: this.baseFov || this.cam.fov };
     const raw = this.rawCam && !free(name) && !free(this.shotState ? this.shotState.name : "plate") ? this.rawCam : now;
     if (name === "track") this.trackAt = null;
     this.shotState = Object.assign({ delayLift: name === "track" && this.shotState?.name === "plate", name, t0: this.time, from: { eye: raw.eye.slice(), at: raw.at.slice(), fov: raw.fov } }, o || {});
   };
+  SP.cutHome = function () { this.shotState = { name: "plate", t0: this.time - 1, cut: true }; this.r.post.dof = 0.45; };
+  // which beat of a game's intro is up, and how far into it
+  SP.beat = function () {
+    const s = this.shotState; let t = this.time - s.t0, i = 0;
+    while (i < s.beats.length && t >= s.beats[i].d) t -= s.beats[i++].d;
+    return { i, t };
+  };
   SP.direct = function (dt, st) {
+    if (this.shotState && this.shotState.name === "opener" && this.beat().i >= this.shotState.beats.length) this.cutHome();
+    if (this.shotState && this.shotState.name === "walkup" && this.shotState.v === 2 && this.time - this.shotState.t0 > (this.shotState.hold || 2)) this.cutHome(); // from the front the way back is a cut: a glide would whip round past nothing
     if (!this.view) this.view = { x: 0, y: 0, w: this.cv.clientWidth || 1, h: this.cv.clientHeight || 1 };
     if (this.viewGoal) { const g = this.viewGoal, e = st.reducedMotion || st.s != null ? 1 : 1 - Math.exp(-dt * 10); for (const q of ["x", "y", "w", "h"]) this.view[q] = lerp(this.view[q], g[q], e); }
     const s = this.shotState || { name: "plate", t0: 0 }, t = this.time - s.t0, aspect = this.view.w / Math.max(1, this.view.h);
@@ -64,6 +74,24 @@
       const b = (a, b2, c, d2, u) => { const v = 1 - u; return V.add(V.add(V.mul(a, v * v * v), V.mul(b2, 3 * v * v * u)), V.add(V.mul(c, 3 * v * u * u), V.mul(d2, u * u * u))); };
       eye = b(p0, p1, p2, p3, k); at = V.lerp(P(0, 30, 2), pl.at, sm(t / d)); fov = lerp(38, pl.fov, k);
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
+    } else if (s.name === "opener") { // a game's intro: the park, the pitcher, the batter, each its own cut
+      const { i, t: u0 } = this.beat(), b = s.beats[i], u = clamp(u0 / b.d, 0, 1), g = lerp(u, sm(u), 0.5);
+      if (b.cam === "park") {
+        const M = [ // over the infield toward the scoreboard; in over the outfield to the grandstand; low along the grass
+          [P(58, -4, 40), P(26, 22, 25), P(-60, 330, 44), P(6, 390, 34), 50],
+          [P(-70, 262, 62), P(-34, 214, 40), P(20, 0, 16), P(0, -20, 20), 48],
+          [P(-64, 52, 4.2), P(-38, 74, 7), P(60, 360, 34), P(16, 390, 36), 54]][(b.v || 0) % 3];
+        eye = V.lerp(M[0], M[1], g); at = V.lerp(M[2], M[3], g); fov = M[4];
+      } else if (b.cam === "arm") {
+        const p = this.pitcher.pos, sd = this.ab?.ph === "L" ? -1 : 1, bent = b.act === "sign" ? 1 - sm((u0 - 1.4) / 0.7) : 0, low = -0.75 * bent, m = 0.8 * bent; // down with him for the sign, and up again
+        eye = V.add(p, V.lerp([sd * 5.4, 4.2 + low, 9.4 + m], [sd * 3, 4.9 + low, 6.6 + m], g));
+        at = V.add(p, [0, lerp(4.5, 4.85, g) + low, m]); fov = 27;
+      } else {
+        const b0 = this.batter.pos, sd = this.ab?.bh === "L" ? -1 : 1;
+        if (b.act === "stroll") { eye = P(sd * lerp(3.2, 3.8, g), lerp(6.6, 7.4, g), lerp(3.4, 4.6, g)); at = V.add(b0, [sd * 0.3, 4.35, 0]); fov = lerp(21, 27, g); }
+        else { eye = V.add(b0, V.lerp([sd * 5.6, 4.2, -8.2], [sd * 3.7, 5, -5.6], g)); at = V.add(b0, [0, lerp(4.5, 4.85, g), 0]); fov = 28; }
+      }
+      if (b.cam !== "park") { const dn = this.view.h < 420 ? 0.95 : 0.35; at = V.add(at, [0, -dn, 0]); eye = V.add(eye, [0, -dn * 0.4, 0]); } // faces sit above the caption
     } else if (s.name === "mound") {
       // Long lens from the first/third-base well. Pitch immediately overrides it.
       const side = this.ab?.ph === "L" ? -1 : 1;
@@ -121,9 +149,9 @@
       const b = this.batter ? this.batter.pos : P(-3.2, 0.4, 0), sd = this.ab && this.ab.bh === "L" ? -1 : 1, hold = s.hold || 2, d = hold + 0.9;
       const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera);
       let e0, e1, a0, a1, f0;
-      if (st.cinema && this.ab?.bi % 3 === 2) {
-        e0 = [sd*8.6,2.65,-5]; e1 = [sd*7.4,4.15,-4];
-        a0 = [0,4.05,0]; a1 = [0,4.58,0]; f0 = 28;
+      if (s.v === 2) { // from the pitcher's side, so the face tells the story
+        e0 = [sd*5.8,3.9,-7.4]; e1 = [sd*4,4.95,-5.2];
+        a0 = [0,4.3,0]; a1 = [0,4.8,0]; f0 = 28;
       } else if (s.v) { e0 = [-sd * 6.4, 2.2, -2.4]; e1 = [-sd * 6.9, 4.6, -1.2]; a0 = [0, 4.1, 0]; a1 = [0, 4.7, 0]; f0 = 34; } // low, rising past the number to the name
       else { e0 = [-sd * 7.4, 4.9, 3.2]; e1 = [-sd * 5.6, 4.7, 1.1]; a0 = [0, 4.5, 0.2]; a1 = [0, 4.4, 0]; f0 = 30; } // over the shoulder, pushing in
       const back = aspect < 1 ? 1.45 : 1; // tall phone screens: step back so the jersey, not the legs, fills the frame
@@ -255,7 +283,7 @@
     // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
     // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
     const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? (st.trot ? 0 : 0.8 * (1 - sm((st.since || 0) / 300))) : s.name === "plate" ? 0.45 : s.name === "pitch" ? 0.3 : 0, pp = this.r.post;
-    const portrait = s.name === "follow" || s.name === "mound";
+    const portrait = s.name === "follow" || s.name === "mound" || (s.name === "walkup" && s.v === 2) || (s.name === "opener" && s.beats[this.beat().i]?.cam !== "park");
     pp.dof = lerp(pp.dof || 0, portrait ? .64 : dofGoal, 1 - Math.exp(-dt * 6));
     pp.focus = portrait || s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
     const widen = s.name === "mug" ? 1 : k; // a face close-up stays tight; every other shot fills the open part of the screen
