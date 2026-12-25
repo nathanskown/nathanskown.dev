@@ -1,6 +1,30 @@
 {
- "updated": "2026-12-25T17:21:41+00:00",
+ "updated": "2026-12-25T19:46:57+00:00",
  "items": [
+  {
+   "at": "2026-12-25T19:40:47+00:00",
+   "msg": "Dingers graphics: new share, home and Career pictures with the new players"
+  },
+  {
+   "at": "2026-12-25T19:28:15+00:00",
+   "msg": "Dingers: front yard for day-three draft picks, smooth indoor shadows, logo fits wide screens"
+  },
+  {
+   "at": "2026-12-25T19:28:15+00:00",
+   "msg": "Dingers: runners stay on the bag after a replay, live scoreboard, graphics test"
+  },
+  {
+   "at": "2026-12-25T19:28:15+00:00",
+   "msg": "Dingers: career scenes in real 3D places"
+  },
+  {
+   "at": "2026-12-25T19:28:15+00:00",
+   "msg": "Dingers: broadcast look, catch camera, better faces, runner fix"
+  },
+  {
+   "at": "2026-12-25T19:28:15+00:00",
+   "msg": "Dingers: sculpted heads, new caps, hands and turf"
+  },
   {
    "at": "2026-12-25T16:35:48+00:00",
    "msg": "Dingers: 3D fans, stadium sound and new cinematic moments"
@@ -56,30 +80,6 @@
   {
    "at": "2026-12-25T05:50:36+00:00",
    "msg": "Dingers: motion, edge and loading refinements"
-  },
-  {
-   "at": "2026-12-25T05:50:36+00:00",
-   "msg": "Dingers: players, confetti and phone lighting polish"
-  },
-  {
-   "at": "2026-12-25T05:50:36+00:00",
-   "msg": "Dingers: vivid graphics pass"
-  },
-  {
-   "at": "2026-12-24T21:13:46+00:00",
-   "msg": "Dingers Career: optional online backup and safer saving"
-  },
-  {
-   "at": "2026-12-24T21:00:12+00:00",
-   "msg": "iPhone Safari: full-height dropdowns, larger chart controls, and a play arrow that stays an arrow"
-  },
-  {
-   "at": "2026-12-24T21:00:12+00:00",
-   "msg": "Rebuild pages"
-  },
-  {
-   "at": "2026-12-24T21:00:12+00:00",
-   "msg": "Model history: timeline entries that open on request"
   }
  ]
 }
