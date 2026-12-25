@@ -164,7 +164,7 @@
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
   uniform vec3 uHorizon; uniform float uDiss;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
-  uniform float uWeather, uEco;
+  uniform float uWeather, uEco; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow, uShadowN; uniform mat4 uLVP, uLVN; uniform float uNear;
   out vec4 o;
@@ -390,6 +390,7 @@
     if(h21(c*.93+n*vec2(1.7,3.3))>lit*P/.12) return 0.;
     return s<.035?1.:exp(-(s-.035)*30.);
   }
+  float f_y(float y){ return fract(y); }
   vec3 crowd(vec2 u, out float em){
     vec2 fw=fwidth(u); float px=max(fw.x,fw.y), far=smoothstep(.15,.5,px);
     float row=floor(u.y), rf=rowF(row), lit=rowLight(u.y)*(1.+uExcite*.18); // the park brightens as it erupts
@@ -412,7 +413,10 @@
     avg=mix(avg,vec3(.006,.006,.01),portal);                          // the tunnel mouths are black
     avg*=lit;
     avg=mix(avg,haze,rf*.3);
+    float real=uFan.y>1e6?0.:smoothstep(uFan.y,uFan.y*1.35,uFan.x/length(vW-uCam))*(1.-aisle)*(1.-tier)*(1.-portal); // bare concrete steps wherever 3D fans sit
+    vec3 stepC=vec3(.05,.052,.06)*(f_y(u.y)<.34?1.5:.6)*lit;
     if(far>.99){
+      if(real>.99) return stepC*.62;
       // camera flashes from far away: the seats are smaller than a pixel here, so test one patch about a pixel wide;
       // its odds grow with the seats it covers, so a wide shot twinkles as much as a close one (more when the park erupts)
       float cs=exp2(ceil(log2(max(px*3.,1.)))); vec2 cc=floor(u/cs); // a patch about three pixels wide
@@ -421,7 +425,7 @@
       vec2 at=(cc+.2+.6*vec2(h21(cc+2.3),h21(cc+8.9)))*cs; // where in the patch it goes off
       float k=popFlash(cc,share,.7)*smoothstep(1.1,.2,length((u-at)/px)); // a round dot a pixel or two across
       if(k>.01) em=7.+k; // 7 and up = a white flash, its strength in the fraction (see uMode 2)
-      return avg*.62; }
+      return mix(avg,stepC,real)*.62; }
     vec2 c=floor(u), f=fract(u); float h=h21(c), h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7);
     float aa=max(px*1.5,.04); // edge softness: about a pixel, so shapes don't crawl as the camera moves
     vec3 seat=seatCol()*(.8+.3*h3);
@@ -473,7 +477,8 @@
         col=mix(col,vec3(.9),k*smoothstep(.12,.06,length(ph))*.35); if(pd>.02) em=7.+k*pd; }
     }
     col=mix(col*lit,haze,rf*.3);
-    return mix(col,avg,far)*.62; // the scene's lights do the rest
+    if(real>0.) em*=1.-real;
+    return mix(mix(col,avg,far),stepC,real)*.62; // the scene's lights do the rest
   }
   vec3 sky(vec3 d){
     float e=clamp(d.y,0.,1.);
@@ -1135,6 +1140,7 @@
     // 2. scene
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.msFb); gl.viewport(0, 0, W, H);
     gl.clearColor(L.fog[0] * this.out, L.fog[1] * this.out, L.fog[2] * this.out, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (this.drawCrowd) this.drawCrowd(S, vp);
     const p = this.lit; gl.useProgram(p);
     gl.uniformMatrix4fv(p.u("uVP"), false, vp); gl.uniformMatrix4fv(p.u("uLVP"), false, lvp);
     gl.uniform3fv(p.u("uCam"), S.cam.eye);
@@ -1142,7 +1148,7 @@
     gl.uniform3fv(p.u("uHorizon"), L.horizon); gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]); gl.uniform3fv(p.u("uFoul"), S.foul || [0, 0, 0]);
     gl.uniform1f(p.u("uWeather"),.5+.5*Math.sin(S.time*.033+L.horizon[0]*17));
-    gl.uniform1f(p.u("uEco"),S.eco?1:0); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
+    gl.uniform1f(p.u("uEco"),S.eco?1:0); if (S.fans && S.fans.on) gl.uniform2f(p.u("uFan"), S.fans.size, S.fans.from); else gl.uniform2f(p.u("uFan"), 0, 1e9); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
     gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
@@ -1231,5 +1237,5 @@
     return { vp, view, proj };
   };
 
-  root.DGL = { V, M, segment, G, box, lathe, sphere, cyl, quad, plane, xform, merge, tint, Renderer };
+  root.DGL = { NOISE, compile, V, M, segment, G, box, lathe, sphere, cyl, quad, plane, xform, merge, tint, Renderer };
 })(self);

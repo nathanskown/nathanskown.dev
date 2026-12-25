@@ -31,6 +31,26 @@
   // pitching: the TV camera out past the mound, over your shoulder. Nothing about it moves while you pitch
   const MOUND = { eye: [-3, 112, 13.4], at: [0.35, 0, 2.1] };
   SP.trotLegs = TROT.map((l) => ({ ...l, ms: ((l.to - l.from) / 26) * 1000 }));
+  // A person's eyes in the infield seats: a = degrees round the bowl (180 is right behind the plate), row counted from the front.
+  // The bowl is the one world.js builds: centred 55 ft out, its front row 118 ft from there and 5 ft up, each row 3 ft back and 1.3 ft higher
+  const seat = (a, row, up) => { const t = a * D2R, R = 118 + 3 * (row + 0.5); return P(Math.sin(t) * R, 55 + Math.cos(t) * R, 5 + 1.325 * (row + 0.5) + up); };
+  const inBowl = (a, R, h) => { const t = a * D2R; return P(Math.sin(t) * R, 55 + Math.cos(t) * R, h); };
+  const AISLE = [151.9, 202.9]; // two of the bowl's stairways, either side of the plate
+  // Shots from inside the stadium. u runs 0 to 1 over the shot, t is its seconds, v picks a side
+  const STAND = {
+    // coming down the stairs to your seat, the field opening up over everybody's heads
+    aisle(u, t, v, still) { const a = AISLE[v % 2], g = lerp(u, sm(u), 0.6), row = lerp(23, 9.5, g), bob = still ? 0 : Math.sin(t * 6.2) * 0.09 * (1 - sm((u - 0.8) / 0.2));
+      return { eye: seat(a, row, 5.7 + bob), at: V.lerp(seat(a, row - 16, 5), P(0, 150, 14), sm((u - 0.05) / 0.6)), fov: 52 }; },
+    // from the top of the outfield seats, sinking toward the grass
+    crane(u, t, v) { const s = v % 2 ? 1 : -1, g = lerp(u, sm(u), 0.5);
+      return { eye: V.lerp(P(s * 210, 330, 128), P(s * 120, 232, 46), g), at: V.lerp(P(0, 40, 10), P(0, 24, 6), g), fov: 46 }; },
+    // the top step of the dugout, past the reserves on the rail
+    dugout(u, t, v) { const s = v % 2 ? -1 : 1, a = (d) => 180 + s * d;
+      return { eye: inBowl(a(lerp(81.4, 81.9, u)), lerp(113.4, 111.6, u), 5.3), at: V.lerp(inBowl(a(72), 104, 3.9), P(0, 20, 3), 0.25 + 0.35 * sm(u)), fov: 29 }; },
+    // turned round on the crowd, from the front of the seats
+    fans(u, t, v) { const a = [140, 217, 128, 231][v % 4], d = v % 2 ? -1 : 1;
+      return { eye: inBowl(a + d * lerp(-4, -1.5, u), 110, lerp(10.4, 11.6, u)), at: seat(a + d * lerp(4, 5.5, u), 3.2, 3.5), fov: 19 }; },
+  };
   SP.shot = function (name, o) {
     // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
     if ((name === "plate" || name === "pitch") && !o && this.shotState && this.shotState.name === name) return;
@@ -77,11 +97,12 @@
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
     } else if (s.name === "opener") { // a game's intro: the park, the pitcher, the batter, each its own cut
       const { i, t: u0 } = this.beat(), b = s.beats[i], u = clamp(u0 / b.d, 0, 1), g = lerp(u, sm(u), 0.5);
-      if (b.cam === "park") {
+      if (STAND[b.cam]) ({ eye, at, fov } = STAND[b.cam](u, u0, b.v || 0, st.reducedMotion));
+      else if (b.cam === "park") {
         const M = [ // over the infield toward the scoreboard; in over the outfield to the grandstand; low along the grass
           [P(58, -4, 40), P(26, 22, 25), P(-60, 330, 44), P(6, 390, 34), 50],
           [P(-70, 262, 62), P(-34, 214, 40), P(20, 0, 16), P(0, -20, 20), 48],
-          [P(-64, 52, 4.2), P(-38, 74, 7), P(60, 360, 34), P(16, 390, 36), 54]][(b.v || 0) % 3];
+          [P(-64, 48, 4.4), P(-42, 58, 7), P(60, 360, 34), P(16, 390, 36), 54]][(b.v || 0) % 3];
         eye = V.lerp(M[0], M[1], g); at = V.lerp(M[2], M[3], g); fov = M[4];
       } else if (b.cam === "arm") {
         const p = this.pitcher.pos, sd = this.ab?.ph === "L" ? -1 : 1, bent = b.act === "sign" ? 1 - sm((u0 - 1.4) / 0.7) : 0, low = -0.75 * bent, m = 0.8 * bent; // down with him for the sign, and up again
@@ -92,7 +113,9 @@
         if (b.act === "stroll") { eye = P(sd * lerp(3.2, 3.8, g), lerp(6.6, 7.4, g), lerp(3.4, 4.6, g)); at = V.add(b0, [sd * 0.3, 4.35, 0]); fov = lerp(21, 27, g); }
         else { eye = V.add(b0, V.lerp([sd * 5.6, 4.2, -8.2], [sd * 3.7, 5, -5.6], g)); at = V.add(b0, [0, lerp(4.5, 4.85, g), 0]); fov = 28; }
       }
-      if (b.cam !== "park") { const dn = this.view.h < 420 ? 0.95 : 0.35; at = V.add(at, [0, -dn, 0]); eye = V.add(eye, [0, -dn * 0.4, 0]); } // faces sit above the caption
+      if (b.cam === "arm" || b.cam === "bat") { const dn = this.view.h < 420 ? 0.95 : 0.35; at = V.add(at, [0, -dn, 0]); eye = V.add(eye, [0, -dn * 0.4, 0]); } // faces sit above the caption
+    } else if (s.name === "fans") { // the crowd takes it in, behind the result card
+      ({ eye, at, fov } = STAND.fans(1 - Math.exp(-t / 3), t, s.v || 0));
     } else if (s.name === "mound") {
       // Long lens from the first/third-base well. Pitch immediately overrides it.
       const side = this.ab?.ph === "L" ? -1 : 1;
@@ -103,7 +126,7 @@
     } else if (s.name === "reaction") {
       const p=this.pitcher.pos, k=sm(t/1.8);
       eye=V.add(p,[lerp(-9,-6,k),3.8,14]);
-      at=V.add(p,[0,3.9,0]); fov=26;
+      at=V.add(p,[0,s.act?4.5:3.9,0]); fov=s.act?29:26;
     } else if (s.name === "tag") {
       const runner=this.runners[(s.base||3)-1]?.pos || P(0,0,0);
       const left=Math.hypot(runner[0],runner[2]);
@@ -229,7 +252,13 @@
         const chase = P(ux * back - uy * 7, uy * back + ux * 7, Math.max(6, ball[1] * 0.8 + 5)), k = sm((air - 320) / 900);
         const look = V.norm(V.sub(ball, low)), early = V.lerp(plate, V.add(low, V.mul(look, 15)), sm((air - 60) / 700) * 0.93);
         eye = V.lerp(low, chase, k); at = V.lerp(early, ball, k); fov = lerp(fov, 40, k);
-        if(st.gantry) {
+        const deck = st.gantry && st.fromSeats && this.seatTop ? this.seatTop(Math.atan2(ux, uy) / D2R, L) : null;
+        if (deck) { // from the seats it is coming down into: everyone around you is up and reaching
+          const R = deck.R + 13, e = P(ux * R + uy * 2.5, uy * R - ux * 2.5, deck.h + 13 * deck.rake + 6.6);
+          this.shotState.reach = P(ux * deck.R, uy * deck.R, deck.h);
+          eye = e; at = V.lerp(P(0, 40, 4), ball, .55 + .3 * sm((bb.u - .5) / .5)); fov = 50;
+          const d = V.sub(ball, e); if (d[0] * -ux * 1 + d[2] * uy < 4) at = P(ux * deck.R, uy * deck.R, deck.h + 5);
+        } else if(st.gantry) {
           // A stationary cross-field camera keeps the fence in the landing shot.
           const side=ux>0?-1:1;
           const anchor=Math.min(L*.52,wall*.57,170);
@@ -268,7 +297,8 @@
       at = V.add(h, [0, -0.55, 0]); fov = 24;
     } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
       const a = Math.sin(drift * 0.09);
-      eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52;
+      if (this.parkTier) { eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52; } // small parks have no bowl to stand in
+      else { eye = seat(196 + a * 1.6, 17, 6.9); at = P(a * 14, 330, -28); fov = 60; }
       const k = st.reducedMotion ? 1 : clamp(t / 1.4, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
@@ -287,7 +317,7 @@
     // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
     // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
     const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? (st.trot ? 0 : 0.8 * (1 - sm((st.since || 0) / 300))) : s.name === "plate" ? 0.45 : s.name === "pitch" ? 0.3 : 0, pp = this.r.post;
-    const portrait = s.name === "follow" || s.name === "mound" || (s.name === "walkup" && s.v === 2) || (s.name === "opener" && s.beats[this.beat().i]?.cam !== "park");
+    const portrait = s.name === "follow" || s.name === "mound" || (s.name === "walkup" && s.v === 2) || (s.name === "opener" && ["arm", "bat"].includes(s.beats[this.beat().i]?.cam));
     pp.dof = lerp(pp.dof || 0, portrait ? .64 : dofGoal, 1 - Math.exp(-dt * 6));
     pp.focus = portrait || s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
     const widen = s.name === "mug" ? 1 : k; // a face close-up stays tight; every other shot fills the open part of the screen

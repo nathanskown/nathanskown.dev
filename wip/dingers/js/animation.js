@@ -480,6 +480,15 @@
     // works the ball in both hands, looking down, then up from under the cap
     rub: [[0,A({nod:.34,gHand:[.36,3.72,1],tHand:[.02,3.86,1.06]})],[.3,A({nod:.38,gHand:[.42,3.7,1],tHand:[-.1,3.98,1.08],tilt:.03})],[.6,A({nod:.38,gHand:[.32,3.76,1],tHand:[.08,3.82,1.06],tilt:-.03})],
       [.9,A({nod:.36,gHand:[.42,3.7,1],tHand:[-.1,3.98,1.08],tilt:.03,brow:.5})],[1.35,A({nod:.05,brow:1.1,squint:.4,smile:-.5})],[2.2,A({nod:0,brow:1.2,squint:.45,smile:-.7})]],
+    // strike three: spins off with a low fist pump and a shout
+    pump: [[0,A({gHand:[.5,3.9,.9],tHand:[-.75,3.6,.7]})],[.28,A({pelvis:[0,2.92,-.05],lean:.3,tHand:[-1.02,4.5,.75],gHand:[.8,3.6,.75],kneeOut:.5,brow:.8,squint:.4,smile:.3})],
+      [.5,A({pelvis:[0,2.7,-.1],lean:.46,tHand:[-.86,2.95,.95],gHand:[.86,3.1,.8],nod:-.1,kneeOut:.7,footL:[.8,0,.3],footR:[-.7,0,-.2],brow:1.1,squint:.6,smile:1})],
+      [.72,A({pelvis:[0,2.78,-.1],lean:.4,tHand:[-.92,3.3,.95],gHand:[.86,3.1,.8],kneeOut:.65,footL:[.8,0,.3],footR:[-.7,0,-.2],brow:1.1,squint:.6,smile:1})],
+      [.94,A({pelvis:[0,2.7,-.1],lean:.46,tHand:[-.86,2.95,.95],gHand:[.86,3.1,.8],kneeOut:.7,footL:[.8,0,.3],footR:[-.7,0,-.2],brow:1.1,squint:.5,smile:.9})],
+      [1.7,A({gHand:[.4,3.9,.9],tHand:[-.95,2.95,.3],brow:.6,squint:.2,smile:.5})],[2.4,A({gHand:[.4,3.95,.86],tHand:[-.4,3.95,.9],brow:.4,smile:.3})]],
+    // points up at the sky, then taps his chest with the glove
+    sky: [[0,A({tHand:[-.7,3.6,.7]})],[.45,A({tHand:[-.5,6.35,.45],gHand:[.7,3.1,.6],nod:-.35,lean:-.04,smile:.3})],[1.1,A({tHand:[-.48,6.4,.42],gHand:[.7,3.1,.6],nod:-.38,lean:-.05,smile:.4})],
+      [1.6,A({tHand:[-.95,2.95,.3],gHand:[.12,4.35,.72],nod:.12,smile:.3})],[1.85,A({tHand:[-.95,2.95,.3],gHand:[.2,4.3,.95],nod:.1,smile:.3})],[2.05,A({tHand:[-.95,2.95,.3],gHand:[.12,4.35,.72],nod:.05,smile:.3})],[2.6,A({smile:.2})]],
     // tugs the bill of the cap down
     cap: [[0,A({tHand:[-.6,3.9,.7]})],[.5,A({tHand:[-.2,5.74,.74],nod:.05})],[.8,A({tHand:[-.2,5.58,.78],nod:.2,brow:.6})],[1.05,A({tHand:[-.22,5.5,.78],nod:.16,brow:.9,squint:.3})],
       [1.6,A({brow:1.1,squint:.4,smile:.3})],[2.2,A({brow:1.1,squint:.4,smile:.35})]],

@@ -294,13 +294,21 @@
     return set[(seed + turn) % set.length];
   }
   function walkIn(ab) {
+    const turn = (game.log ? paOf(game.log).length : 0), men = (ab.runners || []).some(Boolean), late = parseInt(ab.inning.slice(1), 10) >= 8 && Math.abs(ab.us - ab.them) <= 2;
+    if (!ab.top && !(stage.parkTier > 0)) { // two out with somebody on, late and close: the whole park gets up. Now and then, a look along the dugout rail
+      const bat = { cam: "bat", who: "bat", act: actFor(ab), d: 2 };
+      if (ab.outs === 2 && men && late) { stage.shot("opener", { beats: [{ cam: "fans", v: turn, tense: 1, d: 1.7 }, bat] }); return; }
+      if (turn % 4 === 2) { stage.shot("opener", { beats: [{ cam: "dugout", v: turn >> 2, d: 1.7 }, bat] }); return; }
+    }
     const act = actFor(ab), face = act === "glare" || act === "breath" || act === "barrel" || act === "helmet" || (introSeed(game.key) + ab.bi) % 2 === 0;
     stage.shot("walkup", { v: face ? 2 : ab.bi % 2, hold: 2.1, act });
   }
   function opener(ab, next, derby) {
     const mode = game.mode, full = !opened[mode], seed = introSeed(game.key || mode); opened[mode] = true;
     const arm = { cam: "arm", who: "arm", act: ["sign", "rub", "cap"][seed % 3], d: 2.2 }, bat = { cam: "bat", who: "bat", act: full ? "stroll" : actFor(ab), d: 2.1 };
-    const beats = (full ? [{ cam: "park", v: (seed >>> 3) % 3, d: 2.9 }, arm, bat] : [{ cam: "park", v: (seed >>> 5) % 3, d: 2.1 }, derby ? bat : seed & 16 ? arm : bat]);
+    const bowl = !(stage.parkTier > 0); // small-town parks have no big bowl of seats to film from
+    const PLACES = bowl ? [["aisle", 0], ["park", 0], ["crane", 0], ["park", 1], ["aisle", 1], ["dugout", 0], ["park", 2], ["crane", 1]] : [["park", 0], ["park", 2]], pick = PLACES[(seed >>> 5) % PLACES.length];
+    const beats = full ? [bowl ? { cam: "aisle", v: seed >>> 3 & 1, d: 3.3 } : { cam: "park", v: (seed >>> 3) % 3, d: 2.9 }, arm, bat] : [{ cam: pick[0], v: pick[1], d: pick[0] === "aisle" ? 2.7 : 2.1 }, derby ? bat : seed & 16 ? arm : bat]; // the first game of a visit walks you in to your seat
     stage.shot("opener", { beats });
     cur.intro = { ab, next, i: -1, until: performance.now() + beats.reduce((t, b) => t + b.d * 1000, 0) + 2500 };
   }
@@ -309,7 +317,7 @@
     if (!b || cur.intro.i === i) return;
     cur.intro.i = i; $("broadcast").hidden = true; void $("broadcast").offsetWidth; // each line slides in fresh
     const pk = S.parks.byId[stage.park || (game.sc && game.sc.park)] || {}, sc = game.sc, named = sc && sc.parkName;
-    if (b.cam === "park") lowerThird(modeName(), named || pk.name || "Dingers", named ? `${myTeam().id} vs ${oppTeam.id}` : pk.city || "");
+    if (b.cam !== "arm" && b.cam !== "bat") lowerThird(modeName(), named || pk.name || "Dingers", named ? `${myTeam().id} vs ${oppTeam.id}` : pk.city || "");
     else if (b.cam === "arm") {
       const a = isInn() ? I.armFor(sc, game.gs.inn) : sc, mix = a && a.mix ? Object.keys(a.mix).filter((k) => a.mix[k] > 0).join(" · ") : "";
       lowerThird("On the mound", cur.derby ? "Batting practice arm" : (a && a.kind) || "Pitcher", cur.derby ? "Ten outs. Swing for the fence" : [`${cur.ab.ph}HP`, a && a.velo ? `Up to ${a.velo + 1} MPH` : "", mix].filter(Boolean).join(" · "));
@@ -1178,7 +1186,7 @@
   function replayState(st, now) {
     const c=cur.afterAt, clock=presentation.replayClock(now-cur.rep.t0,cur.bb.dur);
     const {air,past,land}=clock;
-    st.gantry=clock.cut && air<land;
+    st.gantry=clock.cut && air<land; st.fromSeats=cur.rep.homer && game.log.length%3!==0; // two homers in three are seen from the seats they land in
     if(st.gantry && !cur.rep.cut) {
       cur.rep.cut=true;
       $("replay").firstElementChild.textContent=cur.rep.homer?"Over the wall":"Winning hit";
@@ -1285,6 +1293,7 @@
     if (!top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1} · ${cur.out.gs.outs} out${cur.out.gs.outs === 1 ? "" : "s"}`;
     cur.deep = !top && !derby && cur.bb?.dur && !cur.bb.ground && !cur.bb.foul && r.dist >= 235;
     if (cur.deep && !reduceMQ.matches) app.dataset.watch = "1"; // on a laptop the controls slide away so the whole screen follows the ball
+    if (cur.bb?.dur && !cur.bb.ground && (r.ev || 0) >= 95) SND.play("echo", r.ev >= 103 ? 1.3 : 1);
     if (top) { // the home crowd is on your side
       if (r.hit || r.kind === "BB") SND.play("groan");
       else if (r.kind === "K" || r.kind === "KL" || r.kind === "DP" || (r.paEnd && cur.out.gs.half !== "theirs")) SND.play("roar", cur.out.gs.over ? true : "extra");
@@ -1597,6 +1606,16 @@
     if (wideMQ.matches) return { x: 0, y: top, w: Math.min(W, Math.max(200, r.left - 8)), h: H - top };
     return { x: 0, y: top, w: W, h: Math.max(160, Math.min(H, r.top) - top - 4) };
   }
+  // The sound of the seats between pitches: the crowd clapping along when it matters, a vendor, a whistle. It stops as the pitcher goes into the windup
+  const seats = { beat: 0, next: 0, ab: null };
+  function atmosphere(now, scr) {
+    if (scr !== "play" || phase !== "idle" || !cur || paused || game.mode === "tutorial" || !SND.on) { seats.next = Math.max(seats.next, now + 2500); return; }
+    const ab = cur.ab, late = parseInt(ab.inning.slice(1), 10) >= 8 && Math.abs(ab.us - ab.them) <= 2, two = /-2$/.test(ab.count), men = (ab.runners || []).some(Boolean);
+    if (seats.ab !== ab) { if (!seats.ab || seats.ab.bi !== ab.bi) { if (!ab.top && !cur.derby) setTimeout(() => { if (cur?.ab === ab && phase === "idle") SND.play("announce", ab.bi); }, 350); } seats.ab = ab; seats.since = now; }
+    const beat = Math.floor((stage && !reduceMQ.matches ? stage.time : now / 1000) * 2), up = stage?.shotState?.beats?.[0]?.tense || (now - seats.since > 700 && now - seats.since < 14000 && (ab.top ? two : late && (men || two))); // the clapping dies down if you wait
+    if (beat !== seats.beat) { seats.beat = beat; if (up) SND.play("clap", late ? 1 : .6); }
+    if (now > seats.next) { const n = Math.random() * 12 | 0; seats.next = now + 9000 + Math.random() * 12000; if (!up) SND.play(n % 3 ? "vendor" : "whistle", n); }
+  }
   const STEP = /[?&]step=1\b/.test(location.search); // render only when __dg.frame is called, so a screenshot pass can walk the clock
   let parkDay = "", parkId = null;
   function todayPark() { const k = today(); if (k !== parkDay) { parkDay = k; parkId = S.challenge(k).park; } return parkId; }
@@ -1604,6 +1623,7 @@
     if (!manual) { if (STEP) return; requestAnimationFrame(frame); if (document.hidden) return; }
     clock = now;
     const scr = app.dataset.screen;
+    if (!manual) atmosphere(now, scr);
     let st = { mode: scr === "day" ? "day" : scr === "club" ? "club" : "home" };
     if (scr === "play" && cur) {
       st = playState(now);
@@ -1613,6 +1633,7 @@
     { // the ballpark on show: the game's own while one is on, today's everywhere else
       const venue = scr === "career" || (scr === "play" && isCareer()) ? self.DingersCareerUI : null;
       const pk = (scr === "play" || scr === "day") && game ? game.sc.park : venue?.venuePark || todayPark();
+      if (scr === "day" && game?.gs?.end === "win" && !reduceMQ.matches) st.excite = .75; // the crowd stays up after a win
       if (stage) stage.setPark(pk, venue?.venueLevel, venue?.venueStyle); else if (field) { field.setPark(pk, venue?.venueLevel); if (homeField) homeField.setPark(todayPark()); }
     }
     const v = viewRect();
@@ -1881,13 +1902,13 @@
     film();
     if (stage && !reduceMQ.matches) {
       if(cur.walk) stage.shot("follow",{base:1});
-      else if(r.kind==="K" || r.kind==="KL") stage.shot("reaction");
+      else if(r.kind==="K" || r.kind==="KL") stage.shot("reaction", { act: ["pump", "sky", "pump"][pas.length % 3] });
       else if (cur.bb?.reach && !cur.bb.stay) {
         const base = cur.bb.hr ? 0 : Number(cur.bb.bk[0]);
         if (stage.shotState?.name !== "follow") stage.shot("follow", {base});
       } else if (!cur.timeline?.tag) {
         const o={ a0: (pas.length * 1.7) % 6 }, s=stage.shotState;
-        if (s?.name === "bag" && cur.bb?.out) s.then=o; else stage.shot("orbit", o); // an out at a bag: hold on the umpire's call first
+        if (s?.name === "bag" && cur.bb?.out) s.then=o; else if (pas.length % 2 && !(stage.parkTier > 0)) stage.shot("fans", { v: pas.length, sad: cur.top ? 0 : 1 }); else stage.shot("orbit", o); // an out at a bag: hold on the umpire's call first
       }
     }
     $("result").focus({ preventScroll: true });
@@ -2363,7 +2384,7 @@
     if (phase === "windup" && cur && cur.top) { e.preventDefault(); letGo(stampOf(e)); }
     else if (phase === "flight") { e.preventDefault(); swing(stampOf(e), e.pointerType === "touch" || e.pointerType === "pen", aimOf(e)); }
     else if (phase === "idle" && cur && cur.intro) { e.preventDefault(); endIntro(); }
-    else if (phase === "idle" && $("coach").hidden && app.dataset.screen === "play") { if (stage && stage.shotState && stage.shotState.name === "walkup") { $("broadcast").hidden = true; stage.shot("plate"); } nudge(); }
+    else if (phase === "idle" && $("coach").hidden && app.dataset.screen === "play") { if (stage && stage.shotState && ["walkup", "opener"].includes(stage.shotState.name)) { $("broadcast").hidden = true; stage.shot("plate"); } nudge(); }
   });
   $("field").addEventListener("click", (e) => e.preventDefault());
   // tapping the field before the pitch points you at the Pitch button

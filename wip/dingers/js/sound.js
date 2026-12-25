@@ -131,7 +131,31 @@
     rise(crowdGain, size * (1 + level * 1.4), 0.25, 0.2, secs, size);
     rise(cheerGain, level * 3 * size, 0.35, secs * 0.3, secs);
   }
+  // One far-off voice on a vowel or two, blurred: a vendor on the stairs, the announcer through the park's speakers
+  function voice(words, f0, gain, bright, t0) {
+    const osc = ctx.createOscillator(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), amp = ctx.createGain(), far = ctx.createBiquadFilter(), slap = ctx.createDelay(1), back = ctx.createGain();
+    osc.type = "sawtooth"; f1.type = f2.type = "bandpass"; f1.Q.value = 6; f2.Q.value = 9; far.type = "lowpass"; far.frequency.value = bright;
+    slap.delayTime.value = 0.19; back.gain.value = 0.45; amp.gain.value = 0;
+    osc.connect(f1).connect(amp); osc.connect(f2).connect(amp); amp.connect(far); far.connect(master); far.connect(slap); slap.connect(back); back.connect(slap); back.connect(master);
+    let t = t0;
+    for (const [v, pitch, len, gap] of words) {
+      osc.frequency.setValueAtTime(f0 * pitch, t); osc.frequency.linearRampToValueAtTime(f0 * pitch * 0.94, t + len);
+      f1.frequency.setValueAtTime(VOWELS[v][0], t); f2.frequency.setValueAtTime(VOWELS[v][1], t);
+      amp.gain.setValueAtTime(0, t); amp.gain.linearRampToValueAtTime(gain, t + 0.04); amp.gain.setValueAtTime(gain, t + len * 0.7); amp.gain.linearRampToValueAtTime(0, t + len); t += len + gap;
+    }
+    osc.onended = () => setTimeout(() => { back.disconnect(); slap.disconnect(); far.disconnect(); }, 1500); // let the echo die away, then take it apart
+    osc.start(t0); osc.stop(t + 0.05);
+  }
   const SFX = {
+    clap(k = 1) { // thousands of hands, never quite together
+      const t = ctx.currentTime; for (let i = 0; i < 7; i++) noise(0.05 + Math.random() * 0.04, 1100 + Math.random() * 1500, 0.8, 0.075 * k * size, "bandpass", t + Math.random() * 0.055);
+    },
+    echo(k = 1) { const t = ctx.currentTime; noise(0.16, 900, 0.7, 0.13 * k, "bandpass", t + 0.3); noise(0.24, 600, 0.6, 0.06 * k, "bandpass", t + 0.52); }, // the crack coming back off the far seats
+    vendor(i = 0) { voice([[[1, 1, .16, .05], [3, 1.26, .2, .03], [0, 1.12, .5, 0]], [[2, 1, .28, .06], [3, 1.2, .55, 0]], [[0, 1.1, .2, .04], [2, 1.3, .16, .03], [1, 1, .5, 0]]][i % 3], 150 + (i % 4) * 22, 0.16 * size, 1700, ctx.currentTime); },
+    whistle() { const t = ctx.currentTime; tone(1900, 2900, 0.16, 0.022, "sine", t); tone(2900, 2050, 0.3, 0.022, "sine", t + 0.17); },
+    announce(i = 0) { // "now batting": only the tune of it, as it sounds from the seats
+      const w = []; for (let j = 0; j < 7; j++) w.push([(i * 3 + j * 2) % 6, [1, 1.06, .94, 1.12, 1, 1.18, .82][j], j > 4 ? .3 : .15, j === 3 ? .16 : .03]); voice(w, 112, 0.13, 1250, ctx.currentTime);
+    },
     crack(o) { // the bat: rendered from the hit itself by crack.js (barrel, jam, off the end, foul, tip); the old synth if it's missing
       if (typeof o !== "object" || o === null) o = { kind: "play", ev: o ? 100 : 90, q: 0.8 };
       if (root.DingersCrack) return root.DingersCrack.play(ctx, master, o, o.when);

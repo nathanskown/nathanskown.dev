@@ -274,6 +274,11 @@
       this.add(m.tube, mat({ col: [0.6, 0.62, 0.66], spec: 0.8, shin: 60 }), segment(P(run[0][0], run[0][1], 5.1), P(E[0], E[1], run[1][2] + 0.1), 0.14));
     }
     };
+    // where a homer comes down in the outfield seats: the row it reaches, how high that is and how steeply they climb. Null where nobody sits
+    this.seatTop = (a, R) => {
+      if (this.parkTier || Math.abs(a) < 11 || Math.abs(a) > 47 || dipAt(a) > 0.05) return null;
+      const r0 = wallAt(a) + 14, h0 = seatAt(a), rake = (78 - h0) / 120, r = clamp(R, r0 + 8, r0 + 80); return { R: r, h: h0 + (r - r0) * rake, rake };
+    };
     // batter's eye
     // a dark, matte backdrop (so the hitter can see the pitch) in tall panels, a steel cap, and a bed of shrubs at its foot
     this.add(m.cube, mat({ mode: 9, col: [0.0055, 0.016, 0.011], p: [24, 1, 0, 0], p2: [0.016, 0.034, 0.024, 0], spec: 0.01 }), M.trs(P(0, 428, 22), 0, [120, 44, 8]));
@@ -304,7 +309,7 @@
         fr.p.push(...base, ...inn); fr.n.push(...toC, ...toC); fr.u.push(arcLen / 20, 0, arcLen / 20, 1); fr.c.push(1, 1, 1, 1, 1, 1);
         if (j) fr.i.push(fb - 2, fb, fb - 1, fb - 1, fb, fb + 1);
       }
-      this.add(r.mesh(g), crowd, M.ident());
+      this.add(r.mesh(g), crowd, M.ident()).seats = g;
       this.add(r.mesh(fr), fascia, M.ident());
       return arcLen;
     };
@@ -349,7 +354,7 @@
         fr.p.push(...P(li[0], li[1], 0), ...pi); fr.n.push(...toF, ...toF); fr.u.push(len / 20, 0, len / 20, 1); fr.c.push(1, 1, 1, 1, 1, 1);
         if (j) fr.i.push(fb - 2, fb, fb - 1, fb - 1, fb, fb + 1, fb - 2, fb - 1, fb, fb - 1, fb + 1, fb);
       }
-      this.add(r.mesh(g), crowd, M.ident());
+      this.add(r.mesh(g), crowd, M.ident()).seats = g;
       this.add(r.mesh(fr), fascia, M.ident());
       // the upper deck's open end above it: a wall of suites and stair-tower windows, like the concourse behind the deck
       const uA = 66 * D2R, ua = (rr, h) => [sgn * Math.sin(uA) * rr, 55 + Math.cos(uA) * rr, h];
@@ -1863,7 +1868,7 @@
     if (this.cast) for (const it of this.cast) { const i = this.items.indexOf(it); if (i >= 0) this.items.splice(i, 1); if (it.surf) this.surfPool[it.surf.key].push(it.surf); }
     const before = this.items.length;
     const r = this.r, h = hexL, team = c.team, opp = c.opp;
-    this.home = team; this.teamA = h(team.a); this.teamB = h(team.b); this.teamAs = TM.hex(team.a); this.teamBs = TM.hex(team.b);
+    this.home = team; this.teamA = h(team.a); this.teamB = h(team.b); this.oppA = h(opp.a); this.teamAs = TM.hex(team.a); this.teamBs = TM.hex(team.b);
     const fill = team.house ? "#1b2f6b" : team.a, edge = team.house ? "#ffb000" : team.b;
     // The torso seam runs down the button placket. Split the front print across it.
     for (const texture of this.kitTextures || []) r.gl.deleteTexture(texture);
@@ -2431,6 +2436,43 @@
     this.strolling = !!on;
     return this.act;
   };
+  // The real fans near this camera (crowd.js). Never in the batting or pitching view: what you see behind a pitch stays exactly as it was.
+  SP.seatFans = function (st, ball) {
+    const C = root.DingersCrowd, name = this.shotState?.name, F = this.fans ||= { keys: ["", "", ""], tense: 0, sad: 0 };
+    F.on = !!C && !!name && name !== "plate" && name !== "pitch" && !st.noFans; if (!F.on) return F;
+    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : 15, budget: this.eco ? 9e4 : 4.2e5, last: F.key });
+    F.size = pick.size;
+    const cut = !F.shot || F.shot !== this.shotState; F.shot = this.shotState; F.from = cut || !(F.from < 1e5) ? pick.from : Math.max(pick.from, lerp(F.from, pick.from, 0.12)); // when room runs out mid-move, sit them down gently
+    if (F.key !== pick.key) { F.key = pick.key; F.lists = pick.lists; F.keys = [0, 1, 2].map((i) => pick.key + ":" + i); }
+    F.look = ball || (st.mode === "play" ? P(0, 25, 4) : P(0, 120, 8));
+    const s = this.shotState, calm = st.reducedMotion;
+    const b = s.beats && s.beats[this.beat().i], ease = (v, to, k) => (calm ? 0 : cut || F.beatNo !== b ? to : lerp(v, to, k)); // a cut lands on people already on their feet
+    F.tense = ease(F.tense, (b && b.tense) || s.tense || 0, 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = st.gantry && s.reach || null; F.beatNo = b;
+    F.beat = this.time * 2; F.opp = this.oppA;
+    // people with somewhere to be: the reserves along both dugout rails, and vendors working the stairs
+    const near = this.parkTier ? [] : [94, 239].flatMap((a0, side) => Array.from({ length: 9 }, (_, j) => { const a = (a0 + 3 + j * 2.55) * D2R, R = 107.1 + (j % 3) * 0.44; return [...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), -Math.sin(a), Math.cos(a), 1, side * 100 + j, -2]; }));
+    if (!this.parkTier) for (let j = 0; j < 8; j++) {
+      const k = 2 + j * 2, a = (62 + (18 * k + 1) / 1.412) * D2R, w = calm ? 0.4 : (this.time * 0.021 + j * 0.37) % 2, up = w < 1, row = 1.5 + 22 * (up ? w : 2 - w), R = 118 + 3 * row, d = up ? 1 : -1; // up one way, down the other
+      near.push([...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 5 + 1.325 * row), Math.sin(a) * d, -Math.cos(a) * d, 1, j, -1]);
+    }
+    F.extra = new Float32Array(near.flat()); F.mates = !this.parkTier; return F;
+  };
+  // Teammates waiting at the plate for the end of a home run trot: the players who would otherwise be on base, bouncing with both arms up
+  const WELCOME = [[-7.4, -4.4, 0.3], [4.6, 2.6, 1.9], [6.4, -0.8, 3.4]];
+  SP.welcome = function (on) {
+    if (!on) { if (this.welcoming) { this.welcoming = false; this.runners.forEach((p) => p.hide(true)); } return; }
+    const to = this.batter.pos;
+    this.runners.forEach((p, i) => {
+      let [x, y, ph] = WELCOME[i]; const px = x - to[0], py = y + to[2], gap = Math.hypot(px, py) || 1;
+      if (gap < 4) { x += px / gap * (4 - gap); y += py / gap * (4 - gap); } // step back as he comes through
+      const at = P(x, y, 0), t = this.time * 7.4 + ph, hop = Math.max(0, Math.sin(t)), w = Math.sin(t * 0.5 + ph) * 0.18, q = readyPose(this.time, 0);
+      if (!this.welcoming) p.hide(false);
+      p.place(P(x, y, 0.55 * hop), Math.atan2(to[0] - at[0], to[2] - at[2]), false);
+      q.pelvis = [0, 3.02 + 0.12 * hop, 0]; q.lean = 0.02; q.nod = 0.1; q.kneeOut = 0.25; q.footL = [0.55, 0, 0.1 - 0.25 * hop]; q.footR = [-0.55, 0, -0.1 - 0.2 * hop];
+      q.gHand = [1.02 + w, 5.95, 0.62]; q.tHand = [-1.02 + w, 5.95, 0.62]; p.pose(q);
+    });
+    this.welcoming = true;
+  };
   SP.toBox = function () { const R = this.ab.bh !== "L"; this.batter.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); };
 
   // The plate umpire and his calls. From behind the plate he would hide the pitch, so he only steps out beside the catcher, on the
@@ -2480,7 +2522,7 @@
     for (const [i,bench] of this.benches.entries()) {
       const roar=st.victory ? 1 : this.excite;
       const rise = st.reducedMotion ? 0 : roar * (st.victory?.44:.29) * (.5+.5*Math.sin(this.time*9+i*2));
-      bench.model = M.trs([0,rise,0],0,1);
+      bench.model = M.trs([0,rise,0],0,1); bench.hidden = !!(this.fans?.on && this.fans.mates); // their full-size stand-ins are on the rail (seatFans)
     }
     if (this.boardFx) { const ft = this.time - this.boardFx.t0, step = Math.floor(ft * 20); // about 20 redraws a second, for 6 seconds
       if (ft > 6) this.boardFx = null; else if (step !== this.boardFx.last) { this.boardFx.last = step; this.drawBoard(this.boardB, ft); } }
@@ -2498,6 +2540,8 @@
           motion.nod=.18*Math.sin(beat*Math.PI);
           motion.lean+=.08*beat;
         }
+        const rs = this.shotState;
+        if (rs?.name === "reaction" && rs.act && !st.reducedMotion) motion = lerpPose({ nod: 0, ...motion }, actPose("arm", rs.act, this.time - rs.t0), sm((this.time - rs.t0) / 0.22));
         this.pitcher.pose(motion);
       } // once a ball is in play he's a fielder (fieldPlay)
       // fielders get set as the pitcher delivers
@@ -2534,6 +2578,7 @@
           if (replaying) { B.hide(false); const R = ab.bh !== "L"; B.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); }
           (this.runners || []).forEach((p) => p.hide(replaying || !p.rs || !!p.rs.gone));
         }
+        this.welcome(!!st.trot && st.trot.leg === 3 && !st.reducedMotion, st);
         if (st.swing == null) this.mendBat();
         if (fb && !this.bRun) this.bRun = { age: 0, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
         if (st.trot && (!this.bRun || this.bRun.leg !== st.trot.leg)) { // each cut picks him up already running
@@ -2873,7 +2918,7 @@
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
     let nearest = null; for (const p of this.people) if (!p.culled && p.pos && !p.head?.hidden) nearest = Math.min(nearest ?? 1e9, V.len(V.sub([p.pos[0], 3, p.pos[2]], this.cam.eye)));
-    return this.r.render({ still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
+    return this.r.render({ fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {
