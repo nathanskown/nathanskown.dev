@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-25T06:48:25+00:00",
+ "updated": "2026-12-25T07:16:04+00:00",
  "items": [
+  {
+   "at": "2026-12-25T07:10:15+00:00",
+   "msg": "Company search puts well-known companies first and ignores iPhone autocorrect; small labels and overlaps fixed"
+  },
+  {
+   "at": "2026-12-25T07:10:15+00:00",
+   "msg": "Markets and Sports lead with the job: a ticker box, index levels and today's games; Screener filters before the drawing; a one-page résumé"
+  },
   {
    "at": "2026-12-25T06:47:49+00:00",
    "msg": "Dingers: rebuild player gear, body details and fielding movement"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-24T07:30:46+00:00",
    "msg": "Keep census and household notes from becoming births or marriages."
-  },
-  {
-   "at": "2026-12-24T07:23:57+00:00",
-   "msg": "Stop structured review rows from duplicating timeline events."
-  },
-  {
-   "at": "2026-12-24T07:18:31+00:00",
-   "msg": "Match the timeline import to the reviewed place files."
   }
  ]
 }
