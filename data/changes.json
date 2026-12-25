@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-24T21:26:42+00:00",
+ "updated": "2026-12-25T05:51:04+00:00",
  "items": [
+  {
+   "at": "2026-12-25T05:50:36+00:00",
+   "msg": "Dingers: motion, edge and loading refinements"
+  },
+  {
+   "at": "2026-12-25T05:50:36+00:00",
+   "msg": "Dingers: players, confetti and phone lighting polish"
+  },
+  {
+   "at": "2026-12-25T05:50:36+00:00",
+   "msg": "Dingers: vivid graphics pass"
+  },
   {
    "at": "2026-12-24T21:13:46+00:00",
    "msg": "Dingers Career: optional online backup and safer saving"
@@ -68,18 +80,6 @@
   {
    "at": "2026-12-24T05:25:17+00:00",
    "msg": "Draft 16: one shared bar for the arcade games: back, how to play, records"
-  },
-  {
-   "at": "2026-12-24T05:25:16+00:00",
-   "msg": "Draft 14: track record shows the latest ten picks first, the rest by date"
-  },
-  {
-   "at": "2026-12-24T05:25:15+00:00",
-   "msg": "Draft 12: Game flow as a score timeline you can step through"
-  },
-  {
-   "at": "2026-12-24T05:25:14+00:00",
-   "msg": "Fix: long team names ran into the scores on small phones"
   }
  ]
 }
