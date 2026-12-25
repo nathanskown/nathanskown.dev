@@ -1175,9 +1175,13 @@
   // fill grid g: path(t)->centre, refAt(t)->a direction across the limb, sec(t)->[rN, rB, offN, offB, squareness, ao]
   const ab = (a, c, w) => { const d = ((a - c + Math.PI * 3) % TAU) - Math.PI; return Math.exp(-(d * d) / (w * w)); }; // a bump around the section at angle c
   // fixed: the cross-section shape and muscles never change with the pose, so they're worked out once and reused
-  Surf.prototype.sweep = function (gi, path, refAt, sec, wob, aoF, fixed) {
+  Surf.prototype.sweep = function (gi, path, refAt, sec, wob, aoF, fixed, lin) {
+    // fixed: true keeps the whole shape, "ao" only the creases. lin: a shape that grows evenly with one number (a knee bending): kept straight and bent, then mixed
     const g = this.grids[gi], P = this.p, D = this.d, C = this.c;
-    const cached = fixed && g.kc, kc = fixed ? (g.kc = g.kc || new Float32Array(g.R * (g.S + 1))) : null, ac = fixed ? (g.ac = g.ac || new Float32Array(g.R * (g.S + 1))) : null;
+    if (lin && g.key !== lin.key) { g.key = lin.key; g.kc = g.ac = null; }
+    const keepK = fixed === true || lin, cached = fixed && g.ac && (!keepK || g.kc), nk = g.R * (g.S + 1), amt = lin ? lin.at : 0;
+    const kc = keepK ? (g.kc = g.kc || new Float32Array(nk)) : null, ac = fixed ? (g.ac = g.ac || new Float32Array(nk)) : null;
+    const kd = lin ? (g.kd = g.kd || new Float32Array(nk)) : null, ad = lin ? (g.ad = g.ad || new Float32Array(nk)) : null;
     for (let i = 0; i < g.R; i++) {
       const t = i / (g.R - 1), c = path(t), c2 = path(Math.min(1, t + 0.01)), c1 = path(Math.max(0, t - 0.01));
       const T = V.norm(V.sub(c2, c1)); let ref = refAt(t);
@@ -1187,12 +1191,16 @@
       for (let j = 0; j <= g.S; j++) {
         const a = (j / g.S) * TAU, ca = Math.cos(a), sa = Math.sin(a), ci = i * (g.S + 1) + j;
         let k, aw;
-        if (cached) { k = kc[ci]; aw = ac[ci]; }
+        if (cached && keepK) { k = kc[ci]; aw = ac[ci]; if (lin) { k += kd[ci] * amt; aw += ad[ci] * amt; } }
+        else if (lin) {
+          lin.set(0); const k0 = 1 + wob(t, a), a0 = aoF(t, a); lin.set(1); const k1 = 1 + wob(t, a), a1 = aoF(t, a);
+          kc[ci] = k0; ac[ci] = a0; kd[ci] = k1 - k0; ad[ci] = a1 - a0; k = k0 + kd[ci] * amt; aw = a0 + ad[ci] * amt;
+        }
         else {
           k = pw === 2 ? 1 : Math.pow(Math.pow(Math.abs(ca), pw) + Math.pow(Math.abs(sa), pw), -1 / pw); // squarer sections for the chest
           if (wob) k *= 1 + wob(t, a);
-          aw = aoF ? aoF(t, a) : 1;
-          if (fixed) { kc[ci] = k; ac[ci] = aw; }
+          aw = cached ? ac[ci] : aoF ? aoF(t, a) : 1;
+          if (fixed) { if (kc) kc[ci] = k; ac[ci] = aw; }
         }
         const x = ca * q[0] * k + (q[2] || 0), y = sa * q[1] * k + (q[3] || 0);
         const o = (g.o + i * (g.S + 1) + j) * 3;
@@ -1348,12 +1356,52 @@
     this.look = look;
   }
   const PP = Person.prototype;
-  PP.place = function (pos, yaw, mirror) { this.pos = pos; this.yaw = yaw; this.mirror = !!mirror; };
+  PP.place = function (pos, yaw, mirror) {
+    if (this.pos && (V.len(V.sub(pos, this.pos)) > 4 || this.mirror !== !!mirror)) this.bend = null; // a cut, not a move
+    this.pos = pos; this.yaw = yaw; this.mirror = !!mirror; };
   PP.hide = function (h) { for (const k in this) if (this[k]?.mesh) this[k].hidden = h || (k === "handL" && !!this.mitt); };
   PP.W = function (p) { const q = this.mirror ? [-p[0], p[1], p[2]] : p; return V.add(this.pos, V.rotY(q, this.yaw)); };
   PP.Wd = function (d) { const q = this.mirror ? [-d[0], d[1], d[2]] : d; return V.rotY(q, this.yaw); };
   PP.local = function (w) { const q = V.rotY(V.sub(w, this.pos), -this.yaw); return this.mirror ? [-q[0], q[1], q[2]] : q; };
+  // Which way an elbow or knee points has two good answers for some hand positions, and the pick can flip between frames. When it does,
+  // keep the angle it had and swing it round over a few frames; in every other frame the joint is exactly where it was asked to be.
+  PP.settle = function (key, a, b, j, clear) {
+    const ax = V.norm(V.sub(b, a)), c = V.add(a, V.mul(ax, V.dot(V.sub(j, a), ax))), r = V.sub(j, c), h = V.len(r), now = this.st.time;
+    if (h < 0.03) return j;
+    const m = this.bend || (this.bend = {}), dir = V.mul(r, 1 / h), last = m[key], dt = last ? now - last.t : 0;
+    const swung = (o) => V.add(c, V.add(V.mul(dir, h * Math.cos(o)), V.mul(V.cross(ax, dir), h * Math.sin(o))));
+    const open = (o) => { for (let i = 1; i < 6; i++) if (!clear(swung(o * i / 6))) return false; return true; };
+    let off = 0;
+    if (last && dt <= 0) off = last.off;
+    else if (last && dt < 0.12) {
+      let p = V.sub(last.dir, V.mul(ax, V.dot(last.dir, ax))); const pl = V.len(p); off = last.off * Math.exp(-dt * 13);
+      if (pl > 0.25) { p = V.mul(p, 1 / pl); const turn = Math.atan2(V.dot(V.cross(dir, p), ax), V.dot(dir, p)); if (Math.abs(turn) > 0.06 + 11 * dt) {
+        off += turn; if (off > Math.PI) off -= TAU; else if (off < -Math.PI) off += TAU;
+        if (clear && !open(off)) { const other = off - Math.sign(off) * TAU; if (open(other)) off = other; } // not through his own chest: round the other side
+      } }
+      if (Math.abs(off) < 0.004) off = 0;
+    }
+    let at = off ? swung(off) : j;
+    if (off && clear) for (let i = 0; i < 8 && !clear(at); i++) { off = i < 7 ? off * 0.75 : 0; at = off ? swung(off) : j; }
+    m[key] = { t: now, dir, off };
+    return at;
+  };
+  // How far the pose he is in now sits from the one he is about to take, measured on the ground he stands on, so the
+  // next move can start from the body's real position and shed the difference while it is already under way.
+  PP.carry = function (Q) {
+    const o = this.held; if (!o || this.st.time - o.t > 0.12) return null;
+    const flip = o.mirror !== this.mirror, s0 = o.mirror ? -1 : 1, s1 = this.mirror ? -1 : 1;
+    const at = (p) => this.local(V.add(o.pos, V.rotY(o.mirror ? [-p[0], p[1], p[2]] : p, o.yaw)));
+    const turn = (a) => { let d = (s0 * a + o.yaw - this.yaw) * s1; return d; }, near = (d) => { while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+    const q = o.q, L = flip ? "R" : "L", R = flip ? "L" : "R", h = { L: o.hL, R: o.hR };
+    const d3 = (a, b) => V.sub(at(a), b);
+    return { pelvis: d3(q.pelvis, Q.pelvis), footL: d3(q["foot" + L], Q.footL), footR: d3(q["foot" + R], Q.footR), gHand: d3(h[L], Q.gHand), tHand: d3(h[R], Q.tHand),
+      hipYaw: near(turn(q.hipYaw) - Q.hipYaw), chestYaw: near(turn(q.chestYaw) - Q.chestYaw), fyL: near(turn(q["fy" + L] || 0) - (Q.fyL || 0)), fyR: near(turn(q["fy" + R] || 0) - (Q.fyR || 0)),
+      lean: q.lean - Q.lean, tilt: s0 * s1 * (q.tilt || 0) - (Q.tilt || 0), head: s0 * s1 * (q.head || 0) - (Q.head || 0), nod: (q.nod || 0) - (Q.nod || 0), kneeOut: (q.kneeOut || 0.3) - (Q.kneeOut || 0.3) };
+  };
+  const shed = (Q, off, k) => { const q = Object.assign({}, Q); for (const n in off) q[n] = Array.isArray(off[n]) ? V.add(q[n], V.mul(off[n], k)) : (q[n] || 0) + off[n] * k; return q; };
   PP.pose = function (Q, bat) {
+    const asked = Q;
     // shorter legs: drop the hips so the knees bend more, and leave the hands where the poses put them so a swing still meets the ball
     Q = Object.assign({}, Q, { pelvis: [Q.pelvis[0], Q.pelvis[1] - 0.22, Q.pelvis[2]] });
     const W = (p) => this.W(p), Wd = (d) => this.Wd(d);
@@ -1366,7 +1414,7 @@
     for(const ankle of [ankL,ankR]) ankle[1]=Math.max(.3,ankle[1]);
     const kpL = V.add(hipL, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyL || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, Q.kneeOut || 0.3)));
     const kpR = V.add(hipR, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyR || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, -(Q.kneeOut || 0.3))));
-    const kneeL = ik(hipL, ankL, 1.62, 1.55, kpL), kneeR = ik(hipR, ankR, 1.62, 1.55, kpR);
+    const kneeL = this.settle("kL", hipL, ankL, ik(hipL, ankL, 1.62, 1.55, kpL)), kneeR = this.settle("kR", hipR, ankR, ik(hipR, ankR, 1.62, 1.55, kpR));
     // chest frame
     const f0 = V.rotY([0, 0, 1], Q.chestYaw), l0 = V.rotY([1, 0, 0], Q.chestYaw);
     let u = V.norm(V.add(V.mul(up, Math.cos(Q.lean)), V.mul(f0, Math.sin(Q.lean))));
@@ -1423,7 +1471,12 @@
     if (!bat) { hL = reach(shL, hL); hR = reach(shR, hR); }
     const epL = V.add(shL, V.add(V.mul(l, bat ? 0.2 : 0.7), V.add(V.mul(u, -1.3), V.mul(f, bat ? 0.9 : -0.4))));
     const epR = V.add(shR, V.add(V.mul(l, bat ? -1.4+.56*(Q.tuck||0) : -0.7), V.add(V.mul(u, bat ? -.2-.84*(Q.tuck||0) : -1.3), V.mul(f, -0.5))));
-    const elL = armIK(shL, hL, Q.epL || epL, spine, u, l, f), elR = armIK(shR, hR, Q.epR || epR, spine, u, l, f);
+    // does this elbow keep the whole arm outside the body?
+    const clearOf = (sh, hd) => (el) => {
+      for (let i = 3; i <= 20; i++) { const c = toC(i < 10 ? V.lerp(sh, el, i / 10) : V.lerp(el, hd, (i - 10) / 10)); if (c[1] >= 0 && c[1] <= 1.75 && Math.hypot(c[0] / 0.7, c[2] / 0.47) < 1) return false; }
+      return true;
+    };
+    const elL = this.settle("eL", shL, hL, armIK(shL, hL, Q.epL || epL, spine, u, l, f), clearOf(shL, hL)), elR = this.settle("eR", shR, hR, armIK(shR, hR, Q.epR || epR, spine, u, l, f), clearOf(shR, hR));
 
     const set = (it, mtx) => { if (!it) return; it.model = mtx; it.nm = null; };
     const seg = (it, a, b, r) => set(it, segment(W(a), W(b), r));
@@ -1492,6 +1545,7 @@
     }
     if (this.bat && bat) { this.batEnds = [W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88)))]; set(this.bat, segment(this.batEnds[0], this.batEnds[1], 1)); }
     this.joints = { pel, spine, u, f, l, hf, hl, neck, legs: [[hipL, kneeL, ankL], [hipR, kneeR, ankR]], arms: [[shL, elL, hL, 1], [shR, elR, hR, -1]] };
+    this.held = { q: asked, hL, hR, pos: this.pos, yaw: this.yaw, mirror: this.mirror, t: this.st.time };
     this.handsW = { L: W(hL), R: W(hR) };
     this.headW = W(head);
     this.faceDir = V.norm(Wd(hfwd));
@@ -1523,7 +1577,8 @@
     J.legs.forEach(([hip, knee, ank], k) => {
       const pts = [W(V.add(V.mul(V.sub(hip, J.pel), 0.8), V.add(J.pel, [0, 0.1, 0]))), W(knee), W(ank)], path = bentPath(pts, 0.32); // the thigh starts up inside the seat
       const mid = V.lerp(pts[0], pts[2], 0.5), kf = V.sub(pts[1], mid), ref = V.len(kf) > 0.05 ? V.norm(kf) : hf; // the knee's front
-      const pantEnd = this.look.pantEnd || .70, sockA = pantEnd-.09, bend = clamp(1 - V.dot(V.norm(V.sub(pts[1], pts[0])), V.norm(V.sub(pts[2], pts[1]))), 0, 1) * 1.6;
+      const pantEnd = this.look.pantEnd || .70, sockA = pantEnd-.09, bent = clamp(1 - V.dot(V.norm(V.sub(pts[1], pts[0])), V.norm(V.sub(pts[2], pts[1]))), 0, 1) * 1.6;
+      let bend = bent;
       P.sweep(1 + k, (t) => path(t * pantEnd), () => ref, (t) => {
         const x = t * pantEnd, r = (0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.08 * sstep(0.08, 0.45, x) - 0.03 * sstep(0.42, 0.52, x) + 0.04 * bump(x, 0.62, 0.05) - 0.01 * sstep(0.64, 0.68, x)) * 1.05 * (t > 0.99 ? 0.75 : 1); // the last ring turns in under the hem
         return [r * 0.97, r, 0.02 * bump(x, 0.52, 0.04) - 0.03 * bump(x, 0.15, 0.12), 0, 2, 1 - 0.3 * bump(x, 0, 0.06)];
@@ -1532,7 +1587,7 @@
           + 0.07 * ab(a, 0, 0.5) * bump(x, 0.5, 0.05) + 0.015 * ab(a, 0, 0.12) * sstep(0.2, 0.35, x)
           + bend * 0.025 * Math.sin(x * 200) * ab(a, Math.PI, 0.9) * bump(x, 0.52, 0.045) + bend * 0.015 * Math.sin(a * 3 + x * 60) * bump(x, 0.45, 0.06)
           + 0.012 * Math.sin(a * 5 + k) * bump(x, 0.635, 0.035); },
-      (t, a) => { const x = t * pantEnd; return 1 - 0.14 * (ab(a, Math.PI / 2, 0.03) + ab(a, -Math.PI / 2, 0.03)) - 0.35 * ab(a, Math.PI, 0.7) * bump(x, 0.52, 0.04) * (0.4 + bend); });
+      (t, a) => { const x = t * pantEnd; return 1 - 0.14 * (ab(a, Math.PI / 2, 0.03) + ab(a, -Math.PI / 2, 0.03)) - 0.35 * ab(a, Math.PI, 0.7) * bump(x, 0.52, 0.04) * (0.4 + bend); }, true, { key: pantEnd, at: bent, set: (v) => { bend = v; } });
       Sk.sweep(k, (t) => path(sockA + t * (0.985 - sockA)), () => ref, (t) => {
         const x = sockA + t * (0.985 - sockA), r = 0.21 + 0.05 * bump(x, 0.66, 0.08) - 0.08 * sstep(0.78, 0.97, x);
         return [r, r * 0.95, -0.05 * bump(x, 0.66, 0.08), 0, 2, 1];
@@ -1748,7 +1803,10 @@
       const b = i + 1, go = rp && rp.plan[b] && T > rp.wait && T < rp.until;
       let moving = false, dir = null;
       if (go) {
-        const pl = rp.plan[b], end = (pl.to - b) * 90 - (pl.stranded ? 16 : 0), step = (pl.speed || rp.speed) * Math.min(rdt,T-rp.wait);
+        const pl = rp.plan[b], end = (pl.to - b) * 90 - (pl.stranded ? 16 : 0), full = (pl.speed || rp.speed) * Math.min(rdt,T-rp.wait);
+        // the first strides build up speed; the ground lost is made up on the way, so he still arrives when the play says
+        r.go = (r.go || 0) + rdt; const push = r.d < end ? .25 + .75 * sm(r.go / .2) : 1; let step = full * push;
+        r.owed = (r.owed || 0) + full - step; if (push === 1 && r.owed > 0) { const back = Math.min(r.owed, full * .35); step += back; r.owed -= back; }
         let exitDt=rdt;
         if(pl.to===4 && !pl.out && step>end-r.d && r.d<end){
           // A broadcast cut may span home plate. Carry each scorer's own
@@ -1797,12 +1855,16 @@
       const nb = BASES[Math.min(4, b + 1)], face = dir || [-r.at[0] * 0.6 + (nb[0] - r.at[0]) * 0.1, 60.5 - r.at[1]];
       const fw = P(face[0], face[1], 0), want = Math.atan2(fw[0], fw[2]), cur = r.yaw == null ? want : r.yaw;
       let dy = want - cur; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-      if (!r.skid) r.yaw = cur + dy * (1 - Math.exp(-dt * 10));
+      if (!go) { r.go = 0; r.owed = 0; }
+      if (!r.skid) r.yaw = cur + clamp(dy * (1 - Math.exp(-dt * 10)), -12 * dt, 12 * dt);
       p.place(P(r.at[0], r.at[1], 0), r.yaw, false);
       const ready = readyPose(this.time + i * 0.9, 0.8);
       const rk = bb && bb.trot ? 0.55 : 0.85;
       const stride = r.vk > .05 ? lerpPose(ready, go && !r.exit ? baseStride(r.ph,rk,90*b+r.d,b,rp.plan[b].to) : runPose(r.ph,rk), clamp(r.vk*3,0,1)) : ready;
-      p.pose(r.slide ? lerpPose(stride, FEET_FIRST, r.slide) : stride);
+      if (moving && !r.ran) { r.off = p.carry(stride); r.offT = this.time; }
+      r.ran = moving;
+      const ease = r.off ? 1 - sm((this.time - r.offT) / 0.28) : 0, run = ease > 0 ? shed(stride, r.off, ease) : stride;
+      p.pose(r.slide ? lerpPose(run, FEET_FIRST, r.slide) : run);
     });
   };
 
@@ -1841,7 +1903,17 @@
     if (!r.dropped && B.bat && B.batEnds) { // let go of the bat: it lands across the front of the box
       r.dropped = true; const L = V.len(V.sub(B.batEnds[1], B.batEnds[0]));
       const a = P(box[0] * 0.6 + 0.8, 2.4, 0.12), dir = V.norm(P(R ? 0.9 : -0.9, 0.45, 0));
-      B.bat.model = segment(a, V.add(a, V.mul(dir, L)), 1); B.bat.nm = null;
+      r.fall = { t0: this.time, a: B.batEnds[0], b: B.batEnds[1], to: a, dir, L };
+      if (r.age > 0.8) r.fall.t0 -= 9; // joining a run already under way: the bat is down
+    }
+    if (r.fall && B.bat && !B.bat.hidden) { // it tumbles out of his hands, lands, and gives one small hop
+      const w = r.fall, u = clamp((this.time - w.t0) / 0.42, 0, 1), hop = clamp((this.time - w.t0 - 0.42) / 0.2, 0, 1), m0 = V.lerp(w.a, w.b, 0.5), m1 = V.add(w.to, V.mul(w.dir, w.L / 2));
+      const d0 = V.norm(V.sub(w.b, w.a)), d1 = V.norm(V.add(V.lerp(d0, w.dir, sm(u)), [0, 0.5 * Math.sin(Math.PI * u), 0])), mid = V.lerp(m0, m1, u);
+      mid[1] = lerp(m0[1], m1[1], u * u) + 0.55 * u * (1 - u) + 0.13 * Math.sin(Math.PI * hop);
+      mid[1] = Math.max(mid[1], 0.12 + Math.abs(d1[1]) * w.L / 2);
+      B.bat.model = segment(V.sub(mid, V.mul(d1, w.L / 2)), V.add(mid, V.mul(d1, w.L / 2)), 1); B.bat.nm = null;
+      if (u >= 1 && !w.hit && this.time - w.t0 < 2) { w.hit = true; this.dust(m1, 4, { a: 0.25, size: 0.7, speed: 1.6, up: 0.8, life: 0.5 }); }
+      if (hop >= 1) r.fall = null;
     }
     const end=to*90+(out?14:0),top=bb.walk?15:hr?20:25;
     // Use the last few feet to brake, even when a dropped frame spans the cut.
@@ -1924,7 +1996,10 @@
         if(slideWeight>0) return B.pose(lerpPose(stride,FEET_FIRST,slideWeight));
       }
     }
-    B.pose(stride);
+    // out of the swing and into the run in one movement
+    if (r.leg == null && r.off === undefined) { r.off = bb.walk ? null : B.carry(stride); r.offT = this.time; }
+    const ease = r.off ? 1 - sm((this.time - r.offT) / 0.3) : 0;
+    B.pose(ease > 0 ? shed(stride, r.off, ease) : stride);
   };
 
   // where the fielders stand: standard, a pull shift, the infield in, or no-doubles depth
@@ -2100,7 +2175,7 @@
     let n = start; const out = this.pts, keep = [], born = [], booms = [];
     for (const q of this.parts) {
       q.age += dt; if (q.age >= q.life) { if (q.boom) booms.push(q); continue; } keep.push(q);
-      const k = Math.exp(-q.drag * dt); q.v = V.mul(q.v, k); q.v[1] -= q.g * dt; q.p = V.add(q.p, V.mul(q.v, dt));
+      const k = Math.exp(-q.drag * dt), v = q.v, p = q.p; v[0] *= k; v[1] = v[1] * k - q.g * dt; v[2] *= k; p[0] += v[0] * dt; p[1] += v[1] * dt; p[2] += v[2] * dt;
       if (q.p[1] < 0.05 && q.g > 0) { q.p[1] = 0.05; q.v[1] *= -0.3; }
       const fade = 1 - q.age / q.life;
       let a = q.a * fade;
@@ -2115,15 +2190,17 @@
         a = q.a * (fade > 0.35 ? 1 : fade / 0.35); if (q.tw && Math.random() > 0.55) a *= 0.12;
         col = hot > 0 ? V.lerp(col, WHITE, hot) : col;
         for (let j = 1; j <= J && n < 15990; j++) { const t = (j / J) * L, k = 1 - j / (J + 1), g = 0.5 * q.g * t * t, drag = 1 + q.drag * t * 0.5;
-          out.set([q.p[0] - q.v[0] * t * drag, q.p[1] - q.v[1] * t * drag - g, q.p[2] - q.v[2] * t * drag, col[0], col[1] * (q.ember ? 0.7 + 0.3 * k : 1), col[2], a * k * k * (0.3 + 0.4 * dim), q.size * (0.45 + 0.5 * k)], n * 8); n++; }
+          put(out, n * 8, q.p[0] - q.v[0] * t * drag, q.p[1] - q.v[1] * t * drag - g, q.p[2] - q.v[2] * t * drag, col[0], col[1] * (q.ember ? 0.7 + 0.3 * k : 1), col[2], a * k * k * (0.3 + 0.4 * dim), q.size * (0.45 + 0.5 * k)); n++; }
       }
-      if (n < 15990) { out.set([q.p[0], q.p[1], q.p[2], col[0], col[1], col[2], a, q.size], n * 8); n++; }
+      if (n < 15990) { put(out, n * 8, q.p[0], q.p[1], q.p[2], col[0], col[1], col[2], a, q.size); n++; }
     }
     this.parts = keep.concat(born);
     for (const q of booms) q.boom(q.p);
     return n - start;
   };
-  SP.point = function (n, p, col, a, size) { if (n >= 15990) return n; this.pts.set([p[0], p[1], p[2], col[0], col[1], col[2], a, size], n * 8); return n + 1; };
+  // thousands of these a frame: written straight in, because throwaway lists here make the browser stop to clean up mid-play
+  const put = (out, o, x, y, z, r, g, b, a, size) => { out[o] = x; out[o + 1] = y; out[o + 2] = z; out[o + 3] = r; out[o + 4] = g; out[o + 5] = b; out[o + 6] = a; out[o + 7] = size; };
+  SP.point = function (n, p, col, a, size) { if (n >= 15990) return n; put(this.pts, n * 8, p[0], p[1], p[2], col[0], col[1], col[2], a, size); return n + 1; };
 
   root.installDingersCamera(SP,{V,P,S,BASES,D2R,lerp,sm,eio,clamp});
 
@@ -2432,7 +2509,7 @@
       }
       player.head.mesh = distance > (st.quality<1?35:58) ? this.m.distantHead : this.m.head;
       // Keep hands and ball positions current. Only stagger distant cloth updates.
-      if(!this.eco || distance<95 || this.play || player.fs?.vk>.01 || player.role!=="field" || !player.sculptSig ||
+      if(distance<(this.eco?95:170) || this.play || player.fs?.vk>.01 || player.role!=="field" || !player.sculptSig ||
          ((this.clothFrame+this.people.indexOf(player))%2===0)) player.sculpt(player.joints);
     }
     // ball mesh

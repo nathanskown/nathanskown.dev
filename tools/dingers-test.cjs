@@ -133,9 +133,12 @@ const broadcast=require("../wip/dingers/js/broadcast.js");
 require("../wip/dingers/js/fielding.js");
 require("../wip/dingers/js/camera.js");
 require("../wip/dingers/js/world.js");
+// A stand-in player with no body to draw. It still remembers the last pose the way a real one does, so the blend from one move into the next runs too.
+const standIn=(stage,extra)=>Object.assign(Object.create(self.__poses.Person.prototype),{st:stage,look:{},hide(){},
+  pose(q){ this.q=q; this.held={q,hL:q.gHand,hR:q.tHand,pos:this.pos,yaw:this.yaw,mirror:this.mirror,t:stage.time}; }},extra);
 for(const reducedMotion of [true,false]) {
   const stage=Object.create(self.DingersStage.Stage.prototype);
-  const runner={hide(){},place(){},pose(q){this.q=q;}};
+  const runner=standIn(stage);
   Object.assign(stage,{time:0,runners:[runner],dust(){},surface(){return "dirt";}});
   stage.placeRunners([1,0,0]);
   const bb={ground:true,out:true,dp:true,over:true,rb:[1,0,0],ra:[0,0,0],runs:0,dur:1500,to:{x:10,y:60}};
@@ -165,9 +168,9 @@ assert.equal(walk.plan[2].to,2);
 const win=stage.planRuns({...ground,out:false,reach:true,walkoff:true,bk:"1B",ra:[1,1,0]});
 assert.deepEqual(win.plan,{1:{to:2,out:false},2:{to:3,out:false},3:{to:4,out:false}});
 for (const fps of [24,60,120]) {
-  const hitter={look:{},place(){},pose(q){this.q=q;}};
-  const scorer={hide(v){this.hidden=v;},place(){},pose(){}};
-  Object.assign(stage,{time:0,batter:hitter,ab:{bh:"L"},runners:[{}, {}, scorer].map(p=>({hide(){},...p})),dust(){},surface(){return "grass";}});
+  const hitter=standIn(stage);
+  const scorer=standIn(stage,{hide(v){this.hidden=v;}});
+  Object.assign(stage,{time:0,batter:hitter,ab:{bh:"L"},runners:[standIn(stage),standIn(stage),scorer],dust(){},surface(){return "grass";}});
   for(const base of [1,2,3]){
     stage.bRun={age:1,d:12,ph:0,vk:1,yaw:null,dropped:true};
     for(let i=0;i<fps*2;i++){
@@ -193,7 +196,7 @@ for (const fps of [24,60,120]) {
 
   stage.fieldHome=[[60,88],[30,126],[-30,126],[-60,88],[-165,255],[0,305],[165,255]];
   const fly={out:true,ground:false,runs:1,dur:1654,bk:"OUT",rb:[0,1,1],ra:[0,0,1],to:{x:15,y:316}};
-  stage.runners[1]={place(){},pose(){},hide(){}};
+  stage.runners[1]=standIn(stage);
   stage.placeRunners(fly.rb);
   stage.play=stage.planPlay(fly);
   const clock=broadcast.plan(fly,stage.play,false);
@@ -211,13 +214,14 @@ for (const fps of [24,60,120]) {
 // Sample the actual skeleton against an elliptical torso at multiple heights.
 const {Person,runPose,batterPose,pitcherPose,batDir}=self.__poses;
 const {V}=self.DGL;
-const actor=Object.assign(Object.create(Person.prototype),{look:{},bat:{}});
-for(const mirror of [false,true]) {
+const actor=Object.assign(Object.create(Person.prototype),{look:{},bat:{},st:{time:0}});
+// each pose on its own (a second apart), then in motion, where the elbows and knees swing round instead of flipping
+for(const tick of [1,1/120]) for(const mirror of [false,true]) {
   actor.place([0,0,0],.4,mirror);
   for(const mode of ["run","pitch",1.1,2.5,4.2]) {
-    actor.role=mode==="pitch"?"pitcher":"batter";
+    actor.role=mode==="pitch"?"pitcher":"batter"; actor.bend=null;
     for(let i=0;i<=200;i++){
-      const t=i/200;
+      const t=i/200; actor.st.time+=tick;
       const q=mode==="run"?runPose(t*Math.PI*2,.9):mode==="pitch"?
         pitcherPose(Math.min(1,t*1.5),Math.max(0,t*3-2)):batterPose(1,t,mode);
       actor.pose(q,q.hand?{grip:q.hand,dir:batDir(q.az,q.el)}:null);
@@ -233,7 +237,7 @@ for(const mirror of [false,true]) {
         assert(p.every(Number.isFinite));
         const y=V.dot(u,p);
         if(y>=0 && y<=1.75) assert(Math.hypot(V.dot(l,p)/.7,V.dot(f,p)/.47)>=1,
-          'arm inside torso at '+mode+' frame '+i);
+          'arm inside torso at '+mode+' frame '+i+' tick '+tick);
       }
     }
   }

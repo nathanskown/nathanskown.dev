@@ -155,7 +155,7 @@
       // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
       if (st.bb && st.bb.hr && this.play && this.play.hr && this.fielders[this.play.who] && this.fielders[this.play.who].pos) {
         const uW = this.play.uW || 0.82, near = 1 - sm(Math.abs((st.bb.u || 0) - uW) / 0.22);
-        if (near > 0.02) {
+        if (near > 0) { // from the very first inch: starting part-way in made the camera hop
           const spot = this.fielders[this.play.who].pos;
           const side = spot[0] >= 0 ? 1 : -1;
           eye = V.lerp(eye, [spot[0] + side * 11, 10, spot[2] + 16], near);
@@ -163,7 +163,6 @@
           fov = lerp(fov, 38, near);
         }
       }
-      if (st.shake && !st.reducedMotion) eye = V.add(eye, [.29*Math.sin(t*47)*st.shake, .34*Math.sin(t*36)*st.shake, 0]);
     } else if (s.name === "replay" && st.trot && this.bRun && this.bRun.at) { // rounding the bases: three quick cuts from inside the diamond
       const T = TROT[st.trot.leg], b = this.bRun.at, tall = aspect < 1 ? 1.12 : 1;
       eye = V.add(P(T.eye[0], T.eye[1], T.eye[2]), handheld(0.5)); at = P(b[0], b[1], 3.1); fov = T.fov * tall;

@@ -12,7 +12,7 @@
      then first on a double play, home on a force there, ahead of the runners after a hit. The rules have already made the
      call; a runner who is out gets there just after the throw. Fielders 0-6 are the infield and outfield, 7 the
      pitcher, 8 the catcher. All in rules feet (x across, y toward centre); P() turns them into world points. */
-  const RUN = 24, REACT = 0.22;
+  const RUN = 24, REACT = 0.22, FLAT_OUT = 62; // the last on the play's quickened clock
   const BAG = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
   const STAND = [null, [60.9, 61.9], [0, 124.9], [-61.2, 63.6], [0, 2.2], [0,60.5]]; // beside each bag, on the infield side: the runner gets the bag
   const COVER = 42, ARM = 140, PIVOT = 0.4; // ft/s across to a bag, ft/s on a throw (both on the play's quickened clock), s to turn two
@@ -88,7 +88,17 @@
         speed=14; face=null; pose=null;
       }
       // move toward the goal
-      const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy), stepL = Math.min(L, speed * mdt);
+      const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy);
+      // nobody goes from standing to a sprint in one frame: a fifth of a second of push-off, and the ground lost is made up on the way
+      const left = i === pl?.who && pl.grab != null && T > REACT ? pl.grab - 0.05 - T : 0; // the man on the ball reads it off the bat and runs at the pace that gets him there
+      if (left > 0) speed = Math.max(speed, Math.min(FLAT_OUT, L / left));
+      let stepL = Math.min(L, speed * mdt);
+      if (pl && L > 0.4) {
+        st0.go = (st0.go || 0) + mdt; const push = 0.2 + 0.8 * sm(st0.go / 0.2), full = stepL;
+        stepL = full * push; st0.owed = (st0.owed || 0) + full - stepL;
+        if (push === 1 && st0.owed > 0) { const back = Math.min(st0.owed, full * 0.35, L - stepL); stepL += back; st0.owed -= back; }
+        if (left > 0 && left < 0.4) { const most = FLAT_OUT * mdt, need = Math.min(L, L * mdt / left); stepL = Math.max(stepL, Math.min(most, need)); } // on time for the catch, never faster than flat out
+      } else { st0.go = 0; st0.owed = 0; }
       if (L > 1e-3) { st0.at[0] += (dx / L) * stepL; st0.at[1] += (dy / L) * stepL; }
       const clock = pl ? (pl.air ? 1.8 : 1.18) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / Math.max(mdt, 1e-3) / (RUN * clock), 0.35, 1) : 0;
       st0.vk = lerp(st0.vk || 0, vk, 1 - Math.exp(-dt * 10));
@@ -98,7 +108,7 @@
       const mound = 0.83 * clamp(1.5 - far(st0.at, [0, 60.5]) / 9, 0, 1), w = P(st0.at[0], st0.at[1], i === 7 ? mound : 0), fw = P(face[0], face[1], 0);
       const want = Math.atan2(fw[0], fw[2]), cur = st0.yaw == null ? want : st0.yaw;
       let dyaw = want - cur; while (dyaw > Math.PI) dyaw -= 2 * Math.PI; while (dyaw < -Math.PI) dyaw += 2 * Math.PI;
-      st0.yaw = cur + dyaw * (1 - Math.exp(-dt * (pose ? 16 : 9)));
+      st0.yaw = cur + clamp(dyaw * (1 - Math.exp(-dt * (pose ? 16 : 9))), -13 * dt, 13 * dt); // a body can only spin so fast
       p.place(w, st0.yaw, p.mirror);
       const stand = readyPose(this.time + i * 1.3, pl ? 0 : crouch);
       let q = st0.vk > 0.05 ? lerpPose(stand, runPose(st0.ph, Math.min(1, st0.vk * 1.15)), clamp(st0.vk * 3, 0, 1)) : stand;
@@ -107,10 +117,13 @@
       if (pl && st0.q && mdt<.3) {
         const target = q;
         q = lerpPose(st0.q, target, 1 - Math.exp(-dt * 26));
-        if (moving && !pose) {
-          q.footL = target.footL;
-          q.footR = target.footR;
+        if (moving && !pose) { // running feet are planted on the ground, so they follow exactly, easing out of the stance they started from
+          if (!st0.stride) { st0.off = [V.sub(st0.q.footL, target.footL), V.sub(st0.q.footR, target.footR)]; st0.offK = 1; }
+          st0.offK *= Math.exp(-dt * 13);
+          q.footL = V.add(target.footL, V.mul(st0.off[0], st0.offK));
+          q.footR = V.add(target.footR, V.mul(st0.off[1], st0.offK));
         }
+        st0.stride = moving && !pose;
       } // no jump from one action to the next
       st0.q = q; p.pose(q);
     }

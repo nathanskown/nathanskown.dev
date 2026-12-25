@@ -130,6 +130,7 @@
     e.preventDefault();
     if (!stage) return;
     pause("hidden");
+    lostBoard = stage.boardB;
     stage = lastOut = null; displaySettings();
     $("carryLive").hidden=true;
     $("stage").hidden = true;
@@ -143,6 +144,20 @@
     $("broadcast").hidden = true;
     if (cur?.rep) endReplay();
     say("Graphics interrupted. Switched to the 2D field.");
+  });
+  // phones take the graphics away from a page that sat in the background, then offer them back. Take them: rebuild the ballpark
+  // where the game stands, instead of leaving the flat field up until the page is reloaded
+  let lostBoard = null;
+  $("stage").addEventListener("webglcontextrestored", () => {
+    if (stage) return;
+    try { stage = new self.DingersStage.Stage($("stage")); } catch { stage = null; return; }
+    $("stage").hidden = false; $("cv").hidden = true; field = null;
+    castKey = ""; frame.started = false; frame.last = 0;
+    cast(cur?.ab, game?.key);
+    if (lostBoard) stage.board({ ...lostBoard, dinger: false });
+    const scr = app.dataset.screen;
+    stage.shot(scr === "home" ? "home" : scr === "club" || scr === "career" ? "locker" : scr === "day" ? "celebrate" : cur?.top ? "pitch" : "plate");
+    displaySettings(); say("Graphics restored.");
   });
   let oppTeam = null, castKey = "";
   let homeField = null; // the flat home-screen park, made the first time it's needed
@@ -1474,7 +1489,6 @@
             if(r.walkoff && atBag>=0) st.victory=true;
             st.bars = .38;
           }
-          st.shake = u < 0.15 && cur.input.power && !reduceMQ.matches ? 0.25 * (1 - u / 0.15) : 0;
           if ((cur.bb.hr || cur.out.res.walkoff) && !cur.bb.calm && (cur.boardAt==null || now>=cur.boardAt) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); playLater("boom", 700); if (stage && !reduceMQ.matches && !cur.out.res.walkoff) stage.fireworks(); }
           st.excite = cur.deep && u < .97 ? .18 + .46*u : cur.out.res.hit && !cur.top ? (cur.bb.hr || cur.out.res.walkoff ? 1 : 0.6) : 0;
           if (game.mode === "showcase" && cur.bb.hr && !reduceMQ.matches) {

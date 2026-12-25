@@ -748,7 +748,7 @@
   precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uD; out vec4 o;
   void main(){ vec4 s=texture(uT,vU+uD*vec2(-.9,.45))+texture(uT,vU+uD*vec2(.45,.9))+texture(uT,vU+uD*vec2(.9,-.45))+texture(uT,vU+uD*vec2(-.45,-.9)); o=s*.25; }`;
   const FS_COMP = `#version 300 es
-  precision highp float; in vec2 vU; uniform sampler2D uT, uB1, uAO; uniform float uIn, uExp, uFlash, uBars, uTime, uSat, uFade, uDof, uFocus, uAir, uShow; uniform vec2 uRes; out vec4 o;
+  precision highp float; in vec2 vU; uniform sampler2D uT, uB1, uAO; uniform float uIn, uExp, uFlash, uBars, uTime, uSat, uFade, uDof, uFocus, uAir, uShow, uGrain; uniform vec2 uRes; out vec4 o;
   uniform vec3 uEye, uRt, uUpv, uFw, uTow[6], uAirC, uTA, uTB; uniform vec4 uRay; uniform int uNT;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   // a filmic curve that keeps strong colours strong: bright reds and blues roll off without turning to white paste
@@ -781,17 +781,37 @@
     c=mix(c,c*c*(3.-2.*c),.34); // contrast
     float l=dot(c,vec3(.2126,.7152,.0722)), sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); c=max(mix(vec3(l),c,uSat+.13*(1.-sat)),0.); // muted colours gain most, strong ones stay put
     vec2 d=vU-.5; c*=1.-dot(d,d)*.62;
-    c+=(h(vU*uRes+fract(uTime)*91.)-.5)*.011;
+    c+=(h(vU*uRes+fract(uTime)*91.)-.5)*.011*uGrain;
     c=mix(c,vec3(1.),uFlash);
     c*=1.-uFade;
     float bar=uBars*.11; if(vU.y<bar||vU.y>1.-bar) c=vec3(0.);
+    o=vec4(c,uGrain>.5?1.:sqrt(dot(clamp(c,0.,1.),vec3(.299,.587,.114))));
+  }`;
+  // The last pass, on the finished picture. Edges against a lamp or a lit board are many times brighter than white, so the
+  // first smoothing (done before the brightness curve) can't soften them: they come out as stair steps. This finds those steps and blends along
+  // them, leaves flat areas alone, then lays the film grain on top so smooth skies never show bands.
+  const FS_FXAA = `#version 300 es
+  precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uD; uniform float uTime; out vec4 o;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  void main(){
+    vec4 m=texture(uT,vU); vec3 c=m.rgb;
+    float a=textureOffset(uT,vU,ivec2(-1,1)).a, b=textureOffset(uT,vU,ivec2(1,1)).a, d=textureOffset(uT,vU,ivec2(-1,-1)).a, e=textureOffset(uT,vU,ivec2(1,-1)).a;
+    float hi=max(m.a,max(max(a,b),max(d,e))), lo=min(m.a,min(min(a,b),min(d,e)));
+    if(hi-lo>max(.055,hi*.14)){
+      vec2 g=vec2((d+e)-(a+b),(a+d)-(b+e)); float q=max((a+b+d+e)*.03125,.0078);
+      g=clamp(g/(min(abs(g.x),abs(g.y))+q),-6.,6.)*uD;
+      vec3 A=.5*(texture(uT,vU-g*.1667).rgb+texture(uT,vU+g*.1667).rgb);
+      vec4 p=texture(uT,vU-g*.5), r=texture(uT,vU+g*.5); vec3 B=A*.5+.25*(p.rgb+r.rgb); float l=.5*sqrt(dot(A,vec3(.299,.587,.114)))+.25*(p.a+r.a);
+      c=l<lo||l>hi?A:B; }
+    c+=(h(gl_FragCoord.xy+fract(uTime)*91.)-.5)*.011;
     o=vec4(c,1.);
   }`;
 
   function compile(gl, vs, fs) {
-    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
-    const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+    const p = gl.createProgram(), parts = [sh(gl.VERTEX_SHADER, vs), sh(gl.FRAGMENT_SHADER, fs)]; for (const x of parts) gl.attachShader(p, x); gl.linkProgram(p);
+    // asking for the result makes the browser stop and wait, so ask only once every program has been handed over: they build side by side
+    p.ready = () => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parts.map((x) => gl.getShaderInfoLog(x)).join("") + gl.getProgramInfoLog(p)); return p; };
     const cache = {};
     p.u = (n) => (n in cache ? cache[n] : (cache[n] = gl.getUniformLocation(p, n)));
     return p;
@@ -803,7 +823,7 @@
       const vs = `#version 300 es
       void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.); }`, fs = `#version 300 es
       precision highp float; precision highp sampler2DShadow; uniform sampler2DShadow uShadow; out vec4 o; void main(){ o=vec4(texture(uShadow,vec3(.5,.5,.5))); }`;
-      const q = compile(gl, vs, fs), t = gl.createTexture(), out = gl.createFramebuffer(), px = new Uint8Array(4), ok = [];
+      const q = compile(gl, vs, fs).ready(), t = gl.createTexture(), out = gl.createFramebuffer(), px = new Uint8Array(4), ok = [];
       gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
       gl.bindFramebuffer(gl.FRAMEBUFFER, out); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
       const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.disable(gl.DEPTH_TEST);
@@ -831,6 +851,8 @@
     this.down = compile(gl, VS_FS, FS_DOWN); this.up = compile(gl, VS_FS, FS_UP);
     this.aoP = compile(gl, VS_FS, FS_AO); this.soft = compile(gl, VS_FS, FS_SOFT);
     this.comp = compile(gl, VS_FS, FS_COMP);
+    this.fxaa = compile(gl, VS_FS, FS_FXAA);
+    const af = gl.getExtension("EXT_texture_filter_anisotropic"); this.aniso = af ? [af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT))] : null;
     this.fsVao = gl.createVertexArray();
     this.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0);
     this.shadowSize = 2048;
@@ -841,6 +863,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     }
     this.lit = compile(gl, VS_LIT, FS_LIT.replace("#version 300 es\n", "#version 300 es\n" + (this.shadowByHand ? "#define SHADOW_BY_HAND\n#define SHADOW_T highp sampler2D\n" : "#define SHADOW_T highp sampler2DShadow\n")));
+    for (const q of [this.depth, this.pts, this.bright, this.down, this.up, this.aoP, this.soft, this.comp, this.fxaa, this.lit]) q.ready();
     this.ptsBuf = gl.createBuffer(); this.ptsVao = gl.createVertexArray();
     gl.bindVertexArray(this.ptsVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ptsBuf);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
@@ -848,7 +871,7 @@
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
     gl.bindVertexArray(null);
     this.W = 0; this.H = 0; this.scale = 1;
-    this.post = { exp: 1.05, flash: 0, bars: 0, sat: 1.08, fade: 0 };
+    this.post = { exp: 1.05, flash: 0, bars: 0, sat: 1.08, fade: 1 };
   }
   const RP = Renderer.prototype;
   RP.mesh = function (g) {
@@ -884,7 +907,7 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (mip) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
+    if (mip) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (this.aniso) gl.texParameterf(gl.TEXTURE_2D, ...this.aniso); } // lettering stays sharp on a sleeve or a wall seen at a slant
     else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     t.mip = mip; return t;
@@ -924,7 +947,7 @@
     this.W = W; this.H = H; this.cv.width = W; this.cv.height = H;
     const fmt = this.hdr ? gl.RGBA16F : gl.RGBA8;
     // drop old targets
-    for (const k of [this.sceneT, this.ao1, this.ao2, ...(this.glow || [])]) if (k) { gl.deleteTexture(k.t); gl.deleteFramebuffer(k.fb); }
+    for (const k of [this.sceneT, this.ldr, this.ao1, this.ao2, ...(this.glow || [])]) if (k) { gl.deleteTexture(k.t); gl.deleteFramebuffer(k.fb); }
     if (this.msColor) { gl.deleteRenderbuffer(this.msColor); gl.deleteRenderbuffer(this.msDepth); gl.deleteFramebuffer(this.msFb); }
     this.msFb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.msFb);
     this.msColor = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, this.msColor);
@@ -933,7 +956,7 @@
     this.msDepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, this.msDepth);
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, this.samples, gl.DEPTH_COMPONENT24, W, H);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.msDepth);
-    this.sceneT = colorTarget(gl, W, H, fmt);
+    this.sceneT = colorTarget(gl, W, H, fmt); this.ldr = colorTarget(gl, W, H, gl.RGBA8);
     const at = (k) => [Math.max(2, W >> k), Math.max(2, H >> k)], small = this.hdr ? gl.R11F_G11F_B10F : gl.RGBA8;
     this.glow = []; for (let k = 1; k <= 6 && (H >> k) > 6; k++) this.glow.push(colorTarget(gl, ...at(k), small));
     this.ao1 = colorTarget(gl, ...at(1), fmt); this.ao2 = colorTarget(gl, ...at(1), fmt);
@@ -1049,7 +1072,7 @@
         gl.uniform3fv(q.u("uAirC"), L.air || [1.75, 1.72, 1.7]); gl.uniform3fv(q.u("uTA"), S.showA || S.teamA); gl.uniform3fv(q.u("uTB"), S.showB || S.teamB); });
       pass(this.soft, this.ao2, this.ao1.t, (q) => px(q, this.ao1));
     } else { gl.bindFramebuffer(gl.FRAMEBUFFER, this.ao2.fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-    pass(this.comp, null, this.sceneT.t, (q) => {
+    pass(this.comp, S.eco ? null : this.ldr, this.sceneT.t, (q) => { gl.uniform1f(q.u("uGrain"), S.eco ? 1 : 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G[0].t); gl.uniform1i(q.u("uB1"), 1);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.ao2.t); gl.uniform1i(q.u("uAO"), 3);
       lamps(q); gl.uniform1f(q.u("uAir"), deep ? 1 : 0);
@@ -1057,6 +1080,7 @@
       gl.uniform1f(q.u("uDof"), P.dof || 0); gl.uniform1f(q.u("uFocus"), (P.focus || 400) / ((P.focus || 400) + 60));
       gl.uniform1f(q.u("uTime"), S.time); gl.uniform1f(q.u("uSat"), P.sat); gl.uniform1f(q.u("uFade"), P.fade); gl.uniform2f(q.u("uRes"), W, H);
     });
+    if (!S.eco) pass(this.fxaa, null, this.ldr.t, (q) => { gl.uniform2f(q.u("uD"), 1 / W, 1 / H); gl.uniform1f(q.u("uTime"), S.time); });
     gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(null);
     return { vp, view, proj };
