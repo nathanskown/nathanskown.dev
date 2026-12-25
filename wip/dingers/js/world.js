@@ -88,13 +88,13 @@
     this.cv = cv;
     this.r = new Renderer(cv);
     this.items = []; this.time = 0; this.excite = 0; this.parts = [];
-    this.pts = new Float32Array(8 * 6000); this.nPts = 0;
+    this.pts = new Float32Array(8 * 16000); this.nPts = 0;
     this.light = {
       horizon: [.14,.07,.055],
       // warm stadium key from the first-base side, cool sky fill from behind the plate
-      dir: V.norm([0.46, -0.84, -0.28]), col: [2.55, 2.12, 1.55],
+      dir: V.norm([0.46, -0.84, -0.28]), col: [2.75, 2.24, 1.6],
       dir2: V.norm([-0.22, -0.42, 0.88]), col2: [0.62, 0.74, 1.05],
-      sky: [0.24, 0.30, 0.46], gnd: [0.18, 0.12, 0.07], fog: [0.04, 0.048, 0.085], fogD: 0.00092,
+      sky: [0.17, 0.22, 0.38], gnd: [0.15, 0.10, 0.055], fog: [0.04, 0.048, 0.085], fogD: 0.00066,
       shadowBox: { center: P(0, 45, 0), ext: 105 },
     };
     this.cam = { eye: P(0, -14, 8.2), at: P(0, 45, 3.2), fov: 26 };
@@ -568,7 +568,7 @@
       list.push(tint(xform(cyl(rad, rad, 1, 6), M.basis(p, X, V.mul(d, L), Z)), col)); };
     const column = (list, a, R, r0, r1, h, col, up) => list.push(tint(xform(cyl(r0, r1, h, 14, true), M.trs(at(a, R, up || 0), 0, 1)), col));
     void pipe;
-    const STEEL = [0.16, 0.18, 0.23], BRICK = [0.2, 0.075, 0.05], PALE = [0.5, 0.5, 0.48];
+    const STEEL = [0.16, 0.18, 0.23], BRICK = [0.2, 0.075, 0.05], PALE = [0.27, 0.275, 0.29];
     const tier = this.parkTier;
     if (tier) {
       // Two silhouettes per farm tier, clear of the central pitch backdrop.
@@ -708,7 +708,7 @@
           lit.push(g); } },
       pines: () => { for (let k = 0; k < 90; k++) { const a = -47 + rnd() * 94, R = 560 + rnd() * 260, h = 52 + rnd() * 62, c = 0.7 + rnd() * 0.6; if (Math.abs(a) < 7) continue;
           for (let q = 0; q < 3; q++) solid.push(tint(xform(cyl(h * (0.2 - q * 0.045), 0.3, h * 0.5, 7), M.trs(at(a, R, h * (0.12 + q * 0.25)), 0, 1)), [0.02 * c, 0.055 * c, 0.03 * c])); } },
-      grainElevator: (o) => { for (let k = 0; k < 5; k++) column(solid, o.at + (k - 2) * 3.1, o.dist, 16, 16, 150, [0.42, 0.41, 0.38]); block(solid, o.at, o.dist, 70, 26, 26, [0.4, 0.39, 0.36], 150); block(solid, o.at + 7, o.dist, 30, 190, 30, [0.38, 0.37, 0.35]); lamps.push(at(o.at + 7, o.dist, 194)); },
+      grainElevator: (o) => { for (let k = 0; k < 5; k++) column(solid, o.at + (k - 2) * 3.1, o.dist, 16, 16, 150, [0.13, 0.12, 0.125]); block(solid, o.at, o.dist, 70, 26, 26, [0.11, 0.105, 0.115], 150); block(solid, o.at + 7, o.dist, 30, 190, 30, [0.1, 0.097, 0.11]); lamps.push(at(o.at + 7, o.dist, 194)); },
       bridge: (o) => { const [a0, a1] = span(o), R = o.dist, col = [0.34, 0.1, 0.05], T = [lerp(a0, a1, 0.25), lerp(a0, a1, 0.75)]; // a suspension bridge far across the bay, lit along its cables
         rod(solid, at(a0 - 8, R, 120), at(a1 + 8, R, 120), 9, col);
         for (const t of T) for (const d of [-0.5, 0.5]) { rod(solid, at(t + d, R), at(t + d, R, 560), 11, col); lamps.push(at(t + d, R, 570)); }
@@ -2042,26 +2042,33 @@
       boom: (p) => this.breakShell(p, cols, kind || "peony") });
   };
   SP.breakShell = function (at, cols, kind) {
-    this.r.post.flash = Math.max(this.r.post.flash || 0, 0.12);
-    const pick = () => cols[(Math.random() * cols.length) | 0];
-    if (kind === "ring") { // a flat ring of stars, tilted a little toward the plate
-      const c = pick(), tilt = 0.5 + Math.random() * 0.5, sp = 90;
-      for (let i = 0; i < 90; i++) { const t = (i / 90) * Math.PI * 2, v = [Math.cos(t) * sp, Math.sin(t) * sp * tilt, Math.sin(t) * sp * (1 - tilt) * 0.6];
-        this.emit({ p: at.slice(), v, g: 14, drag: 1.3, life: 2, size: 3.3, col: c, a: 2.4, trail: Math.random() < 0.3 ? 0.25 : 0 }); }
-    } else if (kind === "willow") { // golden willow: slow stars that hang and drift down, twinkling, on long trails
-      for (let i = 0; i < 110; i++) { const th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), sp = 64 * (0.7 + Math.random() * 0.3);
-        this.emit({ p: at.slice(), v: [Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp, Math.sin(ph) * Math.sin(th) * sp], g: 9, drag: 1.6, life: 3.4 * (0.8 + Math.random() * 0.4), size: 3, col: GOLD, a: 2.4, tw: 1, trail: Math.random() < 0.25 ? 0.7 : 0 }); }
-    } else if (kind === "crossette") { // a few big stars that each split in four
-      const c = pick();
-      for (let i = 0; i < 8; i++) { const th = (i / 8) * 6.283 + Math.random() * 0.3, sp = 64, v = [Math.cos(th) * sp, (Math.random() - 0.2) * 24, Math.sin(th) * sp];
-        this.emit({ p: at.slice(), v, g: 12, drag: 0.8, life: 0.55, size: 3.4, col: c, a: 3, trail: 0.3,
-          boom: (p) => { for (let k = 0; k < 4; k++) { const t2 = (k / 4) * 6.283 + th; this.emit({ p: p.slice(), v: [Math.cos(t2) * 42, Math.sin(t2) * 42, (Math.random() - 0.5) * 26], g: 14, drag: 1.2, life: 1.2, size: 3, col: c, a: 2.4, trail: 0.25 }); } } }); }
-    } else { // peony: a full sphere in the club colours, with a white glitter core
-      this.burst(at, 140, { speed: 100, cols, g: 16, drag: 1.2, life: 2.1, size: 3.3, a: 2.2 });
-      for (let i = 0; i < 45; i++) { const th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), sp = 32 * Math.random();
-        this.emit({ p: at.slice(), v: [Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp, Math.sin(ph) * Math.sin(th) * sp], g: 6, drag: 1.5, life: 1.3, size: 2.2, col: WHITE, a: 3, tw: 1 }); }
+    const pick = () => cols[(Math.random() * cols.length) | 0], few = this.eco ? 0.5 : 1, N = (n) => Math.ceil(n * few);
+    const any = () => { const th = Math.random() * 6.283, y = 2 * Math.random() - 1, k = Math.sqrt(1 - y * y); return [k * Math.cos(th), y, k * Math.sin(th)]; };
+    const c = pick(), c2 = pick();
+    // the break lights the whole park in its own colour, then its smoke hangs there and catches the next one
+    const glow = kind === "willow" ? GOLD : c, fx = this.fx || (this.fx = [0, 0, 0]); for (let i = 0; i < 3; i++) fx[i] = Math.min(1.1, fx[i] + glow[i] * 0.55);
+    this.emit({ p: at.slice(), life: 0.3, size: 95, col: V.lerp(glow, WHITE, 0.45), a: 0.85 });
+    if (!this.eco) for (let i = 0; i < 7; i++) { const d = any(); this.emit({ p: V.add(at, V.mul(d, 24)), v: V.add(V.mul(d, 7), [5, -1.5, 0]), drag: 0.6, life: 3.8 + Math.random() * 1.5, size: 34 + Math.random() * 20, col: V.add(V.mul(glow, 0.13), [0.05, 0.045, 0.07]), a: -0.12 }); }
+    if (kind === "ring") { // a clean ring round a small bright heart
+      const tilt = 0.4 + Math.random() * 0.6, n = N(76);
+      for (let i = 0; i < n; i++) { const t = (i / n) * 6.283, v = [Math.cos(t) * 118, Math.sin(t) * 118 * tilt, Math.sin(t) * 118 * (1 - tilt)]; this.emit({ p: at.slice(), v, g: 13, drag: 1.35, life: 2.1, size: 3.4, col: c, a: 3.2, tail: 0.2 }); }
+      for (let i = 0; i < N(50); i++) this.emit({ p: at.slice(), v: V.mul(any(), 46), g: 12, drag: 1.3, life: 1.6, size: 2.8, col: c2, a: 3, tail: 0.2 });
+    } else if (kind === "willow") { // gold that hangs and weeps nearly to the roof line
+      for (let i = 0; i < N(120); i++) this.emit({ p: at.slice(), v: V.add(V.mul(any(), 74 * (0.75 + Math.random() * 0.25)), [0, 14, 0]), g: 13, drag: 1.15, life: 3.6 * (0.8 + Math.random() * 0.4), size: 2.5, col: [1, 0.62, 0.2], a: 2.4, tail: 0.6, ember: 1 });
+    } else if (kind === "crossette") { // big stars that each split in four
+      for (let i = 0; i < 10; i++) { const th = (i / 10) * 6.283 + Math.random() * 0.3, v = [Math.cos(th) * 84, Math.sin(th) * 60, (Math.random() - 0.5) * 60];
+        this.emit({ p: at.slice(), v, g: 12, drag: 0.8, life: 0.6, size: 4, col: c, a: 3.4, tail: 0.3,
+          boom: (p) => { for (let k = 0; k < 5; k++) { const t2 = (k / 5) * 6.283 + th; this.emit({ p: p.slice(), v: [Math.cos(t2) * 52, Math.sin(t2) * 52, (Math.random() - 0.5) * 30], g: 14, drag: 1.2, life: 1.3, size: 3, col: c2, a: 3, tail: 0.16 }); } } }); }
+    } else { // chrysanthemum: a full round sphere, each star drawing its own streak, the outer shell in one colour and the heart in another
+      for (let i = 0; i < N(170); i++) this.emit({ p: at.slice(), v: V.mul(any(), 122 * (0.93 + Math.random() * 0.1)), g: 15, drag: 1.3, life: 2.2 * (0.85 + Math.random() * 0.3), size: 3, col: c, a: 3, tail: 0.27 });
+      for (let i = 0; i < N(70); i++) this.emit({ p: at.slice(), v: V.mul(any(), 60), g: 12, drag: 1.4, life: 1.8, size: 2.7, col: c2, a: 3, tail: 0.2, tw: i % 3 ? 0 : 1 });
     }
-    this.burst(at, 16, { speed: 10, cols: [WHITE], g: 6, drag: 2, life: 0.22, size: 3.2, a: 3 }); // the flash of the break
+  };
+  // confetti: bright paper in the club's colours, tumbling down past the camera
+  SP.confetti = function (n, o) {
+    const cols = this.showCols || [GOLD, WHITE], e = this.cam.eye, f = V.norm(V.sub(this.cam.at, e)), far = (o && o.far) || 60;
+    for (let i = 0; i < (this.eco ? n * 0.4 : n); i++) { const d = 9 + Math.random() * far, w = (Math.random() - 0.5) * d * 1.7;
+      this.emit({ p: [e[0] + f[0] * d - f[2] * w, Math.max(e[1], 3) + 6 + Math.random() * 26, e[2] + f[2] * d + f[0] * w], v: [(Math.random() - 0.5) * 5, -2, (Math.random() - 0.5) * 5], g: 7, drag: 1.5, life: 6 + Math.random() * 3, size: 0.17 + Math.random() * 0.1, col: cols[(Math.random() * cols.length) | 0], a: -1, paper: Math.random() * 6.28 }); }
   };
   SP.stepParts = function (dt, start) {
     let n = start; const out = this.pts, keep = [], born = [], booms = [];
@@ -2073,13 +2080,24 @@
       let a = q.a * fade;
       if (q.tw) a *= Math.random() < 0.55 ? 1 : 0.12; // glitter: stars that flicker on and off
       if (q.trail && this.parts.length + born.length < 4200) born.push({ p: q.p.slice(), v: [(Math.random() - 0.5) * 3, -2 - Math.random() * 3, (Math.random() - 0.5) * 3], g: 4, drag: 2, life: q.trail * (0.5 + Math.random() * 0.5), age: 0, size: q.size * 0.55, col: q.col, a: q.a * 0.45 * fade });
-      if (n < 5990) { out.set([q.p[0], q.p[1], q.p[2], q.col[0], q.col[1], q.col[2], a, q.size], n * 8); n++; }
+      let col = q.col;
+      if (q.paper != null) { // each scrap flashes as it turns over
+        const t = Math.abs(Math.sin(q.age * 7 + q.paper)); a = -Math.min(1, fade * 4) * (0.35 + 0.65 * t); col = V.mul(col, 0.45 + 1.1 * t); q.p[0] += Math.sin(q.age * 3 + q.paper) * dt * 2.4;
+      }
+      if (q.tail) { // white hot at the break, then its colour, then an ember: with a streak drawn back along its path
+        const hot = Math.max(0, 1 - q.age * 5), dim = fade * fade, L = q.tail * Math.min(1, q.age * 4), J = this.eco ? 3 : 8;
+        a = q.a * (fade > 0.35 ? 1 : fade / 0.35); if (q.tw && Math.random() > 0.55) a *= 0.12;
+        col = hot > 0 ? V.lerp(col, WHITE, hot) : col;
+        for (let j = 1; j <= J && n < 15990; j++) { const t = (j / J) * L, k = 1 - j / (J + 1), g = 0.5 * q.g * t * t, drag = 1 + q.drag * t * 0.5;
+          out.set([q.p[0] - q.v[0] * t * drag, q.p[1] - q.v[1] * t * drag - g, q.p[2] - q.v[2] * t * drag, col[0], col[1] * (q.ember ? 0.7 + 0.3 * k : 1), col[2], a * k * k * (0.3 + 0.4 * dim), q.size * (0.45 + 0.5 * k)], n * 8); n++; }
+      }
+      if (n < 15990) { out.set([q.p[0], q.p[1], q.p[2], col[0], col[1], col[2], a, q.size], n * 8); n++; }
     }
     this.parts = keep.concat(born);
     for (const q of booms) q.boom(q.p);
     return n - start;
   };
-  SP.point = function (n, p, col, a, size) { if (n >= 5990) return n; this.pts.set([p[0], p[1], p[2], col[0], col[1], col[2], a, size], n * 8); return n + 1; };
+  SP.point = function (n, p, col, a, size) { if (n >= 15990) return n; this.pts.set([p[0], p[1], p[2], col[0], col[1], col[2], a, size], n * 8); return n + 1; };
 
   root.installDingersCamera(SP,{V,P,S,BASES,D2R,lerp,sm,eio,clamp});
 
@@ -2121,6 +2139,8 @@
     st = st || {};
     this.eco=st.quality<1;
     this.excite = Math.max(st.excite || 0, this.excite - dt * 0.12);
+    if (this.fx) { const k = Math.exp(-dt * 2.6); this.fx = this.fx.map((v) => (v < 0.002 ? 0 : v * k)); }
+    { const on = !st.reducedMotion && this.showT0 != null && this.time - this.showT0 < 11 && st.mode !== "home"; this.showK = lerp(this.showK || 0, on ? 1 : 0, 1 - Math.exp(-dt * 1.8)); } // the spotlights of a home run show, fading in and out
     for (const [i,bench] of this.benches.entries()) {
       const roar=st.victory ? 1 : this.excite;
       const rise = st.reducedMotion ? 0 : roar * (st.victory?.44:.29) * (.5+.5*Math.sin(this.time*9+i*2));
@@ -2308,7 +2328,7 @@
       } else if (this.pitcher && st.wind > 0) {
         ballW = this.pitcher.handsW.R;
       }
-      if (st.s == null || st.s < 0.02) { if (st.s == null) this.trail.length = 0; this.popDone = false; this.fwDone = false; if (!st.bb) { this.landDone = false; this.bbZ = []; this.bbU = null; } }
+      if (st.s == null || st.s < 0.02) { if (st.s == null) this.trail.length = 0; this.popDone = false; if (!st.bb) { this.fwDone = false; this.landDone = false; this.bbZ = []; this.bbU = null; } }
       // the pitcher's front foot lands as he lets go; the batter's front foot plants as he swings
       if (st.s != null && st.s >= 0 && !this.plantDone && !st.bb) { this.plantDone = true; const s3 = ab.ph === "L" ? -1 : 1; this.dust(P(0.5 * s3, 55.4, 0.55), 7, { a: 0.35, size: 1.2, speed: 2.5, up: 1.2, life: 0.9, dir: [0, 0, 1.5] }); }
       if (st.s == null) this.plantDone = false;
@@ -2334,6 +2354,7 @@
         });
       }
       if (!this.cheering) {
+        this.confetti(st.victory ? 260 : 130);
         const b = this.batter.pos;
         for (const sign of [-1,1]) this.burst(V.add(b,[sign*4,1.7,-2]),28,{
           speed: 12, cols: [this.teamB,[1,.68,.14],[1,.96,.74]], g: 17, drag: 1.1,
@@ -2435,8 +2456,10 @@
     if(st.gantry && ballW) n=this.point(n,ballW,[1,.86,.52],2.5,1.8);
     const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
     const tk = this.eco ? (st.slow?4:2) : st.slow ? 9 : 3, tz = st.slow && !st.gantry ? 0.35 : 1; // close up in the replay: finer, closer dots
+    let seen = null;
     for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < tk; k++) {
       const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / tk), age = i / this.tracer.length;
+      if (i < this.tracer.length - 4) { if (seen && V.len(V.sub(p, seen)) < 0.3) continue; seen = p; } // a ball held in slow motion must not pile its trail into one glaring blob
       if (gold) {
         n = this.point(n, p, [1, 0.45 + age * 0.45, 0.15], age * 1.8, 0.52 * tz);
         if (k === 0 && i % 2 === 0) {
@@ -2448,12 +2471,12 @@
       n = this.point(n, p, tc, (st.slow ? 0.7 : 1.6) * age, (0.7 + 0.6 * age) * tz);
     }
     // extra glow on the light banks
-    for (const tw of this.towers) { n = this.point(n, tw, [1, 0.95, 0.85], 0.35, 60); n = this.point(n, tw, [0.95, 0.88, 0.72], 0.06, 230); } // and a wide, faint halo in the night air
+    for (const tw of this.towers) { n = this.point(n, tw, [1, 0.95, 0.85], this.eco ? 0.35 : 0.1, 60); if (this.eco) n = this.point(n, tw, [0.95, 0.88, 0.72], 0.06, 230); } // and a wide, faint halo in the night air
     // the humid night air: a faint shaft of haze falling from each bank toward the infield, and moths and bugs
     // circling in the light
     this.towers.forEach((tw, ti) => {
       const to = P(0, 70, 0), d = V.sub(to, tw);
-      for (let k = 1; k <= 5; k++) { const f = k / 7; n = this.point(n, V.add(tw, V.mul(d, f)), [0.9, 0.85, 0.72], 0.03 * (1 - f * 0.6), 40 + 160 * f); }
+      for (let k = 1; this.eco && k <= 5; k++) { const f = k / 7; n = this.point(n, V.add(tw, V.mul(d, f)), [0.9, 0.85, 0.72], 0.03 * (1 - f * 0.6), 40 + 160 * f); }
       for (let m = 0; m < 14; m++) {
         const sd = ti * 31 + m * 7.13, t = this.time * (0.6 + 0.5 * Math.sin(sd)), R = 10 + 22 * (0.5 + 0.5 * Math.sin(sd * 1.7));
         const out = 0.12 + 0.2 * (0.5 + 0.5 * Math.sin(sd * 2.3)), c0 = V.add(tw, V.mul(d, out)); // out in the beam, in front of the glare
@@ -2490,11 +2513,13 @@
     post.bars = lerp(post.bars, st.bars || 0, 1 - Math.exp(-dt * 5)); post.fade = Math.max(st.fade || 0, post.fade - dt * 2.5);
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
-    return this.r.render({ attendance:st.attendance, wall:this.wallProfile, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
+    return this.r.render({ towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB });
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {
-    this.excite = 1;
+    const vivid = (c) => { const m = Math.max(...c, 0.05); return c.map((v) => Math.min(1, (v / m) * 0.95 + 0.04)); }; // full-strength club colours, not washed toward white
+    if (this.showT0 != null && this.time - this.showT0 < 5) return; // one show per home run, whoever asks for it
+    this.excite = 1; this.showT0 = this.time; this.showCols = [vivid(this.teamA), vivid(this.teamB), WHITE];
     [0, 380, 760].forEach((t) => setTimeout(() => { this.r.post.flash = 0.07; }, t)); // a flicker of light, never a grey-out
     const style = (this.home && this.home.hr) || "fireworks";
     if (style === "quiet") return; // Wrigley: no fireworks, just the crowd
@@ -2521,14 +2546,16 @@
       };
       step();
     }
-    const vivid = (c) => { const m = Math.max(...c, 0.05); return c.map((v) => Math.min(1, (v / m) * 0.95 + 0.04)); }; // full-strength club colours, not washed toward white
     const cols = [vivid(this.teamA), vivid(this.teamB), [1, 0.78, 0.32], [1, 0.3, 0.25], [0.35, 0.6, 1]];
-    const spots = [P(-130, 470, 210), P(130, 470, 220), P(0, 520, 260), P(-230, 390, 190), P(230, 390, 190)];
-    // shells go up from behind the outfield: a first volley of colour, then willows and crossettes, then a glittering finale
-    const w1 = ["peony", "ring", "peony", "ring", "peony"], w2 = ["willow", "crossette", "willow", "crossette", "willow"];
-    spots.forEach((p, i) => setTimeout(() => this.firework(p, cols, w1[i]), i * 260 + Math.random() * 120));
-    setTimeout(() => spots.forEach((p, i) => setTimeout(() => this.firework(V.add(p, [0, 30, 0]), cols, w2[i]), i * 220)), 1500);
-    setTimeout(() => [2, 0, 1].forEach((j, i) => setTimeout(() => this.firework(V.add(spots[j], [0, 45, 0]), [WHITE, GOLD], "peony"), i * 140)), 3100);
+    const spots = [P(-170, 620, 175), P(165, 620, 185), P(-20, 660, 215), P(-330, 540, 165), P(330, 540, 165)];
+    // shells go up from behind the outfield: a first volley of colour, then gold willows and splitting stars, then a finale over the whole wall
+    const later = (f, ms) => setTimeout(f, ms), up = (p, c, k) => this.firework(p, c, k);
+    // a fan of sparks off the top of the outfield wall, the moment the ball lands
+    for (let a = -40; a <= 40; a += this.eco ? 20 : 8) later(() => { const t = (a * Math.PI) / 180, o = P(405 * Math.sin(t), 405 * Math.cos(t), 14), c = cols[Math.abs(a / 8) % 2 | 0];
+      for (let k = 0; k < 14; k++) this.emit({ p: o.slice(), v: [Math.sin(t) * 10 + (Math.random() - 0.5) * 16, 66 + Math.random() * 34, (Math.random() - 0.5) * 12], g: 38, drag: 0.5, life: 1.5 + Math.random() * 0.6, size: 2.2, col: k % 3 ? c : GOLD, a: 2.8, tail: 0.14 }); }, Math.abs(a) * 9);
+    ["peony", "ring", "peony", "ring", "peony"].forEach((k, i) => later(() => up(spots[i], cols, k), 80 + i * 240 + Math.random() * 120));
+    ["willow", "crossette", "willow", "crossette", "willow"].forEach((k, i) => later(() => up(V.add(spots[i], [0, 26, 0]), cols, k), 1550 + i * 230));
+    [2, 0, 1, 3, 4, 2].forEach((j, i) => later(() => up(V.add(spots[j], [i * 9 - 22, 48, 0]), i % 2 ? [WHITE, GOLD] : cols, "peony"), 3100 + i * 170));
   };
 
   root.DingersStage = { Stage, P };

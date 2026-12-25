@@ -185,12 +185,15 @@
     return clamp(occ/wsum*2.2,0.,1.); }
   // creases in a uniform: long soft folds that bunch at the ends of a sleeve or pant leg. The angle is walked round a circle,
   // so there's no seam where the cloth joins up
-  float foldH(vec2 uv){ float a=uv.x*6.28318; vec2 c=vec2(cos(a),sin(a));
+  float foldH(vec2 uv){ // broad, calm folds
+    float a=uv.x*6.28318; vec2 c=vec2(cos(a),sin(a));
     float w=vn(c*1.5+vec2(uv.y*3.1,uv.y*6.3))*.65+vn(c*2.3+vec2(9.-uv.y*8.,uv.y*13.))*.35;
     float bunch=.6+.8*exp(-abs(uv.y-.5)*7.)+.5*smoothstep(.72,.98,uv.y);
     return (1.-abs(2.*w-1.))*bunch; }
   float line(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
   float soft(float x,float w){ return smoothstep(-w,w,x); } // 1 inside (x>0), with an edge about a pixel wide: no stair-steps
+  uniform vec4 uFx; // the colour of whatever is bursting in the sky, thrown across the park
+  float gDirt, gFlip; // left behind by field(): how much dirt is here, and which way the grass lies
   // the playing surface, from world position: grass, clay, chalk
   vec3 field(vec2 q, out float spec){
     float r=length(q); float ang=degrees(atan(q.x,q.y));
@@ -204,9 +207,9 @@
     float st=.5-.5*clamp(sin(3.14159*q.y/14.)*ke*.45,-1.,1.);
     float ck=.5-.5*clamp(sin(3.14159*(q.x+q.y)/20.)*sin(3.14159*(q.y-q.x)/20.)*ke*.8,-1.,1.);
     float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
-    vec3 g1=vec3(.017,.087,.032), g2=vec3(.035,.152,.052); // a deep, well-watered green under the lights; the stripes a gentler contrast
+    vec3 g1=vec3(.017,.066,.016), g2=vec3(.041,.128,.029); // a deep, well-watered green under the lights; the stripes a gentler contrast
     // mowed stripes flip light and dark with the viewing direction, like real turf
-    vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.)));
+    vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.))); gFlip=mix(1.-m,m,flip);
     vec3 grass=mix(mix(g2,g1,m),mix(g1,g2,m),.35+.65*flip);
     float fq=length(fwidth(q)); float n=fbm(q*.35), n2=mix(vn(q*4.3),.5,smoothstep(.1,.25,fq)), n3=mix(vn(q*19.),.5,smoothstep(.02,.06,fq));
     float n4=mix(vn(q*vec2(1.6,2.4)+7.),.5,smoothstep(.3,.8,fq)); // clumps a foot or so across: the grain you see from a few strides away
@@ -240,7 +243,7 @@
     float onL = dot(q, normalize(vec2(1.,1.))); float offL = dot(q, normalize(vec2(1.,-1.)));
     dirt=max(dirt, soft(1.6-abs(offL-1.5),aw)*soft(onL-45.,aw)*soft(90.-onL,aw));
     float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : 0.;
-    vec3 clay=vec3(.285,.093,.044)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
+    vec3 clay=vec3(.225,.079,.038)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
     clay=mix(clay, clay*.72, smoothstep(9.,4.,length(q))*.6); // watered around the plate
     clay=mix(clay, clay*.8, smoothstep(9.,6.,dm)*.4);
@@ -287,6 +290,7 @@
         clay*=1.-.28*detail*stamp*smoothstep(.54,.82,n2);
       }
     }
+    gDirt=max(dirt,track);
     vec3 c=mix(grass, clay, dirt)*(1.-.46*dirt*(1.-dirt));
     c=mix(c, trk, track);
     // outside the park (beyond the outfield wall, and behind the stands): a concourse of dark concrete, never grass
@@ -312,10 +316,11 @@
     c=mix(c, vec3(.92,.9,.84), ch);
     // the lights: brightest over the infield, falling off toward the wall and the foul corners,
     // with soft pools where the six towers aim
-    float lightF=mix(1.08,.6,smoothstep(80.,wallR+10.,r))*mix(1.,.8,smoothstep(38.,60.,abs(ang)));
+    float lightF=mix(1.12,.5,smoothstep(70.,wallR+10.,r))*mix(1.,.8,smoothstep(38.,60.,abs(ang)));
     vec2 tw[6]; tw[0]=vec2(-120.,140.); tw[1]=vec2(120.,140.); tw[2]=vec2(-150.,60.); tw[3]=vec2(150.,60.); tw[4]=vec2(-110.,300.); tw[5]=vec2(110.,300.);
     float pool=0.; for(int k=0;k<6;k++) pool+=exp(-dot(q-tw[k],q-tw[k])/5200.);
-    lightF*=.76+.18*pool;
+    lightF*=.68+.26*pool;
+    lightF*=.93+.14*fbm(q*.013+uTime*.004); // thin cloud and haze drifting through the beams
     // Overlapping light cones at home and on the mound.
     lightF+=.21*exp(-r*r/125.)+.32*exp(-dm*dm/210.);
     // night grade: away from the infield the green cools and deepens, like turf at the edge of the lights
@@ -329,9 +334,11 @@
   // Night crowds are mostly dark and neutral, with the home colours in pockets; seats empty out toward the top.
   // Far away (a seat smaller than a pixel or so) it fades to the section's average, so it never sparkles.
   float rowF(float row){ return clamp(row/40.,0.,1.); }
-  float rowLight(float row){ float f=rowF(row); return mix(1.05,.5,pow(f,.8)); }
-  vec3 shirtAvg(){ return uTA*.24+uTB*.06+vec3(.7,.69,.66)*.08+vec3(.07,.075,.095)*.36+vec3(.2,.19,.2)*.26; }
-  vec3 seatCol(){ return mix(vec3(.03,.045,.085),uTA*.3,.3); }
+  float rowLight(float row){ float f=rowF(row), rm=mod(row,14.);
+    float lip=smoothstep(14.,8.5,rm); // the back rows of each deck sit in the shadow of the one above
+    return mix(1.3,.5,pow(f,.7))*mix(.42,1.,lip); }
+  vec3 shirtAvg(){ return uTA*.38+uTB*.09+vec3(.8,.77,.7)*.1+vec3(.05,.052,.07)*.3+vec3(.2,.17,.16)*.2; }
+  vec3 seatCol(){ return mix(vec3(.018,.025,.05),uTA*.26,.38); }
   vec3 crowdAvg(){ return mix(seatCol(),shirtAvg()*.9+vec3(.5,.38,.3)*.06,.82); }
   // a camera flash in one fan (or one patch of fans): each keeps its own beat (per seconds apart, give or take), and on
   // any beat it goes off with a chance set so about 'lit' of them glow at once; it pops and fades in about a tenth of a second
@@ -352,9 +359,11 @@
     float pocket=smoothstep(.45,.8,vn(u*vec2(.045,.12)+3.)); // home fans bunch together in sections
     float wv=exp(-pow(mod(u.x*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*(.35+uExcite*.65);
     em=0.;
-    vec3 haze=vec3(.025,.03,.06); // night air: the far rows sink into dark blue, never into grey fog
+    vec3 haze=vec3(.014,.018,.042); // night air: the far rows sink into dark blue, never into grey fog
     // the section's average, used far away and blended in as seats get small
     vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*(1.+wv*.22);
+    avg*=.56; { float g=1.-smoothstep(.8,1.8,px), a1=vn(u*vec2(.95,1.)+31.), a2=vn(u*vec2(.8,1.)+77.); // shaded people with dark gaps between them, still speckled when a seat is only a pixel or two
+      avg*=1.+g*(a1-.5)*1.7; avg+=g*(vec3(.32,.29,.26)*smoothstep(.72,.95,a2)+uTB*.4*smoothstep(.78,.96,1.-a2))*occ; }
     avg=mix(avg,vec3(.15,.145,.14),aisle*.85);                       // stairs: lit concrete
     avg=mix(avg,vec3(.09,.09,.1),tier*.85);                           // walkway
     avg=mix(avg,vec3(.006,.006,.01),portal);                          // the tunnel mouths are black
@@ -397,8 +406,8 @@
       section+=ex*.21*max(0.,sin(uTime*8.-row*.47));
       float up=max(ex*section*step(.25,h2), wv*step(.35,h4));
       float bob=sin(uTime*(2.2+h*3.)+h*40.)*(.025+ex*.07)+up*.16;
-      float pA=.12+.42*pocket;
-      vec3 shirt = h2<pA ? uTA : h2<pA+.06 ? uTB : h2<pA+.14 ? vec3(.74,.73,.7) : h2<pA+.5 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.45,.45);
+      float pA=.24+.42*pocket;
+      vec3 shirt = h2<pA ? uTA : h2<pA+.06 ? uTB : h2<pA+.14 ? vec3(.74,.73,.7) : h2<pA+.5 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.62,.6);
       shirt*=.75+.4*h3;
       vec3 skin=mix(vec3(.22,.1,.05),vec3(.75,.48,.34),h21(c+11.));
       float sy=f.y-bob;
@@ -407,7 +416,14 @@
       vec2 hd=(f-vec2(.5,.71+bob))*vec2(1.,.9); float head=smoothstep(.155+aa,.155-aa,length(hd));
       float cap=head*step(.62,h3)*smoothstep(.72+bob-aa,.72+bob+aa,f.y);
       float arms=up*step(.4,h3)*(smoothstep(.06+aa,.06-aa,abs(f.x-.16))+smoothstep(.06+aa,.06-aa,abs(f.x-.84)))*step(.55+bob,f.y)*step(f.y,.98);
-      col=mix(seat*(f.y<.6?1.:.6),shirt,clamp(max(body,arms),0.,1.)); col=mix(col,skin*.85,head); col=mix(col,uTA*.75,cap);
+      // round shoulders, light from above, and a dark gap between neighbours: people, not stickers
+      float round_=clamp(1.-pow(abs(f.x-.5)/max(halfW,.05),2.)*.6,0.,1.); shirt*=round_*mix(.42,1.25,smoothstep(.1,.56,sy));
+      shirt*=1.-.4*smoothstep(.09,.0,abs(f.x-.5))*step(.8,h4)*step(.2,sy); // open jackets
+      skin*=mix(.7,1.2,smoothstep(.6,.84,f.y-bob));
+      seat*=.45;
+      col=mix(seat*(f.y<.6?1.:.6),shirt,clamp(max(body,arms),0.,1.)); col=mix(col,skin*.85,head); 
+      vec3 top_=h4<.45?uTA*.8:h4<.7?vec3(.035,.025,.02):h4<.85?vec3(.2,.11,.05):uTB*.7; float hair=head*smoothstep(.76+bob-aa,.76+bob+aa,f.y);
+      col=mix(col,top_,max(cap,hair*.9));
       // a phone held up at the face: a small white pop that fades, never the whole fan lighting up
       float k=popFlash(c,.0006+ex*.01,3.);
       if(k>.01){ vec2 ph=(f-vec2(h3<.5?.34:.66,.7+bob))/vec2(1.,.9); float pd=smoothstep(.09+aa,.03,length(ph));
@@ -419,10 +435,10 @@
   vec3 sky(vec3 d){
     float e=clamp(d.y,0.,1.);
     // deep navy overhead, lifting to a warm glow over the stands where the lights scatter in the haze
-    vec3 c=mix(vec3(.045,.05,.1), vec3(.006,.01,.032), pow(e,.38));
+    vec3 c=mix(vec3(.03,.045,.12), vec3(.003,.007,.03), pow(e,.42));
     float dome=pow(1.-e,7.);
     float dusk=smoothstep(.12,.35,uHorizon.r)*(1.-.55*uWeather);
-    c+=dusk*vec3(.21,.073,.037)*exp(-abs(e-.09)*9.)*(.7-.3*d.x);
+    c+=dusk*(vec3(.36,.10,.03)*exp(-abs(e-.05)*11.)+vec3(.10,.035,.085)*exp(-abs(e-.2)*7.))*(.75-.45*d.x);
     c+=uHorizon*dome*.85 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
     // stars, fewer and dimmer near the glow
     vec2 sp=d.xz/(d.y+.25)*90.; float s=h21(floor(sp)); vec2 fs=fract(sp)-.5;
@@ -440,8 +456,10 @@
     if(uEco<.5) cloud+=.25*fbm(cp*3.1);
     else cloud+=.12;
     float cl=smoothstep(.48,.8,cloud+.17*uWeather-.09)*smoothstep(.02,.12,e)*(1.-smoothstep(.55,.9,e));
+    float under=uEco<.5?clamp((cloud-fbm(cp+vec2(.10,.16))-.25*.5)*2.6+.5,0.,1.):.5; // the side of each cloud facing the last light
     vec3 lit=mix(vec3(.15,.1,.08),vec3(.05,.055,.08),smoothstep(.05,.35,e))+vec3(.07,.07,.08)*pow(max(mc,0.),12.);
     lit += uHorizon*.72*pow(1.-e,5.);
+    lit*=.45+1.1*under; lit+=dusk*vec3(.52,.16,.07)*under*under*pow(1.-e,3.5)*(.8-.5*d.x);
     c=mix(c,lit,cl*(.58+.34*uWeather)*(1.-disc*.75));
     c+=vec3(.043,.055,.075)*uWeather*dome;
     return c;
@@ -463,7 +481,12 @@
         uv.y-=uP.x*mouth*(.024*smoothstep(.014,.105,x)-.005);
       }
       vec4 t=texture(uTex,uv); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard; }
-    if(uMode==1){ base=field(vec2(vW.x,-vW.z),spec); shin=24.; }
+    if(uMode==1){ base=field(vec2(vW.x,-vW.z),spec); shin=24.;
+      float fd=length(vW-uCam), k=(1.-smoothstep(40.,95.,fd));
+      if(k>.01 && uEco<.5){ vec2 q=vW.xz; float e=.05, fr=mix(5.,2.6,gDirt), fine=1.-smoothstep(20.,60.,fd);
+        #define BUMP(P) (vn((P)*fr)*.6+vn((P)*fr*3.7+9.)*.38*fine)
+        float h0=BUMP(q); vec2 g=vec2(BUMP(q+vec2(e,0.))-h0,BUMP(q+vec2(0.,e))-h0)/e; g/=1.+.35*length(g);
+        N=normalize(N-vec3(g.x,0.,g.y)*k*mix(.10,.17,gDirt)); base*=mix(1.,.72+.56*h0,k*.8); } }
     else if(uMode==2){ float e; base=crowd(vU,e); em+=e>6.5?vec3(1.,.97,.92)*4.5*(e-7.):base*e; spec=.02; }
     else if(uMode==3){ o=vec4(sky(normalize(vW-uCam))*uOut,1.); return; } // alpha: how far away (1 = sky), for the focus blur
     else if(uMode==4){ vec2 g=fract(vU*uP.xy); float on=step(.12,g.x)*step(g.x,.88)*step(.12,g.y)*step(g.y,.88);
@@ -473,7 +496,8 @@
       float seam=line(px-.5,.018+fw)*mix(.35,.85,near), pillow=mix(1.,.78+.36*sin(3.14159*fract(px+.5)),near); // the seams carry further out now
       float bolt=line(vU.y-.12,.012)*near*.35; base=uColor*(1.-bolt);
       base=base*(1.-seam*.6)*pillow*(.88+.14*vn(vU*vec2(400.,8.)))*(.94+.12*h21(vec2(floor(vU.x*uP.x),3.))); // each pad weathered a little differently
-      base*=mix(.7,1.,smoothstep(0.,.25,vU.y)); // dirt and shade near the track
+      base*=mix(.45,1.,smoothstep(0.,.35,vU.y))*mix(.85,1.25,smoothstep(.3,.86,vU.y)); // dirt and shade near the track, brighter toward the lights
+      em+=vec3(.012,.03,.008)*smoothstep(.45,0.,vU.y); // green light bouncing off the turf
       if(vU.y>.885) base=vec3(.95,.72,.08); else if(vU.y>.86) base*=.45; }
     else if(uMode==6){ o=vec4(texture(uTex,vU+vec2(uP.x,0.)).rgb*uEmis.x*uOut,dc()); return; }
     else if(uMode==8){ vec3 p=normalize(vL); float th=atan(p.z,p.x); float sm=p.y-.62*cos(2.*th)*sqrt(max(0.,1.-p.y*p.y))*.95;
@@ -524,7 +548,10 @@
       vec3 refl=reflect(normalize(vW-uCam),N);
       vec2 bank=abs(vec2(abs(refl.x)-.62,refl.y-.64));
       float strip=(1.-smoothstep(.08,.18,bank.x))*(1.-smoothstep(.015,.085,bank.y));
-      em+=vec3(.48,.6,.82)*strip;
+      em+=vec3(.9,1.,1.15)*strip;
+      if(uEco<.5){ float hz=refl.y; vec3 env=mix(vec3(.03,.07,.015),vec3(.02,.025,.06),smoothstep(-.05,.02,hz)); // turf below, stands around, sky above
+        float bowl=smoothstep(0.,.04,hz)*(1.-smoothstep(.2,.3,hz)); env+=bowl*uTA*.12*(.5+vn(vec2(atan(refl.x,refl.z)*22.,hz*60.)));
+        env+=uHorizon*.4*exp(-abs(hz-.3)*9.); em+=env*(.35+1.4*pow(1.-max(dot(N,normalize(uCam-vW)),0.),4.)); }
     }
     else if(uMode==14){
       float panel=abs(fract(vU.x*6.)-.5);
@@ -561,7 +588,7 @@
       if(k>.01){ float h0=foldH(vU), hx=foldH(vU+ux)-h0, hy=foldH(vU+uy)-h0;
         vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1);
         vec3 g=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-7); float gl=length(g); g/=1.+gl*.8; // steep creases level off, so cloth never turns to crumpled foil
-        N=normalize(N-g*.3*k); foldAO=mix(1.,.8+.27*h0,k); } }
+        N=normalize(N-g*.22*k); foldAO=mix(1.,.82+.25*h0,k); } }
     base*=foldAO;
     if(uSurf>=1){ // far-off players: a touch more contrast and colour, so a grey road uniform doesn't melt into the clay
       float farP=smoothstep(110.,260.,length(vW-uCam)); float l=dot(base,vec3(.299,.587,.114));
@@ -620,9 +647,19 @@
       c+=uL1C*pow(max(dot(N,H1),0.),110.)*.32*sw*sh + uL2C*pow(max(dot(N,H2),0.),70.)*.18*sw;
       float rim=pow(1.-max(dot(N,Vd),0.),3.)*max(dot(N,-uL2D)*.5+.5,0.);                                      // a cool edge from the far towers
       c+=vec3(.5,.6,.85)*rim*.16; }
+    if(uMode==1){ // turf shines toward the lights at a low angle, brighter on the stripes that lie away from you
+      float graze=pow(1.-clamp(Vd.y,0.,1.),4.), toL=0.; vec3 fl=normalize(vec3(-Vd.x,0.,-Vd.z)); toL=.55+.45*dot(fl,normalize(vec3(uL2D.x,0.,uL2D.z))*-1.);
+      c+=(1.-gDirt)*graze*(.25+.75*gFlip)*vec3(.055,.085,.03)*(.6+toL)*mix(.35,1.,sh);
+      c+=gDirt*graze*vec3(.05,.03,.02)*sh; }
     if(uMode==1){ float near=1.-smoothstep(60.,170.,length(vW.xz-vec2(0.,-55.)));
       if(near>0.){ float t=towerShadow(normalize(vec3(.55,.74,.4)))+towerShadow(normalize(vec3(-.62,.7,-.36)))+towerShadow(normalize(vec3(.64,.68,-.37)));
         c*=1.-.17*t*near; } }
+    if(uSurf>=1){ // the far light banks: a bright, crisp edge that lifts every player off the background
+      float e3=pow(1.-clamp(dot(N,Vd),0.,1.),uSurf==3?3.6:2.8); vec3 bl=normalize(vec3(-Vd.x*.75+.35,.62,-Vd.z*.75));
+      c+=vec3(.78,.88,1.15)*e3*pow(max(dot(N,bl),0.),1.3)*(uSurf==1?.42:.34);
+      c*=mix(.84,1.,smoothstep(0.,3.2,vW.y)); // legs fall off a little, and pick up warm light from the clay
+      c+=base*vec3(.16,.065,.028)*max(-N.y*.6+.4,0.)*exp(-vW.y*.45); }
+    c+=base*uFx.rgb*(.45+.55*max(N.y,0.)+.5*max(dot(N,normalize(vec3(0.,.35,-1.))),0.))*(uMode==1?.55+.75*gFlip*(1.-gDirt):1.); // firework light: strongest on whatever faces the outfield sky
     float dist=length(vW-uCam); float fg=1.-exp(-pow(dist*uFogD,1.6));
     c=mix(c,uFog,fg);
     o=vec4(c*uOut,uMode==11?alpha:dc()); // the net blends by its alpha; everything else stores its distance there
@@ -639,38 +676,95 @@
   precision mediump float; in vec4 vC; uniform float uOut; out vec4 o;
   void main(){ vec2 c=gl_PointCoord*2.-1.; float d=dot(c,c); if(d>1.)discard;
     if(vC.a<0.){ float k=-vC.a*(1.-d)*(1.-d); o=vec4(vC.rgb*k*uOut,k); return; } // a negative alpha is dust: it hides what's behind it
-    float a=exp(-d*3.5); o=vec4(vC.rgb*vC.a*a*uOut,0.); }`;
+    float a=exp(-d*3.5)*(1.-d*d), k=exp(-d*14.); o=vec4((vC.rgb*a+vec3(max(vC.r,max(vC.g,vC.b)))*k*.55)*vC.a*uOut,0.); }`;
   const VS_FS = `#version 300 es
   out vec2 vU; void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); vU=p; gl_Position=vec4(p*2.-1.,0.,1.); }`;
+  // glow, the way modern games do it: the bright parts shrink through a chain of ever smaller pictures and are added back
+  // on the way up, so a lamp has a tight core, a soft halo and a faint wide veil, all perfectly round
   const FS_BRIGHT = `#version 300 es
-  precision highp float; in vec2 vU; uniform sampler2D uT; uniform float uTh, uIn; out vec4 o;
-  void main(){ vec3 c=texture(uT,vU).rgb*uIn; float l=dot(c,vec3(.2126,.7152,.0722)); o=vec4(c*smoothstep(uTh,uTh+1.2,l),1.); }`;
-  const FS_BLUR = `#version 300 es
+  precision highp float; in vec2 vU; uniform sampler2D uT; uniform float uTh, uIn; uniform vec2 uD; out vec4 o;
+  vec3 t(vec2 k){ vec3 c=min(texture(uT,vU+k*uD).rgb*uIn,vec3(24.)); float l=dot(c,vec3(.2126,.7152,.0722)); return c*smoothstep(uTh,uTh+1.6,l)/(1.+l*.12); }
+  void main(){ o=vec4((t(vec2(-1.,-1.))+t(vec2(1.,-1.))+t(vec2(-1.,1.))+t(vec2(1.,1.)))*.25,1.); }`;
+  const FS_DOWN = `#version 300 es
   precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uD; out vec4 o;
-  void main(){ vec3 c=texture(uT,vU).rgb*.2270;
-    c+=(texture(uT,vU+uD*1.3846).rgb+texture(uT,vU-uD*1.3846).rgb)*.3162;
-    c+=(texture(uT,vU+uD*3.2308).rgb+texture(uT,vU-uD*3.2308).rgb)*.0703; o=vec4(c,1.); }`;
-  const FS_COMP = `#version 300 es
-  precision highp float; in vec2 vU; uniform sampler2D uT, uB1, uB2; uniform float uIn, uExp, uFlash, uBars, uTime, uSat, uFade, uDof, uFocus; uniform vec2 uRes; out vec4 o;
-  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-  vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+  void main(){ vec3 c=texture(uT,vU).rgb*.5;
+    c+=(texture(uT,vU+uD*vec2(-1.,-1.)).rgb+texture(uT,vU+uD*vec2(1.,-1.)).rgb+texture(uT,vU+uD*vec2(-1.,1.)).rgb+texture(uT,vU+uD).rgb)*.125; o=vec4(c,1.); }`;
+  const FS_UP = `#version 300 es
+  precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uD; uniform float uK; out vec4 o;
+  void main(){ vec3 c=(texture(uT,vU+uD*vec2(-1.,0.)).rgb+texture(uT,vU+uD*vec2(1.,0.)).rgb+texture(uT,vU+uD*vec2(0.,-1.)).rgb+texture(uT,vU+uD*vec2(0.,1.)).rgb)*.1667
+      +(texture(uT,vU+uD*vec2(-.5,-.5)).rgb+texture(uT,vU+uD*vec2(.5,-.5)).rgb+texture(uT,vU+uD*vec2(-.5,.5)).rgb+texture(uT,vU+uD*vec2(.5,.5)).rgb)*.0833; o=vec4(c*uK,1.); }`;
+  // contact shading: where surfaces meet (feet on dirt, arm on chest, seat on step) less light gets in
+  const FS_AO = `#version 300 es
+  precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uRes; uniform vec4 uRay; out vec4 o;
+  uniform vec3 uEye, uRt, uUpv, uFw, uTow[6], uAirC, uTA, uTB; uniform float uTime, uShow; uniform int uNT;
+  float h(float x){return fract(sin(x*12.9898+234.7)*43758.5453);}
+  float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h(i),h(i+1.),f); }
+  vec3 at(vec2 u){ float a=min(textureLod(uT,u,0.).a,.9995), d=60.*a/(1.-a); return normalize(vec3((u*2.-1.+uRay.zw)*uRay.xy,-1.))*d; }
+  vec3 airAt(float a0){ vec3 air=vec3(0.);
+    // the night air itself: light scattering off haze between the camera and whatever is behind (exact for a point lamp), and in
+    // it the shafts from each bank. Things in front of a tower hide its glow, because the light is added up only as far as they are
+      vec3 rd=normalize(uFw+uRt*(vU.x*2.-1.+uRay.z)*uRay.x+uUpv*(vU.y*2.-1.+uRay.w)*uRay.y);
+      float far=a0>.998?1500.:min(60.*a0/(1.-a0),1500.);
+      for(int i=0;i<6;i++){ if(i>=uNT) break;
+        vec3 q=uEye-uTow[i]; float b=dot(rd,q), s=1./sqrt(max(dot(q,q)-b*b,90.)), g=s*(atan((far+b)*s)-atan(b*s));
+        vec3 np=q-rd*b; float down=clamp(-np.y*s,0.,1.); // where the ray passes the lamp: beams fall toward the field, not up into the sky
+        float an=atan(dot(np,uRt),-dot(np,uUpv)); float ray=n1(an*9.+float(i)*7.+uTime*.05)*.6+n1(an*23.-uTime*.08)*.4;
+        air+=uAirC*g*(s/(s+.014))*(.3+down*(.2+1.5*ray*ray));
+      }
+      if(uShow>.01) for(int i=0;i<7;i++){ // a home run: searchlights in the club's colours swing up from behind the outfield
+        float f=float(i)-3., t=uTime*.9+float(i)*1.7; vec3 w=uEye-vec3(f*95.,70.,-560.+abs(f)*34.), bd=normalize(vec3(-f*.10+.42*sin(t),1.,.12*sin(t*.7)));
+        float k=dot(rd,bd), dd=dot(rd,w), ee=dot(bd,w), den=max(1.-k*k,.004), tr=(k*ee-dd)/den, tb=(ee-k*dd)/den;
+        if(tb>0.&&tr>0.&&tr<far){ float rad=5.+tb*.055, ds=length(w+rd*tr-bd*tb), e=ds/rad;
+          air+=mix(uTA,uTB,mod(float(i),2.))*uShow*(exp(-e*e)*.34+exp(-e*e*9.)*.3)/(1.+tb*.0032); } }
+    return air; }
   void main(){
-    vec4 s0=texture(uT,vU); vec3 c=s0.rgb*uIn;
+    float a0=textureLod(uT,vU,0.).a; vec3 air=airAt(a0); if(a0>.86){ o=vec4(air,1.); return; } // beyond about 370 ft corners have nothing to gain
+    vec2 px=1./uRes; vec3 p=at(vU); float d=length(p);
+    vec3 r=at(vU+vec2(px.x,0.))-p, l=p-at(vU-vec2(px.x,0.)), u=at(vU+vec2(0.,px.y))-p, b=p-at(vU-vec2(0.,px.y));
+    vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l, abs(u.z)<abs(b.z)?u:b));
+    float R=clamp(d*.045,.55,7.), bias=.02+d*d*.000022, sr=R/(d*uRay.y*2.); // how big that is on screen
+    float rot=6.28318*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))), occ=0.;
+    for(int i=0;i<9;i++){ float f=(float(i)+.5)/9., t=float(i)*2.39996+rot; vec2 k=vec2(cos(t),sin(t))*sqrt(f)*sr; k.x*=uRes.y/uRes.x;
+      vec3 v=at(vU+k)-p; float vv=dot(v,v); occ+=max(dot(v,n)-bias,0.)/(vv+.12*R*R)*smoothstep(R*R*2.6,R*R*.5,vv); }
+    o=vec4(air,mix(clamp(1.-occ*R*.17,0.,1.),1.,smoothstep(.72,.86,a0))); }`;
+  const FS_SOFT = `#version 300 es
+  precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uD; out vec4 o;
+  void main(){ vec4 s=texture(uT,vU+uD*vec2(-.9,.45))+texture(uT,vU+uD*vec2(.45,.9))+texture(uT,vU+uD*vec2(.9,-.45))+texture(uT,vU+uD*vec2(-.45,-.9)); o=s*.25; }`;
+  const FS_COMP = `#version 300 es
+  precision highp float; in vec2 vU; uniform sampler2D uT, uB1, uAO; uniform float uIn, uExp, uFlash, uBars, uTime, uSat, uFade, uDof, uFocus, uAir, uShow; uniform vec2 uRes; out vec4 o;
+  uniform vec3 uEye, uRt, uUpv, uFw, uTow[6], uAirC, uTA, uTB; uniform vec4 uRay; uniform int uNT;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  // a filmic curve that keeps strong colours strong: bright reds and blues roll off without turning to white paste
+  vec3 film(vec3 x){ vec3 a=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
+    float l=max(x.r,max(x.g,x.b)), m=clamp((l*(2.51*l+.03))/(l*(2.43*l+.59)+.14),0.,1.); return mix(a,x/max(l,1e-4)*m,.35*(1.-smoothstep(1.2,5.,l))); }
+  void main(){
+    vec4 s0=texture(uT,vU), near_=texture(uAO,vU); vec3 c=s0.rgb*uIn;
     if(uDof>.01){ // focus blur: only what lies behind the focus distance softens, and sharp things in front never smear onto it
       float coc=uDof*clamp((s0.a-uFocus)/.22,0.,1.);
       if(coc>.02){ float r=coc*7.*uRes.y/900.; vec3 acc=c; float wsum=1.; float rot=h(vU*uRes)*6.283;
         for(int i=0;i<10;i++){ float fi=float(i), a=fi*2.39996+rot, rr=r*sqrt((fi+.5)/10.); vec2 uv=vU+vec2(cos(a),sin(a))*rr/uRes;
           vec4 t=texture(uT,uv); float w=step(uFocus,t.a); acc+=t.rgb*uIn*w; wsum+=w; }
         c=acc/wsum; } }
-    c+=texture(uB1,vU).rgb*.55+texture(uB2,vU).rgb*.75;
-    // Preserve warm highlights while cooling the shadows in the seating bowl.
-    float shade=1.-smoothstep(.015,.32,dot(c,vec3(.2126,.7152,.0722)));
-    c*=mix(vec3(.99,1.,1.025),vec3(.76,.88,1.07),shade);
-    c=aces(c*uExp);
-    float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uSat);
+    else { vec2 k=1./uRes; vec3 q=(texture(uT,vU+vec2(k.x,0.)).rgb+texture(uT,vU-vec2(k.x,0.)).rgb+texture(uT,vU+vec2(0.,k.y)).rgb+texture(uT,vU-vec2(0.,k.y)).rgb)*.25*uIn;
+      vec3 e=(c-q)*.45; c=max(c+clamp(e,-.12*c-.004,.12*c+.004),0.); } // a light crispening, capped so edges never ring
+    float lum=dot(c,vec3(.2126,.7152,.0722));
+    float ao=near_.a; c*=mix(mix(vec3(ao),vec3(1.),vec3(.12,.06,.0)),vec3(1.),smoothstep(1.4,3.2,lum));
+    c*=1.-uShow*(1.-smoothstep(.7,1.6,lum))*(s0.a>.95?.5:.16); // house lights down for a home run show
+    c+=near_.rgb+texture(uB1,vU).rgb;
+    if(uAir>0.) for(int i=0;i<6;i++){ if(i>=uNT) break; // the fine blue streak a broadcast lens draws through a bank of lights, only while the bank itself is in view
+      vec3 q=uTow[i]-uEye; float z=dot(q,uFw); if(z<1.) continue;
+      vec2 p=(vec2(dot(q,uRt),dot(q,uUpv))/(z*uRay.xy)-uRay.zw+1.)*.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.) continue;
+      float on=smoothstep(.8,2.5,dot(texture(uB1,p).rgb,vec3(.333))); vec2 e=abs(vU-p)*vec2(uRes.x/uRes.y,1.);
+      c+=on*(vec3(.22,.36,.8)*exp(-e.y*260.)*exp(-e.x*3.4)*.55+vec3(.5,.55,.7)*exp(-e.y*700.)*exp(-e.x*6.)*.5); }
+    c*=uExp;
+    // grade: cool, deep shadows against warm, bright light
+    lum=dot(c,vec3(.2126,.7152,.0722)); c*=mix(vec3(.80,.94,1.16),vec3(1.035,1.,.965),smoothstep(.0,.42,lum));
+    c=film(c);
     c=pow(c,vec3(1./2.2));
-    vec2 d=vU-.5; c*=1.-dot(d,d)*.55;
-    c+=(h(vU*uRes+fract(uTime)*91.)-.5)*.013;
+    c=mix(c,c*c*(3.-2.*c),.34); // contrast
+    float l=dot(c,vec3(.2126,.7152,.0722)), sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); c=max(mix(vec3(l),c,uSat+.13*(1.-sat)),0.); // muted colours gain most, strong ones stay put
+    vec2 d=vU-.5; c*=1.-dot(d,d)*.62;
+    c+=(h(vU*uRes+fract(uTime)*91.)-.5)*.011;
     c=mix(c,vec3(1.),uFlash);
     c*=1.-uFade;
     float bar=uBars*.11; if(vU.y<bar||vU.y>1.-bar) c=vec3(0.);
@@ -697,7 +791,8 @@
     this.depth = compile(gl, VS_DEPTH, FS_DEPTH);
     this.pts = compile(gl, VS_PTS, FS_PTS);
     this.bright = compile(gl, VS_FS, FS_BRIGHT);
-    this.blur = compile(gl, VS_FS, FS_BLUR);
+    this.down = compile(gl, VS_FS, FS_DOWN); this.up = compile(gl, VS_FS, FS_UP);
+    this.aoP = compile(gl, VS_FS, FS_AO); this.soft = compile(gl, VS_FS, FS_SOFT);
     this.comp = compile(gl, VS_FS, FS_COMP);
     this.fsVao = gl.createVertexArray();
     this.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0);
@@ -786,7 +881,7 @@
     this.W = W; this.H = H; this.cv.width = W; this.cv.height = H;
     const fmt = this.hdr ? gl.RGBA16F : gl.RGBA8;
     // drop old targets
-    for (const k of ["msFb", "sceneT", "b1a", "b1b", "b2a", "b2b"]) if (this[k]) { if (this[k].t) gl.deleteTexture(this[k].t); if (this[k].fb) gl.deleteFramebuffer(this[k].fb); }
+    for (const k of [this.sceneT, this.ao1, this.ao2, ...(this.glow || [])]) if (k) { gl.deleteTexture(k.t); gl.deleteFramebuffer(k.fb); }
     if (this.msColor) { gl.deleteRenderbuffer(this.msColor); gl.deleteRenderbuffer(this.msDepth); gl.deleteFramebuffer(this.msFb); }
     this.msFb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.msFb);
     this.msColor = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, this.msColor);
@@ -796,9 +891,9 @@
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, this.samples, gl.DEPTH_COMPONENT24, W, H);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.msDepth);
     this.sceneT = colorTarget(gl, W, H, fmt);
-    const w2 = Math.max(1, W >> 1), h2 = Math.max(1, H >> 1), w4 = Math.max(1, W >> 3), h4 = Math.max(1, H >> 3);
-    this.b1a = colorTarget(gl, w2, h2, fmt); this.b1b = colorTarget(gl, w2, h2, fmt);
-    this.b2a = colorTarget(gl, w4, h4, fmt); this.b2b = colorTarget(gl, w4, h4, fmt);
+    const at = (k) => [Math.max(2, W >> k), Math.max(2, H >> k)], small = this.hdr ? gl.R11F_G11F_B10F : gl.RGBA8;
+    this.glow = []; for (let k = 1; k <= 6 && (H >> k) > 6; k++) this.glow.push(colorTarget(gl, ...at(k), small));
+    this.ao1 = colorTarget(gl, ...at(1), fmt); this.ao2 = colorTarget(gl, ...at(1), fmt);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   };
 
@@ -840,7 +935,7 @@
     gl.uniform3fv(p.u("uHorizon"), L.horizon); gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]);
     gl.uniform1f(p.u("uWeather"),.5+.5*Math.sin(S.time*.033+L.horizon[0]*17));
-    gl.uniform1f(p.u("uEco"),S.eco?1:0);
+    gl.uniform1f(p.u("uEco"),S.eco?1:0); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
     gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
@@ -894,18 +989,27 @@
       gl.useProgram(prog); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(prog.u("uT"), 0);
       if (set) set(prog); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const inv = 1 / this.out;
-    pass(this.bright, this.b1a, this.sceneT.t, (q) => { gl.uniform1f(q.u("uTh"), 1.7); gl.uniform1f(q.u("uIn"), inv); }); // only lamps, boards and flashes glow: lit uniforms keep their shading
-    pass(this.blur, this.b1b, this.b1a.t, (q) => gl.uniform2f(q.u("uD"), 1 / this.b1a.w, 0));
-    pass(this.blur, this.b1a, this.b1b.t, (q) => gl.uniform2f(q.u("uD"), 0, 1 / this.b1a.h));
-    pass(this.blur, this.b2a, this.b1a.t, (q) => gl.uniform2f(q.u("uD"), 1 / this.b2a.w, 0));
-    pass(this.blur, this.b2b, this.b2a.t, (q) => gl.uniform2f(q.u("uD"), 0, 1 / this.b2a.h));
-    pass(this.blur, this.b2a, this.b2b.t, (q) => gl.uniform2f(q.u("uD"), 2 / this.b2a.w, 0));
-    pass(this.blur, this.b2b, this.b2a.t, (q) => gl.uniform2f(q.u("uD"), 0, 2 / this.b2a.h));
-    const P = this.post;
+    const inv = 1 / this.out, G = this.glow, px = (q, t, k) => gl.uniform2f(q.u("uD"), (k || 1) / t.w, (k || 1) / t.h);
+    pass(this.bright, G[0], this.sceneT.t, (q) => { gl.uniform1f(q.u("uTh"), 1.7); gl.uniform1f(q.u("uIn"), inv); gl.uniform2f(q.u("uD"), 0.5 / W, 0.5 / H); }); // only lamps, boards and flashes glow: lit uniforms keep their shading
+    for (let k = 1; k < G.length; k++) pass(this.down, G[k], G[k - 1].t, (q) => px(q, G[k - 1]));
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    for (let k = G.length - 1; k > 0; k--) pass(this.up, G[k - 1], G[k].t, (q) => { px(q, G[k]); gl.uniform1f(q.u("uK"), 0.72); });
+    gl.disable(gl.BLEND);
+    // 6. contact shading, from the distances kept beside the picture (skipped in battery saver)
+    const ty = Math.tan((S.cam.fov * Math.PI) / 360), sh = S.cam.shift || [0, 0], ray = (q) => gl.uniform4f(q.u("uRay"), (ty * W) / H, ty, -sh[0], -sh[1]);
+    const deep = this.hdr && !S.eco;
+    const P = this.post, tw = (S.towers || []).slice(0, 6), fw = V.norm(V.sub(S.cam.at, S.cam.eye)), rt = V.norm(V.cross(fw, up)), uv = V.cross(rt, fw);
+    const lamps = (q) => { gl.uniform3fv(q.u("uEye"), S.cam.eye); gl.uniform3fv(q.u("uRt"), rt); gl.uniform3fv(q.u("uUpv"), uv); gl.uniform3fv(q.u("uFw"), fw); ray(q);
+      gl.uniform1i(q.u("uNT"), tw.length); if (tw.length) gl.uniform3fv(q.u("uTow"), tw.flat()); gl.uniform1f(q.u("uTime"), S.time); gl.uniform1f(q.u("uShow"), S.show || 0); };
+    if (deep) {
+      pass(this.aoP, this.ao1, this.sceneT.t, (q) => { gl.uniform2f(q.u("uRes"), this.ao1.w, this.ao1.h); lamps(q);
+        gl.uniform3fv(q.u("uAirC"), L.air || [1.75, 1.72, 1.7]); gl.uniform3fv(q.u("uTA"), S.showA || S.teamA); gl.uniform3fv(q.u("uTB"), S.showB || S.teamB); });
+      pass(this.soft, this.ao2, this.ao1.t, (q) => px(q, this.ao1));
+    } else { gl.bindFramebuffer(gl.FRAMEBUFFER, this.ao2.fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
     pass(this.comp, null, this.sceneT.t, (q) => {
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.b1a.t); gl.uniform1i(q.u("uB1"), 1);
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.b2b.t); gl.uniform1i(q.u("uB2"), 2);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G[0].t); gl.uniform1i(q.u("uB1"), 1);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.ao2.t); gl.uniform1i(q.u("uAO"), 3);
+      lamps(q); gl.uniform1f(q.u("uAir"), deep ? 1 : 0);
       gl.uniform1f(q.u("uIn"), inv); gl.uniform1f(q.u("uExp"), P.exp); gl.uniform1f(q.u("uFlash"), P.flash); gl.uniform1f(q.u("uBars"), P.bars);
       gl.uniform1f(q.u("uDof"), P.dof || 0); gl.uniform1f(q.u("uFocus"), (P.focus || 400) / ((P.focus || 400) + 60));
       gl.uniform1f(q.u("uTime"), S.time); gl.uniform1f(q.u("uSat"), P.sat); gl.uniform1f(q.u("uFade"), P.fade); gl.uniform2f(q.u("uRes"), W, H);
