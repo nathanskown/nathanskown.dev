@@ -90,7 +90,7 @@
   // rows and columns bunched up where the detail is
   const spread = (n, lo, hi, dens) => { const N = 2000, c = [0]; for (let i = 0; i < N; i++) c.push(c[i] + dens(lo + ((hi - lo) * (i + 0.5)) / N)); const out = []; let k = 0; for (let j = 0; j <= n; j++) { const want = (j / n) * c[N]; while (k < N && c[k + 1] < want) k++; out.push(lo + ((hi - lo) * Math.min(N, k + (want - c[k]) / ((c[k + 1] - c[k]) || 1))) / N); } out[0] = lo; out[n] = hi; return out; };
   function headGeo(rows = 132, cols = 104, expr) {
-    const e = Object.assign({ smile: 0, open: 0 }, expr), fine = rows > 60;
+    const e = Object.assign({ smile: 0.14, open: 0 }, expr), fine = rows > 60;
     const T = spread(rows, -Math.PI / 2, Math.PI / 2, (t) => { const y = Math.sin(t); return 1 + (fine ? 2.4 * hump(y, -0.1, 0.42) + 7 * hump(y, MOUTH, 0.05) + 3 * hump(y, -0.24, 0.07) : 0.6 * hump(y, -0.1, 0.5)); });
     const F = spread(cols, -Math.PI, Math.PI, (a) => 1 + (fine ? 2.6 : 1.2) * hump(a, 0, 0.85));
     const g = grid(cols, rows, (u, v) => {
@@ -101,8 +101,8 @@
     });
     if (!e.open || !fine) return g;
     // teeth: a curved strip behind each lip. Their paint is the white corner of the face texture
-    const teeth = (y0, y1, zz, c) => grid(24, 3, (u, v) => { const k = (u * 2 - 1) * 0.17, y = y0 + (y1 - y0) * v, gap = Math.abs(((u * 8) % 1) - 0.5) > 0.44 ? 0.72 : 1; return [k * 1.05, y + 0.05 * e.smile * (k / 0.2) ** 2, zz - 2.2 * k * k, c * gap, 0.012, 0.988]; });
-    return join([g, teeth(-0.462, -0.405, 0.985, 1), teeth(-0.53 - 0.03 * e.open, -0.492 - 0.03 * e.open, 0.965, 0.7)]);
+    const teeth = (y0, y1, zz, c) => grid(24, 3, (u, v) => { const k = (u * 2 - 1) * 0.155, y = y0 + (y1 - y0) * v, gap = Math.abs(((u * 8) % 1) - 0.5) > 0.44 ? 0.72 : 1; return [k * 1.05, y + 0.05 * e.smile * (k / 0.2) ** 2, zz - 2.2 * k * k, c * gap, 0.012, 0.988]; });
+    return join([g, teeth(-0.45, -0.395, 0.9, 1), teeth(-0.52 - 0.03 * e.open, -0.482 - 0.03 * e.open, 0.87, 0.7)]);
   }
 
   /* ---------- hair, ears, neck ---------- */

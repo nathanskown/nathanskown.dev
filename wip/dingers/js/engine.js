@@ -332,7 +332,7 @@
       if(uEco<.5) grain.x+=.32*sin(q.y*.49+uTime*1.6+n2*3.);
       float blade=vn(grain);
       grass*=1.+detail*.23*(blade-.5)*(1.-gBlade);
-      float furrow=sin(29.*r+1.8*n2)*.045;
+      float furrow=sin(29.*r+5.*n2+3.*n4)*.05*(1.-smoothstep(.02,.055,fq)); // gone before the lines get finer than the picture can hold
       clay*=1.+detail*(furrow*(1.-wear)+.22*(blade-.5));
       if(r<7. || length(vec2(abs(q.x)-63.6,q.y-63.6))<5. || length(q-vec2(0.,127.3))<6.){
         vec2 studs=fract(q*vec2(4.,3.))-.5;
@@ -533,7 +533,7 @@
         // expression: uP.z draws the brows down and in (below 0 lifts them), uP.x below 0 turns the mouth down
         float x=abs(fd.x);
         fd.y+=uP.z*(1.-smoothstep(.02,.15,abs(fd.y-.2)))*smoothstep(.0,.06,x)*(1.-smoothstep(.5,.75,x))*(.022+.05*(1.-smoothstep(.05,.4,x)));
-        fd.y-=min(uP.x,0.)*(1.-smoothstep(.04,.17,abs(fd.y+.43)))*(1.-smoothstep(.2,.4,x))*(.09*smoothstep(.04,.26,x)-.015);
+        fd.y-=min(uP.x,0.)*(1.-smoothstep(.04,.17,abs(fd.y+.43)))*(1.-smoothstep(.2,.4,x))*(.055*smoothstep(.02,.26,x)-.01);
         float q=length(fd); uv=q>1e-4?.5+fd/q*asin(min(q,1.))/1.6*.5*(r>.98?r/.98:1.):uv; if(r>.95) uv=vU;
       }
       vec4 t=texture(uTex,uv); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard;

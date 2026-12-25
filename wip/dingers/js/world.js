@@ -1804,7 +1804,7 @@
   // the same head, smiling a little or shouting for joy: eight steps between the two, each made the first time it is needed
   SP.joyHead = function (k) {
     const n = Math.round(clamp(k, 0, 1) * 8); if (!n) return this.m.head;
-    const all = this.m.joy || (this.m.joy = []), v = n / 8; return all[n] || (all[n] = this.r.mesh(headGeo(132, 104, { smile: v, open: sm((v - 0.3) / 0.7) })));
+    const all = this.m.joy || (this.m.joy = []), v = n / 8; return all[n] || (all[n] = this.r.mesh(headGeo(132, 104, { smile: 0.14 + 0.86 * v, open: sm((v - 0.3) / 0.7) })));
   };
   SP.placeRunners = function (on) {
     this.runPlan = null; this.runKey = null;
@@ -2419,6 +2419,7 @@
         const pz = S.worldTarget(ab).z;
         // a fair ball: the batter finishes his swing, drops the bat and runs it out
         let fb = st.trot ? { bk: "HR", reach: true } : st.bb && !st.bb.foul && st.bb.bk && !st.bb.stay ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true, playTime:st.walk.playTime } : null;
+        if (this.inReplay && st.resultHit && !st.slow && st.replay == null && !st.trot) this.bRun = null; // out of a replay: forget the replay's half-run, the real one is over
         if(st.resultHit && !this.bRun && !fb) {
           fb=st.resultHit;
           const d=fb.hr ? 360 : Number(fb.bk[0])*90;
@@ -2436,7 +2437,7 @@
         }
         this.welcome(!!st.trot && st.trot.leg === 3 && !st.reducedMotion, st);
         if (st.swing == null) this.mendBat();
-        if (fb && !this.bRun) this.bRun = { age: 0, d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
+        if (fb && !this.bRun) this.bRun = { age: st.mode === "result" || fb.playTime > 1 ? 1 : 0, /* back from a replay the run is already under way: no beat of an empty bag */ d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
         if (st.trot && (!this.bRun || this.bRun.leg !== st.trot.leg)) { // each cut picks him up already running
           const d = this.trotLegs[st.trot.leg].from, q = d - 0.2;
           this.bRun = { leg: st.trot.leg, age: 1, d, ph: d / 3, vk: 0.6, yaw: null, dropped: st.trot.leg > 0, at: q <= 90 ? [63.6 * q / 90, 63.6 * q / 90] : along(1, q - 90) };
