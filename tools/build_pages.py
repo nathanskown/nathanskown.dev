@@ -199,6 +199,8 @@ def build_page(path, cfg, props, title, section="", route=""):
         scripts += '<script src="/assets/market-skyline.js"></script>\n'
     if section == "sports" and route == "scores":
         scripts += '<script src="/assets/sports-orbit.js"></script>\n'
+    if section == "finance" and route in ("", "overview", "quote", "ir", "ownership"):
+        scripts += '<script src="/assets/ticker-box.js"></script>\n'
     # Interactive extras, Light and Dark only (assets/page-extra.js runs them after the page draws)
     extra = {
         ("finance", "overview"): ["desk"], ("finance", "ir"): ["share-graphic", "ownership-explorer"], ("finance", "quote"): ["share-graphic", "chart-explorer", "annotations"],

@@ -140,3 +140,48 @@ html.modern .show.preparing>:is(page-art,.bill,.cert,.flags){background:repeatin
  html.modern:not(.motion-off) .show.prepared>:is(page-art,.bill,.cert,.flags){animation:art-ready .32s ease-out}
  @keyframes art-ready{from{opacity:0}to{opacity:1}}
 }
+
+/* First screen (Dec 2026): the job comes first, the picture keeps it company. */
+html.modern body .land section.land-hero{height:clamp(250px,34svh,330px)}
+html.modern body .land section.land-hero #land-title{font-size:clamp(64px,8.4vw,128px)!important}
+html.modern .land-word p{margin-top:14px!important}
+html.modern body .land section.land-field .land-word{padding-top:clamp(28px,5vh,52px)}
+html.modern .land-field sports-orbit{width:min(52vw,720px);right:max(0px,calc(50vw - 680px));top:2%;height:96%}
+html.modern body .land section.land-levels{margin:0 auto;box-sizing:border-box;max-width:1320px;padding:18px 4% 16px}
+html.modern body .land .land-levels h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.modern #levels{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 28px;min-height:76px}
+html.modern #levels a{display:grid;align-content:center;gap:2px;min-height:44px;padding:4px 0}
+html.modern #levels span{font-size:var(--fs);color:var(--sub)}
+html.modern #levels b{font:640 var(--fs-h2)/var(--lh-tight) var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html.modern #levels i{font:600 var(--fs)/var(--lh-snug) var(--sans);color:var(--sub);font-variant-numeric:tabular-nums}
+html.modern #levels i.up{color:var(--positive)}html.modern #levels i.down{color:var(--negative)}
+html.modern #levels a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+html.modern #levelsNote{font-size:var(--fs-sm);color:var(--sub);margin-top:6px!important;min-height:1.5em}
+html.modern body .land section.land-games{box-sizing:border-box;max-width:1320px;margin:0 auto;padding:16px 4% 18px}
+html.modern .gm-top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
+html.modern body .land .gm-top h2{font:630 var(--fs-h2)/var(--lh-tight) var(--sans);letter-spacing:-.03em}
+html.modern .gm-top a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--accent)}
+html.modern #games{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;min-height:204px;align-content:start}
+html.modern #games a{display:grid;gap:2px;align-content:center;min-height:101px;box-sizing:border-box;padding:10px 0;border-top:1px solid var(--edge)}
+html.modern #games small{font-size:var(--fs-sm);color:var(--sub)}
+html.modern #games small.live{color:var(--accent);font-weight:650}
+html.modern #games a>span{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-lg)}
+html.modern #games b{font-weight:550;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.modern #games i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums}
+html.modern #games .won :is(b,i){font-weight:700;color:var(--ink)}
+html.modern #games a:hover b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){html.modern #games{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+ html.modern body .land section.land-hero{height:168px}
+ html.modern body .land section.land-hero #land-title{font-size:clamp(50px,15vw,68px)!important}
+ html.modern body .land section.land-field .land-word{padding:18px 20px 0}
+ html.modern body .land .land-field .land-word p{max-width:19ch;margin-top:8px!important;font-size:16px}
+ html.modern .land-field sports-orbit{width:46%;right:0;top:10%;height:84%}
+ html.modern .land-field sports-orbit::part(pause){right:4px;bottom:0}
+ html.modern body .land section.land-levels{padding:12px 20px 10px}
+ html.modern #levels{grid-template-columns:1fr 1fr;gap:4px 20px;min-height:148px}
+ html.modern body .land section.land-games{padding:6px 20px 12px}
+ html.modern #games{grid-template-columns:1fr;min-height:356px}
+ html.modern #games a{min-height:89px;padding:8px 0}
+ html.modern #games a:nth-child(n+5){display:none}
+}

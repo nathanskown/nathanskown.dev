@@ -47,7 +47,8 @@ window.NSKN = (() => {
   const pages=[
     ['/','Home','main menu start'],
     ['/about/','About','story why built nathan'],
-    ['/career/','Career','resume cv experience work jobs'],
+    ['/career/','Career','experience work jobs'],
+    ['/career/resume/','Résumé','resume cv one page print pdf experience'],
     ['/career/#case','IR case study','example ownership shift management questions'],
     ['/career/#contact','Contact','email message get in touch'],
     ['/finance/','Markets','market pages'],

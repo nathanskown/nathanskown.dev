@@ -135,6 +135,39 @@
     }
   };
 
+  // Index levels and games come from the strip at the bottom of the page: one feed, shown in both places.
+  const el = (tag, cls, text) => {const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e;};
+  const levels = d => {
+    const rows = [['spx', 'S&P 500'], ['ixic', 'Nasdaq'], ['dji', 'Dow'], ['tnx', '10-year Treasury']].map(([id, name]) => [(d.tiles || []).find(t => t.id === id), name]).filter(([t]) => t && t.price != null);
+    if (!rows.length) {$('levelsNote').textContent = 'Index levels aren’t available right now.'; return;}
+    $('levels').replaceChildren(...rows.map(([t, name]) => {
+      const a = el('a'), rate = t.unit === '%', v = rate ? (t.chg == null ? null : Math.round(t.chg * 100)) : t.pct == null ? null : +t.pct.toFixed(2);
+      a.href = '/finance/overview/';
+      const move = v == null ? '' : v === 0 ? 'Unchanged' : (v > 0 ? '▲ +' : '▼ −') + (rate ? Math.abs(v) + ' bp' : Math.abs(v).toFixed(2) + '%');
+      a.append(el('span', '', name), el('b', '', t.price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + (rate ? '%' : '')), el('i', rate || !v ? '' : v > 0 ? 'up' : 'down', move));
+      return a;
+    }));
+    const at = rows[0][0].time;
+    $('levelsNote').textContent = (at ? when(typeof at === 'number' && at < 1e12 ? at * 1000 : at) + ' · ' : '') + 'Delayed about 15 minutes · Yahoo Finance';
+  };
+  if ($('levels')) {document.addEventListener('nskn-market', e => levels(e.detail)); if (window.NSKN_MARKET) levels(window.NSKN_MARKET);}
+  const games = list => {
+    // Followed teams, then live, upcoming, finals. The big leagues lead the college boards.
+    const state = {in: 0, pre: 1, post: 2}, big = e => /^(nfl|nba|mlb|nhl)$/.test(e.lg) ? 0 : 1;
+    const six = list.slice().sort((a, b) => b.mine - a.mine || state[a.state] - state[b.state] || big(a) - big(b) || (a.start < b.start ? -1 : 1)).slice(0, 6);
+    $('gm-h').textContent = six.some(e => e.state === 'in') ? 'Live now' : six.some(e => e.state === 'pre') ? 'Next up' : 'Latest scores';
+    if (!six.length) {$('games').replaceChildren(el('p', '', 'No games in the next day and a half.')); return;}
+    $('games').replaceChildren(...six.map(e => {
+      const a = el('a'), pre = e.state === 'pre';
+      a.href = e.url;
+      const state = pre ? (e.tbd ? when(e.start, false) + ' · Time TBD' : when(e.start)) : e.detail || 'Final';
+      a.append(el('small', e.state === 'in' ? 'live' : '', SD.LEAGUES[e.lg].short + ' · ' + state));
+      for (const t of [e.away, e.home]) {const row = el('span', e.done && t.winner ? 'won' : ''); row.append(el('b', '', (t.rank ? t.rank + ' ' : '') + (t.short || t.name)), el('i', '', pre ? t.record || '' : t.score)); a.append(row);}
+      return a;
+    }));
+  };
+  if ($('games')) document.addEventListener('nskn-scores', e => games(e.detail));
+
   // Each drawing loads as it comes near the screen. One that has no data leaves its page's link and text in place.
   const near = new IntersectionObserver(list => list.forEach(e => {
     if (!e.isIntersecting) return;

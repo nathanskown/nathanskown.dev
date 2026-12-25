@@ -775,6 +775,7 @@
           })
             .sort(function (a, b) { return (mine(b) - mine(a)) || (rank[a.state] - rank[b.state]) || (a.start < b.start ? -1 : 1); }).slice(0, 40);
           var live = all.some(function (e) { return e.state === 'in'; });
+          document.dispatchEvent(new CustomEvent('nskn-scores', { detail: all.map(function (e) { return Object.assign({}, e, { mine: mine(e), url: url(e.href) }); }) }));
           var item = function (e) {
             var A = e.away, H = e.home, pre = e.state === 'pre';
             var nm = function (t) { return (t.rank ? t.rank + ' ' : '') + esc(t.abbr || t.short); };

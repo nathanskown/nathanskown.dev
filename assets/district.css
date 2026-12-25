@@ -39,3 +39,28 @@ html.modern body .land .land-sky #skyNow{font-size:14px;opacity:.88;max-width:no
  #district small{font-size:12px}
  #district .motion{right:9px;bottom:17px}
 }
+
+/* First screen: look up a company, with the city beside it. */
+html.modern body .land section.land-sky{height:clamp(350px,46svh,430px);overflow:visible}
+html.modern .land-sky .land-word{z-index:30;left:max(4%,calc(50% - 607px));width:min(46%,560px);max-width:none;margin:0}
+#district small{display:none!important}
+html.modern body .land .land-sky #land-title{font-size:clamp(56px,6.6vw,104px)!important}
+html.modern body .land .land-sky .land-word p{margin-top:10px!important;max-width:44ch;font-size:clamp(16px,1.3vw,20px)}
+html.modern .land-sky .tkbox{margin-top:20px;pointer-events:auto}
+html.modern .land-sky .tk-row input,html.modern .land-sky .tk-list{--sheet:#fffefa;--ink:#1e1e26;--sub:#5a5a66;--edge:#8a8a94;--wash:#e6f0dc;--accent:#146244}
+html.modern .land-sky .tkbox button{background:var(--text);color:var(--mist)}
+html.modern .land-sky .tk-say{margin:8px 0 0!important}
+#district svg{width:46%}
+#district .readout{left:auto;right:76px;top:auto;bottom:14px;width:auto}
+#district .readout>div{text-align:right;order:-1}
+@media(max-width:780px){
+ html.modern body .land section.land-sky{height:372px}
+ html.modern .land-sky .land-word{top:16px;left:20px;width:calc(100% - 40px)}
+ html.modern body .land .land-sky #land-title{font-size:clamp(50px,15vw,68px)!important}
+ html.modern .land-sky .tkbox{margin-top:14px}
+ html.modern .land-sky .tkbox label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ html.modern body .land .land-sky .land-word .tk-say{font-size:14px}
+ #district svg{top:auto;bottom:2px;height:146px;width:62%;right:auto;left:-7%}
+ #district .readout{width:auto;right:62px;bottom:13px;max-width:44%}
+ #district small{display:none}
+}

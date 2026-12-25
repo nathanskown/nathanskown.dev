@@ -1547,7 +1547,7 @@ html.modern[data-home=dark][data-sky=dawn] :is(.dash-main market-skyline,.land-s
 html.modern[data-home=dark][data-sky=day] :is(.dash-main market-skyline,.land-sky){--sky1:#16384a;--sky2:#2c5a5e;--sun:#ffe08a;--halo:#5b7f6c}
 html.modern[data-home=dark][data-sky=dusk] :is(.dash-main market-skyline,.land-sky){--sky1:#251f45;--sky2:#7a443c;--sun:#ff9b6a;--halo:#96584a}
 /* Company: engraved like a share certificate */
-html.modern .q-main .lead:has([kind=certificate]){position:relative;padding:44px 300px 44px 44px;margin:20px 0 24px}
+html.modern .q-main .lead:has([kind=certificate]){position:relative;padding:22px 240px 22px 32px;margin:14px 0 18px}
 html.modern .q-main .lead [kind=certificate]{position:absolute;inset:0;z-index:0;opacity:.8}
 html.modern .q-main .lead>div{position:relative;z-index:1}
 /* Sports: the heading stands on the floor of the league on show */
@@ -1585,7 +1585,7 @@ html.modern .why .letter p{font-size:var(--fs-lg);margin-bottom:16px}
 html.modern .why .letter aside{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;max-width:none;padding:4px 0 4px 14px;margin:0 0 32px}
 html.modern .why .letter aside svg{width:76px;height:auto}
 html.modern .why .letter aside span{margin:0}
-html.modern .q-main .lead:has([kind=certificate]){padding:26px 104px 26px 26px;margin:10px 0 16px}
+html.modern .q-main .lead:has([kind=certificate]){padding:18px 92px 18px 22px;margin:10px 0 12px}
 html.modern .exploded button{height:52px}
 html.modern .nk-wip-cards{padding:40px 16px 24px}
 }
@@ -1638,3 +1638,5 @@ html.modern .mth>.rec-fold>summary h3{margin:0;font-size:18px}
 @supports (-webkit-touch-callout:none){
  html.modern body .t select:not(.t-input,.s-seg *),html.modern main select:not(.s-seg *){appearance:none!important;-webkit-appearance:none!important;min-height:44px!important;padding:0 36px 0 12px!important;background:var(--sheet) no-repeat right 12px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808890' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")!important}
 }
+
+@media screen{html.modern .hero-go{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 4px}html.modern .hero-go .btn{margin:0}}

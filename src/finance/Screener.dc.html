@@ -148,13 +148,6 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <h1 class="big" style="margin: 0">Stock Screener</h1>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 48px">{{subtitle}}</div>
 </section>
-<sc-if value="{{sieve}}" hint-placeholder-val="{{ false }}">
-<section class="modern-only sc-sieve" aria-label="Stocks left after each filter">
-<page-art kind="sieve" data-v="{{sieve}}" role="img" aria-label="{{sieveAlt}}"></page-art>
-<p class="art-key">{{sieveNote}}</p>
-</section>
-</sc-if>
-
 <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}">
 <section class="t-panel"><div class="t-pb">{{missingText}}</div></section>
 </sc-if>
@@ -208,6 +201,13 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </sc-if>
 </section>
+
+<sc-if value="{{sieve}}" hint-placeholder-val="{{ false }}">
+<section class="modern-only sc-sieve" aria-label="Stocks left after each filter">
+<page-art kind="sieve" data-v="{{sieve}}" role="img" aria-label="{{sieveAlt}}"></page-art>
+<p class="art-key">{{sieveNote}}</p>
+</section>
+</sc-if>
 
 <section class="t-panel" aria-label="Results" style="min-height: 560px">
 <div class="t-ph"><h2>Matches</h2>

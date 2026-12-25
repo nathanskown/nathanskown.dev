@@ -15,7 +15,7 @@ html.modern[data-home=dark] .path-hero{--finance:#85e4bb;--research:#ffac78;--re
  html:not(.motion-off) .path-hero .c2 .pulse{animation-delay:1.75s}
  @keyframes thread{0%{stroke-dashoffset:4;opacity:0}6%,40%{opacity:1}48%,100%{stroke-dashoffset:-102;opacity:0}}
 }
-html.modern .path-hero .chapter-line{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0 18px}
+html.modern .path-hero .chapter-line{grid-column:1/-1;grid-row:5;display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0 18px}
 html.modern .path-hero .chapter{position:relative;display:block;font:500 15px/1.3 var(--sans);color:var(--sub);text-align:left;cursor:pointer;background:none;border:0;padding:8px 6px 10px 0;letter-spacing:0;text-transform:none}
 .path-hero .chapter:before{content:'';position:absolute;left:0;top:41px;width:100%;height:2px;background:var(--edge)}
 .path-hero .chapter:after{content:'';position:absolute;top:36px;left:1px;border-radius:50%;width:12px;height:12px;background:var(--tone);box-shadow:0 0 0 4px var(--paper)}
@@ -23,7 +23,7 @@ html.modern .path-hero .chapter:is(:hover,[aria-pressed=true]){color:var(--tone)
 .path-hero .chapter[aria-pressed=true]:before{background:var(--tone)}
 .path-hero .chapter[aria-pressed=true]:after{outline:2px solid var(--tone);outline-offset:3px}
 .path-hero .chapter b{display:block;margin-top:29px;font-size:clamp(16px,1.7vw,22px);letter-spacing:-.035em}
-html.modern .path-hero .roles{border:0;background:none;border-radius:16px;grid-row:5}
+html.modern .path-hero .roles{border:0;background:none;border-radius:16px;grid-row:6}
 html.modern .path-hero .roles article{background:color-mix(in srgb,var(--tone) 7%,var(--paper));border-radius:16px;padding:30px;gap:26px}
 html.modern .path-hero .roles h3{font:650 20px/1.2 var(--sans);color:var(--ink);letter-spacing:-.03em;margin:0}
 html.modern .path-hero .roles p{color:var(--sub);margin:10px 0 14px;line-height:1.5;font-size:16px}
@@ -39,3 +39,6 @@ html.modern .path-hero .roles .link{color:var(--tone);font-weight:650}
 }
 html.modern .path-hero .roles .progression{max-width:34ch;text-wrap:balance}
 html.modern .path-hero .chapter:focus-visible{outline:2px solid var(--tone);outline-offset:4px}
+
+html.modern .path-hero .hero-go{grid-column:1;grid-row:4;margin:14px 0 0}
+html.modern .path-hero .illustration{grid-row:1/span 4}

@@ -89,6 +89,7 @@
           var out = { tiles: window.F && F.newerTiles ? F.newerTiles(d.tiles, live && live.tiles) : (live && live.tiles && live.tiles.length) ? live.tiles : (d.tiles || []),
             movers: (mv && mv.movers) || d.movers, breadth: (mv && mv.breadth) || d.breadth, session: d.session };
           render(out);
+          window.NSKN_MARKET = out; document.dispatchEvent(new CustomEvent('nskn-market', { detail: out }));
         }, function () { render({}); });
       clearTimeout(timer); timer = setTimeout(load, open() ? 90000 : 900000);
     }
