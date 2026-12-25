@@ -32,7 +32,7 @@
     const target=TAU*(.155+delta/gaitOf(k).cycle);
     const err=target-ph;
     return runPose(ph+weight*(err-Math.PI*Math.round(err/Math.PI)),k,
-      i<finish ? .34*k*sm(1-Math.abs(delta)/26) : 0,push);
+      i<finish ? .36*k*sm(1.18-Math.abs(delta+3)/24) : 0,push);
   }
   const dugout=d=>[d*.95, .0028*d*d-.25*d];
   const planRuns = function (bb) {

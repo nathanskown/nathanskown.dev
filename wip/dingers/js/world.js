@@ -15,7 +15,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const DISPLAY = "'Bahnschrift','DIN Alternate','Avenir Next Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif";
 
-  const {actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, umpCall, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, catcherPose, umpPose, deliver, styleSwing}=root.DingersMotion;
+  const {actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, umpCall, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, slidePose, popPose, catcherPose, umpPose, deliver, styleSwing}=root.DingersMotion;
   if (/[?&]debug\b/.test(location.search)) self.__poses = { Person, runPose, batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
   if (/[?&]debug\b/.test(location.search)) setTimeout(() => { self.__decals = { chestDecal, capDecal }; });
   /* ---------- canvases for decals, the jumbotron and the ribbon board ---------- */
@@ -1551,7 +1551,10 @@
     // The bat goes where the swing puts it, so the body fits itself to the hands: it steps back off a grip that would be inside
     // the chest and goes with one that is out past the end of an arm. Arms never stretch, and the bat never moves off its path.
     let pel = Q.pelvis;
-    if (bat && !bat.free) for (let n = 0; n < 5; n++) {
+    if (bat && !bat.free) for (let n = 0; n < (Q.firm ? 9 : 5); n++) {
+      // The front leg pushes back against the ground through contact: the hips go up and away from the pitcher until it is
+      // nearly straight, as far as the arms allow. The hands and the bat stay exactly where the swing put them.
+      if (Q.firm) { const h = V.add(pel, V.add(V.mul(hl, 0.42), [0, -0.14, 0])), L = V.len(V.sub(V.add(Q.footL, [0, 0.3, 0]), h)), e = lerp(L, 3.125, Q.firm) - L; if (e > 0) pel = V.add(pel, [-0.62 * e, 0.8 * e, 0]); }
       const at = V.add(pel, [0, 0.12 + lift, 0]), g = bat.grip, top = V.add(at, V.sub(V.mul(u, 1.66), V.mul(f, 0.04)));
       let move = [0, 0, 0];
       for (const [hd, side] of [[g, 1], [V.add(g, V.mul(bat.dir, 0.243)), -1]]) {
@@ -1578,8 +1581,13 @@
     const ankL = V.add(Q.footL, [0, 0.3, 0]), ankR = V.add(Q.footR, [0, 0.3, 0]);
     // Keep cubic interpolation from pulling a planted cleat below the dirt.
     for(const ankle of [ankL,ankR]) ankle[1]=Math.max(.3,ankle[1]);
-    const kpL = V.add(hipL, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyL || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, Q.kneeOut || 0.3)));
-    const kpR = V.add(hipR, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyR || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, -(Q.kneeOut || 0.3))));
+    let kpL = V.add(hipL, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyL || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, Q.kneeOut || 0.3)));
+    let kpR = V.add(hipR, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyR || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, -(Q.kneeOut || 0.3))));
+    if (Q.tuck) { kpL = V.lerp(kpL, V.add(hipL, [0.4, 3, 0.4]), Q.tuck); kpR = V.lerp(kpR, V.add(hipR, [-3, 0.5, 0.9]), Q.tuck); }
+    if (Q.kneel) { // that knee on the dirt, never in it
+      let to; for (let y = -1.4; y < 1.5; y += 0.1) { to = V.add(hipR, [-0.45, y, 2]); if (ik(hipR, ankR, 1.62, 1.55, to)[1] >= 0.3) break; }
+      kpR = V.lerp(kpR, to, Q.kneel);
+    }
     const kneeL = this.settle("kL", hipL, ankL, ik(hipL, ankL, 1.62, 1.55, kpL)), kneeR = this.settle("kR", hipR, ankR, ik(hipR, ankR, 1.62, 1.55, kpR));
     const HS = 1.10, hl2s = V.mul(hl2, HS), us = V.mul(headUp, HS), hfs = V.mul(hfwd, HS);
     // hands
@@ -1942,13 +1950,9 @@
   };
   // where everyone on base goes. A fly ball out sends them back to the bag until the catch; with two outs they go on contact
   SP.planRuns=planRuns;
-  // Feet-first slide. The leading ankle follows the original path to the bag,
-  // so only the pose changes. The trailing knee folds under the runner.
-  const FEET_FIRST = {
-    pelvis: [0,.81,-2.78], hipYaw: -.12, chestYaw: .16, lean: -.51, tilt: -.13,
-    footL: [.22,.07,0], footR: [-.66,.04,-1.72], fyL: .08, fyR: -.74,
-    gHand: [1.28,1.4,-3.32], tHand: [-1.2,.52,-3.51], head: -.08, kneeOut: .55
-  };
+  // How a runner goes from his stride into the slide (animation.js) and, if he is safe, back up onto his feet. The front ankle
+  // follows the original path to the bag, so only the pose changes, never where he is or when he gets there.
+  const intoSlide = (run, u) => lerpPose(run, slidePose(u), sm(u / 0.3)), outOfSlide = (run, v) => lerpPose(popPose(v / 0.62), run, sm((v - 0.5) / 0.5));
   SP.runPlay = function (st, dt) {
     if (!this.runners) return;
     // a walk plays out like a ball in play with nothing to field: forced runners jog up a base
@@ -2009,8 +2013,8 @@
         }
         if (!r.exit && !st.reducedMotion && (pl.out || (rp.tag && pl.to === 4))) {
           const remaining = end - r.d;
-          r.slide = sm(1 - remaining / 14);
-          if (r.slide > .75 && !r.skid) {
+          r.slide = clamp(1 - remaining / 14, 0, 1);
+          if (r.slide > .62 && !r.skid) {
             r.skid = true;
             this.dust(P(r.at[0],r.at[1],.12),18,{a:.4,size:1.5,speed:3,up:1.25,life:.48});
           }
@@ -2037,7 +2041,7 @@
       if (moving && !r.ran) { r.off = p.carry(stride); r.offT = this.time; }
       r.ran = moving;
       const ease = r.off ? 1 - sm((this.time - r.offT) / 0.28) : 0, run = ease > 0 ? shed(stride, r.off, ease) : stride;
-      p.pose(r.slide ? lerpPose(run, FEET_FIRST, r.slide) : run);
+      p.pose(r.slide ? (r.exit ? lerpPose(run, slidePose(1), r.slide) : intoSlide(run, r.slide)) : run);
     });
   };
 
@@ -2159,13 +2163,13 @@
       const glance=sm((d-9)/14)*(1-sm((d-43)/15));
       stride.head+=.58*glance;
       if(to>1 && bb.playTime!=null && !bb.quick && !r.exit) {
-        const skid=sm(1-(end-d)/13);
+        const skid=clamp(1-(end-d)/13,0,1);
         r.recover=(r.recover||0)+(d>=end ? (this.playDt||0) : 0);
-        const slideWeight=skid*(1-sm((r.recover-.03)/.35));
-        if(slideWeight>.6 && !r.dust){
+        const up=clamp((r.recover-.03)/.5,0,1);
+        if(skid>.62 && !r.dust){
           r.dust=true; this.dust(P(at[0],at[1],.16),18,{a:.42,size:1.1,speed:3,up:1,life:.46});
         }
-        if(slideWeight>0) return B.pose(lerpPose(stride,FEET_FIRST,slideWeight));
+        if(skid>0 && up<1) return B.pose(up>0 ? outOfSlide(stride,up) : intoSlide(stride,skid));
       }
     }
     // out of the swing and into the run in one movement
@@ -2445,8 +2449,8 @@
         const [x, y] = BASES[b], d = V.norm([x - from[0], 0, y - from[1]]), at = [x + d[0] * far2 + d[2] * across, y + d[2] * far2 - d[0] * across], f = P(x - at[0], y - at[1], 0);
         want = { at, yaw: Math.atan2(f[0], f[2]), key: "bag" + b }; on = true; call = { name, key, idle: !name };
       };
-      if (pl && st.bb && st.mode === "play") {
-        if (shot.name === "bag") { const t = pl.throws.find((q) => q.to === shot.base), [x, y] = BASES[shot.base]; if (t && !pl.air) bag(shot.base, [x + (x > 0 ? 17 : -17), y - 19], 7, 3.6, pl.T > t.arr + 0.06 ? (pl.out ? "out" : "safe") : null, "bag" + shot.base + pl.key); }
+      if (pl && (st.bb && st.mode === "play" || shot.name === "bag" && st.mode === "result")) { // he holds an out at a bag while the card comes up (camera.js stays with him)
+        if (shot.name === "bag") { const t = pl.throws.find((q) => q.to === shot.base), [x, y] = BASES[shot.base]; if (t && !pl.air) bag(shot.base, [x + (x > 0 ? 17 : -17), y - 19], 7, 3.6, pl.T > t.arr ? (pl.out ? "out" : "safe") : null, "bag" + shot.base + pl.key); }
         else if (shot.name === "tag") { const r = this.runners[(shot.base || 3) - 1]; bag(0, [-14, -15], 6.5, -4.6, r && r.rs && (r.rs.exit > 0 || r.rs.gone) ? "safe" : null, "tag" + pl.key); }
         else if (shot.name === "follow" && shot.base > 1 && shot.base < 4 && this.bRun) { const [x, y] = BASES[shot.base], [px, py] = BASES[shot.base - 1], L = Math.hypot(x - px, y - py), fx = (x - px) / L, fy = (y - py) / L;
           bag(shot.base, [x + 10 * fx + 13 * fy, y + 10 * fy - 13 * fx], 7, 3.4, this.bRun.d >= 90 * shot.base - 0.5 ? "safe" : null, "follow" + shot.base + pl.key); }
@@ -2504,7 +2508,7 @@
         const wpt = P(tgt.x, -1.3, tgt.z), loc = this.catcher.local(wpt);
         glove = V.lerp([0.45, 2.6, 1.3], [loc[0], clamp(loc[1], 0.6, 4.4), 1.4], k); // out in front, meeting it
       }
-      if (!this.play) this.catcher.pose(catcherPose(glove));
+      if (!this.play) this.catcher.pose(catcherPose(glove, this.menOn(), glove ? sm((st.s - 1.02) / 0.1) : 0));
       // the batter
       if (ab) {
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;

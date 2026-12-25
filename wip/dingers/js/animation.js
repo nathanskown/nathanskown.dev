@@ -9,7 +9,7 @@
     if (Array.isArray(a)) return a.map((v, i) => lerp(v, b[i], t));
     const o = {}; for (const k in a) o[k] = k in b ? lerpPose(a[k], b[k], t) : a[k];
     if (a.stride || b.stride) o.stride = lerp(a.stride || 0, b.stride || 0, t); // only a run has one
-    for (const k of ["nod", "poleL", "poleR"]) if (o[k] == null && b[k] != null) o[k] = k === "nod" ? b[k] * t : b[k]; // and not every pose says these
+    for (const k of ["nod", "tuck", "kneel", "poleL", "poleR"]) if (o[k] == null && b[k] != null) o[k] = typeof b[k] === "number" ? b[k] * t : b[k]; // and not every pose says these
     return o;
   }
   // Monotone Hermite curves keep velocity through intermediate keys without
@@ -130,8 +130,9 @@
   // the chest has turned. As the chest opens, a lean over the plate becomes the side bend that drops the back shoulder.
   const spineTo = (yaw, toZ, toX) => ({ chestYaw: yaw, lean: toZ * Math.cos(yaw) + toX * Math.sin(yaw), tilt: toX * Math.cos(yaw) - toZ * Math.sin(yaw) });
   // poleL and poleR: which way each elbow points, in the chest's own directions (across, up the spine, forward)
+  const STRIDE = 0.74; // how far the front foot goes, on top of the stance
   const B_STANCE = { pelvis: [-0.1, 3.12, -0.24], hipYaw: 0, ...spineTo(-0.2, 0.3, 0), footL: [1.0, 0, 0.05], footR: [-1.15, 0, -0.05], fyL: 0.35, fyR: 0.1,
-    hand: [-1.02, 4.6, 0.66], az: -122, el: 60, head: 1.5, nod: 0, kneeOut: 0.42, poleL: [0.1, -1.1, 0.7], poleR: [-1, -0.55, -0.7] };
+    hand: [-1.02, 4.6, 0.66], az: -122, el: 60, head: 1.5, nod: 0, firm: 0, kneeOut: 0.42, poleL: [0.1, -1.1, 0.7], poleR: [-1, -0.55, -0.7] };
   // where the knob is when the bat meets a ball at this spot, and how far the barrel hangs below the hands to reach it
   function gripFor(ball) {
     const y = 3.27 + (ball[1] - 2.5) * 0.55, el = Math.asin(clamp((ball[1] - y) / SWEET, -0.6, 0.3)) / D2R;
@@ -143,7 +144,7 @@
     // hands off the back shoulder, a little in front; the load takes them back and turns the front shoulder in. The eyes stay on the pitcher
     Object.assign(L, spineTo(-0.2 - 0.2 * ld, 0.3, -0.02 * ld));
     L.hand = [-1.02 - 0.22 * ld, 4.6 + 0.02 * ld, 0.66 - 0.06 * ld]; L.hipYaw = -0.13 * ld; L.az = -122 - 6 * ld; L.head = 1.5 + 0.2 * ld;
-    L.footL = [1.0 - 0.18 * lift + 0.62 * ld, 0.5 * lift, 0.05]; L.pelvis = [-0.1 - 0.14 * lift - 0.05 * ld, 3.12 - 0.03 * ld, -0.24];
+    L.footL = [1.0 - 0.18 * lift + STRIDE * ld, 0.5 * lift, 0.05]; L.pelvis = [-0.1 - 0.14 * lift - 0.05 * ld, 3.12 - 0.03 * ld, -0.24];
     // Three setups converge on the same loaded pose before contact.
     const variation=[0,-1,1][slot%3] || 0;
     const stance=variation*(1-ld)*(sw==null?1:1-sm(sw/.23));
@@ -158,7 +159,7 @@
     // pitch as an outside one, so neither arm is stretched or jammed.
     const g = gripFor(ball || [0.8, clamp(pz, 1.6, 3.4), 3.2]), G = g.hand, z = G[2] - 1, y = G[1] - 3.27, over = 0.34 + 0.12 * clamp(z, -0.7, 0.7) - 0.22 * clamp(y, -0.6, 0.5);
     const hipsAt = (x, h, k) => [x, h + 0.3 * k * clamp(y, -0.6, 0.4), -0.24 + k * (0.1 + z * 0.86)];
-    const planted = {...L, footL:[1.62,0,.05], fyL:.75, kneeOut:.3};
+    const planted = {...L, footL:[1+STRIDE,0,.05], fyL:.75, kneeOut:.3};
     const keys = [
       [0,L],
       // the front heel lands and the hips go first; the hands have hardly moved
@@ -166,19 +167,19 @@
         footR:[-1.13,.05,-.04],fyR:.5,hand:[-1.02,4.38,.92+z*.08],az:-114,el:44,head:1.3,nod:.08,poleL:[.1,-1.1,.7],poleR:[-.9,-.95,-.4]}],
       // the back elbow drops into the slot and the knob leads, hands inside the ball
       [.31,{...planted,...spineTo(.42,lerp(.34,over,.6),-.07),pelvis:hipsAt(-.08,3.05,.62),hipYaw:.95,
-        footR:[-1.06,.13,.01],fyR:.95,hand:[-.18,lerp(4,G[1],.42),1.1+z*.55],az:-72,el:lerp(8,g.el,.5),head:.36,nod:.2,poleL:[.15,-1,.6],poleR:[-.35,-1.3,0]}],
-      // contact: front leg firm, belt to the pitcher, front arm long, back elbow still bent by the ribs, eyes on the ball
-      [CONTACT,{...planted,...spineTo(.92,over,-.1),pelvis:hipsAt(-.05,3.08,1),hipYaw:1.24,
-        footR:[-1,.2,.05],fyR:1.2,hand:G,az:0,el:g.el,head:-.36,nod:.3,poleL:[.2,-1.1,.35],poleR:[-.4,-1.3,.1]}],
+        firm:.35,footR:[-1.06,.13,.01],fyR:.95,hand:[-.18,lerp(4,G[1],.42),1.1+z*.55],az:-72,el:lerp(8,g.el,.5),head:.36,nod:.2,poleL:[.15,-1,.6],poleR:[-.35,-1.3,0]}],
+      // contact: front leg braced and all but straight (firm: see PP.pose), belt to the pitcher, front arm long, back elbow still bent by the ribs, eyes on the ball
+      [CONTACT,{...planted,...spineTo(.92,over+.08,.02),pelvis:hipsAt(-.05,3.08,1),hipYaw:1.24,
+        firm:1,footR:[-1,.2,.05],fyR:1.2,hand:G,az:0,el:g.el,head:-.36,nod:.3,poleL:[.2,-1.1,.35],poleR:[-.4,-1.3,.1]}],
       // both arms long, driving through toward the pitcher
-      [.53,{...planted,...spineTo(1.36,lerp(.3,over,.5),-.1),pelvis:hipsAt(0,3.12,.8),hipYaw:1.42,
-        footR:[-.98,.24,.08],fyR:1.36,hand:[1.5,lerp(3.95,G[1],.35),.76+z*.5],az:62,el:lerp(0,g.el,.35),head:-.7,nod:.22,poleL:[.4,-1.1,.2],poleR:[-.3,-1.2,.1]}],
+      [.53,{...planted,...spineTo(1.36,lerp(.3,over+.08,.5),.01),pelvis:hipsAt(0,3.12,.8),hipYaw:1.42,
+        firm:1,footR:[-.98,.24,.08],fyR:1.36,hand:[1.5,lerp(3.95,G[1],.35),.76+z*.5],az:62,el:lerp(0,g.el,.35),head:-.7,nod:.22,poleL:[.4,-1.1,.2],poleR:[-.3,-1.2,.1]}],
       // the wrists have rolled over; the bat comes round and up
       [.7,{...planted,...spineTo(1.78,.2,-.1),pelvis:hipsAt(.03,3.15,.45),hipYaw:1.5,
-        footR:[-.95,.26,.1],fyR:1.45,hand:[1.36,4.62,-.34],az:128,el:14,head:-.75,nod:.08,poleL:[.7,-.9,.3],poleR:[-.2,-1.1,.5]}],
+        firm:.9,footR:[-.95,.26,.1],fyR:1.45,hand:[1.36,4.62,-.34],az:128,el:14,head:-.75,nod:.08,poleL:[.7,-.9,.3],poleR:[-.2,-1.1,.5]}],
       // a tall, balanced finish: hands over the front shoulder, clear of the face, the bat wrapped behind
       [1,{...planted,...spineTo(2.2,.1,-.09),pelvis:hipsAt(.05,3.2,.2),hipYaw:1.55,
-        footR:[-.91,.28,.12],fyR:1.52,hand:[.62,5.12,-1.02],az:214,el:22,head:-.82,nod:-.02,poleL:[1,-.7,.2],poleR:[-.1,-1,.8]}],
+        firm:.7,footR:[-.91,.28,.12],fyR:1.52,hand:[.62,5.12,-1.02],az:214,el:22,head:-.82,nod:-.02,poleL:[1,-.7,.2],poleR:[-.1,-1,.8]}],
     ];
     return keyed(keys,u);
   }
@@ -234,15 +235,18 @@
       z:A*(2*sm(v)-1)-.66*Math.sin(TAU*v)};
   }
   // push 1 is the first hard strides out of a standing start: a deep forward lean that comes up as he gets going
+  // bank is the lean into a turn round a bag: the whole body goes over from the feet, hips inside them, the outside arm swinging
+  // wide and high and the inside elbow tucked
   function runPose(ph,k,bank=0,push=0) {
     const fL=footGait(ph,k), fR=footGait(ph+Math.PI,k);
     const drive=Math.cos(ph+.6)*k, rise=Math.sin(ph-.94)**2;
     // the elbows stay bent about square: the hand comes up to the chin in front and back past the hip pocket
     const over=.26*k+.3*push;
     const hand=(side,d)=>[side*(.9-.17*d+.03*d*d),3.62+.66*d+.14*d*d-.34*push,.5+.86*d+over+.3*push];
-    return {pelvis:[.06*Math.sin(ph)*k+.32*bank,2.98+.19*rise*k-.1*push,over], hipYaw:-.2*drive, chestYaw:.3*drive,
-      lean:.08+.15*k+.34*push,tilt:.04*drive+bank,footL:[.27,fL.y,fL.z],footR:[-.27,fR.y,fR.z],
-      fyL:.04,fyR:-.04,gHand:hand(1,-drive),tHand:hand(-1,drive),head:-.26*drive+.54*bank,nod:-.2*push,kneeOut:.12,stride:clamp(k*2,0,1),
+    const wide=(p,x,y)=>[p[0]+x*bank,p[1]+y*bank,p[2]];
+    return {pelvis:[.06*Math.sin(ph)*k+.62*bank,2.98+.19*rise*k-.1*push-.2*bank,over], hipYaw:-.2*drive+.2*bank, chestYaw:.3*drive+.3*bank,
+      lean:.08+.15*k+.34*push,tilt:.04*drive+.86*bank,footL:[.27-.62*bank,fL.y,fL.z],footR:[-.27-.62*bank,fR.y,fR.z],
+      fyL:.04+.3*bank,fyR:-.04+.3*bank,gHand:wide(hand(1,-drive),.5,-.75),tHand:wide(hand(-1,drive),-.5,.6),head:-.26*drive+.3*bank,nod:-.2*push,kneeOut:.12,stride:clamp(k*2,0,1),
       poleL:[.5,-.9,-1.1],poleR:[-.5,-.9,-1.1]};
   }
   // a leap at the wall: u 0 is the last stride, 1 is full stretch, glove above the padding
@@ -252,11 +256,13 @@
       footL: [0.38, 0.15 + 3.1 * k, 0.2 - 0.5 * k], footR: [-0.36, 0.1 + 2.5 * k, -0.45 - 0.4 * k], fyL: -0.5, fyR: 0.7,
       gHand: [0.28, 6.4 + 4.6 * k, 1.05 + 0.35 * k], tHand: [-0.15, 5.4 + 2.4 * k, 0.7], head: -0.35 * k, kneeOut: 0.25 };
   }
-  // fielding the ball. A fly is taken with both hands, in front of the face and above it; a grounder from a wide base with the
+  // fielding the ball. A fly is taken with both hands, above the forehead on the throwing side, the glove-side foot in front and
+  // the weight coming in behind it; give draws it down to the throwing ear as he turns side-on. A liner is taken at the chest; a grounder from a wide base with the
   // seat down and the glove out in front on the dirt, bare hand on top. give 0 is the catch, 1 has drawn it in to the body
   function catchPose(high, give=0) {
     const g=sm(give);
-    return high ? { pelvis: [0, 3.3-.14*g, 0], hipYaw: -.12*g, chestYaw: -.15*g, lean: -0.08+.16*g, tilt: 0, footL: [0.6, 0, 0.5], footR: [-0.55, 0, -0.35], fyL: 0.15, fyR: -0.35, gHand: V.lerp([0.24, 6.28, 1.1],[.2,4.75,1],g), tHand: V.lerp([-0.18, 6.2, 1.06],[-.16,4.7,.98],g), head: 0, nod: -.34*(1-g), kneeOut: 0.3, poleL:[1,-.8,.5], poleR:[-1,-.8,.5] }
+    if (high === "liner") return { pelvis: [0, 2.9-.1*g, 0], hipYaw: -.1*g, chestYaw: -.2*g, lean: .12, tilt: 0, footL: [.78, 0, .55], footR: [-.72, 0, -.4], fyL: .2, fyR: -.45, gHand: V.lerp([.2, 4.75, 1.85],[.05,4.2,.95],g), tHand: V.lerp([-.24, 4.5, 1.5],[-.32,4.15,.9],g), head: .1*g, nod: 0, kneeOut: .55, poleL:[1,-.9,.1], poleR:[-1,-.9,.1] };
+    return high ? { pelvis: [0, 3.24-.12*g, .06+.1*g], hipYaw: -.18-.42*g, chestYaw: -.14-.56*g, lean: -.12+.18*g, tilt: 0, footL: [.4, 0, .95], footR: [-.48, .03, -.62], fyL: .05, fyR: -.6-.4*g, gHand: V.lerp([.02, 6.3, 1.18],[-.4,4.85,.84],g), tHand: V.lerp([-.4, 6.12, 1.02],[-.62,4.78,.66],g), head: .14+.5*g, nod: -.4*(1-g), kneeOut: .32, poleL:[1,-.8,.5], poleR:[-1,-.8,.5] }
       : { pelvis: [0, 1.98+.42*g, -0.45+.1*g], hipYaw: 0, chestYaw: 0, lean: 1.02-.3*g, tilt: 0, footL: [1.25, 0, 0.3], footR: [-1.2, 0, 0], fyL: 0.45, fyR: -0.45, gHand: V.lerp([0.16, 0.5, 1.7],[.18,2.75,1.3],g), tHand: V.lerp([-0.2, 0.92, 1.62],[-.2,2.78,1.3],g), head: 0, nod: .14, kneeOut: 1, poleL:[1,-.4,-.2], poleR:[-1,-.4,-.2] };
   }
   // ball in hand, before he throws: both hands together at the chest, feet turning
@@ -285,13 +291,38 @@
   const STRETCH = { pelvis: [0.02, 2.05, 0.75], hipYaw: -.3, chestYaw: -.38, lean: 0.5, tilt: 0, footL: [0.3, 0, 2.95], footR: [-0.3, 0.02, -1.35], fyL: 0.05, fyR: -1, gHand: [0.32, 3.62, 3.2], tHand: [-1.12, 2.95, 0.75], head: .36, nod: -.22, kneeOut: 0.3, poleL: [.5,-1,0], poleR: [-1,-.6,-.5] };
   // the same pose moved along the way he faces (the pitcher ends his delivery in front of the rubber)
   const slide = (q, dz) => Object.assign({}, q, Object.fromEntries(["pelvis", "footL", "footR", "gHand", "tHand"].map((k) => [k, [q[k][0], q[k][1], q[k][2] + dz]])));
-  function catcherPose(glove) {
-    // quiet hands: the body slides behind the ball so the glove only has to reach out in front of the knees, never round them;
-    // the bare hand waits behind the ankle, out of the way of a foul tip
+  // up: runners on, so he is on both feet and ready to throw. With the bases empty he sets up as nearly every big-league catcher
+  // now does: throwing-side knee down on the dirt, the other leg out to the side, low and still behind the plate.
+  // Either way the body slides behind the ball so the glove only has to reach out in front of the knees, never round them, and the
+  // bare hand waits behind the ankle, out of the way of a foul tip. stick: the ball hits the mitt, which gives an inch and holds
+  function catcherPose(glove, up=true, stick=0) {
     const g = glove || [0.45, 2.6, 1.3], across = clamp(g[0] - 0.45, -1.8, 1), low = clamp((2.2 - g[1]) / 1.6, 0, 1), high = clamp((g[1] - 3) / 1.4, 0, 1);
+    const q = catcherCrouch(g, across, low, high);
+    if (!up) Object.assign(q, { pelvis: [.1 + .34 * across, 1.42 + .46 * high, -.42 + .1 * low], lean: q.lean - .06, footL: [1.32, 0, .42], fyL: .62, footR: [-1.2 + .3 * across, .4, -.9], fyR: -.35, kneel: 1,
+      tHand: [-1.12 + .34 * across, 1.42 + .4 * high, -.62], kneeOut: 1.15 });
+    if (stick) { q.gHand = V.add(g, [-.1 * across * stick, .1 * low * stick - .07 * high * stick, -.16 * stick]); q.lean += .03 * stick; }
+    return q;
+  }
+  function catcherCrouch(g, across, low, high) {
     return { pelvis: [0.42 * across, 1.62 + 0.5 * high, -0.35 + 0.1 * low], hipYaw: 0, chestYaw: -0.12 * across, lean: 0.34 + 0.3 * low - 0.16 * high, tilt: 0.1 * across, footL: [1.12, 0, 0.1], footR: [-1.12, 0, 0.1], fyL: 0.6, fyR: -0.6,
       gHand: g, tHand: [-0.98 + 0.42 * across, 1.72 + 0.4 * high, -0.72], head: 0.1 * across, nod: 0.16 * low - 0.1 * high, kneeOut: 1.7, poleL: [0.9, -0.5 + 0.7 * low, 0.1], poleR: [-1, -0.6, -0.7] };
   }
+  // A feet-first slide, u 0 to 1 from the last stride to the bag. The origin is where the front foot ends up: on the bag. He sits
+  // down off a bent leg, never jumps: the front leg goes out long and low, the other folds under it (the figure four), the
+  // hands come up off the dirt (tuck: that front knee points up, the folded one out to the side), and he rides on the folded shin and the seat with the chest leaning back; at the bag he sits up.
+  const SLIDE = [
+    [0, { pelvis: [0,2.62,-.95], hipYaw: 0, chestYaw: .05, lean: -.06, tilt: 0, footL: [.24,.5,1.1], footR: [-.34,.12,-1.95], fyL: 0, fyR: -.3, gHand: [1.02,3.3,.1], tHand: [-1.05,3.5,-.5], head: 0, nod: .1, tuck: .5, kneeOut: .3, poleL: [1,-.7,-.5], poleR: [-1,-.7,-.5] }],
+    [.4, { pelvis: [-.03,1.5,-2.05], hipYaw: -.1, chestYaw: .1, lean: -.34, tilt: -.1, footL: [.2,.36,.68], footR: [-.3,.06,-1.75], fyL: .05, fyR: -.9, gHand: [1.42,3.05,-1.95], tHand: [-1.38,3.05,-2.3], head: -.04, nod: .16, tuck: 1, kneeOut: .85, poleL: [1,-.8,-.4], poleR: [-1,-.8,-.4] }],
+    [.68, { pelvis: [-.06,.84,-2.98], hipYaw: -.16, chestYaw: .14, lean: -.56, tilt: -.16, footL: [.2,.2,.2], footR: [-.16,.03,-1.42], fyL: .08, fyR: -1.35, gHand: [1.5,2.72,-3.1], tHand: [-1.42,2.86,-3.35], head: -.06, nod: .26, tuck: 1, kneeOut: 1.1, poleL: [1,-.9,-.3], poleR: [-1,-.9,-.3] }],
+    [1, { pelvis: [-.06,.82,-2.92], hipYaw: -.16, chestYaw: .12, lean: -.38, tilt: -.12, footL: [.2,.16,0], footR: [-.12,.03,-1.36], fyL: .08, fyR: -1.35, gHand: [1.46,2.5,-2.5], tHand: [-1.3,3.2,-2.7], head: -.04, nod: .16, tuck: 1, kneeOut: 1.1, poleL: [1,-.9,-.3], poleR: [-1,-.9,-.3] }],
+  ];
+  // the pop-up: the braced front leg turns the last of the speed into height, and he comes up over it onto both feet
+  const POP = [
+    [0, SLIDE[SLIDE.length-1][1]],
+    [.45, { pelvis: [-.02,1.72,-1.5], hipYaw: -.1, chestYaw: .04, lean: .22, tilt: -.04, footL: [.2,.05,0], footR: [-.3,.05,-1.62], fyL: .08, fyR: -.6, gHand: [1.12,2.7,-.72], tHand: [-1.12,2.7,-.95], head: 0, nod: 0, tuck: .5, kneeOut: .6, poleL: [1,-.8,-.4], poleR: [-1,-.8,-.4] }],
+    [1, { pelvis: [0,2.86,-.42], hipYaw: 0, chestYaw: 0, lean: .2, tilt: 0, footL: [.22,.02,0], footR: [-.5,.03,-.95], fyL: .06, fyR: -.25, gHand: [.92,3,.25], tHand: [-.92,3,.05], head: 0, nod: 0, tuck: 0, kneeOut: .3, poleL: [1,-.8,-.4], poleR: [-1,-.8,-.4] }],
+  ];
+  const slidePose = (u) => keyed(SLIDE, clamp(u,0,1)), popPose = (v) => keyed(POP, clamp(v,0,1));
   function umpPose(t) {
     return { pelvis: [0, 2.55, -0.2], hipYaw: 0, chestYaw: 0, lean: 0.75, tilt: 0, footL: [1.0, 0, 0.1], footR: [-1.0, 0, -0.1], fyL: 0.3, fyR: -0.3,
       gHand: [0.75, 2.8, 0.9], tHand: [-0.75, 2.8, 0.9], head: -0.35 + Math.sin(t) * 0.02, kneeOut: 0.8 };
@@ -320,7 +351,7 @@
     foul: [[0,DOWN],[.28,U({lean:-.03,gHand:[1.5,6.5,.3],tHand:[-1.5,6.5,.3],nod:.1,poleL:[1.5,.1,0],poleR:[-1.5,.1,0]})],[.95,U({lean:-.03,gHand:[1.46,6.45,.34],tHand:[-1.46,6.45,.34],nod:.06,poleL:[1.5,.1,0],poleR:[-1.5,.1,0]})],[1.4,U({})]],
     walk: [[0,DOWN],[.35,U({pelvis:[0,3.3,0]})],[.6,U({point:1})],[1.2,U({point:1})],[1.6,U({})]],
     out: [[0,U(BENT)],[.14,U({pelvis:[0,3.2,0],lean:.16,chestYaw:-.3,head:.25,tHand:[-1.62,6,.05],gHand:[.9,3.6,.6],poleR:FIST})],[.26,U({lean:.2,chestYaw:.18,head:-.12,tHand:[-1.42,5.3,1.25],gHand:[.85,3.5,.62],poleR:FIST})],
-      [.38,U({lean:.12,tHand:[-1.58,5.8,.62],gHand:[.88,3.45,.6],poleR:FIST})],[1,U({lean:.1,tHand:[-1.58,5.75,.6],gHand:[.9,3.4,.55],poleR:FIST})],[1.4,U({})]],
+      [.38,U({lean:.12,tHand:[-1.58,5.8,.62],gHand:[.88,3.45,.6],poleR:FIST})],[1.55,U({lean:.1,tHand:[-1.58,5.75,.6],gHand:[.9,3.4,.55],poleR:FIST})],[1.95,U({})]],
     safe: [[0,U(BENT)],[.16,U({pelvis:[0,3.15,0],lean:.24,gHand:[.2,4.72,1.25],tHand:[-.2,4.6,1.35],poleL:[1.3,-.3,0],poleR:[-1.3,-.3,0]})],[.32,U({pelvis:[0,3.15,0],lean:.2,gHand:[2.4,4.95,.75],tHand:[-2.4,4.95,.75],poleL:[.6,-.8,-.6],poleR:[-.6,-.8,-.6]})],
       [.95,U({pelvis:[0,3.15,0],lean:.2,gHand:[2.4,4.92,.72],tHand:[-2.4,4.92,.72],poleL:[.6,-.8,-.6],poleR:[-.6,-.8,-.6]})],[1.35,U({})]],
   };
@@ -461,5 +492,5 @@
       tHand:[-.92,2.92,.12-.42*Math.sin(ph)], head:.22, nod:-.02, smile:.35, brow:.35, squint:.12, stride:0 };
   }
   const actPose=(who,name,t)=>keyed((who==="arm" ? ARM_ACTS : BAT_ACTS)[name],t);
-  root.DingersMotion={BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, advanceGait, runPose, leapPose, catchPose, throwPose, RECV, slide, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
+  root.DingersMotion={BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, advanceGait, runPose, leapPose, catchPose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
 })(self);

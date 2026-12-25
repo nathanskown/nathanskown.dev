@@ -111,6 +111,9 @@
       at=V.lerp(V.add(runner,[0,2.8,0]),P(0,0,2.1),.1+.9*k);
       eye=V.add(at,[-14,3+3*k,15]); fov=32;
     } else if (s.name === "bag") {
+      if(st.mode==="result"){ // the card is up: stay for the umpire's call, then drift off round the park
+        s.card=(s.card||0)+dt; if(s.card>1.5 && s.then) this.shot("orbit",s.then);
+      }
       const [x,y]=BASES[s.base];
       at=P(x,y,2.6); eye=P(x+(x>0?17:-17),y-19,7); fov=26;
     } else if (s.name === "relay") {

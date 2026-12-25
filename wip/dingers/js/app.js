@@ -1885,7 +1885,10 @@
       else if (cur.bb?.reach && !cur.bb.stay) {
         const base = cur.bb.hr ? 0 : Number(cur.bb.bk[0]);
         if (stage.shotState?.name !== "follow") stage.shot("follow", {base});
-      } else if (!cur.timeline?.tag) stage.shot("orbit", { a0: (pas.length * 1.7) % 6 });
+      } else if (!cur.timeline?.tag) {
+        const o={ a0: (pas.length * 1.7) % 6 }, s=stage.shotState;
+        if (s?.name === "bag" && cur.bb?.out) s.then=o; else stage.shot("orbit", o); // an out at a bag: hold on the umpire's call first
+      }
     }
     $("result").focus({ preventScroll: true });
     say(`${banner.textContent}. ${isInn() ? "" : `${pts} points. `}${r.label}. ${left}`);
