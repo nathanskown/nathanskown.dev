@@ -114,7 +114,10 @@
       p.place(w, st0.yaw, p.mirror);
       const stand = readyPose(this.time + i * 1.3, pl ? 0 : crouch);
       let q = st0.vk > 0.05 ? lerpPose(stand, runPose(st0.ph, Math.min(1, st0.vk * 1.15), 0, pl ? 0.8 * (1 - sm(st0.go / 0.55)) : 0), clamp(st0.vk * 3, 0, 1)) : stand;
-      if (pose) q = lerpPose(q, pose, pk);
+      if (pose) {
+        q = lerpPose(q, pose, pk);
+        if (pose.gHand[1] < 1.5 && pk < 1) { const out = 0.75 * Math.sin(Math.PI * pk); q.gHand = V.add(q.gHand, [0, 0.3 * out, out]); q.tHand = V.add(q.tHand, [0, 0.3 * out, out]); } // down for a grounder the hands go out round the knees, not through them
+      }
       if(pl) fieldAction(q,pl,i,T,base,st0);
       if (pl && st0.q && mdt<.3) {
         const target = q;
