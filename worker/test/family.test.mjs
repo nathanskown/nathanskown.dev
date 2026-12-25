@@ -497,7 +497,8 @@ test("profile: the researcher's summary leads and the portrait shows beside the 
   assert.throws(() => db.exec("UPDATE persons SET portrait = 'no-such-item' WHERE id = 'ada-example'"));
   const cookie = cookieFrom(await login(env));
   const ada = await (await call(env, "/family/p/ada-example", { cookie })).text();
-  assert.match(ada, /<p class="stand">Ada ran a made-up bakery\.<\/p><p class="more">Fake bio\.<\/p>/);
+  assert.match(ada, /<p class="stand">Ada ran a made-up bakery\.<\/p>/);
+  assert.match(ada, /Research summary[\s\S]*In the researcher’s words[\s\S]*<p>Fake bio\.<\/p>/, "the researcher's own text stays on the page, further down");
   assert.match(ada, /<header class="hero pic">[\s\S]*<img src="\/family-media\/items\/0123456789abcdef\/thumb\.webp" alt="Photo of Ada Example \(Testperson\)"/);
   const cy = await (await call(env, "/family/p/cy-example", { cookie })).text();
   assert.ok(!cy.includes('class="hero pic"'));
@@ -908,6 +909,56 @@ test("map: pins sit outside the zoomed group, and a failed read never looks like
   const broken = await (await call(env, "/family/timeline/", { cookie })).text();
   assert.match(broken, /could not be loaded just now/);
   assert.equal((await call(env, "/family/p/ada-example", { cookie })).status, 200, "profiles still open without the timeline tables");
+});
+
+test("person page: documents, then the story, then places with a present-day note, then family and records", async () => {
+  const env = makeEnv();
+  seedTimeline(env.FAMILY_DB);
+  const db = env.FAMILY_DB.raw;
+  db.exec("UPDATE persons SET summary = 'Ada ran a made-up bakery.\n\nShe may have moved to <b>Faketown</b>.' WHERE id = 'ada-example'");
+  db.exec("INSERT INTO place_notes VALUES ('faketown', 'A made-up town of 12 people.', 'https://example.com/faketown')");
+  assert.throws(() => db.exec("INSERT INTO place_notes VALUES ('no-such-place', 'x', 'y')"), /FOREIGN KEY/);
+  assert.throws(() => db.exec("INSERT INTO place_notes VALUES ('nd-fake', '', 'y')"), /CHECK/);
+  const cookie = cookieFrom(await login(env));
+  const html = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  const at = (t) => { const i = html.indexOf(t); assert.ok(i > 0, `${t} is on the page`); return i; };
+  const order = ['class="facts"', 'id="documents"', 'class="stand"', "Places, then and now", ">Family<", 'id="records"'].map(at);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), "the page reads in this order");
+  assert.match(html, /<p class="tell">She may have moved to &lt;b&gt;Faketown&lt;\/b&gt;\.<\/p>/, "each paragraph is escaped text of its own");
+  assert.match(html, /<h3>Faketown, Illinois<\/h3><p>Born here: 2 March 1901<\/p><p>Arrived here: 1901<\/p><\/div><p class="now"><b>Today:<\/b> A made-up town of 12 people\.<\/p>/);
+  assert.ok(!/Died here/.test(html), "an unconfirmed place of death is not listed");
+  assert.match(html, /class="tile lead" href="\/family\/i\/0123456789abcdef"/, "the first document is shown large");
+  const living = await (await call(env, "/family/p/cy-example", { cookie })).text();
+  assert.ok(!/then and now|class="story"/.test(living), "nothing about places or a life story for the living");
+  const barbara = await (await call(env, "/family/p/barbara-gassman", { cookie })).text();
+  assert.ok(!/Died here|Buried here/.test(barbara));
+  db.exec("DROP TABLE place_notes");
+  const without = await call(env, "/family/p/ada-example", { cookie });
+  assert.equal(without.status, 200, "the page opens before the notes table exists");
+  assert.match(await without.text(), /Born here: 2 March 1901/);
+});
+
+test("person page: a long set of documents folds after the first seven, and repeated years join up", async () => {
+  const env = makeEnv();
+  const db = env.FAMILY_DB.raw;
+  for (let i = 0; i < 9; i++) db.exec(`INSERT INTO items (id, type, title, date, caption, mime, r2_original, r2_thumb, status, source, updated_at) VALUES ('000000000000000${i}', 'photo', 'Fake ${i}', NULL, NULL, 'image/jpeg', 'items/000000000000000${i}/original.jpg', 'items/000000000000000${i}/thumb.webp', 'confirmed', 'Made-up test record', 'x'); INSERT INTO item_people VALUES ('000000000000000${i}', 'ada-example')`);
+  const cookie = cookieFrom(await login(env));
+  const html = await (await call(env, "/family/p/ada-example", { cookie })).text();
+  assert.match(html, /<summary>Show 3 more<\/summary>/);
+  assert.equal((html.match(/class="tile( lead)?"/g) || []).length, 10, "every document is on the page once");
+  // the big one is a confirmed photo of this person alone, and its caption does not stop at an initial
+  db.exec("INSERT INTO persons (id, given_name, sex, birth_year, is_living, branch, status, source, updated_at) SELECT 'made-up-kin', 'Fake', sex, birth_year, is_living, branch, status, source, updated_at FROM persons WHERE id = 'ada-example'");
+  for (let i = 0; i < 9; i++) if (i !== 5) db.exec(`INSERT INTO item_people VALUES ('000000000000000${i}', 'made-up-kin')`);
+  db.exec("UPDATE items SET caption = 'Signed by J. Q. Fake, a made-up clerk. More words.' WHERE id = '0000000000000005'; UPDATE items SET status = 'unconfirmed' WHERE id NOT LIKE '000000000000000%'");
+  const lead = /class="tile lead"[\s\S]*?<\/a>/.exec(await (await call(env, "/family/p/ada-example", { cookie })).text())[0];
+  assert.match(lead, /\/family\/i\/0000000000000005/);
+  assert.match(lead, /Signed by J\. Q\. Fake, a made-up clerk\.</);
+  const e = (kind, date_text, year, name, level = "town") => ({ kind, date_text, year, place_id: name, display_name: name, level });
+  const out = pages.placesHtml([e("residence", "1950", 1950, "Faketown, Illinois, United States"), e("residence", "1940", 1940, "Faketown, Illinois, United States"),
+    e("census", "1940", 1940, "Faketown, Illinois, United States"), e("death", "1960", 1960, "Illinois, United States", "state"), e("origin", "", null, "Ukraine", "country")]);
+  assert.match(out, /Lived here: 1940 and 1950/);
+  assert.ok(!/Ukraine/.test(out));
+  assert.equal(pages.placesHtml([]), "");
 });
 
 test("headings drop the researcher's round names, and their process notes fold away", async () => {

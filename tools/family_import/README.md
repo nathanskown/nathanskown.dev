@@ -224,7 +224,7 @@ The Worker code can go live before this import. Until the migration and import r
 
 These steps need Cloudflare access to the account that holds D1 `family`: `npx wrangler login`, or a `CLOUDFLARE_API_TOKEN` with **D1 Edit**. The token stays in the terminal, never in the repo or in chat.
 
-1. `npx wrangler d1 migrations apply family --remote` (includes `0007_timeline_followup.sql` if it is not already applied)
+1. `npx wrangler d1 migrations apply family --remote` (through `0008_place_notes.sql`, the present-day place notes on person pages)
 2. `python3 tools/family_import/convert_export.py <export folder> --out <handoff folder>`
 3. `python3 tools/family_import/family_timeline_import.py <handoff folder> --places <places.csv> --bio-places <bio-places-review.csv> --overrides <event-overrides.csv> --state-country <state-country.csv> --dry-run`
 4. `npx wrangler d1 execute family --remote --file family-timeline-out/import.sql`

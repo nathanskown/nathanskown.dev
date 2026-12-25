@@ -765,7 +765,34 @@ main{max-width:1080px}
 .facts dd .b{margin-top:4px}
 .unc-note{font-size:16px;color:var(--ink2);margin:0 0 8px;max-width:60ch}
 .story{margin:0 0 80px}
+#records{scroll-margin-top:76px}
 .story .stand{font:400 clamp(22px,2.7vw,30px)/1.45 var(--serif);max-width:32em;margin:0 0 28px;letter-spacing:-.01em}
+.story .tell{font:400 20px/1.7 var(--serif);max-width:36em;margin:0 0 20px;overflow-wrap:anywhere}
+.story .how{margin:26px 0 0;font-size:15px;line-height:1.6;color:var(--ink3);max-width:60ch}
+.story .how a{display:inline-block;padding:4px 0}
+.docs{margin:0 0 72px}
+.docs .hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:0 0 18px}
+.docs h2{margin:0;font:500 clamp(24px,3vw,32px)/1.2 var(--serif);letter-spacing:-.01em}
+.docs .hd span{font-size:15px;color:var(--ink3)}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
+.docs .tile .im{aspect-ratio:1/1;padding:14px;border:1px solid var(--line)}
+.docs .tile img{object-fit:contain}
+.docs .tile:hover img{transform:scale(1.02)}
+.docs .tile.lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:end}
+.docs .tile.lead .im{aspect-ratio:auto;height:min(56vh,480px)}
+.docs .tile.lead .t{font-size:24px;line-height:1.3}
+.docs .cap{display:block;margin-top:8px;font:400 16px/1.55 var(--sans);color:var(--ink2)}
+.docs .open{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font:600 16px var(--sans);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.docs details{margin-top:28px}
+.docs summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1px solid var(--ink);font:600 16px var(--sans)}
+.docs summary::-webkit-details-marker{display:none}
+.docs details[open]>summary{margin-bottom:28px}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px 40px;padding:20px 0;border-bottom:1px solid var(--line)}
+.pl li:last-child{border-bottom:0}
+.pl h3{margin:0 0 6px;font:500 21px/1.3 var(--serif)}
+.pl p{margin:0;font-size:17px;line-height:1.6;color:var(--ink2)}
+.pl .now b{font-weight:600;color:var(--ink)}
 .story .stand::first-letter{float:left;font-size:3.3em;line-height:.82;padding:6px 12px 0 0;font-weight:500}
 .story .more{font:400 19px/1.75 var(--serif);max-width:38em;margin:0;color:var(--ink2);overflow-wrap:anywhere}
 .ev{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:10px 40px;padding:24px 0;border-bottom:1px solid var(--line)}
@@ -812,7 +839,15 @@ ol.src li::before{content:counter(s,decimal-leading-zero);font:600 15px/1.6 var(
 .facts{grid-template-columns:1fr 1fr;column-gap:18px}
 .facts>div{padding:14px 0 16px}
 .facts dd{font-size:19px}
-.ev{grid-template-columns:1fr;gap:4px}
+.ev,.pl li{grid-template-columns:1fr;gap:4px}
+.pl li{gap:8px}
+.docs{margin-bottom:52px}
+.wall{grid-template-columns:1fr 1fr;gap:24px 14px}
+.docs .tile .im{padding:8px}
+.docs .tile.lead{grid-template-columns:1fr;gap:12px}
+.docs .tile.lead .im{height:min(62vh,420px)}
+.docs .tile.lead .t{font-size:21px}
+.story .tell{font-size:19px}
 .story .stand::first-letter{font-size:3em}
 }
 `;
@@ -1046,6 +1081,8 @@ export function splitCites(t, conf = "") {
 
 // Sentences about how the research was done ("… have now been read", "… are not given here", "returned HTTP 500")
 // are for the researcher, not the family. They move, word for word, into the same "Where this comes from" fold.
+// the first sentence, not stopping at an initial or a short title such as "St."
+const FIRST = /^[\s\S]*?(?<!\b(?:[A-Z]|No|St|Mr|Mrs|Dr|Rev|Jr|Sr|Co))[.!?](?=\s|$)/;
 const PROCESS = /\b(?:not given here|not listed here|not stated on this page|already on this Page|ha(?:s|ve) now been read|returned (?:a bot-check|HTTP \d+|an error)|kitodo|this pass|could not be opened from this environment|remains deferred|research log|Sprint \d+|(?:Evidence|question|decision) for Nathan|(?:until|pending) (?:Nathan|he) decides|while Nathan decides|Nathan['’]s (?:merge )?(?:question|decision|go-ahead)|second researcher|HTTP [45]\d\d|bot[- ](?:wall|check))\b|\bmedia\/[a-z-]+\//i;
 const SENT = /(?<=(?<!\b(?:St|Ste|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|Rev|Co|No|Nr|Bros|Capt|Sgt|Lt|Gen|Prof|Jno|Wm|geb|verh|verw|ca|abt|[A-Z]))[.!?][”"’)]?)\s+(?=[A-Z“"(])/;
 // a heading keeps what the entry is, without the researcher's names for their own working rounds
@@ -1092,10 +1129,65 @@ const alsoHtml = (e) => (e.also ? `<details class="more-notes"><summary>Also rec
 const plainSource = (src) => String(src || "").replace(/(?:^|;\s*)[^;]*\(researcher's export\)\s*$/, "").replace(/^No source recorded in the researcher's export$/, "").trim();
 // alt text: the title, then the caption's first sentence when it adds to it (A6)
 const altText = (it) => {
-  const first = (/^[\s\S]*?[.!?](?=\s|$)/.exec(String(it.caption || "")) || [String(it.caption || "")])[0].trim();
+  const first = (FIRST.exec(String(it.caption || "")) || [String(it.caption || "")])[0].trim();
   return first && !first.startsWith(it.title) ? `${it.title}. ${first}` : first || it.title;
 };
+// the caption's first sentence, when it says more than the title does
+const firstLine = (it) => {
+  const first = (FIRST.exec(String(it.caption || "")) || [String(it.caption || "")])[0].trim();
+  return !first || first.startsWith(String(it.title).replace(/…$/, "")) || first.length > 260 || PROCESS.test(first) ? "" : first;
+};
 const dateWords = (d) => (/^\d{4}(-\d{2}){0,2}$/.test(String(d || "")) ? longDate(d) : d || "");
+
+// The documents and photos of one life, high on the page: the first one large, a few more beside it, the rest one tap away.
+const WALL = 7;
+function documentsHtml(items) {
+  if (!items.length) return "";
+  const tile = (it, lead) => {
+    const file = lead ? it.r2_view || it.r2_thumb : it.r2_thumb;
+    const im = file ? `<img src="/family-media/${esc(file)}" alt="${esc(altText(it))}" loading="lazy" decoding="async">`
+      : `<span class="doc">${it.mime === "application/pdf" ? "PDF" : "IMAGE"}</span>`;
+    const cap = lead ? firstLine(it) : "";
+    return `<a class="tile${lead ? " lead" : ""}" href="/family/i/${esc(it.id)}"><span class="im">${im}</span><span class="t">${esc(it.title)}`
+      + `<span class="d">${esc(dateWords(it.date) || "Undated")} · ${esc(it.type)}</span>${it.status === "confirmed" ? "" : `<span class="d">${badge("unconfirmed")}</span>`}`
+      + `${cap ? `<span class="cap">${esc(cap)}</span>` : ""}${lead ? `<span class="open">Open it full size</span>` : ""}</span></a>`;
+  };
+  // the big one: a confirmed photo if there is one, else a confirmed document, else the first;
+  // the fewer people an item is about, the more it is about this one
+  const ok = items.filter((i) => i.status === "confirmed").sort((a, b) => a.people - b.people);
+  const big = ok.find((i) => i.type === "photo") || ok[0] || items[0];
+  const order = [big, ...items.filter((i) => i !== big)], top = order.slice(0, WALL), rest = order.slice(WALL);
+  return `<section class="docs" id="documents" aria-labelledby="h-docs"><div class="hd"><h2 id="h-docs">Documents &amp; photos</h2><span>${items.length} item${items.length === 1 ? "" : "s"}</span></div>`
+    + `<div class="wall">${top.map((it, i) => tile(it, i === 0)).join("")}</div>`
+    + (rest.length ? `<details><summary>Show ${rest.length} more</summary><div class="wall">${rest.map((it) => tile(it, false)).join("")}</div></details>` : "") + `</section>`;
+}
+
+// "Places, then and now": what the confirmed records put at each place, beside what the place is today.
+const PLACE_VERB = { birth: "Born here", marriage: "Married here", death: "Died here", burial: "Buried here", immigration: "Arrived here", census: "Lived here",
+  residence: "Lived here", naturalization: "Became a citizen here", military: "Military service", registration: "Registered for the draft here" };
+const PLACE_ORDER = ["birth", "immigration", "residence", "marriage", "naturalization", "military", "registration", "death", "burial"];
+export function placesHtml(events, notes = new Map()) {
+  const by = new Map();
+  for (const e of events) {
+    if (!PLACE_VERB[e.kind] || e.level === "country") continue;
+    if (!by.has(e.place_id)) by.set(e.place_id, { id: e.place_id, name: e.display_name, first: 9999, kinds: new Map() });
+    const p = by.get(e.place_id), k = e.kind === "census" ? "residence" : e.kind;
+    // a birthplace comes first and a burial place last, whatever the dates say
+    p.first = Math.min(p.first, k === "birth" ? 0 : k === "burial" ? 9998 : e.year || 9997);
+    if (!p.kinds.has(k)) p.kinds.set(k, []);
+    const d = /^(?:undated|unknown)?$/i.test(String(e.date_text || "")) ? "" : dateWords(e.date_text), list = p.kinds.get(k);
+    if (d && !list.some((x) => x.d === d)) list.push({ d, y: e.year || 9999 });
+  }
+  // an entry that only repeats a place's state ("Missouri" beside "Kansas City, … Missouri") adds nothing
+  const all = [...by.values()], kept = all.filter((p) => !all.some((o) => o !== p && o.name.endsWith(`, ${p.name}`)));
+  if (!kept.length) return "";
+  const when = (list) => { const d = list.sort((a, b) => a.y - b.y).map((x) => x.d.replace(/^About/, "about")); return d.length > 1 ? `${d.slice(0, -1).join(", ")} and ${d[d.length - 1]}` : d[0] || ""; };
+  return `<ul class="pl">${kept.sort((a, b) => a.first - b.first).map((p) => {
+    const did = PLACE_ORDER.filter((k) => p.kinds.has(k)).map((k) => { const w = when(p.kinds.get(k)); return `${PLACE_VERB[k]}${w ? `: ${w}` : ""}`; });
+    const now = notes.get(p.id);
+    return `<li><div><h3>${esc(p.name.replace(/, United States$/, ""))}</h3>${did.map((t) => `<p>${esc(t)}</p>`).join("")}</div>${now ? `<p class="now"><b>Today:</b> ${esc(now)}</p>` : ""}</li>`;
+  }).join("")}</ul>`;
+}
 
 export async function renderPerson(db, id) {
   const p = await db.prepare("SELECT * FROM persons WHERE id = ?1").bind(id).first();
@@ -1117,7 +1209,9 @@ export async function renderPerson(db, id) {
        JOIN persons p ON p.id = r2.person_b WHERE r1.type = 'parent' AND r1.person_b = ?1 AND r2.person_b <> ?1`
     ).bind(id).all(),
     db.prepare(
-      `SELECT i.id, i.type, i.title, i.date, i.caption, i.mime, i.r2_thumb, i.status FROM items i JOIN item_people ip ON ip.item_id = i.id
+      `SELECT i.id, i.type, i.title, i.date, i.caption, i.mime, i.r2_thumb, i.r2_view, i.status,
+         (SELECT COUNT(*) FROM item_people x WHERE x.item_id = i.id) AS people
+       FROM items i JOIN item_people ip ON ip.item_id = i.id
        WHERE ip.person_id = ?1 ORDER BY i.date IS NULL, i.date, i.title`
     ).bind(id).all(),
     db.prepare("SELECT * FROM persons").all(),
@@ -1194,6 +1288,13 @@ export async function renderPerson(db, id) {
   const seeHtml = hasEvents
     ? `<p class="see"><a href="/family/timeline/?person=${esc(encodeURIComponent(id))}">Timeline of this life</a>${hasEvents.placed ? `<a href="/family/map/?person=${esc(encodeURIComponent(id))}">Map of this life</a>` : ""}</p>` : "";
 
+  // the confirmed places of this life, and a short present-day note for each (the page still opens without either table)
+  const [placed, notes] = p.is_living ? [[], new Map()] : await Promise.all([
+    db.prepare("SELECT e.kind, e.date_text, e.year, e.place_id, pl.display_name, pl.level FROM life_events e JOIN places pl ON pl.place_id = e.place_id AND pl.approved = 1 WHERE e.status = 'confirmed' AND (e.person_id = ?1 OR e.spouse_id = ?1)")
+      .bind(id).all().then((r) => r.results, () => []),
+    db.prepare("SELECT place_id, today FROM place_notes").all().then((r) => new Map(r.results.map((x) => [x.place_id, x.today])), () => new Map()),
+  ]);
+
   const pic = portrait && portrait.r2_thumb
     ? `<figure class="portrait"><a class="im" href="/family/i/${esc(portrait.id)}"><img src="/family-media/${esc(portrait.r2_thumb)}" alt="${esc(`Photo of ${displayName(p)}`)}" decoding="async"></a>`
       + `<figcaption>${esc(portrait.title)}${portrait.date ? ` · ${esc(portrait.date)}` : ""}</figcaption></figure>`
@@ -1205,9 +1306,11 @@ export async function renderPerson(db, id) {
   let n = 1;
   const sections = [];
   if (p.summary && !p.is_living) {
-    // the researcher's plain-language summary leads; the full story follows at reading size
-    const a = storyText(p.summary), b = storyText(bio.lede);
-    sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(a.text)}</p>${bio.lede ? moreText(b.text) : ""}${whereFold([...a.cites, ...b.cites], [...a.notes, ...b.notes])}</section>`);
+    // the plain-language story leads, one paragraph after another; the researcher's own opening text is kept, word for
+    // word, under "Research summary" further down
+    const [first, ...rest] = String(p.summary).split(/\n{2,}/).map((t) => t.trim()).filter(Boolean);
+    sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(first)}</p>${rest.map((t) => `<p class="tell">${linkify(t)}</p>`).join("")}`
+      + `<p class="how">Written from the records on this page. “May” and “probably” mark what is not proven.${bio.lede || bio.events.length ? ` <a href="#records">See the records</a>` : ""}</p></section>`);
   } else if (bio.lede) {
     // the opening sentence is the standfirst; the rest of the story follows at reading size
     const st = storyText(bio.lede);
@@ -1216,6 +1319,19 @@ export async function renderPerson(db, id) {
     sections.push(`<section class="story" aria-label="Life story"><p class="stand">${linkify(first)}</p>${rest ? moreText(rest) : ""}${whereFold(st.cites, st.notes)}</section>`);
   }
   if (p.is_living) sections.push(`<p class="living">Only names and family connections are shown for people who are living.</p>`);
+  const placeList = placesHtml(placed, notes);
+  if (placeList) sections.push(panel(n++, "Places, then and now", placeList));
+
+  const groups = { parent: [], spouse: [], sibling: [], child: [] };
+  for (const r of rels) (groups[r.kind] || []).push(r);
+  const sib = new Set(groups.sibling.map((r) => r.id));
+  for (const s of viaParents) if (!sib.has(s.id)) { sib.add(s.id); groups.sibling.push({ ...s, status: null, source: "Shares a parent on the tree" }); }
+  const label = { parent: "Parents", spouse: "Spouses", sibling: "Siblings", child: "Children" };
+  const famHtml = Object.keys(label).filter((k) => groups[k].length).map((k) => `<div><h3 class="label">${label[k]}</h3><ul>${groups[k]
+    .sort(byBirth)
+    .map((r) => `<li><a class="pc" href="/family/p/${esc(r.id)}"><span class="pn">${esc(displayName(r))}</span><span class="py">${esc(years(r))}</span></a>`
+      + `<div class="why">${r.status ? badge(r.status) : ""}${plainSource(r.source) ? `<span>${linkify(plainSource(r.source))}</span>` : ""}</div></li>`).join("")}</ul></div>`).join("");
+  sections.push(panel(n++, "Family", famHtml ? `<div class="fam">${famHtml}</div>` : `<p class="muted">None recorded yet.</p>`));
   const events = [];
   for (const e0 of [...bio.events, ...bio.other.map((t) => ({ label: "", conf: "", text: t }))]) {
     const m = /^(.*?),\s+(Confirmed|Unconfirmed)$/.exec(e0.label);
@@ -1240,31 +1356,15 @@ export async function renderPerson(db, id) {
   if (events.length) {
     const uncNote = events.some((e) => /unconfirmed/i.test(`${e.conf} ${e.text}`)) || p.status !== "confirmed"
       ? `<p class="note unc-note">“Not yet confirmed” and “Unconfirmed” both mean no record has been found for that detail yet. It is not a sign the detail is wrong.</p>` : "";
-    sections.push(panel(n++, thin ? "What we know" : "Life &amp; records", uncNote + events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div><div>${evText(e)}${alsoHtml(e)}</div></div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`));
+    sections.push(panel(n++, thin ? "What we know" : "Life &amp; records", uncNote + events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div><div>${evText(e)}${alsoHtml(e)}</div></div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`, "records"));
+  }
+  // with a story on the page, the researcher's opening text sits here, unchanged
+  if (p.summary && !p.is_living && bio.lede) {
+    sections.push(panel(n++, "Research summary", `<div class="ev"><div><h3>In the researcher’s words</h3></div><div>${evText({ text: bio.lede, conf: "" })}</div></div>`, "", events.length ? "" : "records"));
   }
 
   if (leads.length) sections.push(panel(n++, "What we are looking for", leads.map((e) => `<div class="ev"><div>${e.conf ? badge(e.conf.toLowerCase()) : ""}</div><div>${evText(e)}</div></div>`).join("")));
 
-  const groups = { parent: [], spouse: [], sibling: [], child: [] };
-  for (const r of rels) (groups[r.kind] || []).push(r);
-  const sib = new Set(groups.sibling.map((r) => r.id));
-  for (const s of viaParents) if (!sib.has(s.id)) { sib.add(s.id); groups.sibling.push({ ...s, status: null, source: "Shares a parent on the tree" }); }
-  const label = { parent: "Parents", spouse: "Spouses", sibling: "Siblings", child: "Children" };
-  const famHtml = Object.keys(label).filter((k) => groups[k].length).map((k) => `<div><h3 class="label">${label[k]}</h3><ul>${groups[k]
-    .sort(byBirth)
-    .map((r) => `<li><a class="pc" href="/family/p/${esc(r.id)}"><span class="pn">${esc(displayName(r))}</span><span class="py">${esc(years(r))}</span></a>`
-      + `<div class="why">${r.status ? badge(r.status) : ""}${plainSource(r.source) ? `<span>${linkify(plainSource(r.source))}</span>` : ""}</div></li>`).join("")}</ul></div>`).join("");
-  sections.push(panel(n++, "Family", famHtml ? `<div class="fam">${famHtml}</div>` : `<p class="muted">None recorded yet.</p>`));
-
-  if (items.length) {
-    const tiles = items.map((it) => {
-      const im = it.r2_thumb
-        ? `<img src="/family-media/${esc(it.r2_thumb)}" alt="${esc(altText(it))}" loading="lazy" decoding="async">`
-        : `<span class="doc">${it.mime === "application/pdf" ? "PDF" : "IMAGE"}</span>`;
-      return `<a class="tile" href="/family/i/${esc(it.id)}"><span class="im">${im}</span><span class="t">${esc(it.title)}<span class="d">${esc(dateWords(it.date) || "Undated")} · ${esc(it.type)}</span>${it.status === "confirmed" ? "" : `<span class="d">${badge("unconfirmed")}</span>`}</span></a>`;
-    }).join("");
-    sections.push(panel(n++, "Photos, documents &amp; clippings", `<div class="grid">${tiles}</div>`, `${items.length} item${items.length === 1 ? "" : "s"}`));
-  }
   if (bio.research.length) {
     sections.push(panel(n++, "Research notes", `<div class="notes">${bio.research.map((r) => `<details><summary>${esc(r.title)}</summary>${r.conf ? `<p>${badge(r.conf.toLowerCase())}</p>` : ""}<p>${linkify(r.text)}</p></details>`).join("")}</div>`, `${bio.research.length}`));
   }
@@ -1273,7 +1373,7 @@ export async function renderPerson(db, id) {
     sections.push(panel(n++, "Sources", `<ol class="src">${srcs.map((s) => `<li><span>${/^https?:\/\/\S+$/.test(s) ? `Record on ${linkify(s)}` : linkify(s)}</span></li>`).join("")}</ol>`, `${srcs.length}`));
   }
   const colophon = `<p class="colophon">${p.is_living && plainSource(p.source) ? `Source: ${sourceHtml(plainSource(p.source))} · ` : ""}Site updated ${esc(longDate(day(p.updated_at)))}</p>`;
-  const body = `<style>${PERSON_CSS}</style>${hero}${factsHtml}${sections.join("")}${colophon}`;
+  const body = `<style>${PERSON_CSS}</style>${hero}${factsHtml}${documentsHtml(items)}${sections.join("")}${colophon}`;
   return shell({ title: displayName(p), body, sub: `<a class="crumb" href="/family/?focus=${esc(p.id)}">← The family tree</a>` });
 }
 
