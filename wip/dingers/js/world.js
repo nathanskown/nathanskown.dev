@@ -2437,7 +2437,8 @@
       const said = PLATE_CALL[st.call];
       if (said && ["plate", "punch", "pitch"].includes(shot.name) && !(st.bb && !st.bb.foul)) {
         call = { name: said, key: `${this.ab.bi}|${said}` };
-        if (shot.name === "plate") { want = { at: [side * 2.45, -3.2], yaw: Math.PI + side * 0.5, key: "step" }; on = true; }
+        if (shot.name === "plate") { // his signalling arm stays inside a phone's narrow picture
+          want = { at: [side > 0 ? 1.95 : -2.45, -3.2], yaw: Math.PI + (side > 0 ? 0.75 : -0.5), key: "step" }; on = true; }
         else if (shot.name === "punch") { want = { at: [side * 2.9, -4.6], yaw: Math.PI + side * 0.3, key: "ring" }; on = true; }
       } else if (shot.name === "plate") on = false;
       const pl = this.play, bag = (b, from, far2, across, name, key) => { // just past the bag, as this camera sees it

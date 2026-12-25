@@ -106,7 +106,8 @@
     const e1 = V.mul(rv, 1 / h), e2 = V.cross(d, e1), at = (a) => V.add(c, V.add(V.mul(e1, Math.cos(a) * h), V.mul(e2, Math.sin(a) * h)));
     if (armDepth(sh, base, hd, depth)[0] === 0) return base;
     let old = null; if (was) { const x = V.dot(was, e1), y = V.dot(was, e2); if (Math.hypot(x, y) > 0.3) old = Math.atan2(y, x); }
-    const cost = (a) => { const s = armDepth(sh, at(a), hd, depth); return s[0] * 22 + s[1] * 30 + (1 - Math.cos(a)) + (old == null ? 0 : 0.9 * (1 - Math.cos(a - old))); };
+    // a light brush against the ribs is left for the shoulder to give way to (world.js); an elbow only swings wide for a real one
+    const cost = (a) => { const s = armDepth(sh, at(a), hd, depth); return s[0] * 5 + s[1] * 6 + Math.max(0, s[1] - 0.07) * 60 + (1 - Math.cos(a)) + (old == null ? 0 : 0.9 * (1 - Math.cos(a - old))); };
     let best = 0, bs = cost(0);
     for (let i = 1; i < 24; i++) { const a = (i / 24) * TAU, s = cost(a); if (s < bs) { bs = s; best = a; } }
     for (let w = TAU / 48; w > 0.02; w /= 2) for (const a of [best - w, best + w]) { const s = cost(a); if (s < bs) { bs = s; best = a; } } // then home in
