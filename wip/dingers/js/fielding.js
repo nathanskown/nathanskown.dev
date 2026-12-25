@@ -68,7 +68,9 @@
       } else if (pl && pl.hr && i >= 4 && i < 7 && T > REACT) {
         goal = [lerp(home[0],pl.spot[0],.48),lerp(home[1],pl.spot[1],.48)]; speed = RUN; } // the other outfielders turn and chase
       else if (base > 0) { // covering a bag
-        if (T > REACT + 0.08) { goal = base===6 ? pl.cutoff : STAND[base]; speed = pl.runs[base]; } else goal = st0.at;
+        if (T > REACT + 0.08) { goal = base===6 ? pl.cutoff : STAND[base]; speed = pl.runs[base];
+          const held = base < 4 && (this.runners || [])[base - 1]; // a runner is staying on this bag: give him the bag and stand beside him, not in his lap
+          if (held?.rs && !held.rs.gone && held.rs.d < 6 && !pl.throws.some((t) => t.to === base)) goal = [BAG[base][0] + (goal[0] - BAG[base][0]) * .8 - (goal[1] - BAG[base][1]) * 1.1, BAG[base][1] + (goal[1] - BAG[base][1]) * .8 + (goal[0] - BAG[base][0]) * 1.1]; } else goal = st0.at;
       } else if(pl?.backup?.who===i && T>REACT){
         goal=pl.backup.at;
       } else if (pl && ball && T > REACT + 0.15 && i < 7) { // back up the play a few steps

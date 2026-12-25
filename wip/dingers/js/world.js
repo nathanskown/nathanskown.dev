@@ -895,7 +895,7 @@
     { const g = tubeG(col, 0.13, [0.7, 0.7, 0.72], 8); g.u.fill(SW.up); parts.push(g); } // the padded collar round the ankle
     for (const [y, xs] of [[-0.78, [-0.4, 0.4]], [-0.5, [-0.45, 0.45]], [0.3, [-0.6, 0.6]], [0.55, [-0.66, 0, 0.66]], [0.78, [-0.45, 0.45]]]) for (const x of xs) {
       const g = tint(xform(box(0.2, 0.05, 0.22), M.trs([x, y, floor(y) - 0.1], 0, 1)), [0.55, 0.55, 0.58]); for (let k = 0; k < g.u.length; k += 2) { g.u[k] = SW.sole; g.u[k + 1] = 0.5; } parts.push(g); }
-    return merge(parts);
+    return xform(merge(parts), M.trs([0, 0, -0.19], 0, 1)); // the spikes go into the dirt, so the sole sits on it
   }
   function shoeTex(cols) { const c = canvas(64, 8), x = c.getContext("2d"); cols.forEach((v, i) => { x.fillStyle = `rgb(${v.map((q) => Math.round(clamp(q, 0, 1) * 255)).join(",")})`; x.fillRect(i * 16, 0, 16, 8); }); return c; }
   // a fielder's glove along +y: wide, flat, with four finger lobes at the top and a thumb
@@ -1995,9 +1995,14 @@
     B.place(P(at[0], at[1], 0), r.yaw, false);
     const ready = readyPose(this.time, 0), bk = bb.trot || hr ? 0.7 : 0.9;
     if (!out && !hr) {
-      ready.pelvis=[0,3.16+.022*Math.sin(this.time*2),0]; ready.kneeOut=.22;
+      ready.pelvis=[0,3.42+.018*Math.sin(this.time*2),0]; ready.kneeOut=.14;
       ready.footL=[.17,.02,0]; ready.footR=[-.69,.02,-.22];
       ready.lean=.12; ready.gHand=[.86,2.94,.35]; ready.tHand=[-.86,2.94,.35];
+      if(d>=end && !bb.walk && !this.calm && cheer==null) { // safe: a few claps, then a finger to the dugout
+        const t=r.glad=(r.glad||0)+dt, on=sm((t-.7)/.3), clap=on*(1-sm((t-2.3)/.3)), point=sm((t-2.4)/.35)*(1-sm((t-4)/.5)), beat=.5+.5*Math.cos(t*17);
+        ready.gHand=V.lerp(ready.gHand,[.1+.34*beat,4.02,1.02],clap); ready.tHand=V.lerp(V.lerp(ready.tHand,[-.1-.34*beat,4.02,1.02],clap),[-1.35,5.1,1.15],point);
+        ready.head+=.3*point; ready.nod=(ready.nod||0)-.05*clap;
+      }
     }
     const push=r.exit || bb.trot || hr || bb.walk ? 0 : 1-sm(d/20);
     const running=out || r.exit ? runPose(r.ph,bk,0,push) : baseStride(r.ph,bk,d,0,to,push);
@@ -2107,15 +2112,18 @@
       x.font = `italic 900 36px ${DISPLAY}`; x.textAlign = "left"; x.fillStyle = "#fff"; x.fillText("DINGERS", 14, 24);
       x.textAlign = "right"; x.font = `800 22px ${DISPLAY}`; x.fillStyle = css(B); x.fillText(b.no || "", W - 14, 25);
       if (b.count) {
-        // the score and count are in the corner of the screen already, so the big screen shows the pitch: how hard, and what it was
-        const [mph, kind] = b.mph ? b.mph.split(" MPH ") : [];
-        x.textAlign = "left"; x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#b9c3d8"; x.fillText(mph ? "LAST PITCH" : "NOW PITCHING", 18, 72);
-        x.textAlign = "right"; x.fillStyle = "#fff"; x.fillText(b.inning || "", W - 18, 72);
-        x.textAlign = "center"; x.fillStyle = "#fff";
+        // left: the score, a row per club, visitors on top, a lamp per out. Right: the last pitch, how hard and what it was
+        const [mph, kind] = b.mph ? b.mph.split(" MPH ") : [], rows = b.score && b.teams ? [1, 0] : [], X0 = rows.length ? 236 : 0, mid = (X0 + W) / 2;
+        rows.forEach((t, k) => { const y = 54 + k * 50; x.fillStyle = "#04070f"; x.fillRect(10, y, 214, 46); x.fillStyle = b.teams[t][1]; x.fillRect(10, y, 10, 46);
+          x.textAlign = "left"; x.font = `900 36px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.teams[t][0], 32, y + 25); x.textAlign = "right"; x.font = `900 46px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText(String(b.score[t]), 212, y + 26); });
+        if (rows.length) { x.textAlign = "left"; x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.inning || "", 14, 170); x.textAlign = "right"; x.fillStyle = "#b9c3d8"; x.fillText("OUT", 172, 170);
+          for (let k = 0; k < 2; k++) { x.beginPath(); x.arc(188 + k * 24, 169, 8, 0, 7); x.fillStyle = k < b.outs ? "#e01800" : "#0a0f1c"; x.fill(); } }
+        x.textAlign = "center"; x.font = `800 20px ${DISPLAY}`; x.fillStyle = "#b9c3d8"; x.fillText(mph ? "LAST PITCH" : "NOW PITCHING", mid, 66);
+        x.fillStyle = "#fff";
         if (mph) {
-          x.font = `900 104px ${DISPLAY}`; const w = x.measureText(mph).width; x.fillText(mph, W / 2 - 38, 134);
-          x.textAlign = "left"; x.font = `900 34px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText("MPH", W / 2 - 38 + w / 2 + 12, 156);
-        } else { x.font = `italic 900 58px ${DISPLAY}`; x.fillText("FIRST PITCH", W / 2, 132, W - 40); }
+          x.font = `900 92px ${DISPLAY}`; const w = x.measureText(mph).width; x.fillText(mph, mid - 26, 128);
+          x.textAlign = "left"; x.font = `900 26px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText("MPH", mid - 26 + w / 2 + 8, 150);
+        } else { x.font = `italic 900 ${rows.length ? 44 : 58}px ${DISPLAY}`; x.fillText("FIRST PITCH", mid, 126, W - X0 - 24); }
         x.fillStyle = css(A, 0.55); x.fillRect(0, 186, W, 38);
         x.textAlign = "center"; x.font = `900 28px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(kind || "HERE IT COMES", W / 2, 206, W - 30);
       } else if (b.msg) {
@@ -2420,10 +2428,10 @@
         // a fair ball: the batter finishes his swing, drops the bat and runs it out
         let fb = st.trot ? { bk: "HR", reach: true } : st.bb && !st.bb.foul && st.bb.bk && !st.bb.stay ? st.bb : st.walk ? { bk: "BB", reach: true, walk: true, playTime:st.walk.playTime } : null;
         if (this.inReplay && st.resultHit && !st.slow && st.replay == null && !st.trot) this.bRun = null; // out of a replay: forget the replay's half-run, the real one is over
-        if(st.resultHit && !this.bRun && !fb) {
+        if(st.resultHit && !this.bRun && (!fb || st.mode === "result")) { // back from a replay: he is on the bag already, never starting again from the plate
           fb=st.resultHit;
           const d=fb.hr ? 360 : Number(fb.bk[0])*90;
-          this.bRun={age:1,d,ph:0,vk:0,yaw:null,dropped:false,at:along(0,d)};
+          this.bRun={age:1,d,ph:0,vk:0,yaw:null,dropped:false,off:null,at:along(0,d)}; // off: there is no swing to blend out of, he is standing on the bag
           if(this.batter.bat) this.batter.bat.hidden=true;
         }
         if (fb) this.lastFb = fb; else if (st.mode === "result" && this.bRun) fb = this.lastFb; // the card is up: he still runs it out
@@ -2438,12 +2446,14 @@
         this.welcome(!!st.trot && st.trot.leg === 3 && !st.reducedMotion, st);
         if (st.swing == null) this.mendBat();
         if (fb && !this.bRun) this.bRun = { age: st.mode === "result" || fb.playTime > 1 ? 1 : 0, /* back from a replay the run is already under way: no beat of an empty bag */ d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
+        if (fb && this.bRun.age === 1 && this.bRun.off === undefined && this.bRun.leg == null) this.bRun.off = null; // likewise when he is picked up part-way
         if (st.trot && (!this.bRun || this.bRun.leg !== st.trot.leg)) { // each cut picks him up already running
           const d = this.trotLegs[st.trot.leg].from, q = d - 0.2;
           this.bRun = { leg: st.trot.leg, age: 1, d, ph: d / 3, vk: 0.6, yaw: null, dropped: st.trot.leg > 0, at: q <= 90 ? [63.6 * q / 90, 63.6 * q / 90] : along(1, q - 90) };
         }
         if (st.replay != null) this.bRun = null; // the showcase replay puts him back in the box
         const bdt = st.trot || this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age = fb.walk ? fb.playTime : this.bRun.age+bdt;
+        this.calm = !!st.reducedMotion;
         const away = this.playSet ? this.playSet(st) : false; // a career scene somewhere other than the park (sets.js)
         const ceremony = this.shotState?.ceremony && !st.reducedMotion;
         if (this.inCeremony && !ceremony) this.batter.bat.hidden = false;

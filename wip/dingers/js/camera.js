@@ -277,9 +277,9 @@
           fov=aspect<1?25:21;
         }
       }
-    } else if (s.name === "orbit") { // behind the result card: a slow move around the plate
-      const a = this.time * 0.12 + (s.a0 || 0), R = 30;
-      eye = V.add(P(0, 2, 7.5), [Math.sin(a) * R, Math.sin(this.time * 0.2) * 1.5, Math.cos(a) * R]); at = P(0, 6, 3.5); fov = 34;
+    } else if (s.name === "orbit") { // behind the result card: a slow crane over the infield while the defense resets, the park behind it
+      const b = 0.75 * Math.sin(this.time * 0.1 + (s.a0 || 0)), tall = clamp(1.2 / aspect, 1, 1.5);
+      eye = P(Math.sin(b) * 54 * tall, 66 - Math.cos(b) * 54 * tall, 13 + 2.5 * Math.sin(this.time * 0.17)); at = P(Math.sin(b) * -8, 86, 5.5); fov = 40;
       const k = clamp(t / 0.8, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "set") { // a room away from the park (sets.js)

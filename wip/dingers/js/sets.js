@@ -326,5 +326,5 @@
     N.light.shadowBox.center = [N.batter.pos[0], 3, N.batter.pos[2]];
     return Object.assign(S, { items, sky: null, fans: null, towers: [], show: 0, fx: [0, 0, 0], nPts: total, wall: [0, 0, 0, 0, 0], foul: [0, 0, 0], still: true, light: flick === 1 ? N.light : { ...N.light, col2: shade(N.light.col2, flick) } });
   };
-  SP.setNames = Object.keys(SETS);
+  root.DingersSets = { SETS, POSES, CAMS, EXTRAS, Shop }; // for the tests
 })(self);

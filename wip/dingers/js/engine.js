@@ -311,9 +311,10 @@
     if(uEco<.5){ float px=length(fwidth(q));
       for(int k=0;k<2;k++){ float F=k==0?9.:23., w=1.-smoothstep(.25,.8,px*F); if(w<=0.) continue;
         vec2 p=q*F+float(k)*13.7, c=floor(p), f=fract(p)-.5; float a=h21(c), b=h21(c+3.3); vec2 d=f-(vec2(a,b)-.5)*.6;
-        float R=.09+.2*h21(c+7.7)*(k==0?.8:1.), on=step(k==0?.82:.6,h21(c+11.1)), l=length(d*vec2(1.,.85+.4*a));
-        float peb=on*smoothstep(R,R*.55,l), sh=on*smoothstep(R*1.7,R*.6,length(d-vec2(.05,-.07)))*(1.-peb);
-        clay*=1.+w*(peb*(.1+.55*clamp(dot(d/R,vec2(-.7,.7))+.2,-.6,1.))-sh*.38); }
+        float an=6.283*h21(c+5.1), R=(.07+.15*h21(c+7.7))*(k==0?.75:1.), on=step(k==0?.86:.6,h21(c+11.1)), th=atan(d.y,d.x);
+        d=mat2(cos(an),-sin(an),sin(an),cos(an))*d; float l=max(max(abs(d.x)*(.8+.5*a),abs(d.y)*(.95+.5*b)),dot(abs(d),vec2(.72)))*(1.+.12*sin(th*3.+an)); d=f-(vec2(a,b)-.5)*.6; // broken clay has flats and corners: a round one reads as a bubble
+        float peb=on*smoothstep(R,R*.8,l), sh=on*smoothstep(R*1.7,R*.6,length(d-vec2(.05,-.07)))*(1.-peb);
+        clay*=1.+w*(peb*(.04+.34*clamp(dot(d/R,vec2(-.7,.7))+.2,-.6,1.))-sh*.3); }
       clay*=1.+.2*(vn(q*2.3+4.)-.5)+.16*(vn(q*vec2(.7,.5)+9.)-.5); // damp and dry patches
       clay=mix(clay,vec3(dot(clay,vec3(.4,.4,.2)))*vec3(1.35,1.,.78),.22*vn(q*.6+2.)); }
     // Windrows and uneven color across the cut, with darker soil at the grass lip.
