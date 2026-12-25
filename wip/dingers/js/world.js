@@ -1370,19 +1370,19 @@
     if (h < 0.03) return j;
     const m = this.bend || (this.bend = {}), dir = V.mul(r, 1 / h), last = m[key], dt = last ? now - last.t : 0;
     const swung = (o) => V.add(c, V.add(V.mul(dir, h * Math.cos(o)), V.mul(V.cross(ax, dir), h * Math.sin(o))));
-    const open = (o) => { for (let i = 1; i < 6; i++) if (!clear(swung(o * i / 6))) return false; return true; };
+    const shut = (o) => { let n = 0; for (let i = 1; i < 12; i++) if (!clear(swung(o * i / 12))) n++; return n * Math.abs(o) / 12; }; // how much of the way round his body blocks
     let off = 0;
     if (last && dt <= 0) off = last.off;
     else if (last && dt < 0.12) {
-      let p = V.sub(last.dir, V.mul(ax, V.dot(last.dir, ax))); const pl = V.len(p); off = last.off * Math.exp(-dt * 13);
+      let p = V.sub(last.dir, V.mul(ax, V.dot(last.dir, ax))); const pl = V.len(p); off = last.off; off -= clamp(off * (1 - Math.exp(-dt * 13)), -13 * dt, 13 * dt);
       if (pl > 0.25) { p = V.mul(p, 1 / pl); const turn = Math.atan2(V.dot(V.cross(dir, p), ax), V.dot(dir, p)); if (Math.abs(turn) > 0.06 + 11 * dt) {
         off += turn; if (off > Math.PI) off -= TAU; else if (off < -Math.PI) off += TAU;
-        if (clear && !open(off)) { const other = off - Math.sign(off) * TAU; if (open(other)) off = other; } // not through his own chest: round the other side
+        if (clear) { const other = off - Math.sign(off) * TAU, way = shut(off); if (way && 2.5 * shut(other) + Math.abs(other) < 2.5 * way + Math.abs(off)) off = other; } // not through his own chest: round the other side
       } }
       if (Math.abs(off) < 0.004) off = 0;
     }
     let at = off ? swung(off) : j;
-    if (off && clear) for (let i = 0; i < 8 && !clear(at); i++) { off = i < 7 ? off * 0.75 : 0; at = off ? swung(off) : j; }
+    if (off && clear) while (off && !clear(at)) { off = Math.abs(off) > 0.12 ? off - Math.sign(off) * 0.12 : 0; at = off ? swung(off) : j; }
     m[key] = { t: now, dir, off };
     return at;
   };
@@ -1459,6 +1459,21 @@
         return V.lerp(p,edge,1-sm((c[1]-1.78)/.32));
       };
       hL = out(hL); hR = out(hR);
+      // The pitcher's throwing hand leaves the glove across the front of his chest. Resting it on the nearest point of the chest would flip
+      // it from one side to the other in a frame, so the hand moves only a little faster than the pose does, sliding over the front.
+      // It has caught up well before he lets the ball go.
+      if (this.role === "pitcher") {
+        const ask = toC(Q.tHand), now = this.st.time, o = this.slip, dt = o ? now - o.t : 0; let c = toC(hR);
+        if (o && dt > 0 && dt < 0.12) {
+          const d = V.sub(c, o.c), L = V.len(d), most = V.len(V.sub(ask, o.ask)) + 9 * dt;
+          if (L > most) {
+            c = V.add(o.c, V.mul(d, most / L));
+            if (c[1] > -0.2 && c[1] < 1.9 && Math.abs(c[0]) < 0.86 && c[2] > 0) c[2] = Math.max(c[2], 0.64 * Math.sqrt(1 - (c[0] / 0.86) ** 2));
+            hR = fromC(c[0], c[1], c[2]);
+          }
+        } else if (o && dt === 0) hR = fromC(o.c[0], o.c[1], o.c[2]);
+        if (!o || dt) this.slip = { c, ask, t: now };
+      }
     }
     // an arm is only so long: a glove that would be out of reach stops at full stretch
     const reach = (sh, hd) => { const d = V.sub(hd, sh), L = V.len(d); return L > 1.98 ? V.add(sh, V.mul(d, 1.98 / L)) : hd; };

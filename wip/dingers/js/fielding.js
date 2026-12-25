@@ -12,7 +12,7 @@
      then first on a double play, home on a force there, ahead of the runners after a hit. The rules have already made the
      call; a runner who is out gets there just after the throw. Fielders 0-6 are the infield and outfield, 7 the
      pitcher, 8 the catcher. All in rules feet (x across, y toward centre); P() turns them into world points. */
-  const RUN = 24, REACT = 0.22, FLAT_OUT = 62; // the last on the play's quickened clock
+  const RUN = 24, REACT = 0.22, FLAT_OUT = 130; // the last is only a ceiling, on the play's quickened clock
   const BAG = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
   const STAND = [null, [60.9, 61.9], [0, 124.9], [-61.2, 63.6], [0, 2.2], [0,60.5]]; // beside each bag, on the infield side: the runner gets the bag
   const COVER = 42, ARM = 140, PIVOT = 0.4; // ft/s across to a bag, ft/s on a throw (both on the play's quickened clock), s to turn two
@@ -57,10 +57,10 @@
       let goal = home, pose = null, pk = 1, speed = RUN, face = null;
       const base = pl ? pl.cover.indexOf(i) : -1, to = (b) => { const target=b===6?pl.cutoff:STAND[b]; face = [target[0]-st0.at[0],target[1]-st0.at[1]]; };
       if (pl && i === pl.who) {
-        if (T > REACT) { goal = pl.spot; speed = pl.pace; } else goal = st0.at;
+        if (T > pl.read) { goal = pl.spot; speed = pl.pace; } else goal = st0.at;
         if (pl.hr && T > (pl.tc || 0) - 0.4) { // a homer: he leaps at the wall and the ball clears the glove
           const leapT = (pl.tc || 0) - 0.4, up = sm(clamp((T - leapT) / 0.4, 0, 1)), down = sm(clamp((T - (pl.tc || 0) - 0.08) / 0.34, 0, 1));
-          pose = leapPose(clamp(up - down, 0, 1)); face = [-st0.at[0], -st0.at[1]];
+          pose = leapPose(clamp(up - down, 0, 1)); pk = sm((T - leapT) / 0.16); face = [-st0.at[0], -st0.at[1]];
           if (!pl.leapt && up > 0.2) { pl.leapt = true; this.dust(P(st0.at[0], st0.at[1], 0), 8, { a: 0.4, size: 1.4, speed: 3, up: 1.6, life: 0.6 }); }
         } else if (pl.carry && T > (pl.grab || 0) + 0.2) { goal = STAND[pl.carry]; speed = 30; } // first baseman, ball in hand, steps on the bag himself
         else if (pl.grab != null && T > pl.grab - 0.3 && T < pl.grab + 0.28) { pose = catchPose(pl.out && pl.air && !pl.low); pk = sm((T - pl.grab + 0.3) / 0.26); }
@@ -80,7 +80,7 @@
           const src = this.actor(t.from).fs; if (src && T < t.arr + 0.25) face = [src.at[0] - st0.at[0], src.at[1] - st0.at[1]];
           if (T > t.arr - 0.4 && T < t.arr + 0.3) { pose = RECV; pk = sm((T - t.arr + 0.4) / 0.3); }
         }
-        if (t.from === i && T > t.rel - 0.34 && T < t.rel + 0.4) { to(t.to); pose = throwPose(clamp((T - t.rel + 0.28) / 0.5, 0, 1)); pk = 1; if (i === pl.who) goal = st0.at; }
+        if (t.from === i && T > t.rel - 0.34 && T < t.rel + 0.4) { to(t.to); pose = throwPose(clamp((T - t.rel + 0.28) / 0.5, 0, 1)); pk = 1; if (i === pl.who && far(st0.at, pl.spot) < 2) goal = st0.at; }
       }
       // Once the throws are complete break coverage and reset the defense.
       if(pl?.free && T>pl.end+.45){
@@ -90,14 +90,13 @@
       // move toward the goal
       const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy);
       // nobody goes from standing to a sprint in one frame: a fifth of a second of push-off, and the ground lost is made up on the way
-      const left = i === pl?.who && pl.grab != null && T > REACT ? pl.grab - 0.05 - T : 0; // the man on the ball reads it off the bat and runs at the pace that gets him there
-      if (left > 0) speed = Math.max(speed, Math.min(FLAT_OUT, L / left));
+      const left = i === pl?.who && pl.grab != null && T > pl.read ? pl.grab - 0.04 - T : 0; // the man on the ball reads it off the bat and runs at the pace that gets him there
       let stepL = Math.min(L, speed * mdt);
       if (pl && L > 0.4) {
         st0.go = (st0.go || 0) + mdt; const push = 0.2 + 0.8 * sm(st0.go / 0.2), full = stepL;
         stepL = full * push; st0.owed = (st0.owed || 0) + full - stepL;
-        if (push === 1 && st0.owed > 0) { const back = Math.min(st0.owed, full * 0.35, L - stepL); stepL += back; st0.owed -= back; }
-        if (left > 0 && left < 0.4) { const most = FLAT_OUT * mdt, need = Math.min(L, L * mdt / left); stepL = Math.max(stepL, Math.min(most, need)); } // on time for the catch, never faster than flat out
+        if (left > 0) { stepL = Math.min(L, Math.max(pl.out ? 0 : full, Math.min(FLAT_OUT, L / left) * mdt) * push); st0.owed = 0; }
+        else if (push === 1 && st0.owed > 0) { const back = Math.min(st0.owed, full * 0.35, L - stepL); stepL += back; st0.owed -= back; }
       } else { st0.go = 0; st0.owed = 0; }
       if (L > 1e-3) { st0.at[0] += (dx / L) * stepL; st0.at[1] += (dy / L) * stepL; }
       const clock = pl ? (pl.air ? 1.8 : 1.18) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / Math.max(mdt, 1e-3) / (RUN * clock), 0.35, 1) : 0;
@@ -108,7 +107,7 @@
       const mound = 0.83 * clamp(1.5 - far(st0.at, [0, 60.5]) / 9, 0, 1), w = P(st0.at[0], st0.at[1], i === 7 ? mound : 0), fw = P(face[0], face[1], 0);
       const want = Math.atan2(fw[0], fw[2]), cur = st0.yaw == null ? want : st0.yaw;
       let dyaw = want - cur; while (dyaw > Math.PI) dyaw -= 2 * Math.PI; while (dyaw < -Math.PI) dyaw += 2 * Math.PI;
-      st0.yaw = cur + clamp(dyaw * (1 - Math.exp(-dt * (pose ? 16 : 9))), -13 * dt, 13 * dt); // a body can only spin so fast
+      st0.yaw = cur + clamp(dyaw * (1 - Math.exp(-dt * (pose ? 16 : 9))), -11 * dt, 11 * dt); // a body can only spin so fast
       p.place(w, st0.yaw, p.mirror);
       const stand = readyPose(this.time + i * 1.3, pl ? 0 : crouch);
       let q = st0.vk > 0.05 ? lerpPose(stand, runPose(st0.ph, Math.min(1, st0.vk * 1.15)), clamp(st0.vk * 3, 0, 1)) : stand;
@@ -178,7 +177,8 @@
     // On a hit the ball gets there before him: he picks it up once it has rolled out
     const pace = out ? clamp(dist / Math.max(0.3, tc - REACT - 0.15), 6, fast * 2.5) : clamp(dist / Math.max(0.3, T + rollT - REACT), 4, fast);
     const grab = bb.hr ? null : out ? tc : Math.max(T + rollT, REACT + dist / pace) + 0.05;
-    const runs = this.planRuns(bb), pl = { t0: this.time, T: 0, who, spot, pace, grab, out, air, low: false, cu: out && !air ? cu : 1, stop: rest, rollT, force: runs.force, cover: [], runs: [], throws: [], carry: 0, beat: 0, key: `${bb.to.x}|${bb.to.y}|${bb.dur}` };
+    const runs = this.planRuns(bb), pl = { t0: this.time, T: 0, read: out && dist / Math.max(0.3, tc - REACT) > 45 ? 0.08 : REACT, who, // a long run starts at the crack of the bat
+      spot, pace, grab, out, air, low: false, cu: out && !air ? cu : 1, stop: rest, rollT, force: runs.force, cover: [], runs: [], throws: [], carry: 0, beat: 0, key: `${bb.to.x}|${bb.to.y}|${bb.dur}` };
     if (bb.hr) { // the nearest outfielder sprints to this park's wall and leaps; the ball is timed to clear his glove
       const ang = Math.atan2(land[0], land[1]), deg = clamp(ang / D2R, -45, 45);
       const wR = this.park && S.parks ? S.parks.simWall(this.park, deg) : S.wall(deg);

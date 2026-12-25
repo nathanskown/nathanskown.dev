@@ -211,6 +211,24 @@ for (const fps of [24,60,120]) {
   assert.equal(broadcast.frame(relay,relay.relay.rel-relay.cut).shot.name,"relay");
 }
 
+// Whoever goes after the ball is standing where it comes down when it does, on fast and slow phones, even when the broadcast cuts ahead.
+for(const fps of [24,60]) for(const [bk,ground,ang,dist] of [["1B",false,0,220],["1B",false,8,248],["1B",false,-20,301],["2B",false,25,330],["OUT",false,5,202],["OUT",false,-30,300],["OUT",true,12,140],["1B",true,-6,150]]) {
+  const t=ang*Math.PI/180, out=bk==="OUT", ab={bh:"R",ph:"R",runners:[0,0,0]};
+  const bb={ground,out,reach:!out,hr:false,bk,runs:0,rb:[0,0,0],ra:out?[0,0,0]:[1,0,0],to:{x:dist*Math.sin(t),y:dist*Math.cos(t),z:0},dur:Math.max(900,Math.min(2600,dist*5.2))};
+  const man=()=>standIn(stage,{drawables:[]});
+  Object.assign(stage,{time:0,fielders:Array.from({length:7},man),pitcher:man(),catcher:man(),play:null,playKey:null,park:null,
+    fieldHome:[[60,88],[30,126],[-30,126],[-60,88],[-165,255],[0,305],[165,255]]});
+  stage.fielders.forEach((p,i)=>p.place([stage.fieldHome[i][0],0,-stage.fieldHome[i][1]],0,false)); stage.battery(ab);
+  const clock=broadcast.plan(bb,stage.planPlay(bb),false); let caught=false;
+  for(let e=0;!caught && e*1000<=clock.duration;e+=1/fps) {
+    stage.time=e; bb.playTime=broadcast.frame(clock,e).time; bb.u=Math.min(1,e*1000/bb.dur);
+    stage.fieldPlay({mode:"play",bb,ab},1/fps,0);
+    const play=stage.play;
+    if(play.T>=play.grab) { caught=true; const at=stage.actor(play.who).fs.at; assert(Math.hypot(at[0]-play.spot[0],at[1]-play.spot[1])<4,"late to a "+bk+" at "+dist+" ft, "+fps+" fps"); }
+  }
+  assert(caught);
+}
+
 // Sample the actual skeleton against an elliptical torso at multiple heights.
 const {Person,runPose,batterPose,pitcherPose,batDir}=self.__poses;
 const {V}=self.DGL;
