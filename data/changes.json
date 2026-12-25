@@ -1,6 +1,30 @@
 {
- "updated": "2026-12-25T16:32:52+00:00",
+ "updated": "2026-12-25T16:36:30+00:00",
  "items": [
+  {
+   "at": "2026-12-25T16:35:48+00:00",
+   "msg": "Dingers: 3D fans, stadium sound and new cinematic moments"
+  },
+  {
+   "at": "2026-12-25T16:35:48+00:00",
+   "msg": "Dingers graphics: fine shadows, layered turf, granular clay, real cloth folds, stadium structure, broadcast motion blur"
+  },
+  {
+   "at": "2026-12-25T16:35:48+00:00",
+   "msg": "Dingers: firmer front leg, real slides, leaning turns, new catches, out calls you can see"
+  },
+  {
+   "at": "2026-12-25T16:35:48+00:00",
+   "msg": "Dingers: running elbows stay down, umpire's signals stay inside a phone screen"
+  },
+  {
+   "at": "2026-12-25T16:35:48+00:00",
+   "msg": "Dingers: hands go round the knees on the way down to a ground ball"
+  },
+  {
+   "at": "2026-12-25T16:35:48+00:00",
+   "msg": "Dingers: arms stay out of the body, motions rebuilt from real footage, umpire makes his calls"
+  },
   {
    "at": "2026-12-25T07:32:17+00:00",
    "msg": "Dingers: rebuild ballpark details and add cinematic intros"
@@ -56,30 +80,6 @@
   {
    "at": "2026-12-24T21:00:12+00:00",
    "msg": "Model history: timeline entries that open on request"
-  },
-  {
-   "at": "2026-12-24T21:00:12+00:00",
-   "msg": "Methodology: chapters that open on request"
-  },
-  {
-   "at": "2026-12-24T21:00:12+00:00",
-   "msg": "Screener: 25 rows first, readable rows on phones, data notes one tap away"
-  },
-  {
-   "at": "2026-12-24T21:00:12+00:00",
-   "msg": "Under the hood: a cleaner change log and a full-size holders link; Laurentian and Omaha clear of the score on small phones"
-  },
-  {
-   "at": "2026-12-24T20:05:22+00:00",
-   "msg": "Fix draft-card, country, date, and source-note bugs from the dry run."
-  },
-  {
-   "at": "2026-12-24T20:00:23+00:00",
-   "msg": "Show Emma Hoech's burial place, and keep no-address notes intact."
-  },
-  {
-   "at": "2026-12-24T07:40:00+00:00",
-   "msg": "Drop an unconfirmed birth when the confirmed birth already has the same place."
   }
  ]
 }
