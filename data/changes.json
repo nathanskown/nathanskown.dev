@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-25T19:49:52+00:00",
+ "updated": "2026-12-25T23:20:04+00:00",
  "items": [
+  {
+   "at": "2026-12-25T23:19:23+00:00",
+   "msg": "Dingers: close buttons always in view, retired career tabs, umpire fade, team names"
+  },
   {
    "at": "2026-12-25T19:49:18+00:00",
    "msg": "Dingers: returning players get the new Career picture right away"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-25T06:47:49+00:00",
    "msg": "Dingers: release check fixes and detailed jerseys"
-  },
-  {
-   "at": "2026-12-25T06:47:49+00:00",
-   "msg": "Dingers: fielders always reach the ball, smoother delivery and wall leap"
   }
  ]
 }
