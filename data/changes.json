@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-25T19:46:57+00:00",
+ "updated": "2026-12-25T19:49:52+00:00",
  "items": [
+  {
+   "at": "2026-12-25T19:49:18+00:00",
+   "msg": "Dingers: returning players get the new Career picture right away"
+  },
   {
    "at": "2026-12-25T19:40:47+00:00",
    "msg": "Dingers graphics: new share, home and Career pictures with the new players"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-25T06:47:49+00:00",
    "msg": "Dingers: fielders always reach the ball, smoother delivery and wall leap"
-  },
-  {
-   "at": "2026-12-25T05:50:36+00:00",
-   "msg": "Dingers: motion, edge and loading refinements"
   }
  ]
 }
