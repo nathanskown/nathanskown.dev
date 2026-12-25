@@ -575,6 +575,15 @@ test("review fixes: readable links, one label word, relationship chain, spelling
   const w = pages.relationChain(g, "me", "aw");
   assert.deepEqual([w.role, w.who, w.term], ["Wife", "unc", "uncle"]);
   assert.equal(pages.relationChain(g, "me", "gp"), null, "direct ancestors need no chain");
+  // a link still in doubt anywhere on the way says so; one between two living people does not count
+  const U = (x, y, ty = "parent") => ({ ...R(x, y, ty), status: "unconfirmed" });
+  const doubt = tree.familyGraph(people, [U("gp", "dad"), R("gp", "unc"), R("dad", "me"), R("unc", "cz"), R("unc", "aw", "spouse")]);
+  assert.deepEqual(pages.relationTo(doubt, "me", "gp"), { text: "grandfather", unc: true });
+  assert.deepEqual(pages.relationTo(doubt, "me", "dad"), { text: "father" });
+  assert.equal(pages.relationTo(doubt, "me", "aw").unc, true, "through the uncle, whose tie is in doubt");
+  assert.equal(pages.relationChain(doubt, "me", "aw").termUnc, true);
+  const alive = people.map((p) => (["gp", "dad"].includes(p.id) ? { ...p, is_living: 1 } : { ...p, is_living: 0 }));
+  assert.deepEqual(pages.relationTo(tree.familyGraph(alive, [U("gp", "dad"), R("dad", "me")]), "me", "gp"), { text: "grandfather" });
   const ps = [{ ...P("m1", "Ann", "Moses", null, 1850), bio: "Story.\n\nOther spellings: Mozis" }, P("m2", "Bea", "Mosses", null, 1860)];
   assert.deepEqual(pages.searchPeople(ps, "mosses").map((p) => p.id), ["m1", "m2"], "doubled letters fold together");
   assert.deepEqual(pages.searchPeople(ps, "mozis").map((p) => p.id), ["m1"], "other spellings are searched");

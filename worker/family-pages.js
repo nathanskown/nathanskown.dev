@@ -524,9 +524,11 @@ const b=box(),pad=b.width<640?20:60,T=top(),x0=Math.min(...ps.map(p=>p[0])),y0=M
 let k=clampK(Math.min((b.width-pad*2)/(x1-x0),(b.height-T-pad*2)/(y1-y0),1));
 const me=L.p[D.home[0]],READ=b.width<640?.85:1;  // names open at full reading size (19px names, 15px years)
 if(k<READ&&me){k=READ;const x=b.width/2-(me[0]+D.box[0]/2)*k,y=T+12-y0*k;  // the oldest row of the group just under the buttons
-return (me[1]+D.box[1])*k+y<=b.height-12?{k,x,y}:{k,x,y:T+(b.height-T)*.62-(me[1]+D.box[1]/2)*k}}
+return (me[1]+D.box[1])*k+y<=b.height-12?{k,x,y}:{k,x,y:b.height-28-(me[1]+D.box[1])*k}}
 return{k,x:b.width/2-(x0+x1)/2*k,y:T+(b.height-T)/2-(y0+y1)/2*k}}
 const fit=(l,pad)=>{const L=D.lay[l],b=box(),T=top();pad=pad==null?(b.width<640?16:44):pad;const k=clampK(Math.min((b.width-pad*2)/L.w,(b.height-T-pad*2)/L.h,1.1));return{k,x:(b.width-L.w*k)/2,y:T+(b.height-T-L.h*k)/2}};
+// one family line that fits the width with its names readable opens on its oldest generation; otherwise the usual view
+const named=(l,other)=>{const L=D.lay[l],b=box(),k=Math.min((b.width-88)/L.w,.75);return l==="all"||k<.55||fit(l).k>=k?other(l):{k,x:(b.width-L.w*k)/2,y:top()+20}};
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function to(t,ms){stop();if(reduce||!ms){v={...t};apply();return}
 const f={...v},b=box(),cx=b.width/2,cy=b.height/2,t0=performance.now();
@@ -590,7 +592,7 @@ if(p){n.style.transitionDelay=reduce||first?"0s":(Math.min(p[1]/L.h,1)*.22).toFi
 else{n.style.transitionDelay="0s";n.classList.add("gone");n.setAttribute("aria-hidden","true");a.setAttribute("tabindex","-1");if(a===rove)rove=null}}
 if(!rove){rove=svg.querySelector(".pl:not(.gone) a");if(rove)rove.setAttribute("tabindex","0")}
 cur=l;if(count)count.textContent=L.n+(l==="all"?" on the tree":" in this line");const ic=document.getElementById("icount");if(ic&&L.i!=null)ic.textContent=L.i;
-if(!first){history.replaceState(null,"",l==="all"?location.pathname:"?line="+encodeURIComponent(l));to(fit(l),1100)}}
+if(!first){history.replaceState(null,"",l==="all"?location.pathname:"?line="+encodeURIComponent(l));to(named(l,fit),1100)}}
 for(const a of chips)a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||document.querySelector(".results"))return;e.preventDefault();hi(null);used();show(a.dataset.l,false)});
 function fly(id,pulse){const p=D.lay[cur].p[id];if(!p)return;const b=box(),k=Math.max(v.k,b.width<640?.75:.95);
 to({k,x:b.width/2-(p[0]+W/2)*k,y:b.height/2-(p[1]+H/2)*k},900);
@@ -605,10 +607,10 @@ function pick(id){fi.value="";list();fi.blur();if(!D.lay[cur].p[id]){show("all",
 fi.addEventListener("input",list);
 fi.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!hits.length)return;sel=(sel+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;[...fl.querySelectorAll("button")].forEach((b,i)=>b.classList.toggle("sel",i===sel))}
 else if(e.key==="Enter"){e.preventDefault();if(hits[sel])pick(hits[sel][0])}else if(e.key==="Escape"){fi.value="";list()}});
-show(cur,true);v=near(cur);apply();
+show(cur,true);v=named(cur,near);apply();
 if(!reduce){svg.classList.add("intro");setTimeout(()=>svg.classList.remove("intro"),2600)}
 if(D.focus&&D.lay[cur].p[D.focus])setTimeout(()=>fly(D.focus,true),reduce?0:900);
-let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!hinted)to(near(cur),0)},150)});
+let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!hinted)to(named(cur,near),0)},150)});
 })();`;
 
 export async function renderHome(db, q, line = "", focus = "") {
@@ -632,7 +634,7 @@ export async function renderHome(db, q, line = "", focus = "") {
     const hits = searchPeople(persons, query);
     const also = searchMentions(persons, query, new Set(hits.map((p) => p.id))).slice(0, 30);
     const g0 = familyGraph(persons, rels), r0 = chooseRoot(g0, stored), rp = r0 ? g0.byId.get(r0) : null;
-    const relOf = (p) => { const r = rp && relationTo(g0, r0, p.id); return r && r.text !== "relative" ? `<span class="y">${r.role ? `${esc(r.role)} of ${esc(r.name)}, ` : ""}${esc(nick(rp))}’s ${esc(r.text)}</span>` : ""; };
+    const relOf = (p) => { const r = rp && relationTo(g0, r0, p.id); return r && r.text !== "relative" ? `<span class="y">${r.role ? `${esc(r.role)} of ${esc(r.name)}, ${lower(kinWords(rp, r))}` : kinWords(rp, r)}</span>` : ""; };
     results = `<div class="results">` + panel(1, `Results for “${esc(query)}”`, (hits.length
       ? `<ul class="hits">${hits.map((p) => `<li><div class="who">${whoLine(p, relOf(p))}</div></li>`).join("")}</ul>`
       : `<p class="muted">No one is named “${esc(query)}”. Try part of the name or another spelling, or browse <a href="/family/people">People A–Z</a>.</p>`)
@@ -691,7 +693,7 @@ export async function renderHome(db, q, line = "", focus = "") {
     + `<g id="cam">${edges}${plaques}</g></svg>`
     + `<div class="tools"><button type="button" id="zin" aria-label="Zoom in">${ZOOM_ICONS.in}</button><button type="button" id="zout" aria-label="Zoom out">${ZOOM_ICONS.out}</button><button type="button" id="zfit" aria-label="Show the whole tree">${ZOOM_ICONS.fit}</button></div>`
     + `<p class="hint" id="hint"><span class="hov">Drag to move · scroll to zoom · click a name to open it</span><span class="tch">Tap a name to open it · use + and − to zoom</span></p></section></div>`
-    + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Not yet confirmed: no record found yet</span>${byId.get(view.root) ? `<span><i class="r"></i>${esc(nick(byId.get(view.root)))}</span>` : ""}<span class="hov">Point at a name to see their direct line</span><span class="tch">Tap a name to open their page · drag with one finger to move</span><span>Zoomed out, colours show the four family lines</span></div>`;
+    + `<div class="key"><span><i></i>Confirmed</span><span><i class="u"></i>Not yet confirmed: not proven by a record yet</span>${byId.get(view.root) ? `<span><i class="r"></i>${esc(nick(byId.get(view.root)))}</span>` : ""}<span class="hov">Point at a name to see their direct line</span><span class="tch">Tap a name to open their page · drag with one finger to move</span><span>Zoomed out, colours show the four family lines</span></div>`;
   const general = context.length ? `<section class="ctx" aria-labelledby="ctx-h"><h2 id="ctx-h" class="label">Research notes and links</h2>`
     + `<p class="note">Not tied to one person.</p>`
     + context.map((c) => c.kind === "note"
@@ -904,12 +906,18 @@ const greats = (n) => (n <= 0 ? "" : n === 1 ? "great-" : n === 2 ? "great-great
 const bySex = (p, m, f, n) => (p && p.sex === "male" ? m : p && p.sex === "female" ? f : n);
 const TIMES = ["", "once", "twice"];
 
-// one person's ancestors with how many generations up each is (the person themself at 0)
-function upward(g, id) {
+// A link marked unconfirmed is in doubt. Between two living people it is not: their records are kept off the site on
+// purpose, so the mark there says nothing about the family.
+const inDoubt = (g, type, a, b) => !!g.statusOf && g.statusOf(type, a, b) === "unconfirmed"
+  && !((g.byId.get(a) || {}).is_living && (g.byId.get(b) || {}).is_living);
+
+// one person's ancestors with how many generations up each is (the person themself at 0); `sure` follows only the
+// parent links that are not in doubt
+function upward(g, id, sure = false) {
   const depth = new Map([[id, 0]]), queue = [id];
   while (queue.length) {
     const x = queue.shift();
-    for (const p of g.parentsOf(x)) if (!depth.has(p)) { depth.set(p, depth.get(x) + 1); queue.push(p); }
+    for (const p of g.parentsOf(x)) if (!depth.has(p) && !(sure && inDoubt(g, "parent", p, x))) { depth.set(p, depth.get(x) + 1); queue.push(p); }
   }
   return depth;
 }
@@ -940,25 +948,40 @@ function bloodTerm(g, root, id, up = upward(g, root)) {
   return `${ordinal(Math.min(d1, d2) - 1)} cousin${removed ? ` ${TIMES[removed] || removed + " times"} removed` : ""}`;
 }
 
+// Does the blood tie hang on a link still in doubt? No, when some shared ancestor is reached by sure links on both
+// sides over the same number of steps; and for a sibling link standing in for unknown parents, when that link is sure.
+function bloodInDoubt(g, root, id) {
+  const steps = (up, mine) => Math.min(...[...mine].filter(([a]) => up.has(a)).map(([a, d]) => d + up.get(a)));
+  const all = steps(upward(g, root), upward(g, id)), sure = upward(g, root, true);
+  if (all !== Infinity) return steps(sure, upward(g, id, true)) !== all;
+  return !g.sibsOf(id).some((s) => sure.has(s) && !inDoubt(g, "sibling", s, id));
+}
+
+// "Nathan’s great-grandfather", or "Possibly Nathan’s 3rd great-grandfather" when a link on the way is in doubt
+const lower = (s) => s.replace(/^Possibly /, "possibly ");
+const kinWords = (root, r) => `${r.unc ? "Possibly " : ""}${esc(nick(root))}’s ${esc(r.text)}`;
+
 // How someone is related to the archive's own person, in plain kinship words. By blood first; otherwise through
 // a marriage (step-ancestors, and the husband or wife of a relative); otherwise "relative" if the two are connected
-// at all. Returns null for the root person and for people with no connection.
+// at all. `unc` is set when the tie runs through a link still in doubt. Returns null for the root person and for people with no connection.
 export function relationTo(g, root, id) {
   if (!root || !id || id === root || !g.byId.has(root) || !g.byId.has(id)) return null;
   const up = upward(g, root), p = g.byId.get(id);
   const blood = bloodTerm(g, root, id, up);
-  if (blood) return { text: blood };
+  const mark = (r, unc) => (unc ? { ...r, unc: true } : r);
+  if (blood) return mark({ text: blood }, bloodInDoubt(g, root, id));
   if (g.spousesOf(root).includes(id)) return { text: bySex(p, "husband", "wife", "spouse") };
   // married to one of the root's ancestors without being recorded as that line's parent: a step-ancestor
   const anc = g.spousesOf(id).filter((x) => up.has(x)).sort((a, b) => up.get(a) - up.get(b))[0];
   if (anc) {
     const d = up.get(anc);
-    return { text: "step-" + greats(d - 2) + (d === 1 ? bySex(p, "father", "mother", "parent") : bySex(p, "grandfather", "grandmother", "grandparent")) };
+    return mark({ text: "step-" + greats(d - 2) + (d === 1 ? bySex(p, "father", "mother", "parent") : bySex(p, "grandfather", "grandmother", "grandparent")) },
+      bloodInDoubt(g, root, anc) || inDoubt(g, "spouse", id, anc));
   }
   // the husband or wife of a blood relative
   for (const sp of g.spousesOf(id)) {
     const t = bloodTerm(g, root, sp, up);
-    if (t) return { text: t, who: sp, name: displayName(g.byId.get(sp)), role: bySex(p, "Husband", "Wife", "Spouse") };
+    if (t) return mark({ text: t, who: sp, name: displayName(g.byId.get(sp)), role: bySex(p, "Husband", "Wife", "Spouse") }, bloodInDoubt(g, root, sp));
   }
   // anyone else connected through the recorded links
   const seen = new Set([root]), stack = [root];
@@ -993,8 +1016,9 @@ export function relationChain(g, root, id) {
   const up = upward(g, root), p = g.byId.get(id);
   if (up.has(id)) return null; // a direct ancestor needs no chain
   // a person's own kinship word; someone related only by marriage has none of their own
-  const termOf = (x) => { const r = x === root ? null : relationTo(g, root, x); return r && !r.role && r.text !== "relative" ? r.text : null; };
-  const link = (role, who, type, a, b) => ({ role, who, term: termOf(who), unc: g.statusOf && g.statusOf(type, a, b) === "unconfirmed" });
+  const kinOf = (x) => { const r = x === root ? null : relationTo(g, root, x); return r && !r.role && r.text !== "relative" ? r : null; };
+  const termOf = (x) => (kinOf(x) || {}).text || null;
+  const link = (role, who, type, a, b) => ({ role, who, term: termOf(who), ...(kinOf(who) && kinOf(who).unc ? { termUnc: true } : {}), unc: g.statusOf && g.statusOf(type, a, b) === "unconfirmed" });
   const c = commonAncestor(g, root, id, up);
   if (c && c.d1 > 0 && c.d2 > 0) {
     const lineKid = [...up].find(([x, d]) => d === c.d1 - 1 && g.parentsOf(x).includes(c.a));
@@ -1004,7 +1028,7 @@ export function relationChain(g, root, id) {
       const mid = g.parentsOf(id).find((x) => g.parentsOf(x).includes(c.a));
       return link(bySex(p, "Nephew", "Niece", "Nephew or niece"), L, "parent", mid || c.a, id);
     }
-    if (c.d2 >= 2) return { role: greats(c.d2 - 2).replace(/^g/, "G") + (c.d2 === 2 ? bySex(p, "Grandson", "Granddaughter", "Grandchild") : bySex(p, "grandson", "granddaughter", "grandchild")), who: c.a, term: termOf(c.a), unc: false };
+    if (c.d2 >= 2) return { role: greats(c.d2 - 2).replace(/^g/, "G") + (c.d2 === 2 ? bySex(p, "Grandson", "Granddaughter", "Grandchild") : bySex(p, "grandson", "granddaughter", "grandchild")), who: c.a, term: termOf(c.a), ...(kinOf(c.a) && kinOf(c.a).unc ? { termUnc: true } : {}), unc: false };
   }
   // married to a relative: "Wife of …, Jo’s 3rd great-grandfather"
   const sp = g.spousesOf(id).map((x) => [x, relationTo(g, root, x)]).filter(([x, r]) => r && r.text !== "relative" && !r.role)
@@ -1233,9 +1257,9 @@ export async function renderPerson(db, id) {
   const chain = rootP ? relationChain(g, root, p.id) : null;
   const who = (x) => `<a href="/family/p/${esc(x)}">${esc(displayName(g.byId.get(x)))}</a>`;
   const chainHtml = chain
-    ? `${esc(chain.role)} of ${who(chain.who)}${chain.term ? `, ${esc(nick(rootP))}’s ${esc(chain.term)}` : chain.who === root ? "" : ""}${chain.unc ? ` ${badge("unconfirmed")}` : ""}`
+    ? `${esc(chain.role)} of ${who(chain.who)}${chain.term ? `, ${lower(kinWords(rootP, { text: chain.term, unc: chain.termUnc }))}` : ""}${chain.unc ? ` ${badge("unconfirmed")}` : ""}`
     : "";
-  const termHtml = rel && rootP && rel.text !== "relative" && !rel.role ? `${esc(nick(rootP))}’s ${esc(rel.text)}` : "";
+  const termHtml = rel && rootP && rel.text !== "relative" && !rel.role ? kinWords(rootP, rel) : "";
   const relHtml = [termHtml, chainHtml].filter(Boolean).map((x) => `<span>${x}</span>`).join(`<span class="sep" aria-hidden="true">—</span>`) || (rel && rootP ? `${esc(nick(rootP))}’s relative` : "");
 
   const name = displayName(p);
@@ -1270,7 +1294,7 @@ export async function renderPerson(db, id) {
     // a cemetery's name or a birth in a "Catholic parish" says where, not what the person believed
     const ASIDE = /\b(?:cemetery|memorial park|entombment|buried|burial|was born|were born)\b/i;
     const faith = rl1 && FAITH.test(rl1) && !ASIDE.test(rl1) && !NONE.test(rl1);
-    facts.push(["Religion", faith ? withMark(clip(rl1.replace(/,?\s*(?:an?\s+)?Unconfirmed$/i, ""), 140), rc === "Unconfirmed" || /Unconfirmed$/i.test(rl1) ? "Unconfirmed" : rc)
+    facts.push(["Religion", faith ? withMark(clip(rl1.replace(/,?\s*(?:an?\s+)?Unconfirmed$/i, "").replace(/\s*\(Confirmed[^()]*\)\.?$/, ""), 140), rc === "Unconfirmed" || /Unconfirmed$/i.test(rl1) ? "Unconfirmed" : rc)
       : rl1 && !NONE.test(rl1) ? { v: "Not yet confirmed", muted: true } : { v: "Not stated in the records read", muted: true }]);
   }
   // B1: the record can be Confirmed while its only links to the family are not
@@ -1355,7 +1379,7 @@ export async function renderPerson(db, id) {
   if (leads.length) events.splice(0, events.length, ...events.filter((e) => !leads.includes(e)));
   if (events.length) {
     const uncNote = events.some((e) => /unconfirmed/i.test(`${e.conf} ${e.text}`)) || p.status !== "confirmed"
-      ? `<p class="note unc-note">“Not yet confirmed” and “Unconfirmed” both mean no record has been found for that detail yet. It is not a sign the detail is wrong.</p>` : "";
+      ? `<p class="note unc-note">“Not yet confirmed” and “Unconfirmed” both mean the records found so far do not prove that detail. It is not a sign the detail is wrong.</p>` : "";
     sections.push(panel(n++, thin ? "What we know" : "Life &amp; records", uncNote + events.map((e) => `<div class="ev"><div>${e.label ? `<h3>${esc(e.label)}</h3>` : ""}${e.conf ? badge(e.conf.toLowerCase()) : ""}</div><div>${evText(e)}${alsoHtml(e)}</div></div>`).join(""), `${events.length} entr${events.length === 1 ? "y" : "ies"}`, "records"));
   }
   // with a story on the page, the researcher's opening text sits here, unchanged
@@ -1388,7 +1412,7 @@ export async function renderPeople(db) {
   const g = familyGraph(persons, rels), root = chooseRoot(g, stored), rp = root ? g.byId.get(root) : null;
   const lines = familyLines(g, root);
   const dots = (id) => lines.map((l, i) => (l.members.has(id) ? `<i class="dot d${i}" aria-hidden="true"></i>` : "")).join("");
-  const relOf = (p) => { const r = rp && relationTo(g, root, p.id); return r && r.text !== "relative" ? `<span class="y">${r.role ? `${esc(r.role)} of ${esc(r.name)}, ` : ""}${esc(nick(rp))}’s ${esc(r.text)}</span>` : ""; };
+  const relOf = (p) => { const r = rp && relationTo(g, root, p.id); return r && r.text !== "relative" ? `<span class="y">${r.role ? `${esc(r.role)} of ${esc(r.name)}, ${lower(kinWords(rp, r))}` : kinWords(rp, r)}</span>` : ""; };
   const surname = (p) => fold(p.maiden_name || p.married_name || p.given_name);
   const sorted = [...persons].sort((a, b) => surname(a).localeCompare(surname(b)) || byBirth(a, b));
   const groups = new Map();
