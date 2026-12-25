@@ -1564,7 +1564,7 @@
         strip.top = (v.y-m.top+v.h-12) + "px";
       }
       const call = $("call").style;
-      const following=stage?.shotState?.name==="follow";
+      const following=stage?.shotState?.name==="follow" || $("call").firstElementChild?.textContent==="Replay"; // small and up top, so the card never covers the batter
       $("call").classList.toggle("on-base",following);
       call.top = v.y - m.top + v.h * (following ? .045 : cur?.boardUp ? .58 : .26) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px"; // while DINGER! is up on the big screen, the call sits below it
       if (cur && (cur.rep || cur.canSkip)) {
@@ -1597,7 +1597,7 @@
       const out = stage.frame(now, st);
       const feet=st.bb?.hr && !reduceMQ.matches ? presentation.flightFeet(st.ballW,cur?.out?.res?.dist,st.bb.u) : null;
       const badge=$("carryLive");
-      badge.hidden=feet==null || scr!=="play";
+      badge.hidden=feet==null || scr!=="play" || stage.shotState?.name==="replay"; // no distance while the ball is still on the bat
       if (!badge.hidden) {
         const m=mainRect;
         badge.lastElementChild.textContent=feet;

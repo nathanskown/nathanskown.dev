@@ -164,12 +164,20 @@
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform float uWeather, uEco;
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5];
-  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform sampler2DShadow uShadow; uniform mat4 uLVP;
+  uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow; uniform mat4 uLVP;
   out vec4 o;
   ${NOISE}
+  #ifdef SHADOW_BY_HAND
+  float sc(vec3 p){ // the same soft comparison, worked out here for phones whose built-in one gives wrong answers
+    vec2 z=vec2(textureSize(uShadow,0)), q=p.xy*z-.5, f=fract(q); ivec2 i=ivec2(floor(q)), m=ivec2(z)-1;
+    #define TX(X,Y) step(p.z,texelFetch(uShadow,clamp(i+ivec2(X,Y),ivec2(0),m),0).r)
+    return mix(mix(TX(0,0),TX(1,0),f.x),mix(TX(0,1),TX(1,1),f.x),f.y); }
+  #else
+  float sc(vec3 p){ return texture(uShadow,p); }
+  #endif
   float shadowAt(vec4 s){ vec3 p=s.xyz/s.w*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
     vec2 t=1./vec2(textureSize(uShadow,0)); float r=0.;
-    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) r+=texture(uShadow,vec3(p.xy+vec2(x,y)*t*1.85,p.z-.0012));
+    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) r+=sc(vec3(p.xy+vec2(x,y)*t*1.85,p.z-.0012));
     return r/9.; }
   // under the lights each player throws several faint shadows, one per light tower. The other towers' shadows come
   // from the one shadow map: step from the ground toward that tower and ask whether a body is in the way
@@ -179,7 +187,7 @@
     float occ=0., wsum=0.; vec2 t=1./vec2(textureSize(uShadow,0));
     for(int i=0;i<6;i++){ float h=(float(i)+.5)*.95; vec4 s=uLVP*vec4(vW+L*(h/L.y),1.); vec3 p=s.xyz/s.w*.5+.5; float w=1.-float(i)*.12;
       if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.&&p.z<1.){
-        float a=texture(uShadow,vec3(p.xy+vec2(-.5,-.5)*t*1.5,p.z-.0004))+texture(uShadow,vec3(p.xy+vec2(.5,.5)*t*1.5,p.z-.0004));
+        float a=sc(vec3(p.xy+vec2(-.5,-.5)*t*1.5,p.z-.0004))+sc(vec3(p.xy+vec2(.5,.5)*t*1.5,p.z-.0004));
         occ+=w*(1.-a*.5); }
       wsum+=w; }
     return clamp(occ/wsum*2.2,0.,1.); }
@@ -407,11 +415,11 @@
       float up=max(ex*section*step(.25,h2), wv*step(.35,h4));
       float bob=sin(uTime*(2.2+h*3.)+h*40.)*(.025+ex*.07)+up*.16;
       float pA=.24+.42*pocket;
-      vec3 shirt = h2<pA ? uTA : h2<pA+.06 ? uTB : h2<pA+.14 ? vec3(.74,.73,.7) : h2<pA+.5 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.62,.6);
+      vec3 shirt = h2<pA ? uTA*1.55+vec3(.02) : h2<pA+.06 ? uTB : h2<pA+.14 ? vec3(.74,.73,.7) : h2<pA+.5 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.62,.6);
       shirt*=.75+.4*h3;
       vec3 skin=mix(vec3(.22,.1,.05),vec3(.75,.48,.34),h21(c+11.));
       float sy=f.y-bob;
-      float halfW=.3-max(0.,sy-.3)*.3;
+      float halfW=.37-max(0.,sy-.3)*.34;
       float body=smoothstep(halfW+aa,halfW-aa,abs(f.x-.5))*smoothstep(.08-aa,.08+aa,sy)*smoothstep(.58+aa,.58-aa,sy);
       vec2 hd=(f-vec2(.5,.71+bob))*vec2(1.,.9); float head=smoothstep(.155+aa,.155-aa,length(hd));
       float cap=head*step(.62,h3)*smoothstep(.72+bob-aa,.72+bob+aa,f.y);
@@ -420,7 +428,7 @@
       float round_=clamp(1.-pow(abs(f.x-.5)/max(halfW,.05),2.)*.6,0.,1.); shirt*=round_*mix(.42,1.25,smoothstep(.1,.56,sy));
       shirt*=1.-.4*smoothstep(.09,.0,abs(f.x-.5))*step(.8,h4)*step(.2,sy); // open jackets
       skin*=mix(.7,1.2,smoothstep(.6,.84,f.y-bob));
-      seat*=.45;
+      seat*=.3;
       col=mix(seat*(f.y<.6?1.:.6),shirt,clamp(max(body,arms),0.,1.)); col=mix(col,skin*.85,head); 
       vec3 top_=h4<.45?uTA*.8:h4<.7?vec3(.035,.025,.02):h4<.85?vec3(.2,.11,.05):uTB*.7; float hair=head*smoothstep(.76+bob-aa,.76+bob+aa,f.y);
       col=mix(col,top_,max(cap,hair*.9));
@@ -545,9 +553,11 @@
     }
     else if(uMode==13){
       // Broad reflections from the light banks in the helmet clear coat.
-      vec3 refl=reflect(normalize(vW-uCam),N);
-      vec2 bank=abs(vec2(abs(refl.x)-.62,refl.y-.64));
-      float strip=(1.-smoothstep(.08,.18,bank.x))*(1.-smoothstep(.015,.085,bank.y));
+      vec3 refl=reflect(normalize(vW-uCam),N); float strip=0.;
+      for(int k=0;k<6;k++){ // each bank of lights shows up as its own small bright panel, bent round the shell
+        vec3 t=normalize(vec3((k%2==0?-1.:1.)*(k<2?285.:k<4?265.:260.),215.,k<2?-148.:k<4?86.:-450.));
+        vec3 sx=normalize(cross(vec3(0.,1.,0.),t)), sy=cross(t,sx); float f=dot(refl,t); vec2 q=abs(vec2(dot(refl,sx),dot(refl,sy)));
+        strip+=step(0.,f)*(1.-smoothstep(.13,.25,q.x))*(1.-smoothstep(.06,.13,q.y))*(k<2?.62:.3); }
       em+=vec3(.9,1.,1.15)*strip;
       if(uEco<.5){ float hz=refl.y; vec3 env=mix(vec3(.03,.07,.015),vec3(.02,.025,.06),smoothstep(-.05,.02,hz)); // turf below, stands around, sky above
         float bowl=smoothstep(0.,.04,hz)*(1.-smoothstep(.2,.3,hz)); env+=bowl*uTA*.12*(.5+vn(vec2(atan(refl.x,refl.z)*22.,hz*60.)));
@@ -588,7 +598,7 @@
       if(k>.01){ float h0=foldH(vU), hx=foldH(vU+ux)-h0, hy=foldH(vU+uy)-h0;
         vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1);
         vec3 g=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-7); float gl=length(g); g/=1.+gl*.8; // steep creases level off, so cloth never turns to crumpled foil
-        N=normalize(N-g*.22*k); foldAO=mix(1.,.82+.25*h0,k); } }
+        N=normalize(N-g*.17*k); foldAO=mix(1.,.84+.22*h0,k); } }
     base*=foldAO;
     if(uSurf>=1){ // far-off players: a touch more contrast and colour, so a grey road uniform doesn't melt into the clay
       float farP=smoothstep(110.,260.,length(vW-uCam)); float l=dot(base,vec3(.299,.587,.114));
@@ -619,12 +629,16 @@
     if(uSurf==2){
       float edge=pow(1.-clamp(dot(N,Vd),0.,1.),2.5);
       float back=max(dot(N,normalize(vec3(.55,.76,-.62))),0.);
-      c+=vec3(.32,.50,.78)*edge*back;
+      c+=vec3(.32,.50,.78)*edge*back*.45;
     }
     if(uSurf==1) c=mix(c,base*(amb+.82*uL1C*d1*sh+.76*uL2C*d2),.75);
     if(uSurf==3){
-      // Soft fill under the bill keeps the eyes readable in a dugout close-up.
-      c=base*(vec3(.42,.39,.38)+.54*uL1C*max(0.,.45+.55*n1)*mix(.55,1.,sh)+.48*uL2C*d2);
+      // a face lit like a portrait: one warm side, one cool side, the cap's shade across the brow, light bleeding through the skin
+      float key=max(0.,(n1+.42)/1.42), brim=smoothstep(.62,.16,vL.y)*.62+.38, under=smoothstep(-.95,-.3,vL.y);
+      vec3 li=vec3(.34,.33,.36)*mix(.55,1.,under)+.66*uL1C*key*mix(.6,1.,sh)*brim+.46*uL2C*d2;
+      li+=vec3(.20,.05,.02)*smoothstep(-.5,.1,n1)*(1.-smoothstep(.1,.6,n1)); li+=vec3(.10,.05,.025)*max(-N.y,0.);
+      c=base*li;
+      c+=uL1C*.05*pow(max(dot(N,H1),0.),22.)*brim+uL1C*.05*pow(max(dot(N,H1),0.),90.)*brim;
     }
     if(uSurf==3){
       float rim=pow(1.-clamp(dot(N,Vd),0.,1.),3.);
@@ -645,6 +659,7 @@
       c-=base*amb*.22;                                                                                        // less flat fill, so the form reads
       float sw=.55+.45*vn(vW.xy*38.+vW.z*21.);                                                                // sweat under the lights: a tight, broken highlight
       c+=uL1C*pow(max(dot(N,H1),0.),110.)*.32*sw*sh + uL2C*pow(max(dot(N,H2),0.),70.)*.18*sw;
+      c*=.52; // bare hands and necks sit at the same exposure as the face
       float rim=pow(1.-max(dot(N,Vd),0.),3.)*max(dot(N,-uL2D)*.5+.5,0.);                                      // a cool edge from the far towers
       c+=vec3(.5,.6,.85)*rim*.16; }
     if(uMode==1){ // turf shines toward the lights at a low angle, brighter on the stripes that lie away from you
@@ -656,7 +671,7 @@
         c*=1.-.17*t*near; } }
     if(uSurf>=1){ // the far light banks: a bright, crisp edge that lifts every player off the background
       float e3=pow(1.-clamp(dot(N,Vd),0.,1.),uSurf==3?3.6:2.8); vec3 bl=normalize(vec3(-Vd.x*.75+.35,.62,-Vd.z*.75));
-      c+=vec3(.78,.88,1.15)*e3*pow(max(dot(N,bl),0.),1.3)*(uSurf==1?.42:.34);
+      c+=vec3(.78,.88,1.15)*e3*pow(max(dot(N,bl),0.),1.3)*(uSurf==1?.42:uSurf==2?.15:.22);
       c*=mix(.84,1.,smoothstep(0.,3.2,vW.y)); // legs fall off a little, and pick up warm light from the clay
       c+=base*vec3(.16,.065,.028)*max(-N.y*.6+.4,0.)*exp(-vW.y*.45); }
     c+=base*uFx.rgb*(.45+.55*max(N.y,0.)+.5*max(dot(N,normalize(vec3(0.,.35,-1.))),0.))*(uMode==1?.55+.75*gFlip*(1.-gDirt):1.); // firework light: strongest on whatever faces the outfield sky
@@ -675,6 +690,8 @@
   const FS_PTS = `#version 300 es
   precision mediump float; in vec4 vC; uniform float uOut; out vec4 o;
   void main(){ vec2 c=gl_PointCoord*2.-1.; float d=dot(c,c); if(d>1.)discard;
+    if(vC.a<-1.5){ float v=-vC.a-2., an=fract(v)*6.28318, flip=.22+floor(v)*.2; vec2 p=mat2(cos(an),sin(an),-sin(an),cos(an))*c; // a scrap of paper: turned one way, tipped another
+      if(abs(p.x)>.62||abs(p.y)>flip) discard; o=vec4(vC.rgb*uOut,1.); return; }
     if(vC.a<0.){ float k=-vC.a*(1.-d)*(1.-d); o=vec4(vC.rgb*k*uOut,k); return; } // a negative alpha is dust: it hides what's behind it
     float a=exp(-d*3.5)*(1.-d*d), k=exp(-d*14.); o=vec4((vC.rgb*a+vec3(max(vC.r,max(vC.g,vC.b)))*k*.55)*vC.a*uOut,0.); }`;
   const VS_FS = `#version 300 es
@@ -780,6 +797,27 @@
     return p;
   }
 
+  // Some phones answer "is this point in shadow?" wrongly, which left the whole infield dark. Ask once with a known answer.
+  function shadowsWork(gl, tex, fb) {
+    try {
+      const vs = `#version 300 es
+      void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.); }`, fs = `#version 300 es
+      precision highp float; precision highp sampler2DShadow; uniform sampler2DShadow uShadow; out vec4 o; void main(){ o=vec4(texture(uShadow,vec3(.5,.5,.5))); }`;
+      const q = compile(gl, vs, fs), t = gl.createTexture(), out = gl.createFramebuffer(), px = new Uint8Array(4), ok = [];
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, out); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.disable(gl.DEPTH_TEST);
+      for (const d of [1, 0]) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.clearDepth(d); gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, out); gl.viewport(0, 0, 1, 1); gl.useProgram(q); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(q.u("uShadow"), 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ok.push(d ? px[0] > 200 : px[0] < 50);
+      }
+      gl.clearDepth(1); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteTexture(t); gl.deleteFramebuffer(out); gl.deleteVertexArray(vao); gl.deleteProgram(q);
+      return ok[0] && ok[1];
+    } catch { gl.clearDepth(1); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return true; }
+  }
+
   /* ---------- renderer ---------- */
   function Renderer(canvas) {
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: true, stencil: false, powerPreference: "high-performance" });
@@ -787,7 +825,6 @@
     this.gl = gl; this.cv = canvas;
     this.hdr = !!gl.getExtension("EXT_color_buffer_float");
     this.out = this.hdr ? 1 : 0.5; // without float buffers the scene is stored at half brightness and doubled later
-    this.lit = compile(gl, VS_LIT, FS_LIT);
     this.depth = compile(gl, VS_DEPTH, FS_DEPTH);
     this.pts = compile(gl, VS_PTS, FS_PTS);
     this.bright = compile(gl, VS_FS, FS_BRIGHT);
@@ -798,6 +835,12 @@
     this.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0);
     this.shadowSize = 2048;
     this.makeShadow();
+    this.shadowByHand = /[?&]handshadow\b/.test(location.search) || !shadowsWork(gl, this.shadowTex, this.shadowFb);
+    if (this.shadowByHand) {
+      gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.NONE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    }
+    this.lit = compile(gl, VS_LIT, FS_LIT.replace("#version 300 es\n", "#version 300 es\n" + (this.shadowByHand ? "#define SHADOW_BY_HAND\n#define SHADOW_T highp sampler2D\n" : "#define SHADOW_T highp sampler2DShadow\n")));
     this.ptsBuf = gl.createBuffer(); this.ptsVao = gl.createVertexArray();
     gl.bindVertexArray(this.ptsVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ptsBuf);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);

@@ -778,33 +778,59 @@
     };
     x.setTransform(S/1000,0,0,-S/1000,W/2,H/2);
     x.fillStyle = "rgb("+sk+")"; x.fillRect(-350,-470,700,940);
+    // soft modelling under the features: painted light, the way a portrait is blocked in before the detail
+    const soft = (a,b,w,h,rgb,al) => { x.save(); x.translate(a,b); x.scale(w,h); const g=x.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,"rgba("+rgb+","+al+")"); g.addColorStop(.55,"rgba("+rgb+","+al*.45+")"); g.addColorStop(1,"rgba("+rgb+",0)"); x.fillStyle=g; x.beginPath(); x.arc(0,0,1,0,TAU); x.fill(); x.restore(); };
+    const deep = sk.map((v,i)=>Math.round(v*[.62,.47,.43][i])), warm = [Math.min(255,sk[0]*1.02|0),sk[1]*.7|0,sk[2]*.62|0], glow = sk.map(v=>Math.min(255,Math.round(v*1.16+10)));
+    soft(0,300,330,150,deep,.42);                                   // the shade of the brim across the forehead
+    for (const side of [-1,1]) {
+      soft(side*112,58,112,72,deep,.62);                             // eye sockets
+      soft(side*46,-22,30,92,deep,.42);                              // the sides of the nose
+      soft(side*178,-62,104,70,warm,.44);                            // blood in the cheeks
+      soft(side*176,-8,74,34,glow,.6);                               // light along the cheekbone
+      soft(side*268,-170,120,200,deep,.6);                           // the jaw turning away
+      soft(side*118,-128,26,46,deep,.26);                            // the crease from nose to mouth
+    }
+    soft(0,-14,24,98,glow,.75); soft(0,-52,34,24,glow,.6);          // bridge and tip of the nose
+    soft(0,-108,30,18,deep,.32); soft(0,-196,92,24,deep,.5);        // under the nose, under the lip
+    soft(0,-262,74,46,glow,.4); soft(0,-372,210,72,deep,.7);        // chin, and the shade beneath it
     const brow = "rgb("+hair+")", tilt = o.eyeBlack ? 8 : o.whiskers ? 4 : -3;
     if (o.whiskers) {
       fill("M-317 40 Q-260 -142 -145 -160 L-101 -207 Q0 -227 101 -207 L145 -160 Q260 -142 317 40 L320 -450 H-320Z",
-        "rgba("+hair+","+(o.whiskers==="horseshoe" ? .84 : .27)+")");
+        "rgba("+hair+","+(o.whiskers==="horseshoe" ? .84 : .2)+")");
+      if(o.whiskers!=="horseshoe") for(const k of [1,2,3]) { x.save(); x.translate(0,k*9); fill("M-317 40 Q-260 -142 -145 -160 L-101 -207 Q0 -227 101 -207 L145 -160 Q260 -142 317 40 L320 -450 H-320Z","rgba("+hair+",.035)"); x.restore(); }
     }
     for (const side of [-1,1]) {
       x.save(); x.scale(side,1);
-      oval(160,-23,54,19,"rgba(179,63,27,.14)");
+      
       const eye = new Path2D("M49 42 Q102 86 185 73 Q171 4 92 13 Q62 17 49 42Z");
-      x.fillStyle="#fff5de"; x.fill(eye);
+      x.fillStyle="#efe6da"; x.fill(eye);
       x.save(); x.clip(eye);
       oval(110,48,36,42,ink);
       oval(110,41,27,31,"#814330");
       oval(110,52,24,31,"#151421");
-      oval(99,63,9,9,"#ffffff");
+      for(let k=0;k<22;k++){ const t=k/22*TAU; x.strokeStyle=k%2?"rgba(214,140,84,.5)":"rgba(60,26,16,.45)"; x.lineWidth=2; x.beginPath(); x.moveTo(110+13*Math.cos(t),44+15*Math.sin(t)); x.lineTo(110+25*Math.cos(t),42+28*Math.sin(t)); x.stroke(); }
+      oval(110,46,13,16,"#0b0a12");
+      { const g=x.createLinearGradient(0,90,0,40); g.addColorStop(0,"rgba(30,16,24,.72)"); g.addColorStop(1,"rgba(30,16,24,0)"); x.fillStyle=g; x.fillRect(30,0,180,96); } // the lid's shadow on the eye
+      oval(99,60,8,9,"#ffffff"); oval(121,32,5,5,"rgba(255,255,255,.45)");
+      oval(53,40,8,8,"rgba(196,98,84,.7)");
       x.restore();
+      x.strokeStyle="rgba("+deep+",.8)"; x.lineWidth=5; x.lineCap="round"; x.beginPath(); x.moveTo(52,68); x.quadraticCurveTo(104,112,186,92); x.stroke(); // the fold of the lid
+      x.strokeStyle="rgba("+deep+",.55)"; x.lineWidth=4; x.beginPath(); x.moveTo(62,22); x.quadraticCurveTo(104,-8,168,14); x.stroke();
       fill("M45 38 Q84 88 196 83 L182 62 Q113 80 45 38",ink);
       fill("M34 "+(103-tilt)+" L143 139 Q181 146 208 112 L159 113 L46 "+(75-tilt)+"Z",brow);
+      x.strokeStyle=brow; x.lineCap="round"; for(let k=0;k<20;k++){ const t=k/25, bx=40+t*158, by=(t<.7?90-tilt+t/.7*38:128-(t-.7)*50), l=14-t*9; x.lineWidth=5-t*2; x.beginPath(); x.moveTo(bx,by-6); x.lineTo(bx+10+t*8,by+l); x.stroke(); } // hairs, so the brow has an edge that breaks up
       if(o.eyeBlack) fill("M73 -12 L197 -1 L190 -29 L82 -39Z","#232130");
       x.restore();
     }
-    fill("M-34 -67 L2 -80 L40 -65 L13 -93 L-13 -92Z","rgba(86,34,23,.58)");
+    for (const side of [-1,1]) { soft(side*17,-82,15,10,[40,14,12],.85); soft(side*36,-66,13,26,deep,.7); }
+    // lips: the upper one in shade, the lower one catching the light
+    soft(0,-138,88,17,[Math.min(255,deep[0]*1.12|0),deep[1]*.86|0,deep[2]*.92|0],.9); soft(0,-168,70,19,[Math.min(255,sk[0]*1.0|0),sk[1]*.68|0,sk[2]*.68|0],.85); soft(-10,-164,30,7,[255,214,200],.35);
+    if(o.whiskers) for(let k=0;k<900;k++){ const a=Math.sin(k*12.99)*43758.5, b=Math.sin(k*78.2)*12543.1, X=((a-Math.floor(a))*2-1)*300, Y=-150-(b-Math.floor(b))*250; if(Math.abs(X)<90&&Y>-200) continue; x.strokeStyle="rgba("+hair+",.35)"; x.lineWidth=2; x.beginPath(); x.moveTo(X,Y); x.lineTo(X+X*.012,Y-6); x.stroke(); }
     fill(o.eyeBlack ? "M-93 -145 Q3 -162 95 -122 Q59 -180 -93 -145" :
       "M-83 -157 Q-21 -133 81 -148 Q-5 -152 -83 -157",ink);
     if(o.whiskers==="horseshoe") fill("M-119 -174 Q-91 -98 0 -109 Q90 -98 119 -174 L74 -138 L0 -128 L-74 -138Z",brow);
     // wrap into the head's texture: straight ahead in the middle, out to FACE_TH at the edge; linear colour
-    const src = x.getImageData(0, 0, W, H).data, T = 512, out = canvas(T, T), ox = out.getContext("2d"), img = ox.createImageData(T, T), d = img.data;
+    const src = x.getImageData(0, 0, W, H).data, T = 720, out = canvas(T, T), ox = out.getContext("2d"), img = ox.createImageData(T, T), d = img.data;
     const lin = new Float32Array(256); for (let i = 0; i < 256; i++) lin[i] = Math.pow(i / 255, 2.2) * 255;
     for (let py = 0; py < T; py++) for (let px = 0; px < T; px++) {
       const dx = ((px + 0.5) / T - 0.5) * 2, dy = (1 - (py + 0.5) / T - 0.5) * 2, r = Math.hypot(dx, dy), th = Math.min(r, 1) * FACE_TH;
@@ -1522,7 +1548,7 @@
     const base = W(V.add(J.spine, V.mul(J.u, -0.02))), nk = W(V.add(J.neck, V.mul(J.u, 0.1)));
     const torso = (t) => {
       const dep = (0.32 + 0.07 * bump(t, 0.58, 0.22) - 0.097 * sstep(0.86, 1, t)) * 1.14;
-      const wid = (0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.13 * sstep(0.5, 0.8, t) - 0.10 * sstep(0.8, 0.93, t) - 0.3 * sstep(0.9, 1, t)) * 1.21, tuck = 1 - 0.07 * Math.pow(1 - sstep(0, 0.1, t), 2); // gathered in at the belt
+      const wid = (0.47 + 0.04 * sstep(0.2, 0.55, t) + 0.13 * sstep(0.5, 0.8, t) - 0.055 * sstep(0.8, 0.93, t) - 0.345 * sstep(0.9, 1, t)) * 1.21, tuck = 1 - 0.07 * Math.pow(1 - sstep(0, 0.1, t), 2); // gathered in at the belt
       return [dep * (2 - tuck), wid * tuck, 0.03 * bump(t, 0.6, 0.15) - 0.02 * bump(t, 0.85, 0.1), 0, 2 + 0.45 * bump(t, 0.7, 0.12), 1 - 0.18 * bump(t, 0.78, 0.07)];
     };
     const twist=V.dot(J.hl,J.f);
@@ -1551,11 +1577,11 @@
       // A rounded sleeve cap follows the upper arm alone. A tight bend at the
       // shoulder used to turn adjacent fabric rings inside out.
       const axis = V.norm(V.sub(pts[2],pts[1]));
-      const cap = V.sub(pts[1],V.mul(axis,.25)), cuff = V.lerp(pts[1],pts[2],.71);
+      const cap = V.add(V.sub(pts[1],V.mul(axis,.165)),V.mul(l,-.035*side*(this.mirror?-1:1))), cuff = V.lerp(pts[1],pts[2],.71);
       Je.grids[1 + k].poleNormal = V.mul(axis,-1);
       Je.sweep(1 + k, (t) => V.lerp(cap,cuff,t), () => ref, (t) => {
         const h = Math.max(0,1-t/.31);
-        const r = .259 * Math.sqrt(1-h*h) - .033 * sstep(.32,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
+        const r = .236 * Math.sqrt(1-h*h) - .012 * sstep(.3,.75,t) + .012 * sstep(.82,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
         (t, a) => 0.02 * Math.sin(a * 4 + t * 7) * t, (t, a) => 1 - 0.08 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
     });
     const ax = V.sub(nk, base), axL = V.len(ax), T = V.mul(ax, 1 / axL);
@@ -1574,8 +1600,8 @@
       return (rho - 1) / gl;
     };
     for (const sf of [P, Bt, Sk, Je, Ar]) { sf.normals(); if (sf === P) sf.meltNormals();
-      if (sf === Je && !far) { const arms = coneDist(sleeves.flatMap((p) => [[p[0], p[1], 0.2, 0.265], [p[1], p[2], 0.268, 0.255]]));
-        Je.seam(0, 0.45, 0.97, 0.05, arms); Je.seam(1, 0, 0.9, 0.05, torsoDist); Je.seam(2, 0, 0.9, 0.05, torsoDist); } this.st.r.updateMesh(sf.mesh, sf.p, sf.n, sf.c); }
+      if (sf === Je && !far) { const arms = coneDist(sleeves.flatMap((p) => [[p[0], p[1], 0.2, 0.242], [p[1], p[2], 0.242, 0.232]]));
+        Je.seam(0, 0.45, 0.97, 0.085, arms); Je.seam(1, 0, 0.9, 0.085, torsoDist); Je.seam(2, 0, 0.9, 0.085, torsoDist); } this.st.r.updateMesh(sf.mesh, sf.p, sf.n, sf.c); }
   };
 
   /* ---------- looks ---------- */
@@ -2067,8 +2093,8 @@
   // confetti: bright paper in the club's colours, tumbling down past the camera
   SP.confetti = function (n, o) {
     const cols = this.showCols || [GOLD, WHITE], e = this.cam.eye, f = V.norm(V.sub(this.cam.at, e)), far = (o && o.far) || 60;
-    for (let i = 0; i < (this.eco ? n * 0.4 : n); i++) { const d = 9 + Math.random() * far, w = (Math.random() - 0.5) * d * 1.7;
-      this.emit({ p: [e[0] + f[0] * d - f[2] * w, Math.max(e[1], 3) + 6 + Math.random() * 26, e[2] + f[2] * d + f[0] * w], v: [(Math.random() - 0.5) * 5, -2, (Math.random() - 0.5) * 5], g: 7, drag: 1.5, life: 6 + Math.random() * 3, size: 0.17 + Math.random() * 0.1, col: cols[(Math.random() * cols.length) | 0], a: -1, paper: Math.random() * 6.28 }); }
+    for (let i = 0; i < (this.eco ? n * 0.4 : n); i++) { const d = 11 + Math.pow(Math.random(), 1.6) * far, w = (Math.random() - 0.5) * d * 1.7;
+      this.emit({ p: [e[0] + f[0] * d - f[2] * w, Math.max(e[1], 3) + 6 + Math.random() * 26, e[2] + f[2] * d + f[0] * w], v: [(Math.random() - 0.5) * 5, -2, (Math.random() - 0.5) * 5], g: 7, drag: 1.5, life: 6 + Math.random() * 3, size: 0.2 + Math.random() * 0.13, col: cols[(Math.random() * cols.length) | 0], a: -1, paper: Math.random() * 6.28 }); }
   };
   SP.stepParts = function (dt, start) {
     let n = start; const out = this.pts, keep = [], born = [], booms = [];
@@ -2082,7 +2108,7 @@
       if (q.trail && this.parts.length + born.length < 4200) born.push({ p: q.p.slice(), v: [(Math.random() - 0.5) * 3, -2 - Math.random() * 3, (Math.random() - 0.5) * 3], g: 4, drag: 2, life: q.trail * (0.5 + Math.random() * 0.5), age: 0, size: q.size * 0.55, col: q.col, a: q.a * 0.45 * fade });
       let col = q.col;
       if (q.paper != null) { // each scrap flashes as it turns over
-        const t = Math.abs(Math.sin(q.age * 7 + q.paper)); a = -Math.min(1, fade * 4) * (0.35 + 0.65 * t); col = V.mul(col, 0.45 + 1.1 * t); q.p[0] += Math.sin(q.age * 3 + q.paper) * dt * 2.4;
+        const t = Math.abs(Math.sin(q.age * 7 + q.paper)); a = -2 - ((q.age * 0.35 + q.paper) % 1) * 0.98 - Math.min(3, Math.floor(t * 4)); col = V.mul(col, 0.4 + 0.95 * t); q.p[0] += Math.sin(q.age * 3 + q.paper) * dt * 2.4;
       }
       if (q.tail) { // white hot at the break, then its colour, then an ember: with a streak drawn back along its path
         const hot = Math.max(0, 1 - q.age * 5), dim = fade * fade, L = q.tail * Math.min(1, q.age * 4), J = this.eco ? 3 : 8;
@@ -2346,6 +2372,10 @@
     this.runTrain(st.reducedMotion ? 0 : dt); this.flyBarrel(dt * (st.slow || 1));
     // camera
     this.direct(dt, st);
+    // paper falls once per home run, when the camera is down among the players
+    const yours = st.bb?.hr && !st.bb.sad && !st.bb.calm && this.shotState?.name === "follow";
+    if (!st.reducedMotion && (st.cheer != null || yours)) { if (!this.papered) { this.papered = true; this.showCols ||= [this.teamA, this.teamB, WHITE]; this.confetti(st.victory || st.bb?.walkoff ? 420 : 240); } }
+    else if (!st.bb && st.trot == null) this.papered = false;
     if (st.cheer != null && this.batter && !st.reducedMotion) {
       if(st.victory && !this.victory) {
         const b=this.batter.pos;
@@ -2354,7 +2384,6 @@
         });
       }
       if (!this.cheering) {
-        this.confetti(st.victory ? 260 : 130);
         const b = this.batter.pos;
         for (const sign of [-1,1]) this.burst(V.add(b,[sign*4,1.7,-2]),28,{
           speed: 12, cols: [this.teamB,[1,.68,.14],[1,.96,.74]], g: 17, drag: 1.1,
