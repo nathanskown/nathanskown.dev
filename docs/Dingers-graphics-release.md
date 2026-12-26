@@ -1,6 +1,6 @@
 # Dingers under the lights
 
-Review build on `feature/dingers-night`, based on `2a273f5fa`. No production release.
+Release prepared on `feature/dingers-night`, based on `1dccfad6c`.
 
 ## Visual review
 
@@ -14,13 +14,13 @@ The baseline already contains the procedural player heads, skin and facial hair 
 | Field | Saturated turf and heavy corner darkening distract from play. | Cooler greens, mower marks, less vignette, dusk color near the horizon and warmer key lighting against cool fill. |
 | Ballpark | Distant seats merge into bands. The wide celebration could lose the field behind a placard. | Adjust distant shading, stair lights, fan colors and timing, raise the celebration camera, anchor light towers and add big-park fascia accents. Wide-angle seat distortion is still visible at the sides. |
 | Broadcast | Warm-up shots leave space around the pitcher. Graphics lack contrast over busy backgrounds. | Tighter mound view, higher-contrast score and count, name graphics and result presentation. |
-| Motion | Waiting players can look synchronized. | Individual fielders shift weight and glance around. The pitcher breathes into the set. The adjustment ends by 15% of the windup. Reduced motion suppresses the added movement. |
+| Motion | Waiting players can look synchronized. | Individual fielders shift weight and glance around. The pitcher breathes into the set. Pitcher breathing ends by 15% of the windup. The idle bat waggle eases out before release. A rounded elbow contour softens the forearm transition. Reduced motion suppresses the added movement. |
 | Career | The new pick can obscure the draft text. An office chair intersects a standing pose. | Revised name wall, separate club caption and conditional chair. Lateral camera drift on eligible wides and light particles in selected interiors. Existing scene duration and skip controls remain intact. |
 | Navigation | The Career action competes with the hero art. | Darker backdrop, clearer gold action, selected tab treatment, quote and decision styles, compact spacing on short screens. |
 
 ## Keeping the game stable
 
-The simulation, scoring, daily seed, opponent data, save format, career economy and progression are untouched. The new shader detail is procedural. Leather grain and scene particles skip the economy path. The renderer defers the sky until after opaque geometry and before transparent draws, allowing the depth buffer to reject hidden sky pixels. The eight changed CSS and JavaScript files total 209,382 bytes under individual gzip compression compared with 205,909 before, a 3,473 byte increase. This measures transfer size only.
+The simulation, scoring, daily seed, opponent data, save format, career economy and progression are untouched. The new shader detail is procedural. Leather grain and scene particles skip the economy path. The renderer defers the sky until after opaque geometry and before transparent draws, allowing the depth buffer to reject hidden sky pixels. The eight changed CSS and JavaScript files total 209,679 bytes under individual gzip compression compared with 206,047 before, a 3,632 byte increase. This measures transfer size only.
 
 ### Repeatable checks
 
@@ -45,7 +45,7 @@ The browser layout check opens Player, Club, Stats, Feed, More and Home in a see
 ## Priorities before public release
 
 1. Check consecutive cold and warm pitches on a physical iPhone and midrange Android. Measure frame times through ball release and contact, heat over a full game, and recovery after backgrounding. Use a real GPU for this decision.
-2. Watch the upper-deck edges on celebration and orbit cameras. The remaining elongated distant spectators are most apparent when the camera looks along a seating section. Test a separate geometry tier for those rows before expanding the fan budget on mobile.
+2. Watch the upper-deck edges on celebration and orbit cameras. The remaining elongated distant spectators are most apparent when the camera looks along a seating section. The release extends the existing low-detail 3D tier into wide shots without increasing the vertex budget. Economy mode retains its previous cutoff.
 3. Inspect swinging hands, shoulder seams and facial hair at the extremes of player height and build. The close camera can expose faceted joints. Check both batter sides.
 4. Compare Rookie through MLB entrances, postseason celebrations and the busiest fireworks with reduced motion and low graphics enabled, then check the integrated website shell and cached asset versions.
 

@@ -1668,8 +1668,9 @@
       const mid = V.lerp(pts[1], pts[3], 0.5), ef = V.sub(pts[2], mid), ref = V.len(ef) > 0.05 ? V.norm(ef) : V.mul(u, -1);
       Ar.sweep(k, path, () => ref, (t) => {
         const r = 0.108 + 0.084 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.036 * bump(t, 0.68, 0.09) - (this.look.bareArms ? 0.077 : 0.06) * sstep(0.75, 0.97, t) - 0.02 * sstep(0.985, 1, t); // a long sleeve ends in a cuff over the wrist
-        const q = lerp(0.045, r, sstep(0.24, 0.38, t)); // slim where the sleeve hides it, so it can't poke through at the shoulder
-        return [q, q * 0.92, 0.02 * bump(t, 0.3, 0.08), 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
+        const elbow = 0.016 * bump(t, 0.565, 0.052);
+        const q = lerp(0.045, r + elbow, sstep(0.24, 0.38, t)); // slim where the sleeve hides it, so it can't poke through at the shoulder
+        return [q, q * 0.92, 0.02 * bump(t, 0.3, 0.08) + elbow * 0.55, 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
       }, (t, a) => 0.1 * ab(a, 0, 0.8) * bump(t, 0.34, 0.09) + 0.14 * ab(a, Math.PI, 0.7) * bump(t, 0.37, 0.07) + 0.08 * ab(a, 0, 0.5) * bump(t, 0.575, 0.035)
         + 0.12 * ab(a, Math.PI * 0.65, 0.6) * bump(t, 0.66, 0.06) + 0.08 * ab(a, -Math.PI * 0.4, 0.6) * bump(t, 0.68, 0.07)
         + 0.05 * bump(t, 0.955, 0.012) * (this.look.bareArms ? 0 : 1) + 0.018 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.006 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
@@ -2323,7 +2324,9 @@
   SP.seatFans = function (st, ball) {
     const C = root.DingersCrowd, name = this.shotState?.name, F = this.fans ||= { keys: ["", "", ""], tense: 0, sad: 0 };
     F.on = !!C && !!name && name !== "plate" && name !== "pitch" && !st.noFans; if (!F.on) return F;
-    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : 15, budget: this.eco ? 2e5 : 4.2e5, fine: this.eco ? 0.5 : 1, last: F.key });
+    // Use the existing low-poly fans farther into the wide shots, within the same vertex budget.
+    const wide = name === "home" || name === "celebrate";
+    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : wide ? 10 : 15, budget: this.eco ? 2e5 : 4.2e5, fine: this.eco ? 0.5 : 1, last: F.key });
     F.size = pick.size;
     const cut = !F.shot || F.shot !== this.shotState; F.shot = this.shotState; F.from = cut || !(F.from < 1e5) ? pick.from : Math.max(pick.from, lerp(F.from, pick.from, 0.12)); // when room runs out mid-move, sit them down gently
     if (F.key !== pick.key) { F.key = pick.key; F.lists = pick.lists; F.keys = [0, 1, 2].map((i) => pick.key + ":" + i); }
@@ -2512,7 +2515,7 @@
           if (st.hit) b = Math.max(b, st.swing >= CONTACT ? 1 : sm((st.swing - this.swingIn) / (CONTACT - this.swingIn))); // a last-instant tap still gets the bat there with the ball
           if (b < 1) q = lerpPose(this.swingFrom, q, b);
         }
-        if (st.swing == null && !st.s) {
+        if (!st.reducedMotion && st.swing == null && !st.s) {
           const breath = Math.sin(this.time * 2.2) * (1 - sm(load));
           q.pelvis[1] += 0.024 * breath;
           q.hand[1] += 0.04 * breath;
@@ -2521,7 +2524,12 @@
         // Follow the visible approach, then lift the chin into the follow-through.
         if (st.s > 0 && !st.bb) q.nod = Math.max(q.nod || 0, sm((st.s - 0.45) / 0.55) * (0.25 - 0.04 * (pz - 2.5)) * (1 - sm(((st.swing || 0) - 0.45) / 0.2)));
         // idle waggle
-        if (st.swing == null && !(st.s > 0)) q.az += Math.sin(this.time * 2.2) * 9, (q.el += Math.sin(this.time * 1.7) * 4);
+        if (!st.reducedMotion && st.swing == null && !(st.s > 0)) {
+          // Settle both hands into the authored load before release.
+          const idle = 1 - sm((st.wind || 0) / .84);
+          q.az += idle * (Math.sin(this.time * 2.2) * 6 + Math.sin(this.time * 3.7) * 1.4);
+          q.el += idle * Math.sin(this.time * 1.7) * 3;
+        }
         styleSwing(q,ab,st,load);
         let free = 0;
         if (act?.who === "bat" && st.swing == null) {
