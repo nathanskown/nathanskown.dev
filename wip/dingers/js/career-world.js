@@ -118,7 +118,7 @@
     if (R === 2) { const al = winner(done.find((q) => q.lg === "AL")), nl = winner(done.find((q) => q.lg === "NL")); P.series.push(ser(3, "WS", al, nl)); }
     return true;
   }
-  const roundName = (P, s) => (s.round === 3 ? "World Series" : `${s.lg} ${ROUNDS[s.round].name}`);
+  const roundName = (P, s) => (s.round === 3 ? "World Series" : `${s.lg} ${s.round === 2 ? "Championship Series" : ROUNDS[s.round].name}`);
 
   /* ---------- the made-up hitters you're measured against ---------- */
   const FN = ["Augie", "Brock", "Cruz", "Deshawn", "Emilio", "Finn", "Gage", "Hector", "Ike", "Jonah", "Kenji", "Lane", "Milo", "Nash", "Orlando", "Pierce", "Quinn", "Roman", "Sly", "Tate", "Ulises", "Vic", "Wade", "Xavier", "Yuri", "Zeke"];

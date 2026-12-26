@@ -42,6 +42,18 @@
     if(object(other.derby))store.derby=better(store.derby,other.derby,"best");
     if(object(other.derbyDay) && (!store.derbyDay || other.derbyDay.key>=store.derbyDay.key))
       store.derbyDay=store.derbyDay && store.derbyDay.key===other.derbyDay.key ? better(store.derbyDay,other.derbyDay,"best") : other.derbyDay;
+    // each finished game adds one to the record, so the copy with more games is the later one
+    if(object(other.inn)){
+      const mine=object(store.inn) ? store.inn : {}, n=r=>(r.w||0)+(r.l||0), late=n(other.inn)>n(mine) ? other.inn : mine;
+      const highs=Object.assign({},mine.highs);
+      for(const [id,v] of Object.entries(other.inn.highs||{}))highs[id]=Math.max(highs[id]||0,v);
+      store.inn=Object.assign({},late,{highs});
+    }
+    if(Array.isArray(other.ranks)){
+      const byDate={};
+      for(const e of [...other.ranks,...store.ranks])if(object(e))byDate[e.date]=better(e,byDate[e.date],"best");
+      store.ranks=Object.values(byDate).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
+    }
     if(Array.isArray(other.rounds)){
       const seen=new Set(store.rounds.map(e=>JSON.stringify(e)));
       store.rounds=[...store.rounds,...other.rounds.filter(e=>object(e) && !seen.has(JSON.stringify(e)))]

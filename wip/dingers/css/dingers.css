@@ -220,6 +220,12 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 3px
 .dg-odds .bar i { display: block; height: 100%; border-radius: 3px; background: currentColor; transform-origin: left; animation: dg-grow .8s .2s var(--ease) both; }
 .dg-odds b { font: 800 var(--fs-md)/1 var(--display); font-variant-numeric: tabular-nums; color: var(--ink); }
 @keyframes dg-grow { from { transform: scaleX(0); } }
+/* four pitches across a phone: the bar already shows the trail's color, so the dot makes way for the whole name */
+@media (max-width: 480px) {
+  .dg-odds li:first-child:nth-last-child(n+4) .row .tr, .dg-odds li:first-child:nth-last-child(n+4) ~ li .row .tr { display: none; }
+  .dg-odds li:first-child:nth-last-child(n+4), .dg-odds li:first-child:nth-last-child(n+4) ~ li { padding-inline: 4px; }
+  .dg-odds li:first-child:nth-last-child(n+4) .nm, .dg-odds li:first-child:nth-last-child(n+4) ~ li .nm { letter-spacing: 0; }
+}
 .dg-lbl { display: none; margin: 0; font: 800 var(--fs-xs)/1 var(--display); letter-spacing: calc(.12em*var(--ls,1)); text-transform: uppercase; color: var(--dim); }
 .dg-lbl-n { display: block; margin-top: 4px; font: 500 var(--fs-xs)/1.3 var(--body); letter-spacing: 0; text-transform: none; color: var(--dim); }
 .dg-appr.dg-sits { grid-template-columns: repeat(3, 1fr); }

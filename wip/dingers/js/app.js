@@ -209,13 +209,13 @@
   /* ---------- the tutorial: four scripted pitches ---------- */
   const TUT_SC = { key: "tutorial", title: "Tutorial", goal: "Learn the trail, the timing and the aim", inn: 9, us: 3, them: 4, outs: 1, runners: [0, 1, 0], count: [1, 1], ph: "R", velo: 95, kind: "Tutorial", mix: { FF: 60, SL: 25, CH: 15 }, lineup: ["R"], startBehind: true };
   const TUT = [
-    { pitch: { t: "FF", mph: 94, x: 0.05, z: 0.5 }, ring: true, before: "Every pitch leaves a coloured trail for the first third of its flight. Tap Pitch, then watch the ball leave his hand.",
+    { pitch: { t: "FF", mph: 94, x: 0.05, z: 0.5 }, ring: true, before: "Every pitch leaves a coloured trail for the first third of its flight. Tap Pitch, then watch the ball leave the pitcher's hand.",
       pause: "See the white streak? White means a four-seam fastball: straight and fast. When you continue, tap the ball as it reaches the plate, right when the orange ring lights up (or press Space).", after: { good: "That's it. Fastball read, swing on time.", bad: "Close. The ring shows the moment: swing right as it lights up." } },
     { pitch: { t: "SL", mph: 86, x: 0.3, z: -0.55 }, before: "Not every pitch is worth swinging at. Tap Pitch and watch the trail.",
       pause: "The red trail means slider. Watch for LOW and a glowing bottom edge as the pitch dives. Let it pass for a ball.", after: { good: "Good take. Laying off pitches like that gets you ahead in the count.", bad: "That slider ended up in the dirt. When LOW appears, let it go." } },
     { pitch: { t: "FF", mph: 95, x: -0.2, z: 0.82 }, ring: true, before: "Where you tap aims the swing. Right on the ball is a line drive. A little under it lifts it into the air; a little over it chops it on the ground.",
       pause: "White again, and this one's up in the zone. Tap about a fingertip under the ball as it crosses the plate to lift it. The box on the plate is the strike zone.", after: { good: "Lifted. Getting under a high fastball is how home runs happen.", bad: "Aim just under the ball to lift it. Space always swings through the middle of the zone." } },
-    { pitch: { t: "CH", mph: 86, x: 0.15, z: 0.35 }, before: "Your turn, no help. Before the pitch you can guess: Sit fastball or Sit off-speed. Guess right and the timing window opens up. This pitcher loves his changeup (blue streak).", after: null },
+    { pitch: { t: "CH", mph: 86, x: 0.15, z: 0.35 }, before: "Your turn, no help. Before the pitch you can guess: Sit fastball or Sit off-speed. Guess right and the timing window opens up. This pitcher loves the changeup (blue streak).", after: null },
   ];
   function tutAB(i) {
     const t = TUT[i];
@@ -565,7 +565,7 @@
   function hold() {
     if (!isInn() && !isDerby()) return;
     const gs = game.gs, m = game.mode;
-    if (gs.over) return drop(m);
+    if (gs.over) { if (!game.counted) m === "innings" ? countInnings(gs.end === "win") : countDerby(); return drop(m); } // it's over: count it even if you leave before the final card
     if (!(m === "innings" ? gs.tn : gs.n)) return; // nothing has happened yet
     store.held = Object.assign({}, store.held, { [m]: { key: game.key, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
   }
@@ -602,6 +602,7 @@
   const innRec = () => Object.assign({ w: 0, l: 0, parks: {}, trip: [], trips: 0 }, store.inn);
   const nextStop = () => { const t = innRec().trip; return (S.parks.PARKS.find((p) => !t.includes(p.id)) || S.parks.PARKS[0]).id; };
   function countInnings(won) {
+    sync(); // another tab may have finished a game since
     const r = innRec(), pk = game.sc.park, at = r.parks[pk] || [0, 0]; game.counted = true;
     r[won ? "w" : "l"]++; r.parks = Object.assign({}, r.parks, { [pk]: [at[0] + (won ? 1 : 0), at[1] + (won ? 0 : 1)] });
     if (won && !r.trip.includes(pk)) { r.trip = r.trip.concat(pk); game.stop = r.trip.length; if (r.trip.length >= S.parks.PARKS.length) { r.trip = []; r.trips++; } }
@@ -808,22 +809,27 @@
     }
     chart.querySelector("figcaption").textContent=longest.length?"Longest homers · "+longest.map(d=>d.feet+" ft").join(" / "):"No home runs this round";
   }
+  // a finished derby goes into the records once, whether you reach the last card or leave just before it
+  function countDerby() {
+    const gs = game.gs, was = derbyBest(), pk = game.sc.park, date = derbyDate(game.key);
+    game.counted = true; game.was = was; game.rec = gs.score > was.best; game.recFar = gs.far > was.far;
+    recordRound(date || today(),pk,gs);
+    const at = (store.derbyParks || {})[pk] || { best: 0, far: 0 }; game.recPark = gs.score > at.best;
+    game.priorMarker = at.marker;
+    store.derbyParks = Object.assign({}, store.derbyParks, { [pk]: { best: Math.max(at.best, gs.score), far: Math.max(at.far, gs.far), marker: gs.far > at.far ? game.drives?.find(d => d.hr && d.feet === gs.far) : at.marker } });
+    if (date === today()) { const d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : { key: date, best: 0 }; game.recDay = gs.score > d.best; store.derbyDay = Object.assign({}, d, { best: Math.max(d.best, gs.score) }); game.fullTape = tapeNow(); }
+    store.derby = { best: Math.max(was.best, gs.score), far: Math.max(was.far, gs.far) }; save();
+  }
   function derbyFinal() {
-    const gs = game.gs, was = derbyBest(), rec = gs.score > was.best, far = gs.far > was.far, pk = game.sc.park, date = derbyDate(game.key);
-    if (!game.counted) { game.counted = true; game.was = was; game.rec = rec; game.recFar = far;
-      recordRound(date || today(),pk,gs);
-      const at = (store.derbyParks || {})[pk] || { best: 0, far: 0 }; game.recPark = gs.score > at.best;
-      game.priorMarker = at.marker;
-      store.derbyParks = Object.assign({}, store.derbyParks, { [pk]: { best: Math.max(at.best, gs.score), far: Math.max(at.far, gs.far), marker: gs.far > at.far ? game.drives?.find(d => d.hr && d.feet === gs.far) : at.marker } });
-      if (date === today()) { const d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : { key: date, best: 0 }; game.recDay = gs.score > d.best; store.derbyDay = Object.assign({}, d, { best: Math.max(d.best, gs.score) }); game.fullTape = tapeNow(); }
-      store.derby = { best: Math.max(was.best, gs.score), far: Math.max(was.far, gs.far) }; save(); }
+    const gs = game.gs, pk = game.sc.park, date = derbyDate(game.key);
+    if (!game.counted) countDerby();
     const hid = (ids, v) => ids.forEach((id) => { $(id).hidden = v; });
     $("dTitle").textContent = date === today() ? "Today's Home Run Derby" : date ? "Derby · " + date : "Home Run Derby"; $("dAvg").textContent = `At ${S.parks.byId[game.sc.park].name}.`;
-    const end = $("dEnding"); end.textContent = game.rec ? (game.was.best ? "New personal best" : "First score on the board") : game.recPark ? `Your best at ${S.parks.byId[pk].name}` : gs.score === game.was.best && gs.score ? "Matched your best" : `Your best: ${game.was.best} points`; end.className = game.rec ? "is-hr" : "";
+    const end = $("dEnding"); end.textContent = game.rec ? (game.was.best ? "New personal best" : "First score on the board") : game.recPark ? `Your best at ${S.parks.byId[pk].name}` : gs.score === game.was.best && gs.score ? "Matched your best" : game.was.best ? `Your best: ${pts(game.was.best)}` : "No homers this time"; end.className = game.rec ? "is-hr" : "";
     hid(["dRank", "dBox", "dEmoji", "dKey", "dStamp", "dRival", "dPro", "recapCoach", "breakdown", "dLadder", "dStatsBtn", "dRef"], true);
     if (beat != null && (!matchKey || matchKey === game.key)) { $("dRival").hidden = false; $("dRival").textContent = gs.score > beat ? `You beat ${beat}. Send it back.` : gs.score === beat ? `Dead even at ${beat}.` : `${beat + 1 - gs.score} more to beat ${beat}.`; }
     renderPost();
-    $("dLine").textContent = `${gs.hr} homer${gs.hr === 1 ? "" : "s"} · longest ${gs.far || 0} ft · ${gs.bestRun} in a row`;
+    $("dLine").textContent = `${gs.hr} homer${gs.hr === 1 ? "" : "s"}${gs.hr ? ` · longest ${gs.far} ft · ${gs.bestRun} in a row` : ""}`;
     $("dLike").textContent = gs.score >= 20 ? "They're still finding baseballs in the parking lot." : gs.score >= 12 ? "That's a trophy round." : gs.score >= 6 ? "Good round. The gold balls are where it gets big." : "Warning track power tonight. Wait for the ball to reach the plate.";
     renderSpray(game);
     if (game.recFar && gs.far) $("dLike").textContent += ` ${gs.far} ft is your longest yet.`;
@@ -1094,7 +1100,7 @@
   function swing(ts, touch, aim) {
     if (cur && cur.top) return letGo(ts);
     // a tap during the windup used to vanish without a word, and the pitch then went down as "No swing"
-    if (phase === "windup" && !cur.input && !paused) { $("pitchLbl").textContent = "Wait for it"; nudge(); say("Too soon: swing once the ball leaves his hand"); return; }
+    if (phase === "windup" && !cur.input && !paused) { $("pitchLbl").textContent = "Wait for it"; nudge(); say("Too soon: swing once the ball leaves the pitcher's hand"); return; }
     if (phase !== "flight" || cur.input || paused) return;
     if (ts < cur.releaseAt || ts > cur.endAt) return; // only while the ball is on its way
     // dt: how early (negative) or late the swing was, less this device's tap delay (Tap timing, in Stats)
@@ -1868,7 +1874,7 @@
     if (i.action === "swing" && Math.abs(i.dt) > S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t, last.ab))) return `<b>Tip:</b> you were ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"} on the ${P.name.toLowerCase()}. ${i.dt < 0 ? "Off-speed pitches arrive later than they look: wait on them." : "Fastballs get on you fast: start the swing a touch sooner."}`;
     if (i.action === "swing" && r.la != null && r.la < 8) return `<b>Tip:</b> that was on the ground (${Math.round(r.la)}°). Tap about a fingertip under the ball to lift it.`;
     if (i.action === "swing" && r.la != null && r.la > 42) return `<b>Tip:</b> under it. Tap closer to the ball (or a touch above it) for a line drive.`;
-    return `It was a <b>${last.ab.pitch.mph} mph ${P.name.toLowerCase()}</b>, ${where(last.ab.pitch)}.`;
+    return `It was ${Math.floor(last.ab.pitch.mph / 10) === 8 ? "an" : "a"} <b>${last.ab.pitch.mph} mph ${P.name.toLowerCase()}</b>, ${where(last.ab.pitch)}.`;
   }
   // what won it, in words: a fly ball or a grounder can bring in the winning run too
   const walkoffBy = (r) => r.kind === "BB" ? "walk" : S.HIT[r.kind] ? S.HIT[r.kind].toLowerCase() : r.kind === "DP" ? "run, on a double play" : r.label === "Sacrifice fly" ? "sac fly" : "groundout";
@@ -1941,13 +1947,14 @@
 
   /* ---------- the final ---------- */
   function like(sum) {
+    const again = game.mode === "practice"; // practice always has another jam ready
     if (sum.end === "win" && sum.hr) return "You swung like a slugger who lives for the bottom of the ninth.";
     if (sum.end === "win" && sum.pitches <= 3) return "First-pitch ambush. The closer is still staring at the replay board.";
     if (sum.end === "win") return "You ground out a win the hard way. Managers love this kind of hitter.";
     if (sum.end === "tie") return "You tied it up and handed it to the bullpen. Clutch.";
     if (sum.hits) return "You got the rally going, but the closer slammed the door.";
-    if (sum.pitches >= 12) return "You made him work. Tomorrow the pitches will fall your way.";
-    return "The closer won this one. Shake it off: there's a new jam tomorrow.";
+    if (sum.pitches >= 12) return `You made the pitcher work. ${again ? "Next time" : "Tomorrow"} the pitches will fall your way.`;
+    return `The closer won this one. Shake it off: there's a new jam ${again ? "whenever you want one" : "tomorrow"}.`;
   }
   // the result first, in one line anyone can compare, then the jam, the squares, and the extras
   function resultLine(sum) {

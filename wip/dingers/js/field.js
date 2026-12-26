@@ -533,12 +533,7 @@
       const w = { x: lerp(bb.from.x, bb.to.x, u), y: lerp(bb.from.y, bb.to.y, u), z: zz };
       this.drawBall(ctx, w, 1.15);
     }
-    if (st && st.call) {
-      const q = this.P(0, 1.2, S.ZONE.top + 1.6);
-      ctx.save(); ctx.font = `${Math.round(Math.max(34, this.H * 0.09))}px VT323, ui-monospace, monospace`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 6; ctx.strokeStyle = "#000"; ctx.lineJoin = "round";
-      ctx.strokeText(st.call.text, q[0], q[1]); ctx.fillStyle = st.call.color; ctx.fillText(st.call.text, q[0], q[1]); ctx.restore();
-    }
+    // the call ("Swing and a miss") is the card over the field, in app.js
   };
 
   /* ---------- film room: the pitch path from the catcher's side, the timing bar and the contact point ---------- */

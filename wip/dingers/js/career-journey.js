@@ -194,7 +194,7 @@
     }
     if(day>=54&&!s.voteReport&&s.byLevel.MLB){
       s.voteReport=true;
-      L.post(c,{who:"@VoteWatch",t:C.teamFor(c,"MLB").full+" · "+c.year+" ballot watch. "+s.byLevel.MLB.hr+" homers and "+s.byLevel.MLB.h+" hits through game "+day+".",kind:"analyst"});
+      L.post(c,{who:"@VoteWatch",t:C.teamFor(c,"MLB").full+" · "+c.year+" ballot watch. "+(s.byLevel.MLB.hr||"No")+" homers and "+(s.byLevel.MLB.h||"no")+" hits through game "+day+".",kind:"analyst"});
     }
     if(day>=100&&!s.wire){
       s.wire=true;
@@ -323,7 +323,7 @@
       once.byline=true;
       c.pending.push({id:"pressName",nick:"Double Take",title:"Tomorrow’s headline",text:"Two homers in one game. The local desk wants to call you Double Take.",choices:[["no","Keep my name","No change"],["yes","Use Double Take","Change your nickname"]]});
     }
-    if(!(c.n%6)) mail(c,rc.opp+" · "+rc.line.h+" hits today. "+(c.callback?"How did “"+c.callback.choice+"” go?":"Can you sign my scorebook?"));
+    if(!(c.n%6)) mail(c,rc.opp+" · "+(rc.line.h||"No")+" hits today. "+(c.callback?"How did “"+c.callback.choice+"” go?":"Can you sign my scorebook?"));
     extras(c,g,rc,mate);
     const check=c.tx?.find(x=>x.n===c.n&&x.t.endsWith("salary after taxes"));
     if(check) scene(c,"firstDeposit","The first paycheck",C.money(check.amt)+" after taxes.","You call home"+(c.p.town?" to "+c.p.town:"")+" from the bus. The first dinner is on you.");

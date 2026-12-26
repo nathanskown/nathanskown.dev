@@ -242,7 +242,7 @@
     };
     if (variants.length===1) variants.push(...(extras[c.id] || [
       `${g.opp} Notebook · ${name} Finishes ${l.h} for ${l.ab}`,
-      `${g.won?"Victory":"Defeat"} for ${tn(car)} · ${name} Records ${l.rbi} RBI`]));
+      `${g.won?"Victory":"Defeat"} for ${tn(car)} · ${name} ${l.rbi ? `Records ${l.rbi} RBI` : `Goes ${l.h} for ${l.ab}`}`]));
     for (let i = 0; i < variants.length; i++) variants[i] = K.tidy(variants[i]);
     const printed = car.coverPrints ||= {};
     const t = variants.slice(uses-1).concat(variants.slice(0,uses-1)).find(title=>(printed[title]||0)<3);
@@ -400,7 +400,7 @@
 
 
     const notes = [name+" went "+l.h+" for "+l.ab+" against "+g.opp+".",
-      "Final against "+g.opp+" • "+g.us+"–"+g.them+". "+name+" finished with "+l.rbi+" RBI.",
+      "Final against "+g.opp+" • "+g.us+"–"+g.them+". "+name+(l.rbi ? " finished with "+l.rbi+" RBI." : " went "+l.h+" for "+l.ab+"."),
       "Scorebook for "+name+" • "+l.h+" H, "+l.bb+" BB, "+l.k+" K."];
     if (l.hr && g.hrDist) notes.push("Tape measure check. "+g.hrDist+" feet for "+name+".");
     if (l.h && !l.k) notes.push("A hit on the board and zero strikeouts for "+name+".");
@@ -408,13 +408,13 @@
     if (l.bb>=2) notes.push("Patience paid off for "+name+". "+l.bb+" trips to first on balls alone.");
     if (l.h>=2) notes.push(name+" collected "+l.h+" hits. "+(l.d+l.t+l.hr)+" went for extra bases.");
     if (g.aceH) notes.push(name+" got to the rival ace for "+g.aceH+" hits today.");
-    if (g.post) notes.push(g.label+" • "+name+" finished with "+l.h+" hits in "+l.ab+" at-bats.");
+    if (g.post) notes.push(g.label+" • "+name+(l.h ? " finished with "+l.h+" hits in "+l.ab+" at-bats." : " went hitless in "+l.ab+" at-bats."));
     const recent = car.season.games.slice(-5).filter(x=>x.lv===car.level && !!x.post===g.post);
     if (recent.length===5) {
       const total = k=>recent.reduce((s,x)=>s+x[k],0);
       notes.push(name+" has "+total("h")+" hits in "+total("ab")+" at-bats over five featured games.",
         "Five featured games for "+name+" • "+total("bb")+" walks against "+total("k")+" strikeouts.",
-        "Extra bases in the last five featured games for "+name+" • "+total("d")+" doubles, "+total("t")+" triples, "+total("hr")+" homers.");
+        !(total("d")+total("t")+total("hr")) ? "No extra-base hits in the last five featured games for "+name+"." : "Extra bases in the last five featured games for "+name+" • "+total("d")+" doubles, "+total("t")+" triples, "+total("hr")+" homers.");
     }
     if (!send(voices,pick(r,fans))) send(STANDS,pick(r,fans));
     if (!local || !send(local.slice(1),local[0])) {

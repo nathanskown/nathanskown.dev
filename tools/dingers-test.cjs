@@ -617,5 +617,9 @@ for(const park of S.parks.PARKS) {
   const end=JSON.parse(disk["dingers.v2"]);
   assert(end.days["2026-12-01"].done && end.days["2026-12-02"].done); assert.equal(end.bestStreak,4); assert.equal(end.derbyParks.p1.best,9); assert.equal(end.rounds.length,1);
   assert.equal(a.sync(),false,"a tab's own save is not news to it");
+  // the three innings record: the copy with more finished games wins; leaderboard ranks come from both
+  a.store.inn={w:1,l:0,parks:{p1:[1,0]},trip:["p1"],trips:0,highs:{p1:4}}; a.save();
+  b.store.jname="AGAIN"; b.store.ranks=[{date:"2026-12-02",rank:3,best:9}]; b.save(); a.save();
+  const both=JSON.parse(disk["dingers.v2"]); assert.equal(both.inn.w,1); assert.equal(both.inn.highs.p1,4); assert.equal(both.ranks.length,1);
   console.log("Saves: damaged files open, two tabs keep both sets of games");
 }

@@ -1734,7 +1734,7 @@
   function review(car) {
     const s = car.season, b = s.best;
     if (!b) return "";
-    return `Season in review · Best featured game against ${b.opp}, ${b.line.h} for ${b.line.ab} with ${b.line.rbi} RBI. Longest hitless stretch in featured games was ${s.longestDry}. ${b.quote}`;
+    return `Season in review · Best featured game against ${b.opp}, ${b.line.h} for ${b.line.ab}${b.line.rbi ? ` with ${b.line.rbi} RBI` : ""}. Longest hitless stretch in featured games was ${s.longestDry}. ${b.quote}`;
   }
   function spring(car) {
     const p = car.p, last = car.seasons.at(-1), s = last?.byLevel?.MLB || last?.stats;
